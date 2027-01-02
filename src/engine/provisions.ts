@@ -200,7 +200,7 @@ export type OpDeSubsistance = Extract<OpPassive, { op: 'nourrirLesSiens' }>;
  *  LDB 10 l.860, l.911 ; CRB 021 l.270, l.324 */
 export function nourrisParLesSiens(membres: readonly Combatant[], bouches: readonly Combatant[], permise: (op: OpDeSubsistance) => boolean, cat: Catalogue): Map<string, Combatant> {
   const sources = membres.filter((c) => !isOutOfAction(c, cat)).flatMap((porteur) => {
-    const ops = passiveMods(porteur, cat).flatMap(({ op }) => (op.op === 'nourrirLesSiens' && permise(op) && op.outils.some((id) => unitesDuTrapping([porteur], id)) ? [op] : []));
+    const ops = passiveMods(porteur, cat).flatMap(({ op }) => (op.op === 'nourrirLesSiens' && permise(op) && op.outils.some((id) => unitesDuTrapping([porteur], id, cat)) ? [op] : []));
     return ops.length ? [{ porteur, autres: ops.reduce((n, op) => n + valeurSansTirage(op.autres, porteur, cat), 0) }] : [];
   });
   const nourris = new Map<string, Combatant>();
@@ -401,7 +401,7 @@ const PERSONNE: Nourris = new Set();
 /** Les rations qui manquent à chacun des vivants de `membres` pour `jours` jours, ce que les autres sacs ont de trop servi
  *  d'abord à leur table, ceux des `nourris` compris. LDB 18 l.336 ; MyEdO/game#7827 */
 export function manquesDeVivres(membres: readonly Combatant[], jours: number, cat: Catalogue, nourris: Nourris = PERSONNE): Map<Combatant, number> {
-  const comptes = membres.filter((h) => !h.dead).map((h) => ({ h, manque: (nourris.has(h.id) ? 0 : rationsPour(h, jours, cat)) - rationCount(h) }));
+  const comptes = membres.filter((h) => !h.dead).map((h) => ({ h, manque: (nourris.has(h.id) ? 0 : rationsPour(h, jours, cat)) - rationCount(h, cat) }));
   let enTrop = comptes.reduce((n, { manque }) => n + Math.max(0, -manque), 0);
   return new Map(comptes.flatMap(({ h, manque }) => {
     if (manque <= 0) return [];

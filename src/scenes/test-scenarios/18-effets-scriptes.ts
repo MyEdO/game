@@ -125,6 +125,6 @@ export const scenario: TestScenario = {
     'messager), `fall`+`inflictTrauma` (trappe vermoulue, repositionnement), `openCharacterCreator` (avis ' +
     'd’enrôlement : la création s’ouvre sur un héros neuf).',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireVillage(cat) }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf, cat), scene: construireVillage(cat) }),
   rules: { 'priere-petites': true, 'psycho-acquisition-optionnelle': true },
 };

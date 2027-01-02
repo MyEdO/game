@@ -51,7 +51,7 @@ const livre = (combat: Combat, { coeur = '5e', autre, plus = {} }: { coeur?: Coe
   }))),
 } as never, { regles: {}, coeur });
 const porteur = (times: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id: 'porteur', camp: 'groupe', characteristics: { force: 40, endurance: 30 }, talents: times ? [{ talentId: TALENT, times }] : [], ...over,
+  id: 'porteur', camp: 'groupe', characteristics: { force: 40, endurance: 30 }, talents: times ? [{ id: TALENT, times }] : [], ...over,
 });
 const PRISES: Combat = { parPrise: [{ encumbranceBonus: 1, forceOpposee: 1 }, { encumbranceBonus: 3, forceOpposee: 3 }] };
 
@@ -95,7 +95,7 @@ describe('le Statut compté devant un autre', () => {
   const S = (tier: Status['tier'], standing: number): Status => ({ tier, standing });
   const dote = (combat: Combat, sien: Status, times = 1) => {
     const cat = livre(combat);
-    return { cat, c: { ...auStatut(sien, cat), talents: times ? [{ talentId: TALENT, times }] : [] } };
+    return { cat, c: { ...auStatut(sien, cat), talents: times ? [{ id: TALENT, times }] : [] } };
   };
   const cote = (sien: Status, face: Status, devant: readonly string[] = [], times = 1) => {
     const { cat, c } = dote({ auDessusDesAutres: { mesure: 'echelon', sauf: ['noble'] } }, sien, times);
@@ -130,7 +130,7 @@ describe('le Statut compté devant un autre', () => {
 describe('revenus : le gain de Carrière', () => {
   const gain = (combat: Combat, times: number, brass: number, { carriere = AVEC, reussi = true, parTalent, autre }: { carriere?: string; reussi?: boolean; parTalent?: string; autre?: Combat } = {}) => {
     const cat = livre(combat, { autre });
-    const c = porteur(times, autre ? { talents: [{ talentId: TALENT, times }, { talentId: AUTRE, times: 1 }] } : {});
+    const c = porteur(times, autre ? { talents: [{ id: TALENT, times }, { id: AUTRE, times: 1 }] } : {});
     return gainAjusteParLesTalents(c, brass, { carriere, reussi, ...(parTalent ? { parTalent } : {}) }, cat);
   };
   it('parcoursAvec : doublé dans une Carrière qui donne le Talent, pas dans une autre, ni à l’échec', () => {
@@ -159,7 +159,7 @@ describe('l’entrée en Carrière', () => {
   it('parcoursAvec ferme une Carrière sans le Talent ; `leve` d’un autre Talent la rouvre', () => {
     const exige: Combat = { entreeEnCarriere: { parcoursAvec: { id: TALENT } } };
     expect([parcoursManquant(porteur(1), SANS, livre(exige)), parcoursManquant(porteur(1), AVEC, livre(exige)), parcoursManquant(porteur(0), SANS, livre(exige))]).toEqual([{ id: TALENT }, undefined, undefined]);
-    const deux = porteur(1, { talents: [{ talentId: TALENT, times: 1 }, { talentId: AUTRE, times: 1 }] });
+    const deux = porteur(1, { talents: [{ id: TALENT, times: 1 }, { id: AUTRE, times: 1 }] });
     expect([livre(exige, { autre: { entreeEnCarriere: { leve: [TALENT] } } }), livre(exige)].map((cat) => parcoursManquant(deux, SANS, cat))).toEqual([undefined, { id: TALENT }]);
   });
   it('memeClasse : la seule Carrière nommée, pour le seul porteur', () => {

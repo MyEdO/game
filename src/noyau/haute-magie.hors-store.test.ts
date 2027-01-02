@@ -46,7 +46,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true }); }
 /** Hallor : haut elfe, Bonus de Force Mentale 8, Haute Magie de niveau 2. HEPG 39 l.17 */
 const hallor = (champs: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
   id: 'w', label: 'Hallor', camp: 'groupe', species: 'hauts-elfes', groups: ['elfe'], characteristics: { 'force-mentale': 80, intelligence: 40, sociabilite: 40 },
-  talents: [...arcanes(...VENTS), { talentId: HAUTE, times: 2 }], skills: [focalisation(HAUTE, 10), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }],
+  talents: [...arcanes(...VENTS), { id: HAUTE, times: 2 }], skills: [focalisation(HAUTE, 10), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }],
   spells: [DEFORGEAGE], fortune: 1, fate: 1, ...champs,
 });
 const w = () => (g().battle?.combatants ?? g().party).find((c) => c.id === 'w')!;
@@ -139,7 +139,7 @@ describe('Talents et prix', () => {
     expect(refus).toMatchObject({ motif: 'progressionRefusee', raison: { motif: 'conditionsManquantes' } });
     const manque = (refus as { raison: { manque: { kind: string; spec?: string }[] } }).raison.manque;
     expect(manque).toHaveLength(5 + 3 * VENTS.length);
-    const presque = { ...profane, groups: ['elfe'], characteristics: { ...profane.characteristics, 'force-mentale': 80 }, skills: VENTS.map((v) => focalisation(v, v === 'feu' ? 9 : 10)), talents: [...arcanes(...VENTS), { talentId: 'magie-mineure', times: 1 }], spells: ELFIQUES } as Combatant;
+    const presque = { ...profane, groups: ['elfe'], characteristics: { ...profane.characteristics, 'force-mentale': 80 }, skills: VENTS.map((v) => focalisation(v, v === 'feu' ? 9 : 10)), talents: [...arcanes(...VENTS), { id: 'magie-mineure', times: 1 }], spells: ELFIQUES } as Combatant;
     const reste = (refusDAcquerirLeTalent(presque, 'beni-d-isha', undefined, cat()) as unknown as { raison: { manque: { kind: string; spec?: string }[] } }).raison.manque;
     expect(reste.map((c) => c.kind)).toEqual(['career', 'skill', ...VENTS.map(() => 'sorts')]);
     expect(reste[1]).toMatchObject({ spec: 'feu', advances: 10 });
@@ -176,7 +176,7 @@ describe('Talents et prix', () => {
 describe('incantation et Focalisation', () => {
   it('le Domaine d’un lancement tient après un Talent de plus (HEPG 35 l.29)', () => {
     const avant = hallor({ talents: arcanes('feu', 'cieux'), spells: ['masquer-l-esprit'] });
-    const apres = { ...avant, talents: [...avant.talents, { talentId: HAUTE, times: 1 }] } as Combatant;
+    const apres = { ...avant, talents: [...avant.talents, { id: HAUTE, times: 1 }] } as Combatant;
     expect(domaineDuLancement(hallor(), sort(DEFORGEAGE), cat())).toBe(HAUTE);
     const choc = sort('carreau');
     expect(domainesDuLancement(apres, choc, cat())).toEqual(domainesDuLancement(avant, choc, cat()));
@@ -216,7 +216,7 @@ describe('incantation et Focalisation', () => {
 describe('petits sorts elfiques et Sorts à deux Vents (HEPG 36 ; HEPG 37)', () => {
   /** Hallor lance `id` sur `cible`, l'incantation réussie, le Test du lanceur au dé `de`. */
   function lancer(id: string, cible: SurchargeDeCombattant, de: number, choix = 'non') {
-    banc.setState({ party: [hallor({ spells: [id], talents: [...arcanes(...VENTS), { talentId: 'magie-mineure', times: 1 }] }), combattantDeTest({ id: 'cible', label: 'Cible', camp: 'groupe', ...cible })] });
+    banc.setState({ party: [hallor({ spells: [id], talents: [...arcanes(...VENTS), { id: 'magie-mineure', times: 1 }] }), combattantDeTest({ id: 'cible', label: 'Cible', camp: 'groupe', ...cible })] });
     g().incanterLeSort('w', id, 'cible');
     jeterLIncantation(g());
     const pc = incantationEnCours(g())!;

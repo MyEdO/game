@@ -109,7 +109,7 @@ describe('Attaques gratuites — résolveur kind-agnostique (plus de chemin tale
   it('freeAttackSourcesOf énumère TOUTES les sources (Trait, Talent, État), chacune taguée `key`', () => {
     const c = mk({
       traits: [{ id: 'bestial' }] as never, // a des effects
-      talents: [{ talentId: 'assaut-feroce', times: 2 }] as never, // free-attack onHit
+      talents: [{ id: 'assaut-feroce', times: 2 }] as never, // free-attack onHit
       conditions: [{ id: 'empoisonne', value: 1 }] as never, // a des effects
     });
     const keys = freeAttackSourcesOf(c, findTrappingById).map((s) => s.key);
@@ -122,7 +122,7 @@ describe('Attaques gratuites — résolveur kind-agnostique (plus de chemin tale
   });
 
   it('flowHasFreeAttack ne retient QUE les Flows à grantFreeAttack (Assaut féroce oui ; Bestial non)', () => {
-    const af = freeAttackSourcesOf(mk({ talents: [{ talentId: 'assaut-feroce', times: 1 }] as never }), findTrappingById)[0];
+    const af = freeAttackSourcesOf(mk({ talents: [{ id: 'assaut-feroce', times: 1 }] as never }), findTrappingById)[0];
     expect(af.effects.some((e) => flowHasFreeAttack(e.flow))).toBe(true);
     const bestial = freeAttackSourcesOf(mk({ traits: [{ id: 'bestial' }] as never }), findTrappingById)[0];
     expect(bestial.effects.some((e) => flowHasFreeAttack(e.flow))).toBe(false); // Bestial = onRoundEnd → Brisé, pas une frappe

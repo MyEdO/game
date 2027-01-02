@@ -139,7 +139,7 @@ describe('la manœuvre : la victime sauve avant tout effet (LDB 85 l.98, l.278, 
 
   /** Un Sort Souffle du Domaine de la Lumière sur `v`, son voisin `w` dans la zone. */
   const souffleLumineux = (v: Combatant, catalogue: Catalogue = CAT): Banc => {
-    const mage = corps('l', 5, { camp: 'ennemis', characteristics: { endurance: 60, force: 60, 'capacite-de-tir': 60 }, talents: [{ talentId: 'magie-des-arcanes', spec: 'lumiere', times: 1 }] });
+    const mage = corps('l', 5, { camp: 'ennemis', characteristics: { endurance: 60, force: 60, 'capacite-de-tir': 60 }, talents: [{ id: 'magie-des-arcanes', spec: 'lumiere', times: 1 }] });
     const b = monter([mage, v, corps('w', 9, { characteristics: { endurance: 30, agilite: 99 } })], catalogue);
     const lance: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(3), isCritical: false, isFumble: false };
     applyCast(b.getState, b.setState, PASSE, relu(b, 'l'), [relu(b, 'v')], entreeDe('spells', souffleDeSort.id, catalogue)!, lance, false, undefined, { overcastDamageSteps: 0, drDOption: 0 });

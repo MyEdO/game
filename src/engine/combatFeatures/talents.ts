@@ -15,9 +15,9 @@ import type { CombatFeature, CombatFeatureCtx } from './types';
 export function featuresOf(c: Combatant | (PorteurDeTalents & { psychState?: undefined }), cat: Catalogue = catalogueDuProcessus()): { def: CombatFeature; ctx: CombatFeatureCtx }[] {
   const out: { def: CombatFeature; ctx: CombatFeatureCtx }[] = [];
   for (const t of effectiveTalents(c, cat)) {
-    const def = entreeDe('talents', t.talentId, cat)?.combat;
+    const def = entreeDe('talents', t.id, cat)?.combat;
     if (!def) continue;
-    const source = { kind: 'talent', id: t.talentId } as const;
+    const source = { kind: 'talent', id: t.id } as const;
     out.push({ def, ctx: { source, level: t.times, spec: t.spec } });
     if (def.parPrise) out.push({ def: def.parPrise[Math.min(t.times, def.parPrise.length) - 1], ctx: { source, level: 1, spec: t.spec } });
   }

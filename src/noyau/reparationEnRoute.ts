@@ -184,8 +184,8 @@ function offresDAvaries(s: EtatAReparer, uid: string | undefined): OffreDAvarie[
   return avariesDeLaCoque(tenue.coque, cat).flatMap(({ ligne: { essais, lieu }, minutes, nombre: _nombre, ...sujet }): OffreDAvarie[] => {
     const quoi = { voie: 'avarie' as const, ...sujet };
     const duGroupe = essais.map(({ test, materiel }, essai): OffreDAvarie => {
-      const membres = enVille || materiel ? equipageApte(s.party).filter((h) => peutTenter(h, test, cat)) : reparateurs(s.party, test, cat);
-      const refus: RaisonDuRefus | undefined = materiel && !unitesDuTrapping(porteursDePieces(s, tenue.vehicule), materiel.id) ? { motif: 'sansMaterielDeBord', objet: materiel }
+      const membres = enVille || materiel ? equipageApte(s.party, cat).filter((h) => peutTenter(h, test, cat)) : reparateurs(s.party, test, cat);
+      const refus: RaisonDuRefus | undefined = materiel && !unitesDuTrapping(porteursDePieces(s, tenue.vehicule), materiel.id, cat) ? { motif: 'sansMaterielDeBord', objet: materiel }
         : lieu === 'atelier' && !enVille && !materiel ? { motif: 'sansAtelierDAppareil' }
         : membres.length ? undefined
         : enVille || materiel ? refusPersonneNePeutTenter(designeGaranti(test, 'offresDAvaries')) : refusDuReparateur(s.party, test, cat);
@@ -290,7 +290,7 @@ export function etapeDuChoixDeReparation(get: Get, { terminer = t('reparation.te
   const ouverte = offresDeReparation(s, uid).find((o) => !o.refus);
   if (!ouverte) return undefined;
   const membres = estDAvarie(ouverte) ? ouverte.membres : !ouverte.artisan && ouverte.test && reparateurs(s.party, ouverte.test, catalogue);
-  const auteur = membres && ouverte.test ? testeurPrevu({ membres }, ouverte.test, catalogue) : equipageApte(s.party)[0];
+  const auteur = membres && ouverte.test ? testeurPrevu({ membres }, ouverte.test, catalogue) : equipageApte(s.party, catalogue)[0];
   return choiceStep({
     id: idDansLaSequence(get, 'choix-de-reparation'), kind: 'choixDeReparation', icon: 'voyage/reparer',
     label: t(uid !== undefined ? 'step.reparationDuVehicule' : coqueAReparer(s) ? 'step.reparation' : 'step.reparationDuNavire'),
@@ -522,7 +522,7 @@ function collectifDuBord(s: EtatAReparer, coque: Combatant): CollectifDuBord | u
 export function secoursDuRound(get: Get, coque: Combatant, exclus: readonly string[] = []): { etapes: BuiltCascadeStep[]; tache?: Combatant['tache']; attente: number } | undefined {
   const s = get();
   const { catalogue } = s;
-  let libres = equipageApte(s.party).filter((h) => !exclus.includes(h.id));
+  let libres = equipageApte(s.party, catalogue).filter((h) => !exclus.includes(h.id));
   const meta: CascadeStepMeta = { auRound: true, differeLaSuite: true };
   const etapes: BuiltCascadeStep[] = [];
   let attente = Infinity;
@@ -730,7 +730,7 @@ export const TABLES = {
       const cle = garanti(critique, step.id, 'Critique à réparer');
       const coque = garanti(navireVise(get())?.coque, step.id, 'coque à réparer');
       if (reparationDuCritique(cle, get().catalogue)?.reperage && !coque.reparationsEnCours?.[cle]?.repere) {
-        const reperage = etapeDuReperage(get, coque, cle, equipageApte(get().party), { meta: { ...(duJour ? { duJour } : {}), aLHeure: true } });
+        const reperage = etapeDuReperage(get, coque, cle, equipageApte(get().party, get().catalogue), { meta: { ...(duJour ? { duJour } : {}), aLHeure: true } });
         return reperage ? { insert: [reperage] } : {};
       }
       return reparerALHeure(get, set, step, cle);

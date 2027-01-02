@@ -340,7 +340,7 @@ export const TABLES = {
       const flow = flowDeLaChasse(chasseur, chasse, step.chosen, cat);
       const activite = porteur.activite === undefined ? undefined : activityById(porteur.activite, cat);
       jouerFlowEntier(runFlow(get, set, activite
-        ? flowDeLActivite({ ...activite, flow }, undefined, undefined, { periode: periodeDuFlow(get(), porteur.heroId, activite.id) })
+        ? flowDeLActivite({ ...activite, flow }, undefined, undefined, { periode: periodeDuFlow(get(), porteur.heroId, activite.id) }, get().catalogue)
         : flow, activite?.label, { ...porteur, activiteDuTest: activiteDuChoix(get(), chasse, step.chosen) }));
       return { applique: [] };
     },

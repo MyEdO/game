@@ -4,6 +4,8 @@
  * perte du Momentum à la pose, le refus d'un État hors de l'édition et la cible sans défense.
  * CRB 042 l.7-137 ; CRB 036 l.159-170, l.183-187 ; CRB 086 l.234 ; LDB 16 l.13-137 ; LDB 62 l.248
  */
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
@@ -37,7 +39,6 @@ import { jetsEnVue } from '../jetsEnVue';
 import { FLOWS } from '../rollFlowSpecs';
 import { monoStep, openSequence } from '../rollSeam';
 import type { FermetureDuJet } from '../../engine/raisonsDuRefus';
-import { flowStakeRef } from '../../data';
 import { applyTriggeredEffects, fireConditionEffects } from '../declenchement';
 import { faitsDeLArmeAdverse, sourcesDEtats } from '../triggeredEffects';
 import { attaqueEnCours } from './attaqueEnCours';
@@ -177,7 +178,7 @@ describe('testMod en DR : le pire entre Conditions, une portée d’exception (C
     const c = porteur(CRB, [['extenue', 2]]);
     banc.setState({ party: [c] });
     const etape = monoStep({
-      id: 'guet', kind: 'fouilleDuSite', actor: c, label: dataLabel(c.label), rollLabel: dataLabel(c.label), difficulty: 'complexe', stake: flowStakeRef('site-decouverte'),
+      id: 'guet', kind: 'fouilleDuSite', actor: c, label: dataLabel(c.label), rollLabel: dataLabel(c.label), difficulty: 'complexe', stake: stakeRef('flux', 'site-decouverte', undefined, catalogueDuProcessus()),
       ligne: { test: { skill: { id: 'perception' } } },
     }, CRB);
     openSequence(banc.getState, banc.setState, { title: dataLabel(c.label), purpose: 'test', steps: [etape!] });

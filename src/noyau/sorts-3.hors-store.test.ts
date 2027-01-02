@@ -131,7 +131,7 @@ const evenement = (b: Banc, id: string, trigger: Parameters<typeof fireTriggers>
 const invoques = (b: Banc) => b.getState().battle!.combatants.filter((c) => c.summon);
 const perdues = (b: Banc, id: string) => 60 - lu(b, id).wounds.current;
 const brulent = (b: Banc, ...ids: string[]) => ids.map((id) => leFeuBrule(b.getState().scene!, id));
-const talents = (id: string, spec: string) => ({ talents: [{ talentId: id, spec, times: 1 }] }) as unknown as Partial<Combatant>;
+const talents = (id: string, spec: string) => ({ talents: [{ id: id, spec, times: 1 }] }) as unknown as Partial<Combatant>;
 
 describe('Shyish, le Domaine de la Mort', () => {
   it.each(COEURS)('Parent sauvage de Zandox : deux chiens que nul n’attaque, qu’une Perception Difficile entrevoit (%s, VDM 57 l.199)', (c) => {

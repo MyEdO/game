@@ -242,7 +242,7 @@ export function logerLEquipageEnVol(battle: BattleState, scene: Scene | null, ve
  *  d'un véhicule en vol (`Combatant.altitude`). */
 export function descendreDuBord(battle: BattleState, scene: Scene, c: Combatant, ctx: CtxDeStation): Applique | null {
   const vehicule = vehiculeDeBord(battle.combatants, c, ctx.catalogue);
-  const libre = vehicule && !vehicule.altitude && nearestFreeFoot(battle, scene, vehicule, c);
+  const libre = vehicule && !vehicule.altitude && nearestFreeFoot(battle, scene, vehicule, c, ctx.catalogue);
   if (!libre) return null;
   const a = quitterLeBord(battle, c, ctx);
   placeCombatant(c, scene, libre, ctx.catalogue, battle);

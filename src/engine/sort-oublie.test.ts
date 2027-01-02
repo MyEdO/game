@@ -22,7 +22,7 @@ const CTX = { auteurId: null, idNeuf: idsDeTest, catalogue: cat, now: 1000 };
 const JOUR = 24 * 60;
 const OP: GameOp = { op: 'oublierLeSort', auHasard: true, durationDays: 3 } as GameOp;
 const PRIERE = cat['spells.json'].find((s) => castInfoIsPrayer(s))!.id;
-const sorcier = (plus: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 's', camp: 'ennemis', talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }], ...plus } as never);
+const sorcier = (plus: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 's', camp: 'ennemis', talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }], ...plus } as never);
 const LISIBLES = cat['spells.json'].filter((s) => s.famille === 'arcane' && s.cn != null && !s.ritual && casterTalents(sorcier(), cat).some((ct) => talentOuvre(ct, s, cat))).slice(0, 3).map((s) => s.id);
 
 describe('un Sort tiré au sort, oublié un temps', () => {

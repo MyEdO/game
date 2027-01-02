@@ -39,7 +39,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const NET0 = initialNet();
 const chars = { 'capacite-de-combat': 55, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
-const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, talents: { talentId: string }[] = []): Combatant =>
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, talents: { id: string }[] = []): Combatant =>
   (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: talents.map((x) => ({ times: 1, ...x })),
      weapons: [sword], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18), resolve: 2, fortune: 2,
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
@@ -47,7 +47,7 @@ const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number 
 /** Arène coop : `h2` (héros du siège 1, Battement en poche) engagé avec `e1`, et c'est SON tour. */
 function setup(net: Record<string, unknown> = {}) {
   seedBattleRng(7);
-  const hero = mk('h2', 'groupe', { x: 0, y: 0 }, [{ talentId: 'battement' }]);
+  const hero = mk('h2', 'groupe', { x: 0, y: 0 }, [{ id: 'battement' }]);
   const enemy = mk('e1', 'ennemis', { x: 1, y: 0 });
   (hero as unknown as { engagedWith: string[] }).engagedWith = ['e1'];
   (enemy as unknown as { engagedWith: string[] }).engagedWith = ['h2'];

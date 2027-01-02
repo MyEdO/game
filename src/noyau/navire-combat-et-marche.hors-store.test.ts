@@ -103,7 +103,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 79 l.65, l.69, l.75-77, l.93)'
   it('Présage : le Test de Prière revient au Béni (Manann), même moins doué qu’un autre héros (MDG 79 l.77, l.93)', () => {
     const [h0, h1, ...reste] = get().party;
     set({ party: [
-      { ...h0, skills: [...(h0.skills ?? []), { id: 'priere', characteristic: 'sociabilite', advances: 5 }], talents: [...h0.talents, { talentId: 'beni', spec: 'manann', times: 1 }] },
+      { ...h0, skills: [...(h0.skills ?? []), { id: 'priere', characteristic: 'sociabilite', advances: 5 }], talents: [...h0.talents, { id: 'beni', spec: 'manann', times: 1 }] },
       { ...h1, skills: [...(h1.skills ?? []), { id: 'priere', characteristic: 'sociabilite', advances: 40 }] },
       ...reste,
     ] });

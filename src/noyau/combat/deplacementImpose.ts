@@ -59,7 +59,7 @@ export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void
     : impose.op.geste === 'rejoindre' && impose.op.who === 'objet' ? tenantDeLObjetDuSort(battle, impose)
     : battle.combatants.filter((k) => k.pos && !couple.includes(k) && !isInanimate(k) && !isOutOfAction(k, cat))
       .sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat))[0];
-  const but = impose.op.geste === 'rejoindre' && impose.op.who === 'point' ? milieuDuSort(battle, impose) : cible?.pos && { ...cible, pos: cible.pos };
+  const but = impose.op.geste === 'rejoindre' && impose.op.who === 'point' ? milieuDuSort(battle, impose, cat) : cible?.pos && { ...cible, pos: cible.pos };
   if (!but) return;
   const geom = mountOf(battle, c) ?? c;
   const chemin = cheminAuPlusPres(battle, scene, c, cases, placesAPortee(scene, geom, but, porteeDuContact(scene), cat), cat);

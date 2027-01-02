@@ -113,7 +113,7 @@ function poserLesFixtures(): void {
 function ouvrirLeCombat(regles: Readonly<Record<string, RuleValue>> = {}) {
   const lanceur = combattantDeTest({
     id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(12), characteristics: { intelligence: 50, 'force-mentale': 40 },
-    skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }], talents: [{ talentId: TALENT, times: 1 }], spells: SORTS.map((s) => s.id),
+    skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }], talents: [{ id: TALENT, times: 1 }], spells: SORTS.map((s) => s.id),
   });
   const cible = (id: string, x: number) => combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y: 4 }, wounds: blessuresDeBase(60) });
   const combatants = [lanceur, cible('cible', 5), cible('proche', 6), cible('loin', 14)];
@@ -450,7 +450,7 @@ describe('Une option « chaque » se prend plusieurs fois (LDB 47 l.17 ; LDB 43 
     banc.setState({ ...incantationPosee(surincante) });
     banc.getState().jetValider('cascade');
     const cible = acteur('cible');
-    expect([force(), cible.traits!.filter((t) => t.id === 'peur').map((t) => t.value), effectiveTalents(cible).find((t) => t.talentId === 'seigneur-de-guerre')?.times])
+    expect([force(), cible.traits!.filter((t) => t.id === 'peur').map((t) => t.value), effectiveTalents(cible).find((t) => t.id === 'seigneur-de-guerre')?.times])
       .toEqual([20, [3], 3]);
   });
 
@@ -464,7 +464,7 @@ describe('Une option « chaque » se prend plusieurs fois (LDB 47 l.17 ; LDB 43 
           { cast: true, sl: drFixe(7), niRequired: 2, roll: 13, target: 85, isCritical: false, isFumble: false }, false, undefined,
           { optionsDeSurincantation: cle(s, 'fort') as never });
       }
-      expect([effectiveChar(acteur('cible'), 'force') - acteur('cible').characteristics.force, effectiveTalents(acteur('cible')).find((t) => t.talentId === 'seigneur-de-guerre')?.times], s.id)
+      expect([effectiveChar(acteur('cible'), 'force') - acteur('cible').characteristics.force, effectiveTalents(acteur('cible')).find((t) => t.id === 'seigneur-de-guerre')?.times], s.id)
         .toEqual([20, 2]);
     }
   });

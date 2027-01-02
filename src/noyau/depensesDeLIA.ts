@@ -25,7 +25,7 @@ import { inBattleId } from './monde/combatants';
 export function effortDeLIA(get: Get, moi: Combatant, cible: Combatant, arme: Weapon): number {
   const { battle, catalogue: cat } = get();
   if (!battle || !groupAdvantage(cat)) return 0;
-  const reserve = spendableAdvantage(battle, moi);
+  const reserve = spendableAdvantage(battle, moi, cat);
   const frappe = (effort?: number): number => expectedDamage(moi, cible, arme, { kind: arme.type, ...(effort ? { effort: sourceDeLEffort(effort, cat) } : {}) }, cat);
   const nue = frappe();
   return effortsOfferts(reserve, cat)
@@ -51,7 +51,7 @@ export function acheteUneAction(get: Get, moi: Combatant): boolean {
   const { battle, catalogue: cat } = get();
   if (!battle || refusDAcheterUneAction(battle, moi, cat)) return false;
   const cout = garanti(entreeDe('actions', 'action-supplementaire', cat)?.coutEnAvantage, 'action-supplementaire', 'coût en Avantage');
-  if (spendableAdvantage(battle, moi) < cout) return false;
+  if (spendableAdvantage(battle, moi, cat) < cout) return false;
   const { apres, input, decision } = decisionDeLActionDePlus(get, moi, battle);
   const { action } = decision;
   const foe = ('targetId' in action ? inBattleId(battle, action.targetId) : undefined) ?? adversairesDe(input)[0];

@@ -243,7 +243,7 @@ export function firedWeapon(
   // mêlée est évaluée avec SA PROPRE géométrie (`pickAttackWeaponList`) — un cavalier au contact par sa
   // monture choisit la mêlée (LDB 14), un chef de bélier via l'empreinte de LA PIÈCE, mais une arme
   // personnelle (épée du chef) ne bénéficie JAMAIS de l'allonge de la coque servie.
-  const arme = pickAttackWeaponList(scene, combatants, attacker, target, weaponUid);
+  const arme = pickAttackWeaponList(scene, combatants, attacker, target, weaponUid, cat);
   const base = appliquerAtoutOptionnel(arme, loadRegister(attacker, arme).atoutEntame ?? (atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined), cat);
   const ammo = base.type === 'distance' ? munitionDuCoup(resolveTrapping, attacker, base, cat) : undefined;
   let w = ammo ? weaponWithAmmo(base, ammo, cat, atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined) : base;
@@ -372,7 +372,7 @@ export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combat
     return { motif: 'sansSpecialisationDeTir', ...tir };
   // Tir en étant *Engagé* : impossible sauf Atout d'arme Pistolet (`LDB 14 l.41`, `LDB 62 l.282-283`).
   // Refus AVANT les gates de ressource : recharger ne débloquerait rien.
-  if (isEngaged(active, b?.combatants ?? []) && !canFireWhileEngaged(w, catalogueDu(get())))
+  if (isEngaged(active, b?.combatants ?? [], catalogueDu(get())) && !canFireWhileEngaged(w, catalogueDu(get())))
     return { motif: 'engageSansPistolet', ...tir };
   // Restriction d'armes à distance de la rencontre (#471, NADJ 21 l.131) — même refus AVANT tout autre
   // gate de ressource (Recharge/munition), pour ne pas dire « recharger » à une arme de toute façon bannie.

@@ -2,6 +2,7 @@
 /** La page de l'éditeur de campagne jouée au clic (MyEdO/game#5004) : une scène renommée part au dépôt, un refus se lit et
  *  laisse l'écriture à refaire ; la scène ouverte se joue sur place, telle qu'elle est éditée, et sa sortie rouvre l'éditeur. */
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { contenu as jeu } from '../../../src/scenes/fixtures/contenuDuCommun';
 import paquet from '../../../src/scenes/fixtures/paquet-de-test.json';
 import { audioEnregistre } from '../../kit/audioEnregistre.testkit';
 import { musique } from '../../pions/musique';
@@ -16,7 +17,7 @@ async function renommer(refus: string | null) {
   const page = document.body.appendChild(document.createElement('main'));
   const ecrits: { id: string; projet: { scenes: { label: string }[] } }[] = [];
   monterLEditeur(page, structuredClone(paquet), {
-    manifeste: {}, chapitre: async () => null,
+    manifeste: {}, jeu, chapitre: async () => null,
     ecrire: async (id, texte) => { ecrits.push({ id, projet: JSON.parse(texte) }); return refus; },
   });
   const formulaire = page.querySelector<HTMLFormElement>('form[data-verbe="nommer"]')!;

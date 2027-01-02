@@ -139,7 +139,7 @@ describe('tout porteur de passifs porte l’immunité, à tout État du catalogu
   /** MUTATION : retirer les Traits d'`immuniseALEtat` (`engine/poseDesEtats.ts`) — le Trait inhérent ne protège plus. */
   it.each<[string, Partial<Combatant>]>([
     ['un Trait inhérent', { traits: [{ id: TRAIT.id }] }],
-    ['un Talent', { talents: [{ talentId: TALENT.id, times: 1 }] }],
+    ['un Talent', { talents: [{ id: TALENT.id, times: 1 }] }],
     ['une mutation', { mutations: [{ id: 'mutation-du-banc', label: 'Mutation du banc', passive }] as never }],
     ['un effet actif de sort', { activeEffects: [{ label: 'Sort', bonus: 0, duration: { scale: 'rounds', left: 3 }, passive }] as never }],
   ])('%s', (_, fiche) => {

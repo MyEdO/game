@@ -125,7 +125,7 @@ function lanceur(e: PartieDuRoguelite, p: Profil, niveau: number, dieu: string |
   h.c.xp = 1e6;
   apprendreLaVoie(e, h);
   const voie = e.heros(h.c.id)!;
-  if (voie.c.talents.some((t) => castingKindOf(t.talentId) === 'arcane')) voie.c.spells = [...new Set([...(voie.c.spells ?? []), ...essais])];
+  if (voie.c.talents.some((t) => castingKindOf(t.id) === 'arcane')) voie.c.spells = [...new Set([...(voie.c.spells ?? []), ...essais])];
   return voie;
 }
 

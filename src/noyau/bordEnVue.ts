@@ -73,7 +73,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   const journee = semaine || !vehicule ? [] : testsDeLaJournee(v.infestation, coque.missing > 0, immobile !== null).flatMap(({ test, enjeu }) => {
     const role = roles.find((r) => r.id === entreeDe('crewTestTypes', test, cat)?.essential.id);
     if (!role) return [];
-    const tenus = shipDefaultRoles(equipageApte(s.party), test, navigationDuNavire(navigation, vehicule), cat);
+    const tenus = shipDefaultRoles(equipageApte(s.party, cat), test, navigationDuNavire(navigation, vehicule), cat);
     return [{ id: test, nom: refLabel('stakes', { id: enjeu }, undefined, cat), icone: role.icone, competence: role.competence, role: role.label, tenants: s.party.filter((h) => tenus.get(h.id) === role.id).map((h) => h.label) }];
   });
   const activites = semaine ? seaActivitiesCatalog(s.pendingSeaActivities?.escale, cat) : [];

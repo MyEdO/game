@@ -97,10 +97,10 @@ describe('les Événements de karak', () => {
   });
 
   it.each([[0, 1], [1, 2]])('Des jours bien sombres : %i niveau de Vision nocturne, %i à la prochaine aventure (LSS 41 l.77)', (possede, attendu) => {
-    const banc = ouvrir([{ ...nain('A'), talents: possede ? [{ talentId: 'vision-nocturne', times: possede }] : [] }]);
+    const banc = ouvrir([{ ...nain('A'), talents: possede ? [{ id: 'vision-nocturne', times: possede }] : [] }]);
     interlude(banc, 'karak-jours-sombres');
     clore(banc);
-    expect(effectiveTalents(heros(banc, 'A')).filter((x) => x.talentId === 'vision-nocturne').map((x) => x.times)).toEqual([attendu]);
+    expect(effectiveTalents(heros(banc, 'A')).filter((x) => x.id === 'vision-nocturne').map((x) => x.times)).toEqual([attendu]);
   });
 
   it('à qui poursuit une Ambition ordinaire, aucune', () => {

@@ -136,7 +136,7 @@ const REGION_SANS_REGLE = catDeRegion(false);
 const AN = daysPerYear(REGION) * MINUTES_PER_DAY, DEBUT = campaignStart(REGION);
 
 const spell = (domainId: string | null) => (domainId === null ? {} : { domain: { id: domainId } });
-const sorcier = (talents: { talentId: string; spec?: string }[] = []): Combatant =>
+const sorcier = (talents: { id: string; spec?: string }[] = []): Combatant =>
   (combattantDeTest({ id: 'c1', label: 'Sorcier', talents: talents.map((x) => ({ times: 1, ...x })) }));
 
 type Joue = Parameters<typeof testAuLieu>[0];
@@ -316,7 +316,7 @@ describe('Phénomènes arcaniques (folios 193-198)', () => {
     const env = { phenomena: [{ id: 'corruption-chaotique' }] };
     const profane = sorcier();
     const id = 'talent-chaos-propre-au-catalogue-temoin';
-    const cultiste = sorcier([{ talentId: id, spec: 'nurgle' }]);
+    const cultiste = sorcier([{ id, spec: 'nurgle' }]);
     const avecTalent = catalogueDeTest({
       ...LIVRE_D_INCANTATION,
       'arcane-phenomena.json': TEMOIN,
@@ -543,7 +543,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
   it('sort lu au grimoire : la cible de Focalisation est le NI de l’Incantation, doublé puis allégé par le lieu (LDB 47 l.21)', () => {
     const cat = catDeSorts();
     const lecteur = mk({
-      talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as never,
+      talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] as never,
       items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: [sortAuNi4.id], qualities: [], enc: 0, equipped: false }] as never,
     });
     const double = { ...sortAuNi4, cn: effectiveCastingNumber(sortAuNi4.cn, { id: sortAuNi4.id, kind: 'sort' }, politiqueDIncantation('niDuGrimoire', cat)) };

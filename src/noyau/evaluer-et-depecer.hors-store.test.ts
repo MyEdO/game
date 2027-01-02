@@ -50,7 +50,7 @@ function heros(id: string, p: Partial<Combatant> = {}): Combatant {
   }) as Combatant;
 }
 
-const DETECTEUR = { talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>;
+const DETECTEUR = { talents: [{ id: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>;
 /** Une ligne de butin non identifiée, et ce que ses tentatives ont déjà posé. */
 const ligne = (uid: string, effet: Record<string, unknown> = {}) => ({ uid, label: 'Épée', effect: { type: 'giveTrapping', objet: { id: 'epee' }, identified: false, ...effet } });
 const victoire = (over: Record<string, unknown> = {}) => ({ xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [], harvested: [], ...over });

@@ -46,7 +46,7 @@ function monte(gmSeat: number | undefined): Combatant {
   seedBattleRng(7);
   const h = mk('h', 'groupe', { x: 1, y: 1 });
   h.size = 'enorme'; h.characteristics['capacite-de-combat'] = 95; poserLElan(h, 3);
-  h.talents = [{ talentId: 'assaut-feroce', times: 1 }] as Combatant['talents'];
+  h.talents = [{ id: 'assaut-feroce', times: 1 }] as Combatant['talents'];
   const ennemis = [mk('e1', 'ennemis', { x: 2, y: 1 }), mk('e2', 'ennemis', { x: 1, y: 2 }), mk('e3', 'ennemis', { x: 0, y: 1 })];
   for (const e of ennemis) { e.characteristics['capacite-de-combat'] = 5; e.characteristics.agilite = 5; }
   const combatants = [h, ...ennemis];

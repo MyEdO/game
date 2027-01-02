@@ -112,7 +112,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   poserLObservateurDesJets((jet, r, origine) => {
     if (estUneDefense(jet)) gacherLaVisee(get().battle, porteurDuJet(get(), jet), 'autre', get().catalogue); // CRB 036 l.175
     if (jet.porteur !== null && r.success && !('puissance' in jet.teste)) marquerLeChefDeGuerre(get, set, jet.porteur, jet.teste);
-    bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine));
+    bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine, get().catalogue));
   });
   poserLaLectureDuPorteur((jet, cible) => lireLePorteur(get(), jet, cible));
   poserLeModulateurDesJets((jet, roll, cible, origine) => modulerLeJet(get, set, jet, roll, cible, origine));

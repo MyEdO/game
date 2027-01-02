@@ -75,7 +75,7 @@ export function rentrerAuxCamps(get: Get, set: Set): void {
 /** Les objets que la compagnie `id` garde au coffre (`ReglageDuTour.coffre`), portés par les siens, y passent, dit au journal (fait `coffre`). MyEdO/game#5215 */
 function verserAuCoffre(get: Get, set: Set, id: IdDeCompagnie): void {
   for (const objet of get().reglageDuTour?.coffre?.objets ?? []) {
-    const siens = effectifDeLaCompagnie(get(), id), n = unitesDuTrapping(siens, objet);
+    const siens = effectifDeLaCompagnie(get(), id), n = unitesDuTrapping(siens, objet, get().catalogue);
     if (!n) continue;
     prendreLesObjets(get, set, siens, { objet, nombre: n }, undefined);
     changerLeCoffre(set, id, objet, n);

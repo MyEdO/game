@@ -62,7 +62,7 @@ describe('bordée : chaque coup naît sur la cible vivante (MDG 73 l.73)', () =>
 
   for (const graine of [1, 2, 3, 7]) it(`aa, graine ${graine} : le 2e coup frappe une cible à 0 Blessure, sa Localisation est relancée (AA 45 l.5, l.31)`, () => {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
-    const [premier, second] = bordee(pirate(1, { talents: [{ talentId: 'chanceux', times: 1 }] } as Partial<Combatant>), graine);
+    const [premier, second] = bordee(pirate(1, { talents: [{ id: 'chanceux', times: 1 }] } as Partial<Combatant>), graine);
     expect(premier).toContain('(Bras droit)');
     expect(second).toMatch(/\(nouvelle Localisation : [^)]+\)/);
   });

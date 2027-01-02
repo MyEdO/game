@@ -47,7 +47,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: a }); });
 function hero(withTalent: boolean): Combatant {
   const h = combattantDeTest({
     id: 'alix', label: 'Alix', camp: 'groupe', movement: 4,
-    talents: withTalent ? [{ talentId: 'fuite', times: 1 }] : [],
+    talents: withTalent ? [{ id: 'fuite', times: 1 }] : [],
   });
   banc.setState({ party: [h] });
   return h;

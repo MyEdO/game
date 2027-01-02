@@ -1,5 +1,5 @@
 import { elanFixe } from '../engine/elan.testkit';
-import { PART_DE_L_HOMME_DE_MAIN_DU_BANC } from '../engine/reglesDuBanc.testkit';
+import { APPARENCES_DU_BANC, PART_DE_L_HOMME_DE_MAIN_DU_BANC } from '../engine/reglesDuBanc.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -33,7 +33,7 @@ const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
 // LDB 64 l.11
 const CAT = catalogueDeTest({
-  'reglesOptionnelles.json': [PART_DE_L_HOMME_DE_MAIN_DU_BANC],
+  'reglesOptionnelles.json': [APPARENCES_DU_BANC, PART_DE_L_HOMME_DE_MAIN_DU_BANC],
   'trappings.json': [{
     id: 'bourse', type: 'trappings', label: 'Bourse de la partie', accord: 'feminin', categorie: 'trapping', subType: null,
     availability: null, price: null, qualities: [], source: { book: 'livre-de-base', page: 301 },

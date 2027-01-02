@@ -47,7 +47,7 @@ function duel(coeur: keyof typeof CAT, actif: 'h' | 'e', { h: duHeros, e: deLEnn
   banc = ouvrirLeBanc({ catalogue: CAT[coeur], desFixes: true });
   const de = (id: string, camp: Combatant['camp'], x: number, over?: Partial<Combatant>): Combatant => combattantDeTest({
     id, label: id, camp, pos: { x, y: 2 }, weapons: [MELEE], wounds: blessuresDeBase(20), characteristics: { 'capacite-de-combat': 40, force: 40, agilite: 40, 'force-mentale': 40 },
-    talents: [{ talentId: idDeFixture('talent', TALENT), times: 1 }], ...over,
+    talents: [{ id: idDeFixture('talent', TALENT), times: 1 }], ...over,
   });
   const h = de('h', 'groupe', 2, duHeros), e = de('e', 'ennemis', 3, { talents: [], ...deLEnnemi });
   engage(h, e);
@@ -77,7 +77,7 @@ const ENNEMI_QUI_AGIT: [string, string, (e: Combatant, h: Combatant) => void, { 
   ['Empoignade', 'empoignade', (e, h) => { setGrapple(h, e); startGrapple(g, banc.setState, PASSE, e, h); }],
   ['se libérer', 'liberation', (e) => ouvrirLaRecuperation(g, banc.setState, e, 'empetre', false), { e: empetrePar('h') }],
   ['Au contact', 'auContact', (e, h) => startAuContact(g, banc.setState, PASSE, e, h)],
-  ['Distraire', 'distraire', (e, h) => ouvrirLaManoeuvre(g, banc.setState, 'distraire', e, [h]), { e: { talents: [{ talentId: idDeFixture('talent', TALENT), times: 1 }] } }],
+  ['Distraire', 'distraire', (e, h) => ouvrirLaManoeuvre(g, banc.setState, 'distraire', e, [h]), { e: { talents: [{ id: idDeFixture('talent', TALENT), times: 1 }] } }],
   ['Désarmer', 'desarmer', (e, h) => ouvrirLaManoeuvre(g, banc.setState, 'desarmer', e, [h])],
   ['Battre', 'coupDAvantage', (e, h) => ouvrirLeCoup(g, banc.setState, 'battre', e, [h])],
   ['se désengager', 'esquiveDuDesengagement', (e) => startDisengage(g, banc.setState, e), { h: { advantage: elanFixe(1) } }],

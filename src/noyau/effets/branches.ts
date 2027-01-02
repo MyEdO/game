@@ -246,7 +246,7 @@ export function brancheDeLEtape(step: Pick<BuiltCascadeStep, 'id' | 'chosen' | '
  * de l'un de ces Groupes (`flowDeChacun`). ADE3 09 l.139 ; HEPG 49 l.45
  */
 export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, { kind: 'choix' }>, label: string, cc: ConditionCtx, porteur?: PorteurDuFlow, issue?: IssueDeTest): boolean {
-  const decideur = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
+  const decideur = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneurDeboutDuMonde(get(), get().catalogue) ?? meneurDuMonde(get(), get().catalogue);
   const node = choixDeploye(choix, decideur, get().catalogue, undefined, faitsDuLieu(get).entreesDuMonde(decideur));
   if (node.unanime) {
     const s = get();
@@ -388,7 +388,7 @@ export function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { k
   const cat = get().catalogue;
   const adversaire = garanti(node.test.opposed?.adversaire, label, 'adversaire du Test hors combat');
   const hais = haisDeLInterlocuteur(get());
-  const meneur = meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
+  const meneur = meneurDeboutDuMonde(get(), cat) ?? meneurDuMonde(get(), cat);
   const seul = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneur && hais.has(meneur.id) ? get().party.find((h) => !h.dead && !hais.has(h.id)) : meneur;
   const testeurs = (heros ?? (seul ? [seul] : [])).filter((h) => !h.dead && !hais.has(h.id) && resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, h, cat), sujet: h, catalogue: cat }).joue);
   if (!testeurs.length) return false;

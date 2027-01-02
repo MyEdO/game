@@ -67,6 +67,10 @@ export function vignetteDuGeste(x: number, pied: number, texte: string, { couleu
   const r = hasard(graine);
   const ecarts = Array.from({ length: 7 }, () => (r() - 0.5) * 1.6);
   const taille = Math.round(14 * k);
+  const milieu = texte.length / 2;
+  const coupe = texte.length <= 21 ? -1 : [...texte.matchAll(/ /g)].reduce((proche, { index }) => Math.abs(index - milieu) < Math.abs(proche - milieu) ? index : proche, -1);
+  const lignes = coupe < 0 ? [texte] : [texte.slice(0, coupe), texte.slice(coupe + 1)];
+  const longueur = Math.max(...lignes.map((l) => l.length));
   const dureeMs = 1700;
   return {
     dureeMs,
@@ -78,16 +82,19 @@ export function vignetteDuGeste(x: number, pied: number, texte: string, { couleu
       ctx.font = `700 ${taille}px "Alegreya Sans", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const demi = (texte.length * taille * LARGEUR_D_UNE_LETTRE / 2 + 6 * k) * pose, trait = Array.from({ length: 7 }, (_, i): Point => [x - demi + (2 * demi * i) / 6, y + 8.5 * k + ecarts[i] * k]);
+      const demi = (longueur * taille * LARGEUR_D_UNE_LETTRE / 2 + 6 * k) * pose, trait = Array.from({ length: 7 }, (_, i): Point => [x - demi + (2 * demi * i) / 6, y + 8.5 * k + ecarts[i] * k]);
       pinceau(ctx, trait, 4.4 * k, melange(ENCRE, ENCRE, 0, 0.8 * vie));
       pinceau(ctx, trait, 2.2 * k, melange(couleur, LUMIERE, 0.2, vie));
       ctx.globalAlpha = pose * vie;
       ctx.lineJoin = 'round';
       ctx.lineWidth = 3.6 * k;
       ctx.strokeStyle = ENCRE;
-      ctx.strokeText(texte, x, y);
       ctx.fillStyle = melange(couleur, LUMIERE, 0.72);
-      ctx.fillText(texte, x, y);
+      lignes.forEach((ligne, i) => {
+        const haut = y - (lignes.length - 1 - i) * taille * 1.15;
+        ctx.strokeText(ligne, x, haut);
+        ctx.fillText(ligne, x, haut);
+      });
       ctx.globalAlpha = 1;
     },
   };
@@ -222,18 +229,30 @@ export const PROJECTILES = {
   /** Une comète de pinceau, sa tête lumineuse et sa queue teinte. */
   'trait-magique': (de, vers, { couleur, echelle: k, dureeMs, cloche: h, graine }) => {
     const r = hasard(graine);
-    const b = bosses(r, 7, 0.4);
+    const b = bosses(r, 7, 0.4), phase = r() * 2 * Math.PI;
+    const reflet = melange(couleur, LUMIERE, 0.65);
     return {
       dureeMs,
       peindre(ctx, ms) {
         const u = ms / dureeMs;
-        const q = traine(de, vers, u, h, 0.35, 9);
-        pinceau(ctx, q, 13 * k, ENCRE, true);
-        pinceau(ctx, q, 10 * k, melange(couleur, ENCRE, 0.1), true);
-        pinceau(ctx, q.slice(3), 5 * k, melange(couleur, LUMIERE, 0.6), true);
+        const longueur = Math.min(0.35, u), q = traine(de, vers, u, h, longueur, 17);
+        pinceau(ctx, q, 9.5 * k, ENCRE, true);
+        pinceau(ctx, q, 7 * k, couleur, true);
+        pinceau(ctx, q.slice(5), 3 * k, reflet, true);
+        /** Deux fils se croisent autour du trait et s'enroulent à sa pointe. */
+        const ecarts = q.map((_, i): Point => {
+          const v = i / (q.length - 1), a = cap(de, vers, u - (1 - v) * longueur, h);
+          const d = 13 * k * (1 - v) * Math.min(1, u * 8) * Math.sin(phase + ms / 55 + v * 7);
+          return [-d * Math.sin(a), d * Math.cos(a)];
+        });
+        for (const sens of [-1, 1]) {
+          const fil = q.map(([px, py], i): Point => [px + sens * ecarts[i][0], py + sens * ecarts[i][1]]);
+          pinceau(ctx, fil, 3 * k, ENCRE);
+          pinceau(ctx, fil, 1.65 * k, reflet);
+        }
         const [x, y] = enVol(de, vers, u, h);
-        tache(ctx, x, y, 7.5 * k, b, melange(couleur, LUMIERE, 0.4), ENCRE, ms / 40);
-        tache(ctx, x, y, 3.6 * k, b, LUMIERE, '', ms / 30);
+        tache(ctx, x, y, 6 * k, b, melange(couleur, LUMIERE, 0.4), ENCRE, ms / 40);
+        tache(ctx, x, y, 2.8 * k, b, LUMIERE, '', ms / 30);
       },
     };
   },
@@ -316,9 +335,9 @@ export interface Parcours extends Encre {
 }
 
 /** Le chemin `chemin` (au moins deux points) parcouru d'un bout à l'autre : la place et le cap (radians) à la part `u`
- *  de sa longueur. */
-function leLongDe(chemin: readonly Point[]): (u: number) => { place: Point; cap: number } {
-  const longueurs = chemin.slice(1).map((p, i) => Math.hypot(p[0] - chemin[i][0], p[1] - chemin[i][1]));
+ *  de sa durée si les temps par segment sont connus, de sa longueur sinon. */
+function leLongDe(chemin: readonly Point[], durees?: readonly number[]): (u: number) => { place: Point; cap: number } {
+  const longueurs = durees ?? chemin.slice(1).map((p, i) => Math.hypot(p[0] - chemin[i][0], p[1] - chemin[i][1]));
   const total = longueurs.reduce((a, l) => a + l, 0) || 1;
   return (u) => {
     let reste = borne(u) * total;
@@ -339,10 +358,10 @@ const ecarte = (p: Point, cap: number, d: number): Point => [p[0] - Math.sin(cap
 /** Le temps que retombe la poussière d'une foulée, en millisecondes, et l'écart de deux foulées. */
 const VIE_D_UNE_FOULEE = 620, FOULEE_MS = 210;
 
-/** Ce que lève chaque foulée d'un coureur le long de `chemin`, parcouru d'un pas égal en `dureeMs`, à la `force` de sa course : un peu
+/** Ce que lève chaque foulée d'un coureur le long de `chemin`, parcouru en `dureeMs`, à la `force` de sa course : un peu
  *  de poussière rejetée derrière lui, et deux mottes. */
-function sousLesPas(chemin: readonly Point[], dureeMs: number, k: number, r: () => number, force: number): Dessin['peindre'] {
-  const le = leLongDe(chemin), length = Math.max(2, Math.round(dureeMs / FOULEE_MS)), foulees = Array.from({ length }, (_, i) => {
+function sousLesPas(chemin: readonly Point[], dureeMs: number, k: number, r: () => number, force: number, durees?: readonly number[]): Dessin['peindre'] {
+  const le = leLongDe(chemin, durees), length = Math.max(2, Math.round(dureeMs / FOULEE_MS)), foulees = Array.from({ length }, (_, i) => {
     const { place, cap: axe } = le((i + 0.35) / length), [x, y] = ecarte(place, axe, (i % 2 ? 4 : -4) * k), arriere = Math.atan2(Math.sin(axe) * -0.5 - 0.5, -Math.cos(axe));
     return { ne: ((i + 0.35) / length) * dureeMs, x, y, nuees: gerbe(r, 6, { v: [14, 62], t: [2, 3.8], ouverture: 0.7, axe: arriere }).map((g, j) => ({ ...g, cote: (j - 2.5) * 2.6 })), mottes: gerbe(r, 2, { v: [60, 130], t: [0.7, 1.4], ouverture: 0.8, axe: arriere }) };
   });
@@ -359,19 +378,19 @@ function sousLesPas(chemin: readonly Point[], dureeMs: number, k: number, r: () 
   };
 }
 
-type FaiseurDeTrainee = (chemin: readonly Point[], p: Required<Parcours>) => Dessin;
+type FaiseurDeTrainee = (chemin: readonly Point[], p: Required<Parcours> & { durees?: readonly number[] }) => Dessin;
 
 /** Les traînées d'un déplacement, peintes le long du chemin de la figure (de pied en pied) tant qu'elle le parcourt, par
  *  le nom que leur donne le catalogue des rendus ; chacune s'éteint après l'arrivée. */
 export const TRAINEES = {
   /** La poussière que lèvent, l'un après l'autre, les talons d'une Course. LDB 15 l.39-41 */
-  'poussiere-de-course': (chemin, { echelle: k, graine, dureeMs }) => {
-    const peindre = sousLesPas(chemin, dureeMs, k, hasard(graine), 0.8);
+  'poussiere-de-course': (chemin, { echelle: k, graine, dureeMs, durees }) => {
+    const peindre = sousLesPas(chemin, dureeMs, k, hasard(graine), 0.8, durees);
     return { dureeMs: dureeMs + VIE_D_UNE_FOULEE, peindre };
   },
   /** L'élan d'une Charge : la terre qu'arrache chacun de ses pas, et celle que son arrêt pousse devant lui. LDB 15 l.33-37 */
-  'elan-de-charge': (chemin, { echelle: k, graine, dureeMs }) => {
-    const r = hasard(graine), pas = sousLesPas(chemin, dureeMs, k, r, 1.25), { place: [x, y], cap: axe } = leLongDe(chemin)(1);
+  'elan-de-charge': (chemin, { echelle: k, graine, dureeMs, durees }) => {
+    const r = hasard(graine), pas = sousLesPas(chemin, dureeMs, k, r, 1.25, durees), { place: [x, y], cap: axe } = leLongDe(chemin)(1);
     const nuees = gerbe(r, 7, { v: [50, 130], t: [5, 9], ouverture: 1.5, axe }), mottes = gerbe(r, 8, { v: [80, 170], t: [0.9, 1.9], ouverture: 1.7, axe: axe * 0.5 - Math.PI / 4 });
     return {
       dureeMs: dureeMs + VIE_D_UNE_FOULEE,

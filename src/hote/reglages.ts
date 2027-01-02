@@ -45,6 +45,7 @@ import {
   type JeuQuiSeRegle,
   type PartieReglee,
 } from './reglesMaison';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Une entrée des réglages : une règle maison ou une préférence de confort. */
 type Forme = OptionalRule | Preference;
@@ -110,8 +111,8 @@ type EtatRegle = Pick<JeuDuNoyau, 'battle' | 'net' | 'catalogue'>;
 
 /** Les règles de la partie `etat`, sinon d'une partie neuve du jeu `jeu` : celles qu'elle offre, aucune sans partie ni jeu, les valeurs
  *  qui remplacent leur défaut, les livres au choix, écartés ou non, ce qui les ferme, et ce que le registre en a retiré, dit une fois. */
-function lireLesRegles(stockage: Stockage | null, jeu: JeuQuiSeRegle | null, etat: EtatRegle | null) {
-  const cat = etat?.catalogue ?? (jeu && catalogueDUneNeuve(stockage, jeu));
+function lireLesRegles(stockage: Stockage | null, jeu: JeuQuiSeRegle | null, etat: EtatRegle | null, socle: Catalogue = catalogueDuProcessus()) {
+  const cat = etat?.catalogue ?? (jeu && catalogueDUneNeuve(stockage, jeu, socle));
   const verrou = etat && reglesMaisonMutables(etat);
   const retraits = jeu && prendreLeTemoinDesReglesMaison(stockage, jeu);
   return {
@@ -156,8 +157,8 @@ function livreEnScene({ livre, apports, propose }: ReturnType<typeof lireLesRegl
 
 /** Les réglages en scène sur `stockage`, aux règles de la partie `etat`, sinon à celles d'une partie neuve du jeu `jeu`,
  *  dont le départ est celui du jeu, `duJeu`, sinon le livre. */
-export function reglagesEnScene(stockage: Stockage | null, jeu: JeuQuiSeRegle | null, etat: EtatRegle | null, duJeu: Readonly<Record<string, RuleValue>> = jeu?.composition.regles ?? {}): ReglagesEnScene {
-  const { surcharges, refus, offertes, livres, retraits } = lireLesRegles(stockage, jeu, etat);
+export function reglagesEnScene(stockage: Stockage | null, jeu: JeuQuiSeRegle | null, etat: EtatRegle | null, duJeu: Readonly<Record<string, RuleValue>> = jeu?.composition.regles ?? {}, cat: Catalogue = catalogueDuProcessus()): ReglagesEnScene {
+  const { surcharges, refus, offertes, livres, retraits } = lireLesRegles(stockage, jeu, etat, cat);
   const deVolet = (volet: Preference['volet']) => PREFERENCES.filter((p) => p.volet === volet).map(preferenceEnScene);
   return {
     volets: { son: deVolet('son'), jeu: deVolet('jeu') },
@@ -185,6 +186,7 @@ export function jouerUnReglage<R>(
   jeu: JeuQuiSeRegle | null,
   geste: { type: unknown; args: unknown },
   partie: (PartieReglee & { reprendreLaCadence: () => R }) | null,
+  socle: Catalogue = catalogueDuProcessus(),
 ): R | null {
   const args = Array.isArray(geste.args) ? geste.args : [];
   const [id, valeur] = args;
@@ -202,9 +204,9 @@ export function jouerUnReglage<R>(
     return partie && cadenceAvant !== lireCadence() ? partie.reprendreLaCadence() : null;
   }
   if (geste.type === 'livre') {
-    const [book, propose] = args, cat = partie?.etat().catalogue ?? (jeu && catalogueDUneNeuve(stockage, jeu));
+    const [book, propose] = args, cat = partie?.etat().catalogue ?? (jeu && catalogueDUneNeuve(stockage, jeu, socle));
     if (!cat || args.length !== 2 || typeof propose !== 'boolean' || !livresAuChoix(cat).some((l) => l.livre.id === book)) return refuser('validation', t('ecran.reglages.inconnu', { id }));
-    if (!partie) reglerUnLivreDuJeu(stockage, garanti(jeu, id, 'jeu réglé'), id, propose);
+    if (!partie) reglerUnLivreDuJeu(stockage, garanti(jeu, id, 'jeu réglé'), id, propose, socle);
     else {
       const verrou = reglerUnLivreDeLaPartie(partie, id, propose);
       if (verrou) return refuser('regle', humanizeRefus(verrou, cat));
@@ -214,7 +216,7 @@ export function jouerUnReglage<R>(
   if (geste.type !== 'regle' && geste.type !== 'retablir') return refuser('validation', 'type, `preference`, `pourcent`, `regle`, `retablir` ou `livre`');
   const regle = OPTIONAL_RULES.find((r) => r.id === id);
   if (!regle || args.length !== (geste.type === 'regle' ? 2 : 1)) return refuser('validation', t('refus.regleOptionnelleInconnue', { id }));
-  const cat = partie?.etat().catalogue ?? (jeu && catalogueDUneNeuve(stockage, jeu));
+  const cat = partie?.etat().catalogue ?? (jeu && catalogueDUneNeuve(stockage, jeu, socle));
   if (!cat) return refuser('validation', 'une règle maison se règle dans une partie, ou pour un jeu');
   const refus = refusDuReglage(regle, cat);
   if (refus !== null) return refuser('validation', refus);
@@ -224,6 +226,6 @@ export function jouerUnReglage<R>(
   if (partie) {
     const verrou = reglerUneRegleDeLaPartie(partie, regle.id, reglee);
     if (verrou) return refuser('regle', humanizeRefus(verrou, cat));
-  } else reglerUneRegleDuJeu(stockage, garanti(jeu, regle.id, 'jeu réglé'), regle.id, reglee);
+  } else reglerUneRegleDuJeu(stockage, garanti(jeu, regle.id, 'jeu réglé'), regle.id, reglee, socle);
   return null;
 }

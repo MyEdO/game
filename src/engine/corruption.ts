@@ -334,7 +334,7 @@ export function attachMutation(
  *  Sort », EDOC 103 l.15) ; le chemin CORRUPTION (corruptionFlow → `attacherLaMutation`, sans effet
  *  actif porteur) reste PERMANENT, jamais détaché. Armes, PA et Blessures dérivés se rapprochent chez l'appelant
  *  (`rapprocherDesMutations`, `engine/items/usure.ts`), comme à l'attache. Mute `c`. */
-export function detachMutation(c: Combatant, m: Mutation): void {
+export function detachMutation(c: Combatant, m: Mutation, cat: Catalogue = catalogueDuProcessus()): void {
   const list = c.mutations ?? [];
   let i = -1;
   for (let k = list.length - 1; k >= 0; k--) if (list[k].id === m.id && (list[k].roll ?? null) === (m.roll ?? null)) { i = k; break; }
@@ -350,7 +350,7 @@ export function detachMutation(c: Combatant, m: Mutation): void {
     if (op.op === 'grantTrait') {
       for (let n = op.target?.pick ?? 1; n > 0; n--) {
         const k = dernierIndex(c.traits ?? [], (t) => t.id === op.trait.id && deLaMutation(t.src));
-        if (k >= 0) removeGrantedTrait(c, c.traits![k]);
+        if (k >= 0) removeGrantedTrait(c, c.traits![k], cat);
       }
     } else if (op.op === 'grantPsychTrait') {
       const { type, cible } = traitOctroye(op);
@@ -365,8 +365,8 @@ export function detachMutation(c: Combatant, m: Mutation): void {
 /** Détache les mutations portées par les ActiveEffect EXPIRÉS (op `rollMutation` temporisée) — MIROIR de
  *  `dropExpiredGrantedTraits`, appelé aux MÊMES coutures d'expiration (fin de Round / horloge / dissipation).
  *  L'appelant s'y rapproche (`rapprocherDesMutations`, `engine/items/usure.ts`). */
-export function dropExpiredGrantedMutations(c: Combatant, expired: { grantedMutation?: Mutation }[]): void {
-  for (const e of expired) if (e.grantedMutation) detachMutation(c, e.grantedMutation);
+export function dropExpiredGrantedMutations(c: Combatant, expired: { grantedMutation?: Mutation }[], cat: Catalogue = catalogueDuProcessus()): void {
+  for (const e of expired) if (e.grantedMutation) detachMutation(c, e.grantedMutation, cat);
 }
 
 // ---------------------------------------------------------------------------

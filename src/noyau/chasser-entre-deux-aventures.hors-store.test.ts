@@ -106,7 +106,7 @@ function interlude({ arc = true, coeur = '4e' as Coeur, depart = 'hameau' as str
   const cat = catalogue(coeur);
   const h = combattantDeTest({
     id: H, label: 'Chasseur', camp: 'groupe', skills: [{ id: 'survie-en-exterieur', characteristic: 'intelligence', advances: 20 }],
-    talents: niveau ? [{ talentId: PECHEUR, times: niveau }] : [],
+    talents: niveau ? [{ id: PECHEUR, times: niveau }] : [],
     items: arc ? [garanti(itemFromTrappingById(ARC, idsDeTest, undefined, undefined, cat), ARC, 'arc de fixture')] : [],
   });
   const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], screen: 'interlude' } });

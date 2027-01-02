@@ -286,7 +286,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
 
   it('Frappe blessante joue une fois : au Critique du coup, pas à ceux que sa rangée ajoute (LDB 10 l.486 ; l.699)', () => {
     const s = { ...ship(), id: 'nav', postes: canons() };
-    const a: Combatant = { ...auteur(), talents: [{ talentId: 'frappe-blessante', times: 1 }] };
+    const a: Combatant = { ...auteur(), talents: [{ id: 'frappe-blessante', times: 1 }] };
     const banc = enBataille([a, s]);
     const avant = s.wounds.current;
     critiquer(banc, s, { localisation: 90, critique: 10, rangee: 2 }, a);

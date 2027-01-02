@@ -17,7 +17,7 @@ function groupeEnRoute(party: Combatant[], possessions: Possession[], mode: Trav
     const mounts = partyMounts(party, possessions, cat);
     return mounts.length ? { mouvementMin: Math.min(...mounts.map((m) => m.profile.m)), enSelle: true } : undefined;
   }
-  const mouvementMin = mode === 'pied' ? aPied ?? partyWalkSpeed(party) : marche ?? vehicleTravel(mode, cat)?.movement;
+  const mouvementMin = mode === 'pied' ? aPied ?? partyWalkSpeed(party, cat) : marche ?? vehicleTravel(mode, cat)?.movement;
   return mouvementMin ? { mouvementMin, enSelle: false, ...(vaSurLeFleuve(mode, cat) ? { bateau: bateauEnLecture(mode, bateau, cat) } : {}) } : undefined;
 }
 

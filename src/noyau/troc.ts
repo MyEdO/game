@@ -160,7 +160,7 @@ export function optionsDeTroc(s: Jeu, m: MerchantState, resolveTrapping: Trappin
       const cedables = exemplairesCedables(h, article, s, cat);
       const refus = (cedables[0] && refusDePrendreALHomme(s, h, [cedables[0]])) ?? refusDuBienDeTroc(trapping, { s, m }, cat) ?? refusDeLaReplique(cedables[0], trapping, m, cat) ?? (prixListeDuBien(trapping, spec, cat) * (cedables[0] ? facteurFeint(cedables[0], s) : 1) > 0 ? null : { motif: 'trocSansPrix' });
       const label = spec ? refLabel('trappings', { id, spec }, undefined, cat) : trapping.label;
-      out.push({ heroId: h.id, article, label, count: unitesDuTrapping([{ items: cedables }], undefined), refus });
+      out.push({ heroId: h.id, article, label, count: unitesDuTrapping([{ items: cedables }], undefined, cat), refus });
     }
   }
   return out;
@@ -188,7 +188,7 @@ export function devisDeTroc(
   const quote = refused ? null : barterQuote(donne, recu, getCount, { s, m }, cat, tailles, specs, cransDuTroc(s, m, opts));
   const stockQty = m.stock.find((l) => l.id === opts.getStockId)?.qty ?? 0;
   const valeurCedee = donne && quote ? lotsDeLObjet({ qty: quote.giveCount }, donne) * tailles.donne * prixListeDuBien(donne, cede.spec, cat) : 0;
-  const dispo = unitesDuTrapping([{ items: cedables }], undefined);
+  const dispo = unitesDuTrapping([{ items: cedables }], undefined, cat);
   const label = donne ? (cede.spec ? refLabel('trappings', cede, undefined, cat) : donne.label) : opts.giveArticle;
   const refus = refused ?? (donne && refusDeLaReplique(cedables[0], donne, m, cat)) ?? (!quote ? { motif: 'trocSansPrix' }
     : dispo < quote.giveCount ? { motif: 'trocExige', n: quote.giveCount, objet: dataLabel(label), dispo }

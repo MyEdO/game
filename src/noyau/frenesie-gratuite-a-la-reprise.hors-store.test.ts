@@ -29,7 +29,7 @@ function jouer(fenetre: Fenetre) {
   E.weapons = [armeDeTest(fenetre === 'assommante' ? 'marteau-a-bec-de-corbin' : 'dague')];
   E.psychState = [{ type: 'frenesie' }];
   poserLesBlessures(H, blessuresDeBase(200, 200, H));
-  if (fenetre === 'assautFeroce') { E.talents = [...(E.talents ?? []), { talentId: 'assaut-feroce', times: 1 }]; poserLElan(E, 3); }
+  if (fenetre === 'assautFeroce') { E.talents = [...(E.talents ?? []), { id: 'assaut-feroce', times: 1 }]; poserLElan(E, 3); }
   if (fenetre === 'sauvegarde') H.traits = [...(H.traits ?? []), { id: 'protection', value: 6 }];
   if (fenetre === 'deviation') { reglerLaPartie('combat-deviation-critique', true); H.armour = { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 }; }
   banc.setState({ battle: { ...g().battle!, turn: g().battle!.order.indexOf(E.id) } });

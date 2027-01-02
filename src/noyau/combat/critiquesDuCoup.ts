@@ -127,7 +127,7 @@ export function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { 
     runCombatFlow({ get, set, target: auteur, caster: auteur, label: tr('fenetre.conscience'), opsCtx: { now: get().gameTime, round: get().battle!.round, ...(source ? { source } : {}) } }, onFail);
     const perdue = auteur.loseNextAction;
     const { battle } = get();
-    const coque = battle && coqueDuSansTour(battle, auteur.id);
+    const coque = battle && coqueDuSansTour(battle, auteur.id, get().catalogue);
     const aSonTour = tientLeTour(battle, auteur.id);
     if (!perdue || aSonTour || coque) auteur.loseNextAction = due;
     if (perdue && aSonTour) set({ battle: perdreLAction(battle) });
@@ -152,7 +152,7 @@ export function applyCritAndFinalize(
   log: EntreeDuJournal[], ctx: DeviationCtx, auteur: Combatant | undefined, avantLeCoup: Combatant, crit?: CriticalResolved, suppressReveal?: boolean,
   finsDuCoup?: FinsDuCoup, plaies?: Map<HitLocation, number>,
 ): IssueDuCritique {
-  if (!crit && !ctx.entree && porteurDeCritique(target) === 'personnage') {
+  if (!crit && !ctx.entree && porteurDeCritique(target, get().catalogue) === 'personnage') {
     ouvrirLaSeverite(get, set, { mode: 'self', attackerId: ctx.attackerId ?? '', targetId: target.id, location, overkill, origine, ctx }, false, avantLeCoup);
     return 'reportee';
   }

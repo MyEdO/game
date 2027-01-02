@@ -67,8 +67,8 @@ describe('Qualité d’un objet porté ou tenu : ses ops de porteur (ADE II 21 l
 });
 
 describe('Talents octroyés par la Qualité d’un objet porté ou tenu (ADE II 21 l.226)', () => {
-  const COUP = { talentId: 'coup-de-fixture', spec: undefined, times: 1 };
-  const NAINS = { talentId: 'savoir-de-fixture', spec: 'nains', times: 1 };
+  const COUP = { id: 'coup-de-fixture', spec: undefined, times: 1 };
+  const NAINS = { id: 'savoir-de-fixture', spec: 'nains', times: 1 };
   const amulette = (uid = 'amulette', over: Partial<ItemInstance> = {}) => objet(uid, 'misc', ['octroi'], over);
 
   it('objet porté : Talents possédés, leur passif compris', () => {
@@ -89,7 +89,7 @@ describe('Talents octroyés par la Qualité d’un objet porté ou tenu (ADE II 
   });
   it('le Talent acquis prime sur l’octroi, une autre spécialisation s’y ajoute', () => {
     const c = porteur(amulette());
-    c.talents = [{ talentId: 'coup-de-fixture', times: 2 }, { talentId: 'savoir-de-fixture', spec: 'elfes', times: 1 }];
+    c.talents = [{ id: 'coup-de-fixture', times: 2 }, { id: 'savoir-de-fixture', spec: 'elfes', times: 1 }];
     expect(effectiveTalents(c, cat)).toEqual([...c.talents, NAINS]);
   });
   it('un Talent octroyé se suspend comme un Talent acquis (LDB 40 l.77)', () => {

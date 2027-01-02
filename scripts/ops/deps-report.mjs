@@ -1,5 +1,5 @@
 // Rapport mensuel d'hygiène des dépendances (#303) — dépendances inutilisées (knip) + majeures
-// obsolètes (npm outdated), ouvert en issue GitHub automatique. Le canari hebdo (canari.yml) gère
+// obsolètes (npm outdated), ouvert en issue GitHub automatique quand il porte une ligne. Le canari hebdo (canari.yml) gère
 // déjà le blocage sur vulnérabilité (npm audit) ; ce script est un RAPPORT, pas une gate.
 // Usage : node scripts/ops/deps-report.mjs (npm run deps:report). Requiert `gh` authentifié.
 import { execFileSync } from 'node:child_process'
@@ -80,6 +80,8 @@ const title = `Hygiène des dépendances — rapport ${new Date().toISOString().
 if (process.env.DEPS_REPORT_DRY_RUN) {
   console.log(title)
   console.log(body)
+} else if (!majors.length && !unused.length) {
+  console.log(`${title} : rien à trier, aucune issue.`)
 } else {
   try {
     execFileSync('gh', ['issue', 'create', '--title', title, '--body', body, '--label', 'canari'], {

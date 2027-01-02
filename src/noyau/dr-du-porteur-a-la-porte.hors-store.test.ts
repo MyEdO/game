@@ -3,6 +3,8 @@
  * porteur : la part de toute issue (LDB 85 l.154 ; MDG 41 l.85 ; MDG 82 l.17) et celle d'une réussite (LDB 10 l.19 ;
  * MDG 41 l.81). Chaque cas compare le porteur à son jumeau sans DR, au même dé.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { applyEffects } from './effets/effets';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -15,7 +17,6 @@ import { bandRowOfStep } from './bandes';
 import { monoStep } from './rollSeam';
 import { tablesDuJeu } from './tablesDuJeu';
 import { jetsEnVue } from './jetsEnVue';
-import { combatStakeRef } from '../data';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { jeterLAttaque } from '../engine/combat';
@@ -69,14 +70,14 @@ describe('chaque voie du dé d’une étape', () => {
     },
     'forcé (Résilience)': { reussi: true, jouer: () => { g().jetForcerLaReussite('cascade', 'mono'); } },
     'forcé, dé choisi': { reussi: true, jouer: () => { g().jetForcerLaReussite('cascade', 'mono'); g().jetImposerLeResultat('cascade', 23, 'mono'); } },
-    'Résistance (Menace)': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { g().jetDeciderLIssue('cascade', 'reussite', 'mono'); } },
-    'Résistance sur un jet réussi': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { imposerLesD100(23); g().jetLancer('cascade', 'mono'); g().jetDeciderLIssue('cascade', 'reussite', 'mono'); } },
+    'Résistance (Menace)': { reussi: true, seul4e: true, over: { talents: [{ id: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { g().jetDeciderLIssue('cascade', 'reussite', 'mono'); } },
+    'Résistance sur un jet réussi': { reussi: true, seul4e: true, over: { talents: [{ id: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { imposerLesD100(23); g().jetLancer('cascade', 'mono'); g().jetDeciderLIssue('cascade', 'reussite', 'mono'); } },
   };
   const ouvrir = ({ over, meta, cadreDuTest, domaine }: Etape, nu: boolean): void => {
     setDesFixes(false);
     const h = porteur('calme', over, nu);
     banc.setState({ battle: null, party: [h], pendingCascade: null });
-    const st = monoStep({ id: 'mono', kind: KIND, actor: h, label: fixtureText('Mono'), difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 50, valeurEtrangere: true }, teste: { skill: { id: 'calme' } }, menace: 'maladie', ...(cadreDuTest ? { cadreDuTest } : {}), ...(domaine ? { domaine } : {}) }, g().catalogue)!;
+    const st = monoStep({ id: 'mono', kind: KIND, actor: h, label: fixtureText('Mono'), difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue', undefined, catalogueDuProcessus()), ligne: { valeur: 50, valeurEtrangere: true }, teste: { skill: { id: 'calme' } }, menace: 'maladie', ...(cadreDuTest ? { cadreDuTest } : {}), ...(domaine ? { domaine } : {}) }, g().catalogue)!;
     startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [meta ? { ...st, meta: { ...st.meta, ...meta } } : st] });
   };
   const issue = ({ jouer, ...etape }: Voie, nu: boolean): [number, boolean] => {
@@ -137,7 +138,7 @@ describe('chaque voie du dé d’une étape', () => {
       const e = porteur('calme', { camp: 'ennemis' }, nu);
       banc.setState({ battle: { combatants: [e], order: ['P'], turn: 0, round: 1, log: [] } as never, party: [], pendingCascade: null });
       imposerLesD100(de);
-      startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [monoStep({ id: 'mono', kind: KIND, actor: e, label: fixtureText('Mono'), difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 50, valeurEtrangere: true }, teste: { skill: { id: 'calme' } } })!] });
+      startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [monoStep({ id: 'mono', kind: KIND, actor: e, label: fixtureText('Mono'), difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue', undefined, catalogueDuProcessus()), ligne: { valeur: 50, valeurEtrangere: true }, teste: { skill: { id: 'calme' } } })!] });
       return resultat().sl;
     };
     expect(dr(false) - dr(true)).toBe(attendu);
@@ -216,7 +217,7 @@ describe('le marin d’un Test d’équipage (MDG 39 l.54)', () => {
   const NAVIGATION = propulsionAvarieeDuNavire('cogue', undefined, 'maritime', undefined)!.competence;
   const capitaine = (times: number) => combattantDeTest({
     id: 'cap', label: 'Cap', camp: 'groupe', resilience: 1, characteristics: { sociabilite: 60 }, skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 5 }],
-    ...(times ? { talents: [{ talentId: 'commandant-emerite', times }] } : {}),
+    ...(times ? { talents: [{ id: 'commandant-emerite', times }] } : {}),
   });
   /** Le DR du capitaine à la manœuvre que la partie ouvre, son dé posé par `jouer`. */
   const aLaManoeuvre = (times: number, jouer: () => void): number => {

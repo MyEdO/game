@@ -134,7 +134,7 @@ export function refusDuMouvementImpose(battle: Pick<BattleState, 'combatants'>, 
 export function refusDeTransmettreLElan(battle: Parameters<typeof spendableAdvantage>[0], c: Combatant, cat: Catalogue): RaisonDuRefus | null {
   const source = conditionGating(c, cat).elanIntransmissible;
   if (source) return { motif: 'elanIntransmissible', qui: nomDe(c), source };
-  return spendableAdvantage(battle, c) > 0 ? null : { motif: 'elanInsuffisant', qui: nomDe(c), cout: 1, avantage: 0 };
+  return spendableAdvantage(battle, c, cat) > 0 ? null : { motif: 'elanInsuffisant', qui: nomDe(c), cout: 1, avantage: 0 };
 }
 
 /** Les sources des attaques d'Arme gratuites « proposées » de `c` sur son tour (`grantFreeAttack when:'available'` en passif,
@@ -208,7 +208,7 @@ export function refusDIncantationLibre(battle: BattleState, c: Combatant, spell:
   if (!sIncanteEnActionGratuite(c, spell, cat)) return { motif: 'sortHorsDeLActionGratuite', ni: niDIncantationLibre(c, cat) };
   if (battle.magieDuTour) return { motif: 'magieDuTourClose' };
   if (isFrenzied(c)) return { motif: 'frenzyOnly' };
-  return refusHorsDAction(c, cat) ?? (spendableAdvantage(battle, c) > 0 ? null : { motif: 'noMomentum' });
+  return refusHorsDAction(c, cat) ?? (spendableAdvantage(battle, c, cat) > 0 ? null : { motif: 'noMomentum' });
 }
 
 /** Une coque n'a pas de corps de fantassin (`engine/vehicle.ts`). */
@@ -217,8 +217,8 @@ export function refusCoque(c: Combatant): RaisonDuRefus | null {
 }
 
 /** Le porteur ou l'autre corps de son couple est déjà Engagé (`adversairesEngages`). LDB 15 l.43-49 ; CRB 035 l.45-51 */
-export function refusEngage(roster: readonly Combatant[], c: Combatant): RaisonDuRefus | null {
-  return adversairesEngages({ active: c, battle: { combatants: roster } }).length ? { motif: 'alreadyEngaged' } : null;
+export function refusEngage(roster: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  return adversairesEngages({ active: c, battle: { combatants: roster } }, cat).length ? { motif: 'alreadyEngaged' } : null;
 }
 
 /** Le porteur tient une station à bord d'un véhicule sans ponts (`vehiculeDeBord`) : il n'y marche pas. #7491 */
@@ -299,7 +299,7 @@ export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'co
 /** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), et du corps qui court, sa monture s'il est
  *  monté, hors de l'économie du Tour ; `gratuite` : elle ne prend pas l'Action qu'une Prière imposée retient. */
 function refusDeCourseDuPorteur(battle: BattleState, c: Combatant, gratuite: boolean, cat: Catalogue): RaisonDuRefus | null {
-  return refusCoque(c) ?? refusDuMouvementImpose(battle, c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? (gratuite ? null : refusPriereImposee(c)) ?? refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSousLeTemps(c, cat) ?? refusSansCourse(battle.combatants, c, cat);
+  return refusCoque(c) ?? refusDuMouvementImpose(battle, c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? (gratuite ? null : refusPriereImposee(c)) ?? refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c, cat) ?? refusRampe(c, cat) ?? refusSousLeTemps(c, cat) ?? refusSansCourse(battle.combatants, c, cat);
 }
 
 /** Une Course gratuite a déjà été courue ce Tour : une seule par Tour (`maison`, action `course`). CRB 034 l.39 */
@@ -330,7 +330,7 @@ export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Comba
 
 /** Verdict de la Charge (LDB 15 l.35-37 ; EDOC 052 l.37), une attaque de mêlée que `conditionGating` peut interdire, lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSousLeTemps(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusDAttaquer(c, 'melee', cat) ?? refusDuMouvementImpose(battle, c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvementIntact(scene, battle, c, cat)
+  return refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c, cat) ?? refusRampe(c, cat) ?? refusSousLeTemps(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusDAttaquer(c, 'melee', cat) ?? refusDuMouvementImpose(battle, c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvementIntact(scene, battle, c, cat)
     ?? (doitFuir(battle, c, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null);
 }
 

@@ -58,7 +58,7 @@ const NEGATIFS: Record<string, string> = {
 
 describe('garde-fou « estDebout » — prédicat du héros debout (ABSOLU, #1362)', () => {
   // #2349 : 13,1 s en CI à main le 2026-12-12 pour 15 s de délai, 17,1 s sur chantier/6639-a2.
-  it('aucune recopie du prédicat', { timeout: 60_000 }, () => {
+  it('aucune recopie du prédicat', () => {
     const { fautes } = sitesHorsFoyer(readCorpus(SCAN_DIRS), {}, scanHeroDebout);
     expect(
       fautes,

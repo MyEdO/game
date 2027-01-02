@@ -21,8 +21,8 @@ import { seMontreParLeMonde } from './planDeNavire';
 export function avecLesCapsDuGeste(etat: { scene: Scene | null; battle: Pick<BattleState, 'combatants'> | null; facing: Record<string, Dir8>; catalogue?: Catalogue }, regards: readonly (readonly [Combatant, Combatant])[]): { facing: Record<string, Dir8> } {
   const combattants = etat.battle?.combatants ?? [];
   const mobiles = regards.flatMap(([qui, autre]): [string, Dir8][] => {
-    const de = corpsDe(corpsQuiPorte(combattants, qui)), vers = corpsDe(corpsQuiPorte(combattants, autre));
-    return !de || !vers || isVehicle(qui) || seMontreParLeMonde(etat.scene, qui.id) ? [] : [[qui.id, secteurDe(directionDesCorps(etat.scene, de, vers, catalogueDu(etat)))]];
+    const de = corpsDe(corpsQuiPorte(combattants, qui, catalogueDu(etat))), vers = corpsDe(corpsQuiPorte(combattants, autre, catalogueDu(etat)));
+    return !de || !vers || isVehicle(qui) || seMontreParLeMonde(etat.scene, qui.id, catalogueDu(etat)) ? [] : [[qui.id, secteurDe(directionDesCorps(etat.scene, de, vers, catalogueDu(etat)))]];
   });
   return { facing: mobiles.length ? { ...etat.facing, ...Object.fromEntries(mobiles) } : etat.facing };
 }
@@ -31,7 +31,7 @@ export function creerActionsDOrientation(get: Get, set: Set) {
   return {
     orienterVers: (qui, autre) => set((s) => avecLesCapsDuGeste(s, [[qui, autre]])),
     orienterSelonLeChemin: (id, path) => {
-      if (!path || path.length < 2 || seMontreParLeMonde(get().scene, id)) return;
+      if (!path || path.length < 2 || seMontreParLeMonde(get().scene, id, get().catalogue)) return;
       set((s) => ({ facing: { ...s.facing, [id]: facingToward(path[0], path[path.length - 1], echelleDe(s.scene)) } }));
     },
     // Orientation à l'entrée en combat : un corps que la scène montre par le monde garde son cap (`capEnCombat`) ;
@@ -42,7 +42,7 @@ export function creerActionsDOrientation(get: Get, set: Set) {
       const next: Record<string, Dir8> = { ...facing };
       for (const c of battle.combatants) {
         if (ids && !ids.includes(c.id)) continue;
-        if (seMontreParLeMonde(scene, c.id)) {
+        if (seMontreParLeMonde(scene, c.id, cat)) {
           delete next[c.id];
           continue;
         }
@@ -51,11 +51,11 @@ export function creerActionsDOrientation(get: Get, set: Set) {
         if (authored) { next[c.id] = authored; continue; }
         if (isVehicle(c)) { next[c.id] = 'N'; continue; }
         const foes = battle.combatants.filter((o) => o.pos && seCombattent(campOf(c), campOf(o)));
-        const soi = corpsDe(corpsQuiPorte(battle.combatants, c))!;
+        const soi = corpsDe(corpsQuiPorte(battle.combatants, c, cat))!;
         let best: Corps | undefined;
         let bd = Infinity;
         for (const o of foes) {
-          const corps = corpsDe(corpsQuiPorte(battle.combatants, o))!;
+          const corps = corpsDe(corpsQuiPorte(battle.combatants, o, cat))!;
           const d = distanceAuSol(scene, soi, corps, cat);
           if (d < bd) { bd = d; best = corps; }
         }

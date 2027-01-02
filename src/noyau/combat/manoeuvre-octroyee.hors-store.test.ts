@@ -100,7 +100,7 @@ const comptes = () => reluDans(g, H).freeAttacksThisTurn ?? {};
 describe('la même manœuvre, d’où que vienne son Trait', () => {
   const SOURCES: [string, () => void][] = [
     ['un Trait', () => { H.traits = [{ id: 'figure-de-test' }]; }],
-    ['un Talent', () => { H.talents = [...H.talents, { talentId: 'ecole-de-test', times: 1 }]; }],
+    ['un Talent', () => { H.talents = [...H.talents, { id: 'ecole-de-test', times: 1 }]; }],
     ['une arme tenue', () => armer(H)],
     ['une station à bord', () => embarquer(H)],
   ];
@@ -136,7 +136,7 @@ describe('la même manœuvre, d’où que vienne son Trait', () => {
   });
 
   it('le même Trait reçu d’un Talent et d’une arme ne se répète pas ; la gratuite se joue une fois', () => {
-    H.talents = [...H.talents, { talentId: 'ecole-de-test', times: 1 }];
+    H.talents = [...H.talents, { id: 'ecole-de-test', times: 1 }];
     armer(H);
     poser();
     expect(traitsPortes(H, g().catalogue).filter((t) => t.id === 'figure-de-test')).toHaveLength(1);

@@ -108,7 +108,7 @@ export const scenario: TestScenario = {
     'groupe qu’un des leurs accompagne ; le valet sert tout le monde. Des habits loués réduisent l’écart.',
   partyNote: 'Noble · Soldat · Voleur',
   construire: (idNeuf, cat) => ({
-    party: [heroDeFiche(NOBLE, idNeuf), ...groupeDeScenario(idNeuf, 'soldat', 'voleur')],
+    party: [heroDeFiche(NOBLE, idNeuf, cat), ...groupeDeScenario(idNeuf, ['soldat', 'voleur'], cat)],
     scene: construireRue(cat),
     extraScenes: [construireSalon(cat)],
     worldMap: carteEcrite({

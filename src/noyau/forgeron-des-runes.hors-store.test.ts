@@ -38,7 +38,7 @@ const apprenti = (over: Partial<Combatant> = {}, careerTalent: { id: string; spe
 };
 const soldat = (speciesId: string) => createHero({ idNeuf: idsDeTest, speciesId, careerId: 'soldat', label: speciesId, seed: 7464 }, cat);
 const heros = () => banc.getState().party[0];
-const connues = (talent: string) => heros().talents.filter((t) => t.talentId === talent).map((t) => t.spec);
+const connues = (talent: string) => heros().talents.filter((t) => t.id === talent).map((t) => t.spec);
 const acheter = (id: string, spec: string) => banc.getState().acheterLeTalent(heros().id, { id, spec });
 const offertes = (h: Combatant, talent: string) => buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, h).talents
   .flatMap((r) => r.options?.map((o) => o.refKey) ?? (r.talentId === talent ? [refKey(r.talentId, r.spec)] : []))
@@ -47,7 +47,7 @@ const offertes = (h: Combatant, talent: string) => buildAdvancementView({ ...HOR
 describe('le Forgeron des runes (DPG 20 l.741-769)', () => {
   it('un nain naît Apprenti avec la Rune de Pierre pour Talent de carrière', () => {
     const h = apprenti({}, { id: MAGIE, spec: 'rune-de-pierre' });
-    expect(h.talents).toContainEqual({ talentId: MAGIE, spec: 'rune-de-pierre', times: 1 });
+    expect(h.talents).toContainEqual({ id: MAGIE, spec: 'rune-de-pierre', times: 1 });
     expect(h.items?.map((i) => i.trappingId)).toEqual(expect.arrayContaining(['outils-professionnels-forgeron', 'plastron', 'jupe-de-mailles', 'heaume-ouvert']));
   });
 
@@ -77,7 +77,7 @@ describe('le Forgeron des runes (DPG 20 l.741-769)', () => {
     banc.setState({ party: [apprenti({ careerLevel: 2 })] });
     acheter(MAGIE, 'rune-de-fer');
     acheter(MAGIE, 'rune-de-fer');
-    expect(heros().talents.filter((t) => t.talentId === MAGIE)).toEqual([{ talentId: MAGIE, spec: 'rune-de-fer', times: 1 }]);
+    expect(heros().talents.filter((t) => t.id === MAGIE)).toEqual([{ id: MAGIE, spec: 'rune-de-fer', times: 1 }]);
     expect(heros().xp).toBe(4900);
     expect(refusDAcquerirLeTalent(heros(), MAGIE, 'rune-de-fer', cat)).toMatchObject({ raison: { motif: 'talentMax' } });
     acheter(MAGIE, 'rune-de-pierre');
@@ -129,7 +129,7 @@ describe('le Forgeron des runes (DPG 20 l.741-769)', () => {
     const [nain, humain] = [soldat('nains'), soldat('humains-reiklander')];
     expect([appris(nain), appris(humain)]).toEqual([reserves, []]);
 
-    const tenant = { ...humain, career: 'forgeron-des-runes', careerLevel: 2, xp: 5000, talents: [...humain.talents, { talentId: MAGIE, spec: 'rune-de-fer', times: 1 }], skills: [...humain.skills, { id: FORGE, characteristic: 'dexterite' as const, advances: 5 }] };
+    const tenant = { ...humain, career: 'forgeron-des-runes', careerLevel: 2, xp: 5000, talents: [...humain.talents, { id: MAGIE, spec: 'rune-de-fer', times: 1 }], skills: [...humain.skills, { id: FORGE, characteristic: 'dexterite' as const, advances: 5 }] };
     banc.setState({ party: [tenant] });
     acheter(MAGIE, 'rune-de-pierre');
     banc.getState().acheterLaCompetence(heros().id, { id: FORGE });
@@ -142,7 +142,7 @@ describe('le Forgeron des runes (DPG 20 l.741-769)', () => {
   it('un humain Forgeron, restrictions levées, naît sans la Compétence ni les Talents des nains', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'forgeron-des-runes', label: 'Hans', seed: 7464, careerTalent: { id: MAGIE, spec: 'rune-de-pierre' } }, cat);
     expect(h.skills.map((x) => x.id)).not.toContain(FORGE);
-    expect(h.talents.some((x) => x.talentId === MAGIE)).toBe(false);
+    expect(h.talents.some((x) => x.id === MAGIE)).toBe(false);
   });
 
   it('le Maxi se lit en clair', () => {

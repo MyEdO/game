@@ -163,7 +163,7 @@ describe('entrer dans un passage trop bas (LSS 38 l.15, l.25)', () => {
 
 describe('se battre dans un passage (LSS 38 l.17, l.23, l.27)', () => {
   it('toujours un espace clos : −20 à l’Allonge supérieure à Moyenne ; aucune Esquive sans le Talent qui ignore l’espace clos', () => {
-    const { banc, de } = ouvrir('.gg.', mk('a', 1, { weapons: [LANCE] }), mk('d', 2, { camp: 'ennemis', ...VIF }), mk('t', 3, { camp: 'ennemis', ...VIF }), mk('x', 2, { camp: 'ennemis', ...VIF, talents: [{ talentId: 'aguerri-du-banc', times: 1 }] }));
+    const { banc, de } = ouvrir('.gg.', mk('a', 1, { weapons: [LANCE] }), mk('d', 2, { camp: 'ennemis', ...VIF }), mk('t', 3, { camp: 'ennemis', ...VIF }), mk('x', 2, { camp: 'ennemis', ...VIF, talents: [{ id: 'aguerri-du-banc', times: 1 }] }));
     const clos = (w: Weapon) => attackModifiers(de('a'), de('d'), w, { kind: 'melee', env: attackEnv(banc.getState, de('a'), de('d'), w).env }, CAT).mods.filter((m) => m.ref?.id === 'espace-clos').map((m) => 'value' in m && m.value);
     expect([clos(LANCE), clos(EPEE)]).toEqual([[-20], []]);
     const defense = (id: string) => { const { mode, modes } = defenseDeMelee(de(id), undefined, CAT, contexteEnMelee(banc.getState(), de(id), de('a'), LANCE), []); return [mode, modes]; };

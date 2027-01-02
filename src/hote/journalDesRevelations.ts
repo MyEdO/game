@@ -15,7 +15,6 @@ import {
   type LieuRevele,
   type MaleficeRevele,
   type MortRevelee,
-  catalogueDu,
   CHAR_KEYS,
   libelleDuCiel,
 } from '../noyau/index';
@@ -25,6 +24,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { dir8Schema } from '../data/schemas/grammaire/valeurs/enums';
 import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { metalOuGemmeSchema } from '../data/schemas/grammaire/valeurs/armure';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Ce que dit l'intention `i` de `nom`. */
 function texteDeLIntention(nom: string, i: IntentionRevelee): string {
@@ -42,16 +42,16 @@ export function texteDeLaCause({ genre, auteur, source }: NonNullable<MortRevele
 }
 
 /** Ce qui se dit d'une mort : l'espèce du mort, la cause et la date. ADE II 13 l.73 ; VDM 57 l.228 */
-const texteDeLaMort = ({ espece, cause, a }: MortRevelee): string => [
-  espece, cause && t('journal.revelation.mort.cause', { cause: texteDeLaCause(cause) }), a !== undefined && t('journal.revelation.mort.date', { date: jourImperial(toDate(a)) }),
+const texteDeLaMort = ({ espece, cause, a }: MortRevelee, cat: Catalogue = catalogueDuProcessus()): string => [
+  espece, cause && t('journal.revelation.mort.cause', { cause: texteDeLaCause(cause) }), a !== undefined && t('journal.revelation.mort.date', { date: jourImperial(toDate(a, cat)) }),
 ].filter(Boolean).join(', ') || t('journal.revelation.mort.muette');
 
 /** Les noms des entrées `ids` de la catégorie `category`. */
 const libellesDe = (category: string, ids: readonly string[]): string => ids.map((id) => refLabel(category, { id })).join(', ');
 
 /** Un maléfice : son nom, ce qu'il lui reste à courir et ce qui le lève. RM 48 l.51 */
-const texteDuMalefice = ({ sort, reste, levee }: MaleficeRevele): string => `${refLabel('spells', { id: sort })} (${[
-  !reste ? t('journal.revelation.malefice.sansTerme') : 'rounds' in reste ? t('journal.revelation.malefice.rounds', { n: reste.rounds }) : t('journal.revelation.malefice.jusqua', { date: jourImperial(toDate(reste.jusquA)) }),
+const texteDuMalefice = ({ sort, reste, levee }: MaleficeRevele, cat: Catalogue = catalogueDuProcessus()): string => `${refLabel('spells', { id: sort })} (${[
+  !reste ? t('journal.revelation.malefice.sansTerme') : 'rounds' in reste ? t('journal.revelation.malefice.rounds', { n: reste.rounds }) : t('journal.revelation.malefice.jusqua', { date: jourImperial(toDate(reste.jusquA, cat)) }),
   ...(levee.length ? [t('journal.revelation.malefice.levee', { quand: levee.map((d) => libelleDeValeur(effectTriggerSchema, d)).join(', ') })] : []),
 ].join(' ; ')})`;
 
@@ -62,7 +62,7 @@ function texteDuLieuRevele({ milieu, phenomene, etablissement, pres }: LieuRevel
 }
 
 /** La phrase de ce que l'op `reveler` dit. */
-export function texteDeLaRevelation(r: FaitRevele): string {
+export function texteDeLaRevelation(r: FaitRevele, cat: Catalogue = catalogueDuProcessus()): string {
   switch (r.quoi) {
     case 'corruption': return r.trait && !r.points ? t('journal.revelation.corruption.trait', { nom: r.nom }) : t('journal.revelation.corruption', { nom: r.nom, points: r.points });
     case 'ambitions': return r.ambitions.length ? t('journal.revelation.ambitions', { nom: r.nom, ambitions: r.ambitions.map((a) => t('journal.revelation.ambition', { titre: a.titre, sorte: refLabel('sortesDAmbition', { id: a.sorte }) })).join(' ; ') })
@@ -74,12 +74,12 @@ export function texteDeLaRevelation(r: FaitRevele): string {
     case 'attributPhysique': return t('journal.revelation.attributPhysique', { nom: r.nom, attribut: CHAR_LABELS[r.attribut] });
     case 'profil': return t('journal.revelation.profil', { nom: r.nom, valeurs: [`${t('journal.revelation.profil.mouvement')} ${r.mouvement}`, ...CHAR_KEYS.map((k) => `${CHAR_LABELS[k]} ${r.caracteristiques[k]}`), t('journal.revelation.profil.blessures', { n: r.blessures })].join(', ') });
     case 'competences': return r.competences.length ? t('journal.revelation.competences', { nom: r.nom, ids: r.competences.map(({ valeur, ...x }) => `${refLabel('skills', x)} ${valeur}`).join(', ') }) : t('journal.revelation.competences.aucune', { nom: r.nom });
-    case 'talents': return r.talents.length ? t('journal.revelation.talents', { nom: r.nom, ids: r.talents.map(({ rang, ...x }) => `${libelleDeTalent(x, undefined, catalogueDuProcessus())}${rang > 1 ? ` ${rang}` : ''}`).join(', ') }) : t('journal.revelation.talents.aucun', { nom: r.nom });
+    case 'talents': return r.talents.length ? t('journal.revelation.talents', { nom: r.nom, ids: r.talents.map(({ rang, ...x }) => `${libelleDeTalent(x, undefined, cat)}${rang > 1 ? ` ${rang}` : ''}`).join(', ') }) : t('journal.revelation.talents.aucun', { nom: r.nom });
     case 'traits': return r.ids.length ? t('journal.revelation.traits', { nom: r.nom, ids: libellesDe('traits', r.ids) }) : t('journal.revelation.traits.aucun', { nom: r.nom });
     case 'mutations': return r.ids.length ? t('journal.revelation.mutations', { nom: r.nom, ids: libellesDe('mutations', r.ids) }) : t('journal.revelation.mutations.aucune', { nom: r.nom });
     case 'sorts': return r.ids.length ? t('journal.revelation.sorts', { nom: r.nom, ids: libellesDe('spells', r.ids) }) : t('journal.revelation.sorts.aucun', { nom: r.nom });
     case 'presages': return r.effets.length ? t('journal.revelation.presages', { nom: r.nom, presages: listeEt(r.effets.map((e) => libelleDeValeur(effetDurableSchema, e as never))) }) : t('journal.revelation.presages.aucun', { nom: r.nom });
-    case 'malefices': return r.malefices.length ? t('journal.revelation.malefices', { nom: r.nom, malefices: r.malefices.map(texteDuMalefice).join(' ; ') }) : t('journal.revelation.malefices.aucun', { nom: r.nom });
+    case 'malefices': return r.malefices.length ? t('journal.revelation.malefices', { nom: r.nom, malefices: r.malefices.map((m) => texteDuMalefice(m, cat)).join(' ; ') }) : t('journal.revelation.malefices.aucun', { nom: r.nom });
     case 'apparenceFardee': return t('journal.revelation.apparenceFardee', { nom: r.nom });
     case 'mensonge': return t(r.oui ? 'journal.revelation.mensonge' : 'journal.revelation.mensonge.non', { nom: r.nom });
     case 'reticence': return t('journal.revelation.reticence', { nom: r.nom });
@@ -105,13 +105,13 @@ export function texteDeLaRevelation(r: FaitRevele): string {
     case 'direction': return r.cap === undefined ? t('journal.revelation.direction.aucune', { nom: r.nom ?? '' })
       : r.nom === undefined ? t('journal.revelation.direction.nord', { cap: libelleDeValeur(dir8Schema, r.cap) })
         : t('journal.revelation.direction', { nom: r.nom, cap: libelleDeValeur(dir8Schema, r.cap) });
-    case 'mort': return r.mort ? t('journal.revelation.mort', { nom: r.nom, dits: texteDeLaMort(r.mort) }) : t('journal.revelation.mort.vivant', { nom: r.nom });
-    case 'morts': return r.morts.length ? t('journal.revelation.morts', { n: r.morts.length, metres: r.metres, morts: r.morts.map(texteDeLaMort).join(' ; ') }) : t('journal.revelation.morts.aucun', { metres: r.metres });
+    case 'mort': return r.mort ? t('journal.revelation.mort', { nom: r.nom, dits: texteDeLaMort(r.mort, cat) }) : t('journal.revelation.mort.vivant', { nom: r.nom });
+    case 'morts': return r.morts.length ? t('journal.revelation.morts', { n: r.morts.length, metres: r.metres, morts: r.morts.map((m) => texteDeLaMort(m, cat)).join(' ; ') }) : t('journal.revelation.morts.aucun', { metres: r.metres });
     case 'meteo': return t('journal.revelation.meteo', { n: r.etape, temps: refLabel('weatherConditions', { id: r.temps }) });
     case 'aucuneMeteo': return t('journal.revelation.aucuneMeteo');
     case 'aucuneTempete': return t('journal.revelation.aucuneTempete');
     case 'tempete': return t('journal.revelation.tempete', {
-      force: r.vent !== undefined ? libelleDuCiel({ vent: r.vent }, catalogueDu({})) : refLabel('weatherConditions', { id: r.temps ?? '' }), quand: formatImperial(r.jusquA),
+      force: r.vent !== undefined ? libelleDuCiel({ vent: r.vent }, cat) : refLabel('weatherConditions', { id: r.temps ?? '' }), quand: formatImperial(r.jusquA, cat),
       evolution: t(r.evolution ? `journal.revelation.tempete.${r.evolution}` : 'journal.revelation.tempete.dure'), nature: t(r.magique ? 'journal.revelation.tempete.magique' : 'journal.revelation.tempete.naturelle'),
     });
     case 'objetSansSecret': return t('journal.revelation.objetSansSecret');

@@ -111,7 +111,7 @@ describe('attackModifiers : pénalité de main secondaire (LDB 14 l.179)', () =>
     expect(ligneDe(mods, refDeRegle('main-secondaire'))?.value).toBe(-20);
   });
   it('Ambidextre 1× → -10', () => {
-    const mods = attackModifiers(mk({ talents: [{ talentId: 'ambidextre', times: 1 }] }), mk(), off, { kind: 'melee' }, cat).mods;
+    const mods = attackModifiers(mk({ talents: [{ id: 'ambidextre', times: 1 }] }), mk(), off, { kind: 'melee' }, cat).mods;
     expect(ligneDe(mods, refDeRegle('main-secondaire'))?.value).toBe(-10);
   });
   it('arme de main principale → aucune pénalité', () => {

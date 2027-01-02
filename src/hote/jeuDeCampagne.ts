@@ -15,6 +15,7 @@ import type { ContenuDUnJeu } from './contenu';
 import type { Guide, IssueDeLaSemaineZero, Prologue } from './guide';
 import type { JeuOuvert } from './partie';
 import { partieDeCampagne, type OuvertureDuJeu, type PartieDeCampagne } from './partieDeCampagne';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 type Niveau = ReglagesDeCampagne['niveaux'][number];
 
@@ -69,7 +70,7 @@ export const contenuDuJeu = <L extends Livre>({ id, composition, campagne, regla
 const semaineDe = <L extends Livre>(p: ProjetDeCampagne<L>): number => joursParSemaine(composerLeJeu(p.composition)) * MINUTES_PER_DAY;
 
 /** Le début de la campagne : ses déclencheurs, puis celui de chaque semaine, à venir. */
-function ouvertureDuJeu<L extends Livre>(p: ProjetDeCampagne<L>): OuvertureDuJeu {
+function ouvertureDuJeu<L extends Livre>(p: ProjetDeCampagne<L>, cat: Catalogue = catalogueDuProcessus()): OuvertureDuJeu {
   const { jour, joue, chaqueSemaine, recrues } = p.reglages.ouverture;
   const flow = (): FlowDeScene => {
     const { scenes } = paquetDuJeu(p.campagne);
@@ -81,7 +82,7 @@ function ouvertureDuJeu<L extends Livre>(p: ProjetDeCampagne<L>): OuvertureDuJeu
         { type: 'delayedEffect' as const, afterDays: ((i + 1) * semaineDe(p)) / MINUTES_PER_DAY, flow: structuredClone(flowDe(chaqueSemaine)) })))] : []),
     ] };
   };
-  return { date: campaignStart() + jour * MINUTES_PER_DAY, flow, recrues: recrues && { etablissement: recrues.etablissement.id, offre: recrues.offre } };
+  return { date: campaignStart(cat) + jour * MINUTES_PER_DAY, flow, recrues: recrues && { etablissement: recrues.etablissement.id, offre: recrues.offre } };
 }
 
 /** Le quartier où la faction `faction` s'établit : le lieu de sa compagnie de départ, ou, d'un camp sans site à fouiller, celui où mène sa route. */
@@ -129,7 +130,7 @@ function paquetDeLaSemaineZero<L extends Livre>({ id, document, campagne, compos
 }
 
 /** La semaine 0 de la faction `faction` : sa partie, qui finit la veille de la campagne, et la troupe qu'on lui prête, sans chef ni solde. */
-function prologueDuJeu<L extends Livre>(p: ProjetDeCampagne<L>, faction: string): Prologue {
+function prologueDuJeu<L extends Livre>(p: ProjetDeCampagne<L>, faction: string, cat: Catalogue = catalogueDuProcessus()): Prologue {
   const { tour, semaineZero } = p.reglages;
   const paquet = campagneDuPaquet(paquetDeLaSemaineZero(p, faction), `${p.id}-projet.json`, composerLeJeu(p.composition));
   const jeu: ContenuDUnJeu<L> = {
@@ -138,7 +139,7 @@ function prologueDuJeu<L extends Livre>(p: ProjetDeCampagne<L>, faction: string)
     reglageDuTour: { ...tour, fondSelonLaCadence: undefined, levees: undefined, lieutenants: undefined, evenementsDeBataille: undefined, scenarios: tour.scenarios!.filter((s) => s.id === semaineZero.scenario) },
   };
   return {
-    partie: partieDeCampagne(paquet, jeu, { ouverture: { date: ouvertureDuJeu(p).date - semaineDe(p), tour: 0 } }),
+    partie: partieDeCampagne(paquet, jeu, { ouverture: { date: ouvertureDuJeu(p, cat).date - semaineDe(p), tour: 0 } }, cat),
     troupe: p.troupe(faction),
   };
 }
@@ -152,7 +153,7 @@ function finDite(issue: IssueDeLaSemaineZero | null, pretes: number): keyof Regl
 }
 
 /** Le guide du projet `p` : son personnage, lu à sa scène quand il parle (l'écran titre n'attend pas la campagne, #7977), ses bulles, ses niveaux et ses conseils. */
-function guideDuJeu<L extends Livre>(p: ProjetDeCampagne<L>): Guide {
+function guideDuJeu<L extends Livre>(p: ProjetDeCampagne<L>, cat: Catalogue = catalogueDuProcessus()): Guide {
   const { guide: { qui: { scene, personnage }, bulles, conseils }, niveaux, semaineZero: { pretes } } = p.reglages;
   let lu: Guide['qui'] | undefined;
   const lire = (): Guide['qui'] => {
@@ -165,10 +166,10 @@ function guideDuJeu<L extends Livre>(p: ProjetDeCampagne<L>): Guide {
       const { niveau, dit } = conseils[finDite(issue, pretes)];
       return { niveau, dit: dit.replace('{morts}', String(issue?.morts)) };
     },
-    prologue: (faction) => prologueDuJeu(p, faction),
+    prologue: (faction) => prologueDuJeu(p, faction, cat),
   };
 }
 
 /** La campagne du projet `p`, sa carte et ses compagnies de départ, que sa page joue et observe, sous le contenu `jeu`. */
-export const campagneDuProjet = <L extends Livre>(p: ProjetDeCampagne<L>, jeu: ContenuDUnJeu<L>): PartieDeCampagne =>
-  partieDeCampagne(p.campagne, jeu, { ouverture: ouvertureDuJeu(p), semaine: p.reglages.semaine, guide: guideDuJeu(p), films: p.reglages.films });
+export const campagneDuProjet = <L extends Livre>(p: ProjetDeCampagne<L>, jeu: ContenuDUnJeu<L>, cat: Catalogue = catalogueDuProcessus()): PartieDeCampagne =>
+  partieDeCampagne(p.campagne, jeu, { ouverture: ouvertureDuJeu(p, cat), semaine: p.reglages.semaine, guide: guideDuJeu(p, cat), films: p.reglages.films }, cat);

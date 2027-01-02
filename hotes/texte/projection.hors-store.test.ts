@@ -62,7 +62,7 @@ function enPartie(r: PartieRejouee, faire: (r: PartieRejouee) => void) {
 }
 
 describe('la projection lit les lecteurs du jeu', () => {
-  it('la distance de chaque combattant est sa distance de combat à l’actif (`distanceDeCombat`)', { timeout: 120_000 }, () => {
+  it('la distance de chaque combattant est sa distance de combat à l’actif (`distanceDeCombat`)', () => {
     auPremierTour('pastilles-entite', (r) => {
       const etat = r.partie.etat();
       const b = etat.battle!;
@@ -76,7 +76,7 @@ describe('la projection lit les lecteurs du jeu', () => {
     });
   });
 
-  it('le Mouvement de l’actif est celui de la jauge (`mouvementDuTour`)', { timeout: 120_000 }, () => {
+  it('le Mouvement de l’actif est celui de la jauge (`mouvementDuTour`)', () => {
     auPremierTour('pastilles-entite', (r) => {
       const etat = r.partie.etat();
       const b = etat.battle!;
@@ -88,7 +88,7 @@ describe('la projection lit les lecteurs du jeu', () => {
 });
 
 describe('la fenêtre nomme ses verbes, et le pid qu’ils attendent, à chaque étape de cascade', () => {
-  it('l’étape de déviation sur table (`cascade-dome.jsonl`) : les verbes de jet du flux `cascadeTirage`, le pid de l’étape', { timeout: 120_000 }, () => {
+  it('l’étape de déviation sur table (`cascade-dome.jsonl`) : les verbes de jet du flux `cascadeTirage`, le pid de l’étape', () => {
     aLaFixture('cascade-dome.jsonl', (r) => {
       const f = projeter(r.partie.etat(), r.gestes.length, r.journal.length).fenetre!;
       expect(f.etape?.interaction, 'témoin : l’étape courante est un tirage sur table').toBe('table');
@@ -99,7 +99,7 @@ describe('la fenêtre nomme ses verbes, et le pid qu’ils attendent, à chaque 
       expect(rendreLaVue(projeter(r.partie.etat(), r.gestes.length, r.journal.length)).join('\n'), 'la table se lit avant son tirage').toMatch(/^jet cascadeTirage : \S+ .+ à tirer$/m);
     });
   });
-  it('l’étape-jet d’un Test déclenché (`test-declenche-dome.jsonl`) : la vue rend TOUS ses verbes par leur signature, repliés à la largeur', { timeout: 240_000 }, () => {
+  it('l’étape-jet d’un Test déclenché (`test-declenche-dome.jsonl`) : la vue rend TOUS ses verbes par leur signature, repliés à la largeur', () => {
     aLaFixture('test-declenche-dome.jsonl', (r) => {
       const p = projeter(r.partie.etat(), r.gestes.length, r.journal.length);
       const f = p.fenetre!;
@@ -113,7 +113,7 @@ describe('la fenêtre nomme ses verbes, et le pid qu’ils attendent, à chaque 
       expect(f.gestes.filter((g) => !lu(g)).map(cleDuGeste), 'des gestes de la fenêtre manquent à la vue').toEqual([]);
     });
   });
-  it('l’étape-jet d’attaque nomme la pose du dé de son flux (`jetImposerLeResultat` sur `cascade`)', { timeout: 120_000 }, () => {
+  it('l’étape-jet d’attaque nomme la pose du dé de son flux (`jetImposerLeResultat` sur `cascade`)', () => {
     auPremierTour('dome', (r) => {
       expect(projeter(r.partie.etat(), r.gestes.length, r.journal.length).fenetre!.gestes.map(cleDuGeste)).toEqual(expect.arrayContaining(['jetLancer@cascade', 'jetValider@cascade', 'jetImposerLeResultat@cascade']));
     }, { type: 'armerLIntention', args: ['charge'] }, { type: 'cliquerLaCase', args: [{ x: 7, y: 5 }, 'enemy-enc-dome-1'] });
@@ -121,7 +121,7 @@ describe('la fenêtre nomme ses verbes, et le pid qu’ils attendent, à chaque 
 });
 
 describe('le jet se lit avant sa confirmation', () => {
-  it('après `jetLancer@cascade`, la vue rend les rangées du jet (d100, cible, DR), la gagnante et le DR net, ceux de `attaqueEnCours`', { timeout: 120_000 }, () => {
+  it('après `jetLancer@cascade`, la vue rend les rangées du jet (d100, cible, DR), la gagnante et le DR net, ceux de `attaqueEnCours`', () => {
     auPremierTour('dome', (r) => {
       const res = attaqueEnCours(r.partie.etat())!.result!;
       const p = projeter(r.partie.etat(), r.gestes.length, r.journal.length);
@@ -135,12 +135,12 @@ describe('le jet se lit avant sa confirmation', () => {
 });
 
 describe('le champ et l’exploration se lisent', () => {
-  it('l’aperçu du premier clic : sa case et son coût', { timeout: 120_000 }, () => {
+  it('l’aperçu du premier clic : sa case et son coût', () => {
     auPremierTour('siege-enceinte', (r) => {
       expect(rendreLaVue(projeter(r.partie.etat(), r.gestes.length, r.journal.length)).join('\n')).toMatch(/^aperçu : deplacement → \(12,44\) · coût 1/m);
     }, { type: 'cliquerLaCase', args: [{ x: 12, y: 44 }] });
   });
-  it('les cases sont celles que le champ peint (`porteesDuTour`), et `cases` les borne', { timeout: 120_000 }, () => {
+  it('les cases sont celles que le champ peint (`porteesDuTour`), et `cases` les borne', () => {
     auPremierTour('siege-enceinte', (r) => {
       const etat = r.partie.etat();
       const cases = casesAtteignables(etat, true);
@@ -148,7 +148,7 @@ describe('le champ et l’exploration se lisent', () => {
       expect(rendreLesCases(cases).slice(0, 2)).toEqual([`zones : marche ${cases.length}`, expect.stringMatching(/^marche : \(\d+,\d+\)·\d/)]);
     });
   });
-  it('une Course armée : `cases` donne sa zone avant la marche, et la vue nomme le clic du champ qui la commet', { timeout: 120_000 }, () => {
+  it('une Course armée : `cases` donne sa zone avant la marche, et la vue nomme le clic du champ qui la commet', () => {
     auPremierTour('dome', (r) => {
       const etat = r.partie.etat();
       const cases = casesAtteignables(etat, true);
@@ -160,7 +160,7 @@ describe('le champ et l’exploration se lisent', () => {
       expect(vue).toMatch(/intention armée : course \(un clic du champ la commet\)/);
     }, { type: 'armerLIntention', args: ['course'] });
   });
-  it('`carte` en exploration liste les entités et les PNJ de la scène', { timeout: 120_000 }, () => {
+  it('`carte` en exploration liste les entités et les PNJ de la scène', () => {
     const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 7 }), []);
     enPartie(r, () => {
       const p = projeter(r.partie.etat(), 0, r.journal.length);
@@ -174,7 +174,7 @@ describe('le champ et l’exploration se lisent', () => {
 const SEUL = etatInitialDuJeu();
 
 describe('le journal', () => {
-  it('la défaite ne recopie pas le journal du combat (`defaite-dome.jsonl`)', { timeout: 240_000 }, () => {
+  it('la défaite ne recopie pas le journal du combat (`defaite-dome.jsonl`)', () => {
     aLaFixture('defaite-dome.jsonl', (r) => {
       const ouvertures = r.journal.flatMap((l) => (l.ligne.de === 'combat' && l.ligne.evenement.entree.sorte === 'jalon' && l.ligne.evenement.entree.jalon.flux === 'combat'
         && l.ligne.evenement.entree.jalon.moment === 'ouverture' ? [l.ligne.evenement] : []));
@@ -237,7 +237,7 @@ describe('projection des positions', () => {
 });
 
 describe('ce que le groupe voit depuis la cour de `siege-enceinte` (#3950)', () => {
-  it('`carte` et `fiche` montrent le gobelin visible par la herse et protègent celui que masque la courtine', { timeout: 120_000 }, () => {
+  it('`carte` et `fiche` montrent le gobelin visible par la herse et protègent celui que masque la courtine', () => {
     const table = partie('siege-enceinte', verbe('fenetreValider', 'debutDuRound'));
     try {
       const lignes: string[] = [];

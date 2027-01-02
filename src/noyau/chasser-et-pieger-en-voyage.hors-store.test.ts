@@ -217,7 +217,7 @@ describe('le Talent dont la ligne « Tests » nomme la chasse ajoute son niveau 
     { poste: { activityId: 'recherche' }, attendu: 1 + 2 },
   ]) it(`${poste.activityId} : ${attendu} rations`, () => {
     composer();
-    poser({ ...heros([ARC], poste), talents: [{ talentId: TRAQUEUR, times: 2 }] });
+    poser({ ...heros([ARC], poste), talents: [{ id: TRAQUEUR, times: 2 }] });
     partir();
     jouer(30);
     expect(rationsRecues()).toEqual([attendu]);
@@ -233,14 +233,14 @@ describe('le Talent dont la ligne « Tests » nomme la chasse ajoute son niveau 
 
   it.each([[CERF, 0], [OURS, 2]])('la chasse qui vise %s : +DR %s', (gibier, bonus) => {
     composer();
-    poserAu('bois', 'bois', { ...heros([ARC], { activityId: 'chasse', gibier }), talents: [{ talentId: TRAQUEUR, times: 2 }] });
+    poserAu('bois', 'bois', { ...heros([ARC], { activityId: 'chasse', gibier }), talents: [{ id: TRAQUEUR, times: 2 }] });
     partir();
     expect(drDuPoste()).toBe(bonus);
   });
 
   it('hors de son terrain, aucun bonus', () => {
     composer();
-    poserAu('lande', 'lande', { ...heros([ARC], { activityId: 'chasse' }), talents: [{ talentId: TRAQUEUR, times: 2 }] });
+    poserAu('lande', 'lande', { ...heros([ARC], { activityId: 'chasse' }), talents: [{ id: TRAQUEUR, times: 2 }] });
     partir();
     expect(drDuPoste()).toBe(0);
   });

@@ -71,7 +71,7 @@ function poser(banc: Banc, seed: number, combattants: Combatant[]): void {
 function charge(banc: Banc, seed: number, autres: Combatant[] = [], pvDuChargeur = 40): void {
   const h = mk('h', 'groupe', { x: 4, y: 0 }, [sword], pvDuChargeur);
   const e = mk('e', 'ennemis', { x: 0, y: 0 });
-  e.talents = [{ talentId: 'frappe-reactive', times: 1 }] as never;
+  e.talents = [{ id: 'frappe-reactive', times: 1 }] as never;
   e.characteristics.initiative = 99;
   poser(banc, seed, [h, e, ...autres]);
 }
@@ -193,7 +193,7 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     const e = mk('e', 'ennemis', { x: 4, y: 0 }, [sword], 1);
     e.traits = [{ id: 'corruption', arg: 'mineure' }] as never;
     const h = mk('h', 'groupe', { x: 0, y: 0 });
-    h.talents = [{ talentId: 'frappe-reactive', times: 1 }] as never;
+    h.talents = [{ id: 'frappe-reactive', times: 1 }] as never;
     h.characteristics.initiative = 99;
     h.aiControlled = true; // riposte résolue par l'IA ; le héros manuel `h2` tient le Test de fin de combat
     poser(banc, 1, [e, h, mk('h2', 'groupe', { x: 9, y: 9 })]);

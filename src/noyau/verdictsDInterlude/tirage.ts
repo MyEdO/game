@@ -145,15 +145,15 @@ export const rangeeDuModificateur = (m: ModificateurDIntermede, cat: Catalogue =
     ? { category: 'effectTableRows', id: m.source } : undefined;
 
 /** L'Événement d'un refus : la rangée qui a posé le modificateur `m`, absente hors de toute table d'intermède. LDB 22 l.5 */
-export const evenementDe = (m: ModificateurDIntermede): { evenement?: CodexTarget } => {
-  const evenement = rangeeDuModificateur(m);
+export const evenementDe = (m: ModificateurDIntermede, cat: Catalogue = catalogueDuProcessus()): { evenement?: CodexTarget } => {
+  const evenement = rangeeDuModificateur(m, cat);
   return evenement ? { evenement } : {};
 };
 
 /** Le libellé de la rangée qui a posé le modificateur `m`, sinon celui de son lot (`label`). LDB 22 l.5 ; MyEdO/game#7489 */
-export const libelleDuModificateur = (m: ModificateurDIntermede): PlayerText => {
-  const rangee = rangeeDuModificateur(m);
-  return !rangee && m.label !== undefined ? dataLabel(m.label) : libelleDeLEvenement(rangee);
+export const libelleDuModificateur = (m: ModificateurDIntermede, cat: Catalogue = catalogueDuProcessus()): PlayerText => {
+  const rangee = rangeeDuModificateur(m, cat);
+  return !rangee && m.label !== undefined ? dataLabel(m.label) : libelleDeLEvenement(rangee, cat);
 };
 
 /** L'entrée du modificateur `m` de la période, `sur` les revenus ou l'argent placé : son pourcentage, ou le gain tiré deux
@@ -184,7 +184,7 @@ export function modificateursDuGenre<K extends ModificateurDIntermede['op']>(s: 
 export const viseLaClasse = (m: { classes?: readonly string[] }, h: Combatant, cat: Catalogue): boolean => {
   if (!m.classes) return true;
   const couverture = entreeDe('careers', h.career, cat)?.couverture;
-  if (couverture && !couverture.sauf.some((t) => effectiveTalents(h, cat).some((x) => x.talentId === t.id && x.spec === t.spec))) return m.classes.includes(couverture.class.id);
+  if (couverture && !couverture.sauf.some((t) => effectiveTalents(h, cat).some((x) => x.id === t.id && x.spec === t.spec))) return m.classes.includes(couverture.class.id);
   const siennes = classesDeCarriere(h, undefined, cat);
   return m.classes.some((c) => siennes.has(c));
 };

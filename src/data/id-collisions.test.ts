@@ -3,7 +3,7 @@
  * (collection à clé, `schemas/grammaire/collection-cle.ts`).
  *
  * Un même id peut exister dans deux catalogues distincts. Les
- *     lookups étant SCOPÉS par catégorie (`findTraitById`/`findTalentById`/`findManeuverById`/…),
+ *     lookups étant SCOPÉS par catégorie (`findTalentById`/`findManeuverById`/…),
  *     ces collisions sont inoffensives à l'exécution, MAIS sources de confusion. On VERROUILLE
  *     l'ensemble connu/voulu : toute NOUVELLE collision accidentelle (un id réutilisé sans le
  *     vouloir) casse ce test → décision consciente (renommer, ou ajouter à la liste ci-dessous).

@@ -64,7 +64,7 @@ const mage = (label: string, seed: number, valeur: number): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label, seed, careerTalent: { id: 'magie-mineure' } }, cat());
   return {
     ...h, characteristics: { ...h.characteristics, intelligence: valeur, 'force-mentale': valeur }, spells: [SORT], skills: SAVOIRS,
-    talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
+    talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }],
   };
 };
 /** Le créateur à 35, un autre mage, et les familiers `fiches`, nés du Domaine du Feu par l'op du Rituel. */
@@ -153,7 +153,7 @@ describe('Assistant magique (VDM 83 l.128-134)', () => {
 describe('Empreint de (Vent) (VDM 83 l.104-110)', () => {
   /** L'incantation d'un maître sans familier : 45 pour cible. */
   const NU = { reussi: 1, rate: -5 };
-  const empreint = (id: string) => banc.setState({ party: g().party.map((h) => (h.id === id ? { ...h, talents: [...h.talents, { talentId: 'empreint-d-aqshy', times: 1 }] } : h)) });
+  const empreint = (id: string) => banc.setState({ party: g().party.map((h) => (h.id === id ? { ...h, talents: [...h.talents, { id: 'empreint-d-aqshy', times: 1 }] } : h)) });
 
   it('hors combat : sans porteur 0, un familier +1, deux +1, raté 0', () => {
     expect(drDe(poser([]).maitre.id, 31)).toBe(NU.reussi);
@@ -177,7 +177,7 @@ describe('Empreint de (Vent) (VDM 83 l.104-110)', () => {
     const autreVent = collectionDuCatalogue('spells', cat()).find((s) => s.domain?.id === 'vie' && s.target?.kind === 'count')!.id;
     const sous = (fiches: Parameters<typeof poser>[0]) => {
       const { maitre } = poser(fiches);
-      banc.setState({ party: g().party.map((h) => (h.id === maitre.id ? { ...h, spells: [autreVent], talents: [{ talentId: 'magie-des-arcanes', spec: 'vie', times: 1 }] } : h)) });
+      banc.setState({ party: g().party.map((h) => (h.id === maitre.id ? { ...h, spells: [autreVent], talents: [{ id: 'magie-des-arcanes', spec: 'vie', times: 1 }] } : h)) });
       return drDe(maitre.id, 31, autreVent);
     };
     expect(sous([COMBAT])).toBe(sous([]));
@@ -207,7 +207,7 @@ describe('la Compétence à la place d’une autre (VDM 83 l.110-126)', () => {
     const h = mage('Porteur', 1, 30);
     return {
       ...h, characteristics: tableTotale(Object.keys(h.characteristics), () => 30) as Combatant['characteristics'],
-      talents: [{ talentId, times: 1 }], skills: [{ id: 'focalisation', spec: vent, characteristic: 'force-mentale', advances: 20 }] as Skills,
+      talents: [{ id: talentId, times: 1 }], skills: [{ id: 'focalisation', spec: vent, characteristic: 'force-mentale', advances: 20 }] as Skills,
     };
   };
   const PORTEURS = () => collectionDuCatalogue('talents', cat()).flatMap((x) => (x.passive ?? []).flatMap((op) => (op.op === 'competenceALaPlace' && op.skill ? [{ id: x.id, op, vent: op.skill.spec! }] : [])));
@@ -244,7 +244,7 @@ describe('la Compétence à la place d’une autre (VDM 83 l.110-126)', () => {
 
   it('Empreint d’Aqshy donne Frénésie, dont l’entrée se teste à la Focalisation (Aqshy), et elle seule (VDM 83 l.124)', () => {
     const c = porteur('empreint-d-aqshy', 'feu');
-    expect(effectiveTalents(c, cat()).map((x) => x.talentId)).toContain('frenesie');
+    expect(effectiveTalents(c, cat()).map((x) => x.id)).toContain('frenesie');
     banc.setState({ battle: null, party: [c] });
     expect(etapeDeFrenesie(g, g().party[0])).toMatchObject({ base: 30, mods: expect.arrayContaining([expect.objectContaining({ label: 'Focalisation (Aqshy) à la place', value: 20 })]) });
     expect(testValue(c, { characteristic: 'force-mentale' }, undefined, cat())).toBe(30);

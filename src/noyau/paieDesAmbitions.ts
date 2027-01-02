@@ -154,7 +154,7 @@ function trancherLaRetraite(get: Get, set: Set, step: CascadeStep): void {
 }
 
 /** Les achats du Talent `id` par `h`, un par spécialisation. */
-const achatsDuTalent = (h: Combatant, id: string) => h.talents.filter((x) => x.talentId === id);
+const achatsDuTalent = (h: Combatant, id: string) => h.talents.filter((x) => x.id === id);
 
 /** Chaque défunt (`defuntsDesJoueurs`) à qui s'offrait une sorte d'Ambition qui le dit (`retenueAuDeces`) laisse, une fois, sa
  *  part de PX au prochain héros de son joueur, moins ce que retient chacune de ses Ambitions encore en cours, de celles du
@@ -302,7 +302,7 @@ export function terminerLaSeance(get: Get, set: Set): void {
     const heros = porteur && chance ? membreParId(get(), porteur.heros) : undefined;
     if (!heros) return [];
     const paye = structuredClone(heros);
-    const fait = varierLaReserve(paye, 'fortune', -chance);
+    const fait = varierLaReserve(paye, 'fortune', -chance, get().catalogue);
     set((s) => ecrireActeur(s, heros.id, (h) => ({ ...h, fortune: paye.fortune })));
     return fait ? [entreeDeFait(paye, fait)] : [];
   });

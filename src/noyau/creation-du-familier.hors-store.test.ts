@@ -64,7 +64,7 @@ function naitre(creature: Fiche, domaine: Domaine, traits: Creation['traits'] = 
   expect(estNeeEnPersonnage(familier(banc))).toBe(true);
   return banc;
 }
-const talents = (b: Banc) => familier(b).corps!.talents!.map((x) => x.talentId);
+const talents = (b: Banc) => familier(b).corps!.talents!.map((x) => x.id);
 const empreints = (b: Banc) => {
   const tous = collectionDuCatalogue('domains', b.getState().catalogue).flatMap((d) => (d.empreinte ? [d.empreinte.id as string] : []));
   return talents(b).filter((id) => tous.includes(id));

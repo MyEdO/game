@@ -71,7 +71,7 @@ const ADRESSE_TIRE = adresseDeCreation.especeTirage(2, 0);
 
 const cle = (r: { id: string; spec?: string }) => refKey(r.id, r.spec);
 const leve = (seed: number): CreatorDraft => withCareer(withSpecies(newDraft(seed, cat), ESPECE), CARRIERE);
-const talentsDe = (h: Combatant, id: string) => h.talents.filter((x) => x.talentId === id).map((x) => cle({ id: x.talentId, spec: x.spec }));
+const talentsDe = (h: Combatant, id: string) => h.talents.filter((x) => x.id === id).map((x) => cle({ id: x.id, spec: x.spec }));
 const sansSpec = (d: CreatorDraft, adresse: AdresseDeCreation): CreatorDraft => ({ ...d, specChoices: Object.fromEntries(Object.entries(d.specChoices).filter(([a]) => a !== adresse)) });
 /** Les Talents que la page des Talents marque acquis (`acquis/`), à leur utilisation. */
 const acquisDeLaPage = (d: CreatorDraft) => rubriquesDeLaPage(d, 'skills.talents', undefined, cat)
@@ -92,7 +92,7 @@ describe('la fiche vivante ne porte que les choix posés', () => {
 
   it('à l’étape des Talents, avant tout choix : les seuls Talents d’espèce acquis, et les seules Compétences de carrière', () => {
     const fiche = apercuDuHeros(d, cat);
-    expect(fiche.talents.map((x) => cle({ id: x.talentId, spec: x.spec }))).toEqual(speciesTalentsAcquis(d, cat).map(cle));
+    expect(fiche.talents.map((x) => cle({ id: x.id, spec: x.spec }))).toEqual(speciesTalentsAcquis(d, cat).map(cle));
     expect(fiche.skills.map(cle).filter((k) => !deCarriere.has(k))).toEqual([]);
   });
 
@@ -204,5 +204,5 @@ describe('garde sur tout le catalogue : le héros final du brouillon complet est
     }
     expect(refuses, `${paires} paires levées`).toEqual([]);
     expect(ecarts, `${paires} brouillons complets ; jokers à 0 non désignés (${jokersNonDesignes.length}) : ${jokersNonDesignes.join(' ; ')}`).toEqual([]);
-  }, 120_000);
+  });
 });

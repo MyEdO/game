@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { etapeCourante } from './cargaison.testkit';
 import { draineEtapes, tirerLesLocalisations } from './cascade.testkit';
 import { poserLElan } from '../engine/elan';
@@ -15,7 +17,6 @@ import { displayStep } from './etapesSansTest';
 import { tableStep } from './etapesATable';
 import { stepInteraction } from './interactionDEtape';
 import { fixtureText } from '../i18n/fixtureText';
-import { combatStakeRef } from '../data';
 import { setDesFixes } from '../engine/fixedDie';
 import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
@@ -191,7 +192,7 @@ describe('#1262 lot 5b — TABLES : le dé reste À POSER, la charge dit de quoi
       table: { tableId: STRUCTURE_CRIT_TABLE },
       options: [{ key: 'devier', label: fixtureText('Dévier') }, { key: 'subir', label: fixtureText('Subir') }],
       defaultChoice: 'devier',
-      stake: combatStakeRef('critique-severite'),
+      stake: combatStakeRef('critique-severite', undefined, catalogueDuProcessus()),
     })!;
     expect(stepInteraction(st), 'tant que le dé n’est pas tombé, c’est un TIRAGE').toBe('table');
     expect(st.options!.map((o) => o.key), 'les voies sont RECOPIÉES par le mint').toEqual(['devier', 'subir']);
@@ -205,7 +206,7 @@ describe('#1262 lot 5b — TABLES : le dé reste À POSER, la charge dit de quoi
       id: 'y', kind: 'deviation', label: fixtureText('Blessure critique'), actorId: 'a',
       table: { tableId: STRUCTURE_CRIT_TABLE },
       options: [{ key: 'subir', label: fixtureText('Subir') }], defaultChoice: 'devier',
-      stake: combatStakeRef('critique-severite'),
+      stake: combatStakeRef('critique-severite', undefined, catalogueDuProcessus()),
     })).toThrow(/defaultChoice/);
   });
 

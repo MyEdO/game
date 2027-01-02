@@ -103,7 +103,7 @@ describe('Distraire (LDB 10 l.362 / AA 86 l.51)', () => {
     expect(distraireEligible(a, mk('h2', 'groupe'))).toBe(false);
   });
 
-  const distrayeur = (over: Partial<Combatant> = {}): Combatant => mk('h', 'groupe', { talents: [{ talentId: 'distraire', times: 1 }] as never, ...over });
+  const distrayeur = (over: Partial<Combatant> = {}): Combatant => mk('h', 'groupe', { talents: [{ id: 'distraire', times: 1 }] as never, ...over });
 
   it('le meneur teste Ag/Athlétisme', () => {
     const a = distrayeur({ skills: [{ id: 'athletisme', advances: 10 }] as never });
@@ -117,11 +117,11 @@ describe('Cavalier émérite (AA 86 l.25) — Taille = monture face à la Peur d
   it('riderFearSize : monture (mode groupe, porteur monté) ; undefined à pied ou hors mode groupe', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const horse = mk('m', 'groupe', { size: 'grande' });
-    const rider = mk('r', 'groupe', { size: 'moyenne', mountId: 'm', talents: [{ talentId: 'cavalier-emerite', times: 1 }] as never });
+    const rider = mk('r', 'groupe', { size: 'moyenne', mountId: 'm', talents: [{ id: 'cavalier-emerite', times: 1 }] as never });
     const { battle } = makeGet([rider, horse]);
     expect(riderFearSize(battle as never, rider)).toBe('grande'); // Taille effective = celle de la monture
 
-    const onFoot = mk('r2', 'groupe', { size: 'moyenne', talents: [{ talentId: 'cavalier-emerite', times: 1 }] as never });
+    const onFoot = mk('r2', 'groupe', { size: 'moyenne', talents: [{ id: 'cavalier-emerite', times: 1 }] as never });
     expect(riderFearSize(makeGet([onFoot]).battle as never, onFoot)).toBeUndefined(); // pas monté → pas d’override
 
     const noTalent = mk('r3', 'groupe', { size: 'moyenne', mountId: 'm' });
@@ -148,7 +148,7 @@ describe('Retraite stratégique / Impitoyable (AA 84 l.36 / AA 86 l.71, LDB 10 l
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const plain = mk('h', 'groupe');
     expect(retreatAdvantageCost(plain)).toBe(2);
-    const imp = mk('h2', 'groupe', { talents: [{ talentId: 'impitoyable', times: 1 }] as never });
+    const imp = mk('h2', 'groupe', { talents: [{ id: 'impitoyable', times: 1 }] as never });
     expect(retreatAdvantageCost(imp)).toBe(1); // variante AA : coût de la Retraite stratégique = 1
     // En mode groupe, la variante AA SUPPRIME l’effet LDB (keep/less-advantage) au profit du seul coût.
     expect(canDisengageWithLessAdvantage(imp)).toBe(false);
@@ -156,7 +156,7 @@ describe('Retraite stratégique / Impitoyable (AA 84 l.36 / AA 86 l.71, LDB 10 l
   });
 
   it('Impitoyable LDB (mode Livre de base) : garde niveau Avantages + Désengagement sans supériorité', () => {
-    const imp = mk('h', 'groupe', { talents: [{ talentId: 'impitoyable', times: 1 }] as never });
+    const imp = mk('h', 'groupe', { talents: [{ id: 'impitoyable', times: 1 }] as never });
     expect(canDisengageWithLessAdvantage(imp)).toBe(true); // peut Sacrifier même avec moins d’Avantage
     expect(keptAdvantageOnDisengage(imp)).toBe(1); // garde niveau (1) au lieu de tomber à 0
     const plain = mk('h2', 'groupe');

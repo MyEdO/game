@@ -131,7 +131,7 @@ describe('une rencontre à trois bandes', () => {
     const issues = faitsDuTour(o).filter((f) => f.genre === 'issue');
     expect(issues.map((f) => f.vainqueurs?.length), 'trois restent, puis deux, puis un').toEqual([3, 1, 1]);
     expect([etat().tourDeCampagne!.numero, enAttente()]).toEqual([2, []]);
-  }, 60_000);
+  });
 
   it('elle se joue jusqu’à son issue, chaque camp la sienne : un seul vainqueur prend le lieu, le tour se clôt', () => {
     const { o, g, l, r } = troisBandes(2);
@@ -146,7 +146,7 @@ describe('une rencontre à trois bandes', () => {
     expect([etat().tourDeCampagne!.numero, enAttente()]).toEqual([2, []]);
     const dites = journal.filter((e) => e.sorte === 'tour' && ['rencontre', 'issue'].includes(e.fait.genre)).map((e) => redigerLEntree(e));
     expect(dites[0]).toMatch(/Guilde.*Ligue.*Rivale/);
-  }, 120_000);
+  });
 
   it('deux vainqueurs se la disputent encore sur la même place : le dernier la prend, et les vaincus des deux batailles', () => {
     const { o, g, l, r } = troisBandes();
@@ -165,14 +165,14 @@ describe('une rencontre à trois bandes', () => {
       { vainqueurs: [{ id: l }, { id: r }], vaincus: [{ id: g }] }, { vainqueurs: [{ id: r }] },
     ]);
     expect([etat().tourDeCampagne!.numero, enAttente()]).toEqual([2, []]);
-  }, 60_000);
+  });
 
   it('aucun vainqueur : l’impasse close, nul ne prend le lieu', () => {
     const { o } = troisBandes();
     resoudreAuSiege(o);
     rendre(['impasse', 'impasse', 'impasse']);
     expect([tenantDe(etat(), { lieu: D }) ?? null, enAttente(), etat().tourDeCampagne!.numero]).toEqual([null, [], 2]);
-  }, 60_000);
+  });
 
   it('la bataille finie, qui tient debout donne aux siens les premiers soins du jeu ; une bande à terre n’en a pas', () => {
     const { o, g, l } = troisBandes(2, { ...REGLAGE, premiersSoins: [{ op: 'removeCondition', id: { id: 'hemorragique' }, all: true }] });
@@ -180,5 +180,5 @@ describe('une rencontre à trois bandes', () => {
     rendre(['impasse', 'impasse', 'impasse'], ['guilde0', 'ligue0', 'ligue1']);
     const enSang = (id: string) => compagnieParId(etat(), id)!.reserve.filter((m) => m.heros.conditions.some((c) => c.id === 'hemorragique')).map((m) => m.heros.id);
     expect([enSang(g), enSang(l)]).toEqual([[], ['ligue0', 'ligue1']]);
-  }, 60_000);
+  });
 });

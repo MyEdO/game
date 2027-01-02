@@ -167,7 +167,7 @@ describe('Baume pour un esprit blessé — « Tous les Traits Psychologiques son
   });
   it('Traits psy DÉRIVÉS (Talent, maladie) : l’effet se pose, même vide, et les masque', () => {
     const dz = contractDisease('rage-de-test', { incubation: 'instant', duration: enJours(1) })!;
-    const c = mk({ talents: [{ talentId: 'haine', spec: 'peau-verte', times: 1 }], diseases: [dz] });
+    const c = mk({ talents: [{ id: 'haine', spec: 'peau-verte', times: 1 }], diseases: [dz] });
     const orque = sourceCombattant(mk({ id: 'orque', groups: ['peau-verte'] }));
     expect(effectivePsychTraits(c)).toContainEqual({ type: 'haine', cible: ciblePsy.groupe('peau-verte') });
     expect(effectivePsychTraits(c)).toContainEqual({ type: 'haine', cible: ciblePsy.groupe('vivant') });
@@ -177,7 +177,7 @@ describe('Baume pour un esprit blessé — « Tous les Traits Psychologiques son
     expect(targetedTrigger(c, [orque])).toBeNull();
   });
   it('Frénésie, Talent ou Trait : plus de Frénésie possible sous l’effet', () => {
-    for (const over of [{ talents: [{ talentId: 'frenesie', times: 1 }] }, { traits: [{ id: 'frenesie' }] }]) {
+    for (const over of [{ talents: [{ id: 'frenesie', times: 1 }] }, { traits: [{ id: 'frenesie' }] }]) {
       const c = mk(over);
       expect(isFrenzyCapable(c)).toBe(true);
       applyOps(c, [{ op: 'suppressPsych' }], { auteurId: null, idNeuf: idsDeTest, label: 'Baume', defaultDurationRounds: 3 });

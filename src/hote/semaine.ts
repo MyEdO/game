@@ -61,6 +61,7 @@ import { auNiveau, rouvrirLaSauvegarde } from './partie';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, enjeuDuTest } from './rencontre';
 import { NOM_DE_VERBE } from './verbes.generated';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 type Partie = ReturnType<PartieDeLHote['partie']['etat']>;
 type Geste = Extract<Jeu, { type: string }>;
@@ -183,7 +184,7 @@ function survenuDe(s: Partie): string[] {
   const ouverture = s.journal.map((e) => e.sorte === 'jalon' && e.jalon.flux === 'interlude' && e.jalon.moment === 'ouverture').lastIndexOf(true);
   return [...new Set(s.journal.slice(ouverture + 1).flatMap((e) => (e.sorte !== 'donnee' || !seLitAuSiege(e, s) ? []
     : e.detail?.nature === 'evenementDuHeros' ? [t('ecran.bilan.evenement', { nom: libelleDeLaCible(e.cible) })]
-      : e.detail?.nature === 'etablissementDetruit' ? [redigerLEntree(e) ?? []].flat() : [])))];
+      : e.detail?.nature === 'etablissementDetruit' ? [redigerLEntree(e, s.catalogue) ?? []].flat() : [])))];
 }
 
 /** Les alertes de la semaine : la bourse qui ne paie pas la semaine, ceux qui la quittent, qui garde un objet qui corrompt. */
@@ -205,8 +206,8 @@ function alertesDe(s: Partie, membres: readonly MembreDeLaBande[], partants: rea
 const refusDeMission = (r: RaisonDuRefus | null, cat: ReturnType<typeof catalogueDu>): string | null => (r?.motif === 'pxInsuffisantsDuHeros' ? t('ecran.semaine.pxManquent', { cout: r.cout }) : humanizeRefus(r, cat));
 
 /** Le jour de l'instant `minute`, sans son année. */
-export function jourDit(minute: number): string {
-  const d = toDate(minute);
+export function jourDit(minute: number, cat: Catalogue = catalogueDuProcessus()): string {
+  const d = toDate(minute, cat);
   return d.intercalaire ? d.intercalaire.nom : `${d.jour} ${d.mois.nom}`;
 }
 
@@ -222,7 +223,7 @@ const ouvrirLInterlude = (o: PartieDeLHote, panneau: CoupJoue['panneau']): CoupJ
   jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'interlude', semaines: 1 }]) }), panneau);
 
 /** Prépare la semaine de la partie `o` de la campagne `campagne`. */
-export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampagne, 'contenu' | 'semaine'>) {
+export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampagne, 'contenu' | 'semaine'>, cat: Catalogue = catalogueDuProcessus()) {
   const etat = () => o.partie.etat();
   const defauts = campagne.semaine;
   /** Les gestes qui composent la mission de chacun, et le geste qui la joue quand elle n'est pas de l'interlude. */
@@ -337,7 +338,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     base = etat();
     const jeu = auNiveau(campagne.contenu, base.niveau), { reglageDuTour } = jeu;
     apercu = {
-      ...rouvrirLaSauvegarde(snapshotSave(base, ''), { ...jeu, ...(reglageDuTour ? { reglageDuTour: { ...reglageDuTour, sansEvenements: true } } : {}) }, () => {}, o.jetons.suivant(), { cadence: 'auto', desFixes: false }),
+      ...rouvrirLaSauvegarde(snapshotSave(base, ''), { ...jeu, ...(reglageDuTour ? { reglageDuTour: { ...reglageDuTour, sansEvenements: true } } : {}) }, () => {}, o.jetons.suivant(), { cadence: 'auto', desFixes: false }, cat),
       lignes: 0, jour: null,
     };
     if (!apercu.partie.etat().interlude) ouvrirLInterlude(apercu, null);

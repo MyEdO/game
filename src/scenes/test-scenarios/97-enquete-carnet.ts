@@ -103,5 +103,5 @@ export const scenario: TestScenario = {
     'Mécanique MAISON du carnet (#670) : `revealClue` première révélation (dialogue, premier stade) ' +
     'et mise à jour (stade explicite), `discreditClue` (déclencheur de zone, fausse piste écartée).',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(cat), narratif: construireNarratif() }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf, cat), scene: construireScene(cat), narratif: construireNarratif() }),
 };

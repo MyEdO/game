@@ -206,7 +206,7 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 85 l.9-18)', (
 
 describe.each(COEURS)('La Défense de Leitdorf au cœur %s (AA 85 l.28-30)', (coeur) => {
   const AUX_PRISES = { engagedWith: ['e'], engagesDuRoundPasse: ['e'], characteristics: { ...CHARS, endurance: 5 } };
-  const ESCRIMEUR = { engagedWith: ['h'], skills: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 30 }], talents: [{ talentId: 'riposte', times: 1 }] };
+  const ESCRIMEUR = { engagedWith: ['h'], skills: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 30 }], talents: [{ id: 'riposte', times: 1 }] };
   const duel = (h: object = AUX_PRISES, e: object = ESCRIMEUR): Banc => { const banc = face(coeur, LEITDORF, 1, h, e); attaquer(banc); return banc; };
 
   it('offerte contre l’adversaire Engagé au Round passé, pas contre un nouveau venu', () => {

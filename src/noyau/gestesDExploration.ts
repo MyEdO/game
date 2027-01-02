@@ -50,6 +50,8 @@ import { avecLeMontant } from '../engine/money';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../engine/types';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import type { PlayerText } from '../i18n/playerText';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Un geste d'exploration : son libellé joueur, la suite de gestes du noyau qui le joue, et la raison qui le refuse. */
 export interface GesteDExploration {
@@ -134,16 +136,16 @@ const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> 
 
 /** Les gestes d'exploration qui ne lisent pas la scène (#5292) : la carte du monde, l'écran du lieu, ce que chaque héros
  *  peut entreprendre (`offresDesHeros`) et la désignation du meneur. */
-function gestesSansScene(s: Jeu): GesteDExploration[] {
+function gestesSansScene(s: Jeu, cat: Catalogue = catalogueDuProcessus()): GesteDExploration[] {
   const out: GesteDExploration[] = [];
   if (!refusDOuvrirLaCarte(s)) out.push({ libelle: t('exploration.carte'), gestes: [{ verbe: 'ouvrirLaCarte', args: [] }] });
   if (positionDuGroupe(s) && !s.travelPlan) out.push({ libelle: t('exploration.lieu'), gestes: [{ verbe: 'ouvrirLeLieu', args: [] }] });
   for (const o of offresDesHeros(s)) {
     out.push({ libelle: t('exploration.offre', { porteur: nomDe(garanti(s.party.find((h) => h.id === o.heroId), o.heroId, 'preneur de l’offre')), action: o.libelle }), gestes: [{ verbe: 'jouerAction', args: [o.heroId, o.actionId] }], ...(o.refus ? { refus: o.refus } : {}) });
   }
-  const meneur = meneurDuMonde(s);
+  const meneur = meneurDuMonde(s, cat);
   for (const h of marcheOuverte(s) ? s.party : []) {
-    if (h === meneur || !estDebout(h)) continue;
+    if (h === meneur || !estDebout(h, cat)) continue;
     out.push({ libelle: t('exploration.meneur', { heros: nomDe(h) }), gestes: [{ verbe: 'designerLeMeneur', args: [h.id] }] });
   }
   return out;
@@ -154,13 +156,13 @@ function gestesSansScene(s: Jeu): GesteDExploration[] {
 export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
   if (s.mode !== 'exploration') return [];
   const { scene, partyPos } = s;
-  if (!scene) return gestesSansScene(s);
+  if (!scene) return gestesSansScene(s, catalogueDu(s));
   const visible = computeStateVisible(s);
   const cat = catalogueDu(s);
   const chemins = cheminsDuGroupe(scene, partyPos, s.party, cat);
   const out: GesteDExploration[] = [];
   const z = partyPos.z ?? 0;
-  const duGroupe = aretesUtilisables({ scene, visible, controleur: partyPos, corps: meneurDuMonde(s), activeZ: z, catalogue: cat });
+  const duGroupe = aretesUtilisables({ scene, visible, controleur: partyPos, corps: meneurDuMonde(s, cat), activeZ: z, catalogue: cat });
   const porteFermee = refusDeLaPorte(s) !== null;
   for (const arete of aretesOffertes(duGroupe, gestesDeplacantsOuverts(s))) {
     if (arete.portail && porteFermee) continue;
@@ -194,7 +196,7 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
       });
     }
   }
-  out.push(...gestesSansScene(s));
+  out.push(...gestesSansScene(s, cat));
   if (!gestesDeplacantsOuverts(s)) return out;
   const bordees = new Set(duGroupe.map((a) => `${a.cle}|${a.capacite}`));
   const ailleurs: (GesteDExploration & { pas: number; nom: string })[] = [];

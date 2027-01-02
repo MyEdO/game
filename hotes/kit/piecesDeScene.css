@@ -515,7 +515,7 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
 .gs-chrome .gs-elu > small.mal { color: var(--gs-perte); }
 .gs-chiffre { text-align: right; font: 700 max(17px, calc(24 * var(--u)))/1.1 "Alegreya Sans", sans-serif; color: var(--gs-or); white-space: nowrap; }
 .gs-chiffre > small { display: block; max-width: calc(110 * var(--u)); margin-left: auto; white-space: normal; line-height: 1.05; }
-.gs-chiffre > em { font: 700 max(15px, calc(20 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-chiffre > em { margin-right: .35em; font: 700 max(15px, calc(20 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-chiffre > .mieux { color: var(--gs-gain); }
 .gs-chiffre > .mieux::before { content: "▲"; }
 .gs-chiffre > .mal { color: var(--gs-perte); }

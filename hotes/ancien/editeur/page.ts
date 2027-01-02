@@ -12,7 +12,7 @@ import { dessinsSansPartie, installerLaPage } from '../../pions/page';
  *  prévient tant qu'il reste à enregistrer. */
 export function monterLEditeur(page: HTMLElement, lu: { id: string }, depot: DepotDesProjets): void {
   const calques = calquesDEdition();
-  const ouverte = editionDuDepot(lu, depot.manifeste, calques.gardes(lu.id));
+  const ouverte = editionDuDepot(lu, depot.jeu, depot.manifeste, calques.gardes(lu.id));
   if (!ouverte.ok) throw new Error(ouverte.refus);
   let { session } = ouverte;
   const poser = installerLaPage('bois');
@@ -21,15 +21,17 @@ export function monterLEditeur(page: HTMLElement, lu: { id: string }, depot: Dep
     dessins: dessinsSansPartie(), calques, chapitre: depot.chapitre,
     quandEdite: (s) => { session = s; },
     enregistrer: (s) => enregistrerAuDepot(s, depot),
-    tester: async (s) => (await import('./essai')).jouerLEssai(page, plateau, s, poser),
+    tester: async (s) => (await import('./essai')).jouerLEssai(page, plateau, s, depot.jeu, poser),
   });
   addEventListener('beforeunload', (ev) => { if (refusDEnregistrer(session) === null) ev.preventDefault(); });
 }
 
-if (import.meta.main) {
-  const projets = await lireAuDepot<{ id: string; label: string }[]>('depot/');
+/** Ouvre la page : le choix d'un projet du dépôt, puis son éditeur sous le jeu qu'il déclare dans `jeux`. */
+export async function ouvrirLEditeur(jeux: Readonly<Record<string, () => Promise<DepotDesProjets['jeu']>>>): Promise<void> {
+  const projets = await lireAuDepot<{ id: string; label: string; jeu: string }[]>('depot/');
   choixDeCampagne('L’éditeur de campagne', projets.map(({ id, label }) => ({ id, titre: label })), async ({ id }, page) => {
-    const [lu, manifeste] = await Promise.all([lireAuDepot<{ id: string }>(`depot/${id}`), lireAuDepot<DepotDesProjets['manifeste']>(INDEX_DU_SOURCE)]);
-    monterLEditeur(page, lu, { manifeste, chapitre: chapitreAuDepot, ecrire: (projet, texte) => ecrireAuDepot(`depot/${projet}`, texte) });
+    const { jeu: nom } = projets.find((p) => p.id === id)!;
+    const [lu, jeu, manifeste] = await Promise.all([lireAuDepot<{ id: string }>(`depot/${id}`), jeux[nom](), lireAuDepot<DepotDesProjets['manifeste']>(INDEX_DU_SOURCE)]);
+    monterLEditeur(page, lu, { manifeste, jeu, chapitre: chapitreAuDepot, ecrire: (projet, texte) => ecrireAuDepot(`depot/${projet}`, texte) });
   }, 'Quelle campagne voulez-vous modifier ?')();
 }

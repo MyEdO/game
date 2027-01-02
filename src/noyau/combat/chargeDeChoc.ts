@@ -180,7 +180,7 @@ const renversement = (cat: Catalogue): Flow =>
 const armeDeLaRiposte = (get: Get, victime: Combatant, corps: Combatant): Weapon | undefined => {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || aAgiCeRound(battle, victime.id) || !canTakeAction(victime, cat)) return undefined;
-  const arme = meleeWeaponInRange(scene, battle, victime, corps);
+  const arme = meleeWeaponInRange(scene, battle, victime, corps, cat);
   return arme?.hand ? arme : undefined;
 };
 
@@ -232,7 +232,7 @@ function conclure(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant): voi
     && attackPlan(get, chargeur, x, c.offre).kind === 'attaque');
   const cibles = c.chemin.length === 1 ? aLAllonge.filter((x) => x === visee) : aLAllonge;
   const preferee = cibles.find((x) => x === visee) ?? cibles[0];
-  journaliser(get, set, aLAllonge.flatMap((x) => setEngaged(chargeur, x)), 'detail', { actorId: chargeur.id });
+  journaliser(get, set, aLAllonge.flatMap((x) => setEngaged(chargeur, x, cat)), 'detail', { actorId: chargeur.id });
   if (cibles.length < 2 || !preferee || !tenuParUnHumain(get(), chargeur.id)) return frapper(get, set, c, chargeur, preferee);
   pushChoice(set, (index) => ({
     id: `cibleDeLaCharge-${chargeur.id}-${index}`, kind: 'cibleDeLaCharge', actorId: chargeur.id, icon: 'action/attaquer', label: t('step.cibleDeLaCharge'),

@@ -56,5 +56,5 @@ describe('le poste remet à l’éditeur le catalogue d’une écriture confirm�
     expect(absences(editer), 'la validation juge sous le catalogue neuf').toEqual([
       expect.stringContaining(`« ${VEHICULE} » est absent du catalogue des véhicules (vehicles.json).`),
     ]);
-  }, 120_000);
+  });
 });

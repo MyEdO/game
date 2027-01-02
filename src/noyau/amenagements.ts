@@ -1,5 +1,5 @@
 /**
- * LES AMÉNAGEMENTS D'UNE ENTREPRISE (MyEdO/game#5481, `docs/plans/2026-12-24-regles-des-entreprises.md`) : ce que ses
+ * LES AMÉNAGEMENTS D'UNE ENTREPRISE (MyEdO/game#5481) : ce que ses
  * investisseurs choisissent à chaque niveau (`NiveauDEtablissement.amenagements`), posé en marque sur l'établissement avec le
  * choix qui l'a ouvert, les pièces qu'il livre et les gens qu'il emploie ; et ce que consacre un lieu de culte.
  * ADE3 06 l.42 ; ADE3 10 à 19

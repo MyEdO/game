@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#7981
 import { describe, expect, it, vi } from 'vitest';
-import { flotterSur, quiCachent, soulever, tenirLaScene } from './gestesDesPions';
+import { flotterSur, quiCachent, seRetirer, soulever, tenirLaScene } from './gestesDesPions';
 import { aCote, bouscules, corpsDe, deSesPiedsASaRage, emporteContreLesSiens, hautDuMot, placeDuChiffre } from './mesuresDesPions';
 
 /** Un pion au pied `[x, y]`, haut de `haut`, à l'échelle `s`. */
@@ -21,9 +21,25 @@ describe('ce qui s’écrit sur un pion', () => {
     expect(Math.sign(placeDuChiffre(lui, [lui, pion([10, -60]), pion([50, -20])])[0])).toBe(-1);
   });
 
+  it('garde toute la montée du chiffre en vue au bord supérieur du champ', () => {
+    const champ = document.createElement('div'), lui = pion([80, 180], { s: 1.5 });
+    Object.defineProperty(champ, 'clientWidth', { value: 800 });
+    const [dx, dy] = placeDuChiffre(lui, [lui], [], 20, { champ, cadre: champ, coin: { x: 0, y: 0 }, k: 2, libre: { gauche: 0, droite: 800, bas: 600 } });
+    expect(dx).toBeGreaterThan(0);
+    expect(180 + (dy - 34) * 1.5).toBeGreaterThanOrEqual(0);
+  });
+
   it('le chiffre de qui est couché naît sous lui', () => {
     const lui = pion([0, 0], { classe: 'couche' });
     expect(placeDuChiffre(lui, [lui])[1]).toBeGreaterThan(0);
+  });
+
+  it('deux états simultanés laissent voir le corps du géant et se lisent sur deux lignes', () => {
+    const lui = pion([0, 0], { haut: 175, classe: 'couche' }), eux = [lui, pion([94, 0])];
+    const premier = placeDuChiffre(lui, eux, [], 20, undefined, true);
+    const second = placeDuChiffre(lui, eux, [premier], 28, undefined, true);
+    expect(Math.max(premier[0], second[0])).toBeLessThan(-90);
+    expect(Math.abs(premier[1] - second[1])).toBeGreaterThanOrEqual(24);
   });
 
   it('le mot ne s’écrit pas sur le chiffre qui monte encore de lui', () => {
@@ -34,6 +50,11 @@ describe('ce qui s’écrit sur un pion', () => {
   it('le mot passe sous son socle quand il s’écrirait sur un autre', () => {
     const lui = pion([0, 0]);
     expect(hautDuMot(lui, [lui, pion([0, -80])])).toBeLessThan(hautDuMot(lui, [lui]));
+  });
+
+  it('le nom du sort passe au-dessus de la jauge du combattant derrière le lanceur', () => {
+    const lui = pion([0, 0]);
+    expect(hautDuMot(lui, [lui, pion([65, -60])], true)).toBeGreaterThan(hautDuMot(lui, [lui], true));
   });
 });
 
@@ -68,6 +89,33 @@ describe('un coup dans la mêlée', () => {
     dits[2]();
     expect(enScene()).toEqual([false, false, false]);
     horloge.mockRestore();
+  });
+  it('garde le petit devant le géant pendant le contact et laisse le témoin s’effacer', () => {
+    const petit = pion([0, 0]), grand = pion([0, 65], { s: 2 }), temoin = pion([5, 85]), la = plateau(petit, grand, temoin);
+    petit.style.zIndex = '10'; grand.style.zIndex = '20';
+    petit.animate = vi.fn();
+    const plusTard = vi.fn();
+    seRetirer([grand], 480, plusTard);
+    tenirLaScene(la, [petit, grand], 900, plusTard);
+    seRetirer([petit, grand, temoin], 480, plusTard);
+    expect([...la.querySelectorAll('.en-retrait')]).toEqual([temoin]);
+    expect(petit.animate).toHaveBeenCalledWith([{ zIndex: 21 }, { zIndex: 21 }], { duration: 900 });
+    expect(petit.style.zIndex).toBe('10');
+  });
+  it('dégage le petit combattant dans le dessin du géant, sans déplacer son socle au premier plan', () => {
+    const petit = pion([0, 0]), grand = pion([0, 65], { s: 2 }), la = plateau(petit, grand);
+    const toile = document.createElement('canvas');
+    toile.className = 'figurant';
+    grand.append(toile);
+    petit.animate = vi.fn();
+    toile.animate = vi.fn();
+    tenirLaScene(la, [petit, grand], 900, vi.fn());
+    expect(petit.animate).not.toHaveBeenCalled();
+    expect(toile.animate).toHaveBeenCalledWith(expect.arrayContaining([{ maskImage: expect.stringContaining('radial-gradient') }]), { duration: 900 });
+  });
+  it('dégage le témoin au milieu du bond même derrière sa cible', () => {
+    const de = pion([0, 0]), vers = pion([90, 0]), temoin = pion([45, -10]), loin = pion([45, -100]);
+    expect(quiCachent(plateau(de, vers, temoin, loin), de, vers, [90, -40])).toEqual([temoin]);
   });
   it('efface qui se tient devant l’attaquant ou sa cible', () => {
     const de = pion([0, 0], { classe: 'camp-ennemis' }), vers = pion([60, 0]), devantLui = pion([5, 30]), loin = pion([300, 30]);

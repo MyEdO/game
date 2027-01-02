@@ -3,7 +3,6 @@
  * porte le niveau atteint dans la carte de l'état, et l'offre qui développe, au prix du niveau suivant (argent et objets,
  * tout ou rien), joue l'Effet `developper`, refusé avant tout paiement sur un prérequis faux. Ce qu'un niveau apporte se
  * lit par `placeServices`, du niveau 1 au niveau atteint ; le niveau se sauve et se juge à la porte de sauvegarde.
- * `docs/plans/2026-12-01-lieu-unique.md` § 3.3
  */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

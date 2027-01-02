@@ -389,7 +389,7 @@ describe('la main qui s’allonge, le morceau pris à sa cible', () => {
     expect([biens(banc, 'mage').map((i) => i.trappingId), biens(banc, 'pres').map((i) => i.trappingId)]).toEqual([['miroir-a-main'], ['hallebarde']]);
   });
   it('qui connaît « La Main Pourpre » arrache une mèche à qui il touche, et ne la lance que sur lui : EDOC 104 l.102', () => {
-    const cultiste = { talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }], spells: ['la-main-pourpre'] } as Partial<Combatant>;
+    const cultiste = { talents: [{ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 }], spells: ['la-main-pourpre'] } as Partial<Combatant>;
     const banc = ouvrir([pion('mage', 'groupe', 0, [], cultiste), pion('a', 'ennemis', 1), pion('b', 'ennemis', 2)], true);
     const refus = (id: string) => castTargetBlock(banc.getState, lu(banc, 'mage'), sort(banc, 'la-main-pourpre'), lu(banc, id))?.refus.motif ?? null;
     const toucher = () => {
@@ -407,7 +407,7 @@ describe('la main qui s’allonge, le morceau pris à sa cible', () => {
   });
   it.each([['adroite', 99, 1, ['a']], ['maladroite', 1, 99, []]] as const)('hors combat, sa main %s prend la mèche d’un passant en vue, une par victime : EDOC 104 l.102 ; DSLF 027 l.19', (_, dexterite, initiative, prises) => {
     const car = (plus: object) => ({ characteristics: { ...combattantDeTest({}).characteristics, ...plus } });
-    const cultiste = (spells: string[]) => ouvrir([pion('mage', 'groupe', 0, [], { talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }], spells, ...car({ dexterite }) } as Partial<Combatant>), pion('a', 'groupe', 1, [], car({ initiative }))]);
+    const cultiste = (spells: string[]) => ouvrir([pion('mage', 'groupe', 0, [], { talents: [{ id: 'magie-du-chaos', spec: 'tzeentch', times: 1 }], spells, ...car({ dexterite }) } as Partial<Combatant>), pion('a', 'groupe', 1, [], car({ initiative }))]);
     const banc = cultiste(['la-main-pourpre']);
     const offres = () => offresDesGestesOfferts(banc.getState(), 'mage').filter((o) => o.refus === null).map((o) => [o.geste.args[2], o.libelle]);
     expect(offres()).toEqual([['a', 'Magie du Chaos : a']]);

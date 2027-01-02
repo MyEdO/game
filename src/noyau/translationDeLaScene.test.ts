@@ -53,7 +53,7 @@ const TOUT_POSITIONNE: Scene = {
   architecture: [{
     id: 'maison',
     storeys: [{ id: 'rdc', z: 0, parts: [{ id: 'corps', foot: { x: 2, y: 2, w: 3, h: 3 } }], roomZoneIds: [] }],
-    facades: [{ id: 'f', z: 0, edges: [{ x: 2, y: 2, side: 'N' }], appearance: 'pierre', features: [{ id: 'enseigne', kind: 'sign', edge: { x: 3, y: 2, side: 'N' }, offset: 0.25, width: 0.5 }] }],
+    facades: [{ id: 'f', z: 0, edges: [{ x: 2, y: 2, side: 'N' }], appearance: 'pierre', features: [{ id: 'enseigne', kind: 'sign', edge: { x: 3, y: 2, side: 'N' }, offset: 0.25 }] }],
     masses: [{ id: 'toit', z: 0, footprint: [{ x: 2, y: 2, w: 3, h: 3 }], niveaux: 1, profilDuToit: 'flat', pitchDeg: 0, material: { id: 'ardoise' } }],
     roofExclusions: [{ z: 0, rect: { x: 3, y: 3, w: 1, h: 1 } }],
   }],

@@ -9,6 +9,7 @@ import { brouillonComplet, engage } from './creation/engagement.testkit';
 import { initialNet } from './etat';
 import { ecrireActeur } from './monde/combatants';
 import { withActingSeat } from './netOwnership';
+import { siegeDuHeros } from './sieges';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { lireSave } from './persistance/save';
 import { type SaveGame } from './persistance/formeDeLaSave';
@@ -88,6 +89,23 @@ describe('succession de Destinée', () => {
     expect(getState().party[2]).toMatchObject({ id: 'successeur', fate: (fate ?? 0) + 1 });
     expect(getState().succession.titulaireParHeros).toEqual({ defunt: 1, hote: 0, autre: 2, successeur: 1 });
     expect(getState().succession.droits).toEqual([{ ...droit, successeurId: 'successeur' }]);
+  });
+
+  it('après une sauvegarde rechargée, un joueur rassis retrouve ses héros, hors de celui que l’hôte a remis à un autre (MyEdO/game#6355)', () => {
+    const banc = ouvrirLeBanc({ etat: { net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Anna' }, slots: [0, 1, 1] } } });
+    const { actions, getState } = banc;
+    actions.lancerLaScene(testScene());
+    actions.recruterLeHeros(engage('hote'));
+    withActingSeat(1, () => { actions.recruterLeHeros(engage('sien')); actions.recruterLeHeros(engage('remis')); });
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    actions.poserLeReseau({ ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 2: 'Bruno', 3: 'Anna' } });
+    actions.affecterLeHerosAuSiege('remis', 2);
+    const sieges = () => getState().party.map((h) => [h.id, siegeDuHeros(getState().net, h)]);
+    expect(sieges()).toEqual([['hote', 0], ['sien', 0], ['remis', 2]]);
+    actions.affecterLeParticipantAuSiege(1, 3);
+    expect(sieges()).toEqual([['hote', 0], ['sien', 3], ['remis', 2]]);
+    actions.affecterLeParticipantAuSiege(1, 2);
+    expect(sieges(), 'changé de siège').toEqual([['hote', 0], ['sien', 2], ['remis', 2]]);
   });
 
   it('le lancement attribue le héros préparé au siège de jeu et laisse la réserve hors succession', () => {

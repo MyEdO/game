@@ -321,4 +321,4 @@ export function humanizeRefus(r: RaisonDuRefus | null, cat: Catalogue = catalogu
 }
 
 /** Ce qui ferme un verbe du cycle de jet (`FermetureDuJet`), en mots du joueur. */
-export const libelleDeLaFermeture = (fermeture: FermetureDuJet): PlayerText => humanizeRefus({ motif: 'jetFerme', fermeture });
+export const libelleDeLaFermeture = (fermeture: FermetureDuJet, cat: Catalogue = catalogueDuProcessus()): PlayerText => humanizeRefus({ motif: 'jetFerme', fermeture }, cat);

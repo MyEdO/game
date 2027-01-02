@@ -281,7 +281,7 @@ describe('la session écrit et pose un navire sous son catalogue', () => {
 describe('la fiche d’un personnage se juge sous le catalogue de la session (`ficheEditee`)', () => {
   const A_SORTS = 'fiche-a-sorts-de-la-suite';
   /** La fiche déclarée par la suite, à Trait de sorts, posée au seam du processus ; la base vivante porte la définition
-   *  du Trait et ses sorts (`listesDeSorts`, `findTraitById`). */
+   *  du Trait et ses sorts (`listesDeSorts`, `entreeDe`). */
   const poserLaFiche = () => setDataset('creatures', [...datasetArray('creatures'), { ...fiche(A_SORTS), traits: [{ id: 'miracles', arg: 'taal' }] }]);
   const porteur: SceneEntity = { id: 'o', kind: 'personnage', creature: { id: A_SORTS }, pos: { x: 1, y: 1 }, combat: {} };
   const sansCreature = () => ouverteSous(SANS_CREATURE, bassin(porteur), 'o');

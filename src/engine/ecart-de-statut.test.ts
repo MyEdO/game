@@ -77,7 +77,7 @@ describe('l’écart de Statut', () => {
 });
 
 describe('un Talent qui tient son porteur au-dessus de qui n’est pas des siens (LDB 10 l.824 ; CRB 021 l.440)', () => {
-  const noble = (mesure: EcartDeStatut, tier: StatusTier): Combatant => ({ ...auStatut(S(tier, 1), cat), groups: ['noble'], talents: [{ talentId: NOBLESSES[mesure], times: 1 }] });
+  const noble = (mesure: EcartDeStatut, tier: StatusTier): Combatant => ({ ...auStatut(S(tier, 1), cat), groups: ['noble'], talents: [{ id: NOBLESSES[mesure], times: 1 }] });
   const gueuxDOr = () => auStatut(S('or', 5), cat);
 
   it.each([['statut', 'bronze', [1], [-1]], ['echelon', 'or', [1], [-1]]] as const)('en %s, entre deux acteurs, dans les deux sens', (mesure, tier, dessus, dessous) => {
@@ -137,7 +137,7 @@ describe('un Statut devant un seul public (DPG 19 l.101)', () => {
   const nain = (c: Combatant): Combatant => ({ ...c, groups: ['nain'] });
   const poses: [string, (c: Combatant) => Combatant][] = [
     ['posé par une op', (c) => { applyOps(c, [structuredClone(DEVANT_LES_NAINS) as never], { auteurId: null, idNeuf: idsDeTest, label: 'Longue Barbe', catalogue: cat }); return c; }],
-    ['passif d’un Talent', (c) => ({ ...c, talents: [{ talentId: BARBE, times: 1 }] })],
+    ['passif d’un Talent', (c) => ({ ...c, talents: [{ id: BARBE, times: 1 }] })],
   ];
 
   describe.each(poses)('%s', (_, poser) => {

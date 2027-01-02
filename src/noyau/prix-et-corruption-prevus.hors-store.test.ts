@@ -104,7 +104,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
 /** Meneur Négociateur à exactement 80 en Marchandage. */
 function negociateur(): Combatant {
   const [h] = tousLesHerosDeScenario(idsDeTest);
-  h.talents = [...h.talents.filter((t) => t.talentId !== 'negociateur'), { talentId: 'negociateur', times: 1 }];
+  h.talents = [...h.talents.filter((t) => t.id !== 'negociateur'), { id: 'negociateur', times: 1 }];
   h.skills = h.skills.filter((s) => s.id !== 'marchandage');
   h.skills.push({ id: 'marchandage', advances: 0 } as SkillInstance);
   h.skills[h.skills.length - 1].advances = 80 - testValue(h, { skill: { id: 'marchandage' } });
@@ -130,7 +130,7 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
     const h = marchander('achat', 70, 40);
     expect(consequences()).toEqual([{ genre: 'prix', valeur: -20, qui: h.id, ton: 'reussite', detail: { sens: 'achat' } }]);
     validerLeMarchandage(get, reprendre);
-    expect(bargainBuyFactor(get().merchant!.bargainBuy!)).toBe((100 - 20) / 100);
+    expect(bargainBuyFactor(get().merchant!.bargainBuy!, get().catalogue)).toBe((100 - 20) / 100);
   });
 
   /** Le gain de vente que le marchand affiche (`sellGain`) pour un objet pré-valué à 1 CO, avant le Marchandage de vente
@@ -168,7 +168,7 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
     marchander('achat', 99, 5);
     expect(consequences()).toEqual([]);
     validerLeMarchandage(get, reprendre);
-    expect(bargainBuyFactor(get().merchant!.bargainBuy!)).toBe(1);
+    expect(bargainBuyFactor(get().merchant!.bargainBuy!, get().catalogue)).toBe(1);
   });
 });
 

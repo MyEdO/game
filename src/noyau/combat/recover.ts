@@ -279,6 +279,6 @@ export function issueDeLaRecuperation(get: Get, set: Set, porteur: Combatant, st
   const etat = garanti(step.meta?.etat, step.id, 'État de l’étape');
   if (step.extendedDrTarget != null) return reunirLesDR(get, set, porteur, etat, step, step.extendedDrTarget);
   const fige = resolveRecoverTest(porteur, etat, get().battle ?? undefined, get().catalogue, step.meta?.autrement);
-  const netSL = oppositionDeLEtape(step, step.result)?.netSL ?? Math.max(0, step.result.sl);
+  const netSL = oppositionDeLEtape(step, step.result, get().catalogue)?.netSL ?? Math.max(0, step.result.sl);
   return appliquerLaRecuperation(get, set, porteur, etat, { entrave: fige?.entrave, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL }, step.meta?.source);
 }

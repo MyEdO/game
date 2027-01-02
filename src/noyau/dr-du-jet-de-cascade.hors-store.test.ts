@@ -4,6 +4,8 @@
  * ré-opposition au jet figé. #6639 ; #6808
  * LDB 10 l.19 ; LDB 10 l.1012-1016 ; LDB 12 l.160, l.206 ; LDB 17 l.24 ; CRB 024 l.58-63
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -27,7 +29,6 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep, type BandSpec } from './bandes';
 import { monoStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
-import { combatStakeRef } from '../data';
 import type { BatchParticipant, CascadeRoll, CascadeSecondRead, CascadeStep } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { Combatant, LigneDeSource } from '../engine/types';
@@ -51,7 +52,7 @@ const fige = (de: number, defenderMustWin = false): CascadeStepMeta =>
 
 /** L'étape mono de `actor`, montée par la porte (`monoStep`) : valeur 50 à Intermédiaire. */
 const mono = (actor: Combatant, meta: CascadeStepMeta): BuiltCascadeStep =>
-  monoStep({ id: 'mono', kind: KIND, actor, label: fixtureText('Mono'), rollLabel: 'Calme', difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 50, valeurEtrangere: true }, teste: TESTE_DE_TEST, meta })!;
+  monoStep({ id: 'mono', kind: KIND, actor, label: fixtureText('Mono'), rollLabel: 'Calme', difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue', undefined, catalogueDuProcessus()), ligne: { valeur: 50, valeurEtrangere: true }, teste: TESTE_DE_TEST, meta })!;
 
 const rangee = (id: string, over: Partial<BatchParticipant> = {}): BatchParticipant =>
   ({ id, teste: TESTE_DE_TEST, difficulty: 'intermediaire', interactive: true, base: 50, target: 50, result: null, ...over });
@@ -101,7 +102,7 @@ describe('rangée de bande', () => {
   });
 
   it('la Résistance (Menace) d’une rangée prend le DR de réussite de son porteur', () => {
-    const talents = [{ talentId: 'resistance', spec: 'maladie', times: 1 }];
+    const talents = [{ id: 'resistance', spec: 'maladie', times: 1 }];
     const a = heros('a', { talents, ...DEUX_DR }); const b = heros('b', { talents });
     banc.setState({ party: [a, b] });
     startCascade(g, banc.setState, {
@@ -152,11 +153,11 @@ const LIE = 'lie-de-la-fixture';
 const CAT_DU_TALENT = catalogueAvec({ 'talents.json': [{
   id: LIE, type: 'talents', label: 'Lié', source: { book: 'livre-de-base', page: 1 }, max: 3, test: { matches: [{ skill: { id: 'calme' } }, { characteristic: 'initiative' }] },
 }] });
-const deuxFois = (id: string) => heros(id, { talents: [{ talentId: LIE, times: 2 }] });
+const deuxFois = (id: string) => heros(id, { talents: [{ id: LIE, times: 2 }] });
 /** L'étape de Calme de `actor`, montée par la porte sous le genre `kind`, valeur 50, que `over` étend. */
 const calme = (actor: Combatant, kind: GenreDEtape, over: Pick<CascadeStep, 'meta'> & { teste?: TestDesigne; second?: CascadeSecondRead; sources?: LigneDeSource[] } = {}): BuiltCascadeStep => {
   const { teste = { skill: { id: 'calme' } }, sources, ...reste } = over;
-  return monoStep({ id: 'mono', kind, actor, label: fixtureText('Mono'), difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 50, valeurEtrangere: true, ...(sources ? { sources } : {}) }, teste, ...reste })!;
+  return monoStep({ id: 'mono', kind, actor, label: fixtureText('Mono'), difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue', undefined, catalogueDuProcessus()), ligne: { valeur: 50, valeurEtrangere: true, ...(sources ? { sources } : {}) }, teste, ...reste })!;
 };
 /** L'issue du d100 `de` de l'étape `st`. */
 function jouer(st: BuiltCascadeStep, de: number): CascadeRoll {

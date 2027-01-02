@@ -27,7 +27,7 @@ const FENETRES_DU_MONDE: readonly (readonly [FenetreAValider, Record<string, unk
 
 /** Coop : l'hôte (siège 0) et un invité (siège 1), un héros chacun. */
 function hoteEtUnInvite(banc: Banc): void {
-  const [a, b] = groupeDeScenario(idsDeTest, 'soldat', 'tueur');
+  const [a, b] = groupeDeScenario(idsDeTest, ['soldat', 'tueur']);
   banc.setState({ party: [a, b], net: { ...initialNet(), mode: 'hote', mySeat: 0, seatNames: { 0: 'Hôte', 1: 'Invité' }, ownership: { [a.id]: 0, [b.id]: 1 }, slots: [1, 1, 0, 0] } });
 }
 
@@ -67,7 +67,7 @@ describe('fenetreValider', () => {
 describe('la fenêtre à quorum : chaque siège requis se dit prêt, le dernier la joue', () => {
   it('solo : le quorum est l’hôte seul, la victoire se ferme d’un appel', () => {
     const banc = ouvrirLeBanc();
-    banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat'), pendingVictory: VICTOIRE } as never);
+    banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']), pendingVictory: VICTOIRE } as never);
     banc.getState().fenetreFermer('victoire');
     expect(banc.getState().pendingVictory).toBeNull();
   });

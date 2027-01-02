@@ -39,8 +39,8 @@ const CORPS_MAX = 32 * 1024 * 1024
 
 /*
  * Le dépôt est servi par `servir.mjs` lancé avec `--depot <racine>` (`npm run editeur:ouvrir` construit la page de l'éditeur
- * puis l'y sert) : `GET depot/` rend la liste `{ id, label }[]` de ses
- * projets livrés, dans l'ordre du corpus (`listerProjetsLivres`), en `no-store` ; `GET depot/<id>` rend le projet d'id `id`, prose adressée matérialisée (`lireProjetLivre`), en `no-store` ; `PUT
+ * puis l'y sert) : `GET depot/` rend la liste `{ id, label, jeu }[]` de ses
+ * projets livrés, `jeu` le dossier de leur jeu sous `projets/`, dans l'ordre du corpus (`listerProjetsLivres`), en `no-store` ; `GET depot/<id>` rend le projet d'id `id`, prose adressée matérialisée (`lireProjetLivre`), en `no-store` ; `PUT
  * depot/<id>` écrit son corps à la place du fichier, 200, ou le refuse en 422 avec sa raison s'il n'est pas du JSON,
  * pas ce projet, ou pas en forme dépôt (`violationDuDocument` le refuse). Un projet inconnu reçoit 404.
  */
@@ -69,7 +69,7 @@ function refusDuTexte(texte, id, cible, corpus) {
   return violationDuDocument(doc, cible, { corpus })
 }
 
-/** `GET depot/` : l'id et le libellé des projets du dépôt `depot` (`projetsDuDepot`), en `no-store`, 405 une autre méthode ;
+/** `GET depot/` : l'id, le libellé et le jeu des projets du dépôt `depot` (`projetsDuDepot`), en `no-store`, 405 une autre méthode ;
  *  `GET depot/<id>` : le projet `id` du dépôt `depot`, prose matérialisée (`lireProjetLivre`), en `no-store` ;
  *  `PUT depot/<id>` : le corps écrit à sa place (`ecrireTexteAtomique`), 200, ou 422 et sa raison (`refusDuTexte`). 404
  *  hors d'eux, 405 une autre méthode, 413 un corps de plus de `CORPS_MAX` octets ; une lecture ou une écriture
@@ -79,7 +79,7 @@ async function servirLeDepot(req, res, depot, id, corpus) {
   const tous = projetsDuDepot(depot)
   if (id === '') {
     if (req.method !== 'GET') return void res.writeHead(405, { Allow: 'GET' }).end()
-    return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(tous.map(({ id, label }) => ({ id, label }))))
+    return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(tous.map(({ rel, id, label }) => ({ id, label, jeu: rel.split('/')[0] }))))
   }
   const rel = tous.find((m) => m.id === id)?.rel
   if (!rel) return void res.writeHead(404).end()

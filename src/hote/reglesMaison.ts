@@ -25,6 +25,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { composerLeJeu } from './catalogue';
 import type { JeuQuiRelitSesSauvegardes } from './sauvegardes';
 import { prendreLeTemoin, temoigner, TEMOIN_DES_RETRAITS } from './temoin';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Le jeu dont l'hôte tient les règles maison hors partie. */
 export type JeuQuiSeRegle = Pick<JeuQuiRelitSesSauvegardes, 'id' | 'composition'>;
@@ -41,10 +42,10 @@ export type PartieReglee = Pick<Partie, 'etat' | 'recomposer' | 'reprojeterLEqui
 
 /** Les règles du jeu `jeu` que le joueur a changées hors partie, persistées à `stockage`, aucune sans elles ; celles que le
  *  registre courant refuse sortent du stockage, et leur témoin y est cumulé (`hote/temoin.ts`). */
-export function reglesDuStockage(stockage: Stockage | null, jeu: JeuQuiSeRegle): Regles {
+export function reglesDuStockage(stockage: Stockage | null, jeu: JeuQuiSeRegle, cat: Catalogue = catalogueDuProcessus()): Regles {
   const persiste = lireDictionnaire(stockage, cleDesRegles(jeu));
   if (!persiste) return {};
-  const { regles, retraits } = elaguerLePersiste({ regles: persiste });
+  const { regles, retraits } = elaguerLePersiste({ regles: persiste }, cat);
   if (!rienDElague(retraits)) {
     enregistrer(stockage, cleDesRegles(jeu), regles);
     temoigner(stockage, cleDuTemoin(jeu), TEMOIN_DES_RETRAITS, retraits);
@@ -61,12 +62,12 @@ function livresEcartesDuStockage(stockage: Stockage | null, jeu: JeuQuiSeRegle):
 
 /** Ce que le joueur a réglé du jeu `jeu` hors partie, qu'une partie neuve prend à son ouverture : ses règles changées
  *  (`reglesDuStockage`) et ses livres écartés. */
-export const reglagesDuStockage = (stockage: Stockage | null, jeu: JeuQuiSeRegle): Pick<Composition, 'regles' | 'livresEcartes'> =>
-  ({ regles: reglesDuStockage(stockage, jeu), livresEcartes: livresEcartesDuStockage(stockage, jeu) });
+export const reglagesDuStockage = (stockage: Stockage | null, jeu: JeuQuiSeRegle, cat: Catalogue = catalogueDuProcessus()): Pick<Composition, 'regles' | 'livresEcartes'> =>
+  ({ regles: reglesDuStockage(stockage, jeu, cat), livresEcartes: livresEcartesDuStockage(stockage, jeu) });
 
 /** Le catalogue d'une partie neuve du jeu `jeu` : sa composition, sous ce que le joueur y a réglé (`reglagesDuStockage`). */
-export function catalogueDUneNeuve(stockage: Stockage | null, jeu: JeuQuiSeRegle): Catalogue {
-  const { regles, livresEcartes } = reglagesDuStockage(stockage, jeu);
+export function catalogueDUneNeuve(stockage: Stockage | null, jeu: JeuQuiSeRegle, cat: Catalogue = catalogueDuProcessus()): Catalogue {
+  const { regles, livresEcartes } = reglagesDuStockage(stockage, jeu, cat);
   return composerLeJeu({ ...jeu.composition, regles: { ...jeu.composition.regles, ...regles }, livresEcartes });
 }
 
@@ -78,15 +79,15 @@ export function prendreLeTemoinDesReglesMaison(stockage: Stockage | null, jeu: J
 
 /** Règle hors partie la règle `id` du jeu `jeu` à `valeur`, absente à son défaut, et la persiste ; celle qui revient à la
  *  valeur du jeu quitte `stockage`. */
-export function reglerUneRegleDuJeu(stockage: Stockage | null, jeu: JeuQuiSeRegle, id: RegleOptionnelleId, reglee?: RuleValue): void {
-  const { [id]: _, ...autres } = reglesDuStockage(stockage, jeu);
-  const defaut = defautDeLaRegle(definition(id), catalogueDUneNeuve(stockage, jeu)), valeur = reglee ?? defaut;
+export function reglerUneRegleDuJeu(stockage: Stockage | null, jeu: JeuQuiSeRegle, id: RegleOptionnelleId, reglee?: RuleValue, cat: Catalogue = catalogueDuProcessus()): void {
+  const { [id]: _, ...autres } = reglesDuStockage(stockage, jeu, cat);
+  const defaut = defautDeLaRegle(definition(id), catalogueDUneNeuve(stockage, jeu, cat)), valeur = reglee ?? defaut;
   enregistrer(stockage, cleDesRegles(jeu), valeur === (jeu.composition.regles[id] ?? defaut) ? autres : { ...autres, [id]: valeur });
 }
 
 /** Propose (`propose`) ou écarte hors partie le livre `book` du jeu `jeu`, et le persiste. #4919 */
-export function reglerUnLivreDuJeu(stockage: Stockage | null, jeu: JeuQuiSeRegle, book: string, propose: boolean): void {
-  enregistrer(stockage, cleDesLivres(jeu), tableTotale(livresEcartesAvec(catalogueDUneNeuve(stockage, jeu), book, propose), () => true));
+export function reglerUnLivreDuJeu(stockage: Stockage | null, jeu: JeuQuiSeRegle, book: string, propose: boolean, cat: Catalogue = catalogueDuProcessus()): void {
+  enregistrer(stockage, cleDesLivres(jeu), tableTotale(livresEcartesAvec(catalogueDUneNeuve(stockage, jeu, cat), book, propose), () => true));
 }
 
 /** Recompose le catalogue de la partie `partie` sous ce que `reglages` change de sa composition ; l'équipement se reprojette quand une

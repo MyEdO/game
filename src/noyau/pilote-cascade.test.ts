@@ -27,7 +27,7 @@ const mesure = detenteur(() => {
 });
 
 describe('pilote de cascade : aucune itération de test neuve ne pilote la cascade à la main (#1765)', () => {
-  beforeAll(() => { mesure(); }, 120_000);
+  beforeAll(() => { mesure(); });
 
   it('aucun site', () => {
     expect(mesure().sites.map((s) => `${s.fichier} :: ${s.ref}`), 'itérations qui jouent une cascade à la main : passer par `avanceEtapeCascade`/`draineCascade`').toEqual([]);

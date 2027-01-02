@@ -8,6 +8,7 @@ import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/s
 import { dataLabel } from '../data/schemas/dataLabel';
 import { pluriel, t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
+import { getTestPolicy } from './testPolicy';
 
 /** Un jeu de taverne du catalogue. */
 export type TavernGame = EntreeDuDataset<'tavernGames'>;
@@ -87,11 +88,11 @@ export interface TavernRoundOutcome {
  */
 export function resolveTavernRound(
   game: TavernGame, playerTR: TestResult, opponentTR: TestResult,
-  drBonus: Partial<Record<CampDeTaverne, number>> = {},
+  drBonus: Partial<Record<CampDeTaverne, number>> = {}, cat: Catalogue = catalogueDuProcessus()
 ): TavernRoundOutcome {
   const ps = roundSL(playerTR, game.drCap) + (drBonus.joueur ?? 0);
   const os = roundSL(opponentTR, game.drCap) + (drBonus.adversaire ?? 0);
-  const opp = resolveOpposed(bumpSL(playerTR, ps - playerTR.sl), bumpSL(opponentTR, os - opponentTR.sl));
+  const opp = resolveOpposed(bumpSL(playerTR, ps - playerTR.sl, undefined, cat), bumpSL(opponentTR, os - opponentTR.sl, undefined, cat), getTestPolicy(cat));
   // NADJ 63 l.7 ; #1921 c.6233078802.
   const departageGeneral = game.tieBreak === undefined || opp.decidedBy === 'dr';
   const winner = !departageGeneral || opp.winner === 'egalite' ? 'egalite' : opp.winner === 'attaquant' ? 'joueur' : 'adversaire';

@@ -206,7 +206,7 @@ export function autourDe(get: Get, centre: Combatant, metres: number, compte: (c
   if (!pos) return { vises: (party.some((c) => c.id === centre.id) ? party : [...party, centre]).filter(compte) };
   const aire: AireDEffet = { ...pos, ...(centre.altitude ? { altitude: centre.altitude } : {}), rayon: porteeEnCases(metres, echelleDe(scene)) };
   const pool = places.map(({ place }) => place);
-  const couverts = combatantsWithinRadius(scene, aire, aire.altitude, aire.rayon, pool, (c) => compte(c) && !bordQuiSepare(pool, centre, c, s.catalogue));
+  const couverts = combatantsWithinRadius(scene, aire, aire.altitude, aire.rayon, pool, (c) => compte(c) && !bordQuiSepare(pool, centre, c, s.catalogue), undefined, s.catalogue);
   return { vises: couverts.map((c) => places[pool.indexOf(c)].acteur), aire };
 }
 
@@ -260,7 +260,7 @@ export function jouerLeSortLance(get: Get, set: SetFn, caster: Combatant, target
   const apresSaPose = agitApresSaPose(spell);
   const centreDirect = centreDirectDeLaZone(get, spell, caster, target);
   const cibles = apresSaPose ? [] : hebergerLesCibles(get, set, (couvertsHorsCombat(get(), caster, spell, 0, { sl }) ?? [target, ...voisins])
-    .filter((c) => !affects || evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, centreDeZone: centreDirect, issue: issueDeMarge(sl) }, faitsDuLieu(get)))));
+    .filter((c) => !affects || evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, centreDeZone: centreDirect, issue: issueDeMarge(sl) }, faitsDuLieu(get)), get().catalogue)));
   const aire = aireDuSort(get, caster, spell, centreDirect, 0);
   const duree = dureeDuLancer(get, caster, spell, sl);
   const lignes = cibles.flatMap((cible) => runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'),

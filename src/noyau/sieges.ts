@@ -289,14 +289,6 @@ export function refusDeRattacherUnParticipant(s: ParticipantsAssis, id: IdPartic
   return refusDuSiegeInconnuOuAbsent(s.net, siege);
 }
 
-/** CRB 021 l.203 */
-export function rattacherLeParticipant(s: ParticipantsAssis, id: IdParticipantDeCampagne, siege: number): NetState {
-  const { net } = s;
-  if (net.mode !== 'hote' || refusDeRattacherUnParticipant(s, id, siege) || participantDuSiege(s, siege) === id) return net;
-  const participantParSiege = Object.fromEntries(Object.entries(net.participantParSiege).filter(([, participant]) => participant !== id));
-  return { ...net, participantParSiege: { ...participantParSiege, [siege]: id } };
-}
-
 /** Un siège de la table, ou personne (`siege: null` : l'IA du rôle MJ, le siège du monde d'une compagnie), tel qu'une
  *  offre le propose : son nom (`null` : l'IA du rôle MJ), s'il tient déjà la chose offerte, et l'intention qui la lui attribue. */
 export interface ChoixDeSiege {

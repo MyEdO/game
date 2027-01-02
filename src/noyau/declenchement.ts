@@ -236,7 +236,7 @@ export function exercerSurLaCible(
   // Témoin figé (`figerLEvenement`), op IMPURE (`zone`…), à DÉ (`rollThreshold`…) ou à CHOIX : le walker de COMBAT relit le
   // témoin par son id, résout l'op par son crochet ou ouvre son dé à la porte, le chemin pur l'avalerait. Son journal
   // part dans la file différée (`enfilerAuJournal`), drainée par l'émetteur.
-  if (set && brancheDuWalkerDeCombat(eff.flow)) {
+  if (set && brancheDuWalkerDeCombat(eff.flow, get().catalogue)) {
     runCombatFlow({ get, set, target: t, caster: actor, label: nomDeSource(flowCtx), opsCtx: flowCtx }, eff.flow);
     return designee;
   }

@@ -81,7 +81,7 @@ describe('`ActiveEffect.repereePar`', () => {
   });
   it('un Test réservé à un Talent ne s’ouvre qu’à qui le possède', () => {
     const h = sous(heros(), { ...INVISIBLE, reperage: { ...REPERAGE, talent: { id: 'seconde-vue' } } });
-    const voyant = ennemi('v', { talents: [{ talentId: 'seconde-vue', times: 1 }] } as never);
+    const voyant = ennemi('v', { talents: [{ id: 'seconde-vue', times: 1 }] } as never);
     expect([ennemi(), voyant].map((o) => reperagesOuverts(o, h, cat)[0].tests.length)).toEqual([0, 1]);
   });
 });

@@ -77,7 +77,7 @@ function operationDuCoeur({ talent = true, animal = false, aa = false, soinUtili
   const catalogue = aa ? composer(livreDe(cat), { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } }) : cat;
   const banc = ouvrirLeBanc({ catalogue, desFixes: true });
   const doc = combattantDeTest({
-    id: 'doc', camp: 'groupe', talents: talent ? [{ talentId: 'chirurgie', times: 1 }] : [],
+    id: 'doc', camp: 'groupe', talents: talent ? [{ id: 'chirurgie', times: 1 }] : [],
     skills: [{ id: 'guerison', advances: 20, characteristic: 'intelligence' },
       { id: 'soin-aux-animaux', advances: 10, characteristic: 'intelligence' }],
   });

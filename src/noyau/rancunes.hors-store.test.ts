@@ -68,7 +68,7 @@ function recruter(banc: Banc, id: string, elfe: boolean): void {
   banc.getState().recruterLeHeros(engage(id, undefined, CAT));
   accorder(banc, id, elfe);
 }
-const accorder = (banc: Banc, id: string, elfe: boolean) => banc.setState((s) => ecrireActeur(s, id, (h) => ({ ...h, progression: '5e' as const, xp: 0, species: elfe ? 'hauts-elfes' : 'humains-reiklander', psychTraits: undefined, talents: h.talents.filter((x) => x.talentId !== 'destinee-5e') } as typeof h)));
+const accorder = (banc: Banc, id: string, elfe: boolean) => banc.setState((s) => ecrireActeur(s, id, (h) => ({ ...h, progression: '5e' as const, xp: 0, species: elfe ? 'hauts-elfes' : 'humains-reiklander', psychTraits: undefined, talents: h.talents.filter((x) => x.id !== 'destinee-5e') } as typeof h)));
 const heros = (banc: Banc, id: string) => garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros;
 const prendre = (banc: Banc, qui: string, ...ids: string[]) => { for (const id of ids) banc.getState().fixerLAmbition(id, qui); };
 const relire = (banc: Banc) => relireLesConditionsDEtat(banc.getState, banc.setState);
@@ -171,7 +171,7 @@ describe('le porteur mort (DPG 22 l.73 ; DPG 21 l.39-49)', () => {
   it('chaque achat du Talent retient autant qu’une Rancune en cours', () => {
     const banc = ouvrir();
     prendre(banc, 'e1', 'vol');
-    banc.setState((s) => ecrireActeur(s, 'e1', (h) => ({ ...h, talents: [{ talentId: TALENT, spec: 'peau-verte', times: 1 }, { talentId: TALENT, spec: 'mort-vivant', times: 1 }] } as typeof h)));
+    banc.setState((s) => ecrireActeur(s, 'e1', (h) => ({ ...h, talents: [{ id: TALENT, spec: 'peau-verte', times: 1 }, { id: TALENT, spec: 'mort-vivant', times: 1 }] } as typeof h)));
     mourir(banc, 'e1');
     expect(banc.getState().succession.droits.map((d) => [d.don, d.don === 'px' ? d.px : d.don === 'ambitions' ? d.ambitions : d.don])).toEqual([['px', 470], ['ambitions', ['vol']]]);
   });
@@ -303,7 +303,7 @@ describe('le sang versé (DPG 22 l.53)', () => {
   describe('la victoire notable du Talent (DPG 21 l.47-49)', () => {
     const gagner = (spec: string, ...groupes: string[]) => {
       const banc = ouvrir();
-      banc.setState((s) => ecrireActeur(s, 'e1', (h) => ({ ...h, talents: [{ talentId: TALENT, spec, times: 1 }] } as typeof h)));
+      banc.setState((s) => ecrireActeur(s, 'e1', (h) => ({ ...h, talents: [{ id: TALENT, spec, times: 1 }] } as typeof h)));
       vaincre(banc, ...groupes.map((g, i) => ({ id: `x${i}`, groups: [g], par: i % 2 ? 'h1' : 'e1' })));
       return [xp(banc), banc.getState().pendingVictory?.xp];
     };
@@ -313,7 +313,7 @@ describe('le sang versé (DPG 22 l.53)', () => {
     });
     it('deux achats qu’une même victoire vise paient chacun ; la même Cible ne s’achète pas deux fois (DPG 21 l.49)', () => {
       const banc = ouvrir();
-      const achats = [{ talentId: TALENT, spec: 'peau-verte', times: 1 }, { talentId: TALENT, spec: TRIBU, times: 1 }];
+      const achats = [{ id: TALENT, spec: 'peau-verte', times: 1 }, { id: TALENT, spec: TRIBU, times: 1 }];
       banc.setState((s) => ecrireActeur(s, 'e1', (h) => ({ ...h, talents: achats } as typeof h)));
       const achat = (spec: string) => refusDAcquerirLeTalent({ ...heros(banc, 'e1'), species: 'nains' }, TALENT, spec, CAT)?.motif;
       expect([achat('peau-verte'), achat('mort-vivant')]).toEqual(['progressionRefusee', undefined]);

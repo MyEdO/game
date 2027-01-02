@@ -40,8 +40,8 @@ export interface RollRequest {
   difficulty: Difficulty;
   /** Requis pour un côté `participants` ; défaut `summed-dr` (Test d'équipage, MDG 71-77). */
   aggregate?: RollAggregate;
-  /** ENJEU du jet (#1117) — RÉFÉRENCE de donnée produite par une porte d'enjeu (`combatStakeRef`,
-   *  `nightStakeRef`, `voyageStakeRef`…), jamais un texte : la porte du seam la POSE telle quelle sur
+  /** ENJEU du jet (#1117) — RÉFÉRENCE de donnée produite par une porte d'enjeu (`stakeRef`,
+   *  `combatStakeRef`), jamais un texte : la porte du seam la POSE telle quelle sur
    *  l'étape qu'elle construit (mono comme batch). C'est ici que le flux appelant dit ce qu'il met en
    *  jeu — `buildMonoStep` est générique et n'a aucun moyen de le deviner. */
   stake: StakeRef;

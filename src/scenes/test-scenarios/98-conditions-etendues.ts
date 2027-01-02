@@ -130,5 +130,5 @@ export const scenario: TestScenario = {
     'avec l’interlocutrice et son Groupe, l’Échelon du lieu et l’âge ; des armoiries empruntées (op `statusMod` à ' +
     '`groupes` et `plancher`) changent le Statut devant elle seule.',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(cat), worldMap: carteEcrite(construireCarte()) }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf, cat), scene: construireScene(cat), worldMap: carteEcrite(construireCarte()) }),
 };

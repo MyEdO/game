@@ -166,7 +166,7 @@ describe('le consommable qui sert', () => {
 describe('le Sort lu sur un objet', () => {
   const lecteur = ({ lit = true, magick = true, uid = PARCHEMIN, sort = FOUDRE } = {}) => duel((e) => {
     poserLInventaire(e, [porter(uid, sort)]);
-    if (lit) e.talents = [{ talentId: LIT, times: 1 }];
+    if (lit) e.talents = [{ id: LIT, times: 1 }];
     if (magick) e.skills = [{ ...MAGICK }];
     e.characteristics.intelligence = 39;
   });
@@ -222,7 +222,7 @@ describe('la baguette sous les Vents (ADE II 21 l.449)', () => {
       poserLInventaire(e, [porter(BAGUETTE)]);
       e.loadouts = [{ id: 'set', main: BAGUETTE }] as Combatant['loadouts'];
       recomputeLoadout(e, CAT);
-      e.talents = [{ talentId: 'magie-des-arcanes', times: 1 }];
+      e.talents = [{ id: 'magie-des-arcanes', times: 1 }];
       e.spells = [FOUDRE];
       e.skills = [{ ...MAGICK, advances: 20 }];
     });

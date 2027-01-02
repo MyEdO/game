@@ -38,7 +38,7 @@ function batterie(cat: Catalogue): AuthoredEnemy[] {
   return AFFUTS.flatMap((pos, n) => {
     const i0 = n * (equipe + 1);
     const crewIds = Array.from({ length: equipe }, (_, k) => `enemy-${ENC}-${i0 + 1 + k}`);
-    const slots = crewFormationSlots({ pos, footprint: 2 }, {}, { heading: 'S' });
+    const slots = crewFormationSlots({ pos, footprint: 2 }, {}, { heading: 'S' }, cat);
     const affut: AuthoredEnemy = { engin: { id: PIECE }, pos, facing: 'S', postes: [{ engin: { id: PIECE }, servants: personnagesDeScene(...crewIds) }] };
     const servants: AuthoredEnemy[] = crewIds.map((_, k) => ({
       creature: { id: 'wolfgard-hohmann' }, pos: slots[k], facing: 'S', label: k === 0 ? 'Chef de pièce' : 'Servant de canon',
@@ -113,7 +113,7 @@ export const scenario: TestScenario = {
     "rencontre `siege` (l'IA cible la structure), `combat-aa-blessures: 'aa'` ; la porte passe en brèche en " +
     "3 Rounds au plus, les fantassins passent le tunnel.",
   partyNote: 'Groupe pré-tiré (Soldat / Chasseur / Sorcier / Tueur) dans la cour, derrière la porte.',
-  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur'), scene: buildScene(spec(cat), cat) }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, ['soldat', 'chasseur', 'sorcier', 'tueur'], cat), scene: buildScene(spec(cat), cat) }),
   autoCombat: ENC,
   rules: { 'combat-aa-blessures': 'aa' },
 };

@@ -32,7 +32,7 @@ describe('#1692 — aucune écriture de dataset hors du seam `overrides.ts`', ()
   const parBinding = bindingsVivants();
   const seam = fichiersDuSeam();
 
-  it('aucun `push`/`splice`/`sort`… ni écriture PAR INDEX, ni mutation d’une ENTRÉE vivante, tests compris', { timeout: 480_000 }, () => {
+  it('aucun `push`/`splice`/`sort`… ni écriture PAR INDEX, ni mutation d’une ENTRÉE vivante, tests compris', () => {
     const fichiers = fichiersSources().filter((f) => !seam.has(f)).map((rel) => ({ rel, text: readFileSync(join(RACINE, rel), 'utf8') }))
       .filter(({ rel, text }) => peutToucherLeVivant(rel, text, parBinding));
     const fautifs = [...analyserCorpus(fichiers)].flatMap(({ fichier: { rel, text }, sourceFile }) => ecrituresHorsSeam(rel, text, parBinding, undefined, sourceFile!));

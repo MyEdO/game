@@ -45,7 +45,7 @@ const brouillon: CreatorDraft = brouillonAuxJets(withCareer(withSpecies(vierge, 
 const mecanique = (c: Combatant) => ({
   characteristics: c.characteristics,
   skills: c.skills.map((s) => [refKey(s.id, s.spec), s.advances]).sort(),
-  talents: c.talents.map((t) => [refKey(t.talentId, t.spec), t.times]).sort(),
+  talents: c.talents.map((t) => [refKey(t.id, t.spec), t.times]).sort(),
   spells: [...(c.spells ?? [])].sort(),
   career: [c.career, c.careerLevel, carrieresAtteintes(c)],
 });

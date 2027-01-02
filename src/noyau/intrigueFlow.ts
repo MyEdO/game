@@ -1,5 +1,5 @@
 /**
- * L'INTRIGUE JOUÉE EN PARTIE (Effet `intriguer`, plan `docs/plans/2026-12-23-intrigue.md`) : l'acte d'une intrigue ouverte
+ * L'INTRIGUE JOUÉE EN PARTIE (Effet `intriguer`) : l'acte d'une intrigue ouverte
  * (`Objective.intrigue`), ses Tests, ses contrecoups, la réponse de la cible, ses complications et ses rivaux, tous à la
  * porte des jets. SEUL écrivain de l'état d'une intrigue ; ses lectures sont au moteur (`engine/intrigues.ts`).
  * HEPG 51 ; HEPG 52 ; SWC 07 l.165-189 ; MyEdO/game#7489

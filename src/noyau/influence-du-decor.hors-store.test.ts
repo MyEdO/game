@@ -18,7 +18,7 @@ const combattant = (id: string) => g().battle!.combatants.find((c) => c.id === i
 
 /** Une rencontre dont la scène porte le décor `id` en (10, 10) à l'étage `z` ; le tour est à son premier combattant. */
 function rencontreAupresDe(id: string, z = 0): { heros: Combatant; second: Combatant; ennemi: Combatant } {
-  const party = groupeDeScenario(idsDeTest, 'soldat', 'tueur');
+  const party = groupeDeScenario(idsDeTest, ['soldat', 'tueur']);
   const scene = testScene();
   scene.entities.push({ id: 'le-decor', kind: 'prop', decor: { id }, pos: { x: 10, y: 10 }, z });
   banc.setState({ party });

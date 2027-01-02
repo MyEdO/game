@@ -10,9 +10,10 @@ import type { NetState } from './etat';
 import { verbesDInvite } from './intentionsDeSiege';
 import { refuserGesteDuSiege } from './refusVisible';
 import {
-  attribuerLaCompagnie, attribuerLEmplacement, attribuerLeHeros, poserLeSiegeMJ, rattacherLeParticipant, refusDAttribuerLaCompagnie,
+  attribuerLaCompagnie, attribuerLEmplacement, attribuerLeHeros, poserLeSiegeMJ, refusDAttribuerLaCompagnie,
   refusDAttribuerLEmplacement, refusDAttribuerLeHeros, refusDeRattacherUnParticipant, refusDuSiegeMJ,
 } from './sieges';
+import { rattacherLeParticipant } from './succession';
 import { argsAvecIntentionLocale, preparerLIntentLocal } from './localIntent';
 import { intentEluLocalement } from './targetingModes';
 import { bornerLesNouvellesBandes } from './chapitreRecap';

@@ -1,8 +1,7 @@
 /**
  * Le banc du tour de campagne (MyEdO/game#5753) : la chaîne de cinq lieux A-B-C-D-E, à 4 km à pied l'un de l'autre, A à D
  * tenus par la guilde, E par personne ; la scène de chaque lieu, à la rencontre du réglage ; le jeu du tour ;
- * les compagnies posées et ralliées par les ops du monde d'un Flow de scène (plan `docs/plans/2026-12-03-tour-de-campagne.md`
- * § 3.2). Factions de fixture : `factionsDeTest.testkit.ts`. La partie s'ouvre chez l'hôte (`ouvrirLeLancement`), que le
+ * les compagnies posées et ralliées par les ops du monde d'un Flow de scène. Factions de fixture : `factionsDeTest.testkit.ts`. La partie s'ouvre chez l'hôte (`ouvrirLeLancement`), que le
  * noyau n'importe pas : chaque suite la lance sur `ENTREES`, `JEU` et les scènes de `sceneDu`.
  */
 import { refusDeRecruter } from './compositionDuGroupe';

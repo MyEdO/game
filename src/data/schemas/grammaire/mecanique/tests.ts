@@ -210,7 +210,7 @@ export const groupeDeSymptomesSchema = nommerChamps(z.strictObject({
   objets: { label: 'Objets', hint: 'Remèdes et ingrédients de ce groupe : la Difficulté du Test qui les emploie, leur prix' },
 });
 
-/** `CatalogStake` (`src/data/index.ts`) — RÉFÉRENCE d'enjeu vers un DATASET, à sa forme AUTHORÉE : la
+/** `CatalogStake` (`schemas/catalogue/enjeuDeCascade.ts`) — RÉFÉRENCE d'enjeu vers un DATASET, à sa forme AUTHORÉE : la
  *  clé de la donnée seule. Un Flow authoré peut DIRE ce qu'il met en jeu sans qu'aucun texte n'entre au
  *  document (le résolveur reste la seule porte du texte). Les `values` des trous sont CALCULÉES par le
  *  flux (porte `stakeRef`), jamais saisies : elles restent au type runtime, hors du document, qui ne vise

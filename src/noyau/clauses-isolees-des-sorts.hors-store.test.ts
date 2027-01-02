@@ -155,7 +155,7 @@ describe('`aura` aux `engages` (LDB 48 l.528)', () => {
 
 describe('`visionNocturne` portée par un effet (MSRC 61 l.27)', () => {
   const portee = (c: Combatant) => { const s = { ...emptyScene('nuit'), metresPerTile: 2 }; const v = spectateurDe(s, 0, [c], { x: 1, y: 1, z: 0 }, CAT); return [v.darkTiles, v.extensionTiles]; };
-  const nyctalope = () => combattantDeTest({ talents: [{ talentId: 'vision-nocturne', times: 1 }] });
+  const nyctalope = () => combattantDeTest({ talents: [{ id: 'vision-nocturne', times: 1 }] });
   it('le `facteur` double celle qu’il possède, et ne donne rien à qui n’en a pas', () => {
     const [doue, nu] = [nyctalope(), combattantDeTest()];
     expect(portee(doue)).toEqual([10, 10]);

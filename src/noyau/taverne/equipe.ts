@@ -60,6 +60,8 @@ import {
 } from './partie';
 import { TAVERN_DANCER_KIND, TAVERN_DRINK_KIND, TAVERN_ROUND_KIND } from './genres';
 import { enjeuDeLaPartie } from './pot';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { getTestPolicy } from '../../engine/testPolicy';
 
 /** Valeur des COÉQUIPIERS figurants d'un jeu d'équipe, posée à l'ouverture depuis `allyProfil`. */
 function valeurDesCoequipiers(p: TavernPayload): number {
@@ -274,7 +276,7 @@ export function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[
   const jet = rows.find((r) => r.id === lanceur?.id);
   const danseur = rows.find((r) => r.id.startsWith('danseur-'));
   if (!lanceur || !jet || !danseur || !estJete(jet.result) || !estJete(danseur.result)) return [];
-  if (resolveOpposed(asTest(jet.result, jet.base), asTest(danseur.result, danseur.base)).attackerWins) return [];
+  if (resolveOpposed(asTest(jet.result, jet.base, cat), asTest(danseur.result, danseur.base, cat), getTestPolicy(cat)).attackerWins) return [];
   const heros = actorIn(get(), lanceur.id);
   const id = `${TAVERN_DRINK_KIND}-${seq.manche}`;
   const verre = heros ? verreDeLaSanction(get, heros, regles) : [];
@@ -295,8 +297,8 @@ export function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[
       ...rollStep({ actor: heros, test, difficulty }, cat),
     }
     : figurantRow(get, id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...regles.test, difficulty } }, ELAN_NUL);
-  const jete = pinte.result ?? rangeeJetee(pinte);
-  const trace = traceDeLaRangee(get(), { ...pinte, id: lanceur.id, result: jete }, dataLabel(regles.label ?? game.label));
+  const jete = pinte.result ?? rangeeJetee(pinte, undefined, cat);
+  const trace = traceDeLaRangee(get(), { ...pinte, id: lanceur.id, result: jete }, dataLabel(regles.label ?? game.label), undefined, cat);
   return [...verre, ...(trace ? [trace] : []), ...torchonBoit(get, set, lanceur.id, lanceur.camp, lanceur.label, jete)];
 }
 
@@ -371,7 +373,7 @@ export function torchonClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerd
   const cumuls = { ...seq.cumuls };
   const log: EntreeDuJournal[] = [];
   if (jet && danseur && estJete(jet.result) && estJete(danseur.result)) {
-    const opp = resolveOpposed(asTest(jet.result, jet.base), asTest(danseur.result, danseur.base));
+    const opp = resolveOpposed(asTest(jet.result, jet.base, get().catalogue), asTest(danseur.result, danseur.base, get().catalogue), getTestPolicy(get().catalogue));
     if (opp.attackerWins) {
       const ligne = sequenceTableRow(seq.parametres, opp.netSL);
       const touche = garanti(ligne, opp.netSL, 'ligne de touche');
@@ -419,7 +421,7 @@ export function torchonClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerd
  *  · la partie s'achève à la DERNIÈRE manche des phases déclarées, sur le compte des buts.
  * Les figurants n'ont aucun Combatant : leur camp porte son Avantage (`campsSansFiche`).
  */
-export function tavernTeamClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): SequenceVerdict<TavernPayload> {
+export function tavernTeamClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame, cat: Catalogue = catalogueDuProcessus()): SequenceVerdict<TavernPayload> {
   const { seq, mancheClose } = ctx;
   const p = seq.chargeUtile;
   const band = mancheClose.participants.find((s) => s.kind === TAVERN_ROUND_KIND);
@@ -428,7 +430,7 @@ export function tavernTeamClose(ctx: SequenceCloseCtx<TavernPayload>, game: Tave
   const drOf = (ids: readonly string[]): number[] => ids
     .map((id) => band.participants!.find((r) => r.id === id))
     .filter((r): r is BatchParticipant => !!r)
-    .map((r) => (r.result?.sl ?? 0) + sequenceDrBonus(seq.parametres, actorIn(ctx.get(), r.id), r.base));
+    .map((r) => (r.result?.sl ?? 0) + sequenceDrBonus(seq.parametres, actorIn(ctx.get(), r.id), r.base, cat));
   const total = {
     [CAMP_PLAYER]: sequenceScoreOf(seq.parametres.score?.[CAMP_PLAYER], drOf(teams.joueur)),
     [CAMP_OPPONENT]: sequenceScoreOf(seq.parametres.score?.[CAMP_OPPONENT], drOf(teams.adversaire)),

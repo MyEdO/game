@@ -504,7 +504,7 @@ describe('Al-zahr — Maîtrise des dés et Points de Chance (NADJ 55 l.9)', () 
   const trancher = (cle: string) => { get().jetRegler('cascade', 'choix', cle, courante().id); get().jetValider('cascade'); };
 
   it('un dé de plus par niveau, deux gardés au choix : un total par paire', () => {
-    auTour([{ talentId: 'maitrise-des-des', times: 2 }], 0);
+    auTour([{ id: 'maitrise-des-des', times: 2 }], 0);
     expect(get().pendingCascade!.participants.filter((e) => e.kind === 'tavernePotDe')).toHaveLength(4);
     poser(1, 2, 3, 5);
     expect(courante()).toMatchObject({ kind: 'tavernePotGarde' });

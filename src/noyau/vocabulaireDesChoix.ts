@@ -202,7 +202,7 @@ export const activitesComposables = (
 ): ActivityDef[] => (possessionEnJeu(s, h.id)
   ? (entreeDe('species', h.species, cat)?.activitesDuFamilier ?? []).map((id) => garanti(activityById(id, cat), id, 'Activité de l’espèce'))
   : interludeCatalog({ ...s, catalogue: cat }, h))
-  .filter((d) => !d.contexts.includes('bataille') && !seJoueParUnVerbe(d) && !fermeALaFaction(d, conditionCtxDe(s)));
+  .filter((d) => !d.contexts.includes('bataille') && !seJoueParUnVerbe(d) && !fermeALaFaction(d, conditionCtxDe(s), cat));
 
 /** Ce que lit une cible de la composition pour retenir l'Activité composée `def` : elle-même (son Flow),
  *  le héros `h`, la composition `c`, et les ouvrages en cours de l'état `s`. */

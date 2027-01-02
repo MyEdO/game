@@ -80,7 +80,7 @@ describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! »
     E.pos = { x: 11, y: 10 };
     poserLesBlessures(E, blessuresDeBase(30, current, E));
     E.armour = { tete: autresPA, brasG: paBrasG, brasD: autresPA, corps: autresPA, jambeG: autresPA, jambeD: autresPA };
-    E.talents = chanceux ? [{ talentId: 'chanceux', times: 1 }] as never : []; // AA 45 l.45
+    E.talents = chanceux ? [{ id: 'chanceux', times: 1 }] as never : []; // AA 45 l.45
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: false } });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     seedBattleRng(3);

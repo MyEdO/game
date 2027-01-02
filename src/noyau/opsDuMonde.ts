@@ -205,11 +205,11 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDeFamille(o, 'bete')) return jouerLOpDeLaBete(get, set, o, ctx.heros(), rangeeDeLaSource(ctx.source), ctx.bete);
   if (estOpDeFamille(o, 'entreprise')) return ctx.heros().flatMap((id) => jouerLOpDeLEntreprise(get, set, o, id, ctx));
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx);
-  if (o.op === 'px') return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h)), sourceDuLot(ctx));
+  if (o.op === 'px') return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h, get().catalogue), undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue), sourceDuLot(ctx));
   if (o.op === 'entrerEnCarriere') return ctx.heros().flatMap((id) => entrerEnCarriere(get, set, id, o, sourceDuLot(ctx)));
   if (o.op === 'ouvrirLePassage') return ctx.heros().flatMap((id) => ouvrirLePassage(get, set, id, o, sourceDuLot(ctx)));
   if (o.op === 'marcheDuPort') {
-    return lignesOuDe(get, set, o, ctx, alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref))), ctx.des));
+    return lignesOuDe(get, set, o, ctx, alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue))), ctx.des));
   }
   if (o.op === 'payerEnObjets') return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot(ctx), ctx.cotisation ?? o.portee);
   if (o.op === 'apporterDuFret') return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))), o.lieu?.id ?? lieuDuFret(get(), compagnieDuPorteur(get, ctx)));
@@ -230,7 +230,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     if (lieu !== undefined) cloturer(get, set, undefined, [{ verbe: 'leverDesCompagnies', faction: o.faction.id, nombre: o.count + slBonus(ctx, o.countParDR), entour: lieu }]);
     return [];
   }
-  if (estOpDeJaugeDeCampagne(o)) return jouerLaJaugeDeCampagne(get, set, o, ctx.cotisation?.compagnie ?? get().compagnieDuGroupe, (f) => resolveFormula(f, ref), sourceDuLot({ label: ctx.label }));
+  if (estOpDeJaugeDeCampagne(o)) return jouerLaJaugeDeCampagne(get, set, o, ctx.cotisation?.compagnie ?? get().compagnieDuGroupe, (f) => resolveFormula(f, ref, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue), sourceDuLot({ label: ctx.label }));
   if (estOpDeFamille(o, 'contacts')) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
   if (o.op === 'preterUnTalent') return ctx.heros().flatMap((id) => preterUnTalent(get, set, o, id, ctx));
   if (o.op === 'renseignerSurLaCible') return ctx.heros().flatMap((id) => renseignerSurLaCible(get(), o, id));
@@ -249,7 +249,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     return jouerLaRangee(get, set, findTableEntry(table.entries, o.value), heros, table.nature === 'rencontre' && heros.length ? { referent: heros[0].id } : 'chaqueHeros');
   }
   if (!estOpDeLaBourseDuGroupe(o)) return [];
-  const montant = Math.round(resolveFormula(o.montant.brass, ref));
+  const montant = Math.round(resolveFormula(o.montant.brass, ref, undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue));
   return mouvementDeLaBourseDuGroupe(get, set, montant, sourceDuLot({ source: ctx.source, label: nomDeSource(ctx) }), ctx.cotisation ?? (o.groupe === 'compagnie' ? o.groupe : undefined));
 }
 
@@ -451,7 +451,7 @@ function choisirUneSpecialisation(get: Get, set: Set, heroId: string, o: Extract
 function recevoirLaGrace(get: Get, set: Set, ref: RefDeLieu, o: Extract<OpDeFamille<'entreprise'>, { op: 'graceDuCulte' }>, heroId: string): EntreeDuJournal[] {
   const cat = catalogueDu(get());
   const dieu = etablissementDe(get().worldMap, ref)?.dieu;
-  const siens = membreParId(get(), heroId)?.talents.filter((x) => x.talentId === o.talent.id);
+  const siens = membreParId(get(), heroId)?.talents.filter((x) => x.id === o.talent.id);
   if (!dieu || !siens) return [];
   if (!siens.length) {
     return accorderPourLAventure(get, set, heroId, sorteDeLEntreprise(get(), ref), [
@@ -559,7 +559,7 @@ function cederLaDette(get: Get, set: Set, ref: RefDeLieu, sorte: string, ancien:
 function jouerLeTirageDeDivinite(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageDeDivinite' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const [demande] = demandesDeDesDuMonde([o]);
   const dieu = o.dieux[ctx.des!.get(demande.cle)! - 1];
-  const devots = ctx.heros().flatMap((id) => membreParId(get(), id) ?? []).filter((h) => !h.dead && priestCult(h) === dieu);
+  const devots = ctx.heros().flatMap((id) => membreParId(get(), id) ?? []).filter((h) => !h.dead && priestCult(h, get().catalogue) === dieu);
   for (const h of devots) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: o.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId: h.id, ...(ctx.source ? { source: ctx.source } : {}) }));
   return [entreeDeDonnee({ category: 'gods', id: dieu }, { nature: 'diviniteTiree', devots: devots.map(nomDe) })];
 }

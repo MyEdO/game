@@ -68,7 +68,7 @@ const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl:
 const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), ...plus, characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40, ...plus.characteristics },
 } as Partial<Combatant>);
-const INVOCATION = [{ talentId: 'invocation', times: 1 }] as never;
+const INVOCATION = [{ id: 'invocation', times: 1 }] as never;
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
 const loin = () => pion('loin', 'ennemis', 29);
 const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, { talents: INVOCATION, ...plus });
@@ -322,7 +322,7 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
   });
   it('Illuminer aveugle qui regarde la source dans le noir, sauf un hiérophante, et personne en plein jour', () => {
     const aveugles = (nuit: boolean) => {
-      const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 7), pion('h', 'ennemis', 8, { talents: [{ talentId: 'magie-des-arcanes', spec: 'lumiere', times: 1 }] } as never), loin()]);
+      const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 7), pion('h', 'ennemis', 8, { talents: [{ id: 'magie-des-arcanes', spec: 'lumiere', times: 1 }] } as never), loin()]);
       if (nuit) b.setState({ gameTime: 0 });
       lancer(b, 'illuminer', { choix: 'bougie' });
       lesDesA(5, 99, () => { evenement(b, 'mage', 'onTurnEnd'); });
@@ -354,7 +354,7 @@ describe('Les indispensables sorts de Sullasara (ISS)', () => {
     expect([chezLAutre, perdue, signale(29, 22), signale(12, 7)]).toEqual([[true, false], false, true, false]);
   });
   it.each([[['seconde-vue'], 1, true], [['seconde-vue'], 99, false], [[], 1, false]] as const)('Mouchard : l’intrus aux Talents %j, dé à %i, apprend quel objet le trahit : %s', (talents, de, su) => {
-    const intrus = pion('e', 'groupe', 20, { talents: talents.map((talentId) => ({ talentId, times: 1 })) } as never);
+    const intrus = pion('e', 'groupe', 20, { talents: talents.map((talentId) => ({ id: talentId, times: 1 })) } as never);
     const b = ouvrir('4e', [mage({ items: [objet('dague'), objet('cape')] }), intrus, loin()]);
     lancer(b, 'mouchard', { choix: 'objet/dague' });
     const avant = b.getState().journal.length;

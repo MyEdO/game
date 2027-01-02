@@ -72,7 +72,7 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
     const log: EntreeDuJournal[] = [];
     appliquer(log);
     expect(effetsDeLaFenetre(), 'la fenêtre dit exactement la prose de la rangée').toEqual([prose]);
-    expect(log.map(redigerSansRattache).filter((texte) => texte === prose), 'le journal ne recopie pas la prose').toEqual([]);
+    expect(log.map((e) => redigerSansRattache(e)).filter((texte) => texte === prose), 'le journal ne recopie pas la prose').toEqual([]);
   });
 
   // MDG 70 l.13

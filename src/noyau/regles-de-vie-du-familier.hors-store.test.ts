@@ -138,7 +138,7 @@ describe('En flammes sous Empreint d’Aqshy (VDM 83 l.151)', () => {
 
   it.each<[string, () => Combatant]>([
     ['un familier d’un autre Domaine', () => projete(nee(COMBAT, {}, undefined, { domaine: 'mort' }))],
-    ['un Personnage qui a le Talent', () => ({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 1 }), talents: [{ talentId: 'empreint-d-aqshy', times: 1 }] })],
+    ['un Personnage qui a le Talent', () => ({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 1 }), talents: [{ id: 'empreint-d-aqshy', times: 1 }] })],
   ])('%s brûle de tout feu', (_cas, faire) => {
     const c = faire();
     enflammer(c, sort('embrasement'));
@@ -186,7 +186,7 @@ describe('un familier devant un Rituel de familier (VDM 12 l.151-153)', () => {
     const { banc } = ouvrir(nee(SORTS));
     banc.setState((s) => ecrireLePorteur(s, 'pos-7', (c) => ({
       ...c, spells: ['impregner-un-baton'], focus: { spell: 'embrasement', dr: 3 }, fortune: 2,
-      talents: [...c.talents, { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
+      talents: [...c.talents, { id: 'magie-des-arcanes', spec: 'feu', times: 1 }],
       skills: [...c.skills, { id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 35 }, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }],
     })));
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, items: [objet('baton-de-combat', 'baton')] })) }));
@@ -211,7 +211,7 @@ describe('un familier devant un Rituel de familier (VDM 12 l.151-153)', () => {
       party: s.party.map((h) => ({ ...h, items: batons(chezLeMaitre) })),
       ...ecrireLePorteur(s, 'pos-7', (c) => ({
         ...c, spells: ['impregner-un-baton'], fortune: 2,
-        talents: [...c.talents, { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
+        talents: [...c.talents, { id: 'magie-des-arcanes', spec: 'feu', times: 1 }],
         skills: [...c.skills, { id: 'focalisation', spec: 'feu', characteristic: 'force-mentale' as const, advances: 35 }, { id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 35 }],
       })),
     }));

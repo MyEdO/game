@@ -188,7 +188,7 @@ export function gestesDuChamp(get: Get, set: Set) {
       if ('refus' in place) return;
       const admis = franchirLEchange(get, set, active, choisie.vehicule, place.avec, [], { verbe: 'prendreLaStation', args: [vehiculeId, station] });
       if (!admis) return;
-      const aCote = place.saut && scene ? (place.saut.chute ? nearestFreeFoot(battle, scene, choisie.vehicule, active) : { ...active.pos! }) : undefined;
+      const aCote = place.saut && scene ? (place.saut.chute ? nearestFreeFoot(battle, scene, choisie.vehicule, active, catalogue) : { ...active.pos! }) : undefined;
       const faits = prendreStation(battle, scene, active, choisie, { idNeuf: get().forgerUnId, catalogue }, place.avec);
       accorderLOrdreDesAppareils(get, set);
       const prise = evDuGeste('deplacement', { id: active.id, nom: nomDe(active) },
@@ -244,7 +244,7 @@ export function gestesDuChamp(get: Get, set: Set) {
       const intention = intentionDuClic(get, opts);
       if ('refus' in intention) return void refuserGesteDuSiege(get, set, intention.refus);
       const { intentionId } = intention;
-      const courseDemandee = courseArmee(intentionId);
+      const courseDemandee = courseArmee(intentionId, get().catalogue);
       const armedTile = dissoudreLIntention(get, set);
       const clickOpts = armedTile ? { ...opts, confirm: true } : opts;
       // Le MODE de ciblage courant peut posséder un commit-CASE (téléportation, pose de zone de sort
@@ -259,7 +259,7 @@ export function gestesDuChamp(get: Get, set: Set) {
         startDisengage(get, set, active);
         return;
       }
-      if (sautArme(intentionId)) {
+      if (sautArme(intentionId, get().catalogue)) {
         const verdict = sautVersLaCase(get, active, pt);
         if ('refus' in verdict) return void refuserGeste(get, set, verdict.refus);
         const prudence = refusDuPrudent(get, active, { saut: true });

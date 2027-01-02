@@ -50,7 +50,7 @@ function muree(infiltres: readonly string[]) {
   const get = banc.getState, { candidats } = deuxCompagnies(get);
   for (const id of GROUPE) get().recruterLeHeros(engage(id, id, cat));
   for (const id of ADVERSES) get().recruterLeHeros(engage(id, id, cat), candidats);
-  const porter = (h: Combatant): Combatant => (infiltres.includes(h.id) ? { ...h, talents: [...h.talents, { talentId: idDeFixtureSousCatalogue('talent', INFILTRE, undefined, cat), times: 1 }] } : h);
+  const porter = (h: Combatant): Combatant => (infiltres.includes(h.id) ? { ...h, talents: [...h.talents, { id: idDeFixtureSousCatalogue('talent', INFILTRE, undefined, cat), times: 1 }] } : h);
   banc.setState((s) => ({ party: s.party.map(porter), compagnies: s.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: porter(m.heros) })) })) }));
   const s = buildScene({ id: 'plateau', label: 'Plateau', size: [24, 12], terrain: 'herbe', heroStart: [2, 2], ambientLight: 'jour', entryPoints: { adverse: [21, 2] }, encounters: [{ id: 'duel' }],
     walls: Array.from({ length: 12 }, (_, y) => ({ x: MUR, y, side: 'E' as const })) });

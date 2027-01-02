@@ -35,6 +35,6 @@ export const scenario: TestScenario = {
   title: 'La troupe elfe noire',
   tests: 'Trois guerriers, un guerrier d’élite et un officier elfes noirs, nés des quatre profils de Naggaroth et de trois gabarits, au combat contre le groupe.',
   partyNote: 'Groupe d’arène',
-  construire: (idNeuf, cat) => ({ party: groupeVitrineDeScenario(idNeuf), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupeVitrineDeScenario(idNeuf, cat), scene: construireScene(cat) }),
   autoCombat: 'enc-troupe-elfe-noire',
 };

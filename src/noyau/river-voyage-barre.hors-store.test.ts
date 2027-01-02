@@ -274,7 +274,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 27 l.7)', () 
       id: 'passeur-du-banc', type: 'talents', label: 'Passeur du banc', source: { book: 'core-rulebook-5e', page: 1 }, max: 1,
       test: { matches: [{ skill: { id: 'voile' }, contexte: 'perilDesEaux', jusqua, donne: 'dispense' }] },
     }] }));
-    set({ party: get().party.map((h) => (h.id === porteurId ? { ...h, talents: [...h.talents, { talentId: 'passeur-du-banc', times: 1 }] } : h)) });
+    set({ party: get().party.map((h) => (h.id === porteurId ? { ...h, talents: [...h.talents, { id: 'passeur-du-banc', times: 1 }] } : h)) });
     set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });
     const check = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveTestDePeril'), 'debris', 'péril');
     const coque = () => get().travelPlan!.vehicle!.wounds.current;
@@ -295,7 +295,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 27 l.7)', () 
     set({
       ...avecLaPosition(get(), null),
       worldMap: { ...get().worldMap!, regions: [{ id: 'region-du-banc', label: 'Reikland', savoir: 'reikland' }] } as never,
-      party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'savoir'), ...(h.id === 'r-gunnar' ? { talents: [...h.talents, { talentId: 'passeur-du-banc', times: 1 }] } : {}) })),
+      party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'savoir'), ...(h.id === 'r-gunnar' ? { talents: [...h.talents, { id: 'passeur-du-banc', times: 1 }] } : {}) })),
     });
     aguerrir(get().party[0], 'savoir', 10, savoir);
     set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });

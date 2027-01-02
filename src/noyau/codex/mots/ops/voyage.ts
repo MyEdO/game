@@ -71,8 +71,8 @@ export const MOTS_DU_VOYAGE = {
   etapes: (o) => t('codex.op.etapes', { nSigne: avecSigne(o.n) }),
   vivresGates: (o, cat) => o.toutLeCru ? t('codex.op.vivresGates.tout')
     : o.count === undefined && !o.parDR ? t('codex.op.vivresGates')
-      : t('codex.op.vivresGates.rations', { rations: [...(o.count === undefined ? [] : [humanizeFormula(o.count, cat)]), ...(o.parDR ? [humanizePerSL(o.parDR)] : [])].join(', ') }),
-  poursuiteDeRoute: (o, cat) => t('codex.op.poursuiteDeRoute', { nombre: o.poursuivants.count, adversaire: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat), skill: refLabel('skills', o.skill, undefined, cat), distance: o.parDR ? `${o.distance} (${humanizePerSL(o.parDR)})` : o.distance, rattrape: humanizeFlow(o.rattrape, [], cat) }),
+      : t('codex.op.vivresGates.rations', { rations: [...(o.count === undefined ? [] : [humanizeFormula(o.count, cat)]), ...(o.parDR ? [humanizePerSL(o.parDR, cat)] : [])].join(', ') }),
+  poursuiteDeRoute: (o, cat) => t('codex.op.poursuiteDeRoute', { nombre: o.poursuivants.count, adversaire: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat), skill: refLabel('skills', o.skill, undefined, cat), distance: o.parDR ? `${o.distance} (${humanizePerSL(o.parDR, cat)})` : o.distance, rattrape: humanizeFlow(o.rattrape, [], cat) }),
   perilDuLieu: (o) => t(o.plus === undefined ? 'codex.op.perilDuLieu' : 'codex.op.perilDuLieu.plus', { plus: o.plus ?? 0, acte: libelleDeValeur(acteDeRisqueSchema, o.acte) }),
   perilDuBateau: (o, cat) => t('codex.op.perilDuBateau', { peril: libelleDe('riverPerils', o.peril.id, cat) }),
   embuscadeDeRoute: (o, cat) => t(o.surpris ? 'codex.op.embuscadeDeRoute' : 'codex.op.embuscadeDeRoute.averti', {

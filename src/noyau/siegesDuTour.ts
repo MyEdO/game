@@ -72,6 +72,7 @@ import { gouvernementEnPlace, villeDe } from './villes';
 import { designeLeLieu, placeById } from './worldMap';
 import { entrepris } from './gardesDuTest';
 import type { GestesDe } from './classesDesActions';
+import { getTestPolicy } from '../engine/testPolicy';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -327,7 +328,7 @@ export function chancesDeSommer(s: EnJeu, compagnie: IdDeCompagnie, lieu: IdDeLi
   const cat = catalogueDu(s);
   const { tenirBon, base } = epreuveDeSommation(s, compagnie, p, condition);
   const sommer = testDeRegle(REGLE_DU_SIEGE.id, 'sommer', cat);
-  const siens = drDesCentDes(cibleDuTest(base, tenirBon.difficulty), cat);
+  const siens = drDesCentDes(cibleDuTest(base, tenirBon.difficulty, 0, getTestPolicy(cat)), cat);
   const consent = new Map<number, boolean>();
   const cede = (menace: number) => {
     if (!consent.has(menace)) consent.set(menace, menace > 0 && consenties(s, p, vainqueur, menace).includes(condition));
@@ -350,7 +351,7 @@ function jugerLaSommation(get: Get, set: Set, step: CascadeStep): void {
   if (!vainqueur) return;
   const jet = garanti(step.result, step.id, 'jet de la sommation');
   const gagne = jet.success && !(estJete(jet) && jet.statuQuo);
-  const menace = gagne ? (estJete(jet) ? oppositionDeLEtape(step, jet)?.netSL : undefined) ?? jet.sl : 0;
+  const menace = gagne ? (estJete(jet) ? oppositionDeLEtape(step, jet, s.catalogue)?.netSL : undefined) ?? jet.sl : 0;
   if (gagne && consenties(s, p, vainqueur, menace).includes(condition)) return livrerLaPlace(get, set, p, condition);
   dire(get, lieu, { suite: 'refus', condition, par: designeLaCompagnie(s, vainqueur.meneur.id) });
 }

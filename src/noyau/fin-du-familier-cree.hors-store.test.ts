@@ -162,7 +162,7 @@ describe('le lien au maître', () => {
 
   it.each([false, true])('son Talent d’Assistant aide son maître (en combat : %s) (ADE3 71 l.11)', (enCombat) => {
     const maitre = heros('Maître', 1);
-    poser(maitre, [familier(maitre.id, { corps: { talents: [{ talentId: 'assistant-animal', times: 1 }] } } as Partial<Bete>)], enCombat);
+    poser(maitre, [familier(maitre.id, { corps: { talents: [{ id: 'assistant-animal', times: 1 }] } } as Partial<Bete>)], enCombat);
     if (enCombat) accoler(maitre.id);
     expect(assistantsDe(porteur(maitre.id), { skill: { id: 'survie-en-exterieur' } })).toEqual(['pos-a']);
   });

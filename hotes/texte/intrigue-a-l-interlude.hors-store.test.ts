@@ -18,7 +18,7 @@ const HEROS = 'soldat-de-test';
 const SALON: TestScenario = {
   id: 'salon-de-fixture', order: 1, category: 'scenarios', icon: 'navigation/campagne', title: 'Salon', tests: 'Fixture.', partyNote: 'Soldat',
   construire: (idNeuf, cat) => ({
-    party: groupeDeScenario(idNeuf, 'soldat'),
+    party: groupeDeScenario(idNeuf, ['soldat']),
     scene: {
       ...emptyScene('salon', 8, 8, cat),
       entities: [{ id: 'depart', kind: 'heroStart', pos: { x: 1, y: 1 } }],

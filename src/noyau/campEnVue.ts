@@ -162,7 +162,7 @@ export function campEnVue(s: Jeu & CatalogueDeLaPartie): CampEnVue | null {
       const treve = enTreve(s, p.id), ferme = treve && !accueille(p, c);
       return {
         id: p.id, aPortee: portee.has(p.id) && !ferme, sien: siens.has(p.id), treve, ferme, perdu: estPerdu(s, c, p), apports: apportsDuLieu(p, sien, cat, c.faction).map((a) => (a.genre === 'objet' && s.reglageDuTour?.coffre?.objets.includes(a.objet) ? { ...a, coffre: true } : a)), fouille: fouilleAVenir(s, p, c.id), magie: magieDuQuartier(p, membres, s.gameTime, cat), ouvertures: ouverturesDuLieu(p, sien, cat),
-        bataille: treve ? null : batailleDuLieu(s, p.id, c), aguerri: chef && chefsQuiOntDefendu(s, p.id).has(chef.id) ? nomDe(chef) : null,
+        bataille: treve ? null : batailleDuLieu(s, p.id, c, cat), aguerri: chef && chefsQuiOntDefendu(s, p.id).has(chef.id) ? nomDe(chef) : null,
         gestes: gestes.filter((g) => g.lieu === p.id), passer: siens.has(p.id) ? passer(p.id) : null,
         ...eclaireurAu(p.id),
       };

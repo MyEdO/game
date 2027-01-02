@@ -120,7 +120,7 @@ describe('la porte secrète, fouillée dans le noir (CRB 024 l.31)', () => {
   });
 
   it('un testeur à Vision nocturne sous un ambiant nul : source (CRB 021 l.432)', () => {
-    fouiller(CAT_5E, plan(CAT_5E, 'porteuse'), [heros({ talents: [{ talentId: 'vision-nocturne-du-banc', times: 1 }] })]);
+    fouiller(CAT_5E, plan(CAT_5E, 'porteuse'), [heros({ talents: [{ id: 'vision-nocturne-du-banc', times: 1 }] })]);
     expect(lues().pending).toEqual(['desavantage']);
   });
 
@@ -155,7 +155,7 @@ describe('le d100 et le jeteur retenu (CRB 024 l.31)', () => {
   it('au réglage des participants, la source suit le jeteur retenu (la Vision nocturne étend une lampe lointaine pour A seul)', () => {
     const scene = plan(CAT_5E, 'porteuse');
     scene.entities = [...scene.entities, { id: 'lampe', kind: 'prop', pos: { x: 0, y: 0 }, light: { radiusM: 2 } } as Scene['entities'][number]];
-    const a = heros({ talents: [{ talentId: 'vision-nocturne-du-banc', times: 1 }] });
+    const a = heros({ talents: [{ id: 'vision-nocturne-du-banc', times: 1 }] });
     const b = heros({ id: 'b', label: 'B', skills: [{ id: 'perception', characteristic: 'initiative', advances: 30 }] });
     fouiller(CAT_5E, scene, [a, b]);
     const parCandidat = Object.fromEntries(candidatsDuTest(banc.getState()).map((c) => [c.id, [...new Set(c.lignes.flatMap((l) => obscurites(l?.sources)))]]));

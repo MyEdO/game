@@ -87,7 +87,7 @@ describe('garnir un emplacement rapide hors combat (#7779)', () => {
 
   it('range d’avance le geste d’un talent, puis la charge, puis celui de chaque Compétence augmentée, devant ceux de tous', () => {
     const rangsDe = (h: Combatant) => emplacementsRapides(banc.getState(), h).map((r) => r?.entree.actionId);
-    const talents = [{ talentId: 'frenesie', times: 1 }], soin = { id: 'guerison', characteristic: 'intelligence' as const };
+    const talents = [{ id: 'frenesie', times: 1 }], soin = { id: 'guerison', characteristic: 'intelligence' as const };
     expect(rangsDe({ ...hero(), spells: [], talents, skills: [{ ...soin, advances: 5 }] })).toEqual(['frenesie', 'charge', 'soins', 'defensive', 'course', 'desengagement']);
     expect(rangsDe({ ...hero(), spells: [], skills: [{ ...soin, advances: 0 }] })).toEqual(['charge', 'defensive', 'course', 'desengagement', undefined, undefined]);
   });

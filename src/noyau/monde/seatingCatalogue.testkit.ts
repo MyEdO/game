@@ -1,3 +1,4 @@
+import { APPARENCES_DU_BANC } from '../../engine/reglesDuBanc.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import type { PropData } from '../../data/schemas/props.types';
@@ -45,10 +46,7 @@ export const LIVRE_DES_ASSISES = {
 
 export const LIVRE_D_INTERACTION = {
   ...LIVRE_DES_ASSISES,
-  'reglesOptionnelles.json': [...LIVRE_DES_ASSISES['reglesOptionnelles.json'], {
-    id: 'conserver-les-apparences', type: 'reglesOptionnelles', label: 'Conserver les apparences',
-    citation: 'LDB 08 l.93-101', group: 'Social', kind: 'flag', default: false,
-  }],
+  'reglesOptionnelles.json': [...LIVRE_DES_ASSISES['reglesOptionnelles.json'], APPARENCES_DU_BANC],
 } satisfies LivreDeTest;
 
 export const CONVIVE = 'convive-du-banc';

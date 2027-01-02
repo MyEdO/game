@@ -288,7 +288,7 @@ describe('Ulgu, le Domaine des Ombres', () => {
     expect(peur(c.qui('d'))).toEqual([['peur', 1]]);
   });
 
-  it.each([['le dupe', {}, REUSSIT, 10], ['qui a la Seconde vue et la remarque', { talents: [{ talentId: 'seconde-vue', times: 1 }] }, REUSSIT, 4], ['qui l’a et ne remarque rien', { talents: [{ talentId: 'seconde-vue', times: 1 }] }, RATE, 10]] as const)('Illusion grandiose : %s (VDM 51 l.152-154)', (_, plus, de, x) => {
+  it.each([['le dupe', {}, REUSSIT, 10], ['qui a la Seconde vue et la remarque', { talents: [{ id: 'seconde-vue', times: 1 }] }, REUSSIT, 4], ['qui l’a et ne remarque rien', { talents: [{ id: 'seconde-vue', times: 1 }] }, RATE, 10]] as const)('Illusion grandiose : %s (VDM 51 l.152-154)', (_, plus, de, x) => {
     const c = lancer(auCombat(E('c', 14, plus as never)), 'illusion-grandiose', { en: { x: 8, y: 4 } });
     mener(c, 'c', 4, de);
     const { battle, scene: lieu } = c.banc.getState();

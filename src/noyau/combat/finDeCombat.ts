@@ -205,7 +205,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
   }
   if (actif?.loseNextMovement?.ceRound) {
     const b = get().battle!;
-    const reste = movementRemaining(b, actif, sceneMetresPerTile(get().scene));
+    const reste = movementRemaining(b, actif, sceneMetresPerTile(get().scene), get().catalogue);
     if (reste > 0) set({ battle: { ...b, movementUsed: b.movementUsed + reste, reachable: new Map() } });
   }
   let touche = false;
@@ -299,7 +299,7 @@ export function cloreLaReprise(get: Get, set: SetFn, target: Combatant, log: Ent
   if (isOutOfAction(target, get().catalogue)) {
     clearEngagementOf(get().battle?.combatants ?? [], target.id);
     sorties.push(...clearPsychOf(get().battle?.combatants ?? [], target.id, get().catalogue));
-    refreshAllDefendedPsych(get().battle?.combatants ?? []); // l’Amour ne se clôt pas à la chute d’UN aimé (l.75) : verdict re-mesuré
+    refreshAllDefendedPsych(get().battle?.combatants ?? [], get().catalogue); // l’Amour ne se clôt pas à la chute d’UN aimé (l.75) : verdict re-mesuré
   }
   journaliser(get, set, [...log, ...sorties], 'critique', { actorId: attackerId, targetId: target.id }); // acteur = attaquant, sujet = cible (parité mode melee)
   checkBattleOver(get, set);
@@ -476,7 +476,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold` sort du combat.
   verser(resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue));
   // Les lignes de grappin rompues, et l'échappée. MSRC 43 l.70
-  const grappins = balayerLesGrappins(battle);
+  const grappins = balayerLesGrappins(battle, get().catalogue);
   verser(grappins.journal);
   if (balaye) {
     set({ battle: { ...battle } });

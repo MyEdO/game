@@ -44,7 +44,7 @@ function selle({ traits = [], emerite = false, camp = 'groupe' as 'groupe' | 'en
   cavalier = camp === 'groupe' ? heros[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, sourceDeLaGraine, undefined, cat);
   cavalier.pos = { ...CENTRE };
   cavalier.weapons = [EPEE];
-  cavalier.talents = (emerite ? [{ talentId: 'cavalier-emerite', times: 1 }] : []) as never;
+  cavalier.talents = (emerite ? [{ id: 'cavalier-emerite', times: 1 }] : []) as never;
   cavalier.skills = [...cavalier.skills.filter((s) => s.id !== 'chevaucher'), { id: 'chevaucher', spec: 'cheval', advances: 30 }] as never;
   monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', CENTRE, sourceDeLaGraine, undefined, cat);
   monture.camp = cavalier.camp;

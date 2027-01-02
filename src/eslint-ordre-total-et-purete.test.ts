@@ -345,7 +345,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     expect(horsReexportation.filter((rel) => regles(rel).includes(REEX))).toEqual([]);
   });
 
-  it('FORMES : chaque paire de zones rend le verdict de la table, sous chaque forme, en relatif, en alias et en chemin `/src/…`', { timeout: 60_000 }, () => {
+  it('FORMES : chaque paire de zones rend le verdict de la table, sous chaque forme, en relatif, en alias et en chemin `/src/…`', () => {
     // Un fichier par fichier de zone et par zone visée, ses arcs et ses formes en morceaux : un verdict par morceau.
     const cas: { cles: string[]; attendus: string[]; fixture: { filePath: string; morceaux: string[] } }[] = [];
     for (const de of ZONES) {
@@ -388,7 +388,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     expect(parCle((i) => obtenus[i])).toEqual(parCle((i) => cas[i].attendus));
   });
 
-  it('PORTES : une zone à porte ne lit la zone importée que par ses portes, sous chaque forme, en relatif, en alias et en chemin `/src/…`', { timeout: 120_000 }, () => {
+  it('PORTES : une zone à porte ne lit la zone importée que par ses portes, sous chaque forme, en relatif, en alias et en chemin `/src/…`', () => {
     const cas: { cle: string; attendu: string; fixture: { filePath: string; code: string } }[] = [];
     const aPortes = (Object.entries(COUCHES) as [string, { portes?: Record<string, readonly string[]> }][]).filter(([, c]) => c.portes);
     for (const [de, { portes = {} }] of aPortes) {
@@ -472,7 +472,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     expect(Object.fromEntries(cas.map(([cle], i) => [cle, obtenus[i]]))).toEqual(Object.fromEntries(cas.map(([cle, , , v]) => [cle, v])));
   });
 
-  it('PAQUETS : chaque zone × chaque paquet de l’hôte web rend le verdict de `paquetFerme`, en valeur comme en type ; un autre paquet passe', { timeout: 60_000 }, () => {
+  it('PAQUETS : chaque zone × chaque paquet de l’hôte web rend le verdict de `paquetFerme`, en valeur comme en type ; un autre paquet passe', () => {
     const paquets = [...PAQUETS_DE_L_HOTE_WEB.map((p) => [p, p]), ['react', 'react/jsx-runtime'], ['@scope/x', '@scope/x'], ['zod', 'zod'], ['node:fs', 'node:fs']] as const;
     const formes = FORMES.filter((f) => ['statique nommé', 'import type … from', 'require'].includes(f.nom));
     const cas: { cle: string; attendu: string; fixture: { filePath: string; code: string } }[] = [];
@@ -590,7 +590,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     expect(Object.fromEntries(cas.map(([f], i) => [f, obtenus[i]]))).toEqual(Object.fromEntries(cas.map(([f, v]) => [f, v])));
   });
 
-  it('QUARANTAINE : chaque fichier en quarantaine refuse, sous chaque forme d’arc, chaque module de l’arbre que ses `cibles` visent ; un autre module, et le même code hors quarantaine, passent', { timeout: 60_000 }, async () => {
+  it('QUARANTAINE : chaque fichier en quarantaine refuse, sous chaque forme d’arc, chaque module de l’arbre que ses `cibles` visent ; un autre module, et le même code hors quarantaine, passent', async () => {
     const QUAR = 'murs/quarantaine';
     const blocs = blocsDeRegle(QUAR);
     expect(blocs.length, 'aucune quarantaine déclarée : le banc ne mesure rien').toBeGreaterThan(0);

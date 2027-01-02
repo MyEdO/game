@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
 import { FENETRE_DE_FORME, sousLaFenetre } from './lectures-d-ids';
+import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { ref, type RefASpecialisation, specRef, type TypeEntite } from './ref';
 
 /** Une issue zod, et, d'une union, celles de chacune de ses branches. */
@@ -15,9 +16,13 @@ const estDeForme = (issue: IssueDeParse): boolean =>
   ['invalid_type', 'unrecognized_keys', 'invalid_value'].includes(issue.code) || (issue.code === 'invalid_union' && (issue.errors ?? []).every((b) => b.some(estDeForme)));
 
 /** La valeur `valeur` a-t-elle la forme du nœud `noeud` : son parse, sous la fenêtre de forme (chaque id admis, aucun
- *  raffinement de catalogue), n'y lève aucune issue de forme (`estDeForme`). */
+ *  raffinement de catalogue), n'y lève aucune issue de forme (`estDeForme`) ? Retenue par nœud, puis par valeur objet ou liste. */
 export const aLaFormeDe = (noeud: unknown, valeur: unknown): boolean =>
-  sousLaFenetre(FENETRE_DE_FORME, () => !((noeud as z.ZodType).safeParse(valeur).error?.issues as readonly IssueDeParse[] | undefined)?.some(estDeForme));
+  (valeur !== null && typeof valeur === 'object' ? formesRetenues(noeud as z.ZodType)(valeur) : jugerLaForme(noeud as z.ZodType, valeur));
+
+const jugerLaForme = (noeud: z.ZodType, valeur: unknown): boolean =>
+  sousLaFenetre(FENETRE_DE_FORME, () => !(noeud.safeParse(valeur).error?.issues as readonly IssueDeParse[] | undefined)?.some(estDeForme));
+const formesRetenues = memoParIdentite((noeud: z.ZodType) => memoParIdentite((valeur: object) => jugerLaForme(noeud, valeur)));
 
 /**
  * UNION DE FORMES — union dont les branches se distinguent par leur silhouette (`{ id }`, `{ id, spec }`,

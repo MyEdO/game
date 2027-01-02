@@ -6,6 +6,7 @@ import { makeSorceress } from './_casters';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /**
  * DÔME (`LDB 47 l.408`) — la sauvegarde qu'une ZONE octroie, sous la main du joueur.
@@ -35,7 +36,7 @@ const SORTS_ILYANWE = ['dome', 'bouclier-anti-fleches', 'flechette', 'lumiere'];
 function groupe(idNeuf: FabriqueDId, cat: Catalogue) {
   const sorciere = makeSorceress(idNeuf, 'sorciere', 'Ilyanwe la Voilée', { ...HERO_START }, cat);
   sorciere.spells = [...SORTS_ILYANWE];
-  const protegee = herosDeScenario(idNeuf, 'soldat');
+  const protegee = herosDeScenario(idNeuf, 'soldat', cat);
   protegee.id = 'protegee';
   // Un nom, rien de plus : la couverture par le dôme est CALCULÉE par le moteur au moment du coup, un
   // nom qui l'écrirait la peindrait avant le lancer.
@@ -43,8 +44,8 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue) {
   return [sorciere, protegee];
 }
 
-function construireScene(): Scene {
-  let scene = arena({ id: 'test-dome', label: 'Dôme — la sauvegarde d’une zone', w: 20, h: 10, heroStart: HERO_START });
+function construireScene(cat: Catalogue = catalogueDuProcessus()): Scene {
+  let scene = arena({ id: 'test-dome', label: 'Dôme — la sauvegarde d’une zone', w: 20, h: 10, heroStart: HERO_START }, cat);
   scene.startMessage =
     { texte: 'Ilyanwe lance le Dôme sur elle-même (console : alvéole « Dôme », cible « Vous ») : Berta, à côté, '
     + 'gagne le Trait Protection (6+) contre ce qui vient du DEHORS. Le tireur gobelin tire de loin — la '
@@ -81,7 +82,7 @@ export const scenario: TestScenario = {
     + 'sauvegarde et le journal nomme le Trait qui a sauvé ; un coup de MÊLÉE sous la voûte n’en ouvre '
     + 'aucune ; deux dômes (ou un dôme sur qui porte déjà le Trait) ne donnent qu’UN dé.',
   partyNote: 'Ilyanwe (Haute Sorcière, 4 sorts posés par la scène — le Dôme en tête) · Berta (Soldat), la protégée',
-  construire: (idNeuf, cat) => ({ party: groupe(idNeuf, cat), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: groupe(idNeuf, cat), scene: construireScene(cat) }),
   autoCombat: 'enc-dome',
   // Les gobelins tiennent jusqu'au dernier : la déroute d'une bande (`noyau/deroute.ts`) ne coupe pas ce qu'il y a à voir. MSRC 43 l.72-74
   rules: { 'deroute-seuil-premier-test': 100, 'deroute-seuil-fuite': 100 },

@@ -893,7 +893,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'talent': {
       const cadre = cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx;
-      const porte = (m: MembreDuGroupe): boolean => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec }) && (t.times ?? 1) >= (cond.rang ?? 1));
+      const porte = (m: MembreDuGroupe): boolean => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.id, spec: t.spec }) && (t.times ?? 1) >= (cond.rang ?? 1));
       if (cond.count === undefined) return matchParty(cadre, cond.who ?? 'any', porte);
       return (cadre.party ?? []).filter((m) => m.id !== ctx.caster?.id && !m.dead && !isOutOfAction(m, cat) && porte(m)).length >= cond.count;
     }

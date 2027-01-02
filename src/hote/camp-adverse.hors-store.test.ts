@@ -124,7 +124,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     expect(places.map((h) => h.camp), 'un héros revient dans son camp de rencontre').toEqual(places.map(() => 'groupe'));
     expect(new Set(places.map((h) => h.id)).size, 'un héros a deux places').toBe(2 * TAILLE);
     expect(releves(places)).toEqual(attendus);
-  }, 60_000);
+  });
 
   it('un héros adverse reste un Personnage : mourant, il dépense son Destin et revient vivant à sa réserve ; il passe ses Tests de fin de combat', () => {
     const o = composee();

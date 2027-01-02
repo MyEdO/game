@@ -35,7 +35,7 @@ interface Pret { talent: string; reste: number; activite: string }
 export function beneficiairesDuPret(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, talent: string): Combatant[] {
   const cat = catalogueDu(s);
   const rang = niveauDuTalent(garanti(membreParId(s, heroId), heroId, 'enseignant'), talent, cat);
-  const dejaPrete = (c: Combatant) => (c.activeEffects ?? []).some((e) => e.duration.scale === 'adventure' && e.grantedTalent?.talentId === talent && e.grantedTalent.enPlus)
+  const dejaPrete = (c: Combatant) => (c.activeEffects ?? []).some((e) => e.duration.scale === 'adventure' && e.grantedTalent?.id === talent && e.grantedTalent.enPlus)
     || (s.interlude?.perHero[c.id]?.closeOps ?? []).some((lot) => lot.ops.some((o) => o.op === 'grantTalent' && o.talent.id === talent && o.enPlus));
   return membresDeLaCompagnieDuGroupe(s).filter((c) => c.id !== heroId && !c.dead && !dejaPrete(c) && niveauDuTalent(c, talent, cat) < rang);
 }

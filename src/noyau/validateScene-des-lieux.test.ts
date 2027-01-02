@@ -16,9 +16,7 @@ import { paintTiles } from './sceneEdit/terrain';
 import { setSceneFlags, setSceneLabel } from './sceneEdit/racine';
 import { setSceneScalaires } from './sceneEdit/porteurs';
 import { toggleEdgeWall } from './sceneEdit/murs';
-import { relaisAEtage } from '../scenes/fixtures/plans.testkit';
-import { scenario as fenetreEcuries } from '../scenes/test-scenarios/23-fenetre-ecuries';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { courDeFerme, relaisAEtage } from '../scenes/fixtures/plans.testkit';
 import type { WorldMap, MapPlace, PlacePoi } from './worldMap';
 import type { SeatAssignments } from './monde/seating';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -268,10 +266,10 @@ describe('architectureSelectionForWarning', () => {
 describe('validateScene — une écriture rend les avertissements d’une validation entière (#4043)', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  /** Un projet de deux scènes bâties (relais à étage, fenêtre sur les écuries), reliées par sa carte du monde, et
+  /** Un projet de deux scènes bâties (relais à étage, cour de ferme), reliées par sa carte du monde, et
    *  un narratif qui porte un objet de campagne. */
   const projetDeTest = () => {
-    const scenes = [relaisAEtage(CAT), fenetreEcuries.construire(idsDeTest, CAT).scene];
+    const scenes = [relaisAEtage(CAT), courDeFerme(CAT)];
     const worldMap: WorldMap = {
       id: 'carte-de-test', label: 'Carte de test', routes: [],
       places: scenes.map((scene, i) => ({ id: lieuDeTest(`lieu-${i}`), label: scene.label, pos: { x: i, y: 0 }, scene: { id: scene.id } })),

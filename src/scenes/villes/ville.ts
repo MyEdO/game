@@ -58,7 +58,7 @@ export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: s
     title: ville.label,
     tests: ville.scene.desc,
     construire(idNeuf, cat) {
-      const party = [herosDeScenario(idNeuf, 'soldat')];
+      const party = [herosDeScenario(idNeuf, 'soldat', cat)];
       const repere = { origineDuReleve: ville.scene.origineDuReleve, metresPerTile: sceneMetresPerTile(cat['semences-de-scene.json']) };
       const emprises = lireEmprises(secteurs.flatMap((s) => s.emprises), repere, cat);
       const batiments = secteurs.flatMap((s) => s.batiments ?? []);

@@ -28,11 +28,11 @@ export function preparerPoussee(battle: BattleState, scene: Scene, active: Comba
   const origin = active.pos;
   const poste = active.mannedPoste;
   const movement = mountMovement(battle, active, echelleDe(scene), cat);
-  if (battle.over || !origin || !poste || !pushEligible(active) || (battle.movementUsed ?? 0) >= movement) return null;
+  if (battle.over || !origin || !poste || !pushEligible(active, cat) || (battle.movementUsed ?? 0) >= movement) return null;
   const hull = posteDeLaBataille(poste.item.uid, battle.combatants)?.porteur;
-  const arme = mannedPosteWeapon(active, poste);
-  if (!hull?.pos || !arme || !pushCrewOk(poste, arme, battle.combatants)) return null;
-  return { origin, poste, hull, reachable: pushReachable(battle, scene, active, hull) };
+  const arme = mannedPosteWeapon(active, poste, cat);
+  if (!hull?.pos || !arme || !pushCrewOk(poste, arme, battle.combatants, cat)) return null;
+  return { origin, poste, hull, reachable: pushReachable(battle, scene, active, hull, cat) };
 }
 
 /** L'action `poussee` (`actions.json`), cause du Mouvement que la poussée ôte aux servants de l'engin. */
@@ -46,7 +46,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
   if (!plan || !plan.reachable.has(tileKey(to.x, to.y, to.z))) return false;
   const snapshot = segmentJoue(battle) ? battle.moveSnapshot ?? null : captureMoveSnapshot(battle, get().facing);
   const delta = { x: to.x - plan.origin.x, y: to.y - plan.origin.y };
-  const deplaces = translaterFormation(battle.combatants, scene, [plan.hull.id, ...plan.hull.crewIds ?? [], ...plan.poste.crewIds ?? []], decalage(delta.x, delta.y));
+  const deplaces = translaterFormation(battle.combatants, scene, [plan.hull.id, ...plan.hull.crewIds ?? [], ...plan.poste.crewIds ?? []], decalage(delta.x, delta.y), get().catalogue);
   if (!deplaces) return false;
   emettreLaFormation(deplaces, plan.hull.id);
   const servants = (plan.poste.crewIds ?? []).flatMap((id) => {

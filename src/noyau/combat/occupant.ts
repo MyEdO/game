@@ -71,7 +71,7 @@ function tenterLEmprise(get: Get, it: ItemInstance, qualite: string, nom: NomDeD
   if (jet.success) it.emprise = { jusquA: now + op.heures * 60, sorts: op.spells };
   else if (it.emprise && it.emprise.jusquA <= now) delete it.emprise;
   return [
-    { sorte: 'jet', camp: campDuJet(nom, { teste, difficulte: op.difficulty }, jet), reussi: jet.success },
+    { sorte: 'jet', camp: campDuJet(nom, { teste, difficulte: op.difficulty }, jet, get().catalogue), reussi: jet.success },
     ...(jet.success ? [entreeDeDonnee(effectRef({ source: sourceDeSaQualite(it, qualite, get().catalogue) })!, { nature: 'occupantEnMain', bruit: op.bruit })] : []),
   ];
 }
@@ -96,7 +96,7 @@ function essayerUnSort(get: Get, set: Set, porteur: Combatant, it: ItemInstance,
     }), 'combat');
     return [];
   };
-  if (!res.cast && incantationCritique(res, sort)) return [entreeDIncantation(lanceur, sort, { genre: 'puissanceTotale' }), ...partir(applyFullPower(res).sl)];
+  if (!res.cast && incantationCritique(res, sort, cat)) return [entreeDIncantation(lanceur, sort, { genre: 'puissanceTotale' }), ...partir(applyFullPower(res).sl)];
   const resiste = res.cast ? sousLeNi(res, cible, undefined, cat) : null;
   return [
     entreeDIncantation(lanceur, sort, resiste ? { genre: 'sousLeNi', ...resiste } : issueDuJetDIncantation(sort, res, undefined, cat)),

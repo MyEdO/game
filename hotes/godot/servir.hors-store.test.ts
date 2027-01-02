@@ -108,9 +108,9 @@ describe('servir, le dépôt', () => {
     expect([r.status, await r.text()]).toEqual([500, expect.stringContaining('empreinte-divergente')]);
   });
 
-  it('GET depot/ rend l’id et le libellé des projets du dépôt, en no-store ; une autre méthode reçoit 405', async () => {
+  it('GET depot/ rend l’id, le libellé et le jeu des projets du dépôt, en no-store ; une autre méthode reçoit 405', async () => {
     const r = await fetch(`${url}depot/`);
-    expect([r.status, r.headers.get('cache-control'), await r.json()]).toEqual([200, 'no-store', [adresse, voisin].map((rel) => ({ id: idDe(rel), label: (lireProjetLivre(rel, depot, forge) as { label: string }).label }))]);
+    expect([r.status, r.headers.get('cache-control'), await r.json()]).toEqual([200, 'no-store', [adresse, voisin].map((rel) => ({ id: idDe(rel), label: (lireProjetLivre(rel, depot, forge) as { label: string }).label, jeu: rel.split('/')[0] }))]);
     expect((await fetch(`${url}depot/`, { method: 'PUT', body: '[]' })).status).toBe(405);
   });
 

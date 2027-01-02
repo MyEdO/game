@@ -214,8 +214,7 @@ export interface Compagnie {
   readonly reserve: readonly MembreDeLaReserve[];
   readonly position: RefDeLieu | null;
   /** Absente : aucune faction. Posée par l'op `changerDeFaction` qui désigne la compagnie (`noyau/tenueFlow.ts`) ; lue
-   *  par `factionDuMembre` (`noyau/compagnies.ts`) et `factionsPresentes`. Plan `docs/plans/2026-12-01-lieu-unique.md`
-   *  § 3.4 ; MyEdO/game#5753 */
+   *  par `factionDuMembre` (`noyau/compagnies.ts`) et `factionsPresentes`. MyEdO/game#5753 */
   readonly faction?: Id<'faction'>;
   /** La richesse de départ (`EtatDeJeu.richesseDeDepartDeCompagnie`) n'est plus due à la compagnie : versée à sa première
    *  recrue, ou la compagnie levée sans elle (`creerLaCompagnie`). MyEdO/game#5202 ; MyEdO/game#5236 */

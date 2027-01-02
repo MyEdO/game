@@ -1,5 +1,5 @@
 /**
- * LES CONCURRENTS D'UNE ENTREPRISE (MyEdO/game#5481, `docs/plans/2026-12-24-concurrents-d-une-entreprise.md`) : le rival
+ * LES CONCURRENTS D'UNE ENTREPRISE (MyEdO/game#5481) : le rival
  * (`rivalDe`) s'installe dans la ville, prend des gens à l'Entreprise ou lui en laisse, perd ceux qu'on intimide, les
  * niveaux qu'il n'a plus de quoi tenir, et ferme (op `rivalite`). ADE3 09 l.31 ; ADE3 12 l.33-35, l.47-65 (maison)
  */

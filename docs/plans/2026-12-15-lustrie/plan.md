@@ -275,7 +275,7 @@ Détail en section 4. But : le critère d'acceptation devient une commande qui �
   jours ; la clôture canonique de l'entre-deux (`cloreLInterlude`, `interludeFlow.ts:1651`) et son devis calculé une
   fois (`devisDeCloture`, `verdictsDInterlude.ts:1572` : intérêts, argent restant dépensé, Revenus, rétrogradations).
 - **Construit** :
-  - (a) #5221 B3, repris du plan `docs/plans/2026-12-06-tour-de-campagne-lot-b.md`, récrit depuis `main` (le patch
+  - (a) #5221 B3, récrit depuis `main` (le patch
     hors dépôt n'est pas une source) ;
   - (b) le tour à `duree` d'une semaine prouvé sur l'entretien, la paie et les levées ;
   - (c) la clôture d'entre-deux d'une compagnie à poste, au plus une fois par période (M1, **maison**), **par le même

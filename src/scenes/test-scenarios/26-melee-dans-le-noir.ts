@@ -41,6 +41,6 @@ export const scenario: TestScenario = {
     'La vision du groupe en combat : dans les ténèbres, les gobelins au contact sont hors de vue (ni corps, ni nom, ni ' +
     'rang) mais restent des cibles cliquables par leur case, et leur attaque ouvre une Défense qui ne nomme pas l’attaquant.',
   partyNote: 'Prêtre · Répurgateur (sans Vision nocturne ni lampe)',
-  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'pretre', 'repurgateur'), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, ['pretre', 'repurgateur'], cat), scene: construireScene(cat) }),
   autoCombat: 'enc-noir',
 };

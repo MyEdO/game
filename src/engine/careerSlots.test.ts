@@ -83,7 +83,7 @@ describe('scénario complet : Sens aiguisé espèce + emplacements « (Au choix)
   // Les Talents de `C1` sont des références STRUCTURÉES par id (`sens-aiguise`, specs `gout`/`ouie`…) :
   // la couverture d'un joker juge la spec contre le catalogue de l'entrée (`slotCovers`).
   it('1) désignation GRATUITE de la spec déjà possédée → in-carrière, montable (200 PX au ×2)', () => {
-    const h = hero({ talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 1 }] });
+    const h = hero({ talents: [{ id: 'sens-aiguise', spec: 'gout', times: 1 }] });
     const slots1 = talentSlots(C1, 1, cat);
     // Avant désignation : le slot libre couvre Goût.
     expect(inCareerStatus(slots1, {}, 'sens-aiguise', 'gout', undefined, cat)).toBe('free');
@@ -95,7 +95,7 @@ describe('scénario complet : Sens aiguisé espèce + emplacements « (Au choix)
   });
 
   it('2) au niveau 2, le NOUVEAU slot peut désigner la spec prise au niveau 1 (LDB 08 l.140)', () => {
-    const h = hero({ careerLevel: 2, talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 1 }, { talentId: 'sens-aiguise', spec: 'ouie', times: 1 }] });
+    const h = hero({ careerLevel: 2, talents: [{ id: 'sens-aiguise', spec: 'gout', times: 1 }, { id: 'sens-aiguise', spec: 'ouie', times: 1 }] });
     const slots1 = talentSlots(C1, 1, cat);
     const slots2 = talentSlots(C1, 2, cat);
     const all = [...slots1, ...slots2];
@@ -116,7 +116,7 @@ describe('scénario complet : Sens aiguisé espèce + emplacements « (Au choix)
   });
 
   it('3) changement de carrière : les désignations sont PAR carrière — tout sens redevient désignable', () => {
-    const h = hero({ talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 1 }, { talentId: 'sens-aiguise', spec: 'ouie', times: 1 }] });
+    const h = hero({ talents: [{ id: 'sens-aiguise', spec: 'gout', times: 1 }, { id: 'sens-aiguise', spec: 'ouie', times: 1 }] });
     const slots1 = talentSlots(C1, 1, cat);
     designateSlot(h, 'C1', slots1[0], 'sens-aiguise', 'ouie', slots1, cat);
     // Carrière C2 (autre carrière, même type de slot) : aucune désignation → tout est libre.
@@ -150,26 +150,26 @@ describe('scénario complet : Sens aiguisé espèce + emplacements « (Au choix)
 
 describe('Maxi des Talents (LDB 10 « Schéma des Talents »)', () => {
   it('Maxi en Bonus de Caractéristique : lu avec les charMod permanents des Talents (LDB 10 l.17)', () => {
-    const porteur = combattantDeTest({ characteristics: { endurance: 38 }, talents: [{ talentId: 'tres-resistant', times: 1 }] });
+    const porteur = combattantDeTest({ characteristics: { endurance: 38 }, talents: [{ id: 'tres-resistant', times: 1 }] });
     expect(talentMaxById(porteur, 'dur-a-cuire', undefined, cat)).toBe(4); // E 38 + 5 = 43
     expect(talentMaxById({ ...porteur, talents: [] }, 'dur-a-cuire', undefined, cat)).toBe(3);
   });
   it('Maxi 1 (Lire/Écrire) : atteint dès la 1re acquisition', () => {
-    const h = hero({ talents: [{ talentId: 'lire-ecrire', times: 1 }] });
+    const h = hero({ talents: [{ id: 'lire-ecrire', times: 1 }] });
     expect(talentMaxById(h, 'lire-ecrire', undefined, cat)).toBe(1);
     expect(refusDeLaPrise(h, { id: 'lire-ecrire' }, cat)?.motif).toBe('talentMax');
     expect(refusDeLaPrise(h, { id: 'baratiner' }, cat)?.motif).toBeUndefined();
   });
   it('Maxi « Bonus de Caractéristique » : compte les acquisitions de TOUTES les utilisations (LDB 10 l.17-18)', () => {
     // Sens aiguisé : Maxi = Bonus d'Initiative (I 30 → 3).
-    const auMaxi = hero({ talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 3 }] });
+    const auMaxi = hero({ talents: [{ id: 'sens-aiguise', spec: 'gout', times: 3 }] });
     expect(talentMaxById(auMaxi, 'sens-aiguise', undefined, cat)).toBe(3);
     expect(refusDeLaPrise(auMaxi, { id: 'sens-aiguise', spec: 'ouie' }, cat)?.motif).toBe('talentMax');
-    const sous = hero({ talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 2 }] });
+    const sous = hero({ talents: [{ id: 'sens-aiguise', spec: 'gout', times: 2 }] });
     expect(refusDeLaPrise(sous, { id: 'sens-aiguise', spec: 'ouie' }, cat)?.motif).toBeUndefined();
   });
   it('Magie des Arcanes (`grantsArcaneDomain`) : Maxi 1 PAR Domaine (LDB 46 l.180)', () => {
-    const h = hero({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
+    const h = hero({ talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
     expect(refusDeLaPrise(h, { id: 'magie-des-arcanes', spec: 'feu' }, cat)?.motif).toBe('talentMax');
     expect(refusDeLaPrise(h, { id: 'magie-des-arcanes', spec: 'cieux' }, cat)?.motif).toBeUndefined();
   });
@@ -267,7 +267,7 @@ describe('wildcardSpecs — pool d’un joker (SOURCE UNIQUE créateur + avancem
 });
 
 describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 10 l.190-192 / LDB 46 l.180)', () => {
-  const domainTalent = (spec: string, times = 1) => ({ talentId: 'magie-des-arcanes', spec, times });
+  const domainTalent = (spec: string, times = 1) => ({ id: 'magie-des-arcanes', spec, times });
   // 8 sorts RÉELS du Domaine du Feu (spells.json), pour satisfaire « appris 8 Sorts du Domaine précédent ».
   const FEU_SPELLS = ['cauteriser', 'coeurs-ardents', 'couronne-de-flammes', 'grands-feux-d-u-zhul', 'l-egide-d-aqshy', 'l-epee-ardente-de-rhuin', 'mur-de-feu', 'purification'];
 

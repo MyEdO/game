@@ -134,7 +134,7 @@ describe('personnage-sans-fiche-guard : aucune fixture ne pose un personnage san
     expect(personnagesSansFiche('x.test.ts', `const v = ${litteral};`)).toEqual([]);
   });
 
-  it('aucune fixture de test ne pose un personnage sans fiche', { timeout: 60_000 }, () => {
+  it('aucune fixture de test ne pose un personnage sans fiche', () => {
     const fautes = sitesDuCorpus().filter((s) => !estSujetProuve(s)).map((s) => `${s.rel}:${s.ligne} ${s.faute}`);
     expect(fautes, 'typer la fixture par la fiche que le test suppose (son corps, `statblock` ou `presetId`)').toEqual([]);
   });

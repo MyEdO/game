@@ -72,7 +72,7 @@ const age = (rangee: string, espece?: string): CreatorDraft => withOption(brouil
 const complet = (d: CreatorDraft, c: Catalogue = cat): CreatorDraft => brouillonAuxJets(d, 'presentation', c);
 const heros = (d: CreatorDraft, c: Catalogue = cat): Combatant => buildHero(complet(d, c), fabriqueLocale('h'), 'h', c);
 const reserves = (h: Combatant) => [h.fate, h.fortune, h.resilience, h.resolve];
-const talents = (h: Combatant, id: string) => h.talents.filter((t) => t.talentId === id).map((t) => t.spec);
+const talents = (h: Combatant, id: string) => h.talents.filter((t) => t.id === id).map((t) => t.spec);
 /** Les Compétences du premier Niveau de la Carrière de fixture, dans l'ordre de sa donnée. */
 const COMPETENCES = LIVRE_D_UNE_RECRUE['careerLevels.json'][0].skills.map(({ id }) => id);
 const points = (h: Combatant, d: Combatant) => COMPETENCES.map((id) => (h.skills.find((s) => s.id === id)?.advances ?? 0) - (d.skills.find((s) => s.id === id)?.advances ?? 0));
@@ -125,7 +125,7 @@ describe('la fiche de héros du brouillon', () => {
   const fiche = (d: CreatorDraft) => partDeLaFiche(ficheDeHerosDuBrouillon(complet(d), undefined, cat));
   const mecanique = (h: Combatant) => ({
     reserves: reserves(h), traits: h.traits, liveTraits: h.liveTraits, mutations: h.mutations, corruption: h.corruption, jauges: h.jauges,
-    talents: h.talents.map((t) => [t.talentId, t.spec, t.times]).sort(), characteristics: h.characteristics, wounds: h.wounds.max,
+    talents: h.talents.map((t) => [t.id, t.spec, t.times]).sort(), characteristics: h.characteristics, wounds: h.wounds.max,
   });
 
   it.each([

@@ -18,27 +18,27 @@
   "charAdvances": {},
   "talents": [
    {
-    "talentId": "destinee-5e",
+    "id": "destinee-5e",
     "times": 1
    },
    {
-    "talentId": "ame-pure",
+    "id": "ame-pure",
     "times": 1
    },
    {
-    "talentId": "flairer-les-ennuis",
+    "id": "flairer-les-ennuis",
     "times": 1
    },
    {
-    "talentId": "nomade",
+    "id": "nomade",
     "times": 1
    },
    {
-    "talentId": "brouet",
+    "id": "brouet",
     "times": 1
    },
    {
-    "talentId": "frappe-assommante",
+    "id": "frappe-assommante",
     "times": 1
    }
   ],
@@ -170,29 +170,29 @@
   "charAdvances": {},
   "talents": [
    {
-    "talentId": "sens-aiguise",
+    "id": "sens-aiguise",
     "spec": "gout",
     "times": 1
    },
    {
-    "talentId": "vision-nocturne",
+    "id": "vision-nocturne",
     "times": 1
    },
    {
-    "talentId": "resistance",
+    "id": "resistance",
     "spec": "chaos",
     "times": 1
    },
    {
-    "talentId": "attirant",
+    "id": "attirant",
     "times": 1
    },
    {
-    "talentId": "doigts-de-fee",
+    "id": "doigts-de-fee",
     "times": 1
    },
    {
-    "talentId": "frappe-assommante",
+    "id": "frappe-assommante",
     "times": 1
    }
   ],
@@ -319,27 +319,27 @@
   "charAdvances": {},
   "talents": [
    {
-    "talentId": "resistance-a-la-magie",
+    "id": "resistance-a-la-magie",
     "times": 1
    },
    {
-    "talentId": "vision-nocturne",
+    "id": "vision-nocturne",
     "times": 1
    },
    {
-    "talentId": "lire-ecrire",
+    "id": "lire-ecrire",
     "times": 1
    },
    {
-    "talentId": "determine",
+    "id": "determine",
     "times": 1
    },
    {
-    "talentId": "costaud",
+    "id": "costaud",
     "times": 1
    },
    {
-    "talentId": "bon-marcheur",
+    "id": "bon-marcheur",
     "spec": "rocailleux",
     "times": 1
    }

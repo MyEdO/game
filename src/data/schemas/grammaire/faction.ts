@@ -1,5 +1,5 @@
 /**
- * LA FACTION DU MONDE (MyEdO/game#5473, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2, § 3.4) : une entrée du
+ * LA FACTION DU MONDE (MyEdO/game#5473) : une entrée du
  * catalogue (`factions.json`, `ref('faction')`). Ce module porte les nœuds que composent la def `factions`, la carte
  * (`MapPlace`, `PlaceService`), les ops du monde et les Conditions de campagne : ce qu'une faction pense d'une autre
  * (`relationSchema`), le tenant qu'un auteur écrit (`tenantDeFactionSchema`) et la compagnie de départ qu'un lieu rallie à

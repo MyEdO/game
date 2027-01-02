@@ -232,7 +232,7 @@ describe('Assommante à la Tête d’un héros : le coup attend le Test de l’A
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     const g = banc.getState;
     E.weapons = [armeDeTest('marteau-a-bec-de-corbin')];
-    E.talents = [...(E.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
+    E.talents = [...(E.talents ?? []), { id: 'assaut-feroce', times: 1 }];
     poserLElan(E, 3);
     poserLesBlessures(H, blessuresDeBase(200, 200, H));
     banc.setState({ battle: { ...g().battle! } });
@@ -258,7 +258,7 @@ describe('Assommante à la Tête d’un héros : le coup attend le Test de l’A
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     const g = banc.getState;
     H.weapons = [armeDeTest('marteau-a-bec-de-corbin')];
-    H.talents = [...(H.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
+    H.talents = [...(H.talents ?? []), { id: 'assaut-feroce', times: 1 }];
     poserLElan(H, 3);
     poserLesBlessures(E, blessuresDeBase(200, 200, E));
     banc.setState({ battle: { ...g().battle! } });

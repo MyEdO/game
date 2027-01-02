@@ -54,7 +54,7 @@ const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl:
 const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
   id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
 } as Partial<Combatant>);
-const INVOCATION = [{ talentId: 'invocation', times: 1 }] as never;
+const INVOCATION = [{ id: 'invocation', times: 1 }] as never;
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
 const loin = () => pion('loin', 'ennemis', 29);
 const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, { talents: INVOCATION, ...plus });

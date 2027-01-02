@@ -120,28 +120,28 @@ describe('« Repousser les Vents » — armure portée (LDB 46 l.153-155)', () =
     expect(armourCastDRPenalty(wiz({ items: [mailles, { ...cuir, locs: ['brasG'] }] }), undefined, undefined, CATALOGUE)).toBe(2);
   });
   it('Magie des Arcanes (Métal) ignore le métal ; (Bêtes) ignore le cuir — inconditionnel', () => {
-    const metalMage = wiz({ items: [mailles], talents: [{ talentId: 'magie-des-arcanes', spec: 'metal', times: 1 }] });
+    const metalMage = wiz({ items: [mailles], talents: [{ id: 'magie-des-arcanes', spec: 'metal', times: 1 }] });
     expect(armourCastDRPenalty(metalMage, 'metal', undefined, CATALOGUE)).toBe(0);
     expect(armourCastDRPenalty({ ...metalMage, items: [mailles, cuir] }, 'metal', undefined, CATALOGUE)).toBe(1);
-    const beastMage = wiz({ items: [cuir], talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] });
+    const beastMage = wiz({ items: [cuir], talents: [{ id: 'magie-des-arcanes', spec: 'bete', times: 1 }] });
     expect(armourCastDRPenalty(beastMage, 'bete', undefined, CATALOGUE)).toBe(0);
     // …mais pas l'inverse.
-    expect(armourCastDRPenalty(wiz({ items: [mailles], talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] }), 'bete', undefined, CATALOGUE)).toBe(2);
+    expect(armourCastDRPenalty(wiz({ items: [mailles], talents: [{ id: 'magie-des-arcanes', spec: 'bete', times: 1 }] }), 'bete', undefined, CATALOGUE)).toBe(2);
   });
   it('exempte une pièce sélectionnée selon la matière de son groupe dans le catalogue reçu', () => {
-    const sorcier = wiz({ items: [cuir], talents: [{ talentId: 'magie-des-arcanes', spec: 'metal', times: 1 }] });
+    const sorcier = wiz({ items: [cuir], talents: [{ id: 'magie-des-arcanes', spec: 'metal', times: 1 }] });
     const armureDuTest = { ...mailles, subType: GROUPE_D_ARMURE_DU_TEST };
 
     expect(armourCastDRPenalty(sorcier, 'metal', undefined, CATALOGUE)).toBe(1);
     expect(armourCastDRPenalty(sorcier, 'metal', [armureDuTest], CATALOGUE)).toBe(0);
   });
   describe('Sorcier du Chaos et armure du Chaos (VDM 10 l.169 ; WBM 14 l.5)', () => {
-    const CHAOTIQUE = { talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] };
+    const CHAOTIQUE = { talents: [{ id: 'magie-du-chaos', spec: 'nurgle', times: 1 }] };
     it('exempte le porteur du Talent Magie du Chaos', () => {
       expect(armourCastDRPenalty(wiz({ items: [chaosArmour], ...CHAOTIQUE }), undefined, undefined, CATALOGUE)).toBe(0);
     });
     it('exempte un lanceur du Groupe Chaos au Domaine d’Arcane (WBM 13 l.5)', () => {
-      expect(armourCastDRPenalty(wiz({ items: [chaosArmour], groups: ['chaos'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] }), undefined, undefined, CATALOGUE)).toBe(0);
+      expect(armourCastDRPenalty(wiz({ items: [chaosArmour], groups: ['chaos'], talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] }), undefined, undefined, CATALOGUE)).toBe(0);
     });
     it('une mutation ne fait pas un Sorcier du Chaos', () => {
       expect(armourCastDRPenalty(wiz({ items: [chaosArmour], groups: ['mutants'] }), undefined, undefined, CATALOGUE)).toBe(2);

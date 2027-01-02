@@ -29,7 +29,7 @@ import { jeterLIncantation } from './incantation.testkit';
 import { emptyScene } from './monde/sceneNeuve';
 
 const [FOYER, SERMENT, COURROUX] = ['rune-du-foyer', 'rune-du-serment-et-de-l-acier', 'rune-du-courroux-et-de-la-ruine'];
-const MAITRE = { talentId: 'magie-des-runes-maitresses', spec: 'rune-maitresse-de-gromril', times: 1 };
+const MAITRE = { id: 'magie-des-runes-maitresses', spec: 'rune-maitresse-de-gromril', times: 1 };
 const objet = (id: string, reste: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...reste });
 const corps = (id: string, x: number, group = 'nain', reste: Partial<Combatant> = {}): Combatant => {
   const c = combattantDeTest({
@@ -91,7 +91,7 @@ describe('l’objet (DPG 26 l.45-47)', () => {
 describe('frapper une rune du Destin (DPG 34 l.441-443)', () => {
   it('qui sait une rune majeure les frappe toutes les trois, à portée de main de l’Enclume', () => {
     expect(offertes(auCombat([graveur()]))).toEqual([FOYER, SERMENT, COURROUX]);
-    expect(offertes(auCombat([graveur({ talents: [{ talentId: 'magie-des-runes', spec: 'rune-de-fer', times: 1 }] })]))).toEqual([]);
+    expect(offertes(auCombat([graveur({ talents: [{ id: 'magie-des-runes', spec: 'rune-de-fer', times: 1 }] })]))).toEqual([]);
     expect(offertes(auCombat([graveur({ pos: { x: 3, y: 0 } })]))).toEqual([]);
   });
   it('sans outils de forgeron, le geste est refusé et le dit', () => {

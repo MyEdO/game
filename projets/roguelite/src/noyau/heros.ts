@@ -16,6 +16,7 @@ import {
   type PageDeCreation,
   type RubriqueDeCreation,
   careerLabelFor,
+  type ChoixDeLaRecrue,
   libelleDeLaCible,
   type PorteurDeSexe,
   type RefDesignee,
@@ -40,25 +41,19 @@ import {
 } from '../../../../src/noyau';
 import { pluriel } from '../../../../src/i18n';
 
-/** La spécialisation `spec` de la Compétence `id` désignée à l'emplacement « (Au choix) » du niveau `niveau`. */
-export interface Designation { niveau: number; id: string; spec: string }
-/** Ce qui fait l'identité d'une recrue à sa création : le Talent de carrière choisi (et sa spécialisation : le dieu
- *  d'un Béni), les Sorts mineurs d'un lanceur, et les emplacements « (Au choix) » de Compétence désignés. */
-export interface Identite { talent: { id: string; spec?: string }; sortsMineurs?: readonly string[]; designations?: readonly Designation[] }
-
 /** Les gestes de création qu'une recrue laisse au hasard de sa graine, une fois ses choix d'identité faits : la
  *  spécialisation d'un emplacement « (Au choix) », un Talent d'espèce à choix, l'utilisation d'un Talent tiré, une
  *  dotation à choix, et le Talent de carrière quand celui de l'identité est déjà au Maxi par un Talent tiré. */
 const CHOIX_AU_HASARD: ReadonlySet<GesteDuBrouillon['geste']> = new Set(['specialiteDeCarriere', 'specialiteDEspece', 'talentDEspece', 'utilisation', 'dotation', 'talentDeCarriere']);
 
-type ChoixDeCreation = Extract<RubriqueDeCreation, { genre: 'choix' }>;
-type OptionDeCreation = ChoixDeCreation['options'][number];
+type RubriqueAChoix = Extract<RubriqueDeCreation, { genre: 'choix' }>;
+type OptionDeCreation = RubriqueAChoix['options'][number];
 type OffreDeCreation = Extract<RubriqueDeCreation, { genre: 'geste' }> | OptionDeCreation;
 
 /** Le brouillon de la recrue de la carrière `profil` sous l'édition de la partie `partie` (`carriereSousLEdition`), créée
  *  sous son catalogue, ses tirages levés dans la partie par la porte des jets (`leverLeTirage`).
  *  CRB 006 l.5 ; CRB 008 l.59 ; CRB 013 l.9-13 ; CRB 014 l.5-11 ; CRB 015 l.7, l.12 ; CRB 016 l.5 */
-export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat'>, graine: number, profil: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): CreatorDraft {
+export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat'>, graine: number, profil: string, espece: string, identite: ChoixDeLaRecrue, utile: (ref: RefDesignee) => boolean): CreatorDraft {
   const rng = makeRNG(graine);
   const cat = partie.etat().catalogue;
   const carriere = carriereSousLEdition(profil, cat);
@@ -74,7 +69,7 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
     lues.pages.set(page, relues);
     return relues;
   };
-  const choix = (page: PageDeCreation) => rubriques(page).filter((r): r is ChoixDeCreation => r.genre === 'choix');
+  const choix = (page: PageDeCreation) => rubriques(page).filter((r): r is RubriqueAChoix => r.genre === 'choix');
   const options = (page: PageDeCreation, id: string) => choix(page).find((r) => r.id === id)?.options ?? [];
   const offre = (page: PageDeCreation, id: string) =>
     rubriques(page).find((r): r is Extract<OffreDeCreation, { genre: 'geste' }> => r.genre === 'geste' && r.id === id);
@@ -124,7 +119,7 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
     }
   }
   const designations = identite.designations ?? [];
-  for (const { id, spec } of designations.filter((x) => x.niveau === 1)) {
+  for (const { ref: { id, spec } } of designations.filter((x) => x.niveau === 1)) {
     const specialite = choix('skills.career').find((r) => r.sujet.genre === 'specialite' && r.sujet.competence.id === id);
     const cible = specialite?.options.find(({ geste }) => geste.geste === 'specialiteDeCarriere' && geste.args[1] === spec);
     jouer(cible, `désignation ${id} (${spec}) au niveau 1`);
@@ -143,12 +138,12 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   };
   porter(true);
   porter(false);
-  const talent = identite.talent;
+  const talent = identite.careerTalent;
   choisir('skills.talents', 'talentDeCarriere', ({ geste }) =>
     geste.geste === 'talentDeCarriere' && geste.args[0].id === talent.id && memeSpecialisation(geste.args[0].spec, talent.spec), `Talent ${talent.id}`);
   const tirage = offre('skills.talents', 'tirage');
   if (tirage) lever(tirage, 'tirage des Talents');
-  for (const id of identite.sortsMineurs ?? []) {
+  for (const id of identite.sortsChoisis ?? []) {
     const sort = options('skills.talents', 'sorts').find(({ geste }) => geste.geste === 'sortChoisi' && geste.args[0] === id);
     if (sort?.refus) continue;
     jouer(sort, `Sort mineur ${id}`);

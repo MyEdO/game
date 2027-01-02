@@ -139,7 +139,7 @@ describe('Réunir des ingrédients (VDM 75 l.255)', () => {
   });
 
   it('seul l’objet spécialisé reçoit l’ouvrage ; l’objet voisin du Flow reste sans spécialisation', () => {
-    const flow = flowDeLActivite({ id: ACTIVITE, flow: REUSSITE }, undefined, specialisationChoisie({ flow: REUSSITE }, DES_BOIS, catalogue(true)));
+    const flow = flowDeLActivite({ id: ACTIVITE, flow: REUSSITE }, undefined, specialisationChoisie({ flow: REUSSITE }, DES_BOIS, catalogue(true)), {}, catalogue(true));
     expect(flow.kind === 'effet' && flow.effet.type === 'ops' ? flow.effet.ops : []).toEqual([
       { op: 'giveTrapping', objet: { id: INGREDIENTS, spec: DES_BOIS } },
       { op: 'giveTrapping', objet: { id: CORDE } },

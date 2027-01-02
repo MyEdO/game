@@ -511,7 +511,7 @@ describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => 
       expect({ a1: bourseDe('a1'), s1: bourseDe('s1'), or: orDeLaPartie(o.partie.etat()) }).toEqual({ a1: avant.a1 - MONTANT, s1: avant.s1 + MONTANT, or: avant.or });
       expect(leFait(o, 'contrat-offert'), 'le contrat ouvert au groupe se dit une fois').toHaveLength(1);
     } finally { o.partie.fermer(); }
-  }, 60_000);
+  });
 
   it('un contrat exclusif n’attire que la première ordonnée ; ouvert à tous, il les attire toutes (MyEdO/game#7625)', () => {
     const but = (exclusif: boolean) => {
@@ -526,7 +526,7 @@ describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => 
       } finally { o.partie.fermer(); }
     };
     expect([but(true), but(false)]).toEqual([[true, false], [true, true]]);
-  }, 60_000);
+  });
 
   /** L'objet que cherche un objectif, l'état qui le dit vendu et son prix. MyEdO/game#7312 */
   const PLAN = 'plan-de-test';
@@ -569,5 +569,5 @@ describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => 
       expect(o.partie.etat().etats).toEqual({ [VENTE]: 'vendu' });
       expect(offresDesObjets(o.partie.etat(), HAMEAU, servants, [PLAN]), 'vendu une fois, vendu pour tous').toEqual([]);
     } finally { o.partie.fermer(); }
-  }, 60_000);
+  });
 });

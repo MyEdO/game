@@ -21,7 +21,7 @@ import { talentTestSLBonus } from './drDuPorteur.testkit';
 const RULE = 'magie-vdm-incantation';
 afterEach(() => resetRule(RULE));
 
-function withTalents(ids: { talentId: string; times: number }[]): Combatant {
+function withTalents(ids: { id: string; times: number }[]): Combatant {
   return combattantDeTest({
     id: 'h', label: 'H', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
@@ -50,7 +50,7 @@ describe('Concocter — variante « Règles d’incantation révisées » (VDM 7
   });
 
   it('MORSURE — le +DR de Talent (LDB 10 l.19) change de Compétence avec la règle', () => {
-    const c = withTalents([{ talentId: 'concocter', times: 1 }]);
+    const c = withTalents([{ id: 'concocter', times: 1 }]);
     // OFF : le Talent bonifie Savoir (Apothicaire), pas Métier.
     expect(talentTestSLBonus(c, { skill: { id: 'savoir', spec: 'apothicaire' } })).toBe(1);
     expect(talentTestSLBonus(c, { skill: { id: 'metier', spec: 'apothicaire' } })).toBe(0);
@@ -63,7 +63,7 @@ describe('Concocter — variante « Règles d’incantation révisées » (VDM 7
   });
 
   it('le +DR suit le nombre d’acquisitions sous la règle (×2 → +2 DR)', () => {
-    const c = withTalents([{ talentId: 'concocter', times: 2 }]);
+    const c = withTalents([{ id: 'concocter', times: 2 }]);
     setRule(RULE, true);
     expect(talentTestSLBonus(c, { skill: { id: 'metier', spec: 'alchimiste' } })).toBe(2);
   });
@@ -120,7 +120,7 @@ describe('Empreint de (Vent) — 8 Talents, un par Vent (VDM 83 l.102-127)', () 
 
   it('MORSURE — chaque Compétence désignée par la ligne « Tests » reçoit le +DR de Talent (LDB 10 l.19)', () => {
     for (const { id, matches } of WINDS) {
-      const c = withTalents([{ talentId: id, times: 1 }]);
+      const c = withTalents([{ id: id, times: 1 }]);
       for (const m of matches) expect(talentTestSLBonus(c, { skill: m.skill }), `${id}/${m.skill.id}(${m.skill.spec ?? ''})`).toBe(1);
       expect(talentTestSLBonus(c, { skill: { id: 'natation' } }), id).toBe(0);
       // Une spec NON nommée par le livre ne reçoit rien (Ghur : Savoir (Bête), jamais tout Savoir).

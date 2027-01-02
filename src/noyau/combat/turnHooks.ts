@@ -113,7 +113,7 @@ export function oublierLeTour(get: Get, set: SetFn, id: string): void {
   const { battle } = get();
   const duTour = (c: Combatant): boolean => {
     if (!battle || c.id === id || battle.order.includes(c.id)) return c.id === id;
-    const coque = coqueDuSansTour(battle, c.id);
+    const coque = coqueDuSansTour(battle, c.id, get().catalogue);
     return !coque || !battle.order.includes(coque.id) || coque.id === id;
   };
   for (const c of battle?.combatants ?? []) if (c.infractionsConsenties && duTour(c)) retirerLesConsentements(get, set, c.id);
@@ -144,7 +144,7 @@ function tombeSurDesCadavresRecents(etat: ReturnType<Get>, c: Combatant): boolea
   const { battle, scene } = etat;
   const cat = catalogueDu(etat);
   if (!battle || isOutOfAction(c, cat) || !regle('combat-cadavre-recent', cat)) return false;
-  const corps = combatGeomOf(battle, c);
+  const corps = combatGeomOf(battle, c, cat);
   const connus = new Set([...(c.cadavresRencontres ?? []), ...(c.misHorsDeCombat ?? [])]);
   const neufs = battle.combatants.filter((x) => x.dead && !connus.has(x.id) && auContact(scene, corps, x, cat));
   if (!neufs.length) return false;
@@ -340,7 +340,7 @@ export function ouvrirLesReperages(get: Get, set: SetFn, c: Combatant): void {
     if (step) jouerLaSequence(get, set, { title: t('turn.reperage'), icon: step.icon, purpose: 'combat', steps: [step] });
   };
   for (const cible of battle.combatants) if (!isOutOfAction(cible, catalogueDu(get()))) ouvrir(etapeDeReperage(get, c, cible));
-  const noircis = new Set(zonesEnJeu({ battle }).flatMap((z) => (z.lumiere === 'tenebres' && z.casterId && tenebresAPercer(c, z.casterId, catalogueDu(get())) ? [z.casterId] : [])));
+  const noircis = new Set(zonesEnJeu({ battle }, get().catalogue).flatMap((z) => (z.lumiere === 'tenebres' && z.casterId && tenebresAPercer(c, z.casterId, catalogueDu(get())) ? [z.casterId] : [])));
   for (const lanceur of battle.combatants) if (noircis.has(lanceur.id)) ouvrir(etapeDesTenebres(get, c, lanceur));
 }
 

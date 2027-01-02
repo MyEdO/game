@@ -124,6 +124,7 @@ import { agressionDe, enfreint } from './infraction';
 import type { Classement, Evaluation, MomentDeLIA, ValeurDuGeste, Plateau } from './noteDeLIA';
 import { CALME, siens, unDesSiensAgit, gainDUnPas, sansLArme, plateauDe, armeDeMelee, chanceDuSien, gainDuClone, sansElan } from './plateauDeLIA';
 import { intimider, dresser, influencerLesAnimaux, charmer, ordonner } from './influenceDeLIA';
+import { catalogueDu } from '../engine/catalogueDu';
 
 
 /** Le geste retenu : sa clé (`TourEnCours.gestesJoues`), ce qu'il prend, son jeu par les verbes du joueur. */
@@ -133,7 +134,7 @@ export interface GesteRetenu { cle: string; actionId: string; economie: Offre['e
 const opsAuDeclencheur = (x: Plateau, trigger: EffectTrigger): GameOp[] =>
   effectSourcesOf(x.moi, objetDuNarratif(x.s.campaignNarratif, x.cat), undefined, x.cat, trigger).flatMap(({ effects }) => effects.flatMap((e) => spellEffectOps(e.flow)));
 /** `c`, l'élan qu'il peut dépenser en main, celui de la réserve de son camp compris. LDB 14 l.213 ; AA 86 l.17 */
-const deSaReserve = (x: Plateau, c: Combatant): Combatant => { const porteur = structuredClone(c); poserLElan(porteur, spendableAdvantage(x.battle, c)); return porteur; };
+const deSaReserve = (x: Plateau, c: Combatant): Combatant => { const porteur = structuredClone(c); poserLElan(porteur, spendableAdvantage(x.battle, c, x.cat)); return porteur; };
 
 // ── La Frénésie et la manœuvre sur soi gratuite ───────────────────────────────────────────────────────────────
 
@@ -159,7 +160,7 @@ const entrerEnFrenesie: ValeurDuGeste = (x) => {
   const frenetique: Combatant = { ...x.moi, psychState: [...(x.moi.psychState ?? []), { type: PSY.frenesie }] };
   const furieux = frappeDeLaFrenesie(x, frenetique, true);
   if (!furieux) return [];
-  const chance = chancesDuJet(x.s, { ...jetDeLEtape(etape), teste: etape.teste }, cibleDe(etape));
+  const chance = chancesDuJet(x.s, { ...jetDeLEtape(etape, catalogueDu(x.s)), teste: etape.teste }, cibleDe(etape));
   const frappe = frappeDeLAction(x.get, x.battle, x.input, x.decision.action);
   const approche = x.coup(x.moi, furieux.cible);
   // La décision frappe : frappe contre frappe. Elle approche : approche contre approche, le Test raté laissant la marche.
@@ -180,7 +181,7 @@ const manoeuvrerSurSoi: ValeurDuGeste = (x, { args }) => {
   const def = selfManeuversOf(moi, cat).find((m) => m.id === args.maneuverId);
   if (!def || !input.manoeuvresSurSoiOffertes.includes(def.id) || gratuitesRestantes(moi, { def }, cat) <= 0) return [];
   if (maneuverEffects(def).some((e) => flowPorteUneOp(e.flow, (o) => o.op === 'avancerLaCoque'))) return [{ valeur: Number.EPSILON, urgent: true }];
-  const reste = x.ops.elan - garanti(avantageDebite(battle, moi, def), def.id, 'prix de la manœuvre offerte');
+  const reste = x.ops.elan - garanti(avantageDebite(battle, moi, def, cat), def.id, 'prix de la manœuvre offerte');
   const restant: EnemyTurnInput = def.movement ? { ...input, movement: 0 } : input;
   let frappe = 0;
   let frenetique = false;
@@ -379,7 +380,7 @@ const battre: ValeurDuGeste = (x) => {
   const arme = armeDeMelee(x.moi);
   if (!arme) return [];
   const retire = battementRemoval(drsMedians(x.cat).drDOption, x.cat);
-  return battementFoes(x.moi, x.battle, x.cat).filter((c) => spendableAdvantage(x.battle, c) > 0).map((c) => ({
+  return battementFoes(x.moi, x.battle, x.cat).filter((c) => spendableAdvantage(x.battle, c, x.cat) > 0).map((c) => ({
     cible: c, geste: { verbe: 'faireUnBattement', args: [c.id] },
     valeur: hitProbability(x.moi, c, arme, { kind: 'melee' }, x.cat) * -gainDuClone(x, deSaReserve(x, c), HORIZON_DE_BENEFICE, sansElan(retire)),
   }));
@@ -399,7 +400,7 @@ const distraire: ValeurDuGeste = (x) => {
   const skill = meilleurTestDuDistraire(x.moi, x.cat);
   if (!skill) return [];
   const aPortee = (c: Combatant): boolean => distraireDe(x.moi, x.cat)?.range !== undefined || auContact(x.s.scene, x.moi, c, x.cat);
-  return distraireFoes(x.s.scene, x.moi, x.battle, x.cat).filter((c) => !estDistrait(c) && spendableAdvantage(x.battle, c) > 0 && aPortee(c)).map((c) => ({
+  return distraireFoes(x.s.scene, x.moi, x.battle, x.cat).filter((c) => !estDistrait(c) && spendableAdvantage(x.battle, c, x.cat) > 0 && aPortee(c)).map((c) => ({
     cible: c, geste: { verbe: 'tenterDeDistraire', args: [c.id] },
     valeur: chanceDeLOppose(testValue(x.moi, { skill }, undefined, x.cat), testValue(c, CALME, undefined, x.cat)) * -gainDuClone(x, c, 1, sansElan(elanDe(c))),
   }));

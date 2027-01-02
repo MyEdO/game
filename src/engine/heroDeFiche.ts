@@ -144,7 +144,7 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
   // Maxi (LDB 10 l.17) les relit par `caracDeProfil`.
   const characteristics = { ...fiche.initiales };
   for (const k of CHAR_KEYS) characteristics[k] += fiche.charAdvances[k] ?? 0;
-  const { caracteristiques: apports } = apportsDesTalents(fiche.talents.map((t) => ({ talentId: t.id, times: t.times })), cat);
+  const { caracteristiques: apports } = apportsDesTalents(fiche.talents.map((t) => ({ id: t.id, times: t.times })), cat);
   for (const k of CHAR_KEYS) if (!sansCaracteristique({ species: fiche.speciesId }, k, cat)) characteristics[k] -= apports[k] ?? 0;
   const porteur: PorteurDeTalents = { characteristics, species: fiche.speciesId, talents: [] };
   const charModEnTete = [...fiche.talents].sort((a, b) => Number(talentCharBonusById(b.id, cat) !== null) - Number(talentCharBonusById(a.id, cat) !== null));
@@ -156,7 +156,7 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
       acquerirTalent(porteur, t, cat);
     }
   }
-  return { characteristics, prises, talents: [...(porteur.talents ?? [])].sort((a, b) => rang(a.talentId, a.spec) - rang(b.talentId, b.spec)) };
+  return { characteristics, prises, talents: [...(porteur.talents ?? [])].sort((a, b) => rang(a.id, a.spec) - rang(b.id, b.spec)) };
 }
 
 /** La faute qui refuse la fiche `fiche` sous `cat` (`acquisDeLaFiche`), `undefined` si `heroDeFiche` l'assemble. */

@@ -228,7 +228,7 @@ export function effectSourcesOf(
   // d'un Trait paramètrent les siens — MÊME `withArg`, mêmes gabarits, aucune voie parallèle.
   out.push(...sourcesDesDons(donsDeLArme, weapon?.uid));
   // Un Talent pris sous plusieurs spécialisations ne déclenche ses effets qu'une fois, à son niveau total. HEPG 29 l.11
-  for (const id of new Set(effectiveTalents(actor, cat).map((t) => t.talentId))) { const d = entreeDe('talents', id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'talent', id }), cap: niveauDuTalent(actor, id, cat), key: id, label: d.label ?? id }); }
+  for (const id of new Set(effectiveTalents(actor, cat).map((t) => t.id))) { const d = entreeDe('talents', id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'talent', id }), cap: niveauDuTalent(actor, id, cat), key: id, label: d.label ?? id }); }
   // Symptômes ACTIFS, de maladie ou octroyés (Crampes abdominales `onOwnTestFailed`, MSRC 53-56) — insérés APRÈS les
   // Talents et AVANT les États : ils composent comme un Trait/passif du CORPS (source NON-statut, sans
   // `stacks`), donc dispatchés par la voie `effectsOf`/`applyTriggeredEffects` (≠ pool à pions des États).
@@ -521,7 +521,7 @@ function ceuxDeLAire(get: Get, actor: Combatant, on: Extract<EffectTargeting, { 
     (c) => (c.id === inclus || (c.id !== center.id && c.id !== actor.id)) && !isOutOfAction(c, cat) && !bordQuiSepare(presents, center.id !== actor.id && isVehicle(center) ? undefined : center, c, cat)
       && (inner === undefined || dist(c) > inner)
       && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster: actor, centreDeZone: center.pos, catalogue: cat }, faitsDuLieu(get)), cat)),
-    (_ctr, c) => dist(c));
+    (_ctr, c) => dist(c), cat);
   if (!on.auHasard || candidats.length < 2) return { cibles: acteurs(candidats) };
   return {
     demande: { cle: cleDeLaCible, spec: { n: 1, sides: candidats.length }, libelle: tr('eff.ciblage.cible', { label, candidats: candidats.map((c, i) => `${i + 1} ${nomDe(c)}`).join(', ') }) },

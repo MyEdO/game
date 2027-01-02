@@ -8,18 +8,9 @@ import { type Id, type RefASpecialisation } from './schemas/grammaire/ref';
 import * as objetsSousCatalogue from './schemas/catalogue/objets';
 import type { Somme, TrappingRef } from './schemas/grammaire/reference';
 import type { IdsParEspace } from './schemas/_ids.generated';
-// Types de la SCÈNE, en TYPE seul (aucun cycle runtime) : les semences d'une scène neuve portent
-// EXACTEMENT les types des champs qu'elles alimentent — les redéclarer ici en ferait une seconde vérité.
-import type { EffectSource } from '../engine/types';
 import { type Catalogue } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import {
-  derivedStake as enjeuDeriveSousCatalogue,
-  stakeRef as enjeuSousCatalogue,
-  type CatalogStake,
-  type DerivedStake,
-  type GenreDEnjeu,
-} from './schemas/catalogue/enjeuDeCascade';
+import type { GenreDEnjeu } from './schemas/catalogue/enjeuDeCascade';
 import {
   advancementLabel as advancementLabelSousCatalogue,
   libelleDeLaCible as libelleDeLaCibleSousCatalogue,
@@ -27,12 +18,9 @@ import {
   type AdvancementRef,
   type TestDeclare,
 } from './schemas/catalogue/libelles';
-import {
-  type StakeDataset,
-} from './schemas/catalogue/enjeux';
 import type * as stakesDef from './schemas/defs/regles/stakes';
 import type * as activitiesDef from './schemas/defs/regles/activities';
-import { datasetDe, type DatasetDe, type EntreeDe } from './schemas/datasets';
+import { datasetDe, type DatasetDe } from './schemas/datasets';
 import type * as tableauDesRacesAleatoires from './schemas/defs/personnages/especes-aleatoires';
 import type * as tableauDeLaNatureDeMutation from './schemas/defs/sante/mutation-nature';
 import especesAleatoiresJson from './especes-aleatoires.json';
@@ -89,7 +77,6 @@ export {
   etats,
   factions,
   findTeinteById,
-  findTraitById,
   gabarits,
   gardeRobe,
   generateurs,
@@ -231,7 +218,6 @@ export const STAKES = datasetDe<typeof stakesDef>(stakesJson);
 export type NightStakeId = GenreDEnjeu<'nuit'>;
 export type VoyageStakeId = GenreDEnjeu<'voyage'>;
 export type FlowStakeId = GenreDEnjeu<'flux'>;
-export type CombatStakeId = GenreDEnjeu<'combat'>;
 
 /** ENJEU d'une ACTIVITÉ (#1117 L3) — porté par l'ENTITÉ elle-même (`activities.json`), pas par un
  *  fichier d'enjeux tiers : une Activité EST déjà une entrée Codex éditable qui porte sa règle en
@@ -242,69 +228,11 @@ export const ACTIVITIES = datasetDe<typeof activitiesDef>(activitiesStakeJson);
  *  offert au joueur, avec son identité STABLE, son affichage, sa règle Codex, son coût et les IDS
  *  de code qui l'exécutent. Le CODE derrière ces ids vit dans `src/noyau/actionRegistry.ts` —
  *  `src/data` n'en dépend jamais. */
-export type ActionDef = EntreeDe<typeof actionsDef>;
 export const ACTIONS = datasetDe<typeof actionsDef>(actionsJson);
 /** Id d'une action du registre : l'union GÉNÉRÉE des ids de `actions.json` (`scripts/gen-espaces.mts`). */
 export type ActionId = IdsParEspace['actions.json'];
-/** Action par id STABLE (jamais par libellé). */
-export const findActionById = (id: string): ActionDef | undefined => ACTIONS.find((a) => a.id === id);
 
-/** RÉFÉRENCE d'enjeu vers un DATASET, forme du MOTEUR : la clé de la donnée + les valeurs CALCULÉES par le flux
- *  pour ses trous. Un document n'en écrit que la clé (`catalogStakeSchema`, `grammaire/mecanique/tests.ts`). Seule
- *  forme ouverte au MOTEUR — un littéral de texte au call-site n'y compile pas (arbitrage Z5 appliqué à la zone
- *  d'enjeu), les producteurs passent par la porte fail-closed `stakeRef`, sous ses signatures typées par famille
- *  (`combatStakeRef`, `flowStakeRef`, `nightStakeRef`, `voyageStakeRef`, `activityStakeRef`). */
-export type { CatalogStake, DerivedStake, StakeRef } from './schemas/catalogue/enjeuDeCascade';
-
-/** RÉFÉRENCE d'enjeu — l'UNIQUE constructeur : la clé se valide À LA CONSTRUCTION (fail-closed au plus
- *  tôt : une étape qui LANCE et dont l'enjeu n'existe pas ne se construit pas). `entryId` = l'ENTRÉE
- *  JOUÉE quand l'étape en nomme une (le symptôme, la maladie contractée, la manœuvre subie, la chanson
- *  chantée) : le renvoi descend alors à SA fiche ; un id inconnu replie sur le foyer de la clé (déclaré,
- *  jamais silencieux). `entryCategory` = la catégorie FOURNIE par le producteur, pour les clés dont le
- *  dataset ne peut pas la déclarer (`entryFromSource` : l'entité source d'un effet peut être de
- *  n'importe quelle nature). */
-function stakeRef<D extends StakeDataset>(
-  dataset: D,
-  kind: GenreDEnjeu<D>,
-  opts?: { entryId?: string; entryCategory?: string; values?: Record<string, string | number> },
-): CatalogStake & { key: { dataset: D } } {
-  return enjeuSousCatalogue(dataset, kind, opts, catalogueDuProcessus());
-}
-
-/** Enjeu d'une étape de cascade de COMBAT (#1117 L2, `stakeRef`) : `entryId`/`entryCategory` viennent du
- *  `meta` de l'étape ou de la source de l'effet. */
-export function combatStakeRef(
-  id: CombatStakeId,
-  opts?: { entryId?: string; entryCategory?: string; values?: Record<string, string | number> },
-): CatalogStake {
-  return stakeRef('combat', id, opts);
-}
-
-/** Enjeu d'une ACTIVITÉ (#1117 L3, `stakeRef`) : le renvoi vise le foyer déclaré, à défaut la fiche
- *  Codex de l'Activité elle-même. */
-export function activityStakeRef(activityId: string): CatalogStake {
-  return stakeRef('activite', activityId);
-}
-
-/** Enjeu d'une MODALE MONO (#1117 L1b, `stakeRef`) : le TYPE ferme l'id (`FlowStakeId`, généré) en
- *  PREMIER rideau, le throw est le second. `entryId` = la chanson chantée, le type de Test d'équipage.
- *  Sans `values`, l'enjeu a la forme qu'un document saisit (`catalogStakeSchema`) : un Effet en pose un
- *  par défaut sans recopier sa clé. */
-export function flowStakeRef(id: FlowStakeId, opts?: { entryId?: string }): CatalogStake & { key: { dataset: 'flux' }; values?: never };
-export function flowStakeRef(id: FlowStakeId, opts: { entryId?: string; values: Record<string, string | number> }): CatalogStake;
-export function flowStakeRef(
-  id: FlowStakeId,
-  opts?: { entryId?: string; values?: Record<string, string | number> },
-): CatalogStake & { key: { dataset: 'flux' } } {
-  return stakeRef('flux', id, opts);
-}
-
-/** PORTE de l'enjeu DÉRIVÉ du porteur (#1262 V2 L6d) — la troisième provenance, à côté du dataset
- *  (`combatStakeRef`…) et du document (`AuthoredStake`). Seuls les IDS entrent dans la référence. */
-export function derivedStake(from: EffectSource): DerivedStake {
-  return enjeuDeriveSousCatalogue(from, catalogueDuProcessus());
-}
-
+export type { StakeRef } from './schemas/catalogue/enjeuDeCascade';
 export type { TrappingData, TrappingTypeId } from './schemas/trappings.types';
 export type { ItemCapabilities } from './schemas/grammaire/valeurs/armes';
 
@@ -341,7 +269,6 @@ export type { SkillRefDesignee } from './schemas/defs-scenes/communs';
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
 export type { Somme, TrappingRef };
 
-export { dataLabel } from './schemas/dataLabel';
 export { type AdvancementRef } from './schemas/catalogue/libelles';
 /** Le nom que montre l'affichage pour la cible `ref` (`libelles.ts`), sous le catalogue du processus. */
 export const libelleDeLaCible = (ref: Parameters<typeof libelleDeLaCibleSousCatalogue>[0]): PlayerText => libelleDeLaCibleSousCatalogue(ref, catalogueDuProcessus());

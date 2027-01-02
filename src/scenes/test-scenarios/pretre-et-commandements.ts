@@ -34,20 +34,20 @@ interface Pretre { id: string; label: string; dieu: string; sexe: 'F' | 'M'; mot
 
 /** Le prêtre `p`, bâti sur le héros prêtre de scénario : son dieu, ses Prières, ses objets tenus puis ceux du paquetage. */
 function pretre(idNeuf: FabriqueDId, cat: Catalogue, p: Pretre): Combatant {
-  const h = herosDeScenario(idNeuf, 'pretre');
+  const h = herosDeScenario(idNeuf, 'pretre', cat);
   h.id = p.id;
   h.label = p.label;
   h.motivation = p.motivation;
   h.appearance = { ...h.appearance!, sex: p.sexe };
   h.careerSlotChoices = {};
-  h.talents = h.talents.filter((t) => t.talentId !== 'beni');
+  h.talents = h.talents.filter((t) => t.id !== 'beni');
   h.spells = [];
   addTalents(h, [{ id: 'beni', spec: p.dieu }, ...(p.invocation ? [{ id: 'invocation', spec: p.dieu }] : [])], cat);
   h.spells = [...p.spells];
   setChars(h, { 'capacite-de-combat': 60, force: 45, initiative: 60, sociabilite: 50 });
   boostSkill(h, { id: 'priere' }, 'sociabilite', 25, cat);
   boostSkill(h, { id: 'corps-a-corps', spec: 'base' }, 'capacite-de-combat', 20, cat);
-  const objet = (id: string, equipped: boolean) => ({ ...itemFromTrappingById(id, idNeuf, undefined, contexteDeNaissanceDObjet(h), cat)!, equipped });
+  const objet = (id: string, equipped: boolean) => ({ ...itemFromTrappingById(id, idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat)!, equipped });
   poserLInventaire(h, [...p.tenus.map((id) => objet(id, true)), ...(p.aupaquetage ?? []).map((id) => objet(id, false))]);
   h.loadouts = undefined;
   h.activeLoadoutId = undefined;

@@ -31,8 +31,8 @@ export function postesPretsAFaireFeu(ship: Combatant, cat: Catalogue = catalogue
 
 /** Pièces prêtes à faire feu (`postesPretsAFaireFeu`) montées sur le bord `side` : « le bord qui peut lâcher
  *  une bordée ». PUR. */
-export function bearingPostes(ship: Combatant, side: FireArc): ShipPoste[] {
-  return postesPretsAFaireFeu(ship).filter((p) => p.side === side);
+export function bearingPostes(ship: Combatant, side: FireArc, cat: Catalogue = catalogueDuProcessus()): ShipPoste[] {
+  return postesPretsAFaireFeu(ship, cat).filter((p) => p.side === side);
 }
 
 /** Les pièces de `postes` que l'équipage de `ship`, `abstrait` compris, sert dans la rencontre `battle` (`piecesServies`). MDG 72 l.34 */

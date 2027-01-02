@@ -23,7 +23,7 @@ import { projeter } from './projection';
 import { fixtureText } from '../i18n/fixtureText';
 
 const ENTREPONT = { x: 7, y: 2, z: 1 };
-const TALENT = [{ talentId: 'combattant-en-espace-clos', times: 1 }];
+const TALENT = [{ id: 'combattant-en-espace-clos', times: 1 }];
 
 /** Le héros à la hallebarde dans l'entrepont, un adversaire au contact. */
 function abord(cat: Catalogue, talents: Combatant['talents']) {

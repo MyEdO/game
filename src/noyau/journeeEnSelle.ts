@@ -212,7 +212,7 @@ export const TABLES = {
       pousseSi(insert, monoStep({
         id: `${step.id}-chute`, kind: 'rythmeEnSelleChute', icon: 'voyage/en-selle', label: t('step.resterEnSelle'),
         actor: cavalier, difficulty,
-        ligne: { test, ciel: meteoDuLieu(get()).subi, surLaCible: malus.mods, surLeDR: malus.modsDR, ...(peutTenter(cavalier, test, cat) ? {} : { refus: refusNePeutTenter(cavalier, test) }) },
+        ligne: { test, ciel: meteoDuLieu(get()).subi, surLaCible: malus.mods, surLeDR: malus.modsDR, ...(peutTenter(cavalier, test, cat) ? {} : { refus: refusNePeutTenter(cavalier, test, cat) }) },
         stake: stakeRef('voyage', 'route-chute-de-selle', undefined, cat),
         meta: { beteLiee: uid, hours, chuteMetres: suites.riderTest.fallM },
       }, cat));

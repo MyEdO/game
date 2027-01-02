@@ -69,7 +69,7 @@ function bataille(...combatants: Combatant[]): void {
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
   });
 }
-const heros = (p: Partial<Combatant> = {}) => combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], ...p });
+const heros = (p: Partial<Combatant> = {}) => combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: [{ id: TALENT, times: 1 }] as Combatant['talents'], ...p });
 
 const etape = (kind: string) => banc.getState().pendingCascade?.participants.find((s) => s.kind === kind);
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
@@ -159,7 +159,7 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
   });
 
   it('l’IA bat le fer par le verbe du joueur : l’Avantage du héros armé chute (LDB 10 l.103)', () => {
-    const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'] });
+    const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 2, y: 2 }, talents: [{ id: TALENT, times: 1 }] as Combatant['talents'] });
     const H = combattant({ id: 'h', pos: { x: 3, y: 2 }, advantage: elanFixe(3) });
     H.characteristics = { ...H.characteristics, force: 80 };
     bataille(E, H);

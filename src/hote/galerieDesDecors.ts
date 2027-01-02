@@ -45,14 +45,14 @@ type WallSeg = NonNullable<Scene['walls']>[number];
 type Piece = keyof typeof NOM_DE_LA_PIECE;
 
 /** Une scène vide de `w`×`h` cases au terrain de la semence, en intérieur pour qu'aucune heure ne l'assombrisse. */
-const scene = (id: string, w: number, h: number): Scene => ({ ...emptyScene(`galerie-${id}`, w, h), ambiance: 'interieur' });
+const scene = (id: string, w: number, h: number, cat: Catalogue = catalogueDuProcessus()): Scene => ({ ...emptyScene(`galerie-${id}`, w, h, cat), ambiance: 'interieur' });
 
 /** Le décor `prop` au milieu d'une scène carrée qui contient son emprise (`facesDuDecor`) et une case autour, tourné
  *  vers `cap`, sous le catalogue `cat`. */
 function plateauDuDecor(prop: EntreeDuDataset<'props'>, cap: 'S' | 'E', cat: Catalogue): TerrainEnVue {
-  const portee = Math.max(0.5, ...(facesDuDecor(prop.id, { ancre: { x: 0, y: 0 }, facing: cap, baseHeightM: 0 }, 2) ?? []).flatMap((f) => f.poly.flatMap((q) => [Math.abs(q.x), Math.abs(q.y)])));
+  const portee = Math.max(0.5, ...(facesDuDecor(prop.id, { ancre: { x: 0, y: 0 }, facing: cap, baseHeightM: 0 }, 2, cat) ?? []).flatMap((f) => f.poly.flatMap((q) => [Math.abs(q.x), Math.abs(q.y)])));
   const milieu = Math.ceil(portee - 0.5) + 1;
-  const s = scene(`${prop.id}-${cap}`, 2 * milieu + 1, 2 * milieu + 1);
+  const s = scene(`${prop.id}-${cap}`, 2 * milieu + 1, 2 * milieu + 1, cat);
   return terrainDeLaScene({ ...s, entities: [{ id: prop.id, kind: 'prop', decor: { id: prop.id }, pos: { x: milieu, y: milieu }, facing: cap } as Scene['entities'][number]] }, cat);
 }
 
@@ -80,7 +80,7 @@ function plateauDeLaPiece(a: Apparence, piece: Piece, largeur: number, structure
   const n = largeur + 2;
   const walls = Array.from({ length: n }, (_, i) => (i === 0 || i === n - 1 ? bord : milieu))
     .flatMap((genre, i): WallSeg[] => [{ x: i + 1, y: 1, side: 'N', ...genre }, { x: 0, y: i + 1, side: 'E', ...genre }]);
-  let s: Scene = { ...scene(`${a.id}-${piece}-${largeur}`, n + 1, n + 1), walls };
+  let s: Scene = { ...scene(`${a.id}-${piece}-${largeur}`, n + 1, n + 1, cat), walls };
   for (const seg of walls.filter((w) => porteAuteur(w) || w.structure)) {
     s = piece === 'breche' ? setStructureDown(s, seg.x, seg.y, seg.side, 0, true) : setDoorOpen(s, seg.x, seg.y, seg.side, 0, piece === 'porte-ouverte');
   }
@@ -89,7 +89,7 @@ function plateauDeLaPiece(a: Apparence, piece: Piece, largeur: number, structure
 
 /** Le terrain `t` en plaque de 3×3 cases au milieu d'une scène de 5×5 cases, sous le catalogue `cat`. */
 function plateauDuTerrain(t: EntreeDuDataset<'terrains'>, cat: Catalogue): TerrainEnVue {
-  const s = scene(t.id, 5, 5);
+  const s = scene(t.id, 5, 5, cat);
   const tiles = s.layers[0].tiles.map((sol, i) => (i % 5 >= 1 && i % 5 <= 3 && i >= 5 && i < 20 ? t.id : sol));
   return terrainDeLaScene({ ...s, layers: [{ ...s.layers[0], tiles }] }, cat);
 }
@@ -99,7 +99,7 @@ function plateauDuTerrain(t: EntreeDuDataset<'terrains'>, cat: Catalogue): Terra
  *  qu'elle pose, sinon tel qu'en jeu. */
 function plateauDuNavire(id: string, w: number, h: number, cap: 'S' | 'N', gabarit: boolean, cat: Catalogue): TerrainEnVue {
   const n = Math.max(w, h) + 4;
-  const s = scene(`${id}-${cap}`, n, n);
+  const s = scene(`${id}-${cap}`, n, n, cat);
   const terrain = terrainDeLaScene(sceneEnJeu({ ...s, entities: [{ id, kind: 'personnage', vehicule: { id }, pos: { x: Math.floor(n / 2) - 1, y: Math.floor(n / 2) - 1 }, facing: cap } as Scene['entities'][number]] }, cat), cat);
   return gabarit ? { ...terrain, coques: [], cases: terrain.cases.map((c) => c && { ...c, piedM: 0 }) } : terrain;
 }
@@ -108,13 +108,13 @@ function plateauDuNavire(id: string, w: number, h: number, cap: 'S' | 'N', gabar
  *  `cap` au milieu d'une scène qui contient son empreinte et une case autour : son dessin posé comme une coque terrestre
  *  (`TerrainEnVue.coques`), au sol, sous le centre de son empreinte ; sous le catalogue `cat`. */
 function plateauDuCorps(fiche: EntreeDuDataset<'vehicles' | 'siegeEngines'>, empreinte: number, cap: 'S' | 'E' | 'N' | 'O', cat: Catalogue): TerrainEnVue {
-  const terrain = terrainDeLaScene(scene(`${fiche.id}-${cap}`, empreinte + 2, empreinte + 2), cat);
+  const terrain = terrainDeLaScene(scene(`${fiche.id}-${cap}`, empreinte + 2, empreinte + 2, cat), cat);
   const centre = 1 + (empreinte - 1) / 2;
   return { ...terrain, coques: [{ id: fiche.id, centre: [centre, centre], hM: 0, fond: [1, 1], dessin: vueAuCap(fiche.vues, cap)! }], parLeMonde: [fiche.id] };
 }
 
 /** Les sections de la galerie. */
-export function sectionsDesDecors(cat = catalogueDuProcessus()): SectionDesDecors[] {
+export function sectionsDesDecors(cat: Catalogue = catalogueDuProcessus()): SectionDesDecors[] {
   const props = collectionDuCatalogue('props', cat);
   const structure = collectionDuCatalogue('structures', cat)[0].id;
   const decors = props.map((p): VignetteDeLaGalerie => ({ id: p.id, libelle: p.label, plateaux: [plateauDuDecor(p, 'S', cat), plateauDuDecor(p, 'E', cat)], sansDessin: !p.svg }));

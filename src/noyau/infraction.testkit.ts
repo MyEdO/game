@@ -36,7 +36,7 @@ export const combattant = (p: Partial<Combatant> & { id: string }): Combatant =>
 }) as Combatant;
 /** Ce que porte `h` : la foi de `dieu`, qui l'avertit, ou la garde de Conscience de `dieu`, qui le teste. */
 export type Tenu = 'pretre' | 'garde';
-export const talent = (talentId: string, spec?: string) => ({ talentId, ...(spec ? { spec } : {}), times: 1 });
+export const talent = (talentId: string, spec?: string) => ({ id: talentId, ...(spec ? { spec } : {}), times: 1 });
 export function tenuPar(dieu: string, tenu: Tenu, p: Partial<Combatant> = {}): Combatant {
   const { flow } = garde();
   return combattant({

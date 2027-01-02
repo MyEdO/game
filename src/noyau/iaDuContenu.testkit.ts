@@ -108,7 +108,7 @@ function valeursDuChamp(noeud: unknown, cle: string): unknown[] {
 function talentsDeLanceur(cat: Catalogue): { talent: Combatant['talents'][number]; ouvre: CasterTalent[] }[] {
   const specs = [undefined, ...collectionDuCatalogue('domains', cat).map((d) => d.id), ...collectionDuCatalogue('gods', cat).map((d) => d.id)];
   return collectionDuCatalogue('talents', cat).filter((t) => t.combat?.castingKind).flatMap((t) => specs.map((spec) => {
-    const talent = { talentId: t.id, times: 1, ...(spec ? { spec } : {}) };
+    const talent = { id: t.id, times: 1, ...(spec ? { spec } : {}) };
     return { talent, ouvre: casterTalents(combattantDeTest({ talents: [talent] }), cat) };
   }));
 }
@@ -271,7 +271,7 @@ function exigencesDuSort(sort: SpellData, ouvreurs: ReturnType<typeof talentsDeL
   const ouvreur = (duChaos ? ouvrent.find(({ talent }) => talent.spec === duChaos) : undefined) ?? ouvrent[0];
   const lus = (nature: 'group' | 'trait'): string[] => [...new Set(conditions.flatMap((c) => portesParLaCondition(c, nature)))];
   return {
-    talents: [...(ouvreur ? [ouvreur.talent] : []), ...(lecture ? [{ talentId: lecture.talent.id, times: 1 }] : [])],
+    talents: [...(ouvreur ? [ouvreur.talent] : []), ...(lecture ? [{ id: lecture.talent.id, times: 1 }] : [])],
     skills: lecture ? [{ ...lecture.skill, characteristic: 'dexterite', advances: 40 }] : [],
     outils: (outillage?.metiers ?? []).map((spec) => garanti(collectionDuCatalogue('trappings', cat).find((o) => sertLeMetier({ id: o.id }, outillage!.role, { id: 'metier', spec }, cat)), spec, 'outils du métier').id),
     formes: valeursDuChamp(sort.effects, 'requiresWeapon').flat() as string[],
@@ -645,7 +645,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
   const soins = objets.filter((o) => valeursDuChamp(o.consumable, 'op').includes('heal')).slice(0, 3).map((o) => o.id);
   const ouvreurs = new Set(collectionDuCatalogue('actions', cat).filter((a) => valeursDuChamp(a, 'type').includes('talent')).flatMap((a) => valeursDuChamp(a, 'id')));
   /** Les Talents qui servent un geste : ceux du combat, hors l'incantation, et ceux qui ouvrent une action. */
-  const talents = collectionDuCatalogue('talents', cat).filter((t) => (t.combat ? !t.combat.castingKind : ouvreurs.has(t.id))).map((t) => ({ talentId: t.id, times: 1 }));
+  const talents = collectionDuCatalogue('talents', cat).filter((t) => (t.combat ? !t.combat.castingKind : ouvreurs.has(t.id))).map((t) => ({ id: t.id, times: 1 }));
   /** La première arme de mêlée du catalogue à la Qualité `qualite`. */
   const arsenalDe = (qualite: string): string => garanti(objets.find((o) => o.categorie === 'melee' && o.qualities?.some((q) => q.id === qualite)), qualite, 'arme').id;
   const equiper = (c: Combatant, ids: readonly (string | undefined)[], loadout?: { main: string; secondaire?: string }): Combatant => {
@@ -707,7 +707,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     return equiper(ordinaire({ talents: e.talents, skills: e.skills, spells: frappee ? [frappee.id] : [] }), e.outils);
   };
   const lisant = (c: Combatant): Combatant => {
-    c.talents = [...c.talents, { talentId: 'lire-ecrire', times: 1 }];
+    c.talents = [...c.talents, { id: 'lire-ecrire', times: 1 }];
     poserLInventaire(c, [...c.items!, { ...garanti(itemFromTrappingById('parchemin-de-sort', idsDeTest, undefined, undefined, cat), 'parchemin-de-sort', 'objet'), uid: 'parchemin', spec: garanti(projectiles.find((x) => x.target?.kind === 'count'), 'projectile', 'sort').id }]);
     return c;
   };
@@ -792,7 +792,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     // Un lieu, un objet ou un compagnon que le geste demande.
     aLEcurie: { combattants: () => [ordinaire(), { ...monture(), mountable: true, pos: { x: 3, y: 6 } }, adversaire(1, 10, 5)] },
     cavalierAuContact: { combattants: enSelleAuContact(ordinaire) },
-    cavalierEmerite: { combattants: enSelleAuContact(() => ordinaire({ talents: [{ talentId: 'cavalier-emerite', times: 1 }], skills: [{ id: 'chevaucher', characteristic: 'agilite', advances: 40 }] }), NERVEUX) },
+    cavalierEmerite: { combattants: enSelleAuContact(() => ordinaire({ talents: [{ id: 'cavalier-emerite', times: 1 }], skills: [{ id: 'chevaucher', characteristic: 'agilite', advances: 40 }] }), NERVEUX) },
     cavalierDesarme: { combattants: enSelleAuContact(() => { const c = ordinaire(); poserLInventaire(c, []); recomputeLoadout(c, cat); return c; }, NERVEUX) },
     auLoin: { combattants: () => [ordinaire(), adversaire(1, 28, 5)], scene: plaine(30) },
     // Un Mouvement dont la réussite franchit les 2 m. LDB 15 l.76
@@ -846,13 +846,13 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     },
     coudeACoude: {
       combattants: () => {
-        const talents = [{ talentId: 'coude-a-coude', times: 1 }];
+        const talents = [{ id: 'coude-a-coude', times: 1 }];
         const moi = ordinaire({ talents });
         poserLElan(moi, 5);
         return auContact(moi, adversaire(1, 4, 5), allie(3, 6, { talents }));
       },
     },
-    mageDeGuerre: { combattants: () => { const c = ordinaire({ spells: ['flechette'], talents: [{ talentId: 'mage-de-guerre', times: 1 }, ...talentsDeLanceur(cat).slice(0, 1).map(({ talent }) => talent)] }); poserLElan(c, 5); return auContact(c, adversaire(1, 4, 5)); } },
+    mageDeGuerre: { combattants: () => { const c = ordinaire({ spells: ['flechette'], talents: [{ id: 'mage-de-guerre', times: 1 }, ...talentsDeLanceur(cat).slice(0, 1).map(({ talent }) => talent)] }); poserLElan(c, 5); return auContact(c, adversaire(1, 4, 5)); } },
     boutoir: {
       combattants: () => {
         const c = armer(ordinaire({ characteristics: { ...PROFIL, force: 10, 'capacite-de-combat': 80 } }), perturbante);
@@ -872,7 +872,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     lameContreLame: {
       combattants: () => {
         const gauche = { characteristics: { ...PROFIL, 'capacite-de-combat': 50, agilite: 10 } };
-        const moi = ordinaire({ ...gauche, talents: [{ talentId: 'battement', times: 1 }, { talentId: 'desarmer', times: 1 }], skills: [] });
+        const moi = ordinaire({ ...gauche, talents: [{ id: 'battement', times: 1 }, { id: 'desarmer', times: 1 }], skills: [] });
         const foe = adversaire(1, 4, 5, gauche);
         const renforts = [[5, 5], [4, 4], [4, 6], [5, 4]].map(([x, y], n) => pion(`renfort-${n}`, 'ennemis', x, y, EPEE_SEULE));
         for (const sien of renforts) engage(sien, foe);
@@ -891,7 +891,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     navireABordee: { combattants: () => duel((navire) => { navire.pos = { x: 6, y: 3 }; banc.setState((s) => ({ facing: { ...s.facing, [navire.id]: 'E' } })); }) },
     navireChanteur: {
       combattants: () => duel((_, [chanteur]) => {
-        chanteur.talents = [...chanteur.talents, ...collectionDuCatalogue('seaShanties', cat).map(({ id }) => ({ talentId: 'chanson-de-marin', spec: id, times: 1 }))];
+        chanteur.talents = [...chanteur.talents, ...collectionDuCatalogue('seaShanties', cat).map(({ id }) => ({ id: 'chanson-de-marin', spec: id, times: 1 }))];
         chanteur.skills = [...chanteur.skills ?? [], { id: 'divertissement', spec: 'chant', characteristic: 'sociabilite', advances: 40 }];
       }),
     },
@@ -982,7 +982,7 @@ export function gestesOffertsNonServis(banc: Banc, sources: readonly SourceDeGes
     } });
   }));
   const parCeQuIlPorte = (id: string, porte: 'traits' | 'talents'): NonServie[] => chercher(coeur, 'gestesOfferts', id, `gestes/${porte}/${id}`, poses.map(({ situation, mise }) => (cherche) => releverLeTour(banc,
-    situation(SANS_EXIGENCE).map((c, i) => (i ? c : { ...c, ...(porte === 'traits' ? { traits: [...c.traits ?? [], { id }] } : { talents: [...c.talents, { talentId: id, times: 1 }] }) })), { ...mise, cherche })));
+    situation(SANS_EXIGENCE).map((c, i) => (i ? c : { ...c, ...(porte === 'traits' ? { traits: [...c.traits ?? [], { id }] } : { talents: [...c.talents, { id, times: 1 }] }) })), { ...mise, cherche })));
   return sources.flatMap((x) => ('sort' in x ? parLeSort(x.sort) : 'objet' in x ? parLObjet(x.objet) : parCeQuIlPorte(x.id, x.porte)));
 }
 

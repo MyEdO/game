@@ -125,7 +125,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const a = combatant({ id: 'A' });
     const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
-    const maitrise = [{ talentId: 'maitrise-du-combat', times: 1 }] as const;
+    const maitrise = [{ id: 'maitrise-du-combat', times: 1 }] as const;
     engage(allie, b);
     const get = mkGet([a, b, allie]);
 

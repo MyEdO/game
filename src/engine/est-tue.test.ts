@@ -39,7 +39,7 @@ describe.each([['ldb', LDB, true], ['aa', AA, true], ['crb', CRB, false]] as con
   });
 
   it('le figurant endormi à Blessures positives, et l’adversaire important Inconscient à 0, ne sont pas tués', () => {
-    const endormi = figurant(3), important = figurant(0, { important: true, talents: [{ talentId: 'protection', times: 1 }] });
+    const endormi = figurant(3), important = figurant(0, { important: true, talents: [{ id: 'protection', times: 1 }] });
     for (const c of [endormi, important]) poserLEtat(c, COND.inconscient, 1, cat, { auteur: null });
     expect([estTue(endormi, cat), isOutOfAction(important, cat), estTue(important, cat)]).toEqual([false, true, false]);
   });

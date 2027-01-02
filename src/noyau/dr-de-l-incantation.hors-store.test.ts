@@ -3,9 +3,10 @@
  * fois par jet, la même à dé égal sur chaque voie, dans l'estimation et dans la ligne annoncée, aux deux cœurs.
  * HEPG 16 l.42 ; LDB 17 l.68 ; CRB 024 l.58-63
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
-import { flowStakeRef } from '../data/index';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe } from '../engine/dice.testkit';
@@ -71,7 +72,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
         ...['feu', 'ombres'].map((spec) => ({ id: 'focalisation' as const, spec, characteristic: 'force-mentale' as const, advances: 30 })),
         { id: 'priere', characteristic: 'sociabilite', advances: 30 },
       ],
-      talents: [...domaines.map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 })), ...talents.map((talentId) => ({ talentId, times: 1 }))],
+      talents: [...domaines.map((spec) => ({ id: 'magie-des-arcanes', spec, times: 1 })), ...talents.map((talentId) => ({ id: talentId, times: 1 }))],
     } as never);
     c.resilience = 3; c.fate = 3; c.fortune = 3;
     return c;
@@ -208,7 +209,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
     const c = poser(mage(['malus-du-feu', 'malus-hors-incantation']));
     banc.setState({ battle: null } as never);
     const etape = garanti(monoStep({
-      id: 'guet', kind: 'fouilleDuSite', actor: c, label: 'guet', rollLabel: 'guet', difficulty: 'intermediaire', stake: flowStakeRef('site-decouverte'),
+      id: 'guet', kind: 'fouilleDuSite', actor: c, label: 'guet', rollLabel: 'guet', difficulty: 'intermediaire', stake: stakeRef('flux', 'site-decouverte', undefined, catalogueDuProcessus()),
       ligne: { test: { characteristic: 'endurance' } },
     } as never, cat), 'guet', 'étape');
     openSequence(banc.getState, banc.setState, { title: 'guet', purpose: 'test', steps: [etape] } as never);
@@ -226,7 +227,7 @@ it('l’inversion garde le DR du porteur (cœur 4e)', () => {
     const c = combattantDeTest({
       id: 'A', camp: 'groupe', wounds: blessuresDeBase(30), advantage: elanFixe(0), activeEffects: [jeton],
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }],
-      talents: ['magie-des-arcanes', ...talents].map((talentId) => ({ talentId, times: 1, ...(talentId === 'magie-des-arcanes' ? { spec: 'feu' } : {}) })),
+      talents: ['magie-des-arcanes', ...talents].map((talentId) => ({ id: talentId, times: 1, ...(talentId === 'magie-des-arcanes' ? { spec: 'feu' } : {}) })),
     } as never);
     banc = ouvrirLeBanc({ catalogue: cat });
     banc.setState({ party: [c], battle: { combatants: [c, combattantDeTest({ id: 'E', camp: 'ennemis' })], log: [], order: ['A', 'E'], turn: 0, round: 1 } } as never);

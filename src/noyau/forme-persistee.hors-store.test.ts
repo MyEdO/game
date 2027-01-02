@@ -2,6 +2,7 @@
  * LA FORME PERSISTÉE (#3058) : ce que l'écriture d'une save porte (`snapshotSave`), ce que sa relecture refuse
  * (`lireSave`) et ce que son chargement lit (`chargerLaSave`).
  */
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { entreeDe, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { sousLeBanc } from './persistance/save.testkit';
@@ -11,7 +12,7 @@ import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { type SaveGame } from './persistance/formeDeLaSave';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import { OPTIONAL_RULES } from '../engine/policy';
-import { talents, combatStakeRef } from '../data/index';
+import { talents } from '../data/index';
 import { specAuCatalogue } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { applierDe } from './cascade';
@@ -112,7 +113,7 @@ describe('forme persistée — ce que le chargement lit', () => {
     expect(arme.test.kind, 'la donnée doit porter le nœud, pas la graphie `resist`').toBe('test');
     expect(arme.test.test.stake, 'la DONNÉE ne porte pas d’enjeu : il est posé à l’armement').toBeUndefined();
     const traumas: Trauma[] = [];
-    const enjeu = combatStakeRef('critique-ligne-test', { entryId: 'commotion-cerebrale', entryCategory: 'criticalsTete' });
+    const enjeu = combatStakeRef('critique-ligne-test', { entryId: 'commotion-cerebrale', entryCategory: 'criticalsTete' }, catalogueDuProcessus());
     stampCriticalEscalation(traumas, commotion.escalation!, 'tete', hero38(), [], enjeu);
     const pose = traumas.find((t) => t.critTrigger)!.critTrigger!.test;
     expect(pose.test.stake, 'le nœud PERSISTÉ doit porter l’enjeu de la rangée qui l’a armé').toEqual(enjeu);
@@ -126,7 +127,7 @@ describe('forme persistée — ce que le chargement lit', () => {
     const marque = r.amputationsDues![0].flow;
     expect(marque.kind, 'le marqueur PERSISTÉ doit être un nœud `test`, pas la donnée `Amputation`').toBe('test');
     expect((marque as Extract<typeof marque, { kind: 'test' }>).test.stake, 'et porter l’enjeu de sa rangée')
-      .toEqual(combatStakeRef('critique-ligne-test', { entryId: 'coupure-a-l-orteil', entryCategory: 'criticalsJambe' }));
+      .toEqual(combatStakeRef('critique-ligne-test', { entryId: 'coupure-a-l-orteil', entryCategory: 'criticalsJambe' }, catalogueDuProcessus()));
   });
   it('le coup à l’équipage d’un bateau s’ouvre en BANDE (#1657 B3-2)', () => {
     ouvrirLeBanc(); // les tables du jeu posées

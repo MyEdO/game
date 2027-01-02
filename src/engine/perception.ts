@@ -102,7 +102,7 @@ export function reperagesOuverts(observateur: Combatant, cible: Combatant, cat: 
   const percants = ops(observateur, 'percer', cat).filter((o) => vautPour(o, cible, cat));
   const testsDe = (caches: readonly Inapercu[]): TestDeReperage[] =>
     caches.flatMap((o) => [...(o.reperage ? [o.reperage] : []), ...percants.flatMap((p) => (p.test && cacheLeCorps(o) && perceLaForme(p, o) ? [p.test] : []))])
-      .filter((r) => !r.talent || effectiveTalents(observateur, cat).some((x) => x.talentId === r.talent!.id));
+      .filter((r) => !r.talent || effectiveTalents(observateur, cat).some((x) => x.id === r.talent!.id));
   const sansEffet = visible ? [] : cachesSansEffet(cible, cat), duCorps = visible ? fardsDeLEffet : cachesDeLEffet;
   return [
     ...effetsAgissants(cible).filter((e) => !e.repereePar?.includes(observateur.id) && duCorps(e).length)
@@ -114,7 +114,7 @@ export function reperagesOuverts(observateur: Combatant, cible: Combatant, cat: 
 /** `observateur` peut-il repérer `cible` qui se tient en embuscade : il l'aperçoit, ou possède le Talent que chaque op qui la lui cache exige
  *  (`embusqueSaufTalent`) ? ADE3 71 l.83 */
 export const decelableEnEmbuscade = (observateur: Combatant, cible: Combatant, cat: Catalogue): boolean => apercoit(observateur, cible, cat, 'adversaire')
-  || ops(cible, 'inapercu', cat).filter(cacheLeCorps).every((o) => !o.embusqueSaufTalent || !trompe(o, observateur, cat) || effectiveTalents(observateur, cat).some((x) => x.talentId === o.embusqueSaufTalent!.id));
+  || ops(cible, 'inapercu', cat).filter(cacheLeCorps).every((o) => !o.embusqueSaufTalent || !trompe(o, observateur, cat) || effectiveTalents(observateur, cat).some((x) => x.id === o.embusqueSaufTalent!.id));
 
 /** `observateur` a repéré `cible` : chaque effet qui la cache le retient (`repereePar`), et lui-même, jusqu'à la fin de la rencontre,
  *  ce qu'elle tient d'ailleurs (`marqueDeReperage`). VDM 75 l.447 */

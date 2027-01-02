@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { heroDuPretire, pretire, GROUPE_VITRINE, groupeVitrine } from './pregens';
+import { heroDuPretire, pretire } from './pregens';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
@@ -42,10 +42,5 @@ describe('prétirés officiels — fiches imprimées figées (#3884)', () => {
     expect(validateDataset('pregens.json', disque, cat)).toBeNull();
     const sansSource = disque.map(({ source: _source, ...d }) => d);
     expect(validateDataset('pregens.json', sansSource, cat)).not.toBeNull();
-  });
-
-  it('`GROUPE_VITRINE` désigne des prétirés, bâtis dans son ordre', () => {
-    for (const id of GROUPE_VITRINE) expect(pregens.some((d) => d.id === id), id).toBe(true);
-    expect(groupeVitrine(idsDeTest, cat).map((h) => h.id)).toEqual(GROUPE_VITRINE.map(idDuPretire));
   });
 });

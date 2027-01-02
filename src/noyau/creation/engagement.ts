@@ -8,6 +8,7 @@ import type { z } from 'zod';
 import { fabriqueLocale, idDuGenre, type FabriqueDId, type GenreDId, type FabriqueDuRoster } from '../../engine/fabriqueDId';
 import { GENRE_DU_HEROS, idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import { catalogueDu } from '../../engine/catalogueDu';
+import type { ChoixDeCreation } from '../../engine/character';
 import type { Combatant } from '../../engine/types';
 import { applyOps } from '../../engine/ops';
 import { fromBrass, gainDeStatut, type Money } from '../../engine/money';
@@ -83,6 +84,11 @@ export type InitialisationDuRecrute = {
   designations: { niveau: number; ref: RefDesignee }[];
   dotations: DotationResolue[];
 };
+
+/** Les choix de création d'une recrue tranchés d'avance, le reste tiré à sa graine : son Talent de carrière et ses sorts au
+ *  choix (`ChoixDeCreation`), et les spécialisations désignées à chaque niveau de sa carrière, le premier compris
+ *  (`InitialisationDuRecrute.designations`). MyEdO/game#5707 */
+export type ChoixDeLaRecrue = Required<Pick<ChoixDeCreation, 'careerTalent'>> & Pick<ChoixDeCreation, 'sortsChoisis'> & Partial<Pick<InitialisationDuRecrute, 'designations'>>;
 
 /** Le budget d'une recrue : les PX qu'elle dépense depuis sa création et l'argent qu'elle dépense dans l'ordre de son
  *  plan (`porterParLeBudget`) ; `naissance` : elle en naît, au niveau qu'il dit de sa carrière, au profil moyen de son espèce, armée de l'équipement que son plan attend au niveau où elle naît, ses PX dépensés tant qu'une étape de ce plan reste à sa portée. MyEdO/game#5601 ; MyEdO/game#5215 */

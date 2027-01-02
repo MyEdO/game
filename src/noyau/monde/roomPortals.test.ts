@@ -394,7 +394,7 @@ describe('portalsForParty — mêmes sorties que la recherche de chemin, sur le 
         expect(obtenu, `${situation} — case ${pos.x},${pos.y},${pos.z ?? 0}`).toEqual(attendu);
       }
     }
-  }, 180000);
+  });
 });
 
 /**
@@ -538,7 +538,7 @@ describe('portalsForParty — mêmes sorties que l’exploration en largeur, sur
     // Sans cases HORS pièce, l'échantillon ne prouverait rien : la branche mesurée serait le
     // raccourci `portalsFromRooms`, pas l'accessibilité à pied.
     expect(horsPiece, `${nom} : aucune case hors pièce échantillonnée`).toBeGreaterThan(8);
-  }, 120000);
+  });
 
   it('des sorties sont bien RETENUES et d’autres ÉCARTÉES (sinon l’équivalence serait vide)', () => {
     const scene = relais;

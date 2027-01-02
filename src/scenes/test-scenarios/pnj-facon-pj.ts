@@ -47,6 +47,6 @@ export const scenario: TestScenario = {
     'carrière) sans être un héros ; une créature sans objet porte les mutations que l’auteur lui choisit, et l’arme ' +
     'naturelle qu’elles accordent.',
   partyNote: 'Soldat · Chasseur',
-  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'chasseur'), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, ['soldat', 'chasseur'], cat), scene: construireScene(cat) }),
   autoCombat: 'enc-pnj-facon-pj',
 };

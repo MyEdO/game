@@ -2,6 +2,7 @@
  * `ciblage` : la Cible d'un Trait psy se fabrique, se lit, se compare et s'affiche en un seul module
  * (#1463, #3045). Entrées de donnée choisies par leur forme, jamais par leur nom.
  */
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { groupLabel } from '../../data/schemas/catalogue/libelles';
 import { describe, it, expect } from 'vitest';
@@ -18,7 +19,7 @@ import {
   varianteDe,
   type CiblePsy,
 } from './ciblage';
-import { dataLabel, groups, psychologies } from '../../data';
+import { groups, psychologies } from '../../data';
 import { t } from '../../i18n';
 
 const groupe = groups[0];

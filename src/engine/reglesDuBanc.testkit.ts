@@ -46,6 +46,10 @@ export const NUIT_DU_BANC: RegleDuBanc = {
 };
 
 /** CRB 101 l.17 */
+export const APPARENCES_DU_BANC: EntreeVivante<Catalogue['reglesOptionnelles.json'][number]> = {
+  id: 'conserver-les-apparences', type: 'reglesOptionnelles', label: 'Conserver les apparences', citation: 'LDB 08 l.93-101', group: 'Social', kind: 'flag', default: false,
+};
+
 export const PART_DE_L_HOMME_DE_MAIN_DU_BANC: EntreeVivante<Catalogue['reglesOptionnelles.json'][number]> = {
   id: 'part-de-l-homme-de-main-pct', type: 'reglesOptionnelles', label: 'Part d’un homme de main', citation: 'CRB 101 l.17', group: 'Marché', kind: 'param', default: 50, min: 0, max: 100,
 };

@@ -45,7 +45,7 @@ function heros(p: Partial<Combatant>): Combatant {
   } as Combatant) as Combatant;
 }
 
-const chirurgien = () => heros({ id: 'doc', label: 'Doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] });
+const chirurgien = () => heros({ id: 'doc', label: 'Doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ id: 'chirurgie', times: 1 }] });
 /** Patient à `pb` PB, BE 3, une Fracture (Majeure) à la jambe gauche à opérer. */
 const patient = (pb: number, p: Partial<Combatant> = {}) => heros({
   id: 'p', label: 'Patient', wounds: blessuresDeBase(12, pb),

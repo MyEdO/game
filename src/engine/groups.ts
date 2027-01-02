@@ -58,7 +58,7 @@ export function groupsFor(
 }
 
 /** Ce que `groupesDe` lit d'un porteur : ses Groupes déclarés, ses Traits par leur désignation, sa carrière, sa faction,
- *  la VUE de ses Talents (`talentId` + `spec`) et ses effets actifs (porte `effectiveTalents`), ses États,
+ *  la VUE de ses Talents (`id` + `spec`) et ses effets actifs (porte `effectiveTalents`), ses États,
  *  ses maladies, ses mutations, sa monture et sa Taille. */
 export interface PorteurDeGroupes {
   id?: string;
@@ -66,7 +66,7 @@ export interface PorteurDeGroupes {
   traits?: readonly Pick<TraitInstance, 'id' | 'arg' | 'hidden'>[];
   career?: string;
   faction?: Id<'faction'>;
-  talents?: readonly { talentId: string; spec?: string }[];
+  talents?: readonly { id: string; spec?: string }[];
   conditions?: readonly Pick<ConditionInstance, 'id'>[];
   diseases?: readonly Disease[];
   mutations?: readonly { readonly id?: string; readonly horsCompte?: true }[];
@@ -82,7 +82,7 @@ type LecteurDeFaction = (c: PorteurDeGroupes) => Id<'faction'> | undefined;
 let lecteurDeFaction: LecteurDeFaction | undefined;
 
 /** Pose le lecteur de faction (`brancherLeJeu`) et REND le précédent, au patron de `poserLeNommeur` (`engine/nom.ts`).
- *  Absent ⇒ la faction du porteur (`PorteurDeGroupes.faction`). Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.4 */
+ *  Absent ⇒ la faction du porteur (`PorteurDeGroupes.faction`). */
 export function poserLeLecteurDeFaction(fn: LecteurDeFaction | undefined): LecteurDeFaction | undefined {
   const precedent = lecteurDeFaction;
   lecteurDeFaction = fn;
@@ -138,7 +138,7 @@ function collecterLesGroupes(c: PorteurDeGroupes, cat: Catalogue): string[] {
   }
   pushAll(entreeDe('factions', factionDe(c), cat)?.grantGroups);
   for (const t of effectiveTalents(c, cat)) {
-    const def = entreeDe('talents', t.talentId, cat);
+    const def = entreeDe('talents', t.id, cat);
     pushAll(def?.grantGroups);
     pushAll(groupesDeLaValeur(def, t.spec, cat));
   }

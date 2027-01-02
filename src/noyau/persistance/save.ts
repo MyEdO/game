@@ -137,7 +137,7 @@ const ouSeTientLaPartie = (etat: Pick<EtatDeJeu, 'scene'> & EtatDuLieuDuGroupe):
  *  (`Combatant.passifsProjetes`) se reprojettent à la reprise (`transitionDuJeu`). */
 export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: string): SaveGame {
   const data: Record<string, unknown> = {};
-  for (const k of Object.keys(etatInitialDuJeu(etat.gameTime)) as (keyof EtatDeJeu)[]) {
+  for (const k of Object.keys(etatInitialDuJeu(etat.gameTime, etat.catalogue)) as (keyof EtatDeJeu)[]) {
     if (k in HORS_SAVE) continue;
     data[k] = k === 'campaignDoc' ? null : etat[k] ?? null;
   }
@@ -786,7 +786,7 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
     ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length, cat) }
     : data.scene;
   const etat: EtatDeJeu = {
-    ...etatInitialDuJeu(save.gameTime),
+    ...etatInitialDuJeu(save.gameTime, cat),
     ...data,
     ...(scene ? { scene } : {}),
     ...(data.battle ? { battle: servantsALeurPiece(data.battle) } : {}),

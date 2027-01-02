@@ -4,6 +4,7 @@ import { calqueDEffets, densiteDeLEcran, PROJECTILES, TRAINEES, vignetteDuGeste,
 import { type Dessin } from './encre';
 import { ecarterLesNoms, MARQUES, poserLesMarques, voilerLesNomsCoupes, type MarqueAPeindre } from './etats';
 import { toileEnregistree } from './toileEnregistree.testkit';
+import { AVANT_LE_TIR_MS, tir } from './animation/tirs';
 
 /** Les appels de peinture du dessin `d` à `ms`. */
 const peinture = (d: Dessin, ms: number) => {
@@ -32,10 +33,51 @@ describe('les effets du kit, peints à l’encre', () => {
     expect(peinture(faire(5), d.dureeMs * 0.4)).toEqual(milieu);
   });
 
+  it.each(['elan-de-charge', 'poussiere-de-course'] as const)('la poussière suit le temps passé sur chaque segment de %s', (nom) => {
+    const chemin = [[0, 100], [100, 100], [200, 100]] as const, donner = TRAINEES[nom];
+    const lever = (durees: number[]) => peinture(donner(chemin, { ...encre, dureeMs: 400, durees }), 100);
+    const lent = lever([250, 150]), vif = lever([100, 300]);
+    const pointe = (appels: string[]) => Number(appels.find((appel) => appel.startsWith('moveTo('))?.slice(7).split(',')[0]);
+    expect(pointe(vif) - pointe(lent)).toBeCloseTo(70 - 28);
+  });
+
+  it('la canalisation converge dans la main au lâcher, puis s’éteint', () => {
+    const versLaMain = (x: number) => VISUELS.canalisation(100, 200, { ...encre, sens: 1, vers: [x, 113] });
+    const dessin = versLaMain(142);
+    const auDepart = peinture(dessin, AVANT_LE_TIR_MS);
+    expect(dessin.dureeMs).toBeGreaterThan(AVANT_LE_TIR_MS);
+    expect(auDepart).toContain('fill()');
+    const pointe = (appels: string[]) => Number(appels.find((appel) => appel.startsWith('moveTo('))?.slice(7).split(',')[0]);
+    expect(pointe(auDepart) - pointe(peinture(versLaMain(58), AVANT_LE_TIR_MS))).toBeCloseTo(84);
+    expect(peinture(dessin, dessin.dureeMs)).not.toContain('fill()');
+  });
+
+  it.each(['eclat-magique', 'mains-spectrales'] as const)('%s rejoint le sol depuis la main avant de se déployer sur soi', (nom) => {
+    const faire = VISUELS[nom], seul = faire(100, 200, { ...encre, sens: 1 });
+    const guide = faire(100, 200, { ...encre, sens: 1, vers: [142, 113] });
+    expect(guide.frappeMs).toBeGreaterThan(0);
+    expect(guide.dureeMs).toBe(seul.dureeMs + guide.frappeMs!);
+    expect(peinture(guide, 0)).toContain('moveTo(142.00,113.00)');
+    const vol = peinture(guide, guide.frappeMs! / 2);
+    expect(vol).toContain('fill()');
+    expect(vol).not.toContain('translate(100.00,200.00)');
+    expect(peinture(guide, guide.frappeMs! + 200)).toContain('fill()');
+  });
+
+  it('à l’échec, le lanceur canalise puis baisse la tête sans projeter de sort', () => {
+    const jeu = tir('echec', AVANT_LE_TIR_MS, { x: 0, sens: 1, echelle: 1 });
+    expect(jeu.some(([ms, , pose]) => ms < AVANT_LE_TIR_MS && pose === 'canalise')).toBe(true);
+    expect(jeu.some(([, , pose]) => pose === 'projette')).toBe(false);
+    expect(jeu.some(([ms, , , , q]) => ms > AVANT_LE_TIR_MS && (q?.hoche ?? 0) > 0)).toBe(true);
+    expect(jeu[jeu.length - 1][2]).toBe('garde');
+  });
+
   it('la vignette d’un geste écrit le nom de son entité, cerné d’encre et souligné, puis s’efface (#5876)', () => {
     const d = vignetteDuGeste(200, 300, 'Frénésie', encre);
     expect(peinture(d, d.dureeMs * 0.4)).toEqual(expect.arrayContaining(['fill()', expect.stringMatching(/^strokeText\(Frénésie,200\.00,/), expect.stringMatching(/^fillText\(Frénésie,200\.00,/)]));
     expect(peinture(d, d.dureeMs)).toEqual([]);
+    const long = vignetteDuGeste(200, 300, 'Lancer ce sort en Action gratuite', encre);
+    expect(peinture(long, 450).filter((s) => s.startsWith('fillText('))).toEqual([expect.stringMatching(/^fillText\(Lancer ce sort en,/), expect.stringMatching(/^fillText\(Action gratuite,/)]);
   });
 
   it.each(Object.entries(VISUELS))('%s tire sa gerbe de sa graine : deux graines, deux peintures', (_nom, f) => {

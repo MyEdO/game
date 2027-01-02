@@ -1,7 +1,7 @@
 import { tableStepIds } from './tableDEtape.testkit';
 import { stripBookMarker } from '../data/schemas/catalogue/bookMarker';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { resolveStake, combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -15,7 +15,6 @@ import { stepInteraction } from './interactionDEtape';
 import { spyApplier } from './cascade.testkit';
 import { STRUCTURE_CRIT_TABLE } from './combat/critiqueDeStructure';
 import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
-import { combatStakeRef } from '../data';
 import { findTableEntry, deDeLaTableTiree } from '../engine/tables';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { entreeDeNarration } from '../engine/journal';
@@ -371,7 +370,7 @@ describe('Étape à TABLE — l’enjeu DESCEND à la ligne jouée (#1117)', () 
   const structureStep = (id: string, forcedRoll?: number): CascadeStep => ({
     id, kind: cleDeFixture('stakeSpy'), label: fixtureText('Critique de Structure'), icon: 'navigation/des',
     table: { tableId: STRUCTURE_CRIT_TABLE, ...(forcedRoll ? { forcedRoll } : {}) },
-    stake: combatStakeRef('structure-critique'),
+    stake: combatStakeRef('structure-critique', undefined, catalogueDuProcessus()),
   });
 
   const ruleOf = (st: CascadeStep) => resolveStake(st.stake!, catalogueDuProcessus()).rule;
@@ -415,7 +414,7 @@ describe('Étape à TABLE — l’enjeu DESCEND à la ligne jouée (#1117)', () 
   it('table SANS catégorie d’entrées : l’enjeu est rendu TEL QUEL (repli déclaré)', () => {
     const st: CascadeStep = {
       id: 'n1', kind: cleDeFixture('stakeSpy'), label: fixtureText('Neutre'), icon: 'navigation/des',
-      table: { tableId: NEUTRE, forcedRoll: 50 }, stake: combatStakeRef('structure-critique'),
+      table: { tableId: NEUTRE, forcedRoll: 50 }, stake: combatStakeRef('structure-critique', undefined, catalogueDuProcessus()),
     };
     startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [st] });
     banc.getState().jetLancer('cascadeTirage', 'n1');

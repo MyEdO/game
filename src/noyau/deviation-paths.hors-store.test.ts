@@ -67,7 +67,7 @@ const armourSum = (c: Combatant) => Object.values(c.armour as Record<string, num
 // Mage avec Diction instinctive → un double d'Incantation ne déclenche pas d'Imparfaite Mineure parasite
 // (on isole l'étape de Déviation dans la cascade).
 const mage = (camp: Combatant['camp'], id: string): Combatant =>
-  mk(camp, id, { wounds: blessuresDeBase(12), talents: [{ talentId: 'diction-instinctive', times: 1 }] as never });
+  mk(camp, id, { wounds: blessuresDeBase(12), talents: [{ id: 'diction-instinctive', times: 1 }] as never });
 
 // Sort Projectile arcane MINIMAL (curé=non → pas de Flow d'effet) ; `damage` ADDITIF (+ DR + BFM).
 const missileSpell = (over: Record<string, unknown> = {}): never =>
@@ -455,7 +455,7 @@ describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18
   /** Le Projectile sur une cible hors Mort subite (AA 45 l.45), un témoin garde le combat ouvert. */
   function projectile(over: Partial<Combatant>, critique: boolean): { touche: HitLocation; journal: CritiqueDuCombattant[] } {
     const caster = mage('groupe', 'h-mage');
-    const t = mk('ennemis', 'e-cible', { talents: [{ talentId: 'chanceux', times: 1 }] as never, ...over });
+    const t = mk('ennemis', 'e-cible', { talents: [{ id: 'chanceux', times: 1 }] as never, ...over });
     setBattle([caster, t, mk('ennemis', 'e-temoin')]);
     const touche = evaluateMissile(caster, t, missileSpell(), jet).location!;
     castMissile(caster, t, missileSpell(), { critical: critique });
@@ -537,7 +537,7 @@ describe('Après la Blessure critique infligée (LDB 10 ; LDB 18 l.15 ; #1595 c.
   /** Le Critique d'un Test opposé (LDB 14 l.3) d'un auteur à `fb` niveaux de Frappe blessante, sur une cible à `pb` PB. */
   const critiqueOppose = (fb: number, pb: number): Combatant => {
     seedBattleRng(7);
-    const a = mk('ennemis', 'a', { talents: fb ? [{ talentId: 'frappe-blessante', times: fb }] : [] } as never);
+    const a = mk('ennemis', 'a', { talents: fb ? [{ id: 'frappe-blessante', times: fb }] : [] } as never);
     const v = mk('ennemis', 'v', { wounds: blessuresDeBase(30, pb) });
     setBattle([a, v]);
     applyCoupCritiqueSec(banc.getState, banc.setState, v, 44, 'double', { attackerId: a.id }, [], a, instantaneAvantLeCoup(v));

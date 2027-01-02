@@ -3,7 +3,7 @@
  * de scène (`runFlow`) : ses membres, groupe engagé et réserve, en portent les Groupes (`groupesDe`, par le lecteur de
  * faction que pose le branchement, `factionDuMembre`), un PNJ garde la sienne ; la compagnie posée à un nœud y rend sa
  * faction présente (`factionsPresentes`, lue par la Condition `presente` et la tenue du lieu en vue) ; la save la garde, et
- * refuse une faction que le catalogue de la partie ne porte pas. Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2, § 3.4
+ * refuse une faction que le catalogue de la partie ne porte pas.
  *
  * Carte FABRIQUÉE, factions de fixture posées par le seam du catalogue (`factionsDeTest.testkit.ts`) ; la seconde compagnie
  * est créée par la partie (`deuxCompagnies`), jouée par `jouerLaCompagnie`.

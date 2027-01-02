@@ -30,7 +30,7 @@ export type DrsDesOps = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption' | 
 export const drsMedians = memoParIdentite((cat: Catalogue) => {
   const policy = getTestPolicy(cat);
   const jet = evaluateTest(50 - 10 * MED_DR, cibleDuTest(50, undefined, 0, policy), undefined, policy, cat);
-  return { issue: issueDeMarge(MED_DR), drDIncantation: MED_DR, drDOption: MED_DR, jetDeLAuteur: { ...bumpSL(jet, MED_DR - jet.sl, policy), teste: { characteristic: 'capacite-de-combat' } } } satisfies DrsDesOps;
+  return { issue: issueDeMarge(MED_DR), drDIncantation: MED_DR, drDOption: MED_DR, jetDeLAuteur: { ...bumpSL(jet, MED_DR - jet.sl, policy, cat), teste: { characteristic: 'capacite-de-combat' } } } satisfies DrsDesOps;
 });
 
 /** Chance estimée de gagner un Test opposé, sur les deux valeurs testées. */

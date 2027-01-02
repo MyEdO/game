@@ -198,7 +198,7 @@ describe('les outils du Métier (LDB 23 l.74 ; LDB 69 l.5-30)', () => {
 describe('la gravure à l’atelier d’autrui doit une Faveur Mineure (DPG 33 l.7)', () => {
   const [GRAVER, DECOUPE] = ['graver-une-rune', 'rune-de-decoupe'] as const;
   /** Un graveur outillé qui connaît Découpe, une épée au sac et les objets `items`. */
-  const graveur = (...items: string[]) => heros(A, [FORGERON, su('forgeage-de-runes', undefined, 20)], [objet(OUTILS), objet('epee'), ...items.map(objet)], { species: 'nains', talents: [{ talentId: 'magie-des-runes', spec: DECOUPE, times: 1 }] });
+  const graveur = (...items: string[]) => heros(A, [FORGERON, su('forgeage-de-runes', undefined, 20)], [objet(OUTILS), objet('epee'), ...items.map(objet)], { species: 'nains', talents: [{ id: 'magie-des-runes', spec: DECOUPE, times: 1 }] });
   const dues = (banc: Banc) => (banc.getState().favors ?? []).map((f) => [f.heroId, f.sens, f.niveau]);
   const prix = (banc: Banc) => [...COUTS_DE_L_INTERLUDE.pratiquer!(banc.getState(), A)];
   const graver = (banc: Banc) => pratiquer(banc.getState, A, GRAVER, { itemUid: lui(banc).items!.find((i) => i.trappingId === 'epee')!.uid, qualites: [DECOUPE] });
@@ -327,7 +327,7 @@ describe('l’atelier (LDB 23 l.74 ; CRB 048 l.100)', () => {
 });
 
 describe('l’artisan d’un artefact à deux (ADE II 21 l.98)', () => {
-  const MAGE: Partial<Combatant> = { talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
+  const MAGE: Partial<Combatant> = { talents: [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
   const mage = (id: string, metier: number, items: string[]) => heros(id, [su('savoir', 'magie', 40), su('metier', 'forgeron', metier)], items.map(objet), MAGE);
 
   it('des deux qui tiennent les deux rôles, l’artisan est celui qui est outillé', () => {

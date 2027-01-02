@@ -36,7 +36,7 @@ describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.161-165)', 
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: int, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    skills: [langue], talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }], pos: { x: 1, y: 1 },
+    skills: [langue], talents: [{ id: 'magie-des-arcanes', spec: 'bete', times: 1 }], pos: { x: 1, y: 1 },
     ...extra,
   }));
   const maudit = (ni: number, casterId = 'ennemi') => mk('cible', 30, {

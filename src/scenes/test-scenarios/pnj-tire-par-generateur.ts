@@ -49,5 +49,5 @@ export const scenario: TestScenario = {
     'porte des jets, le voyageur devient le PNJ tiré, son trait et sa manie sur sa fiche, et la suite du dialogue ne se dit qu’après la dernière étape. ' +
     'Lui demander du travail tire un emploi, posé en objectif.',
   partyNote: 'Soldat · Chasseur',
-  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'chasseur'), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, ['soldat', 'chasseur'], cat), scene: construireScene(cat) }),
 };

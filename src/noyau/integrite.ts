@@ -26,7 +26,8 @@ import {
 import type { RaisonDuRetrait } from '../engine/raisonsDePresence';
 import { issueDuRisqueSchema, type Integrite, type IntegriteDuLieu, type IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { combatStakeRef, type SpellData } from '../data';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import type { SpellData } from '../data';
 import { libelleDeLEntite } from './codex/mots/noms';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -122,7 +123,7 @@ export function risquerLeLieu(get: Get, set: Set, auteur: Combatant, geste: Gest
   if (!risque) return;
   pushStep(set, (index) => tableStep({
     id: `${RISQUE}-${index}`, kind: RISQUE, icon: 'journal/chute', actorId: auteur.id, label: dataLabel(risque.label), table: { tableId: tableDuRisque(regle.id, risque.id) },
-    stake: combatStakeRef('combat-integrite', { entryId: regle.id, entryCategory: 'regles' }), meta: { regleDuLieu: regle.id },
+    stake: combatStakeRef('combat-integrite', { entryId: regle.id, entryCategory: 'regles' }, get().catalogue), meta: { regleDuLieu: regle.id },
   }), ancreDuDeclencheur);
 }
 
@@ -161,7 +162,7 @@ export function jouerSurChacun(get: Get, set: Set, soumis: readonly Combatant[],
 /** L'éboulement autour de `auteur`, seul sous les pierres en route. LSS 38 l.100 ; LSS 35 l.65 */
 function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulement: { radiusM: rayonM, flow } }: Integrite): void {
   const { battle, scene } = get();
-  const voisins = battle && auteur.pos ? combatantsWithinRadius(scene, auteur.pos, auteur.altitude, porteeEnCases(rayonM, echelleDe(scene)), presents(get())) : [auteur];
+  const voisins = battle && auteur.pos ? combatantsWithinRadius(scene, auteur.pos, auteur.altitude, porteeEnCases(rayonM, echelleDe(scene)), presents(get()), undefined, undefined, get().catalogue) : [auteur];
   jouerSurChacun(get, set, voisins, flow, { kind: 'regle', id: regle });
 }
 
@@ -227,7 +228,7 @@ function degager(get: Get, set: Set, regle: string, ensevelis: readonly string[]
   pushStep(set, (index) => {
     const bande = buildBand(get, {
       id: `${DEGAGEMENT}-${index}`, kind: DEGAGEMENT, icon: 'journal/chute', label: t('integrite.degager'), aggregate: 'summed-dr', difficulty: test.difficulty, porteurs,
-      stake: combatStakeRef('combat-degagement', { entryId: regle, entryCategory: 'regles', values: { drCible } }), meta: { regleDuLieu: regle, ensevelis: [...ensevelis] },
+      stake: combatStakeRef('combat-degagement', { entryId: regle, entryCategory: 'regles', values: { drCible } }, cat), meta: { regleDuLieu: regle, ensevelis: [...ensevelis] },
     });
     return bande && { ...bande, extendedDrTarget: drCible };
   }, ancreDuDeclencheur);

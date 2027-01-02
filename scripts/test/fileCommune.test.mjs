@@ -13,13 +13,19 @@ import { FICHIER_RENDU, VARIABLE_PARTIE } from './partition.mjs'
 
 const SUITE = Array.from({ length: 50 }, (_, n) => `t${n}.test.ts`)
 
-/** Le service de cache d'Actions : une clé ne se réserve qu'une fois, comme au journal de la sonde du 2026-12-31. */
+/** Le service de cache d'Actions : une clé ne se réserve qu'une fois, sous une `version` de 64 caractères, comme aux journaux des
+ *  sondes du 2026-12-31 et du 2027-01-02. */
 async function serviceLocal(t) {
   const cles = new Set()
   const serveur = createServer(async (requete, reponse) => {
     let corps = ''
     for await (const morceau of requete) corps += morceau
     const { key, version } = JSON.parse(corps)
+    if (version.length !== 64) {
+      reponse.writeHead(400, { 'content-type': 'application/json' })
+      reponse.end(JSON.stringify({ code: 'invalid_argument', msg: 'version invalid length for cache entry version' }))
+      return
+    }
     const deja = cles.has(key + version)
     cles.add(key + version)
     reponse.writeHead(deja ? 409 : 200, { 'content-type': 'application/json' })
@@ -115,6 +121,7 @@ test('service muet : la partie joue sa tranche ; relancée, tout ce qui n’est 
   const racine = depot(t)
   const muet = 'http://127.0.0.1:9/'
   const parties = [await jouer(racine, 1, muet), await jouer(racine, 2, muet)]
+  for (const { sortie } of parties) assert.match(sortie, /^::warning title=File commune::réservation sans réponse : /m)
   assert.deepEqual(parties.flatMap((p) => p.rendus).sort(), [...SUITE].sort())
   assert.deepEqual((await jouer(racine, 1, muet, 2, SUITE.slice(5))).rendus.sort(), SUITE.slice(0, 5))
   assert.equal((await jouer(racine, 1, muet, 2)).rendus.length, SUITE.length, 'aucun essai précédent ne se lit')

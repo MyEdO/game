@@ -214,7 +214,8 @@ suit `tsImport` de `tsx/esm/api`, et chaque acquisition calculée d'un membre en
 `racinesBalayees.mjs`, #3058) : un littéral, `join`/`resolve` de `node:path` sur un chemin du dépôt, le chemin du
 module, `pathToFileURL(x).href`, l'élément d'une constante gelée (`Object.freeze(<tableau>.map(Object.freeze))`) et la descente directe d'un
 dossier listé (`listerEntrees`) entrent dans la clôture jusqu'au point fixe ; toute autre forme, une valeur vide et
-un chargeur que la lecture ne suit pas (renommé, déstructuré, atteint par un espace, ou qui fuit) sont rouges. Ces murs lisent le
+un chargeur que la lecture ne suit pas (renommé, déstructuré, atteint par un espace, ou qui fuit) sont rouges. Le paquet
+que `chargerLHote` bâtit ne porte que les modules nommés à l'entrée d'hôte, lus là (`PAQUET_D_HOTE`, #5195). Ces murs lisent le
 code. La configuration unique de Vitest prépare le noyau par `src/test-setup-noyau.ts`.
 `murs/suite-jouee` refuse une suite absente de cette configuration (`racinesDeLaSuite.mjs`).
 `murs/reexportation` refuse, en production de `src/noyau/`, `src/scenes/` et `src/hote/` (`ZONES_SANS_REEXPORTATION`), toute réexportation hors de
@@ -735,7 +736,7 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             trajet, héros de roster, que `emptyScene(id)`/`emptyWorldMap(id)` reçoivent de l'hôte ;
                             `src/engine` et `src/noyau` n'en tirent jamais). `ouvrirLaPartie` (`partieDeTest.ts`) reçoit le `persisterLeHeros` de l'hôte. Entrée d'un hôte
                             servi ou bâti par
-                            Vite : `scripts/entree-d-hote.mjs`.
+                            Vite : `scripts/entree-d-hote.mjs`, chargée en un paquet par `scripts/charger-l-hote.mjs`.
 hotes/texte/                HÔTE TEXTE du noyau (#2898, zone `texte`) : une partie pilotable par un serveur MCP, sans store
                             ni écran (`docs/hote-texte.md`). N'importe du noyau que ses portes (`SURFACES_DU_NOYAU`)
                             (`portes` de `COUCHES`), plus `scenes`, le module commun `src/hote/` et les feuilles.
@@ -781,6 +782,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             lui-même ses clics, qui ne remontent pas à la page), `mainDuJoueur.ts` (`poserLaMain`,
                             `retirerLaMain` : sur le dernier pas posé de la source vivante, les cases atteignables et
                             les combattants désignés portant leur `Jeu`, les zones de la fenêtre et du tour),
+                            `curseurDuCombat.ts` (`suivreLeCurseur` : ce que la souris ou le doigt vise au sol du tour),
                             `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les
                             affichages que les pages des projets partagent par défaut, qu'un projet surcharge ou
                             n'emploie pas : `dessinsDeLaPage`, les `DessinsDeLHote` d'une page, l'icône du registre
@@ -807,12 +809,19 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
                             de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; `animation/` (#7981, le studio :
                             une figurine lue en pièces, ses postures, ses gestes, ses assauts et la `Scene` qui les joue ; skill `animer-une-scene`), que
-                            `hotes/pions/acteurs.ts` branche sur les figurines et les pages `animation/` et `cinematiques/`, et `hotes/pions/figurants.ts` sur les pions du combat à deux bras, tournés de trois quarts par `animation/tourner.ts` ; `sons.ts` (#5792, le
+                            `hotes/pions/acteurs.ts` branche sur les figurines et les pages `animation/` et `cinematiques/`, et `hotes/pions/figurants.ts` sur les pions du combat
+                            (leurs gestes ; l'horloge, la pose et la toile de chacun à `figurant.ts`),
+                            humanoïdes tournés de trois quarts par `animation/tourner.ts` et bêtes articulées par
+                            les pivots de leur dessin. Sur le plateau à cases comme sur la ville en 3D, `animationDuCoup.ts`
+                            fait partir le trait magique de la main que le studio pose au lâcher. La page du studio
+                            compare aussi les domaines du catalogue (`domainesDeLaGalerie`) au même instant
+                            sur un couple de figurines, avec `animation/sorts.ts`. `sons.ts` (#5792, le
                             lecteur de sons de toute page web, qui lit chaque son sous le dossier `sons/` du site) ; `survols.ts`
                             (la bulle, l'aperçu et le glossaire au survol), `polices/` (les fichiers et leurs licences).
                             `planche.ts` compose chaque pièce à ses tailles et ses états, aux icônes que l'appelant lui
                             donne (sa page `index.html`, montée par `hotes/pions/plancheDuKit.ts`, construite par
-                            `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Un projet web déclare son
+                            `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). La règle
+                            `.claude/rules/pages-des-projets.md` dit comment monter et construire une page. Un projet web déclare son
                             titre et son thème à `construireUnePage` (`scripts/web/construire-une-page.mjs`), qui produit le
                             document et sert ses feuilles, ses polices et `pions.css` selon le thème ; `installerLaPage` pose les
                             survols de la page. L'Atelier (`hotes/pions/pageDAtelier.ts`) monte la même fiche en scène et la même

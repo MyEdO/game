@@ -41,7 +41,7 @@ type Coeur = (typeof COEURS)[number];
 const CATALOGUES = tableTotale(COEURS, (coeur) => composerLeJeu({ coeur, regles: SANS_DEROUTE }));
 const D_OFFICE = "réussite d'office";
 
-const RESISTANT = [{ talentId: 'resistance', spec: 'maladie', times: 1 }, { talentId: 'resistance', spec: 'corruption', times: 1 }];
+const RESISTANT = [{ id: 'resistance', spec: 'maladie', times: 1 }, { id: 'resistance', spec: 'corruption', times: 1 }];
 const fiche = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, camp: 'groupe', ...over });
 const zombie = (coeur: Coeur): Combatant => ({ ...spawnEnemy({ ref: 'zombie' }, 'z', undefined, sourceDeLaGraine, {}, CATALOGUES[coeur]), camp: 'neutre' });
 
@@ -139,7 +139,7 @@ describe('Résistance (Menace) prise par un joueur ou par l’IA', () => {
   });
 
   it('une opposition à un Sort le dit aussi', () => {
-    const h = fiche('h', { talents: [{ talentId: 'resistance', spec: 'magie', times: 1 }] });
+    const h = fiche('h', { talents: [{ id: 'resistance', spec: 'magie', times: 1 }] });
     const e = fiche('e', { camp: 'ennemis' });
     const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
     banc.setState({

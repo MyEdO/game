@@ -160,7 +160,7 @@ export function ouvrirLeProprietaire(
   };
   // L'équipement se projette sous les règles des entrées (`armuresSousLesRegles`).
   brancherSonCatalogue();
-  etat = stabiliserAvantPublication({ ...etat, ...patchDeLEquipement(etatInitial) });
+  etat = stabiliserAvantPublication({ ...etat, ...patchDeLEquipement(etatInitial, etat.catalogue) });
 
   const plateforme: Plateforme = {
     programmer: (suite, delai, apresDeplacement) => {

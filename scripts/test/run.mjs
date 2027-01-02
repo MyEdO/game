@@ -48,7 +48,7 @@ import { SORT_D_UN_PAQUET, VARIABLE_JETON, ouvrirLaFile, paquetsDe } from './fil
 import { vertsDesEssaisPrecedents } from './relance.mjs'
 import { refusOutillageLocal } from '../outillage-local.mjs'
 import { IDENTITE_MESUREE } from './identiteMesuree.mjs'
-import { prendreVerrouAsync, tenantEnUneLigne } from './verrou.mjs'
+import { prendreVerrouAsync } from './verrou.mjs'
 import { verrouGestesLourds } from './verrouGestesLourds.mjs'
 import { CODE_DIFFERE, codeEnfant } from '../guards/lib/codesDeSortie.mjs'
 import { PEREMPTION_MS, purgerPerimes } from '../guards/lib/purgerPerimes.mjs'
@@ -119,7 +119,6 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
   const verrou = await prendreVerrouAsync({
     ...configuration, env, signal, cwd: RACINE,
     commande: [process.execPath, 'scripts/test/run.mjs', ...argv].join(' '),
-    attente: { ...configuration.attente, annoncer: (tenant) => console.error('[verrou] ' + tenantEnUneLigne(tenant)) },
   })
   if (verrou.etat !== 'pris') { console.error(verrou.message); return CODE_DIFFERE }
   const ENV = envEnfant({ ...env, ...verrou.env, [VARIABLE_PARTAGE]: PARTAGE })

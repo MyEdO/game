@@ -31,4 +31,4 @@ it('la ville se redessine d’elle-même où l’œil était, puis renonce si la
   await vi.waitFor(() => { expect(dit()?.getAttribute('role')).toBe('alert'); });
   expect(racine.querySelector('canvas')).toBeNull();
   vie.abort();
-}, 60_000);
+});

@@ -154,5 +154,5 @@ describe('Financer une compagnie du monde (Lustria 88 l.76-78 ; MyEdO/game#7026)
       expect([leFait(p, 'expedition-rentree').length, rentree()]).toEqual([1, [0]]);
       return p;
     });
-  }, 60_000);
+  });
 });

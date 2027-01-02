@@ -139,7 +139,7 @@ describe('DÉTERMINATION par rangée (LDB 17 l.59)', () => {
 
 describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1012-1016)', () => {
   it('le verbe agit sur LA rangée taguée : auto-succès à DR = Bonus d’Endurance, l’autre rangée intacte', () => {
-    const talents = [{ talentId: 'resistance', spec: 'maladie', times: 1 }];
+    const talents = [{ id: 'resistance', spec: 'maladie', times: 1 }];
     const h1 = bandHero('h1', { talents }); const h2 = bandHero('h2', { talents });
     banc.setState({ party: [h1, h2] });
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-menace': spyApplier([], () => null) } });
@@ -156,7 +156,7 @@ describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1012-1016)', () => {
   });
 
   it('rangée NON taguée → no-op (la spec du talent n’est pas consommée)', () => {
-    const h1 = bandHero('h1', { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] });
+    const h1 = bandHero('h1', { talents: [{ id: 'resistance', spec: 'maladie', times: 1 }] });
     banc.setState({ party: [h1] });
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-nue2': spyApplier([], () => null) } });
     startCascade(banc.getState, banc.setState, { title: fixtureText('X'), purpose: 'test', steps: [band('bande-nue2', [row(h1.id)])] });

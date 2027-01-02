@@ -60,7 +60,7 @@ export interface JourneeEnVue {
 export function journeeEnVue(d: TravelRecapDay, cat: Catalogue): JourneeEnVue {
   return {
     depuis: d.kmFrom, jusqua: d.kmTo, heures: d.hours,
-    meteo: d.weather ? { id: d.weather.id, nom: degreDuCiel('temps', d.weather.id).label } : null,
+    meteo: d.weather ? { id: d.weather.id, nom: degreDuCiel('temps', d.weather.id, cat).label } : null,
     lignes: d.lines, evenements: (d.events ?? []).map((e) => evenementEnVue(e, cat)), entrees: d.entries ?? [],
     mer: d.sea ?? null,
     fleuve: d.river ?? null,
@@ -95,7 +95,7 @@ export function voyageEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, cat = catalog
   return {
     de: lieu(plan.fromPlaceId).label, vers: lieu(plan.toPlaceId).label,
     depart: plan.fromPlaceId, arrivee: plan.toPlaceId, route: plan.routeId, carte: planDepuis(s, map, lieu(plan.fromPlaceId), ECRAN_DE_LA_CARTE_DU_VOYAGE, cadreDe(map, { route: plan.routeId }), [plan.fromPlaceId, plan.toPlaceId]),
-    mode: modeEnVue(plan.mode),
+    mode: modeEnVue(plan.mode, cat),
     voie: garanti(voie, plan.routeId, 'voie du trajet'),
     unite: distanceDeRoute(plan.km, routeEnMer(route, cat)).unite, km: plan.km, fait: plan.kmDone,
     relief: (plan.sea || plan.river ? undefined : profilDeVoyageDeLaRoute(map, plan.routeId, cat).relief) ?? null,

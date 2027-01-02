@@ -44,7 +44,7 @@ export function ouvrirParMoyen(get: Get, set: Set, cle: string, moyen: MoyenDOuv
   const cat = catalogueDu(s);
   const scene = garanti(s.scene, cle, 'scène du verrou');
   const tenu = garanti(fermetureDe(scene, cle, cat), cle, 'porteur de verrous');
-  if (moyen === 'cle') return poser(set, defaireLesVerrous(scene, tenu.p, rangsDesCles(scene, tenu.p, porteurs)));
+  if (moyen === 'cle') return poser(set, defaireLesVerrous(scene, tenu.p, rangsDesCles(scene, tenu.p, porteurs, cat)));
   if (moyen === 'graveur') return poser(set, defaireLesVerrous(scene, tenu.p, rangsDuGraveur(scene, tenu.p, porteurs)));
   if (moyen === 'force') {
     const { BE, B } = solidite(scene, tenu, cat);

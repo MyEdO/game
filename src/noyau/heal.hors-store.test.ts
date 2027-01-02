@@ -371,7 +371,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
   });
 
   it('Chirurgie ARMÉE : Test ÉTENDU INFLUENÇABLE (LDB 10 l.182 / LDB 12 l.174) — passes (modale) jusqu’à la cible, retire le trauma (1d10 + Hémorragie/passe)', () => {
-    const surgeon = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] });
+    const surgeon = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ id: 'chirurgie', times: 1 }] });
     const patient = hero({ id: 'p', label: 'Patient', skills: [], wounds: blessuresDeBase(40), traumas: avecSequelles([], [tk('fracture', 'majeur', 'jambeG', { be: 4, d10: 5 })]) });
     banc.setState({ mode: 'exploration', battle: null, party: [surgeon, patient], medic: null });
     banc.getState().ouvrirLeMedecin('p');
@@ -399,7 +399,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
   });
 
   it('Chirurgie : le réglage fixe le DR cumulé à atteindre à l’armement, y compris après reprise', () => {
-    const surgeon = hero({ id: 'doc', talents: [{ talentId: 'chirurgie', times: 1 }] });
+    const surgeon = hero({ id: 'doc', talents: [{ id: 'chirurgie', times: 1 }] });
     const patient = hero({ id: 'p', wounds: blessuresDeBase(40), traumas: avecSequelles([], [tk('fracture', 'majeur', 'jambeG', { be: 4, d10: 5 })]) });
     banc.setState({ mode: 'exploration', battle: null, party: [surgeon, patient], medic: null });
     banc.getState().ouvrirLeMedecin(patient.id);
@@ -426,7 +426,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
   });
 
   it('#2961 — Chirurgie : annuler la passe avant son jet garde l’opération ; après le jet, c’est sans effet ; « Arrêter l’opération » la ferme', () => {
-    const surgeon = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] });
+    const surgeon = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ id: 'chirurgie', times: 1 }] });
     const patient = hero({ id: 'p', label: 'Patient', skills: [], wounds: blessuresDeBase(40), traumas: avecSequelles([], [tk('fracture', 'majeur', 'jambeG', { be: 4, d10: 5 })]) });
     banc.setState({ mode: 'exploration', battle: null, party: [surgeon, patient], medic: null });
     banc.getState().ouvrirLeMedecin('p');
@@ -453,7 +453,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
   });
 
   it('Chirurgie : à la cible atteinte, le Test d’infection du PATIENT est DIFFÉRÉ en étape cascade INFLUENÇABLE (Résistance +20, Menace : Maladie) — plus de jet silencieux, Infection non contractée avant l’influence', () => {
-    const surgeon = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] });
+    const surgeon = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ id: 'chirurgie', times: 1 }] });
     const patient = hero({ id: 'p', label: 'Patient', skills: [], wounds: blessuresDeBase(40), traumas: avecSequelles([], [tk('fracture', 'majeur', 'jambeG', { be: 4, d10: 5 })]) });
     banc.setState({ mode: 'exploration', battle: null, party: [surgeon, patient], medic: null, pendingCascade: null });
     banc.getState().ouvrirLeMedecin('p');
@@ -480,7 +480,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
   });
 
   it('Chirurgie : le joueur choisit QUELLE Blessure Critique opérer (choix `infirmerie.plaie`), puis l’opération la garde', () => {
-    const surgeon = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] });
+    const surgeon = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ id: 'chirurgie', times: 1 }] });
     const patient = hero({
       id: 'p', label: 'Patient', skills: [], wounds: blessuresDeBase(40),
       traumas: avecSequelles([], [tk('fracture', 'majeur', 'jambeG', { be: 4, d10: 5 }), tk('fracture', 'majeur', 'brasD', { be: 4, d10: 5 })]),
@@ -504,7 +504,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
   });
 
   it('Infirmerie : une plaie acquise pendant le combat entre dans les choix au retour du groupe', () => {
-    const doc = hero({ id: 'doc', talents: [{ talentId: 'chirurgie', times: 1 }] });
+    const doc = hero({ id: 'doc', talents: [{ id: 'chirurgie', times: 1 }] });
     const patient = hero({
       id: 'p', label: 'Patient', skills: [], wounds: blessuresDeBase(40),
       traumas: avecSequelles([], [tk('fracture', 'majeur', 'brasD', { be: 4, d10: 5 })]),

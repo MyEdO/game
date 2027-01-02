@@ -231,7 +231,7 @@ describe('le passif d’une zone', () => {
   ] satisfies GameOp[] as NonNullable<BattleZone['passive']>;
   const lu = (banc: Banc, id: string) => {
     const c = qui(banc, id), cat = banc.getState().catalogue;
-    return [effectiveChar(c, 'agilite', cat), effectiveTalents(c, cat).some((t) => t.talentId === 'vision-nocturne'), hasCondition(c, 'assourdi')];
+    return [effectiveChar(c, 'agilite', cat), effectiveTalents(c, cat).some((t) => t.id === 'vision-nocturne'), hasCondition(c, 'assourdi')];
   };
   it.each(['groupe', 'ennemis'] as const)('%s : pris à l’entrée, rendu à la sortie ; deux poses du même sort ne se cumulent pas', (camp) => {
     const banc = combat([zone({ source, passive }), zone({ source, passive })], pion('c', camp, 3));

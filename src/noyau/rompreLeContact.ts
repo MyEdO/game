@@ -93,7 +93,7 @@ export function startDisengage(get: Get, set: Set, mover: Combatant): void {
   const couverts = libre === 'sans-desengagement' ? [] : adversairesCouverts(ctx, cat);
   seDesengagerDe(battle, mover, couverts);
   if (libre || couverts.length) battle.log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: libre === 'sans-desengagement' ? 'plusPetits' : 'couvert' })]);
-  const foes = adversairesEngages(ctx);
+  const foes = adversairesEngages(ctx, cat);
   if (!foes.length || libre) {
     if (libre) for (const f of foes) desengagerLeCouple(battle, mover, f);
     // Lien d'Engagement périmé (foe mort/parti) OU départ libre : rouvrir le déplacement normal.
@@ -173,7 +173,7 @@ function etapeDeLEsquive(get: Get, mover: Combatant, foe: Combatant, parAcrobati
  *  perdu. LDB 15 l.49 ; LDB 12 l.160 ; CRB 035 l.51 */
 function denouerLEsquive(get: Get, set: Set, mover: Combatant, foe: Combatant, issue: 'gagne' | 'perdu' | 'egalite'): void {
   const battle = markActed(get, set);
-  const engages = adversairesEngages({ active: mover, battle });
+  const engages = adversairesEngages({ active: mover, battle }, get().catalogue);
   const dits: CombatEvent[] = [evDeRupture(mover, foe, { voie: 'esquive', reussi: issue === 'gagne' })];
   for (const c of issue === 'perdu' ? engages : []) {
     const gain = campGain(get, c, 1, 'desengagementAdversesRate');

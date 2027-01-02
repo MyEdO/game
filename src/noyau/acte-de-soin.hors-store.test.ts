@@ -40,7 +40,7 @@ function hero(p: Partial<Combatant>): Combatant {
 }
 
 const BARBIER: MedicNpc = { id: 'barbier', label: nomDe({ id: 'barbier', label: 'Barbier' }), skill: { id: 'guerison', value: 50 }, intBonus: 3, acts: [{ act: 'blessures', montant: { gold: 5, silver: 0, brass: 0 } }] };
-const chirurgien = () => hero({ id: 'doc', talents: [{ talentId: 'chirurgie', times: 1 }] });
+const chirurgien = () => hero({ id: 'doc', talents: [{ id: 'chirurgie', times: 1 }] });
 const saignant = (p: Partial<Combatant> = {}) => hero({ id: 'p', label: 'Patient', skills: [], conditions: [{ id: 'hemorragique', value: 1 }], ...p });
 
 /** Pose le groupe et l’infirmerie sur `patientId`, journal vide, aucun refus dit. */
@@ -139,7 +139,7 @@ describe('l’acte de l’infirmerie, choisi puis joué par « Soigner »', () =
 
   it('hors combat, l’acte choisi recalcule le soin : le soigneur de l’acte, sa Difficulté, et le siège qui le lance', () => {
     const doc = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] });
-    const chir = hero({ id: 'chir', label: 'Chirurgienne', skills: [{ id: 'guerison', advances: 5, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] });
+    const chir = hero({ id: 'chir', label: 'Chirurgienne', skills: [{ id: 'guerison', advances: 5, characteristic: 'intelligence' }], talents: [{ id: 'chirurgie', times: 1 }] });
     poser([doc, chir, saignant({ traumas: [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never] })]);
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { doc: 1, chir: 2, p: 0 }, slots: [1, 2, 0, 0], seatNames: { 0: 'Hôte', 1: 'A', 2: 'B' } } } as never);
     expect(soinTenu(banc.getState())).toMatchObject({ mode: 'hemorragique', healerId: 'doc' });

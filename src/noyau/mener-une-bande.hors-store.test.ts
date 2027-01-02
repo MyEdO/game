@@ -64,7 +64,7 @@ const heros = (id: string, career = BRIGAND): Combatant => combattantDeTest({
   id, label: id, camp: 'groupe', species: 'humains-reiklander', career, careerLevel: 1, xp: 1000,
   charAdvances: tableTotale(CARACTERISTIQUES_DU_N1, () => 5),
   skills: COMPETENCES.map((c) => ({ id: c.id, characteristic: skillCharacteristicById(c.id, CATALOGUE), advances: 5 })),
-  talents: [{ talentId: 'infatigable', times: 1 }],
+  talents: [{ id: 'infatigable', times: 1 }],
 });
 
 /** Le Chef, de la carrière `career`, et un autre brigand au lieu `ici`, ou sur la route (`null`), entre deux lieux ; dans les bois, une bande que

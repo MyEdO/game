@@ -370,7 +370,7 @@ function boireEnCombat(id: string, faces: number[], { heros = {} }: { heros?: Pa
   };
   const arme = { weapons: [{ ...MELEE, uid: 'epee' }] };
   const banc = ouvrirLeBanc({ etat: { gameTime: MAINTENANT, lightLevel: 1 } });
-  poser(banc, [corps('A', 'groupe', 2, 5, { ...arme, items: [item], ...heros }), corps('B', 'ennemis', 3, 5, arme), corps('C', 'ennemis', 2, 6, { ...arme, talents: [{ talentId: 'seconde-vue', times: 1 }] })], 'A');
+  poser(banc, [corps('A', 'groupe', 2, 5, { ...arme, items: [item], ...heros }), corps('B', 'ennemis', 3, 5, arme), corps('C', 'ennemis', 2, 6, { ...arme, talents: [{ id: 'seconde-vue', times: 1 }] })], 'A');
   forcer(...faces);
   banc.getState().utiliserLObjet('potion');
   draineCascade(banc.getState, 50, () => 5);

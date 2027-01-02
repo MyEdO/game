@@ -31,7 +31,7 @@ function mutate(c: Combatant, rolls: number[], cat: Catalogue): Combatant {
 }
 
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const heroes = groupeVitrineDeScenario(idNeuf).map((c, i) => mutate(c, LOTS[i] ?? [], cat)); // 4 héros mutés
+  const heroes = groupeVitrineDeScenario(idNeuf, cat).map((c, i) => mutate(c, LOTS[i] ?? [], cat)); // 4 héros mutés
   const shallya = makePriest(idNeuf, 'h-shallya', 'Sœur Greta, Prêtresse de Shallya', 'shallya', { sociabilite: 66, 'force-mentale': 60, force: 40, endurance: 44 }, cat);
   return [...heroes, shallya];
 }

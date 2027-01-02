@@ -171,8 +171,8 @@ export function appliquerLeCritiqueDeStructure(get: Get, set: SetFn, target: Com
  *  capture. */
 export function collapseStructure(get: Get, set: SetFn, target: Combatant): void {
   const e = target.structureEdge;
-  const tenues = target.zoneTenue ? zonesEnJeu(get()).filter((z) => z.id === target.id) : [];
-  if (tenues.length) { ecrireLesZones(get, set, zonesEnJeu(get()).filter((z) => !tenues.includes(z))); accorderLesSols(get, set, tenues); }
+  const tenues = target.zoneTenue ? zonesEnJeu(get(), get().catalogue).filter((z) => z.id === target.id) : [];
+  if (tenues.length) { ecrireLesZones(get, set, zonesEnJeu(get(), get().catalogue).filter((z) => !tenues.includes(z))); accorderLesSols(get, set, tenues); }
   const avant = get(), cat = avant.catalogue, { scene } = avant;
   const dessus = surLaStructure(get, target);
   let apres = scene;

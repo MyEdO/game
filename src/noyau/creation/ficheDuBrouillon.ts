@@ -73,7 +73,7 @@ function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], 
   const charAdvances = c.charAdvances ?? {};
   const sansTraits = { ...c, liveTraits: [] };
   const talents = c.talents.flatMap((t) => {
-    const times = t.talentId === variante?.talentDeTaille && !t.spec ? t.times - 1 : t.times;
+    const times = t.id === variante?.talentDeTaille && !t.spec ? t.times - 1 : t.times;
     return times ? [{ ...t, times }] : [];
   });
   const lu = parserSousCatalogue(ficheDeHerosSchema, {
@@ -83,7 +83,7 @@ function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], 
     initiales: tableTotale(CHAR_KEYS, (k) => caracInitiale(sansTraits, k, cat)),
     charAdvances: Object.fromEntries(Object.entries(charAdvances).filter(([, n]) => n)),
     skills: c.skills.map(({ id, spec, advances }) => ({ id, ...(spec ? { spec } : {}), advances })),
-    talents: talents.map(({ talentId, spec, times }) => ({ id: talentId, ...(spec ? { spec } : {}), times })),
+    talents: talents.map(({ id: talentId, spec, times }) => ({ id: talentId, ...(spec ? { spec } : {}), times })),
     trappings: possessionsDe(c, cat),
     spells: c.spells ?? [],
     ...(c.sortsParDomaine ? { sortsParDomaine: c.sortsParDomaine } : {}),

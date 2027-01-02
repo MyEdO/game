@@ -79,7 +79,7 @@ const mage = (id: string, camp: Combatant['camp'] = 'groupe', domaine = 'bete'):
     { id: 'focalisation', spec: canauxDuDomaine(domaine)[0], characteristic: 'force-mentale', advances: 10 },
     { id: 'priere', characteristic: 'sociabilite', advances: 10 },
   ],
-  talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }, { talentId: 'beni', spec: 'sigmar', times: 1 }],
+  talents: [{ id: 'magie-des-arcanes', spec: domaine, times: 1 }, { id: 'beni', spec: 'sigmar', times: 1 }],
   spells: [BETE.id, MORTS.id, PRIERE.id, TRAIT.id, CIEUX.id], pos: { x: 5, y: 5 },
 });
 
@@ -200,7 +200,7 @@ describe('Incantation : chaque voie du jet lit le lieu', () => {
 /** Un mage en armure (2 PA au corps), au Talent de Langue (Magick) pris une fois. */
 const mageEnArmure = (id = 'm', camp: Combatant['camp'] = 'groupe'): Combatant => {
   const nu = mage(id, camp);
-  return { ...nu, talents: [...nu.talents, { talentId: 'diction-instinctive', times: 1 }],
+  return { ...nu, talents: [...nu.talents, { id: 'diction-instinctive', times: 1 }],
     items: [{ id: 'plastron', kind: 'armor', label: 'Plastron', equipped: true, pa: 2, locs: ['corps'], qualities: [] }] as unknown as Combatant['items'] };
 };
 const CHATEAU_DE_GHUR: MagicEnvironment = { phenomena: [{ id: 'chateau-reiksguard' }, { id: 'empreint-de-ghur' }] };
@@ -243,7 +243,7 @@ describe('les DR propres au Test se lisent à l’écran', () => {
       expect(apres, `dé ${i + 1}`).toEqual([...DU_LIEU, ...(jet.reussi ? A_LA_REUSSITE : [])]);
     }
     expect(new Set(jets.map(({ jet }) => jet.reussi)), 'prémisse : réussites et échecs').toEqual(new Set([true, false]));
-  }, 60_000);
+  });
 
   it('une Prière au Château ne montre pas le lieu (LDB 40 l.13)', () => {
     entrer(CHATEAU, mage('m'));

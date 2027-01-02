@@ -123,8 +123,7 @@ export const niveauAtteintSchema = z.number().int().min(1);
  *  d'hébergement ; `couchages` absent : ceux du livre ; `scene` : la scène de l'établissement, l'unique lien
  *  établissement → scène ; `offres` : ce qu'il offre en plus de son type, ou à sa place sous le même id (`placeServices`) ;
  *  `hostLine` : ce que dit qui le tient, au lieu de l'accueil de sa sorte (MyEdO/game#7875) ;
- *  `niveau` : le niveau atteint de sa sorte, absent au niveau 0, celui de sa sorte et de ce qu'il écrit
- *  (`docs/plans/2026-12-01-lieu-unique.md` § 3.3) ; `ravitaillementEnPlus` : le ravitaillement qu'il apporte en plus de
+ *  `niveau` : le niveau atteint de sa sorte, absent au niveau 0, celui de sa sorte et de ce qu'il écrit ; `ravitaillementEnPlus` : le ravitaillement qu'il apporte en plus de
  *  son niveau, sur une sorte dont le niveau en apporte (Lustria 87 l.127) ;
  *  `tirage` : le tirage du générateur dont il est né (`etablissementTire`, `src/noyau/generateur.ts`, MyEdO/game#7489) ;
  *  `echelon` : l'Échelon des gens qu'il sert, que lit l'écart d'un acteur avec le lieu (LDB 08 l.9) ;
@@ -175,8 +174,7 @@ export const placeServiceSchema = proseNommee(nommerChamps(affinerAvecCatalogues
   };
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, echelon: { label: "Échelon de ses gens" }, savoirVivre: { label: "étiquette du lieu" , texte: { regime: "technique"} }, habitue: { label: "on l’y connaît" }, accueil: { label: "table d’accueil" , texte: { regime: "technique"} }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, tirage: { label: "tirage du générateur" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES }), 'worldMap.places[].services[].hostLine');
 
-/** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
- *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
+/** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute. */
 export function fauteDuNiveau(service: { kind: { id: string }; niveau?: number }, cat: Catalogue): string | null {
   const declares = entreeDe('lieuxServices', service.kind.id, cat)?.niveaux?.length ?? 0;
   return service.niveau !== undefined && service.niveau > declares ? `niveau ${service.niveau} : la sorte « ${service.kind.id} » en déclare ${declares}.` : null;

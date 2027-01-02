@@ -64,7 +64,7 @@ function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   }) as Combatant;
 }
 const pretre = (dieu: string, p: Partial<Combatant> = {}) => combattant({
-  id: 'h', pos: { x: 2, y: 2 }, talents: ['beni', 'invocation'].map((talentId) => ({ talentId, spec: dieu, times: 1 })) as Combatant['talents'], ...p,
+  id: 'h', pos: { x: 2, y: 2 }, talents: ['beni', 'invocation'].map((talentId) => ({ id: talentId, spec: dieu, times: 1 })) as Combatant['talents'], ...p,
 });
 const ennemi = (id: string, x: number, groupe = 'cultiste') => combattant({ id, camp: 'ennemis', pos: { x, y: 3 }, groups: [groupe] } as never);
 
@@ -157,7 +157,7 @@ function subir(de: number, peche: number): void {
   const m = tirerAuDe('colere', de, CAT, { peche });
   opsAuxDes(h(), m.ops, { auteurId: null, idNeuf: idsDeTest, now: g().gameTime, catalogue: CAT, source: miscastRowSource(m.tirage.rangee.id) }, makeRNG(1));
 }
-const talents = () => effectiveTalents(h(), CAT).map((t) => t.talentId);
+const talents = () => effectiveTalents(h(), CAT).map((t) => t.id);
 
 
 describe('hors combat', () => {

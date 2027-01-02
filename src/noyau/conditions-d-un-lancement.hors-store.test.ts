@@ -4,8 +4,10 @@
  * joue. LDB 46 l.122, l.159 ; LDB 40 l.16-19 ; VDM 10 l.118, VDM 12 l.33 ; CRB 065 l.17 ; LDB 43 l.91, l.115 ; LDB 42 l.86 ;
  * EDOC 103 l.109
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { findSpellById, findTraitById, type SpellData, type TraitData } from '../data';
+import { findSpellById, type SpellData, type TraitData } from '../data';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { schema } from '../data/schemas/defs/magie/spells';
@@ -87,7 +89,7 @@ function ouvrir(catalogue = CAT): void {
   E = lu(duel.E.id);
   for (const c of [H, E]) {
     c.spells = LISTE.map((s) => s.id);
-    c.talents = [...c.talents, { talentId: 'beni', spec: 'sigmar', times: 1 }] as never;
+    c.talents = [...c.talents, { id: 'beni', spec: 'sigmar', times: 1 }] as never;
     c.skills = [...c.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }, { id: 'priere', characteristic: 'sociabilite', advances: 60 }];
   }
 }
@@ -262,7 +264,7 @@ describe('ce qu’un lancement manqué joue (LDB 43 l.91 ; EDOC 104 l.128)', () 
   });
 
   it('au réveil, une op qui ouvre un jet l’ouvre', () => {
-    const reveil = { ...findTraitById('desespoir')!, id: 'essai-reveil', effects: [{ trigger: 'onWake', on: 'soi', flow: effet('target', { op: 'incantationImparfaite', gravite: 'mineure' }) }] } as unknown as TraitData;
+    const reveil = { ...entreeDe('traits', 'desespoir', catalogueDuProcessus())!, id: 'essai-reveil', effects: [{ trigger: 'onWake', on: 'soi', flow: effet('target', { op: 'incantationImparfaite', gravite: 'mineure' }) }] } as unknown as TraitData;
     ouvrir(catalogueAvec({ 'spells.json': LISTE, 'traits.json': [reveil] }, catalogueDuBanc(SANS_DEROUTE).composition));
     H.traits = [...(H.traits ?? []), { id: 'essai-reveil' as never }];
     fireWakeTriggers(banc.getState, banc.setState, [H]);

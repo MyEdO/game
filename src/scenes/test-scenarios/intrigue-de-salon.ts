@@ -164,5 +164,5 @@ export const scenario: TestScenario = {
     'subir complications et rivaux, puis continuer à l’interlude. Démasqué, un Courtisan perd ses Revenus jusqu’à ce qu’il redore sa réputation.',
   partyNote: 'Konrad (émissaire, Courtisan) · Soldat',
   money: { gold: 6, silver: 0, brass: 0 },
-  construire: (idNeuf, cat) => ({ party: [heroDeFiche(EMISSAIRE, idNeuf), ...groupeDeScenario(idNeuf, 'soldat')], scene: construireScene(cat), narratif: construireNarratif() }),
+  construire: (idNeuf, cat) => ({ party: [heroDeFiche(EMISSAIRE, idNeuf, cat), ...groupeDeScenario(idNeuf, ['soldat'], cat)], scene: construireScene(cat), narratif: construireNarratif() }),
 };

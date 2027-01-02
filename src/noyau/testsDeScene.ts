@@ -214,7 +214,7 @@ export const TABLES = {
       const { issue, flow, echange } = suiteDuTest(hero, step, result, { ...test, reussite: test.onSuccess, echec: test.onFailure }, get().catalogue);
       const outil = step.itemUid ? hero.items?.find((i) => i.uid === step.itemUid) : undefined;
       // LDB 60 l.50
-      if (outil && issue.maladresse && qualiteACapacite(outil, 'casseSurMaladresse', get().catalogue) && !isUnbreakable(outil)) {
+      if (outil && issue.maladresse && qualiteACapacite(outil, 'casseSurMaladresse', get().catalogue) && !isUnbreakable(outil, get().catalogue)) {
         outil.destroyed = true;
         set(touchActors(get(), [hero.id]));
         get().ecrireAuJournal(entreeDeFait(hero, faitDObjet(hero, objetTenu(outil), 'brisee')));

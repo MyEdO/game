@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { depotDe, dossierGitCommun } from '../guards/lib/gitPorte.mjs'
 import { mesurerProcessusWorktrees } from '../guards/lib/processusWorktrees.mjs'
 import { IDENTITE_MESUREE, lireIdentiteMesuree } from './identiteMesuree.mjs'
+import { tenantEnUneLigne } from './verrou.mjs'
 
 /** Vrai si `argv` est un geste LOURD de `scripts/docs/build-all.mjs` (#2603) : tout mode, hors `--code` et `--check --only`. */
 export const estGesteLourd = (argv) => !argv.includes('--code') && !(argv.includes('--check') && argv.includes('--only'))
@@ -37,8 +38,12 @@ export function lanceUnGesteLourd(script) {
 /** L'attente d'un geste lourd, en file (#5573) : échéance comptée depuis l'arrivée (valeur maison), un pas de 10 s. */
 export const ATTENTE_GESTES_LOURDS = Object.freeze({ echeanceMs: 30 * 60 * 1000, pasMs: 10_000 })
 
+/** L'annonce d'une attente du verrou, qui nomme son tenant (`tenantEnUneLigne`), une ligne sur stderr. */
+export const annoncerLeTenant = (tenant) => console.error(`[verrou] ${tenantEnUneLigne(tenant)}`)
+
 /**
- * La configuration du verrou machine des gestes lourds, à passer à `prendreVerrou`. Un PID présent
+ * La configuration du verrou machine des gestes lourds, à passer à `prendreVerrou` ; son attente annonce le tenant
+ * (`annoncerLeTenant`). Un PID présent
  * ne retient plus le verrou si la mesure Linux prouve qu’il est zombie (#4614).
  * LÈVE si le `.git` commun est introuvable (`dossierGitCommun`).
  * @param {string} racine
@@ -51,7 +56,7 @@ export function verrouGestesLourds(racine, { mesurer = mesurerProcessusWorktrees
   return {
     chemin: join(commun.valeur, 'gestes-lourds.verrou'),
     libelle: 'un geste lourd tient la machine',
-    attente: ATTENTE_GESTES_LOURDS,
+    attente: { ...ATTENTE_GESTES_LOURDS, annoncer: annoncerLeTenant },
     identite: { ...IDENTITE_MESUREE, pasMs: ATTENTE_GESTES_LOURDS.pasMs, estZombie },
   }
 }

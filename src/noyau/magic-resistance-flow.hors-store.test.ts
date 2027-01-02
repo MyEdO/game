@@ -55,7 +55,7 @@ const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}):
 
 /** Résistance 2 du Trait, `times` prises du Talent. */
 const RM_TRAIT = [{ id: TRAIT.id, value: 2 }] as never;
-const rmTalent = (times: number) => [{ talentId: TALENT.id, times }] as never;
+const rmTalent = (times: number) => [{ id: TALENT.id, times }] as never;
 
 /** Projectile arcane MINIMAL (non curé → aucun Flow) : Dégâts 8 + DR + BFM 3. */
 const missileSpell = (): never =>

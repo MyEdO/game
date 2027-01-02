@@ -15,7 +15,7 @@ import { ACTION_GATES, type ActionCtx } from './gestesOfferts';
 import { actionGate } from './actionRegistry';
 import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import { carryOverState } from '../engine/persistence';
-import { type ActionDef } from '../data/index';
+import type { ActionDef } from './gestesOfferts';
 import type { ConditionInstance } from '../engine/types';
 
 let banc: Banc;

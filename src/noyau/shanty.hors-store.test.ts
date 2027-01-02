@@ -99,7 +99,7 @@ const AUTRE_CHANT = { ...CHANT, id: 'autre-chant-de-la-fixture', label: 'Autre c
 const singer = (): Combatant => mk('barde', {
   characteristics: { ...chars, sociabilite: 50 },
   skills: [{ id: 'divertissement', spec: 'chant', characteristic: 'sociabilite', advances: 20 } as SkillInstance],
-  talents: [{ talentId: 'chanson-de-marin', spec: CHANT.id, times: 1 }],
+  talents: [{ id: 'chanson-de-marin', spec: CHANT.id, times: 1 }],
 });
 const marin = (): Combatant => mk('marin', { skills: [{ id: 'voile', characteristic: 'agilite', advances: 10 } as SkillInstance] });
 const ship = (over: Partial<Combatant> = {}): Combatant =>
@@ -107,7 +107,7 @@ const ship = (over: Partial<Combatant> = {}): Combatant =>
 
 /** La chanson ouverte par `chanterLaChanson`, le chanteur connaissant `connues`. */
 function openShanty(connues: readonly string[] = [CHANT.id]) {
-  const barde = { ...singer(), talents: connues.map((spec) => ({ talentId: 'chanson-de-marin', spec, times: 1 })) };
+  const barde = { ...singer(), talents: connues.map((spec) => ({ id: 'chanson-de-marin', spec, times: 1 })) };
   seedBattleRng(3);
   banc.setState({
     battle: { combatants: [ship(), barde, marin(), mk('ennemi', { camp: 'ennemis' })], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
@@ -305,7 +305,7 @@ describe('Commandant émérite (MDG 39 l.50-54) — +niveau DR aux Tests d’éq
   const cap = (times: number): Combatant => mk('cap', {
     characteristics: { ...chars, sociabilite: 60 },
     skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 20 } as SkillInstance],
-    talents: [{ talentId: 'commandant-emerite', times }],
+    talents: [{ id: 'commandant-emerite', times }],
   });
 
   it('le contexte `equipage` ouvre le Talent au Test, les DR d’effet de sa Compétence et de sa Caractéristique avec lui (MDG 39 l.54, MDG 41 l.81, l.85)', () => {

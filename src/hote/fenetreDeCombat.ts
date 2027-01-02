@@ -92,7 +92,7 @@ function dessinee(etat: Partie, fait: FaitVisible, x: Puce): Puce {
 
 /** Les conséquences des jets tombés, en puces. Conclure dit l'argent et le lot : un Marchandage ne pose que son prix. */
 const consequences = (etat: Partie, p: Projection): Puce[] =>
-  p.jets.flatMap((j) => faitsDuJet(etat, 'consequence', j).filter(({ fait }) => !j.marchandage || fait.genre === 'prix').map(({ fait, puce: x }) => dessinee(etat, fait, fait.genre === 'localisation' ? { ...x, id: `${x.id}/${fait.cible}` } : x)));
+  p.jets.flatMap((j) => faitsDuJet(etat, 'consequence', j, catalogueDu(etat)).filter(({ fait }) => !j.marchandage || fait.genre === 'prix').map(({ fait, puce: x }) => dessinee(etat, fait, fait.genre === 'localisation' ? { ...x, id: `${x.id}/${fait.cible}` } : x)));
 
 /** L'opposition tranchée du jet `j`, vue de sa rangée `rang` : le DR net, au signe de qui l'emporte ; et l'issue du Test
  *  opposé quand le jet de la rangée, seul, dirait le contraire, en `defense` le sort du coup. */
@@ -200,7 +200,7 @@ function critique(etat: Partie, p: Projection, corps: readonly Element[], espace
   const partie = corps.find((e): e is Puce => e.type === 'puce' && e.id === `${espace}/localisation`);
   // `revelationDeLEtape` dit chaque fait de l'étape en puce, dans leur ordre.
   const puces = corps.filter((e): e is Puce => e.type === 'puce');
-  const sauve = rangee && porteurParId(etat, touche)?.exitReason === 'destin' && findCritEntrySuffered(rangee.id)?.entry.lethal;
+  const sauve = rangee && porteurParId(etat, touche)?.exitReason === 'destin' && findCritEntrySuffered(rangee.id, catalogueDu(etat))?.entry.lethal;
   const blessures = faits.flatMap((f, k) => (f.genre === 'blessures' && f.cible === touche && puces[k] ? [puces[k]] : []));
   return [
     ...(auTour && auTour.id !== touche ? [entite(`heros/${auTour.id}`, nomEnVue(etat, auTour.id) ?? '', [...visage(etat, auTour.id), ligne('critique', t('ecran.critique.sur', { cible: nom }))])] : []),
@@ -263,7 +263,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: str
   if (premier.cible === null && !masque(premier)) {
     const table = ligneDe(premier)?.genre === 'table';
     // Une table dit ses conséquences en toutes lettres : chacune nomme qui la subit, s'il n'est pas déjà en face.
-    const faits = !table ? [] : p.jets.flatMap((j) => faitsDuJet(etat, 'consequence', j)).map(({ fait, puce: x }) =>
+    const faits = !table ? [] : p.jets.flatMap((j) => faitsDuJet(etat, 'consequence', j, catalogueDu(etat))).map(({ fait, puce: x }) =>
       [fait.cible === premier.combattant ? null : nomEnVue(etat, fait.cible), [x.libelle, x.valeur].filter(Boolean).join(' ')].filter(Boolean).join(t('ecran.separateur')));
     return tirage(etat, premier, table, { titre, autres: autres.map((e) => autreJet(premier, e)), dits: [...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...faits] });
   }
@@ -324,7 +324,7 @@ function duDebutDuRound(etat: Partie, choix: Choix): Choix {
     const id = 'args' in b.jeu ? b.jeu.args[2] : null;
     return typeof id === 'string' ? porteurParId(etat, id) : undefined;
   };
-  const payeurs = choix.valeurs.filter((b) => { const c = nomme(b); return premier && !!c && !freeActFirst(c, etat.pendingRoundStart); });
+  const payeurs = choix.valeurs.filter((b) => { const c = nomme(b); return premier && !!c && !freeActFirst(c, etat.pendingRoundStart, catalogueDu(etat)); });
   const reserves: Puce[] = [];
   const valeurs = choix.valeurs.map((b): Bouton => {
     const c = nomme(b);
@@ -365,7 +365,7 @@ function confirmer(valeurs: readonly Bouton[]): Bouton {
 }
 
 /** Le joueur place-t-il encore les siens avant le premier Round (`combattantsAPlacer`) ? */
-const seDeploie = (etat: Partie): boolean => combattantsAPlacer(etat).length > 0;
+const seDeploie = (etat: Partie): boolean => combattantsAPlacer(etat, catalogueDu(etat)).length > 0;
 
 /** La cible se désigne-t-elle sur le terrain, que la fenêtre laisse voir (`CLIC_DU_CHAMP`) ? */
 const seViseAuChamp = (g: Element): boolean => g.type === 'formulaire' && g.verbe === CLIC_DU_CHAMP;
@@ -455,7 +455,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const qui = proprietaire && porteurParId(etat, proprietaire) && !bandeCourante(etat) ? proprietaire : null;
   // Un fait que l'étape annonce se dit en étiquette ; le reste de ce qu'elle dit, en phrase.
   const annonces = new Map((etape?.reveal ? [] : etape?.outcome ?? []).flatMap(({ entree }, i) =>
-    (entree.sorte === 'fait' ? [[`issue/${i}`, puceDuFait(etat, 'issue', entree.fait, i, 'neutre')] as const] : [])));
+    (entree.sorte === 'fait' ? [[`issue/${i}`, puceDuFait(etat, 'issue', entree.fait, i, 'neutre', catalogueDu(etat))] as const] : [])));
   const dits = corps.filter((e) => e.type === 'ligne').map((e) => {
     const fait = (annonces as ReadonlyMap<string, Puce>).get(e.id);
     return fait ? ligne('cout', [fait.libelle, fait.valeur].filter(Boolean).join(' ')) : e;

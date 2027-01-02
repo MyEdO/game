@@ -265,7 +265,7 @@ export function objetsAReparer(s: Jeu, m: MerchantState, resolveTrapping: Trappi
   const refusDuPrix = (hero: Combatant, item: ItemInstance, pour?: Combatant, aRabais = false) =>
     refusDePrendreALHomme(s, hero, [item]) ?? refusDeReparation(s, m, hero, item, resolveTrapping, cat, pour, aRabais) ?? refusDeLaContrepartie(contrepartie, coutDeReparation(s, item, resolveTrapping, cat, pour, aRabais));
   return effectifDeLaCompagnie(s, m.compagnie).flatMap((hero) => exemplairesDuHeros(s, hero).flatMap((item) => [
-    ...(degatsSubis(item) > 0 || partDeReparation(item, cat) !== undefined ? [{ cle: cleDuTravail(item.uid, false), hero, item, refus: isRepairable(item) ? refusDuPrix(hero, item) : { motif: 'irreparable' as const, objet: dataLabel(item.label) } }] : []),
+    ...(degatsSubis(item) > 0 || partDeReparation(item, cat) !== undefined ? [{ cle: cleDuTravail(item.uid, false), hero, item, refus: isRepairable(item, cat) ? refusDuPrix(hero, item) : { motif: 'irreparable' as const, objet: dataLabel(item.label) } }] : []),
     ...(defautARabais(item, cat) ? [{ cle: cleDuTravail(item.uid, false, true), hero, item, aRabais: true as const, refus: refusDuPrix(hero, item, undefined, true) }] : []),
     ...(essaiPour(item, hero, cat) === 'mal' ? [{ cle: cleDuTravail(item.uid, true), hero, item, pour: hero, refus: refusDuPrix(hero, item, hero) }] : []),
   ]));
@@ -366,7 +366,7 @@ function marchanderLePrix(get: Get, set: Set, mode: ModeDeMarche): void {
  *  pour une variation nulle, puis la méfiance. LDB 59 l.43, l.54 ; LDB 12 l.160 */
 export function prixDuMarchandage(s: Jeu, step: CascadeStep, cat: Catalogue = catalogueDuProcessus()): { issue: BargainOutcome; mefiance: boolean; applique: Applique } {
   const jet = garanti(estJete(step.result) ? step.result : undefined, step.id, 'jet du Marchandage');
-  const opp = garanti(oppositionDeLEtape(step, jet), step.id, 'opposition figée du Marchandage');
+  const opp = garanti(oppositionDeLEtape(step, jet, cat), step.id, 'opposition figée du Marchandage');
   const joueur = garanti(step.actorId ? porteurParId(s, step.actorId) : undefined, step.actorId, 'marchandeur');
   const issue = issueDuMarchandage({ attackerWins: VAINQUEUR_DU_GROUPE[opp.winner] === 'attaquant', netSL: opp.netSL }, hasBargainBonus(joueur, cat));
   const mode: ModeDeMarche | null = step.meta?.routeId !== undefined ? null : step.meta?.mode === 'vente' ? 'vente' : 'achat';
@@ -490,7 +490,7 @@ export const joursAvantDeRetenter = (cible: Pick<CibleDEvaluation, 'appraiseTrie
 
 /** Le membre valide de `party` à qui son Talent dit à la vue ce qu'est `cible` (`reconnueParLeTalent`). VDM 77 l.24 */
 const quiReconnait = (party: readonly Combatant[], { qualities }: Pick<CibleDEvaluation, 'qualities'>, cat: Catalogue): Combatant | undefined =>
-  qualities && party.find((h) => !isOutOfAction(h) && reconnueParLeTalent({ qualities }, h, cat));
+  qualities && party.find((h) => !isOutOfAction(h, cat) && reconnueParLeTalent({ qualities }, h, cat));
 
 /** Refus de l'Évaluation (`evaluation`) ou de la Détection d'artefact (`detection`) de `cible` au jour `jour` : manquée trop
  *  récemment (règle maison `marche-evaluation-delai-jours`), personne ne peut la tenter (LDB 09 l.30), ou chaque

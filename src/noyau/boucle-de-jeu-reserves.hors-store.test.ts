@@ -274,7 +274,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
 
   it('Tir rapide (interruption, LDB 10) : tir hors-tour SANS réordonner ; son tour normal a lieu mais épuisé', () => {
     const { H, E } = endOfRoundBattle(0);
-    H.talents = [{ talentId: 'tir-rapide', times: 1 }];
+    H.talents = [{ id: 'tir-rapide', times: 1 }];
     H.weapons = [{ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 30, qualities: [] }] as never;
     rangedOf(H).loaded = true; H.movement = 4; H.pos = { x: 0, y: 0 };
     E.pos = { x: 2, y: 0 }; // à portée, ligne de vue dégagée (scène vide)
@@ -304,7 +304,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
 
   it('Tir rapide (LDB 10) — chemin IA : un ennemi tireur interrompt à l’ouverture du Round (`lancerLeRound`) et épuise son tour', () => {
     const { H, E } = endOfRoundBattle(0);
-    E.talents = [{ talentId: 'tir-rapide', times: 1 }];
+    E.talents = [{ id: 'tir-rapide', times: 1 }];
     E.weapons = [{ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 30, qualities: [] }] as never;
     rangedOf(E).loaded = true; E.pos = { x: 2, y: 0 };
     H.pos = { x: 0, y: 0 };

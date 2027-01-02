@@ -52,7 +52,7 @@ function lanceur(id: string, main: 'main' | 'secondaire' = 'main', blessures = 1
   const item: ItemInstance = { ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id };
   const c = combattantDeTest({
     id: 'l', label: 'Lanceur', camp: 'groupe', items: [item], loadouts: [{ [main]: id }] as unknown as Combatant['loadouts'], wounds: blessuresDeBase(12, blessures),
-    talents: [{ talentId: 'magie-des-arcanes', times: 1 }, { talentId: 'magie-mineure', times: 1 }], spells: [SORT],
+    talents: [{ id: 'magie-des-arcanes', times: 1 }, { id: 'magie-mineure', times: 1 }], spells: [SORT],
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   });
   recomputeLoadout(c, cat);

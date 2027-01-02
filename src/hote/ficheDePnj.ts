@@ -20,6 +20,7 @@ import { valeurOuTiret } from '../lib/valeurOuTiret';
 import { fait, type Fait } from './faits';
 import type { Apercu, Jeu as JeuDeLHote, Puce } from './elements';
 import { tableDuLivre, type TableDuLivre } from './texteDuLivre';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Le renvoi d'un terme de la fiche au catalogue : sa catégorie et son id. */
 export interface Renvoi { categorie: string; id: string }
@@ -221,9 +222,9 @@ const parNom = (a: Entree, b: Entree): number => a.nom.localeCompare(b.nom, 'fr'
 
 /** Les sections de la fiche, dans l'ordre du statbloc, chacune sous le bandeau de sa clé du catalogue ou son titre, et
  *  ses entrées ; Atouts et défauts si l'auteur en veut les descriptions. */
-const SECTIONS_DE_LA_FICHE: readonly (readonly [string, MsgKey | string, (f: FicheDuPorteur, c: Complements, d: Descriptions) => Entree[]])[] = [
+const SECTIONS_DE_LA_FICHE: readonly (readonly [string, MsgKey | string, (f: FicheDuPorteur, c: Complements, d: Descriptions, cat: Catalogue) => Entree[]])[] = [
   ['charge', 'ecran.bien.encombrement', surcharge],
-  ['attaques', 'ecran.statbloc.attaques', (f) => f.armes.map((a) => ({ nom: a.libelle, renvoi: a.renvoi, precision: precisionDe([`${t('ecran.statbloc.test')} ${a.valeur}`, ...weaponStatParts(a.profil)], a.qualites) }))],
+  ['attaques', 'ecran.statbloc.attaques', (f, _c, _d, cat) => f.armes.map((a) => ({ nom: a.libelle, renvoi: a.renvoi, precision: precisionDe([`${t('ecran.statbloc.test')} ${a.valeur}`, ...weaponStatParts(a.profil, cat)], a.qualites) }))],
   ['armure', 'ecran.statbloc.armure', (f, c) => [
     ...(c.bonusDEndurance === undefined ? [] : [{ nom: 'Bonus d’Endurance', valeur: c.bonusDEndurance }]),
     ...c.armures.map((a) => ({ nom: a.libelle, renvoi: a.renvoi, valeur: `+${a.pa}`, precision: precisionDe(a.emplacement ? [a.emplacement] : [], a.qualites, ' ; ') })),
@@ -254,8 +255,8 @@ export const colonnes = (f: FicheDuPorteur): [string, string][] =>
   [[t('ecran.statbloc.m'), String(f.mouvement)], ...f.caracteristiques.map((c): [string, string] => [c.abrege, valeurOuTiret(c.valeur)]), [t('ecran.statbloc.b'), String(f.blessures[1])]];
 
 /** Les sections non vides de `f`, avec leur bandeau et leurs entrées. */
-export const sections = (f: FicheDuPorteur, c: Complements, d: Descriptions) => SECTIONS_DE_LA_FICHE.flatMap(([cle, bandeau, entrees]) => {
-  const liste = entrees(f, c, d);
+export const sections = (f: FicheDuPorteur, c: Complements, d: Descriptions, cat: Catalogue = catalogueDuProcessus()) => SECTIONS_DE_LA_FICHE.flatMap(([cle, bandeau, entrees]) => {
+  const liste = entrees(f, c, d, cat);
   return liste.length ? [{ cle, bandeau: bandeau.includes('.') ? t(bandeau as MsgKey) : bandeau, liste }] : [];
 });
 
@@ -282,7 +283,7 @@ function enTexte(liste: readonly Entree[], c: Complements, d: Descriptions): str
 }
 
 /** La fiche `f` en texte brut, avec l'habillage `h` et les compléments `c`. */
-export function ficheEnTexte(f: FicheDuPorteur, h: Habillage = {}, c: Complements = SANS_COMPLEMENT): string {
+export function ficheEnTexte(f: FicheDuPorteur, h: Habillage = {}, c: Complements = SANS_COMPLEMENT, cat: Catalogue = catalogueDuProcessus()): string {
   const d = h.descriptions ?? DESCRIPTIONS_D_OFFICE;
   return [
     f.nom.toUpperCase(),
@@ -293,15 +294,15 @@ export function ficheEnTexte(f: FicheDuPorteur, h: Habillage = {}, c: Complement
     colonnes(f).map(([a, v]) => `${a} ${v}`).join('  '),
     '',
     ...(!h.bourse ? [] : [`${t('ecran.bourse')} : ${formatMoney(f.bourse)}`]),
-    ...sections(f, c, d).map(({ bandeau, liste }) => `${bandeau} : ${enTexte(liste, c, d)}`),
+    ...sections(f, c, d, cat).map(({ bandeau, liste }) => `${bandeau} : ${enTexte(liste, c, d)}`),
     ...(h.notes ? ['', `Notes : ${h.notes}`] : []),
     ...(f.source ? ['', t('ecran.statbloc.source', { source: f.source.libelle })] : []),
   ].join('\n');
 }
 
 /** Les sortes de choses que `f` a, et que le livre décrit. */
-export const sortesDecrites = (f: FicheDuPorteur, c: Complements): SorteDeDescription[] => SORTES_DE_DESCRIPTIONS.map(([k]) => k).filter((k) => {
-  const avec = (sortes: SorteDeDescription[]) => ficheEnTexte(f, { descriptions: { sortes, longueur: 'phrase' } }, c);
+export const sortesDecrites = (f: FicheDuPorteur, c: Complements, cat: Catalogue = catalogueDuProcessus()): SorteDeDescription[] => SORTES_DE_DESCRIPTIONS.map(([k]) => k).filter((k) => {
+  const avec = (sortes: SorteDeDescription[]) => ficheEnTexte(f, { descriptions: { sortes, longueur: 'phrase' } }, c, cat);
   return avec([k]) !== avec([]);
 });
 
@@ -345,12 +346,12 @@ function lignesImprimees(nom: string, faits: readonly string[], desc = '', retra
 }
 
 /** Le document de l'impression et du presse-papiers, avec les mêmes choix de contenu que la fiche. */
-export function contenuSurPapier(f: FicheDuPorteur, h: Habillage = {}, c: Complements = SANS_COMPLEMENT): EncadreImprime {
+export function contenuSurPapier(f: FicheDuPorteur, h: Habillage = {}, c: Complements = SANS_COMPLEMENT, cat: Catalogue = catalogueDuProcessus()): EncadreImprime {
   const d = h.descriptions ?? DESCRIPTIONS_D_OFFICE;
   const rubriques: EncadreImprime['rubriques'] = [];
   if (c.valeur !== undefined) rubriques.push({ titre: 'Force au combat', lignes: [{ texte: `${Math.round(c.valeur)} PX` }] });
   if (h.bourse) rubriques.push({ titre: t('ecran.bourse'), lignes: [{ texte: formatMoney(f.bourse) }] });
-  for (const { cle, bandeau, liste } of sections(f, c, d)) {
+  for (const { cle, bandeau, liste } of sections(f, c, d, cat)) {
     const lignes: EncadreImprime['rubriques'][number]['lignes'] = [];
     if (cle === 'competences' || (cle === 'possessions' && liste.every((e) => !e.precision && !descriptionDe(e, c, d)))) {
       lignes.push({ texte: liste.map((e) => enLigne(e, c, d)).join(', ') });

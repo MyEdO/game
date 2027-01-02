@@ -109,6 +109,7 @@ import type { SouffleAuPoint } from '../pendings/cloture';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { COND } from '../../engine/etatsNommes';
 import { bestDefenseMode, contexteEnMelee } from './choixDeDefense';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 
 /**
@@ -166,7 +167,7 @@ export function suitesDeLaDefense(get: Get, set: SetFn, attacker: Combatant, tar
       critLog.push(entreeDeGeste({ id: target.id, nom: nomDe(target) }, { verbe: 'placerUnCritique', cible: { id: attacker.id, nom: nomDe(attacker) }, circonstance: 'enDefense' }));
       // L'instantané garde l'Avantage que l'échange laisse à l'attaquant. LDB 14 l.217 ; LDB 17 l.32
       const avant = instantaneAvantLeCoup(attacker);
-      poserLElan(avant, avantageDuCoup('apresCoup', res, weapon, attacker, target, etatDAvantage(get().battle, attacker, target), false, get().catalogue).etat.attaquant);
+      poserLElan(avant, avantageDuCoup('apresCoup', res, weapon, attacker, target, etatDAvantage(get().battle, attacker, target, get().catalogue), false, get().catalogue).etat.attaquant);
       applyCoupCritiqueSec(get, set, attacker, dd.roll, 'double', { attackerId: target.id, weapon: res.parryWeapon?.label, weaponObj: res.parryWeapon }, critLog, target, avant);
     }
   }
@@ -197,10 +198,10 @@ function jouerLesModificateurs(get: Get, set: SetFn, attacker: Combatant, target
 
 /** L'attaque engage les deux corps au contact, jamais un objet inanimé ni par l'éperonnage, et se marque au Round ; rend ce que ce lien fait perdre (`engage`). LDB 13 l.169-175 ;
  *  EW 18 l.39 ; LDB 85 l.383 */
-function engagerParLeCoup(attacker: Combatant, target: Combatant, weapon: Weapon, suite: SuiteDeCoup): Applique {
+function engagerParLeCoup(attacker: Combatant, target: Combatant, weapon: Weapon, suite: SuiteDeCoup, cat: Catalogue = catalogueDuProcessus()): Applique {
   if (isInanimate(target)) return [];
   markAttacked(attacker, target);
-  return weapon.type === 'melee' && !suite.eperonnage ? engage(attacker, target) : [];
+  return weapon.type === 'melee' && !suite.eperonnage ? engage(attacker, target, cat) : [];
 }
 
 /** La touche tue sa cible sans Blessure à compter (`AttackResult.autoKill`). LDB 16 l.113 ; LDB 17 l.29 ; LDB 43 l.281 */
@@ -208,7 +209,7 @@ function tuerDOffice(get: Get, set: SetFn, attacker: Combatant, target: Combatan
   gacherLaVisee(get().battle, attacker, 'action', get().catalogue);
   attacker.pointage = undefined;
   const vulnerable = auteursDeSaVulnerabilite(target, get().catalogue);
-  const surpris: Applique = [...engagerParLeCoup(attacker, target, weapon, suite), ...retirerLEtat(target, COND.surpris, 1, get().catalogue)]; // LDB 16 l.139 ; LDB 85 l.43
+  const surpris: Applique = [...engagerParLeCoup(attacker, target, weapon, suite, get().catalogue), ...retirerLEtat(target, COND.surpris, 1, get().catalogue)]; // LDB 16 l.139 ; LDB 85 l.43
   const avantLeCoup = instantaneAvantLeCoup(target);
   const coup = coupSansDefense(attacker, target); // nommé tant que la victime voit qui la frappe
   const mort: Applique = [];
@@ -382,7 +383,7 @@ function appliquerLaTouche(
   const { plan, compte: coupCompte } = planifie;
   const battle = get().battle;
   employerLaVisee(get, attacker, suite);
-  const critLog: EntreeDuJournal[] = [...engagerParLeCoup(attacker, target, weapon, suite), ...retirerLEtat(target, COND.surpris, 1, get().catalogue)]; // LDB 16 l.139 ; LDB 85 l.43
+  const critLog: EntreeDuJournal[] = [...engagerParLeCoup(attacker, target, weapon, suite, get().catalogue), ...retirerLEtat(target, COND.surpris, 1, get().catalogue)]; // LDB 16 l.139 ; LDB 85 l.43
   const avantLeCoup = instantaneAvantLeCoup(target); // LDB 17 l.32 — avant Renversement, Empoignade et Blessures
   const suspendreSesEtapes = releverLesEtapesDuCoup(get, set, target.id, avantLeCoup);
   const opposant = opposantDuCoup(get(), target, res);

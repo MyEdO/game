@@ -202,7 +202,7 @@ describe('défense (LDB 23 l.207 — Parade = Corps à corps)', () => {
  */
 describe('Talent + jeton simultanément applicables (LDB 10 Sociable + LDB 23 l.216) : le Talent gratuit prime, le jeton reste intact', () => {
   it('`jetInverser@test` consomme le Talent (illimité), préserve le jeton', () => {
-    const actor = combattantDeTest({ id: 'h1', label: 'Héros', camp: 'groupe', fortune: 0, resilience: 0, talents: [{ talentId: 'sociable', times: 1 }] });
+    const actor = combattantDeTest({ id: 'h1', label: 'Héros', camp: 'groupe', fortune: 0, resilience: 0, talents: [{ id: 'sociable', times: 1 }] });
     applyOps(actor, [{ op: 'grantReverseToken' }], { auteurId: null, idNeuf: idsDeTest, label: 'Observer une cible' }); // sans `skill` = tout Test
     banc.setState({
       party: [actor],

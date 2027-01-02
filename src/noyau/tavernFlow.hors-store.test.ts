@@ -27,7 +27,6 @@ import { HABITUE } from './taverne/partie';
 import { tavernPartieEnCours, tavernParams, type ReglageDePartie } from './tavernFlow';
 import { TAVERN_FAST_RULE } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
-import { setRule, resetRule } from '../engine/policy';
 import { hasCondition } from '../engine/conditions';
 import { poserLEtat } from '../engine/poseDesEtats';
 import { findTavernGameById } from '../engine/tavernGame';
@@ -613,20 +612,18 @@ describe('Bras de fer (NADJ 57 l.7)', () => {
   });
 
   it('contre un HABITUÉ, en Avantage de GROUPE : son gain de manche tombe, sa perte non (AA 84 l.12, l.41-43)', () => {
-    setRule('combat-aa-avantage-groupe', true);
-    try {
-      const [a] = endurants();
-      banc.setState({ party: [a] });
-      get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'profil', id: 'humain' } });
-      const valeur = (get().sequence!.chargeUtile as { opponentValue: number }).opponentValue;
-      const adverse = () => jete(rangeeDe(HABITUE).result);
-      const camp = () => (get().sequence!.chargeUtile as { advantage?: { adversaire: number } }).advantage?.adversaire;
-      poserContreLaSalle(-30);
-      expect(camp(), 'l’habitué gagne la manche : sa réserve gagne').toBe(1);
-      poserContreLaSalle(adverse().sl + bonus(valeur) - bonus(a.characteristics.force) + 1);
-      expect(adv(a.id)).toBe(1);
-      expect(camp(), 'aucune perte de manche en Avantage de groupe').toBe(1);
-    } finally { resetRule('combat-aa-avantage-groupe'); }
+    banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': true, 'combat-aa-avantage-groupe': true }));
+    const [a] = endurants();
+    banc.setState({ party: [a] });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'profil', id: 'humain' } });
+    const valeur = (get().sequence!.chargeUtile as { opponentValue: number }).opponentValue;
+    const adverse = () => jete(rangeeDe(HABITUE).result);
+    const camp = () => (get().sequence!.chargeUtile as { advantage?: { adversaire: number } }).advantage?.adversaire;
+    poserContreLaSalle(-30);
+    expect(camp(), 'l’habitué gagne la manche : sa réserve gagne').toBe(1);
+    poserContreLaSalle(adverse().sl + bonus(valeur) - bonus(a.characteristics.force) + 1);
+    expect(adv(a.id)).toBe(1);
+    expect(camp(), 'aucune perte de manche en Avantage de groupe').toBe(1);
   });
 
   /** Pose le DR du jet du challenger contre l'habitué, dont le jet est tombé, puis clôt la manche. */
@@ -865,7 +862,7 @@ describe('la mise d’une partie', () => {
   /** MUTATION : ôter `specials` de l'entrée (`tavernGames.json`). */
   it('Impératrice écarlate : le Talent Tour des souvenirs rend le Test Facile pour son seul porteur (NADJ 68 l.9)', () => {
     const [a, b] = attables([100, 100]);
-    banc.setState({ party: [{ ...a, talents: [...(a.talents ?? []), { talentId: 'tour-des-souvenirs', times: 1 }] }, b] });
+    banc.setState({ party: [{ ...a, talents: [...(a.talents ?? []), { id: 'tour-des-souvenirs', times: 1 }] }, b] });
     defier(a, 'imperatrice-ecarlate', { nature: 'heros', id: b.id });
     expect(courante()!.participants!.map((r) => r.difficulty)).toEqual(['facile', 'accessible']);
   });

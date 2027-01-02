@@ -108,7 +108,7 @@ export const vivresDuVoyageur = (get: Get, h: Combatant, table: readonly { autre
   return (besoin, a) => {
     const repas = rationsDuSac(h, cat, undefined, auCru)(besoin, a);
     if (repas !== null) return repas;
-    const garni = table.find(({ autre, due }) => rationCount(autre) - due >= besoin);
+    const garni = table.find(({ autre, due }) => rationCount(autre, cat) - due >= besoin);
     return garni ? rationsDuSac(garni.autre, cat, undefined, auCru)(besoin, a) : null;
   };
 };
@@ -209,7 +209,7 @@ export const campe = (s: Jeu, membre: MembreDeLaReserve, aube: number): boolean 
 const compagnieDuGroupe = (s: Jeu): Compagnie => garanti(compagnieParId(s, s.compagnieDuGroupe), s.compagnieDuGroupe, 'compagnie du groupe');
 
 /** Le groupe engagé dort-il où sa compagnie se tient, sous un tour de campagne ou passager d'un navire (`estEnMer`) ? Plan
- *  `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15 ; LDB 18 l.294 ; MDG 15 l.9 ; MyEdO/game#7163 */
+ *  LDB 18 l.294 ; MDG 15 l.9 ; MyEdO/game#7163 */
 export const groupeDortAuMonde = (s: Jeu & CatalogueDeLaPartie): boolean => (!!s.tourDeCampagne || (!s.travelPlan?.sea && estEnMer(s, s.compagnieDuGroupe, s.catalogue))) && compagnieAuMonde(s, compagnieDuGroupe(s)) && s.party.some((h) => !h.dead);
 
 /** Les réservistes de la compagnie du groupe qui campent à l'aube `aube` (`campe`) ; aucun hors du monde

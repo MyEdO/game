@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { effetsDeLAppel, SONS_DE_LA_PARTIE, TEINTE_DU_CRITIQUE, TEINTE_DU_FLOTTANT, TEINTE_DU_GESTE, type Effet } from './effetsDeLAppel';
+import { effetsDeLAppel, renduDuSort, SONS_DE_LA_PARTIE, TEINTE_DU_CRITIQUE, TEINTE_DU_FLOTTANT, TEINTE_DU_GESTE, type Effet } from './effetsDeLAppel';
 import { sonDEffet } from '../data/schemas/sons/registre';
 import type { ChargeDAttaque } from './bus';
 import type { Evenement } from './partie/appels';
@@ -46,6 +46,7 @@ const CATALOGUE = catalogueDeTest({
     },
     { id: 'attaque-naturelle', type: 'rendus', label: 'Morsure', couleur: '#b04030' },
     { id: 'jet', type: 'rendus', label: 'Jet', couleur: '#ab8967' },
+    { id: 'sort-de-dhar', type: 'rendus', label: 'Dhar', couleur: '#5a1a6a', impactVisuel: 'vortex-noir' },
     { id: 'sort-arcane', type: 'rendus', label: 'Vents', couleur: '#9b7bff' },
     {
       id: 'sort-de-feu', type: 'rendus', label: 'Sort de feu', couleur: '#ab1234',
@@ -58,6 +59,7 @@ const CATALOGUE = catalogueDeTest({
     { id: 'deroute', type: 'rendus', label: 'Déroute', couleur: '#c060c0', impactVisuel: 'deroute' },
   ],
   'actions.json': [
+    { id: 'incantation-gratuite', type: 'actions', label: 'Lancer ce sort en Action gratuite', icon: 'action/incanter', surface: 'gestes', gate: ['incantation-libre-ouverte', 'mains-pour-le-grimoire'], run: 'incanterEnActionGratuite', armed: true, mode: 'incantation', candidates: 'sorts-en-action-gratuite', coutAction: 'gratuit', rendu: null },
     { id: 'course', type: 'actions', label: 'Course', icon: 'voyage/a-pied', surface: 'action', gate: 'course-possible', run: 'armerLIntention', coutAction: 'action', rendu: { id: 'course' } },
     { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'action', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement', rendu: null },
   ],
@@ -74,9 +76,14 @@ const CATALOGUE = catalogueDeTest({
     },
   ],
   'domains.json': [
+    { id: 'dhar', type: 'domains', label: 'Dhar', famille: 'chaos', rendu: { id: 'sort-de-dhar' } },
     { id: 'feu', type: 'domains', label: 'Feu', couleur: '#ff5a2a', rendu: { id: 'sort-de-feu' } },
   ],
   'spells.json': [
+    {
+      id: 'decharge-de-corruption', type: 'spells', label: 'Décharge de corruption', famille: 'chaos',
+      cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
+    },
     {
       id: 'cauteriser', type: 'spells', label: 'Trait de feu', famille: 'arcane', domain: { id: 'feu' },
       cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
@@ -228,6 +235,15 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(unSeul(emis({ kind: 'spell', projectile: true, from: 'a', to: 'b', defense: 'aucune', result: incantation({ hit: true }), spell: 'cauteriser' }))).toMatchObject({ quoi: 'coup', issue: 'touche', couleur: '#ff5a2a', arrivee: { visuel: 'gerbe-de-flammes', son: { id: 'sort-feu' } } });
   });
 
+  it('le domaine de la famille donne son impact à un sort sans domaine, sauf si le lancement en dit un autre', () => {
+    const id = 'decharge-de-corruption', auteur = ETAT.battle!.combatants[0];
+    for (const lanceur of [undefined, auteur]) {
+      expect(renduDuSort(id, lanceur, CATALOGUE).rendu.impactVisuel).toBe('vortex-noir');
+      expect(renduDuSort(id, lanceur, CATALOGUE, 'feu').rendu.impactVisuel).toBe('gerbe-de-flammes');
+      expect(renduDuSort('drain', lanceur, CATALOGUE).rendu.id).toBe('sort-arcane');
+    }
+  });
+
   it('un sort de soutien : une incantation, sans trajet ; une Prière a son rendu ; échouée, rien n’arrive sur sa cible', () => {
     expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'a', defense: 'aucune', result: incantation({}), spell: 'benediction-de-bataille' }))).toMatchObject({ quoi: 'incantation', de: 'a', vers: 'a', reussie: true, depart: { visuel: 'canalisation' }, arrivee: { visuel: 'halo' } });
     expect(unSeul(emis({ kind: 'spell', projectile: false, from: 'a', to: 'b', defense: 'aucune', result: incantation({ cast: false }), spell: 'drain' }))).toMatchObject({ quoi: 'incantation', de: 'a', vers: 'a', reussie: false, couleur: '#9b7bff', depart: { visuel: 'dissipation', son: { id: 'souffle' } }, arrivee: null });
@@ -236,10 +252,19 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
   it('un Projectile magique raté ne vole pas : un seul effet, sur son lanceur, la dissipation teinte de son Domaine (#5929)', () => {
     const effets = effetsDeLAppel(ETAT, [emis({ kind: 'spell', projectile: true, from: 'a', to: 'b', defense: 'aucune', result: incantation({ cast: false, hit: false }), spell: 'cauteriser' })]);
     expect(effets).toEqual([{
-      quoi: 'incantation', de: 'a', vers: 'a', reussie: false, couleur: '#ff5a2a',
+      quoi: 'incantation', sort: 'cauteriser', de: 'a', vers: 'a', reussie: false, couleur: '#ff5a2a',
       depart: { visuel: 'dissipation', son: expect.objectContaining({ id: 'souffle' }) }, arrivee: null,
       flottants: [expect.objectContaining({ genre: 'rate', texte: 'Incantation ratée' })],
     }]);
+  });
+
+  it('seul le lanceur dont le sort se voit perd la vignette de l’action gratuite', () => {
+    const gratuit = (de: string): Evenement => ({ type: 'geste', de, entite: { kind: 'action', id: 'incantation-gratuite' } });
+    const echec = emis({ kind: 'spell', projectile: true, from: 'a', to: 'a', defense: 'aucune', result: incantation({ cast: false }), spell: 'cauteriser' });
+    expect(effetsDeLAppel(ETAT, [gratuit('a'), echec, gratuit('b')])).toMatchObject([
+      { quoi: 'incantation', de: 'a', reussie: false, arrivee: null },
+      { quoi: 'geste', de: 'b' },
+    ]);
   });
 
   it('un sort raté sur une cible hors du plateau se voit sur son lanceur : l’échec ne dépend que de lui (#5929)', () => {
@@ -288,6 +313,12 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(effetsDeLAppel(avec(), evenements)).toMatchObject([{ quoi: 'geste', de: effraye.id, cause: null, vers: null }]);
   });
 
+  it('le coup nié par le Destin joue un manque même si le jet touchait (CRB 025 l.25)', () => {
+    const result = { ...coup({ hit: true, woundsLost: 0, sansPrise: 'destin', advantageTo: null }), issue: issueDuCoupDeTest(false) };
+    const e = unSeul(emis({ kind: 'melee', from: 'a', to: 'b', defense: 'parade', result, weapon: arme({ subType: 'base' }) }));
+    expect(e).toMatchObject({ quoi: 'coup', issue: 'manque', flottants: [{ genre: 'rate' }] });
+  });
+
   it('les flottants d’un coup à son arrivée : ses Blessures, critiques à leur teinte, encaissé, hors de combat ; paré ou esquivé, raté', () => {
     const epee = arme({ subType: 'base' });
     const flottants = (defense: 'parade' | 'esquive' | 'aucune', r: Partial<AttackResult>) => {
@@ -323,7 +354,7 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
   });
 
   it('un État gagné flotte sur son porteur, à son nom ; une psychologie gagnée montre son geste ; toute autre marque gagnée ne rend rien : elle se voit (#5876)', () => {
-    expect(unSeul({ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'en-flammes' }, perte: null })).toEqual({ quoi: 'flottant', sur: 'b', case: null, flottant: { genre: 'etat', texte: 'En flammes', couleur: TEINTE_DU_FLOTTANT.etat, critique: false } });
+    expect(unSeul({ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'en-flammes' }, perte: null })).toEqual({ quoi: 'flottant', sur: 'b', etat: 'en-flammes', case: null, flottant: { genre: 'etat', texte: 'En flammes', couleur: TEINTE_DU_FLOTTANT.etat, critique: false } });
     expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'psychologie', id: 'frenesie' }, perte: null }])).toMatchObject([{ quoi: 'geste', de: 'b', entite: { id: 'frenesie' } }]);
     expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'maladie', id: 'galopante' }, perte: null }])).toEqual([]);
     expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'en-flammes' }, perte: 'tour' }])).toEqual([]);

@@ -44,7 +44,7 @@ export function talentMaxById(
 
 /** Les prises du Talent `talentId` dont l'instance passe `filtre`. */
 const prises = (hero: Pick<PorteurDeTalents, 'talents'>, talentId: string, filtre: (t: TalentInstance) => boolean): number =>
-  (hero.talents ?? []).filter((t) => t.talentId === talentId && filtre(t)).reduce((n, t) => n + t.times, 0);
+  (hero.talents ?? []).filter((t) => t.id === talentId && filtre(t)).reduce((n, t) => n + t.times, 0);
 
 /** Le Maxi de `max` se compte-t-il par spécialisation ? CRB 021 l.13 */
 const parSpecialisation = (max: EntreeDuDataset<'talents'>['max'] | undefined) =>
@@ -90,7 +90,7 @@ export function horsDuCulte(porteur: Pick<Combatant, 'culteBorne'>, ref: RefDesi
 
 /** Le Talent de `hero` qui prédit sa mort, et ce qu'il en fait ; `undefined` sans lui. LDB 10 l.313 ; CRB 021 l.203 */
 export function talentDeDestinee(hero: Pick<PorteurDeTalents, 'talents'>, cat: Catalogue = catalogueDuProcessus()) {
-  for (const { talentId, times } of hero.talents ?? []) {
+  for (const { id: talentId, times } of hero.talents ?? []) {
     const destinee = entreeDe('talents', talentId, cat)?.destinee;
     if (destinee && times > 0) return { ...destinee, talentId };
   }
@@ -137,7 +137,7 @@ const exclusDe = (r: TenuParLePorteur, cat: Catalogue): readonly TenuParLePorteu
  *  déclare (`incompatible`) ; `null` sans lui. CRB 021 l.394 ; CRB 115 l.174 ; VDM 19 l.59 */
 export function incompatibiliteDe(porteur: Pick<PorteurDeTalents, 'talents' | 'skills' | 'traits'>, vise: RefTypee<'talent' | 'skill'>, cat: Catalogue = catalogueDuProcessus()): TenuParLePorteur | null {
   const tenus: TenuParLePorteur[] = [
-    ...(porteur.talents ?? []).map((x) => ({ type: 'talent' as const, id: x.talentId })),
+    ...(porteur.talents ?? []).map((x) => ({ type: 'talent' as const, id: x.id })),
     ...(porteur.traits ?? []).map((x) => ({ type: 'trait' as const, id: x.id })),
     ...(porteur.skills ?? []).filter((x) => x.advances > 0).map((x) => ({ type: 'skill' as const, id: x.id })),
   ];
@@ -157,7 +157,7 @@ export function refusDeLaPrise(porteur: PorteurDeTalents, ref: RefDesignee, cat:
 }
 
 /** L'instance `x` est-elle le Talent `ref` (id et spécialisation) ? */
-const estLInstanceDe = (ref: RefDesignee) => (x: TalentInstance): boolean => x.talentId === ref.id && memeSpecialisation(x.spec, ref.spec);
+const estLInstanceDe = (ref: RefDesignee) => (x: TalentInstance): boolean => x.id === ref.id && memeSpecialisation(x.spec, ref.spec);
 
 /**
  * ACQUISITION d'une instance de Talent — seule couture qui écrit `talents` : l'espèce, le Maxi et les incompatibilités
@@ -170,7 +170,7 @@ export function acquerirTalent(porteur: PorteurDeTalents, ref: RefDesignee, cat:
   const meme = estLInstanceDe(ref);
   porteur.talents = talents.some(meme)
     ? talents.map((x) => (meme(x) ? { ...x, times: x.times + 1 } : x))
-    : [...talents, { talentId: ref.id, ...(ref.spec ? { spec: ref.spec } : {}), times: 1 }];
+    : [...talents, { id: ref.id, ...(ref.spec ? { spec: ref.spec } : {}), times: 1 }];
   return true;
 }
 

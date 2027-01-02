@@ -2,9 +2,10 @@
  * L'issue d'un Test décidée une fois par séance (op `issueDeSeance`), et l'effet que son usage déclenche à la clôture du Test
  * (`onIssueChoisie`), joués au banc sur des Talents de fixture. LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21, l.38
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
-import { flowStakeRef } from '../data/index';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -53,7 +54,7 @@ const catalogue = (coeur: Coeur): Catalogue => catalogueAvec({ 'talents.json': [
     range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, opposed: { characteristic: 'force-mentale' } }],
 } as never, { regles: {}, coeur });
 
-const banc = (coeur: Coeur = '4e', talents: Combatant['talents'] = [VOISIN, DECIDEUR, MARIN].map((talentId) => ({ talentId, times: 1 }))): Banc => {
+const banc = (coeur: Coeur = '4e', talents: Combatant['talents'] = [VOISIN, DECIDEUR, MARIN].map((talentId) => ({ id: talentId, times: 1 }))): Banc => {
   const cat = catalogue(coeur);
   const b = ouvrirLeBanc({ catalogue: cat });
   const h = combattantDeTest({ id: 'H', camp: 'groupe', fortune: 2, fate: 2, resilience: 2, talents });
@@ -70,7 +71,7 @@ const offertes = (b: Banc, pid: string = idDuTest(b.getState())) =>
   (['reussite', 'echec'] as const).map((i) => FLOWS.cascade.fermetureDeLIssue(b.getState, i, pid));
 
 const etape = (b: Banc): CascadeStep => garanti(monoStep({
-    id: 'e', kind: 'fouilleDuSite', actor: lui(b), label: 'e', rollLabel: 'e', difficulty: 'intermediaire', stake: flowStakeRef('site-decouverte'),
+    id: 'e', kind: 'fouilleDuSite', actor: lui(b), label: 'e', rollLabel: 'e', difficulty: 'intermediaire', stake: stakeRef('flux', 'site-decouverte', undefined, catalogueDuProcessus()),
     ligne: { test: { characteristic: 'force' } }, contexte: 'psych',
   } as never, b.getState().catalogue), 'e', 'étape');
 
@@ -273,13 +274,13 @@ describe('ce que l’usage déclenche à la clôture du Test (HEPG 17 l.21)', ()
   });
 
   it('Test de Corruption et opposition à un sort', () => {
-    const corrompu = banc('4e', [{ talentId: VOISIN, times: 1 }, { talentId: GARDIEN, spec: 'corruption', times: 1 }]);
+    const corrompu = banc('4e', [{ id: VOISIN, times: 1 }, { id: GARDIEN, spec: 'corruption', times: 1 }]);
     applyEffects(corrompu.getState, corrompu.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: 'H' }]);
     corrompu.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', corruptionDue(corrompu.getState())!.heroId);
     corrompu.getState().jetValider('cascade');
     expect(posees(corrompu), 'corruption').toEqual([true, false]);
 
-    const b = banc('4e', [{ talentId: VOISIN, times: 1 }, { talentId: GARDIEN, spec: 'magie', times: 1 }]);
+    const b = banc('4e', [{ id: VOISIN, times: 1 }, { id: GARDIEN, spec: 'magie', times: 1 }]);
     const jet = { roll: 90, target: 45, base: 45, sl: drFixe(-5) };
     b.setState({
       battle: { combatants: [lui(b), combattantDeTest({ id: 'B', camp: 'ennemis' })], order: ['H', 'B'], turn: 0, round: 1, log: [], over: null },

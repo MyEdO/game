@@ -73,7 +73,7 @@ describe('Avancement par PX (store) — câblage moteur', () => {
   });
 
   it('Voyageur aguerri : la région achetée est de carrière, 10 PX, et ferme les autres (LDB 11 l.204)', () => {
-    set1(mkHero({ xp: 1000, talents: [{ talentId: 'voyageur-aguerri', times: 1 }] }));
+    set1(mkHero({ xp: 1000, talents: [{ id: 'voyageur-aguerri', times: 1 }] }));
     const regions = () => buildAdvancementView(banc.getState(), h0()).skills.flatMap((r) => (r.skill.id === 'savoir' && r.inCareer ? [r.skill.spec] : []));
     expect(regions()).toEqual(expect.arrayContaining(['altdorf', 'reikland']));
     expect(regions()).not.toContain('region');
@@ -109,14 +109,14 @@ describe('Avancement par PX (store) — câblage moteur', () => {
   it('acheterLeTalent in-carrière (Sociable) : créé à times 1, coût 100', () => {
     set1(mkHero({ xp: 1000 }));
     banc.getState().acheterLeTalent('h', { id: 'sociable' });
-    expect(h0().talents.find((t) => t.talentId === 'sociable')!.times).toBe(1);
+    expect(h0().talents.find((t) => t.id === 'sociable')!.times).toBe(1);
     expect(h0().xp).toBe(900);
   });
 
   it('acheterLeTalent hors-carrière : refusé (LDB 07 l.93)', () => {
     set1(mkHero({ xp: 1000 }));
     banc.getState().acheterLeTalent('h', { id: 'tres-fort' }); // hors Niveau Agitateur
-    expect(h0().talents.find((t) => t.talentId === 'tres-fort')).toBeUndefined();
+    expect(h0().talents.find((t) => t.id === 'tres-fort')).toBeUndefined();
     expect(h0().xp).toBe(1000);
   });
 
@@ -148,21 +148,21 @@ describe('Avancement par PX (store) — câblage moteur', () => {
   it('acheterLeTalent : Maxi 1 respecté (Lire/Écrire ×2 refusé, LDB 10)', () => {
     set1(mkHero({ xp: 1000 })); // Pamphlétaire : Lire/Écrire in-carrière
     banc.getState().acheterLeTalent('h', { id: 'lire-ecrire' });
-    expect(h0().talents.find((t) => t.talentId === 'lire-ecrire')!.times).toBe(1);
+    expect(h0().talents.find((t) => t.id === 'lire-ecrire')!.times).toBe(1);
     banc.getState().acheterLeTalent('h', { id: 'lire-ecrire' });
-    expect(h0().talents.find((t) => t.talentId === 'lire-ecrire')!.times).toBe(1); // Maxi atteint
+    expect(h0().talents.find((t) => t.id === 'lire-ecrire')!.times).toBe(1); // Maxi atteint
     expect(h0().xp).toBe(900);
   });
 
   it('acheterLeTalent : Haine au Maxi (Bonus de Force Mentale) refuse un groupe neuf (LDB 10 l.18, l.546)', () => {
     // Flagellant Niveau 2 : « Haine (Hérétiques) » in-carrière ; FM 30 → Maxi 3.
-    set1(mkHero({ xp: 1000, career: 'flagellant', careerLevel: 2, talents: [{ talentId: 'haine', spec: 'peau-verte', times: 3 }] }));
+    set1(mkHero({ xp: 1000, career: 'flagellant', careerLevel: 2, talents: [{ id: 'haine', spec: 'peau-verte', times: 3 }] }));
     banc.getState().acheterLeTalent('h', { id: 'haine', spec: 'heretiques' });
-    expect(h0().talents.some((t) => t.talentId === 'haine' && t.spec === 'heretiques')).toBe(false);
+    expect(h0().talents.some((t) => t.id === 'haine' && t.spec === 'heretiques')).toBe(false);
     expect(h0().xp).toBe(1000);
-    set1(mkHero({ xp: 1000, career: 'flagellant', careerLevel: 2, talents: [{ talentId: 'haine', spec: 'peau-verte', times: 2 }] }));
+    set1(mkHero({ xp: 1000, career: 'flagellant', careerLevel: 2, talents: [{ id: 'haine', spec: 'peau-verte', times: 2 }] }));
     banc.getState().acheterLeTalent('h', { id: 'haine', spec: 'heretiques' });
-    expect(h0().talents.find((t) => t.talentId === 'haine' && t.spec === 'heretiques')?.times).toBe(1);
+    expect(h0().talents.find((t) => t.id === 'haine' && t.spec === 'heretiques')?.times).toBe(1);
   });
 
   it('acheterLeTalent : « +5 Caractéristique de départ » passif à l\'achat (Guerrier né, LDB 10)', () => {
@@ -200,7 +200,7 @@ describe('Avancement par PX (store) — câblage moteur', () => {
   it('emplacement « (Au choix) » : désignation gratuite d\'un talent d\'espèce, puis montée ×2 à 200 PX', () => {
     // Conseiller (Niveau 1) : « Savoir-vivre (Au choix) ». Le héros possède déjà
     // Savoir-vivre (Criminels) ×1 (espèce) — cas utilisateur « Sens aiguisé (Goût) ».
-    set1(mkHero({ xp: 1000, career: 'conseiller', talents: [{ talentId: 'savoir-vivre', spec: 'criminels', times: 1 }] }));
+    set1(mkHero({ xp: 1000, career: 'conseiller', talents: [{ id: 'savoir-vivre', spec: 'criminels', times: 1 }] }));
     const view = buildAdvancementView(banc.getState(), h0());
     const slot = view.talents.find((t) => t.entry === 'Savoir-vivre (Au choix)')!;
     // `option.label` est la clé de câblage OPAQUE (refKey) ; `display` porte le texte.
@@ -211,21 +211,21 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     expect(h0().careerSlotChoices?.['conseiller']?.[slot.slotKey]).toBe('savoir-vivre|criminels');
     expect(h0().xp).toBe(1000); // gratuit
     banc.getState().acheterLeTalent('h', { id: 'savoir-vivre', spec: 'criminels' });
-    expect(h0().talents.find((t) => refLabel('talents', { id: t.talentId, spec: t.spec }) === 'Savoir-vivre (Criminels)')!.times).toBe(2);
+    expect(h0().talents.find((t) => refLabel('talents', { id: t.id, spec: t.spec }) === 'Savoir-vivre (Criminels)')!.times).toBe(2);
     expect(h0().xp).toBe(800); // 2ᵉ acquisition = 200 PX (LDB 07 l.105)
     // Le slot étant désigné, une AUTRE spec est hors carrière → refusée (l.97).
     banc.getState().acheterLeTalent('h', { id: 'savoir-vivre', spec: 'nobles' });
-    expect(h0().talents.find((t) => refLabel('talents', { id: t.talentId, spec: t.spec }) === 'Savoir-vivre (Nobles)')).toBeUndefined();
+    expect(h0().talents.find((t) => refLabel('talents', { id: t.id, spec: t.spec }) === 'Savoir-vivre (Nobles)')).toBeUndefined();
   });
 
   it('emplacement « (Au choix) » : l\'achat via un slot libre le DÉSIGNE automatiquement', () => {
     set1(mkHero({ xp: 1000, career: 'conseiller' }));
     banc.getState().acheterLeTalent('h', { id: 'savoir-vivre', spec: 'nobles' });
-    expect(h0().talents.find((t) => refLabel('talents', { id: t.talentId, spec: t.spec }) === 'Savoir-vivre (Nobles)')!.times).toBe(1);
+    expect(h0().talents.find((t) => refLabel('talents', { id: t.id, spec: t.spec }) === 'Savoir-vivre (Nobles)')!.times).toBe(1);
     expect(Object.values(h0().careerSlotChoices?.['conseiller'] ?? {})).toContain('savoir-vivre|nobles');
     // Slot consommé : une autre spec n'est plus achetable dans CETTE carrière.
     banc.getState().acheterLeTalent('h', { id: 'savoir-vivre', spec: 'criminels' });
-    expect(h0().talents.find((t) => refLabel('talents', { id: t.talentId, spec: t.spec }) === 'Savoir-vivre (Criminels)')).toBeUndefined();
+    expect(h0().talents.find((t) => refLabel('talents', { id: t.id, spec: t.spec }) === 'Savoir-vivre (Criminels)')).toBeUndefined();
   });
 
   it('op px sur le groupe : octroie les PX à TOUT le groupe (via trigger)', () => {

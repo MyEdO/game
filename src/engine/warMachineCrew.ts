@@ -61,7 +61,7 @@ export interface ServiceDeLaPiece {
 export function serviceDeLaPiece(poste: ShipPoste, chef: Combatant, combatants: readonly Combatant[], cat: Catalogue): ServiceDeLaPiece {
   const aptes = exposedCrew((poste.crewIds ?? []).flatMap((id) => combatants.find((c) => c.id === id) ?? []));
   const engin = poste.item.weaponGroup ? mannedPosteWeapon(chef, poste, cat) : undefined;
-  return { aptes: aptes.length, qualifies: engin ? aptes.filter((c) => hasWeaponGroupSkill(c, engin, 'distance')).length : aptes.length, ...(poste.instable ? { instable: true } : {}) };
+  return { aptes: aptes.length, qualifies: engin ? aptes.filter((c) => hasWeaponGroupSkill(c, engin, 'distance', cat)).length : aptes.length, ...(poste.instable ? { instable: true } : {}) };
 }
 
 /** `weapon` telle que la tire ce service : l'Arme d'équipe, la machine de guerre, les servants manquants et la nacelle instable. Partagé par le

@@ -218,7 +218,7 @@ describe('Parade sous le catalogue de sa partie', () => {
     });
     const secondaire = { ...arme, hand: 'secondaire' } as const;
     const porteur = combattantDeTest();
-    const ambidextre = (times: number) => combattantDeTest({ talents: [{ talentId: 'ambidextre', times }] });
+    const ambidextre = (times: number) => combattantDeTest({ talents: [{ id: 'ambidextre', times }] });
     avecLeRepli(repli, () => {
       expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', undefined, secondaire, B).mods)).toBe(-20);
       expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', undefined, secondaire, catChiffre).mods)).toBe(-15);

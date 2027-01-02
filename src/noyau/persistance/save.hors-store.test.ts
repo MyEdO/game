@@ -341,14 +341,14 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     save.data = {
       ...save.data,
       party: [{
-        ...heros('h'), skills: [{ id: 'calme' }, { id: 'competence-disparue' }], talents: [{ talentId: 'beni' }, { talentId: 'talent-disparu' }], spells: ['sort-disparu'],
+        ...heros('h'), skills: [{ id: 'calme' }, { id: 'competence-disparue' }], talents: [{ id: 'beni' }, { talentId: 'talent-disparu' }], spells: ['sort-disparu'],
         diseases: [{ id: 'maladie-disparue' }], mutations: [{ id: 'mutation-disparue' }], traits: [{ id: 'trait-disparu' }], liveTraits: [{ id: 'trait-disparu' }],
         psychTraits: [{ type: 'psychologie-disparue' }], weapons: [arme('qualite-de-l-arme')], items: [arme('qualite-de-l-objet')],
       }] as unknown as SaveGame['data']['party'],
     };
     const { etat, retraits } = chargerLaSave(save, cat);
     const [h] = etat.party;
-    expect([h.skills.map((x) => x.id), h.talents.map((x) => x.talentId), h.spells, h.diseases, h.mutations, h.traits, h.liveTraits, h.psychTraits]).toEqual([['calme'], ['beni'], [], [], [], [], [], []]);
+    expect([h.skills.map((x) => x.id), h.talents.map((x) => x.id), h.spells, h.diseases, h.mutations, h.traits, h.liveTraits, h.psychTraits]).toEqual([['calme'], ['beni'], [], [], [], [], [], []]);
     expect([h.weapons[0].qualities, h.items![0].qualities]).toEqual([[{ id: 'devastatrice' }], [{ id: 'devastatrice' }]]);
     expect(retraits?.entrees).toEqual({
       skills: ['competence-disparue'], talents: ['talent-disparu'], spells: ['sort-disparu'], maladies: ['maladie-disparue'], mutations: ['mutation-disparue'],

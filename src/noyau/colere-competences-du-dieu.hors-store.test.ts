@@ -110,7 +110,7 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
   });
 
   it('la Bénédiction du Monument priée sans culte : 26-30 frappe les Compétences de la divinité du Monument (Lustria 86 l.82 ; #6733)', () => {
-    const [soldat] = groupeDeScenario(idsDeTest, 'soldat');
+    const [soldat] = groupeDeScenario(idsDeTest, ['soldat']);
     poserLesBlessures(soldat, { ...soldat.wounds, current: soldat.wounds.max - 5 });
     const skills = entreeDe('gods', 'shallya', banc.getState().catalogue)!.associatedSkills;
     const avant = valeurs(soldat, skills);
@@ -122,7 +122,7 @@ describe('Colère des dieux — malus aux Compétences associées à la divinit�
 
   /** MUTATION : retirer le `case 'deitySkillMod'` d'`opSansObjet` (`engine/ops/sansObjet.ts`) — `applyOps` tait la rangée. */
   it('sans divinité : la rangée tirée par la Prière est sans effet, et le journal le dit', () => {
-    const [soldat] = groupeDeScenario(idsDeTest, 'soldat');
+    const [soldat] = groupeDeScenario(idsDeTest, ['soldat']);
     expect(priestCult(soldat)).toBeUndefined();
     poserLesBlessures(soldat, { ...soldat.wounds, current: soldat.wounds.max - 5 });
     const effets = structuredClone(soldat.activeEffects ?? []);

@@ -118,7 +118,7 @@ export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDu
       if (!scene || !point || (!auDecor && fermetureDe(scene, cible.id, catalogue))) return [];
       const allume = op.geste === 'allumer', auContact = allume && !auDecor;
       const cases = ctx.casesDeZone ?? (auContact ? discTiles(point, 1, point.z, echelleDe(scene)) : [point]);
-      const enJeu = zonesEnJeu({ battle, scene });
+      const enJeu = zonesEnJeu({ battle, scene }, catalogue);
       if (allume && op.inextinguible) {
         const tenus = feuxDuDecor(scene, cases, true, catalogue, op.max);
         if (!tenus.length) return [];

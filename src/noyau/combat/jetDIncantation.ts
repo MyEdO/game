@@ -151,7 +151,7 @@ export function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p:
   const { sea, env, missile } = jetNaturelDIncantation(s, p, actor, t, spell, cat);
   const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea, env }, cat);
   const malepierreConsumed = adj.success && !estUneRune(spell) ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
-  const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
+  const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat), cat) : adj;
   const plancher = resilience && castInfo(spell).requireNI ? Math.max(0, garanti(castingNumberOf(spell, env, p.rituel?.niMods, actor, cat), spell.id, 'NI du Sort incanté') - reserveAuDr(actor, spell, cat) - jet.sl) : 0;
   return castRelance(s, p, rederiveCastSL(actor, t, spell, lancerRepose(jet, { base: p.result.base, malepierreConsumed, drDeLaCible: p.result.drDeLaCible }), missile, plancher, sea, env, cat, p.rituel?.niMods));
 }
@@ -229,16 +229,16 @@ const FLUX = paresseux({
         const ni = castInfo(spell).requireNI ? garanti(castingNumberOf(spell, env, p.rituel?.niMods, actor, catalogueDu(s)), spell.id, 'NI du Sort incanté') - reserveAuDr(actor, spell, catalogueDu(s)) : 0;
         const cible = p.result ? (p.result.target > 0 ? cibleDe(cibleDuLancement(p.result)) : null) : castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s), sources);
         if (!cible) return null; // Compétence d'incantation non maîtrisée : rien à forcer
-        const tgt = clampTarget(cible).target;
+        const tgt = clampTarget(cible, undefined, catalogueDu(s)).target;
         // Dé PAR DÉFAUT = LE MEILLEUR (LDB 17 l.68 « vous choisissez le résultat »), jamais le dé raté
         // courant — plancher conservé : le sort PART (DR ≥ NI).
-        const cDie = bestForcedRoll(tgt);
-        const dr = withCastTestDRMods(actor, 'incantation', evaluateTest(cDie, cible), { spell, sea, env }, catalogueDu(s)).sl;
+        const cDie = bestForcedRoll(tgt, undefined, catalogueDu(s));
+        const dr = withCastTestDRMods(actor, 'incantation', evaluateTest(cDie, cible, undefined, undefined, catalogueDu(s)), { spell, sea, env }, catalogueDu(s)).sl;
         // Le jet posé (s'il existe) reste la base du re-dérivé — malepierre déjà consommée comprise. Sans jet posé, la
         // Malepierre se compte sur le DR du dé choisi, comme au jet. LDB 46 l.176
         const choisi = forcedTR({ porteur: actor.id, ...testDuLancement(actor, spell, catalogueDu(s)) }, cDie, cible, { impose: dr }, undefined, undefined, catalogueDu(s));
         const malepierreConsumed = p.result || estUneRune(spell) ? undefined : malepierreDR(Math.max(0, choisi.sl), malepierreReserveOf(actor, catalogueDu(s)));
-        const force = malepierreConsumed ? bumpSL(choisi, malepierreConsumed) : choisi;
+        const force = malepierreConsumed ? bumpSL(choisi, malepierreConsumed, undefined, catalogueDu(s)) : choisi;
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.
         return castRelance(s, p, rederiveCastSL(actor, target, spell, lancerRepose(force, p.result ? { base: p.result.base, malepierreConsumed: p.result.malepierreConsumed, drDeLaCible: p.result.drDeLaCible } : { malepierreConsumed, drDeLaCible: cible.dr }), missile, Math.max(0, ni - force.sl), sea, env, catalogueDu(s), p.rituel?.niMods));
@@ -247,8 +247,8 @@ const FLUX = paresseux({
       return castRelance(s, p, jeterLIncantation(s, p, actor, target, spell, jeterAuDe(catalogueDu(s)), catalogueDu(s)));
     },
     // Issue CANONIQUE = d100 propre réussi (LDB 12 l.25-28) — relance/Pacte alignés sur le jet propre.
-    outcome: ({ result }) => (result
-      ? TestOutcome.seal({ roll: result.roll, target: result.target, success: verdictNaturel(result), sl: result.sl, echecImpose: result.echecImpose })
+    outcome: ({ result }, s) => (result
+      ? TestOutcome.seal({ roll: result.roll, target: result.target, success: verdictNaturel(result, undefined, catalogueDu(s)), sl: result.sl, echecImpose: result.echecImpose })
       : TestOutcome.seal({ roll: 0, target: 0, success: false, sl: 0 })),
     // Inversion (LDB 12 l.42) : le Test de lancement du sort, qu'un jeton peut seul viser (Lustria 88 l.27).
     reverse: {

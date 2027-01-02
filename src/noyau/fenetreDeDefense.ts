@@ -132,7 +132,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     if (res) return reactionSurDefenseGagnee(genre, cat) && !gagnee ? { motif: 'defenseNonGagnee', geste: genre } : jetLance;
     if (pd.shieldReaction === genre) return null;
     if (defenseur.usedShieldReactionRound) return { motif: 'bouclierUtilise' };
-    const avantage = spendableAdvantage(s.battle, defenseur);
+    const avantage = spendableAdvantage(s.battle, defenseur, cat);
     return avantage < coutDuBouclier ? { motif: 'elanInsuffisant', qui: garanti(nomEnVue(s, defenseur.id), defenseur.id, 'défenseur'), cout: coutDuBouclier, avantage } : null;
   };
   // LDB 10 l.1033 ; CRB 021 l.526
@@ -176,7 +176,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
       ])
       : null,
     renonce: !!pd.renonce,
-    jet: ligne && { ...ligne, difficulte: difficultyText(ligne.difficulty, ligne.difficultyCombined) },
+    jet: ligne && { ...ligne, difficulte: difficultyText(ligne.difficulty, ligne.difficultyCombined, cat) },
     issue: res && coup ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : res.advantageTo !== 'defenseur' ? 'attaque' : pd.mode === 'parade' ? 'parade' : 'esquive', coup: coupDApresLElan(coup.entree, !res.hit, faits, defenseur), faits } : null,
   };
 }

@@ -1,6 +1,5 @@
 /**
- * LE TOUR DE CAMPAGNE JOUÉ À L'HÔTE TEXTE, L'IA QUI ORDONNE (MyEdO/game#5695, #5585 ; plan
- * `docs/plans/2026-12-03-tour-de-campagne.md` § 3.5 à § 3.7, § 3.9, § 3.12) : un jeu qui déclare un réglage du tour et un
+ * LE TOUR DE CAMPAGNE JOUÉ À L'HÔTE TEXTE, L'IA QUI ORDONNE (MyEdO/game#5695, #5585) : un jeu qui déclare un réglage du tour et un
  * profil `conquerir`, sa carte une compagnie de départ de la guilde en A ; par les seuls outils de l'hôte, le meneur
  * renvoyé ; la compagnie de départ née à son effectif, la suite du premier `resoudreLeTour` dit l'ordre de l'IA et son
  * départ, le journal son arrivée, la prise de B sans combat et la clôture ; la partie rouverte par son fichier rejoue le

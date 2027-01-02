@@ -108,7 +108,7 @@ function jouerLeFeu(get: Get, set: Set, coque: Combatant, horsBataille?: true): 
  *  aptes du groupe en voyage. */
 function bordHorsDuRound(get: Get): { coque: Combatant; debout: Combatant[] } | undefined {
   const { battle, vessel, travelPlan, party, catalogue } = get();
-  if (!battle) return travelPlan?.vehicle && { coque: travelPlan.vehicle, debout: equipageApte(party) };
+  if (!battle) return travelPlan?.vehicle && { coque: travelPlan.vehicle, debout: equipageApte(party, catalogue) };
   const coque = battle.combatants.find((c) => estLeNavireDeCampagne(c, vessel));
   return coque && {
     coque, debout: (coque.crewIds ?? []).flatMap((id) => { const c = inBattleId(battle, id); return c && tientSonCamp(get(), c, 'groupe', catalogue) ? [c] : []; }),

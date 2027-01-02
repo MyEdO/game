@@ -33,7 +33,7 @@ afterEach(() => vi.restoreAllMocks());
 const venteux = (): ItemInstance => ({ ...itemFromTrappingById('dague', idsDeTest)!, uid: 'venteux', equipped: false, qualities: [{ id: 'vents-tourbillonnants' }] }) as ItemInstance;
 /** Un lanceur de Langue (Magick) 60. */
 const lanceur = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id: 'l', label: 'Lanceur', camp: 'groupe', pos: { x: 0, y: 0 }, talents: [{ talentId: 'magie-des-arcanes', times: 1 }], spells: [SORT],
+  id: 'l', label: 'Lanceur', camp: 'groupe', pos: { x: 0, y: 0 }, talents: [{ id: 'magie-des-arcanes', times: 1 }], spells: [SORT],
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }, { id: 'focalisation', spec: 'aqshy', characteristic: 'force-mentale', advances: 30 }], ...over,
 });
 const porteur = (x: number, camp: Combatant['camp'] = 'groupe') => combattantDeTest({ id: 'p', label: 'Porteur', camp, pos: { x, y: 0 }, items: [venteux()] });
@@ -131,7 +131,7 @@ describe('ce que l’objet n’atteint pas', () => {
   it('la Prière (LDB 46 l.184)', () => {
     const cat = catalogueAvec({ 'spells.json': [{ ...SORT_COMMUN, id: PRIERE, label: 'Prière sur soi', commun: undefined, famille: 'beni', ...surSoi } as never] });
     banc.recomposer(cat);
-    combat(null, lanceur({ items: [venteux()], spells: [PRIERE], talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }], skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }] as never }));
+    combat(null, lanceur({ items: [venteux()], spells: [PRIERE], talents: [{ id: 'beni', spec: 'sigmar', times: 1 }], skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }] as never }));
     const c = banc.getState().battle!.combatants[0];
     castSpell(banc.getState, banc.setState, c, c, PRIERE, null);
     expect(etapes()).toEqual(['incantation']);

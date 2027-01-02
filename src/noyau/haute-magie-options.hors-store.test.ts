@@ -158,7 +158,7 @@ describe('Effets de la Haute Magie', () => {
   });
 
   it('un allié meilleur lanceur du même Domaine ne jette pas la tentative gratuite, que le lanceur seul fait (HEPG 42 l.151)', () => {
-    const ARCANES = [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
+    const ARCANES = [{ id: 'magie-des-arcanes', spec: 'feu', times: 1 }];
     const allie = combattantDeTest({ id: 'allie', label: 'Allié', camp: 'groupe', pos: { x: 7, y: 6 }, characteristics: { intelligence: 90 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }], talents: ARCANES });
     const { banc } = ouvrirLeCombatDeSorts(SORTS, {}, [allie], { lanceur: { talents: ARCANES } });
     incanterEnCombat(banc, MALEFICE);

@@ -50,14 +50,14 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() }); });
 type Fiche = Parameters<typeof combattantDeTest>[0];
 const langue = { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 };
 const focalisation = (spec?: string) => ({ id: 'focalisation', ...(spec ? { spec } : {}), characteristic: 'force-mentale', advances: 20 });
-const arcanes = (spec: string) => ({ talentId: 'magie-des-arcanes', spec, times: 1 });
+const arcanes = (spec: string) => ({ id: 'magie-des-arcanes', spec, times: 1 });
 const pion = (id: string, over: Fiche = {}): Combatant => combattantDeTest({
   id, label: id, camp: 'ennemis', ...(over?.camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), weapons: [MELEE], wounds: blessuresDeBase(60), pos: { x: 12, y: 10 },
   characteristics: { intelligence: 50, 'force-mentale': 40, endurance: 30, sociabilite: 40, initiative: 40 }, ...over,
 } as Fiche);
 const mage = (over: Fiche = {}): Combatant => pion('w', { camp: 'groupe', pos: { x: 10, y: 10 }, skills: [langue], ...over } as Fiche);
 const RESISTANTS = { traits: [{ id: 'resistance-a-la-magie' }] } as never as Fiche;
-const TALENTUEUX = { talents: [{ talentId: 'resistance-a-la-magie', times: 1 }] } as never as Fiche;
+const TALENTUEUX = { talents: [{ id: 'resistance-a-la-magie', times: 1 }] } as never as Fiche;
 
 function auCombat(...combatants: Combatant[]): Combatant[] {
   const order = combatants.map((c) => c.id);
@@ -220,7 +220,7 @@ describe('le lanceur skaven et la malepierre (CRB 070 l.139)', () => {
 });
 
 describe('les Dieux Sombres (CRB 074 l.11, l.39, l.61)', () => {
-  const adepte = (dieu: string) => mage({ camp: 'ennemis', talents: [{ talentId: 'magie-du-chaos', spec: dieu, times: 1 }] } as Fiche);
+  const adepte = (dieu: string) => mage({ camp: 'ennemis', talents: [{ id: 'magie-du-chaos', spec: dieu, times: 1 }] } as Fiche);
   const cible = () => pion('o', { camp: 'groupe' } as Fiche);
 
   it('Nurgle : un Sort à durée rend purulentes les Blessures de sa cible', () => {
@@ -316,7 +316,7 @@ describe('l’offre suit l’édition et le Dieu (CRB 074)', () => {
   const NEUFS = ['haletha-s-joy', 'shepherd-s-eye', 'glamour', 'make-hale', 'festering-inflammation', 'miasma-of-pestilence'];
   const offre = (talent: object, cat: Catalogue): string[] => learnableSpells(mage({ talents: [talent] } as Fiche), cat).map((o) => o.spell.id);
   it('un adepte n’apprend que les Sorts de son dieu', () => {
-    const du = (dieu: string) => offre({ talentId: 'magie-du-chaos', spec: dieu, times: 1 }, g().catalogue);
+    const du = (dieu: string) => offre({ id: 'magie-du-chaos', spec: dieu, times: 1 }, g().catalogue);
     expect(du('nurgle')).toContain('festering-inflammation');
     expect(du('tzeentch')).not.toContain('festering-inflammation');
     expect(du('tzeentch')).not.toContain('fantasmagorie');
@@ -324,7 +324,7 @@ describe('l’offre suit l’édition et le Dieu (CRB 074)', () => {
   });
   it('aucun Sort neuf sous le cœur 4e', () => {
     const cat = catalogueDuBanc();
-    const tous = [...['nurgle', 'tzeentch', 'slaanesh'].map((spec) => ({ talentId: 'magie-du-chaos', spec, times: 1 })), arcanes('magie-naturelle'), arcanes('sorcellerie')].flatMap((t) => offre(t, cat));
+    const tous = [...['nurgle', 'tzeentch', 'slaanesh'].map((spec) => ({ id: 'magie-du-chaos', spec, times: 1 })), arcanes('magie-naturelle'), arcanes('sorcellerie')].flatMap((t) => offre(t, cat));
     expect(tous.filter((id) => NEUFS.includes(id))).toEqual([]);
     expect(offre(arcanes('sorcellerie'), g().catalogue)).toEqual(expect.arrayContaining(['glamour', 'make-hale']));
   });

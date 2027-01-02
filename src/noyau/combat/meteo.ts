@@ -77,7 +77,7 @@ export function tirEmpecheParLeTemps(temps: MeteoDuLieu['temps'], arme: Weapon |
 export function piecesQuiTirent(get: Get, ship: Combatant, side?: ShipPoste['side']): ShipPoste[] {
   const cat = catalogueDu(get());
   const { temps } = meteoDuLieu(get());
-  return (side ? bearingPostes(ship, side) : postesPretsAFaireFeu(ship)).filter((p) => !tirEmpecheParLeTemps(temps, p.item, p.item, cat));
+  return (side ? bearingPostes(ship, side, cat) : postesPretsAFaireFeu(ship, cat)).filter((p) => !tirEmpecheParLeTemps(temps, p.item, p.item, cat));
 }
 
 /** À l'entrée en combat de `entrants`, le temps du lieu gâte leur poudre exposée (`poudreGateeParLeTemps`) : la charge de chaque arme à

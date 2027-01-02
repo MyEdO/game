@@ -102,7 +102,7 @@ describe('La fouille du vainqueur à la partie joueur', () => {
       clic('[data-tour]');
       expect([refus(), etat().tourDeCampagne!.numero]).toEqual([null, numero + 1]);
     });
-  }, 120_000);
+  });
 
   describe('ce qui corrompt', () => {
     poserLaTrouvailleQuiCorrompt();
@@ -116,6 +116,6 @@ describe('La fouille du vainqueur à la partie joueur', () => {
         clic('.gs-fenetre .gs-ligne:last-of-type');
         expect([etat().pendingCascade, $('[data-fouille-lue]') !== null, objets(bretteur).includes(OBJETS.or)]).toEqual([null, true, false]);
       });
-    }, 120_000);
+    });
   });
 });
