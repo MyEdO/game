@@ -3,6 +3,7 @@
 import type { Get, Set as SetFn } from '../flowTypes';
 import { hebergerLesCibles } from '../combatPlacement';
 import type { Combatant } from '../../engine/types';
+import { traitCapability } from '../../engine/traits/dispatch';
 import { LIBELLE_DE_GRAVITE, type MiscastResult, type MiscastSeverity, cadrerLeContrecoup, componentDowngrade, miscastRowSource } from '../../engine/miscast';
 import { type OptionsDeLImparfaite, autourDe, autresSujets, corruptionDuTirage, emitMiscastTriggered, etapeDImparfaite, miscastTableSpec } from './imparfaite';
 import { type EntreeDuJournal, entreeDEtapeDuSort, entreeDeConsequencePerdue, entreeDeSansObjet } from '../../engine/journal';
@@ -105,6 +106,10 @@ export function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, s
     if (downgraded === null) return { lignes: [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee' })], issue: 'evitee' };
     due = downgraded;
     lignes.push(entreeDEtapeDuSort({ etape: 'imparfaiteDegradee', lanceur: { id: caster.id, nom: nomDe(caster) } }));
+  }
+  if (due === 'majeure' && traitCapability(caster.traits, 'imparfaiteMajeureReduite', get().catalogue)) { // Lustria 52 l.146
+    due = 'mineure';
+    lignes.push(entreeDEtapeDuSort({ etape: 'imparfaiteDegradee', lanceur: { id: caster.id, nom: nomDe(caster) }, deNature: true }));
   }
   const ignoree = !opts?.sansRemede && (severity === 'mineure' || due === 'mineure') ? maladresseIgnoree(get, set, caster) : null;
   // Ce que le lanceur ignore, ceux de sa zone le subissent. EDOC 100 l.7

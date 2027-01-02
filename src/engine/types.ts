@@ -2860,6 +2860,8 @@ export type UpkeepDeferTest = (spec: {
   | SansTest & { kind: 'epreuve-de-maladie'; tirage: { epreuve: string }; de?: never }
   /** Aucun Test : le d100 de la maladie `meta.diseaseName`, contractée à `pourcent` ou dessous. SYL 16 l.72 */
   | SansTest & { kind: 'risque-de-maladie'; pourcent: number; tirage?: never; de?: never }
+  /** Aucun Test du porteur : celui du parasite de la maladie `meta.diseaseName`, d'Endurance `pourcent`. Lustria 79 l.169 */
+  | SansTest & { kind: 'epreuve-du-parasite'; pourcent: number; tirage?: never; de?: never }
 ), minute?: number) => void;
 
 /** Ce qu'un dé d'entretien n'est pas : un Test. */

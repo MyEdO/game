@@ -5,6 +5,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { endOfRound, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { contractDisease, declareDisease, poserLeTemps, sujetDeContraction } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -25,6 +26,8 @@ import { membreParId } from './compagnies';
 const vide = catalogueDeTest({});
 const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-a-des-de-test', undefined, vide);
 const PHASEE = idDeFixtureSousCatalogue('maladie', 'maladie-phasee-de-test', undefined, vide);
+const PARASITE = idDeFixtureSousCatalogue('creature', 'parasite-de-test', undefined, vide);
+const HEBERGEE = idDeFixtureSousCatalogue('maladie', 'parasitisme-de-test', undefined, vide);
 const LDB = { book: 'livre-de-base', page: 186 };
 const JOURS = { dice: { n: 1, sides: 10 }, unite: 'days' } as const;
 type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
@@ -35,9 +38,14 @@ const base = livreDe(catalogueDuBanc());
 const CATALOGUE = catalogueDeTest({
   ...base,
   regles: { ...base.regles, 'maladie-mode': 'full' },
+  'creatures.json': [...(base['creatures.json'] ?? []), {
+    id: PARASITE, type: 'creatures', label: 'Parasite de test', source: LDB, titre: null, folder: null,
+    char: { B: 1, endurance: 25 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
+  }],
   'maladies.json': [
     ...(base['maladies.json'] ?? []),
     maladie(MALADIE),
+    maladie(HEBERGEE, { duration: 'jusquAuTraitement', parasite: { id: PARASITE } }),
     maladie(PHASEE, { suite: [{ symptoms: ['fievre'], duration: JOURS }], dailyTest: { test: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } }, symptom: 'fievre' }, symptoms: [{ symptom: 'fievre' }] }),
   ],
 });
@@ -153,5 +161,38 @@ describe('le d100 d’un vivre qui lasse (SYL 16 l.72)', () => {
     expect(get().pendingCascade!.participants.map((e) => [e.kind, e.actorId, e.result?.success])).toEqual([['risque-de-maladie', 'h1', undefined]]);
     draineEtapes(get, 10, (e) => (e.kind === 'risque-de-maladie' ? de : 5));
     expect(['h1', 'h2'].map((id) => (membreParId(get(), id)!.diseases ?? []).map((d) => d.id))).toEqual([attendues, []]);
+  });
+});
+
+describe('le parasite que le poison éprouve (Lustria 79 l.169)', () => {
+  const heberger = (etat: 'empoisonne' | 'extenue', rounds: number) => {
+    const h = membreParId(get(), 'h1')!;
+    h.diseases = [contractDisease(HEBERGEE, { incubation: 'instant' }, CATALOGUE)!];
+    poserLEtat(h, etat, 1, CATALOGUE, { auteur: null });
+    for (let i = 0; i < rounds; i++) endOfRound(h, idsDeTest, undefined, CATALOGUE);
+    projeterLesEtats(h, []);
+    get().avancerLeTemps(MINUTES_PER_DAY);
+  };
+  const eprouves = (de: number) => draineEtapes(get, 40, (e) => (e.kind === 'epreuve-du-parasite' ? de : 5)).flatMap((e): { kind?: string; target?: number }[] => e.participants ?? [e]).filter((e) => e.kind === 'epreuve-du-parasite');
+
+  it.each([['empoisonne', 1], ['extenue', 2]] as const)('%s %i Round(s) : aucune Épreuve, la maladie tient', (etat, rounds) => {
+    heberger(etat, rounds);
+    expect(eprouves(100)).toEqual([]);
+    expect(maladieDe('h1')?.id).toBe(HEBERGEE);
+  });
+  it('autant de Rounds que le Bonus d’Endurance du parasite : il résiste à son Endurance, et le compte repart', () => {
+    heberger('empoisonne', 2);
+    expect(eprouves(25)).toHaveLength(1);
+    expect(maladieDe('h1')).toMatchObject({ id: HEBERGEE, roundsDePoison: 0 });
+    get().avancerLeTemps(2 * MINUTES_PER_DAY);
+    expect(maladieDe('h1')?.id).toBe(HEBERGEE);
+  });
+  it('au-dessus de son Endurance il meurt, et son hôte guérit le lendemain', () => {
+    heberger('empoisonne', 2);
+    eprouves(26);
+    expect(maladieDe('h1')).toMatchObject({ id: HEBERGEE, fin: 'echeance', durationMinutes: MINUTES_PER_DAY });
+    get().avancerLeTemps(MINUTES_PER_DAY);
+    draineEtapes(get, 40, () => 5);
+    expect(maladieDe('h1')).toBeUndefined();
   });
 });

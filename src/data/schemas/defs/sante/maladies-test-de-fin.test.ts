@@ -74,7 +74,7 @@ describe('la contagion par contact est la seule cadence de la maladie (MSR 53 l.
   const absents = tableTotale([
     'epreuveTiree', 'aggravationInfection', 'testDeContraction', 'apresGuerison', 'infectionPassive', 'contaminatesWaterBarrel', 'dailyTest', 'mutation',
     'dureeAuFrais', 'reExposition', 'neToucheQue', 'epargne', 'suite', 'endTestDifficulty', 'traitement',
-    'selonLePorteur', 'prolongations', 'jusquALaMort', 'destin', 'aLaMort', 'expositionQuotidienne',
+    'selonLePorteur', 'prolongations', 'jusquALaMort', 'destin', 'aLaMort', 'expositionQuotidienne', 'parasite',
   ], () => null);
   const variante = (details: Partial<MaladieDuBanc>) => {
     const { type: _type, id: _id, label: _label, ...edition } = maladie(details);

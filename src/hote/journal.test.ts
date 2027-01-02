@@ -480,6 +480,7 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
     const elsa = { id: 'e', nom: lanceur };
     const cas: readonly (readonly [EtapeDuSort, string])[] = [
       [{ etape: 'imparfaiteDegradee', lanceur: elsa }, "Elsa : le composant ramène l'Incantation Imparfaite Majeure à Mineure."],
+      [{ etape: 'imparfaiteDegradee', lanceur: elsa, deNature: true }, 'Elsa maîtrise sa magie : l’Incantation Imparfaite Majeure n’est que Mineure.'],
       [{ etape: 'prixDeSurincantation', lanceur: elsa, source: { kind: 'sort', id: 'carreau' } }, 'Elsa paie le prix de la Surincantation (Carreau).'],
       [{ etape: 'resistanceALaMagie', cible: elsa, reduction: 2 }, 'Elsa résiste à la magie (−2 DR de Sort).'],
       [{ etape: 'rebond', sort, cible: elsa }, `${nomDuSort} rebondit sur Elsa !`],

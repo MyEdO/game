@@ -11,7 +11,9 @@ import type { LignesDeDefense } from '../../engine/combat';
 import { ligneDeRegle, ligneParSeuil } from '../../engine/reglesChiffrees';
 import { isEngaged, meleeReachRank } from '../../engine/engagement';
 import { grappleEnvMod } from '../../engine/grapple';
+import { couvertLePlusProtecteur } from '../../engine/cover';
 import { sizeGap, tailleCourante } from '../../engine/size';
+import { couvertPorte } from '../../engine/traits/dispatch';
 import { assiseFerme, surnombreDeLAttaque } from './surnombre';
 import { ancreDeLaScene, corpsDe, distanceDeContact, directionDesCorps } from '../monde/footprint';
 import { resolveQualities, lignesDuTestALObjet } from '../../engine/qualities/dispatch';
@@ -242,7 +244,10 @@ export function attackEnv(
     // Commandant d'équipe (AA 86 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).
     poser(teamCommandMod(scene, attacker, weapon, battle.combatants));
-    couvrir(couvertContreLeTir(scene, (sansStructure) => (sansStructure ? regard(true) : los), attacker, corpsA!, corpsC!, target, battle.combatants, cat));
+    const capVise = capEnCombat(s, target.id);
+    const deFace = !capVise || !corpsVise || !isFlankOrRear(capVise, directionDesCorps(scene, corpsVise, corpsA!, cat));
+    couvrir(couvertLePlusProtecteur(couvertPorte(target.traits, deFace, cat),
+      couvertContreLeTir(scene, (sansStructure) => (sansStructure ? regard(true) : los), attacker, corpsA!, corpsC!, target, battle.combatants, cat)));
     obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.93)
     // Tir en bougeant (LDB 14 l.70 ; CRB 036 l.161) : sous `avantLeTir`, le seul déplacement déjà parcouru avant l'Action de
     // qui tient le tour ; sinon si l'on bouge ET tire au même Round. Le Mouvement étant

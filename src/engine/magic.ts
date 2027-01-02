@@ -1662,7 +1662,7 @@ function jugeDeLIncantation(
   const info = castInfo(spell);
   const ni = info.requireNI || (spell.lecture && !estUneRune(spell)) ? garanti(castingNumberOf(spell, env, niMods, caster, cat), spell.id, 'NI du Sort incanté') : undefined;
   const elargiEnMer = domainSeaWidensCritFumble(auVentDuLieu(caster, spell, env, cat), atSea, cat);
-  const elargiAuLieu = !castInfoIsPrayer(spell) && environmentWidensCrit(env, cat);
+  const elargiAuLieu = !castInfoIsPrayer(spell) && (environmentWidensCrit(env, cat) || traitCapability(caster.traits, 'critiqueAuZero', cat));
   const favori = favoriDuFlux(spell, env, caster, cat);
   const reserve = reserveAuDr(caster, spell, cat);
   // `base` : le Niveau de Compétence du lanceur, RELU à sa source canonique — jamais `t.base`, que le

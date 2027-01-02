@@ -95715,6 +95715,15 @@
           },
           {
             "id": "telepathie"
+          },
+          {
+            "id": "contemplation"
+          },
+          {
+            "id": "teleportation-d-urgence"
+          },
+          {
+            "id": "palanquin"
           }
         ],
         "optionals": [],
@@ -95971,6 +95980,18 @@
       },
       {
         "id": "telepathie"
+      },
+      {
+        "id": "contemplation"
+      },
+      {
+        "id": "teleportation-d-urgence"
+      },
+      {
+        "id": "maitre-des-incidents-magiques"
+      },
+      {
+        "id": "palanquin"
       }
     ],
     "skills": [
@@ -96249,6 +96270,18 @@
       },
       {
         "id": "telepathie"
+      },
+      {
+        "id": "contemplation"
+      },
+      {
+        "id": "teleportation-d-urgence"
+      },
+      {
+        "id": "maitre-des-incidents-magiques"
+      },
+      {
+        "id": "palanquin"
       }
     ],
     "skills": [
@@ -96550,6 +96583,21 @@
       },
       {
         "id": "telepathie"
+      },
+      {
+        "id": "contemplation"
+      },
+      {
+        "id": "teleportation-d-urgence"
+      },
+      {
+        "id": "maitre-des-incidents-magiques"
+      },
+      {
+        "id": "don-du-pouvoir-total"
+      },
+      {
+        "id": "palanquin"
       }
     ],
     "skills": [
@@ -96864,6 +96912,21 @@
       },
       {
         "id": "telepathie"
+      },
+      {
+        "id": "contemplation"
+      },
+      {
+        "id": "teleportation-d-urgence"
+      },
+      {
+        "id": "maitre-des-incidents-magiques"
+      },
+      {
+        "id": "don-du-pouvoir-total"
+      },
+      {
+        "id": "palanquin"
       }
     ],
     "skills": [
@@ -106122,6 +106185,9 @@
       },
       {
         "id": "attaquant-immobile"
+      },
+      {
+        "id": "nuee-de-spores"
       }
     ],
     "optionals": [],
@@ -106145,14 +106211,6 @@
           "b0": 0,
           "b1": 0,
           "sum": "17bbf16939c65310"
-        },
-        {
-          "kind": "blocs",
-          "sec": "blood-hungry-spore-cloud",
-          "secOcc": 1,
-          "b0": 4,
-          "b1": 5,
-          "sum": "d5dab4ce349d8373"
         }
       ]
     },
@@ -106630,6 +106688,9 @@
         "value": 3,
         "arg": "Dents",
         "natural": true
+      },
+      {
+        "id": "douve-dans-le-crane"
       }
     ],
     "optionals": [
@@ -106657,14 +106718,6 @@
           "b0": 0,
           "b1": 0,
           "sum": "907535fbbdbf766a"
-        },
-        {
-          "kind": "blocs",
-          "sec": "brainfluke",
-          "secOcc": 2,
-          "b0": 4,
-          "b1": 4,
-          "sum": "9309b6d8c32a8fdf"
         }
       ]
     },
@@ -106923,6 +106976,10 @@
       {
         "id": "taille",
         "arg": "petite"
+      },
+      {
+        "id": "maladie",
+        "arg": "convulsions-du-ver-aveugle"
       },
       {
         "id": "attaquant-immobile"
@@ -109907,6 +109964,93 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Garde d’une cité-temple de la jungle lustrienne (Lustria 82 l.9)."
+    },
+    "grantGroups": [
+      "hommes-lezards"
+    ]
+  },
+  {
+    "id": "saurus-difforme",
+    "type": "creatures",
+    "label": "Saurus difforme",
+    "titre": null,
+    "folder": "Bestiaire lustrien",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 53,
+      "capacite-de-tir": null,
+      "force": 58,
+      "endurance": 55,
+      "initiative": 25,
+      "agilite": 35,
+      "dexterite": 25,
+      "intelligence": 11,
+      "force-mentale": 20,
+      "sociabilite": null,
+      "B": 17
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 3,
+        "matiere": "peau"
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "a-sang-froid"
+      },
+      {
+        "id": "maladie",
+        "arg": "fievre-du-crane-jaune"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "arme",
+        "value": 9,
+        "natural": true
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "lustria",
+      "page": 58,
+      "note": "Lustria 26 l.76"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "corrupted-spawning-pool",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "916dbb6c7173afd9"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "homme-lezard"
+    },
+    "milieux": [
+      "jungle",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lustria",
+        "page": 58,
+        "note": "Lustria 26 l.74"
+      }
     },
     "grantGroups": [
       "hommes-lezards"

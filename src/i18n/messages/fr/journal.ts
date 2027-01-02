@@ -373,6 +373,7 @@ export const journal = {
   'journal.geste.lacherLaBordee.chef': '{name} lâche une bordée sur {cible} ({bord}, {pieces} {pieces:pièce|pièces}), sous les ordres de {chef}.',
   // Les étapes du déroulé d'un Sort (entrée `etapeDuSort`, `texteDeLEtapeDuSort`, `hote/journal.ts`).
   'journal.etapeDuSort.imparfaiteDegradee': "{name} : le composant ramène l'Incantation Imparfaite Majeure à Mineure.",
+  'journal.etapeDuSort.imparfaiteDegradee.deNature': '{name} maîtrise sa magie : l’Incantation Imparfaite Majeure n’est que Mineure.',
   'journal.etapeDuSort.resistanceALaMagie': '{name} résiste à la magie (−{reduction} DR de Sort).',
   'journal.etapeDuSort.rebond': '{sort} rebondit sur {name} !',
   'journal.etapeDuSort.colere': 'Le dé des unités ({unites}) trahit les Péchés de {name} ({peche}) : Colère des dieux !',

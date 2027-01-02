@@ -452,6 +452,8 @@ export const jets = {
   'seuil.nonExpose': 'pas d’exposition',
   'seuil.contractee': 'maladie contractée',
   'seuil.nonContractee': 'pas de maladie',
+  'seuil.parasiteSurvit': 'le parasite survit',
+  'seuil.parasiteMort': 'le parasite meurt',
   'seuil.survient': 'survient',
   'seuil.evite': 'évité',
   'seuil.munitionRetrouvee': 'retrouvée intacte',

@@ -4,6 +4,7 @@ import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 import { z } from 'zod';
 import { castingKindSchema } from '../../grammaire/valeurs/incantation';
 import { charKeySchema, valeurParIndiceSchema } from '../../grammaire/valeurs/profil';
+import { couvertDifficultySchema } from '../../grammaire/valeurs/difficulte';
 import { deDeTirageSchema } from '../../grammaire/valeurs/des';
 import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
 import { issueDEmpoignadeSchema, enumNomme, mutationKindSchema } from '../../grammaire/valeurs/enums';
@@ -147,6 +148,14 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   chargeDeChoc: z.boolean().optional(),
   /** Lustria 76 l.27 */
   avantageDeCharge: z.number().int().positive().optional(),
+  /** Le couvert que le porteur emporte avec lui contre les tirs, selon qu'ils viennent de devant ou d'ailleurs. Lustria 52 l.167 */
+  couvertPorte: nommerChamps(z.strictObject({ devant: couvertDifficultySchema, ailleurs: couvertDifficultySchema }), {
+    devant: { label: 'De devant' }, ailleurs: { label: 'Des côtés et de derrière' },
+  }).optional(),
+  /** Lustria 52 l.144 */
+  critiqueAuZero: z.literal(true).optional(),
+  /** Lustria 52 l.146 */
+  imparfaiteMajeureReduite: z.literal(true).optional(),
   /** ADE II 29 l.187 */
   structResistant: z.boolean().optional(),
   /** ADE II 29 l.191 */
@@ -242,6 +251,9 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   monturePasPressee: { label: 'Course fermée au cavalier', hint: 'Le Test de Chevaucher ne la fait pas courir' },
   chargeDeChoc: { label: 'Charge de choc', hint: 'Sa Charge montée renverse les créatures plus petites sur son passage' },
   avantageDeCharge: { label: 'Avantage gagné à la Charge', hint: 'Remplace l’Avantage que vaut une course assez longue' },
+  couvertPorte: { label: 'Couvert emporté', hint: 'Le couvert que le porteur a partout contre les tirs ; un meilleur couvert du terrain le remplace' },
+  critiqueAuZero: { label: 'Incantation Critique au zéro', hint: 'Une Incantation réussie dont les unités font 0 est Critique, comme un double' },
+  imparfaiteMajeureReduite: { label: 'Imparfaites Majeures réduites', hint: 'Une Incantation Imparfaite Majeure devient Mineure' },
   structResistant: { label: 'Structure résistante' },
   structImpenetrable: { label: 'Structure impénétrable' },
   fly: { label: 'Vol' },

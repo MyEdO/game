@@ -416,7 +416,7 @@ export interface IssueDUnCamp extends CampDesigne { issue: IssueDuCamp }
 /** Une étape du déroulé d'un Sort ou d'une Prière que ni l'issue de l'incantation ni un fait ne dit. */
 export type EtapeDuSort =
   /** LDB 46 l.114 ; CRB 070 l.43 */
-  | { etape: 'imparfaiteDegradee'; lanceur: Designe }
+  | { etape: 'imparfaiteDegradee'; lanceur: Designe; deNature?: true }
   /** LDB 85 l.302 ; LDB 10 l.1022 */
   | { etape: 'resistanceALaMagie'; cible: Designe; reduction: number }
   /** LDB 47 l.338 */

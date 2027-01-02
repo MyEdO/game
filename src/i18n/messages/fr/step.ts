@@ -221,6 +221,7 @@ export const step = {
   'step.contagion': 'Contagion',
   'step.risqueDeContagion': 'Risque d’exposition ({pourcent} %)',
   'step.risqueDeMaladie': 'Risque de maladie ({pourcent} %)',
+  'step.epreuveDuParasite': 'Endurance du parasite ({endurance})',
   'step.campement': 'Camp',
   'step.cueillette': 'Chercher à manger',
   'step.campementResistance': 'Nuit sans abri',

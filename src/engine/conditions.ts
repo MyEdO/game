@@ -1949,6 +1949,8 @@ export function endOfRound(
     return tic;
   }
   const log: EntreeDuJournal[] = [];
+  // Lustria 79 l.169
+  if (hasCondition(c, 'empoisonne')) for (const dz of c.diseases ?? []) if (dz.phase === 'active' && dz.roundsDePoison !== undefined) dz.roundsDePoison++;
   // CRB 038 l.92. Les effets de cette fin de Round peuvent ouvrir un nouveau délai.
   if (regimeDesBlessures(cat).regime === 'crb') tickDeath(c, log, cat);
   // Hémorragique : dégâts par-round (« 1 Blessure par pion, en ignorant les modificateurs », l.104) MIGRÉS
