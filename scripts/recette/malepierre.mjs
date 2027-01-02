@@ -1,6 +1,6 @@
 // Exécuter npm run malepierre:construire puis npm run malepierre:recette. MyEdO/game#5742, MyEdO/game#5215
 // Une campagne jouée à la souris sur la page construite, sans serveur : la faction, le chef et ses recrues, l'entrée dans
-// la cité, la reprise, une bataille et le tour suivant ; les écrans d'ouverture et
+// la cité, la reprise, une bataille et le tour suivant ; une partie de la première version publiée, reprise ; les écrans d'ouverture et
 // la table en ligne à chaque taille de fenêtre, bandes de un à vingt et noms les plus longs (`etats-de-malepierre.ts`) ;
 // enfin la partie en ligne de trois joueurs, chacun son navigateur, sur le relay local (`server/` installé) : trois
 // fondations de front, un rechargement au milieu d'une semaine, une bataille contre l'IA jouée chez son joueur, un départ
@@ -8,9 +8,10 @@
 // disputent un quartier et s'y battent, chacun sur son écran, l'invitée rechargeant sa page au milieu. Les écrans en ligne
 // sont photographiés sous `dist/recette-malepierre/`. MyEdO/game#5325, MyEdO/game#6359, MyEdO/game#6358
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { brotliDecompressSync } from 'node:zlib'
 import { construireUnePage } from '../web/construire-une-page.mjs'
 import {
   lancerSousLesPolices,
@@ -152,11 +153,16 @@ const compterLesSynchrones = (contexte) => contexte.addInitScript(() => {
   }
 })
 
-/** La page neuve, son écran titre posé sans aucune requête synchrone (MyEdO/game#7977), que `jouer` mène ; aucune erreur de page. */
-async function partie(jouer) {
-  const avant = async (contexte) => { await tirerSous(contexte, GRAINE); await compterLesSynchrones(contexte) }
+/** La page, son stockage tenant `garde`, que `jouer` mène ; aucune erreur de page. Neuve, elle pose son écran titre sans aucune requête
+ *  synchrone (MyEdO/game#7977). */
+async function partie(jouer, garde) {
+  const avant = async (contexte) => {
+    await tirerSous(contexte, GRAINE)
+    await compterLesSynchrones(contexte)
+    await contexte.addInitScript((g) => { for (const [cle, texte] of Object.entries(g)) if (localStorage.getItem(cle) === null) localStorage.setItem(cle, texte) }, garde ?? {})
+  }
   const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, avant }, [1280, 720], {}, '.gs-au-menu')
-  assert.deepEqual(await page.evaluate(() => window.requetesSynchrones), [], 'l’écran titre attend des compléments')
+  if (!garde) assert.deepEqual(await page.evaluate(() => window.requetesSynchrones), [], 'l’écran titre attend des compléments')
   page.setDefaultTimeout(60_000)
   const clic = async (selecteur) => {
     await page.locator(selecteur).first().click()
@@ -337,6 +343,17 @@ async function frise(page, clic) {
       await page.screenshot({ path: `${ETATS}/frise-${n}-${width}x${height}.png` })
     }
   }
+}
+
+/** Une partie que la première version publiée a écrite : l'écran titre l'offre à « Continuer », sa bande prend la cité et joue sa semaine. MyEdO/game#7875 */
+const PUBLIEE = new URL('../../projets/malepierre/suites/parties-publiees/2027-01-01-fondation.json.br', import.meta.url)
+async function versionPrecedente(page, clic) {
+  await reglerLaCadence(clic, 'auto')
+  await entrer(page, clic, 'continuer')
+  assert.equal(await effectif(page), 5, 'la bande de la version précédente')
+  await clic(`${LANCER}:not([aria-disabled="true"])`)
+  await partir(page)
+  await menerALaScene(page, `${ORDRES}, ${JOUEUR} :text("Le groupe a péri"):visible`)
 }
 
 /** Mène au relay local `url` ce que la page demande au relay du jeu en ligne : une room, et sa socket. */
@@ -716,6 +733,8 @@ await jouerLaRecette(navigateur, { nom: 'malepierre', dossier: SIGNALEMENTS, jeu
   console.log('Écrans d’ouverture et table en ligne : rien ne déborde, de un à vingt membres, aux noms les plus longs.')
   await partie(campagne)
   console.log('Faction choisie, bande fondée et reprise, cité ouverte, bataille rendue au monde et tour clos vérifiés.')
+  await partie(versionPrecedente, { 'wfrp4.save.malepierre-joueur.auto': brotliDecompressSync(readFileSync(PUBLIEE)).toString() })
+  console.log('Partie de la première version publiée reprise, sa semaine jouée.')
   await partie(frise)
   console.log('Frise de quinze et de vingt membres, sans rien couvrir, à trois tailles.')
   const debut = performance.now()

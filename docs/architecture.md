@@ -659,7 +659,9 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             reprend (`rouvrirLaSauvegarde` le compose une fois, livre compris, sous ses règles), ses règles
                             maison, la graine qui reprend ses dés (`SaveGame.tirage`) et ses retraits, `refusDeSauvegarde` ; règles maison du snapshot coop) et
                             `formats.generated.ts` (FORMATS PERSISTÉS, gitignoré) : la sauvegarde, le roster et
-                            l'export ne se lisent qu'à leur format courant.
+                            l'export ne se lisent qu'à leur format courant ; `relecture.ts` y fait passer la sauvegarde d'une
+                            version précédente dont la valeur va avec le type du jour (`formes.generated.ts`, gitignoré,
+                            chargé au premier besoin, MyEdO/game#7875).
   coop.ts                   LA COOP sans hôte (#3041) : `buildDeLaCoop` (le `build` comparé au `hello`),
                             `instantaneDeLaCoop` (l'instantané de l'état de jeu que l'hôte diffuse : clés de la
                             sauvegarde, paquet de campagne en stub, hors `LOCALES_AU_CLIENT`, règles maison jointes),
@@ -706,7 +708,8 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             sont les offres du noyau, `siegesOfferts` ; et `lireUnGesteDuSalon`, le geste de salon
                             lu dans les zones d'avant le geste, ou refusé),
                             `sauvegardes.ts` (les emplacements de sauvegarde sur le même `Stockage` : écrire, lire, retirer,
-                            lister ; une save illisible ou d'un format refusé est rejetée et retirée à la lecture,
+                            lister ; `mettreAuFormatCourant` reprend, avant la première lecture de la page, celles d'une version
+                            précédente ; une save illisible ou d'un format refusé est mise à côté à la lecture,
                             son retrait cumulé dans le témoin, que `prendreLesRetraitsDeSauvegardes` consomme pour
                             le message au joueur), `temoin.ts` (le témoin persisté d'un chargement : cumul au témoin déjà posé, prise unique ;
                             la relecture et l'union des retraits sont à `noyau/persistance/elagage.ts`), `coop/` (la coop sur le `Transport` que l'hôte fournit :
