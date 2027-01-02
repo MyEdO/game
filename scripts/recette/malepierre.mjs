@@ -1,6 +1,6 @@
 // Exécuter npm run malepierre:construire puis npm run malepierre:recette. MyEdO/game#5742, MyEdO/game#5215
 // Une campagne jouée à la souris sur la page construite, sans serveur : la faction, le chef et ses recrues, l'entrée dans
-// la cité, la reprise, une bataille et le tour suivant ; une partie de la première version publiée, reprise ; les écrans d'ouverture et
+// la cité, la reprise, une bataille et le tour suivant ; une partie d'une version antérieure publiée, reprise ; les écrans d'ouverture et
 // la table en ligne à chaque taille de fenêtre, bandes de un à vingt et noms les plus longs (`etats-de-malepierre.ts`) ;
 // enfin la partie en ligne de trois joueurs, chacun son navigateur, sur le relay local (`server/` installé) : trois
 // fondations de front, un rechargement au milieu d'une semaine, une bataille contre l'IA jouée chez son joueur, un départ
@@ -345,7 +345,7 @@ async function frise(page, clic) {
   }
 }
 
-/** Une partie que la première version publiée a écrite : l'écran titre l'offre à « Continuer », sa bande prend la cité et joue sa semaine. MyEdO/game#7875 */
+/** Une partie qu'une version antérieure publiée a écrite : l'écran titre l'offre à « Continuer », sa bande prend la cité et joue sa semaine. MyEdO/game#7875 */
 const PUBLIEE = new URL('../../projets/malepierre/suites/parties-publiees/2027-01-01-fondation.json.br', import.meta.url)
 async function versionPrecedente(page, clic) {
   await reglerLaCadence(clic, 'auto')
@@ -734,7 +734,7 @@ await jouerLaRecette(navigateur, { nom: 'malepierre', dossier: SIGNALEMENTS, jeu
   await partie(campagne)
   console.log('Faction choisie, bande fondée et reprise, cité ouverte, bataille rendue au monde et tour clos vérifiés.')
   await partie(versionPrecedente, { 'wfrp4.save.malepierre-joueur.auto': brotliDecompressSync(readFileSync(PUBLIEE)).toString() })
-  console.log('Partie de la première version publiée reprise, sa semaine jouée.')
+  console.log('Partie d’une version antérieure publiée reprise, sa semaine jouée.')
   await partie(frise)
   console.log('Frise de quinze et de vingt membres, sans rien couvrir, à trois tailles.')
   const debut = performance.now()

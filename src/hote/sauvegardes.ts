@@ -5,8 +5,8 @@
  * (`noyau/persistance/save.ts`).
  *
  * FORMAT (#2404, MyEdO/game#7875) : la page, avant sa première lecture, fait passer au format courant les saves d'une version
- * précédente (`mettreAuFormatCourant`). Une save que la lecture REFUSE quitte son emplacement pour une clé À CÔTÉ de lui, d'où la
- * première version qui sait la relire la reprend ; son retrait CUMULE son TÉMOIN dans le même `Stockage` (`hote/temoin.ts`), que
+ * précédente (`mettreAuFormatCourant`). Une save que la lecture REFUSE quitte son emplacement pour une clé À CÔTÉ de lui, d'où un
+ * code capable de la relire la reprend ; son retrait CUMULE son TÉMOIN dans le même `Stockage` (`hote/temoin.ts`), que
  * `prendreLesRetraitsDeSauvegardes` consomme. Un stockage absent (`null`) ou qui lève : aucune save, l'écriture rend `false`.
  *
  * LA CAMPAGNE LIVRÉE (MyEdO/game#8124) : une save dont la campagne (`campaignDoc`) est celle que le jeu livre n'en garde que
