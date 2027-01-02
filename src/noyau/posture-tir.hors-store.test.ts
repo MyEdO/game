@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -5,7 +7,6 @@ import { draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/scene.testkit';
-import { findActionById } from '../data/index';
 import { actionGate } from './actionRegistry';
 import { attackEnv } from './combat/environnement';
 import { openAttackCascade } from './combat/attaque';
@@ -60,7 +61,7 @@ describe('G5 — posture de tir pré-armée (`battle.stances`)', () => {
   const posturee = (id: string) => !!banc.getState().battle!.stances?.[id]?.tirImmobile;
 
   it('l’entrée du registre est VIVANTE : dispatcher + champ de posture, aucune dette déclarée', () => {
-    const def = findActionById('posture-tir')!;
+    const def = entreeDe('actions', 'posture-tir', catalogueDuProcessus())!;
     expect(def.blocked, 'la posture ne se déclare plus bloquée').toBeUndefined();
     expect(def.run).toBe('basculerLaPosture');
     expect(def.stance).toBe('tirImmobile');

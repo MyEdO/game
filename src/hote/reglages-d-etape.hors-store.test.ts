@@ -3,11 +3,12 @@
  * « quantité », le choix sur une étape « choix » (`VERBES_D_INTERACTION`). Sur une étape-jet, la fenêtre ne les dessine
  * pas, et le verbe les refuse.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { createHero } from '../engine/character';
-import { combatStakeRef } from '../data';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { startCascade } from '../noyau/cascade';
 import { stepInteraction } from '../noyau/interactionDEtape';
@@ -31,7 +32,7 @@ function cascadeDeTroisEtapes(): void {
   const kind = cleDeFixture('etape-reglee');
   const jet = monoStep({
     id: 'jet', kind, label: fixtureText('Un Test'), actor: get().party[0], difficulty: 'intermediaire', ligne: { test: { skill: { id: 'pari' } } },
-    stake: combatStakeRef('taverne-partie', { values: { jeu: 'x', adversaire: 'y', mise: 'aucune' } }),
+    stake: combatStakeRef('taverne-partie', { values: { jeu: 'x', adversaire: 'y', mise: 'aucune' } }, catalogueDuProcessus()),
   })!;
   const quantite = quantityStep({ id: 'quantite', kind, label: fixtureText('Combien ?'), actorId: h.id, min: 1, max: 9, value: 1 })!;
   const choix = choiceStep({ id: 'choix', kind, label: fixtureText('Lequel ?'), actorId: h.id, options: [{ key: 'a', label: fixtureText('A') }, { key: 'b', label: fixtureText('B') }] })!;

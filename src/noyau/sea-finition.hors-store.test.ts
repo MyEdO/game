@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { carteDeMer } from './carteDeMer.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { acheterAuMarche, lotOuvert } from './cargaison.testkit';
@@ -15,7 +17,6 @@ import { cargoOverload } from '../engine/seaVoyage';
 import { seaActivityBlocked } from './seaActivities';
 import { devisDAchatEnPort } from './portFlow';
 import { activityById } from '../engine/activities';
-import { activityStakeRef } from '../data';
 import { toBrass, PA_PER_CO } from '../engine/money';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { campOf } from '../engine/relations';
@@ -303,7 +304,7 @@ describe('#29 Activités en mer (MDG 80 l.3-43)', () => {
     expect(testEtendu(get())).toBeTruthy(); // Test étendu ouvert (primitive #273 Étape 1)
     expect(testEtendu(get())!.tentativesMax).toBe(3);
     // L'enjeu est celui de l'Activité, sur l'étape que la fenêtre lit (#1117).
-    expect(testEtendu(get())!.etape.stake).toEqual(activityStakeRef('commerce-opportunite'));
+    expect(testEtendu(get())!.etape.stake).toEqual(stakeRef('activite', 'commerce-opportunite', undefined, catalogueDuProcessus()));
     await runSeaActivities();
     // La halte suit la clôture du Test étendu (file `opportunityQueue` vidée).
     expect(testEtendu(get())).toBeNull();

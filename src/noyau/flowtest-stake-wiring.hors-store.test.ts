@@ -1,5 +1,5 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { resolveStake, combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -7,7 +7,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './effets/effets';
 import { EMPTY_FLOW, testFlow } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { combatStakeRef, findSpellById } from '../data';
+import { findSpellById } from '../data';
 import { routeTriggeredTest } from './combat/testsSubis';
 import { type Scene } from './monde/scene';
 import type { Combatant } from '../engine/types';
@@ -53,7 +53,7 @@ describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, v
   beforeEach(() => { banc.setState({ battle: null, pendingCascade: null, party: [hero()] }); });
 
   it('`openSkillTest` transporte `spec.stake` jusqu’à l’étape de la cascade', () => {
-    const stake = combatStakeRef('escalade-test', { values: { metres: 4 } });
+    const stake = combatStakeRef('escalade-test', { values: { metres: 4 } }, catalogueDuProcessus());
     runFlow(banc.getState, banc.setState, testFlow<Effect>({ skill: { id: 'escalade' }, stake, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const step = firstStep();
     expect(step.stake, 'étape muette : le joueur ne saurait pas ce que ce jet met en jeu').toEqual(stake);
@@ -85,7 +85,7 @@ describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, v
   });
 
   it('étage 1 : l’enjeu DÉCLARÉ prime — la dérivation ne recouvre jamais l’auteur', () => {
-    const stake = combatStakeRef('escalade-test', { values: { metres: 4 } });
+    const stake = combatStakeRef('escalade-test', { values: { metres: 4 } }, catalogueDuProcessus());
     routeTriggeredTest(banc.getState, banc.setState, banc.getState().party[0], banc.getState().party[0],
       testFlow<Effect>({ skill: { id: 'escalade' }, stake, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW), { auteurId: null, idNeuf: idsDeTest, source: { kind: 'sort', id: 'chute' } });
     expect(firstStep().stake).toEqual(stake);

@@ -12,6 +12,7 @@
  *     (coque, sillage en mètres, deux camps) déroule DEUX manches par la structure — cycle,
  *     accumulateur par camp, persistance entre les manches, borne, issue.
  */
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -21,7 +22,6 @@ import { fileURLToPath } from 'node:url';
 import { specificateursDe } from '../../scripts/guards/lib/importGraph.mjs';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { combatStakeRef } from '../data';
 import { monoStep } from './rollSeam';
 import { startSequence, activeSequence, sequenceCumulsDeLaManche, sequenceScoreOf } from './sequenceCore';
 import { SEQUENCE_MAX_ROUNDS, type SequenceRound, type SequenceState, type SequenceVerdict } from './sequenceContract';
@@ -127,7 +127,7 @@ beforeEach(() => { avecLesTables({ sequences: { ...tablesDuJeu().sequences, [NAV
     const step = monoStep({
       id: `crise-${seq.manche}`, kind: cleDeFixture('testCriseNavale'), label: fixtureText(`Manœuvre — manche ${seq.manche}`),
       actor: barreur, difficulty: 'intermediaire', ligne: { test: { skill: { id: 'voile' } } },
-      stake: combatStakeRef('poursuite-manche', { values: { distance: seq.chargeUtile.metres, evasion: 500 } }),
+      stake: combatStakeRef('poursuite-manche', { values: { distance: seq.chargeUtile.metres, evasion: 500 } }, catalogueDuProcessus()),
     });
     if (!step) return undefined;
     return {
@@ -156,7 +156,7 @@ beforeEach(() => { avecLesTables({ sequences: { ...tablesDuJeu().sequences, [NAV
         const step = monoStep({
           id: `b-${seq.manche}`, kind: cleDeFixture('testCriseNavale'), label: fixtureText('Boucle'), actor: h,
           difficulty: 'intermediaire', teste: TESTE_DE_TEST, montee: { base: 50, target: 50 },
-          stake: combatStakeRef('poursuite-manche', { values: { distance: 1, evasion: 10 } }),
+          stake: combatStakeRef('poursuite-manche', { values: { distance: 1, evasion: 10 } }, catalogueDuProcessus()),
         });
         return step ? { title: fixtureText('Boucle'), steps: [step], immediate: true } : undefined;
       },

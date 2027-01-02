@@ -6,6 +6,8 @@
  * le snapshot, tous les clients le voient — ce que le test de RÉPLICATION ci-dessous mesure sur le
  * sérialiseur réel.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { actionGate } from './actionRegistry';
@@ -14,7 +16,6 @@ import { verbesDInvite } from './intentionsDeSiege';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etatDeBataille';
 import { createHero } from '../engine/character';
-import { findActionById } from '../data/index';
 import { serializeMessage, parseMessage } from '../hote/coop/protocol';
 import type { Combatant } from '../engine/types';
 import { emptyScene } from './monde/sceneNeuve';
@@ -61,7 +62,7 @@ describe('pause — interrupteur, jamais un latch', () => {
     expect(battle().acted, 'le retrait a dépensé l’Action').toBe(false);
     expect(battle().movementUsed, 'le retrait a dépensé du Mouvement').toBe(0);
     expect(battle().log.length, 'la pose et son retrait se disent tous deux au journal').toBe(2);
-    expect(findActionById('pause')!.coutAction).toBe('aucun');
+    expect(entreeDe('actions', 'pause', catalogueDuProcessus())!.coutAction).toBe('aucun');
   });
 
   it('un retrait SANS demande en cours est inerte (aucune ligne de journal fantôme)', () => {

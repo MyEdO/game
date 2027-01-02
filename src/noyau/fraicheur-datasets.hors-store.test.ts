@@ -11,9 +11,9 @@
  */
 import { marchandisesDe } from '../engine/cargo.testkit';
 import { tableStepIds } from './tableDEtape.testkit';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { mutationTableIds, mutationTablePlayerLabel, mutationTableRows, type MutationTable } from '../data/schemas/catalogue/mutations';
-import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { resolveStake, combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { charAbr } from '../data/schemas/catalogue/libelles';
 import { axesTires, rangeesDuCiel } from '../engine/ciel';
 import { tableDeLAxe } from './tirageDuCiel';
@@ -21,7 +21,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { traits, trappings, characteristics, etats, weather, vehicles, findTraitById, findTrappingById } from '../data/index';
+import { traits, trappings, characteristics, etats, weather, vehicles, findTrappingById } from '../data/index';
 import { parseTraitInstance } from '../data/refFormatLivre';
 import { travelVehicles, travelModeLabels } from '../engine/travel';
 import { traumaById, consolidateAmputations } from '../engine/evolutionDesTraumas';
@@ -51,7 +51,7 @@ import { minCargoEnc, partialSurchargePct, rollMerchantSkill, rollWineQuality } 
 import { rollAvailability, barterRatio, colonneDeLaTaille } from '../engine/disponibilite';
 import { dawnMinute, duskMinute, isTravelDaylight, daysPerYear } from '../engine/clock';
 import { TABLES_DE_VOYAGE } from '../engine/travelTables';
-import { STAKES, flowStakeRef, combatStakeRef, seaShanties, maladies } from '../data/index';
+import { STAKES, seaShanties, maladies } from '../data/index';
 import { traitLabelById } from '../engine/traits/dispatch';
 import { versionDuDataset } from '../data/versionDataset';
 import type { EntreeVivante } from '../data/schemas/datasets';
@@ -96,12 +96,12 @@ afterEach(() => {
 });
 
 describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
-  it('un Trait RENOMMÉ : `findTraitById`, `traitLabelById` et la saisie « format livre » servent le NOUVEAU libellé', () => {
-    const ancien = findTraitById('venin')!.label;
+  it('un Trait RENOMMÉ : `entreeDe`, `traitLabelById` et la saisie « format livre » servent le NOUVEAU libellé', () => {
+    const ancien = entreeDe('traits', 'venin', catalogueDuProcessus())!.label;
     const nouveau = `${ancien} des marais`;
     setDataset('traits', traits.map((t) => (t.id === 'venin' ? { ...t, label: nouveau } : t.id === 'morsure' ? { ...t, label: ancien } : t)));
     banc.recomposerSurLaBase();
-    expect(findTraitById('venin')!.label).toBe(nouveau);
+    expect(entreeDe('traits', 'venin', catalogueDuProcessus())!.label).toBe(nouveau);
     expect(traitLabelById('venin')).toBe(nouveau);
     // L'`id` est STABLE : un renommage ne le déplace pas — c'est le LIBELLÉ reconnu qui change (le
     // nouveau libellé saisi résout l'id `venin`, l'ancien résout le Trait qui le porte à son tour).
@@ -401,7 +401,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
 
   it('un enjeu de modale ÉDITÉ : la catégorie d’ENTRÉE déclarée suit `stakes`', () => {
     const chanson = seaShanties[0].id;
-    const ref = () => resolveStake(flowStakeRef('chanson-de-marin-test', { entryId: chanson }), catalogueDuProcessus()).rule;
+    const ref = () => resolveStake(stakeRef('flux', 'chanson-de-marin-test', { entryId: chanson }, catalogueDuProcessus()), catalogueDuProcessus()).rule;
     expect(ref()).toEqual({ category: 'seaShanties', id: chanson });
     setDataset('stakes', STAKES.map((e) => (e.id === 'chanson-de-marin-test' ? { ...e, entryCategory: undefined } : e)));
     banc.recomposerSurLaBase();
@@ -410,7 +410,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
 
   it('un enjeu de combat ÉDITÉ : la catégorie d’ENTRÉE déclarée suit `stakes`', () => {
     const maladie = maladies[0].id;
-    const ref = () => resolveStake(combatStakeRef('combat-fin-maladie', { entryId: maladie }), catalogueDuProcessus()).rule;
+    const ref = () => resolveStake(combatStakeRef('combat-fin-maladie', { entryId: maladie }, catalogueDuProcessus()), catalogueDuProcessus()).rule;
     expect(ref()).toEqual({ category: 'maladies', id: maladie });
     setDataset('stakes', STAKES.map((e) => (e.id === 'combat-fin-maladie' ? { ...e, entryCategory: undefined } : e)));
     banc.recomposerSurLaBase();

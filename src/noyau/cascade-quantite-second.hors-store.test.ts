@@ -11,6 +11,8 @@
  * Le porteur est un héros quelconque et le `kind` est synthétique : si l'un de ces cas ne tenait que
  * par un jeu de taverne, l'extension ne serait pas générique.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -23,7 +25,6 @@ import { stepReady, clampStepAmount, secondReadOf, jeterLEtape } from './jetDeLE
 import { runCascadeImmediate } from './piloteDeCascade';
 import { stepInteraction } from './interactionDEtape';
 import { quantityStep, monoStep } from './rollSeam';
-import { combatStakeRef } from '../data';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { entreeDeNarration } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -151,7 +152,7 @@ describe('Seconde lecture d’un jet — Test COMBINÉ (LDB 12 l.202-208)', () =
       id: 'm', kind: cleDeFixture('mesure-quantite'), label: fixtureText('Test combiné'), actor: h,
       difficulty: 'intermediaire', ligne: { test: { skill: { id: 'pari' } } },
       second: { label: 'Initiative', teste: { characteristic: 'initiative' }, target: 40, base: 40, difficulty: 'intermediaire' },
-      stake: combatStakeRef('taverne-partie', { values: { jeu: 'x', adversaire: 'y', mise: 'aucune' } }),
+      stake: combatStakeRef('taverne-partie', { values: { jeu: 'x', adversaire: 'y', mise: 'aucune' } }, catalogueDuProcessus()),
     })!;
     expect(st.second).toEqual({ label: 'Initiative', teste: { characteristic: 'initiative' }, target: 40, base: 40, difficulty: 'intermediaire' });
   });

@@ -15,12 +15,13 @@
  * Ce test ne dit RIEN de la 2ᵉ langue : il verrouille la locale FR (la seule montée en v1). Une
  * locale ajoutée ne le fait pas mentir — elle ne passe simplement pas par lui.
  */
+import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { trappingRefLabel } from '../data/schemas/catalogue/libelles';
 import { describe, it, expect } from 'vitest';
 import { t } from '../i18n';
 import { stepDetail, stepPrecision } from './libellesDeJet';
-import { findTrappingById, dataLabel } from '../data';
+import { findTrappingById } from '../data';
 import { catalogueDuBanc } from './banc.testkit';
 import { riverForceLabel } from '../engine/riverNavigation';
 import { libelleDeDifficulte, locationLabel } from '../engine/types';

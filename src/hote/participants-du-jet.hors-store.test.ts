@@ -4,6 +4,8 @@
  * Le réglage de la voie d'un Test « de X ou de Y » : chaque voie que le groupe peut tenter, nommée, la retenue pour valeur.
  * LDB 12 l.195 ; EDOC 050 l.9
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { jetsEnVue } from '../noyau/jetsEnVue';
@@ -15,7 +17,6 @@ import { testeDeLaCle } from '../engine/skills';
 import { libelleDuTeste } from '../noyau/rollSeam';
 import { fenetreADessiner } from './gestes';
 import { gesteDuVerbe, SANS_PISTE } from './geste';
-import { combatStakeRef } from '../data';
 import { startCascade } from '../noyau/cascade';
 import { monoStep } from '../noyau/rollSeam';
 import { cleDeFixture } from '../noyau/noyau.testkit';
@@ -115,7 +116,7 @@ describe('réglage de la voie d’une séquence à deux Tests à voies : chaque 
     ];
     banc.setState({ party: membres, battle: null, pendingCascade: null, suspendedCascades: [], journal: [] });
     const kind = cleDeFixture('etape-a-voies');
-    const stake = combatStakeRef('taverne-partie', { values: { jeu: 'x', adversaire: 'y', mise: 'aucune' } });
+    const stake = combatStakeRef('taverne-partie', { values: { jeu: 'x', adversaire: 'y', mise: 'aucune' } }, catalogueDuProcessus());
     const etape = (id: string, voies: { test: { skill: { id: string; spec?: string } } }[]) =>
       monoStep({ id, kind, label: fixtureText(id), difficulty: 'intermediaire', groupe: { membres }, test: voies, stake })!;
     const route = etape('route', [{ test: { skill: { id: 'orientation' } } }, { test: { skill: { id: 'savoir', spec: 'reikland' } } }]);

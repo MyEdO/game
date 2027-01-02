@@ -3,9 +3,10 @@
  * fois par jet, la même à dé égal sur chaque voie, dans l'estimation et dans la ligne annoncée, aux deux cœurs.
  * HEPG 16 l.42 ; LDB 17 l.68 ; CRB 024 l.58-63
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
-import { flowStakeRef } from '../data/index';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe } from '../engine/dice.testkit';
@@ -208,7 +209,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
     const c = poser(mage(['malus-du-feu', 'malus-hors-incantation']));
     banc.setState({ battle: null } as never);
     const etape = garanti(monoStep({
-      id: 'guet', kind: 'fouilleDuSite', actor: c, label: 'guet', rollLabel: 'guet', difficulty: 'intermediaire', stake: flowStakeRef('site-decouverte'),
+      id: 'guet', kind: 'fouilleDuSite', actor: c, label: 'guet', rollLabel: 'guet', difficulty: 'intermediaire', stake: stakeRef('flux', 'site-decouverte', undefined, catalogueDuProcessus()),
       ligne: { test: { characteristic: 'endurance' } },
     } as never, cat), 'guet', 'étape');
     openSequence(banc.getState, banc.setState, { title: 'guet', purpose: 'test', steps: [etape] } as never);

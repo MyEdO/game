@@ -25,7 +25,6 @@ import { rangeesDe, type RangeeDe } from './schemas/rangees';
 import {
   type Catalogue,
   collectionDuCatalogue,
-  entreeDe,
   libelleDe,
 } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -315,10 +314,6 @@ const traitParLabelMinuscule = memoParIdentite((cat: Catalogue) =>
 export const traitIdByLabel = (label: string, cat: Catalogue): string =>
   traitParLabelMinuscule(cat).get(label.toLowerCase())?.id ?? slugId(label);
 
-/** Le Trait `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
-export function findTraitById(id: string): TraitData | undefined {
-  return entreeDe('traits', id, catalogueDuProcessus());
-}
 export const qualities = datasetDe<typeof qualitiesDef>(qualitiesJson);
 /** Jeux de taverne (NADJ 54), servis par régime par `findTavernGameById` (`engine/tavernGame.ts`). */
 export const TAVERN_GAMES = datasetDe<typeof tavernGamesDef>(tavernGamesJson);

@@ -2,9 +2,10 @@
  * L'issue d'un Test décidée une fois par séance (op `issueDeSeance`), et l'effet que son usage déclenche à la clôture du Test
  * (`onIssueChoisie`), joués au banc sur des Talents de fixture. LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21, l.38
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
-import { flowStakeRef } from '../data/index';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -70,7 +71,7 @@ const offertes = (b: Banc, pid: string = idDuTest(b.getState())) =>
   (['reussite', 'echec'] as const).map((i) => FLOWS.cascade.fermetureDeLIssue(b.getState, i, pid));
 
 const etape = (b: Banc): CascadeStep => garanti(monoStep({
-    id: 'e', kind: 'fouilleDuSite', actor: lui(b), label: 'e', rollLabel: 'e', difficulty: 'intermediaire', stake: flowStakeRef('site-decouverte'),
+    id: 'e', kind: 'fouilleDuSite', actor: lui(b), label: 'e', rollLabel: 'e', difficulty: 'intermediaire', stake: stakeRef('flux', 'site-decouverte', undefined, catalogueDuProcessus()),
     ligne: { test: { characteristic: 'force' } }, contexte: 'psych',
   } as never, b.getState().catalogue), 'e', 'étape');
 

@@ -25,7 +25,7 @@
  * volet « aucun renvoi MORT »). La mutation qui MORD ici est la dérivation débranchée, pas le renommage.
  */
 import { entreeDuCodex } from '../data/schemas/catalogue/libelles';
-import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { resolveStake, combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { findEffectTableById, rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { elanFixe } from '../engine/elan.testkit';
@@ -42,7 +42,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER, VOIES_DU_KIT } from './noeudsDeTest.testkit';
-import { activityStakeRef, findTrappingById, combatStakeRef, flowStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
+import { findTrappingById, regles, type StakeRef, TAVERN_GAMES } from '../data';
 import { ACTIVITIES, spells, lieuxServices, massBattleHazards, etatsDObjet, trappings } from '../data';
 import { avecLEtablissement } from './lieuFlow';
 import { avecLePorteurDeLOffre } from './interactionsDExploration';
@@ -134,10 +134,10 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   ],
   // `flow` d'une entrée d'offre d'Activité (#5477), à l'ancre et à chaque variante : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
-  // passe tel quel à `conclureLaPrise`. Le Test d'une `resolution` a l'enjeu de l'Activité (`activityStakeRef`) ; un second, sous une de ses branches, porte l'enjeu authoré (DSLF 118 l.69).
+  // passe tel quel à `conclureLaPrise`. Le Test d'une `resolution` a l'enjeu de l'Activité (`stakeRef`) ; un second, sous une de ses branches, porte l'enjeu authoré (DSLF 118 l.69).
   'activities.json': () => ACTIVITIES.flatMap((a) => [...[a, ...(a.variants ?? []).map((v) => ({ ...a, flow: undefined, ...v }))]
     .flatMap((lue) => (lue.flow ? noeudsTestDe(flowDeLActivite({ ...lue, flow: lue.flow }, undefined, undefined, { voies: VOIES_DU_KIT }, catalogueDuProcessus())).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
-    ...[a, ...(a.variants ?? [])].flatMap(({ resolution }) => (resolution?.kind === 'test' ? [{ entryId: a.rule?.id ?? a.id, stake: activityStakeRef(a.id) },
+    ...[a, ...(a.variants ?? [])].flatMap(({ resolution }) => (resolution?.kind === 'test' ? [{ entryId: a.rule?.id ?? a.id, stake: stakeRef('activite', a.id, undefined, catalogueDuProcessus()) },
       ...[resolution.reussite, resolution.echec].flatMap((branche) => noeudsTestDe(branche as Flow)).map((n) => ({ entryId: a.id, stake: n.test.stake }))] : []))]),
   // `flow` d'une offre d'établissement (#7472) : la prise enjeue chacun de ses Tests à la sorte (`avecLEtablissement`).
   // Celui qu'arme un effet durable de la prise (HEPG 49 l.45) s'enjeue à la règle qu'il nomme.
@@ -417,7 +417,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
   /** L'ENJEU DÉCLARÉ PRIME — l'étage 1 du contrat : la dérivation ne recouvre jamais ce que le
    *  producteur (dataset) ou l'auteur (document) a dit lui-même. */
   it('un enjeu DÉCLARÉ sur le nœud prime sur celui du porteur', () => {
-    const declare = combatStakeRef('combat-fatigue');
+    const declare = combatStakeRef('combat-fatigue', undefined, catalogueDuProcessus());
     const ft = withDerivedStake({ skill: { id: 'resistance' }, label: 'Résister', stake: declare }, { kind: 'etat', id: 'empoisonne' });
     expect(ft.stake, 'la dérivation a recouvert un enjeu déclaré').toBe(declare);
 
@@ -427,7 +427,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
   });
 
   it('sans porteur à fiche, l’enjeu est celui du Test simple', () => {
-    const simple = flowStakeRef('test-simple');
+    const simple = stakeRef('flux', 'test-simple', undefined, catalogueDuProcessus());
     expect(withDerivedStake({ skill: { id: 'resistance' }}, undefined).stake).toEqual(simple);
     expect(withDerivedStake({ skill: { id: 'resistance' }}, { kind: 'sort', id: 'sort-qui-n-existe-pas' }).stake).toEqual(simple);
   });
@@ -512,6 +512,6 @@ describe('#1262 V2 L6d — l’enjeu nomme l’entité qui EXIGE le jet, jamais 
     const eff = effectSourcesOf(c, findTrappingById, c.weapons[0]).find((s) => s.key.startsWith('weapon:'))!.effects[0];
     // Le dispatcher tague au porteur ce qui n'a pas de source : ici l'arme est SANS id de catalogue
     // (arme forgée pour la sonde) : aucune fiche à nommer.
-    expect(withDerivedStake({ skill: { id: 'resistance' }}, eff.source).stake).toEqual(flowStakeRef('test-simple'));
+    expect(withDerivedStake({ skill: { id: 'resistance' }}, eff.source).stake).toEqual(stakeRef('flux', 'test-simple', undefined, catalogueDuProcessus()));
   });
 });

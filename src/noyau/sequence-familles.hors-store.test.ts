@@ -6,13 +6,14 @@
  *  · (6) phases (mi-temps) — le découpage déclaré, et la BORNE qui en découle.
  * Le cumul (1) et les formules de camp (3) sont mesurés par `sequence-socle-naval.hors-store.test.ts`.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { combatStakeRef } from '../data';
 import { monoStep } from './rollSeam';
 import { hasCondition } from '../engine/conditions';
 import { startSequence, sequenceTableRow, sequencePhaseOf, sequenceRoundOps } from './sequenceCore';
@@ -86,7 +87,7 @@ beforeEach(() => { avecLesTables({ sequences: { ...tablesDuJeu().sequences, [JOU
     const step = monoStep({
       id: `passe-${seq.manche}`, kind: cleDeFixture('testJoute'), label: fixtureText(`Passe ${seq.manche}`), actor: h,
       difficulty: 'intermediaire', teste: TESTE_DE_TEST, montee: { base: 50, target: 50 },
-      stake: combatStakeRef('poursuite-manche', { values: { distance: 1, evasion: 10 } }),
+      stake: combatStakeRef('poursuite-manche', { values: { distance: 1, evasion: 10 } }, catalogueDuProcessus()),
     });
     return step ? { title: fixtureText(`Joute — passe ${seq.manche}`), steps: [step], immediate: true, chargeUtile: { ...seq.chargeUtile, passes: [...seq.chargeUtile.passes, seq.manche] } } : undefined;
   },
@@ -104,7 +105,7 @@ beforeEach(() => { avecLesTables({ sequences: { ...tablesDuJeu().sequences, [JOU
         const step = monoStep({
           id: `b-${seq.manche}`, kind: cleDeFixture('testJoute'), label: fixtureText('Passe'), actor: h,
           difficulty: 'intermediaire', teste: TESTE_DE_TEST, montee: { base: 50, target: 50 },
-          stake: combatStakeRef('poursuite-manche', { values: { distance: 1, evasion: 10 } }),
+          stake: combatStakeRef('poursuite-manche', { values: { distance: 1, evasion: 10 } }, catalogueDuProcessus()),
         });
         return step ? { title: fixtureText('Joute'), steps: [step], immediate: true } : undefined;
       },
@@ -116,7 +117,7 @@ beforeEach(() => { avecLesTables({ sequences: { ...tablesDuJeu().sequences, [JOU
         const step = monoStep({
           id: `p-${seq.manche}`, kind: cleDeFixture('testJoute'), label: fixtureText('Passe'), actor: h,
           difficulty: 'intermediaire', teste: TESTE_DE_TEST, montee: { base: 50, target: 50 },
-          stake: combatStakeRef('poursuite-manche', { values: { distance: 1, evasion: 10 } }),
+          stake: combatStakeRef('poursuite-manche', { values: { distance: 1, evasion: 10 } }, catalogueDuProcessus()),
         });
         return step ? { title: fixtureText('Joute'), steps: [step], immediate: true } : undefined;
       },
