@@ -31,7 +31,7 @@ import { chanceInterdite } from '../../engine/skills';
 
 /** Les fermetures dont la fenêtre affiche le geste refusé avec sa raison. */
 export const FERMETURES_DITES: ReadonlySet<FermetureDuJet> = new Set<FermetureDuJet>([
-  'choixCritiqueDu', 'actionEngagee', 'etapeHoteEnAttente', 'horsSiege', 'noteNonCouverte', 'revenusObliges', 'choixAReprendre',
+  'choixCritiqueDu', 'actionEngagee', 'etapeHoteEnAttente', 'horsSiege', 'noteNonCouverte', 'revenusObliges', 'choixAReprendre', 'influencesDues',
 ]);
 
 /** Ce qui ferme chaque verbe de jet (`null` : ouvert), clôture (`valider`) comprise, lu par `RollFlowHandlers.fermetures`. */

@@ -95,6 +95,7 @@ export const refus = {
   'refus.jetFerme.jetFige': 'Le jet est figé par le Contre-sort.',
   'refus.jetFerme.jetNonLance': 'Le jet n’est pas encore lancé.',
   'refus.jetFerme.jetLance': 'Le jet est lancé.',
+  'refus.jetFerme.influencesDues': 'Un autre joueur peut encore influencer son jet.',
   'refus.jetFerme.jetReussi': 'Le jet est réussi.',
   'refus.jetFerme.jetRate': 'Le jet est raté.',
   'refus.jetFerme.dejaRelance': 'Ce Test a déjà été relancé.',

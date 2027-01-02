@@ -107,6 +107,7 @@ import {
 import { stepInteraction } from './interactionDEtape';
 import { designeGaranti } from './ligneDeJet';
 import { refusDeDecisionDeGroupe } from './netOwnership';
+import { fermetureDesInfluencesDues, renoncerAuxInfluences } from './influencesDeBande';
 import {
   chancesDuJet,
   requeteDeLIntermede,
@@ -159,25 +160,32 @@ function currentStepFreeze(s: Jeu) {
   return p ? stepOpposedFreeze(p.participants[p.cursor]) : undefined;
 }
 
+/** Ce qui ferme chaque verbe sur la rangée `id` de la bande ouverte de `s`. */
+const fermeturesDeLaRangee = (s: Jeu, id: string) => FLOWS.cascadeEnBande.fermetures(() => s, id);
+/** Le siège qui valide la bande ouverte renonce à y influencer ; `true` : d'autres sièges la retiennent encore. #1055 */
+const bandeRetenue = (get: Get, set: Set): boolean => renoncerAuxInfluences(get, set, fermeturesDeLaRangee);
+
 /** Ce qui ferme la validation de l'étape courante de la cascade `p` (`jetValider('cascade')`) : au bilan, les étapes
- *  jouées ; une étape qui n'est pas prête (`stepReady`), le choix qu'elle attend, sinon son jet. */
+ *  jouées ; une étape qui n'est pas prête (`stepReady`), le choix qu'elle attend, sinon son jet ; une bande partagée, les influences
+ *  d'autrui. */
 function fermetureDeLEtape(p: PendingCascade, s: Jeu): FermetureDuJet | null {
   const etape = p.participants[p.cursor];
   if (!etape) return 'etapesJouees';
-  if (stepReady(etape, s)) return null;
+  if (stepReady(etape, s)) return fermetureDesInfluencesDues(s, etape, fermeturesDeLaRangee);
   return stepInteraction(etape) === 'choix' || etape.aEngager ? 'choixDu' : 'jetNonLance';
 }
 
 /** Ce qui ferme « tout résoudre » sur la cascade `p` : au bilan ou sur un choix que rien ne tranche à la place du joueur, ce qui
  *  ferme la validation (`fermetureDeLEtape`) ; la fermeture de l'étape hôte ; sur une bande dont les rangées en attente ne sont
- *  pas au siège qui décide (`resoutLaRangeeIci`, #1273), ses jets lancés. */
+ *  pas au siège qui décide (`resoutLaRangeeIci`, #1273), ses jets lancés ; sur une bande jetée, les influences d'autrui. */
 export function fermetureDeToutResoudre(p: PendingCascade, s: Jeu): FermetureDuJet | null {
   const etape = p.participants[p.cursor];
   if (!etape || stepInteraction(etape) === 'choix') return fermetureDeLEtape(p, s);
   const fermeture = fermetureHoteDeToutResoudre(s, etape);
   if (fermeture) return fermeture;
   const enAttente = stepInteraction(etape) === 'batch' ? etape.participants!.filter((r) => !r.result) : [];
-  return enAttente.length && !enAttente.some((r) => resoutLaRangeeIci(s, r.id)) ? 'jetLance' : null;
+  if (enAttente.length) return enAttente.some((r) => resoutLaRangeeIci(s, r.id)) ? null : 'jetLance';
+  return fermetureDesInfluencesDues(s, etape, fermeturesDeLaRangee);
 }
 
 /** La cascade `p` où chaque étape de `etapes` remplace celle de même id. */
@@ -280,7 +288,7 @@ export function creerVerbesDeJet(get: Get, set: Set, clotures: CloturesDuJet): V
     [NOM_DU_VERBE_DE_JET.annuler]: (flux) => jouer('annuler', flux, undefined, (h) => h.annuler(get, set)),
     [NOM_DU_VERBE_DE_JET.valider]: (flux) => jouer('valider', flux, undefined, (h) => {
       const fermeture = h.fermetures(get).valider;
-      if (!fermeture) cloreLesJets(h, get, set, clotures[flux]);
+      if (!fermeture) { if (flux !== 'cascade' || !bandeRetenue(get, set)) cloreLesJets(h, get, set, clotures[flux]); }
       else if (FERMETURES_DITES.has(fermeture)) refuserGeste(get, set, { motif: 'jetFerme', fermeture });
     }),
   };
@@ -365,7 +373,7 @@ export const FLOWS = paresseux({
     annulation: (p) => { const e = p.participants[p.cursor]; return !e?.annulable ? 'nonOffert' : e.result || bandeEntamee(e) ? 'jetLance' : null; },
     onCancel: (get, set) => annulerLEtapeCourante(get, set),
     multi: { slots: (p) => p.participants, idOf: (st) => st.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuJetDEtape,
-      courante: (p) => p.participants[p.cursor], sansRangee: { jouer: toutResoudre, fermeture: fermetureDeToutResoudre },
+      courante: (p) => p.participants[p.cursor], sansRangee: { jouer: (get, set) => toutResoudre(get, set, bandeRetenue), fermeture: fermetureDeToutResoudre },
       fermetureSansJet: (p, pid) => {
         const e = p.participants[p.cursor];
         const interaction = e?.id === pid ? stepInteraction(e) : null;
