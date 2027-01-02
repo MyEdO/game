@@ -1,5 +1,5 @@
 {
- "maison": "Valeurs d’adaptation : une recrue par jour, 30 km de portée, huit heures de marche par jour, un repli sous la moitié de l’effectif, deux hommes pour trois en face au moins, des vivres et des Bandages, une couronne d’or toujours gardée (MyEdO/game#7011, MyEdO/game#7672, MyEdO/game#5602)",
+ "maison": "Valeurs d’adaptation : une recrue par jour, 30 km de portée, huit heures de marche par jour, un repli sous la moitié de l’effectif, deux hommes pour trois en face au moins, des vivres et des Bandages, une couronne d’or toujours gardée (MyEdO/game#7011, MyEdO/game#7014, MyEdO/game#7460, MyEdO/game#7672, MyEdO/game#5602)",
  "periode": 1,
  "recompense": {
   "bareme": "seance/bonne"
@@ -58,7 +58,7 @@
   },
   {
    "id": "negociant-de-la-playa",
-   "maison": "Seul à son comptoir, à 40 couronnes d’or, la plus haute Value d’une prise (Lustria 85 l.7, l.17) ; il revend ses trésors aux navires de passage (MyEdO/game#7016)",
+   "maison": "Seul à son comptoir, à 40 couronnes d’or de plus que son Statut, la plus haute Value d’une prise (Lustria 85 l.7, l.17) ; il revend ses trésors aux navires de passage (MyEdO/game#7016)",
    "recrues": [
     {
      "carriere": "marchand",

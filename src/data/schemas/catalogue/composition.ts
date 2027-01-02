@@ -10,7 +10,7 @@ import type { ValeurDeRegle } from '../_ids.generated';
 import type { RegleOptionnelleId } from '../../../engine/policy';
 import type { Coeur } from '../../../engine/modeleDeProgression';
 import type { Id, TypeEntite, TYPES } from '../grammaire/ref';
-import { remplacerLesChamps, type Rechange } from '../../../engine/variantes';
+import { remplacerLesChamps } from '../../../engine/variantes';
 import { estObjet } from '../../../lib/objet.mjs';
 import { fichiersLisantLeCatalogue, validateDataset } from '../validate';
 import { versDisque } from '../grammaire/prose';
@@ -33,9 +33,9 @@ export type CleModifiable = Extract<CleDeRacine, CleDeListe>;
 /** Les champs d'une entrée qu'aucune modification ne touche : son identité, sa provenance et ses variantes. */
 type ChampsDeLEntree = 'id' | 'type' | 'source' | 'alsoIn' | 'variants';
 
-/** La modification d'une entrée du dataset `K` : des champs de l'entrée, chacun remplacé en entier, ou retiré (`null`). */
+/** La modification d'une entrée du dataset `K` : des champs de l'entrée, chacun remplacé en entier. */
 export type ModificationDe<K extends CleModifiable> = EntreeDuDataset<K> extends infer E
-  ? E extends unknown ? Rechange<Omit<E, ChampsDeLEntree>> : never
+  ? E extends unknown ? Partial<Omit<E, ChampsDeLEntree>> : never
   : never;
 
 /** Les modifications d'une composition : par dataset, l'id de l'entrée et sa modification. */

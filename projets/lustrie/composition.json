@@ -1029,7 +1029,7 @@
   },
   "accords": {
    "treve": {
-    "troupes": null
+    "troupes": false
    }
   },
   "activities": {
@@ -1046,7 +1046,8 @@
       "desc": "Vous relancez les dés et vous gardez le nouveau résultat.",
       "source": {
        "book": "core-rulebook-5e",
-       "page": 133
+       "page": 133,
+       "note": "CRB 025 l.10"
       },
       "surEchecSeulement": false
      },
@@ -1056,7 +1057,8 @@
       "desc": "Ce jet se fait avec Avantage : si cela vous arrange, vous inversez les deux chiffres du dé. Un 71 devient un 17.",
       "source": {
        "book": "core-rulebook-5e",
-       "page": 133
+       "page": 133,
+       "note": "CRB 025 l.9"
       }
      }
     ]
@@ -1069,7 +1071,8 @@
       "desc": "Vous ne lancez pas le dé : vous réussissez, à coup sûr. Si quelqu’un s’oppose à vous, vous l’emportez d’au moins 1 DR.",
       "source": {
        "book": "core-rulebook-5e",
-       "page": 133
+       "page": 133,
+       "note": "CRB 025 l.32"
       },
       "reserve": "fate",
       "apresLeJet": false

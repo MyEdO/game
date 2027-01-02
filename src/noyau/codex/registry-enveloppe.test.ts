@@ -90,7 +90,7 @@ const CLES: Record<string, string> = {
   "siegeEngines": '9dd4349671ccff88',
   "weaponGroups": '0efad77909a216b4',
   "astres": 'd1af6a0d9745d934',
-  "qualities": '6562abdb1b45a714',
+  "qualities": '89420da73ee09064',
   "etats": '4a79ca8345eb3413',
   "etatsDObjet": 'f63acf5c95ec3072',
   "maladies": '5837eb6693a3d9e3',
@@ -214,7 +214,7 @@ const CLES: Record<string, string> = {
   "artilleryMisfire": 'ed935a21da6026cc',
   "riverPerils": 'ff0c91e55f80694b',
   "crewMorale": 'be7be9a901f0f010',
-  "regles": '5dc1c31319ae3bcd',
+  "regles": '1dcde28f13a0c42a',
 };
 
 /** Union des clés PRÉSENTES par catégorie (diagnostic lisible — un item isolé qui gagne une clé que

@@ -21,7 +21,7 @@ const doc = document(
     rupture: attitudeSchema,
     entente: scoreDEntente,
     semaines: z.number().int().min(1).optional(),
-    troupes: z.literal(true).optional(),
+    troupes: z.boolean().optional(),
     faveur: favorLevelSchema.optional(),
     redevable: redevableSchema.optional(),
     loue: z.literal(true).optional(),

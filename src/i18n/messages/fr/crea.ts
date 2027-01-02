@@ -77,7 +77,7 @@ export const crea = {
   'crea.vue.methode': 'Méthode',
   'crea.vue.methode.tire': 'Garder les jets',
   'crea.vue.methode.reassigne': 'Réassigner les jets',
-  'crea.vue.methode.repartition': 'Répartir {total} points',
+  'crea.vue.methode.repartition': 'Répartir {total} {total:point|points}',
   'crea.vue.etSonGain': '{nom} ({gain})',
   'crea.vue.sansPx': 'sans PX',
   'crea.vue.tirerCaracteristiques': 'Tirer les dix 2d10',

@@ -103,12 +103,13 @@ const marcheDuMondeOuvertSchema = nommerChamps(z.strictObject({ ...marcheSchema.
   ...metaDesChamps(marcheSchema, { exigees: true }), rapportMin: { label: 'rapport de forces au moins' }, preparation: { label: 'préparatifs' }, reserve: { label: 'réserve en bourse' },
 });
 
-/** Un poste de la route qu'une compagnie pourvoit (`PosteDuProfil`, `noyau/profilsDeCompagnie.ts`) : son Activité, et la valeur au-dessous de laquelle nul ne le tient à son gré. */
-const posteSchema = nommerChamps(z.strictObject({ poste: nue('activity'), valeur: compte.optional() }), { poste: { label: 'poste', texte: { regime: 'technique' } }, valeur: { label: 'valeur au moins', hint: 'Vide : quiconque peut le tenter' } });
+/** Un poste de la route qu'une compagnie pourvoit avant de marcher : son Activité, et la valeur au-dessous de laquelle nul ne le tient à son gré (`valeur`, absente : quiconque peut le
+ *  tenter). MyEdO/game#5602 */
+export const posteDuProfilSchema = nommerChamps(z.strictObject({ poste: nue('activity'), valeur: compte.optional() }), { poste: { label: 'poste', texte: { regime: 'technique' } }, valeur: { label: 'valeur au moins', hint: 'Vide : quiconque peut le tenter' } });
 
 /** Ce que l'IA ordonne à un profil : ses buts, ce qu'il change à la marche commune (`sansRepli` : il ne se replie jamais), et les ordres que lui seul a. */
 const ordresSchema = nommerChamps(z.strictObject({
-  buts: butsSchema, ...marcheDuMondeOuvertSchema.partial().shape, sansRepli: oui.optional(), contratMin: moneySchema.optional(), conquetesDeGuerre: oui.optional(), postes: z.array(posteSchema).min(1).readonly().optional(),
+  buts: butsSchema, ...marcheDuMondeOuvertSchema.partial().shape, sansRepli: oui.optional(), contratMin: moneySchema.optional(), conquetesDeGuerre: oui.optional(), postes: z.array(posteDuProfilSchema).min(1).readonly().optional(),
 }).refine((o) => o.sansRepli === undefined || o.seuilDeRepli === undefined, 'qui ne se replie jamais n’a pas de seuil'), {
   buts: { label: 'buts' }, ...metaDesChamps(marcheDuMondeOuvertSchema, { exigees: true }), sansRepli: { label: 'ne se replie jamais' }, contratMin: { label: 'contrat au moins à' }, conquetesDeGuerre: { label: 'ne conquiert qu’en guerre' }, postes: { label: 'postes de la route' },
 });

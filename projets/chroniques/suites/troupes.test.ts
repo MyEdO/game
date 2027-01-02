@@ -38,6 +38,7 @@ describe('les troupes d’un monde ouvert (`troupes.json`)', () => {
   it.each([
     ['une créature que le bestiaire n’a pas', { recrues: [{ creature: 'nulle-part' }] }, /nulle-part/],
     ['un niveau et de l’argent à la fois', { recrues: [{ carriere: 'soldat', niveau: 2, argent: { gold: 1, silver: 0, brass: 0 } }] }, /à son niveau, ou avec ses PX et son argent/],
+    ['un niveau et des PX à la fois', { recrues: [{ carriere: 'soldat', niveau: 2, px: 50 }] }, /à son niveau, ou avec ses PX et son argent/],
     ['un seuil de repli à qui ne se replie jamais', { ordres: { buts: {}, sansRepli: true, seuilDeRepli: 0.5 } }, /n’a pas de seuil/],
   ])('refuse %s', (_, profil, nomme) => {
     expect(() => profilDe(profil)).toThrow(nomme);

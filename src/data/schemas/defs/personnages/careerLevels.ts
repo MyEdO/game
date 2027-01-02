@@ -28,7 +28,7 @@ interface NiveauLu {
 /** Le niveau `n` sous la garde `garde` (sa forme JSON), tel que `composer` le rend : sa variante de cette garde, ou lui-même. */
 function sousLaGarde(n: NiveauLu, garde: string | undefined): NiveauLu {
   const variante = n.variants?.find(({ when }) => JSON.stringify(when) === garde);
-  return variante ? (remplacerLesChamps<object>(n, variante) as NiveauLu) : n;
+  return variante ? (Object.fromEntries(Object.entries(remplacerLesChamps<object>(n, variante)).filter(([, v]) => v !== null)) as unknown as NiveauLu) : n;
 }
 
 /** Juge les niveaux `v` des carrières `carrieres`, sous la garde de variante `garde`. */

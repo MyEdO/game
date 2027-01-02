@@ -14,6 +14,7 @@ import { effectifEnArmes, nombreDHommes, presenceDuGuet } from '../engine/effect
 import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { chebyshev } from '../engine/grid';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { EXTENUE, resolution } from '../engine/resolution.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { montees } from '../engine/metierDesHommes';
 import { fromBrass, toBrass } from '../engine/money';
@@ -261,7 +262,7 @@ describe('une valeur changée au catalogue change le jeu', () => {
     ['le niveau d’un gradé', (cat) => montees(garnison(40), () => 40, cat).length, sous({ 'grade-de-troupe-niveau': 2 }), 1, 0],
     ['les réfugiés d’un lieu', (catalogue) => estEngorge({ ...AVEC_REFUGIES, catalogue } as never, A), sous({ 'refugies-engorgement-pct': 20 }), true, false],
     ['le niveau des candidats', (cat) => gagesOffertsAuPoste({ carriere: 'soldat' as never }, cat).length, sous({ 'recrutement-niveau-des-candidats': 1 }), 2, 1],
-    ['l’Activité de site qui coûte', (cat) => seTenteAuSite({ failExtenue: true } as never, 25, cat), sous({ 'site-activite-cible': 30 }), true, false],
+    ['l’Activité de site qui coûte', (cat) => seTenteAuSite({ resolution: resolution({ skill: { id: 'survie' }, difficulty: 'intermediaire' }, [], [[EXTENUE]]) } as never, 25, cat), sous({ 'site-activite-cible': 30 }), true, false],
     ['qui part fourrager', (cat) => stageAssignmentFromRoles([heros('h', 40, [], { characteristics: { intelligence: 40, initiative: 50 } as never })], activitiesFor('voyage', cat).filter((a) => ['approvisionnement', 'rester-aux-aguets'].includes(a.id)), cat, 3).h.activityId, sous({ 'fourrage-cible': 100 }), 'approvisionnement', 'rester-aux-aguets'],
     ['qui prend un rôle épuisant', (cat) => {
       const ids = collectionDuCatalogue('profilsDeVoyage', cat).filter((p) => p.passive?.some((op) => op.op === 'etatTenace')).flatMap((p) => p.activites ?? []);

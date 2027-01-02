@@ -49,7 +49,9 @@ export function entreeEffective<T extends AVariantes>(entry: T | undefined, lire
 export function sousLaVariante<T extends AVariantes>(entry: T, v: VarianteReglee): T {
   const patch: Partial<VarianteReglee> = remplacerLesChamps<Partial<VarianteReglee>>(v, {});
   delete patch.when;
-  return remplacerLesChamps<object>(entry, patch) as T;
+  const effective: Record<string, unknown> = remplacerLesChamps<object>(entry, patch) as Record<string, unknown>;
+  for (const [cle, { value }] of Object.entries(Object.getOwnPropertyDescriptors(patch))) if (value === null) delete effective[cle];
+  return effective as T;
 }
 
 /** Reporte sur `cible` les champs de `o` ; un accesseur s'y reporte sans se lire : la page demande son texte à la lecture
@@ -60,15 +62,11 @@ function reporterLesChamps(cible: object, o: object): void {
   }
 }
 
-/** Ce qui change des champs de `T` : chacun remplacé en entier, ou retiré (`null`). */
-export type Rechange<T> = { readonly [C in keyof T]?: T[C] | null };
-
-/** `base` dont chaque champ DÉCLARÉ de `patch` remplace celui de base EN ENTIER, au premier niveau, ou l'en retire (`null`, #6165) ; un
- *  champ absent de `patch` est hérité. La fusion unique d'une variante active et d'une modification de composition (#5232). */
-export function remplacerLesChamps<T extends object>(base: T, patch: Rechange<T>): T {
-  const cible: Record<string, unknown> = {};
+/** `base` dont chaque champ DÉCLARÉ de `patch` remplace celui de base EN ENTIER, au premier niveau ; un champ absent de
+ *  `patch` est hérité. La fusion unique d'une variante active et d'une modification de composition (#5232). */
+export function remplacerLesChamps<T extends object>(base: T, patch: Partial<T>): T {
+  const cible = {};
   reporterLesChamps(cible, base);
   reporterLesChamps(cible, patch);
-  for (const [cle, { value }] of Object.entries(Object.getOwnPropertyDescriptors(patch))) if (value === null) delete cible[cle];
   return cible as T;
 }

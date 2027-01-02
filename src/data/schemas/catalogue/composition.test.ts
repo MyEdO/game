@@ -96,12 +96,12 @@ const BIB_A_LECTEUR = { ...BIB, ...bibliotheque({
 }) };
 
 describe('remplacerLesChamps — un texte demandé à la lecture ne se lit pas à la composition (#7810)', () => {
-  it('l’accesseur passe à la copie, la variante et la modification comprises ; un champ nul de l’une ou de l’autre se retire', () => {
+  it('l’accesseur passe à la copie, la variante et la modification comprises ; un champ nul de la variante se retire', () => {
     const lus: string[] = [];
     const aLaDemande = (cle: string) => ({ enumerable: true, configurable: true, get: () => { lus.push(cle); return cle; } });
-    const base = Object.defineProperties({ id: 'a', note: 'n', renvoi: 'r', variants: [] }, { desc: aLaDemande('base'), maison: aLaDemande('maison') });
+    const base = Object.defineProperties({ id: 'a', note: 'n', variants: [] }, { desc: aLaDemande('base'), maison: aLaDemande('maison') });
     const variante = Object.defineProperties({ when: { coeur: '5e' as const }, note: null }, { desc: aLaDemande('variante') });
-    const effective = remplacerLesChamps<{ id?: string; renvoi?: string }>(sousLaVariante(base, variante), { id: 'b', renvoi: null });
+    const effective = remplacerLesChamps<object>(sousLaVariante(base, variante), { id: 'b' });
     expect(lus).toEqual([]);
     expect(effective).toEqual({ id: 'b', desc: 'variante', maison: 'maison', variants: [] });
   });

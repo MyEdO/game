@@ -305,8 +305,8 @@ const reglagesCommunsSchema = nommerChamps(z.strictObject({ maison: texte, taill
   maison: { label: 'arbitrage maison', texte: { regime: 'atelier' } }, tailleDuGroupe: { label: 'taille du groupe' }, tour: { label: 'tour' },
 });
 
-/** Un héros prêt (`HerosPret`, `src/hote/herosPrets.ts`) : son nom, son sexe, son espèce, sa carrière, et qui il est. MyEdO/game#7827 */
-const herosPretSchema = nommerChamps(z.strictObject({ id: texte, nom: texte, sexe: sexeSchema, espece: idDe('species', undefined, { nue: true }), carriere: idDe('career', undefined, { nue: true }), desc: texte }), {
+/** Un héros prêt : son nom, son sexe, son espèce, sa carrière, et qui il est (`desc`). MyEdO/game#7827 */
+export const herosPretSchema = nommerChamps(z.strictObject({ id: texte, nom: texte, sexe: sexeSchema, espece: idDe('species', undefined, { nue: true }), carriere: idDe('career', undefined, { nue: true }), desc: texte }), {
   id: { label: 'identifiant', texte: { regime: 'technique' } }, nom: { label: 'nom', texte: { regime: 'designation' } }, sexe: { label: 'sexe' }, espece: { label: 'espèce', texte: { regime: 'technique' } }, carriere: { label: 'carrière', texte: { regime: 'technique' } },
   desc: { label: 'qui il est', texte: { regime: 'narration', horsContrat: { motif: 'sans-saisie-campagne', preuve: 'src/hote/mondeOuvert.ts' } } },
 });
