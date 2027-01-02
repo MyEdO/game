@@ -116,6 +116,43 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(appuis.slice(1).filter((x, i) => x * appuis[i] < 0).length).toBeLessThanOrEqual(3);
   });
 
+  it('au contact, le trait rejette les épaules et le coup de mêlée fait plier le torse', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const peinture = vi.spyOn(acteur, 'peindreActeur');
+    const penche = (tir: boolean) => {
+      const el = poser(apparence('humain', 'humain'), 1);
+      recevoir(el, 'touche', 30, 300, 1, false, tir);
+      const buste = (t: number) => {
+        a(el, t);
+        return peinture.mock.calls[peinture.mock.calls.length - 1][3].penche!;
+      };
+      const debut = buste(300);
+      auChoc(el);
+      return [debut, buste(535), buste(1540)];
+    };
+    const [avant, recul, fin] = penche(true), [garde, pli, reprise] = penche(false);
+    expect(avant).toBeCloseTo(garde);
+    expect(recul).toBeLessThan(0);
+    expect(pli).toBeGreaterThan(0);
+    expect(fin).toBeCloseTo(reprise);
+  });
+
+  it('amorce la charge depuis le geste en cours même quand la garde revient juste avant le départ', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const el = poser(apparence('humain', 'humain'), 1);
+    recevoir(el, 'touche', 30, 300, 1, false);
+    const h = horloges[horloges.length - 1];
+    h.currentTime = 1170;
+    let pointe = leLongDeLArme(el)[4];
+    courir(el, [[520, 4, 125]], 380, 1, true);
+    for (let ms = 1170; ms <= 1590; ms += 10) {
+      h.currentTime = ms;
+      const [x, y] = leLongDeLArme(el)[4];
+      expect(Math.hypot(x - pointe[0], y - pointe[1])).toBeLessThan(16);
+      pointe = [x, y];
+    }
+  });
+
   it('le chamane orc sauvage garde son bâton au-dessus du sol durant la charge', () => {
     const chamane = figurineDe('chamane', { creature: { id: 'chamane-orc-sauvage' }, inventaire: { 'baton-de-combat': true } } as Parameters<typeof figurineDe>[1]);
     const el = poser(chamane, 1);

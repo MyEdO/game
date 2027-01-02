@@ -375,7 +375,7 @@ function jouerLeCoup(e: DuCoup, rang: number, t0: number, graine: number) {
   const sens = orienterLeCoup(de, vers, e.issue);
   let contact: Point = [cible[0], cible[1] - coeur * s];
   const aTerre = !pas.effets.slice(rang + 1).some((a) => a.quoi === 'coup' && a.vers === e.vers) && pas.plateau.some((c) => c.id === e.vers && seCouche(c, pas.marques[c.id]));
-  const reception = () => recevoir(vers, e.issue, de ? ecartDe(vers, de)[0] : 0, impact, vitesseDuCombat(), aTerre);
+  const reception = () => recevoir(vers, e.issue, de ? ecartDe(vers, de)[0] : 0, impact, vitesseDuCombat(), aTerre, !!e.trajet);
   const grand = de && !e.trajet && !vers.matches('.couche') && s > 1.25 * echelleDe(de);
   const deCote = de && !e.trajet && (grand ? aCote(vers, de) : aCote(de, vers));
   const anticipe = e.issue === 'pare' || (touche && grand);

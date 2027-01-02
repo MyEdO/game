@@ -145,6 +145,17 @@ export const RECEPTIONS = {
   /** Il s'écarte du coup. */
   manque: [[-440, 0, 'garde'], [-310, 0, 'garde', 'doux', AUX_AGUETS], [-210, 0, 'garde', 'doux', AUX_AGUETS], [-85, -22, 'recule', 'jete', { ...EN_RETRAIT, penche: -39 }], [170, -22, 'recule', 'doux', { ...EN_RETRAIT, penche: -24, hoche: 18 }], [300, -22, 'recule', 'doux', { ...EN_RETRAIT, penche: -12, hoche: 8 }], [480, -12, 'garde', 'doux', { fond: [0.43], pres: [-0.7, 0, 24], bassin: [0, 0.05] }], [650, -5, 'garde', 'doux', { fond: [0.263], pres: [-0.52, 0, 10], bassin: [0, 0.05] }], [860, 0, 'garde']],
 } as const satisfies Record<string, readonly Pas[]>;
+/** Le trait rejette sa tête, puis son épaule. Le fer retombe quand il se reprend sur la jambe arrière. */
+export const TOUCHE_A_DISTANCE = [
+  RECEPTIONS.touche[0], RECEPTIONS.touche[1],
+  [52, 0, 'garde', 'vole', { hoche: -26, penche: 3, gardeDuBras: 1 }],
+  [130, 0, 'garde', 'vole', { hoche: -12, penche: -21, torse: -0.85, bassin: [-0.11, 0.09], gardeDuBras: 0.82, arme: [96, 0.95, 48] }],
+  [235, 0, 'garde', 'jete', { hoche: 9, penche: -26, torse: -1.1, bassin: [-0.24, 0.15], fond: [0.44, 0, -14], gardeDuBras: 0.46, arme: [106, 0.94, 76] }],
+  [395, 0, 'garde', 'doux', { hoche: 19, penche: -9, torse: -0.62, bassin: [-0.18, 0.2], arme: [132, 0.91, 87] }],
+  [620, 0, 'garde', 'doux', { hoche: 11, penche: 14, torse: 0.12, bassin: [-0.05, 0.15], arme: [124, 0.81, 57] }],
+  [905, 0, 'garde', 'doux', { hoche: -6, penche: 6, bassin: [-0.03, 0.06] }],
+  RECEPTIONS.touche[RECEPTIONS.touche.length - 1],
+] as const satisfies readonly Pas[];
 /** Relevé, il revient d'où le coup l'a enlevé, d'un pas lourd qui traîne d'abord, le fer bas, un pied toujours au sol. */
 export const REVIENT = ([[240, -107, [-0.031], [-0.14, 0.05, 40], 0.08, 28], [510, -90, [-0.438, 0, 24], [0.335, 0, -6], 0.15, 27], [750, -70, [-0.05, 0.11, 30], [-0.144], 0.05, 20], [1000, -53, [0.407, 0, -5], [-0.551, 0, 32], 0.15, 23], [1230, -30, [-0.144], [-0.05, 0.11, 30], 0.05, 16], [1460, -14, [-0.527, 0, 26], [-0.165, 0, -4], 0.13, 18], [1660, -5, [0.06, 0.1, 14], [-0.381], 0.06, 12]] as const)
   .map(([t, x, fond, pres, bas, penche], i): Pas => [t, x, 'garde', 'vole', { fond, pres, bassin: [0.04, bas], penche, hoche: 12 - i, arme: [124 - 2 * i, 0.82, 66 - 3 * i], libre: [170 + (i % 2 ? 14 : -10), 0.84] }]).concat([[1890, 0, 'garde', 'jete']]);

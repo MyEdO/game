@@ -38,6 +38,7 @@ import {
   SOIGNE,
   SOUBRESAUT,
   SUR_UN_COUDE,
+  TOUCHE_A_DISTANCE,
   TRESSAILLE,
   BRAVE,
   type NomDAssaut,
@@ -1011,7 +1012,7 @@ function finirDeTomber(f: Figurant, ms: number): void {
 }
 /** Le pion `el` reçoit à `choc` millisecondes un coup de qui se tient du côté `dx` : il le prend, le pare ou l'évite, et tombe
  *  s'il gît après lui ; `aTerre`, il ne se relève pas de celui qui l'a renversé. */
-export function recevoir(el: HTMLElement, issue: keyof typeof RECEPTIONS, dx: number, choc: number, vitesse: number, aTerre: boolean): void {
+export function recevoir(el: HTMLElement, issue: keyof typeof RECEPTIONS, dx: number, choc: number, vitesse: number, aTerre: boolean, aDistance = false): void {
   const f = figurants.get(el);
   if (!f || mouvementReduit()) return;
   const joue: readonly Temps[] = RECEPTIONS[issue], reste = aTerre && issue === 'critique', abattu = aTerre && issue === 'touche', pas = reste ? joue.slice(0, joue.findIndex(([, , posture]) => posture === 'assis')) : issue === 'critique' ? [...joue, [joue[joue.length - 1][0] + 260, 0, 'garde'] as Temps] : abattu ? joue.map(([t, x, posture, rythme, q]): Temps => [t, x, posture, rythme, posture === 'plie' ? { ...q, ...ACHEVE } : q]) : joue;
@@ -1028,7 +1029,8 @@ export function recevoir(el: HTMLElement, issue: keyof typeof RECEPTIONS, dx: nu
   if (abattu || f.tombe !== null) f.tombe = t0 + choc + PLIE_MS;
   /** Ce qu'il lève pour parer, debout ou à genoux ; le coup paré, une hampe se dresse contre lui au lieu de pencher sur l'autre. */
   const pose = (posture: Temps[2]) => (posture === 'pare' ? { ...(f.corps.arme?.corde ? ARC_EN_TRAVERS : {}), ...(f.emoi === 'deroute' ? A_GENOUX : {}) } : {});
-  const mouvement: readonly Temps[] = parade || (issue === 'manque' && !f.corps.bras) ? [[pas[0][0], 0, 'garde'], [pas[pas.length - 1][0], 0, 'garde']] : issue === 'manque' && f.corps.bras ? pas.map(([t, x, ...suite]): Temps => [t, x * sens, ...suite]) : surPlace(pas, sens);
+  const trait = aDistance && issue === 'touche' && !aTerre && f.tombe === null && f.corps.bras;
+  const mouvement: readonly Temps[] = parade || (issue === 'manque' && !f.corps.bras) ? [[pas[0][0], 0, 'garde'], [pas[pas.length - 1][0], 0, 'garde']] : issue === 'manque' && f.corps.bras ? pas.map(([t, x, ...suite]): Temps => [t, x * sens, ...suite]) : surPlace(trait ? TOUCHE_A_DISTANCE : pas, sens);
   ajouter(f, mouvement.flatMap(([t, x, posture, rythme, retouches]): Temps[] => {
     const tenu: Temps = [Math.max(0, choc + t), x, posture, rythme, { ...retouches, ...pose(posture), ...(issue === 'pare' && t > 200 && retouches?.arme && aUneHampe(f.corps) ? { arme: [retouches.arme[0], retouches.arme[1], HAMPE_DRESSEE] } : {}) }];
     return posture === 'pare' && t === 0 ? [tenu, [choc + AU_FER_MS, x, posture, 'doux', tenu[4]]] : [tenu];
@@ -1169,17 +1171,21 @@ export function courir(el: HTMLElement, pas: readonly (readonly [ms: number, met
   const avanceParMs = f.corps.bras ? Infinity : pasDeLaBete(f.corps) / (150 * vitesse);
   const [, distance, x, y = 0] = pas[0];
   const recul: Point | null = !charge && reculeEnGarde(f, pas.length, distance, x) ? [x / echelle, y / echelle] : null;
+  const part = charge ? Math.max(0, de - ELAN_DE_CHARGE_MS) : de;
   let droit = true;
   for (const [ms, metres, dx] of pas) {
     const [t, chemin] = etapes[etapes.length - 1];
     /** Il part tourné du côté où son chemin le mène d'abord. */
-    if (!recul && Math.abs(dx) > 1) { const part = droit && charge ? Math.max(0, de - ELAN_DE_CHARGE_MS) : de; tourner(f, dx < 0 ? -1 : 1, droit ? (charge ? part + 2 * VOLTE_MS : Math.max(VOLTE_MS, de - SE_RETOURNE_MS / 3)) : Math.max(t, de + VOLTE_MS)); droit = false; }
+    if (!recul && Math.abs(dx) > 1) { tourner(f, dx < 0 ? -1 : 1, droit ? (charge ? part + 2 * VOLTE_MS : Math.max(VOLTE_MS, de - SE_RETOURNE_MS / 3)) : Math.max(t, de + VOLTE_MS)); droit = false; }
     etapes.push([t + ms, chemin + Math.min(metres * FOULEE_PAR_METRE, ms * avanceParMs)]);
   }
-  const avant = f.jeu.filter(([t]) => t < de);
-  const ramasse = f.deux ? [RAMASSE[0], RAMASSE[1], { ...RAMASSE[2], ...redressee(f) }] as const : RAMASSE;
-  const prend: Temps[] = charge ? [[Math.max(0, de - ELAN_DE_CHARGE_MS), 0, 'garde'], [Math.max(1, de - 130), 0, ...ramasse], [Math.max(2, de), 0, ...ramasse]] : [], fini = avant.length ? avant[avant.length - 1][0] : -1;
-  if (charge) f.jeu = [...avant, ...prend.filter(([t]) => t > fini)];
+  const avant = f.jeu.filter(([t]) => t < part);
+  if (charge) {
+    const debut = f.corps.bras ? enScene(f, part, true) : null;
+    const ramasse = f.deux ? [RAMASSE[0], RAMASSE[1], { ...RAMASSE[2], ...redressee(f) }] as const : RAMASSE;
+    f.jeu = [...avant, [part, debut ? debut.place.x - PIED[0] : 0, 'garde', 'doux', debut ? saisir(f.corps, debut.allure) : undefined],
+      [Math.max(part + 1, de - 130), 0, ...ramasse], [Math.max(part + 2, de), 0, ...ramasse]];
+  }
   const pose = f.corps.bras ? enScene(f, de, true) : null, origine = pose && { x: pose.place.x - PIED[0], allure: pose.allure };
   const course = { de, a: de + duree, etapes, charge, origine, recul };
   f.courses.push(course);
