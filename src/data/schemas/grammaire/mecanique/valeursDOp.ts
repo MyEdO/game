@@ -547,12 +547,6 @@ export const soutienSchema = nommerChamps(z.strictObject({
 /** Une marque lue sur un établissement : posée, et son compte au moins `min` quand il est nommé. DSLF 060 */
 export const marqueLueSchema = nommerChamps(z.strictObject({ id: z.string().min(1), min: z.number().int().min(1).optional() }), { id: { label: 'marque', texte: { regime: 'technique' } }, min: { label: 'compte au moins' } });
 
-/** Refuse la rangée `rangee` d'aucune table d'effets (`tables.json`). */
-export function refuserLaRangeeInconnue(rangee: string, cat: Catalogue, ctx: z.RefinementCtx): void {
-  if (collectionDuCatalogue('effectTables', cat).some((table) => table.entries.some((r) => r.id === rangee))) return;
-  ctx.addIssue({ code: 'custom', path: ['rangee'], message: `« ${rangee} » n’est la rangée d’aucune table.` });
-}
-
 /** Refuse la rangée `rangee` de Critique qu'aucune table n'a à la localisation de coque `localisation`. */
 export function refuserLeCritiqueDeCoqueInconnu(localisation: string, rangee: string, cat: Catalogue, ctx: z.RefinementCtx, path: string[]): void {
   if (rangeesDeCritiqueDeCoque(cat).some(({ document, rangee: r }) => document.localisation.id === localisation && r.id === rangee)) return;

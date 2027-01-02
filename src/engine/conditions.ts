@@ -782,6 +782,10 @@ export const epargneDe = (op: Extract<GameOp, { op: 'inattaquable' }>, c: Combat
 export const inattaquable = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => traitCapability(c, 'inattaquable', cat) || tempsSuspendu(c)
   || passifsSubis(c, cat).some(({ op }) => op.op === 'inattaquable' && !op.siAutreCible && epargneDe(op, c, par, cat));
 
+/** `par` ménage-t-il `c` (op `coupsMenages`) : il ne tire ni ne lance de Projectile magique sur lui, et retient ses coups. VDM 95 l.95 */
+export const estMenage = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  passifsSubis(c, cat).some(({ op }) => op.op === 'coupsMenages' && op.groupes.some((g) => groupMatch(g, groupesDe(par, cat), cat)));
+
 /** `x` peut-il prendre `cible` pour cible d'une attaque : un adversaire en jeu (`campOf`), ou un combattant que vise sa pulsion
  *  (`pulsion` : `ciblesDePulsion`), qu'aucune capacité ne rend inattaquable et qu'il aperçoit (`apercoit`). LDB 21 l.21 ; VDM 57 l.199 */
 export function peutPrendrePourCible(x: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus(), pulsion: readonly Pick<Combatant, 'id'>[] = []): boolean {

@@ -139183,5 +139183,2922 @@
       "rarity": "rare",
       "maison": "Reptile de l’Empire dont le livre ne montre qu’un seul individu, capturé en forêt."
     }
+  },
+  {
+    "id": "ashamira-dib",
+    "type": "creatures",
+    "label": "Ashamira Dib",
+    "titre": "Hiérophante (Argent 3)",
+    "named": true,
+    "folder": "Mécènes magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 26,
+      "capacite-de-tir": 28,
+      "force": 28,
+      "endurance": 32,
+      "initiative": 49,
+      "agilite": 43,
+      "dexterite": 33,
+      "intelligence": 58,
+      "force-mentale": 53,
+      "sociabilite": 35,
+      "B": 13
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "baton-enchante"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 58
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 36,
+        "spec": "armes-d-hast"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 39,
+        "spec": "base"
+      },
+      {
+        "id": "discretion",
+        "value": 52,
+        "spec": "rurale"
+      },
+      {
+        "id": "divertissement",
+        "value": 56,
+        "spec": "chant"
+      },
+      {
+        "id": "esquive",
+        "value": 63
+      },
+      {
+        "id": "focalisation",
+        "value": 73,
+        "spec": "lumiere"
+      },
+      {
+        "id": "intuition",
+        "value": 69
+      },
+      {
+        "id": "langue",
+        "value": 78,
+        "spec": "magick"
+      },
+      {
+        "id": "langue",
+        "value": 63,
+        "spec": "nehekhara"
+      },
+      {
+        "id": "langue",
+        "value": 73,
+        "spec": "reikspiel"
+      },
+      {
+        "id": "perception",
+        "value": 63
+      },
+      {
+        "id": "savoir",
+        "value": 78,
+        "spec": "arabie"
+      },
+      {
+        "id": "savoir",
+        "value": 73,
+        "spec": "magie"
+      },
+      {
+        "id": "savoir",
+        "value": 68,
+        "spec": "necromancie"
+      },
+      {
+        "id": "savoir",
+        "value": 68,
+        "spec": "nehekhara"
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 68
+      }
+    ],
+    "talents": [
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "lumiere"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "grimoire"
+      },
+      {
+        "id": "baton-enchante",
+        "spec": "lumiere"
+      },
+      {
+        "id": "robe-de-sorcier-fonctionnelle",
+        "spec": "lumiere"
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "fixed": 4
+        }
+      }
+    ],
+    "spells": [
+      "alerte",
+      "choc",
+      "conservation",
+      "eblouissant",
+      "flamme-magique",
+      "lumiere",
+      "reperes",
+      "fauche-demon",
+      "halo-purificateur",
+      "lever-le-voile",
+      "lueur-eblouissante",
+      "protection-de-pha",
+      "yeux-de-volans"
+    ],
+    "marques": [
+      "marque-lumiere-marque-de-hysh",
+      "marque-lumiere-stoicisme"
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ashamira-dib",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 7,
+          "sum": "dc21001c434930f3"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 61,
+      "note": "VDM 26 l.38-58"
+    },
+    "appearance": {
+      "species": "humain",
+      "sex": "F",
+      "tenue": "hierophante"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "balthasar-gelt",
+    "type": "creatures",
+    "label": "Balthasar Gelt",
+    "titre": "Seigneur alchimiste (Or 4)",
+    "named": true,
+    "folder": "Mécènes magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 34,
+      "capacite-de-tir": 31,
+      "force": 35,
+      "endurance": 58,
+      "initiative": 59,
+      "agilite": 38,
+      "dexterite": 75,
+      "intelligence": 82,
+      "force-mentale": 84,
+      "sociabilite": 42,
+      "B": 21
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "baton-enchante"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "epee"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 104
+      },
+      {
+        "id": "charme",
+        "value": 52
+      },
+      {
+        "id": "chevaucher",
+        "value": 53,
+        "spec": "cheval"
+      },
+      {
+        "id": "chevaucher",
+        "value": 63,
+        "spec": "pegase"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 54,
+        "spec": "armes-d-hast"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 54,
+        "spec": "base"
+      },
+      {
+        "id": "evaluation",
+        "value": 112
+      },
+      {
+        "id": "focalisation",
+        "value": 114,
+        "spec": "metal"
+      },
+      {
+        "id": "intimidation",
+        "value": 55
+      },
+      {
+        "id": "intuition",
+        "value": 79
+      },
+      {
+        "id": "langue",
+        "value": 92,
+        "spec": "guilde"
+      },
+      {
+        "id": "langue",
+        "value": 92,
+        "spec": "khazalid"
+      },
+      {
+        "id": "langue",
+        "value": 112,
+        "spec": "magick"
+      },
+      {
+        "id": "langue",
+        "value": 102,
+        "spec": "wastelander"
+      },
+      {
+        "id": "marchandage",
+        "value": 67
+      },
+      {
+        "id": "metier",
+        "value": 95,
+        "spec": "alchimiste"
+      },
+      {
+        "id": "metier",
+        "value": 95,
+        "spec": "forgeron"
+      },
+      {
+        "id": "metier",
+        "value": 95,
+        "spec": "ingenieur"
+      },
+      {
+        "id": "metier",
+        "value": 105,
+        "spec": "orfevre"
+      },
+      {
+        "id": "perception",
+        "value": 79
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "recherche",
+        "value": 112
+      },
+      {
+        "id": "savoir",
+        "value": 112,
+        "spec": "chimie"
+      },
+      {
+        "id": "savoir",
+        "value": 102,
+        "spec": "ingenierie"
+      },
+      {
+        "id": "savoir",
+        "value": 112,
+        "spec": "magie"
+      },
+      {
+        "id": "savoir",
+        "value": 92,
+        "spec": "metallurgie"
+      },
+      {
+        "id": "savoir",
+        "value": 92,
+        "spec": "science"
+      }
+    ],
+    "talents": [
+      {
+        "id": "concocter"
+      },
+      {
+        "id": "destinee",
+        "prediction": "Les murs du bastion te protègent des ennemis de l'extérieur ; mais tu chois malgré tout."
+      },
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "ergoteur"
+      },
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "imperturbable"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "mage-de-guerre"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "metal"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "maitre-artisan",
+        "spec": "orfevre"
+      },
+      {
+        "id": "nanti",
+        "times": 4
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "resistance",
+        "spec": "poison"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "erudits"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "guildes"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "studieux"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "amulette-d-or-marin"
+      },
+      {
+        "id": "baton-enchante",
+        "spec": "metal"
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "robe-scintillante"
+      },
+      {
+        "id": "al-kahest"
+      },
+      {
+        "id": "panacea-universalis"
+      },
+      {
+        "label": "Bibliothèque et atelier privés au Collège Doré",
+        "nature": "immeuble"
+      }
+    ],
+    "spells": [
+      "alerte",
+      "choc",
+      "coup-de-vent",
+      "drain",
+      "eblouissant",
+      "flechette",
+      "lumiere",
+      "reperes",
+      "secousse",
+      "serrure-ouverte",
+      "arme-aethyrique",
+      "armure-aethyrique",
+      "attaques-en-chaine",
+      "carreau",
+      "effrayant",
+      "envol",
+      "explosion",
+      "pont",
+      "protection",
+      "sang-corrosif",
+      "souffle",
+      "teleportation",
+      "arme-enchantee",
+      "bouclier-en-acier-dore",
+      "creuset-de-chamon",
+      "ecaille-d-acier",
+      "forge-de-chamon",
+      "globe-dore-de-gehenna",
+      "malediction-de-la-rouille",
+      "plume-de-plomb",
+      "protections-de-fer-meteorique",
+      "refraction-prismatique-de-habermas",
+      "reproduction-de-levorg",
+      "transmutation-de-chamon"
+    ],
+    "marques": [
+      "marque-metal-orbites-luisantes",
+      "marque-metal-marque-de-chamon",
+      "marque-metal-solidite"
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "32",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "balthasar-gelt-patriarche-de-l-ordre-dore",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 7,
+          "sum": "e03e0e1273aa3b0d"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 73,
+      "note": "VDM 32 l.47-67"
+    },
+    "appearance": {
+      "species": "humain",
+      "sex": "M",
+      "tenue": "alchimiste"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "maison": "Son pégase Vif-argent loge au Zoo impérial, et il a « autant de pièces d’or que nécessaire » (VDM 32 l.57) : ni l’un ni l’autre n’est sur lui."
+  },
+  {
+    "id": "tochter-grunfeld",
+    "type": "creatures",
+    "label": "Tochter Grunfeld",
+    "titre": "Seigneur druide humain (Or 2)",
+    "named": true,
+    "folder": "Mécènes magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 37,
+      "capacite-de-tir": 31,
+      "force": 30,
+      "endurance": 41,
+      "initiative": 49,
+      "agilite": 42,
+      "dexterite": 34,
+      "intelligence": 72,
+      "force-mentale": 69,
+      "sociabilite": 57,
+      "B": 17
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "baton-enchante"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "epee"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 79
+      },
+      {
+        "id": "charme",
+        "value": 72
+      },
+      {
+        "id": "chevaucher",
+        "value": 52,
+        "spec": "cheval"
+      },
+      {
+        "id": "commandement",
+        "value": 67
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 47,
+        "spec": "armes-d-hast"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 47,
+        "spec": "base"
+      },
+      {
+        "id": "emprise-sur-les-animaux",
+        "value": 89
+      },
+      {
+        "id": "esquive",
+        "value": 62
+      },
+      {
+        "id": "evaluation",
+        "value": 82
+      },
+      {
+        "id": "focalisation",
+        "value": 94,
+        "spec": "vie"
+      },
+      {
+        "id": "intimidation",
+        "value": 45
+      },
+      {
+        "id": "intuition",
+        "value": 69
+      },
+      {
+        "id": "langue",
+        "value": 77,
+        "spec": "bataille"
+      },
+      {
+        "id": "langue",
+        "value": 75,
+        "spec": "bretonnien"
+      },
+      {
+        "id": "langue",
+        "value": 92,
+        "spec": "gospodarin"
+      },
+      {
+        "id": "langue",
+        "value": 102,
+        "spec": "magick"
+      },
+      {
+        "id": "orientation",
+        "value": 59
+      },
+      {
+        "id": "perception",
+        "value": 69
+      },
+      {
+        "id": "ragot",
+        "value": 77
+      },
+      {
+        "id": "savoir",
+        "value": 77,
+        "spec": "guerre"
+      },
+      {
+        "id": "savoir",
+        "value": 97,
+        "spec": "magie"
+      },
+      {
+        "id": "savoir",
+        "value": 82,
+        "spec": "mort-vivant"
+      },
+      {
+        "id": "savoir",
+        "value": 87,
+        "spec": "plantes"
+      },
+      {
+        "id": "savoir",
+        "value": 77,
+        "spec": "stirland"
+      },
+      {
+        "id": "savoir",
+        "value": 77,
+        "spec": "sylvanie"
+      },
+      {
+        "id": "soin-aux-animaux",
+        "value": 75
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 92
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "ta fin n'est pas ta fin"
+      },
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "diction-instinctive",
+        "times": 3
+      },
+      {
+        "id": "effrayant"
+      },
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "mage-de-guerre"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "vie"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "nomade"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "volonte-de-fer"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "grimoire"
+      },
+      {
+        "id": "baton-enchante",
+        "spec": "vie"
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "robe-de-sorcier-ordinaire",
+        "spec": "vie"
+      },
+      {
+        "id": "faucille"
+      },
+      {
+        "id": "licence-magique"
+      },
+      {
+        "label": "Bibliothèque et atelier au Collège",
+        "nature": "immeuble"
+      }
+    ],
+    "spells": [
+      "alerte",
+      "amitie-animale",
+      "conservation",
+      "coup-de-vent",
+      "creer-un-petit-animal",
+      "flechette",
+      "murmures",
+      "reperes",
+      "secousse",
+      "source",
+      "bouclier-anti-fleches",
+      "enchevetrement",
+      "envol",
+      "explosion",
+      "pont",
+      "poussee",
+      "protection",
+      "vision-dans-l-obscurite",
+      "almanach",
+      "apotheose-verdoyante",
+      "chute-de-feuilles",
+      "don-de-vie",
+      "ecorce",
+      "etres-du-dessous",
+      "foret-d-epines",
+      "regeneration"
+    ],
+    "marques": [
+      "marque-vie-croissance-rapide",
+      "marque-vie-parfum-de-ghyran"
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tochter-grunfeld",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 6,
+          "sum": "52eba268c51f858f"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 85,
+      "note": "VDM 38 l.38-58"
+    },
+    "appearance": {
+      "species": "humain",
+      "sex": "F",
+      "tenue": "druide"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "maison": "L’épée de son Trait Arme, que ses possessions oublient (VDM 38 l.46-48), est sur elle."
+  },
+  {
+    "id": "raphael-julevno",
+    "type": "creatures",
+    "label": "Raphael Julevno",
+    "titre": "Grand astromancien (Or 1)",
+    "named": true,
+    "folder": "Mécènes magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 38,
+      "capacite-de-tir": 29,
+      "force": 31,
+      "endurance": 34,
+      "initiative": 50,
+      "agilite": 41,
+      "dexterite": 34,
+      "intelligence": 65,
+      "force-mentale": 67,
+      "sociabilite": 33,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "epee"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 46
+      },
+      {
+        "id": "augure",
+        "value": 80
+      },
+      {
+        "id": "calme",
+        "value": 77
+      },
+      {
+        "id": "commandement",
+        "value": 48
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 51,
+        "spec": "armes-d-hast"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 41,
+        "spec": "base"
+      },
+      {
+        "id": "discretion",
+        "value": 51,
+        "spec": "urbaine"
+      },
+      {
+        "id": "divertissement",
+        "value": 38,
+        "spec": "voyance"
+      },
+      {
+        "id": "esquive",
+        "value": 56
+      },
+      {
+        "id": "focalisation",
+        "value": 82,
+        "spec": "cieux"
+      },
+      {
+        "id": "intimidation",
+        "value": 41
+      },
+      {
+        "id": "intuition",
+        "value": 70
+      },
+      {
+        "id": "langue",
+        "value": 75,
+        "spec": "bataille"
+      },
+      {
+        "id": "langue",
+        "value": 75,
+        "spec": "classique"
+      },
+      {
+        "id": "langue",
+        "value": 80,
+        "spec": "magick"
+      },
+      {
+        "id": "langue",
+        "value": 70,
+        "spec": "tileen"
+      },
+      {
+        "id": "marchandage",
+        "value": 43
+      },
+      {
+        "id": "orientation",
+        "value": 65
+      },
+      {
+        "id": "perception",
+        "value": 65
+      },
+      {
+        "id": "recherche",
+        "value": 75
+      },
+      {
+        "id": "resistance",
+        "value": 44
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 44
+      },
+      {
+        "id": "savoir",
+        "value": 80,
+        "spec": "astronomie"
+      },
+      {
+        "id": "savoir",
+        "value": 80,
+        "spec": "magie"
+      },
+      {
+        "id": "savoir",
+        "value": 75,
+        "spec": "prophetie"
+      },
+      {
+        "id": "soin-aux-animaux",
+        "value": 68
+      }
+    ],
+    "talents": [
+      {
+        "id": "attirant"
+      },
+      {
+        "id": "destinee",
+        "prediction": "Le paradoxe réclame sa victime, piégée hors du temps"
+      },
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "imperturbable"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "cieux"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "prevoyant"
+      },
+      {
+        "id": "resistance",
+        "spec": "maladie"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sens-de-l-orientation"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "vivacite"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "robe-de-sorcier-ordinaire",
+        "spec": "cieux"
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "baton-de-combat"
+      },
+      {
+        "id": "telescope"
+      },
+      {
+        "id": "plaque-d-or-lustrienne"
+      },
+      {
+        "label": "Bibliothèque de textes prophétiques",
+        "nature": "immeuble"
+      }
+    ],
+    "spells": [
+      "alerte",
+      "bruits",
+      "choc",
+      "conservation",
+      "coup-de-vent",
+      "drain",
+      "flechette",
+      "murmures",
+      "reperes",
+      "secousse",
+      "source",
+      "arme-aethyrique",
+      "armure-aethyrique",
+      "attaques-en-chaine",
+      "bouclier-magique",
+      "carreau",
+      "deplacement-d-objet",
+      "dome",
+      "envol",
+      "explosion",
+      "poussee",
+      "arc-de-t-essla",
+      "bouclier-ceruleen",
+      "comete-de-cassandora",
+      "destin-eclairci",
+      "ironie-du-destin",
+      "lames-d-azur",
+      "lentille-celeste",
+      "malediction-du-destin",
+      "maudit",
+      "mistral-de-la-stratosphere",
+      "premonition",
+      "projection-astrale",
+      "tempete-de-shemtek",
+      "tornade-de-thorsen"
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "raphael-julevno-magister-du-college-celeste",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 8,
+          "sum": "441581fa784df625"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 97,
+      "note": "VDM 44 l.46-62"
+    },
+    "appearance": {
+      "species": "humain",
+      "sex": "M",
+      "tenue": "astromancien"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "immanuel-ferrand-holswig-schliestein",
+    "type": "creatures",
+    "label": "Immanuel-Ferrand Holswig-Schliestein",
+    "titre": "Maître-espion humain (Or 4)",
+    "named": true,
+    "folder": "Mécènes magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 59,
+      "capacite-de-tir": 31,
+      "force": 55,
+      "endurance": 55,
+      "initiative": 57,
+      "agilite": 58,
+      "dexterite": 38,
+      "intelligence": 64,
+      "force-mentale": 59,
+      "sociabilite": 64,
+      "B": 20
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "epee"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 73
+      },
+      {
+        "id": "calme",
+        "value": 79
+      },
+      {
+        "id": "charme",
+        "value": 84
+      },
+      {
+        "id": "chevaucher",
+        "value": 78,
+        "spec": "cheval"
+      },
+      {
+        "id": "commandement",
+        "value": 84
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 74
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 64,
+        "spec": "armes-d-hast"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 79,
+        "spec": "base"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 79,
+        "spec": "cavalerie"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 79,
+        "spec": "escrime"
+      },
+      {
+        "id": "discretion",
+        "value": 78,
+        "spec": "urbaine"
+      },
+      {
+        "id": "emprise-sur-les-animaux",
+        "value": 74
+      },
+      {
+        "id": "escamotage",
+        "value": 58
+      },
+      {
+        "id": "esquive",
+        "value": 78
+      },
+      {
+        "id": "focalisation",
+        "value": 74,
+        "spec": "ombres"
+      },
+      {
+        "id": "guerison",
+        "value": 79
+      },
+      {
+        "id": "intimidation",
+        "value": 75
+      },
+      {
+        "id": "intuition",
+        "value": 77
+      },
+      {
+        "id": "langue",
+        "value": 74,
+        "spec": "bataille"
+      },
+      {
+        "id": "langue",
+        "value": 67,
+        "spec": "bretonnien"
+      },
+      {
+        "id": "langue",
+        "value": 74,
+        "spec": "classique"
+      },
+      {
+        "id": "langue",
+        "value": 74,
+        "spec": "magick"
+      },
+      {
+        "id": "langue",
+        "value": 69,
+        "spec": "wastelander"
+      },
+      {
+        "id": "marchandage",
+        "value": 84
+      },
+      {
+        "id": "metier",
+        "value": 53,
+        "spec": "marechal-ferrant"
+      },
+      {
+        "id": "orientation",
+        "value": 77
+      },
+      {
+        "id": "pari",
+        "value": 84
+      },
+      {
+        "id": "perception",
+        "value": 77
+      },
+      {
+        "id": "pistage",
+        "value": 77
+      },
+      {
+        "id": "projectiles",
+        "value": 41,
+        "spec": "arc"
+      },
+      {
+        "id": "projectiles",
+        "value": 41,
+        "spec": "poudre-noire"
+      },
+      {
+        "id": "ragot",
+        "value": 84
+      },
+      {
+        "id": "ramer",
+        "value": 75
+      },
+      {
+        "id": "resistance",
+        "value": 65
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 75
+      },
+      {
+        "id": "savoir",
+        "value": 84,
+        "spec": "altdorf"
+      },
+      {
+        "id": "savoir",
+        "value": 74,
+        "spec": "guerre"
+      },
+      {
+        "id": "savoir",
+        "value": 84,
+        "spec": "heraldique"
+      },
+      {
+        "id": "savoir",
+        "value": 79,
+        "spec": "histoire"
+      },
+      {
+        "id": "savoir",
+        "value": 84,
+        "spec": "politique"
+      },
+      {
+        "id": "savoir",
+        "value": 84,
+        "spec": "reikland"
+      },
+      {
+        "id": "signes-secrets",
+        "value": 84,
+        "spec": "chambre-noire"
+      },
+      {
+        "id": "soin-aux-animaux",
+        "value": 79
+      },
+      {
+        "id": "subornation",
+        "value": 84
+      }
+    ],
+    "talents": [
+      {
+        "id": "affable"
+      },
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "cavalier-emerite"
+      },
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "coup-puissant",
+        "times": 2
+      },
+      {
+        "id": "destinee",
+        "prediction": "Toutes les ombres que tu cherches à dominer, te submergeront à terme"
+      },
+      {
+        "id": "imperturbable"
+      },
+      {
+        "id": "intrigant"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "ombres"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "nanti",
+        "times": 7
+      },
+      {
+        "id": "noblesse"
+      },
+      {
+        "id": "noctambule"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "presence-imposante"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "nobles"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "serviteurs"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "soldats"
+      },
+      {
+        "id": "sociable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "costume-de-cour"
+      },
+      {
+        "id": "manteau"
+      },
+      {
+        "id": "plume-d-oie"
+      },
+      {
+        "id": "encre"
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "parchemin",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "fixed": 14
+        }
+      }
+    ],
+    "spells": [
+      "bruits",
+      "flamme-magique",
+      "flechette",
+      "secousse",
+      "serrure-ouverte",
+      "tendre-l-oreille",
+      "enchevetrement",
+      "terrifiant",
+      "illusion",
+      "miasme-mystifiant",
+      "ombres-etrangleuses"
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "immanuel-ferrand-holswig-schliestein-gardien-gris-et-grand-chancelier-de-l-empire",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 5,
+          "sum": "0ad58c60279d7da7"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 109,
+      "note": "VDM 50 l.46-60"
+    },
+    "appearance": {
+      "species": "humain",
+      "sex": "M",
+      "tenue": "noble"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "maison": "« Cavalerie 79 » et « Escrime 79 » (VDM 50 l.50) répètent ses Spécialisations de Corps à corps, qui les portent seules."
+  },
+  {
+    "id": "elspeth-von-draken",
+    "type": "creatures",
+    "label": "Elspeth von Draken",
+    "titre": "Seigneur spirite humain (Or 2)",
+    "named": true,
+    "folder": "Mécènes magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 47,
+      "capacite-de-tir": 32,
+      "force": 33,
+      "endurance": 30,
+      "initiative": 53,
+      "agilite": 53,
+      "dexterite": 37,
+      "intelligence": 70,
+      "force-mentale": 65,
+      "sociabilite": 45,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "faux-blafarde"
+      },
+      {
+        "id": "ethere"
+      },
+      {
+        "id": "immunite-psychologique"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 97
+      },
+      {
+        "id": "charme",
+        "value": 65
+      },
+      {
+        "id": "chevaucher",
+        "value": 68,
+        "spec": "cheval"
+      },
+      {
+        "id": "chevaucher",
+        "value": 78,
+        "spec": "dragon"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 67,
+        "spec": "armes-d-hast"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 52,
+        "spec": "base"
+      },
+      {
+        "id": "emprise-sur-les-animaux",
+        "value": 85
+      },
+      {
+        "id": "esquive",
+        "value": 73
+      },
+      {
+        "id": "evaluation",
+        "value": 85
+      },
+      {
+        "id": "focalisation",
+        "value": 95,
+        "spec": "mort"
+      },
+      {
+        "id": "intimidation",
+        "value": 63
+      },
+      {
+        "id": "intuition",
+        "value": 73
+      },
+      {
+        "id": "langue",
+        "value": 81,
+        "spec": "bataille"
+      },
+      {
+        "id": "langue",
+        "value": 92,
+        "spec": "classique"
+      },
+      {
+        "id": "langue",
+        "value": 106,
+        "spec": "magick"
+      },
+      {
+        "id": "marchandage",
+        "value": 48
+      },
+      {
+        "id": "perception",
+        "value": 73
+      },
+      {
+        "id": "ragot",
+        "value": 63
+      },
+      {
+        "id": "recherche",
+        "value": 95
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      },
+      {
+        "id": "savoir",
+        "value": 83,
+        "spec": "dragons"
+      },
+      {
+        "id": "savoir",
+        "value": 85,
+        "spec": "guerre"
+      },
+      {
+        "id": "savoir",
+        "value": 75,
+        "spec": "histoire"
+      },
+      {
+        "id": "savoir",
+        "value": 95,
+        "spec": "magie"
+      },
+      {
+        "id": "savoir",
+        "value": 76,
+        "spec": "nuln"
+      },
+      {
+        "id": "savoir",
+        "value": 78,
+        "spec": "politique"
+      },
+      {
+        "id": "soin-aux-animaux",
+        "value": 90
+      }
+    ],
+    "talents": [
+      {
+        "id": "chanceux",
+        "times": 3
+      },
+      {
+        "id": "destinee",
+        "prediction": "Ta fin n'est pas la tienne"
+      },
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "diction-instinctive",
+        "times": 2
+      },
+      {
+        "id": "effrayant"
+      },
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "imperturbable"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "mage-de-guerre"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "mort"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "oreille-absolue"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "resistance",
+        "spec": "maladie"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "studieux"
+      },
+      {
+        "id": "vigilance"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "sablier-de-la-mort"
+      },
+      {
+        "id": "grimoire"
+      },
+      {
+        "id": "robe-de-sorcier-elaboree",
+        "spec": "mort"
+      },
+      {
+        "id": "licence-magique"
+      },
+      {
+        "id": "faux-blafarde"
+      }
+    ],
+    "spells": [
+      "caresse-de-laniph",
+      "dernieres-paroles",
+      "la-faux-de-shyish",
+      "le-voile-violet-de-shyish",
+      "mort-rapide",
+      "sanctifier",
+      "vol-de-vie",
+      "vortex-d-ames",
+      "amarante",
+      "ame-emprisonnee",
+      "apercu-de-la-mort",
+      "cendre-et-poussiere",
+      "contraindre-les-esprits",
+      "destin-de-bjuna",
+      "embrasser-son-destin",
+      "etreinte-d-iyrtu",
+      "le-labyrinthe-de-cristal",
+      "liberation-de-la-mort",
+      "membre-fletri",
+      "parent-sauvage-de-zandox",
+      "poids-des-annees",
+      "shyish-a-decouvert",
+      "telepathie",
+      "vitesse-de-lykos",
+      "preservation",
+      "suspendre-la-mort",
+      "vision-de-la-mort",
+      "alerte",
+      "choc",
+      "drain",
+      "flechette",
+      "arme-aethyrique",
+      "envol",
+      "pont",
+      "teleportation"
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elspeth-von-draken",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 7,
+          "sum": "d70de29cf8cc9f6f"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 121,
+      "note": "VDM 56 l.52-72"
+    },
+    "appearance": {
+      "species": "humain",
+      "sex": "F",
+      "tenue": "spirite"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "maison": "« Tous les Sorts du Domaine de la Mort » (VDM 56 l.68) : ceux du catalogue, hors les Rituels."
+  },
+  {
+    "id": "sergov-pfeiffer",
+    "type": "creatures",
+    "label": "Sergov Pfeiffer",
+    "titre": "Sorcier flamboyant humain (Argent 3)",
+    "named": true,
+    "folder": "Mécènes magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 33,
+      "force": 32,
+      "endurance": 31,
+      "initiative": 37,
+      "agilite": 36,
+      "dexterite": 31,
+      "intelligence": 58,
+      "force-mentale": 42,
+      "sociabilite": 39,
+      "B": 13
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "baton-de-combat"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "epee"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 45
+      },
+      {
+        "id": "charme",
+        "value": 44
+      },
+      {
+        "id": "commandement",
+        "value": 44
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 46,
+        "spec": "armes-d-hast"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 45,
+        "spec": "base"
+      },
+      {
+        "id": "esquive",
+        "value": 41
+      },
+      {
+        "id": "evaluation",
+        "value": 61
+      },
+      {
+        "id": "focalisation",
+        "value": 50,
+        "spec": "feu"
+      },
+      {
+        "id": "intimidation",
+        "value": 37
+      },
+      {
+        "id": "intuition",
+        "value": 42
+      },
+      {
+        "id": "langue",
+        "value": 69,
+        "spec": "bataille"
+      },
+      {
+        "id": "langue",
+        "value": 73,
+        "spec": "magick"
+      },
+      {
+        "id": "langue",
+        "value": 63,
+        "spec": "wastelander"
+      },
+      {
+        "id": "marchandage",
+        "value": 44
+      },
+      {
+        "id": "perception",
+        "value": 42
+      },
+      {
+        "id": "ragot",
+        "value": 40
+      },
+      {
+        "id": "savoir",
+        "value": 61,
+        "spec": "guerre"
+      },
+      {
+        "id": "savoir",
+        "value": 63,
+        "spec": "magie"
+      },
+      {
+        "id": "savoir",
+        "value": 65,
+        "spec": "reikland"
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "Implore notre divin seigneur ou tu seras envahi par la horde"
+      },
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "feu"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "grimoire"
+      },
+      {
+        "id": "licence-magique"
+      },
+      {
+        "id": "baton-de-combat"
+      },
+      {
+        "id": "robe-de-sorcier-ordinaire",
+        "spec": "feu"
+      },
+      {
+        "id": "epee"
+      }
+    ],
+    "spells": [
+      "choc",
+      "eblouissant",
+      "en-catimini",
+      "flechette",
+      "flamme-magique",
+      "effrayant",
+      "explosion",
+      "perturbant",
+      "coeurs-ardents",
+      "couronne-de-flammes",
+      "mur-de-feu"
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sergov-pfeiffer",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 7,
+          "sum": "3ea1fa715b5770a4"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 133,
+      "note": "VDM 62 l.48-68"
+    },
+    "appearance": {
+      "species": "humain",
+      "sex": "M",
+      "tenue": "pyromancien"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "gregor-martak",
+    "type": "creatures",
+    "label": "Gregor Martak",
+    "titre": "Seigneur chamane humain (Or 2)",
+    "named": true,
+    "folder": "Mécènes magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 52,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 42,
+      "initiative": 38,
+      "agilite": 39,
+      "dexterite": 28,
+      "intelligence": 62,
+      "force-mentale": 55,
+      "sociabilite": 26,
+      "B": 17
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "arg": "Fourrures",
+        "matiere": "leather"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "baton-enchante"
+      },
+      {
+        "id": "arme",
+        "value": 4,
+        "natural": true
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 70
+      },
+      {
+        "id": "charme",
+        "value": 31
+      },
+      {
+        "id": "chevaucher",
+        "value": 49,
+        "spec": "cheval"
+      },
+      {
+        "id": "chevaucher",
+        "value": 59,
+        "spec": "griffon"
+      },
+      {
+        "id": "commandement",
+        "value": 31
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 67,
+        "spec": "armes-d-hast"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 62,
+        "spec": "bagarre"
+      },
+      {
+        "id": "esquive",
+        "value": 54
+      },
+      {
+        "id": "evaluation",
+        "value": 67
+      },
+      {
+        "id": "focalisation",
+        "value": 80,
+        "spec": "bete"
+      },
+      {
+        "id": "intimidation",
+        "value": 65
+      },
+      {
+        "id": "intuition",
+        "value": 58
+      },
+      {
+        "id": "langue",
+        "value": 67,
+        "spec": "bretonnien"
+      },
+      {
+        "id": "langue",
+        "value": 87,
+        "spec": "magick"
+      },
+      {
+        "id": "perception",
+        "value": 56
+      },
+      {
+        "id": "ragot",
+        "value": 29
+      },
+      {
+        "id": "recherche",
+        "value": 67
+      },
+      {
+        "id": "savoir",
+        "value": 67,
+        "spec": "animaux"
+      },
+      {
+        "id": "savoir",
+        "value": 67,
+        "spec": "guerre"
+      },
+      {
+        "id": "savoir",
+        "value": 77,
+        "spec": "magie"
+      },
+      {
+        "id": "savoir",
+        "value": 67,
+        "spec": "middenland"
+      },
+      {
+        "id": "soin-aux-animaux",
+        "value": 82
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 77
+      }
+    ],
+    "talents": [
+      {
+        "id": "affinite-avec-les-animaux"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "destinee",
+        "prediction": "Fuis les palais et les cérémonies, une lame qui fait couler le sang bleu court après le tien"
+      },
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "effrayant"
+      },
+      {
+        "id": "empreint-de-ghur"
+      },
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "mage-de-guerre"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "bete"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sens-de-l-orientation"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "tres-resistant"
+      },
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "volonte-de-fer"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "baton-enchante",
+        "spec": "bete"
+      },
+      {
+        "id": "aigle-fetiche"
+      },
+      {
+        "id": "robe-de-sorcier-ordinaire",
+        "spec": "bete"
+      }
+    ],
+    "spells": [
+      "alerte",
+      "amitie-animale",
+      "creer-un-petit-animal",
+      "reperes",
+      "source",
+      "arme-aethyrique",
+      "armure-aethyrique",
+      "enchevetrement",
+      "souffle",
+      "vision-dans-l-obscurite",
+      "forme-bestiale",
+      "incarnation-de-wyssan",
+      "langue-bestiale",
+      "maitre-de-la-bete",
+      "pelage-d-hiver",
+      "serres-d-ambre"
+    ],
+    "marques": [
+      "marque-bete-sauvage",
+      "marque-bete-marque-de-ghur"
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "68",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gregor-martak",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 7,
+          "sum": "10f468b0d115fa8f"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 145,
+      "note": "VDM 68 l.44-62"
+    },
+    "appearance": {
+      "species": "humain",
+      "sex": "M",
+      "tenue": "chamane"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "egrimm-van-horstmann",
+    "type": "creatures",
+    "label": "Egrimm van Horstmann",
+    "titre": null,
+    "named": true,
+    "folder": "Némésis magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 62,
+      "capacite-de-tir": 31,
+      "force": 54,
+      "endurance": 62,
+      "initiative": 68,
+      "agilite": 70,
+      "dexterite": 58,
+      "intelligence": 77,
+      "force-mentale": 85,
+      "sociabilite": 45,
+      "B": 25
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "epee-runique-du-chaos"
+      },
+      {
+        "id": "armure",
+        "value": 6,
+        "matiere": "chaos"
+      },
+      {
+        "id": "corruption",
+        "arg": "moderee"
+      },
+      {
+        "id": "effraye",
+        "arg": "serpent"
+      },
+      {
+        "id": "perturbant"
+      },
+      {
+        "id": "protection",
+        "value": 9
+      },
+      {
+        "id": "mutation",
+        "arg": "coeur-desseche"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 85
+      },
+      {
+        "id": "calme",
+        "value": 105
+      },
+      {
+        "id": "charme",
+        "value": 55
+      },
+      {
+        "id": "chevaucher",
+        "value": 80,
+        "spec": "cheval"
+      },
+      {
+        "id": "chevaucher",
+        "value": 90,
+        "spec": "dragon"
+      },
+      {
+        "id": "commandement",
+        "value": 65
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 72,
+        "spec": "armes-d-hast"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 82,
+        "spec": "base"
+      },
+      {
+        "id": "crochetage",
+        "value": 78
+      },
+      {
+        "id": "discretion",
+        "value": 80,
+        "spec": "rurale"
+      },
+      {
+        "id": "divertissement",
+        "value": 65,
+        "spec": "interpretation"
+      },
+      {
+        "id": "divertissement",
+        "value": 65,
+        "spec": "chant"
+      },
+      {
+        "id": "escamotage",
+        "value": 78
+      },
+      {
+        "id": "esquive",
+        "value": 80
+      },
+      {
+        "id": "evaluation",
+        "value": 97
+      },
+      {
+        "id": "focalisation",
+        "value": 115,
+        "spec": "dhar"
+      },
+      {
+        "id": "focalisation",
+        "value": 95,
+        "spec": "lumiere"
+      },
+      {
+        "id": "intimidation",
+        "value": 64
+      },
+      {
+        "id": "intuition",
+        "value": 98
+      },
+      {
+        "id": "langue",
+        "value": 97,
+        "spec": "classique"
+      },
+      {
+        "id": "langue",
+        "value": 97,
+        "spec": "langue-sombre"
+      },
+      {
+        "id": "langue",
+        "value": 117,
+        "spec": "magick"
+      },
+      {
+        "id": "perception",
+        "value": 88
+      },
+      {
+        "id": "ragot",
+        "value": 60
+      },
+      {
+        "id": "recherche",
+        "value": 97
+      },
+      {
+        "id": "resistance",
+        "value": 82
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 72
+      },
+      {
+        "id": "savoir",
+        "value": 87,
+        "spec": "altdorf"
+      },
+      {
+        "id": "savoir",
+        "value": 97,
+        "spec": "demonologie"
+      },
+      {
+        "id": "savoir",
+        "value": 87,
+        "spec": "guerre"
+      },
+      {
+        "id": "savoir",
+        "value": 107,
+        "spec": "magie"
+      },
+      {
+        "id": "savoir",
+        "value": 97,
+        "spec": "magie-noire"
+      },
+      {
+        "id": "savoir",
+        "value": 87,
+        "spec": "nehekhara"
+      },
+      {
+        "id": "savoir",
+        "value": 99,
+        "spec": "tzeentch"
+      },
+      {
+        "id": "soin-aux-animaux",
+        "value": 87
+      },
+      {
+        "id": "subornation",
+        "value": 60
+      }
+    ],
+    "talents": [
+      {
+        "id": "affinite-avec-les-animaux"
+      },
+      {
+        "id": "chanceux",
+        "times": 3
+      },
+      {
+        "id": "corruption-choisie"
+      },
+      {
+        "id": "coup-puissant"
+      },
+      {
+        "id": "destinee",
+        "prediction": "Un fil du destin est tissé tout au long de ta vie, ondulant comme un serpent. Comprends ceci ou cours à ta perte."
+      },
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "diction-instinctive"
+      },
+      {
+        "id": "doigts-de-fee"
+      },
+      {
+        "id": "effrayant"
+      },
+      {
+        "id": "ferveur-ardente"
+      },
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "mage-de-guerre"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "demonologie"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "lumiere"
+      },
+      {
+        "id": "magie-du-chaos",
+        "spec": "tzeentch"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "menteur"
+      },
+      {
+        "id": "obstine"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "presence-imposante"
+      },
+      {
+        "id": "reflexes-foudroyants"
+      },
+      {
+        "id": "savant",
+        "spec": "tzeentch"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "tour-des-souvenirs"
+      },
+      {
+        "id": "tres-resistant"
+      },
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "volonte-de-fer"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "epee-runique-du-chaos"
+      },
+      {
+        "id": "cape-de-charme-dore"
+      },
+      {
+        "id": "grimoire"
+      },
+      {
+        "id": "crane-de-katam"
+      },
+      {
+        "id": "talisman-de-tzeentch"
+      }
+    ],
+    "spells": [
+      "alerte",
+      "bruits",
+      "drain",
+      "flechette",
+      "serrure-ouverte",
+      "tendre-l-oreille",
+      "carreau",
+      "enchevetrement",
+      "envol",
+      "explosion",
+      "perturbant",
+      "protection",
+      "sang-corrosif",
+      "teleportation",
+      "detection-de-demon",
+      "manifestation-de-demon-mineur",
+      "octogramme",
+      "assaut-de-pierre",
+      "bannissement",
+      "collet-d-abulla",
+      "distorsion-temporelle",
+      "filet-d-amyntok",
+      "intention-inspiree",
+      "lumiere-aveuglante",
+      "mains-de-karkora",
+      "pensee-rapide",
+      "yeux-de-volans",
+      "aura-doree-de-tzeentch",
+      "avantage-de-tzeentch",
+      "eclair-du-changement",
+      "feu-bleu-de-tzeentch",
+      "feu-rose-de-tzeentch",
+      "feu-spirituel",
+      "flammes-vacillantes-du-capricieux-destin",
+      "malediction-de-tzeentch",
+      "parole-de-tzeentch",
+      "percevoir-l-echeveau",
+      "trahison-de-tzeentch",
+      "transformation-de-tzeentch",
+      "tempete-de-feu-de-tzeentch"
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "95",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "egrimm-van-horstmann",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 9,
+          "sum": "8afdd15eacab8f2f"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 210,
+      "note": "VDM 95 l.44-68"
+    },
+    "appearance": {
+      "species": "humain",
+      "sex": "M",
+      "habit": {
+        "id": "robe-de-sorcier-du-chaos"
+      }
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "tzeentch",
+      "cultiste",
+      "humain"
+    ],
+    "maison": "Son Armure du Chaos, qui « ne peut pas être enlevée » (VDM 95 l.54), est son Trait Armure."
+  },
+  {
+    "id": "mona-mimn",
+    "type": "creatures",
+    "label": "Mòna Mimn",
+    "titre": "Matriarche fimir",
+    "named": true,
+    "folder": "Némésis magiques (Les Vents de Magie)",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": 20,
+      "force": 50,
+      "endurance": 55,
+      "initiative": 50,
+      "agilite": 35,
+      "dexterite": 40,
+      "intelligence": 75,
+      "force-mentale": 70,
+      "sociabilite": 25,
+      "B": 44
+    },
+    "traits": [
+      {
+        "id": "a-sang-froid"
+      },
+      {
+        "id": "arme",
+        "value": 9,
+        "arg": "baton-enchante"
+      },
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "peau"
+      },
+      {
+        "id": "limicole"
+      },
+      {
+        "id": "mauvais-oeil"
+      },
+      {
+        "id": "redoutable",
+        "value": 1
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 95
+      },
+      {
+        "id": "commandement",
+        "value": 40
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 55,
+        "spec": "armes-d-hast"
+      },
+      {
+        "id": "divertissement",
+        "value": 50,
+        "spec": "narration"
+      },
+      {
+        "id": "esquive",
+        "value": 55
+      },
+      {
+        "id": "focalisation",
+        "value": 90,
+        "spec": "dhar"
+      },
+      {
+        "id": "intuition",
+        "value": 80
+      },
+      {
+        "id": "langue",
+        "value": 100,
+        "spec": "magick"
+      },
+      {
+        "id": "perception",
+        "value": 80
+      },
+      {
+        "id": "savoir",
+        "value": 95,
+        "spec": "magie"
+      },
+      {
+        "id": "savoir",
+        "value": 85,
+        "spec": "theologie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "chanceux"
+      },
+      {
+        "id": "diction-instinctive",
+        "times": 2
+      },
+      {
+        "id": "harmonisation-aethyrique"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "spec": "magie-du-marais-de-mona"
+      },
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "baton-enchante",
+        "spec": "magie-du-marais-de-mona"
+      },
+      {
+        "id": "robes"
+      },
+      {
+        "label": "Bêtes des marais domestiquées",
+        "nature": "bete"
+      }
+    ],
+    "spells": [
+      "bruits",
+      "coup-de-vent",
+      "feux-follets",
+      "pas-leger",
+      "reperes",
+      "source",
+      "effrayant",
+      "enchevetrement",
+      "protection",
+      "souffle",
+      "bourbier-d-abattement",
+      "brume-mystique-magie-du-marais",
+      "de-la-boue-jusqu-au-bout",
+      "empreint-de-bruine",
+      "tourner-en-rond",
+      "piqures-de-moustiques"
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "97",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mona-mimn",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 6,
+          "sum": "2119961c07238fb5"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 216,
+      "note": "VDM 97 l.47-66"
+    },
+    "appearance": {
+      "species": "fimir",
+      "sex": "F"
+    },
+    "grantGroups": [
+      "fimir"
+    ],
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.115)."
+    }
   }
 ]

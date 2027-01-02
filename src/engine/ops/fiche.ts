@@ -4,7 +4,7 @@ import { chargeDuTrait, dureeDeclaree, durationFromCtx, durationFromOp, formuleD
 import { type Applique, nomDeSource, sourceDuLot } from '../faits';
 import type { ActiveEffect } from '../types';
 import { caracHorsDuPool, effectPool, effectiveChar, modEntreBornes } from '../characteristics';
-import { EFFET_DU_RABAIS_D_INTERMEDE, applyActiveEffect } from '../effetsActifs';
+import { EFFET_DU_RABAIS_D_INTERMEDE, applyActiveEffect, leverLaPosePrecedente } from '../effetsActifs';
 import { slBonus } from '../formule';
 import { POINTS_ACCORDES, ecrireLaReserve, varierCeQueDitLaDonnee } from '../talentEffects';
 import { ciblesTombees, cleDeDe, desDeclaresDe, sousVueDesDes, viseLeGroupe } from '../faitsDOp';
@@ -325,7 +325,7 @@ export const OPS_DE_LA_FICHE = {
   moveMod: (o, { target, ctx, cat, sujets, source, sortie, appliquer }) => {
     const duree = durationFromCtx(ctx);
     const brut = formuleDuCtx(o.mod, sujets, ctx) + slBonus(ctx, o.parDR);
-    if (o.sansCumul) removeActiveEffects(target, (e) => e.source?.kind === source?.kind && e.source?.id === source?.id && !!e.passive?.some((p) => p.op === 'moveMod'), sortie, cat);
+    if (o.sansCumul) leverLaPosePrecedente(target, o.op, source, sortie, cat);
     const mod = o.max === undefined ? brut : modEntreBornes(brut, { max: o.max }, effectiveMovement(target, cat));
     target.activeEffects = target.activeEffects ?? [];
     target.activeEffects.push({

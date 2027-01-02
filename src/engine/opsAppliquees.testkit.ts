@@ -156,6 +156,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'castWard', ctx: { issue: issueDeMarge(4) }, ops: [{ op: 'castWard', radiusM: 4, mod: -20, parDR: { every: 2, formule: 1 } }], attendus: () => unique({ op: 'castWard', radiusM: 6, mod: -20 }) },
   { nom: 'ignorerLesRegles', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'ignorerLesRegles', regles: ['espace-clos'] }], attendus: () => unique({ op: 'ignorerLesRegles', regles: ['espace-clos'] }, { rounds: 3 }) },
   { nom: 'taireLesMaux', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'taireLesMaux', maux: ['mutations'] }], attendus: () => unique({ op: 'taireLesMaux', maux: ['mutations'] }, { rounds: 3 }) },
+  { nom: 'coupsMenages', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'coupsMenages', groupes: ['mort-vivant'] }], attendus: () => unique({ op: 'coupsMenages', groupes: ['mort-vivant'] }, { rounds: 3 }) },
   { nom: 'inattaquable', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'inattaquable', groupes: ['mort-vivant'] }], attendus: () => unique({ op: 'inattaquable', groupes: ['mort-vivant'] }, { rounds: 3 }) },
   { nom: 'attackWardFM', ops: [{ op: 'attackWardFM', difficulty: 'accessible' }], attendus: () => unique({ op: 'attackWardFM', difficulty: 'accessible' }) },
   {

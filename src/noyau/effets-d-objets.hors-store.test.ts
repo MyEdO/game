@@ -118,13 +118,15 @@ describe('la malepierre gardée une semaine depuis qu’on l’a prise (LDB 19 l
   const tests = (banc: Banc) => {
     return corruptionsDues(banc.getState()).map((p) => [p.heroId, p.niveau, p.nature]);
   };
-  const garder = (ids: string[], over: SurchargeDeCombattant = {}) => banc5e(ids.map((id, i) => objet(id, `m${i}`)), over);
+  /** La minute du contact, son exposition réglée : la semaine se lit après elle. LDB 19 l.37 */
+  const toucher = (banc: Banc) => { passer(banc, 1); banc.setState({ pendingCascade: null, suspendedCascades: [] }); };
+  const garder = (ids: string[], over: SurchargeDeCombattant = {}) => { const banc = banc5e(ids.map((id, i) => objet(id, `m${i}`)), over); toucher(banc); return banc; };
 
   it.each([
     [[BRUTE], [['a', 'majeure', 'physique']]], [[BRUTE, BRUTE, BRUTE, RAFFINEE], [['a', 'majeure', 'physique']]], [[RAFFINEE, RAFFINEE], [['a', 'moderee', 'physique']]], [[], []],
   ])('%j : la semaine finie, un seul Test par porteur', (ids, attendus) => {
     const banc = garder(ids);
-    passer(banc, semaine - 1);
+    passer(banc, semaine - 2);
     expect(tests(banc), 'avant la fin de la semaine').toEqual([]);
     passer(banc, 1);
     expect(tests(banc)).toEqual(attendus);
@@ -140,7 +142,8 @@ describe('la malepierre gardée une semaine depuis qu’on l’a prise (LDB 19 l
     while (semainesCompletes(jour + 1, CINQ) === semainesCompletes(jour, CINQ)) jour++;
     banc.setState({ gameTime: jour * MINUTES_PER_DAY + 20 * 60 });
     objets(banc, () => [objet(BRUTE, 'm')]);
-    passer(banc, 4 * 60);
+    toucher(banc);
+    passer(banc, 4 * 60 - 1);
     expect(tests(banc), 'à minuit').toEqual([]);
     passer(banc, semaine - 4 * 60 - 1);
     expect(tests(banc), 'une minute avant la semaine').toEqual([]);
@@ -152,18 +155,19 @@ describe('la malepierre gardée une semaine depuis qu’on l’a prise (LDB 19 l
     const TROIS = 3 * MINUTES_PER_DAY;
     const deux = () => {
       const banc = garder([RAFFINEE]);
-      passer(banc, TROIS);
+      passer(banc, TROIS - 1);
       objets(banc, (items) => [...items, objet(BRUTE, 'm1')]);
+      toucher(banc);
       return banc;
     };
     const gardes = deux();
-    passer(gardes, semaine - TROIS);
+    passer(gardes, semaine - TROIS - 1);
     expect(tests(gardes)).toEqual([['a', 'majeure', 'physique']]);
     gardes.setState({ pendingCascade: null, suspendedCascades: [] });
     passer(gardes, TROIS);
     expect(tests(gardes), 'le second n’a pas le sien').toEqual([]);
     const vendu = deux();
-    passer(vendu, MINUTES_PER_DAY);
+    passer(vendu, MINUTES_PER_DAY - 1);
     objets(vendu, (items) => items.filter((i) => i.uid !== 'm0'));
     passer(vendu, semaine - TROIS - MINUTES_PER_DAY);
     expect(tests(vendu)).toEqual([]);

@@ -2,7 +2,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { ActiveEffect, Combatant } from './types';
 import type { Applique } from './faits';
-import { reconcilierLesBlessures } from './conditions';
+import { reconcilierLesBlessures, removeActiveEffects } from './conditions';
 import { objetAgissant } from './passifsDObjet';
 import { magieDeFicheEndormie } from './qualities/dispatch';
 import { effetChangeLesArmes, recomputeLoadout } from './items/armesDuPorteur';
@@ -33,6 +33,10 @@ export function ignoreLesVentsDefavorables(c: Pick<Combatant, 'activeEffects' | 
   const src = effet?.source;
   return !!effet && (src?.kind !== 'objet' || (c.items ?? []).some((it) => it.trappingId === src.id && objetAgissant(c, it) && !magieDeFicheEndormie(it)));
 }
+
+/** `target` perd l'effet où `source` lui a déjà posé un passif `op` : une pose `sansCumul` le remplace. LRCC 23 l.465 ; VDM 32 l.77 */
+export const leverLaPosePrecedente = (target: Combatant, op: 'moveMod' | 'incomingAttackMod', source: ActiveEffect['source'], a: Applique, cat: Catalogue): void =>
+  void removeActiveEffects(target, (e) => e.source?.kind === source?.kind && e.source?.id === source?.id && !!e.passive?.some((p) => p.op === op), a, cat);
 
 /** Pose `effect`, à la place de ceux qu'un autre lancer du même sort par le même lanceur a posés, et, `sansCumul`, de celui de
  *  la même source, sur la même Caractéristique. LDB 46 l.122 ; LDB 47 l.17 ; DPG 21 l.127 */

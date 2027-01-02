@@ -257,6 +257,7 @@ export const MOTS_DE_LA_DUREE = {
   restriction: (o, cat) => t('codex.op.restriction', { actes: actesInterdits(o.gating, cat).join(', ') })
     + (o.sauf ? t('codex.op.restriction.sauf', { noms: porteursDe(o.sauf.groupes, o.sauf.traits, cat) + (o.sauf.invisible ? t('codex.op.restriction.sauf.invisible') : '') }) : ''),
   tourImpose: (o, cat) => (o.geste === 'attaquer' ? t(`codex.op.tourImpose.attaquer.${o.acharne ? 'toujours' : o.proiesDAbord ? 'cibles' : o.parmi}`) : o.geste === 'rejoindre' ? t(`codex.op.tourImpose.rejoindre.${o.who}`) : t(o.geste === 'errer' && o.sansSorcier ? 'codex.op.tourImpose.errer.sansMaitre' : `codex.op.tourImpose.${o.geste}`)) + ('durationRounds' in o ? pendant(o, cat) : ''),
+  coupsMenages: (o, cat) => t('codex.op.coupsMenages', { noms: listeEt(o.groupes.map((id) => refLabel('groups', { id }, undefined, cat))) }),
   inattaquable: (o, cat) => [o.groupes ? t('codex.op.inattaquable', { noms: listeEt(o.groupes.map((id) => refLabel('groups', { id }, undefined, cat))) }) : t('codex.op.inattaquable.tous'),
     ...(['sansEsprit', 'saufRiposte', 'siAutreCible'] as const).flatMap((cle) => (o[cle] ? [t(`codex.op.inattaquable.${cle}`)] : []))].join(''),
   ignorerLesRegles: (o, cat) => t('codex.op.ignorerLesRegles', { noms: listeEt(o.regles.map((id) => refLabel('regles', { id }, undefined, cat))) }),

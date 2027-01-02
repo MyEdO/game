@@ -30,6 +30,7 @@ import {
   flowPorteUneOp,
   isEffectOp,
   isFlowNode,
+  seJoueAuxRoundsDeCombat,
   walkFlow,
 } from '../../../../engine/flowCore';
 import { flowHasFreeAttack, flowHasImpureOp, flowJeteParLAuteur, participantsHorsDeLeurTest } from '../../../../engine/marcheDuFlux';
@@ -679,11 +680,14 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
      *  que sa Condition (`when`) exige si elle la suit (`ConditionInstance.roundsDepuisLaPose`), et
      *  lue par `sourcesDEtats` et `sourcesDesEffetsActifs` (LDB 16 l.74 ; LDB 48 l.294 ; CRB 042 l.73, l.103) ; en temps d'horloge à `onHorloge`, qui l'exige (`echeancesFranchies`). */
     tousLes: z.union([variante('Rounds', z.lazy(() => formuleSansTirageSchema)), ...periodeDHorlogeSchema.options]).optional(),
+    /** Joué à la seule première échéance depuis que le porteur tient la source (`echeancesDuPorteur`) : le contact. LDB 19 l.37, l.51 ; CRB 043 l.21 */
+    uneFois: z.literal(true).optional(),
   }).superRefine((v, ctx) => {
     const { trigger } = v;
     const enTemps = periodeDHorlogeSchema.safeParse(v.tousLes).success;
     if (trigger === 'onHorloge' ? !enTemps : v.tousLes != null && (enTemps || trigger !== 'onRoundEnd'))
       ctx.addIssue({ code: 'custom', path: ['tousLes'], message: `période « tousLes » au déclencheur « ${trigger} » : « onHorloge » en exige une en minutes, jours, semaines ou mois, « onRoundEnd » n’en admet qu’en Rounds, tout autre déclencheur aucune.` });
+    if (v.uneFois && !(typeof v.tousLes === 'object' && 'minutes' in v.tousLes)) ctx.addIssue({ code: 'custom', path: ['uneFois'], message: '« uneFois » se compte depuis que le porteur tient la source : seule une période en minutes a ce repère.' });
     // Une fin de Round se lit deux fois : par le bus et par le collecteur des Tests différés (`collectRoundEndTestSteps`).
     if (trigger === 'onRoundEnd' && typeof v.on === 'object' && 'near' in v.on) {
       if (messageDeTermeDeJet(v.on.radiusM))
@@ -735,11 +739,11 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     // #5676 #5699
     if ((DECLENCHEURS_SANS_DE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur se joue sans ouvrir de dé à la porte.` });
-    else if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && flowHasImpureOp(arbre, trigger === 'onHorloge' ? ['reveler'] : trigger === 'onOwnTestFailed' ? ['summon'] : [])) // RM 48 l.343 ; VDM 67 l.27
+    else if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !seJoueAuxRoundsDeCombat(arbre) && flowHasImpureOp(arbre, trigger === 'onHorloge' ? ['reveler'] : trigger === 'onOwnTestFailed' ? ['summon'] : [])) // RM 48 l.343 ; VDM 67 l.27
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
     if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !walkFlow(arbre, (n) => (n.kind === 'effet' && isEffectOp(n.effet) && n.effet.on === TEMOINS_DE_L_EVENEMENT ? 'stop' : undefined)))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `cible « compagnonsTemoins » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun témoin ne se relève.` });
-  }).check(controlerLaJaugeDeLEffet), { trigger: { label: "déclenchement"  }, contreLaForceDuCoup: { label: "contre la Force du coup" }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, characteristic: { label: 'Caractéristique du Test' }, enDefense: { label: 'pour éviter une attaque' }, entree: { label: 'nature du lieu' }, retient: { label: 'l’échec le retient dehors' }, etat: { label: "condition" , texte: { regime: "technique"} }, psychType: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domains: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, spells: { label: 'Sorts de l’Imparfaite', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
+  }).check(controlerLaJaugeDeLEffet), { trigger: { label: "déclenchement"  }, contreLaForceDuCoup: { label: "contre la Force du coup" }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, characteristic: { label: 'Caractéristique du Test' }, enDefense: { label: 'pour éviter une attaque' }, entree: { label: 'nature du lieu' }, retient: { label: 'l’échec le retient dehors' }, etat: { label: "condition" , texte: { regime: "technique"} }, psychType: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domains: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, spells: { label: 'Sorts de l’Imparfaite', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, uneFois: { label: "une seule fois", hint: "À la première échéance depuis que le porteur tient la source" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
 }
 
 const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];

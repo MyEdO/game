@@ -16857,6 +16857,29 @@
       {
         "trigger": "onHorloge",
         "tousLes": {
+          "minutes": 1
+        },
+        "uneFois": true,
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "moderee",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
           "minutes": 11520
         },
         "on": "soi",
@@ -16932,6 +16955,29 @@
       "page": 183
     },
     "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "minutes": 1
+        },
+        "uneFois": true,
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "mineure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      },
       {
         "trigger": "onHorloge",
         "tousLes": {
@@ -63164,6 +63210,620 @@
           }
         }
       }
+    }
+  },
+  {
+    "id": "amulette-d-or-marin",
+    "type": "trappings",
+    "label": "Amulette d’Or Marin",
+    "accord": "feminin",
+    "icon": "objet/amulette",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "artefact": {
+      "id": "talisman"
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 2,
+        "unite": "dr",
+        "contexte": "dissipation"
+      }
+    ],
+    "maison": "Aucune table d’équipement ne liste cet objet : son Encombrement est celui de l’Amulette (LDB 65 l.9).",
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "or"
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 73,
+      "note": "VDM 32 l.73"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "32",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "amulette-d-or-marin",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7f79a7afea2be9de"
+        }
+      ]
+    }
+  },
+  {
+    "id": "robe-scintillante",
+    "type": "trappings",
+    "label": "La Robe Scintillante",
+    "accord": "feminin",
+    "icon": "objet/tenue",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "effects": [
+      {
+        "trigger": "onDeplacement",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "roundDeCombat"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "robe-scintillante",
+                  "durationRounds": 1,
+                  "passive": [
+                    {
+                      "op": "incomingAttackMod",
+                      "mode": "distance",
+                      "amount": -2,
+                      "unite": "dr",
+                      "sansCumul": true
+                    }
+                  ]
+                },
+                {
+                  "op": "aLAutreEnSelle",
+                  "who": "monture",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "robe-scintillante",
+                          "durationRounds": 1,
+                          "passive": [
+                            {
+                              "op": "incomingAttackMod",
+                              "mode": "distance",
+                              "amount": -2,
+                              "unite": "dr",
+                              "sansCumul": true
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Aucune table d’équipement ne liste cet objet : son Encombrement est celui de la Robe de sorcier (VDM 72 l.19).",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 73,
+      "note": "VDM 32 l.77"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "32",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-robe-scintillante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f76b06d1b159f8e0"
+        }
+      ]
+    }
+  },
+  {
+    "id": "faux-blafarde",
+    "type": "trappings",
+    "label": "La Faux blafarde",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": "Longue",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "price": null,
+    "shape": {
+      "id": "serpe_guerre"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 121,
+      "note": "VDM 56 l.72"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-faux-blafarde",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9d5cd37250fa5957"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sablier-de-la-mort",
+    "type": "trappings",
+    "label": "Le Sablier de la Mort",
+    "accord": "masculin",
+    "icon": "objet/sablier",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "effects": [
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "chance"
+            },
+            "op": "==",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "gainResource",
+                  "resource": "fortune",
+                  "amount": 1,
+                  "temporary": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "minutes": 60
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "chance"
+            },
+            "op": "==",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "gainResource",
+                  "resource": "fortune",
+                  "amount": 1,
+                  "temporary": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "etudeManquee": [
+      {
+        "op": "blessureCritique",
+        "lieu": "aleatoire"
+      }
+    ],
+    "energie": {
+      "id": "mort"
+    },
+    "maison": "« Elle a toujours 1 Point de Chance » (VDM 56 l.40) : dépensé, il revient au début du tour suivant, ou dans l’heure hors combat. Encombrement du Sablier de poudre d’os.",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 121,
+      "note": "VDM 56 l.40"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-sablier-de-la-mort",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9539c3a2731f3045"
+        }
+      ]
+    }
+  },
+  {
+    "id": "crane-de-katam",
+    "type": "trappings",
+    "label": "Le Crâne de Katam",
+    "accord": "masculin",
+    "icon": "creature/crane",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "passive": [
+      {
+        "op": "gesteOffert",
+        "cout": "mouvement",
+        "sansEcheance": true,
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "testMod",
+                    "amount": 2,
+                    "unite": "dr",
+                    "skills": [
+                      {
+                        "id": "focalisation"
+                      }
+                    ],
+                    "usage": "prochain"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "difficile",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "extenue"
+                      }
+                    },
+                    {
+                      "op": "corruption",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "maison": "Katam aide « s’il en a envie » (VDM 95 l.77) : son porteur le sollicite avant de focaliser, du Mouvement de son tour en combat, et Katam répond toujours. Encombrement du Crâne.",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 211,
+      "note": "VDM 95 l.77"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "95",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-crane-de-katam",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "470098bdb5b4f362"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cape-de-charme-dore",
+    "type": "trappings",
+    "label": "La Cape de charme doré",
+    "accord": "feminin",
+    "icon": "objet/cape",
+    "shape": {
+      "id": "cape"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "artefact": {
+      "id": "objet-insolite"
+    },
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "perturbant"
+        }
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "protection",
+          "value": 9
+        }
+      },
+      {
+        "op": "coupsMenages",
+        "groupes": [
+          "slaanesh"
+        ]
+      },
+      {
+        "op": "aura",
+        "rangeM": 1000,
+        "affects": "tous",
+        "groupes": [
+          "slaanesh"
+        ],
+        "passive": [
+          {
+            "op": "grantPsychTrait",
+            "psychType": {
+              "id": "haine"
+            },
+            "envers": "porteur"
+          }
+        ]
+      }
+    ],
+    "maison": "Aucune table d’équipement ne liste cet objet : son Encombrement est celui de la Cape (LDB 65 l.13).",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 211,
+      "note": "VDM 95 l.95"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "95",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-cape-de-charme-dore",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "2f5d8b3e167ae641"
+        }
+      ]
+    }
+  },
+  {
+    "id": "talisman-de-tzeentch",
+    "type": "trappings",
+    "label": "Talisman de Tzeentch",
+    "accord": "masculin",
+    "icon": "objet/amulette",
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Le livre ne lui donne aucun pouvoir. Aucune table d’équipement ne liste cet objet : son Encombrement est celui de l’Amulette (LDB 65 l.9).",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 210,
+      "note": "VDM 95 l.54"
+    }
+  },
+  {
+    "id": "aigle-fetiche",
+    "type": "trappings",
+    "label": "Aigle fétiche",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Le livre ne lui donne aucun pouvoir. Aucune table d’équipement ne liste cet objet : son Encombrement est celui de l’Amulette (LDB 65 l.9).",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 145,
+      "note": "VDM 68 l.54"
+    }
+  },
+  {
+    "id": "plaque-d-or-lustrienne",
+    "type": "trappings",
+    "label": "Plaque d’or lustrienne",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Aucune table d’équipement ne liste cet objet : son Encombrement est celui de la Plaque sacrée.",
+    "matiere": "metal",
+    "metauxEtGemmes": [
+      "or"
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 97,
+      "note": "VDM 44 l.56"
     }
   }
 ]

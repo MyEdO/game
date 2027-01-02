@@ -220,7 +220,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
   const r = p.result!;
   const compo = frozenDifficulty(r.attackerDetail);
   const { dmgProxy } = r;
-  const retenu = retientSesCoups(s, p.withhold);
+  const retenu = retientSesCoups(s, p.withhold, attacker, target);
   const lieu = p.localisationChoisie ?? p.location ?? undefined;
   if (!compo) {
     // Symétrie avec `rederivePassiveAttack` : une re-dérivation qui recompose faute de Difficulté

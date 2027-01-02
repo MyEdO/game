@@ -196,7 +196,7 @@ export function resolveAttack(
   const s = get();
   const { battle, catalogue: cat } = s;
   const dansSaFenetre = attaqueEnCours(s)?.attackerId === attacker.id && surfaceOf(get, attacker.id);
-  const withhold = retientSesCoups(s, retenu);
+  const withhold = retientSesCoups(s, retenu, attacker, target);
   const mpt = sceneMetresPerTile(s.scene);
   if (refusDuDetourne(get, attacker, target)) return null; // LDB 09 l.219 ; RM 48 l.257
   // Restriction d'armes à distance de la rencontre (#471, `EncounterDef.banRanged`, NADJ 21 l.131) —
@@ -265,7 +265,7 @@ export function tirAuHasard(
   const rendre = (possibles: readonly Combatant[], atk: TestResult, incident: NonNullable<AttackResult['incidents']>[number]): TirAuHasard | null => (possibles.length ? {
     eligibles: center ? possibles.slice(0, 1) : possibles,
     touche: (victime) => ({
-      ...resolveStrayRangedHit(attacker, victime, weapon, atk, { fige: lieuDuCritique ?? res.critLocation, ...provenanceDuCoup(s, attacker, victime), catalogue: cat }, detail, retientSesCoups(s, withhold), lieu),
+      ...resolveStrayRangedHit(attacker, victime, weapon, atk, { fige: lieuDuCritique ?? res.critLocation, ...provenanceDuCoup(s, attacker, victime), catalogue: cat }, detail, retientSesCoups(s, withhold, attacker, victime), lieu),
       incidents: [incident],
       echangeVise: { ...res, cibleId: target.id },
     }),

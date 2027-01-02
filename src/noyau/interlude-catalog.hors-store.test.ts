@@ -9,11 +9,11 @@
  *  - Recherche universitaire : mémorisation avec remise (achat immédiat).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { createHero, speciesSkillDefaults } from '../engine/character';
 import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
@@ -33,6 +33,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
@@ -143,6 +144,20 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     expect(pc?.niveau).toBe('mineure');
     expect(pc?.nature).toBe('physique');
     expect(artefact().identified).toBe(false);
+  });
+
+  const etudesCruelles = collectionDuCatalogue('trappings', catalogueDuBanc()).filter((t) => t.etudeManquee).map((t) => t.id);
+  it.each(etudesCruelles)('étudier en vain « %s » inflige ce que dit sa fiche ; réussie, l’étude n’inflige rien (VDM 56 l.40)', (id) => {
+    for (const reussie of [false, true]) {
+      const h = hero();
+      poserLInventaire(h, [{ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, banc.getState().catalogue)!, uid: 'art1', identified: false } as never]);
+      banc.setState({ party: [...banc.getState().party], pendingCascade: null });
+      const avant = hero().criticalWounds ?? 0;
+      pratiquer(banc.getState, h.id, 'tester-objets-magiques', { itemUid: 'art1' });
+      forceRoll(reussie ? 5 : 90, reussie, reussie ? 1 : -1);
+      draineCascade(banc.getState);
+      expect((hero().criticalWounds ?? 0) > avant, `réussie : ${reussie}`).toBe(!reussie);
+    }
   });
 
   // ── Entraînement avec une arme inhabituelle ────────────────────────────────────────────────────

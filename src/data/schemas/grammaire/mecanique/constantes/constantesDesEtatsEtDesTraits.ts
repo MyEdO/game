@@ -63,6 +63,7 @@ export const CONSTANTES_DES_ETATS_ET_DES_TRAITS = {
   allegeance: { libelle: 'Passé au camp du lanceur', polarite: 'hostile', mesure: 'calculee' },
   tourImpose: { libelle: 'Geste imposé au tour', polarite: 'hostile', mesure: 'calculee' },
   detourneDeLAuteur: { libelle: 'Détourné de l’auteur', polarite: 'hostile', mesure: 'calculee' },
+  coupsMenages: { libelle: 'Coups retenus et tirs refusés de ces Groupes', polarite: 'benefique', mesure: 'calculee' },
   inattaquable: { libelle: 'À l’abri des attaques', polarite: 'benefique', mesure: 'calculee' },
   ignorerLesRegles: { libelle: 'Règles chiffrées ignorées', polarite: 'benefique', mesure: 'fiche' },
   taireLesMaux: { libelle: 'Maux tus', polarite: 'benefique', mesure: 'fiche' },

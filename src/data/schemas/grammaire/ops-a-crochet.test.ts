@@ -377,6 +377,12 @@ describe('#5698 — l’op d’un crochet du walker de combat ne se joue pas d�
     expect(fautes(effets, declenche([INVOCATION], 'onOwnTestFailed'))).toEqual([]);
   });
 
+  it('sous la seule Condition d’un Round de combat, le flux ne se joue jamais hors du combat : admise', () => {
+    const sous = (kind: string) => declenche([POUSSEE], 'onHorloge').map((e) => ({ ...e, flow: { kind: 'si', condition: { kind }, alors: e.flow } }));
+    expect(fautes(effets, sous('roundDeCombat'))).toEqual([]);
+    expect(fautes(effets, sous('always'))).toHaveLength(1);
+  });
+
   it.each([...cas(['onHorloge', 'onWake']), ['push', 'onOwnTestFailed', POUSSEE] as const])('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
     expect(fautes(effets, declenche([op], trigger))).toEqual([
       `0.trigger op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.`,
