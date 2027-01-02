@@ -564,7 +564,7 @@ export function effetsDeLAppel(etat: Jeu & Partial<CatalogueDeLaPartie>, eveneme
     }
     return vus;
   });
-  return effets.filter((e) => !(e.quoi === 'geste' && e.entite.kind === 'action' && e.entite.id === 'incantation-gratuite' && lanceursVus.has(e.de)));
+  return effets.filter((e) => !(e.quoi === 'geste' && e.entite.kind === 'action' && entreeDe('actions', e.entite.id, cat)?.run === 'incanterEnActionGratuite' && lanceursVus.has(e.de)));
 }
 
 /** L'effet `e` tel que le groupe le voit sur `etat` (#3950) : sans lui quand sa cible, son porteur ou toutes ses cases

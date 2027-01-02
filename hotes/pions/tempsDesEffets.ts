@@ -70,9 +70,10 @@ export const VOL_AU_LOIN_MS = LE_CHAMP_SE_POSE_MS + 200;
 export const DEJA_A_TERRE_MS = 300;
 /** L'action de qui rugit sur ses adversaires. */
 export const rugitSurEux = (e: Effet): e is DuGeste => e.quoi === 'geste' && e.entite.kind === 'action' && e.rendu?.visuel === 'fureur';
-/** L'action de qui soigne, et celle de qui rompt le combat. */
+/** L'action de qui soigne, de qui vise, de qui se roule au sol et de qui rompt le combat. */
 export const soigne = (e: Effet): boolean => e.quoi === 'geste' && actionDeLEntite(e.entite)?.mode === 'soins';
-export const roule = (e: Effet): boolean => e.quoi === 'geste' && e.entite.kind === 'action' && e.entite.id === 'roulade';
+export const vise = (e: Effet): boolean => e.quoi === 'geste' && actionDeLEntite(e.entite)?.run === 'prendreLaVisee';
+export const roule = (e: Effet): boolean => e.quoi === 'geste' && actionDeLEntite(e.entite)?.mime === 'roulade';
 export const rompt = (e: Effet): boolean => e.quoi === 'geste' && actionDeLEntite(e.entite)?.run === 'rompreLEngagement';
 /** Le geste, le coup ou l’incantation que suit le flottant de rang `i`, sur qui il porte, et son rang parmi ceux qui s'y disent déjà ; `null` pour un flottant seul. */
 export function resultatDe(effets: readonly Effet[], i: number): { cause: DuGeste | DuCoup | Incantation; rang: number; n: number } | null {

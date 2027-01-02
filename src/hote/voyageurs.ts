@@ -3,7 +3,16 @@
  * recrute (`ZonesDeLaFondation`). Le noyau juge qui se recrute et qui se renvoie, `zonesDeLaPartie` en rend les gestes ; ici chacun
  * prend sa figurine et sa fiche. PUR.
  */
-import { bourseDeLaCompagnie, candidatsOfferts, catalogueDu, ficheDuCombattant, formatMoney, gagesDuGroupe, type Catalogue, type Combatant } from '../noyau/index';
+import {
+  bourseDeLaCompagnie,
+  candidatsOfferts,
+  catalogueDu,
+  ficheDuCombattant,
+  formatMoney,
+  gagesDuGroupe,
+  type Catalogue,
+  type Combatant,
+} from '../noyau/index';
 import { metierDe } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';

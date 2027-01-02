@@ -1,7 +1,7 @@
 /** L’animation d’un coup, d’une incantation et d’un déplacement. */
 import { hash32 } from '../../src/lib/hash';
 import { type Coup } from '../../src/hote/combat';
-import { poserCeQuiCache, retirerCeQuiCache } from './devantLesPions';
+import { oterLesMasques, poserCeQuiCache, retirerCeQuiCache } from './devantLesPions';
 import { poserLeCamp } from './campDuPion';
 import { dessinDeLaCorde } from './cordeDuGrappin';
 import { seCouche } from './pionCouche';
@@ -160,8 +160,8 @@ import {
   auDessusDuCorps,
   ecarter,
 } from './gestesDesPions';
+import { estJoue } from './figurant';
 import {
-  estJoue,
   resteAuSol,
   avantLeTir,
   sElance,
@@ -205,6 +205,8 @@ function poserLInsigne(el: HTMLElement, insigne: CombattantProjete['insigne']) {
 export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine = true, enJeu = false, retenus = new Map() as ReadonlyMap<string, number> } = {}): SolDuCombat {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain && !plateau?.reprendre?.(pas.terrain)) {
+    const poses = conteneur.querySelector<HTMLElement>(':scope > .pions');
+    if (poses) oterLesMasques(poses);
     plateau = poserLeSol(conteneur, pas.terrain, plateau, dessine);
     dessines.set(conteneur, plateau);
   }

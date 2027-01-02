@@ -19,7 +19,6 @@ import {
   courir,
   emoiDe,
   eprouver,
-  estJoue,
   frapper,
   immobiliser,
   ouIlPare,
@@ -35,6 +34,7 @@ import {
   tirer,
   repondre,
 } from './figurants';
+import { estJoue } from './figurant';
 import { mimer } from './gestesDesActions';
 import { CRENEAU_MS } from './tempsDesEffets';
 import { poserLEtat } from './gestesDesPions';
@@ -48,6 +48,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   let horloges: { currentTime: number | null; playState: string; duree: number }[], images: (() => void)[], appels: string[];
   beforeEach(() => {
     horloges = []; images = [];
+    vi.spyOn(performance, 'now').mockReturnValue(0);
     const toile = toileEnregistree();
     appels = toile.appels;
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toile.ctx as never);
@@ -101,7 +102,6 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   });
 
   it.each([40, 50])('la charge du rat alterne ses appuis et bascule le tronc à chaque foulée, échantillonnée toutes les %i ms', (dt) => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
     const rat = apparence('rat', 'rat-geant'), el = poser(rat, 1), pieces = corpsAJouer(rat)!.pieces;
     courir(el, [[360, 4, 128], [320, 4, 128], [300, 4, 128]], 0, 1, true);
     const angles = (nom: string) => pieces.findIndex((q) => q.nom === nom);
@@ -120,7 +120,6 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   });
 
   it('au contact, le trait rejette les épaules et le coup de mêlée fait plier le torse', () => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
     const peinture = vi.spyOn(acteur, 'peindreActeur');
     const penche = (tir: boolean) => {
       const el = poser(apparence('humain', 'humain'), 1);
@@ -151,7 +150,6 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   });
 
   it('amorce la charge depuis le geste en cours même quand la garde revient juste avant le départ', () => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
     const el = poser(apparence('humain', 'humain'), 1);
     recevoir(el, 'touche', 30, 300, 1, false);
     const h = horloges[horloges.length - 1];
@@ -225,7 +223,6 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     const el = poser(apparence(id, id), 1), vers = poser(ORC, -1);
     expect(estJoue(el)).toBe(true);
     expect(mainLibre(el)).toBeNull();
-    vi.spyOn(performance, 'now').mockReturnValue(0);
     for (const [sens, choc] of [[1, AVANT_LE_CHOC_MS], [-1, CHOC_DE_LA_CHARGE_MS]] as const) {
       if (sens < 0) {
         courir(el, [[400, 2, -60]], 380, 1, true);
@@ -272,7 +269,6 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   });
 
   it.each(['jet-de-souffle', 'jet-de-flammes'] as const)('le %s de la chimère quitte sa gueule ouverte à la fin de son élan', (jet) => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
     const el = poser(apparence('chimere', 'chimere'), -1), part = avantLeTir(el);
     const origine = tirer(el, jet, [0, -120], part, 1);
     a(el, part);
@@ -417,7 +413,6 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   });
 
   it('recule en garde sur une case, le pied arrière d’abord, et se retourne sur quatre mètres', () => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
     const el = poser(apparence('humain', 'humain'), 1), peinture = vi.spyOn(acteur, 'peindreActeur');
     expect(seRetourne(el, [0, -24], 2)).toBe(0);
     courir(el, [[400, 2, -24, 12]], 0, 1);
@@ -507,7 +502,6 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     { geste: 'morsure', mord: true },
     { geste: 'griffure', mord: false },
   ])('la goule bondit sur l’orc pour sa $geste puis retrouve ses appuis', ({ mord }) => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
     const el = poser(GOULE, 1), vers = poser(ORC, -1);
     const dx = 170, dy = 8, coeur = 40;
     const contact = frapper(el, vers, [dx, dy], coeur, AVANT_LE_CHOC_MS, 0, 1, { mord, flanc: 0 })!;
@@ -524,7 +518,6 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   });
 
   it('la goule surprise au contact repart de sa victime', () => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
     const el = poser(GOULE, 1), vers = poser(ORC, -1);
     frapper(el, vers, [125, 0], 40, AVANT_LE_CHOC_MS, 0, 1, { mord: true, flanc: 0 });
     a(el, AVANT_LE_CHOC_MS);
@@ -536,7 +529,6 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   });
 
   it('la goule qui manque sa morsure reste hors de portée du géant', () => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
     const el = poser(GOULE, -1), vers = poser(apparence('geant-essai', 'rat-ogre'), 1);
     const dx = -170, flanc = 60;
     frapper(el, vers, [dx, 0], 150, AVANT_LE_CHOC_MS, 0, 1, { mord: true, manque: true });
@@ -547,7 +539,6 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   });
 
   it('la goule bondit jusqu’à la jambe du géant, y plante les dents puis retrouve ses appuis', () => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
     const el = poser(GOULE, -1), vers = poser(apparence('geant-essai', 'rat-ogre'), 1);
     const contact = frapper(el, vers, [-170, 0], 150, AVANT_LE_CHOC_MS, 0, 1, { mord: true, flanc: 60 })!;
     a(el, AVANT_LE_CHOC_MS - 90);
@@ -565,7 +556,6 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   });
 
   it('un coup trop long rejoint l’éclat au choc puis repart, sans figer son élan', () => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
     const [el, vers] = [poser(ORC, -1), poser(ORC, 1)];
     const contact = frapper(el, vers, [-240, 0], 40, AVANT_LE_CHOC_MS, 0, 1, { flanc: 0 })!;
     expect(contact[0]).toBeGreaterThan(-240);
@@ -582,7 +572,6 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   });
 
   it.each([0.75, 1.25])('la gueule qui pare rejoint le fer à l’échelle %s', (echelleCible) => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
     const [el, vers] = [poser(ORC, 1), poser(LOUP, -1)];
     recevoir(vers, 'pare', -100, AVANT_LE_CHOC_MS, 1, false);
     const contact = frapper(el, vers, [100, 8], 40, AVANT_LE_CHOC_MS, 0, 1, { pare: true, echelleCible })!;
@@ -595,7 +584,6 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   });
 
   it('Viser épaule l’arquebuse vers le cœur, la tient sans recul puis la ramène en garde', () => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
     const el = poser(figurineDe('arme', { creature: { id: 'humain' }, inventaire: { arquebuse: true } } as Parameters<typeof figurineDe>[1]), 1);
     const cible = document.createElement('div');
     Object.assign(el.dataset, { px: '100', py: '100' });
@@ -615,8 +603,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(Math.abs(arme(t0 + CRENEAU_MS)[0][1] - garde)).toBeLessThan(3);
   });
 
-  it('le sort part de la main tendue vers la cible, même à la verticale, sans emporter le boulet ni l’échec', () => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
+  it('le sort part de la main tendue vers la cible, même à la verticale, qui garde le sort raté, et n’emporte pas le boulet', () => {
     const lancer = (projectile: Parameters<typeof tirer>[1], dx: number, dy: number, reussie = true) => {
       const el = poser(ORC, 1);
       return tirer(el, projectile, [dx, dy], avantLeTir(el), 1, reussie);
@@ -626,7 +613,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(lancer('rayon', -80, 0)![0]).toBeCloseTo(-x);
     expect(lancer('eclair', 0, -80)![1]).toBeLessThan(y);
     expect(lancer(null, 80, 0)).toEqual([x, y]);
-    expect(lancer(null, 80, 0, false)).toBeNull();
+    expect(lancer(null, 80, 0, false)![0]).toBeGreaterThan(0);
     expect(lancer('boulet', 80, 0)).toBeNull();
   });
 
@@ -674,7 +661,9 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     const el = poser(ORC, 1);
     courir(el, [[400, 2, 92], [400, 2, -92]], 0, 1);
     expect(horloges[0].duree).toBeGreaterThanOrEqual(800);
-    for (const ms of [100, 400, 700]) expect(Math.hypot(...a(el, ms)) < 1).toBe(true);
+    for (const ms of [100, 300, 500, 700]) expect(Math.hypot(...a(el, ms)) < 1).toBe(true);
+    /** Au demi-tour, son poids seul passe d'un pied à l'autre. */
+    expect(Math.hypot(...a(el, 400))).toBeLessThan(5);
     immobiliser(el);
     expect(horloges[0].playState).toBe('finished');
   });
@@ -683,6 +672,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     const [leger, lourd] = [false, true].map((ecrase) => {
       const el = poser(ORC, -1);
       frapper(el, poser(ORC, 1), [-92, 0], 40, AVANT_LE_CHOC_MS, 0, 1, { deHaut: true, ecrase });
+      auChoc(el);
       images.splice(0, images.length - 1);
       const peinte = (ms: number) => { const n = appels.length; a(el, ms); return appels.slice(n); };
       return peinte(AVANT_LE_CHOC_MS + 200);

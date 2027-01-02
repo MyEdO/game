@@ -5,7 +5,7 @@
 import { RUGIT_MS } from '../kit/animation/assauts';
 import { haranguer, mainLibre, mettreEnJoue, repondre, rompre, rouler, rugir, soigner } from './figurants';
 import { coeurDe, ecartDe, echelleDe, piedDe } from './mesuresDesPions';
-import { CRENEAU_MS, ROULADE_MS, rompt, roule, soigne, type DuGeste, type ReponseAuCri } from './tempsDesEffets';
+import { CRENEAU_MS, ROULADE_MS, rompt, roule, soigne, vise, type DuGeste, type ReponseAuCri } from './tempsDesEffets';
 import { type Dessin } from '../kit/encre';
 
 /** Ce que met un cri à secouer qui l'entend, la vue venue jusqu'à lui. */
@@ -30,7 +30,7 @@ function linge(de: HTMLElement): Dessin {
 /** Le pion `de` mime à `t0` l'action `e` vers le pion `cible`, qui donne sa `reponse` à son cri ; rend ce qu'il tient pour le faire. */
 export function mimer(e: DuGeste, de: HTMLElement, cible: HTMLElement | null, reponse: ReponseAuCri | null, t0: number, vitesse: number): Dessin | null {
   const cote = cible ? piedDe(cible)[0] - piedDe(de)[0] : 0;
-  if (e.entite.kind === 'action' && e.entite.id === 'visee') {
+  if (vise(e)) {
     const [dx, dy] = cible ? ecartDe(de, cible) : [0, 0];
     mettreEnJoue(de, cible ? [dx, dy - coeurDe(cible) * echelleDe(cible) / echelleDe(de)] : null, t0, vitesse, CRENEAU_MS);
   }

@@ -4,7 +4,8 @@ import type { Coup, Pas } from '../../src/hote/combat';
 import { actionDeLEntite, libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { redigerLEntree } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
-import { courir, DU_GISANT, EN_FACE, estJoue, regardDe } from './figurants';
+import { estJoue } from './figurant';
+import { courir, DU_GISANT, EN_FACE, regardDe } from './figurants';
 import { buste, teteDeLaFigurine } from './figures';
 import { coucher, gisant, seCouche } from './pionCouche';
 import {

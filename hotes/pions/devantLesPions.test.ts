@@ -24,7 +24,7 @@ describe('ce qui cache un pion, repassé sur lui (`poserCeQuiCache`) (MyEdO/game
 
   it('dégage le pied du mur jusqu’au passage du dernier pion, même sous le cadre de la figure', () => {
     const champ = document.createElement('div'), pions = document.createElement('div');
-    champ.innerHTML = '<svg viewBox="-200 -200 400 400"><defs></defs><g id="plateau-essai-mur"></g></svg>';
+    champ.innerHTML = '<svg class="plateau-sol" viewBox="-200 -200 400 400"><defs></defs><g id="plateau-essai-mur"></g></svg>';
     champ.append(pions);
     const mur = champ.querySelector('g')!;
     const devant: NonNullable<SolDuCombat['devant']> = (_x, _y, _n, _z, _boite, appui) => {

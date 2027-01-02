@@ -9,7 +9,8 @@ import { partieDuScenario } from './partie.testkit';
 import { ouvrirLesOptions, cliquer, fermerLesOptions, GESTE_DU_RECIT, passer, piedAuChamp, reglerLaReglette } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
 import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
-import { AVANT_LE_CHOC_MS, avantLeTir, estJoue } from './figurants';
+import { estJoue } from './figurant';
+import { AVANT_LE_CHOC_MS, avantLeTir } from './figurants';
 import * as figurants from './figurants';
 import type { CombatDuProjet } from './figurinesDuCombat';
 import { aLaMesure, coeurDe, echelleDe, piedDe, pionsDu } from './mesuresDesPions';
@@ -507,11 +508,13 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
   });
 
   it('un coup dont l’attaquant est hors de vue (`de: null`) joue son arrivée sur la cible, qui réagit sans direction', () => {
+    const animations = vi.spyOn(HTMLElement.prototype, 'getAnimations').mockReturnValue(['frappe', 'frappe-au-sol'].map((animationName) => ({ animationName, finished: new Promise(() => {}) }) as unknown as Animation));
     ouvrir([coup({ de: null, flottants: [{ ...blessures, critique: true }] })]);
     vi.advanceTimersByTime(1000);
     const cible = pion(b.id);
     expect([cible.classList.contains('frappe'), cible.style.getPropertyValue('--ux'), cible.style.getPropertyValue('--uy'), textes(repere(b.id))]).toEqual([true, '0', '0', ['-4']]);
     expect(repere(b.id)!.querySelector('.flottant')!.classList.contains('critique')).toBe(true);
+    animations.mockRestore();
   });
 
   it('un déplacement à traînée la peint le long de ses cases, de pied en pied (#5871)', () => {

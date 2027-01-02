@@ -1,4 +1,4 @@
-import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseSync } from 'rolldown/utils';
 import { normalizePath } from 'vite';
 
@@ -134,7 +134,7 @@ function instrumenterFonctions(source, fichier) {
 /** Greffon Vite réservé à la construction de recette. */
 export function sondeIA() {
   const virtuel = 'virtual:sonde-ia';
-  const fichiers = new Map([PAGE, TOUR, ...Object.keys(FONCTIONS)].map(f => [normalizePath(resolve(import.meta.dirname, '../..', f)), f]));
+  const fichiers = new Map([PAGE, TOUR, ...Object.keys(FONCTIONS)].map(f => [normalizePath(fileURLToPath(new URL(`../../${f}`, import.meta.url))), f]));
   const manquants = new Set();
   return {
     name: 'sonde-ia',

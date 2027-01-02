@@ -777,6 +777,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             lui-même ses clics, qui ne remontent pas à la page), `mainDuJoueur.ts` (`poserLaMain`,
                             `retirerLaMain` : sur le dernier pas posé de la source vivante, les cases atteignables et
                             les combattants désignés portant leur `Jeu`, les zones de la fenêtre et du tour),
+                            `curseurDuCombat.ts` (`suivreLeCurseur` : ce que la souris ou le doigt vise au sol du tour),
                             `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les
                             affichages que les pages des projets partagent par défaut, qu'un projet surcharge ou
                             n'emploie pas : `dessinsDeLaPage`, les `DessinsDeLHote` d'une page, l'icône du registre
@@ -803,7 +804,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
                             de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; `animation/` (#7981, le studio :
                             une figurine lue en pièces, ses postures, ses gestes, ses assauts et la `Scene` qui les joue ; skill `animer-une-scene`), que
-                            `hotes/pions/acteurs.ts` branche sur les figurines et les pages `animation/` et `cinematiques/`, et `hotes/pions/figurants.ts` sur les pions du combat,
+                            `hotes/pions/acteurs.ts` branche sur les figurines et les pages `animation/` et `cinematiques/`, et `hotes/pions/figurants.ts` sur les pions du combat
+                            (leurs gestes ; l'horloge, la pose et la toile de chacun à `figurant.ts`),
                             humanoïdes tournés de trois quarts par `animation/tourner.ts` et bêtes articulées par
                             les pivots de leur dessin. Sur le plateau à cases comme sur la ville en 3D, `animationDuCoup.ts`
                             fait partir le trait magique de la main que le studio pose au lâcher. La page du studio
