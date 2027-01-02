@@ -1,0 +1,14 @@
+name: Sonde de la file commune
+on:
+  push:
+    branches: [sonde/file-commune]
+permissions:
+  contents: read
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/file-commune
+      - run: node scripts/test/sonde.mjs
