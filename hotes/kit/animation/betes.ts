@@ -40,29 +40,44 @@ const articulation = ([x, y]: Point, angle: number): Matrice => {
 export function poseDeLaBete(corps: Corps, allure: Allure) {
   const angle = anglesDeLaBete(corps, allure), nommee = new Map(corps.pieces.map((q) => [q.nom, q]));
   const [x, y] = allure.bassin ?? [0, 0], phase = phaseDe(corps, allure.marche);
-  const penche = (allure.penche ?? 0) + (corps.jambes ? 0.14 - 0.05 * Math.cos(2 * phase) : -0.085 * Math.cos(phase)) * (allure.marche?.ampleur ?? 0);
+  const penche = (allure.penche ?? 0) + (corps.jambes ? 0.15 + 0.07 * Math.cos(2 * phase - 0.6) : -0.085 * Math.cos(phase)) * (allure.marche?.ampleur ?? 0);
   const axe: Point = [0, -hauteurDesPattes(corps)];
   const incliner = (angle: number) => composee([1, 0, 0, 1, x, 0], articulation(axe, angle));
   const racine = incliner(penche);
+  const hanches = corps.jambes && allure.marche ? incliner(allure.penche ?? 0) : racine;
   const pattes = nommee.has('tete') ? racine : incliner(penche * adoucie(((allure.plie ?? 0) - 0.45) / 0.55));
   const poses = new Map<PieceDuCorps, Matrice>();
   const poser = (q: PieceDuCorps): Matrice => {
     const deja = poses.get(q);
     if (deja) return deja;
     const porteuse = q.parent === undefined ? undefined : nommee.get(q.parent);
-    const base = porteuse ? poser(porteuse) : q.nom.startsWith('patte-') ? pattes : racine;
+    const base = porteuse ? poser(porteuse) : q.nom.startsWith('patte-') ? pattes : q.nom.startsWith('jambe-') || q.nom === 'queue' ? hanches : racine;
     const m = composee(base, articulation(q.pivot, angle(q.nom)));
     poses.set(q, m);
     return m;
   };
-  /** La patte d'appui, puis le flanc quand les pattes se replient, portent le poids. */
-  let bas = -Infinity;
-  for (const q of corps.pieces) {
+  const dessous = (q: PieceDuCorps) => {
+    let bas = -Infinity;
     const [, b, , d, , f] = poser(q);
     for (const trace of q.traces) for (const ligne of trace.lignes) {
       for (const [u, v] of ligne.points) bas = Math.max(bas, b * u + d * v + f);
     }
+    return bas;
+  };
+  /** Les épaules passent sur la jambe d’appui. L’autre se plie sous la hanche sans déformer le pied. */
+  if (corps.jambes && allure.marche) for (const cote of ['gauche', 'droite']) {
+    const jambe = nommee.get(`jambe-${cote}`), pied = nommee.get(`pied-${cote}`);
+    if (!jambe || !pied) continue;
+    const leve = Math.max(0, Math.cos(phase) * (cote === 'droite' ? -1 : 1));
+    const sol = axe[1] * (0.08 + 0.08 * Math.sin(phase) ** 2 + 0.17 * leve ** 2);
+    const dy = (sol - dessous(pied)) * allure.marche.ampleur;
+    const hanche = parLaMatrice(poser(jambe), ...jambe.pivot)[1], cheville = parLaMatrice(poser(pied), ...pied.pivot)[1];
+    const pli = dy / (cheville - hanche);
+    poses.set(jambe, composee([1, 0, 0, 1 + pli, 0, -pli * hanche], poser(jambe)));
+    poses.set(pied, composee([1, 0, 0, 1, 0, dy], poser(pied)));
   }
+  /** La patte d'appui, puis le flanc quand les pattes se replient, portent le poids. */
+  const bas = Math.max(...corps.pieces.map(dessous));
   const flanc = !corps.jambes && nommee.has('tete') ? adoucie(((allure.plie ?? 0) - 0.58) / 0.42) : 0;
   const hauteur = 1 - 0.36 * flanc;
   const sol: Matrice = [1, 0, 0.3 * flanc, hauteur, -0.3 * flanc * bas, y - hauteur * bas];

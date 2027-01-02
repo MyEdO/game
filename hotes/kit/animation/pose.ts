@@ -373,6 +373,11 @@ export function anglesDeLaBete(corps: Corps, { marche, griffe = 0, detente = 0, 
   const sansCou = !corps.pieces.some((q) => q.nom === 'tete');
   return (nom) => {
     const loin = /-(loin|droite)(-|$)/.test(nom), f = p + (loin === /arriere|^bras/.test(nom) ? 0 : Math.PI) + (/arriere/.test(nom) ? 0.35 : 0);
+    if (corps.jambes && marche && /^(jambe|pied)-/.test(nom)) {
+      const balancier = ((loin ? 0.29 : -0.4) - 0.46 * Math.sin(f)) * m;
+      if (nom.startsWith('jambe-')) return balancier;
+      return -balancier - (loin ? 0.07 : 0) * m + 0.32 * Math.max(0, Math.cos(f + 0.6)) * m;
+    }
     if (/^(patte-(avant|arriere)(-loin)?|jambe-)/.test(nom) && !/-bas/.test(nom)) {
       const pas = -0.62 * Math.sin(f) * m + (nom === 'patte-avant' ? griffe : 0);
       if (/^jambe-/.test(nom)) return 0.56 * pas + entre((loin ? -0.19 : 0.26) * plie - elan * 0.54, loin ? 0.02 : -1.24, couche);
@@ -382,9 +387,9 @@ export function anglesDeLaBete(corps: Corps, { marche, griffe = 0, detente = 0, 
     if (/^pied-/.test(nom)) return (0.32 * Math.sin(f) + 0.38 * Math.max(0, Math.cos(f + 0.35))) * m + entre(0.44 * plie, loin ? -0.95 : 0.03, couche);
     if (/^(patte-.*-bas|tibia-)/.test(nom)) return 0.7 * Math.max(0, Math.cos(f + 0.35)) * m + 0.44 * plie + (/arriere/.test(nom) ? -0.65 : 0.42) * detente;
     if (nom === 'buste') return 0.98 * Math.max(0, elan);
-    if (/^bras-/.test(nom)) return -0.24 * Math.sin(f) * m + entre(-elan * (loin ? 0.42 : 1.5) + 0.56 * plie, loin ? 0.15 : -1.23, couche);
+    if (/^bras-/.test(nom)) return (corps.jambes ? -0.41 * Math.sin(f - 0.28) : -0.24 * Math.sin(f)) * m + entre(-elan * (loin ? 0.42 : 1.5) + 0.56 * plie, loin ? 0.15 : -1.23, couche);
     if (/^aile/.test(nom)) return 0.12 * Math.sin(p - 0.3) * m + 0.38 * elan - 0.45 * plie;
-    if (/^queue/.test(nom)) return (nom === 'queue' ? queue : queue * 0.45) + 0.52 * elan + 0.16 * Math.sin(p + (nom === 'queue' ? 0 : -0.9)) * m + 0.05 * souffle;
+    if (/^queue/.test(nom)) return (nom === 'queue' ? queue : queue * 0.45) + 0.52 * elan + (corps.jambes ? 0.1 : 0.16) * Math.sin(p + (nom === 'queue' ? 0 : -0.9)) * m + 0.05 * souffle;
     if (/^(cou|tete)(-|$)/.test(nom)) return hoche * (nom.includes('-') ? 0.36 : 0.54) + 0.05 * Math.sin(2 * p) * m;
     return /^machoire(-|$)/.test(nom) ? 0.45 * (visage?.ouvre ?? 0) : 0;
   };

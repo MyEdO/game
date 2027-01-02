@@ -25,7 +25,7 @@ function degagerLePied(pan: SVGGElement): SVGEllipseElement {
     masque = document.createElementNS('http://www.w3.org/2000/svg', 'mask');
     masque.id = id;
     const [x, y, largeur, hauteur] = plateau.getAttribute('viewBox')!.split(' ').map(Number);
-    poserLeDessin(masque, `<radialGradient id="${id}-fondu"><stop offset=".48"/><stop offset="1" stop-opacity="0"/></radialGradient><rect x="${x}" y="${y}" width="${largeur}" height="${hauteur}" fill="white"/>`);
+    poserLeDessin(masque, `<radialGradient id="${id}-fondu"><stop offset=".58" stop-opacity=".94"/><stop offset="1" stop-opacity="0"/></radialGradient><rect x="${x}" y="${y}" width="${largeur}" height="${hauteur}" fill="white"/>`);
     defs.append(masque);
     pan.setAttribute('mask', `url(#${id})`);
   }
@@ -61,12 +61,16 @@ export function poserCeQuiCache(calque: HTMLElement, sol: SolDuCombat, el: HTMLE
   const enBas = CADRE_SOUS_LE_PIED * echelle;
   const boite = { x: px - (largeur * echelle) / 2, y: py + enBas - hauteur * echelle, largeur: largeur * echelle, hauteur: hauteur * echelle };
   const pans = new Set<SVGGElement>();
-  const dessin = sol.devant?.(x, y, c.empreinte, z, boite, (id) => {
-    const pan = calque.parentElement?.querySelector<SVGGElement>(auxIdsPropres(`#${id}`, cle));
-    if (pan) pans.add(pan);
+  const rx = Math.max(1.45 * TW, 58 * echelle), ry = Math.max(2.5 * TH, 48 * echelle), cy = py + TH / 2;
+  const dessin = sol.devant?.(x, y, c.empreinte, z, boite, {
+    x: px - rx, y: cy - ry, largeur: 2 * rx, hauteur: 2 * ry,
+    degager(id) {
+      const pan = calque.parentElement?.querySelector<SVGGElement>(auxIdsPropres(`#${id}`, cle));
+      if (pan) pans.add(pan);
+    },
   }) ?? '';
   const avant = devantures.get(el);
-  if (!dessin) {
+  if (!dessin && !pans.size) {
     retirerCeQuiCache(el);
     return;
   }
@@ -87,9 +91,9 @@ export function poserCeQuiCache(calque: HTMLElement, sol: SolDuCombat, el: HTMLE
     const trouee = appuis.get(pan) ?? degagerLePied(pan);
     appuis.set(pan, trouee);
     trouee.setAttribute('cx', String(px));
-    trouee.setAttribute('cy', String(py));
-    trouee.setAttribute('rx', String(Math.max(TW, 58 * echelle)));
-    trouee.setAttribute('ry', String(Math.max(TH, 34 * echelle)));
+    trouee.setAttribute('cy', String(cy));
+    trouee.setAttribute('rx', String(rx));
+    trouee.setAttribute('ry', String(ry));
   }
   devantures.set(el, { cadre, dessin, appuis });
   cadre.setAttribute('viewBox', `${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}`);

@@ -340,6 +340,24 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
       expect(() => frapper(el, vers, [dx, 0], 60, 700, graine, 1, { pare }), `${dx} ${graine}`).not.toThrow();
   });
 
+  it('la goule bondit jusqu’à la jambe du géant, y plante les dents puis retrouve ses appuis', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const el = poser(GOULE, -1), vers = poser(apparence('geant-essai', 'rat-ogre'), 1);
+    const contact = frapper(el, vers, [-170, 0], 150, AVANT_LE_CHOC_MS, 0, 1, { mord: true, flanc: 60 })!;
+    a(el, AVANT_LE_CHOC_MS - 90);
+    const elan = gueuleDe(el)!;
+    a(el, AVANT_LE_CHOC_MS);
+    auChoc(el);
+    expect(gueuleDe(el)).toEqual(contact);
+    expect(contact[0]).toBeGreaterThan(-170);
+    expect(contact[0]).toBeLessThan(-110);
+    expect(contact[1]).toBeGreaterThan(-75);
+    expect(elan[0]).toBeGreaterThan(contact[0]);
+    expect(elan[1]).toBeLessThan(contact[1]);
+    expect(appui(el, AVANT_LE_CHOC_MS + 800)).toBeCloseTo(0);
+    expect(el.classList.contains('en-bond')).toBe(false);
+  });
+
   it('un coup trop long garde son éclat au fer pendant tout le contact', () => {
     vi.spyOn(performance, 'now').mockReturnValue(0);
     const [el, vers] = [poser(ORC, -1), poser(ORC, 1)];

@@ -147,9 +147,12 @@ export function impactDe(e: Effet, figureDe: (id: string) => HTMLElement | null,
 /** Ce qu'occupe un mot au-dessus d'un pion ou sous son socle, aux unités de la figurine : sa demi-largeur, sa hauteur, celle où il se peint, et de combien il descend pour passer sous le socle. */
 const MOT = { demi: 28, haut: 18, au: 100, sousLeSocle: -138 } as const;
 /** De combien monte un mot sur le pion `el` (`auDessusDe`) : sous son socle quand il s'écrirait, au-dessus, sur l'un des `autres`, et que la place y est libre. */
-export function hautDuMot(el: HTMLElement, autres: Iterable<HTMLElement>): number {
+export function hautDuMot(el: HTMLElement, autres: Iterable<HTMLElement>, sort = false): number {
   const [x, pied] = piedDe(el), s = echelleDe(el), voisins = [...autres].filter((q) => q !== el), dessus = auDessusDe(el);
-  const couvre = (au: number) => voisins.some((q) => { const [X, Y] = piedDe(q), k = echelleDe(q), y = pied - (MOT.au + au) * s; return Math.abs(X - x) < MOT.demi * s + 24 * k && y > Y - hautDe(q) * k && y - MOT.haut * s < Y + 12 * k; });
+  const couvre = (au: number) => voisins.some((q) => { const [X, Y] = piedDe(q), k = echelleDe(q), y = pied - (MOT.au + au) * s; return Math.abs(X - x) < (sort ? 80 : MOT.demi) * s + 24 * k && y > Y - (hautDe(q) + (sort ? 32 : 0)) * k && y - MOT.haut * s < Y + 12 * k; });
+  if (sort) {
+    for (let h = dessus + 28; h <= dessus + 148; h += 20) if (!couvre(h)) return h;
+  }
   return couvre(dessus) && !couvre(MOT.sousLeSocle) ? MOT.sousLeSocle : dessus;
 }
 /** Ce qui sépare deux textes d'un même pion. */

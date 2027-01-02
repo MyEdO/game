@@ -21,4 +21,25 @@ describe('ce qui cache un pion, repassé sur lui (`poserCeQuiCache`) (MyEdO/game
     expect(calque.children).toHaveLength(0);
     retirerCeQuiCache(el);
   });
+
+  it('dégage le pied du mur jusqu’au passage du dernier pion, même sous le cadre de la figure', () => {
+    const champ = document.createElement('div'), pions = document.createElement('div');
+    champ.innerHTML = '<svg viewBox="-200 -200 400 400"><defs></defs><g id="plateau-essai-mur"></g></svg>';
+    champ.append(pions);
+    const mur = champ.querySelector('g')!;
+    const devant: NonNullable<SolDuCombat['devant']> = (_x, _y, _n, _z, _boite, appui) => {
+      expect(appui!.y + appui!.hauteur).toBeGreaterThan(64);
+      appui!.degager('plateau-mur');
+      return '';
+    };
+    const a = el.cloneNode() as HTMLElement, b = el.cloneNode() as HTMLElement;
+    for (const q of [a, b]) poserCeQuiCache(pions, { devant } as SolDuCombat, q, pion, 1, 'essai', true);
+    expect(champ.querySelectorAll('mask ellipse')).toHaveLength(2);
+    retirerCeQuiCache(a);
+    expect(mur.hasAttribute('mask')).toBe(true);
+    expect(champ.querySelectorAll('mask ellipse')).toHaveLength(1);
+    retirerCeQuiCache(b);
+    expect(champ.querySelector('mask')).toBeNull();
+    expect(mur.hasAttribute('mask')).toBe(false);
+  });
 });

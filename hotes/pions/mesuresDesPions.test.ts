@@ -43,6 +43,11 @@ describe('ce qui s’écrit sur un pion', () => {
     const lui = pion([0, 0]);
     expect(hautDuMot(lui, [lui, pion([0, -80])])).toBeLessThan(hautDuMot(lui, [lui]));
   });
+
+  it('le nom du sort passe au-dessus de la jauge du combattant derrière le lanceur', () => {
+    const lui = pion([0, 0]);
+    expect(hautDuMot(lui, [lui, pion([65, -60])], true)).toBeGreaterThan(hautDuMot(lui, [lui], true));
+  });
 });
 
 describe('un coup dans la mêlée', () => {
