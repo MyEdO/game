@@ -11,7 +11,7 @@ import { degreDuCiel } from '../engine/ciel';
 import { isNight, toDate } from '../engine/clock';
 import { tailleEcrite } from '../engine/croissances';
 import { casesDansLaPortee } from '../engine/grid';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { echelleDe } from '../geometry/grid';
 import { cielAlentour, meteoDuLieu, type EtatDeLaMeteo } from './meteoDuLieu';
 import { milieuxDuPorteur } from './milieuxDeLaCarte';
@@ -38,7 +38,8 @@ function presDUnFeu(etat: EtatDesCirconstances, scene: Jeu['scene'], lanceur: Co
 
 /** Les circonstances des Vents où se tient `lanceur` sous `etat`, la scène du groupe étant `scene`, et `ajoutees` par son lieu, sa région et les effets. */
 export function circonstancesDuVent(etat: EtatDesCirconstances, scene: Jeu['scene'], lanceur: Combatant, ajoutees: readonly CirconstanceDuVent[]): CirconstanceDuVent[] {
-  const cat = catalogueDu(etat), { mois } = toDate(etat.gameTime, cat);
+  const cat = catalogueDu(etat);
+  const mois = collectionDuCatalogue('calendarMonths', cat).some((m) => m.circonstance) ? toDate(etat.gameTime, cat).mois : undefined;
   const { temps, visibilite, vent } = meteoDuLieu({ ...etat, scene });
   const visible = cielAlentour(etat, lanceur, 'visibilite', visibilite), souffle = cielAlentour(etat, lanceur, 'vent', vent);
   const lieu = lieuDuGroupe(etat), taille = lieu && tailleEcrite(lieu), sauvage = scene?.environment === 'sauvage';

@@ -21,7 +21,7 @@ let banc: Banc;
 const g = () => banc.getState();
 const lu = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
 const horreur = (id: string, x: number, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, camp: 'ennemis', creatureId: 'type-a', pos: { x, y: 1 }, wounds: blessuresDeBase(20), traits: [{ id: TRAIT.id }], ...over });
+  combattantDeTest({ id, label: id, camp: 'ennemis', creatureId: 'horreur-rose-de-tzeentch', pos: { x, y: 1 }, wounds: blessuresDeBase(20), traits: [{ id: TRAIT.id }], ...over });
 function poser(...combatants: Combatant[]) {
   const order = combatants.map((c) => c.id);
   banc.setState({
@@ -35,7 +35,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 describe('le pouvoir en commun (EDOC 105 l.17)', () => {
   it('+1 DR par semblable à portée : ni un autre type, ni un lointain, ni un corps hors de combat', () => {
-    poser(horreur('a', 2), horreur('b', 3), horreur('c', 4), horreur('type-b', 3, { creatureId: 'type-b' }), horreur('loin', 50), horreur('tombee', 1, { dead: true }));
+    poser(horreur('a', 2), horreur('b', 3), horreur('c', 4), horreur('type-b', 3, { creatureId: 'horreur-bleue-de-tzeentch' }), horreur('loin', 50), horreur('tombee', 1, { dead: true }));
     expect(dr()).toEqual([2]);
   });
 

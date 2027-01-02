@@ -84,7 +84,7 @@ describe('suffocationTick — Noyade et Suffocation (LDB 18 l.344)', () => {
     expect(inDeathCondition(c, cat)).toBe(true);
   });
   it('BE 0 : la mort suit l’Inconscient sans Round de grâce (LDB 18 l.344, #1817)', () => {
-    const c = mk(blessuresSurLeProfil({ wounds: blessuresDeBase(12, 1), skills: [], characteristics: { ...mk().characteristics, endurance: 9 } }));
+    const c = mk(blessuresSurLeProfil({ wounds: blessuresDeBase(12, 1), skills: [], conditions: [], characteristics: { ...mk().characteristics, endurance: 9 } }));
     suffocationTick(c, cat);
     expect(hasCondition(c, 'inconscient', cat)).toBe(true);
     expect(c.suffocationCountdown).toBe(0);

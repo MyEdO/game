@@ -964,7 +964,7 @@ export const compagnieDeLaPartieSchema = ref(z.string());
 /** Une formule, ou l'Indice de l'instance porteuse (`INDICE_TEMPLATE`), substitué par `avecLArgument` (`engine/flowCore`). */
 export const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ [INDICE_TEMPLATE]: 'valeur de l’indice' }), { label: 'valeur de l’indice' }));
 /** La Force d'une entrave : une formule, l'Indice de l'instance porteuse, ou `indiceOu`, son Indice s'il est écrit et sinon la formule. LDB 62 l.256 ; AA 57 l.40-42 */
-export const forceDEntraveSchema = z.union([formuleOuIndice, nommerNoeud(nommerChamps(z.strictObject({ indiceOu: formuleNommee }), { indiceOu: { label: 'à défaut d’indice' } }), { label: 'indice de l’arme, ou à défaut' })]);
+export const forceDEntraveSchema = z.union([...formuleOuIndice.options, nommerNoeud(nommerChamps(z.strictObject({ indiceOu: formuleNommee }), { indiceOu: { label: 'à défaut d’indice' } }), { label: 'indice de l’arme, ou à défaut' })]);
 
 /** Un nombre, ou les Points de Péché du lanceur, liés à son lancer (`lierLePeche`, `engine/miscast.ts`). MDG 50 l.55 ; MDG 53 l.19 */
 export const nombreOuPecheSchema = z.union([nommerNoeud(z.number().int(), { label: 'nombre' }), sinPointsSchema]);

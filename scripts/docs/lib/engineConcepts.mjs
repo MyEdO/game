@@ -55,6 +55,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/modeleDeProgression.ts', 'Avancement de personnage : Points d\'Expérience, changement de Carrière'],
   ['src/engine/casesDeCarriere.ts', 'Avancement de personnage : Points d\'Expérience, changement de Carrière'],
   ['src/engine/elan.ts', "Élan d'un combattant (Avantage) : sa seule porte"],
+  ['src/engine/barreDeCombat.ts', "Emplacements rapides de la barre de combat : rangs, entrées, disposition"],
   ['src/engine/advantagePool.ts', "Avantage de groupe : réserves d'Avantage par camp"],
   ['src/engine/appraisal.ts', "Expertise, évaluation d'objets"],
   ['src/engine/armourBypass.ts', "Armure : contournement, Points d'Armure ignorés"],

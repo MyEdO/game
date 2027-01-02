@@ -3,7 +3,7 @@
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tableDeTalents } from '../data/schemas/catalogue/creation';
-import { poolDeSpecs, specsLuesSous } from '../data/schemas/catalogue/ids';
+import { poolDeSpecs, specsLuesSous, specsNommees } from '../data/schemas/catalogue/ids';
 import type { VarianteDeProfil } from '../data/schemas/grammaire/varianteDeProfil';
 import { garanti } from '../lib/garanti';
 import { acquerirTalent } from './acquisitionTalents';
@@ -20,7 +20,7 @@ type Competence = NonNullable<VarianteDeProfil['skills']>[number]['refs'][number
 /** La spécialisation de `ref` que la variante vise chez `c` : la sienne, sinon celle où il est le meilleur, de ses `choix` ou de toutes. */
 function specialisationVisee(c: Combatant, ref: Competence, cat: Catalogue): string | undefined {
   const def = garanti(entreeDe('skills', ref.id, cat), ref.id, 'Compétence de la variante');
-  const specs = specsLuesSous(def, Array.isArray(ref.choix) ? ref.choix : ref.choix ? poolDeSpecs(def, cat) : [ref.spec], cat);
+  const specs = specsLuesSous(def, ref.choix ? specsNommees('skills', ref, cat) ?? poolDeSpecs(def, cat) : [ref.spec], cat);
   const augmentations = (spec: string | undefined): number => c.skills?.find((s) => s.id === ref.id && memeSpecialisation(s.spec, spec))?.advances ?? 0;
   return specs.reduce((a, b) => (augmentations(b) > augmentations(a) ? b : a));
 }

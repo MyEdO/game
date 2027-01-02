@@ -77,7 +77,6 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { idDansLaSequence } from './rollSeam';
-import type { PlayerText } from '../i18n/playerText';
 import { stepDetail } from './libellesDeJet';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -104,7 +103,6 @@ import {
   sourcesDuCamp,
   tavernActor,
   type TavernPayload,
-  type TavernSeat,
   tavernSides,
   tavernTestSpec,
   testDeSequence,
@@ -131,7 +129,6 @@ import {
   TAVERN_KNOCK_DR_KIND,
   RELANCE_DU_POT,
   GARDER_SES_DR,
-  VIS_A_VIS,
 } from './taverne/genres';
 import {
   combinedBoit,
@@ -159,6 +156,7 @@ import {
   offrirLaRemise,
   potClose,
   potRound,
+  potSeats,
   potSettle,
   potTotalOf,
   relancerLAdverse,
@@ -313,22 +311,6 @@ export function tavernParams(jeu: TavernGame, joueurs = 0): SequenceParams {
     ...(game.combined ? { combined: game.combined } : {}),
     ...(game.throwerPenalty ? { throwerPenalty: game.throwerPenalty } : {}),
   };
-}
-
-/**
- * LES JOUEURS assis à une table de jeu de MISE (Al-zahr NADJ 55 l.7), dans l'ordre du tour : le challenger,
- * son vis-à-vis (compagnon OU habitué de la salle), puis les habitués qui complètent la table. Le
- * NOMBRE de joueurs est une grandeur de TABLE (la source décrit un cercle sans en fixer l'effectif) :
- * il est fourni par l'appelant, éditable à la modale, jamais figé au code.
- */
-function potSeats(challenger: Combatant, opponentHero: Combatant | undefined, opponentName: PlayerText, joueurs: number, bourse: number | undefined): TavernSeat[] {
-  const seats: TavernSeat[] = [{ id: challenger.id, label: nomDe(challenger), hero: true }];
-  if (opponentHero) seats.push({ id: opponentHero.id, label: nomDe(opponentHero), hero: true });
-  else seats.push({ id: VIS_A_VIS, label: opponentName, hero: false, ...(bourse === undefined ? {} : { bourse }) });
-  for (let i = seats.length; i < Math.max(2, joueurs); i++) {
-    seats.push({ id: `habitue-${i}`, label: t('tavern.potHabitue', { rang: i }), hero: false });
-  }
-  return seats;
 }
 
 /** La plus petite mise d'une partie : un sou au jeu dont la mise fait la règle (le pot, l'égalité qui se remise), sinon

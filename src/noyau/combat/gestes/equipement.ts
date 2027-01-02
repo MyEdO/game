@@ -1,7 +1,8 @@
 /** Les gestes d'équipement et de soin, et les refus de ceux que la fiche offre. */
 import type { Jeu } from '../../etat';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from '../../machinerieDuNoyau';
-import type { Combatant, RangRapide } from '../../../engine/types';
+import type { Combatant } from '../../../engine/types';
+import type { RangRapide } from '../../../engine/barreDeCombat';
 import { type RaisonDuRefus } from '../../../engine/raisonsDuRefus';
 import { entreeDeGeste } from '../../../engine/journal';
 import { barreDuGeste, refusDuTourDe, refuseParSonEntree } from './porte';

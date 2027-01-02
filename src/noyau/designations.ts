@@ -5,7 +5,6 @@
  * pour les seules clés de cette table, et un hôte (`argumentsDuVerbe`, `src/hote/geste.ts`) refuse un id que la table ne
  * rend pas. Un genre neuf : un alias et une entrée ici, rien dans l'hôte.
  */
-import { travailAOptions } from '../engine/brassage';
 import { lesDeliberations } from './villes';
 import { cleDeLaCible } from '../engine/cibleDesignee';
 import { ciblesDesignables } from './cibleDesignee';
@@ -34,19 +33,17 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { learnableSpells } from '../engine/grimoire';
 import { cleDuSortAApprendre } from './depenseDePx';
-import { sourcesDuCatalogue } from '../engine/croissances';
 import { rangeesDesSites } from '../data/schemas/catalogue/sites';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { t } from '../i18n';
 import { file as fichierActions } from '../data/schemas/defs/combat/actions';
 import { cleDEntrainement, entrainementOptions, cleDuTalentAApprendre, specsAApprendre } from '../engine/apprentissage';
 import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
-import { parseRefKey, refKey } from '../engine/careerSlots';
+import { parseRefKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage, exemplairesDeLaPossession } from '../engine/possession';
-import { nomDeLOption, nomDeLOuvrage, runesGravables } from '../engine/ouvrages';
-import { type Combatant, type OuvrageEnCours } from '../engine/types';
+import { nomDeLOuvrage, runesGravables } from '../engine/ouvrages';
+import { type Combatant } from '../engine/types';
 import { cleDuTravail } from '../engine/repair';
-import { competencesDeLAtelier } from './entreprises';
 import { testeDeLaCle } from '../engine/skills';
 import { libelleDuTeste } from './rollSeam';
 import { libelleDePsy } from '../engine/psych/ciblage';
@@ -67,7 +64,7 @@ import { fenetreDAttaque, lieuxDeLattaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
-import { NOUVEAU_CHANTIER, cleDeLOption } from './verdictsDInterlude/ouvrages';
+import { NOUVEAU_CHANTIER } from './verdictsDInterlude/ouvrages';
 import { articlesACommander } from './verdictsDInterlude/inventions';
 import { traitsPsyChoisissables } from './verdictsDInterlude/cibles';
 import { disciplinesDeDressage } from './dressage';
@@ -107,6 +104,7 @@ import { findCargoById } from '../engine/cargo';
 import { ambitionsDeLaPartie, objetDuNarratif } from './monde/resolveursDuNarratif';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { lesIssues, lesCaptifs, lesChefsEnJeu, lesSieges, lesVoix } from './designationsDesVilles';
+import { lesChantiers, lesCompetencesDAtelier, lesCreanciers, lesOptionsDOuvrage, lesSources } from './designationsDesTravaux';
 import { battleSceneById } from './chocDeBataille';
 import { postesDeBataille } from './massBattleFlow';
 import { runesDormantesDe } from './defautsDeRune';
@@ -514,26 +512,6 @@ const lesEntrainements = (s: JeuDesDesignations) => {
   const cat = catalogueDu(s);
   return porteursDAvancement(s).flatMap((h) => entrainementOptions(h, cat));
 };
-/** Les ouvrages en cours des membres et des détenus du groupe. LDB 23 l.100 */
-const lesChantiers = (s: JeuDesDesignations): OuvrageEnCours[] => membresEtDetenusDuGroupe(s).flatMap((h) => h.ouvrages ?? []);
-/** Les options des ouvrages du catalogue (`travailAOptions`), nommées. LSS 42 l.17-41, l.50-73 ; VDM 75 l.238-255 */
-const lesOptionsDOuvrage = (s: JeuDesDesignations): { cle: string; nom: string }[] => {
-  const cat = catalogueDu(s);
-  return collectionDuCatalogue('activities', cat).flatMap((def) => {
-    const o = travailAOptions(def, cat);
-    return o ? (o.options ?? []).flatMap((g) => g.valeurs.map((v) => ({ cle: cleDeLOption(g, v), nom: nomDeLOption(o, v, cat) }))) : [];
-  });
-};
-/** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
-const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => (sorte.creanciers ?? []).map((c) => c.nom)));
-/** Les Compétences que peuvent servir les ateliers qu'ouvrent les niveaux des sortes d'établissement du catalogue.
- *  ADE3 11 l.19 */
-const lesCompetencesDAtelier = (s: JeuDesDesignations): string[] => {
-  const cat = catalogueDu(s);
-  return sansDoublon(collectionDuCatalogue('lieuxServices', cat).flatMap((sorte) => (sorte.niveaux ?? []).flatMap((n) => competencesDeLAtelier(n.apporte?.atelier, cat).map((x) => refKey(x.id, x.spec)))));
-};
-/** Les Sources de revenu que déclarent les niveaux des sortes d'établissement du catalogue. ADE3 06 l.40 */
-const lesSources = (s: JeuDesDesignations) => sourcesDuCatalogue(catalogueDu(s));
 /** Les porteurs d'avancement (`IdDePorteurDAvancement`) : les membres et les détenus, puis leurs bêtes nées en Personnage que résout
  *  `porteurParId`. */
 const porteursDAvancement = (s: JeuDesDesignations): Combatant[] => {

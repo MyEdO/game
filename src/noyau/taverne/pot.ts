@@ -35,6 +35,7 @@ import { type SequencePotTurn } from '../../engine/sequenceVocab';
 import { actorIn, acteursEnJeu } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
+import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { capaciteSurLaCompetence } from '../../engine/combatFeatures/dispatch';
@@ -58,10 +59,27 @@ import {
   TAVERN_DIE_KIND,
   TAVERN_KEEP_KIND,
   RELANCE_DU_POT,
+  VIS_A_VIS,
 } from './genres';
 import { niveauDuTalent } from '../../engine/talentsPossedes';
 import { chanceInterdite } from '../../engine/skills';
 import { chanceDisponible } from '../reserveCommune';
+
+/**
+ * LES JOUEURS assis à une table de jeu de MISE (Al-zahr NADJ 55 l.7), dans l'ordre du tour : le challenger,
+ * son vis-à-vis (compagnon OU habitué de la salle), puis les habitués qui complètent la table. Le
+ * NOMBRE de joueurs est une grandeur de TABLE (la source décrit un cercle sans en fixer l'effectif) :
+ * il est fourni par l'appelant, éditable à la modale, jamais figé au code.
+ */
+export function potSeats(challenger: Combatant, opponentHero: Combatant | undefined, opponentName: PlayerText, joueurs: number, bourse: number | undefined): TavernSeat[] {
+  const seats: TavernSeat[] = [{ id: challenger.id, label: nomDe(challenger), hero: true }];
+  if (opponentHero) seats.push({ id: opponentHero.id, label: nomDe(opponentHero), hero: true });
+  else seats.push({ id: VIS_A_VIS, label: opponentName, hero: false, ...(bourse === undefined ? {} : { bourse }) });
+  for (let i = seats.length; i < Math.max(2, joueurs); i++) {
+    seats.push({ id: `habitue-${i}`, label: t('tavern.potHabitue', { rang: i }), hero: false });
+  }
+  return seats;
+}
 
 /** Id de la table des plages d'un jeu de MISE — une par entrée qui en déclare : le catalogue est
  *  PARCOURU, aucun jeu n'est nommé au code. */

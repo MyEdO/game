@@ -33,7 +33,8 @@ import {
 import { coutDeLAction } from './refusDuTour';
 import type { IconId } from '../data/schemas/icons';
 import type { SelecteurDAction } from '../data/schemas/defs/combat/actions';
-import type { Combatant, EntreeBarre } from '../engine/types';
+import type { Combatant } from '../engine/types';
+import type { EntreeBarre } from '../engine/barreDeCombat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';

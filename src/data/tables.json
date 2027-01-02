@@ -55208,7 +55208,9 @@
                 },
                 {
                   "id": "savoir",
-                  "spec": "region"
+                  "choix": {
+                    "groupe": "region"
+                  }
                 }
               ]
             }
