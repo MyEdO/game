@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { AUTO_SLOT, cleDEmplacement, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { ouvrirAuDepartRetenu } from '../../src/hote/departsRetenus.testkit';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
@@ -59,7 +59,7 @@ export function recruterUnPretire(page: HTMLElement): void {
 
 /** La page de la campagne ouverte sur `stockage`, sa partie joueur demandée au lieu `lieu` ; `clic` presse un élément qui
  *  doit être là, sans refus à l'écran. */
-export function partieJoueurA({ demarrer, partie }: PageDUnJeu, lieu: string, stockage = stockageEnMemoire()) {
+export function partieJoueurA({ demarrer, partie }: PageDUnJeu, lieu: string, stockage = stockageEnMemoire(), vie = vieDeLEssai()) {
   retenirLesDeparts(partie);
   const page = document.createElement('main');
   page.dataset.theme = 'campagne';
@@ -70,7 +70,7 @@ export function partieJoueurA({ demarrer, partie }: PageDUnJeu, lieu: string, st
     $(sel)!.click();
     expect($('.joueur-de-campagne :is(.refus, .gs-refus)')?.textContent ?? null, `refus après ${sel}`).toBeNull();
   };
-  demarrer(page, stockage, () => 1, undefined, vieDeLEssai());
+  demarrer(page, stockage, () => 1, undefined, vie);
   clic('[data-id=observer]');
   clic('[data-panneau=lieux]');
   Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .gs-ligne')).find((e) => e.textContent?.includes(lieu))!.click();
@@ -92,12 +92,21 @@ const quitterParLeMenu = (clic: (sel: string) => void): void => {
 export function verifierLeVoyage(jeu: PageDUnJeu, lieu: string, voisin: string) {
   describe('Le voyage à la partie joueur', () => {
     poserLEcranDeJsdom();
+    const vie = new AbortController();
+    afterAll(() => vie.abort());
+    let enRoute: ReturnType<typeof partieJoueurA>;
+    beforeAll(() => {
+      enRoute = partieJoueurA(jeu, lieu, undefined, vie.signal);
+      recruterUnPretire(enRoute.page);
+      enRoute.clic('[data-geste=commencer]');
+      enRoute.clic(`${EN_SCENE} [data-ouvrir="carte"]`);
+      const offert = Array.from(enRoute.page.querySelectorAll<HTMLElement>('.gs-quartier.offert')).find((e) => e.textContent!.includes(voisin));
+      expect(offert, 'le lieu voisin').toBeTruthy();
+      offert!.click();
+    });
+
     it('« Partir » montre la carte et la journée qui passe avant de calculer, aucun geste ne part avant l’image, puis le tour se joue une fois jusqu’au lieu voisin (MyEdO/game#7392)', async () => {
-      const { page, $, clic } = partieJoueurA(jeu, lieu);
-      recruterUnPretire(page);
-      clic('[data-geste=commencer]');
-      clic(`${EN_SCENE} [data-ouvrir="carte"]`);
-      Array.from(page.querySelectorAll<HTMLElement>('.gs-quartier.offert')).find((e) => e.textContent!.includes(voisin))!.click();
+      const { page, $, clic } = enRoute;
       const images: FrameRequestCallback[] = [];
       vi.stubGlobal('Worker', class {});
       vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => images.push(f));
