@@ -36,10 +36,11 @@ function tablesLues(section: Section): TablesLues {
   const tables = Object.freeze(lireTables(section).map(tableGelee));
   const rangees = new Map<string, RangeeALaNorme[]>();
   tables.forEach((t, table) => t.table.rows.forEach((row, rangee) => {
-    for (const [norme, cases] of Map.groupBy(row.keys(), (i) => normText(row[i]))) {
+    const normes = row.map(normText);
+    for (const norme of new Set(normes)) {
       const portees = rangees.get(norme) ?? [];
       rangees.set(norme, portees);
-      portees.push({ table, rangee, cols: cases });
+      portees.push({ table, rangee, cols: normes.flatMap((n, i) => (n === norme ? [i] : [])) });
     }
   }));
   const lues = { tables, rangees };
