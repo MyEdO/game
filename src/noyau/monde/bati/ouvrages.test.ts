@@ -17,7 +17,11 @@ import { poserArchesFluviales } from './archesFluviales';
 import { coteDuPalier, sortieDe, tourellesAGravir } from './escaliersDuBati';
 import { tourellesDePlainPied } from './tourelles';
 import { ecrireLeDessin, lireLeDessin } from './dessinsServis';
-import { ecrireLeMorceau, lireLeReleve, preparerEmpreinteDuBati } from './releve';
+import {
+  ecrireLeMorceau,
+  lireLeReleve,
+  preparerEmpreinteDuBati,
+} from './releve';
 import { morceauxDuBati } from './morceaux';
 import type { TraveeDeRonde } from './ronde';
 import { espaceLibre } from '../batiment/espaceLibre';

@@ -3,7 +3,7 @@ import { type BufferGeometry, type Material, type Mesh, MeshLambertMaterial, typ
 import type { Atmosphere } from './atmosphere';
 import { ebaucheDe } from './ebauche';
 import { essenceDe, massesSousLesRameaux, matiereDesRameaux, OMBRE_DES_MASSES, rameauxDe } from './feuillages';
-import { mettreAuDedans } from './matieres';
+import { reglerLaPartDuCiel } from './matieres';
 import type { DessinDuDecor } from './decorsReunis';
 import { faireTourner } from './rouages';
 import { suivreLaNuit } from './verreDeLanterne';
@@ -33,7 +33,7 @@ export async function dessinsDUnModele(geometrie: BufferGeometry, matiere: Mater
 export async function dessinsDuDecor({ geometry, material, userData }: Mesh<BufferGeometry, Material>, atmosphere: Atmosphere, abrite = false): Promise<DessinDuDecor[]> {
   if (userData.tourne) faireTourner(material, atmosphere);
   if (material.name === VITRES) suivreLaNuit(material as MeshStandardMaterial, atmosphere, abrite);
-  if (abrite) mettreAuDedans(material, atmosphere);
+  reglerLaPartDuCiel(material, atmosphere, abrite);
   const essence = essenceDe(material.name);
   if (!essence) return dessinsDUnModele(geometry, material);
   if (!geometry.boundingSphere) geometry.computeBoundingSphere();

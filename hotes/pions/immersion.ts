@@ -32,9 +32,9 @@ import { densiteDeLEcran } from '../kit/effets';
 import { esc } from '../kit/kit';
 import { outilDeScene } from '../kit/piecesDeScene';
 
-/** Les scénarios dont la planche a des vues (`vues/<id>.json`). */
-const SCENARIOS = ['rue-ornee', 'fenetre-ecuries'];
-const BESTIAIRE = 'bestiaire';
+/** Les scénarios dont la planche a des vues (`vues/<id>.json`) ; `profils` : elle cadre chaque profil de créature, et s'ouvre à son adresse. */
+const PLANCHES = [{ id: 'rue-ornee', profils: false }, { id: 'fenetre-ecuries', profils: false }, { id: 'bestiaire', profils: true }];
+const plancheDe = (scenario: string) => PLANCHES.find((p) => p.id === scenario);
 
 async function charger(chemin: string, signal?: AbortSignal) {
   const reponse = await fetch(chemin, { signal, cache: 'no-cache' });
@@ -183,7 +183,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     rue.className = 'rue-de-la-ville';
     racine.append(rue);
   }
-  const bestiaire = !donnees && id === BESTIAIRE;
+  const bestiaire = !donnees && !!plancheDe(id)?.profils;
   const partie = donnees ? donnees.ouvrir(visite.groupe?.carnet().portes) : bestiaire && visite.profil !== undefined
     ? scenarios!.partieDuBestiaire(visite.profil, visite.comparer) : scenarios!.partieDuScenario(id);
   let immersion: ImmersionMontee | undefined;
@@ -283,10 +283,10 @@ async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise
   const vie = new AbortController();
   const villes = await lire<VillesServies>('vues/villes.json', vie.signal);
   const idsDeVille = Object.keys(villes);
-  const conflit = idsDeVille.find((scenario) => scenario === BESTIAIRE || SCENARIOS.includes(scenario));
+  const conflit = idsDeVille.find(plancheDe);
   if (conflit) throw new Error('Scénario déjà présent dans la planche d’immersion : ' + conflit);
   if (!id) {
-    const scenarios = [...SCENARIOS, ...idsDeVille];
+    const scenarios = [...PLANCHES.filter((p) => !p.profils).map((p) => p.id), ...idsDeVille];
     racine.innerHTML = `<nav class="scenarios-de-l-immersion">${scenarios.map((s) => `<a href="?scenario=${encodeURIComponent(s)}">${esc(villes[s]?.label ?? s)}</a>`).join('')}</nav>`;
     return;
   }
@@ -294,7 +294,7 @@ async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise
   const base = ville?.base, releve = ville?.releve;
   const courbe = (parametres.get('courbe') ?? 'aucune') as keyof typeof COURBES;
   const controle = parametres.has('controle');
-  const profil = id === BESTIAIRE ? parametres.get('profil') ?? undefined : undefined;
+  const profil = plancheDe(id)?.profils ? parametres.get('profil') ?? undefined : undefined;
   const comparer = profil !== undefined ? parametres.get('comparer') ?? undefined : undefined;
   const instantDuBestiaire = profil !== undefined && parametres.has('geste')
     ? { role: parametres.get('geste')!, phase: Number(parametres.get('phase') ?? 0) } : undefined;

@@ -29,7 +29,7 @@ import {
 import { boiteDe, indexDeBoites } from '../../../src/geometry/indexDeBoites';
 import type { Reglages, Respirer, Servis } from './contrat';
 import { type BufferGeometry, type Material, TextureLoader } from 'three';
-import { imagesDuVolume, matiereDuVolume, mettreAuDedans, texturesDEmblemes, texturesServies } from '../matieres';
+import { imagesDuVolume, matiereDuVolume, reglerLaPartDuCiel, texturesDEmblemes, texturesServies } from '../matieres';
 import type { LireUneImage } from '../texturesCompressees';
 import { batiEnFond } from '../batiEnFond';
 import { atmosphere } from '../atmosphere';
@@ -106,7 +106,7 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
   const matiere = (nom: string, dedans = false) => {
     const cle = dedans ? `${nom}|dedans` : nom;
     return matieres.get(cle) ?? matieres.set(cle, matiereDuVolume(nom, imagesDuVolume(nom, servis.fichiers), lire, milieu).then((m) => {
-      if (dedans) mettreAuDedans(m, milieu.atmosphere);
+      reglerLaPartDuCiel(m, milieu.atmosphere, dedans);
       return m;
     })).get(cle)!;
   };

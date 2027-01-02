@@ -1,5 +1,6 @@
 import { Bone, Group } from 'three';
 import { describe, expect, it } from 'vitest';
+import { tableTotale } from '../../../../../src/lib/tableTotale.ts';
 import { empreinte } from '../../empreinte.ts';
 import { ecrireGlb } from '../../glb.ts';
 import { validerManifesteDeBase } from '../../manifesteDeBase.ts';
@@ -80,7 +81,7 @@ describe('déclaration de la reptation', () => {
   const appuis = { ...base.appuis, pieds: [], chaineDeReptation: 'colonne' };
   const rampant = {
     ...base, gabarit: undefined, prises: undefined, porteur: { espece: 'rampant', taille: 'moyenne', echelleDArt: 1 },
-    os, bornesArticulaires: Object.fromEntries(os.map(n => [n, base.bornesArticulaires.root])),
+    os, bornesArticulaires: tableTotale(os, () => base.bornesArticulaires.root),
     zones: ['Abdomen'], chaines: { colonne: chaine }, glb: empreinte(glb), appuis,
   };
   it('réserve la vitesse nulle à un ancrage sans autre mode de locomotion', () => {
