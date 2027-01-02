@@ -632,7 +632,6 @@ export const CATEGORIES_MONDE = {
   },
   lieuxServices: {
     label: 'codex.fiche.lieuxServices', genre: 'codex.genre.lieuxServices', group: 'monde',
-    // `docs/plans/2026-12-01-lieu-unique.md` § 3.3
     build: (_bibliotheque, cat) => collectionDuCatalogue('lieuxServices', cat).map((e) => depuisEnveloppe(e, {
       sections: () => sections(
         chips(tr('codex.fiche.ateliers'), (e.ateliers ?? []).map((id) => idRefRow('trappings', id, undefined, undefined, cat))),

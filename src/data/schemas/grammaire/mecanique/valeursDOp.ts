@@ -863,8 +863,7 @@ export const encParRoundSchema = z.number().int().min(1);
 export const lotDeCargaisonSchema = nommerChamps(z.strictObject({ cargo: ref('cargo'), enc: z.number().int().min(1) }), { cargo: { label: 'marchandise' }, enc: { label: 'Encombrement' } });
 
 /** Des objets d'un prix : `count` unités du trapping `objet`, ou `enc` points d'Encombrement de la marchandise `cargo`
- *  pris au fret du lieu où se tient le groupe (`EtatDeJeu.fretDesLieux`). `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ;
- *  Lustria 86 l.40 */
+ *  pris au fret du lieu où se tient le groupe (`EtatDeJeu.fretDesLieux`). Lustria 86 l.40 */
 export const objetsDuPrixSchema = listeSansCle(z.array(z.union([
   objetEnNombreSchema,
   lotDeCargaisonSchema,

@@ -1,5 +1,5 @@
 /**
- * LES ENTREPRISES (MyEdO/game#5481, `docs/plans/2026-12-01-lieu-unique.md` § 3.4) : l'état joué d'un établissement dont la
+ * LES ENTREPRISES (MyEdO/game#5481) : l'état joué d'un établissement dont la
  * sorte déclare du crédit (`credit` d'un niveau, `lieux-services.json`), keyé par le nœud de la carte qu'il occupe
  * (`EtatDeJeu.entreprises`, `cleDuNoeud`) : ce que chaque héros y a investi, et la dette qui court auprès de son
  * créancier, les Sources de revenu que ses niveaux ouvrent et relèvent, l'atelier qu'ils ouvrent à la Compétence que ses

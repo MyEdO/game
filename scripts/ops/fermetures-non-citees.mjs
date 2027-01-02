@@ -30,27 +30,22 @@ import { depotDe } from '../guards/lib/gitPorte.mjs'
 import { journalDe } from '../guards/lib/git/histoire.mjs'
 import { lireEnLot, listerImage } from '../guards/lib/git/images.mjs'
 import { sectionDe } from '../guards/lib/livraison.mjs'
+import { prefixesSignales } from '../gates/workflowsDuDepot.mjs'
 import { TITRE_DECISION, natureDuSolde, refusDeDecision } from '../guards/lib/nature.mjs'
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const CHEMIN_BASELINE = join(RACINE, 'scripts', 'ops', 'fermetures-non-citees.json')
 
-/** SEULE exemption : l'issue du canari, fermée par le canari LUI-MÊME quand
- *  toutes ses mesures sont vertes (`.github/workflows/canari.yml`, step « Résumé »). Ce n'est pas une
- *  fuite : le rapport EST la preuve, et il vit dans le fil de l'issue.
- *  L'issue se reconnaît à son TITRE, comme dans le workflow — `SURVIVANTE` la cherche par
- *  `Canari rouge in:title`, et un seul terme désigne donc un seul objet. Le label `canari` est une
- *  décoration posée à la création : #1493 et #1614, les deux issues canari OUVERTES, ont
- *  `labels: []` (mesuré 2026-09-04, le label venait d'être créé), et une exemption qui en dépendrait
- *  serait INERTE le jour où la première course verte ferme la survivante.
- *  Les DEUX conditions comptent : une issue « Canari rouge » fermée par un humain reste une
- *  fermeture hors commit à solder, et le bot ne blanchit pas les fermetures qu'il fait par ailleurs.
- *  La graphie du `closed_by.login` est MESURÉE (2026-09-18, fenêtre depuis le 2026-09-10, 47
- *  fermetures) : `github-actions[bot]` 45, `cgauche` 2. */
-export const FERMEUR_CANARI = 'github-actions[bot]'
-export const TITRE_CANARI = 'Canari rouge'
-const fermeeParLeCanari = (f) =>
-  f.closedBy === FERMEUR_CANARI && String(f.titre ?? '').startsWith(TITRE_CANARI)
+/** SEULE exemption : l'issue survivante d'un workflow qui se signale (`scripts/ops/signaler-rouge.mjs`), fermée par son
+ *  workflow LUI-MÊME sur un verdict vert. Ce n'est pas une fuite : le rapport EST la preuve, et il vit dans le fil de
+ *  l'issue. Elle se reconnaît à son TITRE, lu aux workflows (`prefixesSignales`), jamais à son label `canari`, décoration
+ *  que des issues signalées n'ont pas.
+ *  Les DEUX conditions comptent : une issue signalée fermée par un humain reste une fermeture hors commit à solder, et le
+ *  bot ne blanchit pas les fermetures qu'il fait par ailleurs. */
+export const FERMEUR_DES_SIGNALEMENTS = 'github-actions[bot]'
+const PREFIXES = prefixesSignales({ cwd: RACINE })
+const fermeeParSonSignaleur = (f) =>
+  f.closedBy === FERMEUR_DES_SIGNALEMENTS && PREFIXES.some((p) => String(f.titre ?? '').startsWith(p))
 
 /**
  * Verdict de l'écart entre la baseline et ce que la fenêtre observe. PUR.
@@ -69,7 +64,7 @@ export function comparerFermetures(baseline, fermees, cites, soldes, lots = new 
 
   const nonCitees = fermees.filter((f) => !cite.has(String(f.numero)))
   const jugeables = nonCitees.filter(
-    (f) => !fermeeParLeCanari(f) && !solde.has(String(f.numero)),
+    (f) => !fermeeParSonSignaleur(f) && !solde.has(String(f.numero)),
   )
 
   const ecart = ecartsDeStock({
@@ -102,7 +97,7 @@ export function comparerFermetures(baseline, fermees, cites, soldes, lots = new 
   }
   const rapport = nonCitees.filter((f) => !lots.has(String(f.numero))).map((f) => {
     const n = String(f.numero)
-    const etat = fermeeParLeCanari(f) ? 'canari (exempté)'
+    const etat = fermeeParSonSignaleur(f) ? 'signalement (exempté)'
       : solde.has(n) ? 'solde suivi'
         : connues.has(n) ? 'baseline' : 'NEUVE'
     const labels = (f.labels ?? []).join(',') || '(sans label)'

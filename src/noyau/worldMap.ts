@@ -855,7 +855,7 @@ export const sorteDuProfil = (profil: NonNullable<SorteDeService['profil']>, cat
 type DeclinaisonParCible = (offre: OffreDEtablissement) => OffreOfferte[];
 
 /** Les offres d'un service : celles de son type `duType`, puis les siennes `siennes`, la sienne remplaçant celle du type
- *  sous le même id, chacune à `parCible` déclinée par `parCible`, sans lui passée. `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
+ *  sous le même id, chacune à `parCible` déclinée par `parCible`, sans lui passée. */
 function offresDuService(parCible: DeclinaisonParCible | undefined, duType: readonly OffreDEtablissement[] = [], siennes: readonly OffreDEtablissement[] = []): OffreOfferte[] {
   const ids = new Set(siennes.map((o) => o.id));
   return [...duType.filter((o) => !ids.has(o.id)), ...siennes].flatMap((o) => (o.parCible ? parCible?.(o) ?? [] : [o]));
@@ -863,8 +863,7 @@ function offresDuService(parCible: DeclinaisonParCible | undefined, duType: read
 
 /** L'offre qui développe l'établissement `service` du lieu `place` : son prix est le coût du niveau suivant de sa sorte
  *  (`niveaux`), payé avant l'Effet `developper` ; aucune au plus haut niveau, ni quand ce niveau porte un crédit ou que la
- *  sorte est le bien d'un héros (`bienDeHeros`) : une Activité le développe. `docs/plans/2026-12-01-lieu-unique.md` § 3.3 ;
- *  ADE3 08 l.5 */
+ *  sorte est le bien d'un héros (`bienDeHeros`) : une Activité le développe. ADE3 08 l.5 */
 function offreQuiDeveloppe(place: MapPlace, service: PlaceService, sorte?: Pick<EntreeDuDataset<'lieuxServices'>, 'niveaux' | 'bienDeHeros'>): Offre[] {
   const suivant = niveauQuiSuit(service, sorte?.niveaux);
   return suivant && !suivant.credit && !sorte?.bienDeHeros

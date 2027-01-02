@@ -1,5 +1,5 @@
 /**
- * LA DÉSIGNATION D'UN LIEU (MyEdO/game#5473, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.1) : l'id d'un lieu de la
+ * LA DÉSIGNATION D'UN LIEU (MyEdO/game#5473) : l'id d'un lieu de la
  * carte (`IdDeLieu`), celui d'un établissement de ce lieu (`IdDEtablissement`), et leur composé `RefDeLieu`. Ce module
  * MINTE les deux marques au parse : l'id d'un `MapPlace` et celui d'un `PlaceService` (`defs-scenes/worldmap.ts`) ;
  * l'autre porte est la sortie d'une référence de la portée des lieux (`ref(LIEUX_DE_LA_CARTE)`, `grammaire/ref.ts`).

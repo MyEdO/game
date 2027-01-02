@@ -11,7 +11,7 @@ import { idDeLieuSchema, idDEtablissementSchema } from '../../data/schemas/gramm
 import type { TenantDesigne } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 
 /**
- * Recette de la tenue d'une maison (MyEdO/game#5212, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2) : la demeure du
+ * Recette de la tenue d'une maison (MyEdO/game#5212) : la demeure du
  * bourg, un établissement de la carte, est tenue par une faction en donnée d'auteur. Une voisine dialogante offre ses
  * réponses selon le tenant de la maison (Condition `tenant`), et l'une d'elles fait prendre la maison au groupe (op du
  * monde `changerDeTenant`), ce qui change les réponses offertes. Le bourg réserve aussi une maison au bien d'un héros

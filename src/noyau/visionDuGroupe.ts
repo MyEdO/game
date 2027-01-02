@@ -128,7 +128,7 @@ export function formeInapercue(etat: EntreesDeLaConnaissance, c: Combatant): For
 }
 
 /** `c` est-il en vue du groupe où qu'il soit : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
- *  rencontre du tour, plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), et un navire posé par ses ponts, qui est
+ *  rencontre du tour), et un navire posé par ses ponts, qui est
  *  le plateau (`coquesEnVue`) ; sinon qui est du camp du groupe (`duCampDuGroupe`). */
 export const toujoursEnVue = (etat: EntreesDeLaConnaissance, c: Combatant): boolean =>
   etat.party?.length === 0 || estPoseParSesPonts(etat.scene, c.id, etat.catalogue ?? catalogueDuProcessus()) || duCampDuGroupe(etat, c);

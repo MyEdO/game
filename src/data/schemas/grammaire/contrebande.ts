@@ -1,5 +1,5 @@
 /**
- * LA CONTREBANDE (MyEdO/game#7473, plan `docs/plans/2026-12-23-contrebande.md`) : les nœuds de `contrebande.json`, et le
+ * LA CONTREBANDE (MyEdO/game#7473) : les nœuds de `contrebande.json`, et le
  * trafic qu'un marché de la carte déclare de même forme (`landMarketProfileSchema`). Salzenmund 69 l.35 ; Salzenmund 71 l.43
  */
 import { z } from 'zod';

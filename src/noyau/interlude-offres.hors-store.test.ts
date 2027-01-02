@@ -3,7 +3,7 @@
  * (`conclureLaPrise`), portée par le héros qui la pratique ; il jette lui-même le Test de son Flow, même quand un autre
  * membre du groupe le réussirait mieux, sa Difficulté se décide sur lui seul, l'issue tombe sur lui, l'Activité est
  * dépensée sur son budget. Un héros qui ne peut pas tenter la Compétence du Test est refusé, sans Activité dépensée.
- * `docs/plans/2026-12-01-lieu-unique.md` § 7.4-7.5 ; LDB 09 l.30 ; LDB 23 l.5, l.195 ; CRB 048 l.180-194, l.208-212
+ * LDB 09 l.30 ; LDB 23 l.5, l.195 ; CRB 048 l.180-194, l.208-212
  */
 import { relanceGratuite } from '../engine/activeFlags';
 import { describe, it, expect } from 'vitest';

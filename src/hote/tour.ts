@@ -1,5 +1,5 @@
 /**
- * LE TOUR DE CAMPAGNE JOUÉ PAR L'HÔTE (MyEdO/game#5753 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.8) : l'hôte
+ * LE TOUR DE CAMPAGNE JOUÉ PAR L'HÔTE (MyEdO/game#5753) : l'hôte
  * joue les fenêtres à geste attendu restées en attente, envoie `resoudreLeTour` au monde, joue ses fenêtres jusqu'au
  * repos, puis chaque affaire qui l'attend (`affaireEnAttente`), toujours la première : une rencontre, il l'ouvre dans sa
  * partie dérivée (`ouvrirLaRencontre`), la joue jusqu'à son issue (`combatParReprise`), en rend le rapport au monde

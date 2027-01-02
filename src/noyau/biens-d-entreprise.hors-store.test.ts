@@ -1,5 +1,5 @@
 /**
- * LES RÈGLES PROPRES À UNE SORTE D'ENTREPRISE (MyEdO/game#5481, `docs/plans/2026-12-24-regles-des-entreprises.md`) : les
+ * LES RÈGLES PROPRES À UNE SORTE D'ENTREPRISE (MyEdO/game#5481) : les
  * aménagements que ses niveaux ouvrent, les pièces et les gens qu'ils livrent, et leur retrait ; la Source servie par une
  * pièce ; les Événements qui volent, abîment, améliorent ou acquièrent un bien ; les biens perdus en aventure ; les avantages de ses
  * investisseurs, chacun éteint hors de sa condition ; les suites d'un gain ; la faveur du dieu ; la réussite d'office.

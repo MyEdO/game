@@ -1,5 +1,5 @@
 /**
- * Schéma de `factions.json` — les factions du monde (MyEdO/game#5473, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.4) :
+ * Schéma de `factions.json` — les factions du monde (MyEdO/game#5473) :
  * ce qu'une faction pense d'une autre (`relations`, lues dans un seul sens), désignées par `ref('faction')`, et les Groupes
  * qu'elle accorde à ses membres (`grantGroups`, `groupesDe`, MyEdO/game#5513), les Signes secrets de son recrutement (`signes`, MyEdO/game#7781), son emblème (`embleme`, MyEdO/game#5638) et sa
  * couleur d'affichage (`couleur`, MyEdO/game#5490) ; les espèces et le nombre de membres qu'admet une compagnie de la

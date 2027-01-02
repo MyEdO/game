@@ -406,6 +406,21 @@ export function lireActions({ cwd = process.cwd() } = {}) {
 }
 
 /**
+ * Le DÉBUT de titre de l'issue survivante de chaque workflow de l'arbre `cwd` qui exécute SIGNALEUR : son `--prefixe`, à
+ * défaut son `--titre` (la règle de `options`, scripts/ops/signaler-rouge.mjs).
+ * @param {{ cwd?: string }} [p] @returns {string[]}
+ */
+export function prefixesSignales({ cwd = process.cwd() } = {}) {
+  return lireWorkflows({ cwd }).flatMap(({ fichier, texte }) =>
+    stepsDu(texte).map((s) => corpsRun(s.bloc).join(' ')).filter((corps) => corps.includes(`node ${SIGNALEUR}`)).map((corps) => {
+      const prefixe = /--prefixe "([^"]+)"/.exec(corps)?.[1] ?? /--titre "([^"]+)"/.exec(corps)?.[1]
+      if (!prefixe) throw new Error(`${DOSSIER}/${fichier} : ${SIGNALEUR} exécuté sans \`--titre "…"\` lisible`)
+      return prefixe
+    }),
+  )
+}
+
+/**
  * Les CONSTATS du registre confronté au disque — liste vide = vert.
  * @param {{ cwd?: string }} [p] @returns {string[]}
  */

@@ -1,5 +1,5 @@
 /**
- * LES OPS DU MONDE DE LA TENUE (MyEdO/game#5473, #5474, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2, § 3.4, § 3.6) :
+ * LES OPS DU MONDE DE LA TENUE (MyEdO/game#5473, #5474) :
  * ce que `changerDeTenant`, `presenceDeFaction`, `poserAttitude` et `changerDeFaction` écrivent dans l'état
  * (`Jeu.tenants`, les présences de `Jeu.worldMap`, `Jeu.ententes`, la faction d'une compagnie dans `Jeu.compagnies`,
  * celle du groupe par défaut, #5753), jamais dans le document d'auteur, et leur refus pur. Joué par le canal des ops du

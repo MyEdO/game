@@ -10,8 +10,7 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
  *
  * Une entrée est l'UNION d'une entrée À RÉSOLUTION (`resolution`, le Flow que joue sa boucle, `grammaire/resolutionDActivite.ts`) et d'une entrée D'OFFRE (`flow`,
  * `temps.activites`, `price` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
- * l'affichage, `contexts`, `service`, `blocked`, `consultationLibre`, l'enjeu et sa règle, et l'accès (`when`/`refus`). `docs/plans/2026-12-01-lieu-unique.md`
- * § 7.4-7.5
+ * l'affichage, `contexts`, `service`, `blocked`, `consultationLibre`, l'enjeu et sa règle, et l'accès (`when`/`refus`).
  */
 import { z } from 'zod';
 import { adversairesDuSiteSchema, poursuiteDuPillageSchema } from '../../grammaire/sites';

@@ -82,7 +82,7 @@ type LecteurDeFaction = (c: PorteurDeGroupes) => Id<'faction'> | undefined;
 let lecteurDeFaction: LecteurDeFaction | undefined;
 
 /** Pose le lecteur de faction (`brancherLeJeu`) et REND le précédent, au patron de `poserLeNommeur` (`engine/nom.ts`).
- *  Absent ⇒ la faction du porteur (`PorteurDeGroupes.faction`). Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.4 */
+ *  Absent ⇒ la faction du porteur (`PorteurDeGroupes.faction`). */
 export function poserLeLecteurDeFaction(fn: LecteurDeFaction | undefined): LecteurDeFaction | undefined {
   const precedent = lecteurDeFaction;
   lecteurDeFaction = fn;

@@ -1,6 +1,6 @@
 /**
  * Schéma de `milieux.json` — les milieux où poussent herbes et ingrédients, que déclare une région de la carte ou
- * que dessine son décor (MyEdO/game#5491, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.8 ; MyEdO/game#7466) :
+ * que dessine son décor (MyEdO/game#5491 ; MyEdO/game#7466) :
  * VDM 75 l.40, MSRC 07 l.17-38.
  * `parent` dit l'inclusion : un milieu demandé est trouvé dans un milieu qui l'est, ou dont un parent l'est (`trouveDans`).
  * `motif` nomme le motif de zone ou de tracé du décor qui dessine le milieu (`milieuxAuSite`), `portee` la distance où son

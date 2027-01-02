@@ -3,7 +3,7 @@
  * celles de son type au catalogue puis les siennes), prises par le verbe `prendreLOffre` au verdict UNIQUE
  * `refusDePrendreLOffre`, celui que le geste de l'écran du lieu porte avant le clic (`lieuEnVue`). Une offre ouvre l'écran
  * de son établissement (`ouvrirLEtablissement`), au refus du verbe qui l'ouvre ; à prix, les bourses doivent le couvrir
- * (`refusDeLOffre`, commun à l'action authorée d'une entité). `docs/plans/2026-12-01-lieu-unique.md` § 7.4
+ * (`refusDeLOffre`, commun à l'action authorée d'une entité).
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

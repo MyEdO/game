@@ -31,7 +31,7 @@ Pas pour un Claude en cloud : #5520 (intégrer 9 PDF VF), les PDF ne sont que su
 
 **Fil roguelite.** #5122 lot B des soins est fermé (PR #5469). En cours : #5468, le prix commun des services (PR #5519). Ensuite #5213 (quêtes), puis #5199 (solde du parent des compagnies) et #5214 (compagnie de l'IA, qui déclare aussi « Bloqué par #5205 »), et #5489 (paiements des événements de mer et des tuteurs, après #5468 et #5488).
 
-**Fil du lieu unique** (épique #5064, plan `docs/plans/2026-12-01-lieu-unique.md`). Fusionnés : la désignation unique (PR #5510), la spécialisation Main pourpre (#5517, PR #5518), les flux déclarés par un système (#5501, PR #5503). En cours : #5473 L2b, les factions (PR #5522). Ensuite #5513 (les Groupes d'un membre de faction), puis #5218 (le livre d'un projet, qui se déclare « Bloqué par #5068 »). #5212 et les sous-tickets de #5064 (#5490, #5491, #5493, #5484) sont dans ce couloir.
+**Fil du lieu unique** (épique #5064). Fusionnés : la désignation unique (PR #5510), la spécialisation Main pourpre (#5517, PR #5518), les flux déclarés par un système (#5501, PR #5503). En cours : #5473 L2b, les factions (PR #5522). Ensuite #5513 (les Groupes d'un membre de faction), puis #5218 (le livre d'un projet, qui se déclare « Bloqué par #5068 »). #5212 et les sous-tickets de #5064 (#5490, #5491, #5493, #5484) sont dans ce couloir.
 
 **Fusionnés aujourd'hui hors de ces deux fils.** #5330 (LRC, LRCC et PDTC intégrés, PR #5521).
 

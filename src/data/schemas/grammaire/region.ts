@@ -1,5 +1,5 @@
 /**
- * LA RÉGION D'UNE CARTE (MyEdO/game#5490, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.8) : un nœud de la carte du
+ * LA RÉGION D'UNE CARTE (MyEdO/game#5490) : un nœud de la carte du
  * monde au-dessus des lieux et des routes, imbriqué par `parent`.
  */
 import { z } from 'zod';

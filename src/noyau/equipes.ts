@@ -1,5 +1,5 @@
 /**
- * LES ÉQUIPES D'UN REPAIRE (MyEdO/game#7728, `docs/plans/2026-12-24-hommes-d-un-gang.md`) : les hommes que le bien d'un héros
+ * LES ÉQUIPES D'UN REPAIRE (MyEdO/game#7728) : les hommes que le bien d'un héros
  * envoie en ville ou sur les routes commettre leurs méfaits, en compagnies de l'IA (`Compagnie.pilotage.equipe`) : qui en
  * doit une, qui en a de trop, l'aller et le retour de ses hommes, et la part de son chef. DSLF 059 ; DSLF 099 ; DSLF 100
  */

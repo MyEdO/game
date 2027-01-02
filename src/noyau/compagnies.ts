@@ -346,8 +346,7 @@ export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compag
 }
 
 /** La compagnie `c` se tient-elle au monde : posée (`position`), en route sur un trajet du tour (`TourDeCampagne.trajets`), ou,
- *  celle du groupe, sur le sien hors tour (`travelPlan`) ? Plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15, § 3.17 ;
- *  MyEdO/game#5585, MyEdO/game#5859 */
+ *  celle du groupe, sur le sien hors tour (`travelPlan`) ? MyEdO/game#5585, MyEdO/game#5859 */
 export const compagnieAuMonde = (s: Pick<EtatObserve, 'tourDeCampagne' | 'travelPlan' | 'compagnieDuGroupe'>, c: Compagnie): boolean =>
   c.position !== null || !!s.tourDeCampagne?.trajets[c.id] || (c.id === s.compagnieDuGroupe && s.travelPlan !== null);
 
@@ -553,7 +552,7 @@ export function possessionLaOuEstLeGroupe(
 }
 
 /** La faction dont `c` est membre : celle de la compagnie de sa place pour un héros placé (`placeDuHeros`), sinon,
- *  hors de toute place ou dans une compagnie sans faction, la sienne (`Combatant.faction`). Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.4 ; MyEdO/game#5474 */
+ *  hors de toute place ou dans une compagnie sans faction, la sienne (`Combatant.faction`). MyEdO/game#5474 */
 export function factionDuMembre(s: EtatDesCompagniesEtPlaces, c: { id?: string; faction?: Id<'faction'> }): Id<'faction'> | undefined {
   const place = c.id === undefined ? undefined : placeDuHeros(s, c.id);
   return (place && compagnieParId(s, compagnieDeLaPlace(s, place))?.faction) ?? c.faction;

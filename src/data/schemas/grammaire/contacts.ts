@@ -1,5 +1,5 @@
 /**
- * LES CONTACTS (MyEdO/game#7420, plan `docs/plans/2026-12-22-guet-justice-prisons-contacts.md`) : les deux qualités d'un
+ * LES CONTACTS (MyEdO/game#7420) : les deux qualités d'un
  * Contact, que composent les ops des Contacts, la Condition `contact`, les sortes de Contact et la save. DSLF 052
  */
 import type { z } from 'zod';

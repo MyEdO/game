@@ -1,5 +1,5 @@
 /**
- * LES BIENS D'UNE ENTREPRISE (MyEdO/game#5481, `docs/plans/2026-12-24-regles-des-entreprises.md`) : les bêtes, véhicules et
+ * LES BIENS D'UNE ENTREPRISE (MyEdO/game#5481) : les bêtes, véhicules et
  * objets que ses aménagements livrent, que ses Événements volent, abîment ou améliorent, et qui partent avec elle. Une
  * pièce est une Possession ou un objet de sac marqué de son établissement (`BienDEntreprise`). ADE3 06 l.40-42 ;
  * ADE3 09 l.19, l.27, l.91, l.131

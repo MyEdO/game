@@ -1,5 +1,5 @@
 /**
- * LA CROISSANCE D'UN LIEU (MyEdO/game#5480, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.3) : la Taille et la Richesse
+ * LA CROISSANCE D'UN LIEU (MyEdO/game#5480) : la Taille et la Richesse
  * que l'auteur écrit sur un lieu de la carte, la croissance qui vaut pour lui (`croissances.json`), ses établissements
  * bâtis, leur vacance et son ravitaillement, que lisent les Conditions `etablissements`, `croissance` et `ravitaillement`
  * et la valeur en jeu (`tailleDuLieu`, `richesseDuLieu`, `src/noyau/worldMap.ts`). PURES. Lustria 86 l.5, l.30, l.37, l.64,
