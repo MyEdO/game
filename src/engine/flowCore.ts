@@ -665,7 +665,7 @@ const designation = (r: { readonly id: string }, magie: MagieEnLecture | undefin
 
 /** Le fait `fait` du lieu de `qui` pour la Condition `kind`. Un contexte sans lui LÈVE : la Condition y serait fausse en silence. */
 function faitLu<K extends keyof FaitsDuLieu>(ctx: ConditionCtx, kind: Condition['kind'], fait: K, qui: ActorRef = 'target'): FaitsDuLieu[K] | undefined {
-  if (!ctx.faitsDuLieu) throw new Error(`Condition « ${kind} » : aucun fait du lieu dans le contexte — seuls les contextes du combat, des sorts, des consommables et des Tests (\`faitsDuLieu\`, src/noyau/faitsDuLieu.ts) la résolvent.`);
+  if (!ctx.faitsDuLieu) throw new Error(`Condition « ${kind} » : aucun fait du lieu dans le contexte — seuls les contextes du combat, des sorts, des consommables, des Tests et du Flow d’un héros (\`faitsDuLieu\`, src/noyau/faitsDuLieu.ts) la résolvent.`);
   const faits = ctx.faitsDuLieu(qui);
   if (faits && !(fait in faits)) throw new Error(`Condition « ${kind} » : fait du lieu « ${fait} » absent du contexte`);
   return faits?.[fait];

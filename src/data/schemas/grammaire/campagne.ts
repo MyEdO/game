@@ -52,6 +52,10 @@ export const conditionCondCtxSchema = conditionAuxKinds(CONDITION_KINDS_CARTE, (
 export const conditionDuPorteurSchema = conditionAuxKinds(new Set([...CONDITION_KINDS_CARTE, 'compare', 'has']), (hors) =>
   `Condition : « ${hors.join(' », « ')} » ne se lit pas sur le seul héros qui la remplit : elle serait FAUSSE en silence.`);
 
+/** `Condition` que tient le héros qui prend une offre, hors combat : celle du porteur, et la magie du lieu où il se tient (`ccDuHeros`). VDM 09 l.88 */
+export const conditionDuPreneurSchema = conditionAuxKinds(new Set([...CONDITION_KINDS_CARTE, 'compare', 'has', 'phenomene']), (hors) =>
+  `Condition : « ${hors.join(' », « ')} » ne se lit ni sur le héros qui prend l’offre ni à la magie du lieu : elle serait FAUSSE en silence.`);
+
 /** Le Statut `statut` où le porteur d'une Carrière est tenu tant que `when` est vraie. HEPG 44 l.211 */
 export const statutSousConditionSchema = nommerChamps(z.strictObject({ when: conditionCondCtxSchema, statut: statutSchema }), { when: { label: 'Condition' }, statut: { label: 'Statut' } });
 

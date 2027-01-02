@@ -1845,6 +1845,77 @@
       ]
     },
     {
+      "id": "val-de-la-necromancienne",
+      "label": "Val de la nécromancienne",
+      "kind": "site",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
+      "source": {
+        "book": "vents-de-la-magie",
+        "page": 206,
+        "note": "VDM 92 l.17"
+      },
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "92",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "les-secrets-de-la-vallee",
+            "secOcc": 1,
+            "b0": 3,
+            "b1": 3,
+            "sum": "cb5b7fab936da084"
+          }
+        ]
+      },
+      "passive": [
+        {
+          "op": "etatTenace",
+          "etat": {
+            "id": "extenue"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "trigger": "onHorloge",
+          "tousLes": {
+            "minutes": 60
+          },
+          "on": "soi",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "complexe-cairnapan",
       "label": "Complexe Cairnapan",
       "kind": "site",

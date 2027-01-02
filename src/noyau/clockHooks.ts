@@ -9,6 +9,8 @@
  */
 import { applyTriggeredEffects, effectSourcesOf, fireTriggers, type TriggerSource } from './triggeredEffects';
 import { combatConditionCtx } from './combat/flowEval';
+import { withSource } from './effetsDeLaSource';
+import { phenomenesAgissants } from './magieDuLieu';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { acteursEnJeu, apresLeReport, porteurParId } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
@@ -64,10 +66,13 @@ function parInstance(sources: Iterable<TriggerSource>): Map<string, TriggerSourc
   return parCle;
 }
 
-/** Les sources d'effets `onHorloge` de `h`, par instance (`parInstance`). */
-const sourcesACadence = ({ campaignNarratif, catalogue }: Pick<ReturnType<Get>, 'campaignNarratif' | 'catalogue'>, h: Combatant): Map<string, TriggerSource> =>
-  parInstance(surFichesFigees([h], () => effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue))
-    .filter((s) => s.effects.some((e) => e.trigger === 'onHorloge')));
+/** Les sources d'effets `onHorloge` de `h`, par instance (`parInstance`) : les siennes, et, s'il est du groupe, les phénomènes du lieu. VDM 92 l.17 */
+const sourcesACadence = (s: Pick<ReturnType<Get>, 'campaignNarratif' | 'catalogue'> & Parameters<typeof phenomenesAgissants>[0], h: Combatant): Map<string, TriggerSource> =>
+  parInstance([
+    ...surFichesFigees([h], () => effectSourcesOf(h, objetDuNarratif(s.campaignNarratif, s.catalogue), undefined, s.catalogue)),
+    ...(s.party.some((x) => x.id === h.id) ? phenomenesAgissants(s, h, 'effects') : []).map(({ id, label, effects }): TriggerSource =>
+      ({ effects: withSource(effects!, { kind: 'phenomene', id }), cap: 1, key: `phenomene:${id}`, label })),
+  ].filter((x) => x.effects.some((e) => e.trigger === 'onHorloge')));
 
 /** La coque du trajet, celle qu'elle a mise à l'eau (`TravelPlan.aLEau`), et celle du navire de campagne qui porte des États ou tient une réserve (`VehicleData.reserve`), hors de la
  *  bataille où l'une se bat. */

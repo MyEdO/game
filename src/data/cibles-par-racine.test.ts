@@ -35,7 +35,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'sort', champ: /^\.surincantationDesSorts\.(groupes\[\d+\]\.options\[\d+\]\.effects|imparfaite)[.[]/, fichier: 'regles.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.target\.entreLesCibles\.flow[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
-  { racine: 'declenche', champ: /^(\.(variants|selonLObjet)\[\d+\]|\.(faveurDuPacte|pression|derivedWeapon))?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },
+  { racine: 'declenche', champ: /^(\.(variants|selonLObjet|phenomena)\[\d+\]|\.(faveurDuPacte|pression|derivedWeapon))?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },
   { racine: 'declenche', champ: /^\.passive\[\d+\]\.flow[.[]/ },
   { racine: 'declenche', champ: /^\.selonLObjet\[\d+\]\.capabilities\.projection\.effects[.[]/, fichier: 'qualities.json' },
   { racine: 'declenche', champ: /^\.aLEcheance[.[]/, fichier: 'etats.json' },
