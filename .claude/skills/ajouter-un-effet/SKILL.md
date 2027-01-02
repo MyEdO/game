@@ -1,6 +1,6 @@
 ---
 name: ajouter-un-effet
-description: Effets de combat, sorts, zones et sons CC0. Simuler et filmer deux bandes de Mordheim.
+description: Combat, sorts, effets et sons CC0. Simuler, filmer et profiler Mordheim.
 ---
 
 # Ajouter un effet visuel ou sonore
@@ -109,6 +109,30 @@ Comparer à graine et effectifs identiques, notamment le départ du trait, les o
 et le retour en garde. Un sort annoncé peut échouer. Lire le résultat à l’écran avant de juger l’impact.
 Pour déplacer les figurines à la main, utiliser « Rencontres » dans l’Atelier des PNJ.
 Passer par la campagne pour examiner les conditions propres à un quartier ou à une mission.
+
+### Mesurer les combats hors écran de Malepierre
+
+Pour une attente entre deux semaines, relire d’abord un relevé existant. La lecture se fait hors ligne.
+Pour produire un relevé, la commande ouvre une partie isolée dans Chromium, en cadence automatique,
+et joue au camp du clan Eshin. Elle garde les mesures brutes dans un nouveau fichier sous `dist/`.
+
+```bash
+npm run malepierre:profiler -- --semaines 1 --graine 7919 --sortie dist/profil-ia.json
+npm run malepierre:profiler -- --lire dist/profil-ia.json
+```
+
+Le cas court couvre la prévision de fondation et la porte Sud. Avec `--semaines 3` et une nouvelle
+destination, la même graine permet aussi de comparer Saint-Voller, la porte Ouest et l’Amphithéâtre
+(#8184). Garder le même départ et exécuter les mesures successivement, machine au repos.
+Comparer d’abord les bandes, le dernier round, les décisions, les reprises et les incantations.
+Si le combat a changé, ne pas attribuer l’écart de durée à une optimisation seule.
+
+- Distinguer le temps d’attente au camp, le travail anticipé et les calculs des fils parallèles.
+  Deux batailles qui se chevauchent ne font pas attendre la somme de leurs durées.
+- Le premier choix comprend la préparation de la décision. Les propositions de sorts peuvent évaluer
+  des coups. Ces durées sont inclusives. Une évaluation de coup ne signifie pas une attaque jouée.
+- Comparer les personnages par identifiant dans un même combat. Un lieu et des bandes qui changent
+  ensemble ne suffisent pas à isoler l’effet de la carte. Pour la qualité du geste, revenir au film.
 
 ### Contrôler le rendu
 - Vérifier le catalogue réel dans `src/data/rendus.test.ts` et la résolution de l’appel dans

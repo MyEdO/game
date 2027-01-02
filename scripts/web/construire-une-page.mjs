@@ -77,9 +77,9 @@ function refuserLAncienKit(entree, feuilles) {
 }
 
 /** La page d'un projet, sa façade et son entrée relatives à sa racine, ses `films` déposés à côté d'elle (`deposerLesFilms`).
- * @param {{ racine: string, sortie: string, facade: string, entree: string, titre: string, theme: keyof typeof THEMES | keyof typeof THEMES_ANCIENS, films?: { dossier: string, ids: readonly string[] } }} projet
+ * @param {{ racine: string, sortie: string, facade: string, entree: string, titre: string, theme: keyof typeof THEMES | keyof typeof THEMES_ANCIENS, films?: { dossier: string, ids: readonly string[] }, greffons?: import('vite').Plugin[] }} projet
  */
-export async function construireUnePage({ racine, sortie, facade, entree, titre, theme, films }) {
+export async function construireUnePage({ racine, sortie, facade, entree, titre, theme, films, greffons = [] }) {
   const aLAncien = Object.hasOwn(THEMES_ANCIENS, theme);
   if (!aLAncien && !Object.hasOwn(THEMES, theme)) throw new Error(`Thème de page inconnu : ${theme}`);
   const id = basename(racine);
@@ -115,7 +115,7 @@ ${corps}
   }
 </script>
 `;
-  await construire({ racine, sortie, facade, entree }, html, 'pions.css', [...(aLAncien ? THEMES_ANCIENS : THEMES)[theme], 'themes/uni.css', ...(aLAncien ? ancien('themes/uni') : [])].map((f) => join(KIT, f)), [habillageDuKit]);
+  await construire({ racine, sortie, facade, entree }, html, 'pions.css', [...(aLAncien ? THEMES_ANCIENS : THEMES)[theme], 'themes/uni.css', ...(aLAncien ? ancien('themes/uni') : [])].map((f) => join(KIT, f)), [habillageDuKit, ...greffons]);
   if (films) deposerLesFilms({ ...films, sortie });
 }
 

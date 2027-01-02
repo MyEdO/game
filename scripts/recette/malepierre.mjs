@@ -18,26 +18,23 @@ import {
   pageServie,
   jouerLaRecette,
 } from './navigateur.mjs'
+import {
+  FACTION, JOUEUR, LANCER, SCENE, ORDRES, SUITE, CARTE, SEMAINE, LUE, FERMER,
+  tirerSous, reglerLaCadence, entrer, fonderLaBande,
+} from './gestes-malepierre.mjs'
 import { leRelayLocal } from './relayLocal.mjs'
 
 const racine = dirname(fileURLToPath(new URL('../../dist/malepierre/index.html', import.meta.url)))
 /** La page des états montrés, et les écrans photographiés. */
 const ETATS = fileURLToPath(new URL('../../dist/recette-malepierre', import.meta.url))
 const origine = 'http://malepierre.recette'
-/** La faction jouée, et le quartier gardé voisin de son départ. */
-const FACTION = 'clan-eshin'
+/** Le quartier gardé voisin du départ de la faction. */
 const QUARTIER = 'La Fosse'
 /** La graine des parties hors ligne : la bande de trois y survit à sa bataille. */
 const GRAINE = 7919
 /** Où une recette rouge laisse le signalement de sa page. */
 const SIGNALEMENTS = fileURLToPath(new URL('../../dist/malepierre-recette', import.meta.url))
 
-/** L'écran du joueur que la page montre. */
-const JOUEUR = '.joueur-de-campagne:not([hidden])'
-const LANCER = `${JOUEUR} [data-id="commencer"]`
-/** La scène où vit la bande, son geste qui ouvre la carte de sa semaine, et cette carte. */
-const SCENE = `${JOUEUR} .grande-scene:not([hidden])`
-const ORDRES = `${SCENE} .gs-carte[data-ouvrir="carte"]:not([data-quartier]):visible`
 const CITE = `${SCENE} .gs-cite`
 /** Fait sortir la bande de `page`, de son camp, dans le quartier `quartier`, sinon dans celui où se voit la moins nombreuse des autres bandes. */
 async function partir(page, quartier) {
@@ -59,20 +56,8 @@ const GESTE_ARME = '.main .gs-devant .gs-appel[data-jeu], .main .gs-fenetre:not(
 const CARTE_A_CHOISIR = '.main .gs-fenetre .gs-ligne[data-jeu]'
 /** Le rond qui saute à la fin de ce qui se déroule, redessiné à chaque pas du combat. */
 const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]`
-/** Les gestes qui mènent une fenêtre du groupe hors combat ; une bande croisée s'attaque ; une carte déjà retenue ne se represse pas. */
-const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee:not(.carte)[data-jeu]:not([data-jeu*='"jetRegler"']):enabled:visible`,
-  ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
-
 /** La ligne qui poursuit la sortie de la bande, quand un quartier à elle, autre que `quartier`, est envahi pendant sa semaine. */
 const poursuivreVers = (quartier) => `${JOUEUR} .vue .gs-fenetre:not(:has-text("Défendre ${quartier}")) .gs-ligne[data-jeu*='"continuer"']:visible`
-
-/** Une ligne du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
-const CARTE = `${JOUEUR} .vue .gs-fenetre .gs-ligne[data-jeu]:visible`
-
-/** Le geste qui passe la semaine, celui qui ferme le bilan, la fouille ou le moment lus, ou ramène au camp la bande entrée dans le quartier pris, et celui d'une fenêtre qui n'attend que d'être fermée. */
-const SEMAINE = `${SCENE} [data-semaine-passer]:not([aria-disabled="true"]):visible`
-const LUE = `${SCENE} :is([data-bilan-lu], [data-fouille-lue], [data-moment-lu], .gs-de-la-semaine [data-jeu*="passerChezSoi"]):visible`
-const FERMER = `${JOUEUR} .vue [data-jeu*="fenetreFermer"]:enabled:visible`
 
 /** Les vues où les écrans d'ouverture tiennent entiers : celle de référence, les deux d'un téléphone, une large. */
 const VUES = [[1280, 720], [1920, 1080], [390, 820], [568, 320], [320, 568]]
@@ -138,10 +123,6 @@ async function toutTient(page, quoi) {
   }
   await page.setViewportSize({ width: 1280, height: 720 })
 }
-
-/** Tire l'entropie des pages de `contexte` (`src/hote/entropie.ts`) d'une suite à la graine `graine` : la même partie à
- *  chaque passage. */
-const tirerSous = (contexte, graine) => contexte.addInitScript((g) => { let n = g; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647 }, graine)
 
 /** Retient dans `requetesSynchrones` ce que les pages de `contexte` demandent en se figeant (`complement/completer.ts`). */
 const compterLesSynchrones = (contexte) => contexte.addInitScript(() => {
@@ -250,30 +231,6 @@ async function engagerJusqua(page, n) {
   }
 }
 
-/** Règle à l'écran titre la cadence de combat à `cadence`, chaque geste pressé par `clic`. */
-async function reglerLaCadence(clic, cadence) {
-  await clic('.gs-accueil [data-id="reglages"]')
-  await clic('[data-geste="section/combat"]')
-  await clic(`[data-id="preference/combat-cadence/${cadence}"]`)
-  await clic('[data-pause="fermer"]')
-}
-
-/** Quitte l'écran titre par son entrée `par` ; la partie s'ouvre sous le voile. */
-async function entrer(page, clic, par) {
-  await clic(`.gs-au-menu [data-id="${par}"]`)
-  await page.locator('.gs-au-menu').waitFor({ state: 'hidden' })
-}
-
-/** Fonde la bande de la faction `faction` : sa semaine 0 passée si elle est `due`, au niveau conseillé, les bulles du guide tues. MyEdO/game#5215 */
-async function fonderLaBande(page, clic, faction, due) {
-  await clic(`${JOUEUR} .gs-offres [data-regarde="faction/${faction}"]`)
-  await clic(`${JOUEUR} .gs-faction [data-id="choisir/${faction}"]`)
-  if (due) await clic('.gs-guide [data-guide="passer"]')
-  await toutTient(page, 'le choix du niveau')
-  await clic(`${JOUEUR} [data-geste="jouer-au-niveau"]`)
-  await clic('.gs-guide [data-guide="passer"]')
-}
-
 async function campagne(page, clic) {
   await reglerLaCadence(clic, 'auto')
   await entrer(page, clic, 'jouer')
@@ -291,7 +248,7 @@ async function campagne(page, clic) {
   await clic('.gs-guide [data-guide="passer"]')
   await page.locator(`${JOUEUR} [data-geste="jouer-au-niveau"]`).waitFor()
   await page.keyboard.press('Escape')
-  await fonderLaBande(page, clic, FACTION, false)
+  await fonderLaBande(clic, FACTION, false, () => toutTient(page, 'le choix du niveau'))
   assert.equal(await page.locator(LANCER).count(), 0, 'sans chef, la cité ne s’offre pas')
   await toutTient(page, 'les chefs')
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
@@ -324,7 +281,7 @@ const chevauchements = (page) => page.evaluate(() => {
  *  couvrent. MyEdO/game#7875 */
 async function frise(page, clic) {
   await entrer(page, clic, 'jouer')
-  await fonderLaBande(page, clic, FACTION, true)
+  await fonderLaBande(clic, FACTION, true, () => toutTient(page, 'le choix du niveau'))
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
   await engagerJusqua(page, 15)
   await clic(`${LANCER}:not([aria-disabled="true"])`)

@@ -39,6 +39,7 @@
     "ubersreik:construire": "node projets/ubersreik/construire.mjs",
     "lustrie:construire": "node projets/lustrie/construire.mjs",
     "malepierre:recette": "node scripts/recette/malepierre.mjs",
+    "malepierre:profiler": "node scripts/recette/profiler-malepierre.mjs",
     "malepierre:bataille": "node scripts/lancer-local.mjs tsx -- tsx scripts/recette/simuler-bataille.mjs",
     "lustrie:concession": "node scripts/lancer-local.mjs tsx -- tsx projets/lustrie/mesureDeLaConcession.ts",
     "lustrie:mesure": "node scripts/lancer-local.mjs tsx -- tsx projets/lustrie/mesure.ts",
