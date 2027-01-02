@@ -502,6 +502,7 @@ export const CATEGORIES_TABLES = {
         fact(tr('codex.fiche.recuperationAuCamp'), a.recuperationAuCamp ? libelleDeDifficulte(a.recuperationAuCamp, coeurDeLaPartie(cat)) : null),
         ...[ouvrageFixeDe(a) ?? []].flat().flatMap((o) => [
           fact(tr('codex.fiche.rendement'), o.rendement ? tr('codex.fiche.rendementParDR', { parDR: o.rendement.parDR, max: o.rendement.max }) : null),
+          fact(tr('codex.fiche.degresDEchec'), o.degresDEchec?.map((p) => tr('codex.fiche.objetDesEchecs', { n: p.aPartirDe, objet: refLabelAuCatalogue('trappings', p.objet, undefined, cat) })).join(' · ') ?? null),
           ...(o.options ?? []).map((g) => fact(g.label, valeurDuGroupeDOptions(o, g, cat))),
         ]),
       ),

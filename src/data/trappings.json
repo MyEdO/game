@@ -13131,6 +13131,106 @@
     "matiere": "organique"
   },
   {
+    "id": "etude-d-oeuvre",
+    "type": "trappings",
+    "label": "Étude d’une œuvre d’art",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Des croquis et des notes, sans prix ni Encombrement au livre : ils ne servent qu’à qui copie l’œuvre, et ne se vendent pas.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.97"
+    },
+    "matiere": "organique"
+  },
+  {
+    "id": "copie-d-oeuvre",
+    "type": "trappings",
+    "label": "Copie d’œuvre d’art",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Peinture, statuette ou bijou contrefait, sans échec en route. Elle ne se vend qu’à qui la croit d’origine, et pèse 1 d’Encombrement.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.99"
+    },
+    "matiere": "organique"
+  },
+  {
+    "id": "copie-d-oeuvre-hesitante",
+    "type": "trappings",
+    "label": "Copie hésitante d’œuvre d’art",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Peinture, statuette ou bijou contrefait, de 1 à 3 degrés d’échec en route : un acheteur s’y trompe moins. Elle ne se vend qu’à qui la croit d’origine.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.99"
+    },
+    "matiere": "organique"
+  },
+  {
+    "id": "copie-d-oeuvre-grossiere",
+    "type": "trappings",
+    "label": "Copie grossière d’œuvre d’art",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Peinture, statuette ou bijou contrefait, de 4 degrés d’échec ou plus en route : peu d’acheteurs s’y trompent. Elle ne se vend qu’à qui la croit d’origine.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.99"
+    },
+    "matiere": "organique"
+  },
+  {
     "id": "eprouvettes",
     "type": "trappings",
     "label": "Éprouvettes",

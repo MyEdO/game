@@ -111,6 +111,10 @@ const rendementSchema = nommerChamps(z.strictObject({ parDR: z.number().int().po
   parDR: { label: 'Par DR (%)' }, max: { label: 'Au plus (%)' },
 });
 
+const palierDEchecSchema = nommerChamps(z.strictObject({ aPartirDe: z.number().int().positive(), objet: ref('trapping') }), {
+  aPartirDe: { label: 'Degrés d’échec', hint: 'Cumulés par les Tests manqués, au moins' }, objet: { label: 'Objet achevé' },
+});
+
 const ouvrageFixeSchema = nommerChamps(z.strictObject({
   cote: z.literal('fixe'),
   dr: z.number().int().min(0).optional(),
@@ -120,6 +124,8 @@ const ouvrageFixeSchema = nommerChamps(z.strictObject({
   rendement: rendementSchema.optional(),
   surPlace: z.literal(true).optional(),
   donne: donDOuvrageSchema.optional(),
+  /** DSLF 041 l.99 */
+  degresDEchec: listeCle(palierDEchecSchema, 'aPartirDe', { min: { taille: 1, message: 'les degrés d’échec changent l’objet achevé à un palier au moins' } }).optional(),
   acheve: sceneFlowSchema.optional(),
   options: listeCle(groupeDOptionsSchema, 'id').optional(),
   equipe: equipeDOuvrageSchema.optional(),
@@ -127,6 +133,7 @@ const ouvrageFixeSchema = nommerChamps(z.strictObject({
 }).superRefine((o, ctx) => {
   const { donne, options } = o;
   refuserLAccesMuet(o, ctx, 'un ouvrage');
+  if (o.degresDEchec && (o.dr === undefined || !donne)) ctx.addIssue({ code: 'custom', path: ['degresDEchec'], message: 'les degrés d’échec se cumulent sur des DR à réunir (« dr »), et changent l’objet achevé (« donne »).' });
   if (o.dr === undefined && o.prealable) ctx.addIssue({ code: 'custom', path: ['prealable'], message: 'un Test préalable précède des DR à réunir (« dr »).' });
   options?.forEach((g, i) => g.valeurs.forEach((v, j) => {
     if (o.dr === undefined && (v.dr !== undefined || v.moitie)) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : un seul Test achève cet ouvrage, qui ne réunit aucun DR.` });
@@ -141,6 +148,7 @@ const ouvrageFixeSchema = nommerChamps(z.strictObject({
   rendement: { label: 'Rendement', hint: 'Unités en plus, par DR du Test qui l’achève' },
   surPlace: { label: 'Sur place', hint: 'Poursuivi dans la seule ville où il a commencé' },
   donne: { label: 'Objet achevé' },
+  degresDEchec: { label: 'Objet selon les échecs', hint: 'Celui du plus haut palier atteint, à la place de l’objet achevé' },
   acheve: { label: 'À l’achèvement', hint: 'Avant ce que jouent ses options' },
   options: { label: 'Options', hint: 'Leurs DR se comptent dans l’ordre des groupes' },
   equipe: { label: 'Équipe', hint: 'Présente : les autres héros du groupe le poursuivent aussi' },

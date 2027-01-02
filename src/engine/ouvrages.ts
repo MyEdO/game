@@ -14,6 +14,7 @@ import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
 import type { ActivityDef } from './activities';
 import { isTradable } from './disponibilite';
+import { maxBy } from './pick';
 import { shiftAvailability } from './qualities/craftEconomy';
 import { formatMoney, toBrass, toMoney } from './money';
 import { libelleDeDifficulte, type Combatant, type Difficulty, type ItemInstance, type ObjetOuvre, type OuvrageEnCours } from './types';
@@ -89,6 +90,13 @@ export function optionsPrises(o: OuvrageFixe, choix: Readonly<Record<string, rea
 /** Les options que retient l'ouvrage en cours `ouvrage` de travail `o`. */
 export const optionsRetenues = (o: OuvrageFixe, { options }: Pick<OuvrageEnCours, 'options'>): ValeurDOption[] =>
   (o.options ?? []).flatMap((g) => g.valeurs.filter((v) => options?.[g.id]?.includes(v.id)));
+
+/** L'objet que le travail `o` rend après `echecs` degrés d'échec : celui du plus haut palier atteint (`degresDEchec`), sinon le
+ *  sien. DSLF 041 l.99 */
+export const donSelonLesEchecs = ({ donne, degresDEchec = [] }: Pick<OuvrageFixe, 'donne' | 'degresDEchec'>, echecs: number): OuvrageFixe['donne'] => {
+  const palier = maxBy(degresDEchec.filter((p) => echecs >= p.aPartirDe), (p) => p.aPartirDe);
+  return palier && donne ? { ...donne, objet: palier.item.objet } : donne;
+};
 
 /** L'ouvrage se joue-t-il d'un seul Test, à réussir, plutôt qu'en DR à réunir ? VDM 21 l.42-58, l.113 */
 export const seJoueDUnTest = ({ cible, aPreparer }: Pick<OuvrageEnCours, 'cible' | 'aPreparer'>): boolean => aPreparer !== undefined || cible === 0;

@@ -190,6 +190,8 @@ export interface OuvrageEnCours {
   activite: string;
   fait: number;
   cible: number;
+  /** Les degrés d'échec de ses Tests manqués, d'un travail qui les compte (`ouvrage.degresDEchec`). DSLF 041 l.99 */
+  echecs?: number;
   /** `spec`, le Sort ou le Groupe qu'il portera ; `composant`, l'état des pièces versées et si l'une fut prise sur une
    *  dépouille (ZI 47 l.15-33, ZI 48 l.51) ; une invention y vit aussi, son Plan réussi : `aConstruire` jusqu'à
    *  l'engagement de sa Construction, `drDuPlan` les DR du Plan ajoutés à chacun de ses Tests (CRB 048 l.163-170) ;

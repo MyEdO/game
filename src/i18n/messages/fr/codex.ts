@@ -3314,6 +3314,8 @@ export const codex = {
   'codex.fiche.drDeLOuvrage': '{dr} DR à réunir',
   'codex.fiche.testPrealable': 'un Test {difficulte} à réussir, puis {suite}',
   'codex.fiche.rendement': 'Rendement',
+  'codex.fiche.degresDEchec': 'Selon les degrés d’échec',
+  'codex.fiche.objetDesEchecs': 'dès {n} : {objet}',
   'codex.fiche.rendementParDR': '+{parDR} % d’unités par DR, +{max} % au plus',
   'codex.fiche.unSeulTest': 'un seul Test, à réussir',
   'codex.fiche.drDeLOuvrageAuxOptions': '{dr} DR à réunir, plus ceux de ses options',

@@ -74,6 +74,7 @@ import {
 } from '../../engine/activities';
 import type { ComposantEssentiel, ActivityDef, VoieDActivite } from '../../engine/activities';
 import {
+  donSelonLesEchecs,
   drDeLaGamme,
   coteDeLOuvrage,
   coteDeLaPose,
@@ -403,7 +404,7 @@ export function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chan
   const prises = optionsRetenues(o, ouvrage);
   ecrireLOuvrage(h, ouvrage.uid, undefined);
   const flows = [o, ...prises].flatMap(({ acheve }) => acheve ?? []);
-  const don = prises.find((v) => v.donne)?.donne ?? o.donne;
+  const don = prises.find((v) => v.donne)?.donne ?? donSelonLesEchecs(o, ouvrage.echecs ?? 0);
   if (!don) return { lines: [{ sorte: 'etendu', test: 'activite', objet: dataLabel(def.label), cible: ouvrage.cible, cumul: ouvrage.cible }], flows };
   const { objet: modele } = don;
   const unites = don.unites === undefined ? undefined : unitesRendues(don.unites, o.rendement, sl);
@@ -433,10 +434,11 @@ export function seanceDeLOuvrage(get: Get, set: Set, pa: ActiviteJetee, h: Comba
   }
   const { total, done, echoue } = progresDeLEtape(pa.jet, ouvrage.fait, ouvrage.cible, cat);
   const voie = fixe?.equipe?.voie;
+  const juge: OuvrageEnCours = fixe?.degresDEchec ? { ...ouvrage, echecs: (ouvrage.echecs ?? 0) + Math.max(0, -pa.sl) } : ouvrage;
   const suivi: OuvrageEnCours = fixe?.equipe ? {
-    ...ouvrage, oeuvre: true, equipiers: [...new Set([...(ouvrage.equipiers ?? []), h.id])],
+    ...juge, oeuvre: true, equipiers: [...new Set([...(ouvrage.equipiers ?? []), h.id])],
     ...(voie && cleDuTeste({ skill: voie.skill }) === cleDuTeste(pa.teste) ? { specialiste: h.id } : {}),
-  } : ouvrage;
+  } : juge;
   if (!done) return { lines: [cumulerLOuvrage({ proprietaire, ouvrage: suivi }, total, echoue, cat)], flows: [] };
   if (fixe) return acheverLOuvrageFixe(get, { proprietaire, ouvrage: suivi }, def, fixe, pa.sl);
   if (ouvrage.pose) return { lines: poserLaQualite(get, set, { proprietaire, ouvrage }), flows: [] };
