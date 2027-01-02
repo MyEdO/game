@@ -156,8 +156,8 @@ export function achatsEnScene(s: Partie, id: string, objet?: string): AchatsEnSc
   };
 }
 
-/** Un membre qui veut une chose : sa bourse, ou celle de la bande, et ce qui y manque pour la payer (`dit`). */
-export interface QuiLaVeut extends Pick<MembreDeLaBande, 'id' | 'nom' | 'rang'> { bourse: Money; manque: boolean; dit: string }
+/** Un membre qui veut une chose : sa bourse, ou celle de la bande, et ce qui y manque pour la payer (`dit`) ; `servi` : c'est à lui que va la prime. */
+export interface QuiLaVeut extends Pick<MembreDeLaBande, 'id' | 'nom' | 'rang'> { bourse: Money; manque: boolean; dit: string; servi: boolean }
 export interface BesoinsEnScene {
   /** Ceux à qui il reste leur semaine au camp pour prendre le rang `niveau`. */
   prets: { id: string; nom: string; niveau: number; semaines: number }[];
@@ -191,7 +191,7 @@ export function besoinsEnScene(s: Partie, membres: readonly Pick<MembreDeLaBande
   const echoppe = surPlace && echoppesDuLieu(s).find((e) => e.id === vente.echoppe);
   const dansLaBande = bourseDeLaCompagnie(s, s.compagnieDuGroupe);
   const seuls = !!vise && !vente?.coffre && vise.qui.every((id) => refusDEquiperLHomme(s, corps.get(id)!));
-  const prime = seuls ? membres.flatMap(({ id, nom }) => (vise.qui.includes(id) ? primer(s, corps.get(id)!, vise.id, vise.ventes, (verse) => t(verse ? 'ecran.besoins.prime' : 'ecran.besoins.commander', { nom }), cat) ?? [] : []))[0] ?? null : null;
+  const [servi] = seuls ? membres.flatMap(({ id, nom }) => { const geste = vise.qui.includes(id) && primer(s, corps.get(id)!, vise.id, vise.ventes, (verse) => t(verse ? 'ecran.besoins.prime' : 'ecran.besoins.commander', { nom }), cat); return geste ? [{ id, geste }] : []; }) : [];
   return {
     prets: membres.flatMap(({ id, nom }) => { const c = corps.get(id); return c && pretPourSonRang(s, c) ? [{ id, nom, niveau: (c.careerLevel ?? 1) + 1, semaines: s.reglageDuTour?.depuisLeCamp ? SEMAINES_AU_CAMP : 0 }] : []; }),
     lieux,
@@ -200,10 +200,10 @@ export function besoinsEnScene(s: Partie, membres: readonly Pick<MembreDeLaBande
       qui: membres.filter((m) => vise.qui.includes(m.id)).map(({ id, nom, rang }) => {
         const c = corps.get(id)!, aLui = tientSaBourse({ ...s, catalogue: cat }, c), bourse = aLui ? bourseOf(c) : dansLaBande;
         const manque = vente ? manquePour(c, aLui, bourse, vente.prix, cat) : fromBrass(0), pauvre = toBrass(manque) > 0;
-        return { id, nom, rang, bourse, manque: pauvre, dit: pauvre ? t('ecran.besoins.manque', { somme: argentEnMots(manque) }) : t('ecran.besoins.peutPayer') };
+        return { id, nom, rang, bourse, manque: pauvre, dit: pauvre ? t('ecran.besoins.manque', { somme: argentEnMots(manque) }) : t('ecran.besoins.peutPayer'), servi: id === servi?.id };
       }),
       dit: vise.ventes.length === 0 ? t('ecran.achats.nullePart') : seuls ? t('ecran.besoins.seuls', { n: vise.qui.length }) : null,
-      aller: seuls ? prime : echoppe ? { nom: t('ecran.besoins.aller', { nom: echoppe.label }), refus: humanizeRefus(refusDeLaBoutique(s, echoppe.id), cat), jeu: { type: NOM_DE_VERBE.ouvrirLaBoutique, args: [echoppe.id] } }
+      aller: seuls ? servi?.geste ?? null : echoppe ? { nom: t('ecran.besoins.aller', { nom: echoppe.label }), refus: humanizeRefus(refusDeLaBoutique(s, echoppe.id), cat), jeu: { type: NOM_DE_VERBE.ouvrirLaBoutique, args: [echoppe.id] } }
         : vente ? { nom: t('ecran.besoins.surLaCarte'), refus: null, quartier: vente.lieu } : null,
     } : null,
   };

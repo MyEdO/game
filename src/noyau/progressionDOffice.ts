@@ -16,6 +16,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { ecrireActeur } from './monde/combatants';
 import { refuserGeste } from './refusVisible';
+import type { GestesDe } from './classesDesActions';
 
 /** Le membre `h` suit-il son plan d'office : son réglage (`Combatant.suitSonPlan`), sinon tout Homme de main (`Combatant.patron`). PUR. MyEdO/game#7875 */
 export const suitDOffice = (h: Pick<Combatant, 'suitSonPlan' | 'patron'>): boolean => h.suitSonPlan ?? h.patron !== undefined;
@@ -46,6 +47,17 @@ export function suivreLesPlansDOffice(get: Get, set: SetFn): void {
     if (progres.length) get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'plans-suivis', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), hommes: progres.length, progres } }, id);
   }
 }
+
+/** Les actions que `creerActionsDeLaProgression` joue. */
+export interface ActionsDeLaProgression {
+  /** Règle si un membre suit son plan d'office ou à la main (`noyau/progressionDOffice.ts`). MyEdO/game#7875 */
+  fixerLaProgression: (herosPlaceId: IdDeHerosPlace, dOffice: boolean) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  fixerLaProgression: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDeLaProgression>;
 
 export function creerActionsDeLaProgression(get: Get, set: SetFn) {
   return {

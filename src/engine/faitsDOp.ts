@@ -52,7 +52,7 @@ import { deitySkills, priestCult } from './canauxDeMagie';
 import { sortsAOublier } from './sortsDuPnj';
 import { deDuFacteur, etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue, tientLaJauge } from './jauges';
 import { deDuTableauDIvresse, tireLeTableau } from './drunkenness';
-import { type OpABord, estOpABord, estOpDAttaquesSubies, estOpDuMonde } from './famillesDOps';
+import { type OpABord, estOpABord, estOpDuMonde } from './famillesDOps';
 import { groupMatch, groupesDe } from './groups';
 import { brasPresents } from './localisationDuCoup';
 import { itemCapability } from './capabilities';
@@ -671,7 +671,7 @@ const champDuDeSuivant = (champ: string): string => `${champ}+`;
  *  (`DES_DUNE_OP`) ; les attaques subies se jouent hors d'elle. Un dé de l'op de `rang` qui se relance en demande un autre à
  *  chaque chute sur sa plus haute face (`des`). CRB 067 l.436 */
 function desDesFormules(o: GameOp, drs: DrsDuCtx & Pick<OpsCtx, 'des'> = {}, rang = 0): DeDeclare[] {
-  if (o.op === 'fall' || estOpDAttaquesSubies(o)) return [];
+  if (o.op === 'fall' || o.op === 'attaquesSubies') return [];
   const des: DeDeclare[] = [];
   const enPlus = o.op === 'money' ? slBonus(drs, o.diceParDR) : 0; // VDM 33 l.274
   visiterLesDes(o, (champ, ecrit) => {
@@ -767,7 +767,7 @@ export function demandesDeDes(ops: readonly GameOp[], target: Combatant, ctx: Op
 /** Une formule de l'op `o` porte-t-elle un dé, au DR ou non ? */
 function porteUnDe(o: GameOp): boolean {
   let vu = false;
-  if (o.op !== 'fall' && !estOpDAttaquesSubies(o)) visiterLesDes(o, () => { vu = true; });
+  if (o.op !== 'fall' && o.op !== 'attaquesSubies') visiterLesDes(o, () => { vu = true; });
   return vu;
 }
 

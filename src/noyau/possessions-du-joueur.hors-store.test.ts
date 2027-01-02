@@ -6,12 +6,12 @@
  * ce que personne ne possède est au siège du monde (`siegeDe`). Solo : tout passe.
  */
 import { activiteOuverte } from './interlude.testkit';
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect } from 'vitest';
 import { creerPartie, type EntreesDeLaPartie, type EtatDeJeu, type Intention } from './index';
 import { initialNet, type Jeu, type NetState } from './etat';
-import { ACTIONS_INVITEES, type ActionDeClasse } from './classesDesActions';
+import type { ActionDeClasse } from './classesDesActions';
 import { refusDeLIntention, refusDuSiege } from './intentionsDeSiege';
-import { intentAllowedFor, refusDeDecisionDeGroupe, ROUTES } from './netOwnership';
+import { intentAllowedFor, refusDeDecisionDeGroupe, routeDe } from './netOwnership';
 import { siegeDe } from './sieges';
 import { resoutLaRangeeIci } from './piloteDeCascade';
 import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
@@ -24,6 +24,10 @@ import { testScene } from '../scenes/scene.testkit';
 import type { Possession } from '../engine/possession';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { poserLesTables } from './tablesPosees';
+import { tablesDuJeu } from './tablesDuJeu';
+
+beforeEach(() => poserLesTables(tablesDuJeu()));
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 const NOMS = { 0: 'Hôte', 1: 'Meneuse', 2: 'Joueur' };
@@ -75,8 +79,8 @@ const REGIMES: readonly (readonly [string, Partial<NetState>])[] = [
 describe('#5287 — chaque verbe de ce que possède un héros, au siège de son propriétaire', () => {
   it('chaque verbe de l’inventaire est de classe `invité` et routé (jamais au repli universel)', () => {
     for (const verbe of VERBES) {
-      expect(ACTIONS_INVITEES, verbe).toContain(verbe);
-      expect(ROUTES.has(verbe), `${verbe} : sans route`).toBe(true);
+      expect(tablesDuJeu().gestes[verbe].classe, verbe).toBe('invité');
+      expect(routeDe(verbe), `${verbe} : sans route`).toBeDefined();
     }
   });
 

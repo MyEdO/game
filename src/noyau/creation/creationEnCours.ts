@@ -62,7 +62,7 @@ import type { Jeu } from '../etat';
 import type { IdDeCompagnie } from '../designations';
 import { compagnieParId } from '../compagnies';
 import type { Get, Set, SetDesClesReservees } from '../flowTypes';
-import type { ActionsDuNoyau } from '../actionsDuNoyau';
+import type { ActionsDuNoyau, HorsDesignation } from '../actionsDuNoyau';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from '../machinerieDuNoyau';
 import type { CorpsDesChoix } from '../choixDesFenetres';
 import type { ValidationsDeFenetre } from '../validationDeFenetre';
@@ -102,6 +102,7 @@ import { CHAR_KEYS, CHAR_LABELS } from '../../engine/types';
 import { rangeeDuSigneAuJet, tableDesEspecesTirables, variantesDuSigneAuJet } from '../../engine/creation';
 import { banqueDeNoms } from '../../engine/names';
 import type { PlayerText } from '../../i18n/playerText';
+import type { GestesDe } from '../classesDesActions';
 
 /** La création en cours : son brouillon, son porteur (l'id stable du brouillon dans la suite de la partie,
  *  `porteurDuBrouillon`, que `net.ownership` attribue au siège qui crée) et l'entrée où l'engagement le fait entrer
@@ -161,6 +162,20 @@ function poserLaCreation(get: Get, set: Set, pose: { creation: CreationEnCours; 
   if (pose) ownership[pose.creation.porteur] = pose.siege;
   set({ creation: pose?.creation ?? null, net: { ...net, ownership } });
 }
+
+/** Les actions que `creerActionsDeLaCreation` joue. */
+export interface ActionsDeLaCreation {
+  /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le brouillon `depart`, sinon sur le prochain de la partie, au
+   *  siège qui décide, à engager par `entree` (`intentionDEngagement`), ou hors du groupe ; refusée et dite quand une autre
+   *  est en cours, que l'entrée ou l'édition de `depart` se refuse (`refusDOuvrirLaCreation`). Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
+   *  `fenetreFermer`). */
+  ouvrirLaCreation: (entree: EntreeDeLEngagement, depart?: HorsDesignation<CreatorDraft>) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLaCreation: { classe: 'invité', qui: 'toujours' },
+} as const satisfies GestesDe<ActionsDeLaCreation>;
 
 /** L'ouverture de la création en cours sur le brouillon `depart`, sinon sur le prochain de la partie, au porteur du
  *  prochain rang (`tirerUnBrouillon`), à engager par `entree`, à ce qu'admet son origine (`admisParLOrigine`), à destination

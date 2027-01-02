@@ -15,7 +15,7 @@ import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert }
 import { ouvrirLeCombat } from './ecranDeCombat';
 import type { Visite } from './immersion';
 import { NOM_DU_FIL_DE_VISITE, servirLaVisite, visiteEnFond } from './filDeVisite';
-import { campagneAReprendre } from './enLigne/garde';
+import { campagneAReprendre, enLigneDe } from './enLigne/garde';
 import { partieEnLigne } from './enLigne';
 import type { ReseauDeLaPage } from './enLigne/etat';
 import { oublierLeTutoriel } from './guide';
@@ -23,7 +23,14 @@ import { projeterLeFilm } from './film';
 import { joueurDeCampagne } from './joueurDeCampagne';
 import type { MondeGarde } from '../../src/hote/coop/protocol';
 import { portsDeLaPage } from '../../src/hote/coop/page';
-import { AUTO_SLOT, avisDeRemplacement, ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import {
+  AUTO_SLOT,
+  avisDeRemplacement,
+  ecrireLaSauvegarde,
+  lireLaSauvegarde,
+  mettreAuFormatCourant,
+  type JeuQuiRelitSesSauvegardes,
+} from '../../src/hote/sauvegardes';
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglagesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
@@ -419,7 +426,9 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     ouvrir: visiter,
   } : undefined, roster && stockage ? { stockage, jeu: roster } : undefined,
   typeof Worker === 'undefined' ? undefined : bataillesEnFond(() => filDeFond(adresse), Math.max(1, Math.min(FILS_DE_FOND, navigator.hardwareConcurrency - 1))));
-  titrer();
+  const misesAuFormat = [joueur, duGroupe.jeu, enLigneDe(duGroupe.jeu)].flatMap((jeu) => mettreAuFormatCourant(stockage, jeu) ?? []);
+  if (misesAuFormat.length) void Promise.allSettled(misesAuFormat).then(titrer);
+  else titrer();
   page.addEventListener('click', (e) => {
     const cible = e.target as Element;
     if (cible.closest('[data-remplacer]')) return mener(null);

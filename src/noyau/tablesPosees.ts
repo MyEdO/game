@@ -147,6 +147,8 @@ import type * as chargeDeChoc from './combat/chargeDeChoc';
 import type * as contactDuSort from './contactDuSort';
 import type * as creationEnCours from './creation/creationEnCours';
 import type { JetDeTest } from '../engine/tests';
+import type { ActionsDuNoyau } from './actionsDuNoyau';
+import type { GestesDe } from './classesDesActions';
 
 /** La fonction qui JOUE un verbe de clôture (#1508). */
 export type ClotureApplier<K extends Cloture['verbe']> = (get: Get, set: Set, c: Extract<Cloture, { verbe: K }>) => void;
@@ -388,6 +390,8 @@ export interface TablesDuJeu {
   /** Protocole de reprise d'un péril d'auteur interrompant, par id. */
   readonly interruptionsDePeril: Readonly<Record<string, PerilInterruptHandler>>;
   readonly generateursDEtal: { readonly [K in CibleDEtal]: EntreeDEtal<K> };
+  /** Chaque action manuscrite : sa classe coop, le siège qui la joue et ce qu'elle touche (`gestes` de son module). */
+  readonly gestes: GestesDe<ActionsDuNoyau>;
 }
 
 /** La part des tables qu'un module déclare. */

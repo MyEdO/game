@@ -244,7 +244,7 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
     expect(payerLePrix(banc.getState, banc.setState, prix, { libelle: fixtureText('essai') })).toBeNull();
     expect([boisIci(banc), boisAilleurs()]).toEqual([100, 5]);
 
-    jouerAuLoin({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'echangerDuRavitaillement', n: 1 }, { op: 'bloquerLePort' }] } });
+    jouerAuLoin({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'echangerDuRavitaillement', n: 1 }, { op: 'peserSurLeLieu', etatDuLieu: 'blocus' }] } });
     expect([banc.getState().ravitaillementEchange, Object.keys(banc.getState().blocus)]).toEqual([{ [AILLEURS]: 1 }, [AILLEURS]]);
   });
 

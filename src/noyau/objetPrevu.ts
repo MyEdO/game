@@ -35,6 +35,8 @@ import { prixDAchat } from './etalDuMarchand';
 import { ecrireActeur } from './monde/combatants';
 import { refuserGeste } from './refusVisible';
 import { refusHorsDEtatDAgir } from './refusDuTour';
+import type { IdDArticle, IdDeMembre } from './designations';
+import type { GestesDe } from './classesDesActions';
 
 /** Le Talent de `hero` qui porte `objetPrevu`, sa borne, et la Chance que coûte son prochain usage : 0 tant que la séance
  *  lui en laisse, `null` quand il n'en a plus. */
@@ -128,6 +130,17 @@ function prendreDansSesPoches(get: Get, set: Set, membreId: string, trappingId: 
     { sorte: 'usageDeSeance', nom: nomDe(hero), source: { category: 'talents', ...de } }, ...dits,
   ]);
 }
+
+/** Les actions que `creerActionsDeLObjetPrevu` joue. */
+export interface ActionsDeLObjetPrevu {
+  /** Tire de ses poches un objet prévu, payé sur sa bourse, sous un Talent (`objetPrevu`). LDB 10 ; CRB 021 l.740 */
+  prendreDansSesPoches: (membreId: IdDeMembre, trappingId: IdDArticle) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  prendreDansSesPoches: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDeLObjetPrevu>;
 
 export function creerActionsDeLObjetPrevu(get: Get, set: Set) {
   return { prendreDansSesPoches: (membreId, trappingId) => prendreDansSesPoches(get, set, membreId, trappingId) } satisfies FabriqueDuNoyau;

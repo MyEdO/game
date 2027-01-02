@@ -31,7 +31,7 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   reste (ex. `saboteurDR` remis à 0 quand un sabotage est levé, sans toucher la coque).
 - `leaveVessel` — ÔTE le navire au groupe, équipage débarqué : `perdu` (brûlé, vendu) avec sa cale, ou `a-quai`, au registre
   des possessions, d'où il se réarme.
-- `ops` sur `on: 'navire'` — les ops de NAVIRE (`shipCritical`…, `OPS_DU_NAVIRE`,
+- `ops` sur `on: 'navire'` — les ops de NAVIRE (`shipCritical`…, `FAMILLES_DU_NAVIRE`,
   `src/engine/famillesDOps.ts`), l'op `jauge` d'une jauge dont le `porteur` est `navire` et les ops de coque (`wounds`) sur le navire de campagne (`src/noyau/navireOps.ts`).
   L'Humeur de Manann d'une campagne se décale par `{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id } }`,
   un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme ; celui du Moral

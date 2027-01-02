@@ -11,10 +11,10 @@ const valeur = (id: string, libelle: string, o: Partial<Bouton> = {}): Bouton =>
 const choix = (id: string, libelle: string, valeurs: Bouton[], page?: Entite, type: 'choix' | 'liste' = 'choix'): Choix => ({ type, id, ton: 'neutre', libelle, focus: false, refus: null, valeurs, ...(page ? { page } : {}) } as Choix);
 const ETAPES = ['species', 'career', 'chars', 'skills.career'];
 /** Les zones de la création ouverte à l'étape `ouverte`, son corps `corps`, celles d'après fermées, la suivante refusée de `refus`. */
-const lire = (ouverte: string, corps: Element[], v: { regarde?: string; refus?: string | null; seule?: true } = {}): HTMLElement => {
-  const rang = ETAPES.indexOf(ouverte);
+const lire = (ouverte: string, corps: Element[], v: { regarde?: string; refus?: string | null; seule?: true; etapes?: readonly string[] } = {}): HTMLElement => {
+  const etapes = v.etapes ?? ETAPES, rang = etapes.indexOf(ouverte);
   const zones: VueDeLaCreation['zones'] = {
-    'creation.titre': [{ ...ligne('page', 'titre'), etapes: ETAPES.map((e, k) => valeur(e, `Page ${e}`, { presse: k === rang, refus: k > rang ? 'Choisissez d’abord.' : null })) }],
+    'creation.titre': [{ ...ligne('page', 'titre'), etapes: etapes.map((e, k) => valeur(e, `Page ${e}`, { presse: k === rang, refus: k > rang ? 'Choisissez d’abord.' : null })) }],
     'creation.corps': corps,
     'creation.gestes': [...(rang ? [valeur('precedente', 'Précédent')] : []), valeur('suivante', 'Suivant', { refus: v.refus ?? null })],
     'groupe.gestes': [{ ...valeur('creation', 'Nouveau héros'), page: entite('preview', 'Skrik', [puce('px', 'PX', '70'), puce('carriere', 'Carrière', 'Voleur'), entite('acquis/species', 'Race', [puce('valeur', 'Skavens', null), puce('gain/px', 'PX', '+20 PX')]), puce('carac/CC', 'CC', '41')]) }],
@@ -94,6 +94,13 @@ describe('la création en scène (MyEdO/game#7875)', () => {
     const arts = [...seule.querySelectorAll<HTMLElement>('.gs-a-choisir button')];
     expect([textes(seule, 'h1'), arts.length, arts[2].dataset.jeu]).toEqual([['Artiste'], 6, JSON.stringify(geste('t/2'))]);
     expect(parts(seule)[1].textContent, 'rien de pris, rien de dit').not.toContain('Art 0');
+  });
+
+  it('le premier choix qui manque s’amène en vue, celui qui s’ouvre à sa page comme les autres', () => {
+    const pris = choix('tire/0', 'Talent', [valeur('tire/0/0', 'Artiste', { icone: 'talent/x', presse: true })]);
+    const aFaire = (n: number, o: Partial<Choix> = {}) => ({ ...choix('utilisation/0', 'Artiste', Array.from({ length: n }, (_, k) => valeur(`utilisation/0/${k}`, `Art ${k}`))), ...o });
+    const amene = (corps: Element[]) => textes(lire('skills.talents', corps, { refus: 'Choisissez la spécialité.', etapes: [...ETAPES, 'skills.talents'] }), '.gs-a-completer');
+    expect([amene([pris, aFaire(3)]), amene([pris, aFaire(20, { icone: 'talent/x' })]), amene([pris])]).toEqual([[expect.stringContaining('Art 0')], [expect.stringContaining('Artiste')], []]);
   });
 
   it('à la dernière étape, le personnage entier se lit à gauche, ce qu’il a appris au milieu', () => {

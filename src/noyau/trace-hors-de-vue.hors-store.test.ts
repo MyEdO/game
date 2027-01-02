@@ -193,7 +193,7 @@ describe('sourceName de la psychologie — la Peur surmontée nomme sa source pa
 
   it('hors de vue : « Quelqu’un »', () => {
     const { lignes, nom } = ligneDeLaPeur('cache');
-    expect(lignes.some((l) => l.includes(INCONNU)), lignes.join('\n')).toBe(true);
+    expect(lignes.some((l) => l.includes(`(${INCONNU.toLowerCase()})`)), lignes.join('\n')).toBe(true);
     expect(lignes.some((l) => l.includes(nom)), lignes.join('\n')).toBe(false);
   });
 

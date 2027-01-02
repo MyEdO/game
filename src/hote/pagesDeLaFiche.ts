@@ -72,7 +72,6 @@ import {
   paDeLaPiece,
   jusquAuxPenitences,
   isPrayerFamily,
-  iconeDuRenvoi,
 } from '../noyau/index';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
@@ -83,7 +82,7 @@ import { NOM_DE_VERBE } from './verbes.generated';
 import { apercuDuRenvoyable, faitsDuSort, terme } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
 import { enPhrase, elision, listeEt, t, type MsgKey } from '../i18n';
-import { faitDit, type Fait } from './faits';
+import { faitDit } from './faits';
 import { valeurOuTiret } from '../lib/valeurOuTiret';
 import {
   avecCout,
@@ -110,6 +109,7 @@ import {
   augmentationsEcrites,
   boutonDeFiche,
   boutonDuRenvoi,
+  faitsDuScore,
   ICONE_DE_LOCALISATION,
   ICONE_DE_REGLE,
   ICONE_DE_SORT,
@@ -207,11 +207,11 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
   };
   /** Le geste qui désigne, sans achat, pour l'emplacement à choix `o` ce que le héros a déjà. */
   const designer = (o: { entry: string; geste: GesteFermable['geste'] } | undefined) => (o ? [boutonDeGeste('designer', t('ecran.progression.designer', { emplacement: o.entry }), o.geste, null)] : []);
-  const competence = (id: string, r: Renvoyable, k: CharKey, avances: number, valeur: number | null, offre: Offre | undefined, emplacement?: Parameters<typeof designer>[0], nouvelle?: RefDesignee): Puce => {
+  const competence = (id: string, r: Renvoyable, k: CharKey, avances: number, valeur: number | null, offre: Offre | undefined, emplacement?: Parameters<typeof designer>[0], nouvelle?: RefDesignee, modificateurs: FicheDuPorteur['competences'][number]['modificateurs'] = []): Puce => {
     const achat = offre && achatSurLaLigne(t('ecran.progression.pas', { pas }), offre, cat);
     const c = carac.get(k)!;
     const aug = augmentationsEcrites(avances, pas);
-    const faits: Fait[] = [{ nom: c.libelle, valeur: valeurOuTiret(c.valeur), icone: iconeDuRenvoi({ categorie: 'characteristics', id: k }, cat) }, faitDit('ecran.progression.augmentations', aug ?? '0'), ...(valeur === null ? [] : [faitDit('ecran.statbloc.test', String(valeur))])];
+    const faits = faitsDuScore(f, { caracteristique: k, modificateurs, valeur }, faitDit('ecran.progression.augmentations', aug ?? '0'), cat);
     const nommee = terme(puce(id, r.libelle, valeur === null ? null : String(valeur), t('ecran.fiche.competence', { carac: c.abrege, base: valeurOuTiret(c.valeur), avances })), r, cat);
     return {
       ...ouvrir({ ...nommee, apercu: apercuDuRenvoyable(r, cat, null, faits) }, () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, {
@@ -257,7 +257,7 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
     mutations: entrees('mutation', f.mutations, ICONE_DE_REGLE),
     competences: [
       ...f.competences
-        .map((c, i) => competence(`competence/${competences[i]}`, c, c.caracteristique, c.avances, c.valeur, achats?.competences.get(competences[i]), achats?.designations.competences.get(competences[i])))
+        .map((c, i) => competence(`competence/${competences[i]}`, c, c.caracteristique, c.avances, c.valeur, achats?.competences.get(competences[i]), achats?.designations.competences.get(competences[i]), undefined, c.modificateurs))
         .sort((a, b) => parLibelle(a.libelle, b.libelle)),
       ...aApprendre(aPresenter('skills', [...achats?.competences ?? []].flatMap(([cle, o]) => (competences.includes(cle) ? [] : [{ ...o, cle }])))
         .map(({ cle, ...o }) => competence(`competence/${cle}`, renvoyable('skills', o.ref.id, o.label, cat), o.caracteristique, o.points, null, o, undefined, o.ref))),

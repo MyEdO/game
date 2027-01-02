@@ -14,8 +14,6 @@ import {
   fenetreDuRegistre,
   modalOwnerOf,
   horsModalByPending,
-  sortieDeLaFenetre,
-  validationDeLaFenetre,
   type GesteDeFenetreDeclare,
   type HorsModalDef,
   type QuiValideLaFenetre,
@@ -37,10 +35,10 @@ import {
   joueursDeLaRencontre,
   siegeDe,
   siegeDuCombattant,
+  idArg,
 } from './sieges';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
-import { roundOuvertAuxSoins } from './sortieDeLEtat';
-import { premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
+import { premiereCompagnieTenante } from './compagnies';
 import { targetingHolder } from './targetingHolder';
 import { CADENCE_DEFAULT, cadence, type Cadence } from '../engine/cadence';
 import { desFixes } from '../engine/fixedDie';
@@ -52,10 +50,10 @@ import {
   fluxAccepte,
   rangeeFacultative,
   type FlowVerbs,
-  type NomDeVerbeDeJet,
   type RollVerb,
 } from './flowVerbs';
-import { ACTIONS_DU_MONDE, type ActionDeClasse } from './classesDesActions';
+import type { DeclarationDeGeste, LectureDesSujets, RegleDeSiege, SiegeDuGeste, SujetsDuGeste } from './classesDesActions';
+import { tablesPosees } from './tablesPosees';
 import { declarationDuReglage, estFluxRegle } from './reglagesDuJet';
 import { declarationDuChoix } from './choixDesFenetres';
 import { estAuMonde, WORLD_STEP_OWNER } from './pendings/cascade';
@@ -189,7 +187,7 @@ export function ownsLocal(state: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagn
  * hors combat (`cliquerLaCase`), les verbes de la classe `monde` et les gestes de fenêtre que leur registre déclare au
  * monde, au siège du monde (`worldSeat`, #4530, #4813). Ce siège est ce que `seatOwns` rend sur le sentinel MONDE
  * (`WORLD_STEP_OWNER`) : le prédicat y délègue, au siège qui agit (`withActingSeat`) comme au siège local, et l'offre, le
- * refus local (`refusDeLIntention`) et l'intention routée (`ROUTE_DU_MONDE`) répondent par la même table de vérité.
+ * refus local (`refusDeLIntention`) et l'intention routée (`routeDe`) répondent par la même table de vérité.
  * SOLO : toujours vrai.
  */
 export function ownsGroupDecision(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>): boolean {
@@ -396,73 +394,39 @@ export function seatSlotsRemaining(s: Pick<Jeu, 'net' | 'party' | 'tailleDuGroup
  * (`repliUniversel`). `false` n'est donc JAMAIS relu comme une abstention.
  */
 export interface Route {
-  rule: (s: Jeu, seat: number, args: unknown[]) => boolean | null;
+  rule: RegleDeSiege;
   /** Les ids que le geste touche (héros, objet porté, possession, compagnie de destination), que la tenue par l'IA
    *  refuse à tout siège (`compagnieTenueDeLIntention`) ; `null` : le geste ne touche aucun héros, objet, possession ni
    *  compagnie. MyEdO/game#5214 */
-  sujets: ((s: Jeu, args: unknown[]) => readonly (string | undefined)[]) | null;
+  sujets: LectureDesSujets | null;
 }
 
-/** L'entrée d'une route, par nom de verbe (#3371 §3.5) : un verbe que l'invité joue. */
-type EntreeDeRoute = readonly [ActionDeClasse<'invité' | 'monde'> | NomDeVerbeDeJet, Route];
-
-/**
- * Assemble la table des routes en FAIL-FAST : une clé fournie deux fois lève un litige NOMINATIF au
- * chargement du module, jamais un écrasement silencieux. Les routes manuscrites et la famille dérivée des verbes de jet
- * sont disjointes aujourd'hui (`intent-routes.test.ts`) ; ce garde-fou verrouille
- * l'invariant — sans lui, un verbe qui migrerait d'une famille à l'autre changerait de route sans
- * qu'aucun test ne le voie.
- */
-export function buildRoutes(...groupes: readonly (readonly EntreeDeRoute[])[]): ReadonlyMap<string, Route> {
-  const out = new Map<string, Route>();
-  for (const groupe of groupes) {
-    for (const [action, route] of groupe) {
-      if (out.has(action)) throw new Error(`netOwnership.ROUTES : route dupliquée pour l'intent « ${action} »`);
-      out.set(action, route);
-    }
-  }
-  return out;
+/** La route du siège nommé d'un geste `invité` (`SiegeDuGeste`) ; `main` n'en a pas : le repli universel. */
+const ROUTES_DES_SIEGES: Readonly<Record<Exclude<SiegeDuGeste, 'main'>, Route>> = {
+  toujours: { rule: () => true, sujets: null },
+  arg0: { rule: (s, seat, args) => seatOwns(s, seat, idArg(args[0])), sujets: (_s, args) => [idArg(args[0])] },
+  herosArg1: { rule: (s, seat, args) => seatOwns(s, seat, idArg(args[1])), sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] },
+  compagnieArg0: {
+    rule: (s, seat, [c]) => {
+      const compagnie = idArg(c);
+      return compagnie !== undefined && seat === siegeDeLaCompagnie(s, compagnie);
+    },
+    sujets: (_s, [c]) => [idArg(c)],
+  },
+  porteurDeLObjet: parQui(porteurDeLObjet),
+  utilisateurDeLObjet: parQui(utilisateurDeLObjet),
+};
+/** Le siège de celui que `qui` lit de l'objet du 1ᵉʳ argument ; personne, sans lui. */
+function parQui(qui: (s: Jeu, uid: string) => string | undefined): Route {
+  const lu = (s: Jeu, [uid]: readonly unknown[]): string | undefined => (typeof uid === 'string' && uid ? qui(s, uid) : undefined);
+  return {
+    rule: (s, seat, args) => {
+      const id = lu(s, args);
+      return !!id && seatOwns(s, seat, id);
+    },
+    sujets: (s, args) => [lu(s, args)],
+  };
 }
-
-const idArg = (a: unknown): string | undefined => (typeof a === 'string' ? a : undefined);
-
-/** Aucune possession en jeu, tout siège agit en tout temps : le geste marque le SIEN (siège lu au
- *  transport, `decidingSeat`, jamais dans les arguments) ou annote un état de GROUPE sans porteur ni
- *  effet de règle (épingle du carnet, #670). */
-const TOUJOURS: Route = { rule: () => true, sujets: null };
-/** La décision de groupe, au siège du monde (`worldSeat`) : la route de la classe `monde` et des gestes que leur
- *  déclaration donne au monde. Elle dit QUI ; QUAND (combat, lieu, option) est au corps du geste. */
-const ROUTE_DU_MONDE: Route = { rule: (s, seat) => seat === worldSeat(s), sujets: null };
-/** Possession du combattant désigné par le 1ᵉʳ argument. */
-const PAR_ARG0: Route = { rule: (s, seat, args) => seatOwns(s, seat, idArg(args[0])), sujets: (_s, args) => [idArg(args[0])] };
-/** Le siège qui tient la compagnie du 1ᵉʳ argument (`siegeDeLaCompagnie`), la compagnie en sujet. */
-const PAR_LA_COMPAGNIE_ARG0: Route = {
-  rule: (s, seat, [c]) => {
-    const compagnie = idArg(c);
-    return compagnie !== undefined && seat === siegeDeLaCompagnie(s, compagnie);
-  },
-  sujets: (_s, [c]) => [idArg(c)],
-};
-/** Le siège qui tient le héros du 2ᵉ argument (`seatOwns`), sa compagnie (1ᵉʳ argument) et lui en sujets. */
-const PAR_LE_HEROS_ARG1: Route = { rule: (s, seat, args) => seatOwns(s, seat, idArg(args[1])), sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] };
-/** Le geste de composition sur le héros du 1ᵉʳ argument, tranché par son corps (`TOUJOURS`). */
-const COMPOSITION_PAR_ARG0: Route = { ...TOUJOURS, sujets: PAR_ARG0.sujets };
-/** Le porteur de l'objet désigné par le 1ᵉʳ argument, lu dans l'état (`porteurDeLObjet`). */
-const porteurDeLArg0 = (s: Jeu, args: unknown[]): string | undefined => {
-  const uid = idArg(args[0]);
-  return uid ? porteurDeLObjet(s, uid) : undefined;
-};
-/** Possession du porteur de l'objet désigné par le 1ᵉʳ argument ; objet sans porteur → personne. */
-const parQui = (quiDeLArg0: typeof porteurDeLArg0): Route => ({
-  rule: (s, seat, args) => {
-    const qui = quiDeLArg0(s, args);
-    return !!qui && seatOwns(s, seat, qui);
-  },
-  sujets: (s, args) => [quiDeLArg0(s, args)],
-});
-const PAR_PORTEUR_DE_L_OBJET = parQui(porteurDeLArg0);
-/** Possession de qui se sert de l'objet désigné par le 1ᵉʳ argument (`utilisateurDeLObjet`). */
-const PAR_UTILISATEUR_DE_L_OBJET = parQui((s, args) => { const uid = idArg(args[0]); return uid ? utilisateurDeLObjet(s, uid) : undefined; });
 
 /**
  * CLIC DE CARTE pendant un ciblage détenu par une fenêtre HORS registre de modales (#1016) — c'est
@@ -475,15 +439,12 @@ const PAR_UTILISATEUR_DE_L_OBJET = parQui((s, args) => { const uid = idArg(args[
  * appartient au PORTEUR de ce pending : l'attaquant du balayage / de la 2ᵉ frappe, l'artilleur du
  * pilonnage indirect. Aucun pending détenteur → `null` : le clic universel garde ses règles (repli).
  */
-const CLIC_CARTE: Route = {
-  rule: (s, seat) => {
-    const held = targetingHolder(s);
-    const def = held ? HORS_MODAL_BY_PENDING[held] : undefined;
-    if (!def) return null;
-    const owner = def.owner(s);
-    return estATousLesSieges(owner) || seatOwns(s, seat, owner); // `undefined` → le siège du monde (`siegeDe`)
-  },
-  sujets: null,
+const siegeDuClicDeCarte: RegleDeSiege = (s, seat) => {
+  const held = targetingHolder(s);
+  const def = held ? HORS_MODAL_BY_PENDING[held] : undefined;
+  if (!def) return null;
+  const owner = def.owner(s);
+  return estATousLesSieges(owner) || seatOwns(s, seat, owner); // `undefined` → le siège du monde (`siegeDe`)
 };
 
 /**
@@ -493,18 +454,13 @@ const CLIC_CARTE: Route = {
  * pause de début de Round n'a AUCUN combattant actif (`turn: -1`) et le repli universel rendait le siège du monde :
  * le clic de l'invité tireur était refusé. Hors visée armée : la route du clic de carte, inchangée.
  */
-const CLIC_ENTITE: Route = {
-  rule: (s, seat, args) => (s.preemptAiming ? seatOwns(s, seat, s.preemptAiming) : CLIC_CARTE.rule(s, seat, args)),
-  sujets: null,
-};
+const siegeDuClicDEntite: RegleDeSiege = (s, seat, args) => (s.preemptAiming ? seatOwns(s, seat, s.preemptAiming) : siegeDuClicDeCarte(s, seat, args));
 
 /** LE CLIC DU CHAMP (`cliquerLaCase(pt, entite?)`), par ce qu'il désigne : hors combat, la marche du groupe est une
- *  décision de GROUPE (#669), au siège du monde (`worldSeat`) ; en combat, un combattant désigné prend `CLIC_ENTITE`,
- *  une case libre `CLIC_CARTE`. */
-const CLIC_DU_CHAMP: Route = {
-  rule: (s, seat, args) => (!s.battle ? ROUTE_DU_MONDE.rule(s, seat, args) : args[1] ? CLIC_ENTITE.rule(s, seat, args) : CLIC_CARTE.rule(s, seat, args)),
-  sujets: null,
-};
+ *  décision de GROUPE (#669), au siège du monde (`worldSeat`) ; en combat, un combattant désigné prend `siegeDuClicDEntite`,
+ *  une case libre `siegeDuClicDeCarte`. */
+export const siegeDuClicDuChamp: RegleDeSiege = (s, seat, args) =>
+  (!s.battle ? seat === worldSeat(s) : args[1] ? siegeDuClicDEntite(s, seat, args) : siegeDuClicDeCarte(s, seat, args));
 
 /**
  * Dépense (`depenseDuPorteur`) sur une étape de CASCADE : `pid` est l'id de l'ÉTAPE, pas un
@@ -523,7 +479,7 @@ const acteurDEtape = (s: Jeu, seat: number, pid: string | undefined): boolean =>
 const depenseDuPorteur = (verbe: RollVerb): boolean => verbe !== 'lancer' && !estVerbeDeFenetre(verbe);
 
 /** La rangée (`pid`) d'un geste de jet : son dernier argument (`VerbesDeJet` : après le dé posé de `jetImposerLeResultat`, l'issue de `jetDeciderLIssue`). */
-const rangeeDuGeste = (verbe: RollVerb, args: unknown[]): string | undefined => idArg(args[verbe === 'imposerLeResultat' || verbe === 'deciderLIssue' ? 2 : 1]);
+const rangeeDuGeste = (verbe: RollVerb, args: readonly unknown[]): string | undefined => idArg(args[verbe === 'imposerLeResultat' || verbe === 'deciderLIssue' ? 2 : 1]);
 
 /**
  * Possession d'un geste de jet `verbe`, d'après le flux qu'il vise (1ᵉʳ argument) — un flux qui ne l'accepte pas :
@@ -571,7 +527,7 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
 /**
  * Possession du réglage d'un jet (`jetRegler(flux, reglage, valeur, pid?)`), d'après sa déclaration (`REGLAGES_DU_JET`)
  * — un réglage que son flux ne déclare pas : personne.
- *  - le réglage du monde (`qui`, l'abandon de la séquence) : le siège du monde (`ROUTE_DU_MONDE`) ;
+ *  - le réglage du monde (`qui`, l'abandon de la séquence) : le siège du monde (`worldSeat`) ;
  *  - le réglage que le siège d'un autre combattant joue (`porteurDeLaValeur` : l'objet engagé dans un soin, LDB 74 l.41 ; LDB 67 l.13) : ce
  *    combattant ;
  *  - un réglage de rangée (l'arme d'enfoncement, EDO 80 l.15) : le combattant de la rangée (`pid`) ; la
@@ -581,12 +537,11 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
  *  - un réglage de fenêtre (le virage d'une manœuvre navale) : le repli universel (le owner de sa
  *    modale).
  */
-const ROUTE_DU_REGLAGE: Route = {
-  rule: (s, seat, args) => {
+export const siegeDuReglage: RegleDeSiege = (s, seat, args) => {
     const [flux, reglage, valeur, pid] = args;
     const declaration = declarationDuReglage(flux, reglage);
     if (!declaration || !estFluxRegle(flux)) return false;
-    if (declaration.qui === 'monde') return ROUTE_DU_MONDE.rule(s, seat, args);
+    if (declaration.qui === 'monde') return seat === worldSeat(s);
     if (declaration.porteurDeLaValeur) return seatInfluences(s, seat, declaration.porteurDeLaValeur(s, valeur));
     const w: FlowVerbs = FLOW_VERBS[flux];
     const declarant = flux === 'cascade' ? etapeCourante(s)?.annulable?.par : undefined;
@@ -598,268 +553,63 @@ const ROUTE_DU_REGLAGE: Route = {
       return seatInfluences(s, seat, idArg(pid));
     }
     return null;
-  },
-  sujets: null,
-};
+  };
 
 /**
- * La validation, la sortie ou un choix d'une fenêtre (`fenetreValider`, `fenetreFermer`, `fenetreChoisir`) : la fenêtre
- * est le 1ᵉʳ argument, et sa déclaration dit qui joue le geste — le siège du monde (`ROUTE_DU_MONDE`), le siège du
- * propriétaire de la fenêtre nommée ('*' : tout siège), ou, à quorum, tout siège, qui ne marque prêt que le sien (lu au transport,
- * `decidingSeat`). Une fenêtre ou un choix inconnu, une fenêtre fermée : personne.
+ * La validation, la sortie ou un choix d'une fenêtre (`fenetreValider`, `fenetreFermer`, `fenetreChoisir`), dont `geste` est la
+ * déclaration, qui dit qui le joue : le siège du monde (`worldSeat`), le siège du propriétaire de la fenêtre nommée ('*' : tout
+ * siège), ou, à quorum, tout siège, qui ne marque prêt que le sien (lu au transport, `decidingSeat`). Une fenêtre ou un choix
+ * inconnu, une fenêtre fermée : personne.
  */
-const routeDuGesteDeFenetre = (declaration: (args: unknown[]) => GesteDeFenetreDeclare<QuiValideLaFenetre> | undefined): Route => ({
-  rule: (s, seat, args) => {
-    const geste = declaration(args);
-    if (!geste?.ouverte(s)) return false;
-    if (geste.qui === 'quorum' || geste.qui === 'mondeAuQuorum') return true;
-    if (geste.qui === 'monde') return ROUTE_DU_MONDE.rule(s, seat, args);
-    const owner = geste.proprietaire(s);
-    return estATousLesSieges(owner) || seatOwns(s, seat, owner); // `undefined` → le siège du monde (`siegeDe`)
-  },
-  sujets: null,
-});
+export function siegeDuGesteDeFenetre(geste: GesteDeFenetreDeclare<QuiValideLaFenetre> | undefined, s: Jeu, seat: number): boolean {
+  if (!geste?.ouverte(s)) return false;
+  if (geste.qui === 'quorum' || geste.qui === 'mondeAuQuorum') return true;
+  if (geste.qui === 'monde') return seat === worldSeat(s);
+  const owner = geste.proprietaire(s);
+  return estATousLesSieges(owner) || seatOwns(s, seat, owner); // `undefined` → le siège du monde (`siegeDe`)
+}
 
-const ROUTE_DU_GESTE_DE_CHOIX = routeDuGesteDeFenetre(([fenetre, axe, , pid]) => {
+/** Le choix d'une fenêtre (`fenetreChoisir`), par ce que sa déclaration nomme (`CHOIX_DES_FENETRES`) : le siège du propriétaire de
+ *  la fenêtre nommée, pas celui de la modale prioritaire (`modalOwnerOf`), sur une rangée celui de son héros (`pid`, 4ᵉ
+ *  argument), et celui du combattant que la valeur nomme (`porteurDeLaValeur` : la Chance dépensée à agir en premier,
+ *  LDB 17 l.25 ; la visée du Tir rapide, LDB 11 l.97-103). */
+export const siegeDuChoix: RegleDeSiege = (s, seat, [fenetre, axe, valeur, pid]) => {
   const declaration = declarationDuChoix(fenetre, axe);
   const registre = fenetreDuRegistre(fenetre);
-  if (!declaration || !registre) return undefined;
+  if (!declaration || !registre) return false;
   const duHeros = declaration.portee === 'rangee' && declaration.qui === 'proprietaire';
-  return { ...registre, qui: declaration.qui, ...(duHeros ? { proprietaire: () => idArg(pid) } : {}) };
-});
-const ROUTE_DU_CHOIX: Route = {
-  rule: (s, seat, args) => {
-    const ouvert = ROUTE_DU_GESTE_DE_CHOIX.rule(s, seat, args);
-    const porteur = declarationDuChoix(args[0], args[1])?.porteurDeLaValeur;
-    return porteur ? ouvert === true && seatInfluences(s, seat, porteur(s, args[2])) : ouvert;
-  },
-  sujets: null,
+  const ouvert = siegeDuGesteDeFenetre({ ...registre, qui: declaration.qui, ...(duHeros ? { proprietaire: () => idArg(pid) } : {}) }, s, seat);
+  return declaration.porteurDeLaValeur ? ouvert && seatInfluences(s, seat, declaration.porteurDeLaValeur(s, valeur)) : ouvert;
 };
 
-/** Le poste à bord du marin du 1ᵉʳ argument : à qui le mène, en bataille (`PAR_ARG0`) ; au siège du monde, hors d'elle. */
-const posteABord: Route['rule'] = (s, seat, args) => (inBattleId(s.battle, idArg(args[0])) ? PAR_ARG0 : ROUTE_DU_MONDE).rule(s, seat, args);
-/** Les verbes de la classe `monde` qui ont leur règle ; tout autre suit celle du monde (`ROUTE_DU_MONDE`). */
-const REGLES_DU_MONDE: Partial<Record<ActionDeClasse<'monde'>, Route['rule']>> = { affecterAuRoleABord: posteABord, affecterALaStation: posteABord };
+/** Ce que le module de l'action `action` en déclare (`tablesPosees().gestes`) ; `undefined` : un verbe de jet, ou aucun verbe. */
+export function gesteDeclare(action: string): DeclarationDeGeste | undefined {
+  const { gestes } = tablesPosees();
+  return Object.prototype.hasOwnProperty.call(gestes, action) ? gestes[action as keyof typeof gestes] : undefined;
+}
 
-/** Les sujets de chaque verbe de la classe `monde`. MyEdO/game#5214 */
-const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
-  ouvrirLaCarte: null,
-  ouvrirLesPreparatifs: null,
-  releverLeGroupe: null,
-  prendreLaSuite: null,
-  changerDeCadre: null,
-  ouvrirLeLieu: null,
-  prendreLOffre: (_s, args) => [idArg(args[2])],
-  partirEnVoyage: null,
-  marchanderLeBillet: (_s, args) => [idArg(args[2])],
-  reprendreLeVoyage: null,
-  fixerLaCadence: null,
-  fouillerLaPiece: null,
-  jouerAction: null,
-  tenterLeTest: (_s, args) => [idArg(args[2])],
-  designerLeMeneur: PAR_ARG0.sujets,
-  fixerLaDestinee: PAR_ARG0.sujets,
-  repartirLaCharge: null,
-  entrerAuSite: null,
-  quitterLeSite: null,
-  affronterLaGarde: null,
-  creerLaCompagnie: null,
-  changerDeCompagnie: (s, args) => sujetsDuTransfert(s, idArg(args[0]), idArg(args[1]), (args[2] ?? {}) as { aGages?: true }),
-  installerLeMembre: PAR_ARG0.sujets,
-  ouvrirLaBoutique: (_s, args) => [idArg(args[1])],
-  ouvrirLeMarche: null,
-  chercherLaContrebande: null,
-  evaluerLeVin: null,
-  deplacerLaCargaison: (_s, args) => [idArg(args[1])],
-  ouvrirLePort: null,
-  ouvrirEntretienDuNavire: null,
-  plongerEnMer: null,
-  reparerLeNavire: null,
-  armerLeNavire: null,
-  desarmerLeNavire: null,
-  monterLaPiece: null,
-  reparerParLeGroupe: null,
-  reparerAvecLEquipage: null,
-  reparerEnRoute: null,
-  carenerLeNavire: null,
-  installerLAmelioration: null,
-  recruterLEquipage: null,
-  renvoyerLEquipage: null,
-  avitaillerLeNavire: null,
-  affecterAuRoleABord: PAR_ARG0.sujets,
-  affecterALaStation: PAR_ARG0.sujets,
-  ouvrirLesJeux: null,
-  ouvrirLeRepos: null,
-  laisserPasserLeTemps: null,
-  resoudreLeTour: null,
-  restaurerLaFortune: null,
-};
+/** Les gestes de jet, clôture comprise, routés par le flux qu'ils visent (`routeDuVerbeDeJet`). */
+const ROUTES_DES_JETS: ReadonlyMap<string, Route> = new Map(VERBES_DE_JET.map((v) => [NOM_DU_VERBE_DE_JET[v], routeDuVerbeDeJet(v)] as const));
 
-/**
- * TABLE UNIQUE intent → route (#1051), ÉNUMÉRABLE sans monter le store. Composition STATIQUE de maps
- * exportées par des modules FEUILLES (`flowVerbs`, `modalArbiter`) : aucun enregistrement à l'import
- * d'un module lourd, dont l'absence de chargement ferait retomber un geste sur le repli EN SILENCE
- * (classe de bug #1015/#1016/#1017). Ce qui N'EST PAS ici tombe sur `repliUniversel` — y compris tout
- * intent inconnu.
- */
-export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
-  [
-    // Levée de main : le siège pose ou retire la SIENNE. `leverLaMain` ne prend que le sens et lit son siège au
-    // transport (`decidingSeat`) : il n'y a aucun siège à valider ici.
-    ['leverLaMain', TOUJOURS],
-    // Carnet d'enquête (#670) : `epinglerLIndice` et `epinglerLObjectif` annotent l'épingle de GROUPE ; `marquerLesIndices` marque la
-    // nouveauté vue par le siège qui l'émet, lu au transport (`decidingSeat`).
-    ['epinglerLIndice', TOUJOURS],
-    ['epinglerLObjectif', TOUJOURS],
-    ['marquerLesIndices', TOUJOURS],
-    // L'Ambition d'un héros (2ᵉ argument) se choisit, et son étape se déclare, au siège qui le tient, celles du groupe au siège du monde.
-    // MyEdO/game#7315
-    ...(['fixerLAmbition', 'declarerLEtape'] as const).map((verbe) => [verbe, {
-      rule: (s, seat, args) => (args[1] === undefined ? ROUTE_DU_MONDE.rule(s, seat, args) : seatOwns(s, seat, idArg(args[1]))),
-      sujets: (_s, args) => [idArg(args[1])],
-    }] satisfies EntreeDeRoute),
-    // L'infirmerie s'ouvre au siège du monde, et au Round qui l'ouvre aux soins (`roundOuvertAuxSoins`), à celui à qui
-    // l'étape s'offre, pour son patient (1ᵉʳ argument). MyEdO/game#7415 ; MyEdO/game#7854
-    ['ouvrirLeMedecin', {
-      rule: (s, seat, args) => {
-        const round = roundOuvertAuxSoins(s.pendingCascade);
-        return ROUTE_DU_MONDE.rule(s, seat, args) || (!!round && round.patientId === args[0] && seatOwns(s, seat, round.porteurId));
-      },
-      sujets: PAR_ARG0.sujets,
-    }],
-    // Composition du groupe : tranchée par le geste, une fois — l'ajout par `refusDAjoutAuGroupe`, le retrait et le
-    // remplacement par `refusDeComposerLeHeros`, l'engagement et la mise en réserve par `refusDEngager` et
-    // `refusDeMettreEnReserve` (`compositionDuGroupe.ts`).
-    // La compagnie de destination d'une recrue (2ᵉ argument) en est le sujet.
-    ['recruterLeHeros', { ...TOUJOURS, sujets: (_s, args) => [idArg(args[1])] }],
-    ['renvoyerLeHeros', COMPOSITION_PAR_ARG0],
-    ['changerLaMutation', TOUJOURS],
-    ['remplacerLeHeros', COMPOSITION_PAR_ARG0],
-    ['engagerLeHeros', COMPOSITION_PAR_ARG0],
-    ['mettreEnReserve', COMPOSITION_PAR_ARG0],
-    // L'ouverture de la création en cours (#6048) : tout siège, le corps refusant une seconde ou l'entrée refusée (`refusDOuvrirLaCreation`).
-    ['ouvrirLaCreation', TOUJOURS],
-    // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
-    // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `affectationAuPatron.ts`).
-    ['affecterAuPatron', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
-    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, ses captifs et les siens, la place qu'elle assiège ou défend, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
-    // (MyEdO/game#5221).
-    ['ordonner', PAR_LA_COMPAGNIE_ARG0],
-    ['passerChezSoi', PAR_LA_COMPAGNIE_ARG0],
-    ['envoyerUnEclaireur', PAR_LA_COMPAGNIE_ARG0],
-    ['affecterDesHommes', PAR_LA_COMPAGNIE_ARG0],
-    ['faireBatir', PAR_LA_COMPAGNIE_ARG0],
-    ['fixerLaSolde', PAR_LA_COMPAGNIE_ARG0],
-    ['indemniserLesHabitants', PAR_LA_COMPAGNIE_ARG0],
-    ['prendreLePoste', PAR_LA_COMPAGNIE_ARG0],
-    ['quitterLeCommandement', PAR_LA_COMPAGNIE_ARG0],
-    ['deciderDuCaptif', PAR_LA_COMPAGNIE_ARG0],
-    ['echangerDesCaptifs', PAR_LA_COMPAGNIE_ARG0],
-    ['deciderDeLaCaptivite', PAR_LA_COMPAGNIE_ARG0],
-    ['vendreDuCoffre', PAR_LA_COMPAGNIE_ARG0],
-    ['utiliserLeCoffre', PAR_LA_COMPAGNIE_ARG0],
-    ['racheterLeSien', PAR_LA_COMPAGNIE_ARG0],
-    ['tenterLEvasion', PAR_LA_COMPAGNIE_ARG0],
-    ['traiterAvecLeChef', PAR_LA_COMPAGNIE_ARG0],
-    ['traiterAvecUneFranche', PAR_LA_COMPAGNIE_ARG0],
-    ['proposerUnAccord', PAR_LA_COMPAGNIE_ARG0],
-    ['traiterAvecUneFaction', PAR_LA_COMPAGNIE_ARG0],
-    ['sommerLaPlace', PAR_LA_COMPAGNIE_ARG0],
-    ['rendreLaPlace', PAR_LA_COMPAGNIE_ARG0],
-    // Un héros au conseil d'une ville : le siège qui le tient. EERC 102 l.17
-    ['peserSurUneVoix', PAR_LE_HEROS_ARG1],
-    ['parlerAuConseil', PAR_LE_HEROS_ARG1],
-    ['voterAuConseil', PAR_LE_HEROS_ARG1],
-    ['briguerUnSiege', PAR_LE_HEROS_ARG1],
-    ['proposerUneAffaire', PAR_LE_HEROS_ARG1],
-    // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 053), sa mise à la table de jeu, sa fouille
-    // d'un site (Lustria 84 l.44).
-    ['affecterAuRang', PAR_ARG0],
-    ['affecterAuRoleDeMarche', PAR_ARG0],
-    ['jouerALaTaverne', PAR_ARG0],
-    ['fouillerLeSite', PAR_ARG0],
-    // Activités d'interlude (audit M7) : le 1er argument est le héros visé — son propriétaire agit ; composer et
-    // pratiquer une Activité se choisit au siège du héros de la rangée (`fenetreChoisir('interlude', …)`).
-    ['commanderLObjet', PAR_ARG0],
-    ['deposerALaBanque', PAR_ARG0],
-    ['solderLaFaveur', PAR_ARG0],
-    ['menerLActionDeBataille', PAR_ARG0],
-    // Retrait bancaire : le dépôt appartient à un héros — son propriétaire retire.
-    ['retirerDeLaBanque', {
-      rule: (s, seat, [depotId]) => {
-        const dep = s.bank?.find((d) => d.uid === depotId);
-        return dep ? seatOwns(s, seat, dep.heroId) : false; // dépôt inconnu → personne
-      },
-      sujets: (s, [depotId]) => [s.bank?.find((d) => d.uid === depotId)?.heroId],
-    }],
-    // Les gestes d'un LANCEUR, en combat comme hors combat : le siège du lanceur (1ᵉʳ argument).
-    ['incanterLeSort', PAR_ARG0],
-    ['incanterEnActionGratuite', PAR_ARG0],
-    ['focaliserLeSort', PAR_ARG0],
-    ['quitterLaFocalisation', PAR_ARG0],
-    // Celui qui se remet d'un État, ou joue le geste qu'un effet lui offre (1ᵉʳ argument).
-    ['seRemettre', PAR_ARG0],
-    ['jouerLeGesteOffert', PAR_ARG0],
-    ['dissiperLeSort', PAR_ARG0],
-    // La Détermination dépense le point de son porteur (1ᵉʳ argument), à sa barre comme dans la fenêtre d'un jet :
-    // le siège qui influence ce combattant (`seatInfluences`), jamais celui qui tient la main.
-    ['depenserLaDetermination', { rule: (s, seat, [id]) => typeof id === 'string' && seatInfluences(s, seat, id), sujets: PAR_ARG0.sujets }],
-    // Les gestes d'un PORTEUR, en combat comme hors combat : le siège du porteur de l'objet, lu dans l'état.
-    ['utiliserLObjet', PAR_UTILISATEUR_DE_L_OBJET],
-    ['poserLObjet', PAR_PORTEUR_DE_L_OBJET],
-    ['basculerLaVisiere', PAR_PORTEUR_DE_L_OBJET],
-    ['reglerLaLampe', PAR_PORTEUR_DE_L_OBJET],
-    ['reveillerLaRune', PAR_ARG0],
-    ['poserLeCombattant', PAR_ARG0],
-    ['poserUnPiege', PAR_ARG0],
-    // Ce que possède un héros (#5287) : sa progression, son historique, ses faveurs et ses panoplies (le héros, 1ᵉʳ
-    // argument), ses objets (leur porteur ; le donneur transmet) et ses possessions (leur propriétaire, `siegeDe` ;
-    // l'embarquée décide de son embarquement, et la bête de son attelage, dont l'hôte ou le véhicule, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.
-    ...(['embarquer', 'attelerLaBete'] as const).map((a) => [a, { ...PAR_ARG0, sujets: (_s: Jeu, args: unknown[]) => [idArg(args[0]), idArg(args[1])] }] as const),
-    ...([
-      'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'quitterLeTalent', 'acheterLeTrait', 'donnerDesPx', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
-      'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'tirerLaDestinee', 'tirerSurLaFiche', 'rompreLaFaveur', 'creerLaPanoplie',
-      'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'garnirLEmplacement', 'renommerLaPossession', 'remiserLaPossession',
-      'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'detelerLaBete', 'forcerLaBete', 'menagerLaBete', 'cederLaPossession',
-      'suivreLePlanDuHeros', 'designerLeLieutenant', 'retirerLeLieutenant', 'fixerLaProgression', 'verserUnePrime',
-    ] as const).map((a) => [a, PAR_ARG0] as const),
-    ...([
-      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'ecrireLeParchemin', 'poserLePrisme', 'nourrirLObjet', 'libererLOccupant', 'poserLApparence', 'poserLeRangement', 'designerLObjet', 'entrainerLaProthese', 'transmettreLObjet',
-      'reparerParLeMetier', 'reparerLeMecanisme', 'forcerLeMecanisme',
-    ] as const).map((a) => [a, PAR_PORTEUR_DE_L_OBJET] as const),
-    // L'évaluation d'un objet porté : son porteur ; d'une ligne de butin en fenêtre de partage (à tous), tout siège, le
-    // corps refusant une ligne absente (`cibleAEvaluer`).
-    ['evaluerLObjet', {
-      rule: (s, seat, args) => {
-        const uid = idArg(args[0]);
-        return uid !== undefined && porteurDeLObjet(s, uid) !== undefined ? PAR_PORTEUR_DE_L_OBJET.rule(s, seat, args) : true;
-      },
-      sujets: PAR_PORTEUR_DE_L_OBJET.sujets,
-    }],
-    ['cliquerLaCase', CLIC_DU_CHAMP],
-    // La porte : hors combat, une décision de groupe ; en combat, l'actif (repli universel). MyEdO/game#6097
-    ['actionnerLaPorte', { rule: (s, seat, args) => (s.battle ? null : ROUTE_DU_MONDE.rule(s, seat, args)), sujets: null }],
-    // Le réglage d'un jet en attente (`routeDuReglage`).
-    ['jetRegler', ROUTE_DU_REGLAGE],
-    // La sortie et la validation d'une fenêtre, par ce que son registre déclare (`routeDuGesteDeFenetre`).
-    ['fenetreFermer', routeDuGesteDeFenetre((args) => sortieDeLaFenetre(args[0]))],
-    ['fenetreValider', routeDuGesteDeFenetre((args) => validationDeLaFenetre(args[0]))],
-    // Le choix d'une fenêtre (`fenetreChoisir`), par ce que sa déclaration nomme (`CHOIX_DES_FENETRES`) : le siège du
-    // propriétaire de la fenêtre nommée, pas celui de la modale prioritaire (`modalOwnerOf`), sur une rangée celui de
-    // son héros (`pid`, 4ᵉ argument), et celui du combattant que la valeur nomme (`porteurDeLaValeur` : la Chance
-    // dépensée à agir en premier, LDB 17 l.25 ; la visée du Tir rapide, LDB 11 l.97-103).
-    ['fenetreChoisir', ROUTE_DU_CHOIX],
-  ],
-  // Les gestes de jet, clôture comprise, routés par le flux qu'ils visent (`routeDuVerbeDeJet`).
-  VERBES_DE_JET.map((v) => [NOM_DU_VERBE_DE_JET[v], routeDuVerbeDeJet(v)] as const),
-  // Les décisions de groupe de la classe `monde`, au siège du monde (#4813).
-  ACTIONS_DU_MONDE.map((a) => [a, { rule: REGLES_DU_MONDE[a] ?? ROUTE_DU_MONDE.rule, sujets: SUJETS_DU_MONDE[a] }] as const),
-);
+/** Les sujets déclarés, lus sur les arguments. */
+const lectureDesSujets = (sujets: SujetsDuGeste): LectureDesSujets => (typeof sujets === 'function' ? sujets : (_s, args) => sujets.map((rang) => idArg(args[rang])));
+
+/** La route d'un intent (#1051) : celle du verbe de jet, sinon celle que son module déclare ; `undefined` : le repli universel,
+ *  tout intent inconnu compris. Un geste `monde` va au siège du monde (`worldSeat`) : elle dit QUI ; QUAND (combat, lieu, option)
+ *  est au corps du geste. */
+export function routeDe(action: string): Route | undefined {
+  const geste = gesteDeclare(action);
+  if (!geste) return ROUTES_DES_JETS.get(action);
+  if (geste.classe === 'monde') return { rule: geste.qui ?? ((s, seat) => seat === worldSeat(s)), sujets: lectureDesSujets(geste.sujets) };
+  if (!('qui' in geste) || geste.qui === 'main') return undefined;
+  const route: Route = typeof geste.qui === 'function' ? { rule: geste.qui, sujets: null } : ROUTES_DES_SIEGES[geste.qui];
+  return geste.sujets ? { ...route, sujets: lectureDesSujets(geste.sujets) } : route;
+}
 
 /**
  * REPLI UNIVERSEL — la règle de TOUT geste non routé, intent inconnu compris : modale ouverte → seul
  * son concerné agit ('*' = tous) ; sinon → seul le propriétaire du combattant ACTIF agit. Ce n'est PAS
- * une entrée de `ROUTES` (aucune clé ne le nomme) : c'est la décision par défaut, appliquée dès
+ * une route de `routeDe` : c'est la décision par défaut, appliquée dès
  * qu'aucune route ne tranche.
  */
 function repliUniversel(s: Jeu, seat: number): boolean {
@@ -881,13 +631,13 @@ export function quiTientLaMain(s: Jeu): string | undefined {
 
 /** La compagnie tenue par l'IA (`compagnieTenante`) du premier sujet de la route de `action` qu'elle tient : aucun siège
  *  ne joue ce geste. MyEdO/game#5214 */
-export const compagnieTenueDeLIntention = (s: Jeu, action: string, args: unknown[]): Compagnie | undefined =>
-  premiereCompagnieTenante(s, ROUTES.get(action)?.sujets?.(s, args) ?? []);
+export const compagnieTenueDeLIntention = (s: Jeu, action: string, args: readonly unknown[]): Compagnie | undefined =>
+  premiereCompagnieTenante(s, routeDe(action)?.sujets?.(s, args) ?? []);
 
 /** L'HÔTE accepte-t-il cet intent de `seat` ? UNE décision : la route de l'intent si elle TRANCHE
  *  (`true`/`false`), le repli universel si elle s'abstient (`null`) ou si l'intent n'est pas routé. */
-export function intentAllowedFor(s: Jeu, seat: number, action: string, args: unknown[] = []): boolean {
+export function intentAllowedFor(s: Jeu, seat: number, action: string, args: readonly unknown[] = []): boolean {
   if (compagnieTenueDeLIntention(s, action, args)) return false;
-  const verdict = ROUTES.get(action)?.rule(s, seat, args) ?? null;
+  const verdict = routeDe(action)?.rule(s, seat, args) ?? null;
   return verdict === null ? repliUniversel(s, seat) : verdict;
 }

@@ -127,9 +127,10 @@ describe('la création destinée à une compagnie n’offre que les espèces de 
     expect(famille.options).toHaveLength(1);
     const rangees = rangeesDuTirageDEspece(d, cat);
     expect(rangees.flatMap((r) => r.ids).every((id) => admetLEspece(CHAPITRE, id, cat))).toBe(true);
+    expect(rangees).toHaveLength(1);
     expect(rangees[0]!.min).toBe(1);
     const tirage = page.find((r) => r.id === 'tirage') as { donnees: { de: { sides: number } } };
-    expect(tirage.donnees.de.sides).toBe(rangees[rangees.length - 1]!.max);
+    expect(tirage.donnees.de.sides, 'une seule issue au tirage').toBe(1);
     g().fenetreFermer('creation');
     g().ouvrirLaCreation({ compagnie: candidats, options: {} }, d);
     expect(g().creation!.brouillon.faction).toBeUndefined();

@@ -30,6 +30,7 @@ import { placeCombatant } from './monde/spawn';
 import { voileDuLieu } from './meteoDuLieu';
 import { aiDriven, controlsCombatant } from './netOwnership';
 import { refuserGeste } from './refusVisible';
+import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -105,6 +106,18 @@ export function refusDePlacer(s: EnJeu, id: string, vers: Pt): RaisonDuRefus | n
   if (!c || !combattantsAPlacer(s).includes(id)) return { motif: 'deploiementClos' };
   return casesDuDeploiement(s, id).some((p) => p.x === vers.x && p.y === vers.y && p.z === (vers.z ?? 0)) ? null : { motif: 'horsDuDeploiement', qui: nomDe(c) };
 }
+
+/** Les actions que `creerActionsDuDeploiement` joue. */
+export interface ActionsDuDeploiement {
+  /** Place un combattant à son bord pendant la pause du premier Round d'une bataille à scénario ; refusé et dit par `refusDePlacer`
+   *  (`noyau/deploiement.ts`). MyEdO/game#7875 */
+  poserLeCombattant: (aPlacerId: IdDeCombattantAPlacer, vers: Pt) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  poserLeCombattant: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDuDeploiement>;
 
 export function creerActionsDuDeploiement(get: Get, set: SetFn) {
   return {

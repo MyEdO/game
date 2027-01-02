@@ -8,7 +8,8 @@
  * tirage de la partie (`battleRng`, hors état) dans `tirage` (#5304).
  *
  * FORMAT (#2404, `.claude/memory/user-arbitrage-saves-reset-pas-migration.md`, #3041) : l'écriture prend
- * `FORMAT_SAVE`, dérivé du type `SaveGame` (`scripts/gen-formats.mjs`) ; la lecture n'admet que lui. Une save
+ * `FORMAT_SAVE`, dérivé du type `SaveGame` (`scripts/gen-formats.mjs`) ; la lecture n'admet que lui, où `relecture.ts` fait
+ * passer la save d'une version précédente (MyEdO/game#7875). Une save
  * qui nomme une règle, un État, la Cible d'un Trait psychologique ou une entrée de dataset hors du catalogue de la
  * partie qui la reprend se charge élaguée de ces ids (`elaguerSave`, #1463 LD.1, MyEdO/game#5081).
  */

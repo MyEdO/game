@@ -52,7 +52,7 @@ export interface VueDeLaFiche {
 const MOTS = {
   px: 'PX', qualites: 'Talents et traits', moment: 'En ce moment', rapides: 'Sous la main en bataille',
   libre: 'Libre', armure: 'Armure portée', biens: 'Ses biens', vide: 'Rien', sorts: 'Sorts', caracs: 'Caractéristiques', competences: 'Compétences', talents: 'Talents', traits: 'Traits',
-  notes: 'Notes', manque: (px: number) => `Il manque ${px} PX`, reste: (px: number) => `Il vous restera ${px} PX`, test: 'Au Test', garder: 'Garder', ferme: 'Impossible pour le moment', fermer: 'Fermer',
+  notes: 'Notes', manque: (px: number) => `Il manque ${px} PX`, reste: (px: number) => `Il vous restera ${px} PX`, garder: 'Garder', ferme: 'Impossible pour le moment', fermer: 'Fermer',
 };
 /** Le score à partir duquel une Compétence se lit en vert. */
 const BON_SCORE = 70;
@@ -291,7 +291,6 @@ function chose(v: Entite, { scene, objet, deroule, onglet }: Omit<VueDeLaFiche, 
   const corps = [
     combien ? aLaSuite([combien], d) : '',
     enTete,
-    scene.test.length ? h3(MOTS.test) + scoresDeScene(scene.test, scene.test.length) : '',
     lectureDeScene(desFaits, d),
     ...[...(texte ? [{ nom: null, texte }] : []), ...scene.textes].map((x) => prose([x.nom === null || x.texte.replace(/^\*+/, '').startsWith(x.nom) ? x.texte : `**${x.nom}.** ${x.texte}`], 'texte du livre', { table: d.table })),
     aLaSuite(lignes.filter((l) => !['sous', 'texte', 'source'].includes(l.id)), d),

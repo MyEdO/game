@@ -536,6 +536,9 @@ export function siegeDe(s: TenueDesCombattants, combatantId: string | undefined)
   return compagnie === s.compagnieDuGroupe ? siegeDuHeros(s.net, place.heros) : siegeDeLaCompagnie(s, compagnie);
 }
 
+/** L'id que nomme un argument d'intention ; `undefined` : il n'en nomme pas. */
+export const idArg = (argument: unknown): string | undefined => (typeof argument === 'string' ? argument : undefined);
+
 /** Le siège possède-t-il ce combattant ? Aucun, en bataille, celui d'un joueur parti (`sansSonJoueur`). */
 export function seatOwns(s: TenueDesCombattants, seat: number, combatantId: string | undefined): boolean {
   const c = s.tourDeCampagne && combatantId ? inBattleId(s.battle, combatantId) : undefined;

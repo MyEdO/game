@@ -414,9 +414,9 @@ export const combat = {
   'acost.mouvement': 'Mouvement',
   'acost.gratuit': 'gratuit',
   'acost.aucun': '',
-  'prevision.puissance': 'Puissance de bataille : {nous} pour vous, {eux} pour eux.',
+  'prevision.puissance': 'Puissance de bataille : {nous} contre {eux}.',
   'prevision.largement': 'Vous avez largement le dessus.',
   'prevision.dessus': 'Vous avez un peu l’avantage.',
   'prevision.dessous': 'Ils sont au moins aussi forts que vous.',
-  'prevision.perdu': 'Ils sont bien plus forts que vous. Vous avez toutes les chances d’y mourir.',
+  'prevision.perdu': 'Ils sont bien plus forts : vous risquez d’y mourir.',
 } as const satisfies TextesDe<'combat'>;

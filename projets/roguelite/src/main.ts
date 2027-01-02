@@ -9,7 +9,7 @@ import {
   poserLesPreferences,
   reprendreLePilotage,
 } from './noyau';
-import { charger, effacer, sauver, stockage } from './sauvegarde';
+import { charger, effacer, mettreAJour, sauver, stockage } from './sauvegarde';
 import type { Vignette } from '../../../hotes/ancien/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from './vignettes';
 import { apresLaPeinture, monterLAventure, toast } from '../../../hotes/ancien/pageDAventure';
@@ -138,6 +138,8 @@ function ouvrirUnePartie(coeur?: J.Coeur) {
  *  lui, sous le cœur de règles du jeu. Branche les gestes de l’hôte ; une partie rouverte en plein combat rouvre
  *  l'écran de ce combat (`J.combatRepris`). */
 export async function demarrer(): Promise<void> {
+  const miseAJour = mettreAJour();
+  if (miseAJour) await miseAJour;
   const sauvee = charger();
   if (sauvee) etat = sauvee;
   else {
