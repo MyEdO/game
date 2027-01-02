@@ -1,4 +1,5 @@
 import { elanFixe } from './elan.testkit';
+import { PLAFONDS_DE_DIFFICULTE } from './armesDeTest.testkit';
 import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { describe, it, expect } from 'vitest';
 import { fateSaveOptions, survivreParLeDestin } from './fortune';
@@ -27,10 +28,7 @@ const CAT = catalogueDeTest({
   }],
   'reglesOptionnelles.json': [
     ...LIVRE_D_INCANTATION['reglesOptionnelles.json'],
-    { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
-      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
-    { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
-      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+    ...PLAFONDS_DE_DIFFICULTE,
   ],
 });
 

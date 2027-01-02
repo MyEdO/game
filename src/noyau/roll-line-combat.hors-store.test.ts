@@ -17,7 +17,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp'
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { crewRoleValue } from '../engine/crewMorale';
-import { clampTarget, exactDifficultyFromModifier, cibleDuTest, DIFFICULTY_LADDER } from '../engine/tests';
+import { clampTarget, exactDifficultyFromModifier, cibleDuTest, difficulteJouee, DIFFICULTY_LADDER, plafondDesMalus } from '../engine/tests';
 import { rule } from '../engine/policy';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -408,7 +408,7 @@ describe('SONDES PROMUES (#1153 L1b) — ce que le monteur NE fait PAS encore', 
    * MATRICE du mode plafonné (`LDB 14 l.89-94`) — les six régimes de la règle, jugés sur TROIS
    * grandeurs : la cible que le combat applique, la DIFFICULTÉ que la ligne annonce, et l'écart
    * base→cible intégralement nommé. Les plafonds sont lus de la POLICY
-   * (`combat-plafond-bonus-difficulte`/`-malus`, règles optionnelles), jamais écrits en dur : un jeu de
+   * (`combat-plafond-bonus-difficulte`, `plafondDesMalus`), jamais écrits en dur : un jeu de
    * valeurs maison doit faire bouger l'attendu avec le moteur.
    *
    * DEUX formes d'annonce, une seule règle : `palier` = un CRAN de la table que les circonstances
@@ -418,16 +418,29 @@ describe('SONDES PROMUES (#1153 L1b) — ce que le monteur NE fait PAS encore', 
    * composition est portée par la Difficulté. Sans circonstance : rien à composer.
    */
   const capB = rule('combat-plafond-bonus-difficulte') as number;
-  const capM = rule('combat-plafond-malus-difficulte') as number;
+  const capM = plafondDesMalus(catalogueDuProcessus());
   const MATRICE: { nom: string; mods: ModLine[]; attendu: number; mord: boolean; palier?: Difficulty; combine?: number }[] = [
     { nom: 'aucun plafond ne mord (un mod au jet, une circonstance)', mods: [{ label: 'Sonné', value: -10, famille: 'jet' }, { label: 'À Terre', value: 20, famille: 'circonstance' }], attendu: 10, mord: false, palier: 'accessible' },
-    { nom: 'MALUS de CIRCONSTANCES mordant (Σ −60)', mods: [{ label: 'Brouillard', value: -20, famille: 'circonstance' }, { label: 'Localisation visée', value: -20, famille: 'circonstance' }, { label: 'Main secondaire', value: -20, famille: 'circonstance' }], attendu: -capM, mord: true, palier: 'tresDifficile' },
+    { nom: 'MALUS de CIRCONSTANCES mordant (Σ −60)', mods: [{ label: 'Brouillard', value: -20, famille: 'circonstance' }, { label: 'Localisation visée', value: -20, famille: 'circonstance' }, { label: 'Main secondaire', value: -20, famille: 'circonstance' }], attendu: -capM, mord: true, palier: 'impossible' },
     { nom: 'ÉTATS du JETEUR : la somme est SÈCHE, aucun plafond (Σ −50, `LDB 16 l.11`)', mods: [{ label: 'Sonné', value: -10, famille: 'jet' }, { label: 'Aveuglé', value: -20, famille: 'jet' }, { label: 'Empêtré', value: -20, famille: 'jet' }], attendu: -50, mord: false },
     { nom: 'BONUS mordant (Σ +80)', mods: [{ label: 'Viser', value: 40, famille: 'circonstance' }, { label: 'À Terre', value: 40, famille: 'circonstance' }], attendu: capB, mord: true, palier: 'tresFacile' },
     { nom: 'BONUS ET MALUS de circonstances mordants (les deux sommes plafonnent, puis s’ajoutent)', mods: [{ label: 'Viser', value: 40, famille: 'circonstance' }, { label: 'À Terre', value: 40, famille: 'circonstance' }, { label: 'Brouillard', value: -20, famille: 'circonstance' }, { label: 'Main secondaire', value: -20, famille: 'circonstance' }, { label: 'Obscurité', value: -20, famille: 'circonstance' }], attendu: capB - capM, mord: true, combine: capB - capM },
-    { nom: 'AVANTAGE hors plafond, circonstances mordantes à côté', mods: [{ label: 'Avantage', value: 70, famille: 'jet' }, { label: 'Brouillard', value: -20, famille: 'circonstance' }, { label: 'Obscurité', value: -20, famille: 'circonstance' }], attendu: 70 - capM, mord: true, palier: 'tresDifficile' },
+    { nom: 'AVANTAGE hors plafond, circonstances mordantes à côté', mods: [{ label: 'Avantage', value: 70, famille: 'jet' }, { label: 'Brouillard', value: -20, famille: 'circonstance' }, { label: 'Obscurité', value: -20, famille: 'circonstance' }, { label: 'Main secondaire', value: -20, famille: 'circonstance' }], attendu: 70 - capM, mord: true, palier: 'impossible' },
     { nom: 'AVANTAGE SEUL : rien à plafonner malgré une somme > +60', mods: [{ label: 'Avantage', value: 70, famille: 'jet' }], attendu: 70, mord: false },
   ];
+
+  it('les Difficultés extrêmes se choisissent d’une seule règle : paliers joués et plafond des malus combinés (EDO 81 l.55-64)', () => {
+    const livre = livreDe(get().catalogue);
+    const sous = (active: boolean) => catalogueDeTest({ ...livre, regles: { ...livre.regles, 'difficultes-extremes': active } });
+    const brume: ModLine[] = [{ label: 'Brouillard', value: -40, famille: 'circonstance' }, { label: 'Obscurité', value: -20, famille: 'circonstance' }];
+    const jouees = (active: boolean) => {
+      const cat = sous(active);
+      const annonce = (difficulty: Difficulty) => { const l = rollLine({ difficulty, valeur: 70 }, cat); return [l.difficulty, l.target]; };
+      return [annonce('impossible'), annonce('presqueImpossible'), annonce('tresDifficile'), rollLine({ difficulty: 'intermediaire', valeur: 70, surLaCible: brume, plafond: 'difficultes' }, cat).target, difficulteJouee('facile', cat)];
+    };
+    expect(jouees(true)).toEqual([['impossible', 20], ['presqueImpossible', 30], ['tresDifficile', 40], 20, 'facile']);
+    expect(jouees(false)).toEqual([['tresDifficile', 40], ['tresDifficile', 40], ['tresDifficile', 40], 40, 'facile']);
+  });
 
   it.each(MATRICE)('MODE PLAFONNÉ — $nom', ({ mods, attendu, mord, palier, combine }) => {
     const somme = mods.reduce((s, m) => s + m.value, 0);
@@ -604,15 +617,13 @@ describe('DIFFICULTÉ COMPOSÉE — contrat balayé sur tout le produit cartési
     expect(echecs.slice(0, 20)).toEqual([]);
   });
 
-  /** Le plafond est une DONNÉE de policy (`combat-plafond-malus-difficulte`), pas une constante : sous un jeu
-   *  maison à −50 (l'échelle EDO descend jusqu'à « Impossible (−50) »), la MÊME règle doit tenir —
-   *  et une somme amputée à −50 y trouve un cran là où −30 n'en trouvait plus. */
-  it('les six invariants tiennent avec un plafond de POLICY à −50 (échelle étendue EDO)', () => {
+  /** Le plafond est une DONNÉE de policy (`plafondDesMalus`) : la MÊME règle tient sans les Difficultés extrêmes, à −30. */
+  it('les six invariants tiennent sous le plafond du seul Livre de base, −30 (LDB 14 l.93)', () => {
     const livre = livreDe(get().catalogue);
-    const cat = catalogueDeTest({ ...livre, regles: { ...livre.regles, 'combat-plafond-malus-difficulte': 50 } });
+    const cat = catalogueDeTest({ ...livre, regles: { ...livre.regles, 'difficultes-extremes': false } });
     cas = 0; composees = 0; combinees = 0; echecs.length = 0;
     balaye(cat);
-    expect(combineMods([{ label: 'A', value: -40, famille: 'circonstance' }, { label: 'B', value: -40, famille: 'circonstance' }], cat), 'la policy doit VRAIMENT avoir bougé').toBe(-50);
+    expect(combineMods([{ label: 'A', value: -40, famille: 'circonstance' }, { label: 'B', value: -40, famille: 'circonstance' }], cat), 'la policy doit VRAIMENT avoir bougé').toBe(-30);
     expect(cas).toBeGreaterThan(7000);
     expect(composees).toBeGreaterThan(100);
     expect(echecs.slice(0, 20)).toEqual([]);

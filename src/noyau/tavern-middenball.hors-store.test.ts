@@ -83,7 +83,7 @@ describe('Middenball — les camps, le tour, la somme (NADJ 65 l.7-9)', () => {
     ]);
     expect(MIDDENBALL.campScore, '« On additionne le nombre de DR obtenus pour chaque équipe »').toBe('sum');
     expect(MIDDENBALL.scoreThreshold, '« marquera un but si son total est de +25 ou plus »').toBe(25);
-    expect(MIDDENBALL.phases, '« deux mi-temps de trois tours chacune »').toEqual({ count: 2, rounds: 3 });
+    expect(MIDDENBALL.phases, '« deux mi-temps de trois tours chacune »').toEqual({ count: 2, rounds: 3, minutesParRound: 10 });
   });
 
   it('le tour s’ouvre sur le CHOIX de chaque héros, PUIS la bande — jamais un Test tranché à sa place', () => {
@@ -287,6 +287,7 @@ describe('Middenball — les camps, le tour, la somme (NADJ 65 l.7-9)', () => {
   it('la partie dure SIX tours (deux mi-temps de trois) et se dénoue sur le compte des buts', () => {
     const party = equipe(2);
     get().jouerALaTaverne(party[0].id, { gameId: 'middenball', opponent: { nature: 'profil', id: 'humain' }, allyProfil: 'humain' });
+    const avant = get().gameTime;
     const tours: number[] = [];
     for (let i = 0; i < 8 && get().sequence; i++) {
       tours.push(get().sequence!.manche);
@@ -300,6 +301,7 @@ describe('Middenball — les camps, le tour, la somme (NADJ 65 l.7-9)', () => {
     expect(res.resultat.dr.joueur, 'le score final EST le compte de buts').toBe(6);
     expect(res.resultat.dr.adversaire).toBe(0);
     expect(res.resultat.rounds).toBe(6);
+    expect(get().gameTime - avant, 'dix minutes par tour').toBe(60);
     expect(res.partie).toEqual({ forme: 'equipe' });
     expect(redigerLEntree(entreeDeJalon(res)), 'des buts et des tours, accordés').toMatch(/ : 6 buts contre 0 en 6 tours\.$/);
   });

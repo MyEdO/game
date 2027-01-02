@@ -2171,6 +2171,8 @@ export interface Combatant {
   servisCeRound?: string[];
   /** Dissipation (LDB 46 l.159 : « un seul Sort chaque Round ») — Contre-sort déjà tenté ce Round. */
   dispelledThisRound?: boolean;
+  /** A fait un Test de magie ce Round. EDOC 105 l.17 */
+  incanteCeRound?: true;
   characteristics: Characteristics;
   /** Points de Blessure (#1463). `max` = `effectiveMaxWounds` : formule du profil courant + porteurs +
    *  `ecart`, marqué (`MaximumDesBlessures`), écrit par ses seules fabriques ; `current` = PB restants ;

@@ -76,7 +76,7 @@ import type { DefenseDue } from './defense';
 import type { LotDeDes } from './lotDeDes';
 import type { PorteurDuFlow } from './dialogue';
 import type { RepartitionEnCours } from './butin';
-import type { SeuilVerdict, CascadeRoll, CascadeTableDecl, CascadeDeDecl, CascadeStep, CascadeSecondRead, BatchParticipant, CascadeAggregate } from './cascade';
+import type { LectureDuDe, CascadeRoll, CascadeTableDecl, CascadeDeDecl, CascadeStep, CascadeSecondRead, BatchParticipant, CascadeAggregate } from './cascade';
 import type { BranchesPartielles, CandidatDuTest, JetSubi } from './test';
 
 /** Ce que le groupe paiera à parts réglables (`reglerLaPart`) au motif `depense`. MyEdO/game#3004 */
@@ -711,16 +711,6 @@ export interface CascadeStepMeta extends BranchesPartielles {
    *  (`BatchParticipant.meta`), jamais d'étape. */
   autoResolved?: boolean;
 }
-
-/**
- * COMMENT le dé d'une étape se LIT (#1426). Absente = `'test'` : la lecture WFRP complète (LDB 12 l.28).
- *
- * `'seuil'` = POURCENTAGE PUR (`dé ≤ nombre visé`, MSRC 40 l.142, MDG 81 l.55) : aucune bande, aucun
- * DR, aucun écrêtage, aucune Difficulté — et un VERDICT exigé ici (#2389), que la rangée rend tel quel.
- */
-export type LectureDuDe =
-  | { evaluation?: 'test'; verdict?: undefined }
-  | { evaluation: 'seuil'; verdict: SeuilVerdict; difficulty?: undefined };
 
 /**
  * Une ÉTAPE influençable d'une CASCADE séquentielle (bilan de nuit, journée de voyage…). Le `kind`

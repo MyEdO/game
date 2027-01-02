@@ -83,6 +83,7 @@ export const REPORT_DE_COMBATTANT = {
   servisCeRound: rencontre(TOUR),
   effortRounds: rencontre(REGLE), // LDB 16 l.97
   dispelledThisRound: rencontre(REGLE), // LDB 46 l.159
+  incanteCeRound: rencontre(REGLE), // EDOC 105 l.17
   characteristics: PERSISTE, wounds: PERSISTE,
   advantage: rencontre(REGLE, ELAN_NUL), // LDB 14 l.217
   elanDePoste: rencontre(REGLE), // DPG 34 l.407

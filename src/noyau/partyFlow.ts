@@ -90,7 +90,7 @@ import { franchirLaPorte, retirerLesConsentements } from './infraction';
 import { accomplirLActe, jouerLAugmentation, jouerLePort } from './triggeredEffects';
 import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { tirerSurLaFiche } from './tiragesDePersonnage';
-import { refusDepensePx, refusDInventaire, refusDuBackground, refusDuTirageDeFiche, refuseSi } from './verrousDeFiche';
+import { refusDepensePx, refusDInventaire, refusDuBackground, refusDuTirageDeFiche, refuseSi, type EtatDeLaDepense } from './verrousDeFiche';
 import {
   entrainementDeLaMain,
   talentsAQuitter,
@@ -1094,7 +1094,7 @@ export interface OffreDeTrait extends GesteFermable {
 
 /** Les Traits qu'ouvrent les Niveaux atteints de la carrière de `c`, ceux d'une autre espèce exclus : ce qu'offrent la vue
  *  d'avancement et le verbe `acheterLeTrait`. ADE3 71 l.5, l.15 ; ADE3 72 */
-export function offresDeTrait(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, c: Combatant): OffreDeTrait[] {
+export function offresDeTrait(s: EtatDeLaDepense, c: Combatant): OffreDeTrait[] {
   const cat = catalogueDu(s);
   return levelsForCareer(c.career ?? '', cat).filter((l) => l.niveau <= (c.careerLevel ?? 1)).flatMap(({ niveau, traits = [] }) => traits.flatMap((trait) => {
     const entree = garanti(entreeDe('traits', trait, cat), trait, 'Trait de carrière');

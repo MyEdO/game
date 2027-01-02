@@ -48,6 +48,7 @@ import { hasCondition, isOutOfAction, stacks } from '../engine/conditions';
 import { avantageDeCampSansFiche } from '../engine/ops/formules';
 import { remettreLeDon } from './effets/butin';
 import { jouerDesOps } from './effets/ops';
+import { cloturer } from './effets/suites';
 import { issueDeTest } from '../engine/issueDeTest';
 import { peutTenter, refusNePeutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
@@ -2615,6 +2616,8 @@ function finalizeTavernGame(
     else if (montant >= 0 || !payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(-montant)), motif: 'jeuDeTaverne' })) continue;
     get().ecrireAuJournal(faitsDuMouvement(get(), { [heroId]: fromBrass(Math.abs(montant)) }, montant > 0 ? 1 : -1, source));
   }
+  const minutes = resultat.rounds * (game.phases?.minutesParRound ?? 0);
+  if (minutes) cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes }]); // NADJ 65 l.9
 }
 
 /** Les tables du catalogue, ou la seule que la salle offre (`TavernGamesState.jeu`), les offres de la salle et le réglage jouable de chaque héros.

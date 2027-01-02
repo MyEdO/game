@@ -19354,17 +19354,24 @@
       },
       {
         "id": "regeneration"
+      },
+      {
+        "note": "swap",
+        "label": "Langue (*Au choix*) 50",
+        "remove": [],
+        "grant": [
+          {
+            "id": "langue",
+            "choix": true,
+            "value": 50
+          }
+        ]
       }
     ],
     "skills": [
       {
         "id": "perception",
         "value": 85
-      },
-      {
-        "id": "langue",
-        "choix": true,
-        "value": 50
       }
     ],
     "talents": [],

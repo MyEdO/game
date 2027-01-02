@@ -40,8 +40,7 @@ import { modeleDe } from '../engine/modeleDeProgression';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
-import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { refusDepensePx } from './verrousDeFiche';
+import { refusDepensePx, type EtatDeLaDepense } from './verrousDeFiche';
 import type { Combatant } from '../engine/types';
 import { perteDeLaMainPrincipale } from '../engine/bras';
 import { penaliteDeMainSecondaire } from '../engine/combat';
@@ -119,7 +118,7 @@ export function entrainementDeLaMain(heros: Combatant, cat: Catalogue) {
  *  Verdict UNIQUE d'`acheterLaCaracteristique`, d'`acheterLaCompetence` et de la vue d'avancement. LDB 07 l.89 ;
  *  CRB 018 l.69 */
 export function refusDAugmentation(
-  s: Pick<Jeu, 'battle' | 'flags'> & Partial<CatalogueDeLaPartie>, hero: Combatant, cible: CibleDAugmentation, inCareer: boolean, remise = 0,
+  s: EtatDeLaDepense & Pick<Jeu, 'flags'>, hero: Combatant, cible: CibleDAugmentation, inCareer: boolean, remise = 0,
   c = coutDeLAugmentation(hero, cible, inCareer, remise, catalogueDu(s)),
 ): RaisonDuRefus | null {
   const cat = catalogueDu(s);
@@ -216,7 +215,7 @@ export function contexteDeChangement(hero: Combatant, newCareer: string, newLeve
 /** Refus de changer de Carrière vers l'entrée visée (`contexteDeChangement`) : combat, cible fermée (`validateCareerChange`),
  *  puis PX — la raison que rend `changerDeCarriere`, ou `null`. Verdict UNIQUE du geste et de la vue d'avancement. */
 export function refusDeChangerDeCarriere(
-  s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number, completed: boolean, alternatif?: string,
+  s: EtatDeLaDepense, hero: Combatant, newCareer: string, newLevel: number, completed: boolean, alternatif?: string,
 ): RaisonDuRefus | null {
   const v = validateCareerChange(hero, newCareer, newLevel, contexteDeChangement(hero, newCareer, newLevel, completed, catalogueDu(s), alternatif));
   return refusDepensePx(s) ?? (v.ok ? refusDePx(hero, v.cost) : { motif: 'careerRefused', qui: nomDe(hero), raison: v.reason });

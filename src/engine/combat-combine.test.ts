@@ -11,7 +11,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 
 const livre = livreDe(catalogueDuBanc());
-const sousRegles = (regles: Composition['regles']) => catalogueDeTest({ ...livre, regles: { ...livre.regles, ...regles } });
+const sousRegles = (regles: Composition['regles']) => catalogueDeTest({ ...livre, regles: { ...livre.regles, 'difficultes-extremes': false, ...regles } });
 const cat = sousRegles({});
 
 describe('combineMods — Combiner les Difficultés (LDB 14 l.89-94)', () => {
@@ -137,6 +137,10 @@ describe('combineMods — plafonds de Difficulté réglables (LDB 14 l.93, règl
     expect(combineMods([{ label: 'a', value: -20, famille: 'circonstance' }, { label: 'b', value: -20, famille: 'circonstance' }], cat)).toBe(-30);
     const modifie = sousRegles({ 'combat-plafond-malus-difficulte': 10 });
     expect(combineMods([{ label: 'a', value: -20, famille: 'circonstance' }, { label: 'b', value: -20, famille: 'circonstance' }], modifie)).toBe(-10);
+  });
+  it('difficultes-extremes : la somme des malus descend à −50, le plafond réglé plus bas compris (EDO 81 l.57)', () => {
+    const malus = [-20, -20, -20].map((value) => ({ label: 'a', value, famille: 'circonstance' as const }));
+    expect([10, 30, 60].map((plafond) => combineMods(malus, sousRegles({ 'combat-plafond-malus-difficulte': plafond, 'difficultes-extremes': true })))).toEqual([-50, -50, -60]);
   });
 });
 

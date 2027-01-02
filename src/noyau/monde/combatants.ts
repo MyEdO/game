@@ -429,9 +429,8 @@ export function equipageApte(party: readonly Combatant[]): Combatant[] {
 
 /**
  * NI MORT NI À TERRE (0 Blessure, LDB 18 l.15) — la population que mesure la PORTÉE DE SAUT du groupe
- * hors combat. Distincte d'`estDebout`, qui exclut en plus l'Inconscient : là, c'est l'élection du
- * meneur qui refuse un corps incapable de mener. Ici, un Inconscient porté compte encore : population
- * non sourcée, #1879.
+ * hors combat : le groupe saute d'un seul pas, à la mesure du plus lent, l'Inconscient qu'il porte compris (maison). Distincte
+ * d'`estDebout`, l'élection du meneur. LDB 51 l.193
  */
 export function niMortNiATerre(h: Combatant): boolean {
   return !h.dead && h.wounds.current > 0;

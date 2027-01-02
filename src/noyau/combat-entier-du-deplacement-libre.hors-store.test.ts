@@ -38,7 +38,7 @@ function interdire<M extends object>(module: M, noms: readonly (keyof M & string
 /** Le combat de la rue du n° 48 à la graine 1, joué jusqu'à son issue : ses gestes, et où chacun se tenait au début et à la fin. */
 function jouer() {
   const catalogue = catalogueDeLaPartie([]);
-  const ouverte = ouvrirLaPartie(catalogue, JEU_DE_TEST, nouvelEntete(catalogue, 'rue-du-48', { graine: 1, cadence: 'auto', regles: SANS_DEROUTE }), () => {});
+  const ouverte = ouvrirLaPartie(catalogue, JEU_DE_TEST, nouvelEntete(catalogue, 'rue-du-48', { graine: 1, cadence: 'auto', regles: { ...SANS_DEROUTE, 'difficultes-extremes': false } }), () => {});
   const { partie } = ouverte, etages = () => new Map(partie.etat().battle!.combatants.map((c) => [c.id, c.pos!.z ?? 0]));
   const gestes = new Set<string>(), depart = etages();
   const portes = new Set<string>();

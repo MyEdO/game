@@ -17,6 +17,7 @@ import {
   embaucheSchema,
   lireLaCapaciteDuTrait,
   optionalSwapSchema,
+  competenceChiffreeAEmplacementSchema,
   listeDeDotations,
   possessionDeCreatureSchema,
   specialisationDeDressageSchema,
@@ -101,16 +102,6 @@ const raffineLesIncompatibilites = (lire: LecturesDuRaffinement) => {
     }
   };
 };
-
-/** `SkillRef` (`src/data/index.ts`) — la réf de Compétence de la GRAMMAIRE (`refOuSpec`, régime
- *  `specOuChoixFacultatifs` : un statbloc porte des EMPLACEMENTS, désignés au spawn) composée avec la
- *  charge utile du statbloc : `value`, le nombre IMPRIMÉ (#1463, « `value` = le seul nom du NOMBRE
- *  IMPRIMÉ au statbloc »). MÊME nœud que l'octroi d'une note « swap » (`grammaire/reference.ts`), dont l'octroi DÉSIGNE (régime
- *  par défaut) — une seule graphie de Compétence dans ce document. */
-const competenceChiffreeAEmplacementSchema = refOuSpec('skill', { value: nommerNoeud(z.number(), { nom: 'valeur' }) }, 'specOuChoixFacultatifs');
-
-
-
 
 /** Champs PROPRES d'une entrée de `creatures.json` — l'enveloppe est posée par `document()`. */
 const champs = {

@@ -3,10 +3,13 @@
  * (inventaire, background, Faveur, dépense de PX) est refusée pendant un combat par UN verdict, que le
  * geste applique en tête (`refuseSi`) et que l'écran lit sans recalculer.
  */
+import { regleActive } from '../data/schemas/catalogue/catalogue';
 import type { RaisonDuRefus } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
 
 /** Un verdict de geste : la raison du refus dans cet état, ou `null`. */
 export type VerdictDeGeste = (s: Pick<Jeu, 'battle'>) => RaisonDuRefus | null;
@@ -24,8 +27,14 @@ export const refusDuBackground: VerdictDeGeste = (s) => (s.battle ? { motif: 'ba
 export const refusDuTirageDeFiche = (s: Pick<Jeu, 'battle' | 'pendingCascade'>): RaisonDuRefus | null =>
   refusDuBackground(s) ?? (s.pendingCascade ? { motif: 'mainTenue' } : null);
 
-/** Refus d'une dépense de PX : la raison affichée, ou `null`. LDB 06 l.589 */
-export const refusDepensePx: VerdictDeGeste = (s) => (s.battle ? { motif: 'xpInCombat' } : null);
+/** Ce que lit `refusDepensePx` ; `horsPartie`, un achat simulé hors de toute partie. */
+export type EtatDeLaDepense = Partial<CatalogueDeLaPartie>
+  & ((Pick<Jeu, 'battle' | 'interlude'> & { readonly horsPartie?: undefined }) | (Pick<Jeu, 'battle'> & { readonly horsPartie: true }));
+
+/** Refus d'une dépense de PX : la raison affichée, ou `null` ; sous `depense-px-entre-aventures`, hors de l'entre-deux-aventures aussi.
+ *  LDB 06 l.589 */
+export const refusDepensePx = (s: EtatDeLaDepense): RaisonDuRefus | null =>
+  (s.battle ? { motif: 'xpInCombat' } : !s.horsPartie && !s.interlude && regleActive('depense-px-entre-aventures', catalogueDu(s)) ? { motif: 'xpEntreLesAventures' } : null);
 
 /** Refus de rompre une Faveur due en plein combat : parité de l'écran d'avant, sans appui au Source. */
 export const refusDeRompreUneFaveur: VerdictDeGeste = (s) => (s.battle ? { motif: 'breakInCombat' } : null);

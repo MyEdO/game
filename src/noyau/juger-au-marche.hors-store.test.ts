@@ -119,7 +119,7 @@ describe('repérer le Défaut que le vendeur tait (LDB 60 l.42)', () => {
   it('absent sain, l’article est au rayon avec un Défaut d’artisanat ; ni sous Guilde, ni à part nulle', () => {
     aLArmurerie();
     expect(tus().length).toBeGreaterThan(0);
-    for (const l of tus()) expect([['limitee', 'rare'].includes(dispoDe(l.id)!), qualitesDArtisanat(banc.getState().catalogue).defauts.includes(l.defautTu as never)]).toEqual([true, true]);
+    for (const l of tus()) expect([['limitee' as const, 'rare' as const].some((d) => d === dispoDe(l.id)), qualitesDArtisanat(banc.getState().catalogue).defauts.includes(l.defautTu as never)]).toEqual([true, true]);
     for (const o of [{ guilde: true }, { part: 0 }]) {
       aLArmurerie(o);
       expect([rayon().length > 0, tus()]).toEqual([true, []]);

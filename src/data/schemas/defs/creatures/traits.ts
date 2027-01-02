@@ -156,6 +156,10 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   critiqueAuZero: z.literal(true).optional(),
   /** Lustria 52 l.146 */
   imparfaiteMajeureReduite: z.literal(true).optional(),
+  /** EDOC 105 l.17 */
+  pouvoirEnCommun: nommerChamps(z.strictObject({ dieu: ref('god'), radiusM: formuleSansTirageSchema, max: z.number().int().min(1) }), {
+    dieu: { label: 'Dieu', hint: 'Celui dont les Sorts se lancent ainsi' }, radiusM: { label: 'rayon (m)' }, max: { label: 'DR au plus' },
+  }).optional(),
   /** ADE II 29 l.187 */
   structResistant: z.boolean().optional(),
   /** ADE II 29 l.191 */
@@ -183,6 +187,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   encumbranceFactor: z.number().optional(),
   /** ADE II 12 l.106 */
   consumptionFactor: z.number().optional(),
+  /** ADE II 12 l.106 */
+  facteurDeDose: z.number().int().min(2).optional(),
   /** La Caractéristique d'un Test de lancement, et la Compétence du seul Test où elle vaut, ou que le Trait de Prière
    *  permet de tenter. ADE II 13 l.15 ; Salzenmund 59 l.95 ; LDB 85 l.53-55, l.231-233 */
   castingChar: charKeySchema.optional(),
@@ -250,6 +256,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   montureDeGuerre: { label: 'Monture de guerre', hint: 'Monture menée au combat sans Désavantage' },
   monturePasPressee: { label: 'Course fermée au cavalier', hint: 'Le Test de Chevaucher ne la fait pas courir' },
   chargeDeChoc: { label: 'Charge de choc', hint: 'Sa Charge montée renverse les créatures plus petites sur son passage' },
+  pouvoirEnCommun: { label: 'Pouvoir en commun', hint: 'Chaque autre créature du même type à portée ajoute 1 DR au Sort du focaliseur, seul à incanter ce Round' },
   avantageDeCharge: { label: 'Avantage gagné à la Charge', hint: 'Remplace l’Avantage que vaut une course assez longue' },
   couvertPorte: { label: 'Couvert emporté', hint: 'Le couvert que le porteur a partout contre les tirs ; un meilleur couvert du terrain le remplace' },
   critiqueAuZero: { label: 'Incantation Critique au zéro', hint: 'Une Incantation réussie dont les unités font 0 est Critique, comme un double' },
@@ -269,6 +276,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   humeurCapricieuse: { label: 'Humeur capricieuse', hint: 'Un Test de Sociabilité face à lui tire d’abord le Tableau de Capricieux' },
   encumbranceFactor: { label: 'Facteur d’Encombrement' },
   consumptionFactor: { label: 'Facteur de consommation' },
+  facteurDeDose: { label: 'Doses pour un effet', hint: 'Doses de drogue ou de poison qu’il lui faut pour en ressentir l’effet, sous le cœur 4e' },
   castingChar: { label: 'Caractéristique d’incantation', hint: 'Celle que teste le lancement à la place de la Caractéristique de sa Compétence' },
   castingSkill: { label: 'Compétence d’incantation', hint: 'La Compétence du Test que change la Caractéristique d’incantation, ou que le Trait de Prière permet de tenter ; vide, tout Test de lancement' },
   castingHunger: { label: 'Faim à l’incantation' },

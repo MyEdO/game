@@ -19,6 +19,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { echelleDe } from '../../geometry/grid';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { apportDeLaFoule } from '../fouleDuDomaine';
+import { drDuPouvoirEnCommun } from '../pouvoirEnCommun';
 import { modsDuLieu, sousLePrisme } from '../../engine/magicEnvironment';
 import { magieDuLieu, sceneDuLieu } from '../magieDuLieu';
 import { porteeEnCases } from '../../engine/grid';
@@ -101,5 +102,6 @@ export function castContextMods(
   ];
   const rituel = opts?.rituel;
   const deRecherche = rituel?.recherches ? [{ label: t('incantation.dr.recherches'), dr: rituel.recherches, famille: 'circonstance' as const, ref: { category: 'spells', id: rituel.sort } }] : [];
-  return { mods, total: mods.reduce((n, m) => n + m.value, 0), ward, domain, env, foule: { ...foule, dr: [...foule.dr, ...deRecherche] } };
+  const enCommun = test === 'incantation' ? drDuPouvoirEnCommun(s, caster, spell, cat) : [];
+  return { mods, total: mods.reduce((n, m) => n + m.value, 0), ward, domain, env, foule: { ...foule, dr: [...foule.dr, ...deRecherche, ...enCommun] } };
 }

@@ -403,12 +403,14 @@ export function refuserLaFourchette(t: TraitPose, ctx: z.RefinementCtx, chemin: 
   t.confere?.forEach((c, i) => refuserLaFourchette(c, ctx, [...chemin, 'confere', i]));
 }
 
+/** La Compétence CHIFFRÉE d'un profil imprimé (statbloc du Bestiaire, octroi d'une note « swap ») : `value` est la valeur de
+ *  Test imprimée, sa Spécialisation peut rester au choix que le spawn désigne (`competencesDesignees`,
+ *  `noyau/monde/designationsDuProfil.ts`). #1463 */
+export const competenceChiffreeAEmplacementSchema = refOuSpec('skill', { value: nommerNoeud(z.number(), { nom: 'valeur' }) }, 'specOuChoixFacultatifs');
+
 /** Un octroi d'une note « swap » (`OptionalSwap['grant']`, `engine/statEntry.ts`) : un bonus sur une Caractéristique, ou une
  *  Compétence à la valeur de Test imprimée. */
-const swapGrantSchema = z.union([
-  caracteristiqueChiffreeSchema,
-  refOuSpec('skill', { value: nommerNoeud(z.number(), { nom: 'valeur' }) }),
-]);
+const swapGrantSchema = z.union([caracteristiqueChiffreeSchema, competenceChiffreeAEmplacementSchema]);
 
 /** Les Traits qu'une note « swap » ou un gabarit de créature retire au profil (`retires`, `noyau/monde/spawn.ts`).
  *  TT 03 l.485-487 ; MyEdO/game#6005 */

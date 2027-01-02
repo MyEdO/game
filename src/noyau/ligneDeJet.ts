@@ -51,6 +51,7 @@ import {
   cibleDuTest,
   cibleMesuree,
   DIFFICULTY_LADDER,
+  difficulteJouee,
   probabiliteDeReussite,
   seuilDeReussite,
   type CibleMesuree,
@@ -325,7 +326,8 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
   const t = declaree.test ?? {};
   // LDB 40 l.83, l.85
   const imposee = declaree.actor && difficulteEnversLesFideles(declaree.actor, t, cat);
-  const spec = imposee ? { ...declaree, difficulty: imposee.difficulty } : declaree;
+  const palier = difficulteJouee(imposee ? imposee.difficulty : declaree.difficulty, cat);
+  const spec = palier === declaree.difficulty ? declaree : { ...declaree, difficulty: palier };
   const dansLaValeur = spec.dansLaValeur ?? [];
   const fusedSum = dansLaValeur.reduce((s, m) => s + m.value, 0);
   if (!DIFFICULTY_LADDER.includes(spec.difficulty)) throw new Error(`rollLine : Difficulté inconnue « ${String(spec.difficulty)} » — la cible serait NaN.`);

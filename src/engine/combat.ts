@@ -50,6 +50,7 @@ import {
   avecSource,
   evaluerLeDeChoisi,
   deTombe,
+  plafondDesMalus,
   type De,
   type Jeteur,
 } from './tests';
@@ -906,8 +907,7 @@ export function combineMods(mods: ModLine[], cat: Catalogue = catalogueDuProcess
     else neg += m.value;
   }
   const capBonus = regleActive('combat-plafond-bonus-difficulte', cat) ?? Number.POSITIVE_INFINITY;
-  const capMalus = regleActive('combat-plafond-malus-difficulte', cat) ?? Number.POSITIVE_INFINITY;
-  return free + Math.min(capBonus, pos) + Math.max(-capMalus, neg);
+  return free + Math.min(capBonus, pos) + Math.max(-plafondDesMalus(cat), neg);
 }
 
 /** Les modificateurs négatifs d'un jet de combat : ceux que sa valeur a fondus (`dansLaValeur`), ce que ceux de sa cible

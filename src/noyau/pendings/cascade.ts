@@ -221,6 +221,16 @@ export type CascadeTableDone = CascadeTableDecl & { result: CascadeTableResult }
 /** Les deux LECTURES d'un dé d'étape (#1426) — cf. `LectureDuDe`. */
 export type StepEvaluation = 'test' | 'seuil';
 
+/**
+ * COMMENT le dé d'une étape se LIT (#1426). Absente = `'test'` : la lecture WFRP complète (LDB 12 l.28).
+ *
+ * `'seuil'` = POURCENTAGE PUR (`dé ≤ nombre visé`, MSRC 40 l.142, MDG 81 l.55) : aucune bande, aucun
+ * DR, aucun écrêtage, aucune Difficulté — et un VERDICT exigé ici (#2389), que la rangée rend tel quel.
+ */
+export type LectureDuDe =
+  | { evaluation?: 'test'; verdict?: undefined }
+  | { evaluation: 'seuil'; verdict: SeuilVerdict; difficulty?: undefined };
+
 /** VERDICT d'un dé lu en `'seuil'` (#2389) : ce que dit la rangée selon que `dé ≤ cible` ou non. */
 export interface SeuilVerdict { reussite: PlayerText; echec: PlayerText }
 
