@@ -344,7 +344,7 @@ describe('la bordée (MDG 73 l.73)', () => {
     const dr = (servants: string[], mise?: Mise) => {
       ranger(ORGUE, servants, mise);
       const equipage = g().battle!.combatants.filter((c) => lu(COQUE).crewIds!.includes(c.id));
-      return resolveVolley(lu(COQUE), lu(COQUE).postes!, 6, true, equipage, {}, g().catalogue)[0].issue.sl;
+      return resolveVolley(lu(COQUE), lu(COQUE).postes!, 6, true, equipage, undefined, g().catalogue)[0].issue.sl;
     };
     const plein = dr([PILOTE, SERVANT, 'enemy-e-4', 'enemy-e-5']);
     expect([dr([PILOTE]), dr([PILOTE, SERVANT]), dr([PILOTE, SERVANT], { competents: [true, false, true, true] })].map((x) => x - plein)).toEqual([-3, -1, -3]);

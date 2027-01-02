@@ -70,7 +70,6 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
    *  la touche, le lanceur et le jet. La graine 2 tire une ligne du tableau au-delà des triviales (AA 46 l.13). */
   function lancerSurLaCibleDebout(chanceux: boolean, choix: CritChoice) {
     const { mage, cible } = carreauEnCombat();
-    cible.important = true;
     cible.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
     poserLesBlessures(cible, blessuresDeBase(20, 20, cible));
     if (chanceux) cible.talents = [...(cible.talents ?? []), { talentId: 'chanceux', times: 1 }] as never;
@@ -94,7 +93,7 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
 
   it('cible sans Chanceux : la Mort subite refuse la Blessure critique, au Projectile comme au double de mêlée', () => {
     expect(lancerSurLaCibleDebout(false, 'critique').apres.criticalWounds ?? 0).toBe(0);
-    const { auJet, cible } = coup({ current: 20 });
+    const { auJet, cible } = coup({ current: 20, important: false });
     expect(auJet.critical, 'le double fait le Coup Critique au jet').toBe(true);
     expect(cible.criticalWounds ?? 0).toBe(0);
   });
@@ -102,7 +101,7 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
   it("cible sans Chanceux : la touche sans Blessure critique, l'issue dit l'Incantation Critique, une seule fois (LDB 46 l.30 ; AA 45 l.15, l.45)", () => {
     const { mage, res } = lancerSurLaCibleDebout(false, 'critique');
     expect(voixDuCritique()).toEqual([entreeDIncantation(mage, SORT, { genre: 'lance', dr: res.sl, critique: 'critique' }), { coupCritique: false }]);
-    expect(journal().filter((l) => /blessure critique/i.test(l))).toEqual([]);
+    expect(journal().filter((l) => /blessure critique/i.test(l)), 'la seule voix de la Blessure critique la dit écartée (LDB 18 l.44)').toEqual([expect.stringMatching(/Mort subite.*écartée/)]);
   });
 
   it('cible Chanceux : la touche dit la Blessure critique, seule voix du critique (LDB 46 l.30)', () => {

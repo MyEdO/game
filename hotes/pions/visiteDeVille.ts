@@ -14,6 +14,7 @@ interface VisiteDeVille {
   ville: string;
   vues: VueDeLOeil[];
   visite: Visite;
+  nommer?: (lieu: string) => string | undefined;
   ciel: ReturnType<typeof climatDeVisite>;
   signal: AbortSignal;
   planche: boolean;
@@ -22,7 +23,7 @@ interface VisiteDeVille {
   reprise: PlaceDuVisiteur | null;
 }
 
-export function visiterLaVille({ racine, immersion, trace, ville, vues, visite, ciel, signal, planche, panoramas, reprise }: VisiteDeVille) {
+export function visiterLaVille({ racine, immersion, trace, ville, vues, visite, nommer, ciel, signal, planche, panoramas, reprise }: VisiteDeVille) {
   const { adresses } = immersion;
   let enSurvol = false;
   const barre = document.createElement('nav');
@@ -78,7 +79,7 @@ export function visiterLaVille({ racine, immersion, trace, ville, vues, visite, 
     marcher();
     immersion.poser(cadrage);
   }, { signal });
-  monterLeGuide({ racine, immersion, trace, ville, panoramas, carnet: visite.groupe?.carnet, nommer: visite.nommer, rejoindre, survoler, signal });
+  monterLeGuide({ racine, immersion, trace, ville, panoramas, carnet: visite.groupe?.carnet, nommer, rejoindre, survoler, signal });
   mancheDeLaMarche(racine, immersion, signal);
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented || racine.closest('[hidden]')) return;

@@ -360,7 +360,7 @@ describe('bordée ratée : chaque pièce lit son Incident sur son d100 (MDG 73 l
   /** La volée des pièces de la nef, leurs d100 à `jets`, ratée sauf `reussie`. */
   function volee(jets: number[], { merScale = false, reussie = false } = {}): boolean {
     const nef = de('nef');
-    const tirs = nef.postes!.flatMap((p, i) => resolveVolley(nef, [p], reussie ? 2 : -2, reussie, nef.crewIds!.map(de), { merScale }, g().catalogue)
+    const tirs = nef.postes!.flatMap((p, i) => resolveVolley(nef, [p], reussie ? 2 : -2, reussie, nef.crewIds!.map(de), merScale ? nef.crewIds!.map(de) : undefined, g().catalogue)
       .map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue, de: jets[i] })));
     return jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'cible', actedAvant: false, tirs });
   }

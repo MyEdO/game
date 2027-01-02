@@ -1,7 +1,7 @@
 /** Les phrases des ops : le combat. */
 import { t } from '../../../../i18n';
 import { qualityRefLabel, refLabel, testSkillLabel } from '../../../../data/schemas/catalogue/libelles';
-import { humanizeFormula, humanizePerSL, plural } from '../nombres';
+import { humanizeFormula, humanizePerSL } from '../nombres';
 import { humanizeCondition } from '../conditions';
 import { avecSigne } from '../../../../lib/avecSigne';
 import { libelleDeDifficulte } from '../../../../engine/types';
@@ -36,14 +36,14 @@ export const MOTS_DU_COMBAT = {
   quitterLaRencontre: () => t('codex.op.quitterLaRencontre'),
   prendreLaSelle: () => t('codex.op.prendreLaSelle'),
   prendreLePiedDansLEtrier: () => t('codex.op.prendreLePiedDansLEtrier'),
-  chain: (o, cat) => t('codex.op.chaine', { n: humanizeFormula(o.maxBounces, cat), s: plural(o.maxBounces, '', 's'), m: humanizeFormula(o.hopM, cat), si: humanizeCondition(o.when, [], false, cat) })
+  chain: (o, cat) => t('codex.op.chaine', { n: humanizeFormula(o.maxBounces, cat), compte: Number(o.maxBounces), m: humanizeFormula(o.hopM, cat), si: humanizeCondition(o.when, [], false, cat) })
     + (o.enLigne ? t('codex.op.chaine.enLigne') : '')
     + (o.dansLaPortee ? t('codex.op.chaine.dansLaPortee') : '')
-    + (o.degatsParSaut ? t('codex.op.chaine.degats', { n: avecSigne(o.degatsParSaut), s: plural(o.degatsParSaut, '', 's') }) : '')
-    + (o.ciblesParDR ? t('codex.op.chaine.parDR', { v: humanizePerSL(o.ciblesParDR) }) : ''),
+    + (o.degatsParSaut ? t('codex.op.chaine.degats', { n: avecSigne(o.degatsParSaut) }) : '')
+    + (o.ciblesParDR ? t('codex.op.chaine.parDR', { v: humanizePerSL(o.ciblesParDR), compte: Number(o.ciblesParDR.amount) }) : ''),
   incidentDeBete: (o, cat) => t(`codex.op.incidentDeBete.${o.issue}`, { test: testSkillLabel({ skill: o.skill }, cat) ?? o.skill.id, difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) })
     + (o.convalescence ? t('codex.op.incidentDeBete.convalescence') : ''),
   sequelleDeMonte: (o, cat) => t('codex.op.sequelleDeMonte', { incident: refLabel('effectTableRows', o.incident, undefined, cat) }),
   delayed: (o, cat) => t('codex.op.differe', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') }) + (o.interruptible ? t(o.interruptible === 'priere' ? 'codex.op.differe.priere' : 'codex.op.differe.interruptible') : ''),
-  attaquesSubies: ({ count, assaillant: { statblock: { label: assaillant } } }) => (count ? t('codex.op.attaquesSubies', { nombre: formatDice(count.dice), s: plural(count, '', 's'), assaillant }) : t('codex.op.attaquesSubies.une', { assaillant })),
+  attaquesSubies: ({ count, assaillant: { statblock: { label: assaillant } } }) => (count ? t('codex.op.attaquesSubies', { nombre: formatDice(count.dice), compte: Number(count), assaillant }) : t('codex.op.attaquesSubies.une', { assaillant })),
 } satisfies Partial<MotsDesOps>;

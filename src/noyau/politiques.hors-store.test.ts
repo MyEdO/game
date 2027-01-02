@@ -8,9 +8,10 @@ import { cloturer } from './effets/suites';
 import type { Compagnie } from './etat';
 import { suivreLesPolitiques } from './politiques';
 import { butsDe } from './profilsDeCompagnie';
-import { A, B, CONQUERANTS, E, REGLAGE, carte, sceneDu } from './tourDeCampagne.testkit';
+import { A, B, C, CONQUERANTS, D, E, REGLAGE, carte, sceneDu } from './tourDeCampagne.testkit';
 import type { PolitiqueDeFaction, ReglageDuTour } from './tourDeCampagne/etat';
 import { ordreDeLIA } from './tourDeCampagne/forces';
+import { leveesEchues } from './tourDeCampagne/levees';
 import { refusDuReglageDuTour } from './tourDeCampagne/rencontre';
 import { premierTour } from './tourDeCampagne/reglage';
 
@@ -95,6 +96,29 @@ describe('un choix qui presse', () => {
     expect([politique(), dites()]).toEqual(['riche', []]);
   });
 
+  it('une faction sans personne dont la levée attend une Condition suit sa politique, et ne lève que sous cette Condition (#8124)', () => {
+    const { suivre, politique, b } = banc(E, 40);
+    const armee = { profil: 'conquerants', label: 'L’armée', rythme: { semaines: 1 }, plafond: 1, when: { kind: 'etat', etat: ETAT, value: 'riche' } } as const;
+    b.setState((s) => ({ reglageDuTour: { ...politiques(POLITIQUE), levees: { [GUILDE]: armee, [LIGUE]: { ...armee, when: undefined } } }, flags: { or: true }, compagnies: s.compagnies.filter((c) => c.id !== 'guilde') }));
+    const levent = () => leveesEchues(b.getState() as never).map(({ faction }) => faction);
+    expect(levent(), 'avant le choix').toEqual([LIGUE]);
+    suivre();
+    expect([politique(), levent()]).toEqual(['riche', [GUILDE, LIGUE]]);
+  });
+
+  it('la conduite d’un choix mène la compagnie à son lieu (#8124)', () => {
+    const { b, compagnie } = banc(E, 0);
+    const cible = (lieu: typeof A) => {
+      b.setState((s) => ({
+        reglageDuTour: politiques([{ valeur: 'tranquille', conduite: { but: 'conquerir', lieu: { id: lieu } } }]), etats: { [ETAT]: 'tranquille' },
+        compagnies: s.compagnies.map((c) => (c.id === 'guilde' ? { ...c, pilotage: SANS_MOTIF } : c)).filter((c) => c.id !== 'ligue'),
+        tenants: {}, worldMap: { ...carte(), places: carte().places.map(({ tenant: _, ...p }) => p) },
+      }));
+      return ordreDeLIA(b.getState() as never, compagnie('guilde').id).motif;
+    };
+    expect([cible(C), cible(D)]).toEqual([C, D].map((lieu) => ({ but: 'conquerir', cible: { lieu } })));
+  });
+
   it('une compagnie suit les buts du choix de sa faction', () => {
     const { b, compagnie } = banc(E, 0);
     const but = () => ordreDeLIA(b.getState() as never, compagnie('guilde').id).motif?.but;
@@ -124,6 +148,7 @@ describe('une politique refusée au chargement', () => {
     ['un dernier choix qui peut manquer', [{ valeur: 'assiegee', siMenacee: true }], { motif: 'politiqueSansRepli', faction: GUILDE }],
     ['une valeur prise deux fois', [{ valeur: 'riche', urgent: true }, { valeur: 'riche' }], { motif: 'politiqueInconnue', faction: GUILDE, valeur: 'riche' }],
     ['une condition d’une faction inconnue', [{ valeur: 'riche', when: { kind: 'membresVivants', faction: { id: 'personne' }, min: 1 } }, { valeur: 'tranquille' }], { motif: 'politiqueCondition', faction: GUILDE, valeur: 'riche' }],
+    ['une conduite vers un lieu absent de la carte', [{ valeur: 'riche', when: { kind: 'flag', expr: 'or' }, conduite: { but: 'conquerir', lieu: { id: 'nulle-part' } } }, { valeur: 'tranquille' }], { motif: 'politiqueConduite', faction: GUILDE, valeur: 'riche', lieu: 'nulle-part' }],
     ['un but de poids négatif', [{ valeur: 'riche', buts: { conquerants: { conquerir: -1 } } }], { motif: 'politiqueButs', faction: GUILDE, valeur: 'riche', raison: { motif: 'ordresPoids', but: 'conquerir', poids: -1 } }],
   ] as [string, PolitiqueDeFaction, object][])('%s', (_quoi, politique, attendu) => {
     expect(refus(politique)).toEqual(attendu);

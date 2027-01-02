@@ -1547,6 +1547,7 @@
       "page": 214,
       "note": "VDM 96 l.75"
     },
+    "maison": "VDM 96 l.75 laisse l’effet au MJ : la rangée relance sur le Tableau. Lecture révisable.",
     "entries": [
       {
         "min": 1,
@@ -1791,7 +1792,7 @@
       {
         "min": 96,
         "max": 100,
-        "label": "Au choix du MJ — arbitrage maison : le jeu n'a pas de MJ, la rangée relance sur le Tableau",
+        "label": "Au choix du MJ",
         "ops": [
           {
             "op": "rollTable",
@@ -16768,7 +16769,8 @@
                           "id": "savoir",
                           "spec": "loi"
                         },
-                        "difficulty": "accessible"
+                        "difficulty": "accessible",
+                        "contexte": "plaidoirie"
                       },
                       "reussite": {
                         "kind": "sequence",
@@ -20509,7 +20511,8 @@
                           "id": "savoir",
                           "spec": "loi"
                         },
-                        "difficulty": "accessible"
+                        "difficulty": "accessible",
+                        "contexte": "plaidoirie"
                       },
                       "reussite": {
                         "kind": "sequence",
@@ -31774,7 +31777,8 @@
                 "entryId": "voyageurs-gens-du-vieux-monde",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "voyageurs"
           },
           "reussite": {
             "kind": "effet",
@@ -31830,7 +31834,8 @@
                 "entryId": "voyageurs-marchands",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "voyageurs"
           },
           "reussite": {
             "kind": "effet",
@@ -32844,7 +32849,7 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "contexte": "rencontreDExpedition",
+            "contexte": "piegeDExpedition",
             "subi": true
           },
           "reussite": {
@@ -44787,7 +44792,7 @@
               {
                 "skill": {
                   "id": "divertissement",
-                  "spec": "comedie"
+                  "spec": "interpretation"
                 }
               },
               {
@@ -47839,7 +47844,8 @@
                 "id": "savoir",
                 "spec": "loi"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "contexte": "plaidoirie"
             },
             "reussite": {
               "kind": "effet",
@@ -47913,7 +47919,8 @@
                 "id": "savoir",
                 "spec": "loi"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "contexte": "plaidoirie"
             },
             "reussite": {
               "kind": "si",
@@ -51445,7 +51452,8 @@
                     "id": "savoir",
                     "spec": "loi"
                   },
-                  "difficulty": "intermediaire"
+                  "difficulty": "intermediaire",
+                  "contexte": "plaidoirie"
                 },
                 "reussite": {
                   "kind": "effet",
@@ -54444,7 +54452,8 @@
                     "skill": {
                       "id": "charme"
                     },
-                    "difficulty": "tresDifficile"
+                    "difficulty": "tresDifficile",
+                    "contexte": "plaidoirie"
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -70681,6 +70690,142 @@
     ]
   },
   {
+    "id": "demon-inferieur-seul",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Démon inférieur qui répond à la Prière",
+    "maison": "Le livre fait apparaître un démon inférieur sans dire lequel (CRB 065 l.60). Valeur maison : 1d10 désigne sa sorte, à parts égales entre les démons inférieurs des quatre dieux du Chaos et la Furie du Chaos.",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 218,
+      "note": "CRB 065 l.60"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "combat",
+        "kind": "colere-des-dieux",
+        "entryId": "colere-interferences-demoniaques",
+        "entryCategory": "imparfaiteRows"
+      }
+    },
+    "entries": [
+      {
+        "id": "demon-inferieur-seul-sanguinaire",
+        "min": 1,
+        "max": 2,
+        "label": "Sanguinaire de Khorne",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "sanguinaire-de-khorne"
+            },
+            "count": 1,
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      },
+      {
+        "id": "demon-inferieur-seul-demonette",
+        "min": 3,
+        "max": 4,
+        "label": "Démonette de Slaanesh",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "demonette-de-slaanesh"
+            },
+            "count": 1,
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      },
+      {
+        "id": "demon-inferieur-seul-porte-peste",
+        "min": 5,
+        "max": 6,
+        "label": "Porte-Peste de Nurgle",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "porte-peste-de-nurgle"
+            },
+            "count": 1,
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      },
+      {
+        "id": "demon-inferieur-seul-horreur",
+        "min": 7,
+        "max": 8,
+        "label": "Horreur rose",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "horreur-rose"
+            },
+            "count": 1,
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      },
+      {
+        "id": "demon-inferieur-seul-furie",
+        "min": 9,
+        "max": 10,
+        "label": "Furie du Chaos",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "furie-du-chaos"
+            },
+            "count": 1,
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "invocations-sans-nom",
     "type": "tables",
     "kind": "tiree",
@@ -71545,7 +71690,8 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "subi": true
+            "subi": true,
+            "contexte": "piege"
           },
           "reussite": {
             "kind": "sequence",
@@ -71630,7 +71776,8 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "subi": true
+            "subi": true,
+            "contexte": "piege"
           },
           "reussite": {
             "kind": "sequence",
@@ -71710,7 +71857,8 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "subi": true
+            "subi": true,
+            "contexte": "piege"
           },
           "reussite": {
             "kind": "sequence",
@@ -71796,7 +71944,8 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "subi": true
+            "subi": true,
+            "contexte": "piege"
           },
           "reussite": {
             "kind": "sequence",
@@ -71976,7 +72125,8 @@
                 "entryId": "sylvanie-negociants",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "voyageurs"
           },
           "reussite": {
             "kind": "effet",
@@ -72267,7 +72417,8 @@
                 "entryId": "sylvanie-funerailles",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "particularitesLocales"
           },
           "reussite": {
             "kind": "effet",
@@ -93441,7 +93592,8 @@
                 "entryId": "ecluse-l-imposteur",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "questionFluviale"
           },
           "reussite": {
             "kind": "choix",
@@ -93816,7 +93968,8 @@
                 "entryId": "ecluse-un-petit-supplement",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "questionFluviale"
           },
           "reussite": {
             "kind": "choix",
@@ -94673,7 +94826,8 @@
                   "entryId": "skygg-tue-a-la-tache",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -94990,7 +95144,8 @@
                   "entryId": "skygg-tonneau",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -95079,7 +95234,8 @@
                   "entryId": "skygg-gardes",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -95279,7 +95435,8 @@
                   "entryId": "skygg-esclaves-skavens",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -95499,7 +95656,8 @@
                   "entryId": "skygg-esclaves",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -95699,7 +95857,8 @@
                   "entryId": "skygg-technomage",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -95920,7 +96079,8 @@
                   "entryId": "skygg-esclaves-du-clan-galeux",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -96119,7 +96279,8 @@
                   "entryId": "skygg-poussez-vous",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -96318,7 +96479,8 @@
                   "entryId": "skygg-cultistes",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",

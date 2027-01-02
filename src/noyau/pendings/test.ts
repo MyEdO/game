@@ -4,7 +4,9 @@ import type {
   LigneDeDR,
   TestDAgir,
 } from '../../engine/types';
-import type { CascadeStep } from './cascade';
+import type { CascadeSecondRead, CascadeStep } from './cascade';
+import type { BuiltCascadeStep } from '../stepBrand';
+import type { OpposedFreeze } from './gels';
 import type { IdDeCompagnie } from '../designations';
 import type { EscaladeEnAttente } from '../monde/climbMove';
 import type { ModeDeMarche } from '../etalDuMarchand';
@@ -25,6 +27,8 @@ export type LigneDuCran = {
   mods?: ModLine[];
   modsDR?: LigneDeDR[];
   support?: SupportDetail;
+  /** La seconde lecture du Test combiné, soutenue au même cran ; `null` : ce candidat le jette en Test simple. LDB 12 l.206 ; LDB 10 l.354 */
+  second?: CascadeSecondRead | null;
 } & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
 
 /** Ce qu'un candidat porte au jet, quelle que soit l'équipe : sa Difficulté, son outil, ce qu'il teste. */
@@ -56,9 +60,12 @@ export type CandidatDuTest = FicheDuCandidat & {
  *  réécrit sur les aidants retenus, ou ceux qui jettent avec lui au Test étendu. #6561 */
 export type JetDuGroupe = FicheDuCandidat & LigneDuCran & { aidants?: AidantDuTestEtendu[] };
 
+/** Les branches d'un Test combiné dont une seule lecture réussit, la première ou la seconde (`suiteDuTest`, `noyau/testCombine.ts`). LDB 12 l.206 */
+export interface BranchesPartielles { premiereSeule?: Flow; secondeSeule?: Flow }
+
 /** Ce que joue le Test de scène de l'étape `testDeScene` une fois son dé validé : ses branches, le vocabulaire qu'elles
  *  parlent et ce que son issue fait d'autre. */
-export interface TestDeScene {
+export interface TestDeScene extends BranchesPartielles {
   /** Les branches du Test, celles du nœud `test` du Flow. */
   onSuccess: Flow;
   onFailure: Flow;
@@ -75,6 +82,8 @@ export interface TestDeScene {
 }
 /** Le Test réussi que des gardes (`testDAgir.avantUnTest`) retiennent : son étape, et les gardes qui restent à passer. VDM 75 l.211 */
 export interface TestRetenu { etape: CascadeStep; gardes: GardeDeTest[] }
+/** L'étape d'un acteur qui attend le jet de son adversaire, et l'opposition à laquelle ce jet manque. LDB 12 l.160 */
+export interface TestOpposeEnAttente { etape: BuiltCascadeStep; opposition: Omit<OpposedFreeze, 'aT'> }
 /** Une garde qu'un effet met devant le Test de `porteur`, l'effet qui l'exige. VDM 75 l.86, l.211, l.391 */
 export type GardeDeTest = Pick<TestDAgir, 'test'> & { porteur: string; label: string; source?: EffectSource };
 /** La réaction de Porte-bouclier, `AA 86 l.79`. */

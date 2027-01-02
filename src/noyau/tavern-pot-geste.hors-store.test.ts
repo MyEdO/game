@@ -256,7 +256,7 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
     } finally {
       brancherLeCatalogue(ambiant === null ? null : () => ambiant);
     }
-    expect(avant).toEqual(`Pot (fixture) — Siège zéro contre Siège un, perdu : Siège zéro abandonne. ${t('tavern.potFinal', { manches: 1, mise: formatMoney(fromBrass(10)), s: '', soldes: `Siège zéro gagne ${formatMoney(fromBrass(10))} et Siège un perd ${formatMoney(fromBrass(10))}` })}`);
+    expect(avant).toEqual(`Pot (fixture) — Siège zéro contre Siège un, perdu : Siège zéro abandonne. ${t('tavern.potFinal', { manches: 1, mise: formatMoney(fromBrass(10)), soldes: `Siège zéro gagne ${formatMoney(fromBrass(10))} et Siège un perd ${formatMoney(fromBrass(10))}` })}`);
   });
 
   it('C24 — fin de manche avec un gagnant : rien n’est dit du pot', () => {

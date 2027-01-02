@@ -240,9 +240,10 @@ function fractureSequela(severity: string, location: HitLocation, shape: BodySha
   return { ...pose, desc: fiche.desc, ops: [location === 'tete' ? { op: 'skillMod', skill: { id: 'langue' }, mod: pen } : { op: 'charMod', characteristic: 'agilite', mod: pen }] };
 }
 
-/** Difficulté du Test de fin de fracture (LDB 18 l.200/210) selon la sévérité. */
-export function fractureEndDifficulty(severity: string): Difficulty {
-  return severity === 'majeur' ? 'intermediaire' : 'accessible';
+/** La Difficulté des Tests de la fracture `t`, que porte sa fiche (`difficulteDeGuerison`). LDB 18 l.200-210 ; CRB 038 l.222-230 */
+export function difficulteDeLaFracture(t: Pick<Trauma, 'traumaId' | 'severity' | 'location'>, cat: Catalogue): Difficulty {
+  const id = t.traumaId ?? dechirureFractureFicheId('fracture', t.severity ?? 'mineur', t.location ?? 'corps');
+  return garanti(traumaFicheById(id, cat).difficulteDeGuerison, id, 'Difficulté de guérison');
 }
 
 /**
@@ -265,7 +266,7 @@ export function applyFractureEnd(
 /**
  * Convalescence : décompte `days` jours sur chaque trauma à durée. Étapes (LDB 18) :
  *  - déchirure majeure → rémission partielle (−20→−10) au passage de la mi-durée (l.229) ;
- *  - fracture atteignant 0 → Test de Résistance de fin (Accessible mineure / Intermédiaire majeure, l.200/210)
+ *  - fracture atteignant 0 → Test de Résistance de fin (`difficulteDeLaFracture`, l.200/210)
  *    SAUF si la fracture a été « réduite » (bandée, `fractureSet`, l.202) ; un échec laisse une séquelle
  *    permanente (−5/−10 Ag). Sinon le trauma disparaît (pénalités levées) + `criticalWounds`−−.
  * Le Test de fin de fracture n'est PAS roulé ici : il part à la porte (`defer`), qui en calcule la
@@ -276,7 +277,7 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
   if (!c.traumas?.length || days <= 0) return [];
   const log: EntreeDuJournal[] = [];
   const remaining: Trauma[] = [];
-  const fractureTests: { severity: string; location: string; label: string; crb: boolean }[] = [];
+  const fractureTests: { severity: string; location: string; label: string; crb: boolean; difficulty: Difficulty }[] = [];
   for (const t of c.traumas) {
     // « Pied écrasé » (AA 46 l.110 / LDB) : perte définitive du membre si la Chirurgie de la plaie n'est pas
     // faite dans le délai (1d10 jours). L'opération réussie retire la plaie AVANT l'échéance (removeSurgicalTrauma)
@@ -302,7 +303,7 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
     }
     // Résolu : la fracture/déchirure est retirée, la Blessure critique décomptée (LDB 18 l.220).
     if (!t.critiqueId) decompterUnCritiqueGueri(c);
-    if (t.kind === 'fracture' && !t.fractureSet) fractureTests.push({ severity: t.severity ?? 'mineur', location: t.location ?? '', label: t.label, crb: !!t.crb });
+    if (t.kind === 'fracture' && !t.fractureSet) fractureTests.push({ severity: t.severity ?? 'mineur', location: t.location ?? '', label: t.label, crb: !!t.crb, difficulty: difficulteDeLaFracture(t, cat) });
     log.push(entreeDeGuerison(c, t));
   }
   c.traumas = remaining;
@@ -313,7 +314,7 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
   // appliquée par l'applier `convalescence-fracture` (`applyFractureEnd`). La porte est EXIGÉE au type : il n'y
   // a pas de chemin où cette fracture se résout dans le dos du joueur.
   for (const f of fractureTests) {
-    defer({ kind: 'convalescence-fracture', label: `Convalescence — ${f.label}`, test: { skill: { id: 'resistance' } }, difficulty: fractureEndDifficulty(f.severity),
+    defer({ kind: 'convalescence-fracture', label: `Convalescence — ${f.label}`, test: { skill: { id: 'resistance' } }, difficulty: f.difficulty,
       meta: { severity: f.severity, location: f.location, ...(f.crb && { crb: true }) } });
   }
   return log;

@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
+import { nommerNoeud } from '../../grammaire/meta';
 import { refOuSpec } from '../../grammaire/ref';
 import { avancement, talentDEspece } from '../../grammaire/avancement';
 import { traitInstanceSchema } from '../../grammaire/reference';
@@ -25,8 +26,8 @@ const doc = document(
     fortune: z.number(),
     /** CRB 015 l.16-27 ; `null` : Caractéristique inexistante, forme du profil de créature (`creatures.ts` `char`). LDB 77 l.107 */
     baseChar: z.record(charKeySchema, z.number().nullable()),
-    /** CRB 008 l.55 */
-    langues: z.array(refOuSpec('skill')),
+    /** `augmentations` : absent, celles d'une langue couramment parlée. CRB 008 l.55 ; Lustria 54 l.89 */
+    langues: z.array(refOuSpec('skill', { augmentations: nommerNoeud(z.number().int().positive().optional(), { nom: 'augmentations' }) })),
     /** CRB 008 l.59 */
     skills: z.array(avancement('skill')),
     /** CRB 008 l.63 */

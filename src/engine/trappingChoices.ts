@@ -350,7 +350,7 @@ function resoudre(ref: BrancheDeDotation, chemin: readonly number[], choices: Ch
   }
   const { qualities } = combinaisonChoisie(e, choices, cat);
   if ('lot' in e.ref) return e.ref.lot.map((membre, k) => ({ adresse: adresseDeCreation.dotation([...chemin, k]), ref: { ...membre, qualities } }));
-  return [{ adresse, ref: { id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.value ? { value: e.ref.value } : {}), ...(e.ref.appearance ? { appearance: e.ref.appearance } : {}), qualities } }];
+  return [{ adresse, ref: { id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.value ? { value: e.ref.value } : {}), ...(e.ref.appearance ? { appearance: e.ref.appearance } : {}), ...('place' in e.ref && e.ref.place ? { place: e.ref.place } : {}), qualities } }];
 }
 
 /** Les dotations des branches de `dotations` que `choices` n'a pas prises. LDB 85 l.33 */

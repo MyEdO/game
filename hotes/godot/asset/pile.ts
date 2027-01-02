@@ -102,7 +102,24 @@ type Poids = Pick<MaillageDePile, 'os' | 'poids' | 'noms'>;
 type Vecteur = [number, number, number];
 const NUL: Vecteur = [0, 0, 0];
 
-const cellule = (x: number): number => Math.floor(x / PORTEE_DE_COUVERTURE_M);
+// #2982. Les cellules ne servent qu’à choisir des candidats. Les distances restent mesurées en mètres.
+// Borner aussi l’étendue d’un grand triangle isolé évite de remplir des millions de cases vides.
+function pasDeLaGrille(p: Float32Array, indices: ArrayLike<number>): number {
+  const bas = [Infinity, Infinity, Infinity], haut = [-Infinity, -Infinity, -Infinity];
+  let portee = 0;
+  for (let t = 0; t + 2 < indices.length; t += 3) {
+    for (let axe = 0; axe < 3; axe++) {
+      const a = p[3 * indices[t] + axe], b = p[3 * indices[t + 1] + axe], c = p[3 * indices[t + 2] + axe];
+      const min = Math.min(a, b, c), max = Math.max(a, b, c);
+      bas[axe] = Math.min(bas[axe], min);
+      haut[axe] = Math.max(haut[axe], max);
+      portee = Math.max(portee, max - min);
+    }
+  }
+  return Math.max(PORTEE_DE_COUVERTURE_M, portee / 6, ...haut.map((x, i) => (x - bas[i]) / 64));
+}
+
+const cellulesDe = (pas: number) => (x: number): number => Math.floor(x / pas);
 /** La clé d'une cellule, exacte à moins de 2¹⁰ cellules de l'origine sur chaque axe ; au-delà, deux cellules qui
  *  partagent une clé ne font que proposer des triangles que `visiterLaCouverture` écarte. */
 export const cleDeCellule = (i: number, j: number, k: number): number => (i + 1024) + (j + 1024) * 2048 + (k + 1024) * 4194304;
@@ -115,10 +132,11 @@ interface Visites {
 }
 
 /** Une surface posée : ses positions à plat, ses triangles (indices par trois) et ceux-ci rangés par cellule de
- *  `PORTEE_DE_COUVERTURE_M` de côté qu'ils touchent. */
+ *  côté au moins égal à `PORTEE_DE_COUVERTURE_M` qu'ils touchent. */
 export interface Couverture {
   readonly positions: Float32Array;
   readonly indices: ArrayLike<number>;
+  readonly pas: number;
   readonly grille: ReadonlyMap<number, readonly number[]>;
   /** Par triangle (t / 3), 1 s'il est de la couverture ; absent, tous en sont (#4753). */
   readonly retenus?: Uint8Array;
@@ -127,6 +145,7 @@ export interface Couverture {
 
 /** La couverture des triangles `indices` sur les positions `p`. */
 export function couvertureDe(p: Float32Array, indices: ArrayLike<number>): Couverture {
+  const pas = pasDeLaGrille(p, indices), cellule = cellulesDe(pas);
   const grille = new Map<number, number[]>();
   for (let t = 0; t + 2 < indices.length; t += 3) {
     const a = indices[t] * 3, b = indices[t + 1] * 3, c = indices[t + 2] * 3;
@@ -138,7 +157,7 @@ export function couvertureDe(p: Float32Array, indices: ArrayLike<number>): Couve
       else grille.set(cle, [t]);
     }
   }
-  return { positions: p, indices, grille, visites: { vus: new Float64Array(Math.floor(indices.length / 3)), tour: 0, enCours: false } };
+  return { positions: p, indices, grille, pas, visites: { vus: new Float64Array(Math.floor(indices.length / 3)), tour: 0, enCours: false } };
 }
 
 /** Les marques d'un parcours de `couverture`, celles qu'elle garde, ou neuves si un parcours d'elle est en cours ; le
@@ -179,6 +198,7 @@ export function visiterLaCouverture(
   visite: (e: number, t: number, a: number, b: number, c: number, tx: number, ty: number, tz: number) => void,
 ): void {
   const { positions: p, indices, grille } = couverture;
+  const cellule = cellulesDe(couverture.pas);
   const ci = cellule(x), cj = cellule(y), ck = cellule(z);
   const visites = prendreLesVisites(couverture);
   try {
@@ -215,6 +235,7 @@ export function croiserLaCouverture(
   visite: (part: number, ea: number) => void,
 ): void {
   const { positions: p, indices, grille } = couverture;
+  const cellule = cellulesDe(couverture.pas);
   const visites = prendreLesVisites(couverture);
   try {
     for (let i = cellule(Math.min(ax, bx)); i <= cellule(Math.max(ax, bx)); i++) for (let j = cellule(Math.min(ay, by)); j <= cellule(Math.max(ay, by)); j++) for (let k = cellule(Math.min(az, bz)); k <= cellule(Math.max(az, bz)); k++) {

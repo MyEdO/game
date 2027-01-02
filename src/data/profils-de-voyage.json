@@ -127,7 +127,8 @@
                 "entryId": "edoc",
                 "entryCategory": "profilsDeVoyage"
               }
-            }
+            },
+            "contexte": "particularitesLocales"
           },
           "reussite": {
             "kind": "effet",
@@ -906,7 +907,8 @@
                 "entryId": "sylvanie",
                 "entryCategory": "profilsDeVoyage"
               }
-            }
+            },
+            "contexte": "particularitesLocales"
           },
           "reussite": {
             "kind": "effet",

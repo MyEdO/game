@@ -32,6 +32,7 @@
 - [Événements lustriens (Lustrian Events)](#événements-lustriens-lustrian-events)
 - [Activités lustriennes (New Endeavours)](#activités-lustriennes-new-endeavours)
 - [Skeggi et ses abords : cadre de campagne](#skeggi-et-ses-abords--cadre-de-campagne)
+- [Le sud et la Côte des Vampires : cadre de campagne](#le-sud-et-la-côte-des-vampires--cadre-de-campagne)
 
 ---
 
@@ -118,7 +119,7 @@ Entrée de l'Atlas 4e qui correspond : [Ambitions](creation.md#ambitions) (Ambit
 
 ## Habitats de Lustrie et Focalisation (Ghur, Ghyran)
 
-**Source :** Lustria 05 l.7 ; Lustria 82 l.3-35
+**Source :** Lustria 05 l.7 ; Lustria 44 l.31 ; Lustria 82 l.3-35
 
 Le continent est couvert, pour l'essentiel, de jungle ou de marais ; vers le cap méridional, la savane (Lustria 05 l.7) :
 
@@ -132,6 +133,8 @@ Le continent est couvert, pour l'essentiel, de jungle ou de marais ; vers le cap
 
 **Une Focalisation critique** y donne une Incantation Imparfaite Majeure au lieu d'une Mineure. Avec *Harmonisation aethyrique*, elle reste Mineure. (Lustria 82 l.13, Lustria 82 l.35)
 
+**À Tlaxtlan**, tes Tests d'Incantation et de Focalisation pour un Sort des *Cieux* ont +2 DR. Quand Morrslieb est pleine, si le MJ le veut, un 8 au dé des unités donne une Incantation Imparfaite Mineure. (Lustria 44 l.31)
+
 ### Preuves
 
 Quatre habitats sont décrits : jungle (Lustria 82 l.5), montagnes (Lustria 82 l.15), plaines méridionales de Culchan (Lustria 82 l.21), marais et bassins fluviaux (Lustria 82 l.27). La jungle est dite hostile aux sang-chaud, avec des contraintes que le texte ne chiffre pas (Lustria 82 l.9) :
@@ -141,6 +144,10 @@ Quatre habitats sont décrits : jungle (Lustria 82 l.5), montagnes (Lustria 82 l
 Les saisons des plaines Culchan sont inversées par rapport au Vieux Monde (Lustria 82 l.23) :
 
 > « Seasons here are the opposite of those found in the Old World (e.g., winter in the Old World is summer in the Culchan Plains). » — Lustria 82 l.23
+
+Tlaxtlan favorise la magie des Cieux (Lustria 44 l.31) :
+
+> « Any Character attempting Casting or Channelling Tests for Lore of Heavens spells in Tlaxtlan receives +2 SL. If Morrslieb is full (at the GM's discretion), any roll of an 8 on the units die results in a Minor Miscast, as per the Malignant Influences rule (**WFRP,** page 236). » — Lustria 44 l.31
 
 **Encadré *A Bit of a Beast*** (Lustria 82 l.11-13) :
 
@@ -1753,3 +1760,49 @@ Pahuax, la Cité de Cendre, que les Skinks caméléons explorent pour Hexoatl (L
 > « Chameleon Skinks explore the City of Ash, recovering treasures and sending them to Hexoatl. » — Lustria 42 l.11
 
 **Implémente :** [État calculé](../implemente.generated.md#4elustrieskeggi-et-ses-abords-cadre-de-campagne)
+
+---
+
+## Le sud et la Côte des Vampires : cadre de campagne
+
+**Source :** Lustria 24 l.7-15 ; Lustria 25 l.27-37 ; Lustria 28 l.17-33 ; Lustria 29 l.19-37 ; Lustria 44 l.5-25 ; Lustria 47 l.5
+
+Cadre de campagne : les cités et les puissances du sud que le paquet de Lustrie met en jeu, sans mécanique. Le livre n'en chiffre ni les effectifs ni les délais, valeurs d'adaptation du paquet tracées à leur ticket. La magie des Cieux à Tlaxtlan se lit à la section des habitats.
+
+Tlaxtlan, quatrième cité-temple, s'étend sans murailles au sud des marais des Piranhas (Lustria 44 l.5) ; ses Mages-Prêtres ne font pas tuer les étrangers et laissent commercer avec eux (Lustria 44 l.21-25), et le flux géomantique y mène les pas vers la place centrale (Lustria 47 l.5) :
+
+> « Tlaxtlan, the fourth founded temple-city, lies south of the Piranha Swamps. » — Lustria 44 l.5
+
+> « So far, they have determined these newcomers are a part of the Great Plan, and not to be killed out of hand. » — Lustria 44 l.21
+
+> « If one is not careful, they might unconsciously follow their feet into the barrios and all the way to the central plaza. » — Lustria 47 l.5
+
+Quetza la Souillée est un cratère où rien ne pousse, au nord-est d'Axlotl (Lustria 24 l.7), sous lequel restent des galeries et des trésors (Lustria 24 l.15) ; une comète appelée par Tetto'eko l'a rasée (Lustria 25 l.27) :
+
+> « This crater lies several hundred miles' hard journey north and east of the city of Axlotl. » — Lustria 24 l.7
+
+> « Few adventurers survive the terrible journey to behold the crater that now stands as the only reminder that the doomed temple-city existed at all. » — Lustria 24 l.15
+
+Le Clan Pestilens y revient sous les ordres de Skrolk (Lustria 25 l.33), et nul n'en remonte sans marque de la Corruption (Lustria 25 l.37) :
+
+> « Led by Lord Skrolk, one of Clan Pestilens's mightiest Plaguelords, this expedition has already breached the deepest caverns beneath Quetza and begun exploring and repairing its collapsed warrens. » — Lustria 25 l.33
+
+> « it is said that no one who ventures into the depths beneath Quetza emerges unmarked by the forces of corruption and decay. » — Lustria 25 l.37
+
+La Côte des Vampires longe le sud-est du continent (Lustria 28 l.17). Les Sargasses de ses détroits prennent les navires (Lustria 28 l.25) ; derrière elles, la Nouvelle-Bechafen, où vivent ceux que Harkon a pris sans les tuer (Lustria 28 l.29) :
+
+> « The Vampire Coast lies along Lustria's southeast, from Cape Ruin at the continent's easternmost point to the mouth of the River Qurvesa to the southwest. » — Lustria 28 l.17
+
+> « the waters are choked with vast groves of sargassum, a seaweed so strong that it can entangle ships and requires an axe to cut through. » — Lustria 28 l.25
+
+> « It is the grim home of those captured but not killed — and the descendents of those taken in earlier raids. » — Lustria 28 l.29
+
+Luthor Harkon relève les équipages que la mer lui donne (Lustria 29 l.19-23). La magie des Slanns l'arrête aux montagnes (Lustria 29 l.31) ; il veut remonter la Qurvesa avec sa flotte, et Axlotl lui barre la route (Lustria 29 l.33). Des Skinks caméléons la gardent (Lustria 29 l.35) ; il rassemble ses forces et cherche des objets de pouvoir en attendant son heure (Lustria 29 l.37) :
+
+> « If he could sail his fleet up the Qurveza, he could get around the barrier with an army, and the whole of the Lustrian interior would be open to him at last. » — Lustria 29 l.33
+
+> « never speaking, never eating, yet always guarded by Chameleon Skinks who live in the jungles surrounding Axlotl. » — Lustria 29 l.35
+
+> « In preparation, he gathers more forces, seeks objects of power, and waits for when the time to strike is right. » — Lustria 29 l.37
+
+**Implémente :** [État calculé](../implemente.generated.md#4elustriele-sud-et-la-cote-des-vampires-cadre-de-campagne)

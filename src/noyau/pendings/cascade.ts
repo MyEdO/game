@@ -1,4 +1,3 @@
-import type { CampDeLaRencontre } from '../../engine/relations';
 import type { IconId } from '../../data/schemas/icons';
 import type { Difficulty, LigneDeDR } from '../../engine/types';
 import type { DiceSpec } from '../../engine/dice';
@@ -14,8 +13,11 @@ import type { FaitApplique } from '../../engine/faits';
 import type { RollParticipant, MultiPending } from '../fluxDeJet/contrat';
 import type { PlayerText } from '../../i18n/playerText';
 import type { SupportDetail, TestDesigne } from '../../engine/skills';
-import type { CascadeRollStep, CascadeStepBase } from './etape';
-import type { CascadeStepMeta } from './metaDEtape';
+import type {
+  CascadeRollStep,
+  CascadeStepBase,
+} from './etape';
+import type { CascadeStepMeta, EmbuscadeTendue } from './metaDEtape';
 import type { Suite } from './cloture';
 
 /** Le jet d'UNE étape de cascade (slot du flux multi SÉQUENTIEL `FLOWS.cascade`). */
@@ -319,7 +321,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
   repriseDuRound?: { round: number; lignes: EntreeDuJournal[]; apres?: string };
   /** Phase d'Initiative d'une ouverture de combat : à sa clôture, l'ordre se calcule et l'ouverture reprend, la Surprise
    *  `surprise` comprise (`ouverture.reprendreLOuverture`). LDB 13 l.31 ; CRB 033 l.29 */
-  ouvertureDuCombat?: { surprise?: { surpris: CampDeLaRencontre; embusque: CampDeLaRencontre } };
+  ouvertureDuCombat?: { surprise?: EmbuscadeTendue };
   /** Relance de l'Initiative au Round `round` : à sa clôture, l'ordre se calcule, ou suit son départage s'il est déjà posé
    *  (`ordonnee`), et le Round reprend (`combat/passageDuTour.reprendreLaRelance`). LDB 13 l.43 */
   relanceDInitiative?: { round: number; ordonnee?: true };

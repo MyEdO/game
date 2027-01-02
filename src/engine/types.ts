@@ -30,7 +30,6 @@ import type {
   CauseDuDeces,
   Deces,
   Destinee,
-  DiseaseExposure,
   EntrepriseDeDepart,
   MentionDuPorteur,
   PorteeDInvocation,
@@ -38,6 +37,7 @@ import type {
 } from './destinDuCombattant';
 import type { ActiveEffect, ConditionInstance, SkillInstance, Trauma } from './effetActif';
 import type { RaisonDuRetrait } from './raisonsDePresence';
+import type { DiseaseExposure } from './expositionDeMaladie';
 export * from './difficultes';
 export * from './lignesDeModificateur';
 export * from './objetPossede';
@@ -616,7 +616,7 @@ export interface Combatant {
   /** Nombre de Blessures critiques cumulées (mort si > Bonus d'Endurance + Inconscient + 0 PB). */
   criticalWounds?: number;
   /** A subi ≥1 Blessure critique DANS le combat courant (transitoire) — déclenche en fin de combat le Test
-   *  de Résistance Très Facile (+60) « ou Infection Mineure » (LDB 20 l.86). Remis à zéro au prochain combat. */
+   *  contre l'Infection Mineure (LDB 20 l.86). Remis à zéro au prochain combat. */
   tookCriticalThisFight?: boolean;
   /** Références aux entrées de Blessure critique subies : registre des Traumatismes pour un personnage
    *  (LDB 18 l.71) et des avaries actives pour une coque maritime (MDG 70 l.13, l.41). */
@@ -652,8 +652,7 @@ export interface Combatant {
   /** À la retraite, son Ambition accomplie : il quitte le groupe hors rencontre (`laisserPartirLesSortants`), devenu PNJ.
    *  LDB 06 l.482-484, l.524 */
   retraite?: true;
-  /** Trauma psychologique « Cauchemars » (LDB 21 l.95) : chaque nuit, Test de Calme Facile (+40) ou
-   *  Exténué. Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
+  /** Trauma psychologique « Cauchemars », éprouvé chaque nuit (LDB 21 l.95). Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
   nightmares?: boolean;
   /** Les pertes de Caractéristique qui se regagnent (`charDamage.regain`), `reste` à regagner. LRCC 23 l.301 */
   caracteristiquesPerdues?: { characteristic: CharKey; reste: number; regain: import('../data/schemas/grammaire/valeurs/des').RegainDeCaracteristique }[];
@@ -828,6 +827,8 @@ export interface Combatant {
   /** PNJ important, hors de la Mort Subite des figurants (`usesSuddenDeath`) ; `false` : un héros né de la création, figurant, que cette
    *  règle atteint. LDB 18 l.46 ; MyEdO/game#5979 */
   important?: boolean;
+  /** La Mort subite le tue au lieu de le laisser Inconscient (`appliquerMortSubite`). LDB 18 l.46 ; AA 45 l.43 ; CRB 038 l.96 */
+  meurtSubitement?: true;
   /** PNJ important, némésis du groupe (`gainDeLaVictoire`). LDB 14 l.205 */
   nemesis?: true;
   /** Sorti vivant de la rencontre (`sortirDeLaRencontre`). */
@@ -961,6 +962,9 @@ export interface Combatant {
    *  résolution, purgée avec `meleeThisRound` (`decayEngagement`). Lue par `agressifEnvers` : hors mêlée
    *  aucun texte ne rend la victime agressive en retour, d'où l'absence de réciprocité. */
   attackedThisRound?: string[];
+  /** Il renforce son élan par une Compétence (`combatAdvantage`) : `suivie` au gain, `interrompue` par l'attaque qu'il reçoit ensuite
+   *  (`markAttacked`), jusqu'à la fin de son tour suivant. LDB 09 l.306 */
+  observation?: 'suivie' | 'interrompue';
   /** « Au contact » (LDB 62 l.174, Option « Longueur d'arme ») : adversaires dans la longueur d'arme
    *  desquels ce combattant est entré. Relationnel et symétrique (comme `engagedWith`) ; SOUS-ENSEMBLE
    *  de l'Engagement (purgé par paire dès que l'Engagement A↔B tombe). Toute arme plus longue que Courte

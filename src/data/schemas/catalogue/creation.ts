@@ -7,6 +7,7 @@ import type { TirageDeTalents } from '../grammaire/avancement';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from './catalogue';
 import { FICHIER_DU_TABLEAU } from '../defs/personnages/races';
 import type { TableauDeCouleurDeRace } from '../grammaire/documentDeRace';
+import { pluriel } from '../../../i18n';
 
 /** La seule table dont les races des rangées égalent les races ouvertes. LDB 04 l.93-101 ; NADJ 50 l.11-20 ; ADE II 08 l.11-20 */
 export function tableDesRacesAleatoires(races: ReadonlySet<string>, cat: Catalogue) {
@@ -15,7 +16,7 @@ export function tableDesRacesAleatoires(races: ReadonlySet<string>, cat: Catalog
       garanti(entreeDe('species', id, cat), id, 'espèce du Tableau des Races aléatoires').refChar.id));
     return racesDeLaTable.size === races.size && [...races].every((race) => racesDeLaTable.has(race));
   });
-  return garanti(tables.length === 1 ? tables[0] : undefined, [...races].join(', '), `table unique du Tableau des Races aléatoires (${tables.length} trouvée(s)) pour les races`);
+  return garanti(tables.length === 1 ? tables[0] : undefined, [...races].join(', '), `table unique du Tableau des Races aléatoires (${tables.length} trouvée${pluriel(tables.length)}) pour les races`);
 }
 
 /** Le dé du Tableau des Signes astrologiques. ADE II 18 l.9-36 */

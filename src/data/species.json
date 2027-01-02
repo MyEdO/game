@@ -5113,6 +5113,684 @@
     ],
     "gatedByRule": {
       "id": "creation-ogre-jouable"
+    },
+    "interdits": {
+      "skills": [
+        {
+          "id": "art",
+          "spec": "calligraphie"
+        },
+        {
+          "id": "art",
+          "spec": "cartographie"
+        },
+        {
+          "id": "art",
+          "spec": "ecriture"
+        },
+        {
+          "id": "art",
+          "spec": "gravure"
+        },
+        {
+          "id": "art",
+          "spec": "icones"
+        },
+        {
+          "id": "art",
+          "spec": "mosaique"
+        },
+        {
+          "id": "art",
+          "spec": "peinture"
+        },
+        {
+          "id": "art",
+          "spec": "sculpture"
+        },
+        {
+          "id": "art",
+          "spec": "tatouage"
+        },
+        {
+          "id": "art",
+          "spec": "tissage"
+        },
+        {
+          "id": "art",
+          "spec": "redaction"
+        },
+        {
+          "id": "art",
+          "spec": "dessin"
+        },
+        {
+          "id": "art",
+          "spec": "poesie"
+        },
+        {
+          "id": "metier",
+          "spec": "calligraphe"
+        },
+        {
+          "id": "metier",
+          "spec": "cartographe"
+        },
+        {
+          "id": "metier",
+          "spec": "enluminure"
+        },
+        {
+          "id": "metier",
+          "spec": "imprimerie"
+        },
+        {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        {
+          "id": "metier",
+          "spec": "reliure"
+        },
+        {
+          "id": "savoir",
+          "spec": "alchimie"
+        },
+        {
+          "id": "savoir",
+          "spec": "anatomie"
+        },
+        {
+          "id": "savoir",
+          "spec": "art"
+        },
+        {
+          "id": "savoir",
+          "spec": "astrologie"
+        },
+        {
+          "id": "savoir",
+          "spec": "astronomie"
+        },
+        {
+          "id": "savoir",
+          "spec": "chimie"
+        },
+        {
+          "id": "savoir",
+          "spec": "demonologie"
+        },
+        {
+          "id": "savoir",
+          "spec": "genealogie"
+        },
+        {
+          "id": "savoir",
+          "spec": "heraldique"
+        },
+        {
+          "id": "savoir",
+          "spec": "histoire"
+        },
+        {
+          "id": "savoir",
+          "spec": "ingenierie"
+        },
+        {
+          "id": "savoir",
+          "spec": "loi"
+        },
+        {
+          "id": "savoir",
+          "spec": "magie-noire"
+        },
+        {
+          "id": "savoir",
+          "spec": "medecine"
+        },
+        {
+          "id": "savoir",
+          "spec": "metallurgie"
+        },
+        {
+          "id": "savoir",
+          "spec": "necromancie"
+        },
+        {
+          "id": "savoir",
+          "spec": "politique"
+        },
+        {
+          "id": "savoir",
+          "spec": "prophetie"
+        },
+        {
+          "id": "savoir",
+          "spec": "runes"
+        },
+        {
+          "id": "savoir",
+          "spec": "science"
+        },
+        {
+          "id": "savoir",
+          "spec": "taxes"
+        },
+        {
+          "id": "savoir",
+          "spec": "theologie"
+        }
+      ],
+      "talents": [
+        {
+          "id": "artiste",
+          "choix": "toutes"
+        },
+        {
+          "id": "lecture-rapide"
+        },
+        {
+          "id": "lire-ecrire"
+        }
+      ]
+    },
+    "maison": "ADE II 08 l.220 : trop peu d’imagination pour l’art, l’érudition et l’écriture ; les Compétences et Talents fermés qui en découlent sont une valeur maison révisable (#8116)."
+  },
+  {
+    "id": "skinks-joueurs",
+    "type": "species",
+    "label": "Skinks",
+    "refChar": {
+      "id": "skink"
+    },
+    "refCareer": {
+      "id": "skink"
+    },
+    "horsDuTirage": true,
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "skink-player-characters",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "9657592e368f1dc5"
+        },
+        {
+          "kind": "blocs",
+          "sec": "skink",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "2889bd20dc7fe187"
+        }
+      ]
+    },
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": "tous"
+    },
+    "interdits": {
+      "skills": [
+        {
+          "id": "corps-a-corps",
+          "spec": "bagarre"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "cavalerie"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "deux-mains"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "ingenierie-de-melee"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "escrime"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "fleau"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "parade"
+        },
+        {
+          "id": "projectiles",
+          "spec": "arbalete"
+        },
+        {
+          "id": "projectiles",
+          "spec": "fronde"
+        },
+        {
+          "id": "projectiles",
+          "spec": "poudre-noire"
+        },
+        {
+          "id": "projectiles",
+          "spec": "ingenierie"
+        },
+        {
+          "id": "chevaucher",
+          "choix": "toutes"
+        },
+        {
+          "id": "langue",
+          "spec": "bataille"
+        },
+        {
+          "id": "langue",
+          "spec": "guilde"
+        },
+        {
+          "id": "langue",
+          "spec": "voleur"
+        },
+        {
+          "id": "metier",
+          "spec": "barbier"
+        },
+        {
+          "id": "metier",
+          "spec": "explosifs"
+        },
+        {
+          "id": "savoir",
+          "spec": "empire"
+        },
+        {
+          "id": "savoir",
+          "spec": "theologie"
+        }
+      ],
+      "talents": [],
+      "leves": [
+        {
+          "trait": {
+            "id": "marque-d-itzl"
+          },
+          "skills": [
+            {
+              "id": "chevaucher",
+              "spec": "sang-froid"
+            }
+          ]
+        }
+      ],
+      "carriere": "unique"
+    },
+    "movement": 6,
+    "fate": {
+      "fate": 1,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 10,
+      "capacite-de-tir": 25,
+      "force": 20,
+      "endurance": 15,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 20,
+      "intelligence": 20,
+      "force-mentale": 15,
+      "sociabilite": 15
+    },
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "projectiles",
+        "choix": [
+          "arc",
+          "sarbacane",
+          "lancer"
+        ]
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      }
+    ],
+    "talents": [
+      {
+        "pick": 2,
+        "of": [
+          {
+            "id": "tir-precis"
+          },
+          {
+            "id": "imperturbable"
+          },
+          {
+            "id": "reflexes-foudroyants"
+          },
+          {
+            "id": "doigts-de-fee"
+          },
+          {
+            "id": "perspicace"
+          },
+          {
+            "id": "guerrier-ne"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 160,
+      "note": "Lustria 67 l.17-45, l.55-119"
+    },
+    "maison": "Les armes que le livre refuse au Skink s’apprennent à une exception que le MJ accorde (Lustria 67 l.133) : ici, elles lui restent fermées. Le livre ne limite qu’aux animaux à sang froid ses trois Compétences animalières : ce n’est pas vérifié. Lecture révisable (#8116).",
+    "grantGroups": [
+      "hommes-lezards"
+    ],
+    "profilStandard": {
+      "id": "skinks"
+    },
+    "traits": [
+      {
+        "id": "skink"
+      },
+      {
+        "id": "amphibie"
+      },
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "peau"
+      },
+      {
+        "id": "a-sang-froid"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      }
+    ],
+    "gatedByRule": {
+      "id": "creation-skink-jouable"
+    }
+  },
+  {
+    "id": "cameleons-joueurs",
+    "type": "species",
+    "label": "Skinks caméléons",
+    "variant": "Caméléon",
+    "refChar": {
+      "id": "skink"
+    },
+    "refCareer": {
+      "id": "skink-cameleon"
+    },
+    "horsDuTirage": true,
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "skink-player-characters",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "9657592e368f1dc5"
+        },
+        {
+          "kind": "blocs",
+          "sec": "chameleon-skink",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "40071b09bdd0a892"
+        }
+      ]
+    },
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": "tous"
+    },
+    "interdits": {
+      "skills": [
+        {
+          "id": "corps-a-corps",
+          "spec": "bagarre"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "cavalerie"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "deux-mains"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "ingenierie-de-melee"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "escrime"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "fleau"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "parade"
+        },
+        {
+          "id": "projectiles",
+          "spec": "arbalete"
+        },
+        {
+          "id": "projectiles",
+          "spec": "fronde"
+        },
+        {
+          "id": "projectiles",
+          "spec": "poudre-noire"
+        },
+        {
+          "id": "projectiles",
+          "spec": "ingenierie"
+        },
+        {
+          "id": "chevaucher",
+          "choix": "toutes"
+        },
+        {
+          "id": "langue",
+          "spec": "bataille"
+        },
+        {
+          "id": "langue",
+          "spec": "guilde"
+        },
+        {
+          "id": "langue",
+          "spec": "voleur"
+        },
+        {
+          "id": "metier",
+          "spec": "barbier"
+        },
+        {
+          "id": "metier",
+          "spec": "explosifs"
+        },
+        {
+          "id": "savoir",
+          "spec": "empire"
+        },
+        {
+          "id": "savoir",
+          "spec": "theologie"
+        }
+      ],
+      "talents": [],
+      "carriere": "unique"
+    },
+    "movement": 6,
+    "fate": {
+      "fate": 0,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 10,
+      "capacite-de-tir": 35,
+      "force": 20,
+      "endurance": 15,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 20,
+      "intelligence": 20,
+      "force-mentale": 15,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "projectiles",
+        "choix": [
+          "arc",
+          "sarbacane",
+          "lancer"
+        ]
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "pick": 2,
+        "of": [
+          {
+            "id": "tir-precis"
+          },
+          {
+            "id": "imperturbable"
+          },
+          {
+            "id": "reflexes-foudroyants"
+          },
+          {
+            "id": "doigts-de-fee"
+          },
+          {
+            "id": "perspicace"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 160,
+      "note": "Lustria 67 l.17-37, l.47-119"
+    },
+    "maison": "Les armes que le livre refuse au Skink s’apprennent à une exception que le MJ accorde (Lustria 67 l.133) : ici, elles lui restent fermées. Le livre ne limite qu’aux animaux à sang froid ses trois Compétences animalières : ce n’est pas vérifié. Lecture révisable (#8116).",
+    "grantGroups": [
+      "hommes-lezards"
+    ],
+    "profilStandard": {
+      "id": "cameleons"
+    },
+    "traits": [
+      {
+        "id": "skink"
+      },
+      {
+        "id": "amphibie"
+      },
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "peau"
+      },
+      {
+        "id": "a-sang-froid"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "cameleon"
+      },
+      {
+        "id": "furtif"
+      }
+    ],
+    "gatedByRule": {
+      "id": "creation-skink-jouable"
     }
   },
   {

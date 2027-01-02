@@ -42,7 +42,7 @@ import { armeTientUnPion, isOutOfAction, raisonVerrouDe, raisonVerrouEtat } from
 import { refusDeDetermination } from '../engine/porteeDUnTest';
 import { refusVerrouDAction } from '../engine/conditions';
 import { engagesDe } from '../engine/engagement';
-import { sizeGap } from '../engine/size';
+import { sizeGap, tailleCourante } from '../engine/size';
 import { armeDeMainPrincipale } from '../engine/combat';
 import { tirInterdit } from '../engine/modeDeCombat';
 import { passageARamper } from './monde/passages';
@@ -74,9 +74,8 @@ import { spendableAdvantage, aUnAdversaireARenverser } from './combat/advantageP
 import { adversairesDuCoup } from './combat/coupsDAvantage';
 import { groupAdvantage } from '../engine/advantagePool';
 import { pousseeAuBouclierPayable, prixDeLaReaction, reactionDeBouclierPortee } from './combat/porteBouclier';
-import { ciblesDeLaVisee, gestesAuGreDe } from './visee';
+import { ciblesDeLaVisee, gestesAuGreDe, refusDeLElanDeCompetence } from './visee';
 import { refusDeLireAuGrimoire } from '../engine/grimoire';
-import { combatAdvantageSkills, elanAuPlafond } from '../engine/skillCombatApps';
 import { STANCE_BLOCK } from './combat/defense';
 import { voileDuLieu } from './meteoDuLieu';
 import type { VoileDeVue } from './monde/lineOfSight';
@@ -392,17 +391,14 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   },
   /** PERTINENCE de la dépense contre l'ivresse. LDB 09 l.485 */
   'sous-l-ivresse': ({ active }) => (subitLIvresse(active) ? ok : no({ motif: 'sansMalusDIvresse' })),
-  /** Cumuler l'Avantage (LDB 09 l.303-306) : chaque méthode a SON plafond (`skillAdvantageCap`), et
+  /** Cumuler l'Avantage (LDB 09 l.303-306) : `refusDeLElanDeCompetence`, chaque méthode a SON plafond, et
    *  au plafond le Test ne peut plus rien rendre. Le refus est DIT (« Avantage au plafond (N) ») et la
    *  case reste dessinée : la faire disparaître privait le joueur de la raison. La méthode visée vient
    *  des ARGS de la case — les mêmes que le verbe `gagnerLAvantage` reçoit. */
   'avantage-sous-plafond': (ctx) =>
     et(ACTION_GATES['action-libre-hors-frenesie'], (contexte) => {
-      const { active, args } = contexte;
-      const methode = combatAdvantageSkills(active, catalogueDu(contexte)).find((s) => s.skillId === args?.skillId);
-      return methode && elanAuPlafond(active, methode.cap, catalogueDu(contexte))
-        ? no({ motif: 'plafondDElan', n: methode.cap })
-        : ok;
+      const { active, args, battle, scene } = contexte;
+      return args?.skillId === undefined ? ok : verdict(refusDeLElanDeCompetence(battle, scene, () => voileDuContexte(contexte), active, args.skillId, catalogueDu(contexte)));
     })(ctx),
   /** Postures de tir (spec §1a G5) — PRÉDICATS UNIQUES de `combat/`, partagés avec le store
    *  (`basculerLaPosture`), le versement dans le pending et la fenêtre de jet. Le refus est celui
@@ -527,7 +523,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'battement-de-lame-connu': (ctx) => (aLeSavoir('battement-de-lame-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
   /** Un adversaire Engagé qui n'est pas de Taille supérieure. CRB 021 l.63 ; CRB 115 l.204-215 */
   'adversaire-a-battre': (ctx) =>
-    (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(f.size, ctx.active.size, catalogueDu(ctx)) <= 0) ? ok : no({ motif: 'adversairesPlusGrands' })),
+    (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(tailleCourante(f), tailleCourante(ctx.active), catalogueDu(ctx)) <= 0) ? ok : no({ motif: 'adversairesPlusGrands' })),
   /** CRB 021 l.195 */
   'desarmement-connu': (ctx) => (aLeSavoir('desarmement-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
   /** CRB 021 l.191 */

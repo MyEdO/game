@@ -36,7 +36,7 @@ const documents = {
     id, type: 'stakes', label: 'Perte de sang', cascade: 'combat', template: 'Résister au saignement.', form: 'descripteur', source,
   })),
 } satisfies LivreDeTest;
-const catalogue = composer(documents, { coeur: '5e', regles: { 'combat-mort-subite': 'off' } });
+const catalogue = composer(documents, { coeur: '5e', regles: {} });
 
 function saigne(id: string, pb: number, pions: number) {
   return blesseDeTest(pb, {

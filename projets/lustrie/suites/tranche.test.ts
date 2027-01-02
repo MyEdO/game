@@ -7,6 +7,7 @@ import {
   combatsEtBrasDeFer,
   contratsAffiches,
   contratsRemplisParLIA,
+  cranDeHarkon,
   enSecondesDeReference,
   jugerLaTranche,
   mesurerLaTranche,
@@ -21,7 +22,7 @@ import { partie } from '../skeggi';
  *  bornes. */
 const releve = (pnj: number, contrats = 1): ReleveDeLaTranche => ({
   graine: pnj, compagniesActives: [5], orTotal: [100, 150], pnjASkeggi: pnj, duree: 1, etalon: 1, sauvegarde: 1, expeditionVersPahuax: 1, expeditionsParties: 3, expeditionsRentrees: 1, faitsSansCause: 0, griefsDeplaces: 0, reponsesLevees: 0,
-  puissancesEnPlace: 1, ventesAContrepartie: 1, combats: [], brasDeFer: 0, contratsRemplisParLIA: contrats,
+  puissancesEnPlace: 1, ventesAContrepartie: 1, combats: [], brasDeFer: 0, contratsRemplisParLIA: contrats, cranDeHarkon: 3,
 });
 
 describe('le banc de la tranche', () => {
@@ -124,6 +125,17 @@ describe('le banc de la tranche', () => {
     } finally {
       o.partie.fermer();
     }
+  });
+
+  it('lit le plus haut cran que Harkon atteint, de bas en haut ; un cran sauté ou une autre faction ne compte pas (MyEdO/game#8124)', () => {
+    type EtatLu = Parameters<typeof cranDeHarkon>[0];
+    const reglageDuTour = { politiques: { harkon: ['regner', 'marcher', 'lever', 'chercher', 'rassembler'].map((valeur) => ({ valeur })) } } as unknown as EtatLu['reglageDuTour'];
+    const lu = (...crans: string[]) => cranDeHarkon({ reglageDuTour, faitsDuTour: crans.map((c, rang) => {
+      const [id, faction = 'harkon'] = c.split('/');
+      return { rang, fait: { numero: rang, origine: null, genre: 'politique', faction: { id: faction, nom: faction }, choix: { id, nom: id } } } as unknown as EtatLu['faitsDuTour'][number];
+    }) });
+    expect([lu(), lu('chercher', 'lever', 'marcher'), lu('chercher', 'lever', 'marcher', 'rassembler', 'chercher'), lu('chercher', 'regner/autre', 'lever')]).toEqual([0, 3, 3, 2]);
+    expect([lu('lever', 'marcher'), lu('chercher', 'marcher')]).toEqual([3, -1]);
   });
 
   it('juge chaque ligne : tenue à sa part des graines, hors borne en deçà ; refuse un nombre de graines hors pas de cinq', () => {

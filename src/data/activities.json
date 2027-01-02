@@ -9327,6 +9327,12 @@
       "test": {
         "aComposer": "savoirs",
         "difficulty": "accessible",
+        "ou": [
+          {
+            "characteristic": "intelligence",
+            "difficulty": "complexe"
+          }
+        ],
         "difficultyBy": [
           {
             "when": {
@@ -13917,8 +13923,9 @@
       "test": {
         "skill": {
           "id": "divertissement",
-          "spec": "comedie"
+          "spec": "interpretation"
         },
+        "contexte": "deguisement",
         "difficulty": "complexe"
       },
       "reussite": {

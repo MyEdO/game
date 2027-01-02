@@ -21,7 +21,6 @@ import { nomDe } from '../../engine/nom';
 import { checkBattleOver } from './finDeCombat';
 import { tirRapideDe, armesDuTirRapide, attaqueAvantLeRoundDe } from '../../engine/combatFeatures/dispatch';
 import { aiDriven } from '../netOwnership';
-import { isOutOfAction } from '../../engine/poseDesEtats';
 import { peutPrendrePourCible } from '../../engine/conditions';
 import { cibleDegagee, distanceDeCombat, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
 import { voileDuLieu } from '../meteoDuLieu';
@@ -36,7 +35,7 @@ import { refusDeLaPiece } from '../effetsDeManoeuvre';
 import { agressionDe, enfreint } from '../infraction';
 import { atteintsDuCoup } from './critique';
 import { MAIN_RENDUE, jouerFlowEntier } from '../effets/marche';
-import { sauterLeTour } from './tour';
+import { sauterLeTour, sonTourSOuvre } from './tour';
 import { oublierLeTour } from './turnHooks';
 import { openRoundStartPsych } from './psychologie';
 import { maybeRunEnemyTurn } from './passageDuTour';
@@ -283,7 +282,7 @@ function ouvrirLeRound(get: Get, set: SetFn): void {
   let turn = 0;
   for (let i = 0; i < battle.order.length; i++) {
     const c = inBattleId(battle, battle.order[i]);
-    if (c && !isOutOfAction(c, get().catalogue)) {
+    if (c && sonTourSOuvre(get(), c)) {
       turn = i;
       break;
     }

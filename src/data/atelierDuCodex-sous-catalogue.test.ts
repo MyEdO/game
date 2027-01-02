@@ -42,7 +42,7 @@ describe('atelier du Codex — désignations sous le catalogue jugé', () => {
   });
 
   it('la créature du livre d’un projet y est désignée, sous un catalogue sans elle', () => {
-    const paquet = { ...paquetQuiDesigneLaFixture(), livre: { 'creatures.json': [ENTREE] } };
+    const paquet = { ...paquetQuiDesigneLaFixture(), composition: { livre: { 'creatures.json': [ENTREE] } } };
     expect(designations('creatures', CREATURE, [paquet], catalogueDuProcessus()).some((d) => d.startsWith('paquet-de-fixture.json › '))).toBe(true);
   });
 

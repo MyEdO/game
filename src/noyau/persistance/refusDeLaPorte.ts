@@ -29,6 +29,11 @@ function lieuDAuteur(lieu: readonly SegmentDeLieu[]): string {
   return cheminLisible(lieu, element => element.libelle ?? element.cle);
 }
 
+/** Le compte des fautes qui suivent la première, à la suite de sa phrase ; vide s'il n'y en a qu'une. */
+function autresFautes({ length }: readonly Faute[]): string {
+  return length > 1 ? ` ${t('projet.refus.autresFautes', { n: length - 1 })}` : '';
+}
+
 /**
  * Ce qu'un refus de la porte dit à l'auteur au geste `geste` — UN traducteur pour tous les gestes, qui lit la CAUSE et
  * les fautes (`ProjetRefuse`), jamais le texte du rapport. Un document fautif à sa RACINE et un projet SANS NOM se
@@ -45,9 +50,8 @@ export function refusDeLaPorteDuProjet(erreur: unknown, geste: GesteDePorte): st
   if (erreur.cause !== 'schema' || erreur.fautes.some((f) => f.chemin.length === 0)) return autreFormat;
   if (erreur.fautes.some(estSansNom)) return `${verbe} : ${PROJET_SANS_NOM}.`;
   if (consequence === null) return autreFormat;
-  const [premiere, ...autres] = erreur.fautes;
-  const suite = autres.length > 0 ? ` ${t('projet.refus.autresFautes', { n: autres.length, s: autres.length > 1 ? 's' : '' })}` : '';
+  const [premiere] = erreur.fautes;
   // Une phrase reprend en MAJUSCULE après le point : `lieuDAuteur` rend un fragment (« Scènes … »),
   // il est donc INTRODUIT au lieu d'être recollé nu derrière la ponctuation.
-  return `${verbe} : ${consequence}. Faute : ${lieuDAuteur(premiere.lieu)} — ${premiere.message}${suite}`;
+  return `${verbe} : ${consequence}. Faute : ${lieuDAuteur(premiere.lieu)} — ${premiere.message}${autresFautes(erreur.fautes)}`;
 }

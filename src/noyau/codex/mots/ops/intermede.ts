@@ -6,7 +6,7 @@ import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { favorLevelSchema } from '../../../../data/schemas/grammaire/valeurs/recolte';
 import { activitesVisees, classesVisees, porteeDIntermede } from '../portees';
 import { avecSigne } from '../../../../lib/avecSigne';
-import { montantEnSous, plural } from '../nombres';
+import { montantEnSous } from '../nombres';
 import type { MotsDesOps } from '../../humanize';
 
 export const MOTS_DE_L_INTERMEDE = {
@@ -42,7 +42,7 @@ export const MOTS_DE_L_INTERMEDE = {
   planquePillee: (o, cat) => t('codex.op.planquePillee') + (o.objetSousLeButin !== undefined ? t('codex.op.planquePillee.objet', { seuil: montantEnSous(o.objetSousLeButin, cat) }) : ''),
   argentParEchelon: (o) => t('codex.op.argentParEchelon', { sommes: o.parEchelon.map((p) => t('codex.op.argentParEchelon.echelon', { montant: formatMoney(toMoney(p.montant)), echelon: libelleDEchelon(p.echelon) })).join(t('codex.op.argentParEchelon.choix')) }) + (o.aLaCloture ? t('codex.op.auDebutDeLAventure') : ''),
   failliteBancaire: () => t('codex.op.failliteBancaire'),
-  coutDActivite: (o, cat) => t('codex.op.coutDActivite', { activites: activitesVisees(o.activites, cat), n: avecSigne(o.delta), s: plural(o.delta, '', 's') }) + porteeDIntermede(o),
+  coutDActivite: (o, cat) => t('codex.op.coutDActivite', { activites: activitesVisees(o.activites, cat), n: avecSigne(o.delta) }) + porteeDIntermede(o),
   modificateurDuMarche: (o) => [
     ...(o.prixDesAlimentsPct === undefined ? [] : [t(o.aLaRegionDuTirage ? 'codex.op.prixDesAlimentsDeLaRegion' : 'codex.op.prixDesAliments', { pct: o.prixDesAlimentsPct })]),
     ...(o.prixDesMateriauxPct === undefined ? [] : [t('codex.op.prixDesMateriaux', { pct: avecSigne(o.prixDesMateriauxPct) })]),
@@ -68,5 +68,5 @@ export const MOTS_DE_L_INTERMEDE = {
     classes: classesVisees(o.classes, cat),
   }) + porteeDIntermede(o),
   depotsRestreints: (o, cat) => t('codex.op.depotsRestreints', { genres: o.genres.map((g) => t(`interlude.genre.${g}`)).join(', '), classes: classesVisees(o.classes, cat) }) + porteeDIntermede(o),
-  activitesDuGroupe: (o) => t('codex.op.activitesDuGroupe', { n: o.n, s: plural(o.n, '', 's') }),
+  activitesDuGroupe: (o) => t('codex.op.activitesDuGroupe', { n: o.n }),
 } satisfies Partial<MotsDesOps>;

@@ -24,12 +24,21 @@ import { echelleDe} from '../geometry/grid';
 import { inBattleId, porteurParId } from './monde/combatants';
 import type { AttaqueDue } from './pendings/attaque';
 import { attaqueEnCours } from './combat/attaqueEnCours';
-import { attackWeaponOf, crowdEligible, tireSansEquipe, tourbillonOffert, paireDeLaDoubleFrappe, manoeuvreOfferte, armesDuCoup } from './combat/arme';
+import {
+  attackWeaponOf,
+  crowdEligible,
+  tireSansEquipe,
+  tourbillonOffert,
+  paireDeLaDoubleFrappe,
+  manoeuvreOfferte,
+  armesDuCoup,
+  refusDeLArmeSansCible,
+} from './combat/arme';
 import { victimeEnVue, refusDeLApercu, localisationAuPalierOuverte, critiqueALocaliser } from './combat/resolution';
 import { previewAttack, previewDefense } from './combat/apercu';
 import { distanceDeLAttaque, feinteDuCoupEnAttente, tirImposeEnAttente } from './combat/environnement';
 import { surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock } from './combat/defense';
-import { faitsAuJet, opposantDuCoup } from './combat/deroulementDesCritiques';
+import { faitsAuJet, opposantDuCoup, compteAuJet } from './combat/deroulementDesCritiques';
 import { defenseDuPilote } from './altitudeDuVol';
 import { quiDefend } from './conduiteDeCoque';
 import { agitEnHeros, tenuParUnHumain } from './sieges';
@@ -297,13 +306,14 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const res = pa.result;
   const jete = !!res;
   const tir = arme.type === 'distance';
-  const auxArmes = armeTenue ? armesDuCoup(attaquant, pa, cat) : [];
+  // LDB 14 l.41
+  const armesAuChoix = res || !armeTenue ? [] : armesDuCoup(attaquant, pa, cat).filter((w) => !isUnarmed(w) || previewAttack(get, attaquant, cible, undefined, { weapon: w }).inRange);
   const vue = res ? victimeEnVue(s, attaquant, cible, arme, pa, res) : undefined;
   const hasard = vue?.eligibles;
   // Entre plusieurs éligibles, le coup se compte sur la cible.
   const { victime, lance } = vue && !vue.eligibles ? vue : { victime: cible, lance: res };
   const auJet = lance && coupAApplique(lance, pa.grapple, victime);
-  const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant, cat) : null;
+  const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant, cat, compteAuJet(s, auJet, arme, attaquant, victime)) : null;
   // AA 78 l.33, l.35
   const faits = lance && !hasard && !(pa.siege && pa.center) ? faitsAuJet(s, lance, arme, attaquant, victime, pa.grapple, avantageDiffere(pa), frappeEnRetourDue(s, attaquant, victime, { weapon: arme, res: lance, suite: pa })) : [];
   const heros = agitEnHeros(s, attaquant);
@@ -370,9 +380,9 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     degats: apercu ? apercu.dmg : null,
     jete,
     deuxArmes: deuxArmesPossibles ? bascule('deuxArmes', !!pa.dualMode, null) : null,
-    choixDArme: !res && !pa.suite && auxArmes.length >= 2 && !pa.dualMode
-      ? choix('arme', pa.weaponUid ?? arme.uid ?? null, auxArmes.map((w) => ({
-          valeur: w.uid!, libelle: nomDeLArmeTenue(w), ...chancesA(pa.location ?? undefined, pa.emplacement, w),
+    choixDArme: !pa.suite && armesAuChoix.length >= 2 && !pa.dualMode
+      ? choix('arme', pa.weaponUid ?? arme.uid ?? null, armesAuChoix.map((w) => ({
+          valeur: w.uid!, libelle: nomDeLArmeTenue(w), refus: refusDeLArmeSansCible(get, attaquant, w), ...chancesA(pa.location ?? undefined, pa.emplacement, w),
         })))
       : null,
     choixDAtout: !res && !pa.weapon && arme.uid && arme.atoutOptionnel !== undefined && atouts.length > 1

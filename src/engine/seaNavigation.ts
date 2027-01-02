@@ -11,10 +11,8 @@
  *    d'un phare (MDG 64 l.31). NOTE : « ce Test [Forcer le rythme] n'est pas un Test de Navigation et
  *    Savoir (Océans) ne donne donc pas de bonus dessus » (MDG 61 l.60).
  *  - Périodes de travail (MDG 61 l.26) : rameurs 2 h, voiles/barre 8 h ; Épuisement (MDG 61 l.70-72) : fin de
- *    Période → Test de Résistance Accessible (+20) sous peine d'Exténué ; Complexe (−10) si le
- *    rythme a été forcé.
- *  - Forcer le rythme (MDG 61 l.58-68) : +1 M Voile Très Difficile (−30) / Ramer Difficile (−20) ;
- *    +2 M Ramer Très Difficile (−30) seulement.
+ *    Période, selon que le rythme a été forcé ou non.
+ *  - Forcer le rythme : MDG 61 l.58-68.
  *  - Vitesses maximum (MDG 62 l.11-32) : « jusqu'à M+4 sans risquer de subir des Dégâts » ; au-delà,
  *    Test d'Endurance du NAVIRE sinon Dégâts « 1+X … 8+X », X = DR négatifs du Test raté.
  *  - Salissures (MDG 62 l.34-49) : « Pour chaque semaine qu'un navire passe en mer sans l'entretien

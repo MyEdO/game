@@ -17,12 +17,12 @@ import { tableTotale } from '../lib/tableTotale';
 import type { Combatant, EffectSource } from './types';
 import { caracteristiquesEffectives } from './characteristics';
 import { etatDeLaJauge, jaugesTenues } from './jauges';
-import { SIZE_ORDER, cranDeTaille, effectiveSize } from './size';
+import { SIZE_ORDER, cranDeTaille, tailleCourante } from './size';
 import { campOf, estUnHeros } from './relations';
 import { aggregateCapabilities, chaosDomainOf } from './combatFeatures/dispatch';
 import { altitudeDe, aPassifVisible } from './trauma';
 import { groupesDe } from './groups';
-import { actorStatus } from './social';
+import { actorStatus, statutFaceA } from './social';
 import { ECHELONS_DE_STATUT } from './money';
 import { immunityTypes, traitCapability } from './traits/dispatch';
 import { afflictionsDe, isPsychImmune, PSY, sousPeur } from './psychology';
@@ -63,8 +63,8 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   const chaosDomain = chaosDomainOf(c, cat);
   const sortsDesEtats = sortsDesEtatsDe(c);
   const immediats: Omit<ActorView, 'chars'> = {
-    id: c.id, woundsCurrent: c.wounds.current, woundsMax: c.wounds.max, size: SIZE_ORDER[effectiveSize(c.size)],
-    cranDeTaille: cranDeTaille(c.size, cat),
+    id: c.id, woundsCurrent: c.wounds.current, woundsMax: c.wounds.max, size: SIZE_ORDER[tailleCourante(c)],
+    cranDeTaille: cranDeTaille(tailleCourante(c), cat),
     advantage: elanDe(c), camp: campOf(c),
     groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.talentId, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c, cat),
     armes: c.weapons.map(weaponIdentity),
@@ -134,7 +134,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   champParesseux(vue, 'excesDeProfondeur', () => excesDeProfondeur(c, cat));
   champParesseux(vue, 'mats', () => matsDuNavire(c, cat));
   if (c.career) {
-    vue.statut = (devant) => actorStatus(c, cat, devant);
+    vue.statut = (devant, sien) => (sien ? statutFaceA(c, sien, cat, devant) : actorStatus(c, cat, devant));
     champParesseux(vue, 'echelonDeStatut', () => ECHELONS_DE_STATUT.indexOf(actorStatus(c, cat).tier));
   }
   return vue;

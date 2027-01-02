@@ -270,7 +270,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
     }),
     choix('talentDeCarriere', { genre: 'page', quoi: 'talentDeCarriere' }, careerTalentOptions(d, cat).flatMap((o) => o.choices ?? [o.selected!]).map((r): OptionDeCreation => {
       const nom = refLabel('talents', r, undefined, cat);
-      return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), ...presenteeDeLaRef('talents', r, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentVise(probe, r, cat) };
+      return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), ...presenteeDeLaRef('talents', r, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentVise(d, probe, r, cat) };
     })),
     ...aChoisir.map(({ cle, libelle, quota, retenus, offerts }) => {
       const prieres = offerts.some((id) => isPrayerFamily(entreeDe('spells', id, cat)?.famille));

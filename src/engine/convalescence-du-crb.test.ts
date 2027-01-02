@@ -16,6 +16,7 @@ type Fiche = NonNullable<LivreDeTest['traumas.json']>[number];
 const lesion = (id: string, kind: Fiche['kind'], severity: Fiche['gravite']): Fiche => ({
   id, kind, gravite: severity, type: 'traumas', label: id, desc: 'Ancien régime', source,
   ops: [{ op: 'charMod', characteristic: 'agilite', mod: -17 }],
+  ...(kind === 'fracture' ? { difficulteDeGuerison: severity === 'majeur' ? 'intermediaire' : 'accessible' } : {}),
 });
 const livre: LivreDeTest = {
   'sizes.json': TAILLES_DU_BANC,

@@ -15,6 +15,7 @@ import { dernierIndex, grantPsychTrait, memeTraitPsy, remplacerParLeTraitPsy } f
 import { nomDeSource} from '../faits';
 import { slBonus } from '../formule';
 import { tableDeLaPlaie } from '../regeneration';
+import { ecrireLaReserve } from '../talentEffects';
 import { recoitLaCorruption, tableDeMutationTiree, tablesDeCiblesDe } from '../corruption';
 import { MINUTES_PER_DAY, dayIndex } from '../clock';
 import { deitySkills, priestCult } from '../canauxDeMagie';
@@ -301,11 +302,14 @@ export const OPS_DE_L_ESPRIT = {
     });
     for (const id of frappees) appliquer(o.unite === 'dr' ? { op: 'skillDRBonus', skill: { id }, bonus: o.mod } : { op: 'skillMod', skill: { id }, mod: o.mod }, duree);
   },
-  // CRB 070 l.203
-  fortuneCorruptrice: (o, { target, ctx, appliquer }) => {
+  // CRB 070 l.203 ; LDB 46 l.75
+  fortuneCorruptrice: (o, { target, ctx, cat, sujets, appliquer, emettre }) => {
+    const fait = o.points === undefined ? undefined : ecrireLaReserve(target, 'fortune', formuleDuCtx(o.points, sujets, ctx), cat);
+    if (fait === null) return;
     target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: { scale: 'permanent' }, fortuneCorruptrice: true });
-    appliquer(o);
+    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: { scale: 'permanent' }, fortuneCorruptrice: true, ...(fait ? { grantedFortune: fait.valeur } : {}) });
+    if (fait) emettre(target, fait);
+    appliquer(fait ? { ...o, points: fait.valeur } : { op: 'fortuneCorruptrice' });
   },
   ignoreAnimosity: (o, { target, ctx }) => {
     target.activeEffects = target.activeEffects ?? [];

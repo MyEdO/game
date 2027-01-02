@@ -56,11 +56,12 @@ import { reparationParUnHerosSchema, travauxSurStructureSchema } from '../../gra
 import { recuperationDeMunitionSchema } from '../../grammaire/objetMagique';
 import {
   conditionDuTestSchema,
+  testDeCaracteristiqueSchema,
   testFixeAVoiesSchema,
   porteurDeTestFixe,
   peurInfligeeSchema,
-  ordreAuxEffrayesSchema,
   groupeDeSymptomesSchema,
+  ordreAuxEffrayesSchema,
 } from '../../grammaire/mecanique/tests';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
 import { gesteDeRegleSchema } from '../../grammaire/gesteDeRegle';
@@ -207,6 +208,8 @@ const doc = document(
     augmentationExigee: enumNomme({ toujours: 'Toujours', competenceAvancee: 'Pour une Compétence avancée' }).optional(),
     /** LDB 18 l.327-340 ; CRB 037 l.57-67 */
     penaliteDEchec: enumNomme({ caracteristiques: 'Pénalité aux Caractéristiques', desavantage: 'Désavantage' }).optional(),
+    /** LDB 18 l.112 ; AA 46 l.49 ; CRB 038 l.132 */
+    mainEnsanglantee: testDeCaracteristiqueSchema.optional(),
     /** CRB 037 l.57-67 */
     chuteSansCritique: z.boolean().optional(),
     /** LDB 15 l.82 ; CRB 032 l.43 */
@@ -367,6 +370,7 @@ const doc = document(
     plaiesOuvertes: { label: 'Plaies ouvertes', hint: 'Vrai : une perte de Blessures sans soin ni Bandage expose à l’Infection en fin de jour' },
     augmentationExigee: { label: 'Augmentation exigée pour soutenir', hint: 'Quand l’aidant d’un Soutien doit posséder une Augmentation dans la Compétence du Test' },
     penaliteDEchec: { label: 'Pénalité d’échec', hint: 'Ce qu’inflige un Test de privation échoué : −10 aux Caractéristiques nommées, ou le Désavantage aux Tests qu’elles fondent' },
+    mainEnsanglantee: { label: 'Main ensanglantée', hint: 'Le Test qui précède une Action avec un objet tenu dans la main blessée' },
     chuteSansCritique: { label: 'Chute sans Coup critique', hint: 'Vrai : à 0 Blessure, la privation n’inflige aucun Coup critique mais sa conséquence propre, chaque échec retirant ses Blessures à mesure' },
     reductionDeChute: { label: 'Réduction de la chute', hint: 'Les mètres que retire de la hauteur effective le Test d’une chute volontaire' },
     degatsDeChute: { label: 'Dégâts de chute', hint: 'Les Dégâts d’une chute, réduits par le seul Bonus d’Endurance, et ce qui suit une perte plus grande que lui' },

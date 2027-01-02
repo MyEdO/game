@@ -91,8 +91,9 @@ export function actionNeuve(actions: readonly ActionAuthoree[]): ActionAuthoree 
 }
 
 /** Le préfixe de chaque marque d'épuisement du monde : un déclencheur `once` joué (`marqueDuDeclencheur`), une action
- *  `unique` jouée (`cleActionJouee`), une feuille ramassée (`cleFeuilleRamassee`), une rencontre ouverte (`marqueDeRencontre`). */
-export const MARQUES_DU_MONDE = { declencheur: '__trigger_', action: '__action_', feuille: '__ramasse_', rencontre: '__rencontre_' } as const;
+ *  `unique` jouée (`cleActionJouee`), une feuille ramassée (`cleFeuilleRamassee`), une rencontre ouverte (`marqueDeRencontre`), un corps relevé
+ *  (`cleDuCorpsReleve`). */
+export const MARQUES_DU_MONDE = { declencheur: '__trigger_', action: '__action_', feuille: '__ramasse_', rencontre: '__rencontre_', corps: '__corps_' } as const;
 
 /** Les marques d'épuisement du monde (`MARQUES_DU_MONDE`) des drapeaux `flags` : communes à toutes les bandes. PUR.
  *  MyEdO/game#5325 */
@@ -105,6 +106,9 @@ export const cleActionJouee = (entId: string, actionId: string): string => `${MA
 
 /** Le drapeau de la rencontre `id` dont les membres ont subi leur ouverture (`EncounterMember.ops`) : rouverte, elle ne la rejoue pas. */
 export const marqueDeRencontre = (id: string): string => `${MARQUES_DU_MONDE.rencontre}${id}`;
+
+/** Le drapeau du décor `entId` dont un Sort a relevé le corps. LDB 50 l.94 */
+export const cleDuCorpsReleve = (entId: string): string => `${MARQUES_DU_MONDE.corps}${entId}`;
 
 /**
  * Clé du drapeau qui ferme UNE feuille donneuse d'une action authorée : en combat, on ramasse un objet

@@ -19,7 +19,7 @@ import { porteLaParade } from '../../engine/modificateursDAttaque';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { porteeDeTir } from '../../engine/items/munitions';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { provenanceDuCoup } from '../planDeNavire';
 import {
@@ -38,7 +38,7 @@ import { enSecondeMain, firedWeapon } from './arme';
 import { atteintsDeLAttaque, atteintsDuCoup, breakBacleArmour, devierALaReprise, reprendreLeCritiqueSuspendu } from './critique';
 import { croireLeCritique } from './deroulementDesCritiques';
 import { agressionDe, enfreint, franchirLaConscience, franchirLaPorte } from '../infraction';
-import { auteurDeLActe } from '../mount';
+import { auteurDeLActe, prendreToutLeMouvement } from '../mount';
 import { coupNonParti, porterLeCoup, poursuivreLaSerie } from './porterLeCoup';
 import { EVT, bus } from '../bus';
 import { aiDriven } from '../netOwnership';
@@ -51,11 +51,12 @@ import { posteDeLaBataille } from '../monde/shipPostes';
 import { distanceDeLAttaque } from './environnement';
 import { garanti } from '../../lib/garanti';
 import type { CoupRetenu, FreeAttackFreeze } from '../pendings/gels';
-import { armeDeLAutreMain, dualStrikeTargets, resolveDualSecond } from './resolution';
+import { armeDeLAutreMain, dualStrikeTargets, pousserLaVictimeDuTir, resolveDualSecond, tirSurLEquipage } from './resolution';
 import {
   applyFreeAttackEffects,
   armeDeLaFrappeAccordee,
   attaqueGratuiteOffrable,
+  toucheOffreSesGratuites,
   coutDeLAttaqueGratuite,
   direLeGeste,
   lacherLaCible,
@@ -83,6 +84,7 @@ import { encaisserLaToucheSansJet } from './toucheSansJet';
 import { appliquerToucheDeProjectile, jouerLeRebond } from './sortSurCible';
 import { resumeEnemyTurn } from './passageDuTour';
 import { resolveMeleePassive } from '../../engine/attaqueSansOpposition';
+import { tailleCourante } from '../../engine/size';
 
 
 /**
@@ -90,9 +92,10 @@ import { resolveMeleePassive } from '../../engine/attaqueSansOpposition';
  * cible vivante (`toucheAuJetPose`), et l'applique par la couture du coup (MDG 73 l.73) ; les suivants voyagent dans sa suite (`enchainement: 'bordee'`), si
  * bien qu'une fenêtre ouverte par un coup (sauvegarde, Critique) les reprend à sa fermeture. Une cible
  * hors de combat ne reçoit plus rien. Toutes les pièces ont fait feu : chaque tir dépense sa munition avant le premier coup.
+ * Un tir à l'Équipage frappe le marin exposé `victimeId`, que son dé désigne parmi plusieurs (`tirSurLEquipage`). MDG 68 l.20
  * Rend `true` quand un coup a suspendu.
  */
-export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee): boolean {
+export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee, victimeId?: string): boolean {
   const battle = get().battle;
   if (!battle || battle.over) return false;
   const [tir, ...tirs] = bordee.tirs.map((t) => (t.depense ? t : { ...t, depense: depenserLeTirDeBordee(get, set, bordee.passe, battle, bordee.targetId, t) }));
@@ -122,8 +125,14 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
     checkBattleOver(get, set);
     return jouerLesTirsDeBordee(get, set, { ...bordee, tirs });
   }
-  return applyAttackResult(get, set, tireur, cible, weapon, res,
-    { suite: { passe: bordee.passe, depense: tir.depense, enchainement: { mode: 'bordee', ...bordee, tirs } } }) === MAIN_RENDUE;
+  const equipage = tirSurLEquipage(get(), tireur, cible, weapon, res);
+  const victime = equipage?.eligibles.length === 1 ? equipage.eligibles[0] : equipage?.eligibles.find((c) => c.id === victimeId);
+  if (equipage && !victime) {
+    pousserLaVictimeDuTir(get, set, equipage.eligibles, { bordee: { ...bordee, tirs: [tir, ...tirs] } }, equipage.coque);
+    return true;
+  }
+  return applyAttackResult(get, set, tireur, cible, weapon, equipage && victime ? equipage.touche(victime) : res,
+    { ...(victime ? { victime } : {}), suite: { passe: bordee.passe, depense: tir.depense, enchainement: { mode: 'bordee', ...bordee, tirs } } }) === MAIN_RENDUE;
 }
 
 /** La touche du tourbillon de `attacker` sur le PREMIER Engagé restant encore en action (`toucheAuJetPose`), par la couture du
@@ -301,9 +310,9 @@ export function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, ta
   }
   if (suspendu) return true;
   if (restitution && !portee) set({ battle: rendreLAction(get().battle!, restitution.prevActed) });
-  // Gratuites `onHit` du coup principal (LDB 10 l.72), sur la touche RÉELLE : après la restitution, sauf chaîne
+  // Gratuites `onHit` (LDB 10 l.78), sur la touche RÉELLE : après la restitution, sauf chaîne
   // ouverte (`portee`), qui la garde jusqu'à sa fermeture.
-  if (!suite?.gratuitesALaTouche || !touche.hit) return false;
+  if (!touche.hit || !toucheOffreSesGratuites(get, attacker, suite)) return false;
   resolveFreeAttacks(get, set, attacker, 'onHit', target, { weapon, attackType: weapon.type });
   return coupEnCours(get());
 }
@@ -340,6 +349,7 @@ export function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op
   const passe = franchirLaPorte(get, set, actor, atteintsDuCoup(get, actor, target, arme).map(agressionDe), coup, fa.apresLeCoup ? { enchaine: true } : {});
   if (passe === 'attend' || passe === 'perdu') return coupNonParti(get, set, actor, coup, passe);
   if (!acheterUneAttaque(get, set, actor, coutDeLAttaqueGratuite(op), source)) return undefined;
+  if (op.coutEnMouvement) { const b = garanti(get().battle, actor.id, 'combat de la frappe'); set({ battle: { ...b, ...prendreToutLeMouvement(b, actor, echelleDe(get().scene), cat), reachable: new Map() } }); }
   const uses = actor.freeAttacksThisRound ?? {};
   actor.freeAttacksThisRound = { ...uses, [fa.key]: (uses[fa.key] ?? 0) + 1, ...(op.perChargerOncePerRound ? { [`${fa.key}:${target.id}`]: 1 } : {}) };
   if (source) direLeGeste(get, set, actor, source);
@@ -353,7 +363,7 @@ export function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op
   if (op.weapon === 'choc' && jetDeLAuteur) {
     const eperonne = !!marcheDe(actor, cat);
     return applyAttackResult(get, set, actor, target, arme, toucheAuJetPose(actor, target, arme, { ...jetDeLAuteur, piece: true, label: arme.label, base: jetDeLAuteur.target, modifier: 0 }, jetDeLAuteur.sl,
-      { ...provenanceDuCoup(get(), actor, target), catalogue: cat }, false, { sb: 0, size: eperonne ? actor.size : target.size },
+      { ...provenanceDuCoup(get(), actor, target), catalogue: cat }, false, { sb: 0, size: eperonne ? tailleCourante(actor) : tailleCourante(target) },
       jetDeLAuteur.forcee && 'corps'), { suite: eperonne ? { ...suite, enchainement: { mode: 'aucun' }, eperonnage: true } : suite });
   }
   // HEPG 30

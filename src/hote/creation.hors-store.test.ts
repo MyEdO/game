@@ -461,7 +461,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(puce(garde, 'career', 'dotations')).toEqual(['Dotations du niveau 2', '2 dotations du niveau 2']);
     expect(libelles(chars, 'chars', 'methode')).toEqual(['Garder les jets (+6 aux Caractéristiques de carrière)', 'Réassigner les jets (+3 aux Caractéristiques de carrière)', 'Répartir 100 points']);
     expect(puce(chars, 'chars', 'bonusDeCarriere')).toEqual(['Caractéristiques de carrière', '+6 aux Caractéristiques de carrière']);
-    expect(puce(garde, 'skills.race', 'langue/0')).toEqual([refLabel('skills', languesDEspece(garde).refs[0]), '+30']);
+    expect(puce(garde, 'skills.race', 'langue/0')).toEqual([refLabel('skills', languesDEspece(garde)[0].ref), '+30']);
     expect(libelles(garde, 'skills.race', 'palier/0')).toEqual(['0', '+5']);
     expect(libelles(garde, 'skills.career', 'competence/carriere:competences:0')).toEqual(['0', '5', '10', '15']);
     expect(puce(chars, 'presentation', 'ohFickleFate')).toEqual(['Premiers tirages gardés', '+1 Destin']);

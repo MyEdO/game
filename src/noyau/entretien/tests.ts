@@ -1,6 +1,7 @@
 /** Les Tests que doit l'entretien, montés au moment dû et remis à qui les ouvre. */
 import type { Ciel } from '../../engine/ciel';
 import { garanti } from '../../lib/garanti';
+import { testDeRegle } from '../../engine/reglesChiffrees';
 import type { Combatant, ContexteDeTest, Difficulty, TestIds, UpkeepDeferTest } from '../../engine/types';
 import { type LigneMontee, rollStep } from '../jetMonte';
 import type { MetaDeLEntretien } from '../../engine/metaDeLEntretien';
@@ -144,7 +145,7 @@ export function testDeLInfection(c: Combatant, dernierJour: number, cat: Catalog
   const purulente = aggravationDeLInfection(c, cat);
   return {
     kind: 'infection-plaie', label: t('upkeep.infection'), test: RESISTANCE,
-    difficulty: purulente ? 'facile' : 'tresFacile', meta: { dernierJour, kind: purulente ? 'aggravation' : 'plaie' },
+    difficulty: testDeRegle('guerison-des-blessures', purulente ? 'infection-purulente' : 'infection', cat).difficulty, meta: { dernierJour, kind: purulente ? 'aggravation' : 'plaie' },
   } as const;
 }
 
@@ -158,7 +159,7 @@ export function cloreLesPlaiesDuJour(c: Combatant, jour: number, dernierJour: nu
   if (infectionsActives(c, cat)) defer(testDeLInfection(c, ouverte ? jour : dernierJour, cat));
   if (ouverte) defer({
     kind: 'plaie-ouverte', label: t('upkeep.plaieOuverte'), test: RESISTANCE,
-    difficulty: 'accessible', meta: { dernierJour },
+    difficulty: testDeRegle('guerison-des-blessures', 'plaie-ouverte', cat).difficulty, meta: { dernierJour },
   });
 }
 

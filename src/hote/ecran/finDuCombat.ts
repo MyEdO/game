@@ -1,6 +1,6 @@
 import { catalogueDu, compteAvantLesDegats, documentEnVue, nomEnVue, porteurParId, humanizeRefus } from '../../noyau/index';
 import type { Catalogue, Jeu } from '../../noyau/index';
-import { pluriel, t } from '../../i18n';
+import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import type { MsgKey } from '../../i18n';
 import { consigneDeLaCarte } from '../projection';
@@ -26,7 +26,7 @@ export function victoire(etat: Jeu): Element[] {
 
 /** Ce que coûte un coup du compte `compte` à qui il reste `vie` Blessures. */
 const ceQuIlCoute = ({ blessures, critiques }: NonNullable<ReturnType<typeof compteAvantLesDegats>>, vie: number): string => [
-  t('ecran.destin.refus.blessures', { n: blessures, s: pluriel(blessures) }),
+  t('ecran.destin.refus.blessures', { n: blessures }),
   blessures < vie ? t('ecran.destin.refus.reste', { n: vie - blessures }) : t('ecran.destin.refus.aTerre'),
   ...(critiques.length ? [t('ecran.destin.refus.critique')] : []),
 ].join(' · ');

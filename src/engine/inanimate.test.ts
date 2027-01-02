@@ -8,6 +8,8 @@ import { profilDeLaPiece, vehicleCombatant } from './vehicle';
 import { woundsFromHit } from './woundsCalc';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Weapon } from './types';
+import { isPsychImmune } from './psychology';
+import { grantTrait } from './grantedTraits';
 
 /**
  * Builder UNIQUE des OBJETS INANIMÉS (`inanimateCombatant`) et ses trois saveurs :
@@ -61,7 +63,10 @@ describe('inanimateCombatant — engin de siège posé au sol (#1595)', () => {
 
   it('immune à la Psychologie, immobile, en jeu tant qu’il lui reste des Blessures', () => {
     const c = piece();
-    expect(c).toMatchObject({ inert: true, bodyShape: 'engin', psychImmune: true, movement: 0, wounds: { max: 60 } });
+    expect(c).toMatchObject({ inert: true, bodyShape: 'engin', movement: 0, wounds: { max: 60 } });
+    expect(isPsychImmune(c, undefined, CATALOGUE)).toBe(true);
+    grantTrait(c, { id: 'peur', value: 1 }, undefined, CATALOGUE);
+    expect(isPsychImmune(c, undefined, CATALOGUE), 'un Trait accordé ne la lui ôte pas').toBe(true);
     expect(isOutOfAction(c)).toBe(false);
     poserLesBlessures(c, { ...c.wounds, current: 0 });
     expect(isOutOfAction(c)).toBe(true);

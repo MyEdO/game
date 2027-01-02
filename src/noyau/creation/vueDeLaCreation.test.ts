@@ -804,8 +804,8 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
     const race = rubriquesDeLaPage(d, 'skills.race', undefined, cat);
     const especes = MODELES_DE_PROGRESSION[d.procedure].especes;
     if (especes.type !== 'crb') throw new Error('la procédure 5e porte ses espèces CRB');
-    const [ref] = languesDEspece(d, cat).refs;
-    expect(donnee(race, 'langue/0')).toEqual({ genre: 'langue', id: ref.id, spec: ref.spec, nom: refLabel('skills', ref, undefined, cat), points: especes.pointsDesLangues });
+    const [{ ref }] = languesDEspece(d, cat);
+    expect(donnee(race, 'langue/0')).toEqual({ genre: 'langue', id: ref.id, spec: ref.spec, nom: refLabel('skills', ref, undefined, cat), points: 5 * especes.augmentationsDesLangues });
     expect(du(race, 'palier/0', 'choix').options.map((o) => o.genre === 'palier' && o.n)).toEqual([0, 5]);
     const [competence] = rubriquesDeLaPage(d, 'skills.career', undefined, cat).filter((r) => r.id.startsWith('competence/'));
     expect(options(competence).map(nombreDe)).toEqual([0, 5, 10, 15]);

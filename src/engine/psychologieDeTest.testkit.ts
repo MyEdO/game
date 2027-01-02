@@ -1,4 +1,4 @@
-import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { REGLES_DES_FLUX, testNommeDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-base', page: 190 };
 type PsyDeTest = NonNullable<LivreDeTest['psychology.json']>[number];
@@ -15,6 +15,10 @@ export const LIVRE_DE_LA_PSYCHOLOGIE = {
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
     { type: 'reglesOptionnelles', id: 'psycho-acquisition-optionnelle', label: 'Acquisition de Traits psychologiques', citation: 'ADE II 30 l.3', group: 'Psychologie', kind: 'flag', default: false },
+  ],
+  'regles.json': [
+    { id: 'ignorer-la-peur', type: 'regles', label: 'Ignorer la peur', desc: 'Peur de fixture.', source, tests: [testNommeDeTest('ignorer', 'calme', 'accessible')] },
+    { id: 'trauma', type: 'regles', label: 'Trauma', desc: 'Trauma de fixture.', source, tests: [testNommeDeTest('cauchemars', 'calme', 'facile'), testNommeDeTest('ambition-aneantie', 'calme', 'accessible')] },
   ],
   'psychology.json': [
     psy('peur', { resolution: 'etendu' }),

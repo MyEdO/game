@@ -301,7 +301,10 @@ export const OPS_DU_COUP = {
     coutEnAvantage: z.number().optional(),
     /** DPG 21 l.99 */
     coutEnChance: z.number().int().min(1).optional(),
-    avantageOuMouvement: z.boolean().optional(),
+    /** Au prix du Mouvement du tour, encore entier. LDB 10 l.78 */
+    coutEnMouvement: z.literal(true).optional(),
+    /** Une seule par Round, quel que soit le niveau de ce qui l'accorde. LDB 10 l.78 */
+    uneFoisParRound: z.literal(true).optional(),
     perChargerOncePerRound: z.boolean().optional(),
     /** La cible est le plus proche membre du Groupe, ami compris, que le frappeur rejoint. TOS 21 l.25 */
     versLePlusProche: ref('groupe').optional(),
@@ -323,7 +326,8 @@ export const OPS_DU_COUP = {
     when: { label: "moment" },
     coutEnAvantage: { label: "coût en Avantage" },
     coutEnChance: { label: "coût en Points de Chance" },
-    avantageOuMouvement: { label: "Avantage ou Mouvement" },
+    coutEnMouvement: { label: "au prix du Mouvement" },
+    uneFoisParRound: { label: "une fois par Round" },
     perChargerOncePerRound: { label: "une fois par chargeur et par Round" },
     versLePlusProche: { label: "vers le plus proche" },
     frappeurs: { label: "frappeurs" },
