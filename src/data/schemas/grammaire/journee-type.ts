@@ -33,21 +33,21 @@ const minuteDuJourSchema = z.int().min(0).max(MINUTES_DU_JOUR - 1);
 
 const momentDeJourneeSchema = nommerChamps(z.strictObject({
   debut: minuteDuJourSchema,
-  fin: minuteDuJourSchema,
+  minutes: z.int().min(1).max(MINUTES_DU_JOUR),
   role: roleDeMomentSchema,
   jours: refs('jourDeLaSemaine', { min: 1 }).optional(),
 }), {
   debut: { label: 'Début', hint: 'Minute du jour (0-1439)' },
-  fin: { label: 'Fin', hint: 'Minute du jour (0-1439), exclue' },
+  minutes: { label: 'Durée', hint: 'En minutes (1-1440)' },
   role: { label: 'Rôle' },
   jours: { label: 'Jours', hint: 'Vide : tous les jours ; sinon il prime ces jours-là sur le moment de tous les jours' },
 });
 export type MomentDeJournee = z.output<typeof momentDeJourneeSchema>;
 
 /** Les minutes de la bascule au début et à la fin d'un moment ; celui qui passe la bascule finit au-delà d'un jour. */
-function depuisLaBascule({ debut, fin }: MomentDeJournee): [number, number] {
+function depuisLaBascule({ debut, minutes }: MomentDeJournee): [number, number] {
   const de = (debut - MINUTE_DE_BASCULE + MINUTES_DU_JOUR) % MINUTES_DU_JOUR;
-  return [de, de + ((fin - debut + MINUTES_DU_JOUR) % MINUTES_DU_JOUR || MINUTES_DU_JOUR)];
+  return [de, de + minutes];
 }
 
 const heure = (m: number) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
@@ -68,9 +68,9 @@ export const momentsDeJourneeSchema = z.array(momentDeJourneeSchema).min(1).supe
   };
   moments.forEach((moment, i) => {
     const etendue = depuisLaBascule(moment);
-    if (moment.jours && etendue[1] > MINUTES_DU_JOUR) ctx.addIssue({ code: 'custom', path: [i, 'fin'], message: 'Un moment propre à des jours finit au plus tard à 5 h.' });
+    if (moment.jours && etendue[1] > MINUTES_DU_JOUR) ctx.addIssue({ code: 'custom', path: [i, 'minutes'], message: 'Un moment propre à des jours finit au plus tard à 5 h.' });
     if (estUneSortie(moment.role) && (etendue[0] < ECART_DE_LA_BASCULE || etendue[1] > MINUTES_DU_JOUR - ECART_DE_LA_BASCULE)) {
-      ctx.addIssue({ code: 'custom', path: [i, 'fin'], message: 'Une sortie se tient entre 6 h et 4 h.' });
+      ctx.addIssue({ code: 'custom', path: [i, 'minutes'], message: 'Une sortie se tient entre 6 h et 4 h.' });
     }
     for (const jour of moment.jours ?? ['']) prendre(jour, etendue, i);
   });

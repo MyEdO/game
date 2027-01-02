@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { cat, maison, type Maison, rectangle, rep } from '../../bati.testkit';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import type { Emprise } from '../monde/scene';
-import { METIERS } from '../monde/batiment/metiers';
-import { decorsSansRaison, habillerLesMaisons, metierDuNom, refaireLeDevant } from './habillageDesMaisons';
+import { metierDuNom, METIERS } from '../monde/batiment/metiers';
+import { decorsSansRaison, habillerLesMaisons, refaireLeDevant } from './habillageDesMaisons';
 import { contourDuMeuble, poserLeMeuble } from './meublesDuTrace';
 import { seGenent } from '../monde/batiment/mobilier';
 

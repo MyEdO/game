@@ -7,6 +7,7 @@ import { sceneMetresPerTile } from '../../../geometry/grid';
 import { boiteDe, indexDeBoites } from '../../../geometry/indexDeBoites';
 import type { BatiDUnMorceau } from '../bati/atelierDuMonde';
 import { logementsDe } from '../batiment/logements';
+import { metierDuNom } from '../batiment/metiers';
 import { type MeubleDuPlan, milieuDe } from '../batiment/mobilier';
 import { type MeubleDOffice, mobilierDOffice } from '../batiment/mobilierDOffice';
 import type { Point } from '../batiment/plan';
@@ -90,7 +91,7 @@ export function locauxDeLaVille({ scene, bati, cat, quartierDe, adresses, solSou
       const siennes = logements.length < 2 ? places : places.filter((p) => sols.some((s) => s.niveau === p.niveau && dansLeContour({ x: p.x, y: p.z }, s.contour))), compter = (usage: UsageDePlace) => siennes.filter((p) => p.usage === usage).length;
       return {
         local: {
-          id, maison, ...(adresse !== undefined && { adresse }), ...(tenant !== undefined && { tenant }), quartier, metier: batisseur.metier ?? 'logis', train: trainDuBati(batisseur),
+          id, maison, ...(adresse !== undefined && { adresse }), ...(tenant !== undefined && { tenant }), quartier, metier: batisseur.metier ?? (adresse === undefined ? metierDuNom(e.label) : 'logis'), train: trainDuBati(batisseur),
           personnes: Math.min(compter('dormir'), meubles ? personnes : Infinity), assises: compter('asseoir'), postes: compter('travailler'), acces: entrees.get(maison) ?? { x: milieu.x, z: milieu.y }, niveau: Math.min(...niveaux),
         },
         places: [...siennes, ...placesDebout(sols, meubles ?? [], solSous)],

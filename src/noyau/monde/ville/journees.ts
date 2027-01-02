@@ -31,10 +31,10 @@ export const momentsDuType = (id: string, cat: Catalogue): readonly MomentDeJour
 /** Chaque moment au rang de son emploi parmi ceux des mêmes jours. */
 function rangerLesEmplois(moments: readonly MomentDeJournee[]) {
   const emplois = new Map<string, number>();
-  return moments.map(({ debut, fin, role, jours }) => {
+  return moments.map(({ debut, minutes, role, jours }) => {
     const cle = jours?.join() ?? '', vus = emplois.get(cle) ?? 0;
     if (role === 'emploi') emplois.set(cle, vus + 1);
-    return { debut, fin, role, jours, rang: role === 'emploi' ? vus : Math.max(0, vus - 1) };
+    return { debut, fin: (debut + minutes) % MINUTES_PER_DAY, role, jours, rang: role === 'emploi' ? vus : Math.max(0, vus - 1) };
   });
 }
 

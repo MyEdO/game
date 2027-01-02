@@ -207,7 +207,7 @@ describe('les vies du duché', () => {
     const banc = ouvrirLeBanc();
     banc.setState({ worldMap: CARTE });
     const rangs = new Map<string, number>();
-    const enArmes = (habitants as { id: string; emploi?: EmploiEnArmes }[]).flatMap(({ id, emploi }) => (emploi ? [{ id, emploi }] : []));
+    const enArmes = (habitants as { id: string; emploi?: { armes?: EmploiEnArmes } }[]).flatMap(({ id, emploi }) => (emploi?.armes ? [{ id, emploi: emploi.armes }] : []));
     expect(enArmes.length).toBeGreaterThan(0);
     for (const { id, emploi } of enArmes) {
       const cle = `${emploi.lieu}/${emploi.poste}`, rang = rangs.get(cle) ?? 0;

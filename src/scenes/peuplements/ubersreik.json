@@ -1727,6 +1727,11 @@
    ],
    "ou": [
     {
+     "ateliers": [
+      "macon"
+     ]
+    },
+    {
      "tournee": [
       "hotel-de-ville",
       "pont-d-ubersreik",
@@ -2289,6 +2294,16 @@
     {
      "ateliers": [
       "cordonnier"
+     ]
+    },
+    {
+     "tournee": [
+      "strohmann-markt",
+      "marktplatz",
+      "marche-aux-bestiaux",
+      "pont-d-ubersreik",
+      "quais",
+      "thulmannplatz"
      ]
     }
    ],
@@ -3145,6 +3160,11 @@
      "ateliers": [
       "boulanger"
      ]
+    },
+    {
+     "adresses": [
+      "vieux-grenier"
+     ]
     }
    ],
    "journees": [
@@ -3235,6 +3255,11 @@
     {
      "ateliers": [
       "boulanger"
+     ]
+    },
+    {
+     "adresses": [
+      "boulangerie-des-deux-soeurs"
      ]
     }
    ],

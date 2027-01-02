@@ -9,7 +9,7 @@ import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
 import { hash32, seedStream } from '../../lib/hash';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { cotesDe, type Point } from '../monde/batiment/plan';
-import { type Metier, METIERS } from '../monde/batiment/metiers';
+import { type Metier, metierDuNom, METIERS } from '../monde/batiment/metiers';
 import { reperesDuReleve } from '../monde/reperesDuReleve';
 import { type Emprise } from '../monde/scene';
 import { contourDuMeuble, hauteurDuDecor, poseAdossee, poserLeMeuble } from './meublesDuTrace';
@@ -29,14 +29,6 @@ const DEVANT_UN_LOGIS: Readonly<Partial<Record<MaisonMarchande['genre'], readonl
 };
 /** Ce qu'une riche maison tient de part et d'autre de sa porte, et son écart au tableau (m). */
 const PAIRE_A_LA_PORTE: Readonly<Partial<Record<MaisonMarchande['genre'], IdDeDecor>>> = { villas: 'buis-en-pot' }, ECART_DE_LA_PAIRE_M = 0.75;
-/** Le nom d'une maison où l'on habite, quel que soit le métier de qui y loge. */
-const DOMICILE = /^(logis|logements?|masure|meublé|taudis|bicoque|étage|demeure|résidence|hôtel|communs|chambres?)(?!\p{L})|^(maison|pavillon|pignon|aile) (du|de la|de l’|d’une?)(?!\p{L})/iu;
-/** Le métier que dit le nom `nom` d'une maison, ou logis ; un logis de gens en armes est à la garde. */
-export function metierDuNom(nom = ''): MetierDeMaison {
-  const metier = (Object.keys(METIERS) as (keyof typeof METIERS)[]).find((id) => METIERS[id].dits.test(nom));
-  return !metier || (metier !== 'garde' && metier !== 'tribunal' && DOMICILE.test(nom)) ? 'logis' : metier;
-}
-
 const auCentieme = (v: number) => Math.round(v * 100) / 100;
 /** La part des maisons qui tiennent une lanterne à leur porte. */
 const PART_DES_LANTERNES = 0.5;

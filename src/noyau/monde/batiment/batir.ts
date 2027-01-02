@@ -25,11 +25,13 @@ import {
   cotesDe,
   dansUn,
   entrePoints,
+  estUneFosse,
   HAUTEUR_DE_GARDE_CORPS_M,
   HAUTEUR_DE_TETE_M,
   PLANCHER_M,
   tremiesDe,
   type Paroi,
+  type PlancherDuPlan,
   type PlanDuBatiment,
   type Point,
   type VoleeDuPlan,
@@ -375,10 +377,26 @@ function margelle(a: AtelierDeBati, { a: p, b: q }: Paroi) {
   for (let k = 0; k < n; k++) a.box((l * (k + 0.5)) / n, 0, 0, l / n - 0.02, 0.12, 0.44, 'worn', 0x7d6a55);
 }
 
+/** Les fosses creusées au dehors, qu'on voit de loin : leur sol, leurs murs, leur margelle et leurs garde-corps. */
+export function batirLesFosses(a: AtelierDeBati, plan: PlanDuBatiment, emprise: string, delabrement?: Delabrement) {
+  a.rattacher(emprise, null, 'habillage');
+  batirLesPlanchers(a, plan, plan.planchers.filter(estUneFosse), delabrement);
+}
+
 /** Les ouvrages du dedans que les emprises ne portent pas, percés comme leur maison est délabrée : cloisons, garde-corps, volées, cave et plateformes du dehors. */
 export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: string, delabrement?: Delabrement) {
   a.rattacher(emprise, null, 'habillage');
   const murs = plan.planchers.flatMap((c) => c.parois).filter((p) => p.nature !== 'gardeCorps');
+  for (const c of plan.planchers) if (c.releve) estrade(a, c, c.sol - c.pieces[0].releveM!, delabrement);
+  batirLesPlanchers(a, plan, plan.planchers.filter((c) => !c.releve && !estUneFosse(c)), delabrement);
+  for (const v of plan.volees) {
+    if (!v.bois) volee(a, v, murs, delabrement);
+    if (v.trappe) panneauDeTrappe(a, v, murs);
+  }
+  poteauxDesPaliers(a, plan, murs);
+}
+
+function batirLesPlanchers(a: AtelierDeBati, plan: PlanDuBatiment, planchers: readonly PlancherDuPlan[], delabrement?: Delabrement) {
   const volees = new Set(plan.volees.map((v) => v.passage));
   const caves = plan.planchers.filter((c) => c.niveau < 0);
   /** Le côté de la seule cave que borde la paroi, 0 entre deux caves ; son premier axe va de `a` à `b`. */
@@ -387,8 +405,7 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
     const [d, g] = [1, -1].map((s) => caves.some((c) => dansLeContour({ x: m.x - s * e * (q.y - p.y) / l, y: m.y + s * e * (q.x - p.x) / l }, c.contour)));
     return d === g ? 0 : d ? 1 : -1;
   };
-  for (const c of plan.planchers) if (c.releve) estrade(a, c, c.sol - c.pieces[0].releveM!, delabrement);
-  for (const { niveau, sol, plafond, contour, trous, parois, emprise: portee, balcon, bois, voute: voutee, aCiel } of plan.planchers.filter((c) => !c.releve)) {
+  for (const { niveau, sol, plafond, contour, trous, parois, emprise: portee, balcon, bois, voute: voutee, aCiel } of planchers) {
     // Les ajouts de l'emprise gardent son balcon, sauf où une volée y monte.
     if (balcon) {
       if (!bois && parois.some((p) => p.baies.some((o) => volees.has(o.passage)))) for (const p of parois) gardeCorps(a, p, rampeDeFer);
@@ -420,11 +437,6 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
     }
     else if (!portee && niveau > 0) for (const y of [sol, sol - PLANCHER_M]) plancherPerce(a, contour, y, trous);
   }
-  for (const v of plan.volees) {
-    if (!v.bois) volee(a, v, murs, delabrement);
-    if (v.trappe) panneauDeTrappe(a, v, murs);
-  }
-  poteauxDesPaliers(a, plan, murs);
 }
 
 /** Les baies d'un niveau, une par face de mur, et les pièces qu'elles joignent. */

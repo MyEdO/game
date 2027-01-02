@@ -228921,6 +228921,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "boulanger",
       "floors": 1,
       "story": 3.1,
       "h": 3.42,
@@ -229724,6 +229725,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "boulanger",
       "floors": 1,
       "story": 3,
       "h": 3.32,
@@ -234401,6 +234403,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "traiteur",
       "floors": 1,
       "story": 3.3,
       "h": 3.62,
@@ -235002,6 +235005,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "traiteur",
       "floors": 1,
       "story": 3.05,
       "h": 3.37,
@@ -236328,6 +236332,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "traiteur",
       "floors": 1,
       "story": 3.2,
       "h": 3.52,
@@ -255676,6 +255681,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "remise",
       "floors": 1,
       "story": 2.35,
       "h": 2.67,
@@ -260994,6 +261000,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "remise",
       "floors": 1,
       "story": 3.15,
       "h": 3.47,
@@ -263998,6 +264005,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "armurier",
       "floors": 2,
       "story": 2.4,
       "h": 5.12,
@@ -266843,6 +266851,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "orfevre",
       "floors": 2,
       "story": 2.35,
       "h": 5.02,
@@ -268842,6 +268851,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "orfevre",
       "floors": 1,
       "story": 2.3,
       "h": 2.62,
@@ -272875,6 +272885,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "macon",
       "floors": 1,
       "story": 2.8,
       "h": 3.12,
@@ -292268,6 +292279,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "bureau",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -297622,6 +297634,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "macon",
       "floors": 1,
       "story": 2.85,
       "h": 3.17,
@@ -298237,6 +298250,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "macon",
       "floors": 1,
       "story": 2.8,
       "h": 3.12,
@@ -301009,6 +301023,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "macon",
       "floors": 2,
       "story": 2.8,
       "h": 5.92,
@@ -302865,6 +302880,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.7,
       "h": 3.02,
@@ -303374,6 +303390,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "remise",
       "floors": 1,
       "story": 2.9,
       "h": 3.22,
@@ -307151,6 +307168,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "bureau",
       "floors": 1,
       "story": 2.9,
       "h": 3.22,
@@ -310645,6 +310663,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "macon",
       "floors": 1,
       "story": 2.9,
       "h": 3.22,
@@ -311948,6 +311967,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "macon",
       "floors": 1,
       "story": 2.6,
       "h": 2.92,
@@ -317752,6 +317772,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "macon",
       "floors": 1,
       "story": 2.85,
       "h": 3.17,
@@ -318263,6 +318284,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "macon",
       "floors": 1,
       "story": 2.75,
       "h": 3.07,
@@ -323415,6 +323437,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -328025,6 +328048,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.9,
       "h": 3.22,
@@ -331057,6 +331081,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.45,
       "h": 2.77,
@@ -331987,6 +332012,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "bureau",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -336203,6 +336229,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -342739,6 +342766,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "fondeur",
       "floors": 1,
       "story": 2.9,
       "h": 3.22,
@@ -343048,6 +343076,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "fondeur",
       "floors": 1,
       "story": 2.8,
       "h": 3.12,
@@ -343683,6 +343712,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "chaudronnier",
       "floors": 1,
       "story": 2.5,
       "h": 2.82,
@@ -347376,6 +347406,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "tanneur",
       "floors": 1,
       "story": 2.65,
       "h": 2.97,
@@ -347721,6 +347752,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "bourrelier",
       "floors": 2,
       "story": 2.4,
       "h": 5.12,
@@ -351876,6 +351908,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 3.1,
       "h": 3.42,
@@ -355813,6 +355846,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 2,
       "story": 2.4,
       "h": 5.12,
@@ -356514,6 +356548,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "remise",
       "floors": 1,
       "story": 2.7,
       "h": 3.02,
@@ -358439,6 +358474,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.95,
       "h": 3.27,
@@ -358915,6 +358951,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "coutelier",
       "floors": 1,
       "story": 2.6,
       "h": 2.92,
@@ -362396,6 +362433,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "fondeur",
       "floors": 1,
       "story": 2.9,
       "h": 3.22,
@@ -362575,6 +362613,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "potier",
       "floors": 1,
       "story": 2.8,
       "h": 3.12,
@@ -362766,6 +362805,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "potier",
       "floors": 1,
       "story": 2.75,
       "h": 3.07,
@@ -363010,6 +363050,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "menuisier",
       "floors": 1,
       "story": 2.6,
       "h": 2.92,
@@ -369466,6 +369507,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "bureau",
       "floors": 2,
       "story": 2.3,
       "h": 4.92,
@@ -369927,6 +369969,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "bureau",
       "floors": 2,
       "story": 2.3,
       "h": 4.92,
@@ -371145,6 +371188,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "bureau",
       "floors": 1,
       "story": 2.6,
       "h": 2.92,
@@ -371528,6 +371572,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "bureau",
       "floors": 2,
       "story": 2.3,
       "h": 4.92,
@@ -375302,6 +375347,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "serrurier",
       "floors": 2,
       "story": 2.5,
       "h": 5.32,
@@ -375907,6 +375953,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "bureau",
       "floors": 1,
       "story": 2.7,
       "h": 3.02,
@@ -378954,6 +379001,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "fondeur",
       "floors": 2,
       "story": 2.7,
       "h": 5.72,
@@ -386932,6 +386980,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "fondeur",
       "floors": 1,
       "story": 2.3,
       "h": 2.62,
@@ -388523,6 +388572,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "vitrier",
       "floors": 1,
       "story": 2.6,
       "h": 2.92,
@@ -388851,6 +388901,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "vitrier",
       "floors": 1,
       "story": 2.7,
       "h": 3.02,
@@ -389046,6 +389097,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "vitrier",
       "floors": 2,
       "story": 2.3,
       "h": 4.92,
@@ -391499,6 +391551,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "vitrier",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -391919,6 +391972,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "vitrier",
       "floors": 2,
       "story": 2.3,
       "h": 4.92,
@@ -397656,6 +397710,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "tisserand",
       "floors": 2,
       "story": 2.35,
       "h": 5.02,
@@ -397952,6 +398007,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "tisserand",
       "floors": 1,
       "story": 2.6,
       "h": 2.92,
@@ -399920,6 +399976,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "remise",
       "floors": 1,
       "story": 2.6,
       "h": 2.92,
@@ -406486,6 +406543,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -406883,6 +406941,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -408847,6 +408906,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "fondeur",
       "floors": 1,
       "story": 2.6,
       "h": 2.92,
@@ -409367,6 +409427,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "bureau",
       "floors": 1,
       "story": 2.35,
       "h": 2.67,
@@ -409685,6 +409746,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "fondeur",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -409863,6 +409925,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.6,
       "h": 2.92,
@@ -411547,6 +411610,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "bureau",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -411820,6 +411884,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "chaudronnier",
       "floors": 1,
       "story": 2.55,
       "h": 2.87,
@@ -412934,6 +412999,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.7,
       "h": 3.02,
@@ -413171,6 +413237,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "coutelier",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -413593,6 +413660,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -414754,6 +414822,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -414892,6 +414961,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -415345,6 +415415,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.3,
       "h": 2.62,
@@ -426707,6 +426778,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "coutelier",
       "floors": 1,
       "story": 2.35,
       "h": 2.67,
@@ -426885,6 +426957,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -431293,6 +431366,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "fondeur",
       "floors": 1,
       "story": 3.2,
       "h": 3.52,
@@ -431974,6 +432048,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "macon",
       "floors": 1,
       "story": 2.7,
       "h": 3.02,
@@ -434312,6 +434387,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.7,
       "h": 3.02,
@@ -434845,6 +434921,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.45,
       "h": 2.77,
@@ -437235,6 +437312,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.5,
       "h": 2.82,
@@ -437803,6 +437881,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "bureau",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -437954,6 +438033,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "forgeron",
       "floors": 1,
       "story": 2.45,
       "h": 2.77,
@@ -438162,6 +438242,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "fondeur",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -440552,108 +440633,6 @@
         }
        ],
        "largeurM": 0.8
-      }
-     ]
-    }
-   ],
-   "sols": [
-    {
-     "id": "constructeurs-de-bateaux-sol-1",
-     "terrain": {
-      "id": "planches"
-     },
-     "usure": 0.7,
-     "contour": [
-      {
-       "x": -237.62600007964377,
-       "y": -65.7320000433105
-      },
-      {
-       "x": -228.12200037443765,
-       "y": -67.07600004175832
-      },
-      {
-       "x": -227.0300001410866,
-       "y": -59.35399990658781
-      },
-      {
-       "x": -236.53400001727212,
-       "y": -58.010000155187164
-      }
-     ]
-    },
-    {
-     "id": "constructeurs-de-bateaux-sol-2",
-     "terrain": {
-      "id": "planches"
-     },
-     "usure": 0.7,
-     "contour": [
-      {
-       "x": -237.62600007964377,
-       "y": -65.7320000433105
-      },
-      {
-       "x": -228.12200037443765,
-       "y": -67.07600004175832
-      },
-      {
-       "x": -227.0300001410866,
-       "y": -59.35399990658781
-      },
-      {
-       "x": -236.53400001727212,
-       "y": -58.010000155187164
-      }
-     ]
-    },
-    {
-     "id": "constructeurs-de-bateaux-sol-3",
-     "terrain": {
-      "id": "planches"
-     },
-     "usure": 0.7,
-     "contour": [
-      {
-       "x": -237.62600007964377,
-       "y": -65.7320000433105
-      },
-      {
-       "x": -228.12200037443765,
-       "y": -67.07600004175832
-      },
-      {
-       "x": -227.0300001410866,
-       "y": -59.35399990658781
-      },
-      {
-       "x": -236.53400001727212,
-       "y": -58.010000155187164
-      }
-     ]
-    },
-    {
-     "id": "constructeurs-de-bateaux-sol-4",
-     "terrain": {
-      "id": "planches"
-     },
-     "usure": 0.7,
-     "contour": [
-      {
-       "x": -237.62600007964377,
-       "y": -65.7320000433105
-      },
-      {
-       "x": -228.12200037443765,
-       "y": -67.07600004175832
-      },
-      {
-       "x": -227.0300001410866,
-       "y": -59.35399990658781
-      },
-      {
-       "x": -236.53400001727212,
-       "y": -58.010000155187164
       }
      ]
     }
@@ -472326,6 +472305,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "vitrier",
       "floors": 2,
       "story": 2.4,
       "h": 5.12,
@@ -472809,6 +472789,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "vitrier",
       "floors": 1,
       "story": 2.5,
       "h": 2.82,
@@ -473296,6 +473277,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "vitrier",
       "floors": 1,
       "story": 2.45,
       "h": 2.77,
@@ -477252,6 +477234,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "vitrier",
       "floors": 2,
       "story": 2.4,
       "h": 5.12,
@@ -477758,6 +477741,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "vitrier",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -478722,6 +478706,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "vitrier",
       "floors": 1,
       "story": 2.4,
       "h": 2.72,
@@ -478978,6 +478963,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "dawi",
+      "metier": "vitrier",
       "floors": 1,
       "story": 2.5,
       "h": 2.82,
@@ -652554,8 +652540,8 @@
     {
      "id": "plumassiers-q-sud-puits-1",
      "pos": {
-      "x": -35.723,
-      "y": 75.629
+      "x": -31.823,
+      "y": 76.449
      },
      "facing": "S",
      "kind": "prop",
@@ -652567,8 +652553,8 @@
     {
      "id": "plumassiers-q-sud-abreuvoir-1",
      "pos": {
-      "x": -36.331,
-      "y": 76.628
+      "x": -32.431,
+      "y": 77.448
      },
      "facing": "S",
      "kind": "prop",
@@ -652580,8 +652566,8 @@
     {
      "id": "plumassiers-q-sud-tonneau-3",
      "pos": {
-      "x": -36.617,
-      "y": 75.748
+      "x": -32.717,
+      "y": 76.568
      },
      "facing": "S",
      "kind": "prop",
@@ -737127,7 +737113,7 @@
     },
     {
      "id": "jaugeurs-rc",
-     "label": "Meublé du sacquier Theo",
+     "label": "Remise du sacquier Theo",
      "style": {
       "id": "maison"
      },
@@ -737160,6 +737146,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "quais",
+      "metier": "remise",
       "floors": 1,
       "story": 3,
       "h": 3.32,
@@ -737168,7 +737155,7 @@
       "enduit": "#b8a684",
       "pierre": "#85705e",
       "style": 1,
-      "cheminee": true,
+      "cheminee": false,
       "ossatureBois": "fieldstone",
       "lucarnes": "rampantes",
       "rives": "coyau",
@@ -737231,8 +737218,7 @@
       },
       "delabrement": "forte",
       "couverture": "planchesARecouvrement",
-      "appuis": "solives",
-      "metier": "logis"
+      "appuis": "solives"
      },
      "devantsLibres": {
       "etroite": [],
@@ -827167,7 +827153,7 @@
    "emprises": [
     {
      "id": "fumeurs-a",
-     "label": "Atelier de la logeuse Lisbeth",
+     "label": "Remise de la logeuse Lisbeth",
      "style": {
       "id": "maison"
      },
@@ -827196,6 +827182,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "taudis",
+      "metier": "remise",
       "floors": 1,
       "story": 3.2,
       "h": 3.52,
@@ -827204,7 +827191,7 @@
       "enduit": "#cdb48c",
       "pierre": "#a08c74",
       "style": 2,
-      "cheminee": true,
+      "cheminee": false,
       "fenetres": "abritee",
       "auvents": "bardeaux",
       "affaissement": "forte",
@@ -976421,7 +976408,7 @@
     },
     {
      "id": "rempailleurs-h",
-     "label": "Fabrique de la teinturière Gerda",
+     "label": "Séchoir de la teinturière Gerda",
      "style": {
       "id": "maison"
      },
@@ -976458,7 +976445,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "artisan",
-      "metier": "teinturier",
+      "metier": "remise",
       "floors": 1,
       "story": 2.8,
       "h": 3.12,
@@ -976468,7 +976455,7 @@
       "enduit": "#cbb48e",
       "pierre": "#b89f78",
       "style": 2,
-      "cheminee": true,
+      "cheminee": false,
       "affaissement": "forte",
       "cheminees": "coudees",
       "toitRapiece": "legere",
@@ -1286643,7 +1286630,6 @@
       "nature": "mur",
       "h": 14.4,
       "pierre": "#a9b1c1",
-      "appareil": "ashlar",
       "creneaux": true
      }
     },
@@ -1286677,7 +1286663,6 @@
       "nature": "mur",
       "h": 14.4,
       "pierre": "#a9b1c1",
-      "appareil": "ashlar",
       "creneaux": true
      }
     },
@@ -1339690,7 +1339675,8 @@
       "courtines": [
        {
         "vers": "roche-sud-08",
-        "passageVoute": true
+        "passageVoute": true,
+        "largeurDuPassageM": 6
        }
       ],
       "fenetresManuelles": true
@@ -1341561,7 +1341547,8 @@
       "courtines": [
        {
         "vers": "roche-est-06",
-        "passageVoute": true
+        "passageVoute": true,
+        "largeurDuPassageM": 6
        }
       ],
       "fenetresManuelles": true
@@ -1482464,43 +1482451,6 @@
      ]
     },
     {
-     "id": "sol-des-artisans-vasiere",
-     "terrain": {
-      "id": "boue"
-     },
-     "usure": 1,
-     "contour": [
-      {
-       "x": -5.6,
-       "y": -150.6
-      },
-      {
-       "x": 10,
-       "y": -148.6
-      },
-      {
-       "x": 26,
-       "y": -145.4
-      },
-      {
-       "x": 33.4,
-       "y": -138.6
-      },
-      {
-       "x": 26,
-       "y": -136.6
-      },
-      {
-       "x": 2,
-       "y": -142.6
-      },
-      {
-       "x": -6,
-       "y": -143.4
-      }
-     ]
-    },
-    {
      "id": "sol-des-artisans-sol-1",
      "terrain": {
       "id": "boue"
@@ -1541195,8 +1541145,7 @@
       "id": "tas-foin"
      }
     }
-   ],
-   "sols": []
+   ]
   },
   {
    "id": "chemin-du-magicien",
@@ -1541302,8 +1541251,7 @@
      },
      "biaisDeg": 1.44
     }
-   ],
-   "sols": []
+   ]
   },
   {
    "id": "hangars-des-bruner",

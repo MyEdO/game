@@ -72,3 +72,11 @@ export const METIERS: Readonly<Record<Exclude<MetierDeMaison, 'logis'>, Metier>>
   bureau: { dits: /chancellerie|état-major|intendance|archives|registres|scribes|clercs|commis(?!\p{L})|crieu|messager|jaugeu|peseu|de pesée|pesons|balances|tarifs|poids et mesures|bourse aux|^bureau/iu, devant: ['banc-a-dossier', 'jardiniere-de-simples'], train: 'bureau' },
   negociant: { dits: /marchand|négoc|comptoir|magasin|entrepôt|grenier|dépôt|boutique|échoppe|commerce|brocant|halle/i, devant: ['caisse', 'pile-de-sacs', 'tonneaux-pile', 'ballots-sous-scelles', 'etal-marche'], dedans: ['comptoir-de-marchand', 'rayonnage-a-echelle', 'ballots-sous-scelles', 'pile-de-sacs'] },
 };
+
+/** Le nom d'une maison où l'on habite, quel que soit le métier de qui y loge. */
+const DOMICILE = /^(logis|logements?|masure|meublé|taudis|bicoque|étage|demeure|résidence|hôtel|communs|chambres?)(?!\p{L})|^(maison|pavillon|pignon|aile) (du|de la|de l’|d’une?)(?!\p{L})/iu;
+/** Le métier que dit le nom `nom` d'une maison, ou logis ; un logis de gens en armes est à la garde. */
+export function metierDuNom(nom = ''): MetierDeMaison {
+  const metier = (Object.keys(METIERS) as (keyof typeof METIERS)[]).find((id) => METIERS[id].dits.test(nom));
+  return !metier || (metier !== 'garde' && metier !== 'tribunal' && DOMICILE.test(nom)) ? 'logis' : metier;
+}

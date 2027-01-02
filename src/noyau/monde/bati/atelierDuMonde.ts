@@ -30,7 +30,7 @@ import { silhouettesDe } from './silhouette';
 import { ruinesDe } from './ruine';
 import { portailsDesClotures, poserClotures } from './clotures';
 import { batirLaCage, pleinDeLaCage } from '../batiment/ascenseur';
-import { batirLeDedans, portesDuDedans } from '../batiment/batir';
+import { batirLeDedans, batirLesFosses, portesDuDedans } from '../batiment/batir';
 import { dedansDesMaisons, dedansDesTours } from '../batiment/corps';
 
 type Batisseur = NonNullable<NonNullable<Scene['emprises']>[number]['batisseur']>;
@@ -229,8 +229,10 @@ function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avance
   const contours = emprisesDuBati(scene), vitres = releverLesVitres(croisees.pieces, contours);
   const { batiments, plans, tourelles, sansAcces } = etape(dedansDesMaisons(scene, portes, { vitres, souches: toiture.souches, foyers: decors.foyers, entiere }));
   const escaliers = [...vis, ...tourelles];
+  const aBatir = plans.map((plan, i) => [dehors, plan, batiments[i].emprises[0], delabrementDans(scene)(batiments[i].emprises[0])] as const);
+  for (const b of aBatir) batirLesFosses(...b);
   const debutDuDedans = dehors.pieces.length;
-  plans.forEach((plan, i) => batirLeDedans(dehors, plan, batiments[i].emprises[0], delabrementDans(scene)(batiments[i].emprises[0])));
+  for (const b of aBatir) batirLeDedans(...b);
   for (const e of marchandes) if (e.batisseur?.type === 'maisonMarchande' && e.batisseur.charpente) batirLaCharpente(dehors, e.id, lotDe(e, scene));
   for (const p of dehors.pieces.slice(debutDuDedans)) p.dedans = true;
   const cages = plans.flatMap(({ ascenseurs }, i) => ascenseurs.map((l) => ({ l, emprise: batiments[i].emprises[0] })));

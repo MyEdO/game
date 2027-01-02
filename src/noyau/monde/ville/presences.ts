@@ -72,9 +72,9 @@ function croisementsDesEmplois(cat: Catalogue) {
     if (!minutes) {
       emplois.set(cle, minutes = new Uint8Array(MINUTES_PER_DAY));
       const ecart = cle[0] === 'r' ? 0 : ECART_MAX;
-      for (const { debut, fin, role } of momentsDuType(cle.slice(1), cat)) {
+      for (const { debut, minutes: duree, role } of momentsDuType(cle.slice(1), cat)) {
         if (role !== 'emploi' && role !== 'repasALEmploi') continue;
-        for (let m = debut - ecart; m < fin + ecart + (fin <= debut ? MINUTES_PER_DAY : 0); m++) minutes[(m + MINUTES_PER_DAY) % MINUTES_PER_DAY] = 1;
+        for (let m = debut - ecart; m < debut + duree + ecart; m++) minutes[(m + MINUTES_PER_DAY) % MINUTES_PER_DAY] = 1;
       }
     }
     return minutes;

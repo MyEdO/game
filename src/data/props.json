@@ -10620,7 +10620,7 @@
         "usage": "travailler",
         "anchor": {
           "xM": 0.17,
-          "yM": 0.72,
+          "yM": 0.77,
           "hM": 0
         },
         "facing": "N",
@@ -19928,7 +19928,7 @@
         "usage": "travailler",
         "anchor": {
           "xM": 0,
-          "yM": 0.65,
+          "yM": 0.7,
           "hM": 0
         },
         "facing": "N",
@@ -26869,7 +26869,7 @@
         "usage": "travailler",
         "anchor": {
           "xM": 0,
-          "yM": 0.45,
+          "yM": 0.21,
           "hM": 0
         },
         "facing": "N",
@@ -34392,7 +34392,7 @@
         "usage": "travailler",
         "anchor": {
           "xM": 0,
-          "yM": 0.6,
+          "yM": 0.65,
           "hM": 0
         },
         "facing": "N",
@@ -48521,7 +48521,7 @@
         "usage": "travailler",
         "anchor": {
           "xM": 0,
-          "yM": 0.56,
+          "yM": 0.61,
           "hM": 0
         },
         "facing": "N",
@@ -50001,7 +50001,7 @@
         "usage": "travailler",
         "anchor": {
           "xM": 0,
-          "yM": 0.53,
+          "yM": 0.58,
           "hM": 0
         },
         "facing": "N",
@@ -51728,7 +51728,7 @@
         "usage": "travailler",
         "anchor": {
           "xM": 0,
-          "yM": 0.36,
+          "yM": 0.41,
           "hM": 0
         },
         "facing": "N",
@@ -52906,7 +52906,7 @@
         "usage": "travailler",
         "anchor": {
           "xM": 0,
-          "yM": 1.15,
+          "yM": 1.2,
           "hM": 0
         },
         "facing": "N",
@@ -55733,7 +55733,7 @@
         "usage": "travailler",
         "anchor": {
           "xM": 0,
-          "yM": 0.54,
+          "yM": 0.59,
           "hM": 0
         },
         "facing": "N",
@@ -55810,7 +55810,7 @@
         "usage": "travailler",
         "anchor": {
           "xM": 0,
-          "yM": 0.66,
+          "yM": 0.71,
           "hM": 0
         },
         "facing": "N",
@@ -61844,7 +61844,7 @@
         "usage": "travailler",
         "anchor": {
           "xM": 0,
-          "yM": 0.92,
+          "yM": 0.97,
           "hM": 0
         },
         "facing": "N",
@@ -64206,7 +64206,7 @@
         "usage": "travailler",
         "anchor": {
           "xM": 0,
-          "yM": 0.93,
+          "yM": 0.98,
           "hM": 0
         },
         "facing": "N",

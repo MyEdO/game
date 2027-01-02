@@ -50,7 +50,7 @@ const espace = espaceDeLaScene(rue, cat), HOMME = espace.pour(0.36);
 
 const RUE = { x: 29.7, y: 41 };
 /** La chambre du deuxième étage du greffe, et le bord de la trémie de sa volée. */
-const CHAMBRE = { x: 30.313, y: 38.733, z: 2 }, PRES_DE_LA_TREMIE = { x: 29.75, y: 38, z: 2 };
+const CHAMBRE = { x: 30.313, y: 38.733, z: 2 }, PRES_DE_LA_TREMIE = { x: 31.625, y: 36, z: 2 };
 /** Un point à `long` mètres le long du mur du greffe et à `vers` mètres devant lui, depuis le seuil de sa porte. */
 const auMur = (long: number, vers: number) => ({ x: 29.9324 + (vers * porte.nx + long * porte.nz) / M, y: 39.1172 + (vers * porte.nz - long * porte.nx) / M });
 const ecart = (a: Pt, b: Pt) => distanceEntre(echelleDe(rue), a, b);
@@ -113,7 +113,7 @@ describe('la marche et la Course', () => {
     const { pos, cout } = courir(RUE, CHAMBRE);
     expect(cout).toBeCloseTo(11, 6);
     expect(pos.z).toBeGreaterThanOrEqual(1);
-    expect(pos.z).toBeLessThan(2);
+    expect(ecart(pos, CHAMBRE)).toBeGreaterThan(1);
     expect(HOMME.cheminsDepuis(RUE).cout(pos)! / M).toBeCloseTo(11, 2);
   });
 });
@@ -215,12 +215,12 @@ describe('les poussées', () => {
     const r = pousse({ ...PRES_DE_LA_TREMIE, y: 37 }, PRES_DE_LA_TREMIE, 1);
     const [depart, bord, pied] = r.chemin;
     expect([depart, bord.z, pied, r.heurte]).toEqual([PRES_DE_LA_TREMIE, 2, r.dest, null]);
-    expect(bord.y).toBeGreaterThan(depart.y);
-    expect((pied.y - bord.y) * M, 'le premier appui sous sa ligne').toBeLessThanOrEqual(0.25);
+    expect(bord.y).toBeLessThan(depart.y);
+    expect((bord.y - pied.y) * M, 'le premier appui sous sa ligne').toBeLessThanOrEqual(0.25);
     expect(r.chute, 'jusqu’à la volée').toBeCloseTo(espace.coteDe(bord)! - espace.coteDe(pied)!, 2);
     expect(HOMME.tient(r.dest)).toBe(true);
-    // À plus de deux rayons du bord, à moins du premier appui.
-    const auPied = { x: pied.x + 0.3 * Math.sin(25 * Math.PI / 180), y: pied.y + 0.3 * Math.cos(25 * Math.PI / 180) }, sol = HOMME.sol(auPied, espace.coteDe(pied)!)!;
+    // À plus de deux rayons du bord, à moins du premier appui, sur la marche d'en dessous.
+    const auPied = { x: pied.x + 0.34, y: pied.y - 0.1 }, sol = HOMME.sol(auPied, espace.coteDe(pied)! - 0.9)!;
     const occupe = pousse({ ...PRES_DE_LA_TREMIE, y: 37 }, PRES_DE_LA_TREMIE, 1, corps('au-pied', espace.pointA(auPied, sol)));
     expect([occupe.dest, occupe.heurte, occupe.chute], 'un corps au pied le retient au bord, sans heurt').toEqual([bord, null, undefined]);
   });
@@ -237,8 +237,8 @@ describe('la poussée d’un engin', () => {
 
 describe('la chute volontaire', () => {
   it('se saute du bord de la trémie sur la volée, et pas dans la rue plate', () => {
-    const { g, heros } = duel(PRES_DE_LA_TREMIE, LOIN), vers = { ...PRES_DE_LA_TREMIE, y: PRES_DE_LA_TREMIE.y + 0.5 };
-    g().franchirLArete({ ...PRES_DE_LA_TREMIE, x: PRES_DE_LA_TREMIE.x + 0.5 }, 'chute');
+    const { g, heros } = duel(PRES_DE_LA_TREMIE, LOIN), vers = { ...PRES_DE_LA_TREMIE, y: PRES_DE_LA_TREMIE.y - 0.5 };
+    g().franchirLArete({ ...PRES_DE_LA_TREMIE, x: PRES_DE_LA_TREMIE.x - 0.5 }, 'chute');
     expect([g().refus?.raison.motif, g().pendingCascade]).toEqual(['simplePas', null]);
     g().franchirLArete(vers, 'chute');
     const saut = g().pendingCascade!.participants[0]!.meta!.chute as { to: Pt; metres: number };

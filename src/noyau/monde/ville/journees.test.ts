@@ -39,15 +39,15 @@ describe('La journée d’un habitant', () => {
 
 describe('Une journée type', () => {
   const avec = (moments: unknown[]) => validateDataset('journees-types.json', [{ ...journeesTypes[0], moments }], CAT);
-  const AU_LIT = { debut: 1200, fin: 480, role: 'dormir' }, LEVE = { debut: 480, fin: 1200, role: 'logis' };
+  const AU_LIT = { debut: 1200, minutes: 720, role: 'dormir' }, LEVE = { debut: 480, minutes: 720, role: 'logis' };
   it('se refuse trouée, disputée, ou sortie à la bascule', () => {
     expect(validateDataset('journees-types.json', structuredClone(journeesTypes), CAT)).toBeNull();
     expect(avec([AU_LIT, LEVE])).toBeNull();
-    expect(avec([AU_LIT, { ...LEVE, fin: 1100 }])).toContain('un trou à 18 h 20');
-    expect(avec([AU_LIT, { ...LEVE, fin: 1260 }])).toContain('se disputent');
-    expect(avec([AU_LIT, LEVE, { debut: 600, fin: 700, role: 'jeu', jours: ['festag'] }, { debut: 660, fin: 720, role: 'temple', jours: ['festag', 'marktag'] }])).toContain('se disputent');
+    expect(avec([AU_LIT, { ...LEVE, minutes: 620 }])).toContain('un trou à 18 h 20');
+    expect(avec([AU_LIT, { ...LEVE, minutes: 780 }])).toContain('se disputent');
+    expect(avec([AU_LIT, LEVE, { debut: 600, minutes: 100, role: 'jeu', jours: ['festag'] }, { debut: 660, minutes: 60, role: 'temple', jours: ['festag', 'marktag'] }])).toContain('se disputent');
     expect(avec([{ ...AU_LIT, role: 'taverne' }, LEVE])).toContain('Une sortie se tient entre 6 h et 4 h');
-    expect(avec([AU_LIT, LEVE, { debut: 1200, fin: 360, role: 'logis', jours: ['festag'] }])).toContain('finit au plus tard à 5 h');
-    expect(avec([AU_LIT, LEVE, { debut: 600, fin: 660, role: 'jeu', jours: ['lundi'] }])).toContain('lundi');
+    expect(avec([AU_LIT, LEVE, { debut: 1200, minutes: 600, role: 'logis', jours: ['festag'] }])).toContain('finit au plus tard à 5 h');
+    expect(avec([AU_LIT, LEVE, { debut: 600, minutes: 60, role: 'jeu', jours: ['lundi'] }])).toContain('lundi');
   });
 });

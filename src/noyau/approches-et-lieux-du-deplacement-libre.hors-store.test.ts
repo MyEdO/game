@@ -45,7 +45,7 @@ const HOMME = espaceDeLaScene(rue, cat).pour(0.36);
 
 const RUE = { x: 29.7, y: 41 }, PLUS_LOIN = { x: 34, y: 41 };
 /** La chambre du deuxième étage du greffe, et le bord de la trémie de sa volée. */
-const CHAMBRE = { x: 30.313, y: 38.733, z: 2 }, PRES_DE_LA_TREMIE = { x: 29.75, y: 38, z: 2 };
+const CHAMBRE = { x: 30.313, y: 38.733, z: 2 }, PRES_DE_LA_TREMIE = { x: 31.625, y: 36, z: 2 };
 const cle = (p: Pt) => tileKey(p.x, p.y, p.z ?? 0);
 const corps = (id: string, p: Pt, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, ...over, pos: positionPosee(rue, p, cat) } as Partial<Combatant>);
 const envDe = (mobile: Combatant, ...autres: Combatant[]) => moveEnv(rue, { combatants: [mobile, ...autres], zones: [] } as unknown as BattleState, mobile, cat);
@@ -55,7 +55,7 @@ describe('ce qui reste à fermer', () => {
 
   it('vaut le chemin au plus proche des buts, le même que cherché de chacun', () => {
     const buts = [PLUS_LOIN, CHAMBRE], reste = distancesDeMarcheVers(rue, buts, envDe(mobile), cat);
-    const departs: Pt[] = [RUE, { x: 31, y: 37 }, { x: 31, y: 37, z: 1 }, { x: 33.5, y: 41.5 }, { x: 36, y: 42 }];
+    const departs: Pt[] = [RUE, { x: 31.5, y: 37 }, { x: 31.5, y: 37, z: 1 }, { x: 33.5, y: 41.5 }, { x: 36, y: 42 }];
     for (const p of departs) {
       const couts = buts.map((b) => HOMME.cheminsDepuis(b).cout(p)! / M);
       expect(reste.vers(cle(p))).toBeCloseTo(Math.min(...couts), 6);
@@ -91,8 +91,8 @@ describe('ce qui reste à fermer', () => {
     const garde = corps('garde', { x: 32, y: 41 }), droit = distancesDeMarcheVers(rue, [PLUS_LOIN], envDe(mobile), cat).vers(cle(RUE))!;
     expect(droit).toBeCloseTo(PLUS_LOIN.x - RUE.x, 6);
     expect(distancesDeMarcheVers(rue, [PLUS_LOIN], envDe(mobile, garde), cat).vers(cle(RUE))!).toBeGreaterThan(droit + 0.01);
-    const enferme = distancesDeMarcheVers(fermee, [CHAMBRE], envDe(mobile), cat);
-    expect([RUE, PLUS_LOIN, { ...CHAMBRE, z: 1 }].map((p) => enferme.vers(cle(p)) === undefined)).toEqual([true, true, false]);
+    const enferme = distancesDeMarcheVers(fermee, [PRES_DE_LA_TREMIE], envDe(mobile), cat);
+    expect([RUE, PLUS_LOIN, { x: 32.5, y: 36, z: 1 }].map((p) => enferme.vers(cle(p)) === undefined)).toEqual([true, true, false]);
   });
 
   it('les places d’où frapper entourent la cible, à l’Allonge et pas au-delà', () => {
@@ -107,7 +107,7 @@ describe('ce qui reste à fermer', () => {
   });
 
   it('un tireur d’étage descend par la volée ; sans route, ou sur une grille, il compte la ligne droite', () => {
-    const contacts = () => [PLUS_LOIN], [ici, bas] = [CHAMBRE, { x: 31, y: 37 }].map(cle);
+    const contacts = () => [PLUS_LOIN], [ici, bas] = [CHAMBRE, { x: 31.5, y: 37 }].map(cle);
     const route = distancesDeTirVers(rue, PLUS_LOIN, contacts, envDe(mobile), cat), clos = distancesDeTirVers(fermee, PLUS_LOIN, contacts, envDe(mobile), cat);
     const droite = Math.hypot(PLUS_LOIN.x - CHAMBRE.x, PLUS_LOIN.y - CHAMBRE.y);
     expect(route.vers(ici)!).toBeGreaterThan(2 * droite);
@@ -133,7 +133,7 @@ it('un décor sans corps ne refait pas le bâti, un décor plein si', () => {
 });
 
 it('la chute se juge au corps qui tombe', () => {
-  const vers = { x: PRES_DE_LA_TREMIE.x, y: PRES_DE_LA_TREMIE.y + 0.5 };
+  const vers = { x: PRES_DE_LA_TREMIE.x, y: PRES_DE_LA_TREMIE.y - 0.5 };
   const chute = (corpsQui?: Partial<Combatant>) => capacitesDuPas(rue, PRES_DE_LA_TREMIE, vers, undefined, corpsQui);
   expect(chute()).toEqual(chute({ size: 'moyenne' }));
   expect([chute(), chute({ size: 'enorme' })]).toEqual([['chute'], []]);
@@ -236,8 +236,8 @@ it('à l’étage, une lampe et un pas sont à la hauteur du plancher', () => {
   const plancher = positionPosee(rue, { x: 31.2, y: 37.2, z: 1 }, cat).h!;
   expect(plancher).toBeGreaterThan(2);
   expect(haut - bas).toBeCloseTo(plancher, 6);
-  const banc = ouvrirLeBanc({ catalogue: cat }), marcheur = corps('marcheur', { x: 31, y: 37, z: 1 }, { camp: 'groupe' });
+  const banc = ouvrirLeBanc({ catalogue: cat }), marcheur = corps('marcheur', { x: 31.5, y: 37, z: 1 }, { camp: 'groupe' });
   banc.setState({ scene: rue, mode: 'battle', party: [marcheur], partyPos: RUE, battle: { combatants: [marcheur], order: ['marcheur'], turn: 0, round: 1, reachable: new Map(), log: [], over: null } as unknown as BattleState });
-  const [parcours] = effetsDeLAppel(banc.getState(), [{ type: 'emis', evt: 'anim_move', payload: { id: 'marcheur', path: [{ x: 31, y: 37 }, { x: 31, y: 37, z: 1 }] } }]);
+  const [parcours] = effetsDeLAppel(banc.getState(), [{ type: 'emis', evt: 'anim_move', payload: { id: 'marcheur', path: [{ x: 31.5, y: 37 }, { x: 31.5, y: 37, z: 1 }] } }]);
   expect(parcours).toMatchObject({ quoi: 'deplacement', cases: [{ metres: 0 }, { metres: plancher }] });
 });

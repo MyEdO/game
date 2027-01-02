@@ -416,6 +416,14 @@ describe('le bâti sur la pente', () => {
     expect(bas, 'le soubassement passe sous la rue').toBeLessThan(altitude.rue(20, 40));
   });
 
+  it('descend jusqu’à la rue le talus d’une tour que la pente déchausse', () => {
+    const m = maison('m', rectangle(20, 36, 32, 44)), b = m.batisseur as Maison;
+    const { sommets, altitude } = etage([{ ...m, batisseur: { ...b, genre: 'bastion', floors: 3, story: 3, h: 9.3, rise: 0, couronne: 'parapet', talus: { saillieM: 3, hauteurM: 6, cotes: [0, 1, 2, 3] } } }]);
+    const coin = sommets.filter(([x, , z]) => x < 17.5 && z < 33.5);
+    expect(coin.length).toBeGreaterThan(0);
+    for (const [x, y, z] of coin) expect(y).toBeLessThan(altitude.rue(x, z));
+  });
+
   it('fait suivre la pente à une clôture, de la même hauteur partout', () => {
     const mur = creerEmprise('mur', enCases(rectangle(10, 40, 50, 40.4)), rep, { style: { id: 'maison' }, batisseur: { type: 'cloture', nature: 'mur', h: 2, pierre: '#999183' } });
     const { sommets, altitude } = etage([mur]);

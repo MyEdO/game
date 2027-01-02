@@ -7,42 +7,42 @@
     "moments": [
       {
         "debut": 330,
-        "fin": 390,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 390,
-        "fin": 720,
+        "minutes": 330,
         "role": "emploi"
       },
       {
         "debut": 720,
-        "fin": 780,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 780,
-        "fin": 1080,
+        "minutes": 300,
         "role": "emploi"
       },
       {
         "debut": 1080,
-        "fin": 1140,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1140,
-        "fin": 1290,
+        "minutes": 150,
         "role": "logis"
       },
       {
         "debut": 1290,
-        "fin": 330,
+        "minutes": 480,
         "role": "dormir"
       },
       {
         "debut": 1140,
-        "fin": 1290,
+        "minutes": 150,
         "role": "taverne",
         "jours": [
           "marktag",
@@ -51,7 +51,7 @@
       },
       {
         "debut": 390,
-        "fin": 540,
+        "minutes": 150,
         "role": "logis",
         "jours": [
           "festag"
@@ -59,7 +59,7 @@
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "temple",
         "jours": [
           "festag"
@@ -67,7 +67,7 @@
       },
       {
         "debut": 660,
-        "fin": 720,
+        "minutes": 60,
         "role": "logis",
         "jours": [
           "festag"
@@ -75,7 +75,7 @@
       },
       {
         "debut": 780,
-        "fin": 840,
+        "minutes": 60,
         "role": "logis",
         "jours": [
           "festag"
@@ -83,7 +83,7 @@
       },
       {
         "debut": 840,
-        "fin": 1020,
+        "minutes": 180,
         "role": "promenade",
         "jours": [
           "festag"
@@ -91,7 +91,7 @@
       },
       {
         "debut": 1020,
-        "fin": 1080,
+        "minutes": 60,
         "role": "logis",
         "jours": [
           "festag"
@@ -99,7 +99,7 @@
       },
       {
         "debut": 1080,
-        "fin": 1260,
+        "minutes": 180,
         "role": "taverne",
         "jours": [
           "festag"
@@ -115,47 +115,47 @@
     "moments": [
       {
         "debut": 180,
-        "fin": 630,
+        "minutes": 450,
         "role": "emploi"
       },
       {
         "debut": 630,
-        "fin": 690,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 690,
-        "fin": 840,
+        "minutes": 150,
         "role": "logis"
       },
       {
         "debut": 840,
-        "fin": 930,
+        "minutes": 90,
         "role": "marche"
       },
       {
         "debut": 930,
-        "fin": 1080,
+        "minutes": 150,
         "role": "logis"
       },
       {
         "debut": 1080,
-        "fin": 1140,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1140,
-        "fin": 1170,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 1170,
-        "fin": 180,
+        "minutes": 450,
         "role": "dormir"
       },
       {
         "debut": 840,
-        "fin": 960,
+        "minutes": 120,
         "role": "promenade",
         "jours": [
           "backertag",
@@ -164,7 +164,7 @@
       },
       {
         "debut": 720,
-        "fin": 810,
+        "minutes": 90,
         "role": "temple",
         "jours": [
           "festag"
@@ -180,52 +180,52 @@
     "moments": [
       {
         "debut": 540,
-        "fin": 600,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 600,
-        "fin": 660,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 660,
-        "fin": 870,
+        "minutes": 210,
         "role": "emploi"
       },
       {
         "debut": 870,
-        "fin": 900,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 900,
-        "fin": 990,
+        "minutes": 90,
         "role": "marche"
       },
       {
         "debut": 990,
-        "fin": 1020,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 1020,
-        "fin": 30,
+        "minutes": 450,
         "role": "emploi"
       },
       {
         "debut": 30,
-        "fin": 60,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 60,
-        "fin": 540,
+        "minutes": 480,
         "role": "dormir"
       },
       {
         "debut": 900,
-        "fin": 990,
+        "minutes": 90,
         "role": "temple",
         "jours": [
           "festag"
@@ -241,42 +241,42 @@
     "moments": [
       {
         "debut": 510,
-        "fin": 720,
+        "minutes": 210,
         "role": "logis"
       },
       {
         "debut": 720,
-        "fin": 780,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 780,
-        "fin": 900,
+        "minutes": 120,
         "role": "logis"
       },
       {
         "debut": 900,
-        "fin": 960,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 960,
-        "fin": 1410,
+        "minutes": 450,
         "role": "emploi"
       },
       {
         "debut": 1410,
-        "fin": 30,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 30,
-        "fin": 510,
+        "minutes": 480,
         "role": "dormir"
       },
       {
         "debut": 780,
-        "fin": 900,
+        "minutes": 120,
         "role": "promenade",
         "jours": [
           "marktag",
@@ -285,7 +285,7 @@
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "temple",
         "jours": [
           "festag"
@@ -301,42 +301,42 @@
     "moments": [
       {
         "debut": 270,
-        "fin": 330,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 330,
-        "fin": 360,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 360,
-        "fin": 840,
+        "minutes": 480,
         "role": "dormir"
       },
       {
         "debut": 840,
-        "fin": 900,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 900,
-        "fin": 960,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 960,
-        "fin": 1260,
+        "minutes": 300,
         "role": "logis"
       },
       {
         "debut": 1260,
-        "fin": 270,
+        "minutes": 450,
         "role": "emploi"
       },
       {
         "debut": 1020,
-        "fin": 1200,
+        "minutes": 180,
         "role": "taverne",
         "jours": [
           "marktag",
@@ -345,7 +345,7 @@
       },
       {
         "debut": 960,
-        "fin": 1080,
+        "minutes": 120,
         "role": "promenade",
         "jours": [
           "festag"
@@ -361,42 +361,42 @@
     "moments": [
       {
         "debut": 300,
-        "fin": 780,
+        "minutes": 480,
         "role": "emploi"
       },
       {
         "debut": 780,
-        "fin": 840,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 840,
-        "fin": 1080,
+        "minutes": 240,
         "role": "logis"
       },
       {
         "debut": 1080,
-        "fin": 1140,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1140,
-        "fin": 1200,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 1200,
-        "fin": 240,
+        "minutes": 480,
         "role": "dormir"
       },
       {
         "debut": 240,
-        "fin": 300,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 900,
-        "fin": 1050,
+        "minutes": 150,
         "role": "taverne",
         "jours": [
           "marktag"
@@ -404,7 +404,7 @@
       },
       {
         "debut": 900,
-        "fin": 990,
+        "minutes": 90,
         "role": "temple",
         "jours": [
           "festag"
@@ -420,37 +420,37 @@
     "moments": [
       {
         "debut": 420,
-        "fin": 720,
+        "minutes": 300,
         "role": "logis"
       },
       {
         "debut": 720,
-        "fin": 780,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 780,
-        "fin": 1260,
+        "minutes": 480,
         "role": "emploi"
       },
       {
         "debut": 1260,
-        "fin": 1320,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1320,
-        "fin": 1350,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 1350,
-        "fin": 420,
+        "minutes": 510,
         "role": "dormir"
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "promenade",
         "jours": [
           "marktag"
@@ -458,7 +458,7 @@
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "temple",
         "jours": [
           "festag"
@@ -474,37 +474,37 @@
     "moments": [
       {
         "debut": 1260,
-        "fin": 300,
+        "minutes": 480,
         "role": "emploi"
       },
       {
         "debut": 300,
-        "fin": 360,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 360,
-        "fin": 840,
+        "minutes": 480,
         "role": "dormir"
       },
       {
         "debut": 840,
-        "fin": 900,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 900,
-        "fin": 960,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 960,
-        "fin": 1260,
+        "minutes": 300,
         "role": "logis"
       },
       {
         "debut": 1020,
-        "fin": 1170,
+        "minutes": 150,
         "role": "taverne",
         "jours": [
           "angestag"
@@ -512,7 +512,7 @@
       },
       {
         "debut": 960,
-        "fin": 1080,
+        "minutes": 120,
         "role": "promenade",
         "jours": [
           "festag"
@@ -528,67 +528,67 @@
     "moments": [
       {
         "debut": 300,
-        "fin": 390,
+        "minutes": 90,
         "role": "emploi"
       },
       {
         "debut": 390,
-        "fin": 450,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 450,
-        "fin": 720,
+        "minutes": 270,
         "role": "logis"
       },
       {
         "debut": 720,
-        "fin": 780,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 780,
-        "fin": 840,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 840,
-        "fin": 960,
+        "minutes": 120,
         "role": "promenade"
       },
       {
         "debut": 960,
-        "fin": 1050,
+        "minutes": 90,
         "role": "logis"
       },
       {
         "debut": 1050,
-        "fin": 1200,
+        "minutes": 150,
         "role": "emploi"
       },
       {
         "debut": 1200,
-        "fin": 1260,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1260,
-        "fin": 1290,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 1290,
-        "fin": 270,
+        "minutes": 420,
         "role": "dormir"
       },
       {
         "debut": 270,
-        "fin": 300,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "temple",
         "jours": [
           "festag"
@@ -604,47 +604,47 @@
     "moments": [
       {
         "debut": 300,
-        "fin": 330,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 330,
-        "fin": 720,
+        "minutes": 390,
         "role": "emploi"
       },
       {
         "debut": 720,
-        "fin": 750,
+        "minutes": 30,
         "role": "repasALEmploi"
       },
       {
         "debut": 750,
-        "fin": 1110,
+        "minutes": 360,
         "role": "emploi"
       },
       {
         "debut": 1110,
-        "fin": 1140,
+        "minutes": 30,
         "role": "repasALEmploi"
       },
       {
         "debut": 1140,
-        "fin": 1260,
+        "minutes": 120,
         "role": "emploi"
       },
       {
         "debut": 1260,
-        "fin": 1290,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 1290,
-        "fin": 300,
+        "minutes": 450,
         "role": "dormir"
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "marche",
         "jours": [
           "marktag"
@@ -652,7 +652,7 @@
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "temple",
         "jours": [
           "festag"
@@ -660,7 +660,7 @@
       },
       {
         "debut": 840,
-        "fin": 1020,
+        "minutes": 180,
         "role": "promenade",
         "jours": [
           "festag"
@@ -676,42 +676,42 @@
     "moments": [
       {
         "debut": 300,
-        "fin": 360,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 360,
-        "fin": 720,
+        "minutes": 360,
         "role": "emploi"
       },
       {
         "debut": 720,
-        "fin": 780,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 780,
-        "fin": 1080,
+        "minutes": 300,
         "role": "emploi"
       },
       {
         "debut": 1080,
-        "fin": 1140,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1140,
-        "fin": 1260,
+        "minutes": 120,
         "role": "logis"
       },
       {
         "debut": 1260,
-        "fin": 300,
+        "minutes": 480,
         "role": "dormir"
       },
       {
         "debut": 1140,
-        "fin": 1230,
+        "minutes": 90,
         "role": "jeu",
         "jours": [
           "marktag",
@@ -720,7 +720,7 @@
       },
       {
         "debut": 360,
-        "fin": 540,
+        "minutes": 180,
         "role": "logis",
         "jours": [
           "festag"
@@ -728,7 +728,7 @@
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "temple",
         "jours": [
           "festag"
@@ -736,7 +736,7 @@
       },
       {
         "debut": 660,
-        "fin": 720,
+        "minutes": 60,
         "role": "logis",
         "jours": [
           "festag"
@@ -744,7 +744,7 @@
       },
       {
         "debut": 780,
-        "fin": 840,
+        "minutes": 60,
         "role": "logis",
         "jours": [
           "festag"
@@ -752,7 +752,7 @@
       },
       {
         "debut": 840,
-        "fin": 1020,
+        "minutes": 180,
         "role": "jeu",
         "jours": [
           "festag"
@@ -760,7 +760,7 @@
       },
       {
         "debut": 1020,
-        "fin": 1080,
+        "minutes": 60,
         "role": "logis",
         "jours": [
           "festag"
@@ -776,52 +776,52 @@
     "moments": [
       {
         "debut": 420,
-        "fin": 480,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 480,
-        "fin": 720,
+        "minutes": 240,
         "role": "jeu"
       },
       {
         "debut": 720,
-        "fin": 780,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 780,
-        "fin": 840,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 840,
-        "fin": 1050,
+        "minutes": 210,
         "role": "jeu"
       },
       {
         "debut": 1050,
-        "fin": 1080,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 1080,
-        "fin": 1140,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1140,
-        "fin": 1200,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 1200,
-        "fin": 420,
+        "minutes": 660,
         "role": "dormir"
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "temple",
         "jours": [
           "festag"
@@ -837,57 +837,57 @@
     "moments": [
       {
         "debut": 330,
-        "fin": 540,
+        "minutes": 210,
         "role": "logis"
       },
       {
         "debut": 540,
-        "fin": 630,
+        "minutes": 90,
         "role": "marche"
       },
       {
         "debut": 630,
-        "fin": 720,
+        "minutes": 90,
         "role": "logis"
       },
       {
         "debut": 720,
-        "fin": 780,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 780,
-        "fin": 900,
+        "minutes": 120,
         "role": "logis"
       },
       {
         "debut": 900,
-        "fin": 990,
+        "minutes": 90,
         "role": "promenade"
       },
       {
         "debut": 990,
-        "fin": 1080,
+        "minutes": 90,
         "role": "logis"
       },
       {
         "debut": 1080,
-        "fin": 1140,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1140,
-        "fin": 1290,
+        "minutes": 150,
         "role": "logis"
       },
       {
         "debut": 1290,
-        "fin": 330,
+        "minutes": 480,
         "role": "dormir"
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "temple",
         "jours": [
           "festag"
@@ -903,62 +903,62 @@
     "moments": [
       {
         "debut": 390,
-        "fin": 420,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 420,
-        "fin": 480,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 480,
-        "fin": 540,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "promenade"
       },
       {
         "debut": 660,
-        "fin": 720,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 720,
-        "fin": 780,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 780,
-        "fin": 900,
+        "minutes": 120,
         "role": "logis"
       },
       {
         "debut": 900,
-        "fin": 960,
+        "minutes": 60,
         "role": "temple"
       },
       {
         "debut": 960,
-        "fin": 1080,
+        "minutes": 120,
         "role": "taverne"
       },
       {
         "debut": 1080,
-        "fin": 1140,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1140,
-        "fin": 1260,
+        "minutes": 120,
         "role": "logis"
       },
       {
         "debut": 1260,
-        "fin": 390,
+        "minutes": 570,
         "role": "dormir"
       }
     ]
@@ -971,52 +971,52 @@
     "moments": [
       {
         "debut": 540,
-        "fin": 600,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 600,
-        "fin": 840,
+        "minutes": 240,
         "role": "logis"
       },
       {
         "debut": 840,
-        "fin": 990,
+        "minutes": 150,
         "role": "promenade"
       },
       {
         "debut": 990,
-        "fin": 1110,
+        "minutes": 120,
         "role": "logis"
       },
       {
         "debut": 1110,
-        "fin": 1170,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1170,
-        "fin": 1200,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 1200,
-        "fin": 30,
+        "minutes": 270,
         "role": "taverne"
       },
       {
         "debut": 30,
-        "fin": 90,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 90,
-        "fin": 540,
+        "minutes": 450,
         "role": "dormir"
       },
       {
         "debut": 630,
-        "fin": 720,
+        "minutes": 90,
         "role": "temple",
         "jours": [
           "festag"
@@ -1032,52 +1032,52 @@
     "moments": [
       {
         "debut": 330,
-        "fin": 360,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 360,
-        "fin": 480,
+        "minutes": 120,
         "role": "emploi"
       },
       {
         "debut": 480,
-        "fin": 720,
+        "minutes": 240,
         "role": "promenade"
       },
       {
         "debut": 720,
-        "fin": 780,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 780,
-        "fin": 960,
+        "minutes": 180,
         "role": "promenade"
       },
       {
         "debut": 960,
-        "fin": 1080,
+        "minutes": 120,
         "role": "logis"
       },
       {
         "debut": 1080,
-        "fin": 1140,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1140,
-        "fin": 1260,
+        "minutes": 120,
         "role": "logis"
       },
       {
         "debut": 1260,
-        "fin": 330,
+        "minutes": 510,
         "role": "dormir"
       },
       {
         "debut": 1140,
-        "fin": 1230,
+        "minutes": 90,
         "role": "taverne",
         "jours": [
           "marktag",
@@ -1094,42 +1094,42 @@
     "moments": [
       {
         "debut": 360,
-        "fin": 420,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 420,
-        "fin": 720,
+        "minutes": 300,
         "role": "emploi"
       },
       {
         "debut": 720,
-        "fin": 780,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 780,
-        "fin": 1140,
+        "minutes": 360,
         "role": "emploi"
       },
       {
         "debut": 1140,
-        "fin": 1200,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1200,
-        "fin": 1230,
+        "minutes": 30,
         "role": "logis"
       },
       {
         "debut": 1230,
-        "fin": 360,
+        "minutes": 570,
         "role": "dormir"
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "temple",
         "jours": [
           "festag"
@@ -1145,52 +1145,52 @@
     "moments": [
       {
         "debut": 360,
-        "fin": 420,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 420,
-        "fin": 660,
+        "minutes": 240,
         "role": "promenade"
       },
       {
         "debut": 660,
-        "fin": 720,
+        "minutes": 60,
         "role": "marche"
       },
       {
         "debut": 720,
-        "fin": 780,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 780,
-        "fin": 1020,
+        "minutes": 240,
         "role": "promenade"
       },
       {
         "debut": 1020,
-        "fin": 1080,
+        "minutes": 60,
         "role": "logis"
       },
       {
         "debut": 1080,
-        "fin": 1140,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1140,
-        "fin": 1260,
+        "minutes": 120,
         "role": "logis"
       },
       {
         "debut": 1260,
-        "fin": 360,
+        "minutes": 540,
         "role": "dormir"
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "temple",
         "jours": [
           "festag"
@@ -1206,47 +1206,47 @@
     "moments": [
       {
         "debut": 420,
-        "fin": 480,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 480,
-        "fin": 720,
+        "minutes": 240,
         "role": "promenade"
       },
       {
         "debut": 720,
-        "fin": 780,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 780,
-        "fin": 900,
+        "minutes": 120,
         "role": "marche"
       },
       {
         "debut": 900,
-        "fin": 1080,
+        "minutes": 180,
         "role": "promenade"
       },
       {
         "debut": 1080,
-        "fin": 1140,
+        "minutes": 60,
         "role": "repas"
       },
       {
         "debut": 1140,
-        "fin": 1320,
+        "minutes": 180,
         "role": "taverne"
       },
       {
         "debut": 1320,
-        "fin": 420,
+        "minutes": 540,
         "role": "dormir"
       },
       {
         "debut": 540,
-        "fin": 660,
+        "minutes": 120,
         "role": "temple",
         "jours": [
           "festag"

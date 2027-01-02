@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import type { Emprise } from '../scene';
 import { emprisesDuBati, EPS, planAuNiveau, type Emprise3 } from './angles';
 import { coteDuPalier, type EscalierDuBati } from './escaliersDuBati';
@@ -132,18 +133,18 @@ function relier(plan: PlanDeRonde, depart: Tour, opposee: Tour, type: TraveeDeRo
   const pente = Math.tan((fin.angle - debut.angle) / 2);
   const joint = (z: number) => debut.longueur - z * pente;
   const etroite = !gauches.every(Number.isFinite) ? depart : !droites.every(Number.isFinite) ? opposee : undefined;
-  if (etroite) return `le mur, large de 4,4 m, déborde de ${etroite.plan.id}`;
+  if (etroite) return t('bati.ronde.refus.mur-trop-large', { tour: etroite.plan.id });
   if (coude) {
     const marge = 2.2 * Math.abs(pente);
-    if (debut.longueur - marge <= l || r <= marge) return 'son coude touche une des deux tours';
+    if (debut.longueur - marge <= l || r <= marge) return t('bati.ronde.refus.coude');
     plan.travees.push(
       { ...commun, centre: debut.centre, angle: debut.angle, gauche: g.x, droite: joint, l, r: debut.longueur - marge },
       { ...commun, centre: fin.centre, angle: fin.angle, gauche: (z) => z * pente, droite: d.x, l: marge, r },
     );
   } else {
     if (type === 'courtine') {
-      if (!gauches.every((x, i) => droites[i] - x > EPS)) return 'les deux tours se touchent';
-    } else if (r - l < 3) return 'les deux tours sont à moins de 4,7 m l’une de l’autre';
+      if (!gauches.every((x, i) => droites[i] - x > EPS)) return t('bati.ronde.refus.tours-jointes');
+    } else if (r - l < 3) return t('bati.ronde.refus.tours-trop-proches');
     const portee = largeurDuPassageM && largeurDuPassageM < r - l ? { l: (l + r - largeurDuPassageM) / 2, r: (l + r + largeurDuPassageM) / 2 } : r - l < 3 ? { l: gaucheMax, r: droiteMin, courte: true as const } : { l, r };
     plan.travees.push({ ...commun, centre: debut.centre, angle: debut.angle, gauche: g.x, droite: d.x, ...portee });
   }
@@ -228,20 +229,20 @@ export function tracerRondes({ emprises: siennes = [], ...scene }: Parameters<ty
   const ordonnees = [...tours.values()].sort(ordre);
   const liaisons = new Set<string>();
   const suite = new Map<Point, Point>();
-  for (const t of ordonnees) {
-    if (leurs.has(t.plan.id)) continue;
+  for (const tour of ordonnees) {
+    if (leurs.has(tour.plan.id)) continue;
     function joindre(id: string | undefined, type: TraveeDeRonde['type'], courtine: Partial<Courtine> = {}) {
       const autre = id && tours.get(id);
-      if (!autre || autre === t) return;
-      const cle = JSON.stringify([t.plan.id, autre.plan.id].sort());
+      if (!autre || autre === tour) return;
+      const cle = JSON.stringify([tour.plan.id, autre.plan.id].sort());
       if (liaisons.has(cle)) return;
       liaisons.add(cle);
-      const raison = relier(plan, t, autre, type, suite, courtine);
-      if (raison) plan.refus.push(`La liaison de ${t.plan.id} à ${autre.plan.id} ne se trace pas : ${raison}.`);
+      const raison = relier(plan, tour, autre, type, suite, courtine);
+      if (raison) plan.refus.push(t('bati.ronde.refus', { de: tour.plan.id, vers: autre.plan.id, raison }));
     }
-    joindre(t.riveVers, 'arche');
-    joindre(t.chenalVers, 'chenal');
-    for (const c of t.courtines) joindre(c.vers, c.passageVoute ? 'passage' : 'courtine', c);
+    joindre(tour.riveVers, 'arche');
+    joindre(tour.chenalVers, 'chenal');
+    for (const c of tour.courtines) joindre(c.vers, c.passageVoute ? 'passage' : 'courtine', c);
   }
   const visites = new Set<Tour>();
   for (const t of ordonnees) {
@@ -260,6 +261,6 @@ export function tracerRondes({ emprises: siennes = [], ...scene }: Parameters<ty
 export function refusDesCourtines(scene: Parameters<typeof tracerRondes>[0]): string[] {
   const ids = new Set(scene.emprises?.map((e) => e.id));
   const absentes = (scene.emprises ?? []).flatMap(({ id, batisseur: b }) => (b?.type === 'maisonMarchande' ? b.courtines ?? [] : [])
-    .filter(({ vers }) => !ids.has(vers)).map(({ vers }) => `La liaison de ${id} à ${vers} ne se trace pas : ${vers} n’existe pas.`));
+    .filter(({ vers }) => !ids.has(vers)).map(({ vers }) => t('bati.ronde.refus', { de: id, vers, raison: t('bati.ronde.refus.inconnue', { tour: vers }) })));
   return [...absentes, ...tracerRondes(scene, []).refus];
 }
