@@ -6,7 +6,7 @@ import type { Jeu } from '../etat';
 import { regle } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { dayIndex, joursParSemaine } from '../../engine/clock';
-import { joueeAuDenouement } from '../../engine/famillesDOps';
+import { estNomDOpDeFamille } from '../../engine/famillesDOps';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { ModificateurDIntermede } from '../opsDIntermede';
 import type { InterludeHeroState, InterludeState, PeriodeEntreDeuxAventures } from './etat';
@@ -22,7 +22,7 @@ export const finDeLaPeriode = (s: Pick<Jeu, 'tourDeCampagne' | 'entreDeuxAventur
   (s.tourDeCampagne && s.entreDeuxAventures ? dayIndex(s.entreDeuxAventures.ouverte) + regle('interlude-periode-semaines', catalogueDu(s)) * joursParSemaine(catalogueDu(s)) : undefined);
 
 /** Ce qu'un Événement a posé et qui vaut le reste de la période. */
-const quiDurent = (ms: readonly ModificateurDIntermede[] = []): ModificateurDIntermede[] => ms.filter((m) => m.source !== undefined && !joueeAuDenouement(m.op));
+const quiDurent = (ms: readonly ModificateurDIntermede[] = []): ModificateurDIntermede[] => ms.filter((m) => m.source !== undefined && !estNomDOpDeFamille(m.op, 'denouement'));
 
 /** Ce que l'interlude `itl` laisse à la suite de la période `periode` : un héros qui n'en était pas garde ce qu'elle tenait de lui. PUR. LDB 22 l.5 */
 export function periodeALaCloture(itl: InterludeState, { ouverte, perHero: absents }: PeriodeEntreDeuxAventures): PeriodeEntreDeuxAventures {

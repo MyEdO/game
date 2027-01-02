@@ -28,7 +28,7 @@ let assetsCharges = null
 const assets = () => (assetsCharges ??= chargerAssets([
   "export { baseMontee, monterSurLaBase, porteeDuPreset, tenueDeLaPortee } from '/hotes/godot/asset/tenue.ts';",
   "export { fichiersDuModele } from '/hotes/godot/asset/modeles.ts';",
-  "export { osDesRigides } from '/hotes/godot/asset/release.ts';",
+  "export { osDesRigides, verdictsDuDossier } from '/hotes/godot/asset/release.ts';",
   "export { poseDuGabarit } from '/hotes/godot/asset/gabarit.ts';",
   "export { FACTEURS_NEUTRES } from '/hotes/godot/asset/facteursDuGabarit.ts';",
 ]))
@@ -58,7 +58,7 @@ export function lireLocales(paires = []) {
 export async function idsDeLaTenue({ manifeste, portee, locales = {} }) {
   const a = await assets()
   const dossier = dirname(resolve(manifeste))
-  const { manifestes, osDesRigides, erreurs } = await listage(dossier)
+  const { manifestes, osDesRigides, erreurs } = await listage(dossier, assets)
   if (erreurs.length) throw new Error(`tenue : listage de ${dossier} :\n  ${erreurs.join('\n  ')}`)
   for (const [id, glb] of Object.entries(locales)) {
     manifestes[id] = JSON.parse(readFileSync(manifesteVoisin(glb), 'utf8'))

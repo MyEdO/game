@@ -9,7 +9,7 @@
  * plus : c'est la structure d'un pan de façade posé à l'éditeur (`addFacadeSection`, `noyau/sceneEdit/architecture.ts`).
  * `lieu` non plus : c'est le libellé d'un lieu posé sur la carte du monde (`ajouterLieu`, `noyau/worldMapEdit.ts`).
  * `carte` non plus : c'est le libellé d'une carte du monde neuve (`emptyWorldMap`, `noyau/worldMap.ts`).
- * `profil` non plus : c'est le libellé d'un statbloc personnalisé neuf d'une fiche sans nom (`emptyStatblock`, `data/valeursNeuves.ts`).
+ * `profil` non plus : c'est le libellé d'un statbloc personnalisé neuf d'une fiche sans nom (`emptyStatblock`, `data/schemas/catalogue/valeursNeuves.ts`).
  *
  * Les schémas des champs sont ceux de la SCÈNE, jamais des copies (`ambianceSchema`, `grammaire/valeurs/plan.ts` ;
  * `defs-scenes/architecture.ts` : `reliefDefaultsSchema`, `sceneRoofDefaultsSchema` — ce dernier borne déjà

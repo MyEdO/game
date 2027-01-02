@@ -25,7 +25,7 @@
  * Une ouverture à la fois (`heberger` avant sa session posée, `rejoindre` avant `seated`), que `quitter` achève.
  */
 import {
-  buildDeLaCoop, fermerLeSiege, GUEST_INTENTS, initialNet, instantaneDeLaCoop, nomDuSiege, sansParticipantDuSiege, vueDuSiege, withActingSeat,
+  buildDeLaCoop, fermerLeSiege, initialNet, instantaneDeLaCoop, nomDuSiege, sansParticipantDuSiege, verbesDInvite, vueDuSiege, withActingSeat,
   type Get,
   type JeuDeLHote,
 } from '../../noyau/index';
@@ -299,8 +299,9 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     host = new HostSession({
       build: buildDeLaCoop(),
       applyIntent: (action, args, siege) => {
-        if (!GUEST_INTENTS.has(action)) return;
-        if (aBandes()) {
+        const bandes = aBandes();
+        if (!verbesDInvite().has(action)) return;
+        if (bandes) {
           const sorte = table?.joue(siege);
           return sorte === 'jet' || sorte === 'bataille' ? appliquer(action, args, siege) : undefined;
         }

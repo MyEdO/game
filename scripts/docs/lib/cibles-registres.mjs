@@ -144,6 +144,9 @@ export const SORTIES = [...REGISTRIES.flatMap((r) => [r.out, ...(r.idUnion?.out 
 
 export const SORTIE_FORMATS = 'src/noyau/persistance/formats.generated.ts'
 
+/** La seconde cible de `scripts/gen-formats.mjs` : la forme de la sauvegarde et des contenus de projet, que `relecture.ts` lit. */
+export const SORTIE_FORMES = 'src/noyau/persistance/formes.generated.ts'
+
 /** La cible de `scripts/gen-verbes.mjs` : les paramètres des verbes de la partie, que les hôtes du noyau lisent. */
 export const SORTIE_VERBES = 'src/hote/verbes.generated.ts'
 
@@ -157,6 +160,7 @@ export const SORTIE_COMBATTANTS_DE_L_ETAT = 'src/noyau/combattantsDeLEtat.genera
  *  les modules que ces types importent la citent, et son contenu ne change rien à ce qu'on y lit (#5436). */
 export const AMORCES_DES_TYPES = Object.freeze({
   [SORTIE_FORMATS]: "export const FORMAT_SAVE: string = '', FORMAT_ROSTER: string = '', FORMAT_EXPORT_HEROS: string = '', FORMAT_CALQUES: string = '';\nexport const FORMAT_DES_CONTENUS_DE_PROJET: Readonly<Record<string, string>> = {};\n",
+  [SORTIE_FORMES]: "export const FORMES_PERSISTEES: string = '';\n",
   [SORTIE_NOMS_DE_PARAMETRE]: 'export type NomDeParametre = string;\n',
   [SORTIE_COMBATTANTS_DE_L_ETAT]: "import type { EtatDeJeu } from './etat';\nexport const CHEMINS_DES_COMBATTANTS: readonly (readonly [keyof EtatDeJeu, ...string[]])[] = [];\n",
 })

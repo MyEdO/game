@@ -6,6 +6,7 @@
  * `fabriquesDuNoyau.ts`.
  */
 import { catalogueDu } from '../engine/catalogueDu';
+import { siegeDuGesteDeFenetre } from './netOwnership';
 import { garanti } from '../lib/garanti';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
@@ -27,6 +28,7 @@ import { activitesDuNavireEnResolution } from './seaActivities';
 import { interludeDrawPending } from './verdictsDInterlude/etat';
 import { obligationDeRevenus } from './verdictsDInterlude/revenus';
 import { fermetureDuRoundSuivant } from './chocDeBataille';
+import type { GestesDe } from './classesDesActions';
 
 /** Le verbe qui valide une fenêtre (`ActionsDuNoyau.fenetreValider`). */
 export const VERBE_DE_VALIDATION = 'fenetreValider' as const satisfies keyof Pick<ActionsDuNoyau, 'fenetreValider'>;
@@ -78,6 +80,21 @@ export function refusDeLaValidationNommee(s: JeuAValider, fenetre: FenetreAValid
   const validation = garanti(validationDeLaFenetre(fenetre), fenetre, 'validation déclarée');
   return refusDuGeste(s, validation, () => fermetureDeLaValidation(s, fenetre));
 }
+
+/** Les actions que `creerValidationDeFenetre` joue. */
+export interface ValidationDeFenetre {
+  /** Valide la fenêtre `fenetre`, que son registre déclare se valider (`validation`, `modalArbiter.ts`) : à quorum,
+   *  marque prêt le siège qui décide (`decidingSeat`) et la valide au quorum ; refusé, et dit, hors de ce que sa
+   *  déclaration ouvre (`refusDeLaValidation`). */
+  fenetreValider: (fenetre: FenetreAValider) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  fenetreValider: {
+    classe: 'invité', qui: (s, siege, [fenetre]) => siegeDuGesteDeFenetre(validationDeLaFenetre(fenetre), s, siege),
+  },
+} as const satisfies GestesDe<ValidationDeFenetre>;
 
 /** Le verbe de validation du noyau sur `get`/`set` : il refuse, et le dit, la validation que `refusDeLaValidation`
  *  refuse, sinon joue le corps de la fenêtre (`validations`), au quorum pour une fenêtre à quorum (`jouerOuMarquer`). */

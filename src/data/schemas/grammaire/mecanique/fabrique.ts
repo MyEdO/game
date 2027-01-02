@@ -13,11 +13,12 @@ import { entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
 import {
   differeesDeRangeeInertes,
-  estNomDAttaquesSubies,
-  estNomDOpDuNavire,
   opsJoueesEnPlace,
   type OpParcourue,
-  estNomDOpDuWalkerDeCombat,
+  FAMILLES_DU_NAVIRE,
+  FAMILLES_DU_WALKER_DE_COMBAT,
+  estNomDOpDeFamille,
+  estOpDeFamille,
 } from '../../../../engine/famillesDOps';
 import {
   DECLENCHEURS_D_ATTAQUE_GRATUITE,
@@ -200,7 +201,7 @@ export function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R ext
     lire: (v: unknown, ctx: z.RefinementCtx) => unknown;
   },
 ) {
-  const refusee = (op: string) => CLASSES_RESTREINTES.find((classe) => regimes[classe] !== 'admis' && OPS_A_CHEMIN_RESTREINT[classe].estNom(op));
+  const refusee = (op: string) => CLASSES_RESTREINTES.find((classe) => regimes[classe] !== 'admis' && estNomDOpDeFamille(op, ...OPS_A_CHEMIN_RESTREINT[classe].familles));
   const tablesJouees = z.unknown().check(tablesJoueesSans(refusee));
   const chargeDe = (v: unknown): D[keyof D] | undefined =>
     estObjet(v) && typeof v.op === 'string' && Object.prototype.hasOwnProperty.call(charges, v.op) ? charges[v.op as keyof D] : undefined;
@@ -761,7 +762,7 @@ export const controlerLaCibleDeLaFeuille = (regimes: Regimes): z.core.$ZodCheck<
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'table', 'id'], message: `la table « ${o.table.id} » déplace une jauge de personnage : le navire ne la tient pas.` });
       else if (porteur === 'personnage' && 'tenue' in o)
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'tenue'], message: 'Seule une jauge de navire se tient à un score.' });
-      else if (feuille.on !== 'navire' && estNomDOpDuNavire(o.op))
+      else if (feuille.on !== 'navire' && estOpDeFamille(o, ...FAMILLES_DU_NAVIRE))
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: `« ${o.op} » ne se joue que sur le navire : sa feuille vise « on: navire ».` });
     }
     if (regimes.opsDuNavire === 'admis')
@@ -770,9 +771,9 @@ export const controlerLaCibleDeLaFeuille = (regimes: Regimes): z.core.$ZodCheck<
     if (ops.length > 1 && ops.some((o) => o.op === 'aLaVictoireEnRoute')) ctx.addIssue({ code: 'custom', path: ['ops'], message: '« aLaVictoireEnRoute » est seule dans sa feuille : la bande qu’elle attend s’écrit en Effet précédent.' });
     if (regimes.attaquesSubies !== 'admis') return;
     if (!CIBLES_AU_COMBAT.includes(feuille.on)) opsJoueesEnPlace(ops).forEach(({ o, chemin }) => {
-      if (estNomDOpDuWalkerDeCombat(o.op)) ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: `« ${o.op} » ne se joue que sur qui se bat : sa feuille vise « on: combattants » ou « on: combattantAuHasard ».` });
+      if (estOpDeFamille(o, ...FAMILLES_DU_WALKER_DE_COMBAT)) ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: `« ${o.op} » ne se joue que sur qui se bat : sa feuille vise « on: combattants » ou « on: combattantAuHasard ».` });
     });
-    if (!ops.some((o) => estNomDAttaquesSubies(o.op))) return;
+    if (!ops.some((o) => o.op === 'attaquesSubies')) return;
     if (ops.length > 1) ctx.addIssue({ code: 'custom', path: ['ops'], message: '« attaquesSubies » est seule dans sa feuille : ce qui la suit s’écrit en Effet suivant.' });
     if (!CIBLES_UNIQUES.includes(feuille.on)) ctx.addIssue({ code: 'custom', path: ['on'], message: '« attaquesSubies » vise une cible unique : « on: heros » ou « on: membreAuHasard ».' });
   };

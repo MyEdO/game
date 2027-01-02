@@ -74,6 +74,7 @@ import { marcheursDe, postesDeLaRoute, profilDuTrajet } from './voyageursDuTraje
 import { lieuDuGroupe, placeById, profilDeVoyageDeLaRoute, type MapRoute, lignee, regionDe, savoirsDesRegions } from './worldMap';
 import { otherEnd, routesCliquables } from './routesDuPlan';
 import { saisonDeLaRoute } from './meteoDeLaRoute';
+import type { GestesDe } from './classesDesActions';
 
 /** Le départ que le groupe prépare : sa première route, son mode de voyage, et le lieu où il mène au-delà d'elle ; absent :
  *  l'autre bout de la route ; `poste` : le poste à pourvoir qu'il y cherche, `gages` : ce que son affiche en offre, en sous de
@@ -428,6 +429,17 @@ function marcheDuDepart(s: Jeu, { route: id, mode, conduite }: DepartEnPreparati
   const route = s.worldMap?.routes.find((r) => r.id === id);
   return s.tourDeCampagne && ici && route ? { verbe: 'deplacer', route: id, vers: { lieu: otherEnd(route, ici.id) }, mode, ...(conduite?.bateau === undefined ? {} : { bateau: conduite.bateau }) } : null;
 }
+
+/** Les actions que `creerActionsDesPreparatifs` joue. */
+export interface ActionsDesPreparatifs {
+  /** Ouvre la fenêtre du départ par la route `route` en `modeDeVoyage`, jusqu'au lieu `vers` au-delà d'elle s'il est donné, à l'allure ou au rythme forcé de `conduite` (`Jeu.preparation`). MyEdO/game#5602 */
+  ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu, conduite?: ConduiteDuDepart) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLesPreparatifs: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDesPreparatifs>;
 
 export function creerActionsDesPreparatifs(get: Get, set: Set) {
   return {

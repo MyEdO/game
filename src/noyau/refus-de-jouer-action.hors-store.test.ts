@@ -273,7 +273,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['poserAmbition', { type: 'poserAmbition', ambitionId: 'inconnue', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],
     ['ops (péril du bateau hors descente)', { type: 'ops', on: 'groupe', ops: [{ op: 'perilDuBateau', peril: { id: 'encrassement' } }] }, () => ({}), null, { motif: 'horsDeLaDescente' }],
     ['ops (activité hors Étape)', { type: 'ops', on: 'groupe', ops: [{ op: 'activiteDeVoyageSupplementaire' }] }, () => ({}), null, { motif: 'horsDEtape' }],
-    ['ops (bête perdue sans fuite)', { type: 'ops', on: 'groupe', ops: [{ op: 'monturePerdue' }] }, () => ({}), null, { motif: 'sansBeteEnFuite' }],
+    ['ops (bête perdue sans fuite)', { type: 'ops', on: 'groupe', ops: [{ op: 'finDeLaFuite', issue: 'perdue' }] }, () => ({}), null, { motif: 'sansBeteEnFuite' }],
   ];
   it.each(SANS_EFFET)('%s : l’effet qui ne ferait rien est refusé, sans horloge ni usage', (_type, e, etat, avant, raison) => {
     poser(effet(e), [heros()], soeur(true), etat(), avant === null);

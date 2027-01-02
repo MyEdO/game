@@ -58,9 +58,11 @@ import {
   mauxDe,
 } from '../noyau/index';
 import { entreeDe, documentsDe } from '../data/schemas/catalogue/catalogue';
+import { testSkillLabel } from '../data/index';
+import { garanti } from '../lib/garanti';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { NOM_DE_VERBE } from './verbes.generated';
-import { fait, faitDit, type Fait } from './faits';
+import { dessinDuFait, fait, faitDit, type Fait } from './faits';
 import { faitsPortes, renvoiDe, terme, termeDuCodex } from './ficheDePnj';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
@@ -122,9 +124,21 @@ export const ICONE_DE_REGLE = 'interface/etoile';
 export const ICONE_DE_SORT = 'navigation/compendium';
 export const ICONE_DE_LOCALISATION = 'objet/armure';
 
-/** Ce que l'arme `a` vaut à qui la tient : son Test, ses Dégâts entiers. */
-export const faitsDeLArme = (a: FicheDuPorteur['armes'][number]): Fait[] =>
-  [faitDit('jet.test', String(a.valeur)), ...(a.profil.degats ? [faitDit('codex.fiche.degats', avecSigne(a.profil.degats.total))] : [])];
+/** Le score `valeur` d'un Test de `f`, puis d'où il vient, part après part : sa Caractéristique, ses Augmentations
+ *  (`augmentations`), ce qui le change encore ; le score seul quand il est celui de sa Caractéristique nue. */
+export const faitsDuScore = (f: Pick<FicheDuPorteur, 'caracteristiques'>, x: Pick<FicheDuPorteur['competences'][number], 'caracteristique' | 'modificateurs'> & { valeur: number | null }, augmentations: Fait | null, cat: Catalogue): Fait[] => {
+  const carac = garanti(f.caracteristiques.find((c) => c.cle === x.caracteristique), x.caracteristique, 'Caractéristique de la fiche');
+  return [
+    ...(x.valeur === null ? [] : [faitDit('ecran.statbloc.test', String(x.valeur))]),
+    ...(augmentations || x.modificateurs.length ? [{ nom: carac.libelle, valeur: valeurOuTiret(carac.valeur), icone: iconeDuRenvoi({ categorie: 'characteristics', id: carac.cle }, cat) }] : []),
+    ...(augmentations ? [augmentations] : []),
+    ...x.modificateurs.map((m): Fait => ({ nom: m.libelle, valeur: avecSigne(m.valeur) })),
+  ];
+};
+
+/** Ce que l'arme `a` vaut à `f` qui la tient : d'où vient son Test, ses Dégâts entiers. */
+export const faitsDeLArme = (f: Pick<FicheDuPorteur, 'caracteristiques'>, a: FicheDuPorteur['armes'][number], cat: Catalogue): Fait[] =>
+  [...faitsDuScore(f, a, a.avances ? { nom: testSkillLabel(a.teste), valeur: avecSigne(a.avances), icone: dessinDuFait('ecran.progression.augmentations') } : null, cat), ...(a.profil.degats ? [faitDit('codex.fiche.degats', avecSigne(a.profil.degats.total))] : [])];
 
 /** Le volet de la chose `id` que nomme `r` sous le catalogue `cat` : sa page, son dessin `icone`, ce qu'elle est
  *  (`sous`, la nature de son terme au Compendium sans lui), ses faits et les `faits` de qui la porte (`faitsPortes`), le texte du livre, ou `texte` à sa place, et sa

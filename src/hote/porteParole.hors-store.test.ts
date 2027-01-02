@@ -96,7 +96,7 @@ describe('le capitaine de la garnison', () => {
       expect(face(o, 'capitaine')!.replique).toContain('repartir avec nos armes');
       expect([genres(r['sommer/libreSortie']), r['sommer/libreSortie'].note, genres(r['sommer/prisonniers']), r.assaillir.refus]).toEqual([[], 'Ils acceptent : la place est à vous, ils gardent leurs armes.', ['test'], null]);
       expect(Object.keys(r), 'il ne traite que de sa place, à ce qu’il pourrait accepter').toEqual(['sommer/libreSortie', 'sommer/prisonniers', 'assaillir', 'laisser']);
-      expect(r.assaillir.note).toBe('À la fin du tour : 12 hommes à vous contre 10 derrière leurs murs. Puissance de bataille : 30 pour vous, 50 pour eux. Ils sont bien plus forts que vous. Vous avez toutes les chances d’y mourir.');
+      expect(r.assaillir.note).toBe('À la fin du tour : 12 hommes à vous contre 10 derrière leurs murs. Puissance de bataille : 30 contre 50. Ils sont bien plus forts : vous risquez d’y mourir.');
       expect(conversationParSujet(face(o, 'capitaine')!, null).reponses.map((x) => x.id), 'un sujet à une réponse la donne tout de suite').toEqual(['sommer/libreSortie', 'sommer/prisonniers', 'assaillir', 'laisser']);
       prendre(o, r['sommer/libreSortie']);
       expect([tenantEn(o, A), presents(o)]).toEqual([{ faction: { id: LIGUE } }, []]);

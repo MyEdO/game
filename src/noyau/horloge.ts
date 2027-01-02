@@ -73,6 +73,7 @@ import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
 import { eprouverLesRegions } from './corruptionDesRegions';
+import type { GestesDe } from './classesDesActions';
 
 /** L'UNIQUE écrivain de l'avance d'horloge (#668, #1599, #2817 D7) : tout chemin qui fait passer le temps
  *  (avancerLeTemps, repos, voyages terrestre, fluvial et en mer, chantier naval) l'appelle. */
@@ -364,6 +365,20 @@ function poursuivreLAttente(get: Get, set: Set, minutes: number, echeance?: Eche
     }
   }
 }
+
+/** Les actions que `creerActionsDHorloge` joue. */
+export interface ActionsDHorloge {
+  /** Le TEMPS PASSE hors combat de `minutes` minutes (noyau/horloge) : l'horloge avance, puis l'entretien de chaque
+   *  jour franchi (`avancerLeTemps`). Refus DIT en combat, sous un tour de campagne (le temps y passe par
+   *  `resoudreLeTour`), sous une fenêtre qui tient la main, et d'une durée qui n'est pas un nombre entier de minutes, au
+   *  moins une (`refusDeLaisserPasserLeTemps`). */
+  laisserPasserLeTemps: (minutes: number) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  laisserPasserLeTemps: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDHorloge>;
 
 export function creerActionsDHorloge(get: Get, set: Set) {
   return {

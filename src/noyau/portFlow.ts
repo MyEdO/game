@@ -109,7 +109,7 @@ import type { CampaignVessel, Jeu } from './etat';
 import { vivrePerissable, type QuantitesDeCarburant, type QuantitesDeVivres } from '../engine/provisions';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
+import type { IdDeCargaison, IdDePorteurDeCargaison, IdDeRoleABord } from './designations';
 import {
   encEmbarquable,
   encLibreNominale,
@@ -130,6 +130,7 @@ import { entreeDeCompte, entreeDeDonnee, entreeDeRefus, entreeDeSansObjet, type 
 import { refermer } from './stateFields';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { entrepris } from './gardesDuTest';
+import type { GestesDe } from './classesDesActions';
 
 /** Une offre d'achat générée à l'escale (MDG 81 l.14-26) — Enc disponible + prix de base NOTÉ (le Vin fige son 3d10). */
 export interface PortOffer {
@@ -890,6 +891,28 @@ export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeViv
 export function sortiesDuPort(get: Get, set: Set) {
   return { port: () => { const { port } = get(); set({ ...refermer('port'), ...(port && { etalsDuJour: rangerLEtal(get(), { cible: 'port', etal: { ...port, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
 }
+
+/** Les actions que `creerActionsDuPort` joue. */
+export interface ActionsDuPort {
+  /** Ouvre l'écran Port si le groupe est à un lieu portuaire de la carte avec un navire de campagne. */
+  ouvrirLePort: () => void;
+  /** Recrute `count` PNJ salariés au rôle `roleId` (escale-hub #228 — barème `crew-roles.json`, MDG 77 l.11-20). */
+  recruterLEquipage: (roleId: IdDeRoleABord, count?: number) => void;
+  /** Débarque `count` PNJ salariés du rôle `roleId` (#228). */
+  renvoyerLEquipage: (roleId: IdDeRoleABord, count?: number) => void;
+  /** Achète à quai `quantites` rations-jour par vivre de la cale, `tonneaux` tonneaux d'eau douce et
+   *  `carburants` Enc de chaque marchandise que brûle le navire
+   *  (`devisDAvitaillement`, MDG 76 l.5, l.14-18 ; MDG 79 l.180 ; EER 014 l.43). */
+  avitaillerLeNavire: (quantites: QuantitesDeVivres, tonneaux: number, carburants?: QuantitesDeCarburant) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLePort: { classe: 'monde', sujets: [] },
+  recruterLEquipage: { classe: 'monde', sujets: [] },
+  renvoyerLEquipage: { classe: 'monde', sujets: [] },
+  avitaillerLeNavire: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDuPort>;
 
 export function creerActionsDuPort(get: Get, set: Set) {
   return {

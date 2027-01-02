@@ -2,7 +2,8 @@
  * Allowlist des actions du noyau qu'un siège peut demander (intents) : la classe `invité` (le geste sur ce que possède un
  * combattant, un héros, un objet ou une possession, que la route du verbe donne au siège de son propriétaire,
  * `netOwnership.intentAllowedFor`, #5287), les verbes de jet (`coopFlowIntents`, au siège du porteur du jet) et la classe
- * `monde`, que joue le siège du monde (#4813). La classe de chaque action vit à `classesDesActions.ts`.
+ * `monde`, que joue le siège du monde (#4813). Chaque action déclare sa classe
+ * dans le module qui la joue (`gestes`, `classesDesActions.ts`).
  *
  * Chez l'invité, `transmettreLesIntentions` n'enrobe que l'allowlist. Par une `Partie` (`Partie.envoyer`), une intention
  * se juge d'abord au siège qui l'envoie (`refusDeLIntention`) : un verbe `monde` hors du siège du monde, chez l'hôte un
@@ -12,8 +13,10 @@
 import { coopFlowIntents } from './flowVerbs';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
-import { compagnieTenueDeLIntention, intentAllowedFor, refusDeDecisionDeGroupe, withActingSeat } from './netOwnership';
-import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type ClasseCoop } from './classesDesActions';
+import { compagnieTenueDeLIntention, gesteDeclare, intentAllowedFor, refusDeDecisionDeGroupe, withActingSeat } from './netOwnership';
+import type { ActionManuscrite, ClasseCoop, DeclarationDeGeste } from './classesDesActions';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import { tablesPosees } from './tablesPosees';
 import { worldSeat } from './sieges';
 import { refusDeLaTenue } from './compagnies';
 import { VERBE_DE_SORTIE } from './sortieDeFenetre';
@@ -29,10 +32,10 @@ export type Majuscule = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J
 
 /** Les verbes de jet (`coopFlowIntents`). */
 const VERBES_DE_JET_COOP: ReadonlySet<string> = new Set(coopFlowIntents());
-/** La classe coop d'une action : sa ligne de `CLASSE_DES_ACTIONS_DU_NOYAU`, `invité` pour un verbe de jet
+/** La classe coop d'une action : celle que son module déclare (`gesteDeclare`), `invité` pour un verbe de jet
  *  (`coopFlowIntents`). */
 function classeDe(action: string): ClasseCoop | undefined {
-  return (CLASSE_DES_ACTIONS_DU_NOYAU as Readonly<Record<string, ClasseCoop>>)[action] ?? (VERBES_DE_JET_COOP.has(action) ? 'invité' : undefined);
+  return gesteDeclare(action)?.classe ?? (VERBES_DE_JET_COOP.has(action) ? 'invité' : undefined);
 }
 
 /** Le refus du siège LOCAL (`net.mySeat`) pour l'appel `appel`, par la route de son verbe (`intentAllowedFor`), celle qui
@@ -93,16 +96,21 @@ export function refusSousUneAutreFenetre(s: Jeu, type: string, args: readonly un
 export const intentionAuJeu = <I extends { type: string; args?: readonly unknown[] }>(s: Pick<Jeu, 'pendingVictory'>, intention: I): I =>
   (intention.type === VERBE_DE_SORTIE && s.pendingVictory && (intention.args?.[0] === 'defaite' || intention.args?.[0] === 'fuite') ? { ...intention, args: ['victoire'] } : intention);
 
+/** Les actions que leur module déclare de la classe `classe` (`tablesPosees().gestes`). */
+export const actionsDeClasse = (classe: ClasseCoop): ActionManuscrite[] =>
+  (Object.entries(tablesPosees().gestes) as [ActionManuscrite, DeclarationDeGeste][]).flatMap(([action, geste]) => (geste.classe === classe ? [action] : []));
+
+const verbesDInviteDe = memoParIdentite((_gestes: object): ReadonlySet<string> => new Set([...actionsDeClasse('invité'), ...VERBES_DE_JET_COOP, ...actionsDeClasse('monde')]));
 /** Allowlist côté hôte / interception côté invité : la classe `invité`, les verbes de jet, et la classe `monde`, que le
  *  siège du monde invité envoie. */
-export const GUEST_INTENTS: ReadonlySet<string> = new Set([...ACTIONS_INVITEES, ...VERBES_DE_JET_COOP, ...ACTIONS_DU_MONDE]);
+export const verbesDInvite = (): ReadonlySet<string> => verbesDInviteDe(tablesPosees().gestes);
 
 /** Issue du routage d'une intention de siège : ignorée hors allowlist, refusée hors possession, ou jouée par son action. */
 export type IssueDIntention = 'hors-allowlist' | 'refusee' | 'appliquee';
 
 /**
  * Intention d'un SIÈGE appliquée dans l'état du propriétaire (spec coop §4bis, #1017). Ordre :
- *  1. allowlist `GUEST_INTENTS` : hors liste, rien, ni effet ni journal ;
+ *  1. allowlist `verbesDInvite` : hors liste, rien, ni effet ni journal ;
  *  2. possession `intentAllowedFor` : refus rendu au siège qui l'émet, local ou distant ;
  *  3. la fenêtre qu'elle joue, si aucune autre ne passe devant (`refusSousUneAutreFenetre`) ;
  *  4. l'action AU NOM du siège (`withActingSeat`), seul canal du siège (`decidingSeat`) : les gardes « ce siège possède-t-il ce combattant ? »
@@ -113,7 +121,7 @@ export type IssueDIntention = 'hors-allowlist' | 'refusee' | 'appliquee';
 export function appliquerLIntentionDUnSiege(
   get: Get, siege: number, action: string, args: readonly unknown[], rendreLeRefus?: (raison: RaisonDuRefus) => void,
 ): IssueDIntention {
-  if (!GUEST_INTENTS.has(action)) return 'hors-allowlist';
+  if (!verbesDInvite().has(action)) return 'hors-allowlist';
   const etat = get();
   if (!intentAllowedFor(etat, siege, action, [...args])) {
     rendreLeRefus?.({ motif: 'jetFerme', fermeture: 'horsSiege' });

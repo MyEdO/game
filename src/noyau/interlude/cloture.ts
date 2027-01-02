@@ -88,6 +88,11 @@ import { finishInterludeEvent, appliquerLExpedition } from './suites';
 import type { GENRES_D_ETAPE } from './tables';
 import { tablesDIntermede } from './tables';
 import { entrepris } from '../gardesDuTest';
+import type { IdDArticle, IdDeDepot, IdDeHeros } from '../designations';
+import type { GenreDeDepot } from '../../engine/apprentissage';
+import type { IndiceDePlacement } from '../actionsDuNoyau';
+import type { GestesDe } from '../classesDesActions';
+import { seatOwns } from '../sieges';
 
 /** Le Test de gain des devoirs du rang de `h` (`testDeGain`). CRB 048 l.19, l.143 */
 function etapeDesChargesDuPouvoir(s: Jeu & CatalogueDeLaPartie, h: Combatant): BuiltCascadeStep | undefined {
@@ -254,6 +259,28 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
   }
   jouerLesSuitesDeCloture(get, set, suite);
 }
+
+/** Les actions que `creerActionsDInterlude` joue. */
+export interface ActionsDInterlude {
+  /** Opérations bancaires (LDB 23 l.162-168) : `indice` choisi pour un placement (`investir`), tiré au d10 s'il est absent
+   *  (LDB 23 l.166) ; refusé et dit sur un autre dépôt. */
+  deposerALaBanque: (heroId: IdDeHeros, kind: GenreDeDepot, amountBrass: number, indice?: IndiceDePlacement) => void;
+  retirerDeLaBanque: (depotId: IdDeDepot) => void;
+  commanderLObjet: (heroId: IdDeHeros, articleId: IdDArticle) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  deposerALaBanque: { classe: 'invité', qui: 'arg0' },
+  retirerDeLaBanque: {
+    classe: 'invité', qui: (s, siege, [depotId]) => {
+      const depot = s.bank?.find((d) => d.uid === depotId);
+      return depot ? seatOwns(s, siege, depot.heroId) : false;
+    },
+    sujets: (s, [depotId]) => [s.bank?.find((d) => d.uid === depotId)?.heroId],
+  },
+  commanderLObjet: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDInterlude>;
 
 export function creerActionsDInterlude(get: Get, set: Set) {
   return {

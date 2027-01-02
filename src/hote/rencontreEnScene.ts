@@ -35,7 +35,7 @@ const signeDePresence = (presence: PresenceAuCroisement, lieu: string): SigneDeB
   ({ icone: PRESENCES[presence], nom: t(`ecran.rencontre.${presence}`, { lieu }), dit: t(`ecran.rencontre.${presence}.dit`, { lieu }) });
 
 /** Combien ils sont, et qui les mène. */
-const signeDuNombre = (n: number, dit: string): SigneDeBande => ({ icone: 'nautique/equipage', nom: String(n), dit });
+const signeDuNombre = (n: number, dit: string): SigneDeBande => ({ icone: 'action/enroler', nom: String(n), dit });
 
 /** Les combattants debout de la compagnie `compagnie`, son `chef` d'abord. */
 const debout = (etat: Jeu, compagnie: string, chef: string | undefined): string[] =>

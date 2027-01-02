@@ -29,6 +29,7 @@ import { nomDuPorteur } from './objetsAuSol';
 import { refuserGeste } from './refusVisible';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire } from './verrousDeFiche';
+import type { GestesDe } from './classesDesActions';
 
 type EtatDeReparation = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -106,6 +107,19 @@ function rendreLesPA(get: Get, set: Set, uid: string, artisanId: string, pa: num
   const reste = paARendre(porte.item, s.catalogue, pour) - pa;
   return [entreeDeFait(artisan, faitDObjet(artisan, objet, 'ajustee', pa, reste > 0 ? { reste } : pour.id === artisan.id ? {} : { pour: nomDe(pour) }))];
 }
+
+/** Les actions que `creerActionsDeReparation` joue. */
+export interface ActionsDeReparation {
+  /** Un héros du groupe répare lui-même l'arme ou l'armure `uid` d'un membre ou d'une possession de sa compagnie : en entier, à
+   *  ses heures, ou par un Test étendu d'une heure par Round (`reparationParUnHeros`) ; `ajuster` : il ajuste au héros qui la
+   *  porte l'armure qui lui va mal. LDB 62 l.133 ; LDB 63 l.64 ; ADE3 22 l.27 ; ADE3 24 l.11-24 ; CRB 031 l.17, l.21 */
+  reparerParLeMetier: (uid: IdDObjet, ajuster?: boolean) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  reparerParLeMetier: { classe: 'invité', qui: 'porteurDeLObjet' },
+} as const satisfies GestesDe<ActionsDeReparation>;
 
 export function creerActionsDeReparation(get: Get, set: Set) {
   return {

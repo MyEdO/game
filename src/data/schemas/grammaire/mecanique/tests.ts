@@ -255,8 +255,9 @@ export const testEtenduSchema = nommerChamps(z.strictObject({
   ...cibleEtendueSchema.shape,
   stake: stakeRefSchema,
 }), {
-  ...metaDesChamps(jetSchema, { exigees: true }), difficulty: { label: 'Difficulté' }, label: { label: 'libellé', texte: { regime: 'designation' } },
-  ...metaDesChamps(cibleEtendueSchema, { exigees: true }), stake: { label: 'enjeu' },
+  ...metaDesChamps(jetSchema, { exigees: true }), characteristic: { label: 'Caractéristique', neuve: 'force' }, difficulty: { label: 'Difficulté', neuve: 'intermediaire' },
+  label: { label: 'libellé', texte: { regime: 'designation' }, neuve: 'Test étendu' },
+  ...metaDesChamps(cibleEtendueSchema, { exigees: true }), drCible: { label: 'DR à atteindre', neuve: 10 }, stake: { label: 'enjeu', neuve: { key: { dataset: 'flux', kind: 'test-etendu' } } },
 });
 
 /** FACILITATION d'un jet par ce que porte le jeteur (Compétence, Talent) : `steps` crans plus facile,

@@ -56,6 +56,7 @@ import { compteEnLettres, deElide, enTete, listeEt, t, type MsgKey } from '../i1
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { parLibelle } from '../lib/ordre.mjs';
 import { RESERVES } from './journal';
+import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { iconeDe, profilDeLaFiche, reservesDuPorteur } from './enTeteDeLaFiche';
 import { talentsDeLaFiche } from './pagesDeLaFiche';
 import { dessinDuFait, fait, faitDit } from './faits';
@@ -140,7 +141,7 @@ const puceDuGain = (id: string, part: keyof Gain, n: number): Puce => puce(id, t
 const pucesDuGain = (g: Gain): Puce[] => PARTS_DU_GAIN.flatMap((part) => (g[part] ? [puceDuGain(`gain/${part}`, part, g[part])] : []));
 
 /** Le tirage de l'espèce, au dé `de` de sa table ; d'une table d'une seule espèce, sans dé. */
-const tirageDEspece = (cle: 'crea.vue.tirerEspece' | 'crea.vue.tirageEspece', de: Parameters<typeof formatDice>[0]): string => (de.sides === 1 ? t('crea.vue.especeAuHasard') : t(cle, { die: formatDice(de) }));
+const tirageDEspece = (de: Parameters<typeof formatDice>[0]): string => (de.sides === 1 ? t('crea.vue.especeAuHasard') : t('crea.vue.tirerEspece', { die: formatDice(de) }));
 
 /** Le nom d'un tirage, au dé de sa table, par son verbe. */
 const NOM_DU_TIRAGE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
@@ -151,7 +152,7 @@ const NOM_DU_TIRAGE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
 /** Le nom nu d'un geste qui vaut un gain : ce qu'il tire, au dé de sa table (`NOM_DU_TIRAGE`), sinon son verbe
  *  (`LIBELLE_DU_GESTE`). */
 const nomDuGesteAGain = (r: Rubrique<'geste'>, d: Extract<Rubrique<'geste'>['donnees'], { genre: 'tirage' | 'gain' }>): string =>
-  (d.genre === 'tirage' ? r.geste.geste === 'tirerLEspece' ? tirageDEspece('crea.vue.tirerEspece', d.de) : t(NOM_DU_TIRAGE[r.geste.geste]!, { die: formatDice(d.de) }) : t(LIBELLE_DU_GESTE[r.geste.geste]!));
+  (d.genre === 'tirage' ? r.geste.geste === 'tirerLEspece' ? tirageDEspece(d.de) : t(NOM_DU_TIRAGE[r.geste.geste]!, { die: formatDice(d.de) }) : t(LIBELLE_DU_GESTE[r.geste.geste]!));
 
 /** La page d'un geste qui vaut un gain : son nom nu, son gain en puces (`gain/<part>`), « sans PX » quand le geste qui
  *  retire ne vaut rien. */
@@ -194,7 +195,10 @@ function jetTombe(r: Rubrique<'jet'>, cat: Catalogue): Jet {
   const j = r.jet;
   const [libelle, resultat, detail] = ((): [string, string, string | null] => {
     switch (j.tirage) {
-      case 'espece': return [tirageDEspece('crea.vue.tirageEspece', j.de), String(j.jet), listeEt(j.especes.map((e) => e.nom))];
+      case 'espece': {
+        const tirees = listeEt(j.especes.map((e) => e.nom));
+        return j.de.sides === 1 ? [t('crea.page.species'), tirees, null] : [t('crea.vue.tirageEspece', { die: formatDice(j.de) }), String(j.jet), tirees];
+      }
       case 'carriere': return [
         t('crea.vue.tirageCarriere', { die: formatDice(j.de) }),
         j.jets.map((x) => (x.second === null ? String(x.jet) : t('crea.vue.jetEtSecondLancer', { jet: x.jet, second: x.second }))).join(t('crea.vue.separateur')),
@@ -459,7 +463,7 @@ function pageDeLaCompetence(r: Rubrique<'choix'>, c: CompetenceEnVue, cat: Catal
     ...c.paliers.map((p) => jauge(`palier/${p.n}`, avecSigne(p.n), [p.pris, p.quota])),
     ...(k
       ? [jauge('reste', t('crea.vue.aRepartir'), [k.reste, k.quota]),
-          fait('plafond', faitDit('crea.vue.plafondParCompetence', String(plafond)))]
+          fait('plafond', faitDit('crea.vue.plafondParCompetence', avecSigne(plafond)))]
       : []),
     ...(c.specialisations.length
       ? [{ type: 'choix', id: 'specialisations', ton: 'neutre', libelle: t('crea.vue.specialite', { nom: deElide(c.nom) }), focus: false, refus: null,
@@ -701,8 +705,8 @@ function imageDeLAcquis({ page, retenu }: ReturnType<typeof acquisDuBrouillon>[n
 /** Le héros que le brouillon `d` crée, à l'id de son aperçu (`ID_D_APERCU`, que `combattantDeLEcran` résout), ouvert à la page `page` : son nom (`sansNom` tant qu'il n'en a pas), ses PX
  *  de création (`px`, `etatCivilDuBrouillon`), aucuns pour un PNJ, ce que
  *  chaque page jusqu'à elle a acquis (`acquisDuBrouillon`), en entité `acquis/<page>` nommée de sa page : ce qu'elle a
- *  retenu (`valeur`), son gain (`gain/<part>`) ; son état civil (`etatCivilDuBrouillon`) : son espèce, le Niveau de sa
- *  carrière et sa classe, son signe, son Statut une fois sa carrière choisie et sa bourse une fois tombée, son physique ; son profil
+ *  retenu (`valeur`), son gain (`gain/<part>`) ; son état civil (`etatCivilDuBrouillon`) : son espèce, sa carrière (`metier`), le Niveau qu'il
+ *  y tient et sa classe, son signe, son Statut une fois sa carrière choisie et sa bourse une fois tombée, son physique ; son profil
  *  (`profilDuHeros`). */
 function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageDeCreation, sansNom: string, cat: Catalogue): Entite {
   const civil = etatCivilDuBrouillon(d, cat);
@@ -715,7 +719,7 @@ function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageD
       ...imageDeLAcquis(a, cat),
     ])),
     ...(civil.espece ? [puce('espece', t('crea.page.species'), civil.espece)] : []),
-    ...(civil.carriere ? [puce('carriere', t('crea.page.career'), civil.carriere)] : []),
+    ...(civil.carriere ? [puce('metier', t('crea.page.career'), careerLabelFor({ career: d.careerId, appearance: d.apparence }, cat)), puce('carriere', t('crea.vue.niveau'), civil.carriere)] : []),
     ...(civil.classe ? [puce('classe', t('crea.vue.classe'), civil.classe)] : []),
     ...(civil.signe ? [fait('signe', faitDit('crea.page.star', civil.signe))] : []),
     ...(civil.carriere ? [{ ...puceDeStatut('statut', civil.statut), icone: dessinDuFait('codex.fiche.statut') }] : []),
@@ -753,7 +757,7 @@ function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue, ran
       const apercu = r.sujet.genre === 'competence' ? apercuDuRenvoyable(renvoyable('skills', r.sujet.id, r.sujet.nom, cat), cat) : undefined;
       return {
         type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle, focus: false, refus: null, ...(r.options.every((o) => o.genre === 'montant') ? { echelle: true } : {}),
-        valeurs: enRang(r.options, cat).map((o, i) => ({ ...bouton(`${r.id}/${i}`, '', o.geste, humanizeRefus(o.refus, cat), o.choisie), ...libelleDOption(o, cat), ...auDePose(o, rangees), ...(r.sujet.genre === 'page' && r.sujet.quoi === 'classe' ? { page: pageDeLaClasse(o.geste.args[0] as string | null, cat) } : {}), ...('sort' in o && o.sort ? { presentation: presentationDuSort(o.sort, cat) } : {}), ...(o.presentee ? { presentation: 'vue' in o && o.vue ? presentationDeLaPage(o.presentee, { ...pageDeLEntree(r.id, o.vue, cat), nom: o.nom }, cat) : presentationDuChoix(o.presentee, cat) } : {}) })),
+        valeurs: enRang(r.options, cat).map((o, i) => ({ ...bouton(`${r.id}/${i}`, '', o.geste, humanizeRefus(o.refus, cat), o.choisie), ...libelleDOption(o, cat), ...(o.genre === 'nombre' && o.n && (r.sujet.genre === 'competence' || r.sujet.genre === 'augmentation') ? { libelle: avecSigne(o.n) } : {}), ...auDePose(o, rangees), ...(r.sujet.genre === 'page' && r.sujet.quoi === 'classe' ? { page: pageDeLaClasse(o.geste.args[0] as string | null, cat) } : {}), ...('sort' in o && o.sort ? { presentation: presentationDuSort(o.sort, cat) } : {}), ...(o.presentee ? { presentation: 'vue' in o && o.vue ? presentationDeLaPage(o.presentee, { ...pageDeLEntree(r.id, o.vue, cat), nom: o.nom }, cat) : presentationDuChoix(o.presentee, cat) } : {}) })),
         ...(icone ? { icone } : {}),
         ...(page ? { page } : {}),
         ...(apercu ? { apercu } : {}),

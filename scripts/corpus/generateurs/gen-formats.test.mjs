@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { RACINES, calculerFormats, defsDeSequence } from '../../gen-formats.mjs'
+import { RACINES, aIdsOuverts, calculerFormats, defsDeSequence, formesPartagees } from '../../gen-formats.mjs'
 import { entreeDe, readCorpus } from '../../guards/lib/sourceCorpus.mjs'
 import { parConstante } from '../../test/lib/bancFormats.mjs'
 
@@ -16,7 +16,7 @@ const BASE = parConstante(calculerFormats())
 
 test('stable entre deux processus', () => {
   const r = spawnSync(process.execPath, ['--input-type=module', '-e',
-    "import { calculerFormats } from './scripts/gen-formats.mjs'; process.stdout.write(JSON.stringify(calculerFormats()))"], { cwd: RACINE, encoding: 'utf8' })
+    "import { calculerFormats } from './scripts/gen-formats.mjs'; process.stdout.write(JSON.stringify(calculerFormats().map(({ constante, format }) => ({ constante, format }))))"], { cwd: RACINE, encoding: 'utf8' })
   assert.equal(r.status, 0, r.stderr)
   assert.deepEqual(parConstante(JSON.parse(r.stdout)), BASE)
 })
@@ -53,4 +53,27 @@ test('FORMAT_SAVE couvre CHAQUE famille de séquence de production : les `def` v
     .map((m) => m[2] ?? constantes.get(m[1]) ?? `${f.rel} : ${m[1]} non résolu`))
   assert.ok(ids.length > 0, 'aucune clé de table `sequences` lue : la garde ne mesurerait rien')
   assert.deepEqual(defsDeSequence(), [...new Set(ids)].sort())
+})
+
+test('formes partagées : un graphe commun à deux racines ne s’écrit qu’une fois, chaque racine gardant son rang', () => {
+  const n = (etiquette, ...enfants) => ({ etiquette, enfants, libres: etiquette === 'U' })
+  const a = [n('O{x}', 1), n('U', 2, 3), n('lit:"a"'), n('prim:number')]
+  const b = [n('O{y}', 1), n('U', 3, 2), n('lit:"a"'), n('prim:number')]
+  assert.deepEqual(formesPartagees({ A: a, B: b }), { racines: { A: 0, B: 1 }, noeuds: [['O{x}', 2], ['O{y}', 2], ['U', 3, 4], ['lit:"a"'], ['prim:number']] })
+})
+
+test('ids ouverts : le type qui tient tous les ids d’un espace tient toute chaîne, une énumération reste fermée', () => {
+  const graphe = [
+    { etiquette: 'U', enfants: [1, 2, 3], libres: true }, { etiquette: 'lit:"orc"', enfants: [], libres: false }, { etiquette: 'lit:"elfe"', enfants: [], libres: false },
+    { etiquette: 'prim:undefined', enfants: [], libres: false }, { etiquette: 'U', enfants: [1, 3], libres: true }, { etiquette: 'lit:"seul"', enfants: [], libres: false },
+  ]
+  const ouvert = aIdsOuverts(graphe, [['orc', 'elfe'], ['seul']])
+  assert.equal(ouvert[6].etiquette, 'prim:string')
+  assert.deepEqual([ouvert[0].enfants, ouvert[4].enfants, ouvert[5].etiquette], [[3, 6], [1, 3], 'prim:string'])
+})
+
+test('un élément de tuple devenu facultatif change le format', () => {
+  const avec = (tuple) => calculerFormats({ racines: [{ constante: 'T', module: 'src/__tuple.ts', type: 'T' }], recouvrement: { 'src/__tuple.ts': `export type T = ${tuple};\n` } })[0]
+  assert.deepEqual([avec('[string, number]'), avec('[string, number?]'), avec('[string, ...number[]]')].map((f) => f.noeuds[0].etiquette), ['T..', 'T.?', 'T.*'])
+  assert.notEqual(avec('[string, number]').format, avec('[string, number?]').format)
 })

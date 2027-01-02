@@ -11,10 +11,8 @@ import { avecSigne } from '../../../../lib/avecSigne';
 import { type MotsDesOps, humanizeOp } from '../../humanize';
 
 export const MOTS_DES_MALADIES = {
-  retirerLIvresse: () => t('codex.op.ivresse.retrait'),
   cureDisease: (o) => t('codex.op.guerisonDeMaladie', { n: o.count ?? 1, parDR: o.countParDR ? ` (${humanizePerSL(o.countParDR)})` : '' }) + (o.saufMagiques ? t('codex.op.guerisonDeMaladie.saufMagiques') : ''),
   reduceDiseaseDays: (o, cat) => t('codex.op.maladieAbregee', { maladie: o.disease ? refLabel('maladies', { id: o.disease.id }, undefined, cat) : t('codex.op.uneMaladie'), n: o.dice ? `${o.dice.n}d${o.dice.sides}` : (o.jours ?? 1), compte: Number(o.dice ?? o.jours ?? 1) }),
-  preventInfection: () => t('codex.op.preventionDInfection'),
   convalescenceAbregee: (o) => t('codex.op.convalescenceAbregee', { lesion: o.lesions.map((l) => libelleDeValeur(lesionEnConvalescenceSchema, l)).join(t('codex.ou')), n: o.jours }),
   guerisonDuJour: (o, cat) => [
     ...(o.difficulty ? [t('codex.op.guerisonDuJour.difficulte', { difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) })] : []),

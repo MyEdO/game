@@ -31,7 +31,7 @@ export const systeme = {
   'saveload.moment.jour': '{jour}, {h} h {min}',
   'saveload.error.save': 'Sauvegarde impossible (stockage indisponible ou plein).',
   'saveload.error.import': 'Fichier de sauvegarde illisible.',
-  'saveload.error.import.autreFormat': 'Sauvegarde d’un autre format : elle ne peut pas être importée.',
+  'saveload.error.import.autreFormat': 'Sauvegarde d’une autre version du jeu : elle ne peut pas être importée.',
   'saveload.error.import.sceneInvalide': 'Sauvegarde dont une scène n’est plus valide : elle ne peut pas être importée.',
   // Sauvegarde chargée ÉLAGUÉE (`noyau/persistance/elagage.ts`) : ce qu'elle nommait hors du catalogue de la partie qui la reprend.
   'elagage.regles': 'règles optionnelles {ids}',
@@ -42,10 +42,10 @@ export const systeme = {
   'elagage.journal': 'lignes du journal citant {ids}',
   'etats.inconnu': 'État inconnu : « {id} »',
   // Sauvegarde retirée du stockage, par CAUSE (`ObsoleteCause`, `noyau/persistance/save.ts`), sous le nom de son emplacement.
-  'saveload.error.autreFormat': '{emplacement} : sauvegarde d’un autre format, retirée.',
-  'saveload.error.autreContenu': '{emplacement} : sauvegarde dont le contenu du jeu est d’un autre format, retirée.',
-  'saveload.error.unreadable': '{emplacement} : sauvegarde illisible, retirée.',
-  'saveload.error.sceneInvalide': '{emplacement} : sauvegarde dont une scène n’est plus valide, retirée.',
+  'saveload.error.autreFormat': '{emplacement} : sauvegarde d’une autre version du jeu, mise de côté.',
+  'saveload.error.autreContenu': '{emplacement} : sauvegarde dont le contenu vient d’une autre version du jeu, mise de côté.',
+  'saveload.error.unreadable': '{emplacement} : sauvegarde illisible, mise de côté.',
+  'saveload.error.sceneInvalide': '{emplacement} : sauvegarde dont une scène n’est plus valide, mise de côté.',
   // Lobby coop (CoopLobby) — Phase D.
   'coop.title.local': 'Jouer en ligne',
   'coop.name.label': 'Votre nom',

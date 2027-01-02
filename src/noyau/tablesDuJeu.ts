@@ -146,6 +146,77 @@ import { TABLES as creationEnCours } from './creation/creationEnCours';
 import { TABLES as gesteDArete } from './gesteDArete';
 import { TABLES as partyFlow } from './compositionDuGroupe';
 import { TABLES as usureDArmure } from './usureDArmure';
+import { gestes as gestesCombatGestesAttaque } from './combat/gestes/attaque';
+import { gestes as gestesCombatGestesEquipement } from './combat/gestes/equipement';
+import { gestes as gestesCombatGestesTour } from './combat/gestes/tour';
+import { gestes as gestesCombatGestesChamp } from './combat/gestes/champ';
+import { gestes as gestesCombatGestesMonture } from './combat/gestes/monture';
+import { gestes as gestesCombatGestesEquipage } from './combat/gestes/equipage';
+import { gestes as gestesCombatGestesMeneur } from './combat/gestes/meneur';
+import { gestes as gestesCombatGestesMagie } from './combat/gestes/magie';
+import { gestes as gestesVerbesDeLaBarre } from './verbesDeLaBarre';
+import { gestes as gestesSortieDeFenetre } from './sortieDeFenetre';
+import { gestes as gestesValidationDeFenetre } from './validationDeFenetre';
+import { gestes as gestesCampagne } from './campagne';
+import { gestes as gestesFavorFlow } from './favorFlow';
+import { gestes as gestesActionsDuGroupe } from './actionsDuGroupe';
+import { gestes as gestesMassBattleFlow } from './massBattleFlow';
+import { gestes as gestesInterludeCloture } from './interlude/cloture';
+import { gestes as gestesCreationCreationEnCours } from './creation/creationEnCours';
+import { gestes as gestesOffreDeRecrues } from './offreDeRecrues';
+import { gestes as gestesMarcheDuGroupe } from './marcheDuGroupe';
+import { gestes as gestesLieutenantsFlow } from './lieutenantsFlow';
+import { gestes as gestesPrime } from './prime';
+import { gestes as gestesDeploiement } from './deploiement';
+import { gestes as gestesDesPieges } from './pieges';
+import { gestes as gestesProgressionDOffice } from './progressionDOffice';
+import { gestes as gestesReseau } from './reseau';
+import { gestes as gestesContenuDuProjet } from './contenuDuProjet';
+import { gestes as gestesEcritureDeParchemin } from './ecritureDeParchemin';
+import { gestes as gestesPrismeDePouvoir } from './prismeDePouvoir';
+import { gestes as gestesRepartitionDeLaCharge } from './repartitionDeLaCharge';
+import { gestes as gestesObjetPrevu } from './objetPrevu';
+import { gestes as gestesDelegationDuPlan } from './delegationDuPlan';
+import { gestes as gestesInteractionsDExploration } from './interactionsDExploration';
+import { gestes as gestesGesteDArete } from './gesteDArete';
+import { gestes as gestesSites } from './sites';
+import { gestes as gestesInspectionDeLEtal } from './inspectionDeLEtal';
+import { gestes as gestesTavernFlow } from './tavernFlow';
+import { gestes as gestesReparationFlow } from './reparationFlow';
+import { gestes as gestesUsureDArmure } from './usureDArmure';
+import { gestes as gestesMedicFlow } from './medicFlow';
+import { gestes as gestesOuvertureDuRepos } from './ouvertureDuRepos';
+import { gestes as gestesHorloge } from './horloge';
+import { gestes as gestesTourDeCampagneActions } from './tourDeCampagne/actions';
+import { gestes as gestesGarde } from './garde';
+import { gestes as gestesChantierDuLieu } from './chantierDuLieu';
+import { gestes as gestesChefsDePoste } from './chefsDePoste';
+import { gestes as gestesSiegerEnVille } from './siegerEnVille';
+import { gestes as gestesSortDesCaptifs } from './sortDesCaptifs';
+import { gestes as gestesAffairesDuCoffre } from './affairesDuCoffre';
+import { gestes as gestesAccords } from './accords';
+import { gestes as gestesChefs } from './chefs';
+import { gestes as gestesSiegesDuTour } from './siegesDuTour';
+import { gestes as gestesSoldeDesTroupes } from './soldeDesTroupes';
+import { gestes as gestesHumeurDesLieux } from './humeurDesLieux';
+import { gestes as gestesAvanceeDuTrajet } from './avanceeDuTrajet';
+import { gestes as gestesSecours } from './secours';
+import { gestes as gestesSuiteDeLaPartie } from './suiteDeLaPartie';
+import { gestes as gestesPreparerLeDepart } from './preparerLeDepart';
+import { gestes as gestesLieuFlow } from './lieuFlow';
+import { gestes as gestesBilletFlow } from './billetFlow';
+import { gestes as gestesRolesDeMarche } from './rolesDeMarche';
+import { gestes as gestesShipCrew } from './shipCrew';
+import { gestes as gestesPossessionsFlow } from './possessionsFlow';
+import { gestes as gestesNavireDeCampagne } from './navireDeCampagne';
+import { gestes as gestesEchangeDePiece } from './echangeDePiece';
+import { gestes as gestesPortFlow } from './portFlow';
+import { gestes as gestesSeaActivities } from './seaActivities';
+import { gestes as gestesPlongee } from './plongee';
+import { gestes as gestesVoyageEnMerActions } from './voyageEnMer/actions';
+import { gestes as gestesLandMarketFlow } from './landMarketFlow';
+import { gestes as gestesRollFlowSpecs } from './rollFlowSpecs';
+import { gestes as gestesChoixDeFenetre } from './choixDeFenetre';
 
 type Fusion<T extends readonly object[], Acquis = unknown> = T extends readonly [infer A, ...infer R extends readonly object[]] ? Fusion<R, Acquis & A> : Acquis;
 
@@ -162,6 +233,14 @@ function disjointes<const T extends readonly object[]>(table: string, ...parts: 
   return out as Fusion<T>;
 }
 
+type Doublons<T extends readonly object[], Vus = never, D = never> =
+  T extends readonly [infer A, ...infer R extends readonly object[]] ? Doublons<R, Vus | keyof A, D | (keyof A & Vus)> : D;
+
+/** Les gestes de tous les modules : une action déclarée deux fois ne compile pas. */
+export const gestesDisjoints = <const T extends readonly object[]>(
+  ...parts: T & ([Doublons<T>] extends [never] ? unknown : { doublon: Doublons<T> })
+): Fusion<T> => disjointes<T>('gestes', ...parts);
+
 /** Une liste dont chaque entrée porte un id déclaré une seule fois (par phase pour les hooks). */
 function uniques<T extends CombatHook | HitModifier>(table: string, liste: readonly T[]): readonly T[] {
   const vus = new Set<string>();
@@ -172,6 +251,82 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
   }
   return liste;
 }
+
+/** Chaque action manuscrite du noyau, déclarée par le module qui la joue. */
+const gestesDuJeu = () => gestesDisjoints(
+  gestesCombatGestesAttaque,
+  gestesCombatGestesEquipement,
+  gestesCombatGestesTour,
+  gestesCombatGestesChamp,
+  gestesCombatGestesMonture,
+  gestesCombatGestesEquipage,
+  gestesCombatGestesMeneur,
+  gestesCombatGestesMagie,
+  gestesVerbesDeLaBarre,
+  gestesSortieDeFenetre,
+  gestesValidationDeFenetre,
+  gestesCampagne,
+  gestesFavorFlow,
+  gestesActionsDuGroupe,
+  gestesMassBattleFlow,
+  gestesInterludeCloture,
+  gestesCreationCreationEnCours,
+  gestesOffreDeRecrues,
+  gestesMarcheDuGroupe,
+  gestesLieutenantsFlow,
+  gestesPrime,
+  gestesDeploiement,
+  gestesDesPieges,
+  gestesProgressionDOffice,
+  gestesReseau,
+  gestesContenuDuProjet,
+  gestesEcritureDeParchemin,
+  gestesPrismeDePouvoir,
+  gestesRepartitionDeLaCharge,
+  gestesObjetPrevu,
+  gestesDelegationDuPlan,
+  gestesInteractionsDExploration,
+  gestesGesteDArete,
+  gestesSites,
+  gestesInspectionDeLEtal,
+  gestesTavernFlow,
+  gestesReparationFlow,
+  gestesUsureDArmure,
+  gestesMedicFlow,
+  gestesOuvertureDuRepos,
+  gestesHorloge,
+  gestesTourDeCampagneActions,
+  gestesGarde,
+  gestesChantierDuLieu,
+  gestesChefsDePoste,
+  gestesSiegerEnVille,
+  gestesSortDesCaptifs,
+  gestesAffairesDuCoffre,
+  gestesAccords,
+  gestesChefs,
+  gestesSiegesDuTour,
+  gestesSoldeDesTroupes,
+  gestesHumeurDesLieux,
+  gestesAvanceeDuTrajet,
+  gestesSecours,
+  gestesSuiteDeLaPartie,
+  gestesPreparerLeDepart,
+  gestesLieuFlow,
+  gestesBilletFlow,
+  gestesRolesDeMarche,
+  gestesShipCrew,
+  gestesPossessionsFlow,
+  gestesNavireDeCampagne,
+  gestesEchangeDePiece,
+  gestesPortFlow,
+  gestesSeaActivities,
+  gestesPlongee,
+  gestesVoyageEnMerActions,
+  gestesLandMarketFlow,
+  gestesRollFlowSpecs,
+  gestesChoixDeFenetre,
+);
+export type GestesDuJeu = ReturnType<typeof gestesDuJeu>;
 
 function assembler() {
   const appliers = disjointes('appliers',
@@ -382,6 +537,7 @@ function assembler() {
     lancers: sequenceCore.lancers,
     interruptionsDePeril: disjointes('interruptionsDePeril', travelFlow.interruptionsDePeril, voyageEnMer.interruptionsDePeril),
     generateursDEtal,
+    gestes: gestesDuJeu(),
   } satisfies TablesDuJeu;
 }
 

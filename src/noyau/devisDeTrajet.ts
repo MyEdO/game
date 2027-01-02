@@ -198,7 +198,7 @@ export interface TravelPlan {
   /** Le tirage déjà tombé de la Météo d'Étapes à venir, par leur rang (`prevoirLaMeteo`) : l'Étape qui s'ouvre le montre. ISS 12 l.33-35 */
   meteosPrevues?: Record<string, { tableId: string; mod?: number; clamp?: 'plage'; roll: number }>;
   /** La bête en selle qui s'est enfuie (`Possession.uid`) et ce qui l'a fait fuir (`cause`), posées par l'op du groupe
-   *  `montureEnFuite` et effacées quand elle est retrouvée (`montureRetrouvee`) ou perdue (`monturePerdue`,
+   *  `montureEnFuite` et effacées quand elle est retrouvée ou perdue (`finDeLaFuite`,
    *  `noyau/opsDuTrajet.ts`). EDOC 054 l.54 ; Lustria 83 l.56 */
   montureEnFuite?: { possessionUid: string; cause: CodexTarget };
   /** Les bêtes d'un passage payé, au transporteur (`naitreLAttelageLoue`) ; celles d'un véhicule possédé vivent au registre

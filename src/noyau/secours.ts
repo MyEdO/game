@@ -16,6 +16,7 @@ import type { Get, Set } from './flowTypes';
 import { partagerLesSacs } from './partageDesSacs';
 import type { ReglageDuTour } from './tourDeCampagne/etat';
 import { lieuDuGroupe } from './worldMap';
+import type { GestesDe } from './classesDesActions';
 
 type Secours = NonNullable<ReglageDuTour['secours']>;
 
@@ -41,6 +42,17 @@ export function secoursDu(s: Jeu): Flow | null {
   if (membresDebout(s, s.compagnieDuGroupe).length || s.party.every((h) => h.dead) || s.party.some((h) => attendSonDestin(s, h))) return null;
   return portesALAbri(secours, secours.lieux.find((x) => x.pour.includes(ici.id)) ?? secours.ailleurs);
 }
+
+/** Les actions que `creerActionsDesSecours` joue. */
+export interface ActionsDesSecours {
+  /** Fait venir les gens du lieu au groupe dont plus personne ne tient debout (`secoursDu`). MyEdO/game#7967 */
+  releverLeGroupe: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  releverLeGroupe: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDesSecours>;
 
 export function creerActionsDesSecours(get: Get, set: Set) {
   return {

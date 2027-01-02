@@ -45,6 +45,7 @@ import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire } from './verrousDeFiche';
 import { entrepris } from './gardesDuTest';
+import type { GestesDe } from './classesDesActions';
 
 type EtatDuMecanisme = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -104,6 +105,20 @@ function ecrireLaPiece<T>(get: Get, set: Set, porteurId: string, uid: string, ec
   } }, s.catalogue));
   return rendu!;
 }
+
+/** Les actions que `creerActionsDuMecanisme` joue. */
+export interface ActionsDuMecanisme {
+  /** Un héros du groupe répare en une heure le mécanisme bloqué de la pièce `uid`, d'un Test de Métier. ADE3 27 l.28 */
+  reparerLeMecanisme: (uid: IdDObjet) => void;
+  /** La pièce `uid`, forcée, se brise et libère qui la porte. ADE3 27 l.28 */
+  forcerLeMecanisme: (uid: IdDObjet) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  reparerLeMecanisme: { classe: 'invité', qui: 'porteurDeLObjet' },
+  forcerLeMecanisme: { classe: 'invité', qui: 'porteurDeLObjet' },
+} as const satisfies GestesDe<ActionsDuMecanisme>;
 
 export function creerActionsDuMecanisme(get: Get, set: Set) {
   return {

@@ -1,7 +1,7 @@
 /**
  * LA SORTIE D'UNE FENÊTRE (#3367) : `fenetreFermer(fenetre)` joue le corps que la table des sorties donne à la fenêtre,
  * dans ce que son registre ouvre (`sortie`, `sortieFermee`), et refuse le reste en le disant ; en coop, elle suit le
- * siège que le registre déclare (`netOwnership.ROUTES`).
+ * siège que le registre déclare (`netOwnership.routeDe`).
  */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';

@@ -456,7 +456,7 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
     page: entite(p.uid, p.libelle, [
       iconeDe(p.icone),
       ...(sous ? [ligne('sous', sous)] : []),
-      ...faitsPortes(p.renvoi, arme ? faitsDeLArme(arme) : [], cat),
+      ...faitsPortes(p.renvoi, arme ? faitsDeLArme(f, arme, cat) : [], cat),
     ]),
   }];
 }

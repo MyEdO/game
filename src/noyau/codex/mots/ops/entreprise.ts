@@ -10,13 +10,10 @@ import type { MotsDesOps } from '../../humanize';
 
 export const MOTS_DE_L_ENTREPRISE = {
   interetMajore: (o) => t(o.pret ? 'codex.op.interetMajore.pret' : 'codex.op.interetMajore', { facteur: o.facteur }),
-  entrepriseSaisie: () => t('codex.op.entrepriseSaisie'),
   faveurAuCreancier: (o) => t(o.pret ? 'codex.op.faveurAuCreancier.pret' : 'codex.op.faveurAuCreancier', { level: o.niveau }),
   refuserLePret: (o) => t(`codex.op.refuserLePret.${o.refus}`),
   rembourser: (o) => o.montant === undefined ? t('codex.op.rembourser.bornes') : t(o.pret ? 'codex.op.rembourser.pret' : 'codex.op.rembourser', { montant: formatMoney(fromBrass(o.montant)) }),
-  interetMultiplie: (o) => t('codex.op.interetMultiplie', { facteur: o.facteur }),
   niveauPerdu: (o, cat) => o.sorte ? t(o.tous ? 'codex.op.niveauPerdu.tous' : 'codex.op.niveauPerdu.sorte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) }) : t(o.suspenduSousDette ? 'codex.op.niveauPerdu.suspendu' : 'codex.op.niveauPerdu'),
-  detteReduite: (o) => t('codex.op.detteReduite', { pct: o.pct }),
   entrepriseRachetee: (o, cat) => o.sorte ? t('codex.op.entrepriseRachetee.sorte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat), fois: o.fois }) : t('codex.op.entrepriseRachetee', { fois: o.fois }),
   marquer: (o, cat) => t(o.compte === undefined ? 'codex.op.marquer' : o.compte === 'dr' ? 'codex.op.marquer.dr' : 'codex.op.marquer.compte', { sorte: o.sorte ? refLabel('lieuxServices', o.sorte, undefined, cat) : t('codex.op.marquer.entreprise'), marque: o.sorte && o.marque !== undefined ? marqueNommee([o.sorte.id], o.marque, cat) : t('codex.op.marquer.personnel'), compte: o.compte === undefined || o.compte === 'dr' ? '' : humanizeFormula(o.compte, cat) }),
   demarquer: (o, cat) => {
@@ -38,8 +35,6 @@ export const MOTS_DE_L_ENTREPRISE = {
   competenceAuChoix: (o, cat) => t('codex.op.competenceAuChoix', { skills: ouLesLibelles('skills', o.skills, cat) }),
   graceDuCulte: (o, cat) => t('codex.op.graceDuCulte', { skill: refLabel('skills', o.skill, undefined, cat), talent: refLabel('talents', o.talent, undefined, cat) }),
   bienDeLEntreprise: (o, cat) => t(`codex.op.bienDeLEntreprise.${o.geste}`, { qualites: (o.qualities ?? []).map((q) => refLabel('qualities', { id: q }, undefined, cat)).join(', ') }),
-  creancierChange: () => t('codex.op.creancierChange'),
-  evenementDeLaSorte: (o) => t('codex.op.evenementDeLaSorte', { rang: o.rang }),
   statutDeSource: (o, cat) => (o.sourceVisee === undefined ? t('codex.op.statutDeSource', { n: avecSigne(o.standing) })
     : o.sourceVisee === 'auChoix' ? t('codex.op.statutDeSource.auChoix', { n: avecSigne(o.standing) })
       : t('codex.op.statutDeSource.nommee', { source: sourceNommee(o.sourceVisee.id, cat), n: avecSigne(o.standing) }))
@@ -52,6 +47,5 @@ export const MOTS_DE_L_ENTREPRISE = {
     table: o.apres ? refLabel('effectTables', o.apres, undefined, cat) : '',
   }),
   suiteLevee: (o, cat) => t('codex.op.suiteLevee', { rangee: refLabel('effectTableRows', { id: o.rangee }, undefined, cat) }),
-  faveurRabaissee: () => t('codex.op.faveurRabaissee'),
-  modDeGain: (o) => t('codex.op.modDeGain', { mod: avecSigne(o.mod) }),
+  modDeGain: (o) => t('codex.op.modDeGain', { modSigne: avecSigne(o.mod) }),
 } satisfies Partial<MotsDesOps>;

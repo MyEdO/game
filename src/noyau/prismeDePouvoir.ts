@@ -27,6 +27,8 @@ import { magieDuLieu, sceneDuLieu } from './magieDuLieu';
 import { porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import { jetDuPorteurSeul } from './effets/testEtendu';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
+import type { IdDObjet } from './designations';
+import type { GestesDe } from './classesDesActions';
 
 type Refraction = NonNullable<MagicEnvironment['refraction']>;
 export type UsageDuPrisme = NonNullable<TrappingData['refraction']>[number];
@@ -91,6 +93,17 @@ export const TABLES = {
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;
+
+/** Les actions que `creerActionsDuPrisme` joue. */
+export interface ActionsDuPrisme {
+  /** Pose le prisme de pouvoir `uid` d'un héros au lieu, pour l'usage `voie` : ouvre son Test étendu. VDM 21 l.154-166 */
+  poserLePrisme: (uid: IdDObjet, voie: UsageDuPrisme['voie']) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  poserLePrisme: { classe: 'invité', qui: 'porteurDeLObjet' },
+} as const satisfies GestesDe<ActionsDuPrisme>;
 
 export const creerActionsDuPrisme = (get: Get, set: Set) => ({
   poserLePrisme: (uid, voie) => poserLePrisme(get, set, uid, voie),
