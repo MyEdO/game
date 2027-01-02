@@ -108,7 +108,7 @@ describe('les Conditions et le Test de Talent offrent les choix de leur schéma'
     ['species', 'id', 'halflings', 'soldat'],
     ['attackKind', 'is', 'morsure', 'halflings'],
     ['capability', 'id', 'braveheart', 'lockpicks'],
-    ['casterChaosDomain', 'is', 'indivisible', 'sigmar'],
+    ['casterChaosDomain', 'is', 'chaos-indivisible', 'sigmar'],
   ])('la Condition %s offre ses valeurs et refuse une valeur du mauvais espace', (kind, champ, valeur, inconnue) => {
     const condition = kind === 'capability' ? { kind, who: 'target', [champ]: valeur } : { kind, [champ]: valeur };
     const forme = formeAuPoint(conditionSchema, condition, CAT)!;

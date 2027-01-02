@@ -12414,7 +12414,16 @@
       "book": "empire-en-ruine-compagnon",
       "page": 64,
       "note": "EERC 080 l.25"
-    }
+    },
+    "passive": [
+      {
+        "op": "phenomene",
+        "pose": {
+          "id": "impregne-de-mort"
+        },
+        "auLieu": true
+      }
+    ]
   },
   {
     "id": "jardin-de-cadavres",

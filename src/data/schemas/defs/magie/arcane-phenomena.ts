@@ -54,7 +54,9 @@ const scope = nommerChamps(z.strictObject({
 const testMod = nommerChamps(z.strictObject({
   tests: z.array(phenomenonTestSchema).min(1),
   /** Delta de DR appliqué au Test (borne BASSE quand `drMax` est présent). */
-  dr: z.number(),
+  dr: z.number().optional(),
+  /** Modificateur du jet lui-même, avant le dé. EERC 080 l.25 */
+  mod: z.number().optional(),
 
   drMax: z.number().optional(),
 
@@ -72,9 +74,11 @@ const testMod = nommerChamps(z.strictObject({
    *  cas général (AGENTS.md règle 7 ; #831). Comptée comme citation par `citationCoverage.mjs`. */
   maison: maisonSchema.optional(),
   source: sourceRefSchema,
-}), {
+}).refine((m) => (m.dr === undefined) !== (m.mod === undefined), { path: ['dr'], message: 'Un DR ou un modificateur du jet, exactement l’un des deux.' })
+  .refine((m) => m.mod === undefined || !m.surReussite, { path: ['mod'], message: 'Un modificateur du jet vaut avant le dé, jamais sur sa réussite.' }), {
   tests: { label: 'Tests' },
   dr: { label: 'DR' },
+  mod: { label: 'modificateur du jet' },
   drMax: { label: 'DR maximal' },
   drDie: { label: 'dé de DR' },
   scope: { label: 'portée' },

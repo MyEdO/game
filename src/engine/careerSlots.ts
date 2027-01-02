@@ -28,7 +28,7 @@ import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, refLueSous, refusDeSpec, specCatalogOf, specsBornees, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { domainSpellsKnown } from './grimoire';
+import { arcaneDomainsOf, domainSpellsKnown, grimoiresPortes, sortsLisibles } from './grimoire';
 import { deElide, t } from '../i18n';
 import type { RaisonDuRefus } from './journal';
 
@@ -427,16 +427,24 @@ export function arcaneDomainCap(hero: Combatant, cat: Catalogue = catalogueDuPro
 const baremeDuDomaine = (cat: Catalogue) =>
   collectionDuCatalogue('talents', cat).find((t) => t.grantsArcaneDomain)?.combat?.apprentissage;
 
+/** Quelqu'un de `groupe` connaît-il le Domaine `domaine`, ou porte-t-il un grimoire où se lit un de ses Sorts ? LDB 46 l.180 */
+const enseigneLeDomaine = (groupe: readonly Combatant[], domaine: string, cat: Catalogue): boolean =>
+  groupe.some((c) => heldArcaneDomains(c, cat).dark.includes(domaine) || grimoiresPortes(c).some((livre) => sortsLisibles(livre, cat).some((id) => {
+    const sort = entreeDe('spells', id, cat);
+    return sort !== undefined && arcaneDomainsOf(sort, cat)?.includes(domaine);
+  })));
+
 /** Achat d'un NOUVEAU Domaine (spec d'un Talent `grantsArcaneDomain`) : autorisé/refusé avec raison
  *  LISIBLE (`LDB 46 l.180`, repris `VDM 10 l.190-192`). `domainId` déjà possédé → toujours autorisé
- *  (relève de `refusDeLaPrise`, pas de ce gate). */
-export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): { ok: true } | { ok: false; reason: RaisonDuRefus } {
+ *  (relève de `refusDeLaPrise`, pas de ce gate). `groupe` : ceux qui peuvent le lui enseigner ou lui prêter un livre (`enseigneLeDomaine`). */
+export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus(), groupe: readonly Combatant[] = [hero]): { ok: true } | { ok: false; reason: RaisonDuRefus } {
   const held = heldArcaneDomains(hero, cat);
   const bareme = baremeDuDomaine(cat);
   if (held.normal.includes(domainId) || held.dark.includes(domainId)) return { ok: true };
   if (entreeDe('domains', domainId, cat)?.dark) {
     if (held.dark.length > 0) return { ok: false, reason: { motif: 'darkOnlyOne' } };
     if (held.normal.length === 0 && !bareme?.domaineSombreSeul) return { ok: false, reason: { motif: 'darkNeedsNormal' } };
+    if (bareme?.domaineSombreEnseigne && !enseigneLeDomaine(groupe, domainId, cat)) return { ok: false, reason: { motif: 'darkNeedsTeacher' } };
     return { ok: true };
   }
   const cap = arcaneDomainCap(hero, cat);

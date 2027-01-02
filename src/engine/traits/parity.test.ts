@@ -175,7 +175,6 @@ const JOURNAL_MJ = new Map<string, string>([
   ['partage-sensoriel', 'ADE3 82 — le familier suit le groupe, qui voit déjà par ses yeux en combat ; aucun Sort ne part de son corps'],
   ['horreur-metamorphe', 'PDTC 85 — `polymorph` et `transform` nomment une créature fixe : aucune op ne prend une forme choisie en jeu, ni celle d’un individu étudié'],
   ['main-massue', 'EERC 62 — aucun op ne modifie le jet de sévérité d’une Blessure critique infligée'],
-  ['impregne-de-mort', 'EERC 64 — aucun op ne porte +DR ou un malus à l’incantation d’un Domaine nommé dans un rayon en mètres : `aura` porte au Bonus d’une Caractéristique, `castWard` vise tout Sort'],
   ['fontaine-de-flammes', 'EERC 21 — aucun op n’ouvre une manœuvre sans son coût en Avantage : `gainAdvantage` donnerait l’Avantage lui-même'],
   ['regard-vampirique', 'Lustria 73 — aucun op de contrôle d’une créature par Test opposé, ni de durée en heures par DR (#5966)'],
 ]);
@@ -199,7 +198,7 @@ const DISPATCH = new Set<string>([
   'immunite-attaques-ordinaires',
   // ADE3 71 l.83 : `passive` = `gesteOffert`.
   'invisibilite',
-  'grand', 'immunite', 'infravision', 'insensible-a-la-douleur', 'instable', 'intelligent', 'magique',
+  'grand', 'immunite', 'impregne-de-mort', 'infravision', 'insensible-a-la-douleur', 'instable', 'intelligent', 'magique',
   'meneur', 'mutation', 'nerveux', 'nuee', 'parasite', 'perturbant', 'protection', 'rage', 'rapide',
   // Rampant (MSRC 45-52) : capability `noRun` (donnée) → `runMultiplier`=0 (budget de Course nul), la Marche
   // reste intacte. Dispatché (capability lue par hasNoRun).

@@ -159,6 +159,7 @@ export const refus = {
   'refus.takenByOther': 'déjà pris par un autre emplacement de ce Niveau de Carrière',
   'refus.darkOnlyOne': 'un seul Domaine sombre autorisé en plus des autres Domaines',
   'refus.darkNeedsNormal': 'un Domaine sombre ne s’apprend qu’en plus d’un autre Domaine',
+  'refus.darkNeedsTeacher': 'un Domaine sombre s’apprend d’un compagnon qui le connaît ou d’un grimoire interdit',
   'refus.domainCap': 'plafond de Domaines magiques atteint ({cap})',
   'refus.prevDomain': 'Domaine précédent ({domain}) pas assez maîtrisé : {augmentations}{known}/{sorts} {sorts:Sort|Sorts}',
   'refus.prevDomain.augmentations': '{advances}/{augmentations} {augmentations:Amélioration|Améliorations} Focalisation, ',

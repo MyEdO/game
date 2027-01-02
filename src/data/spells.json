@@ -29575,7 +29575,7 @@
           "kind": "si",
           "condition": {
             "kind": "casterChaosDomain",
-            "is": "indivisible"
+            "is": "chaos-indivisible"
           },
           "alors": {
             "kind": "effet",

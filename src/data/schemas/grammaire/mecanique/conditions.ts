@@ -282,7 +282,7 @@ export const domaineDuChaosSchema = enumNomme({
   nurgle: 'Nurgle',
   slaanesh: 'Slaanesh',
   tzeentch: 'Tzeentch',
-  indivisible: 'Indivisible',
+  'chaos-indivisible': 'Chaos Indivisible',
 });
 
 /**

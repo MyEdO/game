@@ -32,7 +32,7 @@ export const seuilsDesDomainesSchema = nommerChamps(z.strictObject({ spells: z.n
 /** Ce que coûtent les Sorts qu'un Talent de lanceur ouvre : `offerts` sans PX par instance du Talent, puis `cout`, plus `pas`
  *  à chaque tranche de `tranche` Sorts connus, au plus `plafond` tranches. `domaines` : les seuls Domaines où le Talent
  *  choisit ses Sorts, comptés entre eux ; `unePrise` : chaque Sort payé est une prise de plus ; `corruption` : les Points
- *  que vaut chaque Sort obtenu ; `domaineSombreSeul` : un Domaine sombre s'apprend sans autre Domaine ; `domaineSuivant` :
+ *  que vaut chaque Sort obtenu ; `domaineSombreSeul` : un Domaine sombre s'apprend sans autre Domaine ; `domaineSombreEnseigne` : il y faut un maître ou un livre ; `domaineSuivant` :
  *  ce qu'un nouveau Domaine exige du précédent.
  *  LDB 10 l.623, l.679-685, l.701-705, l.711 ; LDB 46 l.180 ; CRB 021 l.31-35, l.115-121, l.346, l.466, l.744 ; CRB 070 l.159 */
 export const apprentissageDesSortsSchema = z.lazy(() => nommerChamps(z.strictObject({
@@ -45,6 +45,7 @@ export const apprentissageDesSortsSchema = z.lazy(() => nommerChamps(z.strictObj
   unePrise: z.literal(true).optional(),
   corruption: z.number().int().min(1).optional(),
   domaineSombreSeul: z.literal(true).optional(),
+  domaineSombreEnseigne: z.literal(true).optional(),
   domaineSuivant: seuilsDesDomainesSchema.optional(),
 }), {
   offerts: { label: 'Sorts offerts', hint: 'Par instance du Talent' },
@@ -56,6 +57,7 @@ export const apprentissageDesSortsSchema = z.lazy(() => nommerChamps(z.strictObj
   unePrise: { label: 'Un Sort payé est une prise' },
   corruption: { label: 'Corruption par Sort' },
   domaineSombreSeul: { label: 'Domaine sombre sans autre Domaine' },
+  domaineSombreEnseigne: { label: 'Domaine sombre appris d’un maître ou d’un grimoire' },
   domaineSuivant: { label: 'Pour un Domaine de plus' },
 }));
 
