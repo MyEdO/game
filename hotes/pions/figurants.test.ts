@@ -24,6 +24,8 @@ import {
   immobiliser,
   ouIlPare,
   recevoir,
+  regardDe,
+  seRetourne,
   rompre,
   rugir,
   seCamper,
@@ -131,7 +133,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     frapper(chien, cible, [dx, 0], coeur, choc, 0, 1);
     const pointe = (t: number) => {
       a(chien, choc + t);
-      const [, corps, , allure] = peinture.mock.calls.at(-1)!;
+      const [, corps, , allure] = peinture.mock.calls[peinture.mock.calls.length - 1];
       const [x, y] = griffeDeLaBete(corps, allure)!;
       const [u, v] = chien.querySelector('canvas')!.style.translate.split(' ').map(parseFloat);
       return [x + u, y + v];
@@ -362,6 +364,31 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     courir(el, [[400, 2, -60]], 0, 1);
     a(el, horloges[1].duree);
     expect(peint(el)).toEqual(libre);
+  });
+
+  it('recule en garde sur une case, le pied arrière d’abord, et se retourne sur quatre mètres', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const el = poser(apparence('humain', 'humain'), 1), peinture = vi.spyOn(acteur, 'peindreActeur');
+    expect(seRetourne(el, [0, -24], 2)).toBe(0);
+    courir(el, [[400, 2, -24, 12]], 0, 1);
+    const auSol = (ms: number) => {
+      a(el, ms);
+      const [, , place, allure] = peinture.mock.calls[peinture.mock.calls.length - 1];
+      expect(allure.vue).toBe('profil');
+      expect(allure.versLaGauche).toBe(false);
+      return allure.appuis!.map(({ x, leve = 0 }) => [place.x + x - 24 * ms / 400, place.y - leve + 12 * ms / 400]);
+    };
+    const debut = auSol(0), ouvre = auSol(100), pose = auSol(200), suit = auSol(300);
+    const arriere = debut[0][0] < debut[1][0] ? 0 : 1, avant = 1 - arriere;
+    expect(ouvre[avant]).toEqual(debut[avant]);
+    expect(ouvre[arriere][0]).toBeLessThan(debut[arriere][0]);
+    expect(suit[arriere]).toEqual(pose[arriere]);
+    expect(suit[avant][0]).toBeLessThan(pose[avant][0]);
+    expect(seRetourne(el, [0, -64], 2 * Math.SQRT2)).toBe(0);
+    const volte = seRetourne(el, [0, -64], 4);
+    expect(volte).toBeGreaterThan(0);
+    courir(el, [[520, 4, -64]], 400 + volte, 1);
+    expect(regardDe(el)).toBe(-1);
   });
 
   it.each(['orc', 'squelette', 'humain'])('garde la main et le fer en mouvement continu pendant une volte entre deux courses (%s)', (id) => {

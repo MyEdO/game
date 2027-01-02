@@ -280,6 +280,24 @@ function foulee(corps: Corps, { marche, plie = 0, bassin = [0, 0] }: Allure): { 
   const k = adoucie(borne(pas / 0.55)), [x, y] = depart.bassin ?? [0, 0];
   return { appuis: [lance(0), lance(1)], bassin: [entre(x, bassin[0], k), entre(y, descend, k)] };
 }
+/** Le pied arrière ouvre le pas, l'autre suit. Les appuis se prennent dans le repère du sol projeté. */
+export function chasseEnArriere(corps: Corps, allure: Allure, depart: Allure, arrivee: Allure, [dx, dy]: Point, u: number, x0: number, x: number): void {
+  const de = appuisDe(corps, depart)!, a = appuisDe(corps, arrivee)!, arriere = de[0].x < de[1].x ? 0 : 1;
+  const sens = allure.versLaGauche ? -1 : 1, H = -corps.hanche, pas = Math.ceil(Math.hypot(dx, dy) / pasDe(corps, 0));
+  const phase = u * pas, n = Math.floor(phase);
+  const pied = (i: 0 | 1): Appui => {
+    const vol = borne(2 * (phase - n) - (i === arriere ? 0 : 1)), k = (n + adoucie(vol)) / pas;
+    return {
+      x: entre(de[i].x + sens * x0, a[i].x, k) + sens * ((k - u) * dx - x),
+      leve: entre(de[i].leve ?? 0, a[i].leve ?? 0, k) + (u - k) * dy + 0.1 * H * Math.sin(Math.PI * vol),
+      angle: entre(de[i].angle ?? 0, a[i].angle ?? 0, k),
+    };
+  };
+  allure.appuis = [pied(0), pied(1)];
+  const [bx, by] = allure.bassin!;
+  allure.bassin = [bx, by + 0.12 * H * Math.sin(Math.PI * u)];
+}
+
 /** Un angle en tours, de 0 à 1. */
 const tours = (a: number): number => { const t = a / (2 * Math.PI); return t - Math.floor(t); };
 /** Où sont les pieds et le bassin de `corps` vu de profil : à ses appuis, ou là où sa marche les mène. */

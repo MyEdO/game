@@ -559,7 +559,7 @@ function suivreLeChemin(e: DuDeplacement, t0: number, depuisLeDepart: boolean) {
     for (const q of figuresDuCalque(calque).values()) poserAuPlan(sol, q);
   };
   if (depuisLeDepart) { aller(e.cases[0], 0); void el.offsetWidth; }
-  const pieds = e.cases.map((c) => placeDuPion(sol, c.x, c.y, large, c.z ?? 0)), volte = deLuiMeme(e) && e.allure !== 'charge' ? seRetourne(el, pieds.map(({ px }) => px)) : 0;
+  const pieds = e.cases.map((c) => placeDuPion(sol, c.x, c.y, large, c.z ?? 0)), volte = deLuiMeme(e) && e.allure !== 'charge' ? seRetourne(el, pieds.map(({ px }) => px), metresDuChemin(e)) : 0;
   const elan = elanDe(e, JOUES), duree = dureeDeLaMarche(e, JOUES) - volte, metres = metresDuChemin(e) || 1, debut = performance.now();
   if (elan) plusTard(t0, () => { const duo = duDepart(el); if (!duo) montrerLImpact([piedDe(el)]); else if (enCours!.impact && !tousEnVue(duo, MARGE_D_UN_GROUPE)) amenerEnVue(duo, true, true); }); t0 += elan + volte;
   /** L'instant où il a couru `m` mètres : une charge part de l'arrêt et accélère. */

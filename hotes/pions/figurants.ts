@@ -46,7 +46,19 @@ import { aUneGueule, allureDeLaBete, estQuadrupede, griffeDeLaBete, poseDeLaBete
 import type { Corps } from '../kit/animation/corps';
 import { aUneHampe, aUneTeteLourde, estVoute, gardeDe, poidsDe, tenueDe, type Situation } from '../kit/animation/gardes';
 import { enMarche, porter } from '../kit/animation/gestes';
-import { appuisDe, bassinPose, course, hauteurDuCorps, pasDe, pasDeLaBete, vuA, type Allure, type Main, type Mimique } from '../kit/animation/pose';
+import {
+  appuisDe,
+  bassinPose,
+  chasseEnArriere,
+  course,
+  hauteurDuCorps,
+  pasDe,
+  pasDeLaBete,
+  vuA,
+  type Allure,
+  type Main,
+  type Mimique,
+} from '../kit/animation/pose';
 import { jouer, peindreLeSillage, POSTURES, saisir, type Posture, type Temps } from '../kit/animation/postures';
 import { suivre, trajet } from '../kit/animation/temps';
 import { apresLeTir, AVANT_LE_TIR_MS, enMainAuTir, pointerLeCanon, tir, viser, type NomDeTir } from '../kit/animation/tirs';
@@ -68,7 +80,7 @@ export function corpsAJouer(apparence: ApparenceDePion): Corps | null {
 
 type Sens = -1 | 1;
 /** Une course : ses instants, la longueur courue à chacun, aux unités de la figurine, et si c'est une charge. */
-interface Course { de: number; a: number; charge: boolean; origine: { x: number; allure: Allure } | null; etapes: readonly (readonly [ms: number, chemin: number])[] }
+interface Course { de: number; a: number; charge: boolean; recul: Point | null; origine: { x: number; allure: Allure } | null; etapes: readonly (readonly [ms: number, chemin: number])[] }
 /** Un corps d'aplomb sur ses deux pieds : sa place, et l'avancée de chacun. */
 interface Appuis { x: number; fond: number; pres: number }
 /** Sa situation, sa peur à part (`emoi`). */
@@ -484,7 +496,7 @@ function jouerLeGeste(f: Figurant, ms: number, deProfil: boolean): ReturnType<ty
   const vitesse = trajetDuTour ? course(corps, { chemin: 0, ampleur: 1, vitesse: allureDuPas(trajetDuTour) }) : 0;
   const duree = reprise ? Math.max(precedente ? volte - precedente.a : 0, reprise.de - volte, VOLTE_MS * 0.8) : VOLTE_MS * (0.7 - 0.2 * vitesse);
   const elan = court ?? reprise;
-  if (elan) {
+  if (elan && !elan.recul) {
     const { marche } = trajet(ms, elan.etapes, 1), versLaGauche = (ms >= volte ? apres : avant) < 0;
     const origine = elan.origine!;
     const k = adoucie(fenetre(ms, elan.de, Math.min(elan.a, elan.de + ELAN_MS))), x = origine.x * (1 - k);
@@ -538,6 +550,12 @@ function jouerLeGeste(f: Figurant, ms: number, deProfil: boolean): ReturnType<ty
     plusBas: -f.prise[0] * adoucie(fenetre(ms, f.prise[2], f.prise[1] - 160)) * (1 - adoucie(fenetre(ms, f.prise[1] + 60, f.prise[1] + 340))), aDeux: f.deux && !f.couche ? 1 : f.deux ? 1 - borne(f.tombe === null ? 1 : fenetre(ms, f.tombe, f.tombe + 200)) : 0,
   });
   const place = { x: PIED[0] + x, y: PIED[1] as number, echelle: 1 as const };
+  if (court?.recul) {
+    const { marche } = trajet(ms, court.etapes, 1), u = marche.chemin / court.etapes[1][1], origine = court.origine!;
+    const fin = jouer(corps, court.a, jeu, { echelle: 1, versLaGauche: allure.versLaGauche, objet: 'arme', aDeux: f.deux ? 1 : 0, traineDe: false });
+    chasseEnArriere(corps, allure, origine.allure, fin.allure, court.recul, u, origine.x, x);
+    return { place, allure };
+  }
   if (f.fenteAuSol && f.porte !== null) {
     const t = ms - f.porte;
     const pas = adoucie(fenetre(t, -210, -15)) * (1 - adoucie(fenetre(t, AU_FER_MS, 340)));
@@ -1098,22 +1116,25 @@ const FOULEE_PAR_METRE = 32;
 export const ELAN_DE_CHARGE_MS = 380;
 /** Ce que tient son élan, l'arme levée, qui charge tant que son coup n'est pas parti. */
 const ATTEND_SON_COUP_MS = 260;
+const reculeEnGarde = (f: Figurant, segments: number, metres: number, dx: number) =>
+  segments === 1 && metres > 0 && metres <= 2 * Math.SQRT2 && dx * tourneVers(f) < -1 && f.arme && !!f.corps.deCote?.jambes && !!f.corps.bras && !f.couche && f.tombe === null;
 /** Le temps que prend le pion `el` pour se retourner avant de partir par les abscisses `xs`, quand elles le mènent d'abord dans son dos. */
-export function seRetourne(el: HTMLElement, xs: readonly number[]): number {
+export function seRetourne(el: HTMLElement, xs: readonly number[], metres: number): number {
   const f = figurants.get(el), dx = xs.slice(1).map((x, i) => x - xs[i]).find((d) => Math.abs(d) > 1);
   if (f?.couche && f.corps.bras) return S_ASSOIT_MS;
-  return f && dx !== undefined && Math.sign(dx) !== tourneVers(f) ? SE_RETOURNE_MS : 0;
+  return f && dx !== undefined && Math.sign(dx) !== tourneVers(f) && !reculeEnGarde(f, xs.length - 1, metres, dx) ? SE_RETOURNE_MS : 0;
 }
 /** Le pion `el` court le long de `pas`, ou s'y traîne s'il gît, la durée de chacun, ses mètres et leur déplacement projeté, à partir de `t0` ; qui charge se ramasse d'abord (`ELAN_DE_CHARGE_MS`). */
 export function courir(el: HTMLElement, pas: readonly (readonly [ms: number, metres: number, dx: number, dy?: number])[], t0: number, vitesse: number, charge = false): void {
   const f = figurants.get(el);
   if (!f || !pas.length || mouvementReduit()) return;
   const duree = pas.reduce((d, [ms]) => d + ms, 0), de = depart(f, t0 + duree + 300 + (charge ? ATTEND_SON_COUP_MS : 0), vitesse) + t0, etapes: [number, number][] = [[de, 0]];
+  const echelle = Number(el.style.getPropertyValue('--s')) || 1;
   if (f.couche) {
     const traine = Math.max(0, de - S_ASSOIT_MS), dx = pas.reduce((x, [, , d]) => x + d, 0);
     finirDeTomber(f, traine);
     if (Math.abs(dx) > 1) tourner(f, dx < 0 ? 1 : -1, traine + S_ASSOIT_MS / 2);
-    const cycle = seTraine(duree), echelle = Number(el.style.getPropertyValue('--s')) || 1;
+    const cycle = seTraine(duree);
     const sol = (instant: number): Point => {
       let x = 0, y = 0, debut = de;
       for (const [ms, , ex, ey = 0] of pas) {
@@ -1146,11 +1167,13 @@ export function courir(el: HTMLElement, pas: readonly (readonly [ms: number, met
   }
   /** Au moins trois images par appui à 20 images/s, même en accélérant entre deux cases. */
   const avanceParMs = f.corps.bras ? Infinity : pasDeLaBete(f.corps) / (150 * vitesse);
+  const [, distance, x, y = 0] = pas[0];
+  const recul: Point | null = !charge && reculeEnGarde(f, pas.length, distance, x) ? [x / echelle, y / echelle] : null;
   let droit = true;
   for (const [ms, metres, dx] of pas) {
     const [t, chemin] = etapes[etapes.length - 1];
     /** Il part tourné du côté où son chemin le mène d'abord. */
-    if (Math.abs(dx) > 1) { const part = droit && charge ? Math.max(0, de - ELAN_DE_CHARGE_MS) : de; tourner(f, dx < 0 ? -1 : 1, droit ? (charge ? part + 2 * VOLTE_MS : Math.max(VOLTE_MS, de - SE_RETOURNE_MS / 3)) : Math.max(t, de + VOLTE_MS)); droit = false; }
+    if (!recul && Math.abs(dx) > 1) { const part = droit && charge ? Math.max(0, de - ELAN_DE_CHARGE_MS) : de; tourner(f, dx < 0 ? -1 : 1, droit ? (charge ? part + 2 * VOLTE_MS : Math.max(VOLTE_MS, de - SE_RETOURNE_MS / 3)) : Math.max(t, de + VOLTE_MS)); droit = false; }
     etapes.push([t + ms, chemin + Math.min(metres * FOULEE_PAR_METRE, ms * avanceParMs)]);
   }
   const avant = f.jeu.filter(([t]) => t < de);
@@ -1158,7 +1181,7 @@ export function courir(el: HTMLElement, pas: readonly (readonly [ms: number, met
   const prend: Temps[] = charge ? [[Math.max(0, de - ELAN_DE_CHARGE_MS), 0, 'garde'], [Math.max(1, de - 130), 0, ...ramasse], [Math.max(2, de), 0, ...ramasse]] : [], fini = avant.length ? avant[avant.length - 1][0] : -1;
   if (charge) f.jeu = [...avant, ...prend.filter(([t]) => t > fini)];
   const pose = f.corps.bras ? enScene(f, de, true) : null, origine = pose && { x: pose.place.x - PIED[0], allure: pose.allure };
-  const course = { de, a: de + duree, etapes, charge, origine };
+  const course = { de, a: de + duree, etapes, charge, origine, recul };
   f.courses.push(course);
   const precedente = f.courses[f.courses.length - 2];
   if (origine && precedente && de - precedente.a <= SE_RETOURNE_MS && f.voltes.some(([t]) => t >= precedente.a && t <= de)) {
@@ -1167,6 +1190,6 @@ export function courir(el: HTMLElement, pas: readonly (readonly [ms: number, met
   }
   if (!charge) f.jeu = [...avant, [de, origine?.x ?? 0, 'garde', 'doux', origine ? saisir(f.corps, origine.allure) : undefined]];
   if (f.contact) f.contact = [f.contact[0], course.de + 1];
-  const arrivee = origine ? saisir(f.corps, enScene(f, course.a - 1, true).allure) : undefined;
+  const arrivee = origine && !recul ? saisir(f.corps, enScene(f, course.a - 1, true).allure) : undefined;
   f.jeu = [...f.jeu, [course.a, 0, 'garde', 'doux', arrivee], ...(charge ? [[course.a + ATTEND_SON_COUP_MS, 0, 'garde', 'doux', arrivee] as Temps] : []), [course.a + (charge ? ATTEND_SON_COUP_MS : 0) + 280, 0, 'garde']];
 }
