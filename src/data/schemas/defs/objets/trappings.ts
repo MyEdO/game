@@ -1,3 +1,4 @@
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 import { metaDesChamps, nommerChamps, nommerNoeud } from '../../grammaire/meta';
 /**
  * Schéma de `trappings.json` — vocabulaire UNIFIÉ des objets (armes/armures/munitions/possessions/
@@ -425,6 +426,8 @@ const doc = document(
     artefact: ref('artefact').optional(),
     /** Le Domaine dont l'objet tire son énergie (`contrecoup.etranger`). TT 11 l.114-120 */
     energie: ref('domain').optional(),
+    /** Ce que subit qui échoue à l'étudier, en plus de l'énergie étrangère (`subirLEnergieEtudiee`). VDM 56 l.40 */
+    etudeManquee: opsExecutees().optional(),
     /** HEPG 45 l.169 */
     ingredientDArtefact: z.number().int().positive().optional(),
     /** LDB 63 l.93-101 ; #4208 */
@@ -586,6 +589,7 @@ const doc = document(
     },
     energie: { label: 'Domaine de son énergie', hint: 'Ce que risque qui la manie sans être des siens' },
     artefact: { label: 'Genre d’artefact magique', inverseCodex: true, hint: 'Présent : l’objet est magique de naissance, de ce genre' },
+    etudeManquee: { label: 'Étude manquée', hint: 'Ce que subit qui échoue à tester l’objet magique' },
     ingredientDArtefact: { label: 'Ingrédient d’artefact', hint: 'Les crans dont une unité allège le Savoir (Magie) d’une séance d’artefact' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
     horsCommerce: { label: 'Jamais en vente', hint: 'Ni en stock, ni sur commande : seul le stock garanti d’un marchand le tient. Son artisanat suit sa Disponibilité' },

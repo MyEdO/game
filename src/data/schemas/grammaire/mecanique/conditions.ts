@@ -1,3 +1,4 @@
+import { refuserLaRangeeInconnue } from './rangees';
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { libelleDeValeur, nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
@@ -49,7 +50,6 @@ import {
   tenantDesigneSchema,
   marqueLueSchema,
   refuserLaMarqueInconnue,
-  refuserLaRangeeInconnue,
   ciblePsyExecutee,
   etatDuRivalSchema,
   rangeeDeMethodeSchema,

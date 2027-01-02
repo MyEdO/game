@@ -465,6 +465,16 @@
           "page": 53,
           "note": "TOS 17 l.107"
         }
+      },
+      {
+        "id": "dragon",
+        "label": "Dragon",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 121,
+          "note": "VDM 56 l.56"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -4877,6 +4887,26 @@
           "note": "MSR 66 l.65"
         },
         "pool": false
+      },
+      {
+        "id": "arabie",
+        "label": "Arabie",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 61,
+          "note": "VDM 26 l.42"
+        },
+        "pool": false
+      },
+      {
+        "id": "nuln",
+        "label": "Nuln",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 121,
+          "note": "VDM 56 l.56"
+        },
+        "pool": false
       }
     ],
     "groupesDeSpecs": [
@@ -4898,6 +4928,7 @@
         ],
         "membres": [
           "altdorf",
+          "arabie",
           "bylorak",
           "cote-des-vampires",
           "drakenhof",
@@ -4911,6 +4942,7 @@
           "nehekhara",
           "nordland",
           "norsca",
+          "nuln",
           "ostermark",
           "ostland",
           "principautes-frontalieres",
@@ -5368,6 +5400,16 @@
           "page": 136,
           "note": "EDO 75 l.437"
         }
+      },
+      {
+        "id": "chambre-noire",
+        "label": "Chambre noire",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 109,
+          "note": "VDM 50 l.50"
+        },
+        "pool": false
       }
     ],
     "groupesDeSpecs": [

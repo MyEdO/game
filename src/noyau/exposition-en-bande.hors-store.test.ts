@@ -13,13 +13,12 @@ import { corruptionsDues } from './corruptionDue.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const HUIT_JOURS = 11520;
-/** `n` héros à `fortune` Points de Chance qui portent chacun de la malepierre brute depuis le même instant, huit jours passés. */
+/** `n` héros à `fortune` Points de Chance qui prennent chacun de la malepierre brute au même instant, une minute passée. LDB 19 l.37 */
 function porteurs(n: number, fortune = 0) {
   banc.setState({ battle: null, pendingCascade: null, party: Array.from({ length: n }, (_, i) => combattantDeTest({
     id: `h${i}`, camp: 'groupe', fortune, items: [{ ...objetDeTest('malepierre-brute'), uid: `eclat-${i}` }],
   })) });
-  banc.getState().avancerLHorloge(HUIT_JOURS);
+  banc.getState().avancerLHorloge(1);
 }
 const etape = () => banc.getState().pendingCascade?.participants[0];
 

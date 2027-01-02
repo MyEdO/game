@@ -1,6 +1,6 @@
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { energieDe } from '../../engine/energieEtrangere';
 import { entreeDeFait, faitDeConnaissance, quiSApprennent } from '../../engine/faits';
@@ -29,6 +29,7 @@ import type { Get, Set } from '../flowTypes';
 import type { SoupconDObjet } from '../pendings/cloture';
 import { objetsAEtudier } from '../verdictsDInterlude/artefact';
 import type { CiblesChoisies } from '../verdictsDInterlude/cibles';
+import { jouerDesOps } from '../effets/ops';
 import { accueilDuMonde } from '../sequenceOuverte';
 import { ouvrirAuSlotLibre } from '../piloteDeCascade';
 import { pushDie } from '../etapesSansTest';
@@ -90,9 +91,15 @@ export function seMeprendre(get: Get, set: Set, h: Combatant, etude: SoupconDObj
   return [entreeDeFait(h, faitDeConnaissance(h, objetTenu(item), { issue: 'meprise', valeur: 0, ...(premier ? { soupcons: [premier, ...autres] } : {}) }), activite ? { entite: activite } : undefined)];
 }
 
-/** `h` subit l'énergie étrangère de l'objet et du Sort qu'il étudiait. TT 11 l.114-120 */
+/** `h` subit l'énergie étrangère de l'objet et du Sort qu'il étudiait, et ce que cet objet inflige à qui l'étudie en vain (`etudeManquee`).
+ *  TT 11 l.114-120 ; VDM 56 l.40 */
 export function subirLEnergieEtudiee(get: Get, set: Set, h: Combatant, { itemUid, spellId }: Pick<CiblesChoisies, 'itemUid' | 'spellId'>): EntreeDuJournal[] {
   const cat = get().catalogue;
   const appris = spellId === undefined ? undefined : learnableSpells(h, cat).find((x) => cleDuSortAApprendre(x) === spellId);
-  return subirLEnergieEtrangere(get, set, h, [itemUid === undefined ? undefined : energieDe(objetEtudie(get(), h, itemUid), cat), appris?.domaine ?? appris?.spell.domain?.id]);
+  const objet = itemUid === undefined ? undefined : objetEtudie(get(), h, itemUid);
+  const fiche = objet && entreeDe('trappings', objet.trappingId, cat);
+  return [
+    ...subirLEnergieEtrangere(get, set, h, [objet && energieDe(objet, cat), appris?.domaine ?? appris?.spell.domain?.id]),
+    ...(fiche?.etudeManquee ? jouerDesOps(get, set, h, fiche.etudeManquee, { idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime, source: { kind: 'objet', id: fiche.id }, catalogue: cat }) : []),
+  ];
 }

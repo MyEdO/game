@@ -201,7 +201,6 @@
     "id": "4e/intrigue#suivre-la-reputation-tracking-reputation",
     "type": "raw.manifest",
     "label": "Suivre la réputation (Tracking Reputation)",
-    "ticket": "#7489",
-    "bloque": "Option de campagne, sans Test ni valeur (SWC 07 l.133-149) : la réputation positive est hors du plan. La mauvaise réputation d’un intrigant démasqué est l’effet durable `reputation-entachee` (HEPG 52 l.13)."
+    "bloque": "Option de campagne, sans Test ni valeur (SWC 07 l.133-149), aucune règle à implémenter. La mauvaise réputation d’un intrigant démasqué est l’effet durable `reputation-entachee` (HEPG 52 l.13)."
   }
 ]

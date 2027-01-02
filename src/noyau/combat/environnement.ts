@@ -33,7 +33,7 @@ import { REACH_IDS } from '../../engine/items/arme';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import { lignesDeLaVisee } from './tirIndirect';
 import { isOutOfAction } from '../../engine/poseDesEtats';
-import { hasCondition } from '../../engine/conditions';
+import { estMenage, hasCondition } from '../../engine/conditions';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -174,7 +174,7 @@ export function attackEnv(
   const s = get();
   const scene = s.scene!;
   const cat = catalogueDu(s);
-  if (tempsSuspendu(target)) return { env: [], blocked: 'cibleInattaquable' };
+  if (tempsSuspendu(target) || (weapon.type === 'distance' && estMenage(target, attacker, cat))) return { env: [], blocked: 'cibleInattaquable' };
   if (!apercoit(attacker, target, cat, 'adversaire')) return { env: [], blocked: 'ligneDeVue' };
   // Environnement composé sur le combat où l'attaquant est DÉJÀ à sa case d'attaque (Charge/rejoindre) ; hors
   // bataille (série d'attaques subies, `serieSubie`), aucune file de combat.

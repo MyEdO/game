@@ -1,4 +1,5 @@
 /** Les ops de l’Activité, de la route, de l’entreprise et du navire. */
+import { refuserLaRangeeInconnue } from './rangees';
 import { opJaugeDe } from './opJauge';
 import { DECLARATIONS_DE_LA_DETTE } from './opsDeLaDette';
 import { testANommer } from './testNeuf';
@@ -35,7 +36,6 @@ import {
   gesteDeRivaliteSchema,
   refuserSansQuota,
   sourceNommeeSchema,
-  refuserLaRangeeInconnue,
   refuserLeCritiqueDeCoqueInconnu,
   nomDOpCargaison,
   nomDOpEquipage,

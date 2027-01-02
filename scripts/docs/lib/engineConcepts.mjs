@@ -30,6 +30,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/objetPossede.ts', "L’objet possédé, son enchantement et l’arme qu’il porte"],
   ['src/engine/etatsNommes.ts', 'Les États que le moteur nomme par leur id'],
   ['src/engine/attaqueSansOpposition.ts', 'Combat : attaque sans opposition, défense passive'],
+  ['src/engine/marquesArcaniques.ts', 'Les Marques arcaniques gardées à vie'],
   ['src/engine/pionsDEtat.ts', "Les pions d’un État : lecture, gravité et réactions"],
   ['src/engine/porteeDUnTest.ts', "Un Test sous les États : portée, modificateurs et canaux"],
   ['src/engine/poseDesEtats.ts', "Poser et retirer un État : pions, sources, durées"],

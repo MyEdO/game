@@ -11,6 +11,7 @@ import { listeDeDotations, possessionDeCreatureSchema, specialisationDeDressageS
 import { ref, refOuSpec, refs, type PorteeLocale, type RefDesignee } from '../grammaire/ref';
 import { cell2Schema } from '../grammaire/valeurs/plan';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
+import { META_DES_MARQUES, marquesPorteesSchema } from '../grammaire/mecanique/rangees';
 import { listeCle } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { profilChiffreSchema, sizeCategorySchema, valeurDeProfilSchema } from '../grammaire/valeurs/profil';
@@ -101,7 +102,8 @@ export const customStatblockSchema = nommerChamps(z.strictObject({
   followsCharacterRules: z.boolean().optional(),
   /** LDB 77 l.83 ; `isNamed` (`catalogue/porteurs.ts`). MyEdO/game#7378 */
   named: z.boolean().optional(),
-}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, char: { label: "caractéristiques" }, traits: { label: "Traits" }, size: { label: "Taille"  }, groupes: { label: "groupes" , texte: { regime: "technique"} }, spells: { label: "sorts" , texte: { regime: "technique"} }, skills: { label: "Compétences" }, talents: { label: "Talents" }, trappings: { label: "Possessions" }, inert: { label: "inerte" }, specialisationDeDressage: { label: "Spécialisation du dresseur", texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, followsCharacterRules: { label: "règles de personnage" }, named: { label: "Individu nommé", hint: "Source unique de la nommé-ité (vs créature générique) — éditable au Codex" } });
+  marques: marquesPorteesSchema.optional(),
+}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, char: { label: "caractéristiques" }, traits: { label: "Traits" }, size: { label: "Taille"  }, groupes: { label: "groupes" , texte: { regime: "technique"} }, spells: { label: "sorts" , texte: { regime: "technique"} }, skills: { label: "Compétences" }, talents: { label: "Talents" }, trappings: { label: "Possessions" }, inert: { label: "inerte" }, specialisationDeDressage: { label: "Spécialisation du dresseur", texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, followsCharacterRules: { label: "règles de personnage" }, named: { label: "Individu nommé", hint: "Source unique de la nommé-ité (vs créature générique) — éditable au Codex" }, marques: META_DES_MARQUES });
 
 /** Un jeu de taverne offert, par un joueur de la scène (`NADJ 14 l.82`, `SceneEntity.tavernGame`) ou par l'Effet
  *  `openTavernGames` : `id` du jeu de `tavernGames.json`, mise de DÉPART en sous,

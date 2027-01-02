@@ -387,6 +387,7 @@ const MESURES_CALCULEES: { readonly [K in NomDOpAvec<{ readonly mesure: 'calcule
   arrowWard: (_op, m) => m.rounds * m.coup(m.adverse, m.sujet, 'distance'),
   parerLesTirs: (_op, m) => m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet, 'distance'),
   domeWard: (op, m) => m.rounds * ((11 - m.attendu(op.trait.value ?? 0)) / 10) * Math.max(m.coup(m.adverse, m.sujet, 'distance'), magie(m, m.adverse, 1)),
+  coupsMenages: (op, m) => (viseUnDesGroupes(m.adverse, op.groupes, m.cat) ? m.rounds * m.coup(m.adverse, m.sujet, 'distance') : 0),
   inattaquable: (op, m) => (!op.groupes || viseUnDesGroupes(m.adverse, op.groupes, m.cat) ? m.rounds * m.coup(m.adverse, m.sujet) : 0),
   attackWardFM: (op, m) => m.rounds * (1 - m.reussite({ characteristic: 'force-mentale' }, m.adverse, op.difficulty)) * m.coup(m.adverse, m.sujet),
   castWard: (op, m) => m.rounds * magie(m, m.adverse, Math.abs(op.mod) / 100),

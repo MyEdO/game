@@ -2,7 +2,7 @@
 
 Ticket: #5364, #5934
 
-> Artefact DATÉ 2026-12-04 — sortie de l'inventaire par TYPE d'entité de `docs/ajouter-un-livre-source.md` § 5 (patron `docs/plans/2026-07-22-vdm-inventaire-entites.md`), un agent par livre, réconcilié contre `src/data/` et `projets/` à la tête `35952b6499`. Sert de base aux variantes de #5934 ; se supprime quand #5934 est soldé.
+> Artefact DATÉ 2026-12-04 — sortie de l'inventaire par TYPE d'entité de `docs/ajouter-un-livre-source.md` § 5, un agent par livre, réconcilié contre `src/data/` et `projets/` à la tête `35952b6499`. Sert de base aux variantes de #5934 ; se supprime quand #5934 est soldé.
 
 ## Réconciliation (décisions)
 

@@ -29,6 +29,7 @@ import { affinerAvecCatalogues, type LecturesDuRaffinement } from '../../grammai
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { cleDuTrait } from '../../../../engine/statEntry';
+import { META_DES_MARQUES, marquesPorteesSchema } from '../../grammaire/mecanique/rangees';
 import { provenanceDeValeurSchema } from '../../grammaire/route';
 import { rareteDeLaCreature } from '../../catalogue/porteurs';
 import { documentsDe, coeurDeLEntree, regleActive, type EntreeDuDataset } from '../../catalogue/catalogue';
@@ -175,6 +176,7 @@ const champs = {
     competenceDuCavalier: refOuSpec('skill').optional(),
     /** Les Groupes qu'elle attaque de préférence (`estSaProie`, `engine/psychology.ts`). LSS 55 l.45 */
     proies: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
+    marques: marquesPorteesSchema.optional(),
     /** AA 70 l.21 */
     dompteurSeul: z.literal(true).optional(),
     specialisationDeDressage: specialisationDeDressageSchema.optional(),
@@ -281,6 +283,7 @@ const doc = document(
       hint: 'Monture belliqueuse : elle n’accepte qu’un cavalier qui possède cette Compétence',
     },
     proies: { label: 'Proies préférées', hint: 'Livrée à elle-même, elle s’en prend d’abord à ces Groupes ; vide, elle ne préfère personne' },
+    marques: META_DES_MARQUES,
     dompteurSeul: { label: 'N’accepte que son dompteur', hint: 'Léguée, elle refuse en selle son nouveau maître' },
   },
   {

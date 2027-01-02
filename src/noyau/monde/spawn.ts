@@ -2,6 +2,10 @@
  * Construction de Combattants depuis le bestiaire (réf.) ou un statblock
  * personnalisé d'une scène. Sert au combat tactique.
  */
+import { fabriqueLocale } from '../../engine/fabriqueDId';
+import { marqueDe, memoriserLaMarque } from '../../engine/marquesArcaniques';
+import { applyOps } from '../../engine/ops';
+import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { positionPosee, serreEn } from './poseDuCorps';
 import { reachTiles } from '../../engine/engagement';
 import { distanceEntre } from '../../engine/grid';
@@ -259,6 +263,18 @@ function attacherMutationsDeSpawn(c: Combatant, traits: TraitList | undefined, d
   porterLesMutations(c, spawnMutations(traits, flux, cat), flux, cat);
 }
 
+/** `c` porte les Marques arcaniques `ids` de son profil, gagnées de longue date : les États qu'en donne l'apparition sont passés.
+ *  VDM 10 l.239 */
+function porterLesMarques(c: Combatant, ids: readonly string[], cat: Catalogue): void {
+  const idNeuf = fabriqueLocale(`marques:${c.id}`);
+  for (const id of ids) {
+    const { table, rangee } = garanti(rangeesNommees(cat).find((r) => r.rangee.id === id), id, 'rangée de Marque');
+    const marque = marqueDe(rangee, table.id);
+    memoriserLaMarque(c, marque);
+    applyOps(c, rangee.ops.filter((o) => o.op !== 'condition'), { ...marque, idNeuf, auteurId: null, now: 0, catalogue: cat });
+  }
+}
+
 /** Les mutations que l'auteur choisit au personnage `c` (`SceneEntity.mutations`), attachées après celles de son profil
  *  par `porterLesMutations`. #5704 */
 function porterLesMutationsChoisies(c: Combatant, ids: readonly string[], des: SourceDeDes, cat: Catalogue): void {
@@ -418,6 +434,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
   const ne: Combatant = { ...sansBlessures, wounds: blessuresPosees(imprime, livre, undefined, cat) };
   const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne, cat) };
   attacherMutationsDeSpawn(combattant, traits, des, cat);
+  porterLesMarques(combattant, creature.marques ?? [], cat);
   appliquerAcquisitions(combattant, cat); // Béni : LDB 10 l.109
   return combattant;
 }
@@ -451,6 +468,7 @@ export function statblockDeLaCreature(c: CreatureData, id: string, des: SourceDe
     ...(groupes.length ? { groupes } : {}),
     ...(c.followsCharacterRules ? { followsCharacterRules: true } : {}),
     ...(isNamed(c) ? { named: true } : {}),
+    ...(c.marques ? { marques: c.marques } : {}),
   };
 }
 
@@ -525,6 +543,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   const ne: Combatant = { ...sansBlessures, wounds: blessuresPosees(imprime, livre, undefined, cat) };
   const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne, cat) };
   attacherMutationsDeSpawn(combattant, traits, des, cat);
+  porterLesMarques(combattant, sb.marques ?? [], cat);
   appliquerAcquisitions(combattant, cat); // Béni : LDB 10 l.109
   return combattant;
 }

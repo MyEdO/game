@@ -476,6 +476,11 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
     sansEsprit: { label: 'sauf qui a une Intelligence' }, saufRiposte: { label: 'sauf qui le porteur attaque', hint: 'Dans le Round' },
     siAutreCible: { label: 'tant qu’une autre cible est aussi proche' },
   }),
+  /** `coupsMenages` — passif : qui est des `groupes` ne vise le porteur d'aucun tir ni Projectile magique, et retient ses coups contre lui
+   *  (`estMenage`, `engine/conditions.ts`). VDM 95 l.95 */
+  coupsMenages: nommerChamps(z.strictObject({ op: z.literal('coupsMenages'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }) }), {
+    op: { label: 'opération' }, groupes: { label: 'Groupes qui le ménagent', texte: { regime: 'technique' }, neuve: [''] },
+  }),
   /** `ignorerLesRegles` — passif : les lignes des `regles` chiffrées ne s'appliquent pas au porteur (`reglesIgnorees`). ADE3 87 l.15 */
   ignorerLesRegles: nommerChamps(z.strictObject({ op: z.literal('ignorerLesRegles'), regles: refs('regle', { min: 1 }) }), { op: { label: 'opération' }, regles: { label: 'règles ignorées', texte: { regime: 'technique' }, neuve: [''] } }),
   /** `taireLesMaux` — ce que les `maux` de la cible émettent ne joue pas le temps de l'effet (`suspendSource`, sans id : toute la catégorie).

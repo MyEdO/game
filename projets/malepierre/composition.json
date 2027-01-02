@@ -1254,7 +1254,31 @@
        40
       ]
      }
-    }
+    },
+    "effects": [
+     {
+      "trigger": "onHorloge",
+      "tousLes": {
+       "minutes": 11520
+      },
+      "on": "soi",
+      "memeRange": true,
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+         {
+          "op": "corruptionExposure",
+          "niveau": "majeure",
+          "nature": "physique"
+         }
+        ]
+       }
+      }
+     }
+    ]
    },
    "malepierre-raffinee": {
     "icon": "objet/cristal",
@@ -1273,7 +1297,31 @@
        40
       ]
      }
-    }
+    },
+    "effects": [
+     {
+      "trigger": "onHorloge",
+      "tousLes": {
+       "minutes": 11520
+      },
+      "on": "soi",
+      "memeRange": true,
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+         {
+          "op": "corruptionExposure",
+          "niveau": "moderee",
+          "nature": "physique"
+         }
+        ]
+       }
+      }
+     }
+    ]
    },
    "joyau": {
     "icon": "objet/joyau"

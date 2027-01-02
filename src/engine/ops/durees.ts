@@ -45,7 +45,7 @@ import { ciblesTombees, cleDeDe, desDeclaresDe, desDuTirage, sousVueDesDes } fro
 import { entreeDeDonnee } from '../journal';
 import { nomDe } from '../nom';
 import { competencesDeLaForme, formeDeLaMetamorphose, polymorphOps } from '../polymorph';
-import { applyActiveEffect } from '../effetsActifs';
+import { applyActiveEffect, leverLaPosePrecedente } from '../effetsActifs';
 import { traitsPsyAuChoix } from '../psych/opsPsy';
 import { exemplaireSansEffet, leverDeLExemplaire } from '../items/don';
 import { itemCapability } from '../capabilities';
@@ -68,8 +68,9 @@ import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles'
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { rendreLesRetenus } from '../items/saisie';
 import { contreLIncantation } from '../contreLIncantation';
+import { marqueDe, memoriserLaMarque } from '../marquesArcaniques';
 
-type OpDePassifPorte = OpDe<'sansDefense' | 'conditionWard' | 'assiseFerme' | 'localisationAbsente' | 'severiteSubie' | 'mitigateIncoming' | 'paliersDeCharge' | 'deuxJets' | 'offTerrainMod' | 'psychDevient' | 'gainMultiplie' | 'visionNocturne' | 'bonusMod' | 'grantCareerTalent' | 'fuiteSansRiposte' | 'retraitDiffere' | 'reserveFermee' | 'etatTenace' | 'reserveDeChance' | 'relanceImposee' | 'restriction' | 'tourImpose' | 'detourneDeLAuteur' | 'inattaquable' | 'ignorerLesRegles' | 'drDeFocalisationDouble' | 'relanceTenue' | 'fouleComptee' | 'avantageCompte' | 'jaugeSurete' | 'incomingAttackMod' | 'incomingTestMod' | 'sequelleRefusee' | 'coupsDetournes' | 'caracteristiqueNulle'>;
+type OpDePassifPorte = OpDe<'coupsMenages' | 'sansDefense' | 'conditionWard' | 'assiseFerme' | 'localisationAbsente' | 'severiteSubie' | 'mitigateIncoming' | 'paliersDeCharge' | 'deuxJets' | 'offTerrainMod' | 'psychDevient' | 'gainMultiplie' | 'visionNocturne' | 'bonusMod' | 'grantCareerTalent' | 'fuiteSansRiposte' | 'retraitDiffere' | 'reserveFermee' | 'etatTenace' | 'reserveDeChance' | 'relanceImposee' | 'restriction' | 'tourImpose' | 'detourneDeLAuteur' | 'inattaquable' | 'ignorerLesRegles' | 'drDeFocalisationDouble' | 'relanceTenue' | 'fouleComptee' | 'avantageCompte' | 'jaugeSurete' | 'incomingAttackMod' | 'incomingTestMod' | 'sequelleRefusee' | 'coupsDetournes' | 'caracteristiqueNulle'>;
 const porterLePassif = (o: OpDePassifPorte, { target, ctx, cat, sujets, appliquer }: ApplicationDOps) => {
   const bornee = o.op === 'tourImpose' && o.geste !== 'fuir' ? o : undefined;
   const duree: Duration = o.op === 'avantageCompte' && o.auProchainTour ? jusquALaFinDuTourDe(target.id) : o.op === 'detourneDeLAuteur' && o.sansEcheance ? { scale: 'permanent' } : dureeDeclaree(bornee ?? {}, ctx, sujets, durationFromCtx(ctx));
@@ -171,13 +172,13 @@ export const OPS_DE_LA_DUREE = {
         sortie.push(entreeDeDonnee({ category: 'effectTableRows', id: rangee }, { nature: 'destinee', nom: nomDe(target) }));
       }
       // VDM 10 l.239
-      const marque = o.table && o.memoriser === 'marque' ? { label: garanti(r.label, o.table.id, 'libellé de Marque'), source: { kind: 'rangee' as const, id: garanti(r.id, o.table.id, 'rangée de Marque') } } : undefined;
+      const marque = o.table && o.memoriser === 'marque' ? marqueDe(r, o.table.id) : undefined;
       if (marque && target.activeEffects?.some((e) => e.source?.kind === 'rangee' && e.source.id === marque.source.id)) {
         absorber(applyOps(target, [{ op: 'incantationImparfaite', gravite: 'majeure' }], imbrique()));
         continue;
       }
       if (r.consequence && !marque) throw new Error(`rollTable : la conséquence de la rangée « ${r.id} » ne se joue pas ici.`);
-      if (marque) (target.activeEffects ??= []).push({ ...marque, bonus: 0, duration: { scale: 'permanent' } });
+      if (marque) memoriserLaMarque(target, marque);
       absorber(applyOps(target, r.ops, imbrique({ ...marque, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)), ...(o.table && o.sansMunitions ? { sansMunitions: true } : {}), ...(o.table && o.nonIdentifie ? { nonIdentifie: true } : {}) })));
       // VDM 25 l.29
       if (marque && r.consequence?.kind === 'test') garanti(ctx.onTestImpose, marque.source.id, 'porte du Test qu’impose une Marque')(target, r.consequence, marque.source, marque.label);
@@ -249,6 +250,7 @@ export const OPS_DE_LA_DUREE = {
   restriction: porterLePassif,
   tourImpose: porterLePassif,
   detourneDeLAuteur: porterLePassif,
+  coupsMenages: porterLePassif,
   inattaquable: porterLePassif,
   ignorerLesRegles: porterLePassif,
   taireLesMaux: (o, { target, ctx, appliquer }) => {
@@ -261,7 +263,10 @@ export const OPS_DE_LA_DUREE = {
   fouleComptee: porterLePassif,
   avantageCompte: porterLePassif,
   jaugeSurete: porterLePassif,
-  incomingAttackMod: porterLePassif,
+  incomingAttackMod: (o, jeu) => {
+    if (o.sansCumul) leverLaPosePrecedente(jeu.target, o.op, jeu.source, jeu.sortie, jeu.cat);
+    porterLePassif(o, jeu);
+  },
   incomingTestMod: porterLePassif,
   issueDuTest: porterLeSortDuTest,
   testInterdit: porterLeSortDuTest,
