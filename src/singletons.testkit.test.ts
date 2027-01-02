@@ -7,6 +7,9 @@ import { DES_FIXES_DEFAULT, desFixes, setDesFixes } from './engine/fixedDie';
 import { CADENCE_DEFAULT, cadence, setCadence } from './engine/cadence';
 import { TAVERN_FAST_RULE } from './engine/tavernGame';
 import { remettreLesSingletons } from './singletons.testkit';
+import { doctrines } from './data';
+import { setDataset } from './data/overrides';
+import { bibliothequeAuSeed } from './data/versionDataset';
 
 /**
  * CONTRAT de la remise à zéro des singletons de module (`singletons.testkit.ts`) : elle rend chaque singleton à son
@@ -23,6 +26,13 @@ describe('remise à zéro des singletons de module', () => {
     expect(rule(TAVERN_FAST_RULE)).toBe(entreeDe('reglesOptionnelles', TAVERN_FAST_RULE, catalogueDuProcessus())!.default);
     expect(desFixes()).toBe(DES_FIXES_DEFAULT);
     expect(cadence()).toBe(CADENCE_DEFAULT);
+  });
+
+  it('rend la base à son contenu livré', () => {
+    setDataset('doctrines', []);
+    expect([bibliothequeAuSeed(), doctrines.length]).toEqual([false, 0]);
+    remettreLesSingletons();
+    expect([bibliothequeAuSeed(), doctrines.length > 0]).toEqual([true, true]);
   });
 
   // Commentaires retirés : un appel commenté ne remet rien.
