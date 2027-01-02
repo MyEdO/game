@@ -27,6 +27,7 @@ interface Pose {
   premier: Element | null;
   /** L'écran posé, tel que rendu : le même ne se relit pas. */
   ecran: string;
+  coin: string | undefined;
   squelette: string;
   zones: Map<string, Zone>;
 }
@@ -208,10 +209,9 @@ function tenirLePaysage(el: HTMLElement, neuf: DocumentFragment): void {
   }
 }
 
-/** Remplace le contenu de `el` par `html`. `memes` : il montre la même chose qu'avant, et garde ce que l'utilisateur y a
+/** Remplace le contenu de `el` par `neuf`. `memes` : il montre la même chose qu'avant, et garde ce que l'utilisateur y a
  *  déroulé et ouvert ; sinon il repart de son haut, hors un panneau à la même clé (`A_CLE`). L'appel d'une scène qui a changé d'objet passe le clavier au suivant de sa famille. */
-function remplacer(el: HTMLElement, html: string, memes: boolean, apres?: OptionsDePose['apres']): void {
-  const neuf = fragment(html);
+function remplacer(el: HTMLElement, neuf: DocumentFragment, memes: boolean, apres?: OptionsDePose['apres']): void {
   const actif = el.contains(document.activeElement) ? document.activeElement : null;
   const cle = actif ? cleDuFocus(actif) : undefined;
   const champ = estUnChamp(actif) ? actif : undefined;
@@ -256,20 +256,17 @@ function fragment(html: string): DocumentFragment {
   return modele.content;
 }
 
-/** L'écran `ecran`, les ronds `coin` à la suite de ceux de sa scène, ou au coin qu'elle laisse libre ; sans scène, tel quel. */
-function avecLesRonds(ecran: string, coin: string): string {
-  const modele = document.createElement('template');
-  modele.innerHTML = ecran;
-  const tete = modele.content.querySelector('.gs-en-route > header');
+/** Pose dans l'écran `contenu` les ronds `coin` à la suite de ceux de sa scène, ou au coin qu'elle laisse libre ; sans scène, il reste tel quel. */
+function poserLesRonds(contenu: DocumentFragment, coin: string): void {
+  const tete = contenu.querySelector('.gs-en-route > header');
   if (tete) {
     const droite = tete.querySelector(':scope > .gs-du-trajet');
     (droite ?? tete).append(fragment(droite ? coin : `<div class="gs-du-trajet">${coin}</div>`));
-    return modele.innerHTML;
+    return;
   }
-  const scene = modele.content.querySelector('.ecran-plein > .scene-fixe');
+  const scene = contenu.querySelector('.ecran-plein > .scene-fixe');
   const pile = scene?.querySelector(':scope > [data-primitive="coins"]');
   (pile ?? scene)?.append(fragment(pile ? coin : coins(coin, 'data-piece="coins"')));
-  return modele.innerHTML;
 }
 
 /** Le fond de l'écran en scène posé sous `racine`, à reprendre sous la fenêtre qui le remplace ; `undefined` s'il n'en a pas. */
@@ -278,17 +275,34 @@ export function decorPose(racine: ParentNode): string | undefined {
   return el?.outerHTML;
 }
 
-/** L'écran `ecran` en son squelette et ses zones, et ce qu'il nomme (`identite`). */
-function lire(ecran: string): { squelette: string; zones: Map<string, Zone>; nomme: string } {
-  const modele = document.createElement('template');
+/** L'écran `ecran`, les ronds `coin` posés (`poserLesRonds`), en son squelette et ses zones, et ce qu'il nomme (`identite`) ; `zone` rend le contenu de l'une d'elles
+ *  et `entier` celui de l'écran, à poser une fois. */
+function lire(ecran: string, coin: string | undefined) {
+  const modele = document.createElement('template'), contenu = modele.content;
   modele.innerHTML = ecran;
-  const zones = new Map<string, Zone>();
-  for (const el of modele.content.querySelectorAll<HTMLElement>('[data-zone-posee]')) {
-    zones.set(el.dataset.zonePosee!, { html: el.innerHTML, cle: el.dataset.cle });
-    el.replaceChildren();
+  if (coin) poserLesRonds(contenu, coin);
+  const zones = new Map<string, Zone>(), retirees: { el: HTMLElement; cle: string | undefined; dedans: DocumentFragment }[] = [];
+  for (const el of contenu.querySelectorAll<HTMLElement>('[data-zone-posee]')) {
+    const nom = el.dataset.zonePosee!, { cle } = el.dataset;
+    zones.set(nom, { html: el.innerHTML, cle });
+    // Une zone dans une autre reste dans son contenu.
+    if (!contenu.contains(el)) continue;
+    const dedans = document.createDocumentFragment();
+    dedans.append(...el.childNodes);
     el.removeAttribute('data-cle');
+    retirees.push({ el, cle, dedans });
   }
-  return { squelette: modele.innerHTML, zones, nomme: identite(modele.content) };
+  return {
+    squelette: modele.innerHTML, zones, nomme: identite(contenu),
+    zone: (nom: string) => retirees.find(({ el }) => el.dataset.zonePosee === nom)?.dedans ?? fragment(zones.get(nom)!.html),
+    entier: () => {
+      for (const { el, cle, dedans } of retirees) {
+        el.append(dedans);
+        if (cle !== undefined) el.dataset.cle = cle;
+      }
+      return contenu;
+    },
+  };
 }
 
 const zoneDe = (racine: ParentNode, nom: string) => racine.querySelector<HTMLElement>(`[data-zone-posee="${nom}"]`)!;
@@ -300,26 +314,22 @@ const identite = (racine: ParentNode): string => {
 
 /** Pose l'écran `ecran` sous `racine`. Pendant un appui sous elle, la pose attend le clic qui le clôt ; une pose qui
  *  suit la remplace et reprend ses zones forcées. */
-export function poserLEcran(racine: HTMLElement, ecran: EcranMonte, { coin, ...o }: OptionsDePose = {}): void {
-  poserEntier(racine, coin ? avecLesRonds(ecran, coin) : ecran, o);
-}
-
-function poserEntier(racine: HTMLElement, ecran: string, { forcer = [], repartir, apres }: Omit<OptionsDePose, 'coin'>): void {
+export function poserLEcran(racine: HTMLElement, ecran: EcranMonte, { forcer = [], ...o }: OptionsDePose = {}): void {
   installer();
   const dues = retenues.get(racine)?.forcer ?? [];
   const forcees = forcer === true || dues === true ? true : [...dues, ...forcer];
-  if (!retenir(racine, () => poserEntier(racine, ecran, { repartir, apres }), forcees)) dUnBloc(() => poserLesZones(racine, ecran, forcees, { repartir, apres }));
+  if (!retenir(racine, () => poserLEcran(racine, ecran, o), forcees)) dUnBloc(() => poserLesZones(racine, ecran, forcees, o));
 }
 
-function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly string[] | true, { repartir, apres }: Pick<OptionsDePose, 'repartir' | 'apres'>): void {
+function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly string[] | true, { coin, repartir, apres }: Omit<OptionsDePose, 'forcer'>): void {
   const avant = poses.get(racine);
   racine.dataset.ecranPose = '';
   const posee = avant && avant.premier === racine.firstElementChild ? avant : undefined;
-  if (posee?.ecran === ecran && forcees !== true && !forcees.length) {
+  if (posee?.ecran === ecran && posee.coin === coin && forcees !== true && !forcees.length) {
     if (posee.zones.size) direLEcranPose();
     return;
   }
-  const { squelette, zones, nomme } = lire(ecran);
+  const { squelette, zones, nomme, zone, entier } = lire(ecran, coin);
   if (posee?.squelette === squelette && zones.size) {
     direLEcranPose();
     for (const [nom, { html, cle }] of zones) {
@@ -328,16 +338,16 @@ function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly str
       if (memes && ancienne.html === html && forcees !== true && !forcees.includes(nom)) continue;
       const el = zoneDe(racine, nom);
       if (cle !== undefined) el.dataset.cle = cle;
-      remplacer(el, html, memes, apres);
+      remplacer(el, zone(nom), memes, apres);
     }
   } else if (posee?.squelette !== squelette || forcees === true) {
     const identiteAvant = identite(racine);
-    remplacer(racine, ecran, !repartir && !!posee && identiteAvant === nomme, (r) => {
+    remplacer(racine, entier(), !repartir && !!posee && identiteAvant === nomme, (r) => {
       direLEcranPose();
       apres?.(r);
     });
   }
-  poses.set(racine, { ecran, premier: racine.firstElementChild, squelette, zones });
+  poses.set(racine, { ecran, coin, premier: racine.firstElementChild, squelette, zones });
 }
 
 // ───────── les couches d'une page
@@ -371,7 +381,7 @@ export function poserLeDialogue(couche: HTMLElement, d: Parameters<typeof dialog
     const actif = document.activeElement;
     if (!couche.firstChild && actif instanceof HTMLElement && derriere.contains(actif)) ouvreurs.set(couche, { el: actif, cle: cleDuFocus(actif) });
     derriere.inert = true;
-    dUnBloc(() => remplacer(couche, dialogue(d), couche.querySelector('.dialogue')?.getAttribute('aria-label') === d.titre, apres));
+    dUnBloc(() => remplacer(couche, fragment(dialogue(d)), couche.querySelector('.dialogue')?.getAttribute('aria-label') === d.titre, apres));
     if (!couche.contains(document.activeElement) || document.activeElement === couche) couche.querySelector<HTMLElement>('.fermer')?.focus({ preventScroll: true });
     return;
   }
