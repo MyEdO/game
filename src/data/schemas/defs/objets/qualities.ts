@@ -351,7 +351,7 @@ const doc = document(
     /** EER 010 l.539 */
     contre: contreSchema.optional(),
     /** LDB 60 l.28 ; AA 49 l.11 ; LDB 62 l.66 */
-    indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional(), valeurs: listeSansCle(z.array(z.int().min(1)).min(1)).optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' }, valeurs: { label: 'Valeurs au choix', hint: 'Celles entre lesquelles choisit qui pose la Qualité' } }).optional(),
+    indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional(), facultatif: z.literal(true).optional(), valeurs: listeSansCle(z.array(z.int().min(1)).min(1)).optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' }, facultatif: { label: 'Facultatif', hint: 'La Qualité se pose aussi sans Indice' }, valeurs: { label: 'Valeurs au choix', hint: 'Celles entre lesquelles choisit qui pose la Qualité' } }).optional(),
     /** ADE II 21 l.118-133, l.159, l.167 */
     specsSource: specsSourceSchema.optional(),
     /** LDB 60 l.24 ; LDB 60 l.52 ; ADE II 21 l.49, l.159-160 — lu par `defs/apparence/apparences.ts` et `estEvidente`. */

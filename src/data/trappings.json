@@ -3848,7 +3848,7 @@
         },
         "qualities": [
           {
-            "id": "immobilisante-fixe",
+            "id": "immobilisante",
             "value": 45
           }
         ],
@@ -3922,7 +3922,7 @@
         },
         "qualities": [
           {
-            "id": "immobilisante-fixe",
+            "id": "immobilisante",
             "value": 50
           }
         ],
@@ -3949,7 +3949,7 @@
               "id": "defensive"
             },
             {
-              "id": "immobilisante-fixe",
+              "id": "immobilisante",
               "value": 50
             }
           ],
@@ -5029,12 +5029,6 @@
         "id": "dangereuse"
       },
       {
-        "id": "devastatrice"
-      },
-      {
-        "id": "a-poudre-noire"
-      },
-      {
         "id": "recharge",
         "value": 5
       },
@@ -5417,13 +5411,7 @@
         "id": "dangereuse"
       },
       {
-        "id": "devastatrice"
-      },
-      {
         "id": "pistolet"
-      },
-      {
-        "id": "a-poudre-noire"
       },
       {
         "id": "recharge",
@@ -5526,12 +5514,6 @@
         "id": "dangereuse"
       },
       {
-        "id": "devastatrice"
-      },
-      {
-        "id": "a-poudre-noire"
-      },
-      {
         "id": "recharge",
         "value": 3
       }
@@ -5624,13 +5606,7 @@
     },
     "qualities": [
       {
-        "id": "devastatrice"
-      },
-      {
         "id": "pointue"
-      },
-      {
-        "id": "a-poudre-noire"
       },
       {
         "id": "precise"
@@ -5735,13 +5711,7 @@
     },
     "qualities": [
       {
-        "id": "devastatrice"
-      },
-      {
         "id": "pistolet"
-      },
-      {
-        "id": "a-poudre-noire"
       },
       {
         "id": "recharge",
@@ -5839,12 +5809,6 @@
     "qualities": [
       {
         "id": "dangereuse"
-      },
-      {
-        "id": "devastatrice"
-      },
-      {
-        "id": "a-poudre-noire"
       },
       {
         "id": "recharge",
@@ -22840,7 +22804,7 @@
         "id": "a-enroulement"
       },
       {
-        "id": "immobilisante-fixe",
+        "id": "immobilisante",
         "value": 55
       },
       {
@@ -23449,7 +23413,8 @@
     },
     "qualities": [
       {
-        "id": "immobilisante"
+        "id": "immobilisante",
+        "value": 25
       },
       {
         "id": "inoffensive"
@@ -23610,6 +23575,92 @@
       "id": "dos"
     },
     "matiere": "metal"
+  },
+  {
+    "id": "attrape-coquin-a-ressort",
+    "type": "trappings",
+    "label": "Attrape-coquin à ressort",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 3,
+    "availability": "rare",
+    "reach": "Longue",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 2
+    },
+    "qualities": [
+      {
+        "id": "defensive"
+      }
+    ],
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "58",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-d-hast",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "b5c099a6a7506403"
+        }
+      ]
+    },
+    "price": {
+      "gold": 4,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 96,
+      "note": "AA 58 l.9"
+    },
+    "shape": {
+      "id": "attrape_coquin"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal",
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empetre"
+                },
+                "value": 1,
+                "escapeStrength": {
+                  "sum": [
+                    {
+                      "charOf": "force"
+                    },
+                    20
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "hache-d-armes",
@@ -25844,13 +25895,7 @@
     },
     "qualities": [
       {
-        "id": "devastatrice"
-      },
-      {
         "id": "pointue"
-      },
-      {
-        "id": "a-poudre-noire"
       },
       {
         "id": "precise"
@@ -26223,9 +26268,6 @@
       "flat": 10
     },
     "qualities": [
-      {
-        "id": "a-poudre-noire"
-      },
       {
         "id": "empaleuse"
       },
@@ -26703,12 +26745,6 @@
         "id": "pistolet"
       },
       {
-        "id": "a-poudre-noire"
-      },
-      {
-        "id": "devastatrice"
-      },
-      {
         "id": "empaleuse"
       },
       {
@@ -26902,9 +26938,6 @@
         "qualities": [
           {
             "id": "dangereuse"
-          },
-          {
-            "id": "devastatrice"
           },
           {
             "id": "malepierre"
@@ -27499,9 +27532,6 @@
         "qualities": [
           {
             "id": "dangereuse"
-          },
-          {
-            "id": "devastatrice"
           },
           {
             "id": "malepierre"
@@ -39883,13 +39913,7 @@
         "id": "puanteur-maudite"
       },
       {
-        "id": "devastatrice"
-      },
-      {
         "id": "pistolet"
-      },
-      {
-        "id": "a-poudre-noire"
       },
       {
         "id": "recharge",

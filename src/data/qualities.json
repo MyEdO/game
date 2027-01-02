@@ -819,10 +819,21 @@
         }
       ]
     },
+    "indice": {
+      "label": "Force",
+      "facultatif": true
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
     },
+    "alsoIn": [
+      {
+        "book": "aux-armes",
+        "page": 96,
+        "quote": "le filet a une Force de 55"
+      }
+    ],
     "effects": [
       {
         "trigger": "onHit",
@@ -843,98 +854,10 @@
                     },
                     "value": 1,
                     "escapeStrength": {
-                      "charOf": "force"
+                      "indiceOu": {
+                        "charOf": "force"
+                      }
                     }
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    ],
-    "variants": [
-      {
-        "when": {
-          "coeur": "5e"
-        },
-        "label": "Inflige (Empêtré)",
-        "descRef": {
-          "book": "core-rulebook-5e",
-          "ch": "086",
-          "parts": [
-            {
-              "kind": "blocs",
-              "sec": "inflict-condition",
-              "secOcc": 1,
-              "b0": 0,
-              "b1": 0,
-              "sum": "5520bfc8844b332f"
-            }
-          ]
-        },
-        "source": {
-          "book": "core-rulebook-5e",
-          "page": 304,
-          "note": "CRB 086 l.236-238 ; LDB 62 l.254-256"
-        }
-      }
-    ]
-  },
-  {
-    "id": "immobilisante-fixe",
-    "type": "qualities",
-    "label": "Immobilisante",
-    "polarite": "atout",
-    "subType": "arme",
-    "descRef": {
-      "book": "aux-armes",
-      "ch": "57",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "les-armes-de-parade",
-          "secOcc": 1,
-          "b0": 6,
-          "b1": 6,
-          "sum": "ec4d9e481877d4c1"
-        }
-      ]
-    },
-    "indice": {
-      "label": "Force"
-    },
-    "source": {
-      "book": "aux-armes",
-      "page": 96
-    },
-    "alsoIn": [
-      {
-        "book": "aux-armes",
-        "page": 95,
-        "quote": "Filet lesté"
-      }
-    ],
-    "effects": [
-      {
-        "trigger": "onHit",
-        "on": "victime",
-        "flow": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "empetre"
-                    },
-                    "value": 1,
-                    "escapeStrength": "$indice"
                   }
                 ]
               }

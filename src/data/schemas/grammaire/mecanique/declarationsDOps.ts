@@ -107,6 +107,7 @@ import {
   refDEtatSchema,
   arrondiSchema,
   directionDePousseeSchema,
+  forceDEntraveSchema,
   formuleOuIndice,
   fenetreDeDeterminationSchema,
   refusDeLaPoseDEtat,
@@ -1006,7 +1007,7 @@ export const DECLARATIONS_D_OPS = {
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
     onlyIfCondition: refDEtatSchema.optional(),
     unlessCondition: refDEtatSchema.optional(),
-    escapeStrength: formuleOuIndice.optional(),
+    escapeStrength: forceDEntraveSchema.optional(),
     escapeThreshold: formulaSchema.optional(),
     entangleOnFail: z.boolean().optional(),
     struggleDamage: formulaSchema.optional(),
@@ -2867,6 +2868,8 @@ export const DECLARATIONS_D_OPS = {
     amount: z.number(),
     unite: enumNomme({ dr: 'en DR', avantage: 'en Avantage', /** DPG 34 l.343 */ desavantage: 'en Désavantage' }).optional(),
     flankRear: z.boolean().optional(),
+    /** LDB 16 l.29 */
+    sansCumul: z.literal(true).optional(),
     rangee: enumNomme({ couvert: 'couvert de la cible' }).optional(),
     saufAttaquant: refDEtatSchema.optional(),
     /** HEPG 42 l.69 */
@@ -2879,7 +2882,7 @@ export const DECLARATIONS_D_OPS = {
     /** DPG 34 l.231 */
     incantation: z.literal(true).optional(),
     ...champsDuMilieu,
-  }), { ...META_DU_MILIEU, op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, flankRear: { label: "par le flanc ou par derrière" }, rangee: { label: "rangée de la table d’attaque", hint: "Comptée une fois avec la même rangée du Test" }, saufAttaquant: { label: "sauf contre un attaquant qui porte" }, bouclierSansEffet: { label: "bouclier de la cible sans effet", hint: "Il oppose encore l’attaque, sans PA ni Défensive" }, localisationAuChoix: { label: "Localisation au choix de l’attaquant", hint: "Sans la pénalité d’une Localisation visée" }, vs: { label: "attaquant admis", hint: "Absent : tout attaquant" }, usage: { label: "usage", hint: "Absent : à chaque attaque" }, incantation: { label: "au Test d’Incantation aussi", hint: "Celui d’un Sort qui vise le porteur" } }),
+  }), { ...META_DU_MILIEU, op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, flankRear: { label: "par le flanc ou par derrière" }, sansCumul: { label: "sans cumul", hint: "Plusieurs fois le même État ne l’augmentent pas" }, rangee: { label: "rangée de la table d’attaque", hint: "Comptée une fois avec la même rangée du Test" }, saufAttaquant: { label: "sauf contre un attaquant qui porte" }, bouclierSansEffet: { label: "bouclier de la cible sans effet", hint: "Il oppose encore l’attaque, sans PA ni Défensive" }, localisationAuChoix: { label: "Localisation au choix de l’attaquant", hint: "Sans la pénalité d’une Localisation visée" }, vs: { label: "attaquant admis", hint: "Absent : tout attaquant" }, usage: { label: "usage", hint: "Absent : à chaque attaque" }, incantation: { label: "au Test d’Incantation aussi", hint: "Celui d’un Sort qui vise le porteur" } }),
   incomingTestMod: nommerChamps(z.strictObject({
     op: z.literal('incomingTestMod'),
     skills: listeSansCle(z.array(refOuSpec('skill')).min(1)).optional(),

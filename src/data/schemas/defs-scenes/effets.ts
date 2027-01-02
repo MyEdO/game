@@ -30,6 +30,7 @@ import { jourDuCalendrierSchema } from '../grammaire/valeurs/plages';
 import { roleDansLaPoursuiteSchema } from '../grammaire/valeurs/poursuite';
 import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee, listeCle } from '../grammaire/collection-cle';
+import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
 import { estObjet } from '../../../lib/objet.mjs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { champsDeLIntrigue, controleDeLaMethode, META_DE_L_INTRIGUE, type DefinitionDIntrigue } from '../grammaire/intrigue';
@@ -142,6 +143,8 @@ export const massBattleSpecSchema = proseNommee(nommerChamps(affinerAvecCatalogu
   sceneEncounters: recordDIds('sceneDeBataille', ref(RENCONTRES_DE_LA_SCENE)).optional(),
   /** ADE II 28 l.25. */
   modificateurAllie: z.number().optional(),
+  /** ADE II 29 l.77 */
+  adversaires: listeCle(ref('groupe', undefined, CIBLE_D_APPARTENANCE), 'id', { min: { taille: 1, message: 'au moins un Groupe' } }).optional(),
 }), (lire) => {
   const cat = lire.catalogueLu('activities.json');
   // #6861
@@ -150,7 +153,7 @@ export const massBattleSpecSchema = proseNommee(nommerChamps(affinerAvecCatalogu
       for (const id of scenesSansRencontre(ids, sceneEncounters, cat()))
         ctx.addIssue({ code: 'custom', path: [...chemin], message: `La Scène de combat « ${id} », offerte ou imposée par une Scène offerte, n’a aucune rencontre désignée (« sceneEncounters »).` });
   };
-}), { nomDesAllies: { label: "nom des alliés" , texte: { regime: "designation"} }, nomDesEnnemis: { label: "nom des ennemis" , texte: { regime: "designation"} }, puissanceAlliee: { label: "puissance alliée" }, puissanceEnnemie: { label: "puissance ennemie" }, plannedRounds: { label: "Rounds prévus" }, scenes: { label: "Scènes" , texte: { regime: "technique"} }, situations: { label: "situations" , texte: { regime: "technique"} }, situationSize: { label: "taille de situation" }, sceneEncounters: { label: "rencontres de scène" , texte: { regime: "technique"} }, modificateurAllie: { label: "modificateur allié" } }), 'massBattle.terrain');
+}), { nomDesAllies: { label: "nom des alliés" , texte: { regime: "designation"} }, nomDesEnnemis: { label: "nom des ennemis" , texte: { regime: "designation"} }, puissanceAlliee: { label: "puissance alliée" }, puissanceEnnemie: { label: "puissance ennemie" }, plannedRounds: { label: "Rounds prévus" }, scenes: { label: "Scènes" , texte: { regime: "technique"} }, situations: { label: "situations" , texte: { regime: "technique"} }, situationSize: { label: "taille de situation" }, sceneEncounters: { label: "rencontres de scène" , texte: { regime: "technique"} }, modificateurAllie: { label: "modificateur allié" }, adversaires: { label: "Groupes ennemis", hint: "Ceux que les vaincus peuvent prendre en Animosité ou en Haine, avec la règle optionnelle « Acquisition de Traits psychologiques »" } }), 'massBattle.terrain');
 
 /** `ScheduleSpec` (`engine/clock.ts`) — échéance d'horloge, résolue par `scheduleAt` (source unique
  *  de `delayedEffect` ET `setObjective`). Étalée en SHAPE : `DelayedEffect` (manuscrit, ci-dessous) la

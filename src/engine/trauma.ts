@@ -1199,11 +1199,13 @@ function modSurvives(c: Combatant, kind: PassiveKind, cat: Catalogue, sequelle?:
   return true;
 }
 
-/** Multiplie la magnitude d'une op d'État par le nombre de pions (perStack — Exténué −10/pion) : `testMod`, `moveMod` et
- *  `jaugeSurete` (EW 17 l.28) seuls ; les autres ops d'État ne sont pas perStack. LDB 16 l.90 ; DPG 21 l.109 */
+/** Multiplie la magnitude d'une op d'État par le nombre de pions (perStack — Exténué −10/pion) : `testMod`, `moveMod`,
+ *  `jaugeSurete` (EW 17 l.28) et ce que l'État donne à l'assaillant, sauf `sansCumul` ou en Avantage de Test, seuls.
+ *  LDB 16 l.11, l.29, l.90 ; DPG 21 l.109 */
 function scaleEtatOp(op: OpPassive, mult: number): OpPassive {
   if (mult === 1) return op;
-  if (op.op === 'testMod' || op.op === 'jaugeSurete') return { ...op, amount: op.amount * mult };
+  if (op.op === 'incomingAttackMod' && (op.sansCumul || op.unite === 'avantage' || op.unite === 'desavantage')) return op;
+  if (op.op === 'testMod' || op.op === 'jaugeSurete' || op.op === 'incomingAttackMod' || op.op === 'incomingAdvantage') return { ...op, amount: op.amount * mult };
   return op.op === 'moveMod' ? { ...op, mod: op.mod * mult } : op;
 }
 

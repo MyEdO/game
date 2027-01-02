@@ -1771,6 +1771,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
     return valeur === undefined ? null : opAvecLArgument({ ...op, escapeStrength: valeur }, instance);
   }
+  if (op.op === 'condition' && typeof op.escapeStrength === 'object' && 'indiceOu' in op.escapeStrength) {
+    return opAvecLArgument({ ...op, escapeStrength: valeur ?? op.escapeStrength.indiceOu }, instance);
+  }
   if (op.op === 'condition' && op.argDifficulty) {
     const pose = { ...op };
     delete pose.argDifficulty;

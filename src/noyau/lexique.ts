@@ -1755,6 +1755,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'usure'
   | 'utile'
   | 'utilise'
+  | 'vaincu'
   | 'vainqueurs'
   | 'valeur'
   | 'validation'

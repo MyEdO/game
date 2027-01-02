@@ -161,7 +161,8 @@ export const qualityRefSchema = affinerAvecCatalogues(ref('quality', { value: ma
   const specialisations = lire.specialisations('quality');
   return (q, ctx) => {
     // MyEdO/game#6968
-    if (q.value === undefined && entreeDe('qualities', q.id, cat())?.indice)
+    const indice = entreeDe('qualities', q.id, cat())?.indice;
+    if (q.value === undefined && indice && !indice.facultatif)
       ctx.addIssue({ code: 'custom', path: ['value'], message: `Qualité « ${q.id} » : elle déclare un Indice ; sa référence porte sa valeur.` });
     const refus = q.arg === undefined ? null : specialisations.refus(q.id, q.arg);
     if (refus) ctx.addIssue({ code: 'custom', path: ['arg'], message: specialisations.message(q.id, q.arg!, refus, false) });

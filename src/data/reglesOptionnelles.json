@@ -2409,7 +2409,7 @@
     "group": "Psychologie",
     "kind": "flag",
     "default": false,
-    "hint": "De nouveaux Traits psychologiques se gagnent en jouant. Phobie : quand les États Brisé dus à la Terreur atteignent le Bonus de Force Mentale. Animosité ou Haine : après avoir dépensé un point de Destin pour survivre, sur un Test de Calme raté, un doublon donnant la Haine. Trauma : quand une Ambition devient impossible, sur un Test de Calme raté. L’Animosité vise le tueur, son peuple ou son groupe ; la Phobie, la cause de ses Terreurs. Le joueur choisit quand plusieurs s’offrent. Désactivée par défaut."
+    "hint": "De nouveaux Traits psychologiques se gagnent en jouant. Phobie : quand les États Brisé dus à la Terreur atteignent le Bonus de Force Mentale. Animosité ou Haine : après avoir dépensé un point de Destin pour survivre, sur un Test de Calme raté, un doublon donnant la Haine. Trauma : quand une Ambition devient impossible, sur un Test de Calme raté. Après une bataille de masse perdue, chaque héros peut prendre l’Animosité envers l’armée ennemie, ou la Haine s’il l’avait déjà. L’Animosité vise le tueur, son peuple ou son groupe ; la Phobie, la cause de ses Terreurs. Le joueur choisit quand plusieurs s’offrent. Désactivée par défaut."
   },
   {
     "id": "peur-une-approche-par-tour",

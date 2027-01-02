@@ -36,6 +36,10 @@ describe('incomingAttackLines — bonus à l’attaquant lu en DONNÉES (etats.j
     const c = mk(); ajouter(c, COND.aveugle);
     expect(meleeAttackerBonus(c, undefined, cat)).toBe(10);
   });
+  it('deux Aveuglé → +20 : les pénalités du même État s’accumulent (LDB 16 l.11)', () => {
+    const c = mk(); ajouter(c, COND.aveugle, 2);
+    expect(meleeAttackerBonus(c, undefined, cat)).toBe(20);
+  });
   it('non-cumul (LDB 16) : Aveuglé + À Terre → le MEILLEUR seul (+20)', () => {
     const c = mk(); ajouter(c, COND.aveugle); ajouter(c, COND.aTerre);
     expect(meleeAttackerBonus(c, undefined, cat)).toBe(20);
@@ -71,6 +75,10 @@ describe('incomingAdvantage — Avantage donné à l’assaillant lu en DONNÉES
   it('Sonné → +1 Avantage à l’attaquant en mêlée (LDB 16 l.125)', () => {
     const c = mk(); ajouter(c, COND.sonne);
     expect(incomingAdvantage(c, 'melee', cat)).toBe(1);
+  });
+  it('trois Sonné → +3 Avantages à l’attaquant (LDB 16 l.11)', () => {
+    const c = mk(); ajouter(c, COND.sonne, 3);
+    expect(incomingAdvantage(c, 'melee', cat)).toBe(3);
   });
   it('le bonus de TOUCHE (incomingAttackMod) et l’AVANTAGE (incomingAdvantage) sont distincts : Sonné ne donne PAS de +toucher', () => {
     const c = mk(); ajouter(c, COND.sonne);

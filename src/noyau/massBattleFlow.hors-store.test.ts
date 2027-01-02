@@ -4,6 +4,7 @@ import { applyOps } from '../engine/ops';
 import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { LIVRE_DE_LA_PSYCHOLOGIE } from '../engine/psychologieDeTest.testkit';
 import { capterLesEntrees, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { isPsychImmune } from '../engine/psychology';
@@ -20,6 +21,7 @@ import {
 } from './massBattleFlow';
 import type { MassBattleSpec } from '../engine/massBattle';
 import { t } from '../i18n';
+import { offrirLAnimositeDuVaincu } from './cibleAcquise';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { refusDuChoixNomme } from './choixDeFenetre';
@@ -42,7 +44,7 @@ import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { entreeDeDonnee, entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeCourante } from './cargaison.testkit';
-import { avanceEtapeCascade, retenirLesParticipants } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, retenirLesParticipants } from './cascade.testkit';
 import { candidatsDeLEtape, participantsDuJet } from './rollSeam';
 import * as activites from '../engine/activities';
 import { secondReadOf } from './cascade';
@@ -1497,8 +1499,8 @@ describe('Clôture (ADE II 29 l.15)', () => {
   });
 
   /** Joue le dernier Round d'une bataille que l'armée alliée perd sans y être détruite. */
-  const perdre = () => {
-    start({ plannedRounds: 1, puissanceAlliee: 40, puissanceEnnemie: 60 });
+  const perdre = (spec: Partial<MassBattleSpec> = {}) => {
+    start({ plannedRounds: 1, puissanceAlliee: 40, puissanceEnnemie: 60, ...spec });
     auRound();
     const entrees = capterLesEntrees(banc);
     choquer();
@@ -1506,6 +1508,64 @@ describe('Clôture (ADE II 29 l.15)', () => {
     return { entrees, reste: armyMight(mbState().allie) };
   };
   const clotures = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'batailleDeMasse' ? [e.jalon.detruite] : []));
+
+  describe('les horreurs de la guerre : le vaincu garde, ou non, une Animosité envers l’armée qui l’a battu (ADE II 29 l.77)', () => {
+    /** Le livre du banc, ses Traits psychologiques et le Groupe de l'armée ennemie, la règle optionnelle `active` ou non. */
+    const acquisitionPsycho = (active: boolean) => {
+      const livre = livreDe(banc.getState().catalogue);
+      banc.recomposer(catalogueDeTest({
+        ...livre,
+        'reglesOptionnelles.json': [...livre['reglesOptionnelles.json'] ?? [], ...LIVRE_DE_LA_PSYCHOLOGIE['reglesOptionnelles.json'].filter((r) => r.id === 'psycho-acquisition-optionnelle')],
+        'psychology.json': LIVRE_DE_LA_PSYCHOLOGIE['psychology.json'],
+        'groups.json': [...livre['groups.json'] ?? [], { id: 'mutants', type: 'groups', label: 'Mutants' }],
+        regles: { ...livre.regles, 'psycho-acquisition-optionnelle': active },
+      }));
+    };
+    const VAINQUEURS = { adversaires: [{ id: 'mutants' as const }] };
+    const offres = () => (banc.getState().pendingCascade?.participants ?? []).filter((e) => e.kind === 'animositeDuVaincu');
+    const fuir = () => { banc.getState().jetRegler('cascade', 'choix', 'fuir', etape()!.id); banc.getState().jetValider('cascade'); };
+    const psys = (c: Combatant) => (c.psychTraits ?? []).map((p) => p.type);
+
+    it('à chaque héros, d’office aucune ; prise, l’Animosité ; déjà prise, la Haine ; déjà haï, rien', () => {
+      acquisitionPsycho(true);
+      perdre(VAINQUEURS);
+      fuir();
+      const heros = banc.getState().party.map((h) => h.id);
+      expect(offres().map((e) => [e.actorId, e.defaultChoice, e.options?.length])).toEqual(heros.map((id) => [id, 'aucune', 2]));
+      const prise = offres()[0].options![0].key;
+      draineCascade(banc.getState, undefined, undefined, (e) => (e.actorId === heros[0] ? prise : undefined));
+      expect(banc.getState().party.map(psys)).toEqual(heros.map((_, i) => (i ? [] : ['animosite'])));
+      offrirLAnimositeDuVaincu(banc.getState, banc.setState, ['mutants']);
+      draineCascade(banc.getState, undefined, undefined, (e) => (e.actorId === heros[0] ? prise : undefined));
+      expect(psys(banc.getState().party[0])).toEqual(['haine']);
+      offrirLAnimositeDuVaincu(banc.getState, banc.setState, ['mutants']);
+      expect(offres().map((e) => e.actorId)).toEqual(heros.slice(1));
+    });
+
+    it.each([
+      ['détruite, l’armée laisse l’offre à ses héros vivants', 'ennemi', { puissanceAlliee: 5, puissanceEnnemie: 60 }, 1],
+      ['victorieuse, aucune', 'allie', { puissanceAlliee: 60, puissanceEnnemie: 40 }, 0],
+    ] as const)('%s', (_cas, outcome, puissances, attendues) => {
+      acquisitionPsycho(true);
+      start({ plannedRounds: 1, ...VAINQUEURS, ...puissances });
+      auRound();
+      choquer();
+      banc.setState({ party: banc.getState().party.map((h, i) => (i ? h : { ...h, dead: true })) });
+      finir();
+      expect(mbState().outcome).toBe(outcome);
+      expect(offres().map((e) => e.actorId)).toEqual(banc.getState().party.slice(1, 1 + attendues).map((h) => h.id));
+    });
+
+    it.each([
+      ['la règle optionnelle éteinte', false, VAINQUEURS],
+      ['une armée sans Groupe déclaré', true, {}],
+    ] as const)('rien, %s', (_cas, active, spec) => {
+      acquisitionPsycho(active);
+      perdre(spec as Partial<MassBattleSpec>);
+      fuir();
+      expect(offres()).toEqual([]);
+    });
+  });
 
   it('l’armée alliée vaincue choisit de fuir ou de tenir, et fuit d’office', () => {
     const { entrees, reste } = perdre();
