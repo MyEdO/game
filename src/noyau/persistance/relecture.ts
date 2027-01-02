@@ -61,6 +61,8 @@ export function lecteurDeLaForme({ racines, noeuds }: Formes, racine: string): L
     // Une marque de type, sans autre champ, ne dit rien de la valeur qui la porte.
     if (corps && !champs.length && !index.length) return () => true;
     if (!corps) return (v) => v !== undefined && v !== null;
+    // Une collection (`Map`, `Set`) s'écrit en JSON comme un objet vide.
+    if (corps.split(';').includes('__@toStringTag')) return estObjet;
     const nommes = new Set(champs.map((c) => c.nom));
     return (v) => estObjet(v)
       && champs.every(({ nom, facultatif, de }) => (v[nom] === undefined ? facultatif || lire(de, undefined) : lire(de, v[nom])))
