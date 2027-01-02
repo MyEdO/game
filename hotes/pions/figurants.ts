@@ -299,7 +299,7 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
   const court = courses.find(({ de, a }) => ms >= de && ms < a), tourne = apres !== avant;
   if (!corps.bras) {
     const versLaGauche = (ms >= volte ? apres : avant) < 0, pivot = tourne ? adoucie(1 - Math.abs(ms - volte) / VOLTE_MS) : 0;
-    const mince = corps.jambes ? 1 : 1 - 0.52 * pivot;
+    const mince = corps.jambes ? 1 : 1 - 0.14 * pivot;
     const allure: Allure = court ? { vue: 'profil', marche: trajet(ms, court.etapes, 1).marche, visage: { ouvre: court.charge ? 0.8 : 0.15 } } : allureDeLaBete(corps, ms, tous(f), f.assaut === 'cornes' ? null : f.mord);
     const quadrupede = estQuadrupede(corps);
     if (court && quadrupede && allure.marche) {
@@ -393,7 +393,7 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
         [438, 0.65, -0.12, 0.72, 0], [590, 0.12, 0.08, 0, 0.18], [740, 0, 0, 0, 0],
       ]);
       const pas = pasDeLaBete(corps);
-      place.x -= f.esquive * Math.min(48, pas * 1.35) * retrait;
+      place.x -= f.esquive * Math.min(54, pas * 1.58) * retrait;
       place.y -= Math.min(13, pas * 0.44) * leve;
       allure.penche = (allure.penche ?? 0) + rotation;
       allure.hoche = (allure.hoche ?? 0) - 0.75 * rotation;
@@ -408,6 +408,13 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
       allure.hoche = (allure.hoche ?? 0) + 0.21 * poussee;
       allure.queue = 0.19 * poussee;
       allure.bassin = [(allure.bassin?.[0] ?? 0) - 0.1 * pasDeLaBete(corps) * poussee, 0];
+    }
+    if (!corps.jambes && pivot && !f.couche && court) {
+      const plante = (ms < volte ? 1 : -1) * pivot;
+      allure.plie = (allure.plie ?? 0) + 0.26 * pivot;
+      allure.hoche = (allure.hoche ?? 0) + 0.22 * plante;
+      allure.queue = (allure.queue ?? 0) - 0.37 * plante;
+      if (allure.marche) allure.marche.ampleur *= 1 - 0.68 * pivot;
     }
     if (corps.jambes && pivot && !f.couche) {
       allure.torse = ms < volte ? pivot : -pivot;
@@ -1012,8 +1019,8 @@ export function seRetourne(el: HTMLElement, xs: readonly number[]): number {
   if (f?.couche && f.corps.bras) return S_ASSOIT_MS;
   return f && dx !== undefined && Math.sign(dx) !== tourneVers(f) ? SE_RETOURNE_MS : 0;
 }
-/** Le pion `el` court le long de `pas`, ou s'y traîne s'il gît, la durée de chacun, ses mètres et de combien il va à droite de l'écran, à partir de `t0` ; qui charge se ramasse d'abord (`ELAN_DE_CHARGE_MS`). */
-export function courir(el: HTMLElement, pas: readonly (readonly [ms: number, metres: number, dx: number])[], t0: number, vitesse: number, charge = false): void {
+/** Le pion `el` court le long de `pas`, ou s'y traîne s'il gît, la durée de chacun, ses mètres et leur déplacement projeté, à partir de `t0` ; qui charge se ramasse d'abord (`ELAN_DE_CHARGE_MS`). */
+export function courir(el: HTMLElement, pas: readonly (readonly [ms: number, metres: number, dx: number, dy?: number])[], t0: number, vitesse: number, charge = false): void {
   const f = figurants.get(el);
   if (!f || !pas.length || mouvementReduit()) return;
   const duree = pas.reduce((d, [ms]) => d + ms, 0), de = depart(f, t0 + duree + 300 + (charge ? ATTEND_SON_COUP_MS : 0), vitesse) + t0, etapes: [number, number][] = [[de, 0]];
@@ -1022,13 +1029,31 @@ export function courir(el: HTMLElement, pas: readonly (readonly [ms: number, met
     finirDeTomber(f, traine);
     if (Math.abs(dx) > 1) tourner(f, dx < 0 ? 1 : -1, traine + S_ASSOIT_MS / 2);
     const cycle = seTraine(duree), echelle = Number(el.style.getPropertyValue('--s')) || 1;
-    const vitesseDuSol = Math.abs(dx) / (Math.max(1, duree) * echelle);
-    const gestes = cycle.map(([t, x, pose, rythme, q], i): Temps => {
-      if (t < S_ASSOIT_MS || t > S_ASSOIT_MS + duree) return cycle[i];
-      const demiPas = t === S_ASSOIT_MS ? cycle[i + 1][0] - t : t - cycle[i - 1][0];
-      const avance = Math.min(-0.25 * f.corps.hanche, vitesseDuSol * demiPas / 2);
-      return [t, x, pose, rythme, { ...q, paume: 0.72 * f.corps.hanche + (rythme === 'jete' ? avance : -avance) }];
-    });
+    const sol = (instant: number): Point => {
+      let x = 0, y = 0, debut = de;
+      for (const [ms, , ex, ey = 0] of pas) {
+        if (instant <= debut) break;
+        const u = ms ? fenetre(instant, debut, debut + ms) : 1;
+        x += ex * u; y += ey * u; debut += ms;
+      }
+      return [x / echelle, y / echelle];
+    };
+    /** La paume et les talons restent au même point du plateau pendant la poussée. */
+    const gestes = cycle.slice();
+    for (let i = 1; i < cycle.length; i++) {
+      const [t, , , rythme] = cycle[i];
+      if (rythme !== 'jete') continue;
+      const poseLaMain = traine + cycle[i - 1][0], lache = traine + t;
+      const [ax, ay] = sol((poseLaMain + lache) / 2);
+      const paume = (ms: number): Point => {
+        const [x, y] = sol(Math.max(poseLaMain, Math.min(ms, lache)));
+        return [ax - x, ay - y];
+      };
+      for (const j of [i - 1, i]) {
+        const [a, x, pose, loi, q] = cycle[j];
+        gestes[j] = [a, x, pose, loi, { ...q, paume }];
+      }
+    }
     const jeu = plusTard(surPlace(gestes, tourneVers(f)), traine);
     f.horloge!.effect!.updateTiming({ duration: Math.max(f.horloge!.effect!.getTiming().duration as number, jeu[jeu.length - 1][0]) });
     f.jeu = [...f.jeu.filter(([t]) => t < traine), ...jeu];

@@ -60,8 +60,8 @@ export interface Posture {
   saisie?: true;
   /** Part de la prise au choc que conservent le bras et son arme pendant le recul. */
   gardeDuBras?: number;
-  /** À terre, abscisse de la paume libre par rapport au socle, dans le sens du regard. */
-  paume?: number;
+  /** Décalage de l’appui fixe par rapport au socle à cet instant, dans les axes de la scène. */
+  paume?: (ms: number) => Point;
 }
 const DEBOUT: Posture = { tour: 0, quitte: 0, barre: 0, etrier: 0, surLeFut: [0, 0], fond: [0], pres: [0], bassin: [0, 0], penche: 0, hoche: 0, torse: 0, arme: [150, 0.85, 20], libre: [172, 0.95] };
 export const POSTURES = {
@@ -370,11 +370,18 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
     ...(avant && encoreAvant ? { traine: tire({ x, allure: { bassin: [bx * H, by * H], penche: RAD * penche } }, avant), ourlet: tire(avant, encoreAvant), souleve: borne((by * H - avant.allure.bassin![1]) / (0.3 * H)) } : {}),
     ...(B.tour ? { roule: 2 * Math.PI * (A.tour + (B.tour - A.tour) * u) } : {}), mains: arc ? lArc() : [gauche, droite], souffle: 0.5 + 0.5 * Math.sin(ms / 420 + graine), ...(visage ? { visage } : {}), ...(corps.deCote && mene > -1 && mene < 1 ? regarde(1) : {}),
   } };
-  if (A.paume !== undefined || B.paume !== undefined) {
-    const de = A.paume ?? B.paume!, vers = B.paume ?? de, reprend = vers < de;
-    const appui = A.paume === undefined ? adoucie(u) : B.paume === undefined ? 1 - adoucie(u) : 1;
-    const px = interpoler(de, vers, reprend ? adoucie(u) : u), py = -3 - (reprend ? 7 * Math.sin(Math.PI * u) : 0);
-    const cible = mainAuPoint(corps, { x, y: 0, echelle }, ici.allure, [sens * px * echelle, py * echelle]);
+  if (A.paume || B.paume) {
+    const reprend = A.paume !== B.paume, k = reprend ? adoucie(u) : 0;
+    const [x0, y0] = A.paume?.(ms) ?? [0, 0], [x1, y1] = B.paume?.(ms) ?? [0, 0];
+    const appui = !A.paume ? k : !B.paume ? 1 - k : 1;
+    const avance = sens * interpoler(x0, x1, k), leve = -interpoler(y0, y1, k) + (reprend ? 4 * Math.sin(Math.PI * u) : 0);
+    for (const i of [0, 1] as const) {
+      const talon = ici.allure.appuis![i];
+      talon.x = interpoler(talon.x, piedDebout(corps, i) + H * (i ? 0.49 : 0.3) + avance, appui);
+      talon.leve = interpoler(talon.leve ?? 0, leve, appui);
+      talon.angle = (talon.angle ?? 0) * (1 - appui);
+    }
+    const cible = mainAuPoint(corps, { x, y: 0, echelle }, ici.allure, [sens * (avance - H * 0.72) * echelle, (-3 - leve) * echelle]);
     const libre = ici.allure.mains![0];
     libre.ou = [interpoler(libre.ou[0], cible.ou[0], appui), interpoler(libre.ou[1], cible.ou[1], appui)];
   }
