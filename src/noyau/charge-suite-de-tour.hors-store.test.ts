@@ -11,7 +11,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState, GesteDeSuite } from './etat';
+import type { BattleState, GesteDeSuite } from './etatDeBataille';
 import { advanceTurn, maybeRunEnemyTurn } from './combat/passageDuTour';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
@@ -28,13 +28,13 @@ import { bus, EVT } from './bus';
 import { spawnEnemy } from './monde/spawn';
 import { setCadence } from '../engine/cadence';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { issuesDesTestsDe } from '../engine/journal.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
@@ -42,12 +42,13 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { jeterLIncantation } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, weapons: Weapon[] = [sword], pv = 40): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(pv),
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
 const CROSSBOW: Weapon = { label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, reload: 1, qualities: [], uid: 'xb', loaded: false } as unknown as Weapon;
 
@@ -112,7 +113,7 @@ function fermerLaFenetreNeutre(): void {
   avanceEtapeCascade(g);
 }
 
-/** Le joueur remet l'Auto-combat (effet de la préférence de cadence, `state/preferences.ts`). */
+/** Le joueur remet l'Auto-combat (effet de la préférence de cadence, `src/hote/preferences.ts`). */
 function remettreLAutoCombat(): void {
   setCadence('auto');
   g().reprendreLaCadence();
@@ -363,7 +364,7 @@ function lanceur(banc: Banc, seed: number, sort: string, heros: Combatant[]): vo
 }
 const pretire = (id: string, pos: { x: number; y: number }): Combatant => {
   const h = herosDeScenario(idsDeTest, 'soldat');
-  h.id = id; h.label = id; h.pos = pos; h.wounds = blessuresDeBase(99, 99, h);
+  h.id = id; h.label = id; h.pos = pos; poserLesBlessures(h, blessuresDeBase(99, 99, h));
   return h;
 };
 /** Compte les incantations ouvertes par `id`. */
@@ -475,7 +476,7 @@ describe('#3058 — un geste décidé par l’IA ne part pas par-dessus une Acti
     banc = ouvrirLeBanc({ cadence: 'auto' });
     clearAiTurnLog();
     const h = herosDeScenario(idsDeTest, 'sorcier');
-    h.id = 'h'; h.label = 'h'; h.pos = { x: 1, y: 1 }; h.wounds = blessuresDeBase(99, 99, h);
+    h.id = 'h'; h.label = 'h'; h.pos = { x: 1, y: 1 }; poserLesBlessures(h, blessuresDeBase(99, 99, h));
     h.characteristics.intelligence = 60;
     h.skills = [...h.skills.filter((sk) => sk.id !== 'langue'), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 } as never];
     h.spells = ['flechette'];

@@ -118,6 +118,63 @@ test('#5386 un module de src/ DÉPLACÉ qu’importe le détecteur se lit aux de
   assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)
 })
 
+test('#5450 une DONNÉE de src/ renommée qu’importe le détecteur se lit aux deux bornes : chaque paire se lie', () => {
+  const detecteurQuiLit = (chemin) => `import livres from '../../../${chemin}' with { type: 'json' }\nprocess.stdout.write(JSON.stringify(livres.length === 1 ? [] : null))\n`
+  const verdict = jugerUnRenommage({
+    [POINT]: detecteurQuiLit('src/data/livres.json'),
+    'src/data/livres.json': '[{ "id": "livre-de-banc" }]\n',
+  }, (git, racine) => {
+    git('mv', 'src/data/livres.json', 'src/data/registre.json')
+    writeFileSync(join(racine, POINT), detecteurQuiLit('src/data/registre.json'))
+    git('add', POINT)
+  })
+  assert.equal(verdict.status, 0, verdict.texte)
+  assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)
+})
+
+test('#5450 un fichier renommé d’un dossier que les générateurs ÉNUMÈRENT se mesure aux deux bornes', () => {
+  const verdict = jugerUnRenommage({
+    [POINT]: "process.stdout.write(JSON.stringify([]))\n",
+    'annexe/lu.json': '{}\n',
+    'scripts/docs/build-all.mjs': [
+      "import { readFileSync, readdirSync } from 'node:fs'",
+      "export const LUS_PAR_LES_GENERATEURS = ['annexe']",
+      "export async function genererCode() { return readdirSync('annexe').map((n) => readFileSync(`annexe/${n}`)).length === 1 ? 0 : 1 }",
+      '',
+    ].join('\n'),
+  }, (git) => git('mv', 'annexe/lu.json', 'annexe/renomme.json'))
+  assert.equal(verdict.status, 0, verdict.texte)
+  assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)
+})
+
+/** De quoi garder la similarité d'un renommage (`git diff -M`) quand le banc y ajoute une ligne. */
+const CORPS = Array.from({ length: 12 }, (_, i) => `// ligne ${i} assez longue pour la similarité du renommage\n`).join('')
+const CHAPITRE = { avant: 'Source/Livre/01 - A.md', apres: 'Source/Livre/001 - A.md' }
+const DETECTEUR_DU_CHAPITRE = [
+  "import { readdirSync, readFileSync } from 'node:fs'",
+  "const sites = readdirSync('Source/Livre').flatMap((n) => { const fichier = 'Source/Livre/' + n",
+  "  const lignes = readFileSync(fichier, 'utf8').split(String.fromCharCode(10))",
+  "  return ['// ANCIEN', '// NEUF'].flatMap((m) => { const c = lignes.filter((l) => l.startsWith(m)).length; return c ? [{ famille: 'f', fichier, ref: m, nombre: c, occurrence: 1 }] : [] }) })",
+  "process.stdout.write(JSON.stringify([['scripts/raw/source-format-stock.json', sites]]))",
+  '',
+].join('\n')
+const jugerLeChapitre = (texte) => jugerUnRenommage({ [POINT]: DETECTEUR_DU_CHAPITRE, [CHAPITRE.avant]: `// ANCIEN un\n${CORPS}` }, (git, racine) => {
+  git('mv', CHAPITRE.avant, CHAPITRE.apres)
+  writeFileSync(join(racine, CHAPITRE.apres), texte)
+  git('add', CHAPITRE.apres)
+})
+test('#5450 un CHAPITRE renommé : le renommage pur ne fait naître aucun site', () => {
+  const verdict = jugerLeChapitre(`// ANCIEN un\n${CORPS}`)
+  assert.equal(verdict.status, 0, verdict.texte)
+  assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)
+})
+for (const [geste, ajout, attendu] of [['une hausse', '// ANCIEN deux\n', /HAUSSE/], ['une naissance', '// NEUF un\n', /NEUF/]])
+  test(`#5450 un CHAPITRE renommé et réécrit : ${geste} se refuse`, () => {
+    const verdict = jugerLeChapitre(`// ANCIEN un\n${ajout}${CORPS}`)
+    assert.notEqual(verdict.status, 0, verdict.texte)
+    assert.match(verdict.texte, attendu)
+  })
+
 test('#6282 une porte interrompue n’abandonne aucune mesure : les deux bornes, en vol en même temps, s’arrêtent avec elle', async () => {
   const { racine, sha } = instanceDeDepot({
     fichiers: {

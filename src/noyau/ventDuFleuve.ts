@@ -9,12 +9,14 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import type { TableStepDef } from './cascade';
 import type { Get } from './flowTypes';
 import type { RiverVoyageState } from './jourDuFleuve';
-import { displayStep, pousseSi, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { etapeDuVentVariable } from './ventVariable';
+import type { TableStepDef } from './tableDEtape';
+import { displayStep } from './etapesSansTest';
+import { pousseSi } from './bandes';
+import { tableStep } from './etapesATable';
 
 export const VENT_DU_FLEUVE = 'fleuve-vent';
 export const FORCE_DU_VENT = 'fleuve-vent-force';

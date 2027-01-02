@@ -1,17 +1,19 @@
 /**
  * LA JUSTICE ET SES GEÔLES (MyEdO/game#7420, plan `docs/plans/2026-12-22-guet-justice-prisons-contacts.md`) : les ops de la
- * justice (`OPS_DE_LA_JUSTICE`, `engine/famillesDOps.ts`) sur le casier (`engine/justice.ts`) et la détention
+ * justice (famille `justice`) sur le casier (`engine/justice.ts`) et la détention
  * (`EtatDeJeu.detenus`) des héros. La procédure (patrouille, arrestation, procès, peines) est écrite dans les tables que ces
  * ops enchaînent. DSLF 084 ; DSLF 085 ; DSLF 088 ; DSLF 090
  */
+import { lieuxParDistance } from './mesureDesRoutes';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { Compagnie, Detenu, Jeu, Peine } from './etat';
+import type { Compagnie, Jeu } from './etat';
+import type { Detenu, Peine } from './etatDesCompagnies';
 import type { ScheduledEffect } from './pendings/echeances';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { Combatant } from '../engine/types';
-import type { OpDeLaJustice } from '../engine/famillesDOps';
+import { rangeeDeLaSource, type Combatant } from '../engine/types';
+import type { OpDeFamille } from '../engine/famillesDOps';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Geole } from '../data/schemas/grammaire/justice';
 import type { ContexteDuMonde } from './opsDuMonde';
@@ -25,7 +27,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { fromBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
-import { jouerLeDelit } from './triggeredEffects';
+import { jouerLeDelit } from './declenchement';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -44,13 +46,9 @@ import {
 } from './compagnies';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { toucherLaRancon } from './captifs';
-import { faitsDuMouvement, payeursDeLAmende, payFromGroup } from './bourseFlow';
+import { payeursDeLAmende, payFromGroup } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
-import { lieuxParDistance } from './mesureDesRoutes';
-import {
-  designeLeLieu,
-  placeById,
-} from './worldMap';
+import { designeLeLieu, placeById } from './worldMap';
 
 /** Où se tient le héros de la place `place` : la geôle d'un détenu, le lieu de sa compagnie, ou, en marche au tour de
  *  campagne, celui d'où elle est partie ; `undefined` hors de la carte. */
@@ -178,7 +176,7 @@ const aVie = (d: Detenu): boolean => d.terme === undefined && d.amende === undef
 
 /** Le héros de la place `place` gardé par l'op `o` (`detenir`) ; détenu dont la détention court encore, il purge cette peine
  *  à la suite, avant toute détention à vie ; captif de guerre livré, il commence sa première peine. Rien hors de la carte, ni pour le dernier héros vivant du groupe d'une partie sans tour de campagne. DSLF 085 l.11 ; DSLF 090 */
-function emprisonner(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'emprisonner' }>, place: PlaceDuHeros): EntreeDuJournal[] {
+function emprisonner(get: Get, set: SetFn, o: Extract<OpDeFamille<'justice'>, { op: 'emprisonner' }>, place: PlaceDuHeros): EntreeDuJournal[] {
   const s = get();
   const { heros } = place;
   const ici = lieuDeLaPlace(s, place);
@@ -230,7 +228,7 @@ export function remettreALaCompagnie(get: Get, set: SetFn, id: string, compagnie
 /** L'op `mandat` `o` contre le héros de la place `place` : sous un `poseur`, ou pour le délit dont il répond, un mandat de
  *  plus à son casier (`avecLeMandat`), au tableau d'annonces le plus proche (`tableauLePlusProche`). DSLF 102 ;
  *  DSLF 104 l.67-90 ; MyEdO/game#7467 */
-function rechercher(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'mandat' }>, place: PlaceDuHeros): EntreeDuJournal[] {
+function rechercher(get: Get, set: SetFn, o: Extract<OpDeFamille<'justice'>, { op: 'mandat' }>, place: PlaceDuHeros): EntreeDuJournal[] {
   const s = get();
   const { heros } = place;
   const ici = lieuDeLaPlace(s, place);
@@ -252,14 +250,15 @@ export const ecrireLeCasier = (get: Get, set: SetFn, heros: Combatant, changer: 
 /** L'acte que nomme un délit : la rangée de table ou l'Activité qui le commet. */
 function acteDuDelit(s: Jeu & CatalogueDeLaPartie, { source, activite }: ContexteDuMonde): Designe | undefined {
   const cat = catalogueDu(s);
-  if (source !== undefined) return { id: source, nom: dataLabel(refLabel('effectTableRows', { id: source }, undefined, cat)) };
+  const rangee = rangeeDeLaSource(source);
+  if (rangee !== undefined) return { id: rangee, nom: dataLabel(refLabel('effectTableRows', { id: rangee }, undefined, cat)) };
   return activite === undefined ? undefined : { id: activite, nom: dataLabel(refLabel('activities', { id: activite }, undefined, cat)) };
 }
 
 /** Le délit de l'op `o`, dont répond le héros de la place `place` ; sans gravité, celui qui le tient en geôle
  *  (`Detenu.gravite`), déjà commis. Au tour de campagne, un fait du tour, qui ne nomme sa
  *  compagnie que commis au grand jour ; aucun pour une compagnie cachée (`Compagnie.cachee`). DSLF 084 l.37-41 */
-function commettre(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'delit' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
+function commettre(get: Get, set: SetFn, o: Extract<OpDeFamille<'justice'>, { op: 'delit' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const s = get();
   const gravite = o.gravite ?? detentionDe(s, place.heros.id)?.gravite;
   if (!gravite) return [];
@@ -277,7 +276,7 @@ function commettre(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'delit'
 }
 
 /** Joue l'op de la justice `o` sur le héros placé `heroId`, et rend ses entrées du journal ; aucune pour un mort. */
-export function jouerLOpDeLaJustice(get: Get, set: SetFn, o: OpDeLaJustice, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] {
+export function jouerLOpDeLaJustice(get: Get, set: SetFn, o: OpDeFamille<'justice'>, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const s = get();
   const place = placeDuHeros(s, heroId);
   const detenu = detentionDe(s, heroId);
@@ -325,11 +324,12 @@ export function reprendreLesDetenus(set: SetFn, dissoute: Pick<Compagnie, 'id' |
 export function payerLAmende(get: Get, set: SetFn, heroId: string): void {
   const detenu = garanti(detentionDe(get(), heroId), heroId, 'détenu à l’amende');
   if (detenu.amende === undefined) return;
+  const source = { libelle: t(`justice.paiement.${detenu.captif ? 'captif' : detenu.geole}`) };
   const montant = fromBrass(detenu.amende);
-  const debits = payFromGroup(get, set, montant, { motif: 'amende', beneficiaires: { [heroId]: montant } }, payeursDeLAmende(get(), detenu));
-  if (!debits) return;
+  const paye = payFromGroup(get, set, montant, { motif: 'amende', beneficiaires: { [heroId]: montant }, source }, payeursDeLAmende(get(), detenu));
+  if (!paye) return;
   if (detenu.captif) toucherLaRancon(get, set, { lieu: detenu.lieu.lieu, gardien: detenu.captif.gardien }, detenu.amende);
-  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, { libelle: t(`justice.paiement.${detenu.captif ? 'captif' : detenu.geole}`) }), ...acheverLaPeine(get, set, garanti(detentionDe(get(), heroId), heroId, 'détenu à l’amende'))]);
+  get().ecrireAuJournal([...paye.faits, ...acheverLaPeine(get, set, garanti(detentionDe(get(), heroId), heroId, 'détenu à l’amende'))]);
 }
 
 /** Rend les détenus morts à leur compagnie (`liberer`), et paie les amendes (`payerLAmende`) des détenus de l'IA. */

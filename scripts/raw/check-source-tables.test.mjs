@@ -13,13 +13,18 @@ import {
   FAMILLES, STOCK_PATH, ecartsDuDe, tablesARelire,
 } from './check-source-tables.mjs'
 import { avecLivresForges } from './lib/livreForge.testkit.mjs'
-import { violationsDuLecteur } from '../source/porteDuSource.mjs'
+import { violationsDesLivres, violationsDuLecteur } from '../source/porteDuSource.mjs'
 import {
   comptesParFamille, ecartDeRegeneration, entreesRegenerees, lireEntreesDeSite, naissanceEnPlace, texteEnPlace, texteRegenere,
 } from '../guards/lib/stockDeSites.mjs'
 import { cleDeSite, ecartDuVolet, naissanceDu } from '../guards/lib/stock.mjs'
+import { carriereDeLegende } from '../guards/lib/progressionSchemas.mjs'
+import { tablesDeSchema } from './lib/schema-de-progression.mjs'
 import { BOOKS } from './_lib.mjs'
-import { parseChapitre, tablesOf } from '../../src/data/schemas/source/decoupe.ts'
+import { parseChapitre } from '../../src/data/schemas/source/decoupe/chapitre.ts'
+import { tablesOf } from '../../src/data/schemas/source/decoupe/tables-de-section.ts'
+import { stripSpans } from '../../src/data/schemas/source/decoupe/bloc.ts'
+import { estSeparateur } from '../../src/data/schemas/source/decoupe/table.ts'
 
 const FICHIER = 'Source/Livre/01 - Fixture.md'
 const familles = (texte) => sitesDuChapitre(texte, FICHIER).map((s) => s.famille).sort()
@@ -534,4 +539,21 @@ test('#7482 : `tablesARelire` rend les sites d’un seul livre et ses tables tir
 
 test('#7482 : `tablesARelire` lève sur un livre non découpé, jamais « 0 site »', () => {
   assert.throws(() => tablesARelire({ dir: join(tmpdir(), 'livre-jamais-decoupe') }), /livre non découpé.*livre-jamais-decoupe/)
+})
+
+/** Les tables de schéma de progression d'un texte que n'intitule ni leur bannière, ni la ligne imprimée au-dessus (le bandeau
+ *  extrait en table distincte compris, ADE I `40` l.86). */
+const schemasSansIntitule = (texte) => {
+  const lignes = texte.split('\n')
+  return tablesDeSchema(texte).filter(({ debut, table }) => {
+    const dessus = lignes.slice(0, debut).map(stripSpans).findLast((l) => l.trim() !== '' && !estSeparateur(l))
+    return ![table.titre, dessus].some((t) => t && carriereDeLegende(t.replace(/[|*#]/g, ' ')) !== null)
+  }).map(({ debut }) => debut + 1)
+}
+
+test('#5541 : chaque schéma de progression du Source porte l’intitulé que son livre imprime', () => {
+  const table = ['| WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |', '|---|---|---|---|---|---|---|---|---|---|', '| h | | | | h | | ② | ③ | ④ | h |'].join('\n')
+  assert.deepEqual(schemasSansIntitule(`#### **PILOT ADVANCE SCHEME**\n\n${table}\n`), [])
+  assert.deepEqual(schemasSansIntitule(`*Prose de la carrière.*\n\n${table}\n`), [3])
+  assert.deepEqual(violationsDesLivres((chapitres) => chapitres.flatMap(({ fichier, texte }) => schemasSansIntitule(texte).map((l) => `${fichier}:${l}`))), [])
 })

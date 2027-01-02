@@ -12,13 +12,12 @@ import { type EntreeDuJournal, entreeDEtapeDuSort, entreeDeConsequencePerdue, en
 import { immuniseAuSort } from '../../engine/traits/dispatch';
 import { auDomaineDuLancement, domaineDuLancement } from '../../engine/grimoire';
 import { nomDe } from '../../engine/nom';
+import { type CastResult, isMagicMissile } from '../../engine/magic';
 import {
-  type CastResult,
   type PorteeDuSort,
   drDuSortContre,
   entreeDIncantation,
   evaluateMissile,
-  isMagicMissile,
   issueDuJetDIncantation,
   modDeZoneContre,
   porteeDuLancement,
@@ -27,7 +26,7 @@ import {
   sousLaResistance,
   spellDRModFor,
   talentSpellDRMod,
-} from '../../engine/magic';
+} from '../../engine/testDeMagie';
 import { type IssueDeTest, issueDeMarge } from '../../engine/issueDeTest';
 import { markAttacked } from '../../engine/engagement';
 import type { LancerDuSort, SortSurLaCible, ToucheDeProjectile } from '../pendings/coup';
@@ -37,6 +36,7 @@ import { dansUnEvenement } from './triggeredTest';
 import {
   type PasseDuLancer,
   type ToucheAppliquee,
+  aSaLocalisation,
   atteinteDuSort,
   contactManque,
   coupDuProjectile,
@@ -51,29 +51,23 @@ import {
   runCastFlow,
   toucheDuLancer,
 } from './lancer';
-import { clore, objetEnJeu, objetsQueViseLeSort, viseParLeSort } from './incantation';
-import {
-  type AttackResult,
-  coupApplique,
-  jugerLaLocalisation,
-  rateSurLocalisationAbsente,
-  toucheATrancher,
-  toucheAvecPrise,
-  toucheNonIgnoree,
-} from '../../engine/combat';
+import { clore } from './apresLeLancer';
+import { objetEnJeu, objetsQueViseLeSort, viseParLeSort } from './incantation';
+import { type AttackResult } from '../../engine/modeDeCombat';
+import { coupApplique, rateSurLocalisationAbsente, toucheNonIgnoree } from '../../engine/toucheResolue';
+import { jugerLaLocalisation, toucheATrancher, toucheAvecPrise } from '../../engine/combat';
 import { incomingDamageNullified } from '../../engine/mitigation';
 import {
   acquerirLesEtapesDuCoup,
   instantaneAvantLeCoup,
   natureDuCoup,
   plaieSurDegats,
-  planifierLesCritiques,
-  pousserLaNouvelleLocalisation,
   preEncaisser,
   releverLesEtapesDuCoup,
   sortDuCoup,
   sourceDuLancer,
 } from './critique';
+import { planifierLesCritiques, pousserLaNouvelleLocalisation } from './deroulementDesCritiques';
 import {
   destinAvantLesDegats,
   issueNiee,
@@ -88,7 +82,8 @@ import { confierALaFenetre, coupDeLaPerte, retenirLesEffets, sousLeCoup } from '
 import type { CoupSuspendu, DeviationCtx } from '../pendings/critique';
 import { appliquerLesCritiques, applyCoupCritiqueSec, apresLeCritiqueDe, jouerOuConfier, solderLeCoup } from './critiquesDuCoup';
 import type { Applique } from '../../engine/faits';
-import { applyZeroWounds, isOutOfAction } from '../../engine/conditions';
+import { applyZeroWounds } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { garderLesBlessures } from '../../engine/reportDesBlessures';
 import { checkFocusInterruption } from './focalisation';
 import type { Combatant } from '../../engine/types';
@@ -96,7 +91,8 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { localisationDeLaCoque } from '../../engine/shipBuild';
 import { provenanceDuCoup } from '../planDeNavire';
 import { sortAttaqueSaCible, spellIsOffensive } from '../../engine/polariteDesOps';
-import { evalCondition, spellFlowFor } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
+import { spellFlowFor } from '../../engine/flowCore';
 import { auteurDeLaCause } from '../../engine/fortune';
 import { combatConditionCtx } from './flowEval';
 import { slBonus, valeurSansTirage } from '../../engine/formule';
@@ -119,7 +115,7 @@ export const crochetDuProjectile = (get: Get, set: SetFn): Required<Pick<OpsCtx,
       sortie.push(entreeDeConsequencePerdue({ entite: { kind: 'sort', id: sort.id } }, 'cible'));
       return 0;
     }
-    if (immuniseAuSort(cible.traits, { famille: sort.famille, domaine: domaineDuLancement(caster, sort, cat) }, cat)) {
+    if (immuniseAuSort(cible, { famille: sort.famille, domaine: domaineDuLancement(caster, sort, cat) }, cat)) {
       sortie.push(entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuxSorts', sort: sort.id }));
       return 0;
     }
@@ -160,14 +156,15 @@ export const crochetDuProjectile = (get: Get, set: SetFn): Required<Pick<OpsCtx,
  * (`planifierLesCritiques`, `appliquerLesCritiques`) ; une fenêtre de Critique la ré-entre avec ses
  * décisions (`ch.critiques`), sur la touche déjà passée par les sauvegardes.
  */
-export function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectile): ToucheAppliquee {
+export function appliquerToucheDeProjectile(get: Get, set: SetFn, recue: ToucheDeProjectile): ToucheAppliquee {
   const lignes: EntreeDuJournal[] = [];
   // `actorIn` (combat OU groupe) et non `inBattleId` : un Projectile se lance aussi HORS COMBAT
   // (couture D d'`applyCast`, `battle == null`) — les protagonistes y vivent dans le groupe.
-  const caster = actorIn(get(), ch.casterId);
-  const cible = actorIn(get(), ch.targetId);
+  const caster = actorIn(get(), recue.casterId);
+  const cible = actorIn(get(), recue.targetId);
   // Protagoniste disparu entre l'ouverture du dé et sa reprise : la conséquence se DIT (patron `operationsDe`).
-  if (!caster || !cible) return { issue: 'cible-absente', lignes: [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: ch.spell.id } }, 'cible')], blessures: 0 };
+  if (!caster || !cible) return { issue: 'cible-absente', lignes: [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: recue.spell.id } }, 'cible')], blessures: 0 };
+  const ch = aSaLocalisation(recue, caster, cible, get().catalogue);
   const spell = ch.spell;
   let mres = ch.mres;
   // Un Projectile qui ne touche pas n'a pas de coup : rien ne se dit ni ne s'applique sur cette cible.
@@ -327,7 +324,7 @@ export function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant,
     return [];
   }
   if (!cible.dead && sortAttaqueSaCible(spell, get().catalogue)) {
-    const destin = destinAvantLesDegats(cible, s.destin, get().catalogue);
+    const destin = destinAvantLesDegats(get(), cible, s.destin);
     if (destin === 'offert') {
       ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', touche: { mode: 'sort', sort: s }, cause: { genre: 'coup', assaillantId: caster.id, source: sourceDuLancer(caster.id, spell, s.sl) } });
       return [];

@@ -19,7 +19,7 @@ import { gardeDuLieu, postesDeLaFaction, tenantEnPersonne } from './garde';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { moisPasse } from './politiques';
 import { avecLesRumeurs, rumeursDe, type RumeurDeGarnison } from './rumeurs';
-import { visiblePlaces } from './worldMap';
+import { visiblePlaces } from './routesDuPlan';
 
 /** La règle optionnelle du renseignement. */
 export const REGLE_DU_RENSEIGNEMENT = 'renseignement';

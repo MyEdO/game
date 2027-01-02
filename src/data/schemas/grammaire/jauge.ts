@@ -2,7 +2,8 @@
 import { z } from 'zod';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { nommerChamps } from './meta';
-import { raffinementDeCatalogue, ref } from './ref';
+import { ref } from './ref';
+import { raffinementDeCatalogue } from './raffinement';
 import { enumNomme } from './valeurs/enums';
 
 /** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`), et d'un chef, d'un poste ou d'une compagnie (`noyau/viesDesChefs.ts`).
@@ -45,6 +46,7 @@ export const constatDeJaugeSchema = enumNomme({
   aCede: 'Elle l’a fait céder en ville',
   combatCommun: 'Elles ont vaincu ensemble',
   captifsRendus: 'Elle lui a rendu des prisonniers sans rançon',
+  butinRendu: 'Elle lui a rendu ce qu’elle lui avait pris',
   chefPerdu: 'Elle lui a pris un chef',
   cadeau: 'Elle lui a fait un présent',
   duRegle: 'Elle a tenu ce qu’elle lui devait',
@@ -59,7 +61,7 @@ export type ConstatDeJauge = z.output<typeof constatDeJaugeSchema>;
 const DU_LIEU = ['corvee', 'sansCorvee', 'guetAuComplet', 'guetDegarni', 'indemnise', 'impotHaut', 'impotBas', 'ruesLaissees', 'pille', 'refugies', 'bataille', 'assiege', 'detrousse', 'enPaix', 'garde'] as const satisfies readonly ConstatDeJauge[];
 export type ConstatDuLieu = (typeof DU_LIEU)[number];
 /** Les constats qu'une faction fait d'une autre (`noyau/ententes.ts`). MyEdO/game#7194 */
-const DE_RELATION = ['hommesCombattus', 'lieuPris', 'aCede', 'combatCommun', 'captifsRendus', 'chefPerdu', 'cadeau', 'duRegle', 'duManque', 'parjure', 'rancuneOubliee', 'amitieRefroidie'] as const satisfies readonly ConstatDeJauge[];
+const DE_RELATION = ['hommesCombattus', 'lieuPris', 'aCede', 'combatCommun', 'captifsRendus', 'butinRendu', 'chefPerdu', 'cadeau', 'duRegle', 'duManque', 'parjure', 'rancuneOubliee', 'amitieRefroidie'] as const satisfies readonly ConstatDeJauge[];
 export type ConstatDeRelation = (typeof DE_RELATION)[number];
 export type ConstatDuChef = Exclude<ConstatDeJauge, ConstatDuLieu | ConstatDeRelation>;
 /** De qui se fait le constat `fait` : d'un lieu, d'une relation entre factions, ou d'un chef. */

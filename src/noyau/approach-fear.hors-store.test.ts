@@ -15,16 +15,17 @@ import { fearedSourcesTowards } from './combat/deplacement';
 import { advanceTurn } from './combat/passageDuTour';
 import { finishPlayerAction } from './combat/finDeCombat';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { seedBattleRng } from './battleRng';
-import { stacks, COND, poserLEtat } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { refLabel } from '../data';
 
 import type { Combatant } from '../engine/types';
 import { setCadence } from '../engine/cadence';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { jetDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
@@ -33,6 +34,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { testAvec } from './testDeScene.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque } from './attaque.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -221,7 +223,7 @@ describe('approachFearTrigger — l’unité est le DÉPLACEMENT COMPLET, pas le
  * PREMIÈRE de ses portes : le premier dé de l'acteur (`eprouverAvantLeDe`), une réaction à sa Charge (`subirLaCharge`), une Action prise (`markActed`) ou la fin du tour (`advanceTurn`).
  * Un déplacement annulé n'effraie donc JAMAIS, et l'attaque qui suit le déplacement n'est pas un
  * second événement. La SURFACE du Test (rangée interactive vs inline) reste dérivée de la POSSESSION
- * par le déclencheur lui-même (`humanControlled`), jamais du camp.
+ * par le déclencheur lui-même (`pilotedByHuman`), jamais du camp.
  */
 describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => {
   const NET_SOLO = { mode: 'local' as const, mySeat: 0, gmSeat: undefined, ownership: {} };

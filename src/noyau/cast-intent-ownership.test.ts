@@ -2,16 +2,21 @@
  * L'INCANTATION SUIT SON LANCEUR (#1005) : l'étape du Sort d'un ennemi est à tous les sièges (`groupOwner`, owner de fenêtre `'*'`),
  * pour que sa cible et les contre-lanceurs la voient ; ses verbes et ses réglages restent au siège qui tient le lanceur.
  */
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect } from 'vitest';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type RollVerb } from './flowVerbs';
 import { intentAllowedFor, seatInfluences } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
-import { GUEST_INTENTS } from './intentionsDeSiege';
-import { etatInitialDuJeu, type Jeu } from './etat';
+import { verbesDInvite } from './intentionsDeSiege';
+import { type Jeu } from './etat';
 import { etapeDIncantation } from './incantation.testkit';
 import { cascadeDeTest } from './cascade.testkit';
 import { REGLAGES_DE_L_INCANTATION, REGLAGES_DU_JET, type DeclarationDuReglage } from './reglagesDuJet';
 import { cascadeDuTest } from './testDeScene.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { poserLesTables } from './tablesPosees';
+import { tablesDuJeu } from './tablesDuJeu';
+
+beforeEach(() => poserLesTables(tablesDuJeu()));
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
@@ -45,8 +50,8 @@ const sieges = (s: Jeu, intent: string, args: unknown[]) => [0, 1, 2].map((siege
 const VERBES = FLOW_VERBS.cascade.verbs.filter((v) => v !== 'imposerLaRelance');
 
 describe('#1005 — l’incantation : la dépense suit le lanceur', () => {
-  it('chaque verbe est atteignable par un invité (`GUEST_INTENTS`), et aucun siège n’impose la Relance de l’étape', () => {
-    expect(VERBES.filter((v) => !GUEST_INTENTS.has(NOM_DU_VERBE_DE_JET[v]))).toEqual([]);
+  it('chaque verbe est atteignable par un invité (`verbesDInvite`), et aucun siège n’impose la Relance de l’étape', () => {
+    expect(VERBES.filter((v) => !verbesDInvite().has(NOM_DU_VERBE_DE_JET[v]))).toEqual([]);
     expect(sieges(state(H_GUEST), ...geste('imposerLaRelance'))).toEqual([false, false, false]);
   });
 
@@ -77,7 +82,7 @@ const REGLAGES = REGLAGES_DE_L_INCANTATION.filter((r) => !(REGLAGES_DU_JET.casca
 describe('#3368 — un réglage de l’incantation (`jetRegler`) suit le lanceur', () => {
   it('témoin : les réglages de l’incantation, et le verbe atteignable par un invité', () => {
     expect(REGLAGES.length).toBeGreaterThan(15);
-    expect(GUEST_INTENTS.has('jetRegler')).toBe(true);
+    expect(verbesDInvite().has('jetRegler')).toBe(true);
   });
 
   it.each(REGLAGES)('%s : le siège du lanceur héros seul ; celui d’un ennemi, au siège MJ seul, à fenêtre partagée', (reglage) => {

@@ -1,18 +1,19 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { draineCascade } from './cascade.testkit';
-import type { AttackResult } from '../engine/combat';
-import { stacks, COND } from '../engine/conditions';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { stacks } from '../engine/pionsDEtat';
 import { seedBattleRng } from './battleRng';
-import { emptyScene } from './monde/scene';
 import { armeDePosteDeTest, armeDeTest } from '../engine/objetsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(20261116); });
@@ -20,10 +21,10 @@ beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(20261116); });
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const ARMURE = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 
-const combattant = (id: string, camp: 'groupe' | 'ennemis', x: number, traits: { id: string }[] = []): Combatant => (blessuresSurLeProfil({
-  id, name: id, camp, characteristics: CHARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], traits,
+const combattant = (id: string, camp: 'groupe' | 'ennemis', x: number, traits: { id: string }[] = []): Combatant => (combattantDeTest({
+  id, label: id, camp, characteristics: CHARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], traits,
   movement: 4, skills: [], talents: [], engagedWith: [], pos: { x, y: 7 }, size: 'moyenne', weapons: [], items: [], armour: ARMURE,
-}) as unknown as Combatant);
+}));
 
 const RATE: AttackResult = { hit: false, attackerRoll: 72, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST };
 

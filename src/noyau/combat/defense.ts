@@ -1,8 +1,9 @@
+import { testeSubstitue } from '../../engine/modeDeCombat';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import { sansLesDR } from '../../engine/drDeLEchange';
 import { voileDuLieu } from '../meteoDuLieu';
 import { nomDe } from '../../engine/nom';
-import type { Jeu, BattleState, ShootingStanceKey } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState, ShootingStanceKey } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { AttaqueJetee, AttaqueDue } from '../pendings/attaque';
 import type { PendingBladeTrap } from '../pendings/incident';
@@ -10,17 +11,9 @@ import type { DefenseDue } from '../pendings/defense';
 import type { SuiteDeCoup } from '../pendings/coup';
 import type { Combatant, Weapon } from '../../engine/types';
 import { t as tr } from '../../i18n';
-import {
-  DEFENSE_LABEL,
-  composeAttack,
-  crowdMod,
-  defenseTargetMods,
-  frozenDifficulty,
-  hydrateAttackTR,
-  rangedDefenseModes,
-  testeSubstitue,
-} from '../../engine/combat';
-import type { AttackResult, ContexteDeDefense, RollBreakdown, LignesDeDefense } from '../../engine/combat';
+import { DEFENSE_LABEL, composeAttack, crowdMod, defenseTargetMods, frozenDifficulty, hydrateAttackTR } from '../../engine/modificateursDAttaque';
+import { rangedDefenseModes } from '../../engine/toucheResolue';
+import type { AttackResult, RollBreakdown, LignesDeDefense, ContexteDeDefense } from '../../engine/modeDeCombat';
 import { reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
 import { bouclierDuBinomeEnJeu } from './surnombre';
@@ -37,7 +30,8 @@ import { choisitSaPostureDeTir } from '../../engine/relations';
 import { objetSourceDeLArme } from '../../engine/weaponLoad';
 import { objetTenu } from '../../engine/items/gabarit';
 import { mainLibrePour } from '../../engine/items/reception';
-import { isOutOfAction, cannotDefend } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { cannotDefend } from '../../engine/porteeDUnTest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -48,18 +42,25 @@ import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import type { Echelle } from '../../geometry/grid';
 import { mountMovement } from '../mount';
 import { vehiculeDeBord, motifDeSeparation } from '../monde/shipPostes';
-import { defenseDuPilote } from '../airVoyageFlow';
+import { defenseDuPilote } from '../altitudeDuVol';
 import { quiDefend } from '../conduiteDeCoque';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { defenseSurfaced } from '../netOwnership';
 import { payeurHumain } from '../relanceImposee';
 import { tenuParUnHumain } from '../sieges';
 import { defenseDeMelee, feinteOfferte } from '../combatManeuvers';
-import { displayStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, pushChoice } from '../rollSeam';
+import { displayStep } from '../etapesSansTest';
+import {
+  idDansLaSequence,
+  monoStep,
+  openSequence,
+  pushChoice,
+  libelleDuTeste,
+} from '../rollSeam';
 import type { ChoiceSpec } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeGeste } from '../../engine/journal';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { recapDe } from '../recapLine';
 import { faitsDeLaSaisie } from './crochets';
 import { suspendreLeCritique, instantaneAvantLeCoup } from './critique';
@@ -68,9 +69,11 @@ import { distanceDeLAttaque, attackEnv } from './environnement';
 import type { resolveAttack } from './resolution';
 import { crowdEligible, engagesDuTirDansLaMelee, attackWeaponOf } from './arme';
 import { ligneDeDefense } from './apercu';
-import { contexteEnMelee, defenseAuTir } from './choixDeDefense';
 import { defenseSubOf, etapeDeLaDefense, parryWeaponOf, testeDeLaDefense } from './oppositionDuCoup';
-import { etapeEnAttente, reposerLaCourante } from '../cascade';
+import { etapeEnAttente } from '../sequenceOuverte';
+import { reposerLaCourante } from '../jetDeLEtape';
+import { sansLesDR } from '../../engine/drDeLEchange';
+import { contexteEnMelee, defenseAuTir } from './choixDeDefense';
 import { chargeDuCoup } from '../etapeDAttaque';
 
 /**
@@ -124,7 +127,7 @@ export function proposerLePiegeALame(get: Get, set: SetFn, pbt: PendingBladeTrap
   const regime = garanti(hasBladeTrap(parade, cat), parade.uid, 'régime de la parade Piège-lame');
   const objet = objetSourceDeLArme(attaquant, pbt.weapon);
   const saisie = regime === 'arrachement' && spendableAdvantage(etat.battle, defenseur) > 0 && !!objet && !!mainLibrePour(defenseur, objet, cat)
-    && effectSourcesOf(defenseur, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((src) => src.effects.some((e) => e.trigger === 'onSaisieEnLAir'));
+    && effectSourcesOf(defenseur, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat, 'onSaisieEnLAir').length > 0;
   const faits = faitsDeLaSaisie(defenseur, attaquant, pbt.weapon, cat);
   const offerte = saisie && (tenuParUnHumain(etat, defenseur.id) || !enfreint(defenseur, faits, etat.gameTime, cat));
   const base = choixPiegeLame(pbt, defenseur, attaquant, parade, regime, offerte);
@@ -204,8 +207,10 @@ export function reglerLaDefense(get: Get, set: SetFn, due: DefenseDue): void {
 type RefusDeDefenseReactive = 'defense-en-cours' | 'bord-ferme' | 'non-surfacee' | 'tir-non-opposable' | 'sans-arme-de-coup' | 'hors-allonge' | 'ne-peut-se-defendre';
 
 /** Le verdict de la fenêtre de Défense réactive : son refus, ou son ouverture avec, contre un tir, les modes
- *  de défense que la fenêtre offrira. */
-function verdictDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon | undefined):
+ *  de défense que la fenêtre offrira.
+ * @internal
+ */
+export function verdictDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon | undefined):
   { refus: RefusDeDefenseReactive } | { refus: null; tir?: { distanceTiles: number; modes: ReturnType<typeof rangedDefenseModes> } } {
   if (etapeDeLaDefense(s)) return { refus: 'defense-en-cours' };
   const cat = catalogueDu(s);
@@ -222,12 +227,6 @@ function verdictDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant, targ
   if (!auContactDeLaSerie(s, attacker, target) && distanceDeLAttaque(s, attacker, target, weapon, cat) > reachTiles(weapon, echelleDe(s.scene))) return { refus: 'hors-allonge' };
   if (cannotDefend(jeteur, cat) || isInanimate(jeteur)) return { refus: 'ne-peut-se-defendre' }; // LDB 16 l.135
   return { refus: null };
-}
-
-/** La raison qui ferme la fenêtre de Défense réactive de `target` contre `weapon`, ou `null`. Lue par
- *  l'outillage de recette qui nomme son refus ; `maybeOpenDefense` lit le verdict entier. */
-export function refusDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon | undefined): RefusDeDefenseReactive | null {
-  return verdictDeDefenseReactive(s, attacker, target, weapon).refus;
 }
 
 /** Le jet d'attaquant DÉJÀ tiré, figé pour la fenêtre de Défense : le Test et la Difficulté qui a fait sa
@@ -307,7 +306,7 @@ export function maybeOpenDefense(
  * Gardes : jet d'attaquant posé, sans jet de défense au résultat, qui que tienne le défenseur (celle qu'aucun siège ne
  * tient se joue d'office) ; défenseur capable de défendre (`cannotDefend`) et animé ;
  * coup que nul n'oppose (CRB 086 l.246), tir dans le tas (LDB 14 l.104) et pilonnage de zone
- * (AA 78 l.35/37) n'ouvrent aucune fenêtre ;
+ * (AA 78 l.33/35) n'ouvrent aucune fenêtre ;
  * gardes RAW de mode (portée de mêlée Allonge comprise —
  * RAW-3 ; `rangedDefenseModes` : un tir sans mode reste NON OPPOSÉ, LDB 13 l.125).
  *

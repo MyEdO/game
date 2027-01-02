@@ -27,6 +27,7 @@ import type { TestScenario } from './_shared';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { t } from '../../i18n';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { poserLInventaire } from '../../engine/items/pose';
 
 /** Cible inerte : M 0 (ne bouge pas), beaucoup de Blessures (encaisse) → on observe le tir/ciblage.
  *  Son `appearance.species` (posé sur chaque exemplaire de la rencontre) est une donnée D'ATTENTE : aucun
@@ -59,7 +60,7 @@ function tireur(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   const carreaux = itemFromTrappingById('carreau', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
   const lant = itemFromTrappingById('lanterne', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
   lant.equipped = true; // PORTÉE → halo de lumière qui le suit (gate : un objet rangé n'éclaire pas)
-  h.items = [arb, carreaux, lant];
+  poserLInventaire(h, [arb, carreaux, lant]);
   h.loadouts = undefined;
   h.activeLoadoutId = undefined;
   recomputeLoadout(h);
@@ -81,7 +82,7 @@ function bretteur(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   }
   const main = itemFromTrappingById('arme-simple', idNeuf, undefined, contexteDeNaissanceDObjet(h)); // formChoices (épée→hache/masse/…), forme résolue au catalogue
   const off = itemFromTrappingById('dague', idNeuf, undefined, contexteDeNaissanceDObjet(h));
-  h.items = [...(h.items ?? []), main, off].filter(Boolean) as ItemInstance[];
+  poserLInventaire(h, [...(h.items ?? []), main, off].filter(Boolean) as ItemInstance[]);
   if (main && off) {
     const id = loadoutCreate(h);
     loadoutSetSlot(h, id, 'main', main.uid);
@@ -158,7 +159,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   ],
   startMessage:
     { texte: "Cour d'entraînement, de nuit (brouillard de guerre : ~5 cases de vue). Le Tireur porte une lanterne, le " +
-    `Tueur nain voit dans le noir, la Sorcière connaît Lumière. Ouvrez la fiche du ${BRETTEUR} (onglet ${t('sheet.tab.possessions')}) pour ` +
+    `Tueur nain voit dans le noir, la Sorcière connaît Lumière. Ouvrez la fiche du ${BRETTEUR} (onglet ${t('ecran.statbloc.possessions')}) pour ` +
     "changer la FORME de son Arme simple (épée → hache…), puis avancez vers l'EST : franchir la lice lance " +
     "l'exercice. Cibles à tirer/recharger (une derrière un muret = hors LdV, une au loin dans le brouillard), " +
     "deux sparring-partners (charge / Engagé / désengagement / deux armes), une monture libre à enfourcher, " +

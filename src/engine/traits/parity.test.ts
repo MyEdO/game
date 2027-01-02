@@ -19,6 +19,7 @@ import type { TraitInstance } from '../statEntry';
 // Traits dont la mécanique vit AILLEURS que dans les helpers de `dispatch` (la raison est documentée).
 const COUVERT_AILLEURS = new Map<string, string>([
   ['harmonise-a-la-magie', 'SWC 06 l.79 : ses effets sont rangés avec les Vents tourbillonnants, que tire `tirerLesVents`'],
+  ['venin-paralysant', 'Inconscient sur Blessures infligées, Test de Résistance : `effects` AUTHORÉ du trait (fireTriggers onHit)'],
   // Marques d'un Round posées par `grantTrait`, lues par la Condition `has` de l'ouverture et du DR des Dons (TOS 29 l.9).
   ['sang-verse-pour-khaine', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],
   ['mise-a-mort-pour-khaine', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],
@@ -62,7 +63,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['morsure-du-crane-pourpre', 'Calme ou 1 point de Corruption, Focalisation et Langue (Magick) accrues au chaman — `effects` AUTHORÉ du trait (fireTriggers onHit)'],
   ['constricteur', 'Empêtré sur touche — `effects` AUTHORÉ du trait (condition empetre, escapeStrength=Force, fireTriggers onHit)'],
   ['siphonnage-de-sort', 'Sort adverse détourné : `effects` AUTHORÉ (onSortAdverse, op `detournerLeSort` des rangées de `vdm-siphonnage-de-sort`) ; VDM 96 l.97-112'],
-  ['contagieux', 'transmet au TOUCHER la maladie hébergée (`$arg`) — `effects` AUTHORÉ onHit on:victim → op `exposeDisease{difficultyShift:-2, incubation:\'instant\'}` (ops/maladies.ts), moissonnée par `applyAttackResult` (combat/toucheDuCoup.ts) et résolue au bilan de fin de combat (`decideCombatEndHeroTests`, combat/finDeCombat.ts) ; cf. `noyau/contagieux.hors-store.test.ts`'],
+  ['contagieux', 'transmet au TOUCHER la maladie hébergée (`$arg`) — `effects` AUTHORÉ onHit on:victim → op `exposeDisease{difficultyShift:-2, incubation:\'instant\'}` (ops/maladies.ts), moissonnée par `applyAttackResult` (combat/toucheDuCoup.ts) et résolue au bilan de fin de combat (`decideCombatEndHeroTests`, combat/contagionsDeFin.ts) ; cf. `noyau/contagieux.hors-store.test.ts`'],
   ['absorption', 'engloutissement de fin de Round MÉCANISÉ 100% data-driven (`absorption.effects` : onRoundEnd Empêtré×BF + Empoigné + Digéré ; digestion drain BF ignore PA/BE + créature guérit ; redirection onWoundLoss ; un/Round ; purge à la mort) — dispatché par `fireTriggers`, cf. `absorption.test.ts` (EDO 82 l.53)'],
   ['vampirique', 'drain de PB sur Morsure — `effects` AUTHORÉ du trait (Condition Flow `attackKind: morsure` + op `lifeSteal`, fireTriggers onHit)'],
   ['attaquant-immobile', 'confère Immunité Psychologique (`confereTrait`) ; `passive` : Mouvement nul et `aura` dont l’entrée Surprend qui rate sa Perception (Lustria 69 l.48-62)'],
@@ -165,9 +166,9 @@ const JOURNAL_MJ = new Map<string, string>([
   ['voleur-de-chair', 'revêt la peau d’un humain tué (trait de Gideon) — pas de système de déguisement (MJ)'],
   // Traits ZI sans système support (desc verbatim, MJ).
   ['destabilisant', 'aura ZI : une créature Instable à proximité compte ses Avantages −2 en fin de Round — pas de système d’aura inter-créatures modélisé (MJ ; cf. Feu de Tzeentch)'],
+
   // Traits VO (#5966) au seul texte : aucun champ de mécanique en donnée.
   ['telepathie', 'Lustria 151 — pas de canal de communication mentale'],
-  ['cameleon', 'Lustria 151 — `incomingAttackMod` et `incomingTestMod` portent un DR, la donnée du Trait n’en porte aucun (#5966)'],
   ['telepathie-animale', 'ADE3 82 — le joueur mène lui-même le familier : aucune consigne à transmettre'],
   ['messager-ade3', 'ADE3 82 — le familier suit le groupe sur la carte : aucun message à porter'],
   ['sans-odorat', 'VDM 12 l.169 — aucun Test du jeu ne demande l’odorat'],
@@ -266,11 +267,18 @@ const DISPATCH = new Set<string>([
   // et `provisions.traitConsumptionFactor` (composé dans `dailyFoodUpkeep`). Canal
   // dispatch (capability lue par id, MÊME lecture ciblée `c.traits` que Marque de Khorne).
   'ogre', 'lanceur-de-sorts-instinctif', 'lanceur-de-sorts-decerebre',
+  // Lustria 62 l.9 : `passive` = `incomingTestMod` et `incomingAttackMod`.
+  'cameleon',
+  // Lustria 67 l.95, l.112, l.127 : `capabilities.armuresAuDouble`, `maladiesDesSiensSeules` et `passive` (`testMod`).
+  'skink',
+  // Lustria 62 l.17-33 : `passive` (`charMod`, `grantTalent`), et la Haine de la Marque de Sotek par `parsePsychTraits`.
+  'marque-de-chotec', 'marque-de-huanchi', 'marque-d-itzl', 'marque-de-quetzl', 'marque-de-sotek', 'marque-de-tepok',
+  'marque-de-tlazcotl', 'marque-de-tzunki', 'marque-des-anciens',
   // Pisteur (LDB 85 folio 341, #1011) : `passive` = `skillDRBonus{pistage, bonusOf:initiative}` — MÊME
   // canal que Furtif, lu par le collecteur `skillDRBonus` (ops/fiche.ts) que la couche de Test générique
   // applique (`rollFlowSpecs`, spec `test`). Dispatché (passive en donnée).
   'pisteur',
-  // Démarche assurée (CRB 115 l.292) : `passive` = `testMod.terrain`, gate `drPassifs` (`engine/conditions.ts`).
+  // Démarche assurée (CRB 115 l.292) : `passive` = `testMod.terrain`, gate `drPassifs` (`engine/porteeDUnTest.ts`).
   'demarche-assuree',
   // Grimpant (LDB 85 l.160-162) : capabilities `autoClimb` + `climbFullSpeed` (donnée), lues par
   // `hasAutoClimb`/`hasClimbFullSpeed` (`traits/dispatch.ts`) → traversée verticale du pathing
@@ -285,8 +293,8 @@ const DISPATCH = new Set<string>([
   // de la divinité de son `arg` que l'auteur peut lui choisir (#3715).
   'miracles',
   // Mort-vivant : capability `undead` (donnée), lue par `traitCapability(c.traits,'undead')` — exclusion
-  // des cibles d'une manœuvre de zone (`ciblesDeManoeuvre`, `noyau/combatManeuvers.ts`), ciblage du Hurlement fantomatique, et
-  // exemption des contractions de maladie. Canal dispatch (marqueur INTERROGÉ, pas narratif).
+  // des cibles d'une manœuvre de zone (`ciblesDeManoeuvre`, `noyau/combatManeuvers.ts`), ciblage du Hurlement fantomatique ;
+  // `maladiesDesSiensSeules` (`contractionSansObjet`, `engine/disease.ts`). Canal dispatch (marqueur INTERROGÉ, pas narratif).
   'mort-vivant',
   'pacte-rompu',
   // Entêté (EDOC 040 folio 22) : `passive` = `charMod{force-mentale, +20}` — MÊME canal que Coriace/Élite/
@@ -302,12 +310,12 @@ const DISPATCH = new Set<string>([
   // Bénéfices de l'interlude (AA 85 l.9-18, l.28-30) : `grantsManeuvers`, une manœuvre déclarée à la fenêtre d'attaque
   // (`manoeuvresAccordees`, `engine/manoeuvreDuCoup.ts`).
   'tir-parfait-de-fanmaris', 'defense-de-leitdorf',
-  // Familier lié (ADE3 70 l.47, l.49 ; ADE3 68 l.9, l.35) : `effects` onDeath et onMortDuMaitre, capabilities
+  // Familier lié (ADE3 70 l.45, l.47 ; ADE3 68 l.9, l.35) : `effects` onDeath et onMortDuMaitre, capabilities
   // `corruptionPartagee`, `lienAuMaitre` et `lienDeVie` (`partageLaCorruption`, `estLieeAuMaitre`, `partageLaVie`,
   // `engine/possession.ts`), `bonusWoundsBFM` (`blessuresDesBonus`, `engine/characteristics.ts`).
   'familier-lie',
   // Familier créé (VDM 83 l.15, l.155-159, l.189-195) : capabilities `etatsDeSourceMagique` (`etatReserveALaMagie`,
-  // `engine/conditions.ts` ; `contractionSansObjet`, `engine/disease.ts`), `soinMagiqueSeul` (`opSansObjet`, `engine/ops/sansObjet.ts` ;
+  // `engine/poseDesEtats.ts` ; `contractionSansObjet`, `engine/disease.ts`), `soinMagiqueSeul` (`opSansObjet`, `engine/ops/sansObjet.ts` ;
   // `besoinDuMode`, `engine/healing.ts`), `sansSubsistance` (`soinsDesBetes`, `noyau/entretien/journee.ts`),
   // `lienAuMaitre` (`estLieeAuMaitre`, `engine/possession.ts`).
   'familier-cree',
@@ -318,6 +326,8 @@ const DISPATCH = new Set<string>([
   'machoires-distensibles',
   // Élémentaires incarnés (VDM 80 l.22-26, l.55-63) : `effects`, `grantsManeuvers` et `passive`. `sablier-brise` est dans COUVERT_AILLEURS.
   'descendre-en-cendres', 'don-du-feu', 'devoreur-de-vie', 'brouillard-d-amethyste', 'sablier-de-shyish', 'silencieux',
+  // `capabilities.frappeMortelle` (EDOC 108 l.53) ; `passive` `localisationAbsente` (PDTC 78 l.222) et `immunitePsy` (PDTC 78 l.133).
+  'frappe-mortelle', 'sans-tete', 'immunite-a-la-peur',
   // Obsession (HEPG 17 l.40-42) : `passive` issueDeSeance, `effects` au choix de l'issue et à l'horloge.
   'obsession',
 ]);

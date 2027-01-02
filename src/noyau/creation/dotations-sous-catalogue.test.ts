@@ -15,10 +15,12 @@ import { voiesDeGain } from '../verdictsDInterlude/voiesDuTest';
 import { buildAdvancementView } from '../monde/advancement';
 import { equiperDuPlan, HORS_COMBAT, simulerUnPas } from '../monde/planDuNiveau';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../betesDeFixture.testkit';
+import { battle } from '../pionsEtages.testkit';
 import { remettreEtPorter } from '../remiseDObjets';
-import { avecLeJetDEspece, dotationsDuBrouillon, newDraft } from './brouillon';
+import { avecLeJetDEspece, dotationsDuBrouillon, newDraft } from './tiragesDuBrouillon';
 import { herosDeLEngagement, verdictDEngagement } from './engagement';
-import { apresLeGeste, brouillonDeLaPartie, pagesDeCreation, rubriquesDeLaPage } from './vueDeLaCreation';
+import { apresLeGeste } from './pagesDeLaCreation';
+import { brouillonDeLaPartie, pagesDeCreation, rubriquesDeLaPage } from './vueDeLaCreation';
 import { sourceDeLaGraine } from '../rollSeam';
 
 const vide = catalogueDeTest({});
@@ -146,6 +148,19 @@ it('coche une possession acquise si elle figure au niveau suivant dans le catalo
     expect(casesDuNiveau(banc.getState().party[0], CARRIERE, 1)).toBe(cases);
     expect(casesDuNiveau(heros, CARRIERE, 1)).toBe(0);
   }
+});
+
+it('la case d’une possession gagnée en combat se coche au groupe sans y reporter la rencontre', () => {
+  const id = BETE_DE_FIXTURE;
+  const catalogue = catalogueDeTest({ ...livre, ...LIVRE_DE_LA_BETE, 'careerLevels.json': [niveau(1, []), niveau(2, [{ id, type: 'creature' }])] });
+  const heros = combattantDeTest({ id: 'membre', camp: 'groupe', career: CARRIERE, careerLevel: 1, progression: '5e' });
+  const enCombat = { ...structuredClone(heros), pos: { x: 3, y: 3 }, effortRounds: 2 };
+  const banc = ouvrirLeBanc({ catalogue, etat: { party: [heros], battle: battle([enCombat]) } });
+  banc.actions.ajouterLaPossession({ nature: 'bete', ownerId: heros.id, location: { kind: 'avec-son-proprietaire' }, ref: { id }, items: [] });
+  const { party: [auGroupe], battle: rencontre } = banc.getState();
+  const casesDeCarriere = { [CARRIERE]: { 1: { achats: 0, dotations: [expect.anything()] } } };
+  expect(auGroupe).toEqual({ ...heros, casesDeCarriere });
+  expect(rencontre?.combatants[0]).toEqual({ ...enCombat, casesDeCarriere });
 });
 
 it('juge et porte le parcours d’un PNJ à un niveau du seul catalogue transmis', () => {
@@ -285,22 +300,23 @@ it('juge l’ouverture de l’interlude et lit sa rangée et sa compétence de g
 
 it('rend et joue les tirages de création sous le catalogue de la même partie', () => {
   const espece = idDeFixtureSousCatalogue('species', 'espece-privee-dotation', undefined, vide);
+  const autre = idDeFixtureSousCatalogue('species', 'autre-espece-privee-dotation', undefined, vide);
   const colonne = idDeFixtureSousCatalogue('carrieresAleatoires', 'colonne-privee-dotation', 'colonne', vide);
   const composer = (prenom: string, faces: number, signes: boolean) => catalogueDeTest({
     ...livre,
     regles: { 'creation-signes-astraux': signes },
-    'species.json': [{
-      id: espece, type: 'species', label: 'Espèce de test', refChar: { id: 'humain' },
+    'species.json': [espece, autre].map((id) => ({
+      id, type: 'species', label: 'Espèce de test', refChar: { id: 'humain' },
       refCareer: { id: colonne }, movement: 4, fate: { fate: 2, resilience: 1, extra: 0 },
       baseChar: combattantDeTest().characteristics, skills: [], talents: [], grantGroups: [], source: SOURCE,
-    }],
+    })),
     'carrieres-aleatoires.json': [{
       id: colonne, type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de test', die: { n: 1, sides: 100 }, source: SOURCE,
       entries: [{ id: CARRIERE, min: 1, max: 100 }],
     }],
     'especes-aleatoires.json': [{
       id: 'races-ldb', type: 'especes-aleatoires', label: 'Table des races de test', source: SOURCE,
-      die: { n: 1, sides: faces }, entries: [{ min: 1, max: faces, id: espece }],
+      die: { n: 1, sides: faces }, entries: [{ min: 1, max: faces - 1, id: espece }, { min: faces, max: faces, id: autre }],
     }],
     'races.json': [{
       id: 'humain', type: 'races', label: 'Humain', individu: 'Humain', groupe: 'Humains', source: SOURCE, maleFirstNames: [prenom], femaleFirstNames: [], lastNames: ['Test'],
@@ -319,7 +335,7 @@ it('rend et joue les tirages de création sous le catalogue de la même partie',
     expect(tirage).toMatchObject({ donnees: { de: { n: 1, sides: faces } } });
     if (tirage?.genre !== 'geste') throw new Error('Tirage d’espèce absent');
     const tire = avecLeJetDEspece(d, 1, cat);
-    expect(tire.speciesRoll?.ids).toEqual([espece]);
+    expect(tire.speciesRoll?.ids).toEqual([espece, autre]);
     const nom = rubriquesDeLaPage(tire, 'details', undefined, cat).find((r) => r.genre === 'geste' && r.geste.geste === 'tirerUnNom');
     if (nom?.genre !== 'geste') throw new Error('Tirage de nom absent');
     expect(apresLeGeste(tire, nom.geste, cat).label, 'une banque à un seul nom se lit sans dé').toBe(`${prenom} Test`);

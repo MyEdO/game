@@ -12,11 +12,10 @@
  * `CRB 021 l.432`) sont en mètres dans la DONNÉE, et `rayonEnCases` les convertit à l'échelle de la scène
  * (`Scene.metresPerTile`, défaut `LDB 15 l.12`).
  */
-import { DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
 import { Scene, type SceneDuVolume, type SceneEntity, hauteurDe, layerTiles, leFeuBrule, tileAt } from './scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent } from './terrain';
-import { caseDansGrille, regardSurLaGrille, sommetAuSol, type Occ } from './opacite';
+import { caseDansGrille, regardSurLaGrille, type Occ, sommetAuSol } from './opacite';
 import { oeilDeLaCase } from './iso';
 import {
   SANS_VOILE,
@@ -45,10 +44,11 @@ import { passifsDeLaFiche, resolveQualities, type QualityCarrier } from '../../e
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rotatePropLocal, type PropData } from '../../data/schemas/props.types';
-import { cleDuRegard, type CleDuRegard } from './cleDuRegard';
 import { memoByRefDeps } from './sceneMemo';
 import type { ActiveEffect, Combatant, ItemInstance } from '../../engine/types';
 import { effetsAgissants, passifsSousCondition, type EffetSuspendable } from '../../engine/suspension';
+import { DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
+import { cleDuRegard, type CleDuRegard } from './cleDuRegard';
 
 /** Un observateur : sa case et son corps (`PointVu`), son rayon de vue (cases éclairées qu'il distingue), sa portée claire de Vision nocturne
  *  (cases qu'il voit en pleine lumière sous une lumière non nulle), l'extension que sa Vision nocturne donne au rayon de
@@ -286,7 +286,7 @@ export const porteUneFlamme = (c: Combatant, cat: Catalogue): boolean => Object.
 export function combatantLights(c: {
   id?: string;
   pos?: Pt;
-  items?: ({ uid?: string; trappingId?: string; equipped?: boolean; etat?: ItemInstance['etat']; reglageDeLampe?: ItemInstance['reglageDeLampe'] } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
+  items?: readonly ({ uid?: string; trappingId?: string; equipped?: boolean; etat?: ItemInstance['etat']; reglageDeLampe?: ItemInstance['reglageDeLampe'] } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
   weapons?: { uid?: string }[];
   activeEffects?: readonly (EffetSuspendable & { light?: ActiveEffect['light'] })[];
   passifsProjetes?: Combatant['passifsProjetes'];

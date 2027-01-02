@@ -1,22 +1,23 @@
+import { garanti } from '../../lib/garanti';
+import { type MembreEmbarque, shipboardSouls } from '../registresDuBord';
+import { tousLesGensDuBord } from '../registresDuBord';
 import type { PorteeDeCotisation } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Jeu } from '../etat';
 import type { Combatant } from '../../engine/types';
-import { estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets } from '../../engine/famillesDOps';
+import { estOpDeLaBourseDuGroupe, estOpDuMonde } from '../../engine/famillesDOps';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { shipboardSouls, tousLesGensDuBord, type MembreEmbarque } from '../registresDuBord';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { membresDeLaCotisation } from '../bourseFlow';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import type { EffectOp } from '../../engine/flowCore';
 import { bateauVise, referentDeScene } from '../navireOps';
 import { marcheursDe } from '../voyageursDuTrajet';
-import { garanti } from '../../lib/garanti';
 import { membreParId, porteurDuFlow } from '../compagnies';
 import type { EffectEnv } from './environnement';
 
 /** La cotisation que l'op du monde `o` sollicite. MyEdO/game#5251 */
 export const porteeDeLOpDuMonde = (o: GameOp): PorteeDeCotisation | undefined =>
-  (estOpDeLaBourseDuGroupe(o) && o.groupe === 'compagnie') || (estOpDuPaiementEnObjets(o) && o.portee === 'compagnie') ? 'compagnie' : undefined;
+  (estOpDeLaBourseDuGroupe(o) && o.groupe === 'compagnie') || (o.op === 'payerEnObjets' && o.portee === 'compagnie') ? 'compagnie' : undefined;
 
 /** MDG 79 l.164-166 ; LDB 22 l.64 ; CRB 046 l.5, l.89 */
 export function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp): EffectOp | null {
@@ -26,7 +27,7 @@ export function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp): EffectOp | n
     label: e.label ?? env.label,
     referent: (o) => (cotisation && membresDeLaCotisation(env.get(), cotisation).find((h) => !h.dead)) ?? referentDeScene(env.get(), porteeDeLOpDuMonde(o))
       ?? (env.porteurId === undefined ? undefined : membreParId(env.get(), env.porteurId)),
-    heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
+    heros: () => env.targets(e.on === 'heros' || e.on === 'morts' || e.on === 'captifs' ? e.on : 'groupe', e.heroId).map((c) => c.id),
     ...(cotisation !== undefined ? { cotisation } : {}),
     ...(env.source !== undefined ? { source: env.source } : {}),
     ...(env.objet !== undefined ? { objet: env.objet } : {}),

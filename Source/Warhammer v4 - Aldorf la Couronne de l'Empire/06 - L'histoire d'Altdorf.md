@@ -112,9 +112,9 @@ L'empereur Luitpold était un souverain paranoïaque, enclin à voir des esprits
 Lorsqu'on lui proposa de soutenir le projet d'Oswald von Königswald, qui consistait à infiltrer le château Drachenfels pour tuer le Grand Enchanteur, Luitpold refusa. Honteux de la réussite d'Oswald, l'Empereur envisagea d'envoyer une armée pour nettoyer le château et le raser, mais Oswald parvint à le persuader du contraire.
 
 
-### LES NOUVELLES ARMOIRIES DE L'EMPEREUR
+### <span id="page-15-0" data-folio="13"></span>LES NOUVELLES ARMOIRIES DE L'EMPEREUR
 
-<span id="page-15-0" data-folio="13"></span>Les armoiries adoptées par l'empereur Wilhelm III sont si courantes dans la capitale que de nombreux visiteurs les confondent avec le blason de la ville. Le heaume de chevalier et la couronne sont associés aux Empereurs depuis l'époque de Siegfried I er, un souverain particulièrement belliqueux qui s'est battu jusqu'au bout lors de la Bataille des Destins en 732 CI. L'ajout d'un griffon rampant sur la couronne a été institué par Magnus le Pieux après sa victoire à Kislev. Magnus a également instauré la tradition d'ajouter un bouclier portant l'initiale de l'Empereur régnant. Ce bouclier d'un noir uni rappelle au souverain qu'il devra un jour s'abandonner à Morr.
+Les armoiries adoptées par l'empereur Wilhelm III sont si courantes dans la capitale que de nombreux visiteurs les confondent avec le blason de la ville. Le heaume de chevalier et la couronne sont associés aux Empereurs depuis l'époque de Siegfried I er, un souverain particulièrement belliqueux qui s'est battu jusqu'au bout lors de la Bataille des Destins en 732 CI. L'ajout d'un griffon rampant sur la couronne a été institué par Magnus le Pieux après sa victoire à Kislev. Magnus a également instauré la tradition d'ajouter un bouclier portant l'initiale de l'Empereur régnant. Ce bouclier d'un noir uni rappelle au souverain qu'il devra un jour s'abandonner à Morr.
 
 À partir de 2369 CI, les empereurs Unfähiger ont cherché à se distinguer de Magnus en remplaçant le griffon rampant par un pégase. Par la suite, dans une tentative désespérée de séduire les Wastelanders, ils remplacèrent la créature par un triton à queue de poisson.
 

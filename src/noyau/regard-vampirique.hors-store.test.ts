@@ -8,11 +8,11 @@ import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { jouerPourLIA } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { emitCombatEvent } from './combatEvents';
+import { jouerPourLIA } from './piloteDeCascade';
 
 let banc: Banc;
 let H: string;

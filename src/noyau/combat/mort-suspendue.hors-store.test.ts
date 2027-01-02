@@ -11,11 +11,13 @@ import { resolveRoundBoundary } from './passageDuTour';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { ev, prolonger } from '../combatLog';
 import { createHero } from '../../engine/character';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { COND, poserLEtat } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { COND } from '../../engine/etatsNommes';
 
 let banc: Banc;
 const get = () => banc.getState();
@@ -34,7 +36,7 @@ function mourant(): { H: Combatant; E: Combatant } {
   const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   enemies.slice(1).forEach((e) => (e.dead = true));
   const E = enemies[0];
-  E.wounds = blessuresDeBase(10, 0, E);
+  poserLesBlessures(E, blessuresDeBase(10, 0, E));
   E.criticalWounds = 9;
   E.fate = 0;
   poserLEtat(E, COND.inconscient, 1, get().catalogue, { auteur: null });
@@ -87,7 +89,7 @@ describe('mort suspendue en combat', () => {
     const { H, E } = mourant();
     lancer(H, E, 2);
     finDeRound();
-    get().battle!.combatants.find((c) => c.id === E.id)!.wounds.current = 3;
+    poserLesBlessures(get().battle!.combatants.find((c) => c.id === E.id)!, { ...get().battle!.combatants.find((c) => c.id === E.id)!.wounds, current: 3 });
     finDeRound();
     expect(mort(E.id)).toBe(false);
   });

@@ -3,7 +3,7 @@
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import type { SensDuCourant } from '../engine/riverNavigation';
 import type { Get, Set } from './flowTypes';
-import type { TravelRecapDay } from './travelFlow';
+import type { TravelRecapDay } from './devisDeTrajet';
 
 /** État FLUVIAL d'un TravelPlan (route `river`) — persiste avec le plan. */
 export interface RiverVoyageState {

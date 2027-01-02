@@ -6,21 +6,10 @@ import type { CorpusFile } from './sourceCorpus.mjs';
  *  paramètre de déclaration nommé `id` (#142 LOT 5). */
 export type LabelRule = 'label-logic' | 'collection-key' | 'display-key' | 'label-as-id-arg';
 
-/** Règle du scan des libellés HORS champ `label` (#142 LOT 7) : `label-literal` = égalité entre une
- *  valeur de champ (ou son alias) et un littéral de libellé ; `label-switch` = même aiguillage en
- *  `switch` ; `label-record` = table indexée par des libellés. */
-export type LabelLiteralRule = 'label-literal' | 'label-switch' | 'label-record';
-
 export interface Finding {
   line: number;
   detail: string;
   rule: LabelRule;
-}
-
-export interface LabelLiteralFinding {
-  line: number;
-  detail: string;
-  rule: LabelLiteralRule;
 }
 
 export const BY_LABEL_RX: RegExp;
@@ -41,15 +30,6 @@ export const CORPUS_RACINE: string;
 export function estDansLeCorpus(rel: string): boolean;
 export const RATCHET_EXCEPTIONS: Record<string, string>;
 export function ratchetShortKey(site: { rel: string; declaration: string; rule: string }): string;
-export function isLabelLiteral(text: string): boolean;
-export function scanLabelLiteralCompare(relPath: string, contenu: string): LabelLiteralFinding[];
-/** Finding « retour d'APPEL comparé à un littéral FR » (#1694 B3). */
-export interface LabelCallLiteralFinding {
-  line: number;
-  detail: string;
-  rule: 'label-call-literal';
-}
-export function scanCallResultLiteralCompare(relPath: string, contenu: string): LabelCallLiteralFinding[];
 
 /** Finding d'index CONSTRUIT sur un champ d'affichage (#909). */
 export interface LabelKeyedIndexFinding {
@@ -68,19 +48,6 @@ export interface LabelResolverCallFinding {
 }
 export function collectLabelEntityResolvers(contenu: string): Set<string>;
 export function scanLabelResolverCalls(relPath: string, contenu: string, resolverNames: Set<string>): LabelResolverCallFinding[];
-
-/** Finding de la garde de FACE D'AFFICHAGE (#1988 §7) — (b) identité, (c) face de donnée en `string`,
- *  (d) liant littéral. `face` : la fonction en cause. */
-export interface FaceFinding {
-  line: number;
-  detail: string;
-  rule: 'face-affichage-identite' | 'face-donnee-string' | 'liant-litteral-de-face';
-  face: string;
-}
-export function collectFacesDAffichage(fichiers: readonly Pick<CorpusFile, 'rel' | 'text'>[]): Map<string, string>;
-export function scanFaceDAffichageIdentite(relPath: string, contenu: string, faces: ReadonlyMap<string, string>): FaceFinding[];
-export function scanFaceDeDonneeString(relPath: string, contenu: string): FaceFinding[];
-export function scanLiantsLitterauxDesFaces(relPath: string, contenu: string): FaceFinding[];
 
 /** Le corpus de la garde lu sur le disque (`readCorpus` de `src/`). */
 export function corpusDeLaGarde(): readonly Pick<CorpusFile, 'rel' | 'text'>[];

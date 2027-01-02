@@ -9,7 +9,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ThemesPeses } from '../data/schemas/grammaire/gouvernement';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -35,6 +35,7 @@ import { chargesDeLaFaction } from './regieDesLieux';
 import { agite } from './travauxDuLieu';
 import { gouvernementEnPlace } from './villes';
 import { designeLeLieu, ecrireLaCarte, placeById, type MapPlace } from './worldMap';
+import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -175,6 +176,18 @@ export function deciderLesConstructions(get: Get, set: Set, menacee: (garde: Com
     if (ouvrirLeChantier(get, set, lieu, voulue, bourse)) servies.add(payeur);
   }
 }
+
+/** Les actions que `creerActionsDuChantier` joue. */
+export interface ActionsDuChantier {
+  /** Ouvre au lieu que la compagnie `compagnie` tient en propre, et où elle se tient, le chantier de la construction `sorte`, payé de sa bourse (`noyau/chantierDuLieu.ts`). Refus DIT
+   *  (`refusDeFaireBatir`). MyEdO/game#6075 */
+  faireBatir: (compagnie: IdDeCompagnie, sorte: Id<'serviceDeLieu'>) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  faireBatir: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDuChantier>;
 
 /** Le verbe des chantiers. */
 export function creerActionsDuChantier(get: Get, set: Set) {

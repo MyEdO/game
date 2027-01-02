@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';
-import type { EtatDeVille } from './etat';
+import type { EtatDeVille } from './etatDesCompagnies';
 import { gouvernementEnPlace, gouvernementJoue, issuesOuvertes, villeDe } from './villes';
 import { rouvrirLaSauvegarde, type PartieAuGroupe } from '../hote/partie';
 import { lireSave, snapshotSave } from './persistance/save';

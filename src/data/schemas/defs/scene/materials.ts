@@ -57,7 +57,7 @@ const chargeParDiscriminant = {
   prop: ['couleur', 'roughness', 'metalness', 'opacity'],
   roof: [
     'couverture', 'vueDeDessus', 'N', 'E', 'S', 'O', 'line',
-    'eaveOverhangM', 'soffite', 'fasciaDropM', 'fasciaThickM', 'fascia', 'ridgeCap', 'kit', 'motif',
+    'eaveOverhangM', 'soffite', 'fasciaDropM', 'fascia', 'ridgeCap', 'kit', 'motif',
   ],
   relief: ['built', 'face', 'foot', 'slopeTop', 'shadeDark'],
 } as const satisfies Record<MaterialDomain, readonly string[]>;
@@ -92,7 +92,6 @@ const doc = document(
     eaveOverhangM: z.number().optional(),
     soffite: z.string().optional(),
     fasciaDropM: z.number().optional(),
-    fasciaThickM: z.number().optional(),
     fascia: z.string().optional(),
     ridgeCap: z.string().optional(),
     kit: kitDeToitSchema.optional(),
@@ -133,7 +132,6 @@ const doc = document(
     },
     soffite: { label: 'Couleur de soffite', hint: 'Sous-face de l’avant-toit' },
     fasciaDropM: { label: 'Hauteur de planche de rive', hint: 'En mètres' },
-    fasciaThickM: { label: 'Épaisseur de planche de rive', hint: 'En mètres' },
     fascia: { label: 'Couleur de planche de rive' },
     ridgeCap: { label: 'Couleur de faîtière' },
     kit: {

@@ -31,7 +31,8 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { nomDeLaCargaison } from '../engine/cargo';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { type Condition } from '../engine/flowCore';
 import { ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
 import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
 import { conclureLaPrise } from './interactionsDExploration';
@@ -40,12 +41,13 @@ import { lesDesA } from './battleRng.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { etapeCourante, marchander, poserLeDeDuMarchandeur, prixEnVue, trancher, validerLeLotDeDes } from './cargaison.testkit';
 import { echoppesDInterlude } from './interlude/evenement';
-import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeRefus } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { MARCHANDAGE } from '../engine/bargain';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { willAutoResolve } from './combatAuto';
-import { refusDuRepos } from './restFlow';
+import { refusDuRepos } from './ouvertureDuRepos';
 import { refusDuMarche } from './landMarketFlow';
 import { autrePortAuHasard, currentPort, refusDuPort } from './portFlow';
 import { openPortAt } from './voyageEnMer/journee';
@@ -242,7 +244,7 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
     expect(payerLePrix(banc.getState, banc.setState, prix, { libelle: fixtureText('essai') })).toBeNull();
     expect([boisIci(banc), boisAilleurs()]).toEqual([100, 5]);
 
-    jouerAuLoin({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'echangerDuRavitaillement', n: 1 }, { op: 'bloquerLePort' }] } });
+    jouerAuLoin({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'echangerDuRavitaillement', n: 1 }, { op: 'peserSurLeLieu', etatDuLieu: 'blocus' }] } });
     expect([banc.getState().ravitaillementEchange, Object.keys(banc.getState().blocus)]).toEqual([{ [AILLEURS]: 1 }, [AILLEURS]]);
   });
 

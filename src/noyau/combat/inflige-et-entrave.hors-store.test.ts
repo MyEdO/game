@@ -6,26 +6,26 @@ import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { qualiteDeFixture } from '../../engine/bouclierDuCrb.testkit';
-import type { AttackResult } from '../../engine/combat';
-import { hasCondition, poserLEtat } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { nomDe } from '../../engine/nom';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { issueDuCoupDeTest } from '../../engine/journal.testkit';
+import { issueDuCoupDeTest, coupDeTest } from '../../engine/journal.testkit';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
 import { areaTargets, resolveWeaponArea } from '../combatArea';
-import { offresDeLActif } from '../actionRegistry';
+import { offresDeLActif } from '../verbesDeLaBarre';
 import { applyAttackResult } from './toucheDuCoup';
 import { buildAiInput } from './vueIA';
 import { firedAttackBlock } from './environnement';
 import { chooseEnemyAction } from '../monde/ai';
 import { pickAttackWeaponList } from '../mount';
-import { emptyScene } from '../monde/scene';
 import { appliquerLaRecuperation } from './recover';
 import { PASSE } from '../laissezPasser.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -85,10 +85,10 @@ const vivant = (banc: Banc, id: string): Combatant => banc.getState().battle!.co
 const entrave = (banc: Banc, w: Weapon) => ({ motif: 'armeQuiEntrave', qui: nomDe(vivant(banc, 'porteur')), arme: dataLabel(w.label) });
 /** Le coup de `w`, réussi ou manqué, à la Localisation `location`, par le flux de la touche (`applyAttackResult`). */
 function frapper(banc: Banc, w: Weapon, hit = true, location: HitLocation = 'corps'): void {
-  const res = {
-    hit, attackerRoll: 30, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, woundsLost: 0, location,
-    attackerDetail: { roll: 30, target: 50, success: hit, sl: 2 }, issue: issueDuCoupDeTest(hit),
-  } as unknown as AttackResult;
+  const res = coupDeTest(hit, {
+    attackerRoll: 30, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, woundsLost: 0, location,
+    attackerDetail: { roll: 30, target: 50, success: hit, sl: 2 } as never, issue: issueDuCoupDeTest(hit),
+  });
   applyAttackResult(banc.getState, banc.setState, vivant(banc, 'porteur'), vivant(banc, 'victime'), w, res, { suite: { passe: PASSE } });
 }
 const empetre = (banc: Banc) => vivant(banc, 'victime').conditions.find((x) => x.id === 'empetre');

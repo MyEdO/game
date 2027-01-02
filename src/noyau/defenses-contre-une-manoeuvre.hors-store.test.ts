@@ -6,13 +6,14 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { hasActiveFlag } from '../engine/activeFlags';
-import { toucheAuJetPose } from '../engine/combat';
+import { toucheAuJetPose } from '../engine/toucheResolue';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { spellOps } from '../engine/flowCore';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -29,18 +30,19 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { resolveManeuver } from './combatManeuvers';
 import { PASSE } from './laissezPasser.testkit';
-import { emptyScene } from './monde/scene';
 import { priseDeLaTraversee, prisesDuRound, type BattleZone } from './monde/zones';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { applyEffects } from './effets/effets';
 import { applyLeafOps } from './effets/ops';
 import { MAIN_RENDUE } from './effets/marche';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { runCombatHooks } from './combatHooks';
-import { jouerLaPriseDeZone } from './combat/triggeredTest';
+import { jouerLaPriseDeZone } from './combat/testsSubis';
 import { chargerLaSave, snapshotSave } from './persistance/save';
 import type { SpellData } from '../data';
 import { sortDeTest } from './sortDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const AJOUTS: Parameters<typeof catalogueAvec>[0] = {
   'trappings.json': [{
@@ -66,7 +68,7 @@ const amorti = (c: Combatant): Combatant => {
   return c;
 };
 const opale = (c: Combatant): Combatant => {
-  c.items = [{ ...itemFromTrappingById('opale-de-test', idsDeTest, undefined, undefined, CAT)!, uid: 'opale', equipped: true }];
+  poserLInventaire(c, [{ ...itemFromTrappingById('opale-de-test', idsDeTest, undefined, undefined, CAT)!, uid: 'opale', equipped: true }]);
   recomputeLoadout(c, CAT);
   return c;
 };
@@ -290,7 +292,7 @@ describe('un coup qui ignore le Bonus d’Endurance (ACE 33 l.89 ; LDB 46 l.104)
 
   const PLATES = 2;
   const enPlates = (c: Combatant): Combatant => {
-    c.items = ['plastron', 'brassards', 'jambieres-d-acier', 'heaume'].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, equipped: true }));
+    poserLInventaire(c, ['plastron', 'brassards', 'jambieres-d-acier', 'heaume'].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, equipped: true })));
     recomputeLoadout(c, CAT);
     return c;
   };

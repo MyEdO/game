@@ -15,6 +15,7 @@ import { scenario } from '../../scenes/test-scenarios/opera';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import type { Difficulty } from '../../engine/types';
 import { idDuTest, testOuvert } from '../testDeScene.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const CAT = catalogueDuBanc();
 
@@ -142,7 +143,7 @@ describe('Opéra — Théâtre : intrigue n°1 (la bombe de la loge royale)', ()
   beforeEach(() => banc.setState({ battle: null, flags: {}, scheduledEffects: [], gameTime: 20 * 60, partyPos: { x: 10, y: 14, z: 1 } }));
   function lonePartyAt(wounds: number) {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
-    h.wounds = blessuresDeBase(wounds, wounds, h);
+    poserLesBlessures(h, blessuresDeBase(wounds, wounds, h));
     banc.setState({ party: [h] });
     return h;
   }

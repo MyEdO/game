@@ -6,7 +6,7 @@ import { entreeDe } from './schemas/catalogue/catalogue';
 describe('Récolte du bestiaire', () => {
   const cat = catalogueDuProcessus();
 
-  // ZI 46 l.64
+  // ZI 46 l.62
   it('admet les Tests d’après les Traits des créatures du bestiaire', () => {
     const noms = (id: string) => testsDeRecolte(entreeDe('creatures', id, cat)!).map((x) => `${x.skill?.id}/${x.skill?.spec}`);
     const toutes = ['savoir/betes-sauvages', 'savoir/remedes'];
@@ -15,7 +15,7 @@ describe('Récolte du bestiaire', () => {
     expect(noms('chimere'), 'mystique : Trait Magique').toEqual([...toutes, 'savoir/magie']);
   });
 
-  // ZI 46 l.52-58
+  // ZI 46 l.50-56
   it('lit les Tailles de récolte portées par la cockatrice et le dragon', () => {
     expect(harvestSizeOf(entreeDe('creatures', 'cockatrice', cat)!, cat)).toBe('grande');
     expect(harvestSizeOf(entreeDe('creatures', 'dragon-de-la-foret', cat)!, cat)).toBe('enorme');

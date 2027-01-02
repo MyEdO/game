@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { gestesDExploration } from './gestesDExploration';
 import { initialNet, type NetState } from './etat';
 import { projeter } from '../hote/projection';
@@ -17,6 +17,7 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
 import type { Combatant } from '../engine/types';
 import { avecLaPosition } from './compagnies';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

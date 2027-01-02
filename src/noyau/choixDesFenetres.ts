@@ -72,13 +72,13 @@ import type {
   IdDeTalent,
 } from './designations';
 import type { SensDuStatut } from '../engine/social';
+import type { RestFood } from './chambresDuRepos';
+import type { ModeDeMarche } from './etalDuMarchand';
 import type { RefusDeLaDette } from '../engine/dettes';
-import type { RestFood } from './restFlow';
-import type { ModeDeMarche } from './merchantFlow';
 import type { FlowKey } from './flowVerbs';
 import type { CleDeRegistre } from './modalArbiter';
 import type { EffetDuChoix, PorteeDuReglage } from './reglagesDuJet';
-import type { Reglage } from './reglages';
+import type { ReglageAJuger } from './reglages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Jeu } from './etat';
 import type { TexteLibre } from '../data/schemas/grammaire/ref';
@@ -165,7 +165,7 @@ export interface ChoixDesFenetres {
     marchander: ModeDeMarche;
     /** LDB 59 l.50 */
     chercher: true;
-    /** Le travail d'un artisan, par sa clé (`objetsAReparer`, `merchantFlow.ts`). LDB 63 l.62, LDB 62 l.133 ; ADE3 22 l.27 */
+    /** Le travail d'un artisan, par sa clé (`objetsAReparer`, `inspectionDeLEtal.ts`). LDB 63 l.62, LDB 62 l.133 ; ADE3 22 l.27 */
     reparer: IdDeTravail;
     /** Un exemplaire du bien cédé, chez son porteur (LDB 59 l.64). */
     trocCeder: IdDObjet;
@@ -174,16 +174,6 @@ export interface ChoixDesFenetres {
     trocQuantite: number;
     /** LDB 59 l.64-76 */
     troquer: true;
-    /** L'ouvrage que le forgeron fait magique ; `null` : un autre sera choisi. ADE II 21 l.79-85 ; MyEdO/game#7875 */
-    pieceOuvrage: IdDObjetDuCatalogue | null;
-    /** Une capacité magique donnée à la pièce, ou reprise si elle l'a. ADE II 21 l.25-36 */
-    pieceCapacite: IdDeQualiteDArtisanat;
-    /** Le Sort que porte la pièce. ADE II 21 l.398 */
-    pieceSort: IdDeSort;
-    /** Le Groupe que vise la pièce. ADE II 21 l.466 */
-    pieceGroupe: IdDeGroupe;
-    /** La pièce composée se commande. ADE II 21 l.79-83 */
-    commanderLaPiece: true;
   };
   butin: {
     /** La ligne du butin que prend le héros de la rangée. */
@@ -312,7 +302,7 @@ export interface ChoixDesFenetres {
     engager: IdDeCandidat;
     /** Les gages que l'affiche offre, en sous de cuivre par semaine. MyEdO/game#5602 */
     paie: number;
-    /** L'affiche posée, ou retirée. EDO 09 l.127-141 ; MyEdO/game#5602 */
+    /** L'affiche posée, ou retirée. EDO 09 l.125-139 ; MyEdO/game#5602 */
     epingler: boolean;
   };
   port: ChoixDuMarche;
@@ -347,7 +337,7 @@ export interface ChoixDesFenetres {
   };
 }
 
-/** Les choix d'un marché de cargaison (MDG 81 l.13-92, MSRC 40 l.126-156) : l'achat en composition (`cargaison.ts`),
+/** Les choix d'un marché de cargaison (MDG 81 l.13-92, MSRC 40 l.124-154) : l'achat en composition (`cargaison.ts`),
  *  sa conclusion, la vente et le bradage d'un lot. */
 export interface ChoixDuMarche {
   /** L'offre dont l'achat se compose. */
@@ -416,7 +406,6 @@ export const CHOIX_DES_FENETRES = {
     beneficiaireDuRabais: reprenable, articleAuRabais: reprenable,
     destinataire: reprenable, payeur: reprenable, jugerLArticle: figeParLeMonde, payer: figeParLeMonde, vendre: figeParLeMonde, refuser: figeParLeMonde, marchander: figeParLeMonde, chercher: figeParLeMonde, reparer: figeParLeMonde,
     trocCeder: reprenable, trocRecevoir: reprenable, trocQuantite: reprenable, troquer: figeParLeMonde,
-    pieceOuvrage: reprenable, pieceCapacite: reprenable, pieceSort: reprenable, pieceGroupe: reprenable, commanderLaPiece: figeParLeMonde,
   },
   butin: { ligne: duHerosParLeMonde },
   victoire: { ligne: duHeros, depecer: figeParLeMonde },
@@ -485,4 +474,4 @@ export type CorpsDesChoix = { readonly [F in FenetreAChoix]: { readonly [A in Ax
  *  `valeur` (son libellé, sa valeur courante, chaque valeur avec la raison qui la ferme, ou ses bornes), sur le héros
  *  `pid` d'un choix de rangée, que lisent le refus du verbe et les hôtes du noyau. Aucune valeur hors de ce réglage ne se
  *  joue. */
-export type OuvertsDuChoix = { readonly [F in FenetreAChoix]: { readonly [A in AxeDe<F>]: (s: Jeu, pid: IdDeRangee | undefined, cat: Catalogue) => Reglage } };
+export type OuvertsDuChoix = { readonly [F in FenetreAChoix]: { readonly [A in AxeDe<F>]: (s: Jeu, pid: IdDeRangee | undefined, cat: Catalogue) => ReglageAJuger } };

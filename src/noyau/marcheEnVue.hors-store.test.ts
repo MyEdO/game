@@ -7,7 +7,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { acheterAuMarche, aLaHalleDeTest, CONVOI_DE_TEST, marchander } from './cargaison.testkit';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { compagnieParId } from './compagnies';
 import { marcheEnVue, marcheSousLaSequence, partsDuGroupe } from './marcheEnVue';
 
@@ -40,7 +40,7 @@ it('le compte de l’achat : la base et ses variations font le total, que les pa
 
 it('la halle ouverte par une autre compagnie montre les bourses de cette compagnie', () => {
   const { getState, setState, heros: [groupe, autre] } = halle();
-  creditBourse(getState, setState, autre!.id, fromBrass(50000));
+  verserEnBourse(getState, setState, autre!.id, fromBrass(50000));
   composer(getState, 10);
   const s = getState(), c = compagnieParId(s, s.compagnieDuGroupe)!;
   setState({
@@ -52,7 +52,7 @@ it('la halle ouverte par une autre compagnie montre les bourses de cette compagn
 
 it('une dépense que nulle bourse ne couvre seule se partage entre les héros', () => {
   const { getState, setState, heros } = halle();
-  creditBourse(getState, setState, heros[1].id, fromBrass(500));
+  verserEnBourse(getState, setState, heros[1].id, fromBrass(500));
   const avoirs = partsDuGroupe(getState(), fromBrass(0), 'cargaison').map((p) => toBrass(p.bourse));
   const parts = partsDuGroupe(getState(), fromBrass(avoirs[0] + 100), 'cargaison');
   expect(parts.map((p) => p.heros)).toEqual(heros.map((h) => h.id));

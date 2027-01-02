@@ -6,24 +6,24 @@
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { activityById } from '../engine/activities';
-import { voiesDuTestAuChoix } from '../engine/voiesDuTest';
-import { effetDeLActivite } from '../engine/effetsDActivite';
 import type { VoieDuTest } from '../engine/skills';
-import { isImpressiveFailure } from '../engine/tests';
+import { isImpressiveFailure } from '../engine/paliersDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { garanti } from '../lib/garanti';
 import { depenserDesActivites } from './opsDIntermede';
 import { detentionDe } from './compagnies';
 import { jugerLeTour, type GesteDeJustice } from './justiceDuTour';
-import { candidatsDuTest } from './rollSeam';
+import { candidatsDuTest } from './jetDeGroupe';
 import { ligneDeLaPeriode } from './verdictsDInterlude/periode';
 import { evadeursPossibles } from './verdictsDInterlude/revenus';
 import { tarifDeLEvasion } from './verdictsDInterlude/accueil';
 import { placeById } from './worldMap';
+import { voiesDuTestAuChoix } from '../engine/voiesDuTest';
+import { effetDeLActivite } from '../engine/effetsDActivite';
 
 /** L'Effet qui sort un détenu de sa geôle par l'Activité `def`. DSLF 095 */
 const evasionDe = (def: ActivityDef) => garanti(effetDeLActivite(def, 'sEvader'), def.id, 'évasion de l’Activité');
@@ -64,8 +64,8 @@ export const TABLES = {
      *  échec dans une prison notoire. DSLF 095 l.15-19 */
     evasion: (get, set, p, reussie) => {
       const { catalogue } = get();
-      const heroId = String(p.outcome?.meta?.heroId);
-      const def = garanti(activityById(String(p.outcome?.meta?.activite), catalogue), heroId, 'Activité d’évasion');
+      const heroId = garanti(p.outcome?.meta?.heroId, p.outcome?.kind, 'détenu');
+      const def = garanti(activityById(garanti(p.outcome?.meta?.activite, heroId, 'Activité d’évasion'), catalogue), heroId, 'Activité d’évasion');
       const { lieu, captif } = detenuDe(get(), heroId);
       const notoire = get().worldMap && placeById(get().worldMap!, lieu.lieu)?.services?.find((sv) => sv.id === lieu.etablissement)?.evasion;
       const issues = evasionDe(def);

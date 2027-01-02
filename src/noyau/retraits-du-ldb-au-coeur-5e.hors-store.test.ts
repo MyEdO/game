@@ -16,19 +16,20 @@ import { fermeturesDuFlux } from './verbesOuverts';
 import { canActFirst } from './turnEconomy';
 import { gainCorruption } from './corruptionFlow';
 import { actorInfluenceView, fermetureDeLaRelance, fermetureDeLaResilience, fermetureDuBonus, fermetureDuPacte } from './fluxDeJet/fermetures';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { raisonRefusDetermination, fenetreDetermination, syncDerivedConditions, derivedStacks } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { depense, remplacerLesEntrees, reserve, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { emptyScene } from './monde/scene';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Combatant } from '../engine/types';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { corruptionDue, poserLeDeDeCorruption, reniementDu } from './corruptionDue.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { DESTIN_GARDE } from './destin.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CHANCE_5E = [depense('relancer', '5e', { surEchecSeulement: false })];
 const RESERVES = [
@@ -109,6 +110,13 @@ describe('la relance d’un résultat choisi par « Je ne faillirai pas ! » (CR
     b.getState().jetRelancer('cascade', idDuTest(b.getState()));
     expect({ success: testOuvert(b.getState())?.success, rerolled: testOuvert(b.getState())?.rerolled, fortune: b.getState().party[0].fortune, fate: b.getState().party[0].fate })
       .toEqual({ success: true, rerolled: undefined, fortune, fate: 2 });
+  });
+
+  it.each([[1, 'destinGarde'], [2, null]] as const)('au cœur 5e, le Destin que le jeu garde à un gradé n’achète aucun jet : à %i Destin, %s', (fate, ferme) => {
+    const b = ouvrirLeBanc({ catalogue: catalogueDesDepenses('5e') });
+    b.setState({ party: [heros({ fate })], battle: null, mode: 'exploration', journal: [], pendingCascade: null, reglageDuTour: DESTIN_GARDE });
+    runFlow(b.getState, b.setState, testFlow({ characteristic: 'force', difficulty: 'intermediaire', noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
+    expect(fermeturesDuFlux(b.getState(), 'cascade', idDuTest(b.getState())).forcerLaReussite).toBe(ferme);
   });
 });
 

@@ -47,8 +47,6 @@ export const MOTS_DES_BLESSURES = {
   },
   guerisonComplete: (o) => t(o.releve ? 'codex.op.guerisonComplete.releve' : 'codex.op.guerisonComplete') + auDebutDeLAventure(o),
   healCaster: (o, cat) => t('codex.op.soinDuLanceur', { n: humanizeFormula(o.amount, cat) }),
-  aideMedicale: () => t('codex.op.aideMedicale'),
-  toilette: () => t('codex.op.toilette'),
   kill: ({ survie }) => !survie ? t('codex.op.mort')
     : survie.characteristic === undefined || survie.value === undefined ? t('codex.op.mort.survie.blessures', { blessures: survie.blessures })
       : t('codex.op.mort.survie', { carac: CHAR_LABELS[survie.characteristic], valeur: survie.value, blessures: survie.blessures }),
@@ -59,7 +57,7 @@ export const MOTS_DES_BLESSURES = {
     if (o.severite === undefined) return blessure;
     return t('codex.op.blessureCritique.severite', { blessure, severite: typeof o.severite === 'number' ? avecSigne(o.severite) : t('codex.op.blessureCritique.prixDeLObjet') });
   },
-  cureCriticalWound: (o, cat) => o.sequelle ? t('codex.op.guerisonDeSequelle', { sequelle: refLabel('traumas', o.sequelle, undefined, cat) }) : t('codex.op.guerisonDeCritique', { n: o.count ?? 1 }) + (o.regeneration ? t('codex.op.guerisonDeCritique.horsFeu') : ''),
+  cureCriticalWound: (o, cat) => o.sequelle ? t('codex.op.guerisonDeSequelle', { sequelle: refLabel('traumas', o.sequelle, undefined, cat) }) : t('codex.op.guerisonDeCritique', { n: o.count ?? 1 }) + (o.regeneration ? t('codex.op.guerisonDeCritique.horsFeu') : '') + (o.chirurgie ? t('codex.op.guerisonDeCritique.chirurgie') : '') + (o.prothese ? t('codex.op.guerisonDeCritique.prothese') : ''),
   fracturer: (o) => t('codex.op.fracture', { gravite: t(`codex.op.fracture.${o.gravite}`) }),
   ouvrageEnCours: (o, cat) => o.rouvre ? t('codex.op.ouvrageEnCours.rouvre') : t('codex.op.ouvrageEnCours', {
     sur: t(`codex.op.ouvrageEnCours.${o.sur ?? 'ordinaire'}`),
@@ -85,9 +83,6 @@ export const MOTS_DES_BLESSURES = {
   critTwice: (o) => t(o.auProchain ? 'codex.op.critiqueDouble.auProchain' : 'codex.op.critiqueDouble'),
   suffocate: (o, cat) => t('codex.op.asphyxie') + pendant(o, cat),
   martyr: (o, cat) => t('codex.op.martyr', { ajout: humanizeFormula(o.ajoutAuBE, cat) }),
-  deathWard: () => t('codex.op.mortSuspendue'),
-  reportDesBlessures: () => t('codex.op.reportDesBlessures'),
-  critiqueFatal: () => t('codex.op.critiqueFatal'),
   premierCoupAmorti: (o, cat) => t('codex.op.premierCoupAmorti') + pendant(o, cat),
   lifeSteal: (o) => t('codex.op.volDeVie', { num: o.num, den: o.den }) + (o.maximum ? t('codex.op.volDeVie.max') : ''),
   fall: (o, cat) => 'appui' in o.hauteur ? t('codex.chute.appui') : 'table' in o.hauteur ? humanizeFall(o.hauteur.table.id, cat) : t('codex.chute.metres', { m: humanizeFormula(o.hauteur.metres, cat) }) + metresParDR(o.hauteur.parDR, cat) + (o.hauteur.max === undefined ? '' : t('codex.op.modificateurDeTrait.max', { max: humanizeFormula(o.hauteur.max, cat) })),

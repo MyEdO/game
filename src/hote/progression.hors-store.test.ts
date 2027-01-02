@@ -19,14 +19,14 @@ import {
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { lignesJouablesDeTest, poserLaCarriereDeTest, poserLesLignesJouables } from '../data/carriereDeTest.testkit';
-import { emptyScene } from '../noyau/monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { malusDAgiliteDEncombrement } from '../engine/characteristics';
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { avecSequelles, permanentAmputations } from '../engine/trauma';
+import { avecSequelles } from '../engine/trauma';
+import { permanentAmputations } from '../engine/evolutionDesTraumas';
 import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -35,8 +35,9 @@ import { zonesDeLEtat } from './ecran.testkit';
 import { avecCout, type Bouton, type Choix, type Element, type Entite, type FicheOuverte, type Puce } from './elements';
 import { jouerLeJeu, type PartieDeLHote } from './jouerLeJeu';
 import { tenueDesJetons } from './partie';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { humanizeRefus } from '../noyau/codex/refus';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const ID = 'heros';
 const { carriere: CARRIERE, talent: TALENT } = poserLaCarriereDeTest('progression');

@@ -6,6 +6,7 @@
  * étendu quand le temps presse (`etapeDeLOuvrage`). Chaque dé est à la porte. EER 014 l.115 ; DPG 28 l.25 ; MDG 70 l.41 ;
  * EDOC 044 l.72-105, EDOC 047 l.42-46 ; EW 17 l.24-36 ; EW 19 l.135-139 ; #7421 #7491
  */
+import { membreDuBord, membresExposes, porteurDuPoste, shipboardSouls } from './registresDuBord';
 import { cielSubiPar } from './meteoDuLieu';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -15,10 +16,15 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { formatDice } from '../engine/dice';
 import { prisesDesObjets, retirerLesUnites, unitesDuTrapping } from '../engine/items/inventaire';
 import { formatMoney, toMoney, type Money } from '../engine/money';
-import { retirerLEtat } from '../engine/conditions';
+import { retirerLEtat } from '../engine/poseDesEtats';
 import type { Possession } from '../engine/possession';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { faitsDuMouvement, oublierLesParts, payFromGroup, porteursDeLaCotisation, refusDesPorteurs } from './bourseFlow';
+import {
+  oublierLesParts,
+  payFromGroup,
+  porteursDeLaCotisation,
+  refusDesPorteurs,
+} from './bourseFlow';
 import { coqueTenue, ecrireLeRegistre, garderLaCoqueTenue, garderLeVehicule, perdreLeRafistolage, soignerLaCoque, vehiculeAPortee } from './coqueTenue';
 import { METIER, reparateurs, refusDuReparateur, repare } from './voyageEnMer/reparationDuGroupe';
 import { artisanDe, atelierDuGroupe, minutesDeLaReparation } from './voyageEnMer/reparationPermanente';
@@ -26,7 +32,8 @@ import type { Applique } from '../engine/faits';
 import { materielDeBord } from '../engine/feuDeCoque';
 import { jaugeDuCatalogue } from '../engine/jauges';
 import { applyOps } from '../engine/ops';
-import { entreeDeCompte, entreeDeGeste, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeCompte, entreeDeGeste, entreeDeRefus, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import { reparationsDeLaCoque } from '../engine/shipBuild';
 import {
@@ -41,7 +48,8 @@ import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, type Combatant, type LigneD
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { accueilDuMonde, pushStep } from './cascade';
+import { accueilDuMonde } from './sequenceOuverte';
+import { pushStep } from './cascade';
 import { MAIN_RENDUE } from './effets/marche';
 import type { Jeu, PosteDuBord } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -55,33 +63,28 @@ import { actorIn, coqueParId, equipageApte } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { navireVise } from './navireOps';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
-import { type CascadeStepMeta } from './pendings/etape';
+import { type CascadeStepMeta } from './pendings/metaDEtape';
 import { type Suite } from './pendings/cloture';
 import { progresDeLEtape } from './progresEtendu';
 import { refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
+import { type BandeAnnulable, buildBand } from './bandes';
 import {
-  type BandeAnnulable,
-  buildBand,
   choiceStep,
-  coutureStep,
-  dieStep,
-  groupeDUnSeul,
   idDansLaSequence,
   monoStep,
   openSequence,
-  participantsDuJet,
   sourceDeLaGraine,
-  testeurPrevu,
 } from './rollSeam';
+import { dieStep, coutureStep } from './etapesSansTest';
+import { groupeDUnSeul, participantsDuJet, testeurPrevu } from './jetDeGroupe';
 import { noteSeaLine } from './voyageEnMer/journal';
 import { fixerLesCritiquesDeLaCoque } from './voyageEnMer/coque';
 import { perdreLeTempsDuTrajet } from './voyageEnMer/jour';
 import { poursuivreApresLaReparation } from './voyageEnMer/journee';
 import { navigationDuNavire, estUnGrandNavire, shipCrewAssignments } from './shipCrew';
-import { membreDuBord, membresExposes, porteurDuPoste, shipboardSouls } from './registresDuBord';
 import { reparationMaritime } from '../engine/seaNavigation';
-import { SERVICE_CITE } from './worldMap';
+import { sorteDuProfil } from './worldMap';
 import { payerLesActions } from './combat/etapes';
 import { saggrave } from './combat/equipage';
 import { etapeDeRecuperation, type CollectifDuBord } from './combat/recover';
@@ -210,7 +213,7 @@ function prixDuTravail(s: EtatAReparer, tarif: number, minutes: number): { prix:
  *  EDOC 047 l.46. PUR. */
 function rafistoleurDuGroupe(s: EtatAReparer, test: TestDeReparation, cat: Catalogue): EntreeDuDataset<'lieuxServices'>['rafistoleur'] {
   const enRoute = s.travelPlan && s.worldMap?.routes.find((r) => r.id === s.travelPlan?.routeId)?.inns;
-  const sortes: string[] = enRoute ? [SERVICE_CITE.auberge] : servicesDuLieu(s).filter((svc) => refusDuService(s, svc) === null).map((svc) => svc.kind);
+  const sortes: string[] = enRoute ? [sorteDuProfil('auberge', cat).id] : servicesDuLieu(s).filter((svc) => refusDuService(s, svc) === null).map((svc) => svc.kind);
   return sortes.map((id) => entreeDe('lieuxServices', id, cat)?.rafistoleur).find((r) => r?.skill && test.skill && refCouvre(r.skill, test.skill));
 }
 
@@ -308,7 +311,7 @@ export function etapeDuChoixDeReparation(get: Get, { terminer = t('reparation.te
 }
 
 /** Le véhicule possédé que répare l'`etape` ; `undefined` : le navire de campagne. */
-const vehiculeDeLEtape = ({ meta }: Pick<CascadeStep, 'meta'>): string | undefined => (typeof meta?.vesselUid === 'string' ? meta.vesselUid : undefined);
+const vehiculeDeLEtape = ({ meta }: Pick<CascadeStep, 'meta'>): string | undefined => meta?.vesselUid;
 
 /** Le groupe répare son appareil là où il est posé, ou son véhicule `uid`. EER 014 l.115 ; DPG 28 l.25 ; EDOC 047 l.42-46 */
 export function reparerEnRoute(get: Get, set: Set, uid?: string): void {
@@ -333,8 +336,8 @@ function eprouverLAvarie(get: Get, set: Set, { test: { minutes, skill, character
 
 /** Le groupe paie `prix` à l'artisan ; `fait` : ses bourses l'ont couvert. EDOC 047 l.42-46 */
 function payerLArtisan(get: Get, set: Set, prix: Money): { fait: boolean; faits: Applique } {
-  const debits = payFromGroup(get, set, prix, { motif: 'navire' });
-  return debits ? { fait: true, faits: faitsDuMouvement(get(), debits, -1, { libelle: t('step.reparationDuVehicule') }) }
+  const paye = payFromGroup(get, set, prix, { motif: 'navire', source: { libelle: t('step.reparationDuVehicule') } });
+  return paye ? { fait: true, faits: paye.faits }
     : { fait: false, faits: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })] };
 }
 
@@ -438,7 +441,7 @@ export function refusDesReparations(s: EtatAReparer): RaisonDuRefus[] {
 }
 
 /** La coque que répare l'`etape` : celle du combat ou du trajet, sinon celle du navire de campagne, à quai. */
-const coqueDeLOuvrage = (get: Get, etape: CascadeStep): Combatant => garanti(coqueParId(get(), String(etape.meta?.hullId)) ?? navireVise(get())?.coque, etape.id, 'coque à réparer');
+const coqueDeLOuvrage = (get: Get, etape: CascadeStep): Combatant => garanti((etape.meta?.hullId === undefined ? undefined : coqueParId(get(), etape.meta.hullId)) ?? navireVise(get())?.coque, etape.id, 'coque à réparer');
 
 /** Rouvre le choix de réparer si un geste se tente encore, ou rend le jour en mer à sa Progression. */
 function reprendre(get: Get, set: Set, duJour: unknown, uid?: string): { insert?: BuiltCascadeStep[] } {

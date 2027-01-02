@@ -12,6 +12,8 @@ import type { EscalierDuBati } from '../bati/escaliersDuBati';
 import type { PorteDuBati } from '../bati/portesDuBati';
 import { reperesDuReleve } from '../reperesDuReleve';
 import { memoByRefDeps } from '../sceneMemo';
+import { memoParValeur } from '../../../lib/memoParIdentite';
+import { calculProgressif, type CalculProgressif } from './calculProgressif';
 import type { Emprise, Scene, SceneEntity } from '../scene';
 import type { PropData } from '../../../data/schemas/props.types';
 import { aUnCorpsSolide } from '../sceneRules';
@@ -19,16 +21,14 @@ import { ancreDuDecor } from '../footprint';
 import { piedDuDecor, solDEtage, solDuDecor } from '../poseDuDecor';
 import { contourAuNiveau, passageEntreConduits, toucheLaVis, toucheLeBati, type ContourDeDecor, type DecorsDuBati } from './partsDesCases';
 import { propMaterial } from './matieres';
-import { buildPropVolumes, decorEnVolume } from './propVolumes';
+import { decorEnVolume, volumesParPrimitive } from './propVolumes';
 
 type Point = Emprise['contour'][number];
-
-/** Une primitive du décor `pose`, entre deux cotes. */
-interface PrismeDeDecor { pose: string; prop: PropData; contour: Point[]; bas: number; haut: number }
 
 /** Les faces de chaque primitive des décors que `retenu` garde au niveau `z`, sur une couche de la scène ou un étage de
  *  maison ; les solides par défaut. */
 function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number, retenu = (e: SceneEntity, _prop: PropData) => aUnCorpsSolide(scene, e, cat)) {
+  const volumes = volumesParPrimitive();
   const mpc = sceneMetresPerTile(scene), enCouche = scene.layers.some((l) => l.z === z);
   for (const e of scene.entities) {
     if (e.kind !== 'prop' || (e.z ?? 0) !== z || (!enCouche && solDEtage(scene, e, cat) === undefined)) continue;
@@ -38,7 +38,7 @@ function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number, retenu = 
     const ancrage = { ancre: ancreDuDecor(e, mpc, cat), facing: cap, biaisDeg: e.biaisDeg, echelle: e.echelle, baseHeightM: piedDuDecor(scene, e, cat) };
     yield {
       pose: e.id, prop, sol: solDuDecor(scene, e, cat),
-      primitives: prop.volume.primitives.map((primitive) => buildPropVolumes({ ...prop, volume: { ...prop.volume, primitives: [primitive] } }, ancrage, mpc)),
+      primitives: volumes(prop, ancrage, mpc),
     };
   }
 }
@@ -52,10 +52,18 @@ function departsDeFumee(scene: Scene, cat: Catalogue): ContourDeDecor[] {
   });
 }
 
-const contoursRetenus = memoByRefDeps<Scene, ContourDeDecor[]>();
+const parEtage = memoByRefDeps<Scene, (z: number) => CalculProgressif<ContourDeDecor[]>>();
+const projection = (scene: Scene, cat: Catalogue, z: number, oeilM: number) =>
+  parEtage(scene, [cat, oeilM], () => memoParValeur((niveau: number) =>
+    calculProgressif(projeterLesDecors(scene, cat, niveau, oeilM))))(z);
+
+/** Une étape par décor du rez. Fermer ce lecteur laisse le calcul partagé en suspens. */
+export const preparerLesDecorsDuBati = (scene: Scene, cat: Catalogue) => projection(scene, cat, 0, EYE_H).preparer();
+
 /** Contours de la vue au sol, retenus par scène. Chaque primitive solide est projetée séparément jusqu'à hauteur d'œil. */
-export const contoursDesDecors = (scene: Scene, cat: Catalogue, z: number, oeilM: number) =>
-  contoursRetenus(scene, [cat, z, oeilM], () => projeterLesDecors(scene, cat, z, oeilM));
+export function contoursDesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number) {
+  return projection(scene, cat, z, oeilM).lire();
+}
 
 /** Les décors du sol que lit `atelierDuMonde`. */
 export const decorsDuBati = (scene: Scene, cat: Catalogue): DecorsDuBati => ({ auSol: contoursDesDecors(scene, cat, 0, EYE_H), foyers: departsDeFumee(scene, cat) });
@@ -65,15 +73,17 @@ const etagesDesDecors = (scene: Scene, cat: Catalogue): number[] => [...new Set(
 
 /** Les décors du rez et des étages de maison qui couvrent ou cachent (`PropData.cover`, `PropData.opaque`), primitive par
  *  primitive, sur toute leur hauteur. */
-export const prismesDesDecors = (scene: Scene, cat: Catalogue): PrismeDeDecor[] => prismesParDecor(scene, cat, (_, prop) => !!prop.opaque || !!prop.cover)
-  .flatMap(({ pose, prop, prismes }) => prismes.map((prisme) => ({ pose, prop, ...prisme })));
+export const prismesDesDecors = (scene: Scene, cat: Catalogue) => prismesParDecor(scene, cat, (_, prop) => !!prop.opaque || !!prop.cover);
 
-const prismesParDecor = (scene: Scene, cat: Catalogue, retenu: (e: SceneEntity, prop: PropData) => boolean) => etagesDesDecors(scene, cat)
-  .flatMap((z) => [...primitivesDesDecors(scene, cat, z, retenu)])
-  .map(({ primitives, ...decor }) => ({ ...decor, prismes: primitives.map((faces) => {
-    const points = faces.flatMap(({ poly }) => poly), cotes = points.map((p) => p.h);
-    return { contour: enveloppeConvexe(points), bas: Math.min(...cotes), haut: Math.max(...cotes) };
-  }) }));
+function* prismesParDecor(scene: Scene, cat: Catalogue, retenu: (e: SceneEntity, prop: PropData) => boolean) {
+  for (const z of etagesDesDecors(scene, cat)) for (const { primitives, ...decor } of primitivesDesDecors(scene, cat, z, retenu)) {
+    const prismes = primitives.map((faces) => {
+      const points = faces.flatMap(({ poly }) => poly), cotes = points.map((p) => p.h);
+      return { contour: enveloppeConvexe(points), bas: Math.min(...cotes), haut: Math.max(...cotes) };
+    });
+    yield { ...decor, prismes };
+  }
+}
 
 /** D'où (m) un décor pend au mur ou au plafond, compté du sol : au-dessus d'un plateau de table. */
 const ACCROCHE_M = 1;
@@ -93,7 +103,7 @@ function tenants<P extends { contour: Point[] }>(prismes: readonly P[], jeu: num
  *  chaque tenant d'un décor accroché ; le verre à part. */
 export function ecransDesDecors(scene: Scene, cat: Catalogue): { decor: string; bas: number; haut: number; contour: Point[] }[] {
   const { enReleve } = reperesDuReleve(scene);
-  return prismesParDecor(scene, cat, () => true).flatMap(({ pose, prop, sol, prismes }) => {
+  return [...prismesParDecor(scene, cat, () => true)].flatMap(({ pose, prop, sol, prismes }) => {
     const pleins = prismes.filter((_, i) => propMaterial(prop.volume.primitives[i].material, cat).opacity === undefined);
     const ecrans = Math.min(...pleins.map((p) => p.bas)) - sol < ACCROCHE_M ? pleins : tenants(pleins, TENANT_M / sceneMetresPerTile(scene))
       .map((t) => ({ bas: Math.min(...t.map((p) => p.bas)), haut: Math.max(...t.map((p) => p.haut)), contour: enveloppeConvexe(t.flatMap((p) => p.contour)) }));
@@ -101,7 +111,7 @@ export function ecransDesDecors(scene: Scene, cat: Catalogue): { decor: string; 
   });
 }
 
-function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number): ContourDeDecor[] {
+function* projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number) {
   const contours: ContourDeDecor[] = [];
   for (const { pose, sol, primitives } of primitivesDesDecors(scene, cat, z)) {
     const haut = sol + oeilM;
@@ -120,17 +130,28 @@ function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: numbe
       }
       if (points.length) contours.push(Object.assign(enveloppeConvexe(points), { decor: pose, solM: sol, sommetM: sommet - sol }));
     }
+    yield;
   }
   return contours;
 }
 
 /** Les corps des décors solides, au sol et aux étages des maisons (`solDEtage`), en mètres du relevé : ce qu'un pas contourne
  *  (`espaceLibre`). */
-export function obstaclesDesDecors(scene: Scene, cat: Catalogue, oeilM: number): { decor: string; bas: number; haut: number; contour: Point[] }[] {
+export function* releverLesObstacles(scene: Scene, cat: Catalogue, oeilM: number) {
   const { enReleve } = reperesDuReleve(scene);
-  return etagesDesDecors(scene, cat).flatMap((z) => contoursDesDecors(scene, cat, z, oeilM)).map((c) => (
-    { decor: c.decor, bas: c.solM, haut: c.solM + c.sommetM, contour: c.map(enReleve) }));
+  const obstacles: { decor: string; bas: number; haut: number; contour: Point[] }[] = [];
+  for (const z of etagesDesDecors(scene, cat)) {
+    const niveau = projection(scene, cat, z, oeilM);
+    for (const _ of niveau.preparer()) yield;
+    for (const c of niveau.lire()) {
+      obstacles.push({ decor: c.decor, bas: c.solM, haut: c.solM + c.sommetM, contour: c.map(enReleve) });
+      if (obstacles.length % 8 === 0) yield;
+    }
+  }
+  return obstacles;
 }
+
+export const obstaclesDesDecors = (scene: Scene, cat: Catalogue, oeilM: number) => calculProgressif(releverLesObstacles(scene, cat, oeilM)).lire();
 
 /** Découpe chaque parement sur les deux montants du seuil, y compris côté mitoyen. */
 function mursDeLaMaison(e: Emprise, seuils: readonly PorteDuBati[], enCases: (p: { x: number; z: number }) => Point, mpc: number) {
@@ -167,21 +188,37 @@ const maisonsRetenues = memoByRefDeps<Scene, MaisonAuPied[]>();
 
 /** Les maisons de `scene` sur la couche `z`, quelle que soit la hauteur de l'œil. */
 const maisonsAuPied = (scene: Scene, z: number, portes: readonly PorteDuBati[], conduits: readonly Conduit[], enCases: (p: { x: number; z: number }) => Point, mpc: number) =>
-  maisonsRetenues(scene, [z, portes, conduits], () => (scene.emprises ?? []).map((reference): MaisonAuPied => {
-    const emprise = reference.id;
-    const contour = contourAuNiveau(reference, z, mpc);
-    const e = contour === reference.contour ? reference : { ...reference, contour };
-    const seuils = z === 0 ? portes.filter((p) => p.emprise === e.id || p.voisine?.emprise === e.id) : [];
-    if (!seuils.length) return { emprise, plein: contour };
-    const entrees = seuils.filter((p) => !p.leveeM);
-    const plein = e.batisseur?.type === 'cloture' || !entrees.length;
-    const murs = plein ? [] : mursDeLaMaison(e, entrees, enCases, mpc);
-    const battants = seuils.filter((p) => p.emprise === e.id).flatMap((p) => vantauxDePorte(p).map((v) => ({
-      p, ferme: battantDePorte(v, 0).map(enCases), ouvert: battantDePorte(v, 1).map(enCases),
-    })));
-    const points = contour.concat(battants.flatMap(({ ouvert, ferme }) => [...ouvert, ...ferme]));
-    return { emprise, plein: plein ? contour : undefined, ouverte: { points, murs, battants, conduits: conduits.filter((c) => c.emprise === e.id) } };
-  }));
+  maisonsRetenues(scene, [z, portes, conduits], () => {
+    const parEmprise = new Map<string, { seuils: PorteDuBati[]; conduits: Conduit[] }>();
+    if (z === 0) {
+      function ajouter(emprise: string, porte: PorteDuBati) {
+        const maison = parEmprise.get(emprise);
+        if (maison) maison.seuils.push(porte);
+        else parEmprise.set(emprise, { seuils: [porte], conduits: [] });
+      }
+      for (const p of portes) {
+        ajouter(p.emprise, p);
+        if (p.voisine && p.voisine.emprise !== p.emprise) ajouter(p.voisine.emprise, p);
+      }
+      if (parEmprise.size) for (const c of conduits) parEmprise.get(c.emprise)?.conduits.push(c);
+    }
+    return (scene.emprises ?? []).map((reference): MaisonAuPied => {
+      const emprise = reference.id;
+      const contour = contourAuNiveau(reference, z, mpc);
+      const maison = parEmprise.get(emprise);
+      if (!maison) return { emprise, plein: contour };
+      const { seuils, conduits } = maison;
+      const e = contour === reference.contour ? reference : { ...reference, contour };
+      const entrees = seuils.filter((p) => !p.leveeM);
+      const plein = e.batisseur?.type === 'cloture' || !entrees.length;
+      const murs = plein ? [] : mursDeLaMaison(e, entrees, enCases, mpc);
+      const battants = seuils.filter((p) => p.emprise === e.id).flatMap((p) => vantauxDePorte(p).map((v) => ({
+        p, ferme: battantDePorte(v, 0).map(enCases), ouvert: battantDePorte(v, 1).map(enCases),
+      })));
+      const points = contour.concat(battants.flatMap(({ ouvert, ferme }) => [...ouvert, ...ferme]));
+      return { emprise, plein: plein ? contour : undefined, ouverte: { points, murs, battants, conduits } };
+    });
+  });
 
 /** Ce qu'un trajet ne compte pas : la cage de la maison qu'il monte, les murs de celles dont un plan les porte (`espaceLibre`), et les décors. */
 export interface HorsDuTrajet { cage?: string; murs?: ReadonlySet<string>; decors?: true }

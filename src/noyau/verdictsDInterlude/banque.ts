@@ -1,11 +1,11 @@
 import { positionDuGroupe } from '../compagnies';
 import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { actorStatus, identitesDuTalent } from '../../engine/social';
 import { fromBrass, toBrass, toMoney } from '../../engine/money';
 import { activityAvailableAt } from '../../engine/activities';
-import type { GenreDeDepot } from '../../engine/activities';
+import type { GenreDeDepot } from '../../engine/apprentissage';
 import { refusDeBourse } from '../bourseFlow';
 import { nomDe } from '../../engine/nom';
 import type { EtatDInterlude } from './etat';

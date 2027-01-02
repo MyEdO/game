@@ -7,7 +7,8 @@ import { avancement, rangDeLEmplacement } from '../../grammaire/avancement';
 import { document } from '../../grammaire/document';
 import { champsDAcces, refuserLAccesMuet } from '../../grammaire/acces';
 import { remplacerLesChamps } from '../../../../engine/variantes';
-import { raffinementDeCatalogue, ref, refOuSpec, refs, type RefASpecialisation } from '../../grammaire/ref';
+import { ref, type RefASpecialisation, refOuSpec, refs } from '../../grammaire/ref';
+import { raffinementDeCatalogue } from '../../grammaire/raffinement';
 import { pluriel } from '../../../../i18n';
 
 export const file = 'careerLevels.json';
@@ -189,7 +190,5 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

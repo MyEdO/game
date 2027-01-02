@@ -5,8 +5,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { aLaHalleDeTest, auPortDeTest, CONVOI_DE_TEST, NAVIRE_DE_TEST } from './cargaison.testkit';
-import { devisDAchatDeCargaison } from './landMarketFlow';
 import { devisDAchatEnPort } from './portFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

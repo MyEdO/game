@@ -50,7 +50,7 @@ Si vous voulez tout savoir, Lynathryn a beaucoup aimé les statues.
 |-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
 | 5   | 58  | 48  | 62  | 76  | 44  | 63  | -   | 35  | 44  | 5   | 96  |
 
-**Compétences :** Corps à corps (Griffes recourbées) 73, Discrétion 68 (+6 DR grâce à Furtif )
+**Compétences :** Corps à corps (Griffes recourbées) 73, Discrétion 68 (+6 DR grâce à Furtif)
 
 **Talents :** Combattant en espace clos, Discret 2, Frappe réactive
 

@@ -4,6 +4,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { groupesDe, groupsFor } from '../engine/groups';
+import { walkFlow } from '../engine/flowCore';
+import { issueDeTest } from '../engine/issueDeTest';
+import { feuillesDeLaResolution, flowDeLOuvrage } from '../engine/resolutionDActivite';
+import { ECHEC_SANS_JET } from '../engine/tests';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import type { GameOp } from './schemas/grammaire/mecanique/typesDesOps';
 import {
   ACTIVITIES,
@@ -39,14 +44,27 @@ describe('Particularités et Malédictions (ADE II 21 l.150-181)', () => {
 });
 
 describe('le produit fini (ADE II 21 l.102-115)', () => {
-  const bandes = ACTIVITIES.find((a) => a.id === 'produit-fini')!.issues!;
-  it('chaque DR total tombe dans une seule bande, à 0 selon la réussite', () => {
-    for (let dr = -9; dr <= 12; dr++) for (const on of ['reussite', 'echec'])
-      expect(bandes.filter((b) => (b.on === undefined || b.on === on) && dr >= (b.drMin ?? -Infinity) && dr <= (b.drMax ?? Infinity)), `${dr} ${on}`).toHaveLength(1);
+  const cat = catalogueDuProcessus();
+  const produitFini = ACTIVITIES.find((a) => a.id === 'produit-fini')!;
+  /** Les ops que joue le DR total `net` des deux Tests. */
+  const opsDuDR = (net: number, gagne = net > 0): string[] => {
+    const joues: string[] = [];
+    const flow = flowDeLOuvrage(produitFini, { issue: issueDeTest(ECHEC_SANS_JET, { gagne, net }, cat), roll: null }, ['h'], cat);
+    if (flow) walkFlow(flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'ops') joues.push(...n.effet.ops.map((o) => o.op)); });
+    return joues;
+  };
+  it.each([
+    [[7, 6, 5, 4], ['poserDesQualites']], [[3, 2], []], [[1], ['retarderLOuvrage']], [[-1], ['rollTable']],
+    [[-2, -3], ['rollTable', 'rollTable', 'poserDesQualites']], [[-4, -5], ['recommencerLOuvrage']], [[-6, -9], ['recommencerLOuvrage', 'wounds']],
+  ])('un DR total de %j joue %j', (drs, ops) => {
+    expect(drs.map((dr) => opsDuDR(dr))).toEqual(drs.map(() => ops));
+  });
+  it('un DR total de 0 suit la réussite des deux Tests (ADE II 21 l.111-112)', () => {
+    expect([opsDuDR(0, true), opsDuDR(0, false)]).toEqual([['retarderLOuvrage'], ['rollTable']]);
   });
   it('l’explosion inflige les Dégâts de la Bombe (LDB 62 l.78)', () => {
     expect(trappings.find((t) => t.id === 'bombe')!.damage).toMatchObject({ plusBF: false, flat: 12 });
-    expect(bandes.flatMap((b) => b.ops ?? [])).toEqual([{ op: 'wounds', amount: 12, ignoreTB: false, ignoreAP: false, localisationAuHasard: true }]);
+    expect(feuillesDeLaResolution(produitFini.resolution).flatMap(({ effet }) => (effet.type === 'surLesCreateurs' ? effet.ops : []))).toEqual([{ op: 'wounds', amount: 12, ignoreTB: false, ignoreAP: false, localisationAuHasard: true }]);
   });
 });
 

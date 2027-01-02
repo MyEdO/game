@@ -1,6 +1,6 @@
 import type { EntreeNommee } from '../../data/schemas/source/dossier';
 import type { Scene, Dialogue, DialogueNode, ZoneArea } from '../monde/scene';
-import { reposDeScene } from '../monde/scene';
+import { reposDeScene } from '../monde/sceneDeLaPartie';
 import type { QualiteDeRepos } from '../../data/schemas/grammaire/valeurs/enums';
 import type { WorldMap } from '../worldMap';
 import { refusDeRetirerLEtablissement } from '../worldMapEdit';
@@ -12,7 +12,8 @@ import { champ, ecritureAuFormulaire, monteeAuFormulaire, rescellementAuFormulai
 import type { ChoixDuFormulaire, EcritureDeValeur, Segment } from '../edition/formulaire';
 import { batimentsDeLEmpriseRenommee, batimentsSansLEmprise, elementDuBatimentRenomme } from '../edition/formulaireDeBatiment';
 import { refusDId } from '../narratifEdit';
-import { choixDuChamp, DOCUMENTS, exclusDuPorteur, formeDuPorteur, projetAvecLePorteur, accesDe } from '../sceneEditLecture';
+import { choixDuChamp, exclusDuPorteur, formeDuPorteur, projetAvecLePorteur, accesDe } from '../porteursDuProjet';
+import { DOCUMENTS } from '../sceneEditLecture';
 import type { CadreDuPorteur, ProjetDEdition, DonneeDuPorteur, SorteDePorteur, Sel } from '../sceneEditLecture';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { setSceneEmprises } from './racine';
@@ -119,6 +120,8 @@ export interface EcritureDuPorteur<D> {
   creer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, avec: string | undefined, entrees: readonly EntreeNommee[], cat: Catalogue, cadre: IdDeRegion | null) => { projet: ProjetDEdition; id: string } | undefined;
   refusDeCreer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, cat?: Catalogue) => string | undefined;
   avecs?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, entrees: readonly EntreeNommee[]) => readonly string[];
+  /** La sorte des porteurs que ces identifiants désignent, qui les nomme (`nomDuPorteur`). */
+  avecsDe?: SorteDePorteur;
   renommer?: (projet: ProjetDEdition, sceneId: string, de: string, vers: string, entrees: readonly EntreeNommee[], cat: Catalogue) => ProjetDEdition;
   refusDeRenommer?: (projet: ProjetDEdition, sceneId: string, id: string, vers: string, element: string | undefined, entrees: readonly EntreeNommee[], parent: string | undefined, cat: Catalogue) => string | null;
   retirer?: (projet: ProjetDEdition, sceneId: string, id: string, cat: Catalogue) => ProjetDEdition;

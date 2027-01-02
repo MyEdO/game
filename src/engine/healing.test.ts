@@ -4,16 +4,29 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import {
-  HEAL_SKILL, isHealable, availableHealModes,
-  healWoundsDelta, pionsRetiresParSoins, applyHealWounds, resolveSoinDEtat, retraitParSoins,
-  blessuresRetenues, healDifficulty, soinMagiqueOperant, resolveWoundsHeal, type ParametresDeSoin,
-  raisonDeModeDeSoin, raisonDeModeDeSoinEnCombat, refusDuTestDeSoin,
+  HEAL_SKILL,
+  isHealable,
+  healWoundsDelta,
+  pionsRetiresParSoins,
+  applyHealWounds,
+  resolveSoinDEtat,
+  retraitParSoins,
+  blessuresRetenues,
+  healDifficulty,
+  soinMagiqueOperant,
+  resolveWoundsHeal,
+  type ParametresDeSoin,
+  raisonDeModeDeSoin,
+  raisonDeModeDeSoinEnCombat,
+  refusDuTestDeSoin,
+  actesDeSoin,
 } from './healing';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import type { Flow } from './flowCore';
-import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../data/schemas/defs/combat/etats';
+import { schema as etatsDef } from '../data/schemas/defs/combat/etats';
+import { champsDeVariante } from '../data/schemas/grammaire/variantes.testkit';
 import { applyOps } from './ops';
-import { stacks } from './conditions';
+import { stacks } from './pionsDEtat';
 import { tableTotale } from '../lib/tableTotale';
 import { possesses } from './skills';
 import { desDuTest } from './dice.testkit';
@@ -27,9 +40,9 @@ const source = { book: 'livre-de-base', page: 1 } as const;
 type VarianteDEtat = NonNullable<NonNullable<LivreDeTest['etats.json']>[number]['variants']>[number];
 const etat = (id: string, champs: Partial<NonNullable<LivreDeTest['etats.json']>[number]> = {}): NonNullable<LivreDeTest['etats.json']>[number] =>
   ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source, ...champs });
-/** La variante `when` d'un État de fixture, complète (`CHAMPS_D_ETAT`), aux champs `champs`. */
+/** La variante `when` d'un État de fixture, complète (`champsDeVariante`), aux champs `champs`. */
 const variante = (when: VarianteDEtat['when'], champs: Partial<VarianteDEtat>): VarianteDEtat =>
-  ({ ...tableTotale(CHAMPS_D_ETAT, () => null), when, ...champs }) as VarianteDEtat;
+  ({ ...tableTotale(champsDeVariante(etatsDef), () => null), when, ...champs }) as VarianteDEtat;
 /** Les entrées que les soins lisent : la Guérison Avancée, les États qu'ils posent ou retirent, les règles des flux et
  *  celle du soin magique d'une Structure, au cœur `coeur`. */
 const sous = (regles: NonNullable<LivreDeTest['regles']> = {}, coeur: '4e' | '5e' = '4e'): Catalogue => composer({
@@ -72,7 +85,7 @@ function hero(p: Partial<Combatant> = {}): Combatant {
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 38, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    skills: [{ id: 'guerison', advances: 10 }], talents: [],
+    skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 10 }], talents: [],
     pos: { x: 1, y: 1 }, ...p,
   }) as Combatant;
 }
@@ -161,8 +174,8 @@ describe('engine/healing — gate compétence & cibles', () => {
 
   it('availableHealModes : « wounds » bloqué si déjà soigné cette rencontre ; « bleed » indépendant', () => {
     const t = hero({ wounds: blessuresDeBase(12, 5), conditions: [{ id: 'hemorragique', value: 2 }] });
-    expect(availableHealModes(t, cat)).toEqual(['blessures', 'hemorragique']);
-    expect(availableHealModes({ ...t, soinRencontreUtilise: true }, cat)).toEqual(['hemorragique']);
+    expect(actesDeSoin(cat).filter((m) => raisonDeModeDeSoin(t, m, cat) === null)).toEqual(['blessures', 'hemorragique']);
+    expect(actesDeSoin(cat).filter((m) => raisonDeModeDeSoin({ ...t, soinRencontreUtilise: true }, m, cat) === null)).toEqual(['hemorragique']);
   });
 
   it('isHealable : le blessé inconscient, jamais l’indemne', () => {
@@ -235,7 +248,7 @@ describe('engine/healing — calculs DR (purs)', () => {
     expect(retraitParSoins('a-terre', cat)).toBeUndefined();
     expect(retraitParSoins('a-terre', auCrb())).toBeUndefined();
     const patient = hero({ wounds: blessuresDeBase(12), conditions: [{ id: 'a-terre', value: 1 }, { id: 'empoisonne', value: 1 }] });
-    expect(availableHealModes(patient, cat)).toEqual(['empoisonne']);
+    expect(actesDeSoin(cat).filter((m) => raisonDeModeDeSoin(patient, m, cat) === null)).toEqual(['empoisonne']);
   });
 });
 

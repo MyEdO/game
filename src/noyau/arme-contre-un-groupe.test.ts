@@ -1,12 +1,14 @@
 /** EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 ; #7422 */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
-import { findCreatureById, findTrappingById } from '../data';
+import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { conditionalDamageNote } from '../engine/weaponStats';
-import { resolveMelee } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { hasQuality } from '../engine/qualities/dispatch';
 import { makeRNG } from '../engine/dice';
 import type { Weapon } from '../engine/types';
@@ -23,7 +25,7 @@ const porteurDe = (arme: Weapon) => combattantDeTest({
   id: 'porteur', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [arme],
   skills: ['base', 'deux-mains'].map((spec) => ({ id: 'corps-a-corps', spec, characteristic: 'capacite-de-combat' as const, advances: 60 })),
 });
-const cible = (id: string) => creatureToCombatant(findCreatureById(id)!, 'cible', sourceDeLaGraine, { x: 1, y: 0 });
+const cible = (id: string) => creatureToCombatant(entreeDe('creatures', id, catalogueDuProcessus())!, 'cible', sourceDeLaGraine, { x: 1, y: 0 });
 const contre = (arme: Weapon, id: string): Weapon => firedWeapon(findTrappingById, null, porteurDe(arme), cible(id), arme.uid);
 /** Les Dégâts du même jet (graine 6) sur la créature `id`, avec l'arme `arme` déjà liée. */
 const degats = (arme: Weapon, id: string): number => {

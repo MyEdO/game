@@ -9,7 +9,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { garanti } from '../lib/garanti';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { seedBattleRng } from './battleRng';
 import { entreeDeCompte, entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
 import { dePoseDe } from '../engine/journal.testkit';
@@ -60,7 +60,7 @@ function tableDeTrois() {
   const s0 = combattantDeTest({ id: 's0', label: 'Siège zéro', camp: 'groupe' });
   const s1 = combattantDeTest({ id: 's1', label: 'Siège un', camp: 'groupe' });
   banc.setState({ battle: null, party: [s0, s1], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-  for (const h of [s0, s1]) creditBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
+  for (const h of [s0, s1]) verserEnBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
   get().jouerALaTaverne(s0.id, { gameId: POT, opponent: { nature: 'heros', id: s1.id }, stakeBrass: 10, tablePlayers: 3 });
   const n = get().journal.length;
   get().jetRegler('cascade', 'choix', '7', cur().id);
@@ -78,6 +78,9 @@ function lancer(n: number): EntreeDuJournal[] {
   get().jetValider('cascade');
   return get().journal.slice(avant);
 }
+
+/** Ce que chaque siège gagne ou perd à une manche rejouée d'une mise de 10 sous, raflée par le premier. */
+const SOLDES = [{ joueur: { id: 's0', nom: 'Siège zéro' }, montant: 10 }, { joueur: { id: 's1', nom: 'Siège un' }, montant: -10 }];
 
 describe('jeu de mise : le geste du joueur, une seule voix par issue (C16-C17e, C18, C18b ; NADJ 55 l.7)', () => {
   it('l’ouverture dit la mise et le pot, puis le nombre cible annoncé par le premier joueur', () => {
@@ -140,7 +143,7 @@ describe('jeu de mise : le geste du joueur, une seule voix par issue (C16-C17e, 
     const s0 = combattantDeTest({ id: 's0', label: 'Siège zéro', camp: 'groupe' });
     const s1 = combattantDeTest({ id: 's1', label: 'Siège un', camp: 'groupe' });
     banc.setState({ battle: null, party: [s0, s1], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-    for (const h of [s0, s1]) creditBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
+    for (const h of [s0, s1]) verserEnBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
     get().jouerALaTaverne(s0.id, { gameId: REPRISE, opponent: { nature: 'heros', id: s1.id }, stakeBrass: 10, tablePlayers: 3 });
     get().jetRegler('cascade', 'choix', '7', cur().id);
     get().jetValider('cascade');
@@ -169,7 +172,7 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
     const s0 = combattantDeTest({ id: 's0', label: 'Siège zéro', camp: 'groupe' });
     const s1 = combattantDeTest({ id: 's1', label: 'Siège un', camp: 'groupe' });
     banc.setState({ battle: null, party: [s0, s1], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-    bourses.forEach((brass, i) => { if (brass) creditBourse(get, banc.setState, [s0, s1][i].id, { gold: 0, silver: 0, brass }); });
+    bourses.forEach((brass, i) => { if (brass) verserEnBourse(get, banc.setState, [s0, s1][i].id, { gold: 0, silver: 0, brass }); });
     get().jouerALaTaverne(s0.id, { gameId: jeu, opponent: { nature: 'heros', id: s1.id }, stakeBrass: mise, tablePlayers: 2 });
   }
 
@@ -181,7 +184,7 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
     get().jetValider('cascade');
     const cloture = {
       flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: POT }, joueur: { id: 's0', nom: 'Siège zéro' },
-      adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'joueur', dr: { joueur: 1, adversaire: 0 }, rounds: 1 }, partie: { forme: 'pot', mise: 10 },
+      adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'joueur', dr: { joueur: 1, adversaire: 0 }, rounds: 1 }, partie: { forme: 'pot', mise: 10, soldes: SOLDES },
     } as const;
     expect({ journal: get().journal.slice(-5), sequence: get().sequence, resultat: get().tavernGames?.result }).toEqual({
       journal: [
@@ -225,16 +228,16 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
   }
   const cloturePot = entreeDeJalon({
     flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: POT }, joueur: { id: 's0', nom: 'Siège zéro' },
-    adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'adversaire', dr: { joueur: 1, adversaire: 0 }, rounds: 1 }, abandon: true, partie: { forme: 'pot', mise: 10 },
+    adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'adversaire', dr: { joueur: 1, adversaire: 0 }, rounds: 1 }, abandon: true, partie: { forme: 'pot', mise: 10, soldes: SOLDES },
   });
   const argent = (id: string, valeur: number) => entreeDeFait(get().party.find((h) => h.id === id)!, faitDArgent(get().party.find((h) => h.id === id)!, valeur), { libelle: dataLabel(garanti(entreeDe('tavernGames', POT, catalogue), POT, 'jeu de taverne').label) });
 
-  /** C14b, C14c (#7079) — MUTATIONS : omettre le fait de crédit ou de débit, ou écrire les faits avant le jalon (`tavernFlow.ts`, `finalizeTavernGame`). */
+  /** C14b, C14c (#7079) — MUTATIONS : omettre le fait de crédit ou de débit, ou écrire les faits avant le jalon (`taverne/partie.ts`, `finalizeTavernGame`). */
   it('C14b, C14c — la clôture d’un pot dit le jalon, puis le crédit du gagnant et le débit du perdant', () => {
     expect(raflepuisRenonce()).toEqual([cloturePot, argent('s0', 10), argent('s1', -10)]);
   });
 
-  /** C14d (#7079) — MUTATION : écrire le fait de débit sans tester `payWithAllocation` (`tavernFlow.ts`, `finalizeTavernGame`). */
+  /** C14d (#7079) — MUTATION : écrire le fait de débit sans tester `payWithAllocation` (`taverne/partie.ts`, `finalizeTavernGame`). */
   it('C14d — un perdant insolvable à la clôture : aucun fait de débit, sa bourse inchangée', () => {
     const vide = () => banc.setState({ party: get().party.map((h) => (h.id === 's1' ? { ...h, items: (h.items ?? []).map((it) => (it.money ? { ...it, money: { gold: 0, silver: 0, brass: 0 } } : it)) } : h)) });
     expect(raflepuisRenonce(vide)).toEqual([cloturePot, argent('s0', 10)]);
@@ -253,7 +256,7 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
     } finally {
       brancherLeCatalogue(ambiant === null ? null : () => ambiant);
     }
-    expect(avant).toEqual(`Pot (fixture) — Siège zéro contre Siège un, perdu : Siège zéro abandonne. ${t('tavern.potFinal', { manches: 1, mise: formatMoney(fromBrass(10)) })}`);
+    expect(avant).toEqual(`Pot (fixture) — Siège zéro contre Siège un, perdu : Siège zéro abandonne. ${t('tavern.potFinal', { manches: 1, mise: formatMoney(fromBrass(10)), soldes: `Siège zéro gagne ${formatMoney(fromBrass(10))} et Siège un perd ${formatMoney(fromBrass(10))}` })}`);
   });
 
   it('C24 — fin de manche avec un gagnant : rien n’est dit du pot', () => {

@@ -22,6 +22,8 @@ export const SORTIES_DES_ESPACES: { readonly ids: string; readonly typesDesIds: 
 export const SORTIE_VOCABULAIRES_D_ART: string;
 export const SORTIES: readonly string[];
 export const SORTIE_FORMATS: string;
+export const SORTIE_FORMES: string;
 export const SORTIE_VERBES: string;
 export const SORTIE_NOMS_DE_PARAMETRE: string;
 export const SORTIE_COMBATTANTS_DE_L_ETAT: string;
+export declare const AMORCES_DES_TYPES: Readonly<Record<string, string>>;

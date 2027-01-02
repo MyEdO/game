@@ -11,12 +11,13 @@ import { SCHEMA_DEFS } from '../_registry.generated';
 import { SCHEMA_DEFS_SCENES } from '../_registry-scenes.generated';
 import { DATASET_FICHIER_DERIVE } from '../exposition-derivee';
 import { DATASET_KEYS, datasetArray } from '../../overrides';
-import { scanDuCorpus } from '../../../../scripts/docs/lib/structures-scan.mjs';
+import { lireDocuments } from '../../../../scripts/docs/lib/documents-de-donnee.mjs';
+import { defsDeDocument } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import { projetSchema } from '../defs-scenes/projet';
 import { sceneSchema } from '../defs-scenes/scene';
 import { routePerilSchema } from '../defs-scenes/worldmap';
 import { validateDocument, cheminLisible } from '../validate';
-import { parseProject, ProjetRefuse } from '../../../noyau/worldMap';
+import { parseProject, ProjetRefuse } from '../../../noyau/documentDeProjet';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
 import {
   collectionDe,
@@ -201,8 +202,9 @@ describe('`espace` — jamais sur une liste de RÉFÉRENCES', () => {
 });
 
 const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
-const { defs: DEFS, scan } = scanDuCorpus(ROOT);
-const COLLECTIONS = scan.collections;
+const DEFS = defsDeDocument();
+const { brutParNom } = lireDocuments(ROOT);
+const COLLECTIONS = collectionsDesDocuments(DEFS, brutParNom);
 const ESPACES = COLLECTIONS.filter((c) => c.marque.espace);
 const trie = (ids: readonly string[]) => [...ids].sort();
 
@@ -281,7 +283,7 @@ describe('clé de collection — la co-descente re-dérive les racines, les cat�
   it('les `specs` d’une Compétence ou d’un Talent sont l’espace `fichier#[id].specs`, aux ids de la donnée', () => {
     const specs = ESPACES.filter((c) => c.cle.endsWith('.specs'));
     const attendues = ['skills.json', 'talents.json'].flatMap((f) =>
-      (scan.brutParNom.get(f) as { id: string; specs?: { id: string }[] }[])
+      (brutParNom.get(f) as { id: string; specs?: { id: string }[] }[])
         .filter((e) => e.specs)
         .map((e) => [`${f}#[${e.id}].specs`, trie(e.specs!.map((s) => s.id))]),
     );

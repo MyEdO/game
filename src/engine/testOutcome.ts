@@ -16,7 +16,7 @@
  * (rien ne lit `.detail` aujourd'hui). Les sites qui possèdent un VRAI `RollBreakdown` (attaque/défense/
  * piétinement/contre-sort/opposition…) le font toujours transiter tel quel.
  */
-import type { RollBreakdown } from './combat';
+import type { RollBreakdown } from './modeDeCombat';
 
 // Écart mineur vs le squelette du doc : `declare const OUTCOME_BRAND: unique symbol` (type-only) n'a
 // PAS d'existence runtime — la propriété calculée `[OUTCOME_BRAND]` sur la classe le référence à
@@ -29,6 +29,7 @@ const OUTCOME_BRAND: unique symbol = Symbol('TestOutcome.brand');
  *  opposition), son DR, et si un échec imposé l'a jugée (`TestResult.echecImpose`). */
 export interface IssueAScellere { readonly roll: number; readonly target: number; readonly success: boolean; readonly sl: number; readonly echecImpose?: boolean }
 
+/** L'issue scellée d'un Test : seul `TestOutcome.seal` la forge. */
 export class TestOutcome {
   readonly won: boolean;
   readonly sl: number;

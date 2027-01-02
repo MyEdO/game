@@ -5,11 +5,14 @@
  *
  * Carte et scènes CONSTRUITES, banc de l'expédition (`bancDeLExpedition.testkit.ts`) ; bateaux, tables et profil de voyage de fixture.
  */
+import { laisserPartirLeHeros } from './compositionDuGroupe';
+import { travelActivitySpec } from '../engine/equipageDEtape';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { describe, expect, it } from 'vitest';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { resolution } from '../engine/resolution.testkit';
 import type { Possession } from '../engine/possession';
 import type { Condition } from '../engine/flowCore';
-import { evalCondition } from '../engine/flowCore';
-import { travelActivitySpec } from '../engine/activities';
 import { activitesDeVoyage } from '../engine/postesDEtape';
 import { issue } from '../engine/tests.testkit';
 import { regionDeTest } from '../engine/lieuDeTest.testkit';
@@ -23,7 +26,6 @@ import { auSiege } from '../hote/geste.testkit';
 import { ouvrirLaRencontre, rendreLaRencontreJouee } from '../hote/tour';
 import { espionnerLesEtapes, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { bateauArrete, bateauDeLaCompagnie, passifsDuBateau, refusDeNaviguer, repareEnRoute, type BateauPossede } from './bateauDuVoyage';
-import { laisserPartirLeHeros } from './partyFlow';
 import { membreParId } from './compagnies';
 import { appliquerIssueActivite } from './activityIssue';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -69,8 +71,8 @@ const profil = (id: string, tableDuFleuve: string, activites: readonly string[] 
   ],
 });
 
-const reparation = (id: string, repare: 'coque' | 'avaries', ...reussite: object[]) => ({
-  id, type: 'activities', label: id, icon: 'voyage/reparer', contexts: ['voyage'], source, test: { characteristic: 'force', difficulty: 'intermediaire' }, repare, reussite,
+const reparation = (id: string, repare: 'coque' | 'avaries', ...reussite: GameOp[]) => ({
+  id, type: 'activities', label: id, icon: 'voyage/reparer', contexts: ['voyage'], source, resolution: resolution({ characteristic: 'force', difficulty: 'intermediaire' }, [{ kind: 'effet', effet: { type: 'ops', on: 'navire', ops: reussite } }]), repare,
 });
 
 const COUP = { op: 'wounds', amount: 40, ignoreTB: true, ignoreAP: true, min: 1 };

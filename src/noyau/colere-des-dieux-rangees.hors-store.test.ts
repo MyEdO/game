@@ -12,8 +12,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { TABLES } from './combat/registre';
-import { jouerLIssueDuTest } from './triggeredEffects';
-import { emptyScene } from './monde/scene';
+import { jouerLIssueDuTest } from './declenchement';
 import { applySummon } from './summonFlow';
 import { sceneAuxAdversaires } from './bandeDeRencontre';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
@@ -41,6 +40,8 @@ import { effectiveTalents } from '../engine/talentsPossedes';
 import { echelleDe } from '../geometry/grid';
 import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const CAT = catalogueDuBanc(), CAT_5E = catalogueDuJeu5e();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };
@@ -484,7 +485,7 @@ it('101-105 : l’Inconscient ne se retire pas avant une Blessure regagnée (LDB
   expect([vif().wounds.current, porte()]).toEqual([0, true]);
   retirer();
   expect(porte()).toBe(true);
-  vif().wounds.current = 1;
+  poserLesBlessures(vif(), { ...vif().wounds, current: 1 });
   retirer();
   expect(porte()).toBe(false);
 });

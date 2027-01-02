@@ -66,7 +66,7 @@ Ces bovins sont lents, mais extrêmement résistants. Les fermiers les utilisent
 Ce profil représente le cheval de monte le plus commun disponible dans l'Empire. Les pur-sang estaliens et arabiens sont plus rares, plus beaux, beaucoup plus chers et possèdent également le Trait Rapide. En général, un noble aura un « palefroi » comme cheval de monte quotidien, réservant le cheval de guerre lourd pour la bataille.
 
 
-| CHEVAL DE GUERRE LÉGER |    |    |    |    |    |    |     |     |    |     |    |
+<span id="page-24-0" data-folio="24"></span>| CHEVAL DE GUERRE LÉGER |    |    |    |    |    |    |     |     |    |     |    |
 |------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
 | M                      | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 | 7                      | 35 | -  | 45 | 35 | 20 | 30 | -   | 10  | 10 | 30  | 22 |
@@ -90,7 +90,7 @@ Les plus grands chevaux de guerre, parfois appelés « destriers », sont monté
 
 ### COÛT DE L'ANIMAL ET DISPONIBILITÉ
 
-<span id="page-24-0" data-folio="24"></span>| Animal                            | Coût    | Capacité d'encombrement | Disponibilité |
+| Animal                            | Coût    | Capacité d'encombrement | Disponibilité |
 |-----------------------------------|---------|-------------------------|---------------|
 | Poulet                            | 5 sc    | 0                       | Commune       |
 | Mouton                            | 3 /-    | 2                       | Commune       |

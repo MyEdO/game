@@ -26,7 +26,7 @@ const phraseRetenue = (phrase: PlayerText | undefined): string => (phrase === un
 /** La phrase joueur de la raison pour laquelle une op, un Effet, un événement tiré ou une étape est resté sans objet sur
  *  son sujet `name` (`RaisonSansObjet`) : la table UNIQUE que lisent le journal de l'hôte et les verdicts du noyau, patron
  *  de `humanizeRefus` ; une Durée de maladie inchangée n'y passe qu'aux verdicts, le journal la rédigeant par son fait
- *  (`texteDeDureeDeMaladie`, `hote/journal.ts`). */
+ *  (`texteDeDureeDeMaladie`, `hote/recitDuCoup.ts`). */
 export function humanizeSansObjet(r: RaisonSansObjet | FaitDeDureeDeMaladie, name: PlayerText, cat: Catalogue = catalogueDuProcessus()): string {
   if ('genre' in r) return t('rest.diseaseUnchanged', { name, disease: refLabel('maladies', { id: r.id }, undefined, cat) });
   return 'motif' in r ? sansObjetDuFlux(r, name, cat) : sansObjetDeLOp(r, name, cat);

@@ -1,6 +1,6 @@
 /** Le sol de la scène : son image, peinte une à la fois, et le décor d'un lieu où le groupe n'est pas. */
 import { terrainDeLaScene } from '../../../src/hote/projection';
-import { poserLePas } from '../ecranDeCombat';
+import { poserLePas } from '../animationDuCoup';
 import type { Plateau, SolDuCombat } from '../plateau';
 import { retirerLeSolEnImage, solEnDessin, solEnImage } from '../solEnImage';
 import { zoom } from './cadrage';

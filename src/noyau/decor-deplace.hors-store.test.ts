@@ -9,7 +9,7 @@ import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock } from './combat/incantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { poserLeTeleporte } from './combat/crochets';
-import { doorKey, emptyScene, tileAt, type Scene, type SceneEntity, type WallSeg } from './monde/scene';
+import { doorKey, tileAt, type Scene, type SceneEntity, type WallSeg } from './monde/scene';
 import { decorVise } from './monde/decorVise';
 import { mutationDeLaScene, sceneDeLaMutation } from './monde/sceneInstance';
 import { tileKey } from './monde/path';
@@ -24,6 +24,7 @@ import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDuProcessus();
 const surLeDecor = (id: string, op: object) => sortDeTest(id, {

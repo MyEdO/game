@@ -1,8 +1,8 @@
 /** Un interlocuteur de scène, et le Trait de fixture qui rend son humeur capricieuse. MSRC 52 l.19-29 */
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import type { TraitList } from '../engine/statEntry';
-import { emptyScene } from './monde/scene';
 import type { Jeu } from './etat';
+import { emptyScene } from './monde/sceneNeuve';
 
 export const CAPRICIEUX_DE_TEST = 'capricieux-de-test';
 export const TRAIT_CAPRICIEUX = { id: CAPRICIEUX_DE_TEST, type: 'traits', label: 'Capricieux de test', source: { book: 'livre-de-base', page: 0 }, capabilities: { humeurCapricieuse: true } };

@@ -3,7 +3,7 @@ import type { Combatant } from './types';
 import { estObjet } from '../lib/objet.mjs';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { blessuresReconciliees } from './characteristics';
+import { blessuresReconciliees, poserLesBlessures } from './characteristics';
 import { sousLesChamps } from './persistence';
 
 /** Les clés des éléments de `liste` : leur désignation (`id`, `spec`), ou leur valeur, et leur rang parmi leurs pareils. */
@@ -51,6 +51,6 @@ export function ficheRedepliee(vivante: Readonly<Combatant>, avant: Combatant, a
   const cles = new Set([d, n].flatMap((o) => Object.keys(o)));
   const champs = Object.fromEntries([...cles].flatMap((k) => (DERIVES.has(k) ? [] : [[k, reporter(v[k], d[k], n[k])]])));
   const c = sousLesChamps(structuredClone(vivante) as Combatant, champs, cat);
-  c.wounds = blessuresReconciliees(c, cat);
+  poserLesBlessures(c, blessuresReconciliees(c, cat));
   return c;
 }

@@ -22,7 +22,6 @@ export const fiche = {
   'picker.roster.elague': 'Personnages enregistrés : cette version du jeu ne connaît plus {liste} ; ils ont été retirés de leurs fiches.',
   'picker.roster.retire': 'Personnages enregistrés d’un autre format : ils ont été retirés.',
   'picker.hero.export': 'Exporter',
-  "picker.hero.export.title": "Télécharger ce personnage (JSON) — backup, autre appareil, ou coop d'un ami",
   'picker.hero.delete': 'Supprimer',
   'picker.import.btn': 'Importer un personnage…',
   'picker.import.elague': 'Personnage importé sans ce que cette version du jeu ne connaît plus : {liste}.',
@@ -157,6 +156,7 @@ export const fiche = {
   // NATURE de la mutation était l'id interpolé (`physique`/`mentale`) : elle passe par ses deux clés.
   'cor.mutationDEntreeDeNiveau': '{name} accède au niveau {niveau} de {carriere} : mutation',
   'cor.revealTitle': 'Mutation — {label}',
+  'cor.choixDeLaMutation': 'La chair de {name} se refait',
   'cor.renounceTitle': 'Je te renie !',
   'cor.renier': 'Renier la mutation, 1 Point de Résilience',
   'cor.muter': 'Laisser la mutation se développer',
@@ -166,12 +166,6 @@ export const fiche = {
   // rendue par son ID (« carrière → chasseur-de-primes ») : elle passe par `findCareerById`.
   'pf.don': 'Don',
   'pf.sortsOfferts': ' {n} au choix inclus — à apprendre (Avancement).',
-  'sheet.tab.etat': 'État',
-  'sheet.tab.possessions': 'Possessions',
-  'sheet.tab.competences': 'Compétences & Talents',
-  'sheet.tab.magie': 'Magie & Foi',
-  'sheet.tab.avancement': 'Avancement',
-  'sheet.tab.histoire': 'Histoire',
   'pf.fragSpellDiscount': ', remise de {n} PX — Recherche universitaire',
   'pf.spellGranted': '{name} reçoit {spell} (inclus au Talent).',
   'pf.richesseDeDepart': 'Richesse de départ',
@@ -235,7 +229,7 @@ export const fiche = {
   'ref.argument': 'ce que la fiche précise',
   'ref.argument.maladie': 'que la fiche précise',
   'ref.argument.symptome': 'que la fiche précise',
-  // Le Savoir du lieu traversé d'un Test « de X ou de Y » (`duTrajet`). EDOC 050 l.9
+  // Le Savoir du lieu où l'on se tient, à un Test (`duLieu`). EDOC 050 l.9
   'ref.duLieu': '{base} du lieu',
   'ref.regionDuPorteur': 'de la région',
   // Tête de « n parmi », partagée par le texte (`advancementLabel`) et les chips (`EntityChoice`).
@@ -265,7 +259,7 @@ export const fiche = {
   'plan.suivre': 'Suivre le plan',
   'plan.dAbord': 'D’abord : {etapes}',
   'plan.etapeRefusee': '{etape} ({refus})',
-  'plan.dOffice': 'Suit son plan seul : {valeur}',
+  'plan.dOffice': 'Progresse tout seul : {valeur}',
   'plan.objets': '{n} {n:objet|objets} · {prix}',
   'plan.etapes': '{n} {n:étape|étapes} · {px} PX',
 } as const satisfies TextesDe<'fiche'>;

@@ -1,32 +1,13 @@
 import type { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
-import {
-  estNomDAttaquesSubies,
-  estNomDAttaqueGratuite,
-  estNomDeMarqueurDeCombat,
-  estNomDeZone,
-  estNomDAlteration,
-  estNomDOpDesHerosVises,
-  estNomDOpDifferee,
-  estNomDOpDuGroupe,
-  estNomDOpDuNavire,
-  estNomDeMeteo,
-  estNomDOpDuWalkerDeCombat,
-  estNomDOups,
-  estNomDePoussee,
-  estNomDeRebond,
-  estNomDeTeleportation,
-  type NomDeMarqueurDeCombat,
-  type NomDOpDesHerosVises,
-  type NomDOpDuGroupe,
-  type NomDOpDuNavire,
-  type NomDOpDuWalkerDeCombat,
-} from '../../../../engine/famillesDOps';
+import { FAMILLES_DES_HEROS_AU_NOYAU, FAMILLES_DU_GROUPE, FAMILLES_DU_WALKER_DE_COMBAT, type NomDOpDeFamille } from '../../../../engine/famillesDOps';
+import type { FamilleDOp } from './constantes/constanteDOp';
 import type { RegimeDePorteur } from '../ref';
 import type { PayloadDeclare, ChampAChoixDeclare, ChampReserveDeclare } from './valeursDOp';
-import type { DeclarationsDOps } from './opsRecursives';
+import type { DeclarationsDOps } from './declarationsRecursives';
 import type { RegimeDuChamp } from './typesDesOps';
 import type { Condition } from './conditions';
+import { enTexte } from '../../../../lib/enTexte';
 
 type ChampsAChoixDe<K extends string, D> = D extends PayloadDeclare<infer F>
   ? { [C in keyof F & string]: F[C] extends ChampAChoixDeclare ? `${K}.${C}` : never }[keyof F & string]
@@ -52,9 +33,10 @@ export type ChampReserve = { [K in keyof DeclarationsDOps & string]: ChampsReser
  *  dans les rangées de la règle du Statut (`regles.json`), et `ecartAvecLInterlocuteur` sur la ligne « Tests » d'un Talent (`matchApplies`) ; `objetIdentifie` et `respectDesExigences` qu'à
  *  la magie d'un objet (`conditionDeMagieSchema`) ; `enEspaceClos` que sur la ligne « Tests » d'un Talent, jugée pour son
  *  porteur (`matchApplies`, `conditionsTenues`) ; `lieuTenu` qu'à une rencontre, dont la scène porte la zone nommée
- *  (`conditionDeRencontreSchema`).
+ *  (`conditionDeRencontreSchema`) ; `deDuTest` et `faitDeBataille` que dans la résolution d'une Activité, lue à son jet et à
+ *  sa Scène (`resolutionDActivite.ts`) ; `unAdversaire` qu'au choix d'une doctrine de l'IA (`doctrines.json`).
  *  LDB 85 l.335 ; TT 10 l.181 ; CRB 021 l.518 ; LDB 46 l.26-32 ; ADE3 64 l.21 ; LDB 08 l.57-83 ; ADE II 21 l.159-167 ; LDB 10 l.19, l.259, l.822 */
-export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'incantationCritique', 'touches', 'interlocuteur', 'ecartAvecLInterlocuteur', 'objetIdentifie', 'respectDesExigences', 'enEspaceClos', 'lieuTenu'] as const;
+export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'incantationCritique', 'touches', 'interlocuteur', 'ecartAvecLInterlocuteur', 'objetIdentifie', 'respectDesExigences', 'enEspaceClos', 'lieuTenu', 'unAdversaire', 'deDuTest', 'faitDeBataille'] as const;
 
 /** La valeur `v` (Flow, Condition, op) porte-t-elle, à quelque profondeur que ce soit, une Condition de `kind` réservé ? */
 export function porteLaCondition(v: unknown, kind: ConditionReservee): boolean {
@@ -71,79 +53,58 @@ export type RegimeDeCondition = `condition.${ConditionReservee}`;
  *  des dieux (`formulaSinSchema`). LDB 40 l.46 */
 type RegimeDeFormule = { formule: 'peche' };
 
-/** L'op remet-elle un objet en état ? VDM 33 l.262 ; LSS 41 l.113 */
-const estNomDeReparation = (op: string): boolean => op === 'reparerUnObjet';
-
 /** Les classes d'ops à CHEMIN RESTREINT, inertes dans `applyOps` : une famille n'en admet une qu'à son régime ; hors de
  *  lui, ses ops n'y sont ni offertes ni admises, elles sont refusées nommément (`unionDesOps`). #5650 #5663 #5676 #5698 */
 export const OPS_A_CHEMIN_RESTREINT = {
   /** Jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`) sur chaque héros visé. */
-  opsDesHerosVises: { estNom: (op: string): boolean => estNomDOpDesHerosVises(op) && !estNomDeReparation(op), genre: 'une op du monde' },
+  opsDesHerosVises: { familles: FAMILLES_DES_HEROS_AU_NOYAU, genre: 'une op du monde' },
   /** Jouée par `applyOps` sur l'objet en jeu, à défaut par l'intermède (`jouerLesOpsDuMonde`). VDM 33 l.262 */
-  reparations: { estNom: estNomDeReparation, genre: 'une réparation d’objet' },
+  reparations: { familles: ['reparation'], genre: 'une réparation d’objet' },
   /** Jouées par `applyOps` sur l'objet que vise un sort (`SpellData.cibleObjet`). */
-  alterations: { estNom: estNomDAlteration, genre: 'une altération de l’objet visé' },
+  alterations: { familles: ['alteration'], genre: 'une altération de l’objet visé' },
   /** Jouées par `jouerLesOpsDuMonde` une fois pour le groupe : une liste rejouée par héros ne les porte pas. */
-  opsDuGroupe: { estNom: estNomDOpDuGroupe, genre: 'une op du monde jouée pour le groupe' },
+  opsDuGroupe: { familles: FAMILLES_DU_GROUPE, genre: 'une op du monde jouée pour le groupe' },
   /** Jouées par `appliquerAuNavire` (`noyau/navireOps.ts`) : feuille de scène à `on: 'navire'`. */
-  opsDuNavire: { estNom: (op: string) => estNomDOpDuNavire(op) && op !== 'shipCritical', genre: 'une op de navire' },
+  opsDuNavire: { familles: ['navire'], genre: 'une op de navire' },
   /** Jouée par `appliquerAuNavire`, ou par `runCombatFlow` sur le véhicule dont la jauge la porte (`jauges.json`). EW 18 l.13 */
-  critiquesDeCoque: { estNom: (op: string) => op === 'shipCritical', genre: 'un Critique de coque' },
+  critiquesDeCoque: { familles: ['critiqueDeCoque'], genre: 'un Critique de coque' },
   /** Jouée par `appliquerAuNavire` à `on: 'navire'`, sinon par le crochet du ciel (`crochetDuCiel`, `noyau/meteoDuLieu.ts`). */
-  meteos: { estNom: estNomDeMeteo, genre: 'une météo imposée' },
+  meteos: { familles: ['meteo'], genre: 'une météo imposée' },
   /** Jouée par la feuille de scène `ops`, seule, sur une cible unique (`noyau/effets/ops.ts`). */
-  attaquesSubies: { estNom: estNomDAttaquesSubies, genre: 'une op de feuille de scène' },
+  attaquesSubies: { familles: ['attaqueSubie'], genre: 'une op de feuille de scène' },
   /** Programmée par `applyLeafOps` (`noyau/effets/ops.ts`) au premier niveau d'une feuille. */
-  opsDifferees: { estNom: estNomDOpDifferee, genre: 'une op différée' },
+  opsDifferees: { familles: ['differee'], genre: 'une op différée' },
   /** Posée à sa durée par le crochet `onZone` du walker de combat (`crochetDeZone`), ou par le sort qui la porte
    *  (`placeSpellZone`). */
-  zones: { estNom: estNomDeZone, genre: 'une zone' },
+  zones: { familles: ['zone'], genre: 'une zone' },
   /** Jouée par `resolveFreeAttacks` (effet déclenché) ou par le plafond des attaques d'Arme gratuites (passif). */
-  attaquesGratuites: { estNom: estNomDAttaqueGratuite, genre: 'une attaque gratuite' },
+  attaquesGratuites: { familles: ['attaqueGratuite'], genre: 'une attaque gratuite' },
   /** Marqueur du Flow que le combat construit (`runCombatFlow`) : aucune famille d'auteur ne l'admet. */
-  marqueursDeCombat: { estNom: estNomDeMarqueurDeCombat, genre: 'une op interne au combat' },
+  marqueursDeCombat: { familles: ['marqueur'], genre: 'une op interne au combat' },
   /** Des ops du walker de combat, celles que `runCombatFlow` ne lit qu'au premier niveau d'une feuille : une rangée de table ne
    *  les porte pas. */
-  opsDeConduite: { estNom: (op: string) => op === 'avancerLaCoque' || op === 'conduire' || op === 'subirUnProbleme', genre: 'une op de conduite d’un véhicule' },
+  opsDeConduite: { familles: ['conduite'], genre: 'une op de conduite d’un véhicule' },
   /** Jouées par le walker de combat : un crochet d'`applyLeafOps` (`noyau/effets/ops.ts`), ou `runCombatFlow` pour la
    *  conduite d'un véhicule. */
-  opsDuWalkerDeCombat: { estNom: estNomDOpDuWalkerDeCombat, genre: 'une op du walker de combat' },
+  opsDuWalkerDeCombat: { familles: FAMILLES_DU_WALKER_DE_COMBAT, genre: 'une op du walker de combat' },
   /** Jouée par le walker de combat (`crochetDeLOups`) sous l'échec du Test que l'auteur jette. HEPG 30 l.17 */
-  oupsDeLAuteur: { estNom: estNomDOups, genre: 'un jet sur le Tableau des Oups !' },
+  oupsDeLAuteur: { familles: ['oups'], genre: 'un jet sur le Tableau des Oups !' },
   /** Jouée par le walker de combat (`crochetDePoussee`) sur la grille du combat, sans effet hors d'elle. */
-  poussees: { estNom: estNomDePoussee, genre: 'une poussée' },
+  poussees: { familles: ['poussee'], genre: 'une poussée' },
   /** Mise en file par le walker de combat (`crochetDeTeleportation`), posée au tour du lanceur d'un sort ou de l'auteur
    *  d'une manœuvre. */
-  teleportations: { estNom: estNomDeTeleportation, genre: 'une téléportation' },
+  teleportations: { familles: ['teleportation'], genre: 'une téléportation' },
   /** Déclaré par `applyCast` (`noyau/combat/resolutionDuSort.ts`) sur la touche d'un Projectile magique. */
-  rebonds: { estNom: estNomDeRebond, genre: 'un rebond de Projectile magique' },
-} as const;
+  rebonds: { familles: ['rebond'], genre: 'un rebond de Projectile magique' },
+} as const satisfies Readonly<Record<string, { familles: readonly FamilleDOp[]; genre: string }>>;
 export type ClasseRestreinte = keyof typeof OPS_A_CHEMIN_RESTREINT;
 export const CLASSES_RESTREINTES = Object.keys(OPS_A_CHEMIN_RESTREINT) as ClasseRestreinte[];
 /** Les noms d'op que le régime `R` refuse : ceux de chaque classe restreinte qu'il n'admet pas. */
 export type OpsRefusees<R> = {
-  [C in ClasseRestreinte]: 'admis' extends RegimeDuChamp<R, C> ? never : NomsDesClasses[C];
+  [C in ClasseRestreinte]: 'admis' extends RegimeDuChamp<R, C> ? never : NomDeLaClasse<C>;
 }[ClasseRestreinte];
-export type NomsDesClasses = {
-  opsDesHerosVises: Exclude<NomDOpDesHerosVises, 'reparerUnObjet'>;
-  reparations: 'reparerUnObjet';
-  alterations: 'prixFeint' | 'horsDuMonde';
-  opsDuGroupe: NomDOpDuGroupe;
-  opsDuNavire: Exclude<NomDOpDuNavire, 'shipCritical'>;
-  critiquesDeCoque: 'shipCritical';
-  meteos: 'meteoImposee';
-  attaquesSubies: 'attaquesSubies';
-  opsDifferees: 'delayed';
-  zones: 'zone';
-  attaquesGratuites: 'grantFreeAttack';
-  marqueursDeCombat: NomDeMarqueurDeCombat;
-  opsDuWalkerDeCombat: NomDOpDuWalkerDeCombat;
-  opsDeConduite: 'avancerLaCoque' | 'conduire' | 'subirUnProbleme';
-  oupsDeLAuteur: 'oups';
-  poussees: 'push';
-  teleportations: 'teleport';
-  rebonds: 'chain';
-};
+/** Les noms d'op des classes `C`. */
+export type NomDeLaClasse<C extends ClasseRestreinte> = NomDOpDeFamille<(typeof OPS_A_CHEMIN_RESTREINT)[C]['familles'][number]>;
 /** La sortie de l'union des ops `D` au régime `R` : sans les ops qu'il refuse. */
 export type SortieDesOps<D extends Readonly<Record<string, z.ZodType>>, R> = Exclude<z.output<D[keyof D]>, { op: OpsRefusees<R> }>;
 
@@ -214,7 +175,7 @@ export function refusSansDuree(op: unknown): string | undefined {
     : op.op === 'grantSymptom' && op.disease == null ? 'un symptôme octroyé sans maladie'
       : op.op === 'intoxicate' && op.ivre === true ? 'une Ivresse d’emblée (« ivre »)'
         : op.op === 'gesteOffert' && op.sansEcheance !== true ? 'un geste offert' : undefined;
-  return porte && `op « ${op.op} » : ${porte} exige une durée, de l’op ou de sa source.`;
+  return porte && `op « ${enTexte(op.op)} » : ${porte} exige une durée, de l’op ou de sa source.`;
 }
 
 /** Les refus (`refusSansDuree`) des ops de `noeud`, à toute profondeur : ceux d'un porteur sans durée, une
@@ -240,7 +201,7 @@ export const REGIMES_DES_HEROS_VISES = { opsDesHerosVises: 'admis', reparations:
  *  les ops du monde nommées et la bourse du groupe (`money.groupe`). #5650 */
 export const REGIMES_DU_MONDE = { ...REGIMES_DES_HEROS_VISES, opsDuGroupe: 'admis', 'money.groupe': 'admis' } as const satisfies Regimes;
 
-/** Les régimes d'une feuille de scène `ops` et des Flows que `runFlow` joue (handler `ops`, `noyau/effets/effets.ts`) :
+/** Les régimes d'une feuille de scène `ops` et des Flows que `runFlow` joue (handler `ops`, `noyau/effets/effetsDuCorps.ts`) :
  *  ceux du monde, les ops de navire, que la feuille admet à `on: 'navire'`, les attaques subies, seules dans leur
  *  feuille et sur une cible unique, les ops du walker de combat, sur qui se bat (`controlerLaCibleDeLaFeuille`), et l'op différée, que `applyLeafOps` programme. #5663
  *  #5676 */
@@ -316,3 +277,11 @@ export function sujetsNonGarantis(cond: unknown, enPlus: ReadonlySet<string>): s
 
 /** Le sujet que pose qui filtre les cibles d'un sort ou d'un effet : où il se tient et vers où. */
 export const SUJETS_DU_REGARD: ReadonlySet<string> = new Set<Condition['kind']>(['regarde']);
+
+/** Les régimes déposés par une famille sur ses nœuds `gameOp`/`effectOp`/`flow`. */
+export const REGIMES_DES_NOEUDS = new WeakMap<object, Regimes>();
+
+/** Les régimes de la famille qui a construit ce nœud, `undefined` hors famille. */
+export function regimesDuNoeud(noeud: unknown): Regimes | undefined {
+  return typeof noeud === 'object' && noeud !== null ? REGIMES_DES_NOEUDS.get(noeud) : undefined;
+}

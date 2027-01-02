@@ -17,41 +17,39 @@
  */
 import {
   avecLeJetDeCarriere,
-  avecLeJetDeCarriereVecue,
   avecLeJetDAcces,
   avecLaMutationDOption,
-  mutationDOptionATirer,
   avecLeJetDEspece,
   avecLeSecondLancer,
-  avecLaFaceDeCaracteristique,
-  avecLeJetDuSigne,
-  avecLeJetDeLAstre,
-  avecLeJetDuTalent,
-  avecLeJetDuPhysique,
-  avecLesRangsDuNom,
-  avecLaSpecialisation,
-  desDesDotations,
-  desDuPhysique,
-  destineeDuBrouillon,
   draftSpecies,
-  draftStatus,
-  draftWealth,
   especesOffertes,
   rangeesDuTirageDEspece,
   tirageEntier,
   varianteDuJet,
   variantesOffertes,
-  withFaction,
-  withEtatCivil,
   withVariante,
   type CreatorDraft,
-  refusDesJets,
+} from './tiragesDuBrouillon';
+import {
+  avecLeJetDeCarriereVecue,
+  mutationDOptionATirer,
+  avecLaFaceDeCaracteristique,
+  avecLeJetDuSigne,
+  avecLeJetDeLAstre,
+  avecLeJetDuTalent,
+  avecLaSpecialisation,
+  desDesDotations,
+  destineeDuBrouillon,
+  draftStatus,
+  draftWealth,
   specialisationsLibres,
   speciesTalentRandomDrawn,
   tiragesDeTalentAFaire,
 } from './brouillon';
+import { avecLeJetDuPhysique, avecLesRangsDuNom, desDuPhysique, withFaction, withEtatCivil, refusDesJets } from './choixDuBrouillon';
 import { remplirJusquAuTirage } from './defauts';
-import { apresLeGeste, brouillonDeLaPartie, gestesOfferts, porteurDuBrouillon, type GesteDuBrouillon } from './vueDeLaCreation';
+import { apresLeGeste, type GesteDuBrouillon } from './pagesDeLaCreation';
+import { brouillonDeLaPartie, gestesOfferts, porteurDuBrouillon } from './vueDeLaCreation';
 import {
   intentionDEngagement,
   refusDeLEdition,
@@ -64,30 +62,33 @@ import type { Jeu } from '../etat';
 import type { IdDeCompagnie } from '../designations';
 import { compagnieParId } from '../compagnies';
 import type { Get, Set, SetDesClesReservees } from '../flowTypes';
-import type { ActionsDuNoyau } from '../actionsDuNoyau';
+import type { ActionsDuNoyau, HorsDesignation } from '../actionsDuNoyau';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from '../machinerieDuNoyau';
 import type { CorpsDesChoix } from '../choixDesFenetres';
 import type { ValidationsDeFenetre } from '../validationDeFenetre';
 import type { SortiesDeFenetre } from '../sortieDeFenetre';
 import { decidingSeat } from '../netOwnership';
 import { nomDuSiege, siegeDe } from '../sieges';
-import { recruterLeHeros, remplacerLeHeros } from '../partyFlow';
+import { recruterLeHeros, remplacerLeHeros } from '../compositionDuGroupe';
 import { admisParLOrigine } from '../origines';
 import { refuserGeste } from '../refusVisible';
-import { dieStep, openSequence, tableStep, type JetDeSource } from '../rollSeam';
-import type { TableStepDef } from '../cascade';
+import { dieStep } from '../etapesSansTest';
+import { openSequence, type JetDeSource } from '../rollSeam';
+import { tableStep } from '../etapesATable';
+import type { TableStepDef } from '../tableDEtape';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { AdresseDeCreation } from '../../engine/adresseDeCreation';
 import { mutationTableStep } from '../corruptionFlow';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { deDuSousTirageDesSignes, tableDesRacesAleatoires, tableDeTalents } from '../../data/schemas/catalogue/creation';
+import { deDuSousTirageDesSignes, tableDeTalents } from '../../data/schemas/catalogue/creation';
 import { portionDeLaColonne, tableDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal } from '../../engine/journal';
+import { type RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { mutationOfRow, mutationSubTableFor } from '../../data/schemas/catalogue/mutations';
 import { cleDuTrait } from '../../engine/statEntry';
@@ -98,9 +99,10 @@ import { gainDeStatut } from '../../engine/money';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
 import { CHAR_KEYS, CHAR_LABELS } from '../../engine/types';
-import { rangeeDuSigneAuJet, variantesDuSigneAuJet } from '../../engine/creation';
+import { rangeeDuSigneAuJet, tableDesEspecesTirables, variantesDuSigneAuJet } from '../../engine/creation';
 import { banqueDeNoms } from '../../engine/names';
 import type { PlayerText } from '../../i18n/playerText';
+import type { GestesDe } from '../classesDesActions';
 
 /** La création en cours : son brouillon, son porteur (l'id stable du brouillon dans la suite de la partie,
  *  `porteurDuBrouillon`, que `net.ownership` attribue au siège qui crée) et l'entrée où l'engagement le fait entrer
@@ -160,6 +162,20 @@ function poserLaCreation(get: Get, set: Set, pose: { creation: CreationEnCours; 
   if (pose) ownership[pose.creation.porteur] = pose.siege;
   set({ creation: pose?.creation ?? null, net: { ...net, ownership } });
 }
+
+/** Les actions que `creerActionsDeLaCreation` joue. */
+export interface ActionsDeLaCreation {
+  /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le brouillon `depart`, sinon sur le prochain de la partie, au
+   *  siège qui décide, à engager par `entree` (`intentionDEngagement`), ou hors du groupe ; refusée et dite quand une autre
+   *  est en cours, que l'entrée ou l'édition de `depart` se refuse (`refusDOuvrirLaCreation`). Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
+   *  `fenetreFermer`). */
+  ouvrirLaCreation: (entree: EntreeDeLEngagement, depart?: HorsDesignation<CreatorDraft>) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLaCreation: { classe: 'invité', qui: 'toujours' },
+} as const satisfies GestesDe<ActionsDeLaCreation>;
 
 /** L'ouverture de la création en cours sur le brouillon `depart`, sinon sur le prochain de la partie, au porteur du
  *  prochain rang (`tirerUnBrouillon`), à engager par `entree`, à ce qu'admet son origine (`admisParLOrigine`), à destination
@@ -460,7 +476,7 @@ function etapeDeLEspece(d: CreatorDraft, porteur: string, cat: Catalogue): Built
     const total = rangees[rangees.length - 1]?.max;
     return total ? deDeLaCreation('tirageDEspeceParCarriere', porteur, total, label) : undefined;
   }
-  const table = tableDesRacesAleatoires(new Set(especesOffertes(d, cat).map((s) => s.refChar.id)), cat);
+  const table = tableDesEspecesTirables(especesOffertes(d, cat), cat);
   return tableStep({ id: `tirageDEspece-${porteur}`, kind: 'tirageDEspece', label, actorId: porteur, table: { tableId: table.id }, stake: stakeRef('flux', 'race-aleatoire', undefined, cat) });
 }
 

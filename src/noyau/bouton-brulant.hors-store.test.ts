@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { attackTestOf } from '../engine/combat';
+import { attackTestOf } from '../engine/modeDeCombat';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -15,10 +15,10 @@ import { draineCascade } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { resolveAttack } from './combat/resolution';
 import { PASSE } from './laissezPasser.testkit';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { jeterLeD100 } from './battleRng.testkit';
 import { corruptionsDues } from './corruptionDue.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const BOUTON = 'bouton-brulant';
 let banc: Banc;

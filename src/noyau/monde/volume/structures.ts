@@ -2,7 +2,8 @@ import type { WallPart } from '../../../data/schemas/structureAppearance.types';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { entreeDeLaCollection, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../../../data/schemas/datasets';
-import { piedDeLArete, type Scene, type WallSeg } from '../scene';
+import { piedDeLArete } from '../escalade';
+import { type Scene, type WallSeg } from '../scene';
 import { WALL_H_M } from '../iso';
 import { shade } from '../../../lib/ombrage';
 import { apparenceDuSegment, facadeAppearance, facadeRegit, type FacadeEdge } from '../facades';
@@ -78,15 +79,14 @@ export function wallPartColor(app: ApparenceDeStructure, part: WallPart, cat: Ca
  *  - `traversant` : la partie BOUCHE une ouverture, il n'y a RIEN derrière elle (`thickM` = épaisseur
  *    totale) — un vantail de porte, un carreau, les barreaux d'une herse, un tas de gravats.
  *  CALIBRAGE des saillies (#1176 P1-E) : le décalage de la carte d'ombre le long de la normale
- *  (`sunRig().normalBias`, `sceneMeshes.ts`) suit le rayon englobant des CASTEURS — géométrie ET quads
- *  de billboard (`worldShadowBox`) —, donc la TAILLE de la scène. Mesuré (m) sur les six scènes-témoins
+ *  suit le rayon englobant des CASTEURS — géométrie ET quads
+ *  de billboard —, donc la TAILLE de la scène. Mesuré (m) sur les six scènes-témoins
  *  du volumique, au pire des trois conventions de taille de billboard :
  *    opera 0,2118 · arene 0,1883 · siege-enceinte 0,1623 · diligence 0,1471 · vitrine-batiments 0,1142 ·
  *    pont-vitrine 0,0677.
  *  Un relief plus mince que ce décalage se noie dans sa propre ombre. Les saillies partent donc de
  *  0,26 m par côté — 22,7 % au-dessus du pire, sur un mur de 0,168 m d'épaisseur : relief FRANC, style épuré assumé. Une scène plus
- *  large que l'opéra rougit la garde par scène de `sceneMeshes.test.ts` au lieu de noyer le relief en
- *  silence. Chaque valeur reste éditable par apparence (`StructureAppearanceDef.relief`). */
+ *  large que l'opéra noierait le relief. Chaque valeur reste éditable par apparence (`StructureAppearanceDef.relief`). */
 export type WallPartRelief =
   | { famille: 'matiere' }
   | { famille: 'saillie'; jutM: number }

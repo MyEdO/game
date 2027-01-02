@@ -13,7 +13,7 @@ import { garanti } from '../lib/garanti';
 
 /** Un Sort d'arcane de fixture nommé `nom` (NI 0, Instantané, sans effet) que `champs` complète. */
 export const sortDeTest = (nom: string, champs: Partial<SpellData> = {}): EntreeVivante<SpellData> => ({
-  id: idDeFixture('spell', nom), type: 'spells', label: nom, ecole: 'sort', subType: null, famille: 'arcane', cn: 0,
+  id: idDeFixture('spell', nom), type: 'spells', label: nom, famille: 'arcane', cn: 0,
   range: null, target: null, duration: { kind: 'instant' }, desc: '', source: { book: 'livre-de-base', page: 1 }, ...champs,
 } as EntreeVivante<SpellData>);
 

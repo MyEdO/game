@@ -8,6 +8,7 @@
  * effective de CHAQUE talent à variante (liste DÉRIVÉE du catalogue) sous la sémantique REPLACE. Chaque cas couvre les DEUX modes
  * (règle `combat-aa-avantage-groupe` active/inactive).
  */
+import { talentMaxById } from '../acquisitionTalents';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { elanFixe } from '../elan.testkit';
 import { idsDeTest } from '../idsDeTest.testkit';
@@ -26,7 +27,7 @@ import {
   talentCritExtraWounds, fleeMovementBonus, apportsDePoursuite,
 } from './dispatch';
 import type { CombatFeature } from './types';
-import { talentMaxById, refusDeLaPrise } from '../careerSlots';
+import { refusDeLaPrise } from '../careerSlots';
 import { bonus } from '../characteristics';
 import type { CharKey, Combatant, Weapon } from '../types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';

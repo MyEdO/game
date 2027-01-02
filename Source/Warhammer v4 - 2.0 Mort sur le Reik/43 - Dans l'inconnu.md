@@ -30,11 +30,9 @@ Le cratère principal s'est rempli d'eau au fil des siècles. Il est entouré d'
 
 ### **Une voix dans la nuit**
 
-La nuit tombée, Morrslieb s'élève dans le ciel, comme suspendue au-dessus du cratère. Indépendamment de son cycle normal, Morrslieb apparaît toujours pleine depuis les Collines Stériles. À l'approche de minuit, une étrange lueur bleue éclaire les eaux du lac, et le vent souffle une complainte lugubre. Une silhouette bleue scintillante s'approche alors depuis l'extérieur du cercle, tandis qu'au même moment, une bourrasque venue de nulle part 
+La nuit tombée, Morrslieb s'élève dans le ciel, comme suspendue au-dessus du cratère. Indépendamment de son cycle normal, Morrslieb apparaît toujours pleine depuis les Collines Stériles. À l'approche de minuit, une étrange lueur bleue éclaire les eaux du lac, et le vent souffle une complainte lugubre. Une silhouette bleue scintillante s'approche alors depuis l'extérieur du cercle, tandis qu'au même moment, une bourrasque venue de nulle part se lève et balaie le campement des aventuriers, soulevant de la poussière qui trouble la vision des voyageurs. Une fois celle-ci retombée, les aventuriers découvrent la forme lacérée et déchirée d'une femme. Transparente et entourée d'un halo de lumière bleu, elle se déplace sans toucher le sol, et pas une goutte de sang ne s'écoule des plaies béantes qu'elle porte au flanc.
 
-<span id="page-58-0" data-folio="59"></span>se lève et balaie le campement des aventuriers, soulevant de la poussière qui trouble la vision des voyageurs. Une fois celle-ci retombée, les aventuriers découvrent la forme lacérée et déchirée d'une femme. Transparente et entourée d'un halo de lumière bleu, elle se déplace sans toucher le sol, et pas une goutte de sang ne s'écoule des plaies béantes qu'elle porte au flanc.
-
-D'une voix lointaine et sifflante, elle implore de l'aide. *« Aiiideeez-moiii... S'il vous plaît... Accordez-moi le repos éternel, car j'ai arpenté ces collines bien trop longtemps. Suivez-moi et vous verrez... Suivez-moi... Et vous verrez. »* La forme spectrale se dirige ensuite vers les grottes, et si les Personnages ne la suivent pas, elle essaiera de les persuader. Ils n'auront pas la paix tant qu'ils ne la suivront pas.
+<span id="page-58-0" data-folio="59"></span>D'une voix lointaine et sifflante, elle implore de l'aide. *« Aiiideeez-moiii... S'il vous plaît... Accordez-moi le repos éternel, car j'ai arpenté ces collines bien trop longtemps. Suivez-moi et vous verrez... Suivez-moi... Et vous verrez. »* La forme spectrale se dirige ensuite vers les grottes, et si les Personnages ne la suivent pas, elle essaiera de les persuader. Ils n'auront pas la paix tant qu'ils ne la suivront pas.
 
 #### **Brunhilde Gratten, le Fantôme**
 

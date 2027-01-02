@@ -126,12 +126,6 @@
             "hairs.json"
           ],
           "desc": "Dé du tableau de couleur des yeux / des cheveux, commun aux races"
-        },
-        {
-          "fichiers": [
-            "axes.json"
-          ],
-          "desc": "Axes de forces/faiblesses (#409, mécanique MAISON) — socle de base + exemples de scénario, `derivation` en ids de `skills.json`/`talents.json` ; moteur `src/engine/axes.ts`"
         }
       ]
     },

@@ -5,7 +5,6 @@
  */
 import { poserLElan } from '../engine/elan';
 import { echelleDe } from '../geometry/grid';
-import type { BattleState } from './etat';
 import { refusDuMouvement } from './mount';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -14,9 +13,9 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resolveFreeAttacks } from './combat/gratuites';
 import { avanceEtapeCascade, jouerLaMaladresse, jouerLaFrappe } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { setCadence } from '../engine/cadence';
 import { setRule } from '../engine/policy';
 import { applySummon } from './summonFlow';
@@ -25,14 +24,16 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee } from './attaque.testkit';
+import { naitreLaTouche } from '../engine/modeDeCombat';
+import type { BattleState } from './etatDeBataille';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const HIT: AttackResult = {
-  hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3,
+const HIT: AttackResult = naitreLaTouche({
+  attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-};
+}, 'gardee');
 
 describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => {
   function setup() {

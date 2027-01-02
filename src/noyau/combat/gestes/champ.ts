@@ -1,4 +1,5 @@
 /** Les gestes de la carte. */
+import type { BattleState } from '../../etatDeBataille';
 import type { Get, Set } from '../../flowTypes';
 import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
 import type { Combatant } from '../../../engine/types';
@@ -14,20 +15,17 @@ import {
   testDuCavalier,
   enLAir,
 } from '../../mount';
-import { placeCombatant } from '../../monde/spawn';
-import { changerDeVol, refusDeChangerDeVol } from '../vol';
 import { captureMoveSnapshot } from '../../monde/combatGeometry';
 import { echelleDe } from '../../../geometry/grid';
 import { menerLeCouple } from '../crochets';
 import { EVT, bus } from '../../bus';
 import type { SautDuTour } from '../../saut';
-import { tilesBetween } from '../../monde/path';
 import { clearApproachMoves, markActed, sealApproachMoves } from '../tourPilote';
 import { openSkillTest } from '../../effets/testDuFlux';
 import { combatConditionCtx } from '../flowEval';
 import { faitsDuLieu } from '../../faitsDuLieu';
 import { type MovementBlockReason, refusDuPrudent, resolveMovement, retenuParLaPeur, sautVersLaCase, startAuContact } from '../deplacement';
-import type { RaisonDuRefus } from '../../../engine/journal';
+import type { RaisonDuRefus } from '../../../engine/raisonsDuRefus';
 import { nomDe } from '../../../engine/nom';
 import {
   cibleImposee,
@@ -50,9 +48,9 @@ import { risquerLaMontee } from '../../critiqueDeNavire';
 import { adversairesEngages } from '../surnombre';
 import { startDisengage } from '../../rompreLeContact';
 import { refuserGeste, refuserGesteDuSiege } from '../../refusVisible';
-import type { BattleState, Jeu } from '../../etat';
+import type { Jeu } from '../../etat';
 import { inBattleId } from '../../monde/combatants';
-import { refusAuContact, refusDEmpoignade } from '../../combatManeuvers';
+import { refusDEmpoignade, refusAuContact } from '../../effetsDeManoeuvre';
 import { agressionDe, franchirLaPorte } from '../../infraction';
 import { startGrapple } from '../incantation';
 import { type BattleClickOpts, type OptionsDuClic, currentTargetingMode } from '../../targetingModes';
@@ -60,7 +58,8 @@ import { ciblageALaCarte, incantationEnCours } from '../../etapeDIncantation';
 import { controlsCombatant } from '../../netOwnership';
 import { type Applique, entreeDeFait } from '../../../engine/faits';
 import { campOf } from '../../../engine/relations';
-import { COND, isActionLocked, isConditionLocked, isOutOfAction, retirerLEtat, sortirDeLaRencontre } from '../../../engine/conditions';
+import { isActionLocked, sortirDeLaRencontre } from '../../../engine/conditions';
+import { isConditionLocked, isOutOfAction, retirerLEtat } from '../../../engine/poseDesEtats';
 import { lacherLeBouclierDuBinome } from '../../objetsAuSol';
 import { etapeDeCourse } from '../etapes';
 import { ouvrirLEtape } from '../../rollSeam';
@@ -69,6 +68,12 @@ import { passageARamper, seMettreATerreAuPassage } from '../../monde/passages';
 import { refusDeQuitterLeCombat } from '../sortieDuCombat';
 import { checkBattleOver } from '../finDeCombat';
 import { advanceTurn } from '../passageDuTour';
+import { COND } from '../../../engine/etatsNommes';
+import { placeCombatant } from '../../monde/spawn';
+import { changerDeVol, refusDeChangerDeVol } from '../vol';
+import { tilesBetween } from '../../monde/path';
+import type { IdDeCombattant, IdDeStation } from '../../designations';
+import type { GestesDe } from '../../classesDesActions';
 
 /** Un segment du Mouvement de l'actif `c`, de `cout` cases (`menerLeCouple`). Mouvement décomposable : le joueur peut
  *  re-cliquer une case OU enchaîner une Action. Le PREMIER segment du Tour capture l'état positionnel d'avant, que
@@ -129,6 +134,46 @@ function viseurDeLaCarte(s: Jeu, battle: BattleState): Combatant | undefined {
   const pc = incantationEnCours(s);
   return pc && ciblageALaCarte(pc) ? inBattleId(battle, pc.casterId) : activeCombatant(battle);
 }
+
+/** Les verbes de la barre que `gestesDuChamp` joue. */
+export interface VerbesDeLaBarreDuChamp {
+  /** Désengagement (LDB 15 l.43-68) : menu Sacrifier l'Avantage / Esquiver / Fuir / Renoncer. */
+  rompreLEngagement: () => void;
+  /** L'actif, libre de tout Engagement, sort de la rencontre par une issue du plateau (`refusDeQuitterLeCombat`), sa
+   *  monture ou son cavalier avec lui. MyEdO/game#7448 */
+  quitterLeCombat: () => void;
+  /** Se relever d'À Terre (LDB 16 l.37) : consomme le Mouvement (pas l'Action) ; impossible à 0 PB (LDB 18 l.15). */
+  seRelever: () => void;
+  /** L'actif se met À Terre au bord du passage où il ne tient pas debout. LSS 38 l.15, l.25 */
+  seMettreATerre: () => void;
+  /** Finir son Mouvement en l'air, ou se poser. LDB 85 l.433 ; CRB 115 l.108 */
+  basculerLeVol: () => void;
+  /** L'actif, à bord ou au contact du véhicule `vehiculeId`, y prend la station `station` (`stationsAPrendre`) ;
+   *  en changer est le même geste. Refusée quand elle est pleine (`vehicles.json › stations[].count`). Même coût que
+   *  `monterEnSelle` : le Mouvement, sans jet ni Action. */
+  prendreLaStation: (vehiculeId: IdDeCombattant, station: IdDeStation) => void;
+  /** Annule TOUT le déplacement décomposé du Tour (R6) tant qu'aucune Action n'a été prise :
+   *  restaure positions/orientation depuis `battle.moveSnapshot`. No-op après l'Action. */
+  annulerLeDeplacement: () => void;
+}
+
+/** Les actions que `gestesDuChamp` joue. */
+export interface GestesDuChamp {
+  /** Retire l'aperçu armé par un premier clic (`battle.preview`). */
+  effacerLApercu: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  rompreLEngagement: { classe: 'invité', qui: 'main' },
+  quitterLeCombat: { classe: 'invité', qui: 'main' },
+  seRelever: { classe: 'invité', qui: 'main' },
+  seMettreATerre: { classe: 'invité', qui: 'main' },
+  basculerLeVol: { classe: 'invité', qui: 'main' },
+  prendreLaStation: { classe: 'invité', qui: 'main' },
+  annulerLeDeplacement: { classe: 'invité', qui: 'main' },
+  effacerLApercu: { classe: 'invité', qui: 'main' },
+} as const satisfies GestesDe<VerbesDeLaBarreDuChamp & GestesDuChamp>;
 
 /** Les gestes de la carte : clic d'une case ou d'un combattant, déplacement, désengagement, posture au sol. */
 export function gestesDuChamp(get: Get, set: Set) {
@@ -325,7 +370,7 @@ export function gestesDuChamp(get: Get, set: Set) {
       // d'un combattant). Source UNIQUE : targetingModes (réticule au survol = ce même mode).
       currentTargetingMode(get).commitCombatant?.(get, set, active, id, clickOpts);
     },
-    // LDB 15 l.41 ; ZI 44 l.55
+    // LDB 15 l.41 ; ZI 44 l.53
     ouvrirLaCourse: (dest: Pt, chemin?: readonly Pt[]) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
@@ -388,7 +433,7 @@ export function gestesDuChamp(get: Get, set: Set) {
       const { battle: ouvert, scene, catalogue } = get();
       const active = ouvert && !ouvert.over ? activeCombatant(ouvert) : undefined;
       if (!ouvert || !active || refusDeQuitterLeCombat({ scene, battle: ouvert, active }, catalogue)) return;
-      if (isActionLocked(active, catalogue)) lacherLeBouclierDuBinome(get, set, active); // fuite forcée : ZI 44 l.55
+      if (isActionLocked(active, catalogue)) lacherLeBouclierDuBinome(get, set, active); // fuite forcée : ZI 44 l.53
       const battle = get().battle!;
       const sortants = [active.id, active.mountId, active.riderId].flatMap((id) => (id ? inBattleId(battle, id) ?? [] : []));
       const a: Applique = [];

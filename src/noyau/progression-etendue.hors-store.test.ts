@@ -8,7 +8,7 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { hydratePoste } from '../engine/items/postes';
 import { unarmedWeapon } from '../engine/items/mainsNues';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import { actorIn } from './monde/combatants';
@@ -158,7 +158,7 @@ describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 4
   const catalogueDuSort = () => {
     const base = livreDe(catalogueDuBanc());
     return catalogueDeTest({ ...base, 'spells.json': [...(base['spells.json'] ?? []), {
-      id: SORT, label: 'Sort du banc', type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null,
+      id: SORT, label: 'Sort du banc', type: 'spells', famille: 'arcane', 
       cn: 8, range: null, target: null, duration: null, desc: '', source: { book: 'livre-de-base', page: 238 },
     }] as never });
   };

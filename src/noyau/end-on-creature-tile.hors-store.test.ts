@@ -2,19 +2,20 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { emptyScene } from './monde/scene';
 import { reachable, flyReachable } from './monde/path';
 import { occupied, cannotStopOn } from './monde/combatGeometry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { attackPlan } from './combat/resolution';
 import { computeMoveReach, computeRunReach } from './combat/deplacement';
 import { sizeFootprint } from './monde/footprint';
 import type { Combatant } from '../engine/types';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { SizeCategory } from '../engine/size';
 import { inBattleId } from './monde/combatants';
+import { emptyScene } from './monde/sceneNeuve';
+import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -27,7 +28,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 
 const C = (id: string, x: number, y: number, size?: SizeCategory): Combatant =>
-  ({ id, pos: { x, y }, size, conditions: [], wounds: { current: 10, max: 10 } }) as unknown as Combatant;
+  combattantDeTest({ id, pos: { x, y }, size, conditions: [], wounds: blessuresDeBase(10) });
 const battleOf = (combatants: Combatant[]): BattleState => ({ combatants, zones: [] }) as unknown as BattleState;
 const empty = new Set<string>();
 

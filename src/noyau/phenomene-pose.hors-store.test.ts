@@ -13,12 +13,12 @@ import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { lignesDuTestDeMagie } from '../engine/magic';
+import { lignesDuTestDeMagie } from '../engine/testDeMagie';
 import { refusDuLancer } from './combat/incantation';
 import { castContextMods } from './combat/contexteDuSort';
 import { magieDuLieu } from './magieDuLieu';
-import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const EFFET = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 10 }] } } as SpellData['effects'];
 const SORT = (id: string, domaine: string) => sortDeTest(id, { cn: 2, domain: { id: domaine }, duration: { kind: 'rounds', value: 3 }, effects: EFFET } as Partial<SpellData>);

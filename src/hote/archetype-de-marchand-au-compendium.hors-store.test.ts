@@ -13,9 +13,9 @@ import { champsDeclares, choixDuNoeud } from '../noyau/codex/editFields';
 import { codexLookupById } from '../noyau/codex/registry';
 import { compendium, ouvrirLeCompendium, paireDuCompendium, type GesteDuCompendium, type SessionDuCompendium } from '../noyau/codex/session';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
-import { emptyScene } from '../noyau/monde/scene';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { jouerLaTransaction } from './compendium';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const ARCHETYPE = 'luthier-de-test';
 const RAYON = ['corde', 'lanterne'];

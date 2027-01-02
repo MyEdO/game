@@ -1,13 +1,13 @@
 /** CE QUE LIT ET REND LA NOTE d'un geste de l'IA : le plateau du moment, et les façons de jouer l'offre (`gestesDeLIA.ts`). */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { OpEvalCtx } from './monde/aiSpellValue';
 import type { Combatant } from '../engine/types';
-import type { Offre } from './actionRegistry';
+import type { Offre } from './verbesDeLaBarre';
 import type { GesteDuNoyau } from './actionsDuNoyau';
-import type { BattleState } from './etat';
 import type { Get } from './flowTypes';
 import type { CauseDeLaDecision, DecisionDeLIA, EnemyTurnInput } from './monde/ai/contrat';
 import type { SoinPret } from './pendings/soin';
+import type { OpEvalCtx } from './monde/pesees';
+import type { BattleState } from './etatDeBataille';
 
 /** Le moment du tour de l'IA qu'une note regarde : l'acteur, l'entrée de sa décision, et cette décision. */
 export interface MomentDeLIA { get: Get; moi: Combatant; input: EnemyTurnInput; decision: DecisionDeLIA }

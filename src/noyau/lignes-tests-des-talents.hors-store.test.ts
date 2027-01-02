@@ -12,8 +12,8 @@ import type { ContexteDeTest } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { runFlow } from './effets/effets';
-import { applyTriggeredEffects } from './triggeredEffects';
 import type { CascadeRoll } from './pendings/cascade';
+import { applyTriggeredEffects } from './declenchement';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const NIVEAUX = 2;

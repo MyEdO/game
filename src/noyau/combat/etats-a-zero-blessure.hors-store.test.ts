@@ -2,7 +2,7 @@ import { imposerAuSoin, lancerLeSoin, reglerLeSoin, validerLeSoin } from '../soi
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { applyAttackResult } from './toucheDuCoup';
 import { applyOups } from './oups';
 import { poserBattleRng, seedBattleRng } from '../battleRng';
@@ -13,15 +13,17 @@ import { suffocationTick } from '../../engine/suffocation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { deDeLaPartie, deSelonLaPlage } from '../../engine/dice.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
-import type { AttackResult } from '../../engine/combat';
-import { emptyScene } from '../monde/scene';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { hasCondition } from '../../engine/conditions';
-import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat, faitDePerte, TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { faitsDe } from '../../engine/faits';
 import { critEntryCodexCategory } from '../../engine/critical';
 import { faitsDuJournal } from '../combatLog.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { emptyScene } from '../monde/sceneNeuve';
+import { naitreLaTouche } from '../../engine/modeDeCombat';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -37,12 +39,12 @@ const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat:
 const PISTOLET = { uid: 'pist', label: 'Pistolet', type: 'distance', damage: { flat: 8 }, qualities: [{ id: 'poudre-noire' }] } as unknown as Weapon;
 
 const combattant = (p: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     characteristics: CHARS, wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [GRIFFES], items: [], fate: 0, traumas: [], critEntriesSuffered: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, bodyShape: 'humanoide',
     ...p,
-  }) as unknown as Combatant);
+  }));
 
 /** « Hardi », héros sans État. */
 const hardi = (avantage = 0) => combattant({ id: 'h1', label: 'Hardi', camp: 'groupe', advantage: elanFixe(avantage)});
@@ -64,7 +66,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     const h = hardi();
     const g = gobelinSaignant();
     combat([h, g]);
-    const coup: AttackResult = { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
+    const coup: AttackResult = naitreLaTouche({ attackerRoll: 30, netSL: 3, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, h, g, GRIFFES, coup, { suite: { passe: PASSE } });
     draineCascade(banc.getState);
     expect(faitsDuJournal(banc.getState().battle!.log, 'etat').filter(({ fait }) => fait.cible === g.id)).toEqual([
@@ -79,7 +81,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     const g = gobelinSaignant();
     combat([h, g]);
     // Dé 33 : un double, Critique « Entaille douloureuse » dont le Test de Résistance raté pose l'Inconscient.
-    const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
+    const coup: AttackResult = naitreLaTouche({ attackerRoll: 33, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, h, g, GRIFFES, coup, { suite: { passe: PASSE } });
     draineCascade(banc.getState);
     const gobelin = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!;
@@ -104,7 +106,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
 
   it('suffocation : la perte, puis les faits d’État, puis le décompte de BE Rounds (LDB 18 l.344)', () => {
     const h = hardi();
-    h.wounds.current = 1;
+    poserLesBlessures(h, { ...h.wounds, current: 1 });
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
     expect(suffocationTick(h).map(donneeDe)).toEqual([
       faitDePerte(h.id, 1, 'sans'),
@@ -116,7 +118,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
 
   it('suffocation au-dessus de 0 Blessure : la perte, puis l’Avantage qu’elle emporte (LDB 18 l.344 ; LDB 14 l.217)', () => {
     const h = hardi(3);
-    h.wounds.current = 5;
+    poserLesBlessures(h, { ...h.wounds, current: 5 });
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
     expect(suffocationTick(h).map(donneeDe)).toEqual([
       { genre: 'blessures', cible: h.id, camp: 'groupe', valeur: -1, mitigation: 'sans' },
@@ -126,7 +128,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
 
   it('suffocation déjà à 0 Blessure : le fait d’Inconscient, puis le décompte (LDB 18 l.344)', () => {
     const h = hardi();
-    h.wounds.current = 0;
+    poserLesBlessures(h, { ...h.wounds, current: 0 });
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
     expect(suffocationTick(h).map(donneeDe)).toEqual([faitDEtat(h.id, 'inconscient'), { genre: 'privation', cible: h.id, camp: 'groupe', besoin: 'air', valeur: 0, roundsAvantMort: 4 }]);
   });

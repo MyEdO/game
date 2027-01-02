@@ -14,7 +14,7 @@ import { nomDe } from '../engine/nom';
 import { isFumble } from '../engine/oups';
 import { testValue } from '../engine/skills';
 import { getTestPolicy } from '../engine/testPolicy';
-import { bumpSL, estJete, isAstoundingFailure, issueAgregee } from '../engine/tests';
+import { bumpSL, estJete, issueAgregee } from '../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT, type LigneDeDR } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -27,11 +27,13 @@ import { coqueParId, porteurParId } from './monde/combatants';
 import { passerSousLEau } from './noyade';
 import { estAuMonde, type BatchParticipant, type CascadeStep } from './pendings/cascade';
 import type { CascadeTestStep } from './pendings/etape';
-import { groupeDUnSeul, idDansLaSequence, monoStep } from './rollSeam';
+import { idDansLaSequence, monoStep } from './rollSeam';
 import { titulairesDuTestDEquipage } from './shipCrew';
 import { SUJET_NATATION } from './shipwreck';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { isAstoundingFailure } from '../engine/paliersDeTest';
+import { groupeDUnSeul } from './jetDeGroupe';
 
 /** Le genre de l'étape du Test de barre. */
 export const TEST_DE_BARRE = 'testDeBarre';

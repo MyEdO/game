@@ -4,7 +4,7 @@ import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';

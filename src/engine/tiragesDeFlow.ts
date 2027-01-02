@@ -1,8 +1,9 @@
 /** LES VALEURS LIÉES D'UN FLOW : leurs définitions, leur liaison aux dés tirés, et les passages d'un corps répété. MDG 79 l.164 ; #6231 */
+import { reecrireFlow } from './marcheDuFlux';
 import type { ArbreDeFlow, FormesDeFlow } from '../data/schemas/grammaire/mecanique/fabrique';
 import { t } from '../i18n';
 import type { Formula } from './ops/formules';
-import { type Flow, isFlowNode, reecrireFlow } from './flowCore';
+import { type Flow, isFlowNode } from './flowCore';
 
 /** `v` est-il un nœud `quantite`, dont `tire` nomme la valeur choisie ? */
 const estUneQuantite = (v: object): v is Extract<Flow, { kind: 'quantite' }> => 'kind' in v && v.kind === 'quantite' && isFlowNode(v);

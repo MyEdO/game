@@ -6,9 +6,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { composer, entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { rangedDefenseModes } from '../../engine/combat';
+import { rangedDefenseModes } from '../../engine/toucheResolue';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { drDesEffets, drPassifs, tickDurations } from '../../engine/conditions';
+import { drDesEffets, drPassifs } from '../../engine/porteeDUnTest';
+import { tickDurations } from '../../engine/conditions';
 import { elanDe, poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
@@ -24,13 +25,15 @@ import { bus, EVT } from '../bus';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { reluDans } from '../combatDeTest.testkit';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { humanizeRefus } from '../codex/refus';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from '../interlude.testkit';
-import { emptyScene } from '../monde/scene';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { poserLInventaire } from '../../engine/items/pose';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const EPEE = 'grande-epee-de-hoeth';
@@ -51,9 +54,9 @@ beforeEach(() => ouvrir());
 const armeDe = (id: string) => weaponFromItem(itemFromTrappingById(id, idsDeTest)!)!;
 function de(id: string, camp: 'groupe' | 'ennemis', x: number, y: number, arme: string = camp === 'groupe' ? EPEE : 'epee'): Combatant {
   const c = combattantDeTest({ id, label: id, camp, pos: { x, y }, movement: 4, characteristics: { 'capacite-de-combat': 60, agilite: 50, initiative: 40, endurance: 30, force: 30, 'force-mentale': 30 }, weapons: [], groups: ['elfe', 'haut-elfe'] } as never);
-  c.items = [{ ...itemFromTrappingById(arme, idsDeTest)!, uid: `arme-${id}`, equipped: true, hand: 'main' } as never];
+  poserLInventaire(c, [{ ...itemFromTrappingById(arme, idsDeTest)!, uid: `arme-${id}`, equipped: true, hand: 'main' } as never]);
   recomputeLoadout(c, g().catalogue);
-  c.wounds = blessuresDeBase(200, 200, c);
+  poserLesBlessures(c, blessuresDeBase(200, 200, c));
   return c;
 }
 /** Le combat des `combatants`, le tour au premier, `engages` seuls Engagés avec lui. */
@@ -149,7 +152,7 @@ describe('le Test de la danse', () => {
     combattre([H, E], [E]);
     expect(offertes()).toEqual([['Voie de la Pluie', null]]);
     const h = reluDans(g, H);
-    h.items = [{ ...itemFromTrappingById('dague', idsDeTest)!, uid: 'dague', equipped: true, hand: 'main' } as never];
+    poserLInventaire(h, [{ ...itemFromTrappingById('dague', idsDeTest)!, uid: 'dague', equipped: true, hand: 'main' } as never]);
     recomputeLoadout(h, g().catalogue);
     banc.setState({ battle: { ...g().battle! } });
     expect(offertes()).toEqual([['Voie de la Pluie', expect.stringContaining('Grande épée de Hoeth')]]);

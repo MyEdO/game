@@ -2,13 +2,13 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction } from './ai';
 import { EnemyTurnInput, type CastableSpell } from './ai/contrat';
-import { emptyScene } from './scene';
 import { manhattan } from './path';
 import { distanceDeContact } from './footprint';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { SpellData } from '../../data';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const RANGED: Weapon = { label: 'Arc', uid: 'arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [] };
@@ -16,7 +16,7 @@ const RANGED: Weapon = { label: 'Arc', uid: 'arc', type: 'distance', damage: { p
 /** Sort RÉSOLU minimal (`CastableSpell`) — porte un `data: SpellData` réduit aux champs lus par
  *  l'évaluateur (effects/missile/damage/opposed). Défaut = Projectile magique mono-cible jouable. */
 function spellData(over: Partial<SpellData> = {}): SpellData {
-  return { id: idDeFixture('spell', 'sp'), type: 'spells', label: 'Sort', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...over };
+  return { id: idDeFixture('spell', 'sp'), type: 'spells', label: 'Sort', famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...over };
 }
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data = over.data ?? spellData({ id: idDeFixture('spell', over.id ?? 'sp'), missile: true, damage: 8 });

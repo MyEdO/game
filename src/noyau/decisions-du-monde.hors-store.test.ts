@@ -5,24 +5,30 @@
  * l'hôte sinon), par une seule table de vérité, au refus local (`refusDeLIntention`, `Partie.envoyer`) comme à la route
  * de l'hôte (`intentAllowedFor`).
  */
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, type Intention, type Partie } from './index';
 import { initialNet, type Jeu, type NetState } from './etat';
-import { ACTIONS_DU_MONDE } from './classesDesActions';
-import { refusDeLIntention } from './intentionsDeSiege';
+import { actionsDeClasse, refusDeLIntention } from './intentionsDeSiege';
 import { intentAllowedFor } from './netOwnership';
 import { refusDeLaValidationNommee } from './validationDeFenetre';
 import { refusAuSiegeDuMonde } from './banc.testkit';
 import { etatAttable, horsJournal } from './taverneAttablee.testkit';
 import { heroDuDuel } from './combatDeTest.testkit';
 import { portesDuMobile } from './marcheDuGroupe';
-import { emptyScene } from './monde/scene';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLesTables } from './tablesPosees';
+import { tablesDuJeu } from './tablesDuJeu';
+
+beforeEach(() => poserLesTables(tablesDuJeu()));
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 const NOMS = { 0: 'Hôte', 1: 'Meneuse', 2: 'Joueur' };
+
+/** Les verbes de la classe `monde`, lus aux tables posées. */
+const duMonde = () => actionsDeClasse('monde');
 
 /** La session `net` posée sur l'état `etat`. */
 const enSession = (etat: EtatDeJeu, net: Partial<NetState>): EtatDeJeu => ({ ...etat, net: { ...initialNet(), seatNames: NOMS, roomCode: 'ABCDEF', ...net } });
@@ -40,13 +46,13 @@ const REGIMES: readonly (readonly [string, Partial<NetState>, readonly number[]]
 
 describe('#4813 — chaque verbe de la classe `monde`, par régime de la table', () => {
   it('la classe `monde` n’est pas vide', () => {
-    expect(ACTIONS_DU_MONDE.length).toBeGreaterThan(0);
+    expect(duMonde().length).toBeGreaterThan(0);
   });
 
   it('solo : aucun refus local', () => {
     const partie = creerPartie(etatAttable(), ENTREES);
     try {
-      for (const verbe of ACTIONS_DU_MONDE) expect(refusDeLIntention(partie.etat(), { type: verbe }), verbe).toBeNull();
+      for (const verbe of duMonde()) expect(refusDeLIntention(partie.etat(), { type: verbe }), verbe).toBeNull();
     } finally {
       partie.fermer();
     }
@@ -56,7 +62,7 @@ describe('#4813 — chaque verbe de la classe `monde`, par régime de la table',
     const partie = creerPartie(enSession(etatAttable(), net), ENTREES);
     try {
       const s = partie.etat();
-      for (const verbe of ACTIONS_DU_MONDE) {
+      for (const verbe of duMonde()) {
         expect([0, 1, 2].filter((x) => intentAllowedFor(s, x, verbe, [])), `${verbe} : la route`).toEqual(admis);
         for (const siege of [0, 1, 2]) {
           const local: Jeu = { ...s, net: { ...s.net, mode: siege === 0 ? 'hote' : 'invite', mySeat: siege } };
@@ -71,7 +77,7 @@ describe('#4813 — chaque verbe de la classe `monde`, par régime de la table',
   it('MJ invité (a) : l’hôte qui envoie un verbe `monde` est refusé, nommant le siège MJ, état inchangé', () => {
     const partie = creerPartie(enSession(etatAttable(), { mode: 'hote', mySeat: 0, gmSeat: 1 }), ENTREES);
     try {
-      for (const verbe of ACTIONS_DU_MONDE) {
+      for (const verbe of duMonde()) {
         const avant = horsJournal(partie);
         const appel = partie.envoyer(sansArgument(verbe));
         expect(appel.issue, verbe).toBe('appliquee');
@@ -84,13 +90,13 @@ describe('#4813 — chaque verbe de la classe `monde`, par régime de la table',
   });
 
   it('MJ invité (b) : chez le MJ, le verbe part à l’hôte ; chez un invité joueur, il se refuse sans partir', () => {
-    const verbe = ACTIONS_DU_MONDE[0];
     const meneuse = creerPartie(enSession(etatAttable(), { mode: 'invite', mySeat: 1, gmSeat: 1 }), ENTREES);
+    const [verbe] = duMonde();
     try {
       const envoi = vi.fn();
       meneuse.etat().transmettreLesIntentions(envoi);
-      for (const v of ACTIONS_DU_MONDE) meneuse.envoyer(sansArgument(v));
-      expect(envoi.mock.calls.map(([action]) => action), 'chaque verbe `monde` part à l’hôte').toEqual([...ACTIONS_DU_MONDE]);
+      for (const v of duMonde()) meneuse.envoyer(sansArgument(v));
+      expect(envoi.mock.calls.map(([action]) => action), 'chaque verbe `monde` part à l’hôte').toEqual(duMonde());
     } finally {
       meneuse.fermer();
     }
@@ -109,7 +115,7 @@ describe('#4813 — chaque verbe de la classe `monde`, par régime de la table',
   it('MJ invité (d) : chez l’hôte, l’intention portée du siège 0 est refusée par la route, celle du siège MJ se joue', () => {
     const partie = creerPartie(enSession(etatAttable(), { mode: 'hote', mySeat: 0, gmSeat: 1 }), ENTREES);
     try {
-      for (const verbe of ACTIONS_DU_MONDE) expect(partie.envoyer(sansArgument(verbe, 0)).issue, verbe).toBe('refusee');
+      for (const verbe of duMonde()) expect(partie.envoyer(sansArgument(verbe, 0)).issue, verbe).toBe('refusee');
     } finally {
       partie.fermer();
     }

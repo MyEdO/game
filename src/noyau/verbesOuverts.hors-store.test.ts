@@ -17,13 +17,13 @@ import {
   type Jeu,
 } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
-import type { AttackResult, RollBreakdown } from '../engine/combat';
+import type { AttackResult, RollBreakdown } from '../engine/modeDeCombat';
 import type { IncantationEnCours } from './pendings/incantation';
 import type { AttaqueDue } from './pendings/attaque';
-import type { FermetureDuJet } from '../engine/journal';
+import type { FermetureDuJet } from '../engine/raisonsDuRefus';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { tableTotale } from '../lib/tableTotale';
 import { composerLeJeu } from '../hote/catalogue';
@@ -34,6 +34,7 @@ import { LIGNE_D_ANIMOSITE, cascadeDuTest, type TestEcrit } from './testDeScene.
 import { defensePosee } from './defenseReactive.testkit';
 import { attaquePosee } from './attaque.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -58,10 +59,10 @@ const bd = (label: string, roll: number, target: number): RollBreakdown => {
   const t = evaluateTest(roll, cibleDuTest(target));
   return { label, base: target, modifier: 0, target, roll, sl: t.sl, success: t.success, difficulty: 'intermediaire' };
 };
-const COUP: AttackResult = {
-  hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+const COUP: AttackResult = naitreLaTouche({
+  attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   attackerDetail: bd('Corps à corps', 21, 45), defenderDetail: bd('Esquive', 60, 40),
-};
+}, 'gardee');
 
 const attaque = (result: AttackResult | null = null): AttaqueDue => (result ? { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result, defenseEnv: { parade: [], esquive: [] } } : { attackerId: H.id, targetId: E.id, location: null, result: null });
 const defense = (jete: boolean, def = tr(60, 40)): PatchDePartie => defensePosee({
@@ -212,7 +213,7 @@ describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)
     const catalogue = catalogueDeTest({
       regles: { 'priere-conviction': true },
       'spells.json': [{
-        id: spellId, label: 'Bénédiction du témoin', type: 'spells', ecole: 'Béni', famille: 'beni', subType: null, cn: null,
+        id: spellId, label: 'Bénédiction du témoin', type: 'spells', famille: 'beni', cn: null,
         range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
         desc: '', source: { book: 'livre-de-base', page: 221 },
       }],

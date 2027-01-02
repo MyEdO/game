@@ -11,18 +11,25 @@ import { createHero } from '../engine/character';
 import { CHAR_KEYS, type Combatant } from '../engine/types';
 import { toBrass, fromBrass, priceToMoney, PA_PER_CO } from '../engine/money';
 import { nomDe } from '../engine/nom';
-import { partyMoneyTotal, creditBourse } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { findTrappingById } from '../data';
 import { setDesFixes } from '../engine/fixedDie';
-import { stacks, projeterLesEtats } from '../engine/conditions';
-import { testScene } from '../scenes/test-fixture';
+import { stacks } from '../engine/pionsDEtat';
+import { projeterLesEtats } from '../engine/conditions';
+import { testScene } from '../scenes/scene.testkit';
 import { t } from '../i18n';
 import { outiller, pratiquer, expertDeTest, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
-import { entreeDeCompte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeCompte, type EntreeDuJournal } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testOuvert } from './testDeScene.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -33,7 +40,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     banc.setState({ party: [a] });
     banc.getState().lancerLaScene(testScene());
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(2000));
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(2000));
     banc.getState().ensemencerLeTirage(13);
     banc.getState().ouvrirLInterlude(3);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
@@ -186,7 +193,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
-    creditBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
+    verserEnBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
     const moneyBefore = toBrass(partyMoneyTotal(banc.getState));
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 }); // id STABLE du Talent
     const pa = activiteOuverte(banc.getState())!;
@@ -221,7 +228,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
-    creditBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
+    verserEnBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
     const sansEtat = activiteOuverte(banc.getState())!.target;
     banc.setState({ pendingCascade: null });
@@ -252,7 +259,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
-    creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
+    verserEnBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
     hero().expertConnu = expertDeTest(); // LDB 23 l.182
     banc.getState().commanderLObjet(h.id, 'dague'); // Commune → refus
     expect(banc.getState().pendingOrders).toHaveLength(0);
@@ -278,7 +285,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
-    creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
+    verserEnBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
     hero().expertConnu = expertDeTest(); // LDB 23 l.182
     const before = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().commanderLObjet(h.id, 'baton-enchante|feu');
@@ -317,7 +324,7 @@ describe('Activités d’interlude (LDB 23)', () => {
   // Correction coordinateur (2b) : seam `onOwnTestFailed` du chemin JOUEUR HORS combat (Activité d'interlude).
   it('Crampes abdominales : rater une Activité d’interlude → État Sonné (MSRC 56 l.9, cas RAW cardinal)', () => {
     const h = hero();
-    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    h.diseases = [{ id: 'colique-de-test', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 2 }; // neutralise un éventuel blocage d'événement
     banc.setState({ interlude: { ...itl, modificateurs: undefined }, party: [...banc.getState().party] });
@@ -333,7 +340,7 @@ describe('Activités d’interlude (LDB 23)', () => {
   it('Crampes DR ≤ −4 : le sous-Test de FM (palier 2) d’un HÉROS s’ouvre dans la fenêtre du gain, pas inline', () => {
     const h = hero();
     h.characteristics['force-mentale'] = 40;
-    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    h.diseases = [{ id: 'colique-de-test', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 2 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined }, party: [...banc.getState().party], pendingCascade: null });
@@ -356,7 +363,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     h.characteristics.endurance = 50;
     h.characteristics['force-mentale'] = 80;
     h.talents = [{ talentId: 'machoires-d-acier', times: 1 }];
-    h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    h.diseases = [{ id: 'colique-de-test', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 2 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
@@ -420,7 +427,7 @@ describe('#1874 C0 — Crampes abdominales hors combat : À Terre sur le MALADE,
   it('T6 — le malade est le 3ᵉ du groupe : lui seul tombe À Terre', () => {
     const malade = banc.getState().party[2];
     expect(malade.id, 'le sujet ne doit JAMAIS être `party[0]`').toBe('h3');
-    malade.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
+    malade.diseases = [{ id: 'colique-de-test', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
     // Période sans Événement : un Événement de groupe tiré par un camarade vaudrait aussi pour le malade.
     for (const id of Object.keys(itl.perHero)) itl.perHero[id] = { ...itl.perHero[id], modificateurs: undefined };

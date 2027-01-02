@@ -1,5 +1,5 @@
 import { memoParIdentite } from '../../../lib/memoParIdentite';
-import { dansLaSousListe } from '../grammaire/ref';
+import { dansLaSousListe } from '../grammaire/lectures-d-ids';
 import { INSTANCIABLE_PAR_ID } from '../grammaire/sousListes';
 import { collectionDuCatalogue, type Catalogue } from './catalogue';
 

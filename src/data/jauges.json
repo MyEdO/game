@@ -507,7 +507,7 @@
         "source": {
           "book": "sea-wardens-of-cothique",
           "page": 31,
-          "note": "SWC 03 l.410"
+          "note": "SWC 03 l.408"
         }
       }
     ],
@@ -3298,6 +3298,22 @@
         }
       },
       {
+        "id": "butin-rendu",
+        "label": "Ce que vous leur aviez pris, rendu",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.9-11"
+        }
+      },
+      {
         "id": "chef-perdu",
         "label": "Vous lui avez pris un chef",
         "effet": {
@@ -3439,6 +3455,12 @@
         "fait": "captifsRendus",
         "facteur": {
           "id": "captifs-rendus"
+        }
+      },
+      {
+        "fait": "butinRendu",
+        "facteur": {
+          "id": "butin-rendu"
         }
       },
       {
@@ -3649,7 +3671,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 71,
-          "note": "MSRC 40 l.51-59"
+          "note": "MSRC 40 l.49-57"
         }
       },
       {
@@ -3778,7 +3800,7 @@
         }
       }
     ],
-    "maison": "Les livres disent que la guerre rase des villages, jette leurs habitants sur les routes et fait monter les prix (EER 068 l.5-51 ; EERC 100 l.73 ; EERC 107 l.13), sans chiffrer ce qu’un lieu y perd ni le temps qu’il met à se relever. Le score, sa semaine et ses dés suivent la Popularité ; chaque malheur compte une fois par semaine au plus. Une semaine de paix rend trois points, cinq si nul homme ne manque à la garde du lieu : un pillage se répare en un à trois mois, un pays ruiné en cinq à huit. Un palier de perdu vaut un indice de Richesse (MSRC 40 l.51-59), qui ne descend pas sous 1. Valeurs maison révisables.",
+    "maison": "Les livres disent que la guerre rase des villages, jette leurs habitants sur les routes et fait monter les prix (EER 068 l.5-51 ; EERC 100 l.73 ; EERC 107 l.13), sans chiffrer ce qu’un lieu y perd ni le temps qu’il met à se relever. Le score, sa semaine et ses dés suivent la Popularité ; chaque malheur compte une fois par semaine au plus. Une semaine de paix rend trois points, cinq si nul homme ne manque à la garde du lieu : un pillage se répare en un à trois mois, un pays ruiné en cinq à huit. Un palier de perdu vaut un indice de Richesse (MSRC 40 l.49-57), qui ne descend pas sous 1. Valeurs maison révisables.",
     "source": {
       "book": "empire-en-ruine-compagnon",
       "page": 97,

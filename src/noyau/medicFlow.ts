@@ -9,7 +9,8 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { entreeDeGeste } from '../engine/journal';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { locationLabel, type Combatant } from '../engine/types';
-import type { IdDePlaieDeLOperation } from './designations';
+import { dataLabel } from '../data/schemas/dataLabel';
+import type { IdDePlaieDeLOperation, IdDePatient } from './designations';
 import { garanti } from '../lib/garanti';
 import { valeurLiee } from '../engine/formule';
 import { applyOps } from '../engine/ops';
@@ -17,14 +18,15 @@ import type { PlayerText } from '../i18n/playerText';
 import type { CascadeApplier } from './cascade';
 import type { Cloture } from './pendings/cloture';
 import { estJete, isDoubleRoll, ISSUE_AVANT_LE_JET, jetPose, type JetPose } from '../engine/tests';
-import { extendedTestStep } from '../engine/testEtendu';
 import { issueDeTest } from '../engine/issueDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
-import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat, releaseConditionLocks } from '../engine/poseDesEtats';
 import { enPlusParNiveau } from '../engine/combatFeatures/talents';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import { avecLesDus } from './maladiesALaPorte';
-import { inciserLeSymptome, traiterLaMaladie } from '../engine/disease';
+import { inciserLeSymptome } from '../engine/cycleDesMaladies';
+import { traiterLaMaladie } from '../engine/disease';
 import { dayIndex } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
 import {
@@ -40,45 +42,32 @@ import {
   retraitParSoins,
   type HealMode,
   type ActeDEtat,
+  libelleDeLActe,
 } from '../engine/healing';
 import { solderLesCritiques } from '../engine/suiviDesCritiques';
-import {
-  extractionDe,
-  removeSurgicalTrauma,
-  recoverDisabledLimb,
-  receiveMedicalAid,
-  treatTrauma,
-  MARQUE_DE_CONVALESCENCE,
-} from '../engine/trauma';
+import { extractionDe, removeSurgicalTrauma, recoverDisabledLimb, treatTrauma, MARQUE_DE_CONVALESCENCE } from '../engine/trauma';
+import { receiveMedicalAid } from '../engine/evolutionDesTraumas';
 import { t } from '../i18n';
 import { payFromGroup } from './bourseFlow';
-import { touchActors } from './combatOrParty';
-import {
-  passerLeTestSansObjet,
-  passerLEtapeCourante,
-  purposeDeLaCascadeEnCours,
-  reprendreLaPile,
-  suspendActiveCascade,
-  runCascadeImmediate,
-} from './cascade';
+import { montrerLEchec, touchActors } from './combatOrParty';
+import { passerLeTestSansObjet, passerLEtapeCourante, reprendreLaPile, runCascadeImmediate } from './piloteDeCascade';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
+import { suspendActiveCascade } from './cascade';
 import { avecLesSoigneursDuRound, infirmerieDuRound, roundOuvertAuxSoins, testDeSortie } from './sortieDeLEtat';
 import type { ChoixNomme } from './reglages';
 import { libelleDuParametre } from './libelles';
 import { bus, EVT } from './bus';
 import { entiteDAction, prolonger } from './combatLog';
-import { bandesDesJoueurs, tenantPresent, tenuParUnHumain } from './sieges';
+import { bandesDesJoueurs, tenantPresent, tenuParUnHumain, seatOwns, worldSeat } from './sieges';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { finishPlayerAction, openContractionCascade } from './combat/finDeCombat';
 import { instantaneAvantLeCoup } from './combat/critique';
 import { perdreDesBlessures } from './combat/critiquesDuCoup';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import {
-  idDansLaSequence,
-  openChoice,
-  pushDie,
-  surfaceDuChoix,
-} from './rollSeam';
+import { idDansLaSequence, openChoice } from './rollSeam';
+import { pushDie } from './etapesSansTest';
+import { surfaceDuChoix } from './surfaceDesJets';
 import { cloturer, comptePorteursDeSuite, confierAuGeste } from './effets/suites';
 import { gesteOuvert } from './effets/gesteHorsCascade';
 import { drainPendingLog } from './effets/journal';
@@ -122,8 +111,11 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { nomDe } from '../engine/nom';
-import { refermer } from './stateFields';
+import { COND } from '../engine/etatsNommes';
 import { entrepris } from './gardesDuTest';
+import { refermer } from './stateFields';
+import { extendedTestStep } from '../engine/testEtendu';
+import type { GestesDe } from './classesDesActions';
 
 /** Refus d'ouvrir l'infirmerie, tenue par le PNJ `npc` s'il y en a un : la raison affichée, ou `null`. En combat, les
  *  soins passent par la console. Sur un patient DEMANDÉ (`heroId`), son refus (`refusDuPatient`) ; sinon, il faut un
@@ -364,7 +356,10 @@ function jouerLeSoin(get: Get, set: Set, p: SoinJoue): void {
   const { medic, battle, catalogue } = get();
   const reprise = !battle && medic?.surgery?.kind === p.mode;
   const montant = battle || reprise ? undefined : medic?.npc?.acts.find((a) => a.act === p.mode)?.montant;
-  if (montant) payFromGroup(get, set, montant, { motif: 'soins', beneficiaires: { [p.targetId]: montant } }, medic?.npc?.portee);
+  const paye = montant && payFromGroup(get, set, montant, {
+    motif: 'soins', beneficiaires: { [p.targetId]: montant }, source: { libelle: dataLabel(libelleDeLActe(p.mode, catalogue)) },
+  }, medic?.npc?.portee);
+  if (paye) get().ecrireAuJournal(paye.faits);
   if (estOperation(p.mode) && !reprise) {
     const drCible = cibleDeLOperation(get(), p, p.mode, catalogue);
     if (drCible != null) set({ medic: { ...garanti(get().medic, p.mode, 'infirmerie de l’opération'), surgery: operationCommencee({ ...p, roll: garanti(p.roll, p.healerId, 'jet de l’opération') }, p.mode, drCible) } });
@@ -388,6 +383,25 @@ const appliquerLEtapeDuSoin: CascadeApplier = (get, set, step) => {
   if (!step.teste && soin.fourniture !== null && !porteurDeLObjet(get(), soin.fourniture)) return void refuserGesteDuSiege(get, set, { motif: 'objetSansPorteur' });
   jouerLeSoin(get, set, { ...soin, ...(estJete(step.result) ? jetPose(step.result) : { roll: null, ...ISSUE_AVANT_LE_JET }) });
 };
+
+/** Les actions que `creerActionsDuMedecin` joue. */
+export interface ActionsDuMedecin {
+  /** INFIRMERIE (hors combat, noyau/medicFlow) : modale de soins persistante — patients (`fenetreChoisir('infirmerie', …)`),
+   *  acte (`fenetreChoisir('infirmerie', 'acte', …)`), que `fenetreValider('infirmerie')` ouvre en étape ; le PNJ payant
+   *  s'ouvre par l'effet `medicalAid`. */
+  ouvrirLeMedecin: (patientId?: IdDePatient) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLeMedecin: {
+    classe: 'invité', qui: (s, siege, [patient]) => {
+      const round = roundOuvertAuxSoins(s.pendingCascade);
+      return siege === worldSeat(s) || (!!round && round.patientId === patient && seatOwns(s, siege, round.porteurId));
+    },
+    sujets: [0],
+  },
+} as const satisfies GestesDe<ActionsDuMedecin>;
 
 export function creerActionsDuMedecin(get: Get, set: Set) {
   return {
@@ -455,7 +469,7 @@ function appliquerLeSoin(get: Get, set: Set, ph: SoinJoue, deMaladresse?: number
       const enPlus = ph.healerId === ph.targetId ? enPlusParNiveau(target, 'guerisonEnPlus', st.catalogue) : 0;
       const r = avecLesDus(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse, perdre));
       log.push(...(r.log.length ? r.log : [{ sorte: 'plaie' as const, issue: 'nonSoignee' as const, nom: nomDe(target) }]));
-      if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
+      if (r.healed > 0 && !st.battle) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
       break;
     }
     case 'bandage':
@@ -497,7 +511,8 @@ function userLaFourniture(s: JeuDuNoyau, uid: string | null, log: EntreeDuJourna
 
 /** La sortie d'un soin, en combat comme hors de lui : l'Action du soigneur, et son tour dans le Round de l'infirmerie. */
 function finirLeSoin(get: Get, set: Set, ph: SoinJoue, log: EntreeDuJournal[]): void {
-  finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins' }, log, 'soin', false, [ph.healerId, ph.targetId]);
+  finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins', vers: ph.targetId }, log, 'soin', false, [ph.healerId, ph.targetId]);
+  if (!ph.success) montrerLEchec(get(), ph.healerId);
   const { medic } = get();
   if (medic?.soigneursDuRound) set({ medic: { ...medic, soigneurId: undefined, soigneursDuRound: [...medic.soigneursDuRound, ph.healerId] } });
 }

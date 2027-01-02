@@ -1,8 +1,9 @@
 /** Un plateau en fond plein écran, centré sur les figurines du groupe au-dessus du socle. MyEdO/game#6789 */
-import type { TerrainEnVue } from '../../src/hote/projection';
-import { dessinerLePlateau, placeDuPion, ECHELLE_DES_FIGURINES } from '../pions/plateau';
+import { dessinerLePlateau, placeDuPion} from '../pions/plateau';
 import { figurine } from '../pions/figures';
 import { pionPose } from '../pions/pionPose';
+import type { TerrainEnVue } from '../../src/hote/formesDeLaProjection';
+import { ECHELLE_DES_FIGURINES } from '../pions/piecesDuPlateau';
 
 interface MembreDuFond {
   x: number;

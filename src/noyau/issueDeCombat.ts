@@ -7,8 +7,8 @@ import {
 } from './effets/effets';
 import { cloturer } from './effets/suites';
 import { attribuerLaLigne, destinerLaLigne, livrerLeButin } from './effets/butin';
-import * as massBattleFlow from './massBattleFlow';
-import { reprendreLaPile, resumeSuspendedCascade } from './cascade';
+import * as chocDeBataille from './chocDeBataille';
+import { reprendreLaPile, resumeSuspendedCascade } from './piloteDeCascade';
 import { applyLandCargoRaid, faitsDeCargaison } from './carriers';
 import { t } from '../i18n';
 import { avecLaPosition } from './compagnies';
@@ -20,13 +20,15 @@ import type { Applique } from '../engine/faits';
 import { quitterLaPartie } from './bandesDeJoueurs';
 import { checkPartyWiped } from './partyWipe';
 import { termeDUneBande } from './chapitreRecap';
-import type { IssueDuCamp } from '../engine/combat';
+import type { IssueDuCamp } from '../engine/toucheResolue';
 import { garanti } from '../lib/garanti';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables } from './tablesPosees';
 import { refermer } from './stateFields';
+import { retablir } from '../engine/healing';
+import type { Combatant } from '../engine/types';
 
 export function creerActionsDIssueDeCombat(get: Get, set: Set) {
   return {
@@ -124,16 +126,15 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       get().denouerLeVol(issue); // le convoi est pillé (vol-terrestre-defaite-pct, vol-terrestre-fuite-pct, #327)
       const cat = get().catalogue;
       const retraits: Applique = [];
-      const heal = (c: import('../engine/types').Combatant): import('../engine/types').Combatant => {
-        const soigne: import('../engine/types').Combatant = {
-          ...c, wounds: { ...c.wounds, current: c.wounds.max }, criticalWounds: 0,
-        };
+      const heal = (c: Combatant): Combatant => {
+        const soigne = { ...c, criticalWounds: 0 };
+        retablir(soigne, retraits);
         releverDesMorts(soigne, retraits, cat);
         return soigne;
       };
       set({ party: issue === 'defaite' ? get().party.map(heal) : get().party, battle: null, mode: 'exploration' });
       if (retraits.length) get().ecrireAuJournal(retraits);
-      massBattleFlow.massBattleResumeCombat(get, set, 0, issue);
+      chocDeBataille.massBattleResumeCombat(get, set, 0, issue);
       resumeSuspendedCascade(get, set); // teardown de combat (couture universelle), comme la victoire
     },
     /** Ferme l'écran de DÉFAITE hors bataille de masse : reprise standard (retour à la scène / redémarrage). */
@@ -154,7 +155,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
 export const TABLES = {
   clotures: {
     teardownDeVictoire: (get, set, c) => {
-      if (c.batailleDeMasse) massBattleFlow.massBattleResumeCombat(get, set, c.kills);
+      if (c.batailleDeMasse) chocDeBataille.massBattleResumeCombat(get, set, c.kills);
       // Teardown de combat (couture UNIVERSELLE, noyau/cascade.ts) : résume la cascade SUSPENDUE (ex. le
       // reste d'une journée de voyage interrompue par un abordage) — APRÈS l'écran de victoire, jamais devant ; un combat
       // que la victoire ouvre la garde jusqu'à sa propre sortie (`reprendreLaPile`). #4123

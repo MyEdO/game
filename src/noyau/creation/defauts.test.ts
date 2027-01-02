@@ -1,28 +1,23 @@
 import { describe, it, expect } from 'vitest';
 import { brouillonAuxJets } from './remplir.testkit';
+import { carrieresOffertes, especesQuiOffrent, newDraft, withCareer, withCoastalSwap, withSpecies } from './tiragesDuBrouillon';
 import {
-  carrieresOffertes,
-  especesQuiOffrent,
-  newDraft,
   choixDeSortsDuBrouillon,
-  validateStep,
-  stepIds,
-  withCareer,
   withCareerTalent,
-  withCoastalSwap,
   withSortChoisi,
-  withSpecies,
   caracteristiquesTirees,
   refusDuTalentDeCarriere,
   speciesTalentChoiceEntries,
   withSpeciesTalentChoice,
 } from './brouillon';
+import { validateStep, stepIds } from './choixDuBrouillon';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { rangee } from '../../data/schemas/defs/personnages/carrieres-aleatoires';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { verdictDEngagement } from './engagement';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
+import { enTexte } from '../../lib/enTexte';
 
 const livre = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(livre);
@@ -109,7 +104,7 @@ describe('le brouillon complété par les défauts s’engage, pour chaque carri
       const [espece] = especesQuiOffrent(d, c.id, cat);
       if (!espece) return [];
       const verdict = verdictDEngagement(s, { brouillon: brouillonAuxJets(withCareer(withSpecies(d, espece.id), c.id), 'presentation', cat) });
-      return 'refus' in verdict ? [`${c.id} (${espece.id}) : ${verdict.refus}`] : [];
+      return 'refus' in verdict ? [`${c.id} (${espece.id}) : ${enTexte(verdict.refus)}`] : [];
     });
     expect(refus).toEqual([]);
   });

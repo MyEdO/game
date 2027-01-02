@@ -1,9 +1,14 @@
 /** #5962 ; #6006 — un Trait (id, argument, valeur, fourchette) se range au profil OU en Facultatif, jamais aux deux. LDB 76 l.44-45 */
 import { describe, expect, it } from 'vitest';
 import { schema } from './creatures';
+import { schema as schemaDesTraits } from './traits';
 import { parserSousCatalogue } from '../../catalogue/references';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
 import { idDeFixture } from '../../../idDeFixture.testkit';
+import { MALADIES_DE_TEST } from '../../../../engine/maladie.testkit';
+import { poserLeDataset } from '../../../datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const PROFIL = {
   id: idDeFixture('creature', 'profil-de-la-fixture-5962'), type: 'creatures', label: 'Profil de la fixture', source: { book: 'livre-de-base', page: 1 },
@@ -16,8 +21,8 @@ const fautes = (traits: unknown[], optionals: unknown[], over: object = {}): str
 
 describe('creatures.json — un Trait au profil ou en Facultatif', () => {
   it('REFUSE, en le nommant, un même Trait dans `traits` et `optionals`', () => {
-    expect(fautes([{ id: 'vision-nocturne' }, { id: 'maladie', arg: 'fievre-du-rongeur' }], [{ id: 'furtif' }, { id: 'maladie', arg: 'fievre-du-rongeur' }]))
-      .toEqual([expect.stringMatching(/^0\.optionals\.1 .*\["maladie","fievre-du-rongeur",null,null\].*`traits`.*`optionals`/)]);
+    expect(fautes([{ id: 'vision-nocturne' }, { id: 'maladie', arg: 'fievre-de-test' }], [{ id: 'furtif' }, { id: 'maladie', arg: 'fievre-de-test' }]))
+      .toEqual([expect.stringMatching(/^0\.optionals\.1 .*\["maladie","fievre-de-test",null,null\].*`traits`.*`optionals`/)]);
   });
 
   it('accepte le même id à un autre argument, à une autre valeur ou à une autre fourchette', () => {
@@ -75,4 +80,17 @@ describe('creatures.json — les raffinements jugent chaque forme jouée, celle 
     expect(fautes(armure, [], { ...cotte, ...variante({ traits: [] }) })).toEqual([expect.stringMatching(/^0\.variants\.0\.trappings .*Trait Armure/)]);
     expect(fautes(armure, [], { ...cotte, ...variante({}) })).toEqual([]);
   });
+});
+
+describe('traits.json — un Trait porté ne prête ni Trait ni Indice (#8116)', () => {
+  const passif = (op: object) => {
+    const trait = { id: idDeFixture('trait', 'trait-preteur-8116'), type: 'traits', label: 'Trait de fixture', desc: 'Trait de fixture.', source: { book: 'livre-de-base', page: 1 }, passive: [op] };
+    const r = parserSousCatalogue(schemaDesTraits, [trait], catalogueDuProcessus());
+    return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
+  };
+  it.each([
+    ['prêter un Trait', { op: 'grantTrait', trait: { id: 'furtif' } }, ['0.passive.0']],
+    ['hausser un Indice', { op: 'indiceMod', trait: { id: 'armure' }, amount: 1 }, ['0.passive.0']],
+    ['hausser une Caractéristique', { op: 'charMod', characteristic: 'agilite', mod: 5 }, []],
+  ])('%s', (_, op, refus) => expect(passif(op)).toEqual(refus));
 });

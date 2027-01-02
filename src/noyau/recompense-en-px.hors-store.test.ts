@@ -8,7 +8,7 @@ import { applyEffects } from './effets/effets';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { MODELES_DE_PROGRESSION, POSTES_DE_RECOMPENSE } from '../engine/modeleDeProgression';
-import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DU_MONDE } from '../data/schemas/grammaire/mecanique/regimes';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Formula } from '../engine/ops/formules';

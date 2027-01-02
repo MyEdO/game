@@ -6,9 +6,9 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { totalDuDe, type DiceSpec } from '../../engine/dice';
 import { slBonus, valeurAuDR, valeurAuxDes } from '../../engine/formule';
 import type { Combatant } from '../../engine/types';
-import type { OpEvalCtx } from './aiSpellValue';
 import { finite } from './chanceDeToucher';
 import type { DrsDesOps } from './chanceDuTest';
+import type { OpEvalCtx } from './pesees';
 
 type Invocation = Extract<GameOp, { op: 'summon' }>;
 

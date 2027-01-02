@@ -15,14 +15,16 @@
  * Ce test ne dit RIEN de la 2ᵉ langue : il verrouille la locale FR (la seule montée en v1). Une
  * locale ajoutée ne le fait pas mentir — elle ne passe simplement pas par lui.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { trappingRefLabel } from '../data/schemas/catalogue/libelles';
 import { describe, it, expect } from 'vitest';
 import { t } from '../i18n';
-import { stepDetail, stepPrecision } from './rollSeam';
+import { stepDetail, stepPrecision } from './libellesDeJet';
 import { findTrappingById, dataLabel } from '../data';
 import { catalogueDuBanc } from './banc.testkit';
 import { riverForceLabel } from '../engine/riverNavigation';
 import { libelleDeDifficulte, locationLabel } from '../engine/types';
-import { refLabel, findCareerById, trappingRefLabel } from '../data';
+import { refLabel } from '../data';
 import type { PlayerText } from '../i18n/playerText';
 import { ammoFamilyLabel } from '../engine/items/munitions';
 import { spellMoney } from '../engine/money';
@@ -73,11 +75,6 @@ const SEQUENCE: Site[] = [
     site: 'pursuitFlow.ts — SequenceRound.title (rattrapés)',
     avant: `Poursuite — rattrapés ! (Distance ${0}/${10})`,
     apres: stepPrecision(t('pursuit.titreRattrapes'), distanceDite({ distance: 0, escapeAt: 10 })),
-  },
-  {
-    site: 'pursuitFlow.ts — repli du libellé de rangée (ligne de journal)',
-    avant: 'Mouvement',
-    apres: t('step.pursuitMouvement'),
   },
   {
     site: 'tavernFlow.ts — SequenceRound.title (choix d’option)',
@@ -174,7 +171,7 @@ const V8C1: Site[] = [
     apres: redigerLEntree(entreeDeJalon({ flux: 'interlude', moment: 'ouverture', semaines: 3 }))!,
   },
   {
-    site: 'hote/journal.ts — texteDeDonnee, nature evenementDuHeros',
+    site: 'hote/recitDuCoup.ts — texteDeDonnee, nature evenementDuHeros',
     avant: `${HEROS3} — Événement : Un vieil ami.`,
     apres: t('if.eventLine', { name: HEROS3, label: 'Un vieil ami' }),
   },
@@ -196,7 +193,7 @@ const V8C1: Site[] = [
     apres: redigerLEntree(entreeDeCompte({ flux: 'batailleDeMasse', quoi: 'choc', round: 2, pertes: { allie: 5, ennemi: 7 } }))!,
   },
   {
-    site: 'hote/journal.ts — texteDeLEstimation (le séparateur est de la typographie, pas du code)',
+    site: 'hote/recitDuCoup.ts — texteDeLEstimation (le séparateur est de la typographie, pas du code)',
     avant: `${'2 CO'} – ${'3 CO'}`,
     apres: t('mf.fourchetteDEstimation', { min: '2 CO', max: '3 CO' }),
   },
@@ -341,7 +338,7 @@ const V8C4: Site[] = [
   {
     site: 'hote/journal.ts — carrière acquise (CARRIÈRE lue à la donnée)',
     avant: `${HEROS3} change de métier : ${'Chasseur de primes'}, niveau ${2}.`,
-    apres: t('journal.acquis.carriere', { name: HEROS3, career: dataLabel(findCareerById('chasseur-de-primes')!.label), level: 2 }),
+    apres: t('journal.acquis.carriere', { name: HEROS3, career: dataLabel(entreeDe('careers', 'chasseur-de-primes', catalogueDuProcessus())!.label), level: 2 }),
   },
 ];
 
@@ -370,7 +367,7 @@ const V8C5: Site[] = [
   {
     site: 'data/index.ts — Atouts au choix d’une dotation de Haute Qualité (l’id de classe est la logique, le libellé une clé)',
     avant: 'Habit de cour (Haute Qualité au choix)',
-    apres: trappingRefLabel({ id: 'costume-de-cour', qualityChoice: 'haute' }),
+    apres: trappingRefLabel({ id: 'costume-de-cour', qualityChoice: 'haute' }, catalogueDuProcessus()),
   },
   {
     site: 'traits/dispatch.ts — squelette d’argument d’un Trait (fonction de PRODUCTION)',
@@ -427,7 +424,7 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
   });
 
   it('le recensement couvre les TROIS lots — un site migré s’y ajoute', () => {
-    expect(SEQUENCE.length, 'les 6 positions de séquence migrées (V8b)').toBe(6);
+    expect(SEQUENCE.length, 'les 5 positions de séquence migrées (V8b)').toBe(5);
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂)').toBe(5);
     expect(COMBAT.length, 'les littéraux de combat/ rendus au catalogue (V8c₀)').toBe(4);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse)').toBe(7);
@@ -435,7 +432,7 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(5);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(8);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(10);
-    expect(TOUS.length).toBe(52);
+    expect(TOUS.length).toBe(51);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

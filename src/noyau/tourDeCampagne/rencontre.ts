@@ -4,10 +4,11 @@ import type { IdDeCompagnie, IdDeRoute } from '../designations';
 import { etatDePolitique, valeursDeclarees } from '../../data/schemas/defs-scenes/formes-d-etat';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { Possession } from '../../engine/possession';
 import type { Combatant } from '../../engine/types';
-import type { SaveGame } from '../persistance/save';
+import type { SaveGame } from '../persistance/formeDeLaSave';
 import { emettreLaFinDuVoyage } from '../finDuTrajet';
 import { idDeRosterDuMembre } from '../persistance/roster';
 import { etatDuHerosRetire } from '../succession';
@@ -53,7 +54,7 @@ import { preneurDuCamp, chasserLaGarnison } from '../prisonniers';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { conditionSchema } from '../../data/schemas/grammaire/mecanique/conditions';
+import { conditionSchema, type Condition } from '../../data/schemas/grammaire/mecanique/conditions';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { sceneAuteurDuRegistre } from '../monde/registreDesScenes';
 import type { Scene } from '../monde/scene';
@@ -70,9 +71,9 @@ import { refusSansTour } from './ordres';
  *  porte pas la rencontre de son combat à ancre `adversaire` (MyEdO/game#6082), une levée d'une
  *  faction absente du catalogue, d'un profil que le jeu ne déclare pas ou dont elle n'engage pas une recrue
  *  (`refusDuProfil`, MyEdO/game#5215), ou d'un rythme ou d'un plafond non entier ou nul
- *  (MyEdO/game#5959), une réponse d'une activité absente du catalogue ou sans poursuite, ou d'un profil que le jeu ne
+ *  (MyEdO/game#5959), ou d'une condition refusée (MyEdO/game#8124), une réponse d'une activité absente du catalogue ou sans poursuite, ou d'un profil que le jeu ne
  *  déclare pas (MyEdO/game#6501), l'équipe d'une sorte sans le poste où elle prend ses hommes, ou d'une faction ou d'un profil
- *  inconnus (MyEdO/game#7728), la politique d'une faction ou d'un profil inconnus, d'une valeur que le narratif ne déclare pas ou prise deux fois, d'une condition ou de buts refusés (`refusDesButs`), ou sans dernier choix toujours recevable (MyEdO/game#8011), la bande des déserteurs d'une faction ou d'un profil inconnus (MyEdO/game#7713), un délai d'oubli non entier ou nul (MyEdO/game#7022), des paliers de victoire dont le
+ *  inconnus (MyEdO/game#7728), la politique d'une faction ou d'un profil inconnus, d'une valeur que le narratif ne déclare pas ou prise deux fois, d'une condition ou de buts refusés (`refusDesButs`), ou d'une conduite vers un lieu absent de la carte, ou sans dernier choix toujours recevable (MyEdO/game#8011), la bande des déserteurs d'une faction ou d'un profil inconnus (MyEdO/game#7713), un délai d'oubli non entier ou nul (MyEdO/game#7022), des paliers de victoire dont le
  *  premier rapport n'est pas 0, qui ne croissent pas ou dont le terme de barème est refusé (`refusDuTermeDeBareme`,
  *  MyEdO/game#7430), un modificateur de fouille qui n'est pas un entier positif ou nul (Lustria 84 l.11), un scénario de poids non entier ou nul (MyEdO/game#5215), un terme refusé des PX du combat (MyEdO/game#5204) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
  *  (`ouvrirAuGroupe`, son registre des scènes) et au lancement d'un projet (`chargerLeProjet`, ses scènes). */
@@ -80,7 +81,8 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
   const entier = (n: number) => Number.isInteger(n) && n > 0;
   const duree = dureeDuTour(r, catalogueDu(s));
   if (!entier(duree)) return { motif: 'dureeDuTourNonEntiere', duree };
-  for (const [faction, { profil, rythme: declare, plafond, transfugeDe = faction }] of leveesDu(r)) {
+  const illisible = (when: Condition | undefined) => when !== undefined && !parserSousCatalogue(conditionSchema, when, catalogueDu(s)).success;
+  for (const [faction, { profil, rythme: declare, plafond, when, transfugeDe = faction }] of leveesDu(r)) {
     const rythme = dureeEnJours(declare, catalogueDu(s));
     const inconnue = [faction, transfugeDe].find((f) => !entreeDe('factions', f, catalogueDu(s)));
     if (inconnue !== undefined) return { motif: 'leveeFactionInconnue', faction: inconnue };
@@ -89,6 +91,7 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (raison) return { motif: 'leveeRecrueRefusee', faction, raison };
     if (!entier(rythme)) return { motif: 'leveeRythmeNonEntier', faction, rythme };
     if (!entier(plafond)) return { motif: 'leveePlafondNonEntier', faction, plafond };
+    if (illisible(when)) return { motif: 'leveeCondition', faction };
   }
   for (const [faction, choix] of politiquesDu(r)) {
     if (!entreeDe('factions', faction, catalogueDu(s))) return { motif: 'leveeFactionInconnue', faction };
@@ -97,8 +100,10 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (absente) return { motif: 'politiqueInconnue', faction, valeur: absente.valeur };
     const profil = choix.flatMap(({ buts }) => Object.keys(buts ?? {})).find((p) => !Object.keys(s.profilsDeCompagnie).includes(p));
     if (profil !== undefined) return { motif: 'leveeProfilInconnu', faction, profil };
-    const illisible = choix.find(({ when }) => when && !parserSousCatalogue(conditionSchema, when, catalogueDu(s)).success);
-    if (illisible) return { motif: 'politiqueCondition', faction, valeur: illisible.valeur };
+    const sansSens = choix.find(({ when }) => illisible(when));
+    if (sansSens) return { motif: 'politiqueCondition', faction, valeur: sansSens.valeur };
+    const perdu = choix.find(({ conduite }) => conduite?.lieu && !(s.worldMap && placeById(s.worldMap, conduite.lieu.id)));
+    if (perdu) return { motif: 'politiqueConduite', faction, valeur: perdu.valeur, lieu: perdu.conduite!.lieu!.id };
     for (const { valeur, buts = {} } of choix) for (const siens of Object.values(buts)) {
       const raison = siens ? refusDesButs(siens) : null;
       if (raison) return { motif: 'politiqueButs', faction, valeur, raison };

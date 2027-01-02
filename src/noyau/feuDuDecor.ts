@@ -8,7 +8,6 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
-import { COND, poserLEtat } from '../engine/conditions';
 import { casesDuDecor, decorDeLaScene, fermetureDe } from './monde/decorVise';
 import { flammesNuesDe } from './monde/vision';
 import { ecrireLesZones, removeEntities } from './combatPlacement';
@@ -36,6 +35,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { caseDuRegard } from './visionState';
 import { actorIn, surLeTerrain } from './monde/combatants';
+import { COND } from '../engine/etatsNommes';
+import { poserLEtat } from '../engine/poseDesEtats';
 
 /** Le temps de rallumer ce que l'on porte sur soi, en minutes. MyEdO/game#6255 */
 const MINUTES_POUR_RALLUMER = 1;

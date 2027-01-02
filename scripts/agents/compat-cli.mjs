@@ -3,7 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DESTINATIONS, ENTREES_OUTIL, SURFACE_CLAUDE, SURFACE_CODEX, buildExpectedOutputs, collectDiffs, validateRolePairs } from './compat-core.mjs';
-import { INDEX, depotDe, ecrireBlob, lireEnLot, listerImage, poserDansIndex, refusDeGit, reussi } from '../guards/lib/gitPorte.mjs';
+import { INDEX } from '../guards/lib/git/reperes.mjs';
+import { depotDe } from '../guards/lib/gitPorte.mjs';
+import { ecrireBlob, poserDansIndex } from '../guards/lib/git/ecriture.mjs';
+import { lireEnLot, listerImage } from '../guards/lib/git/images.mjs';
+import { refusDeGit, reussi } from '../guards/lib/git/verdict.mjs';
 import { SKILLS, racineDuManifeste } from '../mods/racines.mjs';
 import { manifestesReguliersDeLIndex } from '../mods/manifestesIndex.mjs';
 

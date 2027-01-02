@@ -7,7 +7,7 @@ Cet événement facultatif donne aux Personnages une chance de rencontrer le com
 Si vous décidez de le mettre en œuvre, il devrait avoir lieu environ une heure avant l'aube de n'importe quel jour avant le Festag (jour 8), lorsque les Personnages se reposent aux Armes du Templier ou dans une autre auberge. L'ennemi est assez fort et son nombre peut être ajusté si nécessaire, pour le rendre difficile à vaincre, mais sans en faire un ennemi insurmontable.
 
 
-#### GROGNARD : NUITS BLANCHES
+#### <span id="page-92-0" data-folio="90"></span>GROGNARD : NUITS BLANCHES
 
 Les Joueurs aguerris s'attendent peut-être à vivre cette expérience, mais n'oubliez pas qu'elle est facultative. Omettre cet événement, surtout si les Joueurs parlent de faire veiller leurs Personnages toute la nuit au cas où il se passerait quelque chose, n'affaiblit en rien l'intrigue de cette aventure et ne rend pas leur tâche plus difficile, hormis quelques pénalités pour manque de sommeil qui peuvent être imposées selon votre bon vouloir.
 
@@ -23,7 +23,7 @@ Enfin, un groupe qui s'acquitte correctement de sa tâche lors de cet événemen
 
 Un MJ cruel aime voir les Personnages se fatiguer avec des veilles nocturnes inutiles, mais il peut aussi être amusant de voir des choses inattendues se produire pendant que les Joueurs attendent des skavens qui n'arriveront jamais. Des voleurs pourraient essayer de se faufiler dans leur chambre la nuit, des ennemis puissants pourraient engager des agents pour placer des preuves incriminantes ou embarrassantes dans leurs affaires, des assassins de différents cultes pourraient essayer de les tuer, etc. Une possibilité très embarrassante consiste à faire en sorte que les Personnages entendent les bruits d'une lutte dans une pièce voisine et décident d'enfoncer la porte : ils se retrouvent face à un couple en pleins ébats et découvrent que l'un des deux est un PNJ important avec lequel ils espéraient se lier d'amitié, et à qui ils viennent de faire une très mauvaise première impression.
 
-<span id="page-92-0" data-folio="90"></span>### **L'ennemi d'en bas**
+### **L'ennemi d'en bas**
 
 Des skavens ont été aperçus par intermittence dans la ville souterraine de Middenheim depuis l'époque du comte Mandred. Les combattants des tunnels nains et les égoutiers de Middenheim effectuent des rondes régulières dans les niveaux inférieurs, et les autorités suivent de près toute observation. Afin d'éviter la panique, la politique officielle impose de nier l'existence des skavens et de maintenir que les nains occupent les niveaux les plus bas de la ville souterraine, ne laissant aucun tunnel ou caverne sans surveillance.
 

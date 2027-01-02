@@ -3,10 +3,11 @@ import type { SkillInstance, Characteristics } from '../../engine/types';
 import type { SourceDeDes } from '../../engine/dice';
 import { skillCharacteristicById } from '../../engine/character';
 import { competenceDuTalent, raccordees } from '../../engine/careerSlots';
-import type { RefASpecialisation, RefDesignee } from '../../data/schemas/grammaire/ref';
+import type { ChoixDeSpec, RefASpecialisation, RefDesignee } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { competencesLuesSous, poolDeSpecs } from '../../data/schemas/catalogue/ids';
+import { competencesLuesSous, poolDeSpecs, specsNommees } from '../../data/schemas/catalogue/ids';
+import { groupeDuChoix } from '../../data/schemas/catalogue/marqueurs';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import type { SkillRef, TalentDeProfil, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
@@ -25,9 +26,11 @@ function skillInstance(skillId: string, spec: string | undefined, value: number,
  * que la donnée BORNE (`choix: [ids]`), sinon parmi le POOL de l'entrée (`poolDeSpecs`), que `raccord` réduit.
  * L'instance qui en sort est CONCRÈTE : aucun emplacement non désigné ne survit au spawn.
  * `LDB 09 l.40`, `LDB 09 l.44` ; AGENTS.md règle 7 (le RAW confie ce choix au MJ, il n'y a pas de MJ).
- * Pool VIDE = arrêt : il n'y a rien à désigner, et rien à inventer.
+ * Pool VIDE = arrêt : il n'y a rien à désigner, et rien à inventer. Un groupe (`choix: { groupe }`), dont le lieu ou
+ * l'auteur désigne le membre (`specialisees`), ne se tire pas : l'instance garde sa Compétence sans spécialisation. LDB 08 l.140
  */
-function designateSpec(ds: 'skills' | 'talents', ref: { id: string; choix: true | string[] }, cle: string, des: SourceDeDes, cat: Catalogue, raccord: (offertes: RefDesignee[]) => RefDesignee[] = (offertes) => offertes): string {
+function designateSpec(ds: 'skills' | 'talents', ref: { id: string; choix: Exclude<ChoixDeSpec, 'toutes'> }, cle: string, des: SourceDeDes, cat: Catalogue, raccord: (offertes: RefDesignee[]) => RefDesignee[] = (offertes) => offertes): string | undefined {
+  if (groupeDuChoix(ref) !== undefined) return undefined;
   const offertes = Array.isArray(ref.choix) && ref.choix.length ? ref.choix : poolDeSpecs(entreeDe(ds, ref.id, cat)!, cat);
   if (!offertes.length) throw new Error(`spawn : « ${ref.id} » (${ds}) n'offre aucune spécialisation à désigner (réf à choix).`);
   const pool = raccord(offertes.map((spec) => ({ id: ref.id, spec }))).map((r) => r.spec!);
@@ -56,15 +59,16 @@ export function talentsDesignes(list: readonly TalentDeProfil[], competences: re
     const def = entreeDe('talents', ref.id, cat);
     if (choix === undefined || !def) return [ref];
     if (choix === 'toutes') return poolDeSpecs(def, cat).map((spec) => ({ ...ref, spec }));
-    return [{ ...ref, spec: designateSpec('talents', { id: ref.id, choix }, `${seed}:talent:${ref.id}:${i}`, des, cat, (offertes) => raccordees(offertes, (r) => competenceDuTalent(r, cat), competences)) }];
+    const spec = designateSpec('talents', { id: ref.id, choix }, `${seed}:talent:${ref.id}:${i}`, des, cat, (offertes) => raccordees(offertes, (r) => competenceDuTalent(r, cat), competences));
+    return [spec === undefined ? ref : { ...ref, spec }];
   });
 }
 
 /** `list`, chaque Compétence ou Talent au choix à la Spécialisation que `designees` lui donne, si son choix l'admet. LDB 09 l.44 */
-export const specialisees = <T extends RefASpecialisation>(list: readonly T[] | undefined, designees: readonly RefDesignee[] = []): readonly T[] | undefined =>
+export const specialisees = <T extends RefASpecialisation>(dataset: 'skills' | 'talents', list: readonly T[] | undefined, designees: readonly RefDesignee[], cat: Catalogue): readonly T[] | undefined =>
   list?.map((ref) => {
     const { choix, ...reste } = ref;
-    const spec = designees.find((d) => d.id === ref.id && d.spec !== undefined && (choix === true || (Array.isArray(choix) && choix.includes(d.spec))))?.spec;
+    const spec = designees.find((d) => d.id === ref.id && d.spec !== undefined && (choix === true || specsNommees(dataset, ref, cat)?.includes(d.spec)))?.spec;
     return spec === undefined ? ref : { ...reste, spec } as T;
   });
 

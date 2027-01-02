@@ -3,8 +3,8 @@
  * (inventaire, background, Faveur, dépense de PX) est refusée pendant un combat par UN verdict, que le
  * geste applique en tête (`refuseSi`) et que l'écran lit sans recalculer.
  */
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { regleActive } from '../data/schemas/catalogue/catalogue';
-import type { RaisonDuRefus } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';

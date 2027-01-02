@@ -56,6 +56,16 @@ export const REGISTRIES = [
     vocabulaire: { nom: 'fonds', id: 'id', libelle: 'label' },
   },
   {
+    // Façades composées (mur, ouvertures et décors ancrés) : 1 façade = 1 fichier defs/.
+    dir: 'src/noyau/monde/facades/defs',
+    out: 'src/noyau/monde/facades/_registry.generated.ts',
+    exportName: 'facade',
+    arrayName: 'FACADE_DEFS',
+    type: 'FacadeAppearanceDef',
+    typeFrom: '.',
+    vocabulaire: { nom: 'facades', id: 'id', libelle: 'label' },
+  },
+  {
     // Couches de paysage (dessin SVG que l'hôte trace à ses couleurs, empilées en un paysage) : 1 famille = 1 fichier defs/.
     dir: 'src/data/schemas/paysages/defs',
     out: 'src/data/schemas/paysages/_registry.generated.ts',
@@ -134,6 +144,9 @@ export const SORTIES = [...REGISTRIES.flatMap((r) => [r.out, ...(r.idUnion?.out 
 
 export const SORTIE_FORMATS = 'src/noyau/persistance/formats.generated.ts'
 
+/** La seconde cible de `scripts/gen-formats.mjs` : la forme de la sauvegarde et des contenus de projet, que `relecture.ts` lit. */
+export const SORTIE_FORMES = 'src/noyau/persistance/formes.generated.ts'
+
 /** La cible de `scripts/gen-verbes.mjs` : les paramètres des verbes de la partie, que les hôtes du noyau lisent. */
 export const SORTIE_VERBES = 'src/hote/verbes.generated.ts'
 
@@ -142,6 +155,15 @@ export const SORTIE_NOMS_DE_PARAMETRE = 'src/i18n/nomsDeParametre.generated.ts'
 
 /** La cible de `scripts/gen-combattants-de-l-etat.mjs` : les chemins des combattants de l'état, que `transitionDuJeu` lit. */
 export const SORTIE_COMBATTANTS_DE_L_ETAT = 'src/noyau/combattantsDeLEtat.generated.ts'
+
+/** Le texte que lit à la place de chaque cible tirée des types le programme qui la tire (`recouvrement` de `repoProgram`) :
+ *  les modules que ces types importent la citent, et son contenu ne change rien à ce qu'on y lit (#5436). */
+export const AMORCES_DES_TYPES = Object.freeze({
+  [SORTIE_FORMATS]: "export const FORMAT_SAVE: string = '', FORMAT_ROSTER: string = '', FORMAT_EXPORT_HEROS: string = '', FORMAT_CALQUES: string = '';\nexport const FORMAT_DES_CONTENUS_DE_PROJET: Readonly<Record<string, string>> = {};\n",
+  [SORTIE_FORMES]: "export const FORMES_PERSISTEES: string = '';\n",
+  [SORTIE_NOMS_DE_PARAMETRE]: 'export type NomDeParametre = string;\n',
+  [SORTIE_COMBATTANTS_DE_L_ETAT]: "import type { EtatDeJeu } from './etat';\nexport const CHEMINS_DES_COMBATTANTS: readonly (readonly [keyof EtatDeJeu, ...string[]])[] = [];\n",
+})
 
 /** La cible de `scripts/gen-etats-a-auteur.mjs` : les États dont la pose nomme son auteur, que `conditions.ts` type. */
 export const SORTIE_ETATS_A_AUTEUR = 'src/engine/etatsAAuteur.generated.ts'

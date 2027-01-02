@@ -3,7 +3,6 @@
  * Mort subite, que le journal dit écarté (LDB 18 l.44).
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { AttackResult } from '../../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { nomDe } from '../../engine/nom';
@@ -12,10 +11,11 @@ import type { Combatant } from '../../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { MELEE } from '../combatDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
-import { emptyScene } from '../monde/scene';
 import type { DefenseDue } from '../pendings/defense';
 import { coupNonOppose, coupSansOpposition } from './oppositionDuCoup';
 import { applyAttackResult } from './toucheDuCoup';
+import type { AttackResult } from '../../engine/modeDeCombat';
+import { emptyScene } from '../monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });

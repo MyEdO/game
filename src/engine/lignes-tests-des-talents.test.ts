@@ -3,7 +3,7 @@
  * LDB 10 l.19 ; LDB 11 ; MyEdO/game#6817
  */
 import { describe, expect, it } from 'vitest';
-import { evalCondition, type ConditionCtx } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { talentTestSLBonus } from './drDuPorteur.testkit';
 import { buildActorView } from './actorView';

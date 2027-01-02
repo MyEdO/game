@@ -1,13 +1,13 @@
 /**
  * LE RÉSEAU DU PROPRIÉTAIRE DE L'ÉTAT (#3009) : la session coop qu'il tient (`net`), l'attribution de ses sièges
- * (`sieges.ts`) et, chez l'INVITÉ, l'enrobage des actions de l'allowlist (`GUEST_INTENTS`) qui les fait partir en
+ * (`sieges.ts`) et, chez l'INVITÉ, l'enrobage des actions de l'allowlist (`verbesDInvite`) qui les fait partir en
  * intention vers l'hôte (`emettreIntentInvite`). Les actions d'origine vivent dans la fermeture de la fabrique, jamais
  * dans l'état.
  */
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { NetState } from './etat';
-import { GUEST_INTENTS } from './intentionsDeSiege';
+import { verbesDInvite } from './intentionsDeSiege';
 import { refuserGesteDuSiege } from './refusVisible';
 import {
   attribuerLaCompagnie, attribuerLEmplacement, attribuerLeHeros, poserLeSiegeMJ, rattacherLeParticipant, refusDAttribuerLaCompagnie,
@@ -16,7 +16,10 @@ import {
 import { argsAvecIntentionLocale, preparerLIntentLocal } from './localIntent';
 import { intentEluLocalement } from './targetingModes';
 import { bornerLesNouvellesBandes } from './chapitreRecap';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import type { IdDeCompagnie, IdDeHeros } from './designations';
+import type { IdParticipantDeCampagne } from './participantsDeCampagne';
+import type { GestesDe } from './classesDesActions';
 
 /**
  * Le sort d'UNE action de l'allowlist chez l'invité, dans cet ordre :
@@ -42,8 +45,7 @@ export function emettreIntentInvite(
   envoyer(name, argsAvecIntentionLocale(get, name, args));
 }
 
-/** Args JSON-sûrs pour un intent : les handlers React passent parfois l'ÉVÉNEMENT en argument
- *  (`onClick={action}`) — circulaire, il ferait échouer la sérialisation et PERDRAIT l'intent
+/** Args JSON-sûrs pour un intent : un hôte passe parfois l'ÉVÉNEMENT du clic en argument — circulaire, il ferait échouer la sérialisation et PERDRAIT l'intent
  *  (bug trouvé à l'audit coop : « Appliquer » d'invité muet). On TRONQUE la queue non
  *  sérialisable (l'événement est toujours en dernier) sans toucher aux vrais arguments. */
 export function sanitizeIntentArgs(args: unknown[]): unknown[] {
@@ -59,6 +61,32 @@ export function sanitizeIntentArgs(args: unknown[]): unknown[] {
   while (out.length && (!jsonSafe(out[out.length - 1]) || typeof out[out.length - 1] === 'function')) out.pop();
   return out;
 }
+
+/** Les actions que `creerActionsDuReseau` joue. */
+export interface ActionsDuReseau {
+  /** Coop : attribue le héros `heroId` au siège `siege` (`attribuerLeHeros`) ; refusé, et dit, par
+   *  `refusDAttribuerLeHeros` (`noyau/sieges.ts`). */
+  affecterLeHerosAuSiege: (heroId: IdDeHeros, siege: number) => void;
+  affecterLeParticipantAuSiege: (participantId: IdParticipantDeCampagne, siege: number) => void;
+  /** Coop : attribue l'emplacement `emplacement` de l'écran d'équipe au siège `siege` (`attribuerLEmplacement`) ;
+   *  refusé, et dit, par `refusDAttribuerLEmplacement` (`noyau/sieges.ts`). */
+  affecterLEmplacementAuSiege: (emplacement: number, siege: number) => void;
+  /** Pose le rôle MJ au siège `siege` (`null` : l'IA) (`poserLeSiegeMJ`) ; refusé, et dit, par `refusDuSiegeMJ`
+   *  (`noyau/sieges.ts`). */
+  affecterLeSiegeMJ: (siege: number | null) => void;
+  /** Coop : attribue la compagnie `compagnie` au siège `siege`, ou la rend au siège du monde (`null`)
+   *  (`attribuerLaCompagnie`) ; refusé, et dit, par `refusDAttribuerLaCompagnie` (`noyau/sieges.ts`). MyEdO/game#5221 */
+  affecterLaCompagnieAuSiege: (compagnie: IdDeCompagnie, siege: number | null) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  affecterLeHerosAuSiege: { classe: 'hôte' },
+  affecterLeParticipantAuSiege: { classe: 'hôte' },
+  affecterLEmplacementAuSiege: { classe: 'hôte' },
+  affecterLeSiegeMJ: { classe: 'hôte' },
+  affecterLaCompagnieAuSiege: { classe: 'hôte' },
+} as const satisfies GestesDe<ActionsDuReseau>;
 
 export function creerActionsDuReseau(get: Get, set: Set) {
   let originaux: PatchDeFlux | null = null;
@@ -104,7 +132,7 @@ export function creerActionsDuReseau(get: Get, set: Set) {
       const etat = get() as unknown as Record<string, unknown>;
       const sauves: Record<string, unknown> = {};
       const enrobes: Record<string, unknown> = {};
-      for (const name of GUEST_INTENTS) {
+      for (const name of verbesDInvite()) {
         const fn = etat[name];
         if (typeof fn !== 'function') continue;
         const local = fn as (...args: unknown[]) => unknown;

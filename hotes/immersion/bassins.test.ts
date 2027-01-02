@@ -1,7 +1,7 @@
-import { Group, type Mesh, MeshBasicMaterial } from 'three';
-import { expect, it } from 'vitest';
+import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
+import { expect, it, vi } from 'vitest';
 import type { LotDeBati } from '../../src/noyau/index';
-import { creuserLesBassins } from './bassins';
+import { creuserLesBassins, ranger } from './bassins';
 import { oeilAuDessusDe, renduDePapier } from './carte.testkit';
 import { tracerLesCellules } from './cellules';
 
@@ -37,7 +37,56 @@ it('rend la place d’un lot oublié', async () => {
   expect(triangles(0, 500)).toEqual([2]);
 });
 
+it('publie ensemble les écritures de deux quartiers avant de montrer le premier', async ({ onTestFinished }) => {
+  const horloge = vi.spyOn(performance, 'now').mockReturnValue(0);
+  onTestFinished(() => { horloge.mockRestore(); });
+  const tailles: number[] = [];
+  const { rendu } = renduDePapier({ bufferSubData(_: GLenum, __: number, v: ArrayBufferView) { tailles.push(v.byteLength); } });
+  const bassins = creuserLesBassins(rendu, tracerLesCellules(), new Group(), async () => new MeshBasicMaterial());
+  const [a, b] = await Promise.all([bassins.verser(lot('oak', 0)), bassins.verser(lot('roof', 5))]);
+  expect(tailles).toEqual([]);
+  a.lot.montre = true;
+  expect(tailles).toEqual([144, 48, 96, 48, 48, 24]);
+  b.oublier();
+  expect(tailles).toHaveLength(6);
+});
+
 it('donne d’un lot la sphère du milieu de sa boîte', async () => {
   const { verses: [{ lot: { sphere } }] } = await verser(lot('oak', 0));
   expect([sphere.center.toArray(), Math.round(sphere.radius)]).toEqual([[51, 0, 1], 51]);
+});
+
+function grandSol(indexe: boolean) {
+  const paire = lot('street', 0).positions, paires = 2100;
+  const positions = new Float32Array(paires * paire.length);
+  for (let i = 0; i < paires; i++) positions.set(paire, i * paire.length);
+  const geometrie = new BufferGeometry().setAttribute('position', new BufferAttribute(positions, 3));
+  if (indexe) geometrie.setIndex(new BufferAttribute(Uint16Array.from({ length: 6 * paires }, (_, i) => 5 - i % 6), 1));
+  return new Mesh(geometrie);
+}
+
+it.each([false, true])('range le grand sol par passes dans chaque boucle, indices explicites %s', async (indexe) => {
+  const { rendu, dessiner } = renduDePapier(), sol = grandSol(indexe), cellules = tracerLesCellules();
+  const indices = sol.geometry.index?.array, attendus = [[], []] as number[][];
+  for (let t = 0; t < sol.geometry.getAttribute('position').count; t += 3) {
+    for (let k = 0; k < 3; k++) attendus[t % 6 ? 1 : 0].push(indices ? indices[t + k] : t + k);
+  }
+  const respirer = vi.fn(async () => {});
+  await ranger(rendu, cellules, sol, respirer);
+  expect(respirer.mock.calls.length).toBeGreaterThanOrEqual(4);
+  expect(sol.geometry.index?.array).toEqual(Uint32Array.from(attendus.flat()));
+  expect(dessiner(sol, oeilAuDessusDe(0, 0, 30))).toBe(2100);
+  expect(dessiner(sol, oeilAuDessusDe(0, 0, 500))).toBe(4200);
+});
+
+it('abandonne le rangement des indices avant de publier le grand sol', async () => {
+  const { rendu } = renduDePapier(), sol = grandSol(false), cellules = tracerLesCellules();
+  let passes = 0;
+  await expect(ranger(rendu, cellules, sol, async () => {
+    if (++passes === 4) throw new Error('visite terminée');
+  })).rejects.toThrow('visite terminée');
+  expect(cellules.toutes.size).toBe(0);
+  expect(sol.geometry.index).toBeNull();
+  expect(sol.geometry.drawRange.count).toBe(Infinity);
+  expect(sol.matrixAutoUpdate).toBe(true);
 });

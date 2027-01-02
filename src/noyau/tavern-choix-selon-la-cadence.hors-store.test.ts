@@ -8,7 +8,7 @@ import type { Cadence } from '../engine/cadence';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { willAutoResolve } from './combatAuto';
 import type { CascadeStep } from './pendings/cascade';
@@ -33,7 +33,7 @@ function attabler(cas: Cas, cadence: Cadence, graine: number): Banc {
   const banc = ouvrirLeBanc({ cadence });
   const [heros] = tousLesHerosDeScenario(idsDeTest);
   banc.setState({ battle: null, party: [heros], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-  creditBourse(banc.getState, banc.setState, heros.id, { gold: 100, silver: 0, brass: 0 });
+  verserEnBourse(banc.getState, banc.setState, heros.id, { gold: 100, silver: 0, brass: 0 });
   seedBattleRng(graine);
   banc.getState().jouerALaTaverne(heros.id, {
     gameId: cas.jeu, opponent: { nature: 'profil', id: 'humain' }, stakeBrass: cas.mise ?? 0, ...(cas.jeu === 'middenball' ? { allyProfil: 'humain' } : {}),

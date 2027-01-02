@@ -17,9 +17,13 @@ import { memoParIdentite } from '../../lib/memoParIdentite';
 import { loadRegister, chambrePleine, weaponLoaded } from '../weaponLoad';
 import type { WeaponLoadState } from '../weaponLoad';
 import { dataLabel } from '../../data/schemas/dataLabel';
+import { entreeDeFait, faitDePossession, objetPossede } from '../faits';
+import type { Applique } from '../faits';
+import type { SourceDuFait } from '../journal';
 import { estUnHeros } from '../relations';
 import { profilDuPorteur } from '../statblock';
 import { ficheDObjetPorte } from './naissance';
+import { poserLInventaire } from './pose';
 import { gabaritDObjet, instanceDuGabarit } from './gabarit';
 import { objetAuProfilEffectif } from './profilEffectif';
 
@@ -80,13 +84,13 @@ export function libelleMunitionRequise(
   return ammoFamilyLabel(resolveTrapping, arme.subType, typeof munitions === 'string' ? arme.defaultAmmo : munitions[0], cat);
 }
 
-/** LDB 62 l.127-129 ; AA 78 l.17, l.63-86 ; #4360 */
+/** LDB 62 l.127-129 ; AA 78 l.17, l.61-84 ; #4360 */
 const munitionsReservees = memoParIdentite((cat: Catalogue) =>
   new Set<string>([...collectionDuCatalogue('trappings', cat), ...collectionDuCatalogue('siegeEngines', cat)]
     .flatMap((arme) => arme.munitions ?? [])),
 );
 
-/** LDB 62 l.129 · AA 64 l.5, l.9, l.21 · AA 78 l.17 · MDG 57 l.45-59 · ADE II 12 l.41-42, l.67, l.75 · #4360 */
+/** LDB 62 l.129 · AA 64 l.5, l.9, l.21 · AA 78 l.17 · MDG 57 l.45-59 · ADE II 12 l.43-44, l.67, l.75 · #4360 */
 export function chargeLArme(
   resolveTrapping: TrappingResolver,
   munition: { trappingId?: string; subType?: string },
@@ -234,7 +238,7 @@ export function loadWeapon(
 }
 
 /** La Recharge atteinte de `weapon` de `c` : un tir de plus au chargeur d'une Salve, le plein de toute autre (`loadWeapon`).
- *  Mute en place. AA 78 l.61 ; DPG 24 l.17 ; EW 19 l.34 */
+ *  Mute en place. AA 78 l.59 ; DPG 24 l.17 ; EW 19 l.34 */
 export function acheverLaRecharge(resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
   const restants = weaponLoaded(c, weapon) ? loadRegister(c, weapon).chambered ?? 0 : 0;
   loadWeapon(resolveTrapping, c, weapon, undefined, cat);
@@ -243,16 +247,19 @@ export function acheverLaRecharge(resolveTrapping: TrappingResolver, c: Combatan
 }
 
 /** Un coup resté en chambre : `weapon` de `c` garde sa charge, un tir de plus que son chargeur entamé, et la `munition` qu'il
- *  a décomptée revient là où elle vivait, tirée au coup suivant. Mute en place. DPG 27 l.17 */
+ *  a décomptée revient là où elle vivait, tirée au coup suivant ; revenue à `c`, son fait `possession` se dit dans `a`, sous `source`. Mute en place. DPG 27 l.17 */
 export function garderLeCoup(
-  resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, munition: ItemInstance | undefined, cat: Catalogue = catalogueDuProcessus(),
+  resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, munition: ItemInstance | undefined, a: Applique, source: SourceDuFait, cat: Catalogue = catalogueDuProcessus(),
 ): void {
   const restants = loadRegister(c, weapon).chambered ?? 0;
   if (munition) {
     const pile = munitionsDisponibles(c, weapon).find((i) => i.uid === munition.uid);
-    if (pile) pile.qty = (pile.qty ?? 0) + (munition.qty ?? 1);
-    else if (c.mannedPoste?.item.uid === weapon.uid) c.mannedPoste!.ammo = [...(c.mannedPoste!.ammo ?? []), { ...munition }];
-    else c.items = [...(c.items ?? []), { ...munition }];
+    const poste = c.mannedPoste?.item.uid === weapon.uid ? c.mannedPoste : undefined;
+    const n = munition.qty ?? 1;
+    if (pile) pile.qty = (pile.qty ?? 0) + n;
+    else if (poste) poste.ammo = [...(poste.ammo ?? []), { ...munition }];
+    else poserLInventaire(c, [...(c.items ?? []), { ...munition }]);
+    if (!poste?.ammo?.some((i) => i.uid === munition.uid)) a.push(entreeDeFait(c, faitDePossession(c, objetPossede(munition, cat), n), source));
   }
   loadWeapon(resolveTrapping, c, weapon, undefined, cat);
   const reg = loadRegister(c, weapon, 'ecriture');
@@ -329,7 +336,7 @@ export function spendChamberedRound(c: Combatant, weapon: Weapon, cat: Catalogue
 }
 
 /** Arme à distance « augmentée » par la munition tirée : Dégâts combinés (flats additionnés, BF si l'un
- *  l'utilise ; arme à Dégâts « – » : ceux de la munition, AA 78 l.58) et Atouts fusionnés (ex. Empaleuse
+ *  l'utilise ; arme à Dégâts « – » : ceux de la munition, AA 78 l.56) et Atouts fusionnés (ex. Empaleuse
  *  de la Flèche). Qualité de la munition : majorée, l'Indice de l'arme + `majoration`, 1 au moins (`majoration` si l'arme ne
  *  l'a pas, rien d'une négative : VDM 21 l.95) ; à Indice, il remplace celui de l'arme ; sans Indice, ajoutée si l'arme ne l'a pas. #4346 ; #4361 ;
  *  `reload` se redérive de la Recharge fusionnée. Les retraits de la munition (`removedQualities`) s'ajoutent à ceux de

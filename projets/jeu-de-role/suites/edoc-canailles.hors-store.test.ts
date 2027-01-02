@@ -20,6 +20,7 @@ import {
   objectifs,
   offertes,
   parler,
+  portes,
   px,
   repondre,
   sonner,
@@ -32,16 +33,16 @@ import {
 } from '../../../src/noyau/campagneJouee.testkit';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { diligenceCampaign } from '../campagnes';
+import { SOURCE_DE_TEST } from '../../../src/noyau/bourse.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 afterEach(() => { resetDesFixes(); vi.restoreAllMocks(); });
 const RATE = 99, FOIRE = 'schaffenfest', PLACE = 'bogenhafen-dreieckeplatz', RUE = 'fin-du-voyage', FORT = 'bogenhafen-les-piques', QUAIS = 'bogenhafen-quais';
 const su = (id: string) => get().flags[`edoc-${id}`] === true;
-const possede = (id: string) => get().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === id).length;
 /** `scene`, une partie avancée jusqu'aux drapeaux `flags`, dix couronnes en poche. */
 function a(scene: string, flags: Record<string, boolean> = {}): void {
   lancer(duo(), scene, flags);
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
+  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 }, SOURCE_DE_TEST);
 }
 const DEDANS = { 'edo-ch5-clos': true, 'edo-ch6-clos': true, 'edo-ch6-egouts': true, 'edo-ch7-demon-vu': true, 'edo-ch7-clos': true };
 /** Bögenhafen au jour `jour` de l'enquête, `heure` sonnée. */
@@ -113,7 +114,7 @@ describe('la foire (EDOC, pages 50 à 61)', () => {
 
   it('une promesse au nain vaut une épée à moitié prix', () => {
     a(FOIRE, { 'edo-ch5-clos': true }); chez('brokur-zindrisson'); suivre('promettre', 'jurer'); const argent = sous(); repondre('epee');
-    expect([argent - sous(), possede('epee')]).toEqual([480, 1]); repondre('fin'); expect(offertes()).not.toContain('epee');
+    expect([argent - sous(), portes('epee')]).toEqual([480, 1]); repondre('fin'); expect(offertes()).not.toContain('epee');
   });
 
   it('la guide a plusieurs fiancés ; le Grincheux a connu l’autre', () => {
@@ -123,7 +124,7 @@ describe('la foire (EDOC, pages 50 à 61)', () => {
   });
 
   it('le ka-feh marchandé ouvre la porte de Steinhäger', () => {
-    a(FOIRE, { 'edo-ch5-clos': true }); chez('keiti-ouala'); suivre('gouter', 'marchander', 'sac'); expect(possede('ka-feh')).toBe(1); ferme();
+    a(FOIRE, { 'edo-ch5-clos': true }); chez('keiti-ouala'); suivre('gouter', 'marchander', 'sac'); expect(portes('ka-feh')).toBe(1); ferme();
     banc.setState((s) => ({ flags: { ...s.flags, ...DEDANS } })); get().quitterLaScene('bureaux-de-steinhager'); sonner(10); unPas(); lire(); chez('gerhardt-schutz');
     suivre('ka-feh', 'fin'); expect([su('ka-feh-steinhager'), dialogue()?.startsWith('edo-ch8-')]).toEqual([true, true]);
   });

@@ -2,6 +2,8 @@
  * LES ROUTES TRACÉES À LA MAIN (MyEdO/game#5629) : une route passe par ses points (`MapRoute.points`) et se mesure à
  * l'échelle de la carte (`WorldMap.echelle`), sauf la distance qu'elle pose.
  */
+import { editer } from './edition/gestes';
+import { emptyScene } from './monde/sceneNeuve';
 import { describe, expect, it } from 'vitest';
 import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -12,8 +14,7 @@ import { ajouterPassage, deplacerPassage, lierLieux, majLieu, reprojeter, retire
 import { kmDeLaRoute, kmDuTrace } from './mesureDesRoutes';
 import { carteEcrite, emptyWorldMap, type MapRoute, type WorldMap } from './worldMap';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene } from './monde/scene';
-import { editer, ouvrirLEdition, projetEdite, type GesteDEdition, type SessionDEdition } from './edition/session';
+import { ouvrirLEdition, projetEdite, type GesteDEdition, type SessionDEdition } from './edition/session';
 import type { ProjetDEdition } from './sceneEditLecture';
 
 const CAT = catalogueDeTest(NAVIGATION_DE_TEST);

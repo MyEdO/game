@@ -61,7 +61,7 @@
     "travel": {
       "movement": 6,
       "draft": {
-        "montureId": "cheval-de-trait",
+        "id": "cheval-de-trait",
         "count": 2
       },
       "classes": [
@@ -9834,7 +9834,7 @@
     "source": {
       "book": "sylvania",
       "page": 21,
-      "note": "SYL 09 l.104"
+      "note": "SYL 09 l.102"
     },
     "descRef": {
       "book": "sylvania",
@@ -9919,7 +9919,7 @@
     "source": {
       "book": "sylvania",
       "page": 21,
-      "note": "SYL 09 l.106"
+      "note": "SYL 09 l.104"
     },
     "descRef": {
       "book": "sylvania",

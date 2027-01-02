@@ -1,9 +1,10 @@
+import { equipementManquant } from '../../../../src/noyau/monde/planDuNiveau';
 import { rendre } from '../../../../hotes/ancien/renduDAventure';
+import { casesDuNiveau } from '../../../../src/engine/casesDeCarriere';
 import { describe, expect, it } from 'vitest';
 import * as J from '../jeu';
 import {
   articleDuCatalogue,
-  equipementManquant,
   formatMoney,
   libelleDeCarac,
   maniement,
@@ -11,7 +12,7 @@ import {
   toBrass, humanizeRefus,
 } from '../noyau';
 import { createHero } from '../../../../src/engine/character';
-import { casesDuNiveau, testValue } from '../../../../src/noyau';
+import { testValue } from '../../../../src/noyau';
 import { ecranDuHeros, progressionDuHeros } from './fiche';
 import { panneauDeService } from './services';
 import { refusEnBulle } from '../../../../hotes/ancien/aventure.testkit';
@@ -164,6 +165,7 @@ describe('« Suivre le plan » et l’équipement du plan (MyEdO/game#5601)', ()
     const { id } = J.recrue(e, J.PROFILS.find((p) => p.id === 'soldat')!).c;
     const membre = () => e.heros(id)!;
     const suivre = () => J.suivreLePlanDuHeros(e, id);
+    membre().c.characteristics.force += 20;
     membre().c.xp = 5000;
     suivre();
     J.ameliorer(e, 'forge');

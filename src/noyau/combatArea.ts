@@ -26,13 +26,9 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, EffectSource, ItemInstance, Weapon, HitLocation } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { estNavire, isVehicle } from '../engine/coque';
-import {
-  degatsAuDR,
-  enJet,
-  rangeBandId,
-  woundsFromHit,
-  coupSansJet,
-} from '../engine/combat';
+import { degatsAuDR, enJet, coupSansJet } from '../engine/toucheResolue';
+import { rangeBandId } from '../engine/modificateursDAttaque';
+import { woundsFromHit } from '../engine/combat';
 import { immuniteAuCoup } from '../engine/immunites';
 import {
   estJete,
@@ -45,7 +41,7 @@ import { carreDeLaDistanceAuSegment } from '../geometry/contour';
 import { debordDuCorps, rayonDuCorps } from './monde/footprint';
 import { memeNiveau } from './monde/espaceDeLaScene';
 import { reactionDe } from './combatManeuvers';
-import { resoudreOppositionDeCascade } from './cascade';
+import { resoudreOppositionDeCascade } from './jetDeLEtape';
 import { conditionsTenues } from './soldeDuJet';
 import { touchActors } from './combatOrParty';
 import { actorIn, inBattleId } from './monde/combatants';
@@ -63,7 +59,7 @@ import { porteeEnCases, rayonDuDisque } from '../engine/grid';
 import type { Scene } from './monde/scene';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from './monde/lineOfSight';
 import { type IssueDeTest } from '../engine/issueDeTest';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { tableDeLaCoque } from '../engine/shipBuild';
 import { findTableEntry, tableOuverte } from '../engine/tables';
@@ -73,7 +69,7 @@ import { combatantsWithinRadius } from './monde/combatGeometry';
 import { stationTenue } from './monde/shipPostes';
 import type { LaissezPasser } from '../engine/actesReconnus';
 import { voileDuLieu } from './meteoDuLieu';
-import { jouerLAgression } from './triggeredEffects';
+import { jouerLAgression } from './declenchement';
 import { discTiles } from './monde/zones';
 import { detruireLesHordes } from './combat/vortex';
 import type { Pt } from './monde/path';
@@ -87,7 +83,7 @@ const TRAVERSEE = 'boulet-traverse-une-file';
 export const GENRES_D_ETAPE = [SOUFFLE, 'esquiveDuJet'] as const;
 
 /** Un tir à juger ou à résoudre en aire — commun au tir individuel, à la bordée ET au pilonnage
- *  INDIRECT (« viser une case », AA 78 l.35/37 : mortier/catapulte à arc élevé visent un POINT au sol). */
+ *  INDIRECT (« viser une case », AA 78 l.33/35 : mortier/catapulte à arc élevé visent un POINT au sol). */
 export interface TirEnAire {
   attacker: Combatant;
   /** Cible primaire — celle qui a encaissé la touche directe (tir individuel/bordée), EXCLUE de l'aire.

@@ -1,17 +1,19 @@
+import { ouvrirLaConsequence } from '../rangeesDeTable';
+import { TABLES_DE_VOYAGE } from '../../engine/travelTables';
+import type { RangeeDeVoyage } from '../../engine/travelTables';
 import { chargeDuNavireDeCampagne } from '../carriers';
 import { noteEvent } from '../evenementDuJour';
-import { propulsionEnJeu, effetDuVentDuJour } from '../shipCrew';
+import { propulsionEnJeu } from '../conseilDeBord';
+import { effetDuVentDuJour } from '../shipCrew';
 import { procedureDeLaVoie, voieEnVigueur } from '../../engine/coque';
 import { valeurLiee } from '../../engine/formule';
 import type { Formula } from '../../engine/ops/formules';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { windAdjustedM } from '../../engine/navigationAuVent';
-import { poserLEtat } from '../../engine/conditions';
-import { findSeaHazard, findWhirlpool } from '../../engine/seaPerils';
+import { poserLEtat} from '../../engine/poseDesEtats';
+import { findSeaHazard, findWhirlpool} from '../../engine/seaPerils';
 import type { SeaHazardDef } from '../../engine/seaPerils';
-import { cargoOverload, modificateursApresUnEvenement } from '../../engine/seaVoyage';
-import { TABLES_DE_VOYAGE, type RangeeDeVoyage } from '../../engine/travelTables';
-import { ouvrirLaConsequence } from '../rangeesDeTable';
+import { cargoOverload, modificateursApresUnEvenement} from '../../engine/seaVoyage';
 import { navalMoveMod, contenanceDuNavire } from '../../engine/navalTraits';
 import { mApresAvarie } from '../../engine/shipCritical';
 import type { PropulsionEnVigueur } from '../../engine/shipCritical';
@@ -22,8 +24,10 @@ import type { Combatant } from '../../engine/types';
 import type { Cloture } from '../pendings/cloture';
 import type { CascadeStep, CascadeTableResult } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
-import { worldStep, stepDetail } from '../rollSeam';
-import { accueilDuMonde, pushStep } from '../cascade';
+import { worldStep } from '../etapesSansTest';
+import { stepDetail } from '../libellesDeJet';
+import { accueilDuMonde } from '../sequenceOuverte';
+import { pushStep } from '../cascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
 import { coqueParId } from '../monde/combatants';
@@ -74,7 +78,7 @@ export function resolveBoardEvent(get: Get, set: Set, event: RangeeDeVoyage, tir
   // MDG 79 l.11, l.91
   const vessel = get().vessel;
   if (vessel?.modificateurs?.some((m) => m.jusqua === 'evenementDeBord')) set({ vessel: { ...vessel, modificateurs: modificateursApresUnEvenement(vessel.modificateurs) } });
-  noteEvent(get, set, { source: { table: TABLES_DE_VOYAGE.bord, id: event.id }, title: event.label, text: event.desc, ...(tiree ? { jet: { naturel: tiree.roll, effectif: tiree.die } } : {}) });
+  noteEvent(get, set, { source: { table: TABLES_DE_VOYAGE.bord, id: event.id }, ...(tiree ? { jet: { naturel: tiree.roll, effectif: tiree.die } } : {}) });
   if (!event.infligeUsure || !vessel) return jouerFlowEntier(ouvrirLaConsequence(get, set, event));
   const avant = blessuresDeCoqueARestaurer(vessel, get().catalogue).current;
   cloturer(get, set, ouvrirLaConsequence(get, set, event), [{ verbe: 'compterLUsure', avant }]);
@@ -109,9 +113,9 @@ export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: s
 
 /** La chance de l'étape `step` est tombée : son péril pose l'État `id` sur la coque heurtée. MDG 67 l.7-35 */
 export function subirLePeril(get: Get, set: Set, step: CascadeStep, id: typeof ECHOUE | typeof EMPETRE_NAVIRE): { applique: Applique } | undefined {
-  const coque = coqueParId(get(), String(step.meta?.hullId));
+  const coque = coqueParId(get(), garanti(step.meta?.hullId, step.id, 'coque de l’étape'));
   if (!step.result?.success || !coque || !get().travelPlan?.sea) return undefined;
-  const perilId = String(step.meta?.perilId);
+  const perilId = garanti(step.meta?.perilId, step.id, 'péril');
   const applique = poserLePerilSurLaCoque(get, set, coque, id, garanti(findSeaHazard(perilId, get().catalogue), perilId, 'péril en mer'));
   noteSeaLine(get, set, applique);
   return { applique };

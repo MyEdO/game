@@ -2,7 +2,10 @@ import { createHash } from 'node:crypto'
 import { accessSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import * as gitPorte from '../../guards/lib/gitPorte.mjs'
+import { shaDe } from '../../guards/lib/git/histoire.mjs'
+import { listerImage } from '../../guards/lib/git/images.mjs'
+import { INDEX, TRAVAIL } from '../../guards/lib/git/reperes.mjs'
+import { cheminGit, depotDe, racineDe, relireRequeteMesuree } from '../../guards/lib/gitPorte.mjs'
 import { cheminAbsent, correspondGlob, listerArbre, listerEntrees } from '../../guards/lib/lister.mjs'
 import { porteDeTousLesProjets } from '../../guards/lib/porteDesProjets.mjs'
 import { canoniser, canoniserParDossier, dansLaMesure, memoireDeCanonisation, projeterListingMesure, relatifEntreCheminsCanoniques } from './chemin-mesure.mjs'
@@ -95,7 +98,7 @@ function photographier(racine, options, preuve, mesures, outillagePrecedent, per
   const hashes = new Map([...fichiers].map((rel) => [rel, reprendre('hashes', rel, rel, () => hashFichier(racine, rel, undefined, memoire))]))
   const listings = new Map([...new Set(entrees.flatMap((e) => e.dossiers ?? []))].map((rel) => [rel, reprendre('listings', rel, rel, () => listing(racine, rel, memoire))]))
   const requetes = new Map(entrees.flatMap((e) => (e.git ?? []).map((q) => [JSON.stringify(q), q])))
-  const git = new Map([...requetes].map(([cle, q]) => [cle, gitPorte.relireRequeteMesuree(gitPorte.depotDe(racine), q)]))
+  const git = new Map([...requetes].map(([cle, q]) => [cle, relireRequeteMesuree(depotDe(racine), q)]))
   const demandes = new Map(entrees.flatMap((e) => (e.sondes ?? []).map((q) => [JSON.stringify(q), q])))
   const sondes = new Map([...demandes].map(([cle, q]) => [cle, reprendre('sondes', cle, q.chemin, () => sonde(racine, q, undefined, memoire))]))
   const outillage = mesurerOutillage(outillagePrecedent ?? Object.values(preuve?.generateurs ?? {})[0]?.sources?.contexte?.outillage, memoire)
@@ -203,7 +206,7 @@ function mesurerSources(racine, g, entree, options, vue) {
     contexte: contexte(racine, g, vue),
     fichiers: fichiers.map((rel) => [rel, hashFichier(racine, rel, vue)]),
     dossiers: dossiers.map((rel) => [rel, projeterListingMesure(rel, vue ? vue.listings.get(rel) : listing(racine, rel), ignores, derivees, g.targets, motifsDeclares)]),
-    git: (entree.git ?? []).map((q) => vue ? vue.git.get(JSON.stringify(q)) : gitPorte.relireRequeteMesuree(gitPorte.depotDe(racine), q)),
+    git: (entree.git ?? []).map((q) => vue ? vue.git.get(JSON.stringify(q)) : relireRequeteMesuree(depotDe(racine), q)),
     sondes: (entree.sondes ?? []).filter((q) => admis(q.chemin)).map((q) => sonde(racine, q, vue)),
   }
 }
@@ -247,12 +250,12 @@ export function invaliderPreuve(racine, scripts) {
 export function preparerPreuves(racine, options) {
   const cache = chargerPreuve(racine) ?? { version: 2, generateurs: {} }
   const mesure = lireMesure(racine, options, true)
-  const depot = gitPorte.depotDe(racine, { porte: porteDeTousLesProjets })
+  const depot = depotDe(racine, { porte: porteDeTousLesProjets })
   const perimetre = perimetreDeMesure(racine)
   const ignores = perimetre.ignores
   const motifsDeclares = options.generateurs.flatMap((g) => g.targets)
   const chemins = new Set(perimetre.nature === 'git'
-    ? [...gitPorte.listerImage(depot, gitPorte.INDEX), ...gitPorte.listerImage(depot, gitPorte.TRAVAIL)].filter((rel) => dansLaMesure(rel, ignores, new Set(), motifsDeclares))
+    ? [...listerImage(depot, INDEX), ...listerImage(depot, TRAVAIL)].filter((rel) => dansLaMesure(rel, ignores, new Set(), motifsDeclares))
     : listerArbre(racine, { filtre: (rel) => dansLaMesure(rel, ignores, new Set(), motifsDeclares), descendre: (rel) => dansLaMesure(rel, ignores, new Set(), motifsDeclares), porte: porteDeTousLesProjets }))
   const selection = options.selection ?? options.generateurs
   for (const g of selection) {
@@ -445,12 +448,12 @@ export function preuveValide(racine, options, preuve = chargerPreuve(racine)) {
 }
 
 function teteDeLArbre(racine) {
-  const depot = gitPorte.depotDe(racine)
+  const depot = depotDe(racine)
   const administration = gitDirDe(racine)
-  const racineGit = gitPorte.racineDe(depot)
-  const fichier = gitPorte.cheminGit(depot, 'HEAD')
+  const racineGit = racineDe(depot)
+  const fichier = cheminGit(depot, 'HEAD')
   const chemin = fichier && canoniser(path.resolve(racine, fichier))
-  const sha = gitPorte.shaDe(depot, 'HEAD')
+  const sha = shaDe(depot, 'HEAD')
   if (!administration || !racineGit || canoniser(racineGit) !== canoniser(racine)
     || chemin !== canoniser(path.join(administration, 'HEAD')) || !sha) throw new Error(`HEAD indisponible pour ${racine}`)
   return { chemin, sha }

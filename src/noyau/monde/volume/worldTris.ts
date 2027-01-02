@@ -76,10 +76,8 @@ export interface CentreCarte {
 /** En deçà de cette composante verticale, une normale est tenue pour horizontale. */
 const NORMALE_HORIZONTALE = 1e-6;
 
-/** LOI D'ORIENTATION d'un polygone monde — UNIQUE définition du DEHORS, servie à la CUISSON
- *  (`sceneMeshes.ts:bakeWorldGeometry`, qui en tire le sens de parcours des triangles et la famille
- *  d'ombrage) comme à l'INSTRUMENT DE QC (`scripts/qc/lib/plancheVolumique.ts`, qui en tire son
- *  cull et sa teinte). Deux régimes, selon ce que la face DÉCLARE (`Face.oriented`) :
+/** LOI D'ORIENTATION d'un polygone monde — UNIQUE définition du DEHORS, dont l'hôte tire le sens de
+ *  parcours des triangles et la famille d'ombrage. Deux régimes, selon ce que la face DÉCLARE (`Face.oriented`) :
  *   - `oriented` : le sens de parcours PORTE déjà le dehors du volume (coquilles closes du décor
  *     volumique `noyau/monde/volume/propVolumes.ts`, boîtes de mur, couronne d'un parcours, paroi d'une case
  *     tournée vers sa voisine plus basse et contremarche tournée vers sa marche basse, `./floors`, `./pente`) —
@@ -245,8 +243,7 @@ function planeKey(poly: WorldPoly): string | null {
  *
  *  Le rang se cherche par BALAYAGE SPATIAL au sein de chaque plan (`ranksInPlane`), jamais contre tous
  *  les précédents : le plan du sol de l'arène porte 2 384 quads à lui seul (50×40), soit 2,8 millions de
- *  tests de boîtes pour une poignée de recouvrements réels — 475 ms des 532 ms de `bakeWorldGeometry`
- *  mesurés au banc (#1397). Le prédicat de recouvrement, lui, est INCHANGÉ : la grille ne fait que
+ *  tests de boîtes pour une poignée de recouvrements réels (#1397). Le prédicat de recouvrement, lui, est INCHANGÉ : la grille ne fait que
  *  proposer un SUR-ENSEMBLE de candidats, que `boxesOverlap` tranche comme avant. */
 export function coplanarRanks(polys: readonly WorldPoly[]): number[] {
   const ranks = new Array<number>(polys.length).fill(0);

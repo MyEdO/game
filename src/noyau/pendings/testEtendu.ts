@@ -2,10 +2,10 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Difficulty } from '../../engine/types';
 import type { PlayerText } from '../../i18n/playerText';
-import type { LigneMontee } from '../rollSeam';
+import type { LigneMontee } from '../jetMonte';
 import type { IssueDeTestEtendu } from '../tablesPosees';
 import type { Suite } from './cloture';
-import type { CascadeStepMeta } from './etape';
+import type { CascadeStepMeta } from './metaDEtape';
 
 /** Un aidant d'un Test Étendu et la ligne de son propre Test. CRB 076 l.115 */
 export type AidantDuTestEtendu = { id: string; difficulty: Difficulty } & LigneMontee;
@@ -13,8 +13,8 @@ export type AidantDuTestEtendu = { id: string; difficulty: Difficulty } & LigneM
  *  EDO 80 l.11-17 */
 export interface PorteAEnfoncer {
   /** Son Bonus d'Endurance, et les Blessures qui lui restent. */
-  doorBE: number;
-  doorB: number;
+  BE: number;
+  B: number;
   /** Les Rounds qui restent pour la frapper, celui-ci compris ; absent : jusqu'à ce qu'elle cède. NDS 06 l.133 */
   rounds?: number;
   /** Drapeau de scène posé quand elle cède. */

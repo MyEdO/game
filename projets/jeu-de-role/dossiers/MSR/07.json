@@ -1,0 +1,5070 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "7ed730f8140d092cba0d65ee6f51273a2e6f5a91"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Il est important d'avoir une idée précise des mouvements des gardes ; la meilleure stratégie est d'envoyer les aventuriers en éclaireurs par l'entrée secrète puis de faire entrer les hors-la-loi.",
+      "ref": [
+        "MSR 59 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Après la reconnaissance, les aventuriers doivent retourner au camp des hors-la-loi pour planifier l'attaque.",
+      "ref": [
+        "MSR 59 l.7"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Sigrid ne met pas ses compagnons en danger sans raison et craint d'être coincée dans la haute lice : les hors-la-loi s'arrêtent à la basse lice et à la tour de garde.",
+      "ref": [
+        "MSR 59 l.11",
+        "MSR 59 l.13",
+        "MSR 59 l.57"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "La bataille doit être décrite de façon dramatique en mettant les aventuriers en avant ; leur combat est joué en détail.",
+      "ref": [
+        "MSR 59 l.53"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Pendant la bataille, rappeler qu'une tempête va éclater ; elle doit être juste au-dessus des têtes au moment du quartier des habitations et de la tour de sorcellerie.",
+      "ref": [
+        "MSR 59 l.83"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "D'abord, les aventuriers doivent partir en reconnaissance.",
+      "ref": [
+        "MSR 60 l.5"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Brutagh ne doit pas être vu avant d'attaquer.",
+      "ref": [
+        "MSR 60 l.17",
+        "MSR 60 l.17"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "La herse empêche de repartir en bateau ; les aventuriers doivent être découragés de plonger à la porte fluviale.",
+      "ref": [
+        "MSR 60 l.128"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Ludwig est le PNJ idéal pour montrer que les mutants sont souvent des victimes avant d'être des monstres.",
+      "ref": [
+        "MSR 66 l.47"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "Gotthard, à Middenheim, est l'un des éléments qui relient cette aventure à Le Pouvoir derrière le Trône.",
+      "ref": [
+        "MSR 66 l.49",
+        "MSR 72 l.9"
+      ]
+    },
+    {
+      "id": "imp11",
+      "texte": "La lettre de Gotthard à Margritte (Document 15), dans la bibliothèque, est une piste pour la suite de la campagne.",
+      "ref": [
+        "MSR 70 l.13"
+      ]
+    },
+    {
+      "id": "imp12",
+      "texte": "Si les aventuriers ont manqué des documents de la Tour à signaux, les leur donner avec le journal de Dagmar.",
+      "ref": [
+        "MSR 70 l.58"
+      ]
+    },
+    {
+      "id": "imp13",
+      "texte": "Le mécanisme de l'autel ne doit pas être découvert avant l'exploration du reste du château, l'escalier menant au clou de l'aventure.",
+      "ref": [
+        "MSR 67 l.44"
+      ]
+    },
+    {
+      "id": "imp14",
+      "texte": "La pièce de la malepierre est idéalement explorée en dernier.",
+      "ref": [
+        "MSR 71 l.86"
+      ]
+    },
+    {
+      "id": "imp15",
+      "texte": "Le château finit réduit à un tas de gravats quoi qu'il arrive aux aventuriers.",
+      "ref": [
+        "MSR 72 l.5",
+        "MSR 72 l.7"
+      ]
+    },
+    {
+      "id": "imp16",
+      "texte": "Les skavens doivent arriver dans la chambre de la malepierre juste avant les aventuriers, pour maximiser le côté dramatique.",
+      "ref": [
+        "MSR 71 l.88"
+      ]
+    },
+    {
+      "id": "imp17",
+      "texte": "Si les aventuriers décident de rejoindre leur bateau pendant l'écroulement, les laisser y arriver.",
+      "ref": [
+        "MSR 72 l.5"
+      ]
+    },
+    {
+      "id": "imp18",
+      "texte": "Contrainte d'accès : la haute lice ne s'escalade pas (quasiment impossible pour les hors-la-loi), et rien de ce que disent les Personnages déguisés ne convainc les gardes de les laisser traverser le pont à la porte extérieure.",
+      "ref": [
+        "MSR 58 l.9",
+        "MSR 61 l.19"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Présentation du château Wittgenstein et de ses défenses",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Description du lieu et de la garnison, aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "resume",
+        "dialogue",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 58 l.5",
+        "MSR 58 l.13"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Retour au camp et planification de l'attaque avec Sigrid",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« ils doivent retourner au camp des hors-la-loi pour planifier l'attaque »",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 59 l.7",
+        "MSR 59 l.11",
+        "MSR 59 l.13"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "L'assaut des hors-la-loi et la bataille de la basse lice",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre le présente comme la meilleure stratégie, sans le dire obligatoire.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 59 l.5",
+        "MSR 59 l.51",
+        "MSR 59 l.53"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Fin de l'attaque : les hors-la-loi tiennent les portes, contre-attaque possible de Hegel",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie ; l'issue est laissée au MJ.",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 59 l.57"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Trahison des hors-la-loi dans les tunnels",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Vous pouvez faire en sorte que les aventuriers le découvrent » (encadré pour joueurs grognards).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 59 l.61",
+        "MSR 59 l.65"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "La tempête qui monte",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« pensez à rappeler aux joueurs » : consigne d'ambiance, sans statut.",
+      "mediasCandidats": [
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 59 l.83"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Reconnaissance : l'entrée sombre et la traque de Brutagh",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« D'abord, les aventuriers doivent partir en reconnaissance. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 60 l.5",
+        "MSR 60 l.9",
+        "MSR 60 l.13"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Le squelette et les hurlements",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 60 l.32"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Les vers fouetteurs",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 60 l.36",
+        "MSR 60 l.42"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Les rats géants",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 60 l.56"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Les champignons scintillants",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 60 l.60"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Les chauves-souris géantes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 60 l.72"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Le ruisseau souterrain et la sangsue géante",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Voie d'accès possible, sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 60 l.85",
+        "MSR 60 l.87"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "La porte fluviale, le bateau confisqué et le poste de garde",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 60 l.93",
+        "MSR 60 l.128",
+        "MSR 60 l.132"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Tension dans la caverne : traces, rictus, hurlements, cliquetis",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les événements suivants peuvent être utilisés »",
+      "mediasCandidats": [
+        "interlude",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 60 l.110",
+        "MSR 60 l.118"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Les escaliers et la trappe vers les ruines",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Description de passage sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "MSR 60 l.136"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Les cages suspendues devant la porte principale",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Description sans qualification.",
+      "mediasCandidats": [
+        "interlude",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 61 l.5",
+        "MSR 61 l.7"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Pénétrer dans la basse lice : discrétion et déguisements",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Possibilités décrites (« peuvent avoir la bonne idée de se déguiser »), sans statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 61 l.11",
+        "MSR 61 l.15",
+        "MSR 61 l.19"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Se présenter à la porte : barbacane et sergent hostile",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Réaction décrite sans qualification.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 61 l.25",
+        "MSR 61 l.27",
+        "MSR 61 l.29"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Prise ou traversée des portes fortifiées (treuil de herse, mâchicoulis, chaudrons)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Description des portes sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "MSR 61 l.33",
+        "MSR 61 l.35",
+        "MSR 61 l.47",
+        "MSR 61 l.49",
+        "MSR 61 l.51",
+        "MSR 61 l.84"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "La cour et les mendiants des ruines",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Description sans qualification.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 62 l.5",
+        "MSR 62 l.13",
+        "MSR 62 l.15"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Les écuries : Hans, Otto et Dolf",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zones décrites sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 62 l.19",
+        "MSR 62 l.23"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Remise à calèches et forge",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zones décrites sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 62 l.27",
+        "MSR 62 l.31"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Le donjon : bureau, salle des gardes et armurerie",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zones décrites sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 63 l.5",
+        "MSR 63 l.11",
+        "MSR 63 l.15",
+        "MSR 63 l.35"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Les domestiques des cuisines et le mendiant-sonnette",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 63 l.39",
+        "MSR 63 l.43",
+        "MSR 63 l.45"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "La réserve aux rats verts",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 63 l.63"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "Le dortoir des gardes et la chambre de Kratz",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zones décrites sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 63 l.76",
+        "MSR 63 l.82"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "La salle de réunion et le mari de Sigrid en cage",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 63 l.88",
+        "MSR 63 l.90"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "La chambre de Doppler et l'affrontement avec le lieutenant",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone et PNJ décrits sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 63 l.94",
+        "MSR 74 l.39"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "La tour du Capitaine : les squelettes et Georg Hegel",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zones décrites sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 64 l.9",
+        "MSR 64 l.34",
+        "MSR 64 l.36"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "La tour de garde centrale et le pont",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zones décrites sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "MSR 64 l.60",
+        "MSR 64 l.64",
+        "MSR 64 l.68"
+      ]
+    },
+    {
+      "id": "b32",
+      "titre": "Entrée dans la haute lice sous le regard des corbeaux",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Description sans qualification.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 65 l.7"
+      ]
+    },
+    {
+      "id": "b33",
+      "titre": "La volière et les hommes-oiseaux",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 65 l.15",
+        "MSR 65 l.36",
+        "MSR 65 l.40"
+      ]
+    },
+    {
+      "id": "b34",
+      "titre": "Le potager et la gueule aux lianes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification (le livre dit seulement le monstre facile à éviter).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 65 l.44",
+        "MSR 65 l.52",
+        "MSR 65 l.78"
+      ]
+    },
+    {
+      "id": "b35",
+      "titre": "Le charnier et la Chose dans la fosse",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification (le livre dit seulement qu'elle peut être évitée).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 65 l.82",
+        "MSR 65 l.84",
+        "MSR 65 l.108"
+      ]
+    },
+    {
+      "id": "b36",
+      "titre": "La tour sombre : cafards et salle des portraits",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zones décrites sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 66 l.11",
+        "MSR 66 l.21",
+        "MSR 66 l.29"
+      ]
+    },
+    {
+      "id": "b37",
+      "titre": "Rencontre avec Ludwig von Wittgenstein",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Ludwig est le PNJ idéal pour montrer » : recommandation d'usage, sans statut.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 66 l.45",
+        "MSR 66 l.47",
+        "MSR 66 l.49"
+      ]
+    },
+    {
+      "id": "b38",
+      "titre": "Le temple de Slaanesh : brume, musique, fidèles et démonette",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 67 l.13",
+        "MSR 67 l.19",
+        "MSR 67 l.25",
+        "MSR 67 l.31"
+      ]
+    },
+    {
+      "id": "b39",
+      "titre": "La galerie et l'orgue du Chaos",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 67 l.52",
+        "MSR 67 l.54",
+        "MSR 67 l.56"
+      ]
+    },
+    {
+      "id": "b40",
+      "titre": "Le quartier des domestiques : serviteurs, cuisine, réserve",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zones décrites sans qualification.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 68 l.17",
+        "MSR 68 l.21",
+        "MSR 68 l.27"
+      ]
+    },
+    {
+      "id": "b41",
+      "titre": "Le patio et les ruches mutantes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 68 l.31",
+        "MSR 68 l.33"
+      ]
+    },
+    {
+      "id": "b42",
+      "titre": "Dortoir des domestiques et chambre de Slurd",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zones décrites sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 68 l.41",
+        "MSR 68 l.45"
+      ]
+    },
+    {
+      "id": "b43",
+      "titre": "La salle de banquet et l'accueil de Slurd",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 69 l.5",
+        "MSR 69 l.15",
+        "MSR 69 l.30"
+      ]
+    },
+    {
+      "id": "b44",
+      "titre": "Le balcon aux cadavres en armure",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 69 l.52",
+        "MSR 69 l.54"
+      ]
+    },
+    {
+      "id": "b45",
+      "titre": "L'atelier du taxidermiste et Kurt",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Kurt est un petit PNJ sans importance » (encadré grognards) ne dit ni obligatoire ni optionnel.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 69 l.62",
+        "MSR 69 l.64",
+        "MSR 69 l.95"
+      ]
+    },
+    {
+      "id": "b46",
+      "titre": "Salle de musique, latrines et couloir des murmures",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zones décrites sans qualification.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 69 l.83",
+        "MSR 69 l.91",
+        "MSR 69 l.101"
+      ]
+    },
+    {
+      "id": "b47",
+      "titre": "Les chambres d'amis : Ulfhednar et Crakatz",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "L'encadré dit qu'ils « n'apportent pas grand-chose à l'intrigue principale » et peuvent être remplacés, sans statut.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 69 l.105",
+        "MSR 69 l.126",
+        "MSR 69 l.148"
+      ]
+    },
+    {
+      "id": "b48",
+      "titre": "Les villageois prisonniers dans les chambres d'amis",
+      "statut": "optionnel",
+      "preuveDuStatut": "« ces chambres d'amis peuvent être transformées en prison de fortune »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 69 l.150",
+        "MSR 69 l.152"
+      ]
+    },
+    {
+      "id": "b49",
+      "titre": "La pièce aux cent carillons",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification ; les événements sont au choix.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 69 l.162",
+        "MSR 69 l.164"
+      ]
+    },
+    {
+      "id": "b50",
+      "titre": "La chambre de dame Ingrid et ses chats",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Ce qui se passe ensuite dépend entièrement des Personnages. »",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 69 l.170",
+        "MSR 69 l.172",
+        "MSR 69 l.178"
+      ]
+    },
+    {
+      "id": "b51",
+      "titre": "La chambre hantée",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 69 l.223"
+      ]
+    },
+    {
+      "id": "b52",
+      "titre": "La chambre de dame Margritte",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 69 l.239",
+        "MSR 69 l.241",
+        "MSR 69 l.245"
+      ]
+    },
+    {
+      "id": "b53",
+      "titre": "Salle des lentilles et bibliothèque (grimoires, journal, lettre)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "La lettre est « une piste pour la prochaine partie de la campagne », sans statut pour la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 70 l.9",
+        "MSR 70 l.13",
+        "MSR 70 l.58"
+      ]
+    },
+    {
+      "id": "b54",
+      "titre": "Le laboratoire : l'étincelle de vie et l'affrontement avec Margritte et son monstre",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le moment est fixé à l'arrivée des aventuriers, sans statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 70 l.66",
+        "MSR 70 l.74",
+        "MSR 70 l.76",
+        "MSR 70 l.99"
+      ]
+    },
+    {
+      "id": "b55",
+      "titre": "Les oubliettes : cave à vin et Slagdarg",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zones décrites sans qualification.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 71 l.9",
+        "MSR 71 l.13",
+        "MSR 71 l.17"
+      ]
+    },
+    {
+      "id": "b56",
+      "titre": "La salle de torture et Fritz Carhingar",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zone décrite sans qualification.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 71 l.32",
+        "MSR 71 l.38",
+        "MSR 71 l.54"
+      ]
+    },
+    {
+      "id": "b57",
+      "titre": "Porte du charnier et cellules (captifs, passage secret)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Zones décrites sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 71 l.58",
+        "MSR 71 l.62",
+        "MSR 71 l.64"
+      ]
+    },
+    {
+      "id": "b58",
+      "titre": "La pièce de la malepierre, les skavens et le gaz",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Idéalement, les aventuriers exploreront cette salle en dernier » : ordre souhaité, sans statut.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 71 l.86",
+        "MSR 71 l.88",
+        "MSR 71 l.104",
+        "MSR 71 l.115"
+      ]
+    },
+    {
+      "id": "b59",
+      "titre": "L'écroulement du château et la fuite",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Quoi qu'il arrive aux aventuriers, le château sera réduit à un tas de gravats » : le livre rend l'écroulement inévitable ; seule la forme de la fuite varie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "MSR 72 l.5",
+        "MSR 72 l.7"
+      ]
+    },
+    {
+      "id": "b60",
+      "titre": "Conclusion et récompenses",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Liste de récompenses, aucun passage ne qualifie.",
+      "mediasCandidats": [
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 73 l.7",
+        "MSR 73 l.18"
+      ]
+    },
+    {
+      "id": "b61",
+      "titre": "L'escalier secret sous l'autel du temple, vers la pièce de la malepierre",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre en retarde la découverte (« ils ne découvriront pas ce mécanisme avant d'avoir exploré le reste du château ») sans dire la scène obligatoire ni optionnelle ; le passage des cachots mène à la même pièce.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 67 l.44",
+        "MSR 67 l.46",
+        "MSR 71 l.86"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Présence des survivants de la patrouille et morts antérieurs à ajouter ou retirer du tableau des positions des gardes.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 58 l.33"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Bonus de DR accordé à une stratégie ingénieuse pour convaincre Sigrid.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 59 l.13"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Changer librement l'issue des combats qui n'impliquent pas les joueurs, selon leur difficulté.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 59 l.53"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "L'issue du combat entre les squelettes de Hegel et les hors-la-loi.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 59 l.57"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Encadré : punir les joueurs trop sûrs d'eux de plusieurs façons.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 59 l.59",
+        "MSR 59 l.61"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Les hors-la-loi trahissent (mutations, alliance skaven du Croc Jaune) ou non.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 59 l.65"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Brutagh avec Infravision et maîtrise de la discrétion et du tir ; monstres de remplacement (jabberslythe, basilic).",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 59 l.71",
+        "MSR 59 l.73"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Traits supplémentaires pour les rats et chauves-souris, spores pour les champignons, araignées à la place de la sangsue.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 59 l.75",
+        "MSR 59 l.77",
+        "MSR 59 l.79"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Événements d'ambiance de la caverne à utiliser ou non.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 60 l.110"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Profil de garde normal pour Hans si nécessaire.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 62 l.19"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Contenu des pièces à choisir ou tirer au dé selon le bon sens.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 61 l.57"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Encadré : squelettes à capacités renforcées (anciens gardes conscients ou Traits supplémentaires).",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 63 l.100",
+        "MSR 63 l.102",
+        "MSR 63 l.106"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Encadré : la Chose du potager reçoit des jambes et patrouille la haute lice.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 65 l.78"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Encadré : la Chose du charnier envahit toute la haute lice, planche étroite, tentacules.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 65 l.108"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Encadré : Ludwig laissé tel quel, ou révélé homme-araignée qui attaque.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 66 l.35",
+        "MSR 66 l.39"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Le moment où le mécanisme de l'autel peut être découvert.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 67 l.44",
+        "MSR 67 l.46"
+      ]
+    },
+    {
+      "id": "mj17",
+      "texte": "Encadré : le miel mutant a d'autres effets, parfois positifs, parfois non.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 68 l.37"
+      ]
+    },
+    {
+      "id": "mj18",
+      "texte": "Encadré : les spécimens empaillés de Kurt prennent vie, avec des Traits choisis par le MJ.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 69 l.95",
+        "MSR 69 l.97",
+        "MSR 69 l.99"
+      ]
+    },
+    {
+      "id": "mj19",
+      "texte": "Encadré : les chambres d'amis deviennent une prison de villageois à la place d'Ulfhednar et Crakatz.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 69 l.148",
+        "MSR 69 l.150"
+      ]
+    },
+    {
+      "id": "mj20",
+      "texte": "Événements des horloges à choisir ou inventer.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 69 l.162"
+      ]
+    },
+    {
+      "id": "mj21",
+      "texte": "Mutations des chats à la discrétion du MJ ; détails des mutations des cadavres à improviser.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 69 l.206",
+        "MSR 69 l.213",
+        "MSR 69 l.241"
+      ]
+    },
+    {
+      "id": "mj22",
+      "texte": "Encadré : chats normaux et dame Ingrid prêtresse puissante ou morte-vivante.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 69 l.217",
+        "MSR 69 l.219"
+      ]
+    },
+    {
+      "id": "mj23",
+      "texte": "Choix des sorts et sources des grimoires.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 70 l.26"
+      ]
+    },
+    {
+      "id": "mj24",
+      "texte": "Encadré : pièges sur les livres noirs (autodafé, livre vivant, pages blanches, sorts en cavale).",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 70 l.46",
+        "MSR 70 l.48",
+        "MSR 70 l.54"
+      ]
+    },
+    {
+      "id": "mj25",
+      "texte": "Encadré : monstre amélioré (électrifié ou magnétique), remplacé par des cendres animées, ou par une machine à éclairs.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 70 l.125",
+        "MSR 70 l.135",
+        "MSR 70 l.144"
+      ]
+    },
+    {
+      "id": "mj26",
+      "texte": "Encadré : Fritz cache sa vraie nature de psychopathe et attaque.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 71 l.68",
+        "MSR 71 l.72"
+      ]
+    },
+    {
+      "id": "mj27",
+      "texte": "Ne pas faire trouver le passage secret de la cellule si ce n'est pas le moment.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 71 l.64"
+      ]
+    },
+    {
+      "id": "mj28",
+      "texte": "Encadré : réponse aux joueurs qui veulent voler la malepierre aux skavens ; modifications facultatives des accès aux cachots.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 71 l.119",
+        "MSR 71 l.123"
+      ]
+    },
+    {
+      "id": "mj29",
+      "texte": "Escalier bouché, interverti ou prolongé vers le donjon.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 71 l.129",
+        "MSR 71 l.131"
+      ]
+    },
+    {
+      "id": "mj30",
+      "texte": "Passage du temple relié au lieu de son choix ou au hasard.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 71 l.143"
+      ]
+    },
+    {
+      "id": "mj31",
+      "texte": "PX supplémentaires à la discrétion du MJ.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 73 l.20"
+      ]
+    },
+    {
+      "id": "mj32",
+      "texte": "Le bateau des aventuriers peut s'être fait emporter vers l'aval, loin de l'écroulement ; s'ils ne le retrouvent pas, un hors-la-loi ou un villageois peut les renseigner.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 72 l.5"
+      ]
+    },
+    {
+      "id": "mj33",
+      "texte": "Rendre l'accès à la salle de banquet plus difficile : la créature du charnier déborde et occupe toute la haute lice sur 90 cm d'épaisseur environ.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 71 l.147"
+      ]
+    },
+    {
+      "id": "mj34",
+      "texte": "Encadré : des gobelins installés dans la caverne cultivent les champignons et s'en servent de projectiles.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 59 l.77"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Traces de ventouses au sol à l'entrée de la grotte et dans les galeries, menant à la présence de Brutagh.",
+      "ref": [
+        "MSR 60 l.9",
+        "MSR 60 l.114"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Squelette aux os détachés et à la moelle aspirée.",
+      "ref": [
+        "MSR 60 l.32"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Trappe dissimulée au plafond de la pièce en haut de l'escalier des tunnels, menant à la basse lice.",
+      "ref": [
+        "MSR 60 l.136"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Les mendiants s'animent à la mention de la haute lice ou de dame Margritte et parlent de la maison de la dame du Salut.",
+      "ref": [
+        "MSR 62 l.13"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Les domestiques avertissent de ne pas ouvrir la réserve aux rats verts et renseignent sur le donjon.",
+      "ref": [
+        "MSR 63 l.41",
+        "MSR 63 l.43"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Le mendiant enchaîné à un câble qui monte vers la chambre de Doppler.",
+      "ref": [
+        "MSR 63 l.45",
+        "MSR 63 l.94"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Barbe compressée de la tête d'homme-bête chez Kratz, cachant une potion.",
+      "ref": [
+        "MSR 63 l.82"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Traces de pas dans la poussière de la tour du Capitaine menant à l'escalier.",
+      "ref": [
+        "MSR 64 l.22"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Les hommes-oiseaux donnent des informations sur la configuration du château et ses occupants.",
+      "ref": [
+        "MSR 65 l.40"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Portraits de la famille, dont Ludwig avec sa veste gonflée et ses dents noires.",
+      "ref": [
+        "MSR 66 l.29"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Ludwig raconte la malédiction familiale, Dagmar et l'étoile filante, et parle de Gotthard.",
+      "ref": [
+        "MSR 66 l.49",
+        "MSR 66 l.57"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Symbole de Slaanesh sur les robes, autel à l'effigie de Sigmar abîmée et statue de Slaanesh.",
+      "ref": [
+        "MSR 67 l.17",
+        "MSR 67 l.21",
+        "MSR 67 l.23"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Protubérance au centre du bas-relief à l'arrière de l'autel, commandant l'escalier secret.",
+      "ref": [
+        "MSR 67 l.46"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Les portraits du banquet dégénèrent à partir du retour de Dagmar avec la malepierre.",
+      "ref": [
+        "MSR 69 l.28"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Clé du garde-manger des hommes-oiseaux et médaillon à la mèche de Gotthard dans la boîte à bijoux d'Ingrid.",
+      "ref": [
+        "MSR 69 l.202"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Journal de Dagmar : expédition dans les Collines Stériles et projet d'utiliser la malepierre.",
+      "ref": [
+        "MSR 70 l.13",
+        "MSR 70 l.58"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "Lettre de Gotthard à Margritte (Document 15).",
+      "ref": [
+        "MSR 70 l.13"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Bloc déplaçable de la cellule et gravures « Vers l'ermitage d'Hermann ».",
+      "ref": [
+        "MSR 71 l.64"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "Gants épais et équipement ayant servi à réduire la pierre en poudre, boîte de plomb vide.",
+      "ref": [
+        "MSR 71 l.96"
+      ]
+    },
+    {
+      "id": "ind20",
+      "texte": "Empreinte géante de rat dans le tunnel creusé sous la chambre de la malepierre.",
+      "ref": [
+        "MSR 71 l.100"
+      ]
+    },
+    {
+      "id": "ind21",
+      "texte": "Le « spécimen » à quatre bras derrière la porte de l'atelier a les traits de la famille Wittgenstein ; le regarder de près ou le toucher révèle qu'il est vivant.",
+      "ref": [
+        "MSR 69 l.62",
+        "MSR 69 l.64"
+      ]
+    },
+    {
+      "id": "ind22",
+      "texte": "Musique de clavecin venant des étages de la tour sombre, puis belle voix masculine : quelqu'un de cultivé y vit.",
+      "ref": [
+        "MSR 66 l.23",
+        "MSR 66 l.31"
+      ]
+    },
+    {
+      "id": "ind23",
+      "texte": "Cadavre d'un villageois pendu parmi les carcasses de la réserve des domestiques.",
+      "ref": [
+        "MSR 68 l.27"
+      ]
+    },
+    {
+      "id": "ind24",
+      "texte": "Plaies sur le cou de Doppler, qui gâchent l'effet de son masque de beau jeune homme.",
+      "ref": [
+        "MSR 74 l.39"
+      ]
+    },
+    {
+      "id": "ind25",
+      "texte": "Air de famille entre beaucoup de domestiques et les Wittgenstein.",
+      "ref": [
+        "MSR 68 l.5"
+      ]
+    },
+    {
+      "id": "ind26",
+      "texte": "Têtes humaines empaillées parmi les trophées d'Ingrid, avec leurs plaques datées (paysan, patrouilleur routier, percepteur impérial).",
+      "ref": [
+        "MSR 69 l.200"
+      ]
+    },
+    {
+      "id": "ind27",
+      "texte": "Couinements venant du tunnel de la chambre de la malepierre, qui cessent dès qu'on s'y engage.",
+      "ref": [
+        "MSR 71 l.98"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "La famille ignore le tunnel rempli d'eau qui relie le fleuve aux cavernes sous la basse lice.",
+      "ref": [
+        "MSR 58 l.11",
+        "MSR 60 l.91"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Le capitaine Hegel est mort et réanimé en squelette par dame Margritte, qui ne fait pas totalement confiance à Doppler.",
+      "ref": [
+        "MSR 58 l.17",
+        "MSR 64 l.42"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Les hors-la-loi ne sont peut-être pas ce qu'ils semblent être.",
+      "ref": [
+        "MSR 59 l.65"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Brutagh est un ancien bûcheron rendu fou par la malepierre.",
+      "ref": [
+        "MSR 60 l.13",
+        "MSR 60 l.17"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Les mendiants partis dans la haute lice ont tous connu une fin épouvantable ; Margritte en a fait ses cobayes.",
+      "ref": [
+        "MSR 62 l.11",
+        "MSR 62 l.13"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "L'occupant de la cage cachée de la salle de réunion est le mari de Sigrid, torturé par Doppler.",
+      "ref": [
+        "MSR 63 l.90"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "La fosse servait de ménagerie ; Margritte y jette ses expériences ratées, amalgamées en une seule entité.",
+      "ref": [
+        "MSR 65 l.82",
+        "MSR 65 l.102"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Ludwig, mari d'Ingrid et chef de famille, est devenu un cafard à taille humaine.",
+      "ref": [
+        "MSR 66 l.5",
+        "MSR 66 l.43",
+        "MSR 66 l.55"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "La chapelle de Sigmar a été profanée et consacrée à Slaanesh.",
+      "ref": [
+        "MSR 67 l.21"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Un escalier sous l'autel mène à la pièce de la malepierre.",
+      "ref": [
+        "MSR 67 l.44"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Des liens de sang unissent depuis longtemps les Wittgenstein et leurs serviteurs.",
+      "ref": [
+        "MSR 68 l.5"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "Kurt, le frère de Margritte, est fou et empaille des cadavres, dont une domestique.",
+      "ref": [
+        "MSR 69 l.58",
+        "MSR 69 l.62",
+        "MSR 69 l.68"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Ulfhednar, fidèle de Tzeentch, veut faire du château une base pour les armées du Chaos.",
+      "ref": [
+        "MSR 69 l.111"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Dame Ingrid ne montre aucune mutation mais son âme est atteinte par la souillure du Chaos.",
+      "ref": [
+        "MSR 69 l.182"
+      ]
+    },
+    {
+      "id": "sec15",
+      "texte": "Margritte, arrière-arrière-petite-fille de Dagmar, fabrique un mort-vivant idéal et se sert du médecin Rousseaux pour étudier les effets de la poudre de malepierre sur les êtres vivants.",
+      "ref": [
+        "MSR 70 l.97",
+        "MSR 70 l.99"
+      ]
+    },
+    {
+      "id": "sec16",
+      "texte": "Fritz Carhingar, médecin du village, est prisonnier depuis son échec à soigner Ludwig.",
+      "ref": [
+        "MSR 71 l.32",
+        "MSR 71 l.38"
+      ]
+    },
+    {
+      "id": "sec17",
+      "texte": "Dagmar a entreposé sa météorite de malepierre dans une pièce des oubliettes.",
+      "ref": [
+        "MSR 71 l.86"
+      ]
+    },
+    {
+      "id": "sec18",
+      "texte": "Les skavens du clan Eshin suivaient les aventuriers depuis les Collines Stériles ; les technomages Skryre ont creusé jusqu'à la malepierre.",
+      "ref": [
+        "MSR 71 l.88"
+      ]
+    },
+    {
+      "id": "sec19",
+      "texte": "Les technomages détruisent le château pour s'échapper sans être repérés.",
+      "ref": [
+        "MSR 72 l.5"
+      ]
+    },
+    {
+      "id": "sec20",
+      "texte": "Gotthard vit à Middenheim, où se trouve aussi le quartier général de la Main Pourpre.",
+      "ref": [
+        "MSR 72 l.9"
+      ]
+    },
+    {
+      "id": "sec21",
+      "texte": "Doppler cache son visage en putréfaction sous un masque et peut tourner tête et bras pour faire le mort.",
+      "ref": [
+        "MSR 74 l.39",
+        "MSR 74 l.57"
+      ]
+    },
+    {
+      "id": "sec22",
+      "texte": "Un bloc de pierre de la cellule c cache un passage secret, jadis utilisé par Hermann, cousin de Dagmar ; aucun résident du château ne le sait et il mène à la pièce de la malepierre.",
+      "ref": [
+        "MSR 71 l.64",
+        "MSR 71 l.86"
+      ]
+    },
+    {
+      "id": "sec23",
+      "texte": "Les recherches de Margritte en nécromancie la rendent cadavérique ; elle masque son état par du maquillage et s'entoure de cadavres.",
+      "ref": [
+        "MSR 69 l.239",
+        "MSR 69 l.241",
+        "MSR 70 l.80"
+      ]
+    },
+    {
+      "id": "sec24",
+      "texte": "Les quatre armures du balcon abritent des cadavres embaumés.",
+      "ref": [
+        "MSR 69 l.52"
+      ]
+    },
+    {
+      "id": "sec25",
+      "texte": "Les vins précieux de la cave ont tourné au vinaigre par la proximité de la malepierre ; on ne s'en aperçoit qu'en ouvrant les bouteilles.",
+      "ref": [
+        "MSR 71 l.9"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Les gardes donnent l'alarme et les autres les rejoignent sous Doppler ou un sergent.",
+      "condition": "Dès qu'ils se font attaquer ; sans sergent ni officier, pas de renfort.",
+      "ref": [
+        "MSR 58 l.23"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Les gardes se replient de porte en porte puis fuient.",
+      "condition": "Si la porte principale puis la porte intérieure tombent ; ils ne continuent que si Doppler ou un sergent les motive.",
+      "ref": [
+        "MSR 58 l.25",
+        "MSR 58 l.25"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Les gardes du donjon se rassemblent dans la lice et vont vers la porte principale.",
+      "condition": "20 Rounds après une alarme.",
+      "ref": [
+        "MSR 58 l.27"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Les gardes se replient dans le donjon en attendant que Doppler jauge la situation.",
+      "condition": "Si les assaillants arrivent directement par la lice.",
+      "ref": [
+        "MSR 58 l.27"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Les hors-la-loi vacillent, fuient ou se mettent à couvert.",
+      "condition": "Si le groupe perd 25 % de son effectif et que le Test échoue.",
+      "ref": [
+        "MSR 59 l.51"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Hegel et ses squelettes attaquent les hors-la-loi par surprise, puis mènent les restants protéger dame Margritte.",
+      "condition": "Si la zone n'a pas été complètement fouillée, en l'absence des aventuriers ; repli vers la haute lice si les squelettes l'emportent.",
+      "ref": [
+        "MSR 59 l.57"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "La tempête se lève, éclate puis se centre sur le château.",
+      "condition": "Au lancement de l'assaut, pluie à la fin des combats, juste au-dessus des têtes à l'entrée des quartiers d'habitations.",
+      "ref": [
+        "MSR 59 l.83"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Brutagh suit et tourmente les aventuriers, les pousse vers le danger et efface leurs marques.",
+      "condition": "Quand ils entrent sur son territoire ; il n'attaque pas immédiatement.",
+      "ref": [
+        "MSR 60 l.13"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Un hurlement retentit et des bruits semblent encercler le groupe.",
+      "condition": "Alors qu'ils observent le squelette.",
+      "ref": [
+        "MSR 60 l.32"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "La sangsue géante attaque depuis le plafond.",
+      "condition": "Le premier à remonter respirer après la deuxième section sous-marine.",
+      "ref": [
+        "MSR 60 l.87"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Les gardes à la porte fluviale interpellent les inconnus.",
+      "condition": "Tout inconnu déboulant par les escaliers.",
+      "ref": [
+        "MSR 60 l.93"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Le premier garde interpelle les intrus puis l'alarme est donnée.",
+      "condition": "Repérés (65 % le jour) et s'ils ne se rendent pas ou ne le font pas taire dans les 2 Rounds.",
+      "ref": [
+        "MSR 61 l.11"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Le sergent ordonne de partir et les gardes tirent à l'arbalète.",
+      "condition": "Au bout d'un court moment, si les visiteurs ne partent pas.",
+      "ref": [
+        "MSR 61 l.29"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Dame Margritte a jeté une pomme de terre à un mendiant qui guette sa déclaration ; il hurle et préfère se jeter des remparts.",
+      "condition": "Si on essaie de la lui prendre.",
+      "ref": [
+        "MSR 62 l.15"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Le câble est tiré d'un coup sec et étrangle le mendiant : Doppler sonne ses domestiques.",
+      "condition": "Pendant que les aventuriers sont dans la cuisine.",
+      "ref": [
+        "MSR 63 l.45"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Des gardes de la basse lice remplacent ceux de la tour, qui vont défendre la porte intérieure.",
+      "condition": "En cas d'assaut sur la porte extérieure, s'il reste assez de gardes.",
+      "ref": [
+        "MSR 64 l.60"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Hegel ordonne aux intrus de partir puis se lève.",
+      "condition": "Après avoir attendu une réponse ; il se lève s'ils ne répondent pas ou avancent pour attaquer.",
+      "ref": [
+        "MSR 64 l.36"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Dame Margritte, avertie, change de comportement.",
+      "condition": "Si Doppler ou un garde l'a prévenue.",
+      "ref": [
+        "MSR 65 l.5"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Un homme-oiseau saute et donne des coups de bec.",
+      "condition": "Dès qu'ils comprennent qu'on n'a rien à leur donner à manger.",
+      "ref": [
+        "MSR 65 l.17"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "La porte du potager s'ouvre d'elle-même.",
+      "condition": "Si quiconque s'approche de la porte.",
+      "ref": [
+        "MSR 65 l.44"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Ludwig descend accueillir les visiteurs.",
+      "condition": "S'ils décident de partir plutôt que de monter.",
+      "ref": [
+        "MSR 66 l.31"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "La démonette surgit par-dessus la statue.",
+      "condition": "Dès que quelqu'un pose un pied sur l'estrade.",
+      "ref": [
+        "MSR 67 l.25"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "La démonette disparaît dans un nuage de fumée.",
+      "condition": "S'il ne lui reste que 5 Points de Blessure ou moins.",
+      "ref": [
+        "MSR 67 l.31"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "Slurd accueille les visiteurs, promet des chambres, puis les y mène.",
+      "condition": "Au coup de heurtoir ou quand il les entend entrer ; il les conduit une fois convaincu qu'ils ont mangé et bu tout leur soûl.",
+      "ref": [
+        "MSR 69 l.5",
+        "MSR 69 l.15",
+        "MSR 69 l.24"
+      ]
+    },
+    {
+      "id": "d25",
+      "evenement": "Le couloir chuchote et commente les aventuriers.",
+      "condition": "Quand ils montent la dernière marche, puis tant qu'ils restent dans le couloir.",
+      "ref": [
+        "MSR 69 l.91",
+        "MSR 69 l.101"
+      ]
+    },
+    {
+      "id": "d26",
+      "evenement": "Ulfhednar tente de tuer les aventuriers après s'être allié à eux.",
+      "condition": "S'il arrive à renverser les défenses du château avec leur aide.",
+      "ref": [
+        "MSR 69 l.105"
+      ]
+    },
+    {
+      "id": "d27",
+      "evenement": "Crakatz se réveille et charge.",
+      "condition": "Au deuxième Round après leur entrée.",
+      "ref": [
+        "MSR 69 l.126",
+        "MSR 69 l.130"
+      ]
+    },
+    {
+      "id": "d28",
+      "evenement": "Les villageois sauvés font acclamer les héros puis le village soupçonne que Margritte n'est pas morte.",
+      "condition": "Si les aventuriers les sauvent, au bout d'un certain temps.",
+      "ref": [
+        "MSR 69 l.152"
+      ]
+    },
+    {
+      "id": "d29",
+      "evenement": "Le coucou géant attaque.",
+      "condition": "Ensuite toutes les heures.",
+      "ref": [
+        "MSR 69 l.165"
+      ]
+    },
+    {
+      "id": "d30",
+      "evenement": "Les chats deviennent agressifs.",
+      "condition": "S'ils ne sont pas immédiatement nourris.",
+      "ref": [
+        "MSR 69 l.170"
+      ]
+    },
+    {
+      "id": "d31",
+      "evenement": "Le fantôme lance des objets.",
+      "condition": "Sur quiconque entre, jusqu'à fuite, neutralisation ou manque d'objets.",
+      "ref": [
+        "MSR 69 l.223"
+      ]
+    },
+    {
+      "id": "d32",
+      "evenement": "La foudre frappe le cerf-volant alors que Margritte manœuvre la plateforme.",
+      "condition": "À l'arrivée des aventuriers dans le laboratoire, avant qu'ils puissent agir.",
+      "ref": [
+        "MSR 70 l.66",
+        "MSR 70 l.68"
+      ]
+    },
+    {
+      "id": "d33",
+      "evenement": "Margritte descend la table et ordonne au monstre de tuer les aventuriers.",
+      "condition": "Au bout de 3 Rounds de manivelle.",
+      "ref": [
+        "MSR 70 l.74"
+      ]
+    },
+    {
+      "id": "d34",
+      "evenement": "Slagdarg tente d'empêcher les entourloupes.",
+      "condition": "S'il sent qu'on libère des prisonniers.",
+      "ref": [
+        "MSR 71 l.17"
+      ]
+    },
+    {
+      "id": "d35",
+      "evenement": "Les skavens arrivent dans la chambre et emportent la malepierre.",
+      "condition": "Juste avant les aventuriers.",
+      "ref": [
+        "MSR 71 l.88",
+        "MSR 71 l.96"
+      ]
+    },
+    {
+      "id": "d36",
+      "evenement": "Un fracas retentit puis un nuage de gaz empoisonné avance de 2 m par Round.",
+      "condition": "Quand les skavens fuient ou après 5 Rounds de combat ; le nuage arrive un Round plus tard.",
+      "ref": [
+        "MSR 71 l.115"
+      ]
+    },
+    {
+      "id": "d37",
+      "evenement": "Le château tremble et s'écroule.",
+      "condition": "Alors que le gaz empoisonné se répand.",
+      "ref": [
+        "MSR 72 l.5"
+      ]
+    },
+    {
+      "id": "d38",
+      "evenement": "Le monstre brise ses chaînes, reste désorienté 3 Rounds, puis saute de la table et attaque la personne la plus proche, Margritte comprise ; sans personne à moins de 2 mètres, il erre dans le château puis sort en pleine campagne.",
+      "condition": "Si dame Margritte est attaquée avant que la table ne touche le sol.",
+      "ref": [
+        "MSR 70 l.76"
+      ]
+    },
+    {
+      "id": "d39",
+      "evenement": "Deux gardes sortent dans la barbacane et sur les remparts, tirent sur les assaillants, puis se retirent dans la pièce b.",
+      "condition": "En cas d'attaque sur la porte principale ; repli si l'attaque est trop importante pour être repoussée à deux.",
+      "ref": [
+        "MSR 61 l.25"
+      ]
+    },
+    {
+      "id": "d40",
+      "evenement": "Les vers fouetteurs jaillissent et arrachent un morceau de chair.",
+      "condition": "Quand le déclencheur détecte du mouvement dans un rayon de 5 mètres ; plus d'attaque pendant 4 heures une fois nourris.",
+      "ref": [
+        "MSR 60 l.42"
+      ]
+    },
+    {
+      "id": "d41",
+      "evenement": "Les rats géants se précipitent sur les aventuriers.",
+      "condition": "Dès qu'ils arrivent à 3 mètres de leur antre.",
+      "ref": [
+        "MSR 60 l.56"
+      ]
+    },
+    {
+      "id": "d42",
+      "evenement": "Les rats verts de la réserve se ruent dehors et attaquent tout le monde sur leur passage.",
+      "condition": "Si quelqu'un ouvre la porte sans tenir de torche, si la torche est posée ou si son porteur avance trop loin dans la réserve.",
+      "ref": [
+        "MSR 63 l.63"
+      ]
+    },
+    {
+      "id": "d43",
+      "evenement": "Otto ouvre les portes de l'écurie et lâche 1d10+4 chevaux sur les aventuriers.",
+      "condition": "S'il est attaqué.",
+      "ref": [
+        "MSR 62 l.23"
+      ]
+    },
+    {
+      "id": "d44",
+      "evenement": "Des tentacules sortent de quatre tuyaux de l'orgue et aspirent leurs victimes.",
+      "condition": "Pendant que l'orgue est attaqué ; un Personnage à 0 Point de Blessure est aspiré en 2 Rounds et perdu à la fin du quatrième.",
+      "ref": [
+        "MSR 67 l.54",
+        "MSR 67 l.56",
+        "MSR 67 l.58"
+      ]
+    },
+    {
+      "id": "d45",
+      "evenement": "Boris surgit de derrière la cheminée pour prendre les aventuriers par surprise.",
+      "condition": "Si une bagarre éclate dans la cuisine.",
+      "ref": [
+        "MSR 68 l.23"
+      ]
+    },
+    {
+      "id": "d46",
+      "evenement": "Kurt attaque sauvagement, sans poursuivre hors de l'atelier.",
+      "condition": "Si quelqu'un tripote l'un de ses « amis », jusqu'à ce que le groupe quitte l'atelier.",
+      "ref": [
+        "MSR 69 l.64"
+      ]
+    },
+    {
+      "id": "d47",
+      "evenement": "Dame Ingrid hurle et ses chats mutants fondent sur les aventuriers.",
+      "condition": "Si on l'offense ou si on l'attaque.",
+      "ref": [
+        "MSR 69 l.178"
+      ]
+    },
+    {
+      "id": "d48",
+      "evenement": "La Chose de la fosse s'écroule sur elle-même et prend au piège ceux qui s'attardent.",
+      "condition": "Une fois réduite à 0 Point de Blessure, pour ceux qui restent en bas plus de 3 Rounds.",
+      "ref": [
+        "MSR 65 l.98"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Sigrid",
+      "role": "Cheffe des hors-la-loi, ancienne prêtresse de Rhya ; planifie l'attaque et peut accompagner le groupe (seule ou avec deux hommes au plus).",
+      "motivation": "Ne met pas ses compagnons en danger sans raison, craint d'être coincée dans la haute lice ; préfère escalader les remparts, peut être persuadée de passer par les cavernes.",
+      "ref": [
+        "MSR 55 l.45",
+        "MSR 59 l.7",
+        "MSR 59 l.11",
+        "MSR 59 l.13",
+        "MSR 59 l.57"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Hors-la-loi de Sigrid",
+      "role": "Alliés de l'assaut : deux groupes, l'un sur la porte principale, l'autre sur la porte extérieure.",
+      "motivation": "Tiennent leurs positions sans aller plus loin ; peur d'être capturés, se battent à mort plutôt que de se rendre. Encadré optionnel : ils peuvent trahir (mutants, alliés des skavens).",
+      "ref": [
+        "MSR 59 l.11",
+        "MSR 59 l.51",
+        "MSR 59 l.65",
+        "MSR 55 l.23"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Mari de Sigrid",
+      "role": "Prisonnier en cage dans une alcôve de la salle de réunion (zone 21).",
+      "motivation": "Le livre n'en donne pas : homme d'âge mûr torturé par Doppler, langue arrachée et bras cassés.",
+      "ref": [
+        "MSR 63 l.90"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Shif Doppler, lieutenant de la garde",
+      "role": "Commande la garde ; chambre en zone 22 ; porte la clef de la cage.",
+      "motivation": "Cruel, vaniteux, prend plaisir à la torture ; priorités en cas d'assaut : empêcher d'ouvrir la porte et d'atteindre la haute lice ; surpris seul, se rend mais tente de piéger et ment sur les gardes.",
+      "ref": [
+        "MSR 58 l.17",
+        "MSR 58 l.27",
+        "MSR 63 l.90",
+        "MSR 63 l.94",
+        "MSR 74 l.39",
+        "MSR 74 l.57"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Sergent Kratz",
+      "role": "Sergent au donjon (chambre 20) ; toise les arrivants à la porte s'il a survécu à la rencontre dans les bois.",
+      "motivation": "Adore persécuter les villageois, met ses menaces à exécution, bat en retraite s'il ne peut vaincre ; ordre strict de ne laisser entrer personne.",
+      "ref": [
+        "MSR 58 l.17",
+        "MSR 61 l.27",
+        "MSR 74 l.61",
+        "MSR 55 l.123"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Sergent Klinger",
+      "role": "Sergent de la garde, posté à la porte extérieure (pièce 3f) en temps normal comme après une alarme ; au donjon à la place de Kratz si celui-ci est mort.",
+      "motivation": "Stratégie de défense classique avec Doppler ; pas de motivation propre donnée.",
+      "ref": [
+        "MSR 58 l.25",
+        "MSR 59 l.30",
+        "MSR 63 l.5"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Sergent Anderer",
+      "role": "Sergent de la garde, au donjon avec Doppler.",
+      "motivation": "Pas de motivation propre donnée ; suit la stratégie de défense de Doppler.",
+      "ref": [
+        "MSR 58 l.17",
+        "MSR 59 l.35"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Gardes du château (25)",
+      "role": "Gardent la basse lice, la tour de garde et la porte fluviale ; corps en putréfaction sous l'armure.",
+      "motivation": "Peu vigilants ; battent en retraite en infériorité ; fuient si la porte intérieure tombe sauf si un officier les motive.",
+      "ref": [
+        "MSR 58 l.13",
+        "MSR 58 l.21",
+        "MSR 58 l.25",
+        "MSR 74 l.13"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Trois gardes de la porte fluviale",
+      "role": "Gardent la porte fluviale, poste de garde en zone 9.",
+      "motivation": "Boivent et jouent aux cartes avec les provisions du bateau confisqué ; interpellent tout inconnu venant des escaliers.",
+      "ref": [
+        "MSR 60 l.93"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Georg Hegel, ancien capitaine (squelette)",
+      "role": "Occupe la tour du Capitaine (zone 27) ; peut attaquer les hors-la-loi laissés seuls.",
+      "motivation": "Réanimé par Margritte, qui ne se fie pas à Doppler ; loyauté absolue envers elle ; chasse les intrus.",
+      "ref": [
+        "MSR 64 l.36",
+        "MSR 64 l.42",
+        "MSR 59 l.57"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Squelettes des anciens gardes (6)",
+      "role": "Gardes morts-vivants en zones 23 et 26.",
+      "motivation": "Attaquent toute personne qui n'est ni Margritte ni un garde.",
+      "ref": [
+        "MSR 64 l.9",
+        "MSR 64 l.30"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Brutagh le mutant",
+      "role": "Traqueur des galeries sous la basse lice.",
+      "motivation": "Bûcheron devenu fou par la malepierre ; tourmente et joue avec ses victimes avant d'attaquer ; moments de mélancolie sur son ancienne vie.",
+      "ref": [
+        "MSR 60 l.13",
+        "MSR 60 l.17"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Mendiants mutants de la basse lice (18)",
+      "role": "Vivent dans les ruines ; ne se battent pas.",
+      "motivation": "Démoralisés ; s'animent à la mention de la haute lice ou de Margritte, qu'ils croient lieu de salut.",
+      "ref": [
+        "MSR 58 l.13",
+        "MSR 62 l.11",
+        "MSR 62 l.13"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Mendiant à la pomme de terre (trois yeux, sans nez)",
+      "role": "Erre dans la cour.",
+      "motivation": "Croit que la pomme de terre jetée par Margritte est un gage d'amour ; préfère se jeter des remparts que la perdre.",
+      "ref": [
+        "MSR 62 l.15"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Mendiant enchaîné de la cuisine",
+      "role": "Sert de sonnette vivante à Doppler (zone 17).",
+      "motivation": "Le livre n'en donne pas : enchaîné, étranglé à chaque traction du câble.",
+      "ref": [
+        "MSR 63 l.45"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Occupant vivant de la sixième cage",
+      "role": "Condamné suspendu à la porte principale.",
+      "motivation": "Implore la clémence ; ne peut être secouru.",
+      "ref": [
+        "MSR 61 l.5",
+        "MSR 61 l.7"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Hans Shumacher, palefrenier",
+      "role": "S'occupe des chevaux de selle (zone 6).",
+      "motivation": "Attaque à la fourche quiconque approche de ses chevaux.",
+      "ref": [
+        "MSR 62 l.19",
+        "MSR 62 l.19"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Otto le cocher et Dolf le valet de pied",
+      "role": "Écurie des chevaux d'attelage (zone 7). Le livre écrit aussi « Dorf » pour Dolf.",
+      "motivation": "Ne se battent que pour se défendre ; Otto lâche les chevaux s'il est attaqué.",
+      "ref": [
+        "MSR 62 l.23"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Helga, Hans et Fritz, domestiques de cuisine du donjon",
+      "role": "Cuisine du donjon (zone 17) ; informateurs et aides possibles.",
+      "motivation": "Terrifiés, veulent avant tout fuir le château ; sortir de leur cachette demande un Test de Charme.",
+      "ref": [
+        "MSR 63 l.39",
+        "MSR 63 l.41",
+        "MSR 63 l.49"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Deux domestiques de la salle (un imbécile ; un au crâne pointu et trois yeux)",
+      "role": "Salle des domestiques (zone 41).",
+      "motivation": "Fidèles à la famille ; le second interroge les intrus et tente d'alerter ses collègues.",
+      "ref": [
+        "MSR 68 l.5",
+        "MSR 68 l.17"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Grundar, la cuisinière",
+      "role": "Cuisine des quartiers (zone 42).",
+      "motivation": "Vulgaire ; hurle des invectives pour chasser les intrus.",
+      "ref": [
+        "MSR 68 l.21"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Boris, aide-cuisinier sans nez",
+      "role": "Assiste Grundar (zone 42).",
+      "motivation": "Caché près de la cheminée, surgit pour surprendre en cas de bagarre.",
+      "ref": [
+        "MSR 68 l.21",
+        "MSR 68 l.23"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Serviteurs du dortoir (4)",
+      "role": "Se reposent en zone 45.",
+      "motivation": "Demandent aux intrus de partir ; ne se battent que pour se défendre.",
+      "ref": [
+        "MSR 68 l.41"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "Slurd, le majordome",
+      "role": "Accueille à la salle de banquet (zone 47) et conduit aux chambres d'amis.",
+      "motivation": "Sénile : répète les gestes de sa charge et traite les intrus en invités.",
+      "ref": [
+        "MSR 69 l.15",
+        "MSR 69 l.24",
+        "MSR 69 l.38"
+      ]
+    },
+    {
+      "id": "pnj25",
+      "nom": "Dame Ingrid von Wittgenstein",
+      "role": "Dirige la famille et la baronnie ; chambre en zone 57.",
+      "motivation": "Mépris des roturiers, se sent responsable des êtres inférieurs, refuse tout soupçon de corruption ; passe ses journées à dorloter ses chats.",
+      "ref": [
+        "MSR 69 l.172",
+        "MSR 69 l.178",
+        "MSR 69 l.182"
+      ]
+    },
+    {
+      "id": "pnj26",
+      "nom": "Kurt von Wittgenstein",
+      "role": "Taxidermiste fou de l'atelier (zone 49).",
+      "motivation": "Veut faire de tout le monde ses « amis » empaillés ; attaque qui tripote ses spécimens.",
+      "ref": [
+        "MSR 69 l.64",
+        "MSR 69 l.68"
+      ]
+    },
+    {
+      "id": "pnj27",
+      "nom": "Dame Margritte von Wittgenstein",
+      "role": "Antagoniste principale : nécromancienne de la tour de sorcellerie (zone 62) ; avertie par un garde, elle agit autrement que décrit.",
+      "motivation": "Poursuit les expériences de Dagmar : créer un mort-vivant non Instable capable de commander une armée.",
+      "ref": [
+        "MSR 65 l.5",
+        "MSR 70 l.74",
+        "MSR 70 l.97",
+        "MSR 70 l.99"
+      ]
+    },
+    {
+      "id": "pnj28",
+      "nom": "Le Monstre de Wittgenstein",
+      "role": "Créature composite animée à l'arrivée du groupe.",
+      "motivation": "Obéit à Margritte s'il s'éveille sous ses ordres ; libéré trop tôt, attaque le plus proche puis erre.",
+      "ref": [
+        "MSR 70 l.74",
+        "MSR 70 l.76",
+        "MSR 70 l.99"
+      ]
+    },
+    {
+      "id": "pnj29",
+      "nom": "Ludwig von Wittgenstein",
+      "role": "Mari d'Ingrid, homme-cafard de la tour sombre (zone 37) ; source d'informations.",
+      "motivation": "Accueillant, heureux d'avoir des visiteurs, déplore la malédiction familiale ; élude s'il soupçonne qu'on veut du mal aux siens et ne se défend pas.",
+      "ref": [
+        "MSR 66 l.47",
+        "MSR 66 l.49",
+        "MSR 66 l.51",
+        "MSR 66 l.55"
+      ]
+    },
+    {
+      "id": "pnj30",
+      "nom": "Ulfhednar le Destructeur",
+      "role": "Guerrier du Chaos en visite (zone 53).",
+      "motivation": "Fidèle de Tzeentch ; veut le soutien d'Ingrid pour faire du château une base du Chaos ; propose une alliance puis tentera de tuer les aventuriers.",
+      "ref": [
+        "MSR 69 l.105",
+        "MSR 69 l.111"
+      ]
+    },
+    {
+      "id": "pnj31",
+      "nom": "Crakatz, homme-bête (Minotaure)",
+      "role": "Lieutenant d'Ulfhednar (zone 54).",
+      "motivation": "Loyauté et obéissance totales à Ulfhednar ; charge et se bat jusqu'à la mort.",
+      "ref": [
+        "MSR 69 l.126",
+        "MSR 69 l.130"
+      ]
+    },
+    {
+      "id": "pnj32",
+      "nom": "Fantôme invisible",
+      "role": "Hante l'ancienne chambre de Kurt (zone 58).",
+      "motivation": "Lance des objets sur tout intrus jusqu'à sa fuite.",
+      "ref": [
+        "MSR 69 l.223"
+      ]
+    },
+    {
+      "id": "pnj33",
+      "nom": "Démonette de Slaanesh",
+      "role": "Surgit à l'estrade du temple (zone 38).",
+      "motivation": "Distraire en parlant pour lancer Consentement ; se bat avec joie en position de force et disparaît avant d'être bannie.",
+      "ref": [
+        "MSR 67 l.25",
+        "MSR 67 l.31"
+      ]
+    },
+    {
+      "id": "pnj34",
+      "nom": "Fidèles de Slaanesh",
+      "role": "Une dizaine de corps à demi vêtus dans le temple.",
+      "motivation": "Perdus dans l'euphorie ; offrent du vin, invitent à danser ; rien à en tirer sans les sortir prendre l'air.",
+      "ref": [
+        "MSR 67 l.17",
+        "MSR 67 l.19"
+      ]
+    },
+    {
+      "id": "pnj35",
+      "nom": "Hommes-oiseaux",
+      "role": "Cobayes de Margritte dans la volière (zone 31) ; informateurs sur le château visible.",
+      "motivation": "Réclament à manger ; préfèrent négocier qu'être blessés ; mémoire de quelques secondes.",
+      "ref": [
+        "MSR 65 l.15",
+        "MSR 65 l.23",
+        "MSR 65 l.34",
+        "MSR 65 l.40"
+      ]
+    },
+    {
+      "id": "pnj36",
+      "nom": "Slagdarg, tortionnaire ogre mutant",
+      "role": "Geôlier des oubliettes (chambre 2).",
+      "motivation": "Croit toute excuse pas trop farfelue, violence en dernier recours, mais empêche de libérer les prisonniers ; ami de Fritz.",
+      "ref": [
+        "MSR 71 l.13",
+        "MSR 71 l.17",
+        "MSR 71 l.54"
+      ]
+    },
+    {
+      "id": "pnj37",
+      "nom": "Fritz Carhingar, médecin dément",
+      "role": "En cage dans la salle de torture ; « invité » de Margritte.",
+      "motivation": "Tient sa cage pour sa maison et panique hors d'elle. Variante optionnelle : psychopathe qui simule et frappe au moment propice.",
+      "ref": [
+        "MSR 71 l.38",
+        "MSR 71 l.54",
+        "MSR 71 l.68",
+        "MSR 71 l.72"
+      ]
+    },
+    {
+      "id": "pnj38",
+      "nom": "Cinq villageois et un percepteur impérial prisonniers",
+      "role": "Cellules b et d des oubliettes.",
+      "motivation": "Trop faibles pour se battre ; à secourir.",
+      "ref": [
+        "MSR 71 l.62"
+      ]
+    },
+    {
+      "id": "pnj39",
+      "nom": "Skavens (guerriers du clan Eshin, technomages du clan Skryre)",
+      "role": "Volent la malepierre, gazent les poursuivants et font écrouler le château.",
+      "motivation": "S'emparer de la malepierre et s'échapper sans être repérés ; les guerriers battent en retraite et ne se battent qu'en dernier recours.",
+      "ref": [
+        "MSR 71 l.88",
+        "MSR 71 l.90",
+        "MSR 71 l.104",
+        "MSR 72 l.5"
+      ]
+    },
+    {
+      "id": "pnj40",
+      "nom": "Gotthard von Wittgenstein (absent)",
+      "role": "Frère de Margritte à Middenheim, auteur de la lettre de la bibliothèque ; lien vers le tome suivant.",
+      "motivation": "Le chapitre dit seulement qu'il passe « du bon temps » à Middenheim.",
+      "ref": [
+        "MSR 66 l.49",
+        "MSR 70 l.13",
+        "MSR 72 l.9"
+      ]
+    },
+    {
+      "id": "pnj41",
+      "nom": "Dagmar von Wittgenstein (ancêtre, absent)",
+      "role": "Origine de la malédiction : a ramené la malepierre au château en 2402 et l'a entreposée dans les oubliettes ; auteur du journal de la bibliothèque.",
+      "motivation": "Obnubilé par une étoile filante, il voulait la retrouver puis utiliser la malepierre pour gagner en puissance.",
+      "ref": [
+        "MSR 66 l.57",
+        "MSR 69 l.28",
+        "MSR 70 l.58",
+        "MSR 71 l.86"
+      ]
+    },
+    {
+      "id": "pnj42",
+      "nom": "Villageois kidnappés (variante des chambres d'amis)",
+      "role": "Cobayes drogués de Margritte, Inconscients, à la place d'Ulfhednar et Crakatz.",
+      "motivation": "Apeurés et imprévisibles une fois soignés ; peuvent s'en prendre à leurs sauveurs pour s'attirer les bonnes grâces de Margritte.",
+      "ref": [
+        "MSR 69 l.150",
+        "MSR 69 l.152"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Le château sur sa falaise : basse lice, tour de garde, haute lice, oubliettes, cavernes ; angle mort au sud-est pour faire entrer les alliés par une corde.",
+      "ref": [
+        "MSR 58 l.5",
+        "MSR 58 l.7",
+        "MSR 58 l.9",
+        "MSR 58 l.11"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Trois voies d'entrée : porte principale, porte fluviale, entrée secrète sous le château ; retour au camp pour planifier ; tempête qui monte pendant l'assaut.",
+      "ref": [
+        "MSR 59 l.5",
+        "MSR 59 l.7",
+        "MSR 59 l.83"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Zone 1 de la caverne, l'entrée sombre : entrée cachée par des buissons, traces de ventouses, grognements.",
+      "ref": [
+        "MSR 60 l.9",
+        "MSR 60 l.11"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Caverne, zones 2 à 6 : squelette au croisement, vers fouetteurs, rats géants, champignons scintillants, chauves-souris géantes.",
+      "ref": [
+        "MSR 60 l.32",
+        "MSR 60 l.36",
+        "MSR 60 l.56",
+        "MSR 60 l.60",
+        "MSR 60 l.72"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Zone 7, ruisseau souterrain menant à nage à la crique de la porte fluviale (sangsue géante au plafond).",
+      "ref": [
+        "MSR 60 l.85",
+        "MSR 60 l.87"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Zone 8, porte fluviale : herse sur le Reik, bateau des aventuriers confisqué, escalier en spirale (zone 10) vers les oubliettes sous la haute lice, que le livre appelle ici « donjon » sans désigner le donjon de la basse lice.",
+      "ref": [
+        "MSR 60 l.91",
+        "MSR 60 l.93",
+        "MSR 60 l.128"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Zone 9, poste de garde : table, chaises, lits superposés, mises de cartes.",
+      "ref": [
+        "MSR 60 l.132"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Escaliers 10 et 11 : le 10 va de la porte fluviale aux cachots sous la haute lice (le livre écrit « donjon sous la haute lice ») ; le 11 va du réseau de galeries à une trappe dans les ruines de la basse lice. Le livre réemploie les numéros 10 et 11 pour deux pièces du donjon de la basse lice.",
+      "ref": [
+        "MSR 60 l.136",
+        "MSR 63 l.9",
+        "MSR 63 l.13"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Approche de la porte principale : six cages de fer suspendues.",
+      "ref": [
+        "MSR 61 l.5"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Zone 1, barbacane reliée aux remparts.",
+      "ref": [
+        "MSR 61 l.23",
+        "MSR 61 l.25"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Zones 2, 3, 4 : portes principale, extérieure, intérieure, même modèle (pièces a à g : arbalètes, bureau du garde, dés, herse, mâchicoulis, chaudrons).",
+      "ref": [
+        "MSR 61 l.33",
+        "MSR 61 l.43",
+        "MSR 61 l.45",
+        "MSR 61 l.47",
+        "MSR 61 l.51",
+        "MSR 61 l.86"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "La basse lice : herbes folles, bâtiments écroulés, moisissure et pourriture.",
+      "ref": [
+        "MSR 62 l.5"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Zone 5 (5a, 5b, 5c), les ruines : mendiants ; trappe secrète dans 5a.",
+      "ref": [
+        "MSR 62 l.9",
+        "MSR 62 l.11"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Zones 6 et 7, écuries et logements à l'étage.",
+      "ref": [
+        "MSR 62 l.19",
+        "MSR 62 l.23"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Zone 8 de la cour, remise à calèches (numéro partagé avec la porte fluviale).",
+      "ref": [
+        "MSR 62 l.27",
+        "MSR 60 l.89"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Zone 9 de la cour, forge abandonnée (numéro partagé avec le poste de garde).",
+      "ref": [
+        "MSR 62 l.31",
+        "MSR 60 l.130"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Donjon : bureau des gardes (10), salle des gardes (11), escaliers 12a et 12b, salle commune (13), puits (14), réserve de bois (15), armurerie (16).",
+      "ref": [
+        "MSR 63 l.11",
+        "MSR 63 l.15",
+        "MSR 63 l.19",
+        "MSR 63 l.23",
+        "MSR 63 l.27",
+        "MSR 63 l.31",
+        "MSR 63 l.35"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Zone 17, cuisines du donjon.",
+      "ref": [
+        "MSR 63 l.39",
+        "MSR 63 l.45"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "Zone 18, réserve infestée de rats verts.",
+      "ref": [
+        "MSR 63 l.63",
+        "MSR 63 l.65"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "Zone 19, dortoir des gardes à l'odeur fétide.",
+      "ref": [
+        "MSR 63 l.76",
+        "MSR 63 l.78"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "Zone 20, chambre de Kratz : tête d'homme-bête cachant une potion.",
+      "ref": [
+        "MSR 63 l.82",
+        "MSR 63 l.84"
+      ]
+    },
+    {
+      "id": "lieu22",
+      "texte": "Zone 21, salle de réunion soignée et alcôve à la cage.",
+      "ref": [
+        "MSR 63 l.88",
+        "MSR 63 l.90"
+      ]
+    },
+    {
+      "id": "lieu23",
+      "texte": "Zone 22, chambre de Doppler : cordon, coffre verrouillé.",
+      "ref": [
+        "MSR 63 l.94",
+        "MSR 63 l.96"
+      ]
+    },
+    {
+      "id": "lieu24",
+      "texte": "Tour du Capitaine, zones 23 à 27 : chambre des gardes, hall d'entrée, puits, cantonnement, chambre du Capitaine.",
+      "ref": [
+        "MSR 64 l.9",
+        "MSR 64 l.22",
+        "MSR 64 l.26",
+        "MSR 64 l.30",
+        "MSR 64 l.34"
+      ]
+    },
+    {
+      "id": "lieu25",
+      "texte": "Tour de garde centrale, zones 28 à 30 : pont sous porche, salle des treuils, armurerie.",
+      "ref": [
+        "MSR 64 l.60",
+        "MSR 64 l.64",
+        "MSR 64 l.68",
+        "MSR 64 l.72"
+      ]
+    },
+    {
+      "id": "lieu26",
+      "texte": "Jardin de la haute lice surveillé par des corbeaux mutants.",
+      "ref": [
+        "MSR 65 l.7"
+      ]
+    },
+    {
+      "id": "lieu27",
+      "texte": "Zone 31, volière (ancien solarium).",
+      "ref": [
+        "MSR 65 l.11",
+        "MSR 65 l.13"
+      ]
+    },
+    {
+      "id": "lieu28",
+      "texte": "Zone 32, potager aux plantes mutantes, lianes et gueule, cabane à outils.",
+      "ref": [
+        "MSR 65 l.44",
+        "MSR 65 l.50",
+        "MSR 65 l.56"
+      ]
+    },
+    {
+      "id": "lieu29",
+      "texte": "Zone 33, le charnier : fosse à grille et trappe, la Chose au fond.",
+      "ref": [
+        "MSR 65 l.82",
+        "MSR 65 l.84",
+        "MSR 65 l.86",
+        "MSR 65 l.102"
+      ]
+    },
+    {
+      "id": "lieu30",
+      "texte": "Tour sombre : vestibule (34), abreuvoir aux cafards (35), salle des portraits (36), salon au clavecin (37).",
+      "ref": [
+        "MSR 66 l.5",
+        "MSR 66 l.11",
+        "MSR 66 l.17",
+        "MSR 66 l.27",
+        "MSR 66 l.43"
+      ]
+    },
+    {
+      "id": "lieu31",
+      "texte": "Zone 38, temple de Slaanesh (ancienne chapelle de Sigmar) : brume, autel profané, statue, escalier secret vers la malepierre.",
+      "ref": [
+        "MSR 67 l.5",
+        "MSR 67 l.11",
+        "MSR 67 l.23",
+        "MSR 67 l.44"
+      ]
+    },
+    {
+      "id": "lieu32",
+      "texte": "Zone 39, galerie de l'orgue du Chaos.",
+      "ref": [
+        "MSR 67 l.50",
+        "MSR 67 l.52"
+      ]
+    },
+    {
+      "id": "lieu33",
+      "texte": "Quartier des domestiques : vestibule (40), salle (41), cuisine (42), réserve (43), patio aux ruches (44), dortoir (45), chambre de Slurd (46).",
+      "ref": [
+        "MSR 68 l.13",
+        "MSR 68 l.17",
+        "MSR 68 l.21",
+        "MSR 68 l.27",
+        "MSR 68 l.31",
+        "MSR 68 l.41",
+        "MSR 68 l.45"
+      ]
+    },
+    {
+      "id": "lieu34",
+      "texte": "Zone 47, salle de banquet : portraits, table pourrie, escaliers vers le balcon et les oubliettes.",
+      "ref": [
+        "MSR 69 l.11",
+        "MSR 69 l.13",
+        "MSR 69 l.28",
+        "MSR 69 l.30"
+      ]
+    },
+    {
+      "id": "lieu35",
+      "texte": "Balcon (48), atelier du taxidermiste (49), salle de musique (50), cabinets (51), couloir des murmures (52).",
+      "ref": [
+        "MSR 69 l.52",
+        "MSR 69 l.60",
+        "MSR 69 l.83",
+        "MSR 69 l.87",
+        "MSR 69 l.91"
+      ]
+    },
+    {
+      "id": "lieu36",
+      "texte": "Chambres d'amis (53, 54, 55), transformables en prison de villageois (option).",
+      "ref": [
+        "MSR 69 l.107",
+        "MSR 69 l.126",
+        "MSR 69 l.150",
+        "MSR 69 l.158"
+      ]
+    },
+    {
+      "id": "lieu37",
+      "texte": "Zone 56, pièce aux cent carillons.",
+      "ref": [
+        "MSR 69 l.162"
+      ]
+    },
+    {
+      "id": "lieu38",
+      "texte": "Chambres de dame Ingrid (57), hantée (58), de dame Margritte (59).",
+      "ref": [
+        "MSR 69 l.170",
+        "MSR 69 l.223",
+        "MSR 69 l.239",
+        "MSR 69 l.245"
+      ]
+    },
+    {
+      "id": "lieu39",
+      "texte": "Tour de sorcellerie : salle des lentilles (60), bibliothèque (61).",
+      "ref": [
+        "MSR 70 l.5",
+        "MSR 70 l.9",
+        "MSR 70 l.13"
+      ]
+    },
+    {
+      "id": "lieu40",
+      "texte": "Zone 62, laboratoire à toit ouvrant sous l'orage : plateforme et cerf-volant.",
+      "ref": [
+        "MSR 70 l.62",
+        "MSR 70 l.64",
+        "MSR 70 l.66"
+      ]
+    },
+    {
+      "id": "lieu41",
+      "texte": "Oubliettes : cave à vin (1), chambre de Slagdarg (2), salle de torture (3), porte condamnée du charnier (4).",
+      "ref": [
+        "MSR 71 l.9",
+        "MSR 71 l.13",
+        "MSR 71 l.32",
+        "MSR 71 l.58"
+      ]
+    },
+    {
+      "id": "lieu42",
+      "texte": "Oubliettes, cellules (5) et passage secret vers l'ermitage d'Hermann.",
+      "ref": [
+        "MSR 71 l.62",
+        "MSR 71 l.64"
+      ]
+    },
+    {
+      "id": "lieu43",
+      "texte": "Pièce de la malepierre (6), tunnel skaven et fissure.",
+      "ref": [
+        "MSR 71 l.86",
+        "MSR 71 l.96",
+        "MSR 71 l.104"
+      ]
+    },
+    {
+      "id": "lieu44",
+      "texte": "Fuite pendant l'écroulement : cour fissurée, rochers sur le Reik, bateau peut-être parti en aval.",
+      "ref": [
+        "MSR 72 l.5",
+        "MSR 72 l.7"
+      ]
+    },
+    {
+      "id": "lieu45",
+      "texte": "Le camp des hors-la-loi, dans la forêt, où l'attaque se planifie avec Sigrid.",
+      "ref": [
+        "MSR 59 l.7",
+        "MSR 55 l.5"
+      ]
+    },
+    {
+      "id": "lieu46",
+      "texte": "Variante : passage de chair sous le temple, aux murs où des visages rient ou crient (Exposition Mineure à la Corruption à chaque utilisation).",
+      "ref": [
+        "MSR 71 l.139",
+        "MSR 71 l.141"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Lettre de Gotthard à Margritte (Document 15), dans la bibliothèque. Le corps VF est absent des fichiers de Mort sur le Reik (recherche « Gotthard|Document 15 » : des mentions seulement) et le fichier VO des aides de jeu n'en porte que le titre. Le tome suivant en donne la teneur (les merveilleux moments passés avec les autres adorateurs de Slaanesh à Middenheim) et un fragment verbatim : « des personnes importantes et influentes se rallient à la cause ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 70 l.13"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Journal de Dagmar dans la bibliothèque : le chapitre n'en donne qu'un résumé et renvoie aux documents de la tour à signaux non encore obtenus (la tour annonce sa dernière entrée en Document 8).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 70 l.58",
+        "MSR 21 l.93"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Cri du sergent aux remparts : « Allez-vous-en, bande de vermines ! Pas de mendiants au château ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 61 l.27"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Avertissements des domestiques de cuisine : ne pas ouvrir la réserve, les rats aux longues dents.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 63 l.43"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Interpellation de Hegel : « Qui ose pénétrer dans mes quartiers sans y être invité ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 64 l.34"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Accueil de Ludwig et offre à boire.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 66 l.45"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Protestation de Ludwig attaqué : « Pourquoi faites-vous cela ? » / « Que vous ai-je donc fait ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 66 l.51"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Récit par Ludwig de la malédiction des Wittgenstein et de l'étoile filante de Dagmar.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 66 l.57"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Variante optionnelle (joueurs grognards) : Ludwig à tête d'araignée, « Ça fait si longtemps… que je n'ai reçu personne à dîner. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 66 l.39"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Mention du portrait de Ludwig : « Chef de famille ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 66 l.29"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Discours d'accueil de Slurd (chambres d'amis).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 69 l.15"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Murmures du couloir : « Les voilà ! Ils sont presque en haut. » puis « Qu'est-ce qu'ils attendent ? Vous avez peur ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 69 l.91",
+        "MSR 69 l.101"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Tirade de dame Ingrid contre les roturiers.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 69 l.174"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Plaques des trophées d'Ingrid : « Paysan – 2490 », « Patrouilleur routier – 2492 », « Homme-bête – 2493 », « Percepteur impérial – 2496 ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 69 l.200"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Questions de Slagdarg : « Où est l'argent ? » et « Qui sont tes complices ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 71 l.17"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Répliques de Fritz dans sa cage (salut, thé, « invité », Slagdarg).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 71 l.38",
+        "MSR 71 l.54"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Gravure du passage secret : « Vers l'ermitage d'Hermann ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 71 l.64"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Mendiants interrogés : charabia, puis propos extatiques sur la « maison de la dame du Salut ».",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 62 l.13"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Dialogue avec les gardes : bluff des déguisés, interpellations, visiteurs éconduits ou annoncés.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 61 l.11",
+        "MSR 61 l.19",
+        "MSR 61 l.29",
+        "MSR 61 l.39"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Négociation avec Sigrid : escalade ou cavernes, l'accompagner, lever ses réserves.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 59 l.7",
+        "MSR 59 l.11",
+        "MSR 59 l.13"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Domestiques du donjon : renseignements sur les pièces, désir de fuir, usage du mendiant-sonnette.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 63 l.41",
+        "MSR 63 l.45"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Doppler surpris : reddition, offres d'informations, mensonges et piège.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 74 l.39"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Interrogatoire des hommes-oiseaux : réponses courtes et vagues en reikspiel simplifié, demandes de nourriture.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 65 l.23",
+        "MSR 65 l.36",
+        "MSR 65 l.40"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Conversation avec Ludwig : château, occupants, art, nouvelles de l'Empire, Gotthard ; esquive si la famille est menacée.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 66 l.49"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Démonette : pourquoi ne dansez-vous pas, pourquoi si malheureux.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 67 l.31"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Domestiques des quartiers : question du domestique à trois yeux, invectives de Grundar, demandes de départ au dortoir.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 68 l.17",
+        "MSR 68 l.21",
+        "MSR 68 l.41"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Kurt : invitation à devenir ses « amis ».",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 69 l.64",
+        "MSR 69 l.68"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Ulfhednar : proposition d'alliance pour renverser les défenses.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 69 l.105",
+        "MSR 69 l.111"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Ordre de Margritte à son monstre de tuer les aventuriers.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 70 l.74"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Gardes et officiers en bataille : déroulé du repli (porte principale, extérieure, tour, intérieure, fuite).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 58 l.25",
+        "MSR 58 l.25",
+        "MSR 58 l.27"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Bataille des hors-la-loi, à décrire de façon épique.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 59 l.53"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "La tempête : vent, nuages, tonnerre, pluie puis éclairs sur la tour.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 59 l.83",
+        "MSR 70 l.66"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Ambiances de la caverne : traces de ventouses, visage flottant, hurlements, cliquetis de pierres.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 60 l.114",
+        "MSR 60 l.118",
+        "MSR 60 l.122",
+        "MSR 60 l.126"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Remous et silhouette écailleuse à la porte fluviale.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 60 l.128"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Arrivée au château : les six cages et la voix implorante.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 61 l.5",
+        "MSR 61 l.7"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "La basse lice et la puanteur du donjon.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 62 l.5",
+        "MSR 63 l.7"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Découverte du capitaine Hegel couvert de toiles.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 64 l.34",
+        "MSR 64 l.36"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Entrée dans la haute lice : corbeaux, volière, potager, fosse.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 65 l.7",
+        "MSR 65 l.13",
+        "MSR 65 l.44",
+        "MSR 65 l.84"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Tour sombre : cafards, clavecin, apparition du cafard à taille d'homme.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 66 l.11",
+        "MSR 66 l.23",
+        "MSR 66 l.43"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Temple : frises dégradées, brume, orgue, autel profané.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 67 l.5",
+        "MSR 67 l.11",
+        "MSR 67 l.21",
+        "MSR 67 l.52"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Salle de banquet et portraits qui changent ; armures aux cadavres embaumés.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 69 l.13",
+        "MSR 69 l.30",
+        "MSR 69 l.52"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "Atelier du taxidermiste, pièce aux horloges, chambre de Margritte aux cadavres.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 69 l.60",
+        "MSR 69 l.62",
+        "MSR 69 l.162",
+        "MSR 69 l.241"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Laboratoire : la foudre frappe, la table redescend, le monstre se lève.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 70 l.66",
+        "MSR 70 l.68",
+        "MSR 70 l.70",
+        "MSR 70 l.74"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Chambre de la malepierre pillée : murs noircis, boîte de plomb vide, empreinte, couinements.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 71 l.96",
+        "MSR 71 l.98",
+        "MSR 71 l.100"
+      ]
+    },
+    {
+      "id": "txt45",
+      "texte": "Écroulement du château et épilogue sur Middenheim.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 72 l.5",
+        "MSR 72 l.7",
+        "MSR 72 l.9"
+      ]
+    },
+    {
+      "id": "txt46",
+      "texte": "Divagations mélancoliques de Brutagh sur son ancienne vie dans les bois, lors de ses brefs moments de lucidité.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 60 l.17"
+      ]
+    },
+    {
+      "id": "txt47",
+      "texte": "Dame Ingrid : question impérieuse aux intrus, puis accueil des Nobles, plaintes sur leur savoir-vivre, nouvelles de leur famille et comparaisons désobligeantes.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 69 l.170",
+        "MSR 69 l.176"
+      ]
+    },
+    {
+      "id": "txt48",
+      "texte": "Slagdarg demande aux aventuriers ce qu'ils font dans ses cachots et croit toute excuse pas trop farfelue.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 71 l.13"
+      ]
+    },
+    {
+      "id": "txt49",
+      "texte": "Descente dans la fosse du charnier : brume, bras gris, têtes déformées.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 65 l.86"
+      ]
+    },
+    {
+      "id": "txt50",
+      "texte": "Apparition de la démonette : cri perçant, double saut périlleux par-dessus la statue.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 67 l.25"
+      ]
+    },
+    {
+      "id": "txt51",
+      "texte": "Variante optionnelle : « Gros câlin ! », cri de ravissement de Kurt quand ses spécimens animés empoignent les visiteurs.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 69 l.99"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Persuader Sigrid d'entrer par les cavernes avec les aventuriers au lieu d'escalader les remparts.",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 59 l.7"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Convaincre Sigrid d'accompagner les aventuriers, seule ou avec deux hors-la-loi au plus.",
+      "competence": "Calme/Charme",
+      "difficulte": "Test opposé",
+      "ref": [
+        "MSR 59 l.11"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Convaincre Sigrid d'un autre plan et lui faire mettre de côté ses réserves ; bonus de DR possible pour une stratégie ingénieuse.",
+      "competence": "Charme/Calme",
+      "difficulte": "Test opposé, au moins un Succès Impressionnant (+4 DR)",
+      "ref": [
+        "MSR 59 l.13"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Sigrid remotive son groupe quand il perd 25 % de son effectif.",
+      "competence": "Commandement",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 59 l.51"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Moral d'un groupe de hors-la-loi sans chef : un seul Test pour tous, refait à la perte suivante ; échec = fuite ou mise à couvert.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 59 l.51"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Repérer les traces de ventouses près de l'entrée sombre.",
+      "competence": "Perception",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 60 l.9"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Hurlement près du squelette : Peur pour tous ; un Échec Impressionnant (DR -4) ou pire à un Test étendu de Calme donne Brisé et la fuite.",
+      "competence": "Calme (Peur)",
+      "difficulte": "Peur 2",
+      "ref": [
+        "MSR 60 l.32"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Détecter la présence des vers fouetteurs.",
+      "competence": "Perception",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 60 l.40"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Savoir que le déclencheur appartient à un ver fouetteur (ajustable si l'aventurier en a déjà affronté).",
+      "competence": "Savoir (Bêtes)",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 60 l.40"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Résister à la surprise quand le ver fouetteur jaillit (État Surpris).",
+      "competence": "Calme",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 60 l.42"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Manger un champignon scintillant : échec = 2 Rounds à vomir ; mal de ventre dans tous les cas.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 60 l.60"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Sauter le ruisseau souterrain : en cas d'échec, chute dans l'eau et 1 Blessure.",
+      "competence": "Non nommée par le livre",
+      "difficulte": "Non précisée",
+      "ref": [
+        "MSR 60 l.85"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Attaque de la sangsue géante sur le premier nageur qui remonte (État Surpris).",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 60 l.87"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Les gardes de la porte fluviale repèrent ou non les Personnages qui se faufilent vers les escaliers ; un seul jet pour les trois, bonus de DR +1.",
+      "competence": "Perception/Discrétion",
+      "difficulte": "Test opposé",
+      "ref": [
+        "MSR 60 l.93"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "Événement « Rictus » : visage désincarné, sans conséquence de jeu.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 60 l.118"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Deviner les contours de la trappe au sommet de l'escalier des tunnels.",
+      "competence": "Perception",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 60 l.136"
+      ]
+    },
+    {
+      "id": "test17",
+      "texte": "Bluffer des gardes en étant déguisé en garde ; -20 aux jets face à Doppler et aux sergents.",
+      "competence": "Bluff (compétence non nommée)",
+      "difficulte": "Non précisée ; malus de -20 face à Doppler et aux sergents",
+      "ref": [
+        "MSR 61 l.19"
+      ]
+    },
+    {
+      "id": "test18",
+      "texte": "Désamorcer l'hostilité des gardes au pont de la porte extérieure (ils ne laissent pas passer) ; échec = alarme 3 Rounds plus tard.",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 61 l.19"
+      ]
+    },
+    {
+      "id": "test19",
+      "texte": "Soulever la poutre qui barre une porte, avec un total de 60 ou plus en Force.",
+      "competence": "Force",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 61 l.33"
+      ]
+    },
+    {
+      "id": "test20",
+      "texte": "Parer les lances jetées par les mâchicoulis avec un bouclier.",
+      "competence": "Parade (contre Projectiles (Lancer) des gardes)",
+      "difficulte": "Bonus de +20",
+      "ref": [
+        "MSR 61 l.53"
+      ]
+    },
+    {
+      "id": "test21",
+      "texte": "Éviter l'eau bouillante ou le plomb en fusion ; les dégâts sont réduits du DR obtenu.",
+      "competence": "Esquive",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 61 l.84"
+      ]
+    },
+    {
+      "id": "test22",
+      "texte": "Variante avec bouclier contre l'eau bouillante ou le plomb.",
+      "competence": "Corps à corps (Base ou Parade)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 61 l.84"
+      ]
+    },
+    {
+      "id": "test23",
+      "texte": "Portes du château (BE/B et Diff/DR) : porte principale et autres grandes portes.",
+      "competence": "Crochetage (colonne « Diff/DR » du tableau)",
+      "difficulte": "-10/2 ; barrée : ne peut pas être crochetée",
+      "ref": [
+        "MSR 62 l.41",
+        "MSR 62 l.42",
+        "MSR 62 l.44"
+      ]
+    },
+    {
+      "id": "test24",
+      "texte": "Toutes les petites portes du château.",
+      "competence": "Crochetage (colonne « Diff/DR » du tableau)",
+      "difficulte": "+0/2",
+      "ref": [
+        "MSR 62 l.43"
+      ]
+    },
+    {
+      "id": "test25",
+      "texte": "Persuader les trois domestiques de la cuisine de sortir de leur cachette et d'aider.",
+      "competence": "Charme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 63 l.41",
+        "MSR 63 l.43"
+      ]
+    },
+    {
+      "id": "test26",
+      "texte": "Convaincre les domestiques de se battre ; Test refait à chaque domestique touché, échec = fuite.",
+      "competence": "Commandement",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 63 l.49"
+      ]
+    },
+    {
+      "id": "test27",
+      "texte": "Ne pas vomir (2 Rounds) si l'on tire une couverture du dortoir.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 63 l.78"
+      ]
+    },
+    {
+      "id": "test28",
+      "texte": "Remarquer la barbe compressée de la tête d'homme-bête (potion de Soin cachée).",
+      "competence": "Perception",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 63 l.82"
+      ]
+    },
+    {
+      "id": "test29",
+      "texte": "Ouvrir la cage du mari de Sigrid (clef sur Doppler).",
+      "competence": "Crochetage",
+      "difficulte": "D +0, DR 2",
+      "ref": [
+        "MSR 63 l.90"
+      ]
+    },
+    {
+      "id": "test30",
+      "texte": "Ouvrir le coffre verrouillé de la chambre de Doppler.",
+      "competence": "Crochetage",
+      "difficulte": "D -10, DR 2",
+      "ref": [
+        "MSR 63 l.96"
+      ]
+    },
+    {
+      "id": "test31",
+      "texte": "Apparition du visage mort du capitaine Hegel.",
+      "competence": "Calme (Peur)",
+      "difficulte": "Peur 2",
+      "ref": [
+        "MSR 64 l.36"
+      ]
+    },
+    {
+      "id": "test32",
+      "texte": "Ouvrir l'armoire à graines de la volière.",
+      "competence": "Crochetage",
+      "difficulte": "D +20, DR 0",
+      "ref": [
+        "MSR 65 l.36"
+      ]
+    },
+    {
+      "id": "test33",
+      "texte": "Attraper un homme-oiseau perché (bond de 4 m), Test à chaque Round pour ne pas tomber.",
+      "competence": "Athlétisme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 65 l.38"
+      ]
+    },
+    {
+      "id": "test34",
+      "texte": "Se rattraper à une branche après un échec d'Athlétisme.",
+      "competence": "Escalade",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 65 l.38"
+      ]
+    },
+    {
+      "id": "test35",
+      "texte": "Cris de la fosse du charnier : échec = -10 à tous les jets à portée de voix.",
+      "competence": "Calme (Peur)",
+      "difficulte": "Peur 2",
+      "ref": [
+        "MSR 65 l.84"
+      ]
+    },
+    {
+      "id": "test36",
+      "texte": "Vision d'horreur au fond de la fosse : échec = remonter l'échelle sur-le-champ.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 65 l.86"
+      ]
+    },
+    {
+      "id": "test37",
+      "texte": "Résister à la musique du temple ; réussite = immunité tant qu'on reste, Test à refaire si l'on revient.",
+      "competence": "Calme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 67 l.13"
+      ]
+    },
+    {
+      "id": "test38",
+      "texte": "Second essai après 3 Rounds ; nouvel échec = libération seulement en sortant ou en arrêtant l'orgue.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 67 l.13"
+      ]
+    },
+    {
+      "id": "test39",
+      "texte": "Après plus de 20 Rounds, résister à la brume des encensoirs : échec = toutes les Caractéristiques -20, effets 2 heures.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 67 l.15"
+      ]
+    },
+    {
+      "id": "test40",
+      "texte": "Reconnaître le symbole de Slaanesh sur les robes et la statue.",
+      "competence": "Savoir (Théologie ou Chaos)",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "MSR 67 l.17",
+        "MSR 67 l.23"
+      ]
+    },
+    {
+      "id": "test41",
+      "texte": "Trouver la protubérance qui ouvre l'escalier secret de l'autel, quand le MJ juge le moment venu.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 67 l.46"
+      ]
+    },
+    {
+      "id": "test42",
+      "texte": "Éviter la morsure d'un tirant de registre de l'orgue qu'on touche.",
+      "competence": "Esquive",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 67 l.52"
+      ]
+    },
+    {
+      "id": "test43",
+      "texte": "Cacophonie de l'orgue attaqué, à chaque Round : États Sonné et Assourdi ; Échec Impressionnant = Inconscient.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 67 l.54"
+      ]
+    },
+    {
+      "id": "test44",
+      "texte": "Carillons assourdissants de la pièce aux cent carillons (État Sonné).",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 69 l.164"
+      ]
+    },
+    {
+      "id": "test45",
+      "texte": "Esquiver le coucou (CC 30) ou les chevaliers mécaniques (CC 45).",
+      "competence": "Esquive",
+      "difficulte": "Non précisée (attaque à CC 30 ou CC 45)",
+      "ref": [
+        "MSR 69 l.165",
+        "MSR 69 l.166"
+      ]
+    },
+    {
+      "id": "test46",
+      "texte": "Fouiller la bibliothèque à la recherche de grimoires (Talent Lire/Écrire requis, bonus listés) ; un grimoire par DR.",
+      "competence": "Perception ou Recherche",
+      "difficulte": "Perception Très Difficile (-30) ou Recherche Intermédiaire (+0)",
+      "ref": [
+        "MSR 70 l.17",
+        "MSR 70 l.24"
+      ]
+    },
+    {
+      "id": "test47",
+      "texte": "Variante « joueurs grognards » : le livre qui te lit en retour (échec = 1d10 Blessures et Exténué).",
+      "competence": "Force Mentale",
+      "difficulte": "Test opposé contre la FM 45 du livre",
+      "ref": [
+        "MSR 70 l.50"
+      ]
+    },
+    {
+      "id": "test48",
+      "texte": "Variante « joueurs grognards » : les sorts en cavale à l'ouverture d'un livre.",
+      "competence": "Focalisation",
+      "difficulte": "Difficile (-10)",
+      "ref": [
+        "MSR 70 l.54"
+      ]
+    },
+    {
+      "id": "test49",
+      "texte": "Variante : décoller une arme du monstre magnétique (plus une Action).",
+      "competence": "Force",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 70 l.130"
+      ]
+    },
+    {
+      "id": "test50",
+      "texte": "Variante : Margritte contrôle l'être de cendres.",
+      "competence": "Force Mentale",
+      "difficulte": "Test opposé",
+      "ref": [
+        "MSR 70 l.139"
+      ]
+    },
+    {
+      "id": "test51",
+      "texte": "Variante : éviter les câbles électriques à chaque Round (10 Blessures, armures métalliques ignorées) ; une Action donne un bonus égal à l'Intelligence.",
+      "competence": "Agilité",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 70 l.140"
+      ]
+    },
+    {
+      "id": "test52",
+      "texte": "Variante du médecin détraqué : percevoir l'inquiétude de Slagdarg quand Fritz parle.",
+      "competence": "Perception",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 71 l.70"
+      ]
+    },
+    {
+      "id": "test53",
+      "texte": "Discerner l'empreinte de rat géante ; dans le tunnel, -20 aux Tests d'agilité pour les grands.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 71 l.100"
+      ]
+    },
+    {
+      "id": "test54",
+      "texte": "Respirer le gaz empoisonné des technomages : échec = effet de la table 1d10.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 71 l.115",
+        "MSR 72 l.13"
+      ]
+    },
+    {
+      "id": "test55",
+      "texte": "Voir le visage ou le corps d'un garde du château.",
+      "competence": "Calme (Peur)",
+      "difficulte": "Peur 2",
+      "ref": [
+        "MSR 74 l.13"
+      ]
+    },
+    {
+      "id": "test56",
+      "texte": "Supporter l'odeur d'un garde à moins de 2 mètres : échec = -10 à la CC.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 74 l.13"
+      ]
+    },
+    {
+      "id": "test57",
+      "texte": "Remarquer que Doppler fait le mort.",
+      "competence": "Guérison",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "MSR 74 l.57"
+      ]
+    },
+    {
+      "id": "test58",
+      "texte": "Voir un garde endormi du dortoir, sans son casque.",
+      "competence": "Calme (Peur)",
+      "difficulte": "Peur 1",
+      "ref": [
+        "MSR 63 l.76"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Effectifs d'ensemble : 25 gardes ; 18 mendiants qui ne se battent pas ; domestiques non armés qui se défendent avec des armes improvisées.",
+      "ref": [
+        "MSR 58 l.13"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Conduite des gardes : retraite en infériorité, renforts seulement sous un officier ou sergent, repli porte principale, porte extérieure, tour de garde, porte intérieure, puis fuite.",
+      "ref": [
+        "MSR 58 l.21",
+        "MSR 58 l.23",
+        "MSR 58 l.25",
+        "MSR 58 l.25"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Après l'alarme, les gardes du donjon mettent 20 Rounds à gagner la porte principale ; un assaut par la lice les fait se replier au donjon.",
+      "ref": [
+        "MSR 58 l.27"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Tableau des positions des gardes, en temps normal et après alarme (barbacane, portes, donjon, tour du Capitaine, tour de garde).",
+      "ref": [
+        "MSR 59 l.20",
+        "MSR 59 l.21",
+        "MSR 59 l.26",
+        "MSR 59 l.35",
+        "MSR 59 l.40",
+        "MSR 59 l.44"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Bataille des hors-la-loi, racontée ; seul le combat des aventuriers est joué en détail.",
+      "ref": [
+        "MSR 59 l.53"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Si la zone n'est pas fouillée, Hegel et ses squelettes attaquent les hors-la-loi par surprise en l'absence des aventuriers.",
+      "ref": [
+        "MSR 59 l.57"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Variante : trahison des hors-la-loi (parfois mutés ou avec des skavens) qui tirent dans le dos dans les tunnels.",
+      "ref": [
+        "MSR 59 l.65"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Variantes renforçant les créatures des cavernes : Brutagh discret à distance, jabberslythe ou basilic à la place des vers, Traits ajoutés aux rats et chauves-souris, spores, araignées géantes.",
+      "ref": [
+        "MSR 59 l.71",
+        "MSR 59 l.73",
+        "MSR 59 l.75",
+        "MSR 59 l.77",
+        "MSR 59 l.79"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Brutagh le mutant (1), qui harcèle à distance avant d'attaquer ; 2 PA au tronc, aux bras et à la tête.",
+      "ref": [
+        "MSR 60 l.13",
+        "MSR 60 l.17",
+        "MSR 60 l.24"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "2 vers fouetteurs, qui attaquent toujours en premier et cessent 4 heures une fois nourris.",
+      "ref": [
+        "MSR 60 l.36",
+        "MSR 60 l.48",
+        "MSR 60 l.52"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "4 rats géants.",
+      "ref": [
+        "MSR 60 l.56",
+        "MSR 60 l.66"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "6 chauves-souris géantes à souffle empoisonné.",
+      "ref": [
+        "MSR 60 l.72",
+        "MSR 60 l.77"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "1 sangsue géante dans le passage noyé.",
+      "ref": [
+        "MSR 60 l.87",
+        "MSR 60 l.98"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "3 gardes peu vigilants au poste de la porte fluviale.",
+      "ref": [
+        "MSR 60 l.93"
+      ]
+    },
+    {
+      "id": "renc15",
+      "texte": "Barbacane : en cas d'attaque de la porte principale, 2 gardes tirent dans le dos des assaillants.",
+      "ref": [
+        "MSR 61 l.25"
+      ]
+    },
+    {
+      "id": "renc16",
+      "texte": "À la porte principale, les gardes tirent une salve si l'on ne part pas ; 4 gardes de plus au besoin.",
+      "ref": [
+        "MSR 61 l.29"
+      ]
+    },
+    {
+      "id": "renc17",
+      "texte": "Portes principale et extérieure : 5 gardes chacune, 50 % de chance d'un sergent le jour ; porte intérieure normalement vide.",
+      "ref": [
+        "MSR 61 l.37"
+      ]
+    },
+    {
+      "id": "renc18",
+      "texte": "Pièces des portes : 1 arbalétrier par pièce a et b en cas d'attaque, 1 garde en d, 4 en e.",
+      "ref": [
+        "MSR 61 l.43",
+        "MSR 61 l.45",
+        "MSR 61 l.46"
+      ]
+    },
+    {
+      "id": "renc19",
+      "texte": "Hans Shumacher à l'écurie, fourche en main (profil de garde possible) ; poux.",
+      "ref": [
+        "MSR 62 l.19",
+        "MSR 62 l.19"
+      ]
+    },
+    {
+      "id": "renc20",
+      "texte": "Otto et Dolf, qui ne se battent que pour se défendre ; Otto attaqué lâche 1d10+4 chevaux.",
+      "ref": [
+        "MSR 62 l.23"
+      ]
+    },
+    {
+      "id": "renc21",
+      "texte": "6 gardes à la salle des gardes du donjon ; au moins 1 arbalétrier au bureau après alarme.",
+      "ref": [
+        "MSR 63 l.11",
+        "MSR 63 l.15"
+      ]
+    },
+    {
+      "id": "renc22",
+      "texte": "3 domestiques de cuisine, qui ne se battent que pour se défendre (couteaux comme dagues).",
+      "ref": [
+        "MSR 63 l.39",
+        "MSR 63 l.55"
+      ]
+    },
+    {
+      "id": "renc23",
+      "texte": "Horde de rats verts géants dans la réserve, tenue en respect par une torche.",
+      "ref": [
+        "MSR 63 l.63",
+        "MSR 63 l.70"
+      ]
+    },
+    {
+      "id": "renc24",
+      "texte": "Dortoir : au moins 4 gardes endormis (Peur 1 sans casque), qui fuient ou vont s'armer s'ils sont surpris.",
+      "ref": [
+        "MSR 63 l.76"
+      ]
+    },
+    {
+      "id": "renc25",
+      "texte": "Variantes de squelettes plus redoutables (profil de garde ou Traits supplémentaires).",
+      "ref": [
+        "MSR 63 l.104",
+        "MSR 63 l.106"
+      ]
+    },
+    {
+      "id": "renc26",
+      "texte": "Tour du Capitaine : 3 squelettes à la chambre des gardes et 3 au cantonnement, non Instables dans la tour.",
+      "ref": [
+        "MSR 64 l.9",
+        "MSR 64 l.18",
+        "MSR 64 l.30"
+      ]
+    },
+    {
+      "id": "renc27",
+      "texte": "Capitaine Georg Hegel, squelette champion (Peur 2), qui ordonne de partir avant de combattre.",
+      "ref": [
+        "MSR 64 l.36",
+        "MSR 64 l.48",
+        "MSR 64 l.54"
+      ]
+    },
+    {
+      "id": "renc28",
+      "texte": "Tour de garde centrale : 5 gardes. Après alarme, le livre se contredit : la description des pièces place 2 arbalétriers au rez-de-chaussée et 3 gardes à la salle des treuils, le tableau des positions 1 garde en zone 28 et 4 en zone 29 (MSR 59 l.45, MSR 59 l.46).",
+      "ref": [
+        "MSR 64 l.60",
+        "MSR 64 l.64",
+        "MSR 64 l.68"
+      ]
+    },
+    {
+      "id": "renc29",
+      "texte": "Volière : une vingtaine d'hommes-oiseaux (le tableau porte 24) ; l'un donne des coups de bec et se chasse d'un geste.",
+      "ref": [
+        "MSR 65 l.15",
+        "MSR 65 l.17",
+        "MSR 65 l.25"
+      ]
+    },
+    {
+      "id": "renc30",
+      "texte": "Potager : 50 lianes grimpantes, remplacées aussitôt, et la gueule (44 B) dont la mort met fin au combat.",
+      "ref": [
+        "MSR 65 l.52",
+        "MSR 65 l.62",
+        "MSR 65 l.72"
+      ]
+    },
+    {
+      "id": "renc31",
+      "texte": "La Chose dans la fosse (52 B, 5 tentacules, Taille Énorme) ; à sa mort, 3 Rounds pour sortir.",
+      "ref": [
+        "MSR 65 l.92",
+        "MSR 65 l.96",
+        "MSR 65 l.98"
+      ]
+    },
+    {
+      "id": "renc32",
+      "texte": "Variante « grognards » : Ludwig à tête d'araignée et sa nuée.",
+      "ref": [
+        "MSR 66 l.39"
+      ]
+    },
+    {
+      "id": "renc33",
+      "texte": "Ludwig von Wittgenstein, homme-cafard amical qui ne se défend pas.",
+      "ref": [
+        "MSR 66 l.51",
+        "MSR 66 l.63"
+      ]
+    },
+    {
+      "id": "renc34",
+      "texte": "1 démonette de Slaanesh, qui lance Consentement et disparaît à 5 Blessures restantes ou moins.",
+      "ref": [
+        "MSR 67 l.25",
+        "MSR 67 l.31",
+        "MSR 67 l.36"
+      ]
+    },
+    {
+      "id": "renc35",
+      "texte": "Orgue du Chaos (56 B, cible sans défense) et ses 4 tentacules, qui absorbent la victime.",
+      "ref": [
+        "MSR 67 l.56",
+        "MSR 67 l.66",
+        "MSR 67 l.78"
+      ]
+    },
+    {
+      "id": "renc36",
+      "texte": "Domestiques du quartier : 2 à la salle, la cuisinière Grundar et Boris (Peur 1), 4 au dortoir.",
+      "ref": [
+        "MSR 68 l.17",
+        "MSR 68 l.21",
+        "MSR 68 l.41"
+      ]
+    },
+    {
+      "id": "renc37",
+      "texte": "Nuée d'abeilles mutantes (Venin (Très Facile)) si l'on s'en prend aux ruches du patio.",
+      "ref": [
+        "MSR 68 l.31",
+        "MSR 69 l.22"
+      ]
+    },
+    {
+      "id": "renc38",
+      "texte": "Slurd, majordome sénile, qui griffe s'il est attaqué.",
+      "ref": [
+        "MSR 69 l.38",
+        "MSR 69 l.44"
+      ]
+    },
+    {
+      "id": "renc39",
+      "texte": "Kurt von Wittgenstein, taxidermiste, qui attaque si l'on touche ses « amis ».",
+      "ref": [
+        "MSR 69 l.64",
+        "MSR 69 l.73"
+      ]
+    },
+    {
+      "id": "renc40",
+      "texte": "Variante : spécimens empaillés animés (mutants avec Fabriqué).",
+      "ref": [
+        "MSR 69 l.95",
+        "MSR 69 l.97"
+      ]
+    },
+    {
+      "id": "renc41",
+      "texte": "Ulfhednar le Destructeur, guerrier du Chaos (23 B), qui propose une alliance avant de trahir.",
+      "ref": [
+        "MSR 69 l.105",
+        "MSR 69 l.116"
+      ]
+    },
+    {
+      "id": "renc42",
+      "texte": "Crakatz, minotaure (36 B), surpris, réveillé seulement au deuxième Round.",
+      "ref": [
+        "MSR 69 l.126",
+        "MSR 69 l.136"
+      ]
+    },
+    {
+      "id": "renc43",
+      "texte": "Pièges de la pièce aux cent carillons : coucou et deux chevaliers mécaniques.",
+      "ref": [
+        "MSR 69 l.165",
+        "MSR 69 l.166"
+      ]
+    },
+    {
+      "id": "renc44",
+      "texte": "Dame Ingrid et une bonne dizaine de chats mutants (profil en Nuée), si on l'offense ou l'attaque.",
+      "ref": [
+        "MSR 69 l.170",
+        "MSR 69 l.178",
+        "MSR 69 l.211"
+      ]
+    },
+    {
+      "id": "renc45",
+      "texte": "Fantôme invisible lanceur d'objets (Peur 2) ; pénalité de -40 (ou -30) sans Seconde vue.",
+      "ref": [
+        "MSR 69 l.223",
+        "MSR 69 l.231",
+        "MSR 69 l.235"
+      ]
+    },
+    {
+      "id": "renc46",
+      "texte": "Dame Margritte, sorcière nécromancienne (13 B, liste de sorts).",
+      "ref": [
+        "MSR 70 l.105",
+        "MSR 70 l.115",
+        "MSR 70 l.119"
+      ]
+    },
+    {
+      "id": "renc47",
+      "texte": "Monstre de Wittgenstein : levé si la table touche le sol (3 Rounds) ; attaquée avant, Margritte peut en être la cible et il peut s'échapper.",
+      "ref": [
+        "MSR 70 l.74",
+        "MSR 70 l.76",
+        "MSR 70 l.87"
+      ]
+    },
+    {
+      "id": "renc48",
+      "texte": "Variantes du laboratoire : monstre électrique ou magnétique, être de cendres au profil de fantôme, machine à foudre (10 Blessures).",
+      "ref": [
+        "MSR 70 l.129",
+        "MSR 70 l.137",
+        "MSR 70 l.146"
+      ]
+    },
+    {
+      "id": "renc49",
+      "texte": "Slagdarg, ogre tortionnaire mutant (36 B), violent en dernier recours.",
+      "ref": [
+        "MSR 71 l.17",
+        "MSR 71 l.22"
+      ]
+    },
+    {
+      "id": "renc50",
+      "texte": "Variante : Fritz Carhingar, médecin détraqué qui poignarde.",
+      "ref": [
+        "MSR 71 l.72",
+        "MSR 71 l.78"
+      ]
+    },
+    {
+      "id": "renc51",
+      "texte": "Skavens : 3 guerriers à la chambre de la malepierre puis 5 à la fissure, qui fuient et ne combattent qu'en défense ; gaz après la fuite ou 5 Rounds.",
+      "ref": [
+        "MSR 71 l.90",
+        "MSR 71 l.104",
+        "MSR 71 l.115"
+      ]
+    },
+    {
+      "id": "renc52",
+      "texte": "Profils communs des gardes et sergents, rencontrés au château comme à Wittgendorf.",
+      "ref": [
+        "MSR 74 l.7",
+        "MSR 74 l.18",
+        "MSR 74 l.29"
+      ]
+    },
+    {
+      "id": "renc53",
+      "texte": "Lieutenant Shif Doppler : se rend s'il est surpris seul, puis tend un piège.",
+      "ref": [
+        "MSR 74 l.39",
+        "MSR 74 l.45"
+      ]
+    },
+    {
+      "id": "renc54",
+      "texte": "Sergent Kratz : bat en retraite s'il n'a aucune chance.",
+      "ref": [
+        "MSR 74 l.61",
+        "MSR 74 l.67"
+      ]
+    },
+    {
+      "id": "renc55",
+      "texte": "Cafards de l'Abreuvoir de Vie : des milliers d'insectes tombent du plafond ; Personnages infestés à -10 à tous leurs Tests.",
+      "ref": [
+        "MSR 66 l.17",
+        "MSR 66 l.21"
+      ]
+    },
+    {
+      "id": "renc56",
+      "texte": "Variante : un petit groupe de gobelins dans la caverne lance champignons à spores et pierres.",
+      "ref": [
+        "MSR 59 l.77"
+      ]
+    },
+    {
+      "id": "renc57",
+      "texte": "Variante : dame Ingrid attaque, prêtresse aussi puissante que sa fille ou morte-vivante (fantôme, banshee ou vampire).",
+      "ref": [
+        "MSR 69 l.219"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "30 PX pour avoir convaincu les hors-la-loi ; 30 PX pour avoir vaincu Kratz et les gardes ; 100 PX pour être entré dans le château.",
+      "ref": [
+        "MSR 73 l.9",
+        "MSR 73 l.10",
+        "MSR 73 l.11"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "50 PX pour la reprise de la haute lice et de la tour de garde ; 30 PX pour Hegel vaincu ; 30 PX pour Doppler capturé ou tué.",
+      "ref": [
+        "MSR 73 l.12",
+        "MSR 73 l.13",
+        "MSR 73 l.14"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "30 PX pour l'expérience de Margritte détruite ; 30 PX pour Margritte capturée ou tuée ; 30 PX pour la chambre de la malepierre trouvée.",
+      "ref": [
+        "MSR 73 l.15",
+        "MSR 73 l.16",
+        "MSR 73 l.17"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "1 Point de Destin et 150 PX si le château a été détruit.",
+      "ref": [
+        "MSR 73 l.18"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "PX libres pour l'interprétation, les idées et selon le mérite.",
+      "ref": [
+        "MSR 73 l.7",
+        "MSR 73 l.20"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Tables de jeu des gardes : 5d10 pistoles (poste de la porte fluviale), 3d10 pistoles d'argent (porte).",
+      "ref": [
+        "MSR 60 l.132",
+        "MSR 61 l.46"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Armes et munitions stockées aux portes (4 arbalètes et 230 carreaux ; 6 arbalètes et 164 carreaux ; 54 lances).",
+      "ref": [
+        "MSR 61 l.44",
+        "MSR 61 l.49",
+        "MSR 61 l.86"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Armurerie du donjon : 16 arbalètes, 500 carreaux, 12 cottes de mailles, 9 boucliers, 34 épées, 14 haches.",
+      "ref": [
+        "MSR 63 l.35"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "Armurerie de la tour de garde : arbalètes, lances lourdes, carreaux, boucliers, mailles, casques, épées.",
+      "ref": [
+        "MSR 64 l.72"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "Coffres du dortoir : 5d10 pistoles d'argent chacun.",
+      "ref": [
+        "MSR 63 l.78"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "Chambre de Kratz : potion de Soin (1d10+2 B) et gobelet en argent (8 pistoles).",
+      "ref": [
+        "MSR 63 l.82",
+        "MSR 63 l.84"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "Coffre de Doppler : collier en argent (3 CO) et anneau à rubis (4 CO).",
+      "ref": [
+        "MSR 63 l.96"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "Chambre de Hegel : coupe (6 pistoles) et carafe en argent (12 pistoles).",
+      "ref": [
+        "MSR 64 l.38"
+      ]
+    },
+    {
+      "id": "rec14",
+      "texte": "Possessions de Ludwig, dont une tabatière en or (1 CO, 8/-).",
+      "ref": [
+        "MSR 66 l.69"
+      ]
+    },
+    {
+      "id": "rec15",
+      "texte": "Deux statues en argent du temple (environ 120 CO, 10 Points d'Encombrement).",
+      "ref": [
+        "MSR 67 l.11"
+      ]
+    },
+    {
+      "id": "rec16",
+      "texte": "Miel mutant : 1d10 kilos ; consommé une semaine, immunité aux venins un mois (effets modifiables par le MJ).",
+      "ref": [
+        "MSR 68 l.33",
+        "MSR 68 l.37"
+      ]
+    },
+    {
+      "id": "rec17",
+      "texte": "Chambre de Slurd : collier en or (6 CO) et boucle d'oreille (2 CO) ; argenterie de la salle de banquet (9 CO).",
+      "ref": [
+        "MSR 68 l.45",
+        "MSR 69 l.13"
+      ]
+    },
+    {
+      "id": "rec18",
+      "texte": "Coffre de la chambre d'Ulfhednar : 23 CO et 18/- ; une épée dans la troisième chambre d'ami.",
+      "ref": [
+        "MSR 69 l.107",
+        "MSR 69 l.158"
+      ]
+    },
+    {
+      "id": "rec19",
+      "texte": "Bijoux portés par dame Ingrid et boîte à bijoux (dont tiare 175 CO, clé du garde-manger, médaillon avec une mèche de Gotthard).",
+      "ref": [
+        "MSR 69 l.198",
+        "MSR 69 l.202"
+      ]
+    },
+    {
+      "id": "rec20",
+      "texte": "Boîte à bijoux de dame Margritte : collier, boucles en rubis, diadème.",
+      "ref": [
+        "MSR 69 l.243"
+      ]
+    },
+    {
+      "id": "rec21",
+      "texte": "Bague de protection contre le feu, baguette de jais (NI -2) et pendentif (35 CO) de Margritte.",
+      "ref": [
+        "MSR 70 l.111"
+      ]
+    },
+    {
+      "id": "rec22",
+      "texte": "Grimoires (1d10 sorts chacun), livres de sorts et contacts de marchands de livres rares.",
+      "ref": [
+        "MSR 70 l.24",
+        "MSR 70 l.26",
+        "MSR 70 l.42"
+      ]
+    },
+    {
+      "id": "rec23",
+      "texte": "Journal de Dagmar et lettre de Gotthard (Document 15).",
+      "ref": [
+        "MSR 70 l.13",
+        "MSR 70 l.58"
+      ]
+    },
+    {
+      "id": "rec24",
+      "texte": "Informations des hommes-oiseaux et de Ludwig sur le château, la famille et Gotthard.",
+      "ref": [
+        "MSR 65 l.40",
+        "MSR 66 l.49"
+      ]
+    },
+    {
+      "id": "rec25",
+      "texte": "Variante : sauver les villageois vaut d'être acclamés en héros au village, au moins un temps.",
+      "ref": [
+        "MSR 69 l.152"
+      ]
+    },
+    {
+      "id": "rec26",
+      "texte": "Récupération du bateau des aventuriers, entreposé à la porte fluviale ou emporté en aval.",
+      "ref": [
+        "MSR 60 l.93",
+        "MSR 72 l.5"
+      ]
+    },
+    {
+      "id": "rec27",
+      "texte": "Objets des petites tables de la salle de banquet (télescope, loupe, sablier, miroir à main), sans valeur donnée.",
+      "ref": [
+        "MSR 69 l.26"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Alliance avec Sigrid et les hors-la-loi : indications vers l'entrée secrète et plan d'assaut.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 58 l.27",
+        "MSR 59 l.7",
+        "MSR 60 l.5"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Sergent Kratz mort ou vivant depuis la rencontre dans les bois (qui commande, qui répond à la porte, qui est au donjon).",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 58 l.17",
+        "MSR 61 l.27",
+        "MSR 63 l.5"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Survivants de la patrouille ou gardes tués avant l'attaque : ils modifient le tableau des gardes.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 58 l.33"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Bateau des aventuriers confisqué, entreposé à la porte fluviale.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 60 l.93"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Documents de la Tour à signaux obtenus ou manqués ; le journal les redonne ou les confirme.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 70 l.58"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Sigrid accepte de passer par les cavernes.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 59 l.7"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Sigrid accompagne les aventuriers dans la haute lice (seule ou avec deux hommes), sinon ses gens tiennent les deux portes.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 59 l.11",
+        "MSR 59 l.57"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Alarme donnée ou non : elle change les positions des gardes et l'état des pièces.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 59 l.19",
+        "MSR 61 l.11",
+        "MSR 63 l.11"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Moral des hors-la-loi : ils tiennent ou fuient selon les Tests après pertes.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 59 l.51"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Basse lice et tour de garde prises : fin du combat pour les hors-la-loi.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 59 l.57"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Squelettes vainqueurs des hors-la-loi : Hegel mène les restants à la haute lice pour protéger Margritte.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 59 l.57"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Dame Margritte avertie par Doppler ou un garde : ses actions changent.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 65 l.5"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "La tempête monte avec l'assaut et atteint son apogée à l'entrée du laboratoire.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 59 l.83",
+        "MSR 70 l.66"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Déguisement en gardes ou en mendiants : change qui interpelle les Personnages.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 61 l.15",
+        "MSR 61 l.19"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Mari de Sigrid découvert torturé dans la cage de la salle de réunion.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 63 l.90"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Domestiques du donjon convaincus ou non : aide, informations, réponse ou non aux appels de Doppler.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 63 l.45",
+        "MSR 63 l.94"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Orgue détruit : la musique du temple cesse.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 67 l.54"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Variante : villageois cobayes sauvés ; les aider à sortir demande les hors-la-loi.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 69 l.150",
+        "MSR 69 l.152"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Monstre de Wittgenstein levé, retourné contre Margritte ou échappé dans la campagne.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 70 l.74",
+        "MSR 70 l.76"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Aventuriers capturés : cellule c, équipement chez Slagdarg, passage secret possible.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 71 l.64"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Malepierre emportée par les skavens (boîte vide) ; les technomages font s'effondrer le château.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 71 l.96",
+        "MSR 72 l.5"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Château détruit, réduit à un tas de gravats.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 72 l.7",
+        "MSR 73 l.18"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "Piste de Gotthard von Wittgenstein à Middenheim (lettre, récit de Ludwig), qui relie à Le Pouvoir derrière le Trône.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 66 l.49",
+        "MSR 70 l.13",
+        "MSR 72 l.9"
+      ]
+    },
+    {
+      "id": "etat24",
+      "texte": "Sorts de nécromancie appris ou grimoires conservés : corruption, risque d'arrestation pour hérésie.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 70 l.36"
+      ]
+    },
+    {
+      "id": "etat25",
+      "texte": "Décompte de fin qui lit l'issue : hors-la-loi convaincus, château pénétré, Hegel, Doppler, expérience et Margritte, chambre de la malepierre.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 73 l.9",
+        "MSR 73 l.13",
+        "MSR 73 l.17"
+      ]
+    },
+    {
+      "id": "etat26",
+      "texte": "Hors-la-loi survivants en majorité et bonne impression faite à Sigrid : l'accueil du village après la destruction du château en dépend.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 59 l.51",
+        "MSR 59 l.57",
+        "MSR 76 l.11"
+      ]
+    },
+    {
+      "id": "etat27",
+      "texte": "Bateau des aventuriers récupéré dans la fuite, ou emporté vers l'aval et à retrouver ; le chapitre suivant repose sur leur barge.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 72 l.5",
+        "MSR 75 l.11"
+      ]
+    },
+    {
+      "id": "etat28",
+      "texte": "Portrait de Gotthard vu dans la salle des portraits : il permet de le reconnaître à Middenheim.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 66 l.29",
+        "PDT 12 l.32"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Aucun nombre de séances ni de jours de jeu n'a été relevé dans les fichiers du chapitre ; la conclusion parle seulement de « la fin de la session » (recherche de séance, session, jour, semaine sur les fichiers du chapitre).",
+      "ref": [
+        "MSR 73 l.7"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Gardes peu vigilants et lents à réagir sans officier ; ils battent en retraite en infériorité numérique.",
+      "ref": [
+        "MSR 58 l.21"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Entrer en force par la porte principale ou fluviale risque de finir en désastre ; la voie conseillée est la reconnaissance par l'entrée secrète puis les hors-la-loi.",
+      "ref": [
+        "MSR 59 l.5"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Le MJ peut changer l'issue des combats des hors-la-loi pour ajuster la tension selon la situation des joueurs.",
+      "ref": [
+        "MSR 59 l.53"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "La barbacane rend la porte principale particulièrement mortelle et les béliers ou l'artillerie inefficaces.",
+      "ref": [
+        "MSR 61 l.23"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "De jour, fortes chances d'être repéré (65 % par zone occupée) ; la nuit donne plus de marge, mais une lumière porte le risque à 80 %.",
+      "ref": [
+        "MSR 61 l.11",
+        "MSR 61 l.13"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "Les squelettes de la tour du Capitaine présentent peu de difficultés pour un groupe averti.",
+      "ref": [
+        "MSR 63 l.100"
+      ]
+    },
+    {
+      "id": "dur8",
+      "texte": "La Chose du potager est difficile à battre mais peut-être trop facile à éviter.",
+      "ref": [
+        "MSR 65 l.78"
+      ]
+    },
+    {
+      "id": "dur9",
+      "texte": "Les encadrés « joueurs grognards » proposent de durcir le chapitre pour des joueurs expérimentés.",
+      "ref": [
+        "MSR 59 l.61",
+        "MSR 65 l.108",
+        "MSR 69 l.219"
+      ]
+    },
+    {
+      "id": "dur10",
+      "texte": "La salle de la malepierre est à explorer en dernier ; son accès direct par l'autel ou les cachots mène à la fin de l'aventure et se retarde.",
+      "ref": [
+        "MSR 67 l.44",
+        "MSR 71 l.86",
+        "MSR 71 l.127"
+      ]
+    },
+    {
+      "id": "dur11",
+      "texte": "Le charnier est sans doute la voie d'accès aux cachots la plus difficile.",
+      "ref": [
+        "MSR 71 l.135"
+      ]
+    },
+    {
+      "id": "dur12",
+      "texte": "Les vers fouetteurs ne sont qu'un piège vivant qui affaiblit légèrement un ou deux Personnages.",
+      "ref": [
+        "MSR 59 l.73"
+      ]
+    },
+    {
+      "id": "dur13",
+      "texte": "Le charnier peut être trop facile à éviter pour des joueurs grognards.",
+      "ref": [
+        "MSR 65 l.108"
+      ]
+    },
+    {
+      "id": "dur14",
+      "texte": "Le combat contre Ulfhednar et Crakatz est potentiellement éprouvant ; l'encadré propose de le remplacer par un moment de répit.",
+      "ref": [
+        "MSR 69 l.148"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

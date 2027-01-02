@@ -1,19 +1,23 @@
 /**
  * Le bouclier du binôme du jezaïl à malepierre : Protectrice 2 au tireur et à son partenaire au contact, ni Course ni
- * Fuite volontaires, et la fuite forcée qui fait tomber le bouclier. ZI 44 l.55 ; #4202
+ * Fuite volontaires, et la fuite forcée qui fait tomber le bouclier. ZI 44 l.53 ; #4202
  */
+import { verdictDeDefenseReactive } from './combat/defense';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { laisserTomber } from '../engine/items/lacher';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { COND, poserLEtat } from '../engine/conditions';
-import { defaultParryWeapon, finishMelee, rangedDefenseModes } from '../engine/combat';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { defaultParryWeapon } from '../engine/modeDeCombat';
+import { finishMelee } from '../engine/combat';
+import { rangedDefenseModes } from '../engine/toucheResolue';
 import { protectriceQuiCompte } from '../engine/qualities/dispatch';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import type { Combatant, Weapon } from '../engine/types';
-import { findCreatureById, findTrappingById } from '../data';
+import { findTrappingById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { spawnEnemy } from './monde/spawn';
@@ -21,7 +25,6 @@ import { applyShipPostes } from './monde/shipPostes';
 import { chooseEnemyAction } from './monde/ai';
 import type { EnemyTurnInput } from './monde/ai/contrat';
 import { aiApproachPlan } from './combat/deplacement';
-import { refusDeDefenseReactive } from './combat/defense';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { tireSansEquipe } from './combat/arme';
 import { auContactParmi, bouclierDuBinome, effectifAuContactParmi } from './combat/surnombre';
@@ -31,10 +34,11 @@ import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { budgetsDAllure, refusDeCourse, refusDuBinome } from './refusDuTour';
 import { peutFuir, refusDEsquiveDeDesengagement } from './combat/desengagement';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
-import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { sourceDeLaGraine } from './rollSeam';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 const JEZAIL = 'jezail-a-malepierre';
 const BOUCLIER = 'bouclier-de-jezail';
@@ -53,7 +57,7 @@ function porteur(id: string, camp: Combatant['camp'], pos: { x: number; y: numbe
 
 /** Le Technomage du bestiaire, armé de son jezaïl. */
 function technomage(pos: { x: number; y: number }): Combatant {
-  return spawnEnemy({ presetCreature: findCreatureById('technomage')!, presetId: 'technomage' }, 'technomage-1', pos, sourceDeLaGraine);
+  return spawnEnemy({ presetCreature: entreeDe('creatures', 'technomage', catalogueDuProcessus())!, presetId: 'technomage' }, 'technomage-1', pos, sourceDeLaGraine);
 }
 
 const tenu = (c: Combatant, trappingId: string): Weapon => c.weapons.find((w) => w.trappingId === trappingId)!;
@@ -65,7 +69,7 @@ const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: false, 
 describe.each([
   { nom: 'héros', camp: 'groupe' as const, tireur: (pos: { x: number; y: number }) => porteur('tireur', 'groupe', pos, [JEZAIL]) },
   { nom: 'PNJ', camp: 'ennemis' as const, tireur: technomage },
-])('le binôme au bouclier du jezaïl, $nom — ZI 44 l.55', ({ camp, tireur }) => {
+])('le binôme au bouclier du jezaïl, $nom — ZI 44 l.53', ({ camp, tireur }) => {
   function binome(): { T: Combatant; P: Combatant } {
     return { T: tireur({ x: 5, y: 5 }), P: porteur('partenaire', camp, { x: 6, y: 5 }, [BOUCLIER]) };
   }
@@ -170,7 +174,7 @@ describe.each([
       const action = chooseEnemyAction(input);
       // Les budgets que la porte du joueur laisse (`budgetsDAllure`), comme le tour de l'IA les passe.
       const battle = { combatants: [P, ...(avecTireur ? [T] : []), cible], acted: false, movementUsed: 0 } as unknown as BattleState;
-      return { action, ...aiApproachPlan(input, action, budgetsDAllure(scene, battle, P, { charge: 8, course: 12 }), () => 8) };
+      return { action, ...aiApproachPlan(input, action, budgetsDAllure(scene, battle, P, { charge: 8, course: 12 }), () => 8, () => 0) };
     };
     const charge = plan(8, true);
     expect(charge.allure).toBe('charge');
@@ -216,7 +220,7 @@ describe('le Surnombre compte un cavalier et sa monture pour un — LDB 14 l.108
   });
 });
 
-describe('la fuite forcée du partenaire : le bouclier tombe au sol, il fuit — ZI 44 l.55', () => {
+describe('la fuite forcée du partenaire : le bouclier tombe au sol, il fuit — ZI 44 l.53', () => {
   let banc: Banc;
   beforeEach(() => { banc = ouvrirLeBanc(); });
 
@@ -242,7 +246,7 @@ describe('la fuite forcée du partenaire : le bouclier tombe au sol, il fuit —
   });
 });
 
-describe('la fenêtre de Défense du héros contre un tir s’ouvre par le bouclier du binôme — ZI 44 l.55', () => {
+describe('la fenêtre de Défense du héros contre un tir s’ouvre par le bouclier du binôme — ZI 44 l.53', () => {
   it('le tireur héros seul ne pare pas le tir ; au contact de son partenaire, la fenêtre s’ouvre', () => {
     const banc = ouvrirLeBanc();
     const T = porteur('tireur', 'groupe', { x: 5, y: 5 }, [JEZAIL]);
@@ -250,13 +254,13 @@ describe('la fenêtre de Défense du héros contre un tir s’ouvre par le boucl
     const archer = combattantDeTest({ id: 'archer', label: 'archer', camp: 'ennemis', pos: { x: 12, y: 5 }, weapons: [ARC] });
     const scene = { id: 's', label: '', dimensions: { w: 14, h: 12 }, layers: [{ z: 0, tiles: Array(168).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never;
     banc.setState({ scene, party: [T, P], battle: { ...combat([archer, T, P]), over: null } as never });
-    expect(refusDeDefenseReactive(banc.getState(), archer, T, ARC)).toBeNull();
+    expect(verdictDeDefenseReactive(banc.getState(), archer, T, ARC).refus).toBeNull();
     P.pos = { x: 8, y: 8 };
-    expect(refusDeDefenseReactive(banc.getState(), archer, T, ARC)).toBe('tir-non-opposable');
+    expect(verdictDeDefenseReactive(banc.getState(), archer, T, ARC).refus).toBe('tir-non-opposable');
   });
 });
 
-describe('donnée : le bouclier d’équipe du jezaïl — ZI 44 l.55', () => {
+describe('donnée : le bouclier d’équipe du jezaïl — ZI 44 l.53', () => {
   it('`bouclierDEquipe` se résout vers un bouclier à la seule Protectrice 2', () => {
     const b = findTrappingById(findTrappingById(JEZAIL)!.bouclierDEquipe!.id)!;
     expect(b.shield).toBe(true);

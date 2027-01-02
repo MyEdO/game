@@ -1,5 +1,6 @@
 /** LDB 23 l.74-100 ; CRB 048 l.98-127 ; LSS 42 l.15-73 */
 import { describe, expect, it } from 'vitest';
+import { resolution } from './resolution.testkit';
 import { craftSpecOf, ouvrageDArtisanat } from './activities';
 import { coteDeLaPose, coteDeLOuvrage, ouvrageDePoseDe, optionsPrises, ouvragesPoursuivis } from './ouvrages';
 import { BAREME_DE_TEST } from './ouvrages.testkit';
@@ -77,7 +78,7 @@ describe('ouvragesPoursuivis — ce que poursuit une Activité', () => {
 
 describe('coteDeLaPose — la gravure (DPG 33 l.7-19)', () => {
   const rune = (id: string, champs: object) => ({ id, type: 'qualities', label: id, desc: id, polarite: 'atout', subType: 'arme', source, capabilities: { objetMagique: true }, rune: champs });
-  const activite = (ouvrage: object) => ({ id: 'graver', type: 'activities', label: 'Graver', icon: 'navigation/activite', contexts: ['interlude'], test: { skill: { id: 'metier' }, difficulty: 'intermediaire' }, ouvrage, source });
+  const activite = (ouvrage: object) => ({ id: 'graver', type: 'activities', label: 'Graver', icon: 'navigation/activite', contexts: ['interlude'], resolution: resolution({ skill: { id: 'metier' }, difficulty: 'intermediaire' }), ouvrage, source });
   const gravure = { cote: 'rune', difficulties: { ordinaire: 'accessible', majeure: 'complexe' }, outilsDe: { id: 'metier' } };
   const lu = (ouvrage: object) => catalogueDeTest({ ...livreDe(cat), 'qualities.json': [rune('simple', { dr: 7 }), rune('reine', { dr: 9, majeure: true })], 'activities.json': [activite(ouvrage)] } as never); // ids de fixture hors de l'index des ids
   it('les DR de la fiche de la rune, à la Difficulté de sa sorte', () => {

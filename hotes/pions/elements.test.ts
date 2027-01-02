@@ -2,15 +2,15 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { narratif } from '../../src/noyau/monde/clues.fixture';
 import { revealClue } from '../../src/noyau/monde/clues';
+import { composerLeJeu } from '../../src/hote/catalogue';
 import { zonesDeLEtat } from '../../src/hote/ecran.testkit';
-import { entite, puce, type Entite } from '../../src/hote/elements';
+import { entite, puce, type Entite} from '../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { tenueDesJetons } from '../../src/hote/partie';
+import { type DessinsDeLHote } from '../kit/elements';
 import { monterLaGestion } from './pageDeGestion';
 import { type ZonesDeLEcran } from '../../src/hote/ecran/zones';
-import { composerLeJeu } from '../../src/hote/catalogue';
-import { tenueDesJetons } from '../../src/hote/partie';
 import { partieAuBourg } from '../../src/noyau/auBourg.testkit';
-import type { DessinsDeLHote } from '../kit/elements';
 
 /** Les dessins de l'hôte de test, vides. */
 const DESSINS: DessinsDeLHote = { icone: () => ({ svg: '' }), fond: () => '', paysage: () => '', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 } };

@@ -9,6 +9,7 @@ import { testScenarios } from '../../scenes/test-scenarios/index';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { fromBrass, toBrass } from '../../engine/money';
 import { distributeCredit, drainGroup, partyMoneyTotal, payFromGroup } from '../../noyau/bourseFlow';
+import { SOURCE_DE_TEST } from '../../noyau/bourse.testkit';
 import { riverNavigation } from '../../data';
 import { reparationTemporaireTient } from '../voyageEnMer/reparationTemporaire';
 import { setVesselHull } from '../voyageEnMer/coque';
@@ -72,7 +73,7 @@ describe('Scénario Commerce fluvial — carte fidèle à l’Index géographiqu
     expect(scen.category).toBe('marche');
     const places = scenConstruit.worldMap!.places;
     const place = (id: string) => places.find((p) => p.id === `p-${id}`)!;
-    // Indices recopiés de l'Index (MSRC 40 l.182 Altdorf, MSRC 40 l.221 Kemperbad, MSRC 40 l.215 Grünburg, MSRC 40 l.231 Ubersreik).
+    // Indices recopiés de l'Index (MSRC 40 l.180 Altdorf, MSRC 40 l.219 Kemperbad, MSRC 40 l.213 Grünburg, MSRC 40 l.229 Ubersreik).
     expect(place('altdorf')).toMatchObject({ taille: 4, richesse: 5, market: { produits: ['commerce-terre'] } });
     expect(place('kemperbad')).toMatchObject({ taille: 3, richesse: 4, market: { wineBonusEchelons: 2 } });
     expect(place('grunburg')).toMatchObject({ taille: 3, richesse: 2, market: { produits: ['commerce-terre'] } });
@@ -80,7 +81,7 @@ describe('Scénario Commerce fluvial — carte fidèle à l’Index géographiqu
     // Chaque Lieu de la carte a un marché (LandMarketProfile) et est relié par barge.
     expect(places.every((p) => p.market)).toBe(true);
     expect(scenConstruit.worldMap!.routes.every((r) => r.modes.includes('barge-fluviale'))).toBe(true);
-    // Les Hameaux (Taille 1) restent hors carte mais dans les données (MSRC 40 l.136).
+    // Les Hameaux (Taille 1) restent hors carte mais dans les données (MSRC 40 l.134).
     expect(REIK_INDEX.some((e) => e.taille === 1)).toBe(true);
     expect(places.some((p) => p.id === 'p-furtild')).toBe(false);
   });
@@ -112,8 +113,8 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
   beforeEach(launch);
 
   it('achète une cargaison à Grünburg, descend le Reik avec la cargaison en cale et la revend plus cher à Altdorf', () => {
-    // Bourse large pour garantir l'achat du LOT PLEIN (pas de surcoût de lot partiel, MSRC 40 l.128).
-    distributeCredit(get, banc.setState, { gold: 200000, silver: 0, brass: 0 });
+    // Bourse large pour garantir l'achat du LOT PLEIN (pas de surcoût de lot partiel, MSRC 40 l.126).
+    distributeCredit(get, banc.setState, { gold: 200000, silver: 0, brass: 0 }, SOURCE_DE_TEST);
     expect(get().scene?.id).toBe('quai-grunburg');
 
     // ── ACHAT à Grünburg (R 2) ──
@@ -130,7 +131,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     const buyEnc = Math.min(carrierFreeEnc(primaryCargoCarrier(get())!), offer.enc);
     const purseBeforeBuy = toBrass(partyMoneyTotal(get));
     acheterAuMarche(get, 'marcheDeTerre', carrierId, offer.cargoId, buyEnc);
-    draineCascadeDifferee(get, () => banc.reprendreTout()); // le Marchandage de la halle (MSRC 40 l.124)
+    draineCascadeDifferee(get, () => banc.reprendreTout()); // le Marchandage de la halle (MSRC 40 l.122)
     const spent = purseBeforeBuy - toBrass(partyMoneyTotal(get));
     expect(spent).toBeGreaterThan(0);
     expect(primaryCargoCarrier(get())!.cargo.length).toBe(1);
@@ -144,7 +145,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     expect(positionDuGroupe(get())?.lieu).toBe('p-altdorf'); // arrivé à la capitale
     expect(primaryCargoCarrier(get())!.cargo.length).toBe(1); // cargaison PERSISTÉE pendant le voyage
 
-    // ── VENTE à Altdorf (Florissant R 5 → Mise à prix +10 %, MSRC 40 l.152) ──
+    // ── VENTE à Altdorf (Florissant R 5 → Mise à prix +10 %, MSRC 40 l.150) ──
     seedBattleRng(3);
     get().ouvrirLeMarche();
     get().jetValider('cascade');
@@ -307,7 +308,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     const max = get().vessel!.wounds!.max;
     setVesselHull(get, banc.setState, max, max);
     banc.setState({ vessel: { ...get().vessel!, conditions: [{ id: 'reparation-temporaire', value: 1 }] } });
-    drainGroup(get, banc.setState, partyMoneyTotal(get));
+    drainGroup(get, banc.setState, partyMoneyTotal(get), SOURCE_DE_TEST);
     const avant = etatDeLaReparation();
     expect(avant.cuivre).toBe(0);
 
@@ -327,9 +328,9 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     arriverAAltdorf();
     const avant = etatDeLaReparation();
     const coutAnnonce = toBrass({ gold: 2, silver: 0, brass: 0 });
-    expect(payFromGroup(get, banc.setState, fromBrass(avant.cuivre - coutAnnonce), { motif: 'perte' })).not.toBeNull();
+    expect(payFromGroup(get, banc.setState, fromBrass(avant.cuivre - coutAnnonce), { motif: 'perte', source: SOURCE_DE_TEST })).not.toBeNull();
     jouerLOffre('reparerLeNavire');
-    distributeCredit(get, banc.setState, { gold: 10, silver: 0, brass: 0 });
+    distributeCredit(get, banc.setState, { gold: 10, silver: 0, brass: 0 }, SOURCE_DE_TEST);
     const cuivreAvantTravaux = toBrass(partyMoneyTotal(get));
 
     reussirLaReparation(9, 4);
@@ -348,7 +349,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     jouerLOffre('reparerLeNavire');
     expect(draineCascade(get, 2, (etape) => etape.kind === TEST ? 25 : 9)).toEqual([TEST, DEGATS]);
 
-    if (garderLeCalfatage) drainGroup(get, banc.setState, partyMoneyTotal(get));
+    if (garderLeCalfatage) drainGroup(get, banc.setState, partyMoneyTotal(get), SOURCE_DE_TEST);
     else {
       const { max } = get().vessel!.wounds!;
       setVesselHull(get, banc.setState, max, max);

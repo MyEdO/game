@@ -17,11 +17,15 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { createHero } from '../engine/character';
 import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { COND, hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { setEngaged } from '../engine/engagement';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -31,7 +35,7 @@ const vivant = (banc: Banc, id: string): Combatant => banc.getState().battle!.co
 function duel(regles: Parameters<typeof catalogueDuBanc>[0] = {}, fate = 1) {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ ...SANS_DEROUTE, 'combat-deviation-critique': false, ...regles }) });
   const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'groupe');
-  H.wounds.current = 1;
+  poserLesBlessures(H, { ...H.wounds, current: 1 });
   H.fate = fate;
   setEngaged(E, H);
   setEngaged(E, T!);
@@ -133,7 +137,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
   it.each([['survivre'], ['accepter']] as const)('une perte de E pendant le coup lui ôte l’Avantage pour de bon (LDB 14 l.217) : %s', (issue) => {
     const { banc, H, E } = duel();
     poserLElan(E, 3);
-    E.wounds.current = 40;
+    poserLesBlessures(E, { ...E.wounds, current: 40 });
     H.traits = [...(H.traits ?? []), { id: 'sang-corrosif' }];
     coupLetal(banc, H, E);
     const avant = elanDe(vivant(banc, E.id));
@@ -145,7 +149,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
   it.each([[0, null, 1], [1, 'eviter', 0], [1, 'survivre', 1]] as const)('la seconde arme qui tue d’office un Inconscient vaut son Avantage (LDB 10 l.769 ; LDB 16 l.113) : Destin %s, %s', (fate, issue, gagne) => {
     const { banc, H, E } = duel({ 'combat-cible-inconsciente': 'mort-auto' }, fate);
     poserLEtat(H, COND.inconscient, 1, banc.getState().catalogue, { auteur: null });
-    const res = { hit: true, autoKill: true, attackerRoll: 12, netSL: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } as const;
+    const res = naitreLaTouche({ autoKill: true, attackerRoll: 12, netSL: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, E, H, MELEE, res, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, deferAttackerAdvantage: true, secondeFrappe: true } } as ApplicationDuCoup);
     if (issue) trancher(banc, H, issue);
     expect(elanDe(vivant(banc, E.id))).toBe(gagne);
@@ -166,7 +170,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
     it.each([['eviter', false], ['survivre', true]] as const)(`l’attribut des Cieux d’un Sort${critique ? ' à l’Incantation Critique' : ''} épargne les voisins d’un coup évité : %s`, (issue, touche) => {
       const { banc, H, E, T } = duel();
       H.characteristics.endurance = 15;
-      T.wounds.current = 12;
+      poserLesBlessures(T, { ...T.wounds, current: 12 });
       E.pos = { x: 5, y: 5 };
       H.pos = { x: 10, y: 10 };
       T.pos = { x: 10, y: 11 };
@@ -180,7 +184,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
   }
 
   /** Sang corrosif : les Engagés de H, dont E, perdent 1d10 Blessures à sa perte. LDB 85 l.310 */
-  const corrosif = (d: ReturnType<typeof duel>) => { d.H.traits = [...(d.H.traits ?? []), { id: 'sang-corrosif' }]; d.E.wounds.current = 40; return d; };
+  const corrosif = (d: ReturnType<typeof duel>) => { d.H.traits = [...(d.H.traits ?? []), { id: 'sang-corrosif' }]; poserLesBlessures(d.E, { ...d.E.wounds, current: 40 }); return d; };
   for (const relue of [false, true]) {
     it(`le Sang corrosif de la victime${relue ? ', partie relue avant le choix' : ''} : évité, aucun Engagé ne perd rien`, () => {
       const { banc, H, E } = corrosif(duel());
@@ -213,7 +217,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
   for (const relue of [false, true]) {
     it.each([['eviter', false], ['survivre', true], ['accepter', true]] as const)(`le Sang corrosif du Sort dont le Critique attend l’étape Dévier/Subir${relue ? ', partie relue avant elle' : ''} : %s`, (issue, perdu) => {
       const { banc, H, E } = corrosif(duel({ 'combat-deviation-critique': true }));
-      H.wounds.current = 12;
+      poserLesBlessures(H, { ...H.wounds, current: 12 });
       H.armour = { tete: 6, brasG: 6, brasD: 6, corps: 6, jambeG: 6, jambeD: 6 };
       E.talents = [...E.talents, { talentId: 'diction-instinctive', times: 1 }];
       imposerLesD100(1, 100);
@@ -230,7 +234,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
 
   it('le Sang corrosif du Sort dont le Critique est dévié se joue une fois l’étape close', () => {
     const { banc, H, E } = corrosif(duel({ 'combat-deviation-critique': true }));
-    H.wounds.current = 12;
+    poserLesBlessures(H, { ...H.wounds, current: 12 });
     H.armour = { tete: 6, brasG: 6, brasD: 6, corps: 6, jambeG: 6, jambeD: 6 };
     E.talents = [...E.talents, { talentId: 'diction-instinctive', times: 1 }];
     imposerLesD100(1, 100);
@@ -257,7 +261,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
 
   it('la Chanson de marin prend fin aux Dégâts d’un Sort (MDG 39 l.38)', () => {
     const { banc, H, E, T } = chant(duel());
-    H.wounds.current = 12;
+    poserLesBlessures(H, { ...H.wounds, current: 12 });
     applyCast(banc.getState, banc.setState, PASSE, E, [H], SORT_A_DEGATS, { ...INCANTATION_CRITIQUE, isCritical: false }, false);
     expect(vivant(banc, H.id).wounds.current).toBe(9);
     expect((vivant(banc, T.id).activeEffects ?? []).filter((e) => e.effectId === 'chant-de-test')).toEqual([]);

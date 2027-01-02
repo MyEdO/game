@@ -11,7 +11,8 @@ import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { availableChars } from '../engine/careerSlots';
-import { levelsForCareer } from '../data/index';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { isWearable } from '../engine/items/port';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { itemLabel } from '../engine/items/don';
@@ -19,7 +20,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { BOURSE_TRAPPING_ID } from '../engine/bourse';
 import { nomDe } from '../engine/nom';
-import { emptyScene } from './monde/scene';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { t } from '../i18n';
 import { seedBattleRng } from './battleRng';
@@ -34,6 +34,7 @@ import { messageOpHorsDeSaCible } from './effets/feuille';
 import { gestesDExploration } from './gestesDExploration';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Un banc à deux engagés et deux compagnies ; `r` passe à la réserve de la compagnie du groupe. */
 function unMembreEnReserve() {
@@ -304,7 +305,7 @@ describe('les verbes hors scène d’un membre en réserve', () => {
   it('il dépense ses PX en une Augmentation de Caractéristique de sa carrière', () => {
     const { banc, enReserve } = unMembreEnReserve();
     banc.setState((s) => ecrireActeur(s, 'r', (h) => ({ ...h, xp: 1000 })));
-    const char = availableChars(levelsForCareer(enReserve().career ?? ''), enReserve().careerLevel ?? 1)[0];
+    const char = availableChars(levelsForCareer(enReserve().career ?? '', catalogueDuProcessus()), enReserve().careerLevel ?? 1)[0];
     const avant = enReserve();
     banc.getState().acheterLaCaracteristique('r', char);
     const apres = enReserve();

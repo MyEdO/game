@@ -1,13 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createHero } from '../engine/character';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { pionsRetirables, stacks } from '../engine/conditions';
 import { fateSaveOrDie } from '../engine/fortune';
 import { effectiveMovement } from '../engine/encumbrance';
 import { isEngagedWith } from '../engine/engagement';
 import { chebyshev } from '../engine/grid';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { hasTalent } from '../engine/magic';
 import { traitsPortes } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
@@ -19,8 +17,12 @@ import { constaterLesMisesHorsDeCombat } from '../noyau/combat/finDeCombat';
 import { depenserLaChance } from '../noyau/corruptionFlow';
 import { terminerLaSeance } from '../noyau/paieDesAmbitions';
 import { purgeExpiredSummons } from '../noyau/summonFlow';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
+import { pionsRetirables } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
+import { hasTalent } from '../engine/canauxDeMagie';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const SORT = 'cauteriser';
 let banc: Banc;
@@ -48,7 +50,7 @@ function poser(vdm: boolean): void {
   const { combatants } = banc.getState().battle!;
   [lanceur, compagnon] = combatants.filter((c) => c.camp === 'groupe');
   adversaire = combatants.find((c) => c.camp === 'ennemis')!;
-  for (const c of combatants) { c.wounds = blessuresDeBase(200, 200, c); c.pos = undefined; }
+  for (const c of combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.pos = undefined; }
   lanceur.pos = { x: 8, y: 8 };
   banc.setState({ pendingCascade: null, pendingLogQueue: [] });
   seedBattleRng(1);

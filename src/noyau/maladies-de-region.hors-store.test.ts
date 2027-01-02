@@ -17,8 +17,12 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { garanti } from '../lib/garanti';
+import { MALADIES_DE_TEST, idDeMaladie } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 
-const BROUILLARD = 'brouillard-des-pensees';
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
+
+const BROUILLARD = idDeMaladie('brume-de-test');
 const PORT = lieuDeTest('port');
 const AUTRE_PORT = lieuDeTest('autre-port');
 const COLONIE = lieuDeTest('colonie');

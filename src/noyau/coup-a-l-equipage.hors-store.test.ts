@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { elanFixe } from '../engine/elan.testkit';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { toucheAuJetPose, type JetDePiece } from '../engine/combat';
+import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { evaluateMissile } from '../engine/magic';
 import type { SpellData } from '../data';
 import type { Combatant, Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -12,13 +9,16 @@ import { draineCascade } from './cascade.testkit';
 import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { victimeEnVue } from './combat/resolution';
 import { applyCast } from './combat/resolutionDuSort';
-import type { BattleState } from './etat';
 import { PASSE } from './laissezPasser.testkit';
 import type { CombattantDeRencontreOuTrajet } from './monde/coqueDeCampagne';
-import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { toucheAuJetPose } from '../engine/toucheResolue';
+import type { JetDePiece } from '../engine/modeDeCombat';
+import { evaluateMissile } from '../engine/testDeMagie';
+import type { BattleState } from './etatDeBataille';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Un coup ordinaire sur un navire : le même d100, inversé, dit s'il frappe un marin exposé ou la coque. MDG 68 l.7-20, l.47 ;
  *  MSRC 29 l.7-27 */
@@ -26,11 +26,8 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
-const mk = (id: string, p: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
-  id, name: id, label: id, camp: 'groupe', characteristics: { ...CHARS }, wounds: blessuresDeBase(30), advantage: elanFixe(0),
-  conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [], pos: { x: 9, y: 5 }, size: 'moyenne', weapons: [], items: [],
-  fate: 0, activeEffects: [], liveTraits: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...p,
-} as unknown as Combatant);
+const mk = (id: string, p: SurchargeDeCombattant = {}): Combatant =>
+  combattantDeTest({ id, label: id, camp: 'groupe', characteristics: CHARS, wounds: blessuresDeBase(30), pos: { x: 9, y: 5 }, size: 'moyenne', ...p });
 const canon = { uid: 'canon', label: 'Canon', type: 'distance', subType: 'artillerie', damage: { plusBF: false, flat: 30 }, qualities: [] } as unknown as Weapon;
 /** Une arme portée, qui n'entame pas la coque. MDG 68 l.41 */
 const mousquet = { uid: 'mousquet', label: 'Mousquet', type: 'distance', damage: { plusBF: false, flat: 30 }, qualities: [] } as unknown as Weapon;

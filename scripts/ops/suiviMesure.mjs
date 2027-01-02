@@ -14,7 +14,7 @@ import { GESTES_DU_BOARD, issuesDeGh, mesurer } from './board.mjs'
 import { lignesDeLaMesure, lireMesure, porteeDe } from './suiviDonnee.mjs'
 import { ecrireSuivi, lireLeSuivi, nomDeLaMesure, relire } from './suiviFichiers.mjs'
 import { prefixeDeRefus } from '../guards/lib/categorieDeRefus.mjs'
-import { BorneAbsente } from '../guards/lib/gitPorte.mjs'
+import { BorneAbsente } from '../guards/lib/git/verdict.mjs'
 import { inventaire } from './worktrees.mjs'
 
 /** Le verrou de la mesure EN COURS du suivi de l'épique `n`, pris sans attente pour toute sa durée. PURE. */

@@ -43,7 +43,7 @@ import {
   nomObserve,
 } from './visionDuGroupe';
 import { cibleDeLaDotation } from '../data/schemas/catalogue/references';
-import type { TrappingRef } from '../data/schemas/grammaire/reference';
+import type { BrancheDeDotation } from '../data/schemas/catalogue/objets';
 import { gabaritDObjet } from '../engine/items/gabarit';
 import { identiteDeCiblage, libelleDePsy, libelleDeTalent, type NomDIndividu } from '../engine/psych/ciblage';
 import { parsePsychTraits } from '../engine/psych/registry';
@@ -95,7 +95,7 @@ import { effetsAPenitence } from '../engine/conditions';
 import { itemCapability } from '../engine/capabilities';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { isHeld, isWeaponActive, objetSourceDeLArme } from '../engine/weaponLoad';
-import { attackTestOf } from '../engine/combat';
+import { attackTestOf } from '../engine/modeDeCombat';
 import { profilDArme, type ProfilDArme } from '../engine/weaponStats';
 import { profilDuPorteur } from '../engine/statblock';
 import { qualitesDeLArmeEtDeSonObjet, raisonDuSommeil, resolveQualities, uneMagieDort } from '../engine/qualities/dispatch';
@@ -122,7 +122,9 @@ import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { cibleDuCodex, type CibleDuCompendium } from './codex/registry';
+import { dessinDuSortALaCouleur } from './dessinDuSort';
 import { armesDuCombattant } from './equipementDessine';
+import { dessinDeLArme } from './apparence/gardeRobe';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { enTete, t } from '../i18n';
 import { attaquesDesPAReserves, type ArmeMitigee } from '../engine/armourBypass';
@@ -143,8 +145,8 @@ export interface CaracteristiqueDeLaFiche { cle: CharKey; abrege: string; libell
 export interface Renvoyable { libelle: string; renvoi: CibleDuCompendium | null }
 
 /** Une Compétence : son id et sa Spécialisation (`RefDesignee`), son nom (Spécialisation comprise), la valeur de son
- *  Test (`testValue`), la Caractéristique qui la porte (`effectiveSkillCharKey`) et ses Augmentations. */
-export interface CompetenceDeLaFiche extends Renvoyable, RefDesignee { valeur: number; caracteristique: CharKey; avances: number }
+ *  Test (`testValue`), la Caractéristique qui la porte (`effectiveSkillCharKey`), ses Augmentations et ses `modificateurs` (`testValueParts`). */
+export interface CompetenceDeLaFiche extends Renvoyable, RefDesignee { valeur: number; caracteristique: CharKey; avances: number; modificateurs: ModificateurDeLaFiche[] }
 
 /** Un Talent effectif (`effectiveTalents`) : son id et sa Spécialisation (`RefDesignee`), son nom, son niveau, sa
  *  description sur l'entrée effective du catalogue (`composer`), `null` sans description. */
@@ -207,29 +209,51 @@ export interface PossessionDeLaFiche extends Renvoyable {
 export const estEquipee = (p: Pick<PossessionDeLaFiche, 'etat'>): boolean => p.etat?.sorte === 'enMain' || p.etat?.sorte === 'portee';
 
 /** L'icône de l'objet ou de l'arme `x` : celle de sa fiche, de sa forme (`formeResolue`, racine de `apparences.json`),
- *  de son Groupe (`groupeDeLArme`), à défaut `objet/divers`. Patron : `renduDeLArme` (`effetsDeLAppel.ts`). */
-export const iconeDeLObjet = (x: SourceDeForme & { subType?: string; weaponGroup?: string }, cat: Catalogue): string =>
-  entreeDe('trappings', x.trappingId, cat)?.icon ?? entreeDe('apparences', formeResolue(x, cat), cat)?.icon
-    ?? entreeDe('weaponGroups', groupeDeLArme(x, cat) ?? groupeDeLArme(entreeDe('trappings', x.trappingId, cat) ?? {}, cat), cat)?.icon ?? 'objet/divers';
+ *  de son Groupe (`groupeDeLArme`), à défaut `objet/divers`. Une arme que sa forme dessine (`dessinDeLArme`) la porte devant
+ *  (`arme/<forme>/<icône>`) : un hôte peint la forme, ou trace l'icône. Une arme naturelle, celle du Trait qui la donne. Patron : `renduDeLArme` (`effetsDeLAppel.ts`). MyEdO/game#6587 */
+export function iconeDeLObjet(x: SourceDeForme & { subType?: string; weaponGroup?: string; attackKind?: string }, cat: Catalogue): string {
+  if (x.natural) return entreeDe('traits', x.attackKind, cat)?.icon ?? 'creature/griffes';
+  const fiche = entreeDe('trappings', x.trappingId, cat);
+  if (fiche?.icon) return fiche.icon;
+  const forme = entreeDe('apparences', formeResolue(x.shape || !fiche ? x : { shape: fiche.shape }, cat), cat);
+  const icone = forme?.icon ?? entreeDe('weaponGroups', groupeDeLArme(x, cat) ?? groupeDeLArme(fiche ?? {}, cat), cat)?.icon ?? 'objet/divers';
+  return forme && dessinDeLArme({ id: forme.id }, {}, cat) ? `arme/${forme.id}/${icone}` : icone;
+}
 
-/** L'icône de ce qu'une dotation donne, par la catégorie Codex de sa fiche ; un objet, celle de sa forme (`iconeDeLObjet`). */
-const ICONE_DE_LA_DOTATION: Readonly<Record<string, (id: string, cat: Catalogue) => string | undefined>> = {
+/** L'icône d'une entrée, par sa catégorie au Codex ; un objet, celle de sa forme (`iconeDeLObjet`) ; un Talent qui n'a pas la sienne, celle de la première Compétence qu'il aide. */
+const ICONE_DE_L_ENTREE: Readonly<Record<string, (id: string, cat: Catalogue) => string | undefined>> = {
+  characteristics: (id, cat) => entreeDe('characteristics', id, cat)?.icon,
+  skills: (id, cat) => entreeDe('skills', id, cat)?.icon,
+  talents: (id, cat) => {
+    const talent = entreeDe('talents', id, cat), aidee = talent?.test?.matches?.flatMap((m) => ('skill' in m && m.skill ? [m.skill.id] : []))[0];
+    return talent?.icon ?? entreeDe('skills', aidee, cat)?.icon;
+  },
+  spells: (id, cat) => { const sort = entreeDe('spells', id, cat); return sort && dessinDuSortALaCouleur(sort); },
+  traits: (id, cat) => entreeDe('traits', id, cat)?.icon ?? 'scenario/bestiaire',
   creatures: () => 'scenario/bestiaire',
   vehicles: (id, cat) => entreeDe('vehicles', id, cat)?.icon,
   siegeEngines: (id, cat) => entreeDe('weaponGroups', groupeDeLArme(entreeDe('siegeEngines', id, cat) ?? {}, cat), cat)?.icon,
-  trappings: (id, cat) => iconeDeLObjet(gabaritDObjet(id, undefined, undefined, cat) ?? {}, cat),
+  trappings: (id, cat) => iconeDeLObjet({ trappingId: id }, cat),
 };
 
+/** L'icône de l'entrée que `renvoi` désigne, aucune d'une catégorie qui ne se dessine pas. */
+export const iconeDuRenvoi = (renvoi: CibleDuCompendium | null | undefined, cat: Catalogue): string | undefined => (renvoi ? ICONE_DE_L_ENTREE[renvoi.categorie]?.(renvoi.id, cat) : undefined);
+
+/** L'objet `id` du catalogue : sa fiche du Codex et son icône. */
+export const objetEnVue = (id: string, cat: Catalogue): Renvoyable & Pick<PossessionDeLaFiche, 'icone'> =>
+  ({ ...renvoyable('trappings', id, refLabel('trappings', { id }, undefined, cat), cat), icone: iconeDeLObjet(gabaritDObjet(id, undefined, undefined, cat) ?? {}, cat) });
+
 /** Une dotation, objet ou possession, nommée à la fiche du Codex qu'elle désigne (`cibleDeLaDotation`). */
-export function renvoyableDeLaDotation(ref: TrappingRef, cat: Catalogue): Renvoyable {
+export function renvoyableDeLaDotation(ref: BrancheDeDotation, cat: Catalogue): Renvoyable {
   const { category, id } = cibleDeLaDotation(ref) ?? { category: 'trappings', id: undefined };
   return renvoyable(category, id, trappingRefLabel(ref, cat), cat);
 }
 
-/** Une dotation (`renvoyableDeLaDotation`) et son icône. */
-export function dotationEnVue(ref: TrappingRef, cat: Catalogue): Renvoyable & Pick<PossessionDeLaFiche, 'icone'> {
+/** Une dotation (`renvoyableDeLaDotation`) et son icône : d'un choix ou d'un lot, celle du premier de ses objets. */
+export function dotationEnVue(ref: BrancheDeDotation, cat: Catalogue): Renvoyable & Pick<PossessionDeLaFiche, 'icone'> {
+  const composee = 'pick' in ref ? ref.of[0] : 'lot' in ref ? ref.lot[0] : null;
   const cible = cibleDeLaDotation(ref);
-  return { ...renvoyableDeLaDotation(ref, cat), icone: (cible && ICONE_DE_LA_DOTATION[cible.category]?.(cible.id, cat)) ?? iconeDeLObjet({}, cat) };
+  return { ...renvoyableDeLaDotation(ref, cat), icone: composee ? dotationEnVue(composee, cat).icone : (cible && ICONE_DE_L_ENTREE[cible.category]?.(cible.id, cat)) ?? iconeDeLObjet({}, cat) };
 }
 
 /** Les mentions d'une nature (`mentionsParNature`) : sa nature, son libellé de rubrique, et chacune, son libellé et son
@@ -483,6 +507,9 @@ const nomDuSommeil = (it: ItemInstance, cat: Catalogue): string | null => {
   return raison && ('id' in raison ? libelleDeLaCible(raison, cat) : humanizeSommeil(raison));
 };
 
+/** Ce qui change le Test `teste` de `c` au-delà de sa Caractéristique et de ses Augmentations. */
+const modificateursDuTest = (c: Combatant, teste: TestDesigne, cat: Catalogue): ModificateurDeLaFiche[] => testValueParts(c, teste, undefined, cat).map((l) => ({ libelle: l.label, valeur: l.value }));
+
 /** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 21 l.159-172 */
 function qualitesDeLaFiche(c: Combatant, w: Weapon, cat: Catalogue) {
   const agissent = new Set(resolveQualities(w, cat).map((q) => refKey(q.id, q.instance.arg)));
@@ -624,7 +651,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
         modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits' && !(l.ref?.category === 'talents' && c.talents.some((x) => x.talentId === l.ref?.id))).map((l) => ({ libelle: l.label, valeur: l.value })) };
     }),
     armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => { const teste = attackTestOf(c, w, w.type, { cat }); return { w, teste, caracteristique: effectiveSkillCharKey(c, teste, undefined, cat) }; }).map(({ w, teste, caracteristique }) => ({
-      ...renvoyableDeLObjet({ ...w, trappingId: w.trappingId ?? w.builtinId }, w.label, cat), uid: w.uid ?? null, valeur: testValue(c, teste, undefined, cat), teste, caracteristique, avances: skillBaseValue(c, teste, cat) - effectiveChar(c, caracteristique, cat), modificateurs: testValueParts(c, teste, undefined, cat).map((l) => ({ libelle: l.label, valeur: l.value })), profil: profilDArme(w, force, cat),
+      ...renvoyableDeLObjet({ ...w, trappingId: w.trappingId ?? w.builtinId }, w.label, cat), uid: w.uid ?? null, valeur: testValue(c, teste, undefined, cat), teste, caracteristique, avances: skillBaseValue(c, teste, cat) - effectiveChar(c, caracteristique, cat), modificateurs: modificateursDuTest(c, teste, cat), profil: profilDArme(w, force, cat),
       qualites: qualitesDeLaFiche(c, w, cat),
       icone: iconeDeLObjet(w, cat),
       munitionManquante: w.type === 'distance' && compteSesMunitions(objets, c, w, cat) && !loadedAmmo(objets, c, w, cat) ? libelleMunitionRequise(objets, w, cat) ?? null : null,
@@ -642,7 +669,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     mutations: (c.mutations ?? []).map((m) => ({ ...renvoyable('mutations', m.id, avecSesLocalisations(m.label, localisationsDeLaMutation(m), c.bodyShape), cat), desc: m.desc ?? null })),
     competences: c.skills.map((sk) => ({
       ...instance('skills', sk.id, skillInstanceLabel(sk, cat), cat), id: sk.id, ...(sk.spec === undefined ? {} : { spec: sk.spec }), valeur: testValue(c, { skill: sk }, undefined, cat),
-      caracteristique: effectiveSkillCharKey(c, { skill: sk }, undefined, cat), avances: sk.advances,
+      caracteristique: effectiveSkillCharKey(c, { skill: sk }, undefined, cat), avances: sk.advances, modificateurs: modificateursDuTest(c, { skill: sk }, cat),
     })),
     talents: effectiveTalents(c, cat).map((tt) => ({
       ...instance('talents', tt.talentId, libelleDeTalent({ id: tt.talentId, spec: tt.spec ?? predictionDuTalent(c, tt.talentId, cat) }, nom, cat), cat),

@@ -4,12 +4,12 @@
  */
 import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant, Weapon } from '../engine/types';
 import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { buildScene } from './mapSpec';
 import type { SceneEntity } from './monde/scene';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';

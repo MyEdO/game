@@ -6,7 +6,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { FireArc } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { spawnEnemy } from './monde/spawn';

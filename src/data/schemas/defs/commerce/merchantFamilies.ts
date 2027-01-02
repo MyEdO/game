@@ -35,7 +35,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison:
           "classement des articles dans l'étal marchand par famille — vocabulaire d'application.",
       },

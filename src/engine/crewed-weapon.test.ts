@@ -2,9 +2,12 @@ import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { crewedPenalty, crewedFireWeapon } from './crewedWeapon';
-import { attackModifiers } from './combat';
+import { attackModifiers } from './modificateursDAttaque';
 import { ligneDe } from './modLine.testkit';
 import type { Weapon, Combatant } from './types';
+import { hasQuality, resolveQualities } from './qualities/dispatch';
+import type { QualityId } from './qualities/ids';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 /**
  * ARME D'ÉQUIPE — sous-effectif (MDG 58 l.13-25), GÉNÉRAL (sièges au sol comme naval). Pénalités
@@ -44,7 +47,7 @@ const catalogueAvecEquipage = catalogueDeTest({
 const cannon = (over: Partial<Weapon> = {}): Weapon =>
   ({ label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 100,
     qualities: [{ id: 'arme-d-equipe', value: 3 }], subType: 'poudre-noire', reload: 3, ...over }) as Weapon;
-const hasQ = (w: Weapon, id: string) => w.qualities.some((q) => q.id === id);
+const hasQ = (w: Weapon, id: QualityId) => hasQuality(w, id, catalogueAvecEquipage);
 
 describe('crewedFireWeapon — Défauts de sous-effectif BAKÉS sur l’arme tirée (MDG 58 l.13-25)', () => {
   it('équipage complet (présents ≥ Indice) → arme NETTE : Arme d’équipe retirée, aucun Défaut, recharge normale', () => {
@@ -91,7 +94,7 @@ describe('crewedFireWeapon — Défauts de sous-effectif BAKÉS sur l’arme tir
     const premierTir = crewedFireWeapon(canon, 1, catalogueEquipageFixture);
     expect(premierTir.reload).toBe(6);
     expect(premierTir.crewedTohitPenalty).toBe(-17);
-    expect(premierTir.qualities).toEqual([{ id: 'imprecise' }]);
+    expect(resolveQualities(premierTir, catalogueEquipageFixture).map((q) => q.id)).toEqual(['imprecise']);
     expect(canon).toEqual(avant);
 
     expect(crewedFireWeapon(canon, 1, catalogueSansEquipage)).toBe(canon);
@@ -118,8 +121,8 @@ describe('crewedFireWeapon — Défauts de sous-effectif BAKÉS sur l’arme tir
 
 describe('attackModifiers — le −10 du Défaut redoublé apparaît sur le Test de tir (MDG 58 l.25)', () => {
   const shooter = (): Combatant =>
-    ({ id: 's', name: 'S', camp: 'groupe', advantage: elanFixe(0), conditions: [], skills: [], size: 3, weapons: [] }) as unknown as Combatant;
-  const mark = (): Combatant => ({ id: 't', name: 'T', camp: 'ennemis', advantage: elanFixe(0), conditions: [], size: 3 }) as unknown as Combatant;
+    combattantDeTest({ id: 's', label: 'S', camp: 'groupe', advantage: elanFixe(0), conditions: [], skills: [], size: 'moyenne', weapons: [] });
+  const mark = (): Combatant => combattantDeTest({ id: 't', label: 'T', camp: 'ennemis', advantage: elanFixe(0), conditions: [], size: 'moyenne' });
   const sousEffectif = { category: 'qualities', id: 'arme-d-equipe' };
 
   it('un canon Imprécise manié seul → ligne « Sous-effectif » à −10 dans les modificateurs de touche', () => {

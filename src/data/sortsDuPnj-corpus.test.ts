@@ -9,9 +9,9 @@ import { CAT_DE_SORTS } from '../engine/grimoireCatalogue.testkit';
 import { resoudreLeChoixDOp } from '../engine/opAChoix';
 import { choixDuTrait } from '../engine/traitOctroye';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { findEffectTableById } from './index';
+import { findEffectTableById } from './schemas/catalogue/effectTables';
 import { rangee } from './schemas/defs/regles/tables';
-import { gameOpSchema, passifsDe } from './schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema, passifsDe } from './schemas/grammaire/mecanique/declarationsRecursives';
 import { traitInstanceSchema } from './schemas/grammaire/reference';
 import { traitLisible } from '../engine/traits/dispatch';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -26,7 +26,7 @@ describe('le choix du Domaine d’un Trait octroyé', () => {
   const choix = { op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true } as const;
 
   it('la grammaire réserve le choix au seul octroi direct d’une rangée', () => {
-    const tzeentch = findEffectTableById('allure-demoniaque-tzeentch').entries.find((r) => r.min === 10)!;
+    const tzeentch = findEffectTableById('allure-demoniaque-tzeentch', catalogueDuProcessus()).entries.find((r) => r.min === 10)!;
     expect(parserSousCatalogue(rangee, tzeentch, catalogueDuProcessus()).success).toBe(true);
     expect(tzeentch.ops).toEqual([choix]);
     expect(parserSousCatalogue(gameOpSchema, choix, catalogueDuProcessus()).success).toBe(false);

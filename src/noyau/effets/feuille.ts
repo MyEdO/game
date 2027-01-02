@@ -8,13 +8,13 @@ import type { Combatant, ModificateursDuTest } from '../../engine/types';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { tablesDepliees, cleDeDe, type DemandeDe } from '../../engine/faitsDOp';
-import { estOpDAttaquesSubies, seJoueSurLesHerosVises } from '../../engine/famillesDOps';
+import { seJoueSurLesHerosVises } from '../../engine/famillesDOps';
 import { valeurAuxDes } from '../../engine/formule';
 import { nomDeSource } from '../../engine/faits';
 import { modificateursDeStatut, seMesureAuStatut, augmentationsDe } from '../../engine/skills';
 import { identitesDEmprunt } from '../../engine/social';
 import { ouvrirLeNombreDAttaquesSubies } from '../combat/attaque';
-import { ouvrirLesContagions } from '../combat/finDeCombat';
+import { ouvrirLesContagions } from '../combat/contagionsDeFin';
 import { regionsDe } from '../worldMap';
 import { activityById } from '../../engine/activities';
 import type { Besoin } from '../../engine/provisions';
@@ -114,7 +114,7 @@ export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<str
   if (manque) { ouvrir(manque); return; }
   const feuille = jours === undefined ? e : avecSaDuree(env, e, jours);
   jouerSurLesCibles(env, targets, feuille, e.portee);
-  const serie = feuille.ops.find(estOpDAttaquesSubies);
+  const serie = feuille.ops.find((o) => o.op === 'attaquesSubies');
   if (serie) ouvrirLeNombreDAttaquesSubies(env.set, serie, { heros: targets[0] });
 }
 
@@ -122,10 +122,10 @@ export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<str
  *  à sa fiche (`jouerSurUnMembreDuBord`), puis la série d'attaques qu'il subit. MDG 79 l.65, l.69 */
 function jouerSurLeMembre(env: EffectEnv, membre: MembreEmbarque, e: EffectOp, ops: readonly GameOp[]): void {
   const { get, set } = env;
-  const maladies = ops.filter(estOpDeMaladie), siennes = ops.filter((o) => !estOpDeMaladie(o) && !estOpDAttaquesSubies(o));
+  const maladies = ops.filter(estOpDeMaladie), siennes = ops.filter((o) => !estOpDeMaladie(o) && o.op !== 'attaquesSubies');
   if (maladies.length) rapporterLesMaladies(env, equipageABord(get, set), maladies);
   if (siennes.length) get().ecrireAuJournal(jouerSurUnMembreDuBord(get, set, membre, (c) => { jouerSurLesCibles(env, [c], { ...e, ops: siennes }); return []; }), env.porteurId);
-  const serie = ops.find(estOpDAttaquesSubies);
+  const serie = ops.find((o) => o.op === 'attaquesSubies');
   if (serie) ouvrirLeNombreDAttaquesSubies(set, serie, { membre });
 }
 
@@ -136,10 +136,10 @@ export function jouerSurLeNavire(get: Get, set: SetFn, e: EffectOp, ctx: OpsCtx,
   set(touchActors(get()));
 }
 
-/** Le contexte d'ops d'une feuille jouée par le marcheur de scène : celui que porte son lot (`EffectEnv.ctx`), sinon le sien ; celle d'une Activité d'interlude en porte le nom et la source. */
+/** Le contexte d'ops d'une feuille jouée par le marcheur de scène : celui que porte son lot (`EffectEnv.ctx`), sinon le sien, sous la source du lot (`EffectEnv.source`) ; celle d'une Activité d'interlude en porte le nom. */
 const baseDeLaFeuille = (env: EffectEnv): Omit<OpsCtx, 'idNeuf'> =>
-  (env.ctx && ctxRepris(env.get, env.set, env.ctx)) ?? ({ issue: env.issue, auteurId: null, ...(env.activite === undefined ? { label: env.label }
-    : { label: garanti(activityById(env.activite, env.get().catalogue), env.activite, 'Activité du Flow').label, source: { kind: 'activite', id: env.activite } }), ...(env.objet !== undefined ? { objet: env.objet.uid } : {}), ...(env.cuvee !== undefined ? { cuvee: env.cuvee } : {}) });
+  (env.ctx && ctxRepris(env.get, env.set, env.ctx)) ?? ({ issue: env.issue, auteurId: null, label: env.activite === undefined ? env.label : garanti(activityById(env.activite, env.get().catalogue), env.activite, 'Activité du Flow').label,
+    ...(env.source !== undefined ? { source: env.source } : {}), ...(env.objet !== undefined ? { objet: env.objet.uid } : {}), ...(env.cuvee !== undefined ? { cuvee: env.cuvee } : {}) });
 
 /** Les ops de `feuille` sur chaque cible de `cibles` (`applyLeafOps`), dans leur ordre ; celle dont un dé part à la porte se
  *  dit à la résolution de ce dé. #1508 */
@@ -156,7 +156,7 @@ export function jouerSurLesCibles(env: EffectEnv, cibles: readonly Combatant[], 
 }
 
 /** Les cibles de scène que lit `ContexteDuMonde.heros` sans les rabattre sur le groupe (les participants et les volontaires y sont cuits en héros). */
-const CIBLES_DES_HEROS_VISES: readonly string[] = ['groupe', 'heros', 'participants', 'volontaires'] satisfies CibleDEffetDeScene[];
+const CIBLES_DES_HEROS_VISES: readonly string[] = ['groupe', 'heros', 'morts', 'captifs', 'participants', 'volontaires'] satisfies CibleDEffetDeScene[];
 
 /** Le refus d'une op du monde jouée sur les héros visés (`seJoueSurLesHerosVises`) posée sur une autre cible : elle se
  *  jouerait sur tout le groupe. */

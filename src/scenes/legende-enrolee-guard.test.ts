@@ -10,7 +10,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { parseProject } from '../noyau/worldMap';
+import { parseProject } from '../noyau/documentDeProjet';
 import paquetDeTest from './fixtures/paquet-de-test.json';
 import { testScenarios } from './test-scenarios';
 import { enroles, legendesPourNom, type PaquetDeScenes } from './legendeEnrolee.testkit';

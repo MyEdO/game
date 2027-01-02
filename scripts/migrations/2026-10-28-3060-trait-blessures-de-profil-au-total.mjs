@@ -1,12 +1,12 @@
 /**
  * Migration #3060 (lot Trait, #1463) — les Blessures de profil « au total » : un « +N Blessures » imprimé à
  * côté d'un changement de Caractéristique est le changement TOTAL des Blessures max que produit la source
- * (Middenheim 04 l.27, LDB 71 l.20 ; #3060).
+ * (MCLB 04 l.27, LDB 71 l.20 ; #3060).
  *
  * GESTES :
  *  1. `trappings.json › bonnet-de-fou` : son `attrMod` de Blessures +4 devient `auTotal` (LDB 71 l.20).
  *  2. `maneuvers.json › forme-hybride-ulric` : la forme hybride gagne l'`attrMod` de Blessures +4 `auTotal`
- *     de son profil (Middenheim 04 l.27), et son enjeu le dit.
+ *     de son profil (MCLB 04 l.27), et son enjeu le dit.
  *
  * ENTRÉES : écrites — `src/data/trappings.json`, `src/data/maneuvers.json`.
  * FORME D'AVANT SEULE : chaque geste n'agit que sur l'entrée ENTIÈRE à sa forme d'avant exacte, quel que soit

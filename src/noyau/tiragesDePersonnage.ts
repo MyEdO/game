@@ -6,7 +6,7 @@
 import type { TirageDePersonnage } from '../data/schemas/grammaire/generateur';
 import { collectionDuCatalogue, entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';

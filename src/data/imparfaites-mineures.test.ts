@@ -1,20 +1,21 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { createHero } from '../engine/character';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { pionsRetirables, raisonVerrouDe, releaseConditionLocks, stacks } from '../engine/conditions';
 import { engage } from '../engine/engagement';
 import { healDifficulty } from '../engine/healing';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { hasTalent } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { draineEtapes } from '../noyau/cascade.testkit';
 import { seedBattleRng } from '../noyau/battleRng';
 import { applyMiscast } from '../noyau/combat/contrecoupDuSort';
 import { quitterLesAires } from '../noyau/combatPlacement';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
+import { pionsRetirables, raisonVerrouDe, releaseConditionLocks } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
+import { hasTalent } from '../engine/canauxDeMagie';
 
 let banc: Banc;
 let lanceur: Combatant;
@@ -36,7 +37,7 @@ function poser(vdm: boolean): void {
   lanceur = combatants.find((c) => c.camp === 'groupe')!;
   adversaire = combatants.find((c) => c.camp === 'ennemis')!;
   adversaire.characteristics.endurance = 1;
-  for (const c of combatants) { c.wounds = blessuresDeBase(200, 200, c); c.pos = undefined; }
+  for (const c of combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.pos = undefined; }
   lanceur.pos = { x: 2, y: 2 };
   banc.setState({ pendingCascade: null, pendingLogQueue: [] });
   seedBattleRng(1);

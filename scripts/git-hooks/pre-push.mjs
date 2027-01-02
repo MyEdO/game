@@ -36,19 +36,11 @@ import '../node-requis.mjs'
 import { readFileSync } from 'node:fs'
 import { enteteArbre, lectureDeLArbre } from '../guards/lib/enteteArbre.mjs'
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
-import {
-  TRONC,
-  depotDe,
-  estAncetre,
-  estShaComplet,
-  fetchOrigin,
-  objetsNommes,
-  origineDe,
-  refsDistantes,
-  refusDeGit,
-  reussi,
-  urlOrigineAcceptee,
-} from '../guards/lib/gitPorte.mjs'
+import { TRONC, estShaComplet } from '../guards/lib/git/reperes.mjs'
+import { depotDe, origineDe, refsDistantes, urlOrigineAcceptee } from '../guards/lib/gitPorte.mjs'
+import { estAncetre, objetsNommes } from '../guards/lib/git/histoire.mjs'
+import { fetchOrigin } from '../guards/lib/git/ecriture.mjs'
+import { refusDeGit, reussi } from '../guards/lib/git/verdict.mjs'
 import { DEPOT } from '../guards/lib/ticketsGh.mjs'
 import { croissancesDeLaPlage, raisonDeRefusDePlage } from '../guards/lib/plageStock.mjs'
 import { verdictDePublication } from '../guards/lib/livraison.mjs'

@@ -3,10 +3,11 @@
  * et ce que son usage lui fait. ADE II 21 l.416-422, l.463-465 ; VDM 74 l.9-17. Et son écriture en cours de partie
  * (`TrappingData.ecriture`) : VDM 74 l.19-27. Et la copie d'un Sort dans un grimoire (`copieDeSort`) : VDM 76 l.30-31
  */
+import { modificateurAuChoix, objetJoueAuJet } from './porteeDUnTest';
 import type { Combatant, Difficulty, ItemInstance } from './types';
 import type { Condition, Flow } from './flowCore';
-import { avecLArgument } from './flowCore';
-import type { RaisonDuRefus } from './journal';
+import { avecLArgument } from './marcheDuFlux';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { SortTire, SortTireDeRangee } from '../data/schemas/grammaire/valeurs/objets';
 import {
@@ -27,8 +28,7 @@ import { ficheDObjetPorte } from './items/naissance';
 import { modeleSu } from './items/connaissance';
 import { sertLeMetier } from './items/gabarit';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
-import { castInfoIsPrayer, composantLie, estUneRune, hasTalent } from './magic';
-import { modificateurAuChoix, objetJoueAuJet } from './conditions';
+import { hasTalent, composantLie, castInfoIsPrayer, estUneRune } from './canauxDeMagie';
 import type { JetDeTest } from './tests';
 import { mainsLibres } from './items/lots';
 import { resteAApprendre } from './items/connaissance';
@@ -47,10 +47,10 @@ type Position = NonNullable<Combatant['pos']>;
 type CopieDeSort = NonNullable<ReturnType<typeof copieDeSort>>;
 
 /** L'objet (`uid`) dont un porteur lance le Sort : la spécialisation de Langue de ses mots de commande et la Difficulté de
- *  leur Test (parchemin), ou `sansTest` (anneau de sort), avec l'Incantation Imparfaite que coûte chaque usage ; ou l'objet posé à la
+ *  leur Test (parchemin), ou `sansTest` (anneau de sort), avec l'Incantation Imparfaite que coûte chaque usage et le DR que donne l'objet ; ou l'objet posé à la
  *  case `pos` où il frappe une rune, d'un Test de `skill` ; ou, sans objet, ce que lui coûte celui qu'un effet lui ouvre sans Test
- *  (`sortSansTest`). ADE II 21 l.418, l.463 ; SHP 06 l.23 ; DPG 34 l.441-443 ; EDOC 084 l.36 */
-export type LectureDeSort = { uid?: undefined; sansTest: true; imparfaite: 'mineure'; fortune: number } | { uid: string; langue: string; difficulty: Difficulty } | { uid: string; sansTest: true; imparfaite?: 'mineure' } | { uid: string; skill: { id: string }; difficulty: Difficulty; pos: Position };
+ *  (`sortSansTest`). ADE II 21 l.418, l.463 ; SHP 06 l.23 ; DPG 34 l.441-443 ; EDOC 084 l.36 ; PDTC 63 l.126 */
+export type LectureDeSort = { uid?: undefined; sansTest: true; imparfaite: 'mineure'; fortune: number } | { uid: string; langue: string; difficulty: Difficulty } | { uid: string; sansTest: true; imparfaite?: 'mineure'; dr?: number } | { uid: string; skill: { id: string }; difficulty: Difficulty; pos: Position };
 
 /** Le Sort que la fiche `t` porte elle-même, `undefined` sans lui. ADE II 21 l.465 */
 export const sortDeLaFiche = (t: Pick<TrappingData, 'lecture'> | undefined): string | undefined =>
@@ -121,9 +121,9 @@ export function lectureDe(
   const refus = refusDUsage(c, item, maintenant, resoudre, cat, sort) ?? (item.sortRetenu ? refusDeTenir(c, item) ?? refusDuMot(c, item) : null);
   if (refus) return { refus };
   if ('sansTest' in p.lecture) {
-    const { when: condition, imparfaite } = p.lecture;
+    const { when: condition, imparfaite, dr } = p.lecture;
     if (condition && !tient(condition)) return { refus: { motif: 'conditionDOptionNonTenue', condition } };
-    return { lecture: { uid: item.uid, sansTest: true, ...(imparfaite ? { imparfaite } : {}) } };
+    return { lecture: { uid: item.uid, sansTest: true, ...(imparfaite ? { imparfaite } : {}), ...(dr === undefined ? {} : { dr }) } };
   }
   if ('famille' in p.lecture) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
   const { talent, langue: magique, difficulty: difficulte, difficulteDesAutresLangues } = p.lecture;

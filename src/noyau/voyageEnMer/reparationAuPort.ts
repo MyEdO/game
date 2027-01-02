@@ -5,7 +5,7 @@ import type { StakeRef } from '../../data';
 import { formatDice } from '../../engine/dice';
 import { reparationMaritime } from '../../engine/seaNavigation';
 import { toMoney } from '../../engine/money';
-import { faitsDuMouvement, payFromGroup, porteursDeLaCotisation } from '../bourseFlow';
+import { payFromGroup, porteursDeLaCotisation } from '../bourseFlow';
 import { heuresDeReparation } from '../../engine/critiquesAuRegistre';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
@@ -14,7 +14,7 @@ import { refuserGeste } from '../refusVisible';
 import { refusDeGesteAQuai } from '../portFlow';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
-import { dieStep } from '../rollSeam';
+import { dieStep } from '../etapesSansTest';
 import { garanti } from '../../lib/garanti';
 import { appliquerAuNavire } from '../navireOps';
 import type { PlayerText } from '../../i18n/playerText';
@@ -104,11 +104,11 @@ export function conclureLaReparationAuPort(get: Get, set: Set): { applique: Appl
   const source = { libelle: REPARATIONS_AU_PORT() };
   const { missing, critiques, reparationGold } = devisDeChantier(vessel, null, get().party, porteursDeLaCotisation(get()), get().catalogue);
   const prix = toMoney({ gold: reparationGold });
-  const debits = reparationGold > 0 ? payFromGroup(get, set, prix, { motif: 'navire' }) : {};
-  if (!debits) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })], payee: false, minutes: 0 };
+  const paye = reparationGold > 0 ? payFromGroup(get, set, prix, { motif: 'navire', source })?.faits : [];
+  if (!paye) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })], payee: false, minutes: 0 };
   const soin = missing > 0 ? appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: missing }] }, {
     idNeuf: get().forgerUnId, auteurId: null, label: source.libelle,
   }) : [];
   const levees = [...fixerLesCritiquesDuNavire(get, set, garanti(get().vessel, 'navire', 'navire réparé au port'), (vessel.criticals ?? []).filter((cle) => !critiques.includes(cle))), ...leverLaReparationTemporaire(get, set, source)];
-  return { applique: [...soin, ...levees, ...faitsDuMouvement(get(), debits, -1, source)], payee: true, minutes: 60 * critiques.reduce((n, cle) => n + heuresDeReparation(cle, get().catalogue), 0) };
+  return { applique: [...soin, ...levees, ...paye], payee: true, minutes: 60 * critiques.reduce((n, cle) => n + heuresDeReparation(cle, get().catalogue), 0) };
 }

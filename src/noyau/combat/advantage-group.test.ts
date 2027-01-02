@@ -1,3 +1,6 @@
+import { tirerLaFourchette } from '../../engine/statEntry.testkit';
+import { baseTestModLines } from '../../engine/modificateursDAttaque';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import {
@@ -12,26 +15,25 @@ import {
 } from './advantagePool';
 import { fireTurnStartTriggers } from './turnHooks';
 import { reglerLaPartie, retablirLaPartie } from '../reglesDeLaPartie.testkit';
-import { baseTestMods, type AttackResult } from '../../engine/combat';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AdvantagePools } from '../../engine/advantagePool';
 import { creatures } from '../../data';
-import { tirerLaFourchette, traitsDuPorteur } from '../../engine/statEntry';
+import { traitsDuPorteur } from '../../engine/statEntry';
 import { porteurDuProfil } from '../monde/spawn';
-import { blessuresSurLeProfil, blessuresDeBase, distraitDeTest } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, distraitDeTest, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { qualiteDeFixture } from '../../engine/bouclierDuCrb.testkit';
 import { catalogueDuDuel } from '../elanDuDuel.testkit';
 
 const mk = (id: string, camp: Combatant['camp'], over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, camp, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], groups: [],
+  combattantDeTest({
+    id, label: id, camp, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], groups: [],
     wounds: blessuresDeBase(10),
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 35, agilite: 40, dexterite: 45, intelligence: 40, 'force-mentale': 45, sociabilite: 30 },
     skills: [], weapons: [], items: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  })) as unknown as Combatant;
+  });
 
 interface FakeBattle { combatants: Combatant[]; advantagePools?: AdvantagePools; log: unknown[] }
 const makeGet = (combatants: Combatant[], advantagePools?: AdvantagePools) => {
@@ -74,7 +76,7 @@ describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 84 l
       const a = mk('h1', 'groupe');
       const { get } = makeGet([a, mk('e1', 'ennemis')]);
       campGain(get, a, 2, 'contenu');
-      return [a.advantage, baseTestMods(a)];
+      return [a.advantage, baseTestModLines(a, undefined, {}, catalogueDuProcessus()).reduce((n, l) => n + l.value, 0)];
     };
     expect([bonus(true), bonus(false)]).toEqual([[2, 0], [2, 20]]);
   });
@@ -240,10 +242,37 @@ describe('roundEndAdvantageTransfer — domination de fin de Round (AA 84 l.43)'
     const combatants = [mk('h1', 'groupe'), mk('h2', 'groupe'), mk('e1', 'ennemis')];
     const { get, battle } = makeGet(combatants, { groupe: 1, ennemis: 2 });
     void get;
-    expect(roundEndAdvantageTransfer(battle)).toEqual([{ sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: { camp: 'groupe' }, faible: { camp: 'ennemis' }, pris: true, reserve: 2, reste: 1 } }]);
+    expect(roundEndAdvantageTransfer(battle, catalogueDuProcessus())).toEqual([{ sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: { camp: 'groupe' }, faible: { camp: 'ennemis' }, pris: true, reserve: 2, reste: 1 } }]);
     expect(battle.advantagePools).toEqual({ groupe: 2, ennemis: 1 }); // alliés majoritaires (2 c.1)
     expect(combatants[0].advantage).toBe(2); // projection alliés
     expect(combatants[2].advantage).toBe(1); // projection adverses
+  });
+
+  describe('à effectif égal, le camp qui tient l’avantage tactique domine (AA 84 l.43, MyEdO/game#2871)', () => {
+    const enHauteur = () => [mk('h1', 'groupe', { pos: { x: 0, y: 0, h: 3 } }), mk('e1', 'ennemis', { pos: { x: 3, y: 0, h: 0 } })];
+    const reserves = (combatants: Combatant[]) => {
+      const { battle } = makeGet(combatants, { groupe: 1, ennemis: 1 });
+      roundEndAdvantageTransfer(battle, catalogueDuProcessus());
+      return battle.advantagePools;
+    };
+
+    it('le surplomb d’un combattant suffit, une marche ne suffit pas', () => {
+      reglerLaPartie('combat-aa-avantage-groupe', true);
+      expect(reserves(enHauteur())).toEqual({ groupe: 2, ennemis: 0 });
+      expect(reserves([mk('h1', 'groupe', { pos: { x: 0, y: 0, h: 1 } }), mk('e1', 'ennemis', { pos: { x: 3, y: 0, h: 0 } })])).toEqual({ groupe: 1, ennemis: 1 });
+    });
+
+    it('qui attaque un adversaire en Surnombre domine', () => {
+      reglerLaPartie('combat-aa-avantage-groupe', true);
+      const pris = mk('h1', 'groupe', { engagedWith: ['e1', 'e2'] });
+      expect(reserves([pris, mk('h2', 'groupe'), mk('e1', 'ennemis', { engagedWith: ['h1'] }), mk('e2', 'ennemis', { engagedWith: ['h1'] })])).toEqual({ groupe: 0, ennemis: 2 });
+    });
+
+    it('règle maison éteinte, personne ne domine', () => {
+      reglerLaPartie('combat-aa-avantage-groupe', true);
+      reglerLaPartie('avantage-tactique-a-egalite', false);
+      expect(reserves(enHauteur())).toEqual({ groupe: 1, ennemis: 1 });
+    });
   });
 });
 
@@ -261,8 +290,8 @@ describe('Redoutable en Avantage de groupe, de bout en bout (MDG 82 l.13)', () =
   it('réserve adverse vide : le camp dominant gagne 1 Avantage, rien n’est pris ; à égalité, rien ne se dit (AA 84 l.43)', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const adverses = makeGet([mk('h1', 'groupe'), mk('e1', 'ennemis'), mk('e2', 'ennemis')], { groupe: 0, ennemis: 0 }).battle;
-    expect(roundEndAdvantageTransfer(adverses)).toEqual([{ sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: { camp: 'ennemis' }, faible: { camp: 'groupe' }, pris: false, reserve: 1, reste: 0 } }]);
-    expect(roundEndAdvantageTransfer(makeGet([mk('h1', 'groupe'), mk('e1', 'ennemis')], { groupe: 2, ennemis: 2 }).battle)).toEqual([]);
+    expect(roundEndAdvantageTransfer(adverses, catalogueDuProcessus())).toEqual([{ sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: { camp: 'ennemis' }, faible: { camp: 'groupe' }, pris: false, reserve: 1, reste: 0 } }]);
+    expect(roundEndAdvantageTransfer(makeGet([mk('h1', 'groupe'), mk('e1', 'ennemis')], { groupe: 2, ennemis: 2 }).battle, catalogueDuProcessus())).toEqual([]);
   });
 
   it('Surpris, il ne donne rien (MDG 82 l.11)', () => {

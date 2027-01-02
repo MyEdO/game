@@ -20,7 +20,7 @@ export function setDesFixes(on: boolean): void {
   current = on;
 }
 
-/** Revient au défaut. */
+/** Revient au défaut. @internal */
 export function resetDesFixes(): void {
   current = DES_FIXES_DEFAULT;
 }

@@ -9,7 +9,8 @@ import { estPeriodeDHorloge } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
 import { excesDeProfondeur, isVehicle, voieDePlongee } from '../engine/coque';
 import { entreeDeFait, faitDeJauge, type Applique } from '../engine/faits';
-import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeRefus } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import { campOf, effectivelyHostile } from '../engine/relations';
 import { mApresAvarie } from '../engine/shipCritical';
@@ -22,10 +23,12 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
-import { accueilDuMonde, pushStep } from './cascade';
+import { accueilDuMonde } from './sequenceOuverte';
+import { pushStep } from './cascade';
 import { pasDeLaReserve, reserveEpuisee, reserveSousHorloge } from './clockHooks';
 import { touchActors } from './combatOrParty';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { entrepris } from './gardesDuTest';
 import { refuserGeste } from './refusVisible';
@@ -40,13 +43,15 @@ import { choiceStep, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam
 import { coqueDuNavireDeCampagne, persistHullWounds } from './voyageEnMer/coque';
 import { vogueDeNuit } from './voyageEnMer/croisiere';
 import { millesDeCroisiere } from './voyageEnMer/traversee';
-import { navigationDuNavire, propulsionEnJeu } from './shipCrew';
+import { navigationDuNavire } from './shipCrew';
+import { propulsionEnJeu } from './conseilDeBord';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { avancerLeTrajet } from './travelFlow';
 import { coqueDuVehicule, type VehiculePossede } from './attelage';
 import { vivantsABord } from './triggeredEffects';
 import { possessionLaOuEstLeGroupe } from './compagnies';
+import type { GestesDe } from './classesDesActions';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['limiteALaBarre', 'limiteALaMachine', 'choixDeRemonter', 'plongeeEnMer'] as const;
@@ -181,7 +186,7 @@ function sentirLaLimite(get: Get, set: SetFn, coque: Combatant): void {
 }
 
 const coqueDeLEtape = (get: Get, step: CascadeStep): Combatant | undefined =>
-  inBattleId(get().battle, String(step.meta?.hullId)) ?? [get().travelPlan?.vehicle, get().travelPlan?.aLEau].find((c) => c?.id === step.meta?.hullId);
+  inBattleId(get().battle, step.meta?.hullId) ?? [get().travelPlan?.vehicle, get().travelPlan?.aLEau].find((c) => c?.id === step.meta?.hullId);
 
 /** Les deux Tests réussis disent la limite et offrent de remonter avant le premier Test de la coque. DPG 30 l.119 */
 function choixDeRemonter(get: Get, coque: Combatant, qui: string): BuiltCascadeStep | undefined {
@@ -273,6 +278,17 @@ function plongerEnMer(get: Get, set: SetFn): void {
   const step = etapeDePlongee(get, 'coque' in plongeur ? plongeur.coque : mettreALEau(get, set, plongeur.embarque));
   if (step) ouvrirLEtape(get, set, step, t('plongee.titre'));
 }
+
+/** Les actions que `creerActionsDeLaPlongee` joue. */
+export interface ActionsDeLaPlongee {
+  /** La plongée du navire de campagne en mer, par pas de dix minutes (`plongee.plongerEnMer`). DPG 30 l.107-119 */
+  plongerEnMer: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  plongerEnMer: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDeLaPlongee>;
 
 export const creerActionsDeLaPlongee = (get: Get, set: SetFn) => ({ plongerEnMer: () => plongerEnMer(get, set) });
 

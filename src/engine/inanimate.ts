@@ -1,6 +1,6 @@
 /**
  * Bâtisseur unique d'un objet inanimé comme `Combatant` : une structure de siège (`structureCombatant`), une coque de
- * véhicule (`vehicleCombatant`), un engin de siège (`carcasse`), un décor. ADE II 29 ; MDG 12 ; AA 78 l.3-61
+ * véhicule (`vehicleCombatant`), un engin de siège (`carcasse`), un décor. ADE II 29 ; MDG 12 ; AA 78 l.3-59
  */
 import { ELAN_NUL } from './elan';
 import type { Combatant, Characteristics, BodyShape, CharKey } from './types';
@@ -24,6 +24,7 @@ export interface HullProfile {
   woundsB: number;
 }
 
+/** Ce dont un combattant inanimé se construit : structure, véhicule ou décor. */
 export interface InanimateSpec {
   id: string;
   label: string;

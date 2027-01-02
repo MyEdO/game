@@ -1,18 +1,19 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
-import { fireConditionEffects } from './triggeredEffects';
-import { stacks, poserLEtat } from '../engine/conditions';
+import { fireConditionEffects } from './declenchement';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { vehicleCombatant } from '../engine/vehicle';
 import { avarieDeLaPropulsion, malusDeBarreDesEtats } from '../engine/shipCritical';
 import { propulsionsDuNavire } from '../engine/shipBuild';
-import { findVehicleById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 
 // Stub `get` (hors combat) comme outOfCombatUpkeep — les États navals tickent par le MÊME pipeline
 // data-driven (`fireConditionEffects` → onRoundEnd) que Empoisonné / En flammes / Hémorragique.
 const GET = (() => ({ battle: undefined })) as never;
 const tick = (c: any) => fireConditionEffects(GET, c, 'onRoundEnd', {});
 /** Coque de Diligence (E45 / B50) — un Combattant comme un autre (le navire suivra le même patron). */
-const ship = () => vehicleCombatant(findVehicleById('diligence')!)!;
+const ship = () => vehicleCombatant(entreeDe('vehicles', 'diligence', catalogueDuProcessus())!)!;
 
 describe('États navals — data-driven, tickés par fireConditionEffects (MDG 59-70)', () => {
   it('En flammes (navire) : 1 Blessure par Round et par pion, à plat', () => {

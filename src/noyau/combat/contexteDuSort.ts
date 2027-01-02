@@ -5,11 +5,13 @@ import type { RituelEnCours } from '../pendings/incantation';
 import type { SortJoue } from '../pendings/coup';
 import type { Combatant } from '../../engine/types';
 import type { ModLine } from '../../engine/combat';
-import { isMagicMissile, castInfoIsPrayer, domaineQuiRegit } from '../../engine/magic';
-import type { SpellLike } from '../../engine/magic';
+import { isMagicMissile, testAuLieu } from '../../engine/magic';
+import { castInfoIsPrayer, domaineQuiRegit } from '../../engine/canauxDeMagie';
+import type { SpellLike } from '../../engine/canauxDeMagie';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { auDomaineDuLancement } from '../../engine/grimoire';
-import { isOutOfAction, effectRef } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { effectRef } from '../../engine/conditions';
 import { domainEnvironmentBonus } from '../../engine/domainAttributes';
 import { passiveMods, passivePartLine } from '../../engine/trauma';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -23,7 +25,7 @@ import { drDuPouvoirEnCommun } from '../pouvoirEnCommun';
 import { modsDuLieu, sousLePrisme } from '../../engine/magicEnvironment';
 import { magieDuLieu, sceneDuLieu } from '../magieDuLieu';
 import { porteeEnCases } from '../../engine/grid';
-import { degatsMoyensDuSort } from '../monde/aiSpellValue';
+import { degatsMoyensDuSort } from '../monde/pesees';
 import { drsMedians } from '../monde/chanceDuTest';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
@@ -97,7 +99,7 @@ export function castContextMods(
     ...garde,
     ...(domain ? [{ label: 'Domaine', value: domain, famille: 'jet' as const, ref: dref }] : []),
     ...(env ? [{ label: 'Environnement', value: env, famille: 'jet' as const, ref: dref }] : []),
-    ...modsDuLieu(spell, test, lieu, caster, cat),
+    ...modsDuLieu(spell, testAuLieu(test), lieu, caster, cat),
     ...(opts?.rituel?.activite === undefined ? [] : modsDeLaPeriode(s, caster.id, opts.rituel.activite)),
   ];
   const rituel = opts?.rituel;

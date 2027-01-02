@@ -3,12 +3,13 @@
  */
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { gestesDAreteOfferts, portesOffertes, type GesteDArete } from '../../src/hote/gestesDuChamp';
-import type { CombattantProjete } from '../../src/hote/projection';
+import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
 import { joue, type DessinsDeLHote } from '../kit/elements';
 import { esc, rond } from '../kit/kit';
 import { poserLeDessin } from '../kit/pose';
 import { hauteurDeLaFigurine } from './figures';
-import { ECHELLE_DES_FIGURINES, placeDuPion, type SolDuCombat } from './plateau';
+import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
+import { placeDuPion, placesDesPions, type SolDuCombat } from './plateau';
 
 /** Ce qu'une porte offerte couvre de part et d'autre de son mur (m). */
 const EPAISSEUR_DE_PORTE_M = 0.9;
@@ -66,10 +67,10 @@ export const retirerLesOffres = (plateau: HTMLElement): void => plateau.querySel
 /** Porte de la zone `main` au calque `calque` du plateau `sol` les offres de chaque entité de la scène (`tourDeCombat`, `data-sur`), au-dessus de sa figure parmi les
  *  `pions`, sinon de sa case : elles la suivent quand le champ défile ou se rapproche, à la taille du tour de l'actif (`.pastilles-entite`, `pions.css`). */
 export function porterLesOffresDuChamp(main: HTMLElement, calque: HTMLElement, sol: SolDuCombat, { scene }: Pick<ReturnType<PartieDeLHote['partie']['etat']>, 'scene'>, pions: readonly CombattantProjete[]): void {
+  const places = placesDesPions(sol, pions);
   for (const el of main.querySelectorAll<HTMLElement>('.pastilles-entite')) {
     const id = el.dataset.sur!, pion = pions.find((c) => c.id === id);
-    const [x, y, z] = pion?.pos ?? (({ pos, z: etage }) => [pos.x, pos.y, etage ?? 0] as const)(scene!.entities.find((e) => e.id === id)!);
-    const { px, py, echelle } = placeDuPion(sol, x, y, pion?.empreinte ?? 1, z, pion?.rayonM, pion?.avance);
+    const { px, py, echelle } = places.get(id) ?? (({ pos, z }) => placeDuPion(sol, pos.x, pos.y, 1, z ?? 0))(scene!.entities.find((e) => e.id === id)!);
     const haut = pion ? hauteurDeLaFigurine(pion) + AU_DESSUS.figure : AU_DESSUS.sansPion;
     Object.assign(el.style, { left: `${px}px`, top: `${py - haut * (pion?.vue ? ECHELLE_DES_FIGURINES : echelle)}px` });
     calque.append(el);

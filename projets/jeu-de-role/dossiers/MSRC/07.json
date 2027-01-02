@@ -1,0 +1,642 @@
+{
+  "lecture": {
+    "date": "2027-01-01",
+    "commit": "9c1970140b690135a7d8f015318be39eb8876ba8"
+  },
+  "imperatifs": [],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Grugor et celle qui le suit",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.19-23"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Les deux voyageurs à la caisse",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.73-77"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "L'expédition de Klaus Jager",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.113"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Klaus à moitié mort sur la rive",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.115"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Délivrer les survivants de l'expédition",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Pour prolonger cet interlude, les Personnages pourraient tenter »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.117-121"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "L'auberge fermée par le baron von der Bahr",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.150-152"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "La dague la plus brillante",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.184"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "L'arène du forain",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.210-214"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Edgar hésite à tuer « Kastor »",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.216-224"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Hilma sur les quais",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.250-254"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Sigfrida cherche un duel",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.274",
+        "MSRC 36 l.294-296"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Avaloi veut partir",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.308-312"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "La mascarade d'Eusapia",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.344"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Ce qu'Eusapia sait de la Couronne Rouge",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.348"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Johanna Schnee soigne et s'inquiète",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous trouverez ci-dessous quelques idées supplémentaires » pour une auberge au bord de l'eau",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 36 l.384-388"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "La potion d'un charlatan : sans effet, mauvaise, ou bleue.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 36 l.15"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Commencer la campagne par Mort sur le Reik.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 36 l.43-71"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Le Doktor à qui va le cadavre cherche un remède à la vérole, ou aux mutations.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSRC 36 l.77-83"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "L'expédition va chez les elfes.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSRC 36 l.113",
+        "MSRC 36 l.119"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Ce que le baron fait des intrus : dehors, au bar, ou un champion.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 36 l.152"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Les jeux des jeunes nobles.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 36 l.180"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Le combat de gladiateurs : premier sang, blessures honorables, ou à mort ; l'enlèvement du vainqueur.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 36 l.210-212"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "La bagarre de taverne et ses règles.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 36 l.242-246"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Décrocher un emploi en cuisine.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 36 l.314"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Roland, Sigfrida ou les débardeurs comme renfort ou Personnage de remplacement.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSRC 36 l.188",
+        "MSRC 36 l.214",
+        "MSRC 36 l.242",
+        "MSRC 36 l.294"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Rencontrer des sorciers, des médecins et leurs étudiants.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 36 l.334-340",
+        "MSRC 36 l.376-382"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Les cadavres de Wittgendorf ne restent pas morts.",
+      "ref": [
+        "MSRC 36 l.87"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Hilma a déchargé des caisses trop lourdes pour Etelka Herzen.",
+      "ref": [
+        "MSRC 36 l.252"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Boulette Piedfoin parle des bruits et des invités d'Etelka.",
+      "ref": [
+        "MSRC 36 l.312"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Un agent de la Couronne Rouge opère près de Grissenwald.",
+      "ref": [
+        "MSRC 36 l.348"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Le baron n'a trouvé aucun vampire à Wittgenstein, mais quelque chose n'y tourne pas rond.",
+      "ref": [
+        "MSRC 36 l.158"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Schnee a soigné un jeune érudit, Ernst Heidlemann, en route vers le sud.",
+      "ref": [
+        "MSRC 36 l.388"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "La femme qui suit Grugor veut être son mécène.",
+      "ref": [
+        "MSRC 36 l.19"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "La caisse contient un cadavre volé.",
+      "ref": [
+        "MSRC 36 l.75"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Judith est Sofia Welf, de la Main Pourpre, et a payé Edgar pour tuer Kastor.",
+      "ref": [
+        "MSRC 36 l.216-222"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "L'homme au couteau dans le dos est un vampire, caché dans un bateau amarré tout près.",
+      "ref": [
+        "MSRC 36 l.184"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Edgar dévisage celui qu'il prend pour Kastor Lieberung.",
+      "condition": "quand le groupe entre dans l'auberge",
+      "ref": [
+        "MSRC 36 l.224"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Une odeur monte de la caisse.",
+      "condition": "au bout d'une journée environ",
+      "ref": [
+        "MSRC 36 l.75"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Grugor Lustig",
+      "role": "charlatan et faussaire",
+      "motivation": "se débarrasser d'une femme",
+      "ref": [
+        "MSRC 36 l.25-41"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Gedesdiu Bilung",
+      "role": "marchande de Nuln",
+      "motivation": "révéler l'artiste derrière le faussaire",
+      "ref": [
+        "MSRC 36 l.19"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Hans et Hannes",
+      "role": "pilleurs de tombes",
+      "motivation": "vendre le corps à un médecin",
+      "ref": [
+        "MSRC 36 l.91-103"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Klaus Jager",
+      "role": "chasseur des von Bildhofen",
+      "motivation": "tenir sa parole à qui lui a épargné la corde",
+      "ref": [
+        "MSRC 36 l.123-140"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Baron Sigismund von der Bahr",
+      "role": "noble et ancien chasseur de vampires",
+      "motivation": "une conversation ou un bon combat",
+      "ref": [
+        "MSRC 36 l.160-176"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Roland « Le Cheval » Bruckesel",
+      "role": "garde du corps",
+      "motivation": "le baron n'a jamais tort",
+      "ref": [
+        "MSRC 36 l.186-206"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Edgar « La Pique » Ebrecht",
+      "role": "gladiateur",
+      "motivation": "regagner sa liberté",
+      "ref": [
+        "MSRC 36 l.226-238"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Judith, autrefois Sofia Welf",
+      "role": "adepte de la Main Pourpre",
+      "motivation": "faire tuer Kastor",
+      "ref": [
+        "MSRC 36 l.216-220"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Hilma Bootschlecht",
+      "role": "débardeuse",
+      "motivation": "une bonne bagarre et de quoi la payer",
+      "ref": [
+        "MSRC 36 l.256-270"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Sigfrida Junker",
+      "role": "noble en quête de duel",
+      "motivation": "revivre le duel de Nuln",
+      "ref": [
+        "MSRC 36 l.276-290"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Avaloi Chantevin",
+      "role": "cuisinière haut elfe",
+      "motivation": "rentrer à Ulthuan",
+      "ref": [
+        "MSRC 36 l.316-332"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Eusapia Balacañon",
+      "role": "maîtresse sorcière de Ghur",
+      "motivation": "briller, et retrouver ceux qui l'ont attaquée",
+      "ref": [
+        "MSRC 36 l.350-374"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Johanna Schnee",
+      "role": "médecin itinérante",
+      "motivation": "comprendre comment les maladies se propagent",
+      "ref": [
+        "MSRC 36 l.392-406"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Une auberge au bord du fleuve.",
+      "ref": [
+        "MSRC 36 l.7"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "La lettre posthume de Kastor Lieberung.",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSRC 36 l.57-65"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Le baron regrette de ne pas avoir planté de pieux.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSRC 36 l.158"
+      ]
+    }
+  ],
+  "tests": [],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Les ravisseurs de l'expédition, eux-mêmes blessés.",
+      "ref": [
+        "MSRC 36 l.117"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Le Cheval, à mains nues.",
+      "ref": [
+        "MSRC 36 l.152"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Le champion du forain.",
+      "ref": [
+        "MSRC 36 l.210"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "L'homme au couteau dans le dos.",
+      "ref": [
+        "MSRC 36 l.184"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "5 CO pour transporter deux hommes et leur caisse.",
+      "ref": [
+        "MSRC 36 l.73"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "Boisson et repas offerts par le baron.",
+      "ref": [
+        "MSRC 36 l.152"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "Les économies de Roland pour son couteau.",
+      "ref": [
+        "MSRC 36 l.184"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "La gratitude de la maison von Bildhofen.",
+      "ref": [
+        "MSRC 36 l.121"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Le groupe a délivré le graf Wilhelm von Bildhofen.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSRC 36 l.121"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [],
+  "matiereCompagnons": []
+}

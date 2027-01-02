@@ -6,31 +6,36 @@ import type { Combatant, ItemInstance } from './types';
 import { hasActiveFlag, consumeActiveFlag } from './activeFlags';
 import { applyOps } from './ops';
 import { opSansObjet } from './ops/sansObjet';
-import { hasCondition, combatTestPenalty, testStatePenalty, endOfRound, poserLEtat } from './conditions';
+import { hasCondition, endOfRound } from './conditions';
+import { combatTestPenalty, testStatePenalty } from './porteeDUnTest';
+import { poserLEtat } from './poseDesEtats';
 import { lanceDeuxFois } from './combatFeatures/dispatch';
 import { findSpellById } from '../data';
 import { spellOps } from './flowCore';
 import { ciblePsy } from './psych/ciblage';
 import { contractDisease } from './disease';
-import { enJours } from './maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from './maladie.testkit';
 import { effectivePsychTraits, isFrenzyCapable, sourceCombattant, targetedTrigger } from './psychology';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { campOf } from './relations';
 import { issueDeMarge } from './issueDeTest';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 /** Ops `on:'target'` d'un sort par label (les EFFETS vivent sur `SpellData.effects`, plus sur la spec). */
 const opsOf = (id: string) => spellOps(findSpellById(id)?.effects, 'target');
 
 function mk(over: Partial<Combatant> = {}): Combatant {
-  return blessuresSurLeProfil({
-    id: 'c', name: 'Cobaye', camp: 'groupe', size: 'moyenne', advantage: elanFixe(0),
+  return combattantDeTest({
+    id: 'c', label: 'Cobaye', camp: 'groupe', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], skills: [], talents: [], traits: [], groups: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     movement: 4, wounds: blessuresDeBase(12),
     ...over,
-  }) as unknown as Combatant;
+  });
 }
 
 describe('activeFlags — drapeaux portés par un ActiveEffect (Jalon 2.6 L9)', () => {
@@ -161,7 +166,7 @@ describe('Baume pour un esprit blessé — « Tous les Traits Psychologiques son
     expect(lines).toEqual([]);
   });
   it('Traits psy DÉRIVÉS (Talent, maladie) : l’effet se pose, même vide, et les masque', () => {
-    const dz = contractDisease('verole-cerebrale-a-taches-vertes', { incubation: 'instant', duration: enJours(1) })!;
+    const dz = contractDisease('rage-de-test', { incubation: 'instant', duration: enJours(1) })!;
     const c = mk({ talents: [{ talentId: 'haine', spec: 'peau-verte', times: 1 }], diseases: [dz] });
     const orque = sourceCombattant(mk({ id: 'orque', groups: ['peau-verte'] }));
     expect(effectivePsychTraits(c)).toContainEqual({ type: 'haine', cible: ciblePsy.groupe('peau-verte') });

@@ -56,20 +56,13 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { carriersColocated } from '../engine/cargo';
 import { lotDeLObjet, resolveCarrier, porteurLocalise, type Carrier } from './monde/carrier';
 import { refusDInventaire } from './verrousDeFiche';
-import {
-  dosesAVerser,
-  refusDeDesignation,
-  refusDePorter,
-  refusDeVerser,
-  refusEmplacementDeMain,
-  refusDeRetirerDuHorsDuMonde,
-  refusDePorterDeLaPossession,
-} from './partyFlow';
+import { dosesAVerser, refusDeDesignation, refusDeVerser } from './partyFlow';
+import { refusDePorter, refusEmplacementDeMain, refusDeRetirerDuHorsDuMonde, refusDePorterDeLaPossession } from './progressionDuHeros';
 import { runesAReveiller } from '../engine/defautDeRune';
 import { entretienDeLObjet, occupantDeLObjet } from '../engine/magieDesObjets';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
 import { refusDeRefracter, type UsageDuPrisme } from './prismeDePouvoir';
-import { refusDEvaluation } from './merchantFlow';
+import { refusDEvaluation } from './inspectionDeLEtal';
 import { refusDeReparerParLeMetier } from './reparationFlow';
 import { refusDeForcerLeMecanisme, refusDeReparerLeMecanisme } from './usureDArmure';
 import { dayIndex } from '../engine/clock';
@@ -82,7 +75,7 @@ import { refusDeBasculerLaVisiere, refusDeReglerLaLampe, refusDePrendreLaPanopli
 import { gesteDIncantation } from './combat/gestes/magie';
 import { refusHorsDEtatDAgir } from './refusDuTour';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 
 /** Une main du set actif : si elle tient l'objet (son geste la vide alors). */
 export interface MainDuSet extends GesteFermable { tenue: boolean }

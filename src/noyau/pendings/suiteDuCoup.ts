@@ -2,7 +2,7 @@ import type { HitLocation, Weapon } from '../../engine/types';
 import type { JetPourToucher } from '../../engine/items/armure';
 import type { Dir8 } from '../../geometry/dir8';
 import type { OpsCtx } from '../../engine/ops/contexte';
-import type { AttackResult } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import type { OrigineCritique } from '../../engine/critical';
 import type { Maladresse } from '../../engine/oups';
@@ -10,7 +10,7 @@ import type { Pt } from '../monde/path';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import type { AmortiParTest } from '../../engine/mitigation';
-import type { IncantationDuProjectile } from '../../engine/magic';
+import type { IncantationDuProjectile } from '../../engine/testDeMagie';
 import type { FaitDAvantage } from '../../engine/faits';
 import type { SauvegardeSuite, ToucheDeProjectile, SortSurLaCible, SuiteDeCoup } from './coup';
 import type { BladeTrapFreeze } from './gels';
@@ -114,7 +114,7 @@ export interface QueueDuCoup {
   elanAvantLaTouche?: true;
   /** Ceux de l'échange qui l'ont évité par le Destin : leur Maladresse ne se joue pas. LDB 17 l.32 */
   evitePar?: readonly string[];
-  /** La case que vise un pilonnage, à la place de sa cible. AA 78 l.35 */
+  /** La case que vise un pilonnage, à la place de sa cible. AA 78 l.33 */
   centre?: Pt;
   /** Le choix d'annuler la Maladresse du temps `depuis` est fait (`maladresseAAnnuler`). DPG 34 l.383 */
   maladresseDecidee?: true;

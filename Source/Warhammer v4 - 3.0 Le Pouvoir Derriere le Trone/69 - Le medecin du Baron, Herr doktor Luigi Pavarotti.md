@@ -27,7 +27,7 @@ L'attitude désinvolte de Luigi et ses origines étrangères peuvent le rendre s
 
 ### **Idées fausses**
 
-Luigi n'est pas très au fait de qui influence le graf Boris. Il sousestime sa propre influence, mais le Graf l'écoute par gratitude pour ce qu'il fait pour Stefan.
+Luigi n'est pas très au fait de qui influence le graf Boris. Il sous-estime sa propre influence, mais le Graf l'écoute par gratitude pour ce qu'il fait pour Stefan.
 
 ### **Objectifs**
 

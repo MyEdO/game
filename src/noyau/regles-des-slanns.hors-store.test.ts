@@ -3,13 +3,12 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type { TraitCapabilities } from '../data/schemas/defs/creatures/traits';
-import { absentDuMonde, projeterLesEtats, stacks } from '../engine/conditions';
+import { absentDuMonde, projeterLesEtats } from '../engine/conditions';
 import { spellOps } from '../engine/flowCore';
-import { evaluateCasting } from '../engine/magic';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -18,6 +17,9 @@ import { applyMiscast } from './combat/contrecoupDuSort';
 import { attackEnv } from './combat/environnement';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { emitCombatEvent } from './combatEvents';
+import { stacks } from '../engine/pionsDEtat';
+import { evaluateCasting } from '../engine/testDeMagie';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 let H: Combatant;
@@ -108,7 +110,7 @@ it('à 10 Blessures ou moins, l’amulette l’emporte hors du combat si le Sort
   S.traits = [aEffet('onWoundLoss', 'retirerDuJeu')];
   S.characteristics.intelligence = 90;
   const jouer = (reste: number, de: number) => {
-    S.wounds = blessuresDeBase(40, reste, S);
+    poserLesBlessures(S, blessuresDeBase(40, reste, S));
     imposerLesD100(de);
     emettre('onWoundLoss');
     return absentDuMonde(S);

@@ -7,8 +7,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { stacks, projeterLesEtats, refusDeDetermination } from '../engine/conditions';
+import { testScene } from '../scenes/scene.testkit';
+import { stacks } from '../engine/pionsDEtat';
+import { projeterLesEtats } from '../engine/conditions';
+import { refusDeDetermination } from '../engine/porteeDUnTest';
 import type { Combatant, ConditionInstance } from '../engine/types';
 
 let banc: Banc;

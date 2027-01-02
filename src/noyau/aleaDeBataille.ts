@@ -11,7 +11,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Occupant } from '../data/schemas/grammaire/passage';
 import { garanti } from '../lib/garanti';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { adverseAuGroupe, campOf } from '../engine/relations';
 import { DIR8_DELTA, type Dir8 } from '../geometry/dir8';
 import type { EtatObserve, Jeu } from './etat';

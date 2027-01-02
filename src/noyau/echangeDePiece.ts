@@ -5,8 +5,9 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CorpsDuNavire } from '../engine/corpsDuNavire';
 import { chargeLArme } from '../engine/items/munitions';
-import { recevoirLObjet } from '../engine/items/reception';
-import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
+import { recevoirLesObjets } from '../engine/items/reception';
+import { entreeDeGeste, type EntreeDuJournal } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { surpoidsDesPieces } from '../engine/piecesDuBord';
 import { possessionCapacity, possessionLabel, possessionLoadEnc, type NavirePossede, type PieceGardee, type Possession } from '../engine/possession';
 import type { FireArc } from '../engine/types';
@@ -21,6 +22,8 @@ import { piecesDeSerie } from './monde/coqueDeCampagne';
 import { refusAQuai } from './portFlow';
 import { inscrireLaPossession, refusDAcces, refusDeDetention } from './possessionsFlow';
 import { refuserGeste } from './refusVisible';
+import type { IdDePossession, IdDePosteAArmer } from './designations';
+import type { GestesDe } from './classesDesActions';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
 type Navire = CorpsDuNavire & { uid: string; label?: string };
@@ -85,13 +88,25 @@ export function monterLaPiece(get: Get, set: Set, uid: string, posteUid: string)
     const rendu = inscrireLaPossession(get, set, { nature: 'engin', trappingId: piece.item.trappingId, ownerId: engin.ownerId, location: engin.location, items: [] });
     set((x) => ({ possessions: x.possessions.map((p) => (p.uid === rendu && p.nature === 'engin' ? { ...p, exemplaire: { ...piece.item, uid: p.exemplaire.uid } } : p)) }));
   }
+  const recues: EntreeDuJournal[] = [];
   if (rendues.length) set((x) => ecrireActeur(x, engin.ownerId, (c) => {
     const porteur = structuredClone(c);
-    for (const m of rendues) recevoirLObjet(porteur, { ...m, uid: get().forgerUnId('it') }, cat);
+    recevoirLesObjets(porteur, rendues.map((m) => ({ ...m, uid: get().forgerUnId('it') })), recues, undefined, cat);
     return porteur;
   }));
-  get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'armerLePoste', piece: dataLabel(possessionLabel(engin, cat)), navire: { id: navire.uid, nom: nomDuNavire(navire, cat) } }));
+  get().ecrireAuJournal([entreeDeGeste(null, { verbe: 'armerLePoste', piece: dataLabel(possessionLabel(engin, cat)), navire: { id: navire.uid, nom: nomDuNavire(navire, cat) } }), ...recues]);
 }
+
+/** Les actions que `creerActionsDeLEchangeDePiece` joue. */
+export interface ActionsDeLEchangeDePiece {
+  /** Monte à quai l'engin possédé au poste d'un navire du groupe ; la pièce qui y était devient l'engin de son propriétaire. DPG 27 l.96 */
+  monterLaPiece: (possessionUid: IdDePossession, posteAArmer: IdDePosteAArmer) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  monterLaPiece: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDeLEchangeDePiece>;
 
 export const creerActionsDeLEchangeDePiece = (get: Get, set: Set) => ({
   monterLaPiece: (possessionUid, posteAArmer) => monterLaPiece(get, set, possessionUid, posteAArmer),

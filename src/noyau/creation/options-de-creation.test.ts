@@ -20,12 +20,38 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { partDeLaFiche } from '../../data/schemas/grammaire/ficheDeHeros';
 import { ficheDeHerosDuBrouillon } from './ficheDuBrouillon';
 import { brouillonAuxJets } from './remplir.testkit';
-import { apresLeGeste, gestesOfferts, pagesDeCreation, rubriquesDeLaPage } from './vueDeLaCreation';
+import { apresLeGeste } from './pagesDeLaCreation';
+import { gestesOfferts, pagesDeCreation, rubriquesDeLaPage } from './vueDeLaCreation';
 import {
-  avecLaMutationDOption, avecLeJetDAcces, avecLeJetDeCarriereVecue, avecLeJetDuPhysique, buildHero, competencesVecues, desDuPhysique, newDraft,
-  optionsDuBrouillon, physiqueATirer, prisesDuBrouillon, rangeesVecuesDuBrouillon, repartition, stepIds, validateStep, withAge, withCareer,
-  withCarriereVecue, withCompteur, withGrantedTalentSpec, withOption, withSpecies, utilisationsOctroyees, type CreatorDraft,
+  avecLaMutationDOption,
+  avecLeJetDAcces,
+  newDraft,
+  optionsDuBrouillon,
+  prisesDuBrouillon,
+  withCareer,
+  withSpecies,
+  type CreatorDraft,
+} from './tiragesDuBrouillon';
+import {
+  avecLeJetDeCarriereVecue,
+  competencesVecues,
+  rangeesVecuesDuBrouillon,
+  withCarriereVecue,
+  withGrantedTalentSpec,
+  utilisationsOctroyees,
 } from './brouillon';
+import {
+  avecLeJetDuPhysique,
+  buildHero,
+  desDuPhysique,
+  physiqueATirer,
+  repartition,
+  stepIds,
+  validateStep,
+  withAge,
+  withCompteur,
+  withOption,
+} from './choixDuBrouillon';
 
 const cat = catalogueAOptions();
 const donLibre = catalogueAOptions(true, true);
@@ -69,6 +95,13 @@ describe('l’étape des options', () => {
     const autre = withSpecies(d, ESPECE_DE_LA_RECRUE, cat);
     expect([prisesDuBrouillon(autre, cat), autre.age, autre.options?.[DON]?.jet]).toEqual([[], undefined, 3]);
     expect(prisesDuBrouillon(withSpecies(autre, PEUPLE, cat), cat)).toEqual([]);
+  });
+
+  it('la vue dit ce que donne chaque rangée : l’entrée octroyée s’ouvre de son nom, sa description suit la rangée', () => {
+    const rubriques = rubriquesDeLaPage(withOption(brouillon(), SCEAU, RECENT, cat), 'options', undefined, cat);
+    const donnee = (id: string) => rubriques.find((r) => r.id === id);
+    expect(donnee(`option/${SCEAU}`)).toMatchObject({ options: [{ renvoi: null }, { choisie: true, renvoi: { id: SCEAU } }] });
+    expect(donnee(`optionEnVue/${SCEAU}`)).toMatchObject({ donnee: { rangees: [{ choisie: true, desc: 'Trait de test.' }] } });
   });
 
   it('la vue offre le geste de chaque rangée, et le geste joué la prend', () => {

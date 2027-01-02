@@ -2,18 +2,32 @@
  * Chapitre 2 (EDO 13 à EDO 19) sur le paquet RÉEL, joué du virage aux Sept Rayons : les deux combats, le retour de Hultz, la
  * patrouille et ce que le Doktor en sait. Aucune donnée de fixture : la campagne committée est le sujet. #686
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it} from 'vitest';
 import { hasCondition } from '../../../src/engine/conditions';
 import { campOf } from '../../../src/engine/relations';
-import { documentDAuteur } from '../../../src/noyau/banc.testkit';
+import { documentDAuteur} from '../../../src/noyau/banc.testkit';
 import { partyMoneyTotal } from '../../../src/noyau/bourseFlow';
 import { draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
-import {
-  abattre, agir, aller, banc, combattant, dialogue, duo, entite, get, jouerLaCampagne, lancer, objectifs, offertes,
-  px, repondre, vaincre,
-} from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
+import {
+  abattre,
+  agir,
+  aller,
+  banc,
+  combattant,
+  dialogue,
+  duo,
+  entite,
+  get,
+  jouerLaCampagne,
+  lancer,
+  objectifs,
+  offertes,
+  px,
+  repondre,
+  vaincre,
+} from '../../../src/noyau/campagneJouee.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 

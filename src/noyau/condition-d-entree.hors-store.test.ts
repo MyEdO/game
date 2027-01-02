@@ -16,7 +16,7 @@ import { CONDITION_TOUJOURS, recastSousCatalogue } from '../data/schemas/catalog
 import { conditionCondCtxSchema, type ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { CHAR_KEYS } from '../engine/types';
 
 const { etude, autre, variante, talentDe, livre } = lignesJouablesDeTest('nain');
@@ -31,7 +31,7 @@ const CAT = catalogueAvec({
   ...livre,
   'careerLevels.json': livre['careerLevels.json'].map((n) => (RESERVES.includes(n.id) ? { ...n, when: QUATRE_SORTS, refus: { texte: REFUS, adapteDe: SOURCE } } : n)),
   'spells.json': [A, B, C, D, E, HORS_LISTE].map((id) => ({
-    id, type: 'spells', label: id, famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: null, range: null, target: null, duration: null, desc: 'Sort de fixture.', source: SOURCE,
+    id, type: 'spells', label: id, famille: 'mineure', cn: null, range: null, target: null, duration: null, desc: 'Sort de fixture.', source: SOURCE,
   })),
 } as never);
 

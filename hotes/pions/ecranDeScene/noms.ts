@@ -1,10 +1,11 @@
 /** Les noms de la scène et ses sorties : ce qui s'y lit, et ce qu'un survol ou un doigt en dit. */
 import { precisionsDuDepart } from '../../../src/hote/enScene';
-import type { plateauEnVue } from '../../../src/hote/projection';
+import type { plateauEnVue } from '../../../src/hote/figurinesEnVue';
 import { garanti } from '../../../src/lib/garanti';
 import type { VueDeLaGrandeScene } from '../../kit/grandeScene';
 import { hauteurDeLaFigurine } from '../figures';
-import { ECHELLE_DES_FIGURINES, placeDuPion, type SolDuCombat } from '../plateau';
+import { ECHELLE_DES_FIGURINES } from '../piecesDuPlateau';
+import { placeDuPion, type SolDuCombat } from '../plateau';
 import { recadrer } from './cadrage';
 import { boite, type Etiquette, type Porteur, type SceneMontee, type Seuil } from './scene';
 
@@ -104,6 +105,8 @@ export function ouvrirLesSorties(s: SceneMontee, sol: SolDuCombat, { scene, fene
   s.seuils = scene.conversation || fenetre ? [] : [
     ...scene.sorties.map((x) => sortie(s, sol, x, `${x.depart.lieu === scene.but?.depart?.lieu ? ' cle' : ''}${presDe(chef, x.pos)}`)),
     ...scene.porteurs.filter(estUnePorte).map((p) => porte(s, sol, p, ` porte${p.cle ? ' cle' : ''}${presDe(chef, p.pos)}`)),
+    // Qui porte le but se nomme au bord de l'écran tant que la vue ne le montre pas.
+    ...scene.porteurs.filter((p) => p.cle && !estUnePorte(p)).map((p): Seuil => ({ ...porte(s, sol, p, ' porte cle'), seulementAuBord: true })),
   ];
   // Une sortie déjà montrée part d'où elle est.
   const posees = new Map([...s.sorties.children].map((el) => [idDe(el as HTMLElement), getComputedStyle(el).transform]));

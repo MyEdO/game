@@ -5,15 +5,16 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { draineCascade } from './cascade.testkit';
 import { bus, EVT } from './bus';
-import { emptyScene } from './monde/scene';
-import { rederivePassiveAttack, type AttackResult } from '../engine/combat';
+import { type AttackResult } from '../engine/modeDeCombat';
 import type { Combatant, Weapon } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -21,14 +22,14 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 
 const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id, label: id, camp, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne', important: true,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant);
+  }));
 
 function setBattle(combatants: Combatant[]): void {
   const battle = {

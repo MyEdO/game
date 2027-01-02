@@ -6,6 +6,8 @@
 import { melange } from '../kit/peinture';
 import { garanti } from '../../src/lib/garanti';
 import { armeSeule } from './armes';
+import { BIENS } from './biensPeints';
+import { pointsDuDessin } from './etendueDuDessin';
 import { OUTILS } from './outilsPeints';
 import { a, BOIS, c, crane, CUIR, EAU, eclat, en, etoile, FER, flamme, LIN, lueur, main, nu, OR, OS, PEAU, r, SANG, tourne, type Matiere } from './pinceaux';
 import { SIGNES } from './signesPeints';
@@ -40,7 +42,8 @@ const OBJETS: readonly { id: string; dessin: () => string }[] = [
   { id: 'drapeau/posture-defensive', dessin: () => en(epee(1), 17, 20, -42) + en(epee(1), -17, 20, 42) + en(enclume(FER, OR.moyen), 0, 1, 0, 0.92) + r(0, 0, 4.6, OR.moyen, 2) },
   { id: 'action/se-defendre', dessin: () => enclume(SANG, FER.moyen) + r(0, -1, 5, OR.moyen, 2) },
   { id: 'action/viser', dessin: () => r(-2, 3, 24, SANG.moyen) + rond(-2, 3, 17.6, LIN.clair) + rond(-2, 3, 11.6, SANG.moyen) + rond(-2, 3, 5.4, LIN.clair) + trait('M-1,2L22,-21', ENCRE, 5) + trait('M-1,2L22,-21', BOIS.clair, 2.4) + a('M19,-19L20,-28L27,-31V-25L32,-25L28,-17Z', FER.clair, 2) },
-  { id: 'objet/armure', dessin: () => a('M-19,20V-5C-19,-30 19,-30 19,-5V20L6,25H-6Z', FER.moyen) + nu('M-17,18.6V-5C-17,-19 -9,-23.4 -3,-23.6C-10,-14 -10,8 -7,22.6Z', FER.clair) + nu('M-15,-7H15V0H-15Z', ENCRE) + trait('M0,-24V24', ENCRE, 2) + trait('M5,8V15M9,7V14M13,6V12', ENCRE, 2) + trait('M-19,-10H19', OR.moyen, 2.6) },
+  { id: 'objet/armure', dessin: () => a('M-12,-24L-22,-16L-16.5,-3L-17.5,21C-8,25 8,25 17.5,21L16.5,-3L22,-16L12,-24C10,-17 6,-14 0,-14S-10,-17 -12,-24Z', FER.moyen) + nu('M-12.6,-21.4L-19.6,-15.6L-14.6,-3L-15.5,19.6C-11,21.4 -6,22.2 -2,22.4V-12C-7,-13 -11,-16 -12.6,-21.4Z', FER.clair) + trait('M0,-14V24', ENCRE, 2) + trait('M-16.6,8C-6,12 6,12 16.6,8', OR.moyen, 2.6) + trait('M-12,-24C-10,-17 -6,-14 0,-14S10,-17 12,-24', OR.moyen, 2.6) },
+  { id: 'objet/heaume', dessin: () => a('M-19,20V-5C-19,-30 19,-30 19,-5V20L6,25H-6Z', FER.moyen) + nu('M-17,18.6V-5C-17,-19 -9,-23.4 -3,-23.6C-10,-14 -10,8 -7,22.6Z', FER.clair) + nu('M-15,-7H15V0H-15Z', ENCRE) + trait('M0,-24V24', ENCRE, 2) + trait('M5,8V15M9,7V14M13,6V12', ENCRE, 2) + trait('M-19,-10H19', OR.moyen, 2.6) },
   { id: 'ressource/chance', dessin: () => trait('M1,4C4,14 5,20 11,27', ENCRE, 6) + trait('M1,4C4,14 5,20 11,27', '#4c8f3a', 2.6) + tourne(4, a('M0,-2C-6,-7 -14,-12 -11,-20C-8,-26 -1,-23 0,-18C1,-23 8,-26 11,-20C14,-12 6,-7 0,-2Z', '#58a944') + nu('M-1,-6C-6,-10 -11,-14 -8.6,-19C-6,-22 -2,-19 -1,-15Z', '#9adb78'), 45) },
   { id: 'journal/rechargement', dessin: () => a('M-24,-10C-19,-24 -4,-24 4,-13C11,-3 17,5 27,10L22,18C6,18 -20,12 -24,-10Z', BOIS.moyen) + nu('M-22,-10C-18,-20 -6,-20 1,-12C8,-3 14,5 22,10C4,9 -14,2 -22,-10Z', BOIS.clair) + a('M-28,-13L-17,-25L-11,-20L-23,-6Z', OR.moyen) + a('M18,17L23,7L30,11L26,19Z', OR.moyen) + r(-9, 21, 5.4, FER.sombre, 2) + r(4, 25, 5.4, FER.sombre, 2) + rond(-11, 19, 1.6, FER.clair) + rond(2, 23, 1.6, FER.clair) },
   { id: 'action/se-liberer', dessin: () => en(`<rect x="-9" y="-13" width="18" height="26" rx="9" fill="none" stroke="${ENCRE}" stroke-width="10"/><rect x="-9" y="-13" width="18" height="26" rx="9" fill="none" stroke="${FER.moyen}" stroke-width="5.4" stroke-dasharray="58 14"/>`, -13, 11, 45, 0.86) + en(`<rect x="-9" y="-13" width="18" height="26" rx="9" fill="none" stroke="${ENCRE}" stroke-width="10"/><rect x="-9" y="-13" width="18" height="26" rx="9" fill="none" stroke="${FER.clair}" stroke-width="5.4"/>`, 14, -13, 45, 0.86) + c('M-9,-19L-6,-10M-20,-9L-11,-6M9,20L6,11M20,10L12,7', OR.clair, 2) },
@@ -96,7 +99,7 @@ const OBJETS: readonly { id: string; dessin: () => string }[] = [
   { id: 'action/distraire', dessin: () => a('M-17,14C-15,0 -20,-8 -29,-4C-27,-20 -13,-23 -5,-12C-4,-21 0,-26 0,-30C0,-26 4,-21 5,-12C13,-23 27,-20 29,-4C20,-8 15,0 17,14Z', SANG.moyen) + nu('M0,-24C2,-18 4,-14 5,-9C12,-18 22,-16 26,-7.6C18,-7 14,2 15.4,12.8H0Z', '#5f3f9a') + trait('M0,-26V14', ENCRE, 2) + a('M-19,13H19V22H-19Z', OR.moyen) + [[-29, -2], [0, -29], [29, -2]].map(([x, y]) => r(x * 0.94, y * 0.92, 4, OR.clair, 2)).join('') + trait('M-13,17.5H13', OR.sombre, 2) },
   { id: 'action/tester', dessin: () => a('M0,-28L25,-8L15,26H-15L-25,-8Z', SANG.moyen) + nu('M0,-26L-13,2L-23,-7Z', SANG.clair) + nu('M13,2L23,-7L14,24.4L0,17Z', SANG.sombre) + a('M0,-27L13,3L0,17L-13,3Z', SANG.moyen, 1.8) + trait('M-25,-8L-13,3M25,-8L13,3M0,17V26', ENCRE, 1.8) + trait('M-4,-3L0,-7V7', LIN.clair, 3) },
 ];
-const DESSIN_DE_L_ICONE: ReadonlyMap<string, () => string> = new Map([...OBJETS, ...OUTILS, ...SIGNES].map((o) => [o.id, o.dessin]));
+const DESSIN_DE_L_ICONE: ReadonlyMap<string, () => string> = new Map([...OBJETS, ...OUTILS, ...BIENS, ...SIGNES].map((o) => [o.id, o.dessin]));
 
 /** L'objet de l'icône `id`, tel qu'un sort le reprend. */
 const objet = (id: string): string => garanti(DESSIN_DE_L_ICONE.get(id), id, 'objet peint')();
@@ -154,16 +157,24 @@ const cercle = (dessin: string, couleur: string): string => {
   return `<svg class="objet-peint de-magie" viewBox="-46 -46 92 92" aria-hidden="true">${r(0, 0, 37, melange(m.sombre, ENCRE, 0.62), 11)}${rond(0, 0, 37, 'none', `stroke="${m.moyen}" stroke-width="6"`)}${rond(0, 0, 38.6, 'none', `stroke="${m.clair}" stroke-width="1.4"`)}${en(dessin, 0, 0, 0, 0.9)}${tourne(4, a('M0,-45.5L5.4,-37L0,-28.5L-5.4,-37Z', m.clair, 2), 45)}</svg>`;
 };
 
-/** L'objet peint de l'icône `id`, ou celui du sort qu'elle désigne (`sort/<motif>/<couleur>`) ; `undefined` quand rien ne la peint. */
+/** L'objet peint de l'icône `id`, l'arme de la forme qu'elle nomme (`arme/<forme>/…`), ou le sort qu'elle désigne
+ *  (`sort/<motif>/<couleur>`) ; `undefined` quand rien ne la peint. */
 export function objetPeint(id: string): string | undefined {
-  const [, motif, couleur] = id.split('/');
+  const [famille, motif, couleur] = id.split('/');
+  if (famille === 'arme') return armePeinte(armeSeule(motif));
   const dessin = couleur ? MOTIFS.get(motif)?.(lueur(lisible(couleur))) : DESSIN_DE_L_ICONE.get(id)?.();
   return dessin === undefined ? undefined : couleur ? cercle(dessin, couleur) : cadre(dessin);
 }
 
-/** Une arme `dessin` debout, le poing à l'origine, haute de `longueur` : couchée en travers du cadre, sa pointe en haut, sa hampe coupée au bord. */
-export function armePeinte(dessin: string, longueur: number): string {
-  const k = Math.max(1.25, Math.min(1.7, 64 / (longueur + 10)));
-  const poing = Math.max((k * (longueur - 10)) / 2, k * longueur - 30) / Math.SQRT2;
-  return cadre(en(dessin, -poing, poing, 45, k));
+const armes = new Map<string, string>();
+/** L'arme `dessin`, debout le poing à l'origine, de sa pointe à son talon : couchée en travers du cadre, qu'elle remplit. */
+export function armePeinte(dessin: string): string {
+  const deja = armes.get(dessin);
+  if (deja) return deja;
+  const couches = pointsDuDessin(dessin).map(([x, y]) => [(x - y) * Math.SQRT1_2, (x + y) * Math.SQRT1_2]);
+  const [x0, y0, x1, y1] = [0, 1].map((axe) => Math.min(...couches.map((c) => c[axe]))).concat([0, 1].map((axe) => Math.max(...couches.map((c) => c[axe]))));
+  const k = Math.min(2.4, 58 / Math.max(x1 - x0, y1 - y0));
+  const peinte = cadre(en(dessin, (-k * (x0 + x1)) / 2, (-k * (y0 + y1)) / 2, 45, k));
+  armes.set(dessin, peinte);
+  return peinte;
 }

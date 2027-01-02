@@ -38,6 +38,8 @@ import { wildcardSpecs, inCareerStatus, refKey, parseRefKey, type CareerSlot, ty
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { opsDuPorteur, passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { specsNommees } from '../data/schemas/catalogue/ids';
+import { groupeDuChoix } from '../data/schemas/catalogue/marqueurs';
 import { effetsAgissants, passifsPosesSur } from './suspension';
 import { fixerLesSortsOfferts, retenirLeSort } from './grimoire';
 
@@ -45,7 +47,6 @@ export {
   effectiveTalents,
   talentPassiveMods,
   traitsPortes,
-  talentsOctroyes,
 } from './talentsPossedes';
 
 /**
@@ -123,11 +124,6 @@ export function fortuneMax(hero: Combatant, cat: Catalogue = catalogueDuProcessu
 /** Maximum de Détermination. LDB 17 l.53 ; CRB 116 l.35 */
 export function resolveMax(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return maxDeLaReserve(hero, modeleDe(hero).reserves.determination, cat);
-}
-
-/** Résilience de `hero`. LDB 17 l.49-53 ; CRB 116 l.35 */
-export function resilienceDe(hero: Combatant): number {
-  return hero[modeleDe(hero).reserves.resilience] ?? 0;
 }
 
 /** Détermination de `hero`. LDB 17 l.53 ; CRB 116 l.35 */
@@ -267,31 +263,25 @@ export function reporterLaHausseDesMaxima(hero: Combatant, avant: Partial<Record
 
 /** Une Compétence ajoutée aux listes de carrière, et les PX qu'elle ôte à l'Augmentation que la Carrière donnait déjà. */
 interface AjoutDeCompetence { ref: RefASpecialisation; remise: number;
-  /** La spécialisation générique que nomme l'ajout, dont le porteur choisit un cas par Carrière (`cleDeLAjout`). LDB 11 l.204 */
-  generique?: string }
+  /** Le groupe de spécialisations que nomme l'ajout, dont le porteur choisit un membre par Carrière (`cleDeLAjout`). LDB 11 l.204 */
+  groupe?: string }
 
-/** Les cas de la spécialisation générique `spec` de la Compétence `id` : « (Région) » en nomme une au choix. LDB 11 l.204 */
-const casDe = (id: string, spec: string | undefined, cat: Catalogue): string[] =>
-  entreeDe('skills', id, cat)?.specs?.find((s) => s.id === spec)?.cas ?? [];
-
-/** La clé sous laquelle une Carrière retient (`careerSlotChoices`) le cas choisi de la générique `generique`. LDB 11 l.204 */
-const cleDeLAjout = (id: string, generique: string): string => `generique:${refKey(id, generique)}`;
+/** La clé sous laquelle une Carrière retient (`careerSlotChoices`) le membre choisi du groupe `groupe`. LDB 11 l.204 */
+const cleDeLAjout = (id: string, groupe: string): string => `groupe:${refKey(id, groupe)}`;
 
 /** Les Compétences qu'ajoute l'op `op` : l'emplacement `choix` désigné par la spécialisation `spec` du Talent qui la porte,
- *  ouvert sans elle, celui des cas d'une spécialisation générique (`casDe`), ou, `duLieu`, chaque Savoir des régions `ici` où se tient le porteur. LDB 10 l.70, l.741, l.887 ;
+ *  ouvert sans elle, à ses membres s'il nomme un groupe, ou, `duLieu`, chaque Savoir des régions `ici` où se tient le porteur. LDB 10 l.70, l.741, l.887 ;
  *  CRB 021 l.566 */
-function ajoutsDeLOp(op: Extract<OpPassive, { op: 'grantCareerSkill' }>, spec: string | undefined, ici: readonly string[], cat: Catalogue): AjoutDeCompetence[] {
+function ajoutsDeLOp(op: Extract<OpPassive, { op: 'grantCareerSkill' }>, spec: string | undefined, ici: readonly string[]): AjoutDeCompetence[] {
   const { skill: { id, choix, ...reste }, remise = 0 } = op;
   if (op.duLieu) return ici.map((savoir) => ({ ref: { id, spec: savoir }, remise }));
-  const cas = casDe(id, reste.spec, cat);
-  if (cas.length) return [{ ref: { id, choix: cas }, remise, generique: reste.spec }];
   if (choix == null) return [{ ref: { id, spec: reste.spec }, remise }];
-  return [{ ref: spec ? { id, spec } : { id, choix }, remise }];
+  return [spec ? { ref: { id, spec }, remise } : { ref: { id, choix }, remise, groupe: groupeDuChoix({ choix }) }];
 }
 
 /** Les ajouts de Compétences du Talent `t`, les Savoirs du lieu parmi `ici`. LDB 10 l.70, l.741, l.887 ; CRB 021 l.566 */
 const ajoutsDuTalent = (t: Pick<TalentInstance, 'talentId' | 'spec'>, cat: Catalogue, ici: readonly string[]): AjoutDeCompetence[] =>
-  (entreeDe('talents', t.talentId, cat)?.passive ?? []).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, t.spec, ici, cat) : []));
+  (entreeDe('talents', t.talentId, cat)?.passive ?? []).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, t.spec, ici) : []));
 
 /** Compétences que le Talent `t` ajoute aux listes de carrière, où que se tienne son porteur. LDB 10 l.70, l.741, l.887 */
 export const competencesAjouteesPar = (t: Pick<TalentInstance, 'talentId' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] =>
@@ -301,7 +291,7 @@ export const competencesAjouteesPar = (t: Pick<TalentInstance, 'talentId' | 'spe
  *  porte (`ActiveEffect.passive`), les Savoirs du lieu parmi `ici`. Salzenmund 65 l.90 */
 const ajoutsDeCompetence = (hero: Combatant, cat: Catalogue, ici: readonly string[]): AjoutDeCompetence[] => [
   ...hero.talents.flatMap((t) => ajoutsDuTalent(t, cat, ici)),
-  ...passifsPosesSur(hero).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, undefined, ici, cat) : [])),
+  ...passifsPosesSur(hero).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, undefined, ici) : [])),
 ];
 
 /** Compétences ajoutées aux listes de carrière de `hero` (`ajoutsDeCompetence`), les Savoirs du lieu parmi `ici`. */
@@ -359,7 +349,7 @@ export function deplierAjouts(ajouts: readonly RefASpecialisation[], kind: 'skil
   return ajouts.flatMap((a): RefDesignee[] =>
     a.choix == null
       ? [{ id: a.id, ...(a.spec != null ? { spec: a.spec } : {}) }]
-      : wildcardSpecs({ optionId: a.id, ...(Array.isArray(a.choix) ? { specOptions: a.choix } : {}) }, kind, cat).map((spec) => ({ id: a.id, spec })),
+      : wildcardSpecs({ optionId: a.id, specOptions: specsNommees(kind === 'skill' ? 'skills' : 'talents', a, cat) }, kind, cat).map((spec) => ({ id: a.id, spec })),
   );
 }
 
@@ -375,8 +365,8 @@ export function competencesAjouteesALaCarriere(hero: Combatant, cat: Catalogue =
 
 /** Statut « en carrière » d'une Compétence (LDB 07 l.76 ; LDB 10 l.741) : un emplacement cumulé la couvre
  *  (`inCareerStatus`), sinon un ajout de carrière déplié (`deplierAjouts`), Savoirs du lieu `ici` compris → `'ajout'`.
- *  Un ajout générique ne couvre qu'un cas par Carrière, celui qu'elle retient (`retenirLAjout`), autre que ceux qu'elle donne.
- *  `remise` : la plus haute des ajouts qui la couvrent, quand la Carrière la donnait déjà, ou un autre cas de la même générique.
+ *  Un ajout de groupe ne couvre qu'un membre par Carrière, celui qu'elle retient (`retenirLAjout`), autre que ceux qu'elle donne.
+ *  `remise` : la plus haute des ajouts qui la couvrent, quand la Carrière la donnait déjà, ou un autre membre du même groupe.
  *  LDB 10 l.741 ; LDB 11 l.204 ; CRB 021 l.566 */
 export function competenceEnCarriere(
   hero: Combatant,
@@ -389,23 +379,23 @@ export function competenceEnCarriere(
 ): { statut: InCareerStatus | 'ajout'; remise: number } {
   const statut = inCareerStatus(slots, designations, skillId, spec, undefined, cat);
   const donnee = (id: string, s: string | undefined): boolean => inCareerStatus(slots, designations, id, s, undefined, cat) != null;
-  const remises = ajoutsDeCompetence(hero, cat, ici).flatMap(({ ref, remise, generique }): number[] => {
-    const cas = deplierAjouts([ref], 'skill', cat);
-    if (generique === undefined) return ajoutCouvre(cas, skillId, spec) ? [statut == null ? 0 : remise] : [];
-    if (!ajoutCouvre(statut == null ? cas : [...cas, { id: ref.id, spec: generique }], skillId, spec)) return [];
-    const retenu = designations[cleDeLAjout(ref.id, generique)];
+  const remises = ajoutsDeCompetence(hero, cat, ici).flatMap(({ ref, remise, groupe }): number[] => {
+    const membres = deplierAjouts([ref], 'skill', cat);
+    if (!ajoutCouvre(membres, skillId, spec)) return [];
+    if (groupe === undefined) return [statut == null ? 0 : remise];
+    const retenu = designations[cleDeLAjout(ref.id, groupe)];
     const libre = retenu === undefined || donnee(ref.id, parseRefKey(retenu).spec);
     if (statut == null && !libre && retenu !== refKey(skillId, spec)) return [];
-    return [[generique, ...cas.map((c) => c.spec)].some((s) => donnee(ref.id, s)) ? remise : 0];
+    return [membres.some((m) => donnee(ref.id, m.spec)) ? remise : 0];
   });
   return { statut: statut ?? (remises.length ? 'ajout' : null), remise: Math.max(0, ...remises) };
 }
 
-/** La Carrière `career` de `hero` retient (`id`, `spec`) pour le cas de chaque ajout générique qui le couvre. LDB 11 l.204 */
+/** La Carrière `career` de `hero` retient (`id`, `spec`) pour le membre de chaque ajout de groupe qui le couvre. LDB 11 l.204 */
 export function retenirLAjout(hero: Combatant, career: string, { id, spec }: RefDesignee, cat: Catalogue = catalogueDuProcessus()): void {
-  for (const { ref, generique } of ajoutsDeCompetence(hero, cat, [])) {
-    if (generique === undefined || !ajoutCouvre(deplierAjouts([ref], 'skill', cat), id, spec)) continue;
-    hero.careerSlotChoices = { ...hero.careerSlotChoices, [career]: { ...hero.careerSlotChoices?.[career], [cleDeLAjout(id, generique)]: refKey(id, spec) } };
+  for (const { ref, groupe } of ajoutsDeCompetence(hero, cat, [])) {
+    if (groupe === undefined || !ajoutCouvre(deplierAjouts([ref], 'skill', cat), id, spec)) continue;
+    hero.careerSlotChoices = { ...hero.careerSlotChoices, [career]: { ...hero.careerSlotChoices?.[career], [cleDeLAjout(id, groupe)]: refKey(id, spec) } };
   }
 }
 

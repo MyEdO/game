@@ -7,7 +7,7 @@ import { catalogueDuBanc } from './banc.testkit';
  */
 import { describe, expect, it } from 'vitest';
 import { type Scene, type SceneEffectZone, type WallSeg } from './monde/scene';
-import { reliefEtToitureDeTest } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest } from '../scenes/scene.testkit';
 import {
   auditFacade,
   auditStairwells,
@@ -251,7 +251,7 @@ function scenePorteDevant(derriere: string, hauteur: number): Scene {
 }
 
 /** Plain-pied 8×8 de plancher, une croisée franchissable ISOLÉE qui porte une hauteur de suspension
- *  (`WallSeg.suspendu`, EDO 09 l.153) : de plain-pied, on l'enjambe, aucun saut ne l'offre. */
+ *  (`WallSeg.suspendu`, EDO 09 l.151) : de plain-pied, on l'enjambe, aucun saut ne l'offre. */
 function sceneSuspensionHorsSaut(): Scene {
   const w = 8, h = 8;
   return makeScene(w, h, [{ z: 0, tiles: new Array(w * h).fill('plancher') }], [], [{ x: 5, y: 5, side: 'N', window: true, crossable: true, allege: 1, suspendu: 2 }]);

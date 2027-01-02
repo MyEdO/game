@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { runFlow } from '../../../src/noyau/effets/effets';
 import type { RectDeCases } from '../../../src/data/schemas/grammaire/valeurs/plan';
 import { defaireLesVerrous, verrousDe, wallBetween, type Scene, type WallSeg } from '../../../src/noyau/monde/scene';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { areneCampaign } from '../campagnes';
@@ -160,7 +160,8 @@ describe('Arène — la boucle tourne sur le moteur existant (zéro code)', () =
   });
 
   it('CARTE DU MONDE : le Bourg est un lieu connu (bouton 🗺️) et ses routes mènent à d’AUTRES scènes du paquet', async () => {
-    const { placeOfScene, routesFrom, otherEnd, placeById } = await import('../../../src/noyau/worldMap');
+    const { placeOfScene, placeById } = await import('../../../src/noyau/worldMap');
+    const { routesFrom, otherEnd } = await import('../../../src/noyau/routesDuPlan');
     const wm = doc.worldMap!;
     const bourg = placeOfScene(wm, 'arene-hub')!;
     expect(bourg).toBeTruthy();

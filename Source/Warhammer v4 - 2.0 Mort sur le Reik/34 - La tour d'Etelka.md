@@ -77,11 +77,9 @@ Gutbag a volé ce bouclier à un nain lors d'une embuscade, avant que les gobeli
 
 (12 assiettes en argent (1 CO chacune), 12 ensembles de couteaux, fourchettes et cuillères (2 CO chacun) ainsi qu'une salière et une poivrière (2 CO chacune)). Au milieu des pièces, 18 bagues en argent (d'une valeur totale de 2d10 x 10 pistoles d'argent), 37 boucles d'oreille (d'une valeur totale de 4d10 x 10 pistoles d'argent) et plusieurs bouteilles de parfum à moitié vides.
 
-Un Test de **Perception Difficile (-20)** révèlera la présence d'un compartiment caché : il suffit de tourner un rivet au fond du coffre pour l'ouvrir. Le MJ peut opter plutôt pour un faux fond, repéré par les joueurs qui inspectent le coffre vide et qui
+Un Test de **Perception Difficile (-20)** révèlera la présence d'un compartiment caché : il suffit de tourner un rivet au fond du coffre pour l'ouvrir. Le MJ peut opter plutôt pour un faux fond, repéré par les joueurs qui inspectent le coffre vide et qui réussissent un Test d'**Intelligence Complexe (-10)**. Dans ce compartiment secret se trouve un sac en tissu contenant un collier en or (1 CO), un bracelet en or (2 CO) et une bague en argent décorée de l'emblème de la Couronne Rouge (1 CO, 2 CO une fois fondue).
 
-<span id="page-50-0" data-folio="51"></span>réussissent un Test d'**Intelligence Complexe (-10)**. Dans ce compartiment secret se trouve un sac en tissu contenant un collier en or (1 CO), un bracelet en or (2 CO) et une bague en argent décorée de l'emblème de la Couronne Rouge (1 CO, 2 CO une fois fondue).
-
-**13. Le solarium** : les fenêtres de cette pièce ont été brisées et les meubles ont servi à faire du feu. Les restes de celui-ci se trouvent au centre de la pièce, un mélange de boiseries brûlées et d'ossements provenant d'animaux et d'humains.
+<span id="page-50-0" data-folio="51"></span>**13. Le solarium** : les fenêtres de cette pièce ont été brisées et les meubles ont servi à faire du feu. Les restes de celui-ci se trouvent au centre de la pièce, un mélange de boiseries brûlées et d'ossements provenant d'animaux et d'humains.
 
 **14. Le laboratoire** : la porte noircie de cette pièce est au sol. L'intérieur est saccagé : le sol est recouvert d'éclats de verre et les tables et les paillasses ont été détruites et carbonisées. Des traces d'usure au sol indiquent l'ancien emplacement des autres tables, mais elles ont été brûlées dans le solarium (pièce 13).
 

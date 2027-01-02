@@ -9,10 +9,10 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { CHAR_KEYS } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { pratiquer, idDeLActivite } from './interlude.testkit';
 

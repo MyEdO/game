@@ -16,7 +16,7 @@ import { sApprochent } from '../monde/bati/morceaux';
 import { ECART_MITOYEN_M } from '../monde/bati/portesDuBati';
 import type { Vitre } from '../monde/bati/vitres';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
-import { emptyScene, type Emprise } from '../monde/scene';
+import { type Emprise } from '../monde/scene';
 import { ancreDuDecor } from '../monde/footprint';
 import { memoByRefDeps } from '../monde/sceneMemo';
 import { reperesDuReleve } from '../monde/reperesDuReleve';
@@ -26,6 +26,7 @@ import { decorsDuBati, obstaclesDesDecors } from '../monde/volume/passagesDuCorp
 import { signalementsDesMeubles } from '../monde/batiment/meubles';
 import { PlanRefuse, type PlanDuBatiment } from '../monde/batiment/plan';
 import { maisonsVoisines, signalementsDuBatiment } from '../monde/batiment/verifications';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /** Jusqu'où (m) une emprise voisine compte : ses murs bouchent portes et fenêtres. */
 const VOISINAGE_M = 4;

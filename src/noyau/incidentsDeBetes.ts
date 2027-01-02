@@ -8,22 +8,24 @@ import { betesQuiPeuventLePorter, type MountInjury } from '../engine/mountTravel
 import { mountProfileForCreature } from '../engine/profilsDeMonture';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { OpDeLaBete } from '../engine/famillesDOps';
+import type { OpDeFamille } from '../engine/famillesDOps';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
 import { rangeeDeVoyage } from '../engine/travelTables';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { pushStep, purposeDeLaCascadeEnCours, type CascadeApplier } from './cascade';
+import { pushStep, type CascadeApplier } from './cascade';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
 import { positionDuGroupe } from './compagnies';
 import { animauxDuHeros, specialisationDeLaBete, type EtatDesBetes } from './dressage';
 import type { Get, Set } from './flowTypes';
 import { detruireLaPossession, sansLOrdre } from './possessionsFlow';
-import { choiceStep, idDansLaSequence, monoStep, stepDetail } from './rollSeam';
+import { choiceStep, idDansLaSequence, monoStep } from './rollSeam';
+import { stepDetail } from './libellesDeJet';
 
-type IncidentDeBete = Extract<OpDeLaBete, { op: 'incidentDeBete' }>;
-type SequelleDeMonte = Extract<OpDeLaBete, { op: 'sequelleDeMonte' }>;
+type IncidentDeBete = Extract<OpDeFamille<'bete'>, { op: 'incidentDeBete' }>;
+type SequelleDeMonte = Extract<OpDeFamille<'bete'>, { op: 'sequelleDeMonte' }>;
 type Bete = Extract<Possession, { nature: 'bete' }>;
 
 /** Les bêtes du héros que vise l'incident, restreintes à la bête liée `bete` quand la liste en porte une. LDB 22 l.24,
@@ -97,7 +99,7 @@ function subirLaSequelle(get: Get, set: Set, o: SequelleDeMonte, bete: string | 
 /** Joue l'op de la bête `o` pour les héros `heroIds`, sur la bête liée `bete` quand la liste en porte une : l'incident
  *  ouvre le Test de chaque héros sous la rangée `source`, la séquelle se pose sur la bête liée. LDB 22 l.24, l.103 ;
  *  EDOC 043 l.22-39 */
-export function jouerLOpDeLaBete(get: Get, set: Set, o: OpDeLaBete, heroIds: readonly string[], source: string | undefined, bete: string | undefined): EntreeDuJournal[] {
+export function jouerLOpDeLaBete(get: Get, set: Set, o: OpDeFamille<'bete'>, heroIds: readonly string[], source: string | undefined, bete: string | undefined): EntreeDuJournal[] {
   if (o.op === 'sequelleDeMonte') return subirLaSequelle(get, set, o, bete);
   const rangee = garanti(source, o.op, 'rangée de l’incident');
   for (const heros of herosDeLInterlude(get()).filter((h) => !h.dead && heroIds.includes(h.id))) ouvrirLIncidentDeBete(get, set, heros, o, rangee, bete);

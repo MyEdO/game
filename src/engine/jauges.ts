@@ -13,8 +13,11 @@ import { findTableEntry, tableOuverte } from './tables';
 import { opsDuPorteur } from './trauma';
 import type { Combatant } from './types';
 
+/** Une jauge de la compagnie ou du navire (`jauges.json`). */
 export type Jauge = EntreeDuDataset<'jauges'>;
+/** Un facteur qui fait bouger une jauge. */
 export type FacteurDeJauge = Jauge['facteurs'][number];
+/** Un palier d'une jauge, avec ce qu'il applique. */
 export type PalierDeJauge = NonNullable<Jauge['paliers']>[number];
 
 /** Une jauge sur son porteur. */
@@ -208,7 +211,7 @@ export function compterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: Facte
   return duGroupe.length && !apres.delta ? { etat: apres.etat, sansObjet: 'depasse' } : apres;
 }
 
-/** Retire de `etat` l'effet obtenu du `facteur` compté d'une jauge `once`, qui peut de nouveau compter. SWC 03 l.410 ; HEPG 46 l.83 */
+/** Retire de `etat` l'effet obtenu du `facteur` compté d'une jauge `once`, qui peut de nouveau compter. SWC 03 l.408 ; HEPG 46 l.83 */
 export function decompterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge): { etat: EtatDeJauge; delta: number } {
   const { [facteur.id]: obtenu = 0, ...reste } = etat.appliques ?? {};
   return varier({ ...etat, appliques: reste }, jauge, -obtenu);

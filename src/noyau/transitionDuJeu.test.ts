@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { transitionDuJeu } from './transitionDuJeu';
-import { etatInitialDuJeu, type EtatDeJeu } from './etat';
+import { type EtatDeJeu } from './etat';
 import { CHEMINS_NOMMES, lireAuChemin, poserAuChemin } from './combattantsDeLEtat.testkit';
 import { blesseDeTest, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { ID_DE_PORTEUR, PORTEURS } from '../engine/porteursDePassifs.testkit';
@@ -13,6 +13,7 @@ import { effectiveMaxWounds } from '../engine/characteristics';
 import { entreeDeNarration } from '../engine/journal';
 import { fixtureText } from '../i18n/fixtureText';
 import { sourceDeLaGraine } from './rollSeam';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** Transition du jeu (#2817 D7) : la chaise suit le corps, observée sur l'état avant/après. */
 describe('transitionDuJeu — occupation des sièges', () => {

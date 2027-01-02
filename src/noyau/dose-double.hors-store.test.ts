@@ -10,7 +10,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, Weapon } from '../engine/types';
 import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 
 const cat = catalogueDuProcessus();
 const OGRE = collectionDuCatalogue('traits', cat).find((t) => t.capabilities?.facteurDeDose)!;

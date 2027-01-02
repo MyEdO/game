@@ -7,11 +7,11 @@
  * kind SANS id stable (invocation d'arme nommée, marqueur d'atelier…) ou pointant une catégorie hors
  * Codex tombe en `{t:'text'}`.
  */
+import type { IdsParEspace } from '../../data/schemas/_ids.generated';
 import { avecSigne } from '../../lib/avecSigne';
 import { SERVITEUR_DIVIN } from '../../engine/ops/contexte';
 import { ARG_TEMPLATE } from '../../engine/indiceDeLInstance';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import type { IdsParEspace } from '../../data/schemas/_ids.generated';
 import type { Formula, PerSL } from '../../engine/ops/formules';
 import type { OpAppliquee } from '../../engine/faits';
 import { CHAMP_DU_DR, slBonus, type DrsDuCtx } from '../../engine/formule';

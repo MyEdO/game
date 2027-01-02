@@ -1,13 +1,14 @@
-import { type Scene, type SceneDeLaPartie, type SceneEntity, isWalkable, tileAt } from './scene';
+import { type Scene, type SceneEntity, isWalkable, tileAt } from './scene';
+import { type SceneDeLaPartie } from './sceneDeLaPartie';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { memoByRefDeps } from './sceneMemo';
 import { aUnCorpsSolide, entityBlockedAt } from './sceneRules';
 import { entitesEnCaseEtage } from './decorIndex';
-import { abordsDuCorps, cheminsDepuis, pasAutour, tileFromKey, type CheminsDepuis, type MoveEnv, type Pt } from './path';
+import { abordsDuCorps, cheminsDepuis, tileFromKey, type CheminsDepuis, type MoveEnv, type Pt } from './path';
 import { portalsForParty } from './roomPortals';
 import { memeCase, placesJouables, seatSlotsOf } from './seating';
 import { estUtilisable } from './usable';
-import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
+import { secteurDe, type Dir8 } from '../../geometry/dir8';
 import { distanceEntre, porteeEnCases } from '../../engine/grid';
 import { espaceDeLaScene, memeNiveau, type CorpsEnPlace } from './espaceDeLaScene';
 import { distanceALEntite, entiteFootTiles, porteeDuContact, rayonDeLEntite, rayonDuCorps, rectDuDecor, type EntitePosee } from './footprint';
@@ -98,8 +99,16 @@ function entitesSous(sc: Scene, p: Pt, cat: Catalogue): { entites: readonly Scen
 /** Un corps solide occupe-t-il `p` (`entitesSous`) ? */
 export const corpsSolideEn = (sc: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus()): boolean => entitesSous(sc, p, cat).occupe;
 
+/** L'entité connue du groupe (`connue`) que `tile` désigne et qui arrête sa marche : plusieurs tiennent dans une case,
+ *  l'utilisable d'abord, sinon le personnage ou le décor qui l'occupe. */
+export function entiteQuiArrete(sc: Scene, tile: Pt, connue: (e: SceneEntity) => boolean, cat: Catalogue = catalogueDuProcessus()): SceneEntity | undefined {
+  const { entites, occupe } = entitesSous(sc, tile, cat);
+  const connues = entites.filter(connue);
+  return connues.find((e) => estUtilisable(sc, e, undefined, cat)) ?? connues.find((e) => e.kind === 'personnage' || (e.kind === 'prop' && occupe));
+}
+
 /** Case d'ARRIVÉE qu'un clic/survol sur `tile` enverrait au groupe en EXPLORATION — SOURCE UNIQUE
- *  partagée par l'aperçu de chemin (IsoStage `explorePath`) et le clic (`performClick`), pour qu'ils
+ *  partagée par l'aperçu de chemin et le clic de l'hôte, pour qu'ils
  *  ne divergent jamais (la divergence = le bug « le chemin ne s'affiche pas au survol d'un objet »).
  *
  *  `null` = aucune marche : interaction sur place (on est déjà à côté), badaud déjà adjacent, ou aucune
@@ -107,7 +116,6 @@ export const corpsSolideEn = (sc: Scene, p: Pt, cat: Catalogue = catalogueDuProc
  *  « marchable » reste à `pathTo` (aperçu) / `exploreMovePlan` (clic). `connue` : l'entité est connue du groupe
  *  (`entiteConnue`) ; l'abord ne lit que celles-là. #7067 */
 export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, connue: (e: SceneEntity) => boolean, cat: Catalogue = catalogueDuProcessus()): Pt | null {
-  // Plusieurs entités tiennent dans une case : l'utilisable arrête la marche, sinon le personnage ou le décor qui occupe.
   // On ne marche jamais SUR un personnage ni sur un décor qui OCCUPE sa case : on s'approche d'une case
   // adjacente (sinon le groupe entrerait dans le corps du PNJ, et la case d'un décor bloquant est
   // infranchissable). L'occupation ne se lit PAS au `kind` : c'est la règle unique de blocage
@@ -116,9 +124,7 @@ export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, connue: (e: S
   // action) reste du SOL — on marche DESSUS, comme sur la case nue.
   // L'ABORD se décide sur l'OFFRE qui EXISTE, drapeaux non comptabilisés : on s'approche d'un coffre
   // qu'on a déjà vidé comme on s'en approchait avant — c'est le geste, arrivé, qui dit qu'il est vide.
-  const { entites, occupe } = entitesSous(sc, tile, cat);
-  const connues = entites.filter(connue);
-  const ent = connues.find((e) => estUtilisable(sc, e, undefined, cat)) ?? connues.find((e) => e.kind === 'personnage' || (e.kind === 'prop' && occupe));
+  const ent = entiteQuiArrete(sc, tile, connue, cat);
   if (ent) {
     if (aPorteeDe(sc, partyPos, ent, cat)) return null; // déjà à portée → interaction/échange/badaud sur place
     return adjacentWalkable(sc, ent, partyPos, cat);
@@ -264,49 +270,6 @@ export function exploreMovePlan(
     && candidate.to.y === tile.y
     && (candidate.to.z ?? 0) === (tile.z ?? 0));
   return { dest, path, ...(portal ? { portalId: portal.id } : {}) };
-}
-
-/** Seuil d'alignement écran sous lequel un voisin n'est PLUS considéré comme
- *  « dans le sens poussé » (#792). En iso, la case voisine IDÉALE d'un cardinal (pas diagonal de
- *  grille) colle à ~0.89–1.0 ; les repêchages hors-axe (pas simple-axe de grille, quasi-perpendiculaires
- *  en vertical du fait du ratio 2:1 TW/TH) tombent à ~0.45 — c'est ce rabattement trompeur qui
- *  provoquait le zigzag/oscillation silencieux au clavier. 0.6 sépare les deux paliers mesurés
- *  (clusters 0.4472 et 0.8944 en losange iso par défaut) sans jamais mordre sur
- *  la 8-connectivité en champ libre (le voisin idéal de chaque cardinal reste toujours ≥ 0.89).
- */
-const ALIGN_MIN = 0.6;
-
-/** Case d'ARRIVÉE d'un PAS clavier en exploration : la surface voisine CONNECTÉE (`pasAutour` —
- *  même connectivité que le BFS : `flat`/`ramp`, arête non murée, z auto-dérivé) qui colle le mieux à la
- *  direction ÉCRAN poussée. L'`alignement` d'un voisin (normalisé, >0 ⇒ dans le sens poussé) est la
- *  projection d'écran de l'appelant (`stepPartyDir` : `screenStepDot`, partagée avec le curseur de
- *  combat). Gère rampes/tabliers sans aucune ambiguïté de z. Bloqué (`null`) si aucune surface voisine
- *  n'est SUFFISAMMENT alignée (seuil `ALIGN_MIN`) sur la direction poussée — on ne rabat plus vers un
- *  voisin fortement latéral (source du zigzag/oscillation #792). PUR. */
-export function exploreStepDest(scene: Scene, from: Pt, alignement: (voisin: Pt) => number, cat: Catalogue = catalogueDuProcessus()): Pt | null {
-  let best: Pt | null = null;
-  let bestDot = 0; // strictement positif : sinon aucune surface voisine ne part dans ce sens écran
-  for (const n of pasAutour(scene, from, cat)) {
-    const dot = alignement(n);
-    if (dot > bestDot) {
-      bestDot = dot;
-      best = n;
-    }
-  }
-  return bestDot >= ALIGN_MIN ? best : null;
-}
-
-/** Case d'ARRIVÉE d'un pas en vue SUBJECTIVE (POV) dans une direction MONDE `worldDir` (Dir8, ≠ écran :
- *  le POV raisonne en cap réel, indépendant de la caméra). La surface voisine CONNECTÉE (`pasAutour` —
- *  même connectivité que le BFS : rampes/tabliers/arête non murée, z auto-dérivé) dont le delta grille a le
- *  MÊME signe (x ET y) que le delta unitaire de `worldDir` (`DIR8_DELTA`). `null` si aucune (bord/mur/vide).
- *  PUR — réutilise `pasAutour` (zéro géométrie ré-implémentée). */
-export function povStepDest(scene: Scene, from: Pt, worldDir: Dir8, cat: Catalogue = catalogueDuProcessus(), sols?: PathOpts['swim']): Pt | null {
-  const d = DIR8_DELTA[worldDir];
-  for (const n of pasAutour(scene, from, cat, sols)) {
-    if (Math.sign(n.x - from.x) === Math.sign(d.gx) && Math.sign(n.y - from.y) === Math.sign(d.gy)) return n;
-  }
-  return null;
 }
 
 /** Orientation du MENEUR à l'ENTRÉE d'une scène (spawn / transition) : regarde vers le CONTENU —

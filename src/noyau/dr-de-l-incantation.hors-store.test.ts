@@ -12,11 +12,7 @@ import { deFixe } from '../engine/dice.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import {
-  castLandProbability,
-  lignesDuTestDeMagie,
-  resolveCasting,
-} from '../engine/magic';
+import { castLandProbability, lignesDuTestDeMagie, resolveCasting } from '../engine/testDeMagie';
 import { resolveFocus } from '../engine/focalisation.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { applyOps } from '../engine/ops';
@@ -34,6 +30,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { d100 } from '../engine/dice';
 import { idDeLIncantation, incantationPosee } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
 
 const MALUS = 2;
 const AILLEURS = 1;
@@ -48,7 +45,7 @@ const horsIncantation: GameOp = { op: 'testMod', amount: -AILLEURS, unite: 'dr',
 const catalogue = (coeur: Coeur): Catalogue => {
   const source = sourceDuCoeur(coeur);
   const sort = (id: string, champs: object) => ({
-    id, label: id, type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 0, desc: '', source,
+    id, label: id, type: 'spells', famille: 'arcane', cn: 0, desc: '', source,
     range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, ...champs,
   });
   const talent = (id: string, passive: GameOp[]) => ({ id, label: id, type: 'talents', max: 1, desc: '', source, passive });
@@ -56,7 +53,7 @@ const catalogue = (coeur: Coeur): Catalogue => {
     'talents.json': [talent('malus-du-feu', [duFeu]), talent('malus-hors-incantation', [horsIncantation])],
     'spells.json': [
       sort(FEU, { domain: { id: 'feu' }, cn: NI }), sort(OMBRES, { domain: { id: 'ombres' } }), sort(COMMUN, { commun: true }),
-      sort(PRIERE, { famille: 'beni', ecole: 'Bénédiction' }),
+      sort(PRIERE, { famille: 'beni' }),
     ],
   } as never, { regles: {}, coeur });
 };
@@ -182,7 +179,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
 
   it('l’estimation de la Focalisation compte le DR du porteur, passif ou effet actif, comme celui d’une armure égale', () => {
     const rounds = (c: Combatant) => garanti(roundsDeFocalisationAttendus(c, sort(FEU), { env: {} }, cat), FEU, 'estimation');
-    const enArmure = { ...mage([]), items: [{ id: 'a1', kind: 'armor', label: 'Plastron', equipped: true, pa: AILLEURS, locs: ['corps'] }] } as unknown as Combatant;
+    const enArmure = combattantDeTest({ ...mage([]), items: [{ uid: 'a1', kind: 'armor', label: 'Plastron', equipped: true, pa: AILLEURS, locs: ['corps'] , qualities: [] , enc: 0 }] });
     const sousEffet = mage([]);
     applyOps(sousEffet, [{ ...horsIncantation, durationRounds: 3 } as GameOp], { auteurId: null, idNeuf: idsDeTest, label: 'Voile', catalogue: cat });
     expect(rounds(enArmure), 'prémisse : un DR de moins allonge la Focalisation').toBeGreaterThan(rounds(mage([])));
@@ -193,7 +190,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
   it('la fenêtre et la vue des jets nomment chaque DR une fois, armure comprise', () => {
     const c = mage(['malus-du-feu', 'malus-hors-incantation']);
     applyOps(c, [{ ...duFeu, amount: -1, durationRounds: 3 } as GameOp], { auteurId: null, idNeuf: idsDeTest, label: 'Voile', catalogue: cat });
-    c.items = [{ id: 'a1', kind: 'armor', label: 'Plastron', qualities: [], equipped: true, pa: 2, locs: ['corps'] }] as never;
+    poserLInventaire(c, [{ id: 'a1', kind: 'armor', label: 'Plastron', qualities: [], equipped: true, pa: 2, locs: ['corps'] }] as never);
     poser(c);
     banc.setState({
       battle: null,

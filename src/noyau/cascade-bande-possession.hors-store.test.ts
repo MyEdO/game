@@ -7,8 +7,8 @@
  * rangée. Elle lit l'ÉTAPE, jamais un call-site (leçon #1271 : pas de regex de site).
  *
  * Aucune garde jumelle « `options` ET `groupOwner` » (#1262 V4 M2) : les DEUX seuls poseurs de
- * `groupOwner` sont des mints qui n'exposent AUCUN champ `options` (`rollSeam.bandStep`, qui le dérive
- * du nombre de porteurs, et `rollSeam.incantationStep`, qui le déclare) ; l'unique producteur d'étape à
+ * `groupOwner` sont des mints qui n'exposent AUCUN champ `options` (`bandes.bandStep`, qui le dérive
+ * du nombre de porteurs, et `etapesSansTest.incantationStep`, qui le déclare) ; l'unique producteur d'étape à
  * `options` est `rollSeam.choiceStep`, dont la déclaration refuse `groupOwner` AU TYPE. La combinaison
  * est inexprimable. Le murage au type est mesuré par `built-brand-lint.test.ts` (`SONDE_CHOIX`).
  */

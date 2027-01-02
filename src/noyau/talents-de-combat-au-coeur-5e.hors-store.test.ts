@@ -8,22 +8,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { unarmedWeapon } from '../engine/items/mainsNues';
-import { poserLEtat, hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { hasCondition } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
 import { hasQuality } from '../engine/qualities/dispatch';
 import { effectiveWeapon } from '../engine/weaponDamage';
-import { resolveMelee, type AttackResult, type RollBreakdown } from '../engine/combat';
-import { issueDuCoupDeTest } from '../engine/journal.testkit';
+import { resolveMelee } from '../engine/toucheResolue';
+import { type AttackResult, type RollBreakdown } from '../engine/modeDeCombat';
+import { issueDuCoupDeTest, coupDeTest } from '../engine/journal.testkit';
 import { estJete } from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { scenario as pontVitrine } from '../scenes/test-scenarios/pont-vitrine';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { battleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -40,6 +42,7 @@ import { placeCombatant } from './monde/spawn';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { desDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const CRB = { book: 'core-rulebook-5e', page: 1 };
 const talent = (id: string, combat: object, test: object | null = null) => ({ id, type: 'talents', label: id, desc: 'Texte.', source: CRB, max: 1, test, combat });
@@ -82,8 +85,8 @@ function duel(mainsNues = false, cat = CAT): { H: Combatant; E: Combatant } {
 }
 const jet = (success: boolean, roll: number, mode?: 'parade' | 'esquive'): RollBreakdown =>
   ({ roll, success: verdictFixe(success), sl: drFixe(success ? 1 : -1), ...(mode ? { mode } : {}) }) as RollBreakdown;
-const coup = (touche: boolean, over: Partial<AttackResult> = {}): AttackResult => ({
-  hit: touche, attackerRoll: 21, defenderRoll: touche ? 87 : 12, defenderDetail: jet(!touche, touche ? 87 : 12, 'parade'), netSL: touche ? 1 : -1, location: 'corps',
+const coup = (touche: boolean, over: Partial<AttackResult> = {}): AttackResult => coupDeTest(touche, {
+  attackerRoll: 21, defenderRoll: touche ? 87 : 12, defenderDetail: jet(!touche, touche ? 87 : 12, 'parade'), netSL: touche ? 1 : -1, location: 'corps',
   damage: touche ? 9 : 0, woundsLost: touche ? 1 : 0, critical: false, advantageTo: touche ? 'attaquant' : 'defenseur', defenderDefeated: false,
   issue: issueDuCoupDeTest(touche), attackerDetail: jet(touche, 21), ...over,
 });
@@ -240,7 +243,7 @@ describe('Catfall : la chute subie se rattrape (CRB 021 l.109)', () => {
   /** Les genres d'étape que joue la chute de `metres` de H, son Test posé à `de`, son dé de Dégâts à 1, et sa perte. */
   function choir(porteur: boolean, de: number, metres = 8, prep: (H: Combatant) => void = () => {}): { genres: string[]; perte: number } {
     const { H } = duel();
-    vif(H).wounds = blessuresDeBase(200, 200, vif(H));
+    poserLesBlessures(vif(H), blessuresDeBase(200, 200, vif(H)));
     if (porteur) apprendre(vif(H), FELIN);
     prep(vif(H));
     const avant = vif(H).wounds.current;

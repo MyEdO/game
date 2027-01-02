@@ -21,7 +21,7 @@ export const jets = {
   // l'utilisateur le 2026-08-10. Même typographie que les crans ci-dessus (moins Unicode U+2212).
   'difficulty.combinee': 'Combinée ({mod})',
   // Test COMBINÉ (LDB 12 l.202-208) : la seconde valeur que le MÊME dé tranche, rendue sous la ligne
-  // du jet (`ui/RollLine.tsx`) — la cellule du dé y dit qu'aucun second tirage n'a lieu.
+  // du jet — la cellule du dé y dit qu'aucun second tirage n'a lieu.
   'roll.bonusDeDR': 'Bonus de DR',
   'roll.observateur': 'Observateur',
   // Le Round d'un Test étendu (entrée `etendu`, `texteDeLEtendu`, `hote/journal.ts`). LDB 12 l.174 ; CRB 076 l.111-113
@@ -139,7 +139,6 @@ export const jets = {
   'valeur.viser.aucun': 'Renoncer au Tir rapide de {nom}',
   'valeur.viser.declare': 'Déclaré',
   'valeur.destinataire.plusTard': 'À répartir ensuite',
-  'valeur.piece.autre': 'Une autre pièce',
   'valeur.payeur.groupe': 'Le groupe, par cotisation',
   'valeur.payeur.compagnie': 'La compagnie, par cotisation',
   'valeur.rabais.aucun': 'Sans rabais',
@@ -156,6 +155,7 @@ export const jets = {
   'valeur.refus.dette': 'Renier la dette',
   'valeur.source.carriere': 'Ma carrière',
   'valeur.ingredient.aucun': 'Aucun ingrédient',
+  'valeur.creancier': '{nom}, {qualite}',
   'valeur.ingredient': '{piece} ×{unites}, Difficulté : {difficulte}',
   'valeur.achat': 'L’achat',
   'valeur.vente': 'La vente',
@@ -309,6 +309,10 @@ export const jets = {
   'jet.attaque': 'Attaque',
   'jet.test': 'Test',
   'jet.testEtendu': 'Test étendu',
+  // Ce qu'un membre apporte au Test de groupe : sa cible s'il le jette seul, l'aide qu'il donne au jeteur retenu.
+  'jet.participant.cible': '≤ {cible}',
+  'jet.participant.soutien': 'Soutien {bonus}',
+  'jet.participant.avantage': 'Soutien, Avantage',
   // L'unité d'un score sans unité déclarée : une séquence de Tests compte des DR (`uniteDeScore`).
   'jet.uniteDR': 'DR',
   // L'unité du total `n` d'un dé nu (`lectureDuTotal`) et d'un temps de maladie (`formatDiseaseTime`).
@@ -540,7 +544,7 @@ export const jets = {
   'opt.croisement.attaquer.detail': 'La bataille commence aussitôt.',
   'opt.croisement.laisserPasser.detail': 'Pas de bataille, sauf si l’on vous attaque.',
   'opt.croisement.laisserPasser.fouille': 'Sauf si l’on vous attaque, chacun fouille de son côté.',
-  'opt.croisement.allier.detail': 'Si elle accepte, vous vous battez ensemble contre les autres.',
+  'opt.croisement.allier.detail': 'Si la bande accepte, le temps de la bataille.',
   'opt.croisement.laisserPasser': 'Laisser passer',
   'opt.ramassage.laPrendre': '{nom} la ramasse',
   'opt.ramassage.lesPrendre': '{nom} les ramasse',
@@ -554,7 +558,7 @@ export const jets = {
   'opt.defense.defendre.detail': 'Votre sortie s’arrête là.',
   'opt.defense.continuer': 'Rester à {lieu}',
   'opt.defense.continuer.detail': 'Vous perdez {lieux}.',
-  'opt.croisement.allier': 'Proposer l’alliance à {bande}, le temps de la bataille',
+  'opt.croisement.allier': 'S’allier à {bande}',
   'opt.croisement.entendu': 'Continuer',
   'opt.recherche.seRendre': 'Se rendre',
   'opt.recherche.seBattre': 'Se battre',
@@ -601,7 +605,8 @@ export const jets = {
   'opt.murmures.tirer': 'Céder à la voix : toucher {nom}',
   'opt.poursuite.continuer': 'Continuer sans les siens',
   'opt.poursuite.continuerDetail': 'Face au plus lent des poursuivis, sans les autres poursuivants.',
-  'opt.poursuite.renoncer': 'Renoncer',
+  'opt.poursuite.renoncer': 'Rester avec les siens',
+  'opt.poursuite.chacun': 'Chacun décide pour soi',
   'opt.sarrete': "{who} s'arrête pour l'affronter",
   'opt.ignorer': 'Ignorer {who}',
   'opt.abandonnerDetail': 'Laissé derrière, il ralentit les poursuivants.',

@@ -1,12 +1,12 @@
 /** La Détermination à la fiche d'un héros : « Retirer un État » au volet de l'État, hors combat. LDB 17 l.61 ; MyEdO/game#2998 */
 import { expect, it } from 'vitest';
-import { poserLEtat } from '../engine/conditions';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { heroDuDuel } from '../noyau/combatDeTest.testkit';
 import type { Jeu } from '../noyau/index';
 import type { Bouton, Element } from './elements';
 import { zonesDeLaFiche } from './fiche';
+import { poserLEtat } from '../engine/poseDesEtats';
 
 const boutons = (es: readonly Element[]): Bouton[] => es.flatMap((e) => (e.type === 'bouton' ? [e] : e.type === 'entite' ? boutons(e.elements) : []));
 

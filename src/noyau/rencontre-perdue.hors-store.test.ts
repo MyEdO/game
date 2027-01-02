@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import type { EncounterDef } from './monde/scene';
-import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { finishCombatEnd } from './combat/finDeCombat';
 import { seedBattleRng } from './battleRng';
-import { racinesDeFlow } from '../engine/flowCore';
+import { testScene } from '../scenes/scene.testkit';
+import { finishCombatEnd } from './combat/victoire';
+import { racinesDeFlow } from '../engine/marcheDuFlux';
 
 let banc: Banc;
 const g = () => banc.getState();

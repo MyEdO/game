@@ -11,12 +11,14 @@ import type { CastResult } from '../../engine/magic';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { draineEtLit } from '../../noyau/cascade.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
-import type { AttackResult } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { texteRedige } from '../../hote/journal.testkit';
 import { MAIN_RENDUE } from '../effets/marche';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { drFixe } from '../../engine/tests.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { naitreLaTouche } from '../../engine/modeDeCombat';
 
 const CAT = catalogueDuBanc();
 
@@ -30,10 +32,10 @@ const scenarioConstruit = scenario.construire(idsDeTest, CAT);
  * Un TIR venu du dehors ouvre la sauvegarde ; le MÊME coup en MÊLÉE n'en ouvre aucune.
  */
 
-const tir = (): AttackResult => ({
-  hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
+const tir = (): AttackResult => (naitreLaTouche({
+  attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
   critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-});
+}, 'gardee'));
 
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] } as unknown as Weapon;
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
@@ -87,7 +89,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.408)', () => {
     let sauve = false;
     // Le dé peut rater : on rejoue jusqu'à voir la sauvegarde tomber — c'est SA ligne qu'on vient lire.
     for (let i = 0; i < 40 && !sauve; i++) {
-      protegee.wounds.current = avant;
+      poserLesBlessures(protegee, { ...protegee.wounds, current: avant });
       // Depuis #1508 le coup est SUSPENDU sur l'étape de dé : c'est la fenêtre qui jette le 1d10.
       const suspendu = applyAttackResult(banc.getState, banc.setState, archer, protegee, arc, tir(), { suite: { passe: PASSE } });
       expect(suspendu, 'le coup doit être suspendu sur sa sauvegarde, jamais résolu en silence').toBe(MAIN_RENDUE);
@@ -101,7 +103,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.408)', () => {
     // propre protection sans une ligne pour l'expliquer.
     const { protegee, archer } = startDome();
     for (let i = 0; i < 20; i++) {
-      protegee.wounds.current = 30;
+      poserLesBlessures(protegee, { ...protegee.wounds, current: 30 });
       applyAttackResult(banc.getState, banc.setState, archer, protegee, arc, tir(), { suite: { passe: PASSE } });
       const lignes = draineEtLit(banc.getState, texteRedige);
       expect(
@@ -115,7 +117,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.408)', () => {
     const { protegee, orc } = startDome();
     const lues: string[] = [];
     for (let i = 0; i < 40; i++) {
-      protegee.wounds.current = 20;
+      poserLesBlessures(protegee, { ...protegee.wounds, current: 20 });
       const suspendu = applyAttackResult(banc.getState, banc.setState, orc, protegee, epee, tir(), { suite: { passe: PASSE } });
       expect(suspendu, 'aucune étape de sauvegarde ne s’ouvre en mêlée sous la voûte').toBeUndefined();
       lues.push(...draineEtLit(banc.getState, texteRedige));

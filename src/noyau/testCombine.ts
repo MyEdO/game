@@ -8,11 +8,13 @@ import { auDRRequis, cibleMesuree, estJete, type CeQueTeste } from '../engine/te
 import type { Combatant, ContexteDeTest, Difficulty, ModLine } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { composerLeJet, libelleDuTeste, rollStep, type LigneMontee } from './rollSeam';
-import { issueDeLEtape, secondeOpposee } from './combat/triggeredTest';
-import { secondReadOf, stepOpposedFreeze } from './cascade';
+import { libelleDuTeste } from './rollSeam';
 import type { CascadeSecondRead, CascadeStep } from './pendings/cascade';
 import type { CandidatDuTest, JetDuGroupe } from './pendings/test';
+import { composerLeJet } from './jetDeGroupe';
+import { rollStep, type LigneMontee } from './jetMonte';
+import { issueDeLEtape, secondeOpposee } from './combat/jetDuTestDeclenche';
+import { secondReadOf, stepOpposedFreeze } from './jetDeLEtape';
 
 /** La seconde lecture de ce que teste `teste`, à la Difficulté `difficulty`, sur sa ligne montée `ligne`. LDB 12 l.202-208 */
 const lectureDeLaLigne = (teste: TestDesigne, difficulty: Difficulty, ligne: Pick<LigneMontee, 'base'> & Parameters<typeof cibleMesuree>[0], cat: Catalogue): CascadeSecondRead =>

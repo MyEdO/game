@@ -20,7 +20,7 @@ const SEAM_CALLERS = [
   { name: 'makeRollFlow', file: 'src/noyau/rollFlowFactory.ts', role: 'La FABRIQUE de flux de jet : une spec (`resolve`/`reresolve`/`rollActor`…) devient un flux à modale.' },
   { name: 'FLOWS', file: 'src/noyau/rollFlowSpecs.ts', role: 'Le CATALOGUE des specs de flux montées par `makeRollFlow` — leur `resolve` scelle l’issue (`murs/issue-scellee`).' },
   { name: 'openSkillTest', file: 'src/noyau/effets/testDuFlux.ts', role: 'Ouvre l\'étape `testDeScene` d\'un nœud `test` de Flow AUTHORÉ (donnée : sorts, effets déclenchés, consommables).' },
-  { name: 'rollTableStep', file: 'src/noyau/cascade.ts', role: 'Étape de cascade « à table » : le dé est lu en table (d100 → fourchette), surfacé comme une étape.' },
+  { name: 'rollTableStep', file: 'src/noyau/tableDEtape.ts', role: 'Étape de cascade « à table » : le dé est lu en table (d100 → fourchette), surfacé comme une étape.' },
 ]
 
 /** Le corps rendu et les messages du lanceur, sans rien écrire. */

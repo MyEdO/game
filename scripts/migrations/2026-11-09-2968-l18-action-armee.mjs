@@ -1,7 +1,7 @@
 /**
  * Migration #2968 L18 (#1463) — une action armée le DIT (`armed: true`) au lieu de recopier son mode :
  * `"armed": "<mode>"` devient `"armed": true`, la valeur que l'action pose dans `battle.action` étant son
- * `mode` (`src/data/schemas/defs/actions.ts`).
+ * `mode` (`src/data/schemas/defs/combat/actions.ts`).
  *
  * GESTE, à la clé `armed` d'une entrée de `actions.json` : une chaîne ÉGALE au `mode` de la même entrée devient
  * `true`, à son rang. `true` ou absent n'a aucun geste.

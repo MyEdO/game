@@ -2,12 +2,16 @@
  * La nuit qu'une halte propose de régler (`restFlow.ouvrirLeRepos`) : le réglage par défaut du groupe (`nuitParDefaut`), et celui
  * de la nuit d'avant que le trajet a gardé (`nuitRetenue`, #2533).
  */
+import { appariementEnChambres, restCost, type PartsDeLaNuit, type PendingRest, type RestFood, type RestLodging } from './chambresDuRepos';
 import type { Combatant } from '../engine/types';
 import { refusDuMontant } from './bourseFlow';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import {
-  appariementEnChambres, chambreDeTroupe, couchagesDeLaNuit, foodOptions, lodgingOptions, restCost, type PartsDeLaNuit, type PendingRest, type RestFood, type RestLodging,
+  chambreDeTroupe,
+  couchagesDeLaNuit,
+  foodOptions,
+  lodgingOptions,
 } from './restFlow';
 
 /** Les pitances offertes au dormeur `h` de la table `table`, aucune à qui a déjà pris le repas de la seule journée. LDB 66 l.12-16 */

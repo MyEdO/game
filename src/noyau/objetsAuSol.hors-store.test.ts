@@ -12,7 +12,7 @@ import { BOURSE_TRAPPING_ID, withBourseMoney } from '../engine/bourse';
 import { fromBrass } from '../engine/money';
 import { faitsDe } from '../engine/faits';
 import type { Combatant, ItemInstance } from '../engine/types';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { resolveCritique } from '../engine/critical';
 import { applyCriticalToTarget } from './combat/critique';
 import { draineCascade } from './cascade.testkit';
@@ -21,7 +21,7 @@ import { estUneVraieArme } from '../engine/items/armesDuPorteur';
 import { itemLabel } from '../engine/items/don';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { gestesDExploration } from './gestesDExploration';
 import { ACTION_RAMASSER, estUtilisable } from './monde/usable';
@@ -30,6 +30,7 @@ import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/cata
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refusDePoser } from './objetsAuSol';
 import { t } from '../i18n';
+import { emptyScene } from './monde/sceneNeuve';
 
 const scene = (id: string): Scene => {
   const s = emptyScene('scene-test', 6, 6);
@@ -54,7 +55,7 @@ function partie() {
   return { a, sac, range };
 }
 
-const objetsDe = (id: string): ItemInstance[] => banc.getState().party.find((h) => h.id === id)!.items ?? [];
+const objetsDe = (id: string): readonly ItemInstance[] => banc.getState().party.find((h) => h.id === id)!.items ?? [];
 const decorsAuSol = () => banc.getState().scene!.entities.filter((e) => e.id in banc.getState().objetsAuSol);
 
 describe('poser un objet au sol et le ramasser', () => {

@@ -6,6 +6,7 @@
  * Activités, objet, sortes d'établissement DÉCLARÉS par la suite.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { resolution } from '../engine/resolution.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -53,7 +54,7 @@ const leve = (marque: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'he
 const tient = (marque?: string) => ({ kind: 'etablissements', sortes: [TOUR], min: 1, duHeros: true, ...(marque ? { marque: { id: marque } } : {}) });
 const possession = (id: string, champs: object) => ({ id, type: 'trappings', label: id, accord: 'feminin', categorie: 'trapping', subType: null, qualities: [], price: { gold: 0, silver: 0, brass: 80 }, availability: 'commune', source, ...champs });
 const activite = (id: string, ouvrage: object, champs: object = {}) => ({
-  id, type: 'activities', label: id, contexts: ['interlude'], source, test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, ouvrage: { cote: 'fixe', ...ouvrage }, ...champs,
+  id, type: 'activities', label: id, contexts: ['interlude'], source, resolution: resolution({ skill: { id: 'resistance' }, difficulty: 'accessible' }), ouvrage: { cote: 'fixe', ...ouvrage }, ...champs,
 });
 const CAT = catalogueAvec({
   'qualities.json': [
@@ -76,7 +77,7 @@ const CAT = catalogueAvec({
           { id: 'polie', quality: { id: POLIE }, dr: 3 }, { id: 'esquisse', label: 'Esquisse', moitie: true }, { id: 'hative', label: 'Hâtive', dr: -9 },
         ] },
       ],
-    }, { test: { skill: { id: 'metier', spec: 'forgeron' }, difficulty: 'accessible' } }),
+    }, { resolution: resolution({ skill: { id: 'metier', spec: 'forgeron' }, difficulty: 'accessible' }) }),
     activite(COPIER, { dr: 4, donne: { objet: { id: STATUETTE } }, degresDEchec: [{ aPartirDe: 1, objet: { id: OUVRAGE } }, { aPartirDe: 4, objet: { id: EPAIS } }] }),
     activite(BATIR, {
       dr: 6, surPlace: true, acheve: { kind: 'effet', effet: { type: 'batir', sorte: { id: TOUR } } },

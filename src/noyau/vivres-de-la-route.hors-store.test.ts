@@ -18,6 +18,7 @@ import { gaterLesVivres } from './travelPostes';
 import { marcheursEnVue } from './rolesDeMarche';
 import { etatInitialDEtape, postesDeLaRoute } from './voyageursDuTrajet';
 import type { Combatant } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => {
@@ -37,11 +38,11 @@ function heros(id: string, jours = 0, over: Partial<Combatant> = {}): Combatant 
   const h = blessuresSurLeProfil({
     id, label: id, camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 60, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], talents: [], skills: [{ id: 'perception', advances: 20 }],
+    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], talents: [], skills: [{ id: 'perception', characteristic: 'initiative', advances: 20 }],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], movement: 4, ...over,
   } as Combatant) as Combatant;
   let n = 0;
-  h.items = Array.from({ length: jours }, () => itemFromTrappingById('ration', () => `${id}-ration-${n++}`, undefined, contexteDeNaissanceDObjet(h))!);
+  poserLInventaire(h, Array.from({ length: jours }, () => itemFromTrappingById('ration', () => `${id}-ration-${n++}`, undefined, contexteDeNaissanceDObjet(h))!));
   return h;
 }
 

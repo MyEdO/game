@@ -6,7 +6,7 @@ import { draineEtapes } from './cascade.testkit';
 import type { VoieDuDesengagement } from './combat/desengagement';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { startDisengage } from './rompreLeContact';
 

@@ -8,13 +8,13 @@ import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { lesDesA } from '../noyau/battleRng.testkit';
 import { acheterAuMarche, aLaHalleDeTest, CONVOI_DE_TEST, marchander } from '../noyau/cargaison.testkit';
 import { marcheEnVue } from '../noyau/marcheEnVue';
-import { emptyScene } from '../noyau/monde/scene';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { zonesDuCommerce } from './commerce';
 import { zonesDeLEcran } from './ecran/ensemble';
 import type { Entite } from './elements';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 function ouvrir(nombre = 1) {
   setRule('test-bandes-auto', 'off');

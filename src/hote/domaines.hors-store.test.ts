@@ -3,7 +3,6 @@ import { expect, it, onTestFinished } from 'vitest';
 import { factions } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { etatInitialDuJeu } from '../noyau/etat';
 import { creerPartie } from '../noyau/partie';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { scenario } from '../scenes/test-scenarios/colonie-de-lustrie';
@@ -15,6 +14,7 @@ import { projeter } from './projection';
 import { domainesDeLaPartie } from './domaines';
 import type { Bouton, Choix, Entite, Formulaire } from './elements';
 import { envoyerLIntention, intentionDuGeste, lireGeste } from './geste';
+import { etatInitialDuJeu } from '../noyau/etatInitial';
 
 const soldat = 'soldat-de-test';
 
@@ -115,7 +115,7 @@ it('une Entreprise fondée à crédit au comptoir expose sa dette, ses investiss
   choisir('activite', 'fonder-une-entreprise');
   choisir('batiment', 'entreprise-coursiers');
   regler('apport', 240);
-  const creancier = choisir('creancier');
+  const [creancier] = choisir('creancier').split(', ');
   pratiquer();
   const entreprise = domainesDeLaPartie(get())[0].etablissements.find((e) => e.entreprise)!;
   expect(entreprise.sorte).toBe('Service de coursiers');

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import type { SpellData } from '../data';
 import { effectiveChar } from '../engine/characteristics';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -26,19 +26,20 @@ import { castTargetSightBlocked } from './combat/deplacement';
 import type { EtatDeJeu } from './etat';
 import { faitsDuLieu } from './faitsDuLieu';
 import { actorIn } from './monde/combatants';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { eclairageDeLaCase } from './monde/vision';
 import type { BattleZone } from './monde/zones';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { computeStateVisible, perceivedTiles, sceneLightField, sceneLightSources, yeuxDe } from './visionState';
 import { PASSE } from './laissezPasser.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SORT = 'sort-de-la-vue-de-fixture';
 const FORCE: GameOp = { op: 'charMod', characteristic: 'force', mod: 30 };
 const sort = (champs: object) => catalogueAvec({
   'spells.json': [{
-    id: SORT, type: 'spells', label: 'Sort de la vue', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0,
+    id: SORT, type: 'spells', label: 'Sort de la vue', famille: 'arcane', cn: 0,
     range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: 'Sort de fixture.', source: { book: 'livre-de-base', page: 1 },
     ...champs,
   }],

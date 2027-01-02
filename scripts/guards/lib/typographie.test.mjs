@@ -3,7 +3,7 @@
 // leurs exclusions.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { blanchir, cleDuJeton, sitesComposeSoude, sitesEspacePonctuation, variantesDe } from './typographie.mjs'
+import { blanchir, cleDuJeton, sitesComposeSoude, sitesEspaceDeTrop, sitesEspacePonctuation, variantesDe } from './typographie.mjs'
 
 const espaces = (texte) => sitesEspacePonctuation(texte).map((s) => [s.colonne, s.jeton])
 const composes = (texte, corpus = [texte]) => sitesComposeSoude(texte, variantesDe(corpus)).map((s) => [s.ligne, s.colonne, s.jeton, s.majoritaire])
@@ -83,4 +83,22 @@ test('espace-ponctuation : ni URL, ni ancre, ni cible de lien, ni entité', () =
 
 test('espace-ponctuation : `:` collé des deux côtés rend deux sites à la même colonne, dans l’ordre des motifs', () => {
   assert.deepEqual(sitesEspacePonctuation('a\nmot:mot').map((s) => [s.ligne, s.colonne, s.jeton]), [[2, 3, 't:'], [2, 3, ':m']])
+})
+
+const deTrop = (texte) => sitesEspaceDeTrop(texte).map((s) => [s.colonne, s.jeton])
+
+test('espace-de-trop : devant , . et ), emphase admise', () => {
+  assert.deepEqual(deTrop('des parasites , puis **Furtif** ) et la fin .'), [[13, 's ,'], [31, 'f** )'], [43, 'n .']])
+})
+
+test('espace-de-trop : après une apostrophe d’élision ou (', () => {
+  assert.deepEqual(deTrop('Il s\' agit, qu’ un ogre ( Jade)'), [[5, 's\' a'], [15, 'qu’ u'], [25, '( J']])
+})
+
+test('espace-de-trop : d’un seul côté d’un trait d’union entre deux mots', () => {
+  assert.deepEqual(deTrop('les hommes -bêtes scrupu- leusement'), [[10, 's -b'], [25, 'u- l']])
+})
+
+test('espace-de-trop : ni pointillés, ni incise, ni caractéristique négative, ni espace de part et d’autre', () => {
+  assert.deepEqual(deTrop('nom . . . ici ; un mot - une incise ; autant de Rounds que -DR ; l\'ogre (Jade), fin.'), [])
 })

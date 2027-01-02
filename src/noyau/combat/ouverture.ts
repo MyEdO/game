@@ -1,4 +1,6 @@
 /** L'ouverture d'un combat : ses camps formés, ses corps posés, sa bataille à l'écran, puis la phase d'Initiative. */
+import { infiltrerSansSiege } from '../deploiement';
+import { piegerSansSiege } from '../pieges';
 import type { Get, Set } from '../flowTypes';
 import { estNavire, isVehicle } from '../../engine/coque';
 import { flowALaSuite } from '../../engine/flowALaSuite';
@@ -10,11 +12,11 @@ import { DIR8_DELTA, type Dir8, facingToward, secteurDe } from '../../geometry/d
 import {
   type EncounterDef,
   type Scene,
-  type SceneDeLaPartie,
   type SceneEntity,
   dansLaZoneJouable,
   isMerScene,
 } from '../monde/scene';
+import { type SceneDeLaPartie } from '../monde/sceneDeLaPartie';
 import { structuresDressees } from '../monde/structuresDeLaScene';
 import { applyShipPostes, autoFormCrews, poserLAltitude, renforcerLaPiece, translaterFormation, vehiculeDeBord } from '../monde/shipPostes';
 import { decalage } from '../translationDeLaScene';
@@ -28,16 +30,18 @@ import { combatOrder } from '../combatSetup';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './initiativeDeCombat';
 import { entreeDeJalon, entreeDeRefus } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { type Catalogue, entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { listeEt } from '../../i18n';
 import { type DepartDeCamp, departsDesCamps } from '../monde/bordsDuPlateau';
-import { fireRoundStartTriggers, tirerLesVents, tirerLeFlux } from './roundHooks';
+import { fireRoundStartTriggers, tirerLesDesDuLieu, tirerLesVents, tirerLeFlux } from './roundHooks';
 import { applySurprise, campEmbusque } from './protection';
-import { bornerLaSequenceOuverte, suspendActiveCascade } from '../cascade';
+import { bornerLaSequenceOuverte } from '../sequenceOuverte';
+import { suspendActiveCascade } from '../cascade';
 import { enterRoundStartPause } from './passageDuTour';
-import type { BattleState, Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import type { Jeu } from '../etat';
 import { dansLaCarte } from '../sceneEditLecture';
 import { capDeLaFormation, seChevauchent } from '../monde/combatGeometry';
 import { freeTilesNear, invocationsEnScene, prendrePart } from '../summonFlow';
@@ -66,7 +70,7 @@ import { marqueDeRencontre } from '../monde/usable';
 import { poserLeScenario } from '../objetsDuScenario';
 import { EVT, bus } from '../bus';
 import { vehiculeEnRencontre } from '../attelage';
-import { structuresDesZones, zonesEnJeu } from '../monde/zones';
+import { structuresDesZones, zonesALOuverture } from '../monde/zones';
 import { bandeDeLAlea } from '../aleaDeBataille';
 import { type Batterie, betesDesHeros, formerLesHeros, membresEngages } from '../entreeDesHeros';
 import { poserLesGrappins } from '../grappins';
@@ -161,6 +165,7 @@ function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<Pend
   commencerLeCombatDe(get, set, battle.combatants.map((c) => c.id));
   if ((regleActive('vents-tourbillonnants', get().catalogue) ?? 'off') !== 'off') tirerLesVents(get, set);
   tirerLeFlux(get, set);
+  tirerLesDesDuLieu(get, set);
   startleOnStormAtCombatStart(get, set);
   if (surprise) (isMerScene(get().scene) ? applyNavalSurprisePosition : applySurprise)(get, set, surprise.surpris, surprise.embusque);
   fireRoundStartTriggers(get, set, auJournalDuCombat(get), 1);
@@ -259,7 +264,11 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   // La rencontre est celle du GROUPE : chaque membre, entrant ou non, y repart de ses compteurs (`compteursDeRencontreRemis`).
   // #5347 ; MyEdO/game#5204
   set({ ...resetFields('combatStart'), flags: ouverteUneFois(get().flags, enc), ...(opts?.convoi ? { cargoRaid: true } : {}), battle, mode: 'battle', scene: deboutScene, party: get().party.map((h) => compteursDeRencontreRemis(h, get().catalogue)) });
-  if (opts?.scenario) poserLeScenario(get, set, opts.scenario, reserveDuScenario(ouverture));
+  if (opts?.scenario) {
+    poserLeScenario(get, set, opts.scenario, reserveDuScenario(ouverture));
+    infiltrerSansSiege(get, set);
+    piegerSansSiege(get, set);
+  }
   get().orienterLesCombattants();
   const entree = surprise ? { surprise } : {};
   if (!ouvrirLaPhaseDInitiative(get, set, combatants, { ouvertureDuCombat: entree })) reprendreLOuverture(get, set, entree);
@@ -313,7 +322,7 @@ function enrolerLesCombattants(avant: OuvertureDuCombat): Pick<BattleState, 'com
   const poses = [...heros, ...adverses, ...rencontre];
   projeterLesBlocs(avant, poses);
   autoFormCrews(poses, avant.scene, capALaPose(avant, poses), cat);
-  const zones = [...structuredClone(zonesEnJeu({ scene: avant.scene })), ...bandeDeLAlea(get(), avant.scene, poses)];
+  const zones = [...zonesALOuverture(avant.scene), ...bandeDeLAlea(get(), avant.scene, poses)];
   const { entite, vehicule, attelage } = placerLeVehiculeDuTrajet(avant, heros, { combatants: [...heros, ...adverses, ...machines, ...rencontre], zones });
   const scene = avecLeVehicule(avant.scene, entite), o: OuvertureDuCombat = { ...avant, scene };
   machines.push(...vehicule);

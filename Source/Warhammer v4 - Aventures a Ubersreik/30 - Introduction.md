@@ -27,7 +27,7 @@ Malheureusement pour les habitants de Spittlefeld, les rats n'y sont pour rien. 
 
 La maladie qui afflige Spittlefeld est l'Infection du sang, une septicémie causée par d'autres affections ou par des plaies infectées, mais normalement elle ne se transmet pas. Ici, l'infection est propagée par la morsure d'un vampire, qui l'injecte directement dans le système sanguin des victimes. En raison de son absence de cause apparente, de la fréquence et du nombre des infectés, les Doktor locaux confondent l'Infection du sang avec une maladie infectieuse plus ordinaire. Utilisez les règles pour l'Infection du sang à la page 187 du Livre de Règles, avec le changement suivant :
 
-**Contraction :** transmise par une morsure de Maria Melone, ou par contact direct de son sang avec du sang contaminé. Melone se cache dans le sous-sol de l' immeuble en quarantaine. Demeurant ici depuis le mois dernier, elle se nourrit plusieurs fois par jour, provoquant cette épidémie. Arrêter le vampire n'aidera certainement pas les personnes déjà infectées, mais cela mettra fin à l'épidémie.
+**Contraction :** transmise par une morsure de Maria Melone, ou par contact direct de son sang avec du sang contaminé. Melone se cache dans le sous-sol de l'immeuble en quarantaine. Demeurant ici depuis le mois dernier, elle se nourrit plusieurs fois par jour, provoquant cette épidémie. Arrêter le vampire n'aidera certainement pas les personnes déjà infectées, mais cela mettra fin à l'épidémie.
 
 #### **Spittlequoi ?**
 

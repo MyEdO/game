@@ -1,8 +1,8 @@
-// RÉPARATION TYPOGRAPHIQUE d'un livre extrait (#5526 #5536) : tranche AU PDF les sites que la typographie
+// RÉPARATION TYPOGRAPHIQUE d'un livre extrait (#5526 #5536 #5557) : tranche AU PDF les sites que la typographie
 // relève (`scripts/guards/lib/typographie.mjs`) et rend au `.md` ce que le PDF imprime, sans normaliser ce
 // qu'il imprime autrement.
 //  — candidats `compose-soude` : au regard des variantes du CORPUS (tous les livres du registre non VO à PDF)
-//    et de celles du seul dossier (la majorité locale, celle de la garde) ; candidats `espace-ponctuation` ;
+//    et de celles du seul dossier (la majorité locale, celle de la garde) ; candidats `espace-ponctuation` et `espace-de-trop` ;
 //    hors du français (`langue` autre que `VF`, ou absente), les seuls composés, au regard du seul dossier :
 //    la règle d'espace est française, et le corpus l'est aussi ; toute variante d'un groupe y est candidate,
 //    la majoritaire comprise, car la coupure perdue peut être la graphie la plus fréquente du `.md` ;
@@ -19,11 +19,13 @@
 //    ligne → forme soudée ; coupure en fin de ligne avec trait d'union → la variante du groupe seule
 //    attestée en MILIEU de ligne au PDF du livre, sinon `indecis` ;
 //  — espace (`lib/pdf-ecarts.py`) : glyphe espace ou écart ≥ 0,06 × corps → espacé ; ≤ 0,04 × corps → collé ;
-//    entre les deux, ou sans voisin sur la ligne → `indecis`.
+//    entre les deux, ou sans voisin sur la ligne → `indecis` ;
+//  — espace de trop : l'écart au même endroit, parmi les mêmes signes : ≥ 0,15 × corps → espacé, ≤ 0,14 → collé ; un
+//    mot que le PDF coupe là en fin de ligne → collé ; sinon `indecis`.
 // Lignes PDF exclues : mobilier de page (`anchor-fill.mjs#estMobilier`), toute ligne qui porte `@` et toute
 // ligne à moins de 2 pt d'elle en hauteur : rien du pied de page n'entre au rapport.
-// `--apply` n'écrit que les sites prouvés dont la forme imprimée diffère du `.md` : U+0020 inséré, trait
-// d'union inséré ou retiré ; les fins de ligne du fichier sont conservées. REFUS D'ÉCRIRE un fichier dont
+// `--apply` n'écrit que les sites prouvés dont la forme imprimée diffère du `.md` : U+0020 inséré ou
+// retiré, trait d'union inséré ou retiré ; les fins de ligne du fichier sont conservées. REFUS D'ÉCRIRE un fichier dont
 // les lettres changent ou dont les espaces et traits d'union ne bougent pas exactement du plan.
 //
 // Usage : node scripts/raw/reparer-typographie.mjs <clé du livre> [--apply] [--sortie <rapport.json>]
@@ -33,7 +35,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { blanchir, cleDuJeton, sitesComposeSoude, sitesEspacePonctuation, variantesDe } from '../guards/lib/typographie.mjs'
+import { blanchir, cleDuJeton, sitesComposeSoude, sitesEspaceDeTrop, sitesEspacePonctuation, variantesDe } from '../guards/lib/typographie.mjs'
 import { livreExtraitDe, pdfRequisDe, readText, REGISTRE_LIVRES, estLivreExtrait } from './_lib.mjs'
 import { estMobilier, pagesEnLignes } from './anchor-fill.mjs'
 import { cheminDe, estTypographique, lireDossier } from './check-source-format.mjs'
@@ -190,6 +192,23 @@ export function verdictEspace(voisin, corps) {
   return 'indecis'
 }
 
+/** Le verdict d'une espace de trop localisée, `md` la ligne blanchie du `.md` et `colonne` celle de l'espace. `ligne` : la
+ *  ligne de `lib/pdf-ecarts.py` qui porte, aux rangs `de` et `a`, les deux lettres qui encadrent le site. L'écart à la place
+ *  de l'espace décide seul, le glyphe blanc non : le crénage de `f )` ou de `( J` fait 0,13 × corps, la plus étroite des
+ *  espaces imprimées 0,15. PURE. @returns {'espace' | 'colle' | 'indecis'} */
+export function verdictDeTrop({ md, colonne, ligne, de, a }) {
+  const signes = (t) => t.replace(/[*_\s]/g, '').replaceAll('’', "'")
+  const avant = signes(/[^\p{L}]*$/u.exec(md.slice(0, colonne))[0])
+  const apres = signes(/^[^\p{L}]*/u.exec(md.slice(colonne))[0])
+  if (signes(ligne.texte.slice(de + 1, a)) !== avant + apres) return 'indecis'
+  const pleins = [...ligne.texte].map((c, i) => (c.trim() ? i : -1)).filter((i) => i >= de)
+  const [g, d] = [pleins[avant.length], pleins[avant.length + 1]]
+  const signe = ligne.signes.find((s) => s.i === g && s.droite) ?? ligne.signes.find((s) => s.i === d && s.gauche)
+  if (!signe) return 'indecis'
+  const ecart = (signe.i === g ? signe.droite : signe.gauche).ecart / signe.corps
+  return ecart >= 0.15 ? 'espace' : ecart <= 0.14 ? 'colle' : 'indecis'
+}
+
 /** La forme imprimée d'un jeton du `.md` : ses lettres telles qu'écrites, les traits d'union là où `imprime` les
  *  porte ; null si leurs lettres diffèrent. PURE. */
 export function formeImprimee(jeton, imprime) {
@@ -266,7 +285,7 @@ export function reecrire(ligne, gestes) {
 }
 
 /** Le verdict de fidélité d'un fichier : null, ou ce qui cloche. Hors espaces et traits d'union rien ne bouge ;
- *  les espaces gagnent `espaces`, les traits d'union `traits` (négatif : retirés). PURE. */
+ *  les espaces gagnent `espaces`, les traits d'union `traits` (négatifs : retirés). PURE. */
 export function infidelite(avant, apres, { espaces, traits }) {
   const sans = (t) => t.replace(/[ -]/g, '')
   const compte = (t, c) => t.split(c).length - 1
@@ -336,7 +355,9 @@ function candidats(livre) {
     }
     for (const s of sitesComposeSoude(texte, corpus)) poser(s, 'compose-soude', false)
     for (const s of sitesComposeSoude(texte, locales)) poser(s, 'compose-soude', juge)
-    if (francais) for (const s of sitesEspacePonctuation(texte)) poser(s, 'espace-ponctuation', juge)
+    if (!francais) continue
+    for (const s of sitesEspacePonctuation(texte)) poser(s, 'espace-ponctuation', juge)
+    for (const s of sitesEspaceDeTrop(texte)) poser(s, 'espace-de-trop', juge)
   }
   return [...out.values()]
 }
@@ -369,6 +390,7 @@ function contexteDe(site) {
   if (site.famille === 'compose-soude') {
     return { gauche: fluxDe(t.slice(0, site.colonne)).flux, jeton: fluxDe(cleDuJeton(site.jeton)).flux, droite: fluxDe(t.slice(site.colonne + site.jeton.length)).flux }
   }
+  if (site.famille === 'espace-de-trop') return { gauche: fluxDe(t.slice(0, site.colonne)).flux, jeton: '', droite: fluxDe(t.slice(site.colonne)).flux }
   const s = site.colonne
   return { gauche: fluxDe(t.slice(0, s), true).flux, jeton: t[s], droite: fluxDe(t.slice(s + 1), true).flux }
 }
@@ -383,14 +405,31 @@ export function trancher(id, livre, { sites = candidats(livre), pagesL = pagesEn
   const attestees = attestationsDuLivre(lignesL)
   for (const s of sites) s.page = pageDuSite(s.texteFichier, s.ligne, s.colonne)
   const ecarts = new Map()
-  if (sites.some((s) => s.famille === 'espace-ponctuation')) {
+  if (sites.some((s) => s.famille !== 'compose-soude')) {
     for (const l of ecartsDe(id, [...pagesL.keys()].sort((a, b) => a - b))) ecarts.set(l.page - 1, [...(ecarts.get(l.page - 1) ?? []), l])
   }
   const fE = new Map([...ecarts].map(([k, ls]) => {
     const citables = lignesCitables(ls)
     return [k, { ...fluxDesLignes(citables.map((l) => l.texte), true), lignes: citables }]
   }))
+  const fT = new Map([...fE].map(([k, f]) => [k, { ...fluxDesLignes(f.lignes.map((l) => l.texte)), lignes: f.lignes }]))
+  const jugerDeTrop = (s) => {
+    const ctx = contexteDe(s)
+    const md = blanchir(s.texte)
+    const auPdf = localiser(ctx, fluxL, s.page)
+    const [avant, apres] = auPdf ? [-1, 0].map((k) => fluxL.get(auPdf.page).pos[auPdf.debut + k]) : []
+    if (avant && apres.l === avant.l + 1 && /\p{L}[-'’]?$/u.test(md.slice(0, s.colonne)) && /^ +\p{L}/u.test(md.slice(s.colonne))) {
+      return { page: auPdf.page + 1, verdict: 'colle', imprime: 'collé', preuve: extrait(lignesL.get(auPdf.page)[avant.l], avant.c, Infinity) }
+    }
+    const ou = localiser(ctx, fT, s.page)
+    if (!ou || ou.debut === 0) return auPdf && { page: auPdf.page + 1, verdict: 'indecis', imprime: '?', preuve: null }
+    const { pos, lignes } = fT.get(ou.page)
+    const [de, a] = [pos[ou.debut - 1], pos[ou.debut]]
+    const verdict = de.l === a.l ? verdictDeTrop({ md, colonne: s.colonne, ligne: lignes[de.l], de: de.c, a: a.c }) : 'indecis'
+    return { page: ou.page + 1, verdict, imprime: verdict === 'espace' ? 'espacé' : verdict === 'colle' ? 'collé' : '?', preuve: extrait(lignes[de.l].texte, de.c, de.l === a.l ? a.c + 1 : Infinity) }
+  }
   const juger = (s, flux) => {
+    if (s.famille === 'espace-de-trop') return jugerDeTrop(s)
     const ctx = contexteDe(s)
     const ou = localiser(ctx, flux, s.page)
     if (!ou) return null
@@ -424,11 +463,15 @@ export function trancher(id, livre, { sites = candidats(livre), pagesL = pagesEn
   }))
 }
 
+/** La liste de `typographieExemptions.mjs` de chaque famille. */
+const LISTES_DEXEMPTION = { 'compose-soude': 'EXEMPTIONS_COMPOSE', 'espace-ponctuation': 'EXEMPTIONS_ESPACE', 'espace-de-trop': 'EXEMPTIONS_DE_TROP' }
+
 const PROUVES = new Set(['trait-milieu', 'soude', 'coupure-attestee', 'espace', 'colle'])
 /** Le geste d'un site au `.md`, ou null s'il est imprimé tel quel ou non prouvé. PURE. */
 export function gesteDe(site) {
   if (!PROUVES.has(site.verdict)) return null
   if (site.famille === 'espace-ponctuation') return site.verdict === 'espace' ? { insere: ecartDuSite(site).insere, texte: ' ', col: site.colonne, ancien: ecartDuSite(site).cote === 'gauche' ? site.jeton.at(-1) : site.jeton[0] } : null
+  if (site.famille === 'espace-de-trop') return site.verdict === 'colle' ? { col: site.colonne, ancien: / +/y.exec(site.texte.slice(site.colonne))[0], nouveau: '' } : null
   return site.imprime !== site.jeton ? { col: site.colonne, ancien: site.jeton, nouveau: site.imprime } : null
 }
 
@@ -508,7 +551,10 @@ function main() {
       lignes[l - 1] = neuve
       for (const { g } of xs) {
         if ('insere' in g) espaces += 1
-        else traits += (g.nouveau.split('-').length - g.ancien.split('-').length)
+        else {
+          espaces += g.nouveau.split(' ').length - g.ancien.split(' ').length
+          traits += g.nouveau.split('-').length - g.ancien.split('-').length
+        }
       }
     }
     const apres = lignes.join('\n')
@@ -518,9 +564,9 @@ function main() {
     ecrits.push([fichier, apres])
   }
   const entrees = entreesDExemption(rapport, textes, aujourdhui())
-  for (const famille of ['compose-soude', 'espace-ponctuation']) {
+  for (const [famille, liste] of Object.entries(LISTES_DEXEMPTION)) {
     const es = entrees.filter((e) => e.famille === famille)
-    console.log(`${famille === 'compose-soude' ? 'EXEMPTIONS_COMPOSE' : 'EXEMPTIONS_ESPACE'} — ${es.length} entrée(s) imprimée(s) telle(s) quelle(s) que la garde nomme :`)
+    console.log(`${liste} — ${es.length} entrée(s) imprimée(s) telle(s) quelle(s) que la garde nomme :`)
     for (const e of es) console.log(`  { fichier: ${JSON.stringify(e.fichier)}, ancre: ${e.ancre}, jetons: ${e.jetons}, raison: ${JSON.stringify(e.raison)}, date: '${e.date}' },`)
   }
   if (bloque) { console.log('rien n’est écrit : un refus au moins.'); process.exitCode = 1; return }

@@ -90,7 +90,7 @@ function construireScene(cat: Catalogue): Scene {
             },
             {
               id: 'accepter-partie-cartes',
-              // CHEMIN JOUEUR de « il leur propose une partie » (`EDO 09 l.123`) : sans lui, le rôle
+              // CHEMIN JOUEUR de « il leur propose une partie » (`EDO 09 l.121`) : sans lui, le rôle
               // `tavernGame` de l'entité est une affordance morte — authorée, jamais atteignable au clic.
               label: 'Accepter la partie de cartes qu’il propose.',
               icon: 'navigation/des',
@@ -138,8 +138,8 @@ function construireScene(cat: Catalogue): Scene {
     // irrésoluble → `FicheAbsente` (`noyau/monde/sceneNpc.ts`, #1882).
     entities: [
       // JOUEUR de taverne AUTHORÉ (#1279 S4) : « il leur propose une partie d'Impératrice Écarlate »
-      // (`EDO 09 l.123`), et la mise plancher qu'il accepte est de 2 pistoles d'argent — « considère
-      // comme une perte de temps de jouer pour moins de 2/- » (`EDO 09 l.125`), soit 24 sous. NADJ 68 l.3-9
+      // (`EDO 09 l.121`), et la mise plancher qu'il accepte est de 2 pistoles d'argent — « considère
+      // comme une perte de temps de jouer pour moins de 2/- » (`EDO 09 l.123`), soit 24 sous. NADJ 68 l.3-9
       { id: 'npc-phillipe', kind: 'personnage', pos: { x: 5, y: 4 }, presetId: 'edo-phillipe-descartes', dialogueId: { id: 'dlg-phillipe' }, label: 'Phillipe Descartes',
         tavernGame: { id: 'imperatrice-ecarlate', stakeBrass: 24 } },
       { id: 'npc-josef', kind: 'personnage', pos: { x: 3, y: 2 }, presetId: 'edo-josef-quartjin', label: 'Josef Quartjin' },

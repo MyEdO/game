@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { attitudeSchema } from './faction';
 import { listeSansCle } from './liste-sans-cle';
-import { passifsDe } from './mecanique/opsRecursives';
+import { passifsDe } from './mecanique/declarationsRecursives';
 import { metaDesChamps, nommerChamps } from './meta';
 import { champAdapteDe, META_ADAPTE_DE, META_PROSE, proseAdressable, refineAdapteDe } from './prose';
 import { ref } from './ref';
@@ -32,7 +32,7 @@ export const conduiteDeChefSchema = enumNomme({
 });
 export type ConduiteDeChef = z.output<typeof conduiteDeChefSchema>;
 
-/** Ce que la guerre fait d'un lieu à ce palier du pays qui l'entoure (`noyau/paysDuLieu.ts`). MSRC 40 l.51-59 ; EERC 107 l.13 ; MyEdO/game#7713 */
+/** Ce que la guerre fait d'un lieu à ce palier du pays qui l'entoure (`noyau/paysDuLieu.ts`). MSRC 40 l.49-57 ; EERC 107 l.13 ; MyEdO/game#7713 */
 export const effetsDuPaysSchema = nommerChamps(z.strictObject({
   richesse: z.number().int().min(0),
   habitants: z.number().int().min(0).max(100),

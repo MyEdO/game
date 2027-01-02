@@ -3,9 +3,14 @@
  * entreprend hors combat. `entrepris`, à la déclaration d'un genre d'étape, les passe seul.
  * VDM 75 l.86, l.211, l.391
  */
+import { testDuLancement } from '../engine/canauxDeMagie';
+import { castTestOf, lancementSansTest } from '../engine/testDeMagie';
+import { groupeDUnSeul } from './jetDeGroupe';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
+import { deciderLEtape, jetDeLaRangee, jetDeLEtape } from './jetDeLEtape';
 import { aggregateBatchStep } from './agregatDeBande';
-import { deciderLEtape, jetDeLaRangee, jetDeLEtape, purposeDeLaCascadeEnCours, pushStep, type CascadeApplier } from './cascade';
-import { groupeDUnSeul, monoStep } from './rollSeam';
+import { pushStep, type CascadeApplier } from './cascade';
+import { monoStep } from './rollSeam';
 import { jetNaturelDIncantation } from './combat/incantation';
 import { effectiveSpellOf, overcastReset } from './combat/surincantation';
 import { avecLIncantation, incantationDeLEtape } from './etapeDIncantation';
@@ -13,7 +18,6 @@ import { porteurParId } from './monde/combatants';
 import { enjeuDAgirMalgre } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { issueDeTest } from '../engine/issueDeTest';
-import { castTestOf, lancementSansTest, testDuLancement } from '../engine/magic';
 import { effetsAgissants } from '../engine/suspension';
 import { DIFFICULTY_LADDER, estJete } from '../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';

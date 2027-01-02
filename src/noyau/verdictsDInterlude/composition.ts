@@ -40,13 +40,13 @@ import type {
 } from '../designations';
 import { etablissementDe } from '../../engine/factions';
 import { groupsFor } from '../../engine/groups';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { Combatant } from '../../engine/types';
 import { favorRequiredActivities } from '../../engine/favor';
 import type { SensDuStatut } from '../../engine/social';
 import { fromBrass, toBrass, toMoney } from '../../engine/money';
 import { activityById, composantsACommander, porteUnSort, viseUnGroupe } from '../../engine/activities';
-import type { ActivityDef } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/equipageDEtape';
 import { fabriqueDuCatalogue, ouvrageFixeDe, ouvrageDePoseDe } from '../../engine/ouvrages';
 import { outOfTradeReason } from '../../engine/disponibilite';
 import type { TrappingData } from '../../data/schemas/trappings.types';

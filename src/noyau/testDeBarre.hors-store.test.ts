@@ -31,7 +31,7 @@ import { croiserLePeril } from './voyageEnMer/gestionDesPerils';
 import { etapesDeLaCrise } from './voyageEnMer/jour';
 import { reglerLeVirage } from './combat/manoeuvreDuNavire';
 import { jouerLesTourbillons } from './combat/tourbillon';
-import { emptyScene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); setCadence('manuel'); });

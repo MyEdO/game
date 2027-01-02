@@ -69,3 +69,8 @@ export function montrerLesCochees(racine: ParentNode): void {
 export const separateur = () => '<span class="separateur median" data-primitive="separateur"> · </span>';
 /** Le texte `texte` de l'hôte, ses points médians en séparateurs (`separateur`). */
 export const auxSeparateurs = (texte: string) => esc(texte).split(' · ').join(separateur());
+
+/** Amène au milieu de son rang ce que tient le joueur, sous `racine` : l'étape ouverte d'une création, l'image regardée d'un choix important. */
+export function centrerCeQuiEstTenu(racine: ParentNode): void {
+  for (const tenu of racine.querySelectorAll('.en-rang > .vu')) tenu.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+}

@@ -3,13 +3,14 @@
  * Chaque axe se replie seul, après celui qu'un Sort impose (`meteosDuCiel`) : la visibilité du facteur environnemental d'une
  * bataille de masse, puis le jour de voyage terrestre actif, ou l'Étape de la compagnie du groupe au tour de campagne, puis la
  * scène ; en mer, la scène que la traversée a ouverte, puis le jour de mer. Un intérieur n'en a aucun. #2533 c.6071899887 ;
- * EDOC 052 l.35 ; MDG 63 l.3-87 ; ADE II 29 l.208
+ * EDOC 052 l.33 ; MDG 63 l.3-87 ; ADE II 29 l.208
  */
-import { cielPose, cielPoseEnMer, degreDuCiel, degresDeLAxe, tempeteDuCiel, type Ciel, type CielDeMer } from '../engine/ciel';
-import type { BattleState, Jeu, EtatObserve } from './etat';
-import type { TravelRecapDay } from './travelFlow';
-import { tempsPenalise, weatherVisibiliteM, type Weather } from '../engine/travelStages';
 import { abriTrouve } from '../engine/postesDEtape';
+import { cielPose, cielPoseEnMer, degreDuCiel, degresDeLAxe, tempeteDuCiel, type Ciel, type CielDeMer } from '../engine/ciel';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu, EtatObserve } from './etat';
+import type { TravelRecapDay } from './devisDeTrajet';
+import { tempsPenalise, weatherVisibiliteM, type Weather } from '../engine/travelStages';
 import type { Combatant } from '../engine/types';
 import { vapeursPercees } from '../engine/perception';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -43,11 +44,11 @@ import { voyageursDuHeros } from './voyageursDuTrajet';
 
 /** Le ciel du lieu, chaque axe absent quand rien ne le pose, et `subi`, ce que le groupe en subit aux Tests et aux attaques : son
  *  temps, à son créneau (`tempsPenalise`), sinon à toute heure de l'Étape, et sans son abri (`abriTrouve`) ; sans temps, ses
- *  précipitations ; le vent. EDOC 052 l.35 ; MDG 63 l.26 ; Lustria 83 l.48, l.72 */
+ *  précipitations ; le vent. EDOC 052 l.33 ; MDG 63 l.26 ; Lustria 83 l.48, l.72 */
 export interface MeteoDuLieu extends Ciel {
   subi?: Ciel;
   /** La portée (m) où ce temps borne la vue (`weatherVisibiliteM`), à son créneau ou à toute heure de l'Étape, abri compris.
-   *  EDOC 052 l.31, l.35 ; Lustria 83 l.48, l.52, l.56 */
+   *  EDOC 052 l.29, l.33 ; Lustria 83 l.48, l.52, l.56 */
   visibiliteM?: number;
 }
 
@@ -108,7 +109,7 @@ export function meteoDuLieu(etat: EtatDeLaMeteo, compagnie: IdDeCompagnie | unde
 
 /** Le ciel que subit le porteur `id`, héros ou bête (`placeDuPorteur`), là où se tient sa compagnie (`compagnieDeLaPlace`,
  *  `meteoDuLieu`), celui du groupe pour qui n'a pas de place ; aucun dans une geôle, et rien de ce qui tombe sur le pont pour qui
- *  dort à bord. EDOC 052 l.35 ; MDG 63 l.26 ; Lustria 83 l.56 */
+ *  dort à bord. EDOC 052 l.33 ; MDG 63 l.26 ; Lustria 83 l.56 */
 export function cielSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'compagnieDuGroupe' | 'possessions'> & Partial<Pick<Jeu, 'pendingRest'>>, id: string): Ciel | undefined {
   const place = placeDuPorteur(etat, id);
   if (place?.ou === 'geole' || place?.ou === 'horsDuMonde') return undefined;
@@ -150,7 +151,7 @@ export function dansLaBrumeDuTemps(etat: EtatDeLaMeteo & Partial<Pick<Jeu, 'batt
 }
 
 /** Le voile de la vue de `regard` au lieu : ce que lui bloquent les zones en jeu (`zonesEnJeu`), hors les vapeurs qu'il perce (de
- *  personne, toutes), et la portée où le temps la borne. SOURCE UNIQUE de l'exploration et du combat. EDOC 052 l.31, l.35 ;
+ *  personne, toutes), et la portée où le temps la borne. SOURCE UNIQUE de l'exploration et du combat. EDOC 052 l.29, l.33 ;
  *  Lustria 83 l.48, l.56 ; MDG 29 l.130 ; DPG 34 l.183 */
 export function voileDuLieu(etat: EtatDeLaMeteo & { battle: Pick<BattleState, 'zones'> | null }, regard: Combatant | null): VoileDeVue {
   const zones = zonesEnJeu(etat);

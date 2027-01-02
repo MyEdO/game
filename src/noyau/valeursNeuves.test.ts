@@ -1,11 +1,15 @@
+import { resolution } from '../engine/resolution.testkit';
 import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import { OP_DEFS, flowSchema, gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { OP_DEFS } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { flowSchema, gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { conditionSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
 import { formulaSinSchema } from '../data/schemas/grammaire/valeurs/formules';
 import { effectSchema, sceneFlowSchema } from '../data/schemas/defs-scenes/effets';
+import { cibleEtendueSchema } from '../data/schemas/grammaire/valeurs/plages';
+import { soutienSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { mapPlaceSchema, routePerilSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { AFFAIRE, LIVRE_DU_GENERATEUR } from '../data/schemas/defs/regles/generateurDeTest.testkit';
@@ -14,7 +18,7 @@ import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.tes
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from '../data/schemas/catalogue/valeursNeuves';
 import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from '../data/schemas/catalogue/valeursNeuves.testkit';
 import { EFFECT_HANDLERS } from './effets/effets';
-import { formulaForShape, newEffect, newOp, paramsDeRegle, shapeOf, valeurNeuveDe, variantesAChoisir, type FormulaShape } from './valeursNeuves';
+import { formulaForShape, newOp, paramsDeRegle, shapeOf, valeurNeuveDe, variantesAChoisir, type FormulaShape } from './valeursNeuves';
 import { marcheNeuf, peripetieNeuve, portNeuf } from './worldMapEdit';
 import { emptyWorldMap } from './worldMap';
 import { DEFS_DE_DOCUMENT } from '../data/schemas/validate';
@@ -52,11 +56,11 @@ const CAT = catalogueDeTest({
   },
   'activities.json': [{
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
-    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' },
+    resolution: resolution({ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }),
     poursuite: { prises: [VIVRE] }, adversaires: [{ id: PROFIL, count: 1 }], source,
   }, {
     id: 'chasse-de-l-atelier', type: 'activities', label: 'Chasse de l’atelier', icon: 'navigation/activite', contexts: ['voyage'],
-    test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, fourrage: 'chasse', source,
+    resolution: resolution({ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }), fourrage: 'chasse', source,
   }],
   'stations.json': [{ id: 'station-de-l-atelier', type: 'stations', label: 'Station de l’atelier', desc: 'Station de test.', source }],
   'classes.json': [CLASSE_DE_L_ATELIER],
@@ -160,7 +164,7 @@ const CAT = catalogueDeTest({
     id: 'fret-de-l-atelier', type: 'cargoes', label: 'Fret de l’atelier', voie: 'mer', price: { dice: DE }, source,
   }],
   'spells.json': [{
-    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5,
+    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'arcane', cn: 5,
     range: null, target: null, duration: null, desc: 'Sort de test.', source,
   }],
   'maladies.json': [{
@@ -235,9 +239,9 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
     }
   });
 
-  it('newEffect : chaque type du registre (`EFFECT_HANDLERS`) naît conforme à `effectSchema`', () => {
+  it('chaque type du registre des effets (`EFFECT_HANDLERS.make`) naît conforme à `effectSchema`', () => {
     for (const t of Object.keys(EFFECT_HANDLERS) as (keyof typeof EFFECT_HANDLERS)[]) {
-      expect(refusHorsSentinelle(effectSchema, newEffect(t, CAT), CAT), t).toEqual([]);
+      expect(refusHorsSentinelle(effectSchema, EFFECT_HANDLERS[t].make(CAT), CAT), t).toEqual([]);
     }
   });
 
@@ -263,6 +267,11 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
     expect(valeurNeuveDe(exigees, CAT)).toEqual({ a: 1, b: 1 });
     expect(exigees.safeParse(valeurNeuveDe(exigees, CAT)).success).toBe(true);
     expect([valeurNeuveDe(libres, CAT), valeurNeuveDe(z.record(z.string(), z.number()), CAT)]).toEqual([{}, {}]);
+  });
+
+  it('ce qu’une op pose à sa naissance ne déborde pas sur les objets qui partagent ses champs', () => {
+    expect([valeurNeuveDe(cibleEtendueSchema, CAT), newOp('testEtenduDeChacun', CAT)]).toMatchObject([{ drCible: 0 }, { drCible: 10 }]);
+    expect([valeurNeuveDe(soutienSchema, CAT), newOp('assistance', CAT)]).toMatchObject([{ tests: [] }, { tests: [{ skill: { id: '' } }] }]);
   });
 
   it('carte du monde : carte, péripétie, port et marché neufs sont conformes à leurs schémas ; le libellé de la carte vient de la semence', () => {

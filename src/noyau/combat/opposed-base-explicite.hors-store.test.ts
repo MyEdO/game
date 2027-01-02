@@ -2,16 +2,16 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { fireTriggers } from '../triggeredEffects';
+import { fireTriggers } from '../declenchement';
 import { createHero } from '../../engine/character';
 import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { hasCondition, projeterLesEtats } from '../../engine/conditions';
-import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed, bumpSL, type TestResult, cibleDuTest } from '../../engine/tests';
+import { REPLIS_DEUX_CIBLES, resolveOpposed } from '../../engine/testOppose';
+import { evaluateTest, bumpSL, type TestResult, cibleDuTest } from '../../engine/tests';
 import { jete, drFixe } from '../../engine/tests.testkit';
 import { testValue, skillBaseValue } from '../../engine/skills';
-import { resolveFlowTest } from './triggeredTest';
 import {
   frozenOpposedBatchStep,
   type TestAEnjeu,
@@ -20,13 +20,15 @@ import {
   simpleBatchTestStep,
   withDerivedStake,
 } from './jetDuTestDeclenche';
+import { resolveFlowTest } from './triggeredTest';
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { combatConditionCtx } from './flowEval';
 import { resolveRecoverTest } from './recover';
-import { rollBatchParticipant } from '../cascade';
+import { rollBatchParticipant } from '../jetDeLEtape';
 import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
 import type { Combatant, Weapon } from '../../engine/types';
-import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -50,7 +52,7 @@ const SANS_CONDITION = () => false;
 const BRANCHES = { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW };
 
 function combatant(p: Partial<Combatant> & { id: string }): Combatant {
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     label: p.id, camp: 'groupe',
     characteristics: {
       'capacite-de-combat': 35, 'capacite-de-tir': 40, force: 50, endurance: 40, initiative: 30,
@@ -60,7 +62,7 @@ function combatant(p: Partial<Combatant> & { id: string }): Combatant {
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [{ id: 'resistance', advances: 20, characteristic: 'endurance' }],
     talents: [], fortune: 0, resilience: 0, pos: { x: 1, y: 1 }, ...p,
-  }) as unknown as Combatant;
+  });
 }
 
 function setBattle(combatants: Combatant[], activeId: string) {
@@ -150,8 +152,8 @@ describe('G4 — VOIE MONO : cascade opposée influençable et jet INLINE', () =
     const wielder = enemies[0];
     const prey = enemies[1];
     enemies.slice(2).forEach((e) => (e.dead = true));
-    H.wounds = blessuresDeBase(200, 200, H);
-    prey.wounds = blessuresDeBase(200, 200, prey);
+    poserLesBlessures(H, blessuresDeBase(200, 200, H));
+    poserLesBlessures(prey, blessuresDeBase(200, 200, prey));
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return { H, wielder, prey };
   }

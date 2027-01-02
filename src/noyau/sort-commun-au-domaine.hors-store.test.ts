@@ -1,14 +1,14 @@
 /** Un Sort d'Arcane commun se lance au Domaine de son lanceur, attributs compris. LDB 47 l.307 ; LDB 48 l.201, l.397 */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { hasCondition } from '../engine/conditions';
-import {
-  castingNumberOf, castTestDRModsInconditionnels, drDuJetDeFocalisation, evaluateCasting,
-  evaluateMissile, type CastResult,
-} from '../engine/magic';
+import { castingNumberOf, type CastResult } from '../engine/magic';
+import { castTestDRModsInconditionnels, drDuJetDeFocalisation, evaluateCasting, evaluateMissile } from '../engine/testDeMagie';
 import { resolveFocus } from '../engine/focalisation.testkit';
 import type { CastingNumberMod } from '../engine/castingNumber';
 import { desEnSuite } from '../engine/dice.testkit';
@@ -20,9 +20,9 @@ import { elanDe } from '../engine/elan';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass, toMoney } from '../engine/money';
-import { findDomainById, findSpellById, type SpellData } from '../data';
+import { findSpellById, type SpellData } from '../data';
 import { marquesEnVue } from '../hote/projection';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bus, EVT } from './bus';
 import { draineCascade } from './cascade.testkit';
@@ -36,6 +36,8 @@ import type { Evenement } from './partie/appels';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 /** Un Sort d'Arcane commun qui pose une zone à demeure sur sa cible. */
 const BRASIER_COMMUN = sortDeTest('brasier-commun', {
@@ -69,9 +71,9 @@ function duel(...domaines: string[]) {
   mage.talents = domaines.map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 }));
   mage.pos = { x: 10, y: 10 };
   cible.pos = { x: 11, y: 10 };
-  cible.wounds = blessuresDeBase(40, 40, cible);
+  poserLesBlessures(cible, blessuresDeBase(40, 40, cible));
   cible.traits = [];
-  cible.items = [{ ...itemFromTrappingById('cotte-de-mailles', idsDeTest)!, equipped: true }];
+  poserLInventaire(cible, [{ ...itemFromTrappingById('cotte-de-mailles', idsDeTest)!, equipped: true }]);
   recomputeLoadout(cible);
   return { mage, cible };
 }
@@ -107,7 +109,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
   const dr = (id: string, kind: 'incantation' | 'focalisation', sea: { atSea?: boolean; wind?: string }, ...domaines: string[]) => {
     const { mage } = duel(...domaines);
     mage.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
-    mage.items = [];
+    poserLInventaire(mage, []);
     return castTestDRModsInconditionnels(mage, kind, { spell: sort(id), sea, env: {} });
   };
 
@@ -169,7 +171,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
 const contrecoups = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.incantationImparfaite ? [{ ...e.incantationImparfaite, domaine: domaineDuContrecoup(lanceurDe(e.incantationImparfaite.casterId), e.incantationImparfaite, banc.getState().catalogue) }] : []));
 const lanceurDe = (id: string) => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!;
 const vivant = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-const couleurDe = (domaine: string) => findDomainById(domaine)!.couleur;
+const couleurDe = (domaine: string) => entreeDe('domains', domaine, catalogueDuProcessus())!.couleur;
 const etat = () => banc.getState() as unknown as Jeu;
 /** Lance le sort `id` de `mage` sur `cible`, hors Projectile, à l'issue `issue`. */
 const lancer = ({ mage, cible }: ReturnType<typeof duel>, id: string, issue: CastResult = lance) => applyCast(banc.getState, banc.setState, PASSE, mage, [cible], sort(id), issue, false);
@@ -203,7 +205,7 @@ describe('l’application d’un sort commun lit le Domaine de son lanceur', () 
     expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domaine: 'sorcellerie', corruptionParTirage: 1 })]);
     banc.abandonner();
     const muni = duel('sorcellerie');
-    muni.mage.items = [objetDeTest('composant-d-incantation', { sortLie: 'carreau' })];
+    poserLInventaire(muni.mage, [objetDeTest('composant-d-incantation', { sortLie: 'carreau' })]);
     lancer(muni, 'carreau');
     expect(contrecoups()).toEqual([]);
     lancer(duel('feu'), 'carreau');

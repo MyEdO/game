@@ -35,12 +35,13 @@ const VILLE = regionDeTest('ville-gardee');
 export const ENCEINTE = 'scene-enceinte';
 type JeuDuBanc = ReturnType<typeof jeu>;
 
-/** Pose, pour toute la suite, la bibliothèque aux factions de fixture, sinon celles de `factions`, et aux Activités `activites` en plus. */
-export function sousLesFactionsDeTest(factions: readonly unknown[] = LIVRE_DES_FACTIONS['factions.json'], activites: readonly unknown[] = []): void {
+/** Pose, pour toute la suite, la bibliothèque aux factions de fixture, sinon celles de `factions`, et aux entrées `enPlus` de chaque dataset en plus des siennes. */
+export function sousLesFactionsDeTest(factions: readonly unknown[] = LIVRE_DES_FACTIONS['factions.json'], enPlus: { readonly [D in 'creatures.json' | 'activities.json']?: readonly unknown[] } = {}): void {
   let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
   beforeAll(() => {
     bibliotheque = bibliothequeDeLHote();
-    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': factions, 'activities.json': [...(BIBLIOTHEQUE['activities.json'] as readonly unknown[]), ...activites] } as never);
+    const augmentes = Object.entries(enPlus).map(([dataset, entrees]) => [dataset, [...(BIBLIOTHEQUE[dataset] as readonly unknown[]), ...entrees]]);
+    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': factions, ...Object.fromEntries(augmentes) } as never);
   });
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 }

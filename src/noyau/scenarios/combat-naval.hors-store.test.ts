@@ -1,3 +1,4 @@
+import { HEROS_DE_SCENARIO } from '../../scenes/test-scenarios/_heros';
 import { emplacementsDuGroupe, personnagesDeScene } from '../monde/acteurDeScene';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
@@ -11,12 +12,11 @@ import { ficheExigeeDuPnjDeScene } from '../../noyau/monde/sceneNpc';
 import { applyCriticalToTarget } from '../combat/critique';
 import { firedAttackBlock } from '../combat/environnement';
 import { applyShipPostes } from '../../noyau/monde/shipPostes';
-import { availableAttacks } from '../../noyau/combatManeuvers';
+import { availableAttacks } from '../effetsDeManoeuvre';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { layerTiles } from '../../noyau/monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { idDuHerosDeScenario } from '../../scenes/test-scenarios/_heros';
-import type { BattleState } from '../../noyau/etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Combatant } from '../../engine/types';
 import { poserLesNavires, provenanceDesNavires, pontsAuContact } from '../planDeNavire';
 import { bordeeEnCours } from '../equipageEnCombat.testkit';
@@ -28,7 +28,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** Les 2 canonniers du groupe, le Soldat et le Chasseur, chefs de pièce des pierriers de la barge amie. */
-const GUNNER_IDS: readonly string[] = [idDuHerosDeScenario('soldat'), idDuHerosDeScenario('chasseur')];
+const GUNNER_IDS: readonly string[] = [HEROS_DE_SCENARIO['soldat'].id, HEROS_DE_SCENARIO['chasseur'].id];
 
 const scen = testScenarios.find((s) => s.id === 'combat-naval')!;
 const scenConstruit = scen.construire(idsDeTest, CAT);

@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest';
+import { resolution, si } from '../engine/resolution.testkit';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { travelActivitySpec, type ActivityDef } from '../engine/activities';
+import { travelActivitySpec, type ActivityDef } from '../engine/equipageDEtape';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { issue } from '../engine/tests.testkit';
 import { brancherLeCatalogue } from '../engine/policy';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -23,11 +24,10 @@ it('le pré-jet, la bande et les pions de l’Activité lisent le catalogue de s
   });
   const activite: ActivityDef = {
     id: 'guet-du-catalogue', type: 'activities', label: 'Guet du catalogue', icon: 'navigation/activite', contexts: ['voyage'], source,
-    test: { characteristic: 'initiative', difficulty: 'accessible' },
-    issues: [
-      { palier: 'impressionnant', ops: [{ op: 'condition', id: { id }, value: 1 }] },
-      { palier: 'stupefiant', ops: [{ op: 'condition', id: { id }, value: 3 }] },
-    ],
+    resolution: resolution({ characteristic: 'initiative', difficulty: 'accessible' }, [
+      si({ kind: 'slThreshold', op: '>=', value: 'stupefiant' }, [{ op: 'condition', id: { id }, value: 3 }],
+        si({ kind: 'slThreshold', op: '>=', value: 'impressionnant' }, [{ op: 'condition', id: { id }, value: 1 }])),
+    ]),
   };
   const banc = ouvrirLeBanc({ catalogue: quatrieme });
   const jouer = (catalogue: Catalogue) => {
@@ -50,7 +50,7 @@ it('le pré-jet, la bande et les pions de l’Activité lisent le catalogue de s
   }
 });
 
-it.each(['4e', '5e'] as const)('au cœur %s, la bande `maladresse` d’une Activité de voyage joue sur un double raté, à la place de l’échec, et son op lit le DR du jet (LDB 12 l.127 ; CRB 024 l.43-46)', (coeur) => {
+it.each(['4e', '5e'] as const)('au cœur %s, le `si` de Maladresse d’une Activité de voyage joue sur un double raté, son `sinon` sur tout autre échec, et son op lit le DR du jet (LDB 12 l.127 ; CRB 024 l.43-46)', (coeur) => {
   const source = { book: 'livre-de-base', page: 149 };
   const [rate, maladroit] = ['rate', 'maladroit'].map((nom) => idDeFixtureSousCatalogue('etat', `${nom}-du-guet`, undefined, catalogueDeTest({})));
   const catalogue = catalogueDeTest({
@@ -60,8 +60,7 @@ it.each(['4e', '5e'] as const)('au cœur %s, la bande `maladresse` d’une Activ
   const parDR = (id: typeof rate) => [{ op: 'condition' as const, id: { id }, value: 0, valueParDR: { every: 1, amount: 1, enCasDEchec: true as const } }];
   const activite: ActivityDef = {
     id: 'guet-maladroit', type: 'activities', label: 'Guet maladroit', icon: 'navigation/activite', contexts: ['voyage'], source,
-    test: { characteristic: 'initiative', difficulty: 'intermediaire' },
-    issues: [{ on: 'echec', ops: parDR(rate) }, { on: 'maladresse', ops: parDR(maladroit) }],
+    resolution: resolution({ characteristic: 'initiative', difficulty: 'intermediaire' }, [], [si({ kind: 'maladresse' }, parDR(maladroit), parDR(rate))]),
   };
   const jouer = (roll: number) => {
     const banc = ouvrirLeBanc({ catalogue });

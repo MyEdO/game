@@ -3,7 +3,7 @@
  * siège local ne joue pas, la route de son verbe le lui refusant (`intentAllowedFor`), s'affiche-t-il refusé avant le
  * clic, de la raison que le clic dit (`refusDeLIntention`) ? Le refus du siège passe avant celui du corps du geste.
  */
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect } from 'vitest';
 import { boutonsDuVerbe, choixOuFormulaire } from './ecran.testkit';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type Jeu } from '../noyau/index';
 import { refusDeLIntention } from '../noyau/intentionsDeSiege';
@@ -13,7 +13,6 @@ import { bancDeLInterlude } from '../noyau/interlude.testkit';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { initialNet, type NetState } from '../noyau/etat';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
-import { emptyScene } from '../noyau/monde/scene';
 import { resolvePortRef, type WorldMap } from '../noyau/worldMap';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -25,6 +24,11 @@ import type { Appel, Bouton } from './elements';
 import { composerLeJeu } from './catalogue';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { humanizeRefus } from '../noyau/codex/refus';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
+import { poserLesTables } from '../noyau/tablesPosees';
+import { tablesDuJeu } from '../noyau/tablesDuJeu';
+
+beforeEach(() => poserLesTables(tablesDuJeu()));
 
 const REFUSEE = t('refus.jetFerme.horsSiege');
 const HORS_SIEGE = { motif: 'jetFerme', fermeture: 'horsSiege' } as const;
@@ -148,6 +152,7 @@ describe('#5298 — l’échoppe (#3059) : « Ajouter au panier » au siège du 
       return { ...s, net: { ...s.net, seatNames: { 0: 'Hôte', 1: 'Invité' }, ownership: { [heros[0].id]: 0, [heros[1].id]: 1 }, ...net } };
     } finally {
       p.fermer();
+      poserLesTables(tablesDuJeu());
     }
   }
   const ajouts = (s: Jeu) => boutonsDuVerbe(s, 'fenetreChoisir').filter((b) => appel(b).args[1] === 'ajouterAuPanier');

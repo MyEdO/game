@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { elanDe } from '../engine/elan';
 import type { Combatant, EffectSource, HitLocation, Weapon } from '../engine/types';
@@ -16,9 +16,9 @@ import { draineCascade } from './cascade.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { departagerLElan } from './combat/elanDeLOppose';
-import { poserLEtat } from '../engine/conditions';
 import { fenetreDAttaque } from './fenetreDAttaque';
-import { emptyScene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLEtat } from '../engine/poseDesEtats';
 
 const source = { book: 'livre-de-base', page: 1 };
 const VISEUR = 'viseur-de-fixture';
@@ -41,16 +41,16 @@ const CAT = catalogueDeTest({
 const CHARS = { 'capacite-de-combat': 60, 'capacite-de-tir': 60, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const ARC = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 100, qualities: [] } as unknown as Weapon;
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as unknown as Weapon;
-const combattant = (camp: 'groupe' | 'ennemis', id: string, x: number, over: object = {}): Combatant => blessuresSurLeProfil({
-  id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4, characteristics: CHARS,
+const combattant = (camp: 'groupe' | 'ennemis', id: string, x: number, over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
+  id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4, characteristics: CHARS,
   weapons: [EPEE], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(60), advantage: elanFixe(0), engagedWith: [], psychState: [],
-  armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over,
-}) as unknown as Combatant;
+  ...over,
+});
 const porteur = (id: string, times = 1) => ({ talents: [{ talentId: id, times }] });
 
 let banc: Banc;
 const lui = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-function face(ecart: number, h: object = {}, e: object = {}): void {
+function face(ecart: number, h: SurchargeDeCombattant = {}, e: SurchargeDeCombattant = {}): void {
   banc = ouvrirLeBanc({ catalogue: CAT });
   banc.setState({ mode: 'battle', scene: emptyScene('champ', 60, 21), party: [], pendingCascade: null,
     battle: { combatants: [combattant('groupe', 'h', 5, h), combattant('ennemis', 'e', 5 + ecart, e)], order: ['h', 'e'], baseOrder: ['h', 'e'], turn: 0, round: 2, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map(), acted: false, movementUsed: 0, movedPreAction: false } as never });
@@ -86,9 +86,9 @@ describe('la Localisation déplacée (LDB 10 l.492)', () => {
 });
 
 describe('l’adversaire sans mérite (LDB 10 l.611)', () => {
-  const NOTABLE = { activeEffects: [{ label: 'Rang', bonus: 0, echelonMod: 1, duration: { scale: 'rounds', left: 9 } }] };
+  const NOTABLE = { activeEffects: [{ label: 'Rang', bonus: 0, echelonMod: 1, duration: { scale: 'rounds' as const, left: 9 } }] };
   /** L'élan de `h` et de `e` après un Test opposé de Corps à corps que `h` remporte, ou perd. */
-  const elans = (h: object, e: object, hGagne = true) => {
+  const elans = (h: SurchargeDeCombattant, e: SurchargeDeCombattant, hGagne = true) => {
     face(1, h, e);
     const teste = { skill: { id: 'corps-a-corps', spec: 'base' } } as const;
     departagerLElan(banc.getState, { c: lui('h'), teste }, { c: lui('e'), teste }, { success: hGagne }, {});

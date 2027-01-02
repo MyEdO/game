@@ -2,15 +2,15 @@ import { poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
-import { fireTriggers } from '../triggeredEffects';
+import { fireTriggers } from '../declenchement';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { hasCondition, stacks } from '../../engine/conditions';
-import { resolveOpposed } from '../../engine/tests';
+import { hasCondition } from '../../engine/conditions';
+import { resolveOpposed } from '../../engine/testOppose';
 import { jete } from '../../engine/tests.testkit';
 import { testValue, skillBaseValue } from '../../engine/skills';
 
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import type { Weapon } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
@@ -18,11 +18,13 @@ import { imposerLesD100 } from '../battleRng.testkit';
 import { doAttack } from './porterLeCoup';
 import { applyAttackResult } from './toucheDuCoup';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
-import type { AttackResult } from '../../engine/combat';
 import { armeDeTest } from '../../engine/objetsDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { defenseEnCours } from './oppositionDuCoup';
 import { idDeLaDefense } from '../defenseReactive.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { stacks } from '../../engine/pionsDEtat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -55,8 +57,8 @@ describe('Assommante — nœud Flow test OPPOSÉ (Force figée vs Résistance, r
     const wielder = enemies[0]; // le porteur de l'arme Assommante (attaquant)
     const prey = enemies[1];    // une victime ENNEMIE (cas b)
     enemies.slice(2).forEach((e) => (e.dead = true));
-    H.wounds = blessuresDeBase(200, 200, H);
-    prey.wounds = blessuresDeBase(200, 200, prey);
+    poserLesBlessures(H, blessuresDeBase(200, 200, H));
+    poserLesBlessures(prey, blessuresDeBase(200, 200, prey));
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return { H, wielder, prey };
   }
@@ -232,7 +234,7 @@ describe('Assommante à la Tête d’un héros : le coup attend le Test de l’A
     E.weapons = [armeDeTest('marteau-a-bec-de-corbin')];
     E.talents = [...(E.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
     poserLElan(E, 3);
-    H.wounds = blessuresDeBase(200, 200, H);
+    poserLesBlessures(H, blessuresDeBase(200, 200, H));
     banc.setState({ battle: { ...g().battle! } });
     imposerLesD100(20, 23, 20, 23, 20, 23, 20, 23);
     doAttack(g, banc.setState, PASSE, E, H);
@@ -258,7 +260,7 @@ describe('Assommante à la Tête d’un héros : le coup attend le Test de l’A
     H.weapons = [armeDeTest('marteau-a-bec-de-corbin')];
     H.talents = [...(H.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
     poserLElan(H, 3);
-    E.wounds = blessuresDeBase(200, 200, E);
+    poserLesBlessures(E, blessuresDeBase(200, 200, E));
     banc.setState({ battle: { ...g().battle! } });
     const res = { hit: true, attackerRoll: 20, netSL: 3, location: 'tete', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } as unknown as AttackResult;
     applyAttackResult(g, banc.setState, H, E, H.weapons[0], res, { suite: { passe: PASSE } });

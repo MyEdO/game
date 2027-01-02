@@ -10,6 +10,7 @@ import {
 } from '../../../src/noyau/campagneJouee.testkit';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { SOURCE_DE_TEST } from '../../../src/noyau/bourse.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 const QUAIS = 'bogenhafen-quais', TRUITE = 'cercle-de-la-truite-d-or', ADEL = 'bogenhafen-adel-ring', MAISON = 'maison-de-magirius', DIEUX = 'bogenhafen-gottenplatz', FORT = 'bogenhafen-les-piques';
@@ -28,7 +29,7 @@ function jour4(scene: string, heure: number, flags: Record<string, boolean> = {}
   lancer(duo(), scene, {
     'edo-ch5-clos': true, 'edo-ch6-clos': true, 'edo-ch6-egouts': true, 'edo-ch7-demon-vu': true, 'edo-ch7-clos': true, 'edo-ch8-jour-2': true, 'edo-ch8-jour-3': true, 'edo-ch8-jour-4': true, 'edo-ch8-clos': true, ...flags,
   });
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
+  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 }, SOURCE_DE_TEST);
   sonner(heure);
 }
 const SOIR = { 'edo-ch9-commence': true, 'edo-ch9-message': true }, TRAQUES = { ...SOIR, 'edo-ch9-traque': true, 'edo-ch9-accuses': true, 'edo-ch8-recherche': true };
@@ -36,7 +37,7 @@ const SOIR = { 'edo-ch9-commence': true, 'edo-ch9-message': true }, TRAQUES = { 
 describe('l’horloge (EDO, pages 100 et 104 à 106)', () => {
   it('le quatrième jour sonne seize heures, puis chaque heure de la nuit ; sans personne pour l’arrêter, la porte s’ouvre et la ville tombe', () => {
     lancer(duo(), RUE, { 'edo-ch5-clos': true, 'edo-ch6-clos': true, 'edo-ch6-egouts': true, 'edo-ch7-sorti': true });
-    creditBourse(get, banc.setState, get().party[0].id, { gold: 5, silver: 0, brass: 0 });
+    creditBourse(get, banc.setState, get().party[0].id, { gold: 5, silver: 0, brass: 0 }, SOURCE_DE_TEST);
     aller(18, 18); suivre('auberge', 'dormir'); passerLaNuit(); draineCascade(banc.getState);
     passer(72); expect([get().flags['edo-ch8-jour-4'], su('commence')]).toEqual([true, false]);
     const jusqua = (h: number, m: number) => { const t = get().gameTime % 1440; passer((h * 60 + m - t) / 60); };

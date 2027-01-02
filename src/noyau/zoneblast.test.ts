@@ -5,16 +5,16 @@ import { hasCondition } from '../engine/conditions';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { donneeDe } from '../engine/journal.testkit';
-import { etatInitialDuJeu } from './etat';
+import { etatInitialDuJeu } from './etatInitial';
 
 const initial = etatInitialDuJeu();
 
 const hero = (id: string, current: number): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp: 'groupe', dead: false, wounds: blessuresDeBase(30, current), advantage: elanFixe(0), conditions: [],
+  (combattantDeTest({ id, label: id, camp: 'groupe', dead: false, wounds: blessuresDeBase(30, current), advantage: elanFixe(0), conditions: [],
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } }) as unknown as Combatant);
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } }));
 
 function fakeStore(party: Combatant[], partyPos: { x: number; y: number }) {
   const ecrit: EntreeDuJournal[] = [];
@@ -45,7 +45,7 @@ describe('zoneBlast — souffle de zone (hors combat : le groupe à partyPos)', 
 
 describe('zoneBlast — souffle dans un DISQUE en combat (cibles par position)', () => {
   const combatant = (id: string, pos: { x: number; y: number }): Combatant =>
-    ({ ...hero(id, 30), camp: 'ennemis', pos } as unknown as Combatant);
+    (combattantDeTest({ ...hero(id, 30), camp: 'ennemis', pos }));
   function combatStore(combatants: Combatant[]) {
     let s: any = { ...initial, battle: { combatants }, party: [], partyPos: { x: 0, y: 0 }, flags: {}, journal: [], ecrireAuJournal: () => {} };
     return { get: () => s, set: (patch: any) => { s = { ...s, ...(typeof patch === 'function' ? patch(s) : patch) }; }, state: () => s };

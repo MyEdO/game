@@ -2,6 +2,7 @@
  * CE QUE LE CAMP LAISSE, HORS DES ROUTES, AU TOUR DE CAMPAGNE (MyEdO/game#8014) : la compagnie qu'un joueur tient cuisine, mange cru,
  * piège, tient son journal et passe un jour de repos comme le groupe. DSLF 117 l.13 ; DSLF 118 l.55 ; DSLF 119 l.7-55
  */
+import { poserLesBlessures } from '../engine/characteristics';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { prixListeDeLObjet, unitesDeLObjet } from '../engine/items/inventaire';
@@ -109,7 +110,7 @@ describe('sa nuit au camp et son jour de repos, DSLF 118 l.55 ; DSLF 119 l.33-41
   it.each([[10, 'intermediaire'], [11, 'accessible'], [65, 'complexe']] as const)('la seconde nuit au camp, monté à %i, garde sa Difficulté', (de, difficulte) => {
     const c = enMarche(['naviguer', A_L_EAU]);
     jouerLeTour(c, {}, { camp: { ga: RECUPERER, gb: 'renoncer' } });
-    for (const h of membres(c)) h.wounds = { ...h.wounds, current: h.wounds.current - 6 };
+    for (const h of membres(c)) poserLesBlessures(h, { ...h.wounds, current: h.wounds.current - 6 });
     const nuit = jouerLeTour(c, {}, { camp: { ga: 'renoncer', gb: CAMPER }, auCamp: { gb: de } }).filter((j) => j.kind === 'recuperation');
     expect(nuit.flatMap((j) => j.difficultes)).toEqual([difficulte, difficulte]);
   });

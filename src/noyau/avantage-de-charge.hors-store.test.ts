@@ -1,11 +1,11 @@
 /** L'Avantage que la Charge vaut au Trait Charge inarrêtable remplace celui de la Charge ordinaire. LDB 15 l.35 ; LDB 85 l.83 ; Lustria 76 l.27 ; #5934 */
+import { emptyScene } from './monde/sceneNeuve';
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { elanDe } from '../engine/elan';
 import { ouvrirLeBanc } from './banc.testkit';
 import { declarerLaCharge } from './combat/gratuites';
-import { emptyScene } from './monde/scene';
 
 const apresLaCharge = (traits: { id: string }[], adv: number) => {
   const banc = ouvrirLeBanc({ catalogue: catalogueAvec({}, { coeur: '4e', regles: {} }) });

@@ -15,29 +15,33 @@ import type { IconId } from '../data/schemas/icons/index';
 import type { IdDeCouche } from '../data/schemas/paysages/index';
 import { premiereVoie, voieSansVehicule } from '../engine/coque';
 import { cadreDe, placeById, profilDeVoyageDeLaRoute, routeEnMer } from './worldMap';
-import { ECRAN_DE_LA_CARTE_DU_VOYAGE, planDepuis, type PlanMisEnPage } from './carteEnVue';
+import { ECRAN_DE_LA_CARTE_DU_VOYAGE, type PlanMisEnPage } from './miseEnPageDuPlan';
+import { planDepuis } from './carteEnVue';
 import { activeDayWeather } from './meteoDuLieu';
 import { distanceDeRoute, type Distance } from '../engine/travel';
 import { type Weather } from '../engine/travelStages';
 import type { DeDeTable } from '../engine/tables';
+import type { CodexTarget } from '../engine/ruleRefs';
 import { garanti } from '../lib/garanti';
-import { tableSpec } from './cascade';
+import { tableSpec } from './tableDEtape';
 import { modeEnVue, type ModeEnVue } from './carteEnVue';
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import type { RecapEvent, RecapLine } from './recapLine';
 import type { NightEntry } from './restFlow';
 import type { SeaRecapChrome } from './voyageEnMer/etat';
 import type { RiverRecapChrome } from './jourDuFleuve';
 import type { AirRecapChrome } from './airVoyageFlow';
-import type { TravelRecapDay } from './travelFlow';
+import type { TravelRecapDay } from './devisDeTrajet';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { CADENCES_AU_CHOIX, cadenceAUnEffet, traverseeCommandee, type VoyageCadence } from './voyageCadence';
 
-/** Un événement raconté et le dé de sa table (`tableSpec`). */
-export type EvenementEnVue = RecapEvent & { de: DeDeTable };
+/** Un événement raconté : la rangée tirée (`rangee`), le dé de sa table (`tableSpec`), le jet et le ton ; `deBord` : tiré à la table des
+ *  événements de bord (MDG 79 l.52-74). */
+export interface EvenementEnVue extends Pick<RecapEvent, 'jet' | 'tone'> { rangee: CodexTarget; de: DeDeTable; deBord: boolean }
 
-/** L'événement raconté `e` et le dé de la table d'où il sort. PUR. */
-function evenementEnVue(e: RecapEvent, cat: Catalogue): EvenementEnVue {
-  return { ...e, de: tableSpec({ tableId: e.source.table }, cat) };
+/** L'événement raconté `e`, sa rangée désignée. PUR. */
+function evenementEnVue({ source, ...e }: RecapEvent, cat: Catalogue): EvenementEnVue {
+  return { ...e, rangee: { category: 'effectTableRows', id: source.id }, de: tableSpec({ tableId: source.table }, cat), deBord: source.table === TABLES_DE_VOYAGE.bord };
 }
 
 /** Une journée close en route : `depuis` et `jusqua`, ses bornes exactes dans l'unité du trajet ; `heures`, sa durée de

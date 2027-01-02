@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { combattantDeTest, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { stacks } from '../../engine/conditions';
 import { elanFixe } from '../../engine/elan.testkit';
 import { engage } from '../../engine/engagement';
 import { setGrapple } from '../../engine/grapple';
@@ -15,15 +14,16 @@ import type { Combatant } from '../../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { imposerLesD100 } from '../battleRng.testkit';
 import { MELEE, reluDans } from '../combatDeTest.testkit';
-import { ouvrirLaRuse, startDesarmer } from '../combatManeuvers';
 import { PASSE } from '../laissezPasser.testkit';
-import { emptyScene } from '../monde/scene';
 import type { CascadeStep } from '../pendings/cascade';
 import { startDisengage } from '../rompreLeContact';
 import { ouvrirLeCoup } from './coupsDAvantage';
 import { startAuContact } from './deplacement';
 import { ouvrirLaRecuperation } from './gestes/offerts';
 import { startGrapple } from './incantation';
+import { stacks } from '../../engine/pionsDEtat';
+import { startDesarmer, ouvrirLaRuse } from '../battement';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const TALENT = 'temoin-du-test-oppose';
 const FIXTURES = {

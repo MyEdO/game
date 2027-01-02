@@ -6,12 +6,12 @@
  * `battle.combatants` — Surnombre (`LDB 14 l.108`) en tête. Ces deux vues doivent être LA MÊME
  * (`withAttackerAt`), sans quoi l'aperçu annonce un palier que le jet contredit.
  */
+import { difficultyText } from './difficultyText';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { previewAttack, difficultyOf } from './combat/apercu';
 import { withAttackerAt } from './combat/meteo';
-import { difficultyShownText } from './difficultyText';
-import { apercuDuGeste, apercuDuPreview } from './targetingModes';
+import { apercuDuGeste, apercuDuPreview } from './apercusDuCiblage';
 import { hoverTargeting } from './targeting';
 import { selectedAttackOption } from './combatManeuvers';
 import { Scene } from './monde/scene';
@@ -21,13 +21,16 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { engage } from '../engine/engagement';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /** Ce que l'affichage dira de cette Difficulté (`noyau/difficultyText`, celle de la modale). */
-const dit = (p: Parameters<typeof difficultyOf>[0]): string | null => difficultyShownText(difficultyOf(p));
+const dit = (p: Parameters<typeof difficultyOf>[0]): string | null => {
+  const d = difficultyOf(p);
+  return d ? difficultyText(d.difficulty, d.difficultyCombined) : null;
+};
 
 const guerrier = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id: 'A',
     label: 'Guerrier',
     camp: 'groupe',
@@ -35,7 +38,7 @@ const guerrier = (over: Partial<Combatant> = {}): Combatant =>
     wounds: blessuresDeBase(12),
     advantage: elanFixe(0),
     conditions: [],
-    weapons: [{ label: 'Épée', name: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }],
+    weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: [],
     skills: [],
@@ -45,7 +48,7 @@ const guerrier = (over: Partial<Combatant> = {}): Combatant =>
     size: 'moyenne',
     pos: { x: 0, y: 0 },
     ...over,
-  })) as unknown as Combatant;
+  });
 
 function scene(w = 8, h = 8): Scene {
   return {

@@ -9,14 +9,14 @@ import { findTrappingEnVente, trappingsEnVente } from '../data/schemas/catalogue
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { featuresOf } from '../engine/combatFeatures/talents';
-import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../engine/faits';
+import { entreeDeFait } from '../engine/faits';
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../engine/grimoire';
 import { peutDepenserLaChance } from '../engine/fortune';
-import { avecObjet } from '../engine/items/reception';
+import { recevoirLesObjets } from '../engine/items/reception';
 import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { unitesDeLObjet } from '../engine/items/inventaire';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { toBrass, type Money } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { facteurDePrixALaNaissance } from '../engine/size';
@@ -25,16 +25,18 @@ import type { Combatant } from '../engine/types';
 import { prendreLUsageDeSeance, usagesDeSeancePris } from '../engine/usagesDeSeance';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
-import { payWithAllocation, refusDeBourse, soloPayer } from './bourseFlow';
+import { refusDeBourse, debitBourse } from './bourseFlow';
 import { membreParId } from './compagnies';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { GesteAChoix } from './gestesDeLObjet';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import { prixDAchat } from './merchantFlow';
+import { prixDAchat } from './etalDuMarchand';
 import { ecrireActeur } from './monde/combatants';
 import { refuserGeste } from './refusVisible';
 import { refusHorsDEtatDAgir } from './refusDuTour';
+import type { IdDArticle, IdDeMembre } from './designations';
+import type { GestesDe } from './classesDesActions';
 
 /** Le Talent de `hero` qui porte `objetPrevu`, sa borne, et la Chance que coûte son prochain usage : 0 tant que la séance
  *  lui en laisse, `null` quand il n'en a plus. */
@@ -112,21 +114,33 @@ function prendreDansSesPoches(get: Get, set: Set, membreId: string, trappingId: 
   const prix = garanti(prixDeLObjetPrevu(hero, garanti(findTrappingEnVente(trappingId, cat), trappingId, 'objet prévu'), cat), trappingId, 'prix de l’objet prévu');
   const ne = garanti(itemFromTrappingById(trappingId, etat.forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat), trappingId, 'objet prévu');
   const objet = ecrireLeGrimoire(ne, jetsDeLIdentite(ne.uid), cat);
-  payWithAllocation(get, set, { debits: soloPayer(membreId, prix), motif: 'achat' });
-  const dits: EntreeDuJournal[] = [];
+  const source = { entite: { kind: 'talent', id: de.id } } as const;
+  const paye = debitBourse(get, set, membreId, prix, { motif: 'achat', source }) ?? [];
+  let dits: EntreeDuJournal[] = [];
   set((s) => ecrireActeur(s, membreId, (h) => {
-    const suivant = avecObjet(h, objet, cat);
+    const suivant: Combatant = structuredClone(h);
+    const recus: EntreeDuJournal[] = [];
+    recevoirLesObjets(suivant, [structuredClone(objet)], recus, source, cat);
     prendreLUsageDeSeance(suivant, de);
     const depense = chance ? varierLaReserve(suivant, 'fortune', -chance) : null;
-    dits.splice(0, dits.length, ...(depense ? [entreeDeFait(suivant, depense)] : []));
+    dits = [...(depense ? [entreeDeFait(suivant, depense)] : []), ...paye, ...recus];
     return suivant;
   }));
-  const source = { entite: { kind: 'talent', id: de.id } } as const;
   get().ecrireAuJournal([
     { sorte: 'usageDeSeance', nom: nomDe(hero), source: { category: 'talents', ...de } }, ...dits,
-    entreeDeFait(hero, faitDArgent(hero, -toBrass(prix)), source), entreeDeFait(hero, faitDePossession(hero, objetPossede(objet), unitesDeLObjet(objet)), source),
   ]);
 }
+
+/** Les actions que `creerActionsDeLObjetPrevu` joue. */
+export interface ActionsDeLObjetPrevu {
+  /** Tire de ses poches un objet prévu, payé sur sa bourse, sous un Talent (`objetPrevu`). LDB 10 ; CRB 021 l.740 */
+  prendreDansSesPoches: (membreId: IdDeMembre, trappingId: IdDArticle) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  prendreDansSesPoches: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDeLObjetPrevu>;
 
 export function creerActionsDeLObjetPrevu(get: Get, set: Set) {
   return { prendreDansSesPoches: (membreId, trappingId) => prendreDansSesPoches(get, set, membreId, trappingId) } satisfies FabriqueDuNoyau;

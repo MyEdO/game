@@ -6,23 +6,26 @@
  */
 import {
   type CreatorDraft,
-  type StepId,
-  stepIds,
   draftSpecies,
   draftLevel,
   carrieresOffertes,
   especesOffertes,
   careerCharKeys,
   withCareer,
+  withSpecies,
+  dotationsDuBrouillon,
+  draftPorteur,
+  quotasDEspece,
+  rangeesDuTirageDEspece,
+} from './tiragesDuBrouillon';
+import { type StepId, stepIds, withEtatCivil, careerAdvTotal, repartition, withTrappingChoice, validateStep, nomATirer } from './choixDuBrouillon';
+import {
   caracteristiquesTirees,
   ilManqueUnDe,
   withEvenCareerSkillAdvances,
-  withSpecies,
   withSpeciesSkillDefaults,
   withDefaultCareerTalent,
-  withEtatCivil,
   careerSkillEntries,
-  careerAdvTotal,
   tiragesDeTalentAFaire,
   tiragesSansUtilisation,
   specialisationsLibres,
@@ -31,21 +34,15 @@ import {
   speciesSkillRefs,
   speciesSkillPick,
   withSpeciesSkillSpec,
+  withSpeciesTalentChoice,
   withCareerSkillSpec,
   speciesTalentChoiceEntries,
   attendSaSpec,
-  repartition,
-  dotationsDuBrouillon,
-  draftPorteur,
-  withTrappingChoice,
-  quotasDEspece,
-  validateStep,
-  rangeesDuTirageDEspece,
-  nomATirer,
 } from './brouillon';
 import { garanti } from '../../lib/garanti';
-import { gesteDeSpecialisation, rubriquesDeLaPage, tirerLaBourse, type GesteDuBrouillon } from './vueDeLaCreation';
-import type { RaisonDuRefus } from '../../engine/journal';
+import { gesteDeSpecialisation, rubriquesDeLaPage, tirerLaBourse } from './vueDeLaCreation';
+import { type GesteDuBrouillon } from './pagesDeLaCreation';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { procedureDe } from './procedure';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -152,9 +149,7 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempli
   }
 
   // Entrées d'espèce « A ou B » — première option.
-  const speciesTalentChoices = { ...cur.speciesTalentChoices };
-  for (const e of speciesTalentChoiceEntries(cur, cat)) speciesTalentChoices[e.adresse] ??= e.options[0];
-  cur = { ...cur, speciesTalentChoices };
+  for (const e of speciesTalentChoiceEntries(cur, cat)) if (cur.speciesTalentChoices[e.adresse] == null) cur = withSpeciesTalentChoice(cur, e.adresse, e.options[0]);
   const octroi = octroiSansUtilisation(cur, 'espece', cat);
   if (octroi) return aSpecialiser(cur, octroi);
 

@@ -10,19 +10,22 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { catalogEntryOf } from '../engine/articles';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { idDansLaSequence, monoStep, ouvrirLEtape, stepDetail } from './rollSeam';
+import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
+import { stepDetail } from './libellesDeJet';
 import { garanti } from '../lib/garanti';
 import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { metiersDeLOuvrage } from '../engine/activities';
-import { weaponSkillId } from '../engine/combat';
 import { estFaconne } from '../engine/qualities/craftEconomy';
 import { traitsDeDressage } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import type { Get, Set } from './flowTypes';
 import type { IdDArticle } from './designations';
 import { membreParId } from './compagnies';
-import type { RaisonDuRefus } from '../engine/journal';
-import { defautAvoue, ficheDeLArticle, joursAvantDeRetenter, MERCHANT_JUGEMENT_KIND, porteursDeLaVisite, type MerchantState } from './merchantFlow';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { defautAvoue, ficheDeLArticle, porteursDeLaVisite, type MerchantState } from './etalDuMarchand';
+import { MERCHANT_JUGEMENT_KIND } from './genresDuMarchand';
+import { joursAvantDeRetenter } from './inspectionDeLEtal';
+import { weaponSkillId } from '../engine/modeDeCombat';
 
 /** Ce qui se juge d'un article : le dressage d'une bête ou la facture d'un objet façonné. */
 type SujetDuJugement = 'dressage' | 'facture';
@@ -40,14 +43,18 @@ export const sujetDuJugement = (id: IdDArticle, cat: Catalogue): SujetDuJugement
 export const articlesAJuger = (m: MerchantState, cat: Catalogue): IdDArticle[] =>
   m.stock.filter((l) => l.qty > 0 && sujetDuJugement(l.id, cat)).map((l) => l.id);
 
+/** Les bêtes au rayon de l'échoppe `m`. AA 68 l.5 */
+export const betesDuRayon = (m: MerchantState, cat: Catalogue): IdDArticle[] =>
+  m.stock.filter((l) => l.qty > 0 && catalogEntryOf(l.id, cat)?.unit?.kind === 'bete').map((l) => l.id);
+
 /** La créature de l'article `id`, une bête du rayon. */
-const beteDeLArticle = (id: IdDArticle, cat: Catalogue) => {
+export const beteDeLArticle = (id: IdDArticle, cat: Catalogue) => {
   const bete = garanti(catalogEntryOf(id, cat)?.unit, id, 'bête du rayon');
   return garanti(entreeDe('creatures', bete.id, cat), id, 'fiche de la bête');
 };
 
 /** Les Traits Dressé de la bête `id` du rayon : ceux de sa fiche, et ceux que la vente lui a appris (`purchase.dresse`). AA 68 l.5 */
-function dressagesDe(id: IdDArticle, cat: Catalogue): { id: string }[] {
+export function dressagesDe(id: IdDArticle, cat: Catalogue): { id: string }[] {
   const { traits, purchase } = beteDeLArticle(id, cat);
   return traitsDeDressage([...new Set([...(traits ?? []).map((x) => x.id), ...(purchase?.dresse ?? [])])], cat).map((id) => ({ id }));
 }
@@ -104,7 +111,7 @@ export function jugerLArticle(get: Get, set: Set, id: IdDArticle): void {
   const step = monoStep({
     id: idDansLaSequence(get, MERCHANT_JUGEMENT_KIND, 'test'), kind: MERCHANT_JUGEMENT_KIND, label: titre,
     groupe: { membres: porteursDeLaVisite(s, m) }, test: (h) => voiesDuJugement(h, id, cat), difficulty,
-    stake: derivedStake({ kind: 'regle', id: REGLE_DU_JUGEMENT[garanti(sujetDuJugement(id, cat), id, 'article à juger')] }, cat), meta: { article: id, entityId: m.entityId },
+    stake: derivedStake({ kind: 'regle', id: REGLE_DU_JUGEMENT[garanti(sujetDuJugement(id, cat), id, 'article à juger')] }, cat), meta: { articleId: id, entityId: m.entityId },
   }, cat);
   ouvrirLEtape(get, set, garanti(step, id, 'étape de l’article jugé (`refusDeJuger`)'), titre);
 }
@@ -122,7 +129,7 @@ function avouerLeDefaut(set: Set, entityId: string, id: IdDArticle): void {
 /** L'application du jugement `step` : ce qui est reconnu, ou le jour du Test manqué. AA 68 l.5 ; LDB 60 l.42 ; LDB 12 l.94 */
 export function acquitterLeJugement(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
-  const id = String(step.meta?.article), echoppe = String(step.meta?.entityId);
+  const id = garanti(step.meta?.articleId, step.id, 'article jugé'), echoppe = garanti(step.meta?.entityId, step.id, 'échoppe de la visite');
   const { success, sl } = step.result;
   if (!success && sl >= 0) return [];
   set((s) => ({ merchantStocks: { ...s.merchantStocks, [echoppe]: { ...s.merchantStocks[echoppe], jugements: { ...s.merchantStocks[echoppe]?.jugements, [id]: success ? 'reconnu' as const : dayIndex(s.gameTime) } } } }));

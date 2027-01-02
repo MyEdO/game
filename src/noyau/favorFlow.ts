@@ -3,7 +3,8 @@
  * Faveur due au mécène d'une colonie se pose par l'op `faveurAcquise` à `mecene` (`courtiserUnMecene`), et la rompre
  * efface le mécène. LDB 23 l.118, l.137-149 ; LDB 22 l.10-12 ; Lustria 86 l.38
  */
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { premierNiveau } from '../data/schemas/catalogue/porteurs';
@@ -30,6 +31,8 @@ import { noterLEntente, partiesDe } from './ententes';
 import { touchActors } from './combatOrParty';
 import type { Jeu } from './etat';
 import { garanti } from '../lib/garanti';
+import type { IdDeFaveur, IdDeHeros } from './designations';
+import type { GestesDe } from './classesDesActions';
 
 /** Crée une Faveur — primitive de création UNIQUE (contrepartie d'Activité/événement du Tableau,
  *  ou Effet d'éditeur `grantFavor`), contractée au lieu où se tient le groupe (`lieu`), due à la compagnie ou à
@@ -164,6 +167,20 @@ export function courtiserUnMecene(get: Get, set: Set, heroId: string, level: Fav
   const favor = grantFavor(get, set, heroId, level, t('favor.mecene.owedTo', { lieu: ici.label }), t('favor.mecene.desc', { lieu: ici.label }), 'due');
   ecrireAuLieu(get, set, 'mecenes', ici.id, () => ({ faveur: favor.id }));
 }
+
+/** Les actions que `creerActionsDesFaveurs` joue. */
+export interface ActionsDesFaveurs {
+  /** « Acquitter une Faveur » (LDB 23 l.145/147) : consomme une Activité d'interlude du héros. */
+  solderLaFaveur: (heroId: IdDeHeros, favorId: IdDeFaveur) => void;
+  /** Rompt une Faveur — Niveau de Carrière −1 (min 0) si la rumeur se répand (LDB 23 l.139). */
+  rompreLaFaveur: (heroId: IdDeHeros, favorId: IdDeFaveur) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  solderLaFaveur: { classe: 'invité', qui: 'arg0' },
+  rompreLaFaveur: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDesFaveurs>;
 
 export function creerActionsDesFaveurs(get: Get, set: Set) {
   return {

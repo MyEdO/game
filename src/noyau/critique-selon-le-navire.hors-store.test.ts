@@ -22,7 +22,7 @@ import type { Combatant } from '../engine/types';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
-import { reliefEtToitureDeTest } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest } from '../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { cloturer } from './effets/suites';

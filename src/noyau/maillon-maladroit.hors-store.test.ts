@@ -5,10 +5,9 @@
  */
 import { describe, it, beforeEach, afterEach, expect, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { openAttackCascade } from './combat/attaque';
-import { testScene } from '../scenes/test-fixture';
-import { emptyScene } from './monde/scene';
+import { testScene } from '../scenes/scene.testkit';
 import { fenetreDuJeu } from './combatAuto';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
@@ -18,6 +17,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

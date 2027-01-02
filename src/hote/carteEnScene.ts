@@ -24,7 +24,7 @@ import {
 import { blasonDeLaFaction, type Blason, type Jeu as JeuDeLHote } from './elements';
 import { departEnScene, precisionsDuDepart } from './enScene';
 import type { Pastille } from './pastille';
-import { quandDuMonde } from './projection';
+import { quandDuMonde } from './formesDeLaProjection';
 import { tempsDuTour } from './bilanDeLaSemaine';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };

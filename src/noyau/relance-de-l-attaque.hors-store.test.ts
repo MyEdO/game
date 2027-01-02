@@ -9,7 +9,7 @@ import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { elanDe } from '../engine/elan';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Combatant, Weapon } from '../engine/types';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { JEU_DE_TEST_5E, ouvrirLeBanc } from './banc.testkit';
@@ -495,7 +495,7 @@ describe('un tir du siège qui n’ouvre aucune défense, contre un défenseur j
     expect(defenseEnCours(g())).toBeNull();
   });
 
-  it('en pilonnage, manqué de la seule pénalité : l’engagé est touché sans attendre (AA 78 l.35)', () => {
+  it('en pilonnage, manqué de la seule pénalité : l’engagé est touché sans attendre (AA 78 l.33)', () => {
     expect(frappe(jeter(80, { siege: true }))).toMatchObject({ victimes: ['C'], touche: { hit: true } });
   });
 });

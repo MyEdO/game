@@ -13,9 +13,9 @@ import { longueurHorsDe, pointsDuTrace } from './decorDeCarte';
 import { nourrisParLesSiens, type OpDeSubsistance } from '../engine/provisions';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Combatant } from '../engine/types';
+import { auCadre } from './routesDuPlan';
 import { kmDeLaRoute, longueurTracee } from './mesureDesRoutes';
 import {
-  auCadre,
   cadreDe,
   milieuxDe,
   noeudsDuCadre,
@@ -34,7 +34,7 @@ import { milieuDuTerrain, terrainDuMilieu, trouveDans } from '../engine/milieux'
 import { maxBy } from '../engine/pick';
 import { couperLaTrace } from '../lib/couperLaTrace';
 import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
-import type { ActiviteDuTest } from '../engine/flowCore';
+import type { ActiviteDuTest } from '../engine/conditionsDuFlux';
 import { catalogueDu } from '../engine/catalogueDu';
 import { estUneAgglomeration } from '../engine/croissances';
 import { porteurDuFlow } from './compagnies';
@@ -313,7 +313,7 @@ export function milieuxDeLEtape(s: EnChemin, route: string, cat: Catalogue, comp
   return terrain === undefined ? milieux : [terrain, ...milieux.filter((m) => m !== terrain && !terrainDuMilieu(m, cat))];
 }
 
-type OuSeTientUnActeur = Pick<Jeu, 'scene' | 'partyPos' | 'worldMap' | 'interlude' | 'battle'> & EnChemin & Parameters<typeof porteurDuFlow>[0] & Partial<CatalogueDeLaPartie>;
+type OuSeTientUnActeur = Pick<Jeu, 'scene' | 'worldMap' | 'interlude' | 'battle'> & { readonly partyPos: Jeu['partyPos'] | null } & EnChemin & Parameters<typeof porteurDuFlow>[0] & Partial<CatalogueDeLaPartie>;
 
 /** Où se tient `acteur` sous l'état `s` : le site de sa compagnie, celle du groupe sans place (`porteurDuFlow`, `ouSeTient`), sa portion de route sous
  *  la règle optionnelle `voyage-en-pleine-nature` (`ouEnChemin`),

@@ -1,0 +1,303 @@
+// @vitest-environment jsdom
+// MyEdO/game#7981
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { figurineDe } from '../../src/hote/galerieDesPions';
+import { toileEnregistree } from '../kit/toileEnregistree.testkit';
+import {
+  AVANT_LE_CHOC_MS,
+  auChoc,
+  avantLeTir,
+  confier,
+  corpsAJouer,
+  courir,
+  emoiDe,
+  eprouver,
+  estJoue,
+  frapper,
+  immobiliser,
+  ouIlPare,
+  recevoir,
+  rompre,
+  rugir,
+  seCamper,
+  soigner,
+  tenir,
+  tirer,
+  repondre,
+} from './figurants';
+import { poserLEtat } from './gestesDesPions';
+import { laisserLaPlace, placesDe } from './mesuresDesPions';
+
+const apparence = (id: string, creature: string) => figurineDe(id, { creature: { id: creature } } as Parameters<typeof figurineDe>[1]);
+const ORC = apparence('orc-essai', 'orc'), GOULE = apparence('goule-essai', 'goule-de-crypte'), SANS_TROIS_QUARTS = apparence('loup-essai', 'loup');
+
+describe('les pions d’un combat joués par le studio (#7981)', () => {
+  /** L'horloge que chaque animation de la page rend, et ses images à venir. */
+  let horloges: { currentTime: number | null; playState: string; duree: number }[], images: (() => void)[], appels: string[];
+  beforeEach(() => {
+    horloges = []; images = [];
+    const toile = toileEnregistree();
+    appels = toile.appels;
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toile.ctx as never);
+    HTMLElement.prototype.animate = function animate(_: unknown, o: { duration: number }) {
+      const h = { currentTime: 0 as number | null, playState: 'running', playbackRate: 1, duree: o.duration, cancel() {}, finish() { h.playState = 'finished'; }, effect: { getTiming: () => ({ duration: h.duree }), updateTiming(t: { duration: number }) { h.duree = t.duration; } } };
+      horloges.push(h);
+      return h as unknown as Animation;
+    } as never;
+    vi.stubGlobal('requestAnimationFrame', (f: () => void) => images.push(f));
+    vi.stubGlobal('Path2D', class { constructor() { return new Proxy(this, { get: () => () => {} }); } });
+  });
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); delete (HTMLElement.prototype as Partial<HTMLElement>).animate; document.body.replaceChildren(); });
+
+  const poser = (a: Parameters<typeof corpsAJouer>[0], sens: -1 | 1) => {
+    const el = document.createElement('div');
+    el.className = 'pion';
+    el.innerHTML = '<svg class="figurine"></svg>';
+    document.body.append(el);
+    confier(el, a, sens);
+    tenir(el, false, false, 1);
+    return el;
+  };
+  /** Met l'horloge du pion à `ms` et joue son image ; rend de combien sa figure s'écarte du milieu de sa case. */
+  const a = (_: HTMLElement, ms: number): [number, number] => {
+    const h = horloges[horloges.length - 1], n = appels.length;
+    h.currentTime = ms;
+    if (ms >= h.duree) h.playState = 'finished';
+    images.splice(0).forEach((f) => f());
+    const [x, y] = appels.slice(n).find((q) => q.startsWith('translate'))!.match(/-?[\d.]+(?:e-?\d+)?/g)!.map(Number);
+    return [x - 50, y - 130];
+  };
+  /** La demi-case, aux unités de la figurine : ses pieds y restent. */
+  const DEMI_CASE = 23;
+
+  it('ne prend que les figurines qui se tournent de trois quarts', () => {
+    expect(corpsAJouer(ORC)?.deCote).toBeTruthy();
+    expect(corpsAJouer(SANS_TROIS_QUARTS)).toBeNull();
+    expect(corpsAJouer({ ...ORC, monture: { corps: { id: 'cheval' }, echelle: 1 } as never })).toBeNull();
+    const [joue, laisse] = [poser(ORC, -1), poser(SANS_TROIS_QUARTS, -1)];
+    expect([estJoue(joue), joue.classList.contains('en-jeu'), !!joue.querySelector('canvas')]).toEqual([true, true, true]);
+    expect([estJoue(laisse), laisse.classList.contains('en-jeu'), !!laisse.querySelector('canvas')]).toEqual([false, false, false]);
+    confier(joue, null, -1);
+    expect([estJoue(joue), joue.classList.contains('en-jeu'), !!joue.querySelector('canvas')]).toEqual([false, false, false]);
+  });
+
+  it('la déroute se dit avant la peur, et rien d’autre n’est un émoi', () => {
+    expect(emoiDe([{ visuel: 'effroi' }, { visuel: 'deroute' }])).toBe('deroute');
+    expect(emoiDe([{ visuel: 'effroi' }, { visuel: null }])).toBe('effroi');
+    expect(emoiDe([{ visuel: 'feu' }])).toBeNull();
+  });
+
+  it('joue l’émoi qui le saisit une seule fois, sur sa case, et le garde sans le jouer quand il l’avait', () => {
+    const [saisi, porteur] = [poser(ORC, -1), poser(ORC, -1)], avant = horloges.length;
+    eprouver(porteur, 'effroi', false, 1);
+    expect([porteur.dataset.emoi, horloges.length]).toEqual(['effroi', avant]);
+    eprouver(saisi, 'deroute', true, 1);
+    expect([saisi.dataset.emoi, horloges.length]).toEqual(['deroute', avant + 1]);
+    for (const part of [0.25, 0.5, 0.75]) expect(Math.abs(a(saisi, horloges[avant].duree * part)[0])).toBeLessThanOrEqual(DEMI_CASE);
+    eprouver(saisi, 'deroute', true, 1);
+    expect(horloges.length).toBe(avant + 1);
+    eprouver(saisi, null, false, 1);
+    expect(saisi.dataset.emoi).toBeUndefined();
+  });
+
+  it('à terre, se traîne et crie sans se relever', () => {
+    const el = poser(ORC, 1);
+    tenir(el, true, false, 1); a(el, 4000); horloges[horloges.length - 1].currentTime = null;
+    const vu = (ms: number) => { const n = appels.length; a(el, ms); return appels.slice(n).join(); };
+    courir(el, [[900, 3, 60]], 300, 1);
+    const [assis, pousse] = [vu(400), vu(700)];
+    expect(pousse).not.toBe(assis);
+    expect(estJoue(el)).toBe(true);
+    horloges[horloges.length - 1].currentTime = null;
+    rugir(el, 0, 1, -1);
+    expect(vu(700)).not.toBe(vu(0));
+  });
+
+  it('se penche sur qui il soigne, rompt et sursaute sur sa case, et reprend sa garde', () => {
+    for (const joue of [(el: HTMLElement) => soigner(el, 20, 100, 1), (el: HTMLElement) => soigner(el, null, 0, 1), (el: HTMLElement) => rompre(el, -20, 0, 1), (el: HTMLElement) => repondre(el, false, -20, 300, 1), (el: HTMLElement) => repondre(el, true, -20, 300, 1)]) {
+      const el = poser(ORC, -1), avant = horloges.length;
+      joue(el);
+      expect(horloges.length).toBe(avant + 1);
+      const vu = (part: number): [string, number] => { const n = appels.length, [x] = a(el, horloges[avant].duree * part); return [appels.slice(n).join(), x]; };
+      const [repos, ...bouge] = [0, 0.4, 0.55, 0.7].map(vu);
+      expect(bouge.every(([dessin, x]) => Math.abs(x) <= DEMI_CASE && dessin !== repos[0])).toBe(true);
+    }
+  });
+
+  it('pare de l’arme qu’il lève devant lui, et ne pare rien à terre', () => {
+    const el = poser(ORC, 1);
+    recevoir(el, 'pare', 20, 400, 1, false);
+    const [x, y] = ouIlPare(el, 400)!;
+    expect([x > 5, y < -20]).toEqual([true, true]);
+    tenir(el, true, false, 1);
+    expect(ouIlPare(el, 400)).toBeNull();
+  });
+
+  it('attend selon ce qui pèse sur lui, et y passe sans saut depuis sa garde', () => {
+    const el = poser(ORC, -1), peint = () => { const n = appels.length; immobiliser(el); return appels.slice(n).join(); }, vus = new Set<string>();
+    images.length = 0;
+    for (const [cernes, blesse] of [[0, false], [1, false], [2, false], [0, true]] as const) {
+      const avant = peint();
+      seCamper(el, { cernes, blesse }, 0, 1);
+      if (horloges.length) { a(el, 0); a(el, horloges[horloges.length - 1].duree); }
+      if (vus.size) expect(peint()).not.toBe(avant);
+      vus.add(peint());
+    }
+    expect(vus.size).toBe(4);
+  });
+
+  it('gravement blessé, il souffle court ; un ennemi au contact le met en garde, un allié non', () => {
+    const lui = { id: 'a', camp: 'groupe', pos: [4, 4, 0], empreinte: 1, pb: [10, 10], etats: [], sorti: false, horsDAction: false, horsCombat: false }, autre = (camp: string) => ({ ...lui, id: 'b', camp, pos: [5, 4, 0] });
+    const attend = (c: object, ...plateau: object[]) => { const el = poser(ORC, 1); images.length = 0; poserLEtat(el, c as never, { marques: {}, terrain: { parLeMonde: [] }, plateau: [c, ...plateau] } as never, 1); if (images.length) a(el, horloges[horloges.length - 1].duree); const n = appels.length; immobiliser(el); return [el.classList.contains('essouffle'), appels.slice(n).join()] as const; };
+    const [seul, allie, ennemi, blesse] = [attend(lui), attend(lui, autre('groupe')), attend(lui, autre('ennemis')), attend({ ...lui, pb: [3, 10] })];
+    expect([seul[0], ennemi[0], blesse[0]]).toEqual([false, false, true]);
+    expect([allie[1] === seul[1], ennemi[1] === seul[1], blesse[1] === seul[1]]).toEqual([true, false, false]);
+  });
+
+  it('au repos, le peint une fois, sans horloge', () => {
+    poser(ORC, -1);
+    expect(appels.length).toBeGreaterThan(0);
+    expect([horloges.length, images.length]).toEqual([0, 0]);
+  });
+
+  it('frappe, pare, esquive et encaisse sans quitter sa case, son pion immobile, et reprend sa garde au milieu', () => {
+    const vers = poser(ORC, 1);
+    const joues: ((el: HTMLElement) => void)[] = [
+      (el) => frapper(el, vers, [-150, 20], 40, AVANT_LE_CHOC_MS, 0, 1),
+      ...(['touche', 'critique', 'pare', 'manque'] as const).map((issue) => (el: HTMLElement) => recevoir(el, issue, -60, AVANT_LE_CHOC_MS, 1, false)),
+    ];
+    for (const joue of joues) {
+      const el = poser(ORC, -1);
+      images.length = 0;
+      joue(el);
+      const { duree } = horloges[horloges.length - 1];
+      const ecarts = Array.from({ length: 40 }, (_, i) => Math.hypot(...a(el, (duree * i) / 40)));
+      expect(Math.max(...ecarts)).toBeGreaterThan(0);
+      expect(Math.max(...ecarts)).toBeLessThan(DEMI_CASE);
+      expect(el.style.translate).toBe('');
+      expect(Math.hypot(...a(el, duree))).toBeLessThan(1);
+    }
+  });
+
+  it('d’un coup au suivant, tient ses appuis où l’a mené le premier, et reprend sa garde après le dernier', () => {
+    const el = poser(ORC, -1), vers = poser(ORC, 1), coup = (encore: boolean) => frapper(el, vers, [-150, 0], 40, AVANT_LE_CHOC_MS, 0, 1, { encore });
+    images.length = 0;
+    coup(true);
+    const [ou] = a(el, AVANT_LE_CHOC_MS);
+    expect(ou).not.toBe(0);
+    for (const ms of [900, 1100, 1700]) expect(a(el, ms)[0]).toBeCloseTo(ou, 1);
+    coup(false);
+    for (const ms of [1800, 2000, 1700 + AVANT_LE_CHOC_MS]) expect(a(el, ms)[0]).toBeCloseTo(ou, 1);
+    expect(horloges.length).toBe(1);
+    expect(a(el, horloges[0].duree)[0]).toBeCloseTo(0, 1);
+  });
+
+  it('au contact, son arme se redresse après son coup, d’une seule pose jusqu’à ce qu’il s’en aille', () => {
+    const [el, vers, autre] = [poser(ORC, -1), poser(ORC, 1), poser(ORC, -1)], peint = (q: HTMLElement) => { const n = appels.length; immobiliser(q); return appels.slice(n); };
+    const libre = peint(autre);
+    images.length = 0;
+    frapper(el, vers, [-40, 0], 40, AVANT_LE_CHOC_MS, 0, 1);
+    a(el, horloges[0].duree);
+    const auContact = peint(el);
+    expect(auContact).not.toEqual(libre);
+    expect(peint(el)).toEqual(auContact);
+    courir(el, [[400, 2, -60]], 0, 1);
+    a(el, horloges[1].duree);
+    expect(peint(el)).toEqual(libre);
+  });
+
+  it('tant que la peur le tient, il en garde la posture ; elle passée, il reprend sa garde', () => {
+    const [el, autre] = [poser(ORC, -1), poser(ORC, -1)], peint = (q: HTMLElement) => { const n = appels.length; immobiliser(q); return appels.slice(n); };
+    images.length = 0;
+    eprouver(el, 'effroi', true, 1);
+    a(el, horloges[0].duree);
+    expect(peint(el)).not.toEqual(peint(autre));
+    eprouver(el, null, false, 1);
+    expect(peint(el)).toEqual(peint(autre));
+  });
+
+  it('à mains nues, frappe sans arme à suivre', () => {
+    const nu = corpsAJouer(GOULE)!;
+    expect([nu.bras !== undefined, nu.arme], 'prémisse : des bras, et rien en main').toEqual([true, null]);
+    const [el, vers] = [poser(GOULE, 1), poser(ORC, -1)];
+    for (const dx of [60, 200]) for (let graine = 0; graine < 6; graine++) for (const pare of [false, true])
+      expect(() => frapper(el, vers, [dx, 0], 60, 700, graine, 1, { pare }), `${dx} ${graine}`).not.toThrow();
+  });
+
+  it('un coup à qui est loin touche où va son arme, jamais plus loin que lui', () => {
+    const [el, vers] = [poser(ORC, -1), poser(ORC, 1)], [x] = frapper(el, vers, [-92, 0], 40, AVANT_LE_CHOC_MS, 0, 1)!;
+    expect(x).toBeLessThan(-40);
+    expect(x).toBeGreaterThan(-110);
+  });
+
+  it('se prépare les pieds plantés, s’avance vers sa cible quand part son tir, et reprend sa garde', () => {
+    const el = poser(ORC, 1), avance = avantLeTir(el);
+    expect([avance > 0, avantLeTir(poser(SANS_TROIS_QUARTS, 1))]).toEqual([true, 0]);
+    tirer(el, 'trait-magique', [-120, -40], avance, 1);
+    expect(horloges).toHaveLength(1);
+    expect(a(el, avance - 200)[0]).toBeCloseTo(0);
+    expect(a(el, avance + 100)[0]).toBeLessThan(0);
+    expect(Math.hypot(...a(el, horloges[0].duree)) < 1).toBe(true);
+  });
+
+  it('tombe au coup qui le couche, pas avant, et reste à terre', () => {
+    const el = poser(ORC, -1);
+    tenir(el, true, false, 1);
+    recevoir(el, 'touche', -40, 1000, 1, true);
+    const [avant] = a(el, 700), debout = appels.length;
+    expect(Math.abs(avant)).toBeLessThan(1);
+    expect(debout).toBeGreaterThan(0);
+    expect(horloges).toHaveLength(1);
+    expect(horloges[0].duree).toBeGreaterThan(1000);
+    a(el, horloges[0].duree);
+    expect(images).toEqual([]);
+    recevoir(el, 'touche', -40, 0, 1, true);
+    expect(horloges).toHaveLength(2);
+  });
+
+  it('renversé d’un Critique, reste au sol quand il est À Terre, se relève sinon', () => {
+    const [couche, releve] = [true, false].map((aTerre) => { const el = poser(ORC, -1); recevoir(el, 'critique', -40, 0, 1, aTerre); return horloges[horloges.length - 1].duree; });
+    expect(couche).toBeGreaterThan(releve);
+  });
+
+  it('mène à l’instant du choc l’horloge d’un coup en retard, et n’avance pas celle qui ne l’est pas', () => {
+    const [el, vers] = [poser(ORC, -1), poser(ORC, 1)];
+    frapper(el, vers, [-92, 0], 40, AVANT_LE_CHOC_MS, 0, 1);
+    const horloge = horloges[horloges.length - 1];
+    horloge.currentTime = AVANT_LE_CHOC_MS - 90; auChoc(el);
+    expect(horloge.currentTime).toBe(AVANT_LE_CHOC_MS);
+    horloge.currentTime = AVANT_LE_CHOC_MS + 50; auChoc(el);
+    expect(horloge.currentTime).toBe(AVANT_LE_CHOC_MS + 50);
+  });
+
+  it('court sur place le temps de son chemin : c’est son pion qui avance', () => {
+    const el = poser(ORC, 1);
+    courir(el, [[400, 2, 92], [400, 2, -92]], 0, 1);
+    expect(horloges[0].duree).toBeGreaterThanOrEqual(800);
+    for (const ms of [100, 400, 700]) expect(Math.hypot(...a(el, ms)) < 1).toBe(true);
+    immobiliser(el);
+    expect(horloges[0].playState).toBe('finished');
+  });
+
+  it('l’arme qui écrase pèse sur qui elle frappe avant de se relever', () => {
+    const [leger, lourd] = [false, true].map((ecrase) => {
+      const el = poser(ORC, -1);
+      frapper(el, poser(ORC, 1), [-92, 0], 40, AVANT_LE_CHOC_MS, 0, 1, { deHaut: true, ecrase });
+      images.splice(0, images.length - 1);
+      const peinte = (ms: number) => { const n = appels.length; a(el, ms); return appels.slice(n); };
+      return peinte(AVANT_LE_CHOC_MS + 200);
+    });
+    expect(lourd).not.toEqual(leger);
+  });
+
+  it('qui cède sa place y va de son pas, et passe devant ou derrière les autres à mi-chemin', () => {
+    const el = poser(ORC, 1), images: { zIndex?: string }[][] = [];
+    Object.assign(el.dataset, { id: 'orc', px: '100', py: '50' }); Object.assign(el.style, { left: '100px', top: '50px', zIndex: '7' });
+    const places = placesDe([el]), animer = el.animate.bind(el);
+    el.animate = ((cles: { zIndex?: string }[], o: { duration: number }) => { images.push(cles); return animer(cles as Keyframe[], o); }) as never;
+    Object.assign(el.dataset, { px: '160' }); Object.assign(el.style, { left: '160px', zIndex: '3' });
+    laisserLaPlace(places, new Set(), null, { centre: (x, y) => [x * 60, y * 30] }, 2, 1, () => () => 0, (_, f) => f());
+    expect(images).toContainEqual([{ left: '100px', top: '50px' }, { left: '160px', top: '50px' }]);
+    expect(images).toContainEqual([{ zIndex: '7' }, { zIndex: '7' }]);
+  });
+});

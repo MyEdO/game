@@ -6,7 +6,7 @@
  *   Dégâts, Enc… du trapping, un `uid`, une `qty`)
  *   `ammoUid` : l'uid de la munition choisie            `selectedAmmo: { id }`
  *
- * `hydratePoste` (`src/engine/items.ts`) matérialise au spawn. MDG 12 l.410-424
+ * `hydratePoste` (`src/engine/items/`) matérialise au spawn. MDG 12 l.410-424
  *
  * Entrées : chaque projet livré `<x>-projet.json` sous `projets/` (`cheminsDesProjetsLivres`), et `src/data/trappings.json`.
  *

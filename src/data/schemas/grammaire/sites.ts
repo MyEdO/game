@@ -12,7 +12,8 @@ import {
   nommerChamps,
 } from './meta';
 import { META_PROSE, proseAdressable, type ContexteProse } from './prose';
-import { affinerAvecCatalogues, ref, refs } from './ref';
+import { ref, refs } from './ref';
+import { affinerAvecCatalogues } from './raffinement';
 import { LIEUX_DE_LA_CARTE } from './route';
 import { formuleSansActeurSchema } from './valeurs/formules';
 import { maisonSchema } from './valeurs/source';

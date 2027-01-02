@@ -4,6 +4,7 @@
  * sommeil d'une rune (`QualityInstance.rune`), lu sur les objets runiques voisins (`jugerLesRunesVoisines`). Les lecteurs qui agissent passent par `resolveQualities`, `sansMagieEndormie` et `passifsDeLaFiche`
  * (`engine/qualities/dispatch.ts`). ADE II 21 l.159-172, l.287-295 ; DPG 33 l.35-43
  */
+import { buildActorView } from './actorView';
 import type { Combatant, ItemInstance, QualityInstance, SommeilDeRune } from './types';
 import type { EntreeDuJournal } from './journal';
 import { refKey } from './careerSlots';
@@ -12,11 +13,11 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dawnMinute, dayIndex, daysPerYear, MINUTES_PER_DAY } from './clock';
+import { evalCondition, type MagieEnLecture } from './conditionsDuFlux';
 import type { DiceSpec } from './dice';
 import { parOrdreDeForge } from './fabriqueDId';
-import { evalCondition, type Condition, type MagieEnLecture } from './flowCore';
-import { buildActorView } from './actorView';
-import { castBlockedBy, priestCult } from './magic';
+import { type Condition } from './flowCore';
+import { castBlockedBy, priestCult } from './canauxDeMagie';
 import { qualitesDeLObjet, sourceDeSaQualite } from './qualities/dispatch';
 import { memeSource, sommeilDesObjetsMagiques } from './suspension';
 import { itemLabel } from './items/don';

@@ -8,16 +8,17 @@ import type { SujetContextualise } from '../../engine/skills';
 import { estJete } from '../../engine/tests';
 import type { Combatant, Difficulty } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
-import { jetDeLOpposition } from '../cascade';
 import type { Get } from '../flowTypes';
 import { designeGaranti } from '../ligneDeJet';
 import type { OpposedFreeze } from '../pendings/gels';
-import { monoStep, type BandLigne, type MonoSpec } from '../rollSeam';
+import { monoStep, type MonoSpec } from '../rollSeam';
 import { tenuParUnHumain } from '../sieges';
 import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { PartDeTable } from '../tablesPosees';
 import { etapeDeLAdversaire, rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
+import { jetDeLOpposition } from '../jetDeLEtape';
+import type { BandLigne } from '../jetMonte';
 
 /** Ce que `adversaire` oppose : son Test, sa Difficulté, sa ligne, et ce que la Taille impose au Test opposé de Force. */
 interface Opposition extends Pick<OpposedFreeze, 'selonLaTaille'> {

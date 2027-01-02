@@ -4,14 +4,14 @@ import { EN_MEMOIRE, REPARTIR, type Seance, aLaSemaine, auJourLeJour, etat } fro
 import { type EcranDeLaCarte, ouvrirLEcranDeLaCarte } from '../ecranDeLaCarte';
 import { groupeALaTable } from '../../../src/hote/joueurDeCampagne';
 import { t } from '../../../src/i18n';
-import { quandDuMonde } from '../../../src/hote/projection';
+import { quandDuMonde } from '../../../src/hote/formesDeLaProjection';
 import { bandeEnScene, bourseDeLaBande, enScene, jourDeRoute } from '../../../src/hote/enScene';
 import { dessinDeLIcone } from '../../../src/hote/icones';
 import { aLaSuite } from '../../kit/elementsDeScene';
 import type { GesteEnRond } from '../../kit/kit';
 import type { OutilDeScene } from '../../kit/piecesDeScene';
 import { carteEnScene } from '../../../src/hote/carteEnScene';
-import { campEnScene, citeEnScene } from '../../../src/hote/citeEnScene';
+import { citeEnScene } from '../../../src/hote/citeEnScene';
 import { alleger, auPied } from './compagnie';
 import { COMMANDES } from '../../kit/commandes';
 import { barreDuProjet } from './barre';
@@ -82,7 +82,7 @@ export const rendreLaCite = (seance: Seance, s: ReturnType<typeof etat>, monde: 
     cite: lue ? { ...cite, revenir: null, choisi: { ...cite.choisi, gestes: [] } } : cite, fil: { ambition, but }, semaine: cite.semaine, bourse: bourseDeLaBande(s), equipe: auPied(bandeEnScene(s)),
     pied: seance.lecture ? [{ ...COMMANDES.menu, icone: 'interface/sortir', nom: seance.sortie.libelle, attrs: 'data-observer' }] : seance.calculDu ? [] : [
       { ...COMMANDES.carte, icone: 'interface/revenir', nom: cite.revenir ? 'Fermer' : seance.motDuRetour, attrs: 'data-geste="scene"' },
-      ...(cite.revenir ? [] : [{ ...COMMANDES.interlude, ...(campEnScene(s) ? {} : { nom: t('ecran.voyage.rester') }), attrs: 'data-interlude' }]),
+      ...(cite.revenir ? [] : [{ ...COMMANDES.interlude, nom: t('ecran.voyage.rester'), attrs: 'data-interlude' }]),
       ...barreDuProjet([], [
         ['journal', { ...COMMANDES.journal, attrs: 'data-ouvrir="carnet"' }],
         ['compagnie', { ...COMMANDES.compagnie, ...seance.commandes.compagnie, attrs: 'data-ouvrir="compagnie"' }],

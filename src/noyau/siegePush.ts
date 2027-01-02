@@ -3,7 +3,7 @@ import type { Combatant, ShipPoste, Weapon } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeSiege } from '../data/schemas/catalogue/objets';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { mannedPosteWeapon } from '../engine/items/postes';
 import { warMachineCrewRequired, warMachineCrewPenalty } from '../engine/warMachineCrew';
 import { exposedCrew } from '../engine/shipCritical';

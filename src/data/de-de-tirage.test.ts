@@ -14,9 +14,10 @@ import { deDeTirageDe } from './schemas/rangees';
 import type { DiceSpec } from '../engine/dice';
 import { estObjet } from '../lib/objet.mjs';
 import type { Season } from '../engine/saisons';
-import { massBattleHazardsDie, starSubDie, weather } from './index';
+import { weather } from './index';
 import type * as obsessions from './schemas/defs/personnages/obsessions';
 import type * as miscast from './schemas/defs/magie/miscast';
+import { deDeLaTableTiree } from '../engine/tables';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
@@ -51,10 +52,10 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'cargaisons-mer-ete': { die: { n: 1, sides: 100 }, ref: 'MDG 81 l.96, l.98' },
   'cargaisons-mer-automne': { die: { n: 1, sides: 100 }, ref: 'MDG 81 l.96, l.98' },
   'cargaisons-mer-hiver': { die: { n: 1, sides: 100 }, ref: 'MDG 81 l.96, l.98' },
-  'cargaisons-terre-printemps': { die: { n: 1, sides: 100 }, ref: 'MSRC 40 l.67, l.73' },
-  'cargaisons-terre-ete': { die: { n: 1, sides: 100 }, ref: 'MSRC 40 l.67, l.74' },
-  'cargaisons-terre-automne': { die: { n: 1, sides: 100 }, ref: 'MSRC 40 l.67, l.75' },
-  'cargaisons-terre-hiver': { die: { n: 1, sides: 100 }, ref: 'MSRC 40 l.67, l.76' },
+  'cargaisons-terre-printemps': { die: { n: 1, sides: 100 }, ref: 'MSRC 40 l.65, l.71' },
+  'cargaisons-terre-ete': { die: { n: 1, sides: 100 }, ref: 'MSRC 40 l.65, l.72' },
+  'cargaisons-terre-automne': { die: { n: 1, sides: 100 }, ref: 'MSRC 40 l.65, l.73' },
+  'cargaisons-terre-hiver': { die: { n: 1, sides: 100 }, ref: 'MSRC 40 l.65, l.74' },
   humain: { die: { n: 1, sides: 100 }, ref: 'LDB 05 l.210' },
   halfling: { die: { n: 1, sides: 100 }, ref: 'LDB 05 l.210' },
   nain: { die: { n: 1, sides: 100 }, ref: 'LDB 05 l.210' },
@@ -166,8 +167,8 @@ const TABLES_NICHEES_LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'arcane-phenomena.json › tables.vdm-flux-magique': { die: { n: 1, sides: 10 }, ref: 'VDM 85 l.86' },
   'contrebande.json › generateur': { die: { n: 1, sides: 100 }, ref: 'Salzenmund 71 l.73' },
   'contrebande.json › rumeurs': { die: { n: 1, sides: 10 }, ref: 'Salzenmund 71 l.102' },
-  'land-cargo.json › rumeurs': { die: { n: 1, sides: 100 }, ref: 'MSRC 40 l.275' },
-  'land-cargo.json › qualiteDuVin': { die: { n: 1, sides: 10 }, ref: 'MSRC 40 l.95' },
+  'land-cargo.json › rumeurs': { die: { n: 1, sides: 100 }, ref: 'MSRC 40 l.273' },
+  'land-cargo.json › qualiteDuVin': { die: { n: 1, sides: 10 }, ref: 'MSRC 40 l.93' },
   'mass-battle.json › hazards': { die: { n: 1, sides: 10 }, ref: 'ADE II 29 l.202' },
   'river-navigation.json › windDirections': { die: { n: 1, sides: 10 }, ref: 'MSRC 28 l.9' },
   'river-navigation.json › windForces': { die: { n: 1, sides: 10 }, ref: 'MSRC 28 l.11' },
@@ -235,8 +236,8 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
 
   it('les tables à dé hors fabrique portent le dé imprimé par le livre, tel que leur lecteur le tire', () => {
     expect(collectionDuCatalogue('critiquesDeCoque', catalogueDuProcessus()).flatMap((d) => (d.die ? [d.die] : [])), 'critiques-de-coque (MDG 70 l.41 ; MDG 56 l.129 ; MSRC 39 l.252 ; EW 17 l.9)').toEqual([...Array(5).fill({ n: 1, sides: 10 }), ...Array(3).fill({ n: 1, sides: 100 })]);
-    expect(starSubDie(), 'stars.json › sub (ADE II 18 l.36)').toEqual({ n: 1, sides: 10 });
-    expect(massBattleHazardsDie(), 'mass-battle.json › hazards (ADE II 29 l.202)').toEqual({ n: 1, sides: 10 });
+    expect(deDeLaTableTiree(catalogueDuProcessus()['stars.json'].sub), 'stars.json › sub (ADE II 18 l.36)').toEqual({ n: 1, sides: 10 });
+    expect(deDeLaTableTiree(catalogueDuProcessus()['mass-battle.json'].hazards), 'mass-battle.json › hazards (ADE II 29 l.202)').toEqual({ n: 1, sides: 10 });
     expect(deDuTableauDeCouleur('yeux', catalogueDeTest(BIBLIOTHEQUE)), 'eyes.json › tirage (LDB 06 l.428)').toEqual({ n: 2, sides: 10 });
     expect(deDuTableauDeCouleur('cheveux', catalogueDeTest(BIBLIOTHEQUE)), 'hairs.json › tirage (LDB 06 l.442)').toEqual({ n: 2, sides: 10 });
   });

@@ -5,10 +5,11 @@ import { LIVRE_DES_EMPREINTES } from './sceneRulesCatalogue.testkit';
 import { occupied } from './combatGeometry';
 import { displaceSmaller } from '../combatPlacement';
 import { occupiesTile, footprintN } from './footprint';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Scene } from './scene';
 import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';
+import { combattantDeTest, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
 const CAT = catalogueDeTest(LIVRE_DES_EMPREINTES);
 // Les lecteurs du flux de combat consultent le catalogue tenu par la partie.
@@ -20,7 +21,7 @@ const flatScene = (w: number, h: number): Scene =>
 // occupied() = tuiles bloquant le déplacement d'un mover : empreinte (LDB 15 l.12) de chaque autre
 // combattant, SAUF ceux de Taille strictement inférieure (« dégagés du chemin », LDB 85 l.374).
 const mk = (id: string, x: number, y: number, size?: SizeCategory): Combatant =>
-  ({ id, name: id, pos: { x, y }, size, wounds: { current: 10, max: 10 }, conditions: [] }) as unknown as Combatant;
+  combattantDeTest({ id, label: id, pos: { x, y }, size, wounds: blessuresDeBase(10), conditions: [] });
 const battle = (cs: Combatant[]): BattleState => ({ combatants: cs, order: [], turn: 0 }) as unknown as BattleState;
 
 describe('occupied — empreinte + relativité de Taille au déplacement', () => {

@@ -6,7 +6,6 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { hasTalent } from '../engine/magic';
 import { TIME_COST } from '../engine/timeCost';
 import type { Combatant } from '../engine/types';
 import { withBourseMoney } from '../engine/bourse';
@@ -15,6 +14,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { interludeAuLieu, pratiquer } from './interlude.testkit';
 import type { CascadeStep } from './pendings/cascade';
+import { hasTalent } from '../engine/canauxDeMagie';
 
 const cat = catalogueDuProcessus();
 const LIQUEUR = 'liqueur-de-reve';

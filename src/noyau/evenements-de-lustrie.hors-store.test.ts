@@ -23,20 +23,21 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { avecLaPosition } from './compagnies';
-import { emptyScene } from './monde/scene';
 import { runFlow } from './effets/effets';
 import { avanceEtapeCascade, draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
 import { refusDeBatir } from './developpement';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { type Condition } from '../engine/flowCore';
 import { tenantDe } from '../engine/factions';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { estVivante } from '../engine/possession';
 import { conditionCtxDe, creditBourse } from './bourseFlow';
+import { verserEnBourse, SOURCE_DE_TEST } from './bourse.testkit';
 import type { FavorLevel } from '../engine/favor';
 import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
 import { devisDeCloture } from './verdictsDInterlude/cloture';
@@ -56,6 +57,7 @@ import type { Combatant } from '../engine/types';
 import type { MapPlace, PlaceService, WorldMap } from './worldMap';
 import type { IdDeRegion } from '../lib/idDeLieu';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const source = { book: 'lustria', page: 213 };
 const CROISSANCE = 'colonie-de-fixture';
@@ -275,7 +277,7 @@ describe('la ruine annoncée (Lustria 87 l.15)', () => {
       compagnies: [...s.compagnies, { id: 'bande', label: 'La bande', reserve: [], position: { lieu: ICI } }],
       worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === ICI ? { ...p, presences: [] } : p)) },
     }));
-    jouer(banc, auGroupe({ op: 'annoncerLaRuine' }));
+    jouer(banc, auGroupe({ op: 'peserSurLeLieu', etatDuLieu: 'ruinesAnnoncees' }));
     const annoncee = banc.getState().ruinesAnnoncees;
     banc.setState((s) => avecLaPosition(s, { lieu: AILLEURS }));
     ouvrir(banc);
@@ -291,7 +293,7 @@ describe('la ruine annoncée (Lustria 87 l.15)', () => {
       worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => ({ ...p, effectif, scenesSelonSesHabitants: { peuple: p.scene, desert: { id: 'la-friche' } } })) }, tenants: { [ICI]: { compagnie: { id: s.compagnieDuGroupe } } },
       fretDesLieux: { [ICI]: [], [AILLEURS]: [] }, postesDesLieux: { [ICI]: { chefs: {} }, [AILLEURS]: { chefs: {} } },
     }));
-    jouer(banc, auGroupe({ op: 'annoncerLaRuine' }));
+    jouer(banc, auGroupe({ op: 'peserSurLeLieu', etatDuLieu: 'ruinesAnnoncees' }));
     banc.setState((s) => avecLaPosition(s, { lieu: AILLEURS }));
     const avant = tenantDe(banc.getState(), { lieu: ICI });
     ouvrir(banc);
@@ -305,7 +307,7 @@ describe('la ruine annoncée (Lustria 87 l.15)', () => {
     const banc = monter({ services: etablissements(FERME, 1) });
     const annoncee = (lieu?: string) => evalCondition({ kind: 'ruineAnnoncee', ...(lieu ? { lieu: { lieu: { id: lieu } } } : {}) } as Condition, conditionCtxDe(banc.getState()));
     const avant = annoncee(ICI);
-    jouer(banc, auGroupe({ op: 'annoncerLaRuine' }));
+    jouer(banc, auGroupe({ op: 'peserSurLeLieu', etatDuLieu: 'ruinesAnnoncees' }));
     expect([avant, annoncee(), annoncee(ICI), annoncee(AILLEURS)]).toEqual([false, true, true, false]);
   });
 
@@ -314,7 +316,7 @@ describe('la ruine annoncée (Lustria 87 l.15)', () => {
     const groupe = banc.getState().compagnieDuGroupe;
     const rentre = combattantDeTest({ id: 'detache', label: 'Détaché', camp: 'groupe' });
     banc.setState((s) => ({ compagnies: [...s.compagnies, { id: 'bande', label: 'La bande', reserve: [{ heros: { ...rentre, gages: { payeeJusqua: 0, detacheDe: groupe } }, lieu: null }], position: { lieu: ICI } }] }));
-    jouer(banc, auGroupe({ op: 'annoncerLaRuine' }));
+    jouer(banc, auGroupe({ op: 'peserSurLeLieu', etatDuLieu: 'ruinesAnnoncees' }));
     banc.setState((s) => avecLaPosition(s, { lieu: AILLEURS }));
     ouvrir(banc);
     const reserveDe = (id: string) => banc.getState().compagnies.find((c) => c.id === id)!.reserve;
@@ -323,7 +325,7 @@ describe('la ruine annoncée (Lustria 87 l.15)', () => {
 
   it('l’Effet de scène `leverLaRuine` la lève', () => {
     const banc = monter({ services: etablissements(FERME, 1) });
-    jouer(banc, auGroupe({ op: 'annoncerLaRuine' }));
+    jouer(banc, auGroupe({ op: 'peserSurLeLieu', etatDuLieu: 'ruinesAnnoncees' }));
     jouer(banc, { kind: 'effet', effet: { type: 'leverLaRuine', lieu: { id: ICI } } } as Flow);
     ouvrir(banc);
     expect([banc.getState().ruinesAnnoncees, restantes(banc).length]).toEqual([{}, 1]);
@@ -338,7 +340,7 @@ describe('le blocus (Lustria 87 l.75)', () => {
     const banc = monter({ services: etablissements(PORT, 1) });
     banc.setState((s) => ({ worldMap: { ...s.worldMap!, routes: [ROUTE] } }));
     const avant = [refusDeDepart(banc.getState(), 'mer', 'mer'), refusDeLOffreDuService(banc.getState(), portDe(banc).id, 'exporter')];
-    jouer(banc, auGroupe({ op: 'bloquerLePort' }));
+    jouer(banc, auGroupe({ op: 'peserSurLeLieu', etatDuLieu: 'blocus' }));
     const pendant = [refusDeDepart(banc.getState(), 'mer', 'mer'), refusDeLOffreDuService(banc.getState(), portDe(banc).id, 'exporter')];
     draineCascade(ouvrir(banc).getState, 50, poser());
     expect([avant[1], pendant, banc.getState().blocus]).toEqual([null, [{ motif: 'portBloque' }, { motif: 'accesReserve', texte: REFUS_DU_BLOCUS }], {}]);
@@ -347,7 +349,7 @@ describe('le blocus (Lustria 87 l.75)', () => {
 
   it('l’Effet de scène `leverLeBlocus` le lève', () => {
     const banc = monter();
-    jouer(banc, auGroupe({ op: 'bloquerLePort' }));
+    jouer(banc, auGroupe({ op: 'peserSurLeLieu', etatDuLieu: 'blocus' }));
     jouer(banc, { kind: 'effet', effet: { type: 'leverLeBlocus', lieu: { id: ICI } } } as Flow);
     expect(banc.getState().blocus).toEqual({});
   });
@@ -415,7 +417,7 @@ describe('la porte de sauvegarde (Lustria 87 l.7, l.15, l.75, l.91)', () => {
   it('sauve les états neufs et l’événement tiré ; refuse un état faux ou un jet hors du dé', () => {
     const banc = ouvrir(monter());
     draineCascade(banc.getState, 50, poser(60));
-    for (const op of [{ op: 'annoncerLaRuine' }, { op: 'bloquerLePort' }, { op: 'jungleQuiAvance', deforestations: 3 }]) jouer(banc, auGroupe(op));
+    for (const op of [{ op: 'peserSurLeLieu', etatDuLieu: 'ruinesAnnoncees' }, { op: 'peserSurLeLieu', etatDuLieu: 'blocus' }, { op: 'jungleQuiAvance', deforestations: 3 }]) jouer(banc, auGroupe(op));
     type Lue = { data: { ruinesAnnoncees: Record<string, unknown>; blocus: Record<string, unknown>; jungle: Record<string, unknown>; interlude: { perHero: Record<string, { evenement: { tableId: string; roll: number } }> } } };
     const sauvee = () => JSON.parse(sauverLeBanc(banc)) as Lue;
     const lue = (save: Lue) => lireSave(JSON.stringify(save), null, catalogueDu(banc.getState()));
@@ -632,7 +634,7 @@ describe('les Faveurs situées et la dette rappelée (Lustria 87 l.31, l.83)', (
     const extorquer = (...reponses: ('oui' | 'non')[]) => {
       const banc = monter({ services: etablissements(FERME, 1) });
       draineCascade(ouvrir(banc).getState, 50, poser());
-      creditBourse(banc.getState, banc.setState, 'colon', fromBrass(4800));
+      verserEnBourse(banc.getState, banc.setState, 'colon', fromBrass(4800));
       jouer(banc, extorsion);
       draineCascade(banc.getState, 20, undefined, () => reponses.shift());
       return [4800 - toBrass(bourseOf(banc.getState().party[0])), banc.getState().favors.map((f) => [f.niveau, f.sens, f.owedTo, f.lieu]), colonie(banc).services?.length ?? 0];
@@ -671,7 +673,7 @@ describe('une période entre deux aventures tient trois semaines du tour de camp
   /** Le banc d'une colonie, au tour de campagne quand `auTour`. */
   const debut = (auTour: boolean, o: Parameters<typeof monter>[0] = {}): Banc => {
     const banc = monter(o);
-    creditBourse(banc.getState, banc.setState, 'colon', fromBrass(48_000));
+    creditBourse(banc.getState, banc.setState, 'colon', fromBrass(48_000), SOURCE_DE_TEST);
     if (auTour) banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 1) }));
     return banc;
   };
@@ -715,7 +717,7 @@ describe('une période entre deux aventures tient trois semaines du tour de camp
   it('la ruine annoncée ne tombe qu’à la période suivante (Lustria 87 l.15)', () => {
     const banc = debut(true, { services: etablissements(FERME, 1) });
     semaine(banc);
-    jouer(banc, auGroupe({ op: 'annoncerLaRuine' }));
+    jouer(banc, auGroupe({ op: 'peserSurLeLieu', etatDuLieu: 'ruinesAnnoncees' }));
     expect([1, 2, 3].map(() => { semaine(banc); return restantes(banc).length; })).toEqual([1, 1, 0]);
   });
 

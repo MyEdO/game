@@ -7,9 +7,9 @@ import { effectiveChar } from './characteristics';
 import { jusquAuDebutDuProchainTourDe } from './duration';
 import type { GesteOffertPorte } from './gesteOffert';
 import { domainesDuLancement, domainesPratiques } from './grimoire';
-import type { RaisonDuRefus } from './journal';
 import { politiqueDIncantation } from './politiqueDIncantation';
 import type { Combatant } from './types';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 
 export type PetitProdige = EntreeDuDataset<'petitsProdiges'>;
 

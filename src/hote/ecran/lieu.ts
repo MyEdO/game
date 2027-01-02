@@ -1,7 +1,7 @@
 import { testSkillLabel, jourImperial, lieuEnVue, avecLeMontant, argentEnMots, formatMoney, catalogueDu, fromBrass, humanizeRefus } from '../../noyau/index';
 import type { VisiteurEnVue, GesteDuService, Catalogue, AfficheEnVue, PorteParole, Jeu } from '../../noyau/index';
 import { t } from '../../i18n';
-import type { Projection } from '../projection';
+import type { Projection } from '../formesDeLaProjection';
 import { sensDeLaDate } from '../ficheDePnj';
 import { ligne, puce, boutonDeGeste, boutonDuNoyau, entite } from '../elements';
 import type { Element, Entite } from '../elements';
@@ -9,7 +9,7 @@ import { planDeLaCarte, trajetEnEntite, expeditionEnEntite, domaineSurPlace } fr
 import { typeDuChoix } from './interlude';
 
 /** Le titre d'une affiche de recrutement, et son annonce ; dite par des Signes secrets, leur nom, et trois mots au plus.
- *  EDO 09 l.127-141 ; LDB 09 l.500 */
+ *  EDO 09 l.125-139 ; LDB 09 l.500 */
 export const titreDeLAffiche = ({ metier, signes, proposee }: AfficheEnVue): string => (signes !== null && !proposee ? signes : t('ecran.preparatifs.onRecherche', { metier }));
 export const annonceDeLAffiche = ({ metier, vers, parJour, contact, lieu, signes, proposee }: AfficheEnVue): string => {
   if (signes !== null && !proposee) return t('ecran.preparatifs.signe', { metier, lieu });

@@ -9,7 +9,6 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { avecLaPosition } from './compagnies';
-import { etatInitialDuJeu } from './etat';
 import { apaiserLeCourant, entrerDansLeTourbillon } from './voyageEnMer/perils';
 import { buildSeaPlan } from './voyageEnMer/traversee';
 import { finalizePortArrivalTo, startFastVoyage } from './voyageEnMer/journee';
@@ -18,7 +17,6 @@ import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { refusDeLaCibleNommee, refusDuLancer } from './combat/incantation';
-import { emptyScene } from './monde/scene';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { matsDuNavire } from '../engine/coque';
@@ -46,6 +44,8 @@ import { suffocationAuRound } from '../engine/suffocation';
 import { dispellableSpellsOn } from '../engine/dispel';
 import { detourneDe } from '../engine/engagement';
 import { incantationEnCours } from './etapeDIncantation';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
 const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
@@ -189,9 +189,9 @@ describe('le Bourbier vivant', () => {
     return b;
   };
   const enlisee = (b: Banc) => [navalTestTypeDR(lu(b, 'nef'), 'manoeuvre', cat(b)), effectiveMovement(lu(b, 'nef'), cat(b))];
-  const offre = (b: Banc, id = 'marin') => offresDesGestesOfferts(b.getState(), id)[0];
+  const offre = (b: Banc, id = 'marin') => offresDesGestesOfferts(b.getState(), id).find((o) => o.ref.category !== 'regles');
   const couper = (b: Banc, d100: number) => lesDesA(5, d100, () => {
-    const { geste } = offre(b);
+    const { geste } = offre(b)!;
     b.getState().jouerLeGesteOffert(...(geste.args as [string, string]));
     draineCascade(b.getState, 40);
   });
@@ -200,9 +200,9 @@ describe('le Bourbier vivant', () => {
     const b = embourber(creatureId, 5);
     expect([enlisee(b), offre(b, 'mage'), offre(b)?.refus]).toEqual([[libre[0] - 3, libre[1] - 2], undefined, null]);
     couper(b, 1);
-    expect([enlisee(b)[0], offre(b).refus?.motif]).toEqual([libre[0] - 3, 'actionSpent']);
+    expect([enlisee(b)[0], offre(b)?.refus?.motif]).toEqual([libre[0] - 3, 'actionSpent']);
     b.setState((s) => ({ battle: { ...s.battle!, ...etatDeTourNeuf() } }));
-    expect(offre(b).refus?.motif).toBe('gesteOffertJoue');
+    expect(offre(b)?.refus?.motif).toBe('gesteOffertJoue');
     b.setState((s) => ({ battle: { ...s.battle!, ...etatDeTourNeuf(), round: 2 } }));
     couper(b, 1);
     expect([enlisee(b), offre(b)]).toEqual([libre, undefined]);

@@ -3,17 +3,29 @@
 // (`scripts/source/derive-decoupes.mjs`). Les volets « dépôt » lisent les adresses stockées et le VRAI
 // `Source/` par la porte (`violationsDesLivres`) ; les forges et les verdicts lisent une fixture ou le corpus forgé.
 import { describe, it, expect } from 'vitest';
+import { type ChapitreParse, type Fragment, MIN_FRAGMENT } from './decoupe/bloc.ts';
+import { type Unite, aligner, joinNorm, memeTexte, normText, unitesDuTexte } from './decoupe/unites.ts';
 import {
-  type ChapitreParse, type DescRef, type Fragment, type Unite,
-  MIN_FRAGMENT, aligner, cellRefFor, estErreur, fichierDuChapitre, fragmentBlocs, fragmentCellule, findAllRuns, findCells, joinNorm, memeTexte, normText, parseChapitre,
-  resoudreAdresse, tablesOf, unitesDe, unitesDuBloc, unitesDuTexte,
-} from './decoupe.ts';
+  estErreur,
+  fichierDuChapitre,
+  findAllRuns,
+  findCells,
+  fragmentBlocs,
+  fragmentCellule,
+  parseChapitre,
+  resoudreAdresse,
+  unitesDe,
+  unitesDuBloc,
+} from './decoupe/chapitre.ts';
+import { tablesOf } from './decoupe/tables-de-section.ts';
 import { adressesDuDepot } from '../../../../scripts/source/adresses.mjs';
 import type { LecteurDeLivres } from '../../../../scripts/source/lieux.mjs';
 import { CHAPITRE as CHAPITRE_FORGE, LIVRE as LIVRE_FORGE, corpusForge } from './corpusForge.testkit';
 import { violationsDesLivres } from '../../../../scripts/source/porteDuSource.mjs';
 // @ts-expect-error - dérivation ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { PRESENTE_AU_LIVRE, contenueNonProposee, judge, verifier } from '../../../../scripts/source/derive-decoupes.mjs';
+import { cellRefFor } from './decoupe/chapitre';
+import { type DescRef } from './decoupe/bloc';
 
 /** Le corpus forgé : `LIVRE_FORGE`, d'un seul chapitre de texte `CHAPITRE_FORGE`, lu par son lecteur. */
 const FORGE: LecteurDeLivres = corpusForge();

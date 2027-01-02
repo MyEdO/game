@@ -3,7 +3,6 @@ import { dessin, rendre as renduDe, type Configuration, type Piece } from './ren
 import { ErreurDeGeste } from '../../src/hote/partie';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import type { Appel } from '../../src/hote/elements';
-import { quandDuMonde } from '../../src/hote/projection';
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { t } from '../../src/i18n';
 import { COMBAT_EN_PANNEAUX } from './combat';
@@ -12,11 +11,14 @@ import { garderLeFocus } from './primitives';
 import { gestesDAventure, type Catalogue, type Gestes } from './gestesDAventure';
 import { HAUTEURS_DE_VUE, type reglageDeTaille } from './ecranDAventure';
 import { combatOuvert } from '../pions/combatALEcran';
-import { mettreALEchelle, ouvrirLeCombat, type CombatDuProjet, type SourceFigee, type SourceVivante } from '../pions/ecranDeCombat';
+import { ouvrirLeCombat} from '../pions/ecranDeCombat';
 import { ajusterLeFond } from './fondDeGroupe';
 import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE, VIE_DE_LA_PAGE } from '../pions/page';
 import { menuDeLaPage, ouvrirLaPauseDeScene } from '../pions/pauseDeScene';
 import { SIGNALER } from '../pions/signalement';
+import { quandDuMonde } from '../../src/hote/formesDeLaProjection';
+import { mettreALEchelle } from '../pions/cadreDuCombat';
+import type { CombatDuProjet, SourceFigee, SourceVivante } from '../pions/figurinesDuCombat';
 
 export { apresLaPeinture } from '../pions/page';
 

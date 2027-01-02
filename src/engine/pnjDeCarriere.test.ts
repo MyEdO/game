@@ -36,6 +36,7 @@ import { itemFromTrappingById } from './items/gabarit';
 import { unitesDeLObjet } from './items/inventaire';
 import { wornArmourPoints } from './items/armure';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
+import { poserLInventaire } from './items/pose';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const findCreatureById = (id: string) => entreeDe('creatures', id, cat);
@@ -102,14 +103,11 @@ describe('au moins un Talent par Niveau atteint (EDO 79 l.15)', () => {
 
 describe('ce qu’un Talent ajoute aux carrières est de carrière dès le Niveau où il est pris (LDB 10 l.70, l.465, l.741, l.887 ; arbitrage du 2026-11-08, #773)', () => {
   const voyageur = (carrieres: ParcoursDeCarriere['carrieres']) => porte({ carrieres, talentsDeCarriere: { flagellant: [{ id: 'voyageur-aguerri' }] } });
-  const regions = (entreeDe('skills', 'savoir', cat)?.specs?.find((x) => x.id === 'region')?.cas ?? []).filter((id) => id !== 'empire');
-  /** Les Augmentations du Savoir de région que son Talent a donné à `c`, hors du Savoir (Empire) du Flagellant. */
-  const region = (c: Parameters<typeof avances>[0]) => regions.map((spec) => avances(c, 'savoir', spec)).find((n) => n !== undefined);
-  it('Voyageur aguerri pris au Niveau 3 du Flagellant : le Savoir d’une région reçoit +5 aux Niveaux 3 et 4, puis à chaque Niveau des carrières suivantes', () => {
-    expect(region(voyageur({ flagellant: 3 }))).toBe(5);
-    expect(region(voyageur({ flagellant: 4 }))).toBe(10);
-    expect(region(voyageur({ flagellant: 4, soldat: 2 }))).toBe(20);
-    expect(region(porte({ carrieres: { flagellant: 2, soldat: 2 } }))).toBeUndefined();
+  it('Voyageur aguerri pris au Niveau 3 du Flagellant : Savoir (Région), dont le lieu donnera la région, reçoit +5 aux Niveaux 3 et 4, puis à chaque Niveau des carrières suivantes', () => {
+    expect(avances(voyageur({ flagellant: 3 }), 'savoir')).toBe(5);
+    expect(avances(voyageur({ flagellant: 4 }), 'savoir')).toBe(10);
+    expect(avances(voyageur({ flagellant: 4, soldat: 2 }), 'savoir')).toBe(20);
+    expect(avances(porte({ carrieres: { flagellant: 2, soldat: 2 } }), 'savoir')).toBeUndefined();
   });
   it('un Talent tenu avant le parcours ajoute dès le Niveau 1 ; une Compétence « au choix » ajoutée reçoit une spécialisation', () => {
     const tenu = (talentId: string) => {
@@ -117,7 +115,7 @@ describe('ce qu’un Talent ajoute aux carrières est de carrière dès le Nivea
       porterAuParcours(c, { carrieres: { medecin: 2 } }, sourceDeLaGraine, cat);
       return c;
     };
-    expect(region(tenu('voyageur-aguerri'))).toBe(10);
+    expect(avances(tenu('voyageur-aguerri'), 'savoir')).toBe(10);
     expect(tenu('artiste').skills.filter((s) => s.id === 'art').map((s) => [typeof s.spec, s.advances])).toEqual([['string', 10]]);
   });
   const flagellant: ParcoursDeCarriere = { carrieres: { flagellant: 2, soldat: 2 }, talentsDeCarriere: { flagellant: [{ id: 'lire-ecrire' }, { id: 'flagellant' }], soldat: [{ id: 'frenesie' }] } };
@@ -320,7 +318,7 @@ describe('porterAuParcours — les dotations s\'ajoutent à ce que le porteur ti
   it('l\'objet tenu avant le parcours reste, et sa panoplie ne pointe aucun uid absent', () => {
     const c = combattantDeTest({ id: 'pnj' });
     const dague = itemFromTrappingById('dague', idsDeTest, undefined, undefined, cat)!;
-    c.items = [dague];
+    poserLInventaire(c, [dague]);
     c.loadouts = [{ id: 'lo-0', main: dague.uid }];
     porterAuParcours(c, { carrieres: { repurgateur: 2 } }, sourceDeLaGraine, cat);
     const uids = new Set(c.items!.map((i) => i.uid));

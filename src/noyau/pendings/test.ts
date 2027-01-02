@@ -9,15 +9,16 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import type { OpposedFreeze } from './gels';
 import type { IdDeCompagnie } from '../designations';
 import type { EscaladeEnAttente } from '../monde/climbMove';
-import type { ModeDeMarche } from '../merchantFlow';
+import type { ModeDeMarche } from '../etalDuMarchand';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { OpsCtxGele } from '../../engine/ops/contexte';
 import type { CibleMesuree } from '../../engine/tests';
-import type { ModLine, RollBreakdown } from '../../engine/combat';
+import type { ModLine } from '../../engine/combat';
 import type { PlayerText } from '../../i18n/playerText';
 import type { AidantPossible, SupportDetail, TestDesigne } from '../../engine/skills';
 import type { AidantDuTestEtendu } from './testEtendu';
 import type { PorteurDuFlow } from './dialogue';
+import type { RollBreakdown } from '../../engine/modeDeCombat';
 
 /** La ligne d'un candidat à un cran de Soutien (`cranDuSoutien`) : sa valeur soutenue, sa ligne montée, et le Soutien
  *  qui l'a montée. #6561 */
@@ -42,7 +43,7 @@ type FicheDuCandidat = {
   teste?: TestDesigne;
 };
 
-/** Un membre qui peut jeter un Test de groupe, tel que la porte (`rollSeam.candidatsDuTest`) l'a précalculé : sa chance
+/** Un membre qui peut jeter un Test de groupe, tel que la porte (`jetDeGroupe.candidatsDuTest`) l'a précalculé : sa chance
  *  et sa valeur seule, ses aidants éligibles, sa ligne à chaque cran de Soutien et, au Test étendu, celle de chaque aidant
  *  qui jette avec lui. Les participants que les joueurs retiennent (réglage `participants`) en composent le jet sans
  *  recalcul (`composerLeJet`). LDB 12 l.187-200 ; CRB 076 l.115 ; #6561 */
@@ -90,7 +91,7 @@ export type GardeDeTest = Pick<TestDAgir, 'test'> & { porteur: string; label: st
 export type ReactionDeBouclier = 'degats' | 'repousser';
 
 /** Ce que le Marchandage négocie : les prix d'un marchand (achat ou vente, LDB 59 l.43), ou un billet de passage
- *  (EDO 09 l.67), avec le titre de son étape (`ouvrirMarchandage`), où son application fige l'issue ; `compagnie` : celle qui prend le billet, `vendeur` : le preset de qui le vend. */
+ *  (EDO 09 l.65), avec le titre de son étape (`ouvrirMarchandage`), où son application fige l'issue ; `compagnie` : celle qui prend le billet, `vendeur` : le preset de qui le vend. */
 export type ContrepartieDeMarchandage = { titre: PlayerText } & (
   | { kind: 'marchand'; mode: ModeDeMarche }
   | { kind: 'billet'; compagnie: IdDeCompagnie; routeId: string; vehicule: string; depuis: string; vendeur?: string }

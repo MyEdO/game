@@ -8,15 +8,16 @@ import { detailDuFacteur, faitDuDeplacement } from '../engine/faitsDeJauge';
 import { etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue, tomberAuRecalcul, type Jauge, type RecalculDeJauge } from '../engine/jauges';
 import type { UpkeepDeferTest } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { ouvrirAuSlotLibre, pushStep } from './cascade';
+import { ouvrirAuSlotLibre } from './piloteDeCascade';
+import { pushStep } from './cascade';
 import { touchActors } from './combatOrParty';
 import type { Get, Set } from './flowTypes';
 import { direLHumeur, ecrireLaJauge } from './humeurDesLieux';
 import { navireVise } from './navireOps';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
-import { type CascadeStepMeta } from './pendings/etape';
-import { dieStep, stepPrecision } from './rollSeam';
-import { noterAuConseil } from './shipCrew';
+import { dieStep } from './etapesSansTest';
+import { stepPrecision } from './libellesDeJet';
+import { noterAuConseil } from './conseilDeBord';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -32,10 +33,10 @@ export const desDuRecalcul = ({ jauge, dus, acquis, etat }: Pick<RecalculDeJauge
 }));
 
 /** L'étape du dé `de` d'un recalcul, tenue par la fiche ou le lieu `porteurId`, ou par le monde (`WORLD_STEP_OWNER`). */
-export const etapeDuRecalcul = (id: string, porteurId: string, { label, de, meta }: Pick<DeDuRecalcul, 'label' | 'de' | 'meta'>, day?: number): BuiltCascadeStep | undefined =>
+export const etapeDuRecalcul = (id: string, porteurId: string, { label, de, meta }: Pick<DeDuRecalcul, 'label' | 'de'> & { meta?: CascadeStep['meta'] }, day?: number): BuiltCascadeStep | undefined =>
   dieStep({
     id, kind: 'echeance-de-jauge', ...(porteurId === WORLD_STEP_OWNER ? { worldOwner: true } : { actorId: porteurId }), icon: 'navigation/des',
-    label: dataLabel(label), spec: de.spec, meta: { ...meta, ...(day === undefined ? {} : { day }) } as CascadeStepMeta,
+    label: dataLabel(label), spec: de.spec, meta: { ...meta, ...(day === undefined ? {} : { day }) },
   });
 
 /** Ouvre au monde, dans leur propre séquence, les `des` d'un recalcul du navire de campagne. MDG 74 l.13 */

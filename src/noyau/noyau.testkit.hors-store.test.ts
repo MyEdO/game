@@ -6,11 +6,11 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { ENTREES_DU_BANC } from './banc.testkit';
 import { applierDe } from './cascade';
-import { etatInitialDuJeu } from './etat';
 import { avecLesTables } from './noyau.testkit';
 import { ouvrirLeProprietaire, type ProprietaireDuJeu } from './proprietaireDuJeu';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tablesPosees } from './tablesPosees';
+import { etatInitialDuJeu } from './etatInitial';
 
 const SONDE = 'sonde-noyau-testkit';
 

@@ -1,7 +1,7 @@
 /** MDG 58 l.5-25 */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Weapon, QualityInstance } from './types';
+import type { Weapon } from './types';
 import { crewedTeamIndice, crewedTeamRedoublePenalty, reloadDRTarget } from './qualities/dispatch';
 
 /** Dégradation d'une Arme d'équipe en sous-effectif (cumulatif). */
@@ -29,10 +29,10 @@ export function crewedFireWeapon(weapon: Weapon, present: number, cat: Catalogue
   const has = (id: string) => weapon.qualities.some((q) => q.id === id);
   const added = pen.addFlaws.filter((f) => !has(f)).map((id) => ({ id }));
   const redoubled = pen.addFlaws.filter(has).length;
-  const qualities: QualityInstance[] = [...weapon.qualities.filter((q) => q.id !== 'arme-d-equipe'), ...added];
   return {
     ...weapon,
-    qualities,
+    qualities: [...weapon.qualities, ...added],
+    removedQualities: [...(weapon.removedQualities ?? []), 'arme-d-equipe'],
     servieEnEquipe: true,
     reload: (weapon.reload ?? 0) * pen.reloadFactor,
     ...(redoubled ? { crewedTohitPenalty: (weapon.crewedTohitPenalty ?? 0) + crewedTeamRedoublePenalty(weapon, cat)! * redoubled } : null),

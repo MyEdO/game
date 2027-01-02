@@ -14,7 +14,7 @@
  */
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Jeu } from './etat';
-import { idDeLEtapeEnValidation } from './cascade';
+import { idDeLEtapeEnValidation } from './sequenceOuverte';
 
 /**
  * Le jet qui ÉMET la ligne porte-t-il la provenance « dé fixé » ? (#973)

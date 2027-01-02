@@ -10,10 +10,10 @@ import { garanti } from '../lib/garanti';
 import type { ZonesDeLEcran } from './ecran/zones';
 import { entite, ligne, portraitDe, type Bouton, type Element, type Entite } from './elements';
 import { gagesEnMots } from './enScene';
-import { ficheEnBref } from './fiche';
+import { ficheEnBref } from './pagesDeLaFiche';
 import type { comptesDeLaFondation, ZonesDeLaFondation } from './fondation';
 import { individuDeLEspece } from './herosPrets';
-import { combattantDeLEcran } from './projection';
+import { combattantDeLEcran } from './figurinesEnVue';
 
 type Etat = Parameters<typeof candidatsOfferts>[0] & Parameters<typeof combattantDeLEcran>[0] & Parameters<typeof gagesDuGroupe>[0] & Parameters<typeof bourseDeLaCompagnie>[0];
 type Zones = Pick<ZonesDeLEcran, 'groupe.titre' | 'groupe.heros' | 'groupe.pretires' | 'groupe.roster' | 'groupe.candidats'>;
@@ -52,7 +52,7 @@ export function voyageursEnScene(etat: Etat, z: Zones, lieu: string, garde: (id:
       'fondation.recrues': [...z['groupe.roster'], ...z['groupe.pretires'], ...z['groupe.candidats']].filter((e) => !membres.has(heros(e))).map(offert),
     },
     comptes: {
-      argent, gages: gagesEnMots(gagesDuGroupe(etat), argent),
+      argent, gages: gagesEnMots(gagesDuGroupe(etat), argent), lieutenants: null,
       effectif: places?.type === 'jauge' ? { membres: places.courant, max: places.max } : null,
     },
   };

@@ -11,7 +11,7 @@
 // les payer deux fois. `.claude/agents/codeur.md` le disait déjà — une consigne, pas un verrou : le
 // brief l'a écrasée. D'où ce hook, qui refuse le geste au lieu de le déconseiller.
 //
-// Les gates sont déclarées UNE fois dans le dépôt (`ECRIT_LU` de `scripts/gates/toutes.mjs`, dont
+// Les gates sont déclarées UNE fois dans le dépôt (`ECRIT_LU` de `scripts/gates/ecrit-lu.mjs`, dont
 // les clés sont des noms de scripts npm) et ce hook les LIT : ajouter une gate = une ligne dans
 // `ci.yml` et une dans `ECRIT_LU`, zéro ligne ici (#1750 : « un geste du régime qu'une session doit
 // encore savoir par cœur est un défaut d'outillage »).
@@ -26,10 +26,10 @@ import {
 } from '../guards/lib/appelsRunners.mjs'
 import { EXTENSIONS_DE_SCRIPT } from '../guards/lib/dialecte.mjs'
 import { lireArguments } from '../test/argumentsPerimetre.mjs'
-import {
-  CHANGEMENTS_DE_REPERTOIRE, REFUS_SATURE, basenameExecutable, jetonNu, nouveauBudget, passeParLeLanceurLocal, pipelinesDeJetons, sansRedirections,
-} from '../guards/lib/commandeShell.mjs'
-import { ECRIT_LU } from '../gates/toutes.mjs'
+import { CHANGEMENTS_DE_REPERTOIRE } from '../guards/lib/cibleDeCommande.mjs'
+import { REFUS_SATURE, nouveauBudget, pipelinesDeJetons, sansRedirections } from '../guards/lib/commandeShell.mjs'
+import { basenameExecutable, jetonNu, passeParLeLanceurLocal } from '../guards/lib/enrobeursDeCommande.mjs'
+import { ECRIT_LU } from '../gates/ecrit-lu.mjs'
 import { fileURLToPath } from 'node:url'
 import { join, resolve, isAbsolute } from 'node:path'
 import { canoniser } from '../docs/lib/chemin-mesure.mjs'

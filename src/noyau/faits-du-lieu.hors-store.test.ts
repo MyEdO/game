@@ -1,6 +1,6 @@
 /**
  * Les Conditions du lieu dans un sort, et les passifs que le lieu tient ou retire (op `tantQue`, Trait prêté).
- * LRCC 23 l.429 ; LDB 48 l.593-601 ; VDM 97 l.101-105 ; LDB 48 l.776-783
+ * LRCC 23 l.427 ; LDB 48 l.593-601 ; VDM 97 l.101-105 ; LDB 48 l.776-783
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -8,11 +8,11 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { conditionSchema } from '../data/schemas/grammaire/mecanique/conditions';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { effectiveChar } from '../engine/characteristics';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { type Condition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { applyOps } from '../engine/ops';
@@ -27,17 +27,19 @@ import { avecLaPosition } from './compagnies';
 import type { EtatDeJeu } from './etat';
 import { faitsDuLieu } from './faitsDuLieu';
 import { actorIn } from './monde/combatants';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { carteEcrite } from './worldMap';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { evalCondition } from '../engine/conditionsDuFlux';
 
 const SORT = 'sort-du-lieu-de-fixture';
 const FORCE: GameOp = { op: 'charMod', characteristic: 'force', mod: 30 };
 /** La base vivante et un sort qui donne +30 Force à sa cible sous `condition`. */
 const sousLe = (condition: Condition) => catalogueAvec({
   'spells.json': [{
-    id: SORT, type: 'spells', label: 'Sort du lieu', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0,
+    id: SORT, type: 'spells', label: 'Sort du lieu', famille: 'arcane', cn: 0,
     range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: 'Sort de fixture.', source: { book: 'livre-de-base', page: 1 },
     effects: { kind: 'si', condition, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [FORCE] } } },
   }],

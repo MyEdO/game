@@ -1,5 +1,5 @@
 // Mécanique de scan du garde-fou « réf de source `{book,page}` réinventée » (#281, F20/V10 du
-// programme structurel #276). `z.strictObject({ book: z.string(), page: z.number() })` réinvente
+// programme structurel #276). `z.strictObject({ book: …, page: z.number() })` réinvente
 // `sourceRefSchema` (`src/data/schemas/grammaire/valeurs/source.ts`). Module ESM pur, exécutable par `node`
 // nu — consommé par `src/data/source-ref-inline-guard.test.ts`.
 // Même patron que `labelLogic.mjs` (fenêtre stripée de commentaires, motif bloquant tolérance ZÉRO).
@@ -18,10 +18,9 @@ export function stripComments(src) {
     .join('\n');
 }
 
-/** Réinvention inline de `sourceRefSchema` : `book:` suivi (dans la même déclaration) de `page:
- *  z.number()`. Multiline-safe (`s`) — la déclaration de `sourceRefSchema` elle-même s'écrit sur
- *  plusieurs lignes dans `grammaire/valeurs/source.ts`. @type {RegExp} */
-export const SOURCE_REF_INLINE_RX = /book\s*:\s*z\.string\(\)\s*,\s*page\s*:\s*z\.number\(\)/s;
+/** Réinvention inline de `sourceRefSchema` : `book:`, chaîne nue ou référence, suivi de `page:` numérique.
+ *  @type {RegExp} */
+export const SOURCE_REF_INLINE_RX = /\bbook\s*:\s*(?:z\.string|idDe|ref)\([^\n]*,\s*page\s*:\s*z\.number\(/;
 
 /**
  * Scan complet d'un fichier source : présence du motif (hors commentaires).

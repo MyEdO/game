@@ -10,17 +10,17 @@ import { catalogueDu } from '../../../engine/catalogueDu';
 import { advanceTurn, maybeRunEnemyTurn } from '../passageDuTour';
 import { barreDuGeste } from './porte';
 import { refuserGesteDuSiege } from '../../refusVisible';
-import { refusDeLOffreHorsDuTour } from '../../actionRegistry';
-import { controlsCombatant, decidingSeat } from '../../netOwnership';
+import { refusDeLOffreHorsDuTour } from '../../verbesDeLaBarre';
+import { controlsCombatant, decidingSeat, seatInfluences } from '../../netOwnership';
 import { entiteDAction, evDuGeste, journaliser, prolonger } from '../../combatLog';
 import { entreeDeGeste } from '../../../engine/journal';
 import { tickCombatAuto } from '../../combatAuto';
 import { actionDuVerbe, entreeDe } from '../../../data/schemas/catalogue/catalogue';
-import { canTakeAction, isOutOfAction } from '../../../engine/conditions';
+import { canTakeAction } from '../../../engine/porteeDUnTest';
 import { markActed } from '../tourPilote';
 import { nomDe } from '../../../engine/nom';
 import { cleDeLaMeilleureDefense, competenceDeDefenseDe } from '../choixDeDefense';
-import type { IdDeCompetenceDeDefense } from '../../designations';
+import type { IdDeCompetenceDeDefense, IdDeCombattant, IdDAffliction, IdDeGesteOffert, IdDeCondition } from '../../designations';
 import { entreeDeFait } from '../../../engine/faits';
 import { campSpend, spendableAdvantage } from '../advantagePool';
 import { EVT, bus } from '../../bus';
@@ -31,7 +31,8 @@ import { gacherLaVisee, gestesAuGreDe } from '../../visee';
 import { jetImmunise } from '../../rollFlowSpecs';
 import { touchActors } from '../../combatOrParty';
 import { corrompreParLaChance } from '../../corruptionFlow';
-import { libererLesPnjsHeberges, passerLeTestSansObjet } from '../../cascade';
+import { libererLesPnjsHeberges } from '../../cascade';
+import { passerLeTestSansObjet } from '../../piloteDeCascade';
 import { ouvrirLaRecuperation, refusDeJouerLeGesteOffert, refusDeSeRemettre, secourirLaCoque } from './offerts';
 import { garanti } from '../../../lib/garanti';
 import { minutesDePriere, rompreSesPrieres } from '../../effets/soins';
@@ -49,6 +50,8 @@ import { decorVise } from '../../monde/decorVise';
 import { drainPendingLog } from '../../effets/journal';
 import { checkBattleOver } from '../finDeCombat';
 import type { Combatant } from '../../../engine/types';
+import type { GestesDe } from '../../classesDesActions';
+import { isOutOfAction } from '../../../engine/poseDesEtats';
 
 /** La monture Brisée de l'actif part avec lui (`caseDeLaMontureEmportee`), Désengagée d'abord : libre, elle repart aussitôt ; sinon le
  *  joueur tranche. Faux quand rien n'a bougé. AA 67 l.48 ; LDB 15 l.43-49 */
@@ -65,6 +68,52 @@ function laMontureLEmporte(get: Get, set: Set, id: string): boolean {
   if (pc?.participants[pc.cursor].kind === 'desengagement' || get().battle?.movementUsed !== battle.movementUsed) return true;
   return etaitEngage && !engage() && laMontureLEmporte(get, set, id);
 }
+
+/** Les verbes de la barre que `gestesDuTour` joue. */
+export interface VerbesDeLaBarreDuTour {
+  /** « Sur la défensive » sur la Compétence `competence` (`competencesDeDefense`), sans elle celle de la meilleure défense.
+   *  LDB 13 l.108-110 ; CRB 034 l.43-45 */
+  prendreLaDefensive: (competence?: IdDeCompetenceDeDefense) => void;
+  /** L'Action de plus que l'actif tient d'un passif (`actionDePlusOfferte`), son Action prise. ADE II 21 l.236 */
+  prendreLActionDePlus: () => void;
+  /** Une Action de plus, achetée à la réserve d'Avantage du camp, une fois par Tour (`refusDAcheterUneAction`). AA 84 l.37 */
+  acheterUneAction: () => void;
+  /** FIN DU TOUR (spec §1c-bis COIN) : finir avec l'Action intacte ARME la fin (`armerLaFinDuTour`, empreinte de
+   *  l'économie du tour, répliquée), le geste suivant passe la main. */
+  terminerLeTour: () => void;
+}
+
+/** Les actions que `gestesDuTour` joue. */
+export interface GestesDuTour {
+  /** `porteurId` tente, en combat, de se remettre par un Test de `affliction`, un État qu'il porte (LDB 16 l.66, l.84), ou combat un État ou
+   *  un Critique du véhicule `coqueId` dont il est l'équipage (MDG 67 l.27, MDG 68 l.24, MDG 70 l.25, l.41). `autrement` : par l'autre Test que l'État offre
+   *  (`recover.autrement`, EDOC 043 l.47). */
+  seRemettre: (porteurId: IdDeCombattant, affliction: IdDAffliction, coqueId?: IdDeCombattant | null, autrement?: boolean) => void;
+  /** `porteurId` joue le geste `gesteId` qu'il joue à son gré (`gestesAuGreDe`), sur l'adversaire en vue `cibleId` quand
+   *  le geste en vise un : en combat pour sa part du tour, comme hors combat (MSRC 10 l.113 ; VDM 63 l.149). */
+  jouerLeGesteOffert: (porteurId: IdDeCombattant, gesteId: IdDeGesteOffert, cibleId?: IdDeCombattant) => void;
+  /** Dépense un Point de Détermination de `combattantId` pour l'une de ses options, l'État `etat` pour le
+   *  retrait (LDB 17 l.59-61). */
+  depenserLaDetermination: (combattantId: IdDeCombattant, option: OptionDeDetermination, etat?: IdDeCondition) => void;
+  /** Coop : pose (`levee`) ou retire la demande de pause du prochain début de Round (fenêtre Chance), du siège qui
+   *  joue le geste. */
+  leverLaMain: (levee: boolean) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  prendreLaDefensive: { classe: 'invité', qui: 'main' },
+  prendreLActionDePlus: { classe: 'invité', qui: 'main' },
+  acheterUneAction: { classe: 'invité', qui: 'main' },
+  terminerLeTour: { classe: 'invité', qui: 'main' },
+  seRemettre: { classe: 'invité', qui: 'arg0' },
+  jouerLeGesteOffert: { classe: 'invité', qui: 'arg0' },
+  depenserLaDetermination: {
+    classe: 'invité', qui: (s, siege, [id]) => typeof id === 'string' && seatInfluences(s, siege, id),
+    sujets: [0],
+  },
+  leverLaMain: { classe: 'invité', qui: 'toujours' },
+} as const satisfies GestesDe<VerbesDeLaBarreDuTour & GestesDuTour>;
 
 /** Les gestes du tour : l'ouvrir, le jouer, le rendre. */
 export function gestesDuTour(get: Get, set: Set) {

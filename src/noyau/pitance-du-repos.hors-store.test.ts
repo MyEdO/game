@@ -13,8 +13,8 @@ import { feedFromMeal, rationCount } from '../engine/provisions';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { emptyScene } from './monde/scene';
-import type { OpenRestOpts, RestFood } from './restFlow';
+import type { OpenRestOpts, RestFood } from './chambresDuRepos';
+import { emptyScene } from './monde/sceneNeuve';
 
 const VIVRE = 'ration-nourriture-preservee';
 const [ANNA, BERT] = ['anna', 'bert'];

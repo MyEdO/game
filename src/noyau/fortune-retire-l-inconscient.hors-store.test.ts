@@ -9,17 +9,16 @@ import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { depense, reserve, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import {
-  hasCondition, limiteDeCritiques, poserInconscientDeSaignement, poserLEtat, raisonRefusDetermination, releaseConditionLocks, retirerLEtat, stacks,
-  syncDerivedConditions,
-} from '../engine/conditions';
+import { hasCondition, poserInconscientDeSaignement, raisonRefusDetermination, syncDerivedConditions } from '../engine/conditions';
+import { limiteDeCritiques, poserLEtat, releaseConditionLocks, retirerLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from './banc.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { etatDeTourNeuf } from './combat/tour';
-import { emptyScene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 const { regles: _regles, ...base } = livreDe(catalogueDuBanc());
 

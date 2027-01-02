@@ -7,7 +7,7 @@
       "id": "printemps",
       "label": "Printemps",
       "debut": {
-        "mois": 0,
+        "mois": "nachhexen",
         "jour": 17
       },
       "provenanceDuDebut": {
@@ -69,7 +69,7 @@
       "id": "ete",
       "label": "Été",
       "debut": {
-        "mois": 3,
+        "mois": "sigmarzeit",
         "jour": 18
       },
       "provenanceDuDebut": {
@@ -123,7 +123,7 @@
       "id": "automne",
       "label": "Automne",
       "debut": {
-        "mois": 6,
+        "mois": "nachgeheim",
         "jour": 17
       },
       "provenanceDuDebut": {
@@ -184,7 +184,7 @@
       "id": "hiver",
       "label": "Hiver",
       "debut": {
-        "mois": 9,
+        "mois": "kaldezeit",
         "jour": 18
       },
       "provenanceDuDebut": {
@@ -246,7 +246,7 @@
       "id": "lustrie-seche",
       "label": "Saison sèche de Lustrie",
       "debut": {
-        "mois": 4,
+        "mois": "sommerzeit",
         "jour": 17
       },
       "provenanceDuDebut": {
@@ -314,7 +314,7 @@
       "id": "lustrie-inondee",
       "label": "Saison des crues de Lustrie",
       "debut": {
-        "mois": 10,
+        "mois": "ulriczeit",
         "jour": 17
       },
       "provenanceDuDebut": {
@@ -776,7 +776,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 052 l.25, « Beau temps »"
+        "note": "EDOC 052 l.23, « Beau temps »"
       },
       "icon": "meteo/beau",
       "passive": [
@@ -824,7 +824,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 052 l.31, « Pluie »"
+        "note": "EDOC 052 l.29, « Pluie »"
       },
       "icon": "meteo/pluie",
       "couche": "meteo-pluie",
@@ -877,7 +877,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 052 l.35, « Pluie diluvienne »"
+        "note": "EDOC 052 l.33, « Pluie diluvienne »"
       },
       "icon": "meteo/pluie-diluvienne",
       "couche": "meteo-pluie-diluvienne",
@@ -909,7 +909,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 052 l.39, « Neige »"
+        "note": "EDOC 052 l.37, « Neige »"
       },
       "epreuve": {
         "kind": "test",
@@ -981,7 +981,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 34,
-        "note": "EDOC 052 l.80, « Blizzard »"
+        "note": "EDOC 052 l.78, « Blizzard »"
       },
       "epreuve": {
         "kind": "test",
@@ -1267,7 +1267,8 @@
                     "value": 1
                   },
                   {
-                    "op": "montureRetrouvee"
+                    "op": "finDeLaFuite",
+                    "issue": "retrouvee"
                   }
                 ]
               }
@@ -1279,7 +1280,8 @@
                 "on": "groupe",
                 "ops": [
                   {
-                    "op": "monturePerdue"
+                    "op": "finDeLaFuite",
+                    "issue": "perdue"
                   }
                 ]
               }
@@ -1456,7 +1458,8 @@
                         "value": 1
                       },
                       {
-                        "op": "montureRetrouvee"
+                        "op": "finDeLaFuite",
+                        "issue": "retrouvee"
                       }
                     ]
                   }
@@ -1468,7 +1471,8 @@
                     "on": "groupe",
                     "ops": [
                       {
-                        "op": "monturePerdue"
+                        "op": "finDeLaFuite",
+                        "issue": "perdue"
                       }
                     ]
                   }
@@ -1934,7 +1938,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 052 l.43, « Options : attraper froid »"
+        "note": "EDOC 052 l.41, « Options : attraper froid »"
       }
     },
     {
@@ -1994,7 +1998,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 052 l.43, « Options : attraper froid »"
+        "note": "EDOC 052 l.41, « Options : attraper froid »"
       }
     },
     {

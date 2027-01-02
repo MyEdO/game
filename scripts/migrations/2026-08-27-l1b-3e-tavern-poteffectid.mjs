@@ -2,7 +2,7 @@
  * Migration #1467 L1b V-P2 — `tavernGames.json` : `pot.rows[].effect` devient `potEffectId`.
  *
  * MOTIF MESURÉ : la valeur n'est ni de la prose ni l'issue du tour — c'est une CLÉ DE REGISTRE. Le
- * JSDoc du def le disait déjà avant ce lot (`src/data/schemas/defs/tavernGames.ts` : « le nom d'un
+ * JSDoc du def le disait déjà avant ce lot (`src/data/schemas/defs/lieux/tavernGames.ts` : « le nom d'un
  * effet de pot ENREGISTRÉ (`registerSequencePotEffect`), jamais un id de jeu ») : la valeur est
  * l'index de la table `effetsDePot` (`src/noyau/sequenceCore.ts`), lu par
  * `resolveSequencePotTurn`. La clé `potEffectId` porte ce qu'elle contient — suffixe `Id` du dépôt pour

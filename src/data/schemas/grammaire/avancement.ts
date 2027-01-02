@@ -15,19 +15,9 @@
 import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
 import { chaosAlignSchema, mutationKindSchema } from './valeurs/enums';
-import {
-  idDe,
-  memeSpecialisation,
-  pick,
-  ref,
-  refOuSpec,
-  refs,
-  tirageSurTable,
-  unionDeFormes,
-  type Id,
-  type RefASpecialisation,
-  type TypeEntite,
-} from './ref';
+import { moneySchema } from './valeurs/monnaie';
+import { type Id, idDe, memeSpecialisation, ref, type RefASpecialisation, refOuSpec, refs, type TypeEntite } from './ref';
+import { pick, tirageSurTable, unionDeFormes } from './formes';
 
 /** LDB 06 l.168, l.198-215 */
 const tirage = tirageSurTable(ref(idDe('talentsAleatoires', undefined, { nue: true })));
@@ -65,6 +55,12 @@ export function rangDeLEmplacement(emplacements: readonly object[], cible: RefAS
 export const mutationALEntreeDeNiveauSchema = nommerChamps(
   z.strictObject({ chance: z.number().int().min(1).max(100), colonnes: z.partialRecord(mutationKindSchema, chaosAlignSchema).optional() }),
   { chance: { label: 'Chance (%)' }, colonnes: { label: 'Colonne du Tableau des mutations, par nature' } },
+);
+
+/** Une mutation que propose un plan de carrière, à son prix. MyEdO/game#5215 */
+export const mutationOfferteSchema = nommerChamps(
+  z.strictObject({ mutation: ref('mutation'), price: moneySchema }),
+  { mutation: { label: 'Mutation' }, price: { label: 'Prix', hint: 'À l’engagement ; le double dès la deuxième' } },
 );
 
 /** Les seuls Sorts qu'une carrière laisse apprendre d'un Talent. CRB 071 l.289 ; VDM 15 l.92-98 */

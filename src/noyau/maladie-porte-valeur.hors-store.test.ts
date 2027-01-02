@@ -1,4 +1,4 @@
-import { enJours, auxDes, maladieAuxDes, tickDisease } from '../engine/maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, tickDisease, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 /**
  * #1657 B3-3 / #1685 — LE CYCLE DE MALADIE PASSE PAR LA PORTE, ET IL Y PORTE LA VALEUR DE LA PORTE.
  *
@@ -11,7 +11,7 @@ import { enJours, auxDes, maladieAuxDes, tickDisease } from '../engine/maladie.t
  *  (i)   le Test de cycle du VER DE CARIE (MSRC 55 l.27 : « Test d'Endurance Accessible (+20) chaque
  *        jour ») est une ÉTAPE influençable dont la valeur est celle de la porte — Endurance NUE,
  *        États comptés (LDB 16 l.90) et passif du ver (MSRC 55 l.23) ;
- *  (ii)  le `dailyTest` de la PNEUMONIE (EDOC 052 l.57 : « Test de Résistance Intermédiaire (+0) »)
+ *  (ii)  le `dailyTest` de la PNEUMONIE (EDOC 052 l.55 : « Test de Résistance Intermédiaire (+0) »)
  *        teste la COMPÉTENCE Résistance, pas l'Endurance — la donnée le NOMME, la porte le calcule ;
  *  (iii) le sommeil MULTI-JOURS (`sleepParty` — clôture d'interlude, triche de recette) monte les MÊMES
  *        étapes et les résout d'office par les appliers, au lieu de rouler dans le moteur sans trace ;
@@ -27,34 +27,39 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { battleRng } from './battleRng';
 import { contractDisease } from '../engine/disease';
 import { porteEntretien, applique } from '../engine/upkeepPorte.testkit';
 import { testValue, skillBaseValue } from '../engine/skills';
-import { stacks, syncDerivedConditions, poserLEtat } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { syncDerivedConditions } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { clampTarget, cibleDuTest } from '../engine/tests';
 import { modificateurDeDifficulte, type Combatant } from '../engine/types';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { sleepParty } from './restFlow';
 import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { desDuTest } from '../engine/dice.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { draineEtapes, avanceEtapeCascade } from './cascade.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const hero = (p: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id: 'h1', label: 'Hilda', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [{ id: 'resistance', advances: 12, characteristic: 'endurance' }], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: [], movement: 4, ...p,
-  }) as unknown as Combatant);
+  }));
 
 /** Rend le héros MALADE par le VRAI cycle (jamais une phase posée à la main), phase ACTIVE. */
 function rendMalade(id: string, maladie: string, jours = 0): Combatant {
@@ -83,13 +88,13 @@ function rangee(step: CascadeStep, id: string): { base?: number; target?: number
 
 beforeEach(() => {
   banc.setState({ party: [hero()], battle: null, pendingRest: null, pendingCascade: null, scene: emptyScene('scene-test', 10, 10) });
-  creditBourse(banc.getState, banc.setState, 'h1', { gold: 5, silver: 0, brass: 0 });
+  verserEnBourse(banc.getState, banc.setState, 'h1', { gold: 5, silver: 0, brass: 0 });
 });
 
 describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE', () => {
   it('ver de carie (MSRC 55 l.27) : étape influençable, cible = `testValue` d’ENDURANCE, États comptés', () => {
     // J+7 : la cadence du ver (`afterDays: 7`) démarre — le Test tombe alors chaque jour.
-    const h = rendMalade('h1', 'vers-de-carie', 8);
+    const h = rendMalade('h1', 'vers-de-test', 8);
     poserLEtat(h, 'extenue', 2, catalogueDuProcessus()); // LDB 16 l.90
     banc.setState((s) => ({ party: [...s.party] }));
     // Valeurs du soir : LDB 18 l.294.
@@ -114,8 +119,8 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     expect(r.target).not.toBe(clampTarget(cibleDuTest(40 + 12 + modificateurDeDifficulte('accessible', '4e'))).target);
   });
 
-  it('pneumonie (EDOC 052 l.57) : le `dailyTest` teste la COMPÉTENCE Résistance, valeur de la porte', () => {
-    const h = rendMalade('h1', 'pneumonie', 0);
+  it('pneumonie (EDOC 052 l.55) : le `dailyTest` teste la COMPÉTENCE Résistance, valeur de la porte', () => {
+    const h = rendMalade('h1', 'pneumonie-de-test', 0);
 
     const steps = dort();
     const tick = steps.find((s) => s.kind === 'maladie-test-quotidien' && (s.meta as { symptom?: string })?.symptom === 'fievre');
@@ -130,7 +135,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
   });
 
   it('branche `fail` : la conséquence s’applique sur le résultat INJECTÉ dans l’étape, jamais sur un dé tiré ici', () => {
-    rendMalade('h1', 'pneumonie', 0);
+    rendMalade('h1', 'pneumonie-de-test', 0);
     const steps = dort();
     const idx = steps.findIndex((s) => s.kind === 'maladie-test-quotidien');
     expect(idx, 'la nuit porte le Test quotidien').toBeGreaterThanOrEqual(0);
@@ -147,16 +152,16 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     banc.getState().jetValider('cascade');
 
     const fievre = banc.getState().party[0].diseases![0].symptoms.find((s) => s.symptom === 'fievre');
-    expect(fievre?.gravite, 'échec du Test quotidien → la Fièvre passe Grave (EDOC 052 l.57-61)').toBe('grave');
+    expect(fievre?.gravite, 'échec du Test quotidien → la Fièvre passe Grave (EDOC 052 l.55-59)').toBe('grave');
   });
 
   it('sommeil MULTI-JOURS : chaque Test quotidien ouvre sa fenêtre, à la cible de la porte', () => {
     // Hans reste valide si la Fièvre met Hilda à terre (`checkPartyWiped`) : survivant d'une pneumonie qui immunise.
     const livre = livreDe(catalogueDuBanc());
-    const pneumonie = { ...(livre['maladies.json'] ?? []).find((m) => m.id === 'pneumonie')!, apresGuerison: 'immunite' as const };
+    const pneumonie = { ...(livre['maladies.json'] ?? []).find((m) => m.id === 'pneumonie-de-test')!, apresGuerison: 'immunite' as const };
     banc.recomposer(catalogueDeTest({ ...livre, ...remplacerLesEntrees(livre, 'maladies', [pneumonie]) }));
-    banc.setState((s) => ({ party: [...s.party, hero({ id: 'h2', label: 'Hans', maladiesSurvecues: ['pneumonie'] })] }));
-    rendMalade('h1', 'pneumonie', 0);
+    banc.setState((s) => ({ party: [...s.party, hero({ id: 'h2', label: 'Hans', maladiesSurvecues: ['pneumonie-de-test'] })] }));
+    rendMalade('h1', 'pneumonie-de-test', 0);
 
     banc.getState().reposerLeGroupe(3);
     const cibles: number[] = [];
@@ -179,7 +184,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     { jet: 90, contamination: true },
   ])('contagion de la nuit : dé $jet contre Endurance 40 + Difficulté 40 + effet 7', ({ jet, contamination }) => {
     const rng = battleRng();
-    const courante = contractDisease('courante-galopante', { incubation: 'instant', duration: enJours(3) })!;
+    const courante = contractDisease('courante-de-test', { incubation: 'instant', duration: enJours(3) })!;
     courante.symptoms.push({ symptom: 'touxEternuements' });
     const malade = hero({ id: 'h2', label: 'Hans', diseases: [courante] });
     const expose = hero({
@@ -206,7 +211,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
   it('sommeil MULTI-JOURS sous une fenêtre de nuit DÉJÀ ouverte : ses deux nuits se jouent, puis la fenêtre se reprend', () => {
     // Un second héros valide : la défaite (`checkPartyWiped`) ne peut pas être ce qui interrompt.
     banc.setState((s) => ({ party: [...s.party, hero({ id: 'h2', label: 'Hans' })] }));
-    rendMalade('h1', 'pneumonie', 0);
+    rendMalade('h1', 'pneumonie-de-test', 0);
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true } });
     banc.getState().fenetreValider('repos');
     expect(banc.getState().pendingCascade, 'une fenêtre de nuit est ouverte AVANT le sommeil multi-jours').toBeTruthy();
@@ -225,7 +230,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     // comparant les DEUX chemins sur la même fixture.
     const parLeKit = (() => {
       const c = hero({ id: 'kit' });
-      const dz = contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(1) })!;
+      const dz = contractDisease('infection-de-test', { incubation: 'instant', duration: enJours(1) })!;
       c.diseases = [dz];
       const { specs, defer } = porteEntretien();
       tickDisease(c, 24 * 60, auxDes(battleRng()), defer);
@@ -237,7 +242,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     const parLaNuit = (() => {
       const h = banc.getState().party[0];
       // LDB 20 l.13
-      const dz = contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(0.5) })!;
+      const dz = contractDisease('infection-de-test', { incubation: 'instant', duration: enJours(0.5) })!;
       h.diseases = [dz];
       syncDerivedConditions(h);
       banc.setState((st) => ({ party: [...st.party] }));

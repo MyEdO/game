@@ -9,8 +9,8 @@ import {
   debarquer,
   cederLaPossession,
   apprendreLeTrait,
-  possessionsByOwner,
   monterLaBete,
+  ownedPossessions,
   quitterLaSelle,
   refusGestePossession,
   refusDAcces,
@@ -19,9 +19,10 @@ import { heroCombatMount, heroMount, partyFullyMounted } from '../engine/mountTr
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { etatInitialDuJeu, initialNet, type BattleState, type SerieSubie } from './etat';
-import { renvoyerLeHeros } from './partyFlow';
-import { creditBourse } from './bourseFlow';
+import { initialNet, type SerieSubie } from './etat';
+import { type BattleState } from './etatDeBataille';
+import { renvoyerLeHeros } from './compositionDuGroupe';
+import { verserEnBourse } from './bourse.testkit';
 import { bourseOf } from '../engine/bourse';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { entreeDeFait, faitDePossession } from '../engine/faits';
@@ -29,11 +30,12 @@ import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { creerFabriqueDIds } from './idsDuMonde';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { etatInitialDuJeu } from './etatInitial';
 
 const initial = etatInitialDuJeu();
 
@@ -87,11 +89,11 @@ const vehicule = (
 });
 
 function makeHero(id: string): Combatant {
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     id, label: id, camp: 'groupe',
     characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
     items: [], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
-  }) as unknown as Combatant;
+  });
 }
 
 type BetePossession = Extract<Possession, { nature: 'bete' }>;
@@ -233,8 +235,8 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     const { get, set } = makeHarness([makeHero('h1')]);
     ajouterLaPossession(get, set, mule('h1'));
     ajouterLaPossession(get, set, mule('h2'));
-    expect(possessionsByOwner(get, 'h1')).toHaveLength(1);
-    expect(possessionsByOwner(get, 'h2')).toHaveLength(1);
+    expect(ownedPossessions(get().possessions, 'h1')).toHaveLength(1);
+    expect(ownedPossessions(get().possessions, 'h2')).toHaveLength(1);
   });
 });
 
@@ -263,8 +265,8 @@ describe('possessionsFlow — succession à la sortie de groupe (#615 §6/§19 d
     const h1 = makeHero('h1');
     const h2 = makeHero('h2');
     const { get, set } = makeHarness([h1, h2]);
-    creditBourse(get, set, 'h1', { gold: 5, silver: 0, brass: 0 });
-    creditBourse(get, set, 'h2', { gold: 1, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h1', { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h2', { gold: 1, silver: 0, brass: 0 });
     renvoyerLeHeros(get, set, 'h1');
     const heir = get().party.find((h) => h.id === 'h2')!;
     expect(bourseOf(heir)).toEqual({ gold: 6, silver: 0, brass: 0 });
@@ -274,7 +276,7 @@ describe('possessionsFlow — succession à la sortie de groupe (#615 §6/§19 d
     const h1 = makeHero('h1');
     const { get, set } = makeHarness([h1]);
     ajouterLaPossession(get, set, mule('h1'));
-    creditBourse(get, set, 'h1', { gold: 3, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h1', { gold: 3, silver: 0, brass: 0 });
     expect(() => renvoyerLeHeros(get, set, 'h1')).not.toThrow();
     expect(get().party).toHaveLength(0);
     // aucun héritier vivant : la possession du partant reste sur lui (pas d'orphelin fabriqué,
@@ -288,7 +290,7 @@ describe('possessionsFlow — succession à la sortie de groupe (#615 §6/§19 d
     const victime = makeHero('victime');
     const { get, set } = makeHarness([anna, bruno, victime]);
     const uid = ajouterLaPossession(get, set, mule('victime'));
-    creditBourse(get, set, 'victime', { gold: 4, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'victime', { gold: 4, silver: 0, brass: 0 });
     renvoyerLeHeros(get, set, 'victime');
     expect(get().possessions.find((p) => p.uid === uid)?.ownerId).toBe('bruno');
     const heirBruno = get().party.find((h) => h.id === 'bruno')!;
@@ -302,7 +304,7 @@ describe('possessionsFlow — succession à la sortie de groupe (#615 §6/§19 d
     const victime = makeHero('victime');
     const { get, set } = makeHarness([anna, victime]);
     const uid = ajouterLaPossession(get, set, mule('victime'));
-    creditBourse(get, set, 'victime', { gold: 2, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'victime', { gold: 2, silver: 0, brass: 0 });
     expect(() => renvoyerLeHeros(get, set, 'victime')).not.toThrow();
     expect(get().possessions.find((p) => p.uid === uid)?.ownerId).toBe('victime');
   });

@@ -5,7 +5,8 @@
  * `FicheDeHeros` par `partDeLaFiche`. EDOC 145 l.376
  */
 import { z } from 'zod';
-import { affinerAvecCatalogues, idDe, recordDIds, ref, refOuSpec, refs } from './ref';
+import { idDe, recordDIds, ref, refOuSpec, refs } from './ref';
+import { affinerAvecCatalogues } from './raffinement';
 import { charKeySchema } from './valeurs/profil';
 import { type CountSpec } from './valeurs/incantation';
 import { nommerChamps, nommerNoeud } from './meta';

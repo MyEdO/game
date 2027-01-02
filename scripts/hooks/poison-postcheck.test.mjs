@@ -89,6 +89,19 @@ test('une JSDoc orpheline et un renvoi de ligne DANS un dépôt sont jugés ; le
   }
 })
 
+test('un source que l’analyseur abandonne est dit NON JUGÉ, jamais passé sous silence (#6274)', () => {
+  const { racine } = instanceDeDepot()
+  try {
+    const cible = join(racine, 'scripts', 'x.mjs')
+    mkdirSync(dirname(cible), { recursive: true })
+    const texte = 'const a = ;\n// suite\n'
+    writeFileSync(cible, texte)
+    assert.match(contexteDe({ file_path: cible, content: texte }), /POISON NON JUGÉ — scripts\/x\.mjs : commentaires NON LUS/)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
 // Garde « logique par libellé » : la composition de la lib (`scanLabelLogicFichier`) sur son corpus
 // (`estDansLeCorpus`, tout `src/`), sites `nu` seulement — un dossier hors moteur/store est jugé, un
 // fichier de test ne l'est pas.

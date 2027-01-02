@@ -1,10 +1,6 @@
+import { shipSizeOfLength } from './coque';
 import { describe, it, expect } from 'vitest';
-import {
-  buildShip,
-  shipSizeOfLength,
-  propulsionsDuNavire,
-  prixDeLaReparation,
-} from './shipBuild';
+import { propulsionsDuNavire, prixDeLaReparation } from './shipBuild';
 import { catalogueDeTest, NAVIGATION_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { navalMoveMod, navalTraitsDe } from './navalTraits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -35,63 +31,9 @@ it('gabarit, traits et chantier se lisent sous le catalogue passé', () => {
   expect([a, b, a].map((cat) => ({
     m: propulsionsDuNavire('coque-du-temoin', undefined, 'maritime', cat)[0].m,
     lissage: navalMoveMod(navalTraitsDe('coque-du-temoin', undefined, undefined, cat), cat),
-    prix: buildShip({ size: 'minuscule', primary: 'avirons' }, cat).costGold,
   }))).toEqual([
-    { m: 2, lissage: 1, prix: 10 }, { m: 3, lissage: 2, prix: 20 }, { m: 2, lissage: 1, prix: 10 },
+    { m: 2, lissage: 1 }, { m: 3, lissage: 2 }, { m: 2, lissage: 1 },
   ]);
-});
-
-/** L'id et le Mouvement de chaque propulsion d'un navire construit, la principale en tête. */
-const mouvements = (s: ReturnType<typeof buildShip>) => s.propulsions.map((p) => [p.propulsion.id, p.m]);
-
-describe('buildShip — CONSTRUIRE UN NAVIRE en 4 étapes (MDG 55 l.3-59)', () => {
-  it('étape 1 : les Caractéristiques de bateau standard (Moyenne : 500 CO, 6(8)/5(20), E 40, B 90, 400)', () => {
-    const s = buildShip({ size: 'moyenne', primary: 'voile', secondary: true });
-    expect(s.crew).toBe(20);
-    expect(s.propulsions[0]).toEqual({ propulsion: { id: 'voile' }, m: 6, crew: 8 });
-    expect(s.e).toBe(40);
-    expect(s.b).toBe(90);
-    expect(s.capacity).toBe(400);
-  });
-
-  it('étape 2 : la propulsion secondaire perd 2 M (min 3) ; non gardée → absente ; Énorme n’a pas d’avirons', () => {
-    const s = buildShip({ size: 'moyenne', primary: 'voile', secondary: true });
-    expect(mouvements(s)).toEqual([['voile', 6], ['avirons', 3]]); // 5 − 2 = 3
-    const noOars = buildShip({ size: 'moyenne', primary: 'voile' });
-    expect(mouvements(noOars)).toEqual([['voile', 6]]);
-    const rower = buildShip({ size: 'petite', primary: 'avirons', secondary: true });
-    expect(mouvements(rower)).toEqual([['avirons', 5], ['voile', 3]]); // 5 − 2
-    expect(mouvements(buildShip({ size: 'enorme', primary: 'voile', secondary: true })).map(([id]) => id)).toEqual(['voile']);
-  });
-
-  it('étape 3 : la Manœuvre ajuste le coût (−2 DR → −40 % ; +1 DR → +20 %)', () => {
-    expect(buildShip({ size: 'moyenne', primary: 'voile', manDR: -2 }).costGold).toBe(300);
-    expect(buildShip({ size: 'moyenne', primary: 'voile', manDR: 1 }).costGold).toBe(600);
-  });
-
-  it('étape 4 : Rapide = +1 M, −25 % Contenance ; Foudroyant = +3 M, −75 %, +10 % coût ; Escargot = −3 M, ×2 Contenance, −2 DR Man', () => {
-    const fast = buildShip({ size: 'moyenne', primary: 'voile', speedTraitId: 'rapide' });
-    expect(fast.propulsions[0].m).toBe(7);
-    expect(fast.capacity).toBe(300);
-    const bolt = buildShip({ size: 'moyenne', primary: 'voile', speedTraitId: 'foudroyant' });
-    expect(bolt.propulsions[0].m).toBe(9);
-    expect(bolt.capacity).toBe(100);
-    expect(bolt.costGold).toBe(550);
-    const snail = buildShip({ size: 'moyenne', primary: 'voile', speedTraitId: 'escargot' });
-    expect(snail.propulsions[0].m).toBe(3);
-    expect(snail.capacity).toBe(800);
-    expect(snail.manDR).toBe(-2);
-  });
-
-  it('Traits de construction (MDG 55 l.60-85) : Renforcé +10 E, −10 % Contenance, +10 % coût / niveau ; Solide +30 % B ; Peu maniable −10 %', () => {
-    const war = buildShip({ size: 'moyenne', primary: 'voile', traits: [{ id: 'renforce', level: 2 }, { id: 'solide', level: 1 }] });
-    expect(war.e).toBe(60); // 40 + 2×10
-    expect(war.b).toBe(117); // 90 × 1,3
-    expect(war.capacity).toBe(280); // 400 × (1 − 0,2 − 0,1)
-    expect(war.costGold).toBe(700); // 500 × (1 + 0,2 + 0,2)
-    const cheap = buildShip({ size: 'petite', primary: 'voile', traits: [{ id: 'peu-maniable', level: 3 }] });
-    expect(cheap.costGold).toBe(140); // 200 × 0,7
-  });
 });
 
 describe('propulsionsDuNavire — le Mouvement que la voie fixe, sinon celui de la propulsion', () => {

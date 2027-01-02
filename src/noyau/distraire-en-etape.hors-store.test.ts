@@ -11,12 +11,12 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
-import { emptyScene } from './monde/scene';
 import { effetActif } from '../engine/conditions';
 import { EFFET_DISTRAIT } from '../engine/effetsActifs';
 import type { Combatant } from '../engine/types';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { fermetureDuReglage } from './rollFlowSpecs';
+import { emptyScene } from './monde/sceneNeuve';
 
 const TALENT = 'distraire-de-la-fixture';
 const SOURCE = { book: 'livre-de-base', page: 1 };
@@ -153,7 +153,7 @@ describe('Distraire, étape de la cascade (LDB 10 l.362 ; CRB 021 l.199)', () =>
     expect(etape('ruse')?.meta?.opposed, 'Intelligence 30 + 25 avances de Langue (Magick)').toMatchObject({ test: { skill: { id: 'langue', spec: 'magick' } }, aT: { base: 55 } });
   });
 
-  /** MUTATION : `ouvrirLEtape` sur le choix de `ouvrirLaRuse` (`noyau/combatManeuvers.ts`) — rouge. */
+  /** MUTATION : `ouvrirLEtape` sur le choix de `ouvrirLaRuse` (`noyau/battement.ts`) — rouge. */
   it('en cadence Rapide, le choix de l’adversaire attend le joueur (#7103)', () => {
     duel(ennemi('e1', 3), ennemi('e2', 1));
     try {

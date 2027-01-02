@@ -183,9 +183,20 @@
     "id": "deesse-araignee",
     "type": "gods",
     "label": "Déesse-Araignée",
+    "presentation": {
+      "rang": 24,
+      "gravure": "temple-araignee",
+      "propos": "Huit yeux veillent dans la forêt. Ses fidèles tissent, attendent et frappent, et le venin est leur prière."
+    },
+    "embleme": {
+      "id": "araignee-au-losange"
+    },
     "couleur": "#8ac23f",
     "grantGroups": [
       "religion"
+    ],
+    "races": [
+      "gobelin"
     ],
     "blessings": [
       "benediction-de-bataille",
@@ -299,11 +310,22 @@
     "id": "evawn",
     "type": "gods",
     "label": "Evawn",
+    "presentation": {
+      "rang": 21,
+      "gravure": "metier-coursiers",
+      "propos": "Une route inconnue, une bourse à remplir, un oiseau dans le ciel : la déesse gnome des voyages aime ceux qui ne restent jamais."
+    },
+    "embleme": {
+      "id": "aile-d-evawn"
+    },
     "couleur": "#c7d46a",
     "grantGroups": [
       "religion"
     ],
     "titre": "Déesse des voyages",
+    "races": [
+      "gnome"
+    ],
     "blessings": [
       "benediction-de-charisme",
       "benediction-de-courage",
@@ -498,8 +520,19 @@
     "id": "handrich",
     "type": "gods",
     "label": "Handrich",
+    "presentation": {
+      "rang": 16,
+      "gravure": "metier-etal",
+      "propos": "Une poignée de main vaut un serment, et un secret vaut de l’or. Ses fidèles ouvrent les routes, pèsent les âmes comme les épices, et s’enrichissent sans honte."
+    },
+    "embleme": {
+      "id": "piece-d-handrich"
+    },
     "couleur": "#5fb58f",
     "titre": "Dieu du Commerce",
+    "races": [
+      "humain"
+    ],
     "blessings": [
       "benediction-de-chance",
       "benediction-de-charisme",
@@ -886,11 +919,22 @@
     "id": "mabyn",
     "type": "gods",
     "label": "Mabyn",
+    "presentation": {
+      "rang": 22,
+      "gravure": "vent-ombres",
+      "propos": "Les Gnomes murmurent son nom quand une injustice reste impunie. Elle marche dans les ombres avec ceux qui viennent réclamer leur dû."
+    },
+    "embleme": {
+      "id": "poignard-de-mabyn"
+    },
     "couleur": "#b39ad6",
     "grantGroups": [
       "religion"
     ],
     "titre": "Déesse gnome des ombres",
+    "races": [
+      "gnome"
+    ],
     "blessings": [
       "benediction-de-bataille",
       "benediction-de-droiture",
@@ -972,12 +1016,20 @@
       "id": "couronne-de-manann"
     },
     "label": "Manann",
+    "presentation": {
+      "rang": 8,
+      "gravure": "temple-manann",
+      "propos": "La mer n’aime personne, mais elle a un roi. Ses prêtres apaisent les vagues, bénissent les coques et savent ce que coûte une promesse faite au large."
+    },
     "couleur": "#2f9aa0",
     "grantGroups": [
       "manannite",
       "religion"
     ],
     "titre": "Dieu de la mer",
+    "races": [
+      "humain"
+    ],
     "blessings": [
       "benediction-de-bataille",
       "benediction-de-courage",
@@ -1061,9 +1113,22 @@
   {
     "id": "mathlann",
     "type": "gods",
+    "embleme": {
+      "id": "trident-et-vague"
+    },
     "label": "Mathlann",
+    "presentation": {
+      "rang": 9,
+      "gravure": "temple-manann",
+      "propos": "Plus vieux que les ports des hommes, il règne sur ce que la lumière n’atteint pas. Les Elfes le remercient quand la mer les rend, et ne lui demandent pas pourquoi."
+    },
     "couleur": "#2f6fa8",
     "titre": "Le Seigneur des Profondeurs",
+    "races": [
+      "haut-elfe",
+      "elfe-sylvain",
+      "elfe-noir"
+    ],
     "blessings": [],
     "miracles": [
       "manteau-de-mathlann",
@@ -1153,11 +1218,19 @@
       "id": "portail-de-morr"
     },
     "label": "Morr",
+    "presentation": {
+      "rang": 5,
+      "gravure": "temple-morr",
+      "propos": "Tous finissent devant son portail. Ses prêtres veillent les morts, écoutent les rêves et rendent au silence ce qui refuse d’y rester."
+    },
     "couleur": "#7a7196",
     "grantGroups": [
       "religion"
     ],
     "titre": "Dieu de la mort",
+    "races": [
+      "humain"
+    ],
     "blessings": [
       "benediction-de-chance",
       "benediction-de-courage",
@@ -1239,12 +1312,20 @@
       "id": "lance-et-bouclier-de-myrmidia"
     },
     "label": "Myrmidia",
+    "presentation": {
+      "rang": 10,
+      "gravure": "temple-myrmidia",
+      "propos": "La guerre est un art, et la victoire appartient à qui réfléchit. Elle donne un plan à ses fidèles, un bouclier à leurs frères, et l’honneur d’épargner le vaincu."
+    },
     "couleur": "#4a7be0",
     "grantGroups": [
       "religion",
       "myrmidien"
     ],
     "titre": "Déesse de la stratégie",
+    "races": [
+      "humain"
+    ],
     "blessings": [
       "benediction-de-bataille",
       "benediction-de-chance",
@@ -1439,6 +1520,11 @@
     "id": "nurgle",
     "type": "gods",
     "label": "Nurgle",
+    "presentation": {
+      "rang": 25,
+      "gravure": "vent-interdit",
+      "propos": "Le Grand-père aime ses enfants, surtout quand ils pourrissent. Sa générosité ne connaît aucun remède."
+    },
     "couleur": "#93a83a",
     "titre": "Dieu du Désespoir",
     "blessings": [],
@@ -1575,11 +1661,19 @@
       "id": "doigts-croises-de-ranald"
     },
     "label": "Ranald",
+    "presentation": {
+      "rang": 11,
+      "gravure": "temple-ranald",
+      "propos": "Il a dupé les dieux pour devenir l’un d’eux. Il aime les chats, les dés et les bourses trop pleines, et sourit à qui vole les puissants."
+    },
     "couleur": "#a06cc0",
     "grantGroups": [
       "religion"
     ],
     "titre": "Dieu de la ruse",
+    "races": [
+      "humain"
+    ],
     "blessings": [
       "benediction-de-chance",
       "benediction-de-charisme",
@@ -1711,11 +1805,19 @@
     "id": "ranald-le-joueur",
     "type": "gods",
     "label": "Ranald, le Joueur",
+    "presentation": {
+      "rang": 12,
+      "gravure": "temple-ranald",
+      "propos": "Tout se joue, même ce qu’on n’a pas. Il sourit à qui pousse sa dernière pièce au milieu de la table, et se lasse vite des prudents."
+    },
     "aspectDe": {
       "id": "ranald"
     },
     "grantGroups": [
       "religion"
+    ],
+    "races": [
+      "humain"
     ],
     "blessings": [],
     "miracles": [
@@ -1760,11 +1862,19 @@
     "id": "ranald-le-protecteur",
     "type": "gods",
     "label": "Ranald, le Protecteur",
+    "presentation": {
+      "rang": 13,
+      "gravure": "temple-ranald",
+      "propos": "Derrière la farce, un dieu des petites gens. Il glisse la pièce volée au riche dans la main de la veuve, et tourne en ridicule qui écrase les faibles."
+    },
     "aspectDe": {
       "id": "ranald"
     },
     "grantGroups": [
       "religion"
+    ],
+    "races": [
+      "humain"
     ],
     "blessings": [],
     "miracles": [
@@ -1810,11 +1920,19 @@
     "id": "ranald-le-rodeur-nocturne",
     "type": "gods",
     "label": "Ranald, le Rôdeur nocturne",
+    "presentation": {
+      "rang": 14,
+      "gravure": "temple-ranald",
+      "propos": "Une ombre sur les toits, une fenêtre mal fermée, un chien qui n’a pas aboyé. Qui le prie travaille la nuit, et sans bruit."
+    },
     "aspectDe": {
       "id": "ranald"
     },
     "grantGroups": [
       "religion"
+    ],
+    "races": [
+      "humain"
     ],
     "blessings": [],
     "miracles": [
@@ -1862,11 +1980,19 @@
     "id": "ranald-le-trompeur",
     "type": "gods",
     "label": "Ranald, le Trompeur",
+    "presentation": {
+      "rang": 15,
+      "gravure": "temple-ranald",
+      "propos": "Pourquoi forcer une serrure quand on peut se faire ouvrir ? Il aime les beaux parleurs, les faux noms, et les dupes qui disent merci."
+    },
     "aspectDe": {
       "id": "ranald"
     },
     "grantGroups": [
       "religion"
+    ],
+    "races": [
+      "humain"
     ],
     "blessings": [],
     "miracles": [
@@ -1914,11 +2040,20 @@
       "id": "gerbe-de-rhya"
     },
     "label": "Rhya",
+    "presentation": {
+      "rang": 7,
+      "gravure": "temple-rhya",
+      "propos": "La terre donne, la moisson revient, les enfants naissent. Ses fidèles vont de ferme en ferme, soignent les bêtes et les gens, et parlent aux pierres levées."
+    },
     "couleur": "#6fb84c",
     "grantGroups": [
       "religion"
     ],
     "titre": "Déesse de la festilité",
+    "races": [
+      "humain",
+      "halfling"
+    ],
     "blessings": [
       "benediction-de-conscience",
       "benediction-de-convalescence",
@@ -2043,11 +2178,22 @@
     "id": "ringil",
     "type": "gods",
     "label": "Ringil",
+    "presentation": {
+      "rang": 20,
+      "gravure": "metier-troupe",
+      "propos": "Un conte, une chanson, un tour qui fait rire la salle : pour le dieu gnome du divertissement, la joie est une affaire sérieuse."
+    },
+    "embleme": {
+      "id": "masque-de-ringil"
+    },
     "couleur": "#ee8a3c",
     "grantGroups": [
       "religion"
     ],
     "titre": "Dieu du divertissement",
+    "races": [
+      "gnome"
+    ],
     "blessings": [
       "benediction-de-souffle",
       "benediction-de-charisme",
@@ -2120,11 +2266,19 @@
       "id": "coeur-de-shallya"
     },
     "label": "Shallya",
+    "presentation": {
+      "rang": 3,
+      "gravure": "temple-shallya",
+      "propos": "Là où passent la peste et la guerre, ses colombes se posent. Ses fidèles soignent l’ami comme l’inconnu, et ne prennent pour arme qu’un bâton."
+    },
     "couleur": "#e8627c",
     "grantGroups": [
       "religion"
     ],
     "titre": "Déesse de la miséricorde",
+    "races": [
+      "humain"
+    ],
     "blessings": [
       "benediction-de-conscience",
       "benediction-de-convalescence",
@@ -2333,12 +2487,21 @@
       "id": "marteau-de-sigmar"
     },
     "label": "Sigmar",
+    "presentation": {
+      "rang": 1,
+      "gravure": "temple-sigmar",
+      "propos": "Un homme, un marteau, et l’Empire est né. Ses prêtres marchent devant les armées, bénissent les bannières et brisent ce que les Ténèbres envoient."
+    },
     "couleur": "#e5533d",
     "grantGroups": [
       "sigmarite",
       "religion"
     ],
     "titre": "Dieu de l'Empire",
+    "races": [
+      "humain",
+      "halfling"
+    ],
     "blessings": [
       "benediction-de-bataille",
       "benediction-de-courage",
@@ -2422,6 +2585,11 @@
     "id": "slaanesh",
     "type": "gods",
     "label": "Slaanesh",
+    "presentation": {
+      "rang": 26,
+      "gravure": "vent-interdit",
+      "propos": "Toujours plus fort, toujours plus loin : chaque plaisir en réclame un autre, et le dernier est un supplice."
+    },
     "couleur": "#dd78cc",
     "titre": "Dieu de l'Excès",
     "blessings": [],
@@ -2577,9 +2745,20 @@
     "id": "solkan",
     "type": "gods",
     "label": "Solkan",
+    "presentation": {
+      "rang": 17,
+      "gravure": "vent-feu",
+      "propos": "La vengeance juste, et le soleil pour témoin. Le dieu de la Loi n’accorde ni plaisir ni pardon : il donne une flamme à qui sait punir."
+    },
+    "embleme": {
+      "id": "epee-de-flamme"
+    },
     "couleur": "#fff2b0",
     "grantGroups": [
       "religion"
+    ],
+    "races": [
+      "humain"
     ],
     "blessings": [
       "benediction-de-bataille",
@@ -2662,12 +2841,23 @@
     "id": "stromfels",
     "type": "gods",
     "label": "Stromfels",
+    "presentation": {
+      "rang": 19,
+      "gravure": "temple-manann",
+      "propos": "Le requin aussi a ses fidèles. Pirates et naufrageurs lui offrent la tempête et le sang : son culte se murmure, et se paie de la corde."
+    },
+    "embleme": {
+      "id": "aileron-de-stromfels"
+    },
     "couleur": "#55789c",
     "grantGroups": [
       "stromfelsien",
       "religion"
     ],
     "titre": "Dieu Requin",
+    "races": [
+      "humain"
+    ],
     "blessings": [
       "benediction-de-bataille",
       "benediction-de-courage",
@@ -2756,11 +2946,20 @@
       "id": "ramure-de-taal"
     },
     "label": "Taal",
+    "presentation": {
+      "rang": 6,
+      "gravure": "temple-taal",
+      "propos": "Les forêts, les bêtes et les cimes lui appartiennent. On le prie loin des murs, vêtu de cuir et de peaux, et l’on ne tue que pour vivre."
+    },
     "couleur": "#b07a42",
     "grantGroups": [
       "religion"
     ],
     "titre": "Dieu de la nature",
+    "races": [
+      "humain",
+      "halfling"
+    ],
     "blessings": [
       "benediction-de-bataille",
       "benediction-de-conscience",
@@ -2911,6 +3110,11 @@
     "id": "tzeentch",
     "type": "gods",
     "label": "Tzeentch",
+    "presentation": {
+      "rang": 27,
+      "gravure": "vent-interdit",
+      "propos": "Tout change, et rien n’arrive par hasard. Il donne la magie à pleines mains, et garde pour lui le prix."
+    },
     "couleur": "#3f8be8",
     "titre": "Dieu de l'Ambition",
     "blessings": [],
@@ -3020,12 +3224,20 @@
       "id": "loup-d-ulric"
     },
     "label": "Ulric",
+    "presentation": {
+      "rang": 2,
+      "gravure": "temple-ulric",
+      "propos": "Le Loup de l’hiver ne protège pas les faibles : il leur apprend à mordre. On le sert le fer au poing et le visage au vent, sans ruse et sans poudre."
+    },
     "couleur": "#a9d8f5",
     "grantGroups": [
       "ulricain",
       "religion"
     ],
     "titre": "Dieu de la guerre",
+    "races": [
+      "humain"
+    ],
     "blessings": [
       "benediction-de-bataille",
       "benediction-de-courage",
@@ -3239,12 +3451,20 @@
       "id": "balance-de-verena"
     },
     "label": "Verena",
+    "presentation": {
+      "rang": 4,
+      "gravure": "temple-verena",
+      "propos": "La balance, la chouette et l’épée : juger, savoir, trancher. On la sert dans les bibliothèques et les tribunaux, et jamais par un mensonge."
+    },
     "couleur": "#f2f0ea",
     "grantGroups": [
       "religion",
       "verenien"
     ],
     "titre": "Déesse de la sagesse",
+    "races": [
+      "humain"
+    ],
     "blessings": [
       "benediction-de-chance",
       "benediction-de-conscience",
@@ -3371,9 +3591,20 @@
     "id": "vieille-foi",
     "type": "gods",
     "label": "Vieille Foi",
+    "presentation": {
+      "rang": 18,
+      "gravure": "temple-rhya",
+      "propos": "Avant les temples, il y avait les pierres, les chênes et l’eau des sources. Quelques-uns s’en souviennent encore, loin des villes et de ceux qui les pourchassent."
+    },
+    "embleme": {
+      "id": "triple-spirale"
+    },
     "couleur": "#7f9b62",
     "grantGroups": [
       "religion"
+    ],
+    "races": [
+      "humain"
     ],
     "blessings": [
       "benediction-de-bataille",
@@ -4467,7 +4698,7 @@
           "kind": "blocs",
           "sec": "largest-temple-zhufbar",
           "secOcc": 1,
-          "b0": 3,
+          "b0": 2,
           "finSec": "strictures",
           "finSecOcc": 7,
           "b1": 0,
@@ -4478,24 +4709,35 @@
     "source": {
       "book": "guide-des-nains",
       "page": 141,
-      "note": "DPG 39 l.187-211"
+      "note": "DPG 39 l.187-209"
     },
     "associatedSkills": [
       "metier",
       "savoir",
       "evaluation"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de l’ingénierie (DPG 39 l.197)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de l’ingénierie (DPG 39 l.195)."
   },
   {
     "id": "bylorak",
     "type": "gods",
     "label": "Bylorak",
+    "presentation": {
+      "rang": 23,
+      "gravure": "temple-marais",
+      "propos": "Sous l’eau noire dorment les morts de la Grande Peste. Le dieu des marais garde leur repos, et soulage ceux qui souffrent encore."
+    },
+    "embleme": {
+      "id": "roseaux-du-marais"
+    },
     "couleur": "#6b8e23",
     "grantGroups": [
       "religion"
     ],
     "titre": "Dieu des marais",
+    "races": [
+      "humain"
+    ],
     "blessings": [
       "benediction-de-convalescence",
       "benediction-de-protection",

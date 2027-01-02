@@ -8,29 +8,28 @@ import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
 import { ouvrirLesOptions, cliquer, fermerLesOptions, GESTE_DU_RECIT, passer, piedAuChamp, reglerLaReglette } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
-import {
-  fermerLeCombat,
-  ouvrirLeCombat,
-  pionsDu,
-  poserLePas,
-  type CombatDuProjet,
-} from './ecranDeCombat';
+import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
+import { AVANT_LE_CHOC_MS, avantLeTir, estJoue } from './figurants';
+import type { CombatDuProjet } from './figurinesDuCombat';
+import { pionsDu } from './mesuresDesPions';
+import { poserLePas, dureeDesEffets } from './animationDuCoup';
 import { gisant } from './pionCouche';
-import { dureeDesEffets } from './tempsDesEffets';
+import { LE_CHAMP_SE_POSE_MS } from './tempsDesEffets';
 import { combatOuvert } from './combatALEcran';
-import { ECHELLE_DES_FIGURINES, ouvertureDuPlateau, poserALEchelle, TETE } from './plateau';
+import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
+import { ouvertureDuPlateau, PIED_DU_PION, poserALEchelle, TETE } from './plateau';
 import { TH, TW } from '../../src/geometry/iso';
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { MARQUES, type NomDeMarque } from '../kit/etats';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { texteDeLaMarque } from '../../src/hote/journal';
-import type { CombattantProjete } from '../../src/hote/projection';
 import { chargerLesPreferences, gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
 import type { Son } from '../kit/sons';
 import { VIE_DE_LA_PAGE } from './page';
+import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
@@ -231,7 +230,8 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [pasAvec(effets), pasAvec([]), pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
   };
   const pion = (id: string) => ecran.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(id)}"]`)!;
-  const textes = (el: ParentNode) => [...el.querySelectorAll('.flottant')].map((f) => f.textContent);
+  const repere = (id: string) => ecran.querySelector<HTMLElement>(`.repere[data-de="${CSS.escape(id)}"]`);
+  const textes = (el: ParentNode | null) => [...el?.querySelectorAll('.flottant') ?? []].map((f) => f.textContent);
 
   poserLEcranDeJsdom();
   beforeEach(() => {
@@ -242,6 +242,31 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     fermerLeCombat();
     ecran.remove();
     vi.useRealTimers();
+  });
+
+  it('ce qu’un coup fait à sa cible se montre à son arrivée, et ses textes montent l’un sous l’autre', () => {
+    const tombee = { ...base, effets: [coup({ trajet: { projectile: 'fleche', dureeS: 0.9, hauteurM: 1 }, flottants: [blessures, { ...blessures, texte: 'hors de combat' }] })], coups: [], plateau: base.plateau.map((c) => (c.id === b.id ? { ...c, horsDAction: true, pb: [0, c.pb[1]] as typeof c.pb } : c)) };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [pasAvec([]), tombee, tombee] }, suite: '', fin: () => {}, gloser: () => {} });
+    while (!pion(b.id).classList.contains('cible')) vi.advanceTimersToNextTimer();
+    vi.advanceTimersByTime(850);
+    expect([pion(b.id).classList.contains('gisant'), pion(b.id).querySelector<HTMLElement>('.pv-fig i')!.style.width]).not.toContain('0%');
+    while (textes(repere(b.id)).length < 2) vi.advanceTimersToNextTimer();
+    expect([pion(b.id).classList.contains('gisant'), pion(b.id).querySelector<HTMLElement>('.pv-fig i')!.style.width]).toEqual([true, '0%']);
+    expect([...repere(b.id)!.querySelectorAll<HTMLElement>('.flottant')].map((f) => f.dataset.rang)).toEqual(['0', '1']);
+  });
+
+  it('la jauge de qui prend deux coups dans le pas en perd un à la fois', () => {
+    const coups = [2, 3].map((pris) => ({ de: a.id, vers: b.id, allie: false, genre: 'melee' as const, touche: true, blessures: pris }));
+    const frappe = { ...base, effets: [coup({ flottants: [{ ...blessures, texte: '-2' }] }), coup({ flottants: [{ ...blessures, texte: '-3' }] })], coups, plateau: base.plateau.map((c) => (c.id === b.id ? { ...c, pb: [5, 10] as [number, number] } : c)) };
+    const avant = { ...pasAvec([]), plateau: base.plateau.map((c) => (c.id === b.id ? { ...c, pb: [10, 10] as [number, number] } : c)) };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [avant, frappe, frappe] }, suite: '', fin: () => {}, gloser: () => {} });
+    const vues = new Set<string>(), jauge = pion(b.id).querySelector<HTMLElement>('.pv-fig i')!;
+    for (let i = 0; i < 400; i++) { vues.add(jauge.style.width); vi.advanceTimersByTime(16); }
+    expect([...vues]).toEqual(['100%', '80%', '50%']);
   });
 
   it('l’écran recadre son plateau quand la fenêtre change de taille, sans que le projet qui l’ouvre s’en charge (#6603)', () => {
@@ -285,7 +310,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ecran = document.createElement('section');
     document.body.append(ecran);
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [{ ...base, terrain }] }, suite: '', fin: () => {}, gloser: () => {} });
-    const fleches = () => [...ecran.querySelectorAll<HTMLElement>('.fleche-du-but')];
+    const fleches = () => [...ecran.querySelectorAll<HTMLElement>('.fleche-du-repere')];
     const champ = ecran.querySelector<HTMLElement>('.champ-de-bataille')!;
     expect(fleches().filter((f) => f.dataset.bulle === 'Le coffre').map((f) => f.dataset.camp)).toEqual(['groupe']);
     fleches().find((f) => f.dataset.bulle === 'Le coffre')!.click();
@@ -301,11 +326,11 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toileEnregistree().ctx as never);
     const visuel = Object.keys(MARQUES)[0] as NomDeMarque;
     const marque = { id: { kind: 'etat' as const, id: 'sonne' }, valeur: 1, perte: null, couleur: '#123456', visuel, famille: null, son: null, couche: false };
-    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'attaque' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } };
+    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'attaque' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null }, cause: null, vers: null };
     ecran = document.createElement('section');
     document.body.append(ecran);
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [{ ...pasAvec([geste]), marques: { ...base.marques, [b.id]: [marque] } }, pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
-    vi.advanceTimersByTime(400);
+    vi.advanceTimersByTime(LE_CHAMP_SE_POSE_MS + 400);
     const { cadrage } = poserLePas(document.createElement('div'), base);
     const k = () => Number(ecran.querySelector<HTMLElement>('.plateau-cadre')!.style.getPropertyValue('--k'));
     const finesse = () => Math.min(4096 / cadrage.largeur, k() * Math.min(2, window.devicePixelRatio || 1));
@@ -382,16 +407,19 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     };
     const debout = tombes.map((c) => pile(c.id));
     vi.runAllTimers();
-    tombes.forEach((c, i) => {
+    /** Le haut de la pile, au-dessus de la tête couchée. */
+    const ecarts = tombes.map((c, i) => {
       expect(pion(c.id).classList.contains('gisant'), c.id).toBe(true);
       const [tx, ty, angle] = (pion(c.id).style.getPropertyValue('--gisant').match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
       const a = (angle * Math.PI) / 180;
-      const [x, y] = teteDeLaFigurine(c, c.camp === 'groupe' ? 'groupe' : 'ennemis');
-      const [dx, dy] = [x * Math.cos(a) - y * Math.sin(a) + tx - x, x * Math.sin(a) + y * Math.cos(a) + ty - y];
+      const [x, y] = teteDeLaFigurine(c, c.camp);
+      const [dx, tete] = [x * Math.cos(a) - y * Math.sin(a) + tx - x, PIED_DU_PION[1] + x * Math.sin(a) + y * Math.cos(a) + ty];
       const [l, t] = pile(c.id);
       expect(l - debout[i][0], `${c.camp} ${c.id}`).toBeCloseTo(dx, 3);
-      expect(t - debout[i][1], `${c.camp} ${c.id}`).toBeCloseTo(dy, 3);
+      expect(t, `${c.camp} ${c.id}`).toBeLessThan(tete);
+      return tete - t;
     });
+    expect(ecarts[0]).toBeCloseTo(ecarts[1], 3);
   });
 
   it('« Passer » pendant un coup ne laisse aucune cible marquée', () => {
@@ -428,8 +456,8 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ouvrir([coup({ de: null, flottants: [{ ...blessures, critique: true }] })]);
     vi.advanceTimersByTime(1000);
     const cible = pion(b.id);
-    expect([cible.classList.contains('frappe'), cible.style.getPropertyValue('--ux'), cible.style.getPropertyValue('--uy'), textes(cible)]).toEqual([true, '0', '0', ['-4']]);
-    expect(cible.querySelector('.flottant')!.classList.contains('critique')).toBe(true);
+    expect([cible.classList.contains('frappe'), cible.style.getPropertyValue('--ux'), cible.style.getPropertyValue('--uy'), textes(repere(b.id))]).toEqual([true, '0', '0', ['-4']]);
+    expect(repere(b.id)!.querySelector('.flottant')!.classList.contains('critique')).toBe(true);
   });
 
   it('un déplacement à traînée la peint le long de ses cases, de pied en pied (#5871)', () => {
@@ -450,9 +478,9 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const toile = toileEnregistree();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toile.ctx as never);
     const fureur = vi.spyOn(VISUELS, 'fureur');
-    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'charge' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } };
+    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'charge' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null }, cause: null, vers: null };
     ouvrir([geste]);
-    vi.advanceTimersByTime(400);
+    vi.advanceTimersByTime(LE_CHAMP_SE_POSE_MS + 400);
     const plateau = poserLePas(document.createElement('div'), base);
     expect(toile.appels.filter((x) => x.startsWith('fillText(')).map((x) => x.split(',')[0]), 'la vignette porte le nom de l’entité')
       .toContain(`fillText(${libelleDeLaSource({ entite: geste.entite })}`);
@@ -464,10 +492,10 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
   it.each([0.1, 1.5])('un coup tiré arrive au bout du vol que le noyau donne (%s s), et son pas lui en laisse le temps', (dureeS) => {
     const tir = coup({ trajet: { projectile: 'fleche', dureeS, hauteurM: 0 } });
     ouvrir([tir]);
-    vi.advanceTimersByTime(dureeS * 1000 - 1);
-    expect(textes(pion(b.id))).toEqual([]);
+    vi.advanceTimersByTime(avantLeTir(pion(a.id)) + dureeS * 1000 - 1);
+    expect(textes(repere(b.id))).toEqual([]);
     vi.advanceTimersByTime(1);
-    expect(textes(pion(b.id))).toEqual(['-4']);
+    expect(textes(repere(b.id))).toEqual(['-4']);
     expect(dureeDesEffets([tir])).toBeGreaterThan(dureeS * 1000);
   });
 
@@ -481,9 +509,9 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     document.body.append(ecran);
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [pasAvec([]), pasAvec([tir]), pasAvec([])].map(loin) }, suite: '', fin: () => {}, gloser: () => {} });
     expect([auChamp(a.id), auChamp(b.id)], 'à l’ouverture').toEqual([true, false]);
-    while (!textes(pion(b.id)).length) vi.advanceTimersToNextTimer();
+    while (!textes(repere(b.id)).length) vi.advanceTimersToNextTimer();
     expect(auChamp(b.id), 'à l’impact').toBe(true);
-    while (textes(pion(b.id)).length) {
+    while (textes(repere(b.id)).length) {
       expect(auChamp(b.id), 'tant que le flottant monte').toBe(true);
       vi.advanceTimersToNextTimer();
     }
@@ -514,6 +542,19 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     expect([vi.getTimerCount(), !!ecran.querySelector(GESTE_DU_RECIT), ecran.querySelectorAll('.flottant, .repere, .cible').length]).toEqual([0, true, 0]);
     fermerLeCombat();
     expect([vi.getTimerCount(), combatOuvert(), ecran.hidden, fin.mock.calls.length]).toEqual([0, false, true, 1]);
+  });
+
+  it('un défilement du champ encore à dire quand la scène finit ne lit plus cette scène (MyEdO/game#7875)', () => {
+    vi.useFakeTimers();
+    const ecran = document.createElement('div'), vie = new AbortController(), erreurs: string[] = [];
+    const relever = (ev: ErrorEvent) => { erreurs.push(ev.message); ev.preventDefault(); };
+    addEventListener('error', relever);
+    ouvrirLeCombat(ecran, { ...projet, vie: vie.signal });
+    const champ = ecran.querySelector('.champ-de-bataille')!;
+    vie.abort();
+    champ.dispatchEvent(new Event('scroll'));
+    removeEventListener('error', relever);
+    expect(erreurs).toEqual([]);
   });
 
   it.each([
@@ -600,7 +641,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
 
   it('un coup joue le son de son départ à son départ et celui de son arrivée au contact, au gain du joueur', () => {
     ouvrir([pasAvec([{ quoi: 'coup', de: a.id, vers: b.id, issue: 'touche', couleur: '#d8d8e0', depart: phase('depart'), trajet: null, arrivee: phase('arrivee'), flottants: [] }]), pasAvec([]), pasAvec([])]);
-    vi.advanceTimersByTime(299);
+    vi.advanceTimersByTime((estJoue(ecran.querySelector(`.pion[data-id="${CSS.escape(a.id)}"]`)) ? AVANT_LE_CHOC_MS : 300) - 1);
     expect(lus()).toEqual([['depart.ogg', true]]);
     vi.advanceTimersByTime(1);
     expect(lus()).toEqual([['depart.ogg', true], ['arrivee.ogg', true]]);
@@ -610,11 +651,11 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   it.each<[string, () => Effet, string[]]>([
     ['une incantation', () => ({ quoi: 'incantation', de: a.id, vers: b.id, reussie: true, couleur: '#fff', depart: phase('depart'), arrivee: phase('arrivee'), flottants: [] }), ['depart', 'arrivee']],
     ['une zone', () => ({ quoi: 'zone', de: a.id, centre: { x: b.pos![0], y: b.pos![1], z: 0 }, cases: [], couleur: '#fff', depart: phase('depart'), trajet: null, nappe: phase('arrivee') }), ['depart', 'arrivee']],
-    ['un geste', () => ({ quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'saut' }, couleur: '#fff', rendu: phase('depart') }), ['depart']],
+    ['un geste', () => ({ quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'saut' }, couleur: '#fff', rendu: phase('depart'), cause: null, vers: null }), ['depart']],
     ['un déplacement', () => ({ quoi: 'deplacement', qui: a.id, cases: [], allure: null, trainee: { visuel: null, son: son('depart'), couleur: '#fff' }, emportePar: null }), ['depart']],
   ])('%s joue le son de chacune de ses phases', (_nom, effet, attendus) => {
     ouvrir([pasAvec([effet()]), pasAvec([]), pasAvec([])]);
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1000 + avantLeTir(ecran.querySelector(`.pion[data-id="${CSS.escape(a.id)}"]`)));
     expect(lus()).toEqual(attendus.map((id) => [`${id}.ogg`, true]));
   });
 
@@ -634,18 +675,28 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
 
   it('le son d’une marque joue en boucle tant qu’elle dure, et s’arrête quand son porteur la perd', () => {
     const marque = { id: { kind: 'etat' as const, id: 'en-flammes' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
-    ouvrir([pasAvec([], { ...sansMarque, [b.id]: [marque] }), pasAvec([], { ...sansMarque, [b.id]: [marque] }), pasAvec([]), pasAvec([])]);
+    ouvrir([pasAvec([], { ...sansMarque, [b.id]: [marque] }), { ...pasAvec([], { ...sansMarque, [b.id]: [marque] }), actif: b.id }, pasAvec([]), pasAvec([])]);
     expect([audio.lus.map((l) => l.loop), lus()]).toEqual([[true], [['crepitement.ogg', true]]]);
-    vi.advanceTimersToNextTimer();
+    const UN_PAS_VIDE_MS = 160;
+    vi.advanceTimersByTime(UN_PAS_VIDE_MS);
     expect(lus(), 'la marque dure : sa boucle continue, sans seconde').toEqual([['crepitement.ogg', true]]);
-    vi.advanceTimersToNextTimer();
+    vi.advanceTimersByTime(UN_PAS_VIDE_MS);
     expect(lus()).toEqual([['crepitement.ogg', false]]);
+  });
+
+  it('les pas d’un même tour qui se suivent sans rien montrer durent ensemble un seul battement', () => {
+    const marque = { id: { kind: 'etat' as const, id: 'en-flammes' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
+    ouvrir([pasAvec([]), pasAvec([]), pasAvec([]), { ...pasAvec([], { ...sansMarque, [b.id]: [marque] }), actif: b.id }]);
+    vi.advanceTimersByTime(150);
+    expect(lus()).toEqual([]);
+    vi.advanceTimersByTime(20);
+    expect(lus()).toEqual([['crepitement.ogg', true]]);
   });
 
   it('« Passer » coupe ce qui joue et ne joue plus rien ; la fermeture coupe la boucle d’une marque de l’issue', () => {
     const marque = { id: { kind: 'etat' as const, id: 'en-flammes' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     const enFeu = { ...sansMarque, [b.id]: [marque] };
-    ouvrir([pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }], enFeu), pasAvec([], enFeu), pasAvec([], enFeu)]);
+    ouvrir([pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }], enFeu), { ...pasAvec([], enFeu), actif: b.id }, pasAvec([], enFeu)]);
     vi.advanceTimersByTime(1);
     expect(lus()).toEqual([['crepitement.ogg', true], ['pas.ogg', true]]);
     expect(passer(ecran), '« Passer » au chrome').toBe(true);

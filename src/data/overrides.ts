@@ -11,6 +11,7 @@
  * (`RACINES_VIVANTES`, `collectionDuDataset`) : ce que le save sérialise, et ce que
  * compose le catalogue du processus (`catalogueDuProcessus`).
  */
+import type { EntreeDuDataset } from './schemas/catalogue/catalogue';
 import { tableTotale } from '../lib/tableTotale';
 import { GELER_LA_DONNEE, gelerProfond } from '../lib/gelerProfond';
 import {
@@ -81,7 +82,6 @@ import {
   semencesDeScene,
   defautsDeCompilation,
   races,
-  allAxes,
   calendarMonths,
   calendarIntercalary,
   calendarWeekdays,
@@ -136,7 +136,6 @@ import {
   etatsDObjet,
   artefacts,
   astres,
-  petitsProdiges,
   jauges,
   contacts,
   motivations,
@@ -151,12 +150,10 @@ import {
 // pas la façade `index.ts`) — importés DIRECTEMENT ici (même patron que `massBattle*` ci-dessus, qui
 // vient déjà d'`engine/massBattle.ts`). Le module JSON est un singleton ESM : cette référence EST la
 // même que celle lue par le moteur → l'édition Codex (splice en place) reste visible en jeu.
-import type { DiceSpec } from '../engine/dice';
-import { versDisque } from './schemas/grammaire/prose';
 import { OBSESSIONS } from './obsessions';
 import { STRUCTURE_CRITICALS } from './structureCriticals';
-import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, DATASETS_EDITABLES_DERIVE } from './schemas/exposition-derivee';
-import { atteindre, elementDeLaListe } from './schemas/grammaire/collection-cle';
+import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE } from './schemas/exposition-derivee';
+import { elementDeLaListe } from './schemas/grammaire/collection-cle';
 import type { EcritureDEnTete } from './schemas/catalogue/atelier';
 import { estPrefixeDeSuite, pasDeLaSuite, suivreLeChemin, suiteAvecPas } from './schemas/grammaire/cle-d-espace';
 import { SCHEMA_DEFS } from './schemas/_registry.generated';
@@ -182,7 +179,7 @@ import type * as ivresse from './schemas/defs/sante/drunkenness';
 // patron que `disponibilite`/`riverNavigation`), Incantations Imparfaites/Colère des dieux (LDB 46/40,
 // 3 tables NICHÉES dans `miscast.json`, même patron que `criticalsTete`/`aaCriticalsTete`).
 import miscastRawJson from './miscast.json';
-import { rangeesDe, type RangeeDe } from './schemas/rangees';
+import { rangeesDe } from './schemas/rangees';
 import type * as imparfaites from './schemas/defs/magie/miscast';
 // Tailles (`sizes.json`) : ses 3 tables NICHÉES sont lues dans le document que le catalogue composé garde
 // par référence (`engine/size.ts`, `noyau/monde/footprint.ts`) — d'où la fusion EN PLACE récursive de `setObjectDataset`.
@@ -203,10 +200,7 @@ import type * as ventsTourbillonnants from './schemas/defs/magie/vents-tourbillo
 import navalProgressionJson from './naval-progression.json';
 import type * as progressionDeNavire from './schemas/defs/mer/naval-progression';
 import { estObjet } from '../lib/objet.mjs';
-
-/** Entrée d'une table de miscast (`entries` d'un document de `miscast.json`) : ses `ops` portent le terme de
- *  Péché non lié (`opsAuPecheSchema`), projetés par un renderer DÉDIÉ côté Codex (jamais `passiveSection`). */
-export type MiscastRowEntry = RangeeDe<typeof imparfaites>;
+import { petitsProdiges } from './collections';
 
 // Les documents-tables de `criticals.json` (4 Localisations par jeu) : rangées des documents de base pour les surcharges du processus.
 const criticalsTete = critiqueEntries('criticals-ldb-tete');
@@ -259,8 +253,6 @@ const ARRAYS = {
   // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.
   actions: ACTIONS,
   pregens, oups, talentsAleatoires, optionsDeCreation, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,
-  // Axes de forces/faiblesses (#409) — mécanique MAISON, éditable au Codex comme tout catalogue.
-  axes: allAxes,
   // Apparences d'objet (#2948) : catalogue d'art, édité au fichier.
   apparences,
   // Carrures (#2972) : vocabulaire d'art, édité au fichier.
@@ -281,7 +273,7 @@ const ARRAYS = {
   tavernGames: TAVERN_GAMES, obsessions: OBSESSIONS, merchants: MERCHANT_ARCHETYPES,
   structureCriticals: STRUCTURE_CRITICALS, traumas: datasetDe<typeof traumasDef>(RACINES_VIVANTES['traumas.json'] as object),
   // Catalogue des cargaisons (#1684) : le dataset éditable est le tableau BRUT du JSON (marchandises ET
-  // marqueurs de l'Index, des deux voies), pas la vue filtrée `marchandisesDe` — sinon une réécriture
+  // marqueurs de l'Index, des deux voies), pas une vue filtrée — sinon une réécriture
   // du dataset perdrait les marqueurs. Le Compendium, lui, n'affiche que les marchandises (filtre à la
   // VUE, `noyau/codex/categories/monde.ts`).
   cargoes: CARGO_ENTRIES, riverPerils: RIVER_PERILS,
@@ -371,21 +363,10 @@ const OBJECTS = {
 export type ObjectDatasetKey = keyof typeof OBJECTS;
 export const OBJECT_DATASET_KEYS = Object.keys(OBJECTS) as ObjectDatasetKey[];
 
-/** Tableau live d'un dataset (même référence que l'export façade → lecture/itération par les consommateurs). */
+/** Le tableau vivant d'un dataset, tel que `setDataset` l'écrit : ses entrées portent leurs `variants`, qu'une collection
+ *  composée (`collectionDuCatalogue`) replie. @internal */
 export function datasetArray<K extends DatasetKey>(key: K): (typeof ARRAYS)[K] {
   return ARRAYS[key];
-}
-
-/** Les entrées d'un dataset-tableau vues comme objets JSON : lecture GÉNÉRIQUE (atelier du Codex, suggestions de
- *  saisie) d'un dataset que sa clé ne nomme qu'à l'exécution. Mêmes entrées que `datasetArray`, dans une liste neuve. */
-export function entreesDuDataset(key: DatasetKey): Record<string, unknown>[] {
-  const entrees: readonly unknown[] = ARRAYS[key];
-  return entrees.filter(estObjet);
-}
-
-/** Objet live d'un dataset-objet (même référence que l'export façade → vue live des consommateurs). */
-export function datasetObject<K extends ObjectDatasetKey>(key: K): (typeof OBJECTS)[K] {
-  return OBJECTS[key];
 }
 
 /** Fichier disque d'un dataset-objet : celui du def qui déclare sa route `object`. */
@@ -426,8 +407,8 @@ const livrees = new Map<DatasetKey, readonly unknown[]>();
 
 /** Remplace EN PLACE le contenu d'un dataset (jamais de réassignation du binding) et VERSIONNE
  *  l'écriture — l'identité du tableau ne bougeant pas, la version est le seul témoin qu'un index
- *  mémoïsé (`indexParId`, `data/index.ts`) puisse consulter (#1692). Remettre ses entrées livrées le ramène au seed. */
-export function setDataset<K extends DatasetKey>(key: K, next: readonly EntreeVivante<(typeof ARRAYS)[K][number]>[]): void {
+ *  mémoïsé (`memoParVersion`) puisse consulter (#1692). Remettre ses entrées livrées le ramène au seed. */
+export function setDataset<K extends DatasetKey>(key: K, next: readonly (EntreeVivante<(typeof ARRAYS)[K][number]> | EntreeDuDataset<K>)[]): void {
   graineDeLaBase();
   const arr = ARRAYS[key] as unknown[];
   if (datasetAuSeed(key)) livrees.set(key, arr.slice());
@@ -438,34 +419,8 @@ export function setDataset<K extends DatasetKey>(key: K, next: readonly EntreeVi
   if (arr.length === livree?.length && arr.every((e, i) => e === livree[i])) marquerAuSeed(key);
 }
 
-/** Fichier disque d'un dataset-tableau ÉDITABLE : celui du document qui le porte (`DATASET_FICHIER_DERIVE`). */
-export function datasetFile(key: DatasetKey): string {
-  const fichier = DATASET_FICHIER_DERIVE[key];
-  if (fichier === undefined || !DATASETS_EDITABLES_DERIVE.has(key)) {
-    throw new Error(
-      `datasetFile('${key}') : aucun document de \`SCHEMA_DEFS\` ne déclare l'édition de ce dataset ` +
-        `(\`exposition.edit\` = dataset ou niche) — sans route d'édition déclarée il n'y a pas de fichier ` +
-        `de sauvegarde : déclarer au def, ou ne pas sauvegarder.`,
-    );
-  }
-  return fichier;
-}
-
 /** Schéma de chaque document de `src/data` : ses marques de collection guident la navigation. */
 const SCHEMA_DU_FICHIER = new Map(SCHEMA_DEFS.map((d) => [d.file, d.schema] as const));
-
-/**
- * COLLECTION d'une clé de dataset, sur la racine vivante de son fichier (`DATASET_FICHIER_DERIVE`) —
- * trois cas : route `dataset` ou `none` + `dataset`, la liste marquée de la racine (suite `''`) ; route
- * `niche`, la collection au bout de la suite que déclare `niche.categories` ; route `object`, la
- * RACINE elle-même. La co-descente ne valide pas : un arbre invalide se navigue (`atteindre`).
- */
-export function collectionDuDataset(cle: CleDeDataset): unknown {
-  const fichier = DATASET_FICHIER_DERIVE[cle];
-  const racine = RACINES_VIVANTES[fichier];
-  const suite = DATASET_SUITE_DERIVE[cle];
-  return suite === undefined ? racine : atteindre(SCHEMA_DU_FICHIER.get(fichier), racine, suite)?.valeur;
-}
 
 /** Les clés de dataset de chaque fichier : une écriture sur l'une change la racine du fichier. */
 const CLES_DU_FICHIER = new Map<string, CleDeDataset[]>();
@@ -553,50 +508,22 @@ export function setEnTete(cle: DatasetKey, ecritures: readonly EcritureDEnTete[]
   }
 }
 
-/** La valeur du champ d'en-tête `champ` de l'ancêtre `ancetre` de la catégorie `cle` (`noeudDEnTete`). */
+/** La valeur du champ d'en-tête `champ` de l'ancêtre `ancetre` de la catégorie `cle` (`noeudDEnTete`).
+ *  @internal */
 export function champDEnTete(cle: DatasetKey, ancetre: string, champ: string): unknown {
   return noeudDEnTete(cle, ancetre, champ)[champ];
 }
 
 /** L'ANCÊTRE le plus proche de la collection de `cle` qui porte un dé de tirage `die` (le document d'une
  *  table, `tableTiree`, ou la racine qui le partage entre ses tables), par sa suite ; `undefined` quand
- *  aucun n'en porte — le dé est alors un champ de l'ENTRÉE (`setDataset`), ou la table n'en a pas. */
+ *  aucun n'en porte — le dé est alors un champ de l'ENTRÉE (`setDataset`), ou la table n'en a pas.
+ *  @internal */
 export function ancetreDuDe(cle: DatasetKey): string | undefined {
   const suite = DATASET_SUITE_DERIVE[cle];
   if (!suite) return undefined;
   const fichier = DATASET_FICHIER_DERIVE[cle];
   const prefixes = pasDeLaSuite(suite).slice(0, -1).reduce((acc, pas) => [...acc, suiteAvecPas(acc[acc.length - 1], pas)], ['']);
   return prefixes.reverse().find((a) => { const n = noeudAuPrefixe(fichier, a); return estObjet(n) && estObjet(n.die); });
-}
-
-/** Le DÉ DE TIRAGE de la table du dataset `key`, quand un ancêtre de sa collection le porte (`ancetreDuDe`). */
-export function deDeLaTable(key: DatasetKey): DiceSpec | undefined {
-  const ancetre = ancetreDuDe(key);
-  return ancetre === undefined ? undefined : (champDEnTete(key, ancetre, 'die') as DiceSpec);
-}
-
-/** Ce dataset a-t-il une route d'ÉDITION déclarée ? (sinon `datasetFile` refuse — #1530) */
-export function datasetEditable(key: DatasetKey): boolean {
-  return DATASETS_EDITABLES_DERIVE.has(key);
-}
-/** Racine à SÉRIALISER au save : la racine VIVANTE du fichier du dataset (`RACINES_VIVANTES`) — ses
- *  collections sœurs et son enveloppe survivent à l'édition d'une seule —, en FORME DISQUE.
- *
- *  `versDisque` est la porte UNIQUE entre la forme RUNTIME (le `desc` d'une entrée adressée est
- *  matérialisé par le plugin `wfrp:prose-source` au chargement du module JSON) et la forme DISQUE
- *  (`desc` ⊕ `descRef`, `schemas/grammaire/prose.ts`) : sans elle, un save réécrirait la prose du
- *  livre DANS la donnée, et le schéma la refuserait. Elle rend une COPIE — le dataset vivant n'est
- *  jamais amputé. */
-export function datasetSerializeRoot(key: DatasetKey): unknown {
-  return versDisque(RACINES_VIVANTES[DATASET_FICHIER_DERIVE[key]]);
-}
-
-/** Racine à SÉRIALISER au save d'un dataset-OBJET (fiches de règle, `details`…), en FORME DISQUE —
- *  la porte SYMÉTRIQUE de `datasetSerializeRoot` pour l'autre branche de sauvegarde de `CodexEdit`.
- *  `datasetObject` sert la lecture RUNTIME (même référence que la façade) : la sortie disque passe
- *  par ici, sinon un `desc` matérialisé repartirait dans la donnée et le schéma refuserait le save. */
-export function datasetObjectSerializeRoot(key: ObjectDatasetKey): unknown {
-  return versDisque(RACINES_VIVANTES[DATASET_FICHIER_DERIVE[key]]);
 }
 
 /** Fusion EN PLACE RÉCURSIVE : les sous-objets et sous-tableaux gardent leur identité (mutés par
@@ -624,7 +551,8 @@ export function setObjectDataset<K extends ObjectDatasetKey>(key: K, next: (type
 }
 
 /** Réinitialise tous les datasets (tableaux ET objets) au seed d'origine (JSON app-owned) ; un dataset
- *  qu'aucune écriture n'a versionné depuis sa dernière pose du seed le porte déjà, et reste en place. */
+ *  qu'aucune écriture n'a versionné depuis sa dernière pose du seed le porte déjà, et reste en place.
+ *  @internal */
 export function resetData(): void {
   const { tableaux, objets, enTetes } = graineDeLaBase();
   for (const [fichier, parAncetre] of enTetes)

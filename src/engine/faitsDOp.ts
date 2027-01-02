@@ -29,7 +29,8 @@ import { itemFromGive } from './items/don';
 import { avecLaQualite, qualityInstance } from '../data/schemas/catalogue/objets';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { chargeLArme } from './items/munitions';
-import { type SequelleNeuve, dechirureFractureFicheId, traumaAvecConvalescence } from './trauma';
+import { type SequelleNeuve } from './trauma';
+import { dechirureFractureFicheId, traumaAvecConvalescence } from './evolutionDesTraumas';
 import { bonusDe } from './characteristics';
 import { degatsDeChute } from './movement';
 import { mainDuBras } from './localisations';
@@ -44,13 +45,14 @@ import { acquisAPerdre, acquisDesigne, desDesAcquis } from './acquisPerdus';
 import { tablesDuTirage } from './traitOctroye';
 import { tirerLeSort } from './lecture';
 import { tableDeMutationTiree, tablesDeCiblesDe } from './corruption';
+import { tableDeLaPlaie } from './regeneration';
 import { mutationById, mutationTablePlayerLabel, tirerLaMutation } from '../data/schemas/catalogue/mutations';
 import { garanti } from '../lib/garanti';
-import { deitySkills, priestCult } from './magic';
+import { deitySkills, priestCult } from './canauxDeMagie';
 import { sortsAOublier } from './sortsDuPnj';
 import { deDuFacteur, etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue, tientLaJauge } from './jauges';
 import { deDuTableauDIvresse, tireLeTableau } from './drunkenness';
-import { type OpABord, estOpABord, estOpDAttaquesSubies, estOpDuMonde } from './famillesDOps';
+import { type OpABord, estOpABord, estOpDuMonde } from './famillesDOps';
 import { groupMatch, groupesDe } from './groups';
 import { brasPresents } from './localisationDuCoup';
 import { itemCapability } from './capabilities';
@@ -80,7 +82,7 @@ interface TableDeLOp { tableId: string; mod: number; diviseur?: number; enjeu: C
  * (`libelle`), dans quelle unité se lit leur total (`unite` — « m », affichage pur), et si l'auteur de l'effet le pose
  * plutôt que la cible ne le subit (`posee`).
  *
- * C'est la même forme qu'une déclaration d'étape à dé nu (`noyau/rollSeam.DieStepSpec`) privée de ce
+ * C'est la même forme qu'une déclaration d'étape à dé nu (`noyau/etapesSansTest.DieStepSpec`) privée de ce
  * que seul l'applier sait (le porteur, la séquence d'accueil) : le moteur ne connaît ni sièges ni
  * fenêtres, il dit le dé.
  */
@@ -196,6 +198,7 @@ export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Comba
 }
 
 type OpDeTirage = Extract<GameOp, { op: 'rollTable' }>;
+/** Ce qu'un tirage sur table lit du contexte de son lot d'ops. */
 export type ContexteDuTirage = Pick<OpsCtx, 'issue' | 'overcastDurationSteps' | 'chosenTableRolls' | 'catalogue'>;
 
 /** Nombre de tirages de l’op, tirage de base et suppléments selon les étapes retenues. */
@@ -427,7 +430,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   abregerLaFracture: (o, _target, ctx): DeDeclare<ChampsDOp['abregerLaFracture']>[] =>
     [{ champ: 'jours', spec: { ...o.dice, n: o.dice.n + slBonus(ctx, o.diceParDR) }, libelle: t('op.fractureAbregee.de'), unite: t('jet.unite.jours') }],
   // LRCC 23 l.301
-  cureCriticalWound: (o, target): DeDeclare<ChampsDOp['cureCriticalWound']>[] => (o.sequelle || o.regeneration ? [] : target.caracteristiquesPerdues ?? []).flatMap(({ characteristic, regain }, rang) => (regain.soinDeCritique
+  cureCriticalWound: (o, target): DeDeclare<ChampsDOp['cureCriticalWound']>[] => (o.sequelle || o.regeneration || o.count === 0 ? [] : target.caracteristiquesPerdues ?? []).flatMap(({ characteristic, regain }, rang) => (regain.soinDeCritique
     ? [{ champ: `regain.${rang}` as const, spec: regain.soinDeCritique, libelle: t('op.regainDeCaracteristique.de', { car: CHAR_LABELS[characteristic] }) }] : [])),
   // LDB 18 l.200
   fracturer: (o, target, ctx): DeDeclare<ChampsDOp['fracturer']>[] => {
@@ -519,9 +522,10 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   },
   // EDOC 103 l.15 ; EDOC 084 l.166, l.183 ; LDB 19 l.76-81
   rollMutation: (o, target, ctx, _avant, rang) => {
+    if (o.parmi) return [];
     const cat = catalogueDu(ctx);
     const des: DeDeclare[] = [];
-    const nommee = tableDeMutationTiree(target, o.table?.id, (table, spec) => {
+    const nommee = tableDeMutationTiree(target, tableDeLaPlaie(target, o), (table, spec) => {
       des.push({ champ: table, spec, libelle: t('step.dissolution'), table: { tableId: table, mod: 0, enjeu: combatStakeRef('mutation-nature', undefined, cat) } });
       return ctx.des?.get(cleDeDe(rang, table));
     }, cat);
@@ -667,7 +671,7 @@ const champDuDeSuivant = (champ: string): string => `${champ}+`;
  *  (`DES_DUNE_OP`) ; les attaques subies se jouent hors d'elle. Un dé de l'op de `rang` qui se relance en demande un autre à
  *  chaque chute sur sa plus haute face (`des`). CRB 067 l.436 */
 function desDesFormules(o: GameOp, drs: DrsDuCtx & Pick<OpsCtx, 'des'> = {}, rang = 0): DeDeclare[] {
-  if (o.op === 'fall' || estOpDAttaquesSubies(o)) return [];
+  if (o.op === 'fall' || o.op === 'attaquesSubies') return [];
   const des: DeDeclare[] = [];
   const enPlus = o.op === 'money' ? slBonus(drs, o.diceParDR) : 0; // VDM 33 l.274
   visiterLesDes(o, (champ, ecrit) => {
@@ -763,7 +767,7 @@ export function demandesDeDes(ops: readonly GameOp[], target: Combatant, ctx: Op
 /** Une formule de l'op `o` porte-t-elle un dé, au DR ou non ? */
 function porteUnDe(o: GameOp): boolean {
   let vu = false;
-  if (o.op !== 'fall' && !estOpDAttaquesSubies(o)) visiterLesDes(o, () => { vu = true; });
+  if (o.op !== 'fall' && o.op !== 'attaquesSubies') visiterLesDes(o, () => { vu = true; });
   return vu;
 }
 

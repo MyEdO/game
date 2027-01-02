@@ -6,17 +6,18 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { openAttackCascade } from './combat/attaque';
 import { ouvrirLaDefense, idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
-import { intentAllowedFor, ROUTES } from './netOwnership';
+import { intentAllowedFor, routeDe } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { NOM_DU_VERBE_DE_JET } from './flowVerbs';
-import { GUEST_INTENTS } from './intentionsDeSiege';
+import { verbesDInvite } from './intentionsDeSiege';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
@@ -31,9 +32,9 @@ const NET0 = initialNet();
 // Fixture mk()/setup() de `defense-surfacage.hors-store.test.ts` (#989) — même arène, mêmes sièges.
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, weapons: Weapon[]): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
 
 /** Siège 0 = hôte spectateur, siège 1 = joueur du héros `h`, siège 2 = MJ (conduit l'ennemi `e`). */
@@ -83,8 +84,8 @@ function playToDefenseWindow() {
 describe('#1013 — les verbes de jet sont routés', () => {
   it('chaque verbe a sa route et son intent invité (sinon les gardes ne mesurent rien)', () => {
     for (const i of Object.values(NOM_DU_VERBE_DE_JET)) {
-      expect(ROUTES.has(i), `${i} routé`).toBe(true);
-      expect(GUEST_INTENTS.has(i), `${i} exposé comme intent invité`).toBe(true);
+      expect(routeDe(i), `${i} routé`).toBeDefined();
+      expect(verbesDInvite().has(i), `${i} exposé comme intent invité`).toBe(true);
     }
   });
 });

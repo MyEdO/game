@@ -9,9 +9,11 @@
  * (« chaque Spécialisation étant traitée comme une Compétence unique »).
  */
 import { describe, it, expect } from 'vitest';
-import { creatureToCombatant, spawnEnemy, type SpawnExtras } from './spawn';
+import { creatureToCombatant, spawnEnemy } from './spawn';
+import { type SpawnExtras } from './variantesDuProfil';
 import { skillsFromBook } from './designationsDuProfil';
 import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
+import { groupeDuChoix } from '../../data/schemas/catalogue/marqueurs';
 import { skillInstanceLabel } from '../../data/schemas/catalogue/libelles';
 import { testValue, actorHasSkill } from '../../engine/skills';
 import { isOptionalNote } from '../../engine/statEntry';
@@ -102,7 +104,7 @@ describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', (
       const c = creatureToCombatant(cr, `${cr.id}-cc`, sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat);
       const inst = c.skills.find((s) => s.id === 'langue' && s.spec === 'magick');
       if (actorHasSkill(c, { id: 'langue', spec: 'magick' }) !== (inst != null)) ecarts.push(`${cr.id} : actorHasSkill fantôme`);
-      const attendu = traitCapability(c.traits, 'spellcaster', cat) || (inst != null && inst.advances >= 1);
+      const attendu = traitCapability(c, 'spellcaster', cat) || (inst != null && inst.advances >= 1);
       if (knowsCastingSkill(c, { id: 'langue', spec: 'magick' }) !== attendu) ecarts.push(`${cr.id} : knowsCastingSkill hors contrat`);
     }
     expect(ecarts, ecarts.join(' | ')).toEqual([]);
@@ -147,11 +149,11 @@ describe('désignation au spawn du Talent au choix (#1621)', () => {
     expect(uids.flatMap((u) => talentDe(fiche, u, { talents: [{ id: 'haine', spec: 'skaven' }] })).map((x) => x.spec)).toEqual(uids.map(() => 'skaven'));
   });
 
-  it('aucun Talent du bestiaire n’apparaît sans la spécialisation que son entrée exige', () => {
+  it('aucun Talent du bestiaire n’apparaît sans la spécialisation que son entrée exige, hors du groupe que son lieu désigne (LDB 08 l.140)', () => {
     const nus = collectionDuCatalogue('creatures', cat).flatMap((cr) => {
       const imprimes = new Map(cr.talents.map((x) => [x.id, x]));
       return creatureToCombatant(cr, `${cr.id}-nu`, sourceDeLaGraine, undefined, undefined, cat).talents
-        .filter((x) => x.spec === undefined && imprimes.get(x.talentId)?.choix !== undefined).map((x) => `${cr.id} : ${x.talentId}`);
+        .filter((x) => x.spec === undefined && imprimes.get(x.talentId)?.choix !== undefined && !groupeDuChoix(imprimes.get(x.talentId)!)).map((x) => `${cr.id} : ${x.talentId}`);
     });
     expect(nus).toEqual([]);
   });
@@ -161,7 +163,7 @@ it('désigne une spécialisation et ses avances dans le catalogue de l’apparit
   const savoir = entreeDe('skills', 'savoir', cat)!;
   const docs = livreDe(cat);
   const selon = (spec: string, characteristic: 'intelligence' | 'force') => catalogueDeTest({
-    ...docs, 'skills.json': [{ ...savoir, characteristic, specs: savoir.specs!.filter((s) => s.id === spec) }],
+    ...docs, 'skills.json': [{ ...savoir, characteristic, groupesDeSpecs: undefined, specs: savoir.specs!.filter((s) => s.id === spec) }],
   });
   const a = selon('anatomie', 'intelligence');
   const b = selon('animaux', 'force');

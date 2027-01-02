@@ -17,21 +17,17 @@ import type { FaitApplique } from '../engine/faits';
 import { cibleDeLaDefense, defenseEnCours, defenseSubOf, parryWeaponOf } from './combat/oppositionDuCoup';
 import { ligneDeDefense } from './combat/apercu';
 import { detailDesChances, type RollLineParts } from './ligneDeJet';
-import { compteAuJet, faitsAuJet } from './combat/critique';
+import { faitsAuJet, compteAuJet } from './combat/deroulementDesCritiques';
 import { difficultyText } from './difficultyText';
+import { DEFENSE_LABEL } from '../engine/modificateursDAttaque';
+import { coupAApplique, coupAuJet } from '../engine/toucheResolue';
 import {
-  DEFENSE_LABEL,
-  coupAApplique,
-  coupAuJet,
   defenseRenoncable,
-  testeSubstitue,
-  type DefenseMode,
-  type ModeDeDefenseArmee,
-  type SujetSubstitue,
 } from '../engine/combat';
+import { type DefenseMode, type ModeDeDefenseArmee, testeSubstitue, type SujetSubstitue } from '../engine/modeDeCombat';
 import { libelleDuTeste } from './rollSeam';
 import { caracteristiquesDeDefense, combatSubstitute } from '../engine/skillCombatApps';
-import { seuilDeReussite } from '../engine/tests';
+import { seuilDeReussite } from '../engine/probabilitesDeTest';
 import { isUnarmed } from '../engine/items/arme';
 import { t } from '../i18n';
 import { libelleDuReglage } from './libelles';
@@ -44,10 +40,8 @@ import type { ReactionDeBouclier } from './pendings/test';
 import { bouclierDeLaDefense, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
-import type {
-  EntreeDuCoup,
-  RaisonDuRefus,
-} from '../engine/journal';
+import type { EntreeDuCoup } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { libelleDElan } from '../engine/elan';
 
 /** Ce que le réglage `cascade.reaction` pose : un mode de défense, ou aucune. */

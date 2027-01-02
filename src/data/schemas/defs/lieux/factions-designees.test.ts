@@ -8,7 +8,7 @@ import { parserSousCatalogue } from '../../catalogue/references';
 import { schema as factionsSchema } from './factions';
 import { mapPlaceSchema } from '../../defs-scenes/worldmap';
 import { conditionSchema } from '../../grammaire/mecanique/conditions';
-import { mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DU_MONDE } from '../../grammaire/mecanique/regimes';
 import { bibliothequeAvecLesFactions, GUILDE, LIGUE } from '../../../../engine/factionsDeTest.testkit';
 

@@ -4,12 +4,15 @@
  * et d'où il achète ce qui manque aux étals de son lieu (`emplettesDesPreparatifs`), puis part. Elle se lit et se joue
  * comme les compagnies de l'IA s'équipent (`tourDeCampagne/`).
  */
-import { activityById, refusCandidatActivite, type ActivityDef } from '../engine/activities';
+import { modesDeLaRoute } from './carteEnVue';
+import type { ModeDuTrajet } from './carteEnVue';
+import { activityById } from '../engine/activities';
+import { refusCandidatActivite, type ActivityDef } from '../engine/equipageDEtape';
 import { activitesDeVoyage, activitesDuPoste } from '../engine/postesDEtape';
 import { catalogEntryOf } from '../engine/articles';
 import { refKey } from '../engine/careerSlots';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { distanceDeRoute, type Distance, type TravelMode } from '../engine/travel';
 import { garanti } from '../lib/garanti';
@@ -25,7 +28,7 @@ import type { GesteDuNoyau } from './actionsDuNoyau';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres, type CorpsDesChoix } from './choixDesFenetres';
 import { voiesDuTestDeFlux } from '../engine/voiesDuTest';
 import { avecLaCompagnie, avecLaPosition, compagnieParId, type VoyageursDuTrajet } from './compagnies';
-import { transmettreLObjet } from './partyFlow';
+import { transmettreLObjet } from './progressionDuHeros';
 import { besoinsDuConvoi, cargaisonDe, donsDeLaCargaison } from './convoi';
 import type { IdDActivite, IdDeModeDeVoyage, IdDePreparatif, IdDeRoute } from './designations';
 import type { Jeu } from './etat';
@@ -59,29 +62,21 @@ import {
 } from './recrutement';
 import { refuserGeste } from './refusVisible';
 import { chanceDeRencontre, type ChanceDeRencontre } from './rencontresDeVoyage';
-import { testeurPrevu } from './rollSeam';
+import { testeurPrevu } from './jetDeGroupe';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { refermer } from './stateFields';
-import { modesDeLaRoute, type ModeDuTrajet } from './carteEnVue';
 import { cheminVers, routesDepuis } from './tourDeCampagne/conduite';
 import { joursDuTour } from './tourDeCampagne/reglage';
 import { refusDOrdonner } from './tourDeCampagne/ordres';
 import { type OrdreDeCampagne } from './tourDeCampagne/etat';
-import { devisDeTrajet, refusDeDepart, type ConduiteDuDepart } from './travelFlow';
+import { devisDeTrajet, type ConduiteDuDepart } from './devisDeTrajet';
+import { refusDeDepart } from './travelFlow';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { marcheursDe, postesDeLaRoute, profilDuTrajet } from './voyageursDuTrajet';
-import {
-  lieuDuGroupe,
-  otherEnd,
-  placeById,
-  profilDeVoyageDeLaRoute,
-  routesCliquables,
-  type MapRoute,
-  lignee,
-  regionDe,
-  savoirsDesRegions,
-} from './worldMap';
+import { lieuDuGroupe, placeById, profilDeVoyageDeLaRoute, type MapRoute, lignee, regionDe, savoirsDesRegions } from './worldMap';
+import { otherEnd, routesCliquables } from './routesDuPlan';
 import { saisonDeLaRoute } from './meteoDeLaRoute';
+import type { GestesDe } from './classesDesActions';
 
 /** Le départ que le groupe prépare : sa première route, son mode de voyage, et le lieu où il mène au-delà d'elle ; absent :
  *  l'autre bout de la route ; `poste` : le poste à pourvoir qu'il y cherche, `gages` : ce que son affiche en offre, en sous de
@@ -442,6 +437,17 @@ function marcheDuDepart(s: Jeu, { route: id, mode, conduite }: DepartEnPreparati
   const route = s.worldMap?.routes.find((r) => r.id === id);
   return s.tourDeCampagne && ici && route ? { verbe: 'deplacer', route: id, vers: { lieu: otherEnd(route, ici.id) }, mode, ...(conduite?.bateau === undefined ? {} : { bateau: conduite.bateau }) } : null;
 }
+
+/** Les actions que `creerActionsDesPreparatifs` joue. */
+export interface ActionsDesPreparatifs {
+  /** Ouvre la fenêtre du départ par la route `route` en `modeDeVoyage`, jusqu'au lieu `vers` au-delà d'elle s'il est donné, à l'allure ou au rythme forcé de `conduite` (`Jeu.preparation`). MyEdO/game#5602 */
+  ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu, conduite?: ConduiteDuDepart) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLesPreparatifs: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDesPreparatifs>;
 
 export function creerActionsDesPreparatifs(get: Get, set: Set) {
   return {

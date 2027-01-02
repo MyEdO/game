@@ -144,37 +144,53 @@ export async function poserLesPortes(
   }
   /** Dessine `parmi` des portes, leurs vantaux ouvragés avec elles ; la fonction rendue les efface. */
   async function monter(parmi: readonly PorteDuBati[]): Promise<() => void> {
-    const ouvrages: DecorPose[] = [];
+    const ouvrages: DecorPose[] = [], installes: number[] = [];
     const poserUn = (dessins: readonly DessinDuDecor[]) => { const decor = decors.decor(dessins, false); ouvrages.push(decor); return decor; };
-    for (const p of parmi) if (!p.vantail && p.epaisseurM === undefined) {
-      const fixe = pose(p, 0);
-      if (p.gondADroite) fixe.multiply(retourner);
-      const { cadre } = await modeleDe(p);
-      for (const cote of p.maconnerie ? [interieur] : [interieur, exterieur]) poserUn(cadre).placer(dormant.multiplyMatrices(fixe, cote).elements);
-    }
-    async function monterLOuvrage(p: PorteDuBati, lots: NonNullable<PorteDuBati['vantail']>) {
-      const vantail = (await Promise.all(lots.map((lot) => maillageDuLot(p.gondADroite ? retourne(lot) : lot, matiere))))
-        .map(({ geometry: geometrie, material, castShadow: ombre }) => poserUn([{ geometrie, matiere: material, peint: true, ombre, deM: 0, aM: Infinity }]));
+    async function preparerLOuvrage(p: PorteDuBati, lots: NonNullable<PorteDuBati['vantail']>) {
+      const pieces = await Promise.all(lots.map((lot) => maillageDuLot(p.gondADroite ? retourne(lot) : lot, matiere)));
       // Le modèle vient centré en mètres.
       const repere = new Matrix4().makeScale(1 / p.largeur, 1 / p.hauteur, 1).setPosition(0.5, 0, 0);
-      return (m: Matrix4) => { m.multiply(repere); for (const decor of vantail) decor.placer(m.elements); };
+      return () => {
+        const vantail = pieces.map(({ geometry: geometrie, material, castShadow: ombre }) => poserUn([{ geometrie, matiere: material, peint: true, ombre, deM: 0, aM: Infinity }]));
+        return (m: Matrix4) => { m.multiply(repere); for (const decor of vantail) decor.placer(m.elements); };
+      };
     }
     const siens = await Promise.all(parmi.map(async (p) => {
-      const poses = await Promise.all(vantauxDePorte(p).map(async (v) => {
-        if (v.vantail) return monterLOuvrage(v, v.vantail);
-        const { planches, ferrures } = await modeleDe(p), battant = [poserUn(planches), poserUn(ferrures)];
-        return (m: Matrix4) => { for (const decor of battant) decor.placer(m.elements); };
-      }));
-      return [rangs.get(p.id)!, poses] as const;
+      const i = rangs.get(p.id)!;
+      if (p.vantail) {
+        const lots = p.vantail;
+        const battants = await Promise.all(vantaux[i].map((v) => preparerLOuvrage(v, lots)));
+        return { i, installer: () => battants.map((monterLeBattant) => monterLeBattant()) };
+      }
+      const { cadre, planches, ferrures } = await modeleDe(p);
+      const installer = () => {
+        if (p.epaisseurM === undefined) {
+          const fixe = pose(p, 0);
+          if (p.gondADroite) fixe.multiply(retourner);
+          for (const cote of p.maconnerie ? [interieur] : [interieur, exterieur]) poserUn(cadre).placer(dormant.multiplyMatrices(fixe, cote).elements);
+        }
+        return vantaux[i].map(() => {
+          const battant = [poserUn(planches), poserUn(ferrures)];
+          return (m: Matrix4) => { for (const decor of battant) decor.placer(m.elements); };
+        });
+      };
+      return { i, installer };
     }));
-    for (const [i, poses] of siens) {
-      mobiles.set(i, poses);
-      placer(i, estOuverte(portes[i]) ? 1 : 0);
-    }
-    return () => {
-      for (const [i] of siens) mobiles.delete(i);
+    const effacer = () => {
+      for (const i of installes) mobiles.delete(i);
       for (const o of ouvrages) o.oublier();
     };
+    try {
+      for (const { i, installer } of siens) {
+        mobiles.set(i, installer());
+        installes.push(i);
+        placer(i, estOuverte(portes[i]) ? 1 : 0);
+      }
+      return effacer;
+    } catch (erreur) {
+      effacer();
+      throw erreur;
+    }
   }
 
   const rayon = new Raycaster(), local = new Ray();

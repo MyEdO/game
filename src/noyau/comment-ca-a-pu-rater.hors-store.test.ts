@@ -20,14 +20,15 @@ import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, MELEE, ouvrirLeDue
 import { imposerLesD100 } from './battleRng.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { createHero } from '../engine/character';
 import { setEngaged } from '../engine/engagement';
 import { empoigner, membreDeLaPrise } from '../engine/grapple';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { COND, hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant, Weapon } from '../engine/types';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -40,6 +41,9 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue, corruptionsDues } from './corruptionDue.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -54,7 +58,7 @@ const etatDuPorteur = (c: Combatant) => ({
 function coupADeuxCritiques(poser: (h: Combatant, e: Combatant) => void = () => {}, des = [11, 90, 1]) {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-  H.wounds.current = 1;
+  poserLesBlessures(H, { ...H.wounds, current: 1 });
   poser(H, E);
   const avant = { ...etatDuPorteur(H), fate: H.fate ?? 0 };
   expect(avant.fate).toBeGreaterThan(0);
@@ -88,7 +92,7 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
     expect(banc.getState().pendingFateSave).toBeNull();
     expect([H.criticalWounds, H.critEntriesSuffered], 'chemin : un Critique antérieur porté').toEqual([1, ['machoire-fracturee']]);
     expect(H.traumas?.length, 'chemin : sa séquelle portée').toBeGreaterThan(0);
-    H.wounds.current = 0;
+    poserLesBlessures(H, { ...H.wounds, current: 0 });
     if (!H.conditions.some((c) => c.id === COND.inconscient)) poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     const avant = etatDuPorteur(H);
     const fate = H.fate ?? 0;
@@ -139,7 +143,7 @@ describe('« Comment ça a pu rater ? » en bataille : les liens du héros réta
   it('mort-auto (LDB 16 l.113) : Engagé H↔E des deux côtés', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDeCibleInconsciente('mort-auto', SANS_DEROUTE) });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-    H.wounds.current = 0;
+    poserLesBlessures(H, { ...H.wounds, current: 0 });
     poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     frapper(banc, E, H, [30]);
     expect(banc.getState().pendingFateSave, 'chemin : la mort-auto suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
@@ -242,7 +246,7 @@ describe('« Comment ça a pu rater ? » sur le Critique d’un Sort à Dégâts
 
   it('deux héros, deux Critiques en attente dans la même séquence : chaque `eviter` rend son propre instantané', () => {
     const { banc, H, E, T } = deuxHerosBlindes();
-    T.wounds.current -= 2;
+    poserLesBlessures(T, { ...T.wounds, current: T.wounds.current - 2 });
     const avant = { [H.id]: etatDuPorteur(H), [T.id]: etatDuPorteur(T) };
     sortCritique(banc, E, [H, T]);
     expect(banc.getState().critiquesSuspendus.map((c) => c.porteurId), 'chemin : deux Critiques suspendus').toEqual([H.id, T.id]);
@@ -262,7 +266,7 @@ describe('« Comment ça a pu rater ? » : un lien vers un combattant tombé dan
     const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel()] }, 'enc-mutants', 'ennemis');
     setEngaged(H, E);
     setEngaged(H, T!);
-    H.wounds.current = 1;
+    poserLesBlessures(H, { ...H.wounds, current: 1 });
     frapper(banc, E, H, [11, 90, 1], MELEE);
     tirerLesLocalisations(banc.getState);
     expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(53), () => 'subir')).toBe('deviation');
@@ -282,9 +286,9 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
   const casque = (pb: number, catalogue = catalogueDuBanc(REGLES)) => {
     const banc = ouvrirLeBanc({ catalogue });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-    H.items = [{ ...itemFromTrappingById('heaume', idsDeTest, findTrappingById)!, equipped: true }];
+    poserLInventaire(H, [{ ...itemFromTrappingById('heaume', idsDeTest, findTrappingById)!, equipped: true }]);
     recomputeLoadout(H, catalogue);
-    H.wounds.current = pb;
+    poserLesBlessures(H, { ...H.wounds, current: pb });
     return { banc, H, E };
   };
   /** Les Tests que `id` doit encore, et les dés qui les précèdent : les dents que le coup a brisées. LDB 18 l.75 */
@@ -395,7 +399,7 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
     expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(69))).toBe('deviation');
     const [precedent, ...autres] = enAttente(banc, H.id);
     expect([!!precedent, autres], 'chemin : un seul Test, du premier coup').toEqual([true, []]);
-    H.wounds.current = 0;
+    poserLesBlessures(H, { ...H.wounds, current: 0 });
     poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     const avant = etatDuPorteur(H);
     frapper(banc, E, H, [30]);
@@ -441,7 +445,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
   const duel = (catalogue = catalogueDuBanc(REGLES)) => {
     const banc = ouvrirLeBanc({ catalogue });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-    H.wounds.current = 1;
+    poserLesBlessures(H, { ...H.wounds, current: 1 });
     return { banc, H, E };
   };
   type LeBanc = ReturnType<typeof ouvrirLeBanc>;
@@ -457,7 +461,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
   const eviter = (banc: LeBanc) => banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
   /** La mort-auto de H Inconscient, suspendue au Destin sans aucune étape : les Expositions dues attendent encore. */
   const mortSansEtape = (banc: LeBanc, H: Combatant, E: Combatant) => {
-    H.wounds.current = 0;
+    poserLesBlessures(H, { ...H.wounds, current: 0 });
     poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     frapper(banc, E, H, [30], MALEPIERRE);
     expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
@@ -498,7 +502,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
   it('l’Exposition d’un coup précédent et celle d’un autre porteur restent', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDeCibleInconsciente('mort-auto', REGLES) });
     const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'groupe');
-    H.wounds.current = 12;
+    poserLesBlessures(H, { ...H.wounds, current: 12 });
     const dUnAutreCoup = [[T!.id, 'mineure'], [H.id, 'mineure']];
     frapper(banc, E, T!, [10, 90], MALEPIERRE);
     frapper(banc, E, H, [13, 90], MALEPIERRE);
@@ -511,7 +515,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
   it.each([['eviter', false], ['survivre', true]] as const)('l’Exposition que le coup impose à un voisin de sa victime : %s', (issue, due) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(REGLES) });
     const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'groupe');
-    H.wounds.current = 1;
+    poserLesBlessures(H, { ...H.wounds, current: 1 });
     const effet = { trigger: 'onHit', on: { near: 'victime', radiusM: 100, centreCompris: true }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } } };
     coupLetal(banc, H, E, { ...MELEE, onHitEffects: [effet] } as Weapon);
     banc.getState().fenetreChoisir('destin', 'issue', issue);

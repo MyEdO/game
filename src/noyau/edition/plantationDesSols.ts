@@ -1,5 +1,6 @@
 /** La plantation d'un sol tracé dans l'Atelier des villes : un même décor répété le long de son bord, hors de lui ou dedans, ou en rangs sur toute
  *  sa surface. PUR. MyEdO/game#7949 */
+import { emptyScene } from '../monde/sceneNeuve';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import { encombrementDuProp, SOUS_LA_RAMURE_M } from '../../data/schemas/props.types';
@@ -10,7 +11,7 @@ import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { contourDuGabarit, milieuDe, type PoseDeMeuble, seGenent } from '../monde/batiment/mobilier';
 import { cotesDe, type Point } from '../monde/batiment/plan';
 import { reperesDuReleve } from '../monde/reperesDuReleve';
-import { emptyScene, type Emprise, type Scene } from '../monde/scene';
+import { type Emprise, type Scene } from '../monde/scene';
 import { decorsDuBati } from '../monde/volume/passagesDuCorps';
 import { contourDuMeuble, poserLeMeuble } from './meublesDuTrace';
 

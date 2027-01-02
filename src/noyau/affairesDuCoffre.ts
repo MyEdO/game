@@ -8,10 +8,10 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { catalogueDu } from '../engine/catalogueDu';
 import { tenantDe } from '../engine/factions';
 import { toBrass } from '../engine/money';
-import type { RaisonDuRefus } from '../engine/journal';
 import { t } from '../i18n';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { verser } from './bourseDuLieu';
+import { vivantsDe } from './besoinsDeCompagnie';
 import { auCoffre, changerLeCoffre, direLeCoffre, refusDePuiserAuCoffre } from './coffre';
 import { changerLaCompagnie, compagnieParId, designeLaCompagnie, tenantDeLaCompagnie } from './compagnies';
 import { prixDesExemplaires, ventesDuCoffre } from './coursDesBiens';
@@ -25,6 +25,8 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refuserGeste } from './refusVisible';
 import { refusDAgir } from './sortDesCaptifs';
 import { chefDeBande } from './lieutenants';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -65,13 +67,18 @@ export const gesteDeVendreDuCoffre = (s: EnJeu, id: IdDeCompagnie, objet: Id<'tr
 export const gesteDUtiliserLeCoffre = (s: EnJeu, id: IdDeCompagnie, activite: string): GesteFermable =>
   ({ geste: { verbe: 'utiliserLeCoffre', args: [id, activite] }, refus: refusDUtiliser(s, id, activite) });
 
-/** Les compagnies de l'IA vendent de leur coffre, chaque semaine, ce que leur marché paie encore à sa pleine valeur, et gardent le reste. */
+/** Les compagnies de l'IA vendent de leur coffre, chaque semaine, ce que leur marché paie encore à sa pleine valeur, et un exemplaire de plus par homme qui
+ *  manque à leur effectif de départ (`ProfilDeCompagnie.depart`) ; elles gardent le reste. */
 export function menerLesCoffres(get: Get, set: Set): void {
   for (const objet of get().reglageDuTour?.coffre?.objets ?? []) {
+    const prix = entreeDe('trappings', objet, catalogueDu(get()))?.price;
+    if (!prix || typeof prix !== 'object') continue;
     for (const { id, pilotage } of get().compagnies) {
-      const plein = pilotage && auCoffre(compagnieParId(get(), id), objet) ? prixDesExemplaires(get(), id, objet, 1) : null;
-      const prix = entreeDe('trappings', objet, catalogueDu(get()))?.price;
-      if (plein !== null && prix && typeof prix === 'object' && plein >= toBrass(prix)) vendre(get, set, id, objet, 1);
+      if (!pilotage) continue;
+      const enStock = () => auCoffre(compagnieParId(get(), id), objet), manque = (get().profilsDeCompagnie[pilotage.profil]?.depart ?? 0) - vivantsDe(get(), id).length;
+      if (enStock() && (prixDesExemplaires(get(), id, objet, 1) ?? 0) >= toBrass(prix)) vendre(get, set, id, objet, 1);
+      const deTrop = Math.min(manque, enStock());
+      if (deTrop > 0 && prixDesExemplaires(get(), id, objet, deTrop) !== null) vendre(get, set, id, objet, deTrop);
     }
   }
 }
@@ -94,6 +101,20 @@ export function pillerLeCoffre(get: Get, set: Set, id: IdDeCompagnie, par: Pille
     direLeCoffre(get, id, objet, -n, { pilleur: designeLaCompagnie(s, pilleur.id) });
   }
 }
+
+/** Les actions que `creerActionsDuCoffre` joue. */
+export interface ActionsDuCoffre {
+  /** La compagnie `compagnie` vend `nombre` exemplaires de `objet` de son coffre (noyau/affairesDuCoffre). Refus DIT (`refusDeVendreDuCoffre`). MyEdO/game#5215 */
+  vendreDuCoffre: (compagnie: IdDeCompagnie, objet: IdDObjetDuCatalogue, nombre: number) => void;
+  /** Elle s'en sert par l'Activité `activite` de sa faction (`factions.usages`). Refus DIT (`refusDUtiliser`). MyEdO/game#5215 */
+  utiliserLeCoffre: (compagnie: IdDeCompagnie, activite: IdDActivite) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  vendreDuCoffre: { classe: 'invité', qui: 'compagnieArg0' },
+  utiliserLeCoffre: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDuCoffre>;
 
 export function creerActionsDuCoffre(get: Get, set: Set) {
   return {

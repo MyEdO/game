@@ -1,6 +1,6 @@
+import { qualityRefLabel } from './schemas/catalogue/libelles';
 import { describe, it, expect } from 'vitest';
-import { parseQualityInstance } from './refFormatLivre';
-import { findQualityById, findTrappingById, qualities, qualityRefLabel, trappings } from './index';
+import { findQualityById, findTrappingById, qualities, trappings } from './index';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -61,26 +61,10 @@ describe('catalogue — entrées attendues', () => {
   });
 });
 
-describe('couture label→id — toute qualité d’arme/armure des données se résout par son LIBELLÉ', () => {
-  const parSousType = (prefixe: string) => qualities.filter((q) => (q.subType ?? '').toLowerCase().startsWith(prefixe));
-  const masquees = (entrees: { id: string; label: string }[]) =>
-    entrees.filter((q) => findQualityById(parseQualityInstance(q.label)?.id ?? '')?.label.toLowerCase() !== q.label.toLowerCase()).map((q) => q.label);
-
-  it('chaque Atout/Défaut d’ARME se résout sur une entrée du MÊME libellé', () => {
-    const armes = parSousType('arme');
-    expect(armes.length).toBeGreaterThan(0);
-    expect(masquees(armes)).toEqual([]);
-  });
-  const ARMURE_HORS_CATALOGUE = new Set(['% en discretion', '% en perception']);
-  it('chaque Atout/Défaut d’ARMURE se résout sur une entrée du MÊME libellé', () => {
-    const armures = parSousType('armure').filter((q) => !ARMURE_HORS_CATALOGUE.has(q.label));
-    expect(armures.length).toBeGreaterThan(0);
-    expect(masquees(armures)).toEqual([]);
-  });
-
+describe('libellés des qualités', () => {
   it('deux qualités ne portent jamais le même libellé', () => {
     const parLabel = new Map<string, string[]>();
-    for (const q of parSousType('')) parLabel.set(q.label.toLowerCase(), [...(parLabel.get(q.label.toLowerCase()) ?? []), q.id]);
+    for (const q of qualities) parLabel.set(q.label.toLowerCase(), [...(parLabel.get(q.label.toLowerCase()) ?? []), q.id]);
     expect([...parLabel].filter(([, ids]) => ids.length > 1)).toEqual([]);
   });
 });
@@ -95,15 +79,15 @@ describe('Indice d’un Atout — il atteint le COÛT du choix et le libellé IM
     const resolue = resolveQualities({ qualities: flamberge.qualities!, subType: flamberge.subType?.id }, catalogueDuProcessus())
       .find((r) => r.id === 'taillade')!;
     expect(resolue.indice).toBe(2);
-    expect(qualityRefLabel({ id: resolue.id, value: resolue.indice })).toBe('Taillade (2A)');
+    expect(qualityRefLabel({ id: resolue.id, value: resolue.indice }, catalogueDuProcessus())).toBe('Taillade (2A)');
   });
 
   it('l’UNITÉ vient de la donnée : avec unité → parenthèses, sans unité → valeur nue, sans Indice → rien', () => {
     expect(findQualityById('taillade')?.indice?.unite, 'l’unité imprimée par AA 49 l.11 a quitté la donnée').toBe('A');
     expect(findQualityById('solide')?.indice?.unite).toBeUndefined();
-    expect(qualityRefLabel({ id: 'taillade', value: 1 })).toBe('Taillade (1A)');
-    expect(qualityRefLabel({ id: 'solide', value: 3 })).toBe('Solide 3');
-    expect(qualityRefLabel({ id: 'devastatrice' })).toBe('Dévastatrice');
+    expect(qualityRefLabel({ id: 'taillade', value: 1 }, catalogueDuProcessus())).toBe('Taillade (1A)');
+    expect(qualityRefLabel({ id: 'solide', value: 3 }, catalogueDuProcessus())).toBe('Solide 3');
+    expect(qualityRefLabel({ id: 'devastatrice' }, catalogueDuProcessus())).toBe('Dévastatrice');
   });
 
   it('l’Indice survit à la matérialisation en OBJET DE SAC et au round-trip JSON', () => {
@@ -112,12 +96,7 @@ describe('Indice d’un Atout — il atteint le COÛT du choix et le libellé IM
     expect(porte.value, 'l’Indice est perdu à la matérialisation (`qualityInstance`)').toBe(2);
     const relu = JSON.parse(JSON.stringify(item)) as typeof item;
     expect(relu.qualities.find((q) => q.id === 'taillade')?.value, 'l’Indice est perdu à la sauvegarde').toBe(2);
-    expect(qualityRefLabel(relu.qualities.find((q) => q.id === 'taillade')!)).toBe('Taillade (2A)');
-  });
-
-  it('le libellé imprimé se REPARSE en Indice (aller-retour d’authoring)', () => {
-    expect(parseQualityInstance('Taillade (1A)')).toEqual({ id: 'taillade', value: 1 });
-    expect(parseQualityInstance('Solide 3')).toEqual({ id: 'solide', value: 3 });
+    expect(qualityRefLabel(relu.qualities.find((q) => q.id === 'taillade')!, catalogueDuProcessus())).toBe('Taillade (2A)');
   });
 
   it('chaque arme de Taillade du catalogue porte un Indice et rend sa parenthèse', () => {
@@ -125,7 +104,7 @@ describe('Indice d’un Atout — il atteint le COÛT du choix et le libellé IM
     expect(refs.length, 'la population des armes de Taillade a disparu : le test ne mesure plus rien.').toBeGreaterThan(0);
     for (const { id, q } of refs) {
       expect(q.value, `${id} : l’Indice manque`).toBeGreaterThan(0);
-      expect(qualityRefLabel(q), `${id} : l’Indice ne se rend pas`).toBe(`Taillade (${q.value}A)`);
+      expect(qualityRefLabel(q, catalogueDuProcessus()), `${id} : l’Indice ne se rend pas`).toBe(`Taillade (${q.value}A)`);
     }
   });
 

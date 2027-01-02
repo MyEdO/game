@@ -10,9 +10,9 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.
 import { runCombatFlow } from './triggeredTest';
 import './registre'; // effet de bord : enregistre la clôture `reprendreFlowDeCombat`
 import { createHero } from '../../engine/character';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { bonus, effectiveChar, poserLesBlessures } from '../../engine/characteristics';
 import { chargerLaSave, snapshotSave } from '../persistance/save';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
@@ -35,7 +35,7 @@ function duel(): { H: Combatant; E: Combatant } {
   const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   enemies.slice(1).forEach((e) => (e.dead = true));
   const E = enemies[0];
-  E.wounds = blessuresDeBase(200, 200, E);
+  poserLesBlessures(E, blessuresDeBase(200, 200, E));
   banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
   return { H, E };
 }

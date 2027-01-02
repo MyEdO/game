@@ -6,7 +6,7 @@ import type { FabriqueDId } from '../fabriqueDId';
 import { fromBrass, toBrass } from '../money';
 import type { Combatant, ItemInstance } from '../types';
 import { unitesDeLObjet } from './inventaire';
-import { recevoirLObjet } from './reception';
+import { rangerLesObjets } from './reception';
 
 /** L'effet durable qui retient des biens déposés, rendus quand il se lève. */
 export const EFFET_DU_DEPOT = 'affaires-saisies';
@@ -23,7 +23,7 @@ export function bourseARetenir(c: Combatant): ItemInstance[] {
 /** `c` retrouve les `objets` retenus : le contenu d'une Bourse rejoint la sienne ; `dire` reçoit chaque fait. */
 export function rendreLesRetenus(c: Combatant, objets: readonly ItemInstance[], idNeuf: FabriqueDId, cat: Catalogue, dire: (c: Combatant, f: FaitDArgent | FaitDePossession) => void): void {
   for (const it of objets) {
-    if (it.money === undefined) { dire(c, faitDePossession(c, objetPossede(recevoirLObjet(c, it, cat), cat), unitesDeLObjet(it))); continue; }
+    if (it.money === undefined) { dire(c, faitDePossession(c, objetPossede(rangerLesObjets(c, [it], cat)[0], cat), unitesDeLObjet(it))); continue; }
     const sous = toBrass(it.money);
     setBourseBrass(c, bourseBrass(c) + sous, idNeuf, cat);
     dire(c, faitDArgent(c, sous));

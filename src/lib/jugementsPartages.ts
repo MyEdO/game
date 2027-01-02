@@ -1,0 +1,19 @@
+/** Les compositions et les paquets de campagne qu'un autre processus a jugés sans refus (`composerLeJeu`, `paquetDuJeu`) : les
+ *  workers d'un lancement de la suite s'y partagent leurs jugements (`src/hote/partageSurDisque.testkit.ts`) ; hors d'elle, aucun
+ *  partage. MyEdO/game#5041 */
+export interface JugementsPartages {
+  /** Ce que nomme `cle` a-t-il été jugé sans refus ? */
+  deja(cle: string): boolean;
+  /** Retient `cle`, jugé sans refus. */
+  retenir(cle: string): void;
+}
+
+let partages: JugementsPartages | null = null;
+
+/** Le partage en vigueur, `null` sans partage. */
+export const jugementsPartages = (): JugementsPartages | null => partages;
+
+/** Pose le partage `p` ; `null` n'en laisse aucun. @internal */
+export function partagerLesJugements(p: JugementsPartages | null): void {
+  partages = p;
+}

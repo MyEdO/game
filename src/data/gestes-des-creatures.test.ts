@@ -1,15 +1,16 @@
 /** Ce que la donnée des gestes de créature promet, son enjeu avec ses effets. LDB 85 l.405 ; MCLB 39 l.22 ; MCLB 40 l.16 */
 import { describe, expect, it } from 'vitest';
-import { findManeuverById } from './index';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { entreeDe } from './schemas/catalogue/catalogue';
 
 const geste = (id: string) => {
-  const m = findManeuverById(id)!;
+  const m = entreeDe('maneuvers', id, catalogueDuProcessus())!;
   return { m, effets: JSON.stringify(m.effects) };
 };
 
 describe('les gestes de créature', () => {
   it('Tentacules : la prise s’offre, elle ne s’impose pas', () => {
-    const [effet] = findManeuverById('tentacules')!.effects!;
+    const [effet] = entreeDe('maneuvers', 'tentacules', catalogueDuProcessus())!.effects!;
     const flow = effet.flow.kind === 'si' ? effet.flow.alors : effet.flow;
     expect(flow).toMatchObject({ kind: 'choix', options: [{ id: 'oui' }, { id: 'non' }] });
     expect(flow?.kind === 'choix' && flow.options[1].flow).toBeUndefined();

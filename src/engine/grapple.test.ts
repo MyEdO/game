@@ -3,12 +3,12 @@ import { PLAFONDS_DE_DIFFICULTE } from './armesDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { areGrappling, setGrapple, clearGrapple, grappleTierMod, grappleEnvMod, peutEtreEmpoigne } from './grapple';
-import { combineMods } from './combat';
+import { combineMods } from './modificateursDAttaque';
 import { applyOps } from './ops';
 import { reglesDEmpoignade } from '../data/schemas/catalogue/documentsDeCombat';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { verser, type Combatant, type ModLine, type ModificateursDuTest } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
 
 // Empoignade (Issue #42.1, LDB 14 l.157/161/167).
@@ -59,14 +59,14 @@ const cat = catalogueDeTest(LIVRE);
 const cat5e = catalogueDeTest({ ...LIVRE, coeur: '5e' });
 const EMPOIGNADE = reglesDEmpoignade(cat);
 
-const C = (id: string, p?: Partial<Combatant>): Combatant => (blessuresSurLeProfil({
-  id, name: id, camp: 'groupe',
+const C = (id: string, p?: Partial<Combatant>): Combatant => (combattantDeTest({
+  id, label: id, camp: 'groupe',
   characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
   engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   ...p,
-}) as unknown as Combatant);
+}));
 
 describe('areGrappling / setGrapple / clearGrapple — relation symétrique + purge (LDB 14 l.157)', () => {
   it('areGrappling est SYMÉTRIQUE après setGrapple (posé par paire)', () => {

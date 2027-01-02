@@ -10,7 +10,7 @@ import type { Dir8 } from '../../geometry/dir8';
 import { LOCALISATIONS_DE_COUP } from '../../engine/types';
 import { localisationsDeLoc } from '../../engine/classementDeTrait';
 import { factionDe } from '../../engine/groups';
-import { priestCult } from '../../engine/magic';
+import { priestCult } from '../../engine/canauxDeMagie';
 import { apparencesCandidates, formeResolue } from '../../engine/items/apparence';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { isShieldItem } from '../../engine/items/arme';
@@ -56,9 +56,9 @@ const apparenceDAuteur = (c: Combatant, cat: Catalogue): EntityAppearance => {
   return { ...creature, ...(habit && !sienne?.tenue ? { habit } : {}), ...sienne };
 };
 
-/** La race de rendu de `c` : celle que nomme son auteur (`rendu`), sinon celle du plan de son espèce (`planDeLEspece`) ; aucune
+/** La race de rendu de `c` : celle que nomme son auteur (`rendu`), sinon sa tenue `tenue`, sinon celle du plan de son espèce (`planDeLEspece`) ; aucune
  *  si l'espèce n'y porte pas la base humanoïde. */
-const raceDeRendu = (c: Combatant, cat: Catalogue) => entreeDe('raceAppearance', apparenceDAuteur(c, cat).rendu?.id ?? planDeLEspece(c.species, cat)?.race?.id, cat);
+const raceDeRendu = (c: Combatant, tenue: LigneDeGardeRobe<'tenue'> | undefined, cat: Catalogue) => entreeDe('raceAppearance', (apparenceDAuteur(c, cat).rendu ?? tenue?.rendu)?.id ?? planDeLEspece(c.species, cat)?.race?.id, cat);
 
 /** La forme du corps d'un combattant, lue du plan de son espèce (#5410) : son échelle d'art, et le corps de la
  *  garde-robe qu'il porte, s'il n'a pas la base humanoïde (#6433) ; d'un objet, le corps de son id (#7418). */
@@ -215,19 +215,21 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
   return Object.keys(formes).length ? { formesDeTete: formes } : {};
 }
 
+/** Les maniements des formes qui tirent sans frapper. */
+const DE_TIR: ReadonlySet<Maniement | undefined> = new Set<Maniement>(['arc', 'arbalete', 'arme_feu', 'fronde']);
 /** Les maniements dont la forme occupe les deux mains. */
 const A_DEUX_MAINS: ReadonlySet<Maniement | undefined> = new Set<Maniement>(['lourde2m', 'hampe', 'arc', 'arbalete']);
 
 /** L'arme `w` sous la forme que son métier lui donne (`arme` de la tenue `tenue`), tenue à deux mains si cette forme est lourde
  *  (`maniementDeLaForme`) : une arme dont personne n'a choisi la forme, ou que sa seule classe a choisie (`classes`), si c'est une arme
- *  simple, une arme de statbloc à la forme commune, ou une arme de même racine ; elle-même sinon, ou si la forme se tient à deux
+ *  simple et cette forme de celles qui frappent, une arme de statbloc à la forme commune, ou une arme de même racine ; elle-même sinon, ou si la forme se tient à deux
  *  mains (`A_DEUX_MAINS`) et qu'un bouclier tient l'autre (`auBouclier`). */
 function armeDuMetier(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, auBouclier: boolean, cat: Catalogue): Weapon {
   const libre = w.apparence === undefined || entreeDe('apparences', w.apparence, cat)?.classes !== undefined;
   const forme = libre ? entreeDe('apparences', tenue?.arme?.id, cat) : undefined, racine = forme?.shape?.id ?? forme?.id;
   const simple = w.shape?.id === entreeDe('trappings', 'arme-simple', cat)?.shape?.id && (w.trappingId === undefined || entreeDe('trappings', w.trappingId, cat)?.formChoices !== undefined);
-  if (!forme || !racine || !(simple || w.shape?.id === racine)) return w;
-  const maniement = maniementDeLaForme(racine, cat);
+  const maniement = racine && maniementDeLaForme(racine, cat) || undefined;
+  if (!forme || !racine || !(w.shape?.id === racine || (simple && !DE_TIR.has(maniement)))) return w;
   return auBouclier && A_DEUX_MAINS.has(maniement) ? w : { ...w, shape: { id: racine }, apparence: forme.id, ...(maniement === 'lourde2m' ? { hands: 2 } : {}) };
 }
 
@@ -237,13 +239,13 @@ function armeDuMetier(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, a
  *  sa carrière, à défaut celle que nomme son auteur, et de son culte, chaque pièce sous la variante qu'en porte cette tenue (`variantesPieces`, #6434), hors les pièces qu'elle masque (`sansLesPiecesMasquees`). Une pièce n'est portée qu'une fois, par le premier qui la revêt, et le couvre-chef de
  *  la tenue cède devant une pièce portée, masque appliqué, qui occupe la tête (`occupeLaTete`), sauf son ornement si cette pièce offre un cimier. Son emblème est celui du porteur (`emblemeDe`), sinon celui de sa tenue. Les formes de la tête viennent des Mutations. */
 export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): PorteeDeComposition | null {
-  const race = raceDeRendu(c, cat);
-  if (!race) return null;
-  const tete = ligneDeGardeRobe('tete', race.id, cat);
   const tenuesDeLaFaction: Readonly<Partial<Record<string, { id: string }>>> = entreeDe('factions', factionDe(c), cat)?.tenues ?? {};
   const dAuteur = apparenceDAuteur(c, cat), carriere = c.career ?? dAuteur.tenue;
   const tenue = ligneDeGardeRobe('tenue', c.appearance?.tenue ?? dAuteur.habit?.id ?? tenuesDeLaFaction[carriere ?? '']?.id, cat)
     ?? tenueDeLaCarriere(carriere, priestCult(c, cat), cat);
+  const race = raceDeRendu(c, tenue, cat);
+  if (!race) return null;
+  const tete = ligneDeGardeRobe('tete', race.id, cat);
   const duMetier = new Set<Weapon>(), auBouclier = c.weapons?.some(isShieldItem) ?? false;
   const lues = armesDuCombattant({ ...c, weapons: c.weapons?.map((w) => { const arme = armeDuMetier(w, tenue, auBouclier, cat); if (arme !== w) duMetier.add(arme); return arme; }) }, cat);
   const variantes = tenue?.variantesPieces, piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, variantes, cat) : [];

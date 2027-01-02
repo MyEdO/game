@@ -72,8 +72,8 @@ export const preterUnTalent = (get: Get, set: Set, o: Extract<GameOp, { op: 'pre
 
 /** Le Personnage choisi à l'étape `step` gagne son rang, et le reste du prêt se distribue. */
 export function appliquerLeChoixDuPret(get: Get, set: Set, step: Pick<CascadeStep, 'chosen' | 'meta'>, heroId: string): EntreeDuJournal[] {
-  const pret = step.meta as unknown as Pret;
   if (step.chosen === undefined) return [];
+  const pret: Pret = { talent: garanti(step.meta?.talent, heroId, 'Talent prêté'), reste: garanti(step.meta?.reste, heroId, 'rangs du prêt'), activite: garanti(step.meta?.activite, heroId, 'Activité du prêt') };
   const lignes = preterA(get, set, [step.chosen], pret);
   return [...lignes, ...distribuer(get, set, heroId, { ...pret, reste: pret.reste - 1 })];
 }

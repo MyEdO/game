@@ -3,6 +3,9 @@
  * suivi) et l'atelier d'une entrée, chaque geste joué sur la session et chaque refus dit, la donnée jamais mutée : la
  * transaction n'est que décrite (`transactionDemandee`), l'hôte la joue.
  */
+import { deDeLaTable } from '../../data/deDeLaTable.testkit';
+import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { apparencesChoisissablesDObjet, objetsAApparenceChoisie } from '../../data/schemas/catalogue/apparences';
 import { describe, expect, it } from 'vitest';
 import {
   compendium,
@@ -18,18 +21,18 @@ import {
 } from './session';
 import { CODEX_GROUPS, categoryByKey } from './registry';
 import { reverseGroups } from './relations';
-import { datasetArray, datasetObject, entreesDuDataset, deDeLaTable } from '../../data/overrides';
 import { noeudDeLEntree, noeudsDesEntrees } from '../../data/schemas/validate';
 import { enregistrerEntree } from '../../data/atelierDuCodex';
 import { champsDeclares, champsOfferts, choixDuNoeud, elementDuNoeud } from './editFields';
 import { PHRASE_REFUS, cleDuChapitre } from '../edition/adresseDeProse';
 import { valeurNeuveDe } from '../valeursNeuves';
-import { apparencesChoisissablesDObjet, findTrappingById, objetsAApparenceChoisie } from '../../data/apparencesObjets';
+import { findTrappingById } from '../../data/apparencesObjets';
 import { armesDEntite } from '../equipementDessine';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { composer, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { OPTIONAL_RULES } from '../../engine/policy';
+import { datasetArray } from '../../data/overrides';
 
 /** La session `s` après chacun des gestes `gestes`, dans l'ordre. */
 const jouer = (s: SessionDuCompendium, ...gestes: GesteDuCompendium[]): SessionDuCompendium => gestes.reduce(compendium, s);
@@ -39,7 +42,7 @@ const ouvert = (categorie?: string, id?: string, cat: Catalogue = catalogueDuPro
   ouvrirLeCompendium(null, [], categorie && id ? { categorie, id } : undefined, cat, null);
 
 /** Le premier niveau de carrière, et le premier talent qu'il accorde, que la donnée désigne donc. */
-const NIVEAU = datasetArray('careerLevels')[0];
+const NIVEAU = collectionDuCatalogue('careerLevels', catalogueDuProcessus())[0];
 const TALENT_CITE = NIVEAU.talents.flatMap((r) => ('id' in r ? [r.id] : []))[0];
 
 describe('consultation', () => {
@@ -137,7 +140,7 @@ describe('atelier', () => {
   });
 
   it('une règle optionnelle change de provenance par retrait puis saisie, dans les deux sens', () => {
-    const regle = datasetArray('reglesOptionnelles').find((r) => r.source)!;
+    const regle = collectionDuCatalogue('reglesOptionnelles', catalogueDuProcessus()).find((r) => r.source)!;
     const s = jouer(ouvert('reglesOptionnelles', regle.id), { geste: 'modifier' });
     const provenances = (atelier: SessionDuCompendium) =>
       formulaireDeLAtelier(atelier)!.champs.map((c) => c.key).filter((k) => k === 'source' || k === 'maison').sort();
@@ -184,17 +187,17 @@ describe('atelier', () => {
   });
 
   it('une valeur s’écrit à un chemin profond du brouillon ; un chemin hors du formulaire est refusé, dit', () => {
-    const autre = datasetArray('talents').find((t) => t.id !== TALENT_CITE)!.id;
+    const autre = collectionDuCatalogue('talents', catalogueDuProcessus()).find((t) => t.id !== TALENT_CITE)!.id;
     const s = jouer(ouvert('careerLevels', NIVEAU.id), { geste: 'modifier' });
     const ecrite = compendium(s, { geste: 'valeur', chemin: ['talents', 0, 'id'], valeur: autre });
     expect([ecrite.refus, (ecrite.atelier!.entree.talents as { id: string }[])[0].id]).toEqual([null, autre]);
     expect(compendium(s, { geste: 'valeur', chemin: ['inexistant'], valeur: 1 }).refus).toEqual({ chemin: ['inexistant'], refus: 'nonOffert' });
-    expect(entreesDuDataset('careerLevels')[0]).toBe(NIVEAU);
+    expect(collectionDuCatalogue('careerLevels', catalogueDuProcessus())[0]).toBe(NIVEAU);
   });
 
   it('identifier : refusé vide, pris, ou s’il renomme une entrée que d’autres désignent ; accepté sinon', () => {
     const talent = jouer(ouvert('talents', TALENT_CITE), { geste: 'modifier' });
-    const autre = datasetArray('talents')[1].id === TALENT_CITE ? datasetArray('talents')[2].id : datasetArray('talents')[1].id;
+    const autre = collectionDuCatalogue('talents', catalogueDuProcessus())[1].id === TALENT_CITE ? collectionDuCatalogue('talents', catalogueDuProcessus())[2].id : collectionDuCatalogue('talents', catalogueDuProcessus())[1].id;
     expect(compendium(talent, { geste: 'identifier', id: '  ' }).refus).toBe('L’identifiant ne peut pas être vide.');
     expect(compendium(talent, { geste: 'identifier', id: autre }).refus).toBe(`L’identifiant « ${autre} » est déjà pris par une autre entrée.`);
     expect(compendium(talent, { geste: 'identifier', id: 'talent-renomme' }).refus).toMatch(new RegExp(`^D’autres données désignent « ${TALENT_CITE} », son identifiant ne change pas : .*careerLevels\\.json › `));
@@ -213,7 +216,7 @@ describe('atelier', () => {
 
   it('identifier un élément de liste à clé : refusé vide, pris par un autre élément, désigné hors de lui, figé par le code ; accepté sinon, au seul brouillon', () => {
     const perils = jouer(ouvert(), { geste: 'categorie', categorie: 'seaPerils' }, { geste: 'modifier' });
-    const { hazards, detroits } = datasetObject('seaPerils');
+    const { hazards, detroits } = catalogueDuProcessus()['sea-perils.json'];
     const designe = hazards.findIndex((h) => h.id === 'debris-marins');
     expect(compendium(perils, { geste: 'identifier', chemin: ['hazards', 0], id: '  ' }).refus).toBe('L’identifiant ne peut pas être vide.');
     expect(compendium(perils, { geste: 'identifier', chemin: ['hazards', 0], id: hazards[1].id }).refus).toBe(`L’identifiant « ${hazards[1].id} » est déjà pris par un autre élément de la liste.`);
@@ -222,7 +225,7 @@ describe('atelier', () => {
     const libre = detroits.findIndex((d) => d.id === 'faible');
     const renomme = compendium(perils, { geste: 'identifier', chemin: ['detroits', libre], id: ' detroit-infime ' });
     expect([renomme.refus, (renomme.atelier!.entree.detroits as { id: string }[])[libre].id]).toEqual([null, 'detroit-infime']);
-    expect(datasetObject('seaPerils').detroits[libre].id).toBe('faible');
+    expect(catalogueDuProcessus()['sea-perils.json'].detroits[libre].id).toBe('faible');
     const fleuve = jouer(ouvert(), { geste: 'categorie', categorie: 'riverNavigation' }, { geste: 'modifier' });
     expect(compendium(fleuve, { geste: 'identifier', chemin: ['windDirections', 'entries', 0], id: 'travers' }).refus).toBe('L’identifiant « arriere » est déclaré par le moteur : il ne change pas.');
   });
@@ -259,25 +262,25 @@ describe('atelier', () => {
   });
 
   it('l’apparence des objets d’une créature offre, comme à la scène, les seuls objets de ses armes, et de chacun ses apparences', () => {
-    const creatures = datasetArray('creatures');
-    const objetsDe = ({ traits, char }: (typeof creatures)[number]) => objetsAApparenceChoisie(armesDEntite(findTrappingById, undefined, { traits, char }));
+    const creatures = collectionDuCatalogue('creatures', catalogueDuProcessus());
+    const objetsDe = ({ traits, char }: (typeof creatures)[number]) => objetsAApparenceChoisie(armesDEntite(findTrappingById, undefined, { traits, char }), findTrappingById, catalogueDuProcessus());
     const armee = creatures.find((c) => objetsDe(c).length > 0)!;
     const desarmee = creatures.find((c) => objetsDe(c).length === 0)!;
     const choix = (id: string, chemin: readonly (string | number)[]) =>
       formulaireDeLAtelier(jouer(ouvert('creatures', id), { geste: 'modifier' }))!.champs.find((f) => f.key === 'appearance')!.contexte!.choix(['appearance', 'apparencesObjets', ...chemin]);
     const [objet] = objetsDe(armee);
     expect(choix(armee.id, [])?.map((c) => c.valeur)).toEqual(objetsDe(armee));
-    expect(choix(armee.id, [objet, 'id'])?.map((c) => c.valeur)).toEqual(apparencesChoisissablesDObjet(objet).map((a) => a.id));
+    expect(choix(armee.id, [objet, 'id'])?.map((c) => c.valeur)).toEqual(apparencesChoisissablesDObjet(objet, findTrappingById, catalogueDuProcessus()).map((a) => a.id));
     expect(choix(desarmee.id, [])).toEqual([]);
   });
 });
 
 describe('le chapitre que l’atelier demande', () => {
   const MANIFESTE = { 'livre-de-base': { abbr: 'LDB', chapitres: [{ ch: '21', fichier: '21 - Psychologie.md', titre: 'Psychologie', octets: 1 }] } };
-  const reelle = datasetArray('psychologies').find((p) => (p as { descRef?: { book: string; ch: string } }).descRef?.book === 'livre-de-base')!;
+  const reelle = collectionDuCatalogue('psychologies', catalogueDuProcessus()).find((p) => (p as { descRef?: { book: string; ch: string } }).descRef?.book === 'livre-de-base')!;
   // Une entrée à une seule adresse : ses variantes, qui adressent d'autres livres, sont retirées.
   const adressee = { ...reelle, variants: undefined };
-  const cat = composer({ ...BIBLIOTHEQUE, 'psychology.json': datasetArray('psychologies').map((p) => (p.id === adressee.id ? adressee : p)) }, catalogueDuProcessus().composition);
+  const cat = composer({ ...BIBLIOTHEQUE, 'psychology.json': collectionDuCatalogue('psychologies', catalogueDuProcessus()).map((p) => (p.id === adressee.id ? adressee : p)) }, catalogueDuProcessus().composition);
   const { ch } = (adressee as unknown as { descRef: { ch: string } }).descRef;
 
   it('ouvrir une entrée dont une adresse a un chapitre le demande ; son issue se garde, sans redemande', () => {

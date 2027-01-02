@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { bypassedAP } from '../engine/armourBypass';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
-import { initiativeEnCombat } from '../engine/combat';
+import { initiativeEnCombat } from '../engine/modificateursDAttaque';
 import { hasCondition, tickDurations } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { makeRNG } from '../engine/dice';
@@ -20,10 +20,10 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { apresLeCritiqueDe } from './combat/critiquesDuCoup';
 import { instantaneAvantLeCoup } from './combat/critique';
-import { emptyScene } from './monde/scene';
 import { poserBattleRng } from './battleRng';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
-import { fireTriggers } from './triggeredEffects';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
+import { fireTriggers } from './declenchement';
+import { emptyScene } from './monde/sceneNeuve';
 
 const source = { book: 'livre-de-base', page: 1 };
 const trait = (id: string, champs: object) => ({ id, type: 'traits', label: id, desc: 'Trait du banc.', source, ...champs });
@@ -54,7 +54,7 @@ it('l’Initiative change d’autant face à un adversaire du groupe, et à lui 
 });
 
 it('l’immunité à tout Sort vaut quel que soit le Domaine, jamais contre une Prière (RM 06 l.119-121)', () => {
-  const immunise = (...ids: string[]) => (['arcane', 'invocation'] as const).map((family) => immuniseAuSort(avec(...ids), { famille: family, domaine: null }, cat));
+  const immunise = (...ids: string[]) => (['arcane', 'invocation'] as const).map((family) => immuniseAuSort({ traits: avec(...ids) }, { famille: family, domaine: null }, cat));
   expect([immunise('hermetique-fx'), immunise('affreux-fx')]).toEqual([[true, false], [false, false]]);
 });
 

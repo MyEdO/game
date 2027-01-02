@@ -11,6 +11,7 @@ import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.te
 import { file as fichierDesLivres } from '../../data/schemas/defs/regles/books';
 import { EXEMPTS } from '../../data/schemas/exposition-derivee';
 import { CATEGORIE_CODEX_DU_FICHIER } from '../../data/schemas/_cles-de-dataset.generated';
+import { enTexte } from '../../lib/enTexte';
 
 /**
  * Gel de FORME du Codex + cliquet de PROVENANCE (#1467 L1b V-CODEX).
@@ -63,7 +64,6 @@ const CLES: Record<string, string> = {
   "riverNavigation": 'c36032d40e3c6576',
   "landCargo": 'c36032d40e3c6576',
   "lieuxServices": 'b7b11ae953f97048',
-  "merchants": 'bffa89ce70568233',
   "grapple": 'be7be9a901f0f010',
   "imparfaites": '73266016a0d1fdd2',
   "imparfaiteRows": '5dfb90ebe01e267e',
@@ -71,7 +71,7 @@ const CLES: Record<string, string> = {
   "contrebande": '752abe9d64b8ec06',
   "creatureTemplates": 'b745b45e143e1496',
   "stakes": '9e9c15efbfa983e1',
-  "especes": 'fe073e71a03c8662',
+  "especes": '8aabb731f0e694a1',
   "especesCrb": 'de209928012422c0',
   "careers": '02cbf65ead863693',
   "cargoes": 'd57e0f96e7a3f9d4',
@@ -86,7 +86,6 @@ const CLES: Record<string, string> = {
   "cargaisonsAleatoires": '15b1ab79bf407e8a',
   "tablesDeSites": 'fd2d7c170b5438dd',
   "rangeesDeSite": '72598e897c12cd55',
-  "axes": 'c5ccf60afbeb7d87',
   "trappings": '055790912b959fe9',
   "siegeEngines": '9dd4349671ccff88',
   "weaponGroups": '0efad77909a216b4',
@@ -99,6 +98,7 @@ const CLES: Record<string, string> = {
   "symptoms": '9b9bd8c06a47ee77',
   "mutations": '5dfb90ebe01e267e',
   "materials": '5e54bf1063ade837',
+  "merchants": 'bffa89ce70568233',
   "mutationNature": '0efad77909a216b4',
   "mutationTables": '15b1ab79bf407e8a',
   "effectTableRows": '772e102c284d7627',
@@ -111,7 +111,7 @@ const CLES: Record<string, string> = {
   "ventsTourbillonnants": 'cc7975018f78a439',
   "creatures": '134bf21532167f19',
   "traits": '6562abdb1b45a714',
-  "locations": '8905a1e8518f575d',
+  "locations": '05a6649b6c4e0447',
   "books": '07b120469c3198ea',
   "careerLevels": '9d886278fb37841d',
   "eyes": '15b1ab79bf407e8a',
@@ -124,6 +124,7 @@ const CLES: Record<string, string> = {
   "profilsDeVoyage": '752abe9d64b8ec06',
   "propulsions": '9e6cc9e95f638a0d',
   "voiesDeDeplacement": '9e6cc9e95f638a0d',
+  "gardeRobe": '048881ec8690c89b',
   "generateurs": '9a54068cd3479026',
   "lisieres": '8617635e65741ec9',
   "croissances": 'be7be9a901f0f010',
@@ -155,7 +156,7 @@ const CLES: Record<string, string> = {
   "details": '8617635e65741ec9',
   "semencesDeScene": '8617635e65741ec9',
   "defautsDeCompilation": '8617635e65741ec9',
-  "races": 'eefc0db1d31caba1',
+  "races": 'f97a06ffe0a84346',
   "structures": '3cfcbcc97343fd44',
   "terrains": 'bd7c3c3b82195184',
   "buildings": '7b343ef76a1171dd',
@@ -255,7 +256,6 @@ const FORME: Record<string, string> = {
   "cargaisonsAleatoires": 'id label sections source sub',
   "tablesDeSites": 'id label maison sections source sub',
   "rangeesDeSite": 'desc group id label maison sections source sub',
-  "axes": 'desc id label maison meta sections',
   "trappings": 'aussiDans desc id label maison meta sections source sub',
   "siegeEngines": 'aussiDans desc id label maison meta sections source sub',
   "weaponGroups": 'id label maison sections source sub',
@@ -280,7 +280,7 @@ const FORME: Record<string, string> = {
   "ventsTourbillonnants": 'id label meta sub',
   "creatures": 'aussiDans desc group id label maison meta sections source statblock sub',
   "traits": 'aussiDans desc id label maison meta sections source sub',
-  "locations": 'desc group id label maison meta sections source sub',
+  "locations": 'desc group id label meta sections source sub',
   "books": 'desc group id label sections sub',
   "careerLevels": 'desc group id label maison sections source sub',
   "eyes": 'id label sections source sub',
@@ -293,6 +293,7 @@ const FORME: Record<string, string> = {
   "profilsDeVoyage": 'id label maison sections source',
   "propulsions": 'aussiDans id label maison meta sections source',
   "voiesDeDeplacement": 'aussiDans id label maison meta sections source',
+  "gardeRobe": 'id label sections source sub',
   "generateurs": 'id label maison sections source',
   "lisieres": 'id label sections',
   "croissances": 'id label sections source',
@@ -511,7 +512,7 @@ describe('Codex — défaut d’enveloppe (#1467 L1b)', () => {
   });
 
   it('le vocabulaire interne déclaré au def ne constitue pas une dette de provenance', () => {
-    expect([...PARTIELS, ...ORPHELINS].filter((cle) => EXEMPTS[cle.split('#')[0]]?.kind === 'vocabulaire-app-interne')).toEqual([]);
+    expect([...PARTIELS, ...ORPHELINS].filter((cle) => cle.split('#')[0] in EXEMPTS)).toEqual([]);
   });
 
   it('PROVENANCE : un item dont la donnée porte source/desc les porte au Codex — et l’angle mort du mapping est gelé', () => {
@@ -520,7 +521,7 @@ describe('Codex — défaut d’enveloppe (#1467 L1b)', () => {
     const partiels: string[] = [];
     const orphelins: string[] = [];
     for (const f of DATASETS) {
-      if (EXEMPTS[f]?.kind === 'vocabulaire-app-interne') continue;
+      if (f in EXEMPTS) continue;
       for (const [n, arr] of tableauxIdentifies(JSON.parse(readFileSync(join(DATA_DIR, f), 'utf8'))).entries()) {
         const ids = arr.map((e) => e.id as string);
         let etat: 'total' | 'partiel' | 'orphelin' = 'orphelin';
@@ -598,7 +599,7 @@ describe('depuisEnveloppe — le défaut lui-même', () => {
           if (arr.some((e) => !byId.has(e.id as string))) continue; // couverture PARTIELLE : hors mapping
           for (const e of porteuses) {
             const item = byId.get(e.id as string)!;
-            if (item.maison !== e.maison || item.aussiDans?.length !== (e.alsoIn as unknown[] | undefined)?.length) muets.push(`${c.key}/${e.id}`);
+            if (item.maison !== e.maison || item.aussiDans?.length !== (e.alsoIn as unknown[] | undefined)?.length) muets.push(`${c.key}/${enTexte(e.id)}`);
           }
         }
       }

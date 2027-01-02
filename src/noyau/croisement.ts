@@ -5,7 +5,6 @@
  */
 import type { z } from 'zod';
 import type { temperamentAuCroisementSchema } from '../data/schemas/defs-scenes/reglages';
-import type { CaractereDeChef } from '../data/schemas/grammaire/jauge';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { listeEt, t } from '../i18n';
 import type { Designe } from '../engine/journal';
@@ -28,8 +27,6 @@ import { designeLeLieu } from './worldMap';
 
 /** Ce que fait le chef d'une bande de l'IA devant des hostiles (`temperamentAuCroisementSchema`). */
 export type TemperamentAuCroisement = z.output<typeof temperamentAuCroisementSchema>;
-/** Le tempérament de chaque caractère de chef. */
-export type TemperamentsAuCroisement = Readonly<Record<CaractereDeChef, TemperamentAuCroisement>>;
 
 /** Le choix d'une bande : attaquer, laisser passer, ou l'alliance qu'elle propose à `allie`. */
 export type ChoixAuCroisement = 'attaquer' | 'laisserPasser' | { readonly allie: IdDeCompagnie };

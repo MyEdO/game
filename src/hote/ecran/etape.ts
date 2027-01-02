@@ -22,18 +22,9 @@ import { avecSigne } from '../../lib/avecSigne';
 import { listeEt, t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { libelleDeLaSource } from '../desAuJournal';
-import {
-  RESERVES,
-  libelleDeLObjetPossede,
-  libelleDuTraumatisme,
-  texteAuSiege,
-  seLitAuSiege,
-  redigerSansRattache,
-  texteDeDuree,
-  texteDeLEstimation,
-  texteDesQualites,
-  tonDeLEntree,
-} from '../journal';
+import { RESERVES, libelleDeLObjetPossede, texteAuSiege, seLitAuSiege, redigerSansRattache } from '../journal';
+import { libelleDuTraumatisme, texteDeDuree, texteDeLEstimation, texteDesQualites, tonDeLEntree } from '../recitDuCoup';
+import { sansRenvoiDePage } from '../../lib/sansRenvoiDePage';
 import { ligne, partsDeBourse, puce, puceDElan, puceDeStatut, entite } from '../elements';
 import type { Element, Puce, Ton } from '../elements';
 import { LIBELLE_DE_PRIVATION } from './finDuCombat';
@@ -157,7 +148,7 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
     case 'depot': return puce(`${cle}/depot/${f.depot}/${i}`, t(`interlude.genre.${f.depot}`),
       f.valeur === 0 ? t('ecran.depot.solde') : avecSigne(f.valeur * f.montant, (v) => formatMoney(fromBrass(v))), null, ton);
     case 'effet': {
-      if ('effetActif' in f) return puce(`${cle}/effet/actif/${i}`, libelleDeLaSource(f.effetActif), f.valeur === 0 ? texteDeDuree(f.duree) : avecSigne(f.valeur), null, ton);
+      if ('effetActif' in f) return puce(`${cle}/effet/actif/${i}`, libelleDeLaSource(f.effetActif), f.duree ? texteDeDuree(f.duree) : avecSigne(f.valeur), null, ton);
       const rangee = opRow(f.op);
       if (f.valeur === -1) return puce(`${cle}/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : humanizeLevee(f.op), avecSigne(f.valeur), null, ton);
       const arme = f.arme?.nom ?? null;
@@ -194,7 +185,7 @@ export function revelationDeLEtape(etat: Jeu): Element[] {
     ...faitsDeLEtape(etat, etape).map((f, i) => puceDuFait(etat, r.kind, f, i, tonDuFait(f))),
     ...r.lines.flatMap((l, i) => {
       const rangee = rangeeDuCritique(l);
-      if (rangee) return [ligne(`${r.kind}/effet/${i}`, garanti(codexLookupById(rangee.category, rangee.id)?.desc, rangee.id, 'prose de la rangée de Critique au Codex'), 'neutre', redigerSansRattache(l))];
+      if (rangee) return [ligne(`${r.kind}/effet/${i}`, garanti(proseDeLaRangee(l), rangee.id, 'prose de la rangée de Critique au Codex'), 'neutre', redigerSansRattache(l))];
       const texte = seLitAuSiege(l, etat) ? redigerSansRattache(l) : null;
       return texte === null ? [] : [ligne(`revelation/${i}`, texte, tonDeLEntree(l))];
     }),
@@ -204,7 +195,8 @@ export function revelationDeLEtape(etat: Jeu): Element[] {
 /** La prose de la rangée qu'une entrée de Critique désigne, lue au Codex (AGENTS.md règle 5) ; le journal et le récit ne lèvent jamais. */
 export const proseDeLaRangee = (l: EntreeDuJournal): string | null => {
   const r = rangeeDuCritique(l);
-  return r ? codexLookupById(r.category, r.id)?.desc ?? null : null;
+  const desc = r && codexLookupById(r.category, r.id)?.desc;
+  return desc ? sansRenvoiDePage(desc) : null;
 };
 
 /** La rangée de table qu'une entrée de Critique désigne ; aucune pour le marin qui encaisse à l'Équipage (MDG 68 l.20). */

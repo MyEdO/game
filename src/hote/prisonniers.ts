@@ -39,7 +39,7 @@ const siensDits = (c: Vu): string => (c.siens === null ? t('ecran.prisonniers.ri
 /** Un captif debout, ou une troupe : ce qu'il vaut, sa prime ou sa rançon. */
 const debout = (c: Vu, sous: string | null, tenu: boolean): FigureDuDomaine => ({
   id: `captif/${c.id}`, nom: nomDit(c), sous: suite(sous, argent(c.prime ?? c.valeur)), tenu,
-  figures: c.carriere !== undefined ? [figurant('carriere', c.carriere, c.id)] : c.profil === undefined ? [] : seul(c) ? [figurant('creature', c.profil, c.id)] : foule(c.profil, c.nombre),
+  figures: c.heros !== undefined ? [c.heros] : c.profil === undefined ? [] : seul(c) ? [figurant('creature', c.profil, c.id)] : foule(c.profil, c.nombre),
 });
 /** Une durée de `jours` jours, en semaines du calendrier dès la première. */
 const duree = (jours: number, cat: Catalogue): string => {

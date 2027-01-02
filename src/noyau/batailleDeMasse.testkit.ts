@@ -8,12 +8,12 @@ import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_EMPREINTES } from './monde/sceneRulesCatalogue.testkit';
+import { branche, doffice, resolution, si, type Donne } from '../engine/resolution.testkit';
+import type { BattleOutcome } from '../engine/resolutionDActivite';
+import type { FaitDeBataille } from '../data/schemas/grammaire/valeurs/enums';
 import { depense, reserve } from '../data/catalogueAvec.testkit';
 
 export type Activite = Extract<NonNullable<LivreDeTest['activities.json']>[number], { flow?: undefined }>;
-type Bande = NonNullable<Activite['issues']>[number];
-type EffetDeBataille = NonNullable<Bande['battle']>[number];
-
 export const source = { book: 'archives-de-l-empire-2', page: 83 };
 const vide = catalogueDeTest({});
 export const sceneId = (id: string) => idDeFixtureSousCatalogue('sceneDeBataille', id, undefined, vide);
@@ -22,24 +22,21 @@ export const testDe = (id: string, spec?: string) => ({
   difficulty: 'intermediaire' as const,
 });
 export const effet = (
-  target: EffetDeBataille['target'], amount: number, side?: EffetDeBataille['side'], scale: EffetDeBataille['echelle'] = 'fixed',
-): EffetDeBataille => ({ target, echelle: scale, amount, side });
-export const reussite = (...battle: EffetDeBataille[]): Bande => ({ on: 'reussite', battle });
-const selonLePalier = (ordinaire: EffetDeBataille, stupefiant: EffetDeBataille): Bande[] => [
-  { ...reussite(stupefiant), palier: 'stupefiant' },
-  { ...reussite(ordinaire), palier: 'minime' },
-  { ...reussite(ordinaire), palier: 'normal' },
-  { ...reussite(ordinaire), palier: 'impressionnant' },
-];
+  target: BattleOutcome['target'], amount: number, side?: BattleOutcome['side'], scale: BattleOutcome['echelle'] = 'fixed',
+): BattleOutcome => ({ type: 'peserSurLaBataille', target, echelle: scale, amount, ...(side ? { side } : {}) });
+const enchaine = (id: string) => ({ type: 'enchainerLesScenes' as const, scenes: [sceneId(id)] });
+export const auFait = (fait: FaitDeBataille, alors: Donne, sinon?: Donne) => si({ kind: 'faitDeBataille', fait }, alors, sinon);
+const selonLePalier = (ordinaire: BattleOutcome, stupefiant: BattleOutcome) => si({ kind: 'slThreshold', op: '>=', value: 'stupefiant' }, stupefiant, ordinaire);
+const surEchecStupefiant = (alors: Donne) => si({ kind: 'slThreshold', op: '<=', value: 'stupefiant' }, alors);
 const activite = (
   id: string, label: string, context: Activite['contexts'][number], champs: Partial<Activite> = {},
 ): Activite => ({ id, label, contexts: [context], type: 'activities', icon: 'action/attaquer', source, ...champs });
 const preparation = (id: string, label: string, champs: Partial<Activite>): Activite =>
   activite(id, label, 'bataille', { stake: label, stakeForm: 'descripteur', ...champs });
 export const scene = (id: string, label: string, sceneKind: Activite['sceneKind'], champs: Partial<Activite> = {}): Activite =>
-  activite(id, label, 'bataille-round', { sceneKind, ...(champs.test ? { stake: label, stakeForm: 'descripteur' } : {}), ...champs });
+  activite(id, label, 'bataille-round', { sceneKind, ...(champs.resolution?.kind === 'test' ? { stake: label, stakeForm: 'descripteur' } : {}), ...champs });
 
-const combatDeRound = reussite(effet('might', -1, 'ennemi', 'perHit'), effet('might', -2, 'ennemi', 'perKill'));
+const combatDeRound = doffice(auFait('combatWon', branche(effet('might', -1, 'ennemi', 'perHit'), effet('might', -2, 'ennemi', 'perKill'))));
 const competenceDeBataille = (id: string, characteristic: CharKey) => ({
   id, characteristic, label: id, acces: 'base' as const, type: 'skills' as const, source,
 });
@@ -98,77 +95,57 @@ export const catalogueDeBataille = catalogueDeTest({
   ],
   'activities.json': [
     preparation('inspire', 'Discours inspirant', {
-      test: testDe('commandement'), difficultyFrom: { gap: 'armyMight', roundTo: 10 },
-      issues: [reussite(effet('firstRoundBonus', 10))],
+      resolution: resolution(testDe('commandement'), [effet('firstRoundBonus', 10)]), difficultyFrom: { gap: 'armyMight', roundTo: 10 },
     }),
     preparation('planification', 'Planification', {
-      test: testDe('savoir', 'guerre'), assisted: true, grantsFlag: 'planned', testModFrom: 'planningBonus',
-      issues: selonLePalier(effet('allyTestMod', 10), effet('allyTestMod', 20)),
+      resolution: resolution(testDe('savoir', 'guerre'), [selonLePalier(effet('allyTestMod', 10), effet('allyTestMod', 20))]),
+      assisted: true, grantsFlag: 'planned', testModFrom: 'planningBonus',
     }),
     preparation('infiltration', 'Infiltration', {
-      test: testDe('discretion'), combined: testDe('perception'), requires: ['planned'],
-      issues: [reussite(effet('planningBonus', 20))],
+      resolution: resolution({ ...testDe('discretion'), combine: testDe('perception') }, [effet('planningBonus', 20)]), requires: ['planned'],
     }),
     preparation('rassembler-des-forces', 'Rassembler des forces', {
-      test: { ...testDe('commandement'), ou: [testDe('charme'), testDe('intimidation')] },
-      issues: [
-        ...selonLePalier(effet('startMight', 5, 'allie'), effet('startMight', 10, 'allie')),
-        { on: 'echec', palier: 'stupefiant', battle: [effet('startMight', -10, 'allie')] },
-      ],
+      resolution: resolution({ ...testDe('commandement'), ou: [testDe('charme'), testDe('intimidation')] },
+        [selonLePalier(effet('startMight', 5, 'allie'), effet('startMight', 10, 'allie'))], [surEchecStupefiant(effet('startMight', -10, 'allie'))]),
     }),
     preparation('reperage', 'Repérage', {
-      test: testDe('chevaucher'), combined: testDe('perception'), grantsFlag: 'scouted',
-      issues: [reussite(effet('planningBonus', 10))],
+      resolution: resolution({ ...testDe('chevaucher'), combine: testDe('perception') }, [effet('planningBonus', 10)]), grantsFlag: 'scouted',
     }),
     preparation('sabotage', 'Sabotage', {
-      test: { ...testDe('discretion'), ou: [testDe('divertissement')] }, requires: ['scouted'],
-      issues: selonLePalier(effet('startMight', -5, 'ennemi'), effet('startMight', -10, 'ennemi')),
+      resolution: resolution({ ...testDe('discretion'), ou: [testDe('divertissement')] }, [selonLePalier(effet('startMight', -5, 'ennemi'), effet('startMight', -10, 'ennemi'))]),
+      requires: ['scouted'],
     }),
     scene('motivation', 'Motivation', 'test', {
-      test: { ...testDe('commandement'), ou: [testDe('intimidation'), testDe('charme')] },
-      issues: [reussite(effet('might', 1, 'allie', 'perDR'))],
+      resolution: resolution({ ...testDe('commandement'), ou: [testDe('intimidation'), testDe('charme')] }, [effet('might', 1, 'allie', 'perDR')]),
     }),
-    scene('pluie-de-fleches', 'Pluie de flèches', 'combat', { rounds: 2, issues: [combatDeRound] }),
+    scene('pluie-de-fleches', 'Pluie de flèches', 'combat', { rounds: 2, resolution: combatDeRound }),
     scene('tenez-votre-position', 'Tenez votre position', 'hold', {
-      rounds: 5, test: { ...testDe('corps-a-corps'), ou: [testDe('athletisme')] },
+      rounds: 5, resolution: resolution({ ...testDe('corps-a-corps'), ou: [testDe('athletisme')] }, [effet('might', -2, 'ennemi')]),
       hold: { breakpoint: 10, maxRounds: 5, enemyBonusPerHold: 10 },
-      issues: [reussite(effet('might', -2, 'ennemi'))],
     }),
     scene('compte-a-rebours', 'Compte à rebours', 'test', {
-      rounds: 3, test: { ...testDe('corps-a-corps'), ou: [testDe('athletisme')] },
-      issues: [reussite(effet('might', -10)), { on: 'echec', chains: [sceneId('motivation')] }],
+      rounds: 3, resolution: resolution({ ...testDe('corps-a-corps'), ou: [testDe('athletisme')] }, [effet('might', -10)], [enchaine('motivation')]),
     }),
     scene('percee', 'Percée', 'combat', {
-      rounds: 3, issues: [
-        { ...reussite(effet('might', 10, 'allie')), when: 'combatWon' },
-        { on: 'echec', when: 'combatLost', chains: [sceneId('charge')] },
-      ],
+      rounds: 3, resolution: doffice(auFait('combatWon', effet('might', 10, 'allie'), enchaine('charge'))),
     }),
     scene('ligne-de-mire', 'Ligne de mire', 'test', {
-      test: { ...testDe('corps-a-corps'), ou: [testDe('projectiles')] }, generalDownOn: 'success',
-      issues: [
-        reussite(effet('might', -5, 'ennemi')),
-        { ...reussite(effet('might', -5, 'ennemi')), when: 'generalDown' },
-      ],
+      resolution: resolution({ ...testDe('corps-a-corps'), ou: [testDe('projectiles')] }, [effet('might', -5, 'ennemi'), auFait('generalDown', effet('might', -5, 'ennemi'))]),
+      generalDownOn: 'success',
     }),
     scene('survol', 'Survol', 'test', {
-      test: testDe('chevaucher'), generalDownOn: 'stupefying',
-      issues: [
-        reussite(effet('might', -5, 'ennemi')),
-        { ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' },
-        { on: 'echec', palier: 'stupefiant', chains: [sceneId('charge')] },
-      ],
+      resolution: resolution(testDe('chevaucher'), [effet('might', -5, 'ennemi'), auFait('generalDown', effet('might', -15, 'ennemi'))], [surEchecStupefiant(enchaine('charge'))]),
+      generalDownOn: 'stupefying',
     }),
-    scene('charge', 'Charge', 'combat', { rounds: 2, issues: [combatDeRound] }),
+    scene('charge', 'Charge', 'combat', { rounds: 2, resolution: combatDeRound }),
     scene('duel', 'Duel', 'combat', {
-      issues: [
-        { ...reussite(effet('might', -20, 'ennemi')), when: 'noIntervention' },
-        { ...reussite(effet('might', -10, 'ennemi')), when: 'intervention', chains: [sceneId('charge')] },
-        { on: 'echec', when: 'combatLost', battle: [effet('might', -20, 'allie')] },
-      ],
+      resolution: doffice(auFait('combatWon', branche(
+        auFait('noIntervention', effet('might', -20, 'ennemi')),
+        auFait('intervention', branche(effet('might', -10, 'ennemi'), enchaine('charge'))),
+      ), effet('might', -20, 'allie'))),
     }),
     scene('intrus', 'Intrus', 'threat', { threat: { penalty: -20 } }),
-    scene('rassemblement', 'Rassemblement', 'rally', { test: testDe('resistance') }),
+    scene('rassemblement', 'Rassemblement', 'rally', { resolution: resolution(testDe('resistance')) }),
     {
       id: 'exercice-au-camp', type: 'activities', label: 'Exercice au camp', icon: 'action/attaquer', contexts: ['interlude'], source,
       flow: { kind: 'test', test: testDe('athletisme'), reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } }, temps: { activites: 1 }, stake: 'Faire un exercice au camp', stakeForm: 'descripteur',

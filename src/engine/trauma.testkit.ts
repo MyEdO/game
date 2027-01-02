@@ -1,6 +1,7 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { totalDuDe } from './dice';
-import { echeanceTombee, traumaAvecConvalescence, type SequelleNeuve } from './trauma';
+import { echeanceTombee, traumaAvecConvalescence } from './evolutionDesTraumas';
+import { type SequelleNeuve } from './trauma';
 import type { HitLocation } from './types';
 
 /** Le Bonus d'Endurance du blessé et le 1d10 tombé de sa fracture. */

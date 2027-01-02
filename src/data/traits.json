@@ -66,7 +66,8 @@
           "note": "CRB 103 l.13"
         }
       }
-    ]
+    ],
+    "icon": "action/tirer"
   },
   {
     "id": "a-sang-froid",
@@ -325,7 +326,8 @@
           }
         ]
       }
-    ]
+    ],
+    "icon": "drapeau/affame"
   },
   {
     "id": "amphibie",
@@ -547,13 +549,14 @@
           "note": "CRB 116 l.11"
         }
       }
-    ]
+    ],
+    "icon": "action/escalader"
   },
   {
     "id": "arme",
     "type": "traits",
     "label": "Arme",
-    "icon": "creature/morsure",
+    "icon": "creature/griffes",
     "indice": {
       "label": "Indice"
     },
@@ -748,7 +751,8 @@
           "note": "CRB 115 l.312"
         }
       }
-    ]
+    ],
+    "icon": "creature/caudale"
   },
   {
     "id": "belliqueux",
@@ -1546,7 +1550,8 @@
           }
         ]
       }
-    ]
+    ],
+    "icon": "creature/cornes"
   },
   {
     "id": "pointes",
@@ -1638,7 +1643,8 @@
           "note": "CRB 115 l.78"
         }
       }
-    ]
+    ],
+    "icon": "creature/oeil-du-chaos"
   },
   {
     "id": "corruption-mentale",
@@ -1694,7 +1700,8 @@
           "note": "CRB 115 l.178"
         }
       }
-    ]
+    ],
+    "icon": "mecanique/psychologie"
   },
   {
     "id": "demoniaque",
@@ -2654,7 +2661,8 @@
           "note": "CRB 115 l.58"
         }
       }
-    ]
+    ],
+    "icon": "creature/etreinte"
   },
   {
     "id": "fabrique",
@@ -2927,7 +2935,8 @@
           "note": "CRB 115 l.114"
         }
       }
-    ]
+    ],
+    "icon": "drapeau/frenesie"
   },
   {
     "id": "furtif",
@@ -2997,7 +3006,8 @@
           }
         ]
       }
-    ]
+    ],
+    "icon": "drapeau/embusque"
   },
   {
     "id": "grand",
@@ -3118,7 +3128,8 @@
           "note": "CRB 115 l.382"
         }
       }
-    ]
+    ],
+    "icon": "action/escalader"
   },
   {
     "id": "haine",
@@ -3172,7 +3183,8 @@
           "note": "CRB 115 l.126"
         }
       }
-    ]
+    ],
+    "icon": "drapeau/hostilite"
   },
   {
     "id": "hurlement-fantomatique",
@@ -3214,7 +3226,8 @@
           "note": "CRB 115 l.118"
         }
       }
-    ]
+    ],
+    "icon": "creature/hurlement"
   },
   {
     "id": "immunite",
@@ -3380,7 +3393,8 @@
           "note": "CRB 116 l.11"
         }
       }
-    ]
+    ],
+    "icon": "ressource/survivre"
   },
   {
     "id": "infecte",
@@ -3475,7 +3489,8 @@
           "note": "CRB 115 l.146"
         }
       }
-    ]
+    ],
+    "icon": "medical/infection"
   },
   {
     "id": "infravision",
@@ -3533,7 +3548,8 @@
           "note": "CRB 115 l.82"
         }
       }
-    ]
+    ],
+    "icon": "interface/oeil"
   },
   {
     "id": "insensible-a-la-douleur",
@@ -3591,7 +3607,8 @@
           "note": "CRB 115 l.194"
         }
       }
-    ]
+    ],
+    "icon": "ressource/resilience"
   },
   {
     "id": "instable",
@@ -3908,7 +3925,8 @@
           }
         ]
       }
-    ]
+    ],
+    "icon": "action/incanter"
   },
   {
     "id": "langue-prehensile",
@@ -3967,7 +3985,8 @@
           "note": "CRB 115 l.328"
         }
       }
-    ]
+    ],
+    "icon": "creature/langue"
   },
   {
     "id": "limicole",
@@ -4156,7 +4175,8 @@
           "note": "CRB 115 l.92"
         }
       }
-    ]
+    ],
+    "icon": "medical/infection"
   },
   {
     "id": "meneur",
@@ -4372,7 +4392,8 @@
           }
         ]
       }
-    ]
+    ],
+    "icon": "creature/morsure"
   },
   {
     "id": "mort-vivant",
@@ -4394,10 +4415,12 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 340
+      "page": 340,
+      "note": "LDB 85 l.239 ; Lustria 69 l.70"
     },
     "capabilities": {
       "undead": true,
+      "maladiesDesSiensSeules": true,
       "grantGroups": [
         "mort-vivant"
       ]
@@ -4432,10 +4455,11 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 363,
-          "note": "CRB 115 l.358 ; CRB 040 l.23"
+          "note": "CRB 115 l.358 ; CRB 040 l.23 ; Lustria 69 l.70"
         },
         "capabilities": {
           "undead": true,
+          "maladiesDesSiensSeules": true,
           "grantGroups": [
             "mort-vivant"
           ],
@@ -4500,7 +4524,8 @@
           "note": "CRB 115 l.186"
         }
       }
-    ]
+    ],
+    "icon": "navigation/mutation"
   },
   {
     "id": "nerveux",
@@ -4855,7 +4880,8 @@
           ]
         }
       }
-    ]
+    ],
+    "icon": "action/distraire"
   },
   {
     "id": "peur",
@@ -4921,7 +4947,8 @@
           "psychIndice": 1
         }
       }
-    ]
+    ],
+    "icon": "drapeau/peur"
   },
   {
     "id": "pisteur",
@@ -5289,7 +5316,8 @@
           "note": "CRB 115 l.198"
         }
       }
-    ]
+    ],
+    "icon": "creature/regard"
   },
   {
     "id": "regeneration",
@@ -5404,7 +5432,9 @@
         }
       }
     ],
-    "rendu": null,
+    "rendu": {
+      "id": "regain"
+    },
     "value": {
       "base": 200
     },
@@ -5422,7 +5452,8 @@
           "note": "CRB 115 l.202"
         }
       }
-    ]
+    ],
+    "icon": "interface/refaire"
   },
   {
     "id": "resistance-a-la-magie",
@@ -5832,7 +5863,8 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "icon": "creature/souffle"
   },
   {
     "id": "stupide",
@@ -6110,7 +6142,8 @@
           }
         ]
       }
-    ]
+    ],
+    "icon": "creature/tentacules"
   },
   {
     "id": "terreur",
@@ -6497,7 +6530,118 @@
           "note": "CRB 115 l.370"
         }
       }
-    ]
+    ],
+    "icon": "etat/empoisonne"
+  },
+  {
+    "id": "venin-paralysant",
+    "type": "traits",
+    "label": "Venin paralysant",
+    "descRef": {
+      "book": "mort-sur-le-reik",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "venin-paralysant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c9694f36206e6455"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "woundsDealt",
+                "op": ">",
+                "value": 0
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "immunity",
+                  "ref": {
+                    "id": "poison"
+                  }
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "complexe",
+              "menace": "poison"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "inconscient"
+                    },
+                    "durationHours": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 37
+    },
+    "rendu": null,
+    "value": {
+      "base": 100
+    },
+    "provenanceDeLaValeur": {
+      "maison": "équivalence : le Trait Venin ; valeur maison par équivalence, MyEdO/game#6609"
+    }
   },
   {
     "id": "vice",
@@ -6768,7 +6912,8 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "icon": "creature/vomi"
   },
   {
     "id": "vomi-de-saumure",
@@ -10917,7 +11062,462 @@
           "sum": "69a8ea852361ecf8"
         }
       ]
-    }
+    },
+    "passive": [
+      {
+        "op": "incomingTestMod",
+        "skills": [
+          {
+            "id": "perception"
+          }
+        ],
+        "amount": -4,
+        "unite": "dr"
+      },
+      {
+        "op": "incomingAttackMod",
+        "mode": "distance",
+        "amount": -2,
+        "unite": "dr"
+      }
+    ],
+    "maison": "Le malus réduit de moitié quand la créature bouge (Lustria 62 l.11) n’est pas distingué : le Test vaut contre qui se tient caché. Lecture révisable (#8116)."
+  },
+  {
+    "id": "skink",
+    "type": "traits",
+    "label": "Skink",
+    "descRef": {
+      "book": "lustria",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "other-considerations",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d5494f94add30837"
+        },
+        {
+          "kind": "blocs",
+          "sec": "weapons-and-armour",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "17758153ee99db70"
+        },
+        {
+          "kind": "blocs",
+          "sec": "trappings",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "0348c4f93b644936"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 162,
+      "note": "Lustria 67 l.95, l.112, l.127"
+    },
+    "capabilities": {
+      "armuresAuDouble": [
+        "mailles",
+        "plate"
+      ],
+      "maladiesDesSiensSeules": true
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "skills": [
+          {
+            "id": "resistance-a-l-alcool"
+          }
+        ],
+        "amount": -2,
+        "unite": "dr"
+      }
+    ],
+    "maison": "Le malus de Résistance à l’alcool vaut pour toute boisson : le jeu ne connaît pas le mezcal, que le livre en excepte (Lustria 67 l.112). Lecture révisable (#8116)."
+  },
+  {
+    "id": "marque-de-chotec",
+    "type": "traits",
+    "label": "Marque de Chotec",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "initiative",
+        "mod": 10
+      },
+      {
+        "op": "charMod",
+        "characteristic": "agilite",
+        "mod": 10
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "combat-instinctif"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-huanchi",
+    "type": "traits",
+    "label": "Marque de Huanchi",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "initiative",
+        "mod": 5
+      },
+      {
+        "op": "charMod",
+        "characteristic": "agilite",
+        "mod": 10
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "discret"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-d-itzl",
+    "type": "traits",
+    "label": "Marque d’Itzl",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "agilite",
+        "mod": 5
+      },
+      {
+        "op": "charMod",
+        "characteristic": "sociabilite",
+        "mod": 5
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "affinite-avec-les-animaux"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-quetzl",
+    "type": "traits",
+    "label": "Marque de Quetzl",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "endurance",
+        "mod": 5
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "endurci"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-sotek",
+    "type": "traits",
+    "label": "Marque de Sotek",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "capabilities": {
+      "psychType": "haine",
+      "psychCible": "skaven"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "capacite-de-combat",
+        "mod": 10
+      },
+      {
+        "op": "charMod",
+        "characteristic": "force",
+        "mod": 5
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "charge-berserk"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-tepok",
+    "type": "traits",
+    "label": "Marque de Tepok",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "initiative",
+        "mod": 5
+      },
+      {
+        "op": "charMod",
+        "characteristic": "intelligence",
+        "mod": 15
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "sixieme-sens"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-tlazcotl",
+    "type": "traits",
+    "label": "Marque de Tlazcotl",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "force-mentale",
+        "mod": 10
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "sans-peur",
+          "spec": "mort-vivant"
+        }
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "sans-peur",
+          "spec": "sangs-chauds"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-de-tzunki",
+    "type": "traits",
+    "label": "Marque de Tzunki",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "capacite-de-tir",
+        "mod": 5
+      },
+      {
+        "op": "charMod",
+        "characteristic": "agilite",
+        "mod": 5
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "sens-aiguise",
+          "spec": "vue"
+        }
+      }
+    ]
+  },
+  {
+    "id": "marque-des-anciens",
+    "type": "traits",
+    "label": "Marque des Anciens",
+    "descRef": {
+      "book": "lustria",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marks-of-the-old-ones",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "abaa142b495aed80"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 151,
+      "note": "Lustria 62 l.17-33"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "sociabilite",
+        "mod": 15
+      },
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "chanceux"
+        }
+      }
+    ]
   },
   {
     "id": "attaquant-immobile",
@@ -12127,9 +12727,9 @@
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 81,
-      "note": "ADE3 70 l.47, l.49 ; Blessures ADE3 68 l.9, l.35"
+      "note": "ADE3 70 l.45, l.47 ; Blessures ADE3 68 l.9, l.35"
     },
-    "maison": "ADE3 70 l.47 ne donne aucune distance : le lien partage l’Exposition où que soient le maître et sa bête, laissée à un lieu comprise, et la mort de l’un éprouve l’autre de même. La bête liée ne se cède pas ; elle part avec un maître renvoyé. Son maître mort, celle qui ne dépense pas de Destin passe à l’héritier en bête ordinaire, sans ce Trait. Sans choix du joueur, son Trauma est une Phobie. Une maladie est une mort naturelle (EDO 39 l.69 : « ce décès de cause naturelle », d’un homme « terrassé par une maladie », l.27) : elle n’inflige pas de Trauma (ADE3 70 l.49), le Test de Calme et ses Blessures restent dus, des deux côtés du lien ; arbitrage d’ingénierie du 2026-12-22 ; MyEdO/game#7465",
+    "maison": "ADE3 70 l.45 ne donne aucune distance : le lien partage l’Exposition où que soient le maître et sa bête, laissée à un lieu comprise, et la mort de l’un éprouve l’autre de même. La bête liée ne se cède pas ; elle part avec un maître renvoyé. Son maître mort, celle qui ne dépense pas de Destin passe à l’héritier en bête ordinaire, sans ce Trait. Sans choix du joueur, son Trauma est une Phobie. Une maladie est une mort naturelle (EDO 39 l.69 : « ce décès de cause naturelle », d’un homme « terrassé par une maladie », l.27) : elle n’inflige pas de Trauma (ADE3 70 l.47), le Test de Calme et ses Blessures restent dus, des deux côtés du lien ; arbitrage d’ingénierie du 2026-12-22 ; MyEdO/game#7465",
     "descRef": {
       "book": "archives-de-l-empire-3",
       "ch": "70",
@@ -13863,7 +14463,8 @@
           "choix": true
         }
       }
-    ]
+    ],
+    "icon": "voyage/a-pied"
   },
   {
     "id": "longue-barbe",
@@ -16719,5 +17320,97 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 87
     }
+  },
+  {
+    "id": "frappe-mortelle",
+    "type": "traits",
+    "label": "Frappe mortelle",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "108",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grand-felin",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "4167552a3555888f"
+        }
+      ]
+    },
+    "capabilities": {
+      "frappeMortelle": true
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 87,
+      "note": "EDOC 108 l.53"
+    }
+  },
+  {
+    "id": "sans-tete",
+    "type": "traits",
+    "label": "Sans tête",
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "champions-squelettes-sans-tete",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "adc5d8b561602bde"
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 119,
+      "note": "PDTC 78 l.222"
+    },
+    "passive": [
+      {
+        "op": "localisationAbsente",
+        "localisations": [
+          "tete"
+        ],
+        "auCorpsDes": 2
+      }
+    ]
+  },
+  {
+    "id": "immunite-a-la-peur",
+    "type": "traits",
+    "label": "Immunité (Peur)",
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wuder-lechart-fou-du-village-bronze-0",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "90be4f1a0b4968d5"
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 116,
+      "note": "PDTC 78 l.133"
+    },
+    "passive": [
+      {
+        "op": "immunitePsy",
+        "psychTypes": [
+          "peur"
+        ]
+      }
+    ]
   }
 ]

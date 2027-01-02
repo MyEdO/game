@@ -2,14 +2,15 @@
 /** Le duché d'Ubersreik (MyEdO/game#7553) : sa page passe de la ville au duché et du duché à la ville ; chaque fief a son
  *  seigneur, qui tient ses lieux, et la couleur de qui tient son chef-lieu ; un colporteur y achète et y revend une cargaison d'un bourg à l'autre, dans
  *  une charrette du foirail ; un hors-la-loi rejoint la bande des Buttes de Vongal ; un noble fonde son domaine ; des brigands y
- *  tendent une embuscade ; une tour s'y prend devant son enceinte. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 40 l.124-128 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
+ *  tendent une embuscade ; une tour s'y prend devant son enceinte. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 40 l.122-126 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { garanti } from '../../../src/lib/garanti';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { exporterLaSauvegarde, paquetDuJeu, type SaveGame } from '../../../src/noyau';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
+import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { acheterAuMarche, trouverLAcheteur, validerLeLotDeDes } from '../../../src/noyau/cargaison.testkit';
 import { bulkCargoRefs } from '../../../src/noyau/carriers';
 import { draineCascade, draineCascadeDifferee } from '../../../src/noyau/cascade.testkit';
@@ -17,7 +18,7 @@ import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
 import { refusDeBatir } from '../../../src/noyau/developpement';
 import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
-import { refusDeVenteALaHalle } from '../../../src/noyau/landMarketFlow';
+import { refusDeVenteALaHalle } from '../../../src/noyau/marcheTerrestre/vente';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { mondeEnVue } from '../../../src/noyau/carteEnVue';
 import { cadreDe } from '../../../src/noyau/worldMap';
@@ -44,12 +45,15 @@ const VILLE = CARTE.regions!.find((r) => r.plan)!;
 const DE_LA_VILLE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === VILLE.id);
 const DU_DUCHE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === null);
 
+const LIVREE = campagneDuJeu(ubersreik);
+/** La campagne sans ses compagnies de départ, que le banc n'a pas à lever. */
+const SANS_COMPAGNIES = { ...LIVREE, worldMap: { ...LIVREE.worldMap!, places: LIVREE.worldMap!.places.map(({ compagnies: _levees, ...lieu }) => lieu) } };
+
 /** Le banc du duché sans ses autres compagnies, dés fixés : un héros de la carrière `carriere`, riche de cent couronnes. */
 function ouvrir(carriere: string): Banc {
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
   banc.actions.fixerLeGroupe([withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: carriere, label: 'Héros', seed: 1 }), { gold: 100, silver: 0, brass: 0 }, idsDeTest)]);
-  expect(poserLaCampagneLivree(banc.getState, ubersreik)).toBeNull();
-  banc.setState((s) => ({ compagnies: s.compagnies.filter((c) => c.id === s.compagnieDuGroupe) }));
+  expect(poserLaCampagne(banc.getState, SANS_COMPAGNIES)).toBeNull();
   return banc;
 }
 const lui = (banc: Banc) => banc.getState().party[0];

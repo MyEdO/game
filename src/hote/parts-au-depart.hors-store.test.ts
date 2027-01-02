@@ -10,9 +10,10 @@ import { fromBrass, toBrass } from '../engine/money';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { prendreLePassage } from '../noyau/billetFlow';
 import { avecLaPosition } from '../noyau/compagnies';
-import { devisDeTrajet, payerLesPeages } from '../noyau/travelFlow';
+import { payerLesPeages } from '../noyau/travelFlow';
 import type { WorldMap } from '../noyau/worldMap';
 import { preparatifsEnScene } from './preparatifsEnScene';
+import { devisDeTrajet } from '../noyau/devisDeTrajet';
 
 const [A, B] = [lieuDeTest('a'), lieuDeTest('b')];
 const PEAGE = { id: 'barriere-de-fixture', type: 'reseau-routier', label: 'Barrière', kind: 'peage', espacementKmMin: 20, espacementKmMax: 30, tarifBrassMin: 1, tarifBrassMax: 3, source: { book: 'livre-de-base', page: 1 } };

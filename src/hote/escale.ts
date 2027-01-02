@@ -59,6 +59,7 @@ export function escale(etat: Jeu & { readonly catalogue?: Catalogue }): Entite[]
       bouton('reparer', t('ecran.escale.reparer', { prix: formatMoney(c.reparation.prix) }),
         { type: NOM_DE_VERBE.reparerLeNavire, args: [] }, false, humanizeRefus(c.reparation.refus, cat)),
       bouton('groupe', t('port.reparationAutonome'), { type: NOM_DE_VERBE.reparerParLeGroupe, args: [] }, false, humanizeRefus(c.groupe, cat)),
+      bouton('equipage', t('port.reparationDeLEquipage'), { type: NOM_DE_VERBE.reparerAvecLEquipage, args: [] }, false, humanizeRefus(c.equipage, cat)),
       bouton('carener', t('ecran.escale.carener', { prix: formatMoney(c.carenage.prix) }),
         { type: NOM_DE_VERBE.carenerLeNavire, args: [] }, false, humanizeRefus(c.carenage.refus, cat)),
     ]),

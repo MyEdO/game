@@ -6,7 +6,8 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { enumNomme } from '../../grammaire/valeurs/enums';
-import { pluriel } from '../../../../i18n';
+import { nommerChamps } from '../../grammaire/meta';
+import { conditionDe } from '../../grammaire/mecanique/conditions';
 
 export const file = 'doctrines.json';
 export const famille = 'entite';
@@ -42,25 +43,30 @@ const grandeurSchema = enumNomme({
 
 const poidsSchema = z.record(grandeurSchema, z.number());
 
-/** Les doctrines que la sélection du moteur nomme (`pickDoctrine`, `src/noyau/monde/aiDoctrine.ts`) : le catalogue les porte
- *  toutes, et aucune ne se supprime. */
-const DOCTRINES_DE_LA_SELECTION = ['standard', 'meute', 'racaille', 'soldats', 'tirailleurs', 'artillerie', 'horde', 'embuscade'] as const;
-/** Une doctrine que la sélection du moteur nomme. */
-export type DoctrineDeLaSelection = (typeof DOCTRINES_DE_LA_SELECTION)[number];
-
-/** Les poids d'une doctrine, un par grandeur du cœur discrétionnaire. */
-export type PoidsDeDoctrine = z.output<typeof poidsSchema>;
+/** Quand la sélection de l'IA retient une doctrine : la première dont la Condition est vraie, de la plus haute priorité à la plus basse.
+ *  Le porteur est `caster` ; l'adversaire que lit `unAdversaire`, `target`. */
+const choixSchema = nommerChamps(z.strictObject({
+  priorite: z.number().int().positive(),
+  when: conditionDe({ 'condition.unAdversaire': 'admis' }),
+}), {
+  priorite: { label: 'Priorité', hint: 'La plus haute est essayée la première' },
+  when: { label: 'Quand' },
+});
 
 const doc = document(
   'doctrines',
   famille,
   {
+    choix: choixSchema.optional(),
     poids: poidsSchema,
     retreatBelow: z.number().gt(0).lt(1).optional(),
+    soutien: z.number().int().positive().optional(),
   },
   {
+    choix: { label: 'Choix', hint: 'Absent : la doctrine ne vaut que posée sur un combattant' },
     poids: { label: 'Poids', hint: 'Le poids de chaque grandeur dans l’utilité d’une action' },
     retreatBelow: { label: 'Repli sous', hint: 'Fraction des Blessures sous laquelle un combattant non Bestial et non Engagé se replie ; absent : aucun repli' },
+    soutien: { label: 'Soutien', hint: 'Cases qui séparent au plus un combattant de qui le soutient quand il court vers l’adversaire ; absent : il y court seul' },
   },
   {
     codex: { keys: ['doctrines'] },
@@ -70,9 +76,9 @@ const doc = document(
     exiges: ['maison'],
     provenanceExclusive: true,
     affinerDataset: (dataset) => dataset.superRefine((v, ctx) => {
-      const ids = new Set((v as { id: string }[]).map((d) => d.id));
-      const manquantes = DOCTRINES_DE_LA_SELECTION.filter((id) => !ids.has(id));
-      if (manquantes.length) ctx.addIssue({ code: 'custom', message: `${file} : la sélection du moteur nomme ${manquantes.map((id) => `« ${id} »`).join(', ')}, absente${pluriel(manquantes.length)} du catalogue des doctrines.` });
+      const choix = (v as { choix?: z.output<typeof choixSchema> }[]).flatMap((d) => (d.choix ? [d.choix] : []));
+      if (new Set(choix.map((c) => c.priorite)).size < choix.length) ctx.addIssue({ code: 'custom', message: `${file} : deux doctrines ont la même priorité, leur ordre ne se décide pas.` });
+      if (!choix.some((c) => c.when.kind === 'always')) ctx.addIssue({ code: 'custom', message: `${file} : aucune doctrine ne se choisit « Toujours » ; un combattant sans signal n’en aurait aucune.` });
     }),
   },
 );

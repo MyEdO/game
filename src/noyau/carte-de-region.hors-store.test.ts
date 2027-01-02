@@ -2,6 +2,7 @@
  * LE SUJET D'UNE CARTE (MyEdO/game#6581) : la carte de la région d'un héros prend la région où il entre en jeu ; l'étal vend
  * une carte par région de son lieu ; l'Effet `giveTrapping` désigne celle qu'on trouve. EDOC 053 l.37 ; ADE I 40 l.98
  */
+import { emptyScene } from './monde/sceneNeuve';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -19,7 +20,7 @@ import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { applyEffects } from './effets/effets';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { WorldMap } from './worldMap';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';

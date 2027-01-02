@@ -8,13 +8,13 @@ import { remplacerLesEntrees, sourceDuCoeur } from '../data/catalogueAvec.testki
 import { composer, livreAugmente, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { chebyshev } from '../engine/grid';
-import { COND, hasCondition, poserLEtat } from '../engine/conditions';
-import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import type { Combatant, Weapon } from '../engine/types';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
@@ -24,11 +24,14 @@ import { runEnemyAI } from './combat/tourDeLIA';
 import { buildAiInput } from './combat/vueIA';
 import { completeFlee } from './combat/finDeCombat';
 import { computeMoveReach } from './combat/deplacement';
-import { emptyScene } from './monde/scene';
-import { placeCombatant } from './monde/spawn';
 import { mountUp, mouvementDuTour, movementRemaining, refusDuMouvement, testDuCavalier } from './mount';
 import { siegeDe } from './sieges';
 import { esquiver, prendreLaVoie } from './rompreLeContact.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
+import { testDeRegle } from '../engine/reglesChiffrees';
+import { placeCombatant } from './monde/spawn';
 
 const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const;
 const FUYARD = 'fuyard-de-fixture';
@@ -53,10 +56,10 @@ const CATALOGUES: Record<Coeur, Catalogue> = { '4e': catalogue('4e'), '5e': cata
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as unknown as Weapon;
 const ARC = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 100, qualities: [] } as unknown as Weapon;
-const C = (camp: 'groupe' | 'ennemis', id: string, x: number, y: number, over: object = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y }, movement: 4, characteristics: CHARS,
+const C = (camp: 'groupe' | 'ennemis', id: string, x: number, y: number, over: object = {}): Combatant => (combattantDeTest({
+  id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y }, movement: 4, characteristics: CHARS,
   weapons: [EPEE], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(20), advantage: elanFixe(0), engagedWith: [], psychState: [], ...over,
-}) as unknown as Combatant);
+}));
 const avec = (...ids: string[]) => ({ talents: ids.map((talentId) => ({ talentId, times: 1 })) });
 const contre = (...ids: string[]) => ({ engagedWith: ids });
 
@@ -326,7 +329,7 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
     c.b().combatants.push(C('groupe', 'k', 50, 10));
     c.banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 } }));
     partir(c);
-    c.ici('p').wounds.current = 0;
+    poserLesBlessures(c.ici('p'), { ...c.ici('p').wounds, current: 0 });
     poserLEtat(c.ici('p'), COND.hemorragique, 1, c.cat, { auteur: null });
     expect(tours(c, () => {
       advanceTurn(c.banc.getState, c.banc.setState);

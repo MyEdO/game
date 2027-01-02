@@ -5,10 +5,10 @@ import { critiquesReparables } from '../../engine/critiquesAuRegistre';
 import { pionsSansLigne, tireLaCoque } from '../../engine/shipCritical';
 import type { Combatant } from '../../engine/types';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import type { BattleState } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { shipOfCrew } from '../monde/shipPostes';
 import { refusHorsDEtatDAgir } from '../refusDuTour';
+import type { BattleState } from '../etatDeBataille';
 
 /** Un État récupérable (`EtatData.recover`) du véhicule `coque`, ou l'un de ses Critiques, par sa clé, et le membre d'équipage `marin`
  *  qui le combattrait. */

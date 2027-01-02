@@ -7,7 +7,7 @@ import type { EtatDesPostes, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import type { ConstatDeJauge, ConstatDuLieu } from '../data/schemas/grammaire/jauge';
@@ -37,9 +37,11 @@ import { desDuRecalcul, etapeDuRecalcul } from './jaugesALaPorte';
 import { jaugesDuLieu } from './paysDuLieu';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { refuserGeste } from './refusVisible';
-import { openSequence, stepPrecision } from './rollSeam';
+import { openSequence } from './rollSeam';
+import { stepPrecision } from './libellesDeJet';
 import type { BuiltCascadeStep } from './stepBrand';
 import { designeLeLieu, placeById } from './worldMap';
+import type { GestesDe } from './classesDesActions';
 
 /** Écrit l'état `etat` de la jauge `jauge` du lieu `lieu` ; `undefined` l'oublie. */
 export const ecrireLaJauge = (get: Get, set: Set, lieu: IdDeLieu, jauge: Jauge, etat: EtatDeJauge | undefined): void =>
@@ -172,6 +174,18 @@ export function refusDIndemniser(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDe
   if (tenues.every((j) => estNote(j, portees[j.id], 'indemnise'))) return { motif: 'dejaIndemnises' };
   return refusDuMontant(s, indemniteDuLieu(s, lieu), { compagnie: id });
 }
+
+/** Les actions que `creerActionsDeLHumeur` joue. */
+export interface ActionsDeLHumeur {
+  /** La compagnie `compagnie` indemnise les habitants mécontents du lieu où elle se tient et qu'elle commande, à ses frais (`indemniteDuLieu`,
+   *  noyau/humeurDesLieux). Refus DIT (`refusDIndemniser`). EERC 108 l.13 */
+  indemniserLesHabitants: (compagnie: IdDeCompagnie) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  indemniserLesHabitants: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDeLHumeur>;
 
 /** Le verbe de l'humeur des lieux. */
 export function creerActionsDeLHumeur(get: Get, set: Set) {

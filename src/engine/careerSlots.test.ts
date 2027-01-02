@@ -1,3 +1,4 @@
+import { talentMaxById } from './acquisitionTalents';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { Combatant } from './types';
@@ -10,7 +11,6 @@ import {
   designateSlot,
   designationsFor,
   freeSlotFor,
-  talentMaxById,
   refusDeLaPrise,
   heldArcaneDomains,
   arcaneDomainCap,
@@ -25,7 +25,7 @@ import { garanti } from '../lib/garanti';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { specLabel } from '../data/schemas/catalogue/libelles';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { TypeEntite } from '../data/schemas/grammaire/ref';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -36,9 +36,9 @@ const careerLevels = collectionDuCatalogue('careerLevels', cat);
 const idDeFixture = <T extends TypeEntite>(type: T, id: string) => idDeFixtureSousCatalogue(type, id, undefined, cat);
 
 const hero = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id: 'h',
-    name: 'H',
+    label: 'H',
     camp: 'groupe',
     career: 'C1',
     careerLevel: 1,
@@ -52,7 +52,7 @@ const hero = (over: Partial<Combatant> = {}): Combatant =>
     talents: [],
     movement: 4,
     ...over,
-  })) as unknown as Combatant;
+  });
 
 // Carrière factice C1 : « Sens aiguisé (Au choix) » aux niveaux 1 ET 2 (comme Érudit avec
 // Savoir) — le scénario complet de désignation se joue dessus.
@@ -218,6 +218,11 @@ describe('un emplacement « (Au choix) » se désigne par une spécialisation (L
     expect(slotCovers(savoir, 'savoir', 'une-specialisation-creee', cat)).toBe(true);
     expect(slotCovers(savoir, 'savoir', 'Au choix', cat)).toBe(false);
   });
+  it('un emplacement à groupe est couvert par ses membres et par un texte libre, jamais par une spécialisation d’un autre genre ; LDB 08 l.140', () => {
+    const region = skillSlots(levelsForCareer('intendant', cat), 1, cat).find((s) => s.options.some((o) => o.optionId === 'savoir'))!;
+    expect(region.needsChoice).toBe(true);
+    expect(['reikland', 'une-region-inventee', 'histoire', 'region'].map((spec) => slotCovers(region, 'savoir', spec, cat))).toEqual([true, true, false, false]);
+  });
   it('un joker de Compétence au catalogue FERMÉ (`specsOpen` absent de l’entrée) n’est couvert que par son pool', () => {
     const cac = skillSlots(levelsForCareer('milicien', cat), 1, cat).find((s) => s.options.some((o) => o.optionId === 'corps-a-corps' && o.wildcard))!;
     expect(cac, 'Milicien N1 porte « Corps à corps (Au choix) »').toBeDefined();
@@ -381,7 +386,7 @@ describe('un emplacement « (Toutes) » couvre chaque spécialisation de son poo
     expect(savoir.entry).toBe('Savoir (Toutes)');
   });
   it('deux spécialisations distinctes sont l’une et l’autre de carrière', () => {
-    expect(inCareerStatus([savoir], {}, 'savoir', 'region', undefined, cat)).toBe('explicit');
+    expect(inCareerStatus([savoir], {}, 'savoir', 'reikland', undefined, cat)).toBe('explicit');
     expect(inCareerStatus([savoir], {}, 'savoir', 'remedes', undefined, cat)).toBe('explicit');
     const [une, autre] = wildcardSpecs(sens.options[0], 'talent', cat).slice(0, 2);
     expect(inCareerStatus([sens], {}, 'sens-aiguise', une, undefined, cat)).toBe('explicit');

@@ -3,7 +3,6 @@ import type { Catalogue } from './catalogue';
 /** Le document `arcane-phenomena.json` (VDM 84-93), au type de son schéma. */
 export type ArcaneData = Catalogue['arcane-phenomena.json'];
 export type SaturationLevel = ArcaneData['saturationLevels'][number];
-export type WindSaturationEffects = ArcaneData['windSaturationEffects'][number];
 export type ArcanePhenomenon = ArcaneData['phenomena'][number];
 export type ArcaneTable = ArcaneData['tables'][number];
 /** Rangée d'une table du chapitre — fourchette `[min,max]` (lookup `findTableEntry`). */
@@ -28,9 +27,4 @@ export function findArcaneTableById(id: string, cat: Catalogue): ArcaneTable {
   const t = cat['arcane-phenomena.json']?.tables.find((t) => t.id === id);
   if (!t) throw new Error(`findArcaneTableById : table « ${id} » introuvable (arcane-phenomena.json)`);
   return t;
-}
-
-/** Effets de Saturation du Vent d'un Domaine — `undefined` pour un Domaine sans Vent (Sorcellerie…). */
-export function findWindSaturationEffects(domainId: string | null | undefined, cat: Catalogue): WindSaturationEffects | undefined {
-  return domainId ? cat['arcane-phenomena.json']?.windSaturationEffects.find((w) => w.domain.id === domainId) : undefined;
 }

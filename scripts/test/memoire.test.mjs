@@ -391,6 +391,7 @@ function bancMesurePhysique(t) {
   writeFileSync(join(racine, fichier), `import {appendFileSync} from 'node:fs';import {test} from 'node:test';appendFileSync(${JSON.stringify(executions)},'x');test('verdict',()=>{throw Error('rouge utile')})`)
   const mesures = mesuresEnMemoire(), env = { ...process.env }, journaux = []
   delete env.NODE_TEST_CONTEXT
+  delete env.CI
   return { fichier, executions, mesures, journaux, p: { racine, fichiers: [fichier], argv: ['--test'], env, mesures, journal: (s) => journaux.push(s) } }
 }
 
@@ -401,10 +402,12 @@ test('#2586 lancement node sous Linux : aucune collecte, verdict utile en concur
   assert.equal(readFileSync(executions, 'utf8'), 'x')
   assert.equal(mesures.memos['memoire-node.json'], undefined)
   assert.ok(journaux.includes('[memoire] mesure indisponible sous linux, concurrence fixe 1 : court.test.mjs'), journaux.join('\n'))
+  const ci = await lancerNodeMesure({ ...p, env: { ...p.env, CI: 'true', WFRP_TEST_COEURS: '4' }, platform: 'linux' })
+  assert.deepEqual([ci.code, ci.concurrence], [1, 3], 'une machine de CI sert ses cœurs moins celui du lanceur')
   journaux.length = 0
   const force = await lancerNodeMesure({ ...p, platform: 'linux', forcer: true })
   assert.deepEqual([force.code, force.error?.code, force.arret.etat], [2, 'ENONSUPPORTE', 'mort'], journaux.join('\n'))
-  assert.equal(readFileSync(executions, 'utf8'), 'x')
+  assert.equal(readFileSync(executions, 'utf8'), 'xx')
   assert.deepEqual(journaux, ['[memoire] ENONSUPPORTE : --reacquerir-memoire : mesure mémoire indisponible sous linux'])
 })
 

@@ -10,23 +10,22 @@ import { basename } from 'node:path'
 import { loadSource, readSchemaUnionMembers, renderFields } from './lib/jsdocUnion.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { mesurerCanaux } from './lib/canauxMecaniques.mjs'
+import { SCHEMA_DEFS } from '../../src/data/schemas/_registry.generated.ts'
 import { estObjet } from '../../src/lib/objet.mjs'
-import { CHAMPS_A_CHOIX, CHAMPS_RESERVES, OP_DEFS } from '../../src/data/schemas/grammaire/mecanique/opsRecursives.ts'
+import { CHAMPS_A_CHOIX, CHAMPS_RESERVES } from '../../src/data/schemas/grammaire/mecanique/declarationsRecursives.ts'
+import { OP_DEFS } from '../../src/data/schemas/grammaire/mecanique/opsRecursives.ts'
 import { CONDITIONS_RESERVEES, REGIMES_DU_MONDE } from '../../src/data/schemas/grammaire/mecanique/regimes.ts'
 import { conditionSchema } from '../../src/data/schemas/grammaire/mecanique/conditions.ts'
 import { effetsDeSortSchema } from '../../src/data/schemas/grammaire/sort.ts'
 import { effetDeclencheDeManoeuvreSchema } from '../../src/data/schemas/grammaire/mecanique/usages.ts'
 import {
-  estNomDAttaqueGratuite,
-  estNomDAttaquesSubies,
-  estNomDeMarqueurDeCombat,
-  estNomDeZone,
-  estNomDOpDesHerosVises,
-  estNomDOpDifferee,
-  estNomDOpDuGroupe,
-  estNomDOpDuNavire,
+  FAMILLES_DES_HEROS_VISES,
+  FAMILLES_DU_GROUPE,
+  FAMILLES_DU_NAVIRE,
+  FAMILLES_DU_NOYAU,
+  nomsDOpDeFamille,
 } from '../../src/engine/famillesDOps.ts';
-import { JOUEURS, OPS_DU_NOYAU, OPS_SEULEMENT_LUES } from '../../src/engine/ops.ts'
+import { JOUEURS } from '../../src/engine/ops.ts'
 import { defDe, enfantsDe, ouverts, valeursAdmises } from '../../src/data/schemas/grammaire/descente.ts'
 import { DECLENCHEURS_D_ATTAQUE_GRATUITE } from '../../src/engine/flowCore.ts'
 import { nomDeNoeud } from '../../src/data/schemas/grammaire/meta.ts'
@@ -68,11 +67,11 @@ function rendu() {
     ['Empoignade, entrave, immobilisation', /empoign|emp[êe]tr|entrav|immobilis|grapple|escapeStrength|entangle|^tailleEnForceOpposee\b/i],
     ['États (LDB 16) : poser, retirer, ignorer une pénalité d\'État', /[ÉéEe]tats?\b|condition|^(?:sentinelle|sansDefense)\b/i],
     ['Factions : tenue d\'un lieu, présence, attitude', /faction|\btenant\b|attitude/i],
-    ['Fret, ravitaillement et état d\'un lieu : structures, ruine, blocus, jungle', /\bfret\b|ravitaillement|vivres|structures?\b|ruine|blocus|jungle|d[ée]fricher/i],
+    ['Fret, ravitaillement et état d\'un lieu : structures, ruine, blocus, jungle', /\bfret\b|ravitaillement|vivres|structures?\b|ruine|blocus|\bGuet\b|jungle|d[ée]fricher/i],
     ['Faim, provisions, alcool, ivresse', /\bfaim\b|\bnourrir\b|manger|\bboire\b|provision|fourrage|\brations?\b|alcool|ivresse|boisson/i],
     ['Hommes d\'un lieu : garde, postes, arrivée, refus de servir', /^(?:refusDeServir|peuplerLeLieu)\b/i],
-    ['Intermède : activités, événements et marchés', /^(?:disponibiliteAuTroc|ecouler|renseignerSurLaCible|disponibilite|dette|identiteDEmprunt|rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|activitesDIntermede|plafondDActivites|reparerUnObjet|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|faveurAcquittee|inversionDuJet|devoirsDuPouvoirLeves|financerUneExpedition|retarderLOuvrage|recommencerLOuvrage|avancerLOuvrage|commanderUnOuvrage|expertTrouve|expertConnu|abandonnerLAmbition|interetMajore|entrepriseSaisie|faveurAuCreancier|revenusObliges|financementInterdit|niveauProvisoire|interetOffert|interetMultiplie|niveauPerdu|detteReduite|entrepriseRachetee|bienDeLEntreprise|graceDuCulte|competenceAuChoix|creancierChange|evenementDeLaSorte|sourceInventee|modDeGain|suiteDEvenement|suiteLevee|faveurRabaissee|marquer|demarquer|mettreAuTravail|rivalite|adherer|quotaAcquitte)\b/i],
-    ['Justice : délit, casier, mandat, piste, confiscation, geôle', /^(?:delit|delitSolde|horsLaLoi|confisquer|emprisonner|liberer|renforcerLeGuet|mandat|pister|lotsIllicites)\b/i],
+    ['Intermède : activités, événements et marchés', /^(?:disponibiliteAuTroc|ecouler|renseignerSurLaCible|disponibilite|dette|identiteDEmprunt|rabaisDIntermede|modificateurDuMarche|coursMajore|revenusInterdits|depotsDIntermede|activitesDIntermede|plafondDActivites|reparerUnObjet|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|faveurAcquittee|inversionDuJet|devoirsDuPouvoirLeves|financerUneExpedition|retarderLOuvrage|recommencerLOuvrage|avancerLOuvrage|commanderUnOuvrage|expertTrouve|expertConnu|abandonnerLAmbition|interetMajore|entrepriseSaisie|faveurAuCreancier|revenusObliges|financementInterdit|niveauProvisoire|interetOffert|interetMultiplie|niveauPerdu|detteReduite|entrepriseRachetee|bienDeLEntreprise|graceDuCulte|competenceAuChoix|creancierChange|evenementDeLaSorte|sourceInventee|modDeGain|suiteDEvenement|suiteLevee|faveurRabaissee|marquer|demarquer|mettreAuTravail|rivalite|adherer|quotaAcquitte)\b/i],
+    ['Justice : délit, casier, mandat, piste, confiscation, geôle', /^(?:delit|delitSolde|horsLaLoi|confisquer|emprisonner|liberer|mandat|pister|lotsIllicites)\b/i],
     ['Jauges nommées : variation, facteur, palier', /\bjauge\b/i],
     ['Lieu fragile : Intégrité, éboulement, effondrement', /^perilDuLieu\b/i],
     ['Lumière, vision, bruit, invisibilité, brouillard de guerre', /^(?:inapercu|percer|revele|reveler|regardDepuis|bruit|feuDuDecor|porteeDeVoix)\b|lumi[èe]re|\bvision\b|brouillard|^(?:visionLointaine|invisibleJusquAuTir|demasquerLeFaux)\b/i],
@@ -83,7 +82,7 @@ function rendu() {
     ['Mouvement, allonge, terrain', /mouvement|\bterrain\b|\bfuite\b|\bforbidFlee\b|^(?:esquiveInterdite|traverserLesObstacles|agrandirLeDecor|poursuiteDeRoute)\b/i],
     ['Narration de campagne', /narrati/i],
     ['Navire, aéronef, coque, équipage, poste d\'artillerie', /navire|altitude|\bbateau\b|coque|remonterEnSurface|[ée]quipage|pi[èe]ce d'artillerie|\bcommandant\b|\bposte\b|\bmer\b|\bcargaison\b|\btransport\b|\bport\b|\bescale\b|\bmanann\b/i],
-    ['Objets, possessions, inventaire', /\bobjets?\b|\bouvrage\b|possession|inventaire|cr[ée]e un objet|^(?:revelerLeDefaut|serrureDuGraveur|decalageDeSite)\b/i],
+    ['Objets, possessions, inventaire', /\bobjets?\b|\bouvrage\b|possession|inventaire|cr[ée]e un objet|^(?:revelerLeDefaut|serrureDuGraveur|decalageDeSite|trouvaillesAuMaximum)\b/i],
     ['Position, zone, flanc, poussée, téléportation, rebond', /\bzone\b|\bsurnombre\b|pouss[ée]e|t[ée]l[ée]portation|attaques en cha[îi]ne|positionnel|sur la grille|^(?:soulever|deplacerLaZone|altitude)\b/i],
     ['Psychologie : Peur, Terreur, Frénésie, Animosité, Obsession', /psycholog|fr[ée]n[ée]s|\bpeur\b|terreur|animosit|pr[ée]jug|obsession|psy\b|\bcommand[ée] par\b/i],
     ['Ressources : Chance, Destin, Résilience, Détermination', /(?:points?|regain) de chance|chance d[ée]pens[ée]e|\bdestin\b|r[ée]silience|d[ée]termination|relancer le prochain|^(?:chanceInterdite|reserveFermee|reserveDeChance)\b/i],
@@ -212,30 +211,22 @@ function rendu() {
   const flows = [...new Map([flowDeManoeuvre, effetsDeSortSchema].flatMap((s) => lireBranches(s, 'kind')).map((b) => [b.name, b])).values()]
   const declencheurs = loadSource(DECLENCHEURS_SRC)
 
-  const RESOLUTION = new Map([...Object.keys(JOUEURS).map((op) => [op, 'jouée']), ...OPS_DU_NOYAU.map((op) => [op, 'au noyau']), ...OPS_SEULEMENT_LUES.map((op) => [op, 'lue'])])
+  const RESOLUTION = new Map([...Object.keys(JOUEURS).map((op) => [op, 'jouée']), ...nomsDOpDeFamille(...FAMILLES_DU_NOYAU).map((op) => [op, 'au noyau']), ...nomsDOpDeFamille('lue').map((op) => [op, 'lue'])])
   const OP_NAMES = opRows.map((r) => r.name)
   const RESOLVERS = measureResolvers(OP_NAMES)
   const DATA_USAGE = measureDataUsage(OP_NAMES)
 
-  // --- les TROIS canaux de mécanique en donnée (déclarations de champs, AST) ---
-  // Périmètre : les racines qui déclarent les entités mécaniques. Pré-filtre textuel pour ne parser
-  // que les fichiers qui peuvent porter un canal (l'AST sur toute la racine coûterait sans rien rendre).
-  // ANGLE MORT : ce pré-filtre BORNE la mesure — une déclaration de canal écrite hors de ces motifs
-  // (champ renommé, canal déclaré par un type intermédiaire) n'est JAMAIS parsée, et le garde ci-dessous
-  // ne mord que sur le zéro absolu, jamais sur une entité manquante.
-  const CANAUX_ROOTS = [DATA_ROOT, ...RESOLVER_ROOTS]
-  const CANAUX = mesurerCanaux(
-    CANAUX_ROOTS.flatMap((r) => fichiersSources(r, EXTENSIONS_DE_SCRIPT)).filter((f) => /^\s*(passive|effects|capabilities|combat)\??:|(interface|type)\s+\w*(Capabilities|CombatFeature)\b|const\s+\w*(Capabilities|combatFeature)Schema\b/m.test(readFileSync(f, 'utf8'))),
-  )
-  if (!CANAUX.entites.length || !CANAUX.typesDrapeaux.length) {
-    console.error(`${TOOL} — aucun canal mesuré sous ${CANAUX_ROOTS.join(', ')} (les champs \`passive\`/\`effects\`/\`capabilities\` ont changé de forme).`)
-    process.exit(1)
+  // --- les TROIS canaux de mécanique en donnée, lus aux schémas des catalogues ---
+  const PORTEURS = mesurerCanaux(SCHEMA_DEFS)
+  const DRAPEAUX = new Map()
+  for (const { file, canaux } of PORTEURS) if (canaux.drapeaux) {
+    const { champ, cles } = canaux.drapeaux
+    const cle = `${file} ${champ}`
+    DRAPEAUX.set(cle, { file, champ, cles: [...new Set([...(DRAPEAUX.get(cle)?.cles ?? []), ...cles])] })
   }
-  for (const t of CANAUX.typesDrapeaux) {
-    if (!t.fichier || !t.champs.length) {
-      console.error(`${TOOL} — type de drapeaux « ${t.nom} » référencé mais introuvable (hors périmètre ${CANAUX_ROOTS.join(', ')}) : la carte mentirait par omission.`)
-      process.exit(1)
-    }
+  if (!['passive', 'effects', 'drapeaux'].every((id) => PORTEURS.some((p) => p.canaux[id]))) {
+    console.error(`${TOOL} — un des trois canaux n'est porté par aucun catalogue (les champs \`passive\`/\`effects\`/\`capabilities\`/\`combat\` ont changé de forme).`)
+    process.exit(1)
   }
 
   // --- index inversé concept → ops, et garde d'exhaustivité ---
@@ -295,7 +286,7 @@ function rendu() {
   out += `**Colonne « Résolveurs »** — modules de \`src/engine\`/\`src/noyau\` (hors tests, hors \`engine/ops\`) qui nomment l'op.\n`
   out += `**Colonne « Donnée »** — occurrences dans \`src/data\` : \`fichier:id-de-l-entrée\`. Un **0** signale une op qu'AUCUNE donnée\n`
   out += `n'emploie — candidate au code mort, à instruire (elle peut être employée par du code, cf. « Résolveurs »).\n\n`
-  out += `**Périmètre mesuré / angles morts** — la table des TROIS CANAUX est dérivée des déclarations de champs ;\n`
+  out += `**Périmètre mesuré / angles morts** — la table des TROIS CANAUX est lue aux schémas des catalogues ;\n`
   out += `« Résolveurs » et « Donnée » sont des mesures TEXTUELLES bornées :\n`
   out += `hors périmètre, donc invisibles ici, les ops construites dynamiquement dans \`src/engine\`/\`src/noyau\` (\`engine/miscast\`,\n`
   out += `\`engine/polymorph\`… fabriquent des \`GameOp\` en code), les JSON de campagne hors \`src/data\` et les tests.\n`
@@ -304,28 +295,26 @@ function rendu() {
   out += `## Les trois canaux de mécanique en donnée\n\n`
   out += `\`GameOp\` est la langue de l'axe EFFET/MODIFICATEUR — une op s'APPLIQUE à une cible (\`applyOps(target, ops)\`).\n`
   out += `Ce n'est pas le seul canal par lequel une entité porte sa mécanique en donnée ; la table ci-dessous est\n`
-  out += `DÉRIVÉE des DÉCLARATIONS de champs (AST) des sources de \`${CANAUX_ROOTS.join('`, `')}\`, jamais des commentaires :\n\n`
+  out += `LUE aux schémas des catalogues de \`${DATA_ROOT}\` (\`SCHEMA_DEFS\`) :\n\n`
   out += `- **\`passive: OpPassive[]\`** — modificateurs de VALEUR, lus par le collecteur \`passiveMods\` ;\n`
   out += `- **\`effects: TriggeredEffect[]\`** — effets DÉCLENCHÉS sur un \`EffectTrigger\`, dispatchés par \`fireTriggers\` ;\n`
   out += `- **\`capabilities\` / \`combat\`** — DRAPEAUX sans cible, lus par des dispatchers génériques qui ne nomment\n`
   out += `  aucune entité. Un drapeau n'est pas une op inachevée : n'ayant AUCUNE cible, il n'est pas un effet\n`
   out += `  appliqué mais une propriété que la règle consulte — le porter en \`GameOp\` fabriquerait une op que seul\n`
   out += `  son dispatcher lirait.\n\n`
-  out += `Un champ ne compte pour un canal que si son TYPE le porte : \`SpellData.effects: Flow\` (flux authored) et\n`
-  out += `\`WeaponGroupData.combat: 'melee' \\| 'distance'\` (étiquette) n'y figurent pas.\n\n`
-  out += `| Entité | Déclarée | \`passive\` | \`effects\` | Drapeaux |\n|---|---|---|---|---|\n`
-  for (const e of CANAUX.entites) {
-    // `import('…').X[]` → `X[]` : le chemin d'import est du bruit de rendu, le TYPE reste mesuré.
-    const c = (id) => (e.canaux[id] ? `\`${e.canaux[id].champ}: ${esc(e.canaux[id].type.replace(/import\('[^']+'\)\./g, ''))}\`` : '—')
-    const herite = e.heritage.length ? ` (étend ${e.heritage.map((h) => `\`${h}\``).join(', ')})` : ''
-    out += `| \`${e.entite}\`${herite} | \`${e.fichier}:${e.ligne}\` | ${c('passive')} | ${c('effects')} | ${c('drapeaux')} |\n`
+  out += `Un champ ne compte pour un canal que si ce qu'il admet le porte : \`effects\` d'un sort (un \`Flow\`) et \`combat\` d'un\n`
+  out += `Groupe d'armes (une étiquette) n'y figurent pas.\n\n`
+  out += `| Catalogue | Porteur | \`passive\` | \`effects\` | Drapeaux |\n|---|---|---|---|---|\n`
+  for (const { file, chemin, canaux } of PORTEURS) {
+    const c = (id) => (canaux[id] ? `\`${canaux[id].champ}\`` : '—')
+    out += `| \`${file}\` | \`${esc(chemin)}\` | ${c('passive')} | ${c('effects')} | ${c('drapeaux')} |\n`
   }
-  out += `\n_${CANAUX.entites.length} entités déclarant au moins un canal. Une entité qui étend une autre HÉRITE de ses canaux — la\ntable ne montre que les champs DÉCLARÉS._\n\n`
+  out += `\n_${PORTEURS.length} porteurs d'au moins un canal, par le chemin de l'objet dans le schéma de son catalogue._\n\n`
 
-  out += `### Le vocabulaire des drapeaux (${CANAUX.typesDrapeaux.length} types)\n\n`
-  out += `| Type | Site | Drapeaux déclarés |\n|---|---|---|\n`
-  for (const t of CANAUX.typesDrapeaux) {
-    out += `| \`${t.nom}\` | \`${t.fichier}:${t.ligne}\` | ${t.champs.length} — ${t.champs.map((n) => `\`${n}\``).join(', ')} |\n`
+  out += `### Le vocabulaire des drapeaux (${DRAPEAUX.size} listes)\n\n`
+  out += `| Catalogue | Champ | Drapeaux déclarés |\n|---|---|---|\n`
+  for (const { file, champ, cles } of DRAPEAUX.values()) {
+    out += `| \`${file}\` | \`${champ}\` | ${cles.length} — ${cles.map((n) => `\`${n}\``).join(', ')} |\n`
   }
   out += `\n`
 
@@ -342,14 +331,14 @@ function rendu() {
   out += `Les formes ci-dessous sont celles des charges du schéma général. Les porteurs déclarent les champs réservés ou à choix qu’ils admettent.\n\n`
   out += `- Champs réservés : ${CHAMPS_RESERVES.map((n) => `\`${n}\``).join(', ')}.\n`
   out += `- Champs à choix : ${CHAMPS_A_CHOIX.map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Ops des héros visés, refusées par toute famille hors du régime \`opsDesHerosVises\` (\`REGIMES_DES_HEROS_VISES\`, seul admis par une liste jouée une fois par héros : conséquence de rangée de table, \`delayed\`, \`tirageDeDivinite.ops\`) : ${Object.keys(OP_DEFS).filter(estNomDOpDesHerosVises).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Ops du groupe, refusées par toute famille hors du régime \`opsDuGroupe\` (\`REGIMES_DU_MONDE\` : ${Object.keys(REGIMES_DU_MONDE).map((n) => `\`${n}\``).join(', ')}) : ${Object.keys(OP_DEFS).filter(estNomDOpDuGroupe).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Ops de navire, refusées par toute famille hors du régime \`opsDuNavire\`, admises dans une feuille de scène à \`on: navire\` (\`REGIMES_DE_SCENE\`) : ${Object.keys(OP_DEFS).filter(estNomDOpDuNavire).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Attaques subies, refusées par toute famille hors du régime \`attaquesSubies\` (\`REGIMES_DE_SCENE\`), seules dans une feuille de scène à cible unique : ${Object.keys(OP_DEFS).filter(estNomDAttaquesSubies).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Ops différées, refusées par toute famille hors du régime \`opsDifferees\` (feuille de scène, sort, consommable), programmées au premier niveau de leur feuille : ${Object.keys(OP_DEFS).filter(estNomDOpDifferee).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Zones, refusées par toute famille hors du régime \`zones\` (sort, effet déclenché d'une source énumérée, \`REGIMES_DES_EFFETS_DECLENCHES\`) : ${Object.keys(OP_DEFS).filter(estNomDeZone).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Attaques gratuites, refusées par toute famille hors du régime \`attaquesGratuites\` (effet déclenché à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `\`${d}\``).join(', ')}, passif de Psychologie) : ${Object.keys(OP_DEFS).filter(estNomDAttaqueGratuite).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Ops internes au combat, admises par aucune famille d'auteur (\`marqueursDeCombat\`) : ${Object.keys(OP_DEFS).filter(estNomDeMarqueurDeCombat).map((n) => `\`${n}\``).join(', ')}.\n\n`
+  out += `- Ops des héros visés, refusées par toute famille hors du régime \`opsDesHerosVises\` (\`REGIMES_DES_HEROS_VISES\`, seul admis par une liste jouée une fois par héros : conséquence de rangée de table, \`delayed\`, \`tirageDeDivinite.ops\`) : ${nomsDOpDeFamille(...FAMILLES_DES_HEROS_VISES).map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Ops du groupe, refusées par toute famille hors du régime \`opsDuGroupe\` (\`REGIMES_DU_MONDE\` : ${Object.keys(REGIMES_DU_MONDE).map((n) => `\`${n}\``).join(', ')}) : ${nomsDOpDeFamille(...FAMILLES_DU_GROUPE).map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Ops de navire, refusées par toute famille hors du régime \`opsDuNavire\`, admises dans une feuille de scène à \`on: navire\` (\`REGIMES_DE_SCENE\`) : ${nomsDOpDeFamille(...FAMILLES_DU_NAVIRE).map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Attaques subies, refusées par toute famille hors du régime \`attaquesSubies\` (\`REGIMES_DE_SCENE\`), seules dans une feuille de scène à cible unique : ${nomsDOpDeFamille('attaqueSubie').map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Ops différées, refusées par toute famille hors du régime \`opsDifferees\` (feuille de scène, sort, consommable), programmées au premier niveau de leur feuille : ${nomsDOpDeFamille('differee').map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Zones, refusées par toute famille hors du régime \`zones\` (sort, effet déclenché d'une source énumérée, \`REGIMES_DES_EFFETS_DECLENCHES\`) : ${nomsDOpDeFamille('zone').map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Attaques gratuites, refusées par toute famille hors du régime \`attaquesGratuites\` (effet déclenché à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `\`${d}\``).join(', ')}, passif de Psychologie) : ${nomsDOpDeFamille('attaqueGratuite').map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Ops internes au combat, admises par aucune famille d'auteur (\`marqueursDeCombat\`) : ${nomsDOpDeFamille('marqueur').map((n) => `\`${n}\``).join(', ')}.\n\n`
   out += `| Op | Champs | Résolution | Résolveurs | Donnée | Libellé |\n|---|---|---|---|---|---|\n`
   for (const r of [...opRows].sort((a, b) => parLibelle(a.name, b.name))) {
     const resolution = RESOLUTION.get(r.name)
@@ -395,7 +384,7 @@ function rendu() {
   out += sectionDeSchema(
     'EffectTrigger — les déclencheurs d\'effet',
     'effectTriggerSchema', 'Déclencheur',
-    'Valeurs du champ `trigger` d\'un `TriggeredEffect`, dispatchées par `fireTriggers` (`src/noyau/triggeredEffects.ts`).',
+    'Valeurs du champ `trigger` d\'un `TriggeredEffect`, dispatchées par `fireTriggers` (`src/noyau/declenchement.ts`).',
   )
   out += sectionDeSchema(
     'EffectTargeting — la ou les cibles d\'un effet déclenché',

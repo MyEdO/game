@@ -39,7 +39,7 @@ const fixtureRun = (t) => {
   writeFileSync(join(racine, 'node_modules/vitest/vitest.mjs'), FAUX_VITEST)
   const traces = join(racine, 'traces')
   mkdirSync(traces)
-  const env = { ...process.env, WFRP_TEST_COEURS: '4', WFRP_TEST_MEMOIRE_MO: '65536', TRACE_DOSSIER: traces }
+  const env = { ...process.env, GITHUB_RUN_ATTEMPT: '1', WFRP_TEST_COEURS: '4', WFRP_TEST_MEMOIRE_MO: '65536', TRACE_DOSSIER: traces }
   delete env[VARIABLE_PARTIE]
   delete env[VARIABLE_ZONE]
   delete env[VARIABLE_ECARTES]

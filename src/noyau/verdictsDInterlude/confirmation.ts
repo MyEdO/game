@@ -1,14 +1,14 @@
-import { garanti } from '../../lib/garanti';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { IdDePossession, IdDeDisciplineDeDressage } from '../designations';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { activityById } from '../../engine/activities';
-import type { ActiviteEnCours } from '../interlude/activite';
 import type { EtatDInterlude } from './etat';
 import { refusDActivite } from './revenus';
 import { coutDeLActivite } from './offre';
 import { herosDe } from './etat';
 import { refusDeLObjetTravaille } from './artefact';
+import { garanti } from '../../lib/garanti';
+import type { ActiviteEnCours } from '../interlude/activite';
 
 /** L'animal et la discipline qu'un dressage lui apprend. LDB 23 l.128 ; CRB 048 l.49 */
 export interface CibleDeDressage { animalUid: IdDePossession; disciplineId: IdDeDisciplineDeDressage }

@@ -4,6 +4,8 @@
  * renoncer. L'Incantation aboutie joue les effets du Sort (`applyCast`) ; toute autre fin, ses conséquences
  * (`SpellData.echec`). VDM 12 l.3-35, l.137-173, VDM 13 l.13
  */
+import { dieStep } from './etapesSansTest';
+import { reecrireFlow } from '../engine/marcheDuFlux';
 import { objetsAuMonde } from '../engine/capabilities';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -25,12 +27,14 @@ import {
 } from '../engine/grimoire';
 import { itemLabel } from '../engine/items/don';
 import { retirerLesUnites, unitesDeLObjet, valeurDeLObjet } from '../engine/items/inventaire';
-import { entreeDIncantation, niSansFocalisation } from '../engine/magic';
-import { isOutOfAction } from '../engine/conditions';
+import { entreeDIncantation } from '../engine/testDeMagie';
+import { niSansFocalisation } from '../engine/magic';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { effectiveCastingNumber, type CastingNumberMod } from '../engine/castingNumber';
 import { effetsDesAttributs } from '../engine/domainAttributes';
-import { opsRetenues, reecrireFlow, spellOps, type Flow } from '../engine/flowCore';
-import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { opsRetenues, spellOps, type Flow } from '../engine/flowCore';
+import { entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import { isOptionalNote } from '../engine/statEntry';
 import { idDuCatalogue, possessionLabel, profilDeLaBete, type Possession } from '../engine/possession';
@@ -47,7 +51,12 @@ import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { drainPendingLog } from './effets/journal';
 import { MAIN_RENDUE } from './effets/marche';
 import { refusDeLaBranche } from './effets/branches';
-import { castSpell, conditionTenue, etapeDeFocalisation, refusDuLancer } from './combat/incantation';
+import {
+  castSpell,
+  refusDuLancer,
+  conditionTenue,
+} from './combat/incantation';
+import { etapeDeFocalisation } from './combat/etapesDuMage';
 import { rituelAuxChoix, sorteDuRituel, sortLu, sousLeRituel } from './combat/surincantation';
 import type { JeuAvecCatalogue } from './combat/arme';
 import { hebergerLePnjGarde, retirerDeSaScene } from './combatPlacement';
@@ -82,7 +91,7 @@ import type { TestEtendu } from './pendings/testEtendu';
 import type { Cloture, Suite } from './pendings/cloture';
 import type { FamilierDuRituel, RituelEnCours } from './pendings/incantation';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
-import { choiceStep, dieStep, idDansLaSequence, openSequence, sourceDeLaGraine, type ChoiceSpec } from './rollSeam';
+import { choiceStep, idDansLaSequence, openSequence, sourceDeLaGraine, type ChoiceSpec } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { objetASpecialiser } from './verdictsDInterlude/specialisations';
 import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
@@ -178,12 +187,12 @@ const objetsDuRituel = (lanceur: Combatant, sort: SpellData, cat: Catalogue) => 
 const objetPerdu = (lanceur: Combatant, sort: SpellData, { objet }: RituelEnCours, cat: Catalogue): boolean =>
   objet !== undefined && !objetsDuRituel(lanceur, sort, cat).some((o) => o.uid === objet);
 
-/** Le Trait dont le Rituel `sort` lie la bête qu'il vise (op `lierLaBete`). ADE3 70 l.23 */
+/** Le Trait dont le Rituel `sort` lie la bête qu'il vise (op `lierLaBete`). ADE3 70 l.21 */
 const traitDuLien = (sort: SpellData): string | undefined =>
   spellOps(sort.effects, 'target').flatMap((o) => (o.op === 'lierLaBete' ? [o.trait.id] : []))[0];
 
 /** Les bêtes de `lanceur` du Groupe que vise le Rituel `sort`, là où il se tient, chacune avec ce qui la lui refuse.
- *  ADE3 70 l.7, l.17 */
+ *  ADE3 70 l.7, l.15 */
 export function betesDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData): { bete: Possession & { nature: 'bete' }; refus?: RaisonDuRefus }[] {
   const cat = catalogueDu(s);
   const appris = sort.ritual?.beteEnHarmonie?.id;
@@ -202,7 +211,7 @@ export function betesDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
 }
 
 /** La cible du Rituel `sort` de `lanceur` : le héros `cibleId`, ou `lanceur` ; quand il vise une bête, la bête `cibleId`, ou la
- *  seule que rien ne refuse. ADE3 70 l.17 */
+ *  seule que rien ne refuse. ADE3 70 l.15 */
 export function cibleDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData, cibleId?: string): { cible: Combatant } | { refus: RaisonDuRefus } {
   if (!sort.ritual?.beteEnHarmonie) {
     const cible = cibleId === undefined || cibleId === lanceur.id ? lanceur : s.party.find((c) => c.id === cibleId);
@@ -243,7 +252,7 @@ function niModsDesChoix(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort: S
 
 /** Les modificateurs du NI du Rituel `sort` de `lanceur` : ceux de ses `choix` (`niModsDesChoix`) ; entre deux aventures,
  *  celui de l'Activité ; ceux que donne le lieu (`ritual.niMods`) ; puis, par bête vivante qui lui est liée, où qu'elle soit, celui que le Rituel déclare
- *  (`niParBeteLiee`). VDM 12 l.141-181, l.370, VDM 13 l.13 ; ADE3 70 l.23 */
+ *  (`niParBeteLiee`). VDM 12 l.141-181, l.370, VDM 13 l.13 ; ADE3 70 l.21 */
 export function niModsDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData, entreDeuxAventures = false, choix: ChoixDuNi = {}): CastingNumberMod[] {
   const parBete = sort.ritual?.niParBeteLiee;
   const lien = traitDuLien(sort);

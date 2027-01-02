@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { doffice, resolution } from '../engine/resolution.testkit';
+import { travailDeMer } from '../engine/resolutionDActivite';
 import { bibliothequeDe, composer, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { schema as schemaActivites } from '../data/schemas/defs/regles/activities';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import type { CargoLot } from '../engine/cargo';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { customTrapping } from '../engine/items/don';
 import { encDeLaCapacite } from '../engine/items/usure';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -15,7 +17,6 @@ import { campOf } from '../engine/relations';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, inexplique } from './cascade.testkit';
 import type { CampaignVessel } from './etat';
-import { emptyScene } from './monde/scene';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { mDeCroisiere } from './voyageEnMer/croisiere';
 import { voyageShip } from './voyageEnMer/coque';
@@ -24,12 +25,14 @@ import { jouerLaSemaine } from './semaineEnMer.testkit';
 import type { WorldMap } from './worldMap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { poser } from './combatDeTest.testkit';
 import { surfaceTientLaMain } from './modalArbiter';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ACTIVITE = 'entretien-de-test';
 const REGLE_DU_LIEU = 'lieu-de-l-entretien-du-navire';
@@ -44,8 +47,8 @@ const SOURCE_D_ESSAI = { book: 'mer-des-griffes', page: 134 };
 const ACTIVITE_D_ESSAI: ActivityDef = {
   id: ACTIVITE, type: 'activities', label: 'Entretien de test',
   source: SOURCE_D_ESSAI, icon: 'voyage/reparer',
-  resolver: 'shipMaintenance', contexts: ['mer'],
-  test: { skill: { id: 'metier', spec: CHARPENTIER }, difficulty: 'intermediaire', ou: [{ skill: { id: 'metier', spec: CONSTRUCTEUR }, difficulty: 'intermediaire' }] },
+  contexts: ['mer'],
+  resolution: resolution({ skill: { id: 'metier', spec: CHARPENTIER }, difficulty: 'intermediaire', ou: [{ skill: { id: 'metier', spec: CONSTRUCTEUR } }] }, [{ type: 'entretenirLeNavire' }]),
   stake: 'Enjeu du Test.', stakeForm: 'descripteur',
 };
 
@@ -71,7 +74,7 @@ function heros(index: number, spec?: string, pieces = 0) {
   const piecesDetachees = Array.from({ length: pieces }, () => ({
     ...customTrapping('Pièces de test', idsDeTest), enc: 1, capabilities: { shipParts: true },
   }));
-  h.items = [...(h.items ?? []), ...piecesDetachees];
+  poserLInventaire(h, [...(h.items ?? []), ...piecesDetachees]);
   return h;
 }
 
@@ -90,7 +93,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
       id: PIECES, type: 'cargoes', label: 'Pièces de cale de test', source: SOURCE_D_ESSAI,
       voie: 'mer', shipParts: true, price: { printemps: 1, ete: 1, automne: 1, hiver: 1 },
     }],
-    'activities.json': [...fond['activities.json'].filter((a) => a.resolver !== 'shipMaintenance'), ACTIVITE_D_ESSAI],
+    'activities.json': [...fond['activities.json'].filter((a) => travailDeMer(a)?.type !== 'entretenirLeNavire'), ACTIVITE_D_ESSAI],
     'regles.json': [...fond['regles.json'].filter((r) => r.id !== REGLE_DU_LIEU), REGLE_D_ESSAI],
     'vehicles.json': [...fond['vehicles.json'], {
       id: NAVIRE, type: 'vehicles', label: 'Navire d’essai', source: SOURCE_D_ESSAI,
@@ -247,8 +250,9 @@ describe('Entretien du navire (MDG 80 l.39-43)', () => {
     const avant = get().journal.length;
     saisir(get, 6);
     const faits = get().journal.slice(avant).filter((e) => e.sorte === 'fait');
-    expect(faits.map((e) => e.sorte === 'fait' && e.fait.genre)).toEqual(['possession', 'possession', 'possession', 'blessures']);
-    expect(faits[3]).toEqual({
+    expect(faits.map((e) => e.sorte === 'fait' && e.fait.genre)).toEqual(['possession', 'blessures']);
+    expect(faits[0]).toMatchObject({ fait: { genre: 'possession', valeur: -3 } });
+    expect(faits[1]).toEqual({
       sorte: 'fait', nom: nomDe(coque), source: { entite: { kind: 'activite', id: ACTIVITE } },
       fait: { genre: 'blessures', cible: 'navire-essai', camp: 'groupe', valeur: 6 },
     });
@@ -416,15 +420,15 @@ describe('Entretien du navire (MDG 80 l.39-43)', () => {
   });
 
   it.each([
-    ['test', { test: undefined }],
-    ['contexts', { contexts: ['voyage'] }],
-    ['stake', { stake: undefined, stakeForm: undefined }],
-  ] as const)('le catalogue d’Entretien exige %s', (champ, remplacement) => {
+    ['un Test', [0, 'resolution'], { resolution: doffice({ type: 'entretenirLeNavire' }) }],
+    ['la mer', [0, 'resolution', 'reussite', 'effet'], { contexts: ['voyage'] }],
+    ['un enjeu', [0, 'stake'], { stake: undefined, stakeForm: undefined }],
+  ] as const)('le catalogue d’Entretien exige %s', (_exigence, chemin, remplacement) => {
     const reference = parserSousCatalogue(schemaActivites, [ACTIVITE_D_ESSAI], catalogueDuBanc());
     expect(reference.error?.issues).toBeUndefined();
     const resultat = parserSousCatalogue(schemaActivites, [{ ...ACTIVITE_D_ESSAI, ...remplacement }], catalogueDuBanc());
     expect(resultat.success).toBe(false);
-    if (!resultat.success) expect(resultat.error.issues.map((issue) => issue.path)).toContainEqual([0, champ]);
+    if (!resultat.success) expect(resultat.error.issues.map((issue) => issue.path)).toContainEqual(chemin);
   });
 
   it('un catalogue remplacé entre le choix et le Test rend le refus sans consommer', () => {
@@ -434,7 +438,7 @@ describe('Entretien du navire (MDG 80 l.39-43)', () => {
     const { catalogue } = get();
     banc.recomposer(catalogueDeTest({
       ...livreDe(catalogue),
-      'activities.json': catalogue['activities.json'].map((a) => String(a.id) === ACTIVITE ? { ...a, test: undefined } : a),
+      'activities.json': catalogue['activities.json'].map((a) => String(a.id) === ACTIVITE ? { ...a, resolution: doffice({ type: 'entretenirLeNavire' }) } : a),
     }));
     choisir(get, 'usure');
     expect(get().journal).toContainEqual({ sorte: 'refus', raison: { motif: 'entretienIndisponible' } });

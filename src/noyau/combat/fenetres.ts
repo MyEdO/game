@@ -4,7 +4,7 @@ import { voileDuLieu } from '../meteoDuLieu';
 import type { Combatant } from '../../engine/types';
 import { actorIn, apresLeReport, inBattleId, porteurParId } from '../monde/combatants';
 import { testerLAnimosite } from '../cibleAcquise';
-import { ciblesDAnimositeAcquise } from '../../engine/psychology';
+import { ciblesDAnimositeAcquise } from '../../engine/psych/ciblesAcquises';
 import type { ChoixDesFenetres, CorpsDesChoix } from '../choixDesFenetres';
 import { touchActors } from '../combatOrParty';
 import { confierAuGeste, jouerLesClotures } from '../effets/suites';
@@ -41,7 +41,7 @@ import { atoutsAChoisir } from '../../engine/atoutsOptionnels';
 import { attackModesFor } from '../../engine/combatFeatures/dispatch';
 import { defenseEnv, tirImposeEnAttente } from './environnement';
 import { rederiveAttack } from './jetDAttaque';
-import { hydrateAttackTR } from '../../engine/combat';
+import { hydrateAttackTR } from '../../engine/modificateursDAttaque';
 import { localisationsAChoisir, localiserLeCritique } from './resolution';
 import type { CorpsDesReglages } from '../reglagesDuJet';
 import { fenetreDeDefense } from '../fenetreDeDefense';
@@ -51,7 +51,7 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { reactionsDuBouclier } from './porteBouclier';
 import type { JeuDuNoyau } from '../machinerieDuNoyau';
 import type { SoinDeclare, SoinPret } from '../pendings/soin';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { parametresDuSoin, patientDuSoin, soinDeLActe, soinDeLEtape } from '../acteDeSoin';
 import { poserLeSoin } from '../etapeDuSoin';
 import { refusDeLaFourniture, refusDuModeDuSoin, refusDuSoigneur, refusDuTestDuSoin, soinDuTest, soinSousLActe, soinSousLaFourniture } from '../soin';
@@ -70,23 +70,25 @@ import {
   refusDuPasDeSurincantation,
 } from '../fenetreDIncantation';
 import { etapeDIncantationCourante, incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
-import {
-  centreDeLIA,
-  choixDuSortPermis,
-  ciblesDeLIncantation,
-  poserLeDomaineDeFocalisation,
-  surincantationRejugee,
-} from './incantation';
+import { centreDeLIA } from './poseDuSort';
+import { choixDuSortPermis, ciblesDeLIncantation, surincantationRejugee } from './incantation';
+import { poserLeDomaineDeFocalisation } from './etapesDuMage';
 import { capaciteDeCibles, candidatesDeLIncantation, spellSightOf } from './ciblesDeSurincantation';
 import { effectiveSpellOf, epreuveDue, overcastReset } from './surincantation';
 import { domainesEnAttente, estCapDePoussee, formesEnAttente, optionsDeSurincantationEnAttente } from '../reglagesDIncantation';
 import { etapeDeGarde, gardesDe } from '../gardesDuTest';
-import { finirLIncantation, perdreDesBlessuresContreDR } from './jetDIncantation';
+import { desDuTestDus, finirLIncantation, perdreDesBlessuresContreDR } from './jetDIncantation';
 import { optionsPrises } from '../../engine/optionsDuLancement';
 import { abandonSequence, pasVersLAbandon } from '../sequenceCore';
 import { terminerLaCascade, validerLEtape } from './clotureDeLaCascade';
-import { passerDevant, pushStep, poserLaCourante, poserLaVoie, poserLesParticipants, setCascadeAmount, setCascadeChoice } from '../cascade';
-import { chansonsDuChanteur, etapeDeLaChanson } from '../shipCrew';
+import { passerDevant } from '../piloteDeCascade';
+import { poserLaCourante, setCascadeAmount, setCascadeChoice } from '../jetDeLEtape';
+import {
+  poserLaVoie,
+  poserLesParticipants,
+  pushStep,
+} from '../cascade';
+import { chansonsDuChanteur, etapeDeLaChanson } from '../conseilDeBord';
 import { poserLaChanson } from './chansonDeMarin';
 import { reglerLaDistance, reglerLeVirage } from './manoeuvreDuNavire';
 import { spendableAdvantage } from './advantagePool';
@@ -96,9 +98,10 @@ import { fermerLEnchainement } from './attaque';
 import { rendreLAction } from '../endTurnGuard';
 import type { SortiesDeFenetre } from '../sortieDeFenetre';
 import type { ValidationsDeFenetre } from '../validationDeFenetre';
-import { castAfterCrit } from '../../engine/magic';
+import { castAfterCrit } from '../../engine/testDeMagie';
 import { contreSortAttendu, pousserLeContreSort } from './contreSort';
 import { adversaireDuSortAcquis, eprouverLeSortAcquis } from './sortDetourne';
+import { pousserLaTempete, surincantationDueALaTempete } from './tempeteDuSort';
 import { ancreDuLanceur, deDuSortDu, pousserLEpreuve, pousserLeDeDuSort } from './lancer';
 import { zoneNonPosee } from '../targetingHolder';
 import { aiDriven } from '../netOwnership';
@@ -541,7 +544,7 @@ function reglagesDeLEtape(get: Get, set: Set) {
       if (!pc || !e || !attaquant) return;
       const avantage = Math.max(1, Math.min(n, spendableAdvantage(get().battle, attaquant)));
       const { attaque, cible, passe } = e.meta ?? {};
-      const etape = etapeDeManoeuvre(get, attaquant, { attaque: String(attaque), ...(cible ? { cible: String(cible) } : {}), avantage, passe: garanti(passe, e.id, 'laissez-passer de la manœuvre') }, e.id);
+      const etape = etapeDeManoeuvre(get, attaquant, { attaque: garanti(attaque, e.id, 'manœuvre'), ...(typeof cible === 'string' ? { cible } : {}), avantage, passe: garanti(passe, e.id, 'laissez-passer de la manœuvre') }, e.id);
       if (etape) poserLaCourante(get, set, etape);
     },
     effort: (n) => {
@@ -585,15 +588,21 @@ export function validationsDuCombat(get: Get, set: Set) {
   return { debutDuRound: () => lancerLeRound(get, set) } satisfies Partial<ValidationsDeFenetre>;
 }
 
-/** Valide l'incantation de l'étape courante. Ce qu'elle doit d'abord passe devant elle, son jet figé (`counterspellRouted`,
+/** Valide l'incantation de l'étape courante. Les dés que son jet fait lancer passent devant elle, son jet encore ouvert
+ *  (`desDuTestDus`, EDO 21 l.25). Ce qu'elle doit ensuite passe devant elle, son jet figé (`counterspellRouted`,
  *  `passerDevant`) : les gardes de son Test (VDM 75 l.211), le Contre-sort (LDB 46 l.159), puis le Test d'une option prise (HEPG 42 l.95, l.247), puis le dé d'un Sort qui
- *  aboutit (VDM 33 l.74 ; HEPG 42 l.163), puis chaque adversaire que ce Sort acquis fait réagir (VDM 96 l.101). La zone à poser attend ensuite la carte, et le Sort part. */
+ *  aboutit (VDM 33 l.74 ; HEPG 42 l.163), puis ce dont une Tempête le gonfle (VDM 85 l.103), puis chaque adversaire que ce Sort acquis fait réagir (VDM 96 l.101). La zone à poser attend ensuite la carte, et le Sort part. */
 function cloreLIncantation(get: Get, set: Set): void {
   const pc = garanti(incantationCourante(get()), 'incantation', 'incantation validée');
   const { catalogue: cat } = get();
   const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
   const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
   const joue = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort');
+  const desDus = desDuTestDus(set, get(), pc, lanceur);
+  if (desDus) {
+    passerDevant(get, set, desDus);
+    return;
+  }
   const aboutit = castAfterCrit(lance, pc.critChoice);
   const enCours = () => garanti(etapeDIncantationCourante(get()), pc.spellId, 'étape de l’incantation');
   const gardes = gardesDe(get, enCours());
@@ -604,7 +613,8 @@ function cloreLIncantation(get: Get, set: Set): void {
     : candidats.length ? () => pousserLeContreSort(get, set, candidats)
       : option ? () => pousserLEpreuve(set, lanceur, option, { id: pc.spellId }, cat)
         : aboutit && !pc.occupant && deDuSortDu(joue, lanceur, cat, pc.garanti) ? () => pousserLeDeDuSort(set, lanceur, joue, cat, undefined, pc.garanti)
-          : adversaire ? () => eprouverLeSortAcquis(get, set, adversaire, lanceur, joue) : null;
+          : aboutit && surincantationDueALaTempete(get(), pc, lanceur, joue) ? () => pousserLaTempete(get, set, lanceur, joue)
+            : adversaire ? () => eprouverLeSortAcquis(get, set, adversaire, lanceur, joue) : null;
   if (du) {
     reglerLIncantation(set, { counterspellRouted: true });
     if (!passerDevant(get, set, du)) cloreLIncantation(get, set);

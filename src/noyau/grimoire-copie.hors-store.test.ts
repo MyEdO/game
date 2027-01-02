@@ -15,12 +15,12 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { DOMAINE_A, SORT_A, SORT_A_BIS, SORT_B, catalogueDesVents } from '../engine/ventsDeTest.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
-import { emptyScene } from './monde/scene';
 import { jeterAuRound, testEtendu } from './testEtendu.testkit';
 import { intentAllowedFor } from './netOwnership';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const HEURE = 60;

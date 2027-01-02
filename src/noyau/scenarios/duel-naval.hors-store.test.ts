@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { lesDesA } from '../battleRng.testkit';
-import { cleDeTour, type BattleState } from '../etat';
+import { cleDeTour, type BattleState } from '../etatDeBataille';
 import { scenario } from '../../scenes/test-scenarios/duel-naval';
 import { targetArc, headingToBear } from '../../noyau/monde/fireArc';
 import { corpsDe, directionDesCorps } from '../../noyau/monde/footprint';
@@ -26,9 +26,11 @@ import { faitsDuJournal } from '../combatLog.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 import { draineEtapes } from '../cascade.testkit';
 import { bordeeDeLIA } from '../equipageEnCombat.testkit';
-import { batteryBlock } from '../targetingModes';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { hoverTargeting } from '../targeting';
 import { capEnCombat } from '../planDeNavire';
+import { batteryBlock } from '../apercusDuCiblage';
 
 const CAT = catalogueDuBanc();
 
@@ -163,7 +165,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 59-7
 
   it('la coque ennemie à mi-Blessures amène son pavillon : un retrait `reddition`, au kind detail (MDG 79 l.58, l.66 ; #215)', () => {
     const cogue = ship('cogue-duel');
-    cogue.wounds = { ...cogue.wounds, current: Math.floor(cogue.wounds.max / 2) };
+    poserLesBlessures(cogue, { ...cogue.wounds, current: Math.floor(cogue.wounds.max / 2) });
     checkBattleOver(banc.getState, banc.setState);
     expect(faitsDuJournal(banc.getState().battle!.log, 'presence')).toEqual([{ kind: 'detail', fait: { genre: 'presence', cible: 'cogue-duel', camp: 'ennemis', raison: 'reddition', valeur: -1 } }]);
   });
@@ -266,7 +268,7 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     sansExplosion(cogue);
     const tribord = cogue.postes!.find((p) => p.side === 'tribord')!;
     cogue.postes = [...cogue.postes!, structuredClone({ ...tribord, item: { ...tribord.item, uid: `${tribord.item.uid}-2` } })];
-    const pirate = { ...structuredClone(ship('soldat-de-test')), id: 'pirate', label: 'Pirate', pos: { x: 8, y: 5 }, traits: [{ id: 'demoniaque', value: 9 }] } as unknown as Combatant;
+    const pirate = combattantDeTest({ ...structuredClone(ship('soldat-de-test')), id: 'pirate', label: 'Pirate', pos: { x: 8, y: 5 }, traits: [{ id: 'demoniaque', value: 9 }] });
     banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, combatants: [...b.combatants, pirate], ...laCogueFermeLeRound(b) } });
     const enJeu = banc.getState().battle!;
     enJeu.tourEnCours = { cle: cleDeTour(enJeu, 'cogue-duel'), decide: true, armements: 0 }; // comme `runEnemyAI`

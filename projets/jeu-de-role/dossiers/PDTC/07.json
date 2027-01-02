@@ -1,0 +1,73 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Le changelin mène le jeu",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Une alternative intéressante au doppelgänger ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 58 l.5",
+        "PDTC 58 l.27"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Il revient sous d’autres traits.",
+      "type": "variante-pnj",
+      "ref": [
+        "PDTC 58 l.29",
+        "PDTC 58 l.31"
+      ]
+    }
+  ],
+  "indices": [],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Kastor Lieberung a pu n’être que lui.",
+      "ref": [
+        "PDTC 58 l.31"
+      ]
+    }
+  ],
+  "declencheurs": [],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Le changelin",
+      "role": "Démon de Tzeentch.",
+      "motivation": "S’amuser.",
+      "ref": [
+        "PDTC 58 l.7",
+        "PDTC 58 l.9"
+      ]
+    }
+  ],
+  "lieux": [],
+  "textes": [],
+  "tests": [],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Le changelin de Tzeentch.",
+      "ref": [
+        "PDTC 58 l.13",
+        "PDTC 58 l.17"
+      ]
+    }
+  ],
+  "recompenses": [],
+  "etats": [],
+  "dureeEtDifficulte": [],
+  "matiereCompagnons": []
+}

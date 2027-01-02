@@ -7,7 +7,7 @@
 // différents pour un même message : un solde exigé au commit ne ferme alors pas son ticket à la
 // publication.
 // PUR : aucune lecture de git, aucun accès disque.
-import { basenameExecutable } from './commandeShell.mjs'
+import { basenameExecutable } from './enrobeursDeCommande.mjs'
 
 /** Les verbes de fermeture, insensibles à la casse, chacun collé à son `#<numéro>`. Une instance NEUVE
  *  par lecture : un motif global porte un `lastIndex` mutable que deux lecteurs se partageraient.

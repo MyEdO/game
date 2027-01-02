@@ -17,7 +17,7 @@ import { startDisengage } from './rompreLeContact';
 import { etapeTenue } from './rompreLeContact.testkit';
 import { poserLeRecul } from './combat/coup';
 import { combatAdvanceBlocked } from './combatGate';
-import { ACTION_GATES } from './actionRegistry';
+import { ACTION_GATES } from './gestesOfferts';
 import { refusDeLaMontureEmportee, refusEngage } from './refusDuTour';
 import { nomDe } from '../engine/nom';
 import { applyEffects } from './effets/effets';
@@ -31,7 +31,8 @@ import { bibliothequeDe, composer, type Catalogue, type Composition } from '../d
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { engage } from '../engine/engagement';
-import { stacks, poserLEtat } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { chebyshev } from '../engine/grid';
 import { poserLElan } from '../engine/elan';
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';

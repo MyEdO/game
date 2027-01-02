@@ -233,7 +233,7 @@ describe('budget-contexte', () => {
 
   test('un CLIQUET qui nomme un AUTRE fichier ne couvre pas le budget', () => {
     const mesure = { postes: [{ nom: 'CLAUDE.md', octets: 10151 }], total: 10151 }
-    const message = 'feat\n\nCLIQUET: scripts/guards/lib/structuresStock.mjs +1 — un motif assez long pour compter'
+    const message = 'feat\n\nCLIQUET: scripts/raw/source-format-stock.json +1 — un motif assez long pour compter'
     assert.ok(refusDeBudget({ mesure, reference: { postes: [], total: 9127 }, message }))
   })
 

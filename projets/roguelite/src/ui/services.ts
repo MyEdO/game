@@ -7,7 +7,7 @@
  */
 import * as J from '../jeu';
 import {
-  deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, refusDuMontant, talentsAcquis, toBrass, apercuDuRenvoyable, renvoyable,
+  deElide, encombrement, formatMoney, fromBrass, manieDeuxArmes, maniement, nomDeCreature, protection, refusDuMontant, talentsAcquis, toBrass, apercuDuRenvoyable, renvoyable,
   type Catalogue, type IconId, type Money,
 } from '../noyau';
 import {
@@ -162,7 +162,7 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
     tuile('armure', 'Armure', p.armure, 'objet/armure', mesuresDArmure(), `PA · ${armure.map((z) => `${z.zone} ${z.pa}`).join(' · ')}`, 'Sans armure'),
   ];
   const tenue = emplacement === 'armure' ? undefined : p[emplacement];
-  const armes = emplacement === 'armure' ? [] : J.armesEnVente(e, h).filter((a) => a.tenue === emplacement && a.id !== tenue?.id && (emplacement !== 'secondaire' || a.bouclier || J.manieDeuxArmes(h)))
+  const armes = emplacement === 'armure' ? [] : J.armesEnVente(e, h).filter((a) => a.tenue === emplacement && a.id !== tenue?.id && (emplacement !== 'secondaire' || a.bouclier || manieDeuxArmes(h.c)))
     .map((a) => ({ a, m: maniement(h.c, a.id, e.etat.catalogue) })).sort((x, y) => y.m.attaque - x.m.attaque || y.m.degats - x.m.degats);
   const offres = emplacement === 'armure'
     ? J.armuresEnVente(e, h).map((a) => carteDArticle({

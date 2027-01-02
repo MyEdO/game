@@ -1,5 +1,5 @@
 /** Horloge de jeu : l'avance du temps et ce qui la suit hors combat (#668, #T2, #T3). */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { drainPendingLog, pushReveal } from './effets/journal';
 import { fireScheduledEffects } from './effets/effets';
@@ -38,11 +38,14 @@ import { groupeEnJeu } from './monde/combatants';
 import type { Cloture } from './pendings/cloture';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
-import { compteurDeSequence, libererLesPnjsHeberges, ouvertureAuSlotLibre } from './cascade';
+import { compteurDeSequence } from './sequenceOuverte';
+import { ouvertureAuSlotLibre } from './piloteDeCascade';
+import { libererLesPnjsHeberges } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
 import { tempsSuspendu } from '../engine/suspension';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
-import { ouvrirLesContagions, releaseSeatsOfDowned } from './combat/finDeCombat';
+import { ouvrirLesContagions } from './combat/contagionsDeFin';
+import { releaseSeatsOfDowned } from './combat/finDeCombat';
 import { nightBands } from './nightBands';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
 import { attendLaFinDuJour, calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
@@ -62,7 +65,6 @@ import { t } from '../i18n';
 import { purgerLesZonesPosees } from './combatPlacement';
 import { doublerLaVieDesInvoques, purgerLesInvocationsEnScene } from './summonFlow';
 import { arreterLesDefautsEchus } from './defautsDeRune';
-import { eprouverLesRegions } from './corruptionDesRegions';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { FaitDeJauge } from '../engine/faits';
 import type { Jeu } from './etat';
@@ -70,6 +72,8 @@ import type { GesteFermable } from './actionsDuNoyau';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
+import { eprouverLesRegions } from './corruptionDesRegions';
+import type { GestesDe } from './classesDesActions';
 
 /** L'UNIQUE écrivain de l'avance d'horloge (#668, #1599, #2817 D7) : tout chemin qui fait passer le temps
  *  (avancerLeTemps, repos, voyages terrestre, fluvial et en mer, chantier naval) l'appelle. */
@@ -156,7 +160,7 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
     let dites = purge.length;
     if (!purgeSuspendue && !h.dead && !attendSonDestin(get(), h)) {
       const lignes = [...jouerLEcheance(get, set, h, echeance, retenues), ...(derniere ? exposer() : []), ...drainPendingLog(get, set).map((e) => e.entree)];
-      if (!get().battle) ouvrirLesContagions(get, set, [h.id]); // LRCC 23 l.399
+      if (!get().battle) ouvrirLesContagions(get, set, [h.id]); // LRCC 23 l.397
       dites += lignes.length;
       for (const entree of lignes) {
         const suite = enCours && fondreLesJauges(enCours.entree, entree);
@@ -361,6 +365,20 @@ function poursuivreLAttente(get: Get, set: Set, minutes: number, echeance?: Eche
     }
   }
 }
+
+/** Les actions que `creerActionsDHorloge` joue. */
+export interface ActionsDHorloge {
+  /** Le TEMPS PASSE hors combat de `minutes` minutes (noyau/horloge) : l'horloge avance, puis l'entretien de chaque
+   *  jour franchi (`avancerLeTemps`). Refus DIT en combat, sous un tour de campagne (le temps y passe par
+   *  `resoudreLeTour`), sous une fenêtre qui tient la main, et d'une durée qui n'est pas un nombre entier de minutes, au
+   *  moins une (`refusDeLaisserPasserLeTemps`). */
+  laisserPasserLeTemps: (minutes: number) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  laisserPasserLeTemps: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDHorloge>;
 
 export function creerActionsDHorloge(get: Get, set: Set) {
   return {

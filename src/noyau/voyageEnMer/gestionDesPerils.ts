@@ -6,7 +6,7 @@ import { chancesDeReperage, findSeaHazard } from '../../engine/seaPerils';
 import { evitementDuPeril } from '../../engine/seaVoyage';
 import type { Combatant } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
-import { accueilDuMonde, pushStep } from '../cascade';
+import { pushStep } from '../cascade';
 import type { Get, Set } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
 import type { BuiltCascadeStep } from '../stepBrand';
@@ -16,6 +16,7 @@ import { etapesDOrientation } from './orientation';
 import { heurterLePeril } from './perils';
 import { issueDeCrise, rompreEnMer } from './poursuite';
 import { EVITEMENT_DU_PERIL, REPERAGE_DU_PERIL } from './tirages';
+import { accueilDuMonde } from '../sequenceOuverte';
 
 type Croisement = { applique: EntreeDuJournal[]; insert?: BuiltCascadeStep[] };
 
@@ -61,7 +62,9 @@ export function jouerLEvitement(get: Get, set: Set, step: CascadeStep): Croiseme
   return { applique: [...rompu, ...applique], ...suite };
 }
 
-const perilDeLEtape = (step: CascadeStep) => ({ perilId: String(step.meta?.perilId), rang: Number(step.meta?.chanceDuPeril) });
+const perilDeLEtape = (step: CascadeStep) => ({
+  perilId: garanti(step.meta?.perilId, step.id, 'péril'), rang: garanti(step.meta?.chanceDuPeril, step.id, 'rang du péril'),
+});
 
 /** Le navire a croisé le péril `perilId`, `heurte` ou non : il a dévié, et son navigateur le remet sur sa route. MDG 66 l.19 */
 function apresLePeril(get: Get, set: Set, perilId: string, heurte: boolean): Croisement {

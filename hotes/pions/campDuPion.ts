@@ -1,4 +1,4 @@
-import type { CombattantProjete } from '../../src/hote/projection';
+import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
 
 /** Les camps qu'un pion a pris (`poserLeCamp`). */
 const CLASSES_DU_CAMP = /^(?:camp-(?:groupe|ennemis|neutre)|du-.+)$/;

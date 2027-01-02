@@ -18,6 +18,8 @@ export interface ChampDuSol {
   /** Et la distance (m) au terrain voisin, au plus `BORD_AU_PLUS_M`, prise aux limites des sols tracés. */
   bords: Float32Array;
   terrains: readonly string[];
+  /** Le rang de la campagne hors du relevé. */
+  auLoin: number;
 }
 
 /** Le côté (m) d'un texel, plus grand d'un relevé qui en compterait plus de `TEXELS_AU_PLUS` par côté ; la marge (m) autour
@@ -26,13 +28,14 @@ const TEXEL_M = 0.3, TEXELS_AU_PLUS = 2048, MARGE_M = 30;
 /** La plus grande distance (m) relevée à la limite d'un sol. */
 export const BORD_AU_PLUS_M = 3;
 /** La distance (m) mesurée au segment, puis celle où s'arrête le relevé. */
-const EXACTE_M = 5, PORTEE_M = 24;
+const EXACTE_M = 5;
+export const PORTEE_M = 24;
 /** Hors des sols tracés, le terrain de la ville s'étend à cette distance (m) de ses murs et sur les places qu'ils ferment ;
  *  la campagne au-delà. */
 export const ABORDS_M = 13;
 /** La demi-largeur (m) d'une rue ; un passage plus étroit, et la cour où il mène, gardent la terre du lieu. */
 const RUE_M = 1.3;
-const USURE = 0.5;
+export const USURE = 0.5;
 
 /** Le champ des murs `contours` et des sols `traces` (m du relevé), un sol couvrant ceux qui le précèdent ; hors d'eux, le
  *  terrain `ville` dans les rues et les places, `cour` dans les cours et leurs passages, `campagne` loin des murs. L'`eau`
@@ -98,10 +101,10 @@ export function champDuSol(contours: readonly (readonly Plan[])[], traces: reado
   }
   // Deux sols tracés du même terrain se joignent sans limite entre eux ; hors des tracés, la limite passe au milieu des texels.
   const limites = new Float32Array(cote * cote).fill(BORD_AU_PLUS_M);
-  for (let k = 0; k < rangs.length; k++) if (voisinsDe(k, cote).some((v) => rangs[v] !== rangs[k])) limites[k] = pas / 2;
+  for (let k = 0; k < rangs.length; k++) if (enLimite(rangs, k, cote)) limites[k] = pas / 2;
   propager(limites, cote, pas, 0);
   for (let k = 0; k < bords.length; k++) if (bords[k] === Infinity || bords[k] < limites[k] - 1.5 * pas) bords[k] = limites[k];
-  return { cote, x, z, largeurM, distances, usures, rangs, bords, terrains };
+  return { cote, x, z, largeurM, distances, usures, rangs, bords, terrains, auLoin };
 }
 
 /** Ramène chaque texel de `champ`, au-delà de `exacteM`, à ce qu'il est de loin de ses voisins, en un aller puis un retour. */
@@ -117,8 +120,19 @@ function propager(champ: Float32Array, cote: number, pas: number, exacteM: numbe
   }
 }
 
-/** Les texels voisins de `k`, par un côté. */
-const voisinsDe = (k: number, cote: number) => [k % cote ? k - 1 : -1, (k + 1) % cote ? k + 1 : -1, k - cote, k + cote].filter((v) => v >= 0 && v < cote * cote);
+function enLimite(rangs: Uint8Array, k: number, cote: number): boolean {
+  const i = k % cote, rang = rangs[k];
+  return (i > 0 && rangs[k - 1] !== rang) || (i < cote - 1 && rangs[k + 1] !== rang)
+    || (k >= cote && rangs[k - cote] !== rang) || (k < rangs.length - cote && rangs[k + cote] !== rang);
+}
+
+function visiterLesVoisins(k: number, cote: number, visiter: (v: number) => void) {
+  const i = k % cote;
+  if (i) visiter(k - 1);
+  if (i < cote - 1) visiter(k + 1);
+  if (k >= cote) visiter(k - cote);
+  if (k < cote * cote - cote) visiter(k + cote);
+}
 
 /** Par texel : s'il se gagne de proche en proche, par des texels `libre`, depuis le bord du relevé, hors de la ville. */
 function depuisLeDehors(cote: number, libre: (k: number) => boolean): Uint8Array {
@@ -126,23 +140,19 @@ function depuisLeDehors(cote: number, libre: (k: number) => boolean): Uint8Array
   let haut = 0;
   const gagner = (k: number) => { if (!vus[k] && libre(k)) { vus[k] = 1; pile[haut++] = k; } };
   for (let i = 0; i < cote; i++) for (const k of [i, vus.length - 1 - i, i * cote, (i + 1) * cote - 1]) gagner(k);
-  while (haut) {
-    const k = pile[--haut], i = k % cote;
-    if (i) gagner(k - 1);
-    if (i < cote - 1) gagner(k + 1);
-    if (k >= cote) gagner(k - cote);
-    if (k < vus.length - cote) gagner(k + cote);
-  }
+  while (haut) visiterLesVoisins(pile[--haut], cote, gagner);
   return vus;
 }
 
 /** Par texel : s'il est dans une rue, un passage large de deux `RUE_M` jusqu'au dehors, ou à son bord. */
 function abordsDesRues(distances: Float32Array, cote: number, pas: number): Uint8Array {
   const vus = depuisLeDehors(cote, (k) => distances[k] >= RUE_M);
-  let front = Array.from(vus.keys()).filter((k) => vus[k] && voisinsDe(k, cote).some((v) => !vus[v]));
+  let front: number[] = [];
+  for (let k = 0; k < vus.length; k++) if (vus[k] && enLimite(vus, k, cote)) front.push(k);
   for (let m = 0; m < 2 * RUE_M; m += pas) {
     const suivants: number[] = [];
-    for (const k of front) for (const v of voisinsDe(k, cote)) if (!vus[v] && distances[v] > 0) { vus[v] = 1; suivants.push(v); }
+    const gagner = (v: number) => { if (!vus[v] && distances[v] > 0) { vus[v] = 1; suivants.push(v); } };
+    for (const k of front) visiterLesVoisins(k, cote, gagner);
     front = suivants;
   }
   return vus;

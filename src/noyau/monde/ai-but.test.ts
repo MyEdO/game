@@ -8,9 +8,9 @@ import { chooseEnemyAction } from './ai';
 import type { EnemyTurnInput } from './ai/contrat';
 import { aiApproachPlan } from '../combat/deplacement';
 import { engage } from '../../engine/engagement';
-import { emptyScene } from './scene';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 };
@@ -51,7 +51,7 @@ describe('le but au sol de l’IA (MyEdO/game#5215)', () => {
     const marche = chooseEnemyAction(e);
     expect(marche).toMatchObject({ kind: 'deplacement', to: { y: 14 }, versLeBut: true });
     expect(chooseEnemyAction({ ...e, perceived: () => new Set(['10,10,0']) }), 'adversaire non perçu').toMatchObject({ to: { y: 14 }, versLeBut: true });
-    expect(aiApproachPlan(e, marche, { charge: 8, course: 8 }, () => 8)).toMatchObject({ plan: { to: LOIN, versLeBut: true }, allure: 'course' });
+    expect(aiApproachPlan(e, marche, { charge: 8, course: 8 }, () => 8, () => 0)).toMatchObject({ plan: { to: LOIN, versLeBut: true }, allure: 'course' });
   });
 
   it('refuse le but dont le danger dépasse ses Blessures, et le prend avec assez de Blessures', () => {

@@ -5,10 +5,11 @@
  * l'annonce de dialogue (`testAnnonce`) et la voie inline la consomment. PUR.
  */
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types';
-import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
+import { type FlowTest } from './flowCore';
 import { groupMatch, groupesDe } from './groups';
 import { actorHasSkill } from './skills';
-import { hasTalent, testInterdit } from './magic';
+import { hasTalent, testInterdit } from './canauxDeMagie';
 import { contexteDuJet, easeDifficulty, type ContexteDuJet } from './tests';
 import { statutAuTest } from './social';
 import type { SujetDeLaLigneTests } from './talentsPossedes';

@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import {
   acheterAuMarche,
@@ -10,18 +11,18 @@ import {
 } from './cargaison.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { Combatant } from '../engine/types';
-import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng, battleRng } from './battleRng';
 import { draineCascade, draineCascadeDifferee } from './cascade.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { toBrass } from '../engine/money';
-import { conditionCtxDe, partyMoneyTotal, creditBourse } from './bourseFlow';
+import { conditionCtxDe, partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { marcheEnVue } from './marcheEnVue';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
-import { carrierById, persistCarriersCargo } from './carriers';
+import { persistCarriersCargo, partyCarriers } from './carriers';
 import { marcheDuLieu, type WorldMap } from './worldMap';
 import type { CargoLot } from '../engine/cargo';
 import type { RumeurDePrix } from '../engine/landCargo';
@@ -32,6 +33,7 @@ import { redigerLEntree } from '../hote/journal';
 import { fixtureText } from '../i18n/fixtureText';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,7 +54,7 @@ const dili = (ownerId: string, uid = CARRIER_ID): Possession =>
   ({ uid, ownerId, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] });
 
 /** Cargaison du porteur de convoi (source unique = sa `Possession.cargo`). */
-const carrierCargo = (): CargoLot[] => carrierById(get(), CARRIER_ID)?.cargo ?? [];
+const carrierCargo = (): CargoLot[] => partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === CARRIER_ID)?.cargo ?? [];
 /** Pose directement des lots sur le porteur (bypass Contenance : mise en scène des ventes/bradages). */
 function setCarrierCargo(lots: CargoLot[]): void {
   banc.setState(persistCarriersCargo(get(), [{ carrierId: CARRIER_ID, cargo: lots }]) as never);
@@ -83,7 +85,7 @@ function freshState(withCarrier = true) {
     journal: [],
   } as never);
   // T-bourse #531 : la mise de commerce vit dans la bourse personnelle (ici, celle du meneur).
-  creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
+  verserEnBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
 }
 
 /** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, puis validé. */
@@ -142,7 +144,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
     acheterAuMarche(get, 'marcheDeTerre', 'convoi-2', offer.cargoId, Math.min(30, offer.enc));
     draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
     expect(carrierCargo(), 'le premier convoi n’était pas désigné').toEqual([]);
-    expect(carrierById(get(), 'convoi-2')!.cargo.map((l) => l.cargoId)).toEqual([offer.cargoId]);
+    expect(partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === 'convoi-2')!.cargo.map((l) => l.cargoId)).toEqual([offer.cargoId]);
   });
 
   it('l’achat de cargaison REFUSE au-delà de la Contenance du porteur (plafond réel, #327)', () => {
@@ -205,7 +207,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
     expect(variation, get().journal.map((e) => texteRedige(e)).join('\n')).toBe(20);
   });
 
-  it('le bradage de cargaison brade à la moitié du prix de base (Lieu de Commerce, MSRC 40 l.156)', () => {
+  it('le bradage de cargaison brade à la moitié du prix de base (Lieu de Commerce, MSRC 40 l.154)', () => {
     setCarrierCargo([{ uid: 'lot-3', cargoId: 'metal', enc: 20, basePriceGold: 3 }]);
     banc.setState({ landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0], conditionCtxDe(banc.getState()))!), offers: [] } } as never);
     const before = partyMoneyTotal(get).gold;
@@ -233,7 +235,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
     expect(partyMoneyTotal(get).gold).toBe(before);
   });
 
-  it('l’achat de cargaison REFUSE un lot de moins de minCargoEnc (MSRC 40 l.128)', () => {
+  it('l’achat de cargaison REFUSE un lot de moins de minCargoEnc (MSRC 40 l.126)', () => {
     seedBattleRng(3);
     entrerALaHalle();
     const offer = get().landMarket!.offers[0];
@@ -261,7 +263,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
     expect(etal().flatMap((o) => (o.id === 'vivres' || o.stockDe === 'vivres' ? [o.enc] : []))).toEqual(vivres.enc > 10 ? Array(4).fill(vivres.enc - 10) : []);
   });
 
-  it('un vin Bon reste Bon après sauvegarde et changement d’unité du prix (MSRC 40 l.93, l.162)', () => {
+  it('un vin Bon reste Bon après sauvegarde et changement d’unité du prix (MSRC 40 l.91, l.160)', () => {
     const catalogue = get().catalogue;
     const fiche = catalogue['land-cargo.json'];
     const id = 'vin-eau-de-vie';
@@ -318,7 +320,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
     return get().journal.slice(j0);
   }
 
-  it('l’Évaluation du vin écrit exactement la qualité jugée, réussie comme ratée, sans le dé (MSRC 40 l.93)', () => {
+  it('l’Évaluation du vin écrit exactement la qualité jugée, réussie comme ratée, sans le dé (MSRC 40 l.91)', () => {
     const bon = evaluerLeVinAuDe(5);
     freshState();
     const mediocre = evaluerLeVinAuDe(95);
@@ -339,7 +341,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
     expect([entree, nue].map((e) => e.sorte)).toEqual(['qualiteJugee', 'qualiteJugee']);
   });
 
-  it('le marché en vue, en données : bourse, prix par Enc et estimation en Money, le lot par son id de cargaison, le vin mal évalué à son rang faux, non fiable (MSRC 40 l.93)', () => {
+  it('le marché en vue, en données : bourse, prix par Enc et estimation en Money, le lot par son id de cargaison, le vin mal évalué à son rang faux, non fiable (MSRC 40 l.91)', () => {
     const id = 'vin-eau-de-vie';
     setCarrierCargo([{ uid: 'lot-a', cargoId: 'metal', enc: 10, basePriceGold: 3 }]);
     evaluerLeVinAuDe(100);
@@ -350,7 +352,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
     expect(m.cargaison.flatMap((c) => c.lots.map((l) => [l.uid, l.cargo, l.prixParEnc]))).toEqual([['lot-a', 'metal', { gold: 3, silver: 0, brass: 0 }]]);
   });
 
-  it('chaque candidat à l’Évaluation du vin jette à sa propre Difficulté : désigner l’évaluateur la change (MSRC 40 l.93)', () => {
+  it('chaque candidat à l’Évaluation du vin jette à sa propre Difficulté : désigner l’évaluateur la change (MSRC 40 l.91)', () => {
     seedBattleRng(3);
     entrerALaHalle();
     const wine = get().landMarket!.offers.find((o) => o.wine)!;
@@ -379,7 +381,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
     expect(get().landMarket!.offers.find((o) => o.cargoId === wine.cargoId)!.vinEvalue).toBeUndefined();
   });
 
-  it('rumeur commerciale (MSRC 40 l.176) : le bien se vend au DOUBLE au Lieu DÉSIGNÉ par la rumeur du board (#99)', () => {
+  it('rumeur commerciale (MSRC 40 l.174) : le bien se vend au DOUBLE au Lieu DÉSIGNÉ par la rumeur du board (#99)', () => {
     const mkt = { taille: 4, richesse: 3, produits: ['vivres', 'commerce-terre'] };
     const lot: CargoLot = { uid: 'lot-5', cargoId: 'vivres', enc: 100, basePriceGold: 1 };
     const rum: RumeurDePrix = { genre: 'prix', porteur: get().compagnieDuGroupe, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', jour: 0 };

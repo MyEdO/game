@@ -3,7 +3,7 @@
  * clic-case en mode incantation → toutes les cibles du rayon visées par le
  * même jet, garde-fou de portée, et cible hors de portée refusée avant le routage de zone (LDB 47 l.27).
  */
-import { elanFixe } from '../engine/elan.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -12,10 +12,8 @@ import { spawnEnemy } from './monde/spawn';
 import { zdeDiameterMeters, formeDeLaZdE, spellRangeTiles } from '../engine/magic';
 import { formeDuLancer } from './combat/incantation';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
-import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { currentTargetingMode } from './targetingModes';
-import { jouerLeClicDeCase } from './combatOrParty';
 import { sourceDeLaGraine } from './rollSeam';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
@@ -38,7 +36,7 @@ function wiz() {
 }
 
 describe('parsing ZdE / portée (engine/magic)', () => {
-  const caster = blessuresSurLeProfil({ characteristics: { 'force-mentale': 42, initiative: 30, sociabilite: 30, 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, agilite: 0, dexterite: 0, intelligence: 0 }, skills: [], talents: [], conditions: [], wounds: blessuresDeBase(1), advantage: elanFixe(0), movement: 4, weapons: [], armour: {} }) as never as Combatant;
+  const caster = combattantDeTest({ characteristics: { 'force-mentale': 42, initiative: 30, sociabilite: 30, 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, agilite: 0, dexterite: 0, intelligence: 0 } });
   it('aire { diamètre (Bonus de FM) } → diamètre BFM, rayon en cases ⌊d/2/2⌋', () => {
     expect(zdeDiameterMeters({ target: { kind: 'area', span: 'diameter', metres: { bonusOf: 'force-mentale' } } }, caster, 0)).toBe(4);
     const forme = (target: Parameters<typeof formeDeLaZdE>[0]['target']) => formeDeLaZdE({ target }, caster, { zone: 0, range: 0 }, 2);
@@ -148,7 +146,7 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     expect(incantationEnCours(banc.getState())).toBeNull();
   });
 
-  // LDB 47 l.27. Le clic passe par la porte du champ (`jouerLeClicDeCase`), celle du clic-sol et du curseur.
+  // LDB 47 l.27.
   it('cible HORS de portée : rien au survol, aucune cascade ouverte au clic, et le refus est DIT', () => {
     const { w, e3 } = setupBattle();
     w.characteristics['force-mentale'] = 20; // portée du sort = FM mètres → 10 cases
@@ -156,7 +154,7 @@ describe('ZdE en combat — flux « jet PUIS pose » (LDB 47 l.15/28)', () => {
     const mode = currentTargetingMode(banc.getState);
     expect(mode.id).toBe('incantation');
     expect(mode.affordance!(banc.getState, w, e3), 'invalide = le survol n’affiche rien').toMatchObject({ kind: 'invalid' });
-    expect(jouerLeClicDeCase(banc.getState, e3.pos!, true), 'le clic de la cible se joue').toBe(true);
+    expect(cliquerSurLeCombattant(banc.getState, e3.id, { confirm: true }), 'le clic de la cible se joue').toBe(true);
     expect(incantationEnCours(banc.getState()), 'une zone ne s’ouvre PAS sur une cible hors d’atteinte').toBeNull();
     expect(banc.getState().refus?.raison, 'le refus se dit au point du geste').toBeTruthy();
   });

@@ -40,9 +40,9 @@ Les mercenaires ogres sont connus pour leur empressement à se mesurer même aux
 Grâce à leur talent naturel pour l'intimidation, les mercenaires ogres font souvent office de garde du corps ou de gros bras pour des groupes criminels. La perspective d'affronter un ennemi de près de deux fois votre taille, qui vous découpera en morceaux avant de vous dévorer, suffit à décourager les plus braves. À l'exception de quelques rares cas, comme les tueurs nains, aucun soldat ne se réjouit d'affronter un ogre au combat. Certains employeurs engagent même des mercenaires ogres pour priver leurs ennemis de cette possibilité. Les mercenaires ogres ont servi dans de nombreuses guerres civiles qui ont opposé les provinces de l'Empire. On peut les trouver en Tilée à tout moment, où ils vont et viennent entre les forces des cités-États aussi rapidement que les anciens contrats expirent et que les nouveaux sont rédigés.
 
 
-#### CHRONOLOGIE DES ÉVÉNEMENTS MARQUANTS CONCERNANT LES MERCENAIRES OGRES
+#### <span id="page-11-0" data-folio="10"></span>CHRONOLOGIE DES ÉVÉNEMENTS MARQUANTS CONCERNANT LES MERCENAIRES OGRES
 
-<span id="page-11-0" data-folio="10"></span>Toutes les dates indiquées correspondent au calendrier impérial, car les ogres n'ont guère besoin de se situer dans le temps, sauf pour savoir quand aura lieu leur prochain repas. Nombre d'entre eux connaissent plus ou moins ces événements et seraient capables de les remettre dans l'ordre, mais ils considèrent l'histoire comme quelque chose qu'il vaut mieux laisser au passé.
+Toutes les dates indiquées correspondent au calendrier impérial, car les ogres n'ont guère besoin de se situer dans le temps, sauf pour savoir quand aura lieu leur prochain repas. Nombre d'entre eux connaissent plus ou moins ces événements et seraient capables de les remettre dans l'ordre, mais ils considèrent l'histoire comme quelque chose qu'il vaut mieux laisser au passé.
 
 #### -1957 CI
 

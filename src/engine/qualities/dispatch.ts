@@ -23,7 +23,7 @@ import {
   type LigneDeDR,
   type LigneDeSource,
 } from '../types';
-import type { DefenseMode } from '../combat';
+import type { DefenseMode } from '../modeDeCombat';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
 import type { TrappingTypeId } from '../../data/schemas/trappings.types';
@@ -36,7 +36,7 @@ import { entreeDe, entreeDuCoeurDe, type Catalogue, type EntreeDuDataset } from 
 import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
 import { genreDArtefactDe, groupeDeLArme, objetOuvre, qualityInstance, supportRunique } from '../../data/schemas/catalogue/objets';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
-import type { RaisonDuRefus } from '../journal';
+import type { RaisonDuRefus } from '../raisonsDuRefus';
 import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
@@ -44,7 +44,8 @@ import { garanti } from '../../lib/garanti';
 import { refKey } from '../careerSlots';
 import { groupMatch } from '../groups';
 import { viseParLePassif, type CoupPorte } from '../enversDuPassif';
-import { avecLArgument, flowFromEffects, spellEffectOps, type ArgumentDInstance } from '../flowCore';
+import { avecLArgument, type ArgumentDInstance } from '../marcheDuFlux';
+import { flowFromEffects, spellEffectOps } from '../flowCore';
 
 type QualityData = EntreeDuDataset<'qualities'>;
 type GriefDeQualite = NonNullable<QualityData['grief']>;
@@ -111,7 +112,7 @@ export const passifsDeLInstance = <P extends GameOp>(passive: readonly P[], p: A
 
 /** SOURCE UNIQUE des ops PASSIVES d'ARME à consulter : celles des qualités présentes (`resolveQualities`),
  *  celles conférées par une ALTÉRATION de l'arme (`Weapon.passive`, op `augmentWeapon.passive` — VDM 28-33
- *  *Défaut*) et celles de l'arme de catalogue (`Weapon.passifDArme`, ZI 44 l.61). Tout lecteur de passif
+ *  *Défaut*) et celles de l'arme de catalogue (`Weapon.passifDArme`, ZI 44 l.59). Tout lecteur de passif
  *  d'arme passe ICI. Celles qui visent une cible (`envers`) n'y sont que sur un `coup` porté à elle. */
 export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus(), coup: CoupPorte = HORS_DU_COUP): GameOp[] {
   if (!w) return [];
@@ -205,7 +206,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
     const gagnees = merged.flatMap((q) => entreeDe('qualities', q.id, cat)?.capabilities?.visiere?.qualities ?? []);
     merged.push(...gagnees.filter((id) => !merged.some((q) => q.id === id)).map((id) => qualityInstance({ id })));
   }
-  // VDM 28-33 ; ZI 44 l.85, l.101
+  // VDM 28-33 ; ZI 44 l.83, l.99
   const removedIds = w.removedQualities?.length ? new Set(w.removedQualities) : undefined;
   const removedTypes = w.removedTypes?.length ? new Set(w.removedTypes) : undefined;
   const out: (ResolvedQuality & { clauses: ClauseDObjet[] })[] = [];
@@ -410,7 +411,7 @@ const lignesDeLaPhase = (w: ObjetALignes | undefined, phase: RollPhase, cat: Cat
   (w ? lignesDeDRDeLObjet(w, (op) => op.phase === phase && joueSurLeCoup(op, HORS_DU_COUP, cat), cat) : []);
 
 /** Les sources d'Avantage des passifs qui inversent le jet de `phase` de l'arme `w` sur le coup `coup`, une par Qualité.
- *  ADE II 21 l.246 ; DPG 34 l.103 ; LSS 05 l.61 ; LSS 10 l.55 ; LSS 25 l.37 */
+ *  ADE II 21 l.246 ; DPG 34 l.103 ; LSS 05 l.59 ; LSS 10 l.55 ; LSS 25 l.37 */
 export function inversionsDeLArme(w: QualityCarrier | undefined, phase: RollPhase, coup: CoupPorte, cat: Catalogue): LigneDeSource[] {
   return resolveQualities(w, cat).filter((r) => r.passive.some((op) => op.op === 'weaponRollMod' && !!op.inversion && op.phase === phase && joueSurLeCoup(op, coup, cat)))
     .map((r) => ({ label: r.def.key, famille: 'jet', ref: r.ref, sens: 'avantage', cause: `qualities/${r.id}` }));
@@ -600,7 +601,7 @@ function indiceDeProtectrice(w: QualityCarrier | undefined, cap: 'parryAP' | 'pa
 }
 
 /** Protectrice (Indice) : PA conférés à TOUTES les localisations quand on OPPOSE l'attaque avec
- *  cette arme (LDB 62 l.294), ou au plus haut du bouclier du binôme (`bouclierDuBinome`, ZI 44 l.55). `undefined` si la
+ *  cette arme (LDB 62 l.294), ou au plus haut du bouclier du binôme (`bouclierDuBinome`, ZI 44 l.53). `undefined` si la
  *  qualité est absente des deux. */
 export function protectriceQuiCompte(
   parryWeapon: Weapon | undefined, bouclierDuBinome: Weapon | undefined, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus(),
@@ -654,6 +655,7 @@ type Bouclier = QualityCarrier & Pick<ItemInstance, 'shield'>;
 const sangleDe = (objet: Bouclier, cat: Catalogue) =>
   objet.shield ? qualiteACapacite(objet, 'paDeBouclier', cat)?.qualite.caps?.sangle : undefined;
 
+/** Le bouclier porte-t-il une sangle ? */
 export const peutSeSangler = (objet: Bouclier, cat: Catalogue): boolean => !!sangleDe(objet, cat);
 
 /** CRB 087 l.38 */
@@ -679,7 +681,7 @@ export function maniementAvecSangle(c: Pick<Combatant, 'weapons' | 'items'>, bou
   });
 }
 
-/** Un seul bouclier, le meilleur indice contre `attaque`, à égalité celui qui couvre tout le corps. CRB 087 l.34-40 ; ZI 44 l.55 */
+/** Un seul bouclier, le meilleur indice contre `attaque`, à égalité celui qui couvre tout le corps. CRB 087 l.34-40 ; ZI 44 l.53 */
 export function bouclierQuiCompte(
   c: PorteurDeBouclier, bouclierDuBinome: Weapon | undefined, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus(),
 ): ObjetQuiProtege | undefined {
@@ -749,6 +751,7 @@ export function estUnObjetMagique(w: QualityCarrier | undefined, cat: Catalogue 
   return resolveQualities(w, cat).some((r) => r.caps?.objetMagique);
 }
 
+/** Ce que les Qualités lisent d'un coup pour en régler les Dégâts. */
 export interface DamageStepCtx {
   /** DR-pour-dégâts de base (DR du Test d'attaque, Atouts de DR compris). */
   effDR: number;
@@ -759,6 +762,7 @@ export interface DamageStepCtx {
   /** Le coup porté, que jugent les Dégâts qui visent une cible (`envers`). DPG 34 l.53, l.59 */
   coup?: CoupPorte;
 }
+/** Les Dégâts d'un coup, une fois ses Qualités jouées. */
 export interface DamageStep {
   /** DR-dégâts effectif (Dévastatrice : max(DR, unités)). */
   dmgDR: number;

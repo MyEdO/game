@@ -139,7 +139,7 @@ type ProfilARecolter = Pick<EntreeDuDataset<'creatures'>, 'genre' | 'named' | 'h
 
 /** La rareté de récolte de `creature` : la sienne, sinon celle du plus proche de ses genres qui en dit une, « Unique » pour
  *  un individu nommé ; `null` quand elle, ou ce genre, ne se récolte pas ; `undefined` quand rien ne le dit.
- *  ZI 46 l.36, l.66-120 ; MyEdO/game#738 */
+ *  ZI 46 l.34, l.64-118 ; MyEdO/game#738 */
 export function rareteDeLaCreature(creature: ProfilARecolter, cat: Catalogue): z.infer<typeof harvestRaritySchema> | null | undefined {
   if (creature.harvest) return creature.harvest.rarity;
   for (const e of [creature, ...genresDeLaCreature(creature, cat)]) {

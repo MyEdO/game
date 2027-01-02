@@ -4,12 +4,13 @@ import type { FabriqueDId } from '../engine/fabriqueDId';
 import { inventaireDesDotations, panoplierChaqueArme, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 import { sePorteAReception } from '../engine/items/port';
-import { recevoirLObjet } from '../engine/items/reception';
+import { rangerLesObjets } from '../engine/items/reception';
 import { type DotationResolue } from '../engine/items/dotations';
 import { ecrireLesGrimoires } from '../engine/grimoire';
+import { poserLesSetsPermis } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { applyEquip } from './partyFlow';
+import { applyEquip } from './progressionDuHeros';
 
 /** Remet les objets choisis à un héros, les contenants d'abord, puis ce que la dotation y range. Les objets rendus sont les
  *  nouvelles instances de son inventaire final ; `aPorter`, celles qui se portent et que la dotation ne range pas. CRB 018 l.25 */
@@ -24,7 +25,7 @@ export function recevoirLesObjetsDuCatalogue(
 
   const porteur = structuredClone(heros);
   const rang = (o: ItemInstance): number => (o.container ? 0 : o.inside ? 1 : 2);
-  for (const objet of [...acquis].sort((a, b) => rang(a) - rang(b))) recevoirLObjet(porteur, { ...objet, equipped: false }, cat);
+  rangerLesObjets(porteur, acquis.map((objet) => ({ ...objet, equipped: false })).sort((a, b) => rang(a) - rang(b)), cat);
   ecrireLesGrimoires(porteur, cat);
   const ranges = new Map(acquis.map((objet) => [objet.uid, objet.inside !== undefined]));
   const objets = (porteur.items ?? []).filter((objet) => ranges.has(objet.uid));
@@ -41,7 +42,7 @@ export function remettreEtPorter(heros: Combatant, dotations: readonly DotationR
 /** `porteur`, qui les a déjà, se sert d'`objets` : il porte ce qui se porte, et chaque arme a son set. MyEdO/game#5215 */
 export function seServirDe(porteur: Combatant, objets: readonly ItemInstance[], cat: Catalogue): Combatant {
   const arme = structuredClone(porteur);
-  panoplierChaqueArme(arme, cat);
+  poserLesSetsPermis(arme, panoplierChaqueArme, cat);
   return porterSesObjets(arme, objets.filter((i) => sePorteAReception(i)), cat);
 }
 

@@ -2,6 +2,7 @@ import {
   campDuGroupe,
   campOf,
   formatDice,
+  lectureDuTotal,
   testSkillLabel,
   batailleEnVue,
   fenetreDuJeu,
@@ -36,11 +37,14 @@ import {
   humanizeRefus,
   offresDuLot,
   chancesDeLaLigne,
+  chancesEnVue,
+  pourcentDit,
   poursuiteEnVue,
 } from '../../noyau/index';
 import type {
   BatailleEnVue,
   Catalogue,
+  ChancesDuJet,
   CourseEnPoints,
   EffetDeScene,
   FenetreDAttaque,
@@ -51,25 +55,26 @@ import type {
   Jeu,
   JetEnVue,
   LigneDeJet,
+  DiceSpec,
   LigneDuJournal,
   LigneDeDR,
+  PosteDeLigne,
   LigneDeSource,
   ModLine,
 } from '../../noyau/index';
-import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, texteDeLEnjeu } from '../../data/schemas/catalogue/enjeux';
 import { avecSigne } from '../../lib/avecSigne';
 import { t } from '../../i18n';
 import type { MsgKey } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
-import { combattantDeLEcran } from '../projection';
-import type { Projection } from '../projection';
+import { combattantDeLEcran } from '../figurinesEnVue';
+import type { Projection } from '../formesDeLaProjection';
 import { libelleDuStupefiant } from '../desAuJournal';
 import { redigerLEntree, verdictDuTirage } from '../journal';
 import { avitaillement, escale } from '../escale';
 import { textesDuChapitre } from '../chapitre';
 import { apercuDuRenvoyable } from '../ficheDePnj';
-import { jauge, ligne, puce, boutonDuNoyau } from '../elements';
+import { jauge, ligne, places, puce, boutonDuNoyau } from '../elements';
 import type { Bouton, Choix, Element, Entite, Jet, Ligne, Plan, Puce } from '../elements';
 import type { FaitVisible } from './etape';
 import { puceDuFait, revelationDeLEtape, issueDeLEtape, corruptionEnJeu, partsDuChoix } from './etape';
@@ -85,6 +90,7 @@ import { herosDeLInterlude } from './interlude';
 import { tablesDeJeu } from './taverne';
 import { destinEnJeu, victoire, texteDuDocument } from './finDuCombat';
 import { TON_DE_L_ISSUE } from './zones';
+import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, texteDeLEnjeu } from '../../data/schemas/catalogue/enjeux';
 
 export type Combat = NonNullable<Projection['combat']>;
 
@@ -167,8 +173,8 @@ const posture = (id: string, p: FenetreDAttaque['tirDansLeTas'], sansObjet: 'att
 function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | undefined): Element[] {
   const cible = jeteur(etat, a.cibleId);
   const inversion = a.influences.inversion?.apercu ?? null;
-  const rangDAttaque = lecture?.lignes.findIndex((l) => l.id === 'attaquant') ?? -1, jetDAttaque = lecture?.lignes[rangDAttaque];
-  const jetDeDefense = lecture?.lignes.find((l) => l.id === 'defenseur');
+  const rangees = places(lecture?.lignes ?? []);
+  const [jetDAttaque, jetDeDefense] = [rangees.get('attaquant'), rangees.get('defenseur')];
   const defense = jetDeDefense?.genre === 'test' ? jetDuDuel(etat, 'defense', jetDeDefense) : null;
   const defenseAnnoncee = defense && jetDeDefense?.genre === 'test' && jetDeDefense.etat === 'aJouer'
     ? { ...defense, detail: difficulteDuJet(jetDeDefense.composition) } : defense;
@@ -186,7 +192,7 @@ function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | unde
     a.bloque === null ? null : ligne('bloque', humanizeRefus(a.bloque), 'alerte'),
     jetDAttaque?.genre === 'test' ? jetDuDuel(etat, 'jet', jetDAttaque, enPlus) : null,
     defenseAnnoncee,
-    lecture?.oppose ? drNetVuDe('drNet', lecture.oppose, rangDAttaque) : null,
+    lecture?.oppose && jetDAttaque ? drNetVuDe('drNet', lecture.oppose, lecture.lignes.indexOf(jetDAttaque)) : null,
     issueVisible && a.issue ? ligne('issue', texteDuCoup(a.issue.coup)) : null,
     a.attente === null ? null : ligne('attente', a.attente),
   ];
@@ -248,6 +254,29 @@ function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: 
   return elements.filter((e): e is Element => e !== null);
 }
 
+/** Ce qui motive le Test d'une ligne, étoilé quand son rôle est essentiel. */
+const nomDuPoste = ({ nom, essentiel }: PosteDeLigne): string => (essentiel ? t('ecran.jet.posteEssentiel', { nom }) : nom);
+
+/** Ce qui se tire d'un dé nu, et ses dés. */
+export const nomDuDe = ({ de, des }: { de: string; des?: DiceSpec }): string => (des ? t('ecran.jet.deNu', { nom: de, des: formatDice(des) }).trim() : de);
+
+/** Les chances du Test en attente de la ligne `l`, en pour cent et en phrase : de l'emporter quand il s'oppose à un adversaire connu, de
+ *  réussir sinon, l'adversaire dit inconnu (`chancesEnVue`) ; `null` sans cible, ou le dé tombé. */
+function chancesDites(etat: Jeu & { readonly catalogue?: Catalogue }, l: Extract<LigneDeJet, { genre: 'test' }>, cat: Catalogue): NonNullable<Jet['chances']> | null {
+  const deLaLigne = chancesDeLaLigne(l, cat);
+  if (deLaLigne === null) return null;
+  return chancesEnMots(chancesEnVue(etat, l.qui ?? undefined)?.jet ?? { siennes: deLaLigne, emporter: null, oppose: false }, !!l.sources?.some((x) => x.sens === 'avantage'));
+}
+
+/** Les chances `c` d'un jet, en pour cent et en phrase : de l'emporter sur un adversaire connu, de réussir sinon, l'adversaire dit inconnu s'il
+ *  s'y oppose ; `inversees` : une source d'Avantage laisse inverser son dé. */
+export function chancesEnMots(c: ChancesDuJet, inversees: boolean): NonNullable<Jet['chances']> {
+  const pourcent = pourcentDit(c);
+  if (c.emporter !== null) return { pourcent, dit: t(inversees ? 'ecran.jet.chances.emporter.avantage' : 'ecran.jet.chances.emporter', { chances: pourcent }), oppose: 'connu' };
+  if (c.oppose) return { pourcent, dit: t('ecran.jet.chances.inconnues', { chances: pourcent }), oppose: 'inconnu' };
+  return { pourcent, dit: t(inversees ? 'ecran.jet.chances.avantage' : 'ecran.jet.chances', { chances: pourcent }) };
+}
+
 /** Une ligne de jet d'une fenêtre (`jetsEnVue`) : qui jette, le Test, la table ou le dé, et ce qui est tombé : le dé
  *  et son verdict, ou ce que la table ou le dé lit. */
 function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string, l: LigneDeJet): Jet {
@@ -258,13 +287,13 @@ function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string
     ? renvoyable(r.genre === 'competence' ? 'skills' : 'characteristics', r.id, l.test, cat) : null;
   const apercu = teste && apercuDuRenvoyable(teste, cat);
   const nomme = apercu ? { apercu } : {};
-  const chances = l.genre === 'test' && etat.scene && l.etat !== 'masque' ? chancesDeLaLigne(l, cat) : null;
+  const chances = l.genre === 'test' && etat.scene && l.etat !== 'masque' ? chancesDites(etat, l, cat) : null;
   switch (l.genre) {
     case 'test':
       if (l.etat === 'masque') return jet(id, { ...qui, libelle: l.test, resultat: t('ecran.jet.cache') });
       return jet(id, {
-        ...qui, ...nomme, ...(l.poste ? { poste: l.poste } : {}), ...(l.objet ? { objet: l.objet } : {}), ...(l.porteur ? { porteur: l.porteur } : {}), libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: [...(l.porteurHorsDeVue ? [] : puces(id, cat, l.mods, l.modsDR, l.sources)), ...(l.jet?.ecarte === undefined ? [] : [puce(`${id}/ecarte`, t('ecran.jet.deEcarte'), String(l.jet.ecarte))])],
-        ...(chances === null ? {} : { chances: { pourcent: chances, dit: t(l.sources?.some((x) => x.sens === 'avantage') ? 'ecran.jet.chances.avantage' : 'ecran.jet.chances', { chances }) } }),
+        ...qui, ...nomme, ...(l.poste ? { poste: { nom: nomDuPoste(l.poste), ...(l.poste.enjeux ? { enjeux: l.poste.enjeux } : {}) } } : {}), ...(l.objet ? { objet: l.objet } : {}), ...(l.porteur ? { porteur: l.porteur } : {}), libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: [...(l.porteurHorsDeVue ? [] : puces(id, cat, l.mods, l.modsDR, l.sources)), ...(l.jet?.ecarte === undefined ? [] : [puce(`${id}/ecarte`, t('ecran.jet.deEcarte'), String(l.jet.ecarte))])],
+        ...(chances ? { chances } : {}),
         ...(l.jet ? {
           resultat: String(l.jet.d100),
           dr: l.jet.dr === null || l.seuil ? null : t('ecran.jet.dr', { dr: avecSigne(l.jet.dr) }),
@@ -276,7 +305,7 @@ function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string
         } : {}),
       });
     case 'table': return jet(id, { ...qui, libelle: l.table, ...(l.jet ? { resultat: String(l.jet.effectif), verdict: verdictDuTirage(l.jet) } : {}) });
-    case 'de': return jet(id, { ...qui, libelle: l.de, ...(l.jet ? { resultat: String(l.jet.naturel), verdict: l.jet.total === l.jet.naturel || l.jet.lecture !== String(l.jet.total) ? l.jet.lecture : t('ecran.jet.total', { total: l.jet.total }) } : {}) });
+    case 'de': return jet(id, { ...qui, libelle: nomDuDe(l), ...(l.jet ? { resultat: String(l.jet.naturel), verdict: l.jet.total === l.jet.naturel || l.unite || l.seuil ? lectureDuTotal(l, l.jet.total, cat) : t('ecran.jet.total', { total: l.jet.total }) } : {}) });
   }
 }
 

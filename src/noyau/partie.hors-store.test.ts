@@ -3,12 +3,13 @@
  * jusqu'à la clôture du combat, puis une intention de siège sans armement. Les dés viennent des entrées
  * (graine, dés fixés). Le duel est celui de `combatDeTest.testkit.ts`, dans la scène de fixture.
  */
+import { previewAttack } from './combat/apercu';
+import { tablesDuJeu } from './tablesDuJeu';
 import { beforeEach, describe, it, expect, onTestFinished, vi } from 'vitest';
 import {
   creerPartie,
   etatInitialDuJeu,
   instantaneDeLaCoop,
-  previewAttack,
   type EntreesDeLaPartie,
   type EtatDeJeu,
   type Intention,
@@ -18,19 +19,18 @@ import {
 } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { BRUNA, etatAttable, rangsAssis, horsJournal } from './taverneAttablee.testkit';
-import { testScene } from '../scenes/test-fixture';
-import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
+import { testScene } from '../scenes/scene.testkit';
 import { portesDuMobile } from './marcheDuGroupe';
-import { emptyScene } from './monde/scene';
 import { entreeDeNarration } from '../engine/journal';
 import { bus, EVT } from './bus';
 import { reglerUneRegleDeLaPartie } from '../hote/reglesMaison';
 import { unpackHouseRules } from './persistance/save';
 import { preferenceDef } from './preferences';
 import { choisirLaPreference } from './proprietaireDuJeu';
-import { ditParLAppel, entreesDeLAppel } from './banc.testkit';
+import { ditParLAppel, entreesDeLAppel, noyauDe } from './banc.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
-import { coutureStep, displayStep, openSequence } from './rollSeam';
+import { coutureStep, displayStep } from './etapesSansTest';
+import { openSequence } from './rollSeam';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import { composerLeJeu } from '../hote/catalogue';
 import { entiteDeLaLigne } from './combatLog';
@@ -39,6 +39,8 @@ import { texteRedige } from '../hote/journal.testkit';
 import { naitreDOffice } from './cascade.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Les textes que l'hôte rédige des entrées que l'appel `r` écrit au journal. */
 const textesDeLAppel = (r: ResultatDeLAppel): string[] => entreesDeLAppel(r).map(texteRedige);
@@ -102,6 +104,15 @@ describe('la cadence et les dés fixés du joueur (#7945)', () => {
     expect(lues()).toEqual(['rapide', true]);
   });
 
+  it('ce que le joueur choisit pendant qu’une seconde partie est ouverte vaut pour la première à sa reprise (#6074)', () => {
+    const [premiere, seconde] = [ouvrir('auto'), ouvrir('auto')];
+    choisirLaPreference('combat-cadence', 'manuel');
+    seconde.fermer();
+    premiere.relever();
+    expect(lues()).toEqual(['manuel', false]);
+    premiere.fermer();
+  });
+
   it('une partie ouverte pendant une autre rend à celle-ci les siennes, puis celle-ci au joueur', () => {
     const [premiere, seconde] = [ouvrir('rapide'), ouvrir('auto')];
     seconde.fermer();
@@ -121,7 +132,7 @@ describe('la cadence et les dés fixés du joueur (#7945)', () => {
 describe('creerPartie — une attaque jouée par la seule surface du noyau', () => {
   it('déclaration, jet, défense, critique, mise hors de combat, puis `jetValider@cascade` jusqu’à la clôture', () => {
     const { H, E, partie } = duel((etat, { E }) => {
-      E.wounds.current = 1;
+      poserLesBlessures(E, { ...E.wounds, current: 1 });
       return etat;
     });
     try {
@@ -234,14 +245,15 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
     }
   });
 
-  /** Les verbes de classe `hôte`, lus à la table. */
-  const VERBES_D_HOTE = Object.entries(CLASSE_DES_ACTIONS_DU_NOYAU).flatMap(([verbe, classe]) => (classe === 'hôte' ? [verbe as keyof typeof CLASSE_DES_ACTIONS_DU_NOYAU] : []));
+  /** Les verbes de classe `hôte`, tels que leurs modules les déclarent. */
+  const { gestes } = tablesDuJeu();
+  const VERBES_D_HOTE = (Object.keys(gestes) as (keyof typeof gestes)[]).filter((verbe) => gestes[verbe].classe === 'hôte');
   /** L'intention d'un verbe envoyée sans argument : la garde passe avant toute lecture des arguments. */
   const sansArgument = (verbe: string): Intention => ({ type: verbe, args: [] }) as unknown as Intention;
 
   it('chez un invité, hors combat, chaque verbe `hôte` se refuse à l’écran sans rien jouer, écrire ni envoyer', () => {
     expect(VERBES_D_HOTE, 'la classe `hôte` est l’administration de la partie : ses sièges (#5287, MyEdO/game#5221) et le contenu de son projet (MyEdO/game#5300), rien d’autre')
-      .toEqual(['affecterLeHerosAuSiege', 'affecterLEmplacementAuSiege', 'affecterLeSiegeMJ', 'affecterLeParticipantAuSiege', 'affecterLaCompagnieAuSiege', 'poserLeContenuDuProjet']);
+      .toEqual(['affecterLeHerosAuSiege', 'affecterLeParticipantAuSiege', 'affecterLEmplacementAuSiege', 'affecterLeSiegeMJ', 'affecterLaCompagnieAuSiege', 'poserLeContenuDuProjet']);
     const partie = creerPartie(chezLInvite(etatAttable()), ENTREES);
     try {
       const envoi = vi.fn();
@@ -480,7 +492,7 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
   it('R1 : pose l’état de l’hôte, l’invité garde son identité réseau, et ses verbes partent encore à l’hôte', () => {
     const [premier, second] = chezLHote(etatAttable(), (hote, diffuser) => {
       diffuser();
-      hote.etat().ecrireAuJournal(entreeDeNarration(fixtureText('Une ligne de l’hôte.')));
+      noyauDe(hote).ecrireAuJournal(entreeDeNarration(fixtureText('Une ligne de l’hôte.')));
       diffuser();
     });
     invite((partie) => {
@@ -499,8 +511,8 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
   it('R2 : le journal arrive une fois ; deux lignes écrites entre deux instantanés arrivent dans l’ordre', () => {
     const [zero, deux] = chezLHote(etatInitialDuJeu(), (hote, diffuser) => {
       diffuser();
-      hote.etat().ecrireAuJournal(entreeDeNarration(fixtureText('Première.')));
-      hote.etat().ecrireAuJournal(entreeDeNarration(fixtureText('Seconde.')));
+      noyauDe(hote).ecrireAuJournal(entreeDeNarration(fixtureText('Première.')));
+      noyauDe(hote).ecrireAuJournal(entreeDeNarration(fixtureText('Seconde.')));
       diffuser();
     });
     invite((partie) => {
@@ -513,10 +525,10 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
   it('R3 : une ligne que l’invité écrit chez lui ne décale pas le compte de l’hôte', () => {
     const [zero, deux] = chezLHote(etatAttable(), (hote, diffuser) => {
       diffuser();
-      hote.etat().ecrireAuJournal([entreeDeNarration(fixtureText('Une.')), entreeDeNarration(fixtureText('Deux.'))]);
+      noyauDe(hote).ecrireAuJournal([entreeDeNarration(fixtureText('Une.')), entreeDeNarration(fixtureText('Deux.'))]);
       diffuser();
     });
-    const ligneDeLInvite = (partie: Partie) => partie.etat().ecrireAuJournal(entreeDeNarration(fixtureText('Une ligne de l’invité.')));
+    const ligneDeLInvite = (partie: Partie) => noyauDe(partie).ecrireAuJournal(entreeDeNarration(fixtureText('Une ligne de l’invité.')));
     invite((partie) => {
       partie.recevoir(zero);
       ligneDeLInvite(partie);
@@ -530,9 +542,9 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     const lignes = Array.from({ length: 205 }, (_, i) => `Ligne ${i + 1}.`);
     const [zero, uneAUne, enUnAppel] = chezLHote(etatInitialDuJeu(), (hote, diffuser) => {
       diffuser();
-      for (const ligne of lignes) hote.etat().ecrireAuJournal(entreeDeNarration(fixtureText(ligne)));
+      for (const ligne of lignes) noyauDe(hote).ecrireAuJournal(entreeDeNarration(fixtureText(ligne)));
       diffuser();
-      hote.etat().ecrireAuJournal(lignes.map((l) => entreeDeNarration(fixtureText(l))));
+      noyauDe(hote).ecrireAuJournal(lignes.map((l) => entreeDeNarration(fixtureText(l))));
       diffuser();
     });
     invite((partie) => {
@@ -610,7 +622,7 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
 
   it('R7 : le premier instantané ne rend ni ligne ni État gagné ; au suivant, l’État gagné chez l’hôte sort', () => {
     const { E, partie: hote } = duel((etat, { E }) => {
-      E.wounds.current = 1;
+      poserLesBlessures(E, { ...E.wounds, current: 1 });
       return { ...etat, net: { ...etat.net, mode: 'hote', mySeat: 0, roomCode: 'ABCDEF' } };
     });
     let avantLeCoup: Record<string, unknown>, apresLeCoup: Record<string, unknown>;
@@ -664,11 +676,11 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     invite((partie) => {
       const vu = vi.fn();
       const desabonner = partie.abonner(vu);
-      partie.etat().ecrireAuJournal(entreeDeNarration(fixtureText('Hors appel.')));
+      noyauDe(partie).ecrireAuJournal(entreeDeNarration(fixtureText('Hors appel.')));
       bus.emit(EVT.SCENE_DIRTY);
       expect(vu).toHaveBeenCalledTimes(1);
       desabonner();
-      partie.etat().ecrireAuJournal(entreeDeNarration(fixtureText('Hors appel, encore.')));
+      noyauDe(partie).ecrireAuJournal(entreeDeNarration(fixtureText('Hors appel, encore.')));
       expect(vu, 'appelée après le désabonnement').toHaveBeenCalledTimes(1);
       // L'abonné d'un hôte qui lève sur une écriture qui suit l'arrivée en scène : l'appel a déjà écrit et émis.
       let arrivee = false;

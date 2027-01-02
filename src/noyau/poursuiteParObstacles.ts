@@ -16,7 +16,8 @@ import { nomDe } from '../engine/nom';
 import { DR_DECISIFS, issueParLaVitesse, obstaclesAFranchir, type FacteurDePoursuite } from '../engine/pursuit';
 import type { VoieDuTest } from '../engine/skills';
 import { getTestPolicy } from '../engine/testPolicy';
-import { estJete, hydrateTR, resolveOpposed, type TestResult } from '../engine/tests';
+import { estJete, hydrateTR, type TestResult } from '../engine/tests';
+import { resolveOpposed } from '../engine/testOppose';
 import type { Combatant, LigneDeSource } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -28,8 +29,12 @@ import {
 import type { Get, Set } from './flowTypes';
 import { entrepris, sansLesGardes } from './gardesDuTest';
 import type { CascadeStep } from './pendings/cascade';
-import { bandStep, choiceStep, groupeDUnSeul, idDansLaSequence, monoStep, tableStep } from './rollSeam';
+import { bandStep } from './bandes';
+import { choiceStep, idDansLaSequence, monoStep } from './rollSeam';
+import { groupeDUnSeul } from './jetDeGroupe';
+import { tableStep } from './etapesATable';
 import { startSequence } from './sequenceCore';
+import { siegeDe } from './sieges';
 import type { SequenceCloseCtx, SequenceRound, SequenceState, SequenceVerdict } from './sequenceContract';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -42,6 +47,8 @@ export interface CourseDObstacles extends CampsDePoursuite {
   facteurs: FacteurDePoursuite[];
   /** Les personnages qui ont franchi leur Obstacle quand leur camp a échoué. CRB 032 l.124-126 */
   franchis: string[];
+  /** Ceux-là répondent chacun pour soi, et non plus d'une voix. MyEdO/game#7875 */
+  chacun?: true;
 }
 
 /** Id de la définition de séquence d'une poursuite par obstacles (donnée : il est écrit dans les sauvegardes). */
@@ -111,12 +118,26 @@ function etapesDesObstacles(get: Get, p: CourseDObstacles): BuiltCascadeStep[] {
   }) ?? []);
 }
 
+/** Ceux qui ont franchi leur Obstacle répondent-ils d'une voix : plusieurs, tous au même siège, sans l'avoir refusé. MyEdO/game#7875 */
+const dUneVoix = (s: JeuLu, p: CourseDObstacles, franchis: readonly Combatant[]): boolean =>
+  !p.chacun && franchis.length > 1 && new Set(franchis.map((h) => siegeDe(s, h.id))).size === 1;
+
 /** Le choix de chaque personnage qui a franchi son Obstacle quand les siens échouent : poursuivi, partir ou rester avec
  *  eux ; poursuivant, continuer sans eux ou renoncer. CRB 032 l.124-126 */
 function etapesDuDepart(get: Get, p: CourseDObstacles): BuiltCascadeStep[] {
   const s = get();
-  const poursuivi = roleDansLaPoursuite(s, p) === 'fleeing';
-  return campDesPersonnages(s, p).filter((h) => p.franchis.includes(h.id)).flatMap((h) => choiceStep({
+  const poursuivi = roleDansLaPoursuite(s, p) === 'fleeing', franchis = campDesPersonnages(s, p).filter((h) => p.franchis.includes(h.id));
+  if (dUneVoix(s, p, franchis)) return [choiceStep({
+    id: idDansLaSequence(get, 'depart'), kind: 'poursuiteDepart', icon: 'voyage/a-pied', actorId: franchis[0].id,
+    label: t(poursuivi ? 'step.poursuite.departs' : 'step.poursuite.elans', { nombre: franchis.length }),
+    options: [
+      poursuivi ? { key: 'partir', label: t('opt.poursuite.partir'), detail: t('opt.poursuite.partirDetail') } : { key: 'partir', label: t('opt.poursuite.continuer'), detail: t('opt.poursuite.continuerDetail') },
+      poursuivi ? { key: 'rester', label: t('opt.poursuite.rester'), detail: t('opt.poursuite.resterDetail') } : { key: 'rester', label: t('opt.poursuite.renoncer') },
+      { key: 'chacun', label: t('opt.poursuite.chacun') },
+    ],
+    defaultChoice: poursuivi ? 'partir' : 'rester',
+  })].flatMap((e) => e ?? []);
+  return franchis.flatMap((h) => choiceStep({
     id: idDansLaSequence(get, `depart-${h.id}`), kind: 'poursuiteDepart', icon: 'voyage/a-pied', actorId: h.id,
     label: t(poursuivi ? 'step.poursuite.depart' : 'step.poursuite.elan', { nom: nomDe(h) }),
     options: poursuivi ? [
@@ -183,7 +204,10 @@ function clore({ get, seq, mancheClose: { participants } }: SequenceCloseCtx<Cou
 /** Clôt le départ : les poursuivis partis s'échappent, les autres sont rejoints ; les poursuivants partis rejoignent seuls
  *  le plus lent des poursuivis, les autres sont semés. CRB 032 l.124-126 */
 function cloreLeDepart(s: JeuLu, p: CourseDObstacles, role: RoleDansLaPoursuite, participants: readonly CascadeStep[]): SequenceVerdict<CourseDObstacles> {
-  const partis = campDesPersonnages(s, p).filter((h) => participants.some((e) => e.kind === 'poursuiteDepart' && e.actorId === h.id && e.chosen === 'partir'));
+  const franchis = campDesPersonnages(s, p).filter((h) => p.franchis.includes(h.id)), choix = participants.filter((e) => e.kind === 'poursuiteDepart');
+  const uni = dUneVoix(s, p, franchis);
+  if (uni && choix[0]?.chosen === 'chacun') return { suite: 'poursuivre', chargeUtile: { ...p, chacun: true } };
+  const partis = franchis.filter((h) => choix.some((e) => (uni || e.actorId === h.id) && e.chosen === 'partir'));
   const ids = partis.map((h) => h.id);
   const sans = (camp: readonly CoureurDePoursuite[], exclus: readonly string[]) => camp.filter((c) => !exclus.includes(c.id));
   if (role === 'fleeing') {

@@ -7,13 +7,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import type { ResolvedQuality } from '../engine/qualities/dispatch';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { SpellData } from '../data';
 import { drFixe } from '../engine/tests.testkit';
-import type { Combatant, Weapon } from '../engine/types';
+import type { Combatant, ShipPoste, Weapon } from '../engine/types';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { redigerLEntree } from '../hote/journal';
@@ -25,21 +26,24 @@ import { runCombatHooks } from './combatHooks';
 import { wardedAgainst } from './combat/hitModifiers';
 import { areaTargets } from './combatArea';
 import { apportDeLaFoule } from './fouleDuDomaine';
-import { armeALaBandeDuTir } from '../engine/combat';
+import { armeALaBandeDuTir } from '../engine/toucheResolue';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
 import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { applyEffects } from './effets/effets';
 import { applyCast } from './combat/resolutionDuSort';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { attackPlan } from './combat/resolution';
-import { castTargetBlock, placedZoneValidAt } from './combat/incantation';
+import { castTargetBlock } from './combat/incantation';
+import { placedZoneValidAt } from './combat/poseDuSort';
 import { overcastTargetCandidates } from './combat/ciblesDeSurincantation';
 import { castWardLine } from './combat/contexteDuSort';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { inFiringBand } from './combat/oups';
 import { previewAttack } from './combat/apercu';
-import { cibleDEcartDeTaille, ciblesDeManoeuvre, resolveManeuver } from './combatManeuvers';
-import { cliquerSurLeCombattant, exposeAuxVents } from './combatOrParty';
+import { cibleDEcartDeTaille } from './effetsDeManoeuvre';
+import { ciblesDeManoeuvre, resolveManeuver } from './combatManeuvers';
+import { exposeAuxVents } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { faitDuGainDeCorruption } from './corruptionFlow';
 import { zonesQuiDurentEnVue } from './effetsDeLAppel';
 import { souffleDuType } from '../engine/creatureAttacks';
@@ -69,11 +73,14 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { monterLesVagues } from './shipCrew';
 import { stationsAPrendre } from './stationABord';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
-import { batteryBlock } from './targetingModes';
+import { batteryBlock } from './apercusDuCiblage';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const BLESSE: SpellData['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } };
 const AIRE = { kind: 'area', span: 'diameter', metres: 12 } as SpellData['target'];
@@ -180,8 +187,8 @@ describe('la portée d’une cible en vol', () => {
 
   it('la bordée prend le même cran', () => {
     const hero = lancer(90);
-    const poste = { side: 'tribord', item: { uid: 'canon', label: 'Canon', kind: 'distance', range: 20, qualities: [] }, crewIds: [hero.id] };
-    const navire = { ...lu('ballon'), id: 'navire', camp: 'groupe', creatureId: 'cogue', altitude: undefined, crewIds: [hero.id], postes: [poste], pos: { x: 31, y: 5 } } as unknown as Combatant;
+    const poste: ShipPoste = { side: 'tribord', item: { uid: 'canon', label: 'Canon', kind: 'distance', range: 20, qualities: [], enc: 0, equipped: true }, crewIds: [hero.id] };
+    const navire = combattantDeTest({ ...lu('ballon'), id: 'navire', camp: 'groupe', creatureId: 'cogue', altitude: undefined, crewIds: [hero.id], postes: [poste], pos: { x: 31, y: 5 } });
     tous().push(navire);
     banc.setState({ battle: { ...g().battle! }, facing: { ...g().facing, navire: 'S' } });
     expect(batteryBlock(banc.getState, navire, lu('ballon'))).toMatchObject({ reason: 'range' });
@@ -417,7 +424,7 @@ describe('les Sorts et l’altitude (LDB 85 l.437 ; LDB 47 l.28)', () => {
   it.each([['de flanc', { x: 5, y: 9 }, 'coque'], ['de face', { x: 9, y: 5 }, 'ballon'], ['de dos', { x: 1, y: 5 }, 'ballon']] as const)('un Projectile magique %s : le dé d’incantation inversé au côté du lanceur, au journal et au Critique (EER 014 l.49-58)', (_, pos, lieu) => {
     const hero = lanceur(TRAIT, 90);
     hero.pos = pos;
-    lu('ballon').wounds.current = 0;
+    poserLesBlessures(lu('ballon'), { ...lu('ballon').wounds, current: 0 });
     applyCast(banc.getState, banc.setState, PASSE, hero, [lu('ballon')], du(TRAIT), evaluateMissile(hero, lu('ballon'), du(TRAIT), { ...JET, roll: 17 }, undefined, 0, cat()), true);
     const genres = jouerLaFile(banc.getState, { altitude: 5 });
     expect(genres).not.toContain('localisationDeNavire');
@@ -706,7 +713,7 @@ describe('ce qui se compte à une altitude', () => {
 
   it('un objet qui attire les Vents n’atteint que les lanceurs de son altitude (ADE II 21 l.179)', () => {
     lancer(90);
-    lu('s').items = [{ uid: 'autel', label: 'Bâton', kind: 'divers', qualities: [{ id: 'vents-tourbillonnants' }] }] as never;
+    poserLInventaire(lu('s'), [{ uid: 'autel', label: 'Bâton', kind: 'divers', qualities: [{ id: 'vents-tourbillonnants' }] }] as never);
     lu('s').pos = { x: 6, y: 5 };
     const expose = () => [exposeAuxVents(g(), lu('p'), cat()), exposeAuxVents(g(), lu('s'), cat())];
     expect(expose()).toEqual([false, true]);

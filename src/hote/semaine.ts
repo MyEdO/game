@@ -24,8 +24,8 @@ import {
   libelleDuDepot,
   lieuDuGroupe,
   objetQuiExpose,
-  participantDeLInterlude,
   precisionsDuParticipant,
+  propreAUneFaction,
   porteurParId,
   refusDeRecuperation,
   seDonneDOffice,
@@ -44,8 +44,10 @@ import {
   seNommeSeul,
   t,
   type MsgKey,
+  enTete as enTeteDePhrase,
   listeEt,
 } from '../i18n';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { datesDeLaPeriode } from './citeEnScene';
 import { commandesDe, nomDeLaCommande } from './comptoirEnScene';
 import { redigerLEntree, seLitAuSiege } from './journal';
@@ -135,17 +137,25 @@ const EFFETS_DU_MONDE: Readonly<Partial<Record<string, (s: EtatDuMonde) => strin
   },
 };
 
-export const effetDe = (activite: string): string | null => {
+const effetDe = (activite: string): string | null => {
   const effet = EFFETS[activite];
   return effet ? t(effet.dit) : null;
 };
 
-const effetEnJeu = (s: EtatDuMonde, activite: string): string | null => EFFETS_DU_MONDE[activite]?.(s) ?? effetDe(activite);
 
 /** Les issues de l'Activité `activite`, telles que sa donnée les dit. */
 const issuesDe = (activite: string, cat: ReturnType<typeof catalogueDu>): IssueDeMission[] => {
   const enjeu = entreeDe('activities', activite, cat)?.stake;
   return !enjeu || typeof enjeu === 'string' ? [] : enjeu.map(({ titre, effet }) => ({ nom: titre, effet }));
+};
+
+/** L'Activité `activite` est-elle propre à des factions (`propreAUneFaction`) ? */
+const estDeFaction = (activite: string, cat: ReturnType<typeof catalogueDu>): boolean => propreAUneFaction(entreeDe('activities', activite, cat) ?? {});
+
+/** Ce que rapporte l'Activité `activite` dans la partie `s`, d'une phrase sans point final ; celle d'une faction, sa meilleure issue. */
+export const effetEnJeu = (s: EtatDuMonde, activite: string): string | null => {
+  const dit = EFFETS_DU_MONDE[activite]?.(s) ?? effetDe(activite), cat = catalogueDu(s);
+  return dit ?? (estDeFaction(activite, cat) ? issuesDe(activite, cat).slice(0, 1).map((i) => enTeteDePhrase(i.effet).replace(/\.$/, ''))[0] ?? null : null);
 };
 
 const cle = (jeu: Jeu): string => JSON.stringify(jeu);
@@ -259,7 +269,8 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     apercu?.partie.fermer();
     apercu = base = null;
   };
-  const vue = () => interludeEnVue(apercu!.partie.etat())!;
+  const vueDe = memoParIdentite((s: Partie) => interludeEnVue(s)!);
+  const vue = () => vueDe(apercu!.partie.etat());
 
   /** Les missions qu'un geste joue sans composer : une commande, une faveur, une bataille à préparer, un niveau ou un métier à prendre. */
   function directes(h: HerosDInterlude): { nom: string | null; missions: Omit<MissionEnVue, 'tenue'>[] }[] {
@@ -288,10 +299,10 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     return (h.composition.find((c) => c.axe === 'activite')?.valeurs ?? []).map((v) => {
       const id = String(v.geste.args[2]);
       const impossible = impossibles.get(h.id)?.get(id);
-      return { id, nom: avecCout(v.libelle, v.cout), effet: effetEnJeu(s, id), issues: issuesDe(id, cat), refus: refusDeMission(v.refus, cat) ?? impossible ?? null, jeu: gesteDe(v.geste), ...(impossible || v.refus?.motif === 'bourseInsuffisante' ? { manque: true } : {}) };
+      return { id, nom: avecCout(v.libelle, v.cout), effet: effetEnJeu(s, id), issues: issuesDe(id, cat), refus: refusDeMission(v.refus, cat) ?? impossible ?? null, jeu: gesteDe(v.geste), ...(impossible || v.refus?.motif === 'bourseInsuffisante' || (v.refus?.motif === 'accesReserve' && estDeFaction(id, cat)) ? { manque: true } : {}) };
     });
   };
-  /** Une mission fermée ne se montre que si elle dit ce qui manque au joueur : l'argent, ou de quoi la compléter. */
+  /** Une mission fermée ne se montre que si elle dit ce qui manque au joueur : l'argent, de quoi la compléter, ou ce qu'attend celle de sa faction. */
   const seMontre = (m: Pick<MissionEnVue, 'refus'> & { manque?: boolean }): boolean => m.refus === null || !!m.manque;
 
   const jouerEnApercu = (jeu: Geste): string | null => refusDeMission(jouerLeJeu(apercu!, jeu, null).resultats.find((r) => r.refus)?.refus ?? null, catalogueDu(etat()));
@@ -306,9 +317,11 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
   /** Essaie une fois chaque mission ouverte au membre `id` : ce que nul choix ouvert ne complète se ferme avant qu'il ne la choisisse, et la sienne lui reste. */
   function eprouver(id: string): void {
     if (impossibles.has(id)) return;
+    const h = vue().heros.find((x) => x.id === id);
+    if (!h || h.restantes <= 0) return;
     const avant = ordres.get(id), fermees = new Map<string, string>();
     const cat = catalogueDu(etat());
-    for (const m of composees(participantDeLInterlude(apercu!.partie.etat(), id)!)) {
+    for (const m of composees(h)) {
       if (m.refus !== null || avant?.compose[0]?.args[2] === m.id || jouerEnApercu(m.jeu) !== null) continue;
       const { pratiquer, choix } = precisionsDuParticipant(apercu!.partie.etat(), id);
       if (!pratiquer?.refus || choixLibre(choix) || choix.some((c) => c.quantite)) continue;
@@ -384,12 +397,12 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     /** La semaine telle qu'elle se présente, et ce qui s'offre aux membres `ids`. */
     enVue(ids: readonly string[]): SemaineEnVue {
       relire();
-      for (const id of ids) if (vue().heros.some((h) => h.id === id && h.restantes > 0)) eprouver(id);
+      for (const id of ids) eprouver(id);
       const s = etat(), cat = catalogueDu(s), v = vue();
       const bande = new Map(bandeEnScene(s).map((m) => [m.id, m]));
       const membres = v.heros.map((h): MembreEnSemaine => {
         const porteur = porteurParId(s, h.id) ?? porteurParId(apercu!.partie.etat(), h.id)!;
-        const membre = bande.get(h.id) ?? { rang: undefined, id: h.id, nom: h.nom, vie: [porteur.wounds.current, porteur.wounds.max] as [number, number], etats: [], bete: activitesDeLaBete(porteur, cat) !== undefined, troupe: null, charge: chargeDuMembre(porteur, cat), px: porteur.xp ?? 0 };
+        const membre = bande.get(h.id) ?? { rang: undefined, nommable: false, id: h.id, nom: h.nom, vie: [porteur.wounds.current, porteur.wounds.max] as [number, number], etats: [], bete: activitesDeLaBete(porteur, cat) !== undefined, troupe: null, charge: chargeDuMembre(porteur, cat), px: porteur.xp ?? 0 };
         return { ...membre, mission: missionDe(h) };
       }).sort((a, b) => [...bande.keys()].indexOf(a.id) - [...bande.keys()].indexOf(b.id));
       const [meneurs, hommes] = enTeteEtSuite(membres);
@@ -398,10 +411,10 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       const tenues = new Set(membres.filter((m) => ids.includes(m.id)).map((m) => m.mission?.id));
       const tenir = (m: Omit<MissionEnVue, 'tenue'>): MissionEnVue => ({ id: m.id, nom: m.nom, effet: m.effet, issues: m.issues, refus: m.refus, jeu: m.jeu, tenue: tenues.size === 1 && (tenues.has(m.id) || tenues.has(cle(auNomDe(m.jeu, ids, '')))) });
       const communes = (liste: (h: HerosDInterlude) => Omit<MissionEnVue, 'tenue'>[]): MissionEnVue[] => (premier && premier.restantes > 0 ? liste(premier).filter(seMontre).map(tenir) : []);
-      /** L'Activité `id` ne s'offre pas partout ni à tous : la semaine la propose d'abord. */
-      const estDIci = (id: string): boolean => entreeDe('activities', id, cat)?.when !== undefined;
+      /** L'ordre des missions : celles de sa faction, celles qui ne s'offrent pas partout ni à tous, puis les autres. */
+      const rangDe = ({ id }: Pick<MissionEnVue, 'id'>): number => (estDeFaction(id, cat) ? 0 : entreeDe('activities', id, cat)?.when !== undefined ? 1 : 2);
       const toutes = communes(composees), autres = premier ? directes(premier) : [];
-      const enAvant = [...communes(() => autres.filter((f) => f.nom === null).flatMap((f) => f.missions)), ...toutes.filter((m) => m.effet !== null && !paie(m.id)).sort((a, b) => Number(estDIci(b.id)) - Number(estDIci(a.id)))];
+      const enAvant = [...communes(() => autres.filter((f) => f.nom === null).flatMap((f) => f.missions)), ...toutes.filter((m) => m.effet !== null && !paie(m.id)).sort((a, b) => rangDe(a) - rangDe(b))];
       const restent = apercu!.partie.etat(), restants = new Set(bandeEnScene(restent).map((m) => m.id));
       const groupe = groupeEnScene(s);
       const manque = membres.find((m) => m.mission?.manque);

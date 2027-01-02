@@ -2,25 +2,25 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { actorIn } from './monde/combatants';
-import { combatTestPenalty } from '../engine/conditions';
+import { combatTestPenalty } from '../engine/porteeDUnTest';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /**
  * Perturbant (LDB 85 l.260-262) — MIGRÉ en DONNÉES : l'aura (−20 aux Tests à BE mètres, « Toute personne »,
  * NON cumulable) vit dans `TraitData.aura` ; la transition du jeu la projette (`aurasDuCombat`, par géométrie) à chaque
  * écriture du combat dans `Combatant.passifsProjetes`, lu par `passiveMods` (kind `etat`) → `combatTestPenalty`. Aucun trait nommé.
  */
-const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'c', name: 'C', camp: 'ennemis',
+const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id: 'c', label: 'C', camp: 'ennemis',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], skills: [], talents: [], traits: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4,
   pos: { x: 5, y: 5 },
   ...over,
-})) as unknown as Combatant;
+});
 
 let banc: Banc;
 /** Écrit le combat : la transition du jeu y projette les auras. */

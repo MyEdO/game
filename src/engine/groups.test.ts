@@ -12,7 +12,7 @@ import {
   selonLOrdreDesGroupes,
 } from './groups';
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
-import { poserLEtat, retirerLEtat } from './conditions';
+import { poserLEtat, retirerLEtat } from './poseDesEtats';
 import { combattantDeTest, profilDeTest } from './combattantDeTest.testkit';
 import { schema as groupsSchema } from '../data/schemas/defs/creatures/groups';
 import { ciblePsy } from './psych/ciblage';

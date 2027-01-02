@@ -29,12 +29,13 @@ import { intentAllowedFor } from './netOwnership';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { footprintN } from './monde/footprint';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { avanceDuTrait } from './planDeNavire';
 import { seatOwns } from './sieges';
 import { stationsDOffice } from './stationABord';
 import type { WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const PATACHE = idDeFixture('vehicle', 'patache-de-fixture');
 const LOCOMOBILE = idDeFixture('vehicle', 'locomobile-de-fixture');

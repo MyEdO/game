@@ -10,13 +10,13 @@ import { traitsPortes } from './talentsPossedes';
 import { isMindless, traitCapability } from './traits/dispatch';
 import type { Combatant } from './types';
 import type { OpDe } from './ops/application';
-import { COND } from './conditions';
 import { sansVoix, sonParvient } from './voix';
+import { COND } from './etatsNommes';
 
 /** `orateur` se fait-il comprendre de `cible` : il a un langage, sa voix, et elle parvient. LDB 85 l.59 ; ZI 49 l.43 ;
  *  VDM 51 l.63-65 */
 export const seFaitEntendre = (orateur: Combatant, cible: Combatant, cat: Catalogue): boolean =>
-  !traitCapability(traitsPortes(orateur, cat), 'bestial', cat) && sansVoix(orateur, cat) === null && sonParvient(orateur, cible);
+  !traitCapability({ traits: traitsPortes(orateur, cat) }, 'bestial', cat) && sansVoix(orateur, cat) === null && sonParvient(orateur, cible);
 
 /** `cible`, adversaire d'`orateur`, est-elle sensible à son Charme en combat ? Prédicat UNIQUE de l'action et de la défense.
  *  LDB 09 l.91, l.103, l.217 ; LDB 21 l.33, l.39 ; LDB 85 l.59, l.142 ; ZI 49 l.43 ; VDM 51 l.63-65 */
@@ -25,7 +25,7 @@ export function sensibleAuCharme(orateur: Combatant, cible: Combatant, cat: Cata
     && effectivelyHostile(orateur, cible) && peutTenter(cible, CALME, cat)
     && seFaitEntendre(orateur, cible, cat)
     && !groupMatch('insensibles-au-charme', groupesDe(cible, cat), cat)
-    && !isMindless(traitsPortes(cible, cat), cat) && !isFrenzied(cible)
+    && !isMindless({ traits: traitsPortes(cible, cat) }, cat) && !isFrenzied(cible)
     && !testSocialInterdit(orateur, sourceCombattant(cible), cat) && !testSocialInterdit(cible, sourceCombattant(orateur), cat)
     && !ciblesDePulsion(cible, [orateur], cat).length;
 }

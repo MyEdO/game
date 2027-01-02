@@ -3,7 +3,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testValue, type TestDesigne } from '../engine/skills';
 import type { JetDeTest } from '../engine/tests';
-import { attackTestOf } from '../engine/combat';
+import { attackTestOf } from '../engine/modeDeCombat';
 import { itemCapability } from '../engine/capabilities';
 import { weaponFromItem } from '../engine/items/lots';
 import { estJete } from '../engine/tests';
@@ -40,7 +40,7 @@ export function bilanDuRound(porte: PorteAEnfoncer, rangees: readonly BatchParti
   const degats = rangees.reduce((somme, { id, result }) => {
     if (!estJete(result)) return somme;
     const actor = porteur(id);
-    return somme + degatsDEnfoncement(actor, armeDEnfoncement(actor, porte, cat), result.sl, porte.doorBE, porte.doorB, cat);
+    return somme + degatsDEnfoncement(actor, armeDEnfoncement(actor, porte, cat), result.sl, porte.BE, porte.B, cat);
   }, 0);
-  return { degats, reste: Math.max(0, porte.doorB - degats) };
+  return { degats, reste: Math.max(0, porte.B - degats) };
 }

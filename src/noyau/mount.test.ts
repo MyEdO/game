@@ -1,15 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { canMount, mountUp, dismount, isRider, isMount, mountOf, riderOf } from './mount';
 import { occupiesTile, footprintN } from './monde/footprint';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Scene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
+import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 const mk = (id: string, x: number, y: number, size?: SizeCategory): Combatant =>
-  ({ id, name: id, pos: { x, y }, size, wounds: { current: 10, max: 10 }, conditions: [] }) as unknown as Combatant;
+  combattantDeTest({ id, label: id, pos: { x, y }, size, wounds: blessuresDeBase(10), conditions: [] });
 const battle = (cs: Combatant[]): BattleState => ({ combatants: cs }) as unknown as BattleState;
 const flatScene = (w: number, h: number): Scene =>
   ({ id: 's', name: 's', dimensions: { w, h }, ambiance: 'jour', layers: [{ z: 0, tiles: new Array(w * h).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;

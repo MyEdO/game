@@ -1,10 +1,9 @@
 /** Les petits prodiges des sorciers : ce qui les ouvre, leur prix, un seul par Round, et l'effet de chacun. ADE3 79 l.7-15 ; ADE3 80 à 87 ; MyEdO/game#5966 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
-import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
-import { hasCondition, peutPrendrePourCible, poserLEtat, stacks, testStatePenalty } from '../engine/conditions';
+import { hasCondition, peutPrendrePourCible } from '../engine/conditions';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { detourneDe } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -18,7 +17,7 @@ import { sequellesAgissantes, sourceSuspended } from '../engine/suspension';
 import { traitsPortes } from '../engine/talentsPossedes';
 import type { Combatant, Weapon } from '../engine/types';
 import { woundsFromHit } from '../engine/woundsCalc';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
 import { draineCascade, draineEtapes } from './cascade.testkit';
@@ -28,6 +27,12 @@ import { heroFaceAUnEnnemi, MELEE, reluDans } from './combatDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { terrainsFermesA } from './monde/passages';
 import { gestesAuGreDe } from './visee';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { stacks } from '../engine/pionsDEtat';
+import { testStatePenalty } from '../engine/porteeDUnTest';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { naitreLaTouche } from '../engine/modeDeCombat';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 let H: Combatant;
@@ -55,7 +60,7 @@ const offerts = () => gestesAuGreDe(g(), relu(H), cat()).filter((x) => x.ref.cat
 const refus = (id: string, cible?: string) => refusDeJouerLeGesteOffert(g(), relu(H), `petitsProdiges/${id}`, cible)?.motif ?? null;
 const revelees = () => [...g().journal, ...g().battle!.log.map((e) => e.entree)].flatMap((e) => (e.sorte === 'revelation' ? [e.revele.quoi] : []));
 const jouer = (id: string, cible?: string) => { g().jouerLeGesteOffert(H.id, `petitsProdiges/${id}`, cible); draineCascade(g); };
-const TOUCHE: AttackResult = { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST };
+const TOUCHE = naitreLaTouche({ attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
 /** H touche E de `arme` ; le choix ouvert se répond par `option`. */
 const frapper = (arme: Partial<Weapon>, option?: string) => {
   const avant = relu(E).wounds.current;
@@ -88,7 +93,7 @@ describe('payer un petit prodige', () => {
     expect(offerts()).toEqual(['visage-sauvage', 'cuir-epais']);
     jouer('visage-sauvage');
     expect([relu(H).focus?.dr, g().battle!.acted, refus('visage-sauvage')]).toEqual([4, false, 'prodigeDuRoundJoue']);
-    H = relu(H); H.items = [{ ...itemFromTrappingById('plastron-de-cuir', idsDeTest)!, equipped: true }]; recomputeLoadout(H);
+    H = relu(H); poserLInventaire(H, [{ ...itemFromTrappingById('plastron-de-cuir', idsDeTest)!, equipped: true }]); recomputeLoadout(H);
     expect(refus('cuir-epais')).toBe('prodigeDuRoundJoue');
   });
 
@@ -145,7 +150,7 @@ describe('les petits prodiges du Tour', () => {
   it('le cuir et le métal : +1 PA là où le sorcier en porte', () => {
     for (const [domaine, id, piece, autre] of [['bete', 'cuir-epais', 'plastron-de-cuir', 'cotte-de-mailles'], ['metal', 'renfort', 'cotte-de-mailles', 'plastron-de-cuir']]) {
       sorcier(domaine);
-      const porter = (ref: string) => { relu(H).items = [{ ...itemFromTrappingById(ref, idsDeTest)!, equipped: true }]; recomputeLoadout(relu(H)); };
+      const porter = (ref: string) => { poserLInventaire(relu(H), [{ ...itemFromTrappingById(ref, idsDeTest)!, equipped: true }]); recomputeLoadout(relu(H)); };
       porter(piece);
       jouer(id);
       const apAt = relu(H).activeEffects?.find((e) => e.source?.id === id)?.apAt;
@@ -245,7 +250,7 @@ describe('les petits prodiges qui lisent le combat', () => {
     sorcier('metal');
     const epee = { ...itemFromTrappingById('epee', idsDeTest)!, equipped: true };
     Object.assign(relu(H), { items: [epee], loadouts: [{ id: 'main', main: epee.uid }], activeLoadoutId: 'main' }); recomputeLoadout(relu(H));
-    relu(E).items = [{ ...itemFromTrappingById('cotte-de-mailles', idsDeTest)!, equipped: true }]; recomputeLoadout(relu(E));
+    poserLInventaire(relu(E), [{ ...itemFromTrappingById('cotte-de-mailles', idsDeTest)!, equipped: true }]); recomputeLoadout(relu(E));
     const coup = () => woundsFromHit(relu(H).weapons[0], relu(E), 'corps', 20, 0, 1, relu(H), cat());
     const avant = coup();
     jouer('lame-de-vif-argent');

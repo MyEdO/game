@@ -2,7 +2,7 @@
  * Inférence de formulaire DEPUIS la donnée (pas de schéma par dataset → un nouveau dataset s'édite
  * tout seul). Métadonnées de RENDU uniquement : décrit comment afficher un champ, sans introduire de
  * structure intermédiaire — on édite les vrais objets de `src/data`. Le Compendium (`formulaireDeLAtelier`) et
- * l'éditeur de carte (`formulaireDe`, `noyau/sceneEditLecture.ts`) y lisent aussi les variantes d'une
+ * l'éditeur de carte (`formulaireDe`, `noyau/porteursDuProjet.ts`) y lisent aussi les variantes d'une
  * union (`unionDuNoeud`) et l'élément d'une liste (`elementDuNoeud`).
  */
 import type { z } from 'zod';
@@ -10,8 +10,8 @@ import { LIBELLES_ENVELOPPE, type CleEnveloppe } from '../../data/schemas/gramma
 import { derouleEnum, libellesDesCles, metaDesChamps, nomDeNoeud, valeursSous, type MetaChamp } from '../../data/schemas/grammaire/meta';
 import { declarationDEnfants, defDe, enfantsDe, ouverts, pasDeDonnee, valeursAdmises, type DeclarationDEnfants } from '../../data/schemas/grammaire/descente';
 import { collectionDe } from '../../data/schemas/grammaire/collection-cle';
+import { aLaFormeDe } from '../../data/schemas/grammaire/formes';
 import {
-  aLaFormeDe,
   declarationDeFeuilleDeSpec,
   declarationDeFeuilleDId,
   declarationDeRefASpecialisation,
@@ -55,7 +55,7 @@ export interface FieldDesc {
   fige?: boolean;
   /** Bornes d'un champ `number` lues sur son nœud (`bornesDuNoeud`). */
   bornes?: BornesDuNombre;
-  /** Le CONTEXTE du porteur du formulaire où vit ce champ (`formulaireDe`, `noyau/sceneEditLecture.ts`) : ce qu'il offre
+  /** Le CONTEXTE du porteur du formulaire où vit ce champ (`formulaireDe`, `noyau/porteursDuProjet.ts`) : ce qu'il offre
    *  sous lui, et ses choix ; d'un record, les clés qu'il offre (`champsDuRecord`). */
   contexte?: ContexteDuChamp;
 }
@@ -89,7 +89,7 @@ export interface ValeurDuChoix { valeur: string | number | boolean; libelle: str
 
 function kindOf(key: string, v: unknown): FieldKind {
   // `source` = composite {book,page} SEULEMENT quand la donnée l'est réellement — un `source` MAISON
-  // (littéral string, ex. `axes.json` #409, aucune page RAW à citer) retombe sur l'inférence générique
+  // (littéral string, aucune page RAW à citer) retombe sur l'inférence générique
   // (chaîne courte) plutôt que le widget livre/page (qui écraserait la valeur par un objet au 1er edit).
   if (key === 'source' && v != null && typeof v === 'object') return 'source';
   if (key === 'desc') return 'textarea';
@@ -571,19 +571,13 @@ export function videDuNoeud(noeud: unknown): null | undefined {
   return absence ? absence.vide : null;
 }
 
-/** Le NŒUD du champ admet-il l'absence ? `undefined` quand l'appelant ne tient pas de nœud. */
-export function admetLAbsence(noeud: unknown): boolean | undefined {
-  const absence = absenceDuNoeud(noeud);
-  return absence === undefined ? undefined : absence !== false;
-}
-
 /** Les Tests fixes que déclare la fermeture de chaque nœud (`ouverts`, `declarationDeTestFixe`). */
 const testsFixesSous = memoParIdentite((noeud: object) => ouverts([noeud]).flatMap((n) => declarationDeTestFixe(n) ?? []));
 
 /** Le champ au bout du chemin de longueur `longueur`, dont `noeudsDuPrefixe(j)` sont les nœuds du préfixe de longueur
  *  `j` (`longueur` : ceux du champ), est-il EXIGÉ par le porteur de son Test : le grand-parent déclare un Test fixe
  *  (`declarationDeTestFixe`), le parent ouvre ce Test, et le champ est l'un de ceux qu'il exige, chacun lu à son nœud
- *  (`ouverts`) ? Son absence n'est alors pas admise, quoi qu'en dise son nœud (`admetLAbsence`). */
+ *  (`ouverts`) ? Son absence n'est alors pas admise, quoi qu'en dise son nœud (`absenceDuNoeud`). */
 export function exigeParSonPorteur(noeudsDuPrefixe: (j: number) => readonly unknown[], longueur: number): boolean {
   if (longueur < 2) return false;
   const fixes = noeudsDuPrefixe(longueur - 2).flatMap((n) => (n !== null && typeof n === 'object' ? testsFixesSous(n) : []));
@@ -658,9 +652,8 @@ export function inferFields(entries: Record<string, unknown>[], regime: RegimeDe
     // Un TABLEAU se classe sur l'UNION de ses éléments à travers TOUTES les entrées : `every` est VRAI
     // à vide, donc un premier échantillon `[]` (fréquent en tête de dataset) ne prouve RIEN sur la forme
     // des éléments — et une liste d'OBJETS ne peut jamais tomber en `stringList`/`numberList` (#1548).
-    // DEUX cliquets : `editfields-union-elements.test.ts` tient l'ALGORITHME (union vs premier
-    // échantillon) sur des entrées forgées ; `editfields-listes-objets.test.ts` confronte le kind
-    // inféré à la forme de la DONNÉE réelle de toutes les catégories éditables, en profondeur.
+    // `editfields-union-elements.test.ts` tient l'ALGORITHME (union vs premier
+    // échantillon) sur des entrées forgées.
     const elements: unknown[] = [];
     let tableaux = 0;
     let scalaires = 0;

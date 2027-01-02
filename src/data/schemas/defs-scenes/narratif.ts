@@ -17,7 +17,8 @@ import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, identiteSchema, ou
 import { couvreSchema, entreeDeFicheSchema } from './communs';
 import { listeCle } from '../grammaire/collection-cle';
 import { refuserLesAmbitionsFautives } from '../grammaire/ambition';
-import { affinerAvecCatalogues, ref, type LecturesDuRaffinement } from '../grammaire/ref';
+import { ref } from '../grammaire/ref';
+import { affinerAvecCatalogues, type LecturesDuRaffinement } from '../grammaire/raffinement';
 import { champAdapteDe, proseNommee, META_ADAPTE_DE } from '../grammaire/prose';
 import { entreePartielle as creatureEntreePartielle } from '../defs/creatures/creatures';
 import { entreeEmbarquee as trappingEntree } from '../defs/objets/trappings';
@@ -75,7 +76,6 @@ export const affaireSchema = nommerChamps(z.strictObject({
   titre: z.string(),
   desc: z.string().optional(),
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de l’affaire réservée à l’atelier"} } });
-
 
 /** La créature globale que surcharge un preset : `ref('creature')`, sortie élargie (patron `couvertureSchema`,
  *  `./scene.ts`) : `PresetPnj` est lu par l'éditeur du narratif et par l'authoring TS des scénarios. */
@@ -261,7 +261,6 @@ nommerNoeud(clotureSchema, { element: 'fin' });
 export type IndiceStade = z.infer<typeof indiceStadeSchema>;
 export type DocumentNarratif = z.infer<typeof documentNarratifSchema>;
 export type Indice = z.infer<typeof indiceSchema>;
-export type Affaire = z.infer<typeof affaireSchema>;
 export type PresetPnj = z.infer<typeof presetPnjSchema>;
 export type EtatNarratif = z.infer<typeof etatNarratifSchema>;
 export type Ambition = z.infer<typeof ambitionSchema>;

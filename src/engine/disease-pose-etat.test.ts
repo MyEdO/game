@@ -15,7 +15,7 @@ const ldb = { book: 'livre-de-base', page: 169 };
 const msrc = { book: 'mort-sur-le-reik-compagnon', page: 93 };
 const inconscient = { id: idDeFixtureSousCatalogue('etat', 'inconscient', undefined, VIDE) };
 const sonne = { id: idDeFixtureSousCatalogue('etat', 'sonne', undefined, VIDE) };
-const vers = idDeFixtureSousCatalogue('symptome', 'vers-du-reik', undefined, VIDE);
+const vers = idDeFixtureSousCatalogue('symptome', 'ver-localise-de-test', undefined, VIDE);
 
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX.filter(({ id }) => id === 'combat-aa-avantage-groupe'),
@@ -32,7 +32,7 @@ const cat = catalogueDeTest({
     ] } },
   ],
   'maladies.json': [{
-    type: 'maladies', id: 'vers-du-reik', label: 'Vers du Reik', source: msrc, contractDifficulty: 'intermediaire',
+    type: 'maladies', id: 'ver-localise-de-test', label: 'Vers du Reik', source: msrc, contractDifficulty: 'intermediaire',
     incubation: { dice: { n: 1, sides: 10, plus: 85 }, unite: 'days' },
     duration: { dice: { n: 0, sides: 1, plus: 7 }, unite: 'days' },
     symptoms: [{ symptom: vers }],
@@ -49,7 +49,7 @@ describe('le cycle de maladie pose ses États par la source unique (LDB 16)', ()
   });
 
   it('l’éclatement du Vers du Reik fait perdre TOUT l’Avantage avec l’État Sonné (l.7)', () => {
-    const c = combattantDeTest({ advantage: elanFixe(3), diseases: [maladieAuxDes('vers-du-reik', desEnSuite([]), { incubation: 'instant' }, cat)!] });
+    const c = combattantDeTest({ advantage: elanFixe(3), diseases: [maladieAuxDes('ver-localise-de-test', desEnSuite([]), { incubation: 'instant' }, cat)!] });
     for (let d = 0; d < 6; d++) tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), ignore, undefined, cat);
     expect(c.advantage, 'l’Avantage a été perdu avant l’État').toBe(3);
     tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), ignore, undefined, cat);

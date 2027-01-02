@@ -1,3 +1,4 @@
+import { aggregateBatchRolls } from './agregatDeBande';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -5,7 +6,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { bonus } from '../engine/characteristics';
 import { startCascade } from './cascade';
-import { aggregateBatchRolls } from './agregatDeBande';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { estVerbeDeFenetre, FLOW_VERBS } from './flowVerbs';
 import { VERBES_D_INTERACTION } from './combatAuto';
@@ -16,6 +16,10 @@ import { EMPTY_FLOW, type Flow } from '../engine/flowCore';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -80,16 +84,16 @@ describe('CHARGE UTILE par rangée (`meta`) — l’applier lit la donnée DE LA
     startCascade(banc.getState, banc.setState, {
       title: fixtureText('Bande'), purpose: 'test',
       steps: [band('bande-meta', [
-        row(h1.id, { meta: { psychKind: 'peur', prevDR: 2 } }),
-        row(h2.id, { meta: { psychKind: 'peur', prevDR: 0 } }),
+        row(h1.id, { meta: { itemUid: 'cape', rang: 2 } }),
+        row(h2.id, { meta: { itemUid: 'cape', rang: 0 } }),
       ])],
     });
     banc.getState().jetLancer('cascadeEnBande', h1.id);
     banc.getState().jetLancer('cascadeEnBande', h2.id);
     banc.getState().jetValider('cascade');
     expect(vues[0].meta).toEqual([
-      { id: 'h1', psychKind: 'peur', prevDR: 2 },
-      { id: 'h2', psychKind: 'peur', prevDR: 0 },
+      { id: 'h1', itemUid: 'cape', rang: 2 },
+      { id: 'h2', itemUid: 'cape', rang: 0 },
     ]);
   });
 });
@@ -186,7 +190,7 @@ describe('bande d’un Test tagué MENACE — la construction n’est plus refus
  * prochain Round, et gagne l'État *Sonné*. » — TOUT Test. Les bandes préexistantes (voyage) étaient donc
  * en DETTE depuis leur naissance ; la réparation au socle les guérit du même geste.
  */
-const COLIQUE = { id: 'colique', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
+const COLIQUE = { id: 'colique-de-test', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
 
 /** Pose des jets DÉTERMINISTES sur les rangées de l'étape courante, puis valide (aucun RNG en jeu). */
 function commitRows(results: BatchParticipant['result'][]): void {
@@ -204,7 +208,7 @@ const WIN = (target: number) => ({ roll: 1, target, sl: drFixe(2), success: verd
 const EXTENUE: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } };
 
 describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la Psychologie', () => {
-  it('bande d’un Test que chacun fait (`testDeChacun`, EDOC 052 l.39/80) : la rangée ratée déclenche les Crampes de SON porteur', () => {
+  it('bande d’un Test que chacun fait (`testDeChacun`, EDOC 052 l.37/78) : la rangée ratée déclenche les Crampes de SON porteur', () => {
     const h1 = bandHero('h1', { diseases: [{ ...COLIQUE }] });
     const h2 = bandHero('h2', { diseases: [{ ...COLIQUE }] });
     banc.setState({ party: [h1, h2] });

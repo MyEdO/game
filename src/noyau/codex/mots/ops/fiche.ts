@@ -40,7 +40,6 @@ export const MOTS_DE_LA_FICHE = {
   identiteDEmprunt: (o) => (o.statut ? t('codex.op.identiteDEmprunt', { statut: libelleDuStatut(o.statut) }) : t('codex.op.identiteDEmprunt.auChoix')) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
   chanceInterdite: (o) => t('codex.op.chanceInterdite') + (o.characteristic ? t('codex.op.chanceInterdite.auxTests', { car: deElide(CHAR_LABELS[o.characteristic]) }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
   competenceDeBase: (o, cat) => t(o.contreLePorteur ? 'codex.op.competenceDeBase.contreLePorteur' : 'codex.op.competenceDeBase', { competence: refLabel('skills', o.skill, undefined, cat) }) + (o.contexte ? t('codex.op.competenceDeBase.usage', { contexte: libelleDeValeur(contexteDeTestSchema, o.contexte) }) : '') + (o.desSortsAppris ? t('codex.op.competenceDeBase.sorts') : '') + (o.augmentations ? t('codex.op.competenceDeBase.bonus', { n: o.augmentations }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
-  rabaisDIntermede: () => t('codex.op.rabaisDIntermede'),
   perdreUnAcquis: (o, cat) => {
     const designe = acquisDesigne(o);
     return designe ? t(designe.sorte === 'talent' ? 'codex.op.perdreUnAcquis.talent' : o.aNu ? 'codex.op.perdreUnAcquis.nue' : 'codex.op.perdreUnAcquis.competence', { nom: libelleDAcquis(designe, cat) })

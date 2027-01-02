@@ -92,6 +92,12 @@ test('parseFiche : occurrence NON en début de ligne → anomalie, PAS un champ'
   assert.equal(anomalies[0].row, 3)
 })
 
+test('parseFiche : la réf d’une correspondance (proposition qui renvoie au topic d’une autre fiche) ne crédite pas le topic (#5355)', () => {
+  const doc = '## Sujet\n\nRègle (LDB 13 l.10). Entrées voisines : [Revenus](activites.md#revenus), dont le revenu (LDB 23 l.189) ; un ajout (LDB 14 l.30).\n\n**Implémente :** x\n'
+  const { fields } = parseFiche('a.md', doc)
+  assert.deepEqual(fields[0].refs.map(({ ch, lo }) => [ch, lo]), [[13, 10], [14, 30]])
+})
+
 test('parseFiche : blockquote citant **Implémente** (bannière d\'en-tête) → jamais une anomalie', () => {
   const doc = '> ⚠️ Les champs **Implémente** sont GÉNÉRÉS — ne pas éditer.\n> entre règles ; **Implémente** pointe le module.\n\n## Sujet\n\n**Implémente :** x\n'
   const { fields, anomalies } = parseFiche('a.md', doc)

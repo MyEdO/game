@@ -15,19 +15,13 @@ import type { DiceSpec } from './dice';
 import { bonusDe } from './characteristics';
 import { bonusContreLesDegats } from './mitigation';
 import { hasActiveFlag } from './activeFlags';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, traitsAgissants } from './suspension';
 import { itemCapability } from './capabilities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import {
-  isOutOfAction,
-  reconcilierLesBlessures,
-  removeActiveEffects,
-  effetActif,
-  syncDerivedConditions,
-  perteSansCritique,
-} from './conditions';
+import { isOutOfAction } from './poseDesEtats';
+import { reconcilierLesBlessures, removeActiveEffects, effetActif, syncDerivedConditions, perteSansCritique } from './conditions';
 import { suspendSource } from './suspension';
 import { qualitesQuiServent } from './pieceDArmure';
 import { valeurSansTirage } from './formule';
@@ -48,11 +42,10 @@ import { passiveMods, porteLOp } from './trauma';
 import { contexteDeNaissanceDObjet } from './items/naissance';
 import { deLaNatureVisee, isRation, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items/inventaire';
 import { itemFromGive } from './items/don';
-import { recevoirLObjet } from './items/reception';
+import { recevoirLesObjets } from './items/reception';
 import type { FabriqueDId } from './fabriqueDId';
-import { entreeDeFait, faitDeMartyr, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
+import { entreeDeFait, faitDeMartyr, faitDePrivation, type Applique } from './faits';
 
-export { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
 
 /** Ids du Test que le RAW nomme pour la Faim comme pour la Soif : `LDB 18 l.336/338/340`. Les DIRE
  *  au lieu de ne transmettre qu'un nombre laisse le monteur de ligne décomposer `resVal` en Niveau
@@ -90,7 +83,7 @@ export interface ThirstState {
 
 /** Les facteurs de consommation des Traits de `c` se multiplient. ADE II 12 l.106 */
 export function traitConsumptionFactor(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return [...new Set((c.traits ?? []).map((t) => t.id))].reduce((f, id) => f * (entreeDe('traits', id, cat)?.capabilities?.consumptionFactor ?? 1), 1);
+  return [...new Set(traitsAgissants(c).map((t) => t.id))].reduce((f, id) => f * (entreeDe('traits', id, cat)?.capabilities?.consumptionFactor ?? 1), 1);
 }
 
 /** Le facteur de consommation de chaque Qualité des objets de `c` qui en porte un, chacune comptée une fois.
@@ -129,14 +122,16 @@ export function rationCount(c: Combatant, cat: Catalogue = catalogueDuProcessus(
  *  sous `source`, ce qui les donne. Mute les sacs. LDB 09 l.552, l.556-558 */
 export function donnerLesRations(membres: readonly Combatant[], n: number, idNeuf: FabriqueDId, cat: Catalogue, source: SourceDuFait): Applique {
   const recues = new Map<Combatant, ItemInstance[]>();
+  const portees = (m: Combatant): number => rationCount(m, cat) + (recues.get(m) ?? []).reduce((u, r) => u + unitesDeLObjet(r), 0);
   for (let i = 0; i < n && membres.length; i++) {
-    const h = membres.reduce((moins, m) => (rationCount(m, cat) < rationCount(moins, cat) ? m : moins));
+    const h = membres.reduce((moins, m) => (portees(m) < portees(moins) ? m : moins));
     const ration = itemFromGive({ trappingId: 'ration' }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h, cat), cat);
     ration.sauvage = true;
-    recevoirLObjet(h, ration, cat);
     recues.set(h, [...(recues.get(h) ?? []), ration]);
   }
-  return [...recues].map(([h, rations]) => entreeDeFait(h, faitDePossession(h, objetPossede(rations[0], cat), rations.reduce((u, r) => u + unitesDeLObjet(r), 0)), source));
+  const a: Applique = [];
+  for (const [h, rations] of recues) recevoirLesObjets(h, rations, a, source, cat);
+  return a;
 }
 
 /** Sans provisions depuis ≥ 1 jour → pas de récupération naturelle (PB/Exténué), LDB 18 l.336. */
@@ -216,6 +211,7 @@ export function nourrisParLesSiens(membres: readonly Combatant[], bouches: reado
   return nourris;
 }
 
+/** Ce qu'un jour de nourriture fait à un personnage. */
 export interface FoodUpkeepResult {
   /** A mangé aujourd'hui (ration consommée, ou jour « gratuit » de Brouet). */
   ate: boolean;
@@ -227,6 +223,7 @@ export interface FoodUpkeepResult {
   vivres: Applique;
 }
 
+/** Un besoin quotidien qu'une privation touche. */
 export type Besoin = 'faim' | 'soif';
 
 /** L'état de privation que `c` porte pour `besoin`. */
@@ -501,6 +498,7 @@ export function dailyFoodUpkeep(
   return res;
 }
 
+/** Ce qu'un jour d'eau fait à un personnage. */
 export interface WaterUpkeepResult {
   /** A bu aujourd'hui (accès à l'eau). */
   drank: boolean;

@@ -6,7 +6,7 @@ import type { RefTypee } from '../ref';
 import { enumNomme } from './enums';
 
 /**
- * Forme déclarée d'un texte d'enjeu (`StakeForm`, `src/engine/types.ts`) — porte unique des defs
+ * Forme déclarée d'un texte d'enjeu (`STAKE_FORMS`, `src/engine/types.ts`) — porte unique des defs
  * qui portent un enjeu (`stakes`, `activities`, `psychology`, `maneuvers`, `etats`). L'OPTIONALITÉ reste
  * au site : elle se décide par def, pas ici.
  */

@@ -15,7 +15,7 @@ import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { seedBattleRng } from './battleRng';
 import { setRule, resetRule } from '../engine/policy';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import type { DocumentDeNaufrage } from './shipwreck';
@@ -35,6 +35,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
@@ -43,7 +44,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
  * NAUFRAGE (#244, cascade #269) — séquence de survie unique branchée aux deux sites de coulée (avarie de
  * voyage, combat naval). Chaque héros conscient à bord tente un Test de Natation (LDB 09 l.370) — une
  * ÉTAPE de cascade INFLUENÇABLE (Chance/Pacte/Résilience) par héros piloté par un humain (défaut des tests :
- * `combat-cadence` = 'manuel', héros non `aiControlled` → `humanControlled` vrai) ; un groupe SANS pilote
+ * `combat-cadence` = 'manuel', héros non `aiControlled` → `pilotedByHuman` vrai) ; un groupe SANS pilote
  * humain se résout inline. Les rescapés s'échouent, les noyés meurent (LDB 18 l.342), le navire + la
  * cargaison sombrent (`vessel` → null, IMMÉDIAT). Tous noyés → défaite.
  */
@@ -323,7 +324,7 @@ describe('beginShipwreck — repli IA/rafale (aucun pilote humain à bord) : inl
 
   it('cadence auto (rafale) → résolution inline, aucune modale de cascade', () => {
     setRule('mer-naufrage-natation', 'intermediaire');
-    setCadence('auto'); // héros non remontés en modale (cf. noyau/netOwnership.humanControlled)
+    setCadence('auto'); // héros non remontés en modale (cf. noyau/netOwnership.pilotedByHuman)
     set({ party: [swim(get().party[0], 200)] } as never);
 
     beginShipwreck(get, set);
@@ -342,7 +343,7 @@ describe('voyage — une coque à 0 Blessure navigue (MDG 70 l.5, l.23)', () => 
     setRule('mer-naufrage-natation', 'intermediaire');
     set({ party: get().party.map((h) => swim(h, 200)) } as never);
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
-    plan.vehicle!.wounds.current = 0;
+    poserLesBlessures(plan.vehicle!, { ...plan.vehicle!.wounds, current: 0 });
     set({ travelPlan: plan });
     runSeaDay(get, set);
     expect(get().vessel).not.toBeNull();
@@ -445,7 +446,7 @@ describe('détection en combat — coque de campagne coulée → naufrage (pas d
     lierLaCoqueDeCampagne(hull, get().vessel!);
     hull.id = 'hull-campagne'; hull.camp = 'ennemis';
     hull.crewIds = heroes.map((h) => h.id);
-    hull.wounds = { ...hull.wounds, current: 0 };
+    poserLesBlessures(hull, { ...hull.wounds, current: 0 });
     if (coulee) poserLEtat(hull, 'naufrage', 1, catalogueDuProcessus(), { auteur: null }); // MDG 70 l.23
     return hull;
   };

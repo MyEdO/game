@@ -145,7 +145,9 @@
       },
       {
        "id": "savoir",
-       "spec": "region",
+       "choix": {
+        "groupe": "region"
+       },
        "value": 80
       },
       {
@@ -162,7 +164,7 @@
       },
       {
        "id": "savoir-vivre",
-       "spec": "guilde"
+       "spec": "guildes"
       },
       {
        "id": "savoir-vivre",
@@ -1972,7 +1974,7 @@
           "test": {
            "skill": {
             "id": "savoir",
-            "spec": "region"
+            "spec": "ubersreik"
            },
            "difficulty": "accessible",
            "stake": {
@@ -1980,6 +1982,13 @@
            },
            "chacun": "unSuffit",
            "ou": [
+            {
+             "skill": {
+              "id": "savoir",
+              "spec": "reikland"
+             },
+             "difficulty": "accessible"
+            },
             {
              "skill": {
               "id": "savoir",
@@ -51472,7 +51481,14 @@
             {
              "skill": {
               "id": "savoir",
-              "spec": "region"
+              "spec": "ubersreik"
+             },
+             "difficulty": "intermediaire"
+            },
+            {
+             "skill": {
+              "id": "savoir",
+              "spec": "reikland"
              },
              "difficulty": "intermediaire"
             }

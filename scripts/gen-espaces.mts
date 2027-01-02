@@ -423,12 +423,12 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     `} as const satisfies Readonly<Record<string, DatasetDeCategorie>>;\n\n` +
     `/** Une catégorie Codex dont la collection est une liste d'entrées { id, label }. */\n` +
     `export type CategorieADataset = keyof typeof DATASETS_DES_CATEGORIES;\n\n` +
-    `/** DATASET de chaque catégorie Codex dont la collection est une liste d'entrées { id, label } : sa clé (index\n` +
-    ` *  vivant, \`indexParId\`), son fichier (\`RACINES_VIVANTES\`) et le chemin de sa collection dans sa racine\n` +
+    `/** DATASET de chaque catégorie Codex dont la collection est une liste d'entrées { id, label } : sa clé, son\n` +
+    ` *  fichier (\`RACINES_VIVANTES\`) et le chemin de sa collection dans sa racine\n` +
     ` *  (\`suivreLeChemin\`) — la porte \`entreeDeCategorie\` (\`src/data/index.ts\`). */\n` +
     `export const DATASET_DE_LA_CATEGORIE: Readonly<Record<string, DatasetDeCategorie>> = DATASETS_DES_CATEGORIES;\n\n` +
     `/** DATASET DE CHAQUE ESPACE dont la collection est celle d'une clé de dataset (\`cleNichee\` de son fichier et\n` +
-    ` *  de sa suite \`DATASET_SUITE_DERIVE\`) : sa clé (index vivant, \`indexParId\`) et le chemin de sa collection\n` +
+    ` *  de sa suite \`DATASET_SUITE_DERIVE\`) : sa clé et le chemin de sa collection\n` +
     ` *  dans la racine — lus par le libellé d'une source de spécialisations (\`SPEC_SOURCES\`) et par l'espace\n` +
     ` *  d'un type (\`datasetDeLEspaceDuType\`, \`src/data/schemas/catalogue/choix.ts\`). */\n` +
     `export const DATASET_DE_L_ESPACE: Readonly<Record<string, DatasetDeCategorie>> = {\n` +

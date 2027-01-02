@@ -1,8 +1,9 @@
 /** LES EFFETS DÉCLENCHÉS D'UNE SOURCE : tagués de l'entité qui les porte, paramétrés par son instance. */
-import { avecLArgument, type ArgumentDInstance, type TriggeredEffect } from '../engine/flowCore';
+import { type TriggeredEffect } from '../engine/flowCore';
 import { sourceDuCodex, type EffectSource } from '../engine/types';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { difficulteDeLArg } from '../engine/tests';
+import { avecLArgument, type ArgumentDInstance } from '../engine/marcheDuFlux';
 
 /** TAGUE des effets authorés de l'ENTITÉ dont ils sont tirés — « les GameOps sont rattachés à quelque
  *  chose » (arbitrage user 2026-07-18). Cette identité voyage jusqu'à l'`OpsCtx` du dispatch, où

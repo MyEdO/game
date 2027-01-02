@@ -455,6 +455,20 @@ La rumeur, que l'on entend principalement dans les campagnes, prétendant que le
 
 Les Mendiants, pour la plupart orphelins, échouent dans les rues après avoir effectué de nombreux allers-retours dans des Maisons de Miséricorde une bonne partie de leur vie. Une fois qu'ils ont appris les rudiments du quémandage et qu'ils savent à peu près faire la manche, les Mendiants améliorent leurs techniques à l'aide de déguisements et autres stratagèmes pour attirer la compassion d'autrui. Certains Mendiants ne sont cependant pas des démunis, mais des employés des échelons les plus bas de l'échelle sociale, comme les vidangeurs, les chiffonniers et les collecteurs d'os.
 
+*« S'il-vous-plaît, madame, je vous en supplie, donnez-moi juste quelques pièces de cuivre pour ce soir. Même un simple sou fera l'affaire – Gutbäcker vend du pain rassis. »*
+
+– Elsie, Clocharde halfling
+
+*« J'ai perdu ma jambe au cours de la Bataille de Bögenwasser. J'ai eu les deux mains dévorées par un squig lorsque les gobelins nous ont tendu une embuscade pendant notre patrouille près de Bögenauser. Tout ça pour protéger le Reikland et notre Empereur. »*
+
+– Klaas, Soldat vétéran
+
+*« Tu pourras aller sur Königsplatz la semaine prochaine – j'ai besoin que tu fiches du bordel sur Luitpoldstrasse aujourd'hui. Pourquoi ? Mieux vaut ne pas demander, tout ce que t'as à savoir c'est que les Cutters ont besoin que la Garde soit distraite. Et, pour le bien de mes affaires, je fais en sorte de ne pas offenser les Cutters, et si tu veux devenir prospère, je te conseille de suivre mon exemple. »*
+
+– « Le Kaiser », Roi des Mendiants d'Altdorf
+
+Ceux qui vivent dans la rue ne peuvent changer qu'en la quittant. Certains Mendiants n'hésiteront pas à abandonner les caniveaux derrière eux dès qu'une opportunité de partir à l'aventure se présentera à eux, tant qu'ils ne sont pas utilisés comme chair à canon. Ceux qui n'ont pas les moyens d'engager un porteur peuvent employer un autre mendiant, sachant que la débrouillardise de ces derniers est d'un grand secours lorsqu'on se retrouve affamé et sans le sou. Et, si jamais les choses tournent mal, il n'est pas bien compliqué de retourner à une vie de mendicité.
+
 #### **Schéma de Progression de Mendiant**
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
@@ -490,20 +504,6 @@ Les Mendiants, pour la plupart orphelins, échouent dans les rues après avoir e
 **Talents :** Affable, Caïd, Menteur, Sans peur (Miliciens)
 
 **Possessions :** antre, groupe important de disciples Mendiants
-
-*« S'il-vous-plaît, madame, je vous en supplie, donnez-moi juste quelques pièces de cuivre pour ce soir. Même un simple sou fera l'affaire – Gutbäcker vend du pain rassis. »*
-
-– Elsie, Clocharde halfling
-
-*« J'ai perdu ma jambe au cours de la Bataille de Bögenwasser. J'ai eu les deux mains dévorées par un squig lorsque les gobelins nous ont tendu une embuscade pendant notre patrouille près de Bögenauser. Tout ça pour protéger le Reikland et notre Empereur. »*
-
-– Klaas, Soldat vétéran
-
-*« Tu pourras aller sur Königsplatz la semaine prochaine – j'ai besoin que tu fiches du bordel sur Luitpoldstrasse aujourd'hui. Pourquoi ? Mieux vaut ne pas demander, tout ce que t'as à savoir c'est que les Cutters ont besoin que la Garde soit distraite. Et, pour le bien de mes affaires, je fais en sorte de ne pas offenser les Cutters, et si tu veux devenir prospère, je te conseille de suivre mon exemple. »*
-
-– « Le Kaiser », Roi des Mendiants d'Altdorf
-
-Ceux qui vivent dans la rue ne peuvent changer qu'en la quittant. Certains Mendiants n'hésiteront pas à abandonner les caniveaux derrière eux dès qu'une opportunité de partir à l'aventure se présentera à eux, tant qu'ils ne sont pas utilisés comme chair à canon. Ceux qui n'ont pas les moyens d'engager un porteur peuvent employer un autre mendiant, sachant que la débrouillardise de ces derniers est d'un grand secours lorsqu'on se retrouve affamé et sans le sou. Et, si jamais les choses tournent mal, il n'est pas bien compliqué de retourner à une vie de mendicité.
 
 
 # <span id="page-60-0" data-folio="59"></span>**MILICIEN**
@@ -3238,7 +3238,7 @@ Les Rançonneurs extorquent de l'argent aux citoyens et aux marchands respectueu
 
 #### *« SI TU NE PEUX PAS PAYER LE PRIX, FAIS PAS LE PARI. »*
 
-– Inscription aux Os de Bosco (tripot d'Altdorf )
+– Inscription aux Os de Bosco (tripot d'Altdorf)
 
 *« ou bosco t'cassera t' jambes. »*
 
@@ -3405,7 +3405,7 @@ Les Voleurs dérobent toutes sortes de richesses et de biens à leurs prochains.
 
 – Leonora Nithardt, Juge
 
-Les Voleurs ayant des démêlés avec la justice sont obligés de se cacher ou de fuir, avec donc toujours plus de potentiels détenus en cavale. Parfois, les objets dérobés par les Voleurs sont d' une valeur exorbitante ou d'une qualité surnaturelle qui semblent attirer les ennuis comme un corps en décomposition attire les mouches. Ce qui peut conduire à toutes sortes d'aventures inattendues. Évidemment, les talents d'un Cambrioleur sont toujours utiles aux aventuriers, et des individus fiables peuvent espérer être bien rémunérés pour leurs compétences.
+Les Voleurs ayant des démêlés avec la justice sont obligés de se cacher ou de fuir, avec donc toujours plus de potentiels détenus en cavale. Parfois, les objets dérobés par les Voleurs sont d'une valeur exorbitante ou d'une qualité surnaturelle qui semblent attirer les ennuis comme un corps en décomposition attire les mouches. Ce qui peut conduire à toutes sortes d'aventures inattendues. Évidemment, les talents d'un Cambrioleur sont toujours utiles aux aventuriers, et des individus fiables peuvent espérer être bien rémunérés pour leurs compétences.
 
 #### **Schéma de progression du Voleur**
 

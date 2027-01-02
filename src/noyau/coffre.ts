@@ -5,19 +5,24 @@
 import type { Id } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { Designe, RaisonDuRefus } from '../engine/journal';
+import type { Designe} from '../engine/journal';
 import { changerLaCompagnie, compagnieParId, designeLaCompagnie, type EtatDesCompagnies } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie } from './etat';
 import type { Get, Set } from './flowTypes';
 import { journaliser } from './tourDeCampagne/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 
 /** Les exemplaires de `objet` au coffre de la compagnie `c`. PUR. */
 export const auCoffre = (c: Pick<Compagnie, 'coffre'> | undefined, objet: Id<'trapping'>): number => c?.coffre?.[objet] ?? 0;
 
 /** Ce qui refuse de sortir `n` exemplaires de `objet` du coffre de la compagnie `id` ; `null` : ils y sont. PUR. */
-export function refusDePuiserAuCoffre(s: EtatDesCompagnies, id: IdDeCompagnie, objet: Id<'trapping'>, n: number): RaisonDuRefus | null {
-  const stock = auCoffre(compagnieParId(s, id), objet);
+export const refusDePuiserAuCoffre = (s: EtatDesCompagnies, id: IdDeCompagnie, objet: Id<'trapping'>, n: number): RaisonDuRefus | null =>
+  refusDeTirerDuCoffre(compagnieParId(s, id), objet, n);
+
+/** Ce qui refuse de sortir `n` exemplaires de `objet` du coffre de la compagnie `c` ; `null` : ils y sont. PUR. */
+export function refusDeTirerDuCoffre(c: Pick<Compagnie, 'coffre'> | undefined, objet: Id<'trapping'>, n: number): RaisonDuRefus | null {
+  const stock = auCoffre(c, objet);
   return stock >= n ? null : { motif: 'coffreInsuffisant', objet: { id: objet }, n, stock };
 }
 

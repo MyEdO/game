@@ -5,10 +5,10 @@ import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant, ModLine } from '../engine/types';
-import type { TravelPlan } from './travelFlow';
+import type { TravelPlan } from './devisDeTrajet';
 import { degreDuCiel, refDuDegre } from '../engine/ciel';
 import { t } from '../i18n';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
@@ -22,8 +22,8 @@ const meteo = (): ModLine[] => (testOuvert(banc.getState())!.mods ?? []).filter(
 describe('Météo maritime — Précipitations injectées au Test réel (#183, MDG 63 l.28-41)', () => {
   beforeEach(() => { banc.setState({ battle: null, pendingCascade: null, travelPlan: null }); });
 
-  const sailor = (): Combatant => (blessuresSurLeProfil({
-    id: 'h1', name: 'Marin', camp: 'groupe',
+  const sailor = (): Combatant => (combattantDeTest({
+    id: 'h1', label: 'Marin', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 40, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
     skills: [
@@ -33,7 +33,7 @@ describe('Météo maritime — Précipitations injectées au Test réel (#183, M
       { id: 'projectiles', spec: 'poudre-noire', characteristic: 'dexterite', advances: 5 },
     ],
     talents: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], weapons: [],
-  }) as unknown as Combatant);
+  }));
 
   const seaPlan = (precip: 'legeres' | 'abondantes' | 'tres-abondantes'): TravelPlan => ({
     routeId: 'r', fromPlaceId: 'a', toPlaceId: 'b', mode: 'mer', hoursPerDay: 8, km: 100, kmDone: 0,

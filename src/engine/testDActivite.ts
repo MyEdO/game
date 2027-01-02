@@ -3,7 +3,8 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { garanti } from '../lib/garanti';
 import { dayIndex } from './clock';
-import { isEffectOp, reecrireFlow, walkFlow, type EffectOp, type Flow, type FlowTestNode } from './flowCore';
+import { isEffectOp, walkFlow, type EffectOp, type Flow, type FlowTestNode } from './flowCore';
+import { reecrireFlow } from './marcheDuFlux';
 
 type OpDeTestDActivite = Extract<GameOp, { op: 'testDActivite' }>;
 

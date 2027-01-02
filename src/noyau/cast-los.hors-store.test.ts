@@ -4,16 +4,12 @@
  *  • castSpell refuse AVANT la modale (aucune étape d’incantation) — Projectile comme buff sur allié ;
  *  • ZdE : LdV vers la case CENTRE de la zone (clic-case) ;
  *  • Surincantation : candidats filtrés par LdV quand `sight` est fourni ;
- *  • castOutOfSightTargetIds : grisage hors-LdV du mode incantation ;
- *  • ciblesHorsDeVue : le grisage que lit le survol, tir ou sort selon le mode armé.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { castSpell, castTargetBlock } from './combat/incantation';
 import { overcastTargetCandidates, spellSightOf } from './combat/ciblesDeSurincantation';
-import { castOutOfSightTargetIds } from './combat/deplacement';
-import { ciblesHorsDeVue } from './targetingModes';
 import { herosDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -159,54 +155,5 @@ describe('Surincantation « +Cible » — candidats filtrés par LdV (sight four
     expect(sansSight).toContain('e-cache');
     const avecSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 0, spellSightOf(banc.getState), banc.getState().catalogue).map((c) => c.id);
     expect(avecSight).not.toContain('e-cache');
-  });
-});
-
-describe('castOutOfSightTargetIds — grisage du mode incantation', () => {
-  it('ennemi derrière le mur grisé, ennemi en ligne dégagée non', () => {
-    setup();
-    const ids = castOutOfSightTargetIds(banc.getState);
-    expect(ids.has('e-cache')).toBe(true);
-    expect(ids.has('e-vu')).toBe(false);
-  });
-});
-
-describe('ciblesHorsDeVue — le grisage que lit le survol', () => {
-  const ARC = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] } as never;
-  /** Le combat de `setup`, en mode combat, avec `battle` et les armes de la lanceuse surchargées. */
-  function poser(battle: Record<string, unknown>, armes?: 'arc') {
-    const { w } = setup();
-    const avant = banc.getState().battle!;
-    const combatants = armes === 'arc' ? avant.combatants.map((c) => (c.id === w.id ? { ...c, weapons: [ARC] } : c)) : avant.combatants;
-    banc.setState({ mode: 'battle', battle: { ...avant, combatants, ...battle } as never });
-  }
-  const ids = () => [...ciblesHorsDeVue(banc.getState)].sort();
-
-  it('garde de tête : hors mode combat, ou combat fini → vide', () => {
-    poser({});
-    banc.setState({ mode: 'exploration' });
-    expect(ids()).toEqual([]);
-    poser({ over: { groupe: 'victoire' } });
-    expect(ids()).toEqual([]);
-  });
-
-  it('Incantation armée avec un sort → grisage du SORT, sans arme à distance', () => {
-    poser({ action: 'incantation', selectedSpellId: 'carreau' });
-    expect(ids()).toEqual(['e-cache']);
-  });
-
-  it('Incantation armée sans sort → verrou → vide', () => {
-    poser({ action: 'incantation', selectedSpellId: null }, 'arc');
-    expect(ids()).toEqual([]);
-  });
-
-  it('verrou : Action engagée → vide', () => {
-    poser({ action: null, selectedSpellId: null, acted: true }, 'arc');
-    expect(ids()).toEqual([]);
-  });
-
-  it('défaut : grisage du TIR de l’arme portée', () => {
-    poser({ action: null, selectedSpellId: null }, 'arc');
-    expect(ids()).toEqual(['e-cache']);
   });
 });

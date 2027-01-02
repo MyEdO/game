@@ -8,11 +8,20 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  creerPartie, etatInitialDuJeu, activeCombatant, actionGate, offresDeLActif,
-  type ActionCtx, type EntreesDeLaPartie, type Intention, type Jeton, type Partie, type ResultatDeLAppel,
+  creerPartie,
+  etatInitialDuJeu,
+  activeCombatant,
+  actionGate,
+  offresDeLActif,
+  type EntreesDeLaPartie,
+  type Intention,
+  type Jeton,
+  type Partie,
+  type ResultatDeLAppel,
 } from './index';
-import { hasCondition, poserLEtat, projeterLesEtats } from '../engine/conditions';
-import { ACTION_GATES } from './actionRegistry';
+import { hasCondition, projeterLesEtats } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { ACTION_GATES, type ActionCtx } from './gestesOfferts';
 import { ACTIONS, type ActionDef } from '../data/index';
 import { aRecharger } from '../engine/weaponLoad';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
@@ -21,7 +30,7 @@ import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { composerLeJeu } from '../hote/catalogue';
 import { catalogueDuBanc } from './banc.testkit';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { isDeepStrictEqual } from 'node:util';
 
 const CAT = catalogueDuBanc();
@@ -214,6 +223,7 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
     try {
       const ctx = contexte(partie);
       expect(actionGate('bordee', ctx), 'témoin : pièces chargées, la Bordée est ouverte').toEqual({ ok: true });
+      expect(actionGate('bordee', { ...ctx, battle: { ...ctx.battle, acted: true } }), 'elle engage ses servants, jamais l’Action de la coque (MDG 72 l.5, l.32-34)').toEqual({ ok: true });
       for (const p of ctx.active.postes!) p.loaded = false;
       expect(actionGate('bordee', ctx)).toEqual({ ok: false, reason: { motif: 'noLoadedPostes' } });
     } finally {

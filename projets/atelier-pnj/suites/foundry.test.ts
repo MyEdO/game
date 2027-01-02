@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** L'export d'un PNJ pour le système « wfrp4e » de Foundry VTT : l'acteur rend les valeurs de la fiche. MyEdO/game#7946 */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { auProfil, auRangDuTalent, avecLesSorts, ficheDuPersonnage, personnageDuProfil } from '../atelier';
+import { auProfil, auRangDuTalent, ficheDuPersonnage, personnageDuProfil } from '../atelier';
+import { avecLesSorts } from '../magie';
 import { acteurFoundry, type ActeurFoundry, type ObjetFoundry } from '../foundry';
 import type { FicheDuPorteur, SceneEntity } from '../../../src/noyau';
 import { ficheDuNoyau, page, choisir, ecrite, presser } from './page.testkit';

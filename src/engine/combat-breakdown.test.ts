@@ -1,30 +1,10 @@
 import { avecSigne } from '../lib/avecSigne';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  resolveMelee,
-  resolveRanged,
-  rangeBandId,
-  rangeBandName,
-  belowMinRangeBand,
-  attackModifiers,
-  hydrateAttackTR,
-  resolveStrayRangedHit,
-  defenseModifiers,
-  rollMeleeDefender,
-  finishMelee,
-  resolveMeleePassive,
-  freeAttackWeapon,
-  composeAttack,
-  compositionDuCoupDansLeDos,
-  rederivePassiveAttack,
-  frozenDifficulty,
-  REDERIVATIONS,
-  attackTestLabel,
-  type ModLine,
-  type RollBreakdown,
-} from './combat';
-import { psychDRAdjust } from './psych/drDuCoup';
+import { resolveMelee, resolveRanged, rangeBandName, belowMinRangeBand, resolveStrayRangedHit } from './toucheResolue';
+import { rangeBandId, attackModifiers, defenseModifiers, composeAttack, frozenDifficulty, REDERIVATIONS, hydrateAttackTR } from './modificateursDAttaque';
+import { rollMeleeDefender, finishMelee, freeAttackWeapon, compositionDuCoupDansLeDos, type ModLine} from './combat';
+import { attackTestLabel, type RollBreakdown } from './modeDeCombat';
 import { evaluateTest, hydrateTR, bumpSL, cibleDuTest, cibleDuJetDeCombat } from './tests';
 import { makeRNG, d100 } from './dice';
 import { desEnSuite, desDe } from './dice.testkit';
@@ -32,21 +12,23 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { tirDOrigine, drFixe, verdictFixe } from './tests.testkit';
-import { sommeDesModificateursDR, Combatant, Weapon, modificateurDeDifficulte, type QualityInstance } from './types';
+import { Combatant, Weapon, modificateurDeDifficulte, type QualityInstance, sommeDesModificateursDR } from './types';
 import { attaqueNaturelle } from './creatureAttacks';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { ligneDe } from './modLine.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
+import { resolveMeleePassive, rederivePassiveAttack } from './attaqueSansOpposition';
+import { psychDRAdjust } from './psych/drDuCoup';
 
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const objetDuTest = (id: string | null | undefined) => entreeDe('trappings', id, cat);
 
 const mk = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id: 'x',
-    name: 'X',
+    label: 'X',
     camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 50, 'capacite-de-tir': 50, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12),
@@ -58,7 +40,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant =>
     talents: [],
     movement: 4,
     ...over,
-  })) as unknown as Combatant;
+  });
 
 const sword: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const bow: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] };
@@ -231,6 +213,11 @@ describe('Taille — Frappe Mortelle (cleave) + Piétinement (LDB 85 l.362/387)'
   });
   it('pas de cleave si l’attaquant n’est pas plus grand', () => {
     expect(resolveMeleePassive(mk(), mk(), sword, hit, { catalogue: cat }).cleave).toBeFalsy();
+  });
+  it('le Trait Frappe mortelle balaie à Taille égale, jamais sur un coup manqué (EDOC, page 87)', () => {
+    const felin = mk({ traits: [{ id: 'frappe-mortelle' }] });
+    expect(resolveMeleePassive(felin, mk(), sword, hit, { catalogue: cat }).cleave).toBe(true);
+    expect(resolveMeleePassive(felin, mk(), sword, evaluateTest(90, cibleDuTest(60)), { catalogue: cat }).cleave).toBeFalsy();
   });
   it('Piétinement : Test OPPOSÉ de Corps à corps (Bagarre) — LDB 13 l.123 ; LDB 85 l.387', () => {
     const grand = mk({

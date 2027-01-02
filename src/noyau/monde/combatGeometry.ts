@@ -8,7 +8,7 @@ import { eauxOuvertesA } from '../../engine/nage';
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import { isVehicle } from '../../engine/coque';
 import { garanti } from '../../lib/garanti';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
 import { croisement } from '../../geometry/contour';
@@ -38,7 +38,7 @@ import { sizeGap, tailleCourante } from '../../engine/size';
 import type { FormeDeZdE } from '../../engine/magic';
 import { requiredTerrains } from '../../engine/ops/passifs';
 import { echelleDesDeplacementsSubis, opsDuPorteur } from '../../engine/trauma';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { maxBy } from '../../engine/pick';
 import type { Designe } from '../../engine/journal';
 import {

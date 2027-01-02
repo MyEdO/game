@@ -4,7 +4,6 @@ import { garanti } from '../../lib/garanti';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import type { LIBELLE_DE_FAMILLE } from './registry';
 import type { SourceRef } from '../../data/schemas/grammaire/valeurs/source';
-import type { PorteurDeRangee } from './porteur';
 import {
   type AdvancementRef,
   advancementLabel,
@@ -40,6 +39,7 @@ import { isEchangeable } from '../../engine/cargo';
 import { avecSigne } from '../../lib/avecSigne';
 import { type PorteurDeDe, bandeAuDe, deDeLaTableTiree } from '../../engine/tables';
 import { formatDice } from '../../engine/dice';
+import { enTexte } from '../../lib/enTexte';
 
 
 /** Les états de campagne du Codex : aucun. Le Codex ne projette que `src/data`, jamais une couche de
@@ -51,6 +51,8 @@ export type CodexGroup = keyof typeof LIBELLE_DE_FAMILLE;
 /** Projection de `SourceRef` pour le Codex. `bookAbr` fournit l’abréviation affichée dans `book`. */
 export type CodexSource = Pick<SourceRef, 'page'> & { book: string };
 export interface CodexFact {
+  /** Le message qui nomme le fait, quand ce n'est pas une donnée. */
+  cle?: MsgKey;
   label: string;
   value: string;
   /** L'entité du Codex que le fait référence (facultatif), même forme que `CodexRow['kv'].kref` : la bande statbloc
@@ -59,11 +61,9 @@ export interface CodexFact {
 }
 /** Une ligne d'une section. */
 export type CodexRow =
-  /** Prose en rangée. `porteur` (cf. `PorteurDeRangee`) = le champ d'où sort `text`, VERBATIM
-   *  (notation `scripts/source/adresses.mjs`) — `CodexRowView` le complète et le passe à `<Prose>`.
-   *  ABSENT = texte SYNTHÉTISÉ ou DÉCORÉ : aucune mention n'y est liée (#1392 Lot E). */
-  | { t: 'text'; text: string; porteur?: PorteurDeRangee }
-  | { t: 'kv'; k: string; v: string; kref?: { category: string; id: string; label: string } }
+  /** Prose en rangée. */
+  | { t: 'text'; text: string }
+  | { t: 'kv'; cle?: MsgKey; k: string; v: string; kref?: { category: string; id: string; label: string } }
   /** Lien vers une autre fiche. `id` = identité STABLE de la cible (navigation) ; `label` reste la clé
    *  de résolution (base, affichage/repli) ; `show` = libellé affiché, qui PORTE les Indices
    *  (« 8 Tentacules +8 ») et est transmis au Codex/popover comme instance.
@@ -184,8 +184,16 @@ export function depuisEnveloppe<E extends Partial<FicheDeSpec>>(
   return { ...base, ...extras } as FicheDeSpec & E;
 }
 
-export const fact = (label: string, value: unknown): CodexFact | null =>
-  value == null || value === '' || value === '–' ? null : { label, value: String(value) };
+/** Ce qui nomme une rangée `kv` : le message `cle`. */
+export const intitule = (cle: MsgKey): { cle: MsgKey; k: string } => ({ cle, k: tr(cle) });
+/** Le fait que nomme une donnée, `label` ; rien sans valeur. */
+export const factNomme = (label: string, value: unknown): CodexFact | null =>
+  value == null || value === '' || value === '–' ? null : { label, value: enTexte(value) };
+/** Le fait que nomme le message `cle` ; rien sans valeur. */
+export const fact = (cle: MsgKey, value: unknown): CodexFact | null => {
+  const f = factNomme(tr(cle), value);
+  return f && { ...f, cle };
+};
 
 export const facts = (...xs: (CodexFact | null)[]): CodexFact[] => xs.filter((x): x is CodexFact => x != null);
 
@@ -200,7 +208,7 @@ export const valeurDeCharge = (v: unknown): string | null => {
   if (v == null) return null;
   if (typeof v === 'boolean') return v ? tr('codex.fiche.oui') : null;
   if (typeof v === 'object') return null;
-  return String(v);
+  return enTexte(v);
 };
 
 export const join = (...parts: (string | null | undefined)[]): string | undefined => {
@@ -312,7 +320,7 @@ export const valeurFR = (fichier: string, champ: string, valeur: string): string
   libelleDeValeur(noeudDuChamp(fichier, champ), valeur);
 
 /** Le Test d'Exposition d'une température (`weather.json › temperatures[]`), lu par sa fiche ;
- *  `null` sans Test. MDG 63 l.43-65 ; EDOC 052 l.43 ; Lustria 83 l.40 */
+ *  `null` sans Test. MDG 63 l.43-65 ; EDOC 052 l.41 ; Lustria 83 l.40 */
 export const testDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>, cat: Catalogue): string | null =>
   t.difficulty && t.exposure
     ? tr(t.aLOuverture ? 'codex.fiche.testALOuverture' : 'codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: libelleDeValeur(temperatureSchema.shape.exposure, t.exposure) })
@@ -325,11 +333,11 @@ export const traitItem = (t: EntreeDuDataset<'traits'>, bibliotheque: Bibliotheq
   return depuisEnveloppe(t, {
     sub: traitArgSkeleton(t),
     meta: facts(
-      cap?.psychType ? fact(tr('codex.fiche.psychologie'), refLabelAuCatalogue('psychologies', { id: cap.psychType }, undefined, cat)) : null,
-      cap?.psychIndice != null ? fact(tr('codex.fiche.indice'), cap.psychIndice) : null,
-      chasse ? fact(tr('codex.fiche.difficulte'), libelleDeDifficulte(chasse.difficulty, coeurDeLaPartie(cat))) : null,
+      cap?.psychType ? fact('codex.fiche.psychologie', refLabelAuCatalogue('psychologies', { id: cap.psychType }, undefined, cat)) : null,
+      cap?.psychIndice != null ? fact('codex.fiche.indice', cap.psychIndice) : null,
+      chasse ? fact('codex.fiche.difficulte', libelleDeDifficulte(chasse.difficulty, coeurDeLaPartie(cat))) : null,
       // DSLF 126 l.61 ; DSLF 127 l.43
-      chasse ? fact(tr('codex.fiche.aideALaChasse'), tr('codex.fiche.aideALaChasse.texte')) : null,
+      chasse ? fact('codex.fiche.aideALaChasse', tr('codex.fiche.aideALaChasse.texte')) : null,
     ),
     sections: () => sections(
       chips(tr('codex.fiche.competence'), (chasse?.specialisations ?? []).map((spec) => idRefRow('skills', 'dressage', spec, undefined, cat))),
@@ -377,8 +385,8 @@ export function sectionsDuCoupA(titre: string, cible: string, coup: { test?: Flo
   const difficulte = jet?.difficulty;
   const sujet = jet && (testSkillLabelAuCatalogue(jet, cat) ?? '');
   const rows: CodexRow[] = [
-    { t: 'kv', k: tr('codex.fiche.jet'), v: jet ? `${sujet}${difficulte ? ` ${libelleDeDifficulte(difficulte, coeurDeLaPartie(cat))}` : ''}` : tr('codex.fiche.automatiqueAucunTest') },
-    { t: 'kv', k: tr('codex.fiche.cible'), v: cible },
+    { t: 'kv', ...intitule('codex.fiche.jet'), v: jet ? `${sujet}${difficulte ? ` ${libelleDeDifficulte(difficulte, coeurDeLaPartie(cat))}` : ''}` : tr('codex.fiche.automatiqueAucunTest') },
+    { t: 'kv', ...intitule('codex.fiche.cible'), v: cible },
   ];
   return [
     { title: titre, layout: 'list' as const, rows },
@@ -421,8 +429,8 @@ export function cargoRow(id: string, qty: number | string | undefined, cat: Cata
 }
 
 /** Fait signé (« +10 % », « −20 », « 0 ») — évite de dupliquer le ternaire de signe à chaque site. */
-export const signedFact = (label: string, v: number | undefined, suffix = ''): CodexFact | null =>
-  v == null ? null : fact(label, `${avecSigne(v)}${suffix}`);
+export const signedFact = (cle: MsgKey, v: number | undefined, suffix = ''): CodexFact | null =>
+  v == null ? null : fact(cle, `${avecSigne(v)}${suffix}`);
 
 /** La fiche d'une table tirée dont chaque rangée désigne une entrée de `category` à sa fourchette, au dé que porte `porteurDuDe`. */
 export function ficheDeTableDeRefs(
@@ -451,10 +459,10 @@ export function sectionDesReparations(reparations: EntreeDuDataset<'tablesDeCoqu
   return {
     title: tr('codex.reparations.titre'), layout: 'list',
     rows: [
-      ...(critique ? [{ t: 'kv', k: tr('codex.reparations.critique'), v: dit(critique, tr('codex.reparations.use', { objet: refLabelAuCatalogue('trappings', critique.materiel, undefined, cat) })) } as CodexRow] : []),
-      ...(fortune ? [{ t: 'kv', k: tr('codex.reparations.fortune'), v: dit(fortune, tr('codex.reparations.rend', { degats: formatDice(fortune.blessures.dice) })) } as CodexRow] : []),
+      ...(critique ? [{ t: 'kv', ...intitule('codex.reparations.critique'), v: dit(critique, tr('codex.reparations.use', { objet: refLabelAuCatalogue('trappings', critique.materiel, undefined, cat) })) } as CodexRow] : []),
+      ...(fortune ? [{ t: 'kv', ...intitule('codex.reparations.fortune'), v: dit(fortune, tr('codex.reparations.rend', { degats: formatDice(fortune.blessures.dice) })) } as CodexRow] : []),
       { t: 'kv', k: tr(chantier.partout ? 'codex.reparations.partout' : 'codex.reparations.chantier'), v: dit(chantier, tr('codex.reparations.permanente', { degats: formatDice(chantier.blessures.dice), valeur: chantier.artisan, tarif: chantier.tarif })) },
-      ...(remorquage ? [{ t: 'kv', k: tr('codex.reparations.remorquage'), v: tr('codex.reparations.betes', remorquage) } as CodexRow] : []),
+      ...(remorquage ? [{ t: 'kv', ...intitule('codex.reparations.remorquage'), v: tr('codex.reparations.betes', remorquage) } as CodexRow] : []),
     ],
   };
 }

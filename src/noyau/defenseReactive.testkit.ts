@@ -1,3 +1,4 @@
+import { testeSubstitue } from '../engine/modeDeCombat';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, Weapon } from '../engine/types';
@@ -11,14 +12,13 @@ import type { CascadeRoll, CascadeStep, PendingCascade } from './pendings/cascad
 import type { DefenseDue } from './pendings/defense';
 import type { Jeu } from './etat';
 import type { ReglagesDuJet } from './reglagesDuJet';
-import { testeSubstitue } from '../engine/combat';
 import { garanti } from '../lib/garanti';
 import { jeterLeD100 } from './battleRng.testkit';
 
 /** La frappe d'office de `attaquant` sur `defenseur`, son jet tombé, opposée dans la fenêtre du défenseur tenu
  *  (`combat/porterLeCoup.porterLeCoup`) ; `false` quand elle ne s'ouvre pas, le coup n'étant alors pas appliqué. */
 export function ouvrirLaDefense(get: Get, set: SetFn, attaquant: Combatant, defenseur: Combatant, arme: Weapon, suite: SuiteDeCoup, fromCharge?: boolean): boolean {
-  applyIncomingAdvantage(get, attaquant, defenseur, arme);
+  applyIncomingAdvantage(get, set, attaquant, defenseur, arme);
   const coup = resolveAttack(get, attaquant, defenseur, arme, jeterLeD100, undefined, fromCharge, undefined, undefined, undefined, undefined, undefined, undefined, coupGratuit(suite));
   return !!coup && maybeOpenDefense(get, set, attaquant, defenseur, arme, coup, suite);
 }

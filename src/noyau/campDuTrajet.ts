@@ -4,21 +4,28 @@
  * gâtent et le cru qui s'y mange, les pièges relevés au matin, et le jour de repos. Le
  * groupe et une compagnie du tour y passent par les mêmes fonctions. EDOC 054 l.16 ; DSLF 116 l.5-7 ; DSLF 117 l.13-16 ; DSLF 119 l.7-55
  */
-import { activityById, type ActivityDef, type TravelActivityResult } from '../engine/activities';
-import { aggregateActivityOutcomes, fourrageDe, pireConsequence, guidesInferes, issueDuBilan } from '../engine/postesDEtape';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
+import { coutureStep } from './etapesSansTest';
+import { rangeeDuPorteur, bandStep } from './bandes';
+import { stacks } from '../engine/pionsDEtat';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import type { ActivityDef, TravelActivityResult } from '../engine/equipageDEtape';
+import { activityById } from '../engine/activities';
+import { aggregateActivityOutcomes, bilanDeLActivite, fourrageDe, guidesInferes } from '../engine/postesDEtape';
+import { issueAnnoncee, pireIssue } from '../engine/resolutionDActivite';
 import { aubeApresNuits, dayIndex } from '../engine/clock';
 import { difficulteDeContraction } from '../engine/disease';
 import { expositionDue } from '../engine/expositionDeMaladie';
 import type { Applique } from '../engine/faits';
 import { retirerLesUnites, isRation, unitesDeLObjet } from '../engine/items/inventaire';
-import { entreeDeJalon, type SourceDuFait, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeJalon, type SourceDuFait } from '../engine/journal';
 import { estRationCrue } from '../engine/provisions';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { forageYield } from '../engine/travelStages';
 import { type Combatant, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Flow } from '../engine/flowCore';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
 import { avecLaMinuterie } from './bandesDeJoueurs';
 import { touchActors } from './combatOrParty';
@@ -28,7 +35,7 @@ import { jouerLeFlowDeLaCompagnie } from './effets/effets';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { porteurParId } from './monde/combatants';
-import { cederAuxMurmures, entendLesMurmures, entendre, SOMBRES_MURMURES } from './murmures';
+import { entendLesMurmures, SOMBRES_MURMURES, entendre, cederAuxMurmures } from './murmures';
 import { referentDesVoyageurs } from './rencontresDeVoyage';
 import {
   activitesDuCamp,
@@ -59,14 +66,13 @@ import {
   voyageursDuMeta,
 } from './voyageursDuTrajet';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { stacks } from '../engine/conditions';
 import { applyOpsDeLActivite } from './activityIssue';
-import { rangeeDuPorteur, coutureStep, bandStep, choiceStep } from './rollSeam';
+import { choiceStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
-import type { CascadeStepMeta } from './pendings/etape';
-import { denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
+import { denouerLaRangee, pushStep } from './cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import { cleDuPoste, effetDuRole, postesOfferts } from './rolesDeMarche';
@@ -162,10 +168,8 @@ function acquisDeLaVeille(s: JeuAuCatalogue): { flow: Flow; label: ActivityDef['
   const camp = aggregateActivityOutcomes(juges).retenus.campMonte;
   const carte = carteDuCamp(s, plan, juges);
   const de = (r: Pick<TravelActivityResult, 'actorId'> | undefined) => (r && porteurParId(s, r.actorId)) ?? referentDesVoyageurs(s, 'groupe');
-  const nuits = activitesDuCamp(s, plan, stage.weather).filter((def) => def.stageOutcome === 'campMonte').flatMap((def) => {
-    const pire = pireConsequence(def);
-    return (camp?.success ? camp.consequences ?? [] : pire ? [pire] : []).map((flow) => ({ flow, label: def.label, porteur: de(camp) }));
-  });
+  const nuits = activitesDuCamp(s, plan, stage.weather).filter((def) => issueAnnoncee(def, s.catalogue).etape === 'campMonte')
+    .flatMap((def) => (camp?.success ? camp.consequences ?? [] : pireIssue(def, s.catalogue).suites).map((flow) => ({ flow, label: def.label, porteur: de(camp) })));
   const cartes = carte ? (carte.consequences ?? []).map((flow) => ({ flow, label: garanti(activityById(carte.activityId, s.catalogue), carte.activityId, 'Activité de la carte').label, porteur: de(carte) })) : [];
   return [...nuits, ...cartes];
 }
@@ -208,11 +212,11 @@ const CONVENU = 'convenu';
 
 /** Quand se tient une Activité de plus que celle de la route : au temps libre d'un événement, ou au camp du soir.
  *  EDOC 054 l.16 ; DSLF 116 l.5 */
-type MomentDuSupplement = 'supplement' | 'camp';
+type MomentDuSupplement = NonNullable<CascadeStepMeta['momentDuSupplement']>;
 
 /** Les Activités offertes aux `voyageurs` au `moment` de l'Étape `stage` du trajet `plan`. EDOC 054 l.16 ; DSLF 116 l.5 */
 const activitesEnPlus = (s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, moment: MomentDuSupplement, plan: TrajetDEtape, stage: StageContext, prises: readonly string[] = []): ActivityDef[] =>
-  (moment === 'camp' ? sansOuvrageEcrit(activitesDuCamp(s, plan, stage.weather), plan, prises) : activitesSurLaRoute(s, voyageurs, plan, stage.weather, s.catalogue).filter((def) => !issueDuBilan(def)));
+  (moment === 'camp' ? sansOuvrageEcrit(activitesDuCamp(s, plan, stage.weather), plan, prises) : activitesSurLaRoute(s, voyageurs, plan, stage.weather, s.catalogue).filter((def) => !bilanDeLActivite(def, s.catalogue)));
 
 /** L'Activité que nomme la clé d'option `choix` (`cleDuPoste`). */
 const activiteDuChoix = (choix: string): string => choix.split(':')[0];
@@ -222,7 +226,7 @@ const metaDeLaSuite = (moment: MomentDuSupplement, voyageurs: VoyageursDuTrajet,
   ({ momentDuSupplement: moment, herosDuSupplement: [...heros], choixDuSupplement: [...choix], ...metaDesVoyageurs(voyageurs) });
 function suiteDuMeta({ id, meta: sien }: { id: string; meta?: CascadeStepMeta }): { moment: MomentDuSupplement; voyageurs: VoyageursDuTrajet; heros: string[]; choix: string[] } {
   const meta = garanti(sien, id, 'meta d’une Activité de plus');
-  return { moment: meta.momentDuSupplement as MomentDuSupplement, voyageurs: voyageursDuMeta(meta), heros: meta.herosDuSupplement as string[], choix: meta.choixDuSupplement as string[] };
+  return { moment: garanti(meta.momentDuSupplement, id, 'moment du supplément'), voyageurs: voyageursDuMeta(meta), heros: garanti(meta.herosDuSupplement, id, 'héros du supplément'), choix: garanti(meta.choixDuSupplement, id, 'choix déjà faits') };
 }
 
 /** Le choix par défaut, au camp, du premier de `restants` : une Activité à une seule issue que nul n'a tenue à l'Étape ni prise au
@@ -361,7 +365,7 @@ function murmuresDuGuet(get: Get, moment: MomentDuSupplement, voyageurs: Voyageu
 function sEndormir(get: Get, set: Set, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[], endormis: readonly string[]): string[] {
   const rates = endormis.map((id): TravelActivityResult => {
     const def = garanti(activityById(activiteDuChoix(choix[heros.indexOf(id)]), get().catalogue), id, 'Activité éprouvée');
-    return { activityId: def.id, actorId: id, sl: 0, success: false, ops: [], extenue: false, stageOutcome: def.stageOutcome };
+    return { activityId: def.id, actorId: id, sl: 0, success: false, ops: [], auNavire: [], stageOutcome: issueAnnoncee(def, get().catalogue).etape };
   });
   ecrireLEtatDEtape(set, voyageurs, (e) => (e.stage ? { ...e, stage: { ...e.stage, results: [...e.stage.results, ...rates] } } : e));
   return choix.map((c, k) => (endormis.includes(heros[k]) ? RENONCER : c));
@@ -432,6 +436,16 @@ export const TABLES = {
       set(touchActors(get()));
       return solde;
     },
+    /** LDB 19 l.99-103 */
+    etapeCampMurmures: (get, set, step, guetteur) => {
+      if (!step.chosen || !guetteur) return;
+      const { heros, choix, moment, voyageurs } = suiteDuMeta(step);
+      const dort = step.chosen === MURMURES_DU_GUET.dormir;
+      entendre(guetteur);
+      const applique = dort ? cederAuxMurmures(get, guetteur) : [];
+      set(touchActors(get()));
+      return { applique, insert: epreuvesPuisBande(get, moment, voyageurs, heros, dort ? sEndormir(get, set, voyageurs, heros, choix, [guetteur.id]) : choix) };
+    },
     /** DSLF 116 l.7 */
     etapeCampPrix: (get, set, step) => {
       const { heros, choix, voyageurs } = suiteDuMeta(step);
@@ -449,16 +463,6 @@ export const TABLES = {
       const { heros, choix, moment, voyageurs } = suiteDuMeta(step);
       const manques = (step.participants ?? []).filter((p) => !p.result?.success).map((p) => p.id);
       return { insert: bandeSupplementaire(get, moment, voyageurs, heros, sEndormir(get, set, voyageurs, heros, choix, manques)) };
-    },
-    /** LDB 19 l.99-103 */
-    etapeCampMurmures: (get, set, step, guetteur) => {
-      if (!step.chosen || !guetteur) return;
-      const { heros, choix, moment, voyageurs } = suiteDuMeta(step);
-      const dort = step.chosen === MURMURES_DU_GUET.dormir;
-      entendre(guetteur);
-      const applique = dort ? cederAuxMurmures(get, guetteur) : [];
-      set(touchActors(get()));
-      return { applique, insert: epreuvesPuisBande(get, moment, voyageurs, heros, dort ? sEndormir(get, set, voyageurs, heros, choix, [guetteur.id]) : choix) };
     },
     /** EDOC 053 l.46, EDOC 054 l.16 ; DSLF 116 l.5 */
     choixDActiviteSupplementaire: (get, _set, step) => {

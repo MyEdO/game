@@ -29,7 +29,8 @@ import { inBattleId, porteurParId, possessionEnJeu, surLeTerrain } from './monde
 import { pointsDuCorps } from './monde/footprint';
 import { pieceInvisible } from './monde/shipPostes';
 import { abordsDeLaPart, discTiles, losBlockingTiles, zonesEnJeu, type PartDeZone, type PoseDeZone } from './monde/zones';
-import { dansLaZoneJouable, wallOnSight, type Scene, type SceneEntity } from './monde/scene';
+import { dansLaZoneJouable, type Scene, type SceneEntity } from './monde/scene';
+import { wallOnSight } from './monde/vueDesAretes';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { casesDuDecor, decorsEnCaseEtage } from './monde/decorIndex';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -40,8 +41,7 @@ import { spaceCellKey } from './monde/volume/architectureVisibility';
 import { resolveNappes } from './monde/volume/toits';
 import { visibilityOf } from './visibility';
 import { RAYON_DE_L_OEIL_M } from './monde/relief';
-import { coquesDeLaScene, estPoseParSesPonts, type CoqueDeLaScene } from './planDeNavire';
-import { garanti } from '../lib/garanti';
+import { estPoseParSesPonts } from './planDeNavire';
 import { computeStateVisible, duCampDuGroupe, yeuxDe, yeuxDuGroupe, type VisionInput } from './visionState';
 import { sourceDeLaGraine } from './rollSeam';
 import { estDuBord } from './registresDuBord';
@@ -129,12 +129,15 @@ export function formeInapercue(etat: EntreesDeLaConnaissance, c: Combatant): For
   return passifs.flatMap((o) => (o.op === 'inapercu' && o.objet === undefined && !o.groupes && estUneFormeVue(o.forme) ? [o.forme] : []))[0] ?? null;
 }
 
-/** `c` est-il en vue du groupe : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
+/** `c` est-il en vue du groupe où qu'il soit : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
  *  rencontre du tour, plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), et un navire posé par ses ponts, qui est
- *  le plateau (`coquesEnVue`) ; sinon du camp du groupe (`duCampDuGroupe`), ou son corps (`corpsEnVue`), hors une pièce que sa rune cache (`pieceInvisible`). */
+ *  le plateau (`coquesEnVue`) ; sinon qui est du camp du groupe (`duCampDuGroupe`). */
+export const toujoursEnVue = (etat: EntreesDeLaConnaissance, c: Combatant): boolean =>
+  etat.party?.length === 0 || estPoseParSesPonts(etat.scene, c.id, etat.catalogue ?? catalogueDuProcessus()) || duCampDuGroupe(etat, c);
+
+/** `c` est-il en vue du groupe : il l'est où qu'il soit (`toujoursEnVue`), ou son corps (`corpsEnVue`), hors une pièce que sa rune cache (`pieceInvisible`). */
 export function combattantEnVue(etat: EntreesDeLaConnaissance, c: Combatant): boolean {
-  return etat.party?.length === 0 || estPoseParSesPonts(etat.scene, c.id, etat.catalogue ?? catalogueDuProcessus())
-    || duCampDuGroupe(etat, c) || (!pieceInvisible(c, etat.catalogue ?? catalogueDuProcessus()) && corpsEnVue(etat, c) && apercuDuGroupe(etat, c, 'corps'));
+  return toujoursEnVue(etat, c) || (!pieceInvisible(c, etat.catalogue ?? catalogueDuProcessus()) && corpsEnVue(etat, c) && apercuDuGroupe(etat, c, 'corps'));
 }
 
 /** Le porteur `id` est-il en vue : un combattant du champ (`inBattleId`) l'est par `combattantEnVue`, tout autre
@@ -172,18 +175,6 @@ export function entiteConnue(etat: EntreesDeLaConnaissance, e: SceneEntity): boo
   if (estPoseParSesPonts(etat.scene, e.id, etat.catalogue ?? catalogueDuProcessus())) return true;
   const v = connaissanceDuGroupe(etat)(spaceCellKey(e.pos.x, e.pos.y, e.z ?? 0));
   return e.kind === 'personnage' ? v === 'visible' : v !== 'unknown';
-}
-
-/** Les coques que `scene` montre par le monde (`coquesDeLaScene`) que le groupe voit : un navire posé par ses ponts,
- *  qui est le plateau, toujours ; une coque terrestre par son combattant en vue (`combattantEnVue`) au combat, sinon
- *  connue (`entiteConnue`), jamais en embuscade. */
-export function coquesEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissance, scene: Scene): CoqueDeLaScene[] {
-  const cat = etat.catalogue ?? catalogueDuProcessus();
-  return coquesDeLaScene(scene, cat).filter(({ id }) => {
-    if (estPoseParSesPonts(scene, id, cat)) return true;
-    const c = inBattleId(etat.battle, id);
-    return c ? combattantEnVue(etat, c) : entiteConnue(etat, garanti(scene.entities.find((e) => e.id === id), id, 'entité de coque'));
-  });
 }
 
 /** Le nom du porteur que le groupe voit. */

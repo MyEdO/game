@@ -78,6 +78,12 @@ describe('la marche dans une ville, au tour de campagne (MyEdO/game#7024)', () =
     expect([ou(o, id), ordreDe(o, id)]).toEqual([E, vers(E, D)]);
   }, [], (c) => ({ ...c, regions: c.regions!.map(({ milieux: _, provenanceDesMilieux: __, ...r }) => r) })));
 
+  it('dans une contrée à plan aux milieux de ville, plus large qu’une localité, l’ordre attend le tour (#8124)', () => dansLaPartie((o) => {
+    const id = poser(o, 'Errants', 'h1', E, null, false);
+    ordonnerAuSiege(o, id, vers(E, D));
+    expect([ou(o, id), ordreDe(o, id)]).toEqual([E, vers(E, D)]);
+  }, [], (c) => ({ ...c, regions: c.regions!.map((r) => ({ ...r, etendue: 'province' as const, provenanceDeLEtendue: { maison: 'contrée de la fixture' } })) })));
+
   it('au groupe en scène, la carte ouverte : il sort de sa scène, la carte se ferme et l’écran du lieu où il entre s’ouvre', () => dansLaPartie((o) => {
     const { compagnieDuGroupe } = o.partie.etat();
     jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: compagnieDuGroupe! }, vers: { lieu: { id: E } } } as GameOp);

@@ -16,17 +16,20 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
-import { resolveOpposed } from '../engine/tests';
+import { resolveOpposed } from '../engine/testOppose';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { activeSequence, sequenceAbandonOf } from './sequenceCore';
-import { HABITUE, tavernPartieEnCours, tavernParams, type ReglageDePartie } from './tavernFlow';
+import { HABITUE } from './taverne/partie';
+import { tavernPartieEnCours, tavernParams, type ReglageDePartie } from './tavernFlow';
 import { TAVERN_FAST_RULE } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { setRule, resetRule } from '../engine/policy';
-import { COND, hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { findTavernGameById } from '../engine/tavernGame';
 import { bonus } from '../engine/characteristics';
 import { skillBaseValue } from '../engine/skills';
@@ -42,6 +45,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { catalogueDeTaverne, TORCHON_DE_FIXTURE } from './torchonDeFixture.testkit';
 import { garanti } from '../lib/garanti';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }) }); });
@@ -72,7 +76,7 @@ describe('la salle à un seul jeu (Effet `openTavernGames`, `jeu`)', () => {
   it('le jeu nommé est seul offert, à sa mise, avant comme après la partie', async () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
-    for (const h of [a, b]) creditBourse(get, banc.setState, h.id, { gold: 5, silver: 0, brass: 0 });
+    for (const h of [a, b]) verserEnBourse(get, banc.setState, h.id, { gold: 5, silver: 0, brass: 0 });
     applyEffects(get, banc.setState, [{ type: 'openTavernGames', jeu: { id: 'al-zahr', stakeBrass: 24 } }]);
     const offerts = () => taverneEnVue(get(), get().catalogue)!.tables.map((table) => [table.id, table.joueurs[0].mise]);
     expect(offerts()).toEqual([['al-zahr', 24]]);
@@ -107,7 +111,7 @@ describe('jouerALaTaverne', () => {
   it('partie entre compagnons : issue stockée après la cascade, gagnant cohérent, argent du groupe inchangé', async () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
-    creditBourse(get, banc.setState, a.id, { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(get, banc.setState, a.id, { gold: 5, silver: 0, brass: 0 });
     const purseBefore = toBrass(partyMoneyTotal(get));
     get().ouvrirLesJeux();
     get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { nature: 'heros', id: b.id }, stakeBrass: 20 });
@@ -367,6 +371,45 @@ describe('Bras de fer (NADJ 57 l.7)', () => {
     expect(get().tavernGames!.result!.resultat.rounds).toBe(beA);
     expect(hasCondition(get().party.find((h) => h.id === a.id)!, COND.extenue), 'le vainqueur ne s’exténue pas du tour qu’il gagne').toBe(false);
     expect(hasCondition(get().party.find((h) => h.id === b.id)!, COND.extenue), 'ni le perdant : ce tour ne « passe » pas').toBe(false);
+  });
+
+  describe('qui porte plus d’Exténué que son Bonus d’Endurance s’effondre (MyEdO/game#2876)', () => {
+    /** Deux manches nulles au bras de fer, de Bonus d’Endurance `be` : un Exténué toutes les `be` manches. */
+    function deuxManches(be: readonly [number, number], opponent?: { nature: 'profil'; id: 'humain' }) {
+      const [a, b] = twoHeroes();
+      [a, b].forEach((h, i) => { h.characteristics.endurance = be[i] * 10; h.talents = []; });
+      banc.setState({ party: opponent ? [a] : [a, b] });
+      get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: opponent ?? { nature: 'heros', id: b.id } });
+      const adverse = garanti(get().pendingCascade?.participants[0].participants?.find((r) => r.id !== a.id), 'bras-de-fer', 'rangée adverse').id;
+      poseManche({ [a.id]: -4, [adverse]: -4 });
+      expect(get().sequence, 'à égalité avec son Bonus, il tient').not.toBeNull();
+      poseManche({ [a.id]: -4, [adverse]: -4 });
+      return { a, b };
+    }
+    const issue = () => get().tavernGames?.result?.resultat.winner;
+
+    it.each([[[1, 5], 'adversaire'], [[5, 1], 'joueur'], [[1, 1], 'egalite']] as const)('Bonus %j : %s', (be, attendu) => {
+      const { a, b } = deuxManches(be);
+      expect([get().sequence, issue()]).toEqual([null, attendu]);
+      const tombes = [a, b].filter((_, i) => be[i] === 1).map((h) => h.id);
+      expect(get().journal.flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'jeuDeTaverne' && e.jalon.moment === 'arret' && e.jalon.cause === 'effondrement' ? [e.jalon.joueur.id] : []))).toEqual(tombes);
+    });
+
+    it('règle maison éteinte, la partie continue', () => {
+      banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': true, 'effondrement-au-bras-de-fer': false }));
+      deuxManches([1, 1]);
+      expect([get().sequence === null, issue()]).toEqual([false, undefined]);
+    });
+
+    it('l’habitué au profil standard s’exténue comme le héros', () => {
+      deuxManches([5, 5], { nature: 'profil', id: 'humain' });
+      expect(get().sequence, 'Bonus d’Endurance 3 : il tient encore').not.toBeNull();
+      for (let i = 0; i < 10 && get().sequence; i++) {
+        const [mien, sien] = garanti(get().pendingCascade?.participants[0].participants, 'bras-de-fer', 'rangées');
+        poseManche({ [mien.id]: -5, [sien.id]: -5 });
+      }
+      expect(issue()).toBe('joueur');
+    });
   });
 
   it('premier à 10 DR cumulés : la partie s’achève sur SON nom (NADJ 57 l.7)', () => {
@@ -656,7 +699,7 @@ describe('#1279 S4 — le formulaire est masqué pendant TOUTE partie, quel que 
     it(`${jeu} : tant que la partie court, le formulaire est masqué`, () => {
       const g = banc.getState;
       const [a, b] = g().party;
-      creditBourse(g, banc.setState, a.id, { gold: 0, silver: 5, brass: 0 });
+      verserEnBourse(g, banc.setState, a.id, { gold: 0, silver: 5, brass: 0 });
       g().jouerALaTaverne(a.id, { gameId: jeu, opponent: { nature: 'heros', id: b.id }, stakeBrass: 24, tablePlayers: 2 });
       if (!activeSequence(g)) return; // partie dénouée dans le tick : plus rien à masquer
       survivantes.push(jeu);
@@ -689,7 +732,7 @@ describe('la mise d’une partie', () => {
   function attables(bourses: [number, number]): [Combatant, Combatant] {
     const vides = twoHeroes().map((h) => ({ ...h, items: (h.items ?? []).map((it) => (it.money ? { ...it, money: { gold: 0, silver: 0, brass: 0 } } : it)) }));
     banc.setState({ party: vides });
-    bourses.forEach((brass, i) => { if (brass) creditBourse(get, banc.setState, vides[i].id, { gold: 0, silver: 0, brass }); });
+    bourses.forEach((brass, i) => { if (brass) verserEnBourse(get, banc.setState, vides[i].id, { gold: 0, silver: 0, brass }); });
     return [get().party[0], get().party[1]];
   }
 

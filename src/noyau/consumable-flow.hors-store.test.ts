@@ -6,6 +6,7 @@
  *  - les effets durables expirent à l'échéance (`purgeClockEffects`), États d'horloge compris.
  * Sur la DONNÉE RÉELLE (belladone / mystracine — LDB 71/72).
  */
+import { alcoholFailures } from '../engine/passifsDIvresse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -15,7 +16,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { unitesDeLObjet } from '../engine/items/inventaire';
 import { seedBattleRng } from './battleRng';
 import { echoirLesEffets, echuAHorloge, hasCondition } from '../engine/conditions';
-import { alcoholFailures, dessouler, porteurDIvresse } from '../engine/drunkenness';
+import { dessouler, porteurDIvresse } from '../engine/drunkenness';
 import { testValue } from '../engine/skills';
 import { hasTrait } from '../engine/traits/dispatch';
 import { applierDe } from './cascade';
@@ -27,9 +28,10 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resetData } from '../data/overrides';
 import { findTrappingById } from '../data';
 import type { Combatant } from '../engine/types';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,7 +44,7 @@ function hero(name: string, over: Partial<Combatant> = {}): Combatant {
 function giveItem(h: Combatant, trappingId: string, uid: string): void {
   const it = itemFromTrappingById(trappingId, idsDeTest)!;
   it.uid = uid;
-  h.items = [...(h.items ?? []), it];
+  poserLInventaire(h, [...(h.items ?? []), it]);
 }
 
 beforeEach(() => {
@@ -302,14 +304,14 @@ describe('rhum tord-boyaux (MDG 93 l.37) — un Test, l’échec vaut deux verre
     expect(porteurDIvresse(h)?.ivre).toEqual({ echecs: 2, rangee: 'meilleur-ami' });
     expect(h.activeEffects?.some((effet) => effet.ignoreAnimosity)).toBe(true);
     expect(charme(h)).toBe(sobre - 20);
-    expect(hasTrait(h.traits, 'perturbant')).toBe(true);
+    expect(hasTrait(h, 'perturbant')).toBe(true);
 
     dessouler(h, 0, 10);
     echoirLesEffets(h, echuAHorloge(0), []);
     expect(porteurDIvresse(h)).toBeUndefined();
     expect(h.activeEffects?.some((effet) => effet.ignoreAnimosity)).toBe(false);
     expect(charme(h)).toBe(sobre);
-    expect(hasTrait(h.traits, 'perturbant')).toBe(false);
+    expect(hasTrait(h, 'perturbant')).toBe(false);
   });
 
   it('Test réussi : ni ivresse, ni Charme, ni Trait', () => {
@@ -317,6 +319,6 @@ describe('rhum tord-boyaux (MDG 93 l.37) — un Test, l’échec vaut deux verre
     const h = boire(7, 2, true);
     expect(alcoholFailures(h)).toBe(0);
     expect(charme(h)).toBe(sobre);
-    expect(hasTrait(h.traits, 'perturbant')).toBe(false);
+    expect(hasTrait(h, 'perturbant')).toBe(false);
   });
 });

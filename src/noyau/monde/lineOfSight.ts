@@ -9,7 +9,6 @@
  */
 import {
   Scene,
-  areteOcculte,
   casesDeFace,
   tileAt,
   hauteurDe,
@@ -21,11 +20,11 @@ import {
   cransDeCouvertPerdus,
   structureIsDown,
   wallBetween,
-  wallOnSight,
   aDesVolets,
   croiseeOuverte,
   type WallSeg,
 } from './scene';
+import { areteOcculte, wallOnSight } from './vueDesAretes';
 import {
   echelleDe,
   type Echelle,
@@ -294,7 +293,7 @@ export const distanceDeVue = (scene: Scene | null, a: PointVu, b: PointVu, cat: 
 const rayonDuPoint = (scene: Scene, p: PointVu, cat: Catalogue): number | undefined =>
   (p.size === undefined && p.footprint === undefined ? undefined : rayonDuCorps(p, sceneMetresPerTile(scene), cat));
 
-/** La portée du voile à l'`echelle` du plan, infinie sans : la case au contact se voit toujours. EDOC 052 l.31, l.35 ;
+/** La portée du voile à l'`echelle` du plan, infinie sans : la case au contact se voit toujours. EDOC 052 l.29, l.33 ;
  *  Lustria 83 l.48, l.56 */
 export const porteeDuVoile = ({ porteeM }: VoileDeVue, echelle: Echelle): number => (porteeM === undefined ? Infinity : casesDansLaPortee(porteeM, echelle));
 

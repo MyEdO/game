@@ -3,10 +3,12 @@
  * embauché, chacun à sa fiche : le chirurgien y veille les malades (MyEdO/game#5150), un membre tiré au sort y subit toute la feuille
  * d'un événement, et tous défendent le pont à l'abordage. LDB 09 l.265 ; MDG 65 l.68 ; MDG 77 l.11-20 ; MDG 79 l.56-89
  */
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { isOutOfAction } from '../engine/conditions';
 import { desDuTest } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -36,7 +38,7 @@ import { auContact } from './monde/footprint';
 import { pathTo } from './monde/path';
 import { registerScene } from './monde/registreDesScenes';
 import { groupesDesPresents } from './personneChoisie';
-import { emptyScene, heightAt } from './monde/scene';
+import { heightAt } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { ficheDuPnjDeScene, veilleursDeLaScene } from './monde/sceneNpc';
 import { blessuresDuBord, estDuBord, gensDuBord, idDeLaSceneDuBord, nombreDInscrits } from './registresDuBord';
@@ -314,7 +316,7 @@ describe('à l’abordage, l’équipage embauché se bat sur notre pont (MDG 65
     await ouvrir();
     const [mort, blesse] = notres();
     mort.dead = true;
-    blesse.wounds = { ...blesse.wounds, current: 3 };
+    poserLesBlessures(blesse, { ...blesse.wounds, current: 3 });
     tomber(hostiles());
     expect(checkBattleOver(get, set)).toBe(true);
     draineCascade(get);

@@ -144,9 +144,6 @@ export type RoleDeScenario = keyof typeof HEROS_DE_SCENARIO;
 
 const ORDRE = ['soldat', 'tueur', 'sorcier', 'pretre', 'chasseur', 'apothicaire', 'voleur', 'repurgateur'] as const satisfies readonly RoleDeScenario[];
 
-/** L'id STABLE du héros de scénario `role`. */
-export const idDuHerosDeScenario = (role: RoleDeScenario): string => HEROS_DE_SCENARIO[role].id;
-
 /** Le héros de scénario `role`, copie fraîche. */
 export function herosDeScenario(idNeuf: FabriqueDId, role: RoleDeScenario): Combatant {
   const heros = heroDeFiche(HEROS_DE_SCENARIO[role], idNeuf);

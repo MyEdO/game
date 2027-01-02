@@ -9,23 +9,23 @@ import { facteurDePrixDeLObjet } from '../size';
 import { estMagique } from '../qualities/dispatch';
 import { estIntacte, valeurDInstance } from '../harvest';
 import { fromBrass, toBrass } from '../money';
-import { refKey } from '../careerSlots';
 import { garanti } from '../../lib/garanti';
 import { itemCapability, objetsAuMonde } from '../capabilities';
 import type { FabriqueDId } from '../fabriqueDId';
 import type { SourceDuFait } from '../journal';
-import { entreeDeFait, faitDePossession, objetPossede } from '../faits';
+import { faitsParBien } from '../faits';
 import type { Applique } from '../faits';
 import { prixDeFicheDeLObjet, unitesDuLot } from './gabarit';
 import { refusDOter } from './mecanisme';
 import { encombrementPorte, totalEncumbrance } from './charge';
 import { recomputeLoadout } from './armesDuPorteur';
 import { armuresSansLeurDoublure } from './port';
-import { recevoirLObjet } from './reception';
+import { poserLInventaire } from './pose';
+import { rangerLesObjets } from './reception';
 import { enEtatDeServir } from './etat';
 import { matiereDuGroupe } from '../../data/schemas/catalogue/objets';
 
-/** La part qui reste au lot `i`, son unité entamée comptée à ses doses restantes (`TrappingData.doses`). HEPG 09 l.152 */
+/** La part qui reste au lot `i`, son unité entamée comptée à ses doses restantes (`TrappingData.doses`). HEPG 09 l.150 */
 export function partRestante(i: Pick<ItemInstance, 'trappingId' | 'dosesPrises' | 'qty'>, cat: Catalogue): number {
   const doses = i.dosesPrises && entreeDe('trappings', i.trappingId, cat)?.doses;
   return doses ? 1 - (i.dosesPrises ?? 0) / doses / unitesDeLObjet(i) : 1;
@@ -50,7 +50,7 @@ export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<Item
 }
 
 /** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`), `cru`,
- *  celui-là que nul état n'assainit ni n'altère (`etatsDObjet`), ou `alimentOuVetement` ? DSLF 079 l.25 ; DSLF 119 l.9 ; LRCC 23 l.399 */
+ *  celui-là que nul état n'assainit ni n'altère (`etatsDObjet`), ou `alimentOuVetement` ? DSLF 079 l.25 ; DSLF 119 l.9 ; LRCC 23 l.397 */
 export function deLaNatureVisee(it: Pick<ItemInstance, 'trappingId' | 'sauvage' | 'etat' | 'subType'>, visee: NonNullable<NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>['nature']>, cat: Catalogue): boolean {
   const fiche = entreeDe('trappings', it.trappingId, cat);
   if (visee === 'alimentOuVetement') return !!fiche?.aliment || it.subType === 'vetements-et-accessoires';
@@ -175,6 +175,14 @@ export const prisesEntieres = (c: Combatant, objets: readonly ItemInstance[]): R
   return Object.fromEntries((c.items ?? []).filter((i) => uids.has(i.uid) || (i.inside !== undefined && uids.has(i.inside))).map((i) => [i.uid, unitesDeLObjet(i)]));
 };
 
+/** Les unités de `i` qu'un seul achat de la liste des prix donne (`unitesDuLot`), et ce qu'un objet pris en entier contient : l'un des Biens
+ *  de `c`, là où le livre en prend un. CRB 047 l.69 ; LDB 22 l.107 ; LDB 62 l.113 */
+export function prisesDUnAchat(c: Combatant, i: ItemInstance, cat: Catalogue): Record<string, number> {
+  const fiche = entreeDe('trappings', i.trappingId, cat);
+  const n = fiche ? unitesDuLot(fiche) : 1;
+  return n < unitesDeLObjet(i) ? { [i.uid]: n } : prisesEntieres(c, [i]);
+}
+
 /** `n` unités du lot `i`, à leur part de sa valeur de marché. */
 const partDuLot = (i: ItemInstance, n: number): ItemInstance =>
   ({ ...i, qty: n, ...(i.valeurDeMarche ? { valeurDeMarche: fromBrass(Math.round((toBrass(i.valeurDeMarche) * n) / unitesDeLObjet(i))) } : {}) });
@@ -185,7 +193,7 @@ export const partagerLeLot = (items: readonly ItemInstance[], uid: string, n: nu
 
 /** Maintient à jamais des pièces récoltées de `c` encore intactes (`estIntacte`), les plus précieuses d'abord, jusqu'à ce
  *  qu'il en garde `enc` unités ainsi ; un lot qui les dépasse se partage. Rend les unités nouvellement maintenues ; leur état suit
- *  (`synchroniserLesPiecesRecoltees`). ZI 46 l.142 */
+ *  (`synchroniserLesPiecesRecoltees`). ZI 46 l.140 */
 export function maintenirLesPieces(c: Combatant, enc: number, idNeuf: FabriqueDId, cat: Catalogue): number {
   const parUnite = (i: ItemInstance): number => (i.valeurDeMarche ? toBrass(i.valeurDeMarche) / unitesDeLObjet(i) : 0);
   const libre = enc - (c.items ?? []).filter((i) => i.recolte?.maintenue).reduce((n, i) => n + unitesDeLObjet(i), 0);
@@ -197,34 +205,42 @@ export function maintenirLesPieces(c: Combatant, enc: number, idNeuf: FabriqueDI
     const garde = partDuLot(lot, n);
     garde.recolte = { ...lot.recolte!, maintenue: true };
     const laisse = unitesDeLObjet(lot) - n;
-    c.items = c.items!.flatMap((i) => (i !== lot ? [i] : laisse > 0 ? [partDuLot(lot, laisse), { ...garde, uid: idNeuf('it') }] : [garde]));
+    poserLInventaire(c, c.items!.flatMap((i) => (i !== lot ? [i] : laisse > 0 ? [partDuLot(lot, laisse), { ...garde, uid: idNeuf('it') }] : [garde])));
     reste -= n;
   }
   recomputeLoadout(c, cat);
   return Math.max(0, libre - reste);
 }
 
-/** Retire de `c` les unités `prises` (uid → unités) : un paquet décroît, et la valeur de marché de son lot avec lui, un objet épuisé sort, ce qu'il contenait et que
- *  `prises` laisse n'est plus rangé, l'armure qui exigeait la doublure sortie s'ôte (`armuresSansLeurDoublure`), puis l'équipement se re-dérive ; dit dans `a`, sous `source`, un fait `possession` par bien retiré (son trapping et sa spécialisation, sinon son instance), ses
+/** Ôte de `c`, sans fait, les unités `prises` (uid → unités) : un paquet décroît, et la valeur de marché de son lot avec lui, un objet épuisé sort, ce qu'il contenait et que
+ *  `prises` laisse n'est plus rangé, l'armure qui exigeait la doublure sortie s'ôte (`armuresSansLeurDoublure`), puis l'équipement se re-dérive. Rend les objets pris, chacun à ses unités prises. Mute `c`. */
+function oterLesUnites(c: Combatant, prises: Readonly<Record<string, number>>, cat: Catalogue): { it: ItemInstance; n: number }[] {
+  const avant = c.items ?? [];
+  const pris = avant.flatMap((it) => (prises[it.uid] ? [{ it, n: prises[it.uid] }] : []));
+  const restants = avant.flatMap((i) => {
+    const reste = unitesDeLObjet(i) - (prises[i.uid] ?? 0);
+    return !prises[i.uid] ? [i] : reste > 0 ? [partDuLot(i, reste)] : [];
+  });
+  poserLInventaire(c, restants);
+  const uids = new Set(restants.map((i) => i.uid));
+  for (const i of restants) if (i.inside !== undefined && i.inside in prises && !uids.has(i.inside)) i.inside = undefined;
+  for (const i of armuresSansLeurDoublure(avant, restants, cat)) i.equipped = false;
+  recomputeLoadout(c, cat);
+  return pris;
+}
+
+/** Retire de `c` les unités `prises` (`oterLesUnites`) ; dit dans `a`, sous `source`, un fait `possession` par bien retiré (son trapping et sa spécialisation, sinon son instance), ses
  *  unités sommées. Mute `c`. */
 export function retirerLesUnites(
   c: Combatant, prises: Readonly<Record<string, number>>, a: Applique, source: SourceDuFait | undefined, cat: Catalogue,
 ): void {
-  const sorties = new Map<string, { it: ItemInstance; n: number }>();
-  const avant = c.items ?? [];
-  c.items = avant.flatMap((i) => {
-    const m = prises[i.uid];
-    if (!m) return [i];
-    const cle = i.trappingId ? refKey(i.trappingId, i.spec) : i.uid;
-    sorties.set(cle, { it: sorties.get(cle)?.it ?? i, n: (sorties.get(cle)?.n ?? 0) + m });
-    const reste = unitesDeLObjet(i) - m;
-    return reste > 0 ? [partDuLot(i, reste)] : [];
-  });
-  const restants = new Set(c.items.map((i) => i.uid));
-  for (const i of c.items) if (i.inside !== undefined && i.inside in prises && !restants.has(i.inside)) i.inside = undefined;
-  for (const i of armuresSansLeurDoublure(avant, c.items, cat)) i.equipped = false;
-  recomputeLoadout(c, cat);
-  for (const { it, n } of sorties.values()) a.push(entreeDeFait(c, faitDePossession(c, objetPossede(it, cat), -n), source));
+  a.push(...faitsParBien(c, oterLesUnites(c, prises, cat).map(({ it, n }) => ({ it, n: -n })), source, cat));
+}
+
+/** Change les unités `prises` de `c` en `neuf`, sans fait : ce qu'il avait déjà a changé de forme. Mute `c`. ZI 47 l.113 */
+export function changerLesUnites(c: Combatant, prises: Readonly<Record<string, number>>, neuf: ItemInstance, cat: Catalogue): void {
+  oterLesUnites(c, prises, cat);
+  rangerLesObjets(c, [neuf], cat);
 }
 
 /** `n` unités de l'objet `uid` de `c` seules de leur lot : d'un paquet plus gros, elles sortent, déposées, sous un `uid` neuf. Mute `c`.
@@ -233,8 +249,8 @@ export function isolerDuLot(c: Combatant, uid: string, idNeuf: FabriqueDId, cat:
   const lot = garanti(c.items?.find((i) => i.uid === uid), uid, 'objet du lot');
   if (unitesDeLObjet(lot) <= n) return lot;
   const part = { ...partDuLot(lot, n), uid: idNeuf('it'), equipped: false };
-  retirerLesUnites(c, { [uid]: n }, [], undefined, cat);
-  return recevoirLObjet(c, part, cat);
+  oterLesUnites(c, { [uid]: n }, cat);
+  return rangerLesObjets(c, [part], cat)[0];
 }
 
 /** Pose l'état `etat` (`ItemInstance.etat`) sur `nombre` unités au plus des objets `uids` de `c`, isolées de leur lot, hors celles qui le
@@ -257,7 +273,7 @@ export function poserLEtatDeLObjet(c: Combatant, uids: readonly string[], etat: 
 export function multiplierLeLot(c: Combatant, uid: string, facteur: number, idNeuf: FabriqueDId, cat: Catalogue): void {
   const lot = garanti(c.items?.find((i) => i.uid === uid), uid, 'objet du lot');
   if (lot.qty !== undefined) Object.assign(lot, partDuLot(lot, Math.floor(lot.qty * facteur)));
-  else for (let i = 1; i < facteur; i++) recevoirLObjet(c, { ...structuredClone(lot), uid: idNeuf('it'), equipped: false }, cat);
+  else rangerLesObjets(c, Array.from({ length: Math.max(0, Math.ceil(facteur) - 1) }, () => ({ ...structuredClone(lot), uid: idNeuf('it'), equipped: false })), cat);
 }
 
 /** CONSOMME les `unites` tirées d'une munition LÀ OÙ ELLE VIT : le stock du poste servi (`mannedPoste.ammo`), décrémenté et vidé à 0, ou

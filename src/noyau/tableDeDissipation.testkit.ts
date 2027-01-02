@@ -6,9 +6,9 @@
 import { initialNet, type EtatDeJeu } from './etat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { spawnEnemy } from './monde/spawn';
-import { emptyScene } from './monde/scene';
 import type { ActiveEffect } from '../engine/types';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** L'écriture d'état qui pose la table, côté `mode`, chaque ennemi portant `porteurs[id]` Sorts. */
 export function tableDeDissipation(mode: 'hote' | 'invite', porteurs: Record<string, number>): Partial<EtatDeJeu> {

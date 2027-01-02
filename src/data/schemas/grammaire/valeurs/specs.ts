@@ -25,10 +25,8 @@ const specEntrySchema = nommerChamps(z.strictObject({
   races: refs('race', { min: 1 }).optional(),
   isolee: z.literal(true).optional(),
   horsDesMurs: z.literal(true).optional(),
-  /** Les sœurs qu'elle couvre, générique : « (Région) » pour « (Reikland) ». LDB 11 l.204 */
-  cas: z.array(z.string()).min(1).optional(),
   maison: maisonSchema.optional(),
-}).superRefine((entree, ctx) => refuserSansProvenance(entree, ctx, 'de la spécialisation')), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, races: { label: "races", hint: "Seules ces races l’apprennent ; vide : toutes" }, isolee: { label: "isolée de ses sœurs" }, horsDesMurs: { label: "se joue hors des agglomérations" }, cas: { label: "ses cas", hint: "Les spécialisations qu’un livre désigne par elle : « (Reikland) » sous « (Région) »" }, maison: { label: "arbitrage maison" } });
+}).superRefine((entree, ctx) => refuserSansProvenance(entree, ctx, 'de la spécialisation')), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, races: { label: "races", hint: "Seules ces races l’apprennent ; vide : toutes" }, isolee: { label: "isolée de ses sœurs" }, horsDesMurs: { label: "se joue hors des agglomérations" }, maison: { label: "arbitrage maison" } });
 
 /**
  * CATALOGUE DE SPÉCIALISATIONS d'une entrée (`specs[]`) : un ESPACE DE NOMS, clé `id`, désigné par
@@ -36,3 +34,18 @@ const specEntrySchema = nommerChamps(z.strictObject({
  * le composent, aucun des deux ne le retape.
  */
 export const specsSchema = listeCle(specEntrySchema, 'id', { espace: {} });
+
+/** Un GROUPE de spécialisations qu'une référence laisse à choisir (`choix: { groupe }`) : ses `membres` sont des entrées
+ *  `specs[]` de la même def. LDB 08 l.140 ; LDB 09 l.502 */
+export const groupesDeSpecsSchema = listeCle(nommerChamps(z.strictObject({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  source: sourceRefSchema,
+  alsoIn: z.array(secondarySourceRefSchema).optional(),
+  membres: z.array(z.string().min(1)).min(1),
+}), {
+  id: { label: 'identifiant' }, label: { label: 'libellé' }, source: { label: 'source' }, alsoIn: { label: 'autres sources' },
+  membres: { label: 'membres', hint: 'Les spécialisations de la même liste où l’on choisit' },
+}), 'id');
+/** Un groupe de spécialisations (`groupesDeSpecsSchema`). */
+export type GroupeDeSpecs = z.output<typeof groupesDeSpecsSchema>[number];

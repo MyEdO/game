@@ -14,10 +14,11 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applierDe } from './cascade';
 import { avecLaPosition } from './compagnies';
 import type { CampaignVessel } from './etat';
-import { buildRiverDayCascade, continueRiverDayAfterCascade, reparationDeCommande, vitesseDeDescente } from './riverVoyageFlow';
+import { buildRiverDayCascade, continueRiverDayAfterCascade, reparationDeCommande } from './riverVoyageFlow';
 import { ameliorationsAuChantier, devisDAmelioration } from './voyageEnMer/chantier';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import type { MapRoute, WorldMap } from './worldMap';
+import { vitesseDeDescente } from './etatDeLaDescente';
 
 const SOURCE = { book: 'livre-de-coque', page: 1 };
 const RAPIDE = 'coque-rapide-de-test';

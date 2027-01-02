@@ -569,6 +569,7 @@
     "id": "bouclier",
     "type": "trappings",
     "label": "Bouclier",
+    "icon": "objet/bouclier",
     "accord": "masculin",
     "categorie": "melee",
     "subType": {
@@ -652,6 +653,7 @@
     "id": "bouclier-grand",
     "type": "trappings",
     "label": "Bouclier (Grand)",
+    "icon": "objet/bouclier",
     "accord": "masculin",
     "categorie": "melee",
     "subType": {
@@ -734,6 +736,7 @@
     "id": "bouclier-targe",
     "type": "trappings",
     "label": "Bouclier (Targe)",
+    "icon": "objet/bouclier",
     "accord": "masculin",
     "categorie": "melee",
     "subType": {
@@ -4439,6 +4442,7 @@
     "type": "trappings",
     "label": "Sarbacane",
     "accord": "feminin",
+    "icon": "objet/perche",
     "categorie": "distance",
     "subType": {
       "id": "sarbacane"
@@ -6542,6 +6546,7 @@
     "type": "trappings",
     "label": "Calotte de cuir",
     "accord": "feminin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "cuir-souple"
@@ -6619,6 +6624,7 @@
     "type": "trappings",
     "label": "Jambières de cuir",
     "accord": "femininPluriel",
+    "icon": "objet/jambieres",
     "categorie": "armor",
     "subType": {
       "id": "cuir-souple"
@@ -6834,6 +6840,7 @@
     "type": "trappings",
     "label": "Chausses de mailles",
     "accord": "femininPluriel",
+    "icon": "objet/mailles",
     "categorie": "armor",
     "subType": {
       "id": "mailles"
@@ -6897,6 +6904,7 @@
     "type": "trappings",
     "label": "Chemise de mailles",
     "accord": "feminin",
+    "icon": "objet/mailles",
     "categorie": "armor",
     "subType": {
       "id": "mailles"
@@ -6962,6 +6970,7 @@
     "type": "trappings",
     "label": "Coiffe de mailles",
     "accord": "feminin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "mailles"
@@ -7038,6 +7047,7 @@
     "type": "trappings",
     "label": "Cotte de mailles",
     "accord": "feminin",
+    "icon": "objet/mailles",
     "categorie": "armor",
     "subType": {
       "id": "mailles"
@@ -7103,6 +7113,7 @@
     "type": "trappings",
     "label": "Brassards",
     "accord": "masculinPluriel",
+    "icon": "objet/brassards",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -7181,6 +7192,7 @@
     "type": "trappings",
     "label": "Heaume",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -7268,6 +7280,7 @@
     "type": "trappings",
     "label": "Heaume ouvert",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -7340,6 +7353,7 @@
     "type": "trappings",
     "label": "Jambières d'acier",
     "accord": "femininPluriel",
+    "icon": "objet/jambieres",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -7577,6 +7591,7 @@
     "label": "Cale matelassée",
     "accord": "feminin",
     "categorie": "armor",
+    "icon": "objet/heaume",
     "subType": {
       "id": "doublure"
     },
@@ -7608,6 +7623,7 @@
     "type": "trappings",
     "label": "Camail",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "doublure"
@@ -7722,6 +7738,7 @@
     "type": "trappings",
     "label": "Bassinet",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -7790,6 +7807,7 @@
     "type": "trappings",
     "label": "Armet",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -7891,6 +7909,7 @@
     "type": "trappings",
     "label": "Salade",
     "accord": "feminin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -8270,6 +8289,7 @@
     "type": "trappings",
     "label": "Baril",
     "accord": "masculin",
+    "icon": "objet/tonneau",
     "categorie": "trapping",
     "subType": {
       "id": "sacs-et-contenants"
@@ -8401,6 +8421,7 @@
     "type": "trappings",
     "label": "Chope en étain",
     "accord": "feminin",
+    "icon": "repos/chope",
     "categorie": "trapping",
     "subType": {
       "id": "sacs-et-contenants"
@@ -8831,6 +8852,7 @@
     "type": "trappings",
     "label": "Tonneau",
     "accord": "masculin",
+    "icon": "objet/tonneau",
     "categorie": "trapping",
     "subType": {
       "id": "sacs-et-contenants"
@@ -8974,6 +8996,7 @@
     "type": "trappings",
     "label": "Amulette",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "shape": {
       "id": "amulette"
     },
@@ -9007,6 +9030,7 @@
     "type": "trappings",
     "label": "Bijoux",
     "accord": "masculinPluriel",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9043,6 +9067,7 @@
     "type": "trappings",
     "label": "Bottes",
     "accord": "femininPluriel",
+    "icon": "objet/bottes",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9088,6 +9113,7 @@
     "type": "trappings",
     "label": "Canne de marche",
     "accord": "feminin",
+    "icon": "objet/baton",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9241,6 +9267,7 @@
     "type": "trappings",
     "label": "Masque",
     "accord": "masculin",
+    "icon": "objet/masque",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9268,6 +9295,7 @@
     "type": "trappings",
     "label": "Chapeau",
     "accord": "masculin",
+    "icon": "objet/chapeau",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9326,6 +9354,7 @@
     "type": "trappings",
     "label": "Chaussures",
     "accord": "femininPluriel",
+    "icon": "objet/bottes",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9370,6 +9399,7 @@
     "type": "trappings",
     "label": "Chevalière",
     "accord": "feminin",
+    "icon": "objet/anneau",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9410,6 +9440,7 @@
     "type": "trappings",
     "label": "Costume",
     "accord": "masculin",
+    "icon": "objet/tenue",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9438,6 +9469,7 @@
     "type": "trappings",
     "label": "Épingle",
     "accord": "feminin",
+    "icon": "objet/insigne",
     "packSize": 6,
     "categorie": "trapping",
     "subType": {
@@ -9479,6 +9511,7 @@
     "type": "trappings",
     "label": "Gants",
     "accord": "masculinPluriel",
+    "icon": "objet/gants",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9524,6 +9557,7 @@
     "type": "trappings",
     "label": "Habit de cour",
     "accord": "masculin",
+    "icon": "objet/tenue",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9643,6 +9677,7 @@
     "type": "trappings",
     "label": "Parfum",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9671,6 +9706,7 @@
     "type": "trappings",
     "label": "Poudre pour le visage",
     "accord": "feminin",
+    "icon": "objet/pot",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9698,6 +9734,7 @@
     "type": "trappings",
     "label": "Robes",
     "accord": "femininPluriel",
+    "icon": "objet/tenue",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9743,6 +9780,7 @@
     "type": "trappings",
     "label": "Sceptre",
     "accord": "masculin",
+    "icon": "objet/baton",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9783,6 +9821,7 @@
     "type": "trappings",
     "label": "Symbole religieux",
     "accord": "masculin",
+    "icon": "objet/amulette",
     "shape": {
       "id": "symbole_religieux"
     },
@@ -9846,6 +9885,7 @@
     "type": "trappings",
     "label": "Uniforme",
     "accord": "masculin",
+    "icon": "objet/tenue",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9890,6 +9930,7 @@
     "type": "trappings",
     "label": "Vêtements",
     "accord": "masculinPluriel",
+    "icon": "objet/tenue",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9935,6 +9976,7 @@
     "type": "trappings",
     "label": "Tablier",
     "accord": "masculin",
+    "icon": "objet/tenue",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -9983,6 +10025,7 @@
     "type": "trappings",
     "label": "Livrée",
     "accord": "feminin",
+    "icon": "objet/tenue",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -10030,6 +10073,7 @@
     "type": "trappings",
     "label": "Insigne",
     "accord": "masculin",
+    "icon": "objet/insigne",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -10057,6 +10101,7 @@
     "type": "trappings",
     "label": "Symbole de grade",
     "accord": "masculin",
+    "icon": "objet/insigne",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -10081,6 +10126,7 @@
     "type": "trappings",
     "label": "Perruque",
     "accord": "feminin",
+    "icon": "objet/chapeau",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -10105,6 +10151,7 @@
     "type": "trappings",
     "label": "Casquette",
     "accord": "feminin",
+    "icon": "objet/chapeau",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -10129,6 +10176,7 @@
     "type": "trappings",
     "label": "Couronne de fleurs",
     "accord": "feminin",
+    "icon": "objet/couronne",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -10153,6 +10201,7 @@
     "type": "trappings",
     "label": "Fourrures de rhinox",
     "accord": "femininPluriel",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -10178,6 +10227,7 @@
     "type": "trappings",
     "label": "Mortier",
     "accord": "masculin",
+    "icon": "objet/chapeau",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -10202,6 +10252,7 @@
     "type": "trappings",
     "label": "Couronne de Triton",
     "accord": "feminin",
+    "icon": "objet/couronne",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -10373,6 +10424,7 @@
     "type": "trappings",
     "label": "Bière, tonnelet",
     "accord": "feminin",
+    "icon": "objet/tonneau",
     "categorie": "trapping",
     "subType": {
       "id": "nourriture-boisson-et-hebergement"
@@ -11124,6 +11176,7 @@
     "type": "trappings",
     "label": "Aiguille",
     "accord": "feminin",
+    "icon": "objet/aiguille",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11152,6 +11205,7 @@
     "type": "trappings",
     "label": "Balai",
     "accord": "masculin",
+    "icon": "objet/balai",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11179,6 +11233,7 @@
     "type": "trappings",
     "label": "Béquille",
     "accord": "feminin",
+    "icon": "medical/bequille",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11206,6 +11261,7 @@
     "type": "trappings",
     "label": "Bésicles",
     "accord": "femininPluriel",
+    "icon": "objet/besicles",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11316,6 +11372,7 @@
     "type": "trappings",
     "label": "Binette",
     "accord": "feminin",
+    "icon": "objet/pelle",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11343,6 +11400,7 @@
     "type": "trappings",
     "label": "Boulier",
     "accord": "masculin",
+    "icon": "objet/boulier",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11370,6 +11428,7 @@
     "type": "trappings",
     "label": "Brosse pour le sol",
     "accord": "feminin",
+    "icon": "objet/brosse",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11397,6 +11456,7 @@
     "type": "trappings",
     "label": "Cachet, gravé",
     "accord": "masculin",
+    "icon": "objet/cachet",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11424,6 +11484,7 @@
     "type": "trappings",
     "label": "Ciseau",
     "accord": "masculin",
+    "icon": "objet/ciseau",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11452,6 +11513,7 @@
     "type": "trappings",
     "label": "Clef",
     "accord": "feminin",
+    "icon": "interface/cle",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11497,6 +11559,7 @@
     "type": "trappings",
     "label": "Clou",
     "accord": "masculin",
+    "icon": "objet/clou",
     "packSize": 12,
     "categorie": "trapping",
     "subType": {
@@ -11526,6 +11589,7 @@
     "type": "trappings",
     "label": "Métal fondu",
     "accord": "masculin",
+    "icon": "objet/lingot",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11551,6 +11615,7 @@
     "type": "trappings",
     "label": "Couteau",
     "accord": "masculin",
+    "icon": "objet/dague",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11669,6 +11734,7 @@
     "type": "trappings",
     "label": "Cure-oreille",
     "accord": "masculin",
+    "icon": "objet/pince",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11696,6 +11762,7 @@
     "type": "trappings",
     "label": "Faucille",
     "accord": "feminin",
+    "icon": "objet/dague",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11724,6 +11791,7 @@
     "type": "trappings",
     "label": "Gaffe",
     "accord": "feminin",
+    "icon": "objet/perche",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11751,6 +11819,7 @@
     "type": "trappings",
     "label": "Hameçon",
     "accord": "masculin",
+    "icon": "objet/canne-a-peche",
     "packSize": 12,
     "categorie": "trapping",
     "subType": {
@@ -11793,6 +11862,7 @@
     "type": "trappings",
     "label": "Maillet",
     "accord": "masculin",
+    "icon": "objet/marteau",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11820,6 +11890,7 @@
     "type": "trappings",
     "label": "Marteau",
     "accord": "masculin",
+    "icon": "objet/marteau",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11848,6 +11919,7 @@
     "type": "trappings",
     "label": "Menottes",
     "accord": "femininPluriel",
+    "icon": "objet/menottes",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11906,6 +11978,7 @@
     "type": "trappings",
     "label": "Miroir à main",
     "accord": "masculin",
+    "icon": "objet/miroir",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -11950,6 +12023,7 @@
     "type": "trappings",
     "label": "Nécessaire antipoison",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12034,6 +12108,7 @@
     "type": "trappings",
     "label": "Nécessaire d'écriture",
     "accord": "masculin",
+    "icon": "objet/ecritoire",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12091,6 +12166,7 @@
     "type": "trappings",
     "label": "Pierres gravées des runes des Cadai",
     "accord": "feminin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12133,6 +12209,7 @@
     "type": "trappings",
     "label": "Nécessaire de déguisement",
     "accord": "masculin",
+    "icon": "objet/masque",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12185,6 +12262,7 @@
     "type": "trappings",
     "label": "Outils de crochetage",
     "accord": "masculinPluriel",
+    "icon": "objet/crochetage",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12246,6 +12324,7 @@
     "type": "trappings",
     "label": "Peigne",
     "accord": "masculin",
+    "icon": "objet/peigne",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12288,6 +12367,7 @@
     "type": "trappings",
     "label": "Pain de savon",
     "accord": "masculin",
+    "icon": "objet/brosse",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12333,6 +12413,7 @@
     "type": "trappings",
     "label": "Pelle",
     "accord": "feminin",
+    "icon": "objet/pelle",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12361,6 +12442,7 @@
     "type": "trappings",
     "label": "Perche",
     "accord": "feminin",
+    "icon": "objet/perche",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12426,6 +12508,7 @@
     "type": "trappings",
     "label": "Pied-de-biche",
     "accord": "masculin",
+    "icon": "objet/pied-de-biche",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12454,6 +12537,7 @@
     "type": "trappings",
     "label": "Piège à animal",
     "accord": "masculin",
+    "icon": "objet/piege",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12495,6 +12579,7 @@
     "type": "trappings",
     "label": "Piège à homme",
     "accord": "masculin",
+    "icon": "objet/piege",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12524,6 +12609,7 @@
     "type": "trappings",
     "label": "Pilon et Mortier",
     "accord": "masculinPluriel",
+    "icon": "objet/mortier",
     "shape": {
       "id": "pilon_et_mortier"
     },
@@ -12554,6 +12640,7 @@
     "type": "trappings",
     "label": "Pinces, acier",
     "accord": "femininPluriel",
+    "icon": "objet/pince",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12582,6 +12669,7 @@
     "type": "trappings",
     "label": "Pince à épiler",
     "accord": "feminin",
+    "icon": "objet/pince",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12610,6 +12698,7 @@
     "type": "trappings",
     "label": "Pinceau",
     "accord": "masculin",
+    "icon": "objet/pinceau",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12637,6 +12726,7 @@
     "type": "trappings",
     "label": "Pioche",
     "accord": "feminin",
+    "icon": "objet/pioche",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12682,6 +12772,7 @@
     "type": "trappings",
     "label": "Plume d'oie",
     "accord": "feminin",
+    "icon": "objet/plume",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12709,6 +12800,7 @@
     "type": "trappings",
     "label": "Râteau",
     "accord": "masculin",
+    "icon": "objet/pelle",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12736,6 +12828,7 @@
     "type": "trappings",
     "label": "Scie",
     "accord": "feminin",
+    "icon": "objet/scie",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12764,6 +12857,7 @@
     "type": "trappings",
     "label": "Seau",
     "accord": "masculin",
+    "icon": "objet/seau",
     "capabilities": {
       "waterContainer": true
     },
@@ -12794,6 +12888,7 @@
     "type": "trappings",
     "label": "Serpillère",
     "accord": "feminin",
+    "icon": "objet/balai",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12821,6 +12916,7 @@
     "type": "trappings",
     "label": "Télescope",
     "accord": "masculin",
+    "icon": "objet/longue-vue",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12870,6 +12966,7 @@
     "type": "trappings",
     "label": "Loupe",
     "accord": "feminin",
+    "icon": "objet/besicles",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12902,6 +12999,7 @@
     "type": "trappings",
     "label": "Instruments de torture",
     "accord": "masculinPluriel",
+    "icon": "objet/crochetage",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12926,6 +13024,7 @@
     "type": "trappings",
     "label": "Brosse",
     "accord": "feminin",
+    "icon": "objet/brosse",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -12950,6 +13049,7 @@
     "type": "trappings",
     "label": "Filet de pêche",
     "accord": "masculin",
+    "icon": "nautique/cordage",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13199,6 +13299,7 @@
     "type": "trappings",
     "label": "Éprouvettes",
     "accord": "femininPluriel",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13223,6 +13324,7 @@
     "type": "trappings",
     "label": "Alambic",
     "accord": "masculin",
+    "icon": "objet/alambic",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13247,6 +13349,7 @@
     "type": "trappings",
     "label": "Trépied",
     "accord": "masculin",
+    "icon": "objet/trepied",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13271,6 +13374,7 @@
     "type": "trappings",
     "label": "Mèche de cheveux",
     "accord": "feminin",
+    "icon": "objet/peigne",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -13296,6 +13400,7 @@
     "type": "trappings",
     "label": "Encre",
     "accord": "feminin",
+    "icon": "objet/ecritoire",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13321,6 +13426,7 @@
     "type": "trappings",
     "label": "Canne à pêche",
     "accord": "feminin",
+    "icon": "objet/canne-a-peche",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13345,6 +13451,7 @@
     "type": "trappings",
     "label": "Appâts",
     "accord": "masculinPluriel",
+    "icon": "objet/canne-a-peche",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13369,6 +13476,7 @@
     "type": "trappings",
     "label": "Sextant",
     "accord": "masculin",
+    "icon": "objet/sextant",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13393,6 +13501,7 @@
     "type": "trappings",
     "label": "Monocle",
     "accord": "masculin",
+    "icon": "objet/besicles",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13417,6 +13526,7 @@
     "type": "trappings",
     "label": "Sphère armillaire",
     "accord": "feminin",
+    "icon": "objet/sphere-armillaire",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13441,6 +13551,7 @@
     "type": "trappings",
     "label": "Planétaire",
     "accord": "masculin",
+    "icon": "objet/sphere-armillaire",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13465,6 +13576,7 @@
     "type": "trappings",
     "label": "Théodolite",
     "accord": "masculin",
+    "icon": "objet/trepied",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13492,6 +13604,7 @@
     "type": "trappings",
     "label": "Cartouchière",
     "accord": "feminin",
+    "icon": "objet/munition",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13519,6 +13632,7 @@
     "type": "trappings",
     "label": "Mèche",
     "accord": "feminin",
+    "icon": "objet/briquet",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13546,6 +13660,7 @@
     "type": "trappings",
     "label": "Longue-vue",
     "accord": "feminin",
+    "icon": "objet/longue-vue",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13571,6 +13686,7 @@
     "type": "trappings",
     "label": "Cadran lunaire",
     "accord": "masculin",
+    "icon": "objet/sextant",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13595,6 +13711,7 @@
     "type": "trappings",
     "label": "Sable à sécher l'encre",
     "accord": "masculin",
+    "icon": "objet/pot",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -13619,6 +13736,7 @@
     "type": "trappings",
     "label": "Trousse de toilette",
     "accord": "feminin",
+    "icon": "objet/peigne",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -15771,6 +15889,7 @@
     "type": "trappings",
     "label": "Laboratoire alchimique portatif",
     "accord": "masculin",
+    "icon": "objet/alambic",
     "categorie": "trapping",
     "subType": {
       "id": "outils-professionnels-et-ateliers"
@@ -15805,6 +15924,7 @@
     "type": "trappings",
     "label": "Laboratoire alchimique",
     "accord": "masculin",
+    "icon": "objet/alambic",
     "categorie": "trapping",
     "subType": {
       "id": "outils-professionnels-et-ateliers"
@@ -17461,6 +17581,7 @@
     "type": "trappings",
     "label": "Potion de guérison",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -17540,6 +17661,7 @@
     "type": "trappings",
     "label": "Potion de vitalité",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -17747,6 +17869,7 @@
     "type": "trappings",
     "label": "Tonique digestif",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -20846,6 +20969,7 @@
     "type": "trappings",
     "label": "Affiche",
     "accord": "feminin",
+    "icon": "fichier/document",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -20873,6 +20997,7 @@
     "type": "trappings",
     "label": "Allumette",
     "accord": "feminin",
+    "icon": "objet/briquet",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -20900,6 +21025,7 @@
     "type": "trappings",
     "label": "Assiette",
     "accord": "feminin",
+    "icon": "objet/ecuelle",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -20927,6 +21053,7 @@
     "type": "trappings",
     "label": "Bâche de toile",
     "accord": "feminin",
+    "icon": "objet/couchage",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -20955,6 +21082,7 @@
     "type": "trappings",
     "label": "Balle",
     "accord": "feminin",
+    "icon": "objet/munition",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -20982,6 +21110,7 @@
     "type": "trappings",
     "label": "Bandages",
     "accord": "masculinPluriel",
+    "icon": "objet/chiffon",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21034,6 +21163,7 @@
     "type": "trappings",
     "label": "Bâtonnet de fusain",
     "accord": "masculin",
+    "icon": "objet/craie",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21061,6 +21191,7 @@
     "type": "trappings",
     "label": "Boîte à amadou",
     "accord": "feminin",
+    "icon": "objet/briquet",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21088,6 +21219,7 @@
     "type": "trappings",
     "label": "Bol",
     "accord": "masculin",
+    "icon": "objet/ecuelle",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21115,6 +21247,7 @@
     "type": "trappings",
     "label": "Bougie",
     "accord": "feminin",
+    "icon": "objet/bougie",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21188,6 +21321,7 @@
     "type": "trappings",
     "label": "Casserole",
     "accord": "feminin",
+    "icon": "repos/marmite",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21216,6 +21350,7 @@
     "type": "trappings",
     "label": "Chiffons",
     "accord": "masculinPluriel",
+    "icon": "objet/chiffon",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21243,6 +21378,7 @@
     "type": "trappings",
     "label": "Corde",
     "accord": "feminin",
+    "icon": "nautique/cordage",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21284,6 +21420,7 @@
     "type": "trappings",
     "label": "Couvert",
     "accord": "masculin",
+    "icon": "objet/ecuelle",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21312,6 +21449,7 @@
     "type": "trappings",
     "label": "Couverture",
     "accord": "feminin",
+    "icon": "objet/couchage",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21340,6 +21478,7 @@
     "type": "trappings",
     "label": "Craie",
     "accord": "feminin",
+    "icon": "objet/craie",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21367,6 +21506,7 @@
     "type": "trappings",
     "label": "Dés",
     "accord": "masculinPluriel",
+    "icon": "navigation/des",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21394,6 +21534,7 @@
     "type": "trappings",
     "label": "Grappin",
     "accord": "masculin",
+    "icon": "objet/grappin",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21440,6 +21581,7 @@
     "type": "trappings",
     "label": "Clef des Secrets",
     "accord": "feminin",
+    "icon": "interface/cle",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21464,6 +21606,7 @@
     "type": "trappings",
     "label": "Instrument",
     "accord": "masculin",
+    "icon": "objet/luth",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21504,6 +21647,7 @@
     "type": "trappings",
     "label": "Petit instrument",
     "accord": "masculin",
+    "icon": "objet/luth",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21544,6 +21688,7 @@
     "type": "trappings",
     "label": "Grand instrument",
     "accord": "masculin",
+    "icon": "objet/luth",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21584,6 +21729,7 @@
     "type": "trappings",
     "label": "Porte-bougie",
     "accord": "masculin",
+    "icon": "objet/bougie",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21608,6 +21754,7 @@
     "type": "trappings",
     "label": "Lampe Davrich",
     "accord": "feminin",
+    "icon": "objet/lanterne",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21638,7 +21785,7 @@
           "secOcc": 1,
           "b0": 7,
           "b1": 7,
-          "sum": "18e436724c54af61"
+          "sum": "8bddfd5a04853faf"
         }
       ]
     },
@@ -21679,6 +21826,7 @@
     "type": "trappings",
     "label": "Lampe à huile",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21743,6 +21891,7 @@
     "type": "trappings",
     "label": "Lampe tempête",
     "accord": "feminin",
+    "icon": "objet/lanterne",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21822,6 +21971,7 @@
     "type": "trappings",
     "label": "Lanterne",
     "accord": "feminin",
+    "icon": "objet/lanterne",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21893,6 +22043,7 @@
     "type": "trappings",
     "label": "Cristal de lumière",
     "accord": "masculin",
+    "icon": "objet/lanterne",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -21947,6 +22098,7 @@
     "type": "trappings",
     "label": "Torche",
     "accord": "feminin",
+    "icon": "objet/torche",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22029,6 +22181,7 @@
     "type": "trappings",
     "label": "Marmite",
     "accord": "feminin",
+    "icon": "repos/marmite",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22057,6 +22210,7 @@
     "type": "trappings",
     "label": "Matraque",
     "accord": "feminin",
+    "icon": "objet/baton",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22084,6 +22238,7 @@
     "type": "trappings",
     "label": "Hamac",
     "accord": "masculin",
+    "icon": "objet/couchage",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22108,6 +22263,7 @@
     "type": "trappings",
     "label": "Paquet de cartes",
     "accord": "masculin",
+    "icon": "objet/cartes",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22135,6 +22291,7 @@
     "type": "trappings",
     "label": "Carquois",
     "accord": "masculin",
+    "icon": "objet/munition",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22159,6 +22316,7 @@
     "type": "trappings",
     "label": "Pipe et Tabac",
     "accord": "masculinPluriel",
+    "icon": "objet/pipe",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22186,6 +22344,7 @@
     "type": "trappings",
     "label": "Poupée",
     "accord": "feminin",
+    "icon": "objet/poupee",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22213,6 +22372,7 @@
     "type": "trappings",
     "label": "Porte-bonheur",
     "accord": "masculin",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22237,6 +22397,7 @@
     "type": "trappings",
     "label": "Sac de couchage",
     "accord": "masculin",
+    "icon": "objet/couchage",
     "shape": {
       "id": "sac_de_couchage"
     },
@@ -22313,6 +22474,7 @@
     "type": "trappings",
     "label": "Tasse",
     "accord": "feminin",
+    "icon": "repos/chope",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22340,6 +22502,7 @@
     "type": "trappings",
     "label": "Tente",
     "accord": "feminin",
+    "icon": "repos/campement",
     "capabilities": {
       "placesDAbri": 4
     },
@@ -22400,6 +22563,7 @@
     "type": "trappings",
     "label": "Petite tente",
     "accord": "feminin",
+    "icon": "repos/campement",
     "capabilities": {
       "placesDAbri": 2
     },
@@ -22460,6 +22624,7 @@
     "type": "trappings",
     "label": "Grande tente",
     "accord": "feminin",
+    "icon": "repos/campement",
     "capabilities": {
       "placesDAbri": 8
     },
@@ -22520,6 +22685,7 @@
     "type": "trappings",
     "label": "Épée d'entraînement en bois",
     "accord": "feminin",
+    "icon": "objet/arme",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22547,6 +22713,7 @@
     "type": "trappings",
     "label": "Relique",
     "accord": "feminin",
+    "icon": "objet/reliquaire",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22571,6 +22738,7 @@
     "type": "trappings",
     "label": "Tête de troll",
     "accord": "feminin",
+    "icon": "creature/crane",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22595,6 +22763,7 @@
     "type": "trappings",
     "label": "Tête de géant",
     "accord": "feminin",
+    "icon": "creature/crane",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22619,6 +22788,7 @@
     "type": "trappings",
     "label": "Tête de dragon",
     "accord": "feminin",
+    "icon": "creature/crane-cornu",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22643,6 +22813,7 @@
     "type": "trappings",
     "label": "Sifflet",
     "accord": "masculin",
+    "icon": "objet/sifflet",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22667,6 +22838,7 @@
     "type": "trappings",
     "label": "Poudres colorées",
     "accord": "femininPluriel",
+    "icon": "objet/pinceau",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22691,6 +22863,7 @@
     "type": "trappings",
     "label": "Breloque",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22715,6 +22888,7 @@
     "type": "trappings",
     "label": "Colifichet",
     "accord": "masculin",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22739,6 +22913,7 @@
     "type": "trappings",
     "label": "Crâne",
     "accord": "masculin",
+    "icon": "creature/crane",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22763,6 +22938,7 @@
     "type": "trappings",
     "label": "Marchandises",
     "accord": "femininPluriel",
+    "icon": "marchand/ballot",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22787,6 +22963,7 @@
     "type": "trappings",
     "label": "Peau de grand félin",
     "accord": "feminin",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22811,6 +22988,7 @@
     "type": "trappings",
     "label": "Étendard",
     "accord": "masculin",
+    "icon": "objet/etendard",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22845,6 +23023,7 @@
     "type": "trappings",
     "label": "Trophée",
     "accord": "masculin",
+    "icon": "creature/crane",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22869,6 +23048,7 @@
     "type": "trappings",
     "label": "Souvenirs",
     "accord": "masculinPluriel",
+    "icon": "marchand/ballot",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22893,6 +23073,7 @@
     "type": "trappings",
     "label": "Gamelles",
     "accord": "femininPluriel",
+    "icon": "objet/ecuelle",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -22917,6 +23098,7 @@
     "type": "trappings",
     "label": "Pavois",
     "accord": "masculin",
+    "icon": "objet/bouclier",
     "categorie": "melee",
     "subType": {
       "id": "base"
@@ -25751,6 +25933,7 @@
     "type": "trappings",
     "label": "Grappin (munition)",
     "accord": "masculin",
+    "icon": "objet/grappin",
     "categorie": "ammunition",
     "subType": {
       "id": "poudre-noire-et-ingenierie"
@@ -25899,6 +26082,7 @@
     "type": "trappings",
     "label": "Lance de fortune",
     "accord": "feminin",
+    "icon": "objet/lance",
     "categorie": "melee",
     "subType": null,
     "availability": null,
@@ -26017,6 +26201,7 @@
     "type": "trappings",
     "label": "Grosse chope lourdement renforcée",
     "accord": "feminin",
+    "icon": "repos/chope",
     "categorie": "melee",
     "subType": {
       "id": "base"
@@ -26065,7 +26250,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.65"
+      "note": "ZI 44 l.63"
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -26320,6 +26505,7 @@
     "id": "bouclier-de-jezail",
     "type": "trappings",
     "label": "Bouclier de jezaïl",
+    "icon": "objet/bouclier",
     "accord": "masculin",
     "categorie": "melee",
     "subType": {
@@ -26348,7 +26534,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.55"
+      "note": "ZI 44 l.53"
     },
     "shape": {
       "id": "rond"
@@ -26362,6 +26548,7 @@
     "type": "trappings",
     "label": "Pavois skaven",
     "accord": "masculin",
+    "icon": "objet/bouclier",
     "categorie": "melee",
     "subType": {
       "id": "base"
@@ -26439,7 +26626,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.59 ; Enc : LRCC 21 l.254 (Mitrailleuse ratling, 3*, part du tireur principal)."
+      "note": "ZI 44 l.57 ; Enc : LRCC 21 l.254 (Mitrailleuse ratling, 3*, part du tireur principal)."
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -26618,7 +26805,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.63 ; Enc et Groupe : LRCC 21 l.253 (Lance-maleflamme, 2*, part du tireur principal)."
+      "note": "ZI 44 l.61 ; Enc et Groupe : LRCC 21 l.253 (Lance-maleflamme, 2*, part du tireur principal)."
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -26912,7 +27099,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.67"
+      "note": "ZI 44 l.65"
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -27471,7 +27658,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.61 ; « Assommé » = État Sonné (VO Stunned). Groupe, Enc, Allonge, Dégâts et Atout Zzap ! (hallebarde, +1 Dégâts) : LRCC 21 l.73."
+      "note": "ZI 44 l.59 ; « Assommé » = État Sonné (VO Stunned). Groupe, Enc, Allonge, Dégâts et Atout Zzap ! (hallebarde, +1 Dégâts) : LRCC 21 l.73."
     },
     "shape": {
       "id": "hallebarde"
@@ -27509,7 +27696,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.61 ; ZI 44 l.83"
+      "note": "ZI 44 l.59 ; ZI 44 l.81"
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -28438,7 +28625,7 @@
         ]
       }
     },
-    "maison": "ZI 47 l.41 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 47 l.43 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
+    "maison": "ZI 47 l.41 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 47 l.43 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 47 l.271-278 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "onguent",
     "fabrication": {
       "composant": {
@@ -28524,7 +28711,7 @@
         }
       }
     },
-    "maison": "ZI 47 l.55 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 47 l.47 nomme aussi une préparation crue, que la table ne vend pas (l.286) : elle n’est pas offerte. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
+    "maison": "ZI 47 l.55 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 47 l.47 nomme aussi une préparation crue, que la table ne vend pas (l.276) : elle n’est pas offerte. ZI 47 l.271-278 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "potion",
     "preparations": [
       {
@@ -28719,7 +28906,7 @@
     "consumableDuration": {
       "heures": 8
     },
-    "maison": "ZI 47 l.63-71 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
+    "maison": "ZI 47 l.63-71 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 47 l.271-278 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -29138,7 +29325,7 @@
         }
       }
     },
-    "maison": "ZI 47 l.79-81 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
+    "maison": "ZI 47 l.79-81 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 47 l.271-278 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -29154,6 +29341,7 @@
     "type": "trappings",
     "label": "Potion à deux têtes",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -29221,13 +29409,14 @@
     "consumableDuration": {
       "heures": 1
     },
-    "maison": "ZI 47 l.93 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.203, l.241, l.269)."
+    "maison": "ZI 47 l.93 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.195, l.233, l.259)."
   },
   {
     "id": "remede-de-lurek",
     "type": "trappings",
     "label": "Remède de Lurek",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -29306,6 +29495,7 @@
     "type": "trappings",
     "label": "Solvant à bézoard",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -29419,6 +29609,7 @@
     "type": "trappings",
     "label": "Acide de troll",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "distance",
     "subType": {
       "id": "lancer"
@@ -29499,13 +29690,14 @@
         ]
       }
     },
-    "maison": "ZI 47 l.127 ne donne ni Groupe ni Portée à la flasque lancée ; valeurs maison révisables : armes de jet, BF × 3 mètres, comme les autres fioles du jeu."
+    "maison": "ZI 47 l.125 ne donne ni Groupe ni Portée à la flasque lancée ; valeurs maison révisables : armes de jet, BF × 3 mètres, comme les autres fioles du jeu."
   },
   {
     "id": "bouclier-de-la-forge",
     "type": "trappings",
     "label": "Bouclier de la forge",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -29558,8 +29750,14 @@
             "mod": -20
           },
           {
-            "op": "narrative",
-            "texte": "Un flacon de bouclier de la forge confère 4 PA contre les Dégâts de feu de toutes sortes, y compris ceux d’origine magique"
+            "op": "mitigateIncoming",
+            "mode": "degats",
+            "amount": 4,
+            "contre": {
+              "types": [
+                "feu"
+              ]
+            }
           }
         ]
       }
@@ -29659,7 +29857,7 @@
         }
       }
     ],
-    "maison": "ZI 47 l.151 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.203, l.241, l.269). Le livre borne le bonus aux Tests de Discrétion basés sur la vue : aucun Test de Discrétion du jeu ne se joue contre un autre sens.",
+    "maison": "ZI 47 l.147 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.195, l.233, l.259). Le livre borne le bonus aux Tests de Discrétion basés sur la vue : aucun Test de Discrétion du jeu ne se joue contre un autre sens.",
     "preparation": "onguent",
     "fabrication": {
       "composant": {
@@ -29836,7 +30034,7 @@
     "consumableDuration": {
       "heures": 1
     },
-    "maison": "ZI 47 l.167-169 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.203, l.241, l.269)."
+    "maison": "ZI 47 l.161-163 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.195, l.233, l.259)."
   },
   {
     "id": "feu-de-carroburg",
@@ -29866,8 +30064,8 @@
           "kind": "blocs",
           "sec": "feu-de-carroburg",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 6,
+          "b0": 2,
+          "b1": 5,
           "sum": "326aa1f7adf5a026"
         }
       ]
@@ -29960,13 +30158,14 @@
     "consumableDuration": {
       "heures": 1
     },
-    "maison": "ZI 47 l.183 fait durer l’effet « un court instant » (l.181), jusqu’au premier souffle ; valeur maison révisable : sans souffle, une heure."
+    "maison": "ZI 47 l.175 fait durer l’effet « un court instant » (l.173), jusqu’au premier souffle ; valeur maison révisable : sans souffle, une heure."
   },
   {
     "id": "feu-liquide",
     "type": "trappings",
     "label": "Feu liquide",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "distance",
     "subType": {
       "id": "explosifs"
@@ -30530,6 +30729,7 @@
     "type": "trappings",
     "label": "Liqueur de serpent du prophète",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -30624,7 +30824,7 @@
         }
       ]
     },
-    "maison": "ZI 47 l.217 ne chiffre pas la Difficulté du Test ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. « n’importe quel Test échoué » de l’heure : chacun, au prix d’un point de Chance ; lecture maison révisable."
+    "maison": "ZI 47 l.209 ne chiffre pas la Difficulté du Test ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. « n’importe quel Test échoué » de l’heure : chacun, au prix d’un point de Chance ; lecture maison révisable."
   },
   {
     "id": "malveillance",
@@ -30798,7 +30998,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 109,
-      "note": "ZI 47 l.227"
+      "note": "ZI 47 l.219"
     },
     "qualities": [],
     "consumable": {
@@ -31094,8 +31294,8 @@
           "kind": "blocs",
           "sec": "razorflamme",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 5,
+          "b0": 2,
+          "b1": 4,
           "sum": "7045d5e7238ad56c"
         }
       ]
@@ -31118,7 +31318,7 @@
         ]
       }
     },
-    "maison": "ZI 47 l.259 ne dit pas combien de bombes une potion charge ; valeur maison révisable : celles que l’utilisateur tient prêtes.",
+    "maison": "ZI 47 l.249 ne dit pas combien de bombes une potion charge ; valeur maison révisable : celles que l’utilisateur tient prêtes.",
     "preparations": [
       {
         "id": "onguent",
@@ -31512,7 +31712,7 @@
       },
       "auPlus": 1
     },
-    "maison": "« Chaque fois que la lame est utilisée » (ZI 48 l.31) : chaque attaque portée avec elle, qu’elle touche ou non."
+    "maison": "« Chaque fois que la lame est utilisée » (ZI 48 l.29) : chaque attaque portée avec elle, qu’elle touche ou non."
   },
   {
     "id": "lame-a-poignee-en-bois-de-cerf",
@@ -31579,7 +31779,7 @@
         ]
       }
     },
-    "maison": "ZI 48 l.49 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
+    "maison": "ZI 48 l.47 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
   },
   {
     "id": "surin-de-l-aigle",
@@ -32234,6 +32434,7 @@
     "type": "trappings",
     "label": "Gants de l'étrangleur",
     "accord": "masculinPluriel",
+    "icon": "objet/gants",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -32286,6 +32487,7 @@
     "type": "trappings",
     "label": "Dernière Gorgée",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -32347,6 +32549,7 @@
     "type": "trappings",
     "label": "Pierre Assoiffée",
     "accord": "feminin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -33618,7 +33821,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 29,
-      "note": "ADE II 12 l.42"
+      "note": "ADE II 12 l.44"
     }
   },
   {
@@ -33654,7 +33857,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 29,
-      "note": "ADE II 12 l.44"
+      "note": "ADE II 12 l.46"
     },
     "metauxEtGemmes": [
       "plomb"
@@ -33799,6 +34002,7 @@
     "type": "trappings",
     "label": "Sel sacré",
     "accord": "masculin",
+    "icon": "objet/pot",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -33847,6 +34051,7 @@
     "type": "trappings",
     "label": "Tonneau d'eau douce",
     "accord": "masculin",
+    "icon": "objet/tonneau",
     "categorie": "trapping",
     "subType": {
       "id": "nourriture-boisson-et-hebergement"
@@ -33888,6 +34093,7 @@
     "type": "trappings",
     "label": "Tonneau de petite bière",
     "accord": "masculin",
+    "icon": "objet/tonneau",
     "categorie": "trapping",
     "subType": {
       "id": "nourriture-boisson-et-hebergement"
@@ -34110,6 +34316,7 @@
     "type": "trappings",
     "label": "Boussole",
     "accord": "feminin",
+    "icon": "voyage/boussole",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -34196,6 +34403,7 @@
     "type": "trappings",
     "label": "Peau de phoque",
     "accord": "feminin",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -34239,6 +34447,7 @@
     "type": "trappings",
     "label": "Pièces détachées de navire",
     "accord": "femininPluriel",
+    "icon": "objet/rouage",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -34282,6 +34491,7 @@
     "type": "trappings",
     "label": "Peinture de visage",
     "accord": "feminin",
+    "icon": "objet/pinceau",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -34306,6 +34516,7 @@
     "type": "trappings",
     "label": "Pièces de rechange",
     "accord": "femininPluriel",
+    "icon": "objet/rouage",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -34330,6 +34541,7 @@
     "type": "trappings",
     "label": "Robe fonctionnelle",
     "accord": "feminin",
+    "icon": "objet/tenue",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -34396,6 +34608,7 @@
     "type": "trappings",
     "label": "Robe ordinaire",
     "accord": "feminin",
+    "icon": "objet/tenue",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -34461,6 +34674,7 @@
     "type": "trappings",
     "label": "Robe élaborée",
     "accord": "feminin",
+    "icon": "objet/tenue",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -35254,6 +35468,7 @@
     "type": "trappings",
     "label": "Concentré de pouvoir",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -35345,6 +35560,7 @@
     "type": "trappings",
     "label": "Lotion capillaire",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -35561,6 +35777,7 @@
     "type": "trappings",
     "label": "Nectar de beauté",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -35653,6 +35870,7 @@
     "type": "trappings",
     "label": "Nectar de véracité",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -35738,6 +35956,7 @@
     "type": "trappings",
     "label": "Nectar de vitalité",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -35817,6 +36036,7 @@
     "type": "trappings",
     "label": "Panacea Universalis",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -37847,6 +38067,7 @@
     "type": "trappings",
     "label": "Potion d'invisibilité",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -37971,6 +38192,7 @@
     "type": "trappings",
     "label": "Potion de divination",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -38340,6 +38562,7 @@
     "type": "trappings",
     "label": "Potion de focalisation",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -38420,6 +38643,7 @@
     "type": "trappings",
     "label": "Potion de puissance",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -38521,6 +38745,7 @@
     "type": "trappings",
     "label": "Potion de vol",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -38609,6 +38834,7 @@
     "type": "trappings",
     "label": "Tonifiant de lucidité",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -39085,6 +39311,7 @@
     "type": "trappings",
     "label": "Saphir véritable",
     "accord": "masculin",
+    "icon": "objet/joyau",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -39127,6 +39354,7 @@
     "type": "trappings",
     "label": "Mortegemme",
     "accord": "feminin",
+    "icon": "objet/cristal",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -39166,6 +39394,7 @@
     "type": "trappings",
     "label": "Ambrespectre",
     "accord": "masculin",
+    "icon": "objet/cristal",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -39205,6 +39434,7 @@
     "type": "trappings",
     "label": "Luminante",
     "accord": "feminin",
+    "icon": "objet/cristal",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -39244,6 +39474,7 @@
     "type": "trappings",
     "label": "Rubis igné",
     "accord": "masculin",
+    "icon": "objet/joyau",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -39286,6 +39517,7 @@
     "type": "trappings",
     "label": "Pierre d'or",
     "accord": "feminin",
+    "icon": "objet/joyau",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -39328,6 +39560,7 @@
     "type": "trappings",
     "label": "Cristal de brume",
     "accord": "masculin",
+    "icon": "objet/cristal",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -39367,6 +39600,7 @@
     "type": "trappings",
     "label": "Vitaellum",
     "accord": "masculin",
+    "icon": "objet/cristal",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -39465,6 +39699,7 @@
     "type": "trappings",
     "label": "Bottes du remords soudain",
     "accord": "femininPluriel",
+    "icon": "objet/bottes",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -39507,6 +39742,7 @@
     "type": "trappings",
     "label": "Cotte de mailles de bravoure usurpée",
     "accord": "feminin",
+    "icon": "objet/mailles",
     "categorie": "armor",
     "subType": {
       "id": "mailles"
@@ -39732,6 +39968,7 @@
     "type": "trappings",
     "label": "Fibule d'attraction non souhaitée",
     "accord": "feminin",
+    "icon": "objet/insigne",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -40103,6 +40340,7 @@
     "type": "trappings",
     "label": "Anneau d'Opsianon",
     "accord": "masculin",
+    "icon": "objet/anneau",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -40657,6 +40895,7 @@
     "type": "trappings",
     "label": "Remède",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -40752,6 +40991,7 @@
     "type": "trappings",
     "label": "Remède alchimique",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -40797,6 +41037,7 @@
     "type": "trappings",
     "label": "Remède d’herbes",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -41206,6 +41447,7 @@
     "type": "trappings",
     "label": "Hache runique",
     "accord": "feminin",
+    "icon": "objet/hache",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -41254,6 +41496,7 @@
     "type": "trappings",
     "label": "Or (plat décoratif)",
     "accord": "masculin",
+    "icon": "objet/ecuelle",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -41303,6 +41546,7 @@
     "type": "trappings",
     "label": "Ornements d’or",
     "accord": "masculinPluriel",
+    "icon": "objet/lingot",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -41347,6 +41591,7 @@
     "type": "trappings",
     "label": "Gemmes (douze joyaux)",
     "accord": "femininPluriel",
+    "icon": "objet/joyau",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -41393,6 +41638,7 @@
     "type": "trappings",
     "label": "Joyau",
     "accord": "masculin",
+    "icon": "objet/joyau",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -41439,6 +41685,7 @@
     "type": "trappings",
     "label": "Obsinite (bloc)",
     "accord": "feminin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -41501,6 +41748,7 @@
     "type": "trappings",
     "label": "Bloc de granite veiné de quartz",
     "accord": "masculin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -41529,6 +41777,7 @@
     "type": "trappings",
     "label": "Crâne de Stégadon",
     "accord": "masculin",
+    "icon": "creature/crane",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -41584,6 +41833,7 @@
     "type": "trappings",
     "label": "Œuf de Sang-froid",
     "accord": "masculin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -41639,6 +41889,7 @@
     "type": "trappings",
     "label": "Pierre de stèle",
     "accord": "feminin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -41690,6 +41941,7 @@
     "type": "trappings",
     "label": "Plaque sacrée",
     "accord": "feminin",
+    "icon": "fichier/document",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -43455,7 +43707,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.274 ; À répétition 1d10 : LRCC 21 l.288"
+      "note": "LRCC 21 l.278 ; À répétition 1d10 : LRCC 21 l.288"
     },
     "chargeurTire": {
       "n": 1,
@@ -43490,7 +43742,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.275 ; Résistance ou En flammes : LRCC 21 l.282"
+      "note": "LRCC 21 l.279 ; Résistance ou En flammes : LRCC 21 l.286"
     },
     "onHitEffects": [
       {
@@ -43554,7 +43806,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.276"
+      "note": "LRCC 21 l.280"
     }
   },
   {
@@ -43689,11 +43941,11 @@
         ]
       }
     },
-    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.286 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets du globe qu'on lance à la main. Valeur maison révisable.",
+    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.271 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets du globe qu'on lance à la main. Valeur maison révisable.",
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 36,
-      "note": "LRCC 21 l.209-211, l.255, l.286"
+      "note": "LRCC 21 l.209-211, l.255, l.271"
     },
     "variants": [
       {
@@ -43907,11 +44159,11 @@
         ]
       }
     },
-    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.286 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets de la sphère qu'on lance à la main. Valeur maison révisable.",
+    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.271 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets de la sphère qu'on lance à la main. Valeur maison révisable.",
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 36,
-      "note": "LRCC 21 l.209-211, l.255, l.286"
+      "note": "LRCC 21 l.209-211, l.255, l.271"
     }
   },
   {
@@ -43942,7 +44194,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.278"
+      "note": "LRCC 21 l.282"
     }
   },
   {
@@ -43978,7 +44230,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.279"
+      "note": "LRCC 21 l.283"
     }
   },
   {
@@ -44018,7 +44270,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.280"
+      "note": "LRCC 21 l.284"
     }
   },
   {
@@ -44026,6 +44278,7 @@
     "type": "trappings",
     "label": "Accumulateur de malepuissance",
     "accord": "masculin",
+    "icon": "objet/alambic",
     "categorie": "trapping",
     "availability": null,
     "price": null,
@@ -44065,6 +44318,7 @@
     "type": "trappings",
     "label": "Amulette en malepierre",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "availability": null,
     "price": null,
@@ -44110,6 +44364,7 @@
     "type": "trappings",
     "label": "Bésicles de technomage",
     "accord": "femininPluriel",
+    "icon": "objet/besicles",
     "categorie": "trapping",
     "availability": null,
     "price": null,
@@ -44149,6 +44404,7 @@
     "type": "trappings",
     "label": "Breuvage skaven",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "availability": null,
     "price": null,
@@ -44163,7 +44419,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 39,
-      "note": "LRCC 21 l.308"
+      "note": "LRCC 21 l.308-321"
     },
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -44182,13 +44438,453 @@
     "shape": {
       "id": "fiole"
     },
-    "liquide": true
+    "liquide": true,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 100
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 29,
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "min": 30,
+                "max": 59,
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "haine",
+                      "arg": "tout"
+                    },
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "op": "atExpiry",
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "exceptGroups": [
+                          "skaven"
+                        ],
+                        "label": "Breuvage skaven"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "empoisonne"
+                                  },
+                                  "value": 1
+                                },
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "hemorragique"
+                                  },
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "slThreshold",
+                              "op": "<=",
+                              "value": -6
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "en-flammes"
+                                    },
+                                    "value": 1
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 60,
+                "max": 89,
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "frenesie"
+                    },
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "op": "atExpiry",
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "exceptGroups": [
+                          "skaven"
+                        ],
+                        "label": "Breuvage skaven"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "empoisonne"
+                                  },
+                                  "value": 1
+                                },
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "hemorragique"
+                                  },
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "slThreshold",
+                              "op": "<=",
+                              "value": -6
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "en-flammes"
+                                    },
+                                    "value": 1
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 90,
+                "max": 100,
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "enrage",
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "passive": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "frenesie"
+                        }
+                      },
+                      {
+                        "op": "weaponDamageMod",
+                        "flat": 2
+                      }
+                    ]
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "commeLEffet": "enrage",
+                    "effects": [
+                      {
+                        "trigger": "onRoundEnd",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "wounds",
+                                "amount": 1,
+                                "ignoreTB": true,
+                                "ignoreAP": true
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "atExpiry",
+                    "durationRounds": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "exceptGroups": [
+                          "skaven"
+                        ],
+                        "label": "Breuvage skaven"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "empoisonne"
+                                  },
+                                  "value": 1
+                                },
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "hemorragique"
+                                  },
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "slThreshold",
+                              "op": "<=",
+                              "value": -6
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "en-flammes"
+                                    },
+                                    "value": 1
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "maison": "Chez qui n’est pas skaven, le contrecoup tire sa propre durée."
   },
   {
     "id": "condensateur-d-energie",
     "type": "trappings",
     "label": "Condensateur d'énergie",
     "accord": "masculin",
+    "icon": "objet/alambic",
     "categorie": "trapping",
     "availability": null,
     "price": null,
@@ -44346,6 +45042,7 @@
     "type": "trappings",
     "label": "Masque à gaz",
     "accord": "masculin",
+    "icon": "objet/masque",
     "categorie": "trapping",
     "availability": null,
     "price": null,
@@ -44493,6 +45190,7 @@
     "type": "trappings",
     "label": "Talisman à malepierre",
     "accord": "masculin",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "availability": null,
     "price": null,
@@ -44852,6 +45550,7 @@
     "type": "trappings",
     "label": "Brassard de Tecutoltec",
     "accord": "masculin",
+    "icon": "objet/brassards",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -44888,6 +45587,7 @@
     "type": "trappings",
     "label": "Corne de profanation",
     "accord": "feminin",
+    "icon": "objet/cor",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -44924,6 +45624,7 @@
     "type": "trappings",
     "label": "Épée de peste",
     "accord": "feminin",
+    "icon": "objet/arme",
     "categorie": "melee",
     "localisation": null,
     "pa": null,
@@ -45145,6 +45846,7 @@
     "type": "trappings",
     "label": "Miroir de divination",
     "accord": "masculin",
+    "icon": "objet/miroir",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -45181,6 +45883,7 @@
     "type": "trappings",
     "label": "Appareil du cylindre spectral",
     "accord": "masculin",
+    "icon": "objet/alambic",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -45217,6 +45920,7 @@
     "type": "trappings",
     "label": "Lame du dragon",
     "accord": "feminin",
+    "icon": "objet/arme",
     "categorie": "melee",
     "localisation": null,
     "pa": null,
@@ -45271,6 +45975,7 @@
     "type": "trappings",
     "label": "Heaume du Kraken",
     "accord": "masculin",
+    "icon": "objet/casque",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -45329,6 +46034,7 @@
     "type": "trappings",
     "label": "Les Lames rouges",
     "accord": "femininPluriel",
+    "icon": "objet/arme",
     "categorie": "melee",
     "localisation": null,
     "pa": null,
@@ -45375,6 +46081,7 @@
     "type": "trappings",
     "label": "Épée magique de distorsion",
     "accord": "feminin",
+    "icon": "objet/arme",
     "categorie": "melee",
     "localisation": null,
     "pa": null,
@@ -45476,6 +46183,7 @@
     "type": "trappings",
     "label": "Plume de Tlat'l",
     "accord": "feminin",
+    "icon": "objet/plume",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -45512,6 +46220,7 @@
     "type": "trappings",
     "label": "Outils professionnels (Voleur)",
     "accord": "masculinPluriel",
+    "icon": "objet/crochetage",
     "categorie": "trapping",
     "subType": {
       "id": "outils-professionnels-et-ateliers"
@@ -45548,6 +46257,7 @@
     "type": "trappings",
     "label": "Sac de graines de tarrabeth",
     "accord": "masculin",
+    "icon": "objet/pot",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -45589,6 +46299,7 @@
     "type": "trappings",
     "label": "Sac de suie",
     "accord": "masculin",
+    "icon": "objet/sac",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -45630,6 +46341,7 @@
     "type": "trappings",
     "label": "Chausse-trappes",
     "accord": "femininPluriel",
+    "icon": "objet/piege",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -45673,6 +46385,7 @@
     "type": "trappings",
     "label": "Crampons",
     "accord": "masculinPluriel",
+    "icon": "objet/grappin",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -45715,6 +46428,7 @@
     "type": "trappings",
     "label": "Coupe-verre",
     "accord": "masculin",
+    "icon": "objet/crochetage",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -45756,6 +46470,7 @@
     "type": "trappings",
     "label": "Périscope",
     "accord": "masculin",
+    "icon": "objet/longue-vue",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -45808,6 +46523,7 @@
     "type": "trappings",
     "label": "Mummit d'acier",
     "accord": "masculin",
+    "icon": "objet/rouage",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -45851,6 +46567,7 @@
     "type": "trappings",
     "label": "Bâton télescopique",
     "accord": "masculin",
+    "icon": "objet/baton",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -45892,6 +46609,7 @@
     "type": "trappings",
     "label": "Grand heaume cornu",
     "accord": "masculin",
+    "icon": "objet/casque",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -45928,6 +46646,7 @@
     "type": "trappings",
     "label": "Périapte d'ambre",
     "accord": "masculin",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -45979,6 +46698,7 @@
     "type": "trappings",
     "label": "Drakesmalice",
     "accord": "feminin",
+    "icon": "objet/pot",
     "categorie": "melee",
     "localisation": null,
     "pa": null,
@@ -46025,6 +46745,7 @@
     "type": "trappings",
     "label": "Tenue de chasseur",
     "accord": "feminin",
+    "icon": "objet/tenue",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -46752,6 +47473,7 @@
     "type": "trappings",
     "label": "Huile de poisson",
     "accord": "feminin",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -46783,6 +47505,7 @@
     "type": "trappings",
     "label": "Duvet de tétras",
     "accord": "masculin",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -46812,6 +47535,7 @@
     "type": "trappings",
     "label": "Duvet de poulet",
     "accord": "masculin",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -46841,6 +47565,7 @@
     "type": "trappings",
     "label": "Peau et porte-bonheur de lapin",
     "accord": "masculinPluriel",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -46870,6 +47595,7 @@
     "type": "trappings",
     "label": "Peau de castor",
     "accord": "feminin",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -46899,6 +47625,7 @@
     "type": "trappings",
     "label": "Peau de blaireau",
     "accord": "feminin",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -46928,6 +47655,7 @@
     "type": "trappings",
     "label": "Peau et cornes de chèvre des montagnes",
     "accord": "femininPluriel",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -46957,6 +47685,7 @@
     "type": "trappings",
     "label": "Défenses de sanglier",
     "accord": "femininPluriel",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -46986,6 +47715,7 @@
     "type": "trappings",
     "label": "Peau de loup",
     "accord": "feminin",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -47015,6 +47745,7 @@
     "type": "trappings",
     "label": "Peau d'ours",
     "accord": "feminin",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -47044,6 +47775,7 @@
     "type": "trappings",
     "label": "Peau et musc de petit cerf",
     "accord": "masculinPluriel",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -47073,6 +47805,7 @@
     "type": "trappings",
     "label": "Peau, musc et bois de grand cerf",
     "accord": "masculinPluriel",
+    "icon": "objet/depouille",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -48217,6 +48950,7 @@
     "type": "trappings",
     "label": "Sceau d'argent",
     "accord": "masculin",
+    "icon": "objet/cachet",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -48276,6 +49010,7 @@
     "type": "trappings",
     "label": "Amulette de jade",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -48335,6 +49070,7 @@
     "type": "trappings",
     "label": "Griffon de jade",
     "accord": "masculin",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -48388,6 +49124,7 @@
     "type": "trappings",
     "label": "Bâton de commandement",
     "accord": "masculin",
+    "icon": "objet/perche",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -48431,6 +49168,7 @@
     "type": "trappings",
     "label": "Pendentif des Todbringer",
     "accord": "masculin",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -48489,6 +49227,7 @@
     "type": "trappings",
     "label": "Bannière de Carroburg",
     "accord": "feminin",
+    "icon": "objet/etendard",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -48538,6 +49277,7 @@
     "type": "trappings",
     "label": "Pendentif prédateur-proie",
     "accord": "masculin",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -48580,6 +49320,7 @@
     "type": "trappings",
     "label": "Plume du héraut",
     "accord": "feminin",
+    "icon": "objet/plume",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -48616,6 +49357,7 @@
     "type": "trappings",
     "label": "Œil flétri du héraut",
     "accord": "masculin",
+    "icon": "creature/oeil-du-chaos",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -48652,6 +49394,7 @@
     "type": "trappings",
     "label": "Griffe du héraut",
     "accord": "feminin",
+    "icon": "creature/morsure",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -48688,6 +49431,7 @@
     "type": "trappings",
     "label": "Langue du héraut",
     "accord": "feminin",
+    "icon": "creature/langue",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -48724,6 +49468,7 @@
     "type": "trappings",
     "label": "Relique sacrée",
     "accord": "feminin",
+    "icon": "objet/reliquaire",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -48760,6 +49505,7 @@
     "type": "trappings",
     "label": "Crâne d'Englebrecht le Sage",
     "accord": "masculin",
+    "icon": "creature/crane",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -48804,6 +49550,7 @@
     "type": "trappings",
     "label": "Tête de la hache de Margritte",
     "accord": "feminin",
+    "icon": "objet/hache",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -48840,6 +49587,7 @@
     "type": "trappings",
     "label": "Fragment de l'Illustre pierre",
     "accord": "masculin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -48876,6 +49624,7 @@
     "type": "trappings",
     "label": "Médaille magique",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -48938,6 +49687,7 @@
     "type": "trappings",
     "label": "Pierre à spirale",
     "accord": "feminin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -48989,6 +49739,7 @@
     "type": "trappings",
     "label": "Fiole d'ichor démoniaque",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "drogues-et-poisons"
@@ -49029,6 +49780,7 @@
     "type": "trappings",
     "label": "Amulette de scarabée",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -49071,6 +49823,7 @@
     "type": "trappings",
     "label": "Potion du Don de Shallya",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -49128,6 +49881,7 @@
     "type": "trappings",
     "label": "Huile sainte de Morr",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -49365,6 +50119,7 @@
     "type": "trappings",
     "label": "Pierre d’obsidienne",
     "accord": "feminin",
+    "icon": "objet/cristal",
     "shape": {
       "id": "amulette"
     },
@@ -49427,6 +50182,7 @@
     "type": "trappings",
     "label": "Pierre de l’aube",
     "accord": "feminin",
+    "icon": "objet/cristal",
     "shape": {
       "id": "amulette"
     },
@@ -49479,6 +50235,7 @@
     "type": "trappings",
     "label": "Amulette d’opale",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "shape": {
       "id": "amulette"
     },
@@ -49542,6 +50299,7 @@
     "type": "trappings",
     "label": "Graine de renaissance",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "shape": {
       "id": "amulette"
     },
@@ -49597,6 +50355,7 @@
     "type": "trappings",
     "label": "Amulette de cuivre trois-fois-béni",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "shape": {
       "id": "amulette"
     },
@@ -49665,6 +50424,7 @@
     "type": "trappings",
     "label": "Amulette d’argent vertueux",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "shape": {
       "id": "amulette"
     },
@@ -49733,6 +50493,7 @@
     "type": "trappings",
     "label": "Charme du voyageur",
     "accord": "masculin",
+    "icon": "objet/amulette",
     "shape": {
       "id": "amulette"
     },
@@ -49790,6 +50551,7 @@
     "type": "trappings",
     "label": "Anneau de coups",
     "accord": "masculin",
+    "icon": "objet/anneau",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -49903,6 +50665,7 @@
     "type": "trappings",
     "label": "Chaise percée auto-nettoyante",
     "accord": "feminin",
+    "icon": "objet/rouage",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -50005,6 +50768,7 @@
     "type": "trappings",
     "label": "Luth à accordage automatique",
     "accord": "masculin",
+    "icon": "objet/luth",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -50275,6 +51039,7 @@
     "type": "trappings",
     "label": "Pierre hurlante",
     "accord": "feminin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -50326,6 +51091,7 @@
     "type": "trappings",
     "label": "Bottes d’anti-pistage",
     "accord": "femininPluriel",
+    "icon": "objet/bottes",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -50378,6 +51144,7 @@
     "type": "trappings",
     "label": "Miroir d’omnivision",
     "accord": "masculin",
+    "icon": "objet/miroir",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -50419,6 +51186,7 @@
     "type": "trappings",
     "label": "Tasse belliqueuse",
     "accord": "feminin",
+    "icon": "repos/chope",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -50778,6 +51546,7 @@
     "type": "trappings",
     "label": "Couronne de commandement",
     "accord": "feminin",
+    "icon": "objet/couronne",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -50828,6 +51597,7 @@
     "type": "trappings",
     "label": "Anneau de protection",
     "accord": "masculin",
+    "icon": "objet/anneau",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -50880,6 +51650,7 @@
     "type": "trappings",
     "label": "Anneau de sort",
     "accord": "masculin",
+    "icon": "objet/anneau",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -50977,6 +51748,7 @@
     "type": "trappings",
     "label": "Anneau rubis de ruine",
     "accord": "masculin",
+    "icon": "objet/anneau",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -51031,6 +51803,7 @@
     "type": "trappings",
     "label": "Pièces de créature",
     "accord": "femininPluriel",
+    "icon": "objet/consommable",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -51046,7 +51819,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 46 l.25-64"
+      "note": "ZI 46 l.23-62"
     },
     "specsSource": "creatures"
   },
@@ -52124,9 +52897,9 @@
     "source": {
       "book": "taverns-of-the-old-world",
       "page": 17,
-      "note": "TAV 16 l.131-135"
+      "note": "TAV 16 l.129-133"
     },
-    "maison": "TAV 16 l.133 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas.",
+    "maison": "TAV 16 l.131 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas.",
     "aliment": true,
     "consumable": {
       "kind": "effet",
@@ -52182,10 +52955,10 @@
     "source": {
       "book": "taverns-of-the-old-world",
       "page": 17,
-      "note": "TAV 16 l.131-135"
+      "note": "TAV 16 l.129-133"
     },
     "aliment": true,
-    "maison": "TAV 16 l.133 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas.",
+    "maison": "TAV 16 l.131 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas.",
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -52239,7 +53012,7 @@
     "source": {
       "book": "taverns-of-the-old-world",
       "page": 17,
-      "note": "TAV 16 l.131-135"
+      "note": "TAV 16 l.129-133"
     },
     "aliment": true,
     "consumable": {
@@ -52295,7 +53068,7 @@
     "source": {
       "book": "taverns-of-the-old-world",
       "page": 17,
-      "note": "TAV 16 l.137-141"
+      "note": "TAV 16 l.135-139"
     },
     "aliment": true,
     "consumable": {
@@ -52791,6 +53564,7 @@
     "type": "trappings",
     "label": "Chausses de maille silencieuse",
     "accord": "femininPluriel",
+    "icon": "objet/mailles",
     "categorie": "armor",
     "subType": {
       "id": "mailles"
@@ -52842,6 +53616,7 @@
     "type": "trappings",
     "label": "Cotte de maille silencieuse",
     "accord": "feminin",
+    "icon": "objet/mailles",
     "categorie": "armor",
     "subType": {
       "id": "mailles"
@@ -52893,6 +53668,7 @@
     "type": "trappings",
     "label": "Coiffe de maille silencieuse",
     "accord": "feminin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "mailles"
@@ -53021,6 +53797,7 @@
     "type": "trappings",
     "label": "Heaume ouvert en gromril",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -53075,6 +53852,7 @@
     "type": "trappings",
     "label": "Brassards en gromril",
     "accord": "masculinPluriel",
+    "icon": "objet/brassards",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -53124,6 +53902,7 @@
     "type": "trappings",
     "label": "Jambières en gromril",
     "accord": "femininPluriel",
+    "icon": "objet/jambieres",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -53181,6 +53960,7 @@
     "type": "trappings",
     "label": "Heaume en gromril",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -53238,6 +54018,7 @@
     "type": "trappings",
     "label": "Éclat de pierre gardienne",
     "accord": "masculin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -53257,7 +54038,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.174, l.188"
+      "note": "HEPG 09 l.172, l.186"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -53306,6 +54087,7 @@
     "type": "trappings",
     "label": "Minéraux rares",
     "accord": "masculinPluriel",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -53345,6 +54127,7 @@
     "type": "trappings",
     "label": "Minerai d’ithilmar",
     "accord": "masculin",
+    "icon": "objet/lingot",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -53386,6 +54169,7 @@
     "type": "trappings",
     "label": "Bidon d’eau pressurisé",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -53428,6 +54212,7 @@
     "type": "trappings",
     "label": "Bâche humide",
     "accord": "feminin",
+    "icon": "objet/couchage",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -53469,6 +54254,7 @@
     "type": "trappings",
     "label": "Lot de matériaux d’aéronef",
     "accord": "masculin",
+    "icon": "objet/rouage",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -53497,6 +54283,7 @@
     "type": "trappings",
     "label": "Roue de secours",
     "accord": "feminin",
+    "icon": "voyage/roue",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -53569,7 +54356,7 @@
           "sec": "weapons",
           "secOcc": 1,
           "b0": 2,
-          "b1": 3,
+          "b1": 2,
           "sum": "f6ab74c057d2169b"
         }
       ]
@@ -53582,7 +54369,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 33,
-      "note": "HEPG 09 l.44-46, l.17, l.40"
+      "note": "HEPG 09 l.44-44, l.17, l.40"
     },
     "shape": {
       "id": "zweihander"
@@ -54304,6 +55091,7 @@
     "type": "trappings",
     "label": "Potion de beauté",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -54371,6 +55159,7 @@
     "type": "trappings",
     "label": "Potion de réalité",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -54486,6 +55275,7 @@
     "type": "trappings",
     "label": "Amulette de sainte Demetra",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -54549,6 +55339,7 @@
     "type": "trappings",
     "label": "Anneau d’obsidienne",
     "accord": "masculin",
+    "icon": "objet/anneau",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -54604,6 +55395,69 @@
     ]
   },
   {
+    "id": "anneau-de-skretth",
+    "type": "trappings",
+    "label": "Anneau de Skretth",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "anneau"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "lecture": {
+      "sansTest": true,
+      "spell": {
+        "id": "reanimation"
+      },
+      "dr": 6,
+      "effects": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "corruptionExposure",
+              "niveau": "moderee",
+              "nature": "spirituelle"
+            }
+          ]
+        }
+      }
+    },
+    "doses": 2,
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "63",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-anneau-magique",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "62b964c12bd8deee"
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 94,
+      "note": "PDTC 63 l.126"
+    },
+    "maison": "Le livre n’imprime ni Encombrement, ni prix, ni Disponibilité : Encombrement d’un Anneau de sort (ADE II 21 l.463), dont il suit l’usage, sans Test, et dont il garde l’Exposition modérée d’un Sort de Nécromancie (ADE II 21 l.416). Le « bonus de +6 au DR » est le DR auquel il lance le Sort. Il a « assez de puissance magique pour lancer le sort deux fois » : sa puissance épuisée au second lancement, il disparaît de l’inventaire."
+  },
+  {
     "id": "missile-tonnerre-de-feu",
     "type": "trappings",
     "label": "Missile de batterie tonnerre de feu",
@@ -54627,7 +55481,7 @@
     "source": {
       "book": "aux-armes",
       "page": 124,
-      "note": "AA 78 l.69"
+      "note": "AA 78 l.67"
     }
   },
   {
@@ -54665,7 +55519,7 @@
     "source": {
       "book": "aux-armes",
       "page": 124,
-      "note": "AA 78 l.74"
+      "note": "AA 78 l.72"
     }
   },
   {
@@ -54700,7 +55554,7 @@
     "source": {
       "book": "aux-armes",
       "page": 124,
-      "note": "AA 78 l.76"
+      "note": "AA 78 l.74"
     }
   },
   {
@@ -54734,7 +55588,7 @@
     "source": {
       "book": "aux-armes",
       "page": 124,
-      "note": "AA 78 l.80"
+      "note": "AA 78 l.78"
     }
   },
   {
@@ -54873,6 +55727,7 @@
     "type": "trappings",
     "label": "Candélabre",
     "accord": "masculin",
+    "icon": "objet/bougie",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -54910,6 +55765,7 @@
     "type": "trappings",
     "label": "Brasero",
     "accord": "masculin",
+    "icon": "objet/torche",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -55070,6 +55926,7 @@
     "type": "trappings",
     "label": "Tablette de pierre",
     "accord": "feminin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "livres-et-documents"
@@ -55139,6 +55996,7 @@
     "type": "trappings",
     "label": "Cuillère de dégustation",
     "accord": "feminin",
+    "icon": "objet/ecuelle",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -55163,6 +56021,7 @@
     "type": "trappings",
     "label": "Thermomètre",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -55211,6 +56070,7 @@
     "type": "trappings",
     "label": "Jupe de mailles",
     "accord": "feminin",
+    "icon": "objet/mailles",
     "categorie": "armor",
     "subType": {
       "id": "mailles"
@@ -55248,6 +56108,7 @@
     "type": "trappings",
     "label": "Enclume du Destin",
     "accord": "feminin",
+    "icon": "objet/marteau",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -55336,6 +56197,7 @@
     "type": "trappings",
     "label": "Heaume de mineur",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -55411,6 +56273,7 @@
     "type": "trappings",
     "label": "Plate-forme de pavois",
     "accord": "feminin",
+    "icon": "objet/bouclier",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -55452,6 +56315,7 @@
     "type": "trappings",
     "label": "Pierre de serment",
     "accord": "feminin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -55746,6 +56610,7 @@
     "type": "trappings",
     "label": "Pendeloques de chaman",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "shape": {
       "id": "amulette"
     },
@@ -55805,6 +56670,7 @@
     "type": "trappings",
     "label": "Effigie de Mork",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "shape": {
       "id": "amulette"
     },
@@ -55867,6 +56733,7 @@
     "type": "trappings",
     "label": "Effigie de Gork",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "shape": {
       "id": "amulette"
     },
@@ -55928,6 +56795,7 @@
     "type": "trappings",
     "label": "Amulette verte luisante",
     "accord": "feminin",
+    "icon": "objet/amulette",
     "shape": {
       "id": "amulette"
     },
@@ -56047,6 +56915,7 @@
     "type": "trappings",
     "label": "Masque de Kharnath",
     "accord": "masculin",
+    "icon": "objet/masque",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -56165,6 +57034,7 @@
     "type": "trappings",
     "label": "Masque de Neiglen",
     "accord": "masculin",
+    "icon": "objet/masque",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -56261,6 +57131,7 @@
     "type": "trappings",
     "label": "Masque de Shornaal",
     "accord": "masculin",
+    "icon": "objet/masque",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -56363,6 +57234,7 @@
     "type": "trappings",
     "label": "Masque de Tchar",
     "accord": "masculin",
+    "icon": "objet/masque",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -56456,6 +57328,7 @@
     "type": "trappings",
     "label": "Masque de Mermedus",
     "accord": "masculin",
+    "icon": "objet/masque",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -56548,6 +57421,7 @@
     "type": "trappings",
     "label": "Sceptre de la Mort ardente",
     "accord": "masculin",
+    "icon": "objet/torche",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -56712,6 +57586,7 @@
     "type": "trappings",
     "label": "Cordes d’ail",
     "accord": "feminin",
+    "icon": "objet/pot",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -56753,6 +57628,7 @@
     "type": "trappings",
     "label": "Chandelle de veille",
     "accord": "feminin",
+    "icon": "objet/bougie",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -56827,6 +57703,7 @@
     "type": "trappings",
     "label": "Flûte de Pan sylvanienne",
     "accord": "feminin",
+    "icon": "objet/sifflet",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -56868,6 +57745,7 @@
     "type": "trappings",
     "label": "Élixir de bravoure",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "drogues-et-poisons"
@@ -57181,6 +58059,7 @@
     "type": "trappings",
     "label": "Pendule de cristal",
     "accord": "masculin",
+    "icon": "objet/pendule",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -57205,6 +58084,7 @@
     "type": "trappings",
     "label": "Huiles essentielles",
     "accord": "femininPluriel",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -57229,6 +58109,7 @@
     "type": "trappings",
     "label": "Bâtonnets d’encens",
     "accord": "masculinPluriel",
+    "icon": "objet/bougie",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -57253,6 +58134,7 @@
     "type": "trappings",
     "label": "Diapason",
     "accord": "masculin",
+    "icon": "objet/sifflet",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -57277,6 +58159,7 @@
     "type": "trappings",
     "label": "Aethyrolabe",
     "accord": "masculin",
+    "icon": "objet/sphere-armillaire",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -57296,7 +58179,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.176"
+      "note": "HEPG 09 l.174"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -57357,7 +58240,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.50"
+      "note": "HEPG 09 l.48"
     },
     "shape": {
       "id": "plastron"
@@ -57408,7 +58291,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.60"
+      "note": "HEPG 09 l.58"
     },
     "shape": {
       "id": "plastron"
@@ -57420,6 +58303,7 @@
     "type": "trappings",
     "label": "Heaume ouvert en ithilmar",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -57464,7 +58348,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.52"
+      "note": "HEPG 09 l.50"
     },
     "shape": {
       "id": "heaume-ouvert"
@@ -57476,6 +58360,7 @@
     "type": "trappings",
     "label": "Heaume ouvert draconique",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -57520,7 +58405,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.61"
+      "note": "HEPG 09 l.59"
     },
     "shape": {
       "id": "heaume-ouvert"
@@ -57532,6 +58417,7 @@
     "type": "trappings",
     "label": "Brassards en ithilmar",
     "accord": "masculinPluriel",
+    "icon": "objet/brassards",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -57571,7 +58457,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.52"
+      "note": "HEPG 09 l.50"
     },
     "shape": {
       "id": "brassards"
@@ -57583,6 +58469,7 @@
     "type": "trappings",
     "label": "Brassards draconiques",
     "accord": "masculinPluriel",
+    "icon": "objet/brassards",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -57622,7 +58509,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.62"
+      "note": "HEPG 09 l.60"
     },
     "shape": {
       "id": "brassards"
@@ -57634,6 +58521,7 @@
     "type": "trappings",
     "label": "Jambières en ithilmar",
     "accord": "femininPluriel",
+    "icon": "objet/jambieres",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -57681,7 +58569,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.53"
+      "note": "HEPG 09 l.51"
     },
     "shape": {
       "id": "jambieres"
@@ -57693,6 +58581,7 @@
     "type": "trappings",
     "label": "Jambières draconiques",
     "accord": "femininPluriel",
+    "icon": "objet/jambieres",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -57740,7 +58629,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.63"
+      "note": "HEPG 09 l.61"
     },
     "shape": {
       "id": "jambieres"
@@ -57752,6 +58641,7 @@
     "type": "trappings",
     "label": "Heaume en ithilmar",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -57799,7 +58689,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.54"
+      "note": "HEPG 09 l.52"
     },
     "shape": {
       "id": "heaume"
@@ -57811,6 +58701,7 @@
     "type": "trappings",
     "label": "Heaume draconique",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -57858,7 +58749,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.64"
+      "note": "HEPG 09 l.62"
     },
     "shape": {
       "id": "heaume"
@@ -57870,6 +58761,7 @@
     "type": "trappings",
     "label": "Heaume ithiltaen",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -57923,19 +58815,20 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.55"
+      "note": "HEPG 09 l.53"
     },
     "shape": {
       "id": "heaume"
     },
     "horsCommerce": true,
-    "maison": "PA 2 : la table laisse la case vide ; valeur de tout heaume de plates (HEPG 09 l.54-55, l.68)."
+    "maison": "PA 2 : la table laisse la case vide ; valeur de tout heaume de plates (HEPG 09 l.52-53, l.66)."
   },
   {
     "id": "cape-de-lion-blanc",
     "type": "trappings",
     "label": "Cape de lion blanc",
     "accord": "feminin",
+    "icon": "objet/cape",
     "categorie": "armor",
     "subType": {
       "id": "cuir-bouilli"
@@ -57965,7 +58858,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 35,
-      "note": "HEPG 09 l.91, l.66"
+      "note": "HEPG 09 l.89, l.64"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -57984,7 +58877,7 @@
     "shape": {
       "id": "cape"
     },
-    "maison": "Rangée au Cuir bouilli : le livre lui donne un groupe à elle seule, sans règle de superposition (HEPG 09 l.65-66)."
+    "maison": "Rangée au Cuir bouilli : le livre lui donne un groupe à elle seule, sans règle de superposition (HEPG 09 l.63-64)."
   },
   {
     "id": "feuillecoeur",
@@ -58010,7 +58903,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 36,
-      "note": "HEPG 09 l.128, l.133-135"
+      "note": "HEPG 09 l.126, l.131-133"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58054,7 +58947,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 36,
-      "note": "HEPG 09 l.129, l.137-150"
+      "note": "HEPG 09 l.127, l.135-148"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58166,6 +59059,7 @@
     "type": "trappings",
     "label": "Extrait de racine-soleil, fiole",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "herbes-et-potions"
@@ -58185,7 +59079,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.152, l.130"
+      "note": "HEPG 09 l.150, l.128"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58243,7 +59137,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.154-160, l.131"
+      "note": "HEPG 09 l.152-158, l.129"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58316,6 +59210,7 @@
     "type": "trappings",
     "label": "Plume de phénix flamboyant",
     "accord": "feminin",
+    "icon": "objet/plume",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -58335,7 +59230,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.170, l.178"
+      "note": "HEPG 09 l.168, l.176"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58368,7 +59263,7 @@
         "source": {
           "book": "guide-des-hauts-elfes",
           "page": 37,
-          "note": "HEPG 09 l.178"
+          "note": "HEPG 09 l.176"
         },
         "passive": [
           {
@@ -58387,6 +59282,7 @@
     "type": "trappings",
     "label": "Plume de phénix cœur-de-givre",
     "accord": "feminin",
+    "icon": "objet/plume",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -58406,7 +59302,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.171, l.180"
+      "note": "HEPG 09 l.169, l.178"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58439,7 +59335,7 @@
         "source": {
           "book": "guide-des-hauts-elfes",
           "page": 37,
-          "note": "HEPG 09 l.180"
+          "note": "HEPG 09 l.178"
         },
         "passive": [
           {
@@ -58477,7 +59373,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.172, l.184"
+      "note": "HEPG 09 l.170, l.182"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58541,7 +59437,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.173, l.186"
+      "note": "HEPG 09 l.171, l.184"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58566,6 +59462,7 @@
     "type": "trappings",
     "label": "Éclat de voie",
     "accord": "masculin",
+    "icon": "objet/clou",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -58585,7 +59482,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.174, l.188"
+      "note": "HEPG 09 l.172, l.186"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -59066,6 +59963,7 @@
     "type": "trappings",
     "label": "Cape de dragon des mers",
     "accord": "feminin",
+    "icon": "objet/cape",
     "categorie": "armor",
     "subType": {
       "id": "cuir-souple"
@@ -59193,6 +60091,7 @@
     "type": "trappings",
     "label": "Heaume elfe noir à visière",
     "accord": "masculin",
+    "icon": "objet/heaume",
     "categorie": "armor",
     "subType": {
       "id": "plate"
@@ -60053,6 +60952,7 @@
     "type": "trappings",
     "label": "Breuvage de sorcière",
     "accord": "masculin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "drogues-et-poisons"
@@ -60255,6 +61155,7 @@
     "type": "trappings",
     "label": "Anneau de pierre-voile",
     "accord": "masculin",
+    "icon": "objet/anneau",
     "categorie": "trapping",
     "subType": {
       "id": "vetements-et-accessoires"
@@ -60280,7 +61181,7 @@
     "source": {
       "book": "temple-of-spite",
       "page": 87,
-      "note": "TOS 33 l.166"
+      "note": "TOS 33 l.164"
     },
     "descRef": {
       "book": "temple-of-spite",
@@ -60417,6 +61318,7 @@
     "type": "trappings",
     "label": "Demi-kilo d’argent",
     "accord": "masculin",
+    "icon": "objet/lingot",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -60466,6 +61368,7 @@
     "type": "trappings",
     "label": "Vessie de gaz porteur",
     "accord": "feminin",
+    "icon": "objet/alambic",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -60511,6 +61414,7 @@
     "type": "trappings",
     "label": "Tonnelet de poudre noire",
     "accord": "masculin",
+    "icon": "objet/tonneau",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -60572,6 +61476,7 @@
     "type": "trappings",
     "label": "Tonnelet de poudre noire améliorée",
     "accord": "masculin",
+    "icon": "objet/tonneau",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -60633,6 +61538,7 @@
     "type": "trappings",
     "label": "Fiole de teinture verte ou jaune",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -60678,6 +61584,7 @@
     "type": "trappings",
     "label": "Fiole de teinture rouge ou bleue",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -60723,6 +61630,7 @@
     "type": "trappings",
     "label": "Fiole de teinture pourpre ou violette",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -60768,6 +61676,7 @@
     "type": "trappings",
     "label": "Aimant",
     "accord": "masculin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -60813,6 +61722,7 @@
     "type": "trappings",
     "label": "Boussole aimantée",
     "accord": "feminin",
+    "icon": "voyage/boussole",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -60867,6 +61777,7 @@
     "type": "trappings",
     "label": "Prisme",
     "accord": "masculin",
+    "icon": "objet/cristal",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -60912,6 +61823,7 @@
     "type": "trappings",
     "label": "Fiole de liquide caustique",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "distance",
     "subType": {
       "id": "explosifs"
@@ -61034,6 +61946,7 @@
     "type": "trappings",
     "label": "Fiole d’Al-kahest",
     "accord": "feminin",
+    "icon": "objet/flacon",
     "categorie": "distance",
     "subType": {
       "id": "explosifs"
@@ -61414,6 +62327,7 @@
     "type": "trappings",
     "label": "Boussole d’argent météorique",
     "accord": "feminin",
+    "icon": "voyage/boussole",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -61475,6 +62389,7 @@
     "type": "trappings",
     "label": "Prisme de pouvoir",
     "accord": "masculin",
+    "icon": "objet/cristal",
     "categorie": "trapping",
     "subType": {
       "id": "outils-et-necessaires"
@@ -61547,6 +62462,7 @@
     "type": "trappings",
     "label": "Sablier de poudre d’os d’un monarque",
     "accord": "masculin",
+    "icon": "objet/sablier",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -61575,6 +62491,7 @@
     "type": "trappings",
     "label": "Bois de bûcher",
     "accord": "masculin",
+    "icon": "objet/torche",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -61603,6 +62520,7 @@
     "type": "trappings",
     "label": "Corps à animer",
     "accord": "masculin",
+    "icon": "objet/rouage",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -61631,6 +62549,7 @@
     "type": "trappings",
     "label": "Cœur-de-pierre de bête des marais",
     "accord": "masculin",
+    "icon": "objet/pierre",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -61659,6 +62578,7 @@
     "type": "trappings",
     "label": "Matière organique",
     "accord": "feminin",
+    "icon": "objet/consommable",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"
@@ -61687,6 +62607,7 @@
     "type": "trappings",
     "label": "Totem d’os et de peaux",
     "accord": "masculin",
+    "icon": "objet/etendard",
     "categorie": "trapping",
     "subType": {
       "id": "possessions-diverses"

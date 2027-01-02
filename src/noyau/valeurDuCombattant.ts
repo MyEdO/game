@@ -111,4 +111,4 @@ function valeurDesTraits(c: Combatant, bf: number, cat: Catalogue): number {
 }
 
 /** La valeur de la Taille de `c` (`sizeValeur`), aucune pour une Nuée. LDB 85 l.253 */
-const valeurDeLaTaille = (c: Combatant, cat: Catalogue): number => (isSwarm(c.traits, cat) ? 0 : sizeValeur(cat)[effectiveSize(c.size)] ?? 0);
+const valeurDeLaTaille = (c: Combatant, cat: Catalogue): number => (isSwarm(c, cat) ? 0 : sizeValeur(cat)[effectiveSize(c.size)] ?? 0);

@@ -11,17 +11,18 @@ import { voileDuLieu } from './meteoDuLieu';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { issuesDuTest } from '../engine/conditions';
+import { issuesDuTest } from '../engine/porteeDUnTest';
 import { attackModesFor } from '../engine/combatFeatures/dispatch';
 import { attaqueDeLEtape, etapeDAttaqueCourante } from './etapeDAttaque';
 import { refusDAnnulerLAttaque } from './combat/jetDAttaque';
 import { FLOWS } from './rollFlowSpecs';
-import { contexteEnMelee, defenseAuTir, defenseChoisie } from './combat/choixDeDefense';
 import { sansSesAcquis } from '../engine/suspension';
-import { composeRollLabel, stepPrecision, type RollLabelRef } from './rollSeam';
-import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
-import { echelleDe } from '../geometry/grid';
+import { composeRollLabel, stepPrecision, type RollLabelRef } from './libellesDeJet';
+import { oppositionDuCoup } from './jetsEnVue';
+import { type OppositionEnVue } from './detailsDeJet';
+import { echelleDe} from '../geometry/grid';
 import { inBattleId, porteurParId } from './monde/combatants';
+import type { AttaqueDue } from './pendings/attaque';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import {
   attackWeaponOf,
@@ -30,15 +31,15 @@ import {
   tourbillonOffert,
   paireDeLaDoubleFrappe,
   manoeuvreOfferte,
-  refusDeLArmeSansCible,
   armesDuCoup,
+  refusDeLArmeSansCible,
 } from './combat/arme';
 import { victimeEnVue, refusDeLApercu, localisationsAChoisir, critiqueALocaliser } from './combat/resolution';
 import { previewAttack, previewDefense } from './combat/apercu';
 import { distanceDeLAttaque, feinteDuCoupEnAttente, tirImposeEnAttente } from './combat/environnement';
 import { surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock } from './combat/defense';
-import { compteAuJet, faitsAuJet, opposantDuCoup } from './combat/critique';
-import { defenseDuPilote } from './airVoyageFlow';
+import { faitsAuJet, opposantDuCoup, compteAuJet } from './combat/deroulementDesCritiques';
+import { defenseDuPilote } from './altitudeDuVol';
 import { quiDefend } from './conduiteDeCoque';
 import { agitEnHeros, tenuParUnHumain } from './sieges';
 import { avantageDiffere, coupDApresLElan } from './combat/advantagePool';
@@ -55,27 +56,18 @@ import {
   type Weapon,
   type ShipPoste,
 } from '../engine/types';
-import type { AttackResult, RollBreakdown } from '../engine/combat';
+import type { AttackResult, RollBreakdown } from '../engine/modeDeCombat';
 import type { CibleMesuree } from '../engine/tests';
-import {
-  crowdMod,
-  locationLabel,
-  localisationsAbsentes,
-  peutRetenirSesCoups,
-  attackTestOf,
-  jetDAttaque,
-  isHelplessTarget,
-  coupAuJet,
-  coupAApplique,
-  localisationDuCoup,
-  substitutionJetee,
-  type SubstitutionJetee,
-} from '../engine/combat';
+import { crowdMod, isHelplessTarget, localisationDuCoup } from '../engine/modificateursDAttaque';
+import { coupAuJet, coupAApplique } from '../engine/toucheResolue';
+import { locationLabel, localisationsAbsentes, peutRetenirSesCoups, jetDAttaque } from '../engine/combat';
+import { attackTestOf, substitutionJetee, type SubstitutionJetee } from '../engine/modeDeCombat';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { isUnarmed } from '../engine/items/arme';
 import { isInanimate, toucheeDOffice } from '../engine/structures';
-import { etatNonCumulable, hasCondition } from '../engine/conditions';
+import { etatNonCumulable } from '../engine/pionsDEtat';
+import { hasCondition } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
 import { postesVises } from '../engine/shipCritical';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
@@ -100,10 +92,9 @@ import { gesteDuReglage, type BasculeNommee, type ChoixNomme } from './reglages'
 import type { ReglageDu } from './reglagesDuJet';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
-import type {
-  EntreeDuCoup,
-  RaisonDuRefus,
-} from '../engine/journal';
+import type { EntreeDuCoup } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { contexteEnMelee, defenseAuTir, defenseChoisie } from './combat/choixDeDefense';
 
 const NOTE_DE_RETENUE = {
   ldb: 'attaque.retenir.noteLdb', aa: 'attaque.retenir.noteAa', crb: 'attaque.retenir.noteCrb',
@@ -189,6 +180,8 @@ type DefenseAnnoncee = NonNullable<ReturnType<typeof defenseAttendueDe>> & { dif
 export interface FenetreDAttaque {
   attaquantId: string;
   cibleId: string;
+  /** Celui dont le corps reçoit le coup : la cible, ou qui le tir a désigné (`victimeEnVue`). */
+  victimeId: string;
   intitule: string;
   sousTitre: string;
   /** L'arme RÉELLEMENT employée (`attackWeaponOf`). */
@@ -206,7 +199,7 @@ export interface FenetreDAttaque {
   sansLaCorde: BasculeNommee | null;
   /** La mêlée touche d'office (`toucheeDOffice`), `null` sinon. EDOC 047 l.5 */
   toucheDOffice: string | null;
-  /** Ce que l'arme perd, tirée sans équipe (`tireSansEquipe`), `null` sinon. AA 78 l.15 ; ZI 44 l.55 */
+  /** Ce que l'arme perd, tirée sans équipe (`tireSansEquipe`), `null` sinon. AA 78 l.15 ; ZI 44 l.53 */
   sansEquipe: string | null;
   /** L'Immunité de la victime qui annulera le coup (`immuniteAuCoup`), `null` sinon. LDB 85 l.174 ; CRB 115 l.142 */
   sansEffet: string | null;
@@ -266,21 +259,34 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
     : { category: 'characteristics', id: test.characteristic, label };
 }
 
-/** La défense que `cible` opposera au coup de `arme` que `attaquant` prépare (`previewDefense`, ses lignes de contexte
- *  comprises), `sub` la Compétence qu'une feinte lui impose, à défaut celle qu'elle choisit (`defenseChoisie`) ;
- *  pour un véhicule, celle de qui se défend à sa place (`quiDefend`) ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 ;
- *  EDOC 047 l.5 ; DPG 28 l.23 ; EW 19 l.116 */
-export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): (ReturnType<typeof previewDefense> & Pick<AttackResult, 'opposant'>) | undefined {
+/** Qui s'opposera au coup de `arme` que `attaquant` prépare sur `cible`, et sous quel contexte : `sub` la Compétence qu'une feinte
+ *  lui impose, à défaut celle qu'il choisit (`defenseChoisie`) ; `undefined` quand rien ne s'y oppose. AA 85 l.30 ; LDB 13 l.135 */
+export function reactionAttendue(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): { defenseur: Combatant; ctx: NonNullable<Parameters<typeof previewDefense>[1]> } | undefined {
   const cat = catalogueDu(s);
   if (arme.manoeuvre?.acquisAdversesSuspendus) cible = sansSesAcquis(cible, arme.manoeuvre); // AA 85 l.30
   const tir = arme.type === 'distance' ? defenseAuTir(s, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat)) : undefined;
   const defenseur = tir ? tir.meilleure && cible : quiDefend(s, attaquant, cible);
   if (!defenseur) return undefined;
-  if (tir?.meilleure) return previewDefense(cible, { mode: tir.meilleure.mode, parryWeapon: tir.meilleure.parryWeapon, vsWeapon: arme, defenseEnv: tir.lignes, ...(sub && { sub }) }, cat);
+  if (tir?.meilleure) return { defenseur: cible, ctx: { mode: tir.meilleure.mode, parryWeapon: tir.meilleure.parryWeapon, vsWeapon: arme, defenseEnv: tir.lignes, ...(sub && { sub }) } };
   const contre = contexteEnMelee(s, defenseur, attaquant, arme);
-  if (defenseur.id !== cible.id) return { ...previewDefense(defenseur, { ...contre, sub: defenseDuPilote(s, defenseur, cible) }, cat), opposant: defenseur.id };
+  if (defenseur.id !== cible.id) return { defenseur, ctx: { ...contre, sub: defenseDuPilote(s, defenseur, cible) } };
   const { mode, sub: station } = sub ? { mode: undefined, sub } : defenseChoisie(cible, cat, contre, s.battle?.combatants);
-  return previewDefense(cible, { ...contre, ...(station ? { sub: station } : mode && mode !== 'substituee' ? { mode } : {}) }, cat);
+  return { defenseur: cible, ctx: { ...contre, ...(station ? { sub: station } : mode && mode !== 'substituee' ? { mode } : {}) } };
+}
+
+/** La Compétence que la feinte déclarée sur l'attaque `pa` impose à la défense de `cible`, `undefined` sans elle. CRB 021 l.262 */
+export function feinteImposee(s: Jeu & Partial<CatalogueDeLaPartie>, pa: Pick<AttaqueDue, 'feinte'>, attaquant: Combatant, cible: Combatant): SubstitutionJetee | undefined {
+  const feinte = pa.feinte && agitEnHeros(s, attaquant) ? feinteDuCoupEnAttente(s) : undefined;
+  return feinte && substitutionJetee(cible, feinte, catalogueDu(s));
+}
+
+/** La défense que `cible` opposera au coup de `arme` que `attaquant` prépare (`previewDefense`, ses lignes de contexte
+ *  comprises), `sub` la Compétence qu'une feinte lui impose, à défaut celle qu'elle choisit (`defenseChoisie`) ;
+ *  pour un véhicule, celle de qui se défend à sa place (`quiDefend`) ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 ;
+ *  EDOC 047 l.5 ; DPG 28 l.23 ; EW 19 l.116 */
+export function defenseAttendueDe(...[s, attaquant, cible, arme, sub]: Parameters<typeof reactionAttendue>): (ReturnType<typeof previewDefense> & Pick<AttackResult, 'opposant'>) | undefined {
+  const r = reactionAttendue(s, attaquant, cible, arme, sub);
+  return r && { ...previewDefense(r.defenseur, r.ctx, catalogueDu(s)), ...(r.defenseur.id === cible.id ? {} : { opposant: r.defenseur.id }) };
 }
 
 /** La fenêtre de l'attaque que joue l'étape courante (`etapeDAttaqueCourante`), `null` hors d'elle. PUR. */
@@ -309,7 +315,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const { victime, lance } = vue && !vue.eligibles ? vue : { victime: cible, lance: res };
   const auJet = lance && coupAApplique(lance, pa.grapple, victime);
   const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant, cat, compteAuJet(s, auJet, arme, attaquant, victime)) : null;
-  // AA 78 l.35, l.37
+  // AA 78 l.33, l.35
   const faits = lance && !hasard && !(pa.siege && pa.center) ? faitsAuJet(s, lance, arme, attaquant, victime, pa.grapple, avantageDiffere(pa), frappeEnRetourDue(s, attaquant, victime, { weapon: arme, res: lance, suite: pa })) : [];
   const heros = agitEnHeros(s, attaquant);
   // LDB 10 l.763-769
@@ -345,7 +351,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const impose = !res && heros ? tirImposeEnAttente(s) : undefined;
   const tourbillon = !res && heros ? tourbillonOffert(s) : undefined;
   const manoeuvre = !res && heros ? manoeuvreOfferte(s) : undefined;
-  const annonce = res || pa.sansOpposition ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte, cat) : undefined);
+  const annonce = res || pa.sansOpposition ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinteImposee(s, pa, attaquant, cible));
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   // VDM 57 l.125
   const plancher = apercu && pa.grapple
@@ -369,6 +375,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   return {
     attaquantId: attaquant.id,
     cibleId: cible.id,
+    victimeId: victime.id,
     intitule,
     sousTitre: composeRollLabel(attaquant, intitule, attackTestOf(attaquant, arme, tir ? 'distance' : 'melee', { cat }), cat),
     arme: arme.label,

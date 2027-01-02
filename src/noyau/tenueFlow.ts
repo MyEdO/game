@@ -20,7 +20,7 @@ import {
 } from './worldMap';
 import { majLieu } from './worldMapEdit';
 import { avecLesHommes } from '../engine/effectifs';
-import type { OpDeLaTenue } from '../engine/famillesDOps';
+import type { OpDeFamille } from '../engine/famillesDOps';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { REGION_DU_PORTEUR } from '../data/schemas/grammaire/sourcesDeSpecs';
 import type { Tenant } from '../data/schemas/grammaire/faction';
@@ -33,7 +33,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ententePosee } from '../engine/entente';
 import { memeTenant, refusDeLaBande, tenantDe, tenantDesigne, type TenantsPoses } from '../engine/factions';
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { avecLaCompagnie, compagnieDeLOp, effectifDeLaCompagnie, refusDeLaCompagnieDeLOp } from './compagnies';
 import { batir } from './developpement';
 import { mettreAuTravail } from './garde';
@@ -42,7 +42,7 @@ import { entrepriseDuHeros } from './entreprises';
 import { ecrireActeur } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 
-type ChangerDeTenant = Extract<OpDeLaTenue, { op: 'changerDeTenant' }>;
+type ChangerDeTenant = Extract<OpDeFamille<'tenue'>, { op: 'changerDeTenant' }>;
 type EtatDeLaTenue = Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'etats' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'gameTime'> & Partial<CatalogueDeLaPartie>;
 type EcritDeLaTenue = Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'compagnies'>;
 type Presences = readonly Id<'faction'>[];
@@ -91,7 +91,7 @@ const noeudsDuChangement = (o: ChangerDeTenant, s: Pick<Jeu, 'worldMap'> & Parti
 };
 
 /** La carte `carte` où les hommes de `o` rejoignent leur poste, le lieu dans sa scène peuplée. */
-function cartePeuplee(carte: WorldMap, { lieu, poste, profil, count }: Extract<OpDeLaTenue, { op: 'peuplerLeLieu' }>): WorldMap {
+function cartePeuplee(carte: WorldMap, { lieu, poste, profil, count }: Extract<OpDeFamille<'tenue'>, { op: 'peuplerLeLieu' }>): WorldMap {
   const { effectif = {}, scenesSelonSesHabitants } = placeById(carte, lieu.id)!;
   return majLieu(carte, lieu.id, { effectif: avecLesHommes(effectif, { poste, id: profil.id }, count), ...(scenesSelonSesHabitants && { scene: scenesSelonSesHabitants.peuple }) });
 }
@@ -99,7 +99,7 @@ function cartePeuplee(carte: WorldMap, { lieu, poste, profil, count }: Extract<O
 /** Le refus pur de l'op de la tenue `o` sur l'état `s` : un nœud absent de la carte de l'état, une faction inconnue du
  *  catalogue de la partie ou qui n'admet pas les membres de la compagnie qui s'y rallie (`refusDeLaBande`,
  *  MyEdO/game#5215), un héros ou une compagnie que l'état ne désigne pas ; `null` : elle se joue. */
-export function refusDeLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): RaisonDuRefus | null {
+export function refusDeLOpDeLaTenue(o: OpDeFamille<'tenue'>, s: EtatDeLaTenue): RaisonDuRefus | null {
   switch (o.op) {
     case 'changerDeTenant': {
       const tenant = tenantPose(o, s);
@@ -116,7 +116,7 @@ export function refusDeLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): RaisonDuR
 }
 
 /** L'état où l'op de la tenue `o` s'est jouée ; une op refusée (`refusDeLOpDeLaTenue`) le laisse tel quel. PUR. */
-export function apresLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): EcritDeLaTenue {
+export function apresLOpDeLaTenue(o: OpDeFamille<'tenue'>, s: EtatDeLaTenue): EcritDeLaTenue {
   const { worldMap, tenants, ententes, compagnies } = s;
   const tel: EcritDeLaTenue = { worldMap, tenants, ententes, compagnies };
   if (refusDeLOpDeLaTenue(o, s) !== null) return tel;
@@ -141,7 +141,7 @@ export function apresLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): EcritDeLaTe
 }
 
 /** Joue l'op de la tenue `o` sur l'état de la partie. */
-export function jouerLOpDeLaTenue(get: Get, set: Set, o: OpDeLaTenue): [] {
+export function jouerLOpDeLaTenue(get: Get, set: Set, o: OpDeFamille<'tenue'>): [] {
   const refusee = refusDeLOpDeLaTenue(o, get()) !== null;
   set(apresLOpDeLaTenue(o, get()));
   if (o.op === 'peuplerLeLieu' && o.travail && !refusee) mettreAuTravail(get, set, o.lieu.id, o.travail.id, { poste: o.poste, id: o.profil.id }, o.count);

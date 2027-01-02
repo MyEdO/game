@@ -1,0 +1,921 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Henri-Philippe engage le groupe peu après son arrivée ; la récolte commence deux jours plus tard.",
+      "ref": [
+        "PDTC 72 l.47",
+        "PDTC 73 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Trois objectifs : entendre les témoins, capturer un crâne, suivre les autres jusqu’à leur point de départ.",
+      "ref": [
+        "PDTC 73 l.11"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Le repaire ne se trouve pas par hasard.",
+      "ref": [
+        "PDTC 74 l.19"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "L’accident de la diligence",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne le qualifie ; il ouvre l’aventure.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 70 l.5",
+        "PDTC 70 l.18"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Le choix de la route et la marche vers Grubentreich",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Le groupe a un certain nombre d’options ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 70 l.36",
+        "PDTC 70 l.38",
+        "PDTC 70 l.40"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "La nuit au Mouton noir",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne le qualifie.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 71 l.7",
+        "PDTC 71 l.9",
+        "PDTC 71 l.11",
+        "PDTC 71 l.13"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "La charrette de Krug",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Personnages pourraient se faire conduire au village ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 71 l.15",
+        "PDTC 71 l.17",
+        "PDTC 71 l.19",
+        "PDTC 71 l.21"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "L’arrivée à Pritzstock et la réunion",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne le qualifie.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 72 l.17",
+        "PDTC 72 l.19",
+        "PDTC 72 l.21",
+        "PDTC 72 l.23"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "L’offre d’Henri-Philippe",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages ont agi intelligemment ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 72 l.35",
+        "PDTC 72 l.47",
+        "PDTC 73 l.5"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Les témoins et les villageois",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Personnages peuvent sans peine engager le dialogue ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 73 l.31"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "L’attaque de deux heures du matin",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Pendant la première nuit que les Personnages passent au village, Gräber lance une attaque ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 75 l.5",
+        "PDTC 75 l.7",
+        "PDTC 75 l.9",
+        "PDTC 75 l.11"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "L’ultimatum",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Au choix du MJ ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 75 l.35",
+        "PDTC 75 l.38"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Le piège à la clairière",
+      "statut": "optionnel",
+      "preuveDuStatut": "« le groupe pourrait le persuader ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 75 l.43",
+        "PDTC 75 l.45",
+        "PDTC 75 l.53",
+        "PDTC 75 l.55",
+        "PDTC 75 l.57"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Trouver la caverne",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Les Personnages devraient trouver la caverne d’une manière ou d’une autre ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 76 l.5",
+        "PDTC 76 l.7",
+        "PDTC 76 l.9",
+        "PDTC 76 l.11"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Descendre dans la caverne",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne le qualifie.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 76 l.39",
+        "PDTC 76 l.43",
+        "PDTC 76 l.45",
+        "PDTC 76 l.47"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Le combat final",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si le MJ n’a pas décidé » de le faire fuir.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 76 l.75",
+        "PDTC 76 l.77",
+        "PDTC 76 l.79"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Gräber s’enfuit",
+      "statut": "optionnel",
+      "preuveDuStatut": "« l’une des trois façons ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 77 l.5",
+        "PDTC 77 l.9",
+        "PDTC 77 l.11"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Gräber est pris",
+      "statut": "optionnel",
+      "preuveDuStatut": "« l’une des trois façons ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 77 l.15",
+        "PDTC 77 l.17",
+        "PDTC 77 l.19"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Gräber meurt",
+      "statut": "optionnel",
+      "preuveDuStatut": "« l’une des trois façons ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 77 l.23",
+        "PDTC 77 l.25",
+        "PDTC 77 l.27"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Le moment où la rumeur la plus sombre se dit.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "PDTC 72 l.43"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Le sort des bagages laissés sur la route.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDTC 70 l.38"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Parzival suggère les objectifs si le groupe ne les trouve pas.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "PDTC 73 l.11"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Trois mutations pour Wuder s’il reprend une pierre.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDTC 73 l.79"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "L’amant emmuré de la première version.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 73 l.21",
+        "PDTC 73 l.23"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Otto, l’oncle sorcier.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 76 l.83"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Les skavens de la première version.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 76 l.87",
+        "PDTC 76 l.89"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "La malepierre de la caverne.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 76 l.59",
+        "PDTC 76 l.61",
+        "PDTC 76 l.63"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Kurt vivant dans la première version.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 76 l.31",
+        "PDTC 76 l.33",
+        "PDTC 76 l.35"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Le retour du mort en fantôme ou en voleur de corps.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 77 l.27",
+        "PDTC 77 l.29"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Jouer l’aventure au printemps.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 68 l.25"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Seel ment sur l’endroit.",
+      "ref": [
+        "PDTC 73 l.35"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Erietta et Elisabet se confondent de loin.",
+      "ref": [
+        "PDTC 73 l.71"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "« Le jade inconstant » mène au nom de Gräber.",
+      "ref": [
+        "PDTC 75 l.29"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Un crâne inactif se tourne vers la caverne.",
+      "ref": [
+        "PDTC 74 l.11"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Wuder sait où est la caverne, et il porte de la malepierre.",
+      "ref": [
+        "PDTC 73 l.75",
+        "PDTC 73 l.77",
+        "PDTC 73 l.79"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Des traces de pas près de l’entrée.",
+      "ref": [
+        "PDTC 76 l.39"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Des inscriptions au charbon sur les fronts.",
+      "ref": [
+        "PDTC 75 l.11"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "L’attaque contre Erietta était une erreur.",
+      "ref": [
+        "PDTC 73 l.71"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "L’accident est dû à une guêpe.",
+      "ref": [
+        "PDTC 70 l.28",
+        "PDTC 70 l.30"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Gräber imite Heinrich Kemmler.",
+      "ref": [
+        "PDTC 78 l.190"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Gräber attaque encore.",
+      "condition": "« Tant qu’elle vivra ».",
+      "ref": [
+        "PDTC 75 l.37"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "La vengeance est accomplie.",
+      "condition": "À la mort d’Elisabet.",
+      "ref": [
+        "PDTC 75 l.33"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Les patrouilleurs arrivent.",
+      "condition": "Si le groupe a besoin d’aide pendant l’affrontement final.",
+      "ref": [
+        "PDTC 76 l.67"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Des vagues de crânes brûlent le village.",
+      "condition": "Si Gräber veut la destruction de Pritzstock.",
+      "ref": [
+        "PDTC 75 l.39"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Henri-Philippe Rocheteau",
+      "role": "Doyen du village, marchand de vin.",
+      "motivation": "Sauver la récolte.",
+      "ref": [
+        "PDTC 78 l.7",
+        "PDTC 78 l.11"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Elisabet Rocheteau",
+      "role": "Son épouse, la cible.",
+      "motivation": "Tenir sa maison, malgré son mari.",
+      "ref": [
+        "PDTC 78 l.13",
+        "PDTC 68 l.9",
+        "PDTC 68 l.11"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Parzival Aschaffenberg",
+      "role": "Chef de la milice, noble en exil.",
+      "motivation": "Se distraire, et prouver sa valeur.",
+      "ref": [
+        "PDTC 78 l.45",
+        "PDTC 78 l.47",
+        "PDTC 78 l.49"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Isolde Gudhoffen",
+      "role": "Témoin, courtisée par Parzival.",
+      "motivation": "Quitter Pritzstock.",
+      "ref": [
+        "PDTC 78 l.65",
+        "PDTC 73 l.41",
+        "PDTC 73 l.45"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Seel Baldurich",
+      "role": "Témoin de sept ans.",
+      "motivation": "Ne pas être puni.",
+      "ref": [
+        "PDTC 73 l.35",
+        "PDTC 73 l.37"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Knud Grapenpikker",
+      "role": "Témoin à la pelle.",
+      "motivation": "Garder Motte près de lui.",
+      "ref": [
+        "PDTC 73 l.59",
+        "PDTC 73 l.61"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Erietta Surhardt",
+      "role": "La blessée.",
+      "motivation": "Guérir.",
+      "ref": [
+        "PDTC 73 l.65",
+        "PDTC 73 l.67"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Wuder Lechart",
+      "role": "Fou du village.",
+      "motivation": "Sa pierre.",
+      "ref": [
+        "PDTC 78 l.121",
+        "PDTC 78 l.123",
+        "PDTC 78 l.125"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Mathilda Reuter",
+      "role": "Commerçante et commère.",
+      "motivation": "Parler des autres.",
+      "ref": [
+        "PDTC 73 l.83",
+        "PDTC 73 l.85"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Hans Gräber",
+      "role": "Le Seigneur des tombes.",
+      "motivation": "Se venger, et se faire aimer.",
+      "ref": [
+        "PDTC 78 l.188",
+        "PDTC 78 l.190"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Kurt Schulz",
+      "role": "Zombie de garde.",
+      "motivation": "Obéir.",
+      "ref": [
+        "PDTC 78 l.165"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Hedric",
+      "role": "Le cocher.",
+      "motivation": "Prévenir les patrouilleurs.",
+      "ref": [
+        "PDTC 70 l.32",
+        "PDTC 70 l.38"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Eduard et Mathilde Jung",
+      "role": "Tenanciers du Mouton noir.",
+      "motivation": "Protéger Grubentreich.",
+      "ref": [
+        "PDTC 71 l.7",
+        "PDTC 71 l.9",
+        "PDTC 71 l.13"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Hans Krug",
+      "role": "Fermier de passage.",
+      "motivation": "Gagner une pistole.",
+      "ref": [
+        "PDTC 71 l.15",
+        "PDTC 71 l.19"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Gunter",
+      "role": "Garde du corps des sœurs, tué dans l’accident.",
+      "motivation": "Aucune : il meurt.",
+      "ref": [
+        "PDTC 70 l.32"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Le Mouton noir, à Grubentreich.",
+      "ref": [
+        "PDTC 71 l.5",
+        "PDTC 71 l.7"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Pritzstock et ses vignes.",
+      "ref": [
+        "PDTC 72 l.5",
+        "PDTC 72 l.9",
+        "PDTC 72 l.11"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "La caverne et ses cinq zones.",
+      "ref": [
+        "PDTC 76 l.39",
+        "PDTC 76 l.43",
+        "PDTC 76 l.51",
+        "PDTC 76 l.55",
+        "PDTC 76 l.71"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Le magasin des Reuter.",
+      "ref": [
+        "PDTC 73 l.83"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "La banderole du Seigneur des tombes.",
+      "nature": "document-verbatim",
+      "ref": [
+        "PDTC 75 l.38"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Peur sur le toit.",
+      "competence": "Calme",
+      "difficulte": "Peur 2",
+      "ref": [
+        "PDTC 70 l.20"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "S’accrocher à la diligence.",
+      "competence": "Force",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 70 l.20"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Se protéger à l’intérieur.",
+      "competence": "Agilité",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 70 l.22"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "La cheville de Bertha.",
+      "competence": "Guérison",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "PDTC 70 l.40"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Le prix de la charrette.",
+      "competence": "Marchandage",
+      "difficulte": "Complexe (−10)",
+      "ref": [
+        "PDTC 71 l.19"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Les doigts de nourrice.",
+      "competence": "Savoir (Folklore)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 72 l.19"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Une part des bénéfices.",
+      "competence": "Marchandage",
+      "difficulte": "Difficile (−20)",
+      "ref": [
+        "PDTC 73 l.15"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Soigner Erietta.",
+      "competence": "Guérison",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 73 l.65"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Reconnaître la Langue sombre.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 78 l.123"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Capturer un crâne.",
+      "competence": "Au choix",
+      "difficulte": "−30",
+      "ref": [
+        "PDTC 73 l.104"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Traquer un crâne.",
+      "competence": "Au choix",
+      "difficulte": "Difficile (−20)",
+      "ref": [
+        "PDTC 74 l.19"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Changer de position sans être vu.",
+      "competence": "Discrétion contre Perception 46",
+      "difficulte": "−10 pour Gräber",
+      "ref": [
+        "PDTC 75 l.55"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Les pas qui évitent le crâne.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 76 l.45"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Quatre crânes à la torche.",
+      "ref": [
+        "PDTC 75 l.7"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Quatre crânes du guet.",
+      "ref": [
+        "PDTC 75 l.53",
+        "PDTC 75 l.57"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Gräber, Kurt et la horde sans tête.",
+      "ref": [
+        "PDTC 76 l.65",
+        "PDTC 76 l.71",
+        "PDTC 76 l.79",
+        "PDTC 78 l.212",
+        "PDTC 78 l.214"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Le duel de Parzival.",
+      "ref": [
+        "PDTC 73 l.47",
+        "PDTC 73 l.49",
+        "PDTC 73 l.51"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Les patrouilleurs relevés.",
+      "ref": [
+        "PDTC 77 l.19"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "Huit couronnes, une de moins par jour perdu.",
+      "ref": [
+        "PDTC 72 l.47"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "Une part de la récolte, de 30 à 100 couronnes.",
+      "ref": [
+        "PDTC 73 l.15",
+        "PDTC 73 l.17"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "La sacoche de Gräber et ses livres.",
+      "ref": [
+        "PDTC 78 l.204",
+        "PDTC 78 l.208"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "Le gîte et le couvert au Mouton noir.",
+      "ref": [
+        "PDTC 71 l.7"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Deux couronnes d’Eduard.",
+      "ref": [
+        "PDTC 71 l.13"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Gräber s’est enfui.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDTC 77 l.9"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Gräber a été remis à la patrouille, et il a disparu.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDTC 77 l.17",
+        "PDTC 77 l.19"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Elisabet est morte.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDTC 75 l.33"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "L’accident a lieu le sixième jour, quelques heures après Grubentreich.",
+      "ref": [
+        "PDTC 70 l.5"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Deux jours avant la récolte.",
+      "ref": [
+        "PDTC 72 l.13",
+        "PDTC 72 l.33",
+        "PDTC 73 l.5"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

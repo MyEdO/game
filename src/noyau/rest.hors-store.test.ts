@@ -1,4 +1,4 @@
-import { enJours, auxDes, vivreUnJour } from '../engine/maladie.testkit';
+import { enJours, auxDes, vivreUnJour, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -18,12 +18,14 @@ import {
   applyRecoveryDay,
   nuitDuDormeur,
 } from '../engine/rest';
-import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { dechirureFractureFicheId } from '../engine/evolutionDesTraumas';
+import { avecSequelles } from '../engine/trauma';
 import { traumaAuxDes, type Convalescence } from '../engine/trauma.testkit';
 import type { HitLocation } from '../engine/types';
 const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAuxDes(dechirureFractureFicheId(k, s, loc), convalescence, loc);
 import { contractDisease } from '../engine/disease';
-import { hasCondition, stacks } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { dayPhase, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
@@ -35,6 +37,10 @@ import { garanti } from '../lib/garanti';
 import { scenario as scenarioDeVoyage } from '../scenes/test-scenarios/voyage';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { draineEtapes } from './cascade.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -162,7 +168,7 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 ; LDB 18 l.294)',
 
   it('maladie : l’incubation se déclare à l’entretien quotidien et le malaise impose un Exténué « collant » (LDB 20 l.182)', () => {
     // Infection Mineure : incubation 1 j, durée 5 j. E 40 → blessé Accessible (cible 60) réussi avec d100=10.
-    const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: enJours(1), duration: enJours(5) })!] });
+    const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-de-test', { incubation: enJours(1), duration: enJours(5) })!] });
     vivreUnJour(c, auxDes(deFixe(10)), () => {}); // jour 1 (cascade #T3) → symptômes déclarés → +1 Exténué (malaise)
     expect(c.diseases![0].phase).toBe('active');
     expect(stacks(c, 'extenue')).toBe(1);
@@ -171,15 +177,15 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 ; LDB 18 l.294)',
   });
 
   it('maladie : les soins d’un soignant raccourcissent la durée (LDB 09 l.265)', () => {
-    const cared = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!] });
-    const alone = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!] });
+    const cared = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-de-test', { incubation: 'instant', duration: enJours(6) })!] });
+    const alone = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-de-test', { incubation: 'instant', duration: enJours(6) })!] });
     vivreUnJour(cared, auxDes(deFixe(10)), () => {}, true);  // soigné : tick naturel −1 + soins −1
     vivreUnJour(alone, auxDes(deFixe(10)), () => {}, false); // seul : tick naturel −1
     expect(cared.diseases![0].minutesLeft).toBe(alone.diseases![0].minutesLeft - MINUTES_PER_DAY);
   });
 
   it('maladie : le jour où elle se déclare, sa Durée n’a pas couru et les soins ne l’abrègent pas (LDB 09 l.265)', () => {
-    const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: enJours(1), duration: enJours(6) })!] });
+    const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-de-test', { incubation: enJours(1), duration: enJours(6) })!] });
     vivreUnJour(c, auxDes(deFixe(10)), () => {}, true);
     expect(c.diseases![0].phase).toBe('active');
     expect(c.diseases![0].minutesLeft).toBe(6 * MINUTES_PER_DAY);
@@ -194,7 +200,7 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 ; LDB 18 l.294)',
   it('maladie : un symptôme « blessé » bloque la guérison d’1 PB (LDB 20 l.106)', () => {
     const base = hero({ wounds: blessuresDeBase(20, 4) }); // E 40 → BE 4 ; sans maladie
     dormir(base, REUSSI);
-    const sick = hero({ wounds: blessuresDeBase(20, 4), diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(5) })!] });
+    const sick = hero({ wounds: blessuresDeBase(20, 4), diseases: [contractDisease('infection-de-test', { incubation: 'instant', duration: enJours(5) })!] });
     dormir(sick, REUSSI);
     expect(sick.wounds.current).toBe(base.wounds.current - 1); // exactement 1 PB de moins (1 symptôme « blessé »)
   });
@@ -287,7 +293,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
 
   it('un Empoisonné à 0 Blessure ne récupère pas, et la nuit dit pourquoi (LDB 16 l.74)', () => {
     const c = hero({ conditions: [{ id: 'empoisonne', value: 1 }] });
-    c.wounds.current = 0;
+    poserLesBlessures(c, { ...c.wounds, current: 0 });
     const sans: EntreeDuJournal = { sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'soinBloque' } };
     expect(nuitDe(c)).toEqual({ log: [sans], tests: [] });
   });
@@ -300,7 +306,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
   });
 });
 
-describe('sleepParty — le couvert du jour, offert ou payé par la compagnie (LDB 23 l.17 ; LDB 57 l.36 ; LDB 66 ; MyEdO/game#7129)', () => {
+describe('sleepParty — le couvert du jour, offert ou payé par la compagnie (LDB 23 l.17 ; LDB 58 l.36 ; LDB 66 ; MyEdO/game#7129)', () => {
   const NUITS = 3;
   /** Trois nuits d'un riche et d'un fauché de la compagnie du groupe ; le riche porte `jours` jours d'un Statut. */
   function reposDeTroisNuits(couvert: CouvertDuJour, jours: number) {

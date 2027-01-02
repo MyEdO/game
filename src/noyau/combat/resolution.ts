@@ -1,5 +1,4 @@
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import { sansLesDR } from '../../engine/drDeLEchange';
 import { voileDuLieu } from '../meteoDuLieu';
 import { nomDe } from '../../engine/nom';
 import { facesDesVictimes } from '../visionDuGroupe';
@@ -7,44 +6,36 @@ import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { AttaqueJetee, AttaqueDue, AttaqueEnCours } from '../pendings/attaque';
 import type { SuiteDeCoup, TirSansVictime } from '../pendings/coup';
-import { contexteEnMelee, defenseAuTir } from './choixDeDefense';
-import {
-  defenseSubOf,
-  porteeDuCoup,
-  retientSesCoups,
-} from './oppositionDuCoup';
+import { defenseSubOf, porteeDuCoup, retientSesCoups } from './oppositionDuCoup';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import { deDuJeteur } from '../testSansFenetre';
 import {
   resolveMelee,
   resolveRanged,
-  combatValue,
-  attackModifiers,
-  assertAttackWeapon,
   resolveStrayRangedHit,
-  toucheSansLaLigne,
-  resolveMeleePassive,
   coupAApplique,
   coupAuJet,
+  rateSurLocalisationAbsente,
+} from '../../engine/toucheResolue';
+import { combatValue, defaultParryWeapon } from '../../engine/modeDeCombat';
+import { attackModifiers, crowdMod, composeAttack, hydrateAttackTR, isHelplessTarget } from '../../engine/modificateursDAttaque';
+import {
+  assertAttackWeapon,
+  toucheSansLaLigne,
   localisationRelanceeDe,
   finishMelee,
   attaqueDeMeleeDOffice,
   defenseDOffice,
-  crowdMod,
-  composeAttack,
-  hydrateAttackTR,
-  defaultParryWeapon,
   localisationsAbsentes,
-  rateSurLocalisationAbsente,
   toucheAvecPrise,
   jetDAttaque,
   jeterLAttaque,
   tueDOffice,
   seDefend,
-  isHelplessTarget,
 } from '../../engine/combat';
-import type { AttackResult, RollBreakdown, LignesDeDefense, DerivationDeTouche, DesDuCoup } from '../../engine/combat';
+import type { AttackResult, RollBreakdown, LignesDeDefense, DerivationDeTouche } from '../../engine/modeDeCombat';
+import type { DesDuCoup } from '../../engine/combat';
 import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import { chargeAdvantage, reachTiles } from '../../engine/engagement';
 import { regleDElanJoue } from '../../engine/elan';
@@ -65,31 +56,28 @@ import { cargaisonExposeeDe } from '../../engine/navalTraits';
 import { emplacementDuJet } from '../../engine/shipBuild';
 import { auContactDeLaSerie, inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { COND, hasCondition, inattaquable, isOutOfAction, peutPrendrePourCible, issuesDuTest } from '../../engine/conditions';
-import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
-import { campOf } from '../../engine/relations';
-import { isUnarmed } from '../../engine/items/arme';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { peutPrendrePourCible, hasCondition, inattaquable } from '../../engine/conditions';
+import { issuesDuTest } from '../../engine/porteeDUnTest';
 import { relanceContre } from '../../engine/activeFlags';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import type { Scene } from '../monde/scene';
-import { exposesALEquipage } from '../monde/coqueDeCampagne';
-import { verticalTiles } from '../monde/relief';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { corpsQuiPorte, mouvementDeMarche, dmgProxyDuCoup, combatGeomOf, meleeWeaponInRange } from '../mount';
 import { motifDeSeparation } from '../monde/shipPostes';
 import { provenanceDuCoup } from '../planDeNavire';
 import { quiDefend } from '../conduiteDeCoque';
 import { seLargue } from '../../engine/weaponGroup';
-import { reachable, enCourant, pathTo, tileKey } from '../monde/path';
+import { enCourant, pathTo, tileKey, reachable } from '../monde/path';
 import { moveEnv } from '../monde/combatGeometry';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { revealPurpose } from '../effets/journal';
 import { aiDriven, defenseSurfaced } from '../netOwnership';
 import { agitEnHeros } from '../sieges';
-import { surfaceOf, pushDie } from '../rollSeam';
+import { surfaceOf } from '../surfaceDesJets';
+import { pushDie } from '../etapesSansTest';
 import { rollLine } from '../ligneDeJet';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { localisationAuPalier } from '../../engine/manoeuvreDuCoup';
 import type { AttackEnv } from './environnement';
 import type { JeuAvecCatalogue } from './arme';
@@ -116,6 +104,17 @@ import { toucheDuMemeJet } from './lancer';
 import type { AttackPlan } from './deplacement';
 import { budgetDeCharge, bestAdjacentReachable, casesDuMouvement, displayedReach } from './deplacement';
 import { attaqueEnCours } from './attaqueEnCours';
+import { resolveMeleePassive } from '../../engine/attaqueSansOpposition';
+import { sansLesDR } from '../../engine/drDeLEchange';
+import { contexteEnMelee, defenseAuTir } from './choixDeDefense';
+import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
+import { campOf } from '../../engine/relations';
+import { isUnarmed } from '../../engine/items/arme';
+import type { Scene } from '../monde/scene';
+import { verticalTiles } from '../monde/relief';
+import { COND } from '../../engine/etatsNommes';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { exposesALEquipage } from '../monde/coqueDeCampagne';
 
 /** Ce que dit au joueur la cause `blocked` d'`attackEnv` qui empêche le coup de `arme` sur `cible`. */
 function refusDuTir(blocked: NonNullable<AttackEnv['blocked']>, arme: Weapon, cible: Combatant): RaisonDuRefus {
@@ -251,7 +250,7 @@ type GesteDuTir = Pick<AttaqueDue, 'dansLeTas' | 'withhold' | 'siege' | 'center'
  * « Tirer dans le tas » qui touche, l'un du groupe ; l'échange perdu par la seule ligne du tir dans la mêlée
  * (`toucheSansLaLigne`), l'un des engagés de la cible autre que le tireur. La touche est acquise et ses Dégâts recalculés sur
  * la victime ; une source d'Avantage n'a jamais fait manquer un tir. Le pilonnage d'une case y détone : aucun dé ne choisit.
- * LDB 14 l.104, l.114 ; LDB 17 l.24 ; CRB 036 l.203 ; AA 78 l.35 ; AA 85 l.13 ; DPG 27 l.115
+ * LDB 14 l.104, l.114 ; LDB 17 l.24 ; CRB 036 l.203 ; AA 78 l.33 ; AA 85 l.13 ; DPG 27 l.115
  */
 export function tirAuHasard(
   s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult,
@@ -417,6 +416,7 @@ function defenseAutoDuTir(get: Get, target: Combatant, best: ReturnType<typeof d
  *  LDB 10 l.763-769 ; LDB 14 l.78 ; LDB 14 l.114 ; LDB 16 l.113 ; LDB 16 l.125 */
 export function resolveDualSecond(
   get: Get,
+  set: SetFn,
   attacker: Combatant,
   target: Combatant,
   offWeapon: Weapon,
@@ -429,7 +429,7 @@ export function resolveDualSecond(
   // L'arme que lira l'application (`attackWeaponOf`) : munition et règles contextuelles de Groupe (LDB 62) comprises.
   const arme = enSecondeMain(firedWeapon(resolveTrapping, s.scene, attacker, target, offWeapon.uid, s.battle?.combatants, undefined, undefined, cat, false, voileDuLieu(s, attacker)));
   surprendreParLInvisible(get, attacker, target);
-  applyIncomingAdvantage(get, attacker, target, arme); // LDB 14 l.202 ; LDB 16 l.125
+  applyIncomingAdvantage(get, set, attacker, target, arme); // LDB 14 l.202 ; LDB 16 l.125
   const { env } = attackEnv(get, attacker, target, arme, {});
   const tenu = surfaceOf(get, attacker.id);
   const rejeter = deDuJeteur(get, attacker.id);
@@ -572,9 +572,9 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
   // la modale — sinon « Lancer » fabrique un raté garanti qui consomme l'Action. Les gates de la résolution
   // restent (défense en profondeur). Le gate de RESSOURCE (Recharge/munition) est porté par `firedAttackBlock`
   // (concern orthogonal), rejoué par le clic ET le survol sur ce `{kind:'attack'}`.
-  const decisive = (opts?.weaponUid ? active.weapons.find((w) => w.uid === opts.weaponUid) : undefined)
+  const armeDecisive = () => (opts?.weaponUid ? active.weapons.find((w) => w.uid === opts.weaponUid) : undefined)
     ?? assertAttackWeapon(active.weapons, false, cat);
-  if (!opts?.forceMelee && decisive.type === 'distance') {
+  if (!opts?.forceMelee && armeDecisive().type === 'distance') {
     const refus = refusDeLApercu(previewAttack(get, active, target, undefined, { weaponUid: opts?.weaponUid }), target);
     return refus ? { kind: 'bloque', reason: refus } : { kind: 'attaque' };
   }

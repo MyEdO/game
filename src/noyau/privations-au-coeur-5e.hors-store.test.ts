@@ -1,4 +1,5 @@
 /** CRB 037 l.63-67 et CRB 038 l.210, LDB 18 l.336-340 */
+import { resolution } from '../engine/resolution.testkit';
 import { garanti } from '../lib/garanti';
 import { describe, expect, it } from 'vitest';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -18,17 +19,19 @@ import { passiveMods } from '../engine/trauma';
 import type { Combatant, UpkeepDeferTest } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applierDe, rollBatchParticipant } from './cascade';
+import { applierDe } from './cascade';
+import { rollBatchParticipant } from './jetDeLEtape';
 import { buildStageSteps } from './travelPostes';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { nightBands } from './nightBands';
 import { deferredUpkeepSteps } from './restFlow';
-import { etapesDuCamp } from './nuitAuCamp';
-import { openSequence, rollStep } from './rollSeam';
+import { openSequence } from './rollSeam';
+import { rollStep } from './jetMonte';
 import type { DeferredUpkeepTest } from './entretien/tests';
 import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { etapesDuCamp } from './nuitAuCamp';
 
 const source = { book: 'core-rulebook-5e', page: 170 };
 /** LDB 10 l.137 ; CRB 021 l.620 */
@@ -130,7 +133,7 @@ describe('Brouet sous chaque cœur (LDB 10 l.137 ; CRB 021 l.620)', () => {
   /** EDOC 053 l.19 ; LDB 09 l.558 */
   const FOURRAGE = {
     id: 'fourrage-de-test', type: 'activities', label: 'Fourrage de test', icon: 'action/consommer', contexts: ['voyage'],
-    source: { book: 'livre-de-base', page: 131 }, test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }, fourrage: 'recherche',
+    source: { book: 'livre-de-base', page: 131 }, resolution: resolution({ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }), fourrage: 'recherche',
   } satisfies NonNullable<LivreDeTest['activities.json']>[number];
   const sous = (coeur: '4e' | '5e') => composer({
     ...livreDuBanc, 'talents.json': [BROUET], 'activities.json': [...(livreDuBanc['activities.json'] ?? []), FOURRAGE],

@@ -1,6 +1,5 @@
 /** Le tir manqué qu'un héros corrompu laisse frapper un des siens. LDB 19 l.99-105 ; LDB 14 l.30 */
 import { afterEach, describe, expect, it } from 'vitest';
-import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -12,8 +11,9 @@ import { draineEtapes } from './cascade.testkit';
 import { etatDeTourNeuf } from './combat/tour';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { PASSE } from './laissezPasser.testkit';
-import { emptyScene } from './monde/scene';
 import { SOMBRES_MURMURES } from './murmures';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { emptyScene } from './monde/sceneNeuve';
 
 const rngAvant = battleRng();
 afterEach(() => poserBattleRng(rngAvant));

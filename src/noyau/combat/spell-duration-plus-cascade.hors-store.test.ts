@@ -5,15 +5,17 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { openRoundEndCascade } from './passageDuTour';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { endOfRound, pendingPlusExtensions, COND, poserLEtat } from '../../engine/conditions';
+import { endOfRound, pendingPlusExtensions } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
 import { applyActiveEffect } from '../../engine/effetsActifs';
 import type { ActiveEffect } from '../../engine/types';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from '../cascade.testkit';
 import { etapesDesProlongations, TABLES } from './prolongations';
 import { combattantDeTest, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { poserLesSorts, sortDeTest } from '../sortDeTest.testkit';
 import { jetsEnVue } from '../jetsEnVue';
+import { COND } from '../../engine/etatsNommes';
 
 /** Un sort de fixture à Durée « + » en Rounds. LDB 47 l.309 */
 const ARME = sortDeTest('arme-prolongeable', { label: 'Arme prolongeable', duration: { kind: 'rounds', value: 1, plus: true } });

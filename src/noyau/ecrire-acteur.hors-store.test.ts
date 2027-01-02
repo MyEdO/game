@@ -1,12 +1,12 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { applyEffects } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { ecrireActeur, inBattleId } from './monde/combatants';
 import { seedBattleRng } from './battleRng';
 import { bourseOf } from '../engine/bourse';
@@ -18,6 +18,10 @@ import { draineEtapes } from './cascade.testkit';
 import { effetDArgentDuGroupe } from './monde/flow';
 import { PSY } from '../engine/psychology';
 import { ciblePsy } from '../engine/psych/ciblage';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,7 +58,7 @@ const HANDLERS: { nom: string; effet: (id: string) => Effect; ecrit: (c: Combata
     effet: () => ({ type: 'restoreFortune' }),
     ecrit: (c) => c.fortune,
   },
-  { nom: 'inflictDisease', effet: (id) => ({ type: 'inflictDisease', disease: 'vers-de-carie', heroId: id }), ecrit: (c) => (c.diseases ?? []).some((d) => d.id === 'vers-de-carie') },
+  { nom: 'inflictDisease', effet: (id) => ({ type: 'inflictDisease', disease: 'vers-de-test', heroId: id }), ecrit: (c) => (c.diseases ?? []).some((d) => d.id === 'vers-de-test') },
   { nom: 'inflictTrauma', effet: (id) => ({ type: 'inflictTrauma', trauma: { id: 'dechirure-autre-mineure' }, localisation: 'brasD', heroId: id }), ecrit: (c) => [c.criticalWounds, (c.traumas ?? []).length] },
   { nom: 'inflictNightmares', effet: (id) => ({ type: 'inflictNightmares', heroId: id }), ecrit: (c) => c.nightmares === true },
   { nom: 'giveSin', effet: (id) => ({ type: 'giveSin', amount: 2, heroId: id }), ecrit: (c) => c.sinPoints },

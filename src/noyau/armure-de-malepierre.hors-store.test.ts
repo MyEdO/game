@@ -6,7 +6,7 @@ import { armureUtilisable } from '../engine/pieceDArmure';
 import type { Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';

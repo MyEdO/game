@@ -18,7 +18,7 @@ import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { garanti } from '../../../src/lib/garanti';
 import { testValue } from '../../../src/engine/skills';
-import { infectionsActives } from '../../../src/engine/disease';
+import { infectionsActives } from '../../../src/engine/cycleDesMaladies';
 import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, RICHESSE_DU_BANC } from '../partie';
 import { FOUILLES, RANGEES, TABLE_DES_RUINES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -27,6 +27,8 @@ import { ESPECE_DU_LIVRE, LIVRE_D_UNE_ESPECE } from '../../../src/hote/catalogue
 import { deuxBandes, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from './bandes.testkit';
 import { sceneDuPaquet } from '../contenu';
 import { entrerDansLesRuines, livrerBataille } from '../bataille';
+import { poserLesBlessures } from '../../../src/engine/characteristics';
+import { poserLInventaire } from '../../../src/engine/items/pose';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -94,20 +96,20 @@ function lendemainDeVictoire(cas: ApresLaBataille) {
   const { party, compagnies } = save.data;
   const [chef, homme] = party as [Combatant, Combatant];
   const vaincus = compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
-  for (const h of party) h.wounds.current = 1;
+  for (const h of party) poserLesBlessures(h, { ...h.wounds, current: 1 });
   if (cas.mort) Object.assign(homme, { dead: true, wounds: { ...homme.wounds, current: 0 } });
   if (cas.destinDepense) chef.fate = chef.fate! - 1;
   if (cas.sequelle) chef.criticalWounds = 1;
   const butin = vaincus.flatMap((h) => h.items!.filter((i) => i.trappingId !== BOURSE_TRAPPING_ID));
-  for (const h of vaincus) h.items = h.items!.filter((i) => !butin.includes(i));
-  chef.items!.push(...butin);
+  for (const h of vaincus) poserLInventaire(h, h.items!.filter((i) => !butin.includes(i)));
+  poserLInventaire(chef, [...chef.items!, ...butin]);
   const relu = recharger(relue(save));
   relu.partie.entrer({ scene: sceneDuPaquet('ruines') });
   return { o: relu, butin: butin.map((i) => i.uid), destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])) };
 }
 
 /** La graine mesurée de la boucle : deux batailles, des survivants à chacune. */
-const GRAINE_DE_LA_BOUCLE = 5;
+const GRAINE_DE_LA_BOUCLE = 7;
 
 describe('recette du projet malepierre', () => {
   sousLaCadence('auto');

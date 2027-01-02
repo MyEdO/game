@@ -6,13 +6,14 @@
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps } from './meta';
 import { listeCle } from './collection-cle';
+import { listeSansCle } from './liste-sans-cle';
 import { refuserSansProvenance } from './document';
 import { maisonSchema, sourceRefSchema } from './valeurs/source';
 import { plageSchema } from './valeurs/plages';
 import { tirageSchema } from './valeurs/des';
 import { marquerProduit } from './interne/produits';
 import { avancement } from './avancement';
-import { ref, refs } from './ref';
+import { ref, refOuSpec, refs } from './ref';
 import { echangeDeDotationSchema, trappingRefSchema } from './reference';
 
 const PROVENANCE = { source: { label: 'source' }, maison: { label: 'maison', texte: { regime: 'technique' } } } as const;
@@ -124,6 +125,11 @@ const remplacementDe = <T extends z.ZodType>(emplacement: T) => marquerProduit(n
   de: emplacement, par: emplacement.optional(),
 }), { de: { label: 'remplacé' }, par: { label: 'remplaçant', hint: 'Absent : l’emplacement est retiré' } }), 'remplacementDe', 'remplacement', { de: emplacement, par: emplacement });
 
+/** Des spécialisations d'une Compétence, et celle qui en tient lieu, dans chaque emplacement. Lustria 67 l.107-119 */
+const specialisationsRemplaceesSchema = nommerChamps(z.strictObject({ de: listeSansCle(z.array(refOuSpec('skill')).min(1)), par: refOuSpec('skill') }), {
+  de: { label: 'remplacées' }, par: { label: 'remplaçante' },
+});
+
 /** Les adaptations de Niveaux de Carrière pour des espèces d'une race, sous une règle et une source. HEPG 26 */
 export const adaptationDeCarriereSchema = nommerChamps(z.strictObject({
   gatedByRule: ref('regleOptionnelle').optional(),
@@ -131,7 +137,7 @@ export const adaptationDeCarriereSchema = nommerChamps(z.strictObject({
   maison: maisonSchema.optional(),
   species: refs('species', { min: 1 }),
   lignes: z.array(nommerChamps(z.strictObject({
-    niveaux: refs('careerLevel', { min: 1 }),
+    niveaux: refs('careerLevel', { min: 1 }).optional(),
     label: z.string().min(1).optional(),
     labelF: z.string().min(1).optional(),
     standing: z.number().int().min(1).optional(),
@@ -140,8 +146,14 @@ export const adaptationDeCarriereSchema = nommerChamps(z.strictObject({
     trappings: z.array(nommerChamps(z.strictObject({
       de: trappingRefSchema, par: trappingRefSchema.optional(),
     }), { de: { label: 'remplacée' }, par: { label: 'remplaçante', hint: 'Absente : la dotation est retirée' } })).min(1).optional(),
+    /** Lustria 67 l.107-119 */
+    specialisations: listeSansCle(z.array(specialisationsRemplaceesSchema).min(1)).optional(),
+    /** Lustria 67 l.91 */
+    auPremierNiveau: listeSansCle(z.array(avancement('skill')).min(1)).optional(),
   }), {
-    niveaux: { label: 'niveaux adaptés' }, label: { label: 'titre' }, labelF: { label: 'titre féminin' },
+    niveaux: { label: 'niveaux adaptés', hint: 'Absents : tout Niveau de toute Carrière' },
+    specialisations: { label: 'Spécialisations tenues pour une autre' },
+    auPremierNiveau: { label: 'Compétences ajoutées au premier Niveau', hint: 'Sauf celles qu’il offre déjà' }, label: { label: 'titre' }, labelF: { label: 'titre féminin' },
     standing: { label: 'Standing en plus' }, skills: { label: 'Compétences' }, talents: { label: 'Talents' }, trappings: { label: 'Possessions' },
   })).min(1),
 }), {

@@ -3,9 +3,9 @@
  * case ; au bord de deux sols de même hauteur, celui de plus forte priorité (`TerrainDef.priority`) mord sur l'autre, en
  * pavés et en lames rompues s'il est bâti, en langues s'il est naturel ; et l'usure court sans suivre les cases.
  */
+import type { CaseEnVue, TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { TH, TW } from '../../src/geometry/iso';
 import { hash32 } from '../../src/lib/hash';
-import type { CaseEnVue, TerrainEnVue } from '../../src/hote/projection';
 import { hasard, melange } from '../kit/peinture';
 import { definition, pt } from './pansDresses';
 

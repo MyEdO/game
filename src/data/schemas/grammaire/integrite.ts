@@ -7,7 +7,7 @@
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { nommerChamps } from './meta';
-import { flowSchema } from './mecanique/opsRecursives';
+import { flowSchema } from './mecanique/declarationsRecursives';
 import { testAuChoixSchema } from './mecanique/tests';
 import { ref, refs } from './ref';
 import { acteDeRisqueSchema, cibleEtendueSchema, palierSchema } from './valeurs/plages';

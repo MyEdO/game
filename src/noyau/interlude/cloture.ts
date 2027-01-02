@@ -1,3 +1,4 @@
+import { reglerLesInterets, refuserLaDette, offrirLeMois, palierDeLImpaye } from '../creances';
 import { herosDeLInterlude, membreParId } from '../compagnies';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur } from '../monde/combatants';
@@ -8,7 +9,6 @@ import { contexteDuJet } from '../../engine/tests';
 import { pushStep } from '../cascade';
 import { appliquerLeChoixDeLEntreprise } from '../opsDuMonde';
 import { appliquerLeChoixDuPret } from '../pretDeTalent';
-import { offrirLeMois, palierDeLImpaye, refuserLaDette, reglerLesInterets } from '../creances';
 import { cloturer, comptePorteursDeSuite } from '../effets/suites';
 import { jouerDesOps } from '../effets/ops';
 import { jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
@@ -19,7 +19,7 @@ import { jouerLaRangee } from '../rangeesDeTable';
 import { appliquerLeChoixDUnObjet, cumulerLOuvrage, ecrireLOuvrage, garderLesArtisans } from '../opsDIntermede';
 import type { CascadeStep } from '../pendings/cascade';
 import { fromBrass } from '../../engine/money';
-import { creditBourse, debitBourse, faitsDuMouvement } from '../bourseFlow';
+import { creditBourse, debitBourse } from '../bourseFlow';
 import { villeDuLieu } from '../worldMap';
 import {
   ecrireLesEntreprises,
@@ -63,7 +63,8 @@ import type { Combatant } from '../../engine/types';
 import { t as msg } from '../../i18n';
 import type { Get, Set } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { groupeDUnSeul, monoStep, openSequence } from '../rollSeam';
+import { groupeDUnSeul } from '../jetDeGroupe';
+import { monoStep, openSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from '../machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -87,6 +88,11 @@ import { finishInterludeEvent, appliquerLExpedition } from './suites';
 import type { GENRES_D_ETAPE } from './tables';
 import { tablesDIntermede } from './tables';
 import { entrepris } from '../gardesDuTest';
+import type { IdDArticle, IdDeDepot, IdDeHeros } from '../designations';
+import type { GenreDeDepot } from '../../engine/apprentissage';
+import type { IndiceDePlacement } from '../actionsDuNoyau';
+import type { GestesDe } from '../classesDesActions';
+import { seatOwns } from '../sieges';
 
 /** Le Test de gain des devoirs du rang de `h` (`testDeGain`). CRB 048 l.19, l.143 */
 function etapeDesChargesDuPouvoir(s: Jeu & CatalogueDeLaPartie, h: Combatant): BuiltCascadeStep | undefined {
@@ -147,16 +153,12 @@ function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: 
   const interets = reglerLesInterets(get, set, devis.interets, herosDeLInterlude(get()));
   if (!get().tourDeCampagne) for (const h of herosDeLInterlude(get())) refuserLaDette(get, set, h.id, undefined);
   lines.push(...interets.lignes, ...reglerLesQuotas(get, set, devis.quotas));
-  for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
-  lines.push(...faitsDuMouvement(get(), Object.fromEntries(devis.gaspillages.map((g) => [g.heroId, fromBrass(g.brass)])), -1, { libelle: msg('if.gaspillage') }));
-  for (const r of devis.revenus) creditBourse(get, set, r.heroId, fromBrass(r.brass));
-  lines.push(...faitsDuMouvement(get(), Object.fromEntries(devis.revenus.map((r) => [r.heroId, fromBrass(r.brass)])), 1, { entite: { kind: 'activite', id: 'revenus' } }));
-  const versees = devis.dettes.filter((d) => d.payee > 0);
-  for (const { heroId, payee } of versees) {
-    debitBourse(get, set, heroId, fromBrass(payee), { motif: 'interlude' });
+  for (const g of devis.gaspillages) lines.push(...debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage', source: { libelle: msg('if.gaspillage') } }) ?? []);
+  for (const r of devis.revenus) lines.push(...creditBourse(get, set, r.heroId, fromBrass(r.brass), { entite: { kind: 'activite', id: 'revenus' } }));
+  for (const { heroId, payee } of devis.dettes.filter((d) => d.payee > 0)) {
+    lines.push(...debitBourse(get, set, heroId, fromBrass(payee), { motif: 'interlude', source: { libelle: msg('if.dette') } }) ?? []);
     set((s: Jeu) => ecrireActeur(s, heroId, (h) => ({ ...h, activeEffects: dettesPayees(h, payee) })));
   }
-  lines.push(...faitsDuMouvement(get(), Object.fromEntries(versees.map((d) => [d.heroId, fromBrass(d.payee)])), -1, { libelle: msg('if.dette') }));
   return { lignes: lines, impayes: interets.impayes };
 }
 
@@ -258,6 +260,28 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
   jouerLesSuitesDeCloture(get, set, suite);
 }
 
+/** Les actions que `creerActionsDInterlude` joue. */
+export interface ActionsDInterlude {
+  /** Opérations bancaires (LDB 23 l.162-168) : `indice` choisi pour un placement (`investir`), tiré au d10 s'il est absent
+   *  (LDB 23 l.166) ; refusé et dit sur un autre dépôt. */
+  deposerALaBanque: (heroId: IdDeHeros, kind: GenreDeDepot, amountBrass: number, indice?: IndiceDePlacement) => void;
+  retirerDeLaBanque: (depotId: IdDeDepot) => void;
+  commanderLObjet: (heroId: IdDeHeros, articleId: IdDArticle) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  deposerALaBanque: { classe: 'invité', qui: 'arg0' },
+  retirerDeLaBanque: {
+    classe: 'invité', qui: (s, siege, [depotId]) => {
+      const depot = s.bank?.find((d) => d.uid === depotId);
+      return depot ? seatOwns(s, siege, depot.heroId) : false;
+    },
+    sujets: (s, [depotId]) => [s.bank?.find((d) => d.uid === depotId)?.heroId],
+  },
+  commanderLObjet: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDInterlude>;
+
 export function creerActionsDInterlude(get: Get, set: Set) {
   return {
     ouvrirLInterlude: (weeks) => ouvrirLInterlude(get, set, weeks),
@@ -315,7 +339,7 @@ export const TABLES = {
     /** La rangée de la suite jouée pour le héros de l'étape (`etapeDeLaSuite`). ADE3 18 l.31 */
     suiteDEvenement: (get, set, step, hero) => {
       const id = step.meta?.rangeeDeSuite;
-      if (!hero || typeof id !== 'string') return;
+      if (!hero || id === undefined) return;
       const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de la suite');
       return { applique: jouerLaRangee(get, set, rangee, [hero], 'chaqueHeros') };
     },

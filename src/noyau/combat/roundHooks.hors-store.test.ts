@@ -14,10 +14,10 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { poserBattleRng, seedBattleRng } from '../battleRng';
 import { deDeLaPartie, desEnSuite } from '../../engine/dice.testkit';
-import { hasCondition, COND } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
 import { engage } from '../../engine/engagement';
 import type { Combatant } from '../../engine/types';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { faitsDe } from '../../engine/faits';
 import { nomDe } from '../../engine/nom';
@@ -27,6 +27,7 @@ import { TABLES, tirerLesVents } from './roundHooks';
 import { draineEtapes } from '../cascade.testkit';
 import { LIVRE_DU_CALENDRIER } from '../../engine/profilsDeVoyageDeTest.testkit';
 import { REGLES_D_INCANTATION } from '../../engine/catalogueIncantation.testkit';
+import { COND } from '../../engine/etatsNommes';
 
 const source = { book: 'livre-de-base', page: 168 } as const;
 const idMaitrise = 'maitrise-du-temoin-de-round';
@@ -49,6 +50,7 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
     { id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source },
     { id: 'perception', type: 'skills', label: 'Perception', characteristic: 'initiative', acces: 'base', source },
   ],
+
   'surincantation.json': TABLES_DE_SURINCANTATION,
   'regles.json': [...REGLES_DE_MAGIE, {
     id: 'reperer-les-vents', type: 'regles', label: 'Vents tourbillonnants', desc: '', source, tests: [testNommeDeTest('reperer', 'perception', 'facile')],
@@ -63,7 +65,7 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
       { id: 'encercle', label: 'Encerclé', dr: 2, famille: 'circonstance' },
     ] }],
   }],
-  'talents.json': [{ id: 'seconde-vue', type: 'talents', label: 'Seconde Vue', max: 1, source }],
+  'talents.json': [{ id: 'seconde-vue', type: 'talents', label: 'Seconde Vue', max: 1, combat: { voitLesVents: true }, source }],
   'stakes.json': ['vents-tourbillonnants-table', 'vents-reperes', 'combat-fatigue'].map((id) => ({
     id, type: 'stakes', label: 'Vents du témoin', cascade: 'combat', template: 'Les Vents du témoin.', form: 'descripteur', entryFromSource: true, source,
   })),
@@ -155,6 +157,7 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
     expect(dits, 'le jet de Résistance, et rien d’autre').toEqual([
       { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' }, { roll: 20, target: 40, success: true, sl: 2 }), reussi: true },
     ]);
+
   });
 });
 

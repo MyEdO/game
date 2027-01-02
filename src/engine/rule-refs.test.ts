@@ -1,8 +1,6 @@
 import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
 /**
- * RULE_REF (#1078 LOT B3a) — CLIQUET NOMINATIF : le stock des producteurs de `ModLine` SANS `ref`
- * est ÉNUMÉRÉ, `fichier:label` par `fichier:label`. Lier une règle de plus retire sa ligne du stock
- * (la liste DÉCROÎT) ; en pousser une nouvelle SANS `ref` échoue immédiatement. L'INTÉGRITÉ des
+ * RULE_REF (#1078 LOT B3a) — aucun producteur de `ModLine` sans `ref`. L'INTÉGRITÉ des
  * renvois au Codex : `src/noyau/codex/codex-rule-refs.test.ts`.
  *
  * PÉRIMÈTRE (#1117 L5a) — tout `src/**` hors outils de test. Le scan inclut les fichiers qui ne
@@ -26,7 +24,7 @@ import * as ts from 'typescript/ast';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 
 /** Les clés de `LigneDeModificateur` (`engine/types.ts`) — un littéral qui en porte une autre est d'une autre
- *  forme. CLIQUET : ce jeu suit le TYPE clé pour clé. Une clé oubliée ici ferait sortir du scan tout
+ *  forme. Ce jeu suit le TYPE clé pour clé. Une clé oubliée ici ferait sortir du scan tout
  *  littéral qui la porte, et le stock mesuré s'effondrerait sans qu'aucune règle soit liée (sonde A
  *  ci-dessous). La famille `'jet'` dit « hors du plafond des Difficultés » : `combineMods` ne combine
  *  que les circonstances (`LDB 14 l.48/93`) — aucun drapeau ne double cette information. */
@@ -35,7 +33,7 @@ const MODLINE_KEYS = new Set(['label', 'value', 'dr', 'famille', 'ref', 'by']);
 /** L'expression est-elle syntaxiquement une CHAÎNE ? (`ModLine.value` est un nombre.) */
 function isStringExpr(e: ts.Expression): boolean {
   return ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e) || ts.isTemplateExpression(e)
-    || (ts.isCallExpression(e) && ts.isIdentifier(e.expression) && e.expression.text === 'String');
+    || (ts.isCallExpression(e) && ts.isIdentifier(e.expression) && ['String', 'enTexte'].includes(e.expression.text));
 }
 
 export interface ModLiteral {
@@ -126,40 +124,14 @@ function scanModLineSites(): { sites: ModSite[]; fichiersParcourus: number } {
   return { sites, fichiersParcourus };
 }
 
-/** Le stock MESURÉ des producteurs SANS `ref`, un par `fichier:label` (source de vérité du cliquet). */
+/** Les producteurs SANS `ref`, un par `fichier:label`. */
 function refLessProducers(): string[] {
   return modLineSites().filter((s) => !s.hasRef).map((s) => s.at).sort();
 }
 
-/**
- * CLIQUET — stock des `ModLine` SANS `ref`. Les pools d'octroyeurs ont TOUS été levés (#1117 L4) :
- * `PassiveMod` porte l'identité Codex de sa source (`src`), et chaque site rend UNE ligne par
- * composante réelle, à son nom — pénalités d'État (`combatTestPenaltyParts`), bonus à l'attaquant
- * (`meleeAttackerBonusLines`), aura anti-Sort (`castWardLine`). Ce qui reste est MESURÉ, par famille :
- *  - lignes AGRÉGÉES qui doivent d'abord se DÉPLIER par source, comme les pools de L4 : « Contrecoup »
- *    (somme de `castPenalties`) et le modificateur d'Activité
- *    (`activityModLines`, porté par la donnée de flux — SOURCE UNIQUE depuis #1153 : le calcul de
- *    cible et son rendu lisent la MÊME ligne). Les lignes d'un Test de scène — météo
- *    (`refDuDegre`), malus psy DÉPLIÉ par source (`socialPsychLines`, fiche
- *    `psychologies/<id>`), Statut (`modificateursDeStatut`) — sont émises AVEC leur fiche et transportées
- *    par l'étape (`CascadeStep.mods`), donc hors de ce stock : l'affichage n'en produit plus.
- */
-const RATCHET = [
-  "src/engine/magic.ts · t('op.nature.contrecoup')",
-  "src/engine/activities.ts · modLabel ?? 'Modificateur'",
-].sort();
-
-describe('Cliquet — les ModLine SANS règle liée sont ÉNUMÉRÉES et décroissent (#1078)', () => {
-  it('le stock mesuré est EXACTEMENT le stock déclaré (lier une règle = retirer sa ligne)', { timeout: 60_000 }, () => {
-    const measured = refLessProducers();
-    const added = measured.filter((x) => !RATCHET.includes(x));
-    const removed = RATCHET.filter((x) => !measured.includes(x));
-    expect(added, 'NOUVELLE ModLine sans `ref` : donne-lui son entrée RULE_REF (ou son id d’entité)').toEqual([]);
-    expect(removed, 'règle désormais liée : retire sa ligne du cliquet (il ne fait que décroître)').toEqual([]);
-  });
-
-  it('le stock ne peut que DÉCROÎTRE (plafond collé)', () => {
-    expect(refLessProducers().length).toBeLessThanOrEqual(RATCHET.length);
+describe('Chaque ModLine porte la fiche de ce qui la donne (#1078)', () => {
+  it('aucun producteur sans `ref`', { timeout: 60_000 }, () => {
+    expect(refLessProducers(), 'ModLine sans `ref` : donne-lui son entrée RULE_REF (ou son id d’entité)').toEqual([]);
   });
 
   it('le scan parcourt tout src/** et mesure des producteurs du moteur et du noyau', () => {
@@ -193,7 +165,7 @@ describe('Cliquet — les ModLine SANS règle liée sont ÉNUMÉRÉES et décroi
  * CONTEXTUELLEMENT typé ; ce que la garde verrouille, c'est ce que le compilateur ne voit pas :
  * un objet littéral monté hors contexte (tableau `const` inféré, `push` sur un `any`), un `as
  * ModLine`/`as never`, une assertion qui contourne le contrôle de propriétés excédentaires. La
- * mesure est STRUCTURELLE (le même parseur AST que le cliquet), sur TOUT `src/**` hors tests —
+ * mesure est STRUCTURELLE (le même parseur AST), sur TOUT `src/**` hors tests —
  * aucune liste de fichiers, aucune exemption de libellé.
  */
 describe('Famille — chaque ModLine ÉMISE dit si elle DÉTERMINE la Difficulté ou MODIFIE le jet (#1153)', () => {
@@ -228,7 +200,7 @@ describe('Famille — chaque ModLine ÉMISE dit si elle DÉTERMINE la Difficult�
 
   /**
    * SONDE A — le delta `MODLINE_KEYS` est PORTEUR. `famille` retirée du jeu de clés, un littéral qui
-   * la porte devient « une autre forme » : il sort du scan, et les DEUX gardes (cliquet #1078 et
+   * la porte devient « une autre forme » : il sort du scan, et les DEUX gardes (`ref` et
    * famille) redeviendraient vertes sur un stock vide. Le détecteur RÉEL est éprouvé ici.
    */
   it('sonde A : un littéral PORTANT `famille` reste DÉTECTÉ (retirer la clé du jeu ferait fuir tout le stock)', () => {

@@ -6,30 +6,34 @@
  * Test combiné.
  * LDB 09 l.30, LDB 12 l.187-206, LDB 23 l.64-70, LDB 23 l.195, ADE II 28 l.9-50
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
 import { createHero, skillCharacteristicById, speciesSkillDefaults } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
-import { activityById, cleDuTalentAApprendre, craftCatalog, learnableTalents } from '../engine/activities';
+import { activityById, craftCatalog } from '../engine/activities';
+import { cleDuTalentAApprendre, learnableTalents } from '../engine/apprentissage';
 import { learnableSpells } from '../engine/grimoire';
 import { cleDuSortAApprendre } from './depenseDePx';
 import { soutienMod, testValue } from '../engine/skills';
-import { careers, findSpeciesById, spells, testSkillLabel } from '../data';
+import { careers, spells, testSkillLabel } from '../data';
 import { joue } from '../engine/effetsDActivite';
 import { type CiblesChoisies } from './verdictsDInterlude/cibles';
 import { battlePrepEntries, refusDePrepaDeBataille } from './massBattleFlow';
 import { etapeCourante } from './cargaison.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import { faireConnaitreUnLieu, outiller, pratiquer, preJetPropose, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -37,13 +41,13 @@ const COUTEAU_DE_HARALD = { uid: 'arme-1', trappingId: 'couteau-de-harald', labe
 const AMULETTE = { uid: 'art-1', label: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as unknown as ItemInstance;
 /** Les Compétences avancées que le Vétéran instruit a apprises. */
 const INSTRUCTION: [string, string?][] = [['priere'], ['recherche'], ['projectiles', 'arc'], ['augure']];
-const SORTS_DE_FEU = spells.filter((sp) => sp.famille === 'arcane' && sp.subType === 'Feu').map((sp) => sp.id).slice(0, 4);
+const SORTS_DE_FEU = spells.filter((sp) => sp.domain?.id === 'feu').map((sp) => sp.id).slice(0, 4);
 
 /** Le Vétéran (soldat), sorcier du Feu instruit en Savoir (Magie), forgeron, riche de 1000 PX, qui porte une arme inhabituelle, un artefact,
  *  une Peur et un Péché : chaque Activité du catalogue trouve sa cible. */
 function vétéran(seed = 1601, instruit = false): Combatant {
-  const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', careerTalent: { id: 'guerrier-ne' }, speciesSkillAdvances: speciesSkillDefaults(findSpeciesById('humains-reiklander')!), label: 'Vétéran', seed }), { gold: 20, silver: 0, brass: 0 }, idsDeTest);
-  h.items = [...(h.items ?? []), COUTEAU_DE_HARALD, AMULETTE];
+  const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', careerTalent: { id: 'guerrier-ne' }, speciesSkillAdvances: speciesSkillDefaults(entreeDe('species', 'humains-reiklander', catalogueDuProcessus())!), label: 'Vétéran', seed }), { gold: 20, silver: 0, brass: 0 }, idsDeTest);
+  poserLInventaire(h, [...(h.items ?? []), COUTEAU_DE_HARALD, AMULETTE]);
   h.psychTraits = [{ type: 'peur' }];
   h.sinPoints = 1;
   h.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 } as never);

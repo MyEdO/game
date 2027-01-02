@@ -9,14 +9,15 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runCombatHooks } from './combatHooks';
-import { applyTriggeredEffects } from './triggeredEffects';
+import { applyTriggeredEffects } from './declenchement';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { corruptionsDues, type CorruptionAttendue } from './corruptionDue.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -30,7 +31,7 @@ const heros = (id: string, x: number): Combatant => ({
 function frontiereDeRound(equipe: boolean): Map<string, CorruptionAttendue['niveau'][]> {
   const porteur = heros('porteur', 5);
   const encensoir = itemFromTrappingById('encensoir-de-la-peste', idsDeTest)!;
-  porteur.items = [...(porteur.items ?? []), { ...encensoir, equipped: equipe }];
+  poserLInventaire(porteur, [...(porteur.items ?? []), { ...encensoir, equipped: equipe }]);
   const autres = [heros('adjacent', 6), heros('a4m', 7), heros('a6m', 8), heros('a10m', 10)];
   const combatants = [porteur, ...autres];
   banc.setState({ party: combatants, battle: { combatants, zones: [], round: 1 } as never, pendingCascade: null, suspendedCascades: [] });
@@ -57,12 +58,12 @@ describe('Encensoir à peste — exposition au début du Round (#4202)', () => {
   });
 });
 
-const mk = (id: string, x: number): Combatant => (blessuresSurLeProfil({
+const mk = (id: string, x: number): Combatant => (combattantDeTest({
   id, label: id, camp: 'ennemis', pos: { x, y: 0 },
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], skills: [], talents: [], weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-}) as unknown as Combatant);
+}));
 
 const blesse = (on: TriggeredEffect['on']): TriggeredEffect => ({
   trigger: 'onRoundStart', on,

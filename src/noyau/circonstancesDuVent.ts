@@ -25,7 +25,7 @@ const AGGLOMERATIONS: Readonly<Record<number, readonly CirconstanceDuVent[]>> = 
 /** La largeur (m) à partir de laquelle un feu du décor attire Aqshy : au-delà d'une torche ou d'une bougie. Valeur maison. VDM 59 l.27 */
 const GRAND_FEU_M = 0.35;
 
-export type EtatDesCirconstances = Parameters<typeof milieuxDuPorteur>[0] & Parameters<typeof lieuDuGroupe>[0] & EtatDeLaMeteo & Pick<Jeu, 'battle' | 'partyPos' | 'travelPlan' | 'gameTime'>;
+export type EtatDesCirconstances = Parameters<typeof milieuxDuPorteur>[0] & Parameters<typeof lieuDuGroupe>[0] & EtatDeLaMeteo & Pick<Jeu, 'battle' | 'travelPlan' | 'gameTime'> & { readonly partyPos: Jeu['partyPos'] | null };
 
 /** `lanceur` se tient-il dans la lumière d'un grand feu du décor de `scene` ? VDM 59 l.27 */
 function presDUnFeu(etat: EtatDesCirconstances, scene: Jeu['scene'], lanceur: Combatant): boolean {

@@ -4,7 +4,7 @@ import type { Formula } from './ops/formules';
 import type { PieceGardee } from './possession';
 import type { ActiveEffect, Combatant, NavalTraitRef } from './types';
 
-/** La coque, l'usure, les pièces et les effets qu'un navire à quai garde. MDG 54-81 */
+/** Le corps d'un navire que la partie garde : son véhicule, sa coque et son armement. */
 export interface CorpsDuNavire {
   vehicleId: string;
   /** #30 — Blessures de COQUE persistantes (absent = coque intacte). Synchronisées par le voyage
@@ -21,7 +21,7 @@ export interface CorpsDuNavire {
   upgrades?: NavalTraitRef[];
   /** Salissures (MDG 62 l.34-49) : niveau 0-5 + garde hebdomadaire du Test. */
   fouling?: { niveau: number; lastTestDay?: number };
-  /** Ceux de ses États (`conditions`) qu'ôte son nettoyage à un lieu où elle s'amarre (`MapPlace.amarrage`). SYL 09 l.137 */
+  /** Ceux de ses États (`conditions`) qu'ôte son nettoyage à un lieu où elle s'amarre (`MapPlace.amarrage`). SYL 09 l.135 */
   etatsJusquAuNettoyage?: string[];
   /** Les jauges que le navire tient (`jauges.json`), nées avec lui (`jaugesNeuves`) ; absente, une jauge vaut sa base.
    *  MDG 74 l.11-13 ; MDG 79 l.7 */

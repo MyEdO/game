@@ -11,10 +11,12 @@
  * franchissement de Round une fois sa durée écoulée, ou si le lanceur tombe (`despawnIfCasterDown`,
  * minions morts-vivants liés au sorcier).
  */
+import { evalCondition } from '../engine/conditionsDuFlux';
 import type { Combatant, PorteeDInvocation } from '../engine/types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PorteurDeFiche } from '../engine/statblock';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { JeuAvecCatalogue, SpellData } from './combat/arme';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -30,10 +32,8 @@ import { surfaceTientLaMain } from './modalArbiter';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { buildEncounter, idDeLEnnemi } from './monde/encounterAuthoring';
 import { corpsDuPorteur, ficheDuPnjDeScene, registreAvecLesFiches } from './monde/sceneNpc';
-import { casesDeLaZdE, milieuDeLaZone, zoneCovers, zonesEnJeu, type BattleZone } from './monde/zones';
-import { decorVise } from './monde/decorVise';
-import { cleDuCorpsReleve } from './monde/usable';
-import { idDeLEtapeEnValidation } from './cascade';
+import { milieuDeLaZone, zonesEnJeu, type BattleZone, casesDeLaZdE, zoneCovers } from './monde/zones';
+import { idDeLEtapeEnValidation } from './sequenceOuverte';
 import { gesteOuvert } from './effets/gesteHorsCascade';
 import { cloturer, sequenceEnAttente } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
@@ -49,7 +49,11 @@ import { deDuFigurant, naitreAuxTraits, placeCombatant, placerLeCouple } from '.
 import { bus, EVT } from './bus';
 import { addEntity } from './sceneEdit/entites';
 import { posesOctroyees } from '../engine/traitOctroye';
-import { effectiveChar, prendreLesAcquis } from '../engine/characteristics';
+import {
+  effectiveChar,
+  poserLesBlessures,
+  prendreLesAcquis,
+} from '../engine/characteristics';
 import { effectiveMovement } from '../engine/encumbrance';
 import { testValue } from '../engine/skills';
 import { areGrappling, peutEtreEmpoigne } from '../engine/grapple';
@@ -66,13 +70,11 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import { TIME_COST } from '../engine/timeCost';
 import { compteursDeRencontreRemis } from '../engine/persistence';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
-import { phenomenesOuverts } from '../engine/magicEnvironment';
-import { fichesDuGroupe } from '../engine/optionsDuChoix';
+import { foisDeLInvocation, phenomenesOuverts } from '../engine/magicEnvironment';
 import { slBonus, valeurAuDR, valeurSansTirage, resolveFormula } from '../engine/formule';
 import { effetAgissant, suspendSource } from '../engine/suspension';
-import { corpsInterditAuSort } from '../engine/fortune';
-import { isInanimate } from '../engine/structures';
-import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import { chebyshev, distanceEntre, porteeEnCases, enUnites } from '../engine/grid';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
@@ -93,9 +95,13 @@ import { aguerrirLesRecrues } from './marques';
 import { sourdsALAppel } from './personnel';
 import { faitsDuLieu } from './faitsDuLieu';
 import { combatConditionCtx } from './combat/flowEval';
-import { evalCondition, spellOps } from '../engine/flowCore';
+import { spellOps } from '../engine/flowCore';
 import { isFromSpell } from '../engine/dispel';
 import { sourceDuLancer } from '../noyau/combat/critique';
+import { isInanimate } from '../engine/structures';
+import { corpsInterditAuSort } from '../engine/fortune';
+import { cleDuCorpsReleve } from './monde/usable';
+import { decorVise } from './monde/decorVise';
 
 /** Descripteur d'invocation = la charge utile de l'op `summon` du Flow (donnée éditable du sort) ;
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
@@ -169,7 +175,7 @@ export function prendrePart(battle: BattleState, corps: Combatant[]): void {
  *  L'invocation et l'outillage de recette l'appellent. */
 export function inscrireEnBataille(battle: BattleState, c: Combatant, apresId: string): void {
   // `baseOrder` peut être LE MÊME tableau que `order` en début de combat : dédoublé, sinon les deux insertions
-  // frapperaient le même tableau et l'id y serait DEUX fois (doublon dans l'initiative → clés React en double).
+  // frapperaient le même tableau et l'id y serait DEUX fois (doublon dans l'initiative).
   if (!battle.baseOrder || battle.baseOrder === battle.order) battle.baseOrder = [...battle.order];
   prendrePart(battle, [c]);
   insertAfter(battle.baseOrder, apresId, c.id);
@@ -276,20 +282,20 @@ function prendreLesCorps(get: Get, set: SetFn, releves: readonly Combatant[]): v
   if (decors.length) set((s) => ({ flags: { ...s.flags, ...Object.fromEntries(decors.map(({ id }) => [cleDuCorpsReleve(id), true])) } }));
 }
 
-/** Combien répondent à `summon`, les gens d'un poste moins nombreux de tous ceux qui n'y répondent pas (`sourdsALAppel`), les démons d'un Sort deux fois plus là où une
- *  faille du lieu les double. DSLF 060 l.49 ; VDM 87 l.63 */
+/** Combien répondent à `summon`, les gens d'un poste moins nombreux de tous ceux qui n'y répondent pas (`sourdsALAppel`), les créatures
+ *  d'un Sort plus nombreuses près d'un phénomène qui les multiplie (`foisDeLInvocation`). DSLF 060 l.49 ; VDM 87 l.63 */
 function effectifAppele(get: Get, caster: Combatant, summon: Invocation, opts: SummonOpts): number {
   const poste = 'poste' in summon ? summon.poste : undefined;
   const bien = bienDuPoste(get, caster, summon);
   const manque = poste ? (bien ? sourdsALAppel(get(), bien, poste.id) : Infinity) : 0;
   const parDR = summon.countParDR && { ...summon.countParDR, amount: valeurAuDR(summon.countParDR.amount, caster, opts, get().catalogue) };
-  const doubles = opts.spellId !== undefined && 'creature' in summon && fichesDuGroupe('demon', get().catalogue).some(({ id }) => id === summon.creature.id)
-    && phenomenesOuverts(magieDuLieu(get(), caster), get().catalogue).some(({ phenomene }) => phenomene.daemonsDoubled);
-  return Math.max(0, valeurDeLInvocation(get, caster, summon.count, opts) + slBonus(opts, parDR) - manque) * (doubles ? 2 : 1);
+  const appelee = opts.spellId !== undefined && 'creature' in summon ? entreeDe('creatures', summon.creature.id, get().catalogue) : undefined;
+  const fois = appelee ? foisDeLInvocation(phenomenesOuverts(magieDuLieu(get(), caster), get().catalogue).map(({ phenomene }) => phenomene.id), appelee.traits, get().catalogue) : 1;
+  return Math.max(0, fois * (valeurDeLInvocation(get, caster, summon.count, opts) + slBonus(opts, parDR)) - manque);
 }
 
 /** Les ids que `idDe` donne aux créatures de `summon`, nées sans dé ; `null` quand leur fiche du bestiaire en demande : ils tombent
- *  d'abord, puis la clôture `poserLesInvoques` les pose, l'attente de l'appel `dejaDit` déjà. ZI 47 l.159 ; #7589 */
+ *  d'abord, puis la clôture `poserLesInvoques` les pose, l'attente de l'appel `dejaDit` déjà. ZI 47 l.155 ; #7589 */
 function naitreDAbord(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, idDe: (rang: number) => string, dejaDit: boolean): Nes | null {
   const { porteur } = appele(get, caster, summon, opts);
   const ids = porteur ? Array.from({ length: effectifAppele(get, caster, summon, opts) }, (_, i) => idDe(i)) : [];
@@ -367,7 +373,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
     if (summon.acquis) prendreLesAcquis(c, caster);
     if (summon.perceptionDe) c.skills = [...(c.skills ?? []).filter((s) => !refCouvre(PERCEPTION, s)), { ...PERCEPTION, characteristic: 'initiative', advances: testValue(caster, { skill: summon.perceptionDe }, undefined, cat) - effectiveChar(c, 'initiative', cat) }];
     for (const t of traits) grantTrait(c, t, undefined, cat);
-    if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);
+    if ('blessures' in summon && summon.blessures !== undefined) poserLesBlessures(c, { ...c.wounds, current: Math.min(c.wounds.max, summon.blessures) });
     if (summon.envers) c.psychState = [...(c.psychState ?? []), { type: summon.envers.id, cible: ciblePsy.individu(caster.id), active: true }];
     return c;
   };
@@ -425,7 +431,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
 }
 
 /** L'appel qu'un héros garde sur lui tant que la créature hostile de `summon` n'a pas de place, ou que toute autre, qui ne vit pas en Rounds, n'a pas de
- *  scène où se tenir ; `null` sinon, dont celle qui surgit à une case de la rencontre (`centre`). LDB 40 l.73, l.84 ; ZI 47 l.159 ; VDM 13 l.9 */
+ *  scène où se tenir ; `null` sinon, dont celle qui surgit à une case de la rencontre (`centre`). LDB 40 l.73, l.84 ; ZI 47 l.155 ; VDM 13 l.9 */
 const appelDe = (get: Get, caster: Combatant, summon: Invocation, { centre, cibleId: _cible, cases: _cases, ...opts }: SummonOpts): Appel | null => {
   if ('porteur' in summon || caster.camp !== 'groupe' || (centre && estEnRencontre(get().battle, caster.id))) return null;
   const attendSaScene = opts.rounds == null && !get().battle && !sceneDuLieu(get()) && !!membreParId(get(), caster.id);
@@ -506,10 +512,9 @@ function rejoindreLaRencontre(get: Get, set: SetFn, caster: Combatant, summon: I
   for (const c of venus) {
     if (defunt && c.id === defunt.id) battle.combatants[battle.combatants.indexOf(defunt)] = c;
     else inscrireEnBataille(battle, c, caster.id);
-    if (summon.engage && visee && !isOutOfAction(visee, cat)) engage(c, visee);
+    if (summon.engage && visee && !isOutOfAction(visee, cat)) prises.push(...engage(c, visee));
     if (!proie) continue;
-    engage(c, proie);
-    prises.push(...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.157
+    prises.push(...engage(c, proie), ...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.157
   }
   if (venus.length) set({ battle: { ...battle } });
   return [...dire(), ...prises];
@@ -620,7 +625,7 @@ function attaquerLesMaitres(get: Get, set: SetFn): void {
 /** Ouvre, dans la scène du groupe, le combat des créatures hostiles que `summon` appelle autour de lui : leur rencontre
  *  entre dans la scène, à la case que `opts` nomme ou près de lui, avec leurs fiches (`fichesDesPnj`), se lance (`lancerLeCombat`), puis en sort : les invoqués
  *  vivent dans la seule bataille, comme ceux qu'on y appelle ; `null` quand leurs dés tombent d'abord (`naitreDAbord`).
- *  LDB 40 l.73, l.84 ; ZI 47 l.159 */
+ *  LDB 40 l.73, l.84 ; ZI 47 l.155 */
 function ouvrirLeCombatDesInvoques(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, dejaDit = false, dejaNes?: Nes): EntreeDuJournal[] | null {
   const { partyPos, party } = get();
   const scene = garanti(sceneDuLieu(get()), caster.id, 'scène du groupe');

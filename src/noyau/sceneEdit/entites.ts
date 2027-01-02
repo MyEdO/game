@@ -9,7 +9,7 @@
  */
 import type { ActeurDeScene } from '../../data/schemas/defs-scenes/communs';
 import type { EncounterDef, EncounterMember, Scene, SceneEntity } from '../monde/scene';
-import { sansLesEntites } from '../monde/scene';
+import { sansLesEntites } from '../monde/sceneDeLaPartie';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { assignSeat, pruneSeatAssignments, releaseSeat, seatIsOccupiable, seatPoseOf, seatSlotsOf } from '../monde/seating';
 import type { SeatAssignmentResult, SeatAssignments } from '../monde/seating';
@@ -58,7 +58,6 @@ export function poserLeDecorAuPoint(scene: Scene, id: string, a: Pt, cat: Catalo
   return normaliserLaPose(emporterLesObjets(scene, apres, id, cat), cat);
 }
 
-
 /** Patch d'inspecteur quand on choisit un décor : pré-arme une action authorée `fouiller` si le prop
  *  est `searchable` ET que l'instance n'en porte encore AUCUNE. Ne touche jamais une liste d'actions
  *  existante. L'empreinte n'est PAS patchée : elle vient du catalogue (`PropData.foot`) et suit la ref
@@ -82,7 +81,7 @@ function patchEntity(scene: Scene, id: string, patch: Partial<SceneEntity>): Sce
 // ── ASSISE AUTHORÉE — LE SEAM UNIQUE ───────────────────────────────────────────────────────────────
 // INVARIANT : toute mutation d'éditeur qui touche une entité (pos, facing, z, ref, suppression —
 // meuble OU corps) traverse `normaliseAssises`. Un seul point d'appel par primitive ; aucune écriture
-// d'`entities` en direct depuis `src/ui/**`. La Scène rendue par un geste est donc TOUJOURS un
+// d'`entities` en direct depuis un hôte. La Scène rendue par un geste est donc TOUJOURS un
 // document que `seatAssignmentDefects` accepte — jamais une correction différée au chargement.
 
 /**
@@ -193,13 +192,8 @@ export function normaliserLaPose(scene: Scene, cat: Catalogue): Scene {
   return normaliseAssises(normaliserLesAppuis(scene, cat), GROUPE_A_L_AUTHORING, cat);
 }
 
-/** Idem pour le sous-objet `combat` (fusion non écrasante) — même porte, même seam. */
-export function editEntityCombat(scene: Scene, id: string, patch: Partial<NonNullable<SceneEntity['combat']>>, cat: Catalogue = catalogueDuProcessus()): Scene {
-  return normaliserLaPose(patchEntityCombat(scene, id, patch), cat);
-}
-
 /** Pose d'AUTHORING d'une entité NEUVE (palette, collage, builder d'emplacement) — la seule porte
- *  d'AJOUT ouverte à `src/ui/**`. L'ajout ne casse aucune assise, mais il n'est pas moins une
+ *  d'AJOUT ouverte aux hôtes. L'ajout ne casse aucune assise, mais il n'est pas moins une
  *  écriture d'`entities` : il passe par la même porte, et l'interface n'a aucun motif d'en
  *  fabriquer la liste. L'ÉTAGE se pose ICI, une fois (`z` = couche demandée ; sol (0) = champ
  *  absent, convention du modèle) — l'appelant ne le recolle pas sur l'entité. */
@@ -223,13 +217,6 @@ export function moveEntityTo(scene: Scene, id: string, to: Pt, cat: Catalogue = 
   return normaliserLaPose(quitte ? releaseSeat(deplacee, occupant) : deplacee, cat);
 }
 
-/** Patche le sous-objet `combat` d'une entité SANS écraser l'existant (fusionne skills/spells/optionals/
- *  hiddenUntilCombat). No-op si absente. Écriture mécanique privée au module : la porte publique est
- *  `editEntityCombat`. AA 78 l.9 */
-function patchEntityCombat(scene: Scene, id: string, patch: Partial<NonNullable<SceneEntity['combat']>>): Scene {
-  return { ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, combat: { ...e.combat, ...patch } } : e)) };
-}
-
 /** #4227 */
 export function sansDesignationDuNavire(rencontre: EncounterDef, entityId?: string): EncounterDef {
   const membres = rencontre.members;
@@ -240,7 +227,7 @@ export function sansDesignationDuNavire(rencontre: EncounterDef, entityId?: stri
 }
 
 /** Patch d'AUTHORING d'une entité (libellé, orientation, étage, ref, statblock…) : la seule porte
- *  d'écriture d'entité ouverte à `src/ui/**`. Traverse le seam — tourner ou monter d'un étage un
+ *  d'écriture d'entité ouverte aux hôtes. Traverse le seam — tourner ou monter d'un étage un
  *  meuble attablé recale ou lève ses places dans la MÊME mutation. Juge la TRANSITION du type
  *  (`PORTEURS_DU_TYPE`) : un porteur avant, aucun après → `TypeNonNomme`, qui nomme l'entité. Une
  *  entité déjà sans type reçoit tout patch ; sa faute est dite par `validateScene`. Un patch qui
@@ -259,10 +246,3 @@ export function editEntity(scene: Scene, id: string, patch: Partial<SceneEntity>
     : patchee, cat);
 }
 
-/** Change le TYPE de décor d'une entité `prop` (avec ses défauts de pose et son cap admis,
- *  `propRefPatch`) et traverse le seam d'assise : le nouveau type n'offre pas les places de l'ancien, elles tombent dans la MÊME
- *  mutation. */
-export function changePropRef(scene: Scene, propId: string, ref: string, cat: Catalogue = catalogueDuProcessus()): Scene {
-  const ent = scene.entities.find((e) => e.id === propId && e.kind === 'prop');
-  return ent ? editEntity(scene, propId, propRefPatch(ref, ent, cat), cat) : scene;
-}

@@ -16,7 +16,7 @@ const doc = document(
   {
     repas: flowDeConsommableSchema.optional(),
     sansMaladie: z.literal(true).optional(),
-    /** LRCC 23 l.375 */
+    /** LRCC 23 l.373 */
     neNourritPas: z.literal(true).optional(),
     passager: z.literal(true).optional(),
     aLAbri: z.literal(true).optional(),

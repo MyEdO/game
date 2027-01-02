@@ -13,8 +13,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { props } from '../../data';
-import { emptyScene, type Scene, type SceneEntity } from './scene';
+import { type Scene, type SceneEntity } from './scene';
 import { lineOfSightCover } from './lineOfSight';
+import { emptyScene } from './sceneNeuve';
 
 /** Une scène nue portant le seul décor mesuré, au centre. */
 const scèneAvec = (ref: string, at: { x: number; y: number }): Scene => {

@@ -18,7 +18,7 @@ import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeT
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { placeServiceMerchantId, type WorldMap } from './worldMap';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeRegion } from '../lib/idDeLieu';
@@ -30,7 +30,8 @@ import { toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { availabilitySearchBonus } from '../engine/disponibilite';
-import { contexteDAchat, devisDeVente, lignesDAchat, selectionDuLieu } from './merchantFlow';
+import { contexteDAchat, lignesDAchat } from './etalDuMarchand';
+import { devisDeVente, selectionDuLieu } from './merchantFlow';
 import { refusDeLOffreDuService } from './lieuFlow';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { porteurDeLObjet } from './monde/carrier';
@@ -43,7 +44,8 @@ import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effets
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import { marchandEnVue } from './marchandEnVue';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
+import { emptyScene } from './monde/sceneNeuve';
 import { premierTour } from './tourDeCampagne/reglage';
 import { MINUTES_PER_DAY } from '../engine/clock';
 

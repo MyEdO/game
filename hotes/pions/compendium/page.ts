@@ -23,7 +23,7 @@ export async function depotDuPoste(projet: string | null): Promise<Depot> {
     chapitre: chapitreAuDepot,
     ecrire: (fichier, texte, avant) => ecrireAuDepot(`${dossier}${fichier}`, texte, { 'If-Match': String(avant) }),
     ...(projet === null ? { paquets } : {
-      paquets: paquets.filter((p) => p.fichier.startsWith(`${projet}/`)).map(({ livre: _sien, ...paquet }) => paquet),
+      paquets: paquets.filter((p) => p.fichier.startsWith(`${projet}/`)).map(({ composition: _sienne, ...paquet }) => paquet),
       composition: await lireAuDepot(`${dossier}composition.json`),
     }),
   };

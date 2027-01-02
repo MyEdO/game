@@ -1,7 +1,7 @@
+import type { EffetDurableId } from '../data/schemas/grammaire/valeurs/enums';
 import type { CharKey, Combatant } from './types';
 import type { DiceSpec } from './dice';
 import type { ExposureKind } from './exposure';
-import type { EffetDurableId } from '../data/schemas/grammaire/valeurs/enums';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { effetsAgissants } from './suspension';
@@ -14,6 +14,7 @@ export const PREMIER_ECHEC: Record<ExposureKind | 'faim' | 'soif', CharKey[]> = 
   soif: ['intelligence', 'force-mentale', 'sociabilite'],
 };
 
+/** L'id de l'effet que pose chaque volet d'Exposition. */
 export const EFFET_D_EXPOSITION: Record<ExposureKind, EffetDurableId> = { froid: 'exposition-froid', chaleur: 'exposition-chaleur' };
 
 /** Ce qu'inflige un Test échoué de la privation que règle `regle`. LDB 18 l.327-340 ; CRB 037 l.57-67 */

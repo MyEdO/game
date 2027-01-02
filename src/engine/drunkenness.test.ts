@@ -3,25 +3,23 @@
  * dessoûlage (LDB 09 l.473-483, #6849) ; au cœur 5e, le Carousing (CRB 028 l.212-214) ; d'emblée et à durée
  * (CRB 031 l.89, l.98). La rangée tirée passe par la porte des dés et vit sous l'effet, qui l'emporte à son échéance.
  */
+import { DRUNK_CARACS, alcoholFailures, drunkCharPenalties } from './passifsDIvresse';
 import { describe, it, expect } from 'vitest';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant } from './types';
 import type { RNG } from './dice';
-import {
-  aDessouler, alcoholFailures, dessouler, modificateursDuDessoulage, drunkCharPenalties, DRUNK_CARACS, EFFET_D_IVRESSE, isDrunk, porteurDIvresse,
-} from './drunkenness';
-import { SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
-import { suspendSource } from './suspension';
+import { aDessouler, dessouler, modificateursDuDessoulage, EFFET_D_IVRESSE, isDrunk, porteurDIvresse, ignorerLIvresse } from './drunkenness';
 import { effectiveChar } from './characteristics';
-import { echoirLesEffets, echuAHorloge, stacks } from './conditions';
+import { echoirLesEffets, echuAHorloge } from './conditions';
+import { stacks } from './pionsDEtat';
 import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';
 import { cleDeDe, demandesDeDes, desDeclaresDe } from './faitsDOp';
 import { deFixe } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
@@ -67,13 +65,13 @@ const CAT_4E = catalogueDeTest(LIVRE);
 const CAT_5E = catalogueDeTest({ ...LIVRE, coeur: '5e' });
 
 function hero(E = 30): Combatant {
-  return blessuresSurLeProfil({
-    id: 'h', name: 'Gunnar', camp: 'groupe',
+  return combattantDeTest({
+    id: 'h', label: 'Gunnar', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: E, initiative: 30, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], activeEffects: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: [], skills: [], talents: [], traits: [], psychTraits: [], movement: 4,
-  }) as unknown as Combatant;
+  });
 }
 
 const ctxDe = (catalogue: OpsCtx['catalogue'], q: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, catalogue, ...q });
@@ -131,7 +129,7 @@ describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09
   it('Détermination : les malus d’ivresse suspendus le temps de l’effet, l’ivresse demeure (LDB 09 l.485)', () => {
     const c = hero(50);
     boit(c, CAT_4E, deFixe(1));
-    suspendSource(c, SOURCE_DE_L_IVRESSE, { scale: 'rounds', left: 2 }, 'Détermination', 'determination-ivresse');
+    ignorerLIvresse(c, []);
     expect([effectiveChar(c, 'capacite-de-combat', CAT_4E), alcoholFailures(c)]).toEqual([40, 1]);
   });
 });

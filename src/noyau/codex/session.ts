@@ -59,7 +59,8 @@ import { codexMatch, facetRows, filterItems, type FacetSelection } from './searc
 import type { PaireDuCodex } from './relations';
 import { champsOfferts, identiteFigee, identiteTenue, type FieldDesc } from './editFields';
 import { valeurNeuveDe } from '../valeursNeuves';
-import { choixDeLaReferenceLocale, choixDesApparencesDObjets } from '../sceneEditLecture';
+import { choixDeLaReferenceLocale } from '../porteursDuProjet';
+import { choixDesApparencesDObjets } from '../sceneEditLecture';
 import { armesDEntite } from '../equipementDessine';
 import { auChemin } from '../../lib/objet.mjs';
 import { memoByRefDeps } from '../monde/sceneMemo';

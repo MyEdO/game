@@ -15,24 +15,24 @@ import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVit
  * (roundHooks/turnHooks/clockHooks) — la machinerie du bus, whitelistée par la quarantaine d'import — OU, pour un
  * trigger CADENCE-AGNOSTIQUE fié aux seams HORS cycle de combat (`onOwnTestPassed`, `onOwnTestFailed` : l'issue
  * d'un Test du porteur, combat OU scène OU entretien, MSRC 53-56, LDB 17), sa PORTE DÉDIÉE `fireTriggers(…, '<trigger>'` dans le
- * module ÉMETTEUR whitelisté (`triggeredEffects.ts` porte `jouerLIssueDuTest`, l'unique point d'émission).
+ * module ÉMETTEUR whitelisté (`declenchement.ts` porte `jouerLIssueDuTest`, l'unique point d'émission).
  */
 const BUS_OWNED = ['src/noyau/combat/roundHooks.ts', 'src/noyau/combat/turnHooks.ts', 'src/noyau/clockHooks.ts'];
 // Portes DÉDIÉES hors cycle de combat : un émetteur nommé fié à un seam qui n'est pas le bus de combat
 // (pas d'`emitCombatEvent`, ils tirent aussi hors combat), mais un point d'émission RÉEL et unique.
-//  - `jouerLIssueDuTest` (triggeredEffects) : seams de résolution de Test (modale joueur, cascade
+//  - `jouerLIssueDuTest` (declenchement) : seams de résolution de Test (modale joueur, cascade
 //    d'entretien, jets inline) ;
-//  - `jouerLIssueChoisie` (triggeredEffects) : la clôture d'un Test dont le porteur a décidé l'issue ;
-//  - `utiliserLObjetPorte` (triggeredEffects) : l'usage d'un objet, aux effets de cet objet seul
+//  - `jouerLIssueChoisie` (declenchement) : la clôture d'un Test dont le porteur a décidé l'issue ;
+//  - `utiliserLObjetPorte` (declenchement) : l'usage d'un objet, aux effets de cet objet seul
 //    (`applyTriggeredEffects(…, 'onObjetUtilise'`) ;
-//  - `jouerLeGainDeCorruption` (triggeredEffects) : le gain de Corruption, en combat comme hors combat ;
-//  - `jouerLeDelit` (triggeredEffects) : le délit qu'un héros commet ;
-//  - `jouerLAgression`, `jouerLePort`, `jouerLActivite`, `jouerLAugmentation` (triggeredEffects) : l'acte accompli ;
+//  - `jouerLeGainDeCorruption` (declenchement) : le gain de Corruption, en combat comme hors combat ;
+//  - `jouerLeDelit` (declenchement) : le délit qu'un héros commet ;
+//  - `jouerLAgression`, `jouerLePort`, `jouerLActivite`, `jouerLAugmentation` (declenchement) : l'acte accompli ;
 //  - `fireWakeTriggers` (clockHooks, bus-owned) émet `onWake` pour chaque dormeur au réveil ;
 //  - `jouerLEcheance` (clockHooks) joue une échéance `onHorloge` par `applyTriggeredEffects`.
 //  - `franchirLesAuras` (entreeDansLAura) : l'entrée dans une aura, aux effets de cette aura seule. DPG 34 l.331
 //  - `eprouverLEntree` (entree) : le seuil d'un bâtiment ou d'un bateau. VDM 67 l.20
-const DEDICATED_EMITTERS = ['src/noyau/triggeredEffects.ts', 'src/noyau/combat/entreeDansLAura.ts', 'src/noyau/entree.ts'];
+const DEDICATED_EMITTERS = ['src/noyau/declenchement.ts', 'src/noyau/combat/entreeDansLAura.ts', 'src/noyau/entree.ts'];
 
 
 function tsFiles(): { rel: string; src: string }[] {

@@ -1,4 +1,6 @@
-import { INDEX, ceQuEmporteLIndex, entreesDe, listerImage } from '../guards/lib/gitPorte.mjs'
+import { INDEX } from '../guards/lib/git/reperes.mjs'
+import { ceQuEmporteLIndex } from '../guards/lib/git/changements.mjs'
+import { entreesDe, listerImage } from '../guards/lib/git/images.mjs'
 import { MANIFESTE, SKILLS, racinesDeModsParmi } from './racines.mjs'
 
 /** Les manifestes réguliers que le commit emporte, parmi les chemins candidats de l'index.

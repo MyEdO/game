@@ -3,15 +3,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { raisonVerrouDe } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { applyOps } from '../engine/ops';
 import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { emptyScene } from './monde/scene';
 import { sleepParty } from './restFlow';
+import { raisonVerrouDe } from '../engine/poseDesEtats';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

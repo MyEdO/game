@@ -1,7 +1,7 @@
 /** Les battants des portes, et les quartiers d'une ville relevée dessinés autour de l'œil. */
 import { type Immersion, vieillirLesOmbres } from './vivante';
 import { type EtatDesPortes, type Passant, poserLesPortes } from '../portes';
-import { type PorteDuBati, espaceDeLaScene, portesBatiesAuContact } from '../../../src/noyau/index';
+import { type PorteDuBati, type Pt, espaceDeLaScene, portesBatiesAuContact } from '../../../src/noyau/index';
 import { pied } from './marche';
 import type { Lieu } from './lieu';
 import { lecteurDeDessins } from '../dessins';
@@ -24,23 +24,27 @@ export const poserLesBattants = async (im: Immersion) => {
   });
 };
 /** Dessine autour de l'œil les quartiers d'une ville relevée. */
-export const ouvrirLesQuartiers = async (im: Immersion, dessins: NonNullable<Lieu['dessins']>, avancer: (part: number) => void) => {
+export const ouvrirLesQuartiers = async (im: Immersion, depart: Pt, { fichiers, siennesDe }: NonNullable<Lieu['dessins']>, avancer: (part: number) => void) => {
   const lire = lecteurDeDessins(im.vie.signal), portesDe = new Map<string, PorteDuBati[]>();
   for (const p of im.portes) {
     const siennes = portesDe.get(p.emprise);
     if (siennes) siennes.push(p);
     else portesDe.set(p.emprise, [p]);
   }
-  const siennesDe = im.morceaux.map(([{ emprises = [] }, , , voisines]) => emprises.filter((e) => !voisines?.has(e.id)));
-  im.quartiers = dessinerAutour('y' in im.reglages.depart ? im.enReleve(im.reglages.depart) : { x: im.reglages.depart.x, y: im.reglages.depart.z }, {
+  im.quartiers = dessinerAutour(depart, {
     boites: siennesDe.map((siennes) => boiteDe(siennes.flatMap((e) => e.contour.map(im.enReleve)))),
     travaux: LECTURES,
     porteesM: im.porteesM,
     async dessiner(i, vue) {
-      const { lots, vantaux } = await lire(`${im.releve}/dessins/${dessins[i][vue]}`), ouvrages = new Map(vantaux), dessin = await im.dessinerLesLots(lots);
+      const { lots, vantaux } = await lire(`${im.releve}/dessins/${fichiers[i][vue]}`), ouvrages = new Map(vantaux), dessin = await im.dessinerLesLots(lots);
       if (vue !== 'detail') return dessin;
-      const effacer = await im.battants?.monter(siennesDe[i].flatMap((e) => portesDe.get(e.id) ?? []).map((p) => ({ ...p, vantail: ouvrages.get(p.id) })));
-      return { ...dessin, oublier() { effacer?.(); dessin.oublier(); } };
+      try {
+        const effacer = await im.battants?.monter(siennesDe[i].flatMap((e) => portesDe.get(e.id) ?? []).map((p) => ({ ...p, vantail: ouvrages.get(p.id) })));
+        return { ...dessin, oublier() { effacer?.(); dessin.oublier(); } };
+      } catch (erreur) {
+        dessin.oublier();
+        throw erreur;
+      }
     },
     changer() {
       vieillirLesOmbres(im);
@@ -48,7 +52,7 @@ export const ouvrirLesQuartiers = async (im: Immersion, dessins: NonNullable<Lie
       im.aDessiner = true;
     },
   });
-  await im.quartiers.ouvrir((part) => avancer(0.7 * part));
+  await im.quartiers.ouvrir(avancer);
 };
 /** Meuble autour de l'œil les maisons que personne n'a décrites. */
 export function meublerLesMaisons(im: Immersion, servis: Servis) {

@@ -10,13 +10,15 @@ import { FakeSocket, instantanesAuSiege, portsDuTest, roomOuverte, stockageEnMap
 import { PROTOCOL_VERSION, parseMessage, serializeMessage } from './protocol';
 import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { appliquerLInstantane, buildDeLaCoop, instantaneDeLaCoop } from '../../noyau/coop';
-import { etatInitialDuJeu, initialNet } from '../../noyau/etat';
+import { initialNet } from '../../noyau/etat';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
 import { poserLeCombat } from '../../noyau/combatOrParty.testkit';
 import { decidingSeat } from '../../noyau/netOwnership';
 import { armeDeTest } from '../../engine/objetsDeTest.testkit';
 import { t } from '../../i18n';
 import { composerLeJeu } from '../catalogue';
+import { etatInitialDuJeu } from '../../noyau/etatInitial';
+import { creerPartie } from '../../noyau/partie';
 
 const BASE = 'http://localhost:8787';
 
@@ -71,10 +73,10 @@ afterEach(() => {
 });
 
 /** Un hôte dont la room est ouverte, le siège 1 assis et son handshake accompli. */
-async function hoteAvecUnInvite(appliquer: AppliquerLIntention = appliquerDuBanc, panne?: PortsDuSalon['panne']) {
+async function hoteAvecUnInvite(appliquer: AppliquerLIntention = appliquerDuBanc, panne?: PortsDuSalon['panne'], get: Parameters<Salon['heberger']>[0] = banc.getState) {
   const { p } = ports(banc, roomOuverte, panne);
   salon = creerLeSalon(p);
-  expect(await salon.heberger(banc.getState, appliquer, 'Hôte', aviser)).toBeNull();
+  expect(await salon.heberger(get, appliquer, 'Hôte', aviser)).toBeNull();
   const ws = FakeSocket.last!;
   ws.open();
   ws.receive(JSON.stringify({ evt: 'join', seat: 1, name: 'Anna' }));
@@ -132,7 +134,7 @@ describe('salon — l’hôte', () => {
   it('lien au relais perdu, un invité assis : un seul avis, celui de l’hôte, à `aviser` ; la session finie', async () => {
     const ws = await hoteAvecUnInvite();
     ws.dropFromServer(4404, 'room inconnue');
-    expect(avis).toEqual([t('coop.hote.lienPerdu')]);
+    expect(avis).toEqual(['Coop : Partie inconnue ou expirée.']);
     expect(banc.getState().net).toEqual(initialNet());
   });
 
@@ -201,6 +203,24 @@ describe('salon — l’hôte', () => {
       const { to, data, z } = JSON.parse(raw) as { to: number; data?: string; z?: string };
       return [to, parseMessage(data ?? z?.slice(2) ?? '')];
     })).toEqual(Array.from({ length: 2 }, () => [1, { kind: 'intent-refused', texte: t('refus.jetFerme.horsSiege') }]));
+  });
+
+  it('une autre partie fermée entre-temps, l’intention de l’invité arrive au rappel', async () => {
+    const entrees = { graine: 1, cadence: 'manuel' as const, desFixes: false, persisterLeHeros: () => {}, catalogue: banc.getState().catalogue };
+    const monde = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign' }, entrees);
+    try {
+      const appliquer = vi.fn<AppliquerLIntention>();
+      const ws = await hoteAvecUnInvite(appliquer, undefined, monde.etat);
+      const bataille = creerPartie(etatInitialDuJeu(), entrees);
+      bataille.etat();
+      bataille.fermer();
+      ws.receive(intentionDuSiege1('terminerLeTour', []));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(appliquer.mock.calls).toEqual([['terminerLeTour', [], 1]]);
+      salon!.quitter(monde.etat);
+    } finally {
+      monde.fermer();
+    }
   });
 
   it('le rappel d’intention lève sur la première : la panne la reçoit une fois, la seconde arrive au rappel', async () => {
@@ -279,17 +299,17 @@ describe('salon — l’invité', () => {
     expect(intentionsEmises(ws)).toEqual(['marquerLesIndices']);
   });
 
-  it('fatal du relay une fois assis : sa raison va à `aviser`, la session finie', async () => {
+  it('fatal du relay une fois assis : son motif, rédigé ici, va à `aviser`, la session finie', async () => {
     const ws = await inviteAssis();
     ws.dropFromServer(4404, 'room inconnue');
-    expect(avis).toEqual([t('coop.reason', { reason: 'room inconnue' })]);
+    expect(avis).toEqual(['Coop : Partie inconnue ou expirée.']);
     finie();
   });
 
-  it('fatal du relay sans raison, une fois assis : le refus du relais va à `aviser`', async () => {
+  it('fatal du relay sous un code inconnu, une fois assis : le refus du relais va à `aviser`', async () => {
     const ws = await inviteAssis();
-    ws.dropFromServer(4404, '');
-    expect(avis).toEqual([t('coop.reason', { reason: t('coop.relais.refusee') })]);
+    ws.dropFromServer(4999, 'une raison du serveur');
+    expect(avis).toEqual(['Coop : Connexion refusée.']);
     finie();
   });
 
@@ -299,7 +319,7 @@ describe('salon — l’invité', () => {
       FakeSocket.last!.dropFromServer(1006, '');
       await vi.advanceTimersByTimeAsync(10_000);
     }
-    expect(avis).toEqual([t('coop.reason', { reason: t('coop.hote.lienPerdu') })]);
+    expect(avis).toEqual(['Coop : Connexion au service perdue, session terminée.']);
     finie();
   });
 

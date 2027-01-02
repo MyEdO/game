@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
-import { ECRIT_LU, principal } from './toutes.mjs'
+import { ECRIT_LU } from './ecrit-lu.mjs'
+import { principal } from './toutes.mjs'
 
 export function demandeDe(argv, gates = Object.keys(ECRIT_LU)) {
   let raison, noms

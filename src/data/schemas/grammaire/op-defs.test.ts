@@ -7,35 +7,24 @@ import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import { conditionSchema } from './mecanique/conditions';
-import { gameOpSchema, OP_DEFS, mecaniqueDe } from './mecanique/opsRecursives';
-import { OPS_A_CHEMIN_RESTREINT, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique/regimes';
+import { gameOpSchema, mecaniqueDe } from './mecanique/declarationsRecursives';
+import { OP_DEFS } from './mecanique/opsRecursives';
+import { REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { TOUTES_LES_OPS } from './toutesLesOps.testkit';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';
 import { applyOps } from '../../../engine/ops';
-import {
-  estNomDAttaquesSubies,
-  estNomDAlteration,
-  estNomDOpACrochet,
-  estNomDOpDifferee,
-  estNomDOpDuMonde,
-  estNomDOpDuNavire,
-  estNomDOpDuWalkerDeCombat,
-  estNomDeMeteo,
-} from '../../../engine/famillesDOps';
+import { estNomDOpACrochet, FAMILLES_DU_MONDE, FAMILLES_DU_NAVIRE, FAMILLES_DU_WALKER_DE_COMBAT, estNomDOpDeFamille } from '../../../engine/famillesDOps';
 import { messageRecurrenceHorloge } from '../../../engine/ops/contexte';
 import type { GameOp } from './mecanique/typesDesOps';
-import {
-  SELF_REF,
-  opAvecLArgument,
-} from '../../../engine/flowCore';
+import { SELF_REF } from '../../../engine/flowCore';
+import { opAvecLArgument } from '../../../engine/marcheDuFlux';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
-import type { Combatant } from '../../../engine/types';
-import { conditionIds } from '../../index';
+import { collectionDuCatalogue } from '../catalogue/catalogue';
 import { versDisque } from './prose';
 import { validateDataset } from '../validate';
 import type { Catalogue } from '../catalogue/catalogue';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
 import { catalogueAvec, sourceDuCoeur } from '../../catalogueAvec.testkit';
@@ -44,7 +33,7 @@ import { qualityRefSchema, traitInstanceSchema } from './reference';
 import { resoudreTrait } from '../../../engine/statEntry';
 
 /** Une op que seule la famille de scène admet (#5663). */
-const deScene = (op: string): boolean => estNomDOpDuNavire(op) || estNomDAttaquesSubies(op) || estNomDeMeteo(op);
+const deScene = (op: string): boolean => estNomDOpDeFamille(op, ...FAMILLES_DU_NAVIRE) || op === 'attaquesSubies' || op === 'meteoImposee';
 /** Une op que seul un Sort admet, sur l’objet qu’il vise (régime `alterations`). #6255 */
 const surLObjetVise = (op: string): boolean => op === 'prixFeint' || op === 'horsDuMonde';
 
@@ -128,14 +117,14 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
       expect(res.error!.issues[0].message).toBe(`GameOp « condition » : ${messageRecurrenceHorloge('inconscient')}`);
     }
     expect(() => applyOps(
-      blessuresSurLeProfil({ id: 'c', label: 'Cobaye', camp: 'groupe', characteristics: {}, wounds: blessuresDeBase(5), advantage: elanFixe(0), conditions: [], movement: 4, weapons: [], armour: {}, skills: [], talents: [] }) as unknown as Combatant,
+      combattantDeTest({ id: 'c', label: 'Cobaye', camp: 'groupe', characteristics: {}, wounds: blessuresDeBase(5), advantage: elanFixe(0), conditions: [], movement: 4, weapons: [], skills: [], talents: [] }),
       [{ op: 'condition', id: { id: 'inconscient' }, perRound: true, durationHours: 1 }],
       { auteurId: null, idNeuf: idsDeTest },
     ), 'le PARSE et l’APPLICATION disent le même refus').toThrow(messageRecurrenceHorloge('inconscient'));
   });
 
   it('une op `condition`/`removeCondition` qui nomme un État hors du registre est refusée AU CHAMP (#1463 LD.1)', () => {
-    const connu = conditionIds()[0];
+    const connu = collectionDuCatalogue('etats', catalogueDuProcessus()).map((e) => e.id)[0];
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: connu }, onlyIfCondition: { id: connu }, unlessCondition: { id: connu } }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'removeCondition', id: { id: connu } }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'petrifie' } }, catalogueDuProcessus()).success, 'un marqueur narratif est un État connu').toBe(true);
@@ -153,7 +142,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it('un `onlyGroups` de `condition` est jugé AU CHAMP : liste d’ids de Groupe connus (#1473)', () => {
-    for (const base of [{ op: 'condition', id: { id: conditionIds()[0] } }]) {
+    for (const base of [{ op: 'condition', id: { id: collectionDuCatalogue('etats', catalogueDuProcessus()).map((e) => e.id)[0] } }]) {
       expect(parserSousCatalogue(gameOpSchema, { ...base, onlyGroups: ['demon'] }, catalogueDuProcessus()).success, base.op).toBe(true);
       for (const [onlyGroups, chemin, message] of [
         [['groupe-fantome'], 'onlyGroups.0', '« groupe-fantome » est absent du catalogue des groupes (groups.json).'],
@@ -364,9 +353,9 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it.each([
-    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDAlteration(op) && !estNomDOpACrochet(op) && !estNomDOpDuMonde(op) && !deScene(op) && !surLObjetVise(op) },
-    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !estNomDAlteration(op) && !estNomDOpACrochet(op) && !deScene(op) && !surLObjetVise(op) },
-    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => estNomDOpDifferee(op) || (estNomDOpDuWalkerDeCombat(op) && !OPS_A_CHEMIN_RESTREINT.opsDeConduite.estNom(op)) || (!estNomDAlteration(op) && !estNomDOpACrochet(op) && !surLObjetVise(op)) },
+    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDOpDeFamille(op, 'alteration') && !estNomDOpACrochet(op) && !estNomDOpDeFamille(op, ...FAMILLES_DU_MONDE) && !deScene(op) && !surLObjetVise(op) },
+    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !estNomDOpDeFamille(op, 'alteration') && !estNomDOpACrochet(op) && !deScene(op) && !surLObjetVise(op) },
+    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => op === 'delayed' || (estNomDOpDeFamille(op, ...FAMILLES_DU_WALKER_DE_COMBAT) && !estNomDOpDeFamille(op, 'conduite')) || (!estNomDOpDeFamille(op, 'alteration') && !estNomDOpACrochet(op) && !surLObjetVise(op)) },
   ])('le parse de la famille $famille expose chaque charge stricte qu’elle admet sous son discriminant', ({ regimes, offertes }) => {
     const { gameOp, opDefs } = mecaniqueDe(regimes);
     const catalogue = unionDuNoeud(gameOp);

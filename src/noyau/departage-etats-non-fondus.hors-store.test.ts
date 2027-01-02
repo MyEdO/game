@@ -7,14 +7,15 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import type { PortProfile } from '../engine/seaVoyage';
-import { acheterALaHalle } from './landMarketFlow';
+import { acheterALaHalle } from './marcheTerrestre/achat';
 import { testValue, skillBaseValue } from '../engine/skills';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,7 +63,7 @@ function setupPort(party: Combatant[]): void {
     journal: [],
     pendingCascade: null,
   } as never);
-  creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
+  verserEnBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
 }
 
 /** Le Marchandage de cargaison courant, le marchand à une Compétence STRICTEMENT entre la valeur de Test Empoisonnée
@@ -104,7 +105,7 @@ describe('#1153 L2 — PORT : l’État ne se fond plus dans la grandeur du dép
   });
 });
 
-// ── Marché TERRESTRE (MSRC 40 l.124-128) : même départage ─────────────────────────────────────
+// ── Marché TERRESTRE (MSRC 40 l.122-126) : même départage ─────────────────────────────────────
 
 const LAND_CARRIER = 'convoi-test';
 const convoiPossession = (ownerId: string): Possession =>
@@ -123,7 +124,7 @@ function setupLand(): Combatant {
     journal: [],
     pendingCascade: null,
   } as never);
-  creditBourse(get, set, leader.id, { gold: 5000, silver: 0, brass: 0 });
+  verserEnBourse(get, set, leader.id, { gold: 5000, silver: 0, brass: 0 });
   return leader;
 }
 

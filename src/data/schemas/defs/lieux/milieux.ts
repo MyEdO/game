@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { ref } from '../../grammaire/ref';
 import { estDeNature, type IdDeMotif } from '../../motifs';
-import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { circonstanceDuVentSchema, META_DE_LA_CIRCONSTANCE } from '../../grammaire/valeurs/circonstances';
 import { idDeMotifDeMilieuSchema } from '../../grammaire/valeurs/motifs';

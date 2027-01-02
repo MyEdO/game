@@ -2,7 +2,7 @@
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant } from '../../engine/types';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { jaugesTenues } from '../../engine/jauges';
 import { emitCombatEvent } from '../combatEvents';
 import { ev, prolonger } from '../combatLog';
@@ -16,7 +16,7 @@ export const auJournalDuCombat = (get: Get) => (entree: EntreeDuJournal, c?: Com
 };
 
 /** Le combat commence pour les combattants `ids` : leurs jauges remises, leurs effets « début de combat », le ciel du lieu sur eux
- *  et sur leur poudre. EW 18 l.9 ; EDOC 052 l.35 ; MDG 63 l.26 */
+ *  et sur leur poudre. EW 18 l.9 ; EDOC 052 l.33 ; MDG 63 l.26 */
 export function commencerLeCombatDe(get: Get, set: SetFn, ids: readonly string[]): void {
   const { battle, catalogue } = get();
   if (!battle) return;

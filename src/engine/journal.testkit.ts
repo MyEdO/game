@@ -4,7 +4,7 @@ import type { CampDuJet, EntreeDuJournal, SourceDuFait } from './journal';
 import type { FaitApplique, MitigationDesBlessures, OpAppliquee } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { CharKey, Combatant, EffectSource, HitLocation } from './types';
-import type { ToucheDuCoup } from './combat';
+import { naitreLaTouche, type AttackResult, type ToucheDuCoup } from './modeDeCombat';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
@@ -30,7 +30,7 @@ export const PROL = (c: Pick<Combatant, 'id' | 'label' | 'camp'>, libelle: strin
   ({ sorte: 'fait', nom: nomDe(c), fait: { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: { ...(entite ? { entite } : {}), libelle: dataLabel(libelle) }, valeur: 0, duree: { rounds: 1 } } });
 
 /** Vrai pour l'entrée d'une fin ou d'une prolongation d'effet actif (`FIN`, `PROL`). */
-export const estUneFinDEffet = (e: EntreeDuJournal): boolean => e.sorte === 'fait' && e.fait.genre === 'effet' && 'effetActif' in e.fait;
+export const estUneFinDEffet = (e: EntreeDuJournal): boolean => e.sorte === 'fait' && e.fait.genre === 'effet' && 'effetActif' in e.fait && e.fait.valeur !== 1;
 
 /** Les Blessures critiques que portent `entrees` (entrées `critique`), dans leur ordre. */
 export const critiquesDe = (entrees: readonly EntreeDuJournal[]): CritiqueDuCombattant[] =>
@@ -138,7 +138,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         case 'lancer': return c.lanceur.nom;
         case 'prises': return `${c.prises.joueur.cote.nom} ${c.prises.adversaire.cote.nom}`;
         case 'gorgee': case 'sansMise': case 'chouette': case 'totalDuPot': case 'pot': return c.joueur.nom;
-        case 'sanction': return c.lanceur.nom;
+        case 'sanction': case 'ecartage': return c.lanceur.nom;
         case 'mise': case 'rendu': case 'balayage': return '';
         default: { const jamais: never = c; return jamais; }
       }
@@ -172,6 +172,9 @@ export const MANQUE_DE_TEST = Object.freeze({ genre: 'manque', attaquant: TOUCHE
 
 /** L'issue des fixtures qui pilotent la réussite du coup. */
 export const issueDuCoupDeTest = (touche: boolean) => touche ? TOUCHE_DE_TEST : MANQUE_DE_TEST;
+/** Le coup d'un banc, touche ou manque : la touche naît par `naitreLaTouche`, sa nouvelle Localisation gardée si `coup` n'en dit pas. */
+export const coupDeTest = (touche: boolean, { critLocation, ...coup }: Omit<AttackResult, 'hit'>): AttackResult =>
+  touche ? naitreLaTouche(coup, critLocation ?? 'gardee') : { ...coup, ...(critLocation ? { critLocation } : {}), hit: false };
 
 /** L'entrée du dé posé à `roll` par le geste « Dés fixés » de `nom`, un d100 sauf `des`. */
 export const dePoseDe = (nom: PlayerText | null, roll: number, des = { n: 1, sides: 100 }): EntreeDuJournal => ({ sorte: 'dePose', nom, des, roll });

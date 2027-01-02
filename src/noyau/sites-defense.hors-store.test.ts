@@ -1,5 +1,6 @@
 /** Les défenses et les poursuivants de la compagnie, sur le site et après le retour. Lustria 84 l.44-51, Lustria 85 l.27-51. */
 import { describe, expect, it } from 'vitest';
+import { doffice } from '../engine/resolution.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -10,10 +11,12 @@ import { draineCascade } from './cascade.testkit';
 import { avecLaPosition, compagnieParId } from './compagnies';
 import { griefsDuMonde } from './griefs';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
-import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue, visiterLeSite } from './sites';
+import { refusDeFouillerLeSite, siteDuLieuEnVue, visiterLeSite } from './sites';
+import { poursuitesEnVue, siteEnVue } from './siteEnVue';
 import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite, poserLaTableDesSites } from './sites.testkit';
 import { premierTour } from './tourDeCampagne/reglage';
 import { refusDeDepart } from './travelFlow';
+import { poserLInventaire } from '../engine/items/pose';
 
 poserLaTableDesSites(true);
 
@@ -61,13 +64,13 @@ it('franchit la garde, règle la poursuite locale, puis doit protéger la coloni
   expect(poursuites()).toEqual([]);
   const objets = sauvegarde.data.party[0].items!;
   const [pris] = objets.filter((i) => i.grief);
-  sauvegarde.data.party[0].items = objets.map((i) => (i === pris ? { ...i, grief: { ...i.grief!, poursuite: FOUILLES.sansTest as never } } : i));
+  poserLInventaire(sauvegarde.data.party[0], objets.map((i) => (i === pris ? { ...i, grief: { ...i.grief!, poursuite: FOUILLES.sansTest as never } } : i)));
   expect(lireSave(JSON.stringify(sauvegarde), null, cat), 'un grief à une activité sans poursuite').toBe('sceneInvalide');
 });
 
 describe('un butin dont le nombre se tire', () => {
   poserLeDataset('activities', (livre) => livre.map((d) => (FOUILLES.sansTest === (d.id as string)
-    ? { ...d, reussite: [{ op: 'giveTrapping', objet: { id: OBJETS.or }, count: { dice: { n: 1, sides: 2 } } }] } as typeof d : d)));
+    ? { ...d, resolution: doffice([{ op: 'giveTrapping', objet: { id: OBJETS.or }, count: { dice: { n: 1, sides: 2 } } }]) } as typeof d : d)));
 
   it('attend son dé, puis clôt la fouille, dit sa conséquence une fois et éveille la poursuite du groupe', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });

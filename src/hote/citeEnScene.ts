@@ -7,7 +7,6 @@ import {
   campEnVue,
   catalogueDu,
   compagnieParId,
-  DR_DU_CHEF_AGUERRI,
   entreeDe,
   libelleDe,
   refLabelSousCatalogue,
@@ -32,6 +31,7 @@ import {
   lieuDuNoeud,
   type EclaireurAuLieu,
 } from '../noyau/index';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import {
   enPhrase,
   listeEt,
@@ -43,7 +43,7 @@ import { apercuDuRenvoyable } from './ficheDePnj';
 import { blasonDeLaFaction, type Blason, type Jeu as JeuDeLHote } from './elements';
 import { aAlleger, pisteEnScene, type DepartEnScene } from './enScene';
 import type { Pastille } from './pastille';
-import { quandDuMonde } from './projection';
+import { quandDuMonde } from './formesDeLaProjection';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 
@@ -62,8 +62,8 @@ type TailleDeMenace = NonNullable<CompagnieDuPlan['menace']>['taille'];
  *  tient et s'y voit (`bandes`), ce qui s'en dit d'autre (`dessous`), l'icône de ce qu'on y gagne d'abord (`gain`), les `signes` de ce qu'on y gagne et ouvre, puis de ses effets et de ses dangers (`mal`). */
 export interface LieuDeLaCite { id: string; nom: string; x: number; y: number; etat: 'camp' | 'offert' | 'loin'; sien: boolean; couleur: string | null; bandes: BandeDuLieu[]; dessous: string | null; gain: string | null; signes: SigneDuLieu[] }
 
-/** Le lieu choisi : son `sousTitre`, les menaces qui l'occupent, ce qui s'en dit en `lignes` (qui le tient ou s'y est vu, ce qu'on y gagne, ses effets et ses dangers), la `bataille` qui s'y livrerait, ce qui s'y fait, et le membre à alléger d'abord pour y aller. */
-export interface QuartierChoisi { id: string; titre: string; sousTitre: string | null; menaces: MenaceDuLieu[]; lignes: Pastille[]; bataille: Pastille | null; gestes: GesteDeLaCite[]; aAlleger: DepartEnScene['aAlleger'] }
+/** Le lieu choisi : son `sousTitre`, qui le tient contre la bande (`tenant`), les menaces qui l'occupent, ce qui s'en dit en `lignes` (qui le tient ou s'y est vu, ce qu'on y gagne, ses effets et ses dangers), la `bataille` qui s'y livrerait, ce qui s'y fait, et le membre à alléger d'abord pour y aller. */
+export interface QuartierChoisi { id: string; titre: string; sousTitre: string | null; tenant?: string; menaces: MenaceDuLieu[]; lignes: Pastille[]; bataille: Pastille | null; gestes: GesteDeLaCite[]; aAlleger: DepartEnScene['aAlleger'] }
 
 export interface CiteEnScene {
   lieux: LieuDeLaCite[];
@@ -116,7 +116,7 @@ function atoutsDuLieu({ apports, magie, ouvertures, ferme, aguerri, fouille, tre
         case 'objet': return [deLObjet(a.coffre ? 'convoite' : 'objet', a.objet, nomEtNombre({ nom: nomDe(a.objet), nombre: a.n }), [parSemaine, ...(a.objet === riche?.objet ? [riche.dit] : [])].join(', '))];
         case 'tirage': return a.objets.length ? [a.objets.every((o) => o.objet === a.objets[0].objet) ? deLObjet('objet', a.objets[0].objet, tirageEnMots(a.objets, cat), parSemaine)
           : gain('objet', iconeDeLObjet({ trappingId: a.objets[0].objet }, cat), t('ecran.cite.gain.hasard'), tirageEnMots(a.objets, cat))] : [];
-        case 'avantage': return [gain('avantage', 'interface/etoile', t('ecran.cite.gain.bande', { gain: a.ops.map((o) => humanizeOp('temporary' in o ? { ...o, temporary: undefined } : o, cat)).join(', ') }), parSemaine)];
+        case 'avantage': return [gain('avantage', 'interface/etoile', enTete(listeEt(a.ops.map((o) => humanizeOp('temporary' in o ? { ...o, temporary: undefined } : o, cat)))), parSemaine)];
         default: return [];
       }
     }), ...(ferme ? [] : ouvertures.map((o): GainDuLieu => {
@@ -124,7 +124,7 @@ function atoutsDuLieu({ apports, magie, ouvertures, ferme, aguerri, fouille, tre
       return { genre, pastille: { ...pastille, ...(o.qui && { visage: o.qui.id }) } };
     }))],
     autres: [
-      ...(aguerri === null ? [] : [dit('action/commander', aguerri, t('ecran.cite.effet.aguerri', { dr: DR_DU_CHEF_AGUERRI }))]),
+      ...(aguerri === null ? [] : [dit('action/commander', aguerri, t('ecran.cite.effet.aguerri', { dr: regle('chef-aguerri-dr', cat) }))]),
       ...magie.aides.map(({ vents, dr }) => {
         const domaines = vents.map((v) => entreeDe('domains', v, cat));
         return dit('scenario/magie', domaines.every((x) => x?.famille === 'chaos') ? t('ecran.cite.effet.magieNoire', { dr }) : t('ecran.cite.effet.magie', { dr, vents: listeEt(domaines.map((x, k) => x?.label ?? vents[k])) }), t('ecran.cite.effet.focalisation', { dr }));
@@ -245,9 +245,10 @@ function campChoisi(vue: CampEnVue, monde: PlanMisEnPage, noms: ReadonlyMap<stri
 /** Le lieu `l` choisi, dit au joueur. */
 function quartierChoisi(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, noms: ReadonlyMap<string, string>, cat: Catalogue): QuartierChoisi {
   const nom = noms.get(l.id) ?? l.id, maFaction = entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat);
+  const tenant = tenantDuLieu(s, monde, l, cat);
   const { ici, vues } = bandesAuLieu(s, monde, l.id), la = [...ici, ...vues], { gains, autres } = valeurDuLieu(l, cat, tresorsDuLieu(la.filter((c) => !c.menace), cat));
   return {
-    id: l.id, titre: nom, sousTitre: null, menaces: menacesDuLieu(la, cat),
+    id: l.id, titre: nom, sousTitre: null, ...(tenant && { tenant: tenant.nom }), menaces: menacesDuLieu(la, cat),
     lignes: [
       ...(l.perdu ? [{ icone: 'interface/attention', nom: t('ecran.cite.perdu'), dit: t('ecran.cite.perdu.effet') }] : []),
       ...(l.treve ? [{ icone: 'scenario/village', nom: t('ecran.cite.treve') }] : []),

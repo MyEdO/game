@@ -2,19 +2,23 @@
  * Ops du TRAJET en cours (`estOpDuTrajet`, `engine/famillesDOps.ts`) : le refus et le geste de chacune (`GESTES_DU_TRAJET`),
  * que `jouerLesOpsDuMonde` et `refusDOpDuMonde` composent (`noyau/opsDuMonde.ts`).
  */
+import { prendreDuRetard, prendreLeRetardDesEtapes } from './avanceeDuTrajet';
+import { perdreDesHeures } from './perilsDuFleuve';
+import { ouvrirAuSlotLibre } from './piloteDeCascade';
+import { accueilDuMonde } from './sequenceOuverte';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { IdDeCompagnie } from './designations';
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cleDeDe } from '../engine/faitsDOp';
-import { type NomDOpDuTrajet } from '../engine/famillesDOps';
+import type { OpDuTrajet } from '../engine/famillesDOps';
 import { nomDeSource, sourceDuLot } from '../engine/faits';
 import {
   entreeDeDonnee,
   entreeDeRefus,
   entreeDeSansObjet,
   type EntreeDuJournal,
-  type RaisonDuRefus,
   entreeDeJalon,
 } from '../engine/journal';
 import { betesDuHeros, betesEnSelle } from '../engine/mountTravel';
@@ -39,7 +43,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { libelleDeLaCible, refLabel } from '../data/schemas/catalogue/libelles';
 import { choiceStep } from './rollSeam';
-import { accueilDuMonde, ouvrirAuSlotLibre, pushStep, type CascadeApplier } from './cascade';
+import { pushStep, type CascadeApplier } from './cascade';
 import { effectifDesVoyageurs, membreParId } from './compagnies';
 import { t } from '../i18n';
 import { gaterLesVivres, ouvrirLeTestDExposition } from './travelPostes';
@@ -54,10 +58,10 @@ import {
   retarderLeTrajetDuTour,
 } from './voyageursDuTrajet';
 import { seNoyer } from './noyade';
-import { perdreDesHeures, subirLePeril } from './riverVoyageFlow';
+import { subirLePeril } from './riverVoyageFlow';
 import { abandonnerLaCargaison } from './carriers';
 import { aCoule } from './voyageEnMer/coque';
-import { prendreDuRetard, prendreLeRetardDesEtapes, garderPourLaVictoire, tomberDansLEmbuscade } from './travelFlow';
+import { garderPourLaVictoire, tomberDansLEmbuscade } from './travelFlow';
 import { entreeDeLaBande } from './bandeDeRencontre';
 import { faireSurvenirLaBande } from './bandeEnScene';
 import { garanti } from '../lib/garanti';
@@ -85,7 +89,7 @@ function compagnieEnMarche(s: Jeu, porteurId: string | undefined): IdDeCompagnie
 }
 
 /** Le refus PUR d'une op du trajet sur l'état `s`, portée par le héros `porteurId` (`null` : elle se joue) et son geste, qui se fie au refus. */
-type GesteDuTrajet<N extends NomDOpDuTrajet> = {
+type GesteDuTrajet<N extends OpDuTrajet['op']> = {
   refus: (s: EtatDuRefus, o: Extract<GameOp, { op: N }>, porteurId: string | undefined) => RaisonDuRefus | null;
   jouer: (get: Get, set: Set, o: Extract<GameOp, { op: N }>, ctx: ContexteDuMonde) => EntreeDuJournal[];
 };
@@ -142,8 +146,8 @@ const trajetDeLaBete = (s: Jeu, o: Extract<GameOp, { op: 'montureEnFuite' }>, po
 const voyageurVise = (ctx: ContexteDuMonde, o: GameOp): string => garanti(ctx.heros()[0], o.op, 'voyageur du trajet');
 
 /** Les ops du trajet en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 050 l.9, EDOC 054 l.16, l.48, l.51,
- *  l.54 ; LDB 51 l.215 ; Lustria 83 l.119 ; SYL 09 l.137-139 ; DSLF 118 l.48 */
-const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
+ *  l.54 ; LDB 51 l.215 ; Lustria 83 l.119 ; SYL 09 l.135-137 ; DSLF 118 l.48 */
+const GESTES_DU_TRAJET: { [N in OpDuTrajet['op']]: GesteDuTrajet<N> } = {
   meteoDuProchainJet: {
     refus: (s) => (trajetTerrestre(s) ? null : { motif: 'horsDuTrajet' }),
     jouer: (get, set, o) => poserLaMeteoDuProchainJet(get, set, o.mod),
@@ -310,9 +314,9 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     jouer: (get, _set, o, ctx) => {
       const referent = porteurDuTrajet(ctx);
       if (referent === undefined) return [];
-      const { label, doorBE, doorB, reussite } = structuredClone(o); // #2097
+      const { label, BE, B, reussite } = structuredClone(o); // #2097
       const heroIds = effectifDesVoyageurs(get(), voyageursDuHeros(get(), referent)).filter((h) => !h.dead).map((h) => h.id);
-      get().enfoncerLaPorte({ label, doorBE, doorB, heroIds, reussite: { flow: reussite, label, referent } });
+      get().enfoncerLaPorte({ label, BE, B, heroIds, reussite: { flow: reussite, label, referent } });
       return [];
     },
   },
@@ -335,20 +339,13 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       return [];
     },
   },
-  montureRetrouvee: {
-    refus: (s, _o, porteurId) => (beteEnFuite(s, porteurId) ? null : { motif: 'sansBeteEnFuite' }),
-    jouer: (get, set, o, ctx) => {
-      ecrireLaBeteEnFuite(get, set, voyageurVise(ctx, o), undefined);
-      return [];
-    },
-  },
-  monturePerdue: {
+  finDeLaFuite: {
     refus: (s, _o, porteurId) => (beteEnFuite(s, porteurId) ? null : { motif: 'sansBeteEnFuite' }),
     jouer: (get, set, o, ctx) => {
       const heroId = voyageurVise(ctx, o);
       const bete = garanti(beteEnFuite(get(), heroId), o.op, 'bête en fuite');
       const { cause } = garanti(trajetDuPorteur(get(), heroId)?.montureEnFuite, o.op, 'bête en fuite');
-      const applique = detruireLaPossession(get, set, bete.uid, { libelle: libelleDeLaCible(cause, catalogueDu(get())) });
+      const applique = o.issue === 'retrouvee' ? [] : detruireLaPossession(get, set, bete.uid, { libelle: libelleDeLaCible(cause, catalogueDu(get())) });
       ecrireLaBeteEnFuite(get, set, heroId, undefined);
       return applique;
     },
@@ -379,7 +376,7 @@ export const appliquerLaBeteCedee: CascadeApplier = (get, set, step) => {
 export const porteurDuTrajet = (ctx: ContexteDuMonde): string | undefined => ctx.porteur ?? ctx.heros()[0];
 
 /** Le geste de l'op du trajet `o` : la table indexée par son nom. */
-export const gesteDuTrajet = <N extends NomDOpDuTrajet>(o: { op: N }): GesteDuTrajet<N> => GESTES_DU_TRAJET[o.op];
+export const gesteDuTrajet = <N extends OpDuTrajet['op']>(o: { op: N }): GesteDuTrajet<N> => GESTES_DU_TRAJET[o.op];
 
 /** Le modificateur `mod` du prochain jet de Météo du trajet terrestre en cours (`TravelPlan.prochaineMeteo`), servi à la
  *  Météo de l'Étape suivante. EDOC 054 l.51 */

@@ -7,7 +7,7 @@ import { chantierEnVue } from './chantierDuLieu';
 import { enceinteDuLieu } from './constructionsDuLieu';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant } from '../engine/types';
 import { SEIGNEUR, type Gouvernement, type ThemesPeses } from '../data/schemas/grammaire/gouvernement';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';

@@ -23,6 +23,7 @@ import { maladieDeclaree, type Disease } from './disease';
 import { effectiveTalents } from './talentEffects';
 import { effetsAgissants } from './suspension';
 import { casierPorte, type Casier } from './justice';
+import { traitsAgissants } from './suspension';
 
 /** Groupe de tout porteur d'une mutation (`groups.json`). EDOC 084 l.5, l.130. */
 export const GROUPE_DES_MUTANTS = 'mutants';
@@ -129,7 +130,7 @@ function collecterLesGroupes(c: PorteurDeGroupes, cat: Catalogue): string[] {
     for (const g of gs ?? []) if (!out.includes(g)) out.push(g);
   };
   pushAll(c.groups);
-  for (const t of c.traits ?? []) pushAll(groupesDuTrait(t, cat));
+  for (const t of traitsAgissants(c)) pushAll(groupesDuTrait(t, cat));
   if (c.career) {
     const career = entreeDe('careers', c.career, cat);
     pushAll(career?.grantGroups);
@@ -176,7 +177,7 @@ export function hiddenGroupsOf(c: Pick<PorteurDeGroupes, 'traits'>, cat: Catalog
 export const selonLOrdreDesGroupes = (ids: readonly string[], cat: Catalogue = catalogueDuProcessus()): string[] =>
   collectionDuCatalogue('groups', cat).map((g) => g.id).filter((id) => ids.includes(id));
 
-/** Les Races (`GroupData.race`) parmi `groupIds`, dans leur ordre. ADE II 32 l.5 ; #3045 */
+/** Les Races (`race` de `groupsDef`) parmi `groupIds`, dans leur ordre. ADE II 32 l.5 ; #3045 */
 export function racesDe(groupIds: readonly string[], cat: Catalogue = catalogueDuProcessus()): string[] {
   return groupIds.filter((g) => entreeDe('groups', g, cat)?.race);
 }
@@ -184,9 +185,9 @@ export function racesDe(groupIds: readonly string[], cat: Catalogue = catalogueD
 /** La Cible d'un Trait psy (déjà un id de Groupe, cf. `psych/registry.ts`) correspond-elle à l'un des
  *  `groups` (ids) du combattant ? Appartenance STRICTE par id — plus de tolérance de pluriel/casse. Un
  *  sous-type sans Groupe dédié dans `groups.json` (ex. « Menteurs, trompeurs, sophistes ») reste INERTE
- *  plutôt que de dériver un sous-groupe inventé (YAGNI). Un Groupe-cible JOKER (`GroupData.matchesAll`,
+ *  plutôt que de dériver un sous-groupe inventé (YAGNI). Un Groupe-cible JOKER (`matchesAll` de `groupsDef`,
  *  `groups.json` : `tout` = n'importe qui — Animosité « toutes les créatures !!! ») et un Groupe-cible
- *  COMPOSITE (`GroupData.inclut`, Q13 A, #3045 : tout membre de l'un des Groupes inclus) sont résolus ICI,
+ *  COMPOSITE (`inclut` de `groupsDef`, Q13 A, #3045 : tout membre de l'un des Groupes inclus) sont résolus ICI,
  *  sur la donnée du Groupe visé ; tout Groupe-cible retranche ensuite les porteurs de ses `exceptGroups`
  *  (`vivant` = tout sauf Mort-vivant et Démon ; `animaux-sauvages` = Bête sauf Animaux domestiques et
  *  Monstres). Un Groupe déjà traversé sur le chemin (cycle d'`inclut` ou d'`exceptGroups`) ne correspond pas. */

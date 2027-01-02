@@ -1,10 +1,10 @@
 /**
  * LA NOYADE : un héros qu'une étreinte (un État que l'op `noyade` nomme) tient sous l'eau hors combat, ou un personnage qui y est tombé,
  * lutte Round après Round, chacun un Test opposé contre elle, ou celui qui le tire de l'eau ; inconscient, un compagnon plonge à sa place ;
- * libre, il reprend son souffle, et qui est tombé du bord pendant un combat en est sorti. LDB 16 l.66 ; LDB 18 l.342-344 ; SYL 09 l.145 ; MSRC 39 l.57
+ * libre, il reprend son souffle, et qui est tombé du bord pendant un combat en est sorti. LDB 16 l.66 ; LDB 18 l.342-344 ; SYL 09 l.143 ; MSRC 39 l.57
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { causeDeLaMortLente, hasCondition, inDeathCondition, isOutOfAction, retirerLEtat, sortirDeLaRencontre } from '../engine/conditions';
+import { causeDeLaMortLente, hasCondition, inDeathCondition, sortirDeLaRencontre } from '../engine/conditions';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Applique } from '../engine/faits';
 import { fateSaveOrDie } from '../engine/fortune';
@@ -19,7 +19,7 @@ import { DIFFICULTE_PAR_DEFAUT, effectRef, type Combatant, type Difficulty, type
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { purposeDeLaCascadeEnCours, pushStep } from './cascade';
+import { pushStep } from './cascade';
 import { etapeDeRecuperation, issueDeLaRecuperation } from './combat/recover';
 import { touchActors } from './combatOrParty';
 import type { Get, Set } from './flowTypes';
@@ -27,6 +27,8 @@ import { porteurParId } from './monde/combatants';
 import { idDansLaSequence, monoStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { isOutOfAction, retirerLEtat } from '../engine/poseDesEtats';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['lutteContreLaNoyade'] as const;
@@ -39,7 +41,7 @@ const FORCE = { characteristic: 'force' } as const;
 interface Peril { source: EffectSource; test?: TestDesigne & { difficulty?: Difficulty } }
 
 /** Qui joue `test` pour `noye` : lui, qui le subit même sans la Compétence, sinon le plus fort à ce Test de ses compagnons qui peuvent plonger.
- *  SYL 09 l.145 ; LDB 09 l.30 */
+ *  SYL 09 l.143 ; LDB 09 l.30 */
 function lutteur(get: Get, noye: Combatant, test: TestDesigne, cat: Catalogue): Combatant | undefined {
   const apte = (c: Combatant, sujet: TestDesigne) => !isOutOfAction(c, cat) && peutTenter(c, sujet, cat);
   if (apte(noye, FORCE)) return noye;
@@ -97,7 +99,7 @@ export function passerSousLEau(get: Get, noye: Combatant, peril: Peril, id: stri
   return roundSuivant(get, noye, peril, applique, id);
 }
 
-/** Les héros `heros`, que l'État `etat` tient sous l'eau, suffoquent et se débattent. LDB 18 l.344 ; SYL 09 l.145 */
+/** Les héros `heros`, que l'État `etat` tient sous l'eau, suffoquent et se débattent. LDB 18 l.344 ; SYL 09 l.143 */
 export function seNoyer(get: Get, set: Set, heros: readonly string[], etat: string): Applique {
   const applique: Applique = [];
   for (const noye of heros.flatMap((id) => porteurParId(get(), id) ?? []).filter((c) => !c.dead)) {

@@ -1,0 +1,710 @@
+/** Les variantes de l’union `Effect` qui ne portent aucun Flow : leurs schémas, que `effets.ts` réunit et nomme. */
+import { specPoseeEnJeu } from '../catalogue/marqueurs';
+import { libelleDeValeur, nommerChamps, nommerNoeud, metaDesChamps } from '../grammaire/meta';
+import { champsDeCible, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE } from '../grammaire/cibleDesignee';
+import { z } from 'zod';
+import { tableTotale } from '../../../lib/tableTotale';
+import { AVAILABILITIES } from '../../../engine/types';
+import { scenesSansRencontre } from '../../../engine/massBattle';
+import { avecApparenceDObjetDonne, nombreDUnitesSchema, objetDonneSpecialisableSchema } from '../grammaire/valeurs/objets';
+import { favorLevelSchema } from '../grammaire/valeurs/recolte';
+import { jourDuCalendrierSchema } from '../grammaire/valeurs/plages';
+import { roleDansLaPoursuiteSchema } from '../grammaire/valeurs/poursuite';
+import { controlerSousPortee, listeCle } from '../grammaire/collection-cle';
+import { estObjet } from '../../../lib/objet.mjs';
+import { listeSansCle } from '../grammaire/liste-sans-cle';
+import { proseNommee } from '../grammaire/prose';
+import {
+  availabilitySchema,
+  enumNomme,
+  exposureLevelSchema,
+  natureDInfluenceSchema,
+  qualiteDeReposSchema,
+  sujetDeNouvelleSchema,
+} from '../grammaire/valeurs/enums';
+import { cell2Schema } from '../grammaire/valeurs/plan';
+import { desDesEtapesSchema, difficultySchema } from '../grammaire/valeurs/difficulte';
+import { hitLocationSchema } from '../grammaire/valeurs/armure';
+import { moneyPartialSchema } from '../grammaire/valeurs/monnaie';
+import {
+  controleDesMethodesDIntrigue,
+  rangeeDeMethodeSchema,
+  executantSchema,
+  compagnieDeLaPartieSchema,
+  montantSansTirageSchema,
+  porteeDeCotisationSchema,
+
+} from '../grammaire/mecanique/valeursDOp';
+import { idDe, recordDIds, ref, refOuSpec, refs, refTypee, specDe } from '../grammaire/ref';
+import { affinerAvecCatalogues, raffinementDeCatalogue } from '../grammaire/raffinement';
+import { entreeDe } from '../catalogue/catalogue';
+import { fautesDesDesImposes } from '../catalogue/effectTables';
+import { typeDePossessionSchema } from '../grammaire/reference';
+import { graviteSchema } from '../grammaire/justice';
+import { LIEUX_DU_PROJET, sujetDeCarteSchema } from '../grammaire/route';
+import {
+  customStatblockSchema,
+  DIALOGUES_DE_LA_SCENE,
+  MARCHANDS_DE_LA_SCENE,
+  offreDeTaverneSchema,
+  PERSONNAGES_DE_LA_SCENE,
+  ptSchema,
+  RENCONTRES_DE_LA_SCENE,
+  SCENES_DU_PROJET,
+  emplacementDuGroupeSchema,
+  acteurDeSceneSchema,
+} from './communs';
+import { wallSideSchema } from '../grammaire/arete';
+import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
+import { waterAppliesToSchema } from '../defs/voyage/water-exposure';
+import type { ActeDuCorps } from '../../../engine/healing';
+import { opsExecutees } from '../grammaire/mecanique/opsExecutees';
+import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
+
+// ── Vocabulaire des effets ──────────────────────────────────────────────────────────────────────
+
+/** Cible d'un effet de scène : tout le groupe, ou UN héros (`heroId`, défaut le premier). */
+export const effectTargetSchema = z.enum(['groupe', 'heros']);
+/** Statbloc custom d'éditeur d'un vivant : le snapshot EST son identité. */
+const statblocDeVivantSchema = nommerChamps(z.strictObject({ custom: customStatblockSchema }), { custom: { label: "profil personnalisé" } });
+/** Source de `LivingRef` (`engine/possession.ts`) : le bestiaire (édition Codex vivante) OU un statbloc custom. */
+export const livingRefSchema: z.ZodType<{ id: string } | z.infer<typeof statblocDeVivantSchema>> = z.union([ref('creature'), statblocDeVivantSchema]);
+/** `WaterExposureMode` (`src/data/index.ts`) — `MSRC 53-56` : boire, ou être immergé. MÊME vocabulaire
+ *  que `waterExposure.modificateurs[].appliesTo` : la const NOMMÉE du def de règle est partagée (#1694). */
+export const waterExposureModeSchema = waterAppliesToSchema;
+/** LDB 15 l.94. */
+export const pursuitPolicySchema = nommerChamps(z.strictObject({
+  sacrifice: z.enum(['jamais', 'toujours', 'si-ecart']).optional(),
+  /** LDB 15 l.94. */
+  ecartM: z.number().optional(),
+  arret: z.enum(['le-plus-lent', 'aucun']).optional(),
+  /** LDB 15 l.94. */
+  prioritaires: z.array(emplacementDuGroupeSchema).optional(),
+}), { sacrifice: { label: "sacrifice"  }, ecartM: { label: "écart de Mouvement" }, arret: { label: "arrêt"  }, prioritaires: { label: "cibles prioritaires" } });
+/** ADE II 26-29. */
+const scenesDeBatailleSchema: z.ZodType<string[], string[]> = refs('sceneDeBataille');
+
+export const massBattleSpecSchema = proseNommee(nommerChamps(affinerAvecCatalogues(z.strictObject({
+  nomDesAllies: z.string().optional(),
+  nomDesEnnemis: z.string().optional(),
+  puissanceAlliee: z.number(),
+  puissanceEnnemie: z.number(),
+  /** ADE II 29 l.15. */
+  plannedRounds: z.number().optional(),
+  /** ADE II 29 l.19. */
+  scenes: scenesDeBatailleSchema.optional(),
+  /** ADE II 29 l.19. */
+  situations: z.array(scenesDeBatailleSchema).optional(),
+  situationSize: z.number().optional(),
+  /** Rencontres de la scène à démarrer pour les Scènes de COMBAT/MENACE (par id de Scène). */
+  sceneEncounters: recordDIds('sceneDeBataille', ref(RENCONTRES_DE_LA_SCENE)).optional(),
+  /** ADE II 28 l.25. */
+  modificateurAllie: z.number().optional(),
+  /** ADE II 29 l.77 */
+  adversaires: listeCle(ref('groupe', undefined, CIBLE_D_APPARTENANCE), 'id', { min: { taille: 1, message: 'au moins un Groupe' } }).optional(),
+}), (lire) => {
+  const cat = lire.catalogueLu('activities.json');
+  // #6861
+  return ({ scenes, situations, sceneEncounters }, ctx) => {
+    for (const [chemin, ids] of [[['scenes'], scenes ?? []], ...(situations ?? []).map((s, i) => [['situations', i], s] as const)] as const)
+      for (const id of scenesSansRencontre(ids, sceneEncounters, cat()))
+        ctx.addIssue({ code: 'custom', path: [...chemin], message: `La Scène de combat « ${id} », offerte ou imposée par une Scène offerte, n’a aucune rencontre désignée (« sceneEncounters »).` });
+  };
+}), { nomDesAllies: { label: "nom des alliés" , texte: { regime: "designation"} }, nomDesEnnemis: { label: "nom des ennemis" , texte: { regime: "designation"} }, puissanceAlliee: { label: "puissance alliée" }, puissanceEnnemie: { label: "puissance ennemie" }, plannedRounds: { label: "Rounds prévus" }, scenes: { label: "Scènes" , texte: { regime: "technique"} }, situations: { label: "situations" , texte: { regime: "technique"} }, situationSize: { label: "taille de situation" }, sceneEncounters: { label: "rencontres de scène" , texte: { regime: "technique"} }, modificateurAllie: { label: "modificateur allié" }, adversaires: { label: "Groupes ennemis", hint: "Ceux que les vaincus peuvent prendre en Animosité ou en Haine, avec la règle optionnelle « Acquisition de Traits psychologiques »" } }), 'massBattle.terrain');
+
+/** `ScheduleSpec` (`engine/clock.ts`) — échéance d'horloge, résolue par `scheduleAt` (source unique
+ *  de `delayedEffect` ET `setObjective`). Étalée en SHAPE : `DelayedEffect` (manuscrit, ci-dessous) la
+ *  porte en INTERSECTION `& ScheduleSpec`. */
+export const scheduleMeta = { afterMinutes: { label: 'délai en minutes' }, afterDays: { label: 'délai en jours' }, atDate: { label: 'date' }, atHour: { label: 'heure' }, atMinute: { label: 'minute' } };
+export const scheduleShape = {
+  afterMinutes: z.number().optional(),
+  /** Dans N jours (à partir d'AUJOURD'HUI), à l'heure `atHour:atMinute` (défaut minuit). */
+  afterDays: z.number().optional(),
+  /** Date impériale ABSOLUE (année défaut = année courante de la partie). */
+  atDate: nommerChamps(z
+    .strictObject({
+      annee: z.number().optional(),
+      jour: jourDuCalendrierSchema,
+      heure: z.number().optional(),
+      minute: z.number().optional(),
+    }), { annee: { label: "année" }, jour: { label: "jour" }, heure: { label: "heure" }, minute: { label: "minute" } })
+    .optional(),
+  atHour: z.number().optional(),
+  atMinute: z.number().optional(),
+} as const;
+
+// ── Les variantes ───────────────────────────────────────────────────────────────────────────────
+
+export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setFlag'), flag: z.string().min(1, 'drapeau vide.'), value: z.boolean().optional(), ...champsDeCible }).refine(cibleUnique, CIBLE_UNIQUE), { type: { label: "type"  }, flag: { label: "drapeau" , hint: 'Suivi de « : » et de la clé de la cible désignée, quand il en porte une', texte: { regime: "technique"} }, value: { label: "valeur" }, ...META_DE_CIBLE });
+
+/** Donne un objet à un héros (défaut : le premier). `objet` désigne un objet à stats de la campagne
+ *  (`narratif.objets`) ou du catalogue ; `custom` = objet HORS-base (nom libre — trinket/quête) sans
+ *  stats. L'objet arrive NON équipé. Champs MAGIQUES optionnels (butin/quête) : `qualities` AJOUTÉES
+ *  (Atout/Défaut), `identified: false` : l'objet arrive non identifié (ADE II 21 l.43-52), `teinte` = recoloration. */
+export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(affinerAvecCatalogues(z.strictObject({
+  type: z.literal('giveTrapping'),
+  objet: objetDonneSpecialisableSchema.optional(),
+  sujet: sujetDeCarteSchema.optional(),
+  /** Unités du lot donné (`ItemInstance.qty`). */
+  count: nombreDUnitesSchema.positive().optional(),
+  custom: z.string().optional(),
+  /** ADE II 21 l.418 ; VDM 74 l.11-13 */
+  langue: specDe('skill', 'langue').optional(),
+  heroId: z.string().optional(),
+  qualities: z.array(idDe('quality', undefined, { nue: true })).optional(),
+  identified: z.literal(false).optional(),
+  qualitesSues: z.array(idDe('quality', undefined, { nue: true })).optional(),
+  teinte: ref('material', undefined, 'objet').optional(),
+  appearance: ref('apparence').optional(),
+  /** Le contenu qu'écrit l'auteur d'un grimoire (`ItemInstance.sortsEcrits`). VDM 76 l.21-29 */
+  sortsEcrits: refs('spell', { min: 1 }).optional(),
+  /** Aura détectée / Détection déjà tentée / jour de la
+   *  dernière Évaluation ratée — posés par la fenêtre de loot AVANT attribution, propagés sur
+   *  l'ItemInstance à la remise. LDB 10 l.330-334 */
+  magicKnown: z.boolean().optional(),
+  detectTriedBy: z.array(z.string()).optional(),
+  appraiseTriedDay: z.number().optional(),
+  /** Valeur de marché propre posée sur l'instance (ex. pièces de monstre récoltées, `ZI`). */
+  price: moneyPartialSchema.optional(),
+  /** ZI 46 l.121-127 */
+  recolte: enumNomme({ fraiche: 'Fraîche', conservee: 'Conservée' }).optional(),
+}), (lire) => {
+  const cat = lire.catalogueLu('trapping');
+  return ({ objet, sujet }, ctx) => {
+    if (sujet && !(objet && specPoseeEnJeu('trapping', objet.id, cat()))) ctx.addIssue({ code: 'custom', path: ['sujet'], message: 'Seul un objet qui décrit un lieu de la carte du monde a un sujet.' });
+  };
+})), { type: { label: "type"  }, objet: { label: "objet" }, sujet: { label: "sujet de la carte", hint: "Ce que décrit une carte ou un journal : une région ou une route de la carte du monde" }, count: { label: "quantité" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, langue: { label: "langue de l’écrit", texte: { regime: 'technique' }, hint: "Langue de CET exemplaire quand ce n’est pas celle de sa fiche" }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié ; retirer le champ le donne identifié" }, qualitesSues: { label: "qualités sues", hint: "Celles que le groupe connaît d’un objet non identifié", texte: { regime: "technique"} }, appearance: { label: "apparence" }, sortsEcrits: { label: "Sorts du grimoire", hint: "Absent : le contenu se tire à la naissance du livre", texte: { regime: "technique" } }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" }, recolte: { label: "récoltée sur une dépouille", hint: "Son âge court du don" } });
+
+/** La chance, en pour cent, que décide un d100 d'un don (`givePossession`). ADE3 69 l.7-11 */
+const chanceDuDonSchema = z.number().int().min(1).max(99);
+
+/** Donne une POSSESSION (bête/serviteur/véhicule/navire — le SOCLE POSSESSIONS #615, registre
+ *  `GameState.possessions`) à un héros propriétaire (défaut : le héros qui porte le Flow, sinon le premier — même patron
+ *  que `giveTrapping.heroId`, §4.3). `possession` : une référence typée du bestiaire ou du catalogue `vehicles.json`, OU le
+ *  statbloc custom de `LivingRef` ; `parmi` : les possessions parmi lesquelles la composition de l'Activité choisit `possession`
+ *  (`flowDeLActivite`), ou qu'un dé tire (`auHasard`). `chance` : le don n'a lieu qu'à `chance` % ou moins. `jeune` : la
+ *  bête est jeune, ou l'est à `chance` % ou moins. ADE3 69 l.5-11 `auLieu` : la possession reste au lieu du groupe.
+ *  `fretEnRabais` : chaque Encombrement du fret du lieu dépensé réduit le prix du navire choisi de `parUnite` (`prixDeLaComposition`). Lustria 88 l.33 */
+export const givePossessionSchema = nommerChamps(z.strictObject({
+  type: z.literal('givePossession'),
+  nature: enumNomme({ bete: 'Bête', serviteur: 'Serviteur', vehicule: 'Véhicule', navire: 'Navire' }),
+  possession: z.union([nommerNoeud(refTypee(typeDePossessionSchema), { label: 'Créature ou véhicule' }), statblocDeVivantSchema]).optional(),
+  parmi: listeCle(nommerNoeud(refTypee(typeDePossessionSchema), { label: 'Créature ou véhicule' }), 'id', { min: { taille: 1, message: 'aucune possession : le don en offre au moins une.' } }).optional(),
+  auHasard: z.literal(true).optional(),
+  chance: chanceDuDonSchema.optional(),
+  jeune: z.union([
+    nommerNoeud(z.literal(true), { nom: 'toujours', label: 'toujours jeune' }),
+    nommerChamps(z.strictObject({ chance: chanceDuDonSchema }), { chance: { label: 'chance, en pour cent' } }, { label: 'jeune au dé' }),
+  ]).optional(),
+  heroId: z.string().optional(),
+  auLieu: z.literal(true).optional(),
+  fretEnRabais: nommerChamps(z.strictObject({ cargo: ref('cargo'), parUnite: moneyPartialSchema }), { cargo: { label: "fret" }, parUnite: { label: "rabais par Encombrement" } }).optional(),
+}).superRefine((v, ctx) => {
+  if ((v.possession === undefined) === (v.parmi === undefined)) ctx.addIssue({ code: 'custom', message: 'givePossession : exactement l’un de `possession` ou `parmi`', path: v.possession ? ['parmi'] : ['possession'] });
+  if (v.auHasard && v.parmi === undefined) ctx.addIssue({ code: 'custom', message: 'givePossession : `auHasard` tire une possession de `parmi`', path: ['auHasard'] });
+  if (v.jeune !== undefined && v.nature !== 'bete') ctx.addIssue({ code: 'custom', message: 'givePossession : `jeune` ne se dit que d’une bête', path: ['jeune'] });
+  if (v.fretEnRabais !== undefined && (v.parmi === undefined || v.auHasard || v.nature !== 'navire')) ctx.addIssue({ code: 'custom', message: 'givePossession : `fretEnRabais` réduit le prix du navire que choisit la composition (`parmi`)', path: ['fretEnRabais'] });
+}), { type: { label: "type"  }, nature: { label: "nature"  }, possession: { label: "possession" }, parmi: { label: "au choix parmi" }, auHasard: { label: "tirée au hasard" }, chance: { label: "chance, en pour cent" }, jeune: { label: "jeune" }, heroId: { label: "héros" , texte: { regime: "technique"} }, auLieu: { label: "au lieu du groupe" }, fretEnRabais: { label: "fret en rabais" } });
+
+/** La rencontre d'un `startCombat` : jamais une rencontre à `adversaire`, que seule l'entrée en scène lance, en nommant son
+ *  camp adverse. #5252 */
+const rencontreDeStartCombat = controlerSousPortee(ref(RENCONTRES_DE_LA_SCENE), RENCONTRES_DE_LA_SCENE, (valeur, entree) => {
+  const id = typeof valeur.id === 'string' ? valeur.id : undefined;
+  const rencontre = id === undefined ? undefined : entree(id);
+  return estObjet(rencontre) && rencontre.adversaire !== undefined
+    ? [{ path: ['id'], message: `la rencontre « ${id} » attend un camp adverse (adversaire) : elle s’ouvre à l’entrée en scène, qui le nomme, jamais par un effet « startCombat ».` }]
+    : [];
+});
+
+export const startCombatSchema = nommerChamps(z.strictObject({ type: z.literal('startCombat'), encounter: rencontreDeStartCombat }), { type: { label: "type"  }, encounter: { label: "rencontre" , texte: { regime: "technique"} } });
+
+/** Combat de masse / Puissance de Bataille : ouvre l'écran de bataille sur le
+ *  `MassBattleSpec` AUTHORÉ (armées, Rounds prévus, situations de Scènes par Round, rencontres des
+ *  Scènes de combat, modificateur permanent). Appliqué par le store `amorcerLaBataille` (noyau/massBattleFlow). ADE II 26-29 */
+export const startMassBattleSchema = nommerChamps(z.strictObject({ type: z.literal('startMassBattle'), battle: massBattleSpecSchema }), { type: { label: "type"  }, battle: { label: "bataille" } });
+
+/** Passe à la scène `scene`, à son entrée `entry` ; `arrivee` : les déclencheurs de la case où le groupe arrive se jouent aussitôt,
+ *  sans attendre son premier pas (`jouerLArrivee`). MyEdO/game#5922 */
+export const transitionSchema = nommerChamps(z.strictObject({ type: z.literal('transition'), scene: ref(SCENES_DU_PROJET), entry: z.string().optional(), arrivee: z.literal(true).optional() }), { type: { label: "type"  }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, arrivee: { label: "jouer les déclencheurs de l’arrivée" } });
+
+/** Retour à la scène précédente (sortie d'intérieur), à la case d'entrée. */
+export const transitionBackSchema = nommerChamps(z.strictObject({ type: z.literal('transitionBack') }), { type: { label: "type"  } });
+
+/** Ouvre le dialogue scripté `dialogue`. `speakerId` (optionnel) désigne une `SceneEntity` de la
+ *  scène courante → son PORTRAIT et son NOM (label) pour toute la session de dialogue, tant qu'un
+ *  nœud ne porte pas son propre `speakerId` (cf. `DialogueNode.speakerId`). */
+export const startDialogueSchema = nommerChamps(z.strictObject({
+  type: z.literal('startDialogue'),
+  dialogue: ref(DIALOGUES_DE_LA_SCENE),
+  speakerId: ref(PERSONNAGES_DE_LA_SCENE).optional(),
+}), { type: { label: "type"  }, dialogue: { label: "dialogue" , texte: { regime: "technique"} }, speakerId: { label: "locuteur" , texte: { regime: "technique"} } });
+
+/** Ligne de journal : `descRef` (verbatim) ⊕ `adapteDe` (`grammaire/prose.ts`) ; sous `nouvelles`, dans une partie à tours de campagne, ce que son
+ *  porteur apprend du monde sur ces sujets, une nouvelle, et une de plus par DR sous `uneParDR`. LDB 23 l.108-124 ; CRB 048 l.180-182 ; MyEdO/game#7875 */
+export const journalSchema = proseNommee(nommerChamps(z.strictObject({
+  type: z.literal('journal'),
+  nouvelles: listeSansCle(z.array(sujetDeNouvelleSchema).min(1)).optional(),
+  uneParDR: z.literal(true).optional(),
+}), { type: { label: "type"  }, nouvelles: { label: 'nouvelles apprises' }, uneParDR: { label: 'une nouvelle de plus par DR' } }), 'journal.desc');
+
+/** Écarte un indice comme fausse piste (barré, relisible au carnet) — mécanique MAISON (#670). */
+export const discreditClueSchema = nommerChamps(z.strictObject({ type: z.literal('discreditClue'), indiceId: z.string() }), { type: { label: "type"  }, indiceId: { label: "indice" , texte: { regime: "technique"} } });
+
+/** Enfoncer une PORTE/objet à PLUSIEURS (`EDO Appendice 2`) : objet (BE = Bonus d'Endurance, B =
+ *  Blessures) ; chaque héros frappe (Bagarre, dégâts = DR + BF − BE). `flag` posé quand l'objet cède. */
+export const forceDoorSchema = nommerChamps(z.strictObject({
+  type: z.literal('forceDoor'),
+  label: z.string(),
+  BE: z.number(),
+  B: z.number(),
+  /** Les Rounds au-delà desquels l'objet qui tient encore n'est plus frappé. NDS 06 l.133 */
+  rounds: z.number().int().min(1).optional(),
+  flag: z.string().optional(),
+}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, BE: { label: "Bonus d’Endurance de la porte" }, B: { label: "Blessures de la porte" }, rounds: { label: "Rounds accordés", hint: "Absent : jusqu’à ce qu’elle cède" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
+
+/** Ouvre la boutique d'un marchand de la scène (`MARCHANDS_DE_LA_SCENE`) — permet d'inclure le Marchand dans un
+ *  dialogue (ex. choix « Montrez-moi vos marchandises »). #2 */
+export const openMerchantSchema = nommerChamps(z.strictObject({ type: z.literal('openMerchant'), entityId: ref(MARCHANDS_DE_LA_SCENE) }), { type: { label: "type"  }, entityId: { label: "entité" , texte: { regime: "technique"} } });
+
+/** Ouvre l'écran `ecran` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie`, par défaut celle
+ *  du groupe (`servicesDuLieu`). L'offre d'un établissement l'écrit sans `etablissement` ni `compagnie`, que sa prise
+ *  remplit (`avecLEtablissement`) ; ailleurs, `etablissement` est exigé (`EFFECT_HANDLERS.ouvrirLEtablissement.refs`).
+ *  `difficulty` : celle du Test de Ragot de l'écran `rumeurs` (TAV 21-23).
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 */
+export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
+  type: z.literal('ouvrirLEtablissement'),
+  ecran: enumNomme({ repos: 'Repos', rumeurs: 'Rumeurs', boutique: 'Boutique', marche: 'Marché', port: 'Port' }),
+  etablissement: ref(idDEtablissementSchema).optional(),
+  compagnie: compagnieDeLaPartieSchema.optional(),
+  difficulty: difficultySchema.optional(),
+}).superRefine(({ ecran, difficulty }, ctx) => {
+  if (difficulty !== undefined && ecran !== 'rumeurs') ctx.addIssue({ code: 'custom', path: ['difficulty'], message: 'ouvrirLEtablissement : « difficulty » est celle du Test de Ragot, à l’écran « rumeurs » seul.' });
+}), { type: { label: "type"  }, ecran: { label: "écran" }, etablissement: { label: "établissement" , texte: { regime: "technique"} }, compagnie: { label: "compagnie" }, difficulty: { label: "difficulté", hint: "Celle du Test de Ragot, à l’écran « Rumeurs » ; absente, celle de l’Activité" } });
+
+/** Présente au groupe, au lieu où il se tient, les recrues du profil `profil` que le jeu déclare (`ProfilsDeCompagnie`),
+ *  réunies sous le nom `label`, qu'il engage à gages (`offrirDesRecrues`, `noyau/piloteDesCompagnies.ts`). LDB 75 l.5 ;
+ *  MyEdO/game#5215 */
+export const offrirDesRecruesSchema = nommerChamps(z.strictObject({
+  type: z.literal('offrirDesRecrues'),
+  profil: z.string(),
+  label: z.string(),
+}), { type: { label: "type"  }, profil: { label: "profil" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} } });
+
+/** Ce que des héros investissent dans l'Entreprise que bâtit ou développe un Effet : leurs apports, en sous de cuivre, par
+ *  héros, le créancier qui prête le reste du coût du niveau, et la Compétence de l'atelier qu'il ouvre
+ *  (`entrepriseInvestie`, `noyau/entreprises.ts`). Seule la
+ *  composition de l'interlude le pose (`flowDeLActivite`), sur l'Effet qu'elle réécrit. ADE3 06 l.24 ; ADE3 08 l.7 ;
+ *  ADE3 11 l.19 */
+const entrepriseDeLEffetSchema = nommerChamps(z.strictObject({
+  apports: z.record(z.string().min(1), z.number().int().min(0)),
+  creancier: z.string().min(1).optional(),
+  skill: refOuSpec('skill').optional(),
+}), { apports: { label: "apports", texte: { regime: "technique" } }, creancier: { label: "créancier", texte: { regime: "designation" } }, skill: { label: "Compétence de l’atelier", texte: { regime: "technique" } } });
+
+/** Monte d'un niveau l'établissement `cible`, sur le prérequis du niveau suivant de sa sorte, sans rien payer : l'offre qui
+ *  le développe en a payé le coût (`placeServices`). L'Activité qui développe une Entreprise l'écrit sans `cible`, que sa
+ *  prise remplit avec les apports de sa composition (`entreprise`, `flowDeLActivite`) et la Source que relève au choix le
+ *  niveau atteint (`releve`) ; celle qui développe l'établissement de la sorte `sorte` que tient son preneur l'écrit sans
+ *  `cible` non plus ; ailleurs, `cible` est exigée (`EFFECT_HANDLERS.developper.refs`).
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3, § 3.6 ; ADE3 06 l.46 ; ADE3 08 l.5 ; DSLF 059 l.13 */
+export const developperSchema = nommerChamps(z.strictObject({
+  type: z.literal('developper'),
+  target: refDeLieuSchema.optional(),
+  sorte: ref('serviceDeLieu').optional(),
+  entreprise: entrepriseDeLEffetSchema.optional(),
+  releve: nommerChamps(z.strictObject({ source: z.string().min(1) }), { source: { label: "Source de revenu", texte: { regime: "technique" } } }).optional(),
+}).superRefine((v, ctx) => {
+  if (v.sorte && v.target) ctx.addIssue({ code: 'custom', message: 'developper : `cible` ou `sorte`, jamais les deux', path: ['sorte'] });
+  if (v.entreprise && !v.target) ctx.addIssue({ code: 'custom', message: 'developper : `entreprise` ne se pose qu’avec la `cible` que la prise remplit', path: ['entreprise'] });
+  if (v.releve && !v.target) ctx.addIssue({ code: 'custom', message: 'developper : `releve` ne se pose qu’avec la `cible` que la prise remplit', path: ['releve'] });
+}), { type: { label: "type"  }, target: { label: "établissement" }, sorte: { label: "sorte de l’établissement du héros" }, entreprise: { label: "Entreprise" }, releve: { label: "Source relevée" } });
+
+/** Bâtit au lieu où se tient le groupe un établissement neuf de la sorte `sorte`, au niveau `niveau` (1 sans lui), avec sa Bénédiction
+ *  `benediction` et sa divinité `dieu`, sur le prérequis de ce niveau, sans rien payer : la composition de l'interlude en a payé le coût
+ *  (`prixDeLaComposition`). Une Activité l'écrit sur les `sortes` que sa composition offre (`sortesABatir`), qui le réécrit
+ *  sur la sorte, la Bénédiction et la divinité choisies, et les apports de l'Entreprise qu'il fonde (`entreprise`, `flowDeLActivite`) :
+ *  exactement l'un des deux. Lustria 86 l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 ; #6733 ; Salzenmund 65 l.57-66 */
+export const batirSchema = nommerChamps(z.strictObject({
+  type: z.literal('batir'),
+  sortes: refs('serviceDeLieu', { min: 1 }).optional(),
+  sorte: ref('serviceDeLieu').optional(),
+  niveau: z.number().int().min(1).optional(),
+  benediction: ref('spell').optional(),
+  dieu: ref('god').optional(),
+  entreprise: entrepriseDeLEffetSchema.optional(),
+}).superRefine((v, ctx) => {
+  if ((v.sortes === undefined) === (v.sorte === undefined)) ctx.addIssue({ code: 'custom', message: 'batir : exactement l’un de `sortes` ou `sorte`', path: v.sorte ? ['sortes'] : ['sorte'] });
+  if (v.entreprise && !v.sorte) ctx.addIssue({ code: 'custom', message: 'batir : `entreprise` ne se pose qu’avec la `sorte` que la composition choisit', path: ['entreprise'] });
+  if (v.niveau !== undefined && !v.sorte) ctx.addIssue({ code: 'custom', message: 'batir : `niveau` ne se pose qu’avec la `sorte`', path: ['niveau'] });
+}), { type: { label: "type"  }, sortes: { label: "sortes", texte: { regime: "technique" } }, sorte: { label: "sorte" }, niveau: { label: "niveau" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, entreprise: { label: "Entreprise" } });
+
+/** MSRC 08 l.7-20 */
+export const recolterSchema = nommerChamps(z.strictObject({
+  type: z.literal('recolter'),
+  /** MSRC 08 l.15-20 */
+  coutEnDR: nommerChamps(
+    z.strictObject(tableTotale(AVAILABILITIES, () => z.int().min(1))),
+    tableTotale(AVAILABILITIES, (d) => ({ label: libelleDeValeur(availabilitySchema, d) })),
+  ),
+}), { type: { label: "type"  }, coutEnDR: { label: "coût en DR par Disponibilité" } });
+
+/** Le porteur du Flow enchaîne jusqu'à `tests` Tests de l'Activité `activite`, chacun sur le gibier qu'il choisit avant lui,
+ *  et leurs prises s'ajoutent. `terresGardees` : la chasse se fait sur les terres gardées d'un seigneur ; elle n'offre que le petit
+ *  gibier et le gibier noble (`gibier.noble`), celui-ci plus facile de `crans`, chaque prise est un délit, et sa `ronde` se
+ *  tire après chaque Test tant que le chasseur en répond. DSLF 121 l.13-17 ; DSLF 132 l.87 ; MyEdO/game#7466 */
+export const chasserSchema = nommerChamps(z.strictObject({
+  type: z.literal('chasser'), activite: ref('activity'), tests: z.int().min(1),
+  terresGardees: nommerChamps(z.strictObject({
+    crans: z.int().min(1), delit: graviteSchema, delitNoble: graviteSchema, ronde: ref('table', undefined, 'tiree'),
+  }), {
+    crans: { label: "crans de facilité du gibier noble" }, delit: { label: "délit au petit gibier" }, delitNoble: { label: "délit au gibier noble" },
+    ronde: { label: "table de la ronde", hint: "Elle solde le délit quand le chasseur est pris" },
+  }).optional(),
+}), { type: { label: "type" }, activite: { label: "Activité de chasse" }, tests: { label: "Tests au plus" }, terresGardees: { label: "terres gardées" } });
+
+/** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
+ *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/voyageEnMer/journee) : avec profil
+ *  de port → relâche à terre en attente de décision (`pendingShoreLeave`) ; sans profil → transition
+ *  directe. `lieu` = un lieu de la carte du projet (`LIEUX_DU_PROJET`). MDG 79 l.48-50 */
+export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('openPort'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type"  }, lieu: { label: "lieu" , texte: { regime: "technique"} } });
+
+/** Les actes payants de l'infirmerie, dans l'ordre où elle les présente ; l'acte d'un État nomme son id (`retireParSoins`). */
+const acteDeSoinSchema = z.union([enumNomme({
+  blessures: 'Soigner les Blessures',
+  traumatisme: 'Soigner la déchirure', chirurgie: 'Opérer', reeducation: 'Rééduquer un membre',
+  infection: 'Traiter une infection de plaie', maladie: 'Guérir une maladie', incision: 'Inciser',
+  aideMedicale: 'Donner l’Aide Médicale',
+} satisfies Record<Exclude<ActeDuCorps, 'bandage' | 'remede'>, string>), idDe('etat')]);
+
+/** LDB 75 l.19 */
+export const medicalAidSchema = nommerChamps(z.strictObject({
+  type: z.literal('medicalAid'),
+  acts: z
+    .array(nommerChamps(z.strictObject({ act: acteDeSoinSchema, montant: montantSansTirageSchema.optional() }), { act: { label: "acte", texte: { regime: "technique" } }, montant: { label: "tarif" } }))
+    .optional(),
+  entityId: ref(PERSONNAGES_DE_LA_SCENE),
+  portee: porteeDeCotisationSchema.optional(),
+}), { type: { label: "type"  }, acts: { label: "actes" }, entityId: { label: "entité" , texte: { regime: "technique"} }, portee: { label: "cotisation des actes" } });
+
+/** LDB 17 l.41 */
+export const restoreFortuneSchema = nommerChamps(z.strictObject({ type: z.literal('restoreFortune') }), { type: { label: "type"  } });
+
+/** LDB 18 l.294 ; LDB 66 ; LDB 21 l.95 */
+export const restSchema = nommerChamps(z.strictObject({
+  type: z.literal('rest'),
+  jours: z.number().optional(),
+  lodging: z.enum(['auberge', 'maison', 'camp']).optional(),
+  qualiteDuRepos: qualiteDeReposSchema.optional(),
+}), { type: { label: "type"  }, jours: { label: "jours" }, lodging: { label: "couchage"  }, qualiteDuRepos: { label: "qualité"  } });
+
+/** LDB 21 l.95 */
+export const inflictNightmaresSchema = nommerChamps(z.strictObject({ type: z.literal('inflictNightmares'), heroId: z.string().optional() }), { type: { label: "type"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+
+/** Une Ambition d'un héros devient irréalisable : `ambitionId`, s'il la porte, échoue et ne s'offre plus à lui ; absente, une
+ *  qu'il tient pour lui. ADE II 33 l.7 */
+export const ambitionLostSchema = nommerChamps(z.strictObject({ type: z.literal('ambitionLost'), ambitionId: z.string().optional(), heroId: z.string().optional() }), { type: { label: "type"  }, ambitionId: { label: "Ambition" , texte: { regime: "technique"} }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+
+/** LDB 21 l.25-27, l.54-56 */
+export const inflictPsychologySchema = nommerChamps(z.strictObject({
+  type: z.literal('inflictPsychology'),
+  kind: idDe('psychology', { horsMarqueurs: ['targets', 'psychImmune'] }),
+  indice: z.number(),
+  label: z.string(),
+  target: effectTargetSchema.optional(),
+  heroId: z.string().optional(),
+  difficulty: difficultySchema.optional(),
+  echec: opsExecutees().optional(),
+}), {
+  type: { label: "type" }, kind: { label: "type", texte: { regime: "technique" } }, indice: { label: "indice" }, label: { label: "libellé", texte: { regime: "designation" } },
+  target: { label: "cible" }, heroId: { label: "héros", texte: { regime: "technique" } },
+  difficulty: { label: "Difficulté du Test", hint: "Absente : celle de la règle" }, echec: { label: "à qui échoue, en plus" },
+});
+
+/** Inflige une Maladie à un héros (défaut : le premier) — nourriture avariée, contact infecté,
+ *  morsure… L'auteur choisit la maladie (diseaseDefs()) ; incubation/durée sont tirées à la contraction. LDB 20 */
+export const inflictDiseaseSchema = nommerChamps(z.strictObject({
+  type: z.literal('inflictDisease'),
+  disease: idDe('maladie', undefined, { nue: true }),
+  heroId: z.string().optional(),
+}), { type: { label: "type"  }, disease: { label: "maladie" , texte: { regime: "technique"} }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+
+/** LDB 18 l.336-341 */
+export const inflictHungerSchema = nommerChamps(z.strictObject({
+  type: z.literal('inflictHunger'),
+  jours: z.number().optional(),
+  target: effectTargetSchema.optional(),
+  heroId: z.string().optional(),
+}), { type: { label: "type"  }, jours: { label: "jours" }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+
+/** LDB 18 l.336-341 */
+export const inflictThirstSchema = nommerChamps(z.strictObject({
+  type: z.literal('inflictThirst'),
+  jours: z.number().optional(),
+  target: effectTargetSchema.optional(),
+  heroId: z.string().optional(),
+}), { type: { label: "type"  }, jours: { label: "jours" }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+
+/** LDB 18 l.324-332 */
+export const exposureNightSchema = nommerChamps(z.strictObject({
+  type: z.literal('exposureNight'),
+  kind: z.enum(['froid', 'chaleur']),
+  count: z.number().optional(),
+  target: effectTargetSchema.optional(),
+  heroId: z.string().optional(),
+}), { type: { label: "type"  }, kind: { label: "type"  }, count: { label: "nombre" }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+
+export const inflictTraumaSchema = nommerChamps(z.strictObject({
+  type: z.literal('inflictTrauma'),
+  trauma: ref('trauma'),
+  localisation: hitLocationSchema,
+  heroId: z.string().optional(),
+}), { type: { label: "type"  }, trauma: { label: "séquelle" }, localisation: { label: "localisation"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+
+/** Souffle de ZONE (Lot 3) centré sur une case : tous les combattants à `radius` cases (Chebyshev)
+ *  — en combat par position, hors combat le groupe (à partyPos) — subissent les `ops` (vocabulaire
+ *  unique `GameOp`, appliquées par `applyOps` cible par cible). Bombe, grenade, piège de zone…
+ *  Dégâts BRUTS par défaut (`op:'wounds'` ignore BE+PA) ; mitiger = `{ignoreTB:false, ignoreAP:false}` ;
+ *  sans mitigation, `enDegats: true` les offre au Martyr. LDB 43 l.107 */
+export const zoneBlastSchema = nommerChamps(z.strictObject({
+  type: z.literal('zoneBlast'),
+  center: cell2Schema,
+  radius: z.number(),
+  ops: opsExecutees(),
+}), { type: { label: "type"  }, center: { label: "centre" }, radius: { label: "rayon" }, ops: { label: "opérations" } });
+
+/** LDB 15 l.80-84 */
+export const fallSchema = nommerChamps(z.strictObject({
+  type: z.literal('fall'),
+  target: effectTargetSchema,
+  heroId: z.string().optional(),
+  metres: z.number(),
+  to: ptSchema.optional(),
+}), { type: { label: "type"  }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, metres: { label: "mètres" }, to: { label: "destination" } });
+
+/** Mise en scène (Lot L) : règle le niveau de LUMIÈRE de la scène (0 = noir, 1 = plein jour) — « les
+ *  lumières baissent, le rideau se lève ». Lu par le rendu (overlay d'assombrissement). Générique :
+ *  tout intérieur (donjon, salle, théâtre). null implicite = auto (horloge/ambiance) tant qu'aucun setLight. */
+export const setLightSchema = nommerChamps(z.strictObject({ type: z.literal('setLight'), niveau: z.number() }), { type: { label: "type"  }, niveau: { label: "niveau" } });
+
+/** Porte dynamique (brouillard de guerre) : ouvre/ferme la porte de l'arête (x,y,side), ou les volets de sa croisée, la VERROUILLE
+ *  (`verrouille` : fermée, ses verrous remis), et/ou RÉVÈLE
+ *  une porte secrète (`setDoorRevealed`, `EDO 58 l.239`) — `revealed` s'applique AVANT `open` —, et/ou
+ *  pose la marque de TENTATIVE de sa découverte (`attempted`, `setDoorTentee` ; arbitrage #700,
+ *  2026-09-29). Une porte fermée bloque vue ET passage. Pour un levier/piège/scripted authored. */
+export const setDoorSchema = nommerChamps(z.strictObject({
+  type: z.literal('setDoor'),
+  x: z.number(),
+  y: z.number(),
+  side: wallSideSchema,
+  z: z.number().optional(),
+  open: z.boolean().optional(),
+  revealed: z.boolean().optional(),
+  attempted: z.boolean().optional(),
+  verrouille: z.literal(true).optional(),
+}).superRefine((v, ctx) => {
+  if (v.open === undefined && v.revealed === undefined && v.attempted === undefined && !v.verrouille) {
+    ctx.addIssue({ code: 'custom', path: ['open'], message: "setDoor : au moins l'un de `open`, `revealed`, `attempted` ou `verrouille`" });
+  }
+  if (v.open && v.verrouille) ctx.addIssue({ code: 'custom', path: ['verrouille'], message: 'setDoor : une porte qu’on verrouille (`verrouille`) ne s’ouvre pas (`open`)' });
+}), { type: { label: "type"  }, x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, open: { label: "ouvert" }, revealed: { label: "révélé" }, attempted: { label: "tentative effectuée" }, verrouille: { label: "verrouillé" } });
+
+
+/** Le son joué, au registre audio : FORME DE SORTIE déclarée nue (patron `sortSchema`). */
+const sonJoueSchema: z.ZodType<string, string> = idDe('son');
+/** Son PONCTUEL (cloche de minuit, cri hors-champ…) — id du registre audio (#701). */
+export const playSfxSchema = nommerChamps(z.strictObject({ type: z.literal('playSfx'), id: sonJoueSchema }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} } });
+
+/** LDB 40 l.25-29, l.36, l.46 */
+export const giveSinSchema = nommerChamps(z.strictObject({
+  type: z.literal('giveSin'),
+  amount: z.number().optional(),
+  heroId: z.string().optional(),
+}), { type: { label: "type"  }, amount: { label: "quantité" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+
+/** LDB 19 l.25-75 */
+export const corruptionExposureSchema = nommerChamps(z.strictObject({
+  type: z.literal('corruptionExposure'),
+  niveau: exposureLevelSchema,
+  nature: natureDInfluenceSchema,
+  heroId: z.string().optional(),
+}), { type: { label: "type"  }, niveau: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+
+/** Exposition HYDRIQUE (`MSRC 53` p.91) : Test modifié (tableau 1 « Source d'eau » = `source`, choix d'auteur de la zone
+ *  d'eau ; tableau 2 « Blessures et États » DÉRIVÉ du héros, immersion seule) ; raté → d100 « +10
+ *  pour chaque DR négatif » → maladie CONTRACTÉE directement (le Test d'exposition EST le test —
+ *  jamais un second Test de Contraction). `mode` : `ingestion` (boire de l'eau non bouillie, MSRC 53 l.5) /
+ *  `immersion` (chute/nage, blessures ouvertes, MSRC 53 l.7-9). Cible : `party` ou `hero` (+`heroId`). */
+export const waterExposureSchema = nommerChamps(z.strictObject({
+  type: z.literal('waterExposure'),
+  mode: waterExposureModeSchema,
+  source: z.string().optional(),
+  target: effectTargetSchema.optional(),
+  heroId: z.string().optional(),
+}), { type: { label: "type"  }, mode: { label: "mode"  }, source: { label: "source" , texte: { regime: "technique"} }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+
+const sortSchema = ref(idDe('spell', undefined, { nue: true }));
+
+/** LDB 46 l.14-20 */
+export const learnSpellSchema = nommerChamps(z.strictObject({
+  type: z.literal('learnSpell'),
+  spell: sortSchema,
+  heroId: z.string().optional(),
+}), { type: { label: "type"  }, spell: { label: "sort" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+
+/** Incantation SCRIPTÉE (#98) : rituel scénique, piège magique, PNJ qui lance à un beat précis (dialogue,
+ *  trigger, effet différé). `caster`/`target` = un acteur de la scène (`acteurDeSceneSchema`) : un personnage EN COMBAT
+ *  (`Combatant.id === SceneEntity.id`) ou un rang du GROUPE ; `caster` désigne aussi, hors rencontre, un personnage de la
+ *  scène à fiche, hébergé le temps de son incantation (`EtatDeJeu.pnjsHeberges`), sans bataille ouverte. `target` absent =
+ *  le lanceur (soi/zone). `mode:'jet'`
+ *  (défaut) route par le flux d'incantation STANDARD (`castSpell`, cadence-aware ; modale influençable
+ *  si le lanceur est piloté par un humain — jamais un jet silencieux). `mode:'forcerLaReussite'` = arbitrage
+ *  D'AUTEUR explicite (rituel garanti, sans jet) : le sort réussit à DR = NI et son Flow se joue par le
+ *  walker d'acteur, choix et paliers compris (`combat/lancement.lancerLeSortGaranti`) — dérogation VOULUE,
+ *  jamais un défaut. */
+export const castSpellSchema = nommerChamps(z.strictObject({
+  type: z.literal('castSpell'),
+  caster: acteurDeSceneSchema,
+  spell: sortSchema,
+  target: acteurDeSceneSchema.optional(),
+  mode: z.enum(['jet', 'forcerLaReussite']).optional(),
+}), { type: { label: "type"  }, caster: { label: "lanceur" }, spell: { label: "sort" }, target: { label: "cible" }, mode: { label: "mode"  } });
+
+/** LDB 06 l.475-523 ; LDB 17 l.81 */
+export const sessionEndSchema = nommerChamps(z.strictObject({ type: z.literal('sessionEnd') }), { type: { label: "type"  } });
+
+/** CRÉATION DE PERSONNAGE (#83) : ouvre l'assistant de création EXISTANT pour un NOUVEAU héros
+ *  (comme le bouton « + » de l'écran Groupe) — un remplaçant scénarisé, un compagnon rejoignant le groupe.
+ *  Navigue vers l'écran `creator` (`setEditingHero(null)` + `setScreen('creator')`). */
+export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.literal('openCharacterCreator') }), { type: { label: "type"  } });
+
+/** LDB 22 l.5 ; LDB 23 l.5-19 */
+export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), semaines: z.number().optional() }), { type: { label: "type"  }, semaines: { label: "semaines" } });
+
+/** Qui s'engage sans avance ni gages. MyEdO/game#7939 */
+const sansGages = { sansGages: z.literal(true).optional() };
+const SANS_GAGES = { sansGages: { label: 'sans gages', hint: 'Il suit pour sa part du butin, ou payé par un autre : ni avance ni gages' } };
+
+/** Engage à gages la personne `personne`, l'expert que connaît le preneur (`expert`, `Combatant.expertConnu`) ou le
+ *  personnage `entite` de la scène, à son nom, son sexe et son parcours de carrière, et qui la quitte (MyEdO/game#7827), à gages
+ *  ou, `sansGages`, sans avance ni gages (MyEdO/game#7939), dans la
+ *  compagnie `compagnie`, par défaut celle du porteur du Flow (`porteurDuFlow`), sinon celle du groupe : une semaine d'avance, sa carrière sous l'édition de la partie, un nom
+ *  de son espèce ou celui de l'expert ; elle quitte l'établissement que `lieu` désigne. L'offre d'un
+ *  établissement l'écrit sans `lieu` ni `compagnie`, que sa prise remplit (`avecLEtablissement`). LDB 75 l.5-7 ;
+ *  CRB 101 l.13 ; MyEdO/game#7489 */
+export const engagerAGagesSchema = nommerChamps(z.strictObject({
+  type: z.literal('engagerAGages'),
+  personne: z.union([
+    nommerNoeud(nommerChamps(z.strictObject({ ...executantSchema.shape, ...sansGages }), { ...metaDesChamps(executantSchema, { exigees: true }), ...SANS_GAGES }), { label: 'personne' }),
+    nommerNoeud(nommerChamps(z.strictObject({ profil: executantSchema.shape.profil, ...sansGages }), { profil: metaDesChamps(executantSchema, { exigees: true }).profil, ...SANS_GAGES }), { label: 'créature sans carrière' }),
+    nommerNoeud(z.literal('expert'), { label: 'expert connu' }),
+    nommerNoeud(nommerChamps(z.strictObject({ entite: ref(PERSONNAGES_DE_LA_SCENE), nom: z.string().min(1).optional(), ...sansGages }), { entite: { label: 'personnage', texte: { regime: 'technique' } }, nom: { label: 'nom', hint: 'Le nom sous lequel il s’engage, quand la scène le montre sans', texte: { regime: 'designation' } }, ...SANS_GAGES }), { label: 'personnage de la scène' }),
+  ]),
+  lieu: refDeLieuSchema.optional(),
+  compagnie: compagnieDeLaPartieSchema.optional(),
+}), { type: { label: "type" }, personne: { label: "personne", hint: "« expert » : celui que connaît le héros qui joue l’effet" }, lieu: { label: "lieu", hint: "L’établissement que la personne quitte" }, compagnie: { label: "compagnie" } });
+
+/** Lève la ruine annoncée du lieu `lieu` (`EtatDeJeu.ruinesAnnoncees`) : l'aventure qui l'a conjurée. Lustria 87 l.15 */
+export const leverLaRuineSchema = nommerChamps(z.strictObject({ type: z.literal('leverLaRuine'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
+
+/** Franchit la garde ou les poursuivants d'un site que tient l'Activité `activite`, vaincus. Lustria 84 l.44-51, Lustria 85 l.27-51 ;
+ *  MyEdO/game#7442 */
+export const franchirLaGardeSchema = nommerChamps(z.strictObject({ type: z.literal('franchirLaGarde'), activite: ref('activity') }), { type: { label: "type" }, activite: { label: "défense ou poursuite" } });
+
+/** Lève le blocus du lieu `lieu` (`EtatDeJeu.blocus`) : l'aventure qui l'a repoussé. Lustria 87 l.75 */
+export const leverLeBlocusSchema = nommerChamps(z.strictObject({ type: z.literal('leverLeBlocus'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
+
+/** Change de `count` exemplaires de `objet` le coffre (`Compagnie.coffre`) de la compagnie du porteur du Flow, sinon de celle du groupe ; négatif, il
+ *  se refuse si elle ne les a pas. MyEdO/game#5215 */
+export const changerLeCoffreSchema = nommerChamps(z.strictObject({ type: z.literal('changerLeCoffre'), objet: ref('trapping'), count: nombreDUnitesSchema.refine((n) => n !== 0, { message: 'changerLeCoffre : un nombre non nul.' }) }), { type: { label: "type" }, objet: { label: "objet" }, count: { label: "nombre", hint: "Négatif : retiré du coffre" } });
+
+/** Un Effet `engendrer` désigne ce que rend son générateur, et rien d'autre : un personnage pour un PNJ, un lieu, facultatif,
+ *  pour un établissement, un compagnon pour un tirage qui lie deux héros ; ses dés imposés sont ceux d'étapes du générateur,
+ *  dans l'étendue de leur table ; les étapes qu'il relance (`relance`), celles d'un générateur d'établissement.
+ *  MyEdO/game#7489 */
+const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: string }; entityId?: unknown; lieu?: unknown; avec?: unknown; des?: Readonly<Record<string, number>>; relance?: readonly string[] }>((lire) => {
+  const cat = lire.catalogueLu('generateur', 'table', 'especesAleatoires', 'carrieresAleatoires', 'species');
+  return ({ generateur, entityId, lieu, avec, des, relance }, ctx) => {
+    const gen = entreeDe('generateurs', generateur.id, cat());
+    if (!gen) return;
+    const dire = (path: string[], message: string) => ctx.addIssue({ code: 'custom', path, message: `engendrer : « ${gen.id} » ${message}` });
+    const { genre } = gen.sortie;
+    const lie = genre === 'heros' && gen.sortie.avec === true;
+    if (genre === 'grimoire') dire(['generateur'], 'rend un grimoire, qui se tire à la naissance de l’objet');
+    if (genre === 'pnj' && entityId === undefined) dire(['entityId'], 'rend un PNJ, « entityId » nomme le personnage qui le devient');
+    if (genre !== 'pnj' && entityId !== undefined) dire(['entityId'], 'ne rend pas un PNJ, « entityId » est refusé');
+    if (genre !== 'etablissement' && lieu !== undefined) dire(['lieu'], 'ne rend pas un établissement, « lieu » est refusé');
+    if (lie && avec === undefined) dire(['avec'], 'lie deux héros, « avec » nomme le compagnon');
+    if (!lie && avec !== undefined) dire(['avec'], 'ne lie pas deux héros, « avec » est refusé');
+    if (genre !== 'etablissement' && relance !== undefined) dire(['relance'], 'ne rend pas un établissement, « relance » est refusé');
+    for (const [i, id] of (relance ?? []).entries()) if (!gen.etapes.some((e) => e.id === id)) dire(['relance', String(i)], `n’a pas d’étape « ${id} »`);
+    for (const { chemin, message } of fautesDesDesImposes(gen, des ?? {}, cat())) ctx.addIssue({ code: 'custom', path: ['des', ...chemin], message });
+  };
+});
+
+/** Tire les étapes du générateur `generateur` (`generateurs.json`), une à une à la porte des jets, hors celles que `des`
+ *  impose, et en écrit la sortie : le personnage `entityId` de la scène devient le PNJ tiré ; une affaire se pose en
+ *  objectif, d'id celui du générateur ; un établissement réécrit celui que `lieu` désigne, ou s'ajoute au lieu, par défaut
+ *  celui du groupe ; un tirage de héros se garde sur la fiche du porteur, lié au compagnon `avec`. `relance` garde le tirage
+ *  de l'établissement et n'en rejette que ces étapes ; l'offre d'un établissement l'écrit sans `lieu`, que sa prise remplit
+ *  (`avecLEtablissement`). MyEdO/game#7489 */
+export const engendrerSchema = nommerChamps(z.strictObject({
+  type: z.literal('engendrer'),
+  generateur: ref('generateur'),
+  entityId: ref(PERSONNAGES_DE_LA_SCENE).optional(),
+  lieu: refDeLieuSchema.optional(),
+  avec: z.string().min(1).optional(),
+  des: desDesEtapesSchema.optional(),
+  relance: z.array(z.string().min(1)).min(1).optional(),
+}).check(controleDeLaSortieEngendree), {
+  type: { label: "type" }, generateur: { label: "générateur", texte: { regime: "technique" } },
+  entityId: { label: "personnage", texte: { regime: "technique" }, hint: "Celui que le générateur réécrit, pour une sortie « PNJ »" },
+  lieu: { label: "lieu", hint: "Pour une sortie « Établissement » : le lieu qui le reçoit, ou celui de ses établissements qui le devient ; absent, le lieu du groupe" },
+  avec: { label: "compagnon", texte: { regime: "technique" }, hint: "Pour une sortie « Héros » qui lie deux personnages : l’id de l’autre" },
+  des: { label: "dés imposés", texte: { regime: "technique" }, hint: "Le dé naturel des étapes que l’auteur fixe ; les autres se tirent" },
+  relance: { label: "étapes relancées", texte: { regime: "technique" }, hint: "Pour un établissement déjà tiré : les seules étapes qui se tirent de nouveau, les autres gardent leur dé" },
+});
+
+/** Joue l'acte `acte` d'une intrigue ouverte de la compagnie du porteur : celle de l'objectif `objectif`, sinon celle que le
+ *  joueur choisit parmi celles qui l'admettent (`noyau/intrigueFlow.ts`). HEPG 51 ; MyEdO/game#7489 */
+export const intriguerSchema = nommerChamps(z.strictObject({
+  type: z.literal('intriguer'),
+  acte: rangeeDeMethodeSchema,
+  objectif: z.string().min(1).optional(),
+}).check(controleDesMethodesDIntrigue), {
+  type: { label: 'type' }, acte: { label: 'acte' },
+  objectif: { label: 'objectif', texte: { regime: 'technique' }, hint: 'Celui dont l’intrigue se joue ; vide, le joueur choisit' },
+});
+
+/** LDB 23 l.137-151 */
+export const grantFavorSchema = proseNommee(nommerChamps(z.strictObject({
+  type: z.literal('grantFavor'),
+  heroId: z.string().optional(),
+  niveau: favorLevelSchema,
+  owedTo: z.string(),
+}), { type: { label: "type"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, niveau: { label: "niveau"  }, owedTo: { label: "bénéficiaire" , texte: { regime: "designation"} } }), 'grantFavor.desc');
+
+/** `rattrapes` : les ops que subit chaque héros poursuivi que ses poursuivants rejoignent, à la place d'une rencontre.
+ *  LDB 15 l.88-108 ; Salzenmund 65 l.66 */
+export const startPursuitSchema = nommerChamps(z.strictObject({
+  type: z.literal('startPursuit'),
+  partyRole: roleDansLaPoursuiteSchema.optional(),
+  distance: z.number(),
+  escapeAt: z.number().optional(),
+  skill: refOuSpec('skill'),
+  foes: listeSansCle(z.array(livingRefSchema)),
+  encounter: ref(RENCONTRES_DE_LA_SCENE).optional(),
+  rattrapes: opsExecutees().optional(),
+  /** Ce qui s'y dit à l'issue : les poursuivis rejoints, ou semant leurs poursuivants. EDO 44 l.69 */
+  recit: nommerChamps(z.strictObject({ rejoints: ref(DIALOGUES_DE_LA_SCENE), semes: ref(DIALOGUES_DE_LA_SCENE) }), { rejoints: { label: 'les poursuivis rejoints', texte: { regime: 'technique' } }, semes: { label: 'les poursuivants semés', texte: { regime: 'technique' } } }).optional(),
+  policy: pursuitPolicySchema.optional(),
+}).refine((e) => !e.rattrapes || (e.partyRole !== 'pursuing' && !e.encounter), { path: ['rattrapes'], message: '« rattrapes » vise des héros poursuivis, sans rencontre qui s’ouvre.' }).refine((e) => !e.recit || (!e.rattrapes && !e.encounter), { path: ['recit'], message: '« recit » tient lieu de rencontre et de « rattrapes ».' }), { type: { label: "type"  }, partyRole: { label: "rôle du groupe"  }, distance: { label: "distance" }, escapeAt: { label: "distance de fuite" }, skill: { label: "Compétence" }, foes: { label: "adversaires" }, encounter: { label: "rencontre" , texte: { regime: "technique"} }, rattrapes: { label: "ce que subit un héros rejoint" }, recit: { label: "ce qui se dit à l’issue" }, policy: { label: "décisions de poursuite" } });
+
+/** Ouvre les JEUX DE TAVERNE (`NADJ 54`, option `jeux-de-taverne`) — à poser sur un choix de dialogue
+ *  d'aubergiste (« Une partie ? ») ou une entité de taverne. Sans effet si l'option est éteinte. */
+export const openTavernGamesSchema = nommerChamps(z.strictObject({ type: z.literal('openTavernGames'), jeu: offreDeTaverneSchema.optional() }), { type: { label: "type"  }, jeu: { label: "jeu", texte: { regime: "technique" }, hint: "Le seul jeu offert, à sa mise de départ ; absent, tous" } });
+
+/** Ouvre la CARTE DU MONDE (#T2) — à poser sur la porte/route d'un lieu (« partir en voyage »).
+ *  Sans effet si le projet n'a pas de carte ou en combat. */
+export const openWorldMapSchema = nommerChamps(z.strictObject({ type: z.literal('openWorldMap') }), { type: { label: "type"  } });
+
+export const endDialogueSchema = nommerChamps(z.strictObject({ type: z.literal('endDialogue') }), { type: { label: "type"  } });

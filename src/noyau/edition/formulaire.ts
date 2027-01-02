@@ -3,7 +3,7 @@
  * offre et ses retraits déclarés), sa description (`champsDuFormulaire`, décrite par `inferFields`), l'écriture d'une
  * valeur à un chemin de sa donnée (`ecritureAuFormulaire`), le retrait de chaque champ (`retraitAuFormulaire`) et le
  * rescellement d'une adresse de prose (`rescellementAuFormulaire`). Un porteur les appelle avec sa forme et les choix de son
- * contexte : ceux de l'éditeur de carte, `FORMULAIRES` (`src/noyau/sceneEditLecture.ts`). Chaque parse d'un nœud s'y juge
+ * contexte : ceux de l'éditeur de carte, `FORMULAIRES` (`src/noyau/porteursDuProjet.ts`). Chaque parse d'un nœud s'y juge
  * sous le catalogue `cat` que l'appelant passe (`parserSousCatalogue`, #5070).
  */
 import type { z } from 'zod';

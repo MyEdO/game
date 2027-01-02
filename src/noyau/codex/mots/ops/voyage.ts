@@ -67,20 +67,17 @@ export const MOTS_DU_VOYAGE = {
   commission: (o, cat) => t('codex.op.commission', { valeur: montantEnSous(o.montant.brass, cat) }),
   constructeurDEscale: (o, cat) => t('codex.op.constructeurDEscale', { competence: o.value, duree: humanizeFormula(o.duration, cat), compte: Number(o.duration) }),
   rationsDEscale: (o, cat) => t('codex.op.rationsDEscale', { valeur: montantEnSous(o.montant.brass, cat) }),
-  meteoDuProchainJet: (o, cat) => t('codex.op.meteoDuProchainJet', { mod: formuleSignee(o.mod, cat) }),
-  evenementDu: () => t('codex.op.evenementDu'),
-  etapes: (o) => t('codex.op.etapes', { n: avecSigne(o.n) }),
+  meteoDuProchainJet: (o, cat) => t('codex.op.meteoDuProchainJet', { modSigne: formuleSignee(o.mod, cat) }),
+  etapes: (o) => t('codex.op.etapes', { nSigne: avecSigne(o.n) }),
   vivresGates: (o, cat) => o.toutLeCru ? t('codex.op.vivresGates.tout')
     : o.count === undefined && !o.parDR ? t('codex.op.vivresGates')
       : t('codex.op.vivresGates.rations', { rations: [...(o.count === undefined ? [] : [humanizeFormula(o.count, cat)]), ...(o.parDR ? [humanizePerSL(o.parDR)] : [])].join(', ') }),
-  activiteDeVoyageSupplementaire: () => t('codex.op.activiteDeVoyageSupplementaire'),
   poursuiteDeRoute: (o, cat) => t('codex.op.poursuiteDeRoute', { nombre: o.poursuivants.count, adversaire: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat), skill: refLabel('skills', o.skill, undefined, cat), distance: o.parDR ? `${o.distance} (${humanizePerSL(o.parDR)})` : o.distance, rattrape: humanizeFlow(o.rattrape, [], cat) }),
   perilDuLieu: (o) => t(o.plus === undefined ? 'codex.op.perilDuLieu' : 'codex.op.perilDuLieu.plus', { plus: o.plus ?? 0, acte: libelleDeValeur(acteDeRisqueSchema, o.acte) }),
   perilDuBateau: (o, cat) => {
     const peril = o.peril ? libelleDe('riverPerils', o.peril.id, cat) : t('codex.op.perilDuBateau.ecueil');
     return o.abord ? t(`codex.op.perilDuBateau.${o.abord}`, { peril }) : t('codex.op.perilDuBateau', { peril });
   },
-  cederLaCargaison: () => t('codex.op.cederLaCargaison'),
   embuscadeDeRoute: (o, cat) => t(o.surpris ? 'codex.op.embuscadeDeRoute' : 'codex.op.embuscadeDeRoute.averti', {
     bande: o.bande ? t('codex.op.embuscadeDeRoute.bande', { bande: listeEt(o.bande.map((b) => `${humanizeFormula(b.count, cat)} × ${refLabel('creatures', { id: b.id }, undefined, cat)}${b.gabarits ? t('codex.op.embuscadeDeRoute.gabarits', { gabarits: listeEt(b.gabarits.map((g) => refLabel('creatureTemplates', { id: g.id }, undefined, cat))) }) : ''}`)) }) : t('codex.op.embuscadeDeRoute.tiree'),
   }),
@@ -96,10 +93,9 @@ export const MOTS_DU_VOYAGE = {
     teste: testSkillLabel(o, cat) ?? t('codex.flow.unTest'), difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)), dr: o.drCible,
   }) + `${t('codex.op.testEtenduEnRoute.reussite', { suite: humanizeFlow(o.reussite, [], cat) })}`
     + `${o.maladresse ? t(o.maladresse.remetAZero ? 'codex.op.testEtenduEnRoute.maladresseAZero' : 'codex.op.testEtenduEnRoute.maladresse', { maladresse: o.maladresse.ops.map((op) => humanizeOp(op, cat)).join(' ; ') + (o.maladresse.remetAZero && o.maladresse.ops.length ? ', puis ' : '') }) : ''}`,
-  enfoncerEnRoute: (o, cat) => t('codex.op.enfoncerEnRoute', { porte: o.label, be: o.doorBE, b: o.doorB, suite: humanizeFlow(o.reussite, [], cat) }),
+  enfoncerEnRoute: (o, cat) => t('codex.op.enfoncerEnRoute', { porte: o.label, be: o.BE, b: o.B, suite: humanizeFlow(o.reussite, [], cat) }),
   cederUneBete: (o, cat) => t('codex.op.cederUneBete', { taille: libelleDeValeur(sizeCategorySchema, o.taille), suite: humanizeFlow(o.sinon, [], cat) }),
-  montureRetrouvee: () => t('codex.op.montureRetrouvee'),
-  monturePerdue: () => t('codex.op.monturePerdue'),
+  finDeLaFuite: (o) => t(`codex.op.finDeLaFuite.${o.issue}`),
   testDExposition: (o, cat) => o.temperature ? t('codex.op.testDExposition.duLieu', { temperature: refLabel('weatherTemperatures', o.temperature, undefined, cat) }) : t('codex.op.testDExposition'),
   noyade: (o, cat) => t('codex.op.noyade', { etat: refLabel('etats', o.etat, undefined, cat) }),
 } satisfies Partial<MotsDesOps>;

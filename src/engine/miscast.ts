@@ -64,6 +64,7 @@ export const LIBELLE_DE_GRAVITE: Readonly<Record<MiscastSeverity, MsgKey>> = {
  *  la rangée atteinte, désignée dans la catégorie Codex des rangées. LDB 46 l.34-83 ; LDB 40 l.46 */
 export interface TirageDeFiasco { gravite: MiscastSeverity; jet: number; rangee: CodexTarget }
 
+/** Un Contrecoup tiré, avec ce que sa rangée applique au lanceur. */
 export interface MiscastResult {
   /** Le tirage. Sa rangée est l'AUTORITÉ de ligne : un appelant qui a déjà tiré ce dé par le résolveur d'étape y compare
    *  l'id qu'il a AFFICHÉ, et refuse d'appliquer autre chose que la ligne montrée. */
@@ -119,6 +120,7 @@ function lierLesOps(ops: readonly OpAuPeche[], sin: number, cat: Catalogue): Gam
 }
 
 const FICHIER_DES_MISCAST: typeof miscastDef.file = 'miscast.json';
+/** Les tables de Contrecoup du catalogue `cat`. */
 export const miscastTables = (cat: Catalogue) => datasetDe<typeof miscastDef>(cat[FICHIER_DES_MISCAST] ?? []);
 
 /** La table que tire la gravité `severity` parmi celles de l'édition de la partie (`entreeDeLEdition`) : celle qui la

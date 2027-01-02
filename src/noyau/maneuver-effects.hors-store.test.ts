@@ -10,18 +10,19 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { applyFreeAttackEffects } from './combat/gratuites';
 import { jouerLaManoeuvreSansTest } from './combat/passive';
-import { applyTriggeredEffects, maneuverEffects } from './triggeredEffects';
+import { applyTriggeredEffects, maneuverEffects } from './declenchement';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -117,7 +118,7 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     banc.abandonner();
     const b = banc.getState().battle!;
     const H = b.combatants.find((c) => c.camp === 'groupe')!;
-    H.characteristics.endurance = 90; H.wounds = blessuresDeBase(100, 100, H); // Résistance réussie (pas de Brisé)
+    H.characteristics.endurance = 90; poserLesBlessures(H, blessuresDeBase(100, 100, H)); // Résistance réussie (pas de Brisé)
     const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const banshee = enemies[0];
     enemies.slice(1).forEach((e) => (e.dead = true));
@@ -170,12 +171,12 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     const goule = enemies[1];
     goule.camp = 'groupe'; goule.aiControlled = true; goule.dead = false;
     goule.traits = []; goule.groups = ['mort-vivant']; goule.pos = { x: 9, y: 10 };
-    goule.wounds = blessuresDeBase(15, 15, goule);
+    poserLesBlessures(goule, blessuresDeBase(15, 15, goule));
     // Vrai Mort-vivant : PORTE le Trait (capability `undead`) → doit rester EXCLU.
     const trueUndead = enemies[2];
     trueUndead.camp = 'groupe'; trueUndead.aiControlled = true; trueUndead.dead = false;
     trueUndead.traits = [{ id: 'mort-vivant' }]; trueUndead.groups = ['mort-vivant']; trueUndead.pos = { x: 11, y: 10 };
-    trueUndead.wounds = blessuresDeBase(15);
+    poserLesBlessures(trueUndead, blessuresDeBase(15));
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
     jouerLaManoeuvreSansTest(banc.getState, banc.setState, PASSE, banshee, 'hurlement-fantomatique');
@@ -207,14 +208,14 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     banshee.traits = [...(banshee.traits ?? []), { id: 'hurlement-fantomatique', value: 0 }];
     banshee.pos = { x: 10, y: 10 };
     poserLElan(banshee, 3);
-    banshee.wounds = blessuresDeBase(15, 15, banshee);
+    poserLesBlessures(banshee, blessuresDeBase(15, 15, banshee));
     const allie = enemies[1]; // MÊME camp que la banshee, vivant, sans Trait Mort-vivant
     allie.traits = []; allie.groups = []; allie.pos = { x: 9, y: 10 };
-    allie.wounds = blessuresDeBase(15, 15, allie);
+    poserLesBlessures(allie, blessuresDeBase(15, 15, allie));
     // « créatures VIVANTES » : un chariot (véhicule-coque) n'entend rien et n'est jamais « attaqué ».
     const chariot = enemies[2];
     chariot.traits = []; chariot.groups = []; chariot.pos = { x: 11, y: 10 };
-    chariot.dead = false; chariot.bodyShape = 'vehicule'; chariot.wounds = blessuresDeBase(15);
+    chariot.dead = false; chariot.bodyShape = 'vehicule'; poserLesBlessures(chariot, blessuresDeBase(15));
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
     jouerLaManoeuvreSansTest(banc.getState, banc.setState, PASSE, banshee, 'hurlement-fantomatique');

@@ -24,7 +24,8 @@ import {
   talentDeProfilSchema,
   traitInstanceSchema,
 } from '../../grammaire/reference';
-import { affinerAvecCatalogues, ref, refOuSpec, refs, type LecturesDuRaffinement } from '../../grammaire/ref';
+import { ref, refOuSpec, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues, type LecturesDuRaffinement } from '../../grammaire/raffinement';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { cleDuTrait } from '../../../../engine/statEntry';
@@ -133,7 +134,7 @@ const champs = {
      *  marais : LDB 79 l.21, republiée verbatim par VDM 81 folio 179). L'ANCRE `source` reste seule
      *  à porter la `desc` ; jamais une seconde entrée. */
     appearance: entityAppearanceSchema.optional(),
-    /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 46 l.66-120 ; MyEdO/game#738 */
+    /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 46 l.64-118 ; MyEdO/game#738 */
     harvest: nommerChamps(z.strictObject({
       rarity: harvestRaritySchema,
       danger: harvestDangerSchema.optional(),
@@ -224,7 +225,7 @@ const raffineLArmureDecrite = (lire: LecturesDuRaffinement) => {
 
 /** Les champs qu'une variante republie : le profil imprimé du CRB 104 à 112, le prix d'achat d'une monture au
  *  CRB 094 (#6981), le profil qu'un autre livre imprime. SWC 06 ; TOS 15 ; #7378 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'desc', 'descRef', 'titre', 'char', 'traits', 'optionals', 'skills', 'talents', 'trappings', 'spells', 'purchase', 'alsoIn'] as const;
+const VARIANT_RESOLVED_FIELDS = ['source', 'desc', 'descRef', 'titre', 'char', 'traits', 'optionals', 'skills', 'talents', 'trappings', 'spells', 'purchase', 'alsoIn'] as const;
 
 const doc = document(
   'creatures',
@@ -309,7 +310,6 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-export const cles = doc.cles;
 export const exposition = doc.exposition;
 /** L'entrée en PATCH, pour l'embarquement d'un profil ad hoc (`defs-scenes/narratif.ts`). */
 export const entreePartielle = doc.entreePartielle;

@@ -21,8 +21,8 @@ import { unitIdsOfKind } from '../engine/articles';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { learnableSpells } from '../engine/grimoire';
 import { OPTIONAL_RULES } from '../engine/policy';
-import { carrieresOffertes, carrieresDeLEspece, especesOffertes, newDraft, rangeesDuTirageDEspece, withSpecies } from './creation/brouillon';
 import { livresAuChoix, livresEcartesAvec } from './livresAuChoix';
+import { carrieresOffertes, carrieresDeLEspece, especesOffertes, newDraft, rangeesDuTirageDEspece, withSpecies } from './creation/tiragesDuBrouillon';
 
 const sous = (c: Partial<Composition>): Catalogue => composer(BIBLIOTHEQUE, { regles: {}, ...c });
 const NU = sous({});

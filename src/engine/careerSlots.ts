@@ -24,16 +24,17 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { entreesDeNiveau, niveauDuPorteur, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
-import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
+import { entreeOuverte, groupeDuChoix } from '../data/schemas/catalogue/marqueurs';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { poolDeSpecs, refLueSous, refusDeSpec, specCatalogOf, specsBornees, specsLuesSous } from '../data/schemas/catalogue/ids';
+import { poolDeSpecs, refLueSous, refusDeSpec, specAuCatalogue, specCatalogOf, specsBornees, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { arcaneDomainsOf, domainSpellsKnown, grimoiresPortes, sortsLisibles } from './grimoire';
 import { deElide, t } from '../i18n';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 
 import { horsDuCulte, interditALEspece, refusDeLaPrise, type PorteurDeTalents } from './acquisitionTalents';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import { augmentationsDe } from './skills';
 
 export {
   acquerirTalent,
@@ -41,7 +42,6 @@ export {
   incompatibiliteDe,
   refusDeLaPrise,
   talentAcquisitions,
-  talentMaxById,
   interditALEspece,
   talentMaxReached,
   type PorteurDeTalents,
@@ -60,10 +60,13 @@ export interface SlotOption {
   wildcard: boolean;
   /** Joker RESTREINT : specs autorisées (« Fléau ou À deux mains »). */
   specOptions?: string[];
+  /** Le groupe de spécialisations où choisit ce joker : ses `specOptions` en sont les membres. LDB 08 l.140 ; LDB 09 l.502 */
+  groupe?: string;
   /** Joker qui couvre CHAQUE spécialisation de son pool, ou de `specOptions`, sans désignation (`choix: 'toutes'`). CRB 018 l.107 ; DPG 21 l.173 */
   toutes?: true;
 }
 
+/** Un emplacement d'acquis d'un Niveau de Carrière, avec les options qui le remplissent. */
 export interface CareerSlot {
   /** Clé stable de désignation : `${niveau}:${kind}:${index}:${résumé}`, le niveau dit par son rang, un alternatif par son
    *  id, le résumé fait des ids des options (`resumeDesOptions`). */
@@ -121,7 +124,8 @@ export function slotOptionsFromRef(category: 'skills' | 'talents', a: Advancemen
       return [{ label, optionId: a.id, wildcard: true, specOptions }];
     }
     const bornees = specsBornees(category, a, cat);
-    return [{ label, optionId: a.id, wildcard: true, ...(bornees ? { specOptions: bornees } : {}), ...(lue.choix === 'toutes' ? { toutes: true as const } : {}) }];
+    const groupe = groupeDuChoix(a);
+    return [{ label, optionId: a.id, wildcard: true, ...(bornees ? { specOptions: bornees } : {}), ...(groupe === undefined ? {} : { groupe }), ...(lue.choix === 'toutes' ? { toutes: true as const } : {}) }];
   }
   if ('of' in a) return a.of.flatMap((x) => slotOptionsFromRef(category, x, cat, maitre));
   return [{ label: advancementLabel(category, a, cat), wildcard: false }]; // tirage aléatoire (« N Talent aléatoire »)
@@ -197,13 +201,15 @@ export function availableChars(levels: readonly Pick<NiveauDeCarriere, 'niveau' 
 /** Une (id, spec) concrète est-elle couverte par CE slot (désignations ignorées) ? Compare par
  *  `optionId` STABLE — jamais par libellé (i18n-safe). Un joker exige une spec : Compétence `LDB 09 l.40`, Talent `LDB 10 l.17`.
  *  La spec d'un joker doit être ADMISE par l'entrée (`refusDeSpec`, le prédicat du schéma) et, pour un
- *  joker restreint ou une entrée FERMÉE (`entreeOuverte`), appartenir au pool du joker (`wildcardSpecs`). */
+ *  joker restreint ou une entrée FERMÉE (`entreeOuverte`), appartenir au pool du joker (`wildcardSpecs`) ; le joker d'un
+ *  groupe (`groupe`) d'une entrée ouverte admet aussi celle qu'aucune entrée du catalogue ne nomme. LDB 08 l.140 */
 export function slotCovers(slot: CareerSlot, optionId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return slot.options.some((o) => {
     if (o.optionId !== optionId) return false;
     if (!o.wildcard) return memeSpecialisation(o.spec, spec);
     if (spec == null || refusDeSpec(slot.kind, optionId, spec, cat) !== null) return false;
-    return (!o.specOptions && entreeOuverte(slot.kind, optionId, cat)) || wildcardSpecs(o, slot.kind, cat).includes(spec);
+    const libre = o.groupe === undefined ? !o.specOptions : !specAuCatalogue(slot.kind, optionId, spec, cat);
+    return (libre && entreeOuverte(slot.kind, optionId, cat)) || wildcardSpecs(o, slot.kind, cat).includes(spec);
   });
 }
 
@@ -291,6 +297,7 @@ export function prisParLesAutres(slot: CareerSlot, allSlots: CareerSlot[], desig
   return takenRefs(autres, Object.fromEntries(Object.entries(designations).filter(([k]) => cles.has(k))));
 }
 
+/** Ce qui fait d'un acquis un acquis de Carrière, `null` hors Carrière. */
 export type InCareerStatus = 'explicit' | 'designated' | 'free' | null;
 
 /**
@@ -452,7 +459,7 @@ export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalog
   const seuils = entreeDe('careers', hero.career, cat)?.seuilsDesDomaines ?? bareme?.domaineSuivant;
   if (held.normal.length > 0 && seuils) {
     const prev = held.normal[held.normal.length - 1];
-    const advances = hero.skills.find((s) => s.id === 'focalisation' && (s.spec ?? '') === prev)?.advances ?? 0;
+    const advances = augmentationsDe(hero, { id: 'focalisation', spec: prev }, cat);
     const known = domainSpellsKnown(hero, prev, cat, held.normal.slice(0, -1)); // HEPG 35 l.25
     const { spells: sorts, augmentations = 0 } = seuils;
     if (advances < augmentations || known < sorts) {

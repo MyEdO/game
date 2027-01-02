@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { REGISTRE_LIVRES } from '../../raw/_lib.mjs'
-import { ECRIT_LU } from '../../gates/toutes.mjs'
+import { ECRIT_LU } from '../../gates/ecrit-lu.mjs'
 import { cleDeLigne, positionsDesAncres } from './stock.mjs'
 import { EXEMPTIONS, EXT, estShell, fichiersBalayes, litterauxDe, nomPdf, racinesBalayees, sitesFautifs } from './pdfHorsCouture.mjs'
 

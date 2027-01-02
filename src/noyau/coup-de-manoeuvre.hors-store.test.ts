@@ -15,7 +15,7 @@ import { draineCascade } from './cascade.testkit';
 import { livreDe, catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { TestResult } from '../engine/tests';
 import type { Jeu } from './etat';
 import { issue } from '../engine/tests.testkit';

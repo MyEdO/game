@@ -1,6 +1,6 @@
 // Exécuter npm run malepierre:construire puis npm run malepierre:recette. MyEdO/game#5742, MyEdO/game#5215
 // Une campagne jouée à la souris sur la page construite, sans serveur : la faction, le chef et ses recrues, l'entrée dans
-// la cité, la reprise, une bataille et le tour suivant ; les écrans d'ouverture et
+// la cité, la reprise, une bataille et le tour suivant ; une partie d'une version antérieure publiée, reprise ; les écrans d'ouverture et
 // la table en ligne à chaque taille de fenêtre, bandes de un à vingt et noms les plus longs (`etats-de-malepierre.ts`) ;
 // enfin la partie en ligne de trois joueurs, chacun son navigateur, sur le relay local (`server/` installé) : trois
 // fondations de front, un rechargement au milieu d'une semaine, une bataille contre l'IA jouée chez son joueur, un départ
@@ -8,9 +8,10 @@
 // disputent un quartier et s'y battent, chacun sur son écran, l'invitée rechargeant sa page au milieu. Les écrans en ligne
 // sont photographiés sous `dist/recette-malepierre/`. MyEdO/game#5325, MyEdO/game#6359, MyEdO/game#6358
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { brotliDecompressSync } from 'node:zlib'
 import { construireUnePage } from '../web/construire-une-page.mjs'
 import {
   lancerSousLesPolices,
@@ -115,7 +116,7 @@ const debordements = (page) => page.evaluate(() => {
       if (horsDeSaFenetre(e, r)) continue
       if (r.left < -jeu || r.top < -jeu || r.right > innerWidth + jeu || r.bottom > innerHeight + jeu) maux.push(`« ${dit} » hors de la vue`)
       if (r.left < c.left - jeu * k || r.right > c.right + jeu * k || r.top < c.top - jeu * k || r.bottom > c.bottom + jeu * k) maux.push(`« ${dit} » hors de son cadre`)
-      for (let p = e; p !== cadre; p = p.parentElement) if (getComputedStyle(p).overflow !== 'visible' && p.scrollWidth > p.clientWidth + 1) maux.push(`« ${dit} » coupé`)
+      for (let p = e; p !== cadre; p = p.parentElement) if (/hidden|clip/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth + 1) maux.push(`« ${dit} » coupé`)
       textes.push({ dit, r, e: n.parentElement })
     }
   }
@@ -152,11 +153,16 @@ const compterLesSynchrones = (contexte) => contexte.addInitScript(() => {
   }
 })
 
-/** La page neuve, son écran titre posé sans aucune requête synchrone (MyEdO/game#7977), que `jouer` mène ; aucune erreur de page. */
-async function partie(jouer) {
-  const avant = async (contexte) => { await tirerSous(contexte, GRAINE); await compterLesSynchrones(contexte) }
+/** La page, son stockage tenant `garde`, que `jouer` mène ; aucune erreur de page. Neuve, elle pose son écran titre sans aucune requête
+ *  synchrone (MyEdO/game#7977). */
+async function partie(jouer, garde) {
+  const avant = async (contexte) => {
+    await tirerSous(contexte, GRAINE)
+    await compterLesSynchrones(contexte)
+    await contexte.addInitScript((g) => { for (const [cle, texte] of Object.entries(g)) if (localStorage.getItem(cle) === null) localStorage.setItem(cle, texte) }, garde ?? {})
+  }
   const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, avant }, [1280, 720], {}, '.gs-au-menu')
-  assert.deepEqual(await page.evaluate(() => window.requetesSynchrones), [], 'l’écran titre attend des compléments')
+  if (!garde) assert.deepEqual(await page.evaluate(() => window.requetesSynchrones), [], 'l’écran titre attend des compléments')
   page.setDefaultTimeout(60_000)
   const clic = async (selecteur) => {
     await page.locator(selecteur).first().click()
@@ -233,7 +239,7 @@ async function engagerJusqua(page, n) {
   /** Regarde la recrue la moins chère que la bourse paie ; faux : aucune. */
   const regarder = async () => {
     for (const recrue of await parPrix(page)) {
-      await page.locator(`${JOUEUR} [data-regarde="${recrue}"]`).click()
+      await page.locator(`${JOUEUR} .gs-compagnon[data-regarde="${recrue}"]`).click()
       if (await engager.count()) return true
     }
     return false
@@ -260,7 +266,7 @@ async function entrer(page, clic, par) {
 
 /** Fonde la bande de la faction `faction` : sa semaine 0 passée si elle est `due`, au niveau conseillé, les bulles du guide tues. MyEdO/game#5215 */
 async function fonderLaBande(page, clic, faction, due) {
-  await clic(`${JOUEUR} .gs-rang-d-ecus [data-regarde="faction/${faction}"]`)
+  await clic(`${JOUEUR} .gs-offres [data-regarde="faction/${faction}"]`)
   await clic(`${JOUEUR} .gs-faction [data-id="choisir/${faction}"]`)
   if (due) await clic('.gs-guide [data-guide="passer"]')
   await toutTient(page, 'le choix du niveau')
@@ -271,14 +277,14 @@ async function fonderLaBande(page, clic, faction, due) {
 async function campagne(page, clic) {
   await reglerLaCadence(clic, 'auto')
   await entrer(page, clic, 'jouer')
-  const ecus = page.locator(`${JOUEUR} .gs-rang-d-ecus button`)
+  const ecus = page.locator(`${JOUEUR} .gs-offres button`)
   await ecus.first().waitFor()
   assert.equal(await ecus.count(), 8, 'les huit factions')
   for (let i = 0; i < 8; i++) {
     await ecus.nth(i).click()
     await toutTient(page, `la faction ${i + 1}`)
   }
-  await clic(`${JOUEUR} .gs-rang-d-ecus [data-regarde="faction/bande-de-mordheim"]`)
+  await clic(`${JOUEUR} .gs-offres [data-regarde="faction/bande-de-mordheim"]`)
   await clic(`${JOUEUR} .gs-faction [data-id="choisir/bande-de-mordheim"]`)
   await page.locator('.gs-guide [data-guide="passer"]').waitFor()
   await toutTient(page, 'la carte de la semaine 0')
@@ -337,6 +343,17 @@ async function frise(page, clic) {
       await page.screenshot({ path: `${ETATS}/frise-${n}-${width}x${height}.png` })
     }
   }
+}
+
+/** Une partie qu'une version antérieure publiée a écrite : l'écran titre l'offre à « Continuer », sa bande prend la cité et joue sa semaine. MyEdO/game#7875 */
+const PUBLIEE = new URL('../../projets/malepierre/suites/parties-publiees/2027-01-01-fondation.json.br', import.meta.url)
+async function versionPrecedente(page, clic) {
+  await reglerLaCadence(clic, 'auto')
+  await entrer(page, clic, 'continuer')
+  assert.equal(await effectif(page), 5, 'la bande de la version précédente')
+  await clic(`${LANCER}:not([aria-disabled="true"])`)
+  await partir(page)
+  await menerALaScene(page, `${ORDRES}, ${JOUEUR} :text("Le groupe a péri"):visible`)
 }
 
 /** Mène au relay local `url` ce que la page demande au relay du jeu en ligne : une room, et sa socket. */
@@ -400,7 +417,7 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
     },
     presser: (libelle) => page.locator(`${JOUEUR} .gs-table > footer`).getByRole('button', { name: libelle }).click(),
     choisir: async (faction) => {
-      await clic(`${JOUEUR} .gs-rang-d-ecus [data-regarde="faction/${faction}"]`)
+      await clic(`${JOUEUR} .gs-offres [data-regarde="faction/${faction}"]`)
       await clic(`${JOUEUR} .gs-faction [data-id="choisir/${faction}"]:not([aria-disabled="true"])`)
     },
     fonder: async (membres) => {
@@ -497,7 +514,7 @@ const seBattre = (page, tour) => page.evaluate(({ fenetres, passer, tour }) => {
   const loin = ([x, y]) => Math.min(...ennemis.map(([a, b]) => Math.hypot(a - x, b - y)))
   const pas = () => [...ecran.querySelectorAll('.case.jouable[data-jeu]')].map((c) => [c, loin(c.dataset.cle.split(',').map(Number))])
     .filter(([, d]) => d < loin(ou(actif))).sort(([, a], [, b]) => a - b)[0]?.[0]
-  const geste = n < 4 ? cible ?? pas() ?? fin : fin
+  const geste = n < 4 ? cible ?? (actif.dataset.jeu ? pas() : undefined) ?? fin : fin
   geste.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
   return { cle, n }
 }, { fenetres: [GESTE_ARME, CARTE_A_CHOISIR], passer: PASSER, tour })
@@ -542,8 +559,8 @@ async function enLigne() {
     await marc.clic(`${JOUEUR} [data-jeu*="decouverte"]`)
     await marc.photo('difficulte')
     await marc.choisir('repurgateurs')
-    await anna.page.locator(`${JOUEUR} .gs-rang-d-ecus em`).filter({ hasText: 'Marc' }).waitFor()
-    await anna.clic(`${JOUEUR} .gs-rang-d-ecus [data-regarde="faction/${FACTION}"]`)
+    await anna.page.locator(`${JOUEUR} .gs-offres small`).filter({ hasText: 'Marc' }).waitFor()
+    await anna.clic(`${JOUEUR} .gs-offres [data-regarde="faction/${FACTION}"]`)
     await anna.ecran('faction')
     await anna.choisir(FACTION)
     await carl.choisir('soeurs-de-sigmar')
@@ -716,6 +733,8 @@ await jouerLaRecette(navigateur, { nom: 'malepierre', dossier: SIGNALEMENTS, jeu
   console.log('Écrans d’ouverture et table en ligne : rien ne déborde, de un à vingt membres, aux noms les plus longs.')
   await partie(campagne)
   console.log('Faction choisie, bande fondée et reprise, cité ouverte, bataille rendue au monde et tour clos vérifiés.')
+  await partie(versionPrecedente, { 'wfrp4.save.malepierre-joueur.auto': brotliDecompressSync(readFileSync(PUBLIEE)).toString() })
+  console.log('Partie d’une version antérieure publiée reprise, sa semaine jouée.')
   await partie(frise)
   console.log('Frise de quinze et de vingt membres, sans rien couvrir, à trois tailles.')
   const debut = performance.now()

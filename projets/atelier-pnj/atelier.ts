@@ -14,15 +14,14 @@ import {
   type EntreesDeLEntete,
   type JeuOuvert,
 } from '../../src/hote/partie';
-import { apparenceDuCombattant } from '../../src/hote/projection';
+import { apparenceDuCombattant } from '../../src/hote/figurinesEnVue';
 import { memoParIdentite } from '../../src/lib/memoParIdentite';
 import { replier } from '../../src/lib/ordre.mjs';
 import { tableTotale } from '../../src/lib/tableTotale';
-import { AIDES, type Aide, type CompetenceDAide } from './aides';
+import { AIDES, type Aide } from './aides';
 import {
   availableChars,
   bonusDe,
-  choixDeLArg,
   especesDuCorps,
   candidatsDuSlot,
   careerLabelForSousCatalogue,
@@ -35,21 +34,16 @@ import {
   careersForSpecies,
   categoryByKey,
   documentDeProjet,
-  effectTableDie,
   emptyNarratif,
   entreeDe,
   libelleDe as libelleDuCatalogue,
   entreeOuverte,
   estSpecialisable,
   especesOffertes,
-  facultatifsOfferts,
-  findEffectTableById,
-  findTableEntry,
   fauteLisible,
   fautesDeLEntite,
   HORS_DE_LA_FICHE_DE_HEROS,
   refLabelSousCatalogue,
-  brouillonALaDivinite,
   divinitesDeLaCarriere,
   diviniteDuTalentDeCarriere,
   diviniteDuTalentDePriere,
@@ -64,23 +58,9 @@ import {
   libelleDuStatut,
   couleursTirees,
   libelleDeCouleur,
-  makeRNG,
   ouvrirLEdition,
-  listesDeSorts,
-  choixOuvertsDuGabarit,
-  choixParDefautDuGabarit,
-  libelleDeLOption,
-  emplacementsDeDotation,
-  emplacementsOuverts,
-  libelleDeLaValeur,
-  porteurDuProfil,
   quantiteImprimee,
-  quotasDesGabarits,
-  refusDesGabarits,
-  roll,
-  valeursDeLEmplacement,
   valeurDuCombattant,
-  type ChoixDeDotation,
   newDraft,
   nomDEntite,
   parseRefKey,
@@ -103,15 +83,10 @@ import {
   type Faute,
   type FicheDuPorteur,
   type ParcoursDeCarriere,
-  type RNG,
   type Scene,
   type SceneEntity,
   type SessionDEdition,
   type StepId,
-  type TraitPose,
-  BOURSE_TRAPPING_ID,
-  type Money,
-  type ObjetDAuteur,
   humanizeRefus,
   sourceDeLaGraine,
 } from '../../src/noyau';
@@ -144,7 +119,7 @@ export const JEU_DE_L_ATELIER = {
 /** Le catalogue de l'atelier, lu à l'appel sur la bibliothèque vivante (`composerLeJeu`, mémoïsé). #6006 */
 export const catalogue = (): Catalogue => composerLeJeu(JEU_DE_L_ATELIER.composition);
 /** L'atelier n'a aucun narratif de projet. */
-const NARRATIF = emptyNarratif();
+export const NARRATIF = emptyNarratif();
 
 /** Le parcours d'un PNJ : chaque carrière à son Niveau, dans l'ordre, la dernière actuelle. */
 export type Parcours = ParcoursDeCarriere['carrieres'];
@@ -152,7 +127,7 @@ export type Parcours = ParcoursDeCarriere['carrieres'];
 export interface Choix { id: string; label: string; group?: string }
 
 /** Les entrées de la catégorie `cle` du Compendium. */
-const entreesDe = (cle: string): readonly CodexItem[] => categoryByKey(cle, bibliothequeDeLHote(), catalogue())!.items;
+export const entreesDe = (cle: string): readonly CodexItem[] => categoryByKey(cle, bibliothequeDeLHote(), catalogue())!.items;
 /** Les entrées du Compendium de la catégorie `cle`, telles qu'il les liste : ce que les listes de la page montrent et la
  *  matière de leurs fiches. MyEdO/game#5814 */
 export const entreesDuCodex = (cle: string): readonly CodexItem[] => entreesDe(cle);
@@ -210,7 +185,7 @@ export function etapeFermee(espece: string, parcours: Parcours): { id: string; r
 export const niveauxDeLaCarriere = (id: string): { niveau: number; label: string }[] => levelsForCareer(id, catalogue()).map((l) => ({ niveau: l.niveau, label: l.label }));
 
 /** Le libellé de l'entrée `id` de la collection `cle`. */
-export const libelleDe = (cle: 'careers' | 'species' | 'spells' | 'mutations' | 'trappings' | 'skills' | 'talents' | 'traits' | 'creatures' | 'books', id: string): string => entreeDe(cle, id, catalogue())?.label ?? id;
+export const libelleDe = (cle: 'gods' | 'careers' | 'species' | 'spells' | 'mutations' | 'trappings' | 'skills' | 'talents' | 'traits' | 'creatures' | 'books', id: string): string => entreeDe(cle, id, catalogue())?.label ?? id;
 
 /** L'entrée `id` est-elle au catalogue, dans la collection `cle` ? */
 export const auCatalogue = (cle: 'creatures' | 'skills' | 'talents' | 'traits' | 'spells' | 'mutations' | 'trappings' | 'species', id: string): boolean => entreeDe(cle, id, catalogue()) !== undefined;
@@ -232,7 +207,7 @@ export const personnageDuProfil = (profil: string, id = 'pnj'): SceneEntity => (
 
 /** Le corps d'un personnage : ce qu'il est (profil du bestiaire, parcours et ses choix, fiche de héros et
  *  l'importance écrite avec elle, `selonSonImportance`) ; ses options n'en sont pas. */
-function sansCorps({ creature: _c, carrieres: _p, talentsDeCarriere: _t, competencesDeCarriere: _k, dotationsDeCarriere: _d, heros, statblock: _s, ...reste }: SceneEntity): SceneEntity {
+export function sansCorps({ creature: _c, carrieres: _p, talentsDeCarriere: _t, competencesDeCarriere: _k, dotationsDeCarriere: _d, heros, statblock: _s, ...reste }: SceneEntity): SceneEntity {
   const { important: _i, ...sansImportance } = reste;
   return heros ? sansImportance : reste;
 }
@@ -283,35 +258,11 @@ export function brouillonDuPJ(espece: string, carriere: string, graine: number, 
   const ignoreRestrictions = !carrieresOuvertes(espece, false).some((c) => c.id === carriere);
   return leve(withCareer({ ...withSpecies(newDraft(graine), espece), ignoreRestrictions, ...(pnj ? { pnj } : {}) }, carriere), 'presentation');
 }
-
-/** Le Niveau que `rng` tire à l'étape du Niveau du générateur `pnj-de-l-empire`. MyEdO/game#5817 ; MyEdO/game#7489 */
-function niveauDuHasard(rng: RNG): number {
-  const cat = catalogue();
-  const generateur = entreeDe('generateurs', 'pnj-de-l-empire', cat);
-  if (generateur?.sortie.genre !== 'pnj') throw new Error('le générateur « pnj-de-l-empire » ne rend pas un PNJ');
-  const de = effectTableDie('niveau-de-pnj', cat);
-  return generateur.sortie.niveau.parRangee[findTableEntry(findEffectTableById('niveau-de-pnj', cat).entries, roll(de.n, de.sides, rng)).id ?? ''];
-}
 /** Ce que l'auteur fige au tirage d'un PNJ au hasard : son espèce, sa carrière, ou la classe de sa carrière, sa divinité. */
 export interface Figes { espece?: string; carriere?: string; classe?: string; divinite?: string }
-/** Le PNJ que tire « Au hasard » sur la graine `graine`, hors ce que l'auteur fige (`figes`) : l'espèce et la
- *  carrière comme à la création d'un héros, levées par la porte (`leve`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`niveauDuHasard`),
- *  le sexe, et une divinité de la carrière (`divinitesOffertes`), la figée si la carrière l'offre. MyEdO/game#5817 ;
- *  MyEdO/game#6622 */
-export function tirageDuHasard(graine: number, figes: Figes): { espece: string; carriere: string; niveau: number; sexe: 'M' | 'F'; divinite?: string } {
-  const rng = makeRNG(graine);
-  const neuf = newDraft(graine);
-  const d = leve(figes.espece ? withSpecies(neuf, figes.espece) : neuf, 'career');
-  const deLaClasse = figes.classe ? carrieresOuvertes(d.speciesId, false).filter((c) => entreeDe('careers', c.id, catalogue())?.class.id === figes.classe) : [];
-  const carriere = figes.carriere ?? (deLaClasse.length ? deLaClasse[rng.int(0, deLaClasse.length - 1)].id : d.careerId);
-  const tire = { espece: d.speciesId, carriere, niveau: niveauDuHasard(rng), sexe: rng.int(0, 1) ? 'F' as const : 'M' as const };
-  const dieux = divinitesDeLaCarriere(carriere, catalogue());
-  const divinite = figes.divinite && dieux.includes(figes.divinite) ? figes.divinite : dieux.length ? dieux[rng.int(0, dieux.length - 1)] : undefined;
-  return { ...tire, ...(divinite ? { divinite } : {}) };
-}
-/** Les divinités qu'offre la carrière `carriere` (`divinitesDeLaCarriere`), chacune son libellé. MyEdO/game#6622 */
-export const divinitesOffertes = (carriere: string): { id: string; label: string }[] =>
-  divinitesDeLaCarriere(carriere, catalogue()).map((id) => ({ id, label: libelleDuCatalogue('gods', id, catalogue()) }));
+/** Les divinités qu'offre la carrière `carriere` à l'espèce `espece` (`divinitesDeLaCarriere`), chacune son libellé. MyEdO/game#6622 */
+export const divinitesOffertes = (carriere: string, espece: string): { id: string; label: string }[] =>
+  divinitesDeLaCarriere(carriere, espece, catalogue()).map((id) => ({ id, label: libelleDuCatalogue('gods', id, catalogue()) }));
 /** La classe de la carrière `id`. MyEdO/game#5817 */
 export const classeDeLaCarriere = (id: string): string | undefined => entreeDe('careers', id, catalogue())?.class.id;
 /** Le premier profil du bestiaire qui désigne l'espèce `espece` (`especesDuProfil`). MyEdO/game#5817 */
@@ -410,22 +361,6 @@ export function diviniteDuSuivi({ brouillon, divinite }: BrouillonSuivi): string
   return divinite !== undefined && diviniteDuTalentDePriere(brouillon.careerTalent!.id, divinite, catalogue()) === nommee ? divinite : nommee;
 }
 
-/** Le brouillon suivi du brouillon `d` à une divinité de sa carrière (`divinitesDeLaCarriere`, `brouillonALaDivinite`) :
- *  `divinite`, sinon celle de son Talent de carrière, chacune si sa carrière l'offre, sinon une tirée sur la graine du
- *  brouillon ; sans divinité offerte, `d` tel quel. MyEdO/game#6622 */
-export function suiviALaDivinite(d: CreatorDraft, divinite: string | undefined): BrouillonSuivi {
-  const dieux = divinitesDeLaCarriere(d.careerId, catalogue());
-  if (!dieux.length) return { brouillon: d };
-  const dieu = [divinite, diviniteDuTalentDeCarriere(d, catalogue())].find((x) => x !== undefined && dieux.includes(x));
-  return brouillonALaDivinite(d, dieu ?? dieux[makeRNG(d.seed).int(0, dieux.length - 1)], catalogue());
-}
-
-/** Le brouillon suivi neuf du personnage créé façon PJ d'espèce `espece` et de carrière `carriere`, sur la graine
- *  `graine`, PNJ ou Personnage Joueur (`brouillonDuPJ`), à la divinité `divinite` (`suiviALaDivinite`).
- *  MyEdO/game#5815 ; MyEdO/game#6622 */
-export const brouillonSuiviNeuf = (espece: string, carriere: string, graine: number, pnj: CreatorDraft['pnj'], divinite?: string): BrouillonSuivi =>
-  suiviALaDivinite(brouillonDuPJ(espece, carriere, graine, pnj), divinite);
-
 /** `ent` à l'identifiant `id`. */
 export const aLIdentifiant = (ent: SceneEntity, id: string): SceneEntity => ({ ...ent, id });
 
@@ -441,7 +376,7 @@ export function nomme(ent: SceneEntity, nom: string): SceneEntity {
 }
 
 /** Le rôle de combat de `ent` où la clé `cle` vaut `valeur`, retirée si `valeur` est absente ; sans rôle vide. */
-function auCombat<K extends keyof NonNullable<SceneEntity['combat']>>(ent: SceneEntity, cle: K, valeur: NonNullable<SceneEntity['combat']>[K] | undefined): SceneEntity {
+export function auCombat<K extends keyof NonNullable<SceneEntity['combat']>>(ent: SceneEntity, cle: K, valeur: NonNullable<SceneEntity['combat']>[K] | undefined): SceneEntity {
   const { combat, ...reste } = ent;
   const { [cle]: _v, ...autres } = combat ?? {};
   const neuf = valeur === undefined ? autres : { ...autres, [cle]: valeur };
@@ -458,8 +393,6 @@ export function varie(ent: SceneEntity, oui: boolean, graine?: number): SceneEnt
   const tire = auCombat(ent, 'randomChars', oui ? true : undefined);
   return oui && graine === undefined ? tire : auCombat(tire, 'graineDuTirage', oui ? graine : undefined);
 }
-/** `ent` aux sorts choisis `sorts` (`combat.spells`). */
-const auxSorts = (ent: SceneEntity, sorts: readonly string[]): SceneEntity => auCombat(ent, 'spells', sorts.length ? [...sorts] : undefined);
 
 /** `ent` aux mutations choisies `mutations`. */
 export function auxMutations(ent: SceneEntity, mutations: readonly string[]): SceneEntity {
@@ -529,67 +462,10 @@ export function aPartirDeRien(ent: SceneEntity): SceneEntity {
 export const auStatbloc = (ent: SceneEntity, statblock: Statbloc): SceneEntity => ({ ...ent, statblock });
 
 /** La valeur de la Caractéristique `k` au profil `char`, 0 si elle n'est pas chiffrée. */
-const valeur = (char: Statbloc['char'], k: CharKey): number => char[k] ?? 0;
+export const valeur = (char: Statbloc['char'], k: CharKey): number => char[k] ?? 0;
 
 /** La valeur de test de la Compétence `id` au profil `char`, à `avances` avances sur sa Caractéristique. */
 export const valeurDeLaCompetence = (char: Statbloc['char'], id: string, avances: number): number => valeur(char, caracteristiqueDeLaCompetence(id)) + avances;
-
-/** Le profil `char` où chaque Caractéristique chiffrée gagne ce que `plus` lui donne. */
-function augmente(char: Statbloc['char'], plus: Readonly<Partial<Record<CharKey, number>>>): Statbloc['char'] {
-  const neuf = { ...char };
-  for (const k of CHAR_KEYS) if (typeof neuf[k] === 'number') neuf[k] += plus[k] ?? 0;
-  return neuf;
-}
-
-/** `sb` au profil `char`, chaque Compétence gardant ses avances sur sa Caractéristique. */
-function auProfilGardantLesAvances(sb: Statbloc, char: Statbloc['char']): Statbloc {
-  const skills = sb.skills?.map((s) => {
-    const k = caracteristiqueDeLaCompetence(s.id);
-    return { ...s, value: s.value - valeur(sb.char, k) + valeur(char, k) };
-  });
-  return { ...sb, char, ...(skills ? { skills } : {}) };
-}
-
-/** `sb` où la Compétence `c` a `avances(actuelles)` avances, ajoutée à 0 avance si elle manque. */
-function aLaCompetence(sb: Statbloc, c: CompetenceDAide, avances: (actuelles: number | undefined) => number): Statbloc {
-  const k = caracteristiqueDeLaCompetence(c.id);
-  const skills = [...(sb.skills ?? [])];
-  const i = skills.findIndex((s) => s.id === c.id && s.spec === c.spec);
-  const actuelles = i >= 0 ? skills[i].value - valeur(sb.char, k) : undefined;
-  const value = valeurDeLaCompetence(sb.char, c.id, avances(actuelles));
-  if (i >= 0) skills[i] = { ...skills[i], value };
-  else skills.push({ id: c.id, ...(c.spec ? { spec: c.spec } : {}), value });
-  return { ...sb, skills };
-}
-
-/** `sb` où le Talent `id` est pris `fois` fois au moins, ajouté s'il manque. */
-function auTalent(sb: Statbloc, id: string, fois: number): Statbloc {
-  const talents = [...(sb.talents ?? [])];
-  const i = talents.findIndex((t) => t.id === id && t.spec === undefined);
-  const times = Math.max(fois, i >= 0 ? talents[i].times ?? 1 : 1);
-  const talent = { id, ...(times > 1 ? { times } : {}) };
-  if (i >= 0) talents[i] = { ...talents[i], ...talent };
-  else talents.push(talent);
-  return { ...sb, talents };
-}
-
-/** `sb` où le Trait `id` sans argument est posé, son Indice augmenté de `plus` s'il en a un chiffré, ou posé à `plus`
- *  s'il manque et que `poser`. */
-function auTrait(sb: Statbloc, id: string, plus: number | undefined, poser: boolean): Statbloc {
-  const traits = [...(sb.traits ?? [])];
-  const i = traits.findIndex((t) => t.id === id && t.arg === undefined);
-  if (i >= 0) {
-    const v = traits[i].value;
-    if (plus !== undefined && typeof v === 'number') traits[i] = { ...traits[i], value: v + plus };
-  } else if (poser) traits.push(plus === undefined ? { id } : { id, value: plus });
-  return { ...sb, traits };
-}
-
-/** Le Maxi du Talent `id` pour le personnage `ent` (`talentMaxById`), `undefined` s'il n'en a pas. */
-function maxiDuTalent(ent: SceneEntity, id: string): number | undefined {
-  const c = ficheEditee(ent, NARRATIF, catalogue());
-  return (c && talentMaxById(c, id, undefined, catalogue())) ?? undefined;
-}
 
 /** Les aides de création, par sorte. */
 export const aidesDeCreation = (): readonly Aide[] => AIDES;
@@ -599,149 +475,9 @@ export const aidesDeCreation = (): readonly Aide[] => AIDES;
  *  MyEdO/game#6005, MyEdO/game#6541 */
 export const ficheDeProfil = (ent: SceneEntity): boolean => !!(ent.statblock || (ent.creature && !ent.carrieres));
 
-/** Les gabarits de créature que `ent` applique (`combat.gabarits`). */
-const gabaritsDe = (ent: SceneEntity): NonNullable<NonNullable<SceneEntity['combat']>['gabarits']> => ent.combat?.gabarits ?? [];
-/** `ent` aux gabarits `gabarits`, retirés s'il n'en reste aucun. */
-export const auxGabarits = (ent: SceneEntity, gabarits: ReturnType<typeof gabaritsDe>): SceneEntity => auCombat(ent, 'gabarits', gabarits.length ? gabarits : undefined);
-/** Le porteur des armes que dotent les gabarits de `ent` : son profil du bestiaire (`porteurDuProfil`). */
-const porteurDe = (ent: SceneEntity) => porteurDuProfil(entreeDe('creatures', ent.creature?.id, catalogue()) ?? {}, catalogue());
-
-/** Le gabarit `id` appliqué par `ent`, chaque choix à sa première option (`choixParDefautDuGabarit`). */
-const gabaritNeuf = (ent: SceneEntity, id: string) => {
-  const choix = choixParDefautDuGabarit(id, porteurDe(ent), catalogue());
-  return { id, ...(Object.keys(choix).length ? { choix } : {}) } as ReturnType<typeof gabaritsDe>[number];
-};
-
-/** Les gabarits de créature offerts à `ent`, groupés par leur livre : ceux qu'il n'applique pas et qu'il prend sans faute
- *  (`refusDesGabarits`) à la suite des siens. TT 03 l.110, l.220, l.276, l.324 ; TT 10 l.97-111 ; MyEdO/game#6005, MyEdO/game#6016 */
-export function gabaritsOfferts(ent: SceneEntity): Choix[] {
-  const appliques = gabaritsDe(ent);
-  return entreesDe('creatureTemplates').flatMap(({ id, label }) => {
-    const def = entreeDe('creatureTemplates', id, catalogue())!;
-    return appliques.some((g) => g.id === id) || refusDesGabarits([...appliques, gabaritNeuf(ent, id)], ent.creature?.id, catalogue()).length
-      ? [] : [{ id, label, ...(def.source ? { group: libelleDe('books', def.source.book) } : {}) }];
-  });
-}
-
-/** `ent` qui applique de plus le gabarit `id`, chaque choix à sa première option (`choixParDefautDuGabarit`). */
-export const avecLeGabarit = (ent: SceneEntity, id: string): SceneEntity => auxGabarits(ent, [...gabaritsDe(ent), gabaritNeuf(ent, id)]);
-/** `ent` sans son `rang`-ième gabarit. */
-export const sansLeGabarit = (ent: SceneEntity, rang: number): SceneEntity => auxGabarits(ent, gabaritsDe(ent).filter((_, i) => i !== rang));
-
-/** Un choix d'un gabarit appliqué : sa clé (`skills:<rang>`, `talents:<rang>`, `options:<id>` ou l'adresse d'une
- *  dotation), son nom, ses valeurs et celle retenue. */
-export interface ChoixDuGabarit { cle: string; libelle: string; valeurs: Choix[]; valeur: string | undefined }
-/** Un gabarit que le personnage applique : son rang, son id, son nom et ses choix. */
-export interface GabaritDuPersonnage { rang: number; id: string; libelle: string; choix: ChoixDuGabarit[] }
-
-/** Le nom de la désignation `d` de la Compétence (`skills`) ou du Talent (`talents`). */
-const libelleDeDesignation = (ds: SorteSpecialisable, d: { id: string; spec?: string }): string =>
-  `${libelleDe(ds, d.id)}${d.spec ? ` (${specialisationsDe(ds, d.id)?.find((c) => c.id === d.spec)?.label ?? d.spec})` : ''}`;
-
-/** Les gabarits que `ent` applique, chacun ses choix ouverts (`choixOuvertsDuGabarit`), ses dotations au choix et ses
- *  options : celles que sa créature prend (`pour`, TT 03 l.537-565 ; MyEdO/game#6016), et celles qu'il a prises. */
-export function gabaritsDuPersonnage(ent: SceneEntity): GabaritDuPersonnage[] {
-  return gabaritsDe(ent).map((g, rang) => {
-    const gabarit = entreeDe('creatureTemplates', g.id, catalogue())!;
-    const avancement = choixOuvertsDuGabarit(g.id, catalogue(), porteurDe(ent).groups).map(({ sorte, rang: r, options }) => {
-      const retenu = g.choix?.[sorte]?.[r];
-      return {
-        cle: `${sorte}:${r}`, libelle: sorte === 'skills' ? 'Compétence' : 'Talent',
-        valeurs: options.map((o) => ({ id: refKey(o.id, o.spec), label: libelleDeDesignation(sorte, o) })), valeur: retenu && refKey(retenu.id, retenu.spec),
-      };
-    });
-    const choisis = (g.choix?.dotations ?? {}) as ChoixDeDotation;
-    const dotations = emplacementsOuverts(gabarit.dotations ?? [], choisis, catalogue()).map((e) => ({
-      cle: e.adresse, libelle: 'Dotation',
-      valeurs: valeursDeLEmplacement(e, porteurDe(ent), catalogue()).map((v) => ({ id: String(v), label: libelleDeLaValeur(e, v, catalogue()) })),
-      valeur: choisis[e.adresse] === undefined ? undefined : String(choisis[e.adresse]),
-    }));
-    const creature = ent.creature?.id;
-    const admises = (gabarit.options ?? []).filter((o) => g.choix?.options?.includes(o.id) || creature === undefined || !o.pour || o.pour.some((x) => x === creature));
-    const options = admises.map((o) => ({
-      cle: `options:${o.id}`, libelle: libelleDeLOption(o, catalogue()),
-      valeurs: [{ id: 'sans', label: 'Sans' }, { id: 'avec', label: 'Avec' }], valeur: g.choix?.options?.includes(o.id) ? 'avec' : 'sans',
-    }));
-    return { rang, id: g.id, libelle: gabarit.label, choix: [...avancement, ...dotations, ...options] };
-  });
-}
-
-/** `ent` où le choix `cle` de son `rang`-ième gabarit (`ChoixDuGabarit`) retient `valeur`. */
-export function auChoixDuGabarit(ent: SceneEntity, rang: number, cle: string, valeur: string): SceneEntity {
-  return auxGabarits(ent, gabaritsDe(ent).map((g, i) => {
-    if (i !== rang) return g;
-    const [sorte, r] = cle.split(':');
-    if (sorte === 'skills' || sorte === 'talents') {
-      const liste = [...(g.choix?.[sorte] ?? [])];
-      const { id, spec } = parseRefKey(valeur);
-      liste[Number(r)] = { id, ...(spec ? { spec } : {}) };
-      return { ...g, choix: { ...g.choix, [sorte]: liste } };
-    }
-    if (sorte === 'options') {
-      const prises = (g.choix?.options ?? []).filter((o) => o !== r);
-      return { ...g, choix: { ...g.choix, options: valeur === 'avec' ? [...prises, r] : prises } };
-    }
-    const e = emplacementsDeDotation(entreeDe('creatureTemplates', g.id, catalogue())!.dotations ?? [], catalogue()).find((x) => x.adresse === cle)!;
-    return { ...g, choix: { ...g.choix, dotations: { ...g.choix?.dotations, [cle]: e.sorte === 'branches' ? Number(valeur) : valeur } } };
-  }));
-}
-
-/** Le statbloc de `ent` : le sien, sinon celui de son profil du bestiaire. */
-export const statblocDe = (ent: SceneEntity): Statbloc => ent.statblock ?? auStatblocDuProfil(ent, ent.creature!.id).statblock!;
-
-/** Les aides choisies pour un statbloc : au plus une de chaque sorte, par son id, le modèle de carrière à son Niveau. */
-export type AidesChoisies = Partial<Record<Aide['sorte'], { id: string; niveau: number }>>;
-
-/** `ent` au statbloc `base` où les aides `choisies` sont appliquées dans l'ordre de l'atelier d'origine (modèle de
- *  carrière, renfort, rôle de bête) : chacune une fois, le modèle au Niveau `niveau` valant 5 avances par Niveau. Ses
- *  possessions du catalogue et ses Traits facultatifs (`combat.optionals`) s'ajoutent à ceux de `ent` ; le modèle
- *  appliqué est rendu pour ce qu'il nomme hors du statbloc. */
-export function appliquerLesAides(ent: SceneEntity, base: Statbloc, choisies: AidesChoisies): { ent: SceneEntity; modele?: Extract<Aide, { sorte: 'modele' }> } {
-  const choisie = <S extends Aide['sorte']>(sorte: S) => AIDES.find((a): a is Extract<Aide, { sorte: S }> => a.sorte === sorte && a.id === choisies[sorte]?.id);
-  const avecTalents = (talents: readonly string[], fois: (id: string) => number) => {
-    for (const id of talents) sb = auTalent(sb, id, fois(id));
-  };
-  let sb = base;
-  let neuf: SceneEntity = { ...sansCorps(ent), ...(ent.creature ? { creature: ent.creature } : {}), statblock: sb, label: ent.label ?? base.label };
-  const modele = choisie('modele');
-  if (modele) {
-    const niveau = choisies.modele!.niveau;
-    const avances = 5 * niveau;
-    sb = auProfilGardantLesAvances(sb, augmente(sb.char, tableTotale(modele.caracteristiques, () => avances)));
-    for (const c of modele.competences) sb = aLaCompetence(sb, c, (a) => Math.max(a ?? 0, avances));
-    const ici = auStatbloc(neuf, sb);
-    avecTalents(modele.talents, (id) => Math.max(1, Math.min(niveau, maxiDuTalent(ici, id) ?? niveau)));
-    const deja = new Set((ent.combat?.optionals ?? []).flatMap((o) => ('id' in o ? [o.id] : [])));
-    const optionals = [...(ent.combat?.optionals ?? []), ...modele.traitsFacultatifs.filter((id) => !deja.has(id)).map((id) => ({ id }))];
-    neuf = auCombat({ ...neuf, inventaire: { ...ent.inventaire, ...portees(modele.possessions) } }, 'optionals', optionals.length ? optionals : undefined);
-  }
-  const renfort = choisie('renfort');
-  if (renfort) {
-    sb = auProfilGardantLesAvances(sb, augmente(sb.char, renfort.profil));
-    if (renfort.arme) sb = auTrait(sb, 'arme', renfort.arme, false);
-    if (renfort.armure) sb = auTrait(sb, 'armure', renfort.armure, true);
-    for (const id of renfort.traits ?? []) sb = auTrait(sb, id, undefined, true);
-    avecTalents(renfort.talents ?? [], () => 1);
-  }
-  const role = choisie('role');
-  if (role) {
-    sb = aLaCompetence(sb, role.competence, (a) => (a ?? 0) + 20);
-    avecTalents([role.talent], (id) => maxiDuTalent(auStatbloc(neuf, sb), id) ?? 1);
-  }
-  return { ent: auStatbloc(neuf, sb), ...(modele ? { modele } : {}) };
-}
-
-/** `sb` où l'auteur ajoute l'entrée `id` à sa liste `sorte` : une Compétence à 0 avance, un Trait, ou un Talent, dont
- *  le rang augmente s'il le tient (LDB 10 l.9, MyEdO/game#5815). */
-export function ajouterAuStatbloc(sb: Statbloc, sorte: 'skills' | 'talents' | 'traits', id: string): Statbloc {
-  if (sorte === 'skills') return aLaCompetence(sb, { id }, (a) => a ?? 0);
-  if (sorte === 'talents') return auTalent(sb, id, (sb.talents?.find((t) => t.id === id && t.spec === undefined)?.times ?? 0) + 1);
-  return { ...sb, traits: [...(sb.traits ?? []), { id }] };
-}
-
 /** `ent` à l'identifiant `ent.id` marqué de la graine `graine` : ce sur quoi le noyau tire un nom et une apparence neufs
  *  (`nomDEntite`, `ficheEditee`). MyEdO/game#5815 */
-const aLaGraine = (ent: SceneEntity, graine: number): SceneEntity => ({ ...ent, id: `${ent.id}~${graine}`, individu: undefined });
+export const aLaGraine = (ent: SceneEntity, graine: number): SceneEntity => ({ ...ent, id: `${ent.id}~${graine}`, individu: undefined });
 
 /** Le nom que le noyau tire à `ent` sur la graine `graine` (`nomDEntite`), son nom d'auteur retiré : celui d'un individu
  *  de son espèce et de son sexe, sinon celui de sa fiche. MyEdO/game#5815 */
@@ -954,7 +690,7 @@ export const sansLaCompetence = (ent: SceneEntity, ref: { id: string; spec?: str
 const memeRef = (x: { id: string; spec?: string }, ref: { id: string; spec?: string }) => x.id === ref.id && x.spec === ref.spec;
 
 const TYPE_DE_LA_SORTE = { skills: 'skill', talents: 'talent', traits: 'trait' } as const;
-type SorteSpecialisable = keyof typeof TYPE_DE_LA_SORTE;
+export type SorteSpecialisable = keyof typeof TYPE_DE_LA_SORTE;
 /** L'entrée `id` de `sorte` prend-elle une spécialisation hors de sa liste ? LDB 09 l.40 */
 export const specialisationLibre = (sorte: SorteSpecialisable, id: string): boolean => entreeOuverte(TYPE_DE_LA_SORTE[sorte], id, catalogue());
 
@@ -986,13 +722,13 @@ export function aLaSpecialisation(ent: SceneEntity, sorte: 'skills' | 'talents',
 export interface TalentDuPersonnage { id: string; spec?: string; prediction?: string; libelle: string; rang: number; max: number | null; rangEditable: boolean; deLAuteur: boolean }
 
 /** Un Talent écrit : sa désignation, son rang, la mort qu'il prédit. */
-interface TalentEcrit { id: string; spec?: string; times?: number; prediction?: string }
+export interface TalentEcrit { id: string; spec?: string; times?: number; prediction?: string }
 
 /** Les Talents que `ent`, hors statbloc, écrit lui-même : ceux de sa fiche de héros, ou ses Talents d'auteur
  *  (`combat.talents`). */
-const talentsEcrits = (ent: SceneEntity): readonly TalentEcrit[] => (ent.heros ? ent.heros.talents : ent.combat?.talents ?? []);
+export const talentsEcrits = (ent: SceneEntity): readonly TalentEcrit[] => (ent.heros ? ent.heros.talents : ent.combat?.talents ?? []);
 /** `ent` aux Talents écrits `liste` (`talentsEcrits`), chacun pris une fois sans `times`. */
-function auxTalentsEcrits(ent: SceneEntity, liste: readonly TalentEcrit[]): SceneEntity {
+export function auxTalentsEcrits(ent: SceneEntity, liste: readonly TalentEcrit[]): SceneEntity {
   const propres = liste.map(({ times, ...t }) => (times && times > 1 ? { ...t, times } : t));
   return ent.heros ? { ...ent, heros: { ...ent.heros, talents: propres } } : auCombat(ent, 'talents', propres.length ? propres : undefined);
 }
@@ -1106,290 +842,6 @@ export function auxTalentsDeCarriere(ent: SceneEntity, sorte: TalentsDeCarriere)
   return { ...reste, talentsDeCarriere: choisis };
 }
 
-/** Un Trait que l'auteur pose sur un profil du bestiaire (`combat.optionals`, LDB 76 l.45) : sa place dans la liste, son
- *  id et son nom, sa Précision et son Indice, s'il les a, et s'il en prend un. MyEdO/game#5815 */
-export interface TraitDAuteur { rang: number; id: string; libelle: string; arg?: string; value?: string; aIndice: boolean }
-
-/** Le libellé d'un Trait posé `t` : son nom, sa Précision, son Indice. */
-const libelleDuTrait = (t: { id: string; arg?: string; value?: unknown }): string =>
-  `${libelleDeDesignation('traits', { id: t.id, spec: t.arg })}${t.value !== undefined ? ` ${String(t.value)}` : ''}`;
-
-/** Les Traits que l'auteur pose sur `ent` (`combat.optionals`), hors notes du Bestiaire. MyEdO/game#5815 */
-export const traitsDAuteur = (ent: SceneEntity): TraitDAuteur[] => (ent.combat?.optionals ?? []).flatMap((o, rang) =>
-  ('note' in o ? [] : [{ rang, id: o.id, libelle: libelleDe('traits', o.id), ...(o.arg ? { arg: o.arg } : {}), ...(o.value !== undefined ? { value: String(o.value) } : {}), aIndice: o.value !== undefined || !!entreeDe('traits', o.id, catalogue())?.indice }]));
-
-/** `ent` aux options `optionals` (`combat.optionals`), retirées vides. */
-const auxOptions = (ent: SceneEntity, optionals: NonNullable<NonNullable<SceneEntity['combat']>['optionals']>): SceneEntity =>
-  auCombat(ent, 'optionals', optionals.length ? optionals : undefined);
-
-/** `ent` où le Trait d'auteur de rang `rang` a `valeur` pour Précision (`arg`) ou Indice (`value`, chiffré s'il l'est),
- *  le champ retiré vide. MyEdO/game#5815 */
-export function auTraitDAuteur(ent: SceneEntity, rang: number, champ: 'arg' | 'value', valeur: string): SceneEntity {
-  const optionals = [...(ent.combat?.optionals ?? [])];
-  const { [champ]: _v, ...reste } = optionals[rang] as Record<string, unknown>;
-  const v = valeur.trim();
-  optionals[rang] = (v === '' ? reste : { ...reste, [champ]: champ === 'value' && /^-?\d+$/.test(v) ? Number(v) : v }) as (typeof optionals)[number];
-  return auxOptions(ent, optionals);
-}
-
-/** `ent` sans l'option de rang `rang`. MyEdO/game#5815 */
-export const sansLOption = (ent: SceneEntity, rang: number): SceneEntity => auxOptions(ent, (ent.combat?.optionals ?? []).filter((_, i) => i !== rang));
-
-/** `ent` qui porte de plus le Trait posé `pose`. MyEdO/game#5815 */
-export const avecLeTrait = (ent: SceneEntity, pose: TraitPose): SceneEntity => auxOptions(ent, [...(ent.combat?.optionals ?? []), pose]);
-
-/** Les Traits à proposer à `ent` en puces (LDB 76 l.11, l.35) : ceux dont son profil laisse le choix (`choixDeLArg`), à
- *  poser sans Précision, que l'auteur saisit ; ses Traits facultatifs, que son profil du bestiaire
- *  imprime, hors ceux que sa fiche porte à l'identique (`facultatifsOfferts`). MyEdO/game#5815 ; MyEdO/game#6006 */
-export function traitsAProposer(ent: SceneEntity): { aPreciser: Choix[]; facultatifs: { pose: TraitPose; libelle: string }[] } {
-  const c = ficheEditee(ent, NARRATIF, catalogue());
-  const facultatifs = facultatifsOfferts(entreeDe('creatures', ent.creature?.id, catalogue())?.optionals ?? [], c?.traits ?? []).map((pose) => ({ pose, libelle: libelleDuTrait(pose) }));
-  const poses = (id: string) => traitsDAuteur(ent).filter((t) => t.id === id).length;
-  const aPreciser = (c?.traits ?? []).filter((t) => poses(t.id) < choixDeLArg(t.arg)).map((t) => ({ id: t.id, label: libelleDuTrait(t) }));
-  return { aPreciser, facultatifs };
-}
-
-/** `ent` où chaque Trait que son profil laisse au choix prend autant de précisions qu'il en laisse, de celles que son registre connaît,
- *  toutes différentes, tirées sur la graine `graine`. */
-export function auxTraitsPrecises(ent: SceneEntity, graine: number): SceneEntity {
-  const rng = makeRNG(graine);
-  const restantes = (e: SceneEntity) => traitsAProposer(e).aPreciser.flatMap(({ id }) => {
-    const prises = (e.combat?.optionals ?? []).flatMap((o) => ('id' in o && o.id === id ? [o.arg] : []));
-    const libres = (specialisationsDe('traits', id) ?? []).filter((s) => !prises.includes(s.id));
-    return libres.length ? [{ id, libres }] : [];
-  });
-  let precise = ent;
-  for (let [a] = restantes(precise); a; [a] = restantes(precise)) precise = avecLeTrait(precise, { id: a.id, arg: a.libres[rng.int(0, a.libres.length - 1)].id });
-  return precise;
-}
-
-/** L'objet d'auteur `id` de `ent` changé par `changer` (`InventaireDAuteur`), retiré s'il rend `undefined`. */
-function aLObjet(ent: SceneEntity, id: string, changer: (v: ObjetDAuteur | undefined) => ObjetDAuteur | undefined): SceneEntity {
-  const { [id]: v, ...autres } = ent.inventaire ?? {};
-  const neuf = changer(v);
-  const inventaire = neuf === undefined ? autres : { ...autres, [id]: neuf };
-  const { inventaire: _i, ...reste } = ent;
-  return Object.keys(inventaire).length ? { ...reste, inventaire } : reste;
-}
-/** L'objet d'auteur `v` à `nombre` exemplaires (unités d'une munition), son port et sa somme gardés. */
-function auNombre(v: ObjetDAuteur | undefined, nombre: number): ObjetDAuteur {
-  const objet = typeof v === 'object' ? v : { ...(v ? { porte: true as const } : {}) };
-  return { ...objet, count: nombre };
-}
-
-/** Une possession du PNJ telle que sa fiche la compte (`ficheDuCombattant`) : l'objet du catalogue (`id`) ou le texte
- *  hors catalogue (`texte`), son nom, son nombre, si l'auteur l'écrit (`inventaire`, `objetsLibres`). MyEdO/game#5816 */
-export interface PossessionDuPersonnage { id?: string; texte?: string; libelle: string; nombre: number; deLAuteur: boolean }
-
-/** Les possessions de la fiche de `ent`, l'objet de la Bourse à part (`bourseDuPersonnage`), chacune une fois avec son
- *  nombre ; `[]` s'il est refusé. MyEdO/game#5816 */
-export function possessionsDuPersonnage(ent: SceneEntity): PossessionDuPersonnage[] {
-  const c = ficheEditee(ent, NARRATIF, catalogue());
-  if (!c) return [];
-  const toutes = new Map<string, PossessionDuPersonnage>();
-  for (const p of ficheDuCombattant(c, () => undefined, catalogue()).possessions) {
-    if (p.argent) continue;
-    const id = p.renvoi?.categorie === 'trappings' ? p.renvoi.id : undefined;
-    const cle = id ? `id:${id}` : `texte:${p.libelle}`;
-    const deja = toutes.get(cle);
-    if (deja) deja.nombre += p.nombre;
-    else toutes.set(cle, { ...(id ? { id } : { texte: p.libelle }), libelle: p.libelle, nombre: p.nombre, deLAuteur: id ? id in (ent.inventaire ?? {}) : (ent.objetsLibres ?? []).some((l) => l.texte === p.libelle) });
-  }
-  return [...toutes.values()];
-}
-
-/** `ent` aux objets hors catalogue `libres`, retirés vides. */
-function auxObjetsLibres(ent: SceneEntity, libres: NonNullable<SceneEntity['objetsLibres']>): SceneEntity {
-  const { objetsLibres: _l, ...reste } = ent;
-  return libres.length ? { ...reste, objetsLibres: libres } : reste;
-}
-/** L'objet hors catalogue `texte` à `n` exemplaires. */
-const libre = (texte: string, n: number) => ({ texte, ...(n > 1 ? { count: { fixed: n } } : {}) });
-
-/** `ent` qui tient la possession `p` à `n` exemplaires (unités d'une munition), au moins un : l'objet d'auteur du
- *  catalogue qui redéfinit celui que sa fiche tient, ou l'objet hors catalogue. MyEdO/game#5816 */
-export function aLaQuantite(ent: SceneEntity, p: Pick<PossessionDuPersonnage, 'id' | 'texte'>, n: number): SceneEntity {
-  const k = Math.max(1, Math.trunc(n) || 1);
-  if (p.id) return aLObjet(ent, p.id, (v) => auNombre(v, k));
-  return auxObjetsLibres(ent, (ent.objetsLibres ?? []).map((l) => (l.texte === p.texte ? libre(l.texte, k) : l)));
-}
-
-/** `ent` qui tient de plus la possession `p` : un exemplaire de plus de celle que sa fiche tient déjà, sinon l'objet
- *  d'auteur du catalogue, porté, ou l'objet hors catalogue. MyEdO/game#5816 */
-export function avecLaPossession(ent: SceneEntity, p: Pick<PossessionDuPersonnage, 'id' | 'texte'>): SceneEntity {
-  const tenue = possessionsDuPersonnage(ent).find((x) => (p.id ? x.id === p.id : x.texte === p.texte));
-  if (tenue) return aLaQuantite(ent, p, tenue.nombre + 1);
-  if (p.id) return aLObjet(ent, p.id, () => true);
-  return auxObjetsLibres(ent, [...(ent.objetsLibres ?? []), libre(p.texte!, 1)]);
-}
-
-/** `ent` sans la possession `p` : ce que son auteur en écrit, et l'objet que sa fiche tient sans lui, à zéro exemplaire.
- *  MyEdO/game#5816, #7800 */
-export function sansLaPossession(ent: SceneEntity, { id, texte }: Pick<PossessionDuPersonnage, 'id' | 'texte'>): SceneEntity {
-  if (!id) return auxObjetsLibres(ent, (ent.objetsLibres ?? []).filter((l) => l.texte !== texte));
-  const sans = aLObjet(ent, id, () => undefined);
-  return possessionsDuPersonnage(sans).some((x) => x.id === id) ? aLObjet(sans, id, () => ({ count: 0 })) : sans;
-}
-
-/** La bourse de `ent` : la somme que son auteur y écrit (`inventaire`, objet `BOURSE_TRAPPING_ID`), et celle de sa
- *  fiche (`bourseOf`). MyEdO/game#5816 */
-export function bourseDuPersonnage(ent: SceneEntity): { ecrite?: Money; fiche: Money } {
-  const v = ent.inventaire?.[BOURSE_TRAPPING_ID];
-  const r = ficheDuPersonnage(ent);
-  return { ...(typeof v === 'object' && v.money ? { ecrite: v.money } : {}), fiche: 'fiche' in r ? r.fiche.bourse : { gold: 0, silver: 0, brass: 0 } };
-}
-
-/** `ent` dont la Bourse tient `somme` (`ItemInstance.money`), ou la somme que sa fiche tire si elle est absente.
- *  MyEdO/game#5816 */
-export const aLaBourse = (ent: SceneEntity, somme: Money | undefined): SceneEntity => aLObjet(ent, BOURSE_TRAPPING_ID, (v) => {
-  const { money: _m, ...objet } = typeof v === 'object' ? v : { ...(v ? { porte: true as const } : {}) };
-  const neuf = somme ? { ...objet, money: somme } : objet;
-  return Object.keys(neuf).length ? neuf : typeof v === 'object' ? undefined : v;
-});
-
-/** Pourquoi la bourse de `ent` ne se tire pas, `undefined` si elle se tire : sans carrière, pas de Statut (EDO 79 l.38).
- *  MyEdO/game#5816 */
-export const refusDeTirerLaBourse = (ent: SceneEntity): string | undefined =>
-  (Object.keys(parcoursDuPersonnage(ent)).length ? undefined : 'Sans carrière, pas de Statut : saisissez la somme à la main.');
-
-/** La somme que le noyau tire à la bourse de `ent` sur la graine `graine` : celle de la fiche d'un `ent` d'identifiant
- *  marqué de la graine, sans somme d'auteur (`argentDuPnj`, EDO 79 l.38). MyEdO/game#5816 */
-export function bourseTiree(ent: SceneEntity, graine: number): Money {
-  const r = ficheDuPersonnage(aLaBourse(aLaGraine(ent, graine), undefined));
-  return 'fiche' in r ? r.fiche.bourse : { gold: 0, silver: 0, brass: 0 };
-}
-
-/** Le Talent de lanceur du catalogue de la famille d'incantation `kind` (`combat.castingKind`). */
-const talentDeLanceur = (kind: string): string | undefined => entreesDe('talents').find((t) => entreeDe('talents', t.id, catalogue())?.combat?.castingKind === kind)?.id;
-/** Les Talents de lanceur que règlent le Domaine (Magie des Arcanes) et le Dieu (Béni, Invocation). */
-const TALENTS_DU_DOMAINE = ['arcane'] as const;
-const TALENTS_DU_DIEU = ['beni', 'invocation'] as const;
-const talentsDeLanceur = (kinds: readonly string[]): string[] => kinds.flatMap((k) => talentDeLanceur(k) ?? []);
-
-/** Les Domaines des Arcanes, et les Dieux : les spécialisations connues de Magie des Arcanes et de Béni. MyEdO/game#5816 */
-export const domainesDesArcanes = (): Choix[] => talentsDeLanceur(TALENTS_DU_DOMAINE).flatMap((id) => specialisationsDe('talents', id) ?? []);
-export const dieux = (): Choix[] => talentsDeLanceur(TALENTS_DU_DIEU).slice(0, 1).flatMap((id) => specialisationsDe('talents', id) ?? []);
-
-/** Les Talents que l'auteur écrit à `ent` (ceux de son statbloc, de sa fiche de héros ou ses Talents d'auteur), et
- *  l'écriture de leur liste. */
-function talentsModifiables(ent: SceneEntity): { liste: readonly TalentEcrit[]; ecrire: (l: readonly TalentEcrit[]) => SceneEntity } {
-  const sb = ent.statblock;
-  if (sb) return { liste: sb.talents ?? [], ecrire: (l) => { const { talents: _t, ...autres } = sb; return auStatbloc(ent, l.length ? { ...autres, talents: [...l] } : autres); } };
-  return { liste: talentsEcrits(ent), ecrire: (l) => auxTalentsEcrits(ent, l) };
-}
-
-/** La spécialisation des Talents de lanceur `ids` que tient la fiche de `ent`, `''` sans elle. */
-function specDesTalents(ent: SceneEntity, ids: readonly string[]): string {
-  const c = ficheEditee(ent, NARRATIF, catalogue());
-  return c?.talents.find((t) => ids.includes(t.talentId) && t.spec)?.spec ?? '';
-}
-/** Le Domaine et le Dieu que tient la fiche de `ent`, `''` sans eux. MyEdO/game#5816 */
-export const domaineDuPersonnage = (ent: SceneEntity): string => specDesTalents(ent, talentsDeLanceur(TALENTS_DU_DOMAINE));
-export const dieuDuPersonnage = (ent: SceneEntity): string => specDesTalents(ent, talentsDeLanceur(TALENTS_DU_DIEU));
-
-/** `ent`, PNJ de carrière, dont chaque Talent `ids` que lui donne son parcours est choisi à la spécialisation `spec`, à
- *  la carrière dont un Niveau atteint l'offre ainsi (`talentsDuParcours`), à la place du choix ou du tirage de ce Talent ;
- *  rendu au tirage si `spec` est vide. MyEdO/game#5817 */
-function aLaSpecDuParcours(ent: SceneEntity, ids: readonly string[], spec: string): SceneEntity {
-  const c = ent.heros || ent.statblock || !ent.carrieres ? undefined : ficheEditee(ent, NARRATIF, catalogue());
-  if (!c) return ent;
-  const ecrits = talentsEcrits(ent);
-  const { niveaux } = talentsDuParcours({ carrieres: parcoursDuPersonnage(ent), talentsDeCarriere: ent.talentsDeCarriere }, catalogue());
-  const choisis = Object.fromEntries(Object.entries(ent.talentsDeCarriere ?? {}).map(([k, refs]) => [k, refs.filter((r) => !ids.includes(r.id))]));
-  for (const id of new Set(c.talents.map((t) => t.talentId).filter((t) => ids.includes(t) && !ecrits.some((e) => e.id === t)))) {
-    const carriere = spec && Object.entries(niveaux).find(([, ns]) => ns.some((n) => n.offerts.includes(refKey(id, spec))))?.[0];
-    if (carriere) choisis[carriere] = [...(choisis[carriere] ?? []), { id, spec }];
-  }
-  const { talentsDeCarriere: _t, ...reste } = ent;
-  return Object.values(choisis).some((l) => l.length) ? { ...reste, talentsDeCarriere: Object.fromEntries(Object.entries(choisis).filter(([, l]) => l.length)) } : reste;
-}
-
-/** `ent` dont les Talents `ids` prennent la spécialisation `spec` : ceux de son parcours (`aLaSpecDuParcours`), ceux
- *  qu'écrit l'auteur, et ceux de son profil imprimés sans elle, que le Talent d'auteur précise ; le premier ajouté si sa
- *  fiche n'en tient aucun ; ceux de l'auteur retirés si `spec` est vide. */
-function auxTalentsDeLanceur(ent: SceneEntity, ids: readonly string[], spec: string): SceneEntity {
-  const parcouru = aLaSpecDuParcours(ent, ids, spec);
-  const { liste, ecrire } = talentsModifiables(parcouru);
-  const autres = liste.filter((t) => !ids.includes(t.id));
-  if (!spec) return ecrire(autres);
-  const tenus = liste.filter((t) => ids.includes(t.id)).map(({ spec: _s, ...t }) => ({ ...t, spec }));
-  const imprimes = parcouru.heros || parcouru.statblock ? [] : (entreeDe('creatures', parcouru.creature?.id, catalogue())?.talents ?? []).filter((t) => ids.includes(t.id) && t.spec === undefined && !tenus.some((x) => x.id === t.id)).map(({ choix: _c, ...t }) => ({ ...t, spec }));
-  const parLeParcours = ficheEditee(parcouru, NARRATIF, catalogue())?.talents.some((t) => ids.includes(t.talentId) && t.spec === spec && !tenus.some((x) => x.id === t.talentId) && !imprimes.some((x) => x.id === t.talentId));
-  return ecrire([...autres, ...tenus, ...imprimes, ...(tenus.length || imprimes.length || parLeParcours ? [] : [{ id: ids[0], spec }])]);
-}
-
-/** Les sorts que l'auteur écrit à `ent` : ceux de sa fiche de héros, de son statbloc, ou ses sorts choisis
- *  (`combat.spells`) ; `undefined` si son profil du bestiaire imprime les siens. MyEdO/game#5816 */
-export function sortsEcrits(ent: SceneEntity): readonly string[] | undefined {
-  if (ent.heros) return ent.heros.spells;
-  if (ent.statblock) return ent.statblock.spells ?? [];
-  return entreeDe('creatures', ent.creature?.id, catalogue())?.spells?.length ? undefined : ent.combat?.spells ?? [];
-}
-/** `ent` aux sorts écrits `sorts` (`sortsEcrits`). */
-function auxSortsEcrits(ent: SceneEntity, sorts: readonly string[]): SceneEntity {
-  if (ent.heros) return { ...ent, heros: { ...ent.heros, spells: [...sorts] as typeof ent.heros.spells } };
-  const sb = ent.statblock;
-  if (sb) {
-    const { spells: _s, ...autres } = sb;
-    return auStatbloc(ent, sorts.length ? { ...autres, spells: [...sorts] } : autres);
-  }
-  return auxSorts(ent, sorts);
-}
-/** `ent` qui écrit de plus les sorts `ids`, ou sans le sort `id`. MyEdO/game#5816 */
-export const avecLesSorts = (ent: SceneEntity, ids: readonly string[]): SceneEntity => {
-  const tenus = sortsEcrits(ent) ?? [];
-  return auxSortsEcrits(ent, [...tenus, ...ids.filter((id) => !tenus.includes(id))]);
-};
-export const sansLeSort = (ent: SceneEntity, id: string): SceneEntity => auxSortsEcrits(ent, (sortsEcrits(ent) ?? []).filter((x) => x !== id));
-
-/** `ent` sans ses sorts choisis qu'aucune liste de sorts de sa fiche n'admet plus (`listesDeSorts`), hors statbloc et
- *  fiche de héros, qui impriment les leurs. */
-function sansLesSortsHorsListes(ent: SceneEntity): SceneEntity {
-  const c = ficheEditee(ent, NARRATIF, catalogue());
-  const choisis = ent.combat?.spells;
-  if (!c || !choisis || ent.heros || ent.statblock) return ent;
-  const listes = listesDeSorts(c, catalogue(), quotasDesGabarits(ent.combat?.gabarits, catalogue()));
-  return auxSorts(ent, choisis.filter((id) => { const sp = entreeDe('spells', id, catalogue()); return sp && listes.some((l) => l.admet(sp)); }));
-}
-
-/** `ent` au Domaine des Arcanes `domaine` (Magie des Arcanes, LDB 10 l.679), retiré s'il est vide. MyEdO/game#5816 */
-export const auDomaine = (ent: SceneEntity, domaine: string): SceneEntity => sansLesSortsHorsListes(auxTalentsDeLanceur(ent, talentsDeLanceur(TALENTS_DU_DOMAINE), domaine));
-/** `ent` au Dieu `dieu` (Béni, Invocation), Béni ajouté s'il ne tient ni l'un ni l'autre, ses sorts choisis qu'aucune
- *  liste n'admet plus retirés ; ses Bénédictions sont celles que la fiche donne à Béni (LDB 10, Béni). MyEdO/game#5816 */
-export const auDieu = (ent: SceneEntity, dieu: string): SceneEntity => sansLesSortsHorsListes(auxTalentsDeLanceur(ent, talentsDeLanceur(TALENTS_DU_DIEU), dieu));
-
-/** Une liste de sorts que la fiche de `ent` ouvre (`listesDeSorts`) : son nom, le nombre qu'elle donne d'office, ses
- *  sorts que la fiche connaît, et la réserve des autres qu'elle admet. MyEdO/game#5816 */
-export interface ListeDeSortsDuPersonnage { cle: string; libelle: string; quota?: number; connus: string[]; reserve: string[] }
-
-/** Les listes de sorts de `ent`, et ses sorts connus d'aucune liste (`autres`) ; aucune s'il est refusé. MyEdO/game#5816 */
-export function sortsDuPersonnage(ent: SceneEntity): { listes: ListeDeSortsDuPersonnage[]; autres: string[] } {
-  const c = ficheEditee(ent, NARRATIF, catalogue());
-  if (!c) return { listes: [], autres: [] };
-  const connus = c.spells ?? [];
-  const places = new Set<string>();
-  const listes = listesDeSorts(c, catalogue(), quotasDesGabarits(ent.combat?.gabarits, catalogue())).map((l) => {
-    const admis = entreesDe('spells').filter((s) => l.admet(entreeDe('spells', s.id, catalogue())!)).map((s) => s.id);
-    const ici = connus.filter((id) => admis.includes(id) && !places.has(id));
-    for (const id of ici) places.add(id);
-    return { cle: l.cle, libelle: l.libelle, ...(l.quota === undefined ? {} : { quota: l.quota }), connus: ici, reserve: admis.filter((id) => !connus.includes(id)) };
-  });
-  return { listes, autres: connus.filter((id) => !places.has(id)) };
-}
-
-/** Les choix de magie que `ent` n'a pas faits : le Dieu de Béni ou d'Invocation, le Domaine de Magie des Arcanes, le type
- *  de magie d'un Trait Lanceur de Sorts, les sorts d'une liste qui n'en donne aucun. MyEdO/game#5816 */
-export function aFaireEnMagie(ent: SceneEntity): string[] {
-  const c = ficheEditee(ent, NARRATIF, catalogue());
-  if (!c) return [];
-  const sans = (ids: readonly string[]) => c.talents.some((t) => ids.includes(t.talentId) && !t.spec);
-  return [
-    ...(sans(talentsDeLanceur(TALENTS_DU_DIEU)) ? ['choisissez le Dieu de Béni ou d’Invocation'] : []),
-    ...(sans(talentsDeLanceur(TALENTS_DU_DOMAINE)) ? ['choisissez le Domaine de Magie des Arcanes'] : []),
-    ...((c.traits ?? []).some((t) => entreeDe('traits', t.id, catalogue())?.capabilities?.spellcaster && !t.arg) ? ['précisez le type de magie du Trait Lanceur de Sorts'] : []),
-    ...sortsDuPersonnage(ent).listes.filter((l) => l.quota === undefined && !l.connus.length && l.reserve.length).map((l) => `choisissez ses sorts de ${l.libelle}, aucun n’est donné d’office`),
-  ];
-}
 export { pionsDuPlacement } from '../../src/hote/editeur/placement';
 export { texteDeLEtat } from '../../src/hote/journal';
 

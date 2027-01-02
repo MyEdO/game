@@ -69,7 +69,7 @@
  *           cheval, cochon, mouton, ours, rat — la bête du bestiaire vs celle qui se tient dans une rue ou un enclos, sans fiche.
  *       • créature↔sort : rebouteux — le PNJ rebouteux vs le Sort *Bonesetter* de la Magie naturelle (RM 48 l.23) ;
  *           ombre-errante — l'ombre qu'anime le Sort homonyme (VDM 51 l.209) ; oeil-invisible — l'œil que pose le Sort homonyme (HEPG 42 l.171).
- *       • sort↔qualité : voile-de-contagion — le Sort de la Peste (LRCC 23 l.389) vs ce qu'il laisse sur les vêtements (LRCC 23 l.399).
+ *       • sort↔qualité : voile-de-contagion — le Sort de la Peste (LRCC 23 l.387) vs ce qu'il laisse sur les vêtements (LRCC 23 l.397).
  *       • sort↔trapping : malveillance — le Sort *Badwill* (RM 48 l.9) vs l'arme nommée du ZI (folio 109).
  *       • caractéristique↔trait : corruption — le compteur de Points de Corruption (LDB 19 l.7 folio
  *           182) vs le Trait de créature « Corruption (Degré) » (LDB 85 l.85 folio 338).

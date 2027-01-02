@@ -1,5 +1,5 @@
 /** CE QUE DÉCLENCHE UN ÉTAT GAGNÉ, physique ou psychologique : ses effets déclenchés et ce qu'il interrompt. */
-import type { FaitsDeLaPose } from '../../engine/conditions';
+import type { FaitsDeLaPose } from '../../engine/pionsDEtat';
 import { effectiveChar } from '../../engine/characteristics';
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';

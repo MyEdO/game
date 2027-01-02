@@ -1,3 +1,6 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { lierLesTirages, tiragesDuFlow } from '../engine/tiragesDeFlow';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { auxDes, maladieAuxDes, tickDisease } from '../engine/maladie.testkit';
 /**
  * TOUS les nœuds Flow `kind:'test'` de la base app-owned (`src/data/*.json`), scannés sur la DONNÉE
@@ -28,17 +31,19 @@ import type { Combatant, EffectSource, EffectSourceKind } from '../engine/types'
 import { dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { isFlowNode, type FlowTest } from '../engine/flowCore';
-import { lierLesTirages, tiragesDuFlow } from '../engine/tiragesDeFlow';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
+import { avecLaPosition } from './compagnies';
+import type { WorldMap } from './worldMap';
 import type { CascadeStep } from './pendings/cascade';
 import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
-import { sceneLieu } from './restFlow';
-import { emptyScene, type Scene } from './monde/scene';
-import { findDiseaseById, findSymptomById, maladies } from '../data';
-import type { ActivityDef } from '../engine/activities';
+import { sceneLieu } from './lieuDuRepos';
+import { type Scene } from './monde/scene';
+import { maladies } from '../data';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import { flowDeLActivite, type ChoixDuFlow } from './verdictsDInterlude/cibles';
+import { emptyScene } from './monde/sceneNeuve';
 
 const DATA = join(fileURLToPath(new URL('..', import.meta.url)), 'data');
 
@@ -154,11 +159,22 @@ function lieuDuDecor(): Scene {
   return s;
 }
 
-/** Décor HORS COMBAT des bancs de Test SUBI : aucune bataille, aucun intermède, le lieu de repos (`lieuDuDecor`), journal et files vides,
- *  aucun repos ouvert, entretien à jour — la nuit suivante en traite exactement UN jour. */
-export function decorHorsCombat(): Partial<Jeu> {
+/** Le lieu de `CARTE_DU_DECOR` où se tient le groupe. */
+const CAMPEMENT = lieuDeTest('campement');
+
+/** La carte du décor : `CAMPEMENT`, dans une région au Savoir déclaré (un Test au Savoir du lieu, `duLieu`, y a sa voie). */
+const CARTE_DU_DECOR = {
+  id: 'carte-du-decor', label: 'Carte du décor', routes: [],
+  regions: [{ id: 'region-du-decor', label: 'Région du décor', savoir: 'reikland', plan: { pos: { x: 0, y: 0 } } }],
+  places: [{ id: CAMPEMENT, label: 'Campement', pos: { x: 0, y: 0 }, scene: { id: 'decor-hors-combat' }, region: { id: 'region-du-decor' } }],
+} as unknown as WorldMap;
+
+/** Décor HORS COMBAT des bancs de Test SUBI, posé sur l'état `s` : aucune bataille, aucun intermède, le lieu de repos (`lieuDuDecor`) sur sa
+ *  carte, journal et files vides, aucun repos ouvert, entretien à jour — la nuit suivante en traite exactement UN jour. */
+export function decorHorsCombat(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): Partial<Jeu> {
   const gameTime = 480;
   return {
+    worldMap: CARTE_DU_DECOR, ...avecLaPosition(s, { lieu: CAMPEMENT }),
     battle: null, interlude: null, scene: lieuDuDecor(), flags: {}, journal: [], pendingFateSave: null, fateSaveQueue: [], pendingCascade: null, pendingRest: null, pendingLogQueue: [], scheduledEffects: [],
     gameTime, lastUpkeepDay: dayIndex(gameTime), party: groupeDeQuatre(), possessions: [], detenus: [],
   };
@@ -169,14 +185,14 @@ export function decorHorsCombat(): Partial<Jeu> {
  *  pour tout autre nœud. Un symptôme qu'aucune maladie ne porte LÈVE (nœud injouable, nommé). */
 export function porteDeMaladie(n: Noeud): { maladie: string; symptom: string; jours: number } | undefined {
   if (n.fichier === 'maladies.json' && n.chemin === '.dailyTest.test') {
-    const quotidien = findDiseaseById(n.entryId)?.dailyTest;
+    const quotidien = entreeDe('maladies', n.entryId, catalogueDuProcessus())?.dailyTest;
     if (!quotidien) throw new Error(`maladie « ${n.entryId} » : aucun Test quotidien (\`dailyTest\`) dans maladies.json`);
     return { maladie: n.entryId, symptom: quotidien.symptom, jours: 0 };
   }
   if (n.fichier === 'symptoms.json' && n.chemin === '.onTick.test') {
     const porteuse = maladies.find((m) => m.symptoms.some((x) => x.symptom === n.entryId));
     if (!porteuse) throw new Error(`symptôme « ${n.entryId} » : aucune maladie de maladies.json ne le porte`);
-    const cycle = findSymptomById(n.entryId)?.onTick;
+    const cycle = entreeDe('symptoms', n.entryId, catalogueDuProcessus())?.onTick;
     if (!cycle) throw new Error(`symptôme « ${n.entryId} » : aucun cycle (\`onTick\`) dans symptoms.json`);
     return { maladie: porteuse.id, symptom: n.entryId, jours: dureeEnJours(cycle.afterDays ?? 0) };
   }

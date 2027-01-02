@@ -21,14 +21,17 @@ import { splitBandRows } from './nightBands';
 import { setCadence } from '../engine/cadence';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
+import { willAutoResolve } from './combatAuto';
+import { deDeCombat } from './ouvertureDuTour.testkit';
 import { initialNet } from './etat';
 import { seatOwns } from './sieges';
 import { modalOwnerOf } from './modalArbiter';
 import { corruptionThreshold } from '../engine/corruption';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { jetsEnVue } from './jetsEnVue';
 
+import { refLabel } from '../data';
 import { nomDe } from '../engine/nom';
 import { faitsDe } from '../engine/faits';
 import { jetDe } from '../engine/journal.testkit';
@@ -112,10 +115,11 @@ describe('#1117 L4 — une bande par ENTRÉE DE RÈGLE (LDB 20 l.86 ≠ l.25/l.5
     }
     expect(vues.map((b) => b.meta?.entry).sort()).toEqual(['contagion', 'infection']);
     expect(vues.map((b) => b.meta?.disease)).toEqual(['infection-mineure', 'infection-mineure']);
+    const infection = refLabel('maladies', { id: 'infection-mineure' });
     // Titres composés par `stepPrecision` : sujet et parenthèse au catalogue, maladie lue à la donnée.
     expect(Object.fromEntries(vues.map((b) => [b.meta?.entry, b.label]))).toEqual({
-      infection: 'Infection Mineure (Blessure critique)',
-      contagion: 'Contagion (Infection Mineure)',
+      infection: `${infection} (Blessure critique)`,
+      contagion: `Contagion (${infection})`,
     });
     expect(c.diseases ?? [], 'rien n’a été contracté en silence').toHaveLength(0);
   });
@@ -130,6 +134,27 @@ describe('#1117 L4 — une bande par ENTRÉE DE RÈGLE (LDB 20 l.86 ≠ l.25/l.5
     expect(vues.length).toBe(1);
     expect(vues[0].participants!.map((r) => r.id)).toEqual([H[0].id, H[1].id]);
     expect(vues[0].aggregate, 'jets INDÉPENDANTS').toBe('none');
+  });
+
+  it.each([[1, 'arrete'], [0, 'passe']] as const)('« L’essentiel » jette la bande entière d’un coup, et ne la rend qu’à qui peut rattraper sa perte (%i Chance, #7875)', (fortune, issue) => {
+    setCadence('essentiel');
+    const { H } = setupCoop({ heros: 2 });
+    for (const h of H) {
+      const c = g().battle!.combatants.find((x) => x.id === h.id)!;
+      c.tookCriticalThisFight = true;
+      c.fortune = c.id === H[0].id ? fortune : 0;
+    }
+    deDeCombat(100);
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
+    banc.jusquA(() => false);
+    const bandesEnJeu = g().pendingCascade?.participants.filter((st) => st.participants) ?? [];
+    if (issue === 'arrete') {
+      expect([bandesEnJeu.flatMap((st) => st.participants!.filter((r) => !r.result)), willAutoResolve(g())]).toEqual([[], false]);
+      expect(jetsEnVue(g()).flatMap((j) => j.lignes).length, 'un seul écran, une ligne par Test').toBe(bandesEnJeu.flatMap((st) => st.participants!).length);
+      draineEtapes(g);
+      banc.jusquA(() => false);
+    }
+    expect([g().pendingCascade, g().party.map((h) => h.diseases?.length)]).toEqual([null, [1, 1]]);
   });
 
   /** CAS DISCRIMINANT de la clé : deux porteurs DIFFÉRENTS, la MÊME maladie, mais chacun par SON

@@ -1,10 +1,11 @@
 /** LA PUISSANCE des deux camps d'une rencontre du tour : celle qui la résout sans combat (`bataille.ts`), et que lit d'avance qui s'y engage (`prevision.ts`). ADE II 08 */
+import type { ActorView } from '../../engine/conditionsDuFlux';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import type { ActorView } from '../../engine/flowCore';
 import { buildActorView } from '../../engine/actorView';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { puissancesDeDepart } from '../../engine/massBattle';
+import { issueAnnoncee } from '../../engine/resolutionDActivite';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
 import { compagnieParId, hommesDebout, membresDebout } from '../compagnies';
@@ -30,7 +31,7 @@ export function campAuComplice(s: Jeu, r: AffrontementDuTour): 0 | 1 | undefined
 
 /** Ce que coûte à la Puissance de la garde le désordre d'un complice, hors d'une enceinte : l'issue du Sabotage. PUR. ADE II 28 l.50 */
 const desordreDuComplice = (cat: Catalogue): number =>
-  garanti(entreeDe('activities', 'sabotage', cat)?.issues?.find((o) => 'palier' in o && o.palier === 'normal')?.battle?.find((b) => b.target === 'startMight')?.amount, 'sabotage', 'issue du Sabotage');
+  garanti(issueAnnoncee(garanti(entreeDe('activities', 'sabotage', cat), 'sabotage', 'Activité du Sabotage'), cat).bataille.find((b) => b.target === 'startMight')?.amount, 'sabotage', 'issue du Sabotage');
 
 /** La Puissance de départ des deux camps de la rencontre `r` (`puissancesDeDepart`), le camp 0 en allié : la vue de leurs
  *  membres debout et de leurs hommes en nombre, et l'apport de leurs machines de guerre (`puissanceDesMachines`). À un

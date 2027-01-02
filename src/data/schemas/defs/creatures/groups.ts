@@ -1,6 +1,6 @@
 /**
- * Schéma de `groups.json` — registre des Groupes d'APPARTENANCE (LDB 21, Traits psy ciblés), miroir de
- * `GroupData` (`src/data/index.ts`). Une entrée porte `id`+`label` ; un Groupe JOKER (`tout`, `vivant`), son
+ * Schéma de `groups.json` — registre des Groupes d'APPARTENANCE (LDB 21, Traits psy ciblés).
+ * référencé par les cibles de Traits psy et les filtres `onlyGroups`/`exceptGroups`/zones. Une entrée porte `id`+`label` ; un Groupe JOKER (`tout`, `vivant`), son
  * `matchesAll` ; un Groupe RELATIF, son `relatif` ; un Groupe COMPOSITE, son `inclut` ; un Groupe-cible, les
  * Groupes qu'il retranche (`exceptGroups`) ; une Race, son marqueur `race` (ADE II 32 l.5).
  */

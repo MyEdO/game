@@ -6,10 +6,26 @@ import { issueDeMarge } from './issueDeTest';
 import { describe, expect, it } from 'vitest';
 import { elanFixe } from './elan.testkit';
 import {
-  applyFullPower, castLandProbability, castOvercastBudget, counterspellOutcomeFrom, critiqueEtMaladresseDeFocalisation,
-  critiqueDeFocalisation, degatsDuProjectile, dispelOwnSpellDR, evaluateCasting, focalisationCritiqueImparfaite, focusCriticalDR, incantationCritique,
-  incantationFocaliseeEchouee, lancerVideLaReserve, prendUnComposant, rederiveCastSL, type CastResult,
+  applyFullPower,
+  castLandProbability,
+  castOvercastBudget,
+  counterspellOutcomeFrom,
+  critiqueEtMaladresseDeFocalisation,
+  degatsDuProjectile,
+  evaluateCasting,
+  incantationCritique,
+  rederiveCastSL,
+} from './testDeMagie';
+import {
+  critiqueDeFocalisation,
+  dispelOwnSpellDR,
+  focalisationCritiqueImparfaite,
+  focusCriticalDR,
+  incantationFocaliseeEchouee,
+  lancerVideLaReserve,
+  type CastResult,
 } from './magic';
+import { prendUnComposant } from './canauxDeMagie';
 import { suitesDuDe } from './contrecoup';
 import { cransDOption, overcastAxesFor } from './overcast';
 import { domainWindDR } from './domainAttributes';
@@ -32,7 +48,7 @@ const LIVRE = {
     windModifiers: [{ tests: ['incantation', 'focalisation'], dr: -1, source: SOURCE, desc: 'Vent de fixture.' }],
     variants: [{ when: { coeur: '5e' }, windModifiers: [] }] }],
   'spells.json': [{
-    id: 'sort-du-temoin', type: 'spells', label: 'Sort du témoin', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 4, commun: true,
+    id: 'sort-du-temoin', type: 'spells', label: 'Sort du témoin', famille: 'arcane', cn: 4, commun: true,
     range: { kind: 'distance', value: 6, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: '', source: SOURCE,
   }],
 } satisfies LivreDeTest;

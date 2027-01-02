@@ -20,10 +20,16 @@ import { jouerLOpDeJauge } from '../faitsDeJauge';
 import { perdreDeLaCaracteristique } from '../pertesDeCaracteristique';
 import { acquisAPerdre, acquisDesigne, acquisTires, choixDesAcquis, designation, oterLAcquis, recevoirLAcquis } from '../acquisPerdus';
 import { garanti } from '../../lib/garanti';
-import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { effectiveMovement } from '../encumbrance';
-import type { JoueursDOps } from './application';
+import type { ApplicationDOps, JoueursDOps } from './application';
 import { ciblePsyLue, enversDeLaCible, individuDe } from '../psych/ciblage';
+
+/** Pose sur la cible un effet qui porte le passif `o` le temps du contexte. MyEdO/game#5215 */
+const porterLePassif = (o: Extract<OpPassive, { op: 'decalageDeSite' | 'trouvaillesAuMaximum' | 'coursMajore' }>, { target, ctx, appliquer }: ApplicationDOps): void => {
+  poserUnPorteur(target, { passive: [structuredClone(o)] }, ctx);
+  appliquer(o, durationFromCtx(ctx));
+};
 
 /** Les Caractéristiques, Compétences, Talents, Traits et réserves de la fiche. */
 export const OPS_DE_LA_FICHE = {
@@ -225,6 +231,9 @@ export const OPS_DE_LA_FICHE = {
     poserUnPorteur(target, { passive: [o], ...(tantQueEtat ? { tantQueEtat } : {}) }, ctx, duree);
     appliquer(o, duree);
   },
+  decalageDeSite: porterLePassif,
+  trouvaillesAuMaximum: porterLePassif,
+  coursMajore: porterLePassif,
   skillMod: (o, { target, ctx, cat, appliquer }) => {
     const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
     const { plus: _plus, ...pose } = passifPose(o, target, cat);

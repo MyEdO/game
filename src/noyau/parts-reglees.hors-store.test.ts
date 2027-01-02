@@ -28,11 +28,12 @@ import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import type { Jeu } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { marcheEnVue, partsDuGroupe } from './marcheEnVue';
-import { emptyScene } from './monde/scene';
 import { avitaillementEnVue } from './escaleEnVue';
 import { portCareenVessel } from './voyageEnMer/chantier';
 import { incidentDeNavigation } from '../hote/ecran/voyage';
 import { conclureLaReparationAuPort } from './voyageEnMer/reparationAuPort';
+import { emptyScene } from './monde/sceneNeuve';
+import { SOURCE_DE_TEST } from './bourse.testkit';
 
 afterEach(() => effacerLesSurcharges());
 
@@ -299,14 +300,14 @@ describe('le réglage ne vaut que pour la dépense commune du groupe', () => {
   ] as const)('%s paie par tête et laisse le réglage', (_nom, depense, qui) => {
     const { getState: get, setState: set } = regle();
     const { partsReglees } = get();
-    const debits = payFromGroup(get, set, fromBrass(30), depense, qui && { compagnie: get().compagnieDuGroupe });
-    expect(enSous(debits!)).toEqual(PAR_TETE);
+    const debits = payFromGroup(get, set, fromBrass(30), { ...depense, source: SOURCE_DE_TEST }, qui && { compagnie: get().compagnieDuGroupe });
+    expect(enSous(debits!.sommes)).toEqual(PAR_TETE);
     expect(get().partsReglees).toEqual(partsReglees);
   });
 
   it('une dépense que les bourses ne couvrent pas laisse le réglage', () => {
     const { getState: get, setState: set } = regle();
-    expect(payFromGroup(get, set, fromBrass(301), { motif: 'cargaison' })).toBeNull();
+    expect(payFromGroup(get, set, fromBrass(301), { motif: 'cargaison', source: SOURCE_DE_TEST })).toBeNull();
     expect(get().partsReglees).not.toBeNull();
   });
 });

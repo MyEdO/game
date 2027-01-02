@@ -280,8 +280,7 @@ describe('de la lettre aux fins (AU2 15 à 21)', () => {
     p.suivre('traces', 'fin');
     toucher('td-autel-noir');
     p.repondre('dieu');
-    toucher('td-autel-noir');
-    p.suivre('pouces', 'fin', 'dague', 'garder', 'detruire', 'fin');
+    p.suivre('fin', 'pouces', 'fin', 'dague', 'garder', 'detruire', 'fin');
     expect(drapeaux('td-lame', 'td-autel', 'td-autel-detruit')).toHaveLength(3);
     toucher('td-trappe-ouverte');
     p.repondre('descendre');

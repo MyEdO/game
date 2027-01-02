@@ -4,16 +4,17 @@
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { garanti } from '../lib/garanti';
 import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import type { IdDeHerosPlace } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
-import { aLaFondation, chefDeBande, ecrireLesLieutenants, lieutenantsDe, rangsDeLaBande, sansCommandement } from './lieutenants';
+import { chefDeBande, ecrireLesLieutenants, horsDesRangs, lieutenantsDe, peutCommander, rangsDeLaBande } from './lieutenants';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import { affecterAuPatron, refusDAffecterAuPatron } from './partyFlow';
 import { refuserGeste } from './refusVisible';
+import { affecterAuPatron, refusDAffecterAuPatron } from './affectationAuPatron';
+import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -29,11 +30,9 @@ export function refusDeNommer(s: EnJeu, heros: string): RaisonDuRefus | null {
   if (rang) return { motif: rang === 'chef' ? 'dejaChef' : 'dejaLieutenant', qui };
   const composition = refusDAffecterAuPatron(s, heros, null);
   if (composition && composition.motif !== 'sansPatron') return composition;
-  if (place.heros.dead || sansCommandement(place.heros, catalogueDu(s))) return { motif: 'sansRang', qui };
-  const nommes = lieutenantsDe(s, id).length;
-  if (nommes >= regle.max) return { motif: 'lieutenantsAuComplet', max: regle.max };
-  return (aLaFondation(s, id) && nommes < regle.fondation) || (place.heros.batailles ?? 0) >= regle.batailles ? null
-    : { motif: 'pasAssezDeBatailles', qui, batailles: regle.batailles };
+  if (place.heros.dead || horsDesRangs(place.heros, catalogueDu(s))) return { motif: 'sansRang', qui };
+  if (lieutenantsDe(s, id).length >= regle.max) return { motif: 'lieutenantsAuComplet', max: regle.max };
+  return peutCommander(place.heros, regle, catalogueDu(s)) ? null : { motif: 'niveauTropBas', qui, niveau: regle.niveau };
 }
 
 /** Ce qui empêche le héros `heros` de redevenir Homme de main du chef ; `null` : il le redevient. PUR. MyEdO/game#7875 */
@@ -53,6 +52,20 @@ function nommer(get: Get, set: SetFn, heros: string): void {
   ecrireLesLieutenants(set, id, [...lieutenantsDe(get(), id).map((h) => h.id), heros]);
   if (place.heros.patron !== undefined) affecterAuPatron(get, set, heros, null);
 }
+
+/** Les actions que `creerActionsDesLieutenants` joue. */
+export interface ActionsDesLieutenants {
+  /** Nomme un membre lieutenant de sa compagnie, ou l'en révoque ; refusé et dit par `refusDeNommer`, `refusDeRevoquer`
+   *  (`noyau/lieutenantsFlow.ts`). MyEdO/game#7875 */
+  designerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+  retirerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  designerLeLieutenant: { classe: 'invité', qui: 'arg0' },
+  retirerLeLieutenant: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDesLieutenants>;
 
 export function creerActionsDesLieutenants(get: Get, set: SetFn) {
   return {

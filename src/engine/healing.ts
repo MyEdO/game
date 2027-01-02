@@ -7,38 +7,30 @@ import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type TestIds } from 
 import type { Flow, FlowTest, FlowTestNode } from './flowCore';
 import { infectionsDePlaie, panserLaPlaie, plaiesOuvertesActives } from './plaiesOuvertes';
 import { hasSurgery } from './combatFeatures/dispatch';
-import {
-  COND,
-  loseWounds,
-  perteSansCritique,
-  reprendreConnaissance,
-  recoveredStacks,
-  hasSurgeryLockedCondition,
-  syncDerivedConditions,
-  stacks,
-  pionsRetirables,
-  difficulteDeLEtat,
-  retirerLEtat,
-  raisonVerrouDe,
-} from './conditions';
-import { aUnVerrouLevePar, difficultesDesVerrous } from './verrousDEtat';
+import { recoveredStacks, stacks, difficulteDeLEtat } from './pionsDEtat';
+import { loseWounds, perteSansCritique, syncDerivedConditions } from './conditions';
+import { reprendreConnaissance, hasSurgeryLockedCondition, pionsRetirables, retirerLEtat, raisonVerrouDe } from './poseDesEtats';
 import type { OpsCtx } from './ops/contexte';
-import { opsDuPorteur, difficulteDeLaFracture, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
-import { applyContraction, type OuvreurDeTemps, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
-import { DIFFICULTY_LADDER, isAstoundingFailure, isDoubleRoll } from './tests';
+import { opsDuPorteur, traumaATraiter, hasTreatableTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
+import { hasSurgeryTrauma, difficulteDeLaFracture } from './evolutionDesTraumas';
+import { applyContraction, type OuvreurDeTemps, maladieATraiter, symptomeAInciser } from './disease';
+import { infectionsActives } from './cycleDesMaladies';
+import { isAstoundingFailure } from './paliersDeTest';
+import { isDoubleRoll, DIFFICULTY_LADDER } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { t } from '../i18n';
 import { isStructure } from './structures';
 import { possesses } from './skills';
 import { traitALaCapacite, traitCapability } from './traits/dispatch';
-import { blessuresDeFeu, bornerLesBlessuresDeFeu } from './characteristics';
+import { blessuresDeFeu, bornerLesBlessuresDeFeu, poserLesBlessures } from './characteristics';
 import { objetDuTrapping } from './items/gabarit';
 import { unitesDeLObjet } from './items/inventaire';
 import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
-import { entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from './journal';
+import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './journal';
+import { type RaisonDuRefus } from './raisonsDuRefus';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -47,6 +39,8 @@ import { bornerLeReleveDExposition } from './passifsDePrivation';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { testDeRegle } from './reglesChiffrees';
 import { garanti } from '../lib/garanti';
+import { COND } from './etatsNommes';
+import { aUnVerrouLevePar, difficultesDesVerrous } from './verrousDEtat';
 
 /** Id STABLE de la Compétence des actes de soin — source unique des sites qui la testent ou la lisent. */
 export const HEAL_SKILL = 'guerison';
@@ -83,7 +77,6 @@ function voiesDeSoin(test: FlowTest): { test: TestDeSoin; difficulty?: Difficult
       const visee = IDS_DU_TEST_DE_SOIN[x].skill;
       return visee?.id === voie.skill!.id && visee.spec === voie.skill!.spec;
     });
-    // lecture déclarée : la Difficulté que l'objet écrit à chacune de ses voies, offerte au choix avant la décision du Test
     return connu ? { test: connu, ...(voie.difficulty ? { difficulty: voie.difficulty } : {}) } : null;
   });
   return voies.includes(null) ? null : voies.filter((v) => v !== null);
@@ -286,6 +279,7 @@ export function libelleDeLActe(mode: HealMode, cat: Catalogue): string {
   return estActeDuCorps(mode) ? t(`valeur.${mode}`) : garanti(retraitParSoins(mode, cat), mode, 'acte de soin d’un État').label;
 }
 
+/** Les actes de soin offerts sous les règles optionnelles que porte `cat`. */
 export function actesDeSoinOfferts(cat: Catalogue): readonly HealMode[] {
   const actes = actesDeSoin(cat);
   return plaiesOuvertesActives(cat) ? actes : actes.filter((mode) => mode !== 'infection');
@@ -325,7 +319,7 @@ export const besoinDuMode = (target: Combatant, mode: HealMode, cat: Catalogue =
 
 /** Pourquoi le Trait de `target` l'exclut de l'acte de soin `mode`, ou `null`. VDM 83 l.189 ; LDB 85 l.421 ; CRB 115 l.366 */
 const soinExclu = (target: Combatant, mode: HealMode, cat: Catalogue): 'soinMagiqueSeul' | 'guerisonReservee' | null => {
-  if (mode !== 'remede' && traitCapability(target.traits, 'soinMagiqueSeul', cat)) return 'soinMagiqueSeul';
+  if (mode !== 'remede' && traitCapability(target, 'soinMagiqueSeul', cat)) return 'soinMagiqueSeul';
   return mode === 'blessures' && guerisonReservee(target, undefined, cat) ? 'guerisonReservee' : null;
 };
 
@@ -357,12 +351,6 @@ export function raisonDeModeDeSoin(target: Combatant, mode: HealMode, cat: Catal
   return { motif: regimeDesBlessures(cat).regime === 'crb' ? 'soinIncidentUtilise' : 'soinDejaRecu' }; // CRB 038 l.17, LDB 09 l.260
 }
 
-/** Modes disponibles pour soigner `target` : ceux dont `raisonDeModeDeSoin` est `null`. Le mode `traumatisme`
- *  (LDB 18 l.220) est hors-combat — les consommateurs en combat le filtrent (`raisonDeModeDeSoinEnCombat`). */
-export function availableHealModes(target: Combatant, cat: Catalogue = catalogueDuProcessus()): HealMode[] {
-  return actesDeSoin(cat).filter((m) => raisonDeModeDeSoin(target, m, cat) === null);
-}
-
 /** CRB 038 l.17. À défaut de circonstance aggravante, Intermédiaire (+0 DR)
  *  respecte aussi la limite en combat. LDB 09 l.269. L'Aide Médicale : `difficulteDeLAideMedicale`. L'infection d'une plaie, la Chirurgie et la
  *  rééducation : celle de leur règle (`testDeRegle`).
@@ -383,6 +371,7 @@ export function healDifficulty(mode: HealMode, cat: Catalogue = catalogueDuProce
 /** Actes IMMÉDIATS (un jet, une Action) : seuls offerts en combat et pendant une opération armée ; `traumatisme`,
  *  `chirurgie`, `reeducation`, `maladie` et `incision` sont des actes au long cours. SOURCE UNIQUE du partage. */
 const ACTES_IMMEDIATS: readonly ActeDuCorps[] = ['infection', 'blessures', 'aideMedicale', 'bandage', 'remede'];
+/** L'acte `mode` est-il immédiat : un de `ACTES_IMMEDIATS`, ou celui que déclare un État ? */
 export const estActeImmediat = (mode: HealMode): boolean => !estActeDuCorps(mode) || ACTES_IMMEDIATS.includes(mode);
 
 /** `raisonDeModeDeSoin` en combat : un mode hors-combat y est fermé. Verdict UNIQUE des gestes de soin en
@@ -449,7 +438,7 @@ export interface LimitesDuSoin {
 /** `target` ne regagne-t-il ses Blessures que par d'autres voies que `voie` (Trait `seuleGuerison`) : ni l'attaque que la
  *  donnée nomme, ni l'un des Traits qu'elle excepte ? LDB 85 l.421 ; CRB 115 l.366 */
 export function guerisonReservee(target: Combatant, voie: VoieDuSoin | undefined, cat: Catalogue): boolean {
-  const porteur = traitALaCapacite(target.traits, 'seuleGuerison', cat);
+  const porteur = traitALaCapacite(target, 'seuleGuerison', cat);
   const seule = porteur && entreeDe('traits', porteur.id, cat)?.capabilities?.seuleGuerison;
   if (!seule) return false;
   if (voie?.attackKind !== undefined && voie.attackKind === entreeDe('maneuvers', seule.manoeuvre.id, cat)?.kind) return false;
@@ -473,6 +462,15 @@ export function cappedHealAmount(target: Combatant, delta: number, cat: Catalogu
   return Math.min(cap, before + delta) - before;
 }
 
+/** Rend à `c` toutes ses Blessures, sans Test ni plafond, et le dit dans `a`. ADE II 26-29 ; MyEdO/game#6884 */
+export function retablir(c: Combatant, a: Applique): void {
+  const rendues = c.wounds.max - c.wounds.current;
+  if (rendues <= 0) return;
+  const { deFeu: _, perduesSousZero: _1, ...reste } = c.wounds;
+  poserLesBlessures(c, { ...reste, current: c.wounds.max });
+  a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: rendues }));
+}
+
 /** SOURCE UNIQUE de gain de Blessures (mutation), plafonné par `cappedHealAmount`. LDB 18 l.15 ; LDB 62 l.248 ;
  *  LDB 16 l.107 ; AA 42 l.9 ; CRB 042 l.57. Émet dans `a`, dans l'ordre, le fait de Blessures des PB réellement regagnés (0 pour un soin qui
  *  n'apporte rien, rien d'un drain vain), ceux de l'Hémorragie retirée et de sa sortie, ceux du réveil et
@@ -486,7 +484,7 @@ export function applyHealWounds(
   if (delta < 0) return -perdre(target, { blessures: -delta, lieu: 'corps', auteur: null, mitigation: 'sans' }, a);
   const facteur = opsDuPorteur(target, 'gainMultiplie', cat).reduce((n, o) => (o.soin ? n * o.facteur : n), 1); // VDM 11 l.27
   const healed = cappedHealAmount(target, delta * facteur, cat, limites);
-  target.wounds.current += healed;
+  poserLesBlessures(target, { ...target.wounds, current: target.wounds.current + healed });
   if (healed > 0) {
     bornerLeReleveDExposition(target); // MSRC 10 l.115
     bornerLesBlessuresDeFeu(target); // LDB 85 l.298

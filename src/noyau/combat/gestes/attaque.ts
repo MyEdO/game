@@ -2,20 +2,9 @@
 import type { Get, Set } from '../../flowTypes';
 import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
 import { activeCombatant, refusDuDetourne, refusDuLargage } from '../arme';
-import {
-  adversairesADesarmer,
-  attaqueImmediate,
-  availableAttacks,
-  avantageDebite,
-  battementFoes,
-  ciblesDeManoeuvre,
-  adversairesDeLaRuse,
-  enginMene,
-  meilleurTestDeLaRuse,
-  startBattement,
-  startDesarmer,
-  ouvrirLaRuse,
-} from '../../combatManeuvers';
+import { adversairesADesarmer, adversairesDeLaRuse, battementFoes, meilleurTestDeLaRuse, ouvrirLaRuse, startBattement, startDesarmer } from '../../battement';
+import { attaqueImmediate, availableAttacks, avantageDebite, enginMene } from '../../effetsDeManoeuvre';
+import { ciblesDeManoeuvre } from '../../combatManeuvers';
 import { posteDeLaBataille } from '../../monde/shipPostes';
 import { agressionDe, franchirLaPorte } from '../../infraction';
 import { portDe } from '../../../engine/actesReconnus';
@@ -27,7 +16,6 @@ import { delierLeHorsDeCombat } from '../coup';
 import { finishPlayerAction } from '../finDeCombat';
 import { servirLeTir } from '../gratuites';
 import { armeDuCoupDeGrace } from '../resolution';
-import { jouerLAgression, jouerLesDelitsDuCoup } from '../../triggeredEffects';
 import { gacherLaVisee, refusDeLElanDeCompetence } from '../../visee';
 import { markAttacked } from '../../../engine/engagement';
 import type { Applique } from '../../../engine/faits';
@@ -38,13 +26,11 @@ import { selfManeuversOf } from '../../../engine/creatureAttacks';
 import { routeDuTrace } from '../../conduiteDeCoque';
 import { EVT, bus } from '../../bus';
 import { jouerLaManoeuvre } from '../passive';
+import { canTakeAction, peutEntrerEnFrenesie } from '../../../engine/porteeDUnTest';
+import { isOutOfAction, retirerLesPions } from '../../../engine/poseDesEtats';
 import {
   auteursDeSaVulnerabilite,
-  canTakeAction,
-  isOutOfAction,
-  peutEntrerEnFrenesie,
   peutPrendrePourCible,
-  retirerLesPions,
   viderLesBlessures,
 } from '../../../engine/conditions';
 import { frenesieMaitrisee, hasBattement, hasDesarmer } from '../../../engine/combatFeatures/dispatch';
@@ -57,8 +43,8 @@ import { coupEnCours, withArmedStance } from '../defense';
 import { ciblesDuBalayage, frapperDeLaSeconde, openAttackCascade } from '../attaque';
 import { entrerEnFrenesieSansTest, etapeDeFrenesie, startVisee } from '../etapes';
 import type { ModeDeTouche } from '../../../data/schemas/grammaire/valeurs/combat';
-import type { ShootingStanceKey } from '../../etat';
 import { entreeDeGeste, type EntreeDuJournal } from '../../../engine/journal';
+import type { ShootingStanceKey } from '../../etatDeBataille';
 import { touchActors } from '../../combatOrParty';
 import { entiteDAction, evLines, prolonger } from '../../combatLog';
 import type { Pt } from '../../monde/path';
@@ -68,11 +54,11 @@ import { nomDe } from '../../../engine/nom';
 import { groupAdvantage } from '../../../engine/advantagePool';
 import { spendableAdvantage } from '../advantagePool';
 import { adversairesDuCoup, ouvrirLeCoup } from '../coupsDAvantage';
-import type { IdDeRuse, IdDuCoupDAvantage } from '../../designations';
+import type { IdDuCoupDAvantage, IdDAttaque, IdDObjet, IdDeCombattant, IdDeCompetence, IdDeManoeuvre, IdDeRuse } from '../../designations';
 import { t } from '../../../i18n';
 import type { BattleActionMode } from '../../../data/schemas/defs/combat/actions';
 import { barreDuGeste } from './porte';
-import { ACTION_GATES } from '../../actionRegistry';
+import { ACTION_GATES } from '../../gestesOfferts';
 import { refusDeTirerAvantLeRound, refusHorsDEtatDAgir } from '../../refusDuTour';
 import { ouvrirLEtape } from '../../rollSeam';
 import { skillAdvantageCap } from '../../../engine/skillCombatApps';
@@ -85,6 +71,73 @@ import { combatConditionCtx } from '../flowEval';
 import { faitsDuLieu } from '../../faitsDuLieu';
 import { EMPTY_FLOW } from '../../../engine/flowCore';
 import { refermer } from '../../stateFields';
+import { jouerLAgression, jouerLesDelitsDuCoup } from '../../declenchement';
+import type { HorsDesignation } from '../../actionsDuNoyau';
+import type { GestesDe } from '../../classesDesActions';
+
+/** Les verbes de la barre que `gestesDAttaque` joue. */
+export interface VerbesDeLaBarreDAttaque {
+  /** Arme le mode `mode` du combat (`battle.action`) : le clic-cible le commet. */
+  armerLeMode: (mode: BattleActionMode) => void;
+  /** Arme une ATTAQUE (id d'`AttackOption` : 'arme'/'morsure'/'tentacule'/'pietinement'…) pour le clic-ennemi
+   *  — source UNIQUE de l'attaque armée. Toggle → 'arme'.
+   *  Le clic-ennemi résout l'attaque armée via l'approche-puis-frappe (cliquerLeCombattant). */
+  armerLAttaque: (attaqueId: IdDAttaque) => void;
+  /** Résout sur-le-champ l'attaque IMMÉDIATE `attaqueId` (`attaqueImmediate`, `AttackOption.id`). LDB 85 l.170 */
+  lancerLAttaqueDeZone: (attaqueId: IdDAttaque) => void;
+  /** Action « Viser » (sans jet) : +20 (Accessible) au prochain tir tant que c'est la dernière action. */
+  prendreLaVisee: () => void;
+  /** Met fin à l'entrave que tient l'arme `weaponUid` de l'actif : ses pions quittent chaque combattant, sans Action.
+   *  LDB 62 l.256 ; CRB 086 l.238 */
+  mettreFinALEntrave: (weaponUid: IdDObjet) => void;
+  /** Perturbante (LDB 62 l.270-272) : bascule le mode « Repousser » (1 m/DR au lieu des Dégâts). */
+  basculerLeModeDeTouche: (mode: ModeDeTouche) => void;
+  /** Bascule une POSTURE DE TIR pré-armée du combattant actif (`battle.stances`, spec HUD §1a G5) :
+   *  le choix se pose hors modale, le prochain `AttaqueDue` le reçoit déjà armé. */
+  basculerLaPosture: (stance: ShootingStanceKey) => void;
+  /** Tue sans jet l'Inconscient `cibleId` (`armeDuCoupDeGrace`), pour l'Action. LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.185 */
+  achever: (cibleId: IdDeCombattant) => void;
+  /** Action « cumuler l'Avantage » (LDB 09 l.303-306) : Test de la Compétence `skillId` (Intuition/
+   *  Savoir/Survie/Prière) via la modale de Test standard ; sur réussite +1 Avantage plafonné. Coûte l'Action. */
+  gagnerLAvantage: (skillId: IdDeCompetence) => void;
+  /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
+   *  LDB 10 l.103 ; AA 86 l.17 */
+  faireUnBattement: (foeId?: IdDeCombattant) => void;
+  /** La ruse `ruseId` d'un Talent contre `foeId` (`ouvrirLaRuse`) ; absent, l'adversaire se choisit parmi les éligibles
+   *  (`adversairesDeLaRuse`). LDB 10 l.95, l.362, l.451 ; AA 86 l.51 ; CRB 021 l.199 */
+  tenterUneRuse: (ruseId: IdDeRuse, foeId?: IdDeCombattant) => void;
+  /** Désarmer `foeId` (`startDesarmer`) ; absent, l'adversaire se choisit parmi les éligibles (`adversairesADesarmer`).
+   *  LDB 10 l.306 */
+  tenterDeDesarmer: (foeId?: IdDeCombattant) => void;
+  /** Joue le coup `coupId`, payé à la réserve d'Avantage du camp, contre `foeId` (`ouvrirLeCoup`) ; absent, l'adversaire se choisit
+   *  parmi les éligibles (`adversairesDuCoup`). AA 84 l.33-34 */
+  tenterUnCoup: (coupId: IdDuCoupDAvantage, foeId?: IdDeCombattant) => void;
+  /** Entrée en Frénésie d'un héros (LDB 21 l.31) : ouvrir la modale, lancer le Test de FM, Chance/Résilience, appliquer. */
+  entrerEnFrenesie: () => void;
+  /** Capacité SUR SOI octroyée par un trait (Métamorphose humain↔hybride de l'Enfant d'Ulric) : résout la
+   *  manœuvre `ciblage:'soi'` sur l'acteur et consomme l'Action (la 2ᵉ vient du `loseTurn` de ses effets). Celle qui mène un
+   *  engin montre d'abord la route de `trace` (`battle.preview`), un pas par point ; le même tracé rejoué l'engage. EW 18 l.31-35 */
+  manoeuvrerSurSoi: (maneuverId: IdDeManoeuvre, trace?: HorsDesignation<string>) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  armerLeMode: { classe: 'invité', qui: 'main' },
+  armerLAttaque: { classe: 'invité', qui: 'main' },
+  lancerLAttaqueDeZone: { classe: 'invité', qui: 'main' },
+  prendreLaVisee: { classe: 'invité', qui: 'main' },
+  mettreFinALEntrave: { classe: 'invité', qui: 'main' },
+  basculerLeModeDeTouche: { classe: 'invité', qui: 'main' },
+  basculerLaPosture: { classe: 'invité', qui: 'main' },
+  achever: { classe: 'invité', qui: 'main' },
+  gagnerLAvantage: { classe: 'invité', qui: 'main' },
+  faireUnBattement: { classe: 'invité', qui: 'main' },
+  tenterUneRuse: { classe: 'invité', qui: 'main' },
+  tenterDeDesarmer: { classe: 'invité', qui: 'main' },
+  tenterUnCoup: { classe: 'invité', qui: 'main' },
+  entrerEnFrenesie: { classe: 'invité', qui: 'main' },
+  manoeuvrerSurSoi: { classe: 'invité', qui: 'main' },
+} as const satisfies GestesDe<VerbesDeLaBarreDAttaque>;
 
 /** Les gestes d'attaque : ce qui s'arme, se vise et se frappe. */
 export function gestesDAttaque(get: Get, set: Set) {
@@ -109,7 +162,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const armee = aTenir ? 'poste' : attaqueId;
       const next = !aTenir && battle.selectedAttack === attaqueId ? 'arme' : armee;
       set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined, preview: null }, ...refermer('pendingSiegeAim') });
-      // Pièce INDIRECTE servie (mortier/catapulte, AA 78 l.35/37) : ARMER l'option « Servir … » ouvre le PLACEUR
+      // Pièce INDIRECTE servie (mortier/catapulte, AA 78 l.33/35) : ARMER l'option « Servir … » ouvre le PLACEUR
       // DE CASE (le tir vise un point au sol, pas un combattant) ; le désarmer (retour à 'arme') le referme.
       if (next === armee) {
         const opt = availableAttacks(get().scene, active, battle, get().catalogue).find((o) => o.id === armee);
@@ -276,7 +329,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       set({ battle: { ...b, action: null, log: prolonger(get(), b.log, evLines(journal, 'etat', active.id, undefined, entiteDAction('liberation-de-l-arme'))) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // PILONNAGE INDIRECT (« viser une case », AA 78 l.35/37) : la case d'impact est déposée par le placeur
+    // PILONNAGE INDIRECT (« viser une case », AA 78 l.33/35) : la case d'impact est déposée par le placeur
     // ('siege', commitPlacedZone). Ouvre la modale de tir de la pièce indirecte servie (`AttaqueDue.siege`) :
     // le JET de tir (DR) reste l'attaque NORMALE (Chance/Résilience par la cascade), mais la touche DÉTONE sur
     // la case — l'Explosion frappe tout le rayon (`resoudreLeCoup`). Cible-repère = ennemi le plus

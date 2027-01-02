@@ -1,5 +1,5 @@
+import type { CaseEnVue } from '../../src/hote/formesDeLaProjection';
 import { describe, expect, it } from 'vitest';
-import type { CaseEnVue } from '../../src/hote/projection';
 import { morsuresDeLaCase, terrasseDuPlateau, type SolDessine } from './solDuPlateau';
 
 const pave: SolDessine = { terrain: 'pave', teintes: ['#8f8d96', '#63616b'], bati: true, priorite: 5 };

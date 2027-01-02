@@ -1,13 +1,14 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { resolveStake } from '../data';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { planFranchissement, defautDeSuspension } from './fallMove';
 import type { CascadeStep } from './pendings/cascade';
@@ -17,12 +18,13 @@ import { patchWall } from './sceneEdit/murs';
 import { resetRule, setRule } from '../engine/policy';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Se SUSPENDRE d'abord à la croisée (EDO 09 l.153) : `WallSeg.suspendu` = hauteur de chute de qui se
+ * Se SUSPENDRE d'abord à la croisée (EDO 09 l.151) : `WallSeg.suspendu` = hauteur de chute de qui se
  * suspend, offerte par `planFranchissement` seulement sous la hauteur réelle ; axe HAUTEUR de chaque
  * rangée (`suspendre`), indépendant du Test (LDB 15 l.82) ; coûts en combat : l'allège de la croisée
  * (`WallSeg.allege`, LDB 15 l.55) et la hauteur descendue en se suspendant (maison `fenetre-suspension`, LDB 15 l.55,
@@ -156,7 +158,7 @@ describe('exploration : chaque tombant déclare SA hauteur', () => {
     g().franchirLArete(rue, 'chute');
     avanceEtapeCascade(g, undefined, () => 'suspendreTenter');
     avanceEtapeCascade(g, undefined, () => 'tenter');
-    const annonce = resolveStake(courante().stake!).text;
+    const annonce = resolveStake(courante().stake!, catalogueDuProcessus()).text;
     expect(annonce).toContain(t('eff.chuteDeLaCible', { name: 'A', m: 2 }));
     expect(annonce).toContain(t('eff.chuteDeLaCible', { name: 'B', m: 4 }));
     avanceEtapeCascade(g, (_e, rangee) => rangee ? rangee.target - 10 : undefined);

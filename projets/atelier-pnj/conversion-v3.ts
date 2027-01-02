@@ -17,17 +17,8 @@ import {
   tiragesDeTalentAFaire,
   type CreatorDraft,
 } from '../../src/noyau';
-import {
-  brouillonDuPJ,
-  catalogue,
-  CHAR_KEYS,
-  fautesDuPersonnage,
-  ficheALaDivinite,
-  leve,
-  suiviALaDivinite,
-  type BrouillonSuivi,
-  type SceneEntity,
-} from './atelier';
+import { brouillonDuPJ, catalogue, CHAR_KEYS, fautesDuPersonnage, ficheALaDivinite, leve, type BrouillonSuivi, type SceneEntity } from './atelier';
+import { suiviALaDivinite } from './magie';
 import { brouillonPerdu, FORMAT, type Conversion } from './mesPnj';
 
 /** La clé du document de la version 3 au stockage du navigateur. */

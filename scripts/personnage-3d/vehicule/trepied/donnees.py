@@ -1,7 +1,7 @@
 """Données des pièces sur trépied à pivot (#2987), en mètres : le trépied de bois ferré et son pivot vertical, puis la
 pièce que chacun porte dans sa fourche, un GLB par pièce pour les engins `armes-de-siege` de `src/data/trappings.json`
 que nomment ses `definitions`. Aucune illustration au corpus : proportions d'adaptation d'après les descriptions de
-AA 78 l.39/25/29, le pierrier « monté sur un pivot ou sur un trépied », le canon à répétition, arme d'épaule (« s'enfonce
+AA 78 l.37/25/27, le pierrier « monté sur un pivot ou sur un trépied », le canon à répétition, arme d'épaule (« s'enfonce
 violemment dans son épaule »), posé sur le même trépied parce que le jeu le place seul comme emplacement d'engin, sans
 porteur. Repère de `maille.py` : la bouche vers l'avant ; l'emprise est recentrée en x et y, z = 0 reste le sol."""
 
@@ -36,7 +36,7 @@ FOURCHE = {
     "bras": (0.110, 0.135, 1.16, 0.05),      # x intérieur, x extérieur, z haut, profondeur
 }
 
-# Le pierrier (AA 78 l.39) : un tromblon massif de bronze, sa queue de manœuvre vers l'arrière.
+# Le pierrier (AA 78 l.37) : un tromblon massif de bronze, sa queue de manœuvre vers l'arrière.
 PIERRIER = {
     "definitions": ("pierrier",),
     "segments": 14,

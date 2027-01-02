@@ -1,6 +1,6 @@
 /**
  * La durée d'un État : celle que sa pose donne à l'instance ou à chacun de ses pions, et son échéance à l'horloge. Les portes
- * qui écrivent les États d'un porteur vivent dans `conditions.ts`.
+ * qui écrivent les États d'un porteur vivent dans `poseDesEtats.ts`.
  */
 import type { ConditionInstance } from './types';
 

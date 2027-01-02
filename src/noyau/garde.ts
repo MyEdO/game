@@ -4,9 +4,11 @@
  * compagnie de défense (`Compagnie.garde`), que son issue rend au lieu. Une levée ou une recrue de la faction tenante prend
  * un homme à la garnison (`MembreDeLaReserve.homme`), qui y rentre quand sa compagnie se dissout.
  */
+import { lieuxParDistance } from './mesureDesRoutes';
 import type { Combatant } from '../engine/types';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { ChefDePoste, Compagnie, Jeu, LotDePrisonniers, MembreDeLaReserve } from './etat';
+import type { ChefDePoste, LotDePrisonniers, MembreDeLaReserve } from './etatDesCompagnies';
+import type { Compagnie, Jeu } from './etat';
 import { enceinteDuLieu } from './constructionsDuLieu';
 import { refusDuTravailAuLieu } from './recoltes';
 import type { Get, Set } from './flowTypes';
@@ -15,7 +17,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import {
   apresLesPertes,
   auxPostes,
@@ -57,16 +59,16 @@ import {
   tenantDeLaCompagnie,
   type EtatDesCompagniesEtPlaces,
 } from './compagnies';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { ecrireActeur } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
-import { lieuxParDistance } from './mesureDesRoutes';
 import { designeLeLieu, ecrireLaCarte, placeById, type MapPlace } from './worldMap';
 import { ecrireAuLieu, estEnferme } from './etatsDesLieux';
 import { applyVesselCrewLoss } from './shipCrew';
 import { postesRecrutables } from './carriers';
+import type { GestesDe } from './classesDesActions';
 
 /** Ce que lit la garde d'un lieu. */
 type EtatDesGardes = EtatDesCompagniesEtPlaces & Pick<Jeu, 'worldMap' | 'tenants' | 'gameTime' | 'postesDesLieux'> & Partial<CatalogueDeLaPartie>;
@@ -496,7 +498,7 @@ function refusDuTravail(s: Jeu & CatalogueDeLaPartie, { de, vers, nombre }: Affe
 }
 
 /** Combien d'hommes du profil `profil` sont en armes au bout `{ lieu, poste, travail }` : au travail où les a mis le poste, au poste du lieu, ou, sans lieu,
- *  dans les rangs de la compagnie `c` ; `aLaRecolte`, où la milice va en toute saison. PUR. MSRC 40 l.269 */
+ *  dans les rangs de la compagnie `c` ; `aLaRecolte`, où la milice va en toute saison. PUR. MSRC 40 l.267 */
 function auPoste(s: Jeu & CatalogueDeLaPartie, c: Compagnie, profil: HommeDuLieu['id'], { lieu, poste, travail }: Exclude<BoutDAffectation, { role: Id<'crewRole'> }>, aLaRecolte: boolean): number {
   if (travail !== undefined) return troupesDe(s.postesDesLieux[lieu]?.travaux?.[travail]?.equipe).find((t) => t.poste === poste && t.id === profil)?.nombre ?? 0;
   const source = (lieu === undefined ? c.effectif : placeById(s.worldMap!, lieu)?.effectif) ?? {};
@@ -507,7 +509,7 @@ function auPoste(s: Jeu & CatalogueDeLaPartie, c: Compagnie, profil: HommeDuLieu
  *  ville où elle se tient, ou dont elle n'est ni le tenant, elle ou l'un des siens, ni le chef du poste (`commandeLePoste`) ; la milice menée hors de son lieu, ou
  *  hors de ses saisons (`effectifEnArmes`) ; un Guet que le lieu n'a pas, ou d'une autre faction ; un poste dont le chef la tient pour rivale (`estRival`) ; un poste qui refuse de servir (`postesRefuses`), sauf à
  *  quitter un travail ; un rôle que le bord refuse (`refusDuBord`), un travail impossible (`refusDuTravail`) ; plus d'hommes que le poste
- *  n'en a ; `null` : elle les affecte. PUR. MSRC 40 l.269-271 ; MCLB 07 l.309 */
+ *  n'en a ; `null` : elle les affecte. PUR. MSRC 40 l.267-269 ; MCLB 07 l.309 */
 export function refusDAffecter(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, a: Affectation): RaisonDuRefus | null {
   if (s.battle) return { motif: 'tourApresLeCombat' };
   if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
@@ -608,6 +610,18 @@ export function redeployerLesGuets(get: Get, set: Set, delits: (lieu: IdDeLieu) 
     ecrireLEffectif(get, set, presse.lieu, (e) => avecLesHommes(e, homme, 1));
   }
 }
+
+/** Les actions que `creerActionsDeLaGarde` joue. */
+export interface ActionsDeLaGarde {
+  /** Affecte des hommes d'un lieu que la compagnie `compagnie` tient en propre, d'un poste à un autre, à un autre lieu de la
+   *  même ville, dans ses rangs ou de ses rangs, et de même entre ces postes et les travaux de défense du lieu, ou les rôles de l'équipage salarié de son navire (`Affectation`, noyau/garde). Refus DIT (`refusDAffecter`). MyEdO/game#7672 */
+  affecterDesHommes: (compagnie: IdDeCompagnie, affectation: Affectation) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  affecterDesHommes: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDeLaGarde>;
 
 /** Les verbes des hommes d'un lieu. */
 export function creerActionsDeLaGarde(get: Get, set: Set) {

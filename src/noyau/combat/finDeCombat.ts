@@ -1,163 +1,81 @@
-import { evacuerLesVehicules } from '../stationABord';
-import { EFFET_BETE_EN_FUITE } from '../../engine/effetsActifs';
-import { nomDe } from '../../engine/nom';
 import { sortsDesEtatsDe } from '../../engine/actorView';
+import { herosALEmplacement } from '../monde/acteurDeScene';
+import { balayerLesNavires } from './renforts';
+import { retirerLePoste } from '../../engine/items/lacher';
+import { isEngin } from '../../engine/structures';
+import { evacuerLesVehicules } from '../stationABord';
 import { maxBy } from '../../engine/pick';
 import { groupesDe, groupMatch } from '../../engine/groups';
 import type { PlayerText } from '../../i18n/playerText';
-import { nomDejaVu, porteurEnVue } from '../visionDuGroupe';
-import type { Jeu, BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { PendingVictory, Perte, PertesDesCamps } from '../pendings/echeances';
 import type { SouffleAuPoint } from '../pendings/cloture';
 import type { SouffleDeSort } from '../pendings/gels';
 import type { FileDeFrappes } from '../pendings/fuite';
-import type { LootGear } from '../pendings/butin';
 import type { Combatant, Difficulty } from '../../engine/types';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { entiteDAction, ev, evLines, journaliser, prolonger } from '../combatLog';
 import type { AuteurDuGeste, CombatEventKind } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
-import { setVesselHull, persistHullWounds, coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire } from '../voyageEnMer/coque';
-import { postesDeLaCoque } from '../../engine/vehicle';
-import { estLeNavireDeCampagne, garderLaCoque, rendreLesPieces } from '../monde/coqueDeCampagne';
-import { centiemesDuButin, garderLesNaviresPris } from '../navirePris';
-import { rendreLesGensDuBord } from '../gensDuBordEnBataille';
-import type { IssuesDesCamps } from '../../engine/combat';
+import { estLeNavireDeCampagne } from '../monde/coqueDeCampagne';
+import type { IssuesDesCamps } from '../../engine/toucheResolue';
 import { clearEngagementOf } from '../../engine/engagement';
 import { adversairesEngages } from './surnombre';
-import { expositionDesDecors, distanceAuSol } from '../monde/footprint';
-import { freeAttackSourcesOf, exposeChaqueJour } from '../triggeredEffects';
-import { maitriseLaMalepierre, malepierreItemOf } from '../../engine/magic';
-import { flattenFlow } from '../../engine/flowCore';
-import { estOpDAttaquesSubies } from '../../engine/famillesDOps';
-import { poserEnScene, survitALaRencontre } from '../summonFlow';
-import { etapeDExposition, liesParLaCorruption } from '../corruptionFlow';
-import { degresDExposition, pireExposition, recoitLaCorruption } from '../../engine/corruption';
-import type { ExposureLevel } from '../../engine/corruption';
-import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
-import { easeDifficulty } from '../../engine/tests';
+import { distanceAuSol} from '../monde/footprint';
+import { freeAttackSourcesOf } from '../triggeredEffects';
 import type { TestResult } from '../../engine/tests';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { synchroniserLesEtatsNavals } from '../../engine/shipCritical';
 import { tenirLesBetesDuNavire } from '../navireOps';
-import { brulerHorsDuRound, eteindreLeFeu, fixerLUsureDuMateriel } from '../incendieDeCoque';
-import { balayerLesNavires } from './renforts';
+import { brulerHorsDuRound } from '../incendieDeCoque';
 import { adversesEnJeu, seFinitSansLeGroupe } from './blocsEnJeu';
 import { accueillirLesRenforts } from './entreeEnLice';
 import { beginShipwreck } from '../shipwreck';
-import { isEngin, isInanimate } from '../../engine/structures';
-import { retirerLePoste } from '../../engine/items/lacher';
-import {
-  actorIn,
-  apresLeReport,
-  ecrireActeur,
-  inBattleId,
-  porteurParId,
-  possessionEnJeu,
-  acteursEnJeu,
-  betesSuivies,
-} from '../monde/combatants';
-import { ecrireLeCorpsDeLaBete, estVivante } from '../../engine/possession';
-import { detruireLaPossession } from '../possessionsFlow';
-import {
-  auSeuilDeBlessures,
-  finDUnCamp,
-  finSi,
-  introductionsDesCamps,
-  issueDeLObjectif,
-  issuesDesCamps,
-  sortieDuGroupe,
-} from '../objectifDeBataille';
-import { blocDuCamp, campDesigne, campsPresents } from '../blocs';
+import { isInanimate } from '../../engine/structures';
+import { apresLeReport, inBattleId, porteurParId, possessionEnJeu, acteursEnJeu, betesSuivies} from '../monde/combatants';
+import { auSeuilDeBlessures, finDUnCamp, finSi, issueDeLObjectif, issuesDesCamps, sortieDuGroupe } from '../objectifDeBataille';
 import type { FinDeLObjectif } from '../objectifDeBataille';
-import { payerLOffrande, remettreAuVainqueur, tenirLesObjetsDuScenario } from '../objetsDuScenario';
-import { ficheDuPnjDeScene } from '../monde/sceneNpc';
-import { garanti } from '../../lib/garanti';
-import { tableTotale } from '../../lib/tableTotale';
+import { leverLesPieges } from '../pieges';
+import { remettreAuVainqueur, tenirLesObjetsDuScenario } from '../objetsDuScenario';
 import { touchActors } from '../combatOrParty';
-import { adverseAuGroupe, campOf, CAMPS_ADVERSES, followsCharacterRules, type CampDeLaRencontre } from '../../engine/relations';
-import type { Camp } from '../../engine/relations';
-import { payerLesVictoires } from '../paieDesAmbitions';
-import {
-  estTerrasse,
-  isOutOfAction,
-  hasCondition,
-  applyZeroWounds,
-  hemorragieImmediate,
-  COND,
-  effetActif,
-  absentDuMonde,
-  partiDebout,
-  sortirDeLaRencontre,
-  sourceDeLEtat,
-} from '../../engine/conditions';
-import { carryOverState, sortieDeRencontre } from '../../engine/persistence';
+import { adverseAuGroupe, campOf } from '../../engine/relations';
+import { isOutOfAction, hemorragieImmediate, sourceDeLEtat } from '../../engine/poseDesEtats';
+import { applyZeroWounds, absentDuMonde, sortirDeLaRencontre } from '../../engine/conditions';
 import { auteurDeLaCause, constaterDeces, sortDeLaCause, survivreParLeDestin } from '../../engine/fortune';
-import { diseaseDefs, epreuveDeContraction, sujetDeContraction, tireSonEpreuve } from '../../engine/disease';
-import { expositionDue, trierLesExpositions, type DiseaseExposure } from '../../engine/expositionDeMaladie';
-import type { EpreuveDeMaladie, PorteurDeMaladies } from '../../engine/disease';
-import { prendreAmputationsDifferees } from '../../engine/critical';
+import { sujetDeContraction } from '../../engine/disease';
 import { rangeeADistance, rangeeDeDispersion } from '../../engine/scatter';
-import { dayIndex } from '../../engine/clock';
-import { catalogueDu } from '../../engine/catalogueDu';
-import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import { entreeDe, entreeOfferteDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { momentDeLaRecuperation } from '../../engine/regimeDesBlessures';
-import { combatStakeRef, derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { toBrass, fromBrass } from '../../engine/money';
+import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { perdreUnHomme } from '../marques';
-import { partyMoneyTotal, condCtx } from '../bourseFlow';
-import { usurerLesStructures, type VictoryCondition } from '../monde/scene';
+import type { VictoryCondition } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { movementRemaining, desengagerLeCouple } from '../mount';
-import { poserLAltitude } from '../monde/shipPostes';
 import { estNavire } from '../../engine/coque';
-import { ETATS_HORS_DE_COMBAT } from '../../engine/etatsHorsDeCombat';
 import { refreshAllDefendedPsych, clearPsychOf } from '../../engine/psychology';
-import { meteoDuLieu, cielSubiPar } from '../meteoDuLieu';
-import { magieDuLieu } from '../magieDuLieu';
-import { influenceMalveillanteDuLieu } from '../../engine/magicEnvironment';
 import type { Pt } from '../monde/path';
 import { bus, EVT } from '../bus';
 import { emitCombatEvent } from '../combatEvents';
 import { peserLesBandes } from '../deroute';
-import { emmenerLesBetesDeCharge } from '../lienDeLaBete';
 import { offrirLaPoursuite, poursuivreLesFuyards } from '../poursuiteDuCombat';
 import { balayerLesGrappins } from '../grappins';
-import { garderLesFichesDesPnj, removeEntities } from '../combatPlacement';
-import { herosALEmplacement } from '../monde/acteurDeScene';
 import { releaseUnavailableSeats } from '../monde/seating';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { applyEffects, EFFECT_HANDLERS, echoirLesReconstitutions } from '../effets/effets';
-import { gearFromEffects, butinDesVaincus, vaincusADepouiller, verserLesBourses, avantLesPertes, pertesDuCombat } from '../effets/butin';
 import { drainPendingLog } from '../effets/journal';
-import { cloturer, comptePorteursDeSuite } from '../effets/suites';
-import { bandeTenue, jetSurfaced } from '../sieges';
-import { routeTriggeredTest, acheverLesEffetsSansEtat } from './triggeredTest';
+import { jetSurfaced } from '../sieges';
+import { acheverLesEffetsSansEtat } from './testsSubis';
 import { defaireLesCouples } from './desarconnement';
 import { lacherLesTraines } from './etrier';
 import { lacherPrise } from './paroi';
 import { avantLeCoupEnSuspens, destinEnAttente, ouvrirLaFenetreDuDestin } from './hitModifiers';
-import { testDeCombatBrut, resolveManeuver } from '../combatManeuvers';
-import type { Effect } from '../../data/schemas/defs-scenes/effets';
-import { runCascadeImmediate, bornerLaSequenceOuverte, dropBattleSequences, etapeEnAttente, libererLesPnjsHeberges } from '../cascade';
-import { nightBands, splitBandRows } from '../nightBands';
-import { combatEndBands } from '../combatEndBands';
-import { surfaceOf, monoStep, pousseSi, openSequence, openBand, pushMono, stepPrecision } from '../rollSeam';
-import { ligneDeContraction } from '../contraction';
-import { bandeDeContraction, etapesDesEpreuves, ouvrirLesEpreuves, porteurDeContraction } from '../maladiesALaPorte';
-import type { EpreuveATirer } from '../maladiesALaPorte';
-import { garderLesAbsents, rappelerLesFinsDeTour, rappelerLesOrphelins, rappelerSansLanceur } from '../retraitDuJeu';
-import type { BuiltCascadeStep } from '../stepBrand';
-import { entreeDeConsequencePerdue, entreeDeJalon } from '../../engine/journal';
-import type { Designe, EntreeDuJournal } from '../../engine/journal';
-import { compagnieDeLaPlace, effectifDeLaCompagnie, herosPlaces, membreParId, placeDuHeros, survivantsPlaces } from '../compagnies';
-import { repartirLeButin } from '../affairesDesMorts';
-import { receveursDuButin } from '../lieutenants';
+import { testDeCombatBrut } from '../battement';
+import { resolveManeuver } from '../combatManeuvers';
+import { bornerLaSequenceOuverte, etapeEnAttente } from '../sequenceOuverte';
+import { dropBattleSequences, libererLesPnjsHeberges } from '../cascade';
+import { pushMono } from '../rollSeam';
+import { rappelerLesOrphelins } from '../retraitDuJeu';
+import { entreeDeConsequencePerdue } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
+import { herosPlaces } from '../compagnies';
 import { effetAgissant } from '../../engine/suspension';
 import { mirrorPools } from '../../engine/advantagePool';
 import {
@@ -167,17 +85,19 @@ import {
   disparuDeLaRencontre,
   opDeLaFrappe,
 } from './deplacement';
-import { crediterLAuteur, auteurEnVictime, eprouverLeLien, exploser, finirLesCritiques } from './critique';
+import { crediterLAuteur, auteurEnVictime, eprouverLeLien, exploser } from './critique';
 import { collapseStructure } from './critiqueDeStructure';
 import { activeCombatant } from './arme';
 import { markActed, scellerLeDeplacement } from './tourPilote';
-import { retarderLaMort, effacerLesTelegraphes, accorderLOrdreDesAppareils } from './tour';
-import { jeterLesBombes, poserLEngin } from './mecheDEngin';
-import { delierLeHorsDeCombat, destinDeLaTrahison, rebondir } from './coup';
+import { retarderLaMort, accorderLOrdreDesAppareils } from './tour';
+import { delierLeHorsDeCombat, rebondir, destinDeLaTrahison } from './coup';
+import { poserLEngin } from './mecheDEngin';
 import type { ActionId } from './arme';
 import { poursuivreLesFrappes } from './gratuites';
 import { coupEnCours } from './defense';
-import { refermer } from '../stateFields';
+import { ouvrirLaBandeDeContraction, ouvrirLaFinDeLaBataille, sansDebutDeRound } from './contagionsDeFin';
+import { cloreLeCombatQuitte, finishCombatEnd } from './victoire';
+import { COND } from '../../engine/etatsNommes';
 
 /**
  * COMPLÉTION de la Fuite (LDB 15 l.66-68), APRÈS que le coup gratuit soit résolu : États Brisés d'un
@@ -390,12 +310,12 @@ export function cloreLaReprise(get: Get, set: SetFn, target: Combatant, log: Ent
  * et vérifie la fin de combat ; HORS COMBAT trace le `journal`. C'est la SORTIE commune — `combatOrParty`
  * fournit la RÉSOLUTION des acteurs (`actorIn`/`touchActors`), ce helper la finalisation.
  * `selectedSpellId:null` est neutre pour une action non-incantation (déjà null).
- * `geste` nomme l'auteur des lignes (`null` : un auteur hors des combattants, le chirurgien PNJ de l'infirmerie) et
- * l'action jouée, que la première ligne porte. `gratuite` : le geste ne prend pas l'Action, et rend le déplacement irrévocable.
+ * `geste` nomme l'auteur des lignes (`null` : un auteur hors des combattants, le chirurgien PNJ de l'infirmerie),
+ * l'action jouée, que la première ligne porte, et celui qu'elle vise. `gratuite` : le geste ne prend pas l'Action, et rend le déplacement irrévocable.
  * `touches` : ceux que le geste a pu muter hors combat (`touchActors`), tous sans elle.
  */
-export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string; action?: ActionId } | { auteur: null }, lines: EntreeDuJournal[], kind: CombatEventKind = 'information', gratuite = false, touches?: readonly string[]): void {
-  const qui: AuteurDuGeste = geste.auteur === null ? {} : { actorId: geste.auteur, entite: 'action' in geste ? entiteDAction(geste.action) : undefined };
+export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string; action?: ActionId; vers?: string } | { auteur: null }, lines: EntreeDuJournal[], kind: CombatEventKind = 'information', gratuite = false, touches?: readonly string[]): void {
+  const qui: AuteurDuGeste = geste.auteur === null ? {} : { actorId: geste.auteur, targetId: geste.vers, entite: 'action' in geste ? entiteDAction(geste.action) : undefined };
   const battle = get().battle;
   if (battle) {
     // Filet de sécurité (cf. applyAttackResult) : un hook profond (ex. `onGainCondition` d'un ennemi
@@ -415,172 +335,6 @@ export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string
   }
 }
 
-/** `lanceur` est-il « à proximité d'une Influence corruptrice » (LDB 46 l.92 / page 182) ? Data-driven :
- *  soit le lieu est marqué corrompu (flag de scène/campagne `corruption`, posé par un Effet setFlag de
- *  l'éditeur — décision D1), soit la scène porte un décor à Degré d'Exposition (`expositionDesDecors`, LDB 19 l.40),
- *  soit un phénomène du lieu est une Influence malveillante (`influenceMalveillanteDuLieu`),
- *  soit un combattant présent rayonne la Corruption (Trait `corruption`, réutilise
- *  `worstCorruptionExposure`), soit un combattant présent PORTE une malepierre (« Se trouver à proximité
- *  d'une malepierre », `data/trappings.json`, reconnue par sa DONNÉE via `malepierreItemOf` — jamais par
- *  id), soit un combattant présent est exposé chaque jour par ce qu'il porte (`exposeChaqueJour`). ADE II 21 l.166, l.181.
- *  La malepierre ne compte pas pour qui la maîtrise (`maitriseLaMalepierre`). CRB 070 l.139
- *  Le Trait du lanceur ne compte pour lui que sous la « Règle du 8 » : LDB 46 l.92 ; VDM 10 l.159 ; CRB 070 l.129.
- *  Consommé par `suitesDuTest` et par la table relevée (`applyMiscast`). */
-export function castNearCorruption(get: Get, lanceur: Combatant): boolean {
-  const { flags, scene, battle, catalogue: cat } = get();
-  if (flags['corruption'] || (scene && expositionDesDecors(scene, null, cat)) || influenceMalveillanteDuLieu(magieDuLieu(get(), lanceur), cat)) return true;
-  const horsDeCause = !politiqueDIncantation('influenceCorruptrice', cat).lanceurCompris;
-  if (battle && worstCorruptionExposure(battle.combatants, horsDeCause ? lanceur : null, cat)) return true;
-  const combatants = battle ? battle.combatants : get().party;
-  const horsDeCompte = maitriseLaMalepierre(lanceur, cat);
-  return combatants.some((c) => (!horsDeCompte && !!malepierreItemOf(c)) || exposeChaqueJour(get, c));
-}
-
-/**
- * ENTRÉE DE RÈGLE d'un Test de Contraction (LDB 20) — DISCRIMINANT de bande, jamais un libellé :
- *  - `infection` : Infection Mineure d'après Blessure critique (LDB 20 l.86) ;
- *  - `contagion` : exposition à une créature/source infectée (LDB 20 l.25/l.51) ;
- *  - `chirurgie` : suites d'une opération (LDB 10 l.182, hors combat).
- * Deux entrées peuvent réclamer la MÊME maladie au MÊME personnage — d'où deux fenêtres, pas une.
- */
-export type ContractionEntry = 'infection' | 'contagion' | 'chirurgie';
-
-/** LDB 18 l.296 ; LDB 20 l.25, l.51, l.86 ; EDO 82 l.59-61 */
-interface CombatEndDiseaseTest extends EpreuveDeMaladie { entry: ContractionEntry; disease: string; label: PlayerText; instant?: boolean; transmetteur?: DiseaseExposure['transmetteur'] }
-
-/**
- * DÉCIDE et CONSOMME les Tests de fin de combat DUS pour le porteur `c` retenu par `ouvrirLaFinDeRencontre`
- * (LDB 18 l.296 ; LDB 20 l.25, l.51, l.86 ; LDB 19 ; #143 ; #6306) — SOURCE UNIQUE de
- * la décision : les marqueurs (`tookCriticalThisFight`/`woundDressed`/`diseaseExposure`/`corruptionExposure`) sont purgés ICI
- * (idempotent). Retourne la LISTE des Tests de Contraction de maladie dus + le NIVEAU d'exposition à la
- * Corruption (le plus fort du pire des créatures affrontées et de son marqueur) s'il la reçoit (`recoitLaCorruption`), ou `null`. PUR de RNG (aucun
- * jet) : le jet vit dans l'étape de cascade (manuel) OU dans la résolution inline (non-interactif).
- */
-function decideCombatEndHeroTests(
-  c: Combatant, worstCorruption: ExposureLevel | null, jour: number, cat: Catalogue,
-): { diseases: CombatEndDiseaseTest[]; aTirer: EpreuveATirer[]; corruption: ExposureLevel | null; contenue?: Difficulty } {
-  const dm = regle('maladie-mode', cat) as string;
-  const diseases: CombatEndDiseaseTest[] = [];
-  // LDB 20 l.35, l.86 ; LDB 18 l.296
-  if (c.tookCriticalThisFight && entreeOfferteDe('maladies', 'infection-mineure', cat)) {
-    const dressed = c.woundDressed;
-    if (!c.dead && !dressed && dm === 'full' && expositionDue(c, 'infection-mineure', jour, cat))
-      diseases.push({ entry: 'infection', disease: 'infection-mineure', ...epreuveDeContraction('infection-mineure', c, cat), label: stepPrecision(refLabel('maladies', { id: 'infection-mineure' }, undefined, cat), tr('step.blessureCritique')) });
-  }
-  c.tookCriticalThisFight = false; // consommé (idempotent)
-  c.woundDressed = false;
-  // Exposition aux Maladies (LDB 20 l.25/51 ; LDB 85 l.187/225) — SOURCE UNIQUE `diseaseExposure` (Infecté/
-  // Rongeur/Maladie/munition/Contagieux exposent via l'op `exposeDisease`). Épreuve = celle de la
-  // maladie (`epreuveDeContraction`), décalée des crans de l'exposition (Contagieux,
-  // EDO 82 l.59-61 : « 2 niveaux plus difficile » → shift −2 ; « incubation “Instantanée” » → `instant`).
-  // 'off' : aucune contraction. Celles qui se testent à la fin du jour l'attendent (LRCC 65 l.59).
-  const { dues, duJour } = trierLesExpositions(c.diseaseExposure, cat);
-  const { tests, aTirer } = c.dead ? { tests: [], aTirer: [] } : contagionsDues(c, dues, jour, cat);
-  diseases.push(...tests);
-  c.diseaseExposure = duJour;
-  const corruption = pireExposition([worstCorruption, c.corruptionExposure]);
-  const contenue = corruption === worstCorruption ? undefined : c.corruptionContenue;
-  c.corruptionExposure = c.corruptionContenue = undefined;
-  return { diseases, aTirer, corruption: !c.dead && recoitLaCorruption(c, cat) ? corruption : null, ...(contenue ? { contenue } : {}) };
-}
-
-/** Les Tests de Contraction que doivent les `expositions` du `porteur` (op `exposeDisease`) le jour `jour` :
- *  l'épreuve de la maladie (`epreuveDeContraction`), sa Difficulté décalée des crans de l'exposition ; ou l'épreuve
- *  qu'elle tire d'abord (`aTirer`). LDB 20 l.25/51 ; EDO 82 l.59-61 ; CRB 039 l.29 ; Lustria 79 l.111-126 */
-export function contagionsDues(porteur: PorteurDeMaladies, expositions: readonly DiseaseExposure[], jour: number, cat: Catalogue): { tests: CombatEndDiseaseTest[]; aTirer: EpreuveATirer[] } {
-  const tests: CombatEndDiseaseTest[] = [];
-  const aTirer: EpreuveATirer[] = [];
-  if (regle('maladie-mode', cat) === 'off') return { tests, aTirer };
-  for (const { disease, difficultyShift: crans = 0, instant, transmetteur } of expositions) {
-    const def = diseaseDefs(cat)[disease];
-    if (!def || !expositionDue(porteur, def.id, jour, cat)) continue;
-    if (tireSonEpreuve(def.id, cat)) {
-      aTirer.push({ maladieId: def.id, crans, ...(instant ? { instant: true } : {}) });
-      continue;
-    }
-    const { sujet, difficulty } = epreuveDeContraction(def.id, porteur, cat);
-    tests.push({
-      entry: 'contagion',
-      disease: def.id,
-      sujet,
-      difficulty: easeDifficulty(difficulty, crans),
-      label: stepPrecision(tr('step.contagion'), refLabel('maladies', { id: def.id }, undefined, cat)),
-      ...(instant ? { instant: true } : {}),
-      ...(transmetteur ? { transmetteur } : {}),
-    });
-  }
-  return { tests, aTirer };
-}
-
-/** HORS COMBAT, les expositions des porteurs `ids` (`porteurParId` : héros, réserve, bête qui suit le groupe ; op
- *  `exposeDisease`) se résolvent tout de suite : une bande de Tests de Contraction par maladie et épreuve, même
- *  applier que le bilan de combat ; les marqueurs sont consommés, sauf ceux que la fin du jour éprouve. LDB 20 l.25/51 ;
- *  Lustria 87 l.51 ; LRCC 65 l.59 */
-export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]): void {
-  const { catalogue: cat } = get();
-  const exposes = ids.flatMap((id) => {
-    const h = porteurParId(get(), id);
-    return h && trierLesExpositions(h.diseaseExposure, cat).dues.length ? [h] : [];
-  });
-  if (!exposes.length) return;
-  const bandes = new Map<string, { test: CombatEndDiseaseTest; porteurs: Combatant[] }>();
-  const epreuves: { id: string; aTirer: EpreuveATirer[] }[] = [];
-  for (const h of exposes) {
-    if (h.dead) continue;
-    const { tests, aTirer } = contagionsDues(h, trierLesExpositions(h.diseaseExposure, cat).dues, dayIndex(get().gameTime), cat);
-    epreuves.push({ id: h.id, aTirer });
-    for (const d of tests) {
-      const cle = `${d.disease}|${JSON.stringify(d.sujet)}|${d.difficulty}|${d.instant ? 'instant' : ''}|${JSON.stringify(d.transmetteur ?? null)}`;
-      const bande = bandes.get(cle) ?? { test: d, porteurs: [] };
-      bande.porteurs.push(h);
-      bandes.set(cle, bande);
-    }
-  }
-  for (const h of exposes) h.diseaseExposure = trierLesExpositions(h.diseaseExposure, cat).duJour;
-  set((s) => ecrireActeur(s, exposes.map((h) => h.id), (h) => ({ ...h })));
-  for (const { test, porteurs } of bandes.values()) {
-    ouvrirLaBandeDeContraction(get, set, porteurs, test, test.label);
-  }
-  for (const { id, aTirer } of epreuves) ouvrirLesEpreuves(get, set, id, aTirer);
-}
-
-/** Pire Degré d'EXPOSITION à la Corruption que `combattants`, quel que soit leur camp, font subir à `c`, et le premier qui le porte ;
- *  `null` si aucun autre que lui n'est corrompu. LDB 85 l.87 ; LDB 19 l.27, l.41 */
-function worstCorruptionExposure(combattants: readonly Combatant[], c: Pick<Combatant, 'id'> | null, cat: Catalogue): { niveau: ExposureLevel; auteurId: string } | null {
-  const corrompus = combattants.filter((x) => x.id !== c?.id).map((x) => ({ auteurId: x.id, degres: degresDExposition(x, cat) }));
-  const niveau = pireExposition(corrompus.flatMap((x) => x.degres));
-  return niveau && { niveau, auteurId: garanti(corrompus.find((x) => x.degres.includes(niveau)), niveau, 'porteur du Degré').auteurId };
-}
-
-/**
- * ROUTE une bande par PILOTE : les rangées des porteurs pilotés à la main rejoignent la cascade
- * INFLUENÇABLE (`steps`), les autres (cadence auto, siège absent, hors d'action) forment une bande
- * RÉSOLUE D'OFFICE — jamais silencieuse : son applier applique et journalise. Une étape que la
- * fabrique a REFUSÉ de bander suit le chemin d'origine (elle ne peut pas se dissoudre dans une
- * scission de rangées). Couture COMMUNE aux deux familles que la fin de combat consomme : ses propres
- * jets de bilan et la file d'entretien différée.
- */
-function routeBandByPilot(
-  get: Get, set: SetFn, band: BuiltCascadeStep, steps: BuiltCascadeStep[], manual: (id: string) => boolean,
-): void {
-  if (!band.participants) {
-    const c = band.actorId ? porteurParId(get(), band.actorId) : undefined;
-    if (c && manual(c.id)) steps.push(band);
-    else runCascadeImmediate(get, set, [band]);
-    return;
-  }
-  const { kept, others } = splitBandRows(band, manual);
-  if (kept) steps.push(kept);
-  if (others) runCascadeImmediate(get, set, [others]); // conséquence appliquée + journalisée par l'applier
-}
-
-/** La fin de rencontre de la `battle` conclue : un geste différé encore en attente ne partira plus, ses télégraphes
- *  s'effacent (#3058), puis la fin de rencontre se décide sur ses combattants (`ouvrirLaFinDeRencontre`). */
-function ouvrirLaFinDeLaBataille(get: Get, set: SetFn, battle: BattleState, issues?: IssuesDesCamps): void {
-  for (const c of battle.combatants) effacerLesTelegraphes(get, set, c.id);
-  ouvrirLaFinDeRencontre(get, set, battle.combatants, issues);
-}
-
 /**
  * CASCADE de fin de combat (LDB 18/19/20) : la fin de rencontre de la bataille (`ouvrirLaFinDeLaBataille`), puis la
  * séquence RÉELLEMENT ouverte porte les issues `issues` (`combatEndBoundary`) : à sa fermeture, le store enchaîne sur
@@ -597,117 +351,9 @@ export function openCombatEndCascade(get: Get, set: SetFn, issues: IssuesDesCamp
   bornerLaSequenceOuverte(get, set, { combatEndBoundary: issues });
 }
 
-/**
- * DÉCISION de fin de RENCONTRE (LDB 18/19/20) sur ses `combattants` — la bataille, ou la série d'attaques subies
- * (`fermerLaSerieSubie`) : elle PRÉCÈDE le report (`sortieDeRencontre`), qui perd les marqueurs de rencontre.
- *
- * « Une situation = une fenêtre » (#1117 L4) : les Tests dus sont bâtis pour TOUS les porteurs vivants
- * (`followsCharacterRules`, ou bête possédée : `possessionEnJeu`, #143, #6306), puis
- * REGROUPÉS par ENTRÉE DE RÈGLE (`combatEndBands`) — une bande par (Infection post-critique | Contagion
- * d'une maladie), une bande par Degré pour l'Exposition à la Corruption (le pire des créatures affrontées,
- * ou celui du décor côtoyé s'il est plus fort). Chaque bande est ensuite SCINDÉE par pilote (`routeBandByPilot`) : rangées
- * pilotées à la main dans la cascade influençable (Chance/Résilience offertes, conséquence à la
- * validation), les autres résolues d'office.
- *
- * Les marqueurs sont consommés ici. La bataille donne ses issues `issues` à la séquence ouverte (`combatEndBoundary`).
- */
-export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Combatant[], issues?: IssuesDesCamps): void {
-  const steps: BuiltCascadeStep[] = [];
-  const monos: BuiltCascadeStep[] = [];
-  const inlineLines: EntreeDuJournal[] = [];
-  // Amputations DIFFÉRÉES à la fin de la rencontre (LDB 18 l.171 : « Une fois la rencontre terminée… ») :
-  // le nœud ARMÉ au critique (`Combatant.amputationsDues`, enjeu posé) part par la PORTE canonique — porteur
-  // SURFACÉ : étape influençable APPENDÉE à la cascade 'combat' de fin de combat (`startCascade` OU-e la
-  // borne quand `openSequence` suit), en bataille comme à la fermeture d'une série (`fermerLaSerieSubie`, la série
-  // encore posée) ; sinon voie inline de la porte, dont le journal est drainé ici.
-  for (const c of combattants) {
-    if (c.dead) continue;
-    for (const { critiqueId, regenerable, location, label, flow } of prendreAmputationsDifferees(c)) {
-      const avant = comptePorteursDeSuite(get());
-      routeTriggeredTest(get, set, c, c, flow, {
-        idNeuf: get().forgerUnId, auteurId: null, label, regenerable,
-        ...(critiqueId ? { critiqueId, location, origineDuCoup: 'critique' } : {}),
-      });
-      if (critiqueId) finirLesCritiques(get, set, c, {
-        enAttente: comptePorteursDeSuite(get()) > avant,
-        fins: [{ verbe: 'cloreLeCritique', cibleId: c.id, critiqueId, auteurId: null, location, label, pertes: [] }],
-      }, inlineLines);
-    }
-  }
-  inlineLines.push(...drainPendingLog(get, set).map((e) => e.entree));
-  const exposes = new Map<string, { c: Combatant; niveau: NonNullable<ReturnType<typeof decideCombatEndHeroTests>['corruption']>; contenue?: Difficulty; auteurId?: string }>();
-  for (const c of combattants) {
-    if (c.dead || !(followsCharacterRules(c) || possessionEnJeu(get(), c.id)?.nature === 'bete')) continue; // LDB 18 l.5 ; LDB 20 l.14, l.25, l.200 ; #143 ; #6306
-    const affrontee = worstCorruptionExposure(combattants, c, catalogueDu(get()));
-    const decided = decideCombatEndHeroTests(c, affrontee?.niveau ?? null, dayIndex(get().gameTime), get().catalogue);
-    for (const d of decided.diseases) {
-      // L'id porte l'ENTRÉE DE RÈGLE en plus de la maladie : l'Infection post-critique et la Contagion
-      // peuvent viser la MÊME maladie chez le MÊME personnage (LDB 20 l.86 vs l.25/l.51) — deux étapes de
-      // même id étaient injoignables (la surface de rangée keye par id nu).
-      const step = monoStep({
-        id: `maladieDeFinDeCombat-${c.id}-${d.entry}-${d.disease}`, kind: 'maladieDeFinDeCombat', actor: c, icon: 'medical/infection',
-        difficulty: d.difficulty,
-        ligne: { ...ligneDeContraction(c, d.disease, meteoDuLieu(get()).subi, get().catalogue, d.sujet, d.transmetteur), ciel: undefined, combat: { kind: 'test' } },
-        label: d.label, meta: { entry: d.entry, disease: d.disease, ...(d.instant ? { instant: true } : {}), ...(d.transmetteur ? { transmetteur: d.transmetteur } : {}) },
-        stake: combatStakeRef('combat-fin-maladie', { entryId: d.disease }, get().catalogue),
-        menace: 'maladie', // Test de Contraction = « résister à la Maladie » (Résistance (Menace), LDB 10)
-      }, get().catalogue);
-      pousseSi(monos, step);
-    }
-    steps.push(...etapesDesEpreuves(c.id, decided.aTirer, steps.length, get().catalogue));
-    if (decided.corruption) exposes.set(c.id, { c, niveau: decided.corruption, contenue: decided.contenue, ...(affrontee?.niveau === decided.corruption ? { auteurId: affrontee.auteurId } : {}) });
-  }
-  // ADE3 70 l.47
-  for (const { c, niveau, contenue, auteurId } of [...exposes.values()]) for (const lie of liesParLaCorruption(get(), c)) if (!exposes.has(lie.id)) exposes.set(lie.id, { c: lie, niveau, contenue, ...(auteurId === undefined || auteurId === lie.id ? {} : { auteurId }) });
-  for (const { c, niveau, contenue, auteurId } of exposes.values()) {
-    pousseSi(monos, etapeDExposition(c, { niveau, auteurId }, 'physique', contenue, undefined, get().catalogue));
-  }
-  // Rangée qui rejoint la cascade influençable : porteur SURFACÉ (#1262 — le héros d'un autre siège en
-  // est, c'est SON joueur qui roule) et pas hors d'action, sinon par sa fuite. `isOutOfAction` est le critère MÉTIER du
-  // site : ici il fait tomber le Test dans la voie RÉSOLUE D'OFFICE (il est jeté), là où la fin de Round
-  // le SAUTE tout court (`openRoundEndCascade`) — divergence MESURÉE (#1265).
-  const manual = (id: string) => { const c = actorIn(get(), id); return !!c && surfaceOf(get, c.id) && (partiDebout(c) || !isOutOfAction(c, get().catalogue)); };
-  // Le dé d'entretien appartient aussi au héros du groupe resté hors de la file (#253, CRB 038 l.13), celui d'une
-  // Exposition partagée au lié qui n'est pas de la rencontre (ADE3 70 l.47).
-  const pilote = (id: string) => {
-    const c = porteurParId(get(), id);
-    return !!c && surfaceOf(get, id) && (partiDebout(c) || !isOutOfAction(c, get().catalogue));
-  };
-  if (inlineLines.length) get().ecrireAuJournal(inlineLines);
-  for (const band of combatEndBands(monos)) routeBandByPilot(get, set, band, steps, pilote);
-  // Tests d'entretien du FRANCHISSEMENT DE JOUR mis en file pendant le combat (#253) : consommés ICI, à la
-  // MÊME cadence-awareness que les jets de fin de combat — la file porte des BANDES (#1117 L3), scindées
-  // par le MÊME routage. 3ᵉ des TROIS bâtisseurs à passer par la fabrique — une file écrite par un build
-  // antérieur y redevient bande au lieu de s'appliquer en MONO.
-  // La file est VIDÉE (jamais rejouée) ; `lastUpkeepDay` garde l'anti-double-résolution.
-  const queued = get().deferredUpkeepQueue;
-  if (queued.length) {
-    // Jusqu'au dernier jet d'office, la file retient les PNJ hébergés pour plusieurs Tests (#5350).
-    const pilotage = momentDeLaRecuperation(get().catalogue) === 'finDuJour' ? pilote : manual;
-    for (const st of nightBands(queued)) routeBandByPilot(get, set, st, steps, pilotage);
-    set(refermer('deferredUpkeepQueue'));
-  }
-  // TOUTE la séquence est MINTÉE : les jets bâtis ici (`monoStep`, `combatEndBands`/`splitBandRows` →
-  // `bandStep`) comme ceux venus de la file, qui est elle-même typée à la marque (#1262 V2) — la dernière
-  // ouverture de combat par littéral passe donc par la porte.
-  if (steps.length) openSequence(get, set, { title: tr('step.consequencesDuCombat'), icon: 'etat/hemorragique', purpose: 'combat', steps, ...(issues ? { borne: { combatEndBoundary: issues } } : {}) });
-  if (queued.length) libererLesPnjsHeberges(get, set);
-}
-
 /** Ouvre le Test de Contraction du patient après une Chirurgie. LDB 10 l.182 */
 export function openContractionCascade(get: Get, set: SetFn, patient: Combatant, disease: string, difficulty: Difficulty, title: PlayerText): void {
   ouvrirLaBandeDeContraction(get, set, [patient], { entry: 'chirurgie', disease, sujet: sujetDeContraction(disease, get().catalogue), difficulty }, title);
-}
-
-/** Ouvre HORS COMBAT une bande de Tests de Contraction de `disease` pour `porteurs` (applier `maladieDeFinDeCombat`). */
-function ouvrirLaBandeDeContraction(
-  get: Get, set: SetFn, porteurs: readonly Combatant[], test: Pick<CombatEndDiseaseTest, 'entry' | 'disease' | 'sujet' | 'difficulty' | 'instant' | 'transmetteur'>, title: PlayerText,
-): void {
-  const { entry, disease, sujet, difficulty, instant, transmetteur } = test;
-  const { catalogue: cat } = get();
-  const bande = bandeDeContraction(`infection-${porteurs.map((p) => p.id).join('-')}-${entry}-${disease}`, 'maladieDeFinDeCombat', dataLabel(title),
-    { entry, disease, difficulty, instant, transmetteur }, porteurs.map((p) => porteurDeContraction(p, disease, cielSubiPar(get(), p.id), sujet, cat, transmetteur)), cat);
-  openBand(get, set, { ...bande, title, purpose: 'test' });
 }
 
 /**
@@ -737,133 +383,7 @@ export function releaseSeatsOfDowned(get: Get, set: SetFn): void {
     return !c || !isOutOfAction(c, get().catalogue);
   });
   if (next !== scene) set({ scene: next });
-}
 
-/** Fin de combat : réécrit l'état persistant de chaque héros (Blessures, critiques, mort, États
- *  persistants) vers sa copie de place, `party` ou la réserve de sa compagnie (`herosPlaces`, #5251, #5252). Idempotent ;
- *  les champs non persistants de la copie de place sont conservés. Après ce report (`battle.over`, `apresLeReport`), la
- *  copie de place fait seul foi : toute recherche d'un héros la rend et toute écriture la touche (`acteursEnJeu`),
- *  fenêtres de fin encore ouvertes comprises. #4860 Ce que les héros y ont pris et perdu passe au journal de la campagne. */
-export function finalizeBattle(get: Get, set: SetFn): void {
-  echoirLesReconstitutions(get, set);
-  const { battle, party, compagnies, catalogue: cat } = get();
-  if (!battle) return;
-  // Effets « fin de combat » authorés de chaque combattant survivant (inerte tant qu'aucune donnée ne
-  // porte un effet `onCombatEnd`) → collectés dans le journal de fin de combat.
-  const endLines: EntreeDuJournal[] = [];
-  jeterLesBombes(get, battle.combatants, endLines);
-  rappelerSansLanceur(get, set);
-  rappelerLesFinsDeTour(get, set);
-  emitCombatEvent('onCombatEnd', {
-    get, set, battle, sink: (entree) => endLines.push(entree),
-    audience: battle.combatants.filter((c) => !isOutOfAction(c, cat)),
-
-  });
-  // Couture de RETOUR complète (`REPORT_DE_COMBATTANT`, #2312) : ce qui est propre à la rencontre
-  // (`outOfRencontre`, LDB 17 l.31) n'en sort pas.
-  const sortieDuReport: Applique = [];
-  const reporte = (h: Combatant): Combatant => {
-    const c = inBattleId(battle, h.id);
-    return c ? sortieDeRencontre(h, c, sortieDuReport, cat) : h;
-  };
-  /** Le vaincu d'un duel au premier sang, vivant, garde sa place dans la scène. NADJ 21 l.125-127 */
-  const vaincuEnVie = (c: Combatant): boolean => battle.victoryCondition?.type === 'firstBlood' && !c.dead && !c.mortEnSuspens;
-  // Les PNJ de la scène qui tiennent encore sortent de même, sur leur fiche d'avant (`ficheDuPnjDeScene`) dont ils
-  // gardent le camp et la monture, que la déclaration du membre posait pour cette rencontre. #2333
-  const scene = get().scene;
-  const entIds = new Set(scene?.entities.map((e) => e.id));
-  // Le véhicule du trajet, entré dans la scène avec le combat, en repart avec lui. EW 17 ; #7491
-  const vehiculesPossedes = battle.combatants.filter((c) => possessionEnJeu(get(), c.id)?.nature === 'vehicule').map((c) => c.id);
-  const fichesDesPnj = battle.combatants.flatMap((c) => {
-    const avant = entIds.has(c.id) && !vehiculesPossedes.includes(c.id) && (vaincuEnVie(c) ? !estTerrasse(c, cat) : !isOutOfAction(c, cat)) && !party.some((h) => h.id === c.id) ? ficheDuPnjDeScene(get(), c.id, null) : undefined;
-    return avant ? [{ ...sortieDeRencontre(avant, c, sortieDuReport, cat), camp: avant.camp, mountable: avant.mountable }] : [];
-  });
-  set({ party: party.map(reporte), compagnies: compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: reporte(m.heros) })) })) });
-  garderLesFichesDesPnj(get, set, fichesDesPnj);
-  // Une invocation née de la rencontre reste en scène pour sa durée d'horloge. LDB 46 l.96
-  for (const c of battle.combatants) if (scene && !entIds.has(c.id) && c.pos && survitALaRencontre(c) && !isOutOfAction(c, cat)) poserEnScene(get, set, sortieDeRencontre(c, c, sortieDuReport, cat));
-  garderLesAbsents(get, set, battle);
-  endLines.push(...rendreLesGensDuBord(get, set));
-  // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
-  // Morte → `destroyed:true` (items/cargo restent CO-LOCALISÉS sur la Possession, comme la bête abandonnée en
-  // voyage, `travelFlow.ts`) ; une bête ou un serviteur, vif ou mort, garde son état de corps tel qu'il sort de la rencontre pour un
-  // héros (`carryOverState`, `ecrireLeCorpsDeLaBete`), et sa Dissipation d'avant la rencontre ; un engin reprend sa pièce telle que son poste la rend (MyEdO/game#7464) ;
-  // une autre possession qui porte `wounds` l'écrit, clampé à SON max. #6143
-  const possessions = get().possessions;
-  if (possessions.length) {
-    let changed = false;
-    const nextPossessions = possessions.map((p) => {
-      const c = inBattleId(battle, p.uid);
-      if (!c) return p;
-      if (estVivante(p)) {
-        const suivante = ecrireLeCorpsDeLaBete(p, { ...c, ...carryOverState(c, sortieDuReport, cat), dispel: p.corps?.dispel }, cat);
-        if (suivante !== p) changed = true;
-        return suivante;
-      }
-      if (p.nature === 'engin') {
-        changed = true;
-        const piece = c.postes?.find(({ item }) => item.uid === p.exemplaire.uid)?.item;
-        return { ...p, ...(piece ? { exemplaire: piece } : {}), ...(c.dead || piece?.destroyed ? { destroyed: true } : {}) };
-      }
-      if (c.dead) { changed = true; return { ...p, destroyed: true }; }
-      if (p.nature === 'vehicule') { changed = true; return garderLaCoque(p, c, cat); }
-      if ('wounds' in p && p.wounds) {
-        const current = Math.max(0, Math.min(c.wounds.current, p.wounds.max));
-        if (current !== p.wounds.current) { changed = true; return { ...p, wounds: { ...p.wounds, current } }; }
-      }
-      return p;
-    });
-    if (changed) set({ possessions: nextPossessions });
-  }
-  // DSLF 104 l.17-19 ; #7467
-  const tour = get().tourDeCampagne;
-  const [jouee, ...suivantes] = tour?.rencontres ?? [];
-  if (tour && jouee && 'camps' in jouee) set({ tourDeCampagne: { ...tour, rencontres: [{ ...jouee, enfuis: [...jouee.enfuis ?? [], ...battle.combatants.filter(partiDebout).map((c) => c.id)], ...(battle.scenario ? { introductions: introductionsDesCamps(battle.scenario) } : {}) }, ...suivantes] } });
-  // VDM 69 l.31
-  const enFuite = (c: Combatant) => (c.dead ? undefined : effetActif(c, EFFET_BETE_EN_FUITE));
-  for (const { uid } of possessions.filter((p) => p.nature === 'bete' && !p.destroyed)) {
-    const c = inBattleId(battle, uid), fuite = c && enFuite(c);
-    if (fuite) endLines.push(...detruireLaPossession(get, set, uid, fuite.source ? { entite: fuite.source } : { libelle: dataLabel(fuite.label) }));
-  }
-  const { emmenees, applique: emmenes } = emmenerLesBetesDeCharge(get, set, battle.combatants.filter((x) => !isOutOfAction(x, cat)));
-  const siens = new Set(herosPlaces(get()).map((h) => h.id));
-  const pris = battle.log.flatMap(({ entree }) => (entree.sorte === 'fait' && entree.fait.genre === 'possession' && siens.has(entree.fait.cible) ? [entree] : []));
-  endLines.push(...pris, ...sortieDuReport, ...emmenes);
-  if (endLines.length) get().ecrireAuJournal(endLines);
-  // #30/#296 — Blessures de COQUE persistantes : si une coque du combat EST le navire de campagne
-  // son état de fin de combat est écrit sur `CampaignVessel.wounds` et `CampaignVessel.conditions` (SOURCE
-  // UNIQUE) — le voyage maritime/fluvial en repart, et `reprendreLeVoyage` recharge la copie de travail
-  // (`travelPlan.vehicle`) restée en mémoire depuis AVANT ce combat.
-  const vessel = get().vessel;
-  const hull = battle.combatants.find((c) => estLeNavireDeCampagne(c, vessel));
-  if (vessel && hull) {
-    setVesselHull(get, set, hull.wounds.current, hull.wounds.max);
-    const postes = postesDeLaCoque(scene?.entities.find((e) => e.id === hull.id)?.postes, entreeDe('vehicles', vessel.vehicleId, cat));
-    if (postes?.length) fixerLUsureDuMateriel(get, set, { pieces: rendreLesPieces(hull, vessel, postes, cat) });
-    ecrireLesEffetsDuNavire(get, set, hull);
-    const coqueDeTrajet = coqueDuNavireDeCampagne(get().travelPlan, vessel);
-    eteindreLeFeu(get, hull);
-    if (coqueDeTrajet) {
-      poserLAltitude([], coqueDeTrajet, Math.min(0, hull.altitude ?? 0)); // DPG 30 l.107
-      synchroniserLesEtatsNavals(coqueDeTrajet, hull, cat);
-      coqueDeTrajet.materielUse = hull.materielUse;
-    }
-    persistHullWounds(get, set, hull);
-    const { travelPlan } = get();
-    if (travelPlan?.air) set({ travelPlan: { ...travelPlan, air: { ...travelPlan.air, altitude: Math.max(0, hull.altitude ?? 0) } } });
-  }
-  // Réconciliation de la scène : tout combattant ISSU d'une entité de scène (identité unifiée,
-  // Combatant.id === SceneEntity.id) et hors d'action, en fuite ou emmené (`emmenerLesBetesDeCharge`), quitte la scène, un navire seulement s'il a sombré ou s'est
-  // écrasé : pris ou rendu, il reste à flot avec ses ponts (MDG 70 l.23 ; EER 014 l.109 ; #6523). Les héros du groupe ne sont
-  // jamais des entités de scène (jamais touchés).
-  const quitteLaScene = (c: Combatant) =>
-    estNavire(c, cat) ? c.dead === true || ETATS_HORS_DE_COMBAT.vehicule.some((id) => hasCondition(c, id, cat)) : (isOutOfAction(c, cat) && !vaincuEnVie(c)) || !!enFuite(c) || emmenees.includes(c.id) || (!!c.summon && !survitALaRencontre(c));
-  const fallen = battle.combatants.filter((c) => entIds.has(c.id) && (vehiculesPossedes.includes(c.id) || quitteLaScene(c))).map((c) => c.id);
-  if (fallen.length) removeEntities(get, set, fallen);
-  const { scene: apres } = get();
-  if (!apres) return;
-  const usee = usurerLesStructures(apres, battle.combatants.flatMap(({ structureEdge: arete, wounds }) => (arete ? [{ arete, perdues: wounds.max - wounds.current }] : [])));
-  if (usee !== apres) set({ scene: usee });
 }
 
 /** SORTIE À SEUIL (#215) — sweep de `checkBattleOver` pour un objectif `woundsThreshold` : dès qu'une
@@ -1001,15 +521,20 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   const sansLeGroupe = !!sortie && seFinitSansLeGroupe(get(), battle, adverses, get().catalogue);
   // LDB 15 l.88 ; CRB 032 l.79 ; #511
   if (!sortie && !adverses.length && !get().pendingCascade && offrirLaPoursuite(get, set)) return true;
-  // Le but propre d'un camp (`finDUnCamp`), puis l'objectif de la rencontre (#197, `issueDeLObjectif`), que le groupe sorti ne remplit plus.
-  const deLaRencontre = (): FinDeLObjectif | null => (battle.groupeSorti || sansLeGroupe ? null
-    : issueDeLObjectif(get(), battle.victoryCondition, battle, get().scene, { sortieDuGroupe: sortie, adverses: adverses.length > 0 }, get().catalogue) ?? (sortie === 'fuite' ? { issue: sortie } : null));
+  // Le but propre d'un camp (`finDUnCamp`), puis l'objectif de la rencontre (#197, `issueDeLObjectif`), que les blocs restés sans le groupe
+  // se disputent encore, et que lui ne remplit plus. MyEdO/game#5215
+  const deLaRencontre = (): FinDeLObjectif | null => {
+    if (battle.groupeSorti && !sansLeGroupe) return null;
+    const remplie = issueDeLObjectif(get(), battle.victoryCondition, battle, get().scene, { sortieDuGroupe: sansLeGroupe ? null : sortie, adverses: adverses.length > 0 }, get().catalogue);
+    if (sansLeGroupe) return remplie?.gagnant === 'groupe' ? null : remplie;
+    return remplie ?? (sortie === 'fuite' ? { issue: sortie } : null);
+  };
   const rendue = grappins.echappee ? finSi('groupe') : finDUnCamp(get(), battle, get().catalogue) ?? deLaRencontre();
   const fin = rendue && sortie && rendue.issue === 'defaite' ? { ...rendue, issue: sortie } : rendue;
   const issuesDe = (f: FinDeLObjectif): IssuesDesCamps => issuesDesCamps(get(), battle, f, adverses, get().catalogue);
   if (fin) {
     // LDB 15 l.88-108 ; CRB 032 l.79-126 ; #511
-    if (fin.issue === 'fuite' && !get().pendingCascade && poursuivreLesFuyards(get, set, 'groupe')) return true;
+    if (fin.issue === 'fuite' && !sansLeGroupe && !get().pendingCascade && poursuivreLesFuyards(get, set, 'groupe')) return true;
     // Tests de fin de combat des héros survivants (maladie/Corruption) AVANT l'écran de fin (décision
     // utilisateur) : cadence-aware (héros manuel → cascade influençable). Si une cascade s'ouvre, on DIFFÈRE
     // l'issue, que sa borne porte — sa fermeture (`combatEndBoundary`) enchaîne sur `finishCombatEnd`.
@@ -1051,173 +576,11 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   return false;
 }
 
-/** Les adversaires du groupe au combat de `s`, comptés par nom : le dernier que le groupe leur a vu (`nomDejaVu`),
- *  sinon `nomDe`. */
-function adversairesDuCombat(s: Jeu): { nom: string; nombre: number }[] {
-  const comptes = new Map<string, number>();
-  for (const c of s.battle!.combatants) if (adverseAuGroupe(blocDuCamp(s.battle!, c.camp))) {
-    const nom = nomDejaVu(s, c.id) ?? nomDe(c);
-    comptes.set(nom, (comptes.get(nom) ?? 0) + 1);
-  }
-  return [...comptes].map(([nom, nombre]) => ({ nom, nombre }));
-}
-
-/** Décide la fin de la bataille, ses issues `issues` : sa raison posée, les objets du scénario remis au vainqueur, qui y est exposé, puis
+/** Décide la fin de la bataille, ses issues `issues` : sa raison posée, les pièges levés, les objets du scénario remis au vainqueur, qui y est exposé, puis
  *  les Tests de fin de rencontre (`openCombatEndCascade`). MyEdO/game#5215 */
 function deciderLIssue(get: Get, set: SetFn, issues: IssuesDesCamps, raison?: FinDeLObjectif['raison']): void {
   if (raison) set({ battle: { ...get().battle!, raison } });
+  leverLesPieges(get, set);
   remettreAuVainqueur(get, set, issues);
   openCombatEndCascade(get, set, issues);
-}
-
-/** La pause de début de Round d'un combat fini, dont une visée de Tir rapide reste armée. LDB 11 l.97-103 */
-const sansDebutDeRound = () => refermer('pendingRoundStart', 'preemptAiming');
-
-/** Pose les issues `issues` du combat, son jalon au journal du combat (`journaliser`), son bilan (adversaires, `pertes`) à
- *  celui de la partie, sauf d'une rencontre de compagnies, qui garde l'issue de chaque camp (`RencontreDuTour.issues`) et dont le tour écrit l'issue (`suivreLIssue`), et l'annonce au
- *  bus. MyEdO/game#7558 */
-function poserLIssueDuCombat(get: Get, set: SetFn, issues: IssuesDesCamps, parCamp: PertesDesCamps): void {
-  const { groupe: issue } = issues, { groupe: pertes } = parCamp;
-  const battle = { ...get().battle!, over: issues, pertes: parCamp };
-  set({ battle, ...sansDebutDeRound() });
-  const presents = campsPresents(battle);
-  const camps = presents.length > 2 ? { camps: presents.map((camp) => ({ ...campDesigne(battle, camp), issue: garanti(issues[camp], camp, 'issue du camp') })) } : {};
-  journaliser(get, set, [entreeDeJalon({ flux: 'combat', moment: 'cloture', issue, ...camps })], 'information');
-  const touches = (genre: Perte['genre']): Designe[] => pertes.filter((p) => p.pertes.some((x) => x.genre === genre))
-    .map((p) => garanti(herosPlaces(get()).find((h) => h.id === p.heroId), p.heroId, 'héros touché')).map((h) => ({ id: h.id, nom: nomDe(h) }));
-  const tour = get().tourDeCampagne;
-  const [affaire, ...suivantes] = tour?.rencontres ?? [];
-  if (tour && affaire && 'camps' in affaire) {
-    set({ tourDeCampagne: { ...tour, rencontres: [{ ...affaire, issues: affaire.camps.map((_, rang) => issues[CAMPS_ADVERSES[rang]] ?? 'defaite') }, ...suivantes] } });
-  } else {
-    get().ecrireAuJournal([entreeDeJalon({
-      flux: 'combat', moment: 'bilan', issue, ...camps, morts: touches('mort'), horsDeCombat: touches('horsDeCombat'),
-      adversaires: adversairesDuCombat(get()),
-    })]);
-  }
-  bus.emit(EVT.BATTLE_OVER, { issues });
-}
-
-/**
- * Finalisation de la VICTOIRE du groupe : writeback (`finalizeBattle`) PUIS pose des issues `issues` + capture des
- * récompenses dans `pendingVictory` (l'écran de victoire les lit). Appelée par `finishCombatEnd`.
- * Idempotente vis-à-vis d'un `battle.over` déjà posé (garde en tête).
- */
-export function finishVictory(get: Get, set: SetFn, issues: IssuesDesCamps): void {
-  const battle = get().battle;
-  if (!battle || battle.over) return;
-  poserLIssueDuCombat(get, set, issues, reporterLaBataille(get, set));
-  const part = partDuVainqueur(get, set, 'groupe', issues);
-  // Capture des récompenses pour l'écran de victoire : on mesure ce que onVictory octroie (PX de chaque héros/or/butin)
-  // par diff avant/après sur les héros placés (`herosPlaces`), + la liste des vaincus (groupée par nom), que l'écran de victoire lit dans `pendingVictory`.
-  const xpBefore = Object.fromEntries(herosPlaces(get()).map((h) => [h.id, h.xp ?? 0]));
-  const brassBefore = toBrass(partyMoneyTotal(get)) - part.bourses;
-  // #9 : on sépare les effets onVictory. Récompenses/flags/journal s'appliquent MAINTENANT (pour peupler
-  // l'écran) ; ceux qui CHANGENT le contexte (téléport/dialogue/combat) sont DIFFÉRÉS à la sortie de la
-  // victoire — sinon le téléport masque l'écran de victoire (cas de l'arène).
-  // onVictory est un Flow (UN format avec triggers/dialogues) — on l'APLATIT ici (les `si` résolus contre
-  // l'état courant) pour garder la partition différé/immédiat + la mesure de récompense sur la séquence plate.
-  const all = battle.onVictory ? flattenFlow(battle.onVictory, condCtx(get)) : [];
-  // Une série d'attaques subies s'ouvre hors bataille (`rencontreEngagee`) : sa feuille part avec la sortie. #5663
-  const differe = (e: Effect): boolean => EFFECT_HANDLERS[e.type].moment === 'horsDuCombat' || e.type === 'startCombat' || (e.type === 'ops' && e.ops.some(estOpDAttaquesSubies));
-  const deferred = all.filter(differe);
-  // L'ÉQUIPEMENT (giveTrapping sans heroId) devient du butin ATTRIBUABLE sur l'écran (qualités
-  // conservées) — même brique que la fenêtre de loot (gearFromEffects). Un giveTrapping ciblé (heroId
-  // d'auteur) s'applique directement.
-  const { gear: dons, rest: immediate } = gearFromEffects(all.filter((e) => !differe(e)), objetDuNarratif(get().campaignNarratif, get().catalogue), get().forgerUnId, get().catalogue);
-  const gear = [...dons, ...part.depouilles];
-  payerLesVictoires(get, set);
-  payerLOffrande(get, set, issues);
-  const issue = immediate.length ? applyEffects(get, set, immediate, undefined, tr('fenetre.victoire')) : undefined;
-  // L'écran de victoire est la CLÔTURE de ce verbe (#1508) : un Effet `onVictory` qui ouvre un dé à la
-  // porte le ferait s'afficher DEVANT sa conséquence, et ses deltas de PX/bourse se liraient sur l'état
-  // d'AVANT le dé. D'où les deux bornes de départ, relues à la pose de l'écran.
-  cloturer(get, set, issue, [{
-    verbe: 'ouvrirEcranDeVictoire',
-    xpAvant: xpBefore,
-    laitonAvant: brassBefore,
-    ecran: {
-      gear: gear.length ? gear : undefined,
-      defeated: vaincusDuCombat(get(), battle, issues),
-      destinataires: repartirLeButin(get(), gear, part.receveurs),
-      onContinue: deferred.length ? deferred : undefined,
-    },
-  }]);
-}
-
-/** Les camps que les issues `issues` disent battus. MyEdO/game#5210 */
-const campsBattus = (issues: IssuesDesCamps): CampDeLaRencontre[] => CAMPS_ADVERSES.filter((camp) => issues[camp] !== undefined && issues[camp] !== 'victoire');
-
-/** Les vaincus de la bataille `battle` aux issues `issues`, comptés par fiche et par vue du groupe (`porteurEnVue`) ; de plusieurs noms,
- *  ils portent celui de leur fiche. */
-function vaincusDuCombat(s: Jeu & CatalogueDeLaPartie, battle: BattleState, issues: IssuesDesCamps): PendingVictory['defeated'] {
-  const battus: readonly Camp[] = campsBattus(issues);
-  const groupes = new Map<string, Combatant[]>();
-  for (const c of battle.combatants) if (battus.includes(c.camp) && isOutOfAction(c, s.catalogue)) {
-    const cle = `${c.creatureId ?? c.id}/${porteurEnVue(s, c.id)}`;
-    groupes.set(cle, [...(groupes.get(cle) ?? []), c]);
-  }
-  return [...groupes.values()].map((g) => {
-    const [{ id, creatureId }] = g;
-    const nom = new Set(g.map(nomDe)).size > 1 ? refLabel('creatures', { id: creatureId! }, undefined, s.catalogue) : nomDe(g[0]);
-    return { nom, count: g.length, creatureId, enVue: porteurEnVue(s, id) };
-  });
-}
-
-/** Reporte la bataille au monde (`finalizeBattle`) et en rend les pertes (`pertesDuCombat`), celles du groupe et de chaque camp
- *  où un joueur a une bande (`bandeTenue`). #5742 ; MyEdO/game#6358 */
-function reporterLaBataille(get: Get, set: SetFn): PertesDesCamps {
-  const avant = avantLesPertes(herosPlaces(get()));
-  finalizeBattle(get, set);
-  const { combatants } = get().battle!;
-  const pertesDe = (camp: CampDeLaRencontre) => pertesDuCombat(avant, herosPlaces(get()), combatants, camp, get().catalogue);
-  const tenus = CAMPS_ADVERSES.filter((camp) => camp !== 'groupe' && combatants.some((c) => c.camp === camp && bandeTenue(get(), c)));
-  return { ...tableTotale(tenus, pertesDe), groupe: pertesDe('groupe') };
-}
-
-/** Ce que le camp vainqueur `camp` prend aux camps battus de la bataille (`BattleState.butinDesVaincus`) : leurs Bourses, versées à sa
- *  compagnie (`verserLesBourses`), leurs navires (`garderLesNaviresPris`), leurs dépouilles (`butinDesVaincus`), sans butin déclaré ce qu'ils tenaient des siens, et qui peut les recevoir (`receveursDuButin`) : le groupe,
- *  sinon la bande que tient un joueur (`bandeTenue`), à la table ou non ; sans elle, personne ne les prend.
- *  MyEdO/game#6358 ; MyEdO/game#7875 ; MyEdO/game#5042 */
-function partDuVainqueur(get: Get, set: SetFn, camp: CampDeLaRencontre, issues: IssuesDesCamps): { receveurs: Combatant[]; depouilles: LootGear[]; bourses: number } {
-  const s = get();
-  const { combatants, butinDesVaincus: ouvert } = s.battle!;
-  const siens = herosPlaces(s).filter((h) => combatants.some((c) => c.id === h.id && c.camp === camp && bandeTenue(s, c)));
-  const membres = camp === 'groupe' && s.party.length ? s.party : siens;
-  if (!membres.length) return { receveurs: [], depouilles: [], bourses: 0 };
-  const bande = compagnieDeLaPlace(s, garanti(placeDuHeros(s, membres[0].id), membres[0].id, 'place du vainqueur'));
-  const vaincus = vaincusADepouiller(combatants, campsBattus(issues), survivantsPlaces(s), s.catalogue);
-  const depouilles = butinDesVaincus(vaincus, s.forgerUnId, s.catalogue, ouvert ? undefined : new Set(membres.map((h) => h.id)));
-  const bourses = ouvert ? verserLesBourses(get, set, vaincus, bande, camp === 'groupe' ? centiemesDuButin(s, campsBattus(issues), s.catalogue) : 0) : 0;
-  if (ouvert && camp === 'groupe') garderLesNaviresPris(get, set, campsBattus(issues));
-  return { receveurs: receveursDuButin(get(), membres.map((h) => garanti(membreParId(get(), h.id), h.id, 'vainqueur')), effectifDeLaCompagnie(get(), bande)), depouilles, bourses };
-}
-
-/** Clôt la bataille sur les issues `issues`, sans cascade de fin ou à sa FERMETURE, qui la porte (`combatEndBoundary`). Les
- *  fenêtres de fin encore ouvertes (seuil de Corruption, renoncement, mutation) se résolvent après ce report, sur `party`
- *  (#4860). Un groupe battu par la bande d'un joueur (`partDuVainqueur`), au premier camp vainqueur qui en a une, lui ouvre l'écran de
- *  la victoire et son butin, MyEdO/game#6358. MyEdO/game#5215 */
-export function finishCombatEnd(get: Get, set: SetFn, issues: IssuesDesCamps): void {
-  const battle = get().battle;
-  if (!battle || battle.over) return;
-  if (issues.groupe === 'victoire') return finishVictory(get, set, issues);
-  poserLIssueDuCombat(get, set, issues, reporterLaBataille(get, set));
-  payerLOffrande(get, set, issues);
-  const vainqueur = CAMPS_ADVERSES.find((camp) => issues[camp] === 'victoire' && get().battle!.combatants.some((c) => c.camp === camp && bandeTenue(get(), c)));
-  const part = vainqueur && partDuVainqueur(get, set, vainqueur, issues);
-  if (!part?.receveurs.length) return;
-  const { depouilles: gear } = part;
-  set({ pendingVictory: { xp: {}, gold: fromBrass(part.bourses), ...(gear.length ? { gear } : {}), defeated: vaincusDuCombat(get(), get().battle!, issues), destinataires: repartirLeButin(get(), gear, part.receveurs) } });
-}
-
-/** Clôt SANS ISSUE la bataille que le groupe quitte (`quitterLaScene`) : sa fin de rencontre, sans borne ni écran
- *  d'issue (`ouvrirLaFinDeLaBataille`), puis le report (`finalizeBattle`), comme la série subie
- *  (`fermerLaSerieSubie`). Une bataille déjà reportée (`over`) ne se reporte pas deux fois : son écran d'issue garde
- *  sa sortie. Rend `true` quand elle a clos la bataille. LDB 18 l.171 ; LDB 20 l.25, l.86 */
-export function cloreLeCombatQuitte(get: Get, set: SetFn): boolean {
-  const battle = get().battle;
-  if (!battle || battle.over) return false;
-  ouvrirLaFinDeLaBataille(get, set, battle);
-  finalizeBattle(get, set);
-  return true;
 }

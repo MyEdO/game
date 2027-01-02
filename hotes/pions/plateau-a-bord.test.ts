@@ -1,36 +1,34 @@
 // @vitest-environment jsdom
 /**
- * Le plateau des pions sur une scène à navire (MyEdO/game#6461) : chaque case à la couche que le regard `tactique` du
- * noyau montre (`masqueDuRegard`, MyEdO/game#6476), le pont d'une barge et l'eau à la fois quand le groupe est à bord ; un pion posé à la
+ * Le plateau des pions sur une scène à navire (MyEdO/game#6461) : chaque case à la couche la plus haute hors du
+ * couvercle du groupe (`couvercleDuGroupe`, MyEdO/game#6476), le pont d'une barge et l'eau à la fois quand le groupe est à bord ; un pion posé à la
  * hauteur de sa case, rangé à la profondeur de sa case au sol ; les cases jouables clefées à leur couche
  * (`cleDeLaCase`) ; la coque d'un navire dessiné posée sous ses ponts, peinte devant ce qui est derrière eux, son pion
  * réduit à son jeton, à sa place dans l'ordre du tour et le rang des héros ; une coque terrestre gardant son pion ; les
  * arêtes de ses ponts dessinées.
  */
+import { seMontreParLeMonde } from '../../src/noyau/planDeNavire';
+import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { structureAppearances, terrains } from '../../src/data';
+import { terrains } from '../../src/data';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import { coqueDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
 import { cadreDeLaCoque, cadreDeLEmpreinte } from '../../src/data/schemas/grammaire/svg';
 import { blessuresDeBase } from '../../src/engine/combattantDeTest.testkit';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
-import {
-  casesAtteignables,
-  cleDeLaCase,
-  plateauEnVue,
-  PROJECTION_SANS_BORNE,
-  projeter,
-  terrainEnVue,
-  type TerrainEnVue,
-} from '../../src/hote/projection';
-import { provenanceDesNavires, seMontreParLeMonde, tileFromKey } from '../../src/noyau/index';
+import { casesAtteignables, projeter, terrainEnVue } from '../../src/hote/projection';
+import { cleDeLaCase, plateauEnVue } from '../../src/hote/figurinesEnVue';
+import { PROJECTION_SANS_BORNE, type TerrainEnVue } from '../../src/hote/formesDeLaProjection';
+import { provenanceDesNavires, tileFromKey } from '../../src/noyau/index';
 import { edgeKey } from '../../src/noyau/monde/facades';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
-import { ouvrirLeCombat, poserLePas } from './ecranDeCombat';
+import { ouvrirLeCombat } from './ecranDeCombat';
+import { poserLePas } from './animationDuCoup';
 import { avancerJusquALaMain, presserLaFenetre } from './ecranDeCombat.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from './plateau';
+import { dessinerLePlateau, placeDuPion, placesDesPions } from './plateau';
+import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
 import { pasDe, terrainDeTest } from './plateau.testkit';
 import { VIE_DE_LA_PAGE } from './page';
 
@@ -71,7 +69,7 @@ describe('le plateau d’une scène à barge, le groupe à bord (MyEdO/game#6461
       const { aretes } = provenanceDesNavires(etat.scene!);
       const nues = new Set(etat.scene!.walls!.filter((w) => aretes.has(edgeKey(w)) && !w.structure && !w.appearance).map(edgeKey));
       const aBord = terrainEnVue(etat).aretes.filter((a) => nues.has(a.cle));
-      const { dessins } = structureAppearances.find((a) => a.id === terrains.find((t) => t.coqueDeNavire)!.appareil!.id)!;
+      const { dessins } = catalogueDuProcessus()['structureAppearance.json'].find((a) => a.id === terrains.find((t) => t.coqueDeNavire)!.appareil!.id)!;
       const murs = aBord.filter((a) => a.piece === 'mur');
       expect(murs.length, 'une cloison des ponts au plateau').toBeGreaterThan(0);
       for (const a of murs) expect(a.dessin?.piece === dessins!.mur, a.cle).toBe(true);
@@ -367,6 +365,17 @@ describe('l’ordre du plateau des pions au-dessus du sol (MyEdO/game#6461)', ()
     const [de, vers] = [plateau.pied(0, 1, 1), plateau.pied(1, 1, 1)];
     expect([la.px - ici.px, la.py - ici.py]).toEqual([vers[0] - de[0], vers[1] - de[1]]);
     expect(la.rang, 'et la range à cette profondeur').toBe(Math.round(vers[1]));
+  });
+
+  it('tient côte à côte deux pions que le relief met au même point de l’écran, et laisse les autres à leur case', () => {
+    const plateau = plateauAuPont(), pion = (id: string, pos: [number, number, number]) => ({ id, pos, empreinte: 1, avance: null });
+    const pont = plateau.centre(1, 1, 1, 1), cache = { ...plateau, centre: (...c: Parameters<typeof plateau.centre>) => (c[0] === 0 && c[1] === 0 ? pont : plateau.centre(...c)) } as typeof plateau;
+    const seuls = placesDesPions(plateau, [pion('pont', [1, 1, 1]), pion('loin', [2, 0, 0])]), ensemble = placesDesPions(cache, [pion('pont', [1, 1, 1]), pion('fond', [0, 0, 0])]);
+    expect(seuls.get('pont')).toEqual(placeDuPion(plateau, 1, 1, 1, 1));
+    const [fond, devant] = [ensemble.get('fond')!, ensemble.get('pont')!];
+    expect(devant.px - fond.px, 'le pion de devant à droite de celui du fond').toBeGreaterThan(20);
+    expect(devant.py, 'à la même hauteur').toBe(fond.py);
+    expect(devant.rang, 'et toujours devant').toBeGreaterThan(fond.rang);
   });
 
   it('peint la coque après le bloc derrière ses ponts et avant ses ponts', () => {

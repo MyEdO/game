@@ -1,18 +1,18 @@
+import { aretesNonAppariees, sommetLocal, validatePropCatalog } from './schemas/props.testkit';
+import { matieresDe } from './collections';
+import { entreeDe } from './schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { idDeFixture } from './idDeFixture.testkit';
 import { readFileSync } from 'node:fs';
 import { paquetsDuCommun } from '../../scripts/guards/lib/paquetsDuCommun.mjs';
 import { schema as propsSchema } from './schemas/defs/scene/props';
 import { schema as materialsSchema } from './schemas/defs/scene/materials';
-import { props, matieresDe, findPropMaterialById, findPropById } from './index';
+import { props } from './index';
 import {
-  aretesNonAppariees,
   CAP_IDENTITE_PROP,
   empreinteDeriveeDuProp,
   placesLocalesDuProp,
   polygonesDePrimitive,
-  sommetLocal,
-  validatePropCatalog,
   type PropData,
   type PropPrimitive,
   type PropVolumeRecipe,
@@ -195,7 +195,7 @@ describe('validatePropCatalog — invariants de données du décor', () => {
    * case désigne : un abord qui dessert DEUX SIÈGES DISTINCTS ne dit plus où l'on s'assoit. Deux places
    * qui s'effondrent dans la MÊME case de siège sont légitimes — c'est l'état de TOUT meuble à N places
    * aux échelles grossières (10 m/case) — et `noyau/monde/seating.ts`
-   * les sert l'une après l'autre (contrat `seating-abord-effondre.test.ts`). La règle précédente, qui
+   * les sert l'une après l'autre. La règle précédente, qui
    * refusait tout abord RÉPÉTÉ, interdisait ces meubles-là dès qu'une scène les posait à 10 m/case.
    */
   it('l’abord n’est AMBIGU que s’il dessert deux sièges distincts — deux places d’une même case ne le sont pas', () => {
@@ -224,7 +224,7 @@ describe('validatePropCatalog — invariants de données du décor', () => {
     // EFFONDREMENT, sur la donnée RÉELLE : à 10 m/case le corps de la table murale tient sur UNE case,
     // ses deux places y tombent ensemble et partagent leur abord — aucun siège à départager, donc
     // aucune anomalie. C'est l'état que les scènes à 10 m/case donnent à TOUT meuble à N places.
-    const murale = findPropById('table-murale-2-tabourets')!;
+    const murale = entreeDe('props', 'table-murale-2-tabourets', catalogueDuProcessus())!;
     expect(placesLocalesDuProp(murale, { facing: CAP_IDENTITE_PROP }, 10).map((pl) => `${pl.siege.x},${pl.siege.y}|${pl.abord.x},${pl.abord.y}`))
       .toEqual(['0,0|0,-1', '0,0|0,-1']);
     expect(validatePropCatalog([murale], 10)).toEqual([]);
@@ -377,7 +377,7 @@ describe('validatePropCatalog — invariants de données du décor', () => {
  * dans le corps dès qu'ils ne sont plus des sièges. Mesuré à 1 m/case, où l'écart est franc.
  */
 describe('empreinte dérivée — la RECETTE et les PLACES la décident toutes les deux', () => {
-  const ronde = findPropById('table-ronde-4-tabourets')!;
+  const ronde = entreeDe('props', 'table-ronde-4-tabourets', catalogueDuProcessus())!;
 
   it('une recette PARTAGÉE rend deux empreintes selon les places, dans les deux ordres d’appel', () => {
     // Deux paires, chacune sur une COPIE de la recette : la seconde part d'un cache froid, ce qui
@@ -532,9 +532,8 @@ describe('materials.json, domaine `prop` — les matières du décor', () => {
   });
 
   it('les braises ne portent AUCUNE émission — la lumière de cheminée vient de `light`', () => {
-    const braises = findPropMaterialById('braises');
+    const braises = matieresDe('prop').find((m) => m.id === 'braises');
     expect(braises).toBeDefined();
     expect(braises).not.toHaveProperty('emissive');
-    expect(findPropMaterialById('inconnu')).toBeUndefined();
   });
 });

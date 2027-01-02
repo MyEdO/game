@@ -8,7 +8,8 @@ import { effectiveChar } from '../../engine/characteristics';
 import { encombrementDuNavire, strandingPenaltyLine } from '../../engine/seaPerils';
 import type { Combatant } from '../../engine/types';
 import type { Get } from '../flowTypes';
-import { composeRollLabel, monoStep } from '../rollSeam';
+import { composeRollLabel } from '../libellesDeJet';
+import { monoStep } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
 

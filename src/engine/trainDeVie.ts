@@ -1,21 +1,21 @@
 /**
  * Conserver les apparences : le compte de la semaine d'un héros, ce que coûte un jour de son Statut tenu, et le
  * Standing perçu qu'il perd ou regagne. Règle optionnelle `conserver-les-apparences`. LDB 08 l.93-101 ;
- * LDB 57 l.26-36 ; LDB 59 l.11 ; EDO 84 l.13-22 ; GMB 33 l.31-33
+ * LDB 58 l.26-36 ; LDB 59 l.11 ; EDO 84 l.13-22 ; GMB 33 l.31-33
  */
 import type { ActiveEffect, Combatant } from './types';
 import { t } from '../i18n';
 import { modeleDe } from './modeleDeProgression';
 import { statusBudgetBrass, type Status } from './money';
 import { decalerLeStatut, standingsAGravir, statutTenu, type PorteurDeStatut } from './social';
-import { semainesCompletes } from './clock';
+import { joursParSemaine, semainesCompletes } from './clock';
 import { effetActif } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Ce qu'une dépense paie, et si `ecrireBourses` (`noyau/bourseFlow.ts`) la porte au compte ouvert de la semaine :
  *  `false` hors train de vie, ou pour `trainDeVie`, que le compte date lui-même (`depenses` d'`avancerLeCompte`).
- *  LDB 57 l.30-36 ; LDB 23 l.15-17 */
+ *  LDB 58 l.30-36 ; LDB 23 l.15-17 */
 export const MOTIFS_DE_DEPENSE = {
   achat: true,
   reparation: true,
@@ -39,6 +39,7 @@ export const MOTIFS_DE_DEPENSE = {
   amende: false,
 } as const satisfies Record<string, boolean>;
 
+/** Un motif de dépense du train de vie, parmi `MOTIFS_DE_DEPENSE`. */
 export type MotifDeDepense = keyof typeof MOTIFS_DE_DEPENSE;
 
 /** Une semaine jugée : `manque` (en sous de cuivre) si elle est restée sous le seuil, absent si elle est tenue. */
@@ -63,11 +64,14 @@ export function trainDeVieCompte(h: Pick<Combatant, 'progression'>, cat: Catalog
   return regle('conserver-les-apparences', cat) && !regle('marche-tenir-comptes', cat) && modeleDe(h).conserverLesApparences;
 }
 
-/** Ce que coûte un jour du Statut tenu, en sous de cuivre, arrondi au sou supérieur. LDB 57 l.36 */
+/** Ce que coûte un jour du Statut tenu, en sous de cuivre, arrondi au sou supérieur. LDB 58 l.36 */
 export function coutDUnJour(h: PorteurDeStatut, cat: Catalogue = catalogueDuProcessus()): number {
   const { tier, standing } = statutTenu(h, cat);
   return Math.ceil(statusBudgetBrass(tier, standing) / 2);
 }
+
+/** Ce que lui coûte une semaine (`coutDUnJour`), en sous de cuivre. LDB 58 l.36 */
+export const coutDUneSemaine = (h: PorteurDeStatut, cat: Catalogue): number => coutDUnJour(h, cat) * joursParSemaine(cat);
 
 /** Le compte ouvert de `h`, ou un compte neuf sur la semaine du premier jour qu'il comptera, le lendemain du dernier
  *  jour d'entretien `dernierJour`. */
@@ -83,7 +87,7 @@ export function compterLaDepense(compte: TrainDeVie, brass: number): TrainDeVie 
 /** Le compte après les jours `dernierJour + 1` à `jour`, chacun nourri si `nourri(jour)`, avec sa dépense datée (`depenses`,
  *  jour → sous de cuivre), celle d'un jour déjà compté à la semaine ouverte : chaque semaine franchie se juge sur ses
  *  jours comptés (`jours × cout`) et rejoint `jugees`, sauf sans jour compté ou finie sur un jour nourri (celui de cet
- *  appel, ou `veilleNourrie` pour `dernierJour`), puis se rouvre. LDB 23 l.15-17 ; LDB 57 l.36 ; EDO 84 l.13-22 */
+ *  appel, ou `veilleNourrie` pour `dernierJour`), puis se rouvre. LDB 23 l.15-17 ; LDB 58 l.36 ; EDO 84 l.13-22 */
 export function avancerLeCompte(
   compte: TrainDeVie, dernierJour: number, jour: number, nourri: (jour: number) => boolean, cout: number, depenses: ReadonlyMap<number, number>,
   cat: Catalogue = catalogueDuProcessus(),

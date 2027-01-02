@@ -19,7 +19,7 @@ export function compteDeLaDotation(ref: TrappingRef, jet: (de: DiceSpec) => numb
   return 'count' in ref && ref.count ? ('fixed' in ref.count ? ref.count.fixed : jet(ref.count.roll)) : 1;
 }
 
-/** La somme `s`, son nombre de pièces rendu par `jet` (`compteDeLaDotation`). LDB 57 */
+/** La somme `s`, son nombre de pièces rendu par `jet` (`compteDeLaDotation`). LDB 58 */
 export function sommeTiree(s: Somme, jet: (de: DiceSpec) => number): Money {
   return enPieces(s.monnaie, compteDeLaDotation(s, jet));
 }

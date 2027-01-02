@@ -21,11 +21,11 @@ import { positionsDesAncres } from '../guards/lib/stock.mjs'
  *  pose pas après un « é », la borne de queue rejetait donc « non implémenté » lui-même.
  *  HORS de la liste, et c'est mesuré : « en attente » et « bloqué par » sont des mots d'ÉTAT DU
  *  DOMAINE avant d'être des mots de dette — `noyau/etat.ts` `pendingOuverture` « Ouverture cérémonielle EN
- *  ATTENTE » nomme un champ du jeu, `travelFlow.ts` `departureGated` « BLOQUÉ par la porte d'heure »
+ *  ATTENTE » nomme un champ du jeu, `devisDeTrajet.ts` `departureGated` « BLOQUÉ par la porte d'heure »
  *  énonce une règle. */
 export const MOTIF_DETTE_RE = /\b(?:dette|todo|non\s+impl[ée]ment[ée])/i
 /** Une dette DÉCLARÉE ÉTEINTE sur la même ligne n'en est plus une (`registry.ts` `CodexSource` « #563 dette
- *  soldée », `labelLogic.mjs` `DISPLAY_FIELD` « dette #598, résorbée par le renommage »). */
+ *  soldée », `litterauxDeLabel.mjs` `DISPLAY_FIELD` « dette #598, résorbée par le renommage »). */
 const DETTE_ETEINTE_RE = /(?:soldé|résorbé|résolu|levé)/i
 /** Citation d'un ticket dans un commentaire. */
 const TICKET_RE = /#(\d+)/g
@@ -68,7 +68,7 @@ export function tombalesDansSource(numeros, { fichiers = [], lire = () => null }
     if (!src) continue
     const ancres = EXEMPTIONS_TOMBALE.filter((e) => e.fichier === chemin).map((e) => e.ancre)
     const exemptions = positionsDesAncres(chemin, src, ancres)
-    for (const commentaire of extractComments(src)) {
+    for (const commentaire of extractComments(src, chemin)) {
       commentaire.text.split('\n').forEach((texte, rang) => {
         if (!MOTIF_DETTE_RE.test(texte) || DETTE_ETEINTE_RE.test(texte)) return
         const ligne = commentaire.line + rang

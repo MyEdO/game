@@ -12,6 +12,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeAvecLesFactions, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { tirerSansEffet } from './interlude.testkit';
+import { sourceDeRangee } from '../engine/types';
 
 const carte = carteEcrite({
   id: 'duche', label: 'Le duché',
@@ -40,7 +41,7 @@ beforeEach(() => {
   banc.setState((s) => ({ worldMap: carte, ...avecLaPosition(s, { lieu: lieuDeTest('bourg-nord') }) }));
   banc.actions.ouvrirLInterlude(1);
   tirerSansEffet(get);
-  jouerLOpDIntermede(get, banc.setState, { op: 'modificateurDuMarche', prixDesAlimentsPct: 100, aLaRegionDuTirage: true }, [], { source: 'mauvaise-recolte' });
+  jouerLOpDIntermede(get, banc.setState, { op: 'modificateurDuMarche', prixDesAlimentsPct: 100, aLaRegionDuTirage: true }, [], { source: sourceDeRangee('mauvaise-recolte') });
 });
 
 describe('une mauvaise récolte tirée dans un fief', () => {

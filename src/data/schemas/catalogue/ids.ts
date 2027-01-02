@@ -7,18 +7,11 @@
 import { carriereOfferte } from './carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, fichierDuDataset, type Catalogue } from './catalogue';
 import type { SpecEntry } from './libelles';
+import { groupeDeSpecs, groupeDuChoix } from './marqueurs';
 import { groupeLuSous, supportRunique } from './objets';
 import { lecteurDe } from './references';
-import {
-  lecturesDesIds,
-  memeSpecialisation,
-  type Id,
-  type RefASpecialisation,
-  type RefusDeSpec,
-  type SousListe,
-  type TypeEntite,
-  refCouvre,
-} from '../grammaire/ref';
+import { lecturesDesIds, type RefusDeSpec, type SousListe } from '../grammaire/lectures-d-ids';
+import { type Id, memeSpecialisation, type RefASpecialisation, refCouvre, type TypeEntite } from '../grammaire/ref';
 import type { SkillRef } from './refFormatLivre';
 import { lireCleDEspace } from '../grammaire/cle-d-espace';
 import { competenceDeLaSource, sourceAuCatalogue, SOURCES_DE_SPECS, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
@@ -37,10 +30,6 @@ export const idsDe = (type: TypeEntite, cat: Catalogue): ReadonlySet<string> => 
 
 /** Les ids ADMIS par `idDe(type, sousListe)` sous `cat`, dans l'ordre de la donnée. */
 export const idsDeLaSousListe = (type: TypeEntite, sousListe: SousListe, cat: Catalogue): readonly string[] => sous(cat).idsDeLaSousListe(type, sousListe);
-
-/** Le refus de la sous-liste `sousListe` de `type`, jugé sur l'ENTRÉE résolue sous `cat`, `null` si elle l'admet. */
-export const refusDeLEntree = (type: TypeEntite, sousListe: SousListe, entree: { readonly id: string }, cat: Catalogue): string | null =>
-  sous(cat).refusDeLEntree(type, sousListe, entree);
 
 /** Le catalogue de spécialisations de l'entrée `id` de `type` sous `cat`. */
 export const catalogueSpecs = (type: TypeEntite, id: string, cat: Catalogue): readonly string[] => sous(cat).catalogueSpecs(type, id);
@@ -98,13 +87,20 @@ export const runesDuGenre = (source: 'runes' | 'runesMajeures', genre: Id<'artef
 /** Une référence d'avancement, et les formes de rune où elle se borne. DPG 21 l.147-173 */
 export type RefBornee = RefASpecialisation & { readonly formes?: readonly Id<'artefact'>[] };
 
-/** Les spécialisations où se borne le choix de l'emplacement `ref` lu sous `cat` : les siennes (`choix`), les runes de ses
- *  `formes`, `undefined` s'il ouvre tout le pool. DPG 21 l.147-173 */
+/** Les spécialisations que nomme l'emplacement `ref` lu sous `cat` : sa liste, ou les membres de son groupe ; `undefined`
+ *  s'il n'en nomme aucune. LDB 08 l.140 ; LDB 09 l.502 */
+export function specsNommees(dataset: 'skills' | 'talents', ref: RefASpecialisation, cat: Catalogue): string[] | undefined {
+  const groupe = groupeDuChoix(ref);
+  if (groupe !== undefined) return [...groupeDeSpecs(dataset, ref.id, groupe, cat).membres];
+  return Array.isArray(ref.choix) ? specsLuesSous(entreeDe(dataset, ref.id, cat), ref.choix, cat) : undefined;
+}
+
+/** Les spécialisations où se borne le choix de l'emplacement `ref` lu sous `cat` : celles qu'il nomme (`specsNommees`), les
+ *  runes de ses `formes`, `undefined` s'il ouvre tout le pool. DPG 21 l.147-173 */
 export function specsBornees(dataset: 'skills' | 'talents', ref: RefBornee, cat: Catalogue): string[] | undefined {
   const source = entreeDe(dataset, ref.id, cat)?.specsSource;
   if (ref.formes && (source === 'runes' || source === 'runesMajeures')) return ref.formes.flatMap((f) => runesDuGenre(source, f, cat));
-  const { choix } = refLueSous(dataset, ref, cat);
-  return Array.isArray(choix) ? choix : undefined;
+  return specsNommees(dataset, ref, cat);
 }
 
 /** Les runes, maîtresses ou non selon `classe`, dont chacun des objets `ids` peut naître gravé : celles des formes dont il

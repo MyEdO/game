@@ -5,25 +5,17 @@ import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG, d100 } from './dice';
-import { combatTestPenalty, cannotDefend, poserLEtat } from './conditions';
+import { combatTestPenalty, cannotDefend } from './porteeDUnTest';
+import { poserLEtat } from './poseDesEtats';
 import { incomingAttackLines } from './ops/passifs';
-import { parseQualityInstance } from '../data/refFormatLivre';
-import { evaluateTest, resolveOpposed, reverseRoll, cibleDuTest, DIFFICULTY_LADDER } from './tests';
+import { evaluateTest, reverseRoll, cibleDuTest, DIFFICULTY_LADDER } from './tests';
+import { resolveOpposed } from './testOppose';
 import { bonus, maxWounds } from './characteristics';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { effectiveWeaponDamage } from './weaponDamage';
-import {
-  hitLocation,
-  locationLabel,
-  resolveMelee,
-  rangeBandId,
-  rollMeleeAttacker,
-  rollMeleeDefender,
-  finishMelee,
-  resolveMeleePassive,
-  rederivePassiveAttack,
-  woundsFromHit,
-} from './combat';
+import { locationLabel, rollMeleeAttacker, rollMeleeDefender, finishMelee, woundsFromHit } from './combat';
+import { resolveMelee } from './toucheResolue';
+import { rangeBandId } from './modificateursDAttaque';
 
 describe('Portée des tirs (table des Difficultés, 14 - Critiques et Maladresses.md l.82-118 ; 1 case = 2 m)', () => {
   it('Bout portant +40, Courte +20, Moyenne +0, Longue −10, Extrême −30, au-delà = null', () => {
@@ -50,10 +42,10 @@ describe("Atouts d'arme (LDB Les armes)", () => {
     const def = fighter(30);
     def.armour.brasD = 3; // jet 44 → reverseRoll 44 → Bras droit
     const hit = (q: string[]) => {
-      const atk = fighter(50, { qualities: q.map((s) => parseQualityInstance(s)!), damage: { plusBF: false, flat: 10 } });
+      const atk = fighter(50, { qualities: q.map((id) => ({ id })), damage: { plusBF: false, flat: 10 } });
       return resolveMelee(atk, def, atk.weapons[0], desDe(rngOf(44)), { defense: 'aucune' });
     };
-    expect(hit(['Perforante']).woundsLost! - hit([]).woundsLost!).toBe(1);
+    expect(hit(['perforante']).woundsLost! - hit([]).woundsLost!).toBe(1);
   });
   describe('Perforante — matériau (LDB 62 l.268)', () => {
     const arme = (perforante: boolean): Weapon =>
@@ -63,7 +55,7 @@ describe("Atouts d'arme (LDB Les armes)", () => {
     const target = (armourCorps: number, items: ItemInstance[] = []): Combatant => {
       const t = fighter(30);
       t.armour.corps = armourCorps;
-      t.items = items;
+      poserLInventaire(t, items);
       return t;
     };
 
@@ -95,29 +87,29 @@ describe("Atouts d'arme (LDB Les armes)", () => {
   // Pointue, LDB 62 l.286 : « Gagnez un bonus de +1 DR à tout Test réussi quand vous attaquez avec
   // cette arme. » Le contrat porte sur le DR DU TEST — l'opposition, l'Avantage et les Dégâts en dérivent.
   const duel = (q: string[], cc: number, defCC: number, roll: number) => {
-    const atk = fighter(cc, { qualities: q.map((s) => parseQualityInstance(s)!) });
+    const atk = fighter(cc, { qualities: q.map((id) => ({ id })) });
     return resolveMelee(atk, fighter(defCC), atk.weapons[0], desDe(rngOf(roll)), { defense: 'parade' });
   };
   it('Pointue : +1 DR au Test opposé RÉUSSI — CC 50 vs CC 50, jet 44 (témoin Imprécise au même seam)', () => {
     const base = duel([], 50, 50, 44); // DR 1 contre DR 1
     expect([base.hit, base.netSL, base.advantageTo]).toEqual([false, 0, null]);
-    const pointue = duel(['Pointue'], 50, 50, 44); // DR 2 contre DR 1
+    const pointue = duel(['pointue'], 50, 50, 44); // DR 2 contre DR 1
     expect([pointue.hit, pointue.netSL, pointue.advantageTo]).toEqual([true, 1, 'attaquant']);
-    const imprecise = duel(['Imprécise'], 50, 50, 44); // DR 0 contre DR 1 (LDB 62 l.321)
+    const imprecise = duel(['imprecise'], 50, 50, 44); // DR 0 contre DR 1 (LDB 62 l.321)
     expect([imprecise.hit, imprecise.netSL, imprecise.advantageTo]).toEqual([false, 1, 'defenseur']);
   });
   it('Pointue : MUET sur un Test d’attaque RATÉ (CC 40 vs CC 30, jet 45 — l’attaquant l’emporte en échouant)', () => {
     expect(duel([], 40, 30, 45).netSL).toBe(1);
-    expect(duel(['Pointue'], 40, 30, 45).netSL).toBe(1);
+    expect(duel(['pointue'], 40, 30, 45).netSL).toBe(1);
   });
   it('Pointue : le DR du Test alimente les Dégâts (attaque non opposée → +1 Blessure)', () => {
     const def = fighter(30);
     const hit = (q: string[]) => {
-      const atk = fighter(50, { qualities: q.map((s) => parseQualityInstance(s)!) });
+      const atk = fighter(50, { qualities: q.map((id) => ({ id })) });
       return resolveMelee(atk, def, atk.weapons[0], desDe(rngOf(44)), { defense: 'aucune' });
     };
-    expect(hit(['Pointue']).netSL - hit([]).netSL).toBe(1);
-    expect(hit(['Pointue']).woundsLost! - hit([]).woundsLost!).toBe(1);
+    expect(hit(['pointue']).netSL - hit([]).netSL).toBe(1);
+    expect(hit(['pointue']).woundsLost! - hit([]).woundsLost!).toBe(1);
   });
   it('Empaleuse : Critique sur un multiple de 10', () => {
     const emp = fighter(60, { qualities: [{ id: 'empaleuse' }] });
@@ -285,29 +277,16 @@ import { modificateurDeDifficulte, montantDe, sommeDesModificateursDR } from './
 import type { ActiveEffect, Characteristics, Combatant, ItemInstance, SkillInstance, Weapon } from './types';
 import { effectiveChar } from './characteristics';
 import { endOfRound } from './conditions';
-import {
-  castInfo,
-  castingValue,
-  missileDamage,
-  durationClockMinutes,
-  isMagicMissile,
-  isArcaneSpell,
-  knowsCastingSkill,
-  resolveCasting,
-  issueDuJetDIncantation,
-  resolveMagicMissile,
-  castTestTalentDR,
-  counterspellOutcomeFrom,
-  isDispellableSpell,
-  type SpellLike,
-  type SortNomme,
-  incantationArcane,
-} from './magic';
+import { castInfo, castingValue, isArcaneSpell, type SpellLike, incantationArcane } from './canauxDeMagie';
+import { missileDamage, durationClockMinutes, isMagicMissile, knowsCastingSkill, castTestTalentDR } from './magic';
+import { resolveCasting, issueDuJetDIncantation, resolveMagicMissile, counterspellOutcomeFrom, isDispellableSpell, type SortNomme } from './testDeMagie';
 import { resolveFocus } from './focalisation.testkit';
 import { miscastTableId, miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { deFixe, desDe } from './dice.testkit';
 import { drFixe, verdictFixe } from './tests.testkit';
+import { poserLInventaire } from './items/pose';
+import { resolveMeleePassive, rederivePassiveAttack } from './attaqueSansOpposition';
 
 describe('Tests & DR', () => {
   it('réussite si jet ≤ cible, DR = différence des dizaines', () => {
@@ -350,10 +329,10 @@ describe('Localisation', () => {
     expect(reverseRoll(100)).toBe(100);
   });
   it('mappe sur le Tableau de Localisation', () => {
-    expect(hitLocation(5)).toBe('tete'); // 01-09
-    expect(hitLocation(32)).toBe('brasD'); // 25-44
-    expect(hitLocation(60)).toBe('corps'); // 45-79
-    expect(hitLocation(95)).toBe('jambeD'); // 90-00
+    expect(hitLocationByShape(5, 'humanoide', catalogueDuProcessus())).toBe('tete'); // 01-09
+    expect(hitLocationByShape(32, 'humanoide', catalogueDuProcessus())).toBe('brasD'); // 25-44
+    expect(hitLocationByShape(60, 'humanoide', catalogueDuProcessus())).toBe('corps'); // 45-79
+    expect(hitLocationByShape(95, 'humanoide', catalogueDuProcessus())).toBe('jambeD'); // 90-00
   });
 });
 
@@ -363,12 +342,12 @@ describe('Localisation par forme du corps (LDB « Point d’Impact des Créature
     expect(bornes.map((r) => hitLocationByShape(r, 'quadrupede'))).toEqual(['tete', 'tete', 'corps', 'corps', 'brasG', 'brasG', 'brasD', 'brasD', 'jambeG', 'jambeG', 'jambeD', 'jambeD']);
     const cat = catalogueDuProcessus();
     const sans = composer(bibliothequeDe(cat), { ...cat.composition, regles: { ...cat.composition.regles, 'combat-localisation-quadrupedes': false } });
-    expect(bornes.map((r) => hitLocationByShape(r, 'quadrupede', sans))).toEqual(bornes.map((r) => hitLocation(r)));
+    expect(bornes.map((r) => hitLocationByShape(r, 'quadrupede', sans))).toEqual(bornes.map((r) => hitLocationByShape(r, 'humanoide', catalogueDuProcessus())));
   });
   it('humanoïde / oiseau partagent le tableau humanoïde (mêmes cases)', () => {
     for (const r of [5, 18, 32, 60, 85, 95]) {
-      expect(hitLocationByShape(r, 'oiseau')).toBe(hitLocation(r));
-      expect(hitLocationByShape(r)).toBe(hitLocation(r)); // défaut humanoïde
+      expect(hitLocationByShape(r, 'oiseau')).toBe(hitLocationByShape(r, 'humanoide', catalogueDuProcessus()));
+      expect(hitLocationByShape(r)).toBe(hitLocationByShape(r, 'humanoide', catalogueDuProcessus())); // défaut humanoïde
     }
   });
   it('serpent : Localisations Alternatives 01-19 Tête, 20-00 Corps', () => {
@@ -519,9 +498,9 @@ function caster(chars: Partial<Characteristics>, skills: SkillInstance[] = [], w
   return combattantDeTest({ id: 'c', label: 'Mage', camp: 'groupe', characteristics: chars, wounds: blessuresDeBase(wounds), skills });
 }
 
-const FLECHETTE: SpellLike = { label: 'Fléchette', ecole: 'Magie mineure', famille: 'mineure', missile: true, damage: 0, cn: 0, duration: { kind: 'instant' } };
-const PRIERE: SpellLike = { label: 'Bénédiction de Bataille', ecole: 'Béni', famille: 'beni', cn: null, duration: { kind: 'rounds', value: 6 } };
-const ARCANE: SpellLike = { label: 'Boule de feu', ecole: 'Magie des Arcanes', famille: 'arcane', cn: 8, duration: { kind: 'instant' } };
+const FLECHETTE: SpellLike = { label: 'Fléchette', famille: 'mineure', missile: true, damage: 0, cn: 0, duration: { kind: 'instant' } };
+const PRIERE: SpellLike = { label: 'Bénédiction de Bataille', famille: 'beni', cn: null, duration: { kind: 'rounds', value: 6 } };
+const ARCANE: SpellLike = { label: 'Boule de feu', famille: 'arcane', cn: 8, duration: { kind: 'instant' } };
 
 describe('Magie — routage du test par branche', () => {
   it('les Prières (Béni/Invocation) utilisent Prière (Soc), sans NI', () => {
@@ -544,7 +523,7 @@ describe('Magie — routage du test par branche', () => {
 describe('Magie — analyse des descriptions', () => {
   it('missileDamage lit les champs de données (Dégâts / ignore PA / ignore BE)', () => {
     const lanceur = caster({});
-    const sp = (o: Partial<SpellLike>): SpellLike => ({ label: 'X', ecole: 'T', cn: 0, ...o });
+    const sp = (o: Partial<SpellLike>): SpellLike => ({ label: 'X', cn: 0, ...o });
     expect(missileDamage(sp({ missile: true, damage: 8 }), lanceur)).toEqual({ damage: 8, bypass: undefined, ignoreBE: false });
     expect(missileDamage(sp({ missile: true, damage: 0, bypass: 'all' }), lanceur)).toEqual({ damage: 0, bypass: 'all', ignoreBE: false });
     expect(missileDamage(sp({ missile: true, damage: 10, bypass: 'all', ignoreBE: true }), lanceur)).toEqual({ damage: 10, bypass: 'all', ignoreBE: true });
@@ -603,7 +582,7 @@ describe('Magie — Projectile magique', () => {
     const spell: SortNomme = { ...FLECHETTE, id: 'flechette', damage: 4 };
     const res = resolveMagicMissile(c, target, spell, d100(makeRNG(5)), undefined, undefined, {});
     if (res.hit) {
-      expect(res.location).toBe(hitLocation(reverseRoll(res.roll)));
+      expect(res.location).toBe(hitLocationByShape(reverseRoll(res.roll), 'humanoide', catalogueDuProcessus()));
       expect(res.damage).toBe(4 + Math.max(0, res.sl) + 4); // +4 sort, DR, BFM 4
       expect(res.woundsLost).toBe(Math.max(1, res.damage! - 3)); // BE 3, PA 0
     }
@@ -664,7 +643,6 @@ describe('Magie — correctifs de fidélité (audit)', () => {
     const spell: SortNomme = {
       id: 'vortex-d-ames',
       label: 'Vortex d’âmes',
-      ecole: 'Magie des Arcanes',
       cn: 0,
       duration: { kind: 'instant' },
       missile: true,
@@ -701,7 +679,7 @@ describe('Magie — correctifs de fidélité (audit)', () => {
     expect(durationClockMinutes({ kind: 'clock', value: { minimum: 1, of: { bonusOf: 'force-mentale' } }, unite: 'hours' }, faible, 0, 0)).toBe(60);
   });
 
-  it('durationClockMinutes : une durée qui porte le DR compte le DR du lancer (LRCC 23 l.459-467)', () => {
+  it('durationClockMinutes : une durée qui porte le DR compte le DR du lancer (LRCC 23 l.457-465)', () => {
     const c = caster({ 'force-mentale': 45 }); // BFM 4
     expect(durationClockMinutes({ kind: 'clock', value: { sum: [{ bonusOf: 'force-mentale' }, { dr: true }] }, unite: 'minutes' }, c, 0, 3)).toBe(7);
   });
@@ -767,7 +745,7 @@ describe('Magie — compétences Avancées (gating)', () => {
 
   it('Dissipation : seul un SORT se dissipe — pas une Prière (LDB 46 « Si un Sort vous cible »)', () => {
     expect(isDispellableSpell(FLECHETTE)).toBe(true);
-    expect(isDispellableSpell({ label: 'Bénédiction', ecole: 'Béni', famille: 'beni', cn: null, duration: null })).toBe(false);
+    expect(isDispellableSpell({ label: 'Bénédiction', famille: 'beni', cn: null, duration: null })).toBe(false);
   });
 
   it('le Trait « Lanceur de Sorts » (LDB 85 : « La créature peut lancer des Sorts ») dispense de la Compétence', () => {

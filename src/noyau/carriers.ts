@@ -10,6 +10,7 @@
  * mutations passent par le tronc (`loadCargo`/`unloadCargo`/`transferCargo`) puis sont RE-PERSISTÉES sur
  * ces mêmes champs par `persistCarriersCargo` (patron `shipDamage.ts`).
  */
+import { shipboardSouls } from './registresDuBord';
 import { membreParId, navireAmarreAilleurs, positionDuGroupe, vueDeLaCompagnie } from './compagnies';
 import { bateauxAQuai, chargeHorsVrac } from './bateauDuVoyage';
 import { porteurLocalise } from './monde/carrier';
@@ -58,11 +59,11 @@ import { contenanceDuNavire } from '../engine/navalTraits';
 import { natureIllicite } from '../engine/contrebande';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf } from '../engine/relations';
-import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait, type RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { t } from '../i18n';
 import { navireVise } from './navireOps';
 import { effectifNominal } from './shipCrew';
-import { shipboardSouls } from './registresDuBord';
 
 /** Tranche d'état lue pour dresser les porteurs — évite de dépendre du store entier (testable à plat). */
 export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;
@@ -142,7 +143,7 @@ function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'com
   return { occupants, portee };
 }
 
-/** Les occupants du navire de campagne : les héros à bord et les serviteurs qui les suivent, chacun à sa fiche. SWC 03 l.410 */
+/** Les occupants du navire de campagne : les héros à bord et les serviteurs qui les suivent, chacun à sa fiche. SWC 03 l.408 */
 export function occupantsDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, cat: Catalogue): Combatant[] {
   const aBord = s.party.filter(heroInParty);
   const proprietaires = new Set(aBord.map((h) => h.id));
@@ -254,7 +255,8 @@ export function contenanceAFlot(s: CarrierStateSlice, lieu: IdDeLieu, cat: Catal
 }
 
 /** TOUS les porteurs de charge réels du groupe (héros → bêtes/véhicules → bateaux à quai → navire). Chaque carrier LIT sa
- *  source unique (aucune copie persistée). */
+ *  source unique (aucune copie persistée).
+ *  @internal */
 export function partyCarriers(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
   const out: CargoCarrier[] = [];
   for (const h of s.party) {
@@ -386,11 +388,6 @@ export function planDuTransfertDemande(carriers: CargoCarrier[], lotId: string, 
   const plan = planDeTransfert(carriers, { fromId, toId, lotId, enc });
   const retenu = fromId !== undefined && plan.from?.id === fromId && plan.to?.id === toId && plan.lot?.uid === lotId;
   return retenu ? plan : { ...plan, refus: { motif: 'transfertNonRetenu' } };
-}
-
-/** Retrouve un porteur du groupe par son id STABLE. */
-export function carrierById(s: CarrierStateSlice, id: string, cat: Catalogue = catalogueDuProcessus()): CargoCarrier | undefined {
-  return partyCarriers(s, cat).find((c) => c.id === id);
 }
 
 /** Porteurs de VRAC TERRESTRES du convoi (bêtes/véhicules — hors navire) : cible du vol terrestre. */

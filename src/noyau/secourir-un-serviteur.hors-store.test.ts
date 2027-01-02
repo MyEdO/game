@@ -8,7 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
@@ -18,6 +18,7 @@ import { touchActors } from './combatOrParty';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const SORT = 'secourir-un-serviteur-magique';
 let banc: Banc;
@@ -44,7 +45,7 @@ const poser = (enCombat: boolean) => {
     ['sien', 'chat', 'leur', autre.id].forEach((id, i) => { inBattleId(battle, id)!.pos = { x: x + (i % 2 ? -1 : 1), y: y + (i > 1 ? 1 : 0) }; });
     banc.setState({ pendingCascade: null, pendingRoundStart: null, battle: { ...battle, order: [maitre.id, ...battle.order.filter((id) => id !== maitre.id)], turn: 0, acted: false } });
   }
-  const s = lu('sien'); s.wounds.current = 1; banc.setState(touchActors(g()));
+  const s = lu('sien'); poserLesBlessures(s, { ...s.wounds, current: 1 }); banc.setState(touchActors(g()));
   banc.setState({ possessions: g().possessions.map((p) => (p.uid === 'sien' ? { ...p, blessures: 1 } as Possession : p)) });
   return { maitre, autre };
 };
@@ -89,7 +90,7 @@ it('hors combat, sans cible nommée, la bête admise ; au loin, aucune', () => {
 
 it('l’IA ne le lance que sur le familier du lanceur', () => {
   const { maitre, autre } = poser(true);
-  for (const id of [maitre.id, autre.id]) inBattleId(g().battle!, id)!.wounds.current = 1;
+  for (const id of [maitre.id, autre.id]) poserLesBlessures(inBattleId(g().battle!, id)!, { ...inBattleId(g().battle!, id)!.wounds, current: 1 });
   const vise = buildAiInput(lu(maitre.id), g).spells!.find((s) => s.id === SORT)!.vise!;
   expect(g().battle!.combatants.filter(vise).map((c) => c.id)).toEqual(['sien']);
 });

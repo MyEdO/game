@@ -1,6 +1,6 @@
 /**
  * #1016 — chemin COMPLET du geste d'un invité pendant une fenêtre HORS registre de modales
- * (`modalArbiter.HORS_MODAL`) : allowlist (`GUEST_INTENTS`) → possession (`intentAllowedFor`) →
+ * (`modalArbiter.HORS_MODAL`) : allowlist (`verbesDInvite`) → possession (`intentAllowedFor`) →
  * action jouée AU NOM du siège (`withActingSeat`) → EFFET dans l'état.
  *
  * Défaut mesuré : ces fenêtres (balayage, 2ᵉ frappe, pilonnage indirect) n'ont pas d'entrée
@@ -17,17 +17,18 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { initialFields } from './stateFields';
 import { intentAllowedFor } from './netOwnership';
 import { seatOwns } from './sieges';
 import { modalOwnerOf } from './modalArbiter';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon, Main } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { reniementAPoser } from './corruptionDue.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, offrePosee } from './attaque.testkit';
@@ -41,9 +42,9 @@ const W = (uid: string, hand: Main): Weapon =>
      damage: { plusBF: true, flat: 0, bare: true }, qualities: [], hand, hands: 1 } as unknown as Weapon);
 
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [W('m', 'main'), W('o', 'secondaire')], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
-     resolve: 2, fortune: 2, armour: ARM(), movement: 4 }) as unknown as Combatant);
+     resolve: 2, fortune: 2, armour: ARM(), movement: 4 }));
 
 /** Arène coop : `h2` (siège 1) au contact de `e1`/`e2` et ACTIF ; `h3` (siège 2) est la VICTIME dont
  *  le `destin` s'ouvre par-dessus. `turn: -1` = pause de début de Round (combat/) : aucun

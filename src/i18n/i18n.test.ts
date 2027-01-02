@@ -1,11 +1,12 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { groupLabel } from '../data/schemas/catalogue/libelles';
 import { describe, it, expect } from 'vitest';
 import { t, interpolate, compteEnLettres, contracter, deElide, dire, enTete, pluriel } from './index';
 import { fr } from './messages/fr';
 import { CHAR_LABELS, libelleDeDifficulte, DIFFICULTY_NAMES, HIT_LOCATION_LABELS, BODY_SHAPE_LOC_LABELS } from '../engine/types';
-import { DEFENSE_LABEL } from '../engine/combat';
+import { DEFENSE_LABEL } from '../engine/modificateursDAttaque';
 import { cibleLabel } from '../engine/psychology';
-import { groupLabel, groupesLabel, groups, psychologies, psychologyLabel } from '../data';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { groups, psychologies, refLabel } from '../data';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 
 describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
@@ -99,7 +100,7 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
     expect(BODY_SHAPE_LOC_LABELS.oiseau.brasG).toBe(t('hitloc.oiseau.brasG'));
     // Le libellé d'un type psy CIBLÉ DÉRIVE de psychology.json (donnée app-owned, comme etats.json),
     // pas du catalogue t().
-    expect(cibleLabel('animosite')!.label).toBe(psychologyLabel('animosite'));
+    expect(cibleLabel('animosite')!.label).toBe(refLabel('psychologies', { id: 'animosite' }));
     expect(cibleLabel('haine')!.icon).toBe('drapeau/hostilite'); // icône du registre <Icon>, portée par la donnée
   });
 
@@ -128,17 +129,19 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
     void t('op.sansPsychologieAFinir', { name: 'n', psych: psy });
     // @ts-expect-error — un id de Groupe n'est pas un libellé
     void t('ref.armeDuGroupeAuChoix', { groupe });
-    // @ts-expect-error — des ids de Groupe ne sont pas un libellé
-    void t('codex.op.statut.devant', { groupes: groupe });
     // @ts-expect-error — un nom de Talent écrit en dur n'est pas un libellé
-    void t('step.sansPeur', { skill: psychologyLabel(psy), talent: 'Sans Peur' });
-    expect(t('op.sansPsychologieAFinir', { name: 'n', psych: psychologyLabel(psy) })).toContain(psychologyLabel(psy));
-    expect(t('ref.armeDuGroupeAuChoix', { groupe: groupLabel(groupe) })).toContain(groupLabel(groupe));
-    expect(t('codex.op.statut.devant', { groupes: groupesLabel([groupe]) })).toContain(groupLabel(groupe));
+    void t('step.sansPeur', { skill: refLabel('psychologies', { id: psy }), talent: 'Sans Peur' });
+    expect(t('op.sansPsychologieAFinir', { name: 'n', psych: refLabel('psychologies', { id: psy }) })).toContain(refLabel('psychologies', { id: psy }));
+    expect(t('ref.armeDuGroupeAuChoix', { groupe: groupLabel(groupe, catalogueDuProcessus()) })).toContain(groupLabel(groupe, catalogueDuProcessus()));
   });
 });
 
 describe('les comptes en lettres et la tête de phrase', () => {
+  it('qui reste hors de vue se nomme en minuscule au fil de la phrase, en capitale à sa tête', () => {
+    const inconnu = t('vision.horsDeVue');
+    expect(interpolate('{a} touche {b}. {b} tombe aux pieds de {a}.', { a: inconnu, b: inconnu })).toBe('Quelqu’un touche quelqu’un. Quelqu’un tombe aux pieds de quelqu’un.');
+  });
+
   it('un compte de 0 à 20 s’écrit en lettres, accordé au féminin quand il s’en distingue ; au-delà, en chiffres', () => {
     expect([0, 1, 6, 7, 12, 17, 20].map((n) => compteEnLettres(n))).toEqual(['zéro', 'un', 'six', 'sept', 'douze', 'dix-sept', 'vingt']);
     expect([compteEnLettres(1, 'f'), compteEnLettres(6, 'f')]).toEqual(['une', 'six']);

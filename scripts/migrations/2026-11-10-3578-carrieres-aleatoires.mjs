@@ -37,7 +37,7 @@ const CLASSES = join(ROOT, 'src/data/classes.json');
 const TABLE = join(ROOT, 'src/data/carrieres-aleatoires.json');
 
 const LDB = { book: 'livre-de-base', page: 30, note: 'Tableau des Classes et Carrières aléatoires, LDB 05 l.214-299' };
-const MIDDENHEIM = { book: 'middenheim', page: 148, note: 'Tableau des Classes et Carrières aléatoires, Middenheim 09 l.13-46, l.65-98' };
+const MIDDENHEIM = { book: 'middenheim', page: 148, note: 'Tableau des Classes et Carrières aléatoires, MCLB 09 l.13-46, l.65-98' };
 /** Les colonnes imprimées : id, libellé de la colonne, source. */
 const COLONNES = [
   ['humain', 'Humain', LDB],

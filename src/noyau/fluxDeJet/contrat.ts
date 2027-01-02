@@ -8,20 +8,19 @@ import {
   type CeQueTeste,
   type Cible,
   type CibleMesuree,
-  type IssueDecidee,
   type JetDeTest,
   type MalusDuJet,
   type TestResult,
-  type VerdictDuJet,
   cibleDe,
   type ContexteDuJet,
 } from '../../engine/tests';
+import { type IssueDecidee, type VerdictDuJet } from '../../engine/paliersDeTest';
 import type { SourceDUsage } from '../../engine/issueDeSeance';
 import type { MenaceId } from '../../engine/menace';
 import type { DiceSpec } from '../../engine/dice';
 import type { Get, PatchDeFlux, Set } from '../flowTypes';
 import type { CascadeStep, PendingCascade } from '../pendings/cascade';
-import type { FermetureDuJet, RaisonDuRefus } from '../../engine/journal';
+import type { FermetureDuJet, RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { TestOutcome } from '../../engine/testOutcome';
 import type { IssueDuDe } from '../../engine/reverseToken';
 import type { TestPolicy } from '../../engine/testPolicy';
@@ -356,7 +355,7 @@ export interface RollFlowHandlers {
    *  pending est fermé ou le `pid` inconnu. */
   slotOf: (get: Get, pid?: string) => PendingBase | null;
   /** Le verbe `relancer` ne coûte-t-il rien au slot visé (`RollActorView.freeReroll`). */
-  relanceGratuite: (get: Get<Jeu>, pid?: string) => boolean;
+  relanceGratuite: (get: Get<JeuLu>, pid?: string) => boolean;
   /** Les ids des rangées du flux ouvert (`multi.idOf` de chaque slot) ; vide : un flux à un jet, ou fermé. */
   rangees: (get: Get<Jeu>) => string[];
   /** Le jet sans rangée d'un flux multi : son corps propre (`multi.sansRangee`), sinon chaque rangée à lancer, sans jet
@@ -376,6 +375,8 @@ export interface RollFlowHandlers {
    *  peut avoir de ligne à la fois VRAIE et alignée sur le seam — d'où la garde
    *  `rollflow-outcome-invariant`. `null` si le pending est fermé ou le `pid` inconnu. */
   outcomeOf: (get: Get, pid?: string) => TestOutcome | null;
+  /** Le jet tombé du slot visé est-il perdu : l'opposition quand il en joue une (`spec.perdu`), sinon son Test ? Faux tant qu'il est dû. */
+  perduDe: (get: Get<JeuLu>, pid?: string) => boolean;
   /** L'issue de chaque Test lancé de la fenêtre que sa clôture ne joue pas (`issueDejaJouee`) et sa décision
    *  (`issueDecideeDe`) : un dé qui n'est pas un Test n'en a pas.
    *  MSRC 56 l.9 ; LDB 17 l.81 ; HEPG 17 l.21 */

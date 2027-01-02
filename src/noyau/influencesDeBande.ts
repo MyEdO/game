@@ -2,7 +2,6 @@
  * LES INFLUENCES DUES D'UNE BANDE PARTAGÉE : la fenêtre que plusieurs sièges tiennent ne se clôt pas tant qu'un autre
  * siège peut encore payer sur un jet tombé ; la valider vaut, pour un siège, renoncer aux siennes. #1055
  */
-import type { FermetureDuJet } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { FermeturesDuJet } from './fluxDeJet/fermetures';
 import type { RollVerb } from './flowVerbs';
@@ -12,6 +11,7 @@ import { influencesLocally } from './netOwnership';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import { payeurDuFlux } from './relanceImposee';
 import { tenuParUnHumain } from './sieges';
+import type { FermetureDuJet } from '../engine/raisonsDuRefus';
 
 /** Ce que le porteur d'un jet tombé paie encore sur lui, le Pacte d'un échec en plus. LDB 19 l.17 */
 const PAYEES_PAR_LE_PORTEUR = ['relancer', 'ajouterUnDR', 'forcerLaReussite', 'inverser', 'deciderLIssue'] as const satisfies readonly RollVerb[];

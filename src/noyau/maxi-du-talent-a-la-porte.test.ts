@@ -1,8 +1,9 @@
 /**
  * La porte rend le Maxi d'un Talent pour un porteur, sous un catalogue passé (MyEdO/game#5763).
  */
+import { type PorteurDeTalents } from '../engine/acquisitionTalents';
 import { describe, expect, it } from 'vitest';
-import { talentMaxById, type PorteurDeTalents } from './index';
+import { talentMaxById } from './index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { profilDeTest } from '../engine/combattantDeTest.testkit';

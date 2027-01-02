@@ -13,8 +13,9 @@ import { document } from '../../grammaire/document';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
 import { coutEnReserveSchema } from '../../grammaire/mecanique/valeursDOp';
 import { effetDeclencheDeManoeuvreSchema } from '../../grammaire/mecanique/usages';
-import { flowHasFreeAttack, flowJeteParLAuteur, flowPorteUneOp, isFlowNode, type Flow } from '../../../../engine/flowCore';
-import { estNomDOpDuWalkerDeCombat } from '../../../../engine/famillesDOps';
+import { flowHasFreeAttack, flowJeteParLAuteur } from '../../../../engine/marcheDuFlux';
+import { flowPorteUneOp, isFlowNode, type Flow } from '../../../../engine/flowCore';
+import { FAMILLES_DU_WALKER_DE_COMBAT, estOpDeFamille } from '../../../../engine/famillesDOps';
 import type { GameOp } from '../../grammaire/mecanique/typesDesOps';
 
 export const file = 'maneuvers.json';
@@ -43,7 +44,7 @@ export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage'
 const CIBLAGES_A_PLUSIEURS: readonly unknown[] = ['zone', 'adversairesAutour', 'toutAutour', 'surLeTrajet'];
 
 /** Les sujets que `ouverte` lit en plus de la vue de l'acteur : son Engagement, du moment ou du début de son Tour
- *  (`refusDeLaManoeuvre`, `noyau/combatManeuvers.ts`). HEPG 30 l.33 ; CRB 115 l.374 */
+ *  (`refusDeLaManoeuvre`, `noyau/effetsDeManoeuvre.ts`). HEPG 30 l.33 ; CRB 115 l.374 */
 const SUJETS_DE_L_OUVERTURE: ReadonlySet<string> = new Set(['engaged']);
 
 /** Les ops de conduite que porte `flow`. */
@@ -163,7 +164,7 @@ const doc = document(
           const [activation, stat, ciblage, effects] = [x.activation ?? e.activation, x.stat ?? e.stat, x.ciblage ?? e.ciblage, x.effects ?? e.effects];
           if (path.length && x.activation === undefined && x.stat === undefined && x.ciblage === undefined && x.effects === undefined) continue;
           const conduites = effects?.flatMap((y) => conduitesDe(y.flow)) ?? [];
-          const walker = (o: GameOp): boolean => estNomDOpDuWalkerDeCombat(o.op) && !(ciblage === 'surLaRoute' && conduites.includes(o));
+          const walker = (o: GameOp): boolean => estOpDeFamille(o, ...FAMILLES_DU_WALKER_DE_COMBAT) && !(ciblage === 'surLaRoute' && conduites.includes(o));
           if (ciblage !== 'soi' && effects?.some((y) => flowPorteUneOp(y.flow, walker)))
             ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : une op du walker de combat ne se joue que d’une manœuvre sur soi (« ciblage: soi »)` });
           const visees = new Set(conduites.flatMap((o) => (o.op === 'avancerLaCoque' && o.vers ? [o.vers] : [])));
@@ -185,4 +186,3 @@ export const meta = doc.meta;
 
 export const exposition = doc.exposition;
 
-export const cles = doc.cles;

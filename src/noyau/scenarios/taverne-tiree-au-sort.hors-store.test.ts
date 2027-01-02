@@ -16,7 +16,7 @@ import { servicesDuLieu } from '../lieuFlow';
 import { lieuEnVue } from '../lieuEnVue';
 import { ficheDuPnjDeScene } from '../monde/sceneNpc';
 import type { CascadeStep } from '../pendings/cascade';
-import { prixDuCouchage } from '../restFlow';
+import { prixDuCouchage } from '../chambresDuRepos';
 import { taverneEnVue } from '../tavernFlow';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { toBrass } from '../../engine/money';

@@ -7,7 +7,7 @@ import { touchActors } from '../combatOrParty';
 import type { GardeDeSeverite, SeveriteAReposer } from '../pendings/critique';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import { etapeDuCritique } from './critique';
+import { etapeDuCritique } from './deroulementDesCritiques';
 
 /** La garde `deja` de la sévérité une fois imposé le plus bas des deux jets : un choix et lui s'annulent (`gardeDuCritique`). ADE3 84 l.11 */
 const auPlusBasAvec = (deja: GardeDeSeverite | undefined): GardeDeSeverite | undefined => (deja && deja.mode !== 'auPlusBas' ? undefined : { mode: 'auPlusBas' });

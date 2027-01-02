@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { prayerSinLock, priestCult, type SpellLike } from './magic';
+import { prayerSinLock, priestCult, type SpellLike } from './canauxDeMagie';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 
-/** Les verrous de Péché d'un culte (`GodData.sinLocks`). MDG 53 l.5 */
+/** Les verrous de Péché d'un culte (`sinLocks` de `godsDef`). MDG 53 l.5 */
 const VERROUILLE = 'culte-a-verrous-de-test';
 const OUVERT = 'culte-sans-verrou-de-test';
 const source = { book: 'livre-de-base', page: 1 };
@@ -19,9 +19,9 @@ const CAT = catalogueDeTest({
 const pretre = (spec: string, sinPoints: number, talentId: 'beni' | 'invocation' = 'invocation') =>
   combattantDeTest({ id: 'p', camp: 'groupe', sinPoints, talents: [{ talentId, spec, times: 1 }] });
 
-const miracle: SpellLike = { label: 'Miracle de test', ecole: 'Miracle', cn: null, famille: 'invocation' };
-const benediction: SpellLike = { label: 'Bénédiction de test', ecole: 'Bénédiction', cn: null, famille: 'beni' };
-const arcane: SpellLike = { label: 'Sort de test', ecole: 'Sort', cn: 0, famille: 'arcane' };
+const miracle: SpellLike = { label: 'Miracle de test', cn: null, famille: 'invocation' };
+const benediction: SpellLike = { label: 'Bénédiction de test', cn: null, famille: 'beni' };
+const arcane: SpellLike = { label: 'Sort de test', cn: 0, famille: 'arcane' };
 
 describe('prayerSinLock — le verrou de Péché du culte', () => {
   it('priestCult lit la spécialisation du Talent de Prière', () => {

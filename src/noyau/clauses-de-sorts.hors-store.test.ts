@@ -9,10 +9,11 @@ import { effectiveMovement } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { amputationCombatPenalty, consolidateAmputations, skillModSum } from '../engine/trauma';
+import { amputationCombatPenalty, consolidateAmputations } from '../engine/evolutionDesTraumas';
+import { skillModSum } from '../engine/trauma';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { spellActionValue } from './monde/aiSpellValue';
+import { spellActionValue } from './monde/valeurDUneManoeuvre';
 import { auCombat, CAT, dits, IA, incanter, pose, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 
 const FOCUS = { spell: 'carreau', dr: 3 };

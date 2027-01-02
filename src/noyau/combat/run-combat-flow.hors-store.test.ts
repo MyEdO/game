@@ -3,20 +3,22 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/s
 import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { brancheDuWalkerDeCombat, runCombatFlow } from './triggeredTest';
+import { brancheDuWalkerDeCombat } from './jetDuTestDeclenche';
+import { runCombatFlow } from './triggeredTest';
 import { runPureFlowLines } from './flowEval';
 import { ouvrirLIncantation } from './incantation'; // effet de bord : installe l'applier `testDeclenche` + le routeur + le hook onGainCondition
 import { seedBattleRng } from '../battleRng';
 
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from '../monde/sceneCatalogue.testkit';
 import { setCadence } from '../../engine/cadence';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { faitsDe } from '../../engine/faits';
 import { issueDeMarge } from '../../engine/issueDeTest';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const source = { book: 'livre-de-base', page: 243 } as const;
 const marque = 'marque-du-flux-de-test';
@@ -25,7 +27,7 @@ const catalogue = catalogueDeTest({
     { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation', citation: 'VDM 10 l.5-7', group: 'Magie', kind: 'flag', default: false },
   ],
   'spells.json': [{
-    id: 'chute', type: 'spells', label: 'Chute', ecole: 'Magie des Arcanes', subType: null, famille: 'arcane', cn: 1,
+    id: 'chute', type: 'spells', label: 'Chute', famille: 'arcane', cn: 1,
     range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'count', n: 1 },
     duration: { kind: 'instant' }, effects: { kind: 'sequence', etapes: [] }, source,
   }],
@@ -101,7 +103,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
   it('HÉROS manuel : jetLancer@cascade+jetValider@cascade joue la BRANCHE puis la continuation (Force élevée → succès)', () => {
     seedBattleRng(5);
     const { H } = setup();
-    H.characteristics.force = 90; H.wounds = blessuresDeBase(200, 200, H); // Force élevée → Test réussi (branche success = −5)
+    H.characteristics.force = 90; poserLesBlessures(H, blessuresDeBase(200, 200, H)); // Force élevée → Test réussi (branche success = −5)
     const before = live(H.id).wounds.current;
 
     runCombatFlow({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Flux', opsCtx: { source: PORTEUR } }, flow(3, 5, 99, 7));
@@ -117,7 +119,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
   it('HÉROS manuel : les lignes de la continuation rejoignent les conséquences de l’étape, la file différée est vide', () => {
     seedBattleRng(5);
     const { H } = setup();
-    H.characteristics.force = 90; H.wounds = blessuresDeBase(200, 200, H);
+    H.characteristics.force = 90; poserLesBlessures(H, blessuresDeBase(200, 200, H));
     runCombatFlow({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Flux', opsCtx: { source: PORTEUR } }, flow(3, 5, 99, 7));
     const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
     banc.setState({ pendingLogQueue: [] });
@@ -134,7 +136,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
   it('ENNEMI : test enfoui → INLINE (branche + after), aucune étape de cascade', () => {
     seedBattleRng(5);
     const { E } = setup();
-    E.characteristics.force = 90; E.wounds = blessuresDeBase(200, 200, E); // Force élevée → succès inline (branche success = −5)
+    E.characteristics.force = 90; poserLesBlessures(E, blessuresDeBase(200, 200, E)); // Force élevée → succès inline (branche success = −5)
     const before = live(E.id).wounds.current;
 
     runCombatFlow({ get: banc.getState, set: banc.setState, target: E, caster: E, label: 'Flux', opsCtx: { source: PORTEUR } }, flow(3, 5, 99, 7));
@@ -150,7 +152,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
     setCadence('auto');
     seedBattleRng(5);
     const { H } = setup();
-    H.characteristics.force = 90; H.wounds = blessuresDeBase(200, 200, H);
+    H.characteristics.force = 90; poserLesBlessures(H, blessuresDeBase(200, 200, H));
     const before = live(H.id).wounds.current;
 
     runCombatFlow({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Flux', opsCtx: { source: PORTEUR } }, flow(3, 5, 99, 7));
@@ -162,7 +164,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
   it('CONTEXTE CAST : test enfoui APPEND à la cascade d’incantation ouverte (une seule cascade enrichie)', () => {
     seedBattleRng(5);
     const { H } = setup();
-    H.characteristics.force = 90; H.wounds = blessuresDeBase(200, 200, H); // Force élevée → branche succès (−5) à la validation
+    H.characteristics.force = 90; poserLesBlessures(H, blessuresDeBase(200, 200, H)); // Force élevée → branche succès (−5) à la validation
     const before = live(H.id).wounds.current;
 
     ouvrirLIncantation(banc.getState, banc.setState, H, { casterId: H.id, targetId: H.id, spellId: 'chute', missile: false, result: null });

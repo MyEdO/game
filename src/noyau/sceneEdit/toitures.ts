@@ -1,3 +1,4 @@
+import { garanti } from '../../lib/garanti';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
 import type { Scene, ArchitectureBody, BuildingMass, RoofDefaults, SceneDesToits } from '../monde/scene';
@@ -7,11 +8,10 @@ import { memoByRefDeps } from '../monde/sceneMemo';
 import { stairFlightCells, interiorCells } from '../planDefects';
 import { estAbsent } from '../monde/terrain';
 import { METRES_PER_LEVEL } from '../monde/relief';
-import type { SceneRoofDefaults } from '../../data/schemas/defs-scenes/scene';
+import type { SceneRoofDefaults } from '../../data/schemas/defs-scenes/architecture';
 import { buildingRoofMaterial, massFootprintCells } from '../monde/buildings';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { garanti } from '../../lib/garanti';
 
 export type Pt = { x: number; y: number };
 
@@ -46,7 +46,7 @@ export function setZoneJouable(scene: Scene, rect: RectDeCases | null): Scene {
 
 // ── Toiture DÉRIVÉE du plan (#829/#841) ──────────────────────────────────────────────────────────
 
-/** Emprise RÉELLE d'un étage — RÈGLE PARTAGÉE par `validateBuildingMasses` (`noyau/mapSpec.ts`) et
+/** Emprise RÉELLE d'un étage — RÈGLE PARTAGÉE par `validateBuildingMasses` (`noyau/validationDuDessin.ts`) et
  *  `deriveArchitectureMasses` : `z=0` se lit sur `interiorCells` (`planDefects.ts`, #881) — closes par
  *  les murs ET non déclarées à ciel ouvert (le rez peut avoir une cour à ciel ouvert, jamais toitée) ;
  *  `z>0` sur le PLANCHER RÉEL (terrain non-vide, PAS `isWalkable` — un décor multi-cases ne change pas
@@ -121,7 +121,7 @@ export function toitureEffective(scene: Pick<Scene, 'roofDefaults'>, body: Archi
  * « suivre » : le champ QUITTE le corps, et un corps qui ne surcharge plus rien perd `roofDefaults`
  * entier. C'est ce qui garde le premier réglage MINIMAL : régler la couverture ne matérialise ni
  * profil ni pente, donc la pente continue de s'adapter à la portée et le profil de suivre la portée.
- * Appelé par le panneau de CORPS de l'inspecteur (`ui/editor/Inspector.tsx`).
+ * Appelé par le panneau de CORPS de l'inspecteur.
  */
 export function poseToitureDeCorps(
   body: ArchitectureBody,
@@ -188,7 +188,7 @@ function footprintCells(footprint: readonly RectDeCases[]): Set<string> {
  *  n'occupe pas les mêmes cases à tous ses niveaux (retraits, ailes basses, tour), et un bâtiment
  *  peut se décrire en PLUSIEURS corps qui se superposent (rez d'un corps, étage d'un autre) : juger
  *  la couverture sur l'union tous-étages exigerait d'un corps qu'il coiffe l'étage d'un voisin.
- *  Lue par `validateBuildingMasses` (`noyau/mapSpec.ts`, portée par-étage de la règle de couverture). */
+ *  Lue par `validateBuildingMasses` (`noyau/validationDuDessin.ts`, portée par-étage de la règle de couverture). */
 export function bodyFootCellsByZ(body: ArchitectureBody): Map<number, Set<string>> {
   const out = new Map<number, Set<string>>();
   for (const storey of body.storeys ?? []) {
@@ -202,7 +202,7 @@ export function bodyFootCellsByZ(body: ArchitectureBody): Map<number, Set<string
  *  peut revendiquer à la dérivation (`deriveArchitectureMasses`) : une colonne se lit du haut de la
  *  scène vers le bas, donc sur toutes ses cases sans distinction d'étage. Vide = corps NON BORNÉ (le
  *  résiduel qui prend tout le plancher que les autres n'ont pas déclaré — au plus un par scène,
- *  `validateArchitectureResiduals` de `noyau/mapSpec.ts`) : la dérivation y est sans borne. */
+ *  `validateArchitectureResiduals` de `noyau/validationDuDessin.ts`) : la dérivation y est sans borne. */
 export function bodyFootCells(body: ArchitectureBody): Set<string> {
   const out = new Set<string>();
   for (const cells of bodyFootCellsByZ(body).values()) for (const key of cells) out.add(key);
@@ -292,7 +292,7 @@ export function flightOpeningsAt(scene: Pick<Scene, 'dimensions' | 'layers'>, z:
 /** Cases qu'une nappe d'étage `z` peut légitimement COIFFER sans porter de plancher à `z` — les deux
  *  lectures géométriques de l'ADOPTION (`deriveArchitectureMasses`) : trou ENCLOS du plancher de cet
  *  étage (`enclosedHolesOf` — puits, cage, trémie), ou case de volée qui y DÉBOUCHE
- *  (`flightOpeningsAt`). RÈGLE PARTAGÉE avec `validateBuildingMasses` (`noyau/mapSpec.ts`) : ce
+ *  (`flightOpeningsAt`). RÈGLE PARTAGÉE avec `validateBuildingMasses` (`noyau/validationDuDessin.ts`) : ce
  *  qu'une masse a le droit de couvrir sans plancher au sommet est exactement ce que la dérivation
  *  sait adopter. Hors de ces deux lectures, une case sans plancher est un trou d'authoring — et le
  *  ciel se DÉCLARE (`roofExclusions`). */
@@ -427,7 +427,7 @@ export function gableSpanMaxTiles(scene: Pick<Scene, 'metresPerTile'>): number {
  *  décide de rien : un corps à volumes DÉCLARÉS est BORNÉ à son emprise
  *  (`bodyFootCells`, tous étages confondus — une colonne se lit du haut vers le bas) et, hors d'elle,
  *  ne revendique rien. Un corps SANS volume, non borné, prend le reste : au plus UN par scène
- *  (`validateArchitectureResiduals`, `noyau/mapSpec.ts`), sinon l'attribution serait un tirage au sort.
+ *  (`validateArchitectureResiduals`, `noyau/validationDuDessin.ts`), sinon l'attribution serait un tirage au sort.
  *  Le reste du plancher réel d'un corps se
  *  regroupe par colonne `(topZ, levels)` — le sommet naturel de la colonne (première case non prise en
  *  descendant depuis le haut de la scène) et le nombre de niveaux qu'elle porte en dessous (plancher

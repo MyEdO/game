@@ -9,7 +9,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { applyOps } from '../engine/ops';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
@@ -18,6 +18,7 @@ import { combatReduit, reluDans } from './combatDeTest.testkit';
 import { auContact } from './monde/footprint';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const cat = catalogueAvec({ 'trappings.json': [{
   type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'herbes-et-potions' }, enc: 0, availability: 'commune', reach: null, localisation: null, pa: null, damage: null, qualities: [], price: null, source: { book: 'temple-of-spite', page: 1 },
@@ -43,7 +44,7 @@ function boire(id: string): Combatant[] {
   H.forEach((h, i) => { h.pos = { x: 4 + [0, 3, 7][i], y: 10 }; h.fate = 0; });
   expect(g().utiliserLObjet('potion')).not.toBe(false);
   lesDesA(5, 5, () => draineCascade(banc.getState));
-  E[0].wounds.current = 0;
+  poserLesBlessures(E[0], { ...E[0].wounds, current: 0 });
   E[0].dead = true;
   banc.setState({ battle: { ...g().battle!, combatants: [...H.map((h) => reluDans(g, h)), E[0]] } });
   return H;

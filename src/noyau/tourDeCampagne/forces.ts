@@ -2,16 +2,18 @@ import type { Compagnie, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
-import type { ButDeCampagne } from '../../engine/journal';
+import { BUTS_DE_CAMPAGNE } from '../../engine/butsDeCampagne';
+import type { ButDeCampagne } from '../../engine/butsDeCampagne';
 import { cranEntre, memeVille, relationsDe } from '../../engine/factions';
 import { compagnieParId, effectifDeLaCompagnie, enLice, herosPlaces, estUnLieuDeSaFaction, hommesDebout, membresARefaire } from '../compagnies';
+import { arcsDesRoutes, distancesDepuis, otherEnd } from '../routesDuPlan';
 import { kmDeLaRoute } from '../mesureDesRoutes';
-import { arcsDesRoutes, distancesDepuis, otherEnd, placeById, villeDuLieu } from '../worldMap';
+import { placeById, villeDuLieu } from '../worldMap';
 import type { MapRoute } from '../worldMap';
 import { nourrieAuLieu, retenueAuTravail, sansLeSou } from '../travailDesCompagnies';
 import { conditionCtxDe, prixHorsChoix } from '../bourseFlow';
-import { vitesseAPied } from '../travelFlow';
+import { vitesseAPied } from '../devisDeTrajet';
+import type { Conduite } from '../../data/schemas/grammaire/campagne';
 import { toBrass } from '../../engine/money';
 import { walkFlow } from '../../engine/flowCore';
 import { gabaritDObjet } from '../../engine/items/gabarit';
@@ -36,6 +38,7 @@ import { comblerait, enseigneDeLaGarde } from '../garde';
 import { estLibre } from '../franches';
 import { APPROCHES } from '../approches';
 import { gardesSues, observatrice } from '../renseignement';
+import { aFaireAuCamp } from '../affairesDuCamp';
 import { campDe, lieuxAPortee, seParcourt } from '../camps';
 import { seBattent } from '../hostilites';
 import { conduiteDuSiege, peutSortir, pourraitAffamer } from '../placeAssiegee';
@@ -64,7 +67,7 @@ import {
   VALEURS,
 } from './conduite';
 import type { OrdreDeCampagne, MotifDeLIA } from './etat';
-import { butsDe } from '../profilsDeCompagnie';
+import { butsDe, choixDePolitiqueDe } from '../profilsDeCompagnie';
 import { TENIR, TRAVAILLER, ASSAILLIR, REJOINDRE } from './reglage';
 import { refusDOrdonner } from './ordres';
 import { routesOuvertes } from './marche';
@@ -213,7 +216,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
  *  `poids × valeur ÷ (1 + km ÷ portee)`, sa valeur celle du but à ce lieu (`VALEURS`), et la plus grande utilité
  *  positive, égalité par l'ordre des buts (`BUTS_DE_CAMPAGNE`) puis par id du lieu, est son motif : marcher par la
  *  route du premier pas vers son lieu, à l'allure du profil (`ordres.heuresParJour`), ou, sur ce lieu même, guetter (`guetATenir`) au motif `detrousser` et tenir à tout autre ; sans
- *  utilité positive, tenir, sans motif. Ses membres debout sous `⌈effectif × ordres.seuilDeRepli⌉`, ou à membres à
+ *  utilité positive, tenir, sans motif. Ses membres debout sous `⌈effectif × ordres.seuilDeRepli⌉` (`depart` de son profil, à défaut `effectif`), ou à membres à
  *  refaire (`aRefaire`, `membresARefaire`), les poids sont `{ replier: 1 }`, et ses buts (`butsDe`) seulement sans
  *  refuge atteint ; d'un camp, la première, sans membre à refaire, sort d'abord fouiller à son poids d'`explorer` là où nul hostile ne se voit (MyEdO/game#7875). Vaincue à son lieu (`Compagnie.vaincue`), valeur maison du tour, plan § 3.13 étendu au lieu : son lieu
  *  sort de ses candidats, et elle se replie vers un refuge (`replier`), sinon vers l'abri le plus proche que ne tient pas
@@ -238,7 +241,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
  *  (`conduiteDuSiege`) : levé, elle part comme une vaincue ; prise dans la place, elle sort si elle le peut (`peutSortir`) (MyEdO/game#7708) ; qui attend y cherche un complice. Sans autre motif, elle fait repérer la voisine la moins forte de celles que son
  *  `rapportMin` lui interdit (MyEdO/game#7710). À court de vivres pour son chemin, elle travaille à son
  *  lieu pour les payer, ou son premier pas est celui de son ravitaillement (`ravitaillement`), ou, tenue à son lieu, celui de la relève de ses vivres (`releveDesVivres`), hors des
- *  lieux `quittes` ce tour-ci, son motif gardé. D'un camp (`campDe`), ses candidats sont lui et les lieux à sa portée où l'on sort (`lieuxAPortee`, `BUTS_DU_CAMP`), et elle y sort d'un trait. Aucun dé.
+ *  lieux `quittes` ce tour-ci, son motif gardé. D'un camp (`campDe`), ses candidats sont lui et les lieux à sa portée où l'on sort (`lieuxAPortee`, `BUTS_DU_CAMP`), et elle y sort d'un trait, à moins que ses hommes n'aient à faire au camp (`aFaireAuCamp`, MyEdO/game#5215). Aucun dé.
  *  PUR. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014,
  *  MyEdO/game#6501, MyEdO/game#7020, MyEdO/game#7113, MyEdO/game#7129, MyEdO/game#7147, MyEdO/game#7216, MyEdO/game#7224 */
 export const ordreDeLIA = (monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quittes: readonly IdDeLieu[] = []): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } =>
@@ -275,6 +278,7 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   const arcs = (l: IdDeLieu) => arcsDesRoutes(ouvertes(l), l, (r) => kmDeLaRoute(s.worldMap, r));
   const attache = attacheDeLEquipe(s, c!);
   const villes = { villeDuLieu: (l: IdDeLieu) => villeDuLieu(s.worldMap, l) };
+  if (!part && !visitee && campDe(s, c!) !== undefined && aFaireAuCamp(s, id)) return { ordre: TENIR };
   const portee = campDe(s, c!) === undefined ? undefined : new Set([depart, ...lieuxAPortee(s, c!, conditionCtxDe(s, id)).filter(seParcourt).map((p) => p.id)]);
   const chemins = (evites?: ReadonlySet<IdDeLieu>) => {
     const { distance, premierPas } = distancesDepuis(depart, arcs, evites);
@@ -296,12 +300,13 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   const garde = c!.pilotage!.motif;
   const vises = lieuxDeLaMission(monde, c!);
   const rentre = missionFinie(monde, c!);
-  const conduites = objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif, conduite }) => {
+  const lue = ({ but, lieu }: Conduite): { but: ButDeCampagne; lieux?: IdDeLieu[] } => ({ but, ...(lieu ? { lieux: [lieu.id] } : {}) });
+  const politique = choixDePolitiqueDe(s, c!)?.conduite;
+  const conduites = [...(politique ? [lue(politique)] : []), ...objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif, conduite }) => {
     const cible = lieuxDeLaCible(s, objectif);
-    const d: { but: ButDeCampagne; lieux?: IdDeLieu[] } | undefined = conduite ? { but: conduite.but, ...(conduite.lieu ? { lieux: [conduite.lieu.id] } : {}) }
-      : cible ? { but: 'chasser', lieux: cible } : conduiteDuQuand(s, id, objectif.when);
+    const d = conduite ? lue(conduite) : cible ? { but: 'chasser' as const, lieux: cible } : conduiteDuQuand(s, id, objectif.when);
     return d ? [d] : [];
-  });
+  })];
   const butsDesObjectifs = tableTotale(conduites.map(({ but }) => but), () => 1);
   /** Les lieux que visent les objectifs en cours au but `but` : l'union de leurs `lieux` ; `undefined` sans objectif de ce
    *  but, ou si l'un n'en vise aucun. */
@@ -335,7 +340,7 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
     return lieu === undefined ? undefined : { motif: { but: 'replier', cible: { lieu } } };
   };
   const debout = hommesDebout(s, id);
-  const sousLeSeuil = ordres.seuilDeRepli !== undefined && debout < Math.ceil(profil!.effectif * ordres.seuilDeRepli);
+  const sousLeSeuil = ordres.seuilDeRepli !== undefined && debout < Math.ceil((profil!.depart ?? profil!.effectif) * ordres.seuilDeRepli);
   const aRefaire = membresARefaire(s, id).length > 0;
   const aLAbri = chemins(new Set([...forces.compagnies.keys(), ...forces.gardes.keys()]));
   const partout = chemins(new Set([...forces.gardes.keys()].filter((l) => rapportDeForces(s, c!, forces, l) < (ordres.rapportMin ?? 0) && !affamable(l))));

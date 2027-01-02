@@ -6,10 +6,11 @@ import { cliquer, PLAQUE_DE_LA_FENETRE } from '../../../hotes/pions/ecranDeComba
 import { EN_SCENE, recruterUnPretire } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import type { PartieDeCampagne } from '../../../src/hote/partieDeCampagne';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
-import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/brouillon';
+import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/tiragesDuBrouillon';
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { jeuBranche } from '../../../src/noyau/branchement';
 import { flowFromEffects, porteurParId } from '../../../src/noyau/index';
@@ -29,7 +30,7 @@ const QUARTIER = 'marktplatz';
  *  et fait naître un familier de combat. */
 function partieDuSorcier() {
   let o: PartieAuGroupe;
-  const campagne: PartieDeCampagne = { ...partie, ouvrir: (...entrees) => (o = partie.ouvrir(...entrees)) };
+  const campagne: PartieDeCampagne = { ...partie, ouvrir: (...entrees) => (o = ouvrirAuDepartRetenu(partie)(...entrees)) };
   const section = document.createElement('section');
   document.body.append(section);
   joueurDeCampagne(campagne, contenu, null, () => {}, () => 1, [], VIE_DE_LA_PAGE).depuisLaCarte(section, QUARTIER, 'La Marktplatz', () => {});
@@ -90,7 +91,7 @@ describe('le familier d’un sorcier à la page joueur d’Ubersreik (#7465)', (
 
     const avances = () => bete().skills.reduce((n, sk) => n + sk.advances, 0);
     const avant = avances();
-    clic(`${FICHE} .gs-entrees .bon[data-jeu*="competence/"]`);
+    clic(`${FICHE} .gs-choses .bon[data-jeu*="competence/"]`);
 
     clic(`${CHOSE} [data-id="augmenter"]`);
     expect(avances(), 'une Augmentation').toBe(avant + 1);

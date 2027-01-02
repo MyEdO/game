@@ -25,15 +25,15 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { computeChargeReach, computeRunReach, displayedReach } from './combat/deplacement';
 import { intentReach, armedIntentPortee, porteesDuTour } from './localIntent';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
-import { GUEST_INTENTS } from './intentionsDeSiege';
+import { verbesDInvite } from './intentionsDeSiege';
 import { chargeReach } from '../engine/movement';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { effectiveMovement } from '../engine/encumbrance';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 
-/** Combat témoin : un héros au tour ENTIER, les ennemis parqués au loin (grille libre autour de lui). */
+/** Combat témoin : un héros au tour ENTIER, les ennemis au-delà de sa Marche, à portée de sa charge (grille libre autour de lui). */
 function setup() {
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
   banc.setState({ party: [hero], screen: 'campaign' });
@@ -43,7 +43,7 @@ function setup() {
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.camp === 'groupe')!;
   let i = 0;
-  for (const e of b.combatants.filter((c) => c.camp === 'ennemis')) e.pos = { x: 20 + i++, y: 20 };
+  for (const e of b.combatants.filter((c) => c.camp === 'ennemis')) e.pos = { x: 12 + i++, y: 16 };
   H.pos = { x: 6, y: 10 };
   const turn = b.order.indexOf(H.id);
   banc.setState({ battle: { ...b, turn, action: null, acted: false, movementUsed: 0, movedPreAction: false, preview: null }, localIntent: null });
@@ -219,8 +219,8 @@ describe('(d) COOP : l’intention est LOCALE au client', () => {
   });
 
   it('l’ARMEMENT n’est pas un intent réseau (seul le COMMIT du geste en est un)', () => {
-    expect(GUEST_INTENTS).not.toContain('armerLIntention');
+    expect(verbesDInvite()).not.toContain('armerLIntention');
     // Le commit, lui, passe par les portes de clic déjà exposées.
-    expect(GUEST_INTENTS).toContain('cliquerLaCase');
+    expect(verbesDInvite()).toContain('cliquerLaCase');
   });
 });

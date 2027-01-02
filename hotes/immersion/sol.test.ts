@@ -1,5 +1,6 @@
+import { Mesh, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { solDeLaVille } from './sol';
+import { solDeCampagne, solDeLaVille } from './sol';
 
 const ETENDUE = { x0: -100, z0: -100, x1: 100, z1: 100 };
 function aire(g: ReturnType<typeof solDeLaVille>) {
@@ -18,8 +19,32 @@ function sousLePied(g: ReturnType<typeof solDeLaVille>, x: number, z: number) {
 }
 
 describe('solDeLaVille', () => {
+  it('porte un arbre au-delà des murs et le paysage jusqu’aux angles du panorama', () => {
+    const sol = solDeCampagne(ETENDUE);
+    expect(sousLePied(sol, 75, -140)).toBe(true);
+    for (const x of [-5230, 0, 5230]) for (const z of [-5230, 5230]) expect(sousLePied(sol, x, z)).toBe(true);
+    expect(sousLePied(sol, 0, 0)).toBe(false);
+    expect(sousLePied(sol, -100, 5)).toBe(true);
+    sol.computeBoundingBox();
+    const { min, max } = sol.boundingBox!;
+    expect(aire(sol)).toBeCloseTo((max.x - min.x) * (max.z - min.z) - 200 * 200, 0);
+  });
+
   it('couvre toute l’étendue une seule fois, face au ciel', () => {
     expect(aire(solDeLaVille(ETENDUE))).toBeCloseTo(200 * 200, 0);
+  });
+
+  it.each([44, 41])('ferme les colonnes au-delà des deux extrémités du lit à ±%i m', (fin) => {
+    const sol = solDeLaVille(ETENDUE, [{ x: -fin, nord: -5, sud: 15 }, { x: fin, nord: -5, sud: 15 }]);
+    const terrain = new Mesh(sol), p = sol.getAttribute('position');
+    const impacts = (x: number, z: number) => new Raycaster(new Vector3(x, 10, z), new Vector3(0, -1, 0)).intersectObject(terrain).length;
+    for (const sens of [-1, 1]) {
+      for (const z of [-20, 7, 37]) expect(impacts(sens * (fin + 1), z)).toBe(1);
+      expect(impacts(sens * (fin - 1), 7)).toBe(0);
+      for (const z of [-20, 37]) expect(impacts(sens * (fin - 1), z)).toBe(1);
+    }
+    expect(aire(sol)).toBeCloseTo(200 * 200 - 2 * fin * 20, 0);
+    for (let i = 0; i < p.count; i += 3) expect(p.getX(i + 2)).toBeGreaterThan(p.getX(i));
   });
 
   it('laisse ouvert le lit du fleuve', () => {

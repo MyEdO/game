@@ -3,16 +3,8 @@ import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../../i18n';
 import { flowFromEffects } from './flow';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
-import {
-  casesDeFace,
-  porteMasquee,
-  porteTentee,
-  secretAuteur,
-  type FaceDArete,
-  type Scene,
-  type Trigger,
-  type WallSeg,
-} from './scene';
+import { casesDeFace, porteMasquee, secretAuteur, type FaceDArete, type Scene, type Trigger, type WallSeg } from './scene';
+import { porteTentee } from './gestesDePorte';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { rayonEnCases } from './vision';
@@ -33,7 +25,7 @@ export function porteADecouvrir(scene: Pick<Scene, 'flags'>, seg: WallSeg): bool
 }
 
 /** Le Test de découverte de la porte secrète `seg`, à la vue des cases `regarde` de sa face, du côté du testeur.
- *  EDO 58 l.241 · LDB 09 l.397 · LDB 67 l.7 · LDB 12 l.189 · CRB 024 l.31 · #700 */
+ *  EDO 58 l.239 · LDB 09 l.397 · LDB 67 l.7 · LDB 12 l.189 · CRB 024 l.31 · #700 */
 export function testDePorteSecrete(seg: WallSeg, regarde: readonly Pt[], cat: Catalogue): Flow {
   const secret = secretAuteur(seg);
   if (!secret) throw new Error(`testDePorteSecrete : l'arête (${seg.x},${seg.y},${seg.side}) ne porte pas de porte secrète`);

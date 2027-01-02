@@ -1,3 +1,4 @@
+import { lieuxParDistance } from '../mesureDesRoutes';
 import { possessionNeuve } from '../../engine/possessionGrants';
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
@@ -6,7 +7,7 @@ import type { IdDeCompagnie, IdDeProfil } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { CompagnieDeDepart } from '../worldMap';
-import { estAllieDe, lieuDeLaFaction, relationsDe } from '../../engine/factions';
+import { lieuDeLaFaction, relationsDe, estAllieDe } from '../../engine/factions';
 import { activityById } from '../../engine/activities';
 import { maxBy } from '../../engine/pick';
 import { ciblesDuGrief, griefsDuMonde } from '../griefs';
@@ -15,24 +16,24 @@ import { patchDesGriefs } from '../monde/carrier';
 import { dureeEnJours, MINUTES_PER_DAY } from '../../engine/clock';
 import {
   avecLaCompagnie,
-  changerLaCompagnie,
   designeLaCompagnie,
   effectifDeLaCompagnie,
   enLice,
   membresDebout,
   compagniesAuComplet,
   leveeAuPlafond,
+  changerLaCompagnie,
 } from '../compagnies';
-import { lieuxParDistance } from '../mesureDesRoutes';
 import { designeLeLieu, regionDe } from '../worldMap';
 import { logerLaCompagnieASonLieu } from '../lieuDeLaReserve';
-import { dieStep, idDansLaSequence, sourceDeLaGraine } from '../rollSeam';
+import { dieStep } from '../etapesSansTest';
+import { idDansLaSequence, sourceDeLaGraine } from '../rollSeam';
 import { garanti } from '../../lib/garanti';
 import { applyEffects } from '../effets/effets';
 import { cloturer } from '../effets/suites';
 import { nePeutPasDifferer } from '../effets/marche';
-import { runCascadeImmediate } from '../cascade';
-import type { OptionsDeCreationDeCompagnie } from '../partyFlow';
+import { runCascadeImmediate } from '../piloteDeCascade';
+import type { OptionsDeCreationDeCompagnie } from '../compositionDuGroupe';
 import { engagerLEffectifDeDepart } from '../piloteDesCompagnies';
 import { jouerLesOpsDuTour } from '../opsDuTour';
 import { remettreALaCompagnie, tableauLePlusProche } from '../justiceFlow';
@@ -45,14 +46,16 @@ import { apresLesPertes, nombreDHommes, reunis } from '../../engine/effectifs';
 import { hommesAMobiliser } from '../garde';
 import { ecrireLaFranche, louerDesLeDepart, seLouent } from '../franches';
 import { seBattent } from '../hostilites';
-import { moisPasse } from '../politiques';
-import { dechueDuSiege } from '../pretentions';
 import { ajouterLaPossession } from '../possessionsFlow';
 import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import { creerUneCompagnie, rallierAuLieu, departsDe, departDeLaFaction } from './departs';
 import { armeUnNavire } from './compagnies';
 import { leveesDu } from './reglage';
 import { journaliser, avecLeTour } from './journal';
+import { moisPasse } from '../politiques';
+import { evalCondition } from '../../engine/conditionsDuFlux';
+import { conditionCtxDe } from '../bourseFlow';
+import { dechueDuSiege } from '../pretentions';
 
 /** Pose au lieu `lieu` la compagnie `label` du profil `profil`, ralliée à la faction `faction`, et rend son id : créée sous
  *  son profil et selon `o` (`creerUneCompagnie`, `OptionsDeCreationDeCompagnie`), posée à son lieu et ralliée à sa faction
@@ -162,11 +165,12 @@ function tirerLaCachette(get: Get, set: Set, levee: Extract<Cloture, { verbe: 'l
 
 /** Les levées échues à la clôture du tour : pour chaque faction du réglage (`ReglageDuTour.levees`), dans leur ordre,
  *  autant de compagnies que la fenêtre du tour, de son début à `gameTime`, franchit de multiples de son rythme ; rien pour
- *  la faction qui doit une réponse à ce tour (`reponseDue`). MyEdO/game#5959 ; MyEdO/game#7770 */
+ *  la faction qui doit une réponse à ce tour (`reponseDue`), ni pour celle dont la Condition n'est pas vraie (`LeveeDeFaction.when`). MyEdO/game#5959 ; MyEdO/game#7770 ; MyEdO/game#8124 */
 export function leveesEchues(s: Jeu & CatalogueDeLaPartie): Extract<Cloture, { verbe: 'leverDesCompagnies' }>[] {
   const { gameTime, tourDeCampagne, reglageDuTour, catalogue } = s;
   const enReponse = new Set(griefsDuMonde(s).flatMap((g) => reponseDue(s, g)?.lese ?? []));
-  return leveesDu(reglageDuTour!).filter(([faction]) => !enReponse.has(faction)).map(([faction, { rythme }]) => {
+  const ctx = conditionCtxDe(s);
+  return leveesDu(reglageDuTour!).filter(([faction, { when }]) => !enReponse.has(faction) && (!when || evalCondition(when, ctx, catalogue))).map(([faction, { rythme }]) => {
     const periode = dureeEnJours(rythme, catalogue) * MINUTES_PER_DAY;
     return { verbe: 'leverDesCompagnies', faction, nombre: Math.floor(gameTime / periode) - Math.floor(tourDeCampagne!.debut / periode) };
   });

@@ -2,7 +2,8 @@
 import type { Jeu } from '../../etat';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from '../../machinerieDuNoyau';
 import type { Combatant, RangRapide } from '../../../engine/types';
-import { type RaisonDuRefus, entreeDeGeste } from '../../../engine/journal';
+import { type RaisonDuRefus } from '../../../engine/raisonsDuRefus';
+import { entreeDeGeste } from '../../../engine/journal';
 import { barreDuGeste, refusDuTourDe, refuseParSonEntree } from './porte';
 import { nomDe, nomOuAbsence } from '../../../engine/nom';
 import { refusSetDejaChange } from '../../refusDuTour';
@@ -13,7 +14,9 @@ import { garanti } from '../../../lib/garanti';
 import { actorIn, ecrireActeur, inBattleId } from '../../monde/combatants';
 import { aDesObturateurs, casqueAVisiere, refusDuMecanisme } from '../../../engine/items/mecanisme';
 import type { ReglageDeLampe } from '../../../data/schemas/grammaire/valeurs/objets';
-import { armeADistanceParDefaut, ciblesAAsperger, refusDeLOffreHorsDuTour } from '../../actionRegistry';
+import { armeADistanceParDefaut } from '../../gestesOfferts';
+import { ciblesAAsperger } from '../../actionRegistry';
+import { refusDeLOffreHorsDuTour } from '../../verbesDeLaBarre';
 import { qualiteACapacite } from '../../../engine/qualities/dispatch';
 import { fermetureDuReveil, objetsEnMain, reveiller, runesDormantesDe } from '../../defautsDeRune';
 import type { Get, Set } from '../../flowTypes';
@@ -47,7 +50,7 @@ import type { SoinPret } from '../../pendings/soin';
 import { campAuContact } from '../../monde/combatGeometry';
 import { estUneOuverture, ouvertureDuSoin, soinOuvert } from '../../soin';
 import { ouvrirLeSoin } from '../../etapeDuSoin';
-import { canTakeAction } from '../../../engine/conditions';
+import { canTakeAction } from '../../../engine/porteeDUnTest';
 import { itemCapability } from '../../../engine/capabilities';
 import { retirerLesUnites } from '../../../engine/items/inventaire';
 import { emitCombatEvent } from '../../combatEvents';
@@ -65,6 +68,18 @@ import { touchActors } from '../../combatOrParty';
 import { objetTenu } from '../../../engine/items/gabarit';
 import { drainPendingLog } from '../../effets/journal';
 import { decorInapercu } from '../../visionDuGroupe';
+import type {
+  IdDEntiteDeScene,
+  IdDObjet,
+  IdDObjetRamassable,
+  IdDUsage,
+  IdDeCombattant,
+  IdDeGarniture,
+  IdDeHeros,
+  IdDePanoplie,
+  IdDeRuneDormante,
+} from '../../designations';
+import type { GestesDe } from '../../classesDesActions';
 
 /** Refus de prendre le set d'armes `loadoutId` de `hero` : en combat, le tour (`refusDuTourDe`), puis le set déjà
  *  changé ce tour (`refusSetDejaChange`) ; puis le set introuvable. Verdict UNIQUE de `prendreLaPanoplie` et de son offre
@@ -119,6 +134,60 @@ export function refusDeReveillerLaRune(s: Jeu & Partial<CatalogueDeLaPartie>, po
   const fermeture = fermetureDuReveil(porteur, catalogueDu(s));
   return fermeture && { motif: 'jetFerme', fermeture };
 }
+
+/** Les verbes de la barre que `gestesDEquipement` joue. */
+export interface VerbesDeLaBarreDEquipement {
+  /** Recharger l'arme `weaponUid` du Tour, portée par l'actif ou pièce que sert son équipage (`rechargeDuTour`), par
+   *  `ouvrirLaRecharge`. LDB 62 l.333 ; CRB 086 l.296 ; MDG 58 l.27 */
+  rechargerLArme: (weaponUid?: IdDObjet) => void;
+  /** Sélectionne la munition à tirer (uid d'un item `kind 'ammo'`). */
+  approvisionnerLArme: (uid: IdDObjet, weaponUid?: IdDObjet) => void;
+  /** « Asperger d'eau » (MDG 82 l.19, #497) — Action DIRECTE (aucune modale) : cible explicite ou
+   *  1ᵉʳ candidat éligible adjacent (patron `servirLePoste`). */
+  aspergerDEau: (cibleId?: IdDeCombattant) => void;
+  /** Secourir un allié au contact qui se noie (`secourirLeNoye`). CRB 032 l.49 */
+  secourirUnNoye: (cibleId: IdDeCombattant) => void;
+}
+
+/** Les actions que `gestesDEquipement` joue. */
+export interface GestesDEquipement {
+  /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise, sous sa préparation `preparation` ou celle par défaut,
+   *  Action gratuite (LDB 13 l.106). MSRC 09 l.7-23 */
+  utiliserLObjet: (uid: IdDObjet, usage?: IdDUsage) => void;
+  /** Ramasse UN objet d'un décor à portée, sans l'équiper (`entityPickables`). En combat : le combattant actif, au prix de
+   *  son Action (`ramassage` de `actions.json`), un objet posé au sol ou une feuille donneuse d'une action authorée (`key` =
+   *  `<actionId>:eff:<index>`). Hors combat : un objet posé au sol seulement (un décor authoré se fouille,
+   *  `jouerAction`), que le héros `heroId` reçoit, le meneur sans lui. */
+  ramasserLObjet: (entityId: IdDEntiteDeScene, key: IdDObjetRamassable, heroId?: IdDeHeros) => void;
+  /** Prend le set d'armes `loadoutId` de `combattantId`, Action gratuite (LDB 13 l.106), 1×/tour en combat. */
+  prendreLaPanoplie: (combattantId: IdDeCombattant, loadoutId: IdDePanoplie) => void;
+  /** Range `garniture` dans l'emplacement rapide `rang` de l'actif `combattantId`, ou le vide (`null`) ; une garniture déjà
+   *  rangée échange sa case avec celle qu'elle prend. MyEdO/game#7778 */
+  garnirLEmplacement: (combattantId: IdDeCombattant, rang: RangRapide, garniture: IdDeGarniture | null) => void;
+  /** Ouvre ou ferme la visière du casque `uid` de son porteur : en combat, au prix de l'Action de l'actif qui le porte
+   *  (`visiere` de `actions.json`). ADE3 25 l.34 */
+  basculerLaVisiere: (uid: IdDObjet) => void;
+  /** Règle les obturateurs de la lampe `uid` de son porteur : ouverts, dirigés vers son cap, ou fermés. LDB 74 l.56 ; CRB 100 l.60 */
+  reglerLaLampe: (uid: IdDObjet, reglage: ReglageDeLampe) => void;
+  /** Réveille contre 1 point de Chance la rune capricieuse `rune` de l'objet `uid`, que `porteurId` porte ou sert, jusqu'à la fin du
+   *  combat : à la pause de son premier Round, puis au Tour du porteur. DPG 33 l.60 */
+  reveillerLaRune: (porteurId: IdDeCombattant, uid: IdDObjet, rune: IdDeRuneDormante) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  rechargerLArme: { classe: 'invité', qui: 'main' },
+  approvisionnerLArme: { classe: 'invité', qui: 'main' },
+  aspergerDEau: { classe: 'invité', qui: 'main' },
+  secourirUnNoye: { classe: 'invité', qui: 'main' },
+  utiliserLObjet: { classe: 'invité', qui: 'utilisateurDeLObjet' },
+  ramasserLObjet: { classe: 'invité', qui: 'main' },
+  prendreLaPanoplie: { classe: 'invité', qui: 'arg0' },
+  garnirLEmplacement: { classe: 'invité', qui: 'arg0' },
+  basculerLaVisiere: { classe: 'invité', qui: 'porteurDeLObjet' },
+  reglerLaLampe: { classe: 'invité', qui: 'porteurDeLObjet' },
+  reveillerLaRune: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<VerbesDeLaBarreDEquipement & GestesDEquipement>;
 
 /** Les gestes d'équipement et de soin. */
 export function gestesDEquipement(get: Get, set: Set) {

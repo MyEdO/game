@@ -9,7 +9,8 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
-import { terrainDeLaScene, type PenteEnVue } from '../../src/hote/projection';
+import { terrainDeLaScene } from '../../src/hote/projection';
+import { type PenteEnVue } from '../../src/hote/formesDeLaProjection';
 import { buildRoofs, emptyScene, facesDuDecor, murDeLApparence, roofMaterial, type Scene } from '../../src/noyau';
 import { melange } from '../kit/peinture';
 import { dessinerLePlateau } from './plateau';

@@ -4,7 +4,8 @@
  * (`cascade.soigneur`, `cascade.acte`, `cascade.test`, `cascade.fourniture`), sa validation et la fenêtre
  * (`fenetreDuSoin`). PUR.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import { voieLaPlusSure } from '../engine/voiesDuTest';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant, Trauma } from '../engine/types';
 import type { SupportDetail } from '../engine/skills';
 import { peutTenter, testValue } from '../engine/skills';
@@ -28,7 +29,6 @@ import {
 import { t } from '../i18n';
 import { bonusDe } from '../engine/characteristics';
 import { cibleDe } from '../engine/tests';
-import { voieLaPlusSure } from '../engine/voiesDuTest';
 import { itemLabel } from '../engine/items/don';
 import { objetDuTrapping } from '../engine/items/gabarit';
 import type { Flow } from '../engine/flowCore';
@@ -93,7 +93,7 @@ function voieDuRemede(soigneur: Combatant, remede: Remede, patient: Combatant, w
 }
 
 /** Ce qu'un soigneur combattant déclare à l'ouverture d'un soin : l'acte, son Test et l'objet engagé. Son siège n'engage que
- *  l'objet de son combattant, et seulement sous un Test ; `null` : l'acte attend qu'on l'engage (`refusDeLaFourniture`). */
+ *  l'objet de son combattant ; `null` : l'acte attend qu'on l'engage (`refusDeLaFourniture`). */
 export interface OuvertureDuSoin { mode: HealMode; test: TestDeSoin; fourniture: string | null; remede?: Flow }
 export const estUneOuverture = (o: OuvertureDuSoin | RaisonDuRefus): o is OuvertureDuSoin => 'mode' in o && 'fourniture' in o;
 
@@ -114,8 +114,7 @@ export function ouvertureDeLActe(s: EtatDuCombat, soigneur: Combatant, mode: Hea
   }
   const soin = soinDOuverture(soigneur, mode, patient, cat);
   if (!soin) return garanti(refusDuTestDeSoin(soigneur, mode, { test: 'guerison', bandages: false }, patient, cat), mode, 'refus du soin');
-  const engage = soin.bandages && !soinSansTest(soin.test, cat, null, mode);
-  return { mode, test: soin.test, fourniture: (engage && objetDuTrapping(soigneur, BANDAGES)?.uid) || null };
+  return { mode, test: soin.test, fourniture: (soin.bandages && objetDuTrapping(soigneur, BANDAGES)?.uid) || null };
 }
 
 /** Le premier acte que `soigneur` ouvre sur `patient` en combat (`ouvertureDeLActe`), à défaut ce qui le ferme : le refus du
@@ -128,8 +127,11 @@ export function ouvertureDuSoin(s: EtatDuCombat, soigneur: Combatant, patient: C
     if (estUneOuverture(o)) return o;
     refus.push(o);
   }
-  return refus.find((r) => r.motif !== 'rienATraiter' && r.motif !== 'soinHorsCombat') ?? refus[0];
+  return refus.find((r) => !neLeConcernePas(r)) ?? refus[0];
 }
+
+/** L'acte n'a-t-il rien à traiter sur le patient, ou ne se fait-il jamais en combat ? */
+const neLeConcernePas = (r: RaisonDuRefus | null): boolean => r?.motif === 'rienATraiter' || r?.motif === 'soinHorsCombat';
 
 /** `patient` porte-t-il ce qu'un acte de soin traite, un remède de `soigneur` ou le sien compris (`isHealable`) ? */
 export const estSoignable = (s: EtatDuCombat, soigneur: Combatant, patient: Combatant): boolean =>
@@ -251,7 +253,7 @@ function fournituresOffertes(s: Jeu & Partial<CatalogueDeLaPartie>, ph: SoinDecl
     }) : [];
   if (!objets.length) return [];
   const refus = (uid: string | null) => (uid === ph.fourniture ? null : refusDeLaFourniture(s, ph, uid));
-  return [{ valeur: null, libelle: t('heal.sansFourniture'), refus: refus(null) }, ...objets.map(({ uid, libelle }) => ({ valeur: uid, libelle, refus: refus(uid) }))];
+  return [{ valeur: null, libelle: t('heal.sansFourniture'), refus: refus(null) }, ...objets.map(({ uid, libelle }) => ({ valeur: uid, libelle, refus: refus(uid) })).filter((o) => o.refus?.motif !== 'fournitureHorsContact')];
 }
 
 /** Les objets que le soin `ph` peut engager à la place du sien (`fournituresOffertes`). */
@@ -260,7 +262,7 @@ export const objetsAEngager = (s: Jeu & Partial<CatalogueDeLaPartie>, ph: SoinDe
 
 /** La fenêtre du soin en données (`soinDeLEtape`) : le patient, le soigneur, l'acte en combat, le Test et
  *  l'objet engagé (réglages `cascade.soigneur`, `cascade.acte`, `cascade.test`, `cascade.fourniture`), chaque option avec sa
- *  raison de refus, un Test hors de l'acte ou de son objet n'en étant pas une, et le Round du traitement qui en dure plusieurs
+ *  raison de refus, un acte qui ne le concerne pas, un objet hors de portée et un Test hors de l'acte ou de son objet n'en étant pas une, et le Round du traitement qui en dure plusieurs
  *  (`traitementEnCours`) ; `null` sans soin à l'étape. Le dé tombé, plus rien ne se choisit. Les soigneurs offerts : à l'infirmerie sans PNJ, hors de l'opération en
  *  cours, ceux qui soignent le patient (`auChevetDe`) et peuvent tenter un des `TESTS_DE_L_INFIRMERIE` ; les objets offerts :
  *  `fournituresOffertes`. PUR. */
@@ -282,7 +284,8 @@ export function fenetreDuSoin(s: Jeu & Partial<CatalogueDeLaPartie>): { patientI
     } : null,
     acte: s.battle ? {
       geste: gesteDuReglage('cascade', 'acte'), libelle: libelleDuReglage('cascade', 'acte', cat), choisie: ph.mode,
-      options: actesDeSoinOfferts(cat).map((mode) => ({ valeur: mode, libelle: libelleDeLActe(mode, cat), refus: refusDuModeDuSoin(s, ph, mode) })),
+      options: actesDeSoinOfferts(cat).map((mode) => ({ valeur: mode, libelle: libelleDeLActe(mode, cat), refus: refusDuModeDuSoin(s, ph, mode) }))
+        .filter((o) => !neLeConcernePas(o.refus)),
     } : null,
     test: {
       geste: gesteDuReglage('cascade', 'test'), libelle: libelleDuReglage('cascade', 'test', cat), choisie: ph.test,

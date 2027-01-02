@@ -1,6 +1,6 @@
 import { estDetenu } from '../compagnies';
 import type { Prix } from '../../data/schemas/grammaire/mecanique/valeursDOp';
-import type { EntrainementOption, LearnOption } from '../../engine/activities';
+import type { EntrainementOption, LearnOption } from '../../engine/apprentissage';
 import type { EtatDInterlude } from './etat';
 import { modificateursDeLActivite } from './periode';
 

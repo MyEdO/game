@@ -1,7 +1,7 @@
 /**
  * LE CHOIX D'UNE FENÊTRE (#3369) : `fenetreChoisir(fenetre, axe, valeur)` joue le corps que `CorpsDesChoix` donne à
  * l'axe, parmi les valeurs que l'état lui ouvre (`OUVERTS_DU_CHOIX`), et refuse le reste en le disant ; en coop, il suit
- * le siège que sa déclaration nomme (`CHOIX_DES_FENETRES`, `netOwnership.ROUTES`) : le siège du monde, ou le propriétaire
+ * le siège que sa déclaration nomme (`CHOIX_DES_FENETRES`, `netOwnership.routeDe`) : le siège du monde, ou le propriétaire
  * de la fenêtre nommée, jamais celui de la modale qui tient la main.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -129,7 +129,7 @@ describe('fenetreChoisir', () => {
     function semaine(banc: Banc, bourse = 5): { a: string; b: string } {
       const { a, b } = hoteEtUnInvite(banc);
       banc.setState({
-        party: banc.getState().party.map((h) => withBourseMoney(h.id === a ? { ...h, skills: [...h.skills, { id: 'metier', spec: 'cartographe', advances: 10 }] } as Combatant : h, { gold: bourse, silver: 0, brass: 0 }, idsDeTest)),
+        party: banc.getState().party.map((h) => withBourseMoney(h.id === a ? { ...h, skills: [...h.skills, { id: 'metier', spec: 'cartographe', characteristic: 'dexterite' as const, advances: 10 }] } : h, { gold: bourse, silver: 0, brass: 0 }, idsDeTest)),
         vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [] },
         pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } },
       } as never);

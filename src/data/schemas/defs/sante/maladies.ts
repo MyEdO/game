@@ -5,10 +5,11 @@ import { document } from '../../grammaire/document';
 import { flowDuSymptomeSchema } from '../../grammaire/mecanique/usages';
 import { conditionSchema, hasConditionSchema } from '../../grammaire/mecanique/conditions';
 import { noeudTestFixe } from '../../grammaire/mecanique/tests';
-import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { sujetDuJetSchema, type SujetDuJet } from '../../grammaire/mecanique/valeursDOp';
-import { idDe, raffinementDeCatalogue, ref } from '../../grammaire/ref';
+import { idDe, ref } from '../../grammaire/ref';
+import { raffinementDeCatalogue } from '../../grammaire/raffinement';
 import { entreeDe } from '../../catalogue/catalogue';
 import { delaiDeMaladieSchema } from '../../grammaire/valeurs/des';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
@@ -102,13 +103,13 @@ const champs = {
   contagionParContact: z.boolean().optional(),
   /** LRCC 65 l.59-66 */
   expositionQuotidienne: z.array(sourceDExpositionSchema).min(1).optional(),
-  /** EDOC 052 l.57-61. */
+  /** EDOC 052 l.55-59. */
   dailyTest: nommerChamps(z.strictObject({ test: noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat' }), symptom: idDe('symptome') }), { test: { label: 'Test' }, symptom: { label: 'symptôme' } }).optional(),
-  /** EDOC 052 l.75. */
+  /** EDOC 052 l.73. */
   mutation: nommerChamps(z.strictObject({ afterDays: z.number(), into: idDe('maladie') }), { afterDays: { label: 'délai en jours' }, into: { label: 'maladie résultante' } }).optional(),
   /** MDG 75 l.31. */
   dureeAuFrais: z.boolean().optional(),
-  /** EDOC 052 l.75. */
+  /** EDOC 052 l.73. */
   reExposition: nommerChamps(z.strictObject({ prolonge: delaiDeMaladieSchema }), { prolonge: { label: 'prolongation' } }).optional(),
   /** Lustria 79 l.134. */
   neToucheQue: hasConditionSchema.optional(),
@@ -145,10 +146,10 @@ const doc = document(
     parasite: { label: 'Parasite', hint: 'La créature que le porteur héberge : empoisonné autant de Rounds que son Bonus d’Endurance, il peut la tuer, et guérit le lendemain' },
     contagionParContact: { label: 'Contagion par contact', hint: 'Dès l’infection, incubation comprise, le porteur expose les Personnages et les bêtes qui partagent sa vie, à la cadence de la règle « Contagion par contact »' },
     expositionQuotidienne: { label: 'Exposition quotidienne', hint: 'Un seul Test de Contraction à la fin de chaque jour d’exposition, à la source la plus dure du jour ; une source absente d’ici garde la Difficulté de contraction' },
-    dailyTest: { label: 'Test quotidien', hint: 'Jet porté par la maladie elle-même, roulé à chaque jour d’entretien (écart à EDOC 052 l.57, #674) ; sa branche d’échec porte la conséquence' },
+    dailyTest: { label: 'Test quotidien', hint: 'Jet porté par la maladie elle-même, roulé à chaque jour d’entretien (écart à EDOC 052 l.55, #674) ; sa branche d’échec porte la conséquence' },
     mutation: { label: 'Mue', hint: 'Au-delà de N jours de symptômes actifs, la maladie se transforme en une autre' },
     dureeAuFrais: { label: 'Durée décomptée aux vivres frais', hint: 'La Durée ne décroît que les jours où le porteur mange des vivres frais (MDG 75 l.31)' },
-    reExposition: { label: 'Ré-exposition', hint: 'Ré-exposé à la cause de contraction alors qu’il la porte déjà : la durée se prolonge (EDOC 052 l.75)' },
+    reExposition: { label: 'Ré-exposition', hint: 'Ré-exposé à la cause de contraction alors qu’il la porte déjà : la durée se prolonge (EDOC 052 l.73)' },
     neToucheQue: { label: 'Ne touche que', hint: 'Seul le porteur exposé qui répond à cette Condition contracte la maladie' },
     epargne: { label: 'Épargne', hint: 'Le porteur exposé qui répond à cette Condition ne contracte pas la maladie' },
     suite: { label: 'Phases suivantes', hint: 'Au terme de la Durée, les symptômes cèdent la place à ceux de la phase suivante, pour sa propre durée, dans l’ordre' },
@@ -192,11 +193,8 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-/** #1816 ; #6165 */
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;
 export type DiseaseTime = z.infer<typeof delaiDeMaladieSchema>;
 export type DureeDeMaladie = z.infer<typeof dureeDeMaladieSchema>;
 /** Instance de symptôme, par `z.input` : l'état d'une maladie portée (`Disease.symptoms`) porte des ids nus. */

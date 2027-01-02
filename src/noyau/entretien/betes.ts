@@ -10,7 +10,7 @@ import { lignesDEntretien } from './lignes';
 import { reposeDepuisLAube } from '../../engine/rest';
 import { differe, testDeLaBeteNegligee } from './tests';
 import { betesALEntretien, inBattleId, porteurParId, possessionsDesBetesTouchees } from '../monde/combatants';
-import type { Logement } from '../etat';
+import type { Logement } from '../etatDesCompagnies';
 import type { IdDeCompagnie } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import { compagnieParId } from '../compagnies';
@@ -64,7 +64,7 @@ const soigneesAuPoste = (ent: Entretien, betes: readonly PlaceDeLaBete[], minute
 };
 /** La bête de `place` est-elle de celles qui se nourrissent ? LSS 41 l.45 ; VDM 83 l.195 */
 const seNourrit = (ent: Entretien, { heros, possession: p }: PlaceDeLaBete): boolean =>
-  p.nature === 'bete' && p.convalescente === undefined && !traitCapability(heros.traits, 'sansSubsistance', ent.cat);
+  p.nature === 'bete' && p.convalescente === undefined && !traitCapability(heros, 'sansSubsistance', ent.cat);
 /** Ce que reçoit chacune des `betes` du jour : pitance, écurie, soin d'un membre. LDB 09 l.254, l.265, l.519, l.521 ; AA 66 l.7,
  *  AA 66 l.9, AA 70 l.29 ; LDB 66 l.14 ; LSS 41 l.45 ; VDM 83 l.195 */
 const soinsDuJour = (ent: Entretien, { d, minuit }: Jour, betes: readonly PlaceDeLaBete[]) => {

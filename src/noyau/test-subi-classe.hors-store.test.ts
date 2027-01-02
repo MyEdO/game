@@ -11,13 +11,15 @@
  * Anti-vacuité SANS cardinal : chaque fichier porteur doit avoir au moins un nœud RÉELLEMENT ouvert
  * (une gate fermée est un no-op légitime, compté à part), et la liste des levées est attendue VIDE.
  */
+import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Possession } from '../engine/possession';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { surUnBancHorsTest, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { routeTriggeredTest, bandeTriggeredTest, runCombatFlow, jouerLesFinsDEffet } from './combat/triggeredTest';
+import { routeTriggeredTest, bandeTriggeredTest, jouerLesFinsDEffet } from './combat/testsSubis';
+import { runCombatFlow } from './combat/triggeredTest';
 import { journaliser } from './combatLog';
 import { avecLaCible } from './cibleDesignee';
 import type { PorteurDuFlow } from './pendings/dialogue';
@@ -36,30 +38,25 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { miscastRowSource } from '../engine/miscast';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant, type ItemInstance } from '../engine/types';
-import { CRITIQUE_DOCS, critTableKeyFor } from '../data/criticals';
+import { CRITIQUE_DOCS } from '../data/criticals';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { lancerLeGesteOffert } from './consumableFlow';
 import { resolveCritique } from '../engine/critical';
 import { valeurAuxDes } from '../engine/formule';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { estOpDeLaBourseDuGroupe, estOpDePretDeTalent, estOpDIntermede } from '../engine/famillesDOps';
+import { estOpDeLaBourseDuGroupe, estOpDIntermede } from '../engine/famillesDOps';
 import { avecLaTestee } from '../engine/brancheDuTest';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import {
-  EMPTY_FLOW,
-  isFlowNode,
-  reecrireFlow,
-  walkFlow,
-  type Condition,
-  opsRetenues,
-} from '../engine/flowCore';
+import { EMPTY_FLOW, isFlowNode, walkFlow, type Condition, opsRetenues } from '../engine/flowCore';
+import { reecrireFlow } from '../engine/marcheDuFlux';
 import { testDeSoinDe } from '../engine/healing';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { testAvec, testOuvert } from './testDeScene.testkit';
+import { enTexte } from '../lib/enTexte';
 
 /** Le banc du balayage, ouvert à la collecte du `describe` (`surUnBancHorsTest`) : les tests ne lisent que ses relevés. */
 let banc: Banc;
@@ -79,7 +76,7 @@ function familierDeH3(): Possession {
 
 function decor(): Combatant {
   seedBattleRng(1874);
-  banc.setState(decorHorsCombat() as never);
+  banc.setState((s) => decorHorsCombat(s) as never);
   return get().party[2];
 }
 
@@ -115,7 +112,7 @@ const slDe = (issue: boolean): number => (issue ? 2 : -14);
 const deDe = (issue: boolean): number => (issue ? 1 : 98);
 
 /** Un Talent se prête au nom de l'Activité qui porte le nœud (`preterUnTalent`). */
-const preteUnTalent = (n: Noeud): boolean => opsDesBranches(n.node).some(estOpDePretDeTalent);
+const preteUnTalent = (n: Noeud): boolean => opsDesBranches(n.node).some((o) => o.op === 'preterUnTalent');
 
 /** Le porteur d'un Flow de scène : le sujet, et l'Activité au nom de laquelle il prête un Talent. */
 const porteurDuNoeud = (n: Noeud): PorteurDuFlow => (preteUnTalent(n) ? { heroId: 'h3', activite: n.entryId as PorteurDuFlow['activite'] } : { heroId: 'h3' });
@@ -142,7 +139,7 @@ function brancheInerteIci(n: Noeud, issue: boolean): boolean {
     else runCombatFlow({ get, set, target: sujet, caster: sujet, label: n.entryId, opsCtx: { ...opsCtx, issue: marge } }, branche);
     tomberLesDes(get, poseLeMaximum);
   } catch (e) { leve = e; }
-  if (leve !== undefined) throw new Error(`ORACLE — ${String(leve)}`);
+  if (leve !== undefined) throw new Error(`ORACLE — ${enTexte(leve)}`);
   return consequenceSurLeSujet() === avant
     && lignesDeJournal() + get().pendingLogQueue.length <= jAvant
     && !testOuvert(get());
@@ -250,6 +247,9 @@ const sousUneQuantite = (n: Noeud): boolean => [...descenteVers(n)].some(({ o })
 /** Le nœud suit-il l'issue d'un Test que l'objet tient d'ailleurs (`testReussi`, #7360) ? Il se joue à l'acte de soin, après lui
  *  (`preparer-un-remede.hors-store.test.ts`). CRB 031 l.72-83 */
 const sousLIssueDuSoin = (n: Noeud): boolean => [...descenteVers(n)].some(({ o }) => isFlowNode(o) && o.kind === 'si' && o.condition.kind === 'testReussi');
+/** Le nœud est-il le Test à compétence libre d'une Activité, que seul son poste joue, sur la Compétence choisie
+ *  (`pratiquer-competence.hors-store.test.ts`) ? EDOC 053 l.46 */
+const aCompetenceLibre = (n: Noeud): boolean => 'libre' in n.node.test;
 /** Le nœud vit-il dans la branche d'un `choix` ? */
 const sousUnChoix = (n: Noeud): boolean => /\.options\[\d+]\.flow\b/.test(n.chemin);
 
@@ -523,7 +523,7 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
 describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur le groupe', () => {
   // Le Test que chaque cavalier passe pour sa bête se joue au marcheur de scène, son Étape ouverte : hors de la classe
   // (`voyage-par-etapes.hors-store.test.ts`).
-  const noeuds = noeudsDeTest().filter((n) => n.node.test.when?.kind !== 'beteAuTrait' && !sousUneQuantite(n) && !sousLIssueDuSoin(n));
+  const noeuds = noeudsDeTest().filter((n) => n.node.test.when?.kind !== 'beteAuTrait' && !sousUneQuantite(n) && !sousLIssueDuSoin(n) && !aCompetenceLibre(n));
   const fichiersPorteurs = [...new Set(noeuds.map((n) => n.fichier))];
 
   const leves: string[] = [];

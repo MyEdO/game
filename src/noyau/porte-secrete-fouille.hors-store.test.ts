@@ -1,11 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { porteEnJeu, porteMasquee, porteTentee, type Scene, type WallSeg } from './monde/scene';
+import { porteEnJeu, porteMasquee, type Scene, type WallSeg } from './monde/scene';
+import { porteTentee } from './monde/gestesDePorte';
 import { buildScene, type WallSpec } from './mapSpec';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { brancherLeCatalogue } from '../engine/policy';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { t } from '../i18n';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { texteRedige } from '../hote/journal.testkit';
@@ -13,7 +14,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
 
 /**
- * FOUILLER LA PIÈCE (#700) — second déclencheur de la découverte d'une porte secrète : `EDO 58 l.241`,
+ * FOUILLER LA PIÈCE (#700) — second déclencheur de la découverte d'une porte secrète : `EDO 58 l.239`,
  * `LDB 12 l.189`, `LDB 12 l.200` ; une tentative par porte, quel que soit le déclencheur, hors combat.
  */
 

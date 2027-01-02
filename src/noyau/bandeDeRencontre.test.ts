@@ -6,9 +6,10 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { groupsFor } from '../engine/groups';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { candidatsDesMilieux, dangersDeLaRoute, entreeDeLaBande, placeDeLAdversaire, sceneAuxAdversaires } from './bandeDeRencontre';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { validateScene } from './validateScene';
 import type { MapRoute, WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDuProcessus();
 type Region = NonNullable<WorldMap['regions']>[number];

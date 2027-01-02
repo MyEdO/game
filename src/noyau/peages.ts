@@ -11,8 +11,15 @@ import type { TravelMode } from '../engine/travel';
 import type { Combatant } from '../engine/types';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
+import { otherEnd } from './routesDuPlan';
 import { kmDeLaRoute } from './mesureDesRoutes';
-import { otherEnd, placeById, routeEnMer, villeDuLieu, type MapRoute, type WorldMap } from './worldMap';
+import {
+  placeById,
+  villeDuLieu,
+  type MapRoute,
+  type WorldMap,
+  routeEnMer,
+} from './worldMap';
 
 const milieu = (min = 0, max = min): number => (min + max) / 2;
 

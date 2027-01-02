@@ -1,4 +1,5 @@
 /** Ce que jouent les étapes d'une arme en péril : la Maladresse, la casse, l'Incident de tir évité, le Piège-lame. */
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { nomDe } from '../../engine/nom';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { BladeTrapFreeze } from '../pendings/gels';
@@ -13,7 +14,6 @@ import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreesDesFaits, porteurParId } from '../monde/combatants';
 import { touchActors } from '../combatOrParty';
-import { isOutOfAction } from '../../engine/conditions';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { bus, EVT } from '../bus';
 import { nePeutPasDifferer, jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';

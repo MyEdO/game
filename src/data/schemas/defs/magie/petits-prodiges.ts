@@ -5,13 +5,13 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
 import { conditionSchema } from '../../grammaire/mecanique/conditions';
 import { REGIMES_DU_WALKER } from '../../grammaire/mecanique/familles';
 import { REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { coutDuGesteOffertSchema } from '../../grammaire/mecanique/valeursDOp';
 import { nommerChamps } from '../../grammaire/meta';
 import { ref } from '../../grammaire/ref';
+import { mecaniqueDe } from '../../grammaire/mecanique/declarationsRecursives';
 
 export const file = 'petits-prodiges.json';
 export const famille = 'entite';

@@ -14,7 +14,7 @@ import { document } from '../../grammaire/document';
 import { armeDuTestSchema, chefDeGuerreSchema, controlerLeTestVise, META_DU_TEST_VISE, champsDuTestVise } from '../../grammaire/mecanique/tests';
 import { conditionDe } from '../../grammaire/mecanique/conditions';
 import { exigerLeRenduDuGeste, type EntreeAGeste } from '../../grammaire/mecanique/usages';
-import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { porteLaCondition, REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { champsDAura } from '../../grammaire/mecanique/valeursDOp';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../../grammaire/marque';
@@ -138,7 +138,7 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'aura', 'passiveParSpec', 'confereTrait', 'identite', 'rachat', 'colereAuRachat', 'incompatible', 'size', 'metierIllegal'] as const;
+const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'aura', 'passiveParSpec', 'confereTrait', 'identite', 'rachat', 'colereAuRachat', 'incompatible', 'size', 'metierIllegal'] as const;
 
 const doc = document(
   'talents',
@@ -251,8 +251,13 @@ const doc = document(
     exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, nullables: ['test'], espace: { marqueurs: ['specsOpen', 'sansSpecialisation', 'destinee'] },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       refuserLAccesMuet(v, ctx, 'un Talent');
-      type ASpecs = { specs?: unknown[]; test?: { matches?: { skill?: { id: string }; specFromInstance?: boolean }[] } | null };
-      const { specs, test } = v as ASpecs;
+      type ASpecs = {
+        specs?: { id: string }[]; test?: { matches?: { skill?: { id: string }; specFromInstance?: boolean }[] } | null; passiveParSpec?: { specs: string[] }[];
+      };
+      const { specs, test, passiveParSpec } = v as ASpecs;
+      passiveParSpec?.forEach((p, i) => p.specs.forEach((id, j) => {
+        if (!specs?.some((s) => s.id === id)) ctx.addIssue({ code: 'custom', path: ['passiveParSpec', i, 'specs', j], message: `« ${id} » n’est aucune spécialisation de ce Talent.` });
+      }));
       const jouee = test?.matches?.find((m) => m.specFromInstance)?.skill;
       if (specs?.length && jouee) {
         ctx.addIssue({ code: 'custom', path: ['specs'], message: `Sa spécialisation est celle de « ${jouee.id} » : « specsSource » en lit la liste, « specs » la recopierait.` });
@@ -277,6 +282,3 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 export const exposition = doc.exposition;
-/** Clés top-level de l'entrée (enveloppe + champs), relevées AVANT le sceau — le nœud rendu par la
- *  fabrique n'a plus de `.shape`. Consommée par `src/data/variants-integrity.test.ts`. */
-export const cles = doc.cles;

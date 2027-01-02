@@ -15,7 +15,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { PsychTrait } from '../engine/psychology';
 import { testFlow } from './monde/flow';
-import { emptyScene } from './monde/scene';
 import { registerScene } from './monde/registreDesScenes';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { battleRng } from './battleRng';
@@ -24,6 +23,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { runFlow } from './effets/effets';
 import { DE_DU_TEST_SOCIAL } from './effets/testDuFlux';
 import type { CascadeStep } from './pendings/cascade';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeTraitCapricieux();
 const RIVAL_ANIMEUX = 'rival-animeux-de-test';

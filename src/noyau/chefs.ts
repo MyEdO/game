@@ -3,6 +3,8 @@
  * hommes et parfois son lieu, ou déserte ; et ce qu'une compagnie fait d'un chef là où elle se tient : lui parler, lui faire un présent, lui demander
  * des hommes, le débaucher, le promouvoir, le relever. AA 19 l.11 ; AA 09 l.11 ; ADE II 27 l.42
  */
+import { entrepris } from './gardesDuTest';
+import { lieuxParDistance } from './mesureDesRoutes';
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeChef, IdDeCompagnie } from './designations';
@@ -10,7 +12,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -84,10 +86,9 @@ import {
   type RefDeChef,
 } from './viesDesChefs';
 import { noterLEntente, partiesDe } from './ententes';
-import { lieuxParDistance } from './mesureDesRoutes';
 import { designeLeLieu, placeById } from './worldMap';
 import { t } from '../i18n';
-import { entrepris } from './gardesDuTest';
+import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -371,6 +372,16 @@ function relever(get: Get, set: Set, ref: ChefDuLieu): void {
   } else changerDeCamp(get, set, ref, campDAccueil(s, ref), false);
   for (const autre of chefsDuLieu(get(), lieu)) constater(get, set, autre, 'camaradeReleve');
 }
+
+/** Les actions que `creerActionsDesChefs` joue. */
+export interface ActionsDesChefs {
+  traiterAvecLeChef: (compagnie: IdDeCompagnie, chef: IdDeChef, geste: GesteEnversUnChef) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  traiterAvecLeChef: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDesChefs>;
 
 /** Le verbe des chefs. */
 export function creerActionsDesChefs(get: Get, set: Set) {

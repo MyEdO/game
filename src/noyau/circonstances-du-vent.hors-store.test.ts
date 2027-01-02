@@ -1,11 +1,9 @@
 /** Ce que les Vents de magie trouvent au lieu du lanceur, et le chant d'un assistant. VDM 23 l.25-33 ; VDM 35 l.21-23 ; VDM 41 l.31 ;
  *  VDM 47 l.23 ; VDM 53 l.23 ; VDM 59 l.27 ; VDM 65 l.23-25 */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { fromDate } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { castTestDRModsInconditionnels } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -14,15 +12,16 @@ import { noterLaMagieDuTour } from './combat/tourPilote';
 import { avecLaPosition } from './compagnies';
 import type { EtatDeJeu } from './etat';
 import { magieDuLieu } from './magieDuLieu';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { gestesAuGreDe } from './visee';
+import { castTestDRModsInconditionnels } from '../engine/testDeMagie';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 const g = () => banc.getState();
-const mois = (id: string) => collectionDuCatalogue('calendarMonths', g().catalogue).findIndex((m) => m.id === id);
 /** Midi, ou minuit, le 3 du mois `id`, sans circonstance propre par défaut. */
-const le = (id = 'jahrdrung', heure = 12) => fromDate({ annee: 2512, mois: mois(id), jour: 3, heure, minute: 0 }, g().catalogue);
+const le = (id = 'jahrdrung', heure = 12) => fromDate({ annee: 2512, mois: id, jour: 3, heure, minute: 0 }, g().catalogue);
 const mage = (id: string, domaine: string): Combatant => combattantDeTest({
   id, label: id, camp: 'groupe', characteristics: { intelligence: 60, 'force-mentale': 60 },
   skills: [{ id: 'focalisation', spec: domaine, characteristic: 'force-mentale', advances: 10 }, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }],

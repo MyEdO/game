@@ -57,14 +57,11 @@ export function recapDe(entrees: readonly EntreeDuJournal[]): RecapLine[] {
   return entrees.map((entree) => ({ entree }));
 }
 
-/** Un ÉVÉNEMENT RACONTÉ du jour (#371, #4574) : un récit (titre et texte verbatim de l'entrée tirée, règle 5
- *  d'AGENTS.md), distinct d'une `RecapLine` de routine ; `source` : la table et l'id de son entrée, dont la fiche porte la
- *  prose adressée au livre quand l'entrée n'a pas de texte (`text`) ; `jet` : le dé naturel et le dé effectif du tirage
+/** Un ÉVÉNEMENT RACONTÉ du jour (#371, #4574), distinct d'une `RecapLine` de routine ; `source` : la table et l'id de la
+ *  rangée tirée, dont l'hôte lit le titre et la prose à la fiche ; `jet` : le dé naturel et le dé effectif du tirage
  *  (`CascadeTableResult.roll`, `.die`), absent d'un événement forcé. */
 export interface RecapEvent {
   source: { table: string; id: string };
-  title: string;
-  text?: string;
   jet?: { naturel: number; effectif: number };
   tone?: RecapTone;
 }

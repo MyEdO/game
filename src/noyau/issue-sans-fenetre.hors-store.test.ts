@@ -5,7 +5,8 @@ import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '.
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { TestDesigne } from '../engine/skills';
-import { hasCondition, stacks } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { poserLElan } from '../engine/elan';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -15,7 +16,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { TESTE_DE_TEST, draineEtapes } from './cascade.testkit';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { testDePerteDeSang } from './combat/turnHooks';
-import { jouerLIssueDuTest } from './triggeredEffects';
+import { jouerLIssueDuTest } from './declenchement';
 import { resolveInlineFlowTest } from './testSansFenetre';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { jouerLaSequence } from './rollSeam';
@@ -25,11 +26,16 @@ import { rollTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { resolveManeuver } from './combatManeuvers';
 import { poserBattleRng, seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { sleepParty } from './restFlow';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 
-const COLIQUE = { id: 'colique', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
+
+const COLIQUE = { id: 'colique-de-test', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
 const malade = (p: SurchargeDeCombattant = {}): Combatant => combattantDeTest({ id: 'm', label: 'M', camp: 'groupe', diseases: [COLIQUE], ...p });
 const sonnes = (a: readonly EntreeDuJournal[]) => a.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'sonne');
 
@@ -72,7 +78,7 @@ describe('sans pilote', () => {
 
   it('la perte de sang ratée dit l’issue une fois, avec son jet', () => {
     const m = malade({ conditions: [{ id: 'hemorragique', value: 1 }], characteristics: { endurance: 1 } });
-    m.wounds = { ...m.wounds, current: 0 };
+    poserLesBlessures(m, { ...m.wounds, current: 0 });
     banc.setState({ party: [m], journal: [] });
     seedBattleRng(1);
     const etape = garanti(testDePerteDeSang(banc.getState, m, regimeDesBlessures(banc.getState().catalogue).regime as 'aa' | 'crb'), m.id, 'Test de perte de sang');
@@ -105,7 +111,7 @@ describe('manœuvre', () => {
     for (const a of autres) a.dead = true;
     h.traits = [{ id: 'souffle', value: 14, arg: 'feu' }]; poserLElan(h, 2);
     h.pos = { x: 5, y: 5 }; e.pos = { x: 5, y: 8 };
-    e.wounds = blessuresDeBase(80, 80, e); e.characteristics.agilite = 1; e.skills = []; e.diseases = [COLIQUE];
+    poserLesBlessures(e, blessuresDeBase(80, 80, e)); e.characteristics.agilite = 1; e.skills = []; e.diseases = [COLIQUE];
     const souffle = creatureAttacks(h.traits, banc.getState().catalogue).find((a) => a.def.ciblage === 'zone')!;
     resolveManeuver(banc.getState, banc.setState, PASSE, h, souffle.def, 1, { roll: 11, target: 85, sl: drFixe(7), success: verdictFixe(true) } as never, 0, e);
     expect(stacks(banc.getState().battle!.combatants.find((c) => c.id === e.id)!, 'sonne')).toBe(1);
@@ -115,7 +121,7 @@ describe('manœuvre', () => {
 /** Un dormeur blessé aux Crampes, dont la récupération se rate à −6 DR ou moins. */
 const dormeur = (p: SurchargeDeCombattant = {}): Combatant => {
   const m = malade({ characteristics: { endurance: 1, 'force-mentale': 1 }, ...p });
-  m.wounds = { ...m.wounds, current: 1 };
+  poserLesBlessures(m, { ...m.wounds, current: 1 });
   return m;
 };
 

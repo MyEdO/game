@@ -5,9 +5,20 @@ import { makeRNG } from './dice';
 import { auxDes, deFixe } from './dice.testkit';
 import { AVAILABILITIES } from './types';
 import {
-  rollAvailability, rollStock, fullStock, dispoPct, type CatalogItem,
-  barterRatio, barterRatios, availabilityAfterHalvings, priceAfterHalvings, availabilitySearchBonus,
-  isTradable, outOfTradeReason, colonneDeLaTaille, disponibiliteEnSaison,
+  rollAvailability,
+  rollStock,
+  fullStock,
+  dispoPct,
+  type CatalogItem,
+  barterRatio,
+  barterRatios,
+  priceAfterHalvings,
+  availabilitySearchBonus,
+  isTradable,
+  outOfTradeReason,
+  colonneDeLaTaille,
+  disponibiliteEnSaison,
+  disponibiliteDecalee,
 } from './disponibilite';
 
 const sourceDesSeuils = { book: 'livre-de-base', page: 290 };
@@ -134,11 +145,11 @@ describe('disponibilite — recherche active (LDB 59 l.50)', () => {
 
 describe('disponibilite — Baisse des prix : Disponibilité acheteur (LDB 59 l.60-62)', () => {
   it('chaque division par deux monte la Disponibilité d’un cran (Exotique + 2 = Limitée)', () => {
-    expect(availabilityAfterHalvings('exotique', 0)).toBe('exotique');
-    expect(availabilityAfterHalvings('exotique', 1)).toBe('rare');
-    expect(availabilityAfterHalvings('exotique', 2)).toBe('limitee'); // LDB 59 l.62
-    expect(availabilityAfterHalvings('exotique', 5)).toBe('commune');
-    expect(availabilityAfterHalvings('commune', 3)).toBe('commune');
+    expect(disponibiliteDecalee('exotique', -(0))).toBe('exotique');
+    expect(disponibiliteDecalee('exotique', -(1))).toBe('rare');
+    expect(disponibiliteDecalee('exotique', -(2))).toBe('limitee'); // LDB 59 l.62
+    expect(disponibiliteDecalee('exotique', -(5))).toBe('commune');
+    expect(disponibiliteDecalee('commune', -(3))).toBe('commune');
   });
   it('priceAfterHalvings : base ÷ 2^n (100 CO → 25 CO après 2 baisses)', () => {
     expect(priceAfterHalvings(240 * 100, 0)).toBe(240 * 100); // 100 CO en sous

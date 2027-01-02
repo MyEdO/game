@@ -4,6 +4,7 @@
  * ses conditions, ses prix, ses Tests et ce qui s'ensuit. Tout vient de la donnée : une réplique de plus au paquet est une
  * ligne de plus au manuel. PUR.
  */
+import { kmDeLaRoute } from '../../../src/noyau/mesureDesRoutes';
 import { COMMANDES, GESTES_DE_SCENE } from '../../../hotes/kit/commandes';
 import { contracter, enTete } from '../../../src/i18n';
 import { enListe } from '../../../src/lib/enListe';
@@ -16,8 +17,7 @@ import { combineDit, humanizeFlow } from '../../../src/noyau/codex/mots/flux';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
 import { paquetDuJeu } from '../../../src/noyau';
-import { kmDeLaRoute } from '../../../src/noyau/mesureDesRoutes';
-import { type ProjectDoc } from '../../../src/noyau/worldMap';
+import type { ProjectDoc } from '../../../src/noyau/documentDeProjet';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../../../src/engine/types';
 
 export interface Chapitre { id: string; partie: 'joueur' | 'solution'; titre: string; corps: string }

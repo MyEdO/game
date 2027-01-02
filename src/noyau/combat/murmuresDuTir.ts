@@ -1,7 +1,6 @@
 /** LE TIR « PAR ACCIDENT » : un héros corrompu qui manque son tir peut le laisser frapper un des siens. LDB 19 l.99-105 */
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDeConsequencePerdue } from '../../engine/journal';
-import { isOutOfAction } from '../../engine/conditions';
 import { nomDe } from '../../engine/nom';
 import type { Combatant } from '../../engine/types';
 import { t } from '../../i18n';
@@ -14,6 +13,7 @@ import { pushChoice } from '../rollSeam';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { attackerFumbled } from './focalisation';
 import { alliesAPorteeDeTir, toucherParAccident } from './oups';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 
 /** Qui retient son bras. */
 const TENIR_BON = 'tenirBon';

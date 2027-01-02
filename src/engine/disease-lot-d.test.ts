@@ -1,17 +1,10 @@
+import { diseasePassiveOps } from './passifsDeMaladie';
 import { enJours, auxDes, tickDisease } from './maladie.testkit';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import {
-  diseaseDefs,
-  contractDisease,
-  applyContraction,
-  diseasePassiveOps,
-  hasActiveCapability,
-  contagiousDiseases,
-  Disease,
-} from './disease';
+import { diseaseDefs, contractDisease, applyContraction, hasActiveCapability, contagiousDiseases, Disease } from './disease';
 import { makeRNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
 import type { CharKey, Combatant } from './types';

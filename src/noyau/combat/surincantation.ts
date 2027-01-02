@@ -2,14 +2,19 @@ import { maxBy } from '../../engine/pick';
 import type { IncantationEnCours, RituelEnCours } from '../pendings/incantation';
 import type { SortJoue, SupportDuSort } from '../pendings/coup';
 import type { Combatant } from '../../engine/types';
-import { isMagicMissile, coutDuPasDeSurincantation, parUnBienDeLaCible, portDeLaForme, reprouve } from '../../engine/magic';
-import type { SpellLike } from '../../engine/magic';
+import { isMagicMissile, parUnBienDeLaCible, portDeLaForme, reprouve } from '../../engine/magic';
+import { coutDuPasDeSurincantation } from '../../engine/testDeMagie';
+import type { SpellLike } from '../../engine/canauxDeMagie';
 import type { OvercastAxis, OvercastSpell, AuxValeursInitiales } from '../../engine/overcast';
 import { overcastAxesFor, drRestantsDeSurincantation } from '../../engine/overcast';
 import { optionsDuLancement, optionsPrises } from '../../engine/optionsDuLancement';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import { optionDesignee } from '../../engine/optionsDuChoix';
-import { avecLArgument, spellOps, reecrireLesOps, type Flow as FlowDe } from '../../engine/flowCore';
+import {
+  spellOps,
+  type Flow as FlowDe,
+} from '../../engine/flowCore';
+import { reecrireLesOps, avecLArgument } from '../../engine/marcheDuFlux';
 import type { faitsDuLieu } from '../faitsDuLieu';
 import type { Formula, FormuleSansTirage } from '../../engine/ops/formules';
 import { formesAuChoix } from '../../engine/formesAuChoix';
@@ -21,7 +26,8 @@ import { garanti } from '../../lib/garanti';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { HORIZON_DE_BENEFICE, spellActionValue } from '../monde/aiSpellValue';
+import { HORIZON_DE_BENEFICE } from '../monde/pesees';
+import { spellActionValue } from '../monde/valeurDUneManoeuvre';
 import { choixDuLancement } from '../../engine/spellRange';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { SpellData } from './arme';
@@ -29,17 +35,18 @@ import { lierLesDesDuSort } from './lancer';
 
 /** Axes de Surincantation OUVERTS au lancement `pc` : ceux de CE sort (`overcastAxesFor`), tant que
  *  le gabarit de zone n'est pas posé (`LDB 47 l.15`, `l.28`), aucun pour un Sort lu au grimoire (`CRB 070 l.123`). Lu par la modale et les réglages `incantation.surincantation…`. */
-export function castOvercastAxes(pc: Pick<IncantationEnCours, 'zone' | 'support'>, spell: OvercastSpell & SpellLike, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
+export function castOvercastAxes(pc: Pick<IncantationEnCours, 'zone' | 'support' | 'tempete'>, spell: OvercastSpell & SpellLike, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
   return surincantationFermee(pc, cat) ? [] : overcastAxesFor(spell, isMagicMissile(spell), cat);
 }
 
 /** Le Sort est-il lu au grimoire ? */
 const luAuGrimoire = (support: SupportDuSort | undefined): boolean => !!support && 'grimoire' in support && support.grimoire;
 
-/** Le lancement `pc` ne se surincante-t-il plus : gabarit de zone posé (`LDB 47 l.15`, `l.28`), ou lecture au grimoire quand
+/** Le lancement `pc` ne se surincante-t-il plus : gabarit de zone posé (`LDB 47 l.15`, `l.28`), Sort déjà gonflé par la
+ *  Tempête (`VDM 85 l.105`), ou lecture au grimoire quand
  *  la règle l'interdit (`CRB 070 l.123`) ? */
-export const surincantationFermee = (pc: Pick<IncantationEnCours, 'zone' | 'support'>, cat: Catalogue): boolean =>
-  !!pc.zone?.center || (!!luAuGrimoire(pc.support) && !politiqueDIncantation('grimoireSurincante', cat));
+export const surincantationFermee = (pc: Pick<IncantationEnCours, 'zone' | 'support' | 'tempete'>, cat: Catalogue): boolean =>
+  !!pc.zone?.center || pc.tempete?.dr !== undefined || (!!luAuGrimoire(pc.support) && !politiqueDIncantation('grimoireSurincante', cat));
 
 /** Un geste a changé le budget de Surincantation après une allocation (effet d'Incantation Critique,
  *  jet relancé ou choisi, Contre-sort) : l'allocation retombe à zéro, options comprises, avec ce qui en dérive (cibles
@@ -60,9 +67,9 @@ function poseEnDouble(effects: Flow | undefined, propres: Flow | undefined): 'zo
 export const optionsEnTrop = (prises: readonly OptionDuLancement[], effects: Flow | undefined, propres: Flow | undefined): 'remplace' | 'zone' | 'chain' | null =>
   (prises.filter((o) => o.remplace).length > 1 ? 'remplace' : poseEnDouble(effects, propres));
 
-/** Les DR que l'incantation `pc` de `lanceur` dépense en Surincantation : pas des axes, échelle et options prises. HEPG 39 l.13 */
-export const drDeSurincantation = (lanceur: Combatant, pc: Pick<IncantationEnCours, 'overcast' | 'optionsDeSurincantation'>, spell: SpellData, cat: Catalogue): number =>
-  -drRestantsDeSurincantation(coutDuPasDeSurincantation(lanceur, spell, cat), 0, pc.overcast ?? {}, optionsPrises(optionsDuLancement(lanceur, spell, cat), pc.optionsDeSurincantation));
+/** Les DR que l'incantation `pc` de `lanceur` dépense en Surincantation : pas des axes, échelle et options prises, sans ceux de la Tempête. HEPG 39 l.13 */
+export const drDeSurincantation = (lanceur: Combatant, pc: Pick<IncantationEnCours, 'overcast' | 'optionsDeSurincantation' | 'tempete'>, spell: SpellData, cat: Catalogue): number =>
+  -(pc.tempete?.dr ?? 0) - drRestantsDeSurincantation(coutDuPasDeSurincantation(lanceur, spell, cat), 0, pc.overcast ?? {}, optionsPrises(optionsDuLancement(lanceur, spell, cat), pc.optionsDeSurincantation));
 
 /** La forme que le moteur retient pour le lanceur qu'il conduit : hors celles que son dieu réprouve tant qu'il lui en reste
  *  (`reprouve`), celle qui vaut le plus (`spellActionValue`), la première à valeur égale. LDB 40 l.25-31 ; LDB 48 l.23 ; CRB 070 l.415 ; CRB 071 l.27 */

@@ -18,10 +18,9 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { t } from '../i18n';
 import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 import { itemFromTrappingRef, objetTenu } from '../engine/items/gabarit';
-import { recevoirLObjet } from '../engine/items/reception';
-import { retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
-import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
-import { entreeDeConsequencePerdue, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { recevoirLesObjets } from '../engine/items/reception';
+import { retirerLesUnites } from '../engine/items/inventaire';
+import { entreeDeConsequencePerdue, type EntreeDuJournal } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { idDObjet } from '../data/schemas/catalogue/objets';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -43,6 +42,10 @@ import { magieDuLieu } from './magieDuLieu';
 import { refusHorsDEtatDAgir } from './refusDuTour';
 import { objetATravailler } from './reparationFlow';
 import type { GesteAChoix } from './gestesDeLObjet';
+import type { IdDObjet, IdDeSort } from './designations';
+import type { GestesDe } from './classesDesActions';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { entreeDeFait } from '../engine/faits';
 
 type Sort = EntreeDuDataset<'spells'>;
 
@@ -193,7 +196,8 @@ export const TABLES = {
     /** Sans effet quand le support a quitté le héros pendant son Test. VDM 74 l.26 */
     ecritureDeParchemin: (get, set, p, done) => {
       const cat = get().catalogue;
-      const [heroId, uid, spec, ecrit] = (['heroId', 'uid', 'spellId', 'ecrit'] as const).map((k) => String(p.outcome?.meta?.[k]));
+      const { kind, meta } = garanti(p.outcome, 'ecritureDeParchemin', 'issue de l’écriture');
+      const heroId = garanti(meta?.heroId, kind, 'héros qui écrit'), uid = garanti(meta?.uid, kind, 'support'), spec = garanti(meta?.spellId, kind, 'Sort écrit'), ecrit = garanti(meta?.ecrit, kind, 'objet écrit');
       if (!done) return;
       const hero = garanti(membreParId(get(), heroId), heroId, 'héros du support');
       const source = { entite: { kind: 'objet', id: ecrit } } as const;
@@ -201,8 +205,7 @@ export const TABLES = {
       const applique: EntreeDuJournal[] = [];
       retirerLesUnites(hero, { [uid]: 1 }, applique, source, cat);
       const objet = garanti(itemFromTrappingRef({ id: garanti(idDObjet(ecrit, cat), ecrit, 'objet écrit'), spec }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat), ecrit, 'écrit à achever');
-      recevoirLObjet(hero, { ...objet, ebauche: true }, cat);
-      applique.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(objet), unitesDeLObjet(objet)), source));
+      recevoirLesObjets(hero, [{ ...objet, ebauche: true }], applique, source, cat);
       set(touchActors(get()));
       return { applique };
     },
@@ -227,6 +230,20 @@ export const TABLES = {
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;
+
+/** Les actions que `creerActionsDeLEcriture` joue. */
+export interface ActionsDeLEcriture {
+  /** Écrit le Sort `spellId` sur le support vierge `uid` d'un héros : ouvre son Test étendu, dont la réussite en fait un
+   *  écrit à achever par le lancement du Sort (`incanterLeSort`). VDM 74 l.19-27. Ou le copie dans son grimoire `uid`, le temps
+   *  passant : sans Test pour un lanceur d'Arcane, `enHate` sur un Test qui l'abrège, au Test étendu pour un autre. VDM 76 l.30-31.
+   *  Ou y rend lisible, au Test étendu du livre, un Sort encore fermé. VDM 76 l.92, l.94 */
+  ecrireLeSort: (uid: IdDObjet, spellId: IdDeSort | null, enHate?: boolean) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ecrireLeSort: { classe: 'invité', qui: 'porteurDeLObjet' },
+} as const satisfies GestesDe<ActionsDeLEcriture>;
 
 export const creerActionsDeLEcriture = (get: Get, set: Set) => ({
   ecrireLeSort: (uid, spellId, enHate = false) => ecrireLeSort(get, set, uid, spellId, enHate),

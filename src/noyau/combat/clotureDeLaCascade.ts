@@ -1,12 +1,15 @@
 /** La clôture de la cascade : l'étape validée, la suite de la séquence, et les tables du jeu que ces étapes déclarent. */
 import type { Get, Set } from '../flowTypes';
-import { advanceCascade, confierLaBorne, finalizeCascade, parqueeHorsDeSaScene, reprendreLaPile, reprendreLePilote } from '../cascade';
+import { advanceCascade, finalizeCascade, reprendreLaPile, reprendreLePilote } from '../piloteDeCascade';
+import { confierLaBorne } from '../sequenceOuverte';
+import { parqueeHorsDeSaScene } from '../cascade';
 import { gesteOuvert } from '../effets/gesteHorsCascade';
 import { confierLaSuite, jouerLesClotures } from '../effets/suites';
 import { checkPartyWiped } from '../partyWipe';
-import { continueRestNights } from '../restFlow';
-import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from '../riverVoyageFlow';
-import { continueAirDayAfterCascade, continueAirDayAfterHealth } from '../airVoyageFlow';
+import { continueRestNights } from '../ouvertureDuRepos';
+import { continueRiverDayAfterCascade } from '../riverVoyageFlow';
+import { continueRiverDayAfterExposure } from '../perilsDuFleuve';
+import { continueAirDayAfterCascade, continueAirDayAfterHealth } from '../altitudeDuVol';
 import {
   continueSeaDayAfterCascade,
   suspendreLaJourneeDeMer,
@@ -20,11 +23,11 @@ import { closeSequenceRound } from '../sequenceCore';
 import { continueSeaActivitiesAfterCascade } from '../seaActivities';
 import { reprendreLOuverture } from './ouverture';
 import { enterRoundStartPause, franchirLeTour, jouerLaFinDuRound, reprendreLaRelance, resumeSuspendedAI } from './passageDuTour';
-import { checkBattleOver, finishCombatEnd } from './finDeCombat';
+import { checkBattleOver } from './finDeCombat';
+import { finishCombatEnd } from './victoire';
 import { jouerLesTirsDeBordee, resumeManeuverDefense } from './suiteDuCoup';
 import { MAIN_RENDUE } from '../effets/marche';
 import { resoudreLeCoup } from './coupAuJet';
-import { rendreLaTouche } from './incantation';
 import { frapperLeMarin } from './sortSurCible';
 import { confierLaSuiteDeLEtape } from './attaque';
 import { attaqueDeLEtape } from '../etapeDAttaque';
@@ -32,6 +35,7 @@ import { coupSansOpposition, defenseDeLEtape } from './oppositionDuCoup';
 import { porteurParId } from '../monde/combatants';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import type { PendingCascade } from '../pendings/cascade';
+import { rendreLaTouche } from './apresLeLancer';
 
 /** Les bornes de combat que porte la séquence close `done`. */
 const bornesDeCombat = ({ ouvertureDuCombat, relanceDInitiative, combatEndBoundary, turnBoundary, repriseDuRound, roundBoundary }: PendingCascade) => ({

@@ -51,7 +51,7 @@ Si les Joueurs souhaitent acheter quelque chose qui n'est pas inclus dans cette 
 
 **Lampe à huile :** contient assez de combustible pour 4 heures d'utilisation standard, ou 8 heures avec une petite flamme équivalente à une bougie.
 
-**Lampe Davrich :** une lampe de sûreté développée la première fois pour les mines du Reikland par le Maître Ingénieur Davrich Stephansson. Elle abrite une bougie qui émet une lumière vive en présence de « grisou » (gaz explosif ) ; après 1d10 Rounds d'exposition à la lampe, le grisou explosera. Il est donc sage de se replier avant que cela n'arrive.
+**Lampe Davrich :** une lampe de sûreté développée la première fois pour les mines du Reikland par le Maître Ingénieur Davrich Stephansson. Elle abrite une bougie qui émet une lumière vive en présence de « grisou » (gaz explosif) ; après 1d10 Rounds d'exposition à la lampe, le grisou explosera. Il est donc sage de se replier avant que cela n'arrive.
 
 **Lampe tempête :** des obturateurs protègent la flamme du vent, et permet également de diriger la lumière dans un arc de 90° ou de l'obscurcir complètement. Fournit un éclairage sur 20 mètres, ou 30 quand il est ciblé.
 

@@ -2,7 +2,11 @@
  * Les RÔLES DE MARCHE en vue : les postes d'Activité de voyage offerts à un héros, celui que chaque membre du groupe tient ou tiendrait d'office
  * sur la route, et le geste qui l'y affecte. EDOC 053 l.5, l.46 ; DSLF 116 l.13 ; MyEdO/game#7024
  */
-import { activitiesFor, activityById, competencesAPratiquer, refusCandidatActivite, type ActivityDef } from '../engine/activities';
+import { devisDeTrajet } from './devisDeTrajet';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { competencesAPratiquer, refusCandidatActivite, type ActivityDef } from '../engine/equipageDEtape';
+import { activitiesFor, activityById } from '../engine/activities';
+import { testLibre } from '../engine/resolutionDActivite';
 import {
   activitesDeVoyage,
   activitesDuPoste,
@@ -15,9 +19,7 @@ import {
   postingTenu,
 } from '../engine/postesDEtape';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import type { RaisonDuRefus } from '../engine/journal';
 import { ouEnChemin } from './milieuxDeLaCarte';
-import { devisDeTrajet } from './travelFlow';
 import { gibierAuxSites, sitesAUneJournee } from './recolte';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { t } from '../i18n';
@@ -29,7 +31,7 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { IdDeHeros } from './designations';
+import type { IdDeHeros, IdDActivite, IdDeCompetence, IdDObjetDuCatalogue } from './designations';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refuserGesteDuSiege } from './refusVisible';
@@ -40,6 +42,8 @@ import { nomDe } from '../engine/nom';
 import { ouSeTient, type OuSurLaCarte, routeEnMer } from './worldMap';
 import { posteAuGibier } from './travelPostes';
 import { abimesDuBateau } from './bateauDuVoyage';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { GestesDe } from './classesDesActions';
 
 /** La clé d'option du poste `p`, par ids : l'Activité, puis la compétence libre et sa spécialisation, ou le gibier ; son jumeau, dans l'un ou l'autre ordre. */
 export function cleDuPoste(p: StagePosting): string {
@@ -63,7 +67,7 @@ const libelleDuPoste = (poste: StagePosting, cat: Catalogue): string => {
  *  son accès réservé ou par la raison qui empêche `hero` de le tenter, ses `compagnons` compris à l'accès (`refusCandidatActivite`, `competencesAPratiquer`). PUR. EDOC 053 l.5, l.46, l.50 ; DSLF 121 l.13-15 */
 export function postesOfferts(hero: Combatant, gibier: readonly string[], activites: readonly ActivityDef[], compagnons: readonly Combatant[], cat: Catalogue): { poste: StagePosting; label: PlayerText; refus: RaisonDuRefus | null }[] {
   return activites.flatMap((def): ReturnType<typeof postesOfferts> => {
-    if (!def.freeSkill) {
+    if (!testLibre(def)) {
       const refus = refusCandidatActivite(hero, def, cat, compagnons) ?? null;
       return [
         { poste: { activityId: def.id }, label: dataLabel(def.label), refus },
@@ -81,7 +85,7 @@ export function postesOfferts(hero: Combatant, gibier: readonly string[], activi
 
 /** Les familles des rôles de marche : trouver à manger, exercer une Compétence, aider le groupe à avancer. */
 export type FamilleDeRole = 'marche' | 'vivres' | 'exercice';
-const familleDuRole = (def: ActivityDef): FamilleDeRole => (def.freeSkill ? 'exercice' : def.fourrage ? 'vivres' : 'marche');
+const familleDuRole = (def: ActivityDef): FamilleDeRole => (testLibre(def) ? 'exercice' : def.fourrage ? 'vivres' : 'marche');
 /** Ce que rapporte l'Activité `def` selon son enjeu : sa réussite, sinon ce qu'il dit d'abord hors de son échec, sous son titre. */
 export function effetDuRole(def: ActivityDef | undefined): string | null {
   const enjeu = def?.stake;
@@ -149,6 +153,18 @@ export function marcheursEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): MarcheurE
     };
   });
 }
+
+/** Les actions que `creerActionsDesPostesDeVoyage` joue. */
+export interface ActionsDesPostesDeVoyage {
+  /** EDOC 053 l.5. Épingle le RÔLE de marche PERSISTANT d'un héros (`travelRole`, poste d'Activité de voyage, et le `jumeau` mené de front, DSLF 116 l.13),
+   *  ou le détache (`null` ⇒ rôle inféré). Réutilisé au départ de chaque trajet (0 ré-assignation/jour). */
+  affecterAuRoleDeMarche: (heroId: IdDeHeros, role: { activityId: IdDActivite; freeSkill?: RefDesignee<IdDeCompetence>; gibier?: IdDObjetDuCatalogue; jumeau?: { activityId: IdDActivite; freeSkill?: RefDesignee<IdDeCompetence>; gibier?: IdDObjetDuCatalogue } } | null) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  affecterAuRoleDeMarche: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDesPostesDeVoyage>;
 
 export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
   return {

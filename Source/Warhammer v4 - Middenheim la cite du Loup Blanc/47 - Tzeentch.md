@@ -29,7 +29,7 @@ Gottfried Jarmund, un juriste respecté, dirige l'*Ordo Novitiae*. Il est spéci
 
 Erich Kalzbad est un employé principal au bureau du Chancelier. En tant qu'escroc talentueux avec un accès à la trésorerie, il est l'homme idéal pour diriger l'*Ordo Impedimentae*.
 
-Ils se retrouvent en personne uniquement deux fois par an dans les profondeurs de la forêt de Drakwald, les nuits de Hexenstag (la Nuit des Sorcières/du Nouvel An) et au Geheimnistag ( Jour du Mystère). Le *Magistri* masqué et les trois Ordres se réunissent dans une clairière dissimulée par magie afin de prêter un serment d'allégeance à Tzeentch, chanter ses louanges et conclure la cérémonie par un sacrifice humain.
+Ils se retrouvent en personne uniquement deux fois par an dans les profondeurs de la forêt de Drakwald, les nuits de Hexenstag (la Nuit des Sorcières/du Nouvel An) et au Geheimnistag (Jour du Mystère). Le *Magistri* masqué et les trois Ordres se réunissent dans une clairière dissimulée par magie afin de prêter un serment d'allégeance à Tzeentch, chanter ses louanges et conclure la cérémonie par un sacrifice humain.
 
 ### **La Couronne Rouge**
 

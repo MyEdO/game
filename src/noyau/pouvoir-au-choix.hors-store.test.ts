@@ -12,8 +12,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -46,7 +47,7 @@ const catalogue = catalogueAvec({
 /** Un héros porteur de `trappingId`, en combat à son Tour ou au repos. */
 function monter(trappingId: string, enCombat: boolean): Banc {
   const h = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', pos: { x: 1, y: 0 } });
-  h.items = [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: 'objet' }];
+  poserLInventaire(h, [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: 'objet' }]);
   const banc = ouvrirLeBanc({ catalogue, etat: { party: [h], gameTime: 720 } });
   if (!enCombat) return banc;
   const ennemi = combattantDeTest({ id: 'e', label: 'Orque', camp: 'ennemis', pos: { x: 6, y: 0 } });

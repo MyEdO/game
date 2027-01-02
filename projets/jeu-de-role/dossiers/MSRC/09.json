@@ -1,0 +1,80 @@
+{
+  "lecture": {
+    "date": "2027-01-01",
+    "commit": "9c1970140b690135a7d8f015318be39eb8876ba8"
+  },
+  "imperatifs": [],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Des pigeons incendiaires sur la tour",
+      "statut": "optionnel",
+      "preuveDuStatut": "« D'autres peuvent offrir des possibilités d'aventures différentes. Voici quelques idées. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 38 l.61"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Secrets d'État : voler, remplacer ou défendre un livre-code.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 38 l.53-57"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Assiégés : tenir une tour contre une horde.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 38 l.63-67"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Le roi de la montagne : un mort-vivant sous la tour.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 38 l.69-73"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "S'engager comme opérateur d'une tour.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSRC 38 l.41-45"
+      ]
+    }
+  ],
+  "indices": [],
+  "secrets": [],
+  "declencheurs": [],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "La Société impériale des colombophiles d'Altdorf",
+      "role": "saboteurs",
+      "motivation": "les tours à signaux rendront leurs pigeons inutiles",
+      "ref": [
+        "MSRC 38 l.61"
+      ]
+    }
+  ],
+  "lieux": [],
+  "textes": [],
+  "tests": [],
+  "rencontres": [],
+  "recompenses": [],
+  "etats": [],
+  "dureeEtDifficulte": [],
+  "matiereCompagnons": []
+}

@@ -22,7 +22,6 @@ import type { OpsCtx } from '../engine/ops/contexte';
 import type { Combatant } from '../engine/types';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { effetsAgissants } from '../engine/suspension';
-import { isOutOfAction } from '../engine/conditions';
 import { opsDuPorteur } from '../engine/trauma';
 import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -49,9 +48,10 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { acteursEnJeu } from './monde/combatants';
 import { chantePour } from './chantDuVent';
 import { circonstancesDuVent, type EtatDesCirconstances } from './circonstancesDuVent';
+import { isOutOfAction } from '../engine/poseDesEtats';
 
 /** `lanceur` se tient-il dans le rayon du phénomène `occ`, que rien ne borne sans `radiusM`. TT 11 l.444 */
-function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle' | 'partyPos'> & { readonly catalogue?: Catalogue }, occ: NonNullable<MagicEnvironment['phenomena']>[number], lanceur: Combatant): boolean {
+function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle'> & { readonly partyPos: Jeu['partyPos'] | null; readonly catalogue?: Catalogue }, occ: NonNullable<MagicEnvironment['phenomena']>[number], lanceur: Combatant): boolean {
   const cat = catalogueDu(etat);
   const rayon = findArcanePhenomenonById(occ.id, cat)?.radiusM;
   if (rayon === undefined) return true;
@@ -130,7 +130,7 @@ export function crochetDuPhenomene(get: Get, set: Set): Required<Pick<OpsCtx, 'o
   };
 }
 
-type EtatDuLieu = Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelPlan' | 'travelRecap'>;
+type EtatDuLieu = Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelRecap'> & Partial<Pick<Jeu, 'travelPlan'>>;
 
 /**
  * La scène où se tient le groupe de `etat`, `null` en intermède (LDB 23 l.5) et hors de toute scène. La scène quittée reste en état
@@ -183,7 +183,7 @@ export function magieDeLaRegion(etat: EtatDeLaRegion): Pick<MagicEnvironment, 's
  * passif ; un phénomène à `radiusM` n'y vaut que pour un lanceur qui se tient dans ce rayon de sa case. Ses circonstances des Vents (`circonstancesDuVent`) réunissent
  * celles de sa région, de la scène et des effets en cours. TT 11 l.444 ; EERC 080 l.25 ; VDM 23 l.25-33
  */
-export function magieDuLieu(etat: EtatDeLaRegion & EtatDesCirconstances & Pick<Jeu, 'battle' | 'party' | 'partyPos'>, lanceur: Combatant): MagicEnvironment {
+export function magieDuLieu(etat: EtatDeLaRegion & EtatDesCirconstances & Pick<Jeu, 'battle' | 'party'> & { readonly partyPos: Jeu['partyPos'] | null }, lanceur: Combatant): MagicEnvironment {
   const cat = catalogueDu(etat), scene = sceneDuLieu(etat)?.magie, region = regionMagique(etat), regionale = magieDeLaRegion(etat);
   const ecrit: MagicEnvironment = { ...regionale, ...(scene ?? siteDeLActivite(etat, lanceur)) };
   const saturationLevelId = scene && (scene.saturationLevelId !== undefined || regionale.saturationLevelId === undefined) ? palierDuLieu(scene, etat.gameTime, cat) : ecrit.saturationLevelId;
@@ -194,16 +194,17 @@ export function magieDuLieu(etat: EtatDeLaRegion & EtatDesCirconstances & Pick<J
     ...effetsAgissants(lanceur).filter((e) => !e.phenomene?.auLieu),
     ...presents.flatMap((c) => effetsAgissants(c).filter((e) => e.phenomene?.auLieu && (!e.phenomene.circonstance || chantePour(c, lanceur, cat)))),
   ].flatMap((e) => e.phenomene ?? []);
-  const portes = presents.filter((c) => !isOutOfAction(c, cat)).flatMap((c) => opsDuPorteur(c, 'phenomene', cat).flatMap(({ pose }) => (pose ? [{ pose: { id: pose.id, case: etat.battle ? c.pos : etat.partyPos } }] : [])))
+  const portes = presents.filter((c) => !isOutOfAction(c, cat)).flatMap((c) => opsDuPorteur(c, 'phenomene', cat).flatMap(({ pose }) => (pose ? [{ pose: { id: pose.id, case: etat.battle ? c.pos : etat.partyPos ?? undefined } }] : [])))
     .filter(({ pose }) => dansSonRayon(etat, pose, lanceur));
-  const flux = etat.battle?.fluxMagique;
+  const flux = etat.battle?.fluxMagique, des = etat.battle?.desDuLieu;
   const trouvees = circonstancesDuVent(etat, sceneDuLieu(etat), lanceur, [...(region?.magie?.circonstances ?? []), ...(ecrit.circonstances ?? []), ...effets.flatMap((x) => x.circonstance ?? [])]);
   const circonstances = trouvees.length ? { circonstances: trouvees } : {};
-  if (!effets.length && !portes.length && flux === undefined) return { ...lieu, ...circonstances };
+  if (!effets.length && !portes.length && flux === undefined && !des) return { ...lieu, ...circonstances };
   return {
     ...lieu,
     ...circonstances,
     ...(flux === undefined ? {} : { flux }),
+    ...(des ? { des } : {}),
     ...(effets.some((x) => x.fluxSansMaitre) ? { fluxSansMaitre: true as const } : {}),
     poses: [...effets, ...portes].flatMap(({ pose }) => pose ?? []),
     neutralises: effets.flatMap(({ neutralise }) => neutralise ?? []),

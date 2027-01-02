@@ -14,8 +14,8 @@ import { refusDEngagerLaRencontre } from '../effets/refus';
 import { marqueDuDeclencheur } from '../monde/decouvertePorteSecrete';
 import { buildEncounter, type AuthoredEnemy } from '../monde/encounterAuthoring';
 import type { EncounterDef, Scene, Trigger } from '../monde/scene';
-import { testScene } from '../../scenes/test-fixture';
-import { isOutOfAction } from '../../engine/conditions';
+import { testScene } from '../../scenes/scene.testkit';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import type { Combatant } from '../../engine/types';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { FlowDeScene } from '../../data/schemas/defs-scenes/effets';
@@ -212,7 +212,7 @@ describe('une rencontre entre en renfort', () => {
     expect(qui('enemy-renfort-0').pos).not.toMatchObject({ x: qui(h).pos!.x, y: qui(h).pos!.y });
   });
 
-  it('il entre sous le ciel du lieu, comme les présents (EDOC 052 l.35)', () => {
+  it('il entre sous le ciel du lieu, comme les présents (EDOC 052 l.33)', () => {
     const h = combattre({ ...scene({ renforts: [{ id: 'renfort', enemies: [mutant(12, 3)] }] }), ambiance: 'exterieur', meteo: { temps: { id: 'pluie' } } });
     g().faireEntrerLaRencontre('renfort');
     expect([qui(h).ciel, qui('enemy-renfort-0').ciel]).toEqual([{ temps: 'pluie' }, { temps: 'pluie' }]);

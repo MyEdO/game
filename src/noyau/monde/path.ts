@@ -5,13 +5,12 @@ import {
   isWalkable,
   obstacleSolide,
   edgeOf,
-  surfaceLink,
-  climbEdgeBetween,
   wallIsOpen,
   heightAt,
   solSepare,
   tileAt,
 } from './scene';
+import { surfaceLink, climbEdgeBetween } from './escalade';
 import { passageDeLaCase } from './passages';
 import { STEP_MAX_M } from './relief';
 import { hasAutoClimb, hasClimbFullSpeed, hasLeap, traverseLesSolides } from '../../engine/traits/dispatch';
@@ -145,51 +144,67 @@ export function relieeAPied(scene: Scene, a: Pt, b: Pt, edges: Set<string>, cat:
     && !solEntre(scene, a, b, cat) && (surfaceLink(scene, a, b)?.grade ?? 'cliff') !== 'cliff';
 }
 
+/** Deux voisines sont-elles reliées à pied (`relieeAPied`), sous la scène, le catalogue et la traversée de qui le tient ? */
+type Lien = (a: Pt, b: Pt) => boolean;
+
 /** La colonne `flanc` d'une diagonale de `a` à `b` se passe-t-elle à pied : elle porte une surface, à l'une quelconque des
- *  couches, reliée à pied (`relieeAPied`) aux DEUX extrémités du pas. Lu par la marche et par la projection d'un corps. LDB 15 l.12 */
-export function flancRelie(scene: Scene, a: Pt, flanc: Pt, b: Pt, cat: Catalogue, edges: Set<string> = wallEdges(scene), swim?: ReadonlySet<string>, solides?: boolean): boolean {
+ *  couches, reliée (`relie`) aux DEUX extrémités du pas. Lu par la marche et par la projection d'un corps. LDB 15 l.12 */
+export function flancRelie(scene: Scene, a: Pt, flanc: Pt, b: Pt, cat: Catalogue, relie: Lien = (de, vers) => relieeAPied(scene, de, vers, wallEdges(scene), cat)): boolean {
   return scene.layers.some(({ z }) => {
     const f = { x: flanc.x, y: flanc.y, z };
-    return relieeAPied(scene, a, f, edges, cat, swim, solides) && relieeAPied(scene, f, b, edges, cat, swim, solides);
+    return relie(a, f) && relie(f, b);
   });
 }
 
-/** Voisins MARCHABLES d'une case : dans chacune des 8 colonnes adjacentes, les surfaces reliées à pied (`relieeAPied`),
+/** Voisins MARCHABLES d'une case : dans chacune des 8 colonnes adjacentes, les surfaces reliées à pied (`relie`),
  *  toutes couches confondues : un même pas change de couche là où une rampe rejoint un tablier. Une diagonale ne coupe pas
  *  de coin : chacune de ses deux colonnes de flanc se passe à pied (`flancRelie`). Une arête `WallSeg.climb` que `traverse`
  *  (Grimpant) autorise se franchit au pas normal, mur, falaise et plancher compris ; ses `solides` se traversent (`relieeAPied`). */
-function neighborsOfUncached(scene: Scene, p: Pt, edges: Set<string>, cat: Catalogue, swim?: ReadonlySet<string>, traverse?: TraverseCapability): Pt[] {
+function neighborsOfUncached(scene: Scene, p: Pt, relie: Lien, cat: Catalogue, swim?: ReadonlySet<string>, traverse?: TraverseCapability): Pt[] {
   const out: Pt[] = [];
   const grimpe = traverse?.climb && traverse.climbFullSpeed;
   for (const [dx, dy] of NEIGHBORS) {
     const flancs = dx && dy ? [{ x: p.x + dx, y: p.y }, { x: p.x, y: p.y + dy }] : [];
     for (const { z } of scene.layers) {
       const n = pointDeCase(p.x + dx, p.y + dy, z);
-      const ouvert = relieeAPied(scene, p, n, edges, cat, swim, traverse?.solides) && flancs.every((c) => flancRelie(scene, p, c, n, cat, edges, swim, traverse?.solides));
+      const ouvert = relie(p, n) && flancs.every((c) => flancRelie(scene, p, c, n, cat, relie));
       if (ouvert || (grimpe && isWalkable(scene, n.x, n.y, z, swim, cat) && climbEdgeBetween(scene, { ...p, z: pz(p) }, { ...n, z }, cat))) out.push(n);
     }
   }
   return out;
 }
 
-/** Voisins retenus de `neighborsOfUncached`, sous les arêtes `wallEdges(scene)` : par identité de la scène (`memoByRef`)
+/** Le lien à pied de la traversée `swim`, `solides`, sous les arêtes `wallEdges(scene)` ; celui de deux cases de même rangée ou de même
+ *  colonne, que lisent une marche droite et quatre diagonales, se lit une fois. */
+function lienRetenu(scene: Scene, cat: Catalogue, swim?: ReadonlySet<string>, solides?: boolean): Lien {
+  const droits = new Map<string, boolean>(), edges = wallEdges(scene);
+  return (a, b) => {
+    const lire = () => relieeAPied(scene, a, b, edges, cat, swim, solides);
+    if (a.x !== b.x && a.y !== b.y) return lire();
+    const k = `${key(a.x, a.y, pz(a))}>${key(b.x, b.y, pz(b))}`;
+    let lu = droits.get(k);
+    if (lu === undefined) droits.set(k, (lu = lire()));
+    return lu;
+  };
+}
+
+/** Voisins retenus de `neighborsOfUncached`, et le lien qui les lit (`lienRetenu`) : par identité de la scène (`memoByRef`)
  *  et du catalogue, par CONTENU de la capacité de traversée (`swim` trié, drapeaux de `traverse`), puis par case. */
-const voisinsRetenus = memoByRef((_scene: Scene) => memoParIdentite((_cat: Catalogue) => new Map<string, Map<string, readonly Pt[]>>()));
+const voisinsRetenus = memoByRef((_scene: Scene) => memoParIdentite((_cat: Catalogue) => new Map<string, { relie: Lien; parCase: Map<string, readonly Pt[]> }>()));
 function neighborsOf(scene: Scene, p: Pt, cat: Catalogue, swim?: ReadonlySet<string>, traverse?: TraverseCapability): readonly Pt[] {
   const capacite = `${swim ? [...swim].sort().join(',') : '-'}|${cleDeTraversee(traverse)}`;
   const parCapacite = voisinsRetenus(scene)(cat);
-  let parCase = parCapacite.get(capacite);
-  if (!parCase) parCapacite.set(capacite, (parCase = new Map()));
+  let retenus = parCapacite.get(capacite);
+  if (!retenus) parCapacite.set(capacite, (retenus = { relie: lienRetenu(scene, cat, swim, traverse?.solides), parCase: new Map() }));
   const k = key(p.x, p.y, pz(p));
-  let voisins = parCase.get(k);
-  if (!voisins) parCase.set(k, (voisins = neighborsOfUncached(scene, p, wallEdges(scene), cat, swim, traverse)));
+  let voisins = retenus.parCase.get(k);
+  if (!voisins) retenus.parCase.set(k, (voisins = neighborsOfUncached(scene, p, retenus.relie, cat, swim, traverse)));
   return voisins;
 }
 
 /** Voisins 8-connexes MARCHABLES d'une case (toutes couches reliées à pied : surface `flat`/`ramp`,
- *  arête non murée) — wrapper PUBLIC de `neighborsOf`, valeur partagée. SOURCE
- *  UNIQUE de connectivité réutilisée par le pas clavier d'exploration (`exploreStepDest`) : strictement
- *  la même que celle du BFS (`pathTo`), zéro ambiguïté de z. */
+ *  arête non murée) — wrapper PUBLIC de `neighborsOf`, valeur partagée. La
+ *  connectivité du BFS (`pathTo`). */
 export function walkNeighbors(scene: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus(), swim?: MoveEnv['swim']): readonly Pt[] {
   return neighborsOf(scene, p, cat, swim);
 }
@@ -472,12 +487,11 @@ export interface MoveEnv {
  *  (`mouvementDeVol`) ; le Bond de qui est `enElan`, en Charge ou en Course. `undefined` sans aucune.
  *  LDB 85 l.63, l.134, l.160-162, l.433 ; CRB 115 l.37, l.100, l.108 ; DPG 34 l.255 */
 export function traverseeDe(mover: Combatant, enElan: boolean, cat: Catalogue = catalogueDuProcessus()): TraverseCapability | undefined {
-  const { traits } = mover;
-  const airs = mouvementDeVol(mover, cat) !== null ? 'vol' : enElan && hasLeap(traits, cat) ? 'bond' : undefined;
-  const solides = traverseLesSolides(traits, cat)
+  const airs = mouvementDeVol(mover, cat) !== null ? 'vol' : enElan && hasLeap(mover, cat) ? 'bond' : undefined;
+  const solides = traverseLesSolides(mover, cat)
     || (!enElan && coteEntier(mover, cat) === 1 && passiveMods(mover, cat).some(({ op }) => op.op === 'traverserLesObstacles'));
   const traversee: TraverseCapability = {
-    ...(hasAutoClimb(traits, cat) ? { climb: true, climbFullSpeed: hasClimbFullSpeed(traits, cat) } : {}),
+    ...(hasAutoClimb(mover, cat) ? { climb: true, climbFullSpeed: hasClimbFullSpeed(mover, cat) } : {}),
     ...(solides ? { solides } : {}), ...(airs ? { airs } : {}),
   };
   return Object.keys(traversee).length ? traversee : undefined;

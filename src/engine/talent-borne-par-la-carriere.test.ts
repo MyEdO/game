@@ -16,7 +16,7 @@ const [ADMIS, AUTRE, COMMUN, METAL] = ['admis', 'autre', 'commun', 'metal'].map(
 const ARCANES = idDeFixture('talent', 'arcanes-de-test');
 const [BORNEE, DEUX_BORNES, MEME_LORE, AU_CHOIX, AUTRE_LORE, SANS_MAGIE] = ['bornee', 'deux-bornes', 'meme-lore', 'au-choix', 'autre-lore', 'sans-magie'].map((n) => idDeFixture('career', n));
 const sort = (id: string, domaine?: string) => ({
-  id, type: 'spells', label: id, ecole: 'sort', famille: 'arcane', subType: null, ...(domaine ? { domain: { id: domaine } } : { commun: true }), cn: 4, range: null, target: null, duration: null, desc: 'Sort de test.', source,
+  id, type: 'spells', label: id, famille: 'arcane', ...(domaine ? { domain: { id: domaine } } : { commun: true }), cn: 4, range: null, target: null, duration: null, desc: 'Sort de test.', source,
 });
 const carriere = (id: string, champs: object = {}) => ({ id, type: 'careers', label: id, desc: 'Carrière de test.', class: { id: 'lettres' }, source, ...champs });
 /** Les niveaux de `id`, dont le deuxième offre `talent`. */

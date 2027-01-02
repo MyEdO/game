@@ -2,7 +2,7 @@ import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 /**
  * Schéma de `etats.json`, d'où dérive `EtatData` (`src/data/index.ts`). `effects` (`TriggeredEffect[]`) et
  * son `Flow` récursif : MÊME algèbre que talents.json (`engine/flowCore.ts`), PROMUE dans
- * `grammaire/mecanique/opsRecursives.ts` (`flowSchema`/`conditionSchema`/`triggeredEffectSchema`).
+ * `grammaire/mecanique/declarationsRecursives.ts` (`flowSchema`/`conditionSchema`/`triggeredEffectSchema`).
  * `icon` et `maison` sont des clés d'ENVELOPPE, posées par la fabrique.
  */
 import { z } from 'zod';
@@ -16,12 +16,13 @@ import { stakeFormSchema } from '../../grammaire/valeurs/enjeu';
 import { document } from '../../grammaire/document';
 import { autreSortieSchema, exigenceDeSortieSchema, META_DE_L_EXIGENCE } from '../../grammaire/mecanique/tests';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
-import { executeesDe, mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { jetSchema, refuserHorsDUneSortie, retireParSoinsSchema } from '../../grammaire/mecanique/valeursDOp';
 import { REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { ref, refs } from '../../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { champsDeMarque, META_DE_LA_MARQUE } from '../../grammaire/marque';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 export const file = 'etats.json';
 export const famille = 'entite';
@@ -43,7 +44,7 @@ const recoverSchema = nommerChamps(z.strictObject({
   /** Rounds consacrés avant chaque Test. Absent : le Test se joue aussitôt. MDG 70 l.25 */
   rounds: z.number().int().min(1).optional(),
   /** MDG 56 l.135-154 ; MSRC 39 l.255-257 */
-  ensuite: executeesDe().optional(),
+  ensuite: opsExecutees().optional(),
   /** SWC 05 l.101 ; EDOC 044 l.103 ; EW 17 l.20 */
   stations: refs('station', { min: 1 }).optional(),
   exige: exigenceDeSortieSchema.optional(),
@@ -106,7 +107,7 @@ const doc = document(
     /** CRB 042 l.135 */
     heuresParDefaut: formulaSchema.optional(),
     /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 42 l.11. */
-    aLaSortie: executeesDe().optional(),
+    aLaSortie: opsExecutees().optional(),
     /** MDG 70 l.74 */
     sansVirage: z.literal(true).optional(),
     /** EDOC 044 l.99, l.103 */
@@ -126,12 +127,14 @@ const doc = document(
     /** EDOC 044 l.74-99 ; EW 17 l.24-28 ; EW 19 l.139 */
     reparation: mecaniqueDe({}).reparationDeCritique.optional(),
     ...champsDeMarque,
+    rendu: ref('rendu').optional(),
   },
   {
     condition: { label: 'Condition du livre', hint: 'Sa pose gagnée fait perdre le Momentum au cœur 5e' },
     passive: { label: 'Effets passifs', hint: 'Effets mécaniques appliqués en continu tant que l’État est actif' },
     localisation: { label: 'Localisation de coque', hint: 'La partie du navire que l’État frappe : ses effets passifs ne pèsent que sur les propulsions de cette localisation ; vide : sur tout le navire' },
     effects: { label: 'Effets déclenchés' },
+    rendu: { label: 'Rendu', hint: 'Rendu visuel et sonore de l’État quand il prend son porteur (`rendus.json`), sous sa vignette ; absent : son nom seul' },
     gating: { label: 'Restrictions Action/Mouvement/défense', hint: 'Limite Action/Mouvement/défense pendant l’État' },
     gravite: { label: 'Sévérité' },
     perStack: { label: 'Par cumul', hint: 'L’effet se recalcule à chaque palier de cumul, pas une seule fois' },
@@ -196,8 +199,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-/** #1816 ; #6165 */
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

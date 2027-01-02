@@ -5,12 +5,13 @@ import { draineCascade } from './cascade.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { structureIsDown, structureDownKey } from './monde/scene';
 import type { Scene, VictoryCondition } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { entreeDeJalon } from '../engine/journal';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 type Arrivees = Extract<VictoryCondition, { type: 'reachZone' }>['arrivees'];
 
@@ -188,7 +189,7 @@ describe('checkBattleOver — objectif de victoire authorable (#197)', () => {
       startFixtureCombat();
       const b = banc.getState().battle!;
       const enemy = b.combatants.find((c) => c.camp === 'ennemis')!;
-      enemy.wounds = blessuresDeBase(10, 4, enemy); // 40% < 50%
+      poserLesBlessures(enemy, blessuresDeBase(10, 4, enemy)); // 40% < 50%
       banc.setState({
         battle: { ...b, victoryCondition: { type: 'woundsThreshold', targetId: { id: enemy.id }, atOrBelowPercent: 50 } },
       });
@@ -206,7 +207,7 @@ describe('checkBattleOver — objectif de victoire authorable (#197)', () => {
       startFixtureCombat();
       const b = banc.getState().battle!;
       const enemy = b.combatants.find((c) => c.camp === 'ennemis')!;
-      enemy.wounds = blessuresDeBase(10, 5, enemy); // 50% = 50%
+      poserLesBlessures(enemy, blessuresDeBase(10, 5, enemy)); // 50% = 50%
       banc.setState({
         battle: { ...b, victoryCondition: { type: 'woundsThreshold', targetId: { id: enemy.id }, atOrBelowPercent: 50 } },
       });
@@ -218,7 +219,7 @@ describe('checkBattleOver — objectif de victoire authorable (#197)', () => {
       startFixtureCombat();
       const b = banc.getState().battle!;
       const enemy = b.combatants.find((c) => c.camp === 'ennemis')!;
-      enemy.wounds = blessuresDeBase(10, 8, enemy); // 80% ≥ 50%
+      poserLesBlessures(enemy, blessuresDeBase(10, 8, enemy)); // 80% ≥ 50%
       banc.setState({
         battle: { ...b, victoryCondition: { type: 'woundsThreshold', targetId: { id: enemy.id }, atOrBelowPercent: 50 } },
       });
@@ -233,7 +234,7 @@ describe('checkBattleOver — objectif de victoire authorable (#197)', () => {
       startFixtureCombat();
       const b = banc.getState().battle!;
       const enemy = b.combatants.find((c) => c.camp === 'ennemis')!;
-      enemy.wounds = blessuresDeBase(10, 0, enemy);
+      poserLesBlessures(enemy, blessuresDeBase(10, 0, enemy));
       enemy.dead = true;
       banc.setState({
         battle: { ...b, victoryCondition: { type: 'woundsThreshold', targetId: { id: enemy.id }, atOrBelowPercent: 50 } },

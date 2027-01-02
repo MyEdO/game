@@ -3,7 +3,7 @@
  * ce qu'une faction pense d'une autre (`relations`, lues dans un seul sens), désignées par `ref('faction')`, et les Groupes
  * qu'elle accorde à ses membres (`grantGroups`, `groupesDe`, MyEdO/game#5513), les Signes secrets de son recrutement (`signes`, MyEdO/game#7781), son emblème (`embleme`, MyEdO/game#5638) et sa
  * couleur d'affichage (`couleur`, MyEdO/game#5490) ; les espèces et le nombre de membres qu'admet une compagnie de la
- * faction (`races`, `effectifMax`, `refusDeLaBande`, MyEdO/game#5215), la bourse dont elle part (`richesseDeDepartPct`, MyEdO/game#5215), le sexe et la tenue de ses membres (`sex`,
+ * faction (`races`, `effectifMax`, `refusDeLaBande`, MyEdO/game#5215), la bourse dont elle part (`richesseDeDepartPct`, MyEdO/game#5215), les Talents de ses membres (`atouts`, MyEdO/game#5215), les raretés qu'un marchand lui sort en plus (`raretesEnPlus`, MyEdO/game#5215), ceux qu'aucun ne lui vend (`nAchetePas`, MyEdO/game#5215), le sexe et la tenue de ses membres (`sex`,
  * `tenues`).
  */
 import { z } from 'zod';
@@ -17,15 +17,22 @@ import {
   ref,
   refs,
   refOuSpec,
+  specDe,
 } from '../../grammaire/ref';
+import { talentRefSchema } from '../../grammaire/reference';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { couleurHexSchema, couleursSchema, sexeSchema } from '../../grammaire/valeurs/apparence';
 import { themesPesesSchema } from '../../grammaire/gouvernement';
 import { emblemeSchema } from '../../grammaire/valeurs/objets';
+import { nommerChamps } from '../../grammaire/meta';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 
 export const file = 'factions.json';
 export const famille = 'entite';
+
+const atoutSchema = nommerChamps(z.strictObject({
+  talents: z.array(talentRefSchema).min(1).readonly(), chef: z.literal(true).optional(), plans: refs('planDeCarriere', { min: 1 }).optional(), effet: z.string().min(1),
+}), { talents: { label: 'Talents' }, chef: { label: 'au chef seul' }, plans: { label: 'aux seuls métiers', hint: 'Plans de carrière titrés ; vide, à tous' }, effet: { label: 'effet', hint: 'Ce que l’atout change au jeu, dit au joueur qui choisit sa faction', texte: { regime: 'narration' } } });
 
 const doc = document(
   'factions',
@@ -57,6 +64,10 @@ const doc = document(
     sac: z.literal(true).optional(),
     /** Les accords que la faction passe (`noyau/accords.ts`) ; absente : elle ne traite avec personne. LDB 54 l.84-86 ; MSR 80 l.73 ; MyEdO/game#7712 */
     traite: enumNomme({ accords: 'Tout, sauf un mariage', mariages: 'Tout, mariages compris' }).optional(),
+    /** La langue de la faction (Spécialisation de Langue), qu'il faut comprendre pour traiter avec elle (`seComprennent`) ; absente : celle de tout le monde. Lustria 54 l.79-91 */
+    langue: specDe('skill', 'langue').optional(),
+    /** La faction ne prend ni ne verse d'argent : nul présent, nul accord dont le dû se paie en pièces (`noyau/accords.ts`). Lustria 55 l.9 ; Lustria 56 l.87 */
+    sansArgent: z.literal(true).optional(),
     /** Ce dont se soucie la faction quand elle bâtit aux lieux qu'elle tient (`noyau/chantierDuLieu.ts`). MyEdO/game#6075 */
     penchants: themesPesesSchema.optional(),
     /** Les Signes secrets par lesquels la faction recrute : son affiche n'est lue que de qui les connaît (`litSesSignes`) ;
@@ -77,6 +88,13 @@ const doc = document(
     /** La variation signée, en pour cent, de la richesse de départ d'une compagnie de la faction (`richesseDeDepartDe`).
      *  Absente = la richesse que le jeu déclare. MyEdO/game#5215 */
     richesseDeDepartPct: z.number().int().optional(),
+    /** Les Talents que la faction donne à ses membres (`atoutsDeLaFaction`, `noyau/transitionDuJeu.ts`) : à tous, au seul `chef` de leur bande, ou à ceux des
+     *  métiers `plans`. MyEdO/game#5215 */
+    atouts: z.array(atoutSchema).min(1).readonly().optional(),
+    /** Les raretés de plus qu'un marchand expose à une compagnie de la faction (`raretesTirees`). MyEdO/game#5215 */
+    raretesEnPlus: z.int().min(1).optional(),
+    /** Les objets qu'aucun marchand ne montre à une compagnie de la faction (`lignesDAchat`). MyEdO/game#5215 */
+    nAchetePas: refs('trapping', { min: 1 }).optional(),
     /** Le sexe des membres que la faction engage (`admetLeSexe`). Absent = au choix. MyEdO/game#5215 */
     sex: sexeSchema.optional(),
     /** Par carrière, la tenue de la garde-robe que portent les membres de la faction (`porteeDuCombattant`) ; absente, celle
@@ -95,6 +113,8 @@ const doc = document(
     usages: { label: 'Usages de la réserve', hint: 'Les Activités par où sa compagnie se sert de ce qu’elle a mis en réserve', texte: { regime: 'technique' } },
     sac: { label: 'Met à sac', hint: 'Un lieu qu’elle prend de force est pillé' },
     traite: { label: 'Traite', hint: 'Les accords qu’elle passe avec d’autres ; vide, elle ne traite avec personne' },
+    langue: { label: 'Langue', hint: 'Celle qu’il faut comprendre pour traiter avec elle ; vide, la langue de tout le monde' },
+    sansArgent: { label: 'Refuse l’argent', hint: 'Ni présent, ni accord dont le dû se paie en pièces' },
     penchants: { label: 'Ce dont elle se soucie', hint: 'Ce qu’elle bâtit d’abord aux lieux qu’elle tient' },
     signes: { label: 'Signes secrets', hint: 'La Compétence sans laquelle nul ne lit ses annonces de recrutement ; vide, elle recrute au grand jour' },
     embleme: { label: 'Emblème', hint: 'Emblème de la garde-robe que portent les membres de la faction' },
@@ -103,6 +123,9 @@ const doc = document(
     races: { label: 'Espèces admises', hint: 'Peuples qui entrent dans une compagnie de la faction ; absent, tous y entrent' },
     effectifMax: { label: 'Effectif maximal', hint: 'Membres vivants d’une compagnie de la faction, réserve comprise ; absent, sans borne' },
     richesseDeDepartPct: { label: 'Richesse de départ (%)', hint: 'Variation de la bourse que reçoit une compagnie de la faction qui se fonde ; vide, aucune' },
+    atouts: { label: 'Atouts', hint: 'Les Talents que la faction donne à ses membres, sans PX' },
+    raretesEnPlus: { label: 'Raretés en plus', hint: 'Objets rares de plus à l’étal d’un marchand qui en expose' },
+    nAchetePas: { label: 'N’achète pas', hint: 'Les objets qu’aucun marchand ne vend à une compagnie de la faction' },
     sex: { label: 'Sexe des membres', hint: 'Sexe des héros que la faction engage ; absent, au choix' },
     tenues: { label: 'Tenues', hint: 'Par carrière, la tenue de la garde-robe des membres de la faction ; absente, celle de la carrière' },
     livree: { label: 'Livrée', hint: 'Les couleurs du nuancier que portent ses membres, par emplacement de palette, au lieu de celles de leur tenue' },

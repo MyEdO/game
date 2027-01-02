@@ -2,10 +2,11 @@
  *  chaque lieu du cadre et chaque sortie du plan sans recouvrement (`fautesDuPlan`). */
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
-import { paquetsJuges } from './projetsLivres.testkit';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { paquetsJuges } from './projetsLivres.testkit';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
-import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
+import { ECRAN_DE_LA_CARTE_DU_MONDE } from '../../../src/noyau/miseEnPageDuPlan';
+import { planDepuis } from '../../../src/noyau/carteEnVue';
 import { fautesDuPlan } from '../../../src/noyau/carteEnVue.testkit';
 import { type WorldMap } from '../../../src/noyau/worldMap';
 

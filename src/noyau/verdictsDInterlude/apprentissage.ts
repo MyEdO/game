@@ -11,11 +11,13 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { refusDAccesDuPreneur, refusDeLOffre } from '../interactionsDExploration';
 import type { IdDeDepot, IdDEntrainement, IdDeTalentAApprendre } from '../designations';
 import { possessionEnJeu } from '../monde/combatants';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { Combatant } from '../../engine/types';
 import { gagneDesRevenus, joue } from '../../engine/effetsDActivite';
-import { activityAvailableAt, cleDEntrainement, enseignementDeLaGeole, entrainementOptions, learnOptionOf } from '../../engine/activities';
-import type { ActivityDef, EntrainementOption } from '../../engine/activities';
+import { activityAvailableAt } from '../../engine/activities';
+import { cleDEntrainement, enseignementDeLaGeole, entrainementOptions, learnOptionOf } from '../../engine/apprentissage';
+import type { ActivityDef } from '../../engine/equipageDEtape';
+import type { EntrainementOption } from '../../engine/apprentissage';
 import { refusDAcquerirLeTalent, refusDePx } from '../depenseDePx';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
@@ -133,6 +135,7 @@ export function refusDeLActivite(s: EtatDInterlude, heroId: string, def: Activit
     return { motif: 'activiteFermee', activite: dataLabel(def.label) };
   }
   if (def.pasApresLaBanque && s.interlude?.perHero[heroId]?.aBanque) return { motif: 'apresLaBanque', activite: dataLabel(def.label) };
+  if (def.once && s.interlude?.perHero[heroId]?.activitesPrises?.includes(def.id)) return { motif: 'activiteDejaPrise', activite: dataLabel(def.label) };
   if (offreDe(s, heroId, def.id, voie) < 0 && !activityAvailableAt(def, positionDuGroupe(s)?.lieu ?? null)) return { motif: 'activiteDUnAutreLieu', activite: dataLabel(def.label) };
   const sansExpert = refusDExpert(s, h, def, false);
   if (sansExpert || !def.flow) return sansExpert ?? refusDAccesDuPreneur(s, def, h);

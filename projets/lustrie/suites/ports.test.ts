@@ -1,5 +1,6 @@
 /** Les ports du sud de Skeggi : le patron du knarr les fait connaître et y mène, Port Reaver ne s'ouvre qu'au péage de son capitaine en
  *  chef, une cargaison s'achète à Skeggi et se revend à Port Reaver. Lustria 23 l.7-13 ; Lustria 86 l.52-62 ; MyEdO/game#7984 */
+import { seulsAuPays } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { describe, expect, it } from 'vitest';
 import { bourseOf } from '../../../src/engine/bourse';
 import { toBrass } from '../../../src/engine/money';
@@ -8,7 +9,8 @@ import { flowFromEffects } from '../../../src/noyau';
 import { marcheEnVue } from '../../../src/noyau/marcheEnVue';
 import { refusDuPort } from '../../../src/noyau/portFlow';
 import { trajetsDepuis } from '../../../src/noyau/carteEnVue';
-import { lieuDuGroupe, visiblePlaces } from '../../../src/noyau/worldMap';
+import { lieuDuGroupe } from '../../../src/noyau/worldMap';
+import { visiblePlaces } from '../../../src/noyau/routesDuPlan';
 import { refusDOrdonner } from '../../../src/noyau/tourDeCampagne/ordres';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
 import { draineLeTour, drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
@@ -37,6 +39,7 @@ describe('les ports du sud', () => {
     const trajet = trajetsDepuis(s(), s().worldMap!, PLAYA).find((t) => t.route === VERS_PORT_REAVER)!;
     expect(trajet.modes.find((m) => m.mode.id === KNARR)).toMatchObject({ refus: null, jours: 5, prix: { gold: 2, silver: 13, brass: 4 } });
 
+    seulsAuPays(j.o.partie);
     const etat = s().party[0].conditions;
     j.o.partie.envoyer({ type: 'ordonner', args: [s().compagnieDuGroupe, { verbe: 'deplacer', route: VERS_PORT_REAVER, vers: { lieu: 'port-reaver' }, mode: KNARR }] } as never);
     j.o.partie.envoyer({ type: 'ouvrirLeLieu', args: [] } as never);
@@ -56,7 +59,7 @@ describe('les ports du sud', () => {
     for (let semaine = 0; semaine < 2; semaine++) drainerCeQuiArrete(j.o, () => partie.jouerLeTour(j.o));
     j.o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never);
     expect(sabineVend(), 'deux semaines plus tard').toBe(false);
-  }, 3), 90_000);
+  }, 4), 90_000);
 
   it('Torgeir vend un knarr : deux aventuriers le chargent au quai de la Playa, y prennent les lances d’Aldegonde, livrent et vendent à Port Reaver, sans passage à payer (MyEdO/game#8024)', () => {
     let x = verserAuGroupe(rechargerAvec(leGroupeALaTour(2), (data) => avecLaCompagnieSauvee(data, data.compagnieDuGroupe!, (c) => ({ ...c, position: { lieu: 'playa' as never } }))), 200);
@@ -105,6 +108,7 @@ describe('les ports du sud', () => {
       jouer('ordonner', groupe, { verbe: 'deplacer', route: VERS_PORT_REAVER, vers: { lieu: 'port-reaver' }, mode: KNARR, bateau: navire.uid });
       expect(s().tourDeCampagne!.ordres[groupe]).toMatchObject({ bateau: navire.uid });
       jouer('ouvrirLeLieu');
+      seulsAuPays(x.partie);
       for (let n = 0; n < 2; n++) drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
       expect(lieuDuGroupe(s())?.id, 'à deux, on ne vogue pas la nuit : deux semaines de mer').toBe('port-reaver');
       expect([lances(), s().objectives.some((o) => o.id === 'livraison-de-port-reaver')], 'livrées').toEqual([0, false]);

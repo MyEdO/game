@@ -23,7 +23,7 @@ import { livreDuSigle, sigleDe } from '../../raw/_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 // Le NUMÉRO DE CHAPITRE (prédicat, motif, résolution) vient de sa maison PURE, jamais de la couche
 // `scripts/raw` — `guards/lib` n'en dépend pas.
-import { fichierDuChapitre, plageDeLigne1, plageEnTexte } from '../../../src/data/schemas/source/decoupe.ts'
+import { fichierDuChapitre, plageDeLigne1, plageEnTexte } from '../../../src/data/schemas/source/decoupe/chapitre.ts'
 import { FOLIO_ATTR, sansTexte } from '../../../src/data/schemas/source/ancre-vide.ts'
 import { join } from 'node:path'
 import { estObjet } from '../../../src/lib/objet.mjs'
@@ -207,6 +207,27 @@ export function citedEntries(data, file) {
     }
   })
   return out
+}
+
+/** Pose, dans le dataset `data` du fichier `file`, la page que `folioDe(entree)` rend à chaque entrée sourcée, ses items `alsoIn[]` compris
+ *  (`undefined` : elle garde la sienne) ; rend le nombre de pages posées. N'écrit rien au disque.
+ *  @param {unknown} data @param {string} file
+ *  @param {(entree: {file:string,id:string,book:string,page:number,cite:string|null}) => number|undefined} folioDe @returns {number} */
+export function recopierLesFolios(data, file, folioDe) {
+  let poses = 0
+  const poser = (s, id, cites) => {
+    const folio = cites.map((cite) => folioDe({ file, id, book: s.book, page: s.page, cite })).find((f) => f !== undefined)
+    if (folio === undefined || folio === s.page) return
+    s.page = folio
+    poses++
+  }
+  visiter(data, (node, id) => {
+    const s = sourceDe(node)
+    if (s) poser(s, id, [citationDe(node)])
+    if (!Array.isArray(node.alsoIn)) return
+    node.alsoIn.forEach((a, i) => { if (sourceDe({ source: a })) poser(a, `${id}.alsoIn[${i}]`, refsALaLigne(a.note)) })
+  })
+  return poses
 }
 
 /** `texte` cite-t-il une ligne du livre `abbr`, par son sigle ? PUR. @param {unknown} texte @param {string} abbr */

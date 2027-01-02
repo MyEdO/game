@@ -6,7 +6,7 @@ import { type Seance, commencee, etat, refusDuGeste, table } from './seance';
 import type { FicheOuverte } from '../../../src/hote/elements';
 import { vueDeGestion } from '../partieDeGestion';
 import { enCommun, ficheEnScene } from '../../../src/hote/ficheEnScene';
-import { choseDOffice } from '../../kit/ficheDeScene';
+import { choseDOffice, choseDuPlan } from '../../kit/ficheDeScene';
 import { joue } from '../../kit/elements';
 import { COMMANDES } from '../../kit/commandes';
 import { enLettres } from '../../kit/enLettres';
@@ -18,12 +18,13 @@ import type { VueDeLaSemaine } from '../../kit/semaineDeScene';
 export const alleger = (m: NonNullable<DepartEnScene['aAlleger']>) => ({ nom: t('ecran.enScene.alleger', { nom: m.nom }), attrs: `data-alleger="${esc(m.id)}"` });
 /** La fiche `ouverte` en scène, ouverte à sa chose, sinon à la première de son onglet. MyEdO/game#7875 */
 export const montrerLaFiche = (seance: Seance, s: ReturnType<typeof etat>, ouverte: FicheOuverte, vue: ReturnType<typeof vueDeGestion>['zones']): void => {
-  let zones = vue, { objet } = ouverte, ajouts = ficheEnScene(s, ouverte)!;
-  const pressee = !!zones['fiche.objet'].length || !!ajouts.arme;
+  let zones = vue, { objet } = ouverte, ajouts = ficheEnScene(s, ouverte, seance.onglet)!;
+  const { plan } = ajouts, duPlan = choseDuPlan(ajouts, seance.onglet, seance.deroule, objet);
+  const pressee = duPlan === undefined ? !!zones['fiche.objet'].length || !!ajouts.arme : duPlan === objet;
   if (!pressee) {
-    objet = choseDOffice(zones, seance.onglet);
+    objet = duPlan ?? choseDOffice(zones, seance.onglet);
     const fiche = { porteur: ouverte.porteur, objet };
-    ajouts = ficheEnScene(s, fiche)!;
+    ajouts = { ...ficheEnScene(s, fiche)!, plan };
     if (!ajouts.arme) ({ zones } = vueDeGestion(table(seance), { fiche }, (_, jeu) => refusDuGeste(seance, jeu)));
   }
   seance.route.hidden = true;
@@ -38,7 +39,6 @@ export const montrerLaCreation = (seance: Seance, s: ReturnType<typeof etat>, vu
   const origines = seance.joueur.origines();
   if (commencee(seance)) seance.grandeScene.enFond(ecran);
   else seance.grandeScene.montrerLeDepart(s, ecran, (origines.find((x) => x.id === seance.origine) ?? origines[0])?.scene ?? seance.joueur.sceneDuDepart());
-  seance.section.querySelector('.gs-etapes > .tenu')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
 };
 /** Le groupe qui se compose, devant le lieu d'où il part ; les dés d'un héros qui vient d'y entrer tiennent la main devant lui
  *  (MyEdO/game#7589). MyEdO/game#7801 */

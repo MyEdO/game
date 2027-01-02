@@ -11,16 +11,19 @@ import type { ChoiceSpec } from './rollSeam';
 import type { VoyageursDuTrajet } from './compagnies';
 import { betesHorsRencontre, possessionEnJeu } from './monde/combatants';
 import { milieuxAuSite } from './milieuxDeLaCarte';
-import { baseHoursPerDay, devisDeTrajet } from './travelFlow';
+import { baseHoursPerDay, devisDeTrajet } from './devisDeTrajet';
+import { arcsDesRoutes, distancesDepuis } from './routesDuPlan';
 import { kmDeLaRoute } from './mesureDesRoutes';
-import { arcsDesRoutes, auNouveauMonde, distancesDepuis, ouSeTient, regionDe, type MapRoute, type OuSurLaCarte } from './worldMap';
+import { auNouveauMonde, ouSeTient, regionDe, type MapRoute, type OuSurLaCarte } from './worldMap';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { trouveDans } from '../engine/milieux';
 import { catalogueDu } from '../engine/catalogueDu';
-import { activityById, travelActivitySpec, voiesDuGibier } from '../engine/activities';
+import { activityById, voiesDuGibier } from '../engine/activities';
+import { travelActivitySpec } from '../engine/equipageDEtape';
 import { fourrageDe } from '../engine/postesDEtape';
 import { peutTenter } from '../engine/skills';
-import { EMPTY_FLOW, type ActiviteDuTest } from '../engine/flowCore';
+import { EMPTY_FLOW } from '../engine/flowCore';
+import { type ActiviteDuTest } from '../engine/conditionsDuFlux';
 import { priseDeChasse } from '../engine/travelStages';
 import { currentSeason } from '../engine/saisons';
 import { libelleDeDifficulte, type Availability, type Combatant } from '../engine/types';
@@ -194,7 +197,7 @@ export const flowDuRetour = (c: Chasse): FlowDeScene => (c.terresGardees ? surLe
 /** Le Flow d'un Test de la chasse `c` que joue `chasseur` sur l'option `choix` : la prise à la réussite (`priseDeChasse`),
  *  rien à l'échec, puis la chasse aux Tests qui restent, ou le retour (`flowDuRetour`). Sur un domaine, la prise est un délit,
  *  et la ronde se tire tant que le chasseur en répond ; pris, la ronde a soldé son délit et il ne chasse plus.
- *  DSLF 121 l.17 ; DSLF 131 l.85 ; DSLF 132 l.87 */
+ *  DSLF 121 l.17 ; DSLF 131 l.83 ; DSLF 132 l.87 */
 export function flowDeLaChasse(chasseur: Combatant, c: Chasse, choix: string, cat: Catalogue): FlowDeScene {
   const gibier = gibierDuChoix(choix);
   const { def, spec } = testDeChasse(chasseur, c, gibier, cat);

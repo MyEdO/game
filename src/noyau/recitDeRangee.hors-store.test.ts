@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { tableStepDef } from './cascade';
+import { tableStepDef } from './tableDEtape';
 import { emptyNarratif } from './monde/campaignNarratif';
 
 let banc: Banc;

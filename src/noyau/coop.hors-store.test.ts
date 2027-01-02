@@ -3,6 +3,7 @@
  * sauvegarde et les règles maison de son catalogue, sans ce qui est local au client) et son application à l'état d'un
  * invité (identité réseau de l'invité gardée, paquet de campagne reposé).
  */
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { sousLeBanc } from './persistance/save.testkit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { appliquerLInstantane, buildDeLaCoop, instantaneDeLaCoop } from './coop';
@@ -13,12 +14,14 @@ import { cadence, resetCadence, setCadence } from '../engine/cadence';
 import { unpackHouseRules } from './persistance/save';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene } from './monde/scene';
+import { merDuDecor } from './decorDeCarte';
+import type { WorldMap } from './worldMap';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import { setDataset } from '../data/overrides';
 import { etats } from '../data';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { composerLeJeu } from '../hote/catalogue';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ETATS_LIVRES = structuredClone(etats);
 const REGLES_LIVREES = structuredClone(OPTIONAL_RULES);
@@ -114,6 +117,26 @@ describe('application de l’instantané chez l’invité', () => {
     const { etat } = appliquerLInstantane(instantaneDeLaCoop(hote), inviteAuSiege2());
     expect(etat.campaignNarratif).toEqual(narratif);
     expect(sceneDuRegistre('scene-du-paquet')?.id).toBe('scene-du-paquet');
+  });
+
+  it('une carte inchangée garde sa référence d’un instantané à l’autre ; un lieu changé garde celle du décor, dont la mer ne se recalcule pas (MyEdO/game#7314)', () => {
+    const contour = [{ x: 10, y: 10 }, { x: 90, y: 10 }, { x: 90, y: 90 }, { x: 10, y: 90 }];
+    const worldMap: WorldMap = {
+      id: 'carte', label: 'Carte',
+      places: [{ id: lieuDeTest('port'), label: 'Port', pos: { x: 20, y: 20 }, scene: { id: 'scene-port' } }, { id: lieuDeTest('ile'), label: 'Île', pos: { x: 80, y: 80 }, scene: { id: 'scene-ile' } }], routes: [],
+      decor: { zones: [{ id: 'mer', motif: 'eau/mer', graine: 1, contour }], poses: [], traces: [] },
+    };
+    const recevoir = (carte: WorldMap | null, mien: EtatDeJeu) =>
+      appliquerLInstantane(JSON.parse(JSON.stringify(instantaneDeLaCoop({ ...hoteEnPartie(), worldMap: carte }))) as Record<string, unknown>, mien).etat;
+    const premier = recevoir(worldMap, inviteAuSiege2());
+    expect(premier.worldMap).toEqual(worldMap);
+    const mer = merDuDecor(premier.worldMap!.decor!);
+    expect(recevoir(worldMap, premier).worldMap).toBe(premier.worldMap);
+    const [port, ile] = worldMap.places;
+    const change = recevoir({ ...worldMap, places: [port, { ...ile, label: 'Île prise' }] }, premier);
+    expect(change.worldMap!.places.map((p) => p.label)).toEqual(['Port', 'Île prise']);
+    expect(merDuDecor(change.worldMap!.decor!)).toBe(mer);
+    expect(recevoir(null, premier).worldMap).toBeNull();
   });
 
   it('dit une partie neuve quand `gameTime` recule, une autre scène quand la scène change', () => {

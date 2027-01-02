@@ -22,7 +22,7 @@ import { garanti } from '../lib/garanti';
 import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -32,7 +32,7 @@ import {
   feinteDeLIA,
   resolveManeuver,
 } from './combatManeuvers';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { fenetreDAttaque, lieuxVisables } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { incantationPosee } from './incantation.testkit';
@@ -54,7 +54,7 @@ const GRIFFE = 'griffe-de-test', TOUCHER = 'toucher-de-test', FEINTE = 'feinte-d
 poserLeDataset('maneuvers', (l) => [...l, { ...l.find((m) => m.id === 'morsure')!, id: GRIFFE, defense: 'auto', effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1 }] } } }] } as never]);
 poserLeDataset('talents', (l) => [...l, { ...l.find((t) => t.id === 'feinte')!, id: FEINTE, variants: undefined, combat: { feinte: { id: 'intuition' } } }]);
 poserLeDataset('spells', (l) => [...l, {
-  id: TOUCHER, type: 'spells', label: 'Toucher', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 },
+  id: TOUCHER, type: 'spells', label: 'Toucher', famille: 'arcane', cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 },
   duration: { kind: 'rounds', value: 3 }, desc: '', source: SOURCE, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } },
 } as never]);
 poserLeDataset('vehicles', (l) => [...l, ...['charrette', 'diligence'].map((de) => {

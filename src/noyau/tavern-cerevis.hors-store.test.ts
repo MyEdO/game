@@ -13,9 +13,10 @@
  *
  * NADJ 61 l.7-9.
  */
+import { DRUNK_CARACS, alcoholFailures } from '../engine/passifsDIvresse';
 import { effectiveChar } from '../engine/characteristics';
 import { d100, makeRNG } from '../engine/dice';
-import { alcoholFailures, DRUNK_CARACS, isDrunk } from '../engine/drunkenness';
+import { isDrunk } from '../engine/drunkenness';
 import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -25,9 +26,9 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
 import { bibliothequeDe, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
-import { effectiveTarget } from './rollSeam';
+import { effectiveTarget } from './libellesDeJet';
 import { testValue } from '../engine/skills';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { closeSequenceRound, sequenceAbandonEtatOf } from './sequenceCore';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
@@ -36,12 +37,14 @@ import { modalOwnerOf } from './modalArbiter';
 import { snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
-import { TAVERN_SEQUENCE, TAVERN_ROUND_KIND, type TavernPayload, type TavernCombinedState, HABITUE } from './tavernFlow';
+import { TAVERN_SEQUENCE } from './tavernFlow';
+import { TAVERN_ROUND_KIND } from './taverne/genres';
+import { type TavernPayload, type TavernCombinedState, HABITUE } from './taverne/partie';
 import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
-import { issueEntiere } from './cascade';
+import { issueEntiere } from './jetDeLEtape';
 import { garanti } from '../lib/garanti';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';

@@ -20,12 +20,13 @@ import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue } from 
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesSorts } from '../data/schemas/defs/magie/spells';
 import { catalogueDu } from '../engine/catalogueDu';
-import { talentMaxById } from '../engine/careerSlots';
+import { talentMaxById } from '../engine/acquisitionTalents';
 import { nomDe } from '../engine/nom';
 import { donneeDe } from '../engine/journal.testkit';
 import { entreeDeRefus } from '../engine/journal';
 import { faitDAcquis } from '../engine/faits';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -210,7 +211,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
   const GRIMOIRE = { uid: 'g1', name: 'Grimoire', trappingId: 'grimoire', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: ['arme-aethyrique', 'rituel-reduit-de-test', 'rituel-sans-ni-de-test'], enc: 1, qualities: [] } as never;
 
   const rituel = (id: string, champs: Pick<Sort, 'cn' | 'ritual'>): Sort => ({
-    id, type: 'spells', label: `Rituel ${id}`, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, isRitual: true,
+    id, type: 'spells', label: `Rituel ${id}`, famille: 'arcane', isRitual: true,
     range: null, target: { kind: 'self' }, duration: null, desc: 'Rituel de test.', source: { book: 'vents-de-la-magie', page: 1 }, ...champs,
   });
   const RUBRIQUES: NonNullable<Sort['ritual']> = { type: 'Domaine de la Nécromancie', domains: ['necromancie'], xp: 200, components: '', conditions: '', sacrifices: '', consequences: '' };
@@ -234,7 +235,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     const rituel = entreeDe('spells', RITUEL_REDUIT.id, cat)!;
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
-    w.items = [...(w.items ?? []), GRIMOIRE];
+    poserLInventaire(w, [...(w.items ?? []), GRIMOIRE]);
     const lu = effectiveSpellOf({ spellId: rituel.id, support: { uid: 'g1', grimoire: true } }, w, cat)!;
     expect(castingNumberOf(lu, {}, [], w, cat)).toBe(100);
     expect(niSansFocalisation(rituel, w, {}, cat)).toBe(100);
@@ -253,7 +254,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
     w.skills.push({ id: 'focalisation', spec: 'dhar', characteristic: 'force-mentale', advances: 8 } as never);
-    w.items = [...(w.items ?? []), GRIMOIRE];
+    poserLInventaire(w, [...(w.items ?? []), GRIMOIRE]);
     const appris = w.spells ?? [];
     for (const spells of [appris, [...appris, RITUEL_SANS_NI.id]]) for (const verbe of ['incanterLeSort', 'focaliserLeSort'] as const) {
       banc.setState({ party: [{ ...w, spells }] as Combatant[], refus: null });

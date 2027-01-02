@@ -1,6 +1,7 @@
 import { nommerChamps, metaDesChamps } from '../meta';
 import { z } from 'zod';
-import { raffinementDeCatalogue, idDe } from '../ref';
+import { idDe } from '../ref';
+import { raffinementDeCatalogue } from '../raffinement';
 import { entreeDe } from '../../catalogue/catalogue';
 
 /** `page` est absente si et seulement si le livre `book` porte `sansFolio` (`books.json`) : une réf
@@ -66,16 +67,17 @@ export const secondarySourceRefSchema = nommerChamps(z.strictObject({
    *  phrase distinctive…) — distinct de `note` (display-only, jamais vérifié). */
   quote: z.string().optional(),
 }).check(folioSelonLeLivre), { ...metaDesChamps(sourceRefSchema, { exigees: true }), quote: { label: 'citation' } });
-/** Vue TS de `secondarySourceRefSchema` — porté par le champ `alsoIn?: SecondaryRef[]` de toute
- *  entrée multi-emplacement. Accesseurs `allLocations`/`sourceBooks` (`src/data/index.ts`). */
+/** Vue TS de `secondarySourceRefSchema`, que le champ `alsoIn` de toute entrée multi-emplacement porte en liste ; les
+ *  consommateurs de champs la résolvent par son nom (`CIBLES_DE_GRAMMAIRE`, `scripts/guards/lib/fieldConsumerTargets.mjs`).
+ *  @internal */
 export type SecondaryRef = z.infer<typeof secondarySourceRefSchema>;
 
 /**
  * FRAGMENT DE BLOCS d'une adresse de prose : l'INTERVALLE du fil d'un chapitre qui va du bloc `b0` de
  * la section `sec#secOcc` au bloc `b1` de la section `finSec#finSecOcc` — par défaut la section de
  * départ, et alors ABSENTE —, plus l'empreinte du texte normalisé qu'il rend. Forme et sémantique du
- * parseur `src/data/schemas/source/decoupe.ts` (`FragmentBlocs`) — les deux définitions coïncident, et
- * `grammaire.test.ts` le vérifie AU TYPE.
+ * parseur `src/data/schemas/source/decoupe/bloc.ts` (`FragmentBlocs`) — les deux définitions coïncident, et
+ * `refs-et-prose.test.ts` le vérifie AU TYPE.
  */
 export const fragmentBlocsSchema = nommerChamps(z.strictObject({
   kind: z.literal('blocs'),

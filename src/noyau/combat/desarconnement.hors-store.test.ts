@@ -4,11 +4,12 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { hauteurDeSelle } from '../../engine/movement';
-import { hasCondition, poserLEtat } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
 import { faitsDe } from '../../engine/faits';
 import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';

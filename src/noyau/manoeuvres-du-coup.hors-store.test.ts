@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, livreAugmente, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { creatureAttacks } from '../engine/creatureAttacks';
 import { elanFixe } from '../engine/elan.testkit';
 import { decayEngagement } from '../engine/engagement';
@@ -22,12 +22,12 @@ import { draineCascade } from './cascade.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { victimeEnVue } from './combat/resolution';
 import { defenseAttendueDe, fenetreDAttaque } from './fenetreDAttaque';
-import { emptyScene } from './monde/scene';
 import { elementsDesGestes, type Choix } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -39,11 +39,11 @@ const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 50, force: 30, endu
 const ARC = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 14 }, range: 100, qualities: [] } as unknown as Weapon;
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as unknown as Weapon;
 const PA = 3;
-const combattant = (camp: 'groupe' | 'ennemis', id: string, x: number, over: object = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4, characteristics: CHARS,
+const combattant = (camp: 'groupe' | 'ennemis', id: string, x: number, over: object = {}): Combatant => (combattantDeTest({
+  id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4, characteristics: CHARS,
   weapons: [EPEE], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(60), advantage: elanFixe(0), engagedWith: [], psychState: [],
   armour: { tete: PA, brasG: PA, brasD: PA, corps: PA, jambeG: PA, jambeD: PA }, ...over,
-}) as unknown as Combatant);
+}));
 
 /** Le héros `h` accordé de `fois` manœuvres `trait`, face à l'ennemi `e` à `ecart` cases, au tour de `h`. */
 function face(coeur: Coeur, trait: string, ecart: number, h: object = {}, e: object = {}, fois = 1, catalogue: Catalogue = cat(coeur)): Banc {

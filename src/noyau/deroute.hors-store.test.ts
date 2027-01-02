@@ -23,9 +23,9 @@ import {
 import { imposerLesD100 } from './battleRng.testkit';
 import { INCANTATION_CRITIQUE, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { campOf } from '../engine/relations';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { SpellData } from '../data';
@@ -36,8 +36,11 @@ import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { drFixe } from '../engine/tests.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 const EXPLOSION = 'explosion-de-test';
@@ -47,9 +50,15 @@ const SORT = { id: 'sort-de-test', label: 'Sort de test', cn: 0, range: 'Toucher
 /** La Mort subite d'Aux Armes : un figurant à 0 Blessure est hors de combat. AA 42-46 */
 const MORT_SUBITE: Composition['regles'] = { 'combat-aa-blessures': 'aa' };
 
+/** Un Talent de banc : qui le porte ne pèse que la moitié d'un homme. MyEdO/game#5215 */
+const DEMI = 'demi-homme-de-banc';
+
 /** Le groupe `heros` contre les trois Mutants de la scène de banc, sous les règles `regles`, le combat ouvert. */
 function rencontre(regles: Composition['regles'] = {}, heros = ['b1', 'b2', 'b3', 'b4'], scene = testScene()): Banc {
-  const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: catalogueAvec({ 'qualities.json': [qualiteDeFixture(EXPLOSION, { explosion: 'radius' })] as never }, { regles }), etat: { tailleDuGroupe: heros.length } });
+  const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: catalogueAvec({
+    'qualities.json': [qualiteDeFixture(EXPLOSION, { explosion: 'radius' })] as never,
+    'talents.json': [{ id: DEMI, type: 'talents', label: 'Demi-homme', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, combat: { demiPerte: true } }],
+  }, { regles }), etat: { tailleDuGroupe: heros.length } });
   banc.getState().lancerLaScene(scene);
   naitreDOffice(banc.getState);
   for (const id of heros) banc.getState().recruterLeHeros(engage(id));
@@ -67,17 +76,17 @@ const adversaireDebout = (banc: Banc, c: Combatant): Combatant =>
 function abattre(banc: Banc, id: string): void {
   const cible = combattant(banc, id);
   const n = cible.wounds!.current;
-  applyAttackResult(banc.getState, banc.setState, adversaireDebout(banc, cible), cible, GRIFFES, {
-    hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: n, woundsLost: n, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  }, { suite: { passe: PASSE } });
+  applyAttackResult(banc.getState, banc.setState, adversaireDebout(banc, cible), cible, GRIFFES, naitreLaTouche({
+    attackerRoll: 30, netSL: 0, location: 'corps', damage: n, woundsLost: n, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, 'gardee'), { suite: { passe: PASSE } });
 }
 
 /** Une touche réelle sur `id` qui ne lui ôte aucune Blessure : la résolution franchit `checkBattleOver`. */
 function frolerSansPerte(banc: Banc, id: string): void {
   const cible = combattant(banc, id);
-  applyAttackResult(banc.getState, banc.setState, adversaireDebout(banc, cible), cible, GRIFFES, {
-    hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  }, { suite: { passe: PASSE } });
+  applyAttackResult(banc.getState, banc.setState, adversaireDebout(banc, cible), cible, GRIFFES, naitreLaTouche({
+    attackerRoll: 30, netSL: 0, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, 'gardee'), { suite: { passe: PASSE } });
 }
 
 /** Un sort lancé par un adversaire de `id` sur lui, réussi ou raté selon `lance`. */
@@ -144,6 +153,16 @@ describe('la déroute d’une bande adverse (MSRC 43 l.72-74 ; AU1 24 l.74)', ()
     expect(banc.getState().battle!.over?.groupe).toBe('victoire');
   });
 
+  it('un demi-homme ne pèse que la moitié : perdu, il ne fait pas tester la bande que la même perte d’un homme entier ébranle (MyEdO/game#5215)', () => {
+    const banc = rencontre({}, ['b1', 'b2', 'b3']);
+    const ids = mutants(banc);
+    combattant(banc, ids[0]!).talents.push({ talentId: idDeFixtureSousCatalogue('talent', DEMI, undefined, banc.getState().catalogue), times: 1 });
+    abattre(banc, ids[0]!);
+    expect(etapeDeDeroute(banc), 'un demi sur deux et demi, sous le quart').toBeUndefined();
+    abattre(banc, ids[1]!);
+    expect(etapeDeDeroute(banc), 'un et demi sur deux et demi').toBeDefined();
+  });
+
   it('le chef hors de combat est remplacé par le membre debout au meilleur Commandement', () => {
     const banc = rencontre(MORT_SUBITE);
     const ids = mutants(banc);
@@ -156,9 +175,9 @@ describe('la déroute d’une bande adverse (MSRC 43 l.72-74 ; AU1 24 l.74)', ()
     const banc = rencontre();
     const ids = mutants(banc);
     const [m0] = ids;
-    applyAttackResult(banc.getState, banc.setState, combattant(banc, 'b1'), combattant(banc, m0!), BOMBE, {
-      hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: 40, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    }, { suite: { passe: PASSE } });
+    applyAttackResult(banc.getState, banc.setState, combattant(banc, 'b1'), combattant(banc, m0!), BOMBE, naitreLaTouche({
+      attackerRoll: 30, netSL: 0, location: 'corps', damage: 40, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    }, 'gardee'), { suite: { passe: PASSE } });
     expect(combattant(banc, m0!).wounds!.current).toBeGreaterThan(0);
     const bandes = draineEtapes(banc.getState, 200, (e) => (e.kind === 'deroute' ? 1 : poseSurDeNonTombe(1)(e))).filter((e) => e.kind === 'deroute').map((e) => e.meta?.bande);
     expect([...new Set(bandes)]).toEqual(['groupe']);
@@ -228,7 +247,7 @@ describe('la première Blessure d’un homme de la bande (`aLaBlessure`)', () =>
   };
   const brises = (banc: Banc): string[] => mutants(banc).filter((id) => combattant(banc, id).conditions.some((c) => c.id === 'brise'));
   const blesser = (banc: Banc, id: string): void => {
-    combattant(banc, id).wounds!.current -= 1;
+    poserLesBlessures(combattant(banc, id), { ...combattant(banc, id).wounds, current: combattant(banc, id).wounds.current - 1 });
     frolerSansPerte(banc, id);
   };
 
@@ -267,7 +286,7 @@ describe('la bande du groupe', () => {
     /** Le Sort à Dégâts critique d'un Mutant sur `id`, qui le met à 0 Blessure, la mort suspendue au Destin. */
     const sortLetal = (banc: Banc, ids: string[], sort = SORT_A_DEGATS): void => {
       const cibles = ids.map((id) => combattant(banc, id));
-      for (const c of cibles) c.wounds.current = 3;
+      for (const c of cibles) poserLesBlessures(c, { ...c.wounds, current: 3 });
       const lanceur = adversaireDebout(banc, cibles[0]!);
       lanceur.talents = [...lanceur.talents, { talentId: 'diction-instinctive', times: 1 }];
       imposerLesD100(...ids.map(() => 100));
@@ -314,7 +333,7 @@ describe('la bande du groupe', () => {
     it('0 Blessure, le Critique survécu sans Destin : la perte se pèse une fois ce Critique subi', () => {
       const banc = rencontre(SANS_DEVIATION);
       const cible = combattant(banc, 'b1');
-      cible.wounds.current = 3;
+      poserLesBlessures(cible, { ...cible.wounds, current: 3 });
       const lanceur = adversaireDebout(banc, cible);
       lanceur.talents = [...lanceur.talents, { talentId: 'diction-instinctive', times: 1 }];
       imposerLesD100(1);
@@ -369,7 +388,7 @@ describe('la bande du groupe', () => {
     banc.getState().lancerLaScene(testScene());
     naitreDOffice(banc.getState);
     for (const id of ['b1', 'b2', 'b3', 'b4']) banc.getState().recruterLeHeros(engage(id));
-    banc.getState().party.find((h) => h.id === 'b2')!.wounds!.current = 0;
+    poserLesBlessures(banc.getState().party.find((h) => h.id === 'b2')!, { ...banc.getState().party.find((h) => h.id === 'b2')!.wounds, current: 0 });
     banc.getState().lancerLeCombat('enc-mutants');
     draineEtapes(banc.getState);
     frolerSansPerte(banc, 'b1');

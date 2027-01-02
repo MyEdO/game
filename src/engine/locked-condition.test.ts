@@ -3,28 +3,22 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, ConditionLocks, ConditionUnlock, ItemInstance } from './types';
 import type { Condition, Flow } from './flowCore';
-import {
-  hasCondition,
-  stacks,
-  isConditionLocked,
-  raisonVerrouEtat,
-  releaseConditionLocks,
-  hasSurgeryLockedCondition,
-  poserLEtat,
-  retirerLEtat,
-} from './conditions';
+import { hasCondition } from './conditions';
+import { stacks } from './pionsDEtat';
+import { isConditionLocked, raisonVerrouEtat, releaseConditionLocks, hasSurgeryLockedCondition, poserLEtat, retirerLEtat } from './poseDesEtats';
 import { t } from '../i18n';
 import { humanizeRefus } from '../noyau/codex/refus';
 import { applyOps } from './ops';
 import { spellOps } from './flowCore';
 import { miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { schema as etatsSchema } from '../data/schemas/defs/combat/etats';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { conditionLockCtx } from './actorView';
-import { evalCondition, flattenFlow } from './flowCore';
+import { evalCondition } from './conditionsDuFlux';
+import { flattenFlow } from './flowCore';
 import { itemFromTrappingById } from './items/gabarit';
 import { weaponFromItem } from './items/lots';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -32,6 +26,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { desDuTest } from './dice.testkit';
+import { poserLesBlessures } from './characteristics';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
@@ -45,11 +40,11 @@ function ajouter(c: Combatant, id: string, valeur = 1, verrou?: ConditionLocks, 
 const rangees = () => (cat['criticals.json'] ?? []).flatMap((d) => d.entries);
 
 function mk(): Combatant {
-  return blessuresSurLeProfil({
-    id: 'x', name: 'X', camp: 'groupe', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    conditions: [], activeEffects: [], skills: [], talents: [], traits: [], weapons: [], armour: [],
+  return combattantDeTest({
+    id: 'x', label: 'X', camp: 'groupe', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
+    conditions: [], activeEffects: [], skills: [], talents: [], traits: [], weapons: [], 
     wounds: blessuresDeBase(10), advantage: elanFixe(0),
-  }) as unknown as Combatant;
+  });
 }
 
 const noHemo: Condition = { kind: 'compare', subject: { who: 'target', etat: 'hemorragique' }, op: '==', value: 0 };
@@ -264,11 +259,11 @@ describe('le verrou s’évalue contre la vue COMPLÈTE du porteur (#1599)', () 
 
   it('verrou sur les PB du porteur (`woundsCurrent`) : lu, jamais rabattu à 0', () => {
     const c = mk();
-    c.wounds.current = 2;
+    poserLesBlessures(c, { ...c.wounds, current: 2 });
     const pbPleins: Condition = { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 10 };
     ajouter(c, 'a-terre', 1, { lockedUntil: pbPleins });
     expect(isConditionLocked(c.conditions[0], c, cat)).toBe(true);
-    c.wounds.current = 10;
+    poserLesBlessures(c, { ...c.wounds, current: 10 });
     expect(isConditionLocked(c.conditions[0], c, cat)).toBe(false);
   });
 });
@@ -321,12 +316,12 @@ describe('verrou de TYPE — une instance NUE de l’État en hérite', () => {
   it('À Terre à 0 Blessure : `retirerLEtat` est inerte, et se lève dès 1 Blessure regagnée', () => {
     expect(entreeDe('etats', 'a-terre', cat)!.lockedUntil, 'la donnée ne porte plus le verrou : la sonde ne mesure rien').toBeDefined();
     const c = mk();
-    c.wounds.current = 0;
+    poserLesBlessures(c, { ...c.wounds, current: 0 });
     ajouter(c, 'a-terre', 1); // pose NUE : aucun verrou d'instance
     expect(isConditionLocked(c.conditions[0], c, cat)).toBe(true);
     retirerLEtat(c, 'a-terre', 1, cat);
     expect(hasCondition(c, 'a-terre', cat), 'À Terre retiré à 0 Blessure (LDB 18 l.15)').toBe(true);
-    c.wounds.current = 1;
+    poserLesBlessures(c, { ...c.wounds, current: 1 });
     expect(isConditionLocked(c.conditions[0], c, cat)).toBe(false);
     retirerLEtat(c, 'a-terre', 1, cat);
     expect(hasCondition(c, 'a-terre', cat)).toBe(false);
@@ -336,7 +331,7 @@ describe('verrou de TYPE — une instance NUE de l’État en hérite', () => {
   // TOMBÉ — dire « il faut regagner au moins 1 Blessure » serait FAUX.
   it('verrou d’INSTANCE sur un État qui porte AUSSI un verrou de type : la raison est celle de l’instance', () => {
     const c = mk();
-    c.wounds.current = 5;
+    poserLesBlessures(c, { ...c.wounds, current: 5 });
     poserLEtat(c, 'hemorragique', 1, cat, { auteur: null });
     ajouter(c, 'a-terre', 1, { lockedUntil: noHemo });
     const inst = c.conditions.find((x) => x.id === 'a-terre')!;
@@ -344,7 +339,7 @@ describe('verrou de TYPE — une instance NUE de l’État en hérite', () => {
     expect(raisonVerrouEtat(inst, c, cat), 'la raison est celle du verrou d’instance, jamais celle du TYPE à 5 Blessures').toEqual({ motif: 'etatVerrouille' });
     // TÉMOIN — à 0 Blessure, sans verrou d'instance, c'est bien la raison du TYPE qui est rendue.
     const d = mk();
-    d.wounds.current = 0;
+    poserLesBlessures(d, { ...d.wounds, current: 0 });
     ajouter(d, 'a-terre', 1);
     expect(raisonVerrouEtat(d.conditions[0], d, cat)).toEqual({ motif: 'verrouDeLEtat', etat: { id: 'a-terre' } });
   });
@@ -385,7 +380,7 @@ describe('etats.json — verrou de type sans libellé, et soin de Détermination
         etat.id === 'sonne' ? { ...etat, lockedUntil: pbPleins } : etat),
     });
     const c = mk();
-    c.wounds.current = 0;
+    poserLesBlessures(c, { ...c.wounds, current: 0 });
     ajouter(c, 'sonne', 1, undefined, sansLibelle);
     const inst = c.conditions.find((x) => x.id === 'sonne')!;
     expect(isConditionLocked(inst, c, sansLibelle), 'le verrou de TYPE tient, libellé ou non').toBe(true);
@@ -394,7 +389,7 @@ describe('etats.json — verrou de type sans libellé, et soin de Détermination
     expect(humanizeRefus(raison!, sansLibelle)).toBe(t('refus.etatVerrouille'));
     // TÉMOIN — l'État qui PORTE son libellé authoré rend celui-là, jamais le générique.
     const d = mk();
-    d.wounds.current = 0;
+    poserLesBlessures(d, { ...d.wounds, current: 0 });
     ajouter(d, 'a-terre', 1);
     const libelle = raisonVerrouEtat(d.conditions[0], d, cat);
     expect(libelle).toEqual({ motif: 'verrouDeLEtat', etat: { id: 'a-terre' } });

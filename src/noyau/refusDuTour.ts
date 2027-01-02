@@ -5,22 +5,25 @@
  * `infraction.ts` (ce que le dieu d'un combattant lui interdit), `mount.ts` (`mountMovement`, `mountOf`, `sansTourPropre`, l'Action de la monture), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
  * (`bouclierDuBinome`), `monde/porteurs.ts` et `monde/lineOfSight.ts` (qui est en vue, à quelle distance).
  */
+import { isPrayerFamily } from '../engine/combatFeatures/types';
+import { casterTalents } from '../engine/grimoire';
+import { attaqueImposee, toursImposes } from '../engine/tourImpose';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { sourceDuCodex, type Combatant, type EffectSource } from '../engine/types';
 import { opsDuPorteur, passiveMods } from '../engine/trauma';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
 import { detourneDe, isEngaged } from '../engine/engagement';
-import { conditionGating, isActionLocked, isOutOfAction, refusVerrouDAction } from '../engine/conditions';
-import { attaqueImposee, toursImposes } from '../engine/tourImpose';
+import { conditionGating } from '../engine/porteeDUnTest';
+import { isActionLocked, refusVerrouDAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { isInanimate } from '../engine/structures';
-import { estSaProie, isFrenzied } from '../engine/psychology';
+import { isFrenzied, estSaProie } from '../engine/psychology';
 import { campOf } from '../engine/relations';
-import { casterTalents } from '../engine/grimoire';
-import { isPrayerFamily } from '../engine/combatFeatures/types';
 import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import { sourcesEnVue } from './monde/porteurs';
 import { distanceDeCombat, type VoileDeVue } from './monde/lineOfSight';
@@ -28,21 +31,28 @@ import { hasCapability } from '../engine/capabilities';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
-import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/magic';
-import { armesDuTirRapide, attaqueAvantLeRoundDe, momentumDIncantationLibre, niDIncantationLibre } from '../engine/combatFeatures/dispatch';
+import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/canauxDeMagie';
+import {
+  armesDuTirRapide,
+  attaqueAvantLeRoundDe,
+  momentumDIncantationLibre,
+  niDIncantationLibre,
+} from '../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './combat/advantagePool';
 import {
   mountMovement,
   refusDuMouvement,
-  refusEnVol,
   sansTourPropre,
   actionDeLaMonturePrise,
   courtSansAction,
+  refusEnVol,
 } from './mount';
 import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { nomDe } from '../engine/nom';
+import { degreDuCiel } from '../engine/ciel';
+import { weatherMovementWalkOnly } from '../engine/travelStages';
 import { agressionDe, enfreint } from './infraction';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 /** Ce que l'action `def` prend à `c` dans l'économie du Tour : `coutDuCavalier` à qui est monté, sinon `coutAction`.
@@ -274,11 +284,17 @@ export function refusRampe(c: Combatant, cat: Catalogue = catalogueDuProcessus()
  *  cavalier ne presse pas (`monturePasPressee`, DPG 26 l.21). */
 export function refusSansCourse(roster: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const monture = c.mountId ? roster.find((m) => m.id === c.mountId) : undefined;
-  return hasNoRun((monture ?? c).traits, cat) || (monture && hasCapability(monture, 'monturePasPressee', cat)) ? { motif: 'cannotRun' } : null;
+  return hasNoRun(monture ?? c, cat) || (monture && hasCapability(monture, 'monturePasPressee', cat)) ? { motif: 'cannotRun' } : null;
+}
+
+/** Le temps que `c` subit ne laisse que marcher : ni Course, ni Charge à sa distance. EDOC 052 l.37, l.78 */
+function refusSousLeTemps(c: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  const temps = c.ciel?.temps;
+  return temps !== undefined && weatherMovementWalkOnly(temps, cat) ? { motif: 'marcheSeulement', temps: dataLabel(degreDuCiel('temps', temps, cat).label) } : null;
 }
 
 /** Le porteur est en binôme au bouclier (`bouclierDuBinome`) : ni Course ni Fuite volontaires, sauf fuite forcée par un
- *  État (`isActionLocked`, LDB 16 l.52). ZI 44 l.55 ; #4202 */
+ *  État (`isActionLocked`, LDB 16 l.52). ZI 44 l.53 ; #4202 */
 export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const bouclier = bouclierDuBinome(scene, battle.combatants, c, cat);
   if (!bouclier || isActionLocked(c, cat)) return null;
@@ -288,7 +304,7 @@ export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'co
 /** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), et du corps qui court, sa monture s'il est
  *  monté, hors de l'économie du Tour ; `gratuite` : elle ne prend pas l'Action qu'une Prière imposée retient. */
 function refusDeCourseDuPorteur(battle: BattleState, c: Combatant, gratuite: boolean, cat: Catalogue): RaisonDuRefus | null {
-  return refusCoque(c) ?? refusDuMouvementImpose(battle, c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? (gratuite ? null : refusPriereImposee(c)) ?? refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSansCourse(battle.combatants, c, cat);
+  return refusCoque(c) ?? refusDuMouvementImpose(battle, c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? (gratuite ? null : refusPriereImposee(c)) ?? refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSousLeTemps(c, cat) ?? refusSansCourse(battle.combatants, c, cat);
 }
 
 /** Une Course gratuite a déjà été courue ce Tour : une seule par Tour (`maison`, action `course`). CRB 034 l.39 */
@@ -310,16 +326,16 @@ export function refusDeDirigerLaMonture(battle: BattleState, c: Combatant, cat: 
   return refusDeLActionDeLaMonture(battle, c) ?? refusHorsDEtatDAgir(monture, cat) ?? refusVerrouDAction(monture, cat);
 }
 
-/** Verdict de la Course (LDB 15 l.41 ; LDB 85 l.435 ; AA 67 l.13-15 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
+/** Verdict de la Course (LDB 15 l.41 ; LDB 85 l.435 ; EDOC 052 l.37 ; AA 67 l.13-15 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
 export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const gratuite = courseGratuite(c, cat);
   return refusEnVol(battle, c) ?? refusCourseCourue(battle) ?? (gratuite || courtSansAction(battle, c, cat) ? null : refusActionDepensee(battle)) ?? refusDeLActionDeLaMonture(battle, c)
     ?? refusDeCourseDuPorteur(battle, c, gratuite, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(scene, battle, c, cat);
 }
 
-/** Verdict de la Charge (LDB 15 l.35-37), une attaque de mêlée que `conditionGating` peut interdire, lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
+/** Verdict de la Charge (LDB 15 l.35-37 ; EDOC 052 l.37), une attaque de mêlée que `conditionGating` peut interdire, lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusDAttaquer(c, 'melee', cat) ?? refusDuMouvementImpose(battle, c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvementIntact(scene, battle, c, cat)
+  return refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSousLeTemps(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusDAttaquer(c, 'melee', cat) ?? refusDuMouvementImpose(battle, c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvementIntact(scene, battle, c, cat)
     ?? (doitFuir(battle, c, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null);
 }
 

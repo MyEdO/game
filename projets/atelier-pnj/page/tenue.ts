@@ -5,10 +5,8 @@ import {
   valeurDuPersonnage,
   aLIdentifiant,
   auProfil,
-  brouillonSuiviNeuf,
   divinitesOffertes,
   diviniteDuSuivi,
-  suiviALaDivinite,
   sousTitreDOffice,
   carrieresOuvertes,
   dEspece,
@@ -19,12 +17,13 @@ import {
   figureDuPersonnage,
   libelleDe,
   parcoursDuPersonnage,
-  type AidesChoisies,
   type BrouillonSuivi,
   type Parcours,
   type SceneEntity,
   type Statbloc,
 } from '../atelier';
+import { brouillonSuiviNeuf, suiviALaDivinite } from '../magie';
+import { type AidesChoisies } from '../gabarits';
 import { DESCRIPTIONS_D_OFFICE, type Descriptions } from '../../../src/hote/ficheDePnj';
 import type { CampDeLAtelier, Cadenas, PnjGarde, Lecture, RencontreGardee } from '../mesPnj';
 import { gestesDesRencontres } from '../gestesDesRencontres';
@@ -185,5 +184,5 @@ export function aUnIdLibre(e: Atelier): void {
  *  que fige son cadenas. MyEdO/game#6622 */
 export const diviniteGardee = (e: Atelier, carriere: string | undefined, figee: boolean): string | undefined => {
   const dieu = (!figee || e.cadenas?.has('dieu')) && e.mode === 'heros' && e.brouillon ? diviniteDuSuivi(e.brouillon) : undefined;
-  return dieu !== undefined && carriere !== undefined && divinitesOffertes(carriere).some((d) => d.id === dieu) ? dieu : undefined;
+  return dieu !== undefined && carriere !== undefined && divinitesOffertes(carriere, e.brouillon!.brouillon.speciesId).some((d) => d.id === dieu) ? dieu : undefined;
 };

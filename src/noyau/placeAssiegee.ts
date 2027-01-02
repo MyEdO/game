@@ -10,7 +10,7 @@ import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { tailleCourante } from '../engine/size';
 import { JOURS_DE_RESERVE, passeLesMurs, resistanceDe, rationsDe, tailleDeLaPorte, tiendraJusquALaFaim } from '../engine/siegeDUnePlace';
 import { currentSeason } from '../engine/saisons';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { EffectSource, ModLine } from '../engine/types';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -58,7 +58,7 @@ const hommesQuiPassentLesMurs = (s: EnJeu, ids: readonly IdDeCompagnie[], lieu: 
   const enceinte = enceinteDuLieu(s, placeById(s.worldMap!, lieu));
   const scene = enceinte && sceneAuteurDuRegistre(enceinte.id);
   const porte = scene && tailleDeLaPorte(structuresDe(scene), cat);
-  return ids.reduce((n, id) => n + membresDebout(s, id).filter((h) => passeLesMurs({ traits: h.traits, size: tailleCourante(h) }, porte, cat)).length
+  return ids.reduce((n, id) => n + membresDebout(s, id).filter((h) => passeLesMurs({ ...h, size: tailleCourante(h) }, porte, cat)).length
     + troupesDe(compagnieParId(s, id)?.effectif).reduce((m, t) => {
       const profil = garanti(entreeDe('creatures', t.id, cat), t.id, 'profil de la troupe');
       return m + (passeLesMurs({ traits: profil.traits, size: tailleDuProfil(profil, cat) }, porte, cat) ? t.nombre : 0);

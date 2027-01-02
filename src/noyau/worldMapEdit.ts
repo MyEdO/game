@@ -21,8 +21,6 @@ import {
   couchagesDuType,
   placeServices,
   sceneAubergeOffer,
-  SERVICE_CITE,
-  UNITES_DU_PLAN_DE_CARTE,
   noeudsDuCadre,
   cadreDe,
   type MapPlace,
@@ -36,6 +34,7 @@ import {
   type RoutePeril,
   type WorldMap,
 } from './worldMap';
+import { UNITES_DU_PLAN_DE_CARTE } from './routesDuPlan';
 import type { Scene } from './monde/scene';
 import type { Acces } from '../data/schemas/grammaire/acces';
 import type { CollectionDuDecor, DecorDeCarte, PoseDeCarte, TraceDeCarte, ZoneDeCarte } from '../data/schemas/grammaire/decor';
@@ -142,7 +141,7 @@ export function ciblerPoi(map: WorldMap, lieu: string, id: string, cible: CibleD
 
 /** Les types d'établissement qu'un lieu déclare (`MapPlace.services`) : chaque entrée du catalogue `lieux-services.json`
  *  hors du port et du marché, que le lieu porte en profil (`MapPlace.port`, `MapPlace.market`). #4277 */
-export const typesDEtablissement = (cat: Catalogue = catalogueDuProcessus()) => (cat['lieux-services.json'] ?? []).filter((sv) => sv.id !== SERVICE_CITE.port && sv.id !== SERVICE_CITE.marche);
+export const typesDEtablissement = (cat: Catalogue = catalogueDuProcessus()) => (cat['lieux-services.json'] ?? []).filter((sv) => sv.profil !== 'port' && sv.profil !== 'marche');
 
 /** L'établissement neuf de la sorte `kind` au lieu `lieu`, sous un identifiant dérivé de la sorte qu'aucun service du lieu
  *  ne porte, déclaré ou automatique (`uniqueSlugId`, `placeServices`) : celui de l'éditeur, et celui que bâtit l'Effet
@@ -284,13 +283,6 @@ export const couchageAjoute = (lieu: MapPlace, id: string, couchage: CouchageDAu
 
 /** Le patch du lieu `lieu` où son établissement `id` ne vend plus le couchage `couchage` (`surLesCouchages`). #4277 */
 export const couchageRetire = (lieu: MapPlace, id: string, couchage: CouchageDAuberge['id'], cat: Catalogue = catalogueDuProcessus()): PatchDeLieu | undefined => surLesCouchages(lieu, id, { retirer: couchage }, cat);
-
-/** Coche ou décoche `mode` sur la route `id`. */
-export function basculerMode(map: WorldMap, id: string, mode: TravelMode): WorldMap {
-  const r = map.routes.find((x) => x.id === id);
-  if (!r) return map;
-  return majRoute(map, id, { modes: r.modes.includes(mode) ? r.modes.filter((x) => x !== mode) : [...r.modes, mode] });
-}
 
 /** La position `pos` aux bornes de la carte (`dansLesBornes`), décalée vers la droite tant qu'elle chevauche un nœud du
  *  cadre `cadre` de la carte `map` (`noeudsDuCadre`, symboles de ville compris) hors des nœuds d'id `sauf` : de la borne

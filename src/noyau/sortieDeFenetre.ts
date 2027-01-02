@@ -9,10 +9,11 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { estFenetreQuiSeFerme, sortieDeLaFenetre, type FenetreQuiSeFerme, type GesteDeFenetreDeclare, type QuiValideLaFenetre } from './modalArbiter';
-import { decidingSeat, quorumAtteint, refusDeDecisionDeGroupe } from './netOwnership';
+import { decidingSeat, quorumAtteint, refusDeDecisionDeGroupe, siegeDuGesteDeFenetre } from './netOwnership';
 import { worldSeat } from './sieges';
 import { refuserGesteDuSiege } from './refusVisible';
-import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
+import type { FermetureDuJet, RaisonDuRefus } from '../engine/raisonsDuRefus';
+import type { GestesDe } from './classesDesActions';
 
 /** Le verbe qui ferme une fenêtre (`ActionsDuNoyau.fenetreFermer`). */
 export const VERBE_DE_SORTIE = 'fenetreFermer' as const satisfies keyof Pick<ActionsDuNoyau, 'fenetreFermer'>;
@@ -81,6 +82,20 @@ export function refusDeLaSortieNommee(s: Jeu, fenetre: FenetreQuiSeFerme): Raiso
   const fermee = fermetureDeLaSortie(s, fenetre);
   return fermee && { motif: 'jetFerme', fermeture: fermee };
 }
+
+/** Les actions que `creerSortieDeFenetre` joue. */
+export interface SortieDeFenetre {
+  /** Ferme la fenêtre `fenetre`, que son registre déclare se fermer (`sortie`, `modalArbiter.ts`) ; refusé, et dit,
+   *  hors de ce que sa déclaration ouvre (`refusDeLaSortie`). */
+  fenetreFermer: (fenetre: FenetreQuiSeFerme) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  fenetreFermer: {
+    classe: 'invité', qui: (s, siege, [fenetre]) => siegeDuGesteDeFenetre(sortieDeLaFenetre(fenetre), s, siege),
+  },
+} as const satisfies GestesDe<SortieDeFenetre>;
 
 /** Le verbe de sortie du noyau sur `get`/`set` : il refuse, et le dit, la sortie que `refusDeLaSortie` refuse, sinon
  *  joue le corps de la fenêtre (`sorties`), au quorum pour une sortie à quorum. */

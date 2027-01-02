@@ -2,12 +2,12 @@
 import { cielPose, type CielDeMer } from '../engine/ciel';
 import { type WindDirection } from '../engine/navigationAuVent';
 import { meteosActives } from '../engine/seaVoyage';
-import { buildRiverPlan } from './riverVoyageFlow';
+import { buildRiverPlan } from './etatDeLaDescente';
 import type { RiverVoyageState } from './jourDuFleuve';
 import { buildSeaPlan } from './voyageEnMer/traversee';
 import { type SeaVoyageState } from './voyageEnMer/etat';
-import type { TravelPlan } from './travelFlow';
-import { choixDePaieOuverts } from './shipCrew';
+import type { TravelPlan } from './devisDeTrajet';
+import { choixDePaieOuverts } from './conseilDeBord';
 import { draineCascade } from './cascade.testkit';
 import type { Jeu } from './etat';
 

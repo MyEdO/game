@@ -2,9 +2,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { spells } from '../data';
 import { setDataset } from '../data/overrides';
-import { cliquerSurLeCombattant } from './combatOrParty';
 import { incantationEnCours } from './etapeDIncantation';
 import { feuilleDOps, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 
 const effet = feuilleDOps('target', { op: 'condition', id: 'inconscient' });
 const SORTS = {

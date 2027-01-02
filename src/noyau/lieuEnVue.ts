@@ -17,16 +17,15 @@ import {
   cadreDe,
   designeLeLieu,
   lieuDuGroupe,
-  otherEnd,
   placeById,
   placeServices,
-  routesCliquables,
   serviceIcon,
   type MapPlace,
   type PlaceService,
   type ResolvedPlaceService,
   routeEnMer,
 } from './worldMap';
+import { otherEnd, routesCliquables } from './routesDuPlan';
 import { documentsDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { distanceDeRoute } from '../engine/travel';
 import { formatMoney, fromBrass, toBrass, type Money } from '../engine/money';
@@ -39,7 +38,8 @@ import { wallApp } from './monde/volume/structures';
 import type { RecitEnVue } from './recitEnVue';
 import { marcheursEnVue, type MarcheurEnVue } from './rolesDeMarche';
 import { expeditionsDepuis, type ExpeditionEnVue } from './preparerLeDepart';
-import { ECRAN_DU_PLAN_DU_LIEU, planDepuis, trajetsDepuis, type PlanMisEnPage, type TrajetEnVue } from './carteEnVue';
+import { ECRAN_DU_PLAN_DU_LIEU, type PlanMisEnPage } from './miseEnPageDuPlan';
+import { planDepuis, trajetsDepuis, type TrajetEnVue } from './carteEnVue';
 import { chantierEnVue } from './voyageEnMer/reparationPermanente';
 import { entreesDuLieu, offreTenue, refusDEntrerAuPoint, refusDePrendreLOffre, servicesDuLieu } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
@@ -59,7 +59,8 @@ import { referentDeScene } from './navireOps';
 import { fermeALaFaction, walkFlow } from '../engine/flowCore';
 import { conditionCtxDe } from './bourseFlow';
 import { garanti } from '../lib/garanti';
-import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe } from '../engine/journal';
+import { type Designe } from '../engine/journal';
+import { BUTS_DE_CAMPAGNE, type ButDeCampagne } from '../engine/butsDeCampagne';
 import { compagnieParId, compagnieTenante } from './compagnies';
 import { affichesLues, gestesAupresDesCompagnies, peutSOffrir } from './compagnieRejointe';
 import { gestesDeRumeur, type GesteDeRumeur } from './passageDesRumeurs';
@@ -67,9 +68,10 @@ import { accordAvecLeChef, gestesEnversLeChef, porteParoleAuLieu, type PorteParo
 import { cleDeLaRumeur } from './rumeurs';
 import { etablissementDuLieu } from './justiceFlow';
 import { afficheEnVue, type AfficheEnVue } from './recrutement';
-import { poursuitesEnVue, siteDuLieuEnVue, siteEnVue } from './sites';
+import { siteDuLieuEnVue } from './sites';
+import { poursuitesEnVue, siteEnVue } from './siteEnVue';
 import { libelleDuChoix } from './libelles';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
 /** Ce qu'une offre engage, lu sur l'effet de son Flow : l'objectif que pose `setObjective`, son récit (`desc`), la faction de son poseur
@@ -187,7 +189,7 @@ function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPla
 
 /** Ce que le groupe fait du recrutement au service `svc`, le tableau d'annonces de son lieu, sinon son auberge : répondre aux
  *  affiches qu'il lit (`affichesLues`), ou décliner celle qu'on lui propose, et se dire prêt à partir à gages, ou ne plus
- *  l'être (`peutSOffrir`). EDO 09 l.127-141 ; DSLF 102 l.9 ; MyEdO/game#5602 ; MyEdO/game#7781 */
+ *  l'être (`peutSOffrir`). EDO 09 l.125-139 ; DSLF 102 l.9 ; MyEdO/game#5602 ; MyEdO/game#7781 */
 function recrutementAuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
   const lieu = groupe?.position?.lieu;

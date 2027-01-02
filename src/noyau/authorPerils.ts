@@ -28,9 +28,9 @@ import type { MapRoute } from './worldMap';
 import type { Scene } from './monde/scene';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { BuiltCascadeStep } from './stepBrand';
-import { evalCondition } from '../engine/flowCore';
+import { worldStep } from './etapesSansTest';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { conditionCtxDe } from './bourseFlow';
-import { worldStep } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { applyEffects, applyEffectsLoot } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
@@ -90,7 +90,7 @@ export const TABLES = {
     [AUTHOR_PERIL_KIND]: (get, set, step) => {
       if (!step.result) return {};
       const route = (get().worldMap)?.routes.find((r) => r.id === get().travelPlan?.routeId);
-      const peril = route?.perils?.[Number(step.meta?.perilIndex ?? -1)];
+      const peril = route?.perils?.[step.meta?.perilIndex ?? -1];
       if (!peril) return {};
       // L'issue se lit à la rangée de seuil, ou à sa trace hors fenêtre (`unwitnessedTraceLines`). #7082
       if (!step.result.success) return {};
@@ -100,7 +100,7 @@ export const TABLES = {
       if (perilInterrupts(peril.effects, get().scene?.id)) {
         if (get().travelPlan?.interrupt) return {}; // la journée s'interrompt déjà, sa suite différée attend
         set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
-        lignes.push(...(tablesPosees().interruptionsDePeril[String(step.meta?.interruptId ?? '')]?.(get, set, peril.effects) ?? []));
+        lignes.push(...(tablesPosees().interruptionsDePeril[step.meta?.interruptId ?? '']?.(get, set, peril.effects) ?? []));
         // Les périls RESTANTS n'ont plus lieu d'être : le trajet s'arrête ici. La troncature — et non
         // l'ouverture du combat — est ce qui garantit que leurs dés ne se tirent pas (parité du `break`).
         return { applique: lignes, stopSequence: true };

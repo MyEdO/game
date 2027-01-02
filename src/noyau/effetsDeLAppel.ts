@@ -2,7 +2,7 @@
  * LES EFFETS D'UN APPEL (#3771), que tout hôte du noyau rend tels quels : chaque coup, chaque incantation, chaque zone
  * d'effet (#3783) et chaque son que l'appel a émis sur le bus (`EVT.ANIM_ATTACK`, `EVT.ANIM_AOE`, `EVT.SFX`), son rendu
  * résolu au catalogue `rendus.json` ; les flottants d'un coup, d'une incantation et du bus (`EVT.ANIM_FLOAT`), le chemin
- * (#3822), la traînée de son allure (#5871) et les pas d'un déplacement, le heurt d'un pas refusé, le gong de la victoire et les dés du joueur (#3825). Le rendu d'une arme est celui de son objet, à défaut celui de sa forme (`shape`, #5821), à défaut celui de la manœuvre de sa sorte d'attaque naturelle (`attackKind`, #5928), à défaut celui de son Groupe (`subType`) ;
+ * (#3822), la traînée de son allure (#5871) et les pas d'un déplacement, le gong de la victoire et les dés du joueur (#3825). Le rendu d'une arme est celui de son objet, à défaut celui de sa forme (`shape`, #5821), à défaut celui de la manœuvre de sa sorte d'attaque naturelle (`attackKind`, #5928), à défaut celui de son Groupe (`subType`) ;
  * celui d'un sort, celui du Domaine où il est lancé ; une Prière a le sien ; une incantation ratée, le rendu commun de l'échec, teint
  * du sort, sur son seul lanceur (#5929) ; celui d'une manœuvre de zone, le sien, celui d'un Souffle
  * celui de son Type ; celui de l'allure d'un déplacement, le rendu de son action (`actions.json › rendu`). L'hôte ne décide rien : il dessine la phase et
@@ -18,7 +18,7 @@ import { sonDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { domaineDuLancement } from '../engine/grimoire';
-import { castInfoIsPrayer } from '../engine/magic';
+import { castInfoIsPrayer } from '../engine/canauxDeMagie';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type EffectSource, type EffectSourceKind, type Weapon } from '../engine/types';
 import { t as tr } from '../i18n';
 import type { ChargeDAttaque, ChargeDeZone, ChargesDuBus } from './bus';
@@ -29,7 +29,6 @@ import { positionPosee } from './monde/poseDuCorps';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { porteeEnCases } from '../engine/grid';
 import { effetsAgissants } from '../engine/suspension';
-import { isOutOfAction } from '../engine/conditions';
 import {
   discTiles,
   semisDeLaPart,
@@ -38,9 +37,9 @@ import {
   type BattleZone,
   type PoseDeZone,
 } from './monde/zones';
-import { duCampDuGroupe } from './visionState';
-import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue } from './visionDuGroupe';
+import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue, toujoursEnVue } from './visionDuGroupe';
 import type { Evenement } from './partie/appels';
+import { isOutOfAction } from '../engine/poseDesEtats';
 
 type RenduDef = EntreeDuDataset<'rendus'>;
 type DomainData = EntreeDuDataset<'domains'>;
@@ -85,7 +84,7 @@ export type Effet =
   | { quoi: 'zone'; de: string | null; centre: CaseDEffet; cases: CaseDEffet[]; couleur: string; depart: PhaseRendue | null; trajet: TrajetRendu | null; nappe: PhaseRendue | null }
   /**
    * Les `flottants` d'un coup ou d'une incantation montent de la cible à son arrivée, l'un après l'autre : les Blessures
-   * perdues (`-N`, à la teinte du critique sur un critique), « Encaissé » sans Blessure, « Paré / Esquivé » ou « Raté »
+   * perdues (`-N`, à la teinte du critique sur un critique), « Encaissé » sans Blessure, « Paré », « Esquivé » ou « Raté »
    * sur un manque, « ✦ hors de combat » quand la cible tombe, « Incantation ratée » ; un `flottant` du bus (l'événement
    * `anim_float` : un soin, une déviation, un État) monte du combattant `sur`, à défaut de la case `case`, comme le nom
    * d'un État gagné pendant l'appel (`marqueGagnee`, #3834) au-dessus de son porteur. Son texte
@@ -95,7 +94,7 @@ export type Effet =
   | { quoi: 'flottant'; sur: string | null; case: CaseDEffet | null; flottant: Flottant }
   /**
    * Un `son` joue partout, `fois` fois à `ecartS` secondes d'écart : un son de scène (l'Effet de scène `playSfx`), les
-   * pas d'un déplacement (un par deux cases, quatre au plus), le heurt d'un pas refusé, le gong d'une victoire, les dés
+   * pas d'un déplacement (un par deux cases, quatre au plus), le gong d'une victoire, les dés
    * d'un jet que l'hôte lance ou relance (`jetLancer`, `jetRelancer`) ; leurs ids sont `SONS_DE_LA_PARTIE`.
    */
   | { quoi: 'son'; son: SonDEffet; fois: number; ecartS: number }
@@ -124,9 +123,10 @@ export type Effet =
    * (`libelle`), teint de `couleur` ; puis la phase `rendu`, l'impact du rendu que la donnée de l'entité nomme
    * (`actions.json › rendu`, `maneuvers.json`, `psychology.json`, `traits.json`, `talents.json`), `null` quand elle n'en
    * nomme aucun. Un même combattant ne montre qu'une vignette par entité et par appel ; un auteur hors de vue n'en montre
-   * aucune.
+   * aucune. `cause` est le combattant en vue dont vient la Psychologie qui prend `de` (`PsychAffliction.sourceId`), `null` sans lui.
+   * `vers` est le combattant en vue, autre que `de`, que l'action vise (`CombatEvent.targetId`), `null` sans lui.
    */
-  | { quoi: 'geste'; de: string; entite: EffectSource; couleur: string; rendu: PhaseRendue | null };
+  | { quoi: 'geste'; de: string; entite: EffectSource; couleur: string; rendu: PhaseRendue | null; cause: string | null; vers: string | null };
 
 /**
  * La traînée qu'un déplacement laisse le long de son chemin, à l'allure de son action.
@@ -174,9 +174,9 @@ type EffetEmis = Exclude<Effet, { de: string | null }> | (Extract<Effet, { de: s
  *  (`positionPosee`), 0 pour la première. */
 export type CaseDuChemin = CaseDEffet & { metres: number };
 
-/** Le genre d'un flottant : celui d'un retour du bus (`EVT.ANIM_FLOAT`), ou l'issue d'un coup (`encaisse`, `defense` : paré
- *  ou esquivé, `horsDeCombat`). */
-export type GenreDeFlottant = ChargesDuBus['anim_float']['kind'] | 'encaisse' | 'defense' | 'horsDeCombat';
+/** Le genre d'un flottant : celui d'un retour du bus (`EVT.ANIM_FLOAT`), ou l'issue d'un coup (`encaisse`, `horsDeCombat`) ;
+ *  `defense` : paré, esquivé, ou un Test opposé auquel on résiste. */
+export type GenreDeFlottant = ChargesDuBus['anim_float']['kind'] | 'encaisse' | 'horsDeCombat';
 
 /** La teinte du flottant de chaque genre. */
 export const TEINTE_DU_FLOTTANT: Record<GenreDeFlottant, string> = {
@@ -199,9 +199,9 @@ export interface Flottant {
   critique: boolean;
 }
 
-/** Le son de chaque retour de la partie, par son id au registre (`src/data/schemas/sons/defs/`) : un pas, le heurt d'un pas
- *  refusé, la victoire, les dés que le joueur lance. */
-export const SONS_DE_LA_PARTIE = { pas: 'pas', heurt: 'heurt', victoire: 'gong-victoire', des: 'des' } as const;
+/** Le son de chaque retour de la partie, par son id au registre (`src/data/schemas/sons/defs/`) : un pas,
+ *  la victoire, les dés que le joueur lance. */
+export const SONS_DE_LA_PARTIE = { pas: 'pas', victoire: 'gong-victoire', des: 'des' } as const;
 
 /** Les pas d'un déplacement : un par `CASES_PAR_PAS` cases de son chemin, entre un et `PAS_MAX`, `ECART_DES_PAS_S`
  *  secondes l'un après l'autre. */
@@ -238,9 +238,9 @@ interface BilanDeTouche {
   defenderDefeated?: boolean;
 }
 
-/** Les flottants de la touche `r` : `critique` d'un Coup Critique, `defendue` quand la cible s'est défendue. */
-function flottantsDeLaTouche(r: BilanDeTouche, critique: boolean, defendue: boolean): Flottant[] {
-  if (!r.hit) return [defendue ? flottant('defense', tr('fx.pareOuEsquive')) : flottant('rate', tr('fx.rate'))];
+/** Les flottants de la touche `r` : `critique` d'un Coup Critique ; la `defense` dont la cible l'a emporté, `aucune` sinon. */
+function flottantsDeLaTouche(r: BilanDeTouche, critique: boolean, defense: ChargeDAttaque['defense']): Flottant[] {
+  if (!r.hit) return [defense === 'aucune' ? flottant('rate', tr('fx.rate')) : flottant('defense', tr(`fx.${defense}`))];
   return [
     (r.woundsLost ?? 0) > 0 ? flottant('blessures', tr('fx.blessures', { n: r.woundsLost! }), critique) : flottant('encaisse', tr('fx.encaisse')),
     ...(r.defenderDefeated ? [flottant('horsDeCombat', tr('fx.horsDeCombat'))] : []),
@@ -317,12 +317,21 @@ export const TEINTE_DU_GESTE = '#e8dcc0';
 /** Le geste de l'entité `entite` joué par `de` : sa vignette, teinte de son rendu et son impact, ou de `TEINTE_DU_GESTE`
  *  sans rendu ; aucun pour une entité hors des natures à geste (`NATURES_A_GESTE`) ou absente du catalogue. Le rendu d'une
  *  manœuvre est celui de son coup ou de sa zone, joué sur sa cible : sa vignette n'en garde que la teinte, sans impact. */
-function geste(de: string, entite: EffectSource, cat: Catalogue): EffetEmis[] {
-  if (!aUnGeste(entite.kind)) return [];
-  const entree = entreeDe(CATEGORY_BY_SOURCE_KIND[entite.kind], entite.id, cat);
-  if (!entree) return [];
-  const r = entree.rendu ? renduParId(entree.rendu.id, cat) : null;
-  return [{ quoi: 'geste', de, entite: { kind: entite.kind, id: entite.id }, couleur: r?.couleur ?? TEINTE_DU_GESTE, rendu: r && entite.kind !== 'manoeuvre' ? arriveeDe(r, false) : null }];
+function geste(de: string, entite: EffectSource, cat: Catalogue, cause: string | null, vers: string | null): EffetEmis[] {
+  const entree = aUnGeste(entite.kind) ? entreeDe(CATEGORY_BY_SOURCE_KIND[entite.kind], entite.id, cat) : undefined;
+  return entree ? [vignette(de, entite, entree.rendu, cat, cause, vers)] : [];
+}
+
+/** La vignette de l'entité `entite` au-dessus de `de`, et ce que montre sur lui le rendu `rendu` que nomme sa donnée. */
+function vignette(de: string, entite: EffectSource, rendu: { id: string } | null | undefined, cat: Catalogue, cause: string | null = null, vers: string | null = null): EffetEmis {
+  const r = rendu ? renduParId(rendu.id, cat) : null;
+  return { quoi: 'geste', de, entite: { kind: entite.kind, id: entite.id }, couleur: r?.couleur ?? TEINTE_DU_GESTE, rendu: r && entite.kind !== 'manoeuvre' ? arriveeDe(r, false) : null, cause, vers };
+}
+
+/** Un État qui prend son porteur `sur` : la vignette et le rendu que nomme sa donnée, à défaut son nom qui flotte. */
+function etatGagne(sur: string, marque: EffectSource, cat: Catalogue): EffetEmis {
+  const rendu = entreeDe('etats', marque.id, cat)?.rendu;
+  return rendu ? vignette(sur, marque, rendu, cat) : { quoi: 'flottant', sur, case: null, flottant: flottant('etat', refLabel('etats', marque, undefined, cat)) };
 }
 
 /** La traînée d'un déplacement à l'allure de l'action d'id `allure` : celle de son rendu, `null` sans allure, sans rendu
@@ -465,13 +474,13 @@ function effetDeLAttaque(a: ChargeDAttaque, auteur: Combatant | undefined, dista
     const { rendu, couleur } = renduDuSort(a.spell, auteur, cat, a.domaine);
     if (!a.projectile) return incantation(rendu, couleur, a.from, a.to);
     const issue: IssueDuCoup = !a.result.hit ? 'manque' : (a.result.critiques ?? 0) > 0 ? 'critique' : 'touche';
-    return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottantsDeLaTouche(a.result, issue === 'critique', false));
+    return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottantsDeLaTouche(a.result, issue === 'critique', 'aucune'));
   }
   const rendu = renduDeLArme(a.weapon, cat);
   const gagnee = a.result.advantageTo === 'defenseur'; // ni statu quo, ni Localisation absente : LDB 12 l.160 ; EERC 030 l.39
   const pare = gagnee && a.parryWeapon !== undefined;
   const issue: IssueDuCoup = a.result.hit ? (a.result.critical ? 'critique' : 'touche') : pare ? 'pare' : 'manque';
-  const flottants = flottantsDeLaTouche(a.result, issue === 'critique', gagnee && a.defense !== 'aucune');
+  const flottants = flottantsDeLaTouche(a.result, issue === 'critique', gagnee ? a.defense : 'aucune');
   return coup(rendu, rendu.couleur, issue, a.from, a.to, distanceM, pare ? renduDeLArme(a.parryWeapon!, cat) : null, flottants);
 }
 
@@ -507,19 +516,23 @@ export function effetsDeLAppel(etat: Jeu & Partial<CatalogueDeLaPartie>, eveneme
 
 /** Les effets des événements `evenements` sur l'état `etat`, dans leur ordre ; un coup, une incantation ou une zone dont
  *  un combattant n'est pas posé n'en rend aucun ; une incantation ratée ne dépend que de son lanceur. Un déplacement
- *  rend son chemin et sa traînée quand il quitte sa case, puis ses pas ; un pas refusé son heurt, la victoire son gong,
- *  les dés du joueur (`EVT.DICE_ROLL`) leur son ; un État gagné, son flottant sur son porteur (toute autre marque gagnée,
- *  aucun : elle se voit) ; le geste d'une ligne du journal, sa vignette, une par combattant et par entité. */
+ *  rend son chemin et sa traînée quand il quitte sa case, puis ses pas ; la victoire son gong,
+ *  les dés du joueur (`EVT.DICE_ROLL`) leur son ; un État gagné, son rendu ou son flottant sur son porteur (`etatGagne`) ; le geste d'une ligne du journal et la
+ *  psychologie gagnée, leur vignette, une par combattant et par entité, sauf celle d'une psychologie déjà là (`dejaLa`) ; toute autre marque gagnée, aucun : elle se voit. */
 function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readonly Evenement[]): EffetEmis[] {
   const cat = catalogueDu(etat);
-  const gestesVus = new Set<string>();
+  const gestesVus = new Set<string>(), cleDuGeste = (de: string, { kind, id }: EffectSource) => `${de}|${kind}|${id}`;
+  /** La psychologie de cette entité que porte `de`. */
+  const affliction = (de: string, { kind, id }: EffectSource) => (kind === 'psychologie' ? porteurParId(etat, de)?.psychState?.find((p) => p.type === id) : undefined);
+  /** Une psychologie qu'un combattant porte déjà, qu'un jet confirme sans qu'elle le prenne de nouveau. */
+  const dejaLa = (de: string, entite: EffectSource) => !!affliction(de, entite) && !evenements.some((e) => e.type === 'marqueGagnee' && e.porteur === de && e.marque.kind === entite.kind && e.marque.id === entite.id);
   return evenements.flatMap((e): EffetEmis[] => {
-    if (e.type === 'marqueGagnee') return e.marque.kind === 'etat' && !e.perte ? [{ quoi: 'flottant', sur: e.porteur, case: null, flottant: flottant('etat', refLabel('etats', e.marque, undefined, cat)) }] : [];
-    if (e.type === 'geste') {
-      const cle = `${e.de}|${e.entite.kind}|${e.entite.id}`;
-      if (gestesVus.has(cle)) return [];
+    if (e.type === 'marqueGagnee' && e.marque.kind !== 'psychologie') return e.marque.kind === 'etat' && !e.perte ? [etatGagne(e.porteur, e.marque, cat)] : [];
+    if (e.type === 'marqueGagnee' || e.type === 'geste') {
+      const [de, entite] = e.type === 'geste' ? [e.de, e.entite] : [e.porteur, e.marque], cle = cleDuGeste(de, entite);
+      if (gestesVus.has(cle) || dejaLa(de, entite)) return [];
       gestesVus.add(cle);
-      return geste(e.de, e.entite, cat);
+      return geste(de, entite, cat, affliction(de, entite)?.sourceId ?? null, evenements.reduce<string | null>((vers, g) => vers ?? (g.type === 'geste' && cleDuGeste(g.de, g.entite) === cle ? g.vers ?? null : null), null));
     }
     if (e.type !== 'emis') return [];
     if (e.evt === 'anim_attack') {
@@ -542,7 +555,6 @@ function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readon
       const parcours = scene && e.payload.path.length > 1 ? [deplacement(e.payload.id, e.payload.path, sceneMetresPerTile(scene), (c) => positionPosee(scene, c, cat).h ?? 0, allure, traineeDeLAllure(allure, cat), e.payload.emportePar ?? null)] : [];
       return [...parcours, son(SONS_DE_LA_PARTIE.pas, Math.min(PAS_MAX, Math.max(1, Math.floor(e.payload.path.length / CASES_PAR_PAS))), ECART_DES_PAS_S)];
     }
-    if (e.evt === 'move_blocked') return [son(SONS_DE_LA_PARTIE.heurt)];
     if (e.evt === 'battle_over') return e.payload.issues.groupe === 'victoire' ? [son(SONS_DE_LA_PARTIE.victoire)] : [];
     if (e.evt === 'dice_roll') return [son(SONS_DE_LA_PARTIE.des)];
     if (e.evt === 'sfx') return sonDEffet(e.payload.id) ? [son(e.payload.id)] : [];
@@ -575,14 +587,14 @@ function aLaVueDuGroupe(etat: Jeu, e: EffetEmis): Effet[] {
     case 'deplacement': {
       if (!enVue(e.qui)) return [];
       const qui = inBattleId(etat.battle, e.qui);
-      if (!qui || duCampDuGroupe(etat, qui)) return [e];
+      if (!qui || toujoursEnVue(etat, qui)) return [e];
       let debut = e.cases.length;
       while (debut > 0 && corpsEnVue(etat, qui, e.cases[debut - 1])) debut--;
       const fin = e.cases.slice(debut);
       return fin.length < 2 ? [] : [{ ...e, cases: fin.map((c, i) => (i === 0 ? { ...c, metres: 0 } : c)) }];
     }
     case 'geste':
-      return enVue(e.de) ? [e] : [];
+      return enVue(e.de) ? [{ ...e, cause: e.cause !== null && enVue(e.cause) ? e.cause : null, vers: e.vers !== null && enVue(e.vers) ? e.vers : null }] : [];
     case 'son':
       return [e];
     default: {

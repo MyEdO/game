@@ -10,16 +10,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { inanimateCombatant } from '../engine/inanimate';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { spendableAdvantage } from './combat/advantagePool';
 import type { Combatant } from '../engine/types';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc, mettreLeMJ } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
-import { adversairesDeLaRuse, resolveManeuver } from './combatManeuvers';
-import { adversairesAIntimider } from './influenceAuCombat';
+import { adversairesDeLaRuse } from './battement';
+import { resolveManeuver } from './combatManeuvers';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { drFixe, issue } from '../engine/tests.testkit';
 import type { TestResult } from '../engine/tests';
@@ -29,6 +28,8 @@ import { PASSE } from './laissezPasser.testkit';
 import { voileDuLieu } from './meteoDuLieu';
 import { oppositionEnCours } from './oppositionAuSort.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { adversairesAIntimider } from './influenceAuCombat';
 
 /** Une coque de véhicule (E 45, B 60), par le builder des objets inanimés que `vehicleCombatant` paramètre. */
 const coque = (id: string, camp: Combatant['camp'], pos: Combatant['pos']): Combatant =>
@@ -47,7 +48,7 @@ const ENDURER: Flow = { kind: 'test', test: { characteristic: 'endurance', diffi
 /** Un sort que sa cible oppose par sa Force Mentale (Fauche-démon, LDB 48 l.329). */
 const SORT_OPPOSE = 'sort-oppose-de-test';
 const SORT: NonNullable<LivreDeTest['spells.json']>[number] = {
-  id: SORT_OPPOSE, type: 'spells', label: SORT_OPPOSE, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
+  id: SORT_OPPOSE, type: 'spells', label: SORT_OPPOSE, famille: 'arcane', 
   cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 1 },
   desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 }, opposed: { characteristic: 'force-mentale' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: -10 }] } },

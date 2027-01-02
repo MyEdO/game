@@ -1,6 +1,7 @@
 /** Le héros vendu en esclave à Skeggi (MyEdO/game#7658) : seul engagé, il est pris quand même ; récidiviste ou Odieux, il
  *  perd ses biens, attend enchaîné au Keðja Nes, puis sert le sterk jusqu'à son rachat ou son évasion ; la partie continue.
  *  Lustria 18 l.11, l.23, l.37 ; Lustria 21 l.69-71, l.91-93 ; DSLF 095 l.5-17 */
+import { seulsAuPays } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { estDetention, flowFromEffects, PA_PER_CO, toBrass } from '../../../src/noyau';
 import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
@@ -21,7 +22,10 @@ const JOUR = 24 * 60;
 let x: Ouverte;
 afterEach(() => x.partie.fermer());
 const s = () => x.partie.etat();
-const jouerUnTour = () => drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
+const jouerUnTour = () => {
+  seulsAuPays(x.partie, ['bande-du-sterk']);
+  drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
+};
 const captif = () => s().detenus.filter(estDetention).find((d) => d.compagnie === s().compagnieDuGroupe);
 const jetOuvert = (): ['cascade' | 'cascadeEnBande', string] | null => {
   const etendu = testEtendu(s());

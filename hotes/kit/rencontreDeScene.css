@@ -9,7 +9,7 @@
 .gs-camp > .gs-panneau { flex: 1; align-self: flex-start; max-height: 100%; }
 .gs-dirige { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--u)) calc(14 * var(--u)); margin: 0 calc(32 * var(--u)) calc(10 * var(--u)); }
 .gs-chrome .gs-effectif { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-right: calc(24 * var(--u)); }
-.gs-effectif .chiffres { min-width: 1.6em; text-align: center; font: 700 max(16px, calc(24 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-marque); }
+.gs-effectif .chiffres { min-width: 1.6em; text-align: center; font: 700 max(16px, calc(24 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-or); }
 .gs-effectif .chiffres > input { box-sizing: border-box; width: 2.4em; min-height: 40px; padding: 0; border: 1px solid transparent; background: none; color: inherit; font: inherit; text-align: center; appearance: textfield; }
 .gs-effectif .chiffres > input::-webkit-inner-spin-button { display: none; }
 .gs-effectif .chiffres > input:hover { border-color: var(--gs-rond); }

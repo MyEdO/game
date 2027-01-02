@@ -29,7 +29,7 @@ import { groupesDe, groupMatch } from './groups';
 import { sortsDisponibles, sortsOublies, sortsOuverts } from './sortsDuPnj';
 import { activeLoadout, deuxMainsUtilisables } from './items/lots';
 import { canauxDuDomaine } from './items/gabarit';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { carrieresAtteintes } from './advancement';
 import { slotCovers, talentSlotsUpTo } from './careerSlots';
 import { entreesDeNiveau } from '../data/schemas/catalogue/porteurs';
@@ -54,6 +54,7 @@ type Apprentissage = NonNullable<NonNullable<EntreeDuDataset<'talents'>['combat'
 /** Un nombre, ou le Bonus d'une Caractéristique du lanceur, au moins 1. LDB 10 l.679-685, l.711 */
 export type NombreOuBonus = Apprentissage['offerts'];
 
+/** Un Talent qui fait de son porteur un lanceur de sorts, avec sa famille de lancement. */
 export interface CasterTalent {
   kind: CastingKind;
   /** Domaine (Feu, Ombres, Nécromancie…) ou Culte (Sigmar…), si spécialisé. */
@@ -467,6 +468,7 @@ export interface ApprentissageDuSort { domaine?: string; maitre?: MaitreDesSorts
  *  n'apprend que de son `maitre`, ou rien quand elle est à zéro. VDM 82 l.104, l.110 */
 export type VerdictApprentissage = 'dejaConnu' | 'nonEligible' | 'horsDuMaitre' | 'eligible';
 
+/** Le verdict de `c` devant le Sort `spell` (`VerdictApprentissage`). */
 export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), { domaine, maitre }: ApprentissageDuSort = {}): VerdictApprentissage {
   const offerts = domainesOuRetenir(c, spell, cat);
   if (c.spells?.includes(spell.id) && (domaine === undefined || !offerts.length || domainesRetenus(c, spell.id).includes(domaine))) return 'dejaConnu';

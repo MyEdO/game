@@ -8,8 +8,8 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { castContextMods } from './combat/contexteDuSort';
 import { refusDIncanter } from './combat/incantation';
 import { noterLaMagieDuTour } from './combat/tourPilote';
-import { emptyScene } from './monde/scene';
 import { franchirLeRound } from './ouvertureDuTour.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDuBanc();
 const TRAIT = collectionDuCatalogue('traits', cat).find((t) => t.capabilities?.pouvoirEnCommun)!;

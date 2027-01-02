@@ -13,8 +13,8 @@
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from './schemas/validate';
 import { semencesDeScene } from './index';
-import { emptyScene } from '../noyau/monde/scene';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const FICHIER = 'semences-de-scene.json';
 /** Le document livré, tel qu'il est sur disque (enveloppe comprise) — base de chaque mutation. */

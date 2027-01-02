@@ -1,8 +1,8 @@
-*Pages PDF 279-288*
+*Pages PDF 280-288*
 
-# <span id="page-278-0" data-folio="277"></span>EXEMPLE DE DOMAINE DU REIKLAND
+# <span id="page-279-0" data-folio="278"></span>EXEMPLE DE DOMAINE DU REIKLAND
 
-<span id="page-279-0" data-folio="278"></span>La Baronnie de Böhrn est un Domaine du Reikland du Vorbergland dirigé par la Maison Böhrn depuis plus de quatre siècles. La baronne Agetta siège dans la ville de Siedlung et dirige actuellement six vassaux : trois avec des titres héréditaires – le baron Markham de Siebbach, la comtesse Osterhild de Kaltenwald et le baron Baltzer d'Ettlindal – et trois sans titres héréditaires, qui ont tous été nommés par Agetta en personne – le préfet Fabian d'Ort, le préfet Luethold de Koff et la châtelaine Fronika de Neumarkt. Les trois vassaux héréditaires ont, à leur tour, un total de sept vassaux.
+La Baronnie de Böhrn est un Domaine du Reikland du Vorbergland dirigé par la Maison Böhrn depuis plus de quatre siècles. La baronne Agetta siège dans la ville de Siedlung et dirige actuellement six vassaux : trois avec des titres héréditaires – le baron Markham de Siebbach, la comtesse Osterhild de Kaltenwald et le baron Baltzer d'Ettlindal – et trois sans titres héréditaires, qui ont tous été nommés par Agetta en personne – le préfet Fabian d'Ort, le préfet Luethold de Koff et la châtelaine Fronika de Neumarkt. Les trois vassaux héréditaires ont, à leur tour, un total de sept vassaux.
 
 La Baronne n'assiste pas à la Diète du Reikland ; au lieu de cela, elle compte sur sa jeune sœur influente, la Lectrice Agatha von Böhrn, pour y veiller à sa place. Agatha réside à Altdorf en tant que membre du Conseil Impérial d'État et du Conseil du Reikland, tout en s'occupant de ses devoirs de Lectrice de Verena.
 
@@ -106,13 +106,13 @@ Holthusen est ceinte de plusieurs cercles de hautes palissades et les gens de la
 Ville ancienne à l'histoire longue et complexe, la grande ville franche Kemperbad est célébrée pour sa production du meilleur brandevin du Reikland. Bien que faisant partie du Reikland, Kemperbad s'étend sur la rive est du Reik ; la ville a été conquise et dirigée par des nobles du Talabecland, du Stirland et du Reikland, changeant maintes et maintes fois de propriétaires au cours d'une série de mariages, de traités et de guerres. Depuis qu'elle a obtenu de Boris l'Avide une charte lui conférant le droit de s'autogèrer en 1066 CI, Kemperbad est devenue une Freistadt dirigée par un conseil local.
 
 
-# L'ARBRE DE GIVRE
+# <span id="page-283-0" data-folio="282"></span>L'ARBRE DE GIVRE
 
 Dans une clairière à quelques kilomètres au nord-est d'Holthusen se trouve un arbre unique au Reikland : un magnifique pin pris dans la glace toute l'année. L'Arbre de givre, comme on le surnomme, ne dégèle jamais et laisse cascader en permanence des flocons de glace et de neige sur le sous-bois glacé. L'arbre est glacial au toucher et même les coups de haches les plus puissants fissurent à peine la glace épaisse qui enrobe son écorce.
 
 L'endroit a été revendiqué par le Culte d'Ulric, et représente la principale destination de ses dévots en pèlerinage au sud du Reik. Pour ceux qui entretiennent une inclination arcanique, l'écorce perpétuellement gelée possède certaines propriétés magiques – et reste donc précieuse. Mais les Ulricans se réjouissent rarement de voir des Sorciers fureter dans leurs sites sacrés, et obtenir un morceau de l'écorce est donc souvent une entreprise risquée. Par conséquent, le Lord Magister Schlotter de l'Ordre Flamboyant est disposé à payer très cher pour que des hommes braves lui ramènent ce qu'il ne peut obtenir.
 
-<span id="page-283-0" data-folio="282"></span>Son emplacement privilégié sur la rivière, associé à la capacité d'imposer et de maintenir ses propres taxes, a rendu la ville très riche. Les marchands de Kemperbad sont réputés pour leur vanité, revêtus de tenues si criardes qu'elles feraient rougir de honte un paon, et assez coûteuses pour que les gens aux moyens plus modestes ressemblent à des mendiants. Sans surprise, la noblesse voisine envie la richesse accumulée de Kemperbad, et certains envoient des agents pour déstabiliser la ville.
+Son emplacement privilégié sur la rivière, associé à la capacité d'imposer et de maintenir ses propres taxes, a rendu la ville très riche. Les marchands de Kemperbad sont réputés pour leur vanité, revêtus de tenues si criardes qu'elles feraient rougir de honte un paon, et assez coûteuses pour que les gens aux moyens plus modestes ressemblent à des mendiants. Sans surprise, la noblesse voisine envie la richesse accumulée de Kemperbad, et certains envoient des agents pour déstabiliser la ville.
 
 ### **Schädelheim**
 

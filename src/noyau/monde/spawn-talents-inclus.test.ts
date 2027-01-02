@@ -5,12 +5,13 @@
 import { describe, expect, it } from 'vitest';
 import { expectedDamage } from './aiSpellValue';
 import { firedWeapon } from '../combat/arme';
-import { creatureToCombatant, spawnEnemy, statblockDeLaCreature, statblockToCombatant, type SpawnExtras } from './spawn';
+import { creatureToCombatant, spawnEnemy, statblockDeLaCreature, statblockToCombatant } from './spawn';
+import { type SpawnExtras } from './variantesDuProfil';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import { creatureAttacks } from '../../engine/creatureAttacks';
-import { freeAttackWeapon, resolveMeleePassive } from '../../engine/combat';
+import { freeAttackWeapon } from '../../engine/combat';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
@@ -19,6 +20,8 @@ import { drFixe, verdictFixe } from '../../engine/tests.testkit';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import { tableTotale } from '../../lib/tableTotale';
 import { sourceDeLaGraine } from '../rollSeam';
+import { poserLInventaire } from '../../engine/items/pose';
+import { resolveMeleePassive } from '../../engine/attaqueSansOpposition';
 
 const COGNEUR = 'cogneur-de-test';
 const TIREUR = 'tireur-de-test';
@@ -64,7 +67,7 @@ describe.each([['la créature', engage], ['le bloc de scène', copie]] as const)
     ['Long Drong, épée (MDG 93) : 5 + 4 + 1', 56, [cogneur(1), tireur(1)], lame(10), 10],
     ['Long Drong, pistolet (MDG 93) : l’Indice oublie le bonus', 56, [cogneur(1), tireur(1)], tir(8, 'pistolet-de-test'), 9],
     ['Wolfgard Hohmann : 4 + 4, l’Indice oublie le bonus', 42, [cogneur(1)], lame(8), 9],
-    ['le cultiste de la Lune, arc long (ZI 33 l.53) : 4 + 4 + 2', 40, [tireur(2)], tir(10, 'arc-de-test'), 10],
+    ['le cultiste de la Lune, arc long (ZI 33 l.51) : 4 + 4 + 2', 40, [tireur(2)], tir(10, 'arc-de-test'), 10],
     ['un Indice qui ne compte qu’une part du bonus', 40, [cogneur(3)], lame(9), 11],
     ['un Indice sous Bonus de Force et arme', 40, [cogneur(1)], lame(6), 7],
     ['une arme sans Dégâts au catalogue', 40, [cogneur(2)], lame(9, 'relique-de-test'), 9],
@@ -111,14 +114,14 @@ it('l’arme de la dotation que le Trait décrit compte de même', () => {
 it('la flèche d’un tireur allié garde la part comprise', () => {
   const c = engage(profil(40, [tireur(2)], tir(10, 'arc-de-test')));
   c.camp = 'groupe';
-  c.items = [...(c.items ?? []), { ...itemFromTrappingById('fleche', idsDeTest, undefined, undefined, cat)!, qty: 12 }];
+  poserLInventaire(c, [...(c.items ?? []), { ...itemFromTrappingById('fleche', idsDeTest, undefined, undefined, cat)!, qty: 12 }]);
   const tiree = firedWeapon((id) => entreeDe('trappings', id, cat), null, c, cible, c.weapons[0].uid, undefined, undefined, undefined, cat);
   expect([tiree.qualities.map((q) => q.id), coup(c, tiree)]).toEqual([['empaleuse'], 10]);
 });
 
 it('un héros à l’épée ajoute tout son bonus', () => {
   const h = combattantDeTest({ id: 'h', camp: 'groupe', characteristics: { force: 40 }, talents: [{ talentId: COGNEUR, times: 2 }] });
-  h.items = [itemFromTrappingById('epee-de-test', idsDeTest, undefined, undefined, cat)!];
+  poserLInventaire(h, [itemFromTrappingById('epee-de-test', idsDeTest, undefined, undefined, cat)!]);
   recomputeLoadout(h, cat);
   expect(coup(h)).toBe(10);
 });

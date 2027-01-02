@@ -4,11 +4,13 @@ import { chooseEnemyAction } from './ai';
 import type { EnemyTurnInput } from './ai/contrat';
 import type { Combatant } from '../../engine/types';
 import { chebyshev } from '../../engine/grid';
-import { emptyScene, heightAt, type Scene } from './scene';
+import { heightAt, type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { aiApproachPlan } from '../combat/deplacement';
 import { tileKey, type Pt } from './path';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * IA de mêlée z-aware (relief unifié) : un ennemi au SOL (h = 0 m) ne « frappe » PAS un héros perché
@@ -20,12 +22,12 @@ const scene = () =>
   ({ id: 's', label: '', dimensions: { w: 30, h: 21 }, layers: [{ z: 0, tiles: Array(630).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never);
 
 const C = (camp: 'groupe' | 'ennemis', id: string, pos: { x: number; y: number; z?: number; h?: number }): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, camp, pos, movement: 4,
+  combattantDeTest({
+    id, label: id, camp, pos, movement: 4,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
+    weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
     conditions: [], skills: [], talents: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), engagedWith: [], psychState: [],
-  })) as unknown as Combatant;
+  });
 
 function actionFor(heroH?: number) {
   const enemy = C('ennemis', 'e', { x: 2, y: 10 }); // sol (h = 0)
@@ -100,11 +102,11 @@ function cibleChoisie(plat: boolean) {
   const sur = plat ? {} : { h: 4 };
   const enemy = C('ennemis', 'e', { x: 1, y: 2 });
   const haut = C('groupe', 'haut', { x: 6, y: 2, ...sur });
-  haut.wounds.current = 1;
+  poserLesBlessures(haut, { ...haut.wounds, current: 1 });
   const bas = C('groupe', 'bas', { x: 1, y: 4 });
   const input: EnemyTurnInput = { enemy, heroes: [haut, bas], scene: estrade(plat), env: { blocked: new Set(['6,2', '1,4']) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
   const action = chooseEnemyAction(input);
-  return { input, haut, action, ...aiApproachPlan(input, action, BUDGETS_M4, () => BUDGETS_M4.charge) };
+  return { input, haut, action, ...aiApproachPlan(input, action, BUDGETS_M4, () => BUDGETS_M4.charge, () => 0) };
 }
 
 describe('chooseEnemyAction — une case candidate se juge à SA hauteur (#2139)', () => {
@@ -132,7 +134,7 @@ function chargeVersEstrade(plat: boolean) {
   const enemy = C('ennemis', 'e', { x: 0, y: 0 });
   const haut = C('groupe', 'haut', { x: 6, y: 2, ...(plat ? {} : { h: 4 }) });
   const input: EnemyTurnInput = { enemy, heroes: [haut], scene: estrade(plat), env: { blocked: new Set(['6,2']) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
-  return { input, haut, ...aiApproachPlan(input, chooseEnemyAction(input), BUDGETS_M4, () => BUDGETS_M4.charge) };
+  return { input, haut, ...aiApproachPlan(input, chooseEnemyAction(input), BUDGETS_M4, () => BUDGETS_M4.charge, () => 0) };
 }
 
 describe('aiApproachPlan — l’arrivée d’une Charge se mesure à la hauteur de SA case (#2139)', () => {

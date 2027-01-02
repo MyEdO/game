@@ -9,7 +9,7 @@ import {
   type ToneMapping,
   type WebGLRenderer,
 } from 'three';
-import type { PorteDuBati, Pt, RoleDAnimation } from '../../../src/noyau/index';
+import type { Combatant, PorteDuBati, Pt, RoleDAnimation } from '../../../src/noyau/index';
 import type { VueDeLOeil } from '../oeil';
 import type { AdresseDeVille } from '../adresses';
 import type { Panorama } from '../panorama';
@@ -32,6 +32,9 @@ export interface ModeleServi {
   selon?: unknown;
   clips?: Readonly<Partial<Record<RoleDAnimation, string>>>;
 }
+export interface BaseServie extends ModeleServi {
+  porteur: { taille: NonNullable<Combatant['size']>; echelleDArt: number };
+}
 
 /** Ce que la page sert à côté d'elle : les textures sous `textures`, leurs fichiers et la couleur moyenne des `compressees`, les kits d'arête sous `modeles`,
  *  par famille et les décors rigides par type de décor. */
@@ -43,12 +46,17 @@ export interface Servis {
   kits: ReadonlyMap<string, ModeleServi>;
   decors: ReadonlyMap<string, ModeleServi>;
   vehicules: ReadonlyMap<string, ModeleServi>;
+  corps: ReadonlyMap<string, BaseServie>;
 }
 
 /** Les réglages de l'image : sa courbe (`COURBES`), sa finesse (pixels de l'écran par pixel CSS), et la lumière
  *  neutre de contrôle (une ambiante blanche qui rend chaque albédo tel quel, sans soleil, ciel, brume ni ombre) ;
  *  `depart`, la case ou l'arrivée d'où la ville se dessine, et `actionnerLaPorte`, ce que joue le visiteur debout en `pied` sur une porte : le refus à lui dire, `null` jouée. */
-export interface Reglages { courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee']; apercu?: boolean; /** Un appareil à court de mémoire graphique : téléphone, tablette. */ leger?: boolean; /** L'heure et le temps qu'il fait, à défaut ceux de la partie. */ climat?: () => InstantDuCiel; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null }
+export interface Reglages {
+  /** Inspection d'un clip dans la planche du bestiaire. La phase est une fraction de sa durée. */
+  instantDuBestiaire?: { role: string; phase: number };
+  courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; depart: VueDeLOeil['case'] | AdresseDeVille['arrivee'] | (PlaceDuVisiteur & Pick<VueDeLOeil, 'oeilM' | 'champDeg'>); apercu?: boolean; /** Un appareil à court de mémoire graphique : téléphone, tablette. */ leger?: boolean; /** L'heure et le temps qu'il fait, à défaut ceux de la partie. */ climat?: () => InstantDuCiel; actionnerLaPorte?: (porte: PorteDuBati, pied: Pt) => string | null;
+}
 
 /** Une place dans la ville, en mètres du relevé, et la hauteur de son sol au-dessus de la rue. */
 export type PlaceDuVisiteur = AdresseDeVille['arrivee'] & { hautM: number };
@@ -56,6 +64,7 @@ export type PlaceDuVisiteur = AdresseDeVille['arrivee'] & { hautM: number };
 /** L'immersion montée : son rendu, sa scène et son œil three, le dessin d'une image, l'œil posé à une vue (sa place,
  *  son regard, son champ et sa hauteur au-dessus du sol, gardée à la marche), et son démontage. */
 export interface ImmersionMontee {
+  cadrerLeBestiaire?(profil: string, vues: VueDeLOeil[], aspect: number, comparer?: string): VueDeLOeil[];
   readonly adresses: readonly AdresseDeVille[];
   rendu: WebGLRenderer;
   scene: Scene;
@@ -93,7 +102,6 @@ export interface Ville {
   base: string;
   habitants?: Habitant[];
   adresses: readonly AdresseDeVille[];
-  signal: AbortSignal;
   auPoste?: PresenceAuPoste;
   /** Le visiteur aborde cet habitant, à l'adresse où il se tient, ou l'adresse que nul ne tient. */
   aborder: (habitant: Habitant | undefined, adresse: AdresseDeVille | undefined) => void;

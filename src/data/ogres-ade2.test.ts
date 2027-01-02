@@ -3,9 +3,11 @@
  * La table « Armes à distance des ogres » du .md étant mutilée par l'extraction, les valeurs ont été
  * reconstituées depuis le PDF (p.29) — ce test fige les stats imprimées.
  */
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { entreeDe } from './schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { findTrappingById, findCreatureById } from './index';
+import { findTrappingById } from './index';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 
 const q = (id: string) => findTrappingById(id)!;
@@ -33,7 +35,7 @@ describe('#61 — armes de corps à corps des ogres (ADE II 12 l.10-18)', () => 
   });
 });
 
-describe('#61 — armes à distance des ogres (ADE II 12 l.22-33, reconstituées du PDF)', () => {
+describe('#61 — armes à distance des ogres (ADE II 12 l.24-35, reconstituées du PDF)', () => {
   it('Lance-harpon : 8 CO, Enc 5, Exotique, Portée 20, +10, Entraves (→ Immobilisante) + Recharge 2', () => {
     const e = q('lance-harpon');
     expect(e.subType?.id).toBe('entraves');
@@ -68,7 +70,7 @@ describe('#61 — armes à distance des ogres (ADE II 12 l.22-33, reconstituées
   });
 });
 
-describe('#61 — munitions & armure des ogres (ADE II 12 l.37-54)', () => {
+describe('#61 — munitions & armure des ogres (ADE II 12 l.39-56)', () => {
   it('Harpon (6) : Empaleuse, portée comme l\'arme (pas d\'ammoRangeMod)', () => {
     const e = q('harpon');
     expect(e.packSize).toBe(6);
@@ -104,12 +106,12 @@ describe('#61 — munitions & armure des ogres (ADE II 12 l.37-54)', () => {
 
 describe('#61 — les 4 PNJ ogres nommés (ADE II 05 l.177/191 / ADE II 10 l.5/13)', () => {
   it('Isrogdal : « Combat déloyal 2 » (ADE II 08 l.126) porté par TalentRef.times', () => {
-    const tal = findCreatureById('isrogdal-lempresse')!.talents!.find((t) => t.id === 'combat-deloyal') as { id: string; times?: number };
+    const tal = entreeDe('creatures', 'isrogdal-lempresse', catalogueDuProcessus())!.talents!.find((t) => t.id === 'combat-deloyal') as { id: string; times?: number };
     expect(tal.times).toBe(2);
   });
   it('les Possessions imprimées sont encodées et résolvent (Isrogdal ADE II 08 l.128, Ugrik l.144, Nazzaalta ADE II 10 l.35, Artur l.53)', () => {
     for (const cid of ['isrogdal-lempresse', 'ugrik-legaree', 'nazzaalta-affabule', 'artur-piedmarteau']) {
-      const c = findCreatureById(cid)!;
+      const c = entreeDe('creatures', cid, catalogueDuProcessus())!;
       expect(c.trappings!.length, cid).toBeGreaterThan(0);
       for (const tr of c.trappings!) {
         if ('id' in tr) expect(itemFromTrappingById(tr.id as string, idsDeTest), `${cid} → ${(tr as { id: string }).id}`).toBeTruthy();
@@ -117,13 +119,13 @@ describe('#61 — les 4 PNJ ogres nommés (ADE II 05 l.177/191 / ADE II 10 l.5/1
     }
   });
   it('Isrogdal porte la pansière ogre et son arme simple (massue) (réfs par id, plus des [] vides)', () => {
-    const ids = findCreatureById('isrogdal-lempresse')!.trappings!.filter((t) => 'id' in t).map((t) => (t as { id: string }).id);
+    const ids = entreeDe('creatures', 'isrogdal-lempresse', catalogueDuProcessus())!.trappings!.filter((t) => 'id' in t).map((t) => (t as { id: string }).id);
     expect(ids).toContain('pansiere-ogre');
     expect(ids).toContain('massue');
     expect(ids).toContain('coup-de-poing');
   });
   it('Golgfag / Hrothyogg : PAS de statbloc en VF (prose seule, ADE II 05 l.160/172) → absents du bestiaire (règle 1)', () => {
-    expect(findCreatureById('golgfag-mangehomme')).toBeUndefined();
-    expect(findCreatureById('capitaine-hrothyogg')).toBeUndefined();
+    expect(entreeDe('creatures', 'golgfag-mangehomme', catalogueDuProcessus())).toBeUndefined();
+    expect(entreeDe('creatures', 'capitaine-hrothyogg', catalogueDuProcessus())).toBeUndefined();
   });
 });

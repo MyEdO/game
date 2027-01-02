@@ -7,20 +7,18 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
+import { giveTrappingSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { catalogueDeTest, REGLES_DE_GUERISON } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { testScene } from '../scenes/test-fixture';
-import { emptyScene } from './monde/scene';
+import { testScene } from '../scenes/scene.testkit';
 import { applyEffects } from './effets/effets';
-import { parseProject } from './worldMap';
+import { parseProject } from './documentDeProjet';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { etatInitialDuJeu } from './etat';
 import { emitCombatEvent } from './combatEvents';
 import { applyZoneCrossings } from './combatPlacement';
 import { loadoutCreate, loadoutSetSlot } from '../engine/items/lots';
@@ -29,11 +27,13 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cataloguesDApparenceDObjetDeTest } from '../engine/items-apparences-sous-catalogue.testkit';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { donneeDe } from '../engine/journal.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 
@@ -53,13 +53,13 @@ const narratif: NarratifBlock = {
 };
 
 function hero(): Combatant {
-  return (blessuresSurLeProfil({
+  return combattantDeTest({
     id: 'a', label: 'A', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: [], skills: [], talents: [], movement: 4,
-  })) as unknown as Combatant;
+  });
 }
 
 /** Scène minimale (heroStart) pour un chargement de campagne par le CHEMIN RÉEL (`chargerLeProjet`). */

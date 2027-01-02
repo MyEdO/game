@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -6,7 +7,7 @@ import { applyMiscast } from './combat/contrecoupDuSort';
 import { seedBattleRng, battleRng } from './battleRng';
 import { rollDice } from '../engine/dice';
 import { createHero } from '../engine/character';
-import { liveTableDecl, tableStepDef } from './cascade';
+import { liveTableDecl, tableStepDef } from './tableDEtape';
 import { stepInteraction } from './interactionDEtape';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { canFixDie } from './netOwnership';
@@ -14,9 +15,9 @@ import {
   miscastDie, miscastTableId, miscastRowAt, miscastTableRows, miscastTables, type MiscastSeverity,
 } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
-import { hasBookMarker } from '../data/bookMarker';
+import { stripBookMarker } from '../data/schemas/catalogue/bookMarker';
 import { hasCondition, projeterLesEtats } from '../engine/conditions';
-import { bonus, effectiveChar } from '../engine/characteristics';
+import { bonus, effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { corruptionThresholdExceeded } from '../engine/corruption';
 import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
@@ -59,7 +60,7 @@ function joueEnRetenant(max = 30): { des: number[]; lignes: string[] } {
 
 function mageSolo(seed = 3): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed });
-  h.wounds = blessuresDeBase(200, 200, h);
+  poserLesBlessures(h, blessuresDeBase(200, 200, h));
   banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] });
   return banc.getState().party[0];
 }
@@ -96,7 +97,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
       expect(def.die).toEqual({ n: 1, sides: 100 });
       expect(def.label).toBe(label);
       // Surface JOUEUR : aucun libellé ne porte de référence de livre (`src/book-ref-guard.test.ts`).
-      expect(hasBookMarker(def.label), `provenance dans « ${def.label} »`).toBe(false);
+      expect(stripBookMarker(def.label, catalogueDuProcessus()), `provenance dans « ${def.label} »`).toBe(def.label);
       const row = def.rows[0];
       expect(def.lines(row.min)[0]).toBe(miscastRowAt(id, row.min, cat).label);
     }

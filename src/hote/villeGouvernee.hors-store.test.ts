@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
-import type { EtatDeVille } from '../noyau/etat';
+import type { EtatDeVille } from '../noyau/etatDesCompagnies';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import { A, B, jouerLesOps } from '../noyau/tourDeCampagne.testkit';
 import { deJours, enSaison, fermer, garnison, groupeDe, guet, milice, partie, sousLesFactionsDeTest, veille } from '../bancDeLaGarde.testkit';

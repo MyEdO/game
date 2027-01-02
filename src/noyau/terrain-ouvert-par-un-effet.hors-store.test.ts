@@ -5,17 +5,18 @@
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { etatDeTourNeuf } from './combat/tour';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { moveEnv } from './monde/combatGeometry';
 import { cheminsDuGroupe } from './monde/exploreNav';
 import { reachable } from './monde/path';
 import { placeCombatant } from './monde/spawn';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { offTerrainMoveCap, offTerrainTestDRLines, requiredTerrains } from '../engine/ops/passifs';
 import { removeActiveEffects } from '../engine/conditions';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { ActiveEffect, Combatant } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDuProcessus();
 /** Trois cases d'eau, de x = 4 à x = 6, sur toute la hauteur. */

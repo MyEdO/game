@@ -1,8 +1,9 @@
+import { findEffectTableById } from './schemas/catalogue/effectTables';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
-import { effectTables, findEffectTableById } from './index';
+import { effectTables } from './index';
 import { estObjet } from '../lib/objet.mjs';
 import { TOUTES_LES_OPS } from './schemas/grammaire/toutesLesOps.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -37,20 +38,20 @@ describe('tables.json — tables d’effets référençables', () => {
       if (t.kind === 'tiree') expect([...[2, 4, 6, 8, 10, 12, 100].map((sides) => ({ n: 1, sides })), { n: 2, sides: 10 }]).toContainEqual(t.die);
       expect(t.entries.length).toBeGreaterThan(0);
       expect(t.source?.book, `${t.id} sans source`).toBeTruthy();
-      for (const r of findEffectTableById(t.id).entries) expect(r.min).toBeLessThanOrEqual(r.max);
+      for (const r of findEffectTableById(t.id, catalogueDuProcessus()).entries) expect(r.min).toBeLessThanOrEqual(r.max);
     }
   });
 
   it('les 4 colonnes du Tableau des aspects démoniaques (EDOC 103) existent, une rangée par face de leur dé', () => {
     for (const dom of ['nurgle', 'slaanesh', 'tzeentch', 'indivisible']) {
-      const t = findEffectTableById(`allure-demoniaque-${dom}`);
+      const t = findEffectTableById(`allure-demoniaque-${dom}`, catalogueDuProcessus());
       expect(t.die).toEqual({ n: 1, sides: 10 });
       expect(t.entries).toHaveLength(10);
     }
   });
 
   it('findEffectTableById fail-fast sur un id inconnu', () => {
-    expect(() => findEffectTableById('inexistante')).toThrow(/introuvable/i);
+    expect(() => findEffectTableById('inexistante', catalogueDuProcessus())).toThrow(/introuvable/i);
   });
 });
 

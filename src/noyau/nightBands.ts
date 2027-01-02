@@ -27,18 +27,11 @@ import { denouerLaRangee, type CascadeApplier } from './cascade';
 import { estMembreHorsGroupe, porteurParId } from './monde/combatants';
 import { attendSonDestin } from './combat/hitModifiers';
 import { touchActors } from './combatOrParty';
-import {
-  bandStep,
-  bandRowOfStep,
-  bandCommonMeta,
-  makeBandFactory,
-  monoStep,
-  refusePorte,
-  stepPrecision,
-  surfaceOf,
-  surfaceRow,
-  type BandSpec,
-} from './rollSeam';
+import { bandStep, bandRowOfStep, bandCommonMeta, makeBandFactory, type BandSpec } from './bandes';
+import { monoStep } from './rollSeam';
+import { refusePorte } from './jetMonte';
+import { stepPrecision } from './libellesDeJet';
+import { surfaceOf, surfaceRow } from './surfaceDesJets';
 import { type BuiltCascadeStep } from './stepBrand';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { drDExposition, exposureCoatMods, isWeatherWarded, malVetuSansMalus, type ExposureKind } from '../engine/exposure';
@@ -245,18 +238,18 @@ export const campeursVivants = (get: Get, ids: readonly string[]): Combatant[] =
  */
 export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[] {
   const m = band.meta ?? {};
-  const wave = Number(m.wave ?? 0) + 1;
-  const vagues = Number(m.waves ?? 1);
+  const wave = (m.wave ?? 0) + 1;
+  const vagues = m.waves ?? 1;
   if (wave >= vagues || !band.stake) return [];
   const heros = campeursVivants(get, (band.participants ?? []).map((r) => r.id));
   const { bande, applique } = exposureWaveBand(heros, {
-    route: band.kind as (typeof EXPOSURE_BAND_KINDS)[number], id: String(m.id), volet: m.kind as ExposureKind,
-    difficulte: m.difficulte as Difficulty, vagues, stake: band.stake,
-    etape: Array.isArray(m.abrites) ? { abrites: m.abrites as string[] } : null,
+    route: band.kind as (typeof EXPOSURE_BAND_KINDS)[number], id: garanti(m.id, band.id, 'bande d’Exposition'), volet: garanti(m.kind === 'froid' || m.kind === 'chaleur' ? m.kind : undefined, band.id, 'volet de l’Exposition'),
+    difficulte: garanti(m.difficulte, band.id, 'Difficulté de l’Exposition'), vagues, stake: band.stake,
+    etape: m.abrites ? { abrites: m.abrites } : null,
     ...(m.ciel ? { ciel: m.ciel } : {}),
-    ...(typeof m.temperature === 'string' ? { temperature: m.temperature } : {}),
+    ...(m.temperature === undefined ? {} : { temperature: m.temperature }),
     ...(m.differeLaSuite ? { differeLaSuite: true } : {}),
-    ...(typeof m.auRepos === 'boolean' ? { auRepos: m.auRepos } : {}),
+    ...(m.auRepos === undefined ? {} : { auRepos: m.auRepos }),
   }, get().catalogue);
   for (const l of applique) get().ecrireAuJournal(l);
   const id = `${String(band.id).split('#w')[0]}#w${wave}`;
@@ -275,7 +268,7 @@ export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[
  * dispense et la Difficulté ; la pénalité sans manteau du froid ne cède qu'à l'équipement qui chiffre déjà la pièce
  * manquante en crans. Un héros sous protection magique ne jette pas : sa ligne de journal sort dans `applique`. La bande
  * est re-mintée avec son `meta` de vague (#1262).
- * LDB 18 l.324-332 ; LDB 65 l.44 ; MDG 63 l.26 ; EDOC 052 l.43
+ * LDB 18 l.324-332 ; LDB 65 l.44 ; MDG 63 l.26 ; EDOC 052 l.41
  */
 export function exposureWaveBand(
   heros: readonly Combatant[],

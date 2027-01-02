@@ -40,8 +40,8 @@ function calendrier(version: 'A' | 'B') {
       { id: 'pluie', type: 'calendarMonths', label: `Pluie ${version}`, jours: varianteA ? 3 : 4, source },
     ],
     'calendarIntercalary.json': [
-      { id: 'an-neuf', type: 'calendarIntercalary', label: `An neuf ${version}`, afterMonth: -1, source },
-      { id: 'fete', type: 'calendarIntercalary', label: `Fête ${version}`, afterMonth: 0, source },
+      { id: 'an-neuf', type: 'calendarIntercalary', label: `An neuf ${version}`, source },
+      { id: 'fete', type: 'calendarIntercalary', label: `Fête ${version}`, afterMonth: 'gel', source },
     ],
     'calendarWeekdays.json': (varianteA ? ['atelier', 'foire', 'marche'] : ['atelier', 'foire', 'marche', 'repos'])
       .map((id) => ({ id, type: 'calendarWeekdays' as const, label: `${id} ${version}`, source })),
@@ -74,7 +74,7 @@ describe('calendrier impérial sous catalogue', () => {
     for (const cat of [catA, catB, catA]) {
       const retour = (d: ImperialDate): number => fromDate(d.intercalaire
         ? { annee: d.annee, heure: d.heure, minute: d.minute, intercalaire: d.intercalaire.id }
-        : { annee: d.annee, heure: d.heure, minute: d.minute, mois: d.mois.index, jour: d.jour }, cat);
+        : { annee: d.annee, heure: d.heure, minute: d.minute, mois: d.mois.id, jour: d.jour }, cat);
       for (const min of [-2 * jour, -1, 0, jour, 3 * jour, 4 * jour, 8 * jour + 90, campaignStart(cat)]) {
         expect(retour(toDate(min, cat))).toBe(min);
       }
@@ -89,7 +89,7 @@ describe('calendrier impérial sous catalogue', () => {
     expect(toDate(2 * jour, catA).semaine).toEqual({ id: 'foire', nom: 'foire A' });
     expect(toDate(3 * jour, catA)).toMatchObject({ intercalaire: { id: 'fete', nom: 'Fête A' }, semaine: null });
     expect(toDate(4 * jour, catA)).toMatchObject({
-      mois: { id: 'pluie', nom: 'Pluie A', index: 1 }, jour: 1, semaine: { id: 'marche', nom: 'marche A' },
+      mois: { id: 'pluie', nom: 'Pluie A' }, jour: 1, semaine: { id: 'marche', nom: 'marche A' },
     });
     expect(toDate(4 * jour, catB)).toMatchObject({ intercalaire: { id: 'fete', nom: 'Fête B' }, semaine: null });
   });
@@ -110,7 +110,7 @@ describe('calendrier impérial sous catalogue', () => {
   });
 
   it('programme une date absolue dans l’année courante du catalogue', () => {
-    const spec = { atDate: { jour: { mois: 1, jour: 2 }, heure: 12, minute: 15 } };
+    const spec = { atDate: { jour: { mois: 'pluie', jour: 2 }, heure: 12, minute: 15 } };
     expect(scheduleAt(8 * jour, spec, catA)).toBe(12 * jour + 12 * 60 + 15);
     expect(scheduleAt(8 * jour, spec, catB)).toBe(6 * jour + 12 * 60 + 15);
   });

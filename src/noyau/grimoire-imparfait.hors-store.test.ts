@@ -14,9 +14,10 @@ import type { Combatant } from '../engine/types';
 import { DOMAINE_A, SORT_A, SORT_A_BIS, catalogueDesVents } from '../engine/ventsDeTest.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
-import { emptyScene } from './monde/scene';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLInventaire } from '../engine/items/pose';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const rangee = (id: string, min: number, max: number, ...ops: object[]) => ({ id: `fixture-${id}`, min, max, label: id, source: SOURCE, ...(ops.length ? { ops } : {}) });
@@ -99,7 +100,7 @@ describe('quand le livre se tire (VDM 76 l.36)', () => {
   });
   it('un Sort lu sur un parchemin non plus, le grimoire au sac', () => {
     combat();
-    acteur().items!.push({ ...itemFromTrappingById(PARCHEMIN.id, idsDeTest, undefined, undefined, g().catalogue)!, uid: 'parchemin', spec: SORT_A.id });
+    poserLInventaire(acteur(), [...acteur().items!, { ...itemFromTrappingById(PARCHEMIN.id, idsDeTest, undefined, undefined, g().catalogue)!, uid: 'parchemin', spec: SORT_A.id }]);
     expect(lancer({ support: 'parchemin' })).toEqual([]);
     expect(JSON.stringify(g().battle!.log), 'prémisse : sa Maladresse vaut une Imparfaite, que le parchemin absorbe').toContain('imparfaiteAbsorbee');
   });
@@ -142,7 +143,7 @@ describe('ce que la table du grimoire fait (VDM 76 l.40-44)', () => {
   });
   it.each([93, 100])('au dé %i, le seul livre perdu n’offre plus le Sort aussitôt', (auLivre) => {
     combat();
-    acteur().items = acteur().items!.filter((i) => i.uid === LIVRE);
+    poserLInventaire(acteur(), acteur().items!.filter((i) => i.uid === LIVRE));
     expect(lisible()).toBe(true);
     lancer({ auLivre });
     expect(lisible()).toBe(false);

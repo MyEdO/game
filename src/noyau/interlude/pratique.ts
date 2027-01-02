@@ -18,8 +18,8 @@ import { specialisationChoisie } from '../verdictsDInterlude/specialisations';
 import { attendusEnCommun } from '../verdictsDInterlude/ouverture';
 import { activiteALaPeriode, periodeDuFlow } from '../verdictsDInterlude/periode';
 import type { CompositionDActivite } from '../verdictsDInterlude/composition';
-import { composantsACommander, activityById, learnOptionOf } from '../../engine/activities';
-import type { ActivityDef, EntrainementOption, LearnOption } from '../../engine/activities';
+import { composantsACommander, activityById} from '../../engine/activities';
+import type { ActivityDef } from '../../engine/equipageDEtape';
 import { depenseAPart, gagneDesRevenus, prendLesRevenus, seJoueParSonFlow } from '../../engine/effetsDActivite';
 import type { PrixSansTirage } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { runFlow } from '../effets/effets';
@@ -45,7 +45,16 @@ import type { Get, Set } from '../flowTypes';
 import { nomDe } from '../../engine/nom';
 import { conclureLaPrise } from '../interactionsDExploration';
 import { entreeDeDonnee } from '../../engine/journal';
-import { verserLesComposants, commencerLaPose, engagerLOuvrage, ouvrirLaSeance, construireLInvention, commencerLeBrassage, commencerLOuvrageFixe } from './ouvrages';
+import {
+  verserLesComposants,
+  commencerLaPose,
+  engagerLOuvrage,
+  ouvrirLaSeance,
+  construireLInvention,
+  commencerLeBrassage,
+  commencerLOuvrageFixe,
+} from './ouvrages';
+import { learnOptionOf, type EntrainementOption, type LearnOption } from '../../engine/apprentissage';
 
 /** Ce qu'accomplirait `heros` à pratiquer l'Activité composée `c` : elle, et l'Augmentation qu'elle lui donne. LDB 40 l.25-31 */
 export function faitsDeLaPratique(heros: Combatant, c: CompositionDActivite, cat: Catalogue): FaitAccompli[] {

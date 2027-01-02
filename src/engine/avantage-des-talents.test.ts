@@ -9,14 +9,15 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { acquerirTalent, refusDeLaPrise } from './acquisitionTalents';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { sourcesDAvantage, type SujetDAvantage } from './conditions';
+import { sourcesDAvantage, type SujetDAvantage } from './porteeDUnTest';
 import { drDuPorteur } from './apportsDeLaFiche';
 import { caracDeProfil } from './characteristics';
 import {
   effectiveTalents,
   ligneTestsEnVigueur,
 } from './talentsPossedes';
-import { avecSource, cibleDuTest, jeterLeDe, probabiliteDeReussite } from './tests';
+import { avecSource, cibleDuTest, jeterLeDe } from './tests';
+import { probabiliteDeReussite } from './probabilitesDeTest';
 import { sommeDesModificateursDR, type Combatant, type LigneDeSource } from './types';
 import { talentTestSLBonus } from './drDuPorteur.testkit';
 

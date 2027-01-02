@@ -10,9 +10,9 @@ import {
   toitureEffective,
   buildingsMeta,
   corpsActif,
-  FACADE_APPEARANCE_IDS,
   POSITION_D_ORNEMENT,
   SORTES_D_ORNEMENT,
+  FACADE_DEFS,
 } from '../../noyau/index';
 import type { GesteDEdition, Scene, SessionDEdition } from '../../noyau/index';
 import { t } from '../../i18n';
@@ -171,8 +171,7 @@ function inspecteurDeFacade(scene: Scene, corps: NonNullable<ReturnType<typeof c
   });
   return [
     choix('facade/apparence', t('ecran.editeur.facade.apparence'), [
-      ...FACADE_APPEARANCE_IDS.map((a) => boutonDEdition(`facade/apparence/${a}`, a, sur({ apparence: a }), facade.appearance === a)),
-      ...apparencesCrenelables(cat).map((a) => boutonDEdition(`facade/apparence/${a.id}`, a.label, sur({ apparence: a.id }), facade.appearance === a.id)),
+      ...[...FACADE_DEFS, ...apparencesCrenelables(cat)].map((a) => boutonDEdition(`facade/apparence/${a.id}`, a.label, sur({ apparence: a.id }), facade.appearance === a.id)),
     ], 'liste'),
     choix('facade/couche', t('ecran.editeur.entite.couche'), corps.storeys.map((e) => e.z).sort((a, b) => a - b).map((z) => boutonDEdition(`facade/couche/${z}`, t('ecran.editeur.couche', { z }), sur({ z }), facade.z === z))),
     ...ornements,

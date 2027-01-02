@@ -1,5 +1,5 @@
 /** Ce que l'hôte attend du projet de l'Atelier, et ce que tient sa page montée. */
-import type { OngletDeFiche } from '../../kit/ficheDeScene';
+import type { OngletDeFiche } from '../../../src/hote/ficheEnScene';
 import type { VueDuPersonnage } from '../../kit/personnageDeScene';
 import { creationDAtelier, type CreationAMener } from '../creationDAtelier';
 import { brancherLesGestesDAtelier, type SaisieDAtelier } from '../gestesDAtelier';
@@ -18,7 +18,7 @@ import type {
   SorteDeCreation,
 } from '../vueDAtelier';
 import { dessinsSansPartie, installerLaPage } from '../page';
-import type { SourceVivante } from '../ecranDeCombat';
+import type { SourceVivante } from '../figurinesDuCombat';
 import type { PlateauDuProjet } from '../../../src/hote/plateauxDesProjets';
 
 type Scene = PlateauDuProjet['scene'];

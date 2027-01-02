@@ -13,19 +13,21 @@ import { purgeClockEffects } from './entretien/horloge';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { franchirLeTour, openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { applyOps } from '../engine/ops';
 import type { OpsCtx } from '../engine/ops/contexte';
-import { stacks, COND } from '../engine/conditions';
-import { testScene } from '../scenes/test-fixture';
+import { stacks } from '../engine/pionsDEtat';
+import { testScene } from '../scenes/scene.testkit';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
 import { testOuvert } from './testDeScene.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => {
@@ -260,7 +262,7 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
   function macher(over: Partial<Combatant> = {}): string {
     const h = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), ...over } as Combatant;
     const bonnet = itemFromTrappingById('bonnet-de-fou', idsDeTest)!;
-    h.items = [...(h.items ?? []), bonnet];
+    poserLInventaire(h, [...(h.items ?? []), bonnet]);
     banc.setState({ party: [h], gameTime: 8 * 60 });
     banc.getState().utiliserLObjet(bonnet.uid);
     tomberLesDes(banc.getState, poseLeMaximum);
@@ -282,6 +284,23 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
     expect(lu(id).diseases ?? []).toEqual([]);
     draineEtapes(banc.getState, 20, () => 100);
     expect((lu(id).diseases ?? []).map((d) => d.id)).toEqual(['infection-mineure']);
+  });
+
+  it('un homme qu’aucun siège ne tient perd ses PB d’office, puis la suite se joue : rien n’attend', () => {
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'IA', seed: 1 });
+    banc.setState({
+      gameTime: 8 * 60,
+      compagnies: [...banc.getState().compagnies, { id: 'c-ia', label: 'Rivale', reserve: [{ heros: h, lieu: { lieu: 'campement' } }], position: null, pilotage: { profil: 'explorateurs', dernierTour: 0 } }],
+    } as never);
+    const pose: Flow = { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'wounds', amount: { dice: { n: 1, sides: 10 } }, ignoreTB: true, ignoreAP: true }] } }, EXTENUE] };
+    poserLaFin(h, pose, { defaultUntilTime: 8 * 60 + 10 });
+    const pb = h.wounds.current;
+    banc.setState({ gameTime: 8 * 60 + 21 });
+    purgeClockEffects(banc.getState, banc.setState);
+    const apres = banc.getState().compagnies.find((c) => c.id === 'c-ia')!.reserve[0].heros;
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(apres.wounds.current).toBeLessThan(pb);
+    expect(stacks(apres, COND.extenue)).toBe(1);
   });
 
   it('un peau-verte perd ses PB sans tester', () => {

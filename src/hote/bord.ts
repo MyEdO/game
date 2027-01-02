@@ -14,6 +14,7 @@ import {
 } from '../noyau/index';
 import { bouton, ligne, partsDeBourse, puce, type Apercu, type Element, type Entite, type Formulaire, type Saisie } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
+import { enTexte } from '../lib/enTexte';
 
 const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id: 'bord/' + id, nom, elements, ton: 'neutre' });
 /** Le Moral d'un équipage se compte sur cent. MDG 74 l.53-71 */
@@ -79,7 +80,7 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
     const poste = posteDe(h);
     const elements: Element[] = semaine ? [
       ...h.activites.map((a) => ({
-        ...bouton('activite/' + (a.valeur ?? 'repos'), a.libelle,
+        ...bouton(`activite/${enTexte(a.valeur ?? 'repos')}`, a.libelle,
           { type: NOM_DE_VERBE.fenetreChoisir, args: ['activitesEnMer', 'activite', a.valeur, h.id] }, a.presse, humanizeRefus(a.refus, cat)),
         detail: a.desc ?? null, apercu: apercuDeLActivite(a), dessin: a.icone ?? b.repos.icon, exige: demande(a) ?? undefined,
       })),

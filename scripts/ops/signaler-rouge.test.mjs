@@ -11,7 +11,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { analyserTexte } from '../guards/lib/dialecte.mjs'
-import { evaluateurDuDepot, lectureDeModule } from '../guards/lib/racinesBalayees.mjs'
+import { evaluateurDuDepot } from '../guards/lib/racinesBalayees.mjs'
+import { lectureDeModule } from '../guards/lib/racines/expressions.mjs'
 import { DESCRIPTION_LABEL, decider, options, recit, signaler, survivanteDe } from './signaler-rouge.mjs'
 
 /** Un `spawn` de doublure : enregistre les appels, sert les sorties données dans l'ordre. */

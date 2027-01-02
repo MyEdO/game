@@ -8,7 +8,6 @@ import type { NavirePossede, Possession } from '../engine/possession';
 import { possessionNeuve } from '../engine/possessionGrants';
 import type { CampDeLaRencontre } from '../engine/relations';
 import type { Combatant } from '../engine/types';
-import { estTerrasse } from '../engine/conditions';
 import { postesDeLaCoque } from '../engine/vehicle';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -20,6 +19,7 @@ import { garderLaCoque, rendreLesPieces } from './monde/coqueDeCampagne';
 import type { Scene } from './monde/scene';
 import { ajouterLaPossession } from './possessionsFlow';
 import { inscritsDuBord } from './registresDuBord';
+import { estTerrasse } from '../engine/poseDesEtats';
 
 /** Les coques des camps `battus` que leur équipage ne tient plus ou qui ont amené leur pavillon, encore à flot. PUR. MDG 65 l.68 */
 const naviresPris = (combattants: readonly Combatant[], battus: readonly CampDeLaRencontre[], cat: Catalogue): Combatant[] =>

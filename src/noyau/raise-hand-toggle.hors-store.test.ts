@@ -9,15 +9,15 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { actionGate } from './actionRegistry';
-import { ROUTES, intentAllowedFor, withActingSeat } from './netOwnership';
-import { GUEST_INTENTS } from './intentionsDeSiege';
+import { routeDe, intentAllowedFor, withActingSeat } from './netOwnership';
+import { verbesDInvite } from './intentionsDeSiege';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { createHero } from '../engine/character';
 import { findActionById } from '../data/index';
 import { serializeMessage, parseMessage } from '../hote/coop/protocol';
 import type { Combatant } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
 
 function combat(mode: 'local' | 'hote' | 'invite' = 'hote') {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Gunnar', seed: 4 });
@@ -119,8 +119,8 @@ describe('pause — la demande porte SON siège (l’annulation gratuite vaut po
 describe('pause — routage réseau : les DEUX sens voyagent par le MÊME verbe', () => {
   it('`leverLaMain` est exposé à l’invité et routé nominativement, dans les deux sens (le siège marque le SIEN)', () => {
     combat();
-    expect(GUEST_INTENTS.has('leverLaMain'), 'jamais atteignable par un invité').toBe(true);
-    expect(ROUTES.has('leverLaMain'), 'sans route nominative, il retombe sur le repli universel').toBe(true);
+    expect(verbesDInvite().has('leverLaMain'), 'jamais atteignable par un invité').toBe(true);
+    expect(routeDe('leverLaMain'), 'sans route nominative, il retombe sur le repli universel').toBeDefined();
     for (const levee of [true, false]) {
       for (const seat of [0, 1, 2]) {
         expect(intentAllowedFor(banc.getState(), seat, 'leverLaMain', [levee]), `levée ${levee} refusée au siège ${seat}`).toBe(true);

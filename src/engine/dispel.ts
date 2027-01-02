@@ -4,7 +4,7 @@
  * Réfs : LDB 46 l.163 (le Test et sa condition d'aboutissement), LDB 46 l.165 (pluralité de
  * dissipateurs).
  *
- * Le CUMUL du DR → NI est porté par `extendedTestStep` (engine/tests, mutualisé), le bonus de coopération
+ * Le CUMUL du DR → NI est porté par `extendedTestStep` (engine/paliersDeTest, mutualisé), le bonus de coopération
  * par `assistedTest`. Ici : ÉNUMÉRER les sorts actifs (`sortsActifs`) et les RETIRER proprement à la dissipation (réversion des octrois via
  * `removeActiveEffects`) en rendant ce qui part, dont le noyau joue la fin (`flowAtExpiry`). Un Sort levé emporte ses
  * effets actifs (buffs/débuffs, traits octroyés, armes invoquées, ops `perRound`, contrecoups d'incantation, États PORTÉS
@@ -13,7 +13,8 @@
 import type { ActiveEffect, Combatant, ConditionInstance } from './types';
 import type { Applique } from './faits';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { finDEffet, isConditionLocked, isOutOfAction, removeActiveEffects, retirerLesPions } from './conditions';
+import { finDEffet, removeActiveEffects } from './conditions';
+import { isConditionLocked, isOutOfAction, retirerLesPions } from './poseDesEtats';
 import { aUneDuree, aUneDureeDHorloge, type PionLie } from './dureeDesEtats';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';

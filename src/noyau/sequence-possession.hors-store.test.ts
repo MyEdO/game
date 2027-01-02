@@ -1,7 +1,7 @@
 /**
  * #1262 V1 lot 5c — POSSESSION des BANDES, SÉQUENCES et étapes de combat (`combat/`). Même défaut
  * de fond que les lots précédents, sur les quatre derniers producteurs seat-locaux : la composition
- * lisait l'affordance LOCALE (`humanControlled`/`pilotedByHuman` — « qui a la main devant CET écran »)
+ * lisait l'affordance LOCALE (`pilotedByHuman` — « qui a la main devant CET écran »)
  * au lieu de la SURFACE (`surfaceOf`/`jetSurfaced` — « un siège humain QUELCONQUE tient ce porteur »).
  * Conséquences mesurées AVANT ce lot, chez l'hôte, pour le héros d'un invité :
  *  - Surprise : hors de la bande, donc son Test opposé roulé par la voie inline ;
@@ -30,19 +30,21 @@ import { openCombatEndCascade } from './combat/finDeCombat';
 import { openRoundStartPsych } from './combat/psychologie';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { surfaceOf } from './rollSeam';
+import { surfaceOf } from './surfaceDesJets';
 import { modalOwnerOf } from './modalArbiter';
-import { humanControlled, pilotedByHuman } from './netOwnership';
+import { pilotedByHuman } from './netOwnership';
 import { seatOwns, jetSurfaced } from './sieges';
 import { setCadence } from '../engine/cadence';
 import { tickCombatAuto } from './combatAuto';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon, HitLocation, ArmourPoints } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { MAIN_RENDUE } from './effets/marche';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -88,7 +90,7 @@ beforeEach(() => {
 describe('#1262 lot 5c — la BANDE se compose sur la SURFACE, pas sur l’écran de l’hôte', () => {
   it('Surprise (LDB 13 l.67) : DEUX guetteurs de sièges DIFFÉRENTS → une seule fenêtre, partagée', () => {
     const { H } = setupCoop({ heros: 2, invites: [1] }); // H[0] à l'hôte, H[1] à l'invité
-    expect(humanControlled(g(), H[1]), 'chez l’hôte, il ne pilote pas le héros de l’invité…').toBe(false);
+    expect(pilotedByHuman(g(), H[1]), 'chez l’hôte, il ne pilote pas le héros de l’invité…').toBe(false);
     expect(surfaceOf(g, H[1].id), '…mais un siège humain le tient').toBe(true);
 
     applySurprise(g, banc.setState, 'groupe'); // les ennemis embusquent : les héros sont les guetteurs
@@ -170,7 +172,7 @@ describe('#1262 lot 5c — la fin de combat ne contracte plus en silence', () =>
     const c = g().battle!.combatants.find((x) => x.id === H[0].id)!;
     c.characteristics.endurance = 30;
     c.tookCriticalThisFight = true;
-    c.wounds.current = 0;
+    poserLesBlessures(c, { ...c.wounds, current: 0 });
     projeterLesEtats(c, [{ id: 'inconscient', value: 1 }] as Combatant['conditions']);
 
     openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
@@ -183,14 +185,14 @@ describe('#1262 lot 5c — la fin de combat ne contracte plus en silence', () =>
 describe('#1262 lot 5c — la Déviation Critique appartient à la VICTIME (LDB 63 l.30)', () => {
   const PA = (pa: number): ArmourPoints => ({ tete: pa, corps: pa, brasG: pa, brasD: pa, jambeG: pa, jambeD: pa });
   const hache = { label: 'Hache', name: 'Hache', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [], uid: 'hache-1' } as unknown as Weapon;
-  const critHit = (loc: HitLocation): AttackResult => ({
-    hit: true, attackerRoll: 44, netSL: 4, location: loc, critLocation: loc, damage: 6, woundsLost: 2,
+  const critHit = (loc: HitLocation): AttackResult => (naitreLaTouche({
+    attackerRoll: 44, netSL: 4, location: loc, damage: 6, woundsLost: 2,
     critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  } as unknown as AttackResult);
+  }, loc));
 
   function blinde(c: Combatant): void {
     c.armour = PA(3);
-    c.wounds = blessuresDeBase(40, 40, c);
+    poserLesBlessures(c, blessuresDeBase(40, 40, c));
   }
 
   it('héros de l’HÔTE : le choix Dévier/Subir est offert (témoin de contrôle)', () => {

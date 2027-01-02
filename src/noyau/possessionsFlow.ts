@@ -23,11 +23,12 @@ import { dotationsDeLaClasse, resolveTrappingChoices } from '../engine/trappingC
 import type { Get, Set } from './flowTypes';
 import { betesAdmises, betesAttelees, resteSurPlace, vehiculesDeRoute, type VehiculePossede } from './attelage';
 import { coquesAQuai, faitsDeCargaison, nomDuNavire, partyLandPossessions } from './carriers';
-import type { IdDeCompagnie } from './designations';
+import type { IdDeCompagnie, IdDePossession } from './designations';
 import { lieuDuFret } from './etatsDesLieux';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
-import { entreeDeDonnee, entreeDeGeste, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeGeste, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { hydratePoste } from '../engine/items/postes';
 import { garanti } from '../lib/garanti';
@@ -45,7 +46,8 @@ import { nomDe } from '../engine/nom';
 import { ouvrirLeLot, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-
+import type { TexteLibre } from '../data/schemas/grammaire/ref';
+import type { GestesDe } from './classesDesActions';
 
 /** Sème les Possessions de dotation (`{id, type}` des dotations de Classe et de Carrière, ou de la fiche dont il est né) des héros `heros` : la recrue à son entrée (`recruterLeHeros`, MyEdO/game#6407), le
  *  groupe à la scène lancée (`entreeEnScene.lancerLaScene`) ; celui qui en a déjà une au registre n'en reçoit pas. #617, #618 */
@@ -113,7 +115,7 @@ export function inscrireLaPossession(get: Get, set: Set, p: PossessionInput): st
     const proprietaire = actorIn(s, p.ownerId);
     const coche = proprietaire && structuredClone(proprietaire);
     const id = idDuCatalogue(full);
-    const acteurs = coche && id && cocherLaDotation(coche, { id }, etat.catalogue) ? ecrireActeur(s, p.ownerId, () => coche) : {};
+    const acteurs = coche && id && cocherLaDotation(coche, { id }, etat.catalogue) ? ecrireActeur(s, p.ownerId, (c) => ({ ...c, casesDeCarriere: coche.casesDeCarriere })) : {};
     return { possessions: [...s.possessions, full], ...acteurs };
   });
   return uid;
@@ -179,7 +181,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       p.location.kind === 'embarquee' ? null : p.location.kind === 'avec-son-proprietaire' ? { motif: 'dejaAvecLeGroupe' } : { motif: 'pasEmbarquee' },
     autreBout: hoteDe,
   },
-  // ADE3 70 l.49 ; VDM 83 l.15 ; MyEdO/game#7465
+  // ADE3 70 l.47 ; VDM 83 l.15 ; MyEdO/game#7465
   abandonner: { condition: (p, s) => (estLieeAuMaitre(p, catalogueDu(s)) && !proprietaire(p, s).dead ? { motif: 'lieeASonMaitre' } : null) },
   embarquer: {
     condition: (p, s, { hostUid }) => {
@@ -445,8 +447,14 @@ export function detruireLaPossession(get: Get, set: Set, uid: string, source: So
   return [entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: uid, nom } }, -1), source)];
 }
 
+/** Les bêtes qui tiraient le navire de campagne lâchent ses traits. */
+export function lacherLesTraitsDuNavire(get: Get, set: Set): void {
+  const { catalogue } = get();
+  set((s) => ecrireLePorteur(s, s.possessions.flatMap((p) => (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, catalogue) ? [p.uid] : [])), (b) => ({ ...b, station: undefined })));
+}
+
 /** Le navire de campagne `vessel` perdu : chaque lot de sa cale dit perdu sur sa coque sous `source`, puis le navire levé
- *  de l'état ; rend les faits de ces pertes. MDG 70 l.23 ; Lustria 87 l.35 ; #6877 */
+ *  de l'état ; rend les faits de ces pertes. L'appelant lâche ses traits (`lacherLesTraitsDuNavire`), le naufrage à sa clôture. MDG 70 l.23 ; Lustria 87 l.35 ; #6877 */
 export function perdreLeNavireDeCampagne(get: Get, set: Set, vessel: CampaignVessel, source: SourceDuFait | undefined): Applique {
   const cale = vessel.cargo ?? [];
   const cargaison = faitsDeCargaison(get(), vessel.uid, cale.filter((l) => l.enc > 0).map((l) => ({ cargoId: l.cargoId, enc: -l.enc })), 0, source);
@@ -471,7 +479,7 @@ export function apprendreLeTrait(_get: Get, set: Set, uid: string, traitId: stri
 }
 
 /** La bête `uid` perd le Trait appris `traitId` ; celui que l'harmonie apprend (`harmonie` du Trait) la remet à son premier
- *  jour. ADE3 70 l.7, l.19 */
+ *  jour. ADE3 70 l.7, l.17 */
 export function desapprendreLeTrait(get: Get, set: Set, uid: string, traitId: string): void {
   const parHarmonie = entreeDe('traits', traitId, get().catalogue)?.harmonie !== undefined;
   set((s) => ({
@@ -493,9 +501,49 @@ export function desapprendreLeTrait(get: Get, set: Set, uid: string, traitId: st
 export const ownedPossessions = (possessions: Possession[], ownerId: string): Possession[] =>
   possessions.filter((p) => p.ownerId === ownerId);
 
-export function possessionsByOwner(get: Get, ownerId: string): Possession[] {
-  return ownedPossessions(get().possessions, ownerId);
+/** Les actions que `creerActionsDesPossessions` joue. */
+export interface ActionsDesPossessions {
+  /** Renomme l'instance (`label`). */
+  renommerLaPossession: (possessionUid: IdDePossession, label: TexteLibre) => void;
+  /** Dépose la possession au lieu courant du groupe. */
+  remiserLaPossession: (possessionUid: IdDePossession) => void;
+  /** Reprend une possession déposée. */
+  recupererLaPossession: (possessionUid: IdDePossession) => void;
+  /** Embarque la possession sur un hôte (véhicule/navire). */
+  embarquer: (possessionUid: IdDePossession, hostUid: IdDePossession) => void;
+  /** Débarque une possession embarquée. */
+  debarquer: (possessionUid: IdDePossession) => void;
+  /** Monte la bête hors combat : elle devient la monture de son propriétaire (#4804). */
+  monterLaBete: (possessionUid: IdDePossession) => void;
+  /** Descend de la monture hors combat : elle reste sans cavalier (#4804). */
+  quitterLaSelle: (possessionUid: IdDePossession) => void;
+  /** Met la bête à l'attelage d'un véhicule possédé du groupe (#6875). */
+  attelerLaBete: (possessionUid: IdDePossession, vehiculeUid: IdDePossession) => void;
+  /** Retire la bête de l'attelage de son véhicule (#6875). */
+  detelerLaBete: (possessionUid: IdDePossession) => void;
+  /** Force la bête malgré ses séquelles : elle se monte, porte et suit l'allure du groupe, à leur prix. EDOC 043 l.24, l.32 */
+  forcerLaBete: (possessionUid: IdDePossession) => void;
+  /** Cesse de forcer la bête. EDOC 043 l.24, l.32 */
+  menagerLaBete: (possessionUid: IdDePossession) => void;
+  /** Abandon (§6, décision №4) — pose `destroyed`, confirmation côté appelant. */
+  cederLaPossession: (possessionUid: IdDePossession) => void;
 }
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  renommerLaPossession: { classe: 'invité', qui: 'arg0' },
+  remiserLaPossession: { classe: 'invité', qui: 'arg0' },
+  recupererLaPossession: { classe: 'invité', qui: 'arg0' },
+  embarquer: { classe: 'invité', qui: 'arg0', sujets: [0, 1] },
+  debarquer: { classe: 'invité', qui: 'arg0' },
+  monterLaBete: { classe: 'invité', qui: 'arg0' },
+  quitterLaSelle: { classe: 'invité', qui: 'arg0' },
+  attelerLaBete: { classe: 'invité', qui: 'arg0', sujets: [0, 1] },
+  detelerLaBete: { classe: 'invité', qui: 'arg0' },
+  forcerLaBete: { classe: 'invité', qui: 'arg0' },
+  menagerLaBete: { classe: 'invité', qui: 'arg0' },
+  cederLaPossession: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDesPossessions>;
 
 export function creerActionsDesPossessions(get: Get, set: Set) {
   return {
@@ -541,7 +589,7 @@ export function sinistrerLesCoques(
       return coulees.flatMap((p) => detruireLaPossession(get, set, p.uid, source, { genre: 'noyade' }));
     }
     const applique = perdreLeNavireDeCampagne(get, set, c.vessel, source);
-    set((s) => ecrireLePorteur(s, s.possessions.flatMap((p) => (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, cat) ? [p.uid] : [])), (b) => ({ ...b, station: undefined })));
+    lacherLesTraitsDuNavire(get, set);
     return applique.length ? applique : [entreeDeDonnee({ category: 'vehicles', id: c.vessel.vehicleId }, { nature: 'coqueSinistree', nom })];
   });
 }

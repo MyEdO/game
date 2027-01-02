@@ -14,6 +14,9 @@
 //    types de même couleur ont la même forme dépliée, cycles compris ;
 // 3. sérialisation du graphe QUOTIENT depuis la racine, enfants non ordonnés triés par couleur, chaque
 //    classe numérotée à sa première visite. Le format est le sha256 de cette sérialisation.
+//
+// Une seconde cible, `src/noyau/persistance/formes.generated.ts`, garde le graphe quotient lui-même, celui de la sauvegarde et de
+// chaque contenu de projet : ce que `relecture.ts` oppose à une sauvegarde d'un autre format. MyEdO/game#7875
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -26,14 +29,14 @@ import { lancerDepuisCLI } from './docs/lib/ecriture-derives.mjs'
 const require = createRequire(import.meta.url)
 const RACINE_DU_DEPOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
 
-/** LA cible. */
-import { SORTIE_FORMATS as SORTIE } from './docs/lib/cibles-registres.mjs'
+/** LES cibles. */
+import { AMORCES_DES_TYPES, SORTIE_FORMATS as SORTIE, SORTIE_FORMES } from './docs/lib/cibles-registres.mjs'
 export { SORTIE_FORMATS as SORTIE } from './docs/lib/cibles-registres.mjs'
 
 /** Les racines persistées, déclarées UNE fois : la constante générée, le module qui écrit le format
  *  et le type exporté qui en porte la forme sérialisée. */
 export const RACINES = [
-  { constante: 'FORMAT_SAVE', module: 'src/noyau/persistance/save.ts', type: 'SaveGame' },
+  { constante: 'FORMAT_SAVE', module: 'src/noyau/persistance/formeDeLaSave.ts', type: 'SaveGame' },
   { constante: 'FORMAT_ROSTER', module: 'src/noyau/persistance/roster.ts', type: 'RosterStocke' },
   { constante: 'FORMAT_EXPORT_HEROS', module: 'src/noyau/persistance/roster.ts', type: 'ExportDeHeros' },
   { constante: 'FORMAT_CALQUES', module: 'src/noyau/edition/calque.ts', type: 'CalquesStockes' },
@@ -69,7 +72,7 @@ const nomStable = (nom) => nom.replace(/^(__@.*)@\d+$/, '$1')
  * atteint, une arête entrante par chemin. Un drapeau de type non traité LÈVE, chemin nommé.
  */
 export function grapheDeForme(checker, racine, lieu) {
-  const { TypeFlags, SymbolFlags, SignatureKind } = require('typescript/sync')
+  const { ElementFlags, TypeFlags, SymbolFlags, SignatureKind } = require('typescript/sync')
   const indexDe = new Map()
   const noeuds = []
   const anys = []
@@ -114,7 +117,8 @@ export function grapheDeForme(checker, racine, lieu) {
       n.enfants = [visiter(checker.getTypeArguments(t)[0], `${chemin}[]`)]
     } else if (checker.isTupleType(t)) {
       const args = checker.getTypeArguments(t)
-      n.etiquette = `T${args.length}`
+      // Le signe d'un élément : requis, facultatif, ou répété.
+      n.etiquette = `T${t.getTarget().elementFlags.map((e) => (e & ElementFlags.Required ? '.' : e & ElementFlags.Optional ? '?' : '*')).join('')}`
       n.enfants = args.map((a, k) => visiter(a, `${chemin}[${k}]`))
     } else if (fonctionNue(t)) {
       n.etiquette = 'fn'
@@ -174,6 +178,46 @@ export function serialisation(noeuds, c) {
   return out.join('')
 }
 
+/** Le nœud de toute chaîne. */
+const CHAINE = { etiquette: 'prim:string', enfants: [], libres: false }
+
+/** Le graphe `noeuds` où le type qui tient tous les ids d'un espace de `espaces` tient toute chaîne : le livre d'un projet ajoute des
+ *  ids que le type ne dit pas, et l'élagage d'une sauvegarde juge ceux du catalogue (`src/noyau/persistance/elagage.ts`). */
+export function aIdsOuverts(noeuds, espaces) {
+  const toute = noeuds.length
+  const litteral = ({ etiquette }) => (etiquette.startsWith('lit:"') ? [JSON.parse(etiquette.slice(4))] : [])
+  const tousLesIds = (textes) => espaces.some((ids) => ids.every((id) => textes.includes(id)))
+  const ouverts = noeuds.map((n) => {
+    if (n.etiquette !== 'U') return tousLesIds(litteral(n)) ? CHAINE : n
+    return tousLesIds(n.enfants.flatMap((e) => litteral(noeuds[e])))
+      ? { ...n, enfants: [...n.enfants.filter((e) => !litteral(noeuds[e]).length), toute] } : n
+  })
+  return [...ouverts, CHAINE]
+}
+
+/** Les graphes quotients de `graphes` (nom → nœuds) en un seul, qu'ils partagent : `racines`, le rang de la racine de chacun, et
+ *  `noeuds[i] = [étiquette, ...rangs des enfants]`. */
+export function formesPartagees(graphes) {
+  const noeuds = [], departs = {}
+  for (const [nom, g] of Object.entries(graphes)) {
+    const decalage = noeuds.length
+    departs[nom] = decalage
+    noeuds.push(...g.map((n) => ({ ...n, enfants: n.enfants.map((e) => e + decalage) })))
+  }
+  const c = couleurs(noeuds), rangs = new Map(), aEcrire = []
+  const rang = (i) => {
+    if (!rangs.has(c[i])) { rangs.set(c[i], rangs.size); aEcrire.push(i) }
+    return rangs.get(c[i])
+  }
+  const racines = Object.fromEntries(Object.entries(departs).map(([nom, i]) => [nom, rang(i)]))
+  const sortie = []
+  for (let k = 0; k < aEcrire.length; k++) {
+    const { etiquette, enfants } = noeuds[aEcrire[k]]
+    sortie.push([etiquette, ...enfants.map(rang)])
+  }
+  return { racines, noeuds: sortie }
+}
+
 /** Une racine dont la forme atteint `any`/`unknown` : son format ne se dérive pas. */
 export class FormatNonDerivable extends Error {
   constructor(constante, chemins) {
@@ -189,7 +233,7 @@ export class FormatNonDerivable extends Error {
  * alias de sonde ajoutés à ceux des `racines`. REND `lire({ checker, alias })`, `alias` = nom → déclaration.
  */
 function dansLeProgramme({ racineDuDepot = RACINE_DU_DEPOT, racines = RACINES, recouvrement = {}, avant = [], extra = '' }, lire) {
-  const prog = repoProgram(racineDuDepot, (_, cle) => [...avant.map((f) => `${cle}/${f}`), `${cle}/${SONDE}`], { [SONDE]: texteDeSonde(racines) + extra, ...recouvrement }, {}, { porte: porteDeTousLesProjets })
+  const prog = repoProgram(racineDuDepot, (_, cle) => [...avant.map((f) => `${cle}/${f}`), `${cle}/${SONDE}`], { [SORTIE]: AMORCES_DES_TYPES[SORTIE], [SORTIE_FORMES]: AMORCES_DES_TYPES[SORTIE_FORMES], [SONDE]: texteDeSonde(racines) + extra, ...recouvrement }, {}, { porte: porteDeTousLesProjets })
   const erreurs = []
   try {
     const { checker, program } = prog
@@ -205,7 +249,7 @@ function dansLeProgramme({ racineDuDepot = RACINE_DU_DEPOT, racines = RACINES, r
 }
 
 /**
- * Les formats de `racines` (options de `dansLeProgramme`). REND `[{ constante, format, noeuds }]` ;
+ * Les formats de `racines` (options de `dansLeProgramme`). REND `[{ constante, format, noeuds }]`, `noeuds` le graphe de forme ;
  * LÈVE `FormatNonDerivable` si une racine atteint `any`/`unknown`.
  */
 export function calculerFormats(options = {}) {
@@ -216,7 +260,7 @@ export function calculerFormats(options = {}) {
     if (type.flags & require('typescript/sync').TypeFlags.Any) throw new Error(`gen-formats : ${r.module} n'exporte pas le type ${r.type}`)
     const { noeuds, anys } = grapheDeForme(checker, type, decl)
     if (anys.length) throw new FormatNonDerivable(r.constante, anys)
-    return { constante: r.constante, format: sha(serialisation(noeuds, couleurs(noeuds))).slice(0, 16), noeuds: noeuds.length }
+    return { constante: r.constante, format: sha(serialisation(noeuds, couleurs(noeuds))).slice(0, 16), noeuds }
   }))
 }
 
@@ -228,6 +272,28 @@ export function defsDeSequence(options = {}) {
     const t = checker.getTypeAtLocation(alias.get('DEFS').name)
     return (t.isUnionType() ? t.getTypes() : [t]).map((m) => m.value).sort()
   })
+}
+
+/** La racine que relit `relecture.ts`, à côté des contenus de projet. */
+const RACINE_RELUE = 'FORMAT_SAVE'
+
+/** Les ids de chaque espace de noms de la donnée (`IdsParEspace`), tels que les types les disent. */
+function idsParEspace() {
+  const extra = "export type IDS = import('./data/schemas/_ids.generated').IdsParEspace;\n"
+  return dansLeProgramme({ extra }, ({ checker, alias }) => {
+    const lieu = alias.get('IDS')
+    return checker.getPropertiesOfType(checker.getTypeAtLocation(lieu.name)).map((p) => {
+      const t = checker.getTypeOfSymbolAtLocation(p, lieu)
+      return (t.isUnionType() ? t.getTypes() : [t]).flatMap((m) => (typeof m.value === 'string' ? [m.value] : []))
+    }).filter((ids) => ids.length)
+  })
+}
+
+const texteDesFormes = (formats) => {
+  const espaces = idsParEspace()
+  const graphes = Object.fromEntries(formats.filter((e, i) => e.constante === RACINE_RELUE || i >= RACINES.length).map((e) => [e.constante, aIdsOuverts(e.noeuds, espaces)]))
+  return '// GÉNÉRÉ par scripts/gen-formats.mjs (MyEdO/game#7875) — jamais édité, jamais commité.\n'
+    + `export const FORMES_PERSISTEES: string = '${JSON.stringify(formesPartagees(graphes)).replace(/[\\']/g, '\\$&')}';\n`
 }
 
 const formatsDuDepot = () => calculerFormats({ racines: [...RACINES, ...racinesDesProjets()] })
@@ -243,19 +309,20 @@ const texteDeSortie = (formats) =>
 
 /** Contrat `rendre()` de `GENERATORS` (scripts/docs/build-all.mjs) : cible → texte, sans écrire. */
 export function rendre() {
-  return new Map([[SORTIE, texteDeSortie(formatsDuDepot())]])
+  const formats = formatsDuDepot()
+  return new Map([[SORTIE, texteDeSortie(formats)], [SORTIE_FORMES, texteDesFormes(formats)]])
 }
 
 export function* produire() {
   const formats = formatsDuDepot()
   for (const [i, e] of formats.entries()) {
     const nom = i < RACINES.length ? e.constante : `${constanteDesProjets}[${JSON.stringify(e.constante)}]`
-    console.log(`gen-formats — ${nom} = ${e.format} (${e.noeuds} nœuds)`)
+    console.log(`gen-formats — ${nom} = ${e.format} (${e.noeuds.length} nœuds)`)
   }
-  yield {
-    out: texteDeSortie(formats),
-    path: SORTIE,
-    staleMsg: `gen-formats — ${SORTIE} est PÉRIMÉ (diverge des types persistés).`,
+  for (const [path, out] of [[SORTIE, texteDeSortie(formats)], [SORTIE_FORMES, texteDesFormes(formats)]]) yield {
+    out,
+    path,
+    staleMsg: `gen-formats — ${path} est PÉRIMÉ (diverge des types persistés).`,
     rerunMsg: '  → relancer `npm run gen`.',
   }
 }

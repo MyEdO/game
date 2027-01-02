@@ -145,6 +145,12 @@ function laMain(etat: Jeu): string {
   return `la main est ${qui ? `à ${qui}` : 'au siège du monde'}, siège ${siegeDe(etat, main)}`;
 }
 
+/** Lève l'erreur `message` de l'appel que `partie` vient de jouer, ses jetons laissés au suivant. */
+function refuserLAppel(partie: Partie, categorie: ErreurDeGeste['categorie'], message: string): never {
+  partie.laisserLesJetons();
+  throw new ErreurDeGeste(categorie, message);
+}
+
 /** Joue l'appel `appel` sur `partie` par la porte : son verbe contrôlé (`gesteDuVerbe`), son intention
  *  (`intentionDuGeste`), son envoi (`envoyerLIntention`) ; un refus que le noyau pose à l'état en l'appliquant est une
  *  erreur de règle. */
@@ -152,7 +158,7 @@ export function jouerLAppel(partie: Partie, appel: { type: unknown; args?: unkno
   const etat = partie.etat();
   const resultat = envoyerLIntention(partie, intentionDuGeste(etat, gesteDuVerbe(etat, appel, SANS_PISTE)));
   const refus = partie.etat().refus;
-  if (refus && refus !== etat.refus) throw new ErreurDeGeste('regle', humanizeRefus(refus.raison, etat.catalogue));
+  if (refus && refus !== etat.refus) refuserLAppel(partie, 'regle', humanizeRefus(refus.raison, etat.catalogue));
   return resultat;
 }
 
@@ -179,8 +185,8 @@ export function envoyerLIntention(partie: Partie, intention: Intention): Resulta
   } catch (erreur) {
     throw new ErreurDeGeste('validation', `${intention.type} a levé : ${erreur instanceof Error ? erreur.message : String(erreur)}`, { cause: erreur });
   }
-  if (resultat.issue === 'hors-allowlist') throw new ErreurDeGeste('validation', `${intention.type} hors de l’allowlist d’un siège`);
-  if (resultat.issue === 'refusee') throw new ErreurDeGeste('permission', `${intention.type} refusée au siège ${intention.siege === undefined ? '—' : String(intention.siege)} : ${laMain(avant)}`);
-  if (resultat.refus !== undefined) throw new ErreurDeGeste('regle', humanizeRefus(resultat.refus, avant.catalogue));
+  if (resultat.issue === 'hors-allowlist') refuserLAppel(partie, 'validation', `${intention.type} hors de l’allowlist d’un siège`);
+  if (resultat.issue === 'refusee') refuserLAppel(partie, 'permission', `${intention.type} refusée au siège ${intention.siege === undefined ? '—' : String(intention.siege)} : ${laMain(avant)}`);
+  if (resultat.refus !== undefined) refuserLAppel(partie, 'regle', humanizeRefus(resultat.refus, avant.catalogue));
   return resultat;
 }

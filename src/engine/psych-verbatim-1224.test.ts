@@ -14,6 +14,8 @@
  * Tout passe par la DONNÉE (`targetCauses`, `immuneToFromTarget`, `immuneWhileActive`,
  * `containedSocialMod`) et les résolveurs génériques — aucune entité nommée dans le moteur.
  */
+import { modificateursSociauxPsy } from './skills';
+import { socialPsychLabel } from './skills.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   fearSourceFor,
@@ -23,24 +25,22 @@ import {
   targetCausedSourcesFor,
   psychBranchOps,
   sourceCombattant, sourceInterlocuteur } from './psychology';
-import { socialPsychMod, socialPsychLabel } from './skills';
-import { findPsychologyById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from './types';
 import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
-import { blessuresDeBase } from './combattantDeTest.testkit';
-
-const C = (o: Partial<Combatant>): Combatant => o as unknown as Combatant;
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 
 /** Observateur nu : ni Taille effrayante, ni Indice de statbloc — seuls ses Traits psy parlent. */
-const obs = (o: Partial<Combatant>): Combatant => C({ id: 'obs', camp: 'groupe', size: 'moyenne', ...o });
+const obs = (o: Partial<Combatant>): Combatant => combattantDeTest({ id: 'obs', camp: 'groupe', size: 'moyenne', ...o });
 const bete = (o: Partial<Combatant> = {}): Combatant =>
-  C({ id: 'f', camp: 'ennemis', size: 'moyenne', groups: ['homme-bete'], ...o });
+  combattantDeTest({ id: 'f', camp: 'ennemis', size: 'moyenne', groups: ['homme-bete'], ...o });
 
 describe('#1224 écart 1 — Phobie : l’objet du Trait CAUSE la Peur (LDB 21 l.87)', () => {
   it('la donnée porte le régime, pas le moteur : `targetCauses` = Peur d’Indice 1 par défaut', () => {
-    expect(findPsychologyById('phobie')?.targetCauses).toEqual({ kind: 'peur', indice: 1 });
-    expect(findPsychologyById('phobie')?.resolution, 'plus de résolution binaire propre').toBeUndefined();
+    expect(entreeDe('psychologies', 'phobie', catalogueDuProcessus())?.targetCauses).toEqual({ kind: 'peur', indice: 1 });
+    expect(entreeDe('psychologies', 'phobie', catalogueDuProcessus())?.resolution, 'plus de résolution binaire propre').toBeUndefined();
   });
 
   it('un phobique voit l’objet de sa Phobie comme une SOURCE de Peur 1 — tout le régime de la Peur suit', () => {
@@ -83,10 +83,10 @@ describe('#1224 écart 1 — Phobie : l’objet du Trait CAUSE la Peur (LDB 21 l
 
 describe('#1224 écarts 2 & 3 — immunités par CANAL (LDB 21 l.41 / l.75)', () => {
   /** L'aimé, présent aux côtés du porteur : « tant que vous défendez les êtres aimés » (l.75). */
-  const aime = C({ id: 'a', camp: 'groupe', groups: ['humain'], wounds: blessuresDeBase(10), conditions: [] });
+  const aime = combattantDeTest({ id: 'a', camp: 'groupe', groups: ['humain'], wounds: blessuresDeBase(10), conditions: [] });
 
   it('Haine : le canal Peur du groupe haï — jamais la Terreur, jamais un autre groupe', () => {
-    expect(findPsychologyById('haine')?.immuneToFromTarget).toEqual(['peur']);
+    expect(entreeDe('psychologies', 'haine', catalogueDuProcessus())?.immuneToFromTarget).toEqual(['peur']);
     const hater = obs({ psychState: [{ type: 'haine', cible: ciblePsy.groupe('homme-bete'), active: true }] });
     expect(psychImmuneToFrom(hater, sourceCombattant(bete()), 'peur')).toBe(true);
     expect(psychImmuneToFrom(hater, sourceCombattant(bete()), 'terreur')).toBe(false);
@@ -94,7 +94,7 @@ describe('#1224 écarts 2 & 3 — immunités par CANAL (LDB 21 l.41 / l.75)', ()
   });
 
   it('Amour : immunité hors-groupe, PORTÉE par `active` que la présence de l’aimé décide (l.75)', () => {
-    expect(findPsychologyById('amour')?.immuneWhileActive).toEqual(['peur']);
+    expect(entreeDe('psychologies', 'amour', catalogueDuProcessus())?.immuneWhileActive).toEqual(['peur']);
     const aimant = obs({ psychState: [{ type: 'amour', cible: ciblePsy.groupe('humain'), active: true }] });
     const foe = bete({ groups: ['elfes'], causesPeur: 3 });
     expect(refreshDefendedPsych(aimant, [aimant, aime]), 'aimé présent : rien à changer').toBe(false);
@@ -122,8 +122,8 @@ describe('#1224 écarts 2 & 3 — immunités par CANAL (LDB 21 l.41 / l.75)', ()
 
 describe('#1224 écart 4 — la pénalité SUR SUCCÈS vit en DONNÉE (LDB 21 l.19 / l.48)', () => {
   it('les modificateurs sont déclarés par l’entrée, plus par le moteur', () => {
-    expect(findPsychologyById('animosite')?.containedSocialMod).toBe(-20);
-    expect(findPsychologyById('prejuge')?.containedSocialMod).toBe(-10);
+    expect(entreeDe('psychologies', 'animosite', catalogueDuProcessus())?.containedSocialMod).toBe(-20);
+    expect(entreeDe('psychologies', 'prejuge', catalogueDuProcessus())?.containedSocialMod).toBe(-10);
   });
 
   it('la branche de RÉUSSITE pose le marqueur, et ce marqueur PORTE la pénalité de Sociabilité', () => {
@@ -136,7 +136,7 @@ describe('#1224 écart 4 — la pénalité SUR SUCCÈS vit en DONNÉE (LDB 21 l.
       psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('homme-bete') }],
       psychState: [{ type: 'animosite', cible: ciblePsy.groupe('homme-bete'), active: false }],
     });
-    expect(socialPsychMod(contenu, sourceInterlocuteur(['homme-bete']))).toBe(-20);
+    expect(modificateursSociauxPsy(contenu, sourceInterlocuteur(['homme-bete']), catalogueDuProcessus()).mods.reduce((n, l) => n + l.value, 0)).toBe(-20);
     expect(socialPsychLabel(contenu, sourceInterlocuteur(['homme-bete']))).toBe('Animosité −20');
   });
 
@@ -145,9 +145,9 @@ describe('#1224 écart 4 — la pénalité SUR SUCCÈS vit en DONNÉE (LDB 21 l.
       psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('homme-bete') }, { type: 'prejuge', cible: ciblePsy.groupe('homme-bete') }],
       psychState: [],
     });
-    expect(socialPsychMod(deux, sourceInterlocuteur(['homme-bete']))).toBe(-30);
+    expect(modificateursSociauxPsy(deux, sourceInterlocuteur(['homme-bete']), catalogueDuProcessus()).mods.reduce((n, l) => n + l.value, 0)).toBe(-30);
     expect(socialPsychLabel(deux, sourceInterlocuteur(['homme-bete']))).toBe('Animosité −20 · Préjugé −10');
     deux.psychState = [{ type: 'animosite', cible: ciblePsy.groupe('homme-bete'), active: true }];
-    expect(socialPsychMod(deux, sourceInterlocuteur(['homme-bete'])), 'sous compulsion : plus de malus « contenu »').toBe(-10);
+    expect(modificateursSociauxPsy(deux, sourceInterlocuteur(['homme-bete']), catalogueDuProcessus()).mods.reduce((n, l) => n + l.value, 0), 'sous compulsion : plus de malus « contenu »').toBe(-10);
   });
 });

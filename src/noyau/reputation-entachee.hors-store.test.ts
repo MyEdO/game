@@ -5,7 +5,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { drDesEffets } from '../engine/conditions';
+import { drDesEffets } from '../engine/porteeDUnTest';
 import { deFixe } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
 import { ouvrirLeBanc } from './banc.testkit';

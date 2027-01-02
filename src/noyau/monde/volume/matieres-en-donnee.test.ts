@@ -244,6 +244,7 @@ const NEUTRALISEURS_TERRAIN: readonly {
   ...neutraliseursDeChamp({
     key: 'clé de récap / d’IU',
     kind: 'type de sélection d’un éditeur',
+    sel: 'clé de sélection d’un document éditable',
     de: 'd’où se prend un objet',
   }),
   { nom: 'liste `quoi` (décor que vise un Sort)', applique: (code) => code.replace(/\bquoi\.includes\((['"`])[^'"`]*\1\)/g, '_') },
@@ -339,7 +340,7 @@ describe('couches émettrices du monde — aucune matière ni aucun terrain nomm
     expect(
       fautes,
       'une couche émettrice NOMME le sol de départ : il vient de `semences-de-scene.json › terrain` ' +
-        '(`emptyScene`, `noyau/monde/scene.ts`), éditable au Codex — jamais d’un littéral.\n  ' +
+        '(`emptyScene`, `noyau/monde/sceneNeuve.ts`), éditable au Codex — jamais d’un littéral.\n  ' +
         fautes.join('\n  '),
     ).toEqual([]);
   });

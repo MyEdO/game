@@ -1,20 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
-import {
-  boiteDeLaMarque,
-  boitesAuNiveau,
-  carteEnVue,
-  coupe,
-  factionQuiTient,
-  lieuDuPlan,
-  mondeEnVue,
-  montreAuNiveau,
-  motifDuLieu,
-  trajetsDepuis,
-} from './carteEnVue';
+import { boiteDeLaMarque, coupe } from './miseEnPageDuPlan';
+import { boitesAuNiveau, carteEnVue, factionQuiTient, lieuDuPlan, mondeEnVue, montreAuNiveau, motifDuLieu, trajetsDepuis } from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
-import { initialNet, type Detenu, type Jeu } from './etat';
+import { initialNet, type Jeu } from './etat';
+import { type Detenu } from './etatDesCompagnies';
 import { kmDeLaRoute } from './mesureDesRoutes';
 import { placeById, type MapPlace, type WorldMap } from './worldMap';
 import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritime';
@@ -275,7 +266,7 @@ describe('l’emblème d’un lieu et de la faction d’une compagnie sur le pla
   });
 });
 
-describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Taille (MSRC 40 l.43-49)', () => {
+describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Taille (MSRC 40 l.41-47)', () => {
   it('chaque Taille donne son symbole', () => {
     expect([1, 2, 3, 4].map((taille) => motifDuLieu({}, taille))).toEqual(['lieu/hameau', 'lieu/village', 'lieu/ville', 'lieu/grande-ville']);
   });

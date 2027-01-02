@@ -3,7 +3,7 @@
  * qui signale l'intrus (op `sentinelle` sans Test). DPG 34 l.271, l.295, l.331
  */
 import { catalogueDu } from '../../engine/catalogueDu';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { nomDe } from '../../engine/nom';
 import type { OpsCtx } from '../../engine/ops/contexte';
@@ -24,8 +24,8 @@ import { aurasDuCombat, objetsPoses, passifsDesZones } from '../monde/auras';
 import { zonesEnJeu } from '../monde/zones';
 import { inBattleId, porteurParId } from '../monde/combatants';
 import type { Pt } from '../monde/path';
-import { applyTriggeredEffects } from '../triggeredEffects';
 import { effetsDuPassif } from '../effetsDeLaSource';
+import { applyTriggeredEffects } from '../declenchement';
 import { reveiller } from './reveil';
 
 /** Le crochet d'`applyOps` qui JOUE l'op `bruit` (`OpsCtx.onBruit`). LDB 48 l.217 */

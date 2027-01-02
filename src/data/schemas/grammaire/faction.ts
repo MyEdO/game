@@ -11,6 +11,7 @@ import { troupeDeCreaturesSchema } from './effectif';
 import { nommerChamps } from './meta';
 import { enumNomme } from './valeurs/enums';
 import { maisonSchema } from './valeurs/source';
+import { presentationDeCompagnieSchema } from './presentation';
 import { ref, refs } from './ref';
 
 /** Ce qu'une faction pense d'une autre : un cran, du moins grave au plus grave (`cranEntre`). MyEdO/game#7191 */
@@ -37,16 +38,9 @@ export const accueilSchema = nommerChamps(
   { groupes: { label: 'Groupes accueillis' }, exceptions: { label: 'Exceptions' }, maison: { label: 'Arbitrage maison' } },
 );
 
-/** Le tenant qu'un auteur écrit sur un lieu ou un établissement : une faction du catalogue. MSRC 40 l.180 ; MDG 81 l.169 */
+/** Le tenant qu'un auteur écrit sur un lieu ou un établissement : une faction du catalogue. MSRC 40 l.178 ; MDG 81 l.169 */
 export const tenantDeFactionSchema = nommerChamps(z.strictObject({ faction: ref('faction') }), { faction: { label: 'faction' } });
 export type TenantDAuteur = z.output<typeof tenantDeFactionSchema>;
-
-/** Ce que l'écran qui offre la compagnie en dit au joueur : son nom sous l'écu, son propos, son rang parmi celles qu'il
- *  offre, et les créatures qu'elle engage plus tard, montrées avec sa bande (`figures`). MyEdO/game#5215 */
-const presentationSchema = nommerChamps(
-  z.strictObject({ nomCourt: z.string(), propos: z.string(), rang: z.number().int().positive(), figures: refs('creature', { min: 1 }).optional() }),
-  { nomCourt: { label: 'nom sous l’écu', texte: { regime: 'designation' } }, propos: { label: 'propos', texte: { regime: 'narration' } }, rang: { label: 'rang' }, figures: { label: 'créatures à venir' } },
-);
 
 /** Une compagnie de départ d'un lieu : son libellé, l'id du profil de compagnie que le jeu déclare, la faction qui la
  *  rallie, l'Ambition de groupe du narratif qu'elle porte (`ambitionId`), sa `presentation`, et, si elle se loue entière, les
@@ -57,7 +51,7 @@ export const compagnieDeDepartSchema = nommerChamps(z.strictObject({
   profil: z.string(),
   faction: ref('faction').optional(),
   ambitionId: z.string().optional(),
-  presentation: presentationSchema.optional(),
+  presentation: presentationDeCompagnieSchema.optional(),
   franche: z.int().nonnegative().optional(),
   hommes: listeCle(troupeDeCreaturesSchema, 'id').optional(),
 }), { label: { label: 'libellé', texte: { regime: 'designation' } }, profil: { label: 'profil', texte: { regime: 'technique' } }, faction: { label: 'faction' }, ambitionId: { label: 'Ambition de groupe', texte: { regime: 'technique' } }, franche: { label: 'semaines de contrat' }, hommes: { label: 'hommes' }, presentation: { label: 'présentation' } }).refine(({ faction, franche }) => (franche === 0) === (faction === undefined), { message: 'une compagnie sans faction est une compagnie franche libre (`franche` : 0)' });

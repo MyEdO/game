@@ -15,12 +15,11 @@ import { toBrass } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { bankWithdraw } from './interlude/banque';
-import { traumaById } from '../engine/trauma';
+import { traumaById } from '../engine/evolutionDesTraumas';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { CascadeStep } from './pendings/cascade';
-import type { TravelRecapDay } from './travelFlow';
+import type { TravelRecapDay } from './devisDeTrajet';
 import { navigationDuNavire } from './shipCrew';
 import { applierDe } from './cascade';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -40,6 +39,7 @@ import { planEnMer } from './aubeDeVoyage.testkit';
 import { rangeeDuRole } from './equipageEnCombat.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { freshState, get, set, banc, stepCascade, reperesDe, poserLeBancDeMer } from '../voyageEnMer.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeMer();
 
@@ -464,7 +464,7 @@ describe('Signal du port d’arrivée — phare (MDG 64 l.33) et clocher (MDG 64
   function signalRepereEtOrientation(signal: SignalDuPort, savoirDuNavigateur = 5) {
     premierJourDeMer(1, signal);
     const [a, b] = get().party;
-    const savant = (h: Combatant, advances: number): Combatant => ({ ...h, skills: [{ id: 'orientation', characteristic: 'intelligence', advances }, ...(advances ? [{ id: 'savoir', spec: 'oceans', characteristic: 'intelligence', advances }] : [])] } as Combatant);
+    const savant = (h: Combatant, advances: number): Combatant => ({ ...h, skills: [{ id: 'orientation', characteristic: 'intelligence', advances }, ...(advances ? [{ id: 'savoir', spec: 'oceans', characteristic: 'intelligence' as const, advances }] : [])] });
     const vigie = savant(a, 40), navigateur = savant(b, savoirDuNavigateur);
     set({ party: [vigie, navigateur] });
     const etape = (kind: GenreDeCascade, sl: number, participants?: CascadeStep['participants']): CascadeStep =>

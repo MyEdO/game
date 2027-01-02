@@ -5,7 +5,7 @@
  *
  * Ce test prouve la CHAÎNE RÉELLE, pas un contexte forgé : il part de la donnée committée
  * (`spells.json`), passe par le point de lecture unique (`findSpellById`, `src/data/index.ts`), et
- * assène le résultat sur les consommateurs RÉELS — `castLandProbability` (`engine/magic.ts`, NI),
+ * assène le résultat sur les consommateurs RÉELS — `castLandProbability` (`engine/testDeMagie.ts`, NI),
  * `spellFlowFor` (`engine/flowCore.ts`, le Flow que `combat/` exécute) et `learnableSpells`
  * (`engine/grimoire.ts`, énumération du catalogue) ; le registre Codex (`noyau/codex/registry.ts`) :
  * `src/noyau/codex/codex-vdm-spells-variantes.test.ts`.
@@ -15,14 +15,14 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { resetRule, setRule } from '../engine/policy';
 import { findSpellById, spells, traits } from './index';
-import { schema as spellsSchema, VARIANT_RESOLVED_FIELDS } from './schemas/defs/magie/spells';
+import { schema as spellsSchema } from './schemas/defs/magie/spells';
 import { versDisque } from './schemas/grammaire/prose';
-import { castLandProbability } from '../engine/magic';
+import { castLandProbability } from '../engine/testDeMagie';
 import { spellFlowFor } from '../engine/flowCore';
 import { learnableSpells } from '../engine/grimoire';
 import type { Combatant } from '../engine/types';
 import { estObjet } from '../lib/objet.mjs';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { entreeDuCoeurDe } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -34,19 +34,17 @@ afterEach(() => resetRule(RULE));
 /** Porteurs d'une variante de VDM au catalogue — DÉRIVÉS de la donnée (une curation de plus entre seule). */
 const CARRIERS = (spells as unknown as { id: string; variants?: { when: { rule?: string } }[] }[])
   .filter((s) => s.variants?.some((v) => v.when.rule === RULE)).map((s) => s.id).sort();
-/** La variante de VDM du Sort `id`. */
-const varianteDeVdm = (id: string) => findSpellById(id)!.variants!.filter((v) => v.when.rule === RULE);
 
 /** Sorcier de Shyish : Langue (Magick) + Focalisation, de quoi faire un vrai Test d'Incantation. */
 const sorcier = (): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id: 'w', label: 'Sorcier', camp: 'groupe', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], traits: [], groups: [], weapons: [], movement: 4, wounds: blessuresDeBase(12),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    skills: [{ id: 'focalisation', spec: 'mort', advances: 30 }, { id: 'langue', spec: 'magick', advances: 30 }],
+    skills: [{ id: 'focalisation', characteristic: 'force-mentale', spec: 'mort', advances: 30 }, { id: 'langue', characteristic: 'intelligence', spec: 'magick', advances: 30 }],
     talents: [{ talentId: 'magie-des-arcanes', spec: 'mort', times: 1 }],
-  }) as unknown as Combatant);
+  }));
 
 describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais par le livre)', () => {
   it('le catalogue porte exactement les 18 variantes curées, toutes sur `magie-vdm-incantation`', () => {
@@ -68,15 +66,6 @@ describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais p
     const porteur = JSON.parse(JSON.stringify(spells.find((s) => s.id === 'caresse-de-laniph')));
     porteur.variants[0].famille = 'mineure'; // `famille` n'est pas résolu → le schéma le rejette
     expect(parserSousCatalogue(spellsSchema, [porteur], catalogueDuProcessus()).success).toBe(false);
-    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'avecUnBienDeLaCible', 'missile', 'damage', 'damageParDR', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison']);
-  });
-
-  it('chaque variante ne déclare que des champs de la liste blanche', () => {
-    for (const id of CARRIERS) {
-      const [v] = varianteDeVdm(id);
-      const declared = Object.keys(v).filter((k) => k !== 'when');
-      expect(declared.filter((k) => !(VARIANT_RESOLVED_FIELDS as readonly string[]).includes(k)), id).toEqual([]);
-    }
   });
 });
 

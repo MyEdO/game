@@ -16,11 +16,11 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { applyOps } from '../engine/ops';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { emptyScene } from '../noyau/monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { sceneMer } from './fixtures/volumes.testkit';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

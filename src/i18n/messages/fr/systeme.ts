@@ -31,7 +31,7 @@ export const systeme = {
   'saveload.moment.jour': '{jour}, {h} h {min}',
   'saveload.error.save': 'Sauvegarde impossible (stockage indisponible ou plein).',
   'saveload.error.import': 'Fichier de sauvegarde illisible.',
-  'saveload.error.import.autreFormat': 'Sauvegarde d’un autre format : elle ne peut pas être importée.',
+  'saveload.error.import.autreFormat': 'Sauvegarde d’une autre version du jeu : elle ne peut pas être importée.',
   'saveload.error.import.sceneInvalide': 'Sauvegarde dont une scène n’est plus valide : elle ne peut pas être importée.',
   // Sauvegarde chargée ÉLAGUÉE (`noyau/persistance/elagage.ts`) : ce qu'elle nommait hors du catalogue de la partie qui la reprend.
   'elagage.regles': 'règles optionnelles {ids}',
@@ -42,10 +42,10 @@ export const systeme = {
   'elagage.journal': 'lignes du journal citant {ids}',
   'etats.inconnu': 'État inconnu : « {id} »',
   // Sauvegarde retirée du stockage, par CAUSE (`ObsoleteCause`, `noyau/persistance/save.ts`), sous le nom de son emplacement.
-  'saveload.error.autreFormat': '{emplacement} : sauvegarde d’un autre format, retirée.',
-  'saveload.error.autreContenu': '{emplacement} : sauvegarde dont le contenu du jeu est d’un autre format, retirée.',
-  'saveload.error.unreadable': '{emplacement} : sauvegarde illisible, retirée.',
-  'saveload.error.sceneInvalide': '{emplacement} : sauvegarde dont une scène n’est plus valide, retirée.',
+  'saveload.error.autreFormat': '{emplacement} : sauvegarde d’une autre version du jeu, mise de côté.',
+  'saveload.error.autreContenu': '{emplacement} : sauvegarde dont le contenu vient d’une autre version du jeu, mise de côté.',
+  'saveload.error.unreadable': '{emplacement} : sauvegarde illisible, mise de côté.',
+  'saveload.error.sceneInvalide': '{emplacement} : sauvegarde dont une scène n’est plus valide, mise de côté.',
   // Lobby coop (CoopLobby) — Phase D.
   'coop.title.local': 'Jouer en ligne',
   'coop.name.label': 'Votre nom',
@@ -87,9 +87,14 @@ export const systeme = {
   'store.cargoRaidBroken': 'le convoi est enfoncé',
   'store.leConvoi': 'Le convoi',
   'store.forceDoorTitle': 'Enfoncer la porte',
-  // ── #1318 V8c₄ — COOP EN LIGNE (`state/netFlow.ts`, `coop.*` — le namespace du salon, déjà posé).
-  'coop.hote.lienPerdu': 'Connexion au service coop perdue — session terminée.',
+  // ── #1318 V8c₄ — COOP EN LIGNE (`coop.*` — le namespace du salon, déjà posé).
+  'coop.relais.fermee': 'L’hôte a fermé la partie.',
+  'coop.relais.remplacee': 'Votre place est reprise depuis une autre fenêtre.',
+  'coop.relais.jetonInvalide': 'Cette partie appartient à un autre hôte.',
+  'coop.relais.inconnue': 'Partie inconnue ou expirée.',
+  'coop.relais.pleine': 'La partie est pleine.',
   'coop.relais.refusee': 'Connexion refusée.',
+  'coop.relais.lienPerdu': 'Connexion au service perdue, session terminée.',
   'coop.alreadyInSession': 'Déjà en session.',
   'coop.ouvertureAbandonnee': 'Connexion annulée.',
   'coop.nomRequis': 'Indiquez votre nom de joueur.',
@@ -107,7 +112,7 @@ export const systeme = {
   'coop.table.siegeFerme': 'Ce joueur n’est plus à la table.',
   'coop.participant.local': 'Joueur de la partie solo',
   'coop.participant.offre': 'Participant {id} · {nom}',
-  // ── #1318 V8c₅ — RACCOURCIS CLAVIER (`state/clavier/keybindings.ts`, `key.*`) : sections et libellés de
+  // ── #1318 V8c₅ — RACCOURCIS CLAVIER (`key.*`) : sections et libellés de
   // l'écran Options (remap), plus les noms de touches lisibles. Le registre porte des CLÉS
   // (`labelKey`), résolues à l'AFFICHAGE — le tableau est construit au chargement du module.
   'raccourci.finDeTour': 'Fin du tour',

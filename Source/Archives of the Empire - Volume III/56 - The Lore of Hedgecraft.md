@@ -84,9 +84,9 @@ You may also return to your body and touch it to end the spell. If your body is 
 
 **Range:** Touch **Target:** Special
 
-**Duration:** The drink lasts Willpower Bonus hours, its effects
+**Duration:** The drink lasts Willpower Bonus hours, its effects are permanent
 
-are permanent You must have a cup or other drinking vessel at hand to cast this spell. As you chant the incantations, a thick mist issues from your mouth and coalesces in the cup as a thick silver liquid. If a person drinks the liquid, they immediately forget all they know of a given individual of their choice.
+You must have a cup or other drinking vessel at hand to cast this spell. As you chant the incantations, a thick mist issues from your mouth and coalesces in the cup as a thick silver liquid. If a person drinks the liquid, they immediately forget all they know of a given individual of their choice.
 
 ## **Nostrum**
 

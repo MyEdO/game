@@ -1,22 +1,23 @@
 /** Le cavalier dirige l'Action de sa monture : l'attaque, à qui elle va, ce qu'elle coûte, et la Course. AA 67 l.13-15, l.29-38 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { setEngaged } from '../engine/engagement';
-import { COND, poserLEtat, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { spawnEnemy } from './monde/spawn';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { noteApproachMove } from './combat/tourPilote';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { refusDeCourse } from './refusDuTour';
 import { actionDeLaMonturePrise, ciblesDeLaMonture, mountUp, sansTourPropre } from './mount';
 import { seedBattleRng } from './battleRng';
@@ -24,6 +25,8 @@ import { sourceDeLaGraine } from './rollSeam';
 import { testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 const EPEE = { uid: 'ep', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const CENTRE = { x: 10, y: 10 };
@@ -50,7 +53,7 @@ function selle({ traits = [], emerite = false, camp = 'groupe' as 'groupe' | 'en
   [premier, second] = adverses;
   premier.pos = { x: CENTRE.x + (loin ? 9 : 2), y: CENTRE.y };
   second.pos = { x: CENTRE.x + (loin ? 9 : 2), y: CENTRE.y + 1 };
-  for (const c of adverses) c.wounds = { ...c.wounds, current: 90 };
+  for (const c of adverses) poserLesBlessures(c, { ...c.wounds, current: 90 });
   const combatants = [cavalier, monture, premier, second];
   const order = [cavalier.id, ...(monteALOrdre ? [monture.id] : []), premier.id, second.id];
   const scene = testScene();
@@ -188,7 +191,7 @@ describe('la monture dirigée au cœur 4e', () => {
     selle({ emerite: true, traits: [GUERRE], monteALOrdre: true });
     const order = [monture.id, cavalier.id, premier.id, second.id];
     second.pos = { x: 22, y: 20 };
-    premier.wounds = { ...premier.wounds, current: 1 };
+    poserLesBlessures(premier, { ...premier.wounds, current: 1 });
     premier.fate = 0;
     monture.characteristics['capacite-de-combat'] = 300;
     banc.setState((s) => ({ battle: { ...s.battle!, order, baseOrder: [...order] } }));

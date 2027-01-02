@@ -13,9 +13,10 @@ import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 type ObjetDuBanc = Extract<NonNullable<LivreDeTest['trappings.json']>[number], { categorie: 'trapping' }>;
 type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
@@ -57,7 +58,7 @@ const catalogue = catalogueDeTest({
 /** Un banc dont le héros porte l'objet `trappingId` (uid `objet`), sa fiche ajustée par `fiche`. */
 function avecLObjet(trappingId: string, fiche: (h: Combatant) => void = () => {}): Banc {
   const h = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe' });
-  h.items = [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: 'objet' }];
+  poserLInventaire(h, [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: 'objet' }]);
   fiche(h);
   return ouvrirLeBanc({ catalogue, etat: { party: [h] } });
 }

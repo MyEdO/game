@@ -16,13 +16,16 @@ import { combatGeomOfList } from '../../mount';
 import { plateauAQuitter, surUneIssue } from '../../combat/sortieDuCombat';
 import { couvertContreLeCoup, couvertContreLeTir } from '../shipPostes';
 import { cibleDegagee, distanceDeCombat, pointDeVueDe, pointVise } from '../lineOfSight';
-import { rangeBandId } from '../../../engine/combat';
+import { rangeBandId } from '../../../engine/modificateursDAttaque';
 import { porteeDeTir } from '../../../engine/items/munitions';
-import { expectedDamage, HORIZON_DE_BENEFICE, isNeutralized, valeurDeLaManoeuvre, valeurDeLaVictoire } from '../aiSpellValue';
+import { expectedDamage } from '../aiSpellValue';
+import { HORIZON_DE_BENEFICE, isNeutralized } from '../pesees';
+import { valeurDeLaManoeuvre, valeurDeLaVictoire } from '../valeurDUneManoeuvre';
 import { finite } from '../chanceDeToucher';
 import { elanDe } from '../../../engine/elan';
 import { selfManeuversOf } from '../../../engine/creatureAttacks';
-import { EMPTY_FLOW, type Flow, reecrireFlow } from '../../../engine/flowCore';
+import { EMPTY_FLOW, type Flow } from '../../../engine/flowCore';
+import { reecrireFlow } from '../../../engine/marcheDuFlux';
 import { maxBy } from '../../../engine/pick';
 import { restrictingConditions } from '../../../engine/conditions';
 import { effectiveMovement } from '../../../engine/encumbrance';
@@ -118,6 +121,9 @@ export const imposer = (ia: Situation, imposee: CauseDeLaDecision, action: Enemy
 /** Ce que lit l'évaluation d'un effet de l'acteur face à `refEnemy`. */
 export const evaluationDe = (ia: Tour, refEnemy: Combatant | null) =>
   ({ elan: elanDe(ia.enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: ia.input.catalogue, combatants: ia.input.combatants, scene: ia.input.scene, lieu: ia.input.lieu });
+/** Ce que l'acteur gagne au geste `flow` joué sur soi, chaque issue à sa chance (`valeurDeLaManoeuvre`), face à `refEnemy`. */
+export const valeurSurSoi = (ia: Tour, flow: Flow, refEnemy: Combatant | null): number =>
+  valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, ia.enemy, [ia.enemy], evaluationDe(ia, refEnemy));
 /** Les manœuvres sur soi offertes qui prennent l'Action et valent (`valeurDeLaManoeuvre`) face à `refEnemy`. */
 export const capacitesSurSoi = (ia: Tour, refEnemy: Combatant | null): { action: EnemyAction; valeur: number }[] => selfManeuversOf(ia.enemy, ia.input.catalogue).flatMap((def) => {
   if (def.activation !== 'action' || !ia.input.manoeuvresSurSoiOffertes.includes(def.id)) return [];
@@ -232,7 +238,7 @@ export const gesteVersLaPorte = (ia: Marche, { vers }: Approche, target: Combata
 /** Le Tour laisse-t-il de quoi jouer `f` : le Mouvement de tout le geste, l'Action d'une paroi, ou l'un des deux sur une
  *  échelle, gravie en plusieurs fois ? Le Grimpant n'a que son Mouvement. LDB 15 l.55-57 ; LDB 85 l.162 */
 const grimpable = (ia: Tour, f: Franchissement): boolean => {
-  if (f.geste !== 'escalade' || hasAutoClimb(ia.enemy.traits, ia.input.catalogue)) return f.mouvement <= ia.input.movement;
+  if (f.geste !== 'escalade' || hasAutoClimb(ia.enemy, ia.input.catalogue)) return f.mouvement <= ia.input.movement;
   return !ia.input.sansAction || (!f.parAction && ia.input.movement > 0);
 };
 /** Les gestes d'arête (`franchissementsDeLaScene`) et les sauts ouverts que son Tour lui laisse depuis sa case. */

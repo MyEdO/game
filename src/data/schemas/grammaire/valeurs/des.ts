@@ -11,7 +11,7 @@ export const diceSpecSchema = nommerChamps(z.strictObject({ n: z.number(), sides
 export const regainDeCaracteristiqueSchema = nommerChamps(z.strictObject({ parJourDeRepos: z.number().int().positive().optional(), soinDeCritique: diceSpecSchema.optional() }), { parJourDeRepos: { label: "par jour de repos complet" }, soinDeCritique: { label: "au soin d’une Blessure critique" } });
 export type RegainDeCaracteristique = z.infer<typeof regainDeCaracteristiqueSchema>;
 
-/** Délai d'une maladie, en dés et unité : son Incubation, sa Durée, ce qui la prolonge. LDB 20 l.10-14 ; EDOC 052 l.75 */
+/** Délai d'une maladie, en dés et unité : son Incubation, sa Durée, ce qui la prolonge. LDB 20 l.10-14 ; EDOC 052 l.73 */
 export const delaiDeMaladieSchema = nommerChamps(z.strictObject({
   dice: diceSpecSchema,
   unite: enumNomme({ weeks: 'Semaines', days: 'Jours', hours: 'Heures', minutes: 'Minutes' }),
@@ -42,6 +42,3 @@ export const tirageSchema = nommerChamps(z.strictObject({ dice: diceSpecSchema }
  *  MDG 79 l.19-46 (Humeur de Manann). #1652 */
 export const effetSigneSchema = nommerChamps(z.strictObject({ sign: z.union([z.literal(1), z.literal(-1)]), dice: diceSpecSchema }), { sign: { label: "signe" }, dice: { label: "dés" } });
 
-/** Expression de dé écrite EN CHAÎNE (« 2d10 », « 1d10-4 », « 20+1d10 », « +2d10 ») : graphie hors
- *  grammaire dans la donnée authorée, où seule la clé `die` d'une table la porte. #1652 */
-export const EXPRESSION_DE_DE = /^\s*[+-]?\s*(\d+\s*\+\s*)?\d*\s*d\s*\d+\s*([+-]\s*\d+)?\s*$/i;

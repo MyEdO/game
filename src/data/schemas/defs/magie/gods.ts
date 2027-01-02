@@ -1,12 +1,12 @@
 /**
- * Schéma de `gods.json` — dérivé du contenu RÉEL (script d'inventaire) et de
- * `GodData` (`src/data/index.ts`). `blessings`/`miracles`/`chaosSpells` = ids de sort (`refs('spell')`).
+ * Schéma de `gods.json` — les cultes (LDB 41). `blessings`/`miracles`/`chaosSpells` = ids de sort (`refs('spell')`).
  */
 import { z } from 'zod';
 import { listeCle } from '../../grammaire/collection-cle';
 import { document } from '../../grammaire/document';
 import { acteReconnuSchema, commandementSchema } from '../../grammaire/motivation';
 import { effetDeclencheHorsSourcesSchema } from '../../grammaire/mecanique/usages';
+import { presentationDuChoixSchema } from '../../grammaire/presentation';
 import { ref, refs } from '../../grammaire/ref';
 import { prieresAuChoixSchema, verrousDePecheSchema } from '../../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
@@ -17,7 +17,7 @@ export const file = 'gods.json';
 export const famille = 'entite';
 
 /** Champs qu'une variante de `gods.json` republie, lus sur l'entrée effective du catalogue composé (`entreeDe`). CRB 060 l.41 ; CRB 074 */
-export const VARIANT_RESOLVED_FIELDS = ['commandements', 'penitences', 'chaosSpells', 'effects', 'source'] as const;
+const VARIANT_RESOLVED_FIELDS = ['commandements', 'penitences', 'chaosSpells', 'effects', 'source'] as const;
 
 const doc = document(
   'gods',
@@ -31,6 +31,8 @@ const doc = document(
     couleur: couleurHexSchema.optional(),
     /** DSLF 005 l.3 ; DSLF 016 l.31, l.37. */
     aspectDe: ref('god').optional(),
+    /** LDB 36 l.9 ; LDB 37 l.17 ; LDB 38 l.5, l.9 ; NADJ 52 l.19 */
+    races: refs('race', { min: 1 }).optional(),
     blessings: refs('spell'),
     miracles: refs('spell'),
     /** PDTC 35 l.5 */
@@ -53,12 +55,16 @@ const doc = document(
     serviteur: ref('creature').optional(),
     /** Le symbole sacré du culte (`emblemeDe`). LDB 26-35 */
     embleme: emblemeSchema.optional(),
+    /** Ce que montre l'écran où un joueur le choisit (`presentationDuChoix`, `src/hote/presentation.ts`). MyEdO/game#6587 */
+    presentation: presentationDuChoixSchema.optional(),
   },
   {
     grantGroups: { label: 'Groupes accordés' },
+    presentation: { label: 'Présentation au choix', hint: 'Ce que montre l’écran où le joueur le choisit : sa gravure, son propos, ses figures' },
     titre: { label: 'Épithète', hint: 'Sous-titre affiché sous le nom du dieu' },
     couleur: { label: 'Couleur de ses Prières', hint: 'Teinte `#rrggbb` du contour de ses Bénédictions, de ses Miracles et de ses Sorts, prise à la tenue ou au symbole de ses fidèles ; un aspect prend celle de son dieu' },
     aspectDe: { label: 'Aspect de', hint: 'Dieu dont ce culte est un aspect : l’aspect porte ses Miracles, le dieu ses Bénédictions' },
+    races: { label: 'Races', hint: 'Seuls les fidèles de ces races le servent par un Talent de Prière ; vide : tous' },
     blessings: { label: 'Bénédictions', inverseCodex: { detail: 'Bénédiction' } },
     miracles: { label: 'Miracles', inverseCodex: { detail: 'Miracle' } },
     miraclesFacultatifs: { label: 'Miracles facultatifs', hint: 'Miracles que la règle « Miracles facultatifs » ouvre aux fidèles', inverseCodex: { detail: 'Miracle facultatif' } },
@@ -98,4 +104,3 @@ export const meta = doc.meta;
 
 export const exposition = doc.exposition;
 
-export const cles = doc.cles;

@@ -4,17 +4,17 @@ import { ouvrirLeBanc } from '../banc.testkit';
 import { hitModifiers } from './hitModifiers';
 import { reveiller, type CauseDeReveil } from './reveil';
 import { removeActiveEffects, tickDurations } from '../../engine/conditions';
-import { clearGrapple, empoigner } from '../../engine/grapple';
-import { jouerLesFinsDEffet } from './triggeredTest';
-import { isMagicallyAsleep } from '../../engine/sommeil';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Combatant } from '../../engine/types';
+import type { AttackResult } from '../../engine/modeDeCombat';
+import { faitsDe, type Applique } from '../../engine/faits';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { isMagicallyAsleep } from '../../engine/sommeil';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { applyOps } from '../../engine/ops';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import type { AttackResult } from '../../engine/combat';
-import { faitsDe, type Applique } from '../../engine/faits';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { jouerLesFinsDEffet } from './testsSubis';
+import { empoigner, clearGrapple } from '../../engine/grapple';
 
 /** Le sommeil d'un Sort dont le dormeur sursaute, ou celui d'une drogue dont le livre ne le dit pas (LDB 72 l.18). */
 const sommeil = (sursaute: boolean): GameOp[] => endormi(sursaute
@@ -36,12 +36,12 @@ const mk = (over: Partial<Combatant> = {}, ops: GameOp[] = sommeil(true)): Comba
   applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 3, source: SOURCE, label: 'Sommeil', catalogue: catalogueDuProcessus() });
   return c;
 };
-const eveille = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 's', name: 'Dormeur', camp: 'groupe', conditions: [],
-  wounds: blessuresDeBase(12), traits: [], weapons: [], armour: { corps: 0 }, advantage: elanFixe(0),
+const eveille = (over: Partial<Combatant> = {}): Combatant => (combattantDeTest({
+  id: 's', label: 'Dormeur', camp: 'groupe', conditions: [],
+  wounds: blessuresDeBase(12), traits: [], weapons: [], advantage: elanFixe(0),
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, skills: [], talents: [],
   ...over,
-}) as unknown as Combatant);
+}));
 
 const wakeMod = () => hitModifiers().find((m) => m.id === 'wake-sleeper')!;
 let banc: ReturnType<typeof ouvrirLeBanc>;
@@ -69,7 +69,7 @@ describe('isMagicallyAsleep — dormeur ≠ KO', () => {
 });
 
 describe('wake-sleeper (modifier de touche)', () => {
-  const foe = (traits: { id: string }[] = []): Combatant => ({ id: 'a', name: 'Brute', camp: 'ennemis', traits } as unknown as Combatant);
+  const foe = (traits: { id: string }[] = []): Combatant => (combattantDeTest({ id: 'a', label: 'Brute', camp: 'ennemis', traits }));
 
   it('une attaque NORMALE réveille le dormeur et ANNULE le coup de grâce (il encaisse, ne meurt pas)', () => {
     const target = mk();

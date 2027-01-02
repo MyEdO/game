@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { actAfterIds, actFirstIds } from './turnEconomy';
 import { porteurEnVue } from './visionDuGroupe';

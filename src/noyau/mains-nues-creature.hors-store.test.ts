@@ -3,7 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { statblockToCombatant } from './monde/spawn';
-import { resolveMelee } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { makeRNG } from '../engine/dice';
 import type { CustomStatblock } from '../engine/statblock';
 import { desDe } from '../engine/dice.testkit';

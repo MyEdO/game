@@ -20,6 +20,10 @@ import { projeter } from './projection';
 import { fenetreADessiner } from './gestes';
 import { catalogueDeLaPartie } from './contenu';
 import type { Puce } from './elements';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const CATALOGUE = catalogueDeLaPartie([]);
 const effetsDu = (cas: (typeof MATRICE_DES_OPS_POSEES)[number]) => {
@@ -43,7 +47,7 @@ describe('l’op posée se rédige par le Codex', () => {
     ['charMod', 'Aldric subit −10 en Agilité pendant 2 Rounds (Sort de test).'],
     ['suppressSymptom', 'Aldric voit le symptôme Bubons suspendu pendant 2 heures (Sort de test).'],
     ['suppressTalents', 'Aldric voit suspendre ses Talents Béni, Invocation pendant 3 jours (Sort de test).'],
-    ['diseaseTestMod ciblé', `Aldric subit −10 aux Tests de maladie (${refLabel('maladies', { id: 'peste-noire' })}) (Sort de test).`],
+    ['diseaseTestMod ciblé', `Aldric subit −10 aux Tests de maladie (Grande peste de test) (Sort de test).`],
     ['martyr', 'Aldric voit les Dégâts qu’il subit reçus à sa place par le lanceur, qui ajoute 3 à son Bonus d’Endurance contre eux pendant 3 Rounds (Sort de test).'],
     ['domeWard', `Aldric est sous un dôme : il gagne le Trait ${refLabel('traits', { id: 'protection' })} (6+) contre les attaques magiques ou à distance venant de l'extérieur pendant 3 Rounds (Sort de test).`],
     ['arrowWard', "Aldric est couvert par une Zone d'Effet qui détruit les projectiles organiques qui y entrent pendant 3 Rounds (Sort de test)."],

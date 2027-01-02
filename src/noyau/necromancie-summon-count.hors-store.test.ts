@@ -12,7 +12,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { castCommitZone } from './combat/lancement';
 import { findSpellById } from '../data';
-import { evaluateCasting } from '../engine/magic';
+import { evaluateCasting } from '../engine/testDeMagie';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import type { Combatant } from '../engine/types';
 import type { TestResult } from '../engine/tests';

@@ -1,17 +1,19 @@
 /**
  * La cible `navire` d'un EffectOp (#1652) : la COQUE du navire de campagne — sa coque de trajet quand un
- * voyage la porte, sinon sa coque bâtie depuis `vessel` (l'escale). Les ops de NAVIRE (`OPS_DU_NAVIRE`,
- * `engine/ops.ts`) s'y résolvent ici, les autres passent par `applyLeafOps` sur cette coque, puis ses
+ * voyage la porte, sinon sa coque bâtie depuis `vessel` (l'escale). Les ops de NAVIRE (`FAMILLES_DU_NAVIRE`,
+ * `engine/famillesDOps.ts`) s'y résolvent ici, les autres passent par `applyLeafOps` sur cette coque, puis ses
  * Blessures sont persistées sur `vessel.wounds`. MDG 79 l.5-46, l.52-181
  */
+import { tiragesDuFlow } from '../engine/tiragesDeFlow';
+import { deDesPostesPerdus, postesPerdus, nombreDInscrits, shipboardSouls } from './registresDuBord';
 import {
   entreeDeConsequencePerdue,
-  entreeDeNarration,
   entreeDeSansObjet,
   type EntreeDuJournal,
-  type RaisonDuRefus,
   type SourceDuFait,
+  entreeDeNarration,
 } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -42,12 +44,13 @@ import { bateauDeLaCompagnie, coqueDuBateau, repareEnRoute, type BateauPossede }
 import { voyageursDuHeros } from './voyageursDuTrajet';
 import { detruireLaPossession } from './possessionsFlow';
 import type { IdDeCompagnie } from './designations';
-import { flowFromEffects, reecrireLesOps, type EffectOp } from '../engine/flowCore';
-import { tiragesDuFlow } from '../engine/tiragesDeFlow';
+import { flowFromEffects, type EffectOp } from '../engine/flowCore';
+import { reecrireLesOps } from '../engine/marcheDuFlux';
 import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/jetDuTestDeclenche';
 import { caracDuCombattant, type Referent, resolveFormula } from '../engine/formule';
-import { hasCondition, retirerLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { retirerLEtat } from '../engine/poseDesEtats';
 import { estNavire, profilNavalDe } from '../engine/coque';
 import { exposedCrew } from '../engine/shipCritical';
 import { cargoBasePrice, cargoTotalEnc, spoilCargoByEnc, spoilCargoByPct, lotQuiBrule, valeurDeLaCargaison, type CargoLot } from '../engine/cargo';
@@ -67,7 +70,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 import { navigationAerienne } from '../engine/airNavigation';
-import { brulerAuCombat, tientLeVentDeTempete, tomberDuCiel } from './airVoyageFlow';
+import { brulerAuCombat, tientLeVentDeTempete } from './airVoyageFlow';
+import { tomberDuCiel } from './altitudeDuVol';
 import { encPerduParRound } from '../engine/shipCritical';
 import { ouvrirLesCritiques, tetesDeLOp } from './critiqueDeNavire';
 import type { FragmentDeTables } from './tablesPosees';
@@ -76,7 +80,6 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { applyVesselCrewLoss, resolveShipUnits, roleParDefaut } from './shipCrew';
-import { deDesPostesPerdus, nombreDInscrits, postesPerdus, shipboardSouls } from './registresDuBord';
 import { REGISTRES_DU_BORD, type CampaignVessel, type EtatObserve, type Jeu, type RegistreDuBord } from './etat';
 import { combattreEnMer } from './voyageEnMer/abordage';
 import { coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire, peserLaCoque, persistHullWounds, voyageShip } from './voyageEnMer/coque';

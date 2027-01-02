@@ -1,3 +1,6 @@
+import { opJaugeDe } from './opJauge';
+import { PASSAGES_AU_PLUS } from '../../../../engine/tiragesDeFlow';
+import { PARTICIPANTS_HORS_DU_TEST } from './tests';
 import { nommerChamps, nommerNoeud, variante } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
@@ -10,32 +13,28 @@ import { entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
 import {
   differeesDeRangeeInertes,
-  estNomDAttaquesSubies,
-  estNomDOpDuNavire,
-  estNomDOpDuWalkerDeCombat,
   opsJoueesEnPlace,
   type OpParcourue,
+  FAMILLES_DU_NAVIRE,
+  FAMILLES_DU_WALKER_DE_COMBAT,
+  estNomDOpDeFamille,
+  estOpDeFamille,
 } from '../../../../engine/famillesDOps';
 import {
   DECLENCHEURS_D_ATTAQUE_GRATUITE,
   DECLENCHEURS_DE_L_ISSUE_D_UN_TEST,
   DECLENCHEURS_HORS_COMBAT,
   DECLENCHEURS_SANS_DE,
-  flowHasFreeAttack,
-  flowHasImpureOp,
   flowHasOpADe,
   flowHasTest,
-  flowJeteParLAuteur,
   flowPorteUneOp,
   isEffectOp,
   isFlowNode,
-  participantsHorsDeLeurTest,
   walkFlow,
 } from '../../../../engine/flowCore';
-import { PASSAGES_AU_PLUS } from '../../../../engine/tiragesDeFlow';
+import { flowHasFreeAttack, flowHasImpureOp, flowJeteParLAuteur, participantsHorsDeLeurTest } from '../../../../engine/marcheDuFlux';
 import type { CheminDeFlow, Flow } from '../../../../engine/flowCore';
 import { idDIconeSchema, enumNomme, genreDArmeSchema } from '../valeurs/enums';
-import { charKeySchema } from '../valeurs/profil';
 import {
   formulaSchema,
   formuleNommee,
@@ -48,14 +47,16 @@ import {
 } from '../valeurs/formules';
 import { periodeDHorlogeSchema } from '../valeurs/durees';
 import { perSLSchema } from '../valeurs/plages';
-import { idDe, marquerOpAtteinte, raffinementDeCatalogue, ref, refs, relireChargeSansReperes } from '../ref';
+import { charKeySchema } from '../valeurs/profil';
+import { idDe, marquerOpAtteinte, ref, refs, relireChargeSansReperes } from '../ref';
+import { raffinementDeCatalogue } from '../raffinement';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import type { AuPeche } from './familles';
 import type { RegimeDuChamp, SchemaDuPayload, GameOp, GameOpDeSceneAuteur } from './typesDesOps';
-import type { OPS_AU_REGIME_DU_NAVIRE, rollTableDe, DeclarationsDOps, construire } from './opsRecursives';
+import type { OPS_AU_REGIME_DU_NAVIRE, DeclarationsDOps, construire } from './declarationsRecursives';
 import type { PayloadDeclare, CleRefusee, CoutDuChoix } from './valeursDOp';
 import type { Regimes, ClasseRestreinte, SortieDesOps, CHOIX_DE_LA_CIBLE, PAR_ADVERSAIRE_ENGAGE, REPETITIONS, REPARTITIONS } from './regimes';
-import { cibleObjetSchema, opJaugeDe, diagnosticsDeCharge, prixDuChoixSchema, deSaReserve, formuleParDRSchema } from './valeursDOp';
+import { cibleObjetSchema, diagnosticsDeCharge, prixDuChoixSchema, deSaReserve, formuleParDRSchema } from './valeursDOp';
 import {
   OPS_A_CHEMIN_RESTREINT,
   CLASSES_RESTREINTES,
@@ -67,9 +68,11 @@ import {
   TEMOINS_DE_L_EVENEMENT,
 } from './regimes';
 import { conditionSchema } from './conditions';
-import { noeudDeTest, PARTICIPANTS_HORS_DU_TEST } from './tests';
+import { noeudDeTest } from './tests';
 import type { LienRecursif, Condition, cibleDeFeuilleSchema } from './conditions';
 import { effectTargetingSchema, effectTriggerSchema, natureDEntreeSchema } from './declencheurs';
+import { type rollTableDe } from './opsPorteuses';
+import { enTexte } from '../../../../lib/enTexte';
 
 /** La feuille `noeud` d'un payload au dialecte du Péché : `formulaSchema` (facultative ou non) devient `formulaSinSchema`. */
 export const feuilleAuPeche = (noeud: z.ZodType): z.ZodType =>
@@ -111,7 +114,7 @@ export type DeclarationAuRegime<K, D, R> = K extends keyof typeof OPS_AU_REGIME_
 export type CatalogueDePayloads<D, R> = { [K in keyof D & string]: SchemaAuRegime<K, DeclarationAuRegime<K, D[K], R>, R> };
 
 /** Les quantités qu'une op exécutée résout à la pose et qu'un passif porte déjà en nombre, comme `moveMod`
- *  (`modDeMouvementPassifSchema`). LDB 46 l.122 ; LRCC 23 l.467 ; VDM 45 l.108 */
+ *  (`modDeMouvementPassifSchema`). LDB 46 l.122 ; LRCC 23 l.465 ; VDM 45 l.108 */
 export const QUANTITES_FIGEES = {
   testMod: { amount: z.number() },
   charMod: { mod: z.number() },
@@ -198,7 +201,7 @@ export function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R ext
     lire: (v: unknown, ctx: z.RefinementCtx) => unknown;
   },
 ) {
-  const refusee = (op: string) => CLASSES_RESTREINTES.find((classe) => regimes[classe] !== 'admis' && OPS_A_CHEMIN_RESTREINT[classe].estNom(op));
+  const refusee = (op: string) => CLASSES_RESTREINTES.find((classe) => regimes[classe] !== 'admis' && estNomDOpDeFamille(op, ...OPS_A_CHEMIN_RESTREINT[classe].familles));
   const tablesJouees = z.unknown().check(tablesJoueesSans(refusee));
   const chargeDe = (v: unknown): D[keyof D] | undefined =>
     estObjet(v) && typeof v.op === 'string' && Object.prototype.hasOwnProperty.call(charges, v.op) ? charges[v.op as keyof D] : undefined;
@@ -246,7 +249,7 @@ export function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R ext
         : [issue]);
     const refus = diagnostics?.cleRefusee?.(v);
     for (const issue of refus ? issues.flatMap(i => nommerCleRefusee(i, refus)) : issues)
-      ctx.addIssue({ ...issue, message: `GameOp « ${op} » : ${issue.message}` });
+      ctx.addIssue({ ...issue, message: `GameOp « ${enTexte(op)} » : ${issue.message}` });
     return z.NEVER;
   };
   const union = marquerProduit(z.transform(lire), 'construire', 'gameOp');
@@ -578,6 +581,18 @@ export function arbreDeFlow<E, T, C, D, N extends FormesDeFlow = NoeudsDeScene>(
   });
 }
 
+/** Un Flow dont la racine porte un Test à elle, `test`, et dont chaque branche est l'arbre `branche` (`arbreDeFlow`) : une
+ *  seule union à son `kind`, où une racine inachevée garde sa variante. */
+export function racineDeFlow<E, T extends z.ZodType, C, D, B extends z.ZodType>(feuille: z.ZodType<E>, condition: z.ZodType<D>, cout: z.ZodType<C>, test: T, branche: B) {
+  type Racine = z.output<ReturnType<typeof noeudDeTest<T, B>>> | Exclude<z.output<B>, { kind: 'test' }>;
+  const racine = branchesDeFlow(feuille, condition, cout, test, branche, { noeuds: [] }) as unknown as z.ZodType<Racine>;
+  // Une branche prouve le placement de ses propres cibles : reste l'effet posé à la racine même.
+  return racine.superRefine((v, ctx) => {
+    const r = v as ArbreDeFlow<unknown, { crewTestType?: unknown; chacun?: unknown }, unknown, unknown>;
+    if (r.kind === 'effet' && participantsHorsDeLeurTest(r).length) ctx.addIssue({ code: 'custom', path: ['effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
+  });
+}
+
 /** Le ciblage `on` rend-il au plus une cible ? */
 const viseAuPlusUn = (on: z.output<typeof effectTargetingSchema>): boolean =>
   (typeof on === 'string' ? on === 'soi' || on === 'victime' || on === 'cavalier' || on === 'sonVehicule' : 'pick' in on && on.max === 1);
@@ -751,7 +766,7 @@ export const controlerLaCibleDeLaFeuille = (regimes: Regimes): z.core.$ZodCheck<
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'table', 'id'], message: `la table « ${o.table.id} » déplace une jauge de personnage : le navire ne la tient pas.` });
       else if (porteur === 'personnage' && 'tenue' in o)
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'tenue'], message: 'Seule une jauge de navire se tient à un score.' });
-      else if (feuille.on !== 'navire' && estNomDOpDuNavire(o.op))
+      else if (feuille.on !== 'navire' && estOpDeFamille(o, ...FAMILLES_DU_NAVIRE))
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: `« ${o.op} » ne se joue que sur le navire : sa feuille vise « on: navire ».` });
     }
     if (regimes.opsDuNavire === 'admis')
@@ -760,9 +775,9 @@ export const controlerLaCibleDeLaFeuille = (regimes: Regimes): z.core.$ZodCheck<
     if (ops.length > 1 && ops.some((o) => o.op === 'aLaVictoireEnRoute')) ctx.addIssue({ code: 'custom', path: ['ops'], message: '« aLaVictoireEnRoute » est seule dans sa feuille : la bande qu’elle attend s’écrit en Effet précédent.' });
     if (regimes.attaquesSubies !== 'admis') return;
     if (!CIBLES_AU_COMBAT.includes(feuille.on)) opsJoueesEnPlace(ops).forEach(({ o, chemin }) => {
-      if (estNomDOpDuWalkerDeCombat(o.op)) ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: `« ${o.op} » ne se joue que sur qui se bat : sa feuille vise « on: combattants » ou « on: combattantAuHasard ».` });
+      if (estOpDeFamille(o, ...FAMILLES_DU_WALKER_DE_COMBAT)) ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: `« ${o.op} » ne se joue que sur qui se bat : sa feuille vise « on: combattants » ou « on: combattantAuHasard ».` });
     });
-    if (!ops.some((o) => estNomDAttaquesSubies(o.op))) return;
+    if (!ops.some((o) => o.op === 'attaquesSubies')) return;
     if (ops.length > 1) ctx.addIssue({ code: 'custom', path: ['ops'], message: '« attaquesSubies » est seule dans sa feuille : ce qui la suit s’écrit en Effet suivant.' });
     if (!CIBLES_UNIQUES.includes(feuille.on)) ctx.addIssue({ code: 'custom', path: ['on'], message: '« attaquesSubies » vise une cible unique : « on: heros » ou « on: membreAuHasard ».' });
   };

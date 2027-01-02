@@ -8,7 +8,7 @@ export function listeSansCle<N extends z.ZodArray>(liste: N): N {
   return liste;
 }
 
-/** Lit la déclaration portée par ce nœud de tableau. */
+/** Lit la déclaration portée par ce nœud de tableau. @internal */
 export function estListeSansCle(noeud: unknown): boolean {
   return typeof noeud === 'object' && noeud !== null && LISTES_SANS_CLE.has(noeud);
 }

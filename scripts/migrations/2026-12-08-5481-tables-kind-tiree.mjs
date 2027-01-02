@@ -1,5 +1,5 @@
 /**
- * Migration #5481 — le document `tables` (`src/data/schemas/defs/tables.ts`) gagne le discriminant `kind` REQUIS :
+ * Migration #5481 — le document `tables` (`src/data/schemas/defs/regles/tables.ts`) gagne le discriminant `kind` REQUIS :
  * `tiree` (une table tirée, qui porte son dé `die`) ou `parValeur` (une table lue par une valeur de l'état, sans dé).
  *
  *   fichier          entrée               avant              après                       source

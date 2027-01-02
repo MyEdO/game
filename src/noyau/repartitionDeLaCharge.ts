@@ -10,7 +10,8 @@ import { BANDAGES } from '../engine/healing';
 import { encombrementPorte, maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { isRation } from '../engine/items/inventaire';
 import { refusDOter } from '../engine/items/mecanisme';
-import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeGeste } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { isHeld } from '../engine/weaponLoad';
@@ -22,9 +23,10 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { possessionsDuPlan } from './monde/planDuNiveau';
 import { refusDePoser } from './objetsAuSol';
 import type { DonDeSac } from './partageDesSacs';
-import { transmettreLObjet } from './partyFlow';
+import { transmettreLObjet } from './progressionDuHeros';
 import { refuserGeste } from './refusVisible';
 import { refusDInventaire } from './verrousDeFiche';
+import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -33,7 +35,7 @@ export const surchargeDe = (h: Combatant, cat: Catalogue): number => Math.max(0,
 
 /** Ce que `h` a dans son sac et qui peut le quitter : ni ce qu'il porte, tient ou garde dans une panoplie, ni son argent, ses munitions,
  *  un contenant plein et ce qu'il contient, ni ce que son plan attend (`possessionsDuPlan`), ni ce qu'on ne lui prend pas. */
-function amovibles(s: EnJeu, h: Combatant): ItemInstance[] {
+export function amovibles(s: EnJeu, h: Combatant): ItemInstance[] {
   const cat = catalogueDu(s), items = h.items ?? [];
   const duPlan = possessionsDuPlan(h, cat);
   const enPanoplie = new Set((h.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));
@@ -93,6 +95,17 @@ function repartirLaCharge(get: Get, set: SetFn): void {
     return de ? [{ qui: nomDe(h), de }] : [];
   }) })]);
 }
+
+/** Les actions que `creerActionsDeLaCharge` joue. */
+export interface ActionsDeLaCharge {
+  /** Passe le butin des membres trop chargés du groupe à ceux qui ont de la place (`repartitionDeLaCharge.ts`). LDB 61 l.5 */
+  repartirLaCharge: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  repartirLaCharge: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDeLaCharge>;
 
 /** Les corps des verbes de la charge du groupe. */
 export const creerActionsDeLaCharge = (get: Get, set: SetFn) => ({ repartirLaCharge: () => repartirLaCharge(get, set) }) satisfies FabriqueDuNoyau;

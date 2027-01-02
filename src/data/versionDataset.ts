@@ -26,7 +26,7 @@ function cellule(cle: CleDeDataset): Cellule {
   return c;
 }
 
-/** Version courante d'un dataset — 0 tant qu'aucune édition n'a eu lieu, +1 par écriture au seam. */
+/** Version courante d'un dataset — 0 tant qu'aucune édition n'a eu lieu, +1 par écriture au seam. @internal */
 export function versionDuDataset(cle: CleDeDataset): number {
   return VERSIONS.get(cle)?.v ?? 0;
 }
@@ -88,9 +88,8 @@ export const datasetAuSeed = (cle: CleDeDataset): boolean => {
 export const bibliothequeAuSeed = (): boolean => edites === 0;
 
 /**
- * Mémo d'une valeur DÉRIVÉE d'un dataset, invalidé par sa version — le NOYAU partagé de tout index
- * vivant (`indexParId`/`indexParChamp`, `src/data/index.ts`) et de toute vue dérivée (`TRAITS`,
- * `siegeEngines`, `defsGlobaux`). Le calcul est PARESSEUX : rien ne se construit à
+ * Mémo d'une valeur DÉRIVÉE d'un dataset, invalidé par sa version — pour toute vue dérivée de niveau module ;
+ * une entrée se lit par son id à `entreeDe` (`src/data/schemas/catalogue/catalogue.ts`). Le calcul est PARESSEUX : rien ne se construit à
  * l'import, la première lecture paie.
  */
 export function memoParVersion<T>(cle: CleDeDataset | readonly CleDeDataset[], calcul: () => T): () => T {
@@ -113,47 +112,4 @@ export function memoParVersion<T>(cle: CleDeDataset | readonly CleDeDataset[], c
     }
     return valeur;
   };
-}
-
-/** Une entrée d'un dataset sans `variants` : l'entrée d'un dataset à variantes (`options.variantes`) se lit effective,
- *  sous un catalogue (`entreeDe`), jamais par un index de sa base. */
-type SansVariantes<T> = [T] extends [{ readonly variants?: infer V }] ? (unknown extends V ? unknown : never) : unknown;
-
-/**
- * INDEX VIVANT par un CHAMP quelconque (libellé, libellé minuscule, Vent, manœuvre octroyée…) : rend
- * l'ACCESSEUR, jamais la `Map` — l'index se reconstruit tout seul à la première lecture qui suit une
- * écriture au seam. `entrees` est le binding VIVANT du dataset (muté en place, identité stable) ;
- * une clef `undefined` écarte l'entrée de l'index (filtre porté par la clef, jamais par un
- * `entrees.filter(…)` qui figerait un tableau).
- */
-export function indexParChamp<T, K>(
-  cle: CleDeDataset,
-  entrees: readonly T[] & SansVariantes<T>,
-  clef: (e: T) => K | undefined,
-): (k: K | null | undefined) => T | undefined {
-  const index = memoParVersion(cle, () => {
-    const m = new Map<K, T>();
-    for (const e of entrees) {
-      const c = clef(e);
-      if (c !== undefined) m.set(c, e);
-    }
-    return m;
-  });
-  return (k) => (k == null ? undefined : index().get(k));
-}
-
-/** Index par `id` de chaque binding de dataset : UN par tableau, quel que soit le lecteur. */
-const INDEX_PAR_ID = new WeakMap<readonly unknown[], { cle: CleDeDataset; index: (id: string | null | undefined) => unknown }>();
-
-/** INDEX VIVANT par `id` STABLE — la forme de très loin la plus fréquente d'`indexParChamp`. Partagé
- *  par binding : deux lecteurs du même dataset (finder `findXById`, porte `entreeDeCategorie`) lisent
- *  le MÊME index. */
-export function indexParId<T extends { id: string }>(
-  cle: CleDeDataset,
-  entrees: readonly T[] & SansVariantes<T>,
-): (id: string | null | undefined) => T | undefined {
-  let lu = INDEX_PAR_ID.get(entrees);
-  if (!lu) INDEX_PAR_ID.set(entrees, (lu = { cle, index: indexParChamp(cle, entrees, (e) => e.id) }));
-  else if (lu.cle !== cle) throw new Error(`indexParId : le binding de « ${lu.cle} » est relu sous la clé « ${cle} »`);
-  return lu.index as (id: string | null | undefined) => T | undefined;
 }

@@ -1,17 +1,18 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { emptyScene, type Scene, type WallClimb } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { type WallClimb } from './monde/escalade';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { engage, disengageFrom } from '../engine/engagement';
 import { mountUp } from './mount';
 import { computeMoveReach, resolveMovement } from './combat/deplacement';
 import { intentAllowedFor } from './netOwnership';
-import { appliquerLIntentionDUnSiege, GUEST_INTENTS } from './intentionsDeSiege';
+import { appliquerLIntentionDUnSiege, verbesDInvite } from './intentionsDeSiege';
 import { planFranchissement } from './fallMove';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { gesteDArete } from './gesteDArete';
@@ -25,8 +26,10 @@ import type { BattleZone } from './monde/zones';
 import { surLOccupant } from './monde/zones.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { humanizeRefus } from './codex/refus';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -187,7 +190,7 @@ describe('#2190, #3611 — la case de départ se lit dans l’état : une destin
     const c = CAS[2];
     const { H } = combat(c.scene(), ailleurs);
     banc.setState({ net: { ...NET0, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
-    expect(GUEST_INTENTS.has('franchirLArete')).toBe(true);
+    expect(verbesDInvite().has('franchirLArete')).toBe(true);
     expect(intentAllowedFor(g(), 1, 'franchirLArete', [c.vers, c.geste])).toBe(true);
     const recus: RaisonDuRefus[] = [];
     const recevoirLeRefus = (raison: RaisonDuRefus): void => { recus.push(raison); };
@@ -230,7 +233,7 @@ describe('couple monté (LDB 14 l.177 ; CRB 032 l.53 ; #2205) : la chute à dess
     foe.dead = false;
     placeCombatant(foe, g().scene!, top);
     mountUp(H, foe, []);
-    for (const c of [H, foe]) c.wounds = blessuresDeBase(60, 60, c);
+    for (const c of [H, foe]) poserLesBlessures(c, blessuresDeBase(60, 60, c));
     return { H, foe };
   };
 

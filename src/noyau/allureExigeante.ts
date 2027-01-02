@@ -1,13 +1,13 @@
 /** L'ALLURE EXIGEANTE d'un bateau de descente : ce que le Test du jour de son barreur laisse à sa vitesse, et l'avarie qu'un Échec
  *  Stupéfiant fait à l'Amélioration qui la lui donne. MSRC 39 l.35 */
 import { allureExigeanteDe } from '../engine/navalTraits';
-import { palierDuJet } from '../engine/tests';
 import { entreeDeNarration } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { CascadeApplier } from './cascade';
 import { patchDay } from './jourDuFleuve';
 import { abimerLAmelioration } from './voyageEnMer/coque';
+import { palierDuJet } from '../engine/paliersDeTest';
 
 export const ALLURE_DU_JOUR = 'fleuve-allure';
 

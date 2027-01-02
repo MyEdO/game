@@ -1,4 +1,5 @@
 /** Les effets et leurs tests en mots. */
+import type { PhenomenonScope } from '../../../data/schemas/catalogue/arcanePhenomena';
 import {
   type CoutDuChoix,
   type PartDeLEntreprise,
@@ -12,25 +13,26 @@ import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { deElide, enTete, t } from '../../../i18n';
 import { libelleDElan } from '../../../engine/elan';
 import { type Flow, libelleEffet } from '../../../data/schemas/defs-scenes/effets';
-import { type EffectOp, type FlowTest, avecLArgument, optionDOffice } from '../../../engine/flowCore';
+import { type EffectOp, type FlowTest, optionDOffice } from '../../../engine/flowCore';
+import { avecLArgument } from '../../../engine/marcheDuFlux';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
-import { findEffectTableById } from '../../../data/schemas/catalogue/effectTables';
-import { type TestDeclare, groupesLabel, refLabel, testSkillLabel } from '../../../data/schemas/catalogue/libelles';
+import { groupesLabel, refLabel, testSkillLabel, type TestDeclare } from '../../../data/schemas/catalogue/libelles';
 import { avecSigne } from '../../../lib/avecSigne';
 import { CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, type Difficulty, libelleDeDifficulte } from '../../../engine/types';
 import type { PassifDInversion } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { contexteDeTestSchema } from '../../../data/schemas/grammaire/valeurs/enums';
-import type { PhenomenonScope } from '../../../data/arcanePhenomena';
 import type { CastingNumberMod, CastingNumberScope } from '../../../engine/castingNumber';
 import { assertNever, deFormule, humanizeFormula, montantEnMonnaie } from './nombres';
 import type { EtatDeclare } from '../../../data/schemas/defs-scenes/formes-d-etat';
 import { humanizeCondition, repartitionDite } from './conditions';
 import { humanizeOp } from '../humanize';
+import { type FlowADire, estDeBoucle, feuilleDeBoucleDite } from './feuilleDeBoucle';
 import type { Formula } from '../../../engine/ops/formules';
-import { domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
 import { donneDuTalentSchema } from '../../../data/schemas/defs/personnages/talents';
 import { testDeFouleSchema } from '../../../data/schemas/grammaire/sort';
+import { findEffectTableById } from '../../../data/schemas/catalogue/effectTables';
+import { domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
 
 /** Libellé du coût d'un nœud `choix`, commun à la fenêtre du choix, à la phrase joueur et au détail technique ; `sorte`
  *  celui de l'élan. AA 49 l.11 */
@@ -44,7 +46,7 @@ export function libelleDuCout(cout: CoutDuChoix, sorte: 'cout' | 'coutEnToutesLe
 
 /** Les options d'un `choix` qui se disent : la dernière se tait quand elle ne joue rien (renoncer) ; celle qui propose les
  *  entrées d'une source se dit « au choix », sans les effets que l'entrée remplit. Lecture PARTAGÉE par tous les lecteurs. */
-export const optionsDites = <O extends { label: string; parmi?: unknown; flow?: Flow }>(options: readonly O[]): readonly O[] =>
+export const optionsDites = <O extends { label: string; parmi?: unknown; flow?: FlowADire }>(options: readonly O[]): readonly O[] =>
   (optionDOffice(options).flow ? options : options.slice(0, -1)).map((o) => (o.parmi
     ? { ...o, label: t('opt.parmi', { option: o.label, entree: t('codex.flow.choix.parmi') }), ...(o.flow ? { flow: avecLArgument(o.flow, {}) } : {}) } : o));
 
@@ -152,7 +154,7 @@ export const adversairesAuChoixDits = ({ count: nombre, range: portee, engages, 
   [t(autourDeLaCible ? 'codex.flow.auChoix.autourDeLaCible' : 'codex.flow.auChoix', { n: humanizeFormula(nombre, cat), compte: Number(nombre) }), engages ? t('codex.flow.auChoix.engages') : '', portee === undefined ? '' : t(autourDeLaCible ? 'codex.flow.auChoix.portee.autourDeLaCible' : 'codex.flow.auChoix.portee', { n: humanizeFormula(portee, cat) }), enVue ? t('codex.flow.auChoix.enVue') : ''].join('');
 
 /** Un Flow absent, ou une `sequence` sans étape, qui n'a rien à dire. */
-export const flowMuet = (f: Flow | undefined): boolean => !f || (f.kind === 'sequence' && f.etapes.length === 0);
+export const flowMuet = (f: FlowADire | undefined): boolean => !f || (f.kind === 'sequence' && f.etapes.length === 0);
 
 /** La garde `flow` des commandements du dieu `dieu` (celui du lanceur, sans lui), le Test qu'elle demande et ce que son échec
  *  coûte. LDB 41 l.76 ; CRB 066 l.77 */
@@ -167,7 +169,7 @@ export function gardeDite(flow: Flow, dieu: string | null, cat: Catalogue): stri
 
 /** Les étapes qui tirent toutes de même sur une table, une par Domaine du Chaos du lanceur : la formule une fois, puis la table de chaque
  *  Domaine ; `undefined` si elles disent autre chose. EDOC 103 l.9-15 */
-function tablesParDomaineDuChaos(etapes: readonly Flow[], cat: Catalogue): string | undefined {
+function tablesParDomaineDuChaos(etapes: readonly FlowADire[], cat: Catalogue): string | undefined {
   const branches = etapes.flatMap((s) => {
     if (s.kind !== 'si' || s.sinon || s.condition.kind !== 'casterChaosDomain' || s.alors.kind !== 'effet' || s.alors.effet.type !== 'ops') return [];
     const [op, ...autres] = s.alors.effet.ops;
@@ -192,12 +194,12 @@ export function combineDit<F>({ test, echec, premiereSeule = echec, secondeSeule
 
 /** Effet MÉCANIQUE d'un Flow en prose JOUEUR — « Si {condition}, {conséquence}. » / « Jet de … : en cas
  *  de réussite … ». Switch EXHAUSTIF sur les kinds de Flow (never en default). SOURCE UNIQUE joueur. */
-export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
+export function humanizeFlow(f: FlowADire, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
   switch (f.kind) {
     case 'effet': {
       const e = f.effet;
       if (e.type === 'ops') return `${e.ops.map((op) => humanizeOp(op, cat)).filter(Boolean).join(' ; ')}${dureeDeLaFeuille(e, cat)}`;
-      return e.type === 'setFlag' ? '' : libelleEffet(e.type);
+      return estDeBoucle(e) ? feuilleDeBoucleDite(e, cat) : e.type === 'setFlag' ? '' : libelleEffet(e.type);
     }
     case 'sequence': return tablesParDomaineDuChaos(f.etapes, cat) ?? f.etapes.map((s) => humanizeFlow(s, etats, cat)).filter(Boolean).join(' ; ');
     case 'si': {
@@ -209,7 +211,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
       // lecture déclarée : la fiche Codex dit la Condition d'accès authorée
       const { when: gate } = f.test;
       const sujet = `${deElide(who)}${precisionsDuJet(f.test, etats, cat)}${gate ? t('codex.flow.jetGate', { cond: humanizeCondition(gate, etats, false, cat) }) : ''}`;
-      const dit = (branche: Flow): string => humanizeFlow(branche, etats, cat) || t('codex.flow.rien');
+      const dit = (branche: FlowADire): string => humanizeFlow(branche, etats, cat) || t('codex.flow.rien');
       const combine = combineDit(f, dit, cat);
       if (combine) return t(f.test.opposed ? 'codex.flow.jetCombineOppose' : 'codex.flow.jetCombine', { ...combine, sujet, ok: dit(f.reussite), ko: dit(f.echec) });
       if (f.test.tiers) return t('codex.flow.jetDuTiers', { creature: refLabel('creatures', f.test.tiers, undefined, cat), sujet, ok: dit(f.reussite), ko: dit(f.echec) });
@@ -277,7 +279,7 @@ export function humanizeDonneDuTest(test: EntreeDuDataset<'talents'>['test'] | u
 }
 
 /** Wrapper : effet de Flow rendu comme UNE phrase (majuscule initiale). Utilisé par `describe`. */
-export function humanizeFlowSentence(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
+export function humanizeFlowSentence(f: FlowADire, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
   return enTete(humanizeFlow(f, etats, cat));
 }
 

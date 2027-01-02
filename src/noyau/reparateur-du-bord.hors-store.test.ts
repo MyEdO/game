@@ -1,3 +1,4 @@
+import { testeurPrevu } from './jetDeGroupe';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
@@ -10,7 +11,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { aguerrir, mettreAQuai } from './descente.testkit';
 import { reparationDeCommande } from './riverVoyageFlow';
-import { testeurPrevu } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

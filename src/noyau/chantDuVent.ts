@@ -5,7 +5,6 @@
  */
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { isOutOfAction } from '../engine/conditions';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { GesteOffertPorte } from '../engine/gesteOffert';
 import { hasSkillAdvance } from '../engine/skills';
@@ -13,6 +12,7 @@ import type { Combatant } from '../engine/types';
 import { sansVoix, sonParvient } from '../engine/voix';
 import type { Get, Set } from './flowTypes';
 import { acteursEnJeu, actorIn, ecrireActeur } from './monde/combatants';
+import { isOutOfAction } from '../engine/poseDesEtats';
 
 /** Le chant de `c` porte-t-il jusqu'à `lanceur`, un autre que lui ? VDM 23 l.29 */
 export const chantePour = (c: Combatant, lanceur: Combatant, cat: Catalogue): boolean =>

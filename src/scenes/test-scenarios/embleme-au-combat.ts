@@ -9,6 +9,7 @@ import { herosDeScenario } from './_heros';
 import type { Combatant } from '../../engine/types';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import { poserLInventaire } from '../../engine/items/pose';
 
 /**
  * EMBLÈME AU COMBAT (#3253) — le corps d'un combattant porte, posé au combat, l'emblème que nomme sa donnée.
@@ -16,12 +17,14 @@ import type { Scene } from '../../noyau/monde/scene';
  * Le Porte-écu tient l'arme simple (forme épée) en main principale et le bouclier en main secondaire ; son apparence d'auteur nomme
  * l'emblème `taureau-rouge` de la garde-robe (`appearanceOverride.embleme`, lu par `emblemeDe`). L'hôte compose son
  * corps sur la base servie et pose l'emblème sur la surface `blason` de l'élément qui monte le bouclier, par la même
- * primitive que l'atelier. Le Chasseur, puis l'orc, au contact après la charge, jouent le
- * tour d'un combat court.
+ * primitive que l'atelier. Le Cultiste, au bouclier, n'a pas d'emblème d'auteur : il porte celui de la faction dont il
+ * est membre (`main-pourpre`, #6180). Le Chasseur, puis l'orc, au contact après la charge, jouent le tour d'un combat
+ * court.
  */
 
 const HERO_START = { x: 3, y: 4 };
 export const EMBLEME = 'taureau-rouge';
+export const FACTION = 'main-pourpre';
 
 const PORTE_ECU: FicheDeHeros = {
   speciesId: 'humains-reiklander',
@@ -42,7 +45,7 @@ const PORTE_ECU: FicheDeHeros = {
 function porteEcu(idNeuf: FabriqueDId): Combatant {
   const h = heroDeFiche(PORTE_ECU, idNeuf);
   const tenu = (id: string) => itemFromTrappingById(id, idNeuf)!;
-  h.items = [tenu('arme-simple'), tenu('bouclier')];
+  poserLInventaire(h, [tenu('arme-simple'), tenu('bouclier')]);
   h.loadouts = undefined;
   h.activeLoadoutId = undefined;
   recomputeLoadout(h);
@@ -53,7 +56,10 @@ function porteEcu(idNeuf: FabriqueDId): Combatant {
 
 function construireScene(): Scene {
   let scene = arena({ id: 'test-embleme-au-combat', label: 'Emblème au combat', w: 12, h: 8, heroStart: HERO_START });
-  scene = avecRencontres(scene, [{ id: 'enc-embleme', enemies: [{ creature: { id: 'orc' }, pos: { x: 7, y: 4 }, facing: 'O' }] }]);
+  scene = avecRencontres(scene, [{ id: 'enc-embleme', enemies: [
+    { creature: { id: 'orc' }, pos: { x: 7, y: 4 }, facing: 'O' },
+    { creature: { id: 'cultiste' }, pos: { x: 7, y: 5 }, facing: 'O', faction: { id: FACTION }, inventaire: { 'arme-simple': true, bouclier: true } },
+  ] }]);
   return scene;
 }
 
@@ -66,7 +72,7 @@ export const scenario: TestScenario = {
   tests:
     'Le corps de chaque combattant se compose sur la base servie (#3253) : le Porte-écu tient l’épée en main '
     + 'principale et le bouclier en main secondaire, et son apparence d’auteur nomme l’emblème « Tête de taureau rouge », '
-    + 'posé sur la surface `blason` de l’élément qui monte le bouclier, comme à l’atelier. L’orc se compose sur la même base.',
+    + 'posé sur la surface `blason` de l’élément qui monte le bouclier, comme à l’atelier. Le Cultiste, membre de la Main Pourpre, porte sur le sien l’emblème de sa faction (#6180). L’orc se compose sur la même base.',
   partyNote: 'Porte-écu (Soldat, épée et bouclier, emblème Tête de taureau rouge) · Chasseur',
   construire: (idNeuf) => ({ party: [porteEcu(idNeuf), herosDeScenario(idNeuf, 'chasseur')], scene: construireScene() }),
   autoCombat: 'enc-embleme',

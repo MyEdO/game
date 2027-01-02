@@ -5,11 +5,12 @@ import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { hoverTargeting } from './targeting';
-import { jouerLeClicDuCombattant } from './combatOrParty';
 import { nomDe } from '../engine/nom';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import type { Scene } from './monde/scene';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Weapon } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,11 +50,11 @@ describe('Affordance — structures réservées aux armes de siège', () => {
   it('arme de mêlée ordinaire sur un Mur Impénétrable : le survol refuse, le clic dit que nulle arme ne l’entame, sans ouvrir d’attaque (ADE II 29 l.191)', () => {
     const { S, H } = start('mur-en-pierre');
     const sword = itemFromTrappingById('arme-simple', idsDeTest)!; sword.equipped = true;
-    H.items = [sword]; H.loadouts = undefined; H.activeLoadoutId = undefined; recomputeLoadout(H);
+    poserLInventaire(H, [sword]); H.loadouts = undefined; H.activeLoadoutId = undefined; recomputeLoadout(H);
     H.pos = { x: 1, y: 2 }; // adjacent à la face (2,2) de l'arête E
     expect(H.weapons.length).toBeGreaterThan(0); // sanity : une option d'arme existe
     expect(hoverTargeting(banc.getState, H, S)).toEqual({ kind: 'invalid', reason: 'structureInentamable' });
-    expect(jouerLeClicDuCombattant(banc.getState, S.id, true), 'le clic est joué').toBe(true);
+    expect(cliquerSurLeCombattant(banc.getState, S.id, { confirm: true }), 'le clic est joué').toBe(true);
     expect([banc.getState().refus?.raison, banc.getState().pendingCascade]).toEqual([{ motif: 'structureInentamable', qui: nomDe(H), cible: nomDe(S) }, null]);
   });
 

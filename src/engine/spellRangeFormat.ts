@@ -8,7 +8,7 @@ import { formatDice } from './dice';
 import { CHAR_LABELS } from './types';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
-import { deElide, t } from '../i18n';
+import { t, deElide } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouListe, refLabel } from '../data/schemas/catalogue/libelles';
@@ -30,6 +30,7 @@ const fmtMeasure = (f: Formula): string => (typeof f === 'number' ? String(f) : 
 /** La mesure que la Surincantation n'étend pas porte sa mention. CRB 070 l.555 */
 const auMaximum = (mesure: string, maximum?: true): string => (maximum ? t('spellFmt.maximum', { mesure }) : mesure);
 
+/** La portée d'un sort, en texte. */
 export function formatSpellRange(r: SpellRange): string {
   switch (r.kind) {
     case 'self': return t('spellFmt.self');
@@ -51,6 +52,7 @@ function formatZdE(zde: Extract<SpellTarget, { kind: 'area' }>): string {
   }
 }
 
+/** La cible d'un sort, en texte. */
 export function formatSpellTarget(t2: SpellTarget): string {
   switch (t2.kind) {
     case 'self': return t('spellFmt.self');
@@ -72,6 +74,7 @@ function mesureDeLaDuree({ value, de }: Extract<SpellDuration, { kind: 'clock' }
   return value === 1 ? formatDice(de) : t('spellFmt.parPoint', { n: fmtMeasure(value), de: formatDice(de) });
 }
 
+/** La durée d'un sort, en texte. */
 export function formatSpellDuration(d: SpellDuration, cat: Catalogue = catalogueDuProcessus()): string {
   switch (d.kind) {
     case 'instant': return t('spellFmt.instant');

@@ -32,7 +32,6 @@ import { acheterUnObjet, devisDeLObjet, objetDuHameau, panoplie, prendreSesArmes
 /** Le plus haut niveau de carrière que la salle d'armes ouvre (0 : fermée). */
 export const niveauMaximal = (e: PartieDuRoguelite): number => (e.niveaux.salle ? e.niveaux.salle + 1 : 0);
 
-
 /** Les achats de progression que la salle d'armes fait jouer au héros : les Compétences utiles (`estUtile`), le Talent
  *  de sa voie à sa spécialisation, sinon les Talents de combat hors `TALENTS_HORS_DU_COMBAT`, toutes les
  *  Caractéristiques. */
@@ -143,9 +142,6 @@ export function pasDe(e: PartieDuRoguelite, h: Heros, cible: CibleDuPas): { fois
   const pas = prochainPas(h.c, cible, e.etat.catalogue);
   return pas && { fois: pas.fois, points: pas.points, but: pas.but, prix: pas.cout };
 }
-
-/** Ce que coûte un pas de `cible` au héros (`pasDe`), `null` sans pas (`pasDe`). */
-export const prixDuPas = (e: PartieDuRoguelite, h: Heros, cible: CibleDuPas): number | null => pasDe(e, h, cible)?.prix ?? null;
 
 /** Un pas : les Augmentations de `cible` jusqu'au prochain multiple de cinq points (`pasDe`), achetées une par une ;
  *  s'arrête net quand le noyau refuse. */

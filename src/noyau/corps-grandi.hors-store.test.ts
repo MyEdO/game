@@ -9,7 +9,8 @@ import { seChevauchent } from './monde/combatGeometry';
 import { footprintN } from './monde/footprint';
 import { pointDeVueDe } from './monde/lineOfSight';
 import { terrainsFermesA } from './monde/passages';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

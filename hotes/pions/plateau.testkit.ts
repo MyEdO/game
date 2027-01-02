@@ -5,7 +5,9 @@
  * et le pas d'un état (`pasDe`), son plateau et son terrain en vue.
  */
 import type { Pas } from '../../src/hote/combat';
-import { hauteursDesCouches, plateauEnVue, terrainEnVue, type CaseEnVue, type TerrainEnVue } from '../../src/hote/projection';
+import { hauteursDesCouches, plateauEnVue } from '../../src/hote/figurinesEnVue';
+import { terrainEnVue } from '../../src/hote/projection';
+import { type CaseEnVue, type TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 
 type Facultatifs = 'z' | 'priorite' | 'piedM' | 'appareil' | 'pente' | 'sous';
 

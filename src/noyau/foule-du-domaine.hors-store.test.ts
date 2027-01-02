@@ -3,7 +3,6 @@
  * Le Domaine, sa table et ses Sorts sont des fixtures. TT 11 l.17-23, l.59-84, l.124, l.298 ; CRB 070 l.71, l.109 ; LDB 46 l.104 ; #7695
  */
 import { joue } from '../engine/effetsDActivite';
-import type { ActivityDef } from '../engine/activities';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { projeterLesEtats } from '../engine/conditions';
@@ -19,12 +18,14 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { jouerDesOps } from './effets/ops';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { etapeDeFocalisation, jetNaturelDIncantation } from './combat/incantation';
+import { etapeDeFocalisation } from './combat/etapesDuMage';
+import { jetNaturelDIncantation } from './combat/incantation';
 import { refusDAcquerirLeTalent } from './depenseDePx';
 import { pratiquer } from './interlude.testkit';
 import type { Scene } from './monde/scene';
 import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import type { ActivityDef } from '../engine/equipageDEtape';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const FOULE = {

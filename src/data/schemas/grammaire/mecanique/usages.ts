@@ -13,11 +13,13 @@ import { formulaSinSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { idDe, ref, refs, specDe } from '../ref';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import { conditionSurLaVue, conditionDeLectureSchema } from './conditions';
-import { executeesDe, opDeContrecoupSchema, gameOpSchema, mecaniqueDe, flowSchema, FERMEE } from './opsRecursives';
+import { gameOpSchema, mecaniqueDe, flowSchema, FERMEE } from './declarationsRecursives';
+import { opDeContrecoupSchema } from './opsRecursives';
 import type { FlowAuteur, FlowDeConsommableAuteur, FlowDeManoeuvreAuteur, SchemaDEffetDeclencheHorsSourcesAuteur } from './typesDesOps';
 import { noeudTestFixe, luSansStore, porteurDeTestFixe, testFixeSchema } from './tests';
 import { REGIMES_DES_HEROS_VISES, REGIMES_DE_MANOEUVRE } from './regimes';
 import type { effetDeclencheSur } from './fabrique';
+import { executeesDe } from './opsPorteuses';
 
 /** Durée commune des effets d'une rangée, tirée une fois à l'application (`dureeDuCtx`, `engine/ops/contexte.ts`). CRB 070 l.177 */
 export const dureeDeRangeeSchema = nommerChamps(z.strictObject({
@@ -81,7 +83,7 @@ export const preparationDObjetSchema = nommerChamps(z.strictObject({
   consumable: flowDeConsommableSchema.optional(),
   consumableDuration: consumableDurationSchema.optional(),
   dose: periodeDeDoseSchema.optional(),
-  /** ZI 47 l.151 */
+  /** ZI 47 l.147 */
   dosesParUsage: z.number().int().min(1).optional(),
 }), {
   id: { label: 'Préparation' },
@@ -114,14 +116,17 @@ export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerCha
   domain: ref('domain').optional(),
   when: conditionDeLectureSchema.optional(),
   imparfaite: enumNomme({ mineure: 'Mineure' }).optional(),
+  /** PDTC 63 l.126 */
+  dr: z.int().min(1).optional(),
   effects: effetsDeLaLectureSchema,
 }), {
-  sansTest: { label: 'Sans Test', hint: 'Le Sort part à +0 DR' },
+  sansTest: { label: 'Sans Test', hint: 'Le Sort part à +0 DR, ou au DR de l’objet' },
   spell: { label: 'Sort de l’objet', hint: 'Sans lui, le Sort est la spécialisation de l’exemplaire' },
   spells: { label: 'Sorts de l’objet', hint: 'Le lecteur choisit l’un d’eux, et la recharge de l’objet se compte pour chacun' },
   domain: { label: 'Domaine', hint: 'Le seul dont l’exemplaire porte un Sort' },
   when: { label: 'Condition de l’usage', hint: 'Hors d’elle, l’objet ne lance rien' },
   imparfaite: { label: 'Incantation Imparfaite à chaque usage' },
+  dr: { label: 'DR de l’objet' },
   ...metaDesEffetsDeLaLecture,
 })), variante('Frappé sur l’objet posé', nommerChamps(z.strictObject({
   famille: z.literal('runique'),

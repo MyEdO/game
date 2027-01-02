@@ -44,7 +44,7 @@ Une silhouette à capuche violette se tient sinistrement derrière les Personnag
 
 **Traits :** Arme (Dague) +5, Lanceur de sorts (Ombres, Tzeentch), Mutation (Cheveux transformés en doigts),
 
-Peur 2\* (Sort : Effrayant actif )
+Peur 2\* (Sort : Effrayant actif)
 
 \*Les sorts listés ci-dessous sont ceux que le Magus est prêt à utiliser pour la capture de Kastor Lieberung. Si les choses commencent à mal tourner pour eux ou si les Joueurs ont trop de facilités, n'hésitez pas à lui faire lancer la *Tempête de feu de Tzeentch* (**L'Ennemi dans l'Ombre -** 
 

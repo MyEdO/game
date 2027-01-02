@@ -1,6 +1,7 @@
 import { nomDe } from '../../engine/nom';
 import { chainStep } from '../enchainerEtape';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep, CascadeRoll } from '../pendings/cascade';
 import type { RituelEnCours } from '../pendings/incantation';
@@ -9,15 +10,19 @@ import { entiteDAction, evDuGeste, journaliser, prolonger } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { porteurEnVue } from '../visionDuGroupe';
 import type { Applique } from '../../engine/faits';
+import { direLElan } from '../../engine/elan';
 import type { ModLine } from '../../engine/combat';
-import { attackTestOf, tirInterdit } from '../../engine/combat';
+import { attackTestOf, tirInterdit } from '../../engine/modeDeCombat';
 import { lignesDeRechargeDeLObjet } from '../../engine/qualities/dispatch';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { campGain } from './advantagePool';
 import { courseGratuite, coutDeLAction } from '../refusDuTour';
 import { reloadGrantsAssessAdvantage } from '../../engine/combatFeatures/dispatch';
-import type { MagieDuTest, FocusResult, SpellLike } from '../../engine/magic';
-import { sourcesDeFocalisation, auVentDuLieu, critiqueEtMaladresseDeFocalisation } from '../../engine/magic';
+import type { MagieDuTest } from '../../engine/magic';
+import type { FocusResult } from '../../engine/testDeMagie';
+import type { SpellLike } from '../../engine/canauxDeMagie';
+import { sourcesDeFocalisation, auVentDuLieu } from '../../engine/magic';
+import { critiqueEtMaladresseDeFocalisation } from '../../engine/testDeMagie';
 import { applyOps } from '../../engine/ops';
 import { retirerLesInvocations, retirerLesInvocationsEnScene } from '../summonFlow';
 import { isDoubleRoll } from '../../engine/tests';
@@ -69,9 +74,10 @@ import { adjacentAuMeneur } from '../effets/environnement';
 import { changerLesZones } from '../effets/echeances';
 import { aiDriven, withActingSeat } from '../netOwnership';
 import { siegeDe } from '../sieges';
-import { jouerLesFinsDEffet } from './triggeredTest';
-import { jouerPourLIA } from '../cascade';
-import { monoStep, idDansLaSequence, participantsDuJet, ouvrirLEtape, openChoice } from '../rollSeam';
+import { jouerLesFinsDEffet } from './testsSubis';
+import { jouerPourLIA } from '../piloteDeCascade';
+import { monoStep, idDansLaSequence, ouvrirLEtape, openChoice } from '../rollSeam';
+import { participantsDuJet } from '../jetDeGroupe';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeGeste } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -246,17 +252,17 @@ function rechargerSansTest(get: Get, set: SetFn, porteur: Combatant, arme: Weapo
 export function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const battle = garanti(get().battle, step.id, 'combat de la recharge');
-  const marin = garanti(inBattleId(battle, String(step.meta?.porteur)), String(step.meta?.porteur), 'porteur de la recharge');
-  const servie = marin.weapons.some((w) => w.uid === step.meta?.arme) ? undefined : posteDeLaBataille(String(step.meta?.arme), battle.combatants)?.poste;
+  const marin = garanti(inBattleId(battle, step.meta?.porteur), step.meta?.porteur, 'porteur de la recharge');
+  const servie = marin.weapons.some((w) => w.uid === step.meta?.arme) ? undefined : posteDeLaBataille(garanti(step.meta?.arme, step.id, 'arme de l’étape'), battle.combatants)?.poste;
   const porteur = servie ? auService(marin, servie) : marin;
   const jeteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'jeteur de la recharge');
-  const arme = garanti([...porteur.weapons, porteur.mannedPoste && mannedPosteWeapon(porteur, porteur.mannedPoste, cat)].find((w) => w && (w.uid ?? '') === step.meta?.arme), String(step.meta?.arme), 'arme rechargée');
+  const arme = garanti([...porteur.weapons, porteur.mannedPoste && mannedPosteWeapon(porteur, porteur.mannedPoste, cat)].find((w) => w && (w.uid ?? '') === step.meta?.arme), step.meta?.arme, 'arme rechargée');
   const indice = garanti(step.extendedDrTarget, step.id, 'indice de la recharge');
   const { total, done } = progresDeRecharge({ ...step.result, isDouble: isDoubleRoll(step.result.roll) }, reloadProgressOf(porteur, arme), indice, jeteur, arme, cat);
-  if (step.result.success && reloadGrantsAssessAdvantage(jeteur, cat)) campGain(get, jeteur, 1, 'contenu');
+  const gain = step.result.success && reloadGrantsAssessAdvantage(jeteur, cat) ? campGain(get, jeteur, 1, 'contenu') : null;
   const participants = participantsDuJet(step);
   const payeurs = [porteur.id, ...(regleActive('recharge-aidant-depense-son-action', cat) === true ? participants : participants.slice(0, 1))];
-  return finirLaRecharge(get, set, porteur, arme, { cumul: total, indice, chargee: done }, payeurs, step.meta?.source);
+  return [...direLElan(jeteur, gain), ...finirLaRecharge(get, set, porteur, arme, { cumul: total, indice, chargee: done }, payeurs, step.meta?.source)];
 }
 
 /** Le Sort `spellId` de `casterId` prend fin sur `porteurs` : ses effets et ses États, ses zones, celles des scènes quittées comprises, ses invoqués, puis la fin de ses
@@ -305,8 +311,8 @@ export function jetNaturelDeFocalisation(
  *  tel que `lanceur` lit son Rituel (`meta.rituel`, `sortLu`). HEPG 35 l.29 ; EDOC 104 l.25 ; VDM 12 l.11 */
 export function sortDeLaFocalisation(step: Pick<CascadeStep, 'meta'>, lanceur: Combatant, cat: Catalogue): SpellData & Pick<SpellLike, 'canal'> {
   const { domaine, canal, rituel, sort: id } = step.meta ?? {};
-  const imprime = garanti(entreeDe('spells', String(id), cat), String(id), 'Sort focalisé'), sort = rituel ? sortLu(lanceur, imprime, rituel, cat) : imprime;
-  return { ...sort, ...(domaine ? { domain: { id: String(domaine) } as SpellData['domain'] } : {}), ...(canal ? { canal: String(canal) } : {}) };
+  const imprime = garanti(entreeDe('spells', id, cat), id, 'Sort focalisé'), sort = rituel ? sortLu(lanceur, imprime, rituel, cat) : imprime;
+  return { ...sort, ...(domaine ? { domain: { id: domaine } as SpellData['domain'] } : {}), ...(canal ? { canal } : {}) };
 }
 
 /** Le Critique et la Maladresse du Round de Focalisation jeté `step`, dé choisi compris. LDB 46 l.139, l.143 ; LDB 17 l.68 */
@@ -337,11 +343,11 @@ export function appliquerLApproche(get: Get, set: SetFn, step: CascadeStep & { r
   set({ battle: { ...battle, fearGate: ok ? 'passed' : 'failed' } });
   if (ok) {
     const { adversaire, intentionId, x, y, z } = step.meta ?? {};
-    const opts = { confirm: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
+    const opts = { confirm: true, ...(intentionId === undefined ? {} : { intentionId }) };
     reprendreLeClic(get, porteur.id, () => {
       // La cible du couple monté a déjà été choisie avant le Test de Peur.
-      if (typeof adversaire === 'string') get().cliquerLeCombattant(adversaire, { ...opts, skipMountChoice: true });
-      else get().cliquerLaCaseDuCombat({ x: Number(x), y: Number(y), ...(z != null ? { z: Number(z) } : {}) }, opts);
+      if (adversaire !== undefined) get().cliquerLeCombattant(adversaire, { ...opts, skipMountChoice: true });
+      else get().cliquerLaCaseDuCombat({ x: garanti(x, step.id, 'colonne de la case visée'), y: garanti(y, step.id, 'rangée de la case visée'), ...(z === undefined ? {} : { z }) }, opts);
     });
   }
 }
@@ -370,7 +376,7 @@ export function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { re
   const scene = garanti(get().scene, step.id, 'scène de la Course');
   const c = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'porteur de la Course');
   const from = garanti(c.pos, step.id, 'case du porteur de la Course');
-  const chemin = (Array.isArray(step.meta?.chemin) ? step.meta.chemin.filter((k): k is string => typeof k === 'string') : []).map(tileFromKey);
+  const chemin = (step.meta?.chemin ?? []).map(tileFromKey);
   const geom = mountOf(battle, c) ?? c;
   const cat = get().catalogue;
   const echelle = echelleDe(scene);

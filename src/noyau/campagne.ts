@@ -10,26 +10,18 @@ import { jouerLesClotures } from './effets/suites';
 import { solderLesObjectifs } from './effets/effets';
 import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
-import { memeCleDObjectif, objectifEnTete, objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
-import {
-  ambitionsDuPorteur,
-  duPorteur,
-  objectifsDesHeros,
-  objectifsHorsEtape,
-  placeDe,
-  placesExclusives,
-  recoitEnPropre,
-  sorteDe,
-  sorteOuverte,
-} from './partyFlow';
+import { memeCleDObjectif, objectifsDeLaPartie, type Objective, type PorteurDObjectif } from './etatDeBataille';
+import { objectifEnTete, type Jeu } from './etat';
+import { ambitionsDuPorteur, duPorteur, objectifsDesHeros, objectifsHorsEtape, placeDe, placesExclusives, sorteDe, sorteOuverte } from './partyFlow';
+import { recoitEnPropre } from './progressionDuHeros';
 import { objectifsEnVue } from './objectifsSecrets';
 import { recompensesDeLAmbition } from './paieDesAmbitions';
 import { compagnieTenante, designeLaCompagnie, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import { refusDuBackground, refuseSi } from './verrousDeFiche';
 import { dayIndex } from '../engine/clock';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { jaugesDeCampagneDites } from '../engine/jauges';
-import { conditionGating } from '../engine/conditions';
+import { conditionGating } from '../engine/porteeDUnTest';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
@@ -42,7 +34,8 @@ import { garanti } from '../lib/garanti';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs/source';
 import type { DocumentDeNaufrage } from './shipwreck';
-import type { Designe, RaisonDuRefus } from '../engine/journal';
+import type { Designe } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDeLaCargaison } from '../engine/cargo';
 import { rangeeDeRumeur } from '../engine/landCargo';
 import { cleDeLaRumeur, rumeursDe } from './rumeurs';
@@ -52,6 +45,10 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { intrigueEnVue } from './intrigueFlow';
 import { refermer } from './stateFields';
+import type { IdDAmbition, IdDEtapeDAmbition, IdDIndice, IdDObjectif, IdDeMembre, IdDeSorteDAmbition } from './designations';
+import type { IndiceAffiché } from './monde/clues';
+import type { GestesDe, RegleDeSiege } from './classesDesActions';
+import { seatOwns, worldSeat, idArg } from './sieges';
 
 /** Le document d'auteur remis (Effet `document`) : `text` = Markdown, un paragraphe par bloc séparé d'une ligne vide ;
  *  `documentId` = l'entrée de `narratif.documents` remise, dont le texte est la prose du paquet. */
@@ -207,6 +204,39 @@ function etapeADeclarer(s: Jeu & Partial<CatalogueDeLaPartie>, etapeId: string, 
     ? s.objectives.find((o) => memeCleDObjectif(o, { id: etapeId, porteur })) : undefined;
 }
 
+/** Les actions que `creerActionsDeCampagne` joue. */
+export interface ActionsDeCampagne {
+  /** Épingle (`epingle`) ou désépingle un indice du carnet (suivi joueur) ; refusé, et dit, si l'indice est encore
+   *  caché (`indiceInconnu`). */
+  epinglerLIndice: (indiceId: IdDIndice, epingle: boolean) => void;
+  /** Suit (`epingle`) l'objectif `objectifId` de la partie à la place d'un autre, ou n'en suit plus ; refusé, et dit, hors de la pile
+   *  (`rangeeInconnue`). MyEdO/game#7898 */
+  epinglerLObjectif: (objectifId: IdDObjectif, epingle: boolean) => void;
+  /** Donne à `membreId`, ou au groupe sans membre, l'Ambition `ambitionId` parmi celles de son emplacement
+   *  (`emplacementsDAmbition`), sous sa sorte ou `sorteId`, à la place de celle qu'il porte, ou de `quittee` s'il en porte plusieurs ; refusé, et dit, en combat, d'une Ambition que
+   *  l'emplacement n'offre pas, ou à la place d'une qui a avancé depuis la dernière séance ou qui est tenace. CRB 017 l.13, l.68 ; HEPG 17 l.11, l.46 ; MyEdO/game#7315 */
+  fixerLAmbition: (ambitionId: IdDAmbition, membreId?: IdDeMembre, sorteId?: IdDeSorteDAmbition, quittee?: IdDAmbition) => void;
+  /** Déclare accomplie l'étape `etapeId` d'une Ambition que porte `membreId`, ou le groupe sans membre ; admis aussi en
+   *  combat, refusé, et dit, d'une étape qui n'est pas en cours ou qui ne se déclare pas (`declaree`). HEPG 18 l.11 */
+  declarerLEtape: (etapeId: IdDEtapeDAmbition, membreId?: IdDeMembre) => void;
+  /** Marque VUS par son siège les indices affichés au Carnet, tels qu'affichés (`marquerVus`, #2415). */
+  marquerLesIndices: (affiches: readonly IndiceAffiché[]) => void;
+}
+
+/** L'Ambition d'un héros (2ᵉ argument) se choisit, et son étape se déclare, au siège qui le tient, celles du groupe au siège du monde.
+ *  MyEdO/game#7315 */
+const auSiegeDuHerosOuDuMonde: RegleDeSiege = (s, siege, [, heros]) =>
+  (heros === undefined ? siege === worldSeat(s) : seatOwns(s, siege, idArg(heros)));
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  epinglerLIndice: { classe: 'invité', qui: 'toujours' },
+  epinglerLObjectif: { classe: 'invité', qui: 'toujours' },
+  fixerLAmbition: { classe: 'invité', qui: auSiegeDuHerosOuDuMonde, sujets: [1] },
+  declarerLEtape: { classe: 'invité', qui: auSiegeDuHerosOuDuMonde, sujets: [1] },
+  marquerLesIndices: { classe: 'invité', qui: 'toujours' },
+} as const satisfies GestesDe<ActionsDeCampagne>;
+
 export function creerActionsDeCampagne(get: Get, set: Set) {
   return {
     epinglerLIndice: (indiceId, epingle) => {
@@ -330,7 +360,7 @@ const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => (
  * `emplacementsDAmbition`) qui en tiennent ou en offrent, chacun à sa place, `seule` pour son porteur ou non : l'Ambition tenue, la raison qui la garde (`refus`), et chaque
  * offerte avec ce qu'elle rapporte, son récit, ses étapes et le geste qui la choisit, à sa sorte ou comme une autre (`comme`).
  * Les jauges de campagne de la compagnie du groupe qui se disent (`jaugesDeCampagneDites`), leur palier et ses effets.
- * MSRC 40 l.176 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315 ; MyEdO/game#7128
+ * MSRC 40 l.174 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315 ; MyEdO/game#7128
  */
 export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const cat = catalogueDu(s);

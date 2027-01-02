@@ -2,7 +2,7 @@
  *  qui se tient devant la porte. PUR. MyEdO/game#7949 */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { MetierDeMaison } from '../../data/schemas/grammaire/bati';
-import { encombrementDHabillage, estHabillageDeMur } from '../../data/schemas/grammaire/encombrementDesAjouts';
+import { encombrementDHabillage, estHabillageDeMur} from '../../data/schemas/grammaire/encombrementDesAjouts';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import { carreDeLaDistanceAuSegment, dansLeContour } from '../../geometry/contour';
 import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
@@ -11,10 +11,10 @@ import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { cotesDe, type Point } from '../monde/batiment/plan';
 import { type Metier, METIERS } from '../monde/batiment/metiers';
 import { reperesDuReleve } from '../monde/reperesDuReleve';
-import type { Emprise } from '../monde/scene';
+import { type Emprise } from '../monde/scene';
 import { contourDuMeuble, hauteurDuDecor, poseAdossee, poserLeMeuble } from './meublesDuTrace';
-import { CELLULE, type MaisonMarchande, mursDuTrace, PAS_M } from './mursDuTrace';
 import { seGenent } from '../monde/batiment/mobilier';
+import { CELLULE, type MaisonMarchande, mursDuTrace, PAS_M } from './mursDuTrace';
 
 type IdDeDecor = NonNullable<DecorPose['decor']>['id'];
 /** Ce qu'un logis tient devant sa porte, selon le genre de sa maison ; les taudis et les maisons naines ont leur propre train. */

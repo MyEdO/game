@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
+import { dossierDesProjetsLivres, lireLaComposition, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { hash32 } from '../../../src/lib/hash';
 import type { Depot } from '../../../src/hote/compendiumAuDepot';
 import { poserLEcranDeJsdom } from '../ecranDeJsdom.testkit';
@@ -15,7 +15,7 @@ const FICHIER = 'doctrines.json';
 /** Les projets livrés tels que le poste les sert (`GET donnees/`). */
 const projetsServis = (): Depot['paquets'] => listerProjetsLivres().map((fichier) => {
   const chemin = join(dossierDesProjetsLivres(), fichier);
-  return { fichier, projet: JSON.parse(readFileSync(chemin, 'utf8')) as unknown, livre: lireLeLivre(chemin) };
+  return { fichier, projet: JSON.parse(readFileSync(chemin, 'utf8')) as unknown, composition: lireLaComposition(chemin) };
 });
 
 /** La page ouverte sur la doctrine « Embuscade », et les écritures que le dépôt a reçues, auxquelles il répond `refus`. */
@@ -57,6 +57,17 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     expect(quitter()).toBe(true);
   }, 60_000);
 
+  it('la recherche suit la frappe sans quitter son champ', async () => {
+    const { page, $ } = ouvrir(false);
+    const champ = $('header input[type="search"]') as HTMLInputElement;
+    champ.focus();
+    champ.value = 'Embuscade';
+    champ.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 1000));
+    expect([$('.gs-au-sommaire h2')!.textContent, document.activeElement === $('header input[type="search"]')]).toEqual(['Résultats', true]);
+    expect(page.querySelector('.a-l-index')).toBeNull();
+  }, 60_000);
+
   it('un refus du dépôt se lit, l’atelier garde la saisie', async () => {
     const { page, $, ecrits, corriger } = ouvrir(true, 'le disque a changé');
     await corriger();
@@ -75,8 +86,8 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
   }, 60_000);
 
   it('sous la composition d’un projet, l’entrée de son livre se corrige puis se supprime au livre, celle de la base se refuse', async () => {
-    const [doctrine] = JSON.parse(readFileSync(`src/data/${FICHIER}`, 'utf8')) as object[];
-    const sienne = { ...doctrine, id: 'doctrine-du-livre', label: 'Doctrine du livre' };
+    const [doctrine] = JSON.parse(readFileSync(`src/data/${FICHIER}`, 'utf8')) as { choix: object }[];
+    const sienne = { ...doctrine, id: 'doctrine-du-livre', label: 'Doctrine du livre', choix: { ...doctrine.choix, priorite: 1 } };
     const { $, ecrits, clic } = ouvrir(true, null, [], { livre: { [FICHIER]: [sienne] } });
     expect($('[data-id="modifier"]')!.outerHTML).toContain('Cette entrée est de la base');
     clic('.gs-au-sommaire [data-id="doctrine-du-livre"]');

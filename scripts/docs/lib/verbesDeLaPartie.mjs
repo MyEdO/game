@@ -1,6 +1,6 @@
 // LES VERBES DE LA PARTIE (#2898 lot C), lus du TYPE que `Partie.envoyer` accepte : `Intention` porte
 // `Parameters<ActionsDuNoyau[K]>` (src/noyau/partie.ts), donc chaque membre de l'interface `ActionsDuNoyau`
-// (src/noyau/actionsDuNoyau.ts, `VerbesDeJet` compris) est un verbe, et la signature de son appel
+// (src/noyau/actionsDuNoyau.ts, hérité des modules d'actions et de `VerbesDeJet` compris) est un verbe, et la signature de son appel
 // donne ses paramètres. Le vérificateur de types résout chaque paramètre en une FORME JSON (`Forme`,
 // src/hote/formes.ts) : la même lecture sert la table du doc (scripts/docs/build-hote-texte.mjs) et la
 // validation des arguments d'un verbe (src/hote/verbes.generated.ts, scripts/gen-verbes.mjs). Aucune forme écrite à la main.
@@ -15,6 +15,7 @@ import * as ts from 'typescript/ast'
 import { SignatureKind, SymbolFlags, TypeFlags } from 'typescript/sync'
 import { repoProgram, libererSessions } from '../../guards/lib/tsProgram.mjs'
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs'
+import { AMORCES_DES_TYPES } from './cibles-registres.mjs'
 
 const SOURCE = 'src/noyau/actionsDuNoyau.ts'
 const INTERFACE = 'ActionsDuNoyau'
@@ -561,7 +562,7 @@ export function litterauxDuLexique(verbes, formes, lexique, espaces) {
  *  types lève (`unNomUnTypeDesigne`), un littéral de paramètre hors du lexique aussi (`litterauxDuLexique`). */
 export function partieLue(racine = process.cwd(), noms = null) {
   const fichier = path.resolve(racine, SOURCE).replaceAll('\\', '/')
-  const session = repoProgram(racine, () => [fichier, ...[SOURCE_LEXIQUE, SOURCE_IDS].map((f) => path.resolve(racine, f).replaceAll('\\', '/'))])
+  const session = repoProgram(racine, () => [fichier, ...[SOURCE_LEXIQUE, SOURCE_IDS].map((f) => path.resolve(racine, f).replaceAll('\\', '/'))], AMORCES_DES_TYPES)
   try {
     const decl = interfaceDe(session, racine, SOURCE, INTERFACE)
     const { checker } = session

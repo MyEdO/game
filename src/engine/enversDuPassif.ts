@@ -18,7 +18,7 @@ export interface CoupPorte { attaquant: Combatant | undefined; cible: Combatant 
  *  qu'il vise, ou qui porte l'un de ces Traits. ADE3 56 l.21 */
 export function viseParLePassif({ envers, enversTraits }: { envers?: EnversDuPassifDArme; enversTraits?: readonly string[] }, { attaquant, cible }: CoupPorte, cat: Catalogue): boolean {
   if (envers === undefined && enversTraits === undefined) return true;
-  if (!cible || (enversTraits && !enversTraits.some((id) => hasTraitKey(cible.traits, id)))) return false;
+  if (!cible || (enversTraits && !enversTraits.some((id) => hasTraitKey(cible, id)))) return false;
   if (envers === undefined) return true;
   if (envers === 'plusGrand') return !!attaquant && sizeGap(tailleCourante(cible), tailleCourante(attaquant), cat) > 0;
   if (envers === 'enVol') return mouvementDeVol(cible, cat) !== null;

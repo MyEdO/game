@@ -7,7 +7,7 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { RecapEvent } from './recapLine';
-import type { TravelRecapDay } from './travelFlow';
+import type { TravelRecapDay } from './devisDeTrajet';
 
 /** POSE un événement au jour en cours du trajet. */
 export function noteEvent(get: Get, set: Set, event: RecapEvent): void {

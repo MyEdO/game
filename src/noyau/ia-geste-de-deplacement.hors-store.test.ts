@@ -10,7 +10,7 @@ import { runEnemyAI } from './combat/tourDeLIA';
 import { chooseEnemyAction } from './monde/ai';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { mountMovement } from './mount';
 import { reachable, tileFromKey } from './monde/path';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -20,8 +20,8 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { isOutOfAction, poserLEtat } from '../engine/conditions';
-import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { etapeTenue } from './rompreLeContact.testkit';
@@ -50,13 +50,13 @@ function scene(murs: readonly string[] = []): Scene {
 }
 
 const C = (camp: 'groupe' | 'ennemis', id: string, x: number, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4,
+  combattantDeTest({
+    id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
+    weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
     conditions: [], skills: [], talents: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), engagedWith: [], psychState: [],
     ...over,
-  })) as unknown as Combatant;
+  });
 
 /** Le combat de `combattants`, au tour du premier de `ordre`. */
 function poser(combattants: Combatant[], ordre: string[], s: Scene = scene()): void {

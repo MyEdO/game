@@ -2,9 +2,10 @@
 
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, HitLocation } from '../../engine/types';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import { fermerLesGestes } from '../../engine/magic';
-import { reactionsALaPerte, runCombatFlow } from './triggeredTest';
+import { reactionsALaPerte } from './testsSubis';
+import { runCombatFlow } from './triggeredTest';
 import { t as tr } from '../../i18n';
 import { coqueDuSansTour } from '../monde/shipPostes';
 import { actorIn, porteurParId, tientLeTour } from '../monde/combatants';
@@ -32,15 +33,11 @@ import { type EntreeDuJournal, entreeDeConsequencePerdue, entreeDeSansObjet } fr
 import type { CritiqueSansTouche, CritiqueVoulu, DeviationCtx, GardeDeSeverite } from '../pendings/critique';
 import {
   AVANT_DE_DELIER,
-  type ApplicationDesCritiques,
   type ApresLeCritique,
   type CoupDevie,
-  type EncaissementDuCoup,
   type FinsDuCoup,
-  type IssueDuCritique,
   type LigneDuCoup,
   applyCriticalToTarget,
-  armeDuCoup,
   autoDeviate,
   breakBacleArmour,
   compteDuCritiqueSansTouche,
@@ -56,20 +53,28 @@ import {
   marquerLeCoup,
   natureDuCoup,
   ouvrirLaSeverite,
-  pousserLaNouvelleLocalisation,
   preEncaisser,
   previewCritEntry,
-  pushDeviationStep,
   releverLesEtapesDuCoup,
   relierDAvantLeCoup,
-  severiteDuCritique,
   suspendreLeCritique,
+} from './critique';
+import {
+  type ApplicationDesCritiques,
+  type EncaissementDuCoup,
+  type IssueDuCritique,
+  armeDuCoup,
+  pousserLaNouvelleLocalisation,
+  pushDeviationStep,
+  severiteDuCritique,
   coupDeLAmorti,
   avecLaTouche,
-} from './critique';
+} from './deroulementDesCritiques';
 import { type FenetreDuCoup, confierAuCoup, coupRetenu, livrerLesEffets, remplacerLaFenetre, retenirLesEffets, sousLeCoup } from './effetsDuCoup';
 import { MAIN_RENDUE, type SignalDeSuite, jouerFlowEntier } from '../effets/marche';
-import { type AttackResult, critiqueIgnore, localisationsAbsentes, sansLesCritiquesIgnores } from '../../engine/combat';
+import { type AttackResult, naitreLaTouche } from '../../engine/modeDeCombat';
+import { critiqueIgnore, sansLesCritiquesIgnores } from '../../engine/toucheResolue';
+import { localisationsAbsentes } from '../../engine/combat';
 import { nomDe } from '../../engine/nom';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { encaisserLaToucheSansJet } from './toucheSansJet';
@@ -80,7 +85,8 @@ import { deviatableArmourAt } from '../../engine/items/usure';
 import { tenuParUnHumain } from '../sieges';
 import type { Applique } from '../../engine/faits';
 import { featuresOf, talentCritExtraWounds } from '../../engine/combatFeatures/dispatch';
-import { appliquerMortSubite, isOutOfAction, loseWounds } from '../../engine/conditions';
+import { appliquerMortSubite, loseWounds } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { typesDeLArme } from '../../engine/typesDeDegats';
 import type { CoupPorte, EffetDuCoup, RenvoiDuCoup } from '../pendings/suiteDuCoup';
 import { emettreLaTouche } from './focalisation';
@@ -91,7 +97,7 @@ import { delierLeHorsDeCombat } from './coup';
 import { defaireLAvantage } from './advantagePool';
 import { journaliser } from '../combatLog';
 import type { SauvegardeSuite } from '../pendings/coup';
-import { appliquerLaManoeuvreSurCible } from '../combatManeuvers';
+import { appliquerLaManoeuvreSurCible } from '../effetsDeManoeuvre';
 import { resumeMeleeAfterSuspension } from './suiteDuCoup';
 import { cloturer, comptePorteursDeSuite } from '../effets/suites';
 import { plaiesDuCoup } from '../../engine/trauma';
@@ -101,7 +107,7 @@ import type { PerteHorsCoup, SortDeLIllusion } from '../../engine/ops/contexte';
 import { garanti } from '../../lib/garanti';
 import { recompteurDuCoup } from './compteDuCoupSuspendu';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { ouvrirAuSlotLibre } from '../cascade';
+import { ouvrirAuSlotLibre } from '../piloteDeCascade';
 import { TABLES_DE_MEMBRE } from '../tablesDeLocalisation';
 import { refermer } from '../stateFields';
 
@@ -182,10 +188,10 @@ export function applyCoupCritiqueSec(
     return;
   }
   // LDB 14 l.3 ; LDB 85 l.98 ; CRB 025 l.25
-  const res: AttackResult = {
-    hit: true, attackerRoll: roll, netSL: 0, critical: true, damage: 0, woundsLost: 0, advantageTo: null, defenderDefeated: false,
+  const res = naitreLaTouche({
+    attackerRoll: roll, netSL: 0, critical: true, damage: 0, woundsLost: 0, advantageTo: null, defenderDefeated: false,
     issue: { genre: 'touche', attaquant: auteur ? nomDe(auteur) : dataLabel(ctx.weaponObj.label), cible: nomDe(victim), forme: victim.bodyShape, mitigation: { pa: 'touches', be: 'deduit' } },
-  };
+  }, 'gardee');
   const cle = (n: number): string => (get().critiquesSuspendus.some((c) => c.etapeId === `echangePerdu-${victim.id}-${n}`) ? cle(n + 1) : `echangePerdu-${victim.id}-${n}`);
   const echange = cle(0);
   suspendreLeCritique(set, echange, victim.id, avantLeCoup);

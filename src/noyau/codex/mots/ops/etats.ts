@@ -50,8 +50,6 @@ export const MOTS_DES_ETATS = {
     if (o.metres !== undefined) return t(o.round === undefined ? 'codex.op.actionSupplementaire.mouvementAuProchainTour' : 'codex.op.actionSupplementaire.mouvement', { metres: o.metres, n: o.round ?? 0 });
     return o.round === undefined ? t('codex.op.actionSupplementaire.auProchainTour') : t('codex.op.actionSupplementaire', { n: o.round });
   },
-  noBreath: () => t('codex.op.sansSouffle'),
-  noHunger: () => t('codex.op.sansFaim'),
   penalitesDeStatutIgnorees: (o) => t('codex.op.penalitesDeStatutIgnorees') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
   sansVoix: (o, cat) => t('codex.op.sansVoix') + pendant(o, cat) + (o.finDeRencontre ? t('codex.op.effetDurable.finDeRencontre') : ''),
   etatRetenu: (o, cat) => t('codex.op.etatRetenu', { etat: refLabel('etats', o.etat, undefined, cat) }) + pendant(o, cat),
@@ -61,7 +59,6 @@ export const MOTS_DES_ETATS = {
     + (o.etapes ? t('codex.op.vivresAssures.etapes', { n: o.etapes }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
   loseTurn: (o) => t(o.ceRound ? 'codex.op.perdDuRound' : 'codex.op.perd', { quoi: quoiDuTourPerdu(o) }) + (o.count === undefined ? '' : t('codex.op.perd.tours', { n: o.count })),
   testDActivite: (o, cat) => t('codex.op.testDActivite', { activite: refLabel('activities', { id: o.activite.id }, undefined, cat), tests: testsAuChoix(o.test, cat) }),
-  quitterLeGroupe: () => t('codex.op.quitterLeGroupe'),
   testDAgir: (o, cat) => {
     const tests = testsAuChoix(o.test, cat);
     if (o.avantUnTest) {
@@ -74,6 +71,5 @@ export const MOTS_DES_ETATS = {
     return t(o.contre === 'auteur' ? 'codex.op.testDAgir.auteur' : o.contre ? 'codex.op.testDAgir.chacun' : 'codex.op.testDAgir', { tests })
       + (o.echec ? t('codex.op.testDAgir.echec', { ops: o.echec.map((op) => humanizeOp(op, cat)).join(', ') }) : o.contre ? '' : t('codex.op.testDAgir.choix'));
   },
-  mouvementOuAction: () => t('codex.op.mouvementOuAction'),
   spendAdvantage: (o, cat) => o.amount == null ? libelleDElan('depenseTotale', undefined, cat) : libelleDElan('depense', { n: o.amount }, cat),
 } satisfies Partial<MotsDesOps>;

@@ -9,14 +9,15 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { prixParPassager, vehicleTravel } from '../engine/travel';
 import { billetDAuteur } from './billetFlow';
 import type { Jeu } from './etat';
-import { devisMarchandeALaHalle } from './landMarketFlow';
+import { devisMarchandeALaHalle } from './marcheTerrestre/vente';
 import { devisMarchandeDuLieu } from './lieuFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { MERCHANT_BARGAIN_KIND, prixDuMarchandage } from './merchantFlow';
+import { prixDuMarchandage } from './inspectionDeLEtal';
 import { porteurParId } from './monde/combatants';
 import type { CascadeStep } from './pendings/cascade';
 import { devisMarchandeAuPort } from './portFlow';
 import { nomEnVue, porteurEnVue } from './visionDuGroupe';
+import { MERCHANT_BARGAIN_KIND } from './genresDuMarchand';
 
 type EnjeuDuPrix = { pourcent: number } & (
   | { issue: 'gagne' | 'stupefiant' | 'perdu' | 'negociateur' }
@@ -40,11 +41,11 @@ export interface MarchandageEnVue {
 }
 
 // Le billet se marchande AVANT de choisir la classe et les passagers. Montrer les tarifs de chaque
-// classe, jamais un total pour une composition encore inconnue. EDO 09 l.67
+// classe, jamais un total pour une composition encore inconnue. EDO 09 l.65
 function tarifsDuBillet(s: Jeu, step: CascadeStep, issue: BargainOutcome | undefined, negotiator: boolean, cat: Catalogue) {
   const { routeId, vehicule, depuis } = step.meta ?? {};
   const route = s.worldMap?.routes.find((r) => r.id === routeId);
-  if (!route || typeof vehicule !== 'string') return;
+  if (!route || vehicule === undefined) return;
   const depart = [route.a.id, route.b.id].find((lieu) => lieu === depuis);
   const billet = depart && billetDAuteur(route, vehicule, depart);
   if (!billet) return;

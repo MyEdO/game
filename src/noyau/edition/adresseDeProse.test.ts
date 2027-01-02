@@ -5,15 +5,20 @@
  */
 import { describe, expect, it } from 'vitest';
 import { emptyNarratif } from '../monde/campaignNarratif';
-import { emptyScene, type Scene, type Trigger } from '../monde/scene';
+import { type Scene, type Trigger } from '../monde/scene';
 import { addTrigger } from '../sceneEdit/entrees';
 import { avecLAdresseRescellee, avecLaValeurDuPorteur, avecLElementMonte } from '../sceneEdit/porteurs';
 import type { Segment } from './formulaire';
-import { choixDuChamp, formulaireDe, type CadreDuPorteur, type ProjetDEdition } from '../sceneEditLecture';
-import { empreinteDe, parseChapitre, type DescRef, type Fragment } from '../../data/schemas/source/decoupe';
+import { choixDuChamp, formulaireDe } from '../porteursDuProjet';
+import { type CadreDuPorteur, type ProjetDEdition } from '../sceneEditLecture';
+import { empreinteDe, parseChapitre } from '../../data/schemas/source/decoupe/chapitre';
+import { type DescRef, type Fragment } from '../../data/schemas/source/decoupe/bloc';
 import { cleDuChapitre, etatDeLAdresse, type SourceDeLEdition } from './adresseDeProse';
-import { editer, ouvrirLEdition, sceneEditee, texteAEnregistrer, type SessionDEdition } from './session';
+import { editer } from './gestes';
+import { ouvrirLEdition, sceneEditee, type SessionDEdition } from './session';
+import { texteAEnregistrer } from './enregistrement';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /** Un chapitre de fixture : un préambule, une section titrée à un paragraphe et une table légendée, une autre section. */
 const TEXTE = [

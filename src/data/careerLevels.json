@@ -388,7 +388,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -448,7 +450,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -650,7 +654,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "subornation"
@@ -1238,7 +1244,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -1319,7 +1327,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -1545,7 +1555,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.466"
+      "note": "LDB 08 l.480"
     }
   },
   {
@@ -1612,7 +1622,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.472"
+      "note": "LDB 08 l.486"
     }
   },
   {
@@ -1633,7 +1643,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -1680,7 +1692,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.480"
+      "note": "LDB 08 l.494"
     }
   },
   {
@@ -1738,7 +1750,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.486"
+      "note": "LDB 08 l.500"
     }
   },
   {
@@ -1846,7 +1858,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -2703,7 +2717,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -3796,7 +3812,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "gain": {
@@ -4036,7 +4054,9 @@
       },
       {
         "id": "savant",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir-vivre",
@@ -4205,7 +4225,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -4618,7 +4640,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -6022,7 +6046,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -8377,7 +8403,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -8827,7 +8855,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -9514,7 +9544,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "soin-aux-animaux"
@@ -11083,7 +11115,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -11648,7 +11682,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -12503,7 +12539,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -12708,7 +12746,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       },
       {
         "id": "subornation"
@@ -13308,7 +13348,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -14348,7 +14390,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -14895,7 +14939,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -15661,7 +15707,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -15802,7 +15850,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -16582,7 +16632,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -16848,7 +16900,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -17437,7 +17491,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "gain": {
@@ -17868,7 +17924,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "subornation"
@@ -18355,7 +18413,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -18626,7 +18686,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "subornation"
@@ -19127,7 +19189,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "survie-en-exterieur"
@@ -19370,7 +19434,9 @@
       },
       {
         "id": "savant",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "trappings": [
@@ -19422,7 +19488,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -19922,7 +19990,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -20122,7 +20192,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "survie-en-exterieur"
@@ -20797,7 +20869,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -21088,7 +21162,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -21282,7 +21358,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "soin-aux-animaux"
@@ -21497,7 +21575,9 @@
       },
       {
         "id": "savant",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "travailleur-qualifie",
@@ -25684,7 +25764,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -27284,7 +27366,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "gain": {
@@ -27422,7 +27506,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -28797,7 +28883,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -29287,7 +29375,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "survie-en-exterieur"
@@ -32184,7 +32274,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -32458,7 +32550,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -32827,7 +32921,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       },
       {
         "id": "discretion",
@@ -33104,7 +33200,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "ragot"
@@ -33174,7 +33272,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -33673,7 +33773,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -33954,7 +34056,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "escamotage"
@@ -34237,7 +34341,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -35401,7 +35507,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -36013,7 +36121,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -36769,7 +36879,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -38011,7 +38123,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -38313,7 +38427,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "orientation"
@@ -39104,7 +39220,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "discretion",
@@ -39306,7 +39424,9 @@
       },
       {
         "id": "savant",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "intrigant"
@@ -39759,11 +39879,15 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -40048,11 +40172,15 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -40378,7 +40506,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "survie-en-exterieur"
@@ -40573,7 +40703,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -41357,7 +41489,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -41599,7 +41733,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -41863,7 +41999,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "projectiles",
@@ -42266,7 +42404,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "perception"
@@ -42615,7 +42755,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       },
       {
         "id": "escamotage"
@@ -42798,7 +42940,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -42946,7 +43090,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -44018,7 +44164,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -44893,7 +45041,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "survie-en-exterieur"
@@ -46035,7 +46185,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -46465,7 +46617,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -46923,7 +47077,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "perception"
@@ -47922,11 +48078,15 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -48199,7 +48359,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -48415,14 +48577,18 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "recherche"
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "gain": {
@@ -48725,7 +48891,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -48975,7 +49143,9 @@
       },
       {
         "id": "savant",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "trappings": [
@@ -49033,7 +49203,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "perception"
@@ -49268,7 +49440,9 @@
       },
       {
         "id": "savant",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "nanti"
@@ -49680,7 +49854,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -52816,7 +52992,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -53606,7 +53784,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -53808,7 +53988,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -53890,7 +54072,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -54192,7 +54376,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -55111,7 +55297,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -55234,7 +55422,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -55619,7 +55809,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "pistage"
@@ -55789,7 +55981,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 138,
-      "note": "DSLF 131 l.55"
+      "note": "DSLF 131 l.53"
     }
   },
   {
@@ -56278,7 +56470,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -56722,7 +56916,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -57602,7 +57798,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "orientation"
@@ -59526,10 +59724,18 @@
         "id": "forgeage-de-runes"
       },
       {
-        "id": "signes-secrets",
-        "choix": [
-          "mineur",
-          "guilde"
+        "pick": 1,
+        "of": [
+          {
+            "id": "signes-secrets",
+            "spec": "mineur"
+          },
+          {
+            "id": "signes-secrets",
+            "choix": {
+              "groupe": "guilde"
+            }
+          }
         ]
       }
     ],
@@ -61434,7 +61640,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       },
       {
         "id": "metier",
@@ -62226,7 +62434,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       },
       {
         "id": "metier",
@@ -62360,10 +62570,18 @@
         "id": "evaluation"
       },
       {
-        "id": "savoir",
-        "choix": [
-          "local",
-          "politique"
+        "pick": 1,
+        "of": [
+          {
+            "id": "savoir",
+            "choix": {
+              "groupe": "region"
+            }
+          },
+          {
+            "id": "savoir",
+            "spec": "politique"
+          }
         ]
       },
       {
@@ -63099,7 +63317,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -64627,7 +64847,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "perception"
@@ -66165,7 +66387,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",

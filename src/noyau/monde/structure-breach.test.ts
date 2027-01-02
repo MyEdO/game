@@ -1,18 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import {
-  emptyScene,
-  wallBetween,
-  wallIsOpen,
-  structureAt,
-  structureIsDown,
-  setStructureDown,
-  setDoorOpen,
-  type Scene,
-  type WallSeg,
-} from './scene';
+import { wallBetween, wallIsOpen, structureAt, structureIsDown, setStructureDown, type Scene, type WallSeg } from './scene';
+import { setDoorOpen } from './gestesDePorte';
 import { reachable } from './path';
 import { computeVisible, computeLightField } from './vision';
-import { findStructureById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { emptyScene } from './sceneNeuve';
 
 /** Id RÉEL du catalogue `structures.json` (porte de ville : BE 10 / B 30, Atout Impénétrable). */
 const STRUCT_ID = 'porte-de-ville';
@@ -38,7 +31,7 @@ function bfsReaches(scene: Scene): boolean {
 
 describe('brèche de structure sur arête de mur', () => {
   it('utilise un id de structure réel du catalogue', () => {
-    expect(findStructureById(STRUCT_ID)).toBeTruthy();
+    expect(entreeDe('structures', STRUCT_ID, catalogueDuProcessus())).toBeTruthy();
   });
 
   it('structure INTACTE : bloque passage, vue et planification BFS', () => {

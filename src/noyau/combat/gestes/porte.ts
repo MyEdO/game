@@ -1,10 +1,12 @@
 /** La porte commune des gestes du combat : la barre, l'entrée d'action et son refus. */
 import type { Combatant, ShipPoste } from '../../../engine/types';
 import type { Effect, Flow } from '../../../data/schemas/defs-scenes/effets';
-import type { BattleState, Jeu } from '../../etat';
-import { type ContexteDOffre, type EtatDeLaBarre, actionGate, etatDeLaBarre } from '../../actionRegistry';
+import type { BattleState } from '../../etatDeBataille';
+import type { Jeu } from '../../etat';
+import { type ContexteDOffre } from '../../gestesOfferts';
+import { type EtatDeLaBarre, actionGate, etatDeLaBarre } from '../../actionRegistry';
 import { incantationEnCours } from '../../etapeDIncantation';
-import type { RaisonDuRefus } from '../../../engine/journal';
+import type { RaisonDuRefus } from '../../../engine/raisonsDuRefus';
 import type { Get, Set } from '../../flowTypes';
 import type { CatalogueDeLaPartie } from '../../machinerieDuNoyau';
 import { catalogueDu } from '../../../engine/catalogueDu';

@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { computeStateVisible, computeStateVisibleAndLight, exploreAvec, perceivedTiles, sceneLightField, sceneLightSources, setRevealAll } from './visionState';
+import { computeStateVisible, computeStateVisibleAndLight, exploreAvec, perceivedTiles, sceneLightField, sceneLightSources } from './visionState';
 import { computeLightField, type LightSource } from './monde/vision';
 import { ATRE_DU_RELAIS, GALERIE_DU_RELAIS, relaisAEtage } from '../scenes/fixtures/plans.testkit';
 import { Scene, WallSeg } from './monde/scene';
@@ -11,6 +11,7 @@ import { MUR_DE_CHATEAU_DU_BANC } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
 import type { TourDeCampagne } from './tourDeCampagne/etat';
+import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 
@@ -33,12 +34,12 @@ function scene(w: number, h: number, walls?: WallSeg[]): Scene {
 }
 
 const hero = (x: number, y: number): Combatant =>
-  ({ id: `h${x}${y}`, camp: 'groupe', pos: { x, y }, wounds: { current: 10, max: 10 }, conditions: [], traits: [], talents: [] }) as unknown as Combatant;
+  combattantDeTest({ id: `h${x}${y}`, camp: 'groupe', pos: { x, y }, wounds: blessuresDeBase(10), conditions: [], traits: [], talents: [] });
 
 /** Héros porteur d'une lanterne — `equipped` décide du PORT (le gate de `combatantLights`). */
 const porteur = (id: string, x: number, y: number, equipped: boolean): Combatant =>
-  ({ id, camp: 'groupe', pos: { x, y }, wounds: { current: 10, max: 10 }, conditions: [], traits: [], talents: [],
-    items: [{ ...itemFromTrappingById('lanterne', idsDeTest, undefined, undefined, CAT)!, uid: `${id}-lampe`, equipped }] }) as unknown as Combatant;
+  combattantDeTest({ id, camp: 'groupe', pos: { x, y }, wounds: blessuresDeBase(10), conditions: [], traits: [], talents: [],
+    items: [{ ...itemFromTrappingById('lanterne', idsDeTest, undefined, undefined, CAT)!, uid: `${id}-lampe`, equipped }] });
 
 describe('sceneLightSources — la liste UNIQUE que le champ mécanique et le rendu partagent', () => {
   const avecBrasero = (): Scene =>
@@ -183,7 +184,7 @@ describe('computeStateVisibleAndLight — vue + lumière en un seul calcul (mutu
 
   it('un pas qui ne change ni lumière, ni fumée, ni regard du groupe rend la MÊME vue ; un héros qui marche en rend une autre', () => {
     const s = scene(6, 1, [{ x: 2, y: 0, side: 'E' }]);
-    const ennemi = (pv: number) => ({ id: 'e1', camp: 'ennemis', pos: { x: 5, y: 0 }, wounds: { current: pv, max: 10 }, conditions: [], traits: [], talents: [] }) as unknown as Combatant;
+    const ennemi = (pv: number) => combattantDeTest({ id: 'e1', camp: 'ennemis', pos: { x: 5, y: 0 }, wounds: blessuresDeBase(10, pv), conditions: [], traits: [], talents: [] });
     const vue = (h: Combatant, e: Combatant) => computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: { combatants: [h, e] }, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
     const avant = vue(hero(0, 0), ennemi(10));
     expect(vue(hero(0, 0), ennemi(4)), 'l’ennemi blessé').toBe(avant);
@@ -226,46 +227,6 @@ describe('la vue suit ses entrées, jamais l’objet qui les porte (#6399)', () 
     const trajets = {};
     const pose = { trajets, numero: 1 };
     expect([lire(pose), lire({ ...pose, numero: 2 } as typeof pose), lire({ trajets: {} })]).toEqual([true, false, true]);
-  });
-});
-
-describe('REVEAL_ALL (brouillard OFF) — le `visible` de la carte entière garde son IDENTITÉ par scène', () => {
-  // L'identité du Set compte autant que son contenu : c'est ELLE que les memos du rendu observent
-  // (`buildFloors`/`buildWalls` la reçoivent via `visible`). Un Set réalloué à chaque pas leur fait
-  // reprojeter toute la carte et vide le cache d'éléments du monde — mesuré sur « La Diligence ».
-  const withRevealAll = <T>(run: () => T): T => {
-    setRevealAll(true);
-    try { return run(); } finally { setRevealAll(false); }
-  };
-
-  it('deux pas consécutifs sur la MÊME scène rendent le MÊME Set (référence), couvrant toutes les cases', () => {
-    const s = scene(4, 3);
-    const [a, b] = withRevealAll(() => [
-      computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: null, party: [hero(0, 0)], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null }).visible,
-      computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: null, party: [hero(1, 0)], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 1, y: 0 }, gameTime: DAY, lightLevel: null }).visible,
-    ]);
-    expect(b).toBe(a); // ← échoue si `allTiles` n'est plus mémoïsé par référence de scène
-    expect(a.size).toBe(4 * 3);
-    expect(a.has('3,2,0')).toBe(true);
-  });
-
-  it('une AUTRE scène rend un Set DISTINCT, dimensionné pour elle (le cache ne fuit pas d’une scène à l’autre)', () => {
-    const s1 = scene(4, 3);
-    const s2 = scene(2, 2);
-    const [a, c] = withRevealAll(() => [
-      computeStateVisibleAndLight({ catalogue: CAT, scene: s1, battle: null, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null }).visible,
-      computeStateVisibleAndLight({ catalogue: CAT, scene: s2, battle: null, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null }).visible,
-    ]);
-    expect(c).not.toBe(a);
-    expect(c.size).toBe(2 * 2);
-    expect(c.has('3,2,0')).toBe(false);
-  });
-
-  it('le brouillard REVENU redonne la vue calculée, pas la carte entière', () => {
-    const s = scene(6, 1, [{ x: 2, y: 0, side: 'E' }]);
-    withRevealAll(() => computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: null, party: [hero(0, 0)], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null }));
-    const vis = computeStateVisible({ catalogue: CAT, scene: s, battle: null, party: [hero(0, 0)], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
-    expect(vis.has('5,0,0')).toBe(false); // derrière l'arête murée : le mur occulte de nouveau
   });
 });
 

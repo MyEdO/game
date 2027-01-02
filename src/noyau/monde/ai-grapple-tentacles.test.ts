@@ -3,9 +3,9 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction } from './ai';
 import { EnemyTurnInput } from './ai/contrat';
-import { emptyScene } from './scene';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { emptyScene } from './sceneNeuve';
 
 // IA — Tentacules (LDB 85 l.405) : « vous pouvez utiliser une Action d'Attaque GRATUITE pour résoudre
 // l'Empoignade AU LIEU de l'Action de la créature ». Une créature qui TIENT une Empoignade par un TENTACULE

@@ -1,20 +1,17 @@
-import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
-import { paARendre, remettreEnEtat } from '../../engine/repair';
-import { objetTenu } from '../../engine/items/gabarit';
-import { herosDeLInterlude } from '../compagnies';
-import { activitesDuBrassage, brassageDe, type Cuvee, ingredientsUtilisables, prixDesIngredients, voieDeBrassage } from '../../engine/brassage';
+import { ingredientsUtilisables, prixDesIngredients, activitesDuBrassage, brassageDe, type Cuvee, voieDeBrassage } from '../../engine/brassage';
 import { brassageCompose } from '../verdictsDInterlude/brassage';
+import { aggregateBatchRolls } from '../agregatDeBande';
+import { herosDeLInterlude } from '../compagnies';
 import type { ModLine } from '../../engine/combat';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur, porteurParId } from '../monde/combatants';
 import type { Jeu } from '../etat';
-import { entreeDeFait, faitDePossession, objetPossede, faitDObjet } from '../../engine/faits';
+import { entreeDeFait, faitDObjet } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
 import type { SourceDeDes } from '../../engine/dice';
 import { ECHEC_SANS_JET } from '../../engine/tests';
 import { engagerLUsage } from '../usagesDeSeanceDuJet';
-import { aggregateBatchRolls } from '../agregatDeBande';
 import { jouerFlowEntier } from '../effets/marche';
 import { runFlow } from '../effets/effets';
 import {
@@ -28,16 +25,14 @@ import {
   poserLaQualite,
 } from '../opsDIntermede';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { CommandeDOuvrage } from '../pendings/dialogue';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { CascadeApplier } from '../cascade';
 import { fromBrass } from '../../engine/money';
-import type { Money } from '../../engine/money';
-import { payWithAllocation, soloPayer, faitsDuMouvement } from '../bourseFlow';
 import { lieuDuHeros } from '../worldMap';
-import { reecrireFlow } from '../../engine/flowCore';
-import { recevoirLObjet } from '../../engine/items/reception';
+import { reecrireFlow } from '../../engine/marcheDuFlux';
+import { recevoirLesObjets } from '../../engine/items/reception';
 import { isolerDuLot, retirerLesUnites, unitesDeLObjet } from '../../engine/items/inventaire';
 import type { IdDeTalent, IdDActivite } from '../designations';
 import { progresDeLEtape } from '../progresEtendu';
@@ -61,7 +56,7 @@ import { soutienDInterlude } from '../verdictsDInterlude/voiesDuTest';
 import type { Chantier } from '../verdictsDInterlude/ouvrages';
 import type { CompositionDActivite } from '../verdictsDInterlude/composition';
 import type { RolesDArtefact } from '../verdictsDInterlude/artefact';
-import { concoctionsDe, dosesEnPlusDeLOuvrage } from '../../engine/combatFeatures/dispatch';
+import { dosesEnPlusDeLOuvrage, concoctionsDe } from '../../engine/combatFeatures/dispatch';
 import {
   objetDeLOuvrage,
   craftSpecOf,
@@ -70,9 +65,10 @@ import {
   prisesDesComposants,
   ouvrageDArtisanat,
   activityById,
-  matchOutcomes,
 } from '../../engine/activities';
-import type { ComposantEssentiel, ActivityDef, VoieDActivite } from '../../engine/activities';
+import { flowDeLOuvrage } from '../../engine/resolutionDActivite';
+import type { ComposantEssentiel } from '../../engine/activities';
+import type { ActivityDef, VoieDActivite } from '../../engine/equipageDEtape';
 import {
   donSelonLesEchecs,
   drDeLaGamme,
@@ -105,7 +101,10 @@ import { exemplairesDuHeros } from '../monde/carrier';
 import type { Get, Set } from '../flowTypes';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { bandRowOfStep, groupeDUnSeul, monoStep, openSequence, stepDetail } from '../rollSeam';
+import { bandRowOfStep } from '../bandes';
+import { groupeDUnSeul } from '../jetDeGroupe';
+import { monoStep, openSequence } from '../rollSeam';
+import { stepDetail } from '../libellesDeJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { Id, RefDesignee } from '../../data/schemas/grammaire/ref';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
@@ -114,6 +113,10 @@ import { heroState, activitySource } from './activite';
 import type { ActiviteJetee } from './activite';
 import { INTERLUDE_PURPOSE } from './budget';
 import { executantDe } from './activiteConfiee';
+import { debitBourse } from '../bourseFlow';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { paARendre, remettreEnEtat } from '../../engine/repair';
+import { objetTenu } from '../../engine/items/gabarit';
 
 /** Engage un Artisanat : la Compétence Métier du héros (`metierDeLOuvrage`), ou des créateurs d'un artefact
  *  (`rolesDeLArtefact`), matériaux payés avant l'Activité, sauf offerts (`materiauxOfferts`), composants versés (`verserLesComposants`) ; l'engagement n'en consomme aucune (verdict `refusDArtisanat`, que juge le choix `pratiquer`).
@@ -136,16 +139,16 @@ export function engagerLOuvrage(get: Get, set: Set, heroId: string, def: Activit
   const cote = t && h && ouvrageDArtisanat(t, { atouts, defauts, sort, offerts: materiauxOfferts(get(), h, def, trappingId) }, h.size, cat);
   if (!st || !h || !lu || 'refus' in lu || !id || !cote) return;
   const { materialsBrass: materials, dr, difficulty } = cote;
-  const debits = payerLesMateriaux(get, set, heroId, garanti(materials, id, 'coût de l’ouvrage'));
+  const paye = payerLesMateriaux(get, set, heroId, garanti(materials, id, 'coût de l’ouvrage'), source);
   const { faits: verses, pieces } = verserLesComposants(get, set, heroId, composantsDeLOuvrage(t, [...atouts, ...defauts], cat), source);
-  // `payWithAllocation` remplace l'entrée `party` du héros débité : la relire avant d'y écrire l'ouvrage.
+  // `debitBourse` remplace l'entrée `party` du héros débité : la relire avant d'y écrire l'ouvrage.
   const h2 = garanti(herosDeLInterlude(get()).find((x) => x.id === heroId), heroId, 'héros de l’ouvrage');
   const uid = get().forgerUnId('it');
   ecrireLOuvrage(h2, uid, { uid, activite: def.id, fait: 0, cible: dr, objet: { id, ...(spec === undefined ? {} : { spec }), atouts, defauts, difficulty, ...composantVerse(pieces), ...(parTalent === undefined ? {} : { concoction: parTalent }) } });
   set(touchActors(get()));
   viserLOuvrageEngage(set, heroId, c, uid);
   if (parTalent !== undefined) offrirLaConcoction(get, set, heroId, def, parTalent);
-  for (const e of [...verses, ...faitsDuMouvement(get(), debits, -1, source), ouvrageInstalle(h2, { id }, dr, lu.metier, source)]) get().ecrireAuJournal(e);
+  for (const e of [...verses, ...paye, ouvrageInstalle(h2, { id }, dr, lu.metier, source)]) get().ecrireAuJournal(e);
 }
 
 /** Engage le brassage que compose `c`, que le choix `pratiquer` a jugé (`refusDeBrasser`) : ses ingrédients payés ou versés, les Activités
@@ -162,7 +165,7 @@ export function commencerLeBrassage(get: Get, set: Set, h: Combatant, def: Activ
     const verse = structuredClone(h);
     retirerLesUnites(verse, { [garanti(ingredientsUtilisables(verse, id, voie, get().gameTime, cat)[0], id, 'ingrédients de la potion').uid]: 1 }, faits, source, cat);
     set((s) => ecrireActeur(s, h.id, () => verse));
-  } else faits.push(...faitsDuMouvement(get(), payerLesMateriaux(get, set, h.id, prixDesIngredients(id, voie, cat)), -1, source));
+  } else faits.push(...payerLesMateriaux(get, set, h.id, prixDesIngredients(id, voie, cat), source));
   const enPlus = activitesDuBrassage(id, cat) - 1;
   if (enPlus) depenserDesActivites(get, set, h.id, enPlus);
   const ouvrage: OuvrageEnCours = {
@@ -206,13 +209,11 @@ function viserLOuvrageEngage(set: Set, heroId: string, c: CompositionDActivite, 
   composerLActivite(set, heroId, { ...seance, atouts: [], defauts: [], cibles: { chantier: uid } });
 }
 
-/** Paie de la bourse de `heroId` les matériaux d'un ouvrage au coût `brass` (`coutDesMateriaux`) ; rend ce qu'elle verse.
- *  LDB 23 l.74 ; LSS 42 l.50 */
-function payerLesMateriaux(get: Get, set: Set, heroId: string, brass: number): Record<string, Money> {
+/** Paie de la bourse de `heroId` les matériaux d'un ouvrage au coût `brass` (`coutDesMateriaux`) ; rend le fait de ce qu'elle
+ *  verse, sous `source`. LDB 23 l.74 ; LSS 42 l.50 */
+function payerLesMateriaux(get: Get, set: Set, heroId: string, brass: number, source: SourceDuFait): EntreeDuJournal[] {
   const cout = coutDesMateriaux(get(), brass);
-  const debits = cout ? soloPayer(heroId, fromBrass(cout)) : {};
-  payWithAllocation(get, set, { debits, motif: 'interlude' });
-  return debits;
+  return (cout ? debitBourse(get, set, heroId, fromBrass(cout), { motif: 'interlude', source }) : null) ?? [];
 }
 
 /** Engage par `def` l'ouvrage à DR fixe `o` de `h`, aux options que compose `c` : ses matériaux payés, les Activités que son
@@ -222,7 +223,7 @@ export function commencerLOuvrageFixe(get: Get, set: Set, h: Combatant, def: Act
   const source = { entite: { kind: 'activite', id: def.id } } as const;
   const prises = optionsDuChantier(get(), h, o, c);
   const valeursPrises = prises.flatMap(({ valeurs }) => valeurs);
-  const debits = payerLesMateriaux(get, set, h.id, materiauxDeLOuvrage(o, valeursPrises));
+  const paye = payerLesMateriaux(get, set, h.id, materiauxDeLOuvrage(o, valeursPrises), source);
   const enPlus = activitesDeLOuvrage(valeursPrises) - 1;
   if (enPlus) depenserDesActivites(get, set, h.id, enPlus);
   const options = Object.fromEntries(prises.flatMap(({ groupe, valeurs }) => (valeurs.length ? [[groupe, valeurs.map((v) => v.id)]] : [])));
@@ -236,7 +237,7 @@ export function commencerLOuvrageFixe(get: Get, set: Set, h: Combatant, def: Act
   set(touchActors(get()));
   viserLOuvrageEngage(set, h.id, c, ouvrage.uid);
   const commence = entreeDeFait(h2, { genre: 'ouvrage', cible: h.id, camp: campOf(h2), activite: { id: def.id }, etape: 'commence', valeur: 1, dr: ouvrage.cible }, source);
-  for (const e of [...faitsDuMouvement(get(), debits, -1, source), commence]) get().ecrireAuJournal(e);
+  for (const e of [...paye, commence]) get().ecrireAuJournal(e);
   return ouvrage;
 }
 
@@ -286,7 +287,7 @@ export function perdreLesConcoctions(h: Combatant, cat: Catalogue): Applique {
 }
 
 /** Ce que l'ouvrage retient des `pieces` versées : l'état de la moins bien gardée, et si l'une vient d'une dépouille. Une
- *  pièce qu'aucune récolte ne date est conservée. ZI 46 l.123-135, ZI 47 l.15-33, ZI 48 l.51 */
+ *  pièce qu'aucune récolte ne date est conservée. ZI 46 l.121-133, ZI 47 l.15-33, ZI 48 l.49 */
 function composantVerse(pieces: readonly ItemInstance[]): Pick<NonNullable<OuvrageEnCours['objet']>, 'composant'> {
   if (!pieces.length) return {};
   const etats = pieces.map((p) => p.recolte?.etat ?? 'conserve');
@@ -348,20 +349,21 @@ export function reparerLArmure(get: Get, h: Combatant, cle: string, sl: number, 
 export function construireLInvention(get: Get, set: Set, heroId: string, def: ActivityDef, uid: string, source: SourceDuFait): void {
   const { proprietaire } = chantierDe(get, { heroId, uid });
   const { materiaux } = garanti(inventionsPlanifiees(proprietaire, get().catalogue).find((x) => x.uid === uid), heroId, 'invention planifiée');
-  const debits = payerLesMateriaux(get, set, heroId, materiaux);
+  const paye = payerLesMateriaux(get, set, heroId, materiaux, source);
   const { proprietaire: h, ouvrage } = chantierDe(get, { heroId, uid });
   const { aConstruire: _, ...objet } = garanti(ouvrage.objet, uid, 'invention planifiée');
   ecrireLOuvrage(h, uid, { ...ouvrage, activite: def.id, objet });
   set(touchActors(get()));
   const lu = metierDeLOuvrage(get(), h, def, objet.id);
   if ('refus' in lu) throw new Error(`Construction de ${heroId} engagée sans Métier`);
-  for (const e of [...faitsDuMouvement(get(), debits, -1, source), ouvrageInstalle(h, { id: objet.id }, ouvrage.cible, lu.metier, source)]) get().ecrireAuJournal(e);
+  for (const e of [...paye, ouvrageInstalle(h, { id: objet.id }, ouvrage.cible, lu.metier, source)]) get().ecrireAuJournal(e);
 }
 
 /** Le héros `h` reçoit l'ouvrage `objet`, sous l'Activité `activite` ; rend la ligne qui le dit. */
 export function recevoirLOuvrage(h: Combatant, objet: ItemInstance, activite: EffectSource | undefined, cat: Catalogue): EntreeDuJournal {
-  recevoirLObjet(h, objet, cat);
-  return entreeDeFait(h, faitDePossession(h, objetPossede(objet, cat), unitesDeLObjet(objet)), activite ? { entite: activite } : undefined);
+  const dits: EntreeDuJournal[] = [];
+  recevoirLesObjets(h, [objet], dits, activite ? { entite: activite } : undefined, cat);
+  return dits[0];
 }
 
 /** L'artefact `uid` que `h` a commandé quitte l'attente (`pendingOrders`) et lui est remis, sous l'Activité `activite` ; rend
@@ -377,7 +379,7 @@ function livrerLOuvrage(get: Get, set: Set, h: Combatant, uid: string, activite:
 
 /** L'objet de l'ouvrage achevé `ouvrage` de `h` naît chez lui, à ses Atouts et Défauts et à ce que lui laisse son composant, sous l'Activité `activite`, et
  *  l'ouvrage s'éteint ; de son Métier `metier`, aux doses que ses Talents y ajoutent (`dosesEnPlusDeLOuvrage`) ; rend l'objet et la ligne qui le dit.
- *  LDB 23 l.76 ; ADE II 21 l.102 ; ZI 47 l.15-33, ZI 48 l.51 ; CRB 021 l.149, l.482 */
+ *  LDB 23 l.76 ; ADE II 21 l.102 ; ZI 47 l.15-33, ZI 48 l.49 ; CRB 021 l.149, l.482 */
 function naitreLOuvrage(get: Get, { proprietaire: h, ouvrage }: Chantier, activite: EffectSource | undefined, metier: RefDesignee | undefined): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
   const cat = get().catalogue;
   const { id, spec, atouts, defauts, composant, concoction, enc } = garanti(ouvrage.objet, h.id, 'objet de l’ouvrage');
@@ -517,7 +519,7 @@ export function etapesDuProduitFini(ouvrage: Pick<CascadeStepMeta, 'ouvrageDe' |
 export function etapesDeLaCommande(heroId: string, objet: Pick<ItemInstance, 'uid'>, artisans: CommandeDOuvrage['artisans'], des: SourceDeDes, cat: Catalogue): BuiltCascadeStep[] {
   const { icon } = garanti(activityById(creationDArtefact(cat).produitFini.id, cat), heroId, 'Activité du produit fini');
   return etapesDuProduitFini({ ouvrageDe: heroId, objetCommande: objet.uid }, icon, (role, { skill, label }) => {
-    const actor = executantDe(artisans[role], idDeLArtisan(objet, role), des, cat);
+    const actor = executantDe(artisans[role], idDeLArtisan(objet, role), des, cat, []);
     const tenue = garanti(actor.skills.find((k) => (k.advances ?? 0) > 0 && !!skill && refCouvre(skill, k)), actor.id, 'Compétence de l’artisan');
     return { actor, test: competenceTenue(tenue), titre: stepDetail(dataLabel(label), dataLabel(actor.label)) };
   }, cat);
@@ -559,11 +561,7 @@ export const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sc
   const { success } = aggregateBatchRolls(rangs, 'tous');
   const createurs = [...new Set(paire.map((s) => garanti(s.actorId, s.id, 'créateur de l’artefact')))];
   const issue = issueDeTest(ECHEC_SANS_JET, { gagne: success, net: sl }, cat);
-  const etapes = matchOutcomes(def, { issue, roll: null }, cat).flatMap(({ consequence, ops }): Flow[] => [
-    ...(consequence ? [consequence] : []),
-    ...(ops?.length ? createurs.map((heroId): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops } })) : []),
-  ]);
-  const voulues = sansAleas ? etapes.map((e) => reecrireFlow(e, sansLesAleas)) : etapes;
-  jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: voulues }, def.label, { heroId: h.id, objet: { uid: ne.objet.uid, ...(ne.commande ? { commande: ne.commande } : {}) } }, issue));
+  const suites = flowDeLOuvrage(def, { issue, roll: null }, createurs, cat);
+  if (suites) jouerFlowEntier(runFlow(get, set, sansAleas ? reecrireFlow(suites, sansLesAleas) : suites, def.label, { heroId: h.id, objet: { uid: ne.objet.uid, ...(ne.commande ? { commande: ne.commande } : {}) } }, issue));
   return { applique, dejaDites: true };
 };

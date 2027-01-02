@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { conditionSchema } from './mecanique/conditions';
-import { gameOpSchema } from './mecanique/opsRecursives';
+import { gameOpSchema } from './mecanique/declarationsRecursives';
 import { OPS_NON_TYPEES } from './mecanique/regimes';
 import { noeudDuChamp } from '../validate';
 

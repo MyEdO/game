@@ -4,10 +4,10 @@
  * ne se lâche) ; la personne, qui suit qui la rejoint ou reste attachée à son autel. Valeur d'adaptation MyEdO/game#5215
  */
 import { sceneZoneTiles } from './monde/zones';
-import type { IssuesDesCamps } from '../engine/combat';
+import type { IssuesDesCamps } from '../engine/toucheResolue';
 import { pireExposition } from '../engine/corruption';
 import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
-import { recevoirLObjet } from '../engine/items/reception';
+import { rangerLesObjets } from '../engine/items/reception';
 import { entreeDeGeste } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { bandeDe, campOf, CAMPS_ADVERSES } from '../engine/relations';
@@ -15,7 +15,7 @@ import type { ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { journaliser } from './combatLog';
 import { aguerrirLesChefs, faireEntrerLaReserve } from './entreeDesHeros';
-import type { PersonneEnBataille, ReserveDeScenario } from './etat';
+import type { ReserveDeScenario, PersonneEnBataille } from './etatDeBataille';
 import type { Get, Set as Ecrire } from './flowTypes';
 import { inBattleId } from './monde/combatants';
 import {
@@ -62,12 +62,13 @@ export function poserLeScenario(get: Get, set: Ecrire, pose: PoseDuScenario, res
     ...(pose.personne ? { personne: pose.personne } : {}),
     ...(pose.encercle ? { encercle: pose.encercle } : {}),
     ...(reserve ? { reserve } : {}),
+    ...(pose.piegeurs ? { pieges: { camps: pose.piegeurs, poses: [] } } : {}),
   } } }));
   for (const { ou, lot } of lots) {
     if ('case' in ou) deposerAuSol(get, set, lot, ou.case);
-    if ('porteur' in ou) for (const objet of lot) recevoirLObjet(garanti(inBattleId(get().battle!, ou.porteur), ou.porteur, 'porteur du scénario'), objet, cat);
+    if ('porteur' in ou) rangerLesObjets(garanti(inBattleId(get().battle!, ou.porteur), ou.porteur, 'porteur du scénario'), lot, cat);
   }
-  aguerrirLesChefs(get().battle!, get().battle!.combatants);
+  aguerrirLesChefs(get().battle!, get().battle!.combatants, cat);
 }
 
 /** Fouille le lieu où se tient un combattant debout : ce qu'il cache s'y dépose à ses pieds, et il ne se fouille plus. */
@@ -148,7 +149,7 @@ export function puiserAuFond(get: Get, set: Ecrire): void {
     && cases.has(tileKey(c.pos.x, c.pos.y, c.pos.z ?? 0)) && estSeulEn(get(), battle!, c, c.pos, cat)).slice(0, fond.lots.length);
   if (!puiseurs.length) return;
   puiseurs.forEach((c, i) => {
-    for (const objet of fond.lots[i]) recevoirLObjet(c, objet, cat);
+    rangerLesObjets(c, fond.lots[i], cat);
     journaliser(get, set, [entreeDeGeste({ id: c.id, nom: nomDe(c) }, { verbe: 'puiser', objet: objetTenu(fond.lots[i][0]) })], 'objet', { actorId: c.id });
   });
   const lots = fond.lots.slice(puiseurs.length);

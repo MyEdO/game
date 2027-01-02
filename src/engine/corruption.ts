@@ -10,7 +10,7 @@
  *    `influences-corruptrices` ; Sombre Pacte (l.17).
  *  - Seuil (l.70) : Test `corrompu` ; échec → mutation.
  *  - Mutation (l.85-91) : −BFM Points, d100 corps/esprit PAR ESPÈCE, tirage sur le
- *    Tableau de Corruption physique ou mentale (src/data/mutations.ts, verbatim).
+ *    Tableau de Corruption physique ou mentale (src/data/mutationTables.json).
  *  - Limites (l.87) : mutations physiques > BE ou mentales > BFM → DAMNÉ (le
  *    personnage bascule dans le Chaos — hors-jeu définitif).
  */
@@ -44,10 +44,11 @@ import { effetsAgissants } from './suspension';
 import { possesses } from './skills';
 import { traitsPortes } from './talentsPossedes';
 import type { CeQueTeste } from './tests';
-import { groupesDe } from './groups';
+import { groupesDe, groupMatch } from './groups';
 import { libelleDeLaCible } from '../data/schemas/catalogue/libelles';
 import type { ParadeDeCorruption } from '../data/schemas/grammaire/mecanique/valeursDOp';
 
+/** Le degré d'une exposition à la Corruption. LDB 19 */
 export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
 
 /** Échelle ORDONNÉE des Expositions (LDB 19 l.23-75), du plus léger au plus lourd — SOURCE UNIQUE du
@@ -187,8 +188,8 @@ export function corruptionThresholdExceeded(c: Combatant, cat: Catalogue = catal
  *  Démoniaque, OU porteuse de Mutations, OU dont la Corruption dépasse ses Bonus de FM + E combinés.
  *  Lue par la Zone sacrée (barrière d'entrée + Brisé aux profanes présents). */
 export function isProfane(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const traits = c.traits ?? [];
-  if (traits.some((t) => t.id === 'mort-vivant' || t.id === 'demoniaque')) return true;
+  const groupes = groupesDe(c, cat);
+  if (groupMatch('mort-vivant', groupes, cat) || groupMatch('demon', groupes, cat)) return true;
   if (mutationsComptees(c).length > 0) return true;
   return (c.corruption ?? 0) > bonusDe(c, 'force-mentale', undefined, cat) + bonusDe(c, 'endurance', undefined, cat);
 }

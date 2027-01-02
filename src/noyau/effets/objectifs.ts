@@ -4,8 +4,9 @@ import type { PlayerText } from '../../i18n/playerText';
 import { coeurDeLaPartie, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
-import { memeCleDObjectif } from '../etat';
-import type { Jeu, Objective, PorteurDObjectif } from '../etat';
+import { memeCleDObjectif } from '../etatDeBataille';
+import type { Jeu } from '../etat';
+import type { Objective, PorteurDObjectif } from '../etatDeBataille';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { ambitionsDuPorteur, sousLeCoeurDe, placeDe, placesExclusives, sorteOuverte } from '../partyFlow';
@@ -15,11 +16,11 @@ import { cibleDeRef } from '../../engine/psych/ciblage';
 import type { CiblePsy } from '../../engine/psych/ciblage';
 import type { Ambition } from '../../data/schemas/defs-scenes/narratif';
 import type { Combatant } from '../../engine/types';
-import type { OpDesAmbitions } from '../../engine/famillesDOps';
+import type { OpDeFamille } from '../../engine/famillesDOps';
 import { valeurSansTirage } from '../../engine/formule';
 import { entreeDeFait } from '../../engine/faits';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { traitsPsyPossedes } from '../../engine/psychology';
+import { traitsPsyPossedes } from '../../engine/psych/ciblesAcquises';
 import type { PsychTrait } from '../../engine/psychology';
 import type { TraitInstance } from '../../engine/statEntry';
 import { faitDuTraitCible } from '../cibleAcquise';
@@ -28,8 +29,8 @@ import type { TenantDAuteur } from '../../data/schemas/grammaire/faction';
 import { designeLeLieu, ouSeTient } from '../worldMap';
 import { cleDuContrat, contratsOuverts, lieuxDesContrats, nomDuContrat } from '../lieuFlow';
 import { conditionCtxDe } from '../bourseFlow';
-import type { ConditionCtx } from '../../engine/flowCore';
-import { evalCondition } from '../../engine/flowCore';
+import type { ConditionCtx } from '../../engine/conditionsDuFlux';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import { campOf } from '../../engine/relations';
 import { ecrireActeur } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
@@ -43,7 +44,8 @@ import {
   participantDeLaCompagnie,
   porteurDuFlow,
 } from '../compagnies';
-import type { Designe, EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import type { Designe, EntreeDuJournal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { entreeDePiste } from '../../engine/journal';
 import { referentDuPorteur } from './ops';
 import { ccDuHeros } from './flux';
@@ -155,7 +157,7 @@ export function placeAAccorder(s: Jeu & Partial<CatalogueDeLaPartie>, sortes: re
 }
 
 /** Le refus PUR de l'op d'Ambition `o` portée par le héros `heroId`, par le groupe sans lui : aucune place à y accorder. */
-export function refusDeLOpDesAmbitions(o: OpDesAmbitions, s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string | undefined): RaisonDuRefus | null {
+export function refusDeLOpDesAmbitions(o: OpDeFamille<'ambitions'>, s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string | undefined): RaisonDuRefus | null {
   if (o.op !== 'accorderUneAmbition') return null;
   const vises = heroId === undefined ? s.party.map((h) => h.id) : [heroId];
   return vises.some((id) => placeAAccorder(s, o.sortes, id)) ? null : { motif: 'sorteDAmbitionFermee', sorte: { id: o.sortes[0] } };

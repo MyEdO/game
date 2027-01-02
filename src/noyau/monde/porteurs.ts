@@ -16,7 +16,7 @@ import { itemLabel } from '../../engine/items/don';
 import { type TrappingResolver } from '../../data/schemas/trappings.types';
 import { isWeaponActive } from '../../engine/weaponLoad';
 import { sourceCombattant, type SourceEnVue } from '../../engine/psychology';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Scene } from './scene';
 import { memoByRefDeps } from './sceneMemo';
 import { cleDuRegard, type CleDuRegard } from './cleDuRegard';

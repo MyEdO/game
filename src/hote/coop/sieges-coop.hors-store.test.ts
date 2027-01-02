@@ -13,13 +13,14 @@ import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { emplacementsDuGroupe } from '../../noyau/sieges';
 import { draineEtapes } from '../../noyau/cascade.testkit';
-import { refusDeLancer } from '../../noyau/partyFlow';
+import { refusDeLancer } from '../../noyau/compositionDuGroupe';
 import { tousLesHerosDeScenario } from '../../scenes/test-scenarios/_heros';
 import { idDuPretire } from '../../lib/idDeHerosDuRoster';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../../noyau/creation/pretireDeTest.testkit';
-import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../../noyau/etat';
+import { initialNet, type EtatDeJeu } from '../../noyau/etat';
 import { engagerSurLeJeu } from '../roster.testkit';
 import { brouillonComplet } from '../../noyau/creation/engagement.testkit';
+import { etatInitialDuJeu } from '../../noyau/etatInitial';
 
 /** L'hôte (banc) d'une table à un invité au siège 1, qui remplit l'emplacement 2, relié par transport à l'invité. */
 function table() {

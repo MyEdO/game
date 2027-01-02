@@ -17,7 +17,7 @@ import {
 import { MINUTES_PER_DAY, dayIndex } from '../../engine/clock';
 import { lieuALaBorne, membresALaScene, membresAuLogement, membresNonLoges, sceneDuGroupeDepuis, sceneDuLogement } from '../lieuDeLaReserve';
 import type { Combatant, UpkeepDeferTest } from '../../engine/types';
-import type { Logement } from '../etat';
+import type { Logement } from '../etatDesCompagnies';
 import type { IdDeCompagnie } from '../designations';
 import { inBattleId, porteurParId, possessionEnJeu } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
@@ -35,7 +35,7 @@ import { expositionAuCru } from '../campDuTrajet';
 import type { ContagionSpec } from '../contagion';
 import { lieuDuFret } from '../etatsDesLieux';
 import { applyRecoveryDay, needsRecoveryRoll, reposeDepuisLAube, testDeRecuperation } from '../../engine/rest';
-import { contagionsDesCouchages } from '../restFlow';
+import { contagionsDesCouchages } from '../ouvertureDuRepos';
 import { fichesGardees } from '../monde/sceneNpc';
 import type { Applique } from '../../engine/faits';
 import { hebergerLePnjGarde } from '../combatPlacement';
@@ -104,7 +104,7 @@ export const attablerLeJour = (ent: Entretien, { d, minuit, engages, reserveDuJo
   for (const { h, compagnie } of engages) {
     if (absent(ent, h)) continue;
     const couvert = (compagnie === ent.etat.compagnieDuGroupe ? ent.opts.fedDaily : undefined) ?? ent.couvertDuTour;
-    // LDB 23 l.17 ; LDB 57 l.36 ; règle `argent-a-gaspiller` ; MyEdO/game#7129
+    // LDB 23 l.17 ; LDB 58 l.36 ; règle `argent-a-gaspiller` ; MyEdO/game#7129
     if (couvert === 'offert' || nourriParSonTravail(ent, h.id, minuit) || (couvert === 'paye' && servi(h))) {
       ent.lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
     }

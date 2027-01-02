@@ -7,13 +7,13 @@ import { correspondGlob, listerEntrees } from '../scripts/guards/lib/lister.mjs'
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
 import { estFichierVitest, estKitDeTest, estSuiteVitest } from '../scripts/guards/lib/fichierVitest.mjs';
-import { detenteur } from './lib/detenteur.testkit';
 import { estDeLaSuiteVitest } from '../scripts/guards/lib/racinesDeLaSuite.mjs';
 import {
   COUCHES,
   DROITS_D_UN_PROJET,
   PAQUETS_DE_L_HOTE_WEB,
   RACINES_DES_ZONES,
+  MODULES_QUI_REEXPORTENT,
   SURFACES_DU_NOYAU,
   ZONES_SANS_REEXPORTATION,
   dossierDe,
@@ -28,6 +28,7 @@ import {
   porteManquee,
   zoneDe,
 } from '../scripts/guards/lib/couches.mjs';
+import { detenteur } from './lib/detenteur.testkit';
 
 /**
  * BANC DES MURS DE COUCHE (#1709, #2882 ; AGENTS.md règle stricte 3).
@@ -340,7 +341,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       expect(regles(`src/lib/zz-dialecte${ext}`), ext).toEqual(expect.arrayContaining([REGLE, 'murs/zone', SUITE_JOUEE]));
     }
     const [noyau] = sondes('noyau');
-    const horsReexportation = [...SURFACES_DU_NOYAU, voisin(noyau, 0).replace(/\.ts$/, '.test.ts'), voisin(noyau, 1).replace(/\.ts$/, '.testkit.ts'), 'src/noyau/zz.d.ts'];
+    const horsReexportation = [...MODULES_QUI_REEXPORTENT, voisin(noyau, 0).replace(/\.ts$/, '.test.ts'), voisin(noyau, 1).replace(/\.ts$/, '.testkit.ts'), 'src/noyau/zz.d.ts'];
     expect(horsReexportation.filter((rel) => regles(rel).includes(REEX))).toEqual([]);
   });
 
@@ -434,19 +435,19 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     expect(obtenus).toEqual([INSTR, 'passe', 'passe', REGLE, 'passe', REGLE, 'passe']);
   });
 
-  it('PARTAGE : un fichier d’une zone est sous la pureté de couche ou sous le mur des instruments, selon `estFichierVitest`, jamais sous les deux ni sous aucun', () => {
+  it('PARTAGE : un fichier d’une zone est sous la pureté de couche ou sous le mur des instruments, selon `estFichierVitest` et `estKitDeTest`, jamais sous les deux ni sous aucun', () => {
     const vers = () => "import { X } from 'three';\nexport const a = X;\n";
     const cas: [filePath: string, attendu: string][] = [
       ['src/noyau/zz-partage-0.test.ts', INSTR],
       ['src/noyau/zz-partage-1.bench.ts', INSTR],
       ['src/noyau/zz-partage-2.hors-store.test.ts', INSTR],
       ['src/noyau/zz-partage-3.test.aide.ts', REGLE],
-      ['src/noyau/zz-partage-4.testkit.ts', REGLE],
+      ['src/noyau/zz-partage-4.testkit.ts', INSTR],
       ['src/engine/zz-partage-5.bench.kit.ts', REGLE],
       ['src/noyau/zz-partage-6.ts', REGLE],
       ['hotes/godot/zz-partage-7.hors-store.test.ts', INSTR],
     ];
-    expect(cas.map(([f]) => estFichierVitest(f))).toEqual(cas.map(([, v]) => v === INSTR));
+    expect(cas.map(([f]) => estFichierVitest(f) || estKitDeTest(f))).toEqual(cas.map(([, v]) => v === INSTR));
     const obtenus = verdicts(cas.map(([filePath]) => ({ filePath, code: vers() })), [REGLE, INSTR]);
     expect(Object.fromEntries(cas.map(([f], i) => [f, obtenus[i]]))).toEqual(Object.fromEntries(cas.map(([f, v]) => [f, v])));
   });
@@ -565,7 +566,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       ['src/hote/zz-reex-16.ts', "export { composer } from '../data/schemas/catalogue/catalogue';\n", REEX],
       ['src/noyau/zz-reex-9.ts', 'const locale = 1;\nexport { locale };\n', 'passe'],
       ['src/noyau/zz-reex-10.ts', "import { a } from './a';\nexport const valeur = a;\n", 'passe'],
-      ...SURFACES_DU_NOYAU.map((surface): [string, string, string] => [surface, "export { a } from './a';\n", 'passe']),
+      ...MODULES_QUI_REEXPORTENT.map((surface): [string, string, string] => [surface, "export { a } from './a';\n", 'passe']),
       ['src/data/zz-reex-12.ts', "export { a } from './a';\n", 'passe'],
       ['src/noyau/zz-reex-13.test.ts', "export { a } from './a';\n", 'passe'],
       ['src/scenes/zz-reex-14.testkit.ts', "export { a } from './a';\n", 'passe'],
@@ -589,7 +590,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     expect(Object.fromEntries(cas.map(([f], i) => [f, obtenus[i]]))).toEqual(Object.fromEntries(cas.map(([f, v]) => [f, v])));
   });
 
-  it('QUARANTAINE : chaque fichier en quarantaine refuse, sous chaque forme d’arc, chaque module de l’arbre que ses `cibles` visent ; un autre module, et le même code hors quarantaine, passent', { timeout: 60_000 }, () => {
+  it('QUARANTAINE : chaque fichier en quarantaine refuse, sous chaque forme d’arc, chaque module de l’arbre que ses `cibles` visent ; un autre module, et le même code hors quarantaine, passent', { timeout: 60_000 }, async () => {
     const QUAR = 'murs/quarantaine';
     const blocs = blocsDeRegle(QUAR);
     expect(blocs.length, 'aucune quarantaine déclarée : le banc ne mesure rien').toBeGreaterThan(0);
@@ -600,25 +601,24 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
         `createRequire(import.meta.url)('${p}');`, `export * from '${p}';`, `export type T${i} = typeof import('${p}');`,
         `import type * as N${i} from '${p}';`, `void import.meta.glob('${p}.ts');`];
     });
-    for (const bloc of blocs) {
+    await Promise.all(blocs.flatMap((bloc) => {
       const exclus = bloc.excludeFiles.filter((rel) => arbre.includes(rel));
       const pris = bloc.files.map((motif) => arbre.filter((rel) => correspondGlob(rel, motif) && !bloc.excludeFiles.some((g) => correspondGlob(rel, g))));
       expect(bloc.files.filter((_, i) => pris[i].length === 0), 'motif en quarantaine sans fichier dans l’arbre').toEqual([]);
       const cibles = (bloc.options as { cibles: string[] }[]).flatMap((o) => o.cibles);
       const visees = arbre.filter((rel) => cibles.some((g) => correspondGlob(rel, g)));
       expect(visees.length, `${cibles.join(', ')} : aucun module de l’arbre visé`).toBeGreaterThan(0);
-      for (const rel of pris.flatMap((fichiers) => [...new Set([fichiers[0], fichiers[fichiers.length - 1]])])) {
+      return pris.flatMap((fichiers) => [...new Set([fichiers[0], fichiers[fichiers.length - 1]])]).map(async (rel) => {
         const refus = lignes(rel, visees);
         const neutres = lignes(rel, [`${posix.dirname(rel)}/zz-neutre.ts`]);
-        const [dedans] = lintFixtures([{ filePath: rel, code: refus.join('\n') + '\n' }]);
-        expect(selectionnerMessages(dedans, (m) => m.ruleId === QUAR).map((m) => m.line).sort((x, y) => x - y), rel).toEqual(refus.map((_, i) => i + 1));
-        const [libre] = lintFixtures([{ filePath: rel, code: neutres.join('\n') + '\n' }]);
-        expect(selectionnerMessages(libre, (m) => m.ruleId === QUAR), `${rel} : module neutre`).toEqual([]);
         const hors = exclus[0] ?? rel.replace(/^src\/\w+\/.*$/, 'src/hote/zz-hors-quarantaine.ts');
-        const [ailleurs] = lintFixtures([{ filePath: hors, code: lignes(hors, visees).join('\n') + '\n' }]);
+        const juger = (filePath: string, texte: string[]) => eslint.lintText(texte.join('\n') + '\n', { filePath });
+        const [[dedans], [libre], [ailleurs]] = await Promise.all([juger(rel, refus), juger(rel, neutres), juger(hors, lignes(hors, visees))]);
+        expect(selectionnerMessages(dedans, (m) => m.ruleId === QUAR).map((m) => m.line).sort((x, y) => x - y), rel).toEqual(refus.map((_, i) => i + 1));
+        expect(selectionnerMessages(libre, (m) => m.ruleId === QUAR), `${rel} : module neutre`).toEqual([]);
         expect(selectionnerMessages(ailleurs, (m) => m.ruleId === QUAR), hors).toEqual([]);
-      }
-    }
+      });
+    }));
   });
 
   it('FERMETURE : un fichier d\'une zone non déclarée est refusé, tests compris ; une zone déclarée et la racine passent', () => {
@@ -694,7 +694,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       'murs/zone', 'murs/zone', 'murs/zone',
       REGLE, REGLE, REGLE, REGLE,
       'passe',
-      REGLE, INSTR, INSTR, REGLE, INSTR, REGLE,
+      REGLE, INSTR, INSTR, REGLE, INSTR, INSTR,
       REGLE, REGLE, REGLE,
       INSTR, INSTR, INSTR, INSTR, INSTR, INSTR,
       REGLE, 'passe',

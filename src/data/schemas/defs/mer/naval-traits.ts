@@ -2,9 +2,8 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 /** MDG 54-58 ; MSRC 12 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { testFixeSchema } from '../../grammaire/mecanique/tests';
+import { passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
-import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
 import {
   bordDuVehiculeSchema,
   chocAmelioreSchema,
@@ -21,6 +20,7 @@ import { poseParLeGroupeSchema } from '../../grammaire/reparation';
 import { sauvegardeSchema } from '../../grammaire/objetMagique';
 import { riverWindDirId } from '../voyage/river-navigation';
 import { MOTS_DES_PONTS } from '../../grammaire/carte-ascii';
+import { testFixeSchema } from '../../grammaire/mecanique/tests';
 
 export const file = 'naval-traits.json';
 export const famille = 'entite';
@@ -159,7 +159,7 @@ const doc = document(
     navTestMod: z.number().optional(),
     /** MSRC 39 l.57 */
     testDeBarre: testFixeSchema.optional(),
-    /** SWC 03 l.1146 ; MSRC 39 l.115 */
+    /** SWC 03 l.1144 */
     capacityPct: z.number().optional(),
     /** MDG 56 l.99 ; MSRC 39 l.37 */
     reparation: reparationAlourdieSchema.optional(),

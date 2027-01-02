@@ -5,7 +5,7 @@
 import { document } from '../../grammaire/document';
 import { ouvrirPortees } from '../../grammaire/collection-cle';
 import { etapesDuGenerateurSchema, ETAPES_DU_GENERATEUR, sortieDuGenerateurSchema } from '../../grammaire/generateur';
-import { affinerAvecCatalogues } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { tableDeLEtape } from '../../catalogue/effectTables';
 import { entreeDe, type Catalogue } from '../../catalogue/catalogue';
 import { formatDice, type DiceSpec } from '../../../../engine/dice';

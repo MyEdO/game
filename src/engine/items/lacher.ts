@@ -12,13 +12,14 @@ import { objetTenu, itemFromTrappingById } from './gabarit';
 import { estUneVraieArme, recomputeLoadout, mainsNuesSiDesarme } from './armesDuPorteur';
 import type { TraitInstance } from '../statEntry';
 import { activeLoadout, deuxMainsUtilisables } from './lots';
+import { poserLInventaire } from './pose';
 import { mannedPosteWeapon } from './postes';
 import { contexteDeNaissanceDObjet, trappingDuCatalogue } from './naissance';
 import { apparencesObjetsDe, choisirApparenceDObjet } from './apparence';
 
 /** `c` lâche la vraie arme tenue `w` (`estUneVraieArme`) : l'objet qui en tombe passe à `onLacher` (dépôt au sol), sans
  *  lui l'arme reste à son porteur, mains nues. Rend le fait du lâcher ; ce que dit la chute de l'objet
- *  (`laisserTomber`) va dans `recueil`. LDB 62 l.278 ; LDB 18 l.107 ; ZI 44 l.55 */
+ *  (`laisserTomber`) va dans `recueil`. LDB 62 l.278 ; LDB 18 l.107 ; ZI 44 l.53 */
 export function lacherLaTenue(
   c: Combatant, w: Weapon, idNeuf: FabriqueDId, onLacher: ((c: Combatant, it: ItemInstance) => void) | undefined, recueil: Applique, cat: Catalogue = catalogueDuProcessus(),
 ): FaitDObjet {
@@ -136,7 +137,7 @@ export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId,
   }
   if (it && (c.items ?? []).includes(it)) {
     lacherLArme(c, weapon, cat);
-    c.items = c.items!.filter((i) => i !== it);
+    poserLInventaire(c, c.items!.filter((i) => i !== it));
     recomputeLoadout(c, cat);
     return { provenance: c.id, ...it, lachePar: c.id };
   }

@@ -1,87 +1,73 @@
 /**
- * #1051 — la TABLE UNIQUE de possession (`netOwnership.ROUTES`) : sa construction, sa forme et ses
- * frontières. `intentAllowedFor` est une lecture de cette table + le REPLI universel ; la route de
- * chaque intention se MESURE ici.
+ * #1051, #2724 — la POSSESSION d'un intent (`netOwnership.routeDe`), lue des déclarations de chaque module
+ * (`tablesPosees().gestes`) et des flux de jet. `intentAllowedFor` est une lecture de cette route + le REPLI universel.
  *
- * Trois verrous :
- *  - FAIL-FAST de construction : deux groupes qui fournissent la même clé lèvent un litige NOMINATIF
- *    (l'écrasement silencieux ferait changer un verbe de route sans qu'aucun test ne le voie) ;
- *  - DISJONCTION des familles (jet / monde / nominatives) — l'ordre des groupes
- *    ne décide de RIEN tant qu'elles ne se recoupent pas, et le fail-fast l'exige ;
- *  - FRONTIÈRE table ⇄ repli : ce qui n'est pas routé tombe sur `repliUniversel`, dont la population
+ *  - une action déclarée par deux modules (`tablesDuJeu.gestesDisjoints`) ou sans déclaration ne compile pas ;
+ *  - un verbe de jet n'est jamais une action déclarée : sa route vient de `FLOW_VERBS` ;
+ *  - FRONTIÈRE route ⇄ repli : ce qui n'est pas routé tombe sur `repliUniversel`, dont la population
  *    est COMPTÉE ici (une route trop large déplacerait ce compte).
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROUTES, buildRoutes, type Route } from './netOwnership';
+import { routeDe } from './netOwnership';
 import { NOM_DU_VERBE_DE_JET } from './flowVerbs';
-import { GUEST_INTENTS } from './intentionsDeSiege';
-import { ACTIONS_DU_MONDE } from './classesDesActions';
+import { verbesDInvite } from './intentionsDeSiege';
+import type { GestesDe } from './classesDesActions';
+import { poserLesTables } from './tablesPosees';
+import { gestesDisjoints, tablesDuJeu } from './tablesDuJeu';
+
+const TABLES = tablesDuJeu();
+poserLesTables(TABLES);
 
 const JET = Object.values(NOM_DU_VERBE_DE_JET);
-const MONDE: string[] = [...ACTIONS_DU_MONDE];
-const DERIVEES = new Set<string>([...JET, ...MONDE]);
-/** Routes NOMINATIVES : celles que la table pose à la main (le reste vient des registres feuilles). */
-const NOM = [...ROUTES.keys()].filter((a) => !DERIVEES.has(a));
+const GESTES = Object.keys(TABLES.gestes);
 
-describe('#1051 — construction de la table : fail-fast sur clé dupliquée', () => {
-  const R: Route = { rule: () => true, sujets: null };
+describe('#2724 — la déclaration d’un module est totale sur les actions qu’il joue', () => {
+  interface ActionsDUnModule { agir: (id: string) => void; designerLeSupport: () => void }
 
-  it('deux groupes qui fournissent la MÊME clé lèvent un litige nommant l’intent', () => {
-    expect(() => buildRoutes([['jetLancer', R]], [['recruterLeHeros', R], ['jetLancer', R]])).toThrow(/jetLancer/);
+  it('une action sans déclaration, sans siège ou sans sujets ne compile pas', () => {
+    const totale = { agir: { classe: 'invité', qui: 'arg0' }, designerLeSupport: { classe: 'local' } } as const satisfies GestesDe<ActionsDUnModule>;
+    // @ts-expect-error `agir` n'est pas déclarée
+    const sansDeclaration: GestesDe<ActionsDUnModule> = { designerLeSupport: { classe: 'local' } };
+    // @ts-expect-error un geste `invité` dit le siège qui le joue
+    const sansSiege: GestesDe<ActionsDUnModule> = { ...totale, agir: { classe: 'invité' } };
+    // @ts-expect-error un geste `monde` dit ce qu'il touche
+    const sansSujets: GestesDe<ActionsDUnModule> = { ...totale, agir: { classe: 'monde' } };
+    expect([sansDeclaration, sansSiege, sansSujets]).toHaveLength(3);
   });
 
-  it('la même clé DEUX FOIS dans un seul groupe lève aussi (pas de dédoublonnage silencieux)', () => {
-    expect(() => buildRoutes([['leverLaMain', R], ['leverLaMain', R]])).toThrow(/« leverLaMain »/);
+  it('une action que le module ne joue pas ne se déclare pas chez lui', () => {
+    // @ts-expect-error `inconnue` n'est pas une action du module
+    const enTrop = { agir: { classe: 'hôte' }, designerLeSupport: { classe: 'local' }, inconnue: { classe: 'hôte' } } as const satisfies GestesDe<ActionsDUnModule>;
+    expect(Object.keys(enTrop)).toContain('inconnue');
   });
 
-  it('des groupes disjoints s’assemblent, et la dernière route posée est CONSULTABLE', () => {
-    const t = buildRoutes([['leverLaMain', R]], [['fenetreValider', { rule: () => false, sujets: null }]]);
-    expect([...t.keys()]).toEqual(['leverLaMain', 'fenetreValider']);
-    expect(t.get('fenetreValider')!.rule({} as never, 0, [])).toBe(false);
-  });
-
-  it('une clé se nomme par un verbe invité, du monde ou de jet (#3371 §3.5)', () => {
-    // @ts-expect-error aucun verbe ne porte ce nom
-    const inconnue = buildRoutes([['intentQuiNExistePas', R]]);
-    // @ts-expect-error verbe de l’hôte
-    const deLHote = buildRoutes([['affecterLeSiegeMJ', R]]);
-    expect([inconnue, deLHote].map((t) => t.size)).toEqual([1, 1]);
-  });
-});
-
-describe('#1051 — les familles de routes sont DISJOINTES (invariant verrouillé par le fail-fast)', () => {
-  const inter = (a: string[], b: string[]) => a.filter((x) => b.includes(x));
-  const fams: Record<string, string[]> = { JET, MONDE, NOM };
-
-  it('aucune intersection entre les familles', () => {
-    const collisions: string[] = [];
-    for (const [ka, a] of Object.entries(fams)) {
-      for (const [kb, b] of Object.entries(fams)) {
-        if (ka >= kb) continue;
-        const x = inter(a, b);
-        if (x.length) collisions.push(`${ka}×${kb} : ${x.join(', ')}`);
-      }
-    }
-    expect(collisions, 'deux familles routent le même intent — l’ordre des groupes déciderait').toEqual([]);
-  });
-
-  it('aucun doublon INTERNE à une famille dérivée', () => {
-    for (const [k, v] of Object.entries(fams)) {
-      expect(v.filter((n, i) => v.indexOf(n) !== i), `doublon dans ${k}`).toEqual([]);
-    }
-  });
-
-  it('la table est exactement l’union des familles', () => {
-    expect(ROUTES.size).toBe(JET.length + MONDE.length + NOM.length);
-    expect([...ROUTES.keys()].sort()).toEqual([...JET, ...MONDE, ...NOM].sort());
+  it('une action que deux modules déclarent ne compile pas, et lève', () => {
+    const unModule = { agir: { classe: 'hôte' } } as const;
+    const unAutre = { observer: { classe: 'local' }, agir: { classe: 'local' } } as const;
+    expect(gestesDisjoints(unModule, { observer: unAutre.observer })).toEqual({ ...unModule, observer: unAutre.observer });
+    // @ts-expect-error `agir` est déclarée deux fois
+    expect(() => gestesDisjoints(unModule, unAutre)).toThrow(/« agir »/);
   });
 });
 
-describe('#1051 — frontière table ⇄ REPLI universel', () => {
-  it('le repli n’est PAS une entrée de la table : il porte les gestes routés au propriétaire de ce qu’ils touchent', () => {
-    const repli = [...GUEST_INTENTS].filter((a) => !ROUTES.has(a)).sort();
+describe('#1051 — les familles de routes sont DISJOINTES', () => {
+  it('aucun verbe de jet n’est une action déclarée par un module', () => {
+    expect(JET.filter((v) => GESTES.includes(v))).toEqual([]);
+    expect(JET.filter((v, i) => JET.indexOf(v) !== i), 'doublon parmi les verbes de jet').toEqual([]);
+  });
+
+  it('chaque verbe de jet et chaque geste `monde` a sa route', () => {
+    const monde = GESTES.filter((v) => TABLES.gestes[v as keyof typeof TABLES.gestes].classe === 'monde');
+    expect(monde.length).toBeGreaterThan(0);
+    expect([...JET, ...monde].filter((v) => typeof routeDe(v)?.rule !== 'function')).toEqual([]);
+  });
+});
+
+describe('#1051 — frontière route ⇄ REPLI universel', () => {
+  it('le repli n’est PAS une route : il porte les gestes routés au propriétaire de ce qu’ils touchent', () => {
+    const repli = [...verbesDInvite()].filter((a) => !routeDe(a)).sort();
     expect(repli, 'population du repli universel : chacun se route au propriétaire du tour actif (`effacerLApercu`, `desarmerLeMode`, les verbes de la barre de l’actif, l’approvisionnement d’une pièce), ou du mobile (`franchirLArete`) ; un geste qui entre au repli ou en sort se nomme ici').toEqual([
       'acheterUneAction', 'achever', 'aiderLEquipe', 'annulerLeDeplacement', 'approvisionnerLArme', 'approvisionnerLaPiece', 'armerLAttaque', 'armerLeMode', 'aspergerDEau', 'basculerLaPosture',
       'basculerLeModeDeTouche', 'basculerLeVol', 'calmerLaMonture', 'chanterLaChanson', 'decoller', 'desarmerLaPiece', 'desarmerLeMode', 'dirigerLaMonture', 'effacerLApercu', 'encourager', 'entrerEnFrenesie', 'eteindreLaCoque',
@@ -90,44 +76,40 @@ describe('#1051 — frontière table ⇄ REPLI universel', () => {
       'ramasserLObjet', 'rechargerLArme', 'remonter', 'rompreLEngagement', 'seMettreATerre', 'sePoser', 'seRelever', 'secourirUnNoye', 'servirLePoste',
       'tenterDIntimider', 'tenterDeDesarmer', 'tenterUnCoup', 'tenterUneRuse', 'terminerLeTour', 'transmettreLaProtection', 'transmettreLeMomentum', 'transmettreLeMomentumAuRang',
     ]);
-    expect(ROUTES.has('armerLeMode'), 'un geste de tour ordinaire ne se route pas').toBe(false);
+    expect(routeDe('armerLeMode'), 'un geste de tour ordinaire ne se route pas').toBeUndefined();
   });
 
   // La population est DÉRIVÉE : repli et routés PARTITIONNENT l'allowlist. La Détermination se joue à la barre comme
   // sur la rangée d'une bande, un seul geste `depenserLaDetermination(porteur, …)`, qui est routé.
   it('la population du repli est DÉRIVÉE (partition de l’allowlist) et la Détermination est routée', () => {
-    const routes = [...GUEST_INTENTS].filter((a) => ROUTES.has(a));
-    const repli = [...GUEST_INTENTS].filter((a) => !ROUTES.has(a));
-    expect(repli.length + routes.length, 'partition exacte de l’allowlist').toBe(GUEST_INTENTS.size);
-    expect(ROUTES.has('depenserLaDetermination'), 'la Détermination est routée (#1117, #3612 L5)').toBe(true);
+    const routes = [...verbesDInvite()].filter((a) => !!routeDe(a));
+    const repli = [...verbesDInvite()].filter((a) => !routeDe(a));
+    expect(repli.length + routes.length, 'partition exacte de l’allowlist').toBe(verbesDInvite().size);
+    expect(routeDe('depenserLaDetermination'), 'la Détermination est routée (#1117, #3612 L5)').toBeDefined();
   });
 
   it('un intent INCONNU n’a pas de route (il tombe sur le repli, jamais sur une route voisine)', () => {
-    expect(ROUTES.has('intentQuiNExistePas')).toBe(false);
+    expect(routeDe('intentQuiNExistePas')).toBeUndefined();
   });
 
-  it('toute route est celle d’un geste que l’invité envoie (`GUEST_INTENTS`)', () => {
-    expect([...ROUTES.keys()].filter((a) => !GUEST_INTENTS.has(a)), 'route d’un geste que le réseau ne porte pas').toEqual([]);
+  it('toute route est celle d’un geste que l’invité envoie (`verbesDInvite`)', () => {
+    expect([...JET, ...GESTES].filter((a) => routeDe(a) && !verbesDInvite().has(a)), 'route d’un geste que le réseau ne porte pas').toEqual([]);
   });
 });
 
 describe('#1051 — les Activités d’interlude sont routées par une clé explicite chacune', () => {
   it('chaque verbe d’Activité a sa route et part du siège invité', () => {
     for (const a of ['deposerALaBanque', 'commanderLObjet', 'solderLaFaveur'] as const) {
-      expect(ROUTES.has(a), `${a} : la table ne le route pas`).toBe(true);
-      expect(GUEST_INTENTS.has(a)).toBe(true);
+      expect(routeDe(a), `${a} : aucune route`).toBeDefined();
+      expect(verbesDInvite().has(a)).toBe(true);
     }
   });
 });
 
 /**
- * DoD FALSIFIABLE — `intentAllowedFor` ne porte AUCUNE branche par nom d'intent : sa décision
- * est la table, plus le repli.
- * LIMITE DÉCLARÉE : la garde est TEXTUELLE (elle lit le corps de la fonction dans le fichier), elle
- * prouve l'absence de branchement par nom, pas l'absence de toute logique.
- * L'énumération ci-dessous se fait sans ÉTAT (aucun `useGame` monté ni pending posé) ET par IMPORT
- * ISOLÉ : `netOwnership` vit au noyau, auquel `src/state` est fermé (`COUCHES`, #1054) — un script ou
- * une garde CI légère peut donc lire `ROUTES` hors environnement de test complet.
+ * DoD FALSIFIABLE — `intentAllowedFor` ne porte AUCUNE branche par nom d'intent : sa décision est la route, plus le repli.
+ * LIMITE DÉCLARÉE : la garde est TEXTUELLE (elle lit le corps de la fonction dans le fichier), elle prouve l'absence de
+ * branchement par nom, pas l'absence de toute logique.
  */
 describe('#1051 — DoD : aucune branche par nom d’intent dans `intentAllowedFor`', () => {
   const corps = (): string => {
@@ -143,13 +125,7 @@ describe('#1051 — DoD : aucune branche par nom d’intent dans `intentAllowedF
     expect(/test\(action\)|action\.(startsWith|match)/.test(c), 'branchement par forme du nom').toBe(false);
   });
 
-  it('le corps tient en quelques lignes : une lecture de table + le repli', () => {
+  it('le corps tient en quelques lignes : une lecture de route + le repli', () => {
     expect(corps().split('\n').length).toBeLessThanOrEqual(6);
-  });
-
-  it('la table est ÉNUMÉRABLE sans aucun état : ses clés se lisent à l’import', () => {
-    expect(Object.values(NOM_DU_VERBE_DE_JET).filter((n) => !ROUTES.has(n))).toEqual([]);
-    expect([...ROUTES.keys()].every((k) => typeof k === 'string' && k.length > 0)).toBe(true);
-    expect([...ROUTES.values()].every((r) => typeof r.rule === 'function')).toBe(true);
   });
 });

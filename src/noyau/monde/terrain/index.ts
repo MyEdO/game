@@ -17,7 +17,6 @@ import { DIR4_ORDER, type Dir4 } from '../../../geometry/dir8';
 import { ROLES_DES_TERRAINS, type RoleDeTerrain } from '../../../data/schemas/defs/scene/terrains';
 import { pluriel } from '../../../i18n';
 
-
 type TerrainDef = EntreeDe<typeof terrainsDef>;
 type KitDEscalier = NonNullable<TerrainDef['kitDEscalier']>;
 
@@ -44,13 +43,6 @@ export function terrainIds(cat: Catalogue = catalogueDuProcessus()): string[] {
 /** L'entrée d'un id, ou `undefined` — le seul accès brut, pour un appelant qui porte son propre repli. */
 export function terrainEntree(id: string, cat: Catalogue = catalogueDuProcessus()): TerrainDef | undefined {
   return entreeDe('terrains', id, cat);
-}
-
-/** Nom d'auteur d'un terrain, id garanti au parse (`idDe('terrain')`) : un id inconnu LÈVE (#3031). */
-export function terrainLabel(id: string, cat: Catalogue = catalogueDuProcessus()): string {
-  const entree = terrainEntree(id, cat);
-  if (!entree) throw new Error(`terrainLabel : terrain inconnu « ${id} »`);
-  return entree.label;
 }
 
 export function terrainWalkable(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -138,11 +130,6 @@ export function terrainsElectifs(cat: Catalogue = catalogueDuProcessus()): reado
 const glyphesDesTerrains = (lesTerrains: readonly TerrainDef[]): Readonly<Record<string, Terrain>> =>
   Object.fromEntries(lesTerrains.filter((t) => typeof t.ascii === 'string').map((t) => [t.ascii as string, t.id]));
 const glyphesDuCatalogue = memoParIdentite((cat: Catalogue) => glyphesDesTerrains(tousLesTerrains(cat)));
-
-/** Le glyphe d'authoring d'un terrain, ou `undefined` — tous n'en portent pas. */
-export function glypheDe(id: string, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  return terrainEntree(id, cat)?.ascii;
-}
 
 /** La LÉGENDE DE BASE de toute carte ASCII : glyphe déclaré → id de terrain, index vivant. Une `legend`
  *  de scène se pose PAR-DESSUS (elle surcharge, elle ne remplace pas). */

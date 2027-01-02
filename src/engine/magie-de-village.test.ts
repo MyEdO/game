@@ -3,7 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { poserLEtat, removeActiveEffects, stacks, testStatePenalty } from './conditions';
+import { poserLEtat } from './poseDesEtats';
+import { removeActiveEffects } from './conditions';
+import { stacks } from './pionsDEtat';
+import { testStatePenalty } from './porteeDUnTest';
 import { jeuDeCritique, severiteDuPorteur } from './critical';
 import type { RNG } from './dice';
 import { deFixe, desDuTest } from './dice.testkit';
@@ -19,11 +22,12 @@ import type { OpsCtx } from './ops/contexte';
 import { effectivePsychTraits } from './psychology';
 import { estMagique, hasQuality } from './qualities/dispatch';
 import { varierLaReserve } from './talentEffects';
-import { dechirureFractureFicheId } from './trauma';
+import { dechirureFractureFicheId } from './evolutionDesTraumas';
 import { traumaAuxDes } from './trauma.testkit';
 import type { Combatant } from './types';
 import type { MenaceId } from './menace';
 import { effectiveWeapon } from './weaponDamage';
+import { poserLInventaire } from './items/pose';
 
 const source = { book: 'livre-du-banc', page: 1 };
 const contre = (id: string, gain: 'magique' | 'devastatrice') => ({
@@ -149,7 +153,7 @@ describe('enchanter selon la magie de l’arme (RM 48 l.103)', () => {
   const arme = (magique: boolean) => {
     const c = combattantDeTest({ camp: 'groupe' });
     const epee = itemFromTrappingById('epee', idsDeTest)!;
-    c.items = [{ ...epee, uid: 'lame', qualities: magique ? [...epee.qualities, { id: 'magique' }] : epee.qualities }];
+    poserLInventaire(c, [{ ...epee, uid: 'lame', qualities: magique ? [...epee.qualities, { id: 'magique' }] : epee.qualities }]);
     recomputeLoadout(c, cat);
     loadoutSetSlot(c, c.loadouts![0].id, 'main', 'lame', cat);
     jouer(c, enduire);
@@ -166,7 +170,7 @@ describe('enchanter selon la magie de l’arme (RM 48 l.103)', () => {
       const it = itemFromTrappingById(id, idsDeTest)!;
       return { ...it, uid, qualities: magique ? [...it.qualities, { id: 'magique' }] : it.qualities };
     };
-    c.items = [lame('une', 'epee', false), lame('deux', 'dague', true)] as never;
+    poserLInventaire(c, [lame('une', 'epee', false), lame('deux', 'dague', true)] as never);
     recomputeLoadout(c, cat);
     loadoutSetSlot(c, c.loadouts![0].id, 'main', 'une', cat);
     loadoutSetSlot(c, c.loadouts![0].id, 'secondaire', 'deux', cat);

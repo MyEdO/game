@@ -19,9 +19,9 @@ describe.each(EDITIONS)('la Magie du Chaos, en %s', (_, cat) => {
   };
 
   it('un Sort du Chaos qui nomme son dieu dans son titre de liste est de ce dieu, et de lui seul', () => {
-    const nommes = sorts.filter((s) => s.subType && dieux.some((d) => s.subType === d.label));
+    const nommes = sorts.filter((s) => dieux.some((d) => s.dieu?.id === d.id));
     expect(nommes.length).toBeGreaterThan(0);
-    for (const s of nommes) expect(dieux.filter((d) => d.chaosSpells?.includes(s.id)).map((d) => d.label), s.id).toEqual([s.subType]);
+    for (const s of nommes) expect(dieux.filter((d) => d.chaosSpells?.includes(s.id)).map((d) => d.id), s.id).toEqual([s.dieu?.id]);
   });
 
   it('le Chaos Indivisible n’ouvre aucun Sort d’un dieu, seulement les Arcanes et les Arcanes du Chaos', () => {

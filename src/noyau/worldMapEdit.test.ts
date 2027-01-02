@@ -6,23 +6,45 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { couchagesDeLAubergeDeScene, couchagesDuType, type MapPlace, type CouchageDAuberge, type PlaceService, type MapRoute, type WorldMap } from './worldMap';
+import { routesFrom } from './routesDuPlan';
 import {
-  couchagesDeLAubergeDeScene,
-  couchagesDuType,
-  routesFrom,
-  type MapPlace,
-  type CouchageDAuberge,
-  type PlaceService,
-  type MapRoute,
-  type WorldMap,
-} from './worldMap';
-import {
-  BORNES_DE_CARTE, ajouterLieu, retirerDuDecor, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementNeuf, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement, ajouterRegion, deplacerSommetDeRegion, supprimerRegion,
-  siegeNeuf, siegeRenomme,
+  BORNES_DE_CARTE,
+  ajouterLieu,
+  retirerDuDecor,
+  ajouterZone,
+  ciblerPoi,
+  etablissementAjoute,
+  etablissementNeuf,
+  etablissementRetire,
+  lierLieux,
+  majCarte,
+  majDuDecor,
+  majLieu,
+  majRoute,
+  couchageAjoute,
+  couchagesAuChoix,
+  couchagesChanges,
+  couchagesDeLaScene,
+  couchagesDeLEtablissement,
+  couchageRetire,
+  supprimerLieu,
+  supprimerRoute,
+  typesDEtablissement,
+  ajouterRegion,
+  deplacerSommetDeRegion,
+  supprimerRegion,
+  siegeNeuf,
+  siegeRenomme,
 } from './worldMapEdit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { FORET } from '../engine/milieuxDeTest.testkit';
+import { MALADIES_DE_TEST, idDeMaladie } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
+import { emptyScene } from './monde/sceneNeuve';
 
 const lieu = (id: string, x: number, y = 50): MapPlace => ({ id: lieuDeTest(id), label: id, pos: { x, y }, scene: { id: 's' } });
 const route = (id: string, a: string, b: string, plus: Partial<MapRoute> = {}): MapRoute => ({ id, a: { id: a }, b: { id: b }, km: 5, modes: ['pied'], ...plus }) as MapRoute;
@@ -151,22 +173,6 @@ describe('patchs et modes', () => {
     expect(m.places[0].pos).toEqual({ x: BORNES_DE_CARTE.x.max, y: BORNES_DE_CARTE.y.min });
   });
 
-  it('basculerMode coche puis décoche ; le dernier mode décoché retombe à pied', () => {
-    let m = carte([lieu('a', 10), lieu('b', 80)], [route('r', 'a', 'b', { modes: ['diligence'] })]);
-    m = basculerMode(m, 'r', 'monture');
-    expect(m.routes[0].modes).toEqual(['diligence', 'monture']);
-    m = basculerMode(basculerMode(m, 'r', 'diligence'), 'r', 'monture');
-    expect(m.routes[0].modes).toEqual(['pied']);
-  });
-
-  it('retirer un mode qui porte un billet est refusé : la carte reste inchangée', () => {
-    const billets = { diligence: { price: {} } } as unknown as MapRoute['billets'];
-    const m = carte([lieu('a', 10), lieu('b', 80)], [route('r', 'a', 'b', { modes: ['diligence', 'pied'], billets })]);
-    expect(basculerMode(m, 'r', 'diligence')).toBe(m);
-    expect(majRoute(m, 'r', { modes: ['pied'] })).toBe(m);
-    expect(basculerMode(m, 'r', 'pied').routes[0].modes).toEqual(['diligence']);
-  });
-
   it('des modes vidés par un patch retombent à pied', () => {
     const m = carte([lieu('a', 10), lieu('b', 80)], [route('r', 'a', 'b', { voie: { id: 'maritime' }, modes: ['mer'] })]);
     expect(majRoute(m, 'r', { voie: undefined, modes: [] }).routes[0].modes).toEqual(['pied']);
@@ -203,8 +209,8 @@ describe('couchages d’auberge d’un établissement (#4277)', () => {
   const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 23 l.56' };
   /** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %), sans chambre. ACE 23 l.56 */
   const ASILE: CouchageDAuberge[] = [
-    { id: 'commune', price: { brass: 5 }, risque: { disease: { id: 'verole-urticante' }, pct: 5 }, source: ACE },
-    { id: 'repas', price: { brass: 3 }, risque: { disease: { id: 'courante-galopante' }, pct: 5 }, source: ACE },
+    { id: 'commune', price: { brass: 5 }, risque: { disease: { id: idDeMaladie('verole-de-test') }, pct: 5 }, source: ACE },
+    { id: 'repas', price: { brass: 3 }, risque: { disease: { id: idDeMaladie('courante-de-test') }, pct: 5 }, source: ACE },
   ];
   const avec = (...services: PlaceService[]): MapPlace => ({ ...lieu('a', 10), services });
   const auberge: PlaceService = { id: etablissementDeTest('auberge'), kind: { id: 'auberge' } };

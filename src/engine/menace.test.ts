@@ -1,7 +1,7 @@
+import { menaceIds } from './menace.testkit';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { issuesOffertes } from './issueDeSeance';
-import { menaceIds } from './menace';
 import { prendreLUsageDeSeance } from './usagesDeSeance';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';

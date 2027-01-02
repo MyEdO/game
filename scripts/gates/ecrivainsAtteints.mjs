@@ -2,7 +2,7 @@
 // scripts LOCAUX qu'elle atteint (imports transitifs depuis la commande dépliée) et qui portent un
 // appel d'ÉCRITURE de fichier.
 //
-// `ECRIT_LU` (scripts/gates/toutes.mjs) autorise deux gates à tourner en même temps.
+// `ECRIT_LU` (scripts/gates/ecrit-lu.mjs) autorise deux gates à tourner en même temps.
 //
 // CE QUE ÇA MESURE, ET CE QUE ÇA NE MESURE PAS : le grain est le SCRIPT, pas la ligne — une gate qui
 // se met à atteindre un module écrivain de plus est vue ; une écriture NEUVE dans un module qui en

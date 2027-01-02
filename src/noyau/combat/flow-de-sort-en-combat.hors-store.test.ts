@@ -10,10 +10,10 @@ import { jouerLesClotures } from '../effets/suites';
 import { runCombatFlow } from './triggeredTest';
 import './registre';
 import { createHero } from '../../engine/character';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { drFixe } from '../../engine/tests.testkit';
-import { stacks } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
 import { setCadence } from '../../engine/cadence';
 import { chargerLaSave, snapshotSave } from '../persistance/save';
 import { initialNet } from '../etat';
@@ -23,6 +23,7 @@ import { effetsDeSortSchema } from '../../data/schemas/grammaire/sort';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
 import type { CascadeStep } from '../pendings/cascade';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 let banc: Banc;
 const get = () => banc.getState();
@@ -44,7 +45,7 @@ function table(): { lanceur: Combatant; heros: Combatant; ennemi: Combatant } {
   for (const c of [lanceur, heros, ennemi]) {
     c.talents = [];
     c.characteristics['force-mentale'] = 40;
-    c.wounds = blessuresDeBase(200, 200, c);
+    poserLesBlessures(c, blessuresDeBase(200, 200, c));
   }
   banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
   return { lanceur, heros, ennemi };

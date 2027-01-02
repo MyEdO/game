@@ -9,7 +9,8 @@ import { avancement } from './avancement';
 import { champsDeChoix } from './choixDeCreation';
 import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps, nommerNoeud } from './meta';
-import { idDe, pick, ref, refOuSpec, refs, unionDeFormes, type PorteeLocale } from './ref';
+import { idDe, type PorteeLocale, ref, refOuSpec, refs } from './ref';
+import { pick, unionDeFormes } from './formes';
 import { dotationDeGabaritSchema, listeDeDotations, rangDeTalentSchema, traitInstanceSchema } from './reference';
 import { charKeySchema, sizeCategorySchema } from './valeurs/profil';
 

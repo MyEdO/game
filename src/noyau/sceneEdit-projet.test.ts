@@ -3,13 +3,14 @@
  * dans l'ordre du document. L'id neuf vient de l'hôte.
  */
 import { describe, expect, it } from 'vitest';
-import { emptyScene, type Scene } from './monde/scene';
-import { addProjectScene, deleteProjectScene, duplicateProjectScene, switchProjectScene, type ProjectScenes } from './sceneEdit/projet';
+import { type Scene } from './monde/scene';
+import { addProjectScene, deleteProjectScene, duplicateProjectScene, type ProjectScenes } from './sceneEdit/projet';
 import { renommeSceneDuProjet } from './sceneEdit/racine';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { documentDeProjet } from './worldMap';
+import { documentDeProjet } from './documentDeProjet';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDeTest(LIVRE_DE_SCENE);
 
@@ -50,10 +51,4 @@ describe('scènes du projet', () => {
     expect(doc.scenes.map(({ id }) => id)).toEqual(['a', 'b', 'c']);
   });
 
-  it('basculer édite la scène nommée à sa place ; la scène éditée ou un id absent ne basculent rien', () => {
-    expect(ids(switchProjectScene(projet(), 'c'))).toEqual({ avant: ['a', 'b'], scene: 'c', apres: [] });
-    expect(ids(switchProjectScene(projet(), 'a'))).toEqual({ avant: [], scene: 'a', apres: ['b', 'c'] });
-    expect(switchProjectScene(projet(), 'b')).toBeNull();
-    expect(switchProjectScene(projet(), 'absente')).toBeNull();
-  });
 });

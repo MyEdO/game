@@ -6,7 +6,8 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { Combatant, EffectSource } from '../engine/types';
-import type { FaitDuTour, RaisonDuRefus } from '../engine/journal';
+import type { FaitDuTour } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CascadeStep } from './pendings/cascade';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -33,6 +34,7 @@ import { monoStep, openSequence } from './rollSeam';
 import { constater } from './viesDesChefs';
 import { designeLeLieu } from './worldMap';
 import { t } from '../i18n';
+import type { GestesDe } from './classesDesActions';
 
 /** La règle de la solde, enjeu de son Test et source de ses lignes. ADE II 27 l.41-42 */
 export const REGLE_DE_LA_SOLDE = { kind: 'regle', id: 'cout-de-la-guerre' } as const satisfies EffectSource;
@@ -61,7 +63,7 @@ export function etapeDeLaSolde(id: string, label: PlayerText, membres: readonly 
 export function soldeDuJour(c: Pick<Compagnie, 'effectif'>, cat: Catalogue): Money {
   return fromBrass(troupesDe(c.effectif).reduce((somme, { id, nombre }) => {
     const profil = entreeDe('creatures', id, cat);
-    if (traitCapability(profil?.traits, 'undead', cat)) return somme;
+    if (traitCapability(profil, 'undead', cat)) return somme;
     const carriere = profil?.carriere;
     const { tier, standing } = statutTenu(carriere ? { career: carriere.id, careerLevel: carriere.niveau } : {}, cat);
     return somme + nombre * statusBudgetBrass(tier, standing);
@@ -182,6 +184,18 @@ export function retenirLaTroupe(get: Get, set: Set, step: CascadeStep): void {
   ecrireLaSolde(set, id, { ...c.solde, impayee: { ...garanti(c.solde?.impayee, id, 'jours impayés'), tenueJusquA: dayIndex(s.gameTime) + sl } });
   dire(get, { genre: 'solde', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), etat: 'retenue', jours: sl });
 }
+
+/** Les actions que `creerActionsDeLaSolde` joue. */
+export interface ActionsDeLaSolde {
+  /** Fixe la solde des hommes en nombre de la compagnie `compagnie`, à demi quand `demie` (noyau/soldeDesTroupes). Refus DIT
+   *  (`refusDeFixerLaSolde`). ADE II 27 l.41-42 */
+  fixerLaSolde: (compagnie: IdDeCompagnie, demie: boolean) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  fixerLaSolde: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDeLaSolde>;
 
 /** Le verbe de la solde. */
 export function creerActionsDeLaSolde(get: Get, set: Set) {

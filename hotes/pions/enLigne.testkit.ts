@@ -132,8 +132,9 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
     const $ = (sel: string) => racine.querySelector<HTMLElement>(`.joueur-de-campagne:not([hidden]) ${sel}`);
     const tous = (sel: string) => [...racine.querySelectorAll<HTMLElement>(`.joueur-de-campagne:not([hidden]) ${sel}`)];
     const clic = async (sel: string) => {
-      expect($(sel), `${nom} : ${sel}\n${tous('button').map((b) => `[${b.textContent}${(b as HTMLButtonElement).disabled ? ' fermé' : ''} ${b.dataset.jeu ?? b.dataset.a ?? ''}]`)}`).not.toBeNull();
-      $(sel)!.click();
+      const el = $(sel);
+      if (!el) expect.unreachable(`${nom} : ${sel}\n${tous('button').map((b) => `[${b.textContent}${(b as HTMLButtonElement).disabled ? ' fermé' : ''} ${b.dataset.jeu ?? b.dataset.a ?? ''}]`)}`);
+      el.click();
       await livrer();
     };
     /** Les gestes de la table, et ceux de son avis sur l'écran de combat. */
@@ -178,7 +179,8 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
       /** Fonde sa bande de trois, une recrue partie sitôt payée remplacée par la suivante ; rend les noms de ses membres. */
       async fonder() {
         await clic('[data-id^="recruter/chef-pret/"]:enabled');
-        for (let n = 0; n < 12 && j.membres().length < 3; n++) {
+        const effectif = () => Number(/(\d+) sur \d+/.exec($('.gs-fondation .gs-devise')!.textContent!)![1]);
+        for (let n = 0; n < 12 && effectif() < 3; n++) {
           await clic('.gs-fondation [data-regarde^="recrue/"]');
           await clic('[data-id^="engager/"]:not([aria-disabled="true"])');
         }

@@ -1,4 +1,5 @@
 /** Les phrases des ops : les objets et l'argent. */
+import { designeLArgument } from '../../../../engine/conditionsDuFlux';
 import type { GameOp } from '../../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { type Catalogue, coeurDeLaPartie, entreeDe } from '../../../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../../../lib/garanti';
@@ -8,16 +9,21 @@ import { t } from '../../../../i18n';
 import { estDebit, gainOuPerte, humanizeFormula, montantEnMonnaie, quantiteRemise, sansSigne } from '../nombres';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { effetDurableSchema, familleDEnginSchema, genreDArmeSchema, settlementSchema } from '../../../../data/schemas/grammaire/valeurs/enums';
-import { armourBypassCategorieSchema, magieDeLArmeSchema, matiereDArmureSchema, matiereDObjetSchema, matiereViseeSchema } from '../../../../data/schemas/grammaire/valeurs/armure';
+import {
+  armourBypassCategorieSchema,
+  magieDeLArmeSchema,
+  matiereDArmureSchema,
+  matiereDObjetSchema,
+  matiereViseeSchema,
+} from '../../../../data/schemas/grammaire/valeurs/armure';
 import { auDebutDeLAventure, echeance, pendant } from '../portees';
-import { designeLArgument } from '../../../../engine/flowCore';
 import { retraitsDits } from '../../../../engine/weaponDamage';
 import { giveTrappingLabel } from '../../../../engine/items/don';
 import { familleDuSortTireSchema } from '../../../../data/schemas/grammaire/valeurs/objets';
 import { cibleLisible, mentionDeLObjetVise } from '../noms';
 import { formatMoney, fromBrass } from '../../../../engine/money';
-import { SIZE_LABEL } from '../../../../engine/size';
 import type { MotsDesOps } from '../../humanize';
+import { sizeCategorySchema } from '../../../../data/schemas/grammaire/valeurs/profil';
 
 /** Le Test des ops `inapercu` et `percer`, à qui il s'oppose et le Talent qu'il exige. */
 export function testDeReperageLisible(r: NonNullable<Extract<GameOp, { op: 'inapercu' }>['reperage']>, cat: Catalogue): string {
@@ -65,7 +71,6 @@ export const MOTS_DES_OBJETS = {
     : o.objet
     ? t(o.entiere ? 'codex.op.armureEndommagee.objetEntier' : 'codex.op.armureEndommagee.objet', { objet: refLabel('trappings', o.objet, undefined, cat) }) + (o.epargne ? t('codex.op.armureEndommagee.epargne', { effet: libelleDeValeur(effetDurableSchema, o.epargne) }) : '') : o.matiere ? o.localisation ? t('codex.op.armureEndommagee.matiere', { loc: HIT_LOCATION_LABELS[o.localisation] }) : t('codex.op.armureEndommagee')
     : t(o.localisation ? 'codex.op.armureEndommagee.localisation' : 'codex.op.armureEndommagee.touche', { loc: o.localisation ? HIT_LOCATION_LABELS[o.localisation] : '' }),
-  damageWornGear: () => t('codex.op.equipementEndommage'),
   disponibiliteAuTroc: (o) => t(o.crans < 0 ? 'codex.op.disponibiliteAuTroc.acquis' : 'codex.op.disponibiliteAuTroc.cede'),
   giveTrapping: (o, cat) => {
     const terme = (o.jusquAuTerme ? t('codex.op.jusquAuTerme') : '') + (o.replique ? t('codex.op.replique') : '')
@@ -89,7 +94,6 @@ export const MOTS_DES_OBJETS = {
   dette: (o, cat) => t(o.pret ? 'codex.op.dette.pret' : 'codex.op.dette', { montant: typeof o.montant === 'number' ? formatMoney(fromBrass(o.montant)) : t('codex.op.argent.enSous', { valeur: humanizeFormula(o.montant, cat), compte: Number(o.montant) }), ...(o.pret ? { creancier: o.pret.creancier, interet: formatMoney(fromBrass(o.pret.interet)) } : {}) }),
   grantWeapon: (o, cat) => o.profilDeLaForme ? t('codex.op.octroiDArme.profil', { nom: o.label }) : t('codex.op.octroiDArme', { nom: o.label, bf: o.plusBF ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) }),
   grantNaturalWeapon: (o, cat) => t('codex.op.octroiDArmeNaturelle', { nom: o.label, bf: o.plusBF !== false ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) }) + (o.value ? t('codex.op.octroiDArmeNaturelle.valeur', { n: o.value }) : ''),
-  piecesMaintenues: (o) => t('codex.op.piecesMaintenues', { n: o.enc }),
   maxWeaponHands: (o, cat) => `${t('codex.op.mainsDArmeMax', { n: o.hands })}${pendant(o, cat)}`,
   detruireLObjet: (o) => t(o.vise !== 'armeVisee' ? `codex.op.objetDetruit.${o.vise}` : o.magique ? 'codex.op.objetDetruit.armeVisee.magique' : 'codex.op.objetDetruit.armeVisee'),
   disarm: (o) => t(o.saisie ? 'codex.op.desarmement.saisie' : 'codex.op.desarmement'),
@@ -107,7 +111,7 @@ export const MOTS_DES_OBJETS = {
   },
   reparerUnObjet: (o, cat) => o.quality ? t('codex.op.reparerUnObjet', { qualite: refLabel('qualities', o.quality, undefined, cat) }) : t('codex.op.reparerUnObjet.etat'),
   revelerLeDefaut: (o) => t('codex.op.defautDeRune', { issue: t(`rune.defaut.${o.issue}`) }),
-  taillerLObjet: (o) => o.pour ? t('codex.op.objetTaille', { taille: SIZE_LABEL[o.pour] }) : t(o.armures ? 'codex.op.objetTaille.armure' : 'codex.op.objetTaille.porteur'),
+  taillerLObjet: (o) => o.pour ? t('codex.op.objetTaille', { taille: libelleDeValeur(sizeCategorySchema, o.pour) }) : t(o.armures ? 'codex.op.objetTaille.armure' : 'codex.op.objetTaille.porteur'),
   poserDesQualites: (o, cat) => {
     if (o.auChoix) return t(`codex.op.qualite.pose.${o.auChoix}AuChoix`);
     const { remove } = o;

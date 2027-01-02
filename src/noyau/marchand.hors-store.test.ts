@@ -11,7 +11,6 @@ import { describe, it, expect } from 'vitest';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type Jeu, type Partie } from './index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { statutLePlusHaut } from '../engine/statut.testkit';
-import { emptyScene } from './monde/scene';
 import { toBrass, priceToMoney, add as moneyAdd, fromBrass } from '../engine/money';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import type { ItemInstance } from '../engine/types';
@@ -19,9 +18,12 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { choixDuTroc } from './marchand.testkit';
 import { reglerUneRegleDeLaPartie } from '../hote/reglesMaison';
 import { catalogEntryOf } from '../engine/articles';
-import { contexteDAchat, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain,
-} from './merchantFlow';
+import { contexteDAchat, devisDuPanier, prixDeLigne } from './etalDuMarchand';
+import { coutDeReparation, objetsAReparer } from './inspectionDeLEtal';
+import { devisDeVente, sellGain } from './merchantFlow';
 import { composerLeJeu } from '../hote/catalogue';
+import { devisDeTroc } from './troc';
+import { emptyScene } from './monde/sceneNeuve';
 
 const bourseDuGroupe = (p: Partie) => toBrass(p.etat().party.reduce((s, h) => moneyAdd(s, bourseOf(h)), fromBrass(0)));
 

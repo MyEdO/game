@@ -1,14 +1,12 @@
 import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 /**
- * Schéma de `skills.json` — dérivé de l'inventaire COMPLET des clés (script node, n=46/46), de
- * l'interface `SkillData` (`src/data/index.ts`) et de ses consommateurs (`ItemCapabilities`,
- * `SpecsSource`, `engine/skillCombatApps`).
+ * Schéma de `skills.json`.
  */
 import { z } from 'zod';
 import { capaciteDObjetSchema } from '../../grammaire/valeurs/armes';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
 import { enumNomme } from '../../grammaire/valeurs/enums';
-import { specsSchema } from '../../grammaire/valeurs/specs';
+import { groupesDeSpecsSchema, specsSchema, type GroupeDeSpecs } from '../../grammaire/valeurs/specs';
 import { specsSourceSchema } from '../../grammaire/valeurs/sources';
 import { document, exigerLesProvenances } from '../../grammaire/document';
 import { provenanceDeValeurSchema } from '../../grammaire/route';
@@ -37,6 +35,7 @@ const doc = document(
     /** VDM 19 l.59 */
     incompatible: incompatibleSchema.optional(),
     specs: specsSchema.optional(),
+    groupesDeSpecs: groupesDeSpecsSchema.optional(),
     specsSource: specsSourceSchema.optional(),
     specsOpen: z.boolean().optional(),
     /** LDB 09 l.250 */
@@ -105,6 +104,7 @@ const doc = document(
     contreUnTalentAleatoire: { label: 'Points contre un Talent aléatoire', hint: 'À la création, points reçus dans la Compétence en abandonnant un Talent aléatoire tiré ; vide : aucun échange' },
     incompatible: metaDIncompatible,
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },
+    groupesDeSpecs: { label: 'Groupes de spécialisations', hint: 'Ce que le livre laisse à choisir sous un seul nom : la région, la guilde' },
     specsSource: { label: 'Registre de spécialisations' },
     specsOpen: { label: 'Spécialisation ouverte' },
     sansSpecialisation: { label: 'Se tient aussi sans Spécialisation', hint: 'Compétence Groupée que tient, non Groupée, un porteur sans Spécialisation' },
@@ -147,10 +147,12 @@ const doc = document(
     affinerEntree: (entree) => entree
       .superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']]))
       .superRefine((v, ctx) => {
-        const { specs, specsDeBase } = v as { specs?: readonly { id: string; cas?: readonly string[] }[]; specsDeBase?: readonly string[] };
-        specs?.forEach((generique, i) => {
-          if (generique.cas?.some((cas) => cas === generique.id || !specs.some((s) => s.id === cas)))
-            ctx.addIssue({ code: 'custom', path: ['specs', i, 'cas'], message: `« ${generique.id} » couvre une spécialisation qui n’est pas de ses sœurs.` });
+        const { specs, specsDeBase, groupesDeSpecs } = v as { specs?: readonly { id: string }[]; specsDeBase?: readonly string[]; groupesDeSpecs?: readonly GroupeDeSpecs[] };
+        groupesDeSpecs?.forEach((g, i) => {
+          if (specs?.some((s) => s.id === g.id)) ctx.addIssue({ code: 'custom', path: ['groupesDeSpecs', i, 'id'], message: `« ${g.id} » est déjà une spécialisation de la Compétence : un groupe se nomme autrement` });
+          g.membres.forEach((membre, j) => {
+            if (!specs?.some((s) => s.id === membre)) ctx.addIssue({ code: 'custom', path: ['groupesDeSpecs', i, 'membres', j], message: `« ${membre} » n’est pas une spécialisation de la Compétence` });
+          });
         });
         specsDeBase?.forEach((spec, i) => {
           if (!specs?.some((s) => s.id === spec)) ctx.addIssue({ code: 'custom', path: ['specsDeBase', i], message: `« ${spec} » n’est pas une spécialisation de la Compétence` });
@@ -161,8 +163,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-/** #6165 */
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
-export const cles = doc.cles;
 
 export const exposition = doc.exposition;

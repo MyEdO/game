@@ -1,7 +1,6 @@
 /**
  * LE MENEUR A UNE SEULE DÉFINITION (#1362, lot L1a).
- * Question tenue ici : héros 1 à 0 Blessure, héros 2 debout — qui pivote
- * à Q/E, qui le regard de première personne suit, qui s'assoit, qui porte la lampe, qui grimpe, qui
+ * Question tenue ici : héros 1 à 0 Blessure, héros 2 debout — qui s'assoit, qui porte la lampe, qui grimpe, qui
  * le plateau anime, à qui appartient le cap d'entrée de scène ? UN SEUL id, celui de `meneurDuMonde`
  * (`src/noyau/monde/combatants.ts`). Les REPLIS de l'élection vivent en `combatants.test.ts`.
  */
@@ -10,7 +9,8 @@ import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, type Scene, type WallClimb } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { type WallClimb } from './monde/escalade';
 import { seatPoseOf } from './monde/seating';
 import { CAP_GROUPE, capDuGroupe, meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
 import { sceneLightSources } from './visionState';
@@ -21,7 +21,9 @@ import type { Combatant } from '../engine/types';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { engage } from './creation/engagement.testkit';
-import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { testOuvert } from './testDeScene.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -50,7 +52,7 @@ const A_A_TERRE = () => hero('a', 0);
 const B_DEBOUT = (talents?: { talentId: string; times: number }[]) => hero('b', 12, talents);
 /** INCONSCIENT à 8 Blessures : en jeu, mais ni meneur ni grimpeur. */
 const A_INCONSCIENT = (talents?: { talentId: string; times: number }[]) =>
-  ({ ...hero('a', 8, talents), conditions: [{ id: 'inconscient', value: 1 }] }) as unknown as Combatant;
+  combattantDeTest({ ...hero('a', 8, talents), conditions: [{ id: 'inconscient', value: 1 }] });
 
 function scèneDeTaverne(): Scene {
   const s = emptyScene('scene-test', 12, 12);
@@ -87,22 +89,15 @@ describe('un seul meneur — le premier du roster est à terre, c’est le suiva
     expect(capDuGroupe(banc.getState())).toBe(facing[CAP_GROUPE]);
   });
 
-  it('PIVOT (Q/E) : `pivoterLeGroupe` tourne le cap du GROUPE, et rien d’autre', () => {
-    banc.setState({ facing: poserCapDuGroupe({}, 'N') });
-    banc.getState().pivoterLeGroupe(1);
-    expect(capDuGroupe(banc.getState())).toBe('NE');
-    expect(Object.keys(banc.getState().facing)).toEqual([CAP_GROUPE]);
-  });
-
-  it('PAS relatif (POV) : le regard restauré est celui du groupe, la marche ANIMÉE celle du meneur debout', () => {
-    banc.setState({ facing: poserCapDuGroupe({}, 'E'), partyPos: { x: 5, y: 5 } });
+  it('MARCHE au clic : la marche ANIMÉE est celle du meneur debout, le cap du groupe suit le chemin', () => {
+    banc.setState({ facing: poserCapDuGroupe({}, 'E'), partyPos: { x: 5, y: 4 } });
     const anims: string[] = [];
     const ecoute = (p: { id: string }) => anims.push(p.id);
     bus.on(EVT.ANIM_MOVE, ecoute as never);
-    banc.getState().avancerDUnPas('gauche');
+    banc.getState().cliquerLaCase({ x: 5, y: 3 });
     bus.off(EVT.ANIM_MOVE, ecoute as never);
     expect(anims).toEqual(['b']);
-    expect(capDuGroupe(banc.getState())).toBe('E'); // pas latéral : cap PRÉSERVÉ
+    expect(capDuGroupe(banc.getState())).toBe('N');
   });
 
   it('MARCHE : `deplacerLeGroupe` oriente le cap du groupe le long du pas', () => {
@@ -130,7 +125,7 @@ describe('un seul meneur — le premier du roster est à terre, c’est le suiva
   it('JETON et LAMPE : la lampe du groupe est PORTÉE par le meneur debout, même émise par le héros au sol', () => {
     const s = banc.getState();
     expect(meneurDuMonde(s)?.id).toBe('b');
-    const aLumineux = { ...s.party[0], activeEffects: [{ light: { radiusM: 6 } }] } as unknown as Combatant;
+    const aLumineux = combattantDeTest({ ...s.party[0], activeEffects: [{ label: 'Lumière', bonus: 0, duration: { scale: 'permanent' }, light: { radiusM: 6 } }] });
     const sources = sceneLightSources({ scene: s.scene, battle: null, party: [aLumineux, s.party[1]], meneurChoisi: null, partyPos: s.partyPos, facing: {} });
     const portees = sources.filter((src) => src.carried);
     expect(portees).toHaveLength(1);
@@ -138,23 +133,24 @@ describe('un seul meneur — le premier du roster est à terre, c’est le suiva
   });
 });
 describe('changer de meneur par la composition du groupe ne change QUE le meneur — le cap est celui du groupe', () => {
-  /** Le groupe entre, puis pivote deux fois : le regard quitte le cap d'entrée. */
-  function entrerPuisPivoter() {
+  /** Le groupe entre, puis marche vers l'ouest : le regard quitte le cap d'entrée. */
+  function entrerPuisMarcher() {
     poser([hero('a', 12), hero('b', 12)], scèneDeTaverne(), ABORD_NORD);
-    banc.getState().pivoterLeGroupe(1);
-    banc.getState().pivoterLeGroupe(1);
+    const capDEntree = capDuGroupe(banc.getState());
+    banc.getState().cliquerLaCase({ x: ABORD_NORD.x - 1, y: ABORD_NORD.y });
+    expect(capDuGroupe(banc.getState())).not.toBe(capDEntree);
     return capDuGroupe(banc.getState());
   }
 
   it('REMPLACEMENT du meneur par un héros d’id NEUF (`remplacerLeHeros`) : cap intact', () => {
-    const capAvant = entrerPuisPivoter();
+    const capAvant = entrerPuisMarcher();
     banc.getState().remplacerLeHeros('a', engage('a2'));
     expect(meneurDuMonde(banc.getState())?.id).toBe('a2');
     expect(capDuGroupe(banc.getState())).toBe(capAvant);
   });
 
   it('AJOUT d’un héros (`recruterLeHeros`) qui devient meneur : cap intact', () => {
-    const capAvant = entrerPuisPivoter();
+    const capAvant = entrerPuisMarcher();
     banc.getState().recruterLeHeros(engage('c'));
     banc.setState({ party: banc.getState().party.map((h) => (h.id === 'c' ? h : blessuresSurLeProfil({ ...h, wounds: { ...h.wounds, current: 0 } }))) });
     expect(meneurDuMonde(banc.getState())?.id).toBe('c');
@@ -165,7 +161,7 @@ describe('changer de meneur par la composition du groupe ne change QUE le meneur
 describe('le cap du GROUPE traverse le combat', () => {
   it('OUVERTURE : les héros reçoivent leur cap INDIVIDUEL, le cap du groupe reste intact', () => {
     poser([hero('a', 12), hero('b', 12)], scèneDeTaverne(), ABORD_NORD);
-    banc.getState().pivoterLeGroupe(1);
+    banc.setState({ facing: poserCapDuGroupe({}, 'O') });
     const capAvant = capDuGroupe(banc.getState());
     const heros = banc.getState().party.map((h, i) => ({ ...h, pos: { x: 1 + i, y: 1 } }));
     const orc = combattantDeTest({ id: 'orc', label: 'Orc', camp: 'ennemis', wounds: blessuresDeBase(8), conditions: [], pos: { x: 5, y: 1 } });
@@ -180,7 +176,7 @@ describe('le cap du GROUPE traverse le combat', () => {
 
   it('OUVERTURE : un héros SANS adversaire posé n’hérite d’aucun cap — il retombe au défaut sud, comme ses pairs', () => {
     poser([hero('a', 12), hero('b', 12)], scèneDeTaverne(), ABORD_NORD);
-    banc.getState().pivoterLeGroupe(1); // cap de groupe ≠ 'S'
+    banc.setState({ facing: poserCapDuGroupe({}, 'O') });
     const heros = banc.getState().party.map((h, i) => ({ ...h, pos: { x: 1 + i, y: 1 } }));
     banc.setState({ battle: { combatants: heros } as never }); // aucun adversaire POSÉ
     banc.getState().orienterLesCombattants();
@@ -194,7 +190,7 @@ describe('le cap du GROUPE traverse le combat', () => {
 
   it('SORTIE : le cap retrouvé est celui d’AVANT le combat', () => {
     poser([hero('a', 12), hero('b', 12)], scèneDeTaverne(), ABORD_NORD);
-    banc.getState().pivoterLeGroupe(1);
+    banc.setState({ facing: poserCapDuGroupe({}, 'O') });
     const capAvant = capDuGroupe(banc.getState());
     banc.setState({ battle: { combatants: banc.getState().party.map((h, i) => ({ ...h, pos: { x: 1 + i, y: 1 } })) } as never });
     banc.getState().orienterLesCombattants();
@@ -218,17 +214,18 @@ describe('un seul meneur — le Grimpeur lu est celui du meneur debout', () => {
     // Héros COMPLETS : la paroi ouverte déclenche le Test d'Escalade, qui lit des Compétences réelles.
     const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     const b = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 2 });
-    a.wounds.current = 0;
+    poserLesBlessures(a, { ...a.wounds, current: 0 });
     projeterLesEtats(a, [...a.conditions, { id: 'inconscient', value: 1 }]);
     b.talents = [...(b.talents ?? []), { talentId: 'grimpeur', times: 1 }];
     poser([a, b], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
     banc.getState().franchirLArete(SOMMET, 'escalade');
     expect(banc.getState().partyPos).toMatchObject(PIED);
-    expect(testOuvert(banc.getState())).toMatchObject({ actorId: b.id, sujet: { skill: { id: 'escalade' } } });
+    const bande = () => banc.getState().pendingCascade!.participants[0];
+    expect(bande()).toMatchObject({ kind: 'escalade-du-groupe', participants: [{ id: b.id, teste: { skill: { id: 'escalade' } } }] });
     setDesFixes(true);
-    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
-    banc.getState().jetImposerLeResultat('cascade', 1, idDuTest(banc.getState()));
-    expect(testOuvert(banc.getState())).toMatchObject({ roll: 1, success: true });
+    banc.getState().jetLancer('cascadeEnBande', b.id);
+    banc.getState().jetImposerLeResultat('cascadeEnBande', 1, b.id);
+    expect(bande().participants![0].result).toMatchObject({ roll: 1 });
     banc.getState().jetValider('cascade');
     expect(banc.getState().partyPos).toMatchObject(SOMMET);
   });

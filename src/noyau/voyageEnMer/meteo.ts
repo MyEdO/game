@@ -16,16 +16,18 @@ import { faitDuDeplacement } from '../../engine/faitsDeJauge';
 import { decompterLeFacteur, dejaCompte, etatDeLaJauge, jaugesDuPorteur } from '../../engine/jauges';
 import type { FacteurDeJauge, Jauge } from '../../engine/jauges';
 import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
-import { evalCondition } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import type { EffectOp } from '../../engine/flowCore';
 import type { DemandeDe } from '../../engine/faitsDOp';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
-import { tableStep, pousseSi, dieStep } from '../rollSeam';
+import { tableStep } from '../etapesATable';
+import { pousseSi } from '../bandes';
+import { dieStep } from '../etapesSansTest';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { etapeDuVentVariable, forceDuJour } from '../ventVariable';
-import type { TableStepDef } from '../cascade';
+import type { TableStepDef } from '../tableDEtape';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
@@ -107,7 +109,7 @@ export function meteoTiree(get: Get, steps: readonly CascadeStep[]): { weather: 
 export const feuilleDuFacteur = (jauge: Jauge['id'], facteur: string): EffectOp => ({ type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: jauge }, facteur: { id: facteur } }] });
 export const baseDuFacteur = (get: Get, f: FacteurDeJauge): Parameters<typeof appliquerAuNavire>[3] => ({ idNeuf: get().forgerUnId, auteurId: null, label: dataLabel(f.label) });
 
-/** Combien d'occupants du navire de campagne (`occupantsDuNavire`) remplissent `quand`, chacun jugé seul. SWC 03 l.410 ; HEPG 46 l.83 */
+/** Combien d'occupants du navire de campagne (`occupantsDuNavire`) remplissent `quand`, chacun jugé seul. SWC 03 l.408 ; HEPG 46 l.83 */
 function occupantsQui(get: Get, quand: NonNullable<FacteurDeJauge['aBord']>['when']): number {
   const { catalogue: cat } = get();
   const cc = conditionCtxDe(get());
@@ -118,7 +120,7 @@ function occupantsQui(get: Get, quand: NonNullable<FacteurDeJauge['aBord']>['whe
 }
 
 /** Règle les facteurs des jauges du navire sur ses occupants : compte celui qu'ils remplissent, retire celui qu'ils ne
- *  remplissent plus ; rend le premier dé qu'un compte attend, à la porte. SWC 03 l.410 ; HEPG 46 l.83 */
+ *  remplissent plus ; rend le premier dé qu'un compte attend, à la porte. SWC 03 l.408 ; HEPG 46 l.83 */
 export function reglerLesFacteursDuBord(get: Get, set: Set): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   for (const jauge of jaugesDuPorteur('navire', cat)) for (const f of jauge.facteurs) {

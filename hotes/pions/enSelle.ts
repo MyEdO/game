@@ -1,5 +1,6 @@
 /** LE CAVALIER EN SELLE : ses jambes pliées sur les flancs de sa monture, son étoffe étalée sur elle. MyEdO/game#6425 */
-import { aplati, attributs, boite, pointsDe, type Point } from './aplat';
+import type { Point } from '../kit/animation/trace';
+import { aplati, attributs, boite, pointsDe } from './aplat';
 import { melange } from '../kit/peinture';
 import { assombrir, ENCRE, n, trait } from './trace';
 

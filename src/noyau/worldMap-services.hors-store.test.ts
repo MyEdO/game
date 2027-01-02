@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { prixDuCouchage } from './restFlow';
+import { prixDuCouchage } from './chambresDuRepos';
 import { couchagesDuType, placeServices, type MapPlace, type MarcheDAuteur } from './worldMap';
 import { refusAQuai } from './portFlow';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -7,10 +7,10 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
 import { fromBrass, toBrass, priceToMoney } from '../engine/money';
-import { emptyScene } from './monde/scene';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * SERVICES D'UN LIEU (#343) : composition des services d'un lieu, porte d'entrée au port, et convergence des prix
@@ -45,10 +45,8 @@ describe('placeServices — composition des services d’un lieu au hub (#343)',
   it('liste port, marché puis auberge, chacun porteur de sa donnée référencée', () => {
     const list = placeServices(townPlace(), undefined, CAT);
     expect(list.map((s) => s.id)).toEqual(['port', 'marche', 'auberge']);
-    expect(list.find((s) => s.id === 'port')!.category).toBe('port');
     expect(list.find((s) => s.id === 'marche')!.market, 'le marché d’auteur, référencé').toBe(market);
     const auberge = list.find((s) => s.id === 'auberge')!;
-    expect(auberge.category).toBe('auberge');
     expect(auberge.rest).toEqual({ places: { auberge: true }, quality: 'grande', couchages: couchagesDuType('auberge', CAT) });
   });
 

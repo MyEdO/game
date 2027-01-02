@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
+import { readCorpus, sitesHorsFoyer } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { porteeDeGarde } from '../scripts/guards/lib/couches.mjs';
 import { scanHeroDebout } from '../scripts/guards/lib/heroDebout.mjs';
-import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVitest.mjs';
 
 /**
  * Garde-fou « héros DEBOUT » (#1362, lot L1a) — ABSOLU : ni stock, ni baseline, ni liste blanche.
@@ -10,13 +9,13 @@ import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVit
  * définition CANONIQUE dont dérive l'élection du meneur (`meneurDuMonde`). Une recopie du prédicat
  * est une SECONDE définition : c'est elle qui faisait pivoter le regard d'un héros que le plateau ne
  * dessinait pas, grimper un troisième, et qui — recopiée sur `dead` seul — faisait mener un
- * Inconscient. Le FOYER (`combatants.ts`) est exclu par NOM de fichier, pas par exemption de site.
+ * Inconscient.
  *
  * Ce que la garde détecte : la CO-OCCURRENCE, dans une même instruction du texte APLATI, du GROUPE
  * (`party`), de la moitié « hors d'action » (`dead` ou `isOutOfAction`) et d'une comparaison de
  * `wounds.current` à 0/1 — toute GRAPHIE, y compris multi-ligne, destructurée ou négative.
  * COUVERTURE : `SCAN_DIRS` — tout
- * code qui peut tenir un `party`, tests compris (`tests: true`), hors instruments et kits de test (`fichierVitest.mjs`).
+ * code qui peut tenir un `party`, hors instruments et kits de test (`fichierVitest.mjs`).
  * Ce qu'elle ne détecte PAS, et pourquoi (un détecteur ne vaut que sa couverture DITE) :
  *  — le moteur de COMBAT, qui accouple les mêmes jetons pour une autre notion (« vient de tomber à
  *    0 », `applyZeroWounds` ; « réduit la cible à 0 Blessure », LDB 47 l.338) : il ne parle jamais du
@@ -33,7 +32,6 @@ import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVit
  */
 
 const SCAN_DIRS = porteeDeGarde(['noyau', 'engine', 'scenes', 'data', 'hote', 'texte', 'godot']);
-const FOYER = 'src/noyau/monde/combatants.ts';
 
 /** Les NEUF graphies du même prédicat — une garde par graphie n'en voyait que deux. */
 const GRAPHIES: Record<string, string> = {
@@ -58,32 +56,19 @@ const NEGATIFS: Record<string, string> = {
     + ' const blesse = cible.wounds.current > 0;',
 };
 
-function findingsParFichier(): Record<string, { line: number; detail: string }[]> {
-  const out: Record<string, { line: number; detail: string }[]> = {};
-  for (const { rel, text } of readCorpus(SCAN_DIRS, { tests: true })) {
-    if (estFichierVitest(rel) || estKitDeTest(rel) || rel.replace(/\\/g, '/') === FOYER) continue;
-    const f = scanHeroDebout(rel, text);
-    if (f.length) out[rel] = f;
-  }
-  return out;
-}
-
 describe('garde-fou « estDebout » — prédicat du héros debout (ABSOLU, #1362)', () => {
   // #2349 : 13,1 s en CI à main le 2026-12-12 pour 15 s de délai, 17,1 s sur chantier/6639-a2.
-  it('aucune recopie du prédicat hors de `src/noyau/monde/combatants.ts`', { timeout: 60_000 }, () => {
-    const offenders = Object.entries(findingsParFichier()).flatMap(([rel, f]) =>
-      f.map((x) => `${rel}:${x.line} — ${x.detail}`),
-    );
+  it('aucune recopie du prédicat', { timeout: 60_000 }, () => {
+    const { fautes } = sitesHorsFoyer(readCorpus(SCAN_DIRS), {}, scanHeroDebout);
     expect(
-      offenders,
+      fautes,
       'Prédicat DEBOUT recopié — appeler `estDebout` / `meneurDuMonde` / `meneurDeboutDuMonde` ' +
-        `(src/noyau/monde/combatants.ts) :\n${offenders.join('\n')}`,
+        `(src/noyau/monde/combatants.ts) :\n${fautes.join('\n')}`,
     ).toEqual([]);
   });
 
   it('le corpus scanné est NON VIDE (une garde sur zéro fichier serait verte à tort)', () => {
-    const fichiers = readCorpus(SCAN_DIRS, { tests: true }).filter((f) => !estFichierVitest(f.rel) && !estKitDeTest(f.rel));
-    expect(fichiers.length).toBeGreaterThan(200);
+    expect(readCorpus(SCAN_DIRS).length).toBeGreaterThan(200);
   });
 
   it.each(Object.entries(GRAPHIES))('MORD sur la graphie : %s', (_nom, code) => {

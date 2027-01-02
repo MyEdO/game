@@ -21,6 +21,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 /** Un cœur de règles : celui d'une partie (`coeurDeLaPartie`), ou l'édition d'un héros (`cleDeProgression`). #6161 */
 export type Coeur = z.output<typeof coeurSchema>;
 
+/** La clé d'un modèle de progression : l'édition d'un héros. */
 export type CleDeProgression = Coeur;
 
 /** Le lieu d'une rencontre d'un jour de trajet : la route, la rivière sur une route fluviale, ou la ville traversée. CRB 076 l.183 */
@@ -86,9 +87,10 @@ export type PosteDeRecompense = keyof typeof RECOMPENSES_4E | keyof typeof RECOM
 export interface TermeDeBareme { bareme: PosteDeRecompense; value?: number }
 
 /** D'où viennent les espèces : `species.json`, ou les entrées de `especesCrb.json`, chacune surchargeant l'espèce de
- *  même id (`especeDuModele`), ses langues à `pointsDesLangues`. */
-export type EspecesDuModele = { type: 'ldb' } | { type: 'crb'; pointsDesLangues: number };
+ *  même id (`especeDuModele`), ses langues à `augmentationsDesLangues` Augmentations quand l'espèce n'en écrit pas le nombre. */
+export type EspecesDuModele = { type: 'ldb' } | { type: 'crb'; augmentationsDesLangues: number };
 
+/** La progression d'un personnage sous une édition : espèces, tirages, coûts et barèmes. */
 export interface ModeleDeProgression {
   especes: EspecesDuModele;
   /** Un profil à 5 ou moins a-t-il sa propre variation (`variationAleatoire`). LDB 77 l.107 ; CRB 102 l.19 */
@@ -133,6 +135,7 @@ export interface ModeleDeProgression {
   motivation: boolean;
 }
 
+/** Le modèle de progression de chaque édition. */
 export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeProgression>> = {
   '4e': {
     especes: { type: 'ldb' }, // LDB 04 l.91 ; LDB 06 l.21
@@ -154,7 +157,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     motivation: true, // LDB 06 l.115-127 ; LDB 17 l.81
   },
   '5e': {
-    especes: { type: 'crb', pointsDesLangues: 30 }, // CRB 006 l.5 ; CRB 008 l.55
+    especes: { type: 'crb', augmentationsDesLangues: 6 }, // CRB 006 l.5 ; CRB 008 l.55
     clauseDuCinq: false, // CRB 014 l.5 ; CRB 102 l.19
     pas: 5, // CRB 045 l.15
     coutDuTalent: { base: 100, parPrise: 0 }, // CRB 045 l.60
@@ -200,7 +203,7 @@ export function especeDuModele(cle: CleDeProgression, id: string, cat: Catalogue
     case 'crb': {
       const e = entreeDe('especesCrb', id, cat);
       return e ? especesJouees.crb(sp, [e], () => ({
-        ...sp, movement: e.movement, baseChar: e.baseChar, skills: e.skills, talents: e.talents, traits: e.traits, fate: { fate: e.fate, resilience: 0, extra: 0 },
+        ...sp, movement: e.movement, baseChar: e.baseChar, skills: e.skills, talents: e.talents, traits: e.traits, naissance: undefined, fate: { fate: e.fate, resilience: 0, extra: 0 },
         facultatifs: e.optionals ?? [], physique: e.physique,
       })) : undefined;
     }
@@ -208,7 +211,7 @@ export function especeDuModele(cle: CleDeProgression, id: string, cat: Catalogue
 }
 const especesJouees = { ldb: memoParIdentiteEtDeps<EntreeDuDataset<'species'>, EspeceDuModele>(), crb: memoParIdentiteEtDeps<EntreeDuDataset<'species'>, EspeceDuModele>() };
 
-/** Les postes du barème des deux éditions, dans l'ordre des modèles. */
+/** Les postes du barème des deux éditions, dans l'ordre des modèles. @internal */
 export const POSTES_DE_RECOMPENSE = [...Object.keys(RECOMPENSES_4E), ...Object.keys(RECOMPENSES_5E)] as PosteDeRecompense[];
 
 /** Le poste `bareme` du barème : sa valeur fixe, ou sa fourchette. */

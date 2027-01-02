@@ -194,11 +194,9 @@ Si les Personnages commencent à poser des questions au sujet de la porte dans l
 
 La famille Steinhäger est l'une des plus importantes maisons marchandes de la ville. Elle est dirigée par Franz Steinhäger, qui est également l'un des membres du Conseil intérieur de l'*Ordo Septenarius*. C'est aussi ici que l'on peut rencontrer Heinrich, le frère de Franz, ainsi que le fils de ce dernier, Albrecht.
 
-Le seul moyen pour les Personnages d'obtenir une conversation
+Le seul moyen pour les Personnages d'obtenir une conversation avec Franz Steinhäger consiste à se rendre à ses bureaux (voir page 90). Toute tentative de l'aborder dans la rue ne ferait que provoquer une réaction très désagréable de sa part ainsi que de celles de ses gardes du corps.
 
-<span id="page-89-0" data-folio="89"></span>avec Franz Steinhäger consiste à se rendre à ses bureaux (voir page 90). Toute tentative de l'aborder dans la rue ne ferait que provoquer une réaction très désagréable de sa part ainsi que de celles de ses gardes du corps.
-
-Heinrich serait très intéressé d'apprendre l'implication de son frère dans l'*Ordo Septenarius*, et tenterait de s'en servir pour le discréditer et prendre le contrôle des affaires familiales. Quant au fils de Franz, Albrecht, il est au courant de l'implication de son père dans l'organisation, mais pense que celle-ci n'est qu'une branche inoffensive de la Guilde des Marchands.
+<span id="page-89-0" data-folio="89"></span>Heinrich serait très intéressé d'apprendre l'implication de son frère dans l'*Ordo Septenarius*, et tenterait de s'en servir pour le discréditer et prendre le contrôle des affaires familiales. Quant au fils de Franz, Albrecht, il est au courant de l'implication de son père dans l'organisation, mais pense que celle-ci n'est qu'une branche inoffensive de la Guilde des Marchands.
 
 Les bureaux se trouvent dans un imposant bâtiment de plain-pied. Le symbole de la famille, un tonneau sur lequel est gravée la lettre « S », est suspendu à l'extérieur. Toutes les pièces du bâtiment sont lambrissées.
 
@@ -284,11 +282,9 @@ La réussite à un Test d'**Art (Écriture) Accessible (+20)** ou d'**Intelligen
 
 Dès leur arrivée, les Personnages sont introduits auprès de Hieronymus Ruggbroder. Celui-ci est profondément préoccupé par l'existence de l'*Ordo Septenarius*, et craint que ce dernier ne soit en mesure de les détruire, lui et toute sa famille. Il est au courant des implications de Teugen, Franz Steinhäger et Friedrich Magirius, mais se montrera intéressé par toute autre information dont pourrait disposer les Personnages. Il le sera d'autant plus si le groupe peut lui fournir des preuves indiscutables que l'organisation est impliquée dans des affaires de sorcellerie. Il offrira 5 CO pour des informations, et 25 CO pour des preuves tangibles.
 
-Ruggbroder utilisera tout ce que les Personnages lui fourniront pour discréditer les familles impliquées, et il ira présenter ces preuves devant le graf von Saponatheim, au Château Grauenberg (voir page 139). Cela prendra plusieurs mois pour résoudre cette situation, car le Graf a des relations compliquées avec le Conseil de la Ville, mais il finira par saisir les biens
+Ruggbroder utilisera tout ce que les Personnages lui fourniront pour discréditer les familles impliquées, et il ira présenter ces preuves devant le graf von Saponatheim, au Château Grauenberg (voir page 139). Cela prendra plusieurs mois pour résoudre cette situation, car le Graf a des relations compliquées avec le Conseil de la Ville, mais il finira par saisir les biens des personnes impliquées, et les partagera avec Ruggbroder, faisant de ce dernier la seule grande famille marchande de Bögenhafen. En admettant que le rituel de Teugen échoue, bien entendu (voir page 112).
 
-<span id="page-92-0" data-folio="92"></span>des personnes impliquées, et les partagera avec Ruggbroder, faisant de ce dernier la seule grande famille marchande de Bögenhafen. En admettant que le rituel de Teugen échoue, bien entendu (voir page 112).
-
-## **L'entrepôt n°4 de Steinhäger**
+## <span id="page-92-0" data-folio="92"></span>**L'entrepôt n°4 de Steinhäger**
 
 À l'entrepôt n°4, les aventuriers sont accueillis par un homme nerveux d'apparence miteuse. Il s'agit d'Anton Breugel, le gardien. C'est un ivrogne qui empeste l'alcool bon marché. Il fait très attention à ce qu'il dit aux Personnages, visiblement perturbé que ceux-ci viennent lui poser des questions. À moins qu'ils ne réussissent un Test de **Charme Accessible (+20)** (un cadeau sous la forme d'une bouteille d'alcool ajoute +60 à ce Test), il leur dira : « *Déguerpissez et ne revenez pas sinon j'appelle le Guet.* » Si le Test est un succès, Anton leur racontera la façon dont il a battu à mort le gobelin avec son gourdin. Cela contredit l'histoire que Steinhäger lui a demandé de raconter, et qui est parvenu jusqu'aux PJ par le juge Richter, mais Anton préfère cette version car elle le montre sous un jour plus héroïque. Bien sûr, il n'a rien pour appuyer sa version, et si on lui demande des preuves du combat ou le corps du gobelin, il réalisera qu'il en a trop dit, et insistera pour qu'ils quittent les lieux.
 

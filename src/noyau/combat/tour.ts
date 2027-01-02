@@ -1,12 +1,15 @@
-import type { Jeu, BattleState } from '../etat';
-import { pointeurDeplace } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import { pointeurDeplace } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, ActiveEffect } from '../../engine/types';
 import { evLines, prolonger } from '../combatLog';
 import { strikesLast } from '../../engine/qualities/dispatch';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { isOutOfAction, retirerLEtat, stacks, COND, ecoulerLeTourDe } from '../../engine/conditions';
+import { isOutOfAction, retirerLEtat } from '../../engine/poseDesEtats';
+import { stacks } from '../../engine/pionsDEtat';
+import { ecoulerLeTourDe } from '../../engine/conditions';
 import { defaireLeDeces } from '../../engine/fortune';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -18,11 +21,12 @@ import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isMerScene } from '../monde/scene';
 import { insertByInitiative } from '../combatSetup';
-import { estMeneeParSonPilote } from '../airVoyageFlow';
+import { estMeneeParSonPilote } from '../altitudeDuVol';
 import { estUnAeronef } from '../../engine/airNavigation';
-import { jouerLesFinsDEffet } from './triggeredTest';
 import { tomberDuCiel } from './vol';
 import { refermer } from '../stateFields';
+import { jouerLesFinsDEffet } from './testsSubis';
+import { COND } from '../../engine/etatsNommes';
 
 /** Fin des TÉLÉGRAPHES d'intention (`actorAim`, `actorMove`, `actorAoe`) — chacun appartient au GESTE de son
  *  AUTEUR : posé quand l'IA déclare son geste, effacé au SEAM où naît la ligne de journal de ce geste
@@ -46,7 +50,7 @@ export function effacerLesTelegraphes(get: Get, set: SetFn, auteurId: string): v
 
 /** L'état de TOUR de la bataille remis à neuf : SOURCE UNIQUE de tout début de Tour — le Tour suivant
  *  (`advanceTurn`), la pause de début de Round (`enterRoundStartPause`), le premier Tour du Round après les
- *  tirs d'interruption (`ouvrirLeRound`) et le `turn` de recette (`devtools.ts`). Le site y ajoute ce qui
+ *  tirs d'interruption (`ouvrirLeRound`) et le `turn` de recette. Le site y ajoute ce qui
  *  lui est propre (index du Tour, Mouvement/Action déjà perdus, état de Round). Une valeur neuve par appel (`reachable`). */
 export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleportes' | 'selectedAttack' | 'selectedSpellId' | 'selectedSupportUid' | 'sortLibre' | 'magieDuTour' | 'movementUsed' | 'movedPreAction' | 'trajetDuTour' | 'acted' | 'balayagesDuTour'
   | 'reserveTenue' | 'actionPerdue' | 'engageAuDebutDuTour' | 'partiEnVol' | 'actionsDePlus' | 'actionAchetee' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'reserveDeMouvement' | 'moveDeFuite' | 'quittes' | 'fearGate' | 'moveSnapshot' | 'rupture'> {

@@ -11,11 +11,11 @@ import { avecLaValeur } from './formulaire';
 import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
 import type { CadreDuPorteur, ProjetDEdition } from '../sceneEditLecture';
 import { emptyNarratif } from '../monde/campaignNarratif';
-import { emptyScene } from '../monde/scene';
 import { emptyWorldMap, type MapPlace } from '../worldMap';
 import { idDe, recordDIds } from '../../data/schemas/grammaire/ref';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const CREATURE = 'creature-du-livre-de-test';
 const CARGAISON = 'cargaison-du-livre-de-test';

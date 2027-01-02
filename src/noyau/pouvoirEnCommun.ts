@@ -4,20 +4,20 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { echelleDe } from '../geometry/grid';
 import { porteeEnCases } from '../engine/grid';
-import { isOutOfAction } from '../engine/conditions';
 import { valeurSansTirage } from '../engine/formule';
-import type { RaisonDuRefus } from '../engine/journal';
-import type { SpellLike } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import { traitALaCapacite } from '../engine/traits/dispatch';
 import type { Combatant, LigneDeDR } from '../engine/types';
 import { t } from '../i18n';
 import type { Jeu } from './etat';
 import { distanceDeCombat } from './monde/lineOfSight';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import type { SpellLike } from '../engine/canauxDeMagie';
 
 /** Le Trait de `c` qui met `spell` en commun, et ses semblables à portée ; `undefined` sans ce Trait ou pour un autre Sort. */
 function misEnCommun(s: Pick<Jeu, 'battle' | 'scene'>, c: Combatant, spell: SpellLike, cat: Catalogue) {
-  const trait = traitALaCapacite(c.traits, 'pouvoirEnCommun', cat)?.id;
+  const trait = traitALaCapacite(c, 'pouvoirEnCommun', cat)?.id;
   const def = entreeDe('traits', trait, cat)?.capabilities?.pouvoirEnCommun;
   if (!trait || !def || !spell.id || !entreeDe('gods', def.dieu.id, cat)?.chaosSpells?.some((id) => id === spell.id)) return undefined;
   const portee = porteeEnCases(valeurSansTirage(def.radiusM, c, cat), echelleDe(s.scene));

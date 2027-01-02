@@ -1,11 +1,11 @@
 /** Les Imparfaites du cœur 5e, jouées sur le banc. CRB 070 l.161-209 */
 import { describe, expect, it } from 'vitest';
-import { stacks } from '../engine/conditions';
 import { isEngagedWith } from '../engine/engagement';
 import { chebyshev } from '../engine/grid';
 import { draineEtapes } from '../noyau/cascade.testkit';
 import { applyMiscast } from '../noyau/combat/contrecoupDuSort';
 import { loin, lu, mage, ouvrir } from '../noyau/sortsJoues.testkit';
+import { stacks } from '../engine/pionsDEtat';
 
 /** Le mage tire `de` sur la table de gravité `gravite`, à son rang d'Initiative `initiative` quand il est au combat. */
 function tirer(gravite: 'mineure' | 'majeure', de: number, initiative?: number) {

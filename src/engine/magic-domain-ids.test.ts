@@ -12,7 +12,8 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
-import { canauxDuSort, focusSkillFor } from './magic';
+import { canauxDuSort } from './canauxDeMagie';
+import { focusSkillFor } from './magic';
 import { eligibleTalent } from './grimoire';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -41,7 +42,7 @@ const CATALOGUE = catalogueDeTest({
   ],
   'spells.json': [{
     id: 'sort-de-la-bete-temoin', label: 'Sort d’épreuve', domain: { id: 'bete' }, type: 'spells',
-    ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, range: null, target: null, duration: null,
+    famille: 'arcane', range: null, target: null, duration: null,
     cn: 7, source, desc: '',
   }],
 });

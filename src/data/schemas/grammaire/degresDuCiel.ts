@@ -10,7 +10,7 @@ import { sourceRefSchema } from './valeurs/source';
 import { axeDuCielSchema, parSaison, windAspectSchema } from './valeurs/meteo';
 
 /** Ce qu'un degré du ciel ajoute aux Tests, sa première rangée qui les désigne : des Compétences, les Tests physiques
- *  (`physicalTestChars`), ou tous. EDOC 052 l.35 ; MDG 63 l.28-41 */
+ *  (`physicalTestChars`), ou tous. EDOC 052 l.33 ; MDG 63 l.28-41 */
 const modSchema = nommerChamps(z.strictObject({
   skills: z.array(refOuSpec('skill')).min(1).optional(),
   physiques: z.literal(true).optional(),

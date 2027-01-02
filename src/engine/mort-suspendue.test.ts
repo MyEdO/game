@@ -5,12 +5,14 @@
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
-import { COND, deDAgonie, inDeathCondition, lireLeDeDAgonie, poserLEtat } from './conditions';
+import { deDAgonie, inDeathCondition, lireLeDeDAgonie } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import { fateSaveOrDie } from './fortune';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Applique } from './faits';
 import type { Combatant } from './types';
+import { COND } from './etatsNommes';
 
 const cat = catalogueDuProcessus();
 

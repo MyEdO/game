@@ -9,7 +9,7 @@ import { itemFromTrappingById } from './items/gabarit';
 import { porteUneAura } from './items/connaissance';
 import { findSpellById, findTrappingById, trappings } from '../data';
 import { schema as catalogueDesSorts } from '../data/schemas/defs/magie/spells';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import { conjureFormOptions } from './conjuredWeapons';
 import { runPureFlowLines } from '../noyau/combat/flowEval';

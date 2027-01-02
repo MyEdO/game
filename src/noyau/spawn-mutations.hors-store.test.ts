@@ -10,7 +10,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { statblockToCombatant } from './monde/spawn';
-import { parseProject } from './worldMap';
+import { parseProject } from './documentDeProjet';
 import type { CustomStatblock } from '../engine/statblock';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';

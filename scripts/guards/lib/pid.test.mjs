@@ -3,7 +3,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { NAISSANCE_ABSENTE, creationMemorisee, estPidDeProcessus, estPidVivant, estPidVivantDepuis } from './pid.mjs'
-import { constructionsReserveesDuCorpus, scanConstructionsReservees, SONDE_D_EXISTENCE, VIE_SUR_PID_LU } from './canonUnique.mjs'
+import { constructionsReserveesDuCorpus, scanConstructionsReservees, SONDE_D_EXISTENCE } from './canonUnique.mjs'
+import { VIE_SUR_PID_LU } from './sondeDeVie.mjs'
 import { corpusDesGardes } from './commentPoison.mjs'
 
 /** Une erreur de sonde au `code` donné, telle que `process.kill` la lève. */

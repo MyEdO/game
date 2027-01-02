@@ -11,11 +11,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { rationCount } from '../engine/provisions';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
-import { newDraft, withCareer, withSpecies } from './creation/brouillon';
 import { ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 import { brouillonAuxJets } from './creation/remplir.testkit';
 import { seedStartingPossessions } from './possessionsFlow';
 import { remettreEtPorter } from './remiseDObjets';
+import { newDraft, withCareer, withSpecies } from './creation/tiragesDuBrouillon';
 
 const cat = catalogueDuBanc();
 const BESACE = { place: { id: 'besace' } } as const;

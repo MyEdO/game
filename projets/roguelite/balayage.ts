@@ -37,8 +37,17 @@ import { poserLaBourse, poserLesTrophees } from './src/jeu/bourse.testkit';
 import { areneDuCombat, bilanDesCombats, combatParReprise, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../src/hote/combat';
 import { ouvrirLeLancement } from '../../src/hote/partie';
 import { choisirSansJoueur } from '../../src/hote/rencontre';
-import { combattreEnAuto, JEU_DU_ROGUELITE, nomDeCreature, porterAuNiveau, refLabel, sourceDeLaGraine, type Catalogue, type Combatant } from './src/noyau';
-import { COND, levelsForCareer, type Coeur } from '../../src/noyau';
+import {
+  combattreEnAuto,
+  JEU_DU_ROGUELITE,
+  nomDeCreature,
+  porterAuNiveau,
+  refLabel,
+  sourceDeLaGraine,
+  type Catalogue,
+  type Combatant,
+} from './src/noyau';
+import { castingKindOf, COND, levelsForCareer, type Coeur } from '../../src/noyau';
 import { composerLeJeu } from '../../src/hote/catalogue';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
 export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
@@ -116,7 +125,7 @@ function lanceur(e: PartieDuRoguelite, p: Profil, niveau: number, dieu: string |
   h.c.xp = 1e6;
   apprendreLaVoie(e, h);
   const voie = e.heros(h.c.id)!;
-  if (voie.c.talents.some((t) => t.talentId === 'magie-des-arcanes')) voie.c.spells = [...new Set([...(voie.c.spells ?? []), ...essais])];
+  if (voie.c.talents.some((t) => castingKindOf(t.talentId) === 'arcane')) voie.c.spells = [...new Set([...(voie.c.spells ?? []), ...essais])];
   return voie;
 }
 

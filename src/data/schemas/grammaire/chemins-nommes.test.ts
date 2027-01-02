@@ -5,18 +5,17 @@ import { cheminLisible, DEFS_DE_DOCUMENT, lieuDe, validateDocument } from '../va
 import { sceneSchema, restPlacesSchema } from '../defs-scenes/scene';
 import { proseNommee, declarationProseNommee } from './prose';
 import { mesurerCheminsNommes } from '../../../../scripts/guards/lib/cheminsNommes.mts';
-import { emptyScene } from '../../../noyau/monde/scene';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
-import { parseProject, ProjetRefuse } from '../../../noyau/worldMap';
+import { parseProject, ProjetRefuse } from '../../../noyau/documentDeProjet';
 import { validateScene } from '../../../noyau/validateScene';
 import { refusDeLaPorteDuProjet } from '../../../noyau/persistance/refusDeLaPorte';
-import { gameOpSchema } from './mecanique/opsRecursives';
+import { gameOpSchema } from './mecanique/declarationsRecursives';
 import { listeCle } from './collection-cle';
 import { document } from './document';
 import { defDe, ouverts } from './descente';
 import { enumNomme } from './valeurs/enums';
 import { fragmentBlocsSchema } from './valeurs/source';
-import { fragmentCelluleSchema, descRefSchema } from './valeurs/prose';
+import { fragmentCelluleSchema, descRefSchemaDe } from './valeurs/prose';
 import { castingNumberModSchema } from './valeurs/incantation';
 import { detailRecipeSchema } from './valeurs/variantes';
 import { combatFeatureSchema } from './valeurs/combat';
@@ -24,6 +23,7 @@ import { effectSchema, libelleEffet } from '../defs-scenes/effets';
 import { placeServiceSchema } from '../defs-scenes/worldmap';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue } from '../catalogue/references';
+import { emptyScene } from '../../../noyau/monde/sceneNeuve';
 
 const cat = catalogueDuProcessus();
 
@@ -123,7 +123,7 @@ describe('chemins nommés par leur schéma', () => {
   });
   it('reprend le sens des noms au propriétaire des champs', () => {
     for (const [schema, chemin, nom] of [
-      [descRefSchema, ['ch'], 'chapitre'],
+      [descRefSchemaDe(), ['ch'], 'chapitre'],
       [fragmentBlocsSchema, ['sum'], 'empreinte'],
       [fragmentCelluleSchema, ['sum'], 'empreinte'],
       [castingNumberModSchema, ['round'], 'arrondi'],
@@ -172,11 +172,11 @@ describe('chemins nommés par leur schéma', () => {
     for (const schema of [etendu, partiel, affine, original.optional(), z.lazy(() => original), original.pipe(z.transform(v => v))]) {
       expect(cheminLisible(lieuDe(schema, undefined, ['texte'], cat))).toBe('texte');
     }
-    const doc = document('jouet', 'config', { contenu: original }, { contenu: { label: 'contenu' } }, { codex: { exempt: { kind: 'vocabulaire-app-interne', raison: 'fixture de test sans exposition' } }, edit: { none: 'fixture' } });
+    const doc = document('jouet', 'config', { contenu: original }, { contenu: { label: 'contenu' } }, { codex: { exempt: { raison: 'fixture de test sans exposition' } }, edit: { none: 'fixture' } });
     for (const schema of [doc.entree, doc.entreePartielle]) expect(cheminLisible(lieuDe(schema, {}, ['contenu', 'texte'], cat))).toBe('contenu › texte');
   });
   it('reprend les noms des seuls champs republiables dans la variante finale', () => {
-    const doc = document('jouet', 'config', { contenu: z.string(), autre: z.number() }, { contenu: { label: 'texte republié' }, autre: { label: 'autre quantité' } }, { codex: { exempt: { kind: 'vocabulaire-app-interne', raison: 'fixture de test sans exposition' } }, edit: { none: 'fixture' } }, { variantes: ['contenu'] });
+    const doc = document('jouet', 'config', { contenu: z.string(), autre: z.number() }, { contenu: { label: 'texte republié' }, autre: { label: 'autre quantité' } }, { codex: { exempt: { raison: 'fixture de test sans exposition' } }, edit: { none: 'fixture' } }, { variantes: ['contenu'] });
     for (const schema of [doc.entree, doc.entreePartielle]) {
       expect(cheminLisible(lieuDe(schema, {}, ['variants', 0, 'contenu'], cat))).toBe('Variantes 1 › texte republié');
       expect(cheminLisible(lieuDe(schema, {}, ['variants', 0, 'when'], cat))).toBe('Variantes 1 › condition');
@@ -199,7 +199,7 @@ describe('chemins nommés par leur schéma', () => {
     let refus: ProjetRefuse | undefined;
     try { parseProject(projet); } catch (erreur) { if (!(erreur instanceof ProjetRefuse)) throw erreur; refus = erreur; }
     expect(refus).toBeDefined();
-    const message = refusDeLaPorteDuProjet(refus!, 'enregistrement').message;
+    const message = refusDeLaPorteDuProjet(refus!, 'export');
     expect(message).toContain(cas === 'stade' ? 'stade « stade-0 »' : 'texte');
     expect(message).not.toMatch(/flow|steps|\.desc|\.prose/);
     const sceneWarnings = validateScene(projet.scenes);

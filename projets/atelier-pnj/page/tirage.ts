@@ -6,13 +6,10 @@ import {
   aidesDeCreation,
   classeDeLaCarriere,
   profilDeLEspece,
-  tirageDuHasard,
   type Figes,
-  appliquerLesAides,
   auNomFixe,
   auProfil,
   diviniteDuSuivi,
-  auxTraitsPrecises,
   carrieresOuvertes,
   dEspece,
   identifie,
@@ -24,11 +21,12 @@ import {
   niveauxDeLaCarriere,
   personnageDuProfil,
   varie,
-  statblocDe,
   catalogue,
-  type AidesChoisies,
   type Parcours,
 } from '../atelier';
+import { tirageDuHasard } from '../magie';
+import { appliquerLesAides, statblocDe, type AidesChoisies } from '../gabarits';
+import { auxTraitsPrecises } from '../traits';
 import { cleDAide } from '../listes';
 import type { Cadenas } from '../mesPnj';
 import { type Atelier, parcoursDe, aUnIdLibre, auParcours, type Etat } from './tenue';
@@ -69,7 +67,7 @@ export function tirerAuHasard(e: Atelier, c: ReadonlySet<Cadenas>): void {
     const tenu = c.has('profil') ? { profil: e.ent.creature?.id ?? e.profil, espece: tire.espece } : auBestiaire(e, tire.espece, tire.carriere);
     Object.assign(e, deCarriere(e.ent.id, tenu.profil, tenu.espece, parcours, graine));
   }
-  e.ent = identifie(auxTraitsPrecises(e.ent, graine), c.has('genre') && appearance?.sex ? appearance.sex : tire.sexe, graine, c.has('nom') ? nom : undefined);
+  e.ent = identifie(auxTraitsPrecises(e.ent, makeRNG(graine)), c.has('genre') && appearance?.sex ? appearance.sex : tire.sexe, graine, c.has('nom') ? nom : undefined);
 }
 
 /** L'espèce `espece` d'un PNJ de la carrière `carriere` et le profil du bestiaire qui la désigne ; sans lui, la première

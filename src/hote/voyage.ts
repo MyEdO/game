@@ -1,6 +1,7 @@
 /** Le décor de voyage d'un groupe, commun aux destinations. MyEdO/game#5236, #6459 */
 import { arena, avecLaLisiere, sceneEnJeu, type Combatant, type Lisiere } from '../noyau';
-import { apparenceDuCombattant, terrainDeLaScene } from './projection';
+import { apparenceDuCombattant } from './figurinesEnVue';
+import { terrainDeLaScene } from './projection';
 
 export interface FondDuVoyage {
   destination: { id: string; nom: string; terrain: string; lumiere: string; lisiere: Lisiere };

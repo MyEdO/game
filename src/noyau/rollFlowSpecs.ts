@@ -1,5 +1,5 @@
 /**
- * Specs des flux de jet différé (cf. `rollFlow.ts` pour le cycle de vie générique).
+ * Specs des flux de jet différé (cycle de vie générique : `rollFlowFactory.ts`).
  *
  * Chaque entrée de `FLOWS` déclare la partie MÉTIER d'un flux (comment résoudre le jet, quand il
  * est relançable, comment la Chance « +1 DR » et la Résilience re-dérivent le résultat) ; le store
@@ -13,14 +13,14 @@ import type { SoinPret } from './pendings/soin';
 import type { DefenseDue } from './pendings/defense';
 import type { DeTombe } from './pendings/lotDeDes';
 import type { PendingCascade, CascadeRoll, CascadeStep, BatchParticipant } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import type { Combatant, ReverseQuery } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { IDS_DU_TEST_DE_SOIN } from '../engine/healing';
 import type { MenaceId } from '../engine/menace';
-import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
+import type { FermetureDuJet, RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Get, Set } from './flowTypes';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, fluxAccepte, rangeeFacultative, viseUneRangee, type FlowKey, type FluxDuVerbe, type RollVerb } from './flowVerbs';
 import { refuserGeste } from './refusVisible';
@@ -37,7 +37,8 @@ import {
   type VerbeDeReglage,
 } from './reglagesDuJet';
 import { TestOutcome } from '../engine/testOutcome';
-import { inversionsALaParade, type RollBreakdown } from '../engine/combat';
+import { inversionsALaParade } from '../engine/modificateursDAttaque';
+import { type RollBreakdown } from '../engine/modeDeCombat';
 import { rejeter } from './rollSeam';
 import { plageNaturelle } from '../engine/dice';
 import { porteurParId } from './monde/combatants';
@@ -57,7 +58,6 @@ import {
 } from './combat/oppositionDuCoup';
 import {
   clampTarget,
-  bumpSL,
   type TestResult,
   evaluerLeDeChoisi,
   bestForcedRoll,
@@ -74,24 +74,21 @@ import {
   contexteDuJet,
   drCompte,
   verdictNaturel,
-  type VerdictDuJet,
   relireContre,
 } from '../engine/tests';
+import { type VerdictDuJet } from '../engine/paliersDeTest';
+import { bandeEntamee } from './cascade';
 import {
-  bandeEntamee,
   deDEtape,
   poserLeDeDEtape,
   refusDuDeDEtape,
   tirerLeDeDEtape,
   refusDuJetDEtape,
-  toutResoudre,
-  fermetureHoteDeToutResoudre,
-  resoutLaRangeeIci,
   rangeeJetee,
   forceBatchParticipant,
   avecLaSeconde,
   avecLaSecondeInversee,
-  avecLeDRSiRate,
+  jetAvecDR,
   drDuJetDeCascade,
   opposedCascadeRoll,
   stepOpposedFreeze,
@@ -102,17 +99,19 @@ import {
   deciderLEtape,
   issueEntiere,
   stepReady,
-  annulerLEtapeCourante,
-} from './cascade';
+  fermetureHoteDeToutResoudre,
+} from './jetDeLEtape';
+import { toutResoudre, annulerLEtapeCourante, resoutLaRangeeIci } from './piloteDeCascade';
 import { stepInteraction } from './interactionDEtape';
 import { designeGaranti } from './ligneDeJet';
-import { refusDeDecisionDeGroupe } from './netOwnership';
+import { refusDeDecisionDeGroupe, siegeDuReglage } from './netOwnership';
 import { fermetureDesInfluencesDues, renoncerAuxInfluences } from './influencesDeBande';
 import {
   chancesDuJet,
-  requeteDeLIntermede,
   seuilDuJet,
+  requeteDeLIntermede,
 } from './soldeDuJet';
+import type { GestesDe } from './classesDesActions';
 
 /** Ce que devient l'étape `st` quand son jet figé (`meta.opposed.aT`) se rejette : son `meta`, et la lecture d'un jet de défenseur
  *  contre lui ; `null` sans jet figé. LDB 48 l.195 ; LDB 12 l.160 */
@@ -134,7 +133,7 @@ function rejeterLeJetFige(s: Partial<CatalogueDeLaPartie>, st: Pick<CascadeStep,
 function plancherDeCascade(p: Pick<CibleMesuree, 'sources'> & Pick<CascadeStep, 'meta'>, opposed: ReturnType<typeof stepOpposedFreeze>, requis = 0): number {
   if (p.meta?.defense) return plancherDeLaDefense(p.meta.defense);
   const mod = p.meta?.modificateurDR;
-  return (opposed ? plancherOpposeForce(opposed.aT.sl, false) : requis) - (typeof mod === 'number' ? drCompte(p, mod) : 0);
+  return (opposed ? plancherOpposeForce(opposed.aT.sl, false) : requis) - (mod !== undefined ? drCompte(p, mod) : 0);
 }
 
 /** L'arme dont `actor` pare la défense `due` offre-t-elle d'en inverser le Test ? LSS 10 l.55 */
@@ -153,7 +152,7 @@ export function viseeDuSoinDeclare(s: Jeu, soin: SoinPret): { seuil: number; cha
 }
 
 /** Opposition FIGÉE de l'étape de cascade COURANTE (celle dont le flux `cascadeEnBande` lance les
- *  rangées) — la lecture, jamais une seconde source : `stepOpposedFreeze` (noyau/cascade.ts) décide
+ *  rangées) — la lecture, jamais une seconde source : `stepOpposedFreeze` (noyau/jetDeLEtape.ts) décide
  *  seul de ce qu'est un freeze. `undefined` hors cascade ou sur une étape non opposée. */
 function currentStepFreeze(s: Jeu) {
   const p = s.pendingCascade;
@@ -345,6 +344,7 @@ function selonLeJetDeLEtape(commun: RollFlowHandlers, attaque: RollFlowHandlers,
     relanceGratuite: (get, pid) => de(get(), pid).relanceGratuite(get, pid),
     actorOf: (get, pid) => de(get(), pid).actorOf(get, pid),
     outcomeOf: (get, pid) => de(get(), pid).outcomeOf(get, pid),
+    perduDe: (get, pid) => de(get(), pid).perduDe(get, pid),
     annuler: (get, set) => de(get()).annuler(get, set),
     pactiser: (get, set, pid) => de(get(), pid).pactiser(get, set, pid),
     inverser: (get, set, pid) => de(get(), pid).inverser(get, set, pid),
@@ -363,7 +363,7 @@ export const FLOWS = paresseux({
    * fois (l'étape courante = `participants[cursor]`), chacune son cycle Chance/+1 DR/Pacte/Résilience.
    * Le JET est kind-agnostique (Test « +0 » sur `step.target`, difficulté déjà appliquée) ; la
    * CONSÉQUENCE par `kind` + l'avancée du curseur vivent dans la clôture (`jetValider('cascade')` → `advanceCascade`,
-   * noyau/cascade.ts), ouverte sur toute étape prête (`fermetureDeLEtape`).
+   * noyau/piloteDeCascade.ts), ouverte sur toute étape prête (`fermetureDeLEtape`).
    */
   cascade: () => selonLeJetDeLEtape(makeRollFlow<PendingCascade, CascadeStep>({
     attente: 'sequence',
@@ -470,8 +470,7 @@ export const FLOWS = paresseux({
         // à l'attaquant FIGÉ (1ʳᵉ position) — le +1 peut FAIRE BASCULER l'issue (calque `disengage.bonus.derive`).
         // `bonusSL` (Piège-lame, LDB 62 l.278) s'AJOUTE en plus au DR du défenseur dans l'opposition (pas au
         // `sl` reporté, qui reste le DR propre +1).
-        const jet = avecLeDRSiRate(st, bumpSL(st.result));
-        return { result: opp ? opposedCascadeRoll(hydrateTR({ ...jet, base: st.base }), opp, st.target!, st.base) : jet };
+        return { result: jetAvecDR({ ...st, target: st.target! }, st.result, opp) };
       },
     },
   }), fluxDAttaque(), fluxDIncantation()),
@@ -632,8 +631,7 @@ export const FLOWS = paresseux({
       derive: (s, r, actor) => {
         if (!estJete(r.result) || !actor) return null;
         const opp = currentStepFreeze(s);
-        const jet = bumpSL(r.result);
-        return { result: opp ? opposedCascadeRoll(hydrateTR({ ...jet, base: r.base }), opp, r.target, r.base) : jet };
+        return { result: jetAvecDR(r, r.result, opp) };
       },
     },
   }),
@@ -659,6 +657,11 @@ export function fermetureDuReglage(get: Get<Jeu>, flux: FluxRegle, reglage: Regl
   const jugee = declaration.phase === 'horsDuJet' ? undefined : pid;
   return fermetureDeLaPhase(declaration.phase, FLOWS[flux].fermetures(get, jugee).lancer) ?? declaration.offre?.(get(), pid) ?? null;
 }
+
+/** La classe coop du réglage d'un jet, et le siège qui le joue. */
+export const gestes = {
+  jetRegler: { classe: 'invité', qui: (s, siege, args) => siegeDuReglage(s, siege, args) },
+} as const satisfies GestesDe<VerbeDeReglage>;
 
 /** Le verbe qui règle un jet sur `get`/`set` : il refuse, et le dit, le réglage que son flux ne déclare pas
  *  (`refusDuReglage`) ou que sa phase ferme (`fermetureDuReglage`), sinon joue son corps

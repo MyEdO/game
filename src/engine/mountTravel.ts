@@ -19,6 +19,7 @@ import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catal
 import type { Id } from '../data/schemas/grammaire/ref';
 import { mountProfileForCreature, type MountProfile } from './profilsDeMonture';
 
+/** Une allure de monture. */
 export type Allure = 'pas' | 'trot' | 'galop';
 const ALLURE_KEY: Record<Allure, MsgKey> = { pas: 'mt.allurePas', trot: 'mt.allureTrot', galop: 'mt.allureGalop' };
 /** Libellé JOUEUR d'une allure. */

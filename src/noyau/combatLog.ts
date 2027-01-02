@@ -5,7 +5,7 @@
  * flottant et le cadrage caméra : `kind` (type d'événement) + `actorId`/`targetId` + `entree`
  * (`EntreeDuJournal`, rédigée par l'hôte). L'icône et l'importance se déduisent du `kind`, jamais de mots-clés.
  */
-import { conditionSeverity } from '../engine/conditions';
+import { conditionSeverity } from '../engine/pionsDEtat';
 import { entreeDeGeste, type CampDuJet, type Designe, type EntreeDuJournal, type GesteJoue } from '../engine/journal';
 import type { ActionId } from '../data/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -71,8 +71,8 @@ export function entiteDeLaLigne(e: CombatEvent): EffectSource | undefined {
 
 const precisionDe = (s: CampDuJet['sujet']) => ('teste' in s ? s.precision : undefined);
 
-/** L'auteur des lignes, et l'entité du geste qu'elles disent : un geste a toujours son auteur. */
-export type AuteurDuGeste = { actorId?: string; entite?: undefined } | { actorId: string; entite?: EffectSource };
+/** L'auteur des lignes, l'entité du geste qu'elles disent, et celui qu'il vise : un geste a toujours son auteur. */
+export type AuteurDuGeste = { targetId?: string } & ({ actorId?: string; entite?: undefined } | { actorId: string; entite?: EffectSource });
 
 /**
  * Enveloppe une liste d'entrées du journal en événements.
@@ -111,7 +111,7 @@ export function journaliser(
   set: SetFn,
   lines: EntreeDuJournal[],
   kind: CombatEventKind = 'information',
-  opts?: { targetId?: string; extra?: CombatEvent[] } & AuteurDuGeste,
+  opts?: { extra?: CombatEvent[] } & AuteurDuGeste,
 ): void {
   const lignes = opts?.entite ? evLines(lines, kind, opts.actorId, opts.targetId, opts.entite) : evLines(lines, kind, opts?.actorId, opts?.targetId);
   const evenements = [...lignes, ...(opts?.extra ?? [])];

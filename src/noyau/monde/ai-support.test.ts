@@ -10,12 +10,12 @@ import { chooseEnemyAction } from './ai';
 import type { EnemyTurnInput, CastableSpell } from './ai/contrat';
 import { opValue } from './aiSpellValue';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
-import { emptyScene } from './scene';
 import { findSpellById, type SpellData } from '../../data';
-import { isDispellableSpell } from '../../engine/magic';
+import { isDispellableSpell } from '../../engine/testDeMagie';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 
@@ -41,7 +41,7 @@ function foeAt(id: string, x: number, y: number, opts: Partial<Combatant> = {}):
 }
 
 function spellData(over: Partial<SpellData> = {}): SpellData {
-  return { id: idDeFixture('spell', 'sp'), type: 'spells', label: 'Sort', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...over };
+  return { id: idDeFixture('spell', 'sp'), type: 'spells', label: 'Sort', famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...over };
 }
 type OpsDuSort = Extract<SpellData['effects'], { kind: 'effet' }>['effet']['ops'];
 const doOps = (ops: OpsDuSort, on: 'target' | 'caster' = 'target'): SpellData['effects'] => ({ kind: 'effet', effet: { type: 'ops', on, ops } });

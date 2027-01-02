@@ -1,25 +1,21 @@
-import { nomDuNavire } from '../carriers';
 import { cielSubiPar } from '../meteoDuLieu';
 import { progresDeLEtape } from '../progresEtendu';
-import { designeLeLieu } from '../worldMap';
-import { ouvrirLeRepos } from '../restFlow';
-import type { TravelRecapDay } from '../travelFlow';
 import { shipboardSouls } from '../registresDuBord';
+import { nomDuNavire } from '../carriers';
+import { ouvrirLeRepos } from '../ouvertureDuRepos';
+import type { TravelRecapDay } from '../devisDeTrajet';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { hullShipSize, metresParPoint, voieEnVigueur } from '../../engine/coque';
 import { propulsionsDuNavire } from '../../engine/shipBuild';
 import { isDoubleRoll, estJete } from '../../engine/tests';
-import { extendedTestStep } from '../../engine/testEtendu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { sectionDuVent, windAdjustedM } from '../../engine/navigationAuVent';
-import { vehicleCombatant } from '../../engine/vehicle';
-import { effetDuVentDuJour } from '../shipCrew';
-import { difficulteDeLAncre, ecartDeLaManche, echappementAuLarge, navigationMaritime, voileSansProfil } from '../../engine/seaNavigation';
+import { ecartDeLaManche, voileSansProfil, echappementAuLarge, difficulteDeLAncre, navigationMaritime } from '../../engine/seaNavigation';
 import { pursuitOutcome } from '../../engine/pursuit';
 import { findWhirlpool } from '../../engine/seaPerils';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -27,7 +23,9 @@ import { UNDERCREW_DR, capToSuccesMinime } from '../../engine/crewMorale';
 import type { Combatant } from '../../engine/types';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
-import { composeRollLabel, monoStep, choiceStep, openChoice, testeurPrevu, idDansLaSequence } from '../rollSeam';
+import { composeRollLabel } from '../libellesDeJet';
+import { monoStep, choiceStep, openChoice, idDansLaSequence } from '../rollSeam';
+import { testeurPrevu } from '../jetDeGroupe';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { ouvrirLesCritiques, rompreAuTestManque } from '../critiqueDeNavire';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -45,6 +43,10 @@ import { startChaseBoarding } from './abordage';
 import { damageVesselHull } from './coque';
 import type { SeaBoarding } from './etat';
 import { navireIntact } from '../../engine/seaVoyage';
+import { vehicleCombatant } from '../../engine/vehicle';
+import { effetDuVentDuJour } from '../shipCrew';
+import { extendedTestStep } from '../../engine/testEtendu';
+import { designeLeLieu } from '../worldMap';
 
 /** La Progression du jour laisse au joueur le choix ouvert par MDG 73 l.9 (« vous POUVEZ effectuer un
  *  Test d'équipage AU LIEU d'un Test de Navigation ») : aucune des deux voies ne se prend en silence.
@@ -109,7 +111,7 @@ export function affalerConsequence(get: Get, set: Set, step: CascadeStep): { app
 /** Ce que le Test d'équipage de l'étape `step`, manqué, brise à bord (`rompreAuTestManque`). MDG 70 l.74 */
 export function rompreEnMer(get: Get, set: Set, step: CascadeStep): Applique {
   const coque = get().travelPlan?.vehicle;
-  const applique = coque && step.result && !navireIntact(get().vessel?.modificateurs, get().gameTime) && typeof step.meta?.crewTestType === 'string' ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
+  const applique = coque && step.result && !navireIntact(get().vessel?.modificateurs, get().gameTime) && step.meta?.crewTestType !== undefined ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
   noteSeaLine(get, set, applique);
   return applique;
 }

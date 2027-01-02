@@ -4,19 +4,12 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
-import {
-  attackTestOf,
-  baseTestModLines,
-  defaultParryWeapon,
-  defenseTestOf,
-  lignesDuRound,
-  weaponReachPenalty,
-  weaponSkillId,
-  type ModLine,
-} from '../engine/combat';
+import { attackTestOf, defaultParryWeapon, defenseTestOf, weaponSkillId } from '../engine/modeDeCombat';
+import { baseTestModLines, lignesDuRound, weaponReachPenalty } from '../engine/modificateursDAttaque';
+import { type ModLine } from '../engine/combat';
 import { bypassedAP } from '../engine/armourBypass';
 import { effectiveArmourAt } from '../engine/characteristics';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { armesDuContact, testDuContact } from '../engine/sortDeContact';
 import { reachTiles } from '../engine/engagement';
 import { objetViseDOffice } from '../engine/items/usure';
@@ -24,7 +17,9 @@ import { unarmedWeapon } from '../engine/items/mainsNues';
 import { issueDeLaCible, issueDeMarge } from '../engine/issueDeTest';
 import { localisationsDeLaForme } from '../engine/localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
-import { castAfterCrit, castInfo, castTestOf, sousLaResistance, evaluateMissile, type CastResult } from '../engine/magic';
+import { castAfterCrit, castTestOf, sousLaResistance, evaluateMissile } from '../engine/testDeMagie';
+import { castInfo } from '../engine/canauxDeMagie';
+import { type CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import { incomingAttackLines } from '../engine/ops/passifs';
 import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
@@ -33,7 +28,7 @@ import { ancreDeLaZdE } from '../engine/spellRange';
 import { cibleSansVue } from '../engine/sequellesDuTest';
 import { sizeGap, tailleCourante } from '../engine/size';
 import { effectiveSkillCharKey, peutTenter, type SujetContextualise, type TestDesigne } from '../engine/skills';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { peutLancerLeTest } from '../engine/structures';
 import { getTestPolicy } from '../engine/testPolicy';
 import { cibleDe, estJete, verdictNaturel } from '../engine/tests';
@@ -60,9 +55,11 @@ import type { Get, Set } from './flowTypes';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { actorIn } from './monde/combatants';
 import { distanceDeCombat } from './monde/lineOfSight';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { LancerRetenu, OpposedFreeze } from './pendings/gels';
-import { choiceStep, idDansLaSequence, pushBand, pushMono, type BandLigne, type BandRowsSpec, type MonoSpec } from './rollSeam';
+import { choiceStep, idDansLaSequence, pushBand, pushMono, type MonoSpec } from './rollSeam';
+import { type BandLigne } from './jetMonte';
+import { type BandRowsSpec } from './bandes';
 import { tenuParUnHumain } from './sieges';
 import { chancesDuJet, conditionsTenues } from './soldeDuJet';
 import type { BuiltCascadeStep } from './stepBrand';

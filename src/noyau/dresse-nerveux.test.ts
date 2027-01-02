@@ -1,14 +1,17 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { fireTriggers } from './triggeredEffects';
-import { hasCondition, stacks, COND } from '../engine/conditions';
+import { fireTriggers } from './declenchement';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { effectiveChar } from '../engine/characteristics';
 import { traitCapability } from '../engine/traits/dispatch';
 import { creatureToCombatant } from './monde/spawn';
-import { findCreatureById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, profilDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { COND } from '../engine/etatsNommes';
 
 /**
  * Dressé × Nerveux (LDB 85) — Phase 2 du chantier « Dressé en traits de 1re classe ». Le Trait Nerveux
@@ -18,12 +21,12 @@ import { sourceDeLaGraine } from './rollSeam';
  * DONNÉE (Condition Flow `startleCause` + `has trait dresse-…` dans l'effet onStartled de Nerveux) —
  * aucun code par-nom de discipline.
  */
-const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'x', name: 'X', camp: 'ennemis', characteristics: profilDeTest({ 'capacite-de-combat': 30, endurance: 40 }), skills: [], talents: [], traits: [],
-  conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: { corps: 0 },
+const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id: 'x', label: 'X', camp: 'ennemis', characteristics: profilDeTest({ 'capacite-de-combat': 30, endurance: 40 }), skills: [], talents: [], traits: [],
+  conditions: [], activeEffects: [], liveTraits: [], weapons: [],
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
   ...over,
-})) as unknown as Combatant;
+});
 
 const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
 const startle = (c: Combatant, cause: 'noise' | 'magic') =>
@@ -87,17 +90,17 @@ describe('Dressé (Guerre) — passive +10 CC (charMod, LDB 85 l.110) quand la d
 describe('Dressé (Dompté) — ignore le Trait Bestial (suppression générique, LDB 85 l.106)', () => {
   it('Bestial + Dompté → capacité `bestial` false (capacité supprimée)', () => {
     const c = mk({ traits: [{ id: 'bestial' }, { id: 'dresse-dompte' }] as never });
-    expect(traitCapability(c.traits, 'bestial')).toBe(false);
+    expect(traitCapability(c, 'bestial')).toBe(false);
   });
   it('Bestial seul → capacité `bestial` true (la suppression vient de Dompté)', () => {
     const c = mk({ traits: [{ id: 'bestial' }] as never });
-    expect(traitCapability(c.traits, 'bestial')).toBe(true);
+    expect(traitCapability(c, 'bestial')).toBe(true);
   });
 });
 
 describe('Bestiaire — une monture Dressé (Guerre) réelle est exemptée des bruits, pas de la magie', () => {
   it('destrier (cheval de guerre) : Nerveux + Dressé (Guerre) → bruits inertes, magie → Brisé', () => {
-    const def = findCreatureById('destrier-cheval-de-guerre-lourd');
+    const def = entreeDe('creatures', 'destrier-cheval-de-guerre-lourd', catalogueDuProcessus());
     if (!def) return; // robustesse si l'id du bestiaire évolue
     const traitIds = (def.traits ?? []).map((t) => (typeof t === 'string' ? t : t.id));
     // Ne tester que si le profil porte bien Nerveux + Dressé (Guerre).

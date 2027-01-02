@@ -25,7 +25,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { MapRoute } from './worldMap';
-import type { TravelPlan } from './travelFlow';
+import type { TravelPlan } from './devisDeTrajet';
 
 const SOURCE = { book: 'livre-du-navire-de-test', page: 1 };
 const NAVIRE = 'navire-a-rames-du-livre-de-test';

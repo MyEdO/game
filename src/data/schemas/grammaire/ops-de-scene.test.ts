@@ -1,5 +1,5 @@
 /**
- * #5663 — une op de NAVIRE (`estNomDOpDuNavire`, `engine/famillesDOps.ts`) n'est exprimable que là où `appliquerAuNavire`
+ * #5663 — une op de NAVIRE (`FAMILLES_DU_NAVIRE`, `engine/famillesDOps.ts`) n'est exprimable que là où `appliquerAuNavire`
  * (`noyau/navireOps.ts`) la joue : une feuille de scène à `on: 'navire'`, ses rangées en ligne de `rollTable` et ses
  * `delayed`, récursivement. L'op `attaquesSubies` n'est exprimable que seule dans une feuille de scène à cible unique.
  * Les deux classes sont ouvertes par `REGIMES_DE_SCENE` ; tout autre conteneur les refuse au parse. Un témoin par
@@ -7,15 +7,18 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { executeesDe, flowSchema, mecaniqueDe, OP_DEFS, passifsDe, triggeredEffectSchema } from './mecanique/opsRecursives';
+import { flowSchema, mecaniqueDe, passifsDe, triggeredEffectSchema } from './mecanique/declarationsRecursives';
+import { OP_DEFS } from './mecanique/opsRecursives';
 import { REGIMES_DE_SCENE } from './mecanique/regimes';
-import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
+import { effectSchema, sceneFlowSchema } from '../defs-scenes/effets';
+import { zoneBlastSchema } from '../defs-scenes/variantesDEffet';
 import { rangee, schema as tablesSchema } from '../defs/regles/tables';
 import { schema as lieuxServicesSchema } from '../defs/lieux/lieux-services';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDeTest, livreDe } from '../catalogue/catalogueDeTest.testkit';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
 import { idDeFixture } from '../../idDeFixture.testkit';
+import { opsExecutees } from './mecanique/opsExecutees';
 
 const SOURCE = { book: idDeFixture('book', 'livre-de-la-fixture-5663'), page: 1 };
 const COMPETENCE = idDeFixture('skill', 'fixture-competence-5663');
@@ -51,7 +54,7 @@ describe('#5663 — une op de navire n’est exprimable que là où `appliquerAu
   const FERMES: { conteneur: string; parse: (o: unknown) => boolean }[] = [
     { conteneur: 'feuille d’un Flow de catalogue', parse: (o) => parse(flowSchema, effet([o])) },
     { conteneur: 'branche de Test d’un effet déclenché', parse: (o) => parse(triggeredEffectSchema, { trigger: 'onRoundStart', on: 'soi', flow: reussite([o]) }) },
-    { conteneur: 'liste exécutée (`executeesDe`)', parse: (o) => parse(executeesDe(), [o]) },
+    { conteneur: 'liste exécutée (`executeesDe`)', parse: (o) => parse(opsExecutees(), [o]) },
     { conteneur: 'souffle de zone d’une scène', parse: (o) => parse(zoneBlastSchema, { type: 'zoneBlast', center: { x: 0, y: 0 }, radius: 1, ops: [o] }) },
     { conteneur: 'rangée `ops` de `tables.json`', parse: (o) => parse(rangee, { min: 1, max: 10, ops: [o] }) },
     { conteneur: '`consequence` d’une rangée de `tables.json` (jouée une fois par héros)', parse: (o) => parse(tablesSchema, [{ id: idDeFixture('table', 'table-a-consequence-de-la-fixture-5663'), type: 'tables', kind: 'tiree', label: 'Table', source: { book: 'livre-de-base', page: 1 }, die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [JOUEE], consequence: effet([o], 'navire') }] }]) },
@@ -138,7 +141,7 @@ describe('#5663 — `attaquesSubies` n’est exprimable que seule dans une feuil
 
   it.each([
     { conteneur: 'feuille d’un Flow de catalogue', schema: flowSchema, valeur: (o: unknown) => effet([o], 'heros') },
-    { conteneur: 'liste exécutée (`executeesDe`)', schema: executeesDe(), valeur: (o: unknown) => [o] },
+    { conteneur: 'liste exécutée (`executeesDe`)', schema: opsExecutees(), valeur: (o: unknown) => [o] },
     { conteneur: 'rangée `ops` de `tables.json`', schema: rangee, valeur: (o: unknown) => ({ min: 1, max: 10, ops: [o] }) },
     { conteneur: '`tirageDeDivinite.ops`', schema: champ('tirageDeDivinite', 'ops'), valeur: (o: unknown) => [o] },
     { conteneur: '`delayed` d’une feuille de scène d’un héros', schema: effectSchema, valeur: (o: unknown) => feuille([differee(o)], 'heros') },

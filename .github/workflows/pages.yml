@@ -1,7 +1,7 @@
 name: Pages
 
 # Le site des pages web du dépôt (`scripts/web/construire-le-site.mjs`, #5804) publié sur GitHub Pages à chaque push
-# sur `main` : l'accueil, la page de chaque projet, le guide des règles tiré de l'Atlas, la planche du kit et la galerie des pions, à https://myedo.github.io/game/. Un artefact Pages par déploiement,
+# sur `main` : l'accueil, la page de chaque projet, le guide des règles tiré de l'Atlas, la planche du kit, la galerie des pions, le studio d'animation, les cinématiques et la planche avant/après des pions et décors, à https://myedo.github.io/game/. Un artefact Pages par déploiement,
 # sans historique ; Pages a pour source « GitHub Actions » (réglage du dépôt). Seul le dépôt construit part, avec les sons
 # d'effet du registre, tirés de leur Release par la voie des fichiers épinglés (#5792), et les textures et GLB épinglés
 # que les pages des villes posent, que `caches-3d` puis `recuperer-modeles.mjs` déposent avant la construction (#7142).
@@ -9,11 +9,14 @@ on:
   push:
     branches: [main]
 
+# Une publication commencée va à son bout, la dernière poussée attend son tour : des fusions plus rapprochées que la durée
+# d'une construction laisseraient sinon le site en l'état.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
+  actions: read
   contents: read
   issues: write
   pages: write
@@ -57,6 +60,17 @@ jobs:
           path: dist/site
           # Un nom par tentative : l'artefact d'une tentative ratée reste au run, et deux du même nom refusent le déploiement.
           name: github-pages-${{ github.run_attempt }}
+      # GitHub liste l'artefact avec retard : sans attente, le déploiement n'en trouve aucun et rougit.
+      - name: Attendre que l’artefact soit listé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 24); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages-$GITHUB_RUN_ATTEMPT" --jq .total_count || echo 0)
+            [ "$n" -gt 0 ] && exit 0
+            sleep 5
+          done
+          echo "::error::l’artefact github-pages-$GITHUB_RUN_ATTEMPT n’est pas listé après deux minutes"; exit 1
       - id: deploiement
         uses: actions/deploy-pages@v5
         with:

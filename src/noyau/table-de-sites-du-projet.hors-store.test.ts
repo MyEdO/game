@@ -5,6 +5,7 @@
  * et ses poursuites se lisent au catalogue de la partie, quel que soit celui du processus.
  */
 import { describe, expect, it } from 'vitest';
+import { doffice, resolution } from '../engine/resolution.testkit';
 import { jeuDeLExpedition, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -26,7 +27,7 @@ import type { IdDeCompagnie } from './designations';
 import { dansSaPortee, griefsDuMonde } from './griefs';
 import { engage } from './creation/engagement.testkit';
 import { COMPTOIR, OBJETS, RANGEES, RUINES, TABLE_DES_RUINES, carteAuSite } from './sites.testkit';
-import { poursuitesEnVue, siteEnVue } from './sites';
+import { poursuitesEnVue, siteEnVue } from './siteEnVue';
 import { CONQUERANTS, REGLAGE, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 
 poserLeBancDeLExpedition();
@@ -47,7 +48,7 @@ const livre = (sites: object = table()): Livre => ({
   'books.json': [{ id: LIVRE_DU_PROJET, type: 'books', label: 'Livre du projet', abbr: 'LFS', langue: null, folder: null, sansFolio: true }],
   'activities.json': [{
     id: FOUILLE_DU_PROJET, type: 'activities', label: 'Fouiller le logis', desc: 'Retourner les gravats.', icon: 'interface/rechercher', contexts: [], source,
-    reussite: [{ op: 'giveTrapping', objet: { id: OBJETS.or } }],
+    resolution: doffice([{ op: 'giveTrapping', objet: { id: OBJETS.or } }] as GameOp[]),
   }],
   'sites.json': [sites],
 } as unknown as Livre);
@@ -55,7 +56,7 @@ const livre = (sites: object = table()): Livre => ({
  *  `territoire`. */
 function livreDePoursuite(territoire: boolean): Livre {
   const base = livre(table({ entries: [rangee({ fouilles: [FOUILLE_DU_PROJET, POURSUITE_DU_PROJET] })] }));
-  const jet = { test: { skill: { id: COMPETENCE_DU_PROJET }, difficulty: 'complexe' }, stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'la cave livre son or.' }], stakeForm: 'descripteur' };
+  const jet = { resolution: resolution({ skill: { id: COMPETENCE_DU_PROJET as never }, difficulty: 'complexe' }), stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'la cave livre son or.' }], stakeForm: 'descripteur' };
   return {
     ...base,
     'skills.json': [{ id: COMPETENCE_DU_PROJET, type: 'skills', label: 'Flair des gravats', characteristic: 'initiative', acces: 'base', specs: [], desc: 'Sentir la cave sous les gravats.', source }],

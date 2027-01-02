@@ -2,27 +2,31 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { bibliothequeDe, collectionDuCatalogue, composer, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { depense, remplacerLesEntrees, reserve, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
-import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/defs/combat/etats';
 import { resetCadence, setCadence } from '../../engine/cadence';
 import { type SurchargeDeCombattant, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { COND } from '../../engine/conditions';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import type { ActiveEffect, ItemInstance } from '../../engine/types';
+import { etats } from '../../data';
 import { tableTotale } from '../../lib/tableTotale';
-import { actionGate, offresDeLActif } from '../actionRegistry';
+import { actionGate } from '../actionRegistry';
 import { type Banc, catalogueDuBanc, mettreLeMJ, ouvrirLeBanc } from '../banc.testkit';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
-import { emptyScene } from '../monde/scene';
 import { franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from '../ouvertureDuTour.testkit';
+import { COND } from '../../engine/etatsNommes';
+import { offresDeLActif } from '../verbesDeLaBarre';
+import { emptyScene } from '../monde/sceneNeuve';
+import { poserLInventaire } from '../../engine/items/pose';
 
 afterEach(resetCadence);
 
 const etat = (id: string) => ({ id, type: 'etats' as const, label: id, desc: 'État du test.', marqueCouleur: '#ffffff', source: sourceDuCoeur('4e'), nonCumulable: true });
 const GATING = { action: 'none', movement: 'none' };
 const SORTIE = [{ op: 'condition', id: { id: COND.aTerre } }, { op: 'condition', id: { id: 'extenue' } }];
+/** Ce qu'une variante d'État dit tout entier : les clés mécaniques de celles du catalogue. */
+const CHAMPS_D_ETAT = [...new Set(etats.flatMap((e) => (e.variants ?? []).flatMap((v) => Object.keys(v))))].filter((k) => !['when', 'desc', 'descRef', 'source', 'alsoIn', 'maison'].includes(k));
 const ETATS = [
   etat(COND.aTerre), etat('extenue'),
-  { ...etat(COND.inconscient), gating: GATING, aLaSortie: SORTIE, variants: [{ ...tableTotale(CHAMPS_D_ETAT.filter((k) => !['desc', 'descRef', 'source', 'alsoIn', 'maison'].includes(k)), () => null), when: { coeur: '5e' as const }, source: sourceDuCoeur('5e'), nonCumulable: true, gating: GATING }] },
+  { ...etat(COND.inconscient), gating: GATING, aLaSortie: SORTIE, variants: [{ ...tableTotale(CHAMPS_D_ETAT, () => null), when: { coeur: '5e' as const }, source: sourceDuCoeur('5e'), nonCumulable: true, gating: GATING }] },
 ];
 const DETERMINATION = reserve('determination', [depense('retirerUnEtat', '4e'), depense('ignorerLesCritiques', '4e')], [depense('retirerUnEtat', '5e', { verrouCompris: true })]);
 
@@ -126,7 +130,7 @@ describe('le tour réduit', () => {
   it('refuse les verbes joués sans leur offre : pose d’un objet, case de la carte', () => {
     const banc = combat();
     const objet: ItemInstance = { uid: 'caillou', label: 'Caillou', kind: 'autre', qty: 1, enc: 0, equipped: false, qualities: [] } as unknown as ItemInstance;
-    lu(banc, 'h').items = [objet];
+    poserLInventaire(lu(banc, 'h'), [objet]);
     ouvrirLeTourSuivant(banc, 'g', 'h');
     banc.getState().poserLObjet(objet.uid);
     expect([banc.getState().refus?.raison.motif, lu(banc, 'h').items?.length]).toEqual(['unableToAct', 1]);

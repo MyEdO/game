@@ -12,12 +12,12 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { DOMAINE_A, DOMAINE_B, SORT_A, SORT_A_BIS, SORT_B, catalogueDesVents } from '../engine/ventsDeTest.testkit';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
 import { possessionsAvecCle } from './ficheDuPorteur';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
-import { emptyScene } from './monde/scene';
 import { jouerLeRound, testEtendu } from './testEtendu.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const [LIVRE, AUTRE, TOME] = ['livre-de-test', 'autre-livre', 'tome-de-test'];
@@ -145,7 +145,7 @@ describe('sous serrure (VDM 76 l.86-87)', () => {
     expect(essayer(false)).toMatchObject({ refus: { motif: 'nonTentable' } });
     banc.actions.ecrireLeSort(LIVRE, null);
     expect(testEtendu(g())).toBeNull();
-    banc.setState({ party: [sorcier(w().items!)] });
+    banc.setState({ party: [sorcier([...w().items!])] });
     expect(gestes().dechiffrer).toMatchObject({ refus: null, choix: [{ libelle: expect.stringContaining('2 DR') }] });
   });
 });

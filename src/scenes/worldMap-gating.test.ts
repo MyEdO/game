@@ -5,16 +5,19 @@
  * `ConditionCtx` fabriqué par l'appelant ; sans `ctx`, la carte est intégralement ouverte.
  */
 import { describe, it, expect } from 'vitest';
-import { parseProject, routesCliquables, routesFrom, routesEtat, visiblePlaces, type WorldMap } from '../noyau/worldMap';
+import { parseProject } from '../noyau/documentDeProjet';
+import { routesCliquables, routesFrom, routesEtat, visiblePlaces } from '../noyau/routesDuPlan';
+import { type WorldMap } from '../noyau/worldMap';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
-import { emptyScene } from '../noyau/monde/scene';
 import { LIVRE_DE_SCENE } from '../noyau/monde/sceneCatalogue.testkit';
 import { conditionCtxDe } from '../noyau/bourseFlow';
-import { etatInitialDuJeu } from '../noyau/etat';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { refusDAcces, type Condition, type ConditionCtx } from '../engine/flowCore';
+import { refusDAcces, type Condition } from '../engine/flowCore';
+import { type ConditionCtx } from '../engine/conditionsDuFlux';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { etatInitialDuJeu } from '../noyau/etatInitial';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const ctx = (flags: Record<string, boolean> = {}): ConditionCtx => ({ flags, gameTime: 0 });
 

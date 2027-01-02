@@ -120,16 +120,18 @@ describe('RelayClient (heartbeat + reconnexion)', () => {
     expect(FakeSocket.last).not.toBe(first);
   });
 
-  it('fermeture 4xxx du DO → fatale (raison remontée, AUCUNE reconnexion)', () => {
+  it.each([
+    [4000, 'fermee'], [4001, 'remplacee'], [4403, 'jetonInvalide'], [4404, 'inconnue'], [4409, 'pleine'], [4999, 'refusee'],
+  ])('fermeture %i du relais → fatale sous le motif « %s », quoi qu’en dise sa raison, sans reconnexion', (code, motif) => {
     const fatal = vi.fn();
     new RelayClient({ url: () => 'ws://x', socket: ports.socket, minuterie: minuterieDuTest, onEnvelope: () => {}, onFatal: fatal });
     const ws = FakeSocket.last!;
     ws.open();
-    ws.dropFromServer(4404, 'Partie inconnue ou expirée.');
-    expect(fatal).toHaveBeenCalledWith('Partie inconnue ou expirée.');
+    ws.dropFromServer(code, 'une raison du serveur');
+    expect(fatal.mock.calls).toEqual([[motif]]);
     const same = FakeSocket.last;
     vi.advanceTimersByTime(60_000);
-    expect(FakeSocket.last).toBe(same); // pas de nouvelle socket
+    expect(FakeSocket.last).toBe(same);
   });
 });
 

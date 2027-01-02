@@ -18,7 +18,7 @@ import { engage } from './creation/engagement.testkit';
 import { initialNet } from './etat';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { t } from '../i18n';
-import { croisementAuLieu, type TemperamentsAuCroisement } from './croisement';
+import { croisementAuLieu } from './croisement';
 import { choixSansSiege } from './tourDeCampagne/deroule';
 import { OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { CONQUERANTS, GARDIENS, REGLAGE, faitsDuTour, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
@@ -33,7 +33,7 @@ import type { WorldMap } from './worldMap';
 const TIERCE = { ...FACTIONS_DES_CRANS[1], relations: [GUILDE, LIGUE].map((id) => ({ faction: { id }, attitude: 'guerre' })) };
 poserLeBancDeLExpedition({}, { gardes: false, changer: (documents) => ({ ...documents, 'factions.json': [...(documents['factions.json'] as readonly unknown[]), TIERCE] }) });
 
-const TEMPERAMENTS: TemperamentsAuCroisement = {
+const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
   orgueil: { rapport: 0.5 }, ambition: { rapport: 1, lieuAPrendre: true, front: true }, interet: { rapport: 1.5, allie: true }, devoir: { guerre: true, front: true },
 };
 const APRES_BATAILLE = { ...REGLAGE, fouille: { vainqueur: 10 } } satisfies ReglageDuTour;
@@ -139,17 +139,17 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     const [chef] = effectifDeLaCompagnie(etat(o), l);
     const siens = effectifDeLaCompagnie(etat(o), etat(o).compagnieDuGroupe).map((h) => h.id), membres = effectifDeLaCompagnie(etat(o), l).map((h) => h.id);
     expect(rencontreEnScene(etat(o))).toEqual({
-      lieu: 'Ruines', reponse: null, combien: { icone: 'nautique/equipage', nom: '2', dit: 'Vous êtes 2.' }, siens,
-      bandes: [{ id: l, nom: 'Ligue', membres, neutre: false, signes: [{ icone: 'nautique/equipage', nom: '3', dit: `3 combattants, avec ${chef.label} à leur tête` }, expect.objectContaining({ nom: presence })] }],
+      lieu: 'Ruines', reponse: null, combien: { icone: 'action/enroler', nom: '2', dit: 'Vous êtes 2.' }, siens,
+      bandes: [{ id: l, nom: 'Ligue', membres, neutre: false, signes: [{ icone: 'action/enroler', nom: '3', dit: `3 combattants, avec ${chef.label} à leur tête` }, expect.objectContaining({ nom: presence })] }],
     });
     const [etape] = etat(o).pendingCascade!.participants;
     expect(etape.options!.every((x) => !!x.detail)).toBe(true);
   }, 60_000);
 
   it.each<[number, number, string]>([
-    [2, 1, 'Puissance de bataille : 50 pour vous, 10 pour eux. Vous avez largement le dessus.'],
-    [1, 2, 'Puissance de bataille : 10 pour vous, 50 pour eux. Ils sont bien plus forts que vous. Vous avez toutes les chances d’y mourir.'],
-    [1, 1, 'Puissance de bataille : 50 pour vous, 50 pour eux. Ils sont au moins aussi forts que vous.'],
+    [2, 1, 'Puissance de bataille : 50 contre 10. Vous avez largement le dessus.'],
+    [1, 2, 'Puissance de bataille : 10 contre 50. Ils sont bien plus forts : vous risquez d’y mourir.'],
+    [1, 1, 'Puissance de bataille : 50 contre 50. Ils sont au moins aussi forts que vous.'],
   ])(
     'à %i contre %i, « Attaquer » dit d’avance les deux Puissances de bataille et ce qu’elles valent (ADE II 08 ; MyEdO/game#8041)', (nous, eux, prevision) => {
       const o = lancee();

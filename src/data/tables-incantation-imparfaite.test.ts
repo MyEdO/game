@@ -8,7 +8,8 @@ import { effectTableDie } from './schemas/catalogue/effectTables';
 import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
 import miscastJson from './miscast.json';
-import { normText, type DescRef } from './schemas/source/decoupe';
+import type { DescRef } from './schemas/source/decoupe/bloc';
+import { normText } from './schemas/source/decoupe/unites';
 
 interface RangeeDeContrecoup { id: string; min?: number | null; max?: number | null; label: string; source: { book: string }; descRef?: DescRef; desc?: string }
 interface TableDeContrecoup { id: string; entries: RangeeDeContrecoup[]; variants?: { when: { coeur: string }; entries: RangeeDeContrecoup[] }[] }

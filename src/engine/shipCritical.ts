@@ -15,7 +15,9 @@
  */
 import { sectionDuVent } from './navigationAuVent';
 import type { EntreeDuJournal } from './journal';
-import { hasCondition, poserLEtat, projeterLesEtats, purgerLesEtats, stacks, type PorteurDEtats } from './conditions';
+import { hasCondition, projeterLesEtats, purgerLesEtats } from './conditions';
+import { poserLEtat } from './poseDesEtats';
+import { stacks, type PorteurDEtats } from './pionsDEtat';
 import { isPersistentCondition } from './persistence';
 import type { FabriqueDId } from './fabriqueDId';
 import type { Tirage } from './dice';
@@ -100,6 +102,7 @@ export interface CritiqueDeCoque {
  *  (MDG 68 l.20). */
 export type CritiqueDuNavire = CritiqueDeCoque | { localisation: string; marin: PlayerText; rangee?: never };
 
+/** Un Critique de coque tiré, avec ce que sa rangée applique au navire et à son bord. */
 export interface ShipCriticalResolved {
   /** Sans `eclats` : l'Indice ne se dit que sur l'entrée du Critique dont les Éclats s'appliquent (`appliquerCritiqueDeNavire`). */
   critique: Pick<CritiqueDeCoque, 'localisation' | 'rangee'>;
@@ -193,7 +196,7 @@ export function plafondEnVigueur({ creatureId, critEntriesSuffered }: Pick<Comba
 export const mApresAvarie = (m: number, { mMod, facteur }: AvarieDePropulsion): number => Math.max(0, m + mMod) * facteur;
 
 /** Les DR nommés que les États de `navire` mettent au Test de `skill` : `testMod` à celui de Navigation, `skillDRBonus` à celui
- *  de la Compétence qu'il désigne. MDG 65 l.41, MDG 70 l.21 ; SYL 09 l.137 */
+ *  de la Compétence qu'il désigne. MDG 65 l.41, MDG 70 l.21 ; SYL 09 l.135 */
 export function navigationSousSesEtats(navire: PorteurDEtats | undefined, skill: RefDesignee, cat: Catalogue): LigneDeDR[] {
   const navigue = collectionDuCatalogue('propulsions', cat).some((p) => p.skill.id === skill.id);
   return etatsAuCatalogue(navire, cat).flatMap(({ id, passive, fois }) => (passive ?? []).flatMap((op): LigneDeDR[] => {
@@ -309,8 +312,10 @@ export function lireCritiqueDeNavire(
 /** Les clés des dés qu'une rangée demande hors de ses ops : le poste dont l'équipage encaisse, l'occupant touché au hasard,
  *  le nombre de Critiques de Coque en plus, ceux que les Éclats atteignent. MDG 70 l.17, l.51, l.109 ; EDOC 047 l.38 */
 const DE_DU_POSTE = 'equipage.poste';
+/** La clé du dé des occupants que les Éclats atteignent. MDG 70 */
 export const DE_DES_ECLATS = 'equipage.eclats';
 const DE_DE_L_OCCUPANT = 'equipage.occupant';
+/** La clé du dé des Critiques de coque en plus. MDG 70 */
 export const DE_DES_CRITIQUES_DE_COQUE = 'coque.critiques';
 
 /** Les dés tombés d'une rangée, par clé (`DemandeDe.cle`). */

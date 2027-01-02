@@ -10,7 +10,8 @@ import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant, Weapon } from './types';
 import type { OpsCtx } from './ops/contexte';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { syncDerivedConditions, COND, poserLEtat } from './conditions';
+import { syncDerivedConditions } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import { type Applique, type FaitApplique, estUnGain, faitsDe, gainsSommes } from './faits';
 import { nomDe, poserLeNommeur } from './nom';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -18,6 +19,8 @@ import { fixtureText } from '../i18n/fixtureText';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { desDuTest, deFixe } from './dice.testkit';
+import { poserLInventaire } from './items/pose';
+import { COND } from './etatsNommes';
 
 
 function heros(p: Partial<Combatant> = {}): Combatant {
@@ -145,27 +148,39 @@ describe('applyOps rend ses faits en entrées', () => {
     }] });
   };
 
-  it('la pile perdue se dit par EXACTEMENT un fait de possession, au nombre de ses unités, sous sa source (CRB 047 l.69)', () => {
+  it('l’un de ses Biens, c’est un achat de la liste des prix : d’une pile d’objets un seul part, d’un carquois un lot de douze (CRB 047 l.69 ; LDB 62 l.113)', () => {
     const catalogue = catalogueDeLaBabiole();
     const c = heros();
     appliquer([{ op: 'giveTrapping', objet: { id: 'babiole-de-fixture' } }], c, { catalogue });
-    c.items = c.items!.map((i) => ({ ...i, qty: 12 }));
+    poserLInventaire(c, c.items!.map((i) => ({ ...i, qty: 5 })));
     const a = appliquer([{ op: 'objetPerdu', tirage: 'plusPrecieux' }], c, { catalogue, label: 'Impayés' });
     expect(a).toEqual([expect.objectContaining({ sorte: 'fait', source: { libelle: 'Impayés' } })]);
-    expect(faitsDe(a)).toEqual([{ genre: 'possession', ...sur, objet: { trapping: 'babiole-de-fixture', nom: 'Babiole de la fixture' }, valeur: -12 }]);
+    expect(faitsDe(a)).toEqual([{ genre: 'possession', ...sur, objet: { trapping: 'babiole-de-fixture', nom: 'Babiole de la fixture' }, valeur: -1 }]);
+    expect(c.items!.map((i) => i.qty)).toEqual([4]);
+
+    const archer = heros();
+    poserLInventaire(archer, []);
+    appliquer([{ op: 'giveTrapping', objet: { id: 'fleche' } }], archer);
+    poserLInventaire(archer, archer.items!.map((i) => ({ ...i, qty: 30 })));
+    for (const reste of [18, 6]) {
+      expect(faitsDe(appliquer([{ op: 'objetPerdu', tirage: 'auHasard' }], archer))).toMatchObject([{ genre: 'possession', objet: { trapping: 'fleche' }, valeur: -12 }]);
+      expect(archer.items!.map((i) => i.qty)).toEqual([reste]);
+    }
+    expect(faitsDe(appliquer([{ op: 'objetPerdu', tirage: 'auHasard' }], archer)), 'moins d’un lot : tout ce qui reste').toMatchObject([{ valeur: -6 }]);
+    expect(archer.items).toEqual([]);
   });
 
   it('`plusLourds` : les objets les plus lourds partent, l’équipé en dernier, jusqu’à l’Encombrement gardé (Lustria 83 l.120)', () => {
     const c = heros();
     const objet = (uid: string, enc: number, equipped = false) => ({ uid, label: uid, kind: 'misc' as const, qualities: [], enc, equipped });
-    c.items = [objet('leger', 1), objet('lourd', 5), objet('moyen', 3), objet('porte', 3, true)];
+    poserLInventaire(c, [objet('leger', 1), objet('lourd', 5), objet('moyen', 3), objet('porte', 3, true)]);
     appliquer([{ op: 'objetPerdu', tirage: 'plusLourds', encGarde: 4 }], c);
-    expect(c.items.map((i) => i.uid)).toEqual(['leger', 'porte']);
+    expect(c.items!.map((i) => i.uid)).toEqual(['leger', 'porte']);
     appliquer([{ op: 'objetPerdu', tirage: 'plusLourds', encGarde: 4 }], c);
-    expect(c.items.map((i) => i.uid), 'déjà sous l’Encombrement gardé : rien ne part').toEqual(['leger', 'porte']);
-    c.items = [{ ...objet('bourse', 0), money: { gold: 1000, silver: 0, brass: 0 } }, objet('leger', 1), { ...objet('jambe', 2, true), subType: 'protheses' }];
+    expect(c.items!.map((i) => i.uid), 'déjà sous l’Encombrement gardé : rien ne part').toEqual(['leger', 'porte']);
+    poserLInventaire(c, [{ ...objet('bourse', 0), money: { gold: 1000, silver: 0, brass: 0 } }, objet('leger', 1), { ...objet('jambe', 2, true), subType: 'protheses' }]);
     appliquer([{ op: 'objetPerdu', tirage: 'plusLourds', encGarde: 4 }], c);
-    expect(c.items.map((i) => i.uid), 'la bourse part pour le poids de ses pièces, la prothèse portée ne pèse rien').toEqual(['leger', 'jambe']);
+    expect(c.items!.map((i) => i.uid), 'la bourse part pour le poids de ses pièces, la prothèse portée ne pèse rien').toEqual(['leger', 'jambe']);
   });
 
   it('un bien sorti n’est pas un gain, un bien entré en est un', () => {

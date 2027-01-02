@@ -1,18 +1,12 @@
 /** Le choix d'une défense : la meilleure réaction d'un combattant contre un coup, un tir ou une manœuvre, et les Compétences
  *  dont il peut se défendre. LDB 13 l.108-110, l.161-167 */
-import type { BattleState } from '../etat';
 import type { Combatant, Weapon } from '../../engine/types';
-import {
-  defaultParryWeapon, defenseTestOf, esquiveSeule, ESQUIVE, substitutionJetee,
-  type ContexteDeDefense, type DefenseMode, type LignesDeDefense, type ModeDeDefenseArmee, type SubstitutionJetee,
-} from '../../engine/combat';
 import { armeContreLeTir, bestRangedDefense, meilleureDefense, type DefenseCandidate } from '../../engine/meilleureDefense';
 import { refKey } from '../../engine/careerSlots';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { isOutOfAction } from '../../engine/conditions';
 import { sansEsquive } from '../../engine/jambes';
-import { incantationArcane, knowsCastingSkill } from '../../engine/magic';
+import { knowsCastingSkill } from '../../engine/magic';
 import { maxBy } from '../../engine/pick';
 import { campOf } from '../../engine/relations';
 import { caracteristiquesDeDefense, combatSubstitute } from '../../engine/skillCombatApps';
@@ -26,6 +20,21 @@ import { vehiculeDeBord } from '../monde/shipPostes';
 import { activeCombatant, type JeuAvecCatalogue } from './arme';
 import { defenseEnv } from './environnement';
 import { bouclierDuBinomeEnJeu } from './surnombre';
+import type { BattleState } from '../etatDeBataille';
+import {
+  defaultParryWeapon,
+  defenseTestOf,
+  ESQUIVE,
+  substitutionJetee,
+  type ContexteDeDefense,
+  type DefenseMode,
+  type LignesDeDefense,
+  type ModeDeDefenseArmee,
+  type SubstitutionJetee,
+} from '../../engine/modeDeCombat';
+import { esquiveSeule } from '../../engine/toucheResolue';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { incantationArcane } from '../../engine/canauxDeMagie';
 
 /** La défense de `defender` par la Compétence que lui ouvre la station qu'il tient d'un véhicule en marche
  *  (`combatSubstitute`), celle de plus haute valeur ; `undefined` sans aucune. EDOC 047 l.5 */

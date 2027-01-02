@@ -11,8 +11,9 @@ import { planDeDescente } from './aubeDeVoyage.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaPosition } from './compagnies';
 import type { CampaignVessel } from './etat';
-import { buildRiverDayCascade, vitesseDeDescente } from './riverVoyageFlow';
+import { buildRiverDayCascade } from './riverVoyageFlow';
 import type { MapRoute, WorldMap } from './worldMap';
+import { vitesseDeDescente } from './etatDeLaDescente';
 
 const VOILE = 'voilure-de-test', VOLETS = 'volets-de-test', AVIRONS = 'bateau-a-rames-de-test', BARGE = 'barge-fluviale';
 const amelioration = (id: string, champs: object) => ({ id, type: 'naval-traits' as const, label: id, kind: 'amelioration' as const, desc: 'Fixture.', source: { book: 'livre-de-coque', page: 1 }, ...champs });

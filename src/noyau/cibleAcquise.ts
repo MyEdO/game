@@ -9,35 +9,38 @@ import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engin
 import { campOf, followsCharacterRules } from '../engine/relations';
 import {
   acquisitionPsychoActive,
-  CALME,
   ciblesDePhobieDuNoir,
-  possedeLeTraitPsy,
-  PSY,
   traitAcquis,
   TRAITS_DE_TRAUMA,
   type CiblesAcquises,
-  type PsychTrait,
   type TypeAcquis,
+  possedeLeTraitPsy,
+} from '../engine/psych/ciblesAcquises';
+import {
+  PSY,
+  CALME,
+  type PsychTrait,
 } from '../engine/psychology';
 import { ciblePsy, ciblePsyLue, enversDeLaCible, libelleDeCible, refDeCible, type CiblePsy } from '../engine/psych/ciblage';
 import { remplacerParLeTraitPsy } from '../engine/grantedTraits';
 import { groupesPercus, type PorteurDeGroupes } from '../engine/groups';
-import { COND } from '../engine/conditions';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { stakeRef, type GenreDEnjeu } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { pushStep } from './cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { choiceStep, idDansLaSequence, jouerLaSequence, monoStep, surfaceDuChoix, type MonoSpec } from './rollSeam';
+import { choiceStep, idDansLaSequence, jouerLaSequence, monoStep, type MonoSpec } from './rollSeam';
+import { surfaceDuChoix } from './surfaceDesJets';
 import { revealPurpose } from './effets/journal';
 import { touchActors } from './combatOrParty';
 import { nomDIndividu } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import { entreeDeFait, faitsDe, type Applique } from '../engine/faits';
+import { COND } from '../engine/etatsNommes';
 
 /** Le fait `effet` du Trait à Cible `pt` que `c` gagne ou perd (`op`), sa provenance pour source, l'individu visé
  *  nommé (`enversDeLaCible`). */
@@ -134,7 +137,7 @@ const CALME_D_AMBITION = 'calmeDAmbition';
 
 /** Le Test de Calme `kind` de `c`, dont l'Échec lui fait acquérir un Trait psy ; aucun, règle `psycho-acquisition-optionnelle`
  *  éteinte. ADE II 32 l.5, ADE II 33 l.7 */
-function testerLeCalme(get: Get, set: Set, c: Combatant, etape: Pick<MonoSpec, 'label' | 'meta'> & { difficulty: Difficulty; kind: typeof GENRES_D_ETAPE[number]; enjeu: string }): void {
+function testerLeCalme(get: Get, set: Set, c: Combatant, etape: Pick<MonoSpec, 'label' | 'meta'> & { difficulty: Difficulty; kind: typeof GENRES_D_ETAPE[number]; enjeu: GenreDEnjeu<'flux'> }): void {
   const { catalogue } = get();
   if (!acquisitionPsychoActive(catalogue)) return;
   const { enjeu, ...spec } = etape;

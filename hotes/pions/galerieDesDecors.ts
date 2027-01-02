@@ -6,7 +6,7 @@
 import { sectionsDesDecors, type SectionDesDecors, type VignetteDeLaGalerie } from '../../src/hote/galerieDesDecors';
 import { aDessiner, dessinerALApproche } from '../kit/aLApproche';
 import { brancherLaRecherche, carteDeLaPlanche, chercherSurLaPlanche, legendeDeLaPlanche, plancheDeScene, sectionDeLaPlanche } from '../kit/plancheDeScene';
-import type { TerrainEnVue } from '../../src/hote/projection';
+import type { TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { auxIdsPropres, dessinerLePlateau, plateauCadre } from './plateau';
 
 /** Le grossissement d'un plateau de la galerie sur sa taille en jeu. */

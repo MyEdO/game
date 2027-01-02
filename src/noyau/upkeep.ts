@@ -47,12 +47,7 @@ import { MINUTES_PER_DAY, aubeApresNuits, dayIndex } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { lieuALaBorne } from './lieuDeLaReserve';
 import { dater, debiterLesCarnets, paieLaNote, persister } from './entretien/carnets';
-import {
-  contagionsDesCouchages,
-  toitDuCouchage,
-} from './restFlow';
-import { etapesDuCampDe } from './nuitAuCamp';
-import { seLaverAuRepos } from './toiletteDuRepos';
+import { contagionsDesCouchages } from './ouvertureDuRepos';
 import { type LigneDEntretien, ecrireLesLignes, lignesDEntretien } from './entretien/lignes';
 import { nuitDuDormeur } from '../engine/rest';
 import { differe } from './entretien/tests';
@@ -72,7 +67,8 @@ import type { fichesGardees } from './monde/sceneNpc';
 import type { Applique } from '../engine/faits';
 import { toBrass } from '../engine/money';
 import { garderSousLeursScenes, purgeClockEffects, reprendreLesDissipations } from './entretien/horloge';
-import { reposerLesBlesses, tickCampaignVesselWeek } from './shipCrew';
+import { reposerLesBlesses } from './shipCrew';
+import { tickCampaignVesselWeek } from './conseilDeBord';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { reglerLesGages } from './gages';
 import { suivreLesAffiches } from './recrutement';
@@ -87,7 +83,10 @@ import { compteOuvert, compterLaDepense, trainDeVieCompte } from '../engine/trai
 import { eprouverLaRegion } from './maladiesDeRegion';
 import { EVT, bus } from './bus';
 import { compagnieParId } from './compagnies';
+import { etapesDuCampDe } from './nuitAuCamp';
 import { estEnMer } from './worldMap';
+import { seLaverAuRepos } from './toiletteDuRepos';
+import { toitDuCouchage } from './restFlow';
 
 /** Couche `h` pour la nuit qui finit à l'aube du jour `d` : il se lave (`seLaverAuRepos`), `sousToit` ou non, puis dort (`nuitDuDormeur`). LDB 46 l.68 ; LDB 18 l.294 */
 const coucher = (ent: Entretien, h: Combatant, d: number, sousToit: boolean): void => {
@@ -195,7 +194,7 @@ const suitesDeLEntretien = (ent: Entretien, gardees: ReturnType<typeof fichesGar
   payerLeTravail(ent.get, ent.set);
 };
 /** Les trains de vie de ceux que l'entretien suit, engagés et réserve de chaque bande d'un joueur, avec leurs dépenses datées.
- *  LDB 57 l.36 ; LDB 08 l.112 ; MyEdO/game#7182 */
+ *  LDB 58 l.36 ; LDB 08 l.112 ; MyEdO/game#7182 */
 const tenirLesTrainsDeVie = (ent: Entretien): void => {
   ent.lines.push(...jugerLesTrainsDeVie(ent.get, ent.set, ent.bandes.flatMap(({ compagnie, membres }) => {
     const dernierJour = Math.min(Math.max(ent.last, vecuParLaCompagnie(ent, compagnie).jour), ent.today);
@@ -248,7 +247,7 @@ export function runDailyUpkeep(get: Get, set: Set, opts: OptionsDeLEntretien): L
   const etat = get();
   const bornes = bornesDeLEntretien(etat, opts);
   const { last, derniereAube, today, jourDeLaDerniereAube, entretienDu, nuitSansMinuit } = bornes;
-  // LDB 57 l.36 ; MyEdO/game#7129
+  // LDB 58 l.36 ; MyEdO/game#7129
   const { nuitPayee } = opts;
   if (!entretienDu && nuitPayee) {
     set((s) => ecrireActeur(s, Object.keys(nuitPayee), (h) => (h.dead || !trainDeVieCompte(h, etat.catalogue) ? h

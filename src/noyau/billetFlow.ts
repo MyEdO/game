@@ -1,5 +1,5 @@
 /**
- * LE BILLET d'un passage payant — EDO 09 l.67 (billet d'auteur : forfait par place, payé une fois,
+ * LE BILLET d'un passage payant — EDO 09 l.65 (billet d'auteur : forfait par place, payé une fois,
  * d'avance, marchandable) et LDB 51 l.178 (billet IMPLICITE d'une route sans billet d'auteur : classe × km).
  *
  * UNE offre par départ (`offreDePassage`), lue par l'écran de départ (`WorldMapView`) ET par le débit
@@ -8,26 +8,28 @@
  * comprise, jusqu'à son dernier tronçon ; l'issue de son Marchandage aussi (`Compagnie.marchandagesDeBillet`, un Test par
  * billet et par compagnie). MyEdO/game#6406
  */
+import { kmDeLaRoute } from './mesureDesRoutes';
+import type { DevisDeTrajet } from './devisDeTrajet';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import type { Compagnie, Jeu } from './etat';
-import type { IdDeCompagnie } from './designations';
-import type { DevisDeTrajet } from './travelFlow';
-import { kmDeLaRoute } from './mesureDesRoutes';
-import { cleDeBillet, lieuDuGroupe, otherEnd, type MapRoute, type RouteBillet, type WorldMap } from './worldMap';
+import type { IdDeCompagnie, IdDeRoute, IdDeModeDeVoyage } from './designations';
+import { cleDeBillet, lieuDuGroupe, type MapRoute, type RouteBillet, type WorldMap } from './worldMap';
+import { otherEnd } from './routesDuPlan';
 import { billetImplicite, type TarifDePassage, type TravelMode } from '../engine/travel';
 import { MARCHANDAGE, type BargainOutcome } from '../engine/bargain';
 import { t } from '../i18n';
 import { skillBaseValue } from '../engine/skills';
 import { entreeDeGeste, entreeDeRefus } from '../engine/journal';
 import { garanti } from '../lib/garanti';
-import { faitsDuMouvement, payFromGroup } from './bourseFlow';
+import { payFromGroup } from './bourseFlow';
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie, effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { sansLesHais } from './accueil';
-import { ouvrirMarchandage, refusSansNegociateur } from './merchantFlow';
+import { ouvrirMarchandage, refusSansNegociateur } from './inspectionDeLEtal';
 import { vendeurAuPreset } from './monde/sceneNpc';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { GestesDe } from './classesDesActions';
 
 /** Le billet payé qu'une compagnie tient en main : ses routes restantes, dans l'ordre du trajet. */
 export interface BilletEnMain {
@@ -53,7 +55,7 @@ export type OffreDePassage =
       cle: string;
       /** PNJ vendeur d'un billet marchandable. */
       vendeurPresetId?: string;
-      /** Issue du Marchandage d'un billet d'AUTEUR (EDO 09 l.67). */
+      /** Issue du Marchandage d'un billet d'AUTEUR (EDO 09 l.65). */
       issue?: BargainOutcome;
     };
 
@@ -141,19 +143,18 @@ function offreDe(s: Jeu, id: IdDeCompagnie, routeId: string, vehicule: string): 
 
 /** Les `voyageurs` partent au passage `passage` de leur devis (`devisDeTrajet`) : leur billet présenté s'il couvre la route ; sinon
  *  le prix payé d'avance de leur cotisation (`payFromGroup`), un fait d'argent au journal par porteur débité ; leur compagnie
- *  garde en main ce qu'il en reste, ou rien. EDO 09 l.67 ; LDB 51 l.178 ; MyEdO/game#6406 */
+ *  garde en main ce qu'il en reste, ou rien. EDO 09 l.65 ; LDB 51 l.178 ; MyEdO/game#6406 */
 export function prendreLePassage(get: Get, set: Set, voyageurs: VoyageursDuTrajet, mode: TravelMode, passage: DevisDeTrajet['passage']): void {
   const groupe = voyageurs === 'groupe';
   const id = groupe ? get().compagnieDuGroupe : voyageurs.compagnie;
   if (passage?.offre?.couvert) get().ecrireAuJournal(entreeDeGeste(groupe ? null : designeLaCompagnie(get(), id), { verbe: 'presenterLeBillet', mode }));
   if (passage?.cost) {
-    const debits = garanti(payFromGroup(get, set, passage.cost, { motif: 'passage' }, groupe ? undefined : voyageurs), id, 'passage payable (`refusDuTrajet`)');
-    get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
+    get().ecrireAuJournal(garanti(payFromGroup(get, set, passage.cost, { motif: 'passage', source: { libelle: t('tour.journal.passage') } }, groupe ? undefined : voyageurs), id, 'passage payable (`refusDuTrajet`)').faits);
   }
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, ({ billet: _parti, ...c }) => (passage?.billet ? { ...c, billet: passage.billet } : c)) }));
 }
 
-/** « Marchander » le billet (EDO 09 l.67) d'une compagnie, par défaut celle du groupe, au lieu où elle se tient : Test opposé
+/** « Marchander » le billet (EDO 09 l.65) d'une compagnie, par défaut celle du groupe, au lieu où elle se tient : Test opposé
  *  de ses membres contre le vendeur du preset, UN par billet. MyEdO/game#6406 */
 export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule: string, compagnie: IdDeCompagnie = get().compagnieDuGroupe): void {
   if (get().battle || get().pendingCascade) return;
@@ -170,6 +171,17 @@ export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule
     { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, MARCHANDAGE) }, negociateurs,
   );
 }
+
+/** Les actions que `creerActionsDuBillet` joue. */
+export interface ActionsDuBillet {
+  /** « Marchander » le billet de `routeId` en `modeDeVoyage` depuis le lieu courant (`billetFlow`). */
+  marchanderLeBillet: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, compagnie?: IdDeCompagnie) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  marchanderLeBillet: { classe: 'monde', sujets: [2] },
+} as const satisfies GestesDe<ActionsDuBillet>;
 
 export function creerActionsDuBillet(get: Get, set: Set) {
   return {

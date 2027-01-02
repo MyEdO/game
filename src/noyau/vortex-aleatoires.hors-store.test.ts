@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { findSpellById } from '../data';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
@@ -23,7 +23,7 @@ import { netDuTest } from './contre-sort.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { lireSave, snapshotSave } from './persistance/save';
-import { etatInitialDuJeu, type BattleState } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { runCombatHooks } from './combatHooks';
 import { structureCombatant } from '../engine/structures';
 import { manqueDAir } from '../engine/suffocation';
@@ -35,12 +35,14 @@ import { touchActors } from './combatOrParty';
 import { chooseEnemyAction } from './monde/ai';
 import type { EnemyTurnInput } from './monde/ai/contrat';
 import { decayZones, type BattleZone } from './monde/zones';
-import { emptyScene, structureIsDown, wallBetween, type Scene } from './monde/scene';
+import { structureIsDown, wallBetween, type Scene } from './monde/scene';
 import { rayonDuCorps } from './monde/footprint';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { PASSE } from './laissezPasser.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const GLOBE = 'globe-dore-de-gehenna';
 const TORNADE = 'tornade-de-thorsen';
@@ -693,7 +695,7 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 45 l.256 ; VDM 57 l.
 
   it('le petit qu’un grand écarte dedans est touché (LDB 85 l.373-374)', () => {
     const { banc, lu } = pose(CENDRE, 0, ennemi('petit', 18, 13), ennemi('grand', 18, 13, { size: 'grande' } as never));
-    lu('petit').wounds = blessuresDeBase(60);
+    poserLesBlessures(lu('petit'), blessuresDeBase(60));
     const mursAutour = [15, 16, 17, 18, 19, 20, 21].flatMap((x) => [{ x, y: 13 }, { x, y: 14 }, { x, y: 15 }]).filter((p) => !(p.x === 18 && p.y === 13));
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants, ...mursAutour.map((p, i) => ennemi(`g${i}`, p.x, p.y))] } });
     expect(displaceSmaller(banc.getState, banc.setState, lu('grand'))).toBe(true);

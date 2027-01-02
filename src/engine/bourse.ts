@@ -2,6 +2,7 @@
 import type { FabriqueDId } from './fabriqueDId';
 import type { Combatant, ItemInstance, MentionDuPorteur } from './types';
 import { contexteDeNaissanceDObjet, type ContexteDeNaissanceDObjet } from './items/naissance';
+import { poserLInventaire } from './items/pose';
 import { inventaireDesDotations } from './items/armesDuPorteur';
 import { itemFromTrappingById, objetDuTrapping, objetsDuTrapping } from './items/gabarit';
 import { type resoudreLesDotations } from './items/dotations';
@@ -27,7 +28,7 @@ export function reunirLesBourses(c: Pick<Combatant, 'items'>): void {
   const [bourse, ...autres] = objetsDuTrapping({ items: objetsAuMonde(c) }, BOURSE_TRAPPING_ID);
   if (!autres.length) return;
   bourse.money = autres.reduce((somme, i) => add(somme, i.money ?? ZERO_MONEY), bourse.money ?? ZERO_MONEY);
-  c.items = c.items!.filter((i) => !autres.includes(i)).map((i) => (autres.some((b) => b.uid === i.inside) ? { ...i, inside: bourse.uid } : i));
+  poserLInventaire(c, c.items!.filter((i) => !autres.includes(i)).map((i) => (autres.some((b) => b.uid === i.inside) ? { ...i, inside: bourse.uid } : i)));
 }
 
 /** Montant porté par la Bourse d'un héros — `0` s'il n'en a pas (encore). */
@@ -52,7 +53,7 @@ function garantirLaBourse(
   const it = itemFromTrappingById(BOURSE_TRAPPING_ID, idNeuf, undefined, contexte, cat);
   if (!it) return undefined;
   const inst: ItemInstance = { ...it, money: { ...ZERO_MONEY } };
-  porteur.items = [...(porteur.items ?? []), inst];
+  poserLInventaire(porteur, [...(porteur.items ?? []), inst]);
   return inst;
 }
 
@@ -82,9 +83,7 @@ export function ensureBourse(
   if (bourseInstanceOf(hero)) return hero;
   const it = itemFromTrappingById(BOURSE_TRAPPING_ID, idNeuf, undefined, contexteDeNaissanceDObjet(hero, cat), cat);
   if (!it) return hero;
-  const clone: Combatant = structuredClone(hero);
-  clone.items = [...(clone.items ?? []), { ...it, money: { ...ZERO_MONEY } }];
-  return clone;
+  return { ...structuredClone(hero), items: [...structuredClone(hero.items ?? []), { ...it, money: { ...ZERO_MONEY } }] };
 }
 
 /** Pose un montant FIGÉ sur la Bourse d'un héros, en garantissant l'instance au passage — clone pur. */

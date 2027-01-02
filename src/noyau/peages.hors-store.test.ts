@@ -13,7 +13,8 @@ import { toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { peagesDuTrajet } from './peages';
-import { devisDeTrajet, partirEnVoyage, refusDuTrajet } from './travelFlow';
+import { devisDeTrajet, refusDuTrajet } from './devisDeTrajet';
+import { partirEnVoyage } from './travelFlow';
 import type { WorldMap } from './worldMap';
 
 const [A, B, C] = ['pa', 'pb', 'pc'].map((id) => lieuDeTest(id));

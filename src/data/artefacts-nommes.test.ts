@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { bypassedAP } from '../engine/armourBypass';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { cransPassifs } from '../engine/conditions';
+import { cransPassifs } from '../engine/porteeDUnTest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { wornArmourPoints } from '../engine/items/armure';

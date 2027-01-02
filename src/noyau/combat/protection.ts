@@ -2,7 +2,7 @@ import { nomDe } from '../../engine/nom';
 import type { PlayerText } from '../../i18n/playerText';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { EmbuscadeTendue } from '../pendings/attaque';
 import type { Combatant, Difficulty } from '../../engine/types';
 import { entiteDAction, journaliser } from '../combatLog';
@@ -26,13 +26,12 @@ import { recoursContreLaSurprise } from '../../engine/combatFeatures/dispatch';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { decelableEnEmbuscade } from '../../engine/perception';
 import { bandeDe, type CampDeLaRencontre } from '../../engine/relations';
-import { isOutOfAction, COND } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { atteinteDuSens } from '../../engine/sequellesDuTest';
 import { idsDuNoeud } from '../../engine/disease';
 import { combatStakeRef, enjeuDAgirMalgre, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { pushCombatStep, drainPendingLog, enfilerAuJournal, entreesDe } from '../effets/journal';
 import { jouerLesClotures } from '../effets/suites';
-import { jetDeLOpposition } from '../cascade';
 import { designeGaranti } from '../ligneDeJet';
 import { runCombatFlow } from './triggeredTest';
 import { rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpposedBatchStep, type TestAEnjeu } from './jetDuTestDeclenche';
@@ -40,13 +39,20 @@ import { gardesQuiVoient, sentinelleQuiAlerte } from './sentinelle';
 import { prevenirLesGraveurs, signalDUnRodeur, sonnerLAlerte } from './entreeDansLAura';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import { groupeDUnSeul, surfaceDuJet, surfaceOf, monoStep, idDansLaSequence } from '../rollSeam';
+import { groupeDUnSeul } from '../jetDeGroupe';
+import { surfaceDuJet, surfaceOf } from '../surfaceDesJets';
+import {
+  monoStep,
+  idDansLaSequence,
+} from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { PartDeTable } from '../tablesPosees';
 import { entreeDeSansObjet } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';
+import { COND } from '../../engine/etatsNommes';
 import type { TestAuChoix } from '../../data/schemas/grammaire/mecanique/tests';
 import { voiesDuTestAuChoix } from '../../engine/voiesDuTest';
+import { jetDeLOpposition } from '../jetDeLEtape';
 
 /** L'étape `protection` : le Test de `attaquant` avant de frapper `cible`, ou de lui lancer un Sort hostile (`sortRetenu`) ; la
  *  garde de la cible (`gardeParFM`), qui ne tient que l'attaque, ou un effet entre eux (`testAvantLHostilite`), le
@@ -93,7 +99,7 @@ export function manquerLActeHostile(get: Get, set: SetFn, step: CascadeStep): Ap
   const { catalogue, forgerUnId, gameTime } = get();
   if (!ops?.length) return [];
   const auteur = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'auteur de l’acte hostile');
-  const contre = porteurParId(get(), String(step.meta?.adversaire));
+  const contre = porteurParId(get(), garanti(step.meta?.adversaire, step.id, 'adversaire'));
   const lignes = applyOps(auteur, ops, { idNeuf: forgerUnId, auteurId: contre?.id ?? null, ...(contre ? { caster: contre } : {}), ...(source ? { source } : {}), now: gameTime, catalogue, label: tr('fenetre.protection') });
   set(touchActors(get()));
   return lignes;

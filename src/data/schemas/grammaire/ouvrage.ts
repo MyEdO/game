@@ -5,11 +5,14 @@
  * LSS 42 l.15-106 ; DPG 33 l.7-19
  */
 import { z } from 'zod';
+import { entreeDe } from '../catalogue/catalogue';
+import { poolDeSpecs } from '../catalogue/ids';
 import { sceneFlowSchema } from '../defs-scenes/effets';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
 import { listeCle } from './collection-cle';
 import { sujetDuJetSchema } from './mecanique/valeursDOp';
 import { nommerChamps, variante } from './meta';
+import { raffinementDeCatalogue } from './raffinement';
 import { ref, refOuSpec, refs } from './ref';
 import { availabilitySchema, enumNomme } from './valeurs/enums';
 import { difficultySchema } from './valeurs/difficulte';
@@ -139,7 +142,14 @@ const ouvrageFixeSchema = nommerChamps(z.strictObject({
     if (o.dr === undefined && (v.dr !== undefined || v.moitie)) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : un seul Test achève cet ouvrage, qui ne réunit aucun DR.` });
     if (!donne && !v.donne && (v.quality || v.specialisation !== undefined)) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : une Qualité ou une spécialisation se donne à l’objet achevé (« donne »).` });
   }));
-}), {
+}).check(raffinementDeCatalogue((lire) => {
+  const cat = lire.catalogueLu('trapping');
+  return ({ donne, options }, ctx) => options?.forEach((g, i) => g.valeurs.forEach((v, j) => {
+    const objet = entreeDe('trappings', (v.donne ?? donne)?.objet.id, cat());
+    if (v.specialisation === undefined || !objet || poolDeSpecs(objet, cat()).includes(v.specialisation)) return;
+    ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j, 'specialisation'], message: `« ${v.specialisation} » n’est aucune spécialisation de « ${objet.id} ».` });
+  }));
+})), {
   cote: { label: 'Cote', hint: 'Les DR de l’Activité et de ses options' },
   dr: { label: 'DR', hint: 'À réunir avant les options ; absent : un seul Test réussi l’achève' },
   prealable: { label: 'Test préalable', hint: 'Difficulté du Test simple à réussir avant de réunir ses DR' },

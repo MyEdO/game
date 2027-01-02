@@ -379,13 +379,25 @@
     "kind": "flag",
     "default": false,
     "coeur": "4e",
-    "hint": "Avec cette option, les héros et leurs alliés alimentent une réserve d’Avantage commune, et les combattants hostiles ou neutres en alimentent une autre. L’Avantage ne donne plus de bonus aux jets : il se dépense pour Battre, tenter un Coup tordu, fournir un Effort supplémentaire, faire une Retraite stratégique ou prendre une Action supplémentaire. Un Test opposé gagné n’en rapporte qu’à celui qui l’a déclenché, une Compétence bien employée en rapporte 2, ou 3 avec 6 DR, et une Charge aide de 10 le premier Test de Corps à corps au lieu d’en rapporter. En fin de Round, le camp le plus nombreux gagne 1 Avantage, pris à l’autre camp s’il lui en reste. Un combattant avec Coude-à-coude compte pour deux. Ce gain remplace la décroissance et le Surnombre du Livre de base. Les Talents et Traits qui ont une variante dans Aux Armes utilisent cette variante, indiquée dans le Compendium. Par défaut, chaque combattant conserve sa propre réserve."
+    "hint": "Avec cette option, les héros et leurs alliés alimentent une réserve d’Avantage commune, et les combattants hostiles ou neutres en alimentent une autre. L’Avantage ne donne plus de bonus aux jets : il se dépense pour Battre, tenter un Coup tordu, fournir un Effort supplémentaire, faire une Retraite stratégique ou prendre une Action supplémentaire. Un Test opposé gagné n’en rapporte qu’à celui qui l’a déclenché, une Compétence bien employée en rapporte 2, ou 3 avec 6 DR, et une Charge aide de 10 le premier Test de Corps à corps au lieu d’en rapporter. En fin de Round, le camp le plus nombreux, ou à effectif égal celui qui tient l’avantage tactique, gagne 1 Avantage, pris à l’autre camp s’il lui en reste. Un combattant avec Coude-à-coude compte pour deux. Ce gain remplace la décroissance et le Surnombre du Livre de base. Les Talents et Traits qui ont une variante dans Aux Armes utilisent cette variante, indiquée dans le Compendium. Par défaut, chaque combattant conserve sa propre réserve."
+  },
+  {
+    "id": "avantage-tactique-a-egalite",
+    "type": "reglesOptionnelles",
+    "label": "Avantage tactique à effectif égal",
+    "citation": "AA 84 l.43",
+    "maison": "Le livre dit « Si le nombre de combattants des deux camps est identique, désignez comme dominant le camp qui détient l'avantage tactique, par exemple qui se trouve en position surélevée ou qui encercle ses adversaires » (AA 84 l.43) sans dire comment le mesurer. Par défaut, chaque camp compte ses combattants plus hauts de plus d’1 m qu’un adversaire, et les adversaires qu’il attaque en Surnombre ; le total le plus haut domine, et à total égal personne.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "coeur": "4e",
+    "hint": "Avec l’Avantage de groupe, quand les camps ont autant de combattants en fin de Round, celui qui tient les hauteurs ou attaque en Surnombre domine et prend 1 Avantage. Désactivée, personne ne domine à effectif égal."
   },
   {
     "id": "combat-aa-armement",
     "type": "reglesOptionnelles",
     "label": "Profils d’armes et de munitions (Aux Armes)",
-    "citation": "AA 48 l.53-67",
+    "citation": "AA 48 l.51-65",
     "source": {
       "book": "aux-armes",
       "page": 89
@@ -415,7 +427,7 @@
     "id": "profils-du-rat-cornu",
     "type": "reglesOptionnelles",
     "label": "Profils du Rat Cornu",
-    "citation": "ZI 44 l.55-67 ; LRCC 21 l.247-288 ; LRCC 62 l.58-70 ; LRCC 93 l.27-34 ; LRC 008 l.23-136",
+    "citation": "ZI 44 l.53-65 ; LRCC 21 l.247-288 ; LRCC 62 l.58-70 ; LRCC 93 l.27-34 ; LRC 008 l.23-136",
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38
@@ -692,6 +704,26 @@
     "hint": "« Initiative » (défaut) : les combattants sont classés selon leur Initiative, sans dé, et gardent leur ordre d’un Round à l’autre. « DR d’un Test d’Initiative » : chacun fait un Test d’Initiative, le plus haut DR agit en premier. « 1d10 + I » ajoute un dé à l’Initiative. « 1d10 + BI + BAg » ajoute un dé au Bonus d’Initiative et au Bonus d’Agilité."
   },
   {
+    "id": "combat-egalite-initiative",
+    "type": "reglesOptionnelles",
+    "label": "Égalité d’Initiative",
+    "citation": "CRB 033 l.29",
+    "maison": "À égalité parfaite, le vainqueur du Test opposé choisit qui agit d’abord (CRB 033 l.29). « D’office » : il agit d’abord, sans qu’on le lui demande.",
+    "group": "Combat",
+    "kind": "mode",
+    "default": "livre",
+    "coeur": "5e",
+    "options": [
+      "livre",
+      "office"
+    ],
+    "libelles": {
+      "livre": "Comme le livre",
+      "office": "D’office"
+    },
+    "hint": "À égalité parfaite, deux combattants font un Test d’Initiative opposé. « Comme le livre » (défaut) : chacun lance ses dés, puis le vainqueur choisit d’agir avant ou après l’autre. « D’office » : les dés se lancent sans fenêtre et le vainqueur agit d’abord."
+  },
+  {
     "id": "combat-relancer-initiative",
     "type": "reglesOptionnelles",
     "label": "Relancer l’Initiative chaque Round",
@@ -713,7 +745,7 @@
     "citation": "LDB 16 l.97",
     "source": {
       "book": "livre-de-base",
-      "page": 168
+      "page": 169
     },
     "group": "Combat",
     "kind": "flag",
@@ -988,7 +1020,7 @@
     "type": "reglesOptionnelles",
     "label": "Conserver les apparences",
     "citation": "LDB 08 l.93-101",
-    "maison": "LDB 57 l.30 laisse le coût de la vie à l’appréciation du MJ ; LDB 57 l.36 en donne la moitié du Standing par jour. Arbitrage utilisateur du 29 novembre 2026 (#5225) : « L'argent qui part dans le néant n'a pas de sens je trouve. Quaud on joue notre personnage on fait des achats, on loue des chambres, on achete de la biere » ; « il faudrait donner les moyens de se maintenir, donc au moins donner l'option en fin de semaine de dépenser ce qui manque » ; « Ca doit rester une régle a activer ». Les achats, réparations, Composants, auberges, soins et passages comptent ; la semaine compte 8 jours, l’interlude est neutre sous la règle `argent-a-gaspiller` et « Tenir les comptes » tient chaque jour.",
+    "maison": "LDB 58 l.30 laisse le coût de la vie à l’appréciation du MJ ; LDB 58 l.36 en donne la moitié du Standing par jour. Arbitrage utilisateur du 29 novembre 2026 (#5225) : « L'argent qui part dans le néant n'a pas de sens je trouve. Quaud on joue notre personnage on fait des achats, on loue des chambres, on achete de la biere » ; « il faudrait donner les moyens de se maintenir, donc au moins donner l'option en fin de semaine de dépenser ce qui manque » ; « Ca doit rester une régle a activer ». Les achats, réparations, Composants, auberges, soins et passages comptent ; la semaine compte 8 jours, l’interlude est neutre sous la règle `argent-a-gaspiller` et « Tenir les comptes » tient chaque jour.",
     "group": "Social",
     "kind": "flag",
     "default": false,
@@ -1087,7 +1119,7 @@
     "type": "reglesOptionnelles",
     "label": "Mendier : amende des gardes locaux",
     "citation": "LDB 09 l.97",
-    "maison": "LDB 09 l.97 nomme « des ennuis avec les gardes locaux » sans chiffrer aucune sanction. Arbitrage utilisateur 2026-09-06 (verbatim de l’option retenue) : « gardes (les sous du jour confisqués + 1 État, ou une amende) ». Montant maison, défaut 12 sous — 1 pistole d’argent (LDB 57 l.13).",
+    "maison": "LDB 09 l.97 nomme « des ennuis avec les gardes locaux » sans chiffrer aucune sanction. Arbitrage utilisateur 2026-09-06 (verbatim de l’option retenue) : « gardes (les sous du jour confisqués + 1 État, ou une amende) ». Montant maison, défaut 12 sous — 1 pistole d’argent (LDB 58 l.13).",
     "group": "Social",
     "kind": "param",
     "default": 12,
@@ -1123,6 +1155,20 @@
     "kind": "flag",
     "default": false,
     "hint": "Ajoute l’Ogre (Archives de l’Empire II) comme race jouable : le Tableau des Races aléatoires devient celui des Archives (la table maison avec le Gnome) et l’Ogre apparaît dans la grille de sélection. Désactivé par défaut."
+  },
+  {
+    "id": "creation-skink-jouable",
+    "type": "reglesOptionnelles",
+    "label": "Skink jouable (Lustria)",
+    "citation": "Lustria 67 l.7",
+    "source": {
+      "book": "lustria",
+      "page": 160
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Ajoute le Skink et le Skink caméléon (Lustria) aux espèces de la création, à choisir : le Tableau des Races aléatoires ne les tire pas. Désactivé par défaut, le livre les réserve aux aventures en Lustrie que tous les joueurs acceptent."
   },
   {
     "id": "creation-peuples-du-bestiaire",
@@ -1188,7 +1234,7 @@
     "citation": "LDB 06 l.408",
     "source": {
       "book": "livre-de-base",
-      "page": 39
+      "page": 40
     },
     "group": "Création",
     "kind": "flag",
@@ -1607,7 +1653,7 @@
     "id": "remplacement-des-morts-pct",
     "type": "reglesOptionnelles",
     "label": "Relève des morts d’un lieu (%)",
-    "citation": "MSRC 40 l.269",
+    "citation": "MSRC 40 l.267",
     "maison": "Les livres comptent les hommes d’un lieu sans dire comment il remplace ses morts. Chaque semaine, chaque poste retrouve cette part de ses hommes au complet, un au moins, pris sur sa milice où elle est comptée.",
     "group": "Combat",
     "kind": "param",
@@ -1635,7 +1681,7 @@
     "id": "entrainement-pct",
     "type": "reglesOptionnelles",
     "label": "Recrues formées par semaine (%)",
-    "citation": "MSRC 40 l.271",
+    "citation": "MSRC 40 l.269",
     "maison": "Le livre distingue des troupes peu, moyennement et correctement entraînées, sans dire en combien de temps. Chaque semaine, une garnison ou un Guet dont le chef est là forme cette part de ses hommes, un au moins, parmi ses recrues. Une milice ne s’aguerrit qu’au combat.",
     "group": "Combat",
     "kind": "param",
@@ -1813,6 +1859,17 @@
     "hint": "Pour certains groupes, les jets de dés peuvent gêner le plaisir du jeu de rôle. Si vous souhaitez que vos parties de taverne soient résolues rapidement, effectuez un Test opposé de **Compétence Intermédiaire (+0)** en utilisant la Compétence indiquée dans la section « Jeu » du jeu en question. Si aucune Compétence n'est indiquée (comme pour *Al-zahr*), faites plutôt un Test opposé de **Pari Intermédiaire (+0)**. Celui qui obtient le nombre le plus élevé de DR remporte la partie."
   },
   {
+    "id": "effondrement-au-bras-de-fer",
+    "type": "reglesOptionnelles",
+    "label": "Effondrement au bras de fer",
+    "citation": "NADJ 57 l.7",
+    "maison": "NADJ 57 l.7 donne un État *Exténué* tous les Bonus d’Endurance tours et ne dit pas où la partie s’arrête pour qui les accumule. Qui en porte plus que son Bonus d’Endurance s’effondre et perd (Clément, 2026-10-18 ; MyEdO/game#2876).",
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Au bras de fer, un joueur qui porte plus d’États *Exténué* que son Bonus d’Endurance s’effondre et perd la partie ; si les deux s’effondrent au même tour, elle est nulle. Désactivée, la partie dure jusqu’aux 10 DR ou à l’abandon."
+  },
+  {
     "id": "interlude-actif",
     "type": "reglesOptionnelles",
     "label": "Entre deux aventures",
@@ -1882,7 +1939,7 @@
     "type": "reglesOptionnelles",
     "label": "Argent à gaspiller",
     "citation": "LDB 23 l.15-17 / CRB 044 l.25",
-    "maison": "LDB 21 l.108-110 rend optionnelle chaque règle du chapitre Entre deux aventures ; CRB 044 n’a pas de telle clause, l’option vaut pour les deux éditions par décision utilisateur. Arbitrage utilisateur du 18 décembre 2026 (MyEdO/game#7129, commentaires 7824318825 et 7824363775) : « Enfin bon je n'ai jamais aimé cette régle qui fait jeter tout son argent a la poubelle si on ne passe pas une semaine a mettre son argent a la banque » ; carte de décision « Option, désactivée par défaut » ; et sur le travail au tour : « est on reellement enttre 2 aventures ? ». Sans la règle, la clôture de l’interlude ne dépense rien d’autre que les intérêts d’Entreprise (ADE3 07 l.19) et chaque jour de son repos, la compagnie de chaque héros paie de ses bourses le coût d’un jour du Statut tenu de ce héros (LDB 57 l.36, valeur maison de MyEdO/game#5225 : « on loue des chambres, on achete de la biere »), qui le nourrit, ou passe à l’entretien ordinaire s’il ne peut le payer ; le travail au tour de campagne n’ouvre jamais d’entre-deux.",
+    "maison": "LDB 21 l.108-110 rend optionnelle chaque règle du chapitre Entre deux aventures ; CRB 044 n’a pas de telle clause, l’option vaut pour les deux éditions par décision utilisateur. Arbitrage utilisateur du 18 décembre 2026 (MyEdO/game#7129, commentaires 7824318825 et 7824363775) : « Enfin bon je n'ai jamais aimé cette régle qui fait jeter tout son argent a la poubelle si on ne passe pas une semaine a mettre son argent a la banque » ; carte de décision « Option, désactivée par défaut » ; et sur le travail au tour : « est on reellement enttre 2 aventures ? ». Sans la règle, la clôture de l’interlude ne dépense rien d’autre que les intérêts d’Entreprise (ADE3 07 l.19) et chaque jour de son repos, la compagnie de chaque héros paie de ses bourses le coût d’un jour du Statut tenu de ce héros (LDB 58 l.36, valeur maison de MyEdO/game#5225 : « on loue des chambres, on achete de la biere »), qui le nourrit, ou passe à l’entretien ordinaire s’il ne peut le payer ; le travail au tour de campagne n’ouvre jamais d’entre-deux.",
     "group": "Activités",
     "kind": "flag",
     "default": false,
@@ -2280,7 +2337,7 @@
     "citation": "EDOC 103 l.32-34",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 79
+      "page": 80
     },
     "group": "Magie",
     "kind": "flag",
@@ -3063,6 +3120,20 @@
     "hint": "Les jours où une compagnie se fie à ce qu’elle a compté, ou entendu dire, des hommes d’une place. Par défaut : 33, un mois impérial."
   },
   {
+    "id": "chef-aguerri-dr",
+    "type": "reglesOptionnelles",
+    "label": "DR en Commandement d’un chef là où il a déjà défendu",
+    "citation": "LDB 09 l.124",
+    "maison": "LDB 09 l.124 donne le Test de Commandement, sans dire ce que vaut à un chef un lieu qu’il a déjà défendu : +1 DR à ses Tests de Commandement, valeur maison (MyEdO/game#5215).",
+    "group": "Combat",
+    "kind": "param",
+    "default": 1,
+    "min": 0,
+    "max": 5,
+    "step": 1,
+    "hint": "Les DR qu’un chef ajoute à ses Tests de Commandement dans une bataille livrée là où il a déjà défendu. Par défaut : 1 ; 0, aucun."
+  },
+  {
     "id": "captivite-semaines",
     "type": "reglesOptionnelles",
     "label": "Durée d’une captivité (semaines)",
@@ -3216,7 +3287,7 @@
     "id": "voyage-attraper-froid",
     "type": "reglesOptionnelles",
     "label": "Attraper froid",
-    "citation": "EDOC 052 l.43",
+    "citation": "EDOC 052 l.41",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 33
@@ -3492,8 +3563,8 @@
     "id": "fenetre-suspension",
     "type": "reglesOptionnelles",
     "label": "Coût de la suspension à une croisée avant de sauter",
-    "citation": "EDO 09 l.153",
-    "maison": "EDO 09 l.153 ne nomme que l’avance prise par le fuyard. Se suspendre avant de sauter est assimilé à une descente facile de la hauteur épargnée (LDB 15 l.55 et l.57). Décision du 4 octobre 2026.",
+    "citation": "EDO 09 l.151",
+    "maison": "EDO 09 l.151 ne nomme que l’avance prise par le fuyard. Se suspendre avant de sauter est assimilé à une descente facile de la hauteur épargnée (LDB 15 l.55 et l.57). Décision du 4 octobre 2026.",
     "group": "Combat",
     "kind": "mode",
     "default": "descente-facile",
@@ -3523,8 +3594,8 @@
     "id": "chute-tombant-non-debout",
     "type": "reglesOptionnelles",
     "label": "Sauter avec un compagnon à terre",
-    "citation": "EDO 09 l.153",
-    "maison": "EDO 09 l.153 fait suivre le sauteur par « tout Personnage souhaitant le suivre » et LDB 15 l.82 laisse à chacun le choix de tenter son Test. Pour un compagnon vivant qui n’est pas debout, le saut est refusé par défaut. L’autre réglage laisse ce compagnon tomber de toute la hauteur, sans Test. Décision du 4 octobre 2026.",
+    "citation": "EDO 09 l.151",
+    "maison": "EDO 09 l.151 fait suivre le sauteur par « tout Personnage souhaitant le suivre » et LDB 15 l.82 laisse à chacun le choix de tenter son Test. Pour un compagnon vivant qui n’est pas debout, le saut est refusé par défaut. L’autre réglage laisse ce compagnon tomber de toute la hauteur, sans Test. Décision du 4 octobre 2026.",
     "group": "Tests",
     "kind": "mode",
     "default": "refus",
@@ -3790,7 +3861,7 @@
     "citation": "LDB 63 l.93-101",
     "source": {
       "book": "livre-de-base",
-      "page": 300
+      "page": 301
     },
     "group": "Possessions",
     "kind": "flag",
@@ -4224,7 +4295,7 @@
     "id": "betes-d-ulthuan-swc",
     "type": "reglesOptionnelles",
     "label": "Profils des bêtes d’Ulthuan (Cothique)",
-    "citation": "SWC 06 l.13-37 ; SWC 03 l.841-849",
+    "citation": "SWC 06 l.13-37 ; SWC 03 l.839-847",
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 81

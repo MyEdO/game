@@ -1,5 +1,6 @@
+import { porteurDeLaManoeuvre } from './schemas/catalogue/references';
 import { describe, it, expect } from 'vitest';
-import { maneuvers, siegeEngines, symptoms, traits, porteurDeLaManoeuvre } from './index';
+import { maneuvers, symptoms, traits } from './index';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 
@@ -20,7 +21,7 @@ import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 describe('manœuvre → Trait projetant : une entité, une prose (#1226)', () => {
   it('chaque manœuvre a un trait projetant RÉSOLUBLE, porteur d’une prose non vide (fail-fast, aucun repli)', () => {
     const orphelines = maneuvers
-      .filter((m) => !(porteurDeLaManoeuvre(m.id)?.desc ?? '').trim())
+      .filter((m) => !(porteurDeLaManoeuvre(m.id, catalogueDuProcessus())?.desc ?? '').trim())
       .map((m) => m.id);
     expect(
       orphelines,
@@ -34,7 +35,7 @@ describe('manœuvre → Trait projetant : une entité, une prose (#1226)', () =>
     for (const t of [...traits, ...symptoms]) {
       for (const r of t.grantsManeuvers ?? []) parManoeuvre.set(r.id, [...(parManoeuvre.get(r.id) ?? []), t.id]);
     }
-    for (const { id, manoeuvre } of siegeEngines()) if (manoeuvre) parManoeuvre.set(manoeuvre.id, [...(parManoeuvre.get(manoeuvre.id) ?? []), id]);
+    for (const { id, manoeuvre } of collectionDuCatalogue('siegeEngines', catalogueDuProcessus())) if (manoeuvre) parManoeuvre.set(manoeuvre.id, [...(parManoeuvre.get(manoeuvre.id) ?? []), id]);
     const doubles = [...parManoeuvre.entries()]
       .filter(([, ids]) => ids.length > 1)
       .map(([man, ids]) => `${man} ← ${ids.join(' + ')}`);
@@ -56,15 +57,15 @@ describe('manœuvre → Trait projetant : une entité, une prose (#1226)', () =>
   it('le folio de la manœuvre est celui du trait projetant (aucune dérive entre les deux ancrages)', () => {
     // L'ancrage d'une variante d'édition est celui du catalogue en vigueur, comme celui du trait.
     const derives = collectionDuCatalogue('maneuvers', catalogueDuProcessus()).filter((m) => {
-      const t = porteurDeLaManoeuvre(m.id);
+      const t = porteurDeLaManoeuvre(m.id, catalogueDuProcessus());
       return m.source?.book !== t?.source?.book || m.source?.page !== t?.source?.page;
-    }).map((m) => `${m.id} : manœuvre ${JSON.stringify(m.source)} vs trait ${JSON.stringify(porteurDeLaManoeuvre(m.id)?.source)}`);
+    }).map((m) => `${m.id} : manœuvre ${JSON.stringify(m.source)} vs trait ${JSON.stringify(porteurDeLaManoeuvre(m.id, catalogueDuProcessus())?.source)}`);
     expect(derives, `Folio divergent du trait projetant :\n${derives.join('\n')}`).toEqual([]);
   });
 
   it('le Souffle projette UNE manœuvre, que la règle de chaque Type du verbatim compose (LDB 85 l.322-329)', () => {
     const souffle = traits.find((t) => t.id === 'souffle')!;
-    const projetees = maneuvers.filter((m) => porteurDeLaManoeuvre(m.id)?.id === 'souffle').map((m) => m.id);
+    const projetees = maneuvers.filter((m) => porteurDeLaManoeuvre(m.id, catalogueDuProcessus())?.id === 'souffle').map((m) => m.id);
     expect(projetees).toEqual(['souffle']);
     for (const mot of ['Froid', 'Corrosif', 'Feu', 'Électricité', 'Poison', 'Fumée']) {
       expect(souffle.desc, `le verbatim du trait Souffle couvre le Type ${mot}`).toContain(mot);

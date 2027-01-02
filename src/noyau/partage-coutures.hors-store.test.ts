@@ -1,4 +1,5 @@
 // #2097
+import { campagneDuJeu } from './campagneLivree.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { species } from '../data';
@@ -13,19 +14,21 @@ import type { Combatant } from '../engine/types';
 import { testScenarios } from '../scenes/test-scenarios';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { poserLaCampagne } from './campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from './campagneLivree';
+import { paquetDuJeu } from './campagneLivree';
 import { applyEffects, EFFECT_HANDLERS } from './effets/effets';
 import { actorIn } from './monde/combatants';
 import { memoByRef } from './monde/sceneMemo';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { etatInitialDuJeu } from './etat';
 import { scenesDuRegistre } from './monde/registreDesScenes';
 import { atteignables, objetsDuCatalogue, partagesDeLEtat } from '../scenes/partage.testkit';
 import { gelerProfond } from '../lib/gelerProfond';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
+import { enTexte } from '../lib/enTexte';
 
 const CAT = catalogueDuBanc();
 
@@ -209,7 +212,7 @@ describe('coutures donnée → état (#2097)', () => {
             continue;
           }
           effets++;
-          fautes.push(...partagesDeLEtat(banc.getState(), sources).map((p) => `${lot.nom} / ${chemin} (${x.type}) : ${p}`));
+          fautes.push(...partagesDeLEtat(banc.getState(), sources).map((p) => `${lot.nom} / ${chemin} (${enTexte(x.type)}) : ${p}`));
         } else if (typeof x.op === 'string') {
           const c = enJeu(structuredClone(heros));
           try {
@@ -219,7 +222,7 @@ describe('coutures donnée → état (#2097)', () => {
             continue;
           }
           ops++;
-          fautes.push(...partagesDe(c, sources).map((p) => `${lot.nom} / ${chemin} (${x.op}) : ${p}`));
+          fautes.push(...partagesDe(c, sources).map((p) => `${lot.nom} / ${chemin} (${enTexte(x.op)}) : ${p}`));
         }
       }
     }

@@ -19,7 +19,7 @@ import {
 } from '../bancDeLExpedition.testkit';
 import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { garanti } from '../lib/garanti';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { auSiege } from '../hote/geste.testkit';
 import type { JeuOuvert, PartieAuGroupe } from '../hote/partie';
@@ -35,7 +35,8 @@ import { avecSesReprises, draineLeTour } from '../tourAuSiege.testkit';
 
 /** La belligérante, en guerre avec la guilde et la ligue. */
 const TIERCE = { ...FACTIONS_DES_CRANS[1], relations: [GUILDE, LIGUE].map((id) => ({ faction: { id }, attitude: 'guerre' })) };
-poserLeBancDeLExpedition({}, { gardes: false, changer: (documents) => ({ ...documents, 'factions.json': [...(documents['factions.json'] as readonly unknown[]), TIERCE] }) });
+poserLeBancDeLExpedition({}, { gardes: false, changer: (documents) => ({ ...documents, 'factions.json': [...(documents['factions.json'] as readonly unknown[]), TIERCE],
+  'trappings.json': (documents['trappings.json'] as readonly { id: string }[]).map((x) => (x.id === OBJETS.or ? { ...x, passive: [{ op: 'decalageDeMeteo', mod: 1 }] } : x)) }) });
 
 const APRES_BATAILLE = { ...REGLAGE, fouille: { vainqueur: 10 } } satisfies ReglageDuTour;
 /** Le jeu des conquérants sous le réglage `reglage`. */
@@ -120,6 +121,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
         const { numero } = etat(o).tourDeCampagne!;
         gagner(o, ids[vainqueur]);
         expect([or(o, ids[vainqueur]), or(o, ids[vainqueur === 'g' ? 'l' : 'g']), etat(o).sitesVisites], vainqueur).toEqual([1, 1, {}]);
+        expect([ids.g, ids.l].flatMap((id) => effectifDeLaCompagnie(etat(o), id)).flatMap((h) => h.items ?? []).filter((i) => i.trappingId === OBJETS.or).map((i) => i.equipped), 'la trouvaille qui sert à son porteur, en usage').toEqual([true, true]);
         expect([affaires(o), etat(o).tourDeCampagne!.numero, etat(o).site], 'clos, le site du groupe fermé').toEqual([[], numero + 1, null]);
       });
     }

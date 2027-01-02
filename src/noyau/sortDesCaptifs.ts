@@ -2,7 +2,8 @@
  * DÉCIDER DU SORT D'UN CAPTIF (MyEdO/game#7707) : ce qu'une compagnie fait d'un prisonnier qu'elle garde, sa rançon, son enrôlement, sa liberté ou la
  * justice, un échange contre un des siens, ou une fin de captivité de sa faction (`factions.captifs.voies`) ; et ce qu'elle fait pour les siens, payer leur rançon ou tenter l'évasion. LDB 09 l.124 ; DSLF 095 l.5-15
  */
-import type { CaptifARegler, Jeu } from './etat';
+import type { CaptifARegler } from './etatDesCompagnies';
+import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDActivite, IdDeCaptif, IdDeCompagnie } from './designations';
@@ -10,7 +11,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -24,11 +25,11 @@ import { presenceDuGuet, troupesDe } from '../engine/effectifs';
 import { avecLeDelit, sansMandat, type Casier } from '../engine/justice';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testValue } from '../engine/skills';
-import { cibleDe, cibleDuTest, estJete, jetsDesCentDes } from '../engine/tests';
+import { cibleDe, cibleDuTest, estJete} from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { captifDAilleurs, captifsEnJeu, laisserAuMonde, prixDuCaptif, toucherLaRancon, voiesDeCaptivite, type Captif } from './captifs';
-import { oppositionDeLEtape, resoudreOppositionDeCascade } from './cascade';
+import { oppositionDeLEtape, resoudreOppositionDeCascade } from './jetDeLEtape';
 import { cloturer, comptePorteursDeSuite, confierLaSuite, sequenceEnAttente } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import {
@@ -68,6 +69,8 @@ import { juger } from './viesDesChefs';
 import { noterLEntente, partiesDe } from './ententes';
 import { placeById } from './worldMap';
 import { entrepris } from './gardesDuTest';
+import { jetsDesCentDes } from '../engine/probabilitesDeTest';
+import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -243,7 +246,7 @@ export const enrolesPar = (s: EnJeu, { nombre }: Captif, heros: Combatant, dr = 
  *  siens, fait `fideles`. LDB 09 l.124 */
 function jugerLEnrolement(get: Get, set: SetFn, step: CascadeStep): void {
   const s = get();
-  const c = captifDe(s, String(step.meta?.captif));
+  const c = captifDe(s, garanti(step.meta?.captif, step.id, 'captif'));
   const [compagnie] = garanti(step.meta?.compagnies, step.id, 'compagnie qui enrôle');
   if (!c || !compagnieParId(s, compagnie)) return;
   const jet = garanti(step.result, step.id, 'jet de l’enrôlement');
@@ -322,6 +325,30 @@ function reglerLesCaptifs(get: Get, set: SetFn): void {
   if (affaire) reglerLeCaptif(get, set, c.id, affaire);
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'reglerLesCaptifs' }]);
 }
+
+/** Les actions que `creerActionsDesCaptifs` joue. */
+export interface ActionsDesCaptifs {
+  /** La compagnie `compagnie` décide du sort `sort` du captif de guerre `captif` qu'elle garde, ou que garde le lieu où elle se tient et qu'elle commande (noyau/sortDesCaptifs). Refus DIT
+   *  (`refusDeDecider`). LDB 09 l.124 ; MyEdO/game#7707 */
+  deciderDuCaptif: (compagnie: IdDeCompagnie, captif: IdDeCaptif, sort: SortDUnCaptif) => void;
+  /** Elle rend le captif `rendu` contre `recu`, un des siens que garde l'IA. Refus DIT (`refusDEchanger`). MyEdO/game#7707 */
+  echangerDesCaptifs: (compagnie: IdDeCompagnie, rendu: IdDeCaptif, recu: IdDeCaptif) => void;
+  /** Elle finit la captivité du captif `captif` par l'Activité `activite` de sa faction. Refus DIT (`refusDeFinir`). MyEdO/game#5215 */
+  deciderDeLaCaptivite: (compagnie: IdDeCompagnie, captif: IdDeCaptif, activite: IdDActivite) => void;
+  /** Elle paie la rançon, ou l'amende, du sien `captif`. Refus DIT (`refusDeRacheter`). DSLF 090 l.9 ; MyEdO/game#7707 */
+  racheterLeSien: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => void;
+  /** Le détenu `captif` de la compagnie `compagnie` tente l'évasion au tour de campagne. Refus DIT (`refusDeSEvader`). DSLF 095 ; MyEdO/game#7707 */
+  tenterLEvasion: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  deciderDuCaptif: { classe: 'invité', qui: 'compagnieArg0' },
+  echangerDesCaptifs: { classe: 'invité', qui: 'compagnieArg0' },
+  deciderDeLaCaptivite: { classe: 'invité', qui: 'compagnieArg0' },
+  racheterLeSien: { classe: 'invité', qui: 'compagnieArg0' },
+  tenterLEvasion: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDesCaptifs>;
 
 /** Les verbes des captifs. */
 export function creerActionsDesCaptifs(get: Get, set: SetFn) {

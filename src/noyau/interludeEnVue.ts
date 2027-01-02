@@ -7,21 +7,22 @@
  * banque et leur retrait. Lecteur PUR de données : coûts, bourses et montants en nombres et en `Money`, que l'hôte
  * compose (`Projection.interlude`).
  */
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { surFichesFigees } from '../engine/fichesFigees';
-import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Combatant } from '../engine/types';
-import { bankPayout, type GenreDeDepot } from '../engine/activities';
+import { bankPayout, type GenreDeDepot } from '../engine/apprentissage';
 import { activitesDeLaBete } from '../engine/traits/dispatch';
 import { bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engine/money';
 import { echoppesDInterlude } from './interlude/evenement';
 import { interludeCatalog } from './interlude/catalogue';
 import { type BankDeposit } from './interlude/etat';
-import { armyMight, refusDePrepaDeBataille } from './massBattleFlow';
+import { armyMight } from './chocDeBataille';
+import { refusDePrepaDeBataille } from './massBattleFlow';
 import { activiteDeLEdition, activiteDuVerbe, changeDeCarriere } from './verdictsDInterlude/accueil';
 import { devisDeCloture } from './verdictsDInterlude/cloture';
 import { devisDeDepot } from './verdictsDInterlude/banque';
@@ -32,7 +33,8 @@ import { refusDeCommande } from './verdictsDInterlude/commande';
 import { refusDeRetrait } from './verdictsDInterlude/apprentissage';
 import { articlesACommander } from './verdictsDInterlude/inventions';
 import { type EtatDInterlude } from './verdictsDInterlude/etat';
-import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
+import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre } from './choixDeFenetre';
+import { type CoutDeLaValeur } from './vocabulaireDesChoix';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { fenetreDuJeu } from './combatAuto';
 import { refusDeDecisionDeGroupe } from './netOwnership';
@@ -263,12 +265,6 @@ function participantEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, itl: InterludeO
     composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
     composition: compositionDuHeros(s, h, AXES_DE_COMPOSITION), pratiquer: pratiqueDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) || !regleActive('operations-bancaires', cat) ? null : depotDuHeros(s, h),
   }));
-}
-
-/** Le participant `id` de l'interlude ouvert ; `null` hors interlude, ou s'il n'y pratique pas. */
-export function participantDeLInterlude(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): HerosDInterlude | null {
-  const itl = s.interlude, participant = itl && participantsDe(s, itl).find(({ h }) => h.id === id);
-  return participant ? participantEnVue(s, itl, participant) : null;
 }
 
 /** La pratique de l'Activité que compose le participant `id` (`null` : il n'en compose aucune) et, tant qu'elle est fermée, les choix qui la précisent. LDB 23 l.5 */

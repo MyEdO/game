@@ -17547,7 +17547,7 @@
             "test": {
              "skill": {
               "id": "savoir",
-              "spec": "poisons"
+              "spec": "poison"
              },
              "difficulty": "facile",
              "stake": {
@@ -28962,8 +28962,8 @@
             "effet": {
              "type": "forceDoor",
              "label": "L’idole",
-             "doorBE": 5,
-             "doorB": 5,
+             "BE": 5,
+             "B": 5,
              "rounds": 1,
              "flag": "nds-statue-cede"
             }

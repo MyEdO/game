@@ -4,7 +4,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant, ShipPoste, FireArc } from '../../engine/types';
 import { piecesServies, type EquipageAbstrait } from '../../engine/volley';
 import { seLargue } from '../../engine/weaponGroup';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { inBattleId } from './combatants';
 
 /** Ordre de préférence des bords pour « le plus armé » : les BORDÉES (travers) massent les pièces (MDG 57 l.65),

@@ -1,6 +1,6 @@
 // Dérivation AUTOMATIQUE des adresses : chaque `desc` de `src/data/<dataset>.json` est-elle
 // retrouvable telle quelle dans le livre qu'elle cite, sous forme de suite contiguë de blocs ? Le
-// parsing et la résolution viennent ENTIÈREMENT de `src/data/schemas/source/decoupe.ts` (source unique), la
+// parsing et la résolution viennent ENTIÈREMENT de `src/data/schemas/source/decoupe/chapitre.ts` (source unique), la
 // lecture du Source d'un lecteur reçu (`LecteurDeLivres`, `lieux.mjs`), celui du disque par défaut ; ce fichier
 // n'est qu'un chercheur de correspondances + un rapport.
 //
@@ -22,10 +22,9 @@
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import {
-  MIN_FRAGMENT, aligner, cellRefFor, estDeContenu, estErreur, findCells, findRuns, joinNorm, unitesDeLAdresse,
-  unitesDuBloc, unitesDuTexte,
-} from '../../src/data/schemas/source/decoupe.ts'
+import { MIN_FRAGMENT } from '../../src/data/schemas/source/decoupe/bloc.ts'
+import { aligner, estDeContenu, joinNorm, unitesDuTexte } from '../../src/data/schemas/source/decoupe/unites.ts'
+import { cellRefFor, estErreur, findCells, findRuns, unitesDeLAdresse, unitesDuBloc } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 import { LECTEUR_DU_DISQUE, lieuxDe } from './lieux.mjs'
 import { sigleDe } from '../raw/_lib.mjs'
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs'
@@ -70,9 +69,9 @@ function montage(chapitre, unites) {
  * LA décision de `judge` : re-résout l'adresse en ses unités (`unitesDeLAdresse`), puis juge
  * l'ÉGALITÉ (`aligner`, `ajoute` vide) entre les unités de la desc et celles de l'adresse.
  * `undefined` si elle tient, la divergence sinon.
- * @param {import('../../src/data/schemas/source/decoupe.ts').ChapitreParse} chapitre
- * @param {import('../../src/data/schemas/source/decoupe.ts').DescRef} ref
- * @param {import('../../src/data/schemas/source/decoupe.ts').Unite[]} unites
+ * @param {import('../../src/data/schemas/source/decoupe/bloc.ts').ChapitreParse} chapitre
+ * @param {import('../../src/data/schemas/grammaire/valeurs/prose.ts').DescRef} ref
+ * @param {import('../../src/data/schemas/source/decoupe/unites.ts').Unite[]} unites
  * @returns {string|undefined}
  */
 export function verifier(chapitre, ref, unites) {

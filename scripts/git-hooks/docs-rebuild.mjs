@@ -1,26 +1,18 @@
 // #2329, #2603
 import '../node-requis.mjs'
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, lstatSync } from 'node:fs'
 import { join } from 'node:path'
 import { ciblesSurDisque, GENERATORS, generateursDeCode, SOURCES_LUES } from '../docs/build-all.mjs'
 import { preuveValide } from '../docs/lib/fraicheur-docs.mjs'
 import { CODE_DIFFERE, codeEnfant } from '../guards/lib/codesDeSortie.mjs'
 import { cheminsDeLEcrivain, preempterLesDerives } from '../docs/lib/ecrivain-derives.mjs'
 import { etapeProfilee } from '../etape-profilee.mjs'
-import {
-  ceQuEmporteLIndex,
-  ceQuiChange,
-  depotDe,
-  estAncetre,
-  fusionnesEnCours,
-  parentsDe,
-  racineDe,
-  refusDeGit,
-  shaDe,
-  shaPrecedentDeHead,
-  TIMEOUT_DU_HOOK_MS,
-} from '../guards/lib/gitPorte.mjs'
+import { ceQuEmporteLIndex, ceQuiChange } from '../guards/lib/git/changements.mjs'
+import { depotDe, fusionnesEnCours, racineDe } from '../guards/lib/gitPorte.mjs'
+import { estAncetre, parentsDe, shaDe, shaPrecedentDeHead } from '../guards/lib/git/histoire.mjs'
+import { refusDeGit } from '../guards/lib/git/verdict.mjs'
+import { TIMEOUT_DU_HOOK_MS } from '../guards/lib/git/ecriture.mjs'
 import { journaliserLeHook } from './journal.mjs'
 import { jouerLesMiroirs } from './miroirs-d-agents.mjs'
 import { attendreLaReconstruction, CODE_MORT_SANS_VERDICT, demanderLaReconstruction, ligneDeDemande } from './reconstruction.mjs'
@@ -132,6 +124,10 @@ function ecrireLesCibles({ cwd, hook, lot, installations, codeSelectionne, npm, 
         continue
       }
       const relance = prefixe ? 'npm --prefix server ci' : 'npm ci'
+      if (lstatSync(join(cwd, `${prefixe}node_modules`), { throwIfNoEntry: false })?.isSymbolicLink()) {
+        annoncer(`[${hook}] \`${relance}\` non lancé : ${prefixe}node_modules est un lien vers une installation partagée, qu'il viderait ; retirer le lien puis relancer \`${relance}\` dans ${cwd} ; générations arrêtées\n`)
+        return 1
+      }
       outillage ??= prendreOutillage(cwd, hook)
       if (outillage.etat !== 'pris') {
         annoncer(`[${hook}] fusion effectuée, \`${relance}\` non lancé : ${outillage.message} ; générations arrêtées\n`)

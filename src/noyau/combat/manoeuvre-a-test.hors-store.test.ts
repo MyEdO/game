@@ -8,23 +8,25 @@ import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { schema } from '../../data/schemas/defs/creatures/maneuvers';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { poserLEtat } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
 import { elanDe, poserLElan } from '../../engine/elan';
-import { cibleDuTest, probabiliteDeReussite } from '../../engine/tests';
+import { cibleDuTest } from '../../engine/tests';
+import { probabiliteDeReussite } from '../../engine/probabilitesDeTest';
 import type { Combatant } from '../../engine/types';
 import { projeter } from '../../hote/projection';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { imposerLesD100, lesDesA } from '../battleRng.testkit';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
 import { jouerLaManoeuvreSansTest, jouerLaManoeuvre } from './passive';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { humanizeRefus } from '../codex/refus';
 import { issuesDeLaManoeuvre } from '../monde/aiSpellValue';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { hoverTargeting } from '../targeting';
 import { PASSE } from '../laissezPasser.testkit';
 import { lancerLAttaque } from '../attaque.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -84,7 +86,7 @@ beforeEach(() => {
   for (const c of [H, E]) {
     c.traits = []; c.talents = []; c.skills = [];
     c.characteristics = { ...c.characteristics, 'capacite-de-combat': 50, agilite: 30, endurance: 30 };
-    c.wounds = blessuresDeBase(100, 100, c);
+    poserLesBlessures(c, blessuresDeBase(100, 100, c));
     poserLElan(c, 0);
   }
 });
@@ -184,7 +186,7 @@ describe('un Don ouvert par une blessure du Round', () => {
     expect(surSoi()).toEqual([]);
     expect(etats(H)).toEqual([]);
     const e = reluDans(g, E);
-    e.wounds = { ...e.wounds, current: 1 };
+    poserLesBlessures(e, { ...e.wounds, current: 1 });
     frapper();
     expect(etats(H)).toContain('aveugle');
   });

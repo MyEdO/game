@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { combattantDeTest, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { stacks } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
 import { engage } from '../../engine/engagement';
 import type { Combatant } from '../../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
@@ -15,9 +15,9 @@ import { draineEtapes } from '../cascade.testkit';
 import { MELEE, reluDans } from '../combatDeTest.testkit';
 import { ouvrirLaRecuperation } from './gestes/offerts';
 import { startGrapple } from './incantation';
-import { emptyScene } from '../monde/scene';
 import { PASSE } from '../laissezPasser.testkit';
 import { etapeTenue, prendreLaVoie } from '../rompreLeContact.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const ELAN = 'elan-de-fixture';
 const CAT = catalogueAvec({

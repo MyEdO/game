@@ -2,23 +2,22 @@
 /** La parité de l'Atelier des PNJ avec sa v1, onglets Profil, Caractéristiques, Talents et traits : le nom fixé de la
  *  page au combat, l'apparence tirée dans l'encadré, la grille des Caractéristiques et les Blessures calculées, les
  *  Augm. d'une Compétence hors statbloc, les talents de carrière pris d'une puce ou tous. MyEdO/game#5815 */
+import { levelsForCareer } from '../../../src/data/schemas/catalogue/porteurs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { entreeDe, levelsForCareer, libelleDuStatut, refKey } from '../../../src/noyau';
+import { entreeDe, libelleDuStatut, makeRNG, refKey } from '../../../src/noyau';
 import {
   accrocheDuProfil,
   auRangDuTalent,
-  auxTraitsPrecises,
-  avecLeTrait,
   especesDuProfil,
   libelleDe,
   personnageDuProfil,
-  sortsDuPersonnage,
   specialisationLibre,
   specialisationsDe,
-  traitsAProposer,
   type SceneEntity,
   catalogue,
 } from '../atelier';
+import { auxTraitsPrecises, avecLeTrait, traitsAProposer } from '../traits';
+import { sortsDuPersonnage } from '../magie';
 import { ouvrirLaRencontre } from '../combatDeRencontre';
 import {
   choisir,
@@ -285,7 +284,7 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
   });
 
   it('un tirage au hasard précise chaque Trait laissé au choix, autant de fois que le profil le dit, sans redite', () => {
-    const ent = auxTraitsPrecises(personnageDuProfil(profilADeuxChoix), 1);
+    const ent = auxTraitsPrecises(personnageDuProfil(profilADeuxChoix), makeRNG(1));
     const args = ent.combat!.optionals!.map((o) => ('arg' in o ? o.arg : undefined));
     expect([args.length, new Set(args).size, traitsAProposer(ent).aPreciser]).toEqual([2, 2, []]);
     expect(ficheDuNoyau(ent).traits.map((x) => x.libelle).filter((l) => l.includes('au choix'))).toEqual([]);

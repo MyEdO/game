@@ -8,13 +8,14 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { conditionSchema } from '../data/schemas/grammaire/mecanique/conditions';
-import { mecaniqueDe, OP_DEFS } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
+import { OP_DEFS } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';
 import { conditionLockCtx } from '../engine/actorView';
 import { createHero } from '../engine/character';
 import { dayIndex, fromDate, MINUTES_PER_DAY } from '../engine/clock';
 import { faitsDe } from '../engine/faits';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { charDRBonusOf } from '../engine/ops/passifs';
@@ -65,7 +66,7 @@ const jouer = (...ops: object[]) => applyEffects(banc.getState, banc.setState, [
 const glisser = (jauge: string, facteur: string) => ({ op: 'jauge', jauge: { id: jauge }, facteur: { id: facteur } });
 /** L'horloge posée à midi du jour `day` de mars, l'entretien à jour. */
 const aLaDate = (day: number): number => {
-  const debut = fromDate({ annee: 2512, mois: 2, jour: day, heure: 12, minute: 0 });
+  const debut = fromDate({ annee: 2512, mois: 'pflugzeit', jour: day, heure: 12, minute: 0 });
   banc.setState({ gameTime: debut, lastUpkeepDay: dayIndex(debut) });
   return debut;
 };

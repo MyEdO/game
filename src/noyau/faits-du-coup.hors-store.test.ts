@@ -9,10 +9,11 @@ import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { openAttackCascade } from './combat/attaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
@@ -21,8 +22,8 @@ import { reserveOuVerse } from '../engine/advantagePool';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { blessuresSurLeProfil, blessuresDeBase, distraitDeTest } from '../engine/combattantDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
+import { blessuresDeBase, distraitDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { FaitApplique } from '../engine/faits';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -31,6 +32,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { defensePosee, idDeLaDefense } from './defenseReactive.testkit';
 import { attaquePosee, lancerLAttaque } from './attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -43,24 +45,24 @@ const HACHE: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, f
 const SHIELD: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest)!), label: 'Bouclier', trappingId: 'bouclier', type: 'melee', qualities: [{ id: 'protectrice', value: 2 }] } as Weapon;
 
 const mk = (id: string, camp: Combatant['camp'], over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, label: id, camp, important: true, characteristics: { ...CHARS }, wounds: blessuresDeBase(30),
+  (combattantDeTest({
+    id, label: id, camp, important: true, characteristics: { ...CHARS }, wounds: blessuresDeBase(30),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [], size: 'moyenne',
     weapons: [], items: [], criticalWounds: 0, fate: 0, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant);
+  }));
 
 /** Hardi (héros, 1 Avantage, Hache) contre la Brute (ennemi, 2 Avantages, 2 PA de statbloc au Corps). */
 const hardi = (over: Partial<Combatant> = {}) => mk('h1', 'groupe', { weapons: [HACHE], advantage: elanFixe(1), pos: { x: 0, y: 0 }, ...over });
 const brute = (over: Partial<Combatant> = {}) => mk('e1', 'ennemis', { advantage: elanFixe(2), pos: { x: 1, y: 0 }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 }, ...over });
 
 /** Le coup tranché de Hardi : touche au Corps, 3 Blessures, Test opposé gagné sur une Parade ratée sans double. */
-const TOUCHE: AttackResult = {
-  hit: true, attackerRoll: 23, defenderRoll: 75, netSL: 2, location: 'corps', damage: 7, woundsLost: 3, critical: false,
+const TOUCHE: AttackResult = naitreLaTouche({
+  attackerRoll: 23, defenderRoll: 75, netSL: 2, location: 'corps', damage: 7, woundsLost: 3, critical: false,
   advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   attackerDetail: { target: 45, roll: 23, sl: 2, success: true } as never,
   defenderDetail: { target: 45, roll: 75, sl: -3, success: false } as never,
-};
+}, 'gardee');
 
 /** L'attaque de `attaquant` sur `cible` en attente de validation, son coup `res` tombé ; `autres` au combat. */
 function poserLAttaque(attaquant: Combatant, cible: Combatant, res: AttackResult, pools?: BattleState['advantagePools'], autres: Combatant[] = []): void {

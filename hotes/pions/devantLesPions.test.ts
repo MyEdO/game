@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
+import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
 import { describe, expect, it } from 'vitest';
-import type { CombattantProjete } from '../../src/hote/projection';
 import { poserCeQuiCache, retirerCeQuiCache } from './devantLesPions';
 import type { SolDuCombat } from './plateau';
 

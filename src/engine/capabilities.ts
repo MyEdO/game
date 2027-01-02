@@ -59,7 +59,7 @@ export function hasCapability(c: Combatant, cap: string, cat: Catalogue = catalo
     if (itemCapability(it, cap as CapaciteDObjet)) return true;
     if (resolveQualities(it, cat).some((r) => !!(r.caps as Record<string, unknown> | undefined)?.[cap])) return true;
   }
-  if (traitCapability(c.traits, cap as never, cat)) return true;
+  if (traitCapability(c, cap as never, cat)) return true;
   if (hasActiveCapability(c, cap as never, cat)) return true;
   return false;
 }

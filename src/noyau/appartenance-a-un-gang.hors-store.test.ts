@@ -14,7 +14,8 @@ import { devisDeCloture } from './verdictsDInterlude/cloture';
 import { interludeEnVue } from './interludeEnVue';
 import { reglageDuChoixDeFenetre, refusDuChoix } from './choixDeFenetre';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { devisDeVente, type MerchantState } from './merchantFlow';
+import { devisDeVente } from './merchantFlow';
+import { type MerchantState } from './etalDuMarchand';
 import { placeServiceMerchantId, type PlaceService } from './worldMap';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -70,8 +71,8 @@ const CATALOGUE = catalogueAvec({
 const SORTE = idDeFixtureSousCatalogue('serviceDeLieu', BANDE, undefined, CATALOGUE);
 
 /** Le premier jour du mois `mois` (0-based) de l'année 2512. */
-const jour = (mois: number, day = 1): number => fromDate({ annee: 2512, mois, jour: day, heure: 8, minute: 0 }, CATALOGUE);
-const MARS = jour(2);
+const jour = (mois: string, day = 1): number => fromDate({ annee: 2512, mois, jour: day, heure: 8, minute: 0 }, CATALOGUE);
+const MARS = jour('pflugzeit');
 const ICI_MARS = rangDuMois(MARS, CATALOGUE);
 
 interface Pose { membres?: PlaceService['membres']; recels?: PlaceService['recels']; niveau?: number; tenant?: object }
@@ -233,7 +234,7 @@ describe('le receleur', () => {
     banc.actions.fenetreChoisir('marchand', 'vendre', true);
     const { recels } = banc.getState().worldMap!.places[0].services![0];
     expect([recels, toBrass(bourseOf(banc.getState().party[0]))]).toEqual([[{ id: HEROS, mois: ICI_MARS, brass: 600 }], 30300]);
-    const [ensuite, apres] = [MARS, jour(3)].map((now) => parts(vendre({ now, bande: { niveau: 1, membres: [{ id: HEROS, quota: rangDuMois(now, CATALOGUE) }], recels } })));
+    const [ensuite, apres] = [MARS, jour('sigmarzeit')].map((now) => parts(vendre({ now, bande: { niveau: 1, membres: [{ id: HEROS, quota: rangDuMois(now, CATALOGUE) }], recels } })));
     expect([ensuite, apres]).toEqual([[25], [50]]);
   });
 

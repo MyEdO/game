@@ -18,14 +18,17 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
-import { faitsDuMouvement, payFromGroup, refusDuMontant } from './bourseFlow';
+import { payFromGroup, refusDuMontant } from './bourseFlow';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
+import { CHANCE_DE_BRECHE, CHANCE_D_ECHOUAGE } from './genresDuFleuve';
 import { patchDay } from './jourDuFleuve';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { aAugmente, riverNavSkill } from './propulsionDeRiviere';
 import { jouerLaRangee } from './rangeesDeTable';
-import { choiceStep, displayStep, monoStep, stepDetail, worldStep } from './rollSeam';
+import { displayStep, worldStep } from './etapesSansTest';
+import { stepDetail } from './libellesDeJet';
+import { choiceStep, monoStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { GenreDEtape, PartDeTable } from './tablesPosees';
 import { damageVesselHull } from './voyageEnMer/coque';
@@ -33,8 +36,6 @@ import { damageVesselHull } from './voyageEnMer/coque';
 /** Un péril du fleuve que l'on heurte faute de le repérer. */
 export type Ecueil = RiverPerilDef & Required<Pick<RiverPerilDef, 'onHit'>>;
 
-export const CHANCE_DE_BRECHE = 'fleuve-chance-breche';
-export const CHANCE_D_ECHOUAGE = 'fleuve-chance-echouage';
 const CHANCE_D_IMPOSTEUR = 'fleuve-chance-imposteur';
 
 /** Le Test qui repère un écueil à temps. MSRC 31 l.19 */
@@ -70,7 +71,7 @@ export function heurterLePeril(
   ];
 }
 
-/** Le d100 du monde qui dit si le péril `peril`, heurté, échoue le bateau. MSRC 31 l.23 ; SYL 09 l.138 */
+/** Le d100 du monde qui dit si le péril `peril`, heurté, échoue le bateau. MSRC 31 l.23 ; SYL 09 l.136 */
 export const chanceDEchouage = (idPrefix: string, peril: RiverPerilDef, cible: number): BuiltCascadeStep =>
   desDuMonde(`${idPrefix}-${CHANCE_D_ECHOUAGE}`, CHANCE_D_ECHOUAGE, stepDetail(dataLabel(peril.label), t('step.echouage')), cible);
 
@@ -79,7 +80,6 @@ export const desDuMonde = (id: string, kind: GenreDEtape, label: PlayerText, cib
   id, kind, worldOwner: true, icon: 'nautique/bois-flottant', label, cible: Math.max(0, Math.min(100, cible)),
   verdict: { reussite: t('seuil.survient'), echec: t('seuil.evite') }, ...(meta ? { meta } : {}),
 });
-
 
 /** Le bateau heurte l'écueil `peril` sous l'étape `id`. MSRC 31 l.21-27 */
 function heurterLEcueil(get: Get, set: Set, peril: Ecueil, id: string, avant: EntreeDuJournal[] = []): Suite {
@@ -184,8 +184,8 @@ export const APPLIERS_DES_ECUEILS = {
   [CHANCE_D_IMPOSTEUR]: (get, set, step) => {
     const peril = ecueilDe(get, step.meta?.perilId);
     if (!step.result?.success) {
-      const paye = payFromGroup(get, set, fromBrass(prixDuNautonier(get)), { motif: 'service' });
-      return { applique: [...(paye ? faitsDuMouvement(get(), paye, -1, { libelle: t('step.nautonier') }) : []), entreeDeSansObjet(t('step.nautonier'), { motif: 'passageConnu', peril: peril.label })] };
+      const paye = payFromGroup(get, set, fromBrass(prixDuNautonier(get)), { motif: 'service', source: { libelle: t('step.nautonier') } });
+      return { applique: [...(paye?.faits ?? []), entreeDeSansObjet(t('step.nautonier'), { motif: 'passageConnu', peril: peril.label })] };
     }
     return { applique: suivreLImposteur(get, set, peril) };
   },

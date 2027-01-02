@@ -19,9 +19,11 @@ import { attackWeaponOf } from './combat/arme';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLInventaire } from '../engine/items/pose';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,7 +44,7 @@ function shooter(rangedId: string) {
   const ranged = take(rangedId);
   const epee = take('arme-simple');
   const ammo = take(rangedId === 'arbalete' ? 'carreau' : 'balle-et-poudre', { equipped: false });
-  h.items = [ranged, epee, ammo];
+  poserLInventaire(h, [ranged, epee, ammo]);
   h.loadouts = [{ id: 'lo-tir', main: ranged.uid }, { id: 'lo-melee', main: epee.uid }];
   h.activeLoadoutId = 'lo-tir';
   h.pos = { x: 3, y: 3 };
@@ -142,7 +144,7 @@ describe('set réellement DÉSARMÉ : les Mains nues reviennent', () => {
 
 describe('invariant « jamais sans arme » + statbloc', () => {
   it('sans objet NI loadout : `recomputeLoadout` rend Mains nues (aucun combattant sans arme)', () => {
-    const c = { id: 'x', label: 'X', camp: 'groupe', items: [], characteristics: { force: 30, endurance: 30 } } as unknown as Combatant;
+    const c = combattantDeTest({ id: 'x', label: 'X', camp: 'groupe', items: [], characteristics: { force: 30, endurance: 30 } });
     recomputeLoadout(c);
     expect(c.weapons.map((w) => w.label)).toEqual(['Mains nues']);
   });
@@ -161,7 +163,7 @@ describe('IA : tir pur Engagé (LDB 14 l.41)', () => {
     h.pos = { x: 3, y: 3 };
     // Un profil sans Trait Arme : celui d'un humain resterait à côté de l'arbalète (LDB 85, #3684).
     const e = spawnEnemy({ statblock: { type: 'statblock', label: 'Arbalétrier', char: { 'capacite-de-tir': 40, B: 12 } } }, 'e-tir', { x: 4, y: 3 }, sourceDeLaGraine);
-    e.items = [take('arbalete'), take('carreau', { equipped: false })];
+    poserLInventaire(e, [take('arbalete'), take('carreau', { equipped: false })]);
     e.loadouts = [{ id: 'lo-tir', main: 'arbalete' }];
     e.activeLoadoutId = 'lo-tir';
     recomputeLoadout(e);

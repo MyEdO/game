@@ -7,12 +7,12 @@ import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { contenu } from '../../src/scenes/fixtures/contenuDuCommun';
 import { emptyNarratif } from '../../src/noyau/monde/campaignNarratif';
 import { flowFromEffects } from '../../src/noyau/monde/flow';
-import { emptyScene } from '../../src/noyau/monde/scene';
 import { groupeDeScenario } from '../../src/scenes/test-scenarios/_heros';
 import type { TestScenario } from '../../src/scenes/test-scenarios/_shared';
 import { t as traduire } from '../../src/i18n';
 import { fermerLaTable, table, verbe } from './hote.testkit';
 import { lireLeFichier, rejouer } from './partieTexte';
+import { emptyScene } from '../../src/noyau/monde/sceneNeuve';
 
 const HEROS = 'soldat-de-test';
 const SALON: TestScenario = {

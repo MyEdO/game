@@ -3,28 +3,39 @@
  * lancé, choisi ou relu, et le plafond de DR d'un Test réussi.
  * LDB 10 l.19 ; LDB 40 l.57 ; CRB 024 l.58-63 ; CRB 065 l.44 ; CRB 076 l.91
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { etapeDuSoinDe, lancerLeSoin, soinTenu } from './soin.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { resolveMelee } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe, desDe } from '../engine/dice.testkit';
 import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
-import { castingBaseValue, castingValue, castLandProbability, focalisationValue, incantationArcane, resolveCasting } from '../engine/magic';
+import { castingBaseValue, castingValue, focalisationValue, incantationArcane } from '../engine/canauxDeMagie';
+import { castLandProbability, resolveCasting } from '../engine/testDeMagie';
 import { testValue } from '../engine/skills';
-import { findMutationById, spells } from '../data';
+import { spells } from '../data';
 import { drFixe } from '../engine/tests.testkit';
 import { cibleBrute, cibleDe, cibleDuTest, evaluateTest, forcedTR, evaluerLeDeChoisi, estJete, jeterLeDe, type JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { JEU_DE_TEST, JEU_DE_TEST_5E, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { avecLaSeconde, avecLaSecondeInversee, drDuJetDeCascade, issueEntiere, jetDeLEtape, jeterLEtape, rollBatchParticipant, secondReadOf } from './cascade';
+import {
+  avecLaSeconde,
+  avecLaSecondeInversee,
+  drDuJetDeCascade,
+  issueEntiere,
+  jetDeLEtape,
+  jeterLEtape,
+  rollBatchParticipant,
+  secondReadOf,
+} from './jetDeLEtape';
 import { resolveFlowTest } from './combat/triggeredTest';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
 import { resolveInlineFlowTest } from './testSansFenetre';
@@ -65,7 +76,7 @@ const CATALOGUES: Record<Coeur, Catalogue> = {
   '4e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_HORS_COMBAT, TALENT_SANS_MALUS] }, JEU_DE_TEST.composition),
   '5e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_A_L_AVANTAGE, TALENT_HORS_COMBAT, TALENT_SANS_MALUS] }, JEU_DE_TEST_5E.composition),
 };
-const PRIERE = { id: 'temoin', label: 'Témoin', ecole: 'Béni', famille: 'beni', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 } } as never;
+const PRIERE = { id: 'temoin', label: 'Témoin', famille: 'beni', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 } } as never;
 const COMPETENCES = ['escalade', 'commandement', 'priere', 'corps-a-corps', 'guerison'] as const;
 
 /** Un porteur à 43 partout dont un effet porte `bonus` DR à chaque Compétence des Tests joués ici. */
@@ -217,7 +228,7 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
   });
 
   it('le DR borné à un Domaine juge le seul sort de ce Domaine, une fois (CRB 046 l.17)', () => {
-    const sort = (domaine: string) => ({ id: 'arcane', label: 'Arcane', ecole: 'Magie des Arcanes', famille: 'arcane', domain: { id: domaine }, cn: 0 }) as never;
+    const sort = (domaine: string) => ({ id: 'arcane', label: 'Arcane', famille: 'arcane', domain: { id: domaine }, cn: 0 }) as never;
     const mage = (bonus: number) => porteur(0, {
       skills: [{ id: 'langue', spec: 'magick', advances: 1, characteristic: 'intelligence' }],
       activeEffects: [{ label: 'Augures', bonus: 0, duration: { scale: 'rounds', left: 9 }, drBonus: [{ skill: { id: 'langue', spec: 'magick' }, domaine: 'cieux', bonus }] }],
@@ -360,11 +371,11 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le lancement lit les modifica
   });
 
   it('la mutation « Langue pendante » pèse sur l’incantation, et l’aperçu nomme sa ligne', () => {
-    const pendante = structuredClone(findMutationById('langue-pendante')!);
+    const pendante = structuredClone(entreeDe('mutations', 'langue-pendante', catalogueDuProcessus())!);
     const c = mage({ mutations: [{ ...pendante, roll: 1 }] as never });
     const nu = valeurs(mage());
     expect(valeurs(c)).toEqual({ ...nu, langue: nu.langue.map((v) => v - 10) });
-    const lu = previewCast(banqueAvec([c], coeur).getState(), { missile: false }, c, c, spells.find((s) => s.famille === 'arcane')!, { success: false }, cat);
+    const lu = previewCast(banqueAvec([c], coeur).getState(), { missile: false }, c, c, spells.find((s) => s.famille === 'arcane')!, { success: false, roll: 100 }, cat);
     expect(lu.mods).toEqual([expect.objectContaining({ label: pendante.label, value: -10 })]);
     expect(lu.base + lu.mods.reduce((n, l) => n + l.value, 0)).toBe(lu.target);
   });
@@ -396,6 +407,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le `skillMod` que porte chaqu
   ] as const)('%s/%s', (jeu, id, attendu) => {
     expect(ecarts(entreeDe(jeu, id, cat)!)).toEqual({ ...attendu, 'survie-en-exterieur': 0 });
   });
+
 });
 
 describe('la Désorientation : −1 DR à tout Test d’Agilité, de Dextérité ou d’Intelligence (Lustria 79 l.140)', () => {
@@ -525,7 +537,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le dé jeté lit les DR que s
     }],
     'porte enfoncée': ['capacite-de-combat', (portee, leve) => {
       const { banc, H } = combat('H', portee);
-      banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 0, doorB: 90, heroIds: [H.id] });
+      banc.getState().enfoncerLaPorte({ label: 'Porte', BE: 0, B: 90, heroIds: [H.id] });
       return lancer(banc, H.id, leve);
     }],
     ...Object.fromEntries((regleDElanJoue('desengagementParAcrobaties', cat) ? ['esquive', 'acrobaties'] as const : ['esquive'] as const).map((voie): [string, [NonNullable<Portee['characteristic']>, Joue]] => [`désengagement par ${voie}`, ['agilite', (portee, leve) => {

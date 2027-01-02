@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
-import { entrainementOptions, learnableTalents, learnOptionOf } from '../engine/activities';
+import { entrainementOptions, learnableTalents, learnOptionOf } from '../engine/apprentissage';
 import { coutDeLAugmentation } from '../engine/advancement';
 import { designateSlot, interditALEspece, parseRefKey, refKey, skillSlots, talentSlotsUpTo } from '../engine/careerSlots';
 import { createHero } from '../engine/character';
@@ -16,11 +16,11 @@ import { choixProposes, naitreEnPersonnage } from '../engine/naissanceDuFamilier
 import type { Possession } from '../engine/possession';
 import type { Combatant, TalentInstance } from '../engine/types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { finalizeBattle } from './combat/finDeCombat';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { finalizeBattle } from './combat/victoire';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { refusDAcquerirLeTalent } from './depenseDePx';
 import { buildAdvancementView, offresDeSort } from './monde/advancement';
 import { inBattleId, porteurParId } from './monde/combatants';
@@ -158,9 +158,9 @@ describe('le refus en carrière dit que l’espèce ne l’apprend jamais', () =
   });
 });
 
-it('ni l’espèce d’un héros ni celle d’un familier animal ne s’interdit rien, ni ne borne ses sorts', () => {
-  const creees = collectionDuCatalogue('species', CAT).filter((e) => e.interdits).map((e) => e.id);
-  expect(creees.sort()).toEqual(['familiers-de-combat', 'familiers-de-pouvoir', 'familiers-de-sorts']);
+it('seules les espèces à qui leur livre ferme quelque chose s’interdisent, jamais un familier animal, et seul un familier créé borne ses sorts (ADE II 16 ; Lustria 67 l.113)', () => {
+  const fermees = collectionDuCatalogue('species', CAT).filter((e) => e.interdits).map((e) => e.id);
+  expect(fermees.sort()).toEqual(['cameleons-joueurs', 'familiers-de-combat', 'familiers-de-pouvoir', 'familiers-de-sorts', 'ogres', 'skinks-joueurs']);
   expect(collectionDuCatalogue('species', CAT).filter((e) => e.sortsDuMaitre !== undefined).map((e) => [e.id, e.sortsDuMaitre])).toEqual([['familiers-de-sorts', 4], ['familiers-de-pouvoir', 0]]);
   expect(interditALEspece({ species: 'humains-reiklander' }, 'talent', parseRefKey('magie-mineure'), CAT)).toBe(false);
 });

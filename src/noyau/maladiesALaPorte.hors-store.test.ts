@@ -1,12 +1,13 @@
 /**
  * Les dés d'une maladie à la porte : leur fenêtre, leur siège et la suite qui les attend. LDB 20 l.10-14, l.194 ;
- * EDOC 052 l.45 ; EDOC 055 l.13 ; #6539
+ * EDOC 052 l.43 ; EDOC 055 l.13 ; #6539
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { endOfRound, poserLEtat, projeterLesEtats } from '../engine/conditions';
-import { contractDisease, declareDisease, poserLeTemps, sujetDeContraction } from '../engine/disease';
+import { endOfRound, projeterLesEtats } from '../engine/conditions';
+import { contractDisease, declareDisease, sujetDeContraction } from '../engine/disease';
+import { poserLeTemps } from '../engine/cycleDesMaladies';
 import { enJours } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
@@ -14,14 +15,16 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
-import { runCascadeImmediate } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
 import { bandeDeContraction, crochetDeMaladie, porteurDeContraction } from './maladiesALaPorte';
-import { buildBand, openSequence } from './rollSeam';
+import { buildBand } from './bandes';
+import { openSequence } from './rollSeam';
 import { deferredUpkeepSteps } from './restFlow';
 import { testDEntretien } from './entretien/tests';
 import { fixtureText } from '../i18n/fixtureText';
 import { lesDesA } from './battleRng.testkit';
 import { membreParId } from './compagnies';
+import { poserLEtat } from '../engine/poseDesEtats';
 
 const vide = catalogueDeTest({});
 const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-a-des-de-test', undefined, vide);

@@ -1,24 +1,17 @@
 import { elanFixe } from './elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import {
-  resolveMeleePassive,
-  rederivePassiveAttack,
-  weaponInflictsFlames,
-  causeDuCoupCritique,
-  resolveRanged,
-  finishRanged,
-  resolveStrayRangedHit,
-  woundsAtCritLocation,
-} from './combat';
+import { weaponInflictsFlames, causeDuCoupCritique, woundsAtCritLocation } from './combat';
+import { resolveRanged, finishRanged, resolveStrayRangedHit } from './toucheResolue';
 import { critiquesDuCoup, relanceLaLocalisation } from './critical';
 import { setRule, resetRule } from './policy';
 import { evaluateTest, cibleDuTest, cibleDuJetDeCombat } from './tests';
 import type { Combatant, Weapon } from './types';
 import type { TriggeredEffect } from './flowCore';
 import { deFixe, desDe } from './dice.testkit';
-import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { tirDOrigine } from './tests.testkit';
+import { resolveMeleePassive, rederivePassiveAttack } from './attaqueSansOpposition';
 
 /**
  * « Retenir vos coups » — LDB 18 l.30 en 'ldb' ; Aux Armes (`Source/WH - V4 - Aux Armes/07 - MISES A JOUR DE L'ETAT HEMORRAGIQUE.md` l.59-61) :
@@ -31,9 +24,9 @@ import { tirDOrigine } from './tests.testkit';
  */
 
 const mk = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id: 'x',
-    name: 'X',
+    label: 'X',
     camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 50, 'capacite-de-tir': 50, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12),
@@ -45,7 +38,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant =>
     talents: [],
     movement: 4,
     ...over,
-  })) as unknown as Combatant;
+  });
 
 const empaleuseSword: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'empaleuse' }] };
 const percutanteSword: Weapon = { label: 'Masse', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'percutante' }] };
