@@ -676,9 +676,6 @@ export const modDeMouvementExecuteSchema = nommerChamps(
   { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parDR: { label: 'par DR' }, max: { label: 'Mouvement au plus' }, sansCumul: { label: 'remplace celui de la même source' } },
 );
 
-/** Les maux que tait l'op `taireLesMaux`, par la catégorie dont leurs effets se réclament. ADE3 86 l.15 */
-export const mauxTusSchema = enumNomme({ symptoms: 'les maladies', traumas: 'les séquelles des Blessures critiques', mutations: 'les Mutations' });
-
 /** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. AA 40 l.23 ; ADE II 13 l.73 ; VDM 27 l.278 ; VDM 33 l.120 ; VDM 57 l.228 ; LDB 47 l.53 ; RM 48 l.51 ; LDB 43 l.289, l.299 ; HEPG 47 l.125 */
 export const champsRevelesSchema = enumNomme({
   corruption: 'la Corruption', motivation: 'la Motivation', destinee: 'la Destinée', intention: 'l’intention', cause: 'la cause de la mort', date: 'la date de la mort', espece: 'l’espèce',

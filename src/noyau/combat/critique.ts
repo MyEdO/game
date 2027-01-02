@@ -190,7 +190,7 @@ export function crediterLAuteur(get: Get, set: SetFn, bascule: 'horsDeCombat' | 
   const auteur = auteurId ? porteurParId(get(), auteurId) : undefined;
   if (!auteur || isOutOfAction(auteur, get().catalogue) || !effectivelyHostile(auteur, c)) return;
   auteur.misHorsDeCombat = [...(auteur.misHorsDeCombat ?? []), c.id];
-  const victoire = bascule === 'horsDeCombat' ? campGain(get, auteur, gainDeLaVictoire(c), 'victoire') : null;
+  const victoire = bascule === 'horsDeCombat' ? campGain(get, auteur, gainDeLaVictoire(c), 'victoire', c) : null;
   const deLAuteur: EntreeDuJournal[] = victoire ? [entreeDeFait(auteur, victoire)] : [];
   emitCombatEvent('onKill', { get, set, battle: get().battle, self: auteur, sink: (entree) => deLAuteur.push(entree), triggerCtx: { victim: c, ...(c.dernierCoup?.par === auteur.id ? { attackType: c.dernierCoup.attaque } : {}) } });
   parActeur.unshift({ actorId: auteur.id, lines: deLAuteur });
@@ -916,7 +916,7 @@ function confierLAvantage(get: Get, set: SetFn, avantLeCoup: Combatant, faits: r
 export function gagnerParLesDeuxArmes(get: Get, set: SetFn, attacker: Combatant, weapon: Weapon, res: AttackResult, avantLeCoup: Combatant): void {
   if (res.advantageTo !== 'attaquant') return;
   const gagnait = !!attacker.gainedAdvThisRound;
-  const fait = campGain(get, attacker, 1, weapon.type === 'melee' ? 'opposeDeMeleeGagne' : 'toucheSansOpposition');
+  const fait = campGain(get, attacker, 1, weapon.type === 'melee' ? 'opposeDeMeleeGagne' : 'toucheSansOpposition', avantLeCoup);
   const gagne = !!attacker.gainedAdvThisRound;
   attacker.gainedAdvThisRound = gagnait;
   confierLAvantage(get, set, avantLeCoup, fait ? [fait] : [], res.hit, gagne ? attacker : null);

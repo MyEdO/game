@@ -93,8 +93,8 @@ import { refusDeConsommer } from './verdictDeConsommation';
 import {
   adversairesADesarmer,
   battementFoes,
-  distraireFoes,
-  meilleurTestDuDistraire,
+  adversairesDeLaRuse,
+  meilleurTestDeLaRuse,
   alliesDuRang,
   availableAttacks,
   attaqueImmediate,
@@ -506,10 +506,12 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  a un adversaire à traiter, sinon refusée AVEC sa raison. */
   'battement-cible-eligible': (ctx) =>
     battementFoes(ctx.active, ctx.battle, catalogueDu(ctx)).some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noBattementTarget' }),
-  /** Distraire (`LDB 10 l.362` · `AA 86 l.46-51` · CRB 021 l.199) : même prédicat que le verbe (`distraireFoes`) —
-   *  offerte si et seulement si `tenterDeDistraire` a un adversaire à traiter. */
-  'distraire-cible-eligible': (ctx) =>
-    distraireFoes(ctx.scene, ctx.active, ctx.battle, catalogueDu(ctx)).some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noDistraireTarget' }),
+  /** Une ruse de Talent (`LDB 10 l.95, l.362, l.451` · `AA 86 l.46-51` · CRB 021 l.199) : même prédicat que le verbe
+   *  (`adversairesDeLaRuse`) — offerte si et seulement si `tenterUneRuse` a un adversaire à traiter. */
+  'ruse-cible-eligible': (ctx) => {
+    const { id } = garanti(ctx.def, 'ruse-cible-eligible', 'entrée d’action');
+    return adversairesDeLaRuse(ctx.scene, ctx.active, id, ctx.battle, catalogueDu(ctx)).some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'aucunATromper' });
+  },
   /** Focalisation (`LDB 46`) : le Sort visé vient des ARGS de l'alvéole ; verdict de `refusDeFocalisation` ; un
    *  Rituel ne se joue pas en combat (`4e/magie#rituels-liste-vdm`, `raw.manifest.json`). */
   'sort-focalisable': (ctx) => {
@@ -662,7 +664,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noEmpriseTarget' }),
   engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no({ motif: 'notEngaged' })),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
-  'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDistraire' })),
+  'ruse-connue': (ctx) => (meilleurTestDeLaRuse(ctx.active, garanti(ctx.def, 'ruse-connue', 'entrée d’action').id, catalogueDu(ctx)) ? ok : no({ motif: 'ruseInconnue' })),
   'frenesie-possible': (ctx) => (isFrenzyCapable(ctx.active, catalogueDu(ctx)) && !isFrenzied(ctx.active) ? ok : no({ motif: 'noFrenzy' })),
   'equipe-a-aider': ({ active, battle, scene }) => (canAidTeam(scene, active, battle.combatants) ? ok : no({ motif: 'noTeamToAid' })),
   /** À descendre : en selle, ou à bord d'un véhicule sans ponts (`corpsQuiPorte`), hors d'une station `posee`. */
@@ -755,7 +757,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
-  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'avantage-de-groupe', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'renversement-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
+  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'avantage-de-groupe', 'engage', 'battement-connu', 'ruse-connue', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'renversement-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
   'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'ordre-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'coque-qui-plonge', 'coque-en-plongee', 'altitude-a-prendre', 'altitude-a-perdre', 'bord-en-flammes', 'piece-a-desamorcer', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter', 'vol-a-tenir', 'vol-a-finir',
 ]);
 
@@ -1157,7 +1159,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   seMettreATerre: {},
   basculerLeVol: {},
   faireUnBattement: { args: [{ cle: 'targetId', omissible: true }] },
-  tenterDeDistraire: { args: [{ cle: 'targetId', omissible: true }] },
+  tenterUneRuse: { args: [{ entree: (def) => def.id }, { cle: 'targetId', omissible: true }] },
   tenterDeDesarmer: { args: [{ cle: 'targetId', omissible: true }] },
   tenterUnCoup: { args: [{ entree: (def) => def.id }, { cle: 'targetId', omissible: true }] },
   entrerEnFrenesie: {},
@@ -1376,7 +1378,7 @@ const CLES_DES_PREALABLES: Readonly<Record<string, readonly (keyof ContexteDOffr
   'place-a-bord': ['posteUid', 'shipId', 'stationId'],
   'arme-qui-entrave': ['weaponUid'],
   'battement-cible-eligible': ['targetId'],
-  'distraire-cible-eligible': ['targetId'],
+  'ruse-cible-eligible': ['targetId'],
   'adversaire-a-desarmer': ['targetId'],
   'adversaire-au-contact': ['targetId'],
   'adversaire-a-intimider': ['targetId'],

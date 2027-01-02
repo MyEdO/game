@@ -4,7 +4,7 @@ import { applyOps } from '../engine/ops';
 import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { LIVRE_DE_LA_PSYCHOLOGIE } from '../engine/psychologieDeTest.testkit';
+import { avecLAcquisition } from '../engine/psychologieDeTest.testkit';
 import { capterLesEntrees, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { isPsychImmune } from '../engine/psychology';
@@ -1510,24 +1510,13 @@ describe('Clôture (ADE II 29 l.15)', () => {
   const clotures = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'batailleDeMasse' ? [e.jalon.detruite] : []));
 
   describe('les horreurs de la guerre : le vaincu garde, ou non, une Animosité envers l’armée qui l’a battu (ADE II 29 l.77)', () => {
-    /** Le livre du banc, ses Traits psychologiques et le Groupe de l'armée ennemie, la règle optionnelle `active` ou non. */
-    const acquisitionPsycho = (active: boolean) => {
-      const livre = livreDe(banc.getState().catalogue);
-      banc.recomposer(catalogueDeTest({
-        ...livre,
-        'reglesOptionnelles.json': [...livre['reglesOptionnelles.json'] ?? [], ...LIVRE_DE_LA_PSYCHOLOGIE['reglesOptionnelles.json'].filter((r) => r.id === 'psycho-acquisition-optionnelle')],
-        'psychology.json': LIVRE_DE_LA_PSYCHOLOGIE['psychology.json'],
-        'groups.json': [...livre['groups.json'] ?? [], { id: 'mutants', type: 'groups', label: 'Mutants' }],
-        regles: { ...livre.regles, 'psycho-acquisition-optionnelle': active },
-      }));
-    };
     const VAINQUEURS = { adversaires: [{ id: 'mutants' as const }] };
     const offres = () => (banc.getState().pendingCascade?.participants ?? []).filter((e) => e.kind === 'animositeDuVaincu');
     const fuir = () => { banc.getState().jetRegler('cascade', 'choix', 'fuir', etape()!.id); banc.getState().jetValider('cascade'); };
     const psys = (c: Combatant) => (c.psychTraits ?? []).map((p) => p.type);
 
     it('à chaque héros, d’office aucune ; prise, l’Animosité ; déjà prise, la Haine ; déjà haï, rien', () => {
-      acquisitionPsycho(true);
+      banc.recomposer(avecLAcquisition(banc.getState().catalogue, true));
       perdre(VAINQUEURS);
       fuir();
       const heros = banc.getState().party.map((h) => h.id);
@@ -1546,7 +1535,7 @@ describe('Clôture (ADE II 29 l.15)', () => {
       ['détruite, l’armée laisse l’offre à ses héros vivants', 'ennemi', { puissanceAlliee: 5, puissanceEnnemie: 60 }, 1],
       ['victorieuse, aucune', 'allie', { puissanceAlliee: 60, puissanceEnnemie: 40 }, 0],
     ] as const)('%s', (_cas, outcome, puissances, attendues) => {
-      acquisitionPsycho(true);
+      banc.recomposer(avecLAcquisition(banc.getState().catalogue, true));
       start({ plannedRounds: 1, ...VAINQUEURS, ...puissances });
       auRound();
       choquer();
@@ -1560,7 +1549,7 @@ describe('Clôture (ADE II 29 l.15)', () => {
       ['la règle optionnelle éteinte', false, VAINQUEURS],
       ['une armée sans Groupe déclaré', true, {}],
     ] as const)('rien, %s', (_cas, active, spec) => {
-      acquisitionPsycho(active);
+      banc.recomposer(avecLAcquisition(banc.getState().catalogue, active));
       perdre(spec as Partial<MassBattleSpec>);
       fuir();
       expect(offres()).toEqual([]);

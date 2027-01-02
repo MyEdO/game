@@ -84,7 +84,7 @@ import { jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
 import { appliquerLaRecuperation, issueDeLaRecuperation } from './recover';
 import { runCombatFlow, issueDeLEtape } from './triggeredTest';
 import { pousserSauvegarde } from './hitModifiers';
-import { gratuiteDeLaPrise, payerLaGratuiteDeLaPrise, resolveDistraire, resolveBattement } from '../combatManeuvers';
+import { gratuiteDeLaPrise, payerLaGratuiteDeLaPrise, jouerLaRuse, resolveBattement } from '../combatManeuvers';
 import { ciblesGagnees } from '../influenceAuCombat';
 import { pushStep, denouerLaRangee, oppositionDeLEtape, accueilDuMonde } from '../cascade';
 import type { TableStepDef } from '../cascade';
@@ -202,6 +202,7 @@ import {
   rangeeReduite,
   corruptionDuTirage,
 } from './imparfaite';
+import type { Id } from '../../data/schemas/grammaire/ref';
 import { conclureLInscription } from './lancer';
 import type { CibleDeLaSerie } from './attaque';
 import { reglerLIncantation } from '../etapeDIncantation';
@@ -213,7 +214,7 @@ export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', CIBLE_DU_SORT_DETOURNE_KIND, 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
   'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'nombreDeLaVolee', 'tirsDuChargeur', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure', 'debrisDeStructure',
-  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
+  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'ruse', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -266,14 +267,15 @@ export const TABLES = {
       const { apresSuite, ...meta } = step.meta ?? {};
       return { applique, suite: [{ verbe: 'secourirLaCoque', meta: { ...meta, etat: undefined, rounds: 1 } }, ...(apresSuite ?? [])] };
     },
-    // `resolveDistraire` sur le verdict de l'opposition figée (`meta.opposed`), puis le coût de l'action (`payerLesActions`).
-    // LDB 10 l.362 ; CRB 021 l.199
-    distraire: (get, set, step) => {
+    // `jouerLaRuse` sur le verdict de l'opposition figée (`meta.opposed`), puis le coût de l'action (`payerLesActions`).
+    // LDB 10 l.95, l.362, l.451 ; CRB 021 l.199
+    ruse: (get, set, step) => {
       if (!estJete(step.result)) return {};
-      const battle = garanti(get().battle, step.id, 'combat du Distraire');
-      const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur du Distraire');
-      const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire du Distraire');
-      const sortie = resolveDistraire(get, set, mover, foe, step.result.success);
+      const battle = garanti(get().battle, step.id, 'combat de la ruse');
+      const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur de la ruse');
+      const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire de la ruse');
+      const action = garanti(step.meta?.source, step.id, 'action de la ruse').id as Id<'action'>;
+      const sortie = jouerLaRuse(get, set, mover, foe, action, { gagne: step.result.success, marge: garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition de la ruse').netSL });
       set(touchActors(get()));
       return { applique: [...sortie, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
     },

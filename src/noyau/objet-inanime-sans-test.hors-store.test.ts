@@ -18,7 +18,7 @@ import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc, mettreLeMJ } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
-import { distraireFoes, resolveManeuver } from './combatManeuvers';
+import { adversairesDeLaRuse, resolveManeuver } from './combatManeuvers';
 import { adversairesAIntimider } from './influenceAuCombat';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { drFixe, issue } from '../engine/tests.testkit';
@@ -52,6 +52,12 @@ const SORT: NonNullable<LivreDeTest['spells.json']>[number] = {
   desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 }, opposed: { characteristic: 'force-mentale' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: -10 }] } },
 };
+
+/** Une ruse d'Athlétisme contre le Calme (LDB 10 l.362). */
+const DISTRAIRE = {
+  id: 'distraire-de-test', type: 'talents', label: 'Distraire de test', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1,
+  combat: { ruse: { action: { id: 'distraire' }, tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
+} as unknown as NonNullable<LivreDeTest['talents.json']>[number];
 
 /** Trois manœuvres de créature, une par défense jetée (Initiative, Esquive, meilleure réaction), qui infligent 1 Blessure. */
 type Manoeuvre = NonNullable<LivreDeTest['maneuvers.json']>[number];
@@ -98,8 +104,11 @@ const ids = (cs: readonly Combatant[]) => cs.map((c) => c.id);
 
 describe('un objet inanimé ne lance que le Test de sa Caractéristique d’objet (#6613)', () => {
   it('Distraire (Athlétisme/Calme, LDB 10 l.362) : la coque n’est pas une cible, l’ennemi l’est', () => {
+    const livre = livreDe(banc.getState().catalogue);
+    banc.recomposer(catalogueDeTest({ ...livre, 'talents.json': [...(livre['talents.json'] ?? []), DISTRAIRE] }));
     const { h, e, e2 } = terrain();
-    expect(ids(distraireFoes(banc.getState().scene, h, banc.getState().battle!))).toEqual([e.id, e2.id]);
+    const { scene, battle, catalogue } = banc.getState();
+    expect(ids(adversairesDeLaRuse(scene, { ...h, talents: [{ talentId: DISTRAIRE.id, times: 1 }] }, 'distraire', battle!, catalogue))).toEqual([e.id, e2.id]);
   });
 
   it('Intimider (Intimidation/Calme, LDB 09 l.273) : la coque n’est ni une cible ni dans la bande', () => {

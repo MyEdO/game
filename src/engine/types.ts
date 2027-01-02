@@ -637,6 +637,9 @@ export interface ConditionInstance {
     blesse?: true;
     /** La partie de la coque que ce pion touche. MDG 68 l.24 */
     emplacement?: string;
+    /** L'id de qui tient ce pion par sa parole : le porteur ne fait que l'écouter, et le pion tombe quand il se tait (`taireLaParole`).
+     *  LDB 10 l.95 */
+    parole?: string;
   })[];
   /** id de l'État (slug d'etats.json) — ≠ libellé (résolu à l'affichage via `conditionLabel`). */
   id: ConditionId;
@@ -2758,13 +2761,13 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `briserUnObjet` LDB 10 l.388 ; `faim` LDB 10 l.135 ; `soif`, `marcheForcee` LDB 10 l.925-927 ; `poursuite`, `fuite` LDB 15 l.86-106 ; `sorcier` LDB 10 l.917 ;
  *  `artefactMagique` LDB 10 l.332 ; `frappeReactive` LDB 10 l.498 ; `assommer` DPG 21 l.51-55 ; `jeuDeCartes` NADJ 61 l.3-9, l.135 ; `embuscade` LDB 13 ; `filature` LDB 09 l.190 ; `enFlammes` Lustria 69 l.7 ; `piege` LDB 11 l.124 ; `piegeDExpedition` LDB 11 l.124, Lustria 88 l.60 ;
  *  `poudreNoire` LDB 10 l.595 ; `voyageurs` LDB 11 l.23 ; `questionFluviale` LDB 10 l.536 ; `particularitesLocales` LDB 11 l.204 ; `plaidoirie` LDB 10 l.409, l.457, CRB 021 l.414 ; `plaidoirieEnPublic` LDB 10 l.457, LDB 09 l.91 ; `deguisement` LDB 10 l.747 ;
- *  `jeuDeDes` LDB 10 l.755 ; `attrait` LDB 10 l.84 ; `baratin` LDB 10 l.95 ; `terrainDifficile` LDB 10 l.115 ; `contorsion` LDB 10 l.245 ; `soulever` LDB 10 l.267 ; `escroquerie` LDB 10 l.415 ; `feinte` LDB 10 l.449 ; `accent` LDB 10 l.575 ; `vueDeTous` LDB 10 l.609 ; `lecturePressee` LDB 10 l.630 ; `lectureLabiale` LDB 10 l.655 ; `fete` LDB 10 l.828 ; `monnaies` LDB 10 l.844 ; `solSacre` LDB 11 l.182 ; `batirUnAbri` DPG 21 l.81-85 ; `memoire` DPG 21 l.129-137. */
+ *  `jeuDeDes` LDB 10 l.755 ; `attrait` LDB 10 l.84 ; `terrainDifficile` LDB 10 l.115 ; `contorsion` LDB 10 l.245 ; `soulever` LDB 10 l.267 ; `escroquerie` LDB 10 l.415 ; `accent` LDB 10 l.575 ; `vueDeTous` LDB 10 l.609 ; `lecturePressee` LDB 10 l.630 ; `lectureLabiale` LDB 10 l.655 ; `fete` LDB 10 l.828 ; `monnaies` LDB 10 l.844 ; `solSacre` LDB 11 l.182 ; `batirUnAbri` DPG 21 l.81-85 ; `memoire` DPG 21 l.129-137. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'enFlammes' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
   | 'dechiffrage' | 'detailsPrecis' | 'objetsEloignes' | 'lieuxMagiques' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'incantationBlessante' | 'blesser' | 'dissipation' | 'malediction' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'conduite' | 'oppose' | 'mendicite'
   | 'jeuDEsprit' | 'influence' | 'localiser' | 'empetre' | 'frenesie' | 'secondeVue' | 'oppositionDeMelee' | 'desDeuxArmes' | 'tourbillonADeuxArmes' | 'pisteDeBlesse' | 'veracite'
   | 'aLOuie' | 'auToucher' | 'objetEnMetal' | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | 'coutDeRelance' | 'briserUnObjet' | 'faim' | 'soif' | 'marcheForcee' | 'poursuite' | 'fuite' | 'sorcier' | 'artefactMagique' | 'frappeReactive' | 'assommer' | 'jeuDeCartes' | 'embuscade' | 'filature'
   | 'piege' | 'piegeDExpedition' | 'poudreNoire' | 'voyageurs' | 'questionFluviale' | 'particularitesLocales' | 'plaidoirie' | 'plaidoirieEnPublic' | 'deguisement'
-  | 'jeuDeDes' | 'attrait' | 'baratin' | 'terrainDifficile' | 'contorsion' | 'soulever' | 'escroquerie' | 'feinte' | 'accent' | 'vueDeTous' | 'lecturePressee' | 'lectureLabiale' | 'fete' | 'monnaies' | 'solSacre' | 'batirUnAbri' | 'memoire' | Amateur;
+  | 'jeuDeDes' | 'attrait' | 'terrainDifficile' | 'contorsion' | 'soulever' | 'escroquerie' | 'accent' | 'vueDeTous' | 'lecturePressee' | 'lectureLabiale' | 'fete' | 'monnaies' | 'solSacre' | 'batirUnAbri' | 'memoire' | Amateur;
 
 /** Ce qu'une ligne « Tests » de Talent lit d'un Test hors de son contexte (`circonstanceTenue`). LDB 10 l.28, l.76, l.164, l.220, l.477, l.901, l.964 ; LDB 11 l.93 */
 export type CirconstanceDuTest = 'defense' | 'charge' | 'auContact' | 'attaqueSupplementaire' | 'tirRapide' | 'viseLaTete' | 'armeDEquipe' | 'enSelle' | 'testEtendu' | 'pareAuBouclier' | 'porteeLointaine';

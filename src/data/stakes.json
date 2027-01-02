@@ -3152,6 +3152,40 @@
     }
   },
   {
+    "id": "feinte-test",
+    "type": "stakes",
+    "label": "Feinte",
+    "cascade": "flux",
+    "template": "Test opposé Corps à corps (Escrime) contre Corps à corps — gagné : le DR de la Feinte s’ajoute à votre prochaine attaque contre cet adversaire, avant la fin du prochain Round.",
+    "form": "descripteur",
+    "rule": {
+      "id": "feinte",
+      "type": "talent"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 137,
+      "note": "LDB 10 l.451"
+    }
+  },
+  {
+    "id": "baratiner-test",
+    "type": "stakes",
+    "label": "Baratiner",
+    "cascade": "flux",
+    "template": "Test opposé Charme contre Intelligence — gagné : l’adversaire est Sonné, une fois de plus par niveau du Talent, et ne fait que vous écouter.",
+    "form": "descripteur",
+    "rule": {
+      "id": "baratiner",
+      "type": "talent"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 133,
+      "note": "LDB 10 l.95"
+    }
+  },
+  {
     "id": "intimider-test",
     "type": "stakes",
     "label": "Intimider",

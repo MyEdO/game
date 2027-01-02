@@ -45,7 +45,7 @@ import { avecLeContexteDEtat, evalCondition, flattenFlow, isEffectOp, spellOps, 
 import type { IssueDeTest } from './issueDeTest';
 import { localisationDeLaZone } from './localisations';
 import { buildActorView } from './actorView';
-import { entreeDeFait, sourceDuLot, type Applique, type IssueDeMaladie, type OpAppliquee } from './faits';
+import { entreeDeFait, sourceDuLot, type Applique, type OpAppliquee } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { cibleEnVue, refLabel } from '../data/schemas/catalogue/libelles';
@@ -63,7 +63,6 @@ import { perteSansCritique, poserLEtat } from './conditions';
 import { opsDuPorteur } from './trauma';
 import { campOf, estUnHeros } from './relations';
 import { groupMatch } from './groups';
-import { bonus } from './characteristics';
 import { suspendSource, effetsAgissants, facteurDeTemps } from './suspension';
 import { traitCapability } from './traits/dispatch';
 import {
@@ -89,6 +88,8 @@ import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { perdreDeLaCaracteristique } from './pertesDeCaracteristique';
+import { entreeDeDureeDeMaladie, entreeDeMaladie } from './faitsDeMaladie';
+import { parasiteEprouve } from './parasites';
 
 export {
   activeSymptoms,
@@ -709,14 +710,6 @@ const survecue = (p: PorteurDeMaladies, id: string): boolean => (p.maladiesSurve
 const survivantAvecAvantage = (p: PorteurDeMaladies, id: string, cat: Catalogue): boolean =>
   survecue(p, id) && entreeDe('maladies', id, cat)?.apresGuerison === 'testQuotidienAvecAvantage';
 
-/** L'entrée de l'issue `issue` de la maladie `id` de `p` ; `source`, ce qui l'applique. LDB 20 l.10-14 */
-const entreeDeMaladie = (p: PorteurDeMaladies, id: string, issue: IssueDeMaladie, source?: SourceDuFait): EntreeDuJournal =>
-  entreeDeFait(p, { genre: 'maladie', cible: p.id, camp: campOf(p), id, ...issue }, source);
-
-/** L'entrée de la Durée de la maladie `id` de `p` allongée (+) ou raccourcie (−) de `jours`. */
-export const entreeDeDureeDeMaladie = (p: PorteurDeMaladies, id: string, jours: number): EntreeDuJournal =>
-  entreeDeFait(p, { genre: 'dureeDeMaladie', cible: p.id, camp: campOf(p), id, valeur: jours });
-
 /** LA contraction de la maladie `id` par `p`, seule pose d'une maladie neuve : refusée à un porteur ou à un immunisé
  *  (`contractionDue`), aux temps `temps`, sinon ceux de sa donnée ; `transmetteur`, la créature qui l'a transmise.
  *  LDB 20 l.10-14, l.27, l.123 ; MSRC 10 l.127 */
@@ -896,25 +889,6 @@ export function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue, sour
     delete dz.endTestPending;
   }
   return entreeDeMaladie(p, dz.id, { issue: 'guerie', valeur: -1 }, source);
-}
-
-/** L'Endurance du parasite de `dz`, quand le poison l'a tenu autant de Rounds qu'il a de Bonus d'Endurance. Lustria 79 l.169 */
-function parasiteEprouve(dz: Disease, cat: Catalogue): number | undefined {
-  const parasite = dz.roundsDePoison && entreeDe('maladies', dz.id, cat)?.parasite;
-  if (!parasite) return undefined;
-  const endurance = garanti(entreeDe('creatures', parasite.id, cat)?.char.endurance ?? undefined, parasite.id, 'Endurance du parasite');
-  return dz.roundsDePoison! >= bonus(endurance) ? endurance : undefined;
-}
-
-/** Le parasite de la maladie `maladieId` de `p` est mort : elle guérit le lendemain. Mute `p`. Lustria 79 l.169 */
-export function tuerLeParasite(p: PorteurDeMaladies, maladieId: string): Applique {
-  const dz = p.diseases?.find((d) => d.id === maladieId);
-  if (dz?.roundsDePoison === undefined) return [];
-  delete dz.roundsDePoison;
-  dz.fin = 'echeance';
-  dz.minutesLeft = MINUTES_PER_DAY;
-  dz.durationMinutes = MINUTES_PER_DAY;
-  return [entreeDeDureeDeMaladie(p, dz.id, 1)];
 }
 
 /** La maladie déclarée de `c` qu'un Test de Guérison guérit (`traitement`). CRB 039 l.67 ; CRB 020 l.141 */

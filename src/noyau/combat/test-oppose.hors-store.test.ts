@@ -15,7 +15,7 @@ import type { Combatant } from '../../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { imposerLesD100 } from '../battleRng.testkit';
 import { MELEE, reluDans } from '../combatDeTest.testkit';
-import { startDesarmer, startDistraire } from '../combatManeuvers';
+import { ouvrirLaRuse, startDesarmer } from '../combatManeuvers';
 import { PASSE } from '../laissezPasser.testkit';
 import { emptyScene } from '../monde/scene';
 import type { CascadeStep } from '../pendings/cascade';
@@ -29,7 +29,7 @@ const TALENT = 'temoin-du-test-oppose';
 const FIXTURES = {
   'talents.json': [{
     id: TALENT, type: 'talents', label: 'Témoin de fixture', max: 1, test: null, desc: '', specs: [], source: { book: 'livre-de-base', page: 1 },
-    combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
+    combat: { ruse: { action: { id: 'distraire' }, tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
     effects: [{ trigger: 'onOwnTestPassed', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' }, value: 1 }] } } }],
   }],
 } as never;
@@ -77,7 +77,7 @@ const ENNEMI_QUI_AGIT: [string, string, (e: Combatant, h: Combatant) => void, { 
   ['Empoignade', 'empoignade', (e, h) => { setGrapple(h, e); startGrapple(g, banc.setState, PASSE, e, h); }],
   ['se libérer', 'liberation', (e) => ouvrirLaRecuperation(g, banc.setState, e, 'empetre', false), { e: empetrePar('h') }],
   ['Au contact', 'auContact', (e, h) => startAuContact(g, banc.setState, PASSE, e, h)],
-  ['Distraire', 'distraire', (e, h) => startDistraire(g, banc.setState, e, [h]), { e: { talents: [{ talentId: idDeFixture('talent', TALENT), times: 1 }] } }],
+  ['Distraire', 'ruse', (e, h) => ouvrirLaRuse(g, banc.setState, e, 'distraire', [h]), { e: { talents: [{ talentId: idDeFixture('talent', TALENT), times: 1 }] } }],
   ['Désarmer', 'desarmer', (e, h) => startDesarmer(g, banc.setState, e, [h])],
   ['Battre', 'coupDAvantage', (e, h) => ouvrirLeCoup(g, banc.setState, 'battre', e, [h])],
   ['se désengager', 'esquiveDuDesengagement', (e) => startDisengage(g, banc.setState, e), { h: { advantage: elanFixe(1) } }],

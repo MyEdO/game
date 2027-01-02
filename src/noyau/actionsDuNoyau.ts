@@ -49,6 +49,7 @@ import type {
   IdDIntention,
   IdDIntimidation,
   IdDuCoupDAvantage,
+  IdDeRuse,
   IdDeLigneDeButin,
   IdDeCargaison,
   IdDePorteurDeCargaison,
@@ -180,9 +181,9 @@ export interface VerbesDeLaBarre {
   /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
    *  LDB 10 l.103 ; AA 86 l.17 */
   faireUnBattement: (foeId?: IdDeCombattant) => void;
-  /** Distraire `foeId` (`startDistraire`) ; absent, l'adversaire se choisit parmi les éligibles (`distraireFoes`).
-   *  LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199 */
-  tenterDeDistraire: (foeId?: IdDeCombattant) => void;
+  /** La ruse `ruseId` d'un Talent contre `foeId` (`ouvrirLaRuse`) ; absent, l'adversaire se choisit parmi les éligibles
+   *  (`adversairesDeLaRuse`). LDB 10 l.95, l.362, l.451 ; AA 86 l.51 ; CRB 021 l.199 */
+  tenterUneRuse: (ruseId: IdDeRuse, foeId?: IdDeCombattant) => void;
   /** Désarmer `foeId` (`startDesarmer`) ; absent, l'adversaire se choisit parmi les éligibles (`adversairesADesarmer`).
    *  LDB 10 l.306 */
   tenterDeDesarmer: (foeId?: IdDeCombattant) => void;

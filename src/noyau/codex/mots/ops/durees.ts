@@ -38,7 +38,8 @@ import { effectTableDie, findEffectTableById } from '../../../../data/schemas/ca
 import { formatDice } from '../../../../engine/dice';
 import { avecSigne } from '../../../../lib/avecSigne';
 import { difficultySchema } from '../../../../data/schemas/grammaire/valeurs/difficulte';
-import { champsRevelesSchema, jetRelanceSchema, mauxTusSchema, reserveVarieeSchema, senseSchema } from '../../../../data/schemas/grammaire/mecanique/valeursDOp';
+import { mauxTusSchema } from '../../../../data/schemas/grammaire/valeurs/enums';
+import { champsRevelesSchema, jetRelanceSchema, reserveVarieeSchema, senseSchema } from '../../../../data/schemas/grammaire/mecanique/valeursDOp';
 import { testDeReperageLisible } from './objets';
 import { D10_AU_MOINS, formatWardSave } from '../../../../engine/traits/dispatch';
 import { libelleDuCiel } from '../../../../engine/ciel';

@@ -49,7 +49,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   armerLeMode: 'invité', armerLAttaque: 'invité', lancerLAttaqueDeZone: 'invité', prendreLaVisee: 'invité',
   rechargerLArme: 'invité', mettreFinALEntrave: 'invité', approvisionnerLArme: 'invité', basculerLeModeDeTouche: 'invité', basculerLaPosture: 'invité',
   aspergerDEau: 'invité', secourirUnNoye: 'invité', achever: 'invité', prendreLaDefensive: 'invité', prendreLActionDePlus: 'invité', acheterUneAction: 'invité', rompreLEngagement: 'invité', quitterLeCombat: 'invité', gagnerLAvantage: 'invité',
-  seRelever: 'invité', seMettreATerre: 'invité', basculerLeVol: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité', tenterUnCoup: 'invité',
+  seRelever: 'invité', seMettreATerre: 'invité', basculerLeVol: 'invité', faireUnBattement: 'invité', tenterUneRuse: 'invité', tenterDeDesarmer: 'invité', tenterUnCoup: 'invité',
   entrerEnFrenesie: 'invité', manoeuvrerSurSoi: 'invité', monterEnSelle: 'invité', mettrePiedATerre: 'invité', calmerLaMonture: 'invité', dirigerLaMonture: 'invité', prendreLaStation: 'invité',
   servirLePoste: 'invité', quitterLePoste: 'invité', pousserLEngin: 'invité', aiderLEquipe: 'invité', transmettreLeMomentum: 'invité', encourager: 'invité', tenterDIntimider: 'invité', transmettreLeMomentumAuRang: 'invité', transmettreLaProtection: 'invité',
   ramasserLObjet: 'invité', manoeuvrerLeNavire: 'invité', decoller: 'invité', sePoser: 'invité', plonger: 'invité', remonter: 'invité', prendreDeLAltitude: 'invité', perdreDeLAltitude: 'invité', eteindreLaCoque: 'invité', desarmerLaPiece: 'invité', chanterLaChanson: 'invité',

@@ -882,7 +882,12 @@
           "skill": {
             "id": "charme"
           },
-          "contexte": "baratin"
+          "when": {
+            "kind": "testDAction",
+            "action": {
+              "id": "baratiner"
+            }
+          }
         }
       ]
     },
@@ -930,9 +935,60 @@
           "note": "CRB 021 l.75"
         },
         "max": 1,
-        "test": null
+        "test": null,
+        "combat": {},
+        "effects": []
       }
-    ]
+    ],
+    "combat": {
+      "ruse": {
+        "action": {
+          "id": "baratiner"
+        },
+        "tests": [
+          {
+            "id": "charme"
+          }
+        ],
+        "contre": {
+          "characteristic": "intelligence"
+        },
+        "parLaParole": true
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onRuse",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "sonne"
+                },
+                "value": {
+                  "sum": [
+                    1,
+                    {
+                      "niveauDuTalent": {
+                        "id": "baratiner"
+                      }
+                    }
+                  ]
+                },
+                "parLaParole": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
   },
   {
     "id": "battement",
@@ -4044,7 +4100,10 @@
       "bonusOf": "agilite"
     },
     "combat": {
-      "distraire": {
+      "ruse": {
+        "action": {
+          "id": "distraire"
+        },
         "tests": [
           {
             "id": "athletisme"
@@ -4138,7 +4197,10 @@
           "note": "CRB 021 l.199"
         },
         "combat": {
-          "distraire": {
+          "ruse": {
+            "action": {
+              "id": "distraire"
+            },
             "tests": [
               {
                 "id": "athletisme"
@@ -4158,7 +4220,7 @@
         },
         "effects": [
           {
-            "trigger": "onDistraction",
+            "trigger": "onRuse",
             "on": "victime",
             "flow": {
               "kind": "effet",
@@ -4185,7 +4247,7 @@
     ],
     "effects": [
       {
-        "trigger": "onDistraction",
+        "trigger": "onRuse",
         "on": "victime",
         "flow": {
           "kind": "effet",
@@ -5763,7 +5825,12 @@
             "id": "corps-a-corps",
             "spec": "escrime"
           },
-          "contexte": "feinte"
+          "when": {
+            "kind": "testDAction",
+            "action": {
+              "id": "feinte"
+            }
+          }
         }
       ]
     },
@@ -5816,9 +5883,57 @@
           }
         },
         "max": 1,
-        "test": null
+        "test": null,
+        "effects": []
       }
-    ]
+    ],
+    "combat": {
+      "ruse": {
+        "action": {
+          "id": "feinte"
+        },
+        "tests": [
+          {
+            "id": "corps-a-corps",
+            "spec": "escrime"
+          }
+        ],
+        "contre": {
+          "id": "corps-a-corps"
+        },
+        "contreArme": true
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onRuse",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": {
+                  "dr": true
+                },
+                "unite": "dr",
+                "attaque": "melee",
+                "usage": "prochain",
+                "when": {
+                  "kind": "interlocuteur",
+                  "cibleDuSort": true
+                },
+                "durationRounds": 2
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
   },
   {
     "id": "ferveur-ardente",
@@ -6375,7 +6490,10 @@
         },
         "max": 1
       }
-    ]
+    ],
+    "combat": {
+      "deplaceLaLocalisation": 10
+    }
   },
   {
     "id": "frappe-reactive",
@@ -7825,9 +7943,13 @@
           "note": "CRB 021 l.67"
         },
         "max": 1,
-        "test": null
+        "test": null,
+        "combat": {}
       }
-    ]
+    ],
+    "combat": {
+      "vaincuSansMerite": true
+    }
   },
   {
     "id": "intrigant",
@@ -13235,7 +13357,59 @@
           }
         ]
       }
-    ]
+    ],
+    "effects": [
+      {
+        "trigger": "onGainCondition",
+        "etat": "a-terre",
+        "on": "soi",
+        "contreLaForceDuCoup": true,
+        "flow": {
+          "kind": "choix",
+          "invite": "Se relever d’un bond ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "athletisme"
+                  },
+                  "difficulty": "intermediaire",
+                  "label": "Saut carpé"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "a-terre"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        }
+      }
+    ],
+    "rendu": null
   },
   {
     "id": "savant",

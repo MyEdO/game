@@ -189,12 +189,10 @@ export const contexteDeTestSchema = enumNomme({
   deguisement: 'en se faisant passer pour un autre',
   jeuDeDes: 'à un jeu de dés',
   attrait: 'pour influencer qui l’on attire',
-  baratin: 'pour baratiner',
   terrainDifficile: 'pour traverser un terrain',
   contorsion: 'en se contorsionnant',
   soulever: 'pour soulever un poids',
   escroquerie: 'pour détourner l’argent d’un employeur',
-  feinte: 'pour feinter',
   accent: 'où l’accent importe',
   vueDeTous: 'à la vue de tous',
   lecturePressee: 'quand la vitesse de lecture importe',
@@ -483,3 +481,6 @@ const NOMS_DES_CAMPS = {
 export const campSchema = enumNomme(NOMS_DES_CAMPS);
 /** Camp d'un membre de rencontre, ou aucun. MyEdO/game#5215 */
 export const campOuNeutreSchema = enumNomme({ ...NOMS_DES_CAMPS, neutre: 'aucun camp' } satisfies Record<Camp, string>);
+
+/** Les maux que tait l'op `taireLesMaux`, par la catégorie dont leurs effets se réclament. ADE3 86 l.15 */
+export const mauxTusSchema = enumNomme({ symptoms: 'les maladies', traumas: 'les séquelles des Blessures critiques', mutations: 'les Mutations' });

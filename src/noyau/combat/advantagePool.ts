@@ -12,6 +12,7 @@ import { isDoubleRoll } from '../../engine/tests';
 import type { AttaqueDue } from '../pendings/attaque';
 import { entreeDeFait, sourceDuLot, type FaitApplique, type FaitDAvantage } from '../../engine/faits';
 import { campOf, type CampDeLaRencontre } from '../../engine/relations';
+import { sansMeriteAVaincre } from '../../engine/social';
 import { cibleDeMeleeOuverte } from '../../engine/engagement';
 import { blocDuCamp, blocsDe, campDesigne, campsPresents } from '../blocs';
 import type { Get } from '../flowTypes';
@@ -58,14 +59,15 @@ function variation(c: Combatant, de: number, total: number, cat: Catalogue): Fai
   return total === de ? null : faitDElan(c, total - de, total, cat);
 }
 
-/** `c` gagne-t-il `n` Avantages par la règle `regle`, même quand son plafond n'en laisse rien. LDB 14 l.196, l.217 */
-const gagneDeLElan = (c: Combatant, n: number, regle: RegleDElan, cat: Catalogue): boolean => n > 0 && peutGagnerLElan(c, cat) && regleDElanJoue(regle, cat);
+/** `c` gagne-t-il `n` Avantages par la règle `regle`, même quand son plafond n'en laisse rien ; sur `vaincu`, s'il a du mérite à le battre
+ *  (`sansMeriteAVaincre`). LDB 14 l.196, l.217 ; LDB 10 l.611 */
+const gagneDeLElan = (c: Combatant, n: number, regle: RegleDElan, cat: Catalogue, vaincu?: Combatant): boolean => n > 0 && !(vaincu && sansMeriteAVaincre(c, vaincu, cat)) && peutGagnerLElan(c, cat) && regleDElanJoue(regle, cat);
 
 /** Le gain de `n` Avantages par `c`, qui en tient `avant`, par la règle `regle` : en mode groupe (`reserve`), à la
  *  réserve de son camp, `total` = la réserve ; `null` sans variation, ou quand la règle ne joue pas. LDB 10 l.362 ;
  *  AA 86 l.51 ; CRB 021 l.199 ; LDB 14 l.195-196 ; AA 84 l.11-13. PUR. */
-function gainDeCamp(reserve: AdvantagePools | null, c: Combatant, avant: number, n: number, regle: RegleDElan, cat: Catalogue): FaitDAvantage | null {
-  if (!gagneDeLElan(c, n, regle, cat)) return null;
+function gainDeCamp(reserve: AdvantagePools | null, c: Combatant, avant: number, n: number, regle: RegleDElan, cat: Catalogue, vaincu?: Combatant): FaitDAvantage | null {
+  if (!gagneDeLElan(c, n, regle, cat, vaincu)) return null;
   if (reserve) return variation(c, reserveDuCombattant(reserve, c), reserveDuCombattant(reserve, c) + n, cat);
   return variation(c, avant, elanApresGain(avant, n, plafondDElan(c, cat), regle, c, cat), cat);
 }
@@ -100,23 +102,23 @@ export function defaireLAvantage(get: Get, faits: readonly FaitDAvantage[], vict
 }
 
 /**
- * SEUL point de GAIN d'Avantage en combat (`gainDeCamp`, appliqué), par la règle `regle` ; rend son fait, et marque `c` d'un
+ * SEUL point de GAIN d'Avantage en combat (`gainDeCamp`, appliqué), par la règle `regle`, sur `vaincu` s'il le bat ; rend son fait, et marque `c` d'un
  * Avantage gagné ce Round, son plafond atteint ou non (`gagneDeLElan`). Sans bataille (tests unitaires du moteur), le gain est celui du combattant. LDB 14 l.217
  */
-export function campGain(get: Get, c: Combatant, n: number, regle: RegleDElan): FaitDAvantage | null {
+export function campGain(get: Get, c: Combatant, n: number, regle: RegleDElan, vaincu?: Combatant): FaitDAvantage | null {
   const cat = catalogueDu(get());
-  const f = gainDeCamp(reserveDe(get().battle), c, elanDe(c), n, regle, cat);
+  const f = gainDeCamp(reserveDe(get().battle), c, elanDe(c), n, regle, cat, vaincu);
   appliquerLAvantage(get, [f], [c]);
-  if (gagneDeLElan(c, n, regle, cat)) c.gainedAdvThisRound = true;
+  if (gagneDeLElan(c, n, regle, cat, vaincu)) c.gainedAdvThisRound = true;
   return f;
 }
 
 /** `gagnant` gagne-t-il l'Avantage du Test opposé que `declencheur` a déclenché : en Avantage de groupe, le déclencheur seul. LDB 14 l.206 ; AA 84 l.24 */
 const gainALOppose = (gagnant: Combatant, declencheur: Combatant, cat: Catalogue): boolean => gagnant.id === declencheur.id || !groupAdvantage(cat);
 
-/** L'Avantage de `gagnant` au Test opposé que `declencheur` a déclenché, par la règle `regle` (`gainALOppose`). LDB 14 l.206 ; AA 84 l.24 */
-export const gagnerALOppose = (get: Get, gagnant: Combatant, declencheur: Combatant, regle: RegleDElan): FaitDAvantage | null =>
-  (gainALOppose(gagnant, declencheur, catalogueDu(get())) ? campGain(get, gagnant, 1, regle) : null);
+/** L'Avantage de `gagnant` sur `vaincu` au Test opposé que `declencheur` a déclenché, par la règle `regle` (`gainALOppose`). LDB 14 l.206 ; AA 84 l.24 */
+export const gagnerALOppose = (get: Get, gagnant: Combatant, declencheur: Combatant, regle: RegleDElan, vaincu?: Combatant): FaitDAvantage | null =>
+  (gainALOppose(gagnant, declencheur, catalogueDu(get())) ? campGain(get, gagnant, 1, regle, vaincu) : null);
 
 /** L'Avantage d'un coup, avant l'une de ses phases : celui de l'attaquant, de la cible, et la réserve des camps en mode
  *  groupe (`null` hors de lui). */
@@ -188,10 +190,10 @@ export function avantageDuCoup(
   // AA 86 l.87-93 ; LDB 10 ; #4785 (arbitrage 2026-11-23).
   const perdre = (c: Combatant, regle: RegleDElan): void => poser(variation(c, avantDe(c), elanApresPerte(avantDe(c), 'tout', regle, c, cat, (c === attaquant ? cible : attaquant).id), cat));
   const vaincre = (gagnant: Combatant, perdant: Combatant, regle: RegleDElan): void => {
-    aGagne = !(sansAvantage && gagnant === attaquant) && gagneDeLElan(gagnant, 1, regle, cat);
+    aGagne = !(sansAvantage && gagnant === attaquant) && gagneDeLElan(gagnant, 1, regle, cat, perdant);
     const sansDegats = gagnant === attaquant ? !!res.issue && 'genre' in res.issue && res.issue.genre === 'renversement' : !frappeEnRetour;
     const pris = avantDe(perdant);
-    const prise = arme.type === 'melee' && sansDegats ? priseDuRenversement(gagnant, perdant, pris, e.reserve, cat) : null;
+    const prise = arme.type === 'melee' && sansDegats && !sansMeriteAVaincre(gagnant, perdant, cat) ? priseDuRenversement(gagnant, perdant, pris, e.reserve, cat) : null;
     if (prise) {
       const debut = faits.length;
       const tenu = (c: Combatant): number => (e.reserve ? reserveDuCombattant(e.reserve, c) : avantDe(c));
@@ -202,7 +204,7 @@ export function avantageDuCoup(
       renversement = { source: prise.source, faits: faits.slice(debut) };
       return;
     }
-    if (gainALOppose(gagnant, attaquant, cat)) poser(gainDeCamp(e.reserve, gagnant, avantDe(gagnant), 1, regle, cat));
+    if (gainALOppose(gagnant, attaquant, cat)) poser(gainDeCamp(e.reserve, gagnant, avantDe(gagnant), 1, regle, cat, perdant));
   };
   // Le coup est un Test opposé de Corps à corps, ou une touche sans opposition.
   const oppose = arme.type === 'melee' && !!res.defenderDetail;

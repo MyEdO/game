@@ -144,8 +144,8 @@ describe('le tir dans la mêlée (#4906)', () => {
   });
 
   it('le tir de son arme prête retenu, il recharge celle dont le tir vaut son risque', () => {
-    const pistolet = (uid: string, hand: 'main' | 'secondaire', prete: string): Weapon => ({ ...ARC, uid, hand, reload: 1, loaded: uid === prete });
-    const { archer } = melee(45, [pistolet('droite', 'main', 'droite'), pistolet('gauche', 'secondaire', 'droite')]);
+    const pistolet = (uid: string, hand: 'main' | 'secondaire', over: Partial<Weapon>): Weapon => ({ ...ARC, uid, hand, reload: 1, ...over });
+    const { archer } = melee(75, [pistolet('droite', 'main', { range: 6 }), pistolet('gauche', 'secondaire', { loaded: false })]);
     expect(choix(archer)).toEqual({ kind: 'rechargement' });
   });
 

@@ -407,7 +407,7 @@ export function difficulteDeLEtat(inst: ConditionInstance, cat: Catalogue): Diff
   return rang(pire) > rang(defaut) ? pire : undefined;
 }
 
-export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, 'sourceId'> & Pick<PionLie, 'armeQuiEntrave' | 'difficulty' | 'blesse' | 'emplacement'> & ConditionLocks & {
+export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, 'sourceId'> & Pick<PionLie, 'armeQuiEntrave' | 'difficulty' | 'blesse' | 'emplacement' | 'parole'> & ConditionLocks & {
   critiqueId?: string;
   regenerable?: string;
   pionDistinct?: true;
@@ -517,7 +517,7 @@ function entraveDeLaPose({ escapeStrength, escapeThreshold, entangleOnFail, stru
 function poserLesPions(
   c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
 ): void {
-  const { armeQuiEntrave, difficulty: difficulte, derivedFrom, source, blesse, magique, emplacement, regenerable } = pose;
+  const { armeQuiEntrave, difficulty: difficulte, derivedFrom, source, blesse, magique, emplacement, regenerable, parole } = pose;
   const etats = inscriptible(c).conditions;
   const existing = etats.find((x) => x.id === id);
   // CRB 038 l.111+114+117+155 ; LDB 18 l.74
@@ -562,12 +562,12 @@ function poserLesPions(
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
   }
   if (!derivedFrom && etatNonCumulable(id, cat)) lierLePionUnique(existing ?? etats[etats.length - 1], source, partage, regenerable);
-  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source || magique || entrave || difficulte || blesse || emplacement || regenerable)) {
+  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source || magique || entrave || difficulte || blesse || emplacement || regenerable || parole)) {
     const inst = existing ?? etats[etats.length - 1];
     const fin = natifs(inst);
     for (let rang = fin - value + 1; rang <= fin; rang++) {
       (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }), ...verrou, ...echeance,
-        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source: structuredClone(source) }), ...(magique && { magique }), ...(entrave && { entrave }), ...(difficulte && { difficulty: difficulte }), ...(blesse && { blesse }), ...(emplacement && { emplacement }), ...(regenerable && { regenerable }) });
+        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source: structuredClone(source) }), ...(magique && { magique }), ...(entrave && { entrave }), ...(difficulte && { difficulty: difficulte }), ...(blesse && { blesse }), ...(parole && { parole }), ...(emplacement && { emplacement }), ...(regenerable && { regenerable }) });
     }
   }
   if (id === COND.hemorragique || id === COND.inconscient) {
@@ -860,6 +860,13 @@ export function retirerLesPions(c: Combatant, vise: (p: PionLie, inst: Condition
 export function retirerLesPionsRegeneres(c: Combatant, occurrence: string, journal: Applique, cat: Catalogue): void {
   for (const x of inscriptible(c).conditions) if (x.critiquesLies) x.critiquesLies = x.critiquesLies.filter((id) => id !== occurrence);
   retirerLesPions(c, (p) => p.regenerable === occurrence, journal, cat);
+}
+
+/** `auteur` se tait : les pions que sa parole tient tombent de chacun des `combattants`, chaque retrait dit par son fait. MUTE. LDB 10 l.95 */
+export function taireLaParole(combattants: readonly Combatant[], auteur: string, cat: Catalogue): Applique {
+  const faits: Applique = [];
+  for (const c of combattants) retirerLesPions(c, (p) => p.parole === auteur, faits, cat);
+  return faits;
 }
 
 /** L'arme d'uid `uid` tient-elle un pion d'un des `combattants` ? LDB 62 l.256 ; CRB 086 l.238 */
@@ -1823,6 +1830,7 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
     if (g.desarmement) indesarmable = true;
   };
   for (const cond of etatsQuiAgissent(c)) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, () => libelleDeRef('etats', { id: cond.id }, undefined, cat));
+  for (const cond of c.conditions) if (cond.pionsLies?.some((p) => p.parole)) apply({ movement: 'none' }, () => libelleDeRef('etats', { id: cond.id }, undefined, cat)); // LDB 10 l.95
   for (const p of afflictionsDe(c, cat)) if (isPsychAfflictionActive(p, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, () => libelleDeRef('psychologies', { id: p.type }, undefined, cat));
   for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.sauf ? { ...m.op.gating, interdit: undefined } : m.op.gating, () => passivePartLine(m, 0, cat).label);
   return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions, elanIntransmissible, gratuitesPerdues, evite, armuresInterdites, indesarmable };

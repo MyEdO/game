@@ -83,8 +83,6 @@ const CAS: Cas[] = [
   ['haine', { ...CALME, contexte: 'psych', psychGroups: ['mort-vivant'] }, { ...CALME, contexte: 'psych', psychGroups: ['bete'] }, {}, 'mort-vivant'],
   ['vice', { ...CALME, contexte: 'psych', psychGroups: ['mort-vivant'] }, { ...CALME, psychGroups: ['mort-vivant'] }, {}, 'mort-vivant'],
   ['attirant', { skill: { id: 'charme' }, contexte: 'attrait' }, { skill: { id: 'charme' } }],
-  ['baratiner', { skill: { id: 'charme' }, contexte: 'baratin' }, { skill: { id: 'charme' } }],
-  ['feinte', { skill: { id: 'corps-a-corps', spec: 'escrime' }, contexte: 'feinte' }, { skill: { id: 'corps-a-corps', spec: 'escrime' } }],
   ['maitrise-des-des', { skill: { id: 'pari' }, contexte: 'jeuDeDes' }, { skill: { id: 'pari' }, contexte: 'jeuDeCartes' }],
   ['charge-berserk', { ...CAC, arme: arme({ enCharge: true }) }, { ...CAC, arme: arme() }],
 ];
@@ -108,6 +106,8 @@ describe('la circonstance d’une ligne « Tests » (LDB 10 l.19)', () => {
   const DE_LA_PARTIE: [talent: string, sujet: SujetDeLaLigneTests, oui: Partial<ConditionCtx>, non: Partial<ConditionCtx>][] = [
     ['battement', CAC, { actionDuTest: 'battement' }, { actionDuTest: 'desarmer' }],
     ['distraire', ATHLETISME, { actionDuTest: 'distraire' }, {}],
+    ['baratiner', { skill: { id: 'charme' } }, { actionDuTest: 'baratiner' }, {}],
+    ['feinte', { skill: { id: 'corps-a-corps', spec: 'escrime' } }, { actionDuTest: 'feinte' }, {}],
     ['exaltant', { skill: { id: 'commandement' } }, { roundDeCombat: true }, {}],
     ['loup-de-mer', { skill: { id: 'voile', spec: 'cogue' } }, { eaux: () => ({ voie: 'maritime', connues: false }) }, { eaux: () => ({ voie: 'fluvial', connues: false }) }],
     ['marinier', { skill: { id: 'voile', spec: 'chaland' } }, { eaux: () => ({ voie: 'fluvial', connues: false }) }, { eaux: () => ({ voie: 'maritime', connues: false }) }],

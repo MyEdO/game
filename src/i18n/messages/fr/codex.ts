@@ -705,6 +705,7 @@ export const codex = {
   'codex.op.gainDeRessource.temporaire': ' (temporaire)',
   'codex.op.gainDeRessource.auProchainTour': ', jusqu’au début de son prochain Tour',
   'codex.op.gainDeRessource.finDeRencontre': ', jusqu’à la fin de la rencontre',
+  'codex.op.condition.parLaParole': ', tant que son auteur parle',
   'codex.op.condition.uniqueParSource': ' (un seul de cette origine à la fois)',
   'codex.op.gainDAvantage': 'gagne {n} {compte:Avantage|Avantages}',
   'codex.op.avantagePlancher': 'voit son Avantage porté à au moins {n}',

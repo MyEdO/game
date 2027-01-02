@@ -52,7 +52,10 @@ import { hasFreeWeaponAttack, refusMouvementEntame, refusRampe } from '../refusD
 import { adversairesEngages, bouclierDuBinomeEnJeu } from './surnombre';
 import { aMemeAltitude, distanceDeContact, distanceAuSol } from '../monde/footprint';
 import { agressionDe, enfreint } from '../infraction';
-import { secondeArmeSansMomentum } from '../../engine/combatFeatures/dispatch';
+import { ecartDeLocalisation, secondeArmeSansMomentum } from '../../engine/combatFeatures/dispatch';
+import { LOCALISATIONS_DE_COUP } from '../../engine/localisations';
+import { localisationsProches } from '../../engine/localisationDuCoup';
+import { reverseRoll } from '../../engine/tests';
 import { evaluateTest, relancer, cibleBrute, avecLaSourceDuPorteur, rejeuSansLaLigne, bumpSL, cibleDuJetDeCombat } from '../../engine/tests';
 import type { De, Jeteur, TestResult, DeJete } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
@@ -240,7 +243,7 @@ export function resolveAttack(
 interface TirAuHasard { eligibles: readonly Combatant[]; touche: (victime: Combatant) => AttackResult; coque?: Combatant }
 
 /** Ce que le tir au hasard lit de son attente. */
-type GesteDuTir = Pick<AttaqueDue, 'dansLeTas' | 'withhold' | 'siege' | 'center' | 'defended' | 'localisationAuPalier' | 'lieuDuCritique'>;
+type GesteDuTir = Pick<AttaqueDue, 'dansLeTas' | 'withhold' | 'siege' | 'center' | 'defended' | 'localisationChoisie' | 'lieuDuCritique'>;
 
 /**
  * Ce que le tir de `attacker` sur `target`, au jet FINAL `res`, frappe au hasard, `null` quand il n'engage que sa cible ou
@@ -252,7 +255,7 @@ type GesteDuTir = Pick<AttaqueDue, 'dansLeTas' | 'withhold' | 'siege' | 'center'
  */
 export function tirAuHasard(
   s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult,
-  { dansLeTas, withhold, siege, center, defended, localisationAuPalier: lieu, lieuDuCritique }: GesteDuTir,
+  { dansLeTas, withhold, siege, center, defended, localisationChoisie: lieu, lieuDuCritique }: GesteDuTir,
 ): TirAuHasard | null {
   const cat = catalogueDu(s);
   const ligne = res.attackerDetail;
@@ -356,12 +359,18 @@ export function pousserLaVictimeDuTir(get: Get, set: SetFn, eligibles: readonly 
   }, revealPurpose('sequence', false));
 }
 
-/** L'attaquant du coup `pa` de `attacker` sur `cible` choisit-il la Localisation de sa touche, sur celui qu'elle frappe ou
- *  frappera au hasard ? AA 85 l.13 */
-export function localisationAuPalierOuverte(s: JeuAvecCatalogue, pa: AttaqueDue, attacker: Combatant, cible: Combatant): boolean {
+/** Les Localisations où l'attaquant du coup `pa` de `attacker` sur `cible` peut porter sa touche, sur celui qu'elle frappe ou frappera au
+ *  hasard : toutes au palier de sa manœuvre, celles que son Talent met à portée d'un jet sans lieu visé ; aucune à choisir, vide.
+ *  AA 85 l.13 ; LDB 10 l.492 */
+export function localisationsAChoisir(s: JeuAvecCatalogue, pa: AttaqueDue, attacker: Combatant, cible: Combatant): ReadonlySet<HitLocation> {
   const { weapon, result } = pa;
-  if (!weapon || !result) return false;
-  return touchesEnVue(s, attacker, cible, weapon, pa, result).some(({ victime, lance }) => lance.hit && !isInanimate(victime) && localisationAuPalier(weapon, lance.attackerDetail?.sl ?? 0));
+  if (!weapon || !result) return new Set();
+  const cat = catalogueDu(s);
+  const touchees = touchesEnVue(s, attacker, cible, weapon, pa, result).filter(({ victime, lance }) => lance.hit && !isInanimate(victime));
+  if (touchees.some(({ lance }) => localisationAuPalier(weapon, lance.attackerDetail?.sl ?? 0))) return new Set(LOCALISATIONS_DE_COUP);
+  const ecart = pa.location ? 0 : ecartDeLocalisation(attacker, cat);
+  const proches = new Set(touchees.flatMap(({ victime, lance }) => (ecart && lance.attackerDetail ? localisationsProches(reverseRoll(lance.attackerDetail.roll), ecart, victime, cat) : [])));
+  return proches.size > 1 ? proches : new Set();
 }
 
 /** La Localisation que l'attaquant qui a forcé son jet donne au Critique du coup `pa`, sur celui qu'il frappe ou frappera au
@@ -382,13 +391,13 @@ export function localiserLeCritique(s: JeuAvecCatalogue, pa: AttaqueEnCours, att
   return tirAuHasard(s, attacker, cible, weapon, pa.result, pa) ? { ...pa, lieuDuCritique: lieu } : { ...pa, result: { ...pa.result, critLocation: lieu } };
 }
 
-/** L'attaque en attente laisse-t-elle à son attaquant la Localisation de sa touche (`localisationAuPalierOuverte`) ? AA 85 l.13 */
-export function localisationAuPalierEnAttente(s: JeuAvecCatalogue): boolean {
+/** L'attaque en attente laisse-t-elle à son attaquant la Localisation de sa touche (`localisationsAChoisir`) ? AA 85 l.13 ; LDB 10 l.492 */
+export function localisationAChoisir(s: JeuAvecCatalogue): boolean {
   const { battle } = s;
   const pa = attaqueEnCours(s);
   const cible = pa && inBattleId(battle, pa.targetId);
   const attaquant = pa && inBattleId(battle, pa.attackerId);
-  return !!cible && !!attaquant && localisationAuPalierOuverte(s, pa, attaquant, cible);
+  return !!cible && !!attaquant && localisationsAChoisir(s, pa, attaquant, cible).size > 0;
 }
 
 /** Défense RAW contre le tir (Protectrice 2+ / Bout Portant / tireur Engagé) : un défenseur dont la
@@ -602,9 +611,9 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
  *  mêlée dès qu'elle est à portée. `weaponUid` n'est JAMAIS réécrit : il porte le choix du JOUEUR, et son absence
  *  discrimine l'attaque naturelle. Les issues données à la seule Empoignade (`issuesDuTest`) n'y valent que déclarée.
  *  LDB 14 l.157, l.181 ; LDB 18 l.30 ; AA 45 l.37 ; CRB 021 l.262 ; VDM 57 l.125 */
-export function jeterLAttaqueEnAttente(get: Get, pa: AttaqueDue, attacker: Combatant, target: Combatant, weapon: Weapon, jeter: Jeteur): Pick<AttaqueJetee, 'result' | 'defenseEnv' | 'localisationAuPalier' | 'lieuDuCritique'> & { weapon: Weapon } | null {
+export function jeterLAttaqueEnAttente(get: Get, pa: AttaqueDue, attacker: Combatant, target: Combatant, weapon: Weapon, jeter: Jeteur): Pick<AttaqueJetee, 'result' | 'defenseEnv' | 'localisationChoisie' | 'lieuDuCritique'> & { weapon: Weapon } | null {
   const s = get();
   const resoudre = () => resolveAttack(get, attacker, target, weapon, jeter, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(s) : undefined, pa.sansOpposition, attaqueGratuite(s, attacker, pa), pa.emplacement);
   const r = pa.grapple ? avecLaSourceDuPorteur(attacker.id, (jet) => (jet.attaque ? issuesDuTest(attacker, jet, s.catalogue, 'empoignade')[0] ?? null : null), resoudre) : resoudre();
-  return r && { result: r.res, weapon: r.weapon, defenseEnv: r.defenseEnv, localisationAuPalier: undefined, lieuDuCritique: undefined };
+  return r && { result: r.res, weapon: r.weapon, defenseEnv: r.defenseEnv, localisationChoisie: undefined, lieuDuCritique: undefined };
 }

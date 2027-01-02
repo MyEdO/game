@@ -58,7 +58,7 @@ const COUPS: Readonly<Partial<Record<ActionId, CoupDAvantage>>> = {
   'coup-tordu': {
     test: { characteristic: 'agilite' }, enjeu: 'coup-tordu-test',
     gagner: (get, battle, mover, foe) => {
-      const gain = campGain(get, mover, 1, 'testOpposeGagne');
+      const gain = campGain(get, mover, 1, 'testOpposeGagne', foe);
       const choix = choixDeLEtat(get, battle, mover, foe);
       return { applique: gain ? [entreeDeFait(mover, gain, { entite: sourceDuCoup('coup-tordu') })] : [], ...(choix ? { insert: [choix] } : {}) };
     },
@@ -179,7 +179,7 @@ export const TABLES = {
       ];
       const { statuQuo, success } = step.result;
       if (statuQuo) return { applique: paye };
-      const gainAdverse = success ? null : campGain(get, foe, 1, 'testOpposeGagne');
+      const gainAdverse = success ? null : campGain(get, foe, 1, 'testOpposeGagne', mover);
       const issue: ReturnType<CoupDAvantage['gagner']> = success ? coupDe(action.id).gagner(get, battle, mover, foe)
         : { applique: gainAdverse ? [entreeDeFait(foe, gainAdverse, { entite: sourceDuCoup(action.id) })] : [] };
       set(touchActors(get()));

@@ -72,6 +72,7 @@ import {
   type TriggeredEffect,
   type ActorView,
   type EffectOp,
+  avecUnModificateur,
   reecrireFlow,
   walkFlow,
   flowLitLaCondition,
@@ -700,6 +701,10 @@ export interface TriggerCtx {
   conditionName?: string;
   /** Le sort que le porteur vient de dissiper (`onSortDissipe`) : alimente `OpsCtx.sortDissipe`. DPG 34 l.225 */
   sortDissipe?: string;
+  /** Ce que la Force du coup qui a donné l'État ajoute aux Tests d'un effet `contreLaForceDuCoup` (`forceDuCoup`). LDB 10 l.1053 */
+  forceDuCoup?: number;
+  /** L'entité dont l'événement est le geste (`onRuse`) : seuls ses effets s'exercent. LDB 10 l.95, l.362, l.451 */
+  deLaSource?: EffectSource;
   /** La nature du lieu où le porteur va entrer (`onAvantDEntrer`). VDM 67 l.20 */
   entree?: NatureDEntree;
   /** Le Trait Psychologique qui vient d'emporter le porteur (`onEtatPsychologique`) — filtre les effets par `psych`. */
@@ -861,6 +866,7 @@ export function ciblesDeLEffet(
   if (eff.trigger !== trigger) return aucune;
   // Filtre `onGainCondition` et `onMortDUnAffecte` : ne réagit qu'à l'État de l'événement (Mâchoires → 'sonne').
   if (eff.etat && eff.etat !== ctx.conditionName) return aucune;
+  if (ctx.deLaSource && (eff.source?.kind !== ctx.deLaSource.kind || eff.source.id !== ctx.deLaSource.id)) return aucune;
   if (eff.psychType && eff.psychType !== (ctx.etatPsychologique ?? ctx.test?.psych)) return aucune;
   if (eff.skills && !eff.skills.some((s) => s.id === ctx.test?.teste.skill?.id)) return aucune;
   if (eff.characteristic && (!ctx.test || effectiveSkillCharKey(actor, ctx.test.teste, undefined, get().catalogue) !== eff.characteristic)) return aucune;
@@ -897,7 +903,9 @@ export function ciblesDeLEffet(
     // psychology.json). MÊME prédicat que la porte du choix (`resolveFlowChoice`). L'offre d'un acte reconnu se prend
     // d'office hors combat.
     && !(eff.optional && !surfaceDuChoix(get, t.id) && !(eff.acte && !inBattleId(get().battle, t.id))));
-  return cibles.length ? lierLesValeurs(actor, eff, cibles, ctx, cat) : aucune;
+  if (!cibles.length) return aucune;
+  const { forceDuCoup } = ctx;
+  return lierLesValeurs(actor, eff.contreLaForceDuCoup && forceDuCoup ? { ...eff, flow: avecUnModificateur(eff.flow, { mod: forceDuCoup, label: tr('jet.forceDuCoup') }) } : eff, cibles, ctx, cat);
 }
 
 /** L'effet `eff` de `porteur`, ses valeurs liées (`{tire, de}`) tirées une fois pour toutes ses `cibles` : lues des dés tombés

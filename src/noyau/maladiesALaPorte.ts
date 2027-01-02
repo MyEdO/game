@@ -10,9 +10,10 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dayIndex } from '../engine/clock';
 import {
-  contractDiseaseOnce, differerLeTestDeFinTire, epreuveAuDe, poserLeTemps, tempsALEntretien, tuerLeParasite, type OuvreurDeTemps,
+  contractDiseaseOnce, differerLeTestDeFinTire, epreuveAuDe, poserLeTemps, tempsALEntretien, type OuvreurDeTemps,
 } from '../engine/disease';
 import type { Applique } from '../engine/faits';
+import { tuerLeParasite } from '../engine/parasites';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { poserLeTempsDeLaFiche, repondreAuDestinDeLaFiche } from '../engine/rest';
 import type { SujetContextualise } from '../engine/skills';

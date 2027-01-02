@@ -1741,6 +1741,10 @@ export function reecrireFlow<E, T, C, D>(
   }
 }
 
+/** Le `flow` dont chaque Test reçoit en plus les `modificateurs`. */
+export const avecUnModificateur = (flow: Flow, ...modificateurs: NonNullable<Extract<Flow, { kind: 'test' }>['test']['modificateurs']>): Flow =>
+  reecrireFlow(flow, (n) => (n.kind === 'test' ? { ...n, test: { ...n.test, modificateurs: [...(n.test.modificateurs ?? []), ...modificateurs] } } : n));
+
 /** Les ops des feuilles EffectOp d'un Flow, réécrites par `f` ; une op rendue `null` tombe, une liste prend
  *  sa place. Immuable. */
 export function reecrireLesOps<E = EffectOp>(flow: Flow<E>, f: (op: GameOp) => GameOp | GameOp[] | null): Flow<E> {

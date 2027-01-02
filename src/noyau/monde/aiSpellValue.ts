@@ -167,6 +167,7 @@ import { weaponPassiveOps } from '../../engine/qualities/dispatch';
 import { immunityTypes, traitSeesInDark } from '../../engine/traits/dispatch';
 import { applyActiveEffect } from '../../engine/effetsActifs';
 import { campOf, effectivelyHostile } from '../../engine/relations';
+import { sansMeriteAVaincre } from '../../engine/social';
 import { isEngin } from '../../engine/structures';
 import { sourceSuspended } from '../../engine/suspension';
 import { RefIrresoluble, spawnEnemy } from './spawn';
@@ -1374,7 +1375,7 @@ export const valeurDUnAvantage = (c: Combatant, foe: Combatant | null, cat: Cata
 /** Ce que vaut à `c` de vaincre `vaincu` (`gainDeLaVictoire`) : en mode groupe, ce que valent les Avantages gagnés (`valeurDUnAvantage`) ;
  *  sinon les frappes espérées qu'ils ajoutent, sur l'horizon d'un buff. LDB 14 l.205 ; AA 84 l.23 */
 export function valeurDeLaVictoire(c: Combatant, vaincu: Combatant, cat: Catalogue): number {
-  const gain = gainDeLaVictoire(vaincu);
+  const gain = sansMeriteAVaincre(c, vaincu, cat) ? 0 : gainDeLaVictoire(vaincu);
   if (!gain || groupAdvantage(cat)) return gain && gain * valeurDUnAvantage(c, null, cat);
   const apres = structuredClone(c);
   poserLElan(apres, elanApresGain(elanDe(c), gain, plafondDElan(c, cat), 'victoire', c, cat));
