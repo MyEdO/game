@@ -268,7 +268,10 @@ function flotter(sur: HTMLElement | CaseDEffet | null, texte: string, genre: str
 const TERRE_BATTUE = '#8a7452', BREF = 1.7, ROUGE_DE_RAGE = '#c0392b';
 
 /** Ce que le studio joue des pions du plateau ouvert. */
-export const JOUES: Joues = { empreinte: (id) => { const el = plateau && enCours && figureDe(id); return el ? empreinteDe(el) : 1; }, joue: (id) => !!plateau && estJoue(figureDe(id)), rampe: (id) => !!plateau && !!figureDe(id)?.matches('.couche'), avantLeTir: (id) => (plateau ? avantLeTir(figureDe(id)) : 0), sElance: (id) => !!plateau && sElance(figureDe(id)), loin: (id, de, pris) => partDuChemin(id, typeof de === 'string' ? de : plateau?.centre(de.x, de.y, 1, de.z ?? 0), pris, (q) => (plateau ? figureDe(q) : null)) };
+export const JOUES: Joues = { empreinte: (id) => { const el = plateau && enCours && figureDe(id); return el ? empreinteDe(el) : 1; }, joue: (id) => !!plateau && estJoue(figureDe(id)), rampe: (id) => !!plateau && !!figureDe(id)?.matches('.couche'), avantLeTir: (id) => (plateau ? avantLeTir(figureDe(id)) : 0), sElance: (id, vers) => {
+  const de = plateau && figureDe(id), cible = plateau && figureDe(vers);
+  return !!de && !!cible && sElance(de, ecartDe(de, cible)[0]);
+}, loin: (id, de, pris) => partDuChemin(id, typeof de === 'string' ? de : plateau?.centre(de.x, de.y, 1, de.z ?? 0), pris, (q) => (plateau ? figureDe(q) : null)) };
 
 /** Les millisecondes des effets d'un pas, à la vitesse 1. @internal */
 export const dureeDesEffets = (effets: readonly Effet[], libre = false): number => fileDesEffets(effets, libre, JOUES).duree;
@@ -371,7 +374,7 @@ function jouerLeCoup(e: DuCoup, rang: number, t0: number, graine: number) {
   const vers = figureDe(e.vers);
   if (!vers) return;
   const de = e.de === null ? null : figureDe(e.de), pas = enCours!.vus.dessin!, apres = pas.effets.slice(rang + 1).find((a): a is DuCoup => a.quoi === 'coup' && a.de === e.de && !a.trajet), suivant = apres ? figureDe(apres.vers) : null;
-  const touche = e.issue === 'touche' || e.issue === 'critique', cible = piedDe(vers), s = echelleDe(vers), k = aLaMesure(s), coeur = coeurDe(vers), joues = sansElan(pas.effets, rang, JOUES), vol = volDe(e, joues), elance = !e.trajet && e.de !== null && joues.sElance(e.de), impact = t0 + vol, part = e.trajet ? t0 : t0 + vol - CONTACT_MS, devant = PASSE_DEVANT_MS + ARRET_MS[e.issue] + SE_DEGAGE_MS;
+  const touche = e.issue === 'touche' || e.issue === 'critique', cible = piedDe(vers), s = echelleDe(vers), k = aLaMesure(s), coeur = coeurDe(vers), joues = sansElan(pas.effets, rang, JOUES), vol = volDe(e, joues), elance = !e.trajet && e.de !== null && joues.sElance(e.de, e.vers), impact = t0 + vol, part = e.trajet ? t0 : t0 + vol - CONTACT_MS, devant = PASSE_DEVANT_MS + ARRET_MS[e.issue] + SE_DEGAGE_MS;
   const sens = orienterLeCoup(de, vers, e.issue);
   let contact: Point = [cible[0], cible[1] - coeur * s];
   const aTerre = !pas.effets.slice(rang + 1).some((a) => a.quoi === 'coup' && a.vers === e.vers) && pas.plateau.some((c) => c.id === e.vers && seCouche(c, pas.marques[c.id]));

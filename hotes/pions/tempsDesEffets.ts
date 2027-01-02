@@ -26,7 +26,7 @@ export type VisuelDuRendu = NonNullable<NonNullable<DuCoup['arrivee']>['visuel']
 export type Trajet = NonNullable<DuCoup['trajet']>;
 /** Le pion de cet id est-il joué par le studio, à terre, finit-il sa course, ce qu'il prend avant que parte son tir ou son sort, et ce qui le sépare d'un autre pion ou d'une
  *  case, en parts de ce qui sépare celle-ci du milieu des `pris`. */
-export interface Joues { joue(id: string): boolean; empreinte(id: string): number; rampe(id: string): boolean; sElance(id: string): boolean; avantLeTir(id: string): number; loin(id: string, de: string | DuDeplacement['cases'][number], pris: readonly string[]): number }
+export interface Joues { joue(id: string): boolean; empreinte(id: string): number; rampe(id: string): boolean; sElance(id: string, vers: string): boolean; avantLeTir(id: string): number; loin(id: string, de: string | DuDeplacement['cases'][number], pris: readonly string[]): number }
 
 /** La place d'un effet qui part d'un coup, d'une incantation, d'une zone, dans son créneau. */
 export const CRENEAU_MS = 720, ROULADE_MS = 1080;
@@ -54,7 +54,7 @@ const VOL_VU_MS = 160;
 /** Les millisecondes du vol d'un trajet, telles que le noyau les donne, assez pour qu'il arrive avant ce qui frappe au bout, le `visuel`. */
 export const dureeDuVol = (t: Trajet, visuel?: VisuelDuRendu | null): number => { const avant = avantDeFrapper(visuel); return Math.max(t.dureeS * 1000, avant && avant + VOL_VU_MS); };
 /** L'instant où touche un coup sans trajet : plus tard quand le studio joue qui le porte, moins s'il est lancé. */
-const contactDe = (e: DuCoup, { joue, sElance }: Joues): number => (e.de !== null && !e.trajet && joue(e.de) ? sElance(e.de) ? CHOC_DE_LA_CHARGE_MS : AVANT_LE_CHOC_MS : CONTACT_MS);
+const contactDe = (e: DuCoup, { joue, sElance }: Joues): number => (e.de !== null && !e.trajet && joue(e.de) ? sElance(e.de, e.vers) ? CHOC_DE_LA_CHARGE_MS : AVANT_LE_CHOC_MS : CONTACT_MS);
 /** Du départ d'un coup à son arrivée : son vol, ou sa fente. */
 export const volDe = (e: DuCoup, joues: Joues): number => (e.trajet && e.de !== null ? dureeDuVol(e.trajet, e.arrivee?.visuel) : contactDe(e, joues));
 /** Un État, une Psychologie qui prend quelqu'un ; ce que met le champ à le montrer avant. */

@@ -25,6 +25,7 @@ import {
   ouIlPare,
   recevoir,
   regardDe,
+  sElance,
   seRetourne,
   rompre,
   rugir,
@@ -135,6 +136,16 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(recul).toBeLessThan(0);
     expect(pli).toBeGreaterThan(0);
     expect(fin).toBeCloseTo(reprise);
+  });
+
+  it.each([-1, 1] as const)('ne garde l’élan que dans le sens de sa dernière foulée (%i)', (sens) => {
+    const el = poser(ORC, sens);
+    courir(el, [[300, 2, 32 * sens], [300, 2, -32 * sens]], 380, 1, true);
+    horloges[horloges.length - 1].currentTime = 980;
+    expect(sElance(el, -46 * sens)).toBe(true);
+    expect(sElance(el, 0.5 * sens)).toBe(true);
+    expect(sElance(el, sens)).toBe(false);
+    expect(sElance(el, 46 * sens)).toBe(false);
   });
 
   it('amorce la charge depuis le geste en cours même quand la garde revient juste avant le départ', () => {

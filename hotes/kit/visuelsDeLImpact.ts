@@ -46,12 +46,13 @@ export const VISUELS_DE_L_IMPACT = {
     const devant = (u: number, v: number): Point => [x + sens * (u * c - v * s) * k, y + (u * s + v * c) * k];
     const r = hasard(graine);
     /** La fumée naît large et déchiquetée devant la bouche, puis file dans l'axe du coup. */
+    const portee = vers ? Math.min(1, Math.hypot(vers[0] - x, vers[1] - y) / (90 * k)) : 1;
     const fumee = Array.from({ length: 10 }, (_, i) => ({ va: 1 + 4.9 * i + 4 * r(), h: (r() - 0.5) * (6 + i), monte: 3 + 11 * r(), t: 5.4 - 0.26 * i + 2 * r(), d: 12 * i, meurt: 560 + 300 * r(), b: bosses(r, 11, 0.7) }));
     const pointes = [0, 1, 2, 3, 4].map((i) => ({ a: (i - 2) * 0.4 + (r() - 0.5) * 0.14, l: [12, 18, 34, 18, 12][i] }));
     return {
       dureeMs: 900,
       peindre(ctx, ms) {
-        nuee(ctx, fumee.map((f) => { const u = fenetre(ms, f.d, 620 + f.d), avance = sortie(u), [px, py] = devant(f.va * avance, f.h * avance); return { x: px, y: py - f.monte * u * u * k, rayon: f.t * k * sortie(Math.min(1, u * 7 + 0.3)) * (1 + 0.35 * u) * (1 - 0.6 * fenetre(ms, f.meurt - 300, f.meurt) ** 2), b: f.b }; }), '#a49c90', 0.92 * (1 - fenetre(ms, 480, 900) ** 1.5));
+        nuee(ctx, fumee.map((f) => { const u = fenetre(ms, f.d, 620 + f.d), avance = sortie(u), [px, py] = devant(f.va * avance * portee, f.h * avance); return { x: px, y: py - f.monte * u * u * k, rayon: f.t * k * sortie(Math.min(1, u * 7 + 0.3)) * (1 + 0.35 * u) * (1 - 0.6 * fenetre(ms, f.meurt - 300, f.meurt) ** 2), b: f.b }; }), '#a49c90', 0.92 * (1 - fenetre(ms, 480, 900) ** 1.5));
         const flash = 1 - fenetre(ms, 50, 110) ** 2;
         if (flash < 0.3) return;
         for (const [part, teinte] of [[1, couleur], [0.55, LUMIERE]] as const) {
@@ -370,9 +371,11 @@ export const VISUELS_DE_L_IMPACT = {
     const bouffees = Array.from({ length: 8 }, (_, i) => ({ a: (sens > 0 ? 0 : Math.PI) + (r() - 0.5) * 2.6, v: 13 + 2.4 * i, t: 4.6 + r() * 3.2, monte: 3 + r() * 5, b: bosses(r, 11, 0.5) }));
     return {
       dureeMs: 620,
-      peindre(ctx, ms) {
+      derriere(ctx, ms) {
         const v = fenetre(ms, 60, 620);
         if (v > 0) nuee(ctx, bouffees.map((b) => ({ x: x + Math.cos(b.a) * (6 + b.v * sortie(v)) * k, y: y + (Math.sin(b.a) * b.v * 0.7 * sortie(v) - b.monte * v * v) * k, rayon: b.t * k * (0.5 + 0.55 * sortie(v)), b: b.b })), melange(TERRE, LUMIERE, 0.35), 1 - fenetre(v, 0.2, 0.75) ** 1.5);
+      },
+      peindre(ctx, ms) {
         for (const l of lignes) {
           const u = fenetre(ms, 30 + l.d, 250 + l.d), de = (11 + 26 * sortie(u)) * k, fin = de + l.l * k * (1 - u * u);
           if (u > 0 && u < 1) { const pts = [0, 0.3, 0.7, 1].map((t): Point => [x + Math.cos(l.a) * (fin + (de - fin) * t), y + Math.sin(l.a) * (fin + (de - fin) * t)]); pinceau(ctx, pts, (l.t + 1.8) * k * (1 - u * 0.7), ENCRE); pinceau(ctx, pts, l.t * 0.8 * k * (1 - u * 0.7), LUMIERE); }

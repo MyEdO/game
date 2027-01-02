@@ -91,14 +91,14 @@ describe('la file des effets d’un pas', () => {
   });
 
   it('seul son premier coup porte l’élan de sa course : le suivant prend le temps de s’armer', () => {
-    const { debuts, duree } = fileDesEffets([coup, coup, coup], false, { ...jouesParLeStudio, sElance: () => true });
+    const { debuts, duree } = fileDesEffets([coup, coup, coup], false, { ...jouesParLeStudio, sElance: (de, vers) => de === 'a' && vers === 'b' });
     expect(duree - debuts[2]).toBe(debuts[2] - debuts[1]);
     expect(debuts[1]).toBeLessThan(debuts[2] - debuts[1]);
   });
 
   it('ne lance que le premier coup de qui finit sa course', () => {
     const lances = { ...jouesParLeStudio, sElance: () => true }, dUnAutre = { ...coup, de: 'c' } as Effet;
-    expect([0, 1, 2].map((i) => sansElan([coup, coup, dUnAutre], i, lances).sElance('a'))).toEqual([true, false, true]);
+    expect([0, 1, 2].map((i) => sansElan([coup, coup, dUnAutre], i, lances).sElance('a', 'b'))).toEqual([true, false, true]);
   });
 
   it('un geste que suit la marche de son auteur se dit en bref, celui d’un autre prend son temps', () => {

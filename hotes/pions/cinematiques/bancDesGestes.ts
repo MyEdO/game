@@ -128,10 +128,13 @@ const poudroie = (cycle: number, ...nuages: readonly (readonly [de: number, x: n
     if (t >= 0 && t < nuage.dureeMs) nuage.peindre(ctx, t);
   }
 };
+const retombe = poudroie(PROJETE_MS, [1005, 2, 0.5], [1415, -84, 0.85], [1565, -110, 0.85]);
 /** Le coup qui l'enlève éclate sur son ventre. */
-const enleve: Alentour = (ctx, ms, { y, echelle: e }, au) => {
+const enleve = (plan: 'derriere' | 'peindre'): Alentour => (ctx, ms, place, au) => {
+  if (plan === 'derriere') retombe(ctx, ms, place, au);
+  const { y, echelle: e } = place;
   const t = (ms % PROJETE_MS - 900) * 1.9, choc = VISUELS.choc(au(6), y - 14 * e, { couleur: '#fff', echelle: 0.62 * e, graine: 2, sens: -1 });
-  if (t >= 0 && t < choc.dureeMs) choc.peindre(ctx, t);
+  if (t >= 0 && t < choc.dureeMs) choc[plan]?.(ctx, t);
 };
 /** Ce qui part de son arme, et à quelle distance de sa main, en unités. */
 const PROJECTILES: Partial<Record<NomDeTir, { objet: Objet; devant: number }>> = { arc: { objet: fleche, devant: 0 }, arbalete: { objet: carreau, devant: 13 } };
@@ -273,7 +276,7 @@ export const GESTES_DU_BANC: Readonly<Record<string, Readonly<Record<string, Ges
     'Coup de pied': joue(porte('pied')), "Coup d'épaule": joue(porte('epaule'), 'epee', 172),
   },
   'Se défendre': {
-    Parer: pare, Esquiver: joue(recoit(RECEPTIONS.manque)), Rouler: roule, Encaisser: joue(recoit(RECEPTIONS.touche)), 'Être projeté': joue(recoit([...RECEPTIONS.critique, ...depuis(REVIENT, 3640)], PROJETE_MS), 'epee', 240, 62, enleve, poudroie(PROJETE_MS, [1005, 2, 0.5], [1415, -84, 0.85], [1565, -110, 0.85])),
+    Parer: pare, Esquiver: joue(recoit(RECEPTIONS.manque)), Rouler: roule, Encaisser: joue(recoit(RECEPTIONS.touche)), 'Être projeté': joue(recoit([...RECEPTIONS.critique, ...depuis(REVIENT, 3640)], PROJETE_MS), 'epee', 240, 62, enleve('peindre'), enleve('derriere')),
     'Tomber, se relever': joue([[0, 0, 'garde'], [230, 0, 'garde'], [500, 0, 'garde', 'doux', { bassin: [0.2, 0.13], penche: 18, hoche: -7, pres: [-0.5, 0, 14], arme: [98, 0.84, 62], libre: [138, 0.8] }], ...depuis(CHUTE.slice(1), 500), [1700, -26, 'surLeDos'], ...depuis(RELEVE, 1760), [4740, 0, 'garde']], 'epee', 138, 16, undefined, poudroie(4740, [545, 21, 0.45], [915, -10, 0.85], [1060, -36, 0.85])),
   },
   Montrer: { Crier: crie, 'Crier à terre': joue([[0, -26, 'surLeDos'], ...depuis(RAGE_A_TERRE, 500), [2900, -26, 'surLeDos']]), 'Prendre peur': eprouve('effroi'), 'Perdre courage': eprouve('deroute'), "Lever son arme": joue(LEVE, 'epee', 185, 0), 'Se retourner': seRetourne },

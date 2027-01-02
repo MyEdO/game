@@ -749,10 +749,10 @@ export function immobiliser(el: HTMLElement): void {
 export const AVANT_LE_CHOC_MS = 760;
 /** Le même quand il finit sa course : le coup part dans son élan. */
 export const CHOC_DE_LA_CHARGE_MS = 210;
-/** Le pion `el` finit-il de courir ? */
-export function sElance(el: HTMLElement | null): boolean {
-  const f = el && figurants.get(el), ms = f ? instant(f) : null;
-  return !!f && ms !== null && f.courses.some(({ a }) => Math.abs(ms - a) < 200);
+/** Le pion `el` finit-il sa course dans le sens du coup ? */
+export function sElance(el: HTMLElement, dx: number): boolean {
+  const f = figurants.get(el), ms = f ? instant(f) : null;
+  return !!f && ms !== null && dx * tourneVers(f) > -1 && f.courses.some(({ a }) => Math.abs(ms - a) < 200);
 }
 /** La distance de pied à pied où deux corps se touchent sans arme, aux unités de la figurine. */
 const auContact = (a: Corps, b: Corps | undefined) => 34 + 0.28 * (a.largeur + (b ?? a).largeur);
@@ -1074,7 +1074,11 @@ export function rouler(el: HTMLElement, t0: number, vitesse: number, duree: numb
   const departDuTour = depart(f, t0 + duree + VOLTE_MS, vitesse) + t0;
   tourner(f, menace === 1 ? -1 : 1, departDuTour + VOLTE_MS);
   tourner(f, menace, departDuTour + duree - 1.5 * VOLTE_MS);
-  const jeu = ROULADE.map(([t, x, pose, ...suite]): Temps => [t0 + t * duree / fin, -menace * PAS_DE_FENTE * (x / trajet) * (1 - adoucie(fenetre(t / fin, 0.6, 1))), pose, ...suite]);
+  const jeu = ROULADE.map(([t, x, pose, ...suite]): Temps => {
+    const u = t / fin, ramasse = adoucie(fenetre(u, 0.18, 0.4)), redresse = adoucie(fenetre(u, 0.67, 1));
+    const appui = menace * PAS_DE_FENTE * (ramasse - x / trajet) * (1 - redresse);
+    return [t0 + u * duree, appui, pose, ...suite];
+  });
   ajouter(f, jeu, t0 + duree, vitesse);
 }
 /** Le pion `el` rompt le combat avec qui se tient du côté `dx`. */
