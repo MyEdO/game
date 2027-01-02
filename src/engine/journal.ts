@@ -770,7 +770,7 @@ export type RaisonDuRefus =
   | { motif: 'sortsImprimes' | 'sortsDuGabarit' | 'personnageIllisible' | 'personnageDAutreFormat' | 'talentCarriereInconnu' }
   | { motif: 'horsListes' | 'horsImprimes'; sort: { id: string } }
   | { motif: 'quota'; sort: { id: string }; liste: NomDeDonnee; n: number }
-  | { motif: 'inventoryLocked' | 'backgroundInCombat' | 'xpInCombat' | 'breakInCombat' }
+  | { motif: 'inventoryLocked' | 'backgroundInCombat' | 'xpInCombat' | 'xpEntreLesAventures' | 'breakInCombat' }
   | { motif: 'objetSansPorteur' | 'objetBrise' | 'giveNotFound' | 'loadoutNotFound' | 'loadoutConjured' | 'loadoutLast' | 'loadoutItemNotFound'
       | 'loadoutWorn' | 'mainInutilisable' | 'offHandIneligible' | 'offHandTwoHanded' | 'sangleIncompatible' | 'ramasserInconnu'
       | 'ramasserSansHeros' }
@@ -1009,6 +1009,7 @@ export type RaisonDuRefus =
   | { motif: 'incantationBloquee' | 'priereBloquee'; qui: NomDeDonnee; par: NomDeDonnee }
   | { motif: 'talentDePriereManquant'; qui: NomDeDonnee; talent: 'beni' | 'invocation' }
   | { motif: 'talentSuspendu'; qui: NomDeDonnee; talent: { id: string } }
+  | { motif: 'pouvoirPrete'; qui: NomDeDonnee; a: NomDeDonnee }
   | { motif: 'ventAbsent' | 'grimoireIllisible'; qui: NomDeDonnee; sort: { id: string }; domaine: { id: string } }
   | { motif: 'talentManquant'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }

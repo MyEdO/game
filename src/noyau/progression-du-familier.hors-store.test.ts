@@ -15,6 +15,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Coeur } from '../engine/modeleDeProgression';
+import type { JeuDeRegles } from '../engine/policy';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
@@ -57,8 +58,8 @@ const PARLEE = { '4e': ['reikspiel'], '5e': [] } as const;
 const langues = (...specs: string[]): SkillInstance[] => specs.map((spec) => ({ id: 'langue', spec, characteristic: 'intelligence', advances: 5 }));
 
 /** Un maître qui sait `SUES`, et son animal né en Personnage, à 100 000 PX, au Niveau `careerLevel`. */
-function banc({ regle = true, careerLevel = 1, coeur = '4e' as Coeur } = {}) {
-  const composer = () => composerLeJeu({ regles: { [REGLE]: regle }, coeur });
+function banc({ regle = true, careerLevel = 1, coeur = '4e' as Coeur, autres = {} as JeuDeRegles } = {}) {
+  const composer = () => composerLeJeu({ regles: { [REGLE]: regle, ...autres }, coeur });
   const b: Banc = ouvrirLeBanc({ catalogue: composer() });
   const cat = b.getState().catalogue;
   const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1 }, cat);
@@ -287,6 +288,16 @@ describe('qui achète pour le familier', () => {
     g().acheterLaCaracteristique(UID, 'intelligence');
     expect(g().refus?.raison).toEqual({ motif: 'xpInCombat' });
     expect([corps().xp, bete().xp]).toEqual([100_000, 100_000]);
+  });
+
+  it('sous la règle des PX dépensés entre les aventures, l’achat attend l’entre-deux-aventures (LDB 06 l.589)', () => {
+    const achat = (active: boolean, entracte: boolean) => {
+      const { b, g, bete } = banc({ autres: { 'depense-px-entre-aventures': active } });
+      if (entracte) b.actions.ouvrirLInterlude(1);
+      g().acheterLaCaracteristique(UID, 'intelligence');
+      return [g().refus?.raison ?? null, bete().xp! < 100_000];
+    };
+    expect([achat(false, false), achat(true, false), achat(true, true)]).toEqual([[null, true], [{ motif: 'xpEntreLesAventures' }, false], [null, true]]);
   });
 });
 

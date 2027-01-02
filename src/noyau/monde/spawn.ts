@@ -543,7 +543,7 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
   const surLeProfil = surLImprime(chars);
   const augmentations = Object.fromEntries(Object.entries(extras?.charAdvances ?? {}).map(([k, n]) => [k, Math.max(n, -Math.max(0, surLeProfil[k as CharKey]))])) as Partial<Record<CharKey, number>>;
   chars = ajoute(chars, augmentations); // LDB 06 l.147
-  const swapSkillRefs = swapGrants.flatMap((g) => ('id' in g ? [{ id: g.id, spec: g.spec, value: g.value }] : []));
+  const swapSkillRefs = swapGrants.flatMap((g) => ('id' in g ? [g] : []));
   return {
     avantTirage, chars, optPoses, optSize,
     size: optSize ?? tailleDeBase,

@@ -209,7 +209,7 @@
             }
           ]
         },
-        "maison": "CRB 039 l.153 conditionne le -1 DR aux Tests de Sociabilité à « if the Buboes can be seen or smelled » ; aucune règle ne dit quand ils le sont, aucun champ ne le modélise : les Bubons sont tenus pour visibles ou sentis, le malus s’applique toujours.",
+        "maison": "Les bubons empestent la pourriture (CRB 039 l.151) : ils se sentent toujours, et le −1 DR aux Tests de Sociabilité s’applique, que la tenue les cache ou non.",
         "source": {
           "book": "core-rulebook-5e",
           "page": 181,
@@ -275,7 +275,8 @@
         "grantsManeuvers": null,
         "passiveParOrgane": null
       }
-    ]
+    ],
+    "maison": "Leur odeur répugnante (LDB 20 l.145) se sent toujours : la pénalité aux Tests de Sociabilité s’applique, que la tenue les cache ou non."
   },
   {
     "id": "convulsions",

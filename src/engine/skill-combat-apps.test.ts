@@ -1,4 +1,5 @@
 import { elanFixe } from './elan.testkit';
+import { PLAFONDS_DE_DIFFICULTE } from './armesDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';
 import { skillAdvantageCap, combatAdvantageSkills, combatSubstitute, fearsBy } from './skillCombatApps';
@@ -22,10 +23,7 @@ const cat = catalogueDeTest({
     ...LIVRE_DES_COMPETENCES['reglesOptionnelles.json'], ...REGLES_DES_FLUX,
     { id: 'combat-longueur-arme', type: 'reglesOptionnelles', label: 'Longueur d’arme',
       citation: 'LDB 62 l.170', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
-    { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
-      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
-    { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
-      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+    ...PLAFONDS_DE_DIFFICULTE,
   ],
 });
 

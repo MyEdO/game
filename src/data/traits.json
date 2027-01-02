@@ -7033,7 +7033,16 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 84
     },
-    "maison": "DETTE de vocabulaire (#1024) : « Chaque créature supplémentaire du même type possédant le Feu de Tzeentch ajoute +1 DR, jusqu'à un maximum de +9 DR » (verbatim ci-dessus). Le RAW ne chiffre AUCUNE portée — il écrit « à proximité » — et fait désigner un focaliseur ; le canal `aura` exige une portée (`rangeChar`/`rangeM`) et aucune op ne COMPTE les porteurs d'un même type. Chiffrer la portée serait une invention."
+    "maison": "« à proximité » : 10 m, distance maison révisable. Le focaliseur est la première créature du type qui incante un Sort de Tzeentch dans le Round ; les autres, à portée, lui ont prêté leur pouvoir et n’en lancent pas.",
+    "capabilities": {
+      "pouvoirEnCommun": {
+        "dieu": {
+          "id": "tzeentch"
+        },
+        "radiusM": 10,
+        "max": 9
+      }
+    }
   },
   {
     "id": "amour",
@@ -8682,7 +8691,8 @@
         "id": "langue",
         "spec": "magick"
       },
-      "castingHunger": true
+      "castingHunger": true,
+      "facteurDeDose": 2
     }
   },
   {

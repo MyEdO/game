@@ -1,6 +1,7 @@
 /** Un corps qu'un effet fait grandir tient l'empreinte de sa Taille courante, et se pose où elle tient. LDB 85 l.342-344 ; LDB 15 l.12 ; LDB 48 l.23 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { chebyshev } from '../engine/grid';
 import type { SizeCategory } from '../engine/size';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -41,7 +42,7 @@ describe('l’empreinte suit la Taille courante', () => {
     const { scene, catalogue, battle } = banc.getState();
     expect(seChevauchent(scene!, druide(), battle!.combatants[1], catalogue)).toBe(false);
     expect([footprintN(druide(), catalogue), battle!.combatants[1].pos]).toEqual([2, { x: 5, y: 5 }]);
-    expect(Math.max(Math.abs(druide().pos!.x - 4), Math.abs(druide().pos!.y - 4))).toBe(1);
+    expect(chebyshev(druide().pos!, { x: 4, y: 4 })).toBe(1);
   });
 
   it('entre deux murs, il se serre', () => {

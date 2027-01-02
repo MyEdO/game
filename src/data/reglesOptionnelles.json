@@ -268,7 +268,23 @@
     "max": 100,
     "modificateur": "malus",
     "step": 10,
-    "hint": "Limite le total des malus dus aux circonstances d’un Test de combat. Saisissez 30 pour limiter ce total à −30 (Très Difficile), comme dans le Livre de base, ou 50 pour jouer avec les Difficultés extrêmes (EDO, appendice 2). Les États et la Maladresse du combattant ne comptent pas dans ce total."
+    "hint": "Limite le total des malus dus aux circonstances d’un Test de combat. Saisissez 30 pour limiter ce total à −30 (Très Difficile), comme dans le Livre de base. Les États et la Maladresse du combattant ne comptent pas dans ce total. Avec les Difficultés extrêmes, ce total peut toujours descendre jusqu’à −50."
+  },
+  {
+    "id": "difficultes-extremes",
+    "type": "reglesOptionnelles",
+    "label": "Difficultés extrêmes",
+    "citation": "EDO 81 l.55-64",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 146,
+      "note": "EDO 81 l.55-64"
+    },
+    "group": "Tests",
+    "kind": "flag",
+    "default": true,
+    "coeur": "4e",
+    "hint": "Deux paliers de L’Ennemi Intérieur au-delà de Très Difficile : Presque Impossible (−40) et Impossible (−50), et des malus de combat combinés jusqu’à −50. Si elles sont désactivées, ces deux paliers se jouent Très Difficile (−30)."
   },
   {
     "id": "combat-frappe-mortelle",
@@ -4030,6 +4046,21 @@
     "max": 5,
     "hint": "Combien d’adversaires de la Cible le groupe doit abattre dans le combat, par héros engagé, pour que la victoire paie la Rancune ancestrale. 0 : un seul suffit.",
     "maison": "DPG 21 l.47 ne chiffre pas ce qu’est une victoire notable. Un adversaire abattu par héros engagé est une adaptation."
+  },
+  {
+    "id": "depense-px-entre-aventures",
+    "type": "reglesOptionnelles",
+    "label": "PX dépensés entre les aventures seulement",
+    "citation": "LDB 06 l.589 ; CRB 045 l.5",
+    "source": {
+      "book": "livre-de-base",
+      "page": 43,
+      "note": "LDB 06 l.589"
+    },
+    "group": "Avancement",
+    "kind": "flag",
+    "default": false,
+    "hint": "Les PX se dépensent seulement pendant l’entre-deux-aventures. Si elle est désactivée, ils se dépensent à tout moment hors combat."
   },
   {
     "id": "humeur-des-nains",

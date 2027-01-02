@@ -119,6 +119,7 @@ import type { ParcheminPorte } from '../../engine/lecture';
 import { refusDInventaire } from '../verrousDeFiche';
 import { sortsDisponibles, sortSansTest } from '../../engine/sortsDuPnj';
 import { refusDeLaChance } from '../reserveCommune';
+import { refusDuPouvoirPrete } from '../pouvoirEnCommun';
 import { franchiseDuSurmenage } from '../../engine/surmenage';
 import { relancer, cibleDe, reverseRoll } from '../../engine/tests';
 import type { De, Jeteur } from '../../engine/tests';
@@ -490,6 +491,8 @@ export function refusDIncanter(s: JeuAvecCatalogue & Parameters<typeof magieDuLi
   const suspension = suspensionDe(caster, { category: 'spells', id: spell.id }); // HEPG 42 l.81
   if (suspension) return { motif: priere ? 'priereBloquee' : 'incantationBloquee', qui: nomDe(caster), par: dataLabel(suspension.label) };
   if (!s.battle && spell.target?.kind !== 'navire' && opsDuSortAuNavire(spell.effects).length && !navireVise(s)) return { motif: 'sansNavire' };
+  const prete = refusDuPouvoirPrete(s, caster, spell, cat);
+  if (prete) return prete;
   if (!priere && !aUnNi(spell, cat)) return { motif: 'rituelNoFormula', sort: { id: spell.id } };
   const talentManquant = prayerTalentMissing(caster, spell, cat);
   if (talentManquant) return { motif: 'talentDePriereManquant', qui: nomDe(caster), talent: talentManquant };

@@ -547,7 +547,8 @@
     "scoreThreshold": 25,
     "phases": {
       "count": 2,
-      "rounds": 3
+      "rounds": 3,
+      "minutesParRound": 10
     },
     "avantage": true,
     "roundOps": {

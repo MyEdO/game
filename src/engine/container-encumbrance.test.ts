@@ -71,6 +71,15 @@ describe('Encombrement — CONTENANTS : LDB 64 l.5', () => {
     expect(canStow(c, sac, 'sac')).toBe(false); // s'auto-ranger
   });
 
+  it.each([
+    ['une arme à deux mains', { hands: 2 }, false], ['une arme d’Allonge Longue', { reach: 'Longue' }, false],
+    ['une arme d’Allonge Moyenne', { hands: 1, reach: 'Moyenne' }, true],
+  ] as const)('%s au sac (LDB 64 l.5)', (_cas, arme, tient) => {
+    const sac = item({ uid: 'sac', container: { capacity: 8 } });
+    const objet = item({ uid: 'arme', kind: 'melee', enc: 1, ...arme });
+    expect(canStow(mk([sac, objet]), objet, 'sac')).toBe(tient);
+  });
+
   it('canStow refuse un contenant cible inexistant ou sans capacité', () => {
     const sac = item({ uid: 'sac', enc: 2, container: { capacity: 4 } });
     const objet = item({ uid: 'o', enc: 1 });

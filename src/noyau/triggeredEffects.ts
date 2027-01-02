@@ -9,6 +9,7 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
+import { dosesPourUnEffet, usageDePoison } from '../engine/consumables';
 import { typesDeLArme } from '../engine/typesDeDegats';
 import { opsHorsDeLEchec } from './verdictsDInterlude/cibles';
 import type { ActivityDef } from '../engine/activities';
@@ -1147,6 +1148,10 @@ function declenchesDesSorts(get: Get, actor: Combatant, trigger: EffectTrigger, 
   });
 }
 
+/** `arme` sans le poison qui l'enduit, d'une seule dose, quand il en faut plus à `victime`. ADE II 12 l.106 */
+const armeSurSaVictime = (arme: Weapon, victime: Combatant, cat: Catalogue): Weapon =>
+  (arme.onHitEffects?.length && dosesPourUnEffet(victime, cat) > 1 ? { ...arme, onHitEffects: arme.onHitEffects.filter((e) => !usageDePoison(e.flow)) } : arme);
+
 /**
  * DISPATCHER UNIQUE des effets déclenchés de `actor` pour un `trigger` — SOURCE UNIQUE, sans code
  * spécifique par KIND d'entité ni par trigger. Réunit TOUTES les sources d'effets portées par le
@@ -1160,7 +1165,7 @@ function declenchesDesSorts(get: Get, actor: Combatant, trigger: EffectTrigger, 
 export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): EntreeDuJournal[] {
   const etat = get();
   const cat = catalogueDu(etat);
-  const lines = effectsOf(actor, objetDuNarratif(etat.campaignNarratif, cat), ctx.weapon, cat)
+  const lines = effectsOf(actor, objetDuNarratif(etat.campaignNarratif, cat), ctx.weapon && ctx.victim ? armeSurSaVictime(ctx.weapon, ctx.victim, cat) : ctx.weapon, cat)
     .flatMap(({ effects, actif }) => (effects.some((e) => e.trigger === trigger)
       ? applyTriggeredEffects(get, actor, effects, trigger, { ...ctx, actif, ...(actif?.drDIncantation === undefined ? {} : { drDIncantation: actif.drDIncantation }) }) : [])); // VDM 63 l.267
   lines.push(...declenchesDesSorts(get, actor, trigger, ctx, cat));

@@ -42,6 +42,18 @@ export function difficulteDeLArg(arg: string): Difficulty {
   return (DIFFICULTY_LADDER as readonly string[]).includes(arg) ? (arg as Difficulty) : DIFFICULTE_PAR_DEFAUT;
 }
 
+/** Le palier auquel se joue `d` : un palier extrême, règle `difficultes-extremes` éteinte, est Très Difficile. EDO 81 l.55-64 */
+export const difficulteJouee = (d: Difficulty, cat: Catalogue): Difficulty =>
+  ((d === 'presqueImpossible' || d === 'impossible') && regleActive('difficultes-extremes', cat) === false ? 'tresDifficile' : d);
+
+/** Le plafond des malus de Difficulté combinés : `combat-plafond-malus-difficulte`, 50 au moins sous `difficultes-extremes`, aucun hors du
+ *  `4e`. LDB 14 l.93 ; EDO 81 l.57 */
+export function plafondDesMalus(cat: Catalogue): number {
+  const plafond = regleActive('combat-plafond-malus-difficulte', cat);
+  if (plafond === undefined) return Number.POSITIVE_INFINITY;
+  return regleActive('difficultes-extremes', cat) ? Math.max(plafond, -modificateurDeDifficulte('impossible', '4e')) : plafond;
+}
+
 /** Décale une difficulté de `steps` crans vers PLUS FACILE (bornée aux extrémités de l'échelle). PUR. */
 export function easeDifficulty(base: Difficulty, steps: number): Difficulty {
   const i = DIFFICULTY_LADDER.indexOf(base);

@@ -100,7 +100,7 @@ const doc = document(
     /** Seuil d'un acquis de manche (Middenball l.117 : but à 25 DR d'équipe). */
     scoreThreshold: z.number().optional(),
     /** Mi-temps (Middenball l.117 : deux mi-temps de trois tours). */
-    phases: nommerChamps(z.strictObject({ count: z.number(), rounds: z.number() }), { count: { label: 'Nombre' }, rounds: { label: 'Rounds' } }).optional(),
+    phases: nommerChamps(z.strictObject({ count: z.number(), rounds: z.number(), minutesParRound: z.number().int().positive().optional() }), { count: { label: 'Nombre' }, rounds: { label: 'Rounds' }, minutesParRound: { label: 'Minutes par Round', hint: 'L’horloge avance d’autant par Round joué' } }).optional(),
     /** Effectif du cercle qui esquive (Torchon l.107-109 : 11 danseurs, cible tirée au sort). */
     dancers: z.number().optional(),
     /** Table de score par plage de DR (Torchon l.109) — lue par `findTableEntry` via le socle. */

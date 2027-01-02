@@ -69,6 +69,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['etreinte-etouffante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 27 l.230)'],
   ['etreinte-gluante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 69 l.266-274)'],
   ['indestructible', '`mitigateIncoming` sans exception lu par `incomingDamageNullified` (VDM 63 l.151)'],
+  ['feu-de-tzeentch', '`capabilities.pouvoirEnCommun` lu par `pouvoirEnCommun.ts` : le DR des autres Horreurs à portée (EDOC 105 l.17)'],
   ['ombre-insaisissable', '`capabilities.inattaquable` et passif `inapercu` lus par le ciblage et `apercoit` (VDM 57 l.199)'],
   ['charge-inarretable', '`capabilities.avantageDeCharge` lu par `declarerLaCharge` : +3 Avantage au lieu de celui de la Charge (Lustria 76 l.27)'],
   ['frenesie-du-sang', 'Frénésie sur PB infligés — `effects` AUTHORÉ du trait (op `beginPsych`, fireTriggers onHit) (Lustria 77 l.43)'],
@@ -159,8 +160,6 @@ const COUVERT_AILLEURS = new Map<string, string>([
 const JOURNAL_MJ = new Map<string, string>([
   ['limicole', 'pas de terrain marécageux à pénalité de Mouvement'],
   ['increvable', 'recousue/ressuscitée post-combat — arbitrage MJ'],
-  // Traits des Horreurs de Tzeentch (EDO) — flavor de statbloc sans système support, desc verbatim.
-  ['feu-de-tzeentch', 'aura de feu entre Horreurs du même type — pas de système d’aura inter-créatures (MJ)'],
   // Traits de créature EDO (Appendice 2) — desc verbatim, mécaniques complexes sans système support.
   ['decerebre', 'sans I/Int/FM/Soc, joue toujours en dernier — pas de système « sans Initiative » (MJ)'],
   ['voleur-de-chair', 'revêt la peau d’un humain tué (trait de Gideon) — pas de système de déguisement (MJ)'],

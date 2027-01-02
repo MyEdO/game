@@ -1,4 +1,5 @@
 import { elanFixe } from './elan.testkit';
+import { PLAFONDS_DE_DIFFICULTE } from './armesDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { areGrappling, setGrapple, clearGrapple, grappleTierMod, grappleEnvMod, peutEtreEmpoigne } from './grapple';
@@ -24,10 +25,7 @@ const DU_CRB = { book: 'core-rulebook-5e', page: 167 };
 const LIVRE: LivreDeTest = {
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
-    { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
-      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
-    { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
-      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+    ...PLAFONDS_DE_DIFFICULTE,
   ],
   'regles.json': [{
     id: 'empoignade', type: 'regles', label: 'Empoignade', desc: '', source,
