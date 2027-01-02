@@ -118,7 +118,7 @@
 /* la carte d'un geste de la page */
 .gs-chrome .gs-carte { box-sizing: border-box; display: flex; align-items: center; gap: calc(14 * var(--u)); min-width: 0; min-height: max(40px, calc(72 * var(--u))); padding: calc(10 * var(--u)) calc(16 * var(--u)); background: rgba(var(--gs-fond), .9); }
 .gs-carte b { display: block; font: 500 calc(24 * var(--u))/1.1 Alegreya, serif; }
-.gs-carte small { display: block; }
+.gs-carte small { display: block; text-wrap: balance; }
 .gs-chrome .gs-carte:not([aria-disabled="true"]):hover { background: linear-gradient(var(--gs-survol), var(--gs-survol)), rgba(var(--gs-fond), .9); }
 .gs-carte[aria-disabled="true"] { color: var(--gs-refuse); }
 /* le panneau */
@@ -272,14 +272,15 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-panneau .gs-scores { grid-template-columns: repeat(var(--par-rang), minmax(min-content, 1fr)); }
 .gs-panneau .gs-scores small { overflow-wrap: break-word; }
 .gs-chrome .gs-scores > button:hover { background: none; color: var(--gs-or-vif); }
-/* des choses dites une par ligne : son signe ou le visage de qui l'offre, son nom, à droite sa mesure */
+/* des choses dites une par ligne : son signe ou le visage de qui l'offre, son nom, dessous sa mesure */
 .gs-corps > .gs-lignes { margin: calc(12 * var(--u)) calc(32 * var(--u)) 0; }
 .gs-lignes { display: grid; gap: max(4px, calc(6 * var(--u))); padding: 0; list-style: none; }
-.gs-chrome .gs-lignes > li { --signe: max(28px, calc(36 * var(--u))); display: grid; grid-template-columns: var(--signe) minmax(0, 1fr) fit-content(60%); gap: max(9px, calc(12 * var(--u))); align-items: center; min-height: var(--signe); font: 600 max(16px, calc(20 * var(--u)))/1.15 "Alegreya Sans", sans-serif; color: var(--gs-os); }
-.gs-lignes > li > i { display: grid; place-items: center; }
+.gs-chrome .gs-lignes > li { --signe: max(28px, calc(36 * var(--u))); display: grid; grid-template-columns: var(--signe) minmax(0, 1fr); gap: 0 max(9px, calc(12 * var(--u))); align-items: center; min-height: var(--signe); font: 600 max(16px, calc(20 * var(--u)))/1.15 "Alegreya Sans", sans-serif; color: var(--gs-os); }
+.gs-lignes > li > i { grid-row: 1 / span 2; display: grid; place-items: center; }
+.gs-lignes > li > span:last-child { grid-row: 1 / span 2; }
 .gs-lignes > li > i > :is(svg, .ecu) { width: calc(var(--signe) * .78); height: calc(var(--signe) * .78); color: var(--gs-or); }
 .gs-chrome :is(.gs-lignes > li > i, .gs-menace) > .portrait { flex: none; box-sizing: border-box; width: var(--signe); height: var(--signe); padding: 0; overflow: hidden; border-radius: 50%; }
-.gs-lignes > li > em { font-style: normal; text-align: right; color: var(--gs-or); }
+.gs-lignes > li > em { font-style: normal; font-size: .88em; text-wrap: balance; color: var(--gs-or); }
 .gs-lignes > .mal > em { color: inherit; }
 .gs-lignes > .precieux { color: var(--gs-or-vif); }
 .gs-chrome .gs-lignes > .mal, .gs-lignes > .mal > i > svg { color: var(--gs-perte); }
@@ -298,7 +299,7 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-chose:not(:has(> em)) > small { grid-column: 2 / -1; }
 .gs-chose > .gs-touche { position: absolute; top: auto; bottom: 0; left: calc(var(--m) - 12px); min-width: 17px; height: 17px; padding: 0; border: 0; border-radius: 50%; background: rgb(var(--gs-contour)); font: 600 12px/17px "Alegreya Sans", sans-serif; text-align: center; }
 .gs-choses:not(.a-choisir) > .gs-chose.long { grid-column: 1 / -1; }
-.gs-choses:not(.a-choisir) > .gs-chose.long > em { grid-column: 2 / -1; font-size: max(15px, calc(20 * var(--u))); line-height: 1.25; white-space: normal; }
+.gs-choses:not(.a-choisir) > .gs-chose.long:not(:has(> small)) > em { grid-column: 2 / -1; font-size: max(15px, calc(20 * var(--u))); line-height: 1.25; white-space: normal; }
 .gs-choses.serrees { --m: max(24px, calc(34 * var(--u))); --corps: max(14px, calc(19 * var(--u))); grid-auto-flow: dense; grid-template-columns: repeat(auto-fit, minmax(max(104px, calc(160 * var(--u))), 1fr)); gap: calc(10 * var(--u)) calc(8 * var(--u)); }
 .gs-choses.serrees > .gs-chose { column-gap: max(5px, calc(8 * var(--u))); }
 .gs-choses.serrees > .gs-chose > b { font-size: clamp(12px, calc((100cqw - var(--m) - 8 * var(--u)) / var(--lettres) * 1.8), var(--corps)); }
@@ -314,7 +315,8 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
 .a-choisir .gs-chose > * { grid-column: 1; grid-row: auto; max-width: 100%; }
 :is(.a-choisir .gs-chose, .gs-regardee) > .gs-medaillon > svg { width: 82%; height: 82%; }
 .a-choisir .gs-chose > b { margin-top: calc(7 * var(--u)); max-width: none; font-size: clamp(12px, calc(var(--place) / var(--lettres) * 1.9), var(--corps)); overflow: visible; }
-.a-choisir .gs-chose > small { order: 1; }
+.a-choisir .gs-chose > small { order: 1; white-space: normal; text-wrap: balance; }
+.gs-a-completer .gs-chose > small { color: var(--gs-refuse); font-weight: 700; }
 .a-choisir .gs-chose > em { order: 2; }
 .a-choisir .gs-chose > span:not(:first-child, .gs-une-case) { order: 3; display: grid; justify-items: center; min-height: 1.2em; font: 500 var(--precise)/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .a-choisir .gs-lieu-signe { gap: calc(6 * var(--u)); font: inherit; color: inherit; white-space: nowrap; }
@@ -347,6 +349,7 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
 .gs-choses.ou > * + *::before { content: "ou"; position: absolute; right: 100%; top: calc(var(--m) / 2); transform: translateY(-50%); width: calc(46 * var(--u)); text-align: center; font: italic 500 max(15px, calc(21 * var(--u)))/1 Alegreya, serif; color: var(--gs-os-2); }
 /* ce qui se dose : le médaillon cerclé de ses crans, les pris en or, entre son moins et son plus, son chiffre à son pied */
 .gs-dose { --m: max(50px, calc(80 * var(--u))); position: relative; min-width: 0; }
+.gs-choses.a-choisir:has(> .gs-dose:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 0; }
 .gs-dose > .gs-chose { width: 100%; }
 .a-choisir .gs-dose > .gs-chose { grid-template-rows: calc(var(--m) + 16 * var(--u)) auto auto; }
 .a-choisir .gs-dose > .gs-chose > .gs-medaillon { margin: calc(8 * var(--u)); }
@@ -534,7 +537,7 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
 .gs-curseur .reglette > input:focus-visible ~ i { outline-color: var(--gs-os); }
 .gs-curseur .reglette:has(> :disabled) :is(u, i) { background: var(--gs-refuse); }
 .gs-chrome .gs-reglage { box-sizing: border-box; position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(4 * var(--u)) calc(16 * var(--u)); min-height: max(40px, calc(56 * var(--u))); padding: calc(6 * var(--u)) calc(16 * var(--u)); border: calc(3 * var(--u)) solid transparent; background: rgba(var(--gs-fond), .9); }
-.gs-chrome .gs-reglage > :is(b, button):first-child { flex: 1 1 min-content; min-width: 0; font: 500 max(16px, calc(21 * var(--u)))/1.2 Alegreya, serif; overflow-wrap: break-word; }
+.gs-chrome .gs-reglage > :is(b, button):first-child { flex: 1 1 8em; min-width: 0; font: 500 max(16px, calc(21 * var(--u)))/1.2 Alegreya, serif; overflow-wrap: break-word; }
 .gs-precisions { display: grid; }
 .gs-precisions > small { grid-area: 1 / 1; }
 .gs-precisions > [aria-hidden] { visibility: hidden; }
@@ -596,7 +599,7 @@ button.gs-chose:not([aria-disabled="true"]):hover > :first-child { transform: tr
 }
 @media (max-width: 899px) and (orientation: portrait) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat, .gs-commandes, .gs-apercu) { --u: calc(100vw / 720); } }
 /* au pouce, les crans de deux choses voisines se tiennent à l'écart */
-@media (max-width: 899px) and (orientation: portrait) { .gs-choses.a-choisir:has(> .gs-dose) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 899px) and (orientation: portrait) { .gs-choses.a-choisir:has(> .gs-dose:nth-child(n)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 899px) and (orientation: portrait) { .gs-ecran > header:has(> .gs-bourse) > :is(h1, .gs-devise) { max-width: calc(100vw - 280 * var(--u)); } }
 @media (max-width: 899px) and (orientation: portrait) { :is(.gs-chrome, .gs-ecran > header) > .gs-bourse { left: auto; right: calc(14 * var(--u)); top: calc(84 * var(--u)); max-width: calc(330 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)); } }
 @media (max-height: 500px) and (orientation: landscape) { :is(.grande-scene, .gs-voile, .gs-devant, .gs-combat, .gs-commandes, .gs-apercu) { --u: calc(100vh / 760); } }

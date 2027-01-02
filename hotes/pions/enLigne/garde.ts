@@ -9,7 +9,7 @@ import { garanti } from '../../../src/lib/garanti';
 export type Sauvegarde = PartieEnvoyee['save'];
 
 /** L'emplacement de la campagne en ligne du jeu `jeu`, distinct de celui de la partie seule. */
-const enLigneDe = (jeu: JeuQuiRelitSesSauvegardes): JeuQuiRelitSesSauvegardes => ({ ...jeu, id: jeu.id + '-en-ligne' });
+export const enLigneDe = (jeu: JeuQuiRelitSesSauvegardes): JeuQuiRelitSesSauvegardes => ({ ...jeu, id: jeu.id + '-en-ligne' });
 /** La clé du participant que ce joueur est dans la campagne en ligne gardée, à la date de sa sauvegarde. */
 const cleDuParticipant = (jeu: JeuQuiRelitSesSauvegardes): string => `wfrp4.en-ligne.${jeu.id}.participant`;
 /** Garde le monde `monde` de la campagne en ligne du jeu `jeu`, à la place du précédent. */

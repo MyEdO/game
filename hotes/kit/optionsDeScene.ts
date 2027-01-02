@@ -33,7 +33,7 @@ export interface VueDesOptionsDeScene {
 
 const MOTS = {
   titre: 'Options', sous: 'La partie attend', chercher: 'Chercher une règle', confort: 'Confort', regles: 'Règles de la partie', son: 'Son', affichage: 'Affichage et thème', combat: 'Combat et dés',
-  livre: 'Ce que dit le livre', depart: 'Le réglage de départ', selonLeLivre: 'selon le livre', commeAuDepart: 'comme au départ', valeurs: 'Dans cette partie', revenir: 'Revenir à', remettre: 'Remettre les règles de départ',
+  livre: 'Ce que dit le livre', depart: 'Le réglage de départ', selonLeLivre: 'selon le livre', commeAuDepart: 'réglages de départ', valeurs: 'Dans cette partie', revenir: 'Revenir à', remettre: 'Remettre les règles de départ',
 };
 /** Ce que des valeurs côte à côte comptent de lettres au plus dans une tuile. */
 const LETTRES_EN_SEGMENTS = 26;
@@ -69,7 +69,7 @@ const section = (id: string, nom: string, dit: string, corps: string): string =>
 /** Ce que les règles `regles` disent d'elles : le livre, le départ du jeu, ou combien le joueur en a changé. */
 function changees(regles: readonly RegleEnScene[]): string {
   const n = regles.filter((r) => r.changee).length;
-  return n === 0 ? (regles.every((r) => r.depart.duLivre) ? MOTS.selonLeLivre : MOTS.commeAuDepart) : n === 1 ? 'une changée' : `${enLettres(n)} changées`;
+  return n === 0 ? (regles.every((r) => r.depart.duLivre && !r.maison) ? MOTS.selonLeLivre : MOTS.commeAuDepart) : n === 1 ? 'une changée' : `${enLettres(n)} changées`;
 }
 
 /** Ce que le panneau règle de la règle `r` : le retour au départ si sa tuile offre le reste, sinon ses valeurs, celle du départ marquée. */

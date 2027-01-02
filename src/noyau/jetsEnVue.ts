@@ -67,7 +67,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import { accorder, t } from '../i18n';
+import { interpolate, t } from '../i18n';
 import { attackWeaponOf } from './combat/arme';
 import { contreSortAttendu } from './combat/contreSort';
 import { effectiveSpellOf } from './combat/surincantation';
@@ -159,7 +159,7 @@ export const libelleDuSeuil = (seuil: SeuilDeSauvegarde, cat: Catalogue = catalo
 /** Le total d'un dé nu, dans la lecture de l'étape : avec son unité, ou confronté à son seuil. */
 export function lectureDuTotal(de: MesureDUnDe, total: number, cat: Catalogue = catalogueDuProcessus()): string {
   if (de.seuil) return `${total} ${signeDuSeuil(de.seuil, total)} ${libelleDuSeuil(de.seuil, cat)}`;
-  return de.unite ? accorder(`${total} ${de.unite}`) : String(total);
+  return de.unite ? interpolate(`{n} ${de.unite}`, { n: total }) : String(total);
 }
 
 /** Le nom de la rencontre que lit l'étape à table `s`, une fois son dé tombé : celui de sa rangée. MyEdO/game#7827 */
@@ -396,7 +396,11 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const jetDeReponse = reponse.genre === 'test' && reponse.jet;
   const naturel = r && jetDeReponse && jetPropre(r, true, jetDeReponse.forcee, cat);
   const test = naturel && hydrateTR({ ...naturel, base });
-  const opposition = revele && test && !jetDeReponse.forcee ? oppositionEnVue(resoudreOppositionDeCascade(test, fige, base)) : null;
+  const autre = step.second && r?.secondeLecture;
+  const contre = (jet: TestResult, valeur: number | undefined): OppositionEnVue => oppositionEnVue(resoudreOppositionDeCascade(jet, fige, valeur));
+  const premiere = revele && test && !jetDeReponse.forcee ? contre(test, base) : null;
+  // Deux lectures départagées n'ont pas de vainqueur commun. LDB 12 l.206
+  const opposition = premiere && autre && contre(hydrateTR({ ...autre, base: step.second?.base }, cat), step.second?.base).gagnante !== premiere.gagnante ? null : premiere;
   const duel = vue(flux, [adversaire, reponse, ...seconde], opposition, undefined, estEtendue(step) ? 'etendu' : 'oppose');
   if (s.pendingCascade?.participants[s.pendingCascade.cursor] === step && !step.participants) {
     const marchandage = marchandageEnVue(s, step, revele && !!r, cat);

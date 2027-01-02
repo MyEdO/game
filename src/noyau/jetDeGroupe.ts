@@ -288,8 +288,8 @@ export const ligneReportee = (c: Pick<LigneMontee, 'base' | 'mods' | 'modsDR'> &
 /** Le Soutien du jet `c` : ses aidants qui jettent avec lui (Test étendu au `5e`, CRB 076 l.115), sinon son Soutien fondu. */
 export const soutienDuCandidat = (c: JetDuGroupe) => (c.aidants ? { aidants: c.aidants } : c.support ? { support: c.support } : {});
 
-/** L'outil du jet `c`, et ce qu'il ajoute à son Test raté. LDB 60 l.22, l.50, l.58 */
-export const outilDuCandidat = (c: JetDuGroupe) => ({ ...(c.itemUid !== undefined ? { itemUid: c.itemUid } : {}), ...(c.drSiRate ? { drSiRate: c.drSiRate } : {}) });
+/** L'outil du jet `c`, ce qu'il ajoute à son Test raté, et sa seconde lecture. LDB 60 l.22, l.50, l.58 ; LDB 12 l.206 */
+export const outilDuCandidat = (c: JetDuGroupe) => ({ ...(c.second === undefined ? {} : { second: c.second ?? undefined }), ...(c.itemUid !== undefined ? { itemUid: c.itemUid } : {}), ...(c.drSiRate ? { drSiRate: c.drSiRate } : {}) });
 
 /** `porteur` sans les champs de sa ligne. */
 const sansLaLigne = (porteur: object) => Object.fromEntries(Object.entries(sansCibleMesuree(porteur)).filter(([k]) => !CHAMPS_DE_LA_LIGNE.includes(k)));

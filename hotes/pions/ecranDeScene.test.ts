@@ -264,7 +264,7 @@ const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] =>
 /** La page du groupe, hors du départ d'un voyage. */
 const page: VueDeLaCompagnie = {
   nom: null, membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', troupe: null, renvoyer: false, route: false, faits: ['3 jours de vivres'], bourse: { argent: { gold: 2, silver: 0, brass: 0 } }, outils: [], gestes: [], suite: null, refus: null,
-  commun: { scores: [{ nom: 'Mêlée', valeur: '45' }], porte: [{ nom: 'Dague', valeur: 'Dégâts +6' }], sac: ['Corde'], distingue: [{ nom: 'Robuste' }] },
+  commun: { scores: [{ nom: 'Mêlée', valeur: '45' }], porte: [{ nom: 'Dague', valeur: 'Dégâts +6' }], sac: [{ nom: 'Corde' }], distingue: [{ nom: 'Robuste' }] },
 };
 
 it('une partie reprise s’ouvre sur sa page, sans scène montrée encore ; fermer ce qui n’est pas ouvert ne pose rien', () => {

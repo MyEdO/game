@@ -139,17 +139,17 @@ describe('deux bandes hostiles au même lieu (MyEdO/game#7875)', () => {
     const [chef] = effectifDeLaCompagnie(etat(o), l);
     const siens = effectifDeLaCompagnie(etat(o), etat(o).compagnieDuGroupe).map((h) => h.id), membres = effectifDeLaCompagnie(etat(o), l).map((h) => h.id);
     expect(rencontreEnScene(etat(o))).toEqual({
-      lieu: 'Ruines', reponse: null, combien: { icone: 'nautique/equipage', nom: '2', dit: 'Vous êtes 2.' }, siens,
-      bandes: [{ id: l, nom: 'Ligue', membres, neutre: false, signes: [{ icone: 'nautique/equipage', nom: '3', dit: `3 combattants, avec ${chef.label} à leur tête` }, expect.objectContaining({ nom: presence })] }],
+      lieu: 'Ruines', reponse: null, combien: { icone: 'action/enroler', nom: '2', dit: 'Vous êtes 2.' }, siens,
+      bandes: [{ id: l, nom: 'Ligue', membres, neutre: false, signes: [{ icone: 'action/enroler', nom: '3', dit: `3 combattants, avec ${chef.label} à leur tête` }, expect.objectContaining({ nom: presence })] }],
     });
     const [etape] = etat(o).pendingCascade!.participants;
     expect(etape.options!.every((x) => !!x.detail)).toBe(true);
   });
 
   it.each<[number, number, string]>([
-    [2, 1, 'Puissance de bataille : 50 pour vous, 10 pour eux. Vous avez largement le dessus.'],
-    [1, 2, 'Puissance de bataille : 10 pour vous, 50 pour eux. Ils sont bien plus forts que vous. Vous avez toutes les chances d’y mourir.'],
-    [1, 1, 'Puissance de bataille : 50 pour vous, 50 pour eux. Ils sont au moins aussi forts que vous.'],
+    [2, 1, 'Puissance de bataille : 50 contre 10. Vous avez largement le dessus.'],
+    [1, 2, 'Puissance de bataille : 10 contre 50. Ils sont bien plus forts : vous risquez d’y mourir.'],
+    [1, 1, 'Puissance de bataille : 50 contre 50. Ils sont au moins aussi forts que vous.'],
   ])(
     'à %i contre %i, « Attaquer » dit d’avance les deux Puissances de bataille et ce qu’elles valent (ADE II 08 ; MyEdO/game#8041)', (nous, eux, prevision) => {
       const o = lancee();

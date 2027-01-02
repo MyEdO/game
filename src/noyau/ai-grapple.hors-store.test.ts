@@ -115,6 +115,10 @@ describe('IA Empoignade — dispatch (runEnemyAI) : l’Empoigné LUTTE, le tire
     const log = aiTurnLog();
     const last = log[log.length - 1];
     expect(last?.action.startsWith('empoignade')).toBe(true); // a LUTTÉ
+    const [adverse] = banc.getState().pendingCascade!.participants;
+    expect([adverse.kind, adverse.actorId, adverse.result, banc.getState().battle!.acted], 'le tour attend la Force du héros').toEqual(['adverseDuTestOppose', 'h', null, false]);
+    banc.getState().jetLancer('cascade', adverse.id);
+    banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.acted).toBe(true); // le Test opposé EST l'Action (l.159)
   });
 

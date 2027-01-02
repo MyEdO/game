@@ -17,6 +17,7 @@ import {
   ref,
   refs,
   refOuSpec,
+  specDe,
 } from '../../grammaire/ref';
 import { talentRefSchema } from '../../grammaire/reference';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
@@ -63,6 +64,10 @@ const doc = document(
     sac: z.literal(true).optional(),
     /** Les accords que la faction passe (`noyau/accords.ts`) ; absente : elle ne traite avec personne. LDB 54 l.84-86 ; MSR 80 l.73 ; MyEdO/game#7712 */
     traite: enumNomme({ accords: 'Tout, sauf un mariage', mariages: 'Tout, mariages compris' }).optional(),
+    /** La langue de la faction (Spécialisation de Langue), qu'il faut comprendre pour traiter avec elle (`seComprennent`) ; absente : celle de tout le monde. Lustria 54 l.79-91 */
+    langue: specDe('skill', 'langue').optional(),
+    /** La faction ne prend ni ne verse d'argent : nul présent, nul accord dont le dû se paie en pièces (`noyau/accords.ts`). Lustria 55 l.9 ; Lustria 56 l.87 */
+    sansArgent: z.literal(true).optional(),
     /** Ce dont se soucie la faction quand elle bâtit aux lieux qu'elle tient (`noyau/chantierDuLieu.ts`). MyEdO/game#6075 */
     penchants: themesPesesSchema.optional(),
     /** Les Signes secrets par lesquels la faction recrute : son affiche n'est lue que de qui les connaît (`litSesSignes`) ;
@@ -108,6 +113,8 @@ const doc = document(
     usages: { label: 'Usages de la réserve', hint: 'Les Activités par où sa compagnie se sert de ce qu’elle a mis en réserve', texte: { regime: 'technique' } },
     sac: { label: 'Met à sac', hint: 'Un lieu qu’elle prend de force est pillé' },
     traite: { label: 'Traite', hint: 'Les accords qu’elle passe avec d’autres ; vide, elle ne traite avec personne' },
+    langue: { label: 'Langue', hint: 'Celle qu’il faut comprendre pour traiter avec elle ; vide, la langue de tout le monde' },
+    sansArgent: { label: 'Refuse l’argent', hint: 'Ni présent, ni accord dont le dû se paie en pièces' },
     penchants: { label: 'Ce dont elle se soucie', hint: 'Ce qu’elle bâtit d’abord aux lieux qu’elle tient' },
     signes: { label: 'Signes secrets', hint: 'La Compétence sans laquelle nul ne lit ses annonces de recrutement ; vide, elle recrute au grand jour' },
     embleme: { label: 'Emblème', hint: 'Emblème de la garde-robe que portent les membres de la faction' },

@@ -21,7 +21,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { pluriel, t } from '../i18n';
+import { t } from '../i18n';
 import type { TableStepDef } from './tableDEtape';
 import { entreesDeLEmission } from './effets/journal';
 import { jouerLeFlowDeLaCompagnie, refusDOuvrirLeFlow } from './effets/effets';
@@ -455,7 +455,7 @@ function recevoirLaRencontre(get: Get, set: Set, r: RencontreTiree): { applique?
   ] : [];
   const relances = !rangee.defavorable || relance ? 0 : relancesDuTirage(get(), voyageurs, racine).reduce((n, { effet }) => n + (effet.regimeDeRelance?.restantes ?? 1), 0);
   const options = [
-    ...(evitable ? [{ key: 'eviter', label: t('step.rencontrePrevue.eviter', { n: eclaireur.detour, s: pluriel(eclaireur.detour) }) }] : []),
+    ...(evitable ? [{ key: 'eviter', label: t('step.rencontrePrevue.eviter', { n: eclaireur.detour }) }] : []),
     ...(relances > 0 ? [{ key: 'relancer', label: relances > 1 ? t('step.rencontrePrevue.relancer', { n: relances }) : t('step.rencontrePrevue.derniereRelance') }] : []),
   ];
   const referent = options.length ? referentDesVoyageurs(get(), voyageurs) : undefined;

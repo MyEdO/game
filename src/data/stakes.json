@@ -757,7 +757,7 @@
     "type": "stakes",
     "label": "Retirer la voile (chavirage)",
     "cascade": "voyage",
-    "template": "Échec : chavirage — {rounds} Test(s) de redressement, puis naufrage.",
+    "template": "Échec : chavirage — {rounds} {rounds:Test|Tests} de redressement, puis naufrage.",
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
@@ -808,7 +808,7 @@
     "type": "stakes",
     "label": "Évitement d’un péril",
     "cascade": "voyage",
-    "template": "Échec : {hits} coup(s) à la coque, {damagePerHit} Dégâts par coup.",
+    "template": "Échec : {hits} {hits:coup|coups} à la coque, {damagePerHit} {damagePerHit:Dégât|Dégâts} par coup.",
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
@@ -910,7 +910,7 @@
     "type": "stakes",
     "label": "Survitesse",
     "cascade": "voyage",
-    "template": "Survitesse M+{overM} — {damage} Dégât(s) de coque par Test raté.",
+    "template": "Survitesse M+{overM} — {damage} {damage:Dégât|Dégâts} de coque par Test raté.",
     "form": "descripteur",
     "source": {
       "book": "mer-des-griffes",
@@ -2483,7 +2483,7 @@
     "type": "stakes",
     "label": "Désengagement — Retraite stratégique",
     "cascade": "flux",
-    "template": "{cout} Avantage(s) de la réserve du camp : vous vous éloignez de vos adversaires sans pénalité.",
+    "template": "{cout} {cout:Avantage|Avantages} de la réserve du camp : vous vous éloignez de vos adversaires sans pénalité.",
     "form": "descripteur",
     "rule": {
       "id": "desengagement",
@@ -3638,7 +3638,7 @@
     "type": "stakes",
     "label": "Exposition à la Corruption",
     "cascade": "combat",
-    "template": "Ce qu’il a affronté ou approché l’expose à la Corruption. S’il échoue, il gagne {gainEchec} Point{s} de Corruption.",
+    "template": "Ce qu’il a affronté ou approché l’expose à la Corruption. S’il échoue, il gagne {gainEchec} {gainEchec:Point|Points} de Corruption.",
     "form": "descripteur",
     "rule": {
       "id": "influences-corruptrices",
@@ -3655,7 +3655,7 @@
     "type": "stakes",
     "label": "Parade d’un gain de Corruption",
     "cascade": "combat",
-    "template": "Réussi : {gain} point(s) de Corruption écarté(s). Raté : gagné(s).",
+    "template": "Réussi : {gain} {gain:point de Corruption écarté|points de Corruption écartés}. Raté : {gain:gagné|gagnés}.",
     "form": "descripteur",
     "rule": {
       "id": "invocation-d-atharti",
@@ -3672,7 +3672,7 @@
     "type": "stakes",
     "label": "Parade risquée d’un gain de Corruption",
     "cascade": "combat",
-    "template": "Réussi : {gain} point(s) de Corruption écarté(s). Raté : gagné(s), et autant de plus que de DR d’échec.",
+    "template": "Réussi : {gain} {gain:point de Corruption écarté|points de Corruption écartés}. Raté : {gain:gagné|gagnés}, et autant de plus que de DR d’échec.",
     "form": "descripteur",
     "rule": {
       "id": "invocation-d-atharti",
@@ -4909,6 +4909,23 @@
     }
   },
   {
+    "id": "test-de-barre",
+    "type": "stakes",
+    "label": "Tenir la barre",
+    "cascade": "combat",
+    "template": "Réussi : ses DR s’ajoutent à ceux du Test de Navigation. Échec Stupéfiant ou Maladresse : le barreur passe par-dessus bord.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-equipage-manoeuvre",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 65,
+      "note": "MSRC 39 l.57"
+    }
+  },
+  {
     "id": "vdm-mouvement-du-vortex",
     "type": "stakes",
     "label": "Mouvement du vortex",
@@ -5295,6 +5312,38 @@
       "book": "livre-de-base",
       "page": 157,
       "note": "LDB 13 l.67"
+    }
+  },
+  {
+    "id": "embuscade-surprendre",
+    "type": "stakes",
+    "label": "Embuscade — surprendre les guetteurs",
+    "cascade": "combat",
+    "rule": {
+      "id": "embuscade-surprise",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 157,
+      "note": "LDB 13 l.67"
+    }
+  },
+  {
+    "id": "embuscade-rester-inapercu",
+    "type": "stakes",
+    "label": "Rester inaperçu — Test opposé",
+    "cascade": "combat",
+    "template": "Au DR le plus élevé, l’adversaire ne vous repère pas et ne perce pas vos ténèbres. Sinon, il y parvient.",
+    "form": "descripteur",
+    "rule": {
+      "id": "embuscade-surprise",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 64,
+      "note": "VDM 27 l.183 ; VDM 75 l.447 ; LDB 12 l.160"
     }
   },
   {

@@ -4,16 +4,16 @@
  * `hotes/pions/plateaux.ts`.
  */
 import { campagneDuPaquet, nomDeLaRoute, paquetDuJeu, sceneEnJeu, type Scene } from '../noyau';
-import type { Livre } from '../data/schemas/catalogue/composition';
+import type { CompositionDuProjet } from '../data/schemas/catalogue/composition';
 import { composerLeJeu } from './catalogue';
 import { terrainDeLaScene } from './projection';
 import { type TerrainEnVue } from './formesDeLaProjection';
 
-/** Un paquet de projet tel que lu sur disque : son chemin sous `projets/`, son document et le livre de son projet. */
+/** Un paquet de projet tel que lu sur disque : son chemin sous `projets/`, son document et la composition de son projet. */
 export interface PaquetLu {
   readonly fichier: string;
   readonly paquet: { readonly scenes: readonly unknown[] } & Readonly<Record<string, unknown>>;
-  readonly livre: Livre;
+  readonly composition: CompositionDuProjet;
 }
 
 /** Une scène d'un projet : la scène passée par la porte, et les noms des lieux et des routes qui y entrent. */
@@ -32,8 +32,8 @@ export interface ProjetDesPlateaux {
 
 /** Les plateaux de chacun des `paquets`. */
 export function plateauxDesProjets(paquets: readonly PaquetLu[]): ProjetDesPlateaux[] {
-  return paquets.map(({ fichier, paquet, livre }) => {
-    const { id, label, scenes, worldMap } = paquetDuJeu(campagneDuPaquet(paquet, fichier, composerLeJeu({ regles: {}, livre })));
+  return paquets.map(({ fichier, paquet, composition }) => {
+    const { id, label, scenes, worldMap } = paquetDuJeu(campagneDuPaquet(paquet, fichier, composerLeJeu({ regles: {}, ...composition })));
     return {
       id,
       libelle: label,

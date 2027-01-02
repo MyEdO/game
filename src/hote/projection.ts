@@ -18,7 +18,6 @@ import { listeEt, t } from '../i18n';
 import { texteDeLaRevelation } from './journalDesRevelations';
 import { banniereDe } from './campDuCombattant';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
-import { avecSigne } from '../lib/avecSigne';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   butsAuSol,
@@ -49,9 +48,6 @@ import {
   gestesDExploration,
   gestesDuMobileDuTour,
   apercuDuPreview,
-  apercuSurLaCible,
-  chancesDuCoupVise,
-  pourcentDit,
   couvertDeLApercu,
   jetsEnVue,
   consequencesDeLEtape,
@@ -109,13 +105,13 @@ import {
   contourDeLaPart,
   distanceEnMots,
   entreesDeLaVue,
+  nappesEnVue,
   regardsDuGroupe,
   solDuTour,
   solEnVue,
   touchesDeLaPose,
   zoneEnPose,
   zoneSousLeCurseur,
-  zonesQuiDurentEnVue,
   type CheminVise,
   type PartDeZone,
   type SolDuTour,
@@ -158,7 +154,7 @@ const terrainAuSolRetenu = memoParIdentiteEtDeps<TerrainEnVue, TerrainEnVue>();
 function solDeLaScene(etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): { cle: string; sol: SolEnVue } {
   const yeux = regardsDuGroupe(scene, etat, cat), { voile, ...lumiere } = entreesDeLaVue(etat, cat);
   const auSol = (cases: readonly PartDeZone[], couleur: string | null) => cases.map((c): NappeAuSol => ({ contour: contourDeLaPart(c), z: c.z ?? 0, couleur }));
-  const nappes = [...zonesQuiDurentEnVue(etat).flatMap((z) => auSol(z.cases, z.couleur)), ...auSol(etat.actorAoe?.cases ?? [], null)];
+  const nappes = nappesEnVue(etat).flatMap(({ cases, couleur }) => auSol(cases, couleur));
   return { cle: JSON.stringify([yeux, lumiere, voile, nappes]), sol: { nappes, vu: (z) => solEnVue(scene, yeux, lumiere, voile.fumee, z, cat) } };
 }
 
@@ -167,7 +163,7 @@ function solDeLaScene(etat: EtatPourLaProjection, scene: Scene, cat: Catalogue):
 function terrainLibre(etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue {
   const terrain = terrainLibreRetenu(scene.emprises ?? scene.layers, [scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.layers, cat, ...scene.entities.filter((e) => e.kind === 'prop')], () => ({
     w: 0, h: 0, metresParCase: sceneMetresPerTile(scene), cases: [], appareils: {}, cretes: [], montants: [], hauteursParCouche: {}, coques: [], parLeMonde: [],
-    aretes: [], motifs: {}, decors: [], buts: [], toits: [], batis: [], palier: ambientScalar(scene, etat.gameTime, etat.lightLevel, cat), lueurs: [],
+    aretes: [], motifs: {}, decors: [], buts: [], nappes: [], toits: [], batis: [], palier: ambientScalar(scene, etat.gameTime, etat.lightLevel, cat), lueurs: [],
     horsCarte: horsCarteEnVue(null, cat), zoneJouable: { x: 0, y: 0, w: 0, h: 0 }, libre: { ...etat, catalogue: cat },
   }));
   const { cle, sol } = solDeLaScene(etat, scene, cat);
@@ -254,8 +250,8 @@ export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
   const { masque } = visionDuMonde({ ...etat, scene });
   const connus = entitesConnues(etat).filter((e) => e.genre === 'prop');
   const palier = ambientScalar(scene, etat.gameTime, etat.lightLevel, cat);
-  const buts = butsEnVue(etat);
-  return terrainRetenu(scene, [[...retirees].sort().join('|'), leves.join('|'), masque, JSON.stringify(connus), palier, JSON.stringify(buts), cat, versionDeLaBibliotheque()], () => terrainConnu(scene, (x, y, z) => retirees.has(`${x},${y},${z}`), new Set(leves), depuisBase64(masque), connus, palier, buts, cat));
+  const marques = { buts: butsEnVue(etat), nappes: nappesEnVue(etat).map(({ cases, couleur }) => ({ cases: cases.map((p): [number, number, number] => [p.x, p.y, p.z ?? 0]), couleur })) };
+  return terrainRetenu(scene, [[...retirees].sort().join('|'), leves.join('|'), masque, JSON.stringify(connus), palier, JSON.stringify(marques), cat, versionDeLaBibliotheque()], () => terrainConnu(scene, (x, y, z) => retirees.has(`${x},${y},${z}`), new Set(leves), depuisBase64(masque), connus, palier, marques, cat));
 }
 
 /** Le terrain de `scene` tout en vue, chaque case à sa couche la plus haute, tous ses décors posés compris, sous son éclairage ambiant à l'heure où commence une partie
@@ -267,14 +263,14 @@ export function terrainDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProce
     .map((e): EntiteProjetee => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] }));
   const vue = new Uint8Array(2 * scene.layers.length * w * h).fill(255);
   if (couche !== undefined) vue.fill(0, scene.layers.length * w * h);
-  return terrainConnu(scene, (_x, _y, z) => couche !== undefined && z !== couche, new Set(), vue, decors, ambientScalar(scene, campaignStart(), null, cat), [], cat);
+  return terrainConnu(scene, (_x, _y, z) => couche !== undefined && z !== couche, new Set(), vue, decors, ambientScalar(scene, campaignStart(), null, cat), { buts: [], nappes: [] }, cat);
 }
 
 /** Le terrain de `scene` (`TerrainEnVue`) hors des cases `retiree`,
  *  sans les nappes de toit `leves` (`RoofEl.key`), et que connaît le masque de la vision `vue` (ses plans `sol` puis
  *  `toit`, un octet par case de chaque couche : 0 inconnue, 128 explorée, 255 vue), avec ses décors `connus`, sous le
  *  catalogue `cat`. */
-function terrainConnu(scene: Scene, retiree: (x: number, y: number, z: number) => boolean, leves: ReadonlySet<string>, vue: Uint8Array, connus: readonly EntiteProjetee[], palier: number, buts: TerrainEnVue['buts'], cat: Catalogue): TerrainEnVue {
+function terrainConnu(scene: Scene, retiree: (x: number, y: number, z: number) => boolean, leves: ReadonlySet<string>, vue: Uint8Array, connus: readonly EntiteProjetee[], palier: number, { buts, nappes: auSol }: Pick<TerrainEnVue, 'buts' | 'nappes'>, cat: Catalogue): TerrainEnVue {
   const { w, h } = scene.dimensions;
   const { couches, appareils, cretes: couronnes, montants: dresses, faces, dessins, vifs, pieds, duMonde, toits: nappes, batis: maisons, aretes: toutes, dessinsDArete, lueurs, horsCarte, motifs, coques: dessinees, piedDesCases, hauteursParCouche, parLeMonde, provenance } = formesDeLaScene(scene, cat);
   const duNavire = (navire: string | undefined) => (navire ? { navire } : {});
@@ -323,6 +319,7 @@ function terrainConnu(scene: Scene, retiree: (x: number, y: number, z: number) =
   return {
     w, h, metresParCase, cases, appareils, cretes, montants, batis, hauteursParCouche, coques, parLeMonde, aretes, motifs, decors, lueurs: allumees, horsCarte, zoneJouable: rectJouable(scene), palier,
     buts: buts.map((b) => ({ ...b, cases: b.cases.filter(([x, y, z]) => montree(x, y, z) || (cases[y * w + x] === null && !b.cases.some((c) => c[0] === x && c[1] === y && c[2] < z))) })),
+    nappes: auSol,
     toits: toits.map(({ cle, couche, cases: [pied], faces: pans, tuile }) => ({ cle, faces: pans, tuile, vue: vue[((n + couche) * h + pied.y) * w + pied.x] === 255 ? 2 as const : 1 as const })),
   };
 }
@@ -463,19 +460,6 @@ export function motsDeLaCase(etat: EtatPourLaProjection, { zone, case: ou, cout 
   }
   const distance = distanceEnMots(cout);
   return zone === 'marche' || zone === 'course' ? t(MOTS_DE_L_ALLURE[zone], { distance }) : distance;
-}
-
-/** Ce que dit un combattant `id` au survol : son nom, ses Blessures en vue, et ce que l'attaque armée fait de lui s'il est
- *  `vise` : ses chances, celles de sa fenêtre (`chancesDuCoupVise`), et ses Dégâts avant le dé. */
-export function motsDuCombattant(etat: EtatPourLaProjection, id: string, vise: boolean): string | null {
-  const c = porteurEnVue(etat, id) ? porteurParId(etat, id) : null, nom = nomEnVue(etat, id);
-  if (!c || !nom) return nom;
-  const chances = vise ? chancesDuCoupVise(etat, id) : null, attaque = chances && apercuSurLaCible(() => etat, id);
-  return [
-    nom,
-    ...(c.wounds.max > 0 ? [`${t('ecran.jauge.blessures')} ${t('ecran.jauge', { courant: Math.max(0, c.wounds.current), max: c.wounds.max })}`] : []),
-    ...(chances && attaque ? [t('ecran.enScene.chances', { chances: pourcentDit(chances) }), `${t('ecran.degats')} ${avecSigne(attaque.dmg)}`] : []),
-  ].join(t('ecran.separateur'));
 }
 
 /** Les cases que couvrirait la zone en pose déposée sur `c`, en clés (`cleDeLaCase`), et si elle s'y pose ; `null` sans zone

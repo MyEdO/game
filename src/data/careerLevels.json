@@ -2008,7 +2008,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "chapeau",
@@ -2464,7 +2468,10 @@
         "id": "besace"
       },
       {
-        "id": "outils-professionnels-artiste"
+        "id": "outils-professionnels-artiste",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "characteristics": [
@@ -2849,7 +2856,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "costume-de-cour",
@@ -2945,7 +2956,10 @@
         "id": "besace"
       },
       {
-        "id": "vetements"
+        "id": "vetements",
+        "place": {
+          "id": "besace"
+        }
       },
       {
         "id": "bandages",
@@ -2954,6 +2968,9 @@
             "n": 1,
             "sides": 10
           }
+        },
+        "place": {
+          "id": "besace"
         }
       }
     ],
@@ -3524,11 +3541,17 @@
         "spec": "différentes",
         "count": {
           "fixed": 2
+        },
+        "place": {
+          "id": "besace"
         }
       },
       {
         "id": "cape",
-        "spec": "à capuchon"
+        "spec": "à capuchon",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "characteristics": [
@@ -3918,7 +3941,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "veste-de-cuir"
@@ -4242,7 +4269,11 @@
                 "type": "creature"
               },
               {
-                "id": "selle-et-harnais"
+                "id": "selle-et-harnais",
+                "place": {
+                  "type": "creature",
+                  "id": "cheval-de-monte"
+                }
               }
             ]
           },
@@ -4786,7 +4817,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -4862,7 +4897,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "pistolet"
@@ -5072,7 +5111,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "bouclier"
@@ -5148,7 +5191,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "destrier-cheval-de-guerre-lourd"
+        }
       },
       {
         "wildcard": "arme"
@@ -6373,7 +6420,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       }
     ],
     "characteristics": [
@@ -6695,7 +6746,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "carte"
@@ -6801,7 +6856,11 @@
         "label": "Blaireau apprivoisé"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "blaireau"
+        }
       }
     ],
     "characteristics": [
@@ -7188,7 +7247,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "bouclier"
@@ -7842,7 +7905,11 @@
       },
       {
         "id": "selle-et-harnais",
-        "spec": "selle"
+        "spec": "selle",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -8659,7 +8726,11 @@
         "type": "creature"
       },
       {
-        "id": "fontes-de-selle"
+        "id": "fontes-de-selle",
+        "place": {
+          "type": "creature",
+          "id": "mule"
+        }
       },
       {
         "id": "marchandises",
@@ -9507,7 +9578,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -10389,7 +10464,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "corde"
@@ -10987,7 +11066,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "corde"
@@ -11925,6 +12008,9 @@
         "id": "composant-d-incantation",
         "count": {
           "fixed": 10
+        },
+        "place": {
+          "id": "sac"
         }
       },
       {
@@ -16910,7 +16996,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "cotte-de-mailles"
@@ -18688,7 +18778,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "plastron"
@@ -19040,7 +19134,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "label": "Chenil avec chiens de chasse",
@@ -19270,7 +19368,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "fontes-de-selle"
@@ -19279,6 +19381,9 @@
         "id": "ration",
         "count": {
           "fixed": 16
+        },
+        "place": {
+          "id": "fontes-de-selle"
         }
       },
       {
@@ -19426,7 +19531,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "fontes-de-selle"
@@ -19435,6 +19544,9 @@
         "id": "ration",
         "count": {
           "fixed": 16
+        },
+        "place": {
+          "id": "fontes-de-selle"
         }
       },
       {
@@ -19831,7 +19943,10 @@
         "id": "besace"
       },
       {
-        "id": "assortiment-d-herbes"
+        "id": "assortiment-d-herbes",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "characteristics": [
@@ -21572,7 +21687,11 @@
         "id": "javelot"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "veste-de-cuir"
@@ -21905,7 +22024,11 @@
         "spec": "marechal-ferrant"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "veste-de-cuir"
@@ -21997,7 +22120,11 @@
         "nature": "titre"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "destrier-cheval-de-guerre-lourd"
+        }
       }
     ],
     "characteristics": [
@@ -22209,7 +22336,11 @@
         "spec": "marechal-ferrant"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "symbole-religieux",
@@ -22305,7 +22436,11 @@
         "id": "lance"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "destrier-cheval-de-guerre-lourd"
+        }
       }
     ],
     "characteristics": [
@@ -22520,7 +22655,11 @@
         "spec": "marechal-ferrant"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "symbole-religieux",
@@ -22609,7 +22748,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "destrier-cheval-de-guerre-lourd"
+        }
       }
     ],
     "characteristics": [
@@ -22824,7 +22967,11 @@
         "spec": "marechal-ferrant"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "veste-de-cuir"
@@ -22931,7 +23078,11 @@
         "id": "lance"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "destrier-cheval-de-guerre-lourd"
+        }
       }
     ],
     "characteristics": [
@@ -23655,7 +23806,11 @@
         }
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "symbole-de-grade",
@@ -23938,7 +24093,11 @@
         "spec": "lettre de marque"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "symbole-de-grade",
@@ -24216,7 +24375,11 @@
         "spec": "lettre de marque"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "symbole-de-grade",
@@ -24510,7 +24673,11 @@
         "spec": "lettre de marque"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "symbole-de-grade",
@@ -25393,7 +25560,11 @@
         "nature": "personne"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -25548,7 +25719,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "theodolite"
@@ -26028,7 +26203,11 @@
         "nature": "vehicule"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "symbole-de-grade",
@@ -33337,7 +33516,10 @@
         "id": "besace"
       },
       {
-        "id": "outils-professionnels-artiste"
+        "id": "outils-professionnels-artiste",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "characteristics": [
@@ -35574,7 +35756,10 @@
         "id": "besace"
       },
       {
-        "id": "vetements"
+        "id": "vetements",
+        "place": {
+          "id": "besace"
+        }
       },
       {
         "id": "bandages",
@@ -35583,6 +35768,9 @@
             "n": 1,
             "sides": 10
           }
+        },
+        "place": {
+          "id": "besace"
         }
       }
     ],
@@ -38195,7 +38383,10 @@
         "id": "besace"
       },
       {
-        "id": "assortiment-d-herbes"
+        "id": "assortiment-d-herbes",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "characteristics": [
@@ -46237,6 +46428,9 @@
         "id": "ration",
         "count": {
           "fixed": 14
+        },
+        "place": {
+          "id": "fontes-de-selle"
         }
       },
       {
@@ -47554,11 +47748,17 @@
         "spec": "différentes",
         "count": {
           "fixed": 2
+        },
+        "place": {
+          "id": "besace"
         }
       },
       {
         "id": "cape",
-        "spec": "à capuchon"
+        "spec": "à capuchon",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "characteristics": [
@@ -55418,7 +55618,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -55701,7 +55905,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -56056,7 +56264,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -58047,7 +58259,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "tente"

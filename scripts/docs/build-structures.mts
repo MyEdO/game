@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs';
 import { lireDocuments, RACINE_DES_DONNEES, RACINE_DES_PAQUETS } from './lib/documents-de-donnee.mjs';
 import { clesJamaisPortees, formesPosees } from './lib/entrees-des-documents.mjs';
-import { defsDeDocument, LIVRES, opsDuParse, registreDesSlots, slotsDuParse } from './lib/slots-registre.mjs';
+import { defsDeDocument, COMPOSITIONS, opsDuParse, registreDesSlots, slotsDuParse } from './lib/slots-registre.mjs';
 import { estObjet } from '../../src/lib/objet.mjs';
 import { collectionsDesDocuments } from '../../src/data/schemas/grammaire/collection-cle';
 import { cheminsDesProjetsLivres } from '../guards/lib/projetsLivres.mjs';
@@ -103,7 +103,7 @@ function rendu() {
 /** Les données où une clé déclarée peut être portée : les documents, les paquets des projets livrés et leurs livres. */
 function corpusLivre(racine: string, brutParNom: ReadonlyMap<string, unknown>): [string, unknown][] {
   const paquets = lireDocuments(racine, [...paquetsDuCommun(racine), ...cheminsDesProjetsLivres(racine)]).brutParNom;
-  return [...new Map([...brutParNom, ...paquets]), ...[...LIVRES.values()].flatMap((livre) => Object.entries(livre))];
+  return [...new Map([...brutParNom, ...paquets]), ...[...COMPOSITIONS.values()].flatMap(({ livre = {} }) => Object.entries(livre))];
 }
 
 /** Contrat `rendre()` de `GENERATORS` (scripts/docs/build-all.mjs) : cible → texte, sans écrire. */

@@ -6,7 +6,7 @@
 import type { Combatant, LigneDeModificateur } from './types';
 import { effectiveMovement, type ChargeDeTrait } from './encumbrance';
 import { maxEncumbrance } from './items/charge';
-import { effectiveSize, sizeGap, sizeVehicleEnc } from './size';
+import { sizeGap, sizeVehicleEnc, tailleCourante } from './size';
 import type { Possession } from './possession';
 import { encDePortage, possessionRideable, profilDeLaBete } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
@@ -162,7 +162,7 @@ export interface BeteDeTrait { bete: Combatant; profile: ProfilDeRoute; possessi
  *  véhicule, de son chargement et de ses `gens`, chacun selon sa Taille, partagée entre elles. SWC 05 l.11-13 ; EDOC 044 l.68 */
 export function attelageCharge(betes: readonly (Omit<BeteDeTrait, 'charge'> & { portee: number })[], tire: { enc: number; chargement: number; gens: readonly Combatant[]; part: number }, cat: Catalogue): BeteDeTrait[] {
   const poids = sizeVehicleEnc(cat);
-  const total = tire.gens.reduce((n, g) => n + poids[effectiveSize(g.size)], tire.enc + tire.chargement);
+  const total = tire.gens.reduce((n, g) => n + poids[tailleCourante(g)], tire.enc + tire.chargement);
   return betes.map(({ portee, ...b }) => ({ ...b, charge: { enc: portee + (total * tire.part) / betes.length, cap: b.profile.encPortee ?? maxEncumbrance(b.bete, cat) } }));
 }
 

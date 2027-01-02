@@ -13,6 +13,7 @@ import { joue, type DessinsDeLHote } from './elements';
 import { enLettres } from './enLettres';
 import { aLaSuite } from './elementsDeScene';
 import { esc, majuscule } from './kit';
+import { pluriel } from './textes';
 import {
   appelDeScene, attenteDeScene, blessuresDeScene, bourseDeScene, familleDeScene, ligneDeScene, membreDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, pxDeScene, rondDeScene, scoresDeScene, type OutilDeScene,
 } from './piecesDeScene';
@@ -42,7 +43,7 @@ const missionDe = (m: MembreEnSemaine): string => m.mission?.nom ?? MOTS.repos;
 
 /** Un meneur debout, à sa mission. */
 const meneur = (m: MembreEnSemaine, tenu: boolean, d: DessinsDeLHote): string =>
-  `<button type="button" class="gs-compagnon" ${choisir([m.id])} aria-pressed="${tenu}">${piedDeScene(m.id, m.rang, d)}<b style="--lettres:${m.nom.length}">${esc(m.nom)}${pxDeScene(m.px)}</b>${m.rang ? `<span>${MOTS[m.rang]}</span>` : ''}${
+  `<button type="button" class="gs-compagnon" ${choisir([m.id])} aria-pressed="${tenu}">${piedDeScene(m.id, m.rang, d)}<b style="--lettres:${m.nom.length}">${esc(m.nom)}</b>${m.rang ? `<span>${MOTS[m.rang]}${pxDeScene(m.px)}</span>` : ''}${
     blessuresDeScene(m.vie)}<em class="gs-mission">${esc(missionDe(m))}</em></button>`;
 
 /** Combien d'hommes de main et de bêtes compte `membres`, en toutes lettres. */
@@ -115,14 +116,14 @@ function panneauDeLaPlace({ candidats }: NominationsEnScene, d: DessinsDeLHote):
 }
 
 /** Combien sont prêts à se battre, sur combien ; vide quand tous le sont. */
-export const pretsAuCombat = (prets: number, membres: number): string => (prets === membres ? '' : `${prets} sur ${membres} prêt${prets > 1 ? 's' : ''} à se battre`);
+export const pretsAuCombat = (prets: number, membres: number): string => (prets === membres ? '' : `${pluriel(prets, 'prêt', `${prets} sur ${membres}`)} à se battre`);
 
 export function semaineDeScene(v: VueDeLaSemaine, d: DessinsDeLHote): string {
   const { titre, dates, vivres, meneurs, groupes, prets, alertes, commencee, refus } = v.semaine;
   const hommes = groupes.flat();
   return pageDeScene({
     classe: 'gs-semaine', titre, refus: v.refus,
-    sous: `<p>${[dates, ...(vivres === null ? [] : [vivres ? `vivres pour ${vivres} jour${vivres > 1 ? 's' : ''}` : MOTS.sansVivres])].map(esc).join(' · ')}</p>${bourseDeScene(v.bourse, d)}`,
+    sous: `<p>${[dates, ...(vivres === null ? [] : [vivres ? `vivres pour ${pluriel(vivres, 'jour')}` : MOTS.sansVivres])].map(esc).join(' · ')}</p>${bourseDeScene(v.bourse, d)}`,
     outils: commencee || v.attente ? [] : [{ ...COMMANDES.menu, nom: MOTS.revenir, attrs: 'data-semaine-rester' }],
     corps: `<div class="gs-bande-en-semaine">${rangDeCompagnons(meneurs.map((m) => meneur(m, v.volet !== 'nommer' && v.choisis.length === 1 && v.choisis[0] === m.id, d)).join(''), meneurs.length, 6)}${
       hommes.length ? `<div class="gs-hommes"><h3>${hommesDeMain(hommes)}</h3><div>${groupes.map((g) => groupe(g, v.choisis, groupes.length === 1, d)).join('')}</div></div>` : ''}</div>

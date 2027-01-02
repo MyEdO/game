@@ -9,7 +9,7 @@ import type { SchemaDef } from '../../../src/data/schemas/types';
 import { estFeuilleDId, mesureDuParse, reperesDuParse, type CibleDeReference } from '../../../src/data/schemas/grammaire/ref';
 import { jugerSousCatalogue } from '../../../src/data/schemas/catalogue/references';
 import { BIBLIOTHEQUE } from '../../../src/data/_racines-vivantes.generated';
-import { composerSansJuger, type Livre } from '../../../src/data/schemas/catalogue/composition';
+import { composerSansJuger, type CompositionDuProjet } from '../../../src/data/schemas/catalogue/composition';
 import type { Catalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { defDe, descendre, enfantsDe, declarationDEnfants } from '../../../src/data/schemas/grammaire/descente';
 import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique/opsRecursives';
@@ -17,17 +17,17 @@ import { nomDeDocument, RACINE_DES_PAQUETS } from './documents-de-donnee.mjs';
 import { memoParIdentite } from '../../../src/lib/memoParIdentite';
 import { estObjet } from '../../../src/lib/objet.mjs';
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs';
-import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../../guards/lib/projetsLivres.mjs';
+import { dossierDesProjetsLivres, lireLaComposition, listerProjetsLivres } from '../../guards/lib/projetsLivres.mjs';
 
-/** Le livre de chaque projet livré (`lireLeLivre`), keyé par le nom de document de son paquet. */
-export const LIVRES = new Map(listerProjetsLivres().map((rel) =>
-  [path.basename(rel), lireLeLivre(path.join(dossierDesProjetsLivres(), rel))] as const));
+/** La composition de chaque projet livré (`lireLaComposition`), keyé par le nom de document de son paquet. */
+export const COMPOSITIONS = new Map(listerProjetsLivres().map((rel) =>
+  [path.basename(rel), lireLaComposition(path.join(dossierDesProjetsLivres(), rel))] as const));
 
-/** Le catalogue sous lequel le document `file` se juge : la base et, pour un paquet livré, le livre de son projet.
+/** Le catalogue sous lequel le document `file` se juge : la base et, pour un paquet livré, la composition de son projet.
  *  MyEdO/game#5215 */
-export const catalogueDuDocument = (file: string): Catalogue => catalogueDuLivre(LIVRES.get(file) ?? AUCUN_LIVRE);
-const AUCUN_LIVRE: Livre = {};
-const catalogueDuLivre = memoParIdentite((livre: Livre): Catalogue => composerSansJuger(BIBLIOTHEQUE, { regles: {}, livre }));
+export const catalogueDuDocument = (file: string): Catalogue => catalogueDeLaComposition(COMPOSITIONS.get(file) ?? BASE_SEULE);
+const BASE_SEULE: CompositionDuProjet = {};
+const catalogueDeLaComposition = memoParIdentite((composition: CompositionDuProjet): Catalogue => composerSansJuger(BIBLIOTHEQUE, { regles: {}, ...composition }));
 
 /**
  * Les defs des deux racines, sous le nom que `listerDocuments` donne à leur document (`nomDeDocument`).

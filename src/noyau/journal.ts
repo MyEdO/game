@@ -98,7 +98,7 @@ export function creerActionsDuJournal(get: Get, set: SetDesClesReservees) {
     ecrireAuJournal: (msg, porteur) => {
       const deFixe = fixedJetOpen(get());
       const entrees = (Array.isArray(msg) ? msg : [msg])
-        .map((entree) => ({ ...(entree.sorte === 'fait' && inBattleId(get().battle, entree.fait.cible) ? entree : vueParLaCompagnie(get(), entree, get().compagnieDuGroupe)), ...(deFixe ? { deFixe } : {}), ...(arriveAilleurs(get(), entree, porteur) ? { ailleurs: true as const } : {}) }));
+        .map((entree) => ({ ...(entree.sorte === 'fait' && inBattleId(get().battle, entree.fait.cible) ? entree : vueParLaCompagnie(get(), entree, get().compagnieDuGroupe)), ...(deFixe ? { deFixe: entree.deFixe ?? true } : {}), ...(arriveAilleurs(get(), entree, porteur) ? { ailleurs: true as const } : {}) }));
       const { lignesAuJournal: rang, levee } = get();
       if (levee) {
         set({ levee: { ...levee, entrees: [...levee.entrees, ...entrees] } });

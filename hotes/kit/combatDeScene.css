@@ -33,7 +33,7 @@
 /* ce que le combat demande : le scénario, ce qui le gagne, où l'on en est, ce qui survient */
 .gs-combat .gs-objectif { position: absolute; left: 16px; top: 82px; width: max-content; max-width: min(380px, 40%); font: 400 15px/20px "Alegreya Sans", sans-serif; }
 .gs-combat .gs-objectif > h3 { margin: 0; font: 700 17px/24px "Alegreya Sans", sans-serif; }
-.gs-objectif > p { margin: 0; }
+.gs-objectif > p { margin: 0; text-wrap: balance; }
 .gs-objectif > .gs-compteurs { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 6px 0 0; padding: 0; list-style: none; }
 .gs-combat .gs-compteurs > li { display: flex; align-items: center; gap: 4px; pointer-events: auto; }
 .gs-compteurs > li > svg { flex: none; width: 28px; height: 28px; margin-right: 2px; }

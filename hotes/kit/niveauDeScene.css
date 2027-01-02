@@ -1,7 +1,7 @@
 /* Le choix du niveau (`niveauDeScene.ts`, MyEdO/game#5215), aux pièces de `piecesDeScene.css`. */
 .gs-ecran.gs-niveaux { grid-template-rows: auto minmax(0, 1fr) auto; background: rgba(var(--gs-fond), .72); }
 .gs-choix-du-niveau { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(26 * var(--u)); align-content: center; min-height: 0; overflow: auto; scrollbar-width: thin; padding: calc(8 * var(--u)); }
-.gs-chrome .gs-niveau { box-sizing: border-box; display: grid; grid-template-rows: auto auto minmax(0, 1fr); justify-items: center; padding: calc(12 * var(--u)) 0; text-shadow: 0 1px 8px rgb(var(--gs-contour)); }
+.gs-chrome .gs-niveau { box-sizing: border-box; display: grid; grid-template-rows: auto auto minmax(0, 1fr); justify-items: center; padding: calc(12 * var(--u)) 0; text-align: center; text-shadow: 0 1px 8px rgb(var(--gs-contour)); }
 .gs-niveau > .gs-gravure { position: relative; inset: auto; z-index: 0; box-sizing: border-box; width: calc(330 * var(--u)); height: calc(330 * var(--u)); margin-bottom: calc(18 * var(--u)); overflow: hidden; border: max(4px, calc(8 * var(--u))) solid transparent; border-radius: 50%; background: var(--gs-medaillon); animation: none; filter: brightness(.7); transition: filter .2s; }
 .gs-niveau > .gs-gravure > svg { border-radius: 50%; }
 .gs-niveau > b { font: 500 calc(46 * var(--u))/1.05 "Grenze Gotisch", serif; }

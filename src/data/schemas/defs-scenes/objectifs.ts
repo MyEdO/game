@@ -11,6 +11,6 @@ export const poserAmbitionSchema = nommerChamps(z.strictObject({ type: z.literal
 /** Solde un objectif du porteur du Flow (`porteurDuFlow`), la partie pour le groupe : celui d'`id`, ou tous les siens si
  *  absent ; ceux d'un autre porteur restent. Un secret d'un héros ne se solde que nommé, porté par le héros du Flow.
  *  MyEdO/game#7017 ; MyEdO/game#7105 ; MyEdO/game#5278 */
-export const clearObjectiveSchema = nommerChamps(z.strictObject({ type: z.literal('clearObjective'), id: z.string().optional() }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} } });
+export const clearObjectiveSchema = nommerChamps(z.strictObject({ type: z.literal('clearObjective'), id: z.string().min(1, 'id vide.').optional() }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} } });
 /** Lève le secret des objectifs de la pile et de l'archive (`Objective.secret`), celui d'id `id` ou tous, et les dit à la table. MyEdO/game#5278 */
-export const revelerLesObjectifsSchema = nommerChamps(z.strictObject({ type: z.literal('revelerLesObjectifs'), id: z.string().optional() }), { type: { label: "type" }, id: { label: "identifiant", hint: "Absent : tous", texte: { regime: "technique" } } });
+export const revelerLesObjectifsSchema = nommerChamps(z.strictObject({ type: z.literal('revelerLesObjectifs'), id: z.string().min(1, 'id vide.').optional() }), { type: { label: "type" }, id: { label: "identifiant", hint: "Absent : tous", texte: { regime: "technique" } } });

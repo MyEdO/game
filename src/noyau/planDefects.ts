@@ -137,7 +137,7 @@ export const PLAN_DEFECT_FAMILIES: readonly PlanDefectFamilyDef[] = [
   { id: 'case-sans-zone', title: 'Case sans pièce', scope: 'floorPair', level: 'warn' },
   { id: 'etage-sans-appui', title: 'Étage sans appui', scope: 'floorPair', level: 'warn' },
   { id: 'zone-hors-bati', title: 'Zone hors des murs', scope: 'zone', level: 'warn' },
-  { id: 'zone-debordante', title: 'Zone débordant hors des murs', scope: 'zone', level: 'warn' },
+  { id: 'zone-debordante', title: 'Zone débordant de la pièce', scope: 'zone', level: 'warn' },
   { id: 'enceinte-au-bord', title: 'Enceinte collée au bord de la carte', scope: 'floor', level: 'warn' },
   { id: 'mur-arrete-au-bord', title: 'Mur arrêté sur le bord de la carte', scope: 'floor', level: 'warn' },
   { id: 'mur-en-impasse', title: 'Mur en impasse à l’intérieur de la carte', scope: 'floor', level: 'warn' },
@@ -555,17 +555,36 @@ export function auditUnsupportedFloor(
  *  sol. Une pièce, c'est un SOL sous une ENCLOSURE : la case porte un plancher au sens large (`isFloor` —
  *  n'importe quel terrain plutôt que le vide) ET les murs la séparent du dehors (`outdoorLookup`). Le
  *  MATÉRIAU du sol n'entre pas dans le verdict : une forge, des écuries, une brasserie ont un sol de
- *  terre battue, un passage couvert est une route qui passe sous le bâtiment. */
+ *  terre battue, un passage couvert est une route qui passe sous le bâtiment. La trémie close d'une volée
+ *  (`stairFlightCells`) est de la pièce qu'elle perce. */
 export function zoneOutsideBuildingTiles(
   scene: Scene,
   zone: SceneEffectZone,
   outdoor: (x: number, y: number, z: number) => boolean = outdoorLookup(scene),
   cat: Catalogue = catalogueDuProcessus(),
+  tremie: (x: number, y: number, z: number) => boolean = tremieLookup(scene, cat),
 ): { x: number; y: number; z: number }[] {
   const z = zone.z ?? 0;
   return roomTiles(zone)
     .map((t) => ({ x: t.x, y: t.y, z }))
-    .filter((t) => outdoor(t.x, t.y, t.z) || !isFloor(scene, t.x, t.y, t.z, cat));
+    .filter((t) => outdoor(t.x, t.y, t.z) || (!isFloor(scene, t.x, t.y, t.z, cat) && !tremie(t.x, t.y, t.z)));
+}
+
+/** `(x,y,z) → la case est-elle la trémie d'une volée montée de l'étage du dessous (`stairFlightCells`) ?`, un seul
+ *  parcours par étage. */
+function tremieLookup(scene: Scene, cat: Catalogue = catalogueDuProcessus()): (x: number, y: number, z: number) => boolean {
+  const byZ = new Map<number, Set<string>>();
+  const dessous = new Map(floorPairs(scene));
+  return (x, y, z) => {
+    const belowZ = dessous.get(z);
+    if (belowZ === undefined) return false;
+    let cells = byZ.get(z);
+    if (!cells) {
+      cells = stairFlightCells(scene, belowZ, z, cat);
+      byZ.set(z, cells);
+    }
+    return cells.has(`${x},${y}`);
+  };
 }
 
 /** Familles 6 et 7 — la zone de pièce tient-elle DANS le bâtiment ? Sujet : les seules zones descriptives
@@ -575,13 +594,13 @@ export function zoneOutsideBuildingTiles(
  *  de les déduire du chiffre. */
 export function auditZoneFootprint(scene: Scene, cat: Catalogue = catalogueDuProcessus()): PlanDefect[] {
   const out: PlanDefect[] = [];
-  const outdoor = outdoorLookup(scene); // un seul remplissage par étage, partagé par toutes les zones
+  const outdoor = outdoorLookup(scene), tremie = tremieLookup(scene, cat); // un seul remplissage par étage, partagé par toutes les zones
   for (const zone of scene.effectZones ?? []) {
     if (!isRoomZone(zone)) continue;
     const tiles = roomTiles(zone);
     if (!tiles.length) continue;
     const z = zone.z ?? 0;
-    const off = zoneOutsideBuildingTiles(scene, zone, outdoor, cat);
+    const off = zoneOutsideBuildingTiles(scene, zone, outdoor, cat, tremie);
     if (!off.length) continue;
     const inside = tiles.length - off.length;
     const at: PlanDefectAt = { kind: 'zone', zoneId: zone.id, z, tiles: off };
@@ -592,9 +611,12 @@ export function auditZoneFootprint(scene: Scene, cat: Catalogue = catalogueDuPro
       });
     } else {
       const pct = Math.round((inside / tiles.length) * 100);
+      const dehors = off.filter((t) => outdoor(t.x, t.y, t.z)).length, sansSol = off.length - dehors;
+      const fautes = [...(dehors ? [`${dehors} hors des murs`] : []), ...(sansSol ? [`${sansSol} sans plancher`] : [])].join(', ');
+      const gestes = [...(dehors ? ["prolonge les murs autour d'elles"] : []), ...(sansSol ? ['pose-leur un plancher'] : [])].join(', ');
       out.push({
         family: 'zone-debordante', at, grid: 'zone',
-        message: `${zone.label} — la zone déborde hors des murs : ${inside} de ses ${tiles.length} cases seulement sont encloses (${pct} %) — retire de son emprise les cases allumées, ou prolonge les murs autour d'elles.`,
+        message: `${zone.label} — la zone déborde de la pièce : ${inside} de ses ${tiles.length} cases seulement en sont (${pct} %), ${fautes} — retire de son emprise les cases allumées, ou ${gestes}.`,
       });
     }
   }

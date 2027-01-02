@@ -82,8 +82,10 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     const lu = () => p.tous('.gs-file > button').findIndex((b) => b.getAttribute('aria-pressed') === 'true');
     const onglet = () => p.$('.gs-fiche .gs-onglets > .tenu')!.textContent;
     expect([p.tous('.gs-file > button').length, lu(), onglet()]).toEqual([p.gardee()!.party.length, 0, 'Combat']);
-    const [score, ...parts] = p.tous('.gs-fiche .gs-corps > .gs-scores > span').map((e) => Number.parseInt(e.textContent!.replace('−', '-'), 10)).reverse();
-    expect([p.$('.gs-fiche .gs-tuile[aria-pressed="true"] > span + span')!.textContent, parts.reduce((a, b) => a + b, 0)], 'le Test de l’arme, part après part').toEqual([`${score}Test`, score]);
+    const faits = p.tous('.gs-fiche .gs-corps .gs-choses.serrees > .gs-chose').map((e) => [e.querySelector('b')!.textContent, Number.parseInt(e.querySelector('em')?.textContent?.replace('−', '-') ?? '', 10)] as const);
+    const [[test, score], ...suite] = faits;
+    const parts = suite.slice(0, suite.findIndex(([nom]) => nom === 'Dégâts'));
+    expect([p.$('.gs-fiche .gs-tuile[aria-pressed="true"] > span + span')!.textContent, parts.reduce((a, [, n]) => a + n, 0)], 'le Test de l’arme, puis ses parts').toEqual([`${score}${test}`, score]);
     const aDroite = () => [p.$('.gs-fiche .gs-a-droite')!.classList.contains('d-office'), !!p.$('.gs-fiche .gs-replier')];
     expect(aDroite(), 'ouverte d’office, repliée au téléphone').toEqual([true, false]);
     p.clic('.gs-fiche .gs-tuile[aria-pressed="true"]');

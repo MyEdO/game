@@ -40,10 +40,10 @@ describe('la page de la bande (MyEdO/game#7875)', () => {
     expect([eclaires(page), eclaires(lire({ choisi: 's2' }))]).toEqual([['Rat géant'], ['Skaven']]);
   });
 
-  it('sous le nom, le rang ou la blessure de qui en a un ; son rang expliqué au survol de son panneau ; ses PX à dépenser après son nom', () => {
+  it('sous le nom, le rang ou la blessure de qui en a un ; son rang expliqué au survol de son panneau ; ses PX à dépenser à la suite', () => {
     const membres = [homme('chef', null, [12, 12], 'chef'), homme('b', null, [3, 12], 'lieutenant'), { ...homme('s', 'Skaven'), px: 40 }];
     const page = lire({ membres, rangDansLaBande: puce('rang-de-bande/chef', 'Chef', null, 'Il mène la bande.') });
-    expect([...page.querySelectorAll('.gs-compagnon > span:not(.gs-pied, .gs-vie, .gs-mesure)')].map((e) => e.textContent)).toEqual(['Votre chef', 'Blessé', 'Skaven']);
+    expect([...page.querySelectorAll('.gs-compagnon > span:not(.gs-pied, .gs-vie, .gs-mesure)')].map((e) => e.textContent)).toEqual(['Votre chef', 'Blessé', 'Skaven 40 PX']);
     expect([...page.querySelectorAll('.gs-px')].map((e) => [e.textContent, e.closest<HTMLElement>('[data-membre-en-scene]')!.dataset.membreEnScene])).toEqual([['40 PX', 's']]);
     const rang = page.querySelector<HTMLElement>('.gs-panneau .gs-ligne')!;
     expect([rang.textContent, rang.dataset.bulle]).toEqual(['Chef', 'Il mène la bande.']);
@@ -55,7 +55,7 @@ describe('la page de la bande (MyEdO/game#7875)', () => {
     const lus = (page: ParentNode, ou: string) => [...page.querySelectorAll<HTMLElement>(`${ou} .gs-mesure:has(> .gs-jauge)`)].map((e) => [e.querySelector('em')!.textContent, e.classList.contains('passee'), e.querySelector('small')?.textContent ?? null, e.dataset.bulle ?? null]);
     const page = lire({ membres });
     expect(lus(page, '.gs-rang')).toEqual([['14 / 9', true, null, '−1 en Mouvement'], ['3 / 9', false, null, LEGER.bulle]]);
-    expect(lus(page, '.gs-troupes')).toEqual([['37 / 45', true, 'Deux portent trop', 's2 14 / 9 : −1 en Mouvement\ns4 14 / 9 : −1 en Mouvement'], ['6 / 18', false, null, null]]);
+    expect(lus(page, '.gs-troupes')).toEqual([['37 / 45', true, 'Deux surchargés', 's2 14 / 9 : −1 en Mouvement\ns4 14 / 9 : −1 en Mouvement'], ['6 / 18', false, null, null]]);
     expect(lus(page, '.gs-panneau'), 'et au panneau de qui est choisi').toEqual([['14 / 9', true, '−1 en Mouvement', '−1 en Mouvement']]);
     const troupe = lire({ membres, troupe: 'Skaven' });
     expect([lus(troupe, '.gs-panneau > .gs-corps >').length, [...troupe.querySelectorAll('.gs-panneau .gs-essai:has(.passee) .gs-elu > b')].map((e) => e.textContent)]).toEqual([1, ['s2', 's4']]);

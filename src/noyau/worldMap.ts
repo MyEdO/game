@@ -40,7 +40,7 @@ import type { EtatDeLEtablissement } from '../engine/croissances';
 import { constructionsDebout } from '../engine/constructions';
 import type { Designe } from '../engine/journal';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
-import { ligneeDeRegion, villeDe, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
+import { ligneeDeRegion, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
@@ -348,6 +348,7 @@ export function resolvePortRef(port: PortDuDocument | undefined, cat: Catalogue 
     demande: port.demande ?? def.demande,
     cosmopolite: port.cosmopolite ?? def.cosmopolite,
     signal: port.signal ?? def.signal,
+    taxeDesVentesPct: port.taxeDesVentesPct ?? def.taxeDesVentesPct,
   };
 }
 
@@ -579,10 +580,10 @@ export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | 
   return id === undefined || !carte.regions ? undefined : parId(carte.regions, id);
 }
 
-/** La région à plan la plus proche du lieu `lieu` sur la carte `carte` (`villeDe`) ; `undefined` : il n'est dans aucune
- *  ville. DSLF 059 l.5 */
+/** La ville du lieu `lieu` sur la carte `carte` : la plus proche région à plan (`villesDe`) qui ne s'étend pas au-delà d'une
+ *  localité (`Region.etendue`) ; `undefined` : il n'est dans aucune ville. DSLF 059 l.5 ; MyEdO/game#8124 */
 export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu): IdDeRegion | undefined =>
-  villeDe(carte?.regions ?? [], regionDe(carte, { lieu }))?.id;
+  villesDe(carte?.regions ?? [], regionDe(carte, { lieu })).find((r) => r.etendue === undefined || r.etendue === 'localite')?.id;
 
 /** Les lieux de la même ville que le lieu `lieu` (`villeDuLieu`), lui compris ; lui seul hors de toute ville. PUR. */
 export function lieuxDeLaVille(carte: WorldMap | null | undefined, lieu: IdDeLieu): MapPlace[] {

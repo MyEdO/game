@@ -9,7 +9,7 @@ import {
   poserLesPreferences,
   reprendreLePilotage,
 } from './noyau';
-import { charger, effacer, sauver, stockage } from './sauvegarde';
+import { charger, effacer, mettreAJour, sauver, stockage } from './sauvegarde';
 import type { Vignette } from '../../../hotes/ancien/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from './vignettes';
 import { apresLaPeinture, monterLAventure, toast } from '../../../hotes/ancien/pageDAventure';
@@ -27,6 +27,7 @@ import {
 } from './ui/lieux';
 import { CARACS_DU_PROFIL, ONGLETS, ecranDuHeros, type Onglet } from './ui/fiche';
 import { ouvrirLeCombatDeSalle, revoirLeCombat } from './ui/combat';
+import { pluriel } from '../../../src/i18n';
 
 type Panneau = { type: 'batiment'; id: J.IdEtablissement } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
 let etat: J.PartieDuRoguelite;
@@ -137,6 +138,8 @@ function ouvrirUnePartie(coeur?: J.Coeur) {
  *  lui, sous le cœur de règles du jeu. Branche les gestes de l’hôte ; une partie rouverte en plein combat rouvre
  *  l'écran de ce combat (`J.combatRepris`). */
 export async function demarrer(): Promise<void> {
+  const miseAJour = mettreAJour();
+  if (miseAJour) await miseAJour;
   const sauvee = charger();
   if (sauvee) etat = sauvee;
   else {
@@ -176,7 +179,7 @@ export async function demarrer(): Promise<void> {
       armure(id, cle) { return agir(() => J.acheterUneArmure(etat, id, cle)); },
       provision(id, cle) { client = id; return agir(() => J.acheterUneProvision(etat, id, cle)); },
       pas(id, cible) {
-        return agir(() => { const r = J.acheterUnPas(etat, id, cible); return [r.fois ? `+${r.fois} Augmentation${r.fois > 1 ? 's' : ''} pour ${r.cout} PX.` : '', r.refus ?? ''].filter(Boolean).join(' '); });
+        return agir(() => { const r = J.acheterUnPas(etat, id, cible); return [r.fois ? `+${r.fois} Augmentation${pluriel(r.fois)} pour ${r.cout} PX.` : '', r.refus ?? ''].filter(Boolean).join(' '); });
       },
       plan(id) {
         return agir(() => {

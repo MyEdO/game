@@ -132,7 +132,7 @@ export const scheduleShape = {
 
 // ── Les variantes ───────────────────────────────────────────────────────────────────────────────
 
-export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setFlag'), flag: z.string(), value: z.boolean().optional(), ...champsDeCible }).refine(cibleUnique, CIBLE_UNIQUE), { type: { label: "type"  }, flag: { label: "drapeau" , hint: 'Suivi de « : » et de la clé de la cible désignée, quand il en porte une', texte: { regime: "technique"} }, value: { label: "valeur" }, ...META_DE_CIBLE });
+export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setFlag'), flag: z.string().min(1, 'drapeau vide.'), value: z.boolean().optional(), ...champsDeCible }).refine(cibleUnique, CIBLE_UNIQUE), { type: { label: "type"  }, flag: { label: "drapeau" , hint: 'Suivi de « : » et de la clé de la cible désignée, quand il en porte une', texte: { regime: "technique"} }, value: { label: "valeur" }, ...META_DE_CIBLE });
 
 /** Donne un objet à un héros (défaut : le premier). `objet` désigne un objet à stats de la campagne
  *  (`narratif.objets`) ou du catalogue ; `custom` = objet HORS-base (nom libre — trinket/quête) sans
@@ -526,8 +526,7 @@ export const corruptionExposureSchema = nommerChamps(z.strictObject({
   heroId: z.string().optional(),
 }), { type: { label: "type"  }, niveau: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
-/** Exposition HYDRIQUE (`MSRC 53` p.91 — « Maladies transmises par l'eau ») : Test de **Résistance
- *  Intermédiaire (+0)** modifié (tableau 1 « Source d'eau » = `source`, choix d'auteur de la zone
+/** Exposition HYDRIQUE (`MSRC 53` p.91) : Test modifié (tableau 1 « Source d'eau » = `source`, choix d'auteur de la zone
  *  d'eau ; tableau 2 « Blessures et États » DÉRIVÉ du héros, immersion seule) ; raté → d100 « +10
  *  pour chaque DR négatif » → maladie CONTRACTÉE directement (le Test d'exposition EST le test —
  *  jamais un second Test de Contraction). `mode` : `ingestion` (boire de l'eau non bouillie, MSRC 53 l.5) /

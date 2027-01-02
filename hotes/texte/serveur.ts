@@ -43,7 +43,7 @@ import {
   replier,
 } from './vue';
 import { etatDeLaBarre, gestesDExploration, porteurEnVue, type Livre, humanizeRefus } from '../../src/noyau/index';
-import { t } from '../../src/i18n';
+import { pluriel, t } from '../../src/i18n';
 
 /** Le disque que le lanceur prête, par NOM de partie : lire son fichier (`null` s'il n'existe pas), l'écrire, y ajouter ;
  *  la prendre pour ce serveur (`null`, ou qui la tient déjà) et la rendre. */
@@ -233,7 +233,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
     const total = e.gestes.length;
     const refusNeuf = etat.refus && etat.refus !== refusAvant ? ` · refus : ${humanizeRefus(etat.refus.raison, etat.catalogue)}` : '';
     const issue = appliques.length
-      ? [`${appliques.length === total ? '' : `${appliques.length}/${total} `}appliqué${appliques.length > 1 ? 's' : ''} : ${appliques.join(' · ')}${jetons ? ` · ${jetons} jeton${jetons > 1 ? 's' : ''} repris` : ''}${leves.length ? ` · levé : ${leves.join(', ')}` : ''}${refusNeuf}`]
+      ? [`${appliques.length === total ? '' : `${appliques.length}/${total} `}appliqué${pluriel(appliques.length)} : ${appliques.join(' · ')}${jetons ? ` · ${jetons} jeton${pluriel(jetons)} repris` : ''}${leves.length ? ` · levé : ${leves.join(', ')}` : ''}${refusNeuf}`]
       : [];
     const refuse = refus ? replier(`geste ${appliques.length + 1}/${total} refusé, rien de lui ne s’écrit : erreur ${refus.categorie} : ${refus.message}`) : [];
     return { texte: rendreLaSuite(etat, [...issue, ...refuse], lignes, rendreLaVue(p)).join('\n'), erreur: refus?.categorie ?? null };

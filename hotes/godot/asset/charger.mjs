@@ -24,7 +24,7 @@ export function chargerAssets(exportsSupplementaires = []) {
 let assetsDuListageCharges = null
 /** Les fonctions de validation du listage. */
 export const assetsDuListage = () => (assetsDuListageCharges ??= importerDHote('godot-listage', [
-  "export { fichiersDuModele } from '/hotes/godot/asset/modeles.ts';",
+  "export { estBase, fichiersDuModele } from '/hotes/godot/asset/modeles.ts';",
   "export { verdictsDuDossier } from '/hotes/godot/asset/release.ts';",
 ]))
 

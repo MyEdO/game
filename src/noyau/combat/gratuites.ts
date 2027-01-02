@@ -8,7 +8,7 @@ import type { Jeu } from '../etat';
 import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze } from '../pendings/gels';
-import type { DepenseDuTir } from '../pendings/coup';
+import type { DepenseDuTir, SuiteDeCoup } from '../pendings/coup';
 import type { FileDeFrappes } from '../pendings/fuite';
 import { actionGate } from '../actionRegistry';
 import type { Combatant, Weapon, EffectSource, ActiveEffect } from '../../engine/types';
@@ -25,8 +25,8 @@ import { empoigner } from '../../engine/grapple';
 import { regleDElanJoue } from '../../engine/elan';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { campGain, attaquePayable, direAuJournal } from './advantagePool';
-import { sizeGap } from '../../engine/size';
-import { refusDAttaquer } from '../refusDuTour';
+import { sizeGap, tailleCourante } from '../../engine/size';
+import { refusDAttaquer, refusSansMouvementIntact } from '../refusDuTour';
 import { adversaireDeReference, peutFuir } from './desengagement';
 import { adversairesEngages } from './surnombre';
 import { jeterLeChargeur } from './chargeur';
@@ -48,7 +48,7 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { domaineDuLancement } from '../../engine/grimoire';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isInanimate } from '../../engine/structures';
-import { inBattleId } from '../monde/combatants';
+import { inBattleId, tientLeTour } from '../monde/combatants';
 import type { Possession } from '../../engine/possession';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
@@ -282,7 +282,8 @@ export function faireAttaquerLaMonture(get: Get, actor: Combatant): boolean {
  *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.498 ; CRB 037 l.21 ; CRB 036 l.209 ; DPG 21 l.99 */
 export function attaqueGratuiteOffrable(get: Get, actor: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, fa: FreeAttackFreeze): boolean {
   const uses = actor.freeAttacksThisRound ?? {};
-  if (!fa.auGain && (uses[fa.key] ?? 0) >= fa.cap) return false;
+  if (!fa.auGain && (uses[fa.key] ?? 0) >= (op.uneFoisParRound ? 1 : fa.cap)) return false;
+  if (op.coutEnMouvement && !mouvementAPayer(get, actor)) return false;
   const cible = inBattleId(get().battle, fa.targetId);
   if (cible && refusDuDetourne(get, actor, cible)) return false;
   if (op.coutEnChance !== undefined && !peutDepenserLaChance(actor, op.coutEnChance, get().catalogue)) return false;
@@ -292,10 +293,21 @@ export function attaqueGratuiteOffrable(get: Get, actor: Combatant, op: Extract<
 }
 
 /** Le prix en Avantage de l'attaque gratuite `op`. AA 84 l.29-37 ; CRB 037 l.21 */
-export const coutDeLAttaqueGratuite = (op: Extract<GameOp, { op: 'grantFreeAttack' }>): number => op.coutEnAvantage ?? (op.avantageOuMouvement ? 1 : 0);
+export const coutDeLAttaqueGratuite = (op: Extract<GameOp, { op: 'grantFreeAttack' }>): number => op.coutEnAvantage ?? 0;
+
+/** `actor` a-t-il, à son tour, un Mouvement entier à donner ? LDB 10 l.78 ; #2592 */
+function mouvementAPayer(get: Get, actor: Combatant): boolean {
+  const { battle, scene, catalogue } = get();
+  return tientLeTour(battle, actor.id) && !refusSansMouvementIntact(scene, battle!, actor, catalogue);
+}
+
+/** La touche de `actor`, dont le coup porte `suite`, offre-t-elle ses gratuites `onHit` : celle d'un coup principal, et toute touche à son
+ *  tour. LDB 10 l.78 ; #2592 */
+export const toucheOffreSesGratuites = (get: Get, actor: Combatant, suite: SuiteDeCoup | undefined): boolean =>
+  !!suite?.gratuitesALaTouche || tientLeTour(get().battle, actor.id);
 
 /** Le Flow `flow` offre-t-il à `actor` une attaque gratuite qu'il peut prendre (`attaqueGratuiteOffrable`) ? */
-const flowOffreUneAttaqueGratuite = (get: Get, actor: Combatant, flow: Flow, fa: FreeAttackFreeze): boolean =>
+export const flowOffreUneAttaqueGratuite = (get: Get, actor: Combatant, flow: Flow, fa: FreeAttackFreeze): boolean =>
   flowPorteUneOp(flow, (o) => o.op === 'grantFreeAttack' && attaqueGratuiteOffrable(get, actor, o, fa));
 
 /** L'arme employée par `actor` contre `target` dans l'attaque gratuite `op`, sous son contexte (`weaponContextOf`) : celle que
@@ -338,6 +350,10 @@ export function direLeGeste(get: Get, set: SetFn, acteur: Combatant, entite: Eff
   garanti(get().battle, acteur.id, 'combat du geste');
   journaliser(get, set, [], 'information', { extra: [...enFile, evDuGeste('information', { id: acteur.id, nom: nomDe(acteur) }, { verbe: 'joue', entite })] });
 }
+
+/** Le combattant `actor` porte-t-il une source de gratuites `onHit` ? LDB 10 l.78 */
+export const porteUneGratuiteDeTouche = (get: Get, actor: Combatant): boolean => freeAttackSourcesOf(actor, objetDuNarratif(get().campaignNarratif, get().catalogue), undefined, get().catalogue)
+  .some((src) => src.effects.some((eff) => eff.trigger === 'onHit' && flowHasFreeAttack(eff.flow)));
 
 /** Les attaques gratuites que `trigger` offre à `actor` contre `victim`, une à une : chacune se lit sur l'état que la précédente a
  *  laissé, et la file s'arrête au premier coup ouvert (#1858). L'IA n'en a aucune contre qui le dieu d'`actor` protège (`enfreint`).
@@ -472,7 +488,7 @@ export function jouerLApresToucheDeManoeuvre(get: Get, set: SetFn, attacker: Com
 export function acheverLaTraction(get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant): EntreeDuJournal[] {
   const cat = get().catalogue;
   if (isOutOfAction(tgt, cat)) return [];
-  const lies = def.entraine === 'proieEngagee' && sizeGap(attacker.size, tgt.size, cat) > 0 && auContact(get().scene, attacker, tgt, cat) ? setEngaged(attacker, tgt) : [];
+  const lies = def.entraine === 'proieEngagee' && sizeGap(tailleCourante(attacker), tailleCourante(tgt), cat) > 0 && auContact(get().scene, attacker, tgt, cat) ? setEngaged(attacker, tgt) : [];
   return [...lies, ...offrirLaSuiteDeLaLangue(get, set, attacker, def, tgt)];
 }
 
@@ -484,7 +500,7 @@ function entrainerLaProie(get: Get, set: SetFn, attacker: Combatant, tgt: Combat
   const cat = get().catalogue;
   const proie = corpsQuiRecule(b.combatants, tgt);
   const subi = proie ? echelleDesDeplacementsSubis(proie, cat) : 0;
-  if (!subi || !proie?.pos || !attacker.pos || sizeGap(attacker.size, tgt.size, cat) <= 0) return { lignes: [], attend: false };
+  if (!subi || !proie?.pos || !attacker.pos || sizeGap(tailleCourante(attacker), tailleCourante(tgt), cat) <= 0) return { lignes: [], attend: false };
   const r = pullToward(get().scene!, attacker.pos, proie.pos, Math.floor(distanceEntre(echelleDe(get().scene), attacker.pos, proie.pos) * subi), moveEnv(get().scene, b, proie, cat), cat);
   if (r.pulled <= 0) return { lignes: [], attend: false };
   const { bouge, attend } = poserLeRecul(get, set, tgt, r);

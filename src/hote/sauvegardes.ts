@@ -4,18 +4,23 @@
  * La forme de la save, sa validation, son export et son import, et ses décisions sont au noyau
  * (`noyau/persistance/save.ts`).
  *
- * FORMAT (#2404, `.claude/memory/user-arbitrage-saves-reset-pas-migration.md`) : une save d'un autre format, ou
- * illisible, est REJETÉE et RETIRÉE du stockage à la lecture ; son retrait CUMULE son TÉMOIN dans le même `Stockage`
- * (`hote/temoin.ts`), que `prendreLesRetraitsDeSauvegardes` consomme. Un stockage absent (`null`) ou qui lève : aucune save,
- * l'écriture rend `false`.
+ * FORMAT (#2404, MyEdO/game#7875) : la page, avant sa première lecture, fait passer au format courant les saves d'une version
+ * précédente (`mettreAuFormatCourant`). Une save que la lecture REFUSE quitte son emplacement pour une clé À CÔTÉ de lui, d'où un
+ * code capable de la relire la reprend ; son retrait CUMULE son TÉMOIN dans le même `Stockage` (`hote/temoin.ts`), que
+ * `prendreLesRetraitsDeSauvegardes` consomme. Un stockage absent (`null`) ou qui lève : aucune save, l'écriture rend `false`.
+ *
+ * LA CAMPAGNE LIVRÉE (MyEdO/game#8124) : une save dont la campagne (`campaignDoc`) est celle que le jeu livre n'en garde que
+ * l'`id`, et la lecture la reprend du jeu ; une autre l'emporte entière, comme le fichier que le joueur exporte.
  */
 import {
   CAUSES_DE_REFUS_DE_SAVE,
   effectifDeLaCompagnie,
   exporterLaSauvegarde,
+  FORMAT_SAVE,
   formatImperial,
   lireSave,
   refusDeSauvegarde,
+  sauvegardeAuFormatCourant,
   type Jeu as Partie,
   type ObsoleteCause,
   type RefusDeSauvegarde,
@@ -26,6 +31,8 @@ import { t, type MsgKey } from '../i18n';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { JeuOuvert } from './partie';
 import { composerLeJeu } from './catalogue';
+import { poseLue } from './memoireDesGestes';
+import { ecartDeJson } from '../lib/ecartDeJson';
 import { ecrireLeTexte, lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
 import { ligne, type Ligne } from './elements';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
@@ -43,9 +50,9 @@ export const HALTE_SLOT = 'halte' as const;
 export type AnySlot = SaveSlot | typeof AUTO_SLOT | typeof HALTE_SLOT;
 
 /** Le jeu qui écrit et lit ses sauvegardes, que pose l'hôte de son projet : son `id`, que portent ses clés de stockage,
- *  et le format du contenu de son projet (`lireSave`). Un jeu ne lit ni ne retire jamais les sauvegardes d'un autre.
+ *  le format du contenu de son projet (`lireSave`) et les campagnes qu'il livre. Un jeu ne lit ni ne retire jamais les sauvegardes d'un autre.
  *  MyEdO/game#5306 */
-export interface JeuQuiSauvegarde extends Pick<JeuOuvert, 'formatDuContenu'> {
+export interface JeuQuiSauvegarde extends Pick<JeuOuvert, 'formatDuContenu' | 'campagnes'> {
   readonly id: string;
 }
 
@@ -54,9 +61,11 @@ export type JeuQuiRelitSesSauvegardes = JeuQuiSauvegarde & Pick<JeuOuvert<Livre>
 
 /** La clé de stockage de l'emplacement `slot` du jeu `jeu` (#898). */
 export const cleDEmplacement = (jeu: JeuQuiSauvegarde, slot: AnySlot): string => `wfrp4.save.${jeu.id}.${slot}`;
+/** La clé où attend la save que la lecture de l'emplacement `slot` a refusée, précédée du format qui l'a jugée. */
+const cleACote = (jeu: JeuQuiSauvegarde, slot: AnySlot): string => `${cleDEmplacement(jeu, slot)}.a-cote`;
 const cleDuTemoin = (jeu: JeuQuiSauvegarde): string => `wfrp4.save.${jeu.id}.temoins`;
 
-/** Une sauvegarde retirée du stockage : son emplacement et la cause du retrait. */
+/** Une sauvegarde retirée de son emplacement : son emplacement et la cause du retrait. */
 export type RetraitDeSave = { slot: AnySlot; cause: ObsoleteCause };
 
 const estEmplacement = (v: unknown): v is AnySlot => v === AUTO_SLOT || v === HALTE_SLOT || SAVE_SLOTS.includes(v as SaveSlot);
@@ -80,23 +89,97 @@ export function prendreLesRetraitsDeSauvegardes(stockage: Stockage | null, jeu: 
   return prendreLeTemoin(stockage, cleDuTemoin(jeu), RETRAITS_DE_SAVES) ?? [];
 }
 
+/** La campagne que le jeu `jeu` livre sous l'`id` de `campaignDoc`, telle qu'une partie neuve la porte ; `undefined` : aucune. */
+const campagneLivree = (jeu: JeuQuiSauvegarde, campaignDoc: { projet?: { id: string } | null } | null): unknown => {
+  const campagne = jeu.campagnes?.find((c) => c.id === campaignDoc?.projet?.id);
+  return campagne && poseLue(campagne).campaignDoc;
+};
+
+/** Le texte de la save `save` au stockage du jeu `jeu` : de la campagne qu'il livre, l'`id` seul. */
+function texteDeLaSauvegarde(jeu: JeuQuiSauvegarde, save: SaveGame): string {
+  const { campaignDoc } = save.data, livree = campagneLivree(jeu, campaignDoc);
+  return JSON.stringify(livree && !ecartDeJson(livree, campaignDoc) ? { ...save, data: { ...save.data, campaignDoc: { projet: campaignDoc?.projet } } } : save);
+}
+
+/** Le texte `brut` d'un emplacement du jeu `jeu`, sa campagne reprise du jeu quand il n'en garde que l'`id` ; vide quand
+ *  le jeu ne la livre plus. */
+function texteEntier(jeu: JeuQuiSauvegarde, brut: string): string {
+  let lu: { data?: { campaignDoc?: { projet?: { id: string } | null; scenes?: unknown } | null } } | null;
+  try { lu = JSON.parse(brut) as typeof lu; } catch { return brut; }
+  const campaignDoc = lu?.data?.campaignDoc;
+  if (!campaignDoc?.projet || campaignDoc.scenes) return brut;
+  const livree = campagneLivree(jeu, campaignDoc);
+  return livree ? JSON.stringify({ ...lu, data: { ...lu?.data, campaignDoc: livree } }) : '';
+}
+
 /** Écrit `save` à l'emplacement `slot` du jeu `jeu` dans `stockage` ; `true` si la relecture la confirme (quota plein →
  *  `false`). */
 export function ecrireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauvegarde, slot: AnySlot, save: SaveGame): boolean {
-  return ecrireLeTexte(stockage, cleDEmplacement(jeu, slot), JSON.stringify(save));
+  return ecrireLeTexte(stockage, cleDEmplacement(jeu, slot), texteDeLaSauvegarde(jeu, save));
+}
+
+/** Met `texte`, la save de l'emplacement `slot` du jeu `jeu`, à côté de lui, sous le `format` qui l'a jugée, vide quand sa forme
+ *  ne l'a pas été ; son retrait, de cause `cause`, est témoigné. */
+function mettreACote(stockage: Stockage | null, jeu: JeuQuiSauvegarde, slot: AnySlot, texte: string, format: string, cause: ObsoleteCause): void {
+  retirerLaSauvegarde(stockage, jeu, slot);
+  ecrireLeTexte(stockage, cleACote(jeu, slot), `${format}\n${texte}`);
+  temoigner(stockage, cleDuTemoin(jeu), RETRAITS_DE_SAVES, [{ slot, cause }]);
 }
 
 /** La save de l'emplacement `slot` du jeu `jeu` dans `stockage`, au `FORMAT_SAVE` et au format du contenu du jeu, lue
- *  sous sa composition, ou `null`. Tout contenu d'une AUTRE forme ou illisible est RETIRÉ, et son retrait témoigné. */
+ *  sous sa composition, ou `null`. Tout contenu d'une AUTRE forme ou illisible est mis À CÔTÉ, et son retrait témoigné. */
 export function lireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, slot: AnySlot): SaveGame | null {
   const brut = lireLeTexte(stockage, cleDEmplacement(jeu, slot));
   if (brut == null) return null;
   const catalogue = composerLeJeu(jeu.composition);
-  const lu = lireSave(brut, jeu.formatDuContenu, catalogue);
+  const lu = lireSave(texteEntier(jeu, brut), jeu.formatDuContenu, catalogue);
   if (typeof lu !== 'string') return lu;
-  retirerLaSauvegarde(stockage, jeu, slot);
-  temoigner(stockage, cleDuTemoin(jeu), RETRAITS_DE_SAVES, [{ slot, cause: lu }]);
+  mettreACote(stockage, jeu, slot, brut, '', lu);
   return null;
+}
+
+const EMPLACEMENTS: readonly AnySlot[] = [AUTO_SLOT, HALTE_SLOT, ...SAVE_SLOTS];
+/** Le format sous lequel le jeu `jeu` lit : celui de la save, et celui du contenu de son projet. */
+const formatDe = (jeu: JeuQuiSauvegarde): string => `${FORMAT_SAVE}/${jeu.formatDuContenu ?? ''}`;
+
+/** Le texte `brut` est-il une save au format sous lequel le jeu `jeu` lit ? */
+function auFormatCourant(jeu: JeuQuiSauvegarde, brut: string): boolean {
+  if (jeu.formatDuContenu === null) return brut.startsWith(`{"version":"${FORMAT_SAVE}"`);
+  try {
+    const { version, data } = JSON.parse(brut) as Partial<SaveGame>;
+    return version === FORMAT_SAVE && (data?.contenuDuProjet?.format ?? jeu.formatDuContenu) === jeu.formatDuContenu;
+  } catch { return false; }
+}
+
+/** Les saves du jeu `jeu` dans `stockage` qu'une autre version a écrites : celles de leurs emplacements, et celles mises à côté
+ *  que le format courant n'a pas jugées. */
+const dUneAutreVersion = (stockage: Stockage | null, jeu: JeuQuiSauvegarde): { slot: AnySlot; aCote: boolean; texte: string }[] => EMPLACEMENTS.flatMap((slot) => {
+  const brut = lireLeTexte(stockage, cleDEmplacement(jeu, slot)), aCote = lireLeTexte(stockage, cleACote(jeu, slot));
+  const fin = aCote?.indexOf('\n') ?? 0;
+  return [
+    ...(brut !== null && !auFormatCourant(jeu, brut) ? [{ slot, aCote: false, texte: brut }] : []),
+    ...(aCote !== null && aCote.slice(0, fin) !== formatDe(jeu) ? [{ slot, aCote: true, texte: aCote.slice(fin + 1) }] : []),
+  ];
+});
+
+/** Fait passer au format courant les saves du jeu `jeu` qu'une autre version a écrites dans `stockage`, avant toute lecture ;
+ *  `null` quand il n'y en a pas. Une save à côté reprend son emplacement, sinon le premier que le joueur a libre ; une save dont
+ *  la valeur ne va pas avec le jeu du jour attend à côté la version suivante. MyEdO/game#7875 */
+export function mettreAuFormatCourant(stockage: Stockage | null, jeu: JeuQuiSauvegarde): Promise<void> | null {
+  const aRelire = dUneAutreVersion(stockage, jeu);
+  if (!aRelire.length) return null;
+  const libre = (slot: AnySlot) => lireLeTexte(stockage, cleDEmplacement(jeu, slot)) === null;
+  return aRelire.reduce(async (avant, { slot, aCote, texte }) => {
+    await avant;
+    const relue = await sauvegardeAuFormatCourant(texteEntier(jeu, texte), jeu.formatDuContenu);
+    if (relue === null) {
+      if (aCote) ecrireLeTexte(stockage, cleACote(jeu, slot), `${formatDe(jeu)}\n${texte}`);
+      else mettreACote(stockage, jeu, slot, texte, formatDe(jeu), 'autreFormat');
+      return;
+    }
+    const place = aCote ? [slot, ...SAVE_SLOTS].find(libre) : slot;
+    if (place !== undefined && ecrireLaSauvegarde(stockage, jeu, place, JSON.parse(relue) as SaveGame) && aCote) retirerLaCle(stockage, cleACote(jeu, slot));
+  }, Promise.resolve());
 }
 
 /** La partie `save` reçue d'un autre joueur du jeu `jeu`, à la forme et sous la composition du jeu ; `null` : illisible. */
@@ -108,9 +191,15 @@ export function relireLaPartie(save: SaveGame, jeu: JeuQuiRelitSesSauvegardes): 
 /** Le fichier de la sauvegarde `save` que le joueur emporte : son nom, daté du moment où elle fut écrite, et son texte. */
 export const fichierDeLaSauvegarde = (save: SaveGame): { nom: string; texte: string } => ({ nom: `sauvegarde-${save.savedAt.slice(0, 16).replace(/\D/g, '-')}.json`, texte: exporterLaSauvegarde(save) });
 
-/** La sauvegarde du jeu `jeu` que porte le texte `texte` d'un fichier du joueur, sinon pourquoi elle ne se reprend pas. */
-export function sauvegardeDuFichier(texte: string, jeu: JeuQuiRelitSesSauvegardes): SaveGame | { refus: string } {
-  const lue = lireSave(texte, jeu.formatDuContenu, composerLeJeu(jeu.composition));
+/** La sauvegarde du jeu `jeu` que porte le texte `texte` d'un fichier du joueur, mise au format courant quand une autre version
+ *  l'a écrite, sinon pourquoi elle ne se reprend pas. */
+export async function sauvegardeDuFichier(texte: string, jeu: JeuQuiRelitSesSauvegardes): Promise<SaveGame | { refus: string }> {
+  const lire = (brut: string) => lireSave(brut, jeu.formatDuContenu, composerLeJeu(jeu.composition));
+  let lue = lire(texte);
+  if (lue === 'autreFormat' || lue === 'autreContenu') {
+    const relue = await sauvegardeAuFormatCourant(texte, jeu.formatDuContenu);
+    if (relue !== null) lue = lire(relue);
+  }
   if (typeof lue !== 'string') return lue;
   return { refus: t(lue === 'illisible' ? 'saveload.error.import' : lue === 'sceneInvalide' ? 'saveload.error.import.sceneInvalide' : 'saveload.error.import.autreFormat') };
 }
@@ -181,7 +270,7 @@ export function momentReel(le: Date, maintenant: Date): string {
  *  se tait `auJourLeJour`. */
 export function sauvegardesEnScene(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, { maintenant, auJourLeJour }: { maintenant: Date; auJourLeJour: boolean }): SauvegardeEnScene[] {
   const catalogue = composerLeJeu(jeu.composition);
-  return [AUTO_SLOT, HALTE_SLOT, ...SAVE_SLOTS]
+  return EMPLACEMENTS
     .flatMap((slot) => { const save = lireLaSauvegarde(stockage, jeu, slot); return save ? [{ slot, save, automatique: slot === AUTO_SLOT || slot === HALTE_SLOT }] : []; })
     .sort((a, b) => Number(b.automatique) - Number(a.automatique) || b.save.savedAt.localeCompare(a.save.savedAt))
     .map(({ slot, save: { data, sceneLabel, savedAt, gameTime }, automatique }) => ({

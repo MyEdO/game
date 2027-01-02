@@ -35,7 +35,7 @@ const doc = document(
     /** Droit de passage en sous de cuivre par jambe qui traverse (`peage`). */
     tarifBrassMin: z.number().optional(),
     tarifBrassMax: z.number().optional(),
-    /** Droit de passage en sous de cuivre par mètre de coque (`peage`). MSRC 23 l.13 */
+    /** Droit de passage en sous de cuivre par mètre de coque (`peage`). MSRC 23 l.13 ; MDG 10 l.21 */
     tarifBrassParMetre: z.number().optional(),
     /** Droit de passage en sous de cuivre de chaque bateau (`peage`). MSR 40 l.5 */
     tarifBrassParBateau: z.number().optional(),

@@ -118,6 +118,7 @@ describe('un argument qui désigne un élément de l’état se choisit parmi se
     ['infirmerie', 'patient', 'IdDePatient'],
     ['victoire', 'depecer', 'IdDeCreatureADepecer'],
     ['debutDuRound', 'promouvoir', 'IdDeCombattantPromouvable'],
+    ['debutDuRound', 'agirApres', 'IdDuPredecesseur'],
     ['debutDuRound', 'viser', 'IdDeTireurRapide'],
   ])('choix %s.%s désigne %s', (fenetre, axe, cle) => {
     const f = CHOIX[fenetre][axe];

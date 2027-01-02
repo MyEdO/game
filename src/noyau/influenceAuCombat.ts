@@ -4,12 +4,11 @@ import type { Get, Set as SetFn } from './flowTypes';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
 import { regleDElanJoue } from '../engine/elan';
 import { nomDe } from '../engine/nom';
+import { testDeRegle } from '../engine/reglesChiffrees';
 import { contexteDeQuiSOppose } from '../engine/decisionDuTest';
-import { rollFrozenOpposedAttacker } from './combat/jetDuTestDeclenche';
-import { conditionsTenues } from './soldeDuJet';
+import { etapeOpposee } from './combat/testOppose';
 import { entiteDAction } from './combatLog';
 import { armeADesarmer } from '../engine/combat';
-import { estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonusDe } from '../engine/characteristics';
 import { hasSkillAdvance, membreAuTest, possesses, peutTenter, type TestDesigne } from '../engine/skills';
 import { groupesDe } from '../engine/groups';
@@ -18,12 +17,11 @@ import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue
 import { derivedStake, stakeRef, type DerivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../data';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { tenuParUnHumain } from './sieges';
-import { idDansLaSequence, monoStep, openChoice, ouvrirLEtape } from './rollSeam';
+import { idDansLaSequence, openChoice, jouerLaSequence } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { garanti } from '../lib/garanti';
 import { ceuxQuiEntendent } from './combat/voixDansLeBruit';
-import { inBattleId } from './monde/combatants';
+import { porteurParId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
 import { membresDe } from './blocs';
 import { chefDe } from './deroute';
@@ -50,11 +48,13 @@ import type { BattleState } from './etatDeBataille';
 import { isOutOfAction } from '../engine/poseDesEtats';
 import { stacks } from '../engine/pionsDEtat';
 import { COND } from '../engine/etatsNommes';
-import { jetDeLOpposition } from './jetDeLEtape';
+import { humeurCapricieuse, deDeLHumeur } from './effets/testDuFlux';
+import { dieStep } from './etapesSansTest';
 
 const INTIMIDATION: TestDesigne = { skill: { id: 'intimidation' } };
 const CALME: TestDesigne = { skill: { id: 'calme' } };
 const COMMANDEMENT: TestDesigne = { skill: { id: 'commandement' } };
+const CHARME: TestDesigne = { skill: { id: 'charme' } };
 const FORCE_MENTALE: TestDesigne = { characteristic: 'force-mentale' };
 const DRESSAGE = 'dressage';
 /** La clé de choix d'Intimider qui désigne la bande `camp` en entier. */
@@ -80,59 +80,53 @@ function opposantDuGroupe(get: Get, camp: Camp, cibles: readonly Combatant[]): {
   return { opposant: garanti(membreAuTest(cibles, CALME, 'plusFaible', cat), camp, 'groupe d’Intimider'), test: CALME };
 }
 
-/** L'intimidation que l'opposant tenu par un siège doit encore opposer (genre `defenseDIntimidation`), portée par son étape : son
- *  meneur, son action, ses cibles, son Test et la Difficulté de celui-ci. */
-export interface IntimidationEngagee {
-  mover: string;
+/** L'intimidation qu'engage un meneur : son action, ses cibles, son Test, la Difficulté de celui-ci et son enjeu. */
+interface IntimidationEngagee {
   action: IdDIntimidation;
   cibles: string[];
   test: TestDesigne;
   difficulty: Difficulty;
   stake: StakeRef;
+  /** Le dé tombé pour l'humeur d'une cible (`deDeLHumeur`), quand le Test en attend un. */
+  humeur?: number;
 }
 
-/** L'étape qui ouvre l'intimidation `engagee` de `mover`, opposée par `opposition` : le Test de l'opposant dans sa fenêtre
- *  quand un siège le tient, sinon celui de l'intimidateur contre le jet figé de l'opposant. LDB 09 l.204, l.217, l.273 ;
+/** L'étape qui ouvre l'intimidation de `mover`, opposée par `opposition` (`etapeOpposee`). LDB 09 l.204, l.217, l.273 ;
  *  CRB 037 l.33-37 ; HEPG 17 l.21, l.38 */
-function etapeDIntimider(get: Get, mover: Combatant, engagee: Omit<IntimidationEngagee, 'mover'>, opposition: { opposant: Combatant; test: TestDesigne }): BuiltCascadeStep | undefined {
+function etapeDIntimider(get: Get, mover: Combatant, { action, cibles, test, difficulty, stake, humeur }: IntimidationEngagee, { opposant, test: testDeLOpposant }: { opposant: Combatant; test: TestDesigne }): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const { opposant } = opposition;
-  const regle = garanti(entreeDe('actions', engagee.action, cat)?.rule, engagee.action, 'règle de l’action');
-  const oppose = {
-    ...opposition.test,
+  const regle = garanti(entreeDe('actions', action, cat)?.rule, action, 'règle de l’action');
+  const sujet = {
+    ...testDeLOpposant,
     ...(entreeDe('regles', regle.id, cat)?.peurInfligee ? { contexte: 'psych' as const, psych: PSY.peur } : {}),
-    ...contexteDeQuiSOppose(engagee.test, cat, mover, opposant), adversaire: mover, vsGroups: groupesDe(mover, cat),
+    ...contexteDeQuiSOppose(test, cat, mover, opposant), adversaire: mover, vsGroups: groupesDe(mover, cat),
   };
-  // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
-  const ligne = valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat);
-  if (!tenuParUnHumain(get(), opposant.id)) return etapeDeLIntimidateur(get, mover, engagee, opposition, rollFrozenOpposedAttacker(opposant, oppose, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), cat, ligne));
-  return monoStep({
-    id: idDansLaSequence(get, 'defenseDIntimidation'), kind: 'defenseDIntimidation', label: titreDeLIntimidation(engagee.action, cat), actor: opposant,
-    ligne: { ...ligne, test: oppose, whenHolds: conditionsTenues(get()) }, difficulty: DIFFICULTE_PAR_DEFAUT, contexte: oppose.contexte,
-    stake: engagee.stake,
-    meta: { source: entiteDAction(engagee.action), intimidation: { ...engagee, mover: mover.id } },
-  }, cat);
-}
-
-/** L'étape du Test de l'intimidateur `mover` contre le jet posé `aT` de l'opposant. */
-function etapeDeLIntimidateur(get: Get, mover: Combatant, { action, cibles, test, difficulty, stake }: Omit<IntimidationEngagee, 'mover'>, { opposant, test: oppose }: { opposant: Combatant; test: TestDesigne }, aT: TestResult): BuiltCascadeStep | undefined {
-  const cat = get().catalogue;
-  return monoStep({
+  return etapeOpposee(get, {
     id: idDansLaSequence(get, 'intimider'), kind: 'intimider', label: titreDeLIntimidation(action, cat), actor: mover,
-    ligne: { test: { ...test, adversaire: opposant } }, difficulty,
-    stake,
-    meta: {
-      source: entiteDAction(action), cibles,
-      opposed: { aT, attackerId: opposant.id, attackerName: nomDe(opposant), test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true, issueDuFige: true },
-    },
-    ...(tenuParUnHumain(get(), opposant.id) ? {} : { annulable: {} }),
-  }, cat);
+    ligne: { test: { ...test, adversaire: opposant }, surLeDR: humeurCapricieuse(humeur, cat) }, difficulty, stake,
+    meta: { source: entiteDAction(action), cibles },
+    ...(humeur === undefined ? { annulable: {} } : {}),
+  }, {
+    adversaire: opposant, sujet, difficulty: DIFFICULTE_PAR_DEFAUT,
+    // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
+    ligne: valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test: sujet, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat),
+  });
 }
 
-/** Ce que déclare chaque action d'intimidation : les clés de ses cibles offertes, et l'étape de la clé choisie. */
+/** L'étape du dé que tire l'humeur des `cibles` avant le Test `test` de `mover`, qui vise la clé `cle` ; absente quand aucune n'en a. MSRC 52 l.19-29 */
+function etapeDeLHumeur(get: Get, mover: Combatant, { action, cibles, test }: Pick<IntimidationEngagee, 'action' | 'test'> & { cibles: readonly Combatant[] }, cle: string): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
+  const spec = deDeLHumeur(test, cibles, cat);
+  return spec && dieStep({
+    id: idDansLaSequence(get, 'humeurDeLaCible'), kind: 'humeurDeLaCible', worldOwner: true, icon: 'navigation/des', label: t('step.capricieux'), spec,
+    stake: stakeRef('flux', 'capricieux', undefined, cat), meta: { source: entiteDAction(action), casterId: mover.id, choiceTargetId: cle },
+  });
+}
+
+/** Ce que déclare chaque action d'intimidation : les clés de ses cibles offertes, et l'étape de la clé choisie, sous le dé `humeur` tombé pour elle. */
 interface Intimidation {
   options: (get: Get, mover: Combatant) => { key: string; label: PlayerText }[];
-  etape: (get: Get, mover: Combatant, cle: string) => BuiltCascadeStep | undefined;
+  etape: (get: Get, mover: Combatant, cle: string, humeur?: number) => BuiltCascadeStep | undefined;
   /** Combien de ses cibles, dans leur ordre, une réussite de `dr` DR touche au plus ; absent, toutes. */
   plafond?: (mover: Combatant, dr: number, cat: Catalogue) => number;
 }
@@ -156,7 +150,7 @@ export const difficulteDIntimider = (mover: Combatant, cibles: readonly Combatan
 
 /** L'étape de l'Intimidation que désigne la clé `cle` : sous `commandementDuLDB`, l'adversaire en vue `cle`, puis les autres
  *  du plus proche au plus loin, contre le meilleur Calme d'entre eux (LDB 09 l.273 ; maison de l'action) ; sinon cet
- *  adversaire seul, contre son Calme, ou la bande `bande:<camp>` en vue, Difficile (CRB 037 l.33-37). */
+ *  adversaire seul, contre son Calme, ou la bande `bande:<camp>` en vue (CRB 037 l.33-37). */
 function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const enjeu = stakeRef('flux', 'intimider-test', undefined, cat);
@@ -170,7 +164,7 @@ function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep
   }
   const camp = cle.slice(CLE_DE_BANDE.length) as Camp;
   const bande = foes.filter((c) => campOf(c) === camp);
-  return etapeDIntimider(get, mover, { action: 'intimider', cibles: bande.map((c) => c.id), test: INTIMIDATION, difficulty: 'difficile', stake: enjeu }, opposantDuGroupe(get, camp, bande));
+  return etapeDIntimider(get, mover, { action: 'intimider', cibles: bande.map((c) => c.id), test: INTIMIDATION, difficulty: testDeRegle('intimider-en-combat', 'un-groupe', cat).difficulty, stake: enjeu }, opposantDuGroupe(get, camp, bande));
 }
 
 /** La Spécialisation de Dressage de l'animal `c` que `mover` possède, absente sinon. LDB 09 l.200-204 */
@@ -303,12 +297,14 @@ const INTIMIDATIONS: Readonly<Partial<Record<IdDIntimidation, Intimidation>>> = 
   // Un seul Test opposé, contre le Calme le plus proche de la moyenne des sensibles. LDB 09 l.91-93, l.101-108
   charmer: {
     options: (get, mover) => sensiblesACharmer(get().battle, get().scene, voileDuLieu(get(), mover), mover, get().catalogue).slice(0, 1).map((c) => ({ key: c.id, label: nomDe(c) })),
-    etape: (get, mover, cle) => {
+    etape: (get, mover, cle, humeur) => {
       const cat = get().catalogue;
       const cibles = sensiblesACharmer(get().battle, get().scene, voileDuLieu(get(), mover), mover, cat);
       if (!cibles.some((c) => c.id === cle)) return undefined;
-      return etapeDIntimider(get, mover, {
-        action: 'charmer', cibles: ceuxQuiEntendent(get, mover, cibles).map((c) => c.id), test: { skill: { id: 'charme' } }, difficulty: DIFFICULTE_PAR_DEFAUT, stake: enjeuDeLaRegle('charmer', cat),
+      const entendent = ceuxQuiEntendent(get, mover, cibles);
+      const attente = humeur === undefined ? etapeDeLHumeur(get, mover, { action: 'charmer', cibles: entendent, test: CHARME }, cle) : undefined;
+      return attente ?? etapeDIntimider(get, mover, {
+        action: 'charmer', cibles: entendent.map((c) => c.id), test: CHARME, difficulty: DIFFICULTE_PAR_DEFAUT, stake: enjeuDeLaRegle('charmer', cat), humeur,
       }, { opposant: garanti(membreAuTest(cibles, CALME, 'moyen', cat), mover.id, 'cibles du Charme'), test: CALME });
     },
     plafond: auditoireGagne,
@@ -339,11 +335,11 @@ export function startIntimider(get: Get, set: SetFn, mover: Combatant, action: I
     options, defaultChoice: premier.key, meta: { source: entiteDAction(action) }, annulable: {},
   });
   const step = intimidation.etape(get, mover, cle ?? premier.key);
-  if (step) ouvrirLEtape(get, set, step, titre);
+  if (step) jouerLaSequence(get, set, { title: titre, purpose: 'test', steps: [step] });
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['cibleDIntimidation', 'defenseDIntimidation'] as const;
+export const GENRES_D_ETAPE = ['cibleDIntimidation', 'humeurDeLaCible'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -354,12 +350,12 @@ export const TABLES = {
       const test = mover && step.chosen !== undefined && garanti(INTIMIDATIONS[action], action, 'action d’intimidation').etape(get, mover, String(step.chosen));
       if (test) return { insert: [test] };
     },
-    // LDB 09 l.204, l.217, l.273 ; CRB 037 l.33-37 ; HEPG 17 l.38
-    defenseDIntimidation: (get, _set, step, opposant) => {
-      const engagee = garanti(step.meta?.intimidation, step.id, 'intimidation engagée');
-      const mover = inBattleId(get().battle, engagee.mover);
-      if (!opposant || !mover || !estJete(step.result) || !('teste' in step) || !step.teste || 'puissance' in step.teste) return;
-      const test = etapeDeLIntimidateur(get, mover, engagee, { opposant, test: step.teste }, jetDeLOpposition(step, step.result, get().catalogue));
+    // MSRC 52 l.19-29
+    humeurDeLaCible: (get, _set, step) => {
+      const { source, casterId, choiceTargetId } = step.meta ?? {};
+      const mover = porteurParId(get(), garanti(casterId, step.id, 'auteur du Test que l’humeur attend'));
+      const action = garanti(entreeDe('actions', garanti(source, step.id, 'action d’intimidation').id, get().catalogue), step.id, 'action d’intimidation').id;
+      const test = mover && step.de?.result && garanti(INTIMIDATIONS[action], action, 'action d’intimidation').etape(get, mover, garanti(choiceTargetId, step.id, 'cible du Test que l’humeur attend'), step.de.result.total);
       if (test) return { insert: [test] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

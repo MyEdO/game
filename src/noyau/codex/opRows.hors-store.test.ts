@@ -40,6 +40,7 @@ const EXPECTED_ANCHOR: Partial<Record<GameOp['op'], string>> = {
   grantTalent: 'talents',
   condition: 'etats',
   grantCareerSkill: 'skills',
+  ap: 'regles',
 };
 
 /** Remplit les références laissées à choisir d'un brouillon depuis les choix de son schéma. */

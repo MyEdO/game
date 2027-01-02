@@ -12,6 +12,7 @@ import { resolveVolley } from '../engine/volley';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { PASSE } from './laissezPasser.testkit';
+import { equipageAbstrait } from './shipCrew';
 import type { Combatant, ShipPoste } from '../engine/types';
 
 const cat = catalogueDuProcessus();
@@ -78,7 +79,7 @@ describe('explosion de Salve d’une pièce que sert l’équipage abstrait (DPG
       const { catalogue, battle } = banc.getState();
       const nef = vif(banc, 'navire');
       Object.assign(nef.postes![0], { chambered });
-      const [{ weapon, tireur }] = resolveVolley(nef, nef.postes!, -2, false, battle!.combatants.filter((c) => nef.crewIds!.includes(c.id)), { merScale: true }, catalogue);
+      const [{ weapon, tireur }] = resolveVolley(nef, nef.postes!, -2, false, battle!.combatants.filter((c) => nef.crewIds!.includes(c.id)), equipageAbstrait(banc.getState, nef), catalogue);
       const avant = vif(banc, tireur.id).wounds.current;
       jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'cible', actedAvant: false, tirs: [{ tireurId: tireur.id, weapon, issue: { success: verdictFixe(false), sl: drFixe(-2) }, de: 100, depense: {} }] });
       draineCascade(banc.getState);

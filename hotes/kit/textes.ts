@@ -5,8 +5,8 @@
 /** Le rôle d'un texte (`data-texte`). */
 export const releve = (cle: string) => (cle ? ` data-texte="${cle}"` : '');
 
-/** `n` suivi de `mot`, au pluriel au-delà d'un. */
-export const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+/** Le compte `n`, écrit `dit`, suivi de `mot` au pluriel dès deux. */
+export const pluriel = (n: number, mot: string, dit = String(n)) => `${dit} ${mot}${n < 2 ? '' : 's'}`;
 
 /** Le nom d'une personne, d'un lieu, d'un objet, à sa taille ; `cle` : son rôle au relevé. */
 export const nom = ({ texte, taille = 'moyen', cle = '' }: { texte: string; taille?: 'grand' | 'moyen' | 'petit'; cle?: string }) =>

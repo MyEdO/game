@@ -32,6 +32,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { pratiquer, activiteOuverte, idDeLActivite } from './interlude.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 
@@ -108,7 +109,7 @@ describe('#1015 — sonde 2 : `heal` par un SOIGNEUR PNJ (hors `actorIn`)', () =
 });
 
 describe('#1015 — sonde 4 : `disengage`, Test OPPOSÉ — le porteur est le MOVER', () => {
-  it('le siège du fuyard dépense ; le siège de son ADVERSAIRE (MJ) est refusé', () => {
+  it('le siège de l’ADVERSAIRE (MJ) dépense sur son jet, celui du fuyard sur le sien (LDB 12 l.160)', () => {
     seedBattleRng(3);
     // Le mover est le héros de l'HÔTE (`rompreLEngagement` exige le contrôle LOCAL de l'actif) ; son foe
     // est l'ennemi conduit par le siège MJ — deux sièges DIFFÉRENTS, ce qui rend la sonde discriminante.
@@ -117,6 +118,10 @@ describe('#1015 — sonde 4 : `disengage`, Test OPPOSÉ — le porteur est le MO
     banc.setState({ battle: arena([a, e]), mode: 'battle', scene: testScene(), net: NET_COOP, party: [a] });
     g().rompreLEngagement();
     prendreLaVoie(g, 'esquive');
+    const adverse = etapeTenue(g(), 'adverseDuTestOppose')!;
+    expect(adverse.actorId).toBe('e');
+    for (const i of RUN_VERBS) expect(seats(i, adverse.id), `${i} : la Chance du jet adverse appartient à l’adversaire`).toEqual([false, false, true]);
+    avanceEtapeCascade(g);
     const { id, actorId, meta } = etapeTenue(g(), 'esquiveDuDesengagement')!;
     expect([actorId, meta?.opposed?.attackerId], 'précondition : mover et foe sont deux sièges DIFFÉRENTS').toEqual(['a', 'e']);
     for (const i of RUN_VERBS) {

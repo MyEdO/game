@@ -179,6 +179,11 @@ const catalogueDuMode = (mode: ModeDuCreancier, carriere = false, gaspiller = fa
   } as LivreDeTest);
 };
 export const CAT = catalogueDuMode('joueur');
+/** Le même livre, aucune de ses Activités ouverte (`contexts`). */
+export const catalogueSansActivite = () => {
+  const base = livreDe(AVEC_LES_SORTES);
+  return catalogueDeTest({ ...base, 'activities.json': (base['activities.json'] ?? []).map((a) => ({ ...a, contexts: [] })) } as LivreDeTest);
+};
 export const ICI = lieuDeTest('ville-des-entreprises');
 export const MENEUR = 'meneur';
 export const ASSOCIE = 'associe';

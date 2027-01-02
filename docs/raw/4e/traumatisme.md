@@ -252,6 +252,8 @@ Résultat **00** dans l'un des quatre tableaux = **mort instantanée** (Décapit
 
 Jeu sans MJ (règle 7) : un héros qui combat dans le camp adverse reste un PJ au sens de cette option et n'y est jamais soumis. Arbitrage au ticket #5252 (commentaire 7262284927, 2026-11-29).
 
+Le choix se fait PNJ par PNJ, dans la scène : l'auteur dit lequel est important, donc épargné, et lequel en meurt au lieu de tomber Inconscient. Décision au ticket #2654 (2026-10-16).
+
 **Sources RAW** : `LDB 18 l.44-46`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4etraumatisme6-option-mort-subite)

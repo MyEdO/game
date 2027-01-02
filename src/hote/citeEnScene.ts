@@ -32,7 +32,13 @@ import {
   type EclaireurAuLieu,
 } from '../noyau/index';
 import { regle } from '../data/schemas/catalogue/catalogue';
-import { enPhrase, enTete, listeEt, nomEtNombre, pluriel, t } from '../i18n';
+import {
+  enPhrase,
+  listeEt,
+  nomEtNombre,
+  t,
+  enTete,
+} from '../i18n';
 import { apercuDuRenvoyable } from './ficheDePnj';
 import { blasonDeLaFaction, type Blason, type Jeu as JeuDeLHote } from './elements';
 import { aAlleger, pisteEnScene, type DepartEnScene } from './enScene';
@@ -56,8 +62,8 @@ type TailleDeMenace = NonNullable<CompagnieDuPlan['menace']>['taille'];
  *  tient et s'y voit (`bandes`), ce qui s'en dit d'autre (`dessous`), l'icône de ce qu'on y gagne d'abord (`gain`), les `signes` de ce qu'on y gagne et ouvre, puis de ses effets et de ses dangers (`mal`). */
 export interface LieuDeLaCite { id: string; nom: string; x: number; y: number; etat: 'camp' | 'offert' | 'loin'; sien: boolean; couleur: string | null; bandes: BandeDuLieu[]; dessous: string | null; gain: string | null; signes: SigneDuLieu[] }
 
-/** Le lieu choisi : son `sousTitre`, les menaces qui l'occupent, ce qui s'en dit en `lignes` (qui le tient ou s'y est vu, ce qu'on y gagne, ses effets et ses dangers), la `bataille` qui s'y livrerait, ce qui s'y fait, et le membre à alléger d'abord pour y aller. */
-export interface QuartierChoisi { id: string; titre: string; sousTitre: string | null; menaces: MenaceDuLieu[]; lignes: Pastille[]; bataille: Pastille | null; gestes: GesteDeLaCite[]; aAlleger: DepartEnScene['aAlleger'] }
+/** Le lieu choisi : son `sousTitre`, qui le tient contre la bande (`tenant`), les menaces qui l'occupent, ce qui s'en dit en `lignes` (qui le tient ou s'y est vu, ce qu'on y gagne, ses effets et ses dangers), la `bataille` qui s'y livrerait, ce qui s'y fait, et le membre à alléger d'abord pour y aller. */
+export interface QuartierChoisi { id: string; titre: string; sousTitre: string | null; tenant?: string; menaces: MenaceDuLieu[]; lignes: Pastille[]; bataille: Pastille | null; gestes: GesteDeLaCite[]; aAlleger: DepartEnScene['aAlleger'] }
 
 export interface CiteEnScene {
   lieux: LieuDeLaCite[];
@@ -86,7 +92,7 @@ function tirageEnMots(objets: { objet: string; n: number }[], cat: Catalogue): s
     const nombres = objets.filter((o) => o.objet === objet).map((o) => o.n), nombre = Math.max(...nombres), min = Math.min(...nombres), nom = refLabelSousCatalogue('trappings', { id: objet }, undefined, cat);
     return min < nombre ? t('ecran.cite.gain.entre', { min, max: nombre, nom }) : nomEtNombre({ nom, nombre });
   }), reste = noms.length - OBJETS_NOMMES;
-  return reste > 1 ? t('ecran.cite.autres', { noms: noms.slice(0, OBJETS_NOMMES).join(', '), n: reste, s: pluriel(reste) }) : listeEt(noms);
+  return reste > 1 ? t('ecran.cite.autres', { noms: noms.slice(0, OBJETS_NOMMES).join(', '), n: reste }) : listeEt(noms);
 }
 
 /** Ce qui distingue le plus un lieu d'un autre, d'abord : ce que la cité entière convoite (`ApportDuLieu.coffre`), un trésor, un objet, un métier, un avantage, des recrues, de l'argent. */
@@ -192,7 +198,7 @@ export function gensDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCamp
 /** Ce qui s'ordonne au lieu `l`, puis y passer, y envoyer un éclaireur, puis suivre chaque bande qui s'y tient. */
 function gestesDuLieu(s: Partie, l: LieuVuDuCamp, ici: readonly CompagnieDuPlan[], cat: Catalogue): GesteDeLaCite[] {
   const bataille = l.bataille ? {
-    dit: [...(l.bataille.siOnRentre === null ? [] : [t(l.sien ? 'ecran.cite.bataille.rentrer' : 'ecran.cite.bataille.rentre', { scenario: l.bataille.siOnRentre })]), ...(l.fouille ? [t('ecran.cite.fouille', { des: l.fouille.des, s: pluriel(l.fouille.des), victoire: l.fouille.victoire })] : [])].join(' '),
+    dit: [...(l.bataille.siOnRentre === null ? [] : [t(l.sien ? 'ecran.cite.bataille.rentrer' : 'ecran.cite.bataille.rentre', { scenario: l.bataille.siOnRentre })]), ...(l.fouille ? [t('ecran.cite.fouille', { des: l.fouille.des, victoire: l.fouille.victoire })] : [])].join(' '),
   } : {};
   const mots = {
     sortir: { nom: t(l.sien ? 'ecran.cite.garder' : 'ecran.cite.aller'), ...bataille },
@@ -239,9 +245,10 @@ function campChoisi(vue: CampEnVue, monde: PlanMisEnPage, noms: ReadonlyMap<stri
 /** Le lieu `l` choisi, dit au joueur. */
 function quartierChoisi(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, noms: ReadonlyMap<string, string>, cat: Catalogue): QuartierChoisi {
   const nom = noms.get(l.id) ?? l.id, maFaction = entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat);
+  const tenant = tenantDuLieu(s, monde, l, cat);
   const { ici, vues } = bandesAuLieu(s, monde, l.id), la = [...ici, ...vues], { gains, autres } = valeurDuLieu(l, cat, tresorsDuLieu(la.filter((c) => !c.menace), cat));
   return {
-    id: l.id, titre: nom, sousTitre: null, menaces: menacesDuLieu(la, cat),
+    id: l.id, titre: nom, sousTitre: null, ...(tenant && { tenant: tenant.nom }), menaces: menacesDuLieu(la, cat),
     lignes: [
       ...(l.perdu ? [{ icone: 'interface/attention', nom: t('ecran.cite.perdu'), dit: t('ecran.cite.perdu.effet') }] : []),
       ...(l.treve ? [{ icone: 'scenario/village', nom: t('ecran.cite.treve') }] : []),

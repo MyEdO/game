@@ -10,13 +10,13 @@ import type { Servis } from './contrat';
 afterEach(() => { vi.restoreAllMocks(); });
 
 const pose = (prop: string, x: number): PoseDeDecor => ({ prop, cle: prop + x, ancre: { x, y: 1 }, piedM: 0, cap: 'N', case: { x, y: 1, z: 0 } });
-const charger = (poses: PoseDeDecor[], respirer = respiration(), signal = new AbortController().signal) => {
+const charger = (poses: PoseDeDecor[], respirer = respiration(), signal = new AbortController().signal, avancer: (part: number) => void = () => {}) => {
   const servis: Servis = {
     decors: new Map(poses.map(({ prop }) => [prop, { fichier: prop, modele: prop, surfaces: [] }])),
-    textures: '', fichiers: new Set(), compressees: new Map(), kits: new Map(), vehicules: new Map(),
+    textures: '', fichiers: new Set(), compressees: new Map(), kits: new Map(), vehicules: new Map(), corps: new Map(),
   };
   const depart = reperesDuReleve({ origineDuReleve: { x: 90, z: 40 }, metresPerTile: 2 }).enScene({ x: 70, y: 42 });
-  return decorsPoses(poses, catalogueDeTest({}), 'ete', 2, servis, () => 'ciel', [], (p) => p.x > 0, { depart, respirer, signal });
+  return decorsPoses(poses, catalogueDeTest({}), 'ete', 2, servis, () => 'ciel', [], (p) => p.x > 0, { depart, respirer, signal, avancer });
 };
 
 it('charge chaque modèle une fois, par proximité de sa pose la plus proche, et conserve les états et le volume du modèle en panne', async () => {
@@ -25,11 +25,19 @@ it('charge chaque modèle une fois, par proximité de sa pose la plus proche, et
     if (nom === 'chariot') throw new Error('HTTP 503');
     return { scene: new Group() } as GLTF;
   });
-  const { decors, decorsServis } = await charger([pose('banc', 0), pose('arbre', 40), pose('chariot', -7), pose('arbre', -10)]);
+  const parts: number[] = [];
+  const { decors, decorsServis } = await charger([pose('banc', 0), pose('arbre', 40), pose('chariot', -7), pose('arbre', -10)], undefined, undefined, (part) => parts.push(part));
+  expect(parts).toEqual([1 / 3, 2 / 3, 1]);
   expect(lire.mock.calls.map(([nom]) => nom)).toEqual(['arbre', 'chariot', 'banc']);
   expect(avertir).toHaveBeenCalledOnce();
   expect(decorsServis).toEqual(new Set(['arbre', 'banc']));
   expect(decors.filter((d) => d.noeud === 'arbre').map((d) => [d.vieilli, d.poses[0].elements[12]])).toEqual([[true, 80], [false, -20]]);
+});
+
+it('termine les décors sans modèle à lire', async () => {
+  const parts: number[] = [];
+  await charger([], undefined, undefined, (part) => parts.push(part));
+  expect(parts).toEqual([1]);
 });
 
 it('borne les lectures simultanées et arrête les départs après un abandon', async () => {
@@ -40,7 +48,9 @@ it('borne les lectures simultanées et arrête les départs après un abandon', 
     vie.abort();
     return { scene: new Group() } as GLTF;
   });
-  await expect(charger(poses, respiration(vie.signal), vie.signal)).rejects.toMatchObject({ name: 'AbortError' });
+  const avancer = vi.fn();
+  await expect(charger(poses, respiration(vie.signal), vie.signal, avancer)).rejects.toMatchObject({ name: 'AbortError' });
+  expect(avancer).not.toHaveBeenCalled();
   expect(lire.mock.calls.length).toBeGreaterThan(1);
   expect(lire.mock.calls.length).toBeLessThan(poses.length);
 });

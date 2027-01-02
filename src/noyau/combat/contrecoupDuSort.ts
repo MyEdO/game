@@ -56,6 +56,7 @@ import { isInanimate } from '../../engine/structures';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { evalCondition } from '../../engine/conditionsDuFlux';
 import { combatConditionCtx } from './flowEval';
+import { faitsDuLieu } from '../faitsDuLieu';
 import { epargnerLaCorruption, suitesDuDe } from '../../engine/contrecoup';
 import { chiffresDuLieu } from '../../engine/magicEnvironment';
 import type { JetDeTest } from '../../engine/tests';
@@ -241,7 +242,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     if (autour.auLanceur) jouer(porteur, autour.auLanceur, opsCtx);
     const { vises, aire } = autourDe(get, porteur, metres, (c) => !c.dead && !isInanimate(c) && (!!autour.centreCompris || c.id !== porteur.id)
       && (!autour.onlyGroups || autour.onlyGroups.some((g) => groupMatch(g, groupesDe(c, cat), cat)))
-      && (!autour.parmi || evalCondition(autour.parmi, combatConditionCtx(c, { caster: porteur, catalogue: cat }), cat)));
+      && (!autour.parmi || evalCondition(autour.parmi, combatConditionCtx(c, { caster: porteur, catalogue: cat }, faitsDuLieu(get)), cat)));
     const presents = hebergerLesCibles(get, set, vises);
     if (!presents.length && autour.siPersonne) jouer(porteur, autour.siPersonne, opsCtx);
     return presents.map((cible) => ({ cible, ctx: { ...opsCtx, caster: porteur, auteurId: porteur.id, ...(aire ? { aire } : {}) } }));

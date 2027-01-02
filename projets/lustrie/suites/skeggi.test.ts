@@ -20,10 +20,12 @@ import {
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { t } from '../../../src/i18n';
 import { nombreDHommes } from '../../../src/engine/effectifs';
+import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
+import { evalCondition } from '../../../src/engine/conditionsDuFlux';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
-import { contenu, partie } from '../skeggi';
+import { CATALOGUE, contenu, partie } from '../skeggi';
 import { avecLaCompagnieSauvee, deLaFaction, griefDeLOr, greverLePremierObjet, leGroupeALaTour, pillageConnu, rechargerAvec, sauver } from './skeggi.testkit';
 import { JSDOM } from 'jsdom';
 import { formatJourImperial } from '../../../src/engine/clock';
@@ -68,7 +70,7 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
     expect(toBrass(totalDesBourses([negociant])) - depart).toBeGreaterThanOrEqual(40 * PA_PER_CO);
   });
 
-  it('un tour passe la durée du réglage ; chaque levée échue lève une compagnie, sous son plafond, à un lieu que sa faction tient ou fréquente', () => {
+  it('un tour passe la durée du réglage ; chaque levée échue et ouverte lève une compagnie, sous son plafond, à un lieu que sa faction tient ou fréquente', () => {
     const avant = o.partie.etat();
     const reglage = contenu.reglageDuTour!;
     const tour = partie.jouerLeTour(o);
@@ -82,9 +84,10 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
       const echues = Math.floor(s.gameTime / periode) - Math.floor(avant.gameTime / periode);
       const siennes = (etat: typeof s) => etat.compagnies.filter((c) => c.faction === faction).length;
       const leveesSiennes = levees.filter((l) => l.faction === faction);
+      const fermee = levee!.when && !evalCondition(levee!.when, conditionCtxDe(s));
       // La levée tombe à la clôture du tour : une compagnie perdue dans la semaine a libéré sa place.
       const survivantes = siennes(s) - leveesSiennes.length;
-      expect(leveesSiennes.length, `levées de ${faction}`).toBe(Math.min(echues, levee!.plafond - survivantes));
+      expect(leveesSiennes.length, `levées de ${faction}`).toBe(fermee ? 0 : Math.min(echues, levee!.plafond - survivantes));
       expect(siennes(s), `compagnies de ${faction}`).toBeLessThanOrEqual(levee!.plafond);
       for (const { lieu } of leveesSiennes) {
         const p = s.worldMap!.places.find((x) => x.id === lieu)!;
@@ -96,7 +99,7 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
   it('deux tours, sauvée puis rechargée : le monde est égal, et le tour suivant le reste', () => {
     partie.jouerLeTour(o);
     const avant = sauver(o);
-    const lue = lireSave(exporterLaSauvegarde(avant), null);
+    const lue = lireSave(exporterLaSauvegarde(avant), null, CATALOGUE);
     if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
     const rechargee = partie.recharger(lue);
     try {
@@ -378,7 +381,7 @@ describe('le tableau de la place et le carnet du groupe, montés par le kit', ()
       const faction = entreeDe('factions', 'bande-du-sterk', cat)!.label;
       const effet = OFFRE.flow.kind === 'effet' && OFFRE.flow.effet.type === 'setObjective' ? OFFRE.flow.effet : null;
       expect(page.textContent, 'son récit').toContain(effet!.desc);
-      for (const texte of [faction, t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) expect(page.textContent).toContain(texte);
+      for (const texte of [faction, t('op.frag.jours', { n: 64 }), formatMoney(fromBrass(5 * PA_PER_CO))]) expect(page.textContent).toContain(texte);
       const prendre = page.querySelector<HTMLElement>('[data-jeu]')!;
       expect(prendre.textContent).toBe(t('lieu.prendre'));
       x.partie.envoyer(JSON.parse(prendre.dataset.jeu!) as never);
@@ -392,7 +395,7 @@ describe('le tableau de la place et le carnet du groupe, montés par le kit', ()
       expect(carnet.querySelector('[data-cle="rail"] [data-id="objectif/chasse-au-butin"] b')?.textContent, 'l’objectif au rail, à son titre').toBe(pris.titre);
       expect(carnet.querySelector('.gs-panneau:last-of-type')?.textContent, 'son récit sur la page').toContain(pris.texte);
       const contrat = carnet.querySelector('.gs-panneau:last-of-type')?.textContent;
-      for (const texte of [formatJourImperial((debut + 64) * MINUTES_PER_DAY, cat), t('op.frag.jours', { n: 64, s: 's' }), t('carnet.etat.en-cours')]) expect(contrat).toContain(texte);
+      for (const texte of [formatJourImperial((debut + 64) * MINUTES_PER_DAY, cat), t('op.frag.jours', { n: 64 }), t('carnet.etat.en-cours')]) expect(contrat).toContain(texte);
     } finally {
       x.partie.fermer();
     }

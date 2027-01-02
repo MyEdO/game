@@ -43,9 +43,10 @@ export function gardeDeLaPartie(stockage: Stockage, jeu: JeuQuiRelitSesSauvegard
     },
     ouvrir: (refuser) => choisirUnFichier('.json', (contenu) => {
       if (!contenu) return;
-      const save = sauvegardeDuFichier(new TextDecoder().decode(depuisBase64(contenu)), jeu);
-      if ('refus' in save) refuser(save.refus);
-      else reprendre(save);
+      void sauvegardeDuFichier(new TextDecoder().decode(depuisBase64(contenu)), jeu).then((save) => {
+        if ('refus' in save) refuser(save.refus);
+        else reprendre(save);
+      });
     }),
   };
 }

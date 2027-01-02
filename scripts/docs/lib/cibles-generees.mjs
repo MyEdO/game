@@ -3,6 +3,7 @@ import { MOTIF_CATALOGUES } from '../../raw/motif-catalogues.mjs'
 import {
   SORTIES as SORTIES_DU_REGISTRE,
   SORTIE_FORMATS as SORTIE_DES_FORMATS,
+  SORTIE_FORMES as SORTIE_DES_FORMES,
   SORTIE_VERBES as SORTIE_DES_VERBES,
   SORTIE_NOMS_DE_PARAMETRE,
   SORTIE_COMBATTANTS_DE_L_ETAT,
@@ -40,7 +41,7 @@ export const GENERATORS = Object.freeze([
   { runner: 'node', script: 'scripts/gen-etats-a-auteur.mjs', targets: [SORTIE_ETATS_A_AUTEUR] },
   { runner: 'node', script: 'scripts/gen-combattants-de-l-etat.mjs', targets: [SORTIE_COMBATTANTS_DE_L_ETAT] },
   { runner: 'node', script: 'scripts/gen-verbes.mjs', targets: [SORTIE_DES_VERBES, SORTIE_NOMS_DE_PARAMETRE] },
-  { runner: 'node', script: 'scripts/gen-formats.mjs', targets: [SORTIE_DES_FORMATS] },
+  { runner: 'node', script: 'scripts/gen-formats.mjs', targets: [SORTIE_DES_FORMATS, SORTIE_DES_FORMES] },
   { runner: 'node', script: 'scripts/raw/build-atlas-index.mjs', targets: ['docs/raw/atlas.generated.md'] },
   { runner: 'node', script: 'scripts/raw/build-catalogs.mjs', targets: [MOTIF_CATALOGUES] },
   { runner: 'node', script: 'scripts/raw/build-implemente.mjs', targets: ['docs/raw/implemente.generated.md'] },

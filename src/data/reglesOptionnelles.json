@@ -592,56 +592,6 @@
     "hint": "Un combattant conduit par l’IA peut donner le Coup de grâce à un adversaire Inconscient à sa portée. Par défaut, il ne le fait que s’il n’a personne debout à attaquer. « Jamais » l’en empêche. « Dès que possible » le fait passer avant toute autre Action."
   },
   {
-    "id": "combat-mort-subite",
-    "type": "reglesOptionnelles",
-    "label": "Mort Subite",
-    "citation": "LDB 18 l.46 / AA 45 l.43",
-    "source": {
-      "book": "livre-de-base",
-      "page": 173
-    },
-    "group": "Combat",
-    "kind": "mode",
-    "default": "figurants",
-    "options": [
-      "figurants",
-      "tous",
-      "off"
-    ],
-    "libelles": {
-      "figurants": "Figurants",
-      "tous": "Tous",
-      "off": "Personne"
-    },
-    "hint": "La cible sort du combat sans Blessure critique. Avec le Livre de base, cela arrive si elle subit plus de Dégâts qu’il ne lui reste de Points de Blessure. Avec Aux Armes, cela arrive dès qu’elle atteint 0 Point de Blessure. « Figurants », le choix par défaut, épargne les personnages importants dans le premier cas, ceux qui ont le Talent Chanceux dans le second. « Tous » applique la Mort Subite à tous les personnages sauf les héros. « Personne » conserve les Blessures critiques pour tous. Les héros, les Structures et les coques ne subissent jamais la Mort Subite.",
-    "variants": [
-      {
-        "when": {
-          "coeur": "5e",
-          "blessures": "coeur"
-        },
-        "citation": "CRB 038 l.96-98",
-        "source": {
-          "book": "core-rulebook-5e",
-          "page": 172
-        },
-        "hint": "Dès 0 Point de Blessure, la cible devient Inconsciente par défaut. Vous pouvez choisir le décès à la place. « Tous » épargne les héros, leurs alliés et les PNJ dotés du Talent Chanceux. « Figurants » épargne aussi les PNJ importants. « Personne » désactive la Mort Subite."
-      },
-      {
-        "when": {
-          "coeur": "5e",
-          "blessures": "aa"
-        },
-        "citation": "AA 45 l.43-45",
-        "source": {
-          "book": "aux-armes",
-          "page": 82
-        },
-        "hint": "Dès 0 Point de Blessure, la cible sort du combat. « Figurants » épargne les PNJ dotés du Talent Chanceux. « Tous » inclut aussi ces PNJ. Les héros et leurs alliés sont toujours épargnés. « Personne » désactive la Mort Subite."
-      }
-    ]
-  },
-  {
     "id": "groupe-evanoui-se-reveille",
     "type": "reglesOptionnelles",
     "label": "Le groupe évanoui se réveille",
@@ -651,19 +601,6 @@
     "kind": "flag",
     "default": false,
     "hint": "Hors d’un combat, la partie continue tant qu’un héros évanoui peut se réveiller. Elle finit quand chacun est mort, damné, ou à 0 Blessure et privé de vivres."
-  },
-  {
-    "id": "combat-mort-subite-deces",
-    "type": "reglesOptionnelles",
-    "label": "Décès en cas de Mort Subite",
-    "citation": "CRB 038 l.96-98",
-    "maison": "Le MJ choisit entre la mort et l’inconscience (CRB 038 l.96). Par défaut, la cible tombe Inconsciente.",
-    "group": "Combat",
-    "kind": "flag",
-    "default": false,
-    "coeur": "5e",
-    "hint": "Avec les règles de blessures du livre de base 5e, les figurants soumis à la Mort Subite meurent à 0 Blessure. Les héros et les personnages Chanceux restent protégés.",
-    "offreBlessures": "crb"
   },
   {
     "id": "combat-cible-sans-defense-letale",
@@ -1202,6 +1139,20 @@
     "kind": "flag",
     "default": false,
     "hint": "Ajoute l’Ogre (Archives de l’Empire II) comme race jouable : le Tableau des Races aléatoires devient celui des Archives (la table maison avec le Gnome) et l’Ogre apparaît dans la grille de sélection. Désactivé par défaut."
+  },
+  {
+    "id": "creation-skink-jouable",
+    "type": "reglesOptionnelles",
+    "label": "Skink jouable (Lustria)",
+    "citation": "Lustria 67 l.7",
+    "source": {
+      "book": "lustria",
+      "page": 160
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Ajoute le Skink et le Skink caméléon (Lustria) aux espèces de la création, à choisir : le Tableau des Races aléatoires ne les tire pas. Désactivé par défaut, le livre les réserve aux aventures en Lustrie que tous les joueurs acceptent."
   },
   {
     "id": "creation-peuples-du-bestiaire",
@@ -3465,7 +3416,7 @@
     "type": "reglesOptionnelles",
     "label": "Exposition : Tests par nuit (difficile)",
     "citation": "LDB 18 l.326",
-    "maison": "LDB 18 ne chiffre que la CADENCE des Tests d’Exposition en environnement difficile ; convertir une nuit passée dehors en un NOMBRE de Tests est maison.",
+    "maison": "LDB 18 ne chiffre que la CADENCE des Tests d’Exposition en environnement difficile ; convertir une nuit passée dehors en un NOMBRE de Tests est maison. Aucun livre ne dit si l’on dort abrité à bord : une nuit sur un bateau ou un navire compte comme abritée. Valeur maison révisable.",
     "group": "Voyage",
     "kind": "param",
     "default": 2,

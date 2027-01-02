@@ -273,7 +273,7 @@ describe('Chaque prise joue la clause', () => {
     ['relever-les-morts', 'squelettes', 'squelette', 1 + 7, 7],
   ])('%s : le même compte de nouveau par prise, tous À Terre', (id, option, creature, base, parPrise) => {
     const compte = (...options: string[]) => {
-      const { banc, qui } = auCombat({ id: 'c', x: 12 });
+      const { banc, qui } = auCombat({ id: 'c', x: 12 }, ...Array.from({ length: 24 }, (_, i) => ({ id: `mort${i}`, x: 6, plus: { dead: true, pos: { x: 6, y: 4 } } })));
       jeter({ banc, qui }, id);
       prendre(banc, id, ...options);
       castCommitZone(banc.getState, banc.setState, { x: 6, y: 4 });

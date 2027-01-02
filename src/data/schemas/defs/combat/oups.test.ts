@@ -31,7 +31,7 @@ describe('oups.json — une ligne est une BANDE du dé ou l’Incident de Tir, j
   });
 
   it('C1 — `misfire` AVEC une bande : refusé, en nommant la borne hors de son cas', () => {
-    expect(refus(table({ ...MISFIRE, min: 1, max: 20 }))).toMatch(/« min » n’appartient qu’au\(x\) cas kind « .*selfWound.* » — refusée sur « misfire » \(kind « misfire »\)/);
+    expect(refus(table({ ...MISFIRE, min: 1, max: 20 }))).toMatch(/« min » n’appartient qu’au cas kind « .*selfWound.* » — refusée sur « misfire » \(kind « misfire »\)/);
   });
 
   it('C2 — bande SANS `min` ni `max` : refusée, en nommant le `kind` fautif', () => {
@@ -45,7 +45,7 @@ describe('oups.json — une ligne est une BANDE du dé ou l’Incident de Tir, j
   });
 
   it('C4 — `misfire` avec `min` SEUL : refusé (une seule borne suffit à le mettre dans la table)', () => {
-    expect(refus(table({ ...MISFIRE, min: 1 }))).toContain('« min » n’appartient qu’au(x) cas kind');
+    expect(refus(table({ ...MISFIRE, min: 1 }))).toContain('« min » n’appartient qu’au cas kind');
   });
 
   it('un `kind` hors catalogue est refusé — le moteur ne sait jouer que les 8 déclarés', () => {

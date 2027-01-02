@@ -88,9 +88,10 @@ export function otherEnd(route: MapRoute, placeId: IdDeLieu): IdDeLieu {
 
 /** Les distances depuis le nœud `depart` (Dijkstra sur les arcs `voisins(noeud)`, chacun vers son nœud à son coût,
  *  nœuds égaux à distance pris par id), l'arc d'entrée de chaque nœud atteint (`precedent`) et l'arc du premier pas vers
- *  lui (`premierPas`), sans jamais entrer dans un nœud de `evites`. PUR. */
+ *  lui (`premierPas`), sans jamais entrer dans un nœud de `evites` ; sous `arrivee`, le parcours s'arrête à elle, les nœuds plus
+ *  lointains restant provisoires. PUR. */
 export function distancesDepuis<N extends string, A>(
-  depart: N, voisins: (noeud: N) => Iterable<{ noeud: N; cout: number; arc: A }>, evites: ReadonlySet<N> = new Set(),
+  depart: N, voisins: (noeud: N) => Iterable<{ noeud: N; cout: number; arc: A }>, evites: ReadonlySet<N> = new Set(), arrivee?: N,
 ): { distance: Map<N, number>; precedent: Map<N, A>; premierPas: Map<N, A> } {
   const distance = new Map<N, number>([[depart, 0]]);
   const precedent = new Map<N, A>();
@@ -102,7 +103,7 @@ export function distancesDepuis<N extends string, A>(
       if (atteints.has(noeud)) continue;
       if (ici === undefined || d < distance.get(ici)! || (d === distance.get(ici)! && noeud < ici)) ici = noeud;
     }
-    if (ici === undefined) return { distance, precedent, premierPas };
+    if (ici === undefined || ici === arrivee) return { distance, precedent, premierPas };
     atteints.add(ici);
     for (const { noeud: la, cout, arc } of voisins(ici)) {
       const d = distance.get(ici)! + cout;

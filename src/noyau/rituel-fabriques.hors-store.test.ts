@@ -89,6 +89,7 @@ describe('Les élémentaires incarnés (VDM 12 l.278-327)', () => {
     banc.setState((s) => ({ party: s.party.map((c) => ({ ...c, characteristics: { ...c.characteristics, 'force-mentale': 10 } })) }));
     imposerLesD100(...Array.from({ length: 12 }, () => 50));
     incanter(banc, REUSSI, MORT);
+    drainer(banc, 50, 50);
     const [creature] = invoquees(banc);
     expect([campOf(creature!), gestesDesEffets(heros(banc)), JSON.stringify(creature!.activeEffects)]).toEqual(['ennemis', [], expect.stringContaining('"parmi":"tous"')]);
   });

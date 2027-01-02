@@ -92,6 +92,7 @@ import { contourDuNiveau } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { architectureBodySchema, architectureEdgeRefSchema, PIECES_DE_LA_SCENE, reliefDefaultsSchema, sceneRoofDefaultsSchema } from './architecture';
 import { opsExecutees } from '../grammaire/mecanique/opsExecutees';
+import { pluriel } from '../../../i18n';
 
 /** Un terrain est un id de catalogue (cf. `src/noyau/monde/terrain/`). L'intersection vide garde l'alias
  *  VISIBLE au checker (type contextuel d'un littéral) sans rien refuser à `string` (#1789). */
@@ -407,7 +408,7 @@ const avecSesFautes = <S extends z.ZodType<EntiteAJuger>>(branche: S): S =>
  *  (`CLES_DU_CORPS`, #1882, #2968). Le raffinement d'une branche dit ses fautes CROSS-CHAMP (`refusDeLEntite`). */
 export const sceneEntitySchema = z.discriminatedUnion('kind', [
   brancheDEntite('heroStart', {}, {}),
-  avecSesFautes(brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional(), heros: ficheDeHerosSchema.optional(), mutations: refs('mutation').optional(), veilleLesMalades: z.literal(true).optional(), faction: ref('faction').optional(), important: z.literal(true).optional(), nemesis: z.literal(true).optional(), station: ref('station').optional(), altitude: z.number().optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } }, heros: { label: "fiche de héros", hint: "Un PNJ créé façon PJ : sa fiche entière, sans corps, statbloc ni preset" }, mutations: { label: "mutations", texte: { regime: 'technique' } }, veilleLesMalades: { label: "veille les malades" }, faction: { label: "faction", texte: { regime: 'technique' } }, important: { label: "PNJ important", hint: "Échappe à la Mort subite des figurants, sauf sous la règle d’Aux Armes, où le Talent Chanceux en décide ; le vaincre donne 1 Avantage" }, nemesis: { label: "némésis du groupe", hint: "Un PNJ important ; le vaincre donne 2 Avantages" }, station: { label: "station à bord", hint: "Où il se tient à bord du véhicule dont il est membre d’équipage", texte: { regime: 'technique' } }, altitude: { label: "altitude (pieds)", hint: "Hauteur de vol de l’appareil et de son équipage au début du combat ; vide ou 0 : au sol ; négative : sous la surface, pour un véhicule qui plonge" } })),
+  avecSesFautes(brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional(), heros: ficheDeHerosSchema.optional(), mutations: refs('mutation').optional(), veilleLesMalades: z.literal(true).optional(), faction: ref('faction').optional(), important: z.literal(true).optional(), meurtSubitement: z.literal(true).optional(), nemesis: z.literal(true).optional(), station: ref('station').optional(), altitude: z.number().optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } }, heros: { label: "fiche de héros", hint: "Un PNJ créé façon PJ : sa fiche entière, sans corps, statbloc ni preset" }, mutations: { label: "mutations", texte: { regime: 'technique' } }, veilleLesMalades: { label: "veille les malades" }, faction: { label: "faction", texte: { regime: 'technique' } }, important: { label: "PNJ important", hint: "Échappe à la Mort subite des figurants ; le vaincre donne 1 Avantage" }, meurtSubitement: { label: "Meurt de Mort subite", hint: "La Mort subite le tue au lieu de le laisser Inconscient ; sans effet sur un PNJ important" }, nemesis: { label: "némésis du groupe", hint: "Un PNJ important ; le vaincre donne 2 Avantages" }, station: { label: "station à bord", hint: "Où il se tient à bord du véhicule dont il est membre d’équipage", texte: { regime: 'technique' } }, altitude: { label: "altitude (pieds)", hint: "Hauteur de vol de l’appareil et de son équipage au début du combat ; vide ou 0 : au sol ; négative : sous la surface, pour un véhicule qui plonge" } })),
   avecSesFautes(brancheDuDecor),
 ]);
 // ── Dialogue ────────────────────────────────────────────────────────────────────────────────────
@@ -681,6 +682,8 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   /** L'État d'où viennent les effets de la zone, et la fiche du geste qu'elle offre (`BattleZone.source`). EDO 32 l.89 */
   etat: ref('etat').optional(),
   who: conditionSurLaVue('Zone de scène').optional(),
+  /** Elle n'existe que le temps d'un combat (`zonesEnJeu`). EDO 32 l.89 */
+  auCombat: z.literal(true).optional(),
   z: z.number().optional(),
   couvre: couvreSchema.optional(),
   /** #3834 : le rendu qui la montre tant qu'elle dure ; absent, la zone ne se voit pas (un piège caché). */
@@ -698,7 +701,7 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   (zone.tiles ?? []).forEach((t, i) => {
     if (t.z !== undefined && t.z !== etage) ctx.addIssue({ code: 'custom', path: ['tiles', i, 'z'], message: `zone intérieure « ${zone.id} » : la case (${t.x},${t.y}) est à l'étage ${t.z}, la pièce à l'étage ${etage} (\`z\`) — une pièce vit à un seul étage` });
   });
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, area: { label: "surface" }, presentation: { label: "présentation"  }, tiles: { label: "cases" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, roundTest: { label: "Test de chaque Round", hint: "Son échec joue les effets par Round" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, barriere: { label: "barrière" }, etat: { label: "État qu’elle donne", hint: "Le geste qu’elle offre en porte la fiche" }, who: { label: "ne concerne que", hint: "Vide : tout le monde" }, z: { label: "étage" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, rendu: { label: "rendu", hint: "Ce qui la montre tant qu’elle dure ; absent, la zone ne se voit pas" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, area: { label: "surface" }, presentation: { label: "présentation"  }, tiles: { label: "cases" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, roundTest: { label: "Test de chaque Round", hint: "Son échec joue les effets par Round" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, barriere: { label: "barrière" }, etat: { label: "État qu’elle donne", hint: "Le geste qu’elle offre en porte la fiche" }, who: { label: "ne concerne que", hint: "Vide : tout le monde" }, auCombat: { label: "seulement au combat", hint: "Vide : en exploration aussi" }, z: { label: "étage" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, rendu: { label: "rendu", hint: "Ce qui la montre tant qu’elle dure ; absent, la zone ne se voit pas" } });
 
 
 /** Les trois BLOCS DE LOGIQUE d'une scène, listes à clé, que la scène compose. */
@@ -815,7 +818,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
         ctx.addIssue({
           code: 'custom',
           path: ['layers', i, champ],
-          message: `\`${champ}\` porte ${n} entrée(s) pour une grille ${scene.dimensions.w}×${scene.dimensions.h} — il en faut EXACTEMENT ${attendu}`,
+          message: `\`${champ}\` porte ${n} entrée${pluriel(n)} pour une grille ${scene.dimensions.w}×${scene.dimensions.h} — il en faut EXACTEMENT ${attendu}`,
         });
       }
       // Un étage pose ses planchers à leur cote (`heightAt`) : à 0, il se confondrait avec le sol. MyEdO/game#6515
@@ -825,7 +828,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
         ctx.addIssue({
           code: 'custom',
           path: ['layers', i, 'height'],
-          message: `la couche ${l.z} pose ${sansCote.length} plancher(s) sans cote au-dessus du sol, dont ${sansCote.slice(0, 4).join(', ')} : un étage porte la hauteur de son plancher`,
+          message: `la couche ${l.z} pose ${sansCote.length} plancher${pluriel(sansCote.length)} sans cote au-dessus du sol, dont ${sansCote.slice(0, 4).join(', ')} : un étage porte la hauteur de son plancher`,
         });
       }
     });

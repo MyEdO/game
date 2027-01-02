@@ -27,6 +27,7 @@ import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { isStructure, structureCombatant, structureFaceCells } from '../../engine/structures';
 import { altitudeDe } from '../../engine/trauma';
 import { garanti } from '../../lib/garanti';
+import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
 import { campOf, type Camp } from '../../engine/relations';
 import type {
   AireDEffet,
@@ -495,9 +496,26 @@ export function sceneZoneTiles(zone: SceneEffectZone): Pt[] {
   return zone.tiles ?? zoneAreaTiles(zone.area, zone.z);
 }
 
-/** Les zones en jeu : celles du combat, sinon celles que la scène garde posées. SEUL lecteur des zones. #6255 */
-export const zonesEnJeu = (s: { battle?: { zones?: BattleZone[] } | null; scene?: Pick<SceneDeLaPartie, 'zonesPosees'> | null }): BattleZone[] =>
-  sansLesVapeursChassees(s.battle?.zones ?? s.scene?.zonesPosees ?? []);
+type SceneAuxZones = Pick<SceneDeLaPartie, 'zonesPosees' | 'effectZones' | 'dimensions'>;
+
+const memoDuDocument = memoParIdentiteEtDeps<SceneEffectZone[], BattleZone[]>();
+
+/** Les zones que pose le document de `scene` hors du combat (`sceneZonesToBattle`), les mêmes tant qu'il ne change pas. */
+const zonesDuDocument = ({ effectZones, dimensions }: Pick<Scene, 'effectZones' | 'dimensions'>): BattleZone[] =>
+  (effectZones?.length ? memoDuDocument(effectZones, [dimensions], () => sceneZonesToBattle(effectZones.filter((z) => !z.auCombat), dimensions)) : []);
+
+/** Les zones en jeu à l'ouverture d'un combat dans `scene` : les siennes (`zonesEnJeu`), et celles que son document n'y pose qu'au combat. */
+export const zonesALOuverture = (scene: SceneDeLaPartie): BattleZone[] =>
+  [...structuredClone(zonesEnJeu({ scene })), ...sceneZonesToBattle(scene.effectZones?.filter((z) => z.auCombat), scene.dimensions)];
+
+/** Les zones en jeu : celles du combat, sinon celles du document de la scène et celles qu'elle garde posées. SEUL lecteur des
+ *  zones. #6255 */
+export function zonesEnJeu(s: { battle?: { zones?: BattleZone[] } | null; scene?: SceneAuxZones | null }): BattleZone[] {
+  if (s.battle?.zones) return sansLesVapeursChassees(s.battle.zones);
+  if (!s.scene) return [];
+  const duDocument = zonesDuDocument(s.scene), posees = s.scene.zonesPosees ?? [];
+  return sansLesVapeursChassees(duDocument.length ? [...duDocument, ...posees] : posees);
+}
 
 /** `zones` sans les vapeurs que touche une zone qui les chasse ; `zones` même quand il n'en est rien. ISS 12 l.21 */
 export function sansLesVapeursChassees(zones: BattleZone[]): BattleZone[] {
@@ -542,8 +560,9 @@ export function structuresDesZones(presents: Combatant[], zones: readonly Battle
   return neuves.length || debout.length < combatants.length ? [...debout, ...neuves.map((c) => ({ ...c, zoneTenue: true as const }))] : combatants;
 }
 
-/** `scene` aux zones posées `zones` ; elle-même quand rien ne change. */
-export function avecLesZonesPosees(scene: SceneDeLaPartie, zones: BattleZone[]): SceneDeLaPartie {
+/** `scene` aux zones posées `enJeu`, hors de celles que son document pose (`sceneZonesToBattle`) ; elle-même quand rien ne change. */
+export function avecLesZonesPosees(scene: SceneDeLaPartie, enJeu: BattleZone[]): SceneDeLaPartie {
+  const authorees = new Set((scene.effectZones ?? []).map((z) => z.id)), zones = enJeu.filter((z) => z.id === undefined || !authorees.has(z.id));
   if (!zones.length && !scene.zonesPosees) return scene;
   const { zonesPosees: _, ...nue } = scene;
   return zones.length ? { ...nue, zonesPosees: zones } : nue;
@@ -560,14 +579,13 @@ export function zoneHorsCombat(z: BattleZone, now: number): BattleZone[] {
   return !duration || zoneEpuisee({ duration }, now) ? [] : [{ ...z, duration }];
 }
 
-/** `scene` qui garde les zones du combat `zones` à sa fin, hors de celles que son document pose (`sceneZonesToBattle`). */
+/** `scene` qui garde les zones du combat `battle` à sa fin. */
 export function sceneApresLeCombat(scene: Scene, battle: { zones?: BattleZone[]; combatants: Combatant[] } | null, now: number): Scene {
   const zones = battle?.zones?.map((z) => {
     const structure = z.structure && z.id !== undefined ? inBattleId(battle, z.id) : undefined;
     return z.structure && structure ? { ...z, structure: { ...z.structure, blessures: structure.wounds.current } } : z;
   });
-  const authorees = new Set((scene.effectZones ?? []).map((z) => z.id));
-  return avecLesZonesPosees(scene, (zones ?? []).filter((z) => z.id === undefined || !authorees.has(z.id)).flatMap((z) => zoneHorsCombat(z, now)));
+  return avecLesZonesPosees(scene, (zones ?? []).flatMap((z) => zoneHorsCombat(z, now)));
 }
 
 /** Les zones où ceux de `presents` qui y sont pris (`BattleZone.pris`) sont tous encore ; `zones` même quand aucun n'en est sorti. LDB 49 l.31 */

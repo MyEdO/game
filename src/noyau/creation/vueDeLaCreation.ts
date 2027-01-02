@@ -270,7 +270,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
     }),
     choix('talentDeCarriere', { genre: 'page', quoi: 'talentDeCarriere' }, careerTalentOptions(d, cat).flatMap((o) => o.choices ?? [o.selected!]).map((r): OptionDeCreation => {
       const nom = refLabel('talents', r, undefined, cat);
-      return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), ...presenteeDeLaRef('talents', r, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentVise(probe, r, cat) };
+      return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), ...presenteeDeLaRef('talents', r, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentVise(d, probe, r, cat) };
     })),
     ...aChoisir.map(({ cle, libelle, quota, retenus, offerts }) => {
       const prieres = offerts.some((id) => isPrayerFamily(entreeDe('spells', id, cat)?.famille));
@@ -394,18 +394,18 @@ function predictionDuBrouillon(d: CreatorDraft, cat: Catalogue): RubriqueDeCreat
 /** Le plus petit, le moyen et le plus grand des nombres que l'espèce propose. CRB 008 l.45-47 */
 const reperes = ({ min, max }: { min: number; max: number }): number[] => [...new Set([min, Math.round((min + max) / 2), max])];
 
-/** Les âges que le joueur saisit de proche en proche dans la plage ouverte (`plageDeLAge`) : au physique choisi, à partir de
+/** Les âges que le joueur saisit de proche en proche dans la plage ouverte (`plageDeLAge`), le sien retenu parmi eux : au physique choisi, à partir de
  *  ceux que l'espèce propose (`physiquePropose`), et sa taille de même. HEPG 20 l.21-26 ; DPG 19 l.99 ; CRB 006 l.21 */
 function reglagesDuPhysique(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const plage = plageDeLAge(d, cat);
   const propose = physiquePropose(d, cat);
   const { age, height } = d;
   const ages = !plage ? [] : age === undefined ? (propose ? reperes(propose.age) : [plage.min])
-    : [-100, -10, -1, 1, 10, 100].map((n) => age + n).filter((n) => n >= plage.min && n <= plage.max);
-  const tailles = !propose ? [] : height === undefined ? reperes(propose.height) : [-10, -1, 1, 10].map((n) => height + n).filter((n) => n > 0);
+    : [-100, -10, -1, 0, 1, 10, 100].map((n) => age + n).filter((n) => n >= plage.min && n <= plage.max);
+  const tailles = !propose ? [] : height === undefined ? reperes(propose.height) : [-10, -1, 0, 1, 10].map((n) => height + n).filter((n) => n > 0);
   return [
-    ...(ages.length ? [choix('reglerLAge', { genre: 'page', quoi: 'reglerLAge' }, ages.map((n) => nombre(n, geste('age', n), false)))] : []),
-    ...(tailles.length ? [choix('reglerLaTaille', { genre: 'page', quoi: 'reglerLaTaille' }, tailles.map((n) => nombre(n, geste('taille', n), false)))] : []),
+    ...(ages.length ? [choix('reglerLAge', { genre: 'page', quoi: 'reglerLAge' }, ages.map((n) => nombre(n, geste('age', n), n === age)))] : []),
+    ...(tailles.length ? [choix('reglerLaTaille', { genre: 'page', quoi: 'reglerLaTaille' }, tailles.map((n) => nombre(n, geste('taille', n), n === height)))] : []),
   ];
 }
 
