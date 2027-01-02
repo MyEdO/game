@@ -121,8 +121,9 @@ interface EngagementDuBrouillon {
 /** Une fiche de créature de la donnée, portée à un parcours de carrière s'il en a un : les champs de la branche `ref` de
  *  `PorteurDeFiche`, et le nom et le sexe de la personne qu'elle est ; sans sexe, ceux de la créature ; sans nom, tiré aux dés de sa
  *  naissance (`ficheDeLEngage`) ; les tirages de personnage qu'elle porte déjà (`Combatant.tirages`) ; ce qu'elle porte en plus de sa
- *  dotation (`porte`). MyEdO/game#5958 ; MyEdO/game#7489 ; MyEdO/game#5215 */
-export interface FicheDeCreature extends Pick<Extract<PorteurDeFiche, { ref: string }>, 'ref' | 'parcours' | 'gabarits'> { nom?: string; sexe?: Sexe; tirages?: TirageDuGenerateur[]; porte?: readonly DotationResolue['ref'][] }
+ *  dotation (`porte`) ; l'identité sous laquelle tombent ses dés, son id à défaut (`individu`). MyEdO/game#5958 ; MyEdO/game#7489 ;
+ *  MyEdO/game#5215 ; MyEdO/game#8184 */
+export interface FicheDeCreature extends Pick<Extract<PorteurDeFiche, { ref: string }>, 'ref' | 'parcours' | 'gabarits'> { nom?: string; sexe?: Sexe; tirages?: TirageDuGenerateur[]; porte?: readonly DotationResolue['ref'][]; individu?: HorsDesignation<string> }
 
 /** La personne qu'une offre propose d'engager : son profil, sa carrière et le Niveau qu'elle y a atteint. */
 export type PersonneAEngager = z.output<typeof executantSchema>;
@@ -199,7 +200,8 @@ export function sousUnNomLibre(d: CreatorDraft, graine: number, places: readonly
 
 /** La personne `id` qu'engage la fiche `f`, aux dés de `des`, sous son nom et son sexe, sans l'argent que tire sa Richesse
  *  de départ (`richesseDeLEngagement`). MyEdO/game#5958 ; MyEdO/game#7489 ; #7589 */
-export function ficheDeLEngage({ nom: donne, sexe, tirages, porte: _porte, ...porteur }: FicheDeCreature, id: string, des: SourceDeDes, cat: Catalogue): Combatant {
+export function ficheDeLEngage({ nom: donne, sexe, tirages, porte: _porte, individu, ...porteur }: FicheDeCreature, id: string, desDeLaPartie: SourceDeDes, cat: Catalogue): Combatant {
+  const des = individu === undefined ? desDeLaPartie : sourceSousIdentite(desDeLaPartie, id, individu);
   const nom = donne ?? (sexe && nomDeLaPersonne(porteur.ref, id, des, cat));
   return { ...spawnEnemy(porteur, id, undefined, des, { sansBourse: true, ...(sexe && { appearance: { sex: sexe } }) }, cat), ...(nom ? { label: dataLabel(nom) } : {}), ...(tirages ? { tirages } : {}) };
 }

@@ -1,6 +1,6 @@
 import { cielSubiPar } from '../meteoDuLieu';
 import type { Get, Set as SetFn } from '../flowTypes';
-import { offresDeLActif } from '../verbesDeLaBarre';
+import { offresDuMoment } from '../verbesDeLaBarre';
 import type { Combatant, ConditionInstance } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import { mDeCroisiere } from '../voyageEnMer/croisiere';
@@ -9,6 +9,7 @@ import { maneuverEffects } from '../declenchement';
 import { flowPorteUneOp, seJoueAuxRoundsDeCombat } from '../../engine/flowCore';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
+import { isVehicle } from '../../engine/coque';
 import { etatsDesCritiques } from '../../engine/shipCritical';
 import { inBattleId, equipageApte } from '../monde/combatants';
 import { isOutOfAction } from '../../engine/poseDesEtats';
@@ -129,7 +130,8 @@ export function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: 
  *  travaille déjà d'abord. MDG 68 l.24, MDG 70 l.21-25 */
 export function secoursVoulu(get: Get, active: Combatant): { marin: string; etat: string; coque: string } | undefined {
   const s = get();
-  const offerts = offresDeLActif({ active, battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s })
+  if (!s.battle!.combatants.some(isVehicle)) return undefined;
+  const offerts = offresDuMoment(s, s.battle!, active)
     .flatMap(({ gate, args: { crewId, afflictionId, shipId } }) => (gate.ok && crewId && afflictionId && shipId && malQuiPresse(inBattleId(s.battle, shipId), afflictionId, s.catalogue) ? [{ marin: crewId, etat: afflictionId, coque: shipId }] : []));
   return offerts.find((o) => inBattleId(s.battle, o.marin)?.tache?.etat === o.etat) ?? offerts[0];
 }
@@ -140,7 +142,7 @@ export function arretVoulu(get: Get, conducteur: Combatant): string | undefined 
   const s = get(), { battle, catalogue: cat } = s;
   const coque = conducteur.station && battle ? vehiculeDeBord(battle.combatants, conducteur, cat) : undefined;
   if (!battle || !coque || auPasEnCombat(coque, cat) || !prixDeLAllure(coque, cat).length) return undefined;
-  const offertes = offresDeLActif({ active: conducteur, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).flatMap((o) => (o.gate.ok && o.args.maneuverId ? [o.args.maneuverId] : []));
+  const offertes = offresDuMoment(s, battle, conducteur).flatMap((o) => (o.gate.ok && o.args.maneuverId ? [o.args.maneuverId] : []));
   const porte = (def: ManeuverDef, pred: (op: GameOp) => boolean): boolean => maneuverEffects(def).some((e) => flowPorteUneOp(e.flow, pred));
   return selfManeuversOf(conducteur, cat)
     .find((def) => offertes.includes(def.id) && porte(def, (o) => o.op === 'conduire' && !!o.arret) && !porte(def, (o) => o.op === 'avancerLaCoque'))?.id;
@@ -153,7 +155,7 @@ export function marcheVoulue(get: Get, conducteur: Combatant, cibles: readonly C
   if (!battle || !conducteur.station) return undefined;
   for (const def of selfManeuversOf(conducteur, cat)) {
     const engin = enginMene(battle, conducteur, def, cat);
-    if (!engin || !offresDeLActif({ active: conducteur, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).some((o) => o.gate.ok && o.args.maneuverId === def.id)) continue;
+    if (!engin || !offresDuMoment(s, battle, conducteur).some((o) => o.gate.ok && o.args.maneuverId === def.id)) continue;
     const trace = traceVers(s.scene, battle, engin.coque, cibles, engin.marche.points - prixDesPiecesPretes(battle, engin.coque, engin.marche.reserve.id, cat), cat);
     if (trace) return { id: def.id, trace };
   }

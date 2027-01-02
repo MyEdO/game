@@ -18,7 +18,8 @@ import { estDUneMenace } from '../compagnies';
 import { inBattleId } from '../monde/combatants';
 import { empoignerParLeGeste, enJeu, etatDuGeste, jouerLeGesteVoulu, jouerSousLePiloteIA, rienNaBouge, tourEnJeu, tourPasse } from './tourPilote';
 import { combatAdvanceBlocked } from '../combatGate';
-import { gesteVoulu } from '../gestesDeLIA';
+import { type GesteRetenu, gesteVoulu } from '../gestesDeLIA';
+import { surFichesFigees } from '../../engine/fichesFigees';
 import { armerLaSuite, poursuivreApresLaFrappe } from './tourDeLIA';
 import { canTakeAction } from '../../engine/porteeDUnTest';
 import { stacks } from '../../engine/pionsDEtat';
@@ -75,6 +76,8 @@ interface DecisionDuTour {
   classement: AiCandTrace[];
   /** L'atteinte des barrières à Test fermées, quand le tour les contourne. VDM 27 l.122-129 */
   contourne?: MoveEnv;
+  /** Le geste de la barre qui vaut plus que l'action (`gesteVoulu`), quand l'action en laisse jouer un (`attendLaBarre`). */
+  geste?: GesteRetenu;
   pieceServie?: true;
   pousseeJouee?: EnemyAction;
 }
@@ -115,10 +118,8 @@ function jouerPuisRedecider({ get, acteur }: DecisionDuTour, geste: (a: ActionsD
   return rienNaBouge(get, acteur, avant) ? 'joue' : 'redecide';
 }
 
-/** Le geste de la barre qui vaut plus que la décision (`gesteVoulu`) ; celui qui prend l'Action laisse la suite du tour. */
-function jouerLeGesteDeLaBarre(d: DecisionDuTour): ApresLeGeste {
-  const { get, set, acteur, input, decision } = d;
-  const geste = gesteVoulu({ get, moi: acteur, input, decision });
+/** Le geste de la barre qui vaut plus que la décision ; celui qui prend l'Action laisse la suite du tour. */
+function jouerLeGesteDeLaBarre({ get, set, acteur, geste }: DecisionDuTour): ApresLeGeste {
   if (!geste) return 'joue';
   const prendLAction = geste.economie === 'action' && !get().battle!.acted;
   jouerLeGesteVoulu(get, acteur, geste);
@@ -180,6 +181,17 @@ const AVANT_L_ACTION: JoueurAvantLAction = {
 const avantLAction = <K extends GenreDAction>(d: DecisionDuTour, kind: K, action: ActionDe<K>): ApresLeGeste =>
   (AVANT_L_ACTION[kind] ?? jouerLeGesteDeLaBarre)(d, action);
 
+/** L'action `action` laisse-t-elle d'abord jouer un geste de la barre (`jouerLeGesteDeLaBarre`) ? */
+const attendLaBarre = (action: EnemyAction): boolean => !AVANT_L_ACTION[action.kind] || (action.kind === 'empoignade' && action.resolution !== 'briser');
+
+/** La décision de `tour` et le geste qui la précède, lus d'un trait sur la bataille telle qu'elle est : rien ne s'y écrit. */
+const decisionLue = (tour: Pick<DecisionDuTour, 'get' | 'acteur' | 'battle' | 'geom'>): Pick<DecisionDuTour, 'input' | 'decision' | 'action' | 'classement' | 'contourne' | 'geste'> =>
+  surFichesFigees([tour.acteur, ...tour.battle.combatants], () => {
+    const { get, acteur } = tour, input = buildAiInput(acteur, get);
+    const decidee = decider(tour, input);
+    return { input, ...decidee, geste: attendLaBarre(decidee.action) ? gesteVoulu({ get, moi: acteur, input, decision: decidee.decision }) : undefined };
+  });
+
 /** Au plus autant de gestes joués avant l'action d'un tour. */
 const GESTES_AVANT_L_ACTION_MAX = 8;
 
@@ -189,16 +201,14 @@ export function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
   if (!tourEnJeu) return enJeu(() => deciderLeTour(get, set, enemy));
   const battle = get().battle!;
   const tour = { get, set, acteur: enemy, battle, geom: mountOf(battle, enemy) ?? enemy };
-  const input = buildAiInput(enemy, get);
-  const d: DecisionDuTour = { ...tour, input, ...decider(tour, input) };
+  const d: DecisionDuTour = { ...tour, ...decisionLue(tour) };
   for (let reste = GESTES_AVANT_L_ACTION_MAX; reste > 0;) {
     const apres = avantLAction(d, d.action.kind, d.action);
     if (apres === 'rendu') return;
     if (apres === 'joue') break;
     if (apres === 'redecide') reste--;
     relire(d);
-    d.input = buildAiInput(d.acteur, get);
-    Object.assign(d, decider(d, d.input));
+    Object.assign(d, decisionLue(d));
   }
   relire(d);
   const libre = incantationLibreVoulue(get, d.acteur, d.input, d.action);
