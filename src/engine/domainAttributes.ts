@@ -14,6 +14,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { arcaneDomainOf } from './combatFeatures/dispatch';
 import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs/enums';
+import type { domainCircumstanceSchema } from '../data/schemas/grammaire/valeurs/circonstances';
+import type { z } from 'zod';
 import { t } from '../i18n';
 
 /** Forme MINIMALE d'un sort pour la résolution de son Domaine : le RUNTIME lit le seul `domain` ;
@@ -154,31 +156,28 @@ export function domainSeaWidensCritFumble(spell: SpellDomainRef, atSea: boolean,
  */
 export type WindTest = 'incantation' | 'focalisation' | 'seconde-vue';
 
-/** Contexte des modificateurs de Vent, fourni par l'appelant (état) : ids des circonstances du monde
- *  courant (météo, saison, relief, lieu…) ET des annulations en cours (`cancelledBy.circumstance`,
- *  ex. l'assistant qui chante pour un sorcier Lumineux). Vide = aucune circonstance connue. */
-export interface WindContext {
-  circumstances?: readonly string[];
-}
+/** Une circonstance du monde que lit un Vent (`circonstancesDuVent`, `noyau/`), ou ce qui annule l'un de ses modificateurs (`cancelledBy.circumstance`,
+ *  l'assistant qui chante pour un sorcier Lumineux). */
+export type CirconstanceDuVent = z.output<typeof domainCircumstanceSchema>;
 
 /** Delta de DR du Vent pour `test`, somme des modificateurs dont la circonstance tient et dont
  *  l'annulation ne tient pas. Un Domaine qui réunit des Vents (`plafondDeFocalisation`) lit à sa Focalisation combien
  *  sont en malus et combien en bonus (`ventsAffaiblis`). `recu` : le Sort au Domaine dont un prisme lui donne les circonstances
  *  (`sousLePrisme`), ce que son Vent porte en tout lieu lui restant. 0 si le Domaine n'a pas de rubrique de Vent. HEPG 38 l.7 ; VDM 21 l.154-166 */
-export function domainWindDR(spell: SpellDomainRef, test: WindTest, ctx: WindContext = {}, cat: Catalogue = catalogueDuProcessus(), recu: SpellDomainRef = spell): number {
+export function domainWindDR(spell: SpellDomainRef, test: WindTest, circonstances: readonly CirconstanceDuVent[] = [], cat: Catalogue = catalogueDuProcessus(), recu: SpellDomainRef = spell): number {
   const domaine = entreeDe('domains', spell.domain?.id, cat);
   if (test === 'focalisation' && domaine?.ventsAffaiblis) {
-    const parVent = (domaine.plafondDeFocalisation ?? []).map((id) => domainWindDR({ domain: { id } }, test, ctx, cat));
+    const parVent = (domaine.plafondDeFocalisation ?? []).map((id) => domainWindDR({ domain: { id } }, test, circonstances, cat));
     const palier = (n: number): number => Math.max(0, ...domaine.ventsAffaiblis!.filter((p) => n >= p.des).map((p) => p.dr));
     return palier(parVent.filter((dr) => dr > 0).length) - palier(parVent.filter((dr) => dr < 0).length);
   }
   const mods = [...(domaine?.windModifiers ?? []).filter((m) => !m.when), ...(entreeDe('domains', recu.domain?.id, cat)?.windModifiers ?? []).filter((m) => m.when)];
-  const circ = ctx.circumstances ?? [];
   let dr = 0;
   for (const m of mods) {
     if (!m.tests.includes(test)) continue;
-    if (m.when && !m.when.some((c) => circ.includes(c))) continue;
-    if (m.cancelledBy && circ.includes(m.cancelledBy.circumstance)) continue;
+    if (m.when && !m.when.some((c) => circonstances.includes(c))) continue;
+    if (m.unless?.some((c) => circonstances.includes(c))) continue;
+    if (m.cancelledBy && circonstances.includes(m.cancelledBy.circumstance)) continue;
     dr += m.dr;
   }
   return dr;

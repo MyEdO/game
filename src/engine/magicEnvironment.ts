@@ -8,7 +8,7 @@
  * optionnelle (`gatedByRule`) ne joue que sous elle (`ouvertParSaRegle`).
  *
  * Consommateurs : `castTestDRModsInconditionnels`, `environmentWidensCrit`, `environmentNIMods`, `favoriDuFlux` (`engine/magic.ts`).
- * Le CONTEXTE (`MagicEnvironment`) est fourni par l'appelant, comme `WindContext` : le moteur pur ne
+ * Le CONTEXTE (`MagicEnvironment`) est fourni par l'appelant : le moteur pur ne
  * connaît ni la scène ni le calendrier.
  */
 import type { z } from 'zod';

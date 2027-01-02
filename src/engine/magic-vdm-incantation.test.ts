@@ -140,7 +140,7 @@ describe('Magie environnementale au catalogue du lanceur', () => {
     const sort = { label: 'Incantation témoin', ecole: 'Magie des Arcanes', famille: 'arcane', cn: 1 } as const;
     const env = { phenomena: [{ id }] };
     const incante = (cat: typeof catActif) =>
-      resolveCasting(mage, sort, d100(desEnSuite([20])), undefined, undefined, undefined, undefined, env, undefined, cat);
+      resolveCasting(mage, sort, d100(desEnSuite([20])), undefined, undefined, undefined, env, undefined, cat);
     const inactif = incante(catInactif);
     expect(inactif.isCritical).toBe(false);
     expect(incante(catSansLieu)).toEqual(inactif);

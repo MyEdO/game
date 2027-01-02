@@ -62,6 +62,10 @@
         "when": [
           "feu-proche"
         ],
+        "unless": [
+          "volcan-actif",
+          "ville-en-flammes"
+        ],
         "source": {
           "book": "vents-de-la-magie",
           "page": 127
@@ -1393,6 +1397,10 @@
           "tour",
           "colline-elevee"
         ],
+        "unless": [
+          "sommet-de-montagne",
+          "en-vol"
+        ],
         "source": {
           "book": "vents-de-la-magie",
           "page": 91
@@ -1905,6 +1913,10 @@
         "when": [
           "ville"
         ],
+        "unless": [
+          "cite",
+          "middenheim"
+        ],
         "source": {
           "book": "vents-de-la-magie",
           "page": 139
@@ -1931,6 +1943,9 @@
         "dr": -2,
         "when": [
           "cite"
+        ],
+        "unless": [
+          "middenheim"
         ],
         "source": {
           "book": "vents-de-la-magie",
@@ -1959,6 +1974,10 @@
         "when": [
           "pleine-nature"
         ],
+        "unless": [
+          "region-reculee",
+          "middenheim"
+        ],
         "source": {
           "book": "vents-de-la-magie",
           "page": 139
@@ -1985,6 +2004,9 @@
         "dr": 2,
         "when": [
           "region-reculee"
+        ],
+        "unless": [
+          "middenheim"
         ],
         "source": {
           "book": "vents-de-la-magie",

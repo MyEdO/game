@@ -310,7 +310,7 @@ function descenteSansEncombre(get: Get, set: Set, route: MapRoute): BuiltCascade
   const plan = garanti(travelPlan, VENT_DU_FLEUVE, 'descente en cours');
   const river = garanti(plan.river, VENT_DU_FLEUVE, 'descente en cours');
   const coque = garanti(plan.vehicle, VENT_DU_FLEUVE, 'bateau de la descente');
-  const vitesse = vitesseDeDescente(route, plan.mode, coque, catalogue), heures = baseHoursPerDay(worldMap as WorldMap);
+  const vitesse = vitesseDeDescente(route, plan.mode, coque, plan.fromPlaceId, catalogue), heures = baseHoursPerDay(worldMap as WorldMap);
   const day: RiverDayContext = {
     baseKm: auCourant(vitesse, route, plan.fromPlaceId, catalogue, surchargeDuBateau(get(), coque, catalogue)) * heures,
     kmEnEauMorte: vitesse * heures, sens: sensDuCourant(route, plan.fromPlaceId), pourcentageDuVent: 0, forceDrift: false,

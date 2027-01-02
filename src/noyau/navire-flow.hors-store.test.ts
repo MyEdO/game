@@ -1026,7 +1026,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 78-81, v
     expect(get().battle!.over?.groupe).toBe('victoire');
     const vaincus = get().battle!.combatants.filter((c) => c.camp === 'ennemis' && c.dead && !c.exitReason).length;
     expect(vaincus, 'prémisse : des vaincus tombés à bord').toBeGreaterThan(0);
-    const { battle, vessel, catalogue } = get(), sansCoque = { ...battle!, combatants: battle!.combatants.filter((c) => !isInanimate(c, catalogue)) };
+    const { battle, vessel, catalogue } = get(), sansCoque = { ...battle!, combatants: battle!.combatants.filter((c) => !isInanimate(c)) };
     expect([battle!, sansCoque].map((b) => centiemesDuButin({ battle: b, vessel }, ['ennemis'], catalogue)), 'sans navire pris, rien').toEqual([Math.round(100 * (1 - part)), 0]);
     expect(toBrass(partyMoneyTotal(get)) - avant).toBe(Math.round(100 * vaincus * part));
     expect(toBrass(get().pendingVictory!.gold)).toBe(Math.round(100 * vaincus * part));

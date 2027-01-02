@@ -49,6 +49,7 @@ import { surfaceDuJet } from '../rollSeam';
 import { entreeDeGeste } from '../../engine/journal';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';
+import { cesserDeChanter } from '../chantDuVent';
 import { activeCombatant } from './arme';
 import type { ActionId } from './arme';
 import { peursDApproche, groupesDesSources } from './psychologie';
@@ -349,6 +350,7 @@ export function scellerLeDeplacement(get: Get, set: SetFn): BattleState {
 
 /** L'actif `c` a fait un Test de magie ce Tour, par son Action ou en Action gratuite (`libre`). CRB 021 l.728 ; EDOC 105 l.17 */
 export function noterLaMagieDuTour(get: Get, set: SetFn, c: Combatant, libre?: boolean): void {
+  cesserDeChanter(get, set, c);
   const { battle } = get();
   if (!battle) return;
   garanti(battle.combatants.find((x) => x.id === c.id), c.id, 'lanceur').incanteCeRound = true;

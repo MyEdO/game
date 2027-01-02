@@ -82,7 +82,7 @@ describe('Focalisation — spécialisation par Vent (LDB 46)', () => {
     const c = wiz();
     expect(focusSkillFor(c, SORT_FEU)).toBeTruthy();
     expect(focusSkillFor(c, SORT_OMBRES)).toBeUndefined();
-    const r = resolveFocus(c, SORT_OMBRES, makeRNG(1), undefined, undefined, undefined, undefined, {}, CATALOGUE);
+    const r = resolveFocus(c, SORT_OMBRES, makeRNG(1), undefined, undefined, undefined, {}, CATALOGUE);
     expect(r.roll).toBe(0);
   });
   it('un sort d\'Arcane commun accepte n\'importe quel Vent ; une compétence sans spec accepte tout', () => {
@@ -98,13 +98,13 @@ describe('Focalisation — maladresse élargie (l.143)', () => {
     const c = wiz();
     // On force les jets via un RNG stub.
     const rngFor = (roll: number) => deSelonLaPlage((lo, hi) => (hi === 100 ? roll : lo));
-    const f90 = resolveFocus(c, SORT_FEU, rngFor(90), undefined, undefined, undefined, undefined, {}, CATALOGUE);
+    const f90 = resolveFocus(c, SORT_FEU, rngFor(90), undefined, undefined, undefined, {}, CATALOGUE);
     expect(f90.isFumble).toBe(true);
-    const f87 = resolveFocus(c, SORT_FEU, rngFor(87), undefined, undefined, undefined, undefined, {}, CATALOGUE);
+    const f87 = resolveFocus(c, SORT_FEU, rngFor(87), undefined, undefined, undefined, {}, CATALOGUE);
     expect(f87.isFumble).toBe(false);
-    const f99 = resolveFocus(c, SORT_FEU, rngFor(99), undefined, undefined, undefined, undefined, {}, CATALOGUE); // double raté
+    const f99 = resolveFocus(c, SORT_FEU, rngFor(99), undefined, undefined, undefined, {}, CATALOGUE); // double raté
     expect(f99.isFumble).toBe(true);
-    const f44 = resolveFocus(c, SORT_FEU, rngFor(44), undefined, undefined, undefined, undefined, {}, CATALOGUE); // double RÉUSSI → critique, pas maladresse
+    const f44 = resolveFocus(c, SORT_FEU, rngFor(44), undefined, undefined, undefined, {}, CATALOGUE); // double RÉUSSI → critique, pas maladresse
     expect(f44.isFumble).toBe(false);
     expect(f44.isCritical).toBe(true);
   });
@@ -159,7 +159,7 @@ describe('« Repousser les Vents » — armure portée (LDB 46 l.153-155)', () =
     // Valeur 60 (Int 50 + 10) ; jet 10 → DR +5 ; armure 2 PA → DR +3.
     const c = wiz({ items: [mailles] });
     const rngFor = (roll: number) => deSelonLaPlage((lo, hi) => (hi === 100 ? roll : lo));
-    const res = resolveCasting(c, SORT_COMMUN, d100(rngFor(10)), undefined, undefined, undefined, undefined, {}, undefined, CATALOGUE);
+    const res = resolveCasting(c, SORT_COMMUN, d100(rngFor(10)), undefined, undefined, undefined, {}, undefined, CATALOGUE);
     expect(res.sl).toBe(3);
     expect(res.cast).toBe(true); // DR 3 ≥ NI 2
   });

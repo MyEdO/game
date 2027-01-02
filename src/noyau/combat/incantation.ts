@@ -438,8 +438,8 @@ export function jeterLIncantation(s: Jeu, p: IncantationEnCours, lanceur: Combat
   const { difficulty, extraMod, sources, sea, env, missile } = jetNaturelDIncantation(s, p, lanceur, cible, spell, cat);
   const posee = p.result && p.result.target > 0 ? cibleDe(cibleDuLancement(p.result)) : undefined;
   return missile
-    ? resolveMagicMissile(lanceur, cible, spell, de, extraMod, sea, undefined, env, cat, sources, posee)
-    : resolveCasting(lanceur, spell, de, difficulty, extraMod, sea, undefined, env, p.rituel?.niMods, cat, sources, posee);
+    ? resolveMagicMissile(lanceur, cible, spell, de, extraMod, sea, env, cat, sources, posee)
+    : resolveCasting(lanceur, spell, de, difficulty, extraMod, sea, env, p.rituel?.niMods, cat, sources, posee);
 }
 
 /** Test d'Incantation de l'étape courante (`fluxDIncantation.onRoll`). */
