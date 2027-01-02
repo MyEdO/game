@@ -2,7 +2,7 @@ import type { HitLocation } from '../../engine/types';
 import type { Pt } from '../monde/path';
 import type { CapDePoussee } from '../reglagesDIncantation';
 import type { PoseDeZone } from '../monde/zones';
-import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
+import type { RituelEcrit } from '../../engine/objetPossede';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { CleDOption } from '../../engine/optionsDuLancement';
 import type { CastResult, CritChoice } from '../../engine/magic';
@@ -141,7 +141,7 @@ export type IncantationEnCours = IncantationDue & PendingBase;
  *  absente entre deux aventures), la `sorte` de ce qu'il appelle (`ritual.sortes`), le Domaine choisi pour ce qu'il crée, les `traits` qu'il lui donne, le `familier` qu'il crée, l'`objet` du lanceur qu'il vise, sa
  *  `creature` (une présente, qu'il prend pour cible, ou la fiche qu'il nomme), le NI imprimé `cn` qu'elle lui donne, les DR des `recherches`
  *  qui l'ont préparé et le nombre de ses Tests `prealables` réussis, et les bêtes promises à la mort (`victimes`, `ritual.carnage`) ; `averti` : son lanceur sait qu'une créature hostile l'attendra à la scène suivante. VDM 12 l.3-35, VDM 13 l.13 ; VDM 73 l.11 */
-export interface RituelEnCours {
+export interface RituelEnCours extends RituelEcrit {
   lanceurId: string;
   sort: string;
   cibleId: string;
@@ -150,13 +150,10 @@ export interface RituelEnCours {
   activite?: string;
   site?: string;
   lieu?: string;
-  domaine?: CreationDuRituel['domain']['id'];
-  sorte?: string;
-  traits?: CreationDuRituel['traits'];
   familier?: FamilierDuRituel;
   objet?: string;
-  creature?: string;
-  cn?: number;
+  /** L'écrit (uid) où il se lit, ou, `inscription`, celui où il s'inscrit. VDM 74 l.9-17, l.52-56 */
+  support?: { uid: string; inscription?: true };
   /** L'accès choisi (`ritual.portail`), et le seuil qui reçoit les zones du Rituel. VDM 12 l.211 */
   portail?: { id: string; seuil: PoseDeZone };
   recherches?: number;
@@ -167,13 +164,9 @@ export interface RituelEnCours {
   lancement?: string;
 }
 
-/** Ce qu'un Rituel écrit sur l'op qui crée son familier. VDM 12 l.147-173 */
-type CreationDuRituel = NonNullable<Extract<GameOp, { op: 'naitreLeFamilier' }>['creation']>;
-
 /** Les choix du familier que crée un Rituel : sa fiche (`creatures.json`) et son `receptacle` (l'uid d'un objet du lanceur,
  *  `null` pour une idée). VDM 12 l.137-173 */
-export interface FamilierDuRituel {
-  creature?: CreationDuRituel['creature']['id'];
+export interface FamilierDuRituel extends NonNullable<RituelEcrit['familier']> {
   receptacle?: string | null;
 }
 

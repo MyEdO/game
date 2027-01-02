@@ -23,6 +23,7 @@ import {
   ecritureSur,
   parcheminDe,
   refusDEcrire,
+  sortsAEcrire,
   sortsLiables,
   retientLeSort,
 } from '../engine/lecture';
@@ -69,6 +70,8 @@ import { dayIndex } from '../engine/clock';
 import { nomDuPorteur, refusDePoser } from './objetsAuSol';
 import { offreDeLaCopie, offreDuDechiffrement } from './ecritureDeParchemin';
 import { actorIn } from './monde/combatants';
+import { betesDuRituel } from './rituelFlow';
+import { laBeteHorsRencontre } from './monde/spawn';
 import { herosHorsScene } from './compagnies';
 import { refusDEquiperLHomme, refusDePrendreALHomme } from './lieutenants';
 import { refusDeBasculerLaVisiere, refusDeReglerLaLampe, refusDePrendreLaPanoplie, refusDeReveillerLaRune } from './combat/gestes/equipement';
@@ -114,10 +117,10 @@ export interface GestesDeLObjet {
    *  (`usagesAuChoix`) ; un objet qui s'ouvre sur un Test de soin (`testDeSoinDe`) : ouvrir l'infirmerie ; un prisme de pouvoir : chacun de
    *  ses usages (`refusDeRefracter`). MSRC 09 l.7-23 ; LDB 67 l.13 ; VDM 21 l.150 */
   utiliser: (GesteFermable & { depece: boolean }) | GesteAChoix<UsageVise | UsageDuPrisme['voie']> | null;
-  /** Un parchemin d'un héros, que le groupe connaît (`parcheminDe`, `modeleSu`) : chaque membre du groupe sur qui un de ses Sorts se lance. ADE II 21 l.418 ; LRCC 21 l.334 */
+  /** Un parchemin d'un héros, que le groupe connaît (`parcheminDe`, `modeleSu`) : chaque membre du groupe sur qui un de ses Sorts se lance, ou ceux que vise son Rituel (`ciblesDeLaLecture`). ADE II 21 l.418 ; LRCC 21 l.334 */
   lire: GesteAChoix<Combatant> | null;
-  /** Un support vierge d'un héros (`ecritureSur`) : chaque Sort qu'il peut y lier (`sortsLiables`) ; un écrit à achever :
-   *  le Sort qu'il y lance pour l'inscrire ; un grimoire : chaque Sort qu'il peut y copier (`offreDeLaCopie`). VDM 74 l.19-27 ; VDM 76 l.30-31 */
+  /** Un support vierge d'un héros (`ecritureSur`) : chaque Sort ou Rituel qu'il peut y lier (`sortsAEcrire`) ; un écrit à achever :
+   *  le Sort qu'il y lance pour l'inscrire ; un grimoire : chaque Sort qu'il peut y copier (`offreDeLaCopie`). VDM 74 l.19-27, l.52-56 ; VDM 76 l.30-31 */
   ecrire: GesteAChoix<EntreeDuDataset<'spells'>> | null;
   /** Un grimoire fermé d'un héros : chaque Sort encore à ouvrir, ou `null`, sa serrure (`offreDuDechiffrement`). VDM 76 l.86-87, l.92, l.94 */
   dechiffrer: GesteAChoix<EntreeDuDataset<'spells'> | null> | null;
@@ -146,6 +149,18 @@ const SANS_GESTE: Omit<GestesDeLObjet, 'poser'> = {
   porter: null, mains: null, ranger: null, placer: null, verser: null, nourrir: null, liberer: null, sortir: null, donner: null, utiliser: null, lire: null, lier: null,
   ecrire: null, dechiffrer: null, evaluer: null, detecter: null, reparer: null, ajuster: null, mecanisme: null, visiere: null, lampe: null, reveiller: null, emporte: [],
 };
+
+/** Ceux sur qui `hero` peut lire `sortId` : tout le groupe, ou, d'un Rituel, lui seul ou ses bêtes que ce Rituel vise. VDM 74 l.9-17 ; ADE3 70 l.15 */
+function ciblesDeLaLecture(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, sortId: string): Combatant[] {
+  const sort = entreeDe('spells', sortId, catalogueDu(s));
+  if (!sort?.isRitual) return s.party;
+  const betes = sort.ritual?.beteEnHarmonie ? betesDuRituel(s, hero, sort).map(({ bete }) => laBeteHorsRencontre(bete, catalogueDu(s))) : [];
+  return betes.length ? betes : [hero];
+}
+
+/** La cible de `sort` quand `hero` l'inscrit : lui, ou la première bête que rien ne refuse au Rituel qui en vise une. ADE3 70 l.15 */
+const cibleDeLInscription = (s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, sort: EntreeDuDataset<'spells'>): string =>
+  betesDuRituel(s, hero, sort).find((b) => !b.refus)?.bete.uid ?? hero.id;
 
 /** Les gestes de l'objet `uid` du porteur `porteurId` (`resolveCarrier` : un membre de la compagnie du groupe ou une possession),
  *  `null` sans lui ou sans l'objet ; `mains` vise le set `setId`, à défaut le set actif. PUR. */
@@ -201,13 +216,13 @@ export function gestesDeLObjet(
     : { collection: 'spells' as const, ids: hero.spells ?? [] };
   const aLier = liens?.ids.filter((id) => !refusDeDesignation(hero!, uid, id, cat)) ?? [];
   const parchemin = hero && modeleSu(it) !== undefined && parcheminDe(it, resoudre);
-  const lectures = parchemin ? parchemin.sorts.flatMap((sort) => s.party.map((cible) => ({ cible, libelle: parchemin.recueil ? t('offre.gesteSurCible', { geste: refLabel('spells', { id: sort }, undefined, cat), cible: nomDe(cible) }) : nomDe(cible), ...gesteDIncantation(s, hero.id, sort, cible.id, uid)! }))) : [];
+  const lectures = parchemin ? parchemin.sorts.flatMap((sort) => ciblesDeLaLecture(s, hero, sort).map((cible) => ({ cible, libelle: parchemin.recueil ? t('offre.gesteSurCible', { geste: refLabel('spells', { id: sort }, undefined, cat), cible: nomDe(cible) }) : nomDe(cible), ...gesteDIncantation(s, hero.id, sort, cible.id, uid)! }))) : [];
   const prisme = hero ? entreeDe('trappings', it.trappingId, cat)?.refraction : undefined;
   const vierge = hero && ecritureSur(it, cat);
   const aAchever = hero && it.ebauche ? entreeDe('spells', it.spec, cat) : undefined;
   const copie = hero && offreDeLaCopie(s, hero, it);
   const dechiffrement = hero && offreDuDechiffrement(s, hero, it);
-  const inscription = hero && aAchever ? gesteDIncantation(s, hero.id, aAchever.id, hero.id, uid) : null;
+  const inscription = hero && aAchever ? gesteDIncantation(s, hero.id, aAchever.id, cibleDeLInscription(s, hero, aAchever), uid) : null;
   const aRetenir = hero && it.etat?.esprit ? sortsLiables(hero, cat).filter((x) => retientLeSort(it, x, cat)) : [];
   const range = rangementDeLObjet(it, cat);
   const ailleurs = emplacementsDeLArme(it, cat).filter((id) => id !== range);
@@ -227,10 +242,10 @@ export function gestesDeLObjet(
     utiliser: !hero ? null : prisme ? { refus: verrou, choix: prisme.map((u) => ({ cible: u.voie, libelle: libelleDeValeur(refractionDObjetSchema.shape.voie, u.voie), ...sur('poserLePrisme', [uid, u.voie], refusDeRefracter(s, hero, u)) })) }
       : consommable ? utiliser(hero, consommable) : usage && testDeSoinDe(usage) ? { ...sur('ouvrirLeMedecin', [], refusDeSoins(s)), depece: false } : null,
     lire: parchemin ? {
-      refus: verrou ?? (lectures.some((l) => !l.refus) ? null : lectures.find((l) => l.cible.id === hero.id)?.refus ?? null),
+      refus: verrou ?? (lectures.some((l) => !l.refus) ? null : (lectures.find((l) => l.cible.id === hero.id) ?? lectures[0])?.refus ?? null),
       choix: lectures.filter((l) => !l.refus).map(({ cible, libelle, geste }) => ({ cible, libelle, geste })),
     } : null,
-    ecrire: vierge ? { refus: verrou ?? refusDEcrire(hero, vierge.ecriture, undefined, cat), choix: sortsLiables(hero, cat).map((x) => ({ cible: x, libelle: dataLabel(x.label), geste: { verbe: 'ecrireLeSort', args: [uid, x.id] } })) }
+    ecrire: vierge ? { refus: verrou ?? refusDEcrire(hero, vierge.ecriture, undefined, cat), choix: sortsAEcrire(hero, vierge.ecriture, cat).map((x) => ({ cible: x, libelle: dataLabel(x.label), geste: { verbe: 'ecrireLeSort' as const, args: [uid, x.id] }, refus: refusDEcrire(hero, vierge.ecriture, x.id, cat) })) }
       : inscription && aAchever ? { refus: inscription.refus, choix: [{ cible: aAchever, libelle: dataLabel(aAchever.label), geste: inscription.geste }] }
       : copie ? { ...copie, refus: verrou ?? copie.refus }
       : aRetenir.length ? { refus: verrou, choix: aRetenir.map((x) => ({ cible: x, libelle: dataLabel(x.label), ...gesteDIncantation(s, hero!.id, x.id, hero!.id, uid)! })) } : null,

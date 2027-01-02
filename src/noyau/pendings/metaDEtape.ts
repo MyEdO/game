@@ -207,7 +207,7 @@ export interface CascadeStepMeta extends BranchesPartielles {
   coupRetenu?: CoupRetenu;
   /** Le Sort que le Test de l'étape `protection` retient, repris réussi ; `enZone`, l'incantation figée qui couvre `adversaire`, que
    *  l'issue y compte ou non (`IncantationDue.gardes`). TOS 28 l.13, l.190 */
-  sortRetenu?: { spellId: string; supportUid?: string; libre?: true; enZone?: true };
+  sortRetenu?: { spellId: string; supportUid?: string; rituel?: RituelEnCours; libre?: true; enZone?: true };
   /** Ce que l'échec de l'étape `protection` ou `testDAgir` applique à qui se teste, et l'entité qui l'exige. TOS 28 l.13, l.89 */
   echec?: EchecDuTestDAgir;
   /** Réussi, le Test de l'étape `testDAgir` n'ouvre que l'Action ou le Mouvement. LDB 71 l.35 */

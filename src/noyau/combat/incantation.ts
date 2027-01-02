@@ -553,7 +553,7 @@ export function castSpell(
     return;
   }
   if (lancementRetenu(get, set, caster, spell, supportUid, geste, (sort) => visesDuClic(get(), caster, sort, target))) return;
-  const garde = gardeFranchie || !get().battle || !spellIsOffensive(spell, get().catalogue) ? undefined : etapeDeProtection(get, caster, target, { sortRetenu: { spellId, ...(supportUid ? { supportUid } : {}), ...(libre ? { libre } : {}) } });
+  const garde = gardeFranchie || !get().battle || !spellIsOffensive(spell, get().catalogue) ? undefined : etapeDeProtection(get, caster, target, { sortRetenu: { spellId, ...(supportUid ? { supportUid } : {}), ...(rituel ? { rituel } : {}), ...(libre ? { libre } : {}) } });
   if (garde) return void ouvrirLEtape(get, set, garde, tr('fenetre.protection'));
   const domaineDuMoteur = domaineDeLIA(get(), caster, target, spell);
   const support = poseDuSupport(get(), caster, spell, supportUid);

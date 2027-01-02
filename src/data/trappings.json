@@ -35415,7 +35415,25 @@
         "difficulty": "intermediaire"
       },
       "drCible": 20,
-      "minutesParTest": 1
+      "minutesParTest": 1,
+      "rituel": {
+        "test": {
+          "skill": {
+            "id": "art",
+            "spec": "ecriture"
+          },
+          "difficulty": "intermediaire"
+        },
+        "drCible": 40,
+        "ni": {
+          "multiply": 2,
+          "source": {
+            "book": "vents-de-la-magie",
+            "page": 154,
+            "note": "VDM 74 l.56"
+          }
+        }
+      }
     }
   },
   {
