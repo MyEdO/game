@@ -5,7 +5,7 @@ import { traitsPortes } from '../../engine/talentsPossedes';
 import type { BattleState } from '../etatDeBataille';
 import { tourEnCoursDe } from '../etatDeBataille';
 import type { Get } from '../flowTypes';
-import { offresDeLActif } from '../verbesDeLaBarre';
+import { offresDuMoment } from '../verbesDeLaBarre';
 import { refusDeFocalisation } from '../refusDeFocalisation';
 import { attaqueVoulue } from '../gestesDeLIA';
 import type { Combatant, ShipPoste, LigneDeSource } from '../../engine/types';
@@ -288,7 +288,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   // Sans manœuvre sur soi ni geste offert, rien à demander à la barre.
   const gestes = gestesAuGreDe(get(), enemy, get().catalogue);
   const ouvertes = selfManeuversOf(enemy, get().catalogue).length || gestes.some((g) => !g.ferme)
-    ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() }).filter((o) => o.gate.ok)
+    ? offresDuMoment(get(), battle, enemy).filter((o) => o.gate.ok)
     : [];
   const surSoi = ouvertes.flatMap(({ args: { maneuverId } }) => {
     if (!maneuverId) return [];
@@ -399,7 +399,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
       ...(pose ? { pose } : {}),
     });
   }
-  const offres = () => offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() });
+  const offres = () => offresDuMoment(get(), battle, enemy);
   const cibles = ciblesDeStructureIA(battle, enemy, get().catalogue);
   const poussee = cibles.length && enemy.mannedPoste?.item.kind === 'melee' ? preparerPoussee(battle, scene, enemy, get().catalogue) : null;
   const armesDeMelee = cibles.length ? enemy.weapons.filter((arme) => arme.type === 'melee' && !refusDeLArmeSansCible(get, enemy, arme)) : [];

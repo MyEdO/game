@@ -30,6 +30,8 @@ import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
 import { conscienceDe } from '../engine/gages';
 import { dayIndex } from '../engine/clock';
+import { graineDerivee } from '../engine/dice';
+import { auxDesDe } from './battleRng';
 import { passifsPosesSur } from '../engine/suspension';
 import { passifsAvecLesTraits } from '../engine/trauma';
 import { actorIn } from './monde/combatants';
@@ -71,6 +73,13 @@ export interface CampsDeLaRencontre {
 /** La compagnie d'id `id` de `s`. */
 export const compagnieParId = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): Compagnie | undefined =>
   s.compagnies.find((c) => c.id === id);
+
+/** Joue `corps`, l'affaire `affaire` de la compagnie `id` : sous un tour de campagne, celle d'une compagnie pilotée se joue à ses dés, tirés de la
+ *  compagnie, de l'affaire et de sa date (`graineDerivee`), que rien de ce que fait un joueur ne décale. MyEdO/game#7989, MyEdO/game#8184 */
+export function auxDesDeLaCompagnie(s: Pick<Jeu, 'compagnies' | 'tourDeCampagne'>, id: IdDeCompagnie | undefined, affaire: string, date: number, corps: () => void): void {
+  if (s.tourDeCampagne && id !== undefined && compagnieParId(s, id)?.pilotage) auxDesDe(graineDerivee(s.tourDeCampagne.graine, affaire, id, date), corps);
+  else corps();
+}
 
 /** Le sac de couchage qu'apporte la recrue `h` d'une compagnie de l'IA, au cœur où qui dort dehors sans rien s'épuise
  *  (`campSchema`) : aucun sous un autre cœur, ni à qui a déjà son couchage. Valeur maison MyEdO/game#6362. CRB 030 l.31 */

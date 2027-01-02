@@ -37,6 +37,7 @@ import {
   ACTIVITE_KIND,
   type Catalogue,
   type FenetreDuJeu,
+  type Intention,
   type InterludeEnVue,
   type RaisonDuRefus,
   refusDeLInterlude,
@@ -221,6 +222,13 @@ function enTete(s: Partie, jours: number): Pick<SemaineEnVue, 'titre' | 'dates'>
 /** Ouvre une semaine d'interlude dans la partie `o`. LDB 23 l.5 */
 const ouvrirLInterlude = (o: PartieDeLHote, panneau: CoupJoue['panneau']): CoupJoue =>
   jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'interlude', semaines: 1 }]) }), panneau);
+
+/** Passe la semaine de la partie `o`, l'écran du lieu fermé : nul n'y a de mission, et ses fenêtres se jouent sans joueur (`choisirSansJoueur`). MyEdO/game#8184 */
+export function passerLaSemaine(o: PartieDeLHote): void {
+  if (o.partie.etat().lieuOuvert) jouerLeJeu(o, { type: NOM_DE_VERBE.fenetreFermer, args: ['ecranDuLieu'] } as Geste, null);
+  ouvrirLInterlude(o, null);
+  jouerLesGestesAttendus(o, [], { choisir: (f, s) => (f.cle === 'interlude' ? VALIDER : choisirSansJoueur(f, s)) }, () => null);
+}
 
 /** Prépare la semaine de la partie `o` de la campagne `campagne`. */
 export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampagne, 'contenu' | 'semaine'>, cat: Catalogue = catalogueDuProcessus()) {
@@ -483,5 +491,5 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
   };
 }
 
-const VALIDER = { type: NOM_DE_VERBE.fenetreValider, args: ['interlude'] } as unknown as Geste;
+const VALIDER: Intention = { type: NOM_DE_VERBE.fenetreValider, args: ['interlude'] };
 export type SemaineAPreparer = ReturnType<typeof preparerLaSemaine>;

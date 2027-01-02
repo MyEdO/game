@@ -12,6 +12,7 @@ import { bourseBrass } from '../../engine/bourse';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import {
   avecLaCompagnie,
+  auxDesDeLaCompagnie,
   compagnieParId,
   designeLaCompagnie,
   effectifDeLaCompagnie,
@@ -274,8 +275,10 @@ export function* revelerEtPartir(get: Get, set: Set, ids: readonly IdDeCompagnie
     const motif = pilotage?.motif;
     const expedition = motif?.but === 'explorer' && !s.reglageDuTour?.fouille && !pilotage?.expedition;
     const faitDeLOrdre = ordre.verbe === 'pister' ? undefined : journaliserLOrdre(get, id, ordre);
-    vendreSesPrises(get, id);
-    sEquiper(get, id, faitMarcher(ordre));
+    auxDesDeLaCompagnie(s, id, 'emplettes', s.tourDeCampagne!.numero, () => {
+      vendreSesPrises(get, id);
+      sEquiper(get, id, faitMarcher(ordre));
+    });
     if (!faitMarcher(ordre)) {
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
       if (auLieuDuMotif && motif?.but === 'servir') prendreUneOffre(get, id);

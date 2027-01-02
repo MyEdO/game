@@ -22,7 +22,7 @@ import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
 import { circonstancesDuGroupe } from './meteoDuLieu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { releaseRecomposedRanks } from './monde/seating';
-import { computeStateVisible, exploreAvec } from './visionState';
+import { computeStateVisible, duCampDuGroupe, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type {
@@ -562,8 +562,9 @@ function memoireDeLaVue(prev: EtatObserve, s: EtatObserve, cat: Catalogue = cata
   return { ...souvenirsDe(s), ...(compagnies === s.compagnies ? {} : { compagnies }) };
 }
 
-/** Les deux mémoires de la vue de `s` que cette vue change ; `null` : aucune. */
+/** Les deux mémoires de la vue de `s` que cette vue change ; `null` : aucune, ou une bataille où le groupe n'a personne (`duCampDuGroupe`). */
 function souvenirsDe(s: EtatObserve): Partial<Pick<EtatDeJeu, 'explored' | 'personnesVues'>> | null {
+  if (s.battle && !s.battle.combatants.some((c) => duCampDuGroupe(s, c))) return null;
   const [explored, personnesVues] = surFichesFigees([...(s.party ?? []), ...(s.battle?.combatants ?? [])], () => [exploreAvec(s, computeStateVisible(s)), memoriserLesPersonnesVues(s)] as const);
   return explored || personnesVues ? { ...(explored ? { explored } : {}), ...(personnesVues ? { personnesVues } : {}) } : null;
 }

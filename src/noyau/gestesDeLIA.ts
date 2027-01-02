@@ -1,5 +1,5 @@
 /**
- * LES GESTES DE L'IA (#5042) — chaque offre que la barre du joueur ouvre à l'actif (`offresDeLActif`), classée
+ * LES GESTES DE L'IA (#5042) — chaque offre que la barre du joueur ouvre à l'actif (`offresDuMoment`), classée
  * (`classementDe`), notée à l'échelle de la décision (`DecisionDeLIA.peser`), et la meilleure jouée (`gesteVoulu`).
  */
 import { type EntreeDuDataset, entreeDe, regle } from '../data/schemas/catalogue/catalogue';
@@ -42,7 +42,7 @@ import { probabiliteDeReussite } from '../engine/probabilitesDeTest';
 import { receiveMedicalAid } from '../engine/evolutionDesTraumas';
 import { type Combatant, type Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { offresDeLActif, type Offre } from './verbesDeLaBarre';
+import { offresDuMoment, type Offre } from './verbesDeLaBarre';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { jetDeLEtape } from './jetDeLEtape';
 import { resolveRecoverTest } from './combat/recover';
@@ -733,7 +733,7 @@ interface NoteDuGeste { offre: Offre; geste: GesteRetenu; e: Evaluation; utilite
 function noter(x: Plateau): NoteDuGeste[] {
   const { s, battle, moi, decision } = x;
   const joues = new Set(tourEnCoursDe(battle, moi.id)?.gestesJoues);
-  return surFichesFigees([moi, ...battle.combatants], () => offresDeLActif({ active: moi, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).flatMap((offre) => {
+  return surFichesFigees([moi, ...battle.combatants], () => offresDuMoment(s, battle, moi).flatMap((offre) => {
     const classement = classementDe(offre.def);
     if (typeof classement !== 'function' || !offre.gate.ok) return [];
     return classement(x, offre).flatMap((e) => {

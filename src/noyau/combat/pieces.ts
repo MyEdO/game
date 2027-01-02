@@ -30,6 +30,7 @@ import { emitCombatEvent } from '../combatEvents';
 import { refusDeLArmeSansCible } from './arme';
 import { contexteDesCoups } from './vueIA';
 import { tirRetenu } from '../monde/ai/frappe';
+import { surFichesFigees } from '../../engine/fichesFigees';
 
 /** Les objets du set `loadoutId` de `c` hors de `tenus`, ce qu'il tient déjà. */
 export function objetsPrisEnMain(c: Combatant, loadoutId: string | undefined, tenus: ReadonlySet<string | undefined>): ItemInstance[] {
@@ -106,21 +107,23 @@ export function panoplieDeLIA(get: Get, enemy: Combatant, battle: BattleState): 
   const prises = sets.filter((lo) => setCompatibleAvecSangle(enemy, lo, cat) && !enfreint(enemy, port(lo.id), gameTime, cat))
     .map((lo) => ({ id: lo.id, porteur: enMain(lo) }))
     .sort((a, b) => Number(estDesarme(a.porteur)) - Number(estDesarme(b.porteur)) || Number(b.id === enemy.activeLoadoutId) - Number(a.id === enemy.activeLoadoutId));
-  const meilleure = (genre: Weapon['type']) => maxBy(prises.filter(({ porteur }) => porteur.weapons[0]?.type === genre), ({ porteur }) =>
-    bestAttackEV(porteur, proche, cat) - bestAttackEV(proche, porteur, cat))?.item;
-  const [tir, melee] = [meilleure('distance'), meilleure('melee')];
-  const refus = tir && refusDeLArmeSansCible(get, enemy, tir.porteur.weapons[0]);
-  const retientSesTirs = (tireur: Combatant): boolean => {
-    const ctx = contexteDesCoups(get), [arme] = tireur.weapons;
-    const enVue = foes.filter((f) => !ctx.environ(tireur, f, arme).blocked);
-    return enVue.length > 0 && enVue.every((f) => tirRetenu(ctx, tireur, f, arme, distanceDeCombat(scene, tireur, f, cat, voileDuLieu(get(), tireur)), cat));
-  };
-  const setAMainsNues = (): WeaponLoadout | undefined => {
-    const clone = structuredClone(enemy), vide = loadoutVide(clone);
-    return setCompatibleAvecSangle(enemy, vide, cat) && enMain(vide, clone).weapons.slice(0, 1).some(isUnarmed) ? loadoutVide(enemy) : undefined;
-  };
-  const sansTir = isFrenzied(enemy) || (!!refus && refus.motif !== 'armeARecharger');
-  const auCorpsACorps = sansTir || foes.some((f) => auContact(scene, enemy, f, cat)) || (!!tir && !!melee && retientSesTirs(tir.porteur));
-  const voulue = auCorpsACorps ? melee ?? (sansTir ? setAMainsNues() : undefined) ?? tir : tir ?? melee;
-  return voulue?.id === enemy.activeLoadoutId ? undefined : voulue?.id;
+  return surFichesFigees([...battle.combatants, ...prises.map(({ porteur }) => porteur)], () => {
+    const meilleure = (genre: Weapon['type']) => maxBy(prises.filter(({ porteur }) => porteur.weapons[0]?.type === genre), ({ porteur }) =>
+      bestAttackEV(porteur, proche, cat) - bestAttackEV(proche, porteur, cat))?.item;
+    const [tir, melee] = [meilleure('distance'), meilleure('melee')];
+    const refus = tir && refusDeLArmeSansCible(get, enemy, tir.porteur.weapons[0]);
+    const retientSesTirs = (tireur: Combatant): boolean => {
+      const ctx = contexteDesCoups(get), [arme] = tireur.weapons;
+      const enVue = foes.filter((f) => !ctx.environ(tireur, f, arme).blocked);
+      return enVue.length > 0 && enVue.every((f) => tirRetenu(ctx, tireur, f, arme, distanceDeCombat(scene, tireur, f, cat, voileDuLieu(get(), tireur)), cat));
+    };
+    const setAMainsNues = (): WeaponLoadout | undefined => {
+      const clone = structuredClone(enemy), vide = loadoutVide(clone);
+      return setCompatibleAvecSangle(enemy, vide, cat) && enMain(vide, clone).weapons.slice(0, 1).some(isUnarmed) ? loadoutVide(enemy) : undefined;
+    };
+    const sansTir = isFrenzied(enemy) || (!!refus && refus.motif !== 'armeARecharger');
+    const auCorpsACorps = sansTir || foes.some((f) => auContact(scene, enemy, f, cat)) || (!!tir && !!melee && retientSesTirs(tir.porteur));
+    const voulue = auCorpsACorps ? melee ?? (sansTir ? setAMainsNues() : undefined) ?? tir : tir ?? melee;
+    return voulue?.id === enemy.activeLoadoutId ? undefined : voulue?.id;
+  });
 }
