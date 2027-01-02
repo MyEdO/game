@@ -1,6 +1,5 @@
 // Juge les intérieurs de toutes les villes (`src/scenes/villes/*.json`), secteur par secteur, par `signalementsDesInterieurs`
-// (src/scenes/villes/interieurs.ts) dans des fils de travail ; rouge, il nomme chaque secteur et ce qui y cloche, et chaque courtine
-// écrite qu'une ville ne trace pas (`refusDesCourtines`, src/noyau/monde/bati/ronde.ts). Un secteur vert ne
+// (src/scenes/villes/interieurs.ts) dans des fils de travail ; rouge, il nomme chaque secteur et ce qui y cloche. Un secteur vert ne
 // se rejuge que si le code du jugement, sa scène, ce qui la borde ou les données du catalogue lues changent : son verdict se
 // garde sous `node_modules/.cache/interieurs-des-villes/`. MyEdO/game#5041
 // Usage : npm run villes:interieurs
@@ -21,30 +20,27 @@ const DONNEES = ['materials.json', 'props.json', 'semences-de-scene.json']
 
 const rouge = (nom, dits) => `${nom} :\n${dits.map((dit) => `  - ${dit}`).join('\n')}`
 
-/** Chaque secteur de chaque ville : sa scène, ce qui la borde, et s'il est le plus grand de sa ville ; et les villes dont une courtine ne se trace pas. */
+/** Chaque secteur de chaque ville : sa scène, ce qui la borde, et s'il est le plus grand de sa ville. */
 async function secteursAJuger() {
-  const { autourDuSecteur, catalogueDuProcessus, lireVille, refusDesCourtines, scenarioDeVille } = await chargerAssets([
+  const { autourDuSecteur, catalogueDuProcessus, lireVille, scenarioDeVille } = await chargerAssets([
     "export { catalogueDuProcessus } from '/src/data/catalogueDuProcessus.ts';",
-    "export { refusDesCourtines } from '/src/noyau/monde/bati/ronde.ts';",
     "export { autourDuSecteur, lireVille, scenarioDeVille } from '/src/scenes/villes/ville.ts';",
   ])
-  const cat = catalogueDuProcessus(), taille = ({ emprises, decors }) => emprises.length + decors.length, rouges = []
+  const cat = catalogueDuProcessus(), taille = ({ emprises, decors }) => emprises.length + decors.length
   const secteurs = readdirSync(VILLES).filter((f) => f.endsWith('.json')).sort().flatMap((fichier) => {
     const ville = lireVille(JSON.parse(readFileSync(join(VILLES, fichier), 'utf8')), cat)
     const plusGrand = ville.secteurs.reduce((a, b) => (taille(b) > taille(a) ? b : a))
     let n = 0
-    const refus = refusDesCourtines(scenarioDeVille(ville).construire(() => `v${n++}`, cat).scene)
-    if (refus.length) rouges.push(rouge(fichier, refus))
     return ville.secteurs.map((secteur) => {
       n = 0
       const { scene } = scenarioDeVille(ville, secteur.id).construire(() => `e${n++}`, cat)
       return { nom: `${fichier}, ${secteur.id}`, taille: taille(secteur), grand: secteur === plusGrand, interieurs: { scene, autour: autourDuSecteur(ville, secteur.id, cat) } }
     })
   })
-  return { secteurs, donnees: tableTotale(DONNEES, (f) => cat[f]), rouges }
+  return { secteurs, donnees: tableTotale(DONNEES, (f) => cat[f]) }
 }
 
-const { secteurs, donnees, rouges } = await secteursAJuger()
+const { secteurs, donnees } = await secteursAJuger(), rouges = []
 const refaits = await avecLePaquet('src/scenes/villes/interieurs.ts', CACHE, async (paquet, empreinte) => {
   oublierLesAnciens(CACHE, empreinte)
   const commun = JSON.stringify(donnees) + readFileSync(FIL, 'utf8')

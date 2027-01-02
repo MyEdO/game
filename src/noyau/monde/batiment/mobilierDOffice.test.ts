@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { cat, maison, type Maison, rectangle, sceneDe } from '../../../bati.testkit';
+import { cat, maison, type Maison, rectangle, rep, sceneDe } from '../../../bati.testkit';
 import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { dansLeContour } from '../../../geometry/contour';
 import { releverLeBati } from '../bati/atelierDuMonde';
 import { boucheLaVitre } from '../bati/vitres';
+import { poserLeMeuble } from '../../edition/meublesDuTrace';
 import type { Emprise } from '../scene';
 import { decorsDuBati } from '../volume/passagesDuCorps';
+import { logementsDe } from './logements';
 import { seGenent } from './mobilier';
-import { mobilierDOffice } from './mobilierDOffice';
+import { mobilierDecrit, mobilierDOffice } from './mobilierDOffice';
 import { METIERS } from './metiers';
 import { atteindre } from './verifications';
 
@@ -100,8 +102,44 @@ describe('mobilierDOffice', () => {
     const { maisons: [m] } = meubler([logis('masure', 0, { genre: 'artisan', floors: 1, h: 3.4 }, [4, 2.3])]);
     expect([m.manques(), m.meubles().some(({ prop }) => prop === 'paillasse')]).toEqual([[], true]);
   });
+  it('donne un siège à chacun de ceux qui couchent au logis, sans barrer un passage', () => {
+    const emprises = [logis('grand', 0, { genre: 'artisan', floors: 3, h: 9.9 }, [14, 11]), logis('petit', 16, { genre: 'quais' })], { bati, maisons } = meubler(emprises);
+    for (const [i, m] of maisons.entries()) {
+      const personnes = logementsDe(bati.batiments[i], emprises[i].batisseur as Maison).reduce((n, l) => n + l.personnes, 0);
+      expect(personnes).toBeGreaterThan(4);
+      expect(m.meubles().flatMap(({ prop }) => entreeDe('props', prop, cat)!.places ?? []).filter((p) => p.usage === 'asseoir').length).toBeGreaterThanOrEqual(personnes);
+    }
+    expect(maisons.map((m) => m.manques())).toEqual([[], []]);
+  });
   it('laisse à elle-même la maison qu’un bâtiment décrit', () => {
     const piece = { id: 'salle', label: 'Salle', niveau: 0, contour: [{ x: 0.3, z: 0.3 }, { x: 8.7, z: 0.3 }, { x: 8.7, z: 7.7 }, { x: 0.3, z: 7.7 }] };
     expect(meubler([logis('a', 0), logis('b', 12)], [{ id: 'a', emprises: ['a'], pieces: [piece] }]).maisons.map(({ emprise }) => emprise)).toEqual(['b']);
+  });
+});
+
+describe('mobilierDecrit', () => {
+  const piece = (id: string, x0: number, x1: number) => ({ id, label: id, niveau: 0, contour: [{ x: x0, z: 0.3 }, { x: x1, z: 0.3 }, { x: x1, z: 7.7 }, { x: x0, z: 7.7 }] });
+  type Decors = NonNullable<Parameters<typeof sceneDe>[2]>;
+  const poser = (poses: [string, string, number, number, number?][]) => poses.reduce<Decors>((decors, [id, prop, x, z, lacet = 180]) => poserLeMeuble(decors, id, prop as Parameters<typeof poserLeMeuble>[2], { x, z, lacet, niveau: 0 }, rep, cat), []);
+  const juger = (poses: Parameters<typeof poser>[0], change: Partial<Maison> = {}, batiment: Partial<NonNullable<Parameters<typeof sceneDe>[3]>[number]> = {}) => {
+    const scene = sceneDe(40, [logis('a', 0, { floors: 1, h: 3.4, ...change })], poser(poses), [{ id: 'a', emprises: ['a'], pieces: [piece('salle', 0.3, 8.7)], ...batiment }]);
+    return mobilierDecrit(scene, releverLeBati(scene, decorsDuBati(scene, cat)), cat).map((m) => m.manques());
+  };
+  const mure = (x: number, z: number): [string, string, number, number][] => [-1.9, -0.95, 0, 0.95, 1.9].flatMap((u) => [-1.9, -0.95, 0.95, 1.9].flatMap((v, i): [string, string, number, number][] => [[`c${u}${i}a`, 'caisse', x + u, z + v], [`c${u}${i}b`, 'caisse', x + v, z + u]]));
+  it('dit le lit d’un bâtiment décrit qu’on n’atteint pas, et celui qui manque à un logis', () => {
+    expect(juger([['lit', 'lit', 4.5, 3]])).toEqual([[]]);
+    expect(juger([['lit', 'lit', 4.5, 3], ...mure(4.5, 3)])).toEqual([[{ quoi: 'lit' }]]);
+    expect(juger([])).toEqual([[]]);
+    expect(juger([], { metier: 'logis' })).toEqual([[{ quoi: 'lit' }]]);
+  });
+  it('dit le poste qui manque à un atelier décrit', () => {
+    expect(juger([['etabli', 'etabli', 4.5, 3]], { metier: 'menuisier' })).toEqual([[]]);
+    expect(juger([], { metier: 'menuisier' })).toEqual([[{ quoi: 'poste' }]]);
+  });
+  it('juge chaque logement pour lui, et passe d’une pièce à l’autre par leur bord ouvert', () => {
+    const pieces = [{ ...piece('devant', 0.3, 6), local: { id: 'un' } }, { ...piece('alcove', 6, 8.7), local: { id: 'deux' } }], locaux = [{ id: 'un', label: 'Un' }, { id: 'deux', label: 'Deux' }];
+    const lits: Parameters<typeof poser>[0] = [['l1', 'lit', 2, 2], ['l2', 'lit', 7.4, 3]];
+    expect(juger(lits, {}, { pieces, locaux, limites: [{ forme: 'ouverte', entre: ['devant', 'alcove'] }] })).toEqual([[]]);
+    expect(juger(lits, {}, { pieces, locaux })).toEqual([[{ quoi: 'lit', local: 'Deux' }]]);
   });
 });

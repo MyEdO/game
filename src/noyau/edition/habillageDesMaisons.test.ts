@@ -3,7 +3,7 @@ import { cat, maison, type Maison, rectangle, rep } from '../../bati.testkit';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import type { Emprise } from '../monde/scene';
 import { metierDuNom, METIERS } from '../monde/batiment/metiers';
-import { decorsSansRaison, habillerLesMaisons, refaireLeDevant } from './habillageDesMaisons';
+import { decorsGenantLaRue, decorsSansRaison, habillerLesMaisons, refaireLeDevant } from './habillageDesMaisons';
 import { contourDuMeuble, poserLeMeuble } from './meublesDuTrace';
 import { seGenent } from '../monde/batiment/mobilier';
 
@@ -122,5 +122,23 @@ describe('decorsSansRaison', () => {
     const voisine = nommee('a-b', 'Tonnelier', 20, 0, 2, { metier: 'charron' });
     expect(ids([logis], [pose('a-tonneau-1', 'tonneau', 4, 9), pose('a-tonneau-2', 'tonneau', 4, 3), pose('a-b-charrette-1', 'charrette', 24, 7.5), pose('fret-tonneau-1', 'tonneau', 4), pose('a-marche-tonneau-1', 'tonneau', 2)], { emprises: [voisine] })).toEqual([]);
     expect(ids([nommee('a', 'Logis', 0, 0, 2)], [pose('a-tonneau-1', 'tonneau', 4)])).toEqual([]);
+  });
+});
+
+describe('decorsGenantLaRue', () => {
+  /** Une rue de `large` m entre deux rangs de trois maisons. */
+  const rue = (large: number) => [0, 1, 2, 3, 4].flatMap((i) => [nommee(`n${i}`, 'Logis', 8 * i, 0, 2), nommee(`s${i}`, 'Logis', 8 * i, 6 + large, 0)]);
+  const pose = (id: string, prop: Parameters<typeof poserLeMeuble>[2], x: number, z: number) => poserLeMeuble([], id, prop, { x, z, lacet: 180, niveau: 0 }, rep, cat)[0];
+  const dits = (emprises: Emprise[], decors: DecorPose[]) => decorsGenantLaRue(decors, emprises, rep, cat).map(({ decor, faute }) => [decor.id, faute]);
+  it('dit l’objet de métier loin des murs d’une rue, et laisse le lampadaire, le puits et le devant d’une porte', () => {
+    expect(dits(rue(8), [pose('a', 'tonneau', 20, 10), pose('b', 'tonneau', 20, 6.6), pose('c', 'lampadaire', 22, 10), pose('d', 'puits', 17, 10)])).toEqual([['a', 'loin']]);
+  });
+  it('le laisse sur une place et dans une cour', () => {
+    expect(dits(rue(14), [pose('a', 'tonneau', 20, 13)])).toEqual([]);
+    expect(dits([...rue(8), nommee('o', 'Logis', 6, 7, 0), nommee('e', 'Logis', 26, 7, 0)], [pose('a', 'tonneau', 20, 10)])).toEqual([]);
+  });
+  it('dit ce qui ne laisse à un homme aucun côté d’une venelle où passer', () => {
+    expect(dits(rue(1.6), [pose('a', 'caisse', 20, 6.8)])).toEqual([['a', 'travers']]);
+    expect(dits(rue(2.4), [pose('a', 'caisse', 20, 6.6)])).toEqual([]);
   });
 });

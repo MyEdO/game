@@ -6,7 +6,7 @@ import { dansLeContour } from '../../geometry/contour';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { refusDesCourtines } from '../../noyau/monde/bati/ronde';
 import { ajoutsAvales } from '../../noyau/edition/ajoutsAvales';
-import { decorsSansRaison } from '../../noyau/edition/habillageDesMaisons';
+import { decorsGenantLaRue, decorsSansRaison } from '../../noyau/edition/habillageDesMaisons';
 import { ancreDuDecor } from '../../noyau/monde/footprint';
 import { maisonsConfondues } from '../../noyau/monde/batiment/verifications';
 import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
@@ -41,6 +41,11 @@ it.each(villes)('%s : ne loge aucun ajout de façade dans une maison voisine', (
 it.each(villes)('%s : ne tient au pied d’une maison que ce que son métier, ou un logis, y a', (_fichier, { scene, secteurs }) => {
   const cat = catalogueDuProcessus(), repere = { origineDuReleve: scene.origineDuReleve ?? { x: 0, z: 0 }, metresPerTile: sceneMetresPerTile(cat['semences-de-scene.json']) };
   expect(secteurs.flatMap((s) => decorsSansRaison(s, { emprises: secteurs.filter((v) => v !== s).flatMap((v) => v.emprises) }, repere, cat).map((d) => `${d.id} dans ${s.id}`))).toEqual([]);
+});
+
+it.each(villes)('%s : ne laisse dans une rue ni objet de métier loin des murs, ni objet en travers du passage', (_fichier, { scene, secteurs }) => {
+  const cat = catalogueDuProcessus(), repere = { origineDuReleve: scene.origineDuReleve ?? { x: 0, z: 0 }, metresPerTile: sceneMetresPerTile(cat['semences-de-scene.json']) };
+  expect(decorsGenantLaRue(secteurs.flatMap((s) => s.decors), secteurs.flatMap((s) => s.emprises), repere, cat).map(({ decor, faute }) => `${decor.id} : ${faute}`)).toEqual([]);
 });
 
 it('une ville dont deux courbes de niveau se croisent d’un secteur à l’autre ne se lit pas', () => {
@@ -89,6 +94,7 @@ it('une courtine qui ne se trace pas se refuse, ses deux tours nommées', () => 
   const porte = 'La liaison de tour-de-magnus-p à tour-de-magnus-p-e ne se trace pas : ', nord = 'La liaison de tour-de-magnus-p-e à tour-de-magnus-t25 ne se trace pas : ';
   expect(avec((e) => [e])).toEqual([]);
   expect(avec(() => [])).toEqual([`${porte}tour-de-magnus-p-e n’existe pas.`]);
+  expect(() => lireVille({ ...ville, secteurs: ville.secteurs.map((s) => ({ ...s, emprises: s.emprises.filter((e) => e.id !== 'tour-de-magnus-p-e') })) }, catalogueDuProcessus())).toThrow('tour-de-magnus-p-e n’existe pas.');
   expect(avec((e) => portee(e, 0, 3))).toEqual([`${porte}les deux tours sont à moins de 4,7 m l’une de l’autre.`]);
   expect(avec((e) => portee(e, 4, -1))).toEqual([`${nord}les deux tours se touchent.`]);
   expect(avec(aplatie)).toEqual([`${porte}le mur, large de 4,4 m, déborde de tour-de-magnus-p-e.`]);

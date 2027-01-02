@@ -21,8 +21,8 @@ import {
 } from './plan';
 import type { Besoin, TrainDeVie, Usage } from './trainsDeVie';
 
-/** La place (m) d'un décor autour de son ancre, son dos en `y0`, et sa hauteur ; combien il en `couche`, et ses `postes`, où l'on se tient pour y travailler. */
-export interface Gabarit { x0: number; x1: number; y0: number; y1: number; bas: number; haut: number; couche?: number; postes?: readonly { x: number; y: number }[] }
+/** La place (m) d'un décor autour de son ancre, son dos en `y0`, et sa hauteur ; combien il en `couche`, combien s'y assoient, et ses `postes`, où l'on se tient pour y travailler. */
+export interface Gabarit { x0: number; x1: number; y0: number; y1: number; bas: number; haut: number; couche?: number; assises?: number; postes?: readonly { x: number; y: number }[] }
 /** Les gabarits des décors, par type. */
 export type Gabarits = Readonly<Record<string, Gabarit>>;
 /** L'ancre d'un meuble au relevé (m), son cap (degrés, 0 au nord, 90 à l'est) et son niveau, −1 à la cave. */
@@ -103,6 +103,14 @@ export interface GenesDuMobilier {
 }
 /** Les bouts des passages de `plan`, et leurs cotes. */
 export const boutsDesPassages = (plan: PlanDuBatiment) => passagesDuPlan(plan, 0).flatMap(({ id, chaine, cotes }) => chaine.map((p, i) => ({ id, p, y: cotes[i] })));
+/** Les points des bords sans mur de deux pièces de `plan`, et leurs cotes : on y passe de l'une à l'autre. */
+export const bordsOuverts = (plan: PlanDuBatiment) => plan.sansMur.flatMap((entre) => {
+  const [de, vers] = entre.map((id) => plan.planchers.flatMap((c) => c.pieces.flatMap((p) => (p.id === id ? [{ sol: c.sol, contour: p.contour }] : [])))[0]);
+  return !de || !vers ? [] : cotesDe(de.contour).flatMap(({ a, b }) => {
+    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / AU_SEUIL_M);
+    return Array.from({ length: n }, (_, i) => entrePoints(a, b, (i + 0.5) / n)).filter((p) => cotesDe(vers.contour).some((c) => carreDeLaDistanceAuSegment(p, c.a, c.b) < JEU_AU_MUR_M ** 2)).flatMap((p) => [de, vers].map(({ sol }) => ({ p, y: sol })));
+  });
+});
 
 /** La montée `t` d'une volée en tranches, chacune au-dessus de sa sous-face, d'un seul bloc où la pierre la porte : on dort, on range et l'on passe sous le haut d'un escalier. */
 const tranchesDe = ({ a, b, bas, haut, marches, contour, massif }: Troncon, largeur: number) => {
@@ -155,9 +163,9 @@ function solDeLaPiece(contour: readonly Point[], { sol, murs, encombres, dePlain
     else groupes.push([e]);
   }
   return {
-    /** Les places d'où l'on se couche dans le meuble de contour `q`, et celles de ses `postes`. */
-    abords: (q: readonly Point[], g: Gabarit, pose: PoseDeMeuble) => [
-      ...(g.couche ? [autour(boiteDe(q), RAYON_DE_L_OEIL_M + PAS_M, (p) => pres(p, q, RAYON_DE_L_OEIL_M + PAS_M))] : []),
+    /** Les places d'où l'on se couche dans le meuble de contour `q`, ou s'y assoit si `assis`, et celles de ses `postes`. */
+    abords: (q: readonly Point[], g: Gabarit, pose: PoseDeMeuble, assis = false) => [
+      ...(g.couche || assis ? [autour(boiteDe(q), RAYON_DE_L_OEIL_M + PAS_M, (p) => pres(p, q, RAYON_DE_L_OEIL_M + PAS_M))] : []),
       ...enPlace(pose, g.postes ?? []).map((a) => autour({ x0: a.x, y0: a.y, x1: a.x, y1: a.y }, AU_POSTE_M, (p) => Math.hypot(p.x - a.x, p.y - a.y) < AU_POSTE_M)),
     ],
     /** Prend au sol ce que couvre le meuble de contour `q`, et rend de quoi l'y rendre. */
@@ -182,7 +190,7 @@ const enPlace = ({ x, z, lacet }: PoseDeMeuble, locaux: readonly { x: number; y:
 };
 
 /** Combien l'on couche et combien de postes l'on tient dans la pièce `contour`, à portée de ses seuils, entre les `meubles` de son niveau. */
-export function placesAtteintes(plan: PlanDuBatiment, c: PlancherDuPlan, contour: readonly Point[], gabarits: Gabarits, genes: GenesDuMobilier, meubles: readonly MeubleDuPlan[]) {
+export function placesAtteintes(plan: PlanDuBatiment, c: PlancherDuPlan, contour: readonly Point[], gabarits: Gabarits, genes: Pick<GenesDuMobilier, 'passages' | 'conduits'>, meubles: readonly MeubleDuPlan[]) {
   const ici = meubles.filter((m) => m.niveau === c.niveau && dansLeContour({ x: m.x, y: m.z }, contour)), compte = { couchages: 0, postes: 0 };
   if (!ici.some(({ prop }) => gabarits[prop].couche || gabarits[prop].postes)) return compte;
   const sol = solDeLaPiece(contour, bornesDeLaPiece(plan, c, contour, genes));
@@ -232,12 +240,12 @@ export function chantierDeLaPiece(plan: PlanDuBatiment, c: PlancherDuPlan, conto
   const garder = (n: number) => { for (meubles.length = n; pris.length > n;) { const { q, rendre } = pris.pop()!; rendre(); couvert -= Math.abs(aireOrientee(q)); } };
   let dernier: { g: Gabarit; pose: PoseDeMeuble } | undefined;
   /** Pose le meuble `prop` à la première place de `places` qui le tient et d'où l'on y va, et la rend. */
-  const poser = (prop: string, g: Gabarit, places: Iterable<PoseDeMeuble | undefined>) => {
+  const poser = (prop: string, g: Gabarit, places: Iterable<PoseDeMeuble | undefined>, assis = false) => {
     for (const pose of places) {
       const place = pose && tient(g, pose);
       if (!place) continue;
       marche ??= solDeLaPiece(contour, bornes);
-      const abords = marche.abords(place.q, g, pose), auSol = g.bas < EYE_H, rendre = auSol ? marche.prendre(place.q) : () => {};
+      const abords = marche.abords(place.q, g, pose, assis), auSol = g.bas < EYE_H, rendre = auSol ? marche.prendre(place.q) : () => {};
       if ((auSol || abords.length) && !marche.seTraverse([...pris.flatMap((p) => p.abords), ...abords])) { rendre(); continue; }
       pris.push({ ...place, abords, rendre });
       couvert += Math.abs(aireOrientee(place.q));
@@ -295,6 +303,18 @@ export function chantierDeLaPiece(plan: PlanDuBatiment, c: PlancherDuPlan, conto
         garder(avant);
       }
       for (let n = 0; n < auMoins; n++) { const prop = sieges[Math.floor(alea() * sieges.length)], g = gabarits[prop]; poser(prop, g, n ? lelongDesMurs(g) : auHasard(g)); }
+    },
+    /** Combien s'assoient ici. */
+    assises: () => meubles.reduce((n, m) => n + (gabarits[m.prop].assises ?? 0), 0),
+    /** Pose le long des murs des sièges de `choix`, à portée d'un seuil, jusqu'à `combien` places assises, et dit combien. */
+    completer(combien: number, choix: readonly string[]): number {
+      let assis = 0;
+      for (const prop of choix) {
+        // Chaque siège reprend la suite des places où le précédent s'est posé.
+        const suite = lelongDesMurs(gabarits[prop]), places = { [Symbol.iterator]: () => ({ next: () => suite.next() }) };
+        while (assis < combien && poser(prop, gabarits[prop], places, true)) assis += gabarits[prop].assises!;
+      }
+      return assis;
     },
     /** Pose le reste des besoins de `train`. */
     garnir({ part, besoins }: Pick<TrainDeVie, 'part' | 'besoins'>) {

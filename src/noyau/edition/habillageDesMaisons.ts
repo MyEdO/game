@@ -1,15 +1,19 @@
 /** L'habillage des maisons ordinaires d'un secteur tracé dans l'Atelier des villes : le métier que dit leur nom, son enseigne, une lanterne, et ce
  *  qui se tient devant la porte. PUR. MyEdO/game#7949 */
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { type Catalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { MetierDeMaison } from '../../data/schemas/grammaire/bati';
 import { encombrementDHabillage, estHabillageDeMur} from '../../data/schemas/grammaire/encombrementDesAjouts';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
+import { encombrementDuProp, type PropData, SOUS_LA_RAMURE_M } from '../../data/schemas/props.types';
 import { carreDeLaDistanceAuSegment, dansLeContour } from '../../geometry/contour';
 import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
 import { hash32, seedStream } from '../../lib/hash';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { cotesDe, type Point } from '../monde/batiment/plan';
 import { type Metier, metierDuNom, METIERS } from '../monde/batiment/metiers';
+import { ancreDuDecor } from '../monde/footprint';
+import { RAYON_DE_L_OEIL_M } from '../monde/relief';
 import { reperesDuReleve } from '../monde/reperesDuReleve';
 import { type Emprise } from '../monde/scene';
 import { contourDuMeuble, hauteurDuDecor, poseAdossee, poserLeMeuble } from './meublesDuTrace';
@@ -38,6 +42,8 @@ const ENSEIGNE = { sousLEtage: 0.95, sousLEgout: 0.72, attache: 0.72, contreLeMu
 const RUE_SOUS_L_ENSEIGNE_M = 2.6, RUE_DEVANT_UN_OBJET_M = 1.2, RUE_D_UNE_PORTE_M = 0.9, ENTRE_OBJETS_M = 0.35, DEVANT_UNE_PORTE_M = 0.4;
 /** Jusqu'où (m) de son mur un objet se tient encore devant une maison, et non sur une place. */
 const DEVANT_UN_MUR_M = 2;
+/** La rue : la plus large (m) entre deux façades, ce qu'elle court au moins de part et d'autre (m), le passage d'un homme (m), et les directions où ses façades se cherchent. */
+const RUE = { largeM: 8, courtM: 12, passageM: 2 * RAYON_DE_L_OEIL_M, directions: 24 };
 
 /** Une place au pied d'un mur : son côté et son abscisse (m). */
 interface Place { cote: number; x: number }
@@ -112,6 +118,44 @@ export function decorsSansRaison(secteur: SecteurHabille, ville: Pick<SecteurHab
     for (const n of devant) if (type(n) !== PAIRE_A_LA_PORTE[genre] && !tenus.has(n)) sansRaison.add(n.d);
   }
   return secteur.decors.filter((d) => sansRaison.has(d));
+}
+
+/** Les objets de tous les métiers, dehors comme à l'atelier ; ni une plante, ni un siège public n'en est un. */
+const objetsDeMetier = memoParIdentite((cat: Catalogue): ReadonlySet<string> => new Set(Object.values(METIERS).flatMap((m) => [...m.devant, ...m.dedans ?? []]).filter((id) => { const p = entreeDe('props', id, cat); return p && !p.vegetal && !(p.places?.length && p.places.every((q) => q.usage === 'asseoir')); })));
+/** Un arbre, à la place où il pousse. */
+const estUnArbre = (p: PropData) => !!p.vegetal && encombrementDuProp(p).haut > SOUS_LA_RAMURE_M;
+/** Ceux des `decors` du dehors que rien ne justifie dans une rue de `emprises` : `loin`, un objet de métier au-delà du devant de tout mur ; `travers`, ce qui a un corps et ne laisse à un homme aucun côté où passer, `resteM` au plus large.
+ *  Une rue court entre deux façades : une place, un quai ou un pré est plus large, une cour se ferme. */
+export function decorsGenantLaRue(decors: readonly DecorPose[], emprises: readonly Emprise[], rep: RepereTrace, cat: Catalogue): { decor: DecorPose; faute: 'loin' | 'travers'; resteM: number }[] {
+  const { enReleve } = reperesDuReleve(rep), contours = emprises.filter((e) => e.batisseur?.type !== 'cloture').map((e) => e.contour.map(enReleve));
+  const batis = indexDeBoites(contours.map((c) => [boiteDe(c), c] as const), CELLULE), metier = objetsDeMetier(cat);
+  const murs = indexDeBoites(contours.flatMap((c) => cotesDe(c)).map((m) => [boiteDe([m.a, m.b]), m] as const), CELLULE);
+  /** Jusqu'où (m) l'on va de `p` vers `u` avant l'une des `facades`, `courtM` au plus. */
+  const jusquAuMur = (p: Point, u: Point, facades: readonly { a: Point; b: Point }[]) => facades.reduce((loin, { a, b }) => {
+    const v = { x: b.x - a.x, y: b.y - a.y }, det = v.x * u.y - v.y * u.x, d = { x: a.x - p.x, y: a.y - p.y };
+    const t = (v.x * d.y - v.y * d.x) / det, s = (u.x * d.y - u.y * d.x) / det;
+    return det && t >= 0 && s >= 0 && s <= 1 ? Math.min(loin, t) : loin;
+  }, RUE.courtM);
+  return decors.flatMap((d): { decor: DecorPose; faute: 'loin' | 'travers'; resteM: number }[] => {
+    const prop = entreeDe('props', d.decor?.id, cat);
+    if (!alAir(d) || d.sur || d.sureleveM || !prop || !(prop.solid || metier.has(prop.id)) || estUnArbre(prop)) return [];
+    const ancre = enReleve(ancreDuDecor(d, rep.metresPerTile, cat));
+    if (batis(ancre, ancre, (c) => dansLeContour(ancre, c))) return [];
+    const pied = contourDuMeuble(d, rep, cat), o = milieuDe(pied), autour = boiteDe([o], RUE.courtM), facades: { a: Point; b: Point }[] = [];
+    murs({ x: autour.x0, y: autour.y0 }, { x: autour.x1, y: autour.y1 }, (m) => { facades.push(m); return false; });
+    if (!facades.length) return [];
+    const sens = Array.from({ length: RUE.directions }, (_, i) => {
+      const angle = Math.PI * i / RUE.directions, u = { x: Math.cos(angle), y: Math.sin(angle) }, v = { x: -u.x, y: -u.y }, le = pied.map((p) => (p.x - o.x) * u.x + (p.y - o.y) * u.y);
+      const [avant, apres] = [jusquAuMur(o, u, facades), jusquAuMur(o, v, facades)];
+      return { large: avant + apres, court: Math.min(avant, apres) >= RUE.courtM, avant: avant - Math.max(...le), apres: apres + Math.min(...le) };
+    });
+    const moindre = sens.reduce((i, s, j) => (s.large < sens[i].large ? j : i), 0), travers = sens[moindre];
+    const resteM = Math.max(travers.avant, travers.apres);
+    if (travers.large > RUE.largeM || travers.large < RUE.passageM) return [];
+    if (prop.solid && resteM < RUE.passageM) return [{ decor: d, faute: 'travers', resteM }];
+    const contreUnMur = facades.some(({ a, b }) => pied.some((p) => carreDeLaDistanceAuSegment(p, a, b) < DEVANT_UN_MUR_M ** 2));
+    return !contreUnMur && metier.has(d.decor!.id) && sens[(moindre + RUE.directions / 2) % RUE.directions].court ? [{ decor: d, faute: 'loin', resteM }] : [];
+  });
 }
 
 /** `secteur`, ses maisons `aHabiller` habillées selon le métier de leur nom ; `refait`, selon celui qu'elles ont, et leur devant seul. */

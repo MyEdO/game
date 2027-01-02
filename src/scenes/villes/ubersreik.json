@@ -26389,8 +26389,8 @@
     {
      "id": "debarcadere-maison-caisse-1",
      "pos": {
-      "x": -24.564,
-      "y": -93.003
+      "x": -24.558,
+      "y": -93.027
      },
      "facing": "N",
      "kind": "prop",
@@ -26413,8 +26413,8 @@
     {
      "id": "debarcadere-comptoir-caisse-1",
      "pos": {
-      "x": -22.136,
-      "y": -92.534
+      "x": -22.158,
+      "y": -92.547
      },
      "facing": "N",
      "kind": "prop",
@@ -30390,8 +30390,8 @@
     {
      "id": "cour-des-bateliers-retour-banc-de-rondin-1",
      "pos": {
-      "x": -20.972,
-      "y": -83.831
+      "x": -21.02,
+      "y": -83.818
      },
      "facing": "N",
      "kind": "prop",
@@ -56432,18 +56432,6 @@
      }
     },
     {
-     "id": "pont-dehors-abreuvoir",
-     "pos": {
-      "x": -49.77,
-      "y": -181.92
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "abreuvoir"
-     }
-    },
-    {
      "id": "pont-dehors-tonneaux",
      "pos": {
       "x": -45.67,
@@ -56458,8 +56446,8 @@
     {
      "id": "pont-dehors-caisse",
      "pos": {
-      "x": -46.32,
-      "y": -181.93
+      "x": -46.302,
+      "y": -181.912
      },
      "facing": "N",
      "kind": "prop",
@@ -70144,7 +70132,7 @@
      "id": "petites-cours-du-marche-aile-banc-a-dossier-1",
      "pos": {
       "x": -31.891,
-      "y": -40.039
+      "y": -40.164
      },
      "facing": "N",
      "kind": "prop",
@@ -70169,8 +70157,8 @@
     {
      "id": "petites-cours-du-marche-galerie-tonneau-1",
      "pos": {
-      "x": -23.062,
-      "y": -35.29
+      "x": -23.257,
+      "y": -35.402
      },
      "facing": "N",
      "kind": "prop",
@@ -70195,8 +70183,8 @@
     {
      "id": "petites-cours-du-marche-cour-banc-a-dossier-1",
      "pos": {
-      "x": -23.187,
-      "y": -30.151
+      "x": -23.308,
+      "y": -30.183
      },
      "facing": "N",
      "kind": "prop",
@@ -95172,8 +95160,8 @@
     {
      "id": "hangars-du-fleuve-sacs-caisse-1",
      "pos": {
-      "x": 34.467,
-      "y": -87.45
+      "x": 34.542,
+      "y": -87.58
      },
      "facing": "N",
      "kind": "prop",
@@ -103160,8 +103148,8 @@
     {
      "id": "marche-couvert-pesons-tonneau-1",
      "pos": {
-      "x": 17.604,
-      "y": 51.531
+      "x": 17.676,
+      "y": 51.512
      },
      "kind": "prop",
      "decor": {
@@ -103172,8 +103160,8 @@
     {
      "id": "marche-couvert-depot-caisse-1",
      "pos": {
-      "x": 18.474,
-      "y": 51.413
+      "x": 18.437,
+      "y": 51.348
      },
      "kind": "prop",
      "decor": {
@@ -111963,7 +111951,7 @@
      },
      "facing": "O",
      "pos": {
-      "x": -275.09,
+      "x": -274.99,
       "y": -65.88
      }
     },
@@ -118244,8 +118232,8 @@
     {
      "id": "cour-des-doreurs-atelier-buis-en-pot-3",
      "pos": {
-      "x": 61.684,
-      "y": 52.266
+      "x": 61.641,
+      "y": 52.291
      },
      "kind": "prop",
      "decor": {
@@ -142359,15 +142347,15 @@
     {
      "id": "lieu-54-table-de-cuisine-1",
      "pos": {
-      "x": 124.947,
-      "y": 9.496
+      "x": 124.978,
+      "y": 9.424
      },
-     "facing": "N",
+     "facing": "S",
      "kind": "prop",
      "decor": {
       "id": "table-de-cuisine"
      },
-     "biaisDeg": 39
+     "biaisDeg": 38.7
     },
     {
      "id": "lieu-54-sacs-de-farine-1",
@@ -145749,7 +145737,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "villas",
-      "metier": "logis",
+      "metier": "remise",
       "floors": 1,
       "story": 3.3,
       "h": 3.62,
@@ -145896,7 +145884,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "villas",
-      "metier": "logis",
+      "metier": "remise",
       "floors": 1,
       "story": 3.3,
       "h": 3.62,
@@ -146552,7 +146540,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "villas",
-      "metier": "logis",
+      "metier": "remise",
       "floors": 1,
       "story": 3.2,
       "h": 3.52,
@@ -147593,7 +147581,7 @@
      "id": "cour-pantera-domestiques-banc-de-pierre-1",
      "pos": {
       "x": 60.78,
-      "y": 6.999
+      "y": 7.024
      },
      "kind": "prop",
      "decor": {
@@ -147701,6 +147689,19 @@
       "id": "brouette-a-fumier"
      },
      "facing": "S"
+    },
+    {
+     "id": "cour-pantera-armes-enclume-2",
+     "pos": {
+      "x": 65.26,
+      "y": 2.277
+     },
+     "kind": "prop",
+     "decor": {
+      "id": "enclume"
+     },
+     "facing": "S",
+     "biaisDeg": 5.7
     }
    ]
   },
@@ -150500,6 +150501,18 @@
      "facing": "S",
      "z": 2,
      "biaisDeg": 40
+    },
+    {
+     "id": "hotel-des-deux-cours-hotel-comptoir-droit-1",
+     "pos": {
+      "x": 50.54,
+      "y": 3.187
+     },
+     "kind": "prop",
+     "decor": {
+      "id": "comptoir-droit"
+     },
+     "facing": "O"
     }
    ],
    "batiments": [
@@ -163224,15 +163237,15 @@
     {
      "id": "beaumarteau-comptoir",
      "pos": {
-      "x": 33.259,
-      "y": -27.022
+      "x": 33.289,
+      "y": -26.97
      },
-     "facing": "O",
+     "facing": "S",
      "kind": "prop",
      "decor": {
       "id": "comptoir-de-marchand"
      },
-     "biaisDeg": -9.71
+     "biaisDeg": -2.3
     },
     {
      "id": "beaumarteau-costume-1",
@@ -192906,15 +192919,15 @@
     {
      "id": "bruner-aile-aile-table-de-cuisine-1",
      "pos": {
-      "x": 129.779,
-      "y": -21.426
+      "x": 129.841,
+      "y": -21.399
      },
      "kind": "prop",
      "decor": {
       "id": "table-de-cuisine"
      },
-     "facing": "E",
-     "biaisDeg": 4
+     "facing": "O",
+     "biaisDeg": 3.6
     },
     {
      "id": "bruner-aile-aile-chandelle-au-clou-3",
@@ -212345,8 +212358,8 @@
     {
      "id": "cour-des-comediens-salle-banc-a-dossier-1",
      "pos": {
-      "x": -113.495,
-      "y": -54.077
+      "x": -113.445,
+      "y": -54.164
      },
      "facing": "E",
      "kind": "prop",
@@ -212371,8 +212384,8 @@
     {
      "id": "cour-des-comediens-dessin-banc-a-dossier-1",
      "pos": {
-      "x": -111.386,
-      "y": -56.057
+      "x": -111.492,
+      "y": -55.951
      },
      "facing": "O",
      "kind": "prop",
@@ -215613,8 +215626,8 @@
     {
      "id": "marteau-dehors-cour-caisse",
      "pos": {
-      "x": -128.45,
-      "y": -81.157
+      "x": -128.521,
+      "y": -81.086
      },
      "facing": "S",
      "kind": "prop",
@@ -215626,7 +215639,7 @@
     {
      "id": "marteau-dehors-cour-tonneau",
      "pos": {
-      "x": -129.435,
+      "x": -129.41,
       "y": -80.979
      },
      "facing": "S",
@@ -227884,15 +227897,15 @@
     {
      "id": "lieu-17-fut-5",
      "pos": {
-      "x": -210.752,
-      "y": -30.72
+      "x": -211.153,
+      "y": -31.427
      },
      "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "fut-en-perce"
      },
-     "biaisDeg": -23.6
+     "biaisDeg": -18.3
     },
     {
      "id": "lieu-17-ancetre-2",
@@ -230166,8 +230179,8 @@
     {
      "id": "moulin-borgun-halage-balance-aux-echantillons-1",
      "pos": {
-      "x": -199.122,
-      "y": -23.885
+      "x": -198.905,
+      "y": -23.827
      },
      "facing": "E",
      "kind": "prop",
@@ -230473,8 +230486,8 @@
     {
      "id": "moulin-borgun-moulin-charrette-chargee-1",
      "pos": {
-      "x": -207.3,
-      "y": -18.9
+      "x": -207.565,
+      "y": -18.635
      },
      "facing": "E",
      "kind": "prop",
@@ -241153,16 +241166,16 @@
     {
      "id": "lieu-19-banc-de-pierre-5",
      "pos": {
-      "x": -177.4,
-      "y": 33.693
+      "x": -176.778,
+      "y": 33.012
      },
      "z": 1,
-     "facing": "N",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "banc-de-pierre"
      },
-     "biaisDeg": -4
+     "biaisDeg": -4.8
     },
     {
      "id": "lieu-19-chaise-de-pierre-2",
@@ -251981,15 +251994,15 @@
     {
      "id": "maison-des-cordees-cordees-diable-de-debardeur-1",
      "pos": {
-      "x": -148.413,
-      "y": 16.21
+      "x": -148.514,
+      "y": 16.247
      },
      "facing": "S",
      "kind": "prop",
      "decor": {
       "id": "diable-de-debardeur"
      },
-     "biaisDeg": -25
+     "biaisDeg": -1.8
     },
     {
      "id": "maison-des-cordees-cordees-brasero-1",
@@ -255906,15 +255919,14 @@
     {
      "id": "passages-des-fours-cour-enclume-1",
      "pos": {
-      "x": -151.845,
-      "y": 23.621
+      "x": -151.877,
+      "y": 23.642
      },
-     "facing": "N",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "enclume"
-     },
-     "biaisDeg": -40
+     }
     },
     {
      "id": "passages-des-fours-cour-tonneau-1",
@@ -264830,18 +264842,6 @@
      "biaisDeg": 7
     },
     {
-     "id": "armurerie-des-quais-forge-caisse-1",
-     "pos": {
-      "x": -134.32,
-      "y": 4.985
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     }
-    },
-    {
      "id": "armurerie-des-quais-forge-enclume-2",
      "pos": {
       "x": -133.395,
@@ -267464,18 +267464,6 @@
      }
     },
     {
-     "id": "atelier-des-broches-artisan-caisse-1",
-     "pos": {
-      "x": -134.18,
-      "y": 24.155
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     }
-    },
-    {
      "id": "atelier-des-broches-artisan-coffre-nain-1",
      "pos": {
       "x": -134.706,
@@ -269855,15 +269843,14 @@
     {
      "id": "cour-des-broches-estbas-enclume-2",
      "pos": {
-      "x": -130.799,
-      "y": 32.213
+      "x": -130.803,
+      "y": 32.279
      },
-     "facing": "N",
+     "facing": "S",
      "kind": "prop",
      "decor": {
       "id": "enclume"
-     },
-     "biaisDeg": -25
+     }
     },
     {
      "id": "cour-des-broches-estbas-tabouret-nain-1",
@@ -272683,8 +272670,8 @@
     {
      "id": "cour-de-la-chope-galerie-tonneau-1",
      "pos": {
-      "x": -215.32,
-      "y": 23.39
+      "x": -215.417,
+      "y": 23.364
      },
      "facing": "N",
      "kind": "prop",
@@ -272707,14 +272694,15 @@
     {
      "id": "cour-de-la-chope-buches-enclume-1",
      "pos": {
-      "x": -212.144,
-      "y": 20.236
+      "x": -212.167,
+      "y": 20.28
      },
-     "facing": "N",
+     "facing": "S",
      "kind": "prop",
      "decor": {
       "id": "enclume"
-     }
+     },
+     "biaisDeg": -45
     },
     {
      "id": "cour-de-la-chope-buches-outils-muraux-1",
@@ -274959,8 +274947,8 @@
     {
      "id": "ruelle-des-tailleurs-passage-diable-de-debardeur-1",
      "pos": {
-      "x": -233.1,
-      "y": 21.285
+      "x": -232.987,
+      "y": 21.48
      },
      "facing": "S",
      "kind": "prop",
@@ -277594,8 +277582,8 @@
     {
      "id": "cour-de-la-pointe-est-tonneau-1",
      "pos": {
-      "x": -228.45,
-      "y": 28.01
+      "x": -228.645,
+      "y": 28.123
      },
      "facing": "O",
      "kind": "prop",
@@ -283975,15 +283963,14 @@
     {
      "id": "auberge-du-rempart-escalier-tabouret-nain-1",
      "pos": {
-      "x": -216.108,
-      "y": 36.099
+      "x": -215.966,
+      "y": 36.049
      },
-     "facing": "S",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "tabouret-nain"
-     },
-     "biaisDeg": 35
+     }
     },
     {
      "id": "auberge-du-rempart-escalier-enclume-2",
@@ -285266,8 +285253,8 @@
     {
      "id": "auberge-du-rempart-ouest-caisse-a-claire-voie-1",
      "pos": {
-      "x": -219.885,
-      "y": 33.947
+      "x": -219.81,
+      "y": 33.817
      },
      "facing": "N",
      "kind": "prop",
@@ -291222,16 +291209,16 @@
     {
      "id": "halle-des-metaux-halle-tabouret-nain-2",
      "pos": {
-      "x": -200.788,
-      "y": 28.348
+      "x": -200.801,
+      "y": 28.453
      },
      "z": 1,
-     "facing": "S",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "tabouret-nain"
      },
-     "biaisDeg": 10
+     "biaisDeg": -3.6
     },
     {
      "id": "halle-des-metaux-halle-coffre-nain-3",
@@ -292613,15 +292600,15 @@
     {
      "id": "entrees-des-fondeurs-pesee-enclume-1",
      "pos": {
-      "x": -196.567,
-      "y": 31.166
+      "x": -196.536,
+      "y": 31.136
      },
-     "facing": "S",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "enclume"
      },
-     "biaisDeg": 20
+     "biaisDeg": -45
     },
     {
      "id": "entrees-des-fondeurs-pesee-tabouret-nain-2",
@@ -293284,15 +293271,15 @@
     {
      "id": "argenterie-ouest-argenterie-diable-de-debardeur-1",
      "pos": {
-      "x": -176.565,
-      "y": 23.195
+      "x": -176.596,
+      "y": 23.302
      },
-     "facing": "E",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "diable-de-debardeur"
      },
-     "biaisDeg": -2
+     "biaisDeg": 42.6
     },
     {
      "id": "argenterie-ouest-argenterie-coffre-nain-1",
@@ -295494,15 +295481,15 @@
     {
      "id": "argenterie-cour-loge-tabouret-nain-1",
      "pos": {
-      "x": -172.521,
-      "y": 25.039
+      "x": -172.378,
+      "y": 25.197
      },
-     "facing": "N",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "tabouret-nain"
      },
-     "biaisDeg": -10
+     "biaisDeg": -2.4
     },
     {
      "id": "argenterie-cour-loge-outils-muraux-1",
@@ -296009,8 +295996,8 @@
     {
      "id": "doreurs-du-parvis-logis-tonneau-1",
      "pos": {
-      "x": -189.175,
-      "y": 23.795
+      "x": -189.37,
+      "y": 23.683
      },
      "facing": "O",
      "kind": "prop",
@@ -296576,18 +296563,6 @@
       "id": "coffre-nain"
      },
      "biaisDeg": -45
-    },
-    {
-     "id": "brunissage-atelier-tonneau-1",
-     "pos": {
-      "x": -184.365,
-      "y": 22.985
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "tonneau"
-     }
     }
    ]
   },
@@ -297415,30 +297390,6 @@
     }
    ],
    "decors": [
-    {
-     "id": "doreurs-du-parvis-cour-comptoir-diable-de-debardeur-1",
-     "pos": {
-      "x": -190.43,
-      "y": 23.625
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "diable-de-debardeur"
-     }
-    },
-    {
-     "id": "doreurs-du-parvis-cour-comptoir-caisse-a-claire-voie-1",
-     "pos": {
-      "x": -190.395,
-      "y": 22.105
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse-a-claire-voie"
-     }
-    },
     {
      "id": "doreurs-du-parvis-cour-comptoir-enclume-1",
      "pos": {
@@ -301309,18 +301260,6 @@
      "facing": "S"
     },
     {
-     "id": "meuliers-centre-halle-enclume-2",
-     "pos": {
-      "x": -238.002,
-      "y": 15.331
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "enclume"
-     },
-     "facing": "E"
-    },
-    {
      "id": "meuliers-centre-halle-etabli-nain-3",
      "pos": {
       "x": -234.801,
@@ -301384,54 +301323,6 @@
      "biaisDeg": 35
     },
     {
-     "id": "meuliers-centre-halle-caisse-1",
-     "pos": {
-      "x": -237.824,
-      "y": 14.601
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "facing": "N"
-    },
-    {
-     "id": "meuliers-centre-halle-coffre-nain-2",
-     "pos": {
-      "x": -233.987,
-      "y": 13.492
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "coffre-nain"
-     },
-     "facing": "O"
-    },
-    {
-     "id": "meuliers-centre-halle-etabli-nain-5",
-     "pos": {
-      "x": -237.875,
-      "y": 13.872
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "etabli-nain"
-     },
-     "facing": "E"
-    },
-    {
-     "id": "meuliers-centre-halle-etabli-nain-6",
-     "pos": {
-      "x": -235.783,
-      "y": 11.176
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "etabli-nain"
-     },
-     "facing": "S"
-    },
-    {
      "id": "meuliers-centre-halle-enclume-4",
      "pos": {
       "x": -236.179,
@@ -301443,18 +301334,6 @@
      },
      "facing": "S",
      "biaisDeg": -20
-    },
-    {
-     "id": "meuliers-centre-halle-etabli-nain-7",
-     "pos": {
-      "x": -237.333,
-      "y": 11.176
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "etabli-nain"
-     },
-     "facing": "S"
     },
     {
      "id": "meuliers-centre-halle-tabouret-nain-4",
@@ -301469,23 +301348,10 @@
      "facing": "S"
     },
     {
-     "id": "meuliers-centre-halle-meule-de-remouleur-2",
-     "pos": {
-      "x": -237.853,
-      "y": 12.482
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "meule-de-remouleur"
-     },
-     "facing": "S",
-     "biaisDeg": 5
-    },
-    {
      "id": "meuliers-centre-halle-tonneau-2",
      "pos": {
-      "x": -234.551,
-      "y": 11.158
+      "x": -234.161,
+      "y": 11.383
      },
      "kind": "prop",
      "decor": {
@@ -305202,15 +305068,15 @@
     {
      "id": "meuliers-est-magasin-tonneau-1",
      "pos": {
-      "x": -229.8,
-      "y": 3.28
+      "x": -229.749,
+      "y": 3.06
      },
-     "facing": "E",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
      },
-     "biaisDeg": 1.36
+     "biaisDeg": 29.3
     },
     {
      "id": "meuliers-est-magasin-enclume-3",
@@ -306252,8 +306118,8 @@
     {
      "id": "meuliers-est-grain-tonneau-1",
      "pos": {
-      "x": -231.965,
-      "y": 16.482
+      "x": -231.82,
+      "y": 16.521
      },
      "facing": "S",
      "kind": "prop",
@@ -334007,8 +333873,8 @@
     {
      "id": "cour-des-clous-hall-enclume-1",
      "pos": {
-      "x": -250.88,
-      "y": -13.435
+      "x": -250.721,
+      "y": -13.594
      },
      "facing": "S",
      "kind": "prop",
@@ -339933,15 +339799,15 @@
     {
      "id": "ruelle-des-fermoirs-ouest-tabouret-nain-1",
      "pos": {
-      "x": -262.022,
-      "y": -24.232
+      "x": -262.056,
+      "y": -24.406
      },
-     "facing": "S",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "tabouret-nain"
      },
-     "biaisDeg": 25
+     "biaisDeg": -21
     },
     {
      "id": "ruelle-des-fermoirs-ouest-meule-de-remouleur-1",
@@ -340299,14 +340165,14 @@
      "id": "ruelle-des-fermoirs-galerie-enclume-2",
      "pos": {
       "x": -255.4,
-      "y": -27.88
+      "y": -27.932
      },
-     "facing": "N",
+     "facing": "S",
      "kind": "prop",
      "decor": {
       "id": "enclume"
      },
-     "biaisDeg": -15
+     "biaisDeg": -22.6
     },
     {
      "id": "ruelle-des-fermoirs-maitre-jardiniere-de-simples-1",
@@ -345959,15 +345825,15 @@
     {
      "id": "deux-fourneaux-cour-tonneau-1",
      "pos": {
-      "x": -223.094,
-      "y": -26.06
+      "x": -222.649,
+      "y": -26.289
      },
      "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
      },
-     "biaisDeg": -20.56
+     "biaisDeg": -19.6
     },
     {
      "id": "deux-fourneaux-cour-tas-de-charbon-1",
@@ -350191,15 +350057,15 @@
     {
      "id": "halle-des-soufflets-flanc-tabouret-nain-1",
      "pos": {
-      "x": -190.474,
-      "y": -19.615
+      "x": -190.88,
+      "y": -19.616
      },
      "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "tabouret-nain"
      },
-     "biaisDeg": -20
+     "biaisDeg": -20.2
     },
     {
      "id": "halle-des-soufflets-flanc-meule-de-remouleur-1",
@@ -358365,15 +358231,14 @@
     {
      "id": "travail-du-fer-seuil-enclume-2",
      "pos": {
-      "x": -183.336,
-      "y": -2.981
+      "x": -183.346,
+      "y": -3.044
      },
-     "facing": "S",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "enclume"
-     },
-     "biaisDeg": -10
+     }
     },
     {
      "id": "travail-du-fer-seuil-outils-muraux-1",
@@ -366526,7 +366391,7 @@
      "id": "fours-des-poeliers-faience-caisse-1",
      "pos": {
       "x": -157.705,
-      "y": -22.471
+      "y": -22.596
      },
      "facing": "N",
      "kind": "prop",
@@ -369693,18 +369558,6 @@
    ],
    "decors": [
     {
-     "id": "pavillon-des-mesures-ouest-etabli-nain-1",
-     "pos": {
-      "x": -160.496,
-      "y": -32.326
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "etabli-nain"
-     },
-     "facing": "E"
-    },
-    {
      "id": "pavillon-des-mesures-ouest-enclume-1",
      "pos": {
       "x": -159.228,
@@ -369716,18 +369569,6 @@
      },
      "facing": "N",
      "biaisDeg": 5
-    },
-    {
-     "id": "pavillon-des-mesures-ouest-etabli-nain-2",
-     "pos": {
-      "x": -160.183,
-      "y": -31.215
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "etabli-nain"
-     },
-     "facing": "N"
     },
     {
      "id": "pavillon-des-mesures-ouest-tabouret-nain-1",
@@ -369755,18 +369596,6 @@
      "biaisDeg": 5
     },
     {
-     "id": "pavillon-des-mesures-ouest-tonneau-1",
-     "pos": {
-      "x": -157.67,
-      "y": -32.151
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "tonneau"
-     },
-     "facing": "O"
-    },
-    {
      "id": "pavillon-des-mesures-ouest-tas-de-charbon-1",
      "pos": {
       "x": -159.746,
@@ -369782,7 +369611,7 @@
      "id": "pavillon-des-mesures-ouest-etabli-nain-3",
      "pos": {
       "x": -157.688,
-      "y": -32.886
+      "y": -33.486
      },
      "kind": "prop",
      "decor": {
@@ -370236,18 +370065,6 @@
    ],
    "decors": [
     {
-     "id": "pavillon-des-poids-est-etabli-nain-1",
-     "pos": {
-      "x": -154.504,
-      "y": -30.658
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "etabli-nain"
-     }
-    },
-    {
      "id": "pavillon-des-poids-est-enclume-1",
      "pos": {
       "x": -153.487,
@@ -370273,23 +370090,10 @@
      }
     },
     {
-     "id": "pavillon-des-poids-est-tabouret-nain-1",
-     "pos": {
-      "x": -153.01,
-      "y": -31.955
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "tabouret-nain"
-     },
-     "biaisDeg": 25
-    },
-    {
      "id": "pavillon-des-poids-est-meule-de-remouleur-1",
      "pos": {
-      "x": -155.328,
-      "y": -32.863
+      "x": -155.59,
+      "y": -33.318
      },
      "facing": "N",
      "kind": "prop",
@@ -370299,39 +370103,15 @@
      "biaisDeg": -10
     },
     {
-     "id": "pavillon-des-poids-est-caisse-1",
-     "pos": {
-      "x": -155.574,
-      "y": -30.844
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     }
-    },
-    {
      "id": "pavillon-des-poids-est-coffre-nain-1",
      "pos": {
       "x": -152.963,
-      "y": -32.693
+      "y": -33.068
      },
      "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "coffre-nain"
-     }
-    },
-    {
-     "id": "pavillon-des-poids-est-etabli-nain-2",
-     "pos": {
-      "x": -155.603,
-      "y": -32.018
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "etabli-nain"
      }
     },
     {
@@ -370583,42 +370363,6 @@
    ],
    "decors": [
     {
-     "id": "pavillon-des-balances-sud-etabli-nain-1",
-     "pos": {
-      "x": -154.834,
-      "y": -27.435
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "etabli-nain"
-     },
-     "facing": "S"
-    },
-    {
-     "id": "pavillon-des-balances-sud-enclume-1",
-     "pos": {
-      "x": -153.913,
-      "y": -27.407
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "enclume"
-     },
-     "facing": "E"
-    },
-    {
-     "id": "pavillon-des-balances-sud-etabli-nain-2",
-     "pos": {
-      "x": -156.451,
-      "y": -26.348
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "etabli-nain"
-     },
-     "facing": "E"
-    },
-    {
      "id": "pavillon-des-balances-sud-tabouret-nain-1",
      "pos": {
       "x": -154.417,
@@ -370643,18 +370387,6 @@
      },
      "facing": "N",
      "biaisDeg": -45
-    },
-    {
-     "id": "pavillon-des-balances-sud-tonneau-1",
-     "pos": {
-      "x": -153.432,
-      "y": -26.953
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "tonneau"
-     },
-     "facing": "O"
     },
     {
      "id": "pavillon-des-balances-sud-tas-de-charbon-1",
@@ -384634,15 +384366,15 @@
     {
      "id": "cour-des-cloches-crampons-enclume-1",
      "pos": {
-      "x": -153.173,
-      "y": -45.372
+      "x": -153.178,
+      "y": -45.687
      },
      "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "enclume"
      },
-     "biaisDeg": -5
+     "biaisDeg": 43
     },
     {
      "id": "cour-des-cloches-crampons-outils-muraux-1",
@@ -390359,15 +390091,14 @@
     {
      "id": "atelier-des-verriers-boutique-enclume-1",
      "pos": {
-      "x": -195.514,
-      "y": 2.665
+      "x": -195.522,
+      "y": 2.611
      },
-     "facing": "E",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "enclume"
-     },
-     "biaisDeg": 10
+     }
     },
     {
      "id": "atelier-des-verriers-boutique-outils-muraux-1",
@@ -396053,7 +395784,7 @@
      "id": "logis-des-verriers-traverse-banc-de-pierre-1",
      "pos": {
       "x": -197.225,
-      "y": 12.93
+      "y": 12.705
      },
      "facing": "N",
      "kind": "prop",
@@ -402053,8 +401784,8 @@
     {
      "id": "cour-des-tisserands-cour-panier-de-rouleaux-1",
      "pos": {
-      "x": -189.785,
-      "y": 10.875
+      "x": -189.361,
+      "y": 10.451
      },
      "facing": "E",
      "kind": "prop",
@@ -402775,15 +402506,15 @@
     {
      "id": "cour-des-tisserands-rouleaux-enclume-2",
      "pos": {
-      "x": -184.329,
-      "y": 10.064
+      "x": -184.242,
+      "y": 9.991
      },
-     "facing": "S",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "enclume"
      },
-     "biaisDeg": -5
+     "biaisDeg": 39.2
     },
     {
      "id": "cour-des-tisserands-sechage-tonneau-1",
@@ -403549,18 +403280,6 @@
      "biaisDeg": 15
     },
     {
-     "id": "halle-aux-toiles-vente-tonneau-2",
-     "pos": {
-      "x": -188.146,
-      "y": 16.795
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tonneau"
-     }
-    },
-    {
      "id": "halle-aux-toiles-vente-tas-de-charbon-1",
      "pos": {
       "x": -187.934,
@@ -403699,7 +403418,7 @@
     {
      "id": "halle-aux-toiles-vente-enclume-6",
      "pos": {
-      "x": -188.127,
+      "x": -188.102,
       "y": 11.823
      },
      "facing": "E",
@@ -408332,15 +408051,14 @@
     {
      "id": "cour-haute-des-feux-etaux-enclume-1",
      "pos": {
-      "x": -192.002,
-      "y": 34.605
+      "x": -191.889,
+      "y": 34.594
      },
-     "facing": "E",
+     "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "enclume"
-     },
-     "biaisDeg": 15
+     }
     },
     {
      "id": "cour-haute-des-feux-etaux-etabli-nain-2",
@@ -408394,15 +408112,14 @@
     {
      "id": "cour-haute-des-feux-petits-enclume-1",
      "pos": {
-      "x": -192.261,
-      "y": 36.503
+      "x": -192.313,
+      "y": 36.525
      },
-     "facing": "S",
+     "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "enclume"
-     },
-     "biaisDeg": 30
+     }
     },
     {
      "id": "cour-haute-des-feux-petits-outils-muraux-1",
@@ -408558,7 +408275,7 @@
      "id": "cour-haute-des-feux-appentis-banc-de-pierre-1",
      "pos": {
       "x": -187.4,
-      "y": 36.025
+      "y": 35.8
      },
      "facing": "N",
      "kind": "prop",
@@ -408769,8 +408486,8 @@
     {
      "id": "cour-haute-des-feux-outils-enclume-1",
      "pos": {
-      "x": -184.43,
-      "y": 34.745
+      "x": -184.473,
+      "y": 34.77
      },
      "facing": "O",
      "kind": "prop",
@@ -412532,8 +412249,8 @@
     {
      "id": "remises-des-feux-houille-tonneau-1",
      "pos": {
-      "x": -183.255,
-      "y": 47.845
+      "x": -183.267,
+      "y": 47.867
      },
      "facing": "O",
      "kind": "prop",
@@ -412643,15 +412360,14 @@
     {
      "id": "remises-des-feux-balances-enclume-1",
      "pos": {
-      "x": -183.166,
-      "y": 52.823
+      "x": -183.22,
+      "y": 52.718
      },
      "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "enclume"
-     },
-     "biaisDeg": -30
+     }
     },
     {
      "id": "remises-des-feux-balances-etabli-nain-2",
@@ -412680,15 +412396,14 @@
     {
      "id": "remises-des-feux-cuivre-enclume-1",
      "pos": {
-      "x": -181.791,
-      "y": 53.493
+      "x": -181.746,
+      "y": 53.556
      },
-     "facing": "S",
+     "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "enclume"
-     },
-     "biaisDeg": 10
+     }
     },
     {
      "id": "remises-des-feux-cuivre-tabouret-nain-1",
@@ -414413,15 +414128,14 @@
     {
      "id": "cour-de-la-trempe-polir-enclume-2",
      "pos": {
-      "x": -177.001,
-      "y": 48.523
+      "x": -176.989,
+      "y": 48.515
      },
-     "facing": "N",
+     "facing": "S",
      "kind": "prop",
      "decor": {
       "id": "enclume"
-     },
-     "biaisDeg": -30
+     }
     },
     {
      "id": "cour-de-la-trempe-polir-tabouret-nain-2",
@@ -416331,15 +416045,15 @@
     {
      "id": "forge-de-la-trempe-soudures-enclume-1",
      "pos": {
-      "x": -177.156,
-      "y": 56.894
+      "x": -176.633,
+      "y": 56.581
      },
      "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "enclume"
      },
-     "biaisDeg": 5
+     "biaisDeg": -25.7
     },
     {
      "id": "forge-de-la-trempe-soudures-etabli-nain-2",
@@ -416419,15 +416133,15 @@
     {
      "id": "forge-de-la-trempe-charbon-meule-de-remouleur-1",
      "pos": {
-      "x": -174.841,
-      "y": 57.122
+      "x": -174.927,
+      "y": 57.025
      },
-     "facing": "N",
+     "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "meule-de-remouleur"
      },
-     "biaisDeg": -5
+     "biaisDeg": -44.4
     },
     {
      "id": "forge-de-la-trempe-porte-table-naine-1",
@@ -416596,8 +416310,8 @@
     {
      "id": "forge-de-la-trempe-vente-enclume-1",
      "pos": {
-      "x": -168.565,
-      "y": 56.005
+      "x": -168.6,
+      "y": 55.97
      },
      "facing": "N",
      "kind": "prop",
@@ -416620,15 +416334,14 @@
     {
      "id": "forge-de-la-trempe-vente-tabouret-nain-1",
      "pos": {
-      "x": -168.476,
-      "y": 56.683
+      "x": -168.684,
+      "y": 56.597
      },
      "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "tabouret-nain"
-     },
-     "biaisDeg": -45
+     }
     },
     {
      "id": "forge-de-la-trempe-vente-tonneau-1",
@@ -430448,15 +430161,15 @@
     {
      "id": "cour-des-etablis-affutage-enclume-1",
      "pos": {
-      "x": -179.034,
-      "y": 17.73
+      "x": -178.988,
+      "y": 17.718
      },
      "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "enclume"
      },
-     "biaisDeg": 10
+     "biaisDeg": -38.6
     },
     {
      "id": "cour-des-etablis-affutage-tabouret-nain-1",
@@ -430939,8 +430652,8 @@
     {
      "id": "cour-des-etablis-entreposage-tonneau-1",
      "pos": {
-      "x": -167.545,
-      "y": 13.72
+      "x": -167.642,
+      "y": 13.694
      },
      "facing": "N",
      "kind": "prop",
@@ -431224,8 +430937,8 @@
     {
      "id": "cour-des-etablis-monture-caisse-a-claire-voie-1",
      "pos": {
-      "x": -177.669,
-      "y": 15.717
+      "x": -177.864,
+      "y": 15.83
      },
      "facing": "S",
      "kind": "prop",
@@ -431309,6 +431022,18 @@
       "id": "banc-de-pierre"
      },
      "biaisDeg": 10
+    },
+    {
+     "id": "cour-des-etablis-plateaux-outils-muraux-1",
+     "pos": {
+      "x": -177.975,
+      "y": 17.786
+     },
+     "kind": "prop",
+     "decor": {
+      "id": "outils-muraux"
+     },
+     "facing": "N"
     }
    ]
   },
@@ -438981,8 +438706,8 @@
     {
      "id": "cour-des-forgerons-metier-enclume-1",
      "pos": {
-      "x": -190.974,
-      "y": -33.36
+      "x": -191.032,
+      "y": -33.143
      },
      "facing": "O",
      "kind": "prop",
@@ -439388,8 +439113,8 @@
     {
      "id": "cour-des-forgerons-passage-tonneau-1",
      "pos": {
-      "x": -193.195,
-      "y": -31.525
+      "x": -193.156,
+      "y": -31.67
      },
      "facing": "N",
      "kind": "prop",
@@ -440975,15 +440700,15 @@
     {
      "id": "lieu-26-rouleau-de-cordage-1",
      "pos": {
-      "x": -227.825,
-      "y": -44.4
+      "x": -228.123,
+      "y": -44.59
      },
-     "facing": "N",
+     "facing": "S",
      "kind": "prop",
      "decor": {
       "id": "rouleau-de-cordage"
      },
-     "biaisDeg": 12
+     "biaisDeg": -18.4
     },
     {
      "id": "lieu-26-chandelle-au-clou-1",
@@ -444117,7 +443842,7 @@
      "id": "chantier-du-couchant-serre-caisse-1",
      "pos": {
       "x": -248.85,
-      "y": -48.625
+      "y": -48.55
      },
      "facing": "O",
      "kind": "prop",
@@ -445766,8 +445491,8 @@
     {
      "id": "cour-de-la-marine-magasin-bac-de-trempe-1",
      "pos": {
-      "x": -209.74,
-      "y": -67.128
+      "x": -209.61,
+      "y": -67.053
      },
      "kind": "prop",
      "decor": {
@@ -452361,8 +452086,8 @@
     {
      "id": "debardeur-dehors-fut",
      "pos": {
-      "x": -174.494,
-      "y": -145.371
+      "x": -174.419,
+      "y": -145.241
      },
      "facing": "S",
      "kind": "prop",
@@ -459085,13 +458810,11 @@
      "locaux": [
       {
        "id": "salle-commune",
-       "label": "Salle commune",
-       "occupant": "Berthod « Gros Bert » Hanson"
+       "label": "Salle commune"
       },
       {
        "id": "club-du-premier-etage",
-       "label": "Club du Premier Étage",
-       "occupant": "Dietmar Varttiger"
+       "label": "Club du Premier Étage"
       }
      ],
      "pieces": [
@@ -465919,7 +465642,7 @@
     {
      "id": "caserne-du-guet-greffe-banc-a-dossier-1",
      "pos": {
-      "x": -159.387,
+      "x": -159.312,
       "y": -252.939
      },
      "facing": "S",
@@ -474879,7 +474602,7 @@
      "id": "verrerie-du-rempart-four-caisse-1",
      "pos": {
       "x": -131.572,
-      "y": 46.546
+      "y": 46.696
      },
      "facing": "S",
      "kind": "prop",
@@ -476464,8 +476187,8 @@
     {
      "id": "verrerie-du-rempart-fours-caisse-1",
      "pos": {
-      "x": -125.935,
-      "y": 49.61
+      "x": -126.13,
+      "y": 49.723
      },
      "facing": "S",
      "kind": "prop",
@@ -481013,8 +480736,8 @@
     {
      "id": "taille-du-verre-taille-pierre-runique-1",
      "pos": {
-      "x": -125.664,
-      "y": 49.72
+      "x": -126.194,
+      "y": 50.25
      },
      "facing": "O",
      "kind": "prop",
@@ -486655,7 +486378,7 @@
     {
      "id": "enclos-du-loup-garde-banc-1",
      "pos": {
-      "x": -113.769,
+      "x": -113.994,
       "y": -217.207
      },
      "facing": "N",
@@ -495946,6 +495669,19 @@
      },
      "facing": "O",
      "biaisDeg": 30
+    },
+    {
+     "id": "fosse-bloc-ouest-nw-paillasse-2",
+     "pos": {
+      "x": -131.846,
+      "y": -162.13
+     },
+     "kind": "prop",
+     "decor": {
+      "id": "paillasse"
+     },
+     "facing": "N",
+     "z": 1
     }
    ],
    "batiments": [
@@ -502557,16 +502293,16 @@
     {
      "id": "forgerons-dortoir-lit-1",
      "pos": {
-      "x": 42.019,
-      "y": -217.913
+      "x": 41.548,
+      "y": -218.015
      },
      "z": 1,
-     "facing": "S",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "lit-de-planches"
      },
-     "biaisDeg": 16.38
+     "biaisDeg": 16.4
     },
     {
      "id": "forgerons-dortoir-lit-2",
@@ -516824,8 +516560,8 @@
     {
      "id": "marktplatz-nord-cours-hautes-banc-a-dossier-1",
      "pos": {
-      "x": -75.282,
-      "y": -24.442
+      "x": -75.354,
+      "y": -24.461
      },
      "facing": "N",
      "kind": "prop",
@@ -517006,8 +516742,8 @@
     {
      "id": "marktplatz-nord-moules-plante-pot-1",
      "pos": {
-      "x": -72.726,
-      "y": -16.144
+      "x": -72.687,
+      "y": -15.999
      },
      "kind": "prop",
      "decor": {
@@ -532968,7 +532704,7 @@
      "id": "pelletiers-rang-est-banc-a-dossier-1",
      "pos": {
       "x": -24.957,
-      "y": -50.729
+      "y": -51.104
      },
      "facing": "N",
      "kind": "prop",
@@ -533173,8 +532909,8 @@
     {
      "id": "pelletiers-milieu-plante-pot-1",
      "pos": {
-      "x": -25.364,
-      "y": -46.44
+      "x": -25.37,
+      "y": -46.416
      },
      "kind": "prop",
      "decor": {
@@ -537964,8 +537700,8 @@
     {
      "id": "chaudronniers-diamant-est-tonneau-1",
      "pos": {
-      "x": 37.658,
-      "y": -49.828
+      "x": 37.771,
+      "y": -50.023
      },
      "kind": "prop",
      "decor": {
@@ -546493,7 +546229,7 @@
     {
      "id": "boulangers-ilot-sud-tonneau-1",
      "pos": {
-      "x": 5.059,
+      "x": 5.284,
       "y": 3.659
      },
      "facing": "S",
@@ -565303,8 +565039,8 @@
     {
      "id": "lainiers-halle-est-banc-a-dossier-1",
      "pos": {
-      "x": 23.935,
-      "y": 35.517
+      "x": 23.947,
+      "y": 35.495
      },
      "kind": "prop",
      "decor": {
@@ -576285,8 +576021,8 @@
     {
      "id": "epingliers-biais-1-tonneau-1",
      "pos": {
-      "x": -87.503,
-      "y": -58.364
+      "x": -87.556,
+      "y": -58.311
      },
      "kind": "prop",
      "decor": {
@@ -590257,7 +589993,7 @@
     {
      "id": "vanniers-haut-tonneau-1",
      "pos": {
-      "x": -88.087,
+      "x": -88.012,
       "y": -29.765
      },
      "kind": "prop",
@@ -614494,8 +614230,8 @@
     {
      "id": "tablettiers-g-place-2-banc-a-dossier-1",
      "pos": {
-      "x": -97.687,
-      "y": -15.541
+      "x": -97.655,
+      "y": -15.662
      },
      "kind": "prop",
      "decor": {
@@ -629649,8 +629385,8 @@
     {
      "id": "boisseliers-k-tonneau-1",
      "pos": {
-      "x": -103.865,
-      "y": 17.555
+      "x": -103.923,
+      "y": 17.338
      },
      "kind": "prop",
      "decor": {
@@ -647680,7 +647416,7 @@
      "id": "bouquetiers-p-tour-caisse-1",
      "pos": {
       "x": -47.718,
-      "y": 51.948
+      "y": 52.173
      },
      "facing": "S",
      "kind": "prop",
@@ -658020,7 +657756,7 @@
      "id": "ferblantiers-s-5-caisse-1",
      "pos": {
       "x": -17.628,
-      "y": 35.439
+      "y": 35.489
      },
      "facing": "O",
      "kind": "prop",
@@ -682902,8 +682638,8 @@
     {
      "id": "rentiers-m-bas-banc-de-pierre-1",
      "pos": {
-      "x": 52.308,
-      "y": 32.01
+      "x": 52.255,
+      "y": 32.063
      },
      "kind": "prop",
      "decor": {
@@ -686482,8 +686218,8 @@
     {
      "id": "greffiers-a-2-buis-en-pot-3",
      "pos": {
-      "x": 49.899,
-      "y": 43.991
+      "x": 49.704,
+      "y": 43.879
      },
      "kind": "prop",
      "decor": {
@@ -690699,7 +690435,7 @@
      "id": "courtiers-o-3-buis-en-pot-1",
      "pos": {
       "x": 62.816,
-      "y": 19.313
+      "y": 19.013
      },
      "kind": "prop",
      "decor": {
@@ -690764,7 +690500,7 @@
      "id": "courtiers-e-1-buis-en-pot-1",
      "pos": {
       "x": 64.37,
-      "y": 17.723
+      "y": 18.023
      },
      "kind": "prop",
      "decor": {
@@ -690776,8 +690512,8 @@
     {
      "id": "courtiers-e-1-buis-en-pot-2",
      "pos": {
-      "x": 64.37,
-      "y": 19.313
+      "x": 64.08,
+      "y": 19.235
      },
      "kind": "prop",
      "decor": {
@@ -701369,7 +701105,7 @@
      "id": "jardiniers-c-banc-de-pierre-1",
      "pos": {
       "x": 66.449,
-      "y": -55.375
+      "y": -55.225
      },
      "kind": "prop",
      "decor": {
@@ -707007,8 +706743,8 @@
     {
      "id": "fontainiers-q-buis-en-pot-4",
      "pos": {
-      "x": 53.617,
-      "y": -17.743
+      "x": 53.738,
+      "y": -17.711
      },
      "kind": "prop",
      "decor": {
@@ -734266,8 +734002,8 @@
     {
      "id": "hisseurs-s-e-tonneau-1",
      "pos": {
-      "x": -99.374,
-      "y": -154.171
+      "x": -99.409,
+      "y": -154.206
      },
      "kind": "prop",
      "decor": {
@@ -734279,8 +734015,8 @@
     {
      "id": "hisseurs-s-m-tonneau-1",
      "pos": {
-      "x": -105.089,
-      "y": -146.932
+      "x": -105.05,
+      "y": -146.787
      },
      "kind": "prop",
      "decor": {
@@ -744985,8 +744721,8 @@
     {
      "id": "arrimeurs-w-t-rouleau-de-cordage-1",
      "pos": {
-      "x": -81.8,
-      "y": -154.132
+      "x": -81.605,
+      "y": -154.019
      },
      "facing": "S",
      "kind": "prop",
@@ -745024,7 +744760,7 @@
     {
      "id": "arrimeurs-y-aile-tonneau-1",
      "pos": {
-      "x": -93.103,
+      "x": -92.953,
       "y": -155.98
      },
      "kind": "prop",
@@ -745063,8 +744799,8 @@
     {
      "id": "arrimeurs-y-m-tonneau-2",
      "pos": {
-      "x": -90.096,
-      "y": -160.399
+      "x": -90.102,
+      "y": -160.423
      },
      "kind": "prop",
      "decor": {
@@ -773288,8 +773024,8 @@
     {
      "id": "megissiers-h-c-panier-de-rouleaux-1",
      "pos": {
-      "x": -6.375,
-      "y": -176.318
+      "x": -6.534,
+      "y": -176.477
      },
      "facing": "N",
      "kind": "prop",
@@ -783698,8 +783434,8 @@
     {
      "id": "sacquiers-q-m-tonneau-2",
      "pos": {
-      "x": 49.929,
-      "y": -78.861
+      "x": 49.954,
+      "y": -78.818
      },
      "facing": "E",
      "kind": "prop",
@@ -795408,7 +795144,7 @@
      "id": "dinandiers-n-e-tonneau-1",
      "pos": {
       "x": 43.305,
-      "y": -191.804
+      "y": -192.029
      },
      "kind": "prop",
      "decor": {
@@ -795442,6 +795178,19 @@
      },
      "facing": "E",
      "biaisDeg": -8.69
+    },
+    {
+     "id": "dinandiers-h-table-a-dessin-1",
+     "pos": {
+      "x": 11.087,
+      "y": -191.496
+     },
+     "kind": "prop",
+     "decor": {
+      "id": "table-a-dessin"
+     },
+     "facing": "E",
+     "biaisDeg": -3.1
     }
    ]
   },
@@ -841874,7 +841623,7 @@
      "id": "tamponniers-a-12-banc-de-rondin-1",
      "pos": {
       "x": -266.05,
-      "y": -150.548
+      "y": -150.573
      },
      "facing": "N",
      "kind": "prop",
@@ -842002,8 +841751,8 @@
     {
      "id": "tamponniers-a-porche-tonneau-1",
      "pos": {
-      "x": -273.255,
-      "y": -152.589
+      "x": -273.308,
+      "y": -152.642
      },
      "kind": "prop",
      "decor": {
@@ -860401,8 +860150,8 @@
     {
      "id": "spittlefeld-caisse-3",
      "pos": {
-      "x": -187.9,
-      "y": -141.3
+      "x": -187.741,
+      "y": -141.141
      },
      "facing": "O",
      "kind": "prop",
@@ -869494,8 +869243,8 @@
     {
      "id": "taverniers-n-haut-caisse-1",
      "pos": {
-      "x": -195.2,
-      "y": -135.579
+      "x": -195.239,
+      "y": -135.724
      },
      "kind": "prop",
      "decor": {
@@ -874961,8 +874710,8 @@
     {
      "id": "douaniers-m-haut-diable-de-debardeur-1",
      "pos": {
-      "x": -160.686,
-      "y": -137.013
+      "x": -160.744,
+      "y": -137.23
      },
      "facing": "E",
      "kind": "prop",
@@ -875026,8 +874775,8 @@
     {
      "id": "douaniers-m-tonneau-2",
      "pos": {
-      "x": -166.696,
-      "y": -133.051
+      "x": -166.608,
+      "y": -132.963
      },
      "kind": "prop",
      "decor": {
@@ -877308,7 +877057,7 @@
     {
      "id": "goudronniers-a-m2-caisse-1",
      "pos": {
-      "x": -140.431,
+      "x": -140.331,
       "y": -144.169
      },
      "kind": "prop",
@@ -895422,8 +895171,8 @@
     {
      "id": "charrons-k-n-tonneau-1",
      "pos": {
-      "x": 51.838,
-      "y": -166.961
+      "x": 52.055,
+      "y": -166.903
      },
      "facing": "S",
      "kind": "prop",
@@ -897656,7 +897405,7 @@
      "id": "menuisiers-a-s-caisse-1",
      "pos": {
       "x": -23.668,
-      "y": -164.509
+      "y": -164.359
      },
      "facing": "S",
      "kind": "prop",
@@ -915035,8 +914784,8 @@
     {
      "id": "tuiliers-a-n-panier-de-rouleaux-1",
      "pos": {
-      "x": 95.683,
-      "y": -180.625
+      "x": 95.677,
+      "y": -180.601
      },
      "facing": "O",
      "kind": "prop",
@@ -919206,7 +918955,7 @@
      "id": "savonniers-a-e-panier-de-rouleaux-1",
      "pos": {
       "x": 93.842,
-      "y": -156.478
+      "y": -156.528
      },
      "facing": "N",
      "kind": "prop",
@@ -934573,7 +934322,7 @@
     {
      "id": "graveurs-a-cs-tonneau-1",
      "pos": {
-      "x": 111.001,
+      "x": 110.776,
       "y": -164.944
      },
      "kind": "prop",
@@ -968607,15 +968356,15 @@
     {
      "id": "echoppe-reliure-cousoir-1",
      "pos": {
-      "x": 93.647,
-      "y": -183.197
+      "x": 93.597,
+      "y": -183.247
      },
-     "facing": "O",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "cousoir"
      },
-     "biaisDeg": 25.8
+     "biaisDeg": 35.7
     },
     {
      "id": "echoppe-reliure-chandelle-au-clou-1",
@@ -968895,15 +968644,15 @@
     {
      "id": "echoppe-pesee-comptoir-a-balance-1",
      "pos": {
-      "x": 93.28,
-      "y": -182.185
+      "x": 93.206,
+      "y": -181.913
      },
-     "facing": "S",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "comptoir-a-balance"
      },
-     "biaisDeg": 3.59
+     "biaisDeg": -43.4
     },
     {
      "id": "echoppe-pesee-panier-de-rouleaux-1",
@@ -968947,16 +968696,16 @@
     {
      "id": "echoppe-pesee-lit-de-planches-1",
      "pos": {
-      "x": 92.674,
-      "y": -182.128
+      "x": 92.556,
+      "y": -182.263
      },
      "z": 1,
-     "facing": "S",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "lit-de-planches"
      },
-     "biaisDeg": 3.59
+     "biaisDeg": -43.4
     },
     {
      "id": "echoppe-pesee-coffre-de-planches-1",
@@ -987077,7 +986826,7 @@
     {
      "id": "galonniers-e-to-banc-a-dossier-1",
      "pos": {
-      "x": 118.808,
+      "x": 118.583,
       "y": -199.844
      },
      "facing": "N",
@@ -1038874,7 +1038623,7 @@
     {
      "id": "emailleurs-c-s2-banc-2",
      "pos": {
-      "x": 5.895,
+      "x": 5.845,
       "y": -264.672
      },
      "kind": "prop",
@@ -1145791,8 +1145540,8 @@
     {
      "id": "piquiers-e-s3-caisse-1",
      "pos": {
-      "x": -135.507,
-      "y": -274.26
+      "x": -135.519,
+      "y": -274.238
      },
      "facing": "S",
      "kind": "prop",
@@ -1149230,8 +1148979,8 @@
     {
      "id": "arquebusiers-h-1-caisse-1",
      "pos": {
-      "x": -101.786,
-      "y": -288.876
+      "x": -101.708,
+      "y": -288.586
      },
      "facing": "S",
      "kind": "prop",
@@ -1149243,8 +1148992,8 @@
     {
      "id": "arquebusiers-h-1-banc-1",
      "pos": {
-      "x": -99.981,
-      "y": -288.808
+      "x": -100.006,
+      "y": -288.765
      },
      "facing": "S",
      "kind": "prop",
@@ -1163917,8 +1163666,8 @@
     {
      "id": "cantiniers-k-6-banc-1",
      "pos": {
-      "x": -92.709,
-      "y": -268.369
+      "x": -92.666,
+      "y": -268.394
      },
      "facing": "E",
      "kind": "prop",
@@ -1191175,7 +1190924,7 @@
      "id": "sentinelles-q-w-panier-de-rouleaux-1",
      "pos": {
       "x": -96.691,
-      "y": -226.703
+      "y": -226.728
      },
      "facing": "E",
      "kind": "prop",
@@ -1191201,7 +1190950,7 @@
      "id": "sentinelles-q-2s-tonneau-1",
      "pos": {
       "x": -88.772,
-      "y": -227.551
+      "y": -227.776
      },
      "facing": "N",
      "kind": "prop",
@@ -1199534,8 +1199283,8 @@
     {
      "id": "recrues-s-w-ballots-de-hardes-1",
      "pos": {
-      "x": -66.508,
-      "y": -221.925
+      "x": -66.482,
+      "y": -221.828
      },
      "facing": "E",
      "kind": "prop",
@@ -1202160,6 +1201909,19 @@
      },
      "facing": "S",
      "biaisDeg": -6.23
+    },
+    {
+     "id": "recrues-s-table-de-copiste-1",
+     "pos": {
+      "x": -63.461,
+      "y": -221.486
+     },
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-copiste"
+     },
+     "facing": "E",
+     "biaisDeg": -8.2
     }
    ]
   },
@@ -1218681,8 +1218443,8 @@
     {
      "id": "fantassins-x-s3-caisse-1",
      "pos": {
-      "x": -102.568,
-      "y": -206.269
+      "x": -102.46,
+      "y": -206.331
      },
      "facing": "N",
      "kind": "prop",
@@ -1220798,8 +1220560,8 @@
     {
      "id": "palefreniers-z-s2-tonneau-1",
      "pos": {
-      "x": -44.344,
-      "y": -196.93
+      "x": -44.322,
+      "y": -196.918
      },
      "facing": "E",
      "kind": "prop",
@@ -1230444,8 +1230206,8 @@
     {
      "id": "cerfs-de-combat-o-2-banc-1",
      "pos": {
-      "x": -136.449,
-      "y": -205.893
+      "x": -136.159,
+      "y": -205.971
      },
      "facing": "N",
      "kind": "prop",
@@ -1300454,8 +1300216,8 @@
     {
      "id": "cloitre-noir-pn-pile-de-sacs-1",
      "pos": {
-      "x": -260.039,
-      "y": -190.718
+      "x": -260.101,
+      "y": -190.826
      },
      "facing": "E",
      "kind": "prop",
@@ -1312791,8 +1312553,8 @@
     {
      "id": "communs-noirs-j-1-banc-de-tonnelier-1",
      "pos": {
-      "x": -189.83,
-      "y": -197.081
+      "x": -189.865,
+      "y": -197.046
      },
      "facing": "S",
      "kind": "prop",
@@ -1501225,8 +1500987,8 @@
     {
      "id": "materiel-des-metiers-tamponniers-4",
      "pos": {
-      "x": -275.68,
-      "y": -134.03
+      "x": -275.839,
+      "y": -133.871
      },
      "facing": "S",
      "kind": "prop",
@@ -1503877,8 +1503639,8 @@
     {
      "id": "materiel-des-metiers-tapissiers-3",
      "pos": {
-      "x": -47.33,
-      "y": -254.04
+      "x": -47.324,
+      "y": -254.016
      },
      "facing": "S",
      "kind": "prop",
@@ -1503913,8 +1503675,8 @@
     {
      "id": "materiel-des-metiers-tapissiers-6",
      "pos": {
-      "x": -47.49,
-      "y": -251.85
+      "x": -47.602,
+      "y": -252.045
      },
      "facing": "E",
      "kind": "prop",
@@ -1520011,14 +1519773,15 @@
     {
      "id": "dunkelfeucht-d-dedans-0-pb0",
      "pos": {
-      "x": -44.994,
-      "y": -138.936
+      "x": -45.143,
+      "y": -138.891
      },
-     "facing": "S",
+     "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "rouleau-de-cordage"
-     }
+     },
+     "biaisDeg": 3.4
     },
     {
      "id": "dunkelfeucht-d-dedans-0-pb1",
@@ -1520036,7 +1519799,7 @@
      "id": "dunkelfeucht-d-dedans-1-0",
      "pos": {
       "x": -44.43,
-      "y": -138.583
+      "y": -138.8
      },
      "z": 1,
      "facing": "N",
@@ -1520287,14 +1520050,15 @@
     {
      "id": "dunkelfeucht-f-dedans-0-p3",
      "pos": {
-      "x": -37.267,
-      "y": -140.235
+      "x": -37.827,
+      "y": -140.125
      },
      "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "etabli"
-     }
+     },
+     "biaisDeg": -2.7
     },
     {
      "id": "dunkelfeucht-f-dedans-0-pb0",
