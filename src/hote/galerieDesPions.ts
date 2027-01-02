@@ -9,7 +9,7 @@ import { tenueDeLaCarriere } from '../data/schemas/catalogue/garde-robe';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset, libelleDe } from '../data/schemas/catalogue/catalogue';
 import { enCarriere } from './figurants';
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
-import { apparenceDuCombattant } from './projection';
+import { apparenceDuCombattant } from './figurinesEnVue';
 
 /** Un pion de la galerie : l'id de ce qu'il montre, son libellé et son apparence ; `null` : une espèce sans créature. */
 export interface PionDeLaGalerie {
@@ -37,6 +37,9 @@ const SEXES = [['M', 'homme'], ['F', 'femme']] as const;
 /** Le pion de l'entité de scène `ent`, un personnage sans case. */
 const pion = (id: string, libelle: string, ent: Omit<SceneEntity, 'id' | 'kind' | 'pos'>, cat: Catalogue, auPoing = true): PionDeLaGalerie =>
   ({ id, libelle, apparence: apparenceDuCombattant(ficheDEntite({ id: `galerie-${id}`, kind: 'personnage', pos: { x: 0, y: 0 }, ...ent }, () => undefined, sourceDeLaGraine, undefined, cat), cat, auPoing) });
+
+/** L'apparence d'un personnage que rien ne pose en jeu, tel que le décrit `ent` : la troupe d'une scène animée. */
+export const figurineDe = (id: string, ent: Pick<Parameters<typeof pion>[2], 'creature' | 'appearance' | 'carrieres' | 'inventaire'>) => pion(id, id, ent, catalogueDu({})).apparence!;
 
 /** `entrees` groupées par la clé que `cle` leur donne, dans l'ordre de leur première apparition. */
 function grouper<T>(entrees: readonly T[], cle: (e: T) => string): [string, T[]][] {

@@ -7,7 +7,7 @@
  */
 import type { Combatant } from '../engine/types';
 import { inanimateCombatant } from '../engine/inanimate';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { chebyshev } from '../engine/grid';
@@ -15,7 +15,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import type { CombatHook } from './combatHooks';
-import type { Amarrage, BattleState } from './etat';
+import type { Amarrage, BattleState } from './etatDeBataille';
 import type { Get, Set } from './flowTypes';
 import { inBattleId } from './monde/combatants';
 import { casesTenues, tientDebout } from './monde/combatGeometry';

@@ -3,14 +3,15 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { skillModSum, cannotWieldTwoHanded, amputationCombatPenalty } from '../engine/trauma';
+import { skillModSum, cannotWieldTwoHanded } from '../engine/trauma';
+import { amputationCombatPenalty } from '../engine/evolutionDesTraumas';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const legSequela = { label: 'Membre inférieur amputé (jambeD)', location: 'jambeD' as const, ops: [{ op: 'moveScale' as const, num: 1, den: 2 }, { op: 'skillMod' as const, skill: { id: 'esquive' }, mod: -20 }], prosthesis: [{ id: 'fausse-jambe', cancels: 'movement' as const }] };
+const legSequela = { uid: 'jambe-amputee', label: 'Membre inférieur amputé (jambeD)', location: 'jambeD' as const, ops: [{ op: 'moveScale' as const, num: 1, den: 2 }, { op: 'skillMod' as const, skill: { id: 'esquive' }, mod: -20 }], prosthesis: [{ id: 'fausse-jambe', cancels: 'movement' as const }] };
 const fausseJambe = (over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById('fausse-jambe', idsDeTest)!, uid: 'fj', equipped: true, ...over });
 
 const hero = (p: Partial<Combatant>): Combatant =>

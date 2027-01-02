@@ -3,7 +3,7 @@ import { atelierDansLaVille } from '../ateliersDeLaVille';
 import { caleSecheDuLieu, estBateauFluvial, lieuDuGroupe, villeQuiCommerce } from '../worldMap';
 import type { InstallationsDuLieu, MapPlace } from '../worldMap';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { stakeRef, type GenreDEnjeu } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { designeGaranti } from '../ligneDeJet';
 import type { StakeRef } from '../../data';
 import { etatAZeroTenu, reparationsDeLaCoque, tableDeLaCoque } from '../../engine/shipBuild';
@@ -17,9 +17,9 @@ import type { TestDesigne, VoieDuTest } from '../../engine/skills';
 import { diviseurDeReparation } from '../../engine/repair';
 import { navigationFluviale } from '../../engine/riverNavigation';
 import { toMoney, toBrass } from '../../engine/money';
-import { conditionCtxDe, faitsDuMouvement, payFromGroup, bourseDeLaCotisation } from '../bourseFlow';
+import { conditionCtxDe, payFromGroup, bourseDeLaCotisation } from '../bourseFlow';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
 import { coqueTenue, ecrireLeRegistre, soignerLaCoque, vehiculeAPortee, type PorteurDeCoque } from '../coqueTenue';
@@ -34,7 +34,7 @@ import { garanti } from '../../lib/garanti';
 import type { PlayerText } from '../../i18n/playerText';
 import type { GenreDEtape } from '../tablesPosees';
 import { entreeDeRefus } from '../../engine/journal';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { PorteurDeReparation } from './reparationDuGroupe';
 import { etapeDeReparation, CONSTRUCTION_DE_BATEAUX, voiesDuConstructeur, reparateurParmi, reparateurs, refusDuReparateur } from './reparationDuGroupe';
 import { blessuresDeCoqueARestaurer } from './croisiere';
@@ -74,7 +74,7 @@ interface BaremeDeReparation {
   /** Le dé des heures d'une réussite, ou les minutes de chaque essai. */
   duree: Tirage | { minutes: number };
   repareLesCritiques: boolean;
-  enjeux: Record<VoieDeReparation | 'permanente', string>;
+  enjeux: Record<VoieDeReparation | 'permanente', GenreDEnjeu<'voyage'>>;
 }
 interface ChantierDuLieu { porteur: PorteurDeCoque; escale?: string; bareme: BaremeDeReparation }
 
@@ -207,7 +207,7 @@ export function reparerPourDeBon(get: Get, set: Set, voie: VoieDeReparation, uid
 
 export function chantierDeLaReparation(s: Jeu, step: CascadeStep, cat: Catalogue): ChantierDuLieu | undefined {
   const uid = step.meta?.vesselUid;
-  const chantier = typeof uid === 'string' ? chantierDuLieu(s, cat, uid) : undefined;
+  const chantier = uid !== undefined ? chantierDuLieu(s, cat, uid) : undefined;
   if (!chantier || chantier.porteur.uid !== uid || !step.meta || chantier.escale !== step.meta.escale) return undefined;
   const { constructeur, artisanId, specialiteReparation } = step.meta;
   const { installations, voiesDuGroupe } = chantier.bareme;
@@ -224,7 +224,7 @@ export const artisanDe = (step: CascadeStep): CascadeStepMeta => ({ artisanId: s
 export function minutesDeLaReparation(s: Jeu, step: CascadeStep, minutes: number, cat: Catalogue): number {
   const { artisanId, specialiteReparation } = step.meta ?? {};
   const artisan = s.party.find((h) => h.id === artisanId);
-  const allure = artisan && typeof specialiteReparation === 'string' ? diviseurDeReparation(artisan, { id: 'metier', spec: specialiteReparation }, cat) : 1;
+  const allure = artisan && specialiteReparation !== undefined ? diviseurDeReparation(artisan, { id: 'metier', spec: specialiteReparation }, cat) : 1;
   return minutes / allure;
 }
 
@@ -236,7 +236,7 @@ export const acheverLaReparationPermanente: CascadeApplier = (get, set, step, _h
   const degats = step.kind === DEGATS_DE_REPARATION_PERMANENTE ? step : steps[index - 1];
   const tirees = degats?.kind === DEGATS_DE_REPARATION_PERMANENTE ? degats.de?.result?.total : undefined;
   const { constructeur, plafondReparation, tarifReparation } = step.meta ?? {};
-  if (!chantier || tirees === undefined || typeof plafondReparation !== 'number' || typeof tarifReparation !== 'number') {
+  if (!chantier || tirees === undefined || plafondReparation === undefined || tarifReparation === undefined) {
     return { applique: [entreeDeRefus({ motif: 'chantierInterrompu' })] };
   }
   const { nom, duree, repareLesCritiques } = chantier.bareme;
@@ -247,8 +247,8 @@ export const acheverLaReparationPermanente: CascadeApplier = (get, set, step, _h
   const n = Math.max(0, Math.min(tirees, devis.plafond));
   const rendues = Math.min(n, devis.perdues);
   const prix = toMoney({ gold: n * devis.tarif });
-  const debits = prix.gold > 0 ? payFromGroup(get, set, prix, { motif: 'navire' }) : {};
-  if (!debits) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })] };
+  const paye = prix.gold > 0 ? payFromGroup(get, set, prix, { motif: 'navire', source })?.faits : [];
+  if (!paye) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })] };
   const permanente = n > 0 || plafondReparation === 0 || devis.tarif === 0;
   const { uid } = chantier.porteur;
   const soin = rendues > 0 ? soignerLaCoque(get, set, uid, rendues, nom) : [];
@@ -259,5 +259,5 @@ export const acheverLaReparationPermanente: CascadeApplier = (get, set, step, _h
   if (step.kind === DUREE_DE_REPARATION_PERMANENTE) jouerFlowEntier(get().avancerLeTemps(minutesDeLaReparation(s, step, garanti(step.de?.result, step.id, 'dé des heures').total * 60, s.catalogue)));
   const refus = permanente ? [] : [entreeDeRefus(devis.missing > 0
     ? { motif: 'bourseInsuffisante', cout: toMoney({ gold: devis.tarif }) } : { motif: 'aucuneBlessureARestaurer' })];
-  return { applique: [...refus, ...soin, ...critiques, ...levee, ...faitsDuMouvement(get(), debits, -1, source), ...travaux] };
+  return { applique: [...refus, ...soin, ...critiques, ...levee, ...paye, ...travaux] };
 };

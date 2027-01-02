@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { enumNomme } from './valeurs/enums';
-import { passifsDe } from './mecanique/opsRecursives';
+import { passifsDe } from './mecanique/declarationsRecursives';
 
 // CRB 038 l.144+254-302. La fiche reste commune, les séquelles posées gardent
 // leurs propres effets et la partie atteinte même si le régime change ensuite.

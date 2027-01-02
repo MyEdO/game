@@ -11,10 +11,10 @@ import { refusDAccesDuPreneur } from '../interactionsDExploration';
 import { peutTenter, refusNePeutTenter } from '../../engine/skills';
 import { reparationParUnHeros } from '../../engine/repair';
 import type { ContexteDeTest, Combatant } from '../../engine/types';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { fromBrass } from '../../engine/money';
 import { activityById } from '../../engine/activities';
-import type { ActivityDef } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/equipageDEtape';
 import { ciblesDeDressage } from '../dressage';
 import { conditionCtxDe, payeursDeLAmende, refusDuMontant } from '../bourseFlow';
 import { nomDe } from '../../engine/nom';
@@ -83,7 +83,7 @@ export function fautesDeLActiviteConfiee({ activite, target: cible, revers }: Pi
   const def = activityById(activite.id, cat);
   const flow = def?.flow;
   const confie = flow && testConfie(flow);
-  const simple = confie && !confie.test.opposed && !('chacun' in confie.test) && !confie.test.crewTestType && !confie.test.ou && !porteUnTest(confie.reussite) && !porteUnTest(confie.echec);
+  const simple = confie && !confie.test.opposed && !('chacun' in confie.test) && !confie.test.crewTestType && !confie.test.ou && !confie.test.combined && !porteUnTest(confie.reussite) && !porteUnTest(confie.echec);
   return [
     ...(!def ? ['Activité inexistante'] : !flow ? ['cette Activité n’a pas de Flow à confier'] : !simple ? ['le Flow de cette Activité n’est pas un Test simple']
       : def.price ? ['cette Activité a son propre prix, que l’offre ne prend pas']

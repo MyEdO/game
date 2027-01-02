@@ -3,10 +3,15 @@
  * (`regles.json`) de l'édition de la partie. Le bonus qu'elle donne est au moteur (`viseLaCible`).
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { ESQUIVE } from '../engine/combat';
+import { ESQUIVE } from '../engine/modeDeCombat';
 import { peutPrendrePourCible } from '../engine/conditions';
 import { buildActorView } from '../engine/actorView';
-import { evalCondition, walkFlow, type Flow } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import {
+  walkFlow,
+  type Flow,
+  refusDAcces,
+} from '../engine/flowCore';
 import { valeurSansTirage } from '../engine/formule';
 import {
   gestesDesEffets,
@@ -14,10 +19,11 @@ import {
   dejaInspecte,
 } from '../engine/gesteOffert';
 import { shipOfCrew } from './monde/shipPostes';
+import { elanAuPlafond, skillAdvantageCap } from '../engine/skillCombatApps';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { inBattleId } from './monde/combatants';
 import { cibleDegagee, distanceDeCombat, makeLosMemo, pointDeVueDe, type VoileDeVue } from './monde/lineOfSight';
 import { flammesNuesDe } from './monde/vision';
@@ -29,7 +35,9 @@ import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
 import { auContact } from './monde/footprint';
 import { structuresDressees } from './monde/structuresDeLaScene';
 import { gesteDeReparation } from '../engine/reparationDesStructures';
+import { gestesDesPieges } from './pieges';
 import type { Scene } from './monde/scene';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 
 /** Ce que fait un combattant qui vise : une Action, un Mouvement de son tour, que l'annulation défait, ou tout autre geste
  *  (gratuit, défense jetée). */
@@ -63,6 +71,16 @@ export function ciblesDeLaVisee(battle: BattleState, scene: Scene | null, voile:
 export const adversairesEnVue = (battle: BattleState, scene: Scene, voile: VoileDeVue, c: Combatant, cat: Catalogue): Combatant[] =>
   [...sourcesEnVue(battle, scene, voile, c, (e) => peutPrendrePourCible(c, e, cat), cat)];
 
+/** Ce qui empêche `c` de gagner l'élan de sa Compétence `skillId` : son plafond ; ou, quand il le renforce, l'attaque reçue depuis son
+ *  dernier tour (`Combatant.observation`), ou aucun adversaire à observer. LDB 09 l.306, l.491, l.554 */
+export function refusDeLElanDeCompetence(battle: BattleState, scene: Scene | null, voile: () => VoileDeVue, c: Combatant, skillId: string, cat: Catalogue): RaisonDuRefus | null {
+  const cap = skillAdvantageCap(c, skillId, cat), renfort = c.observation && entreeDe('skills', skillId, cat)?.combatAdvantage;
+  if (cap > 0 && elanAuPlafond(c, cap, cat)) return { motif: 'plafondDElan', n: cap };
+  if (!renfort) return null;
+  if (renfort.sansInterruption && c.observation === 'interrompue') return { motif: 'observationInterrompue' };
+  return renfort.enVue && scene && !adversairesEnVue(battle, scene, voile(), c, cat).length ? { motif: 'noObservedTarget' } : null;
+}
+
 /** À combien de mètres `porteur` joue le geste `flow` sur un être : la portée de ce qu'il lui prend (op `prendreEnMain`), celle du
  *  contact, `contact`, pour un morceau de lui (`giveTrapping.provenance`). DSLF 018 l.23 ; EDOC 104 l.102 */
 function porteeDuGeste(flow: Flow, porteur: Combatant, contact: number, cat: Catalogue): number {
@@ -77,20 +95,23 @@ function porteeDuGeste(flow: Flow, porteur: Combatant, contact: number, cat: Cat
   return portee;
 }
 
-/** Les gestes que les règles offrent à tout combattant (`regles.geste`), dont la Condition tient là où se tient `c`. CRB 027 l.31 */
+/** La tête de l'id du geste qu'une règle offre, suivie du sien (`GesteOffertPorte.id`). */
+export const GESTE_D_UNE_REGLE = 'regles/';
+
+/** Les gestes que les règles offrent à tout combattant (`regles.geste`), fermé celui dont la Condition ne tient pas là où se tient `c` (`refusDAcces`). CRB 027 l.31 */
 function gestesDesRegles(s: EtatDuLieu, c: Combatant, cat: Catalogue): GesteOffertPorte[] {
   const vue = buildActorView(c, cat);
-  return collectionDuCatalogue('regles', cat).flatMap(({ id, label, geste }): GesteOffertPorte[] => {
+  return collectionDuCatalogue('regles', cat).flatMap(({ id, label, icon, geste }): GesteOffertPorte[] => {
     if (!geste) return [];
-    const { when, ...gesteOffert } = geste;
-    if (!evalCondition(when, { flags: {}, gameTime: s.gameTime, target: vue, caster: vue, faitsDuLieu: () => faitsDuLieu(() => s).duCorps(c) }, cat)) return [];
-    return [{ id: `regles/${id}`, ref: { category: 'regles', id }, effet: { label, source: { kind: 'regle', id }, bonus: 0, duration: { scale: 'permanent' }, gesteOffert } }];
+    const { when, refus, rangeDAvance: _rangeDAvance, ...gesteOffert } = geste;
+    const ferme = refusDAcces({ when, refus }, { flags: {}, gameTime: s.gameTime, target: vue, caster: vue, faitsDuLieu: () => faitsDuLieu(() => s).duCorps(c) }, cat);
+    return [{ id: `${GESTE_D_UNE_REGLE}${id}`, ref: { category: 'regles', id }, effet: { label, source: { kind: 'regle', id }, bonus: 0, duration: { scale: 'permanent' }, gesteOffert }, ...(icon ? { icon } : {}), ...(ferme ? { ferme } : {}) }];
   });
 }
 
 /** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, ceux que les effets de la coque qui le porte offrent à
  *  l'équipage, la réparation de chaque Structure à son contact (`gesteDeReparation`), au combat comme hors combat, et, au combat, ceux
- *  des règles (`gestesDesRegles`). MSRC 10 l.113 ; MDG 11 l.31 ; AA 77 l.38-41 ; CRB 027 l.31 */
+ *  des règles (`gestesDesRegles`) et des pièges (`gestesDesPieges`). MSRC 10 l.113 ; MDG 11 l.31 ; AA 77 l.38-41 ; CRB 027 l.31 */
 export function gestesAuGreDe(s: EtatDuLieu, c: Combatant, cat: Catalogue): GesteOffertPorte[] {
   const { battle, scene, partyPos } = s;
   const coque = shipOfCrew(battle?.combatants ?? [], c.id);
@@ -100,7 +121,7 @@ export function gestesAuGreDe(s: EtatDuLieu, c: Combatant, cat: Catalogue): Gest
     ...gestesDesEffets(c, cat),
     ...(coque ? gestesDesEffets(coque, cat).map((g) => ({ ...g, coque })) : []),
     ...structures.filter((x) => x.structureEdge && (x.structureEdge.z ?? 0) === (pos?.z ?? 0) && auContact(scene, { ...c, pos }, x, cat)).flatMap((x) => gesteDeReparation(x, c, !!battle, cat)),
-    ...(battle ? gestesDesRegles(s, c, cat) : []),
+    ...(battle ? [...gestesDesRegles(s, c, cat), ...gestesDesPieges(s, c, cat)] : []),
   ];
 }
 

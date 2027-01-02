@@ -9,9 +9,8 @@
 import type { CielEcrit } from '../../data/schemas/grammaire/valeurs/meteo';
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
 import type { IntegriteDuLieu } from '../../data/schemas/grammaire/integrite';
-import type { QualiteDeRepos, RoleAmbiant, EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
+import type { RoleAmbiant, EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
 import type { RectDeCases, ambianceSchema } from '../../data/schemas/grammaire/valeurs/plan';
-import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { MagicEnvironment } from '../../engine/magicEnvironment';
 import type { provenanceDeValeurSchema } from '../../data/schemas/grammaire/route';
@@ -21,55 +20,62 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 // optionalités, mécanique, réfs RAW —, les types ci-dessous les nomment par `z.infer`. Import de TYPE
 // seul — aucun cycle runtime.
 import type { z } from 'zod';
-import type {
-  InventaireDAuteur,
-  ObjetsLibres,
-  OptionalDeScene,
-  ReliefDefaults,
-  restPlacesSchema,
-  SceneRoofDefaults,
-  Terrain,
-} from '../../data/schemas/defs-scenes/scene';
+import type { InventaireDAuteur, ObjetsLibres, OptionalDeScene, Terrain } from '../../data/schemas/defs-scenes/scene';
+import type { ReliefDefaults, SceneRoofDefaults } from '../../data/schemas/defs-scenes/architecture';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
-import { sansLesAbsents } from './acteurDeScene';
 import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
 import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import type {
-  architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
-  architectureStoreySchema, buildingMassSchema, dialogueChoiceSchema, dialogueNodeSchema,
-  dialogueSchema, encounterDefSchema, encounterMemberSchema, facadeFeatureSchema,
-  facadeSectionSchema, layerSchema, marchandDeSceneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, triggerSchema, victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
+  architectureBodySchema,
+  architectureEdgeRefSchema,
+  architecturePartSchema,
+  architectureStoreySchema,
+  buildingMassSchema,
+  facadeFeatureSchema,
+  facadeSectionSchema,
+  roofDefaultsSchema,
+} from '../../data/schemas/defs-scenes/architecture';
+import type {
+  dialogueChoiceSchema,
+  dialogueNodeSchema,
+  dialogueSchema,
+  encounterDefSchema,
+  encounterMemberSchema,
+  layerSchema,
+  marchandDeSceneSchema,
+  sceneEffectZoneSchema,
+  sceneSchema,
+  triggerSchema,
+  victoryConditionSchema,
+  zoneAreaSchema,
+  messageIntroductionSchema,
+  PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
-import type { ActeurDeScene, offreDeTaverneSchema } from '../../data/schemas/defs-scenes/communs';
+import type { offreDeTaverneSchema, ActeurDeScene } from '../../data/schemas/defs-scenes/communs';
 import { VERROUS_AU_PLUS, type verrouSchema } from '../../data/schemas/grammaire/arete';
-import type { faceDAreteSchema, wallClimbSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
+import type { faceDAreteSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
 import type { empriseSchema } from '../../data/schemas/grammaire/bati';
 import type { Batiment } from '../../data/schemas/grammaire/batiment';
 import type { entityKindSchema, lumiereDePoseSchema } from '../../data/schemas/grammaire/entiteDeScene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Dir8 } from '../../geometry/dir8';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import type { Calage } from '../../data/schemas/props.types';
 import type { IdDEtablissement } from '../../lib/idDeLieu';
-import { pointDeCase, type Pt } from './path';
+import { type Pt } from './path';
 import { estAbsent, terrainHorsGrille, terrainSolide, terrainWalkable } from './terrain';
 import { entityBlockedAt } from './sceneRules';
-import { gradeBetween, STEP_MAX_M } from './relief';
-import type { Grade } from '../../data/schemas/materials.types';
 import { aretesA } from './wallIndex';
-
-export type EntityKind = z.infer<typeof entityKindSchema>;
 
 /** Statbloc personnalisé (PNJ/bête custom d'éditeur) — moteur pur, `engine/statblock.ts` (#614) :
  *  `LivingRef` (`engine/possession.ts`) porte la même dualité bestiaire|custom que ce type. */
 import type { CustomStatblock } from '../../engine/statblock';
-import { chebyshev, pasDuTrajet } from '../../engine/grid';
 import { idDeLaStructure } from '../../engine/structures';
 import { COVER_ORDER } from '../../engine/cover';
-import type { PorteDuBati } from './bati/portesDuBati';
 import type { SeatAssignments } from './seating';
-import type { BattleZone } from './zones';
+
+export type EntityKind = z.infer<typeof entityKindSchema>;
 
 /**
  * Une ACTION AUTHORÉE sur une instance de décor (#1687) — le vocabulaire OUVERT des gestes qu'un
@@ -115,20 +121,20 @@ export interface SceneEntity {
   veilleLesMalades?: true;
   /** PERSONNAGE : la faction dont il est membre (`factions.json`), recopiée sur son combattant (`Combatant.faction`). */
   faction?: { id: Id<'faction'> };
-  /** PERSONNAGE : la station qu'il tient à bord du véhicule qui l'a dans son `equipage`, posée sur son combattant
-   *  (`Combatant.station`). #7491 */
+  /** PERSONNAGE : la station qu'il tient à bord du véhicule qui l'a dans son `equipage`, posée sur son combattant (`Combatant.station`). #7491 */
   station?: { id: Id<'station'> };
   /** PERSONNAGE : la hauteur de vol de son véhicule, en pieds, recopiée sur son combattant (`Combatant.altitude`) et portée à
    *  son équipage (`poserLAltitude`) ; absente ou 0 = au sol. #7421 */
   altitude?: number;
   /** PERSONNAGE : PNJ important, recopié sur son combattant (`Combatant.important`). LDB 18 l.46 */
   important?: true;
+  /** PERSONNAGE : la Mort subite le tue, recopié sur son combattant (`Combatant.meurtSubitement`). LDB 18 l.46 */
+  meurtSubitement?: true;
   /** PERSONNAGE : némésis du groupe, donc PNJ important, recopiée sur son combattant (`Combatant.nemesis`). LDB 14 l.205 */
   nemesis?: true;
   /** Profil personnalisé (sinon on utilise le corps). */
   statblock?: CustomStatblock;
-  /** PERSONNAGE créé façon PJ : sa fiche de héros (`ficheDeHerosSchema`), exclusive du corps, du statbloc et du preset ;
-   *  son parcours de carrière y vit (`heros.carrieres`). #5704 */
+  /** PERSONNAGE créé façon PJ : sa fiche de héros (`ficheDeHerosSchema`), exclusive du corps, du statbloc et du preset ; son parcours de carrière y vit (`heros.carrieres`). #5704 */
   heros?: FicheDeHerosEcrite;
   /** PERSONNAGE : les mutations que l'auteur lui choisit (`mutations.json`), posées au spawn après celles de son
    *  statbloc (`spawnEnemy`). #5704 */
@@ -186,10 +192,10 @@ export interface SceneEntity {
    *  fiche (`TavernOpponent` `nature: 'pnj'` — ses Caractéristiques et ses Compétences avec avances,
    *  jamais une valeur recopiée). RÔLE optionnel, au même titre que `dialogue`/`merchant`.
    *
-   *  Le patron est AUTHORÉ dans la source, pas inventé : `NADJ 14 l.84` — « Elle jouera une partie de
+   *  Le patron est AUTHORÉ dans la source, pas inventé : `NADJ 14 l.82` — « Elle jouera une partie de
    *  L'Impératrice écarlate avec quiconque lui propose, la mise de départ étant d'1 pistole par
    *  partie. » Un jeu, une mise de départ : c'est exactement ce que ces deux champs portent.
-   *  `EDO 09 l.125` en donne le second exemple (Phillipe Descartes, « quelle que soit la mise, mais
+   *  `EDO 09 l.123` en donne le second exemple (Phillipe Descartes, « quelle que soit la mise, mais
    *  considère comme une perte de temps de jouer pour moins de 2/- »).
    *
    *  `id` = id d'une entrée de `tavernGames.json`, résolu au parse (`ref('tavernGame')`). `stakeBrass` = mise de DÉPART en sous de
@@ -284,7 +290,7 @@ export function speakerEntity(
 
 export type Trigger = z.infer<typeof triggerSchema>;
 
-// Évaluation des conditions (flag/temporelle) : SOURCE UNIQUE `evalCondition` (`engine/flowCore.ts`).
+// Évaluation des conditions (flag/temporelle) : SOURCE UNIQUE `evalCondition` (`engine/conditionsDuFlux.ts`).
 
 export type EncounterMember = z.infer<typeof encounterMemberSchema>;
 
@@ -332,6 +338,8 @@ export interface SceneEffectZone {
   etat?: z.output<typeof sceneEffectZoneSchema.shape.etat>;
   /** Les seuls que la zone concerne (cf. `BattleZone.qui`). */
   who?: z.output<typeof sceneEffectZoneSchema.shape.who>;
+  /** Elle n'existe que le temps d'un combat (`zonesEnJeu`). */
+  auCombat?: true;
   /** Étage de la zone — défaut 0 (plan de combat). Les zones DESCRIPTIVES de pièce portent le z de leur
    *  étage pour l'affichage/atteignabilité par niveau ; le combat (2D) l'ignore. */
   z?: number;
@@ -347,19 +355,6 @@ export interface SceneEffectZone {
 export function isDescriptiveZone(ez: SceneEffectZone): boolean {
   return !ez.onCross && !ez.perRound && !ez.crossTest && !ez.barriere && !ez.blocksLoS;
 }
-
-/** Un sol changé en jeu : le terrain ou l'élévation (m, ajoutée à la hauteur nue) de `cases`. `zone` : il dure ce que dure la
- *  zone de cet id ; absente, il reste. `sur` : les seuls terrains que `terrain` remplace. VDM 27 l.11, l.78 ; VDM 45 l.167 ; Lustria 53 l.148 */
-export interface SolPose {
-  cases: { x: number; y: number; z?: number }[];
-  terrain?: Terrain;
-  sur?: readonly Terrain[];
-  hauteurM?: number;
-  zone?: string;
-}
-
-/** Un bâtiment changé de place en jeu : son corps d'architecture et son décalage en cases. VDM 51 l.165 */
-export interface BatimentDeplace { corps: string; dx: number; dy: number }
 
 /** RESTE MANUSCRIT : le SEAM diverge en OPTIONALITÉ. `sceneSchema` voit le document AVANT
  *  `normalizeScene` — `layers`/`entities`/`dialogues`/`triggers`/`encounters`/`flags` y sont
@@ -377,7 +372,7 @@ export interface Scene {
    *  vaut ~10 (1 pt de Distance = 10 m, MDG 65 l.11) → le M des navires et les portées canon (50/75/150 m)
    *  tombent en nombres de cases jouables. Lue via `sceneMetresPerTile`.
    *  Elle décide de TOUT ce qui traduit entre mètres et cases : les bandes de portée (`rangeBandAt`,
-   *  engine/combat.ts, #249) et l'avance des navires ; la géométrie des recettes de décor et l'ancre des
+   *  engine/modificateursDAttaque.ts, #249) et l'avance des navires ; la géométrie des recettes de décor et l'ancre des
    *  places assises, divisées par elle (`noyau/monde/volume/propVolumes.ts`, `noyau/monde/seating.ts`, #1507) ; le rayon
    *  des sources de lumière (`rayonEnCases`, `noyau/monde/vision.ts`) ; et, du côté du RENDU, la cadence de la
    *  cuisson (`gpToWorld`, `noyau/monde/volume/worldTris.ts`), la pente des toits (`resolveMass`,
@@ -491,16 +486,6 @@ export interface Scene {
   groupes?: string[];
 }
 
-/** La scène que joue la partie : le document et ce que le jeu y change, gardé par ses mutations (`SceneMutation`). */
-export interface SceneDeLaPartie extends Scene {
-  /** Les sols changés en jeu (`poserLesSols`) et les couches nues qu'ils couvrent ; absent, `layers` est nu. */
-  solsPoses?: { couches: Layer[]; poses: SolPose[] };
-  /** Les bâtiments changés de place en jeu, dans l'ordre (`deplacerLeBatiment`) ; absent, aucun. */
-  batimentsDeplaces?: BatimentDeplace[];
-  /** Les zones que le jeu y a posées hors combat ou qu'un combat y a laissées (`zonesEnJeu`). #6255 */
-  zonesPosees?: BattleZone[];
-}
-
 /** Les champs de la scène que lisent ses audits d'auteur spatiaux — défauts de plan (`scenePlanDefects`) et pièces
  *  inatteignables (`unreachableDescriptiveZones`) : marche, relief, murs, décors, drapeaux, zones d'effet et zone
  *  jouable (la marche s'y borne, `isWalkable`). Les dépendances de leurs mémos en sont tirées (`champsDuPlan`). */
@@ -539,36 +524,6 @@ export type SceneDesCouronnes = Pick<Scene, (typeof CHAMPS_DES_COURONNES)[number
 export const champsDuPlan = (scene: Scene): readonly unknown[] => CHAMPS_DU_PLAN.map((c) => scene[c]);
 
 
-/** Offre de repos EFFECTIVE de la scène entière : absente, le groupe peut camper. Source UNIQUE de l'offre
- *  implicite — la lisent le repos (`noyau/restFlow.restPlacesHere`), l'éditeur et la zone de repos neuve
- *  (`noyau/sceneEdit.addRestZone`). PUR. */
-export function reposDeScene(scene: { rest?: Scene['rest'] }): NonNullable<Scene['rest']> {
-  return scene.rest ?? { camp: true };
-}
-
-/** Le repos d'une scène résolu à la zone de repos `zone` (aucune : la scène entière) : ses lieux de repos, sa qualité
- *  (celle de la zone, sinon celle de la scène) et ses couchages d'auberge (`rest.couchages`, pour toute auberge de la scène ;
- *  absents : ceux du catalogue). Source UNIQUE du repos de scène : le repos à la position du groupe
- *  (`noyau/restFlow.restPlacesHere`) et l'auberge de lieu dérivée de la scène (`noyau/worldMap.sceneAubergeOffer`). PUR.
- *  LDB 66 l.5 #5149 */
-export function reposDeLaScene(scene: Pick<Scene, 'rest'>, zone?: NonNullable<Scene['restZones']>[number]): ReposDeLaScene {
-  const source = zone?.places ?? reposDeScene(scene);
-  const places: ReposDeLaScene['places'] = {};
-  for (const lieu of LIEUX_DE_REPOS) if (source[lieu] !== undefined) places[lieu] = source[lieu];
-  const couchages = scene.rest?.couchages;
-  return { places, quality: zone?.qualiteDuRepos ?? scene.rest?.qualiteDuRepos ?? 'normale', ...(couchages ? { couchages } : {}) };
-}
-
-/** Les lieux de repos d'une offre de scène. */
-const LIEUX_DE_REPOS = ['auberge', 'maison', 'camp'] as const satisfies readonly (keyof z.output<typeof restPlacesSchema>)[];
-
-/** Le repos d'une scène résolu (`reposDeLaScene`). */
-interface ReposDeLaScene {
-  places: z.output<typeof restPlacesSchema>;
-  quality: QualiteDeRepos;
-  couchages?: z.output<typeof couchagesDAubergeSchema>;
-}
-
 /** La scène est-elle à l'échelle MER (combat naval OPÉRATIONNEL : navire-unité, équipage abstrait/passager) ?
  *  Proxy = case ≥ 4 m (vs 2 m person-scale du Pont/sol). Pilote le modèle navire-unité (cf. couche Mer ⇄ Pont). PUR. */
 export function isMerScene(scene: { metresPerTile?: number } | null | undefined): boolean {
@@ -586,49 +541,11 @@ export function enrolledEntityIds(scene: Scene): Set<string> {
   return new Set(scene.encounters.flatMap((e) => (e.members ?? []).map((m) => m.entityId.id)));
 }
 
-/** La scène sans les entités `ids` ni les références de ses rencontres à leurs membres : chacune perd son membre, le
- *  membre qui la chevauchait sa monture (`ridesEntityId`), et la rencontre dont elle était la cible de l'objectif
- *  (`victoryCondition.targetId`) cet objectif ; une coque et un poste, les leurs (`sansLesAbsents`). PURE. MyEdO/game#5632 */
-export function sansLesEntites<S extends Scene>(scene: S, ids: ReadonlySet<string>): S {
-  const encounters = scene.encounters.map((e) => {
-    const members = (e.members ?? []).filter((m) => !ids.has(m.entityId.id));
-    if (members.length === (e.members ?? []).length) return e;
-    const { victoryCondition, ...rencontre } = e;
-    const cible = victoryCondition?.type === 'woundsThreshold' ? victoryCondition.targetId : undefined;
-    return {
-      ...rencontre,
-      ...(victoryCondition && !(cible && ids.has(cible.id)) ? { victoryCondition } : {}),
-      members: members.map((m) => (m.ridesEntityId && ids.has(m.ridesEntityId.id) ? { ...m, ridesEntityId: undefined } : m)),
-    };
-  });
-  return { ...scene, entities: scene.entities.filter((e) => !ids.has(e.id)).map((e) => sansLesAbsents(e, (id) => ids.has(id))), encounters };
-}
-
 /** Position du `heroStart` de la scène (départ par défaut du groupe), ou `null` si absent. */
 export function startOf(scene: Scene): Pt | null {
   const e = scene.entities.find((e) => e.kind === 'heroStart');
   if (!e) return null;
   return e.z ? { x: e.pos.x, y: e.pos.y, z: e.z } : { x: e.pos.x, y: e.pos.y };
-}
-
-/** `scene` aux sols `poses`, la dernière pose d'une case l'emportant pour son terrain, les élévations s'ajoutant ; sans pose, ses
- *  couches nues, à l'identique. Seule écriture de `SceneDeLaPartie.solsPoses`. PUR. */
-export function poserLesSols<S extends Pick<SceneDeLaPartie, 'dimensions' | 'layers' | 'solsPoses'>>(scene: S, poses: readonly SolPose[]): S {
-  const { solsPoses, ...nue } = scene;
-  const couches = solsPoses?.couches ?? scene.layers;
-  if (!poses.length) return solsPoses ? { ...nue, layers: couches } as S : scene;
-  const { w, h } = scene.dimensions;
-  const layers = couches.map((couche): Layer => {
-    const siennes = poses.flatMap((p) => p.cases.flatMap((c) => ((c.z ?? 0) === couche.z && c.x >= 0 && c.y >= 0 && c.x < w && c.y < h ? [{ i: c.y * w + c.x, p }] : [])));
-    if (!siennes.length) return couche;
-    const tiles = [...couche.tiles], height = [...(couche.height ?? new Array<number>(w * h).fill(0))];
-    for (const { i, p } of siennes) {
-      if (p.terrain !== undefined && (p.sur === undefined || p.sur.includes(tiles[i]))) tiles[i] = p.terrain;
-      height[i] += p.hauteurM ?? 0;
-    }
-    return { ...couche, tiles, ...(couche.height || siennes.some(({ p }) => p.hauteurM) ? { height } : {}) };
-  });
-  return { ...scene, layers, solsPoses: { couches, poses: [...poses] } };
 }
 
 export function tileAt(scene: Pick<Scene, 'dimensions' | 'layers'>, x: number, y: number, z = 0, cat: Catalogue = catalogueDuProcessus()): Terrain {
@@ -735,70 +652,6 @@ export function wallEnds(w: Pick<WallSeg, 'x' | 'y' | 'side'>): [Pt, Pt] {
   }
 }
 
-/** La hauteur (m) d'où le segment `seg` de `scene` se dresse : la plus basse des deux cases qu'il sépare qui portent un
- *  sol sur sa couche ; sans sol de part et d'autre, le plus bas sol de sa couche ; sur une couche sans sol, sa case. Un
- *  mur contre une volée reste debout sur le sol d'en bas ; le mur du pourtour d'un étage, sur son plancher, non sur le
- *  vide d'à côté ; celui qui borde une trémie, au niveau de son étage. */
-export function piedDeLArete(scene: Pick<Scene, 'dimensions' | 'layers'>, seg: Pick<WallSeg, 'x' | 'y' | 'side' | 'z'>, cat: Catalogue = catalogueDuProcessus()): number {
-  const z = seg.z ?? 0;
-  const solsDe = (cases: readonly Pt[]) => cases
-    .filter(({ x, y }) => x >= 0 && y >= 0 && x < scene.dimensions.w && y < scene.dimensions.h && !estAbsent(tileAt(scene, x, y, z, cat), cat))
-    .map(({ x, y }) => heightAt(scene, x, y, z));
-  const bords = solsDe(casesDeFace(seg, 'les-deux'));
-  if (bords.length) return Math.min(...bords);
-  const { w, h } = scene.dimensions;
-  const couche = solsDe(Array.from({ length: w * h }, (_, i) => ({ x: i % w, y: Math.floor(i / w) })));
-  return couche.length ? Math.min(...couche) : heightAt(scene, seg.x, seg.y, z);
-}
-
-/** Lien vertical entre deux cases ADJACENTES (Chebyshev : cardinale OU diagonale, grille 8-connexe cf.
- *  `path.ts` NEIGHBORS ; couches possiblement différentes) : compare leurs hauteurs métriques et classe
- *  le franchissement à pied — `flat`/`ramp` marchable, `cliff` infranchissable horizontalement (on y
- *  descend en chutant, on y monte par Escalade). SOURCE UNIQUE de l'auto-connexion du relief : remplace
- *  les escaliers explicites ET la machinerie de rempart. `drop` = hauteur de `b` moins celle de `a`
- *  (>0 = `b` plus haut). Renvoie null si `a` et `b` ne sont pas adjacentes en (x,y) (distance Chebyshev ≠ 1
- *  → même case ou ≥ 2). La marchabilité du terrain/des murs reste séparée (`isWalkable`/`wallBetween`). */
-export function surfaceLink(
-  scene: Scene,
-  a: { x: number; y: number; z?: number },
-  b: { x: number; y: number; z?: number },
-): { grade: Grade; drop: number } | null {
-  if (chebyshev(a, b) !== 1) return null; // adjacent (cardinal ou diagonal)
-  const ha = heightAt(scene, a.x, a.y, a.z ?? 0);
-  const hb = heightAt(scene, b.x, b.y, b.z ?? 0);
-  return { grade: gradeBetween(ha, hb), drop: hb - ha };
-}
-
-/** OÙ l'on atterrit en quittant une surface : la case d'arrivée AVEC sa couche, ou le refus nommé. */
-export type Atterrissage =
-  | { kind: 'surface'; to: Pt; hauteur: number }
-  | { kind: 'aucune-surface' };
-
-/**
- * SURFACE D'ATTERRISSAGE en (x,y) pour qui part de `hauteurDepart` (m) : la surface du premier plancher présent
- * (`plancherPresent`) sous le départ, si on peut s'y tenir (`isWalkable`), sinon aucune — on ne tombe pas à travers un
- * plancher (#4576). « Sous le départ » : hauteur qui ne dépasse pas le départ d'un pas (`STEP_MAX_M`), sur TOUTES les
- * couches, par hauteur MÉTRIQUE — l'index de couche ne départage qu'une égalité (cf. `hauteurDe`). Calque de la boucle
- * de couches de `path.ts::neighborsOf`. Seule réponse à « où atterrit-on ? » : chute volontaire, croisée franchie
- * (`noyau/fallMove.ts`), effondrement d'une passerelle (`collapseStructure`). Le mode `chute` exige un appui strictement
- * sous le départ. `appuiAdmissible` écarte une case avant le classement des appuis. `LDB 15 l.82`. PUR.
- */
-export function surfaceDAtterrissage(
-  scene: Scene, x: number, y: number, hauteurDepart: number, mode: 'pas-ou-chute' | 'chute' = 'pas-ou-chute',
-  appuiAdmissible: ((appui: Pt) => boolean) | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): Atterrissage {
-  let best: { z: number; h: number } | null = null;
-  for (const layer of scene.layers) {
-    if (!plancherPresent(scene, x, y, layer.z, cat)) continue;
-    const h = heightAt(scene, x, y, layer.z);
-    if (mode === 'chute' ? h >= hauteurDepart : h > hauteurDepart + STEP_MAX_M) continue;
-    if (appuiAdmissible && !appuiAdmissible({ x, y, z: layer.z })) continue;
-    if (!best || h > best.h || (h === best.h && layer.z > best.z)) best = { z: layer.z, h };
-  }
-  return best && isWalkable(scene, x, y, best.z, undefined, cat) ? { kind: 'surface', to: { x, y, z: best.z }, hauteur: best.h } : { kind: 'aucune-surface' };
-}
-
 /** ARÊTE cardinale d'une case, côté MONDE (N = vers y−1, E = vers x+1…) : QUEL des quatre bords d'une
  *  case porte une chose (mur, porte, paroi de relief, wedge, pan de toit). Distinct de `Dir4`
  *  (`geometry/dir8.ts`), qui est un CAP — une direction de déplacement ou d'orientation. Même cardinal,
@@ -811,8 +664,6 @@ export type CellSide = 'N' | 'E' | 'S' | 'O';
  *  reste orthogonal, géré par le sol / les arêtes N-E). `door` = franchissable (porte). `z` = étage. */
 export type WallSide = z.infer<typeof wallSideSchema>;
 export type WallSeg = z.infer<typeof wallSegSchema>;
-
-export type WallClimb = z.infer<typeof wallClimbSchema>;
 export type WallSecret = z.infer<typeof wallSecretSchema>;
 /** Case(s) bordant une arête : `porteuse` `(x,y)`, `voisine` à travers `side`, ou `les-deux`. */
 export type FaceDArete = z.infer<typeof faceDAreteSchema>;
@@ -824,105 +675,6 @@ export function casesDeFace(seg: { x: number; y: number; side: WallSide }, face:
   const voisine = seg.side === 'N' ? [{ x: seg.x, y: seg.y - 1 }] : seg.side === 'E' ? [{ x: seg.x + 1, y: seg.y }] : [];
   const porteuse = [{ x: seg.x, y: seg.y }];
   return face === 'porteuse' ? porteuse : face === 'voisine' ? voisine : [...porteuse, ...voisine];
-}
-
-/** Les propriétés d'un `WallSeg` qu'un char de LÉGENDE d'arête peut ÉCRIRE (`MapSpec.wallLegend`) :
- *  la MATIÈRE mécanique (`structure`, id de `structures.json`) et/ou le LOOK pur (`appearance`, id de
- *  `structureAppearance.json`). Liste UNIQUE — parse (`noyau/monde/asciiMap`), recopie (`noyau/mapSpec`) et
- *  clé d'export (`noyau/monde/sceneToAscii`) itèrent dessus, jamais sur une énumération locale.
- *  N+1 propriété = DEUX lignes : ici, et dans `wallSegSchema` (`data/schemas/defs-scenes/scene.ts`). */
-export const WALL_OVERLAY_KEYS = ['structure', 'appearance'] as const;
-
-/** Ce qu'un char de légende d'arête écrit sur une arête — cf. `WALL_OVERLAY_KEYS`. */
-export type WallOverlay = Pick<WallSeg, (typeof WALL_OVERLAY_KEYS)[number]>;
-
-/** Les clés DÉFINIES d'un overlay, jamais une clé posée à `undefined` : `wallSegSchema` est un
- *  `z.strictObject` et une clé explicite à `undefined` ferait diverger toute comparaison structurelle. */
-export function wallOverlayOf(src: WallOverlay): WallOverlay {
-  const out: WallOverlay = {};
-  for (const k of WALL_OVERLAY_KEYS) if (src[k] !== undefined) out[k] = src[k];
-  return out;
-}
-
-/** Le segment ESCALADABLE sur l'arête (x,y,side,z), ou undefined. */
-export function climbAt(scene: Pick<Scene, 'walls'>, x: number, y: number, side: WallSide, z = 0): WallSeg | undefined {
-  return aretesA(scene, x, y, side, z).find((w) => !!w.climb);
-}
-
-/**
- * OÙ MÈNE L'ESCALADE du pas de `de` vers la case cardinale voisine `vers` : le segment grimpable (`climb`) de leur arête
- * (`edgeOf`) dont `de` est un bout, et l'autre bout, la case d'arrivée ; `undefined` sans un tel segment. Seule réponse
- * à cette question : l'offre (`noyau/aretes.ts`), le geste, le dessin de l'échelle et le Grimpant la lisent.
- *
- * Les deux bouts d'un segment de la couche z sont ses deux cases à sa couche ; quand l'une s'y tient (`isWalkable`) et
- * que l'autre ne s'y tient pas, celle-ci est remplacée par la case de sa colonne, à une autre couche, la plus proche du
- * sol de la première, où l'on se tient, en falaise (`gradeBetween`), sans segment fermé, ni franchissable ni grimpable,
- * sur l'arête aux couches que l'escalade gagne, sans plancher qui sépare (`solSepare`) ni sol entre les deux
- * (`plancherPresent`). Chaque sens lit le segment de la couche de son départ : le retour d'une escalade entre couches
- * peut donc mener à une autre case que celle d'où l'on vient. #6633 ; LDB 15 l.53-57 ; CRB 032 l.13. PUR.
- */
-export function escaladeDuPas(
-  scene: SceneDuVolume & Pick<Scene, 'zoneJouable'>,
-  de: { x: number; y: number; z?: number },
-  vers: { x: number; y: number },
-  cat: Catalogue = catalogueDuProcessus(),
-): { seg: WallSeg; arrivee: Pt } | undefined {
-  const e = edgeOf(de.x, de.y, vers.x, vers.y);
-  if (!e) return undefined;
-  const zDe = de.z ?? 0;
-  const tient = (x: number, y: number, z: number) => isWalkable(scene, x, y, z, undefined, cat);
-  /** Le bout du segment de la couche `z` du côté `cible`, vu de son bout `pied` (case de l'autre côté, à la couche `z`). */
-  const boutEnFace = (pied: { x: number; y: number }, cible: { x: number; y: number }, z: number): Pt => {
-    const enFace = pointDeCase(cible.x, cible.y, z);
-    if (!tient(pied.x, pied.y, z) || tient(cible.x, cible.y, z)) return enFace;
-    const hPied = heightAt(scene, pied.x, pied.y, z);
-    const arrivee = scene.layers
-      .filter((l) => l.z !== z && tient(cible.x, cible.y, l.z))
-      .map((l) => ({ z: l.z, h: heightAt(scene, cible.x, cible.y, l.z) }))
-      .filter(({ z: zA, h }) => {
-        if (gradeBetween(hPied, h) !== 'cliff') return false;
-        const [bas, hBas, hHaut] = hPied < h ? [{ ...pied, z }, hPied, h] : [{ ...cible, z: zA }, h, hPied];
-        if (solSepare(scene, bas, hHaut, cat)) return false;
-        const gagnees = scene.layers.filter((l) => l.z !== z && (l.z - z) * (zA - l.z) >= 0);
-        if (gagnees.some((l) => aretesA(scene, e.x, e.y, e.side, l.z).some((w) => !wallIsOpen(scene, w) && !w.crossable && !w.climb))) return false;
-        return !scene.layers.some((l) => l.z !== z && l.z !== zA && plancherPresent(scene, cible.x, cible.y, l.z, cat)
-          && heightAt(scene, cible.x, cible.y, l.z) > hBas && heightAt(scene, cible.x, cible.y, l.z) < hHaut);
-      })
-      .sort((a, b) => Math.abs(a.h - hPied) - Math.abs(b.h - hPied))[0];
-    return arrivee ? pointDeCase(cible.x, cible.y, arrivee.z) : enFace;
-  };
-  const couches = [zDe, ...scene.layers.map((l) => l.z).filter((z) => z !== zDe)];
-  for (const z of couches) {
-    const seg = climbAt(scene, e.x, e.y, e.side, z);
-    if (!seg) continue;
-    if (z === zDe) return { seg, arrivee: boutEnFace(de, vers, z) };
-    if ((boutEnFace(vers, de, z).z ?? 0) === zDe) return { seg, arrivee: pointDeCase(vers.x, vers.y, z) };
-  }
-  return undefined;
-}
-
-/** Segment ESCALADABLE du pas de `a` à la case cardinale voisine `b` qui mène à `b`, à sa couche (`escaladeDuPas`), ou
- *  undefined. PUR. */
-export function climbEdgeBetween(
-  scene: SceneDuVolume & Pick<Scene, 'zoneJouable'>,
-  a: { x: number; y: number; z?: number },
-  b: { x: number; y: number; z?: number },
-  cat: Catalogue = catalogueDuProcessus(),
-): WallSeg | undefined {
-  const escalade = escaladeDuPas(scene, a, b, cat);
-  return escalade && (escalade.arrivee.z ?? 0) === (b.z ?? 0) ? escalade.seg : undefined;
-}
-
-/** Les mètres que franchit l'escalade de `from` à `to` à travers leur arête (`climbEdgeBetween`) : l'écart de leurs sols
- *  (`heightAt`), dans les deux sens. PUR. */
-export function metresDEscalade(scene: Pick<Scene, 'dimensions' | 'layers'>, from: { x: number; y: number; z?: number }, to: { x: number; y: number; z?: number }): number {
-  return Math.abs(heightAt(scene, to.x, to.y, to.z ?? 0) - heightAt(scene, from.x, from.y, from.z ?? 0));
-}
-
-/** Le pied de l'escalade de `from` à `to` à travers leur arête (`climbEdgeBetween`) : celle des deux cases dont le sol
- *  (`heightAt`) est le plus bas, `from` à égalité. PUR. */
-export function piedDEscalade<P extends { x: number; y: number; z?: number }>(scene: Pick<Scene, 'dimensions' | 'layers'>, from: P, to: P): P {
-  return heightAt(scene, to.x, to.y, to.z ?? 0) < heightAt(scene, from.x, from.y, from.z ?? 0) ? to : from;
 }
 
 /** Clé de flag d'état d'une porte (`scene.flags`) — `true` = OUVERTE, `false` = FERMÉE (override runtime
@@ -950,14 +702,26 @@ export function poserLesFeux<S extends Pick<Scene, 'flags'>>(scene: S, ids: read
   return neufs.length ? { ...scene, flags: { ...scene.flags, ...Object.fromEntries(neufs.map((id) => [feuKey(id), allume])) } } : scene;
 }
 
+/** Clé de flag des volets d'une arête (`scene.flags`) : `true`, ouverts ; absent, clos comme au départ. */
+export function voletsKey(x: number, y: number, side: WallSide, z = 0): string {
+  return `__volets_${x}_${y}_${side}_${z}`;
+}
+
+/** L'arête `seg` a-t-elle des volets, clos au départ (`shuttered`), qu'un geste ouvre et ferme ? MDG 56 l.168 */
+export const aDesVolets = (seg: WallSeg): boolean => !!seg.window && !!seg.shuttered;
+
+/** Croisée sans volets, ou aux volets ouverts (arbitrage #1712, 2026-09-08) ; aux volets clos, l'arête est son mur. */
+export const croiseeOuverte = ({ flags }: Pick<Scene, 'flags'>, seg: WallSeg): boolean =>
+  !!seg.window && (!seg.shuttered || flags?.[voletsKey(seg.x, seg.y, seg.side, seg.z)] === true);
+
 /** Clé de flag de RÉVÉLATION d'une porte secrète (`scene.flags`) — présent & `true` = révélée.
- *  Absent = masquée (défaut authored de `WallSeg.secret`). `EDO 58 l.241`. */
+ *  Absent = masquée (défaut authored de `WallSeg.secret`). `EDO 58 l.239`. */
 export function secretKey(x: number, y: number, side: WallSide, z = 0): string {
   return `__secret_${x}_${y}_${side}_${z}`;
 }
 
 /** Clé de flag de TENTATIVE de découverte d'une porte secrète (`scene.flags`) — présent & `true` = le
- *  Test de Perception a été tenté, une seule fois par porte (#700). Absent = jamais tentée. `EDO 58 l.241`. */
+ *  Test de Perception a été tenté, une seule fois par porte (#700). Absent = jamais tentée. `EDO 58 l.239`. */
 export function secretTenteKey(x: number, y: number, side: WallSide, z = 0): string {
   return `__secret_tente_${x}_${y}_${side}_${z}`;
 }
@@ -975,7 +739,7 @@ export function porteAuteur(seg: WallSeg): boolean {
 }
 
 /** Porte SECRÈTE authorée — lecture du DOCUMENT : sa définition (`wallSecretSchema`), ou undefined.
- *  Seul lecteur de `WallSeg.secret`. `EDO 58 l.241`. */
+ *  Seul lecteur de `WallSeg.secret`. `EDO 58 l.239`. */
 export function secretAuteur(seg: WallSeg): WallSecret | undefined {
   return seg.secret;
 }
@@ -1018,77 +782,11 @@ export function defaireLesVerrous<S extends Pick<Scene, 'flags'>>(scene: S, p: P
   return mis.length ? { ...scene, flags: { ...scene.flags, ...Object.fromEntries(mis.map(({ rang }) => [verrouKey(p.cle, rang), false])) } } : scene;
 }
 
-/** La découverte de cette porte secrète a-t-elle été TENTÉE ? Flag runtime (`secretTenteKey`) ; absent =
- *  jamais tentée (false). */
-export function porteTentee(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
-  return scene.flags?.[secretTenteKey(seg.x, seg.y, seg.side, seg.z ?? 0)] === true;
-}
-
 /** L'arête est-elle une PORTE pour le JEU ? Porte authorée ET (non secrète OU révélée). SEUL prédicat
  *  RUNTIME de « porte ». */
 export function porteEnJeu(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
   return porteAuteur(seg) && !porteMasquee(scene, seg);
 }
-
-/** Porte AUTHORÉE non secrète — lecture STATIQUE, sans état runtime (ancrages d'authoring dérivés du
- *  plan : une porte secrète n'y est jamais une entrée). */
-export function porteNonSecrete(seg: WallSeg): boolean {
-  return porteAuteur(seg) && !secretAuteur(seg);
-}
-
-/** Le segment de PORTE EN JEU sur l'arête (x,y,side,z), ou undefined (`porteEnJeu` : une porte secrète
- *  masquée n'en est pas une). */
-export function doorAt(scene: Pick<Scene, 'walls' | 'flags'>, x: number, y: number, side: WallSide, z = 0): WallSeg | undefined {
-  return aretesA(scene, x, y, side, z).find((w) => porteEnJeu(scene, w));
-}
-
-/** Pose l'état RÉVÉLÉ/MASQUÉ d'une porte secrète (flag runtime) — renvoie une NOUVELLE Scène. No-op
- *  (même réf) si l'arête ne porte pas de porte `secret`. PUR. */
-export function setDoorRevealed<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number, revealed: boolean): S {
-  if (!aretesA(scene, x, y, side, z).some((w) => !!secretAuteur(w))) return scene;
-  return { ...scene, flags: { ...scene.flags, [secretKey(x, y, side, z)]: revealed } };
-}
-
-/** Pose la marque de TENTATIVE d'une porte secrète (flag runtime, `secretTenteKey`) — renvoie une
- *  NOUVELLE Scène. No-op (même réf) si l'arête ne porte pas de porte `secret`. PUR. */
-export function setDoorTentee<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number, tentee: boolean): S {
-  if (!aretesA(scene, x, y, side, z).some((w) => !!secretAuteur(w))) return scene;
-  return { ...scene, flags: { ...scene.flags, [secretTenteKey(x, y, side, z)]: tentee } };
-}
-
-/** Pose l'état OUVERT/FERMÉ d'une porte (flag runtime) — renvoie une NOUVELLE Scène (réf changée →
- *  recompute de la vue + re-rendu). No-op (même réf) si pas de porte à cette arête. Ouverte, ses verrous sont défaits. PUR. */
-export function setDoorOpen<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number, open: boolean): S {
-  const seg = doorAt(scene, x, y, side, z);
-  if (!seg) return scene;
-  const posee = { ...scene, flags: { ...scene.flags, [doorKey(x, y, side, z)]: open } };
-  return open ? defaireLesVerrous(posee, verrousDeLArete(seg)) : posee;
-}
-
-/** Bascule une porte (ouverte ↔ fermée). PUR (nouvelle Scène). */
-export function toggleDoorIn<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z = 0): S {
-  const seg = doorAt(scene, x, y, side, z);
-  if (!seg) return scene;
-  return setDoorOpen(scene, x, y, side, z, !doorIsOpen(scene, seg));
-}
-
-/** Clé de flag d'état d'une porte bâtie (`PorteDuBati.id`) : ce que `doorKey` est à une porte d'arête. */
-const porteBatieKey = (id: string): string => `__door_${id}`;
-
-/** La porte bâtie est-elle ouverte ? Flag runtime prioritaire, sinon son état de départ. */
-export const porteBatieOuverte = (scene: Pick<Scene, 'flags'>, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart'>): boolean =>
-  scene.flags?.[porteBatieKey(porte.id)] ?? !!porte.ouverteAuDepart;
-
-/** Bascule une porte bâtie (ouverte ↔ fermée), comme `toggleDoorIn`. PUR (nouvelle Scène). */
-export function basculerLaPorteBatie<S extends Pick<Scene, 'flags'>>(scene: S, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart' | 'verrous'>): S {
-  const ouvre = !porteBatieOuverte(scene, porte);
-  const posee = { ...scene, flags: { ...scene.flags, [porteBatieKey(porte.id)]: ouvre } };
-  return ouvre ? defaireLesVerrous(posee, verrousDe(porte)) : posee;
-}
-
-/** `scene`, ses `portes` bâties ouvertes. PUR (nouvelle Scène). */
-export const ouvrirLesPortesBaties = <S extends Pick<Scene, 'flags'>>(scene: S, portes: readonly Pick<PorteDuBati, 'id'>[]): S =>
-  ({ ...scene, flags: { ...scene.flags, ...Object.fromEntries(portes.map((p) => [porteBatieKey(p.id), true])) } });
 
 export const PREFIXE_STRUCTURE_ABATTUE = '__struct_down_';
 
@@ -1194,36 +892,6 @@ export function wallIsOpen(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
 /** Le segment `seg` porte-t-il une échelle (`climb`, LDB 15 l.55) ? */
 export const estUneEchelle = (seg: WallSeg): boolean => seg.climb?.kind === 'ladder';
 
-/** Une arête coupe-t-elle la LIGNE DE VUE ? Frère de `wallIsOpen`, et SEUL prédicat d'opacité d'arête :
- *  une arête OUVERTE (porte ouverte, structure abattue) laisse voir, et parmi celles qui TIENNENT, seules
- *  les Structures déclarées `occulte: false` (herse à barreaux, clôture d'enclos), la croisée ouverte
- *  (`croiseeOuverte`, arbitrage #1712, 2026-09-08) et l'arête qui ne porte qu'une échelle (`estUneEchelle`), sans porte, croisée ni Structure, à ciel ouvert sur ses cases (`casesDeFace`, `plafondDe`)
- *  — sous un plancher, l'échelle de trappe reste un mur (#4106), et la paroi (`climb.kind` `surface`) en est un —, dont la falaise se voit par le relief (`lineOfSight.ts`, `footprint.ts` ; #6523), laissent voir.
- *  L’opacité n’est PAS la franchissabilité : une arête non occultante reste infranchissable
- *  (`wallBetween` ne lit jamais ce prédicat — on voit à travers une herse, on ne la traverse pas). */
-export function areteOcculte(scene: Pick<Scene, 'flags'> & SceneDuVolume, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !wallIsOpen(scene, seg) && !croiseeOuverte(scene, seg) && !(estUneEchelle(seg) && !porteAuteur(seg) && !seg.window && !seg.structure && casesDeFace(seg, 'les-deux').every((c) => plafondDe(scene, { ...c, z: seg.z ?? 0 }, cat) === Infinity)) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
-}
-
-/** Une arête sépare-t-elle deux combattants pour le CORPS À CORPS ? Celle qui coupe la vue (`areteOcculte`), ou celle
- *  qui tient et dont la Structure déclare `arreteLeCoup` : on la regarde à travers sans frapper par-dessus.
- *  LDB 13 l.114 ; #4105. */
-export function areteSepareLeCoup(scene: Pick<Scene, 'flags'> & SceneDuVolume, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return areteOcculte(scene, seg, cat) || (!wallIsOpen(scene, seg) && entreeDe('structures', seg.structure, cat)?.arreteLeCoup === true);
-}
-
-/** Clé de flag des volets d'une arête (`scene.flags`) : `true`, ouverts ; absent, clos comme au départ. */
-export function voletsKey(x: number, y: number, side: WallSide, z = 0): string {
-  return `__volets_${x}_${y}_${side}_${z}`;
-}
-
-/** L'arête `seg` a-t-elle des volets, clos au départ (`shuttered`), qu'un geste ouvre et ferme ? MDG 56 l.168 */
-export const aDesVolets = (seg: WallSeg): boolean => !!seg.window && !!seg.shuttered;
-
-/** Croisée sans volets, ou aux volets ouverts (arbitrage #1712, 2026-09-08) ; aux volets clos, l'arête est son mur. */
-export const croiseeOuverte = ({ flags }: Pick<Scene, 'flags'>, seg: WallSeg): boolean =>
-  !!seg.window && (!seg.shuttered || flags?.[voletsKey(seg.x, seg.y, seg.side, seg.z)] === true);
-
 /** Arête (case, side N/E/S/O) → forme CANONIQUE de stockage (case, N|E) : le `S` de (x,y) est le `N` de (x,y+1), le `O`
  *  de (x,y) le `E` de (x-1,y). */
 export function canonEdge(x: number, y: number, side: CellSide): { x: number; y: number; side: 'N' | 'E' } {
@@ -1257,7 +925,7 @@ export function edgeOf(ax: number, ay: number, bx: number, by: number): { x: num
 /** Une arête séparant deux cases adjacentes du même étage satisfait-elle `prédicat` ? Résolution
  *  d'arête PARTAGÉE par les deux questions qu'on lui pose — « barre-t-elle le pas ? » et « coupe-t-elle
  *  la vue ? » : même géométrie (cardinal seul, cf. `edgeOf`), seul le prédicat par segment diffère. */
-function areteEntre(
+export function areteEntre(
   scene: Scene, ax: number, ay: number, bx: number, by: number, z: number,
   predicat: (seg: WallSeg) => boolean,
 ): boolean {
@@ -1272,117 +940,6 @@ function areteEntre(
  *  qu'elle TIENT — les deux modes d'ouverture sont réunis par `wallIsOpen`. */
 export function wallBetween(scene: Scene, ax: number, ay: number, bx: number, by: number, z = 0): boolean {
   return areteEntre(scene, ax, ay, bx, by, z, (w) => !wallIsOpen(scene, w));
-}
-
-/** Une arête coupe-t-elle la LIGNE DE VUE entre deux cases adjacentes du même étage ? Pendant exact de
- *  `wallBetween` pour la VUE — même arête, même géométrie, prédicat `areteOcculte`. Les deux verdicts
- *  divergent sur une Structure déclarée `occulte: false` : elle barre le pas sans couper la vue. */
-export function areteOcculteEntre(scene: Scene, ax: number, ay: number, bx: number, by: number, z = 0, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return areteEntre(scene, ax, ay, bx, by, z, (w) => areteOcculte(scene, w, cat));
-}
-
-/** Une arête sépare-t-elle pour le CORPS À CORPS deux cases adjacentes du même étage ? Même arête, même géométrie que
- *  `areteOcculteEntre`, prédicat `areteSepareLeCoup`. */
-export function areteSepareLeCoupEntre(scene: Scene, ax: number, ay: number, bx: number, by: number, z = 0, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return areteEntre(scene, ax, ay, bx, by, z, (w) => areteSepareLeCoup(scene, w, cat));
-}
-
-/** Un mur d'arête (`Scene.walls`) est-il franchi par la ligne `from`→`to` ? Bloque la vue
- *  (« pas à travers les murs ») et le contact (`distanceDeContact`). Le test PAR ARÊTE est injectable
- *  (`edgeBlocks`) : le défaut interroge l'OPACITÉ de l'arête (`areteOcculte` sur l'index d'arêtes
- *  `noyau/monde/wallIndex`, O(1) par pas) — jamais sa franchissabilité : une Ligne de Vue n'a pas à savoir si
- *  l'on PASSE, et une herse à barreaux se regarde à travers sans s'ouvrir. La grille d'opacité (`regardSurLaGrille`) injecte un prédicat dont
- *  le verdict est déjà CUIT (arêtes de l'`Occ`, cuites en tableau dans la grille, même verdict). Les diagonales ne croisent pas d'arête
- *  cardinale. */
-export function wallOnSight(scene: Scene, from: Pt, to: Pt, z = 0, edgeBlocks: ((ax: number, ay: number, bx: number, by: number) => boolean) | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (!scene.walls?.length) return false;
-  const blk = edgeBlocks ?? ((ax, ay, bx, by) => areteOcculteEntre(scene, ax, ay, bx, by, z, cat));
-  // Supercover de `from` à `to`, extrémités incluses, parcouru EN PLACE : ce chemin est le plus chaud du
-  // brouillard — un rayon par case vue, une case par pas — et n'a besoin d'aucun tableau ni point
-  // intermédiaire matérialisé.
-  const steps = chebyshev(to, from);
-  let ax = from.x, ay = from.y;
-  for (let i = 1; i <= steps; i++) {
-    const bx = pasDuTrajet(from.x, to.x, i, steps);
-    const by = pasDuTrajet(from.y, to.y, i, steps);
-    const px = ax, py = ay;
-    ax = bx; ay = by;
-    if (px !== bx && py !== by) {
-      // Pas DIAGONAL : le rayon franchit le coin partagé. Bloqué si les DEUX contournements
-      // orthogonaux du coin (via (bx,py) et via (px,by)) sont murés — un mur droit bloque, mais
-      // on peut « jeter un œil » au-delà de l'EXTRÉMITÉ d'un mur (un seul côté muré).
-      const blocked1 = blk(px, py, bx, py) || blk(bx, py, bx, by);
-      const blocked2 = blk(px, py, px, by) || blk(px, by, bx, by);
-      if (blocked1 && blocked2) return true;
-    } else if (blk(px, py, bx, by)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-/** Tuiles de PASSERELLE marchables de la couche AU-DESSUS de l'arête (`seg.z + 1`) — la case
- *  porteuse `(seg.x,seg.y)` et sa voisine à travers l'arête (`casesDeFace` `les-deux`), prises à cette couche
- *  et filtrées sur la marchabilité du terrain (`terrainWalkable`/`tileAt`). Quand la structure portant la
- *  passerelle est abattue, ces tuiles s'effondrent (cf. `collapseStructure`). Ne renvoie QUE celles
- *  réellement praticables (la passerelle réelle) ; les arêtes obliques (`\\`,`/`) n'ont pas de voisine. */
-export function parapetTilesAbove(scene: Scene, seg: { x: number; y: number; side: WallSide; z?: number }, cat: Catalogue = catalogueDuProcessus()): { x: number; y: number; z: number }[] {
-  const z = (seg.z ?? 0) + 1;
-  return casesDeFace(seg, 'les-deux')
-    .filter((c) => terrainWalkable(tileAt(scene, c.x, c.y, z, cat), cat))
-    .map((c) => ({ x: c.x, y: c.y, z }));
-}
-
-/** Le sol d'une scène neuve : une couche au terrain de la semence (`semences-de-scene.json`). */
-function coucheDeSemence(w: number, h: number, terrain: Terrain): Scene['layers'] {
-  return [{ z: 0, tiles: new Array<Terrain>(w * h).fill(terrain) }];
-}
-
-/** Scène neuve — pose les défauts EXPLICITES au lieu de laisser `undefined` : le contrôle d'inspecteur
- *  affiche alors la valeur RÉELLEMENT effective (2 m, horloge) au lieu d'un simple placeholder vide qui
- *  laisserait l'auteur deviner (#841 FU-A). `environment` reste absent : « non spécifié » (aucun bonus de
- *  Domaine) est une valeur légitime à part entière, pas un défaut caché.
- *  Tout ce que la scène reçoit ici vient de la SEMENCE éditable (`semences-de-scene.json`, #1716) :
- *  ce module ne choisit ni matière, ni terrain, ni échelle. `ambientLight` ABSENT de la semence
- *  vaut `auto` — la sentinelle est l’absence côté semence (champ typé `idDe('lightLevel')`), et la
- *  scène produite la porte EN CLAIR. L'`id` vient de l'appelant : l'hôte le forge
- *  unique (`idDEntropie`, `src/hote/entropie.ts`, #2817). */
-export function emptyScene(id: string, w = 20, h = 15, cat: Catalogue = catalogueDuProcessus()): Scene {
-  const semence = cat['semences-de-scene.json'];
-  return {
-    type: 'scene',
-    id,
-    label: 'Nouvelle scène',
-    dimensions: { w, h },
-    ambiance: semence.ambiance,
-    metresPerTile: semence.metresPerTile,
-    ambientLight: semence.ambientLight ?? 'auto',
-    reliefDefaults: structuredClone(semence.reliefDefaults), // #2097
-    roofDefaults: structuredClone(semence.roofDefaults), // #2097
-    layers: coucheDeSemence(w, h, semence.terrain.id),
-    entities: [],
-    dialogues: [],
-    triggers: [],
-    encounters: [],
-    flags: {},
-  };
-}
-
-/**
- * Complète les COLLECTIONS qu'une Scène PROUVÉE peut omettre (optionnelles à `sceneSchema`, requises
- * sur `Scene`). Appelée APRÈS la porte du schéma, par `parseProject` (`projetSchema`) et
- * `parseSceneDeProjet` (`sceneSchema`) (`worldMap.ts`) : jamais un `?? []` saupoudré côté
- * consommateur. PUR — ne mute pas `s`. */
-export function normalizeScene(s: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
-  return {
-    ...s,
-    layers: s.layers ?? coucheDeSemence(s.dimensions.w, s.dimensions.h, cat['semences-de-scene.json'].terrain.id),
-    entities: s.entities ?? [],
-    dialogues: s.dialogues ?? [],
-    triggers: s.triggers ?? [],
-    encounters: s.encounters ?? [],
-    flags: s.flags ?? {},
-  };
 }
 
 /** Les dialogues que la scène `scene` déclare, par identifiant (`sceneSchema`, portée `dialogues`). */

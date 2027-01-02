@@ -21,6 +21,7 @@ import { transformSkillTree } from '../agents/compat-core.mjs'
 import { envDeDepotForge, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
 import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { DEPOT } from '../guards/lib/ticketsGh.mjs'
+import { resoudreOutilLocal } from '../lancer-local.mjs'
 import { gitDe, resultatDeGit } from '../test/gitDeBanc.mjs'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { BANC_DES_ECRIVAINS, essayer, lancerEnFond } from './essai.mjs'
@@ -33,16 +34,21 @@ const RACINE = fileURLToPath(new URL('../..', import.meta.url))
 const ci = (filtre = 'chantier/**') =>
   `name: CI\non:\n  push:\n    branches: ['${filtre}']\njobs:\n  types:\n    steps:\n      - run: npm run typecheck\n`
 
-/** Un dépôt forgé sur `BRANCHE`, `origin` celui du hook, `origin/main` à sa fondation, `ci.yml` = `ci()` sauf
- *  `ciYml: null`. */
-const forger = (fichiers, { ciYml = ci() } = {}) => instanceDeDepot({
-  fichiers: { 'README.md': 'socle\n', ...(ciYml === null ? {} : { '.github/workflows/ci.yml': ciYml }), ...fichiers },
-  branche: BRANCHE, origin: `https://github.com/${DEPOT}.git`, refs: { 'refs/remotes/origin/main': 'HEAD' }, message: 'socle',
-})
-
 const ecrireDans = (racine, rel, texte) => {
   mkdirSync(dirname(join(racine, rel)), { recursive: true })
   writeFileSync(join(racine, rel), texte)
+}
+
+/** Un dépôt forgé sur `BRANCHE`, `origin` celui du hook, `origin/main` à sa fondation, `ci.yml` = `ci()` sauf
+ *  `ciYml: null`, un vitest installé hors de git. */
+const forger = (fichiers, { ciYml = ci() } = {}) => {
+  const depot = instanceDeDepot({
+    fichiers: { '.gitignore': 'node_modules\n', 'README.md': 'socle\n', ...(ciYml === null ? {} : { '.github/workflows/ci.yml': ciYml }), ...fichiers },
+    branche: BRANCHE, origin: `https://github.com/${DEPOT}.git`, refs: { 'refs/remotes/origin/main': 'HEAD' }, message: 'socle',
+  })
+  ecrireDans(depot.racine, 'node_modules/vitest/package.json', '{ "name": "vitest", "bin": { "vitest": "./vitest.mjs" } }\n')
+  ecrireDans(depot.racine, 'node_modules/vitest/vitest.mjs', '')
+  return depot
 }
 
 /** `essayer` dans `racine`, sous l'environnement d'un dépôt forgé, coutures posées ; `lancer`, `mesurerComptes` et
@@ -186,6 +192,16 @@ test('préflight du train — une branche hors des `push.branches` de ci.yml est
   try {
     const verdict = await essai(racine)
     assert.match(refusDe(verdict, 'publication'), /la branche chantier\/9999 ne déclenche pas `ci\.yml` \(push\.branches : feat\/\*\*\)/)
+  } finally { rmSync(racine, { recursive: true, force: true }) }
+})
+
+test('#5616 préflight du train — vitest absent de l’arbre est refusé à la publication, du texte de `resoudreOutilLocal`', async () => {
+  const { racine } = forger({})
+  try {
+    rmSync(join(racine, 'node_modules'), { recursive: true })
+    const verdict = await essai(racine)
+    assert.deepEqual(verdict.refus.get('publication'), [resoudreOutilLocal(racine, 'vitest', 'vitest').refus])
+    assert.equal(verdict.code, 1)
   } finally { rmSync(racine, { recursive: true, force: true }) }
 })
 

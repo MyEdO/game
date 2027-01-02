@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { applyOps } from './ops';
 import { skillDRBonusLines, incomingAttackLines } from './ops/passifs';
 import { attackHasKeyword, incomingDamageNullified } from './mitigation';
-import { settleHealedCriticals } from './trauma';
+import { settleHealedCriticals } from './evolutionDesTraumas';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById } from './items/gabarit';
 import { garanti } from '../lib/garanti';

@@ -2,7 +2,8 @@ import { emporterHorsDuBord } from '../stationABord';
 import { echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { ScheduledEffect, ScheduledRespawn } from '../pendings/echeances';
 import type { CascadeStep } from '../pendings/cascade';
@@ -25,7 +26,7 @@ import type { FaitAccompli } from '../../engine/actesReconnus';
 import { chaosDomainOf } from '../../engine/combatFeatures/dispatch';
 import { slBonus, valeurSansTirage } from '../../engine/formule';
 import type { DrsDuCtx } from '../../engine/formule';
-import { EMPTY_FLOW, reecrireFlow, SELF_REF } from '../../engine/flowCore';
+import { EMPTY_FLOW, SELF_REF } from '../../engine/flowCore';
 import type { FlowTest } from '../../engine/flowCore';
 import { applyOps } from '../../engine/ops';
 import { formulaExpectation, type FormuleSansTirage } from '../../engine/ops/formules';
@@ -46,14 +47,17 @@ import { campOf, effectivelyHostile } from '../../engine/relations';
 import { objetSourceDeLArme } from '../../engine/weaponLoad';
 import { mainLibrePour } from '../../engine/items/reception';
 import { lacherLeBouclierDuBinome } from '../objetsAuSol';
-import { isOutOfAction, isActionLocked, removeActiveEffects } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { isActionLocked, removeActiveEffects } from '../../engine/conditions';
 import { souffleDuType } from '../../engine/creatureAttacks';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
-import { portesMagiquesPour, zoneTraversee, zoneCovers, zoneEpuisee } from '../monde/zones';
+import { passifsDesZones } from '../monde/auras';
+import { portesMagiquesPour, zoneTraversee, zoneCovers, zoneEpuisee, zonesEnJeu } from '../monde/zones';
 import type { Teleportation } from '../monde/zones';
 import { batimentDeLArete, batimentTientEn, casesDuBatiment, deplacerLeBatiment } from '../batimentDeplace';
 import { casesDuDecor, decorDeLaScene, decorTientEn, decorVise, deplacerLEntite, sansLeDecor } from '../monde/decorVise';
 import { facesDuDe } from '../../engine/tables';
+import { manqueDAir, prepareBreathHold } from '../../engine/suffocation';
 import { deDeDispersion, rangeeADistance, rangeeDeDispersion, scatter } from '../../engine/scatter';
 import { lancerDe } from '../../engine/dispel';
 import { TIME_COST } from '../../engine/timeCost';
@@ -77,20 +81,24 @@ import { sensDepuis } from '../monde/projection';
 import type { MoveEnv, Pt } from '../monde/path';
 import type { pushAway } from '../monde/projection';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/grid';
-import { harmOfOps, poidsDuMal, bestAttackEV } from '../monde/aiSpellValue';
+import { harmOfOps, bestAttackEV } from '../monde/aiSpellValue';
+import { poidsDuMal } from '../monde/pesees';
 import { bus, EVT } from '../bus';
 import { moveEnv, combatantsWithinRadius, arriveeOccupee, barrieresContre, seChevauchent } from '../monde/combatGeometry';
 import { caseLibreAutourDe, displaceSmaller, occupantsDeLArrivee, placeDArrivee, applyZoneCrossings, emettreLeDeplacement } from '../combatPlacement';
 import { revealPurpose } from '../effets/journal';
 import { changerLesZones, estLaFinDeLaPeur } from '../effets/echeances';
 import { aiDriven } from '../netOwnership';
-import { jouerLaRepartition, runCombatFlow, routeTriggeredTest } from './triggeredTest';
-import type { ExecCtx } from './triggeredTest';
+import { jouerLaRepartition, runCombatFlow } from './triggeredTest';
+import { routeTriggeredTest } from './testsSubis';
+import type { ExecCtx } from './jetDuTestDeclenche';
 import { apresLaMarche } from './etrier';
 import { eprouverLeSeuil } from '../entree';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { pushStep } from '../cascade';
-import { surfaceOf, choiceStep, pushDie } from '../rollSeam';
+import { surfaceOf } from '../surfaceDesJets';
+import { choiceStep } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { porteurDuFlow } from '../compagnies';
@@ -100,6 +108,7 @@ import { porteursDuDeplacement, journaliserLEscalade, noteApproachMove } from '.
 import { avantageDesEngages, epargneParAlliance, poserLesPeurs, passeDePsy, dueDeSource, combatPsychBands } from './psychologie';
 import type { SourceNeuve } from './psychologie';
 import type { SouffleDuSort, LigneDeSouffle } from './lancer';
+import { reecrireFlow } from '../../engine/marcheDuFlux';
 
 /**
  * OUVRE à la porte de dé de monde la Dispersion `d` (#1508) : le dé de direction du diagramme, puis, si sa rangée décale,
@@ -195,7 +204,7 @@ export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx,
       divinite: ctx.divinite,
       issue: ctx.issue, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, drDOption: ctx.drDOption, ...(op.durationRounds === undefined ? { rounds: ctx.defaultDurationRounds ?? null, jusqua: ctx.defaultUntilTime } : { rounds: valeurSansTirage(op.durationRounds, ctx.caster ?? cible, get().catalogue) }),
       ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}), ...(ctx.lancement ? { lancement: ctx.lancement } : {}),
-      cibleId: cible.id, centre: ctx.centreDeZone ?? (op.surLaCible ? cible.pos : undefined),
+      cibleId: cible.id, centre: ctx.centreDeZone ?? (op.surLaCible ? cible.pos : undefined), ...(op.corps && ctx.casesDeZone ? { cases: ctx.casesDeZone } : {}),
     }),
     onOrdre: (op, cible, ctx) => ordonnerAuxInvoques(get, set, op, cible, ctx),
     onReconstitution: (op, tirage, cible, ctx) => programmerLaReconstitution(get, set, ctx.caster ?? cible, op, tirage, ctx.source),
@@ -771,13 +780,20 @@ export function souffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souff
 }
 
 /** `c` et les corps qu'il emmène vont au bout de `chemin`, les zones de `traversees` et leurs effets de déplacement joués ; rien n'en est
- *  dépensé. Rend si l'un de ces effets a joué (`emettreLeDeplacement`) ou s'il a éprouvé une barrière ou un seuil (`eprouverLeSeuil`) : il ne s'annule plus. */
+ *  dépensé. Entré de son gré où l'air manque, `c` a retenu son souffle (`prepareBreathHold`, LDB 18 l.344 ; maison : son
+ *  propre déplacement le trouve prêt, une fuite forcée non). Rend si l'un de ces effets a joué (`emettreLeDeplacement`) ou
+ *  s'il a éprouvé une barrière ou un seuil (`eprouverLeSeuil`) : il ne s'annule plus. */
 export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], traversees: Pt[], allure?: 'course'): boolean {
   const battle = garanti(get().battle, c.id, 'combat du déplacement');
   const from = { ...garanti(c.pos, c.id, 'case du mobile') };
-  if (isActionLocked(c, get().catalogue)) lacherLeBouclierDuBinome(get, set, c); // fuite forcée : ZI 44 l.55
+  const { catalogue: cat } = get(), fuiteForcee = isActionLocked(c, cat), respirait = !manqueDAir(c, cat);
+  if (fuiteForcee) lacherLeBouclierDuBinome(get, set, c); // ZI 44 l.53
   const corps = corpsEntraines(battle, c);
-  placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], get().catalogue);
+  placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], cat);
+  if (respirait && !fuiteForcee) {
+    const passifsProjetes = passifsDesZones(get().scene, battle.combatants, zonesEnJeu({ battle }), cat).get(c.id);
+    if (manqueDAir({ ...c, passifsProjetes }, cat)) prepareBreathHold(c, cat);
+  }
   displaceSmaller(get, set, mountOf(battle, c) ?? c); // un grand « dégage » les plus petits sous son empreinte (LDB 85 l.374)
   apresLaMarche(get, c, chemin);
   for (const k of corps) get().orienterSelonLeChemin(k.id, chemin);

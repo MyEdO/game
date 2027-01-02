@@ -4,6 +4,7 @@ import { trace } from '../atelier';
 import { afterEach, expect, it, vi } from 'vitest';
 import { monterAtelierHabitants } from '../../../hotes/pions/atelierHabitants';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
+import { enTexte } from '../../../src/lib/enTexte';
 
 const etal = { id: 'etal', adresse: 'pont', x: 8, z: 7, lacet: 10, solM: 4, assise: { sur: 'siege', hautM: 0.6 } }, foire = { ...etal, id: 'foire', z: 5 }, ronde = { id: 'ronde', x: 1, z: 2, lacet: 3 };
 const original = {
@@ -36,7 +37,7 @@ async function monter({ conflit = false, servi = {} }: { conflit?: boolean; serv
     if (url === 'bourg/releve/evenements.json') return Response.json([{ id: 'foire', nom: 'La foire', adresse: 'pont', debut: 720, fin: 780 }, { id: 'ronde', nom: 'La ronde', adresse: 'pont', debut: 800, fin: 820, tournee: [{ place: 'ronde' }] }]);
     if (url !== 'villes/ville-test/habitants') throw new Error(url);
     if (init?.method !== 'PUT') return Response.json({ habitants: [habitant, hugo], places, empreinte, ...servi });
-    const corps = JSON.parse(String(init.body));
+    const corps = JSON.parse(enTexte(init.body));
     recu(corps);
     if (conflit) return Response.json({ raison: 'Modifié ailleurs' }, { status: 409 });
     habitant = corps.habitant;

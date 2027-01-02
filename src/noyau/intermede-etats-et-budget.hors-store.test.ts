@@ -8,6 +8,8 @@
  *
  * Les rangées et les entrées se lisent dans la donnée par leur FORME (ops, champs), jamais par leur id.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { offertASonEdition } from '../data/schemas/catalogue/catalogue';
 import { optionDOffice } from '../engine/flowCore';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -15,7 +17,7 @@ import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
 import type { Money } from '../engine/money';
-import { ACTIVITIES, offertASonEdition } from '../data';
+import { ACTIVITIES } from '../data';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, jetSansEffet } from './cascade.testkit';
 import { confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet, expertDeTest } from './interlude.testkit';
@@ -170,7 +172,7 @@ describe('achat de rangée : la Bourse du porteur, jamais celle du groupe (CRB 0
 });
 
 describe('l’expert connu : sans Activité au LDB, pour son Endeavour au CRB (LDB 23 l.124, CRB 048 l.88)', () => {
-  const consulter = (edition: '4e' | '5e') => ACTIVITIES.find((a) => offreALOp(a, 'expertTrouve') && !a.blocked && offertASonEdition(a, edition))!;
+  const consulter = (edition: '4e' | '5e') => ACTIVITIES.find((a) => offreALOp(a, 'expertTrouve') && !a.blocked && offertASonEdition(a, edition, catalogueDuProcessus()))!;
 
   it('héros 4e qui connaît son expert : la consultation ne coûte aucune Activité ; héros 5e : une', () => {
     for (const [edition, cout] of [['4e', 0], ['5e', 1]] as const) {

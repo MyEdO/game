@@ -5,13 +5,11 @@
  * de terrain, et les VÉRITÉS DE SCÈNE (visible/surplomb/fantôme/surplomb plein). PUR et
  * projection-agnostique : géométrie en unités de GRILLE + MÈTRES (`GP`), aucune notion de caméra.
  */
-import { Scene, structureIsDown, tileAt, tileCollapsed, wallEnds, type ArchitectureBody, type CellSide, type SceneDuVolume } from '../scene';
+import { structureIsDown, tileAt, tileCollapsed, wallEnds, type ArchitectureBody, type CellSide, type SceneDuVolume } from '../scene';
 import { METRES_PER_LEVEL } from '../relief';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { estAbsent, terrainBuilt, terrainMatiere, terrainPriority, terrainSolidHeightM, terrainWalkable } from '../terrain';
-import type { Face, FloorEl } from './types';
-import { viewedBuilder, type Viewed } from './viewTruth';
-import { memoParIdentite } from '../../../lib/memoParIdentite';
+import type { Face } from './types';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { dessusDe, displayHeightAt, facesDuDessus, parois, presenteDansLaGrille, profilDArete, rejointAPied } from './pente';
@@ -129,16 +127,6 @@ function overhangSupportZ(scene: SceneDuVolume, x: number, y: number, z: number,
     if (terrainWalkable(tileAt(scene, x, y, lowerZ, cat), cat)) supportZ = lowerZ;
   }
   return supportZ;
-}
-
-/** Étage de SOL effectif sous (x,y) pour le BROUILLARD : à un trou (tuile ABSENTE) de l'étage actif, on retombe
- *  sur le premier sol en dessous → le voile reflète la visibilité du CONTREBAS (vu par le trou) au lieu
- *  d'un noir « inconnu » qui masquerait l'étage inférieur. Mono-niveau (pas de trou) ⇒ `activeZ`.
- *  Une seule vérité de voile pour le builder (surplomb PLEIN) et la teinte de visibilité du monde. */
-export function fogFloorZ(scene: Scene, x: number, y: number, activeZ: number, cat: Catalogue = catalogueDuProcessus()): number {
-  for (let zz = activeZ; zz >= 0; zz--)
-    if (scene.layers.some((l) => l.z === zz) && !estAbsent(tileAt(scene, x, y, zz, cat), cat)) return zz;
-  return activeZ;
 }
 
 /** Coins de GRILLE (±0.5) des extrémités de l'ARÊTE `side` de la case (x,y), dans l'ordre HORAIRE de
@@ -305,104 +293,4 @@ export function floorFaces(scene: SceneDuVolume, x: number, y: number, z: number
     });
   }
   return faces;
-}
-
-/** Vérité de JEU pilotant la sélection des couches (PAS une caméra) : `activeZ` = étage de la zone
- *  active (combattant actif / groupe), `viewZ` = ISOLEMENT d'un seul étage — chemin de PRODUCTION (la
- *  vue du dessus et la minimap n'affichent qu'un plancher, l'appelant y passe l'étage actif) autant que
- *  d'inspection (`viewLevel`). `null` ⇒ l'étage actif et le contrebas, le contexte utile de l'iso.
- *  `allies` = positions du groupe : vérité de CUTAWAY (un ornement de faîte est masqué quand son toit
- *  est levé pour montrer l'intérieur — MÊME `roofHidden` que `buildRoofs`) ; n'active PAS le tri par
- *  couche (seuls `activeZ`/`viewZ` le font), donc le POV peut le fournir sans culler ses props d'étage. */
-export interface FloorView {
-  activeZ?: number;
-  viewZ?: number | null;
-  allies?: { x: number; y: number }[];
-}
-
-/** GÉOMÉTRIE des sols + la RÈGLE de vue de chacun (ses `visKeys`) — dérivée UNE fois par scène × étage
- *  rendu, jamais au pas (#808). Couches émises : l'ACTIVE + celles du DESSOUS (z ≤ activeZ) — d'en haut
- *  on voit le contrebas par le puits ; d'en bas on ne dessine pas les étages pleins au-dessus.
- *  AU-DESSUS de la zone active, SEULS les SURPLOMBS (tablier/loge) sont émis, tagués `ghost` (silhouette
- *  translucide côté stage), borné aux scènes multi-couches. */
-function floorGeometry(scene: Scene, view: FloorView | undefined, cat: Catalogue): Viewed<FloorEl>[] {
-  const activeZ = view?.activeZ ?? 0;
-  const viewZ = view?.viewZ ?? null;
-  const { w, h } = scene.dimensions;
-  const multiLayer = scene.layers.length > 1;
-  const out: Viewed<FloorEl>[] = [];
-  for (const lvl of scene.layers) {
-    if (viewZ != null && lvl.z !== viewZ) continue; // isole : seule la couche isolée
-    const layerGhost = viewZ == null && lvl.z > activeZ; // couche au-dessus de la zone active
-    if (layerGhost && !multiLayer) continue;
-    const montants = montantsDeLaCouche(scene, lvl.z, cat);
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) {
-        const overhang = isOverhang(scene, x, y, lvl.z, cat);
-        // Le TOIT d'un bloc plein (chemin de ronde sur le mur) n'est pas un surplomb flottant → jamais
-        // fantôme : dessiné opaque comme le bloc qu'il coiffe, même vu d'un étage inférieur.
-        const caps = capsSolid(scene, x, y, lvl.z, cat);
-        const ghost = layerGhost && !caps; // tablier au-dessus de la zone active → fantôme ; pas un toit de bloc
-        if (ghost && !overhang) continue; // au-dessus : SEULEMENT les surplombs
-        const faces = floorFaces(scene, x, y, lvl.z, overhang, montants.get(`${x},${y}`) ?? [], cat);
-        if (!faces) continue;
-        // RÈGLE GÉNÉRALE du surplomb : il ne s'efface (fantôme translucide) que pour ne pas masquer une
-        // SURFACE VISIBLE en dessous. Là où l'étage du dessous n'est PAS visible (occulté/brouillard),
-        // rien à protéger → surplomb PLEIN : dessiné opaque comme la structure qu'on perçoit (un rempart
-        // en bord de carte) et AU-DESSUS du voile, au lieu d'être mangé par l'ombre.
-        //
-        // BLOC SOLIDE (mur : terrain à `solidHeightM`) : OPAQUE → jamais « visible » lui-même (le rayon
-        // vers lui est bloqué par lui-même, son intérieur n'est pas éclairé). Comme un WallSeg (cf.
-        // `buildWalls`), on le dessine AU-DESSUS du voile — structure PERÇUE, opaque — dès qu'une case
-        // OUVERTE qu'il borde est en vue ; sinon il serait grisé sous la brume alors qu'on le voit se
-        // dresser devant soi. `!ghost` : au-dessus de la zone active, seul le surplomb PLEIN décide.
-        // Le TOIT d'un bloc plein (`caps`) suit la même règle : perçu (opaque, au-dessus du voile) dès
-        // qu'une case ouverte QU'IL BORDE — à son étage OU à celui du bloc en dessous (la cour au pied du
-        // mur) — est en vue, sinon le chemin de ronde serait grisé alors qu'on voit le rempart d'en bas.
-        const perceivable = terrainSolidHeightM(tileAt(scene, x, y, lvl.z, cat), cat) > 0 || caps;
-        const neighbourKeys: string[] = [];
-        if (!ghost && perceivable)
-          for (const s of SIDES) {
-            const [dx, dy] = NEIGHBOURS[s];
-            neighbourKeys.push(`${x + dx},${y + dy},${lvl.z}`);
-            if (caps) neighbourKeys.push(`${x + dx},${y + dy},${lvl.z - 1}`);
-          }
-        out.push({
-          off: {
-            kind: 'floor',
-            key: `floor:${x},${y},${lvl.z}`,
-            cell: { x, y, z: lvl.z },
-            faces,
-            states: { visible: false, overhang, ghost, solidOverhang: false },
-          },
-          rule: ghost
-            ? { kind: 'horsVue', key: `${x},${y},${fogFloorZ(scene, x, y, activeZ, cat)}` }
-            : neighbourKeys.length
-              ? { kind: 'enVue', keys: neighbourKeys }
-              : { kind: 'jamais' },
-        });
-      }
-  }
-  return out;
-}
-
-const solsPourLeCatalogue = memoParIdentite((cat: Catalogue) => viewedBuilder<Scene, FloorEl, FloorView>({
-  derive: (scene, view) => floorGeometry(scene, view, cat),
-  key: (view) => `${view?.activeZ ?? 0}|${view?.viewZ ?? null}`,
-  // Vérité VRAIE = dessiné AU-DESSUS du voile ; sur un FANTÔME c'est le surplomb PLEIN (opaque, il ne
-  // protège plus rien en dessous), les deux vérités du sol n'en font qu'UNE (cf. géométrie ci-dessus).
-  withTruth: (off) => ({
-    ...off,
-    states: { ...off.states, visible: true, ...(off.states.ghost ? { solidOverhang: true } : {}) },
-  }),
-}));
-
-/** Éléments `floor` de la scène. `visible` absent ⇒ tout visible (éditeur/QC). La GÉOMÉTRIE est retenue par
- *  catalogue et scène (`viewedBuilder`) : un pas qui ne change que le brouillard ne re-dérive AUCUNE face — il ne
- *  bascule que la vérité de vue des sols concernés, et rend le TABLEAU PRÉCÉDENT si aucun n'a bougé. */
-export function buildFloors(
-  scene: Scene, visible: ReadonlySet<string> | undefined = undefined, view: FloorView | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): FloorEl[] {
-  return solsPourLeCatalogue(cat)(scene, visible, view);
 }

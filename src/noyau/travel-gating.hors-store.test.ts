@@ -14,13 +14,14 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { beginShipwreck } from './shipwreck';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { campaignStart } from '../engine/clock';
-import type { TravelPlan } from './travelFlow';
+import type { TravelPlan } from './devisDeTrajet';
 import type { WorldMap } from './worldMap';
 import { entreeDeJalon } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

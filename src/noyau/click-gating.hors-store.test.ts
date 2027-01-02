@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 

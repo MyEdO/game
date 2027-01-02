@@ -11,12 +11,12 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
 import { hydratePoste } from '../engine/items/postes';
 import { desDOups, incidentDeTir } from '../engine/oups';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { weaponLoaded, type WeaponLoadState } from '../engine/weaponLoad';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { AuthoredShipPoste, Combatant, ShipPoste } from '../engine/types';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { applyShipPostes, armeDeLaRecharge, seuilDeRecharge, serveChef } from './monde/shipPostes';
 import { applyOups } from './combat/oups';
 import { attackEnv } from './combat/environnement';
@@ -24,7 +24,7 @@ import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { openAttackCascade } from './combat/attaque';
 import { ouvrirLaRecharge } from './combat/etapes';
-import { placedZoneValidAt } from './combat/incantation';
+import { placedZoneValidAt } from './combat/poseDuSort';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
@@ -37,6 +37,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { bordeeDeLIA } from './equipageEnCombat.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CARACS = { 'capacite-de-combat': 30, 'capacite-de-tir': 60, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 40, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const NU = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -221,7 +222,7 @@ describe('table des Incidents de Tir du Dwarf Player’s Guide (DPG 27 l.11-18)'
   });
 });
 
-describe('tir indirect (DPG 27 l.38, l.54 ; AA 78 l.35, l.37)', () => {
+describe('tir indirect (DPG 27 l.38, l.54 ; AA 78 l.33, l.35)', () => {
   const TIR = refDeRegle('tir-indirect'), SOUTIEN = refDeRegle('soutien');
   /** Les lignes du tir de `engin` sur la cible, derrière un mur si `mur`, `guetteurs` alliés la voyant, à `augmentation` en Projectiles. */
   function tir(engin: string, { mur = false, guetteurs = 0, augmentation = 5 } = {}) {
@@ -359,7 +360,7 @@ describe('bordée ratée : chaque pièce lit son Incident sur son d100 (MDG 73 l
   /** La volée des pièces de la nef, leurs d100 à `jets`, ratée sauf `reussie`. */
   function volee(jets: number[], { merScale = false, reussie = false } = {}): boolean {
     const nef = de('nef');
-    const tirs = nef.postes!.flatMap((p, i) => resolveVolley(nef, [p], reussie ? 2 : -2, reussie, nef.crewIds!.map(de), { merScale }, g().catalogue)
+    const tirs = nef.postes!.flatMap((p, i) => resolveVolley(nef, [p], reussie ? 2 : -2, reussie, nef.crewIds!.map(de), merScale ? nef.crewIds!.map(de) : undefined, g().catalogue)
       .map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue, de: jets[i] })));
     return jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'cible', actedAvant: false, tirs });
   }

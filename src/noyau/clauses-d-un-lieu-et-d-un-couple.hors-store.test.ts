@@ -3,13 +3,13 @@
  *  DSLF 024 l.11 ; ADE3 34 l.47 ; RM 48 l.67, l.83 ; LDB 49 l.20 ; ADE3 64 l.21 ; LDB 43 l.50 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, Weapon } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
@@ -18,7 +18,7 @@ import { avecLaPosition } from './compagnies';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { facteurDuPrixDesAliments, jouerLOpDIntermede } from './opsDIntermede';
-import { barterQuote, devisDeTroc, type MerchantState } from './merchantFlow';
+import { type MerchantState } from './etalDuMarchand';
 import { troquer } from './marchand.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { ficheDuPorteur } from './ficheDuPorteur';
@@ -39,9 +39,12 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import { finDeSaison } from '../engine/saisons';
-import { AVAILABILITIES, type ItemInstance } from '../engine/types';
+import { AVAILABILITIES, sourceDeRangee, type ItemInstance } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest } from './testDeScene.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { barterQuote, devisDeTroc } from './troc';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };
@@ -52,16 +55,16 @@ const PECHE_AU_DELIT = { op: 'effetsDeclenches', effects: [{ trigger: 'onDelit',
 
 describe('`reportDesBlessures` (DSLF 024 l.11)', () => {
   const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
-  const touche = (woundsLost: number): AttackResult => ({
-    hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  });
+  const touche = (woundsLost: number): AttackResult => (naitreLaTouche({
+    attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, 'gardee'));
   let banc: Banc;
   let H: Combatant;
   let E: Combatant;
   beforeEach(() => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
     ({ H, E } = heroFaceAUnEnnemi(banc, testScene()));
-    for (const c of [H, E]) { c.wounds = blessuresDeBase(90, 90, c); c.fate = 0; Object.assign(c.characteristics, { force: 30, endurance: 30, 'capacite-de-combat': 30 }); }
+    for (const c of [H, E]) { poserLesBlessures(c, blessuresDeBase(90, 90, c)); c.fate = 0; Object.assign(c.characteristics, { force: 30, endurance: 30, 'capacite-de-combat': 30 }); }
     Object.assign(E.characteristics, { force: 50, endurance: 50 });
     for (const [a, b] of [[H, E], [E, H]] as const) a.engagedWith = [b.id];
   });
@@ -199,7 +202,7 @@ describe('`poserLEtatDuLieu` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
     banc.setState({ screen: 'interlude' });
     banc.actions.ouvrirLInterlude(1);
     tirerSansEffet(banc.getState);
-    if (tiree) for (const op of CAT['tables.json']!.flatMap((x) => ('entries' in x ? (x.entries as { id: string; ops: GameOp[] }[]) : [])).find((r) => r.id === 'mauvaise-recolte')!.ops) jouerLOpDIntermede(banc.getState, banc.setState, op as never, ['paysan'], { source: 'mauvaise-recolte' as never });
+    if (tiree) for (const op of CAT['tables.json']!.flatMap((x) => ('entries' in x ? (x.entries as { id: string; ops: GameOp[] }[]) : [])).find((r) => r.id === 'mauvaise-recolte')!.ops) jouerLOpDIntermede(banc.getState, banc.setState, op as never, ['paysan'], { source: sourceDeRangee('mauvaise-recolte') });
     return banc;
   };
   const jours = (n: number) => n * MINUTES_PER_DAY;
@@ -238,8 +241,8 @@ describe('`poserLEtatDuLieu` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
   });
 
   it('la fin de saison : au début du calendrier de la suivante', () => {
-    const mi = fromDate({ annee: 2512, mois: 4, jour: 1, heure: 0, minute: 0 });
-    expect([finDeSaison(mi, 0), finDeSaison(mi, 1), finDeSaison(mi, 4)].map((m) => { const d = toDate(m); return [d.annee, d.mois?.index, d.jour]; })).toEqual([[2512, 6, 17], [2512, 9, 18], [2513, 6, 17]]);
+    const mi = fromDate({ annee: 2512, mois: 'sommerzeit', jour: 1, heure: 0, minute: 0 });
+    expect([finDeSaison(mi, 0), finDeSaison(mi, 1), finDeSaison(mi, 4)].map((m) => { const d = toDate(m); return [d.annee, d.mois?.id, d.jour]; })).toEqual([[2512, 'nachgeheim', 17], [2512, 'kaldezeit', 18], [2513, 'nachgeheim', 17]]);
     expect(finDeSaison(finDeSaison(mi, 0), 0)).toBe(finDeSaison(mi, 1));
     expect(finDeSaison(mi, 0) - mi).toBeGreaterThan(jours(30));
   });

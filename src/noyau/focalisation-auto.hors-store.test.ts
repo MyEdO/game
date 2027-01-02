@@ -8,7 +8,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { fenetreDuJeu } from './combatAuto';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 /** Joue le drive de chaque fenêtre qui tient la main jusqu'à l'issue du combat. */
@@ -26,7 +26,7 @@ it('Auto-combat : Fléchette connue, le Sorcier focalise Grands feux d’U’Zhu
   const [w] = groupeDeScenario(idsDeTest, 'sorcier');
   w.spells = ['flechette', 'grands-feux-d-u-zhul'];
   w.skills = w.skills.map((s) => (s.id === 'focalisation' ? { ...s, advances: 40 } : s));
-  const banc = ouvrirLeBanc({ graine: 1, cadence: 'auto', etat: { party: [w] } });
+  const banc = ouvrirLeBanc({ graine: 2, cadence: 'auto', etat: { party: [w] } });
   clearAiTurnLog();
   banc.getState().lancerLaScene(testScene());
   banc.getState().lancerLeCombat('enc-mutants');

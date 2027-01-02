@@ -1,6 +1,8 @@
 /** LDB 05 l.214-299 ; CRB 013 l.21-100 ; MDG 39 l.9, l.21-30 ; AA 10 l.5-24 ; VDM 14 l.17-31 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
+import { listeSansCle } from '../../grammaire/liste-sans-cle';
+import { nommerChamps } from '../../grammaire/meta';
 import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { ecartsDuDeDeLaTable, rangeeDeTable } from '../../grammaire/valeurs/plages';
 import { enumNomme } from '../../grammaire/valeurs/enums';
@@ -53,12 +55,17 @@ const doc = document(
     carriere: ref('career').optional(),
     /** AA 10 l.5 ; VDM 14 l.17 */
     tableauDuLdb: z.boolean().optional(),
+    /** Lustria 82 l.374-384 ; Lustria 67 l.64, l.75 */
+    auChoix: listeSansCle(z.array(nommerChamps(z.strictObject({ tiree: ref('career'), offerte: ref('career') }), {
+      tiree: { label: 'Tirée' }, offerte: { label: 'Offerte à sa place' },
+    })).min(1)).optional(),
   },
   {
     kind: { label: 'Sorte', hint: 'Colonne imprimée, portion qui en remplace une étendue au choix du joueur avant le jet, ou variante tirée après une carrière — les clés admises en dépendent' },
     colonne: { label: 'Colonne remplacée en partie', hint: 'La colonne dont la portion remplace l’étendue qu’elle couvre' },
     carriere: { label: 'Carrière détaillée', hint: 'La carrière dont le tirage ouvre ce jet optionnel' },
     tableauDuLdb: { label: 'Tableau du Livre de base', hint: 'La colonne est l’un des tableaux de Carrières aléatoires du Livre de base : le tirage d’une carrière détaillée y ouvre le jet optionnel de sa variante' },
+    auChoix: { label: 'Carrières au choix', hint: 'Qui tire l’une peut prendre l’autre à sa place, même réservée à d’autres races' },
   },
   {
     codex: { keys: ['carrieresAleatoires'] },
@@ -67,7 +74,7 @@ const doc = document(
   {
     rangee,
     deDeTirage: true,
-    espace: { discriminant: 'kind', chargeParDiscriminant: { colonne: ['die', 'tableauDuLdb'], portion: ['colonne'], variante: ['carriere', 'die'] }, requisesParDiscriminant: { colonne: ['die'], portion: ['colonne'], variante: ['carriere', 'die'] } },
+    espace: { discriminant: 'kind', chargeParDiscriminant: { colonne: ['die', 'tableauDuLdb', 'auChoix'], portion: ['colonne'], variante: ['carriere', 'die'] }, requisesParDiscriminant: { colonne: ['die'], portion: ['colonne'], variante: ['carriere', 'die'] } },
     variantes: ['source', 'maison', 'entries'],
     affinerEntree: couvertureDeclareeDuDe<DocumentADe>(file, () => 'fermee'),
     affinerDataset: (dataset) =>
@@ -120,7 +127,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-export const cles = doc.cles;
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;

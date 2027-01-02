@@ -7,14 +7,15 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { castLandProbability, incantationArcane } from '../engine/magic';
+import { castLandProbability } from '../engine/testDeMagie';
+import { incantationArcane } from '../engine/canauxDeMagie';
 import type { Possession } from '../engine/possession';
 import { assistantsDe, hasSkillAdvance, peutTenter, soutienDe, testValue, testValueParts, type TestDesigne } from '../engine/skills';
 import { combatSubstitute } from '../engine/skillCombatApps';
-import { substitutionJetee } from '../engine/combat';
+import { substitutionJetee } from '../engine/modeDeCombat';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { categoryByKey } from './codex/registry';
@@ -33,6 +34,7 @@ import { draineEtapes } from './cascade.testkit';
 import { testOuvert } from './testDeScene.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { jeterLIncantation } from './incantation.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 type Skills = Combatant['skills'];
@@ -225,7 +227,7 @@ describe('la Compétence à la place d’une autre (VDM 83 l.110-126)', () => {
 
   it('Empreint de Shyish : la Focalisation sert d’Intimidation en défense contre qui il effraie (LDB 09 l.287)', () => {
     const c = porteur('empreint-de-shyish', 'mort');
-    const effraye = { ...porteur('empreint-de-hysh', 'lumiere'), id: 'effraye', psychState: [{ type: 'peur', sourceId: c.id, cause: 'intimider' }] } as unknown as Combatant;
+    const effraye = combattantDeTest({ ...porteur('empreint-de-hysh', 'lumiere'), id: 'effraye', psychState: [{ type: 'peur', sourceId: c.id, cause: 'intimider' }] });
     expect(combatSubstitute(c, effraye, 'defense', cat())).toContainEqual({ skillId: 'intimidation', gate: 'peur' });
     expect(substitutionJetee(c, { id: 'intimidation' }, cat())).toMatchObject({ base: 50, label: 'Focalisation (Shyish)' });
   });

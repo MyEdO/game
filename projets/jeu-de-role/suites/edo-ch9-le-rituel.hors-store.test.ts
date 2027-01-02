@@ -11,6 +11,7 @@ import {
 import { draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { franchirLeRound, lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { SOURCE_DE_TEST } from '../../../src/noyau/bourse.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 const OSTENDAMM = 'bogenhafen-ostendamm', FORT = 'bogenhafen-les-piques', MOUILLAGE = 'mouillage-sur-la-bogen', QUAIS = 'bogenhafen-quais';
@@ -35,7 +36,7 @@ const PHASES = ['franz', 'ordo', 'victime', 'sang', 'rituel', 'parchemin', 'anne
 function laNuit(phase: string | undefined, heure: number, flags: Record<string, boolean> = {}, scene = OSTENDAMM): void {
   const passees = phase ? PHASES.slice(0, PHASES.indexOf(phase) + 1).map((p) => [`edo-ch9-nuit-${p}`, true]) : [];
   lancer(duo(), scene, { ...TRAQUES, ...Object.fromEntries(passees), ...flags });
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 60, silver: 0, brass: 0 });
+  creditBourse(get, banc.setState, get().party[0].id, { gold: 60, silver: 0, brass: 0 }, SOURCE_DE_TEST);
   sonner(heure);
 }
 /** Devant l’Entrepôt 13, une page de l’arrivée refermée. */
@@ -159,7 +160,7 @@ describe('le départ (EDO, pages 109 à 111)', () => {
     const saisir = () => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'confisquer', tout: true, enDepot: true }] }]);
     const objets = () => get().party.map((h) => h.items?.length ?? 0);
     laNuit('anneau', 0, { 'edo-ch9-dejoue': true, 'edo-ch8-baumann-vend': true }); const avant = objets(); saisir(); expect(objets()).not.toEqual(avant);
-    creditBourse(get, banc.setState, get().party[0].id, { gold: 60, silver: 0, brass: 0 });
+    creditBourse(get, banc.setState, get().party[0].id, { gold: 60, silver: 0, brass: 0 }, SOURCE_DE_TEST);
     aller(66, 22); repondre('nous'); repondre('baumann'); repondre('payer'); passerLaNuit(); unPas(); expect(noeud()).toBe('sac'); repondre('suite'); expect(objets()).toEqual(avant);
     laNuit('anneau', 0, { 'edo-ch9-dejoue': true, 'edo-ch9-temoins': true }); saisir(); aller(66, 22); repondre('suivre'); unPas(); suivre('tout', 'oui', 'suite');
     expect(dialogue()).toBe('edo-ch9-l-armoire'); repondre('suite'); expect([dialogue(), objets()]).toEqual(['edo-ch9-le-lendemain', avant]);

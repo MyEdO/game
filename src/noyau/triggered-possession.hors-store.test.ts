@@ -6,7 +6,7 @@
  *  - les deux fabriques de BANDE (`frozenOpposedBatchStep` Surprise, `simpleBatchTestStep` Peur à
  *    l'approche) ne posaient NI `groupOwner` NI `actorId` : `modalArbiter` (entrée `cascade`) rendait
  *    `undefined`, donc l'hôte seul voyait la fenêtre où se tiennent les rangées d'autrui ;
- *  - `resolveFlowTest` et `resolveFlowChoice` lisaient `humanControlled` (affordance LOCALE — « qui a
+ *  - `resolveFlowTest` et `resolveFlowChoice` lisaient `pilotedByHuman` (affordance LOCALE — « qui a
  *    la main devant CET écran ») : le Test déclenché du héros d'un invité était roulé EN SILENCE chez
  *    l'hôte, et son « Vous pouvez… » tranché d'office par l'heuristique d'IA, Avantage dépensé compris.
  *
@@ -24,17 +24,20 @@ import { initialNet } from './etat';
 import { applySurprise } from './combat/protection';
 import { approachFearTrigger } from './combat/tourPilote';
 import { resolveFreeAttacks } from './combat/gratuites';
-import { applyTriggeredEffects } from './triggeredEffects';
+import { applyTriggeredEffects } from './declenchement';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { hasCondition, isOutOfAction, COND, poserLEtat } from '../engine/conditions';
-import { surfaceOf } from './rollSeam';
+import { hasCondition } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
+import { surfaceOf } from './surfaceDesJets';
 import { modalOwnerOf } from './modalArbiter';
-import { humanControlled } from './netOwnership';
+import { pilotedByHuman } from './netOwnership';
 import { seatOwns } from './sieges';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
+import { COND } from '../engine/etatsNommes';
+import { avanceEtapeCascade } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -79,8 +82,10 @@ beforeEach(() => { seedBattleRng(4); });
 
 describe('#1262 lot 3 — une BANDE nomme son porteur (sinon sa fenêtre échoit à l’hôte seul)', () => {
   it('Surprise d’embuscade (LDB 13 l.67) : bande à UN guetteur du siège MJ → l’étape porte SON `actorId`', () => {
-    const { E } = setupCoop({ gmSeat: 1 });
+    const { H, E } = setupCoop({ gmSeat: 1 });
     applySurprise(g, banc.setState, 'ennemis'); // les héros embusquent : les guetteurs sont les ennemis
+    expect([etapes().map((s) => s.kind), modalOwnerOf(g()), seatOwns(g(), 0, H.id), seatOwns(g(), 1, H.id)], 'l’embusqueur jette d’abord, à son siège').toEqual([['discretionDeLEmbuscade'], H.id, true, false]);
+    avanceEtapeCascade(g);
 
     const step = bande();
     expect(step, 'les guetteurs conduits par le MJ forment bien une bande').toBeTruthy();
@@ -97,6 +102,7 @@ describe('#1262 lot 3 — une BANDE nomme son porteur (sinon sa fenêtre échoit
   it('Surprise d’embuscade : bande à DEUX guetteurs → `groupOwner` (chaque siège tient SA rangée)', () => {
     setupCoop({ gmSeat: 1, vivants: 2 });
     applySurprise(g, banc.setState, 'ennemis');
+    avanceEtapeCascade(g);
 
     const step = bande();
     expect(step!.participants).toHaveLength(2);
@@ -129,7 +135,7 @@ describe('#1262 lot 3 — un Test déclenché HORS fin de Round ne se roule pas 
    */
   it('Surprise (LDB 13 l.67-77) : le héros de l’invité tient SA rangée dans la bande, au lieu d’un jet muet', () => {
     const { H } = setupCoop();
-    expect(humanControlled(g(), H), 'chez l’hôte, il ne pilote pas ce héros…').toBe(false);
+    expect(pilotedByHuman(g(), H), 'chez l’hôte, il ne pilote pas ce héros…').toBe(false);
     expect(surfaceOf(g, H.id), '…mais un siège humain le tient : son jet doit remonter').toBe(true);
 
     applySurprise(g, banc.setState, 'groupe'); // les ennemis embusquent : le héros est le guetteur

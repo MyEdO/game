@@ -1,7 +1,7 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { Jeu } from './etat';
-import type { MerchantState } from './merchantFlow';
+import type { MerchantState } from './etalDuMarchand';
 import type { SceneEntity } from './monde/scene';
 
 /** Entité de scène du marchand ouvert (porteuse de ses surcharges de Marché, #93). */

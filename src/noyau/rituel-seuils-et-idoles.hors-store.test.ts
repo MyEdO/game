@@ -1,11 +1,12 @@
 /** Rituels des Faux croisées et des idoles, et la créature qu’un Rituel vise. VDM 12 l.205-223 ; LSS 55 l.29-59 */
+import { poserLInventaire } from '../engine/items/pose';
+import { stacks } from '../engine/pionsDEtat';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { stacks } from '../engine/conditions';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { aiDriven } from './netOwnership';
 import { jouerLeRound, testEtendu } from './testEtendu.testkit';
@@ -52,11 +53,11 @@ describe('La créature d’un Rituel et ce qui le précède (VDM 12 l.205-278, l
     heros(banc).characteristics['force-mentale'] = 8;
     avecPresents(banc, ['griffon', 2], ['manticore', 3], ['griffon', 7]);
     expect(refus(banc, BETE)).toBe('paiementEnObjetsRefuse');
-    heros(banc).items!.push({ ...garanti(itemFromTrappingById('pieces-de-creature', idsDeTest), 'pieces-de-creature', 'objet'), spec: 'griffon' });
+    poserLInventaire(heros(banc), [...heros(banc).items!, { ...garanti(itemFromTrappingById('pieces-de-creature', idsDeTest), 'pieces-de-creature', 'objet'), spec: 'griffon' }]);
     banc.actions.focaliserLeSort(id, BETE);
     expect(cles(banc)).toEqual([['griffon-0', 'NI 76', undefined], ['manticore-1', expect.stringMatching(/^NI \d+$/), 'paiementEnObjetsRefuse'], ['renoncer', undefined, undefined]]);
     jouer(banc, 'griffon-0');
-    expect([etape(banc)?.label, objets(banc, 'pieces-de-creature')]).toEqual(['Lier une bête monstrueuse : 0 DR focalisés pour un NI de 76', []]);
+    expect([etape(banc)?.label, objets(banc, 'pieces-de-creature')]).toEqual(['Lier une bête monstrueuse : 0 DR focalisé pour un NI de 76', []]);
   });
 
 });
@@ -94,7 +95,7 @@ describe('Les Faux croisées (VDM 12 l.205-223)', () => {
     expect(refus(banc, FAUX)).toBe('rituelSansPortail');
     devantLeTombeau(banc, ['zombie', 10, 10]);
     expect(refus(banc, FAUX)).toBeUndefined();
-    heros(banc).items = [];
+    poserLInventaire(heros(banc), []);
     expect(refus(banc, FAUX)).toBe('conditionDeLancement');
   });
 
@@ -110,7 +111,7 @@ describe('Les Faux croisées (VDM 12 l.205-223)', () => {
     jouer(banc, 'zombie-0');
     expect(testEtendu(banc.getState())).toMatchObject({ drCible: 20, teste: { skill: { id: 'art', spec: 'gravure' } } });
     graver(banc);
-    expect(etape(banc)?.label).toBe('Les Faux croisées : 0 DR focalisés pour un NI de 30');
+    expect(etape(banc)?.label).toBe('Les Faux croisées : 0 DR focalisé pour un NI de 30');
   });
 
   it('la tombe close se grave sans qu’on voie ce qui y dort ; le Rituel aboutit sans ligne de vue', () => {

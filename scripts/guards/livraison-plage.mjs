@@ -4,7 +4,8 @@
 // verdict dépend de la fraîcheur de la base : chaque ligne nomme sa borne, et un refus HORS CI
 // (`CI`, posée par GitHub Actions) rappelle le `git fetch` qui la rafraîchit.
 import '../node-requis.mjs'
-import { TRONC, depotDe } from './lib/gitPorte.mjs'
+import { TRONC } from './lib/git/reperes.mjs'
+import { depotDe } from './lib/gitPorte.mjs'
 import { verdictDePublication } from './lib/livraison.mjs'
 
 /** Le geste d'un refus local : une base périmée fait entrer dans la plage des fusions déjà publiées. */

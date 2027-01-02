@@ -143,7 +143,7 @@ export function lireALaForme(v: unknown, f: Forme, ou: string, designes: Designe
       return { valeur };
     }
     case 'tuple': {
-      if (!Array.isArray(v) || v.length !== f.elements.length) return attendu(`un tableau JSON de ${f.elements.length} élément(s)`);
+      if (!Array.isArray(v) || v.length !== f.elements.length) return attendu(`un tableau JSON de longueur ${f.elements.length}`);
       const valeur: unknown[] = [];
       for (const [i, e] of f.elements.entries()) {
         const l = lire(v[i], e, `${ou}[${i}]`);

@@ -15,7 +15,7 @@ import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { JEU_DE_TEST, JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { jetDeLEtape, jeterLEtape } from './cascade';
+import { jetDeLEtape, jeterLEtape } from './jetDeLEtape';
 import { runFlow } from './effets/effets';
 import { jetsEnVue } from './jetsEnVue';
 import { testFlow } from './monde/flow';

@@ -3,8 +3,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, hasCondition } from '../engine/conditions';
-import type { AttackResult } from '../engine/combat';
+import { hasCondition } from '../engine/conditions';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { revelerLObjet } from '../engine/items/connaissance';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -15,7 +15,7 @@ import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
@@ -23,10 +23,12 @@ import { draineCascade } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { RECHARGE_KIND, ouvrirLaRecharge } from './combat/etapes';
 import { applyMiscast } from './combat/contrecoupDuSort';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { PASSE } from './laissezPasser.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { COND } from '../engine/etatsNommes';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const OUTIL = 'talisman-de-test';
 const outil = {
@@ -73,13 +75,13 @@ const enCombat = (c: Combatant) => {
   });
 };
 const acteur = (id: string): Combatant => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!;
-const TOUCHE: AttackResult = { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST };
+const TOUCHE: AttackResult = naitreLaTouche({ attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
 const RATE = { ...TOUCHE, hit: false, damage: undefined, woundsLost: 0, issue: MANQUE_DE_TEST } as AttackResult;
 const griffe = { label: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], natural: true } as unknown as Combatant['weapons'][number];
-const attaquer = (res = RATE, arme = acteur('h').weapons[0]) => { applyAttackResult(banc.getState, banc.setState, acteur('h'), acteur('e'), arme, res, { suite: { passe: PASSE } }); };
+const attaquer = (res: AttackResult = RATE, arme = acteur('h').weapons[0]) => { applyAttackResult(banc.getState, banc.setState, acteur('h'), acteur('e'), arme, res, { suite: { passe: PASSE } }); };
 /** L'attaque de l'arme augmentée de la munition `f`, comme `firedWeapon` la rend. */
 const tirerLaMunition = (res: AttackResult) => attaquer(res, weaponWithAmmo(acteur('h').weapons[0], acteur('h').items!.find((i) => i.uid === 'f')!, banc.getState().catalogue));
-const encaisser = (res = TOUCHE) => { applyAttackResult(banc.getState, banc.setState, acteur('e'), acteur('h'), griffe, res, { suite: { passe: PASSE } }); };
+const encaisser = (res: AttackResult = TOUCHE) => { applyAttackResult(banc.getState, banc.setState, acteur('e'), acteur('h'), griffe, res, { suite: { passe: PASSE } }); };
 const user = () => banc.getState().utiliserLObjet('o');
 const tables = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.kind === 'tableDIncantationImparfaite' ? [e.table!.tableId] : []));
 const tests = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.target != null ? [e.kind] : []));
@@ -222,7 +224,7 @@ describe('une arme et une protection, une fois par combat', () => {
   });
 });
 
-/** ZI 48 l.31 */
+/** ZI 48 l.29 */
 describe('la dague funeste', () => {
   const dague = () => enCombat(heros([porte('dague-funeste', 'o', 'solide', { qualities: [] })]));
   const lame = () => acteur('h').items!.find((i) => i.uid === 'o')!;
@@ -294,7 +296,7 @@ describe('les munitions à poudre noire d’Aux Armes', () => {
   });
 });
 
-/** ZI 48 l.83 */
+/** ZI 48 l.81 */
 it.each([['1 Blessure', TOUCHE, true], ['aucune Blessure', { ...TOUCHE, damage: 0, woundsLost: 0 }, false]])('les pointes barbelées : %s', (_cas, res, saigne) => {
   enCombat(heros([porte('arc', 'arc', 'solide', { qualities: [] }), porte('pointes-barbelees', 'f', 'solide', { qty: 3, qualities: [] })], { loadouts: [{ main: 'arc' }] as unknown as Combatant['loadouts'] }));
   tirerLaMunition(res);

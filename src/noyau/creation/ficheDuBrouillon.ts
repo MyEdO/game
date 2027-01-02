@@ -2,20 +2,14 @@
  * LA FICHE DE HÉROS D'UN BROUILLON DE CRÉATION (MyEdO/game#5744) : la part mécanique (`ficheDeHerosSchema`) du héros que
  * le brouillon bâtit (`buildHero`), porté le long d'un parcours de carrière par les achats de progression du noyau.
  */
-import {
-  buildHero,
-  draftSpecies,
-  ID_D_APERCU,
-  withCareerTalentSpec,
-  withSortsParDefaut,
-  type CreatorDraft,
-  prisesDuBrouillon,
-} from './brouillon';
+import { buildHero, ID_D_APERCU } from './choixDuBrouillon';
+import { draftSpecies, type CreatorDraft, prisesDuBrouillon } from './tiragesDuBrouillon';
+import { withCareerTalentSpec, withSortsParDefaut } from './brouillon';
 import { poseDeLaVariante, talentDeLaTaille, type ReferenceDeVariante } from '../../engine/character';
 import { buildAdvancementView } from '../monde/advancement';
 import { divinitesDeLaCarriere, diviniteDuTalentDePriere, estUnTalentDePriere, HORS_COMBAT, porterAuNiveau, type SelectionDuJeu } from '../monde/planDuNiveau';
 import { sourceDeLaGraine } from '../rollSeam';
-import { simulerAchatsDeProgression } from '../partyFlow';
+import { simulerAchatsDeProgression } from '../progressionDuHeros';
 import { referenceDeLaPrise, type ReferenceDOption } from '../../engine/optionsDeCreation';
 import { prolongementManquant } from '../../engine/advancement';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
@@ -44,7 +38,8 @@ function prendreLaCarriere(c: Combatant, carriere: string, cat: Catalogue): Comb
 }
 
 /** Les possessions de `c` en dotations : un objet du catalogue par son id, sa précision et les Atouts que sa fiche ne
- *  porte pas, un objet hors catalogue par son libellé ; les dotations égales comptées ensemble (`unitesDeLObjet`). */
+ *  porte pas, à sa `place` dans un contenant du catalogue, un objet hors catalogue par son libellé ; les dotations égales
+ *  comptées ensemble (`unitesDeLObjet`), les contenants d'abord (`listeDeDotations`). */
 function possessionsDe(c: Combatant, cat: Catalogue): unknown[] {
   const attaches = (i: ItemInstance & { trappingId: string }) => {
     const reste = (entreeDe('trappings', i.trappingId, cat)?.qualities ?? []).map((q) => JSON.stringify(qualityInstance(q)));
@@ -56,10 +51,12 @@ function possessionsDe(c: Combatant, cat: Catalogue): unknown[] {
     });
   };
   const lignes = new Map<string, { dotation: object; n: number }>();
-  for (const i of c.items ?? []) {
+  const objets = c.items ?? [];
+  for (const i of [...objets.filter((o) => o.container), ...objets.filter((o) => !o.container)]) {
+    const contenant = i.inside && objets.find((o) => o.uid === i.inside)?.trappingId;
     const qualities = i.trappingId ? attaches({ ...i, trappingId: i.trappingId }) : [];
     const dotation = i.trappingId
-      ? { id: i.trappingId, ...(i.spec ? { spec: i.spec } : {}), ...(qualities.length ? { qualities } : {}) }
+      ? { id: i.trappingId, ...(i.spec ? { spec: i.spec } : {}), ...(qualities.length ? { qualities } : {}), ...(contenant ? { place: { id: contenant } } : {}) }
       : { texte: i.label };
     const cle = JSON.stringify(dotation);
     const ligne = lignes.get(cle) ?? { dotation, n: 0 };
@@ -134,7 +131,7 @@ export function diviniteDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = cat
  *  sélection (`selectionDeLaDivinite`), si ce Talent ne la nomme pas elle-même. Lève sur un dieu que la carrière n'offre pas. LDB 06 l.219 ; LDB 10 l.109 ; LDB 10 l.623 ;
  *  MyEdO/game#6622 */
 export function brouillonALaDivinite(d: CreatorDraft, dieu: string, cat: Catalogue = catalogueDuProcessus()): { brouillon: CreatorDraft; divinite?: string } {
-  if (!divinitesDeLaCarriere(d.careerId, cat).includes(dieu)) throw new Error(`Fiche du brouillon : ${dieu} n'est pas une divinité de ${d.careerId}`);
+  if (!divinitesDeLaCarriere(d.careerId, d.speciesId, cat).includes(dieu)) throw new Error(`Fiche du brouillon : ${dieu} n'est pas une divinité de ${d.careerId} pour ${d.speciesId}`);
   if (diviniteDuTalentDeCarriere(d, cat) === undefined) return { brouillon: d, divinite: dieu };
   const nommee = diviniteDuTalentDePriere(d.careerTalent!.id, dieu, cat);
   return { brouillon: withSortsParDefaut(withCareerTalentSpec(d, d.careerTalent!, nommee), cat), ...(nommee === dieu ? {} : { divinite: dieu }) };

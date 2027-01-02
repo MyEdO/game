@@ -7,16 +7,17 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { checkBattleOver } from '../noyau/combat/finDeCombat';
-import { emptyScene } from '../noyau/monde/scene';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { COND } from '../engine/conditions';
 import type { Combatant, Trauma } from '../engine/types';
 import { datasetArray, setDataset } from '../data/overrides';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Jeu } from '../noyau/index';
 import { recitDeLIssue, type IssueDuCombat } from './combat';
 import { recitDeLaFenetre, recitEnScene, type ZonesDuRecit } from './recit';
 import type { Element } from './elements';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 /** Une Blessure critique de test, posée dans une table par le registre lu à l'appel. */
 const CRITIQUE = 'critique-de-test';
@@ -87,7 +88,7 @@ describe('recitDeLaFenetre : la victoire', () => {
   it('titre, pertes, vaincus, butin et geste : chaque zone contient exactement ce que la fenêtre offre', () => {
     const banc = victoire({ xp: { kurt: 20, berta: 20, lotte: 20 }, gold: { gold: 0, silver: 14, brass: 6 } });
     const r = recitDeLaFenetre(banc.getState())!;
-    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour chaque membre', '14 pistoles 6 sous répartis entre les bourses']]]);
+    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour chaque membre', 'Réparti entre les bourses : 14 pistoles 6 sous']]]);
     expect(textes(r['recit.pertes'])).toEqual([
       ['kurt', [['Mort', 'echec']]],
       ['berta', [['Nez cassé', 'echec'], ['Main/bras amputé', 'echec']]],
@@ -152,6 +153,14 @@ describe('recitEnScene (MyEdO/game#7875)', () => {
     expect(butin.map((l) => [l.nom, l.nombre, l.laisses])).toEqual([['Corde', 3, 0], ['Hache', 1, 1]]);
     const berta = butin[0].preneurs.find((p) => p.id === 'berta')!;
     expect([berta.nombre, berta.charge.apres - berta.charge.avant]).toEqual([3, 3]);
+  });
+  it('un homme de main, qui s’équipe de sa solde, n’est pas proposé (CRB 101 l.17)', () => {
+    const banc = victoire({ destinataires: {} });
+    const noms = () => recitEnScene(banc.getState())!.butin[0].preneurs.map((p) => p.id);
+    expect(noms()).toContain('berta');
+    banc.recomposer(catalogueAvec({}, { regles: { 'solde-des-hommes-de-main': true } }));
+    banc.setState((s) => ({ party: [...s.party.map((h) => ({ ...h, ...(h.id === 'berta' ? { gages: { payeeJusqua: 0 } } : {}) })), membre('chef')] }));
+    expect(noms()).not.toContain('berta');
   });
   it('donner un lot en change toutes les lignes ; le partager les répartit', () => {
     const banc = victoire({ destinataires: {} });

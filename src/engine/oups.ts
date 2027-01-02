@@ -22,7 +22,7 @@ import {
 } from '../data/schemas/catalogue/oups';
 import type { QualityCapabilities } from '../data/schemas/defs/objets/qualities';
 import { dangerousNine, resolveQualities, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
-import { maxFingersLostForWeapon } from './trauma';
+import { maxFingersLostForWeapon } from './evolutionDesTraumas';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from './artilleryMisfire';
 import type { DemandeDe } from './faitsDOp';
@@ -32,6 +32,7 @@ import { t } from '../i18n';
 import { objetSourceDeLArme, type WeaponLoadState } from './weaponLoad';
 import { weaponIdentity } from './items/arme';
 
+/** La Maladresse résolue : sa rangée et ce qu'elle applique. */
 export interface OupsResolved {
   /** Sa rangée, dans la catégorie Codex `oups`, ou `issuesDIncidentDeTir` sous une table de l'Incident de Tir. */
   id: string;
@@ -65,6 +66,7 @@ export type TableauDeMaladresse = 'oups' | TableDIncident;
 export interface MaladresseATirer { tableau: TableauDeMaladresse; jetDuTest: number; nomme?: true }
 /** Ce que joue une Maladresse : une table à tirer, ou son Incident de Tir déjà résolu (`incidentDeTir`). */
 export type Maladresse = MaladresseATirer | OupsResolved;
+/** La Maladresse attend-elle encore son tirage sur un tableau ? */
 export const estATirer = (m: Maladresse | null): m is MaladresseATirer => !!m && 'tableau' in m;
 
 /** Une Maladresse = jet d100 raté ET (double (11,22,…,99,00), OU — Doigts amputés, LDB 18 l.249 — chiffre
@@ -84,7 +86,7 @@ export function testMaladroit({ roll, success }: { roll: number; success: boolea
   return isFumble(roll, success, porteur && arme ? maxFingersLostForWeapon(porteur, arme, cat) : 0) || dangerousNine(arme, roll, success, cat);
 }
 
-/** LDB 14 l.34 ; LDB 85 l.249 ; LDB 62 l.176 ; AA 78 l.17, l.31 ; #4345 */
+/** LDB 14 l.34 ; LDB 85 l.249 ; LDB 62 l.176 ; AA 78 l.17, l.29 ; #4345 */
 export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
   const groupe = groupeDeLArme(w, cat);
   return groupeAPoudre(groupe, cat) || (!!groupe && porteLeMarqueur('weaponGroup', 'explosive', groupe, cat)) || resolveQualities(w, cat).some((r) => r.caps?.firearm);

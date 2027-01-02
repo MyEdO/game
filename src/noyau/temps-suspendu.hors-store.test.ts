@@ -5,9 +5,11 @@ import { findSpellById } from '../data';
 import { setCadence } from '../engine/cadence';
 import { contractDisease } from '../engine/disease';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { endOfRound, peutPrendrePourCible, poserLEtat, purgerLesEtats, stacks, suivreLaSuspension, tickDurations } from '../engine/conditions';
+import { endOfRound, peutPrendrePourCible, purgerLesEtats, suivreLaSuspension, tickDurations } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { applyRecoveryDay, needsRecoveryRoll } from '../engine/rest';
@@ -15,7 +17,7 @@ import { suffocationAuRound } from '../engine/suffocation';
 import { tempsSuspendu } from '../engine/suspension';
 import type { Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { attackEnv } from './combat/environnement';
@@ -24,6 +26,10 @@ import { castTargetBlock } from './combat/incantation';
 import { adversairesDe } from './monde/ai/frappe';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { sourcesDEtats } from './triggeredEffects';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const STASE: GameOp = { op: 'tempsSuspendu' };
 const FLECHE = findSpellById('carreau')!;
@@ -39,7 +45,7 @@ beforeEach(() => {
   banc = ouvrirLeBanc();
   setCadence('manuel');
   e1 = combatReduit(banc, testScene(), [{ ...heroDuDuel(), id: 'h1', label: 'h1' }], 1).E[0].id;
-  for (const c of s().battle!.combatants) { c.wounds = blessuresDeBase(200, 200, c); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
+  for (const c of s().battle!.combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
   banc.setState({ lightLevel: 1 });
 });
 afterEach(() => setCadence('manuel'));
@@ -68,7 +74,7 @@ describe('les échéances de Round', () => {
   it('matrice des sites : chacun agit hors de la stase et se tait sous elle', () => {
     const c = lu('h1'), cat = s().catalogue;
     const monter = () => {
-      c.wounds = blessuresDeBase(200, 100, c);
+      poserLesBlessures(c, blessuresDeBase(200, 100, c));
       c.suffocationCountdown = 3;
       c.activeEffects = [];
       purgerLesEtats(c, () => true, cat);
@@ -132,7 +138,7 @@ describe('l’horloge', () => {
       banc.setState({ battle: null, mode: 'exploration' } as never);
       const h = s().party[0];
       h.activeEffects = [];
-      h.diseases = [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(9) }, s().catalogue)!];
+      h.diseases = [contractDisease('infection-de-test', { incubation: 'instant', duration: enJours(9) }, s().catalogue)!];
       if (suspendu) suspendre(h, { defaultUntilTime: s().gameTime + 60 * 24 * 40 });
       s().avancerLeTemps(60 * 24 * 2);
       return s().party[0].diseases![0].minutesLeft;

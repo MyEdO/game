@@ -1,6 +1,6 @@
 /** Les phrases des ops : les maladies et les remèdes. */
 import { t } from '../../../../i18n';
-import { humanizePerSL, plural } from '../nombres';
+import { humanizePerSL } from '../nombres';
 import { refLabel } from '../../../../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { lesionEnConvalescenceSchema, symptomSeveritySchema } from '../../../../data/schemas/grammaire/valeurs/enums';
@@ -12,8 +12,8 @@ import { type MotsDesOps, humanizeOp } from '../../humanize';
 
 export const MOTS_DES_MALADIES = {
   retirerLIvresse: () => t('codex.op.ivresse.retrait'),
-  cureDisease: (o) => t('codex.op.guerisonDeMaladie', { n: o.count ?? 1, s: plural(o.count ?? 1, '', 's'), parDR: o.countParDR ? ` (${humanizePerSL(o.countParDR)})` : '' }) + (o.saufMagiques ? t('codex.op.guerisonDeMaladie.saufMagiques') : ''),
-  reduceDiseaseDays: (o, cat) => t('codex.op.maladieAbregee', { maladie: o.disease ? refLabel('maladies', { id: o.disease.id }, undefined, cat) : t('codex.op.uneMaladie'), n: o.dice ? `${o.dice.n}d${o.dice.sides}` : (o.jours ?? 1), s: plural(o.dice ?? o.jours ?? 1, '', 's') }),
+  cureDisease: (o) => t('codex.op.guerisonDeMaladie', { n: o.count ?? 1, parDR: o.countParDR ? ` (${humanizePerSL(o.countParDR)})` : '' }) + (o.saufMagiques ? t('codex.op.guerisonDeMaladie.saufMagiques') : ''),
+  reduceDiseaseDays: (o, cat) => t('codex.op.maladieAbregee', { maladie: o.disease ? refLabel('maladies', { id: o.disease.id }, undefined, cat) : t('codex.op.uneMaladie'), n: o.dice ? `${o.dice.n}d${o.dice.sides}` : (o.jours ?? 1), compte: Number(o.dice ?? o.jours ?? 1) }),
   preventInfection: () => t('codex.op.preventionDInfection'),
   convalescenceAbregee: (o) => t('codex.op.convalescenceAbregee', { lesion: o.lesions.map((l) => libelleDeValeur(lesionEnConvalescenceSchema, l)).join(t('codex.ou')), n: o.jours }),
   guerisonDuJour: (o, cat) => [

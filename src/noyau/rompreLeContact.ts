@@ -5,16 +5,10 @@
  */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { LaissezPasser } from '../engine/actesReconnus';
-import {
-  attackTestOf,
-  backstabWeapon,
-  composeAttack,
-  compositionDuCoupDansLeDos,
-  defenseTestOf,
-  rederivePassiveAttack,
-  type RollBreakdown,
-} from '../engine/combat';
-import { isOutOfAction } from '../engine/conditions';
+import { attackTestOf, defenseTestOf, type RollBreakdown } from '../engine/modeDeCombat';
+import { backstabWeapon, compositionDuCoupDansLeDos } from '../engine/combat';
+import { composeAttack } from '../engine/modificateursDAttaque';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { DR_DU_COUP_RECU } from '../engine/courseComplexe';
 import { libelleDElan, regleDElanJoue } from '../engine/elan';
 import { entreeDeFait } from '../engine/faits';
@@ -33,7 +27,8 @@ import { campGain } from './combat/advantagePool';
 import { ligneDeDefense } from './combat/apercu';
 import { confierLaSuiteDeLEtape } from './combat/attaque';
 import { coupEnCours } from './combat/defense';
-import { corpsACorpsFige, fuitSansRiposte, rouvrirLeMouvement, sacrifierLAvantagePourPartir, seDesengagerDe } from './combat/deplacement';
+import { corpsACorpsOppose, fuitSansRiposte, rouvrirLeMouvement, sacrifierLAvantagePourPartir, seDesengagerDe } from './combat/deplacement';
+import { etapeOpposee } from './combat/testOppose';
 import {
   ACROBATIES,
   acrobatiesOffertes,
@@ -62,13 +57,14 @@ import { inBattleId } from './monde/combatants';
 import { desengagerLeCouple } from './mount';
 import type { Cloture } from './pendings/cloture';
 import type { CascadeStep } from './pendings/cascade';
-import { regleDeLaCourse } from './poursuiteComplexe';
+import { regleDeLaCourse } from './etapesDeLaPoursuite';
 import { peutQuitterLePlateau, titreDeLaRegle } from './poursuiteDuCombat';
 import { refuserGesteDuSiege } from './refusVisible';
 import { choiceStep, idDansLaSequence, monoStep, openSequence, pushDisplay } from './rollSeam';
 import { jetSurfaced } from './sieges';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
 
 /** Les genres d'étape que ce module applique. */
 export const GENRES_D_ETAPE = ['desengagement', 'esquiveDuDesengagement', 'frapperLesFuyards', 'coupDansLeDos', 'toucheEnFuyant'] as const;
@@ -157,21 +153,21 @@ function sourcesEnSurnombre(get: Get, mover: Combatant): LigneDeSource[] {
   return enSurnombre && battle && surnombreSubi(battle.combatants, mover, cat) ? [enSurnombre] : [];
 }
 
-/** Le Test opposé de `mover`, d'Esquive ou de Représentation (Acrobaties), au Corps à corps figé de `foe`
- *  (`corpsACorpsFige`), qu'il doit remporter. LDB 15 l.49 ; LDB 12 l.160 ; CRB 035 l.49 */
+/** Le Test opposé de `mover`, d'Esquive ou de Représentation (Acrobaties), au Corps à corps de `foe`
+ *  (`corpsACorpsOppose`), qu'il doit remporter. LDB 15 l.49 ; LDB 12 l.160 ; CRB 035 l.49 */
 function etapeDeLEsquive(get: Get, mover: Combatant, foe: Combatant, parAcrobaties: boolean): BuiltCascadeStep | undefined {
   const s = get();
   const { catalogue: cat } = s;
   const sources = sourcesEnSurnombre(get, mover);
   const { parade, esquive } = defenseEnv(s, mover, undefined, undefined);
-  return monoStep({
+  return etapeOpposee(get, {
     id: idDansLaSequence(get, 'esquive-du-desengagement', 'combat'), kind: 'esquiveDuDesengagement', icon: ICONE, label: t('step.seDesengager'), actor: mover, difficulty: 'intermediaire',
     ...(parAcrobaties
       ? { ligne: { test: { skill: ACROBATIES }, sources } }
       : { montee: ligneDeDefense(mover, { mode: 'esquive', defenseEnv: { parade, esquive: [...esquive, ...sources] } }, cat), teste: designeGaranti(defenseTestOf(mover, 'esquive', undefined, undefined, cat), mover.id), enDefense: true as const }),
     stake: stakeRef('flux', 'desengagement-esquive', undefined, cat),
-    meta: { opposed: { ...corpsACorpsFige(s, foe), attackerId: foe.id, attackerName: nomDe(foe), difficulty: 'intermediaire', defenderMustWin: true, issueDuFige: true } },
-  }, cat);
+    meta: { source: entiteDAction('desengagement') },
+  }, corpsACorpsOppose(foe, cat));
 }
 
 /** Dénoue le Test opposé de `mover` contre `foe` : l'Action, l'élan de ceux qu'il ne quitte pas, puis le mouvement rouvert ou

@@ -10,11 +10,12 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { seedBattleRng } from './battleRng';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc({ 'combat-aa-blessures': 'aa' })));
 let banc: Banc;
@@ -36,7 +37,7 @@ function attaqueForcee(current: number) {
   H.pos = { x: 10, y: 10 };
   H.resilience = 1;
   E.pos = { x: 11, y: 10 };
-  E.wounds = blessuresDeBase(30, current, E);
+  poserLesBlessures(E, blessuresDeBase(30, current, E));
   E.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 45 l.45 : hors Mort subite
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: false } });
   cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });

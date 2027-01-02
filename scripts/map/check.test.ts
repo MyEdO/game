@@ -26,10 +26,11 @@ import { locateGrid } from './locate';
 import { codedSites } from './sites';
 import { zonesFromSeeds, type ZoneSeed } from '../../src/noyau/monde/asciiMap';
 import { findMap, findMaps, type MapSource } from './registry';
-import { emptyScene, type Scene, type SceneEffectZone, type WallSeg } from '../../src/noyau/monde/scene';
-import { reliefEtToitureDeTest } from '../../src/scenes/test-fixture';
-import { documentDeProjet, type ProjectIdentite } from '../../src/noyau/worldMap';
+import { type Scene, type SceneEffectZone, type WallSeg } from '../../src/noyau/monde/scene';
+import { reliefEtToitureDeTest } from '../../src/scenes/scene.testkit';
+import { documentDeProjet, type ProjectIdentite } from '../../src/noyau/documentDeProjet';
 import { emptyNarratif } from '../../src/noyau/monde/campaignNarratif';
+import { emptyScene } from '../../src/noyau/monde/sceneNeuve';
 
 
 /** Rubriques TELLES QUE LE CLI LES IMPRIME — dérivées du registre `PLAN_DEFECT_FAMILIES` (source

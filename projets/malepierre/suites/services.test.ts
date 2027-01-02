@@ -3,7 +3,7 @@
  *  étals et ce qu'ils vendent, l'érudit et l'Activité d'interlude qu'il offre (ADE II 21 l.43-52), les recrues à gages (LDB 75 l.5). */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
-  candidatsOfferts, carriereSousLEdition, catalogueDu, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, gestesDExploration, humanizeRefus, interludeEnVue, lieuEnVue, lireSave, paquetDuJeu, placeDuHeros, toBrass, totalDesBourses, type SaveGame,
+  candidatsOfferts, carriereSousLEdition, catalogueDu, entreeDe, fenetreDuJeu, flowFromEffects, gestesDExploration, humanizeRefus, interludeEnVue, lieuEnVue, paquetDuJeu, placeDuHeros, toBrass, totalDesBourses, type SaveGame,
 } from '../../../src/noyau';
 import type { Flow } from '../../../src/data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
@@ -11,12 +11,11 @@ import { withBourseMoney } from '../../../src/engine/bourse';
 import { francTireur } from '../../../src/engine/gages';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { fromBrass } from '../../../src/engine/money';
-import { battleRng } from '../../../src/noyau/battleRng';
 import { carriedFlows, walkFlow } from '../../../src/noyau/moteur.testkit';
 import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import { soinTenu } from '../../../src/noyau/soin.testkit';
 import { degatsSubis } from '../../../src/engine/repair';
-import { ficheDeLArticle } from '../../../src/noyau/merchantFlow';
+import { ficheDeLArticle } from '../../../src/noyau/etalDuMarchand';
 import { coutDeLActivite } from '../../../src/noyau/verdictsDInterlude/offre';
 import { refusDeLActivite } from '../../../src/noyau/verdictsDInterlude/apprentissage';
 import { validateScene } from '../../../src/noyau/validateScene';
@@ -28,7 +27,7 @@ import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/ren
 import { malepierre, PROFILS } from '../contenu';
 import { IDS_DES_BANDES } from '../livre';
 import { JEU, leverLaBande } from '../partie';
-import { ouvrirLaCampagne, ouvrirLInterlude, recharger, sauver } from './bandes.testkit';
+import { ACTIVITES_OUVERTES, ouvrirLaCampagne, ouvrirLInterlude, quitterLeLieu, recharger, sauver } from './bandes.testkit';
 import { resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const BANDE = { faction: { id: 'bande-de-mordheim' } };
@@ -41,17 +40,20 @@ let ouverte: PartieDeLHote | undefined;
 /** La campagne de deux membres au groupe, posée au lieu `lieu` par les ops du monde, que la bande tient (`tenu`) ou que
  *  nul ne tient. */
 function poseAu(lieu: string, tenu: boolean): PartieDeLHote {
-  const lue = lireSave(exporterLaSauvegarde(structuredClone(base)), null, composerLeJeu(JEU.composition));
-  if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
-  const o = (ouverte = recharger(lue));
-  const ici = { lieu: { id: lieu } };
-  jouerLesOps(o, [{ op: 'deplacerCompagnie', vers: ici }, ...(lieu === 'havre' ? [] : [{ op: 'changerDeTenant', lieu: ici, tenant: tenu ? BANDE : null }])] as GameOp[]);
+  const o = (ouverte = recharger(structuredClone(base)));
+  jouerLesOps(o, [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu } } }, ...(lieu === 'havre' ? [] : [tenure(lieu, tenu)])] as GameOp[]);
   return o;
 }
-/** Cette campagne à l'écran du lieu, le groupe portant ce que lui donnent les ops `ops`. */
-function auLieu(lieu: string, tenu: boolean, ops: GameOp[] = []): PartieDeLHote {
+const tenure = (lieu: string, tenu: boolean) => ({ op: 'changerDeTenant', lieu: { lieu: { id: lieu } }, tenant: tenu ? BANDE : null });
+/** La bande prend le lieu `lieu` où est le groupe de `o`, les ops `ops` jouées, son écran rouvert. */
+const prendre = (o: PartieDeLHote, lieu: string, ops: GameOp[] = []) => {
+  quitterLeLieu(o);
+  jouerLesOps(o, [tenure(lieu, true) as GameOp, ...ops]);
+  auSiege(o, 'ouvrirLeLieu');
+};
+/** Cette campagne à l'écran du lieu. */
+function auLieu(lieu: string, tenu: boolean): PartieDeLHote {
   const o = poseAu(lieu, tenu);
-  if (ops.length) jouerLesOps(o, ops);
   auSiege(o, 'ouvrirLeLieu');
   return o;
 }
@@ -72,7 +74,7 @@ const entrer = (o: PartieDeLHote, id: string) => {
 const jusqua = (o: PartieDeLHote, cle: string) => jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, (s) => (fenetreDuJeu(s)?.cle === cle ? true : null));
 
 beforeAll(() => {
-  const o = ouvrirLaCampagne(2, ['bande-de-mordheim']);
+  const o = ouvrirLaCampagne(1, ['bande-de-mordheim']);
   leverLaBande(o, 2);
   jouerLesGestesAttendus(o, [], {}, () => null);
   base = sauver(o, '2026-01-01T00:00:00.000Z');
@@ -100,37 +102,29 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
       return { o, geste };
     };
 
-    it('sa scène n’est le plateau d’aucun lieu ni d’aucune route, et le soigneur pratique chaque acte de son tarif', () => {
+    it('sa scène n’est le plateau d’aucun lieu ni d’aucune route, et le soigneur pratique chacun de ses actes', () => {
       const { scenes, worldMap } = paquetDuJeu(malepierre);
       const scene = scenes.find((s) => s.id === `hospice-${lieu}`)!;
       expect([...worldMap!.places.map((p) => p.scene.id), ...worldMap!.routes.map((r) => r.ambush?.scene.id)]).not.toContain(scene.id);
       expect(validateScene(scenes, worldMap, undefined, composerLeJeu(JEU.composition)).filter((x) => x.sceneId === scene.id)).toEqual([]);
     });
 
-    it('soigne un blessé au tarif de l’acte, puis le groupe rend la main au tour de campagne', () => {
-      // Le premier nombre de dés jetés avant l'acte dont le Test du soigneur réussit.
-      const soigner = (tirages: number): PartieDeLHote => {
-        const { o, geste } = aLHospice(true);
-        expect(geste.refus).toBeUndefined();
-        for (let i = 0; i < tirages; i++) battleRng().int(1, 100);
-        auSiege(o, 'jouerAction', geste.gestes[0]!.args as unknown[]);
-        return o;
-      };
-      const reussi = (o: PartieDeLHote): boolean => {
-        auSiege(o, 'fenetreValider', ['infirmerie']);
-        auSiege(o, 'jetLancer', ['cascade', soinTenu(o.partie.etat())!.etape!.id]);
-        return !!soinTenu(o.partie.etat())!.success;
-      };
-      const tirages = Array.from({ length: 20 }, (_, n) => n).find((n) => reussi(soigner(n)))!;
-      const o = soigner(tirages);
+    it('soigne un blessé sans rien lui prendre, puis le groupe rend la main au tour de campagne', () => {
+      const { o, geste } = aLHospice(true);
+      expect(geste.refus).toBeUndefined();
+      auSiege(o, 'jouerAction', geste.gestes[0]!.args as unknown[]);
       expect(o.partie.etat().medic!.npc).toMatchObject({ id: soigneur, acts: ['blessures', 'hemorragique', 'traumatisme', 'chirurgie'].map((act) => ({ act })) });
       const { targetId, mode } = soinTenu(o.partie.etat())!;
       expect(mode).toBe('blessures');
       const pv = () => o.partie.etat().party.find((h) => h.id === targetId)!.wounds.current;
       const [avant, blesse] = [bourse(o), pv()];
-      expect(reussi(o)).toBe(true);
+      lesDesA(1, 1, () => {
+        auSiege(o, 'fenetreValider', ['infirmerie']);
+        auSiege(o, 'jetLancer', ['cascade', soinTenu(o.partie.etat())!.etape!.id]);
+      });
+      expect(soinTenu(o.partie.etat())!.success).toBe(true);
       auSiege(o, 'jetValider', ['cascade']);
-      expect(avant - bourse(o), 'quatre pistoles').toBe(48);
+      expect(avant - bourse(o)).toBe(0);
       expect(pv(), 'les Blessures soignées').toBeGreaterThan(blesse);
       auSiege(o, 'fenetreFermer', ['infirmerie']);
       auSiege(o, 'ouvrirLeLieu');
@@ -171,12 +165,11 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
   ] as const;
 
   it.each(ETALS)('« %s », « %s » : ouvert à la bande qui tient le quartier, il vend ce que promet la table ; fermé sinon', (lieu, id, familles) => {
-    const ferme = auLieu(lieu, false);
-    expect(refusDesOffres(ferme, id)[0]).toBe(REFUS);
-    entrer(ferme, id);
-    expect(ferme.partie.etat().merchant).toBeNull();
-    ferme.partie.fermer();
-    const o = auLieu(lieu, true);
+    const o = auLieu(lieu, false);
+    expect(refusDesOffres(o, id)[0]).toBe(REFUS);
+    entrer(o, id);
+    expect(o.partie.etat().merchant).toBeNull();
+    prendre(o, lieu);
     expect(refusDesOffres(o, id)[0]).toBeNull();
     entrer(o, id);
     const cat = catalogueDu(o.partie.etat());
@@ -185,10 +178,9 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
   });
 
   it.each([['receleurs', 'receleur'], ['quais', 'comptoir']])('« %s », « %s » : la bande y vend son butin, le quartier tenu ; fermé sinon', (lieu, id) => {
-    const ferme = auLieu(lieu, false);
-    expect(new Set(refusDesOffres(ferme, id))).toEqual(new Set([REFUS]));
-    ferme.partie.fermer();
-    const o = auLieu(lieu, true, [{ op: 'giveTrapping', objet: { id: 'joyau' } }] as GameOp[]);
+    const o = auLieu(lieu, false);
+    expect(new Set(refusDesOffres(o, id))).toEqual(new Set([REFUS]));
+    prendre(o, lieu, [{ op: 'giveTrapping', objet: { id: 'joyau' } }] as GameOp[]);
     const joyau = () => o.partie.etat().party.flatMap((h) => h.items!).filter((i) => i.trappingId === 'joyau');
     entrer(o, id);
     const avant = bourse(o);
@@ -201,7 +193,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
   /** Chaque lieu qui recrute, le service qui l'offre, s'il l'offre sans que la bande le tienne, les métiers de ses recrues, et son franc-tireur. */
   const RECRUTEURS = [
     ['bourg', 'recruteur', true, ['chasseur', 'duelliste', 'eclaireur', 'medecin', 'soldat', 'voleur'], []], ['coupe-gorges', 'recruteur', true, Array(4).fill('hors-la-loi'), []],
-    ['geoles', 'recruteur', false, Array(4).fill('hors-la-loi'), ['geolier-a-louer']], ['petit-moot', 'recruteur', false, ['eclaireur', 'herboriste', 'milicien', 'voleur'], ['halfling-a-louer']],
+    ['geoles', 'recruteur', false, Array(4).fill('hors-la-loi'), []], ['petit-moot', 'recruteur', false, [], ['halfling-a-louer']],
     ['amphitheatre', 'recruteur', false, Array(3).fill('gladiateur'), ['gladiateur-a-louer']], ['porte-sud', 'recruteur', false, ['soldat', 'soldat', 'spadassin', 'spadassin'], []],
     ['palais', 'intendant', false, [], ['chevalier-solitaire']], ['quartier-nain', 'armurerie', false, [], ['tueur-de-trolls-a-louer']], ['baraquements', 'forge', false, [], ['ogre-a-louer']],
     ['bibliotheque', 'erudit', false, [], ['mage-a-louer']], ['marchands', 'magasin', false, [], ['eclaireur-elfe']],
@@ -215,10 +207,9 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
 
   it.each(RECRUTEURS)('« %s » présente une fois par tour les recrues que la bande n’a pas déjà à gages, et elle en engage une à gages ; par « %s », sans le tenir, l’offre libre : %s', (lieu, service, libre, metiers, francs) => {
     const candidats = (o: PartieDeLHote) => candidatsOfferts(o.partie.etat());
-    const ferme = auLieu(lieu, false);
-    expect(refusDeRecruter(ferme, service)).toBe(libre ? null : REFUS);
-    ferme.partie.fermer();
-    const o = auLieu(lieu, true);
+    const o = auLieu(lieu, false);
+    expect(refusDeRecruter(o, service)).toBe(libre ? null : REFUS);
+    prendre(o, lieu);
     const chef = o.partie.etat().party[0]!;
     Object.assign(chef, withBourseMoney(chef, fromBrass(240 * 100), idsDeTest, catalogueDu(o.partie.etat())));
     const deja = candidats(o).length;
@@ -231,7 +222,6 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     const deMetier = venus.filter((c) => !estFranc(c));
     expect(deMetier.map((c) => fiche(c.id).career).sort()).toEqual(manquants);
     expect(venus.filter(estFranc).map((c) => fiche(c.id).creatureId)).toEqual(francs);
-    if (lieu === 'petit-moot') expect(deMetier.map((c) => fiche(c.id).species)).toEqual(Array(manquants.length).fill('halflings'));
     expect(refusDeRecruter(o, service)).toBe(refusDit(o, { motif: 'candidatsDejaLa' }));
     const [recrue] = venus;
     expect(recrue!.refus).toBeNull();
@@ -247,7 +237,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
       relever(noeud.effet);
     }));
     relever(paquetDuJeu(malepierre));
-    expect(profils, 'une offre par lieu qui recrute, une chez elle par bande, une par personnage célèbre, Ulli et Marquand ensemble').toHaveLength(RECRUTEURS.length + IDS_DES_BANDES.length + 8);
+    expect(profils, 'une offre par lieu qui recrute, une chez elle et une d’aguerris par bande, une par personnage célèbre, Ulli et Marquand ensemble, Luthor à ses quatre portes, un tireur au jezaïl').toHaveLength(RECRUTEURS.length + 2 * IDS_DES_BANDES.length + 12);
     expect(IDS_DES_BANDES.filter((id) => !profils.includes(`recrues-${id}`))).toEqual([]);
     expect(profils.filter((id) => !(id in PROFILS))).toEqual([]);
   });
@@ -289,8 +279,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     expect(Math.min(...fermees.map((h) => h.activites.length)), 'un choix reste à chacun').toBeGreaterThan(0);
     expect(refuses()).toEqual(FERMEES);
     expect(deposer()).toBe(0);
-    const { activities: _, ...modifications } = JEU.composition.modifications!;
-    o.partie.recomposer(composerLeJeu({ ...JEU.composition, regles: { ...JEU.composition.regles, 'operations-bancaires': true }, modifications }));
+    o.partie.recomposer(composerLeJeu(ACTIVITES_OUVERTES));
     expect(offres().map((h) => [FERMEES.filter((id) => h.activites.includes(id)), h.depot])).toEqual([[['revenus-5e'], true], [['revenus-5e'], true]]);
     expect(refuses(), 'l’autre édition reste fermée').toEqual(['revenus', 'mendier']);
     expect(deposer()).toBe(1);

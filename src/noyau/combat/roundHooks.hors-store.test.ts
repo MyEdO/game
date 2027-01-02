@@ -8,15 +8,16 @@ import {
   type LivreDeTest,
   REGLES_DE_MAGIE,
   TABLES_DE_SURINCANTATION,
+  testNommeDeTest,
 } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { poserBattleRng, seedBattleRng } from '../battleRng';
 import { deDeLaPartie, desEnSuite } from '../../engine/dice.testkit';
-import { hasCondition, COND } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
 import { engage } from '../../engine/engagement';
 import type { Combatant } from '../../engine/types';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { faitsDe } from '../../engine/faits';
 import { nomDe } from '../../engine/nom';
@@ -25,6 +26,7 @@ import { ciblePsy } from '../../engine/psych/ciblage';
 import { TABLES, tirerLesVents } from './roundHooks';
 import { draineEtapes } from '../cascade.testkit';
 import { REGLES_D_INCANTATION } from '../../engine/catalogueIncantation.testkit';
+import { COND } from '../../engine/etatsNommes';
 
 const source = { book: 'livre-de-base', page: 168 } as const;
 const idMaitrise = 'maitrise-du-temoin-de-round';
@@ -46,8 +48,11 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
     { id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source },
     { id: 'perception', type: 'skills', label: 'Perception', characteristic: 'initiative', acces: 'base', source },
   ],
+
   'surincantation.json': TABLES_DE_SURINCANTATION,
   'regles.json': [...REGLES_DE_MAGIE, {
+    id: 'reperer-les-vents', type: 'regles', label: 'Vents tourbillonnants', desc: '', source, tests: [testNommeDeTest('reperer', 'perception', 'facile')],
+  }, {
     id: 'superiorite-numerique', type: 'regles', label: 'Supériorité numérique', desc: '', source,
     rangees: [
       { id: 'deux-contre-un', label: 'Deux contre un', palier: 'accessible', famille: 'circonstance', seuil: 2 },
@@ -58,7 +63,7 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
       { id: 'encercle', label: 'Encerclé', dr: 2, famille: 'circonstance' },
     ] }],
   }],
-  'talents.json': [{ id: 'seconde-vue', type: 'talents', label: 'Seconde Vue', max: 1, source }],
+  'talents.json': [{ id: 'seconde-vue', type: 'talents', label: 'Seconde Vue', max: 1, combat: { voitLesVents: true }, source }],
   'stakes.json': ['vents-tourbillonnants-table', 'vents-reperes', 'combat-fatigue'].map((id) => ({
     id, type: 'stakes', label: 'Vents du témoin', cascade: 'combat', template: 'Les Vents du témoin.', form: 'descripteur', entryFromSource: true, source,
   })),
@@ -150,6 +155,7 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
     expect(dits, 'le jet de Résistance, et rien d’autre').toEqual([
       { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' }, { roll: 20, target: 40, success: true, sl: 2 }), reussi: true },
     ]);
+
   });
 });
 
@@ -271,10 +277,10 @@ it('aggrave la séquelle à partir de la fiche du catalogue du round', () => {
   ]);
 });
 
-// AA 45 l.43 ; LDB 46 l.96
+// LDB 18 l.46 ; AA 45 l.43 ; LDB 46 l.96
 it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', () => {
-  const sansMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'off' }, AUX_ARMES_DE_TEST);
-  const avecMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' }, AUX_ARMES_DE_TEST);
+  const sousLeLivreDeBase = catalogueDeRound({ 'combat-aa-blessures': 'ldb' }, AUX_ARMES_DE_TEST);
+  const sousAuxArmes = catalogueDeRound({ 'combat-aa-blessures': 'aa' }, AUX_ARMES_DE_TEST);
   const purge = TABLES.crochetsDeCombat.find(({ id }) => id === 'purge-expired-summons')!;
   const jouer = (catalogue: Catalogue) => {
     const lanceur = combatant({ id: 'lanceur', porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(12, 0) });
@@ -301,7 +307,7 @@ it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', 
     combattants: ['lanceur', 'liee'], ordre: ['lanceur', 'liee'], ordreDeBase: ['lanceur', 'liee'],
     retraits: [retrait('echue')], attribution: 'blessant',
   };
-  expect([jouer(sansMortSubite), jouer(avecMortSubite), jouer(sansMortSubite)]).toEqual([
+  expect([jouer(sousLeLivreDeBase), jouer(sousAuxArmes), jouer(sousLeLivreDeBase)]).toEqual([
     maintenue, {
       combattants: ['lanceur'], ordre: ['lanceur'], ordreDeBase: ['lanceur'],
       retraits: [retrait('liee'), retrait('echue')], attribution: 'blessant',

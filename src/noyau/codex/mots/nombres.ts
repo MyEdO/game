@@ -2,14 +2,13 @@
 import type { Formula, PerSL } from '../../../engine/ops/formules';
 import { type Catalogue, entreeDe, regle } from '../../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
-import { deElide, pluriel, t } from '../../../i18n';
+import { deElide, t } from '../../../i18n';
 import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { CHAR_LABELS } from '../../../engine/types';
 import { estAuDR } from '../../../engine/formule';
 import { formatDice } from '../../../engine/dice';
 import { libelleDElan } from '../../../engine/elan';
 import { refLabel } from '../../../data/schemas/catalogue/libelles';
-import { SIZE_LABEL } from '../../../engine/size';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { posteDeRecompenseSchema } from '../../../data/schemas/grammaire/valeurs/formules';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -17,6 +16,7 @@ import type { DimensionAuDR, FormuleParDR } from '../../../data/schemas/grammair
 import { avecSigne } from '../../../lib/avecSigne';
 import { formatMoney, fromBrass } from '../../../engine/money';
 import { jaugeDuCatalogue, palierDeLaJauge } from '../../../engine/jauges';
+import { sizeCategorySchema } from '../../../data/schemas/grammaire/valeurs/profil';
 
 export function assertNever(x: never): never {
   throw new Error(`humanize: cas non couvert — ${JSON.stringify(x)}`);
@@ -43,10 +43,6 @@ export function deFormule(f: Formula, cat: Catalogue = catalogueDuProcessus()): 
   if (mots.startsWith('les ')) return t('codex.de.les', { reste: mots.slice(4) });
   return t('codex.de', { mots });
 }
-
-/** Accord d'un compte, chiffré ou écrit en chiffres, par `pluriel` ; toute autre quantité (dé, bonus…) s'accorde au pluriel,
- *  jamais garantie « un » à l'affichage. */
-export const plural = (n: unknown, singular: string, pluralForm: string): string => (Number.isNaN(Number(n)) || pluriel(Number(n)) ? pluralForm : singular);
 
 /** La MÊME quantité, mais la note de règle SORTIE du nombre — pour les phrases où une UNITÉ suit le
  *  nombre (« 12 sou(s) de cuivre », « 5 minute(s) ») : la note se pose APRÈS l'unité, jamais entre. */
@@ -84,7 +80,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('paPortes' in f) return t('codex.f.paPortes');
   if ('paDuBouclier' in f) return t('codex.f.paDuBouclier');
   if ('movement' in f) return t('codex.f.mouvement');
-  if ('cransSousLaTaille' in f) return t('codex.f.cransSousLaTaille', { taille: SIZE_LABEL[f.cransSousLaTaille] });
+  if ('cransSousLaTaille' in f) return t('codex.f.cransSousLaTaille', { taille: libelleDeValeur(sizeCategorySchema, f.cransSousLaTaille) });
   if ('skillOf' in f) return t('codex.f.skillOf', { nom: refLabel('skills', f.skillOf, undefined, cat) });
   if ('niveauDuTalent' in f) return t('codex.f.niveauDuTalent', { talent: refLabel('talents', f.niveauDuTalent, undefined, cat) });
   if ('tailleDuLieu' in f) return t('codex.f.tailleDuLieu');
@@ -192,7 +188,7 @@ export function formuleSignee(f: Formula, cat: Catalogue = catalogueDuProcessus(
 export const montantEnMonnaie = (brass: Formula, cat: Catalogue): { valeur: string; note: string } => {
   if (typeof brass === 'number') return { valeur: formatMoney(fromBrass(brass)), note: '' };
   const { valeur, note } = humanizeQuantite(brass, cat);
-  return { valeur: t('codex.op.argent.enSous', { valeur, s: plural(valeur, '', 's') }), note };
+  return { valeur: t('codex.op.argent.enSous', { valeur, compte: Number(valeur) }), note };
 };
 /** La valeur seule d'un montant (`montantEnMonnaie`). */
 export const montantEnSous = (brass: Formula, cat: Catalogue): string => montantEnMonnaie(brass, cat).valeur;

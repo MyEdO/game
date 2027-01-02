@@ -14,7 +14,7 @@
  * Chaque action du registre qui arme une intention déclare, en donnée (`intent` de `actions.json`),
  * l'id de la PORTÉE que le champ doit peindre ; le code de cette portée vit ici, jamais en JSON.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Get } from './flowTypes';
 import { computeChargeReach, computeLeapReach, computeRunReach, displayedReach } from './combat/deplacement';
 import { ACTIONS, findActionById } from '../data/index';
@@ -22,7 +22,7 @@ import { memoParVersion } from '../data/versionDataset';
 import { unSiegeAgit } from './netOwnership';
 import type { Jeu } from './etat';
 import type { ActionDeClasse } from './classesDesActions';
-import { armerLOffre, refusDuGeste } from './actionRegistry';
+import { armerLOffre, refusDuGeste } from './verbesDeLaBarre';
 import type { VerbesDeLaBarre } from './actionsDuNoyau';
 import type { IdDIntention } from './designations';
 import type { OptionsDuClic } from './targetingModes';
@@ -95,7 +95,7 @@ export function courseArmee(intentionId: IdDIntention | null): boolean {
   return porteeDeLIntention(intentionId) === PORTEE_COURSE;
 }
 
-/** Les PORTÉES que le champ peint au tour du joueur (`gameIso/stage/highlightLayer.tsx`) et qu'un hôte lit, l'armée
+/** Les PORTÉES que le champ peint au tour du joueur et qu'un hôte lit, l'armée
  *  d'abord : celle de l'intention armée (`intentReach`), la zone de Course quand elle est armée (`computeRunReach`), puis
  *  la Marche (`displayedReach`). Vides hors de son tour. */
 export function porteesDuTour(get: Get<Jeu>, monTour: boolean): { intention: Map<string, number>; course: Map<string, number>; marche: Map<string, number> } {

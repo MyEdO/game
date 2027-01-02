@@ -1,7 +1,9 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { auxDes } from '../engine/maladie.testkit';
-import { hasCondition, poserLEtat, retirerLEtat, setConditionGainedHook, stacks } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
+import { setConditionGainedHook, stacks } from '../engine/pionsDEtat';
 import { faitsDe } from '../engine/faits';
 import { resolveSoinDEtat } from '../engine/healing';
 import { applyOps } from '../engine/ops';
@@ -456,6 +458,16 @@ describe.each([
     })] }), 20);
     expect(r.party[1].activeEffects).toEqual([]);
     expect(hasCondition(r.party[1], 'a-terre')).toBe(false);
+  });
+
+  it('deux effets d’horloge finissent loin dans une journée, chacun à sa minute (LDB 46 l.96 ; CRB 070 l.27)', () => {
+    const debut = dayIndex(campaignStart(catalogueDuRegime())) * MINUTES_PER_DAY;
+    const quiFinit = (id: string, apres: number) => avec(inconscientPorte(id), (c) => {
+      c.activeEffects = [{ label: 'Témoin', bonus: 0, duration: { scale: 'clock', until: debut + apres } }];
+    });
+    const r = oracle(() => ({ party: [quiFinit('tard', 900), quiFinit('tot', 431)], gameTime: debut }), 1000);
+    expect(r.party.map((c) => c.activeEffects)).toEqual([[], []]);
+    expect(faitsDe(r.journal).filter((f) => f.genre === 'effet').map((f) => f.cible)).toEqual(['tot', 'tard']);
   });
 
   it.runIf(regime !== 'aa')('deux porteurs, l’un muet, l’autre parle au Round 6 : même ordre des lignes', () => {

@@ -8,20 +8,20 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applierDe } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene } from './monde/scene';
-import { bandeTriggeredTest } from './combat/triggeredTest';
+import { bandeTriggeredTest } from './combat/testsSubis';
 import { t } from '../i18n';
 import { hullShipSize } from '../engine/shipBuild';
 import { hasCondition } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { vehicleCombatant } from '../engine/vehicle';
-import { findVehicleById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,7 +49,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 /** Le patrouilleur : 25 m → Taille MOYENNE (MDG 55 l.21) — 2d10 m au gréement, 25 m au nid-de-pie.
  *  Le nid-de-pie est une AMÉLIORATION d'instance (MDG 56 l.103), posée sur la coque du trajet. */
 function coqueMoyenne(): Combatant {
-  const c = vehicleCombatant(findVehicleById('bateau-de-patrouille')!)!;
+  const c = vehicleCombatant(entreeDe('vehicles', 'bateau-de-patrouille', catalogueDuProcessus())!)!;
   return { ...c, upgrades: [{ id: 'nid-de-pie' }] };
 }
 
@@ -216,14 +216,14 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     aBord(party, coque);
     /** Un gabier PNJ : aucun siège ne le tient (il n'est pas du groupe) → voie inline. Agilité 1 :
      *  son Athlétisme Complexe (−10) échoue hors des jets qui réussissent d'office (LDB 09). */
-    const gabier = blessuresSurLeProfil({
-      id: 'gabier', name: 'Gabier', label: 'Gabier', camp: 'neutre',
+    const gabier = combattantDeTest({
+      id: 'gabier', label: 'Gabier', camp: 'neutre',
       characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 1, dexterite: 31, intelligence: 31, 'force-mentale': 31, sociabilite: 31 },
       skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [], items: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       wounds: blessuresDeBase(200), advantage: elanFixe(0), movement: 4, bodyShape: 'humanoide',
       station: 'greement',
-    }) as unknown as Combatant;
+    });
 
     // Le PNJ est ENREGISTRÉ à la file de combat (il est en jeu), mais absent du groupe : personne ne le
     // tient. La chute doit donc l'ATTEINDRE — un porteur en jeu n'encaisse pas dans le vide.

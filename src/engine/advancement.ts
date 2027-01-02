@@ -5,6 +5,7 @@
 import { Combatant, CharKey } from './types';
 import {
   CareerSlot,
+  wildcardSpecs,
   acquerirTalent,
   interditALEspece,
   slotCovers,
@@ -35,7 +36,7 @@ import { planTitre } from '../data/schemas/catalogue/libelles';
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { prixRemise } from './talentEffects';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { prixFixeDUneAugmentation } from './combatFeatures/dispatch';
 import { retenirLeSort } from './grimoire';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -149,6 +150,7 @@ export function talentSlotsAchetables(hero: Combatant, levels: readonly Emplacem
   return PORTEE_DES_TALENTS[modeleDe(hero).porteeDesTalents](levels, level, cat);
 }
 
+/** Le verdict d'une Avance : son coût en PX, et la raison quand elle est refusée. */
 export type AdvanceResult = { ok: true; cost: number } | { ok: false; cost: number; reason: RaisonDuRefus };
 
 /** Paie et applique UNE Augmentation de `cible` si elle est chiffrée et les PX suffisent : `pas` points ajoutés à la
@@ -242,7 +244,7 @@ export function slotRef(slot: CareerSlot, designations: Record<string, string>):
 }
 
 /** Le Niveau de Carrière `level` est-il complété : Caractéristiques de carrière disponibles (hors inexistantes,
- *  `caracteristiqueInexistante`), `CAREER_SKILLS_ADVANCED`
+ *  `caracteristiqueInexistante`), `competencesExigees`
  *  Compétences disponibles (un emplacement « (Au choix) » par sa spec désignée) et un Talent du Niveau. LDB 07 l.124 */
 export function isCareerLevelComplete(
   hero: Combatant,
@@ -265,9 +267,19 @@ export function isCareerLevelComplete(
   const charKeys = opts.careerChars.filter((k) => !caracteristiqueInexistante(hero, k, cat));
   if (!charKeys.length || !charKeys.every((k) => (hero.charAdvances?.[k] ?? 0) >= req)) return false;
 
-  if (competencesDeCompletionValidees(hero, level, opts, cat) < CAREER_SKILLS_ADVANCED) return false;
+  if (competencesDeCompletionValidees(hero, level, opts, cat) < competencesExigees(hero, opts.skillSlots, cat)) return false;
 
   return tientUnTalentDuNiveau(hero, opts.talentSlots, opts.designations, cat);
+}
+
+/** Les Compétences que l'achèvement du Niveau exige de `hero` : `CAREER_SKILLS_ADVANCED`, ou tous les emplacements
+ *  que son espèce lui laisse (`interditALEspece`) quand le Niveau en offre et qu'il en reste moins. LDB 07 l.124 ; Lustria 67 l.113 ; MyEdO/game#7875 */
+export function competencesExigees(hero: Pick<Combatant, 'species' | 'traits'>, slots: readonly CareerSlot[], cat: Catalogue = catalogueDuProcessus()): number {
+  const ouverte = ({ optionId: id, ...o }: CareerSlot['options'][number]): boolean => id === undefined || (o.wildcard
+    ? wildcardSpecs({ optionId: id, ...o }, 'skill', cat).some((spec) => !interditALEspece(hero, 'skill', { id, spec }, cat))
+    : !interditALEspece(hero, 'skill', { id, spec: o.spec }, cat));
+  const ouverts = slots.filter((s) => s.options.some(ouverte)).length;
+  return slots.length ? Math.min(CAREER_SKILLS_ADVANCED, ouverts) : CAREER_SKILLS_ADVANCED;
 }
 
 /** LDB 07 l.124 */
@@ -354,6 +366,7 @@ export function coutDuChangement(hero: Combatant, completed: boolean, sameClass 
   return (completed ? c.complete : c.incomplet) + (sameClass ? 0 : c.autreClasse);
 }
 
+/** Ce que lit un changement de Carrière de la situation du personnage. */
 export interface CareerChangeContext {
   /** Le Niveau de Carrière COURANT est-il validé (`niveauAcheve`) ? */
   completed: boolean;

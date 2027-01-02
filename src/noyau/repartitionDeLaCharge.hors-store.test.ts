@@ -31,8 +31,10 @@ const ballots = (n: number) => Array.from({ length: n }, (_, i) => objet(BALLOT,
 function bande(catalogue = CATALOGUE) {
   const lu = ouvrirLeBancDuPlan(0, false, false, catalogue);
   const { getState: g, setState } = lu.banc;
-  setState({ tailleDuGroupe: 4, reglageDuTour: { ...REGLAGE, lieutenants: { max: 5, fondation: 1, batailles: 3 } } as EtatDeJeu['reglageDuTour'] } as never);
+  setState({ tailleDuGroupe: 4, reglageDuTour: { ...REGLAGE, lieutenants: { max: 5, niveau: 2 } } as EtatDeJeu['reglageDuTour'] } as never);
   g().recruterLeHeros(engage('a2'));
+  setState((s) => ecrireActeur(s, ['a2'], (h) => ({ ...h, careerLevel: 2 })));
+  g().designerLeLieutenant('a2');
   g().recruterLeHeros(engage('a3'), undefined, { aGages: true });
   g().affecterAuPatron('a3', 'a1');
   setState((s) => ecrireActeur(s, ['a1', 'a2', 'a3'], (h) => ({ ...withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest), items: [], loadouts: [], weapons: [] })));

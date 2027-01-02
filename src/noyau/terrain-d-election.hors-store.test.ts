@@ -4,8 +4,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { partieDuPorteur } from './soldeDuJet';
-import { etatInitialDuJeu, type EtatDeJeu } from './etat';
-import { emptyScene, type Scene } from './monde/scene';
+import { type EtatDeJeu } from './etat';
+import { type Scene } from './monde/scene';
 import { carteEcrite } from './worldMap';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -19,6 +19,8 @@ import { humanizeOp } from './codex/humanize';
 import { traitPassiveMods } from '../engine/traits/dispatch';
 import type { Combatant } from '../engine/types';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const MARCHEUR = 'marcheur-du-banc';
 const BOIS = 'bois-du-banc';

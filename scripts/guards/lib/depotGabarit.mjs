@@ -10,7 +10,11 @@
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { ENV_GIT_FEINT, ajouterOrigine, commitDe, depotDe, initialiserDepot, poserRef, reglerDepot, reussi, shaDe } from './gitPorte.mjs'
+import { ENV_GIT_FEINT } from './git/reperes.mjs'
+import { ajouterOrigine, commitDe, initialiserDepot, poserRef, reglerDepot } from './git/ecriture.mjs'
+import { depotDe } from './gitPorte.mjs'
+import { reussi } from './git/verdict.mjs'
+import { shaDe } from './git/histoire.mjs'
 import { natureDuChemin } from './natureDuChemin.mjs'
 import { listerDossier } from './lister.mjs'
 
@@ -92,7 +96,7 @@ export function sousLEnvDeLUtilisatrice(globale, fn) {
 }
 
 /**
- * L'environnement d'une git FEINTE (`ENV_GIT_FEINT`, gitPorte.mjs) : `regles` y répondent, git
+ * L'environnement d'une git FEINTE (`ENV_GIT_FEINT`, git/reperes.mjs) : `regles` y répondent, git
  * répond au reste. À joindre à l'`env` d'un processus enfant.
  * @param {{ si: string[], status: number, stdout?: string, stderr?: string }[]} regles
  * @returns {Record<string, string>}

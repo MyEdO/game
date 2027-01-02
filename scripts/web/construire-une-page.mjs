@@ -18,6 +18,7 @@ import { gzipSync } from 'node:zlib';
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs';
 import { declarationsDeVille } from './declarationsDeVille.mjs';
 import { complements, sansAidesDAtelier, transcodeur } from './complements.mjs';
+import { deposerLesFilms } from './films.mjs';
 import { maisonsServies } from './maisons-servies.mjs';
 import { proseSource } from '../source/prose-source-plugin.mjs';
 import { assetsDuListage, chargerAssets } from '../../hotes/godot/asset/charger.mjs';
@@ -41,7 +42,7 @@ const importees = (feuille) => [...readFileSync(feuille, 'utf8').matchAll(/@impo
 /** Les feuilles dans l'ordre de la cascade. Seul l'hôte choisit leurs chemins. */
 const page = 'page.css';
 const pions = '../pions/pions.css';
-const enScene = ['piecesDeScene.css', 'grandeScene.css', 'pauseDeScene.css', 'accueilDeScene.css'];
+const enScene = ['piecesDeScene.css', 'grandeScene.css', 'pauseDeScene.css', 'accueilDeScene.css', 'vitrineDeScene.css'];
 const plateau = [page, 'ecran.css', pions, 'tour.css'];
 const monde = ['paysage.css', ...enScene, 'compendiumDeScene.css', 'devantLaScene.css', 'routeDeScene.css', 'carteDuMondeDeScene.css', 'comptoirDeScene.css'];
 const partie = [...monde, 'citeDeScene.css', 'guide.css', 'guideDeVille.css', 'niveauDeScene.css', 'fenetresDeScene.css', 'combatDeScene.css', '../pions/ecranDeLaCarte.css', '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'];
@@ -75,10 +76,10 @@ function refuserLAncienKit(entree, feuilles) {
     throw new Error(`${ancienne} est de l’ancien kit, fermé aux pages neuves : ${chemin} prend un thème parmi ${Object.keys(THEMES).join(', ')}`);
 }
 
-/** La page d'un projet, sa façade et son entrée relatives à sa racine.
- * @param {{ racine: string, sortie: string, facade: string, entree: string, titre: string, theme: keyof typeof THEMES | keyof typeof THEMES_ANCIENS }} projet
+/** La page d'un projet, sa façade et son entrée relatives à sa racine, ses `films` déposés à côté d'elle (`deposerLesFilms`).
+ * @param {{ racine: string, sortie: string, facade: string, entree: string, titre: string, theme: keyof typeof THEMES | keyof typeof THEMES_ANCIENS, films?: { dossier: string, ids: readonly string[] } }} projet
  */
-export function construireUnePage({ racine, sortie, facade, entree, titre, theme }) {
+export async function construireUnePage({ racine, sortie, facade, entree, titre, theme, films }) {
   const aLAncien = Object.hasOwn(THEMES_ANCIENS, theme);
   if (!aLAncien && !Object.hasOwn(THEMES, theme)) throw new Error(`Thème de page inconnu : ${theme}`);
   const id = basename(racine);
@@ -89,7 +90,7 @@ export function construireUnePage({ racine, sortie, facade, entree, titre, theme
     ? `<div id="jeu"><p id="chargement">${chargement}</p></div>
 <div id="combat" hidden></div>
 <div id="toast" role="status" hidden></div>`
-    : `<main id="${id}" data-theme="${theme}"><p>${chargement}</p></main>`;
+    : `<main id="${id}" data-theme="${theme}"${films ? ` data-films="${films.ids.join(' ')}"` : ''}><p>${chargement}</p></main>`;
   const html = `<title>${titre.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</title>
 ${pleinEcran ? '<meta name="claude:viewport-fit-sides" content="cover">\n' : ''}<link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="pions.css">${facade ? '\n<link rel="modulepreload" href="noyau.js">' : ''}
@@ -114,7 +115,8 @@ ${corps}
   }
 </script>
 `;
-  return construire({ racine, sortie, facade, entree }, html, 'pions.css', [...(aLAncien ? THEMES_ANCIENS : THEMES)[theme], 'themes/uni.css', ...(aLAncien ? ancien('themes/uni') : [])].map((f) => join(KIT, f)), [habillageDuKit]);
+  await construire({ racine, sortie, facade, entree }, html, 'pions.css', [...(aLAncien ? THEMES_ANCIENS : THEMES)[theme], 'themes/uni.css', ...(aLAncien ? ancien('themes/uni') : [])].map((f) => join(KIT, f)), [habillageDuKit]);
+  if (films) deposerLesFilms({ ...films, sortie });
 }
 
 /** Les planches de l'hôte et l'accueil du site fournissent leur propre document. */
@@ -285,13 +287,14 @@ export async function deposerLesRessourcesDImmersion(sortie, villes = [], planLo
   await deposerLesModelesDImmersion(sortie, vehicules);
 }
 
-/** Les kits d’arête et les décors rigides, tirés du cache ou de la Release des modèles, avec le listage de leurs GLB. */
+/** Les corps de créatures, kits d’arête et décors rigides, tirés du cache ou de la Release des modèles, avec le listage de leurs GLB. */
 export async function deposerLesModelesDImmersion(sortie, vehicules = new Set()) {
   const { recupererModeles } = await chargerAssets([]);
   await recupererModeles({ dossier: DOSSIER_DES_MODELES });
-  const { fichiersDuModele } = await assetsDuListage();
+  const { estBase, fichiersDuModele } = await assetsDuListage();
   const servi = await listage(DOSSIER_DES_MODELES);
-  const modeles = Object.entries(servi.manifestes).filter(([, m]) => (m.categorie === 'arete' && m.cle.kit)
+  const modeles = Object.entries(servi.manifestes).filter(([, m]) => (estBase(m) && !m.gabarit)
+    || (m.categorie === 'arete' && m.cle.kit)
     || (m.categorie === 'decor' && m.cle.prop && m.liaison?.mode === 'rigide')
     || (m.categorie === 'vehicule' && vehicules.has(m.cle.definition) && m.liaison?.mode === 'rigide'));
   for (const definition of vehicules) {

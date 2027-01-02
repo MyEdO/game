@@ -1,13 +1,13 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { resolveStake } from '../data';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { contractDisease, contagiousDiseases } from '../engine/disease';
-import { enJours } from '../engine/maladie.testkit';
-import { emptyScene } from './monde/scene';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep, CascadeRoll } from './pendings/cascade';
@@ -15,6 +15,10 @@ import { fixtureText } from '../i18n/fixtureText';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 import { aDessouler, porteurDIvresse } from '../engine/drunkenness';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -73,7 +77,7 @@ describe('#253 — FAIM du bilan : étape de cascade influençable, pas un jet t
     const faim = stepOfKind('faim');
     expect(faim).toBeTruthy();
     expect(faim!.participants!.map((r) => r.id)).toEqual(['A']); // UNE fenêtre Faim, une rangée par affamé
-    expect(resolveStake(faim!.stake!).text).toContain('Test de Résistance'); // enjeu verbatim surfacé (`stakes.json`)
+    expect(resolveStake(faim!.stake!, catalogueDuProcessus()).text).toContain('Test de Résistance'); // enjeu verbatim surfacé (`stakes.json`)
     const aNow = banc.getState().party.find((h) => h.id === 'A')!;
     expect(aNow.hunger!.tests).toBe(0); // DIFFÉRÉ, pas roulé en eager
     expect(aNow.hunger!.failures).toBe(0);
@@ -95,7 +99,7 @@ describe('#253 — FAIM du bilan : étape de cascade influençable, pas un jet t
 
 describe('#253 — CONTAGION de promiscuité : étape de cascade influençable', () => {
   it('un compagnon contagieux → jet de Contraction DIFFÉRÉ pour le sain, Chance proposable, contracté 1×', () => {
-    const sick = contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!;
+    const sick = contractDisease('verole-de-test', { incubation: 'instant', duration: enJours(5) })!;
     const a = hero({ id: 'A', label: 'Malade', diseases: [sick] });
     expect(contagiousDiseases(a).length).toBe(1); // garde : la maladie est bien active + contagieuse (LDB 20 l.117)
     const b = hero({ id: 'B', label: 'Sain', fortune: 2 });
@@ -108,7 +112,7 @@ describe('#253 — CONTAGION de promiscuité : étape de cascade influençable',
     const cont = stepOfKind('contagion');
     expect(cont).toBeTruthy();
     expect(cont!.participants!.map((r) => r.id)).toEqual(['B']); // c'est le SAIN qui résiste à la Contraction
-    expect(cont!.meta?.diseaseName).toBe('verole-urticante');
+    expect(cont!.meta?.diseaseName).toBe('verole-de-test');
 
     // Chance proposable sur l'échec.
     forceFail(cont!.id, 'B');
@@ -120,7 +124,7 @@ describe('#253 — CONTAGION de promiscuité : étape de cascade influençable',
     forceFail(cont!.id, 'B');
     banc.getState().jetValider('cascade');
     const bEnd = banc.getState().party.find((h) => h.id === 'B')!;
-    expect(bEnd.diseases!.filter((d) => d.id === 'verole-urticante').length).toBe(1);
+    expect(bEnd.diseases!.filter((d) => d.id === 'verole-de-test').length).toBe(1);
   });
 });
 

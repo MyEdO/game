@@ -1,8 +1,8 @@
-*Pages PDF 86-88*
+*Pages PDF 87-88*
 
-### <span id="page-85-0" data-folio="85"></span>**EMMARETTA**
+### <span id="page-86-0" data-folio="86"></span>**EMMARETTA**
 
-<span id="page-86-0" data-folio="86"></span>Emmaretta peut être croisée sur n'importe quelle route de l'Empire. Alors que les Personnages progressent sur cette voie, ils aperçoivent une jeune femme humaine d'une vingtaine d'années, qui voyage dans la même direction, seule, ce qui est inhabituel dans des forêts aussi dangereuses. Ses seules possessions comportent un ensemble de vêtements d'extérieur, un petit sac de viande séchée, un arc court avec un carquois de flèches en bandoulière, et une paire de poignards accrochés à sa ceinture.
+Emmaretta peut être croisée sur n'importe quelle route de l'Empire. Alors que les Personnages progressent sur cette voie, ils aperçoivent une jeune femme humaine d'une vingtaine d'années, qui voyage dans la même direction, seule, ce qui est inhabituel dans des forêts aussi dangereuses. Ses seules possessions comportent un ensemble de vêtements d'extérieur, un petit sac de viande séchée, un arc court avec un carquois de flèches en bandoulière, et une paire de poignards accrochés à sa ceinture.
 
 Si l'un des Personnages lui parle, elle répondra courtoisement, en donnant son nom et en ajoutant qu'elle est une chasseuse qui se dirige vers la ville la plus proche, qui peut aussi être la destination des Personnages. Elle explique qu'un ami a des problèmes et qu'elle emmène de l'argent pour le tirer d'affaire. Emmaretta voyagera volontiers avec les Personnages, et leur sera reconnaissante s'ils lui proposent de l'accompagner. Elle ne peut pas payer un voyage en diligence, car elle a besoin de tout son argent pour la caution de son ami. Si les Personnages tentent de la faire parler au cours du voyage, et si elle décide qu'elle peut leur faire confiance, elle expliquera que c'est son amoureux, Klaus, qui a été emprisonné et qu'elle doit le faire libérer avant une certaine date. Un Test de **Savoir (Astronomie)** ou **(Astrologie) Accessible (+20)** réussi révèle que Mannslieb sera pleine cette nuit-là (voir **L'Ennemi dans l'Ombre**, page 150, pour un calendrier des phases de Mannslieb).
 

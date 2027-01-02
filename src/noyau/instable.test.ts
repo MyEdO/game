@@ -1,6 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { DELITE_A_ZERO, poserLesTraitsDuBannissement } from './bannissement.testkit';

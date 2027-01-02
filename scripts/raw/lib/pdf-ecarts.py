@@ -1,5 +1,5 @@
-# ÉCARTS de PONCTUATION d'un PDF de livre (#5526) : pour les pages demandées, chaque ligne de caractères
-# telle que `lire_pages` (`pdf_geometrie.py`) la lit, et pour chaque `? ! ; : « »` qu'elle porte, son
+# ÉCARTS de PONCTUATION d'un PDF de livre (#5526 #5557) : pour les pages demandées, chaque ligne de caractères
+# telle que `lire_pages` (`pdf_geometrie.py`) la lit, et pour chaque signe de `SIGNES` qu'elle porte, son
 # voisin GAUCHE et son voisin DROIT : glyphe espace entre eux ou non, écart en pt entre les glyphes non
 # blancs, corps du signe. `scripts/raw/reparer-typographie.mjs` en tire le verdict d'espace.
 # Une ligne = une suite de caractères consécutifs de l'analyse, coupée au saut de ligne (écart de `y0`
@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pdf_geometrie import dans_la_page, lire_pages, pdfs_de  # noqa: E402
 
-SIGNES = set("?!;:«»")
+SIGNES = set("?!;:«»(),.’'-‑‐")
 
 
 def lignes_de(chars):

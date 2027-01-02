@@ -4,12 +4,12 @@
  * `src/data/overrides.ts` remplace le CONTENU des datasets sans réassigner leur binding : toute
  * valeur dérivée du CONTENU et calculée au NIVEAU MODULE sert donc l'ancien monde jusqu'au
  * rechargement de la page — l'entrée éditée au Codex reste invisible, l'entrée neuve n'existe pas.
- * Deux staleness étaient prouvées en exécution (`fraicheur-datasets.test.ts`).
+ * Deux staleness étaient prouvées en exécution.
  *
  * Sont équivalents devant ce défaut, et tous couverts ici : l'INDEX (`new Map(traits.map(…))`,
  * `Object.fromEntries`, `.reduce` en Record), l'index rempli PAR UNE BOUCLE de niveau module, la VUE
  * dérivée (`const armes = trappings.filter(…)`, `species[0]`, `[...creatures]`), l'accès par
- * ESPACE DE NOMS (`import * as D` → `D.traits.map`) et l'accès par la CLÉ (`datasetArray('traits').map`).
+ * ESPACE DE NOMS (`import * as D` → `D.traits.map`) et l'accès par la CLÉ (`collectionDuCatalogue('traits', cat).map`).
  * S'y ajoutent les dérivations qui prennent le dataset EN ARGUMENT au lieu de l'appeler comme receveur
  * — les ENVELOPPES `new Set(traits)`/`new Map(traits)`/`Array.from(traits)`/`Object.keys|values|entries(traits)`,
  * où le nom est à DROITE de la parenthèse — et les méthodes à COPIE (`toSorted`, `toReversed`, `flat`…).
@@ -30,8 +30,8 @@
  * (`accesseursVivants`) — jamais une liste recopiée ici. Le SEAM exclu du balayage est DÉRIVÉ lui aussi (`fichiersDuSeam` :
  * le module NON-test qui DÉFINIT `bumperDataset`, et celui qui l'IMPORTE pour versionner ses
  * écritures) — ce sont les deux porteurs de la mécanique.
- * Est INNOCENTE toute déclaration qui passe par les primitives d'index
- * VIVANT (`indexParId`/`indexParChamp`/`memoParVersion`, `src/data/versionDataset.ts`) et toute lecture
+ * Est INNOCENTE toute déclaration qui passe par la primitive
+ * VIVANTE (`memoParVersion`, `src/data/versionDataset.ts`) et toute lecture
  * située DANS un corps de fonction (flèche, `function`, accesseur `get x()`, méthode abrégée) qui
  * n'est pas appelé sur place — elle se refait à chaque appel.
  *
@@ -77,8 +77,7 @@
  * celle-ci s'arrête aux INSTRUMENTS Vitest, tests ET bancs (`scripts/guards/lib/fichierVitest.mjs`,
  * #1788 — un banc POSE un index figé à dessein, c'est le témoin qu'il compare au vivant). Stock
  * résiduel dans les `.test.ts`, MESURÉ (#1692) : 46 valeurs
- * figées à l'import (fixtures d'arbre livré, la plupart légitimes — `const TRAITS_LIVRES = [...traits]` de
- * `fraicheur-datasets.test.ts` EST la sauvegarde qui restaure le seam). Les migrer relève d'un tri
+ * figées à l'import (fixtures d'arbre livré, la plupart légitimes). Les migrer relève d'un tri
  * cas par cas, pas d'un motif.
  */
 import { describe, it, expect } from 'vitest';
@@ -88,13 +87,13 @@ import {
   bindingsVivants,
   clesDuSeam,
   indexFiges,
-  litLeCatalogue,
   nomsVivantsDuFichier,
   fichiersSources,
   fichiersDuSeam,
   accesseursVivants,
   sansCommentaires,
   RACINE,
+  litLeCatalogue,
 } from '../../scripts/guards/lib/bindingsVivants.mjs';
 import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichierVitest.mjs';
 import { analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
@@ -108,7 +107,6 @@ describe('#1692 — aucun index figé à l’import sur un dataset mutable', () 
     // les modules importent — mais les deux décrivent le MÊME ensemble, et c'est vérifié ici.
     expect(clesDuSeam().sort()).toEqual([...DATASET_KEYS].sort());
     expect(parBinding.get('traits')).toBe('traits');
-    expect(parBinding.get('allAxes')).toBe('axes');
     expect(parBinding.get('MOUNT_PROFILES')).toBe('montures');
   });
 
@@ -144,7 +142,7 @@ describe('#1692 — aucun index figé à l’import sur un dataset mutable', () 
     // `indexFiges` ne lit l'arbre que d'un source qui lit le catalogue du processus.
     const arbres = new Map([...analyserCorpus(fichiers.filter(({ text }) => litLeCatalogue(text)))].map(({ fichier, sourceFile }) => [fichier.rel, sourceFile!]));
     const fautifs = fichiers.flatMap(({ rel, text }) => indexFiges(rel, text, parBinding, undefined, arbres.get(rel)));
-    expect(fautifs, 'ces index servent l’ancien monde après une édition au Codex — passer par `indexParId`/`indexParChamp` (src/data/versionDataset.ts)').toEqual([]);
+    expect(fautifs, 'ces index servent l’ancien monde après une édition au Codex — lire l’entrée par `entreeDe`, la vue par `memoParVersion` (src/data/versionDataset.ts)').toEqual([]);
   });
 
   it('CONTRÔLE POSITIF : un `/*` cité dans un commentaire de LIGNE n’efface pas la source qui suit', () => {
@@ -161,7 +159,7 @@ describe('#1692 — aucun index figé à l’import sur un dataset mutable', () 
   it('CONTRÔLE POSITIF : le même détecteur voit un index figé injecté dans une COPIE en mémoire', () => {
     const fige = `import { traits } from '../data';\nconst PAR_ID = new Map(traits.map((t) => [t.id, t]));\n`;
     expect(indexFiges('copie.ts', fige, parBinding)).toHaveLength(1);
-    const vivant = `import { traits } from '../data';\nconst parId = indexParId('traits', traits);\n`;
+    const vivant = `import { traits } from '../data';\nconst parId = memoParVersion('traits', () => new Map(traits.map((t) => [t.id, t])));\n`;
     expect(indexFiges('copie.ts', vivant, parBinding)).toEqual([]);
     const dansUneFonction = `import { traits } from '../data';\nexport const f = () => new Map(traits.map((t) => [t.id, t]));\n`;
     expect(indexFiges('copie.ts', dansUneFonction, parBinding)).toEqual([]);
@@ -185,11 +183,12 @@ describe('#1692 — aucun index figé à l’import sur un dataset mutable', () 
     expect(indexFiges('copie.ts', parEtalement, parBinding)).toHaveLength(1);
     const parEspaceDeNoms = `import * as D from '../data';\nconst PAR_ID = new Map(D.traits.map((t) => [t.id, t]));\n`;
     expect(indexFiges('copie.ts', parEspaceDeNoms, parBinding)).toHaveLength(1);
-    const parLaCle = `import { datasetArray } from '../data/overrides';\nconst IDS = new Set(datasetArray('traits').map((t) => t.id));\n`;
+    const parLaCle = `import { catalogueDuProcessus } from '../data/catalogueDuProcessus';\nconst IDS = new Set(collectionDuCatalogue('traits', catalogueDuProcessus()).map((t) => t.id));\n`;
     expect(indexFiges('copie.ts', parLaCle, parBinding)).toHaveLength(1);
-    // `entreesDuDataset` rend une copie : l'appel nu au niveau module fige déjà le dataset.
-    const parCopie = `import { entreesDuDataset } from '../data/overrides';\nconst TOUTES = entreesDuDataset(cle);\n`;
-    expect(indexFiges('copie.ts', parCopie, parBinding)).toHaveLength(1);
+    // Le défaut d'un paramètre s'évalue à chaque appel ; la même lecture tenue par un `const` de module est figée.
+    const parDefaut = `const f = (id: string, cat: Catalogue = catalogueDuProcessus()) => lire(id, cat);\nfunction g(\n  n = 1,\n  cat: Catalogue = catalogueDuProcessus(),\n) { return n; }\n`;
+    expect(indexFiges('copie.ts', parDefaut, parBinding)).toEqual([]);
+    expect(indexFiges('copie.ts', `const CAT: Catalogue = catalogueDuProcessus();\n`, parBinding)).toHaveLength(1);
   });
 
   it('CONTRÔLE POSITIF : les dérivations qui prennent le dataset EN ARGUMENT (enveloppes) et les méthodes à COPIE', () => {
@@ -207,7 +206,7 @@ describe('#1692 — aucun index figé à l’import sur un dataset mutable', () 
       `import { traits } from '../data';\nconst T = traits.concat([]);\n`,
       // L'enveloppe voit aussi le MEMBRE d'un espace de noms et l'accès par la CLÉ.
       `import * as D from '../data';\nconst T = Array.from(D.traits);\n`,
-      `import { datasetArray } from '../data/overrides';\nconst IDS = new Set(datasetArray('traits'));\n`,
+      `import { catalogueDuProcessus } from '../data/catalogueDuProcessus';\nconst IDS = new Set(collectionDuCatalogue('traits', catalogueDuProcessus()));\n`,
     ]) expect(indexFiges('copie.ts', cas, parBinding), cas).toHaveLength(1);
     // `.includes(…)` rend un BOOLÉEN, pas une structure : rien n'est figé. Et une enveloppe dans un
     // corps de fonction se refait à chaque appel.
@@ -241,12 +240,11 @@ describe('#1692 — aucun index figé à l’import sur un dataset mutable', () 
   });
 
   it('CONTRÔLE POSITIF : l’ACCESSEUR VIVANT appelé au niveau module est re-figé — la classe née de #1692', () => {
-    // `trappingsInstanciables` lit le catalogue du processus et `oupsTable` est mémoïsé par version.
-    // Le vocabulaire dérive les deux accesseurs de leurs déclarations sous `src/`.
+    // `trappingsInstanciables` lit le catalogue du processus : le vocabulaire le dérive de sa déclaration sous `src/`.
     expect([...accesseursVivants()]).toContain('trappingsInstanciables');
     const vueRefigee = `import { trappingsInstanciables } from '../data';\nconst OBJETS = trappingsInstanciables().filter((t) => t.shape);\n`;
     expect(indexFiges('copie.ts', vueRefigee, parBinding)).toHaveLength(1);
-    const indexRefige = `import { oupsTable } from '../data/oups';\nconst PAR_ID = new Map(oupsTable().map((o) => [o.id, o]));\n`;
+    const indexRefige = `import { oupsTable } from '../data/schemas/catalogue/oups';\nconst PAR_ID = new Map(oupsTable(catalogueDuProcessus()).map((o) => [o.id, o]));\n`;
     expect(indexFiges('copie.ts', indexRefige, parBinding)).toHaveLength(1);
     const captureNue = `import { trappingsInstanciables } from '../data';\nconst OBJETS = trappingsInstanciables();\n`;
     expect(indexFiges('copie.ts', captureNue, parBinding)).toHaveLength(1);

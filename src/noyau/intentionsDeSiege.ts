@@ -17,12 +17,12 @@ import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type C
 import { worldSeat } from './sieges';
 import { refusDeLaTenue } from './compagnies';
 import { VERBE_DE_SORTIE } from './sortieDeFenetre';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { VERBE_DE_VALIDATION } from './validationDeFenetre';
 import { VERBE_DE_CHOIX } from './choixDesFenetres';
 import { VERBE_DE_REGLAGE } from './reglagesDuJet';
 import { HORS_MODAL, modaleActive } from './modalArbiter';
 import { targetingHolder } from './targetingHolder';
-import type { RaisonDuRefus } from '../engine/journal';
 
 export type Majuscule = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M' | 'N' | 'O' | 'P' | 'Q'
   | 'R' | 'S' | 'T' | 'U' | 'V' | 'W' | 'X' | 'Y' | 'Z';

@@ -15,11 +15,13 @@ import { sertLeMetier } from '../../engine/items/gabarit';
 import { concoctionsDe, talentViseLOuvrage } from '../../engine/combatFeatures/dispatch';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import type { ModLine } from '../../engine/combat';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { Combatant, OuvrageEnCours } from '../../engine/types';
 import type { FavorLevel } from '../../engine/favor';
-import { metiersAppris, testsDeLActivite, metiersDeLOuvrage } from '../../engine/activities';
-import type { ActivityDef } from '../../engine/activities';
+import { metiersAppris } from '../../engine/apprentissage';
+import { testsDeLActivite } from '../../engine/equipageDEtape';
+import { metiersDeLOuvrage } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/equipageDEtape';
 import { ouvrageDeRuneDe } from '../../engine/ouvrages';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -39,7 +41,7 @@ export interface MetierDeLOuvrage { metier: RefDesignee; voies: VoieDuMetier[]; 
 export interface VoieDuMetier { test: { skill: RefDesignee }; surLaCible: ModLine[] }
 
 /** Ce que lit de son Activité le Métier d'un ouvrage. */
-export type DefDeLOuvrage = Pick<ActivityDef, 'id' | 'test' | 'ouvrage'>;
+export type DefDeLOuvrage = Pick<ActivityDef, 'id' | 'resolution' | 'ouvrage'>;
 
 /** Le Talent qui mène sans atelier l'ouvrage en cours `objet` de `h`, tant que l'Activité `activiteId` qu'il lui offre
  *  (`offreDe`) n'est pas prise. CRB 021 l.149 */

@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyCast } from './combat/resolutionDuSort';
@@ -14,11 +14,12 @@ import { castTargetBlock } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { barrieresContre } from './monde/combatGeometry';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { discTiles } from './monde/zones';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { raisonVerrouDe, stacks } from '../engine/conditions';
+import { raisonVerrouDe } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { incanter, valider } from './optionsDeSurincantation.testkit';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { dissipateSpell } from '../engine/dispel';
@@ -27,13 +28,19 @@ import { apercoit } from '../engine/perception';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { campOf } from '../engine/relations';
 import { applyOps } from '../engine/ops';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -94,7 +101,7 @@ const dissiper = (b: Banc, id: string, de?: number): void => {
 };
 const etats = (b: Banc, id: string) => lu(b, id).conditions.map((c) => `${c.id}:${stacks(lu(b, id), c.id, cat(b))}`);
 const regard = (b: Banc, caps: object): void => b.setState((s) => ({ facing: { ...s.facing, ...caps } as never }));
-const MALADE = { diseases: [{ id: 'infection-du-sang', label: 'Infection du sang', symptoms: [] }] } as never as Partial<Combatant>;
+const MALADE = { diseases: [{ id: 'septicemie-de-test', label: 'Infection du sang', symptoms: [] }] } as never as Partial<Combatant>;
 const FOCALISATEUR = (fm: number) => mage({ characteristics: { 'force-mentale': fm, intelligence: 40, endurance: 30, initiative: 40 }, skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 5 }] } as never);
 const ferme = (b: Banc, id: string, case_ = '10,5'): boolean => !!barrieresContre(b.getState().scene!, b.getState().battle!, lu(b, id), cat(b)).blocked?.has(case_);
 const perdues = (b: Banc, id: string): number => 60 - lu(b, id).wounds.current;
@@ -345,7 +352,7 @@ describe('la Magie de village et la Sorcellerie', () => {
       return [vus, etats(b, 'e')];
     };
     const VUS = [undefined, 'conditionDeLancement'];
-    expect([joue(5), joue(8)]).toEqual([[VUS, ['extenue:2', 'hemorragique:1']], [VUS, ['extenue:4', 'brise:1', 'hemorragique:1']]]);
+    expect([joue(5), joue(8)]).toEqual([[VUS, ['hemorragique:1', 'extenue:2']], [VUS, ['hemorragique:1', 'extenue:4', 'brise:1']]]);
   });
 });
 

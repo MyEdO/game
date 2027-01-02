@@ -10,15 +10,17 @@ import { catalogueDeCibleInconsciente, frapper, frapperEnPrevoyant, horsBataille
 import { critiquesDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { catalogueDuBanc } from './banc.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blesseDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import { coupApplique } from '../engine/combat';
-import { hasCondition, isOutOfAction, poserLEtat } from '../engine/conditions';
+import { coupApplique } from '../engine/toucheResolue';
+import { hasCondition } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
 import { t as tr } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { porteurParId } from './monde/combatants';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -56,13 +58,13 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     expect(H.dead).toBeFalsy();
   });
 
-  it('Mort subite d’un figurant frappé par le héros : LDB 18 l.46', () => {
+  it.each([['ldb', undefined], ['ldb', true], ['aa', undefined], ['aa', true]] as const)('Mort subite, sous %s, d’un figurant frappé par le héros, qui en meurt : %s (LDB 18 l.46 ; AA 45 l.43)', (blessures, meurtSubitement) => {
     const { banc, H } = horsBataille(testScene());
-    banc.recomposer(catalogueDuBanc({ 'combat-mort-subite': 'figurants' }));
-    const figurant = blesseDeTest(3, { id: 'figurant', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, label: 'Figurant' });
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': blessures }));
+    const figurant = blesseDeTest(3, { id: 'figurant', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, label: 'Figurant', meurtSubitement });
     const res = frapper(banc, H, figurant, [23, 95]);
     expect(res.woundsLost!).toBeGreaterThan(3);
-    expect(isOutOfAction(figurant)).toBe(true);
+    expect([isOutOfAction(figurant, banc.getState().catalogue), !!figurant.dead]).toEqual([true, !!meurtSubitement]);
   });
 
   it('perte de Surpris après la première tentative de toucher : LDB 16 l.139', () => {
@@ -119,7 +121,7 @@ describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', 
   it('le coup qui fait tomber à 0 inflige la Blessure critique : AA 45 l.15', () => {
     const { banc, H, E } = horsBataille(testScene());
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
-    H.wounds.current = 1;
+    poserLesBlessures(H, { ...H.wounds, current: 1 });
     const res = frapper(banc, E, H, [23, 95, 50, 50]);
     expect(res.woundsLost!).toBeGreaterThanOrEqual(1);
     draineCascade(banc.getState);
@@ -129,7 +131,7 @@ describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', 
   it('un double qui fait aussi tomber à 0 n’inflige qu’une Blessure critique : AA 45 l.21', () => {
     const { banc, H, E } = horsBataille(testScene());
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
-    H.wounds.current = 1;
+    poserLesBlessures(H, { ...H.wounds, current: 1 });
     const res = frapper(banc, E, H, [22, 95, 32, 50, 50, 50]);
     expect(res.hit && res.woundsLost! >= 1).toBe(true);
     draineCascade(banc.getState);
@@ -140,7 +142,7 @@ describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', 
   it('cible déjà à 0 Blessure : la Localisation se relance (1d100), sans inverser le jet : AA 45 l.5, l.31', () => {
     const { banc, H, E } = horsBataille(testScene());
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
-    H.wounds.current = 0;
+    poserLesBlessures(H, { ...H.wounds, current: 0 });
     const res = frapper(banc, E, H, [23, 95, 5, 50, 50]);
     expect(res.hit).toBe(true);
     draineCascade(banc.getState);

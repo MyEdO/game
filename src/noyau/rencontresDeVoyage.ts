@@ -21,17 +21,18 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { pluriel, t } from '../i18n';
-import type { TableStepDef } from './cascade';
+import { t } from '../i18n';
+import type { TableStepDef } from './tableDEtape';
 import { entreesDeLEmission } from './effets/journal';
 import { jouerLeFlowDeLaCompagnie, refusDOuvrirLeFlow } from './effets/effets';
 import { emitCombatEvent } from './combatEvents';
 import { noteEvent } from './evenementDuJour';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { jouerLaRangee } from './rangeesDeTable';
-import { choiceStep, tableStep } from './rollSeam';
+import { choiceStep } from './rollSeam';
+import { tableStep } from './etapesATable';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import {
@@ -87,12 +88,12 @@ interface Tirees { rangees: string[]; jets: JetDeRencontre[] }
 const AUCUNE: Tirees = { rangees: [], jets: [] };
 
 /** Les rangées tirées que porte le `meta` d'une étape. */
-const tireesDuMeta = (meta: CascadeStepMeta | undefined): Tirees => ({ rangees: (meta?.rangees as string[] | undefined) ?? [], jets: (meta?.jets as JetDeRencontre[] | undefined) ?? [] });
+const tireesDuMeta = (meta: CascadeStepMeta | undefined): Tirees => ({ rangees: meta?.rangees ?? [], jets: meta?.jets ?? [] });
 
 /** D'où vient un tirage hors des routes : la table du terrain (`racine`) dont une rangée y renvoie, et si une relance l'a donné (`relance`). DSLF 113 l.32 ;
  *  DSLF 115 l.34 */
 type SuiteDuTirage = { racine?: string; relance?: true };
-const suiteDuMeta = (meta: CascadeStepMeta | undefined): SuiteDuTirage => ({ ...(meta?.racine ? { racine: String(meta.racine) } : {}), ...(meta?.relance === true ? { relance: true as const } : {}) });
+const suiteDuMeta = (meta: CascadeStepMeta | undefined): SuiteDuTirage => ({ ...(meta?.racine ? { racine: meta.racine } : {}), ...(meta?.relance ? { relance: true as const } : {}) });
 
 /** Le tirage de la table `table` pour les `voyageurs`, étape du monde d'id `id`, après les rangées `tirees`, son dé, d'un
  *  d100, `inverse` ou non, sa `suite` au `meta`. Lustria 83 l.80 */
@@ -187,7 +188,7 @@ export function perilDuJour({ tablesDuJour, cadence }: ModeleDeProgression['voya
 }
 
 /** La table que le profil de voyage de la route `route` tire chaque jour (`tablesDuJour`) : la première dont le lieu est
- *  l'un des milieux du jour, la rivière, ceux du site hors-piste, ceux de toute route sinon. SYL 09 l.51-55, l.130 ;
+ *  l'un des milieux du jour, la rivière, ceux du site hors-piste, ceux de toute route sinon. SYL 09 l.51-53, l.128 ;
  *  SYL 10 l.25 ; SYL 11 l.29 */
 export function tableDuJourDuProfil(carte: WorldMap | null | undefined, route: MapRoute, cat: Catalogue): { table: TableDeRencontre; tirages: number; sansMarcher?: number } | undefined {
   const { tablesDuJour = [], milieuxDesRoutes } = profilDeVoyageDeLaRoute(carte, route.id, cat);
@@ -391,7 +392,7 @@ function jouerLaRencontre(get: Get, set: Set, table: TableDeRencontre, id: strin
   const rangee = table.entries.find((r) => r.id === id);
   if (!rangee) return undefined;
   const label = garanti(rangee.label, id, 'libellé de rangée');
-  noteEvent(get, set, { source: { table: table.id, id }, title: label, jet, tone: table.categorie ? TON_DE_LA_CATEGORIE[table.categorie] : 'neutre' });
+  noteEvent(get, set, { source: { table: table.id, id }, jet, tone: table.categorie ? TON_DE_LA_CATEGORIE[table.categorie] : 'neutre' });
   const heros = effectifDesVoyageurs(get(), voyageurs).filter((h) => !h.dead);
   // LDB 09 l.260
   for (const h of heros) Object.assign(h, compteursDeRencontreRemis(h, get().catalogue));
@@ -454,7 +455,7 @@ function recevoirLaRencontre(get: Get, set: Set, r: RencontreTiree): { applique?
   ] : [];
   const relances = !rangee.defavorable || relance ? 0 : relancesDuTirage(get(), voyageurs, racine).reduce((n, { effet }) => n + (effet.regimeDeRelance?.restantes ?? 1), 0);
   const options = [
-    ...(evitable ? [{ key: 'eviter', label: t('step.rencontrePrevue.eviter', { n: eclaireur.detour, s: pluriel(eclaireur.detour) }) }] : []),
+    ...(evitable ? [{ key: 'eviter', label: t('step.rencontrePrevue.eviter', { n: eclaireur.detour }) }] : []),
     ...(relances > 0 ? [{ key: 'relancer', label: relances > 1 ? t('step.rencontrePrevue.relancer', { n: relances }) : t('step.rencontrePrevue.derniereRelance') }] : []),
   ];
   const referent = options.length ? referentDesVoyageurs(get(), voyageurs) : undefined;
@@ -477,19 +478,19 @@ export const TABLES = {
       const tiree = step.table?.result;
       if (!tiree || neRencontrePlus(get(), voyageursDuMeta(step.meta))) return {};
       const survenue = tiree.id === step.meta?.survenue;
-      const applique = [entreeDeDonnee({ category: 'stakes', id: String(step.meta?.enjeu) }, { nature: 'rencontreDuJour', survenue })];
+      const applique = [entreeDeDonnee({ category: 'stakes', id: garanti(step.meta?.enjeu, step.id, 'enjeu de la rencontre') }, { nature: 'rencontreDuJour', survenue })];
       if (!survenue) return { applique };
       const voyageurs = voyageursDuMeta(step.meta);
-      const duTerrain = step.meta?.tablesDuTerrain as string[] | undefined;
-      const tables = duTerrain ? tableDuTerrain(get(), voyageurs, duTerrain) : tablesNommees(garanti(step.meta?.tablesDuJour, step.id, 'tables du jour') as string[], get().catalogue);
-      const suite = etapeDeRencontre(get, voyageurs, tables, String(step.meta?.tirageDeRencontre), step.meta?.deInverse === true);
+      const duTerrain = step.meta?.tablesDuTerrain;
+      const tables = duTerrain ? tableDuTerrain(get(), voyageurs, duTerrain) : tablesNommees(garanti(step.meta?.tablesDuJour, step.id, 'tables du jour'), get().catalogue);
+      const suite = etapeDeRencontre(get, voyageurs, tables, garanti(step.meta?.tirageDeRencontre, step.id, 'tirage de la rencontre'), step.meta?.deInverse === true);
       return { applique, insert: suite ? [suite] : [] };
     },
     /** Lustria 83 l.131 */
     [AU_CHOIX]: (get, _set, step) => {
       if (!step.chosen) return;
       const table = garanti(entreeDe('effectTables', step.chosen, get().catalogue), step.chosen, 'table de rencontre choisie');
-      const suite = tirageDeLaTable(table, voyageursDuMeta(step.meta), String(step.meta?.tirageDeRencontre), step.meta?.deInverse === true);
+      const suite = tirageDeLaTable(table, voyageursDuMeta(step.meta), garanti(step.meta?.tirageDeRencontre, step.id, 'tirage de la rencontre'), step.meta?.deInverse === true);
       return { insert: suite ? [suite] : [] };
     },
     /** EDOC 054 l.3-54 ; LDB 51 l.210-221 ; CRB 076 l.158-198 ; Lustria 83 l.110-147 ; LSS 35 l.35 */
@@ -502,7 +503,7 @@ export const TABLES = {
       const tirees: Tirees = { rangees: [...avant.rangees, tiree.id], jets: [...avant.jets, { naturel: tiree.roll, effectif: tiree.die }] };
       const temps = trajetDEtape(get(), voyageurs)?.stage?.weather;
       const aTirer = temps === undefined ? 1 : degreDuCiel('temps', temps, get().catalogue).rencontresTirees ?? 1;
-      const id = String(step.meta?.tirageDeRencontre);
+      const id = garanti(step.meta?.tirageDeRencontre, step.id, 'tirage de la rencontre');
       const suite = suiteDuMeta(step.meta);
       if (tirees.jets.length < aTirer) {
         const encore = tirageDeLaTable(table, voyageurs, id, step.meta?.deInverse === true, tirees, suite);
@@ -521,7 +522,7 @@ export const TABLES = {
     /** LSS 35 l.35 */
     [RETENUE]: (get, set, step) => {
       if (!step.chosen) return;
-      const table = garanti(entreeDe('effectTables', String(step.meta?.table), get().catalogue), step.id, 'table de rencontre');
+      const table = garanti(entreeDe('effectTables', step.meta?.table, get().catalogue), step.id, 'table de rencontre');
       const { rangees, jets } = tireesDuMeta(step.meta);
       return recevoirLaRencontre(get, set, { table, id: step.chosen, jet: jets[rangees.indexOf(step.chosen)], voyageurs: voyageursDuMeta(step.meta), adresse: String(step.meta?.tirageDeRencontre), ...suiteDuMeta(step.meta) });
     },

@@ -9,7 +9,6 @@ import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
 import type { CascadeStep } from '../pendings/cascade';
 import type { OpposedFreeze } from '../pendings/gels';
 import type { Get } from '../flowTypes';
-import { weaponSkillId } from '../../engine/combat';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { regleDElanJoue, type RegleDElan } from '../../engine/elan';
 import { entreeDeFait } from '../../engine/faits';
@@ -17,6 +16,7 @@ import { CONTRE_SORT_KIND } from './contreSort';
 import { inBattleId } from '../monde/combatants';
 import { gagnerALOppose } from './advantagePool';
 import { perdreToutLElan } from './tourPilote';
+import { weaponSkillId } from '../../engine/modeDeCombat';
 
 /** Un camp d'un Test opposé : son combattant, absent quand nulle fiche ne s'oppose, et ce qu'il teste. */
 export interface CampDOppose { c: Combatant | undefined; teste: CeQueTeste | undefined }
@@ -31,7 +31,7 @@ interface Opposition extends Pick<OpposedFreeze, 'defenderMustWin'> { sansElan?:
 export const frappeSansElan = (freeAttack: NonNullable<CascadeStep['meta']>['freeAttack']): boolean => !!freeAttack && 'sansElan' in freeAttack;
 
 /** L'élan au verdict du Test opposé de `jeteur` contre `adversaire`, et ses faits ; aucun avant le premier Round. Qui se défend
- *  d'un tir n'y gagne qu'à `defenseContreUnTir`. LDB 13 l.77, l.125 ; LDB 14 l.206, l.217 ; AA 84 l.24 ; CRB 037 l.11, l.17 ;
+ *  d'un tir n'y gagne qu'à `defenseContreUnTir`. LDB 13 l.67, l.125 ; LDB 14 l.206, l.217 ; AA 84 l.24 ; CRB 037 l.11, l.17 ;
  *  EW 18 l.37 */
 export function departagerLElan(get: Get, jeteur: CampDOppose, adversaire: CampDOppose, issue: { success: boolean; statuQuo?: true }, { defenderMustWin, sansElan, source }: Opposition): EntreeDuJournal[] {
   const { battle, catalogue: cat } = get();

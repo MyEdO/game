@@ -3,9 +3,12 @@ import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
-import { fireTriggers, freeAttackSourcesOf, effectSourcesOf } from './triggeredEffects';
-import { flowHasFreeAttack } from '../engine/flowCore';
-import { hasCondition, stacks, COND, poserLEtat } from '../engine/conditions';
+import { fireTriggers } from './declenchement';
+import { freeAttackSourcesOf, effectSourcesOf } from './triggeredEffects';
+import { flowHasFreeAttack } from '../engine/marcheDuFlux';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { effectiveChar } from '../engine/characteristics';
 import { creatureToCombatant } from './monde/spawn';
 import type { CreatureData } from '../data/schemas/creatures.types';
@@ -16,8 +19,9 @@ import { deDeCombat } from './ouvertureDuTour.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { etatDeTourNeuf } from './combat/tour';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { COND } from '../engine/etatsNommes';
 
 /**
  * DISPATCHER UNIQUE des effets déclenchés (principe : « peu importe le KIND — Trait, Talent, Atout, État,
@@ -27,14 +31,14 @@ import { sourceDeLaGraine } from './rollSeam';
  */
 // Caractéristiques COMPLÈTES (un vrai Combatant en a 10) : sans FM, le Test de Calme de récupération du
 // Brisé — joué au même `onRoundEnd` — calculait sur une carac absente (NaN) et corrompait l'État.
-const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'x', name: 'X', camp: 'ennemis',
+const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id: 'x', label: 'X', camp: 'ennemis',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   skills: [], talents: [], traits: [],
-  conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: { corps: 0 },
+  conditions: [], activeEffects: [], liveTraits: [], weapons: [],
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
   ...over,
-})) as unknown as Combatant;
+});
 
 const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
 const fire = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
@@ -140,17 +144,17 @@ describe('Exposition aux Maladies — op générique exposeDisease (onHit, plus 
   it('Infecté + Maladie (Fièvre du rongeur) → blessure-purulente ET fievre-du-rongeur (deux sources, un dispatch)', () => {
     // Modélisation canon d'un rat/skaven (LDB 78) : trait Infecté + trait Maladie(arg) — deux sources
     // de maladie résolues par le MÊME dispatcher (fireTriggers), cumulées sans doublon.
-    const atk = mk({ traits: [{ id: 'infecte' }, { id: 'maladie', arg: 'fievre-du-rongeur' }] as never });
+    const atk = mk({ traits: [{ id: 'infecte' }, { id: 'maladie', arg: 'fievre-de-test' }] as never });
     const vic = mk();
     onHit(atk, vic, 3);
-    expect(vic.diseaseExposure?.map((e) => e.disease).sort()).toEqual(['blessure-purulente', 'fievre-du-rongeur']);
+    expect(vic.diseaseExposure?.map((e) => e.disease).sort()).toEqual(['blessure-purulente', 'fievre-de-test']);
   });
 
   it('trait Maladie (Type) : l’`arg` d’instance est injecté dans l’op (`$arg` → withArg)', () => {
-    const atk = mk({ traits: [{ id: 'maladie', arg: 'peste-noire' }] as never });
+    const atk = mk({ traits: [{ id: 'maladie', arg: 'grande-peste-de-test' }] as never });
     const vic = mk();
     onHit(atk, vic, 3);
-    expect(vic.diseaseExposure).toEqual([{ disease: 'peste-noire' }]);
+    expect(vic.diseaseExposure).toEqual([{ disease: 'grande-peste-de-test' }]);
   });
 
   it('touche SANS Blessure (woundsDealt=0) → aucune exposition (gate woundsDealt>0)', () => {
@@ -169,7 +173,7 @@ describe.each(['4e', '5e'] as const)('Une infection à la touche, au cœur %s (L
     { id: INFECTION, type: 'traits', label: INFECTION, source: sourceDuCoeur('4e'), variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e') }],
       effects: [{ trigger: 'onHit', on: 'victime', flow: {
         kind: 'si', condition: { kind: 'all', of: [{ kind: 'woundsDealt', op: '>', value: 0 }, { kind: 'not', of: { kind: 'has', who: 'target', what: 'trait', ref: { id: MORT } } }] },
-        alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'exposeDisease', disease: { id: 'blessure-purulente' } }] } },
+        alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'exposeDisease', disease: { id: 'purulence-de-test' } }] } },
       } }] },
   ] as never }, { regles: {}, coeur });
   const contracte = (victime: Partial<Combatant>, woundsDealt: number) => {
@@ -180,7 +184,7 @@ describe.each(['4e', '5e'] as const)('Une infection à la touche, au cœur %s (L
 
   it('le vivant blessé contracte une Blessure purulente ; le Mort-vivant blessé et le vivant indemne, rien', () => {
     expect({ vivant: contracte({}, 3), mortVivant: contracte({ traits: [{ id: MORT }] as never }, 3), indemne: contracte({}, 0) })
-      .toEqual({ vivant: ['blessure-purulente'], mortVivant: [], indemne: [] });
+      .toEqual({ vivant: ['purulence-de-test'], mortVivant: [], indemne: [] });
   });
 });
 

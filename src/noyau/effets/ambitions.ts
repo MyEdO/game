@@ -1,11 +1,11 @@
 import type { OpDesAmbitions } from '../../engine/famillesDOps';
 import { garanti } from '../../lib/garanti';
-import { memeCleDObjectif, type PorteurDObjectif } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { ambitionsDeLaPartie } from '../monde/resolveursDuNarratif';
 import { sorteDe, ambitionsDuPorteur } from '../partyFlow';
 import { solderLesObjectifs } from './effets';
 import { porteurDeLaSorte, placeAAccorder } from './objectifs';
+import { memeCleDObjectif, type PorteurDObjectif } from '../etatDeBataille';
 
 /** Solde en échec les étapes en cours de l'Ambition `ambitionId`, au porteur qu'en fait sa sorte pour le héros `heroId`
  *  (`porteurDeLaSorte`) ; `false` s'il n'en a aucune en cours. ADE II 33 l.7 */

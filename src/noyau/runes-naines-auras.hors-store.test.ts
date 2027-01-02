@@ -7,12 +7,13 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { weaponFromItem } from '../engine/items/lots';
 import { hasQuality } from '../engine/qualities/dispatch';
-import { combatTestPenalty, COND, hasCondition } from '../engine/conditions';
+import { combatTestPenalty } from '../engine/porteeDUnTest';
+import { hasCondition } from '../engine/conditions';
 import { testValue, type SujetContextualise } from '../engine/skills';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { woundsFromHit } from '../engine/woundsCalc';
@@ -22,9 +23,11 @@ import { emitCombatEvent } from './combatEvents';
 import { applySurprise } from './combat/protection';
 import { firedWeapon } from './combat/arme';
 import { applyZoneCrossings } from './combatPlacement';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { poserLeGroupe } from './marcheDuGroupe';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDuProcessus();
 /** L'étendard porté (rayon 12 m) ou la relique tenue (6 m) du catalogue, gravé des runes `runes`. */

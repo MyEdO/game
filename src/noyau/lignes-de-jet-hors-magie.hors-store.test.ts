@@ -16,42 +16,43 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { startDisengage } from './rompreLeContact';
 import { prendreLaVoie } from './rompreLeContact.testkit';
-import { evaluerLObjet } from './merchantFlow';
+import { evaluerLObjet } from './inspectionDeLEtal';
 import { applyEffects } from './effets/effets';
 import { rollLine } from './ligneDeJet';
 import { etapeDeFrenesie } from './combat/etapes';
 import { retenuParLaPeur } from './combat/deplacement';
 import { jetsEnVue } from './jetsEnVue';
-import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
 import type { RegleATest, TestDe } from '../engine/ruleRefs';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { cibleMesuree } from '../engine/tests';
 import { catalogueDu } from '../engine/catalogueDu';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Jeu } from './etat';
 import { poserFicheDeTest, restaurerFiche } from '../engine/ficheDeTest.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 afterEach(() => { restaurerFiche(); });
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endurance: 45, initiative: 30, agilite: 38, dexterite: 42, intelligence: 60, 'force-mentale': 33, sociabilite: 30 };
 
 /** Héros d'épreuve : chaque Test du lot sur une valeur distincte ; l'Évaluation dépasse la borne haute (Int 60 + 50). */
-const heros = (id = 'h', over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
+const heros = (id = 'h', over: Partial<Combatant> = {}): Combatant => (combattantDeTest({
   id, label: id, camp: 'groupe', pos: { x: 1, y: 1 }, size: 'moyenne', characteristics: { ...CHARS },
   skills: [
-    { id: 'athletisme', advances: 12 }, { id: 'calme', advances: 7 }, { id: 'resistance', advances: 4 },
-    { id: 'guerison', advances: 21 }, { id: 'evaluation', advances: 50 },
+    { id: 'athletisme', characteristic: 'agilite', advances: 12 }, { id: 'calme', characteristic: 'force-mentale', advances: 7 }, { id: 'resistance', characteristic: 'endurance', advances: 4 },
+    { id: 'guerison', characteristic: 'intelligence', advances: 21 }, { id: 'evaluation', characteristic: 'intelligence', advances: 50 },
   ],
   talents: [], advantage: elanFixe(0), conditions: [], wounds: blessuresDeBase(12), weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, resilience: 0, fortune: 0, ...over,
-}) as unknown as Combatant);
+}));
 
 function enCombat(banc: Banc, h: Combatant, ...autres: Combatant[]): void {
   banc.setState({

@@ -6,10 +6,13 @@ import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { ev, prolonger } from '../combatLog';
-import { stacks, COND, poserLEtat } from '../../engine/conditions';
-import { testScene } from '../../scenes/test-fixture';
+import { stacks } from '../../engine/pionsDEtat';
+import { poserLEtat } from '../../engine/poseDesEtats';
+import { testScene } from '../../scenes/scene.testkit';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { draineEtapes } from '../cascade.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { COND } from '../../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -31,7 +34,7 @@ describe('#38 (d) — gate AA du jet de mort par Hémorragique (AA 42 l.7)', () 
     const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const E = enemies[0];
     enemies.slice(1).forEach((e) => (e.dead = true)); // une seule source vivante → RNG déterministe
-    E.wounds = blessuresDeBase(20, 20, E); // marge : les dégâts d'Hémorragie ne le tuent pas avant le jet
+    poserLesBlessures(E, blessuresDeBase(20, 20, E)); // marge : les dégâts d'Hémorragie ne le tuent pas avant le jet
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return { E };
   }
@@ -59,7 +62,7 @@ describe('#38 (d) — gate AA du jet de mort par Hémorragique (AA 42 l.7)', () 
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const { E } = setup();
     seedBattleRng(21);
-    E.wounds = blessuresDeBase(20, 0, E);
+    poserLesBlessures(E, blessuresDeBase(20, 0, E));
     poserLEtat(E, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     poserLEtat(E, COND.hemorragique, 3, catalogueDuProcessus(), { auteur: null });
     roundEndHooksOnly();

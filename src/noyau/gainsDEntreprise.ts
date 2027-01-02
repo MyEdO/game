@@ -6,7 +6,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { etablissementDe } from '../engine/factions';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';

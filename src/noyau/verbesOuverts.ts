@@ -4,6 +4,7 @@
  * Lu par la coquille web (`ui/RollShell`) et par les hôtes du noyau (`hote/gestes.ts`) : aucun ne date un verbe
  * « avant » ou « après » le jet de lui-même.
  */
+import { fermetureDeToutResoudre } from './rollFlowSpecs';
 import type { Jeu } from './etat';
 import { fenetreDuJeu, TOUT_RESOUDRE, type FenetreDuJeu } from './combatAuto';
 import { estVerbeDeFenetre, verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
@@ -13,11 +14,13 @@ import { fermetureDeLaValidation } from './validationDeFenetre';
 import { fenetreDeDetermination } from './determinationDuJet';
 import { fenetreDesSoinsDuRound } from './medicFlow';
 import { combattantsAPlacer } from './deploiement';
-import { FLOWS, fermetureDeToutResoudre, fermetureDuReglage } from './rollFlowSpecs';
-import type { FermetureDuJet } from '../engine/journal';
-import type { VerdictDuJet } from '../engine/tests';
+import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
+import type { FermetureDuJet } from '../engine/raisonsDuRefus';
+import type { JeuLu } from './fluxDeJet/contrat';
+import type { VerdictDuJet } from '../engine/paliersDeTest';
 import type { FermeturesDuJet } from './fluxDeJet/fermetures';
 import { declarationDuReglageNomme, estFluxRegle, type ReglageDuJet } from './reglagesDuJet';
+import { sortesAPoser } from './pieges';
 
 /** Ce qui ferme chaque verbe du cycle du flux `flux` sur le slot `pid` (`null` : ouvert) ; sans `pid`, un flux à
  *  plusieurs jets se juge en fenêtre. */
@@ -37,6 +40,7 @@ function verbeDuCycle(flux: FlowKey, g: GesteDuJeu): { verbe: RollVerb; enFenetr
   return deJet && g.flux === flux ? { verbe: deJet, enFenetre: estVerbeDeFenetre(deJet) } : null;
 }
 
+
 /** Les fermetures des gestes qu'une fenêtre juge elle-même, par l'identité de chacun (`cleDuGeste`). */
 type FermeturesPropres = (s: Jeu) => Partial<Record<string, FermetureDuJet | null>> | null;
 
@@ -53,6 +57,7 @@ const FERMETURES_DES_VERBES: Partial<Record<string, FermeturesPropres>> = {
   debutDuRound: (s) => ({
     cliquerLaCase: s.preemptAiming ? null : 'nonOffert',
     poserLeCombattant: combattantsAPlacer(s).length ? null : 'nonOffert',
+    poserUnPiege: sortesAPoser(s).length ? null : 'nonOffert',
   }),
 } satisfies Partial<Record<CleDeRegistre, FermeturesPropres>>;
 
@@ -77,7 +82,7 @@ export function argumentsPosesDuGeste(fenetre: FenetreDuJeu, g: GesteDuJeu): { f
 }
 
 /** Une relance du jet que montre `fenetre` ne coûte-t-elle rien (`RollFlowHandlers.relanceGratuite`). LDB 41 l.64 ; TT 11 l.96 */
-export const relanceGratuiteDeLaFenetre = (s: Jeu, fenetre: FenetreDuJeu | null = fenetreDuJeu(s)): boolean =>
+export const relanceGratuiteDeLaFenetre = (s: JeuLu, fenetre: FenetreDuJeu | null = fenetreDuJeu(s)): boolean =>
   !!fenetre?.flux.some((flux) => FLOWS[flux].relanceGratuite(() => s, fenetre.pid));
 
 /** Ce qui ferme maintenant chaque geste de la fenêtre qui tient la main que l'un de ses flux joue, chacun de ses

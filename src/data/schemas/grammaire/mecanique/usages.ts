@@ -10,11 +10,13 @@ import { formulaSinSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { idDe, ref, refs, specDe } from '../ref';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import { conditionSurLaVue, conditionDeLectureSchema } from './conditions';
-import { executeesDe, opDeContrecoupSchema, gameOpSchema, mecaniqueDe, flowSchema, FERMEE } from './opsRecursives';
+import { gameOpSchema, mecaniqueDe, flowSchema, FERMEE } from './declarationsRecursives';
+import { opDeContrecoupSchema } from './opsRecursives';
 import type { FlowAuteur, FlowDeConsommableAuteur, FlowDeManoeuvreAuteur, SchemaDEffetDeclencheHorsSourcesAuteur } from './typesDesOps';
 import { noeudTestFixe, luSansStore, porteurDeTestFixe, testFixeSchema } from './tests';
 import { REGIMES_DES_HEROS_VISES, REGIMES_DE_MANOEUVRE } from './regimes';
 import type { effetDeclencheSur } from './fabrique';
+import { executeesDe } from './opsPorteuses';
 
 /** Durée commune des effets d'une rangée, tirée une fois à l'application (`dureeDuCtx`, `engine/ops/contexte.ts`). CRB 070 l.177 */
 export const dureeDeRangeeSchema = nommerChamps(z.strictObject({
@@ -30,13 +32,15 @@ export const dureeDeRangeeSchema = nommerChamps(z.strictObject({
 /** L'aire autour du lanceur où se tire la cible du Sort que la rangée lance. TT 11 l.70 */
 export const sortAuHasardSchema = nommerChamps(z.strictObject({ radiusM: formuleSansTirageSchema }), { radiusM: { label: 'rayon en mètres', hint: 'Lanceur compris' } });
 
+/** Ce que le contrecoup lit du lieu de ceux de l'aire. LDB 46 l.50 */
+const SUJETS_DE_L_AIRE: ReadonlySet<string> = new Set(['engaged']);
 /** L'aire autour du lanceur où jouent les opérations et le Test de la rangée. CRB 070 l.173, l.196, l.207, l.209 ; TOS 27 l.40, l.43 ;
  *  TT 11 l.65, l.72-73, l.78, l.81, l.84 */
 export const autourDuLanceurSchema = nommerChamps(z.strictObject({
   radiusM: formulaSinSchema,
   centreCompris: z.literal(true).optional(),
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
-  parmi: conditionSurLaVue('Filtre de l’aire').optional(),
+  parmi: conditionSurLaVue('Filtre de l’aire', SUJETS_DE_L_AIRE).optional(),
   auLanceur: executeesDe(opDeContrecoupSchema).optional(),
   siPersonne: executeesDe(gameOpSchema).optional(),
 }), {
@@ -76,7 +80,7 @@ export const preparationDObjetSchema = nommerChamps(z.strictObject({
   consumable: flowDeConsommableSchema.optional(),
   consumableDuration: consumableDurationSchema.optional(),
   dose: periodeDeDoseSchema.optional(),
-  /** ZI 47 l.151 */
+  /** ZI 47 l.147 */
   dosesParUsage: z.number().int().min(1).optional(),
 }), {
   id: { label: 'Préparation' },
@@ -109,14 +113,17 @@ export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerCha
   domain: ref('domain').optional(),
   when: conditionDeLectureSchema.optional(),
   imparfaite: enumNomme({ mineure: 'Mineure' }).optional(),
+  /** PDTC 63 l.126 */
+  dr: z.int().min(1).optional(),
   effects: effetsDeLaLectureSchema,
 }), {
-  sansTest: { label: 'Sans Test', hint: 'Le Sort part à +0 DR' },
+  sansTest: { label: 'Sans Test', hint: 'Le Sort part à +0 DR, ou au DR de l’objet' },
   spell: { label: 'Sort de l’objet', hint: 'Sans lui, le Sort est la spécialisation de l’exemplaire' },
   spells: { label: 'Sorts de l’objet', hint: 'Le lecteur choisit l’un d’eux, et la recharge de l’objet se compte pour chacun' },
   domain: { label: 'Domaine', hint: 'Le seul dont l’exemplaire porte un Sort' },
   when: { label: 'Condition de l’usage', hint: 'Hors d’elle, l’objet ne lance rien' },
   imparfaite: { label: 'Incantation Imparfaite à chaque usage' },
+  dr: { label: 'DR de l’objet' },
   ...metaDesEffetsDeLaLecture,
 })), variante('Frappé sur l’objet posé', nommerChamps(z.strictObject({
   famille: z.literal('runique'),

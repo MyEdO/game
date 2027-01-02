@@ -5,8 +5,9 @@
  * Couverture = ANCRES NOMINATIVES (les kinds ci-dessous, à id résoluble dans une catégorie du Codex) +
  * REPLI EXHAUSTIF `humanizeOp` (compile-time, table totale de humanize.ts) pour tout le reste — un
  * kind SANS id stable (invocation d'arme nommée, marqueur d'atelier…) ou pointant une catégorie hors
- * Codex tombe en `{t:'text'}`. JAMAIS `opSummary` (résumeur d'ATELIER, `editor/interne/resumeDOp.ts`).
+ * Codex tombe en `{t:'text'}`.
  */
+import type { IdsParEspace } from '../../data/schemas/_ids.generated';
 import { avecSigne } from '../../lib/avecSigne';
 import { SERVITEUR_DIVIN } from '../../engine/ops/contexte';
 import { ARG_TEMPLATE } from '../../engine/indiceDeLInstance';
@@ -17,7 +18,7 @@ import { CHAMP_DU_DR, slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { DiceSpec } from '../../engine/dice';
 import type { CodexRow } from './fiche';
 import { humanizeOp } from './humanize';
-import { humanizeFormula, humanizePerSL, quantiteRemise, plural, formuleSignee } from './mots/nombres';
+import { humanizeFormula, humanizePerSL, quantiteRemise, formuleSignee } from './mots/nombres';
 import { dureePropre, plafond, plancher, tempsDeLaMaladieDite } from './mots/portees';
 import { ouLesLibelles, traitOctroyeLisible } from './mots/noms';
 import { CHAR_LABELS, HIT_LOCATION_LABELS, montantAffiche } from '../../engine/types';
@@ -41,6 +42,8 @@ type RangeeDOp = Extract<CodexRow, { t: 'ref' | 'text' }>;
 
 const textRow = (o: GameOp | OpAppliquee, cat: Catalogue): RangeeDOp => ({ t: 'text', text: humanizeOp(o, cat) });
 
+/** La fiche des Points d'Armure. LDB 13 l.159 ; CRB 036 l.46 */
+const PA = 'points-d-armure' satisfies IdsParEspace['regles.json'];
 
 /**
  * CONTEXTE DE RÉSOLUTION d'un rendu d'ops : ce que le jet a TRANCHÉ et que l'op seule ne dit pas.
@@ -83,11 +86,13 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
         o.ignoreAP === false ? undefined : t('codex.ligne.ignoreLesPa'),
         o.bypassArmour === 'metal' ? t('codex.ligne.perceArmureMetallique') : o.bypassArmour === 'nonMagic' ? t('codex.ligne.perceArmureNonMagique') : undefined,
       ].filter((s) => !!s).join(' · ') || undefined;
-      return { t: 'ref', category: 'characteristics', id: 'blessure', label: t('codex.ligne.blessure'), show: `${humanizeFormula(o.amount, cat)} ${plural(o.amount, t('codex.ligne.blessure'), t('codex.ligne.blessures'))}`, badge };
+      return { t: 'ref', category: 'characteristics', id: 'blessure', label: t('codex.ligne.blessure'), show: t('codex.ligne.blessures', { n: humanizeFormula(o.amount, cat), compte: Number(o.amount) }), badge };
     }
-    // PA (Points d'Armure) : aucune entrée Codex glossaire dédiée — repli texte SEC (jamais de lien inventé).
     case 'ap':
-      return { t: 'text', text: `${formuleSignee(o.amount, cat)} PA${o.localisation ? ` (${HIT_LOCATION_LABELS[o.localisation]})` : t('codex.ligne.toutesLocalisations')}${o.attackType ? t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) }) : ''}` };
+      return {
+        t: 'ref', category: 'regles', id: PA, label: refLabel('regles', { id: PA }, undefined, cat),
+        show: `${formuleSignee(o.amount, cat)} PA${o.localisation ? ` (${HIT_LOCATION_LABELS[o.localisation]})` : t('codex.ligne.toutesLocalisations')}${o.attackType ? t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) }) : ''}`,
+      };
     case 'grantTalent':
     case 'grantCareerTalent': {
       const l = refLabel('talents', o.talent, undefined, cat);

@@ -1,6 +1,6 @@
 /**
  * #1262 V1 lot 1 — POSSESSION du gate d'Action par Round (op `testDAgir`, Racine de mandragore,
- * `LDB 71 l.35`). Sonde B du juge de design : le prédicat du site est `surfaceOf`, jamais `humanControlled`
+ * `LDB 71 l.35`). Sonde B du juge de design : le prédicat du site est `surfaceOf`, jamais `pilotedByHuman`
  * (affordance LOCALE — « qui a la main devant CET écran »). Chez l'hôte, le gate d'un héros possédé par
  * un INVITÉ ouvre sa fenêtre au siège du porteur : aucun d100 jeté en silence, aucun `out.loseMovement`
  * sans fenêtre — la décision « Action OU Mouvement » que le RAW lui laisse reste la sienne.
@@ -14,18 +14,19 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { resolveActGates } from './combat/turnHooks';
 import { applierDe } from './cascade';
-import { surfaceOf } from './rollSeam';
+import { surfaceOf } from './surfaceDesJets';
 import { modalOwnerOf } from './modalArbiter';
-import { ownsLocal, humanControlled } from './netOwnership';
+import { ownsLocal, pilotedByHuman } from './netOwnership';
 import { seatOwns } from './sieges';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,14 +37,14 @@ const chars = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endu
 
 /** Un porteur de Racine de mandragore : gate de Force Mentale par Round. */
 const mk = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, label: id, camp: 'groupe', characteristics: { ...chars },
+  combattantDeTest({
+    id, label: id, camp: 'groupe', characteristics: { ...chars },
     conditions: [], engagedWith: [], skills: [], talents: [], weapons: [],
     advantage: elanFixe(0), size: 'moyenne', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(12),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4,
-    activeEffects: [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' } } }],
+    activeEffects: [{ label: 'Racine de mandragore', source: { kind: 'objet', id: 'racine-de-mandragore' }, bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' } } }],
     ...over,
-  })) as unknown as Combatant;
+  });
 
 const g = () => banc.getState();
 const etapes = (): CascadeStep[] => g().pendingCascade?.participants ?? [];
@@ -78,9 +79,9 @@ describe('#1262 — sonde B : le gate d’Action d’un héros d’INVITÉ ne se
     // configuration où ils le font (en solo `ownsLocal` est vrai pour tous, donc ils coïncident).
     expect({
       ownsLocal: ownsLocal(g(), 'H1'),
-      humanControlled: humanControlled(g(), hero),
+      pilotedByHuman: pilotedByHuman(g(), hero),
       surfaceOf: surfaceOf(g, hero.id),
-    }).toEqual({ ownsLocal: false, humanControlled: false, surfaceOf: true });
+    }).toEqual({ ownsLocal: false, pilotedByHuman: false, surfaceOf: true });
 
     resolveActGates(g, banc.setState, hero);
     expect(jets(), 'le dé n’a pas été jeté en silence chez l’hôte').toEqual([]);
@@ -114,7 +115,8 @@ describe('#1262 — sonde B : le gate d’Action d’un héros d’INVITÉ ne se
     expect(surfaceOf(g, hero.id)).toBe(false);
     resolveActGates(g, banc.setState, hero);
     expect(jets(), 'le seul jet').toMatchObject([{ sorte: 'jet', reussi: false, camp: { nom: 'H1', sujet: { teste: { characteristic: 'force-mentale' } }, cible: 20 } }]);
-    expect(g().battle!.movementUsed, 'FM 20, graine 3 : le Test échoue → l’Action est gardée, le Mouvement perdu').toBeGreaterThan(0);
+    expect(g().battle!.movementUsed, 'FM 20, graine 3 : le Test échoue, le Mouvement est perdu').toBeGreaterThan(0);
+    expect(g().battle!.acted, 'et l’Action avec lui').toBe(true);
     expect(g().pendingCascade, 'aucune fenêtre pour un porteur que personne ne tient').toBeNull();
   });
 });
@@ -124,11 +126,12 @@ describe('#1262 — l’étape de CHOIX insérée par l’applier naît du mint 
   const testDuGate = (roll: number, sl: number): CascadeStep => ({
     id: 'testDAgir-H1-force-mentale', kind: 'testDAgir', label: fixtureText('Garder ses moyens'), rollLabel: 'Force Mentale',
     teste: { characteristic: 'force-mentale' }, difficulty: 'intermediaire', target: 20,
+    meta: { echec: { ops: [{ op: 'loseTurn' }], source: { kind: 'objet', id: 'racine-de-mandragore' } }, unSeulDesDeux: true },
     result: { roll, target: 20, sl: drFixe(sl), success: verdictFixe(sl > 0) },
   });
-  it('échec du gate → choix `choixDAgir` PORTÉ par le héros, jamais partagé', () => {
+  it('succès du gate → choix `choixDAgir` PORTÉ par le héros, jamais partagé', () => {
     const hero = setup(mk('H1'), COOP);
-    const step = testDuGate(90, -7);
+    const step = testDuGate(5, 1);
     const res = applierDe('testDAgir')!(banc.getState, banc.setState, step, hero, { steps: [step], index: 0 });
     const [choix] = res!.insert!;
     expect(choix.kind).toBe('choixDAgir');
@@ -138,10 +141,11 @@ describe('#1262 — l’étape de CHOIX insérée par l’applier naît du mint 
     expect(choix.options!.map((o) => o.key)).toEqual(['action', 'mouvement']);
   });
 
-  it('succès du gate → aucune insertion (rien à restreindre)', () => {
+  it('échec du gate → aucune insertion, ni Action ni Mouvement', () => {
     const hero = setup(mk('H1'), COOP);
-    const step = testDuGate(5, 1);
+    const step = testDuGate(90, -7);
     const res = applierDe('testDAgir')!(banc.getState, banc.setState, step, hero, { steps: [step], index: 0 });
     expect(res!.insert).toBeUndefined();
+    expect([g().battle!.acted, g().battle!.movementUsed > 0]).toEqual([true, true]);
   });
 });

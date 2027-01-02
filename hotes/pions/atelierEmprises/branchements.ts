@@ -27,6 +27,7 @@ import { emprisesDe, peutRelier, pilierDe, sansLiensOrphelins, sansPortail, tour
 import type { Emprise } from '../documentEmprises';
 import { afficherTypeEnseigne, chargerHauteurs, legenderCoiffe, montrerIllustration, proportionnerLIllustration } from './volets';
 import { commencer, deplacer, finir } from './pointeur';
+import { pluriel } from '../../../src/i18n';
 
 const modificateurs = new Set(['shift', ' ', 'p', 'r', 'd', 'a']);
 /** Le calque des fortifications et leurs mesures, sous leur case et leur liste. */
@@ -64,7 +65,7 @@ export function brancherLesFortifications(atelier: Atelier) {
       for (let i = 1; i < axe.length; i++) longueur += distance(axe[i - 1], axe[i]);
     }
     const metresRonde = Math.round(longueur * atelier.repere.metresPerTile).toLocaleString('fr-FR');
-    mesures.textContent = `${ouvrages.length} ouvrage${ouvrages.length > 1 ? 's' : ''} · ${metresRonde} m de ronde`;
+    mesures.textContent = `${ouvrages.length} ouvrage${pluriel(ouvrages.length)} · ${metresRonde} m de ronde`;
     if (zones.value) ajuster(atelier, [...ouvrages.flatMap((o) => [...o.contour, ...o.acces]), ...liaisons.flatMap((l) => l.axe)], 1.2);
   };
   montrer();

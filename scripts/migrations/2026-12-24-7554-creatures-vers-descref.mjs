@@ -18,7 +18,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { estErreur, fragmentBlocs, ouDeLAdresse, resoudreAdresse } from '../../src/data/schemas/source/decoupe.ts';
+import { estErreur, fragmentBlocs, ouDeLAdresse, resoudreAdresse } from '../../src/data/schemas/source/decoupe/chapitre.ts';
 import { migrerParAdressesFigees } from './lib/adressesFigees.mjs';
 
 const FICHIER = 'src/data/creatures.json';

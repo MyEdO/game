@@ -1,0 +1,1755 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Les Personnages doivent connaître la haute société, découvrir le complot et influencer le Graf.",
+      "ref": [
+        "PDT 35 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "La première rencontre avec un PNJ donne le ton des suivantes.",
+      "ref": [
+        "PDT 36 l.7"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Dieter hypnotisé répète les mêmes phrases sur les taxes, au mot et au ton près.",
+      "ref": [
+        "PDT 54 l.86",
+        "PDT 54 l.94"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Ehrlich n'agit pas tant que sa nièce n'est pas en sécurité.",
+      "ref": [
+        "PDT 71 l.97"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Wasmeier paraît juste, distant et neutre : ni mauvais, ni trop aimable.",
+      "ref": [
+        "PDT 36 l.229",
+        "PDT 36 l.231"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Bruno ne livre pas sa cliente pour moins de 10 CO.",
+      "ref": [
+        "PDT 43 l.44"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Demander audience par la voie officielle",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« En pratique… un délai de 2 à 11 jours ».",
+      "mediasCandidats": [
+        "resume"
+      ],
+      "ref": [
+        "PDT 36 l.9"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Passer un serviteur : payer, bluffer ou bavarder",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« les Personnages ont plusieurs options ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.46",
+        "PDT 36 l.50",
+        "PDT 36 l.57",
+        "PDT 36 l.65"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Le Chancelier poursuivi par des nains",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Il est possible que les Personnages le croisent ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.83"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "La vente d'antiquités",
+      "statut": "optionnel",
+      "preuveDuStatut": "« peut également se faire par le biais de son intérêt ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.85"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Sparsam avoue sa dépendance",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre donne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 53 l.81"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Dieter légèrement ivre au festival",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les événements les plus propices à une rencontre fortuite ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.94"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Rallane et les nains en colère",
+      "statut": "optionnel",
+      "preuveDuStatut": "« auront peut-être l'occasion de le sauver ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.104",
+        "PDT 55 l.26"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "La petite fête privée de Rallane et la Princesse",
+      "statut": "optionnel",
+      "preuveDuStatut": "« il peut les inviter ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.110"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Katarina au temple de Shallya",
+      "statut": "optionnel",
+      "preuveDuStatut": "« cet événement peut également constituer une ouverture ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.112"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Hildegarde devant les cracheurs de feu",
+      "statut": "optionnel",
+      "preuveDuStatut": "« peuvent apprendre que… ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.119",
+        "PDT 36 l.121"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Bruno Kohl réclame de l'argent à sa tante",
+      "statut": "optionnel",
+      "preuveDuStatut": "« ils peuvent entendre des voix furieuses ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.123"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Impressionner les Middenmarshalls",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Pour faire bonne impression ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.129",
+        "PDT 36 l.131",
+        "PDT 36 l.133"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Convaincre Janna, puis Helseher",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'approche sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.140",
+        "PDT 36 l.142"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Ar-Ulric derrière ses gardes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Le meilleur moyen… est d'être introduit ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.148",
+        "PDT 36 l.152"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Emmanuelle, inquiète et prudente",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'approche sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.157",
+        "PDT 36 l.159"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Kirsten inquiète pour Dieter",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'approche sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.171"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Petra et ses potins",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'approche sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 70 l.74",
+        "PDT 36 l.173"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Natasha et le prix d'une lettre",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'approche sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.165",
+        "PDT 36 l.167"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Le Chevalier Éternel intervient",
+      "statut": "optionnel",
+      "preuveDuStatut": "« peut intervenir ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.177",
+        "PDT 36 l.179",
+        "PDT 36 l.181"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Allavandrel et les nains ivres",
+      "statut": "optionnel",
+      "preuveDuStatut": "« peuvent avoir l'opportunité de sauver Allavandrel ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.186",
+        "PDT 36 l.188"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Wallenstein, grossier puis mielleux",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Wallenstein ne fera pas progresser l'intrigue ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.194",
+        "PDT 36 l.196",
+        "PDT 36 l.198"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Les skavens tentent d'enlever Wallenstein",
+      "statut": "optionnel",
+      "preuveDuStatut": "« ils pourront le sauver d'un petit groupe de skavens ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 36 l.196"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Alliance de circonstance avec le Sceptre de Jade",
+      "statut": "optionnel",
+      "preuveDuStatut": "« il est possible que… ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.200"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Pavarotti, le pantalon à la main et le tromblon aux trousses",
+      "statut": "optionnel",
+      "preuveDuStatut": "« une bonne façon… de rencontrer Pavarotti ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.210",
+        "PDT 36 l.213"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Faire boire et jouer Hildegarde",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages organisent un tournoi ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 69 l.70",
+        "PDT 69 l.72",
+        "PDT 69 l.74"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Rencontrer un Seigneur des Lois avant la fin",
+      "statut": "optionnel",
+      "preuveDuStatut": "Encart « Diversion ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 36 l.229",
+        "PDT 36 l.231"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "Les billets anonymes de Nastassia",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Joueurs se retrouvent dans une situation vraiment désespérée ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 38 l.7",
+        "PDT 38 l.9",
+        "PDT 38 l.19"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Comprendre l'hypnose de Dieter",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Cette rencontre doit être jouée avec beaucoup de précautions ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 39 l.28",
+        "PDT 39 l.30",
+        "PDT 39 l.32"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "Choisir un hypnotiseur",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« plusieurs options s'offrent à eux ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 39 l.42",
+        "PDT 39 l.48",
+        "PDT 39 l.53",
+        "PDT 39 l.57"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "Convaincre Dieter",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Dieter est réticent ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 39 l.71",
+        "PDT 39 l.73"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "La séance d'hypnose",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre donne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 39 l.75",
+        "PDT 39 l.79",
+        "PDT 39 l.85"
+      ]
+    },
+    {
+      "id": "b32",
+      "titre": "Dieter en colère se range du côté du groupe",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« La réaction finale de Dieter est importante ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 39 l.110"
+      ]
+    },
+    {
+      "id": "b33",
+      "titre": "La piste du Bateau-théâtre",
+      "statut": "optionnel",
+      "preuveDuStatut": "« s'avérera infructueux ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 39 l.112"
+      ]
+    },
+    {
+      "id": "b34",
+      "titre": "Le Chaos frappe la nuit",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cet événement facultatif ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 40 l.5",
+        "PDT 40 l.40",
+        "PDT 40 l.44"
+      ]
+    },
+    {
+      "id": "b35",
+      "titre": "Interroger les skavens pris",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si le groupe fait des prisonniers ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 40 l.123"
+      ]
+    },
+    {
+      "id": "b36",
+      "titre": "Le commandant de la Garde félicite le groupe",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« L'après-midi suivant, ils sont convoqués ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 40 l.117"
+      ]
+    },
+    {
+      "id": "b37",
+      "titre": "La Fosse",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Personnages finissent par être orientés vers ce lieu ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 41 l.5",
+        "PDT 41 l.36",
+        "PDT 41 l.38"
+      ]
+    },
+    {
+      "id": "b38",
+      "titre": "Faire affaire avec Bruno",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre donne la scène sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 43 l.38",
+        "PDT 43 l.40",
+        "PDT 43 l.44"
+      ]
+    },
+    {
+      "id": "b39",
+      "titre": "Une bagarre ou un raid à La Fosse",
+      "statut": "optionnel",
+      "preuveDuStatut": "« un certain nombre de petits incidents ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 43 l.48"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Les rencontres fortuites, à utiliser avec parcimonie.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "PDT 36 l.13"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Déplacer un PNJ hors de ses engagements.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 36 l.26"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "La subornation refusée : dehors, ou la Garde.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 36 l.50"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Le degré de liberté laissé à l'enquête sur les von Wittgenstein.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 36 l.198"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Présenter Wasmeier tôt, avec une pétition à faire signer.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 36 l.231"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Encart : le livre propose de se passer du raid des skavens.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 40 l.12"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Encart : mille contretemps nocturnes pour qui veille.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 40 l.24"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Qui est pris, qui s'enfuit dans l'auberge.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "PDT 40 l.47"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Un skaven bavard, ou la carte des égouts, pour un groupe perdu.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 40 l.127",
+        "PDT 40 l.131"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Encart pour les anciens joueurs : changer La Fosse et Bruno Kohl.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 41 l.26",
+        "PDT 41 l.28",
+        "PDT 41 l.30",
+        "PDT 41 l.32"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Le docteur Zeggesmund, saltimbanque hypnotiseur.",
+      "type": "variante-pnj",
+      "ref": [
+        "PDT 39 l.42"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Le discernement devant la compétence Hypnotisme prise par un joueur.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 73 l.7",
+        "PDT 73 l.33"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Emmanuelle prend la fuite et il faut la ramener.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 65 l.49",
+        "PDT 65 l.51"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Ajouter armes et traits de combat aux PNJ de la cour.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 56 l.83",
+        "PDT 56 l.85"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Les phrases de Dieter contredisent son admiration pour les nains.",
+      "ref": [
+        "PDT 54 l.52",
+        "PDT 39 l.28"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Un regard vitreux quand Dieter parle des taxes.",
+      "ref": [
+        "PDT 39 l.30"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "« Charlotte », cheveux roux, yeux verts, accent bretonnien, au Bateau-théâtre.",
+      "ref": [
+        "PDT 39 l.85",
+        "PDT 39 l.89",
+        "PDT 39 l.91"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Sparsam décrit Frau Kenner et sa visite du dernier jour du Carnaval.",
+      "ref": [
+        "PDT 53 l.83"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Frau Elise Kaltblutig a montré une des lettres d'Ar-Ulric.",
+      "ref": [
+        "PDT 64 l.91"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Aucune trace d'effraction chez Emmanuelle : le voleur a ses entrées au Palais.",
+      "ref": [
+        "PDT 65 l.36"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Emmanuelle sait que le Chancelier soutenait les taxes, que les Marshalls et les sorciers les refusaient.",
+      "ref": [
+        "PDT 65 l.34"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Les espions de la guilde des sorciers rapportent l'opposition de Wasmeier aux taxes.",
+      "ref": [
+        "PDT 63 l.45",
+        "PDT 63 l.83"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Le Chancelier a fait des avances déplacées à Janna et à Petra.",
+      "ref": [
+        "PDT 53 l.61",
+        "PDT 70 l.77"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Petra connaît le neveu d'Hildegarde.",
+      "ref": [
+        "PDT 70 l.79"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Rallane n'est pas à l'origine de l'impôt nain.",
+      "ref": [
+        "PDT 70 l.80",
+        "PDT 55 l.49"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Josef Gropius se souvient d'une femme dont le nom commençait par un K.",
+      "ref": [
+        "PDT 64 l.93"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "La poupée de chiffon et son message d'enfant.",
+      "ref": [
+        "PDT 40 l.80",
+        "PDT 40 l.82"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Les skavens ont remis une jeune fille à une femme à « moustache ».",
+      "ref": [
+        "PDT 40 l.123"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Une carte des égouts en queekish.",
+      "ref": [
+        "PDT 40 l.127"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "La fille appelait son oncle, « un maître des lois ».",
+      "ref": [
+        "PDT 40 l.131"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "Bruno attend sa cliente le soir de Festag.",
+      "ref": [
+        "PDT 43 l.44"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Dieter a été floué par Wallenstein dans une vente de chevaux.",
+      "ref": [
+        "PDT 54 l.78"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "Schutzmann a entendu parler d'un trafic d'esclaves autour de Wallenstein.",
+      "ref": [
+        "PDT 60 l.98"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "La cour vote : dix-sept voix, dont neuf pour Wasmeier.",
+      "ref": [
+        "PDT 76 l.121",
+        "PDT 76 l.147"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Hoflich est un doppelgänger.",
+      "ref": [
+        "PDT 36 l.221",
+        "PDT 71 l.25",
+        "PDT 72 l.7"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Wasmeier est Magister Magistri de la Main Pourpre.",
+      "ref": [
+        "PDT 36 l.219",
+        "PDT 71 l.135"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Emmanuelle est la favorite du Graf et la maîtresse d'Ar-Ulric.",
+      "ref": [
+        "PDT 64 l.89",
+        "PDT 65 l.20"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Charlotte, Elise Kaltblutig et Frau Kenner sont une seule femme.",
+      "ref": [
+        "PDT 39 l.95",
+        "PDT 64 l.91",
+        "PDT 54 l.86"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Wasmeier a donné à Sparsam sa première dose, coupée de substances addictives.",
+      "ref": [
+        "PDT 53 l.79"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Bruno Kohl est le neveu d'Hildegarde.",
+      "ref": [
+        "PDT 59 l.39",
+        "PDT 43 l.7"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Gotthard Wallenstein est Gotthard von Wittgenstein, du Sceptre de Jade.",
+      "ref": [
+        "PDT 68 l.5",
+        "PDT 68 l.73",
+        "PDT 68 l.77"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Nastassia est l'espionne du baron Heinrich.",
+      "ref": [
+        "PDT 37 l.5",
+        "PDT 38 l.5"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Hoflich a menacé Ehrlich, qui se tait.",
+      "ref": [
+        "PDT 71 l.83"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Les gardes emmènent les importuns.",
+      "condition": "« ils ne prendront pas à la légère l'impolitesse ou la violence ».",
+      "ref": [
+        "PDT 36 l.73"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Les skavens entrent dans l'auberge.",
+      "condition": "« environ une heure avant l'aube de n'importe quel jour avant le Festag ».",
+      "ref": [
+        "PDT 40 l.7"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Une minute de cris avant que la porte ne cède.",
+      "condition": "« Ils auront exactement une minute ».",
+      "ref": [
+        "PDT 40 l.40"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "La Garde arrive en force.",
+      "condition": "« environ 5 minutes après le début de l'attaque ».",
+      "ref": [
+        "PDT 40 l.117"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Siegfried emmène le groupe chez le Graf.",
+      "condition": "« S'il détecte la moindre menace pour la sécurité de Middenheim ».",
+      "ref": [
+        "PDT 66 l.40"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Emmanuelle s'enfuit.",
+      "condition": "« Si les Personnages évoquent le chantage ».",
+      "ref": [
+        "PDT 65 l.49"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Wasmeier envoie des hommes contre les curieux.",
+      "condition": "« s'occuper de ceux qu'il considère comme une menace ».",
+      "ref": [
+        "PDT 36 l.231"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Wallenstein organise un meurtre.",
+      "condition": "« S'il est confronté à la preuve ».",
+      "ref": [
+        "PDT 68 l.79"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Luigi se met à aider sérieusement.",
+      "condition": "« Si Pavarotti constate que Dieter a été hypnotisé ».",
+      "ref": [
+        "PDT 39 l.61"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Josef Sparsam",
+      "role": "Chancelier, drogué au Délice de Ranald.",
+      "motivation": "Sauver les finances et cacher sa faute.",
+      "ref": [
+        "PDT 53 l.7",
+        "PDT 53 l.44"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Dieter Schmiedehammer",
+      "role": "Champion du Graf, hypnotisé.",
+      "motivation": "Épouser Kirsten et vendre des chevaux.",
+      "ref": [
+        "PDT 54 l.5",
+        "PDT 54 l.50"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Rallane Lafarel",
+      "role": "Ménestrel de la cour.",
+      "motivation": "Laver sa réputation et savoir ce qui se trame.",
+      "ref": [
+        "PDT 55 l.5",
+        "PDT 55 l.49",
+        "PDT 55 l.51"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Katarina Todbringer",
+      "role": "« Princesse », fille du Graf.",
+      "motivation": "Trouver un bon et honnête mari ; aider les pauvres.",
+      "ref": [
+        "PDT 56 l.7",
+        "PDT 56 l.47",
+        "PDT 56 l.49"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Hildegarde Zimperlich",
+      "role": "Chaperon de Katarina.",
+      "motivation": "Protéger la Princesse et cacher son neveu.",
+      "ref": [
+        "PDT 57 l.5",
+        "PDT 59 l.5"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Ulrich Schutzmann",
+      "role": "Commandant de la Garde.",
+      "motivation": "La sécurité de la ville.",
+      "ref": [
+        "PDT 60 l.9",
+        "PDT 60 l.71"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Johann Schwermutt",
+      "role": "Général de la garnison.",
+      "motivation": "La défense des murs.",
+      "ref": [
+        "PDT 60 l.23"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Maximillian von Genscher",
+      "role": "Maréchal de l'armée.",
+      "motivation": "La défense de la ville.",
+      "ref": [
+        "PDT 60 l.40"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Albrecht Helseher",
+      "role": "Grand Sorcier, Ordre Doré.",
+      "motivation": "Abroger l'impôt sur les parchemins.",
+      "ref": [
+        "PDT 62 l.5",
+        "PDT 63 l.53"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Janna Eberhauer",
+      "role": "Suppléante du Grand Sorcier, Ordre Céleste.",
+      "motivation": "Comprendre qui a voulu l'impôt.",
+      "ref": [
+        "PDT 63 l.5",
+        "PDT 63 l.53"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Ar-Ulric Jarrick Valgeir",
+      "role": "Grand Prêtre d'Ulric, victime de chantage.",
+      "motivation": "Récupérer ses lettres.",
+      "ref": [
+        "PDT 64 l.5",
+        "PDT 64 l.51"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Emmanuelle Schlagen",
+      "role": "Dame de la cour, favorite du Graf.",
+      "motivation": "Se tirer du chantage.",
+      "ref": [
+        "PDT 65 l.5",
+        "PDT 65 l.49"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Siegfried Prunkvoll",
+      "role": "Chevalier Éternel, sans influence.",
+      "motivation": "Paraître et servir.",
+      "ref": [
+        "PDT 66 l.5",
+        "PDT 66 l.48"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Allavandrel Fanmaris",
+      "role": "Grand veneur, champion de tir.",
+      "motivation": "Garder son titre et s'amuser.",
+      "ref": [
+        "PDT 67 l.5",
+        "PDT 67 l.38"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Gotthard Wallenstein",
+      "role": "Kommission Convenor, cultiste de Slaanesh.",
+      "motivation": "L'argent et le plaisir.",
+      "ref": [
+        "PDT 68 l.5",
+        "PDT 68 l.37"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Luigi Pavarotti",
+      "role": "Médecin du baron Stefan, hypnotiseur.",
+      "motivation": "Les plaisirs et la santé de Stefan.",
+      "ref": [
+        "PDT 69 l.5",
+        "PDT 69 l.34"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Natasha Sinnlich",
+      "role": "Dame de la cour ambitieuse.",
+      "motivation": "Le pouvoir.",
+      "ref": [
+        "PDT 70 l.7",
+        "PDT 70 l.93"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Kirsten Jung",
+      "role": "Dame de la cour, fiancée de Dieter.",
+      "motivation": "Sauver Dieter et partir.",
+      "ref": [
+        "PDT 70 l.23",
+        "PDT 70 l.89"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Petra Liebkosen",
+      "role": "Dame de la cour mondaine.",
+      "motivation": "S'amuser et recevoir des présents.",
+      "ref": [
+        "PDT 70 l.39",
+        "PDT 70 l.91"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Reiner Ehrlich",
+      "role": "Seigneur des Lois, enfermé chez lui.",
+      "motivation": "Revoir Reya.",
+      "ref": [
+        "PDT 71 l.9",
+        "PDT 71 l.83"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Le doppelgänger",
+      "role": "Faux Joachim Hoflich.",
+      "motivation": "Devenir le Graf.",
+      "ref": [
+        "PDT 71 l.23",
+        "PDT 71 l.99"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Karl Heinz Wasmeier",
+      "role": "Seigneur des Lois, chef de la Main Pourpre.",
+      "motivation": "Tenir Middenheim.",
+      "ref": [
+        "PDT 71 l.40",
+        "PDT 71 l.101"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Nastassia",
+      "role": "Agent du baron Heinrich.",
+      "motivation": "Informer Heinrich.",
+      "ref": [
+        "PDT 37 l.5",
+        "PDT 39 l.8",
+        "PDT 38 l.21"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "Erina Eberhauer",
+      "role": "Sorcière flamboyante, sœur de Janna.",
+      "motivation": "Surprendre sa sœur.",
+      "ref": [
+        "PDT 40 l.90",
+        "PDT 40 l.94"
+      ]
+    },
+    {
+      "id": "pnj25",
+      "nom": "Snikkit",
+      "role": "Chef de la bande de skavens.",
+      "motivation": "Voler une carte et des esclaves.",
+      "ref": [
+        "PDT 40 l.36",
+        "PDT 40 l.49"
+      ]
+    },
+    {
+      "id": "pnj26",
+      "nom": "Fritz Dreckig",
+      "role": "Propriétaire de La Fosse.",
+      "motivation": "Faire marcher sa taverne.",
+      "ref": [
+        "PDT 42 l.7"
+      ]
+    },
+    {
+      "id": "pnj27",
+      "nom": "Otto Geschwur",
+      "role": "Serveur de La Fosse.",
+      "motivation": "Cogner et plaire.",
+      "ref": [
+        "PDT 42 l.23"
+      ]
+    },
+    {
+      "id": "pnj28",
+      "nom": "Selena",
+      "role": "Serveuse de La Fosse.",
+      "motivation": "L'argent.",
+      "ref": [
+        "PDT 42 l.39"
+      ]
+    },
+    {
+      "id": "pnj29",
+      "nom": "Bruno Kohl",
+      "role": "Fournisseur de drogues, neveu d'Hildegarde.",
+      "motivation": "Vendre et ne pas perdre ses clients.",
+      "ref": [
+        "PDT 43 l.7",
+        "PDT 43 l.38"
+      ]
+    },
+    {
+      "id": "pnj30",
+      "nom": "Marie-Astrid Platini",
+      "role": "Compagne de Bruno.",
+      "motivation": "Bruno, et les autres.",
+      "ref": [
+        "PDT 43 l.24"
+      ]
+    },
+    {
+      "id": "pnj31",
+      "nom": "Maria Ferberg",
+      "role": "Novice de Shallya qui sait hypnotiser.",
+      "motivation": "Soigner.",
+      "ref": [
+        "PDT 39 l.53"
+      ]
+    },
+    {
+      "id": "pnj32",
+      "nom": "Bogdan Adolphus",
+      "role": "Serviteur bossu de Wallenstein.",
+      "motivation": "Éconduire les visiteurs.",
+      "ref": [
+        "PDT 68 l.24"
+      ]
+    },
+    {
+      "id": "pnj33",
+      "nom": "Josef Gropius",
+      "role": "Homme d'armes du Palais.",
+      "motivation": "Servir sans parler.",
+      "ref": [
+        "PDT 64 l.93"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "La Fosse, en Altquartier.",
+      "ref": [
+        "PDT 41 l.34",
+        "PDT 41 l.36"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Le Bateau-théâtre du Grand Parc.",
+      "ref": [
+        "PDT 39 l.85",
+        "PDT 39 l.112"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "La maison de Wallenstein à Brotkopfs.",
+      "ref": [
+        "PDT 68 l.24"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "La maison d'Ehrlich, pleine d'animaux.",
+      "ref": [
+        "PDT 71 l.9",
+        "PDT 71 l.74"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Les appartements du Palais extérieur et du Palais intérieur.",
+      "ref": [
+        "PDT 55 l.26",
+        "PDT 53 l.26",
+        "PDT 69 l.13"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Les cinq phrases de Dieter sur les taxes.",
+      "nature": "document-verbatim",
+      "ref": [
+        "PDT 54 l.88",
+        "PDT 54 l.89",
+        "PDT 54 l.90",
+        "PDT 54 l.91",
+        "PDT 54 l.92"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "La litanie de Luigi.",
+      "nature": "document-verbatim",
+      "ref": [
+        "PDT 39 l.77"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Le message de la poupée.",
+      "nature": "document-verbatim",
+      "ref": [
+        "PDT 40 l.82"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Les réponses de Dieter en transe.",
+      "nature": "document-verbatim",
+      "ref": [
+        "PDT 39 l.85",
+        "PDT 39 l.89",
+        "PDT 39 l.91"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "La taverne La Fosse.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "PDT 41 l.36"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Le boniment de Bruno : « J'ai de la famille haut placée ».",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 43 l.7"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Le vrai visage du doppelgänger.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "PDT 72 l.20"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Acheter un serviteur de la cour.",
+      "competence": "Subornation",
+      "difficulte": "Complexe (−10) à Très Difficile (−30)",
+      "ref": [
+        "PDT 36 l.50"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Bluffer un serviteur, avec la mise et le Savoir-vivre.",
+      "competence": "Charme",
+      "difficulte": "non précisée",
+      "ref": [
+        "PDT 36 l.59"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Faire parler un serviteur.",
+      "competence": "Ragot",
+      "difficulte": "non précisée",
+      "ref": [
+        "PDT 36 l.65"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Voir le regard vitreux de Dieter.",
+      "competence": "Perception",
+      "difficulte": "Complexe (−10)",
+      "ref": [
+        "PDT 39 l.30"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Reconnaître l'hypnose.",
+      "competence": "Hypnotisme ou Guérison",
+      "difficulte": "Accessible (+20) ou Complexe (−10)",
+      "ref": [
+        "PDT 39 l.38"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Voir que Sparsam est drogué.",
+      "competence": "Intelligence, Savoir (Médecine) ou Métier",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 53 l.7"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Entendre que Rallane pense autre chose d'Ar-Ulric.",
+      "competence": "Intuition",
+      "difficulte": "Complexe (−10)",
+      "ref": [
+        "PDT 55 l.69"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Voir le malaise de Schutzmann devant Emmanuelle.",
+      "competence": "Intuition",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 60 l.92"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Voir l'anxiété d'Ar-Ulric.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "PDT 64 l.5"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Reconnaître Janna en Erina.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 40 l.94"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Suivre la carte des égouts jusqu'au repaire.",
+      "competence": "Orientation",
+      "difficulte": "Complexe (−10)",
+      "ref": [
+        "PDT 40 l.127"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "S'assurer que la poudre est du Délice de Ranald.",
+      "competence": "Métier ou Savoir (Chimie, Remèdes)",
+      "difficulte": "Difficile (−20)",
+      "ref": [
+        "PDT 43 l.40"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Sentir que Hoflich n'est pas Hoflich.",
+      "competence": "Intuition",
+      "difficulte": "Difficile (−20)",
+      "ref": [
+        "PDT 71 l.35",
+        "PDT 72 l.18"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Hildegarde éméchée se retient de parler.",
+      "competence": "Force Mentale",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 57 l.5"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "L'attitude de chacun selon l'espèce, le sexe et le rang.",
+      "competence": "Sociabilité",
+      "difficulte": "bonus et malus par PNJ",
+      "ref": [
+        "PDT 53 l.30",
+        "PDT 54 l.35",
+        "PDT 55 l.30",
+        "PDT 56 l.31",
+        "PDT 58 l.9",
+        "PDT 63 l.38",
+        "PDT 64 l.36",
+        "PDT 65 l.28",
+        "PDT 66 l.36",
+        "PDT 67 l.17",
+        "PDT 70 l.62",
+        "PDT 71 l.78"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Mettre en transe, questionner, suggérer.",
+      "competence": "Hypnotisme",
+      "difficulte": "règle de la compétence",
+      "ref": [
+        "PDT 73 l.13",
+        "PDT 73 l.21",
+        "PDT 73 l.27"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Snikkit et six guerriers skavens, deux ou trois de plus si Erina aide.",
+      "ref": [
+        "PDT 40 l.55",
+        "PDT 40 l.59",
+        "PDT 40 l.86"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Les nains en colère autour d'un courtisan.",
+      "ref": [
+        "PDT 36 l.83",
+        "PDT 36 l.104",
+        "PDT 36 l.188"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Les clients et le personnel de La Fosse.",
+      "ref": [
+        "PDT 41 l.38",
+        "PDT 42 l.9",
+        "PDT 42 l.25"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Des skavens contre Wallenstein.",
+      "ref": [
+        "PDT 36 l.196"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "Les lettres de présentation de chacun.",
+      "ref": [
+        "PDT 36 l.87",
+        "PDT 36 l.96",
+        "PDT 36 l.106",
+        "PDT 36 l.114",
+        "PDT 36 l.125",
+        "PDT 36 l.135",
+        "PDT 36 l.144",
+        "PDT 36 l.154",
+        "PDT 36 l.161",
+        "PDT 36 l.190",
+        "PDT 36 l.202",
+        "PDT 36 l.215",
+        "PDT 36 l.225"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "Un laissez-passer du Chancelier pour le Palais intérieur.",
+      "ref": [
+        "PDT 53 l.36"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "Les soins et le serment d'Ar-Ulric.",
+      "ref": [
+        "PDT 64 l.95"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Dieter est libéré de l'hypnose, ou non.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDT 39 l.110"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Le groupe connaît l'emploi de Frau Kenner et sa prochaine visite.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDT 53 l.83"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Les soutiens gagnés à la cour.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDT 76 l.121"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Les skavens de Snikkit ont été vus en ville.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 40 l.5",
+        "PDT 40 l.16"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Wallenstein est démasqué, dénoncé ou laissé libre.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 36 l.198",
+        "PDT 68 l.79"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Siegfried a donné l'alerte au Graf.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDT 66 l.40"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Une audience officielle demande 2 à 11 jours, trop long pour le Carnaval.",
+      "ref": [
+        "PDT 36 l.9"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Le raid des skavens s'ajuste à la force du groupe.",
+      "ref": [
+        "PDT 40 l.7",
+        "PDT 40 l.55"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Une semaine de drogue coûte 27 CO, 30 doses.",
+      "ref": [
+        "PDT 43 l.40"
+      ]
+    }
+  ],
+  "matiereCompagnons": [
+    {
+      "id": "comp1",
+      "texte": "Les fiches étendues de Nastassia, Thognar, Isolde Begegnen et Klaglich.",
+      "categorie": "pnj",
+      "pourCeChapitre": "Leurs descriptions complètent celles de ce chapitre.",
+      "ref": [
+        "PDTC 40 l.3",
+        "PDTC 42 l.3",
+        "PDTC 44 l.3",
+        "PDTC 45 l.3"
+      ]
+    },
+    {
+      "id": "comp2",
+      "texte": "Le culte d'Ulric et ses temples.",
+      "categorie": "lieu",
+      "pourCeChapitre": "Le parvis et les gardes d'Ar-Ulric.",
+      "ref": [
+        "PDTC 28 l.3",
+        "PDTC 29 l.3"
+      ]
+    }
+  ]
+}

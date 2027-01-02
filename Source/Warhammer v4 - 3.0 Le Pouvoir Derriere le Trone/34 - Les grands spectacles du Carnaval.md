@@ -235,7 +235,7 @@ Tout comme pour les Combats de minotaures, beaucoup d'argent changera de main au
 | PNJ présents | Dieter Schmiedehammer, Rallane Lafarel, Ulric Schutzmann, Johann Schwermutt, Maximillian von Genscher, Natasha Sinnlich, Allavandrel Fanmaris, Gotthard Wallenstein, Luigi Pavarotti |           |                                         |                                                |          |
 
 
-# **LE COLLÈGE ROYAL DE MUSIQUE**
+# <span id="page-72-0" data-folio="70"></span>**LE COLLÈGE ROYAL DE MUSIQUE**
 
 | Jour      | Heure        | Spectacle                                                         |
 |-----------|--------------|-------------------------------------------------------------------|
@@ -256,7 +256,7 @@ Tout comme pour les Combats de minotaures, beaucoup d'argent changera de main au
 | Angestag  | 18h – Minuit | Opéra, « L'Anneau des Unberogens » (Partie 1)                     |
 | Festag    | 18h – Minuit | Opéra, « L'Anneau des Unberogens »(Partie 2)                      |
 
-<span id="page-72-0" data-folio="70"></span>#### **Les Déclamations des Bardes et des Poètes (Wellentag, de 14h à 17h, Aubentag & Marktag, de 16h à 18h)**
+#### **Les Déclamations des Bardes et des Poètes (Wellentag, de 14h à 17h, Aubentag & Marktag, de 16h à 18h)**
 
 Les poètes et les chanteurs venus des quatre coins de l'Empire viennent s'affronter pour remporter la Coupe du Graf, un calice d'argent remis en récompense au compétiteur le plus méritant. Cette année, à cause de l'indisposition du Graf, c'est à Katarina, sa fille, que revient la tâche de remettre la coupe au vainqueur. Le récital d'Aubentag accueille un invité surprise : le Ménestrel de la Cour, Rallane Lafarel, qui récite le poème populaire « *Un Homme à un œil se cache au nord de Kammendun.* »
 
@@ -399,9 +399,9 @@ Il s'agit du plus gros événement mondain du Carnaval, auquel assistent toutes 
 Dieter Schmiedehammer (18h – 20h), Rallane Lafarel (16h – 19h), Katarina Todbringer (18h – 20h), Hildegarde Zimperlich (18h – 20h), Maximillian von Genscher (17h – 19h), Albrecht Helseher (17h – 18h), Janna Eberhauer (17h – 20h), Ar-Ulric (19h – 20h), Emmanuelle Schlagen (18h – 20h), Kirsten Jung (18h – 19h), Petra Liebkosen (16h – 20h), Natasha Sinnlich (18h – 20h), Siegfried Prunkvoll (16h – 18h), Allavandrel Fanmaris (18h – 20h), Gotthard Wallenstein (17h – 19h), Luigi Pavarotti (16h – 20h)
 
 
-### QUELLE BELLE FÊTE NOUS AVONS LÀ
+### <span id="page-75-0" data-folio="73"></span>QUELLE BELLE FÊTE NOUS AVONS LÀ
 
-<span id="page-75-0" data-folio="73"></span>La réception en plein air est l'occasion idéale pour les Joueurs de côtoyer les personnes les plus influentes de Middenheim. C'est également là que se présentent moult opportunités de se couvrir de ridicule, au travers d'incidents, de manquement à l'étiquette, et autres malheurs.
+La réception en plein air est l'occasion idéale pour les Joueurs de côtoyer les personnes les plus influentes de Middenheim. C'est également là que se présentent moult opportunités de se couvrir de ridicule, au travers d'incidents, de manquement à l'étiquette, et autres malheurs.
 
 Pas moins de 16 des PNJ principaux de cette aventure seront présents à cette fête. Les Personnages peuvent se procurer une invitation auprès de n'importe lequel d'entre eux qu'ils auraient préalablement rencontré et impressionné. S'ils se comportent bien pendant cette fête, ils peuvent ainsi faire la rencontre de nombreux autres personnages influents, ce qui leur permettra d'accumuler des informations qui se révéleront très utiles dans la résolution de l'intrigue.
 
@@ -449,7 +449,7 @@ Tous les participants doivent payer des frais d'inscription à hauteur de 3 CO a
 Dieter n'a jamais été vaincu en quatre ans, ce qui explique le faible nombre de compétiteurs. Si un Joueur qualifié le défie, vous pouvez lancer un dé pour représenter le tirage au sort, mais vous avez le droit de sélectionner le Personnage automatiquement si vous jugez cela souhaitable.
 
 
-### LES RÈGLES DE COMBAT
+### <span id="page-76-0" data-folio="74"></span>LES RÈGLES DE COMBAT
 
 - **Pas de magie.** Les deux combattants doivent être inspectés par un sorcier avant le début du combat. Sa baguette ornementée, noire à bandes argentées, émettra une lueur bleue si l'un des deux combattants est sous l'effet d'un sortilège, d'un enchantement ou d'un objet magique. Si cela venait à arriver, le tricheur se verrait disqualifié et bombardé de fruits par une foule enflammée.
 
@@ -461,7 +461,7 @@ Dieter n'a jamais été vaincu en quatre ans, ce qui explique le faible nombre d
 
 très expérimentés et sauront déterminer quand un participant a atteint ses limites. Si une attaque est clairement lancée sous le coup de la colère ou avec l'intention de mutiler ou de tuer l'adversaire, une demi-douzaine de membres de la Garde sépareront les participants et traîneront le coupable dans une cellule.
 
-<span id="page-76-0" data-folio="74"></span>Quiconque essaie de faire pencher la balance en sa faveur, en soudoyant Dieter, par exemple, s'expose à une déception et à de gros ennuis. Dieter n'acceptera aucun pot-de-vin, et s'offensera mortellement à la moindre suggestion.
+Quiconque essaie de faire pencher la balance en sa faveur, en soudoyant Dieter, par exemple, s'expose à une déception et à de gros ennuis. Dieter n'acceptera aucun pot-de-vin, et s'offensera mortellement à la moindre suggestion.
 
 #### **Défaite**
 

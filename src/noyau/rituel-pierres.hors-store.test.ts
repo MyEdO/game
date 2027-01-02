@@ -1,9 +1,11 @@
 /** Rituels des malédictions, des pierres de pouvoir, des pierres gardiennes et des pierres d’ogham. VDM 12 l.33-68, l.175-254, l.329-374 */
+import { poserLInventaire } from '../engine/items/pose';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { COND } from '../engine/etatsNommes';
 import { describe, it, expect } from 'vitest';
 import { type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { COND, poserLEtat } from '../engine/conditions';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { pratiquer } from './interlude.testkit';
 import { niModsDuRituel } from './rituelFlow';
@@ -19,7 +21,7 @@ import { campOf } from '../engine/relations';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { expositionsDues } from './corruptionFlow';
 import { incantationEnCours } from './etapeDIncantation';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { invocationsEnScene } from './summonFlow';
 import {
   ACTIVITE,
@@ -52,7 +54,7 @@ describe('Créer une pierre de pouvoir (VDM 12 l.175-187, VDM 13 l.5-13)', () =>
     const avant = [activites(banc), banc.getState().gameTime];
     pratiquer(banc.getState, id, ACTIVITE, { spellId: PIERRE });
     if (choisi) { expect(etape(banc)).toMatchObject({ kind: 'domaineDuRituel', label: 'Créer une pierre de pouvoir (NI 16) : Domaine' }); jouer(banc, choisi); }
-    expect([etape(banc)?.kind, etape(banc)?.label]).toEqual(['tourDuRituel', 'Créer une pierre de pouvoir, Jonction tellurique : 0 DR focalisés pour un NI de 16']);
+    expect([etape(banc)?.kind, etape(banc)?.label]).toEqual(['tourDuRituel', 'Créer une pierre de pouvoir, Jonction tellurique : 0 DR focalisé pour un NI de 16']);
     expect([activites(banc), banc.getState().gameTime]).toEqual([avant[0]! - 1, avant[1]]);
     focaliserN(banc, 3);
     incanter(banc, REUSSI, PIERRE);
@@ -97,7 +99,7 @@ describe('Créer une pierre de pouvoir (VDM 12 l.175-187, VDM 13 l.5-13)', () =>
     expect(etape(banc)).toMatchObject({ kind: 'preparationDuRituel', actorId: id });
     avanceEtapeCascade(banc.getState, () => 7);
     expect(banc.getState().gameTime - avant).toBe(7 * 60);
-    expect(etape(banc)?.label).toBe(`Créer une pierre de pouvoir : 0 DR focalisés pour un NI de ${ni}`);
+    expect(etape(banc)?.label).toBe(`Créer une pierre de pouvoir : 0 DR focalisé pour un NI de ${ni}`);
   });
 
   it.each(['preparationDuRituel', 'tourDuRituel'])('quitter la scène à l’étape %s le fait échouer ; la save ne le fait pas', (genre) => {
@@ -162,7 +164,7 @@ describe('L’objet que vise un Rituel (VDM 12 l.366-374)', () => {
     receptacle(banc, rubis(banc)[0]!.uid);
     banc.actions.focaliserLeSort(id, LIER);
     surLeTour(banc);
-    heros(banc).items = heros(banc).items!.filter((i) => i.trappingId !== 'rubis-igne');
+    poserLInventaire(heros(banc), heros(banc).items!.filter((i) => i.trappingId !== 'rubis-igne'));
     jouer(banc, 'focaliser');
     expect([etape(banc), rituelAuJournal(banc)]).toEqual([undefined, 1]);
   });

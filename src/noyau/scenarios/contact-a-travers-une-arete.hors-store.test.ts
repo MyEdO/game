@@ -7,30 +7,21 @@ import { COUR, courDeFerme } from '../../scenes/fixtures/plans.testkit';
 import { testScenarios } from '../../scenes/test-scenarios';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { distanceDeContact, footprintN, footprintTiles } from '../monde/footprint';
-import {
-  areteOcculteEntre,
-  edgeOf,
-  isWalkable,
-  porteEnJeu,
-  setDoorOpen,
-  setStructureDown,
-  tileAt,
-  wallBetween,
-  wallOnSight,
-  type Scene,
-  type WallSeg,
-} from '../monde/scene';
+import { areteOcculteEntre, wallOnSight } from '../monde/vueDesAretes';
+import { edgeOf, isWalkable, porteEnJeu, setStructureDown, tileAt, wallBetween, type Scene, type WallSeg } from '../monde/scene';
+import { setDoorOpen } from '../monde/gestesDePorte';
 import { lineOfSightCover } from '../monde/lineOfSight';
 import { aretesA } from '../monde/wallIndex';
 import { attackEnv } from '../combat/environnement';
 import { attackPlan } from '../combat/resolution';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { effectifAuContactParmi } from '../combat/surnombre';
 import { isStructure } from '../../engine/structures';
 import { chebyshev } from '../../engine/grid';
 import { ligneDe } from '../../engine/modLine.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import { attaqueEnCours } from '../combat/attaqueEnCours';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 /**
  * #4105 : deux combattants qu'une arête pleine sépare ne sont pas au contact. LDB 13 l.94 ; LDB 13 l.114.
@@ -92,8 +83,8 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
     const { H, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'groupe');
     const H2 = T!;
     H.skills = [...H.skills, { id: 'guerison', characteristic: 'intelligence', advances: 5 }];
-    H.wounds = { ...H.wounds, current: 1 };
-    H2.wounds = { ...H2.wounds, current: 1 };
+    poserLesBlessures(H, { ...H.wounds, current: 1 });
+    poserLesBlessures(H2, { ...H2.wounds, current: 1 });
     poser(H, { x: 4, y: 9, z: 0 });
     poser(H2, { x: 4, y: 8, z: 0 });
     expect(wallBetween(banc.getState().scene!, 4, 9, 4, 8, 0), 'la coque sépare les deux cases').toBe(true);

@@ -5,9 +5,10 @@ import { bornesSchema, ecartDeCoPresenceDesBornes } from '../../grammaire/valeur
 import { coeurSchema, enumNomme, idDIconeSchema } from '../../grammaire/valeurs/enums';
 import { ruleValueSchema } from '../../grammaire/valeurs/variantes';
 import { document } from '../../grammaire/document';
-import { triggeredEffectSchema } from '../../grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { ecartDeValeur, type FormeDeControle } from '../../grammaire/formeDeControle';
+import { enTexte } from '../../../../lib/enTexte';
 
 export const file = 'reglesOptionnelles.json';
 export const famille = 'entite';
@@ -71,7 +72,7 @@ const doc = document(
     hint: z.string().optional(),
     reprojetteEquipement: z.boolean().optional(),
     coeur: coeurSchema.optional(),
-    offreBlessures: enumNomme({ supplement: 'Supplément de blessures disponible', crb: 'Blessures du livre de base 5e en vigueur' }).optional(),
+    offreBlessures: enumNomme({ supplement: 'Supplément de blessures disponible' }).optional(),
     /** Joués sur chaque personnage joueur, ou sur tout combattant (`chezTous`), tant que la règle est active (`sourcesDesRegles`). GMB 23 l.23 */
     effects: z.array(triggeredEffectSchema).optional(),
     chezTous: z.literal(true).optional(),
@@ -130,7 +131,7 @@ const doc = document(
     // `grammaire/valeurs/plages.ts`) — la règle n'a qu'un porteur.
     affinerEntree: (entree) =>
       entree.refine((v): v is FormeDeControle => typeof formeDeLEntree(v) === 'object', {
-        error: (iss) => `reglesOptionnelles.json « ${estObjet(iss.input) ? String(iss.input.id) : ''} » : ${estObjet(iss.input) ? String(formeDeLEntree(iss.input)) : ''}`,
+        error: (iss) => `reglesOptionnelles.json « ${estObjet(iss.input) ? enTexte(iss.input.id) : ''} » : ${estObjet(iss.input) ? enTexte(formeDeLEntree(iss.input)) : ''}`,
       }).superRefine((v, ctx) => {
         // La forme manquante est déjà refusée par le `refine` : seules les VALEURS d'une forme déclarée se jugent ici.
         const ecarts = typeof formeDeLEntree(v) === 'object' ? ecartsDeLaRegle(v) : [];
@@ -148,6 +149,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-export const cles = doc.cles;
 
 export const exposition = doc.exposition;

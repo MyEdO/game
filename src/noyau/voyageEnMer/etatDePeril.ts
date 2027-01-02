@@ -1,10 +1,11 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { hasCondition, sourceDeLEtat } from '../../engine/conditions';
+import { hasCondition} from '../../engine/conditions';
 import { hullShipSize } from '../../engine/coque';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { findSeaHazard, penaliteDEmpetrement, type SeaHazardDef } from '../../engine/seaPerils';
 import type { Combatant, LigneDeDR } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
+import { sourceDeLEtat } from '../../engine/poseDesEtats';
 
 /** Les États que les périls en mer laissent à la coque. MDG 67 l.9, l.21-27 */
 export const ECHOUE = 'echoue';

@@ -9,7 +9,7 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
  * QUESTION : quand une entité (héros, combattant, lieu, navire, donnée) n'est pas résolue, le rendu
  * écrit-il « ? », « Le groupe », « Navire » à sa place ? Non : une absence IMPOSSIBLE est requise par le
  * type ou lève (`garanti`, `noyau/monde/combatants.ts`) ; une absence ATTEIGNABLE se NOMME en français de
- * joueur (`libelleOuAbsence`, `data/index.ts` ; la source d'un lot d'ops par `nomDeSource`, `engine/faits.ts` ;
+ * joueur (`libelleOuAbsence`, `schemas/catalogue/libelles.ts` ; la source d'un lot d'ops par `nomDeSource`, `engine/faits.ts` ;
  * le navire de campagne par `nomDuNavire`, `noyau/carriers.ts`).
  *
  * FORME jugée sur l'AST (`typescript`), jamais sur le nom des variables : tout `??` ou `||` dont
@@ -24,22 +24,20 @@ const AUTHORE = 'libellé AUTHORÉ optionnel : un défaut d’affichage de donn�
 const SANS_ARME = 'arme absente : l’absence EST l’état affiché (mains nues, arme non désignée), pas une identité masquée';
 const CHOIX_OUVERT = 'création en cours : le choix reste OUVERT et l’écran le dit — aucune entité absente';
 const PRIMITIVE = 'corps d’une primitive d’absence : le repli nommé EST sa définition, tout lecteur passe par elle';
-const OUTILLAGE = 'outillage (recette `__wfrp`, galerie QC, diagnostic dev, relais réseau) : aucun flux de jeu';
 
 /** `fichier|texte du site` → raison. */
 const EXEMPTES = new Map<string, string>([
   ["src/engine/faits.ts|ctx?.label ?? t(`op.nature.${nature}`)", PRIMITIVE],
-  ["src/noyau/effets/effets.ts|e.label || t('eff.sceneDePsychologie')", AUTHORE],
+  ["src/noyau/effets/effetsDuCorps.ts|e.label || t('eff.sceneDePsychologie')", AUTHORE],
   ["src/noyau/monde/usable.ts|a.label ?? t(`usable.${a.id}` as MsgKey)", AUTHORE],
   ['src/hote/editeur/pion.ts|enc.camps?.find((c) => c.camp === camp)?.label ?? t(`ecran.editeur.rencontre.${camp}`)', AUTHORE],
-  ['src/hote/coop/relay.ts|env.name ?? \'\'', OUTILLAGE],
   ['src/noyau/cascade.ts|etapes[0].label ?? t(\'fenetre.consequences\')', AUTHORE],
-  ['src/noyau/combat/triggeredTest.ts|step.label ?? \'Réaction\'', AUTHORE],
+  ['src/noyau/combat/testsSubis.ts|step.label ?? \'Réaction\'', AUTHORE],
   ['src/noyau/combat/etapesDeLaCasse.ts|parade?.label ?? \'arme\'', SANS_ARME],
   ['src/noyau/triggeredEffects.ts|eff.flow.test.label ?? \'Réaction\'', AUTHORE],
-  ['src/noyau/jetsEnVue.ts|s.label ?? \'\'', AUTHORE],
-  ['src/noyau/creation/brouillon.ts|hero.label ?? \'\'', CHOIX_OUVERT],
-  ['src/noyau/cascade.ts|ctx?.title ?? choix.label ?? t(\'fenetre.choix\')', AUTHORE],
+  ['src/noyau/jetsEnVue.ts|step.label ?? \'\'', AUTHORE],
+  ['src/noyau/creation/tiragesDuBrouillon.ts|hero.label ?? \'\'', CHOIX_OUVERT],
+  ['src/noyau/piloteDeCascade.ts|ctx?.title ?? choix.label ?? t(\'fenetre.choix\')', AUTHORE],
 ]);
 
 const nu = (e: ts.Expression): ts.Expression => {

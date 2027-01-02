@@ -1,23 +1,25 @@
 import type { WorldMap } from '../worldMap';
-import type { TravelPlan } from '../travelFlow';
-import { baseHoursPerDay } from '../travelFlow';
+import type { TravelPlan } from '../devisDeTrajet';
+import { baseHoursPerDay } from '../devisDeTrajet';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { propulsionsDuNavire } from '../../engine/shipBuild';
 import { MINUTES_PER_DAY } from '../../engine/clock';
-import { lighthouseSpotDifficulty, reparationMaritime } from '../../engine/seaNavigation';
+import { lighthouseSpotDifficulty } from '../../engine/seaNavigation';
 import { findWhirlpool } from '../../engine/seaPerils';
 import { seJoueAuxRoundsDeCombat } from '../../engine/flowCore';
 import type { Combatant } from '../../engine/types';
 import type { Suite } from '../pendings/cloture';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
-import { coutureStep, displayStep, pousseSi, idDansLaSequence } from '../rollSeam';
+import { coutureStep, displayStep } from '../etapesSansTest';
+import { pousseSi } from '../bandes';
+import { idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { sourcesDEtats } from '../triggeredEffects';
-import { etapeDEquipageOuDuMonde, buildVoyageCrewStep } from './equipage';
+import { etapeDEquipageOuDuMonde, buildVoyageCrewStep, lignesDeLEntretien } from './equipage';
 import { reparationTemporaireDuNavire } from './reparationTemporaire';
 import { buildOverspeedSteps, buildFoulingStep } from './allure';
 import { distanceDeReperageDeLEmbuscade, signalDuPortDArrivee, METRES_PAR_MILLE_MARIN, etapeDeLaZoneDeMer, etapesDOrientation } from './orientation';
@@ -129,7 +131,7 @@ export function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
     const { catalogue } = get();
     const st = buildVoyageCrewStep(get, 'entretien', 'equipage-entretien', {
       difficulty: regle('mer-reparation-temporaire-reparation-difficulte', catalogue),
-      surLeDR: [{ label: t('sv.entretienSansMetier'), famille: 'jet', dr: reparationMaritime(catalogue).entretienCrewTestDR, ref: { category: 'regles', id: 'test-equipage-entretien' } }],
+      surLeDR: lignesDeLEntretien(catalogue),
     });
     pousseSi(out, st);
   }

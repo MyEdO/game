@@ -19,8 +19,8 @@ import { MAIN_RENDUE } from './effets/marche';
 import { ouvrirChute } from './effets/ops';
 import { detailDeBranche, previsualiserLeTest } from './effets/branches';
 import { flowFromEffects } from './monde/flow';
-import { emptyScene } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const source = { book: 'livre-de-base', page: 1 };
 const vide = catalogueDeTest({});

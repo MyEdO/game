@@ -27,9 +27,9 @@ import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catal
 import type { Combatant, ShipPoste } from '../engine/types';
 import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
 import { shipCrewHitSchema } from '../data/schemas/grammaire/mecanique/usages';
-import { flowSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { flowSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { noeudTest } from '../data/schemas/grammaire/mecanique/tests';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
@@ -54,12 +54,12 @@ const coupsResolus = () =>
 
 /** Marin minimal — assez pour `testValue` (Ag/I) + `applyOps` wounds (BE=3, PA=0). */
 const sailor = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, camp: 'neutre',
+  combattantDeTest({
+    id, label: id, camp: 'neutre',
     characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 42, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
     skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
-    armour: { corps: 0 }, wounds: blessuresDeBase(40), advantage: elanFixe(0), ...over,
-  })) as unknown as Combatant;
+   wounds: blessuresDeBase(40), advantage: elanFixe(0), ...over,
+  });
 
 /** Coque RÉELLE (`barge-fluviale`) : elle porte le Trait naval `cale`, donc TOUTES les stations que
  *  les rangées de ce train visent (pont/avirons/cale) sont OUVERTES, `machines` par sa vapeur à son bord — la désignation se

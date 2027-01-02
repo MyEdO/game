@@ -15,9 +15,12 @@ import { dossierDesMesures, mesuresDe } from './mesures.mjs'
 const PROFILS = 'memoire-node.json'
 const PRECHARGE = fileURLToPath(new URL('./memoire-precharge.cjs', import.meta.url))
 const CONTRAT = 'domaine-natif-v1-gate-cjs-challenge-ack-transactionnel-v2'
-/** La concurrence d'un lancement node SANS profil mémoire utilisable (#2586) : celle de l'acquisition, et celle, fixe,
- *  d'une plateforme sans mesure native (`lancerNodeMesure`). */
-export const CONCURRENCE_SANS_PROFIL = 1
+/** La concurrence d'un lancement node d'ACQUISITION : un fichier à la fois, sa mémoire se lit seule (#2586). */
+const CONCURRENCE_D_ACQUISITION = 1
+/** La concurrence d'un lancement node SANS profil mémoire utilisable (#2586) : celle de l'acquisition ; hors de win32, qui seul
+ *  mesure, une machine de CI n'a pas d'autre occupant et sert ses cœurs moins celui du lanceur, le défaut de `node --test`. */
+export const concurrenceSansProfil = (env, platform = process.platform) =>
+  platform !== 'win32' && env.CI === 'true' ? Math.max(1, coeurs(env, availableParallelism) - 1) : CONCURRENCE_D_ACQUISITION
 
 const empreinte = (texte) => createHash('sha256').update(texte).digest('hex')
 const erreur = (message) => Object.assign(new Error(message), { code: 'MESURE_MEMOIRE_INCOMPLETE' })
@@ -325,19 +328,19 @@ export function collecterMemoire({ controle, pid = controle?.pid, fichiers, raci
 }
 
 /** Les arguments `node --test` des `fichiers` sous `argv`, toute `--test-concurrency` remplacée par
- *  `CONCURRENCE_SANS_PROFIL`. PURE. */
-const aConcurrenceSansProfil = (argv, fichiers) => {
+ *  `concurrence`. PURE. */
+const aConcurrence = (concurrence, argv, fichiers) => {
   const sansConcurrence = []
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--test-concurrency') i++
     else if (!argv[i].startsWith('--test-concurrency=')) sansConcurrence.push(argv[i])
   }
-  return [...sansConcurrence.filter((a) => a !== '--test'), '--test', '--test-concurrency=' + CONCURRENCE_SANS_PROFIL, ...fichiers]
+  return [...sansConcurrence.filter((a) => a !== '--test'), '--test', '--test-concurrency=' + concurrence, ...fichiers]
 }
 
 /** Le lancement `node --test` des `fichiers` (#2586). Sous win32, mesuré : profils (`profilsDuLancement`), admission
  *  ou acquisition, collecte (`collecterMemoire`). Sous toute autre `platform`, l'hôte ne sert aucune vue : lancement
- *  à `CONCURRENCE_SANS_PROFIL`, rien d'appris, raison au journal ; `forcer` y échoue fermé en `ENONSUPPORTE`
+ *  à `concurrenceSansProfil`, rien d'appris, raison au journal ; `forcer` y échoue fermé en `ENONSUPPORTE`
  *  (#2586 c.6245552712). */
 export async function lancerNodeMesure({ racine, fichiers, argv = [], env = process.env, signal, mesures, forcer = false,
   journal = console.log, platform = process.platform }, { collecter = collecterMemoire } = {}) {
@@ -353,13 +356,14 @@ export async function lancerNodeMesure({ racine, fichiers, argv = [], env = proc
       journal('[memoire] ENONSUPPORTE : ' + error.message)
       return { code: 2, error, refus: error.code, arret: { etat: 'mort', erreurs: [] } }
     }
-    journal('[memoire] mesure indisponible sous ' + platform + ', concurrence fixe ' + CONCURRENCE_SANS_PROFIL + ' : ' + fichiers.join(', '))
+    const servie = concurrenceSansProfil(env, platform)
+    journal('[memoire] mesure indisponible sous ' + platform + ', concurrence fixe ' + servie + ' : ' + fichiers.join(', '))
     const dossier = mkdtempSync(join(env.WFRP_MEMOIRE_DOSSIER ?? tmpdir(), 'wfrp-node-'))
     let resultat
     try {
-      resultat = await spawnBorne({ argv: aConcurrenceSansProfil(argv, fichiers), cwd: racine, env, signal, limiteMs: PLAFOND_PAQUET_NODE_MS,
+      resultat = await spawnBorne({ argv: aConcurrence(servie, argv, fichiers), cwd: racine, env, signal, limiteMs: PLAFOND_PAQUET_NODE_MS,
         fichier: join(dossier, 'lancement.log'), maxBuffer: 16 * 2 ** 20, superviser: diffuser })
-      return { ...resultat, concurrence: CONCURRENCE_SANS_PROFIL }
+      return { ...resultat, concurrence: servie }
     } finally {
       if (!resultat || resultat.arret?.etat === 'mort') rmSync(dossier, { recursive: true, force: true, maxRetries: 3, retryDelay: 25 })
     }
@@ -386,8 +390,8 @@ export async function lancerNodeMesure({ racine, fichiers, argv = [], env = proc
         return refuser(admission, disponibleOctets)
       }
     }
-    concurrence = CONCURRENCE_SANS_PROFIL
-    args = aConcurrenceSansProfil(argv, fichiers)
+    concurrence = CONCURRENCE_D_ACQUISITION
+    args = aConcurrence(concurrence, argv, fichiers)
     journal('[memoire] acquisition utile en concurrence ' + concurrence + ' : ' + profils.entrees.filter((e) => forcer || !e.utilisable).map((e) => e.fichier).join(', '))
   } else {
     const mesure = disponible()
@@ -427,7 +431,7 @@ export async function lancerNodeMesure({ racine, fichiers, argv = [], env = proc
           if (!collecte.defaut) return
           defautCollecte = collecte.defaut
           journal('[memoire] défaut initial : ' + JSON.stringify(diagnosticDuLancement({ defautCollecte })))
-          if (controle.phase === 'execution' && !signal?.aborted && concurrence === CONCURRENCE_SANS_PROFIL) {
+          if (controle.phase === 'execution' && !signal?.aborted && concurrence === CONCURRENCE_D_ACQUISITION) {
             try {
               ecrireJsonAtomique(join(dossier, 'collecte-abandonnee.json'), { version: 1, generation })
               return

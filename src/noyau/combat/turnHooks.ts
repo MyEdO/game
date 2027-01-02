@@ -9,19 +9,16 @@ import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { hasSecondeVue } from '../../engine/windsOfMagic';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { groupeDUnSeul, idDansLaSequence, jouerLaSequence, choiceStep, monoStep } from '../rollSeam';
+import { groupeDUnSeul } from '../jetDeGroupe';
+import { idDansLaSequence, jouerLaSequence, choiceStep, monoStep, type MonoSpec } from '../rollSeam';
 import type { CombatHookCtx } from '../combatHooks';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { designeGaranti } from '../ligneDeJet';
 import type { CascadeStep } from '../pendings/cascade';
 import { ev, journaliser, prolonger } from '../combatLog';
-import {
-  cibleDuTesteur,
-  isOutOfAction,
-  COND,
-  poserInconscientDeSaignement,
-  sourceDeLEtat,
-} from '../../engine/conditions';
+import { cibleDuTesteur } from '../../engine/porteeDUnTest';
+import { isOutOfAction, sourceDeLEtat } from '../../engine/poseDesEtats';
+import { poserInconscientDeSaignement } from '../../engine/conditions';
 import type { TestDesigne } from '../../engine/skills';
 import { combatGeomOf, crochetDuTourPerdu, mouvementDonne } from '../mount';
 import {
@@ -34,7 +31,6 @@ import { inBattleId, tientLeTour } from '../monde/combatants';
 import { voileDuLieu } from '../meteoDuLieu';
 import { zonesEnJeu } from '../monde/zones';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
-import { drQuiBatLIncantation } from '../../engine/contreLIncantation';
 import {
   apercoit,
   reperagesOuverts,
@@ -50,8 +46,8 @@ import { opsDuPorteur } from '../../engine/trauma';
 import { applyOps } from '../../engine/ops';
 import { incomingTestLines } from '../../engine/ops/passifs';
 import { auDRRequis } from '../../engine/tests';
-import { chancesDuJet, conditionsTenues } from '../soldeDuJet';
-import { rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
+import { chancesDuJet } from '../soldeDuJet';
+import { etapeOpposee } from './testOppose';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -60,7 +56,7 @@ import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { combatStakeRef as enjeuDeCombatSousCatalogue, enjeuDAgirMalgre } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
 import { drainPendingLog } from '../effets/journal';
-import { fireTriggers } from '../triggeredEffects';
+import { fireTriggers } from '../declenchement';
 import { checkFocusInterruption, eprouverLaGardeDeLaReserve } from './focalisation';
 import { focalisationRompueParLeTour, reserveAGarder } from '../../engine/magic';
 import { perdreLAction } from '../endTurnGuard';
@@ -71,7 +67,9 @@ import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { retirerLesConsentements } from '../infraction';
 import { effetsAgissants, tempsSuspendu } from '../../engine/suspension';
 import { garanti } from '../../lib/garanti';
+import { COND } from '../../engine/etatsNommes';
 import { voiesDuTestAuChoix } from '../../engine/voiesDuTest';
+import { drQuiBatLIncantation } from '../../engine/contreLIncantation';
 
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
  *  unique (`ouvrirLeTour`, combat/oups). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
@@ -81,10 +79,9 @@ import { voiesDuTestAuChoix } from '../../engine/voiesDuTest';
 export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void {
   const etat = get();
   const cat = catalogueDu(etat);
-  if (!isOutOfAction(c, cat)) {
-    const { barre } = materialiserLaBarre(c, objetDuNarratif(etat.campaignNarratif, cat));
-    if (barre !== c.barre) c.barre = barre;
-  }
+  if (isOutOfAction(c, cat)) return;
+  const { barre } = materialiserLaBarre(c, objetDuNarratif(etat.campaignNarratif, cat), cat);
+  if (barre !== c.barre) c.barre = barre;
   // LDB 19 l.40
   const corps = corpsDe(c);
   const degre = etat.scene && corps && expositionDesDecors(etat.scene, corps, cat);
@@ -206,8 +203,8 @@ function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, a: Appliqu
 
 // ============================================================================================
 // GATE D'ACTION (op `testDAgir` sans `contre`, LDB 71 l.35 ; VDM 51 l.90, l.106 ; TOS 28 l.89), joué au tour ouvert du porteur : une
-// étape `testDAgir` par exigence, à ses voies au choix ; sur un échec, l'applier joue l'`echec` déclaré, ou INSÈRE l'étape de CHOIX
-// `choixDAgir`.
+// étape `testDAgir` par exigence, à ses voies au choix ; sur un échec, l'applier joue l'`echec` déclaré, à défaut le tour perdu ; sans
+// `echec`, la réussite INSÈRE l'étape de CHOIX `choixDAgir`.
 // ============================================================================================
 
 /** L'étape de choix entre l'Action et le Mouvement du tour de `actorId`. LDB 71 l.35 ; LDB 09 l.479 ; CRB 028 l.222 */
@@ -236,24 +233,23 @@ function subirLEchec(get: Get, c: Combatant, { ops, source }: EchecDuTestDAgir):
 }
 
 /** Joue les gates d'action du combattant dont le tour vient de s'ouvrir : UN Test par exigence distincte et par Round (LDB 71 l.35 ;
- *  VDM 51 l.90, l.106) ; un effet `mouvementOuAction` ouvre le choix sans Test, et l'emporte sur un gate dont l'échec
- *  l'ouvrirait (LDB 09 l.479 ; CRB 028 l.222). */
+ *  VDM 51 l.90, l.106) ; un effet `mouvementOuAction` ouvre le choix sans Test, sauf si la réussite d'un gate
+ *  l'ouvre déjà (LDB 09 l.479 ; CRB 028 l.222). */
 export function resolveActGates(get: Get, set: SetFn, c: Combatant): void {
   const etat = get();
   const cat = catalogueDu(etat);
   if (isOutOfAction(c, cat) || !etat.battle) return;
   const effets = effetsAgissants(c);
-  const auChoix = effets.some((e) => e.mouvementOuAction);
   const gates = new Map(effets.flatMap(({ label, source: src, testDAgir }) =>
-    (testDAgir && !testDAgir.contre && !testDAgir.avantUnTest && !(auChoix && !testDAgir.echec) ? [[JSON.stringify(testDAgir), { label, src, ...testDAgir }] as const] : [])));
+    (testDAgir && !testDAgir.contre && !testDAgir.avantUnTest ? [[JSON.stringify(testDAgir), { label, src, ...testDAgir }] as const] : [])));
   const steps = [
-    ...(auChoix ? [choiceStep(choixDAgir(c.id))] : []),
+    ...(effets.some((e) => e.mouvementOuAction) && [...gates.values()].every(({ echec }) => echec) ? [choiceStep(choixDAgir(c.id))] : []),
     ...[...gates.values()].map(({ label, src, test, echec }, rang) => monoStep({
       id: `testDAgir-${c.id}-${rang}`, kind: 'testDAgir', icon: 'objet/consommable', label: t('turn.testDAgir', { label }),
       groupe: groupeDUnSeul(c), test: voiesDuTestAuChoix(test), difficulty: test.difficulty, ligne: { combat: { kind: 'test' } },
       // #1117
       stake: enjeuDAgirMalgre(src, cat),
-      ...(echec ? { meta: { echec: { ops: echec, ...(src ? { source: src } : {}) } } } : {}),
+      meta: { echec: { ops: echec ?? [{ op: 'loseTurn' }], ...(src ? { source: src } : {}) }, ...(echec ? {} : { unSeulDesDeux: true }) },
     }, cat)),
   ].flatMap((etape) => etape ?? []);
   jouerLaSequence(get, set, { title: t('turn.testDAgir', { label: nomDe(c) }), icon: 'objet/consommable', purpose: 'combat', steps });
@@ -295,30 +291,30 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
   if (!voie) return undefined;
   const teste = designeGaranti(voie.test, c.id);
   const lanceur = voie.contre === 'lanceur' ? inBattleId(battle, voie.effet?.spell?.casterId ?? cible.id) ?? cible : undefined;
-  return monoStep({
+  const reperage: MonoSpec = {
     id: `reperage-${c.id}-${cible.id}-${battle.round}`, kind: 'reperage', icon: 'etat/surpris', label: t('turn.reperage'),
     actor: c, ligne: { test: { ...teste, contexte: 'localiser', adversaire: cible }, ...incomingTestLines(cible, { ...teste, contexte: 'localiser' }, scene?.environment, cat) }, difficulty: voie.difficulty,
     stake: enjeuDeCombatSousCatalogue('embuscade-reperer', undefined, cat),
     ...(voie.contre === 'incantation' && voie.effet?.drDIncantation !== undefined ? { requireSL: drQuiBatLIncantation(voie.effet.drDIncantation) } : {}),
     meta: {
       cibleId: cible.id, ...(voie.surprend ? { surprend: true } : {}),
-      ...(lanceur ? { opposed: { aT: rollFrozenOpposedAttacker(lanceur, teste, voie.difficulty, conditionsTenues(etat), cat), attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty: voie.difficulty, defenderMustWin: true } } : {}),
     },
-  }, cat);
+  };
+  return lanceur ? etapeOpposee(get, reperage, { adversaire: lanceur, sujet: teste, difficulty: voie.difficulty, enjeu: enjeuDeCombatSousCatalogue('embuscade-rester-inapercu', undefined, cat) }) : monoStep(reperage, cat);
 }
 
 /** Le Test de `c` pour percer l'obscurité magique qu'a posée `lanceur`, au prix que dit son op `percer`. VDM 27 l.185 */
 function etapeDesTenebres(get: Get, c: Combatant, lanceur: Combatant): BuiltCascadeStep | undefined {
   const etat = get(), cat = catalogueDu(etat), { skill, characteristic, difficulty, contre } = garanti(testDesTenebres(c, cat), c.id, 'Test des ténèbres');
   const teste = designeGaranti({ skill, characteristic }, c.id);
-  return monoStep({
+  const reperage: MonoSpec = {
     id: `reperage-${c.id}-tenebres-${lanceur.id}-${etat.battle!.round}`, kind: 'reperage', icon: 'etat/surpris', label: t('turn.tenebres'),
     actor: c, ligne: { test: { ...teste, adversaire: lanceur } }, difficulty, stake: enjeuDeCombatSousCatalogue('embuscade-reperer', undefined, cat),
     meta: {
       cibleId: lanceur.id, tenebres: true,
-      ...(contre === 'lanceur' ? { opposed: { aT: rollFrozenOpposedAttacker(lanceur, teste, difficulty, conditionsTenues(etat), cat), attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty, defenderMustWin: true } } : {}),
     },
-  }, cat);
+  };
+  return contre === 'lanceur' ? etapeOpposee(get, reperage, { adversaire: lanceur, sujet: teste, difficulty, enjeu: enjeuDeCombatSousCatalogue('embuscade-rester-inapercu', undefined, cat) }) : monoStep(reperage, cat);
 }
 
 /** Dit au siège du héros `c` le Sort de chaque illusion qu'il perce et a sous les yeux, une fois (op `demasquerLeFaux`, `procede`). DPG 34 l.189 */
@@ -363,7 +359,7 @@ export const TABLES = {
     },
     // EDOC 103 l.27 ; VDM 75 l.447
     reperage: (get, set, step, hero) => {
-      const cible = inBattleId(get().battle, String(step.meta?.cibleId));
+      const cible = inBattleId(get().battle, step.meta?.cibleId);
       if (!hero || !cible || !step.result) return;
       if (step.meta?.tenebres) {
         if (!step.result.success) return {};
@@ -384,18 +380,17 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique };
     },
-    // Étape `testDAgir` : un `echec` déclaré s'applique ; au dernier des autres Tests, un échec parmi eux insère l'étape de CHOIX.
+    // Étape `testDAgir` : l'échec applique l'`echec` déclaré, à défaut le tour perdu ; au dernier des Tests sans `echec`, tous réussis, l'étape de CHOIX s'insère.
     testDAgir: (get, set, step, hero, { steps, index }) => {
       if (!hero || !step.result) return;
-      if (step.meta?.echec) {
-        if (step.result.success) return {};
-        const lignes = subirLEchec(get, hero, step.meta.echec);
+      if (!step.result.success) {
+        const lignes = subirLEchec(get, hero, garanti(step.meta?.echec, step.id, 'échec du Test d’agir'));
         crochetDuTourPerdu(get, set).onTourPerdu(hero);
         set(touchActors(get()));
         return { applique: lignes };
       }
-      const siens = (st: CascadeStep) => st.kind === 'testDAgir' && st.actorId === hero.id && !st.meta?.echec;
-      if (steps.slice(index + 1).some(siens) || (step.result.success && !steps.slice(0, index).some((st) => siens(st) && st.result && !st.result.success))) return {};
+      const siens = (st: CascadeStep) => st.kind === 'testDAgir' && st.actorId === hero.id && !!st.meta?.unSeulDesDeux;
+      if (!step.meta?.unSeulDesDeux || steps.slice(index + 1).some(siens) || steps.slice(0, index).some((st) => siens(st) && !st.result?.success)) return {};
       const choix = choiceStep(choixDAgir(hero.id));
       return choix ? { insert: [choix] } : {};
     },

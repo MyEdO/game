@@ -17,15 +17,12 @@ import type { SchemaDef } from './types';
 import { exigeProvenanceExclusive, type Provenance } from './grammaire/document';
 import { defDe, descendre, enfantsDe, estConteneur, ouverts, pasDeDonnee } from './grammaire/descente';
 import { cleDesLibelles, cleDesSpecs, lireCleDEspace } from './grammaire/cle-d-espace';
-import { dependancesDuRaffinement } from './grammaire/ref';
+import { dependancesDuRaffinement } from './grammaire/raffinement';
 import { SOURCES_AU_CATALOGUE } from './grammaire/sourcesDeSpecs';
 import { atteindre, champDeCharge, cleDesLibellesDeLaSource, collectionDe, noeudsDeLElement, type EspaceDeNoms } from './grammaire/collection-cle';
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, OBJECT_CATEGORY_DERIVE } from './exposition-derivee';
-import { valeursDe, valeursSous, metaDesChamps, nomDeNoeud, libellesDesCles, type MetaChamp } from './grammaire/meta';
+import { valeursSous, metaDesChamps, nomDeNoeud, libellesDesCles, type MetaChamp } from './grammaire/meta';
 import { proseNonMaterialisee, versDisque } from './grammaire/prose';
-import { mecaniqueDe } from './grammaire/mecanique/opsRecursives';
-import { regimesDuNoeud } from './grammaire/mecanique/libellesDesOps';
-import { type Regimes } from './grammaire/mecanique/regimes';
 import type { Catalogue } from './catalogue/catalogue';
 import { parserSousCatalogue } from './catalogue/references';
 import { idsDeLEspaceSous } from './catalogue/ids';
@@ -135,11 +132,6 @@ export function champDeProvenanceEcarte(file: string, { source, maison }: Proven
   return undefined;
 }
 
-/** Le texte vidé d’une raison maison retire cette provenance dans le brouillon exclusif. */
-export function valeurDeProvenanceAuBrouillon(file: string, champ: string, valeur: unknown): unknown {
-  return champ === 'maison' && valeur === '' && exigeProvenanceExclusive(schemaForFile(file)) ? undefined : valeur;
-}
-
 type LecteursDesCatalogues = {
   readonly directs: ReadonlyMap<string, ReadonlySet<string>>;
   readonly specialisations: ReadonlyMap<string, ReadonlyMap<string | undefined, ReadonlySet<string>>>;
@@ -246,23 +238,6 @@ export function noeudObjet(schema: unknown, accepte: (noeud: unknown) => boolean
   return trouve;
 }
 
-/**
- * PAYLOAD de l'op `op` dans la FAMILLE mécanique (`mecaniqueDe`) qui a construit la liste `liste` — ses
- * champs réservés y figurent au régime du porteur (`charMod.min`). La famille est le premier nœud marqué
- * (`regimesDuNoeud`) au-dessus de tout nœud objet ; `undefined` hors famille ou si l’op est inconnue.
- */
-export function payloadDeFamille(liste: unknown, op: string): unknown {
-  let regimes: Regimes | undefined;
-  descendre([liste], ({ noeud, def }) => {
-    regimes = regimesDuNoeud(noeud);
-    if (regimes) return 'arreter';
-    if (def.type === 'object') return 'elaguer';
-  });
-  if (!regimes) return undefined;
-  const payloads = mecaniqueDe(regimes).opDefs;
-  return Object.prototype.hasOwnProperty.call(payloads, op) ? payloads[op] : undefined;
-}
-
 /** Les nœuds des entrées du dataset `dataset`, lus sur sa route DÉCLARÉE (`exposition.edit`, `exposition-derivee.ts`) :
  *  ceux de l'élément de la collection au bout de sa suite (`DATASET_SUITE_DERIVE`, `''` : la collection de racine), la
  *  racine elle-même d'un dataset-OBJET ; et le lieu qui les nomme. LÈVE sur un dataset sans route, ou une suite qui ne
@@ -363,33 +338,6 @@ export function chargeDiscriminee(file: string, entree: Record<string, unknown>)
   return { champ, duCas, toutes: [...new Set(Object.values(table).flat())] };
 }
 
-/**
- * BROUILLON d'une entrée NEUVE d'un document — ce que le DEF DÉTERMINE déjà, posé avant la première
- * frappe. Deux canaux, tous deux portés par le def, aucun nommant un dataset :
- *  - le `type` d'ENVELOPPE : la fabrique le pose en `z.literal` (`grammaire/document.ts`, `enveloppe()`),
- *    il ne se SAISIT pas. Il se lit sur les entrées du document, qui l'ont toutes parsé contre ce
- *    littéral, et SEULEMENT pour un document à méta (donc bâti par `document()`) — sur un document
- *    sans handle, `type` est un discriminant de CHARGE utile, pas le type du document (même frontière
- *    que `libelleDuChamp`, `src/noyau/codex/editFields.ts`).
- *  - la PREMIÈRE valeur du champ DISCRIMINANT, celle que le `select` de l'atelier affiche en tête
- *    (ordre de l'enum NOMMÉ du nœud, dont les options SONT les clés de ses libellés) : un `select` qui
- *    affiche « Décor » sur un brouillon sans domaine ment à l'écran, refuse au save, et fait présenter
- *    l'UNION des cas (`chargeDiscriminee` ne reconnaît aucune valeur).
- */
-export function brouillonNeuf(file: string, entrees: readonly Record<string, unknown>[] = []): Record<string, unknown> {
-  const def = DEFS_DE_DOCUMENT.find((d) => d.file === file);
-  if (!def) return {};
-  const brouillon: Record<string, unknown> = {};
-  const type = def.meta && entrees.find((e) => typeof e?.type === 'string')?.type;
-  if (typeof type === 'string') brouillon.type = type;
-  const partition = partitionDeCharge(def);
-  if (partition) {
-    const premiere = Object.keys(valeursDe(noeudDuChamp(file, partition.champ)) ?? partition.table)[0];
-    if (premiere !== undefined) brouillon[partition.champ] = premiere;
-  }
-  return brouillon;
-}
-
 /** Valide `value` contre le schéma du fichier `file`, chaque id jugé sous `cat` : `null` si valide, message actionnable
  *  (champ-par-champ) si invalide. Un fichier NON REGISTRÉ est une ERREUR NOMMÉE, jamais un
  *  laissez-passer : tout document des deux racines a son def (`defs/`, `defs-scenes/`). */
@@ -416,7 +364,7 @@ export type RefusDeFormeVivante = { readonly cause: 'schema' | 'prose-non-materi
 /**
  * Porte d'une forme VIVANTE (prose adressée matérialisée) : le schéma sur `versDisque(value)`, puis
  * la complétude (`proseNonMaterialisee`) sur `value` reçue. Sites : `parseProject` et
- * `parseSceneDeProjet` (`noyau/worldMap.ts`), `validateScene` (`noyau/validateScene.ts`).
+ * `parseSceneDeProjet` (`noyau/documentDeProjet.ts`), `validateScene` (`noyau/validateScene.ts`).
  */
 export function validerFormeVivante(schema: z.ZodType, value: unknown, cat: Catalogue): RefusDeFormeVivante | null {
   const fautes = validateDocument(schema, versDisque(value), cat);

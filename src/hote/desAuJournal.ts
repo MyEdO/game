@@ -3,6 +3,7 @@ import { deElide, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { avecSigne } from '../lib/avecSigne';
 import {
+  ACTIONS,
   libelleDeDifficulte,
   stepDetail,
   stepPrecision,
@@ -14,6 +15,7 @@ import {
   type CampDuJet,
   type SujetDuCamp,
   type VerdictDuJet,
+  type EffectSource,
   type SourceDuFait,
   catalogueDu,
   coeurDeLaPartie,
@@ -21,6 +23,9 @@ import {
 
 /** Le nom de ce qui applique un lot (`SourceDuFait`) : son libellé quand la donnée en porte un, à défaut celui de son entité. */
 export const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle ?? libelleDeLEntite(s.entite) : s.libelle);
+
+/** L'action du registre que nomme l'entité d'un geste. */
+export const actionDeLEntite = ({ kind, id }: EffectSource): (typeof ACTIONS)[number] | undefined => (kind === 'action' ? ACTIONS.find((a) => a.id === id) : undefined);
 
 const STUPEFIANT = { reussite: 'jet.succesStupefiant', echec: 'jet.echecStupefiant' } as const satisfies Record<VerdictDuJet, MsgKey>;
 

@@ -3,9 +3,10 @@
  * bandes de la navigation et ses facteurs, la hâte, l'événement dû, l'eau, les vivres, la carte, les Activités de front et le camp du
  * soir. DSLF 108 l.5 ; DSLF 113 l.5 ; DSLF 116 l.5-13 ; DSLF 118 l.7-69 ; DSLF 119 l.29-55
  */
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { avanceEtapeCascade, poseSansEffet } from './cascade.testkit';
-import { poserLEtat, stacks } from '../engine/conditions';
 import { testDeRecuperation } from '../engine/rest';
 import { dayIndex } from '../engine/clock';
 import { expositionDeLaNuit } from './combat/meteo';

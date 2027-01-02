@@ -6,7 +6,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { constaterDeces } from '../engine/fortune';
 import { texteRedige } from '../hote/journal.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { garderLesFichesDesPnj } from './combatPlacement';

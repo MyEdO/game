@@ -1,10 +1,10 @@
-import * as declencheurs from './triggeredEffects';
+import * as declenchement from './declenchement';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 import { applyShipPostes } from './monde/shipPostes';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { resolveWeaponArea, areaTargets, type AreaHit } from './combatArea';
 import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -13,19 +13,21 @@ import { seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
 import type { Scene } from './monde/scene';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { nomDe } from '../engine/nom';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * PILONNAGE INDIRECT (« Viser une CASE ») — AA 78 l.35-37 / ADE II : une pièce à TIR INDIRECT (mortier,
+ * PILONNAGE INDIRECT (« Viser une CASE ») — AA 78 l.33-35 / ADE II : une pièce à TIR INDIRECT (mortier,
  * catapulte — « arc élevé », `desc` AA : « projeter des explosifs par-dessus les murs ») vise un POINT au
  * sol (pas forcément un combattant) ; son Atout Explosion/Tir de zone frappe alors qui se trouve dans le
  * rayon AUTOUR de cette case. RÉUTILISE le résolveur d'aire UNIQUE `resolveWeaponArea` (partagé avec le tir
@@ -191,7 +193,7 @@ describe('(e) Routage live — placeur de case + pilonnage via la modale de tir 
     const poste = mkPoste('mortier', ['gunner']);
     const gunner = mkGunner('gunner', { x: 0, y: 0 }, 90);
     gunner.skills = [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }] as never;
-    gunner.items = [itemFromTrappingById('bombe-de-mortier', idsDeTest)!]; // munition Explosion 5 en inventaire (selectedAmmo)
+    poserLInventaire(gunner, [itemFromTrappingById('bombe-de-mortier', idsDeTest)!]); // munition Explosion 5 en inventaire (selectedAmmo)
     const e1 = mkEnemy('e1', 9, 0);
     const e2 = mkEnemy('e2', 11, 0);
     const far = mkEnemy('far', 20, 0); // hors rayon (10 cases du point d'impact)
@@ -221,7 +223,7 @@ describe('(e) Routage live — placeur de case + pilonnage via la modale de tir 
     lancerLAttaque(banc.getState());
     const { netSL } = attaqueEnCours(banc.getState())!.result!;
     expect(netSL, 'prémisse : un DR à transmettre').toBeGreaterThan(0);
-    const espion = vi.spyOn(declencheurs, 'fireTriggers');
+    const espion = vi.spyOn(declenchement, 'fireTriggers');
     banc.getState().jetValider('cascade');
     expect(new Set(espion.mock.calls.filter(([, , trigger]) => trigger === 'onHit').map(([, , , ctx]) => ctx.issue?.sl)), 'les effets de l’arme lisent le DR du tir').toEqual(new Set([netSL]));
     espion.mockRestore();
@@ -235,7 +237,7 @@ describe('(e) Routage live — placeur de case + pilonnage via la modale de tir 
     seedBattleRng(7);
     const poste = mkPoste('mortier', ['gunner']);
     const gunner = mkGunner('gunner', { x: 0, y: 0 }, 90);
-    gunner.items = [itemFromTrappingById('bombe-de-mortier', idsDeTest)!];
+    poserLInventaire(gunner, [itemFromTrappingById('bombe-de-mortier', idsDeTest)!]);
     const far = mkEnemy('far', 30, 30);
     const all = [mkEmplacement(poste, { x: 0, y: 1 }), gunner, far];
     applyShipPostes(all);

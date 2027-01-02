@@ -2,10 +2,29 @@ import { describe, expect, it } from 'vitest';
 import { scenario as rueDu48 } from '../../scenes/test-scenarios/rue-du-48';
 import batimentsDuReikland from '../../scenes/villes/batiments-du-reikland.json';
 import { lireVille, scenarioDeVille } from '../../scenes/villes/ville';
-import { batiDeLaScene, deposerLeBati, espaceDeLaScene } from './espaceDeLaScene';
+import { batiDeLaScene, deposerLeBati, espaceDeLaScene, preparerLeSocle } from './espaceDeLaScene';
 import type { Emprise, Scene } from './scene';
 import { RAYON_DE_L_OEIL_M as HOMME_M } from './relief';
 import { cat, en, espace, M, maison, monter, villeDe } from '../../scenes/fixtures/villeDEssai.testkit';
+
+it('termine le socle interrompu avant le premier pas, quel que soit l’état des portes', () => {
+  const rue = villeDe([maison('m', [10, 10, 26, 20], [0])]);
+  const tables = [14, 17, 20].map((x) => ({ id: String(x), kind: 'prop' as const, pos: { x: x / M, y: 15 / M }, z: 1, decor: { id: 'table' } }));
+  const scene = { ...rue, entities: [...rue.entities, ...tables] };
+  const debut = preparerLeSocle(scene, cat);
+  expect(debut.next().done).toBe(false);
+  debut.return(undefined);
+  const suite = preparerLeSocle(scene, cat);
+  expect(suite.next().done).toBe(false);
+  const clos = espace(scene, () => false).pour(HOMME_M);
+  expect(suite.next().done).toBe(true);
+  const ouvert = espace(scene).pour(HOMME_M);
+  for (const marche of [clos, ouvert]) {
+    expect(tables.map(({ pos }) => marche.tient({ ...pos, z: 1 }))).toEqual([false, false, false]);
+    expect(marche.tient(en(16, 15))).toBe(true);
+  }
+  expect([...preparerLeSocle(scene, cat)]).toEqual([]);
+});
 
 describe('la préparation du regard', () => {
   const rue = () => villeDe([maison('m', [10, 10, 22, 20], [0])]);

@@ -7,7 +7,9 @@ import type { Applique } from '../../engine/faits';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { TestDe } from '../../engine/ruleRefs';
 import { hauteurDeSelle, SOURCE_DE_CHUTE } from '../../engine/movement';
-import { COND, hasCondition, isOutOfAction, sortirDeLaRencontre, tenirEnSelle } from '../../engine/conditions';
+import { tenirEnSelle } from '../../engine/pionsDEtat';
+import { hasCondition, sortirDeLaRencontre } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { EMPTY_FLOW, flowFromEffects, testFlow } from '../../engine/flowCore';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { issueAgregee } from '../../engine/tests';
@@ -20,11 +22,14 @@ import type { Get, Set } from '../flowTypes';
 import { libelleDeLEntite } from '../codex/mots/noms';
 import { inBattleId } from '../monde/combatants';
 import { chevaucher, dismount, enLAir, mountOf, mountUp, riderOf, sansTourPropre } from '../mount';
-import { isSkittishMount } from '../../engine/traits/dispatch';
+import { isSkittishMount, hasTraitKey } from '../../engine/traits/dispatch';
 import { garanti } from '../../lib/garanti';
 import { risquerLEtrier, trainesPar } from './etrier';
 import { resolveRecoverTest } from './recover';
-import { routeTriggeredTest, runCombatFlow } from './triggeredTest';
+import { routeTriggeredTest } from './testsSubis';
+import { runCombatFlow } from './triggeredTest';
+import { COND } from '../../engine/etatsNommes';
+import { tailleCourante } from '../../engine/size';
 
 const FICHE = 'tomber-d-une-monture';
 const SOURCE: EffectSource = { kind: 'regle', id: FICHE };
@@ -47,7 +52,7 @@ export function subirEnSelle(get: Get, set: Set, c: Combatant, etat: string, sou
     const [cavalier, monture] = subiPar === 'cavalier' ? [c, autre] : [autre, c];
     for (const cause of chute?.causes ?? []) {
       if (cause.subiPar !== subiPar || cause.etat.id !== etat) continue;
-      if (cause.montureAuTrait && !monture.traits?.some((t) => t.id === cause.montureAuTrait!.id)) continue;
+      if (cause.montureAuTrait && !hasTraitKey(monture, cause.montureAuTrait.id)) continue;
       if (cause.saufPartage && hasCondition(autre, etat)) continue;
       if (!cause.test) return desarconner(get, set, cavalier, subiPar, enChutant);
       const test = { ...testDeRegle(FICHE, cause.test, cat), skill: chevaucher(monture, cat) };
@@ -73,7 +78,7 @@ export function desarconner(get: Get, set: Set, cavalier: Combatant, origine: Co
   const { battle, catalogue: cat } = get();
   const monture = battle && mountOf(battle, cavalier);
   if (!monture) return;
-  viderLaSelle(get, set, cavalier, monture, dejaTombe ? null : enLAir(battle, monture) ? regle('hauteur-de-vol', cat) : hauteurDeSelle(monture.size, cat), SOURCE, issue);
+  viderLaSelle(get, set, cavalier, monture, dejaTombe ? null : enLAir(battle, monture) ? regle('hauteur-de-vol', cat) : hauteurDeSelle(tailleCourante(monture), cat), SOURCE, issue);
   if (origine === 'cavalier') laisserLaMonture(get, set, monture);
 }
 
@@ -104,7 +109,7 @@ export function sauterEnSelle(get: Get, set: Set, sauteur: Combatant, monture: C
     ...enSelle('monture-montee'),
     opposed: { attacker: garanti(entreeDe('skills', 'chevaucher', cat)?.characteristic, 'chevaucher', 'Caractéristique de la Compétence'), attackerSkill: { id: 'chevaucher' }, defenderMustWin: true },
   }, assis, chute)
-    : isSkittishMount(monture.traits, cat) ? testFlow<Effect>(enSelle('monture-nerveuse'), assis, chute) : assis;
+    : isSkittishMount(monture, cat) ? testFlow<Effect>(enSelle('monture-nerveuse'), assis, chute) : assis;
   routeTriggeredTest(get, set, sauteur, enPlace ?? monture, testFlow<Effect>(testDeRegle(SAUT, cle, cat), suite, chute), { idNeuf: get().forgerUnId, auteurId: null, source: { kind: 'regle', id: SAUT } });
 }
 

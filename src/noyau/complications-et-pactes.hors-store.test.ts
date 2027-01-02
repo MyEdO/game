@@ -16,11 +16,11 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
 import { applyCounterspellOutcome } from './combat/contreSort';
 import { refusDuLancer } from './combat/incantation';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { refusDesOptionsDeSurincantation } from './fenetreDIncantation';
-import { emptyScene } from './monde/scene';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const COMPLICATION = { op: 'incantationImparfaite', gravite: 'complication' };

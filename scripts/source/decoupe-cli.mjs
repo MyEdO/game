@@ -2,15 +2,15 @@
 // texte VERBATIM d'un fragment (blocs ou cellule) avec ses folios et son empreinte. `--fin` pose la
 // section de fin d'un intervalle : `b` de `--blocks a-b` est alors un bloc de cette section.
 // usage: node scripts/source/decoupe-cli.mjs <book> <ch> [--sec <slug> [--occ N]
-//        [--blocks a-b [--fin <slug> [--fin-occ N]] | --row <clé> --col <en-tête>]]
-import { estErreur, fragmentBlocs, fragmentCellule, resoudreFragment } from '../../src/data/schemas/source/decoupe.ts'
+//        [--blocks a-b [--fin <slug> [--fin-occ N]] | --row <clé> --col <en-tête, ou #rang>]]
+import { estErreur, fragmentBlocs, fragmentCellule, resoudreFragment } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 import { fichierChapitre, lireChapitre } from './lecteur-fs.mjs'
 
 const [book, ch, ...rest] = process.argv.slice(2)
 if (!book || !ch) {
   console.error(
     'usage: node scripts/source/decoupe-cli.mjs <book> <ch> [--sec <slug> [--occ N]' +
-    ' [--blocks a-b [--fin <slug> [--fin-occ N]] | --row <clé> --col <en-tête>]]',
+    ' [--blocks a-b [--fin <slug> [--fin-occ N]] | --row <clé> --col <en-tête, ou #rang>]]',
   )
   process.exit(2)
 }

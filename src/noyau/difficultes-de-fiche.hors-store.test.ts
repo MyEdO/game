@@ -3,8 +3,8 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { emptyScene, type Scene } from './monde/scene';
+import { testScene } from '../scenes/scene.testkit';
+import { type Scene } from './monde/scene';
 import { approachFearTrigger } from './combat/tourPilote';
 import { checkFocusInterruption } from './combat/focalisation';
 import { computeRunReach, displayedReach } from './combat/deplacement';
@@ -16,7 +16,7 @@ import { testScenarios } from '../scenes/test-scenarios';
 import { mountUp } from './mount';
 import type { Pt } from './monde/path';
 import { gainCorruption } from './corruptionFlow';
-import { etapeDeMarcheForcee } from './restFlow';
+import { etapeDeMarcheForcee } from './camp';
 import { planJump } from './monde/jumpMove';
 import { testValue } from '../engine/skills';
 import { clampTarget, rollTest, cibleDuTest } from '../engine/tests';
@@ -29,15 +29,25 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { FICHE_DE_TEST, poserFicheDeTest, restaurerFiche, testDeFiche, testDuJeu } from '../engine/ficheDeTest.testkit';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { draineCascade, draineEtapes } from './cascade.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { pratiquer, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { difficulteDuSoin } from '../engine/healing';
+import { psychTest } from '../engine/psychology';
+import { nuitDuDormeur, testDeRecuperation } from '../engine/rest';
+import { tirerLesVents } from './combat/roundHooks';
+import { buildScurvySteps } from './voyageEnMer/vivres';
+import { testerLeTrauma } from './cibleAcquise';
+import { cloreLesPlaiesDuJour, testDeLInfection } from './entretien/tests';
 import { startDisengage } from './rompreLeContact';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * CÂBLAGE des Tests nommés (#2779, #1173) : la compétence et la Difficulté d'un Test que nomme une règle
@@ -180,7 +190,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     E.characteristics['capacite-de-combat'] = 90;
     H.engagedWith = [E.id];
     E.engagedWith = [H.id];
-    H.wounds = blessuresDeBase(40, 40, H);
+    poserLesBlessures(H, blessuresDeBase(40, 40, H));
     startDisengage(g, banc.setState, H);
     prendreLaVoie(g, 'fuir');
     const { skill, difficulty } = testDeFiche('fuite', 'touche-en-fuyant');
@@ -243,7 +253,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
 
   it('Exposition d’une Activité d’interlude : le même Test de `influences-corruptrices`', () => {
     const hero = heros();
-    hero.items = [...(hero.items ?? []), { uid: 'art1', name: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as never];
+    poserLInventaire(hero, [...(hero.items ?? []), { uid: 'art1', name: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as never]);
     hero.skills.push({ id: 'recherche', characteristic: 'intelligence', advances: 5 }); // le Test de Recherche se tente (LDB 09 l.30)
     banc.setState({ party: [hero], interlude: null, bank: [], pendingOrders: [], pendingCascade: null });
     g().lancerLaScene(testScene());
@@ -304,6 +314,95 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     expect(corruptionDue(g())).toMatchObject({ kind: 'seuil', test: testDeFiche('corrompu', 'contenir') });
     g().jetLancer('cascadeEnBande', corruptionDue(g())!.heroId);
     expect(corruptionDue(g())!.target).toBe(cible(hero, 'corrompu', 'contenir'));
+  });
+});
+
+/** Un Test nommé tel que ses ouvreurs l'exposent. */
+const ouvert = (x: { test: unknown; difficulty: Difficulty }) => ({ ...(x.test as { skill: { id: string } }), difficulty: x.difficulty });
+
+describe('Tests nommés du repos, du soin, de la peur et du voyage — la fiche posée décide', () => {
+  beforeEach(() => {
+    banc = ouvrirLeBanc();
+    poserFicheDeTest();
+    banc.recomposer(catalogueDeTest({ ...livreDe(g().catalogue), 'regles.json': [...regles] }));
+    banc.setState({ battle: null, journal: [], pendingCascade: null, suspendedCascades: [] });
+    g().ensemencerLeTirage(4);
+  });
+  afterEach(() => {
+    banc.abandonner();
+    restaurerFiche();
+  });
+  const cat5e = () => catalogueDeTest({ ...livreDe(g().catalogue), coeur: '5e' });
+
+  it('Récupération et cauchemars de la nuit (LDB 18 l.294 ; LDB 21 l.95 ; CRB 038 l.13)', () => {
+    const c = heros();
+    for (const cat of [g().catalogue, cat5e()]) {
+      expect(ouvert(testDeRecuperation(c, 0, undefined, cat))).toEqual(testDeFiche('guerison-des-blessures', 'recuperer'));
+    }
+    expect(testDeRecuperation(c, 0, 'tresFacile', g().catalogue).difficulty, 'le couchage prime').toBe('tresFacile');
+    c.nightmares = true;
+    const dus: Parameters<Parameters<typeof nuitDuDormeur>[1]>[0][] = [];
+    nuitDuDormeur(c, (x) => dus.push(x), { jour: 0 }, g().catalogue);
+    expect(dus.find((x) => x.kind === 'cauchemar')).toMatchObject({ test: { skill: testDeFiche('trauma', 'cauchemars').skill }, difficulty: testDeFiche('trauma', 'cauchemars').difficulty });
+  });
+
+  it('Chirurgie, rééducation et infection traitée (LDB 10 l.182 ; LDB 18 l.120 ; CRB 038 l.31, l.88, l.142)', () => {
+    for (const cat of [g().catalogue, cat5e()]) {
+      expect(difficulteDuSoin('guerison', 'chirurgie', cat)).toBe(testDeFiche('blessures-critiques', 'chirurgie').difficulty);
+      expect(difficulteDuSoin('guerison', 'reeducation', cat)).toBe(testDeFiche('blessures-critiques', 'reeducation').difficulty);
+    }
+    expect(difficulteDuSoin('guerison', 'infection', cat5e())).toBe(testDeFiche('guerison-des-blessures', 'traiter-l-infection').difficulty);
+  });
+
+  it('Plaie ouverte et infection du jour, au cœur 5e (CRB 038 l.31 ; CRB 039 l.173)', () => {
+    const c = heros();
+    expect(testDeLInfection(c, 0, cat5e()).difficulty).toBe(testDeFiche('guerison-des-blessures', 'infection').difficulty);
+    c.plaieOuverte = true;
+    const dus: Parameters<Parameters<typeof cloreLesPlaiesDuJour>[3]>[0][] = [];
+    cloreLesPlaiesDuJour(c, 0, 0, (x) => dus.push(x), cat5e());
+    expect(dus.find((x) => x.kind === 'plaie-ouverte')?.difficulty).toBe(testDeFiche('guerison-des-blessures', 'plaie-ouverte').difficulty);
+  });
+
+  it('Scorbut : la soupe donne la Difficulté de `prevenir-le-scorbut`, sans elle celle de la maladie (MDG 75 l.29)', () => {
+    const [nourri, prive] = [heros(), heros()];
+    nourri.regimeDeBord = { joursSansVivreFrais: 30, joursDeSoupe: 15 };
+    prive.regimeDeBord = { joursSansVivreFrais: 30, joursDeSoupe: 0 };
+    banc.setState({ party: [nourri, { ...prive, id: 'prive' }] });
+    const [bande] = buildScurvySteps(g, banc.setState);
+    const rangee = (id: string) => bande.participants!.find((r) => r.id === id)!.difficulty;
+    expect(rangee(nourri.id)).toBe(testDeFiche('prevenir-le-scorbut', 'a-la-soupe-de-chou').difficulty);
+    expect(rangee('prive')).toBe('intermediaire');
+  });
+
+  it('Vents Tourbillonnants : le Test de `reperer-les-vents` (LDB 46 l.184)', () => {
+    const { H } = auCombat();
+    H.talents = [...(H.talents ?? []), { talentId: 'seconde-vue', times: 1 }];
+    tirerLesVents(g, banc.setState);
+    const etape = g().pendingCascade!.participants.find((e) => e.kind === 'ventsReperes')!;
+    expect(etape).toMatchObject({ actorId: H.id, teste: { skill: testDeFiche('reperer-les-vents', 'reperer').skill }, difficulty: testDeFiche('reperer-les-vents', 'reperer').difficulty });
+  });
+
+  it('Intimider un groupe, au cœur 5e : le Test `un-groupe` (CRB 037 l.35)', () => {
+    banc.recomposer(cat5e());
+    auCombat();
+    g().tenterDIntimider('intimider');
+    const choix = g().pendingCascade!.participants.find((e) => e.kind === 'cibleDIntimidation')!;
+    g().jetRegler('cascade', 'choix', 'bande:ennemis', choix.id);
+    g().jetValider('cascade');
+    expect(g().pendingCascade!.participants.find((e) => e.kind === 'intimider')!.difficulty).toBe(testDeFiche('intimider-en-combat', 'un-groupe').difficulty);
+  });
+
+  it('Sans peur : le Test de `ignorer-la-peur` (LDB 10 l.1047)', () => {
+    expect(psychTest('peur', true, g().catalogue).difficulty).toBe(testDeFiche('ignorer-la-peur', 'ignorer').difficulty);
+  });
+
+  it('Ambition anéantie : le Calme de `trauma` (ADE II 33 l.7)', () => {
+    const c = heros();
+    banc.recomposer(catalogueDeTest({ ...livreDe(g().catalogue), regles: { ...g().catalogue.composition.regles, 'psycho-acquisition-optionnelle': true } }));
+    banc.setState({ party: [c] });
+    testerLeTrauma(g, banc.setState, c);
+    const etape = g().pendingCascade!.participants[0];
+    expect(etape.difficulty ?? etape.participants?.[0].difficulty).toBe(testDeFiche('trauma', 'ambition-aneantie').difficulty);
   });
 });
 

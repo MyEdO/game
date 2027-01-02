@@ -1,5 +1,5 @@
+import type { CaseEnVue, TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { describe, expect, it } from 'vitest';
-import type { CaseEnVue, TerrainEnVue } from '../../src/hote/projection';
 import { mursRompus } from './mursRompus';
 
 type Arete = TerrainEnVue['aretes'][number];

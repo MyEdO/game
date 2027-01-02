@@ -19,7 +19,6 @@ import type {
 import type { FacesDeNaissance } from './dice';
 import type { CargoLot } from './cargo';
 import { cargoTotalEnc } from './cargo';
-import { COND } from './conditions';
 import { nomDuCorps } from './nom';
 import { itemLabel } from './items/don';
 import { itemsEncumbrance } from './items/charge';
@@ -36,20 +35,22 @@ import type { TraitsDesignes } from './statEntry';
 import { traitCapability } from './traits/dispatch';
 import { contributionPsy, sansLeTraitPsy } from './grantedTraits';
 import type { PsychTrait } from './psychology';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { entreeDe, libelleDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { estDotationDObjet } from '../data/schemas/catalogue/objets';
 import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { COND } from './etatsNommes';
 
+/** Où se trouve une possession : avec son propriétaire, à un lieu, ou embarquée. */
 export type PossessionLocation =
   | { kind: 'avec-son-proprietaire' }
   | { kind: 'au-lieu'; ref: RefDeLieu }
   | { kind: 'embarquee'; hostUid: string };
 
 /** Réf du VIVANT — la même dualité que le spawn (`spawnEnemy` ref|statblock, `noyau/monde/spawn.ts`). */
-export type LivingRef = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/effets').livingRefSchema>;
+export type LivingRef = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/variantesDEffet').livingRefSchema>;
 
 /** L'Entreprise dont une possession ou un objet est le bien : la clé de nœud de son établissement (`cleDuNoeud`), et le
  *  niveau dont un aménagement l'a livré, qui l'emporte avec lui (sans lui, l'Entreprise seule). ADE3 06 l.42 ; ADE3 09 l.11, l.131 */
@@ -61,7 +62,7 @@ interface PossessionCommon {
   ownerId: string; // héros propriétaire — OBLIGATOIRE à l'acquisition ; succession si mort/retiré
   label?: string; // nom d'instance (« Marguerite »), affichage pur
   location: PossessionLocation;
-  items: ItemInstance[]; // LE système de sac unique — equipped/inside/contenants, primitives du héros
+  items: readonly ItemInstance[]; // LE système de sac unique — equipped/inside/contenants, primitives du héros
   cargo?: CargoLot[]; // vrac (tronc CargoCarrier)
   bien?: BienDEntreprise; // ADE3 06 l.42
   destroyed?: boolean; // perdue/morte — journal, filtrée partout
@@ -210,23 +211,23 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
 }
 
 /** La bête `p` partage-t-elle avec son propriétaire toute Exposition à la Corruption (Trait `corruptionPartagee`) ?
- *  ADE3 70 l.47 */
+ *  ADE3 70 l.45 */
 export const partageLaCorruption = (p: Possession & { nature: 'bete' }, cat: Catalogue): boolean =>
-  !p.destroyed && traitCapability(profilDeLaBete(p, cat).traits, 'corruptionPartagee', cat);
+  !p.destroyed && traitCapability(profilDeLaBete(p, cat), 'corruptionPartagee', cat);
 
 /** La possession `p` n'est-elle que de son propriétaire (Trait `lienAuMaitre`) : elle ne se cède pas, part avec lui et reçoit
- *  comme elle sert les auras au `maitre` ? ADE3 70 l.27, l.49 ; VDM 83 l.15 */
+ *  comme elle sert les auras au `maitre` ? ADE3 70 l.25, l.47 ; VDM 83 l.15 */
 export const estLieeAuMaitre = (p: Possession, cat: Catalogue): p is Possession & { nature: 'bete' } =>
-  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat).traits, 'lienAuMaitre', cat);
+  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat), 'lienAuMaitre', cat);
 
 /** La vie de la possession `p` est-elle liée à celle de son propriétaire (Trait `lienDeVie`) : la mort de l'un éprouve l'autre,
- *  et la bête survit à son maître ? ADE3 70 l.49 */
+ *  et la bête survit à son maître ? ADE3 70 l.47 */
 export const partageLaVie = (p: Possession, cat: Catalogue): p is Possession & { nature: 'bete' } =>
-  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat).traits, 'lienDeVie', cat);
+  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat), 'lienDeVie', cat);
 
-/** La bête `p` sans les Traits appris qui la lient à la vie de son propriétaire (`lienDeVie`). ADE3 70 l.49 */
+/** La bête `p` sans les Traits appris qui la lient à la vie de son propriétaire (`lienDeVie`). ADE3 70 l.47 */
 export const sansLeLienDeVie = (p: Possession & { nature: 'bete' }, cat: Catalogue): Possession =>
-  ({ ...p, learnedTraits: p.learnedTraits?.filter((id) => !traitCapability([{ id }], 'lienDeVie', cat)) });
+  ({ ...p, learnedTraits: p.learnedTraits?.filter((id) => !traitCapability({ traits: [{ id }] }, 'lienDeVie', cat)) });
 
 /** Les champs de l'état de corps que garde une bête ou un serviteur possédé d'une rencontre à l'autre, comme le héros du groupe
  *  (`REPORT_DE_COMBATTANT`) : ses États, ses Blessures critiques et ce qu'elles posent, ses maladies et ses immunités,
@@ -261,7 +262,7 @@ export const tientSonSac = (p: Possession, cat: Catalogue): boolean =>
 /** Les objets que la bête ou le serviteur `p` a sur lui, et qu'il prend en rencontre : tout le sac d'un serviteur, et d'une
  *  bête qui le tient (`tientSonSac`) ; sinon ceux qu'elle porte (`equipped`), que tient l'un de ses sets d'armes ou qui sont nés avec elle
  *  (`possessionDeDepart`), et le contenu de leurs contenants. Le reste de ses `items` est son chargement. #6267 ; #6536 */
-export function objetsSurElle(p: PossessionVivante, cat: Catalogue): ItemInstance[] {
+export function objetsSurElle(p: PossessionVivante, cat: Catalogue): readonly ItemInstance[] {
   if (p.nature === 'serviteur' || tientSonSac(p, cat)) return p.items;
   const enSet = new Set(p.corps?.loadouts?.flatMap((lo) => [lo.main, lo.secondaire]));
   const siens = new Set(p.items.filter((i) => i.equipped || enSet.has(i.uid) || i.possessionDeDepart === p.uid).map((i) => i.uid));
@@ -271,7 +272,7 @@ export function objetsSurElle(p: PossessionVivante, cat: Catalogue): ItemInstanc
 const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);
 
 /** Les Traits psychologiques que `c` a acquis (Phobie, Trauma) : ceux de sa fiche hors de ce que sa projection repose, ses
- *  mutations, ses Traits (`contributionPsy`) et ses effets actifs. ADE II 31 l.5-7, ADE II 32 l.3-5, ADE II 33 l.3-7 ; LDB 21 l.93 ; ADE3 70 l.49 ; #7465 */
+ *  mutations, ses Traits (`contributionPsy`) et ses effets actifs. ADE II 31 l.5-7, ADE II 32 l.3-5, ADE II 33 l.3-7 ; LDB 21 l.93 ; ADE3 70 l.47 ; #7465 */
 function traitsPsyAcquis(c: Pick<Combatant, 'traits' | 'psychTraits' | 'activeEffects'>, cat: Catalogue): PsychTrait[] {
   const reposes = [...(c.traits ?? []).flatMap((t) => contributionPsy(t, cat)), ...(c.activeEffects ?? []).flatMap((e) => e.grantedPsychTrait ?? [])];
   return reposes.reduce<PsychTrait[]>((reste, pt) => sansLeTraitPsy(reste, pt) ?? reste, (c.psychTraits ?? []).filter((x) => x.src?.kind !== 'mutation'));
@@ -327,7 +328,7 @@ export function possessionLabel(p: Possession | PossessionInput, cat: Catalogue 
 }
 
 /** Les exemplaires de la possession `p` : ce qu'elle porte, et la pièce qu'est un engin. PUR. MyEdO/game#7464 */
-export const exemplairesDeLaPossession = (p: Possession): ItemInstance[] => (p.nature === 'engin' ? [p.exemplaire, ...p.items] : p.nature === 'vehicule' && p.pieces ? [...p.pieces.map(({ item }) => item), ...p.items] : p.items);
+export const exemplairesDeLaPossession = (p: Possession): readonly ItemInstance[] => (p.nature === 'engin' ? [p.exemplaire, ...p.items] : p.nature === 'vehicule' && p.pieces ? [...p.pieces.map(({ item }) => item), ...p.items] : p.items);
 
 /** L'id de catalogue d'une possession (créature, véhicule, engin), `undefined` pour un statbloc custom. PUR. */
 export function idDuCatalogue(p: Possession | PossessionInput): string | undefined {
@@ -351,7 +352,7 @@ function livingSize(ref: LivingRef, cat: Catalogue): SizeCategory {
 
 /** Poids PROPRE d'une possession (hors items/cargo/embarquées) — véhicule/navire : `enc` du catalogue
  *  (`vehicles.json`, LDB 70/MDG 56) ; bête/serviteur : Enc qu'occupe un ÊTRE selon sa Taille à bord
- *  (`sizeShipboardEnc`, MDG 54 l.27-35) ; engin : celui de son exemplaire (AA 78 l.41-59). */
+ *  (`sizeShipboardEnc`, MDG 54 l.27-35) ; engin : celui de son exemplaire (AA 78 l.39-57). */
 export function ownEnc(p: Possession, cat: Catalogue): number {
   switch (p.nature) {
     case 'vehicule':

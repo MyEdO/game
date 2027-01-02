@@ -6,10 +6,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { COND, projeterLesEtats, stacks } from '../engine/conditions';
-import { dispellableSpellsOn, dissipateSpell } from '../engine/dispel';
+import { stacks } from '../engine/pionsDEtat';
+import { projeterLesEtats } from '../engine/conditions';
+import { dispellableSpellsOn, dissipateSpell, sortsActifs } from '../engine/dispel';
 import type { Flow } from '../engine/flowCore';
-import { castBlockedBy, type CastResult } from '../engine/magic';
+import { castBlockedBy } from '../engine/canauxDeMagie';
+import { type CastResult } from '../engine/magic';
 import { applyOps } from '../engine/ops';
 import { opSansObjet } from '../engine/ops/sansObjet';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -17,16 +19,19 @@ import type { OpsCtx } from '../engine/ops/contexte';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { jouerLesFinsDEffet, runCombatFlow } from './combat/triggeredTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
+import { runCombatFlow } from './combat/triggeredTest';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { franchirLeTour } from './combat/passageDuTour';
-import { fireTriggers, sourcesDEtats } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
+import { sourcesDEtats } from './triggeredEffects';
 import { PASSE } from './laissezPasser.testkit';
+import { COND } from '../engine/etatsNommes';
 
 const S = 'sort-de-la-levee';
 const effet = (on: 'target' | 'caster', ...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops } }) as Flow;
@@ -92,6 +97,25 @@ describe('un Sort finit tout entier, de quelque façon qu’il finisse (LDB 46 l
     poser(E, [{ op: 'atExpiry', flow: effet('target', EXTENUE), surDissipation: true }], rounds);
     finir();
     expect(stacks(E, COND.extenue)).toBe(joue);
+  });
+
+  it('À Terre est un fait accompli : ni la Dissipation ni la levée ne relève, et le Sort n’est pas actif pour autant (LDB 47 l.275)', () => {
+    poser(E, [{ op: 'condition', id: { id: COND.aTerre } }, { op: 'condition', id: { id: COND.aveugle } }]);
+    dissipateSpell([E], S, H.id, [], CAT);
+    expect([stacks(E, COND.aTerre), stacks(E, COND.aveugle)]).toEqual([1, 0]);
+    applyOps(E, [LEVER], { idNeuf: banc.getState().forgerUnId, auteurId: null, catalogue: CAT });
+    expect(stacks(E, COND.aTerre)).toBe(1);
+    const special = catalogueAvec({ 'spells.json': [{ ...SORT, duration: { kind: 'special', texte: 'Spéciale' } } as SpellData] }, CAT.composition);
+    expect(sortsActifs([E], [], special)).toEqual([]);
+  });
+
+  it('À Terre que son Sort borne ou porte finit avec lui (LDB 46 l.163)', () => {
+    for (const plus of [{ durationRounds: 3 }, { carried: true as const }]) {
+      poser(E, [{ op: 'condition', id: { id: COND.aTerre }, ...plus }]);
+      expect(stacks(E, COND.aTerre)).toBe(1);
+      dissipateSpell([E], S, H.id, [], CAT);
+      expect(stacks(E, COND.aTerre)).toBe(0);
+    }
   });
 
   it('le pion sans durée survit à l’échéance de l’effet, pas à la levée ; celui d’une autre cause survit à tout', () => {

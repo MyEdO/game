@@ -500,7 +500,7 @@ test('murs/interne : la pose brute du clavier ne s’importe que sous src/ui/cla
   }
 })
 
-test('murs/porte-du-groupe : `candidatsDuGroupe` ne s’importe que dans src/noyau/rollSeam.ts et les tests', () => {
+test('murs/porte-du-groupe : `candidatsDuGroupe` ne s’importe que dans src/noyau/jetDeGroupe.ts et les tests', () => {
   const REGLE='murs/porte-du-groupe'
   const cas = [
     ['src/noyau/parite-porte.ts',"import { candidatsDuGroupe } from '../engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",1],
@@ -509,7 +509,7 @@ test('murs/porte-du-groupe : `candidatsDuGroupe` ne s’importe que dans src/noy
     ['src/noyau/parite-porte-espace.ts',"import * as g from '../engine/testDeGroupe';\nexport const c=g.candidatsDuGroupe;",1],
     ['src/noyau/parite-porte-relai.ts',"export { candidatsDuGroupe } from '../engine/testDeGroupe';",1],
     ['hotes/texte/parite-porte.ts',"import { candidatsDuGroupe } from '../../src/engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",1],
-    ['src/noyau/rollSeam.ts',"import { candidatsDuGroupe } from '../engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",0],
+    ['src/noyau/jetDeGroupe.ts',"import { candidatsDuGroupe } from '../engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",0],
     ['src/engine/parite-porte.test.ts',"import { candidatsDuGroupe } from './testDeGroupe';\nexport const c=candidatsDuGroupe;",0],
     ['src/noyau/parite-porte-neutre.ts',"import { testValue } from '../engine/skills';\nexport const c=testValue;",0],
   ]
@@ -527,6 +527,8 @@ test('murs/porte-du-jet, issue-scellee et jet-declare : un flux ne tire, ne scel
     ['src/noyau/parite-de-alias.ts',"import { rollTest as jeter } from '../engine/tests';\nexport const c=jeter;",'murs/porte-du-jet'],
     ['src/noyau/parite-de-espace.ts',"import * as des from '../engine/dice';\nexport const c=des.d10;",'murs/porte-du-jet'],
     ['src/noyau/parite-de-relai.ts',"export { rollDice } from '../engine/dice';",'murs/porte-du-jet'],
+    ['projets/roguelite/src/jeu/parite-de.ts',"import { rollTest } from '../noyau';\nexport const c=rollTest;",'murs/porte-du-jet'],
+    ['hotes/pions/parite-de.ts',"import { makeRNG } from '../../src/noyau';\nexport const c=makeRNG;",'murs/porte-du-jet'],
     ['src/hote/parite-rng.ts',"import { battleRng } from '../noyau/battleRng';\nexport const c=battleRng;",'murs/porte-du-jet'],
     ['src/noyau/parite-cible.ts',"import { modificateurDeDifficulte } from '../engine/types';\nexport const c=modificateurDeDifficulte;",'murs/porte-du-jet'],
     ['src/hote/parite-type.ts',"import type * as Noyau from '../noyau/index';\nexport type C=typeof Noyau;",null],
@@ -581,7 +583,7 @@ test('murs/resolveur-par-libelle : un test ou un script ne nomme aucun résolveu
     ['src/state/parite-resolveur-alias.test.ts',"import { skillIdByLabel } from '@/data';\nexport const s=skillIdByLabel('x');",1],
     ['src/state/parite-resolveur-renomme.test.ts',"import { traitIdByLabel as t } from '../data';\nexport const s=t('x');",1],
     ['src/state/parite-resolveur-espace.test.ts',"import * as data from '../data'; export const s=data.traitIdByLabel('x');",1],
-    ['src/state/parite-resolveur-relai.testkit.ts',"export { qualityIdByLabel } from '../data';",1],
+    ['src/state/parite-resolveur-relai.testkit.ts',"export { talentIdByLabel } from '../data';",1],
     ['src/data/parite-resolveur.test.ts',"import { specIdByLabel } from './index';\nexport const s=specIdByLabel('x', 'y');",1],
     ['scripts/parite-resolveur.mjs',"import { talentIdByLabel } from '../src/data/index.ts';\nexport const s=talentIdByLabel('x');",1],
     ['scripts/parite-resolveur-espace.mjs',"import * as data from '../src/data/index.ts'; export const s=data.specDeRefByLabel('x');",1],
@@ -591,6 +593,25 @@ test('murs/resolveur-par-libelle : un test ou un script ne nomme aucun résolveu
     ['src/state/parite-resolveur-enumere.test.ts',"import * as data from '../data';\nexport const s=Object.values(data);",0],
     ['src/state/parite-resolveur-local.test.ts',"function skillIdByLabel(id) { return id; }\nexport const s=skillIdByLabel('x');",0],
     ['src/state/parite-resolveur-prod.ts',"import { skillIdByLabel } from '../data';\nexport const s=skillIdByLabel('x');",0],
+  ]
+  const resultats=lintFixtures(cas.map(([filePath,code])=>({filePath,code})))
+  for(let i=0;i<cas.length;i++) {
+    const vus=selectionnerMessages(resultats[i],m=>m.ruleId===REGLE)
+    assert.equal(vus.length,cas[i][2],`${cas[i][0]}: ${JSON.stringify(resultats[i].messages)}`)
+    for(const m of vus) {assert.equal(m.severity,2);assert.equal(m.line,1)}
+  }
+})
+
+test('murs/combattant-forge : un test ne fait pas un combattant par double transtypage', () => {
+  const REGLE='murs/combattant-forge'
+  const cas = [
+    ['src/noyau/parite-combattant-forge.test.ts',"export const c={id:'x',name:'x'} as unknown as Combatant;",1],
+    ['src/engine/parite-combattant-forge-never.test.ts',"export const c=f({id:'x'}) as never as Combatant;",1],
+    ['projets/chroniques/suites/parite-combattant-forge-liste.test.ts',"export const c=[{id:'x'}] as unknown as Combatant[];",1],
+    ['hotes/pions/parite-combattant-forge-variable.test.ts',"export const c=o as unknown as Combatant;",1],
+    ['src/noyau/parite-combattant-forge-champ.test.ts',"export const c=[{id:'x'}] as unknown as Combatant['traits'];",0],
+    ['src/noyau/parite-combattant-forge-simple.test.ts',"export const c={...h,fate:2} as Combatant;",0],
+    ['src/noyau/parite-combattant-forge-prod.ts',"export const c=o as unknown as Combatant;",0],
   ]
   const resultats=lintFixtures(cas.map(([filePath,code])=>({filePath,code})))
   for(let i=0;i<cas.length;i++) {

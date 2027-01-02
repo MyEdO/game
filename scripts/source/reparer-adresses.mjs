@@ -16,9 +16,12 @@
  *   de documents, relatif au dépôt, à la place des racines par défaut (`scripts/raw`) ; `--cle` = clé qui
  *   porte l'adresse, `descRef` par défaut (`adresse` du relevé `scripts/raw/releve-rappel.json`).
  *
- * Quatre verdicts, et quatre seulement :
+ * Cinq verdicts, et cinq seulement ; `--apply` n'écrit que les deux premiers :
  *   RECALÉE        un seul emplacement rend le texte d'origine, et l'adresse neuve le re-rend À
- *                  L'OCTET — la seule que `--apply` écrit ;
+ *                  L'OCTET ;
+ *   RETOUCHÉE      l'adresse, à sa place ou relocalisée, rend le texte d'origine aux seuls espaces, sauts de
+ *                  paragraphe et traits d'union près : une correction typographique du `Source/`, un
+ *                  paragraphe recollé. Son empreinte se pose sur le texte corrigé ;
  *   AMBIGUË        le texte d'origine apparaît à N ≥ 2 emplacements, listés : c'est à l'humain de
  *                  trancher (ou d'étendre les bornes du passage cité) ;
  *   PERDUE         le texte d'origine n'est plus nulle part : le passage a été supprimé ou réécrit,
@@ -28,18 +31,31 @@
  *
  * UNE définition par nature, rien n'est recopié ici : l'inventaire des adresses vient de
  * `adresses.mjs`, la résolution et le verdict de relocalisation du parseur PUR
- * `src/data/schemas/source/decoupe.ts`, la réécriture textuelle de `reecriture-ancree.mjs`.
+ * `src/data/schemas/source/decoupe/chapitre.ts`, la réécriture textuelle de `reecriture-ancree.mjs`.
  */
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  estErreur, findAllRuns, findCells, cellRefFor, normText, ouDe, ouDeLAdresse, parseChapitre,
-  resoudreAdresse, resoudreFragment,
-} from '../../src/data/schemas/source/decoupe.ts'
+  estErreur,
+  findAllRuns,
+  findCells,
+  cellRefFor,
+  ouDeLAdresse,
+  parseChapitre,
+  resoudreAdresse,
+  resoudreFragment,
+  scelle,
+} from '../../src/data/schemas/source/decoupe/chapitre.ts'
+import { normText } from '../../src/data/schemas/source/decoupe/unites.ts'
+import { ouDe } from '../../src/data/schemas/source/decoupe/tables-de-section.ts'
 import { CLE_PAR_DEFAUT, RACINES_PAR_DEFAUT, RACINE_DEPOT, adressesDuDepot } from './adresses.mjs'
+import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import { cheminChapitre, lireChapitre } from './lecteur-fs.mjs'
 import { ancresDObjet, jsonIndente, remplacerAncre } from './reecriture-ancree.mjs'
+
+/** Les verdicts que `--apply` écrit. */
+const ECRITS = new Set(['RECALÉE', 'RETOUCHÉE'])
 
 /** Chemin de chapitre en séparateurs POSIX : c'est la forme que `git show` attend. */
 const versPosix = (chemin) => String(chemin).split('\\').join('/')
@@ -83,6 +99,19 @@ function emplacementsDe(chapitre, frag, cible) {
   }
 }
 
+/** Un texte sans ses espaces, ses sauts ni ses traits d'union : ce qu'une correction typographique ne change pas. */
+const sansBlancs = (md) => md.replace(/[\s-]/g, '')
+/** `sansBlancs`, l'habillage Markdown ôté. */
+const sansTypographie = (md) => sansBlancs(normText(md))
+
+/** Le fragment scellé à SA place dans le chapitre courant si son texte n'y diffère de l'origine `md` que par la
+ *  typographie (`sansTypographie`), `null` sinon. */
+function retouche(courant, frag, md) {
+  const fragment = scelle(courant, frag)
+  const rendu = resoudreFragment(courant, fragment)
+  return !estErreur(rendu) && sansTypographie(rendu.md) === sansTypographie(md) ? fragment : null
+}
+
 /**
  * Relocalise UNE adresse dans son chapitre courant, fragment par fragment.
  * Un montage ne se recale JAMAIS à moitié : un seul fragment non unique et l'adresse entière est
@@ -102,6 +131,12 @@ function relocaliser(courant, origine, ref, depuis) {
     }
     const { emplacements, raisonVide } = emplacementsDe(courant, frag, normText(orig.md))
     if (emplacements.length === 0) {
+      const fragment = retouche(courant, frag, orig.md)
+      if (fragment) {
+        if (verdict === 'RECALÉE') verdict = 'RETOUCHÉE'
+        parts.push(fragment)
+        continue
+      }
       // PERDUE prime sur AMBIGUË : un fragment dont le texte a disparu ne se tranche pas à la main
       // entre deux candidats, il se relit au PDF — c'est le verdict le plus coûteux qui gouverne.
       verdict = 'PERDUE'
@@ -109,7 +144,7 @@ function relocaliser(courant, origine, ref, depuis) {
       continue
     }
     if (emplacements.length > 1) {
-      verdict = verdict === 'PERDUE' ? 'PERDUE' : 'AMBIGUË'
+      if (verdict !== 'PERDUE') verdict = 'AMBIGUË'
       raisons.push(
         `fragment ${i + 1} (${ouDe(frag)}) : ${emplacements.length} emplacements rendent ce texte — ` +
         emplacements.map((e) => e.ou).join(' | '),
@@ -118,10 +153,11 @@ function relocaliser(courant, origine, ref, depuis) {
     }
     parts.push(emplacements[0].fragment)
   }
-  if (verdict !== 'RECALÉE') return { verdict, raison: raisons.join(' ; ') }
+  if (!ECRITS.has(verdict)) return { verdict, raison: raisons.join(' ; ') }
 
   // PREUVE : l'adresse neuve doit re-rendre, dans le chapitre courant, le texte que l'ancienne
-  // rendait à `--depuis`, À L'OCTET. Sans elle, « relocalisé » ne voudrait dire que « trouvé ».
+  // rendait à `--depuis`, À L'OCTET (à la typographie près pour une RETOUCHÉE). Sans elle, « relocalisé »
+  // ne voudrait dire que « trouvé ».
   const nouvelle = { ...ref, parts }
   const attendu = resoudreAdresse(origine, ref)
   if (estErreur(attendu)) {
@@ -131,13 +167,15 @@ function relocaliser(courant, origine, ref, depuis) {
   if (estErreur(rendu)) {
     return { verdict: 'IRRÉCUPÉRABLE', raison: `l'adresse proposée (${ouDeLAdresse(nouvelle)}) ne résout pas : ${rendu.error} — ${rendu.detail}` }
   }
-  if (rendu.md !== attendu.md) {
+  if (rendu.md === attendu.md) return { verdict, nouvelle, proposition: ouDeLAdresse(nouvelle) }
+  const forme = verdict === 'RETOUCHÉE' ? sansTypographie : sansBlancs
+  if (forme(rendu.md) !== forme(attendu.md)) {
     return {
       verdict: 'IRRÉCUPÉRABLE',
       raison: `l'adresse proposée rend un AUTRE texte que l'original (${attendu.md.length} car. attendus, ${rendu.md.length} rendus)`,
     }
   }
-  return { verdict: 'RECALÉE', nouvelle, proposition: ouDeLAdresse(nouvelle) }
+  return { verdict: 'RETOUCHÉE', nouvelle, proposition: ouDeLAdresse(nouvelle) }
 }
 
 /**
@@ -158,7 +196,7 @@ export function reparerAdresses({
   chemin = cheminChapitre,
 } = {}) {
   const retenue = (a) => !dataset || a.fichier.endsWith(`/${dataset}.json`)
-  const inventaire = () => adressesDuDepot(racines, racine, cle).filter(retenue)
+  const inventaire = () => adressesDuDepot(racines, racine, cle, porteDeTousLesProjets).filter(retenue)
 
   /** @type {Map<string, { chapitre: object|null, raison: string|null }>} */
   const memoOrigine = new Map()
@@ -204,7 +242,7 @@ export function reparerAdresses({
 
   const adresses = inventaire()
   const cassees = juger(adresses)
-  const recalees = cassees.filter((c) => c.verdict === 'RECALÉE')
+  const recalees = cassees.filter((c) => ECRITS.has(c.verdict))
   const echecs = []
   let ecrits = 0
 
@@ -283,14 +321,14 @@ export function rapport(bilan) {
   for (const c of bilan.cassees) {
     lignes.push(
       `  ${c.fichier} ${c.id} — ${c.code} : ${c.detail}\n` +
-      `    ${c.verdict} : ${c.verdict === 'RECALÉE' ? c.proposition : c.raison}`,
+      `    ${c.verdict} : ${ECRITS.has(c.verdict) ? c.proposition : c.raison}`,
     )
   }
   if (bilan.apply) {
     lignes.push(`Écritures : ${bilan.ecrits} adresse(s) recalée(s) sur ${bilan.recalees} proposée(s) ; reste ${bilan.restantes.length} adresse(s) cassée(s).`)
     for (const e of bilan.echecs) lignes.push(`  ÉCHEC D'ÉCRITURE ${e}`)
   } else if (bilan.cassees.length > 0) {
-    lignes.push(`(--apply écrirait ${bilan.recalees} adresse(s) RECALÉE(s) ; les autres verdicts se règlent à la main, au PDF.)`)
+    lignes.push(`(--apply écrirait ${bilan.recalees} adresse(s) RECALÉE(s) ou RETOUCHÉE(s) ; les autres verdicts se règlent à la main, au PDF.)`)
   }
   return lignes.join('\n')
 }
@@ -307,7 +345,7 @@ export function optionsDe(argv) {
   return {
     dataset: valeur('--dataset') ?? null,
     depuis: valeur('--depuis') ?? 'HEAD',
-    racines: valeur('--racine') ? [valeur('--racine')] : RACINES_PAR_DEFAUT,
+    racines: valeur('--racine') ? [valeur('--racine')] : [...RACINES_PAR_DEFAUT, 'projets'],
     cle: valeur('--cle') ?? CLE_PAR_DEFAUT,
     apply: argv.includes('--apply'),
   }

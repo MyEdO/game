@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emblemeDuPorteur } from './index';
+import { emblemeDuPorteur } from './apparence/gardeRobe';
 import { emblemeDe } from './equipementDessine';
 import { ficheDEntite } from './monde/sceneNpc';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';

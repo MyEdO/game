@@ -1,14 +1,16 @@
 /** Les Talents du Guide du joueur nain, par la donnée du dépôt : ce que chacun change au jet, à la touche, aux États, au
  *  verre et au tour. DPG 21 l.47-205 */
+import { handleConditionGained } from './combat/etatGagne';
 import { afterEach, describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { couvertSelonLesCapacites, prixDuTourbillon, severiteEnPlus } from '../engine/combatFeatures/dispatch';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { hasCondition, projeterLesEtats, stacks } from '../engine/conditions';
-import { effectiveChar } from '../engine/characteristics';
+import { hasCondition, projeterLesEtats } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -20,17 +22,17 @@ import { qualityIndice } from '../engine/qualities/dispatch';
 import { testValue } from '../engine/skills';
 import type { Combatant, Weapon } from '../engine/types';
 import { effectiveWeapon } from '../engine/weaponDamage';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { previewAttack } from './combat/apercu';
-import { handleConditionGained } from './combat/etatGagne';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { aurasDuCombat } from './monde/auras';
-import { faitsDeLArmeAdverse, fireBoisson, applyTriggeredEffects } from './triggeredEffects';
+import { faitsDeLArmeAdverse } from './triggeredEffects';
+import { fireBoisson, applyTriggeredEffects } from './declenchement';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -201,7 +203,7 @@ describe('Tourbillon de mort (DPG 21 l.203-205)', () => {
     H.fortune = fortune;
     const second = autres[0];
     second.dead = undefined; projeterLesEtats(second, []); second.pos = { x: 10, y: 11 };
-    for (const f of [E, second]) { f.wounds = { ...f.wounds, current: f.wounds.max }; engage(H, f); }
+    for (const f of [E, second]) { poserLesBlessures(f, { ...f.wounds, current: f.wounds.max }); engage(H, f); }
     const avant = [E, second].map((c) => c.wounds.current);
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     const offert = !!fenetreDAttaque(banc.getState())?.tourbillon;

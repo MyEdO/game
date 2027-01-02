@@ -5,12 +5,8 @@
  * chacun peut fuir au prix d'un Point de Destin avant la chute, puis le Test commun de dégagement, dont l'échec étouffe
  * les ensevelis. LSS 38 l.80-118 ; LSS 35 l.65
  */
-import {
-  COND,
-  isOutOfAction,
-  regleDeLaPose,
-  sortirDeLaRencontre,
-} from '../engine/conditions';
+import { isOutOfAction, regleDeLaPose } from '../engine/poseDesEtats';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import { catalogueDu } from '../engine/catalogueDu';
 import { constaterDeces } from '../engine/fortune';
 import { entreeDeFait, type Applique } from '../engine/faits';
@@ -18,7 +14,7 @@ import { entreeDeDonnee } from '../engine/journal';
 import { degradation, palierDuLieu, plagesDuRisque, risqueDe, type GesteRisque } from '../engine/integrite';
 import { hasQuality } from '../engine/qualities/dispatch';
 import type { OpsCtx } from '../engine/ops/contexte';
-import { effectiveSize } from '../engine/size';
+import { tailleCourante } from '../engine/size';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { varierLIndice } from '../engine/talentEffects';
 import { porteeEnCases } from '../engine/grid';
@@ -39,12 +35,15 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
-import { pushStep, type TableStepDef } from './cascade';
+import { pushStep } from './cascade';
+import { type TableStepDef } from './tableDEtape';
 import { attackerFumbled } from './combat/focalisation';
 import { checkBattleOver } from './combat/finDeCombat';
 import type { CombatHook } from './combatHooks';
 import { drainPendingLog } from './effets/journal';
-import { ancreDuDeclencheur, bandeTriggeredTest, runCombatFlow } from './combat/triggeredTest';
+import { ancreDuDeclencheur } from './combat/jetDuTestDeclenche';
+import { bandeTriggeredTest } from './combat/testsSubis';
+import { runCombatFlow } from './combat/triggeredTest';
 import { ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import { journaliser } from './combatLog';
 import type { VoyageursDuTrajet } from './compagnies';
@@ -54,11 +53,16 @@ import type { CascadeStep } from './pendings/cascade';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { Get, Set } from './flowTypes';
 import { combatantsWithinRadius } from './monde/combatGeometry';
-import { buildBand, choiceStep, displayStep, idDansLaSequence, surfaceDuChoix, tableStep } from './rollSeam';
+import { buildBand } from './bandes';
+import { choiceStep, idDansLaSequence } from './rollSeam';
+import { displayStep } from './etapesSansTest';
+import { surfaceDuChoix } from './surfaceDesJets';
+import { tableStep } from './etapesATable';
 import { offreDesOptions, ouiOuNon } from './noeudDeChoix';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ecrireLEtatDEtape, trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
+import { COND } from '../engine/etatsNommes';
 import { entrepris } from './gardesDuTest';
 import { voiesDuTestAuChoix } from '../engine/voiesDuTest';
 import { actorIn, surLeTerrain } from './monde/combatants';
@@ -254,7 +258,7 @@ const attaqueRisquee: CombatHook = {
     if (!self || !res) return;
     const cat = get().catalogue;
     const actes = [...(weapon ? ['attaque' as const] : []), ...(attackerFumbled(res, weapon, self, cat) ? ['maladresse' as const] : [])];
-    risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes, porteLaQualite: (id) => hasQuality(weapon, id, cat) });
+    risquerLeLieu(get, set, self, { taille: tailleCourante(self), actes, porteLaQualite: (id) => hasQuality(weapon, id, cat) });
   },
 };
 
@@ -266,7 +270,7 @@ const sortRisque: CombatHook = {
   id: 'integrite-sort',
   phase: 'onCastResolved',
   run: ({ get, set, self, sort }) => {
-    if (self && sort && degatsDeZone(sort)) risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes: ['sortDeZone'] });
+    if (self && sort && degatsDeZone(sort)) risquerLeLieu(get, set, self, { taille: tailleCourante(self), actes: ['sortDeZone'] });
   },
 };
 
@@ -277,7 +281,7 @@ const renversementRisque: CombatHook = {
   run: ({ get, set, self, etat }) => {
     if (!self || etat !== COND.aTerre) return;
     if (regleDeLaPose(self.conditions.find((x) => x.id === etat), get().catalogue)?.passage) return;
-    risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes: ['renversement'] });
+    risquerLeLieu(get, set, self, { taille: tailleCourante(self), actes: ['renversement'] });
   },
 };
 

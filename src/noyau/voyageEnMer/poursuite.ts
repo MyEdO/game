@@ -1,22 +1,19 @@
-import { nomDuNavire } from '../carriers';
-import { ouvrirLeRepos } from '../restFlow';
-import type { TravelRecapDay } from '../travelFlow';
 import { shipboardSouls } from '../registresDuBord';
+import { nomDuNavire } from '../carriers';
+import { ouvrirLeRepos } from '../ouvertureDuRepos';
+import type { TravelRecapDay } from '../devisDeTrajet';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { metresParPoint, voieEnVigueur } from '../../engine/coque';
 import { propulsionsDuNavire } from '../../engine/shipBuild';
 import { isDoubleRoll, estJete } from '../../engine/tests';
-import { extendedTestStep } from '../../engine/testEtendu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { sectionDuVent, windAdjustedM } from '../../engine/navigationAuVent';
-import { vehicleCombatant } from '../../engine/vehicle';
-import { effetDuVentDuJour } from '../shipCrew';
-import { ecartDeLaManche, echappementAuLarge, voileSansProfil } from '../../engine/seaNavigation';
+import { ecartDeLaManche, voileSansProfil, echappementAuLarge } from '../../engine/seaNavigation';
 import { pursuitOutcome } from '../../engine/pursuit';
 import { findWhirlpool } from '../../engine/seaPerils';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -24,7 +21,9 @@ import { UNDERCREW_DR, capToSuccesMinime } from '../../engine/crewMorale';
 import type { Combatant } from '../../engine/types';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
-import { composeRollLabel, monoStep, choiceStep, openChoice, testeurPrevu, idDansLaSequence } from '../rollSeam';
+import { composeRollLabel } from '../libellesDeJet';
+import { monoStep, choiceStep, openChoice, idDansLaSequence } from '../rollSeam';
+import { testeurPrevu } from '../jetDeGroupe';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { ouvrirLesCritiques, rompreAuTestManque } from '../critiqueDeNavire';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -35,12 +34,17 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import type { Applique } from '../../engine/faits';
 import { buildVoyageCrewStep } from './equipage';
 import { helmSkill, buildNavProgressionStep } from './allure';
+import { deriveSousLeVent, porteUneAncre } from './detroit';
 import { noteSeaLine, patchSea, meteoDuJour, tell } from './journal';
 import { effectiveSeaM } from './perils';
 import { startChaseBoarding } from './abordage';
 import { damageVesselHull } from './coque';
 import type { SeaBoarding } from './etat';
 import { navireIntact } from '../../engine/seaVoyage';
+import { vehicleCombatant } from '../../engine/vehicle';
+import { effetDuVentDuJour } from '../shipCrew';
+import { extendedTestStep } from '../../engine/testEtendu';
+import { designeLeLieu } from '../worldMap';
 
 /** La Progression du jour laisse au joueur le choix ouvert par MDG 73 l.9 (« vous POUVEZ effectuer un
  *  Test d'équipage AU LIEU d'un Test de Navigation ») : aucune des deux voies ne se prend en silence.
@@ -65,8 +69,29 @@ export function buildProgressionChoiceStep(get: Get): BuiltCascadeStep | undefin
   });
 }
 
-/** Halte de nuit EN MER (machinerie de repos, patron travelFlow) : on dort À BORD (hamacs,
- *  MDG 15 l.9), couchage unique et abrité — pas de tente sur l'eau. `travelDay` = le jour qu'elle clôt. */
+/** Le genre de l'étape où le groupe jette l'Ancre ou dérive, voiles affalées. */
+export const ANCRE_OU_DERIVE = 'mer-ancre-ou-derive';
+
+/** Jeter l'Ancre ou dériver, voiles affalées ; `undefined` sans Ancre à bord, ou quand la dérive ne change pas les milles du trajet.
+ *  `defaultChoice` : l'Ancre, sauf si le vent pousse vers la destination. MDG 63 l.130 */
+export function buildAnchorChoiceStep(get: Get): BuiltCascadeStep | undefined {
+  const { milles } = deriveSousLeVent(get);
+  if (!milles || !porteUneAncre(get)) return undefined;
+  const lieu = designeLeLieu(get().worldMap, get().travelPlan!.toPlaceId).nom;
+  return choiceStep({
+    id: idDansLaSequence(get, ANCRE_OU_DERIVE, 'travelDay'), kind: ANCRE_OU_DERIVE, icon: 'voyage/ancre',
+    actorId: seaDecider(get),
+    label: t('step.seaAncre'),
+    options: [
+      { key: 'ancre', label: t('sv.jeterLAncre'), detail: t('sv.detailAncre') },
+      { key: 'derive', label: t('sv.deriver'), detail: t(milles > 0 ? 'sv.detailDeriveVers' : 'sv.detailDeriveLoin', { milles: Math.abs(milles), lieu }) },
+    ],
+    defaultChoice: milles > 0 ? 'derive' : 'ancre',
+  });
+}
+
+/** Halte de nuit EN MER (machinerie de repos, patron travelFlow) : on dort À BORD, couchage unique.
+ *  `travelDay` = le jour qu'elle clôt. MDG 15 l.9 ; MDG 40 l.33 */
 export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void {
   const vessel = garanti(get().vessel, get().travelPlan?.routeId, 'navire de campagne');
   ouvrirLeRepos(get, set, { places: { bord: true }, lieu: { nom: nomDuNavire(vessel, get().catalogue) }, travelHalt: true, travelDay });
@@ -84,7 +109,7 @@ export function affalerConsequence(get: Get, set: Set, step: CascadeStep): { app
 /** Ce que le Test d'équipage de l'étape `step`, manqué, brise à bord (`rompreAuTestManque`). MDG 70 l.74 */
 export function rompreEnMer(get: Get, set: Set, step: CascadeStep): Applique {
   const coque = get().travelPlan?.vehicle;
-  const applique = coque && step.result && !navireIntact(get().vessel?.modificateurs, get().gameTime) && typeof step.meta?.crewTestType === 'string' ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
+  const applique = coque && step.result && !navireIntact(get().vessel?.modificateurs, get().gameTime) && step.meta?.crewTestType !== undefined ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
   noteSeaLine(get, set, applique);
   return applique;
 }

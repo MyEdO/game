@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Scene } from './monde/scene';
 import {
@@ -21,9 +21,9 @@ import {
   type BattleZone,
 } from './monde/zones';
 import { occupied } from './monde/combatGeometry';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { deFixe } from '../engine/dice.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { spellEffectOps } from '../engine/flowCore';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import {
@@ -37,14 +37,14 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const rng: RNG = deFixe(5) as RNG;
 
 function mk(over: Partial<Combatant> = {}): Combatant {
-  return blessuresSurLeProfil({
-    id: 'c', name: 'Cobaye', camp: 'ennemis', size: 'moyenne', advantage: elanFixe(0),
+  return combattantDeTest({
+    id: 'c', label: 'Cobaye', camp: 'ennemis', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], skills: [], talents: [], traits: [], groups: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     movement: 4, wounds: blessuresDeBase(12), pos: { x: 5, y: 5 },
     ...over,
-  }) as unknown as Combatant;
+  });
 }
 
 describe('zoneAreaTiles — rect plein / disque de Chebyshev', () => {

@@ -1,6 +1,6 @@
 /**
  * Le temps du lieu au combat (MyEdO/game#6498) : la portée où il borne la vue, et la poudre qu'il gâte.
- * EDOC 052 l.31, l.35 ; Lustria 83 l.48, l.56
+ * EDOC 052 l.29, l.33 ; Lustria 83 l.48, l.56
  */
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { findTrappingById, type TrappingData } from '../data';
@@ -19,18 +19,20 @@ import { previewAttack } from './combat/apercu';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
-import type { BattleState, Jeu } from './etat';
-import { testScene } from '../scenes/test-fixture';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueSousLesTempsDeTest, voyageSous } from './meteoDuLieu.testkit';
 import { chooseEnemyAction } from './monde/ai';
 import { applyShipPostes } from './monde/shipPostes';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { footprintChebyshev, footprintN } from './monde/footprint';
 import { sourcesEnVue } from './monde/porteurs';
 import { voileDuLieu } from './meteoDuLieu';
-import { batteryBlock } from './targetingModes';
+import { batteryBlock } from './apercusDuCiblage';
 import { computeStateVisible, perceivedTiles } from './visionState';
 import { bordeeDeLIA } from './equipageEnCombat.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const POUDRE = 'poudre-de-banc';
 const CORDE = 'corde-de-banc';

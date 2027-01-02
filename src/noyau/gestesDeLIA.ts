@@ -2,64 +2,51 @@
  * LES GESTES DE L'IA (#5042) — chaque offre que la barre du joueur ouvre à l'actif (`offresDeLActif`), classée par une table
  * totale (`CLASSEMENT`), notée à l'échelle de la décision (`DecisionDeLIA.peser`), et la meilleure jouée (`gesteVoulu`).
  */
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
-import { localisationTouchee } from '../engine/localisationDuCoup';
 import { gainDeLaCompetence } from '../engine/skillCombatApps';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { flowPorteUneOp, spellEffectOps, spellOps, type Flow } from '../engine/flowCore';
-import { forceDuPorteur } from '../engine/characteristics';
-import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet } from '../engine/combat';
+import { flowPorteUneOp, spellEffectOps, type EffectTrigger } from '../engine/flowCore';
+import { armeADesarmer, armeDeLaParadeOuDeLaMain } from '../engine/combat';
+import { combatValue } from '../engine/modeDeCombat';
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
-import {
-  COND, hasCondition, isActionLocked, pionsQuiBlessent, poseDeterminationCanceller, recoveredStacks,
-  regleDeLaPose, retirerLEtat, retirerLesPions, stacks, releaseConditionLocks, estTue,
-} from '../engine/conditions';
+import { recoveredStacks, stacks } from '../engine/pionsDEtat';
+import { hasCondition, poseDeterminationCanceller} from '../engine/conditions';
+import { pionsQuiBlessent, regleDeLaPose, retirerLEtat, releaseConditionLocks, estTue } from '../engine/poseDesEtats';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { attaqueDeCle, selfManeuversOf, type ManoeuvreComposee } from '../engine/creatureAttacks';
 import { etatsDuModeDeTouche } from '../engine/critical';
-import { dissipateSpell } from '../engine/dispel';
 import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
 import { estDistrait } from '../engine/effetsActifs';
 import { meleeReachTiles } from '../engine/engagement';
-import { slBonus } from '../engine/formule';
 import { effectiveMovement } from '../engine/encumbrance';
-import { sizeGap } from '../engine/size';
+import { sizeGap, tailleCourante } from '../engine/size';
 import { actesDeSoinOfferts, cappedHealAmount, healWoundsDelta, pionsRetiresParSoins, soinSansTest } from '../engine/healing';
-import { bouclierUtilisable } from '../engine/items/lots';
-import { choisirLaMunition, loadWeapon, munitionQuiManque } from '../engine/items/munitions';
-import { recevoirEnMainLibre } from '../engine/items/reception';
+import { munitionQuiManque } from '../engine/items/munitions';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { opSansObjet } from '../engine/ops/sansObjet';
-import { paDuBouclier } from '../engine/armourBypass';
-import { SOURCE_DE_L_IVRESSE } from '../engine/passifsDIvresse';
+import { ignorerLIvresse } from '../engine/drunkenness';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { maxBy } from '../engine/pick';
-import { bestDefenseMode, competenceDeDefenseDe, contexteEnMelee, defenseChoisie } from './combat/choixDeDefense';
 import { PSY } from '../engine/psych/registry';
 import { isFrenzied, sousPeur, spendResolveForPsychImmunity } from '../engine/psychology';
 import { campOf, effectivelyHostile } from '../engine/relations';
-import { testDeRegle } from '../engine/reglesChiffrees';
-import { testValue } from '../engine/skills';
-import { regleDeNage } from '../engine/nage';
+import { testValue} from '../engine/skills';
 import { suffocationTick } from '../engine/suffocation';
-import { effetsAgissants, suspendSource } from '../engine/suspension';
-import { reserveALIA } from '../engine/talentEffects';
+import { effetsAgissants } from '../engine/suspension';
 import { traitsPortes } from '../engine/talentsPossedes';
-import { cibleDe, probabiliteDeReussite, reverseRoll } from '../engine/tests';
-import { receiveMedicalAid } from '../engine/trauma';
-import { type Combatant, type ItemInstance, type Weapon } from '../engine/types';
-import { effectiveWeaponDamage } from '../engine/weaponDamage';
-import { chambrePleine } from '../engine/weaponLoad';
+import { cibleDe } from '../engine/tests';
+import { probabiliteDeReussite } from '../engine/probabilitesDeTest';
+import { receiveMedicalAid } from '../engine/evolutionDesTraumas';
+import { type Combatant, type Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { offresDeLActif, actionGate, type Offre } from './actionRegistry';
+import { offresDeLActif, type Offre } from './verbesDeLaBarre';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
-import { jetDeLEtape } from './cascade';
+import { jetDeLEtape } from './jetDeLEtape';
 import { resolveRecoverTest } from './combat/recover';
 import { DR_DU_DESARMEMENT } from './combat/hitModifiers';
-import { alliesSansBouclier, prixDeLaReaction } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
 import { renversementAPrendre, spendableAdvantage } from './combat/advantagePool';
 import { groupAdvantage } from '../engine/advantagePool';
@@ -67,63 +54,44 @@ import { adversairesDuCoup, etatsDuCoupTordu, meilleurEtat, testDuCoup } from '.
 import { bestAdjacentReachable, casesDuMouvement } from './combat/deplacement';
 import { aUneActionADonner, etapeDeFrenesie } from './combat/etapes';
 import { buildAiInput, contexteDesCoups } from './combat/vueIA';
-import { crowdEligible, firedWeapon } from './combat/arme';
-import { etapeDeDissipation, sortsDissipables } from './combat/incantation';
+import { crowdEligible } from './combat/arme';
 import { conduiteAuChoixDuJoueur } from './combat/gratuites';
 import {
   adversairesADesarmer,
   alliesDuRang,
-  avantageDebite,
-  availableAttacks,
   battementFoes,
   battementRemoval,
-  ciblesDeManoeuvre,
   distraireFoes,
-  frappesDArmeDuTour,
-  gratuitesRestantes,
   meilleurTestDuDistraire,
+} from './battement';
+import {
+  ciblesDeManoeuvre,
   refusDeCibleDeManoeuvre,
   roundsDeLaFumee,
-  type AttackOption,
   valeurDeLaDefense,
 } from './combatManeuvers';
+import { avantageDebite, availableAttacks, frappesDArmeDuTour, gratuitesRestantes, type AttackOption } from './effetsDeManoeuvre';
 import { armeDeChoc } from './conduiteDeCoque';
 import type { IdDuCoupDAvantage } from './designations';
-import { tourEnCoursDe, type BattleState } from './etat';
-import { approche, approcheDe, frappeDeLAction } from './frappeDeLaDecision';
+import { tourEnCoursDe, type BattleState } from './etatDeBataille';
+import { approcheDe, frappeDeLAction, approche } from './frappeDeLaDecision';
 import { voileDuLieu } from './meteoDuLieu';
 import { adversairesDe, degatsDeLaFrappe, frappeEsperee } from './monde/ai/frappe';
 import { chooseEnemyAction, decisionNotee } from './monde/ai';
-import { nouveauMemoDeLaDecision, type DecisionDeLIA, type EnemyAction, type EnemyTurnInput } from './monde/ai/contrat';
-import {
-  bestAttackEV,
-  cloneSousLesOps,
-  FRIENDLY_FIRE_AVERSION,
-  poidsDuMal,
-  harmOfOps,
-  HORIZON_DE_BENEFICE,
-  issuesDeLaManoeuvre,
-  malDeLaFumee,
-  prixALaReserve,
-  valeurDUnAvantage,
-  opValue,
-  soinPerdu,
-  valeurDeLaManoeuvre,
-} from './monde/aiSpellValue';
+import { nouveauMemoDeLaDecision, type EnemyAction, type EnemyTurnInput } from './monde/ai/contrat';
+import { bestAttackEV, harmOfOps, issuesDeLaManoeuvre, malDeLaFumee, opValue } from './monde/aiSpellValue';
+import { cloneSousLesOps, FRIENDLY_FIRE_AVERSION, poidsDuMal, HORIZON_DE_BENEFICE, soinPerdu } from './monde/pesees';
+import { prixALaReserve, valeurDUnAvantage, valeurDeLaManoeuvre } from './monde/valeurDUneManoeuvre';
 import { chanceDeLOppose, chanceDuTest, drsMedians } from './monde/chanceDuTest';
 import { hitProbability } from './monde/chanceDeToucher';
 import { inBattleId, porteurParId } from './monde/combatants';
-import { decorInapercu } from './visionDuGroupe';
 import { alliesAEncourager, gainAuCalme, teamCommandTargets } from './monde/commandTeam';
-import { aPorteeDe } from './monde/exploreNav';
 import { auContact, distanceDeContact } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { echelleDe } from '../geometry/grid';
-import { tileFromKey } from './monde/path';
-import { chevaucher, DIRIGER, dismount, montureNonDressee, mountOf, mouvementDonne, prendreToutLeMouvement } from './mount';
-import { agressionDe, enfreint } from './infraction';
+import { mountOf, mouvementDonne } from './mount';
 import { cibleImposee } from './refusDuTour';
 import { parametresDuSoin, remedeDuSoin, soinAEngager } from './acteDeSoin';
 import { porteurDeLObjet } from './monde/carrier';
@@ -131,44 +99,41 @@ import { aiDriven } from './netOwnership';
 import type { SoinPret } from './pendings/soin';
 import { estSoignable, estUneOuverture, objetsAEngager, ouvertureDuSoin, refusDuModeDuSoin, soinOuvert, soinSousLActe, soinSousLaFourniture } from './soin';
 import { chancesDuJet } from './soldeDuJet';
-import type { Classement, Evaluation, MomentDeLIA, Plateau, ValeurDuGeste } from './noteDeLIA';
-import { effectSourcesOf, maneuverEffects } from './triggeredEffects';
+import { effectSourcesOf } from './triggeredEffects';
+import { maneuverEffects } from './declenchement';
 import { opsDeLUsage, sourceDeLUsage } from './verdictDeConsommation';
 import { ciblesDeLaVisee } from './visee';
-import { CALME, gainDuClone, chanceDuSien, armeDeMelee, sansElan, siens, unDesSiensAgit, gainDUnPas, sansLArme, plateauDe } from './plateauDeLIA';
+import {
+  approvisionner,
+  basculerLaVisiere,
+  calmerLaMonture,
+  depenserLaDetermination,
+  dirigerLaMonture,
+  dissiper,
+  libererLArme,
+  marcheEtAgit,
+  marcherVersLArme,
+  mettrePiedATerre,
+  noteApres,
+  noteDe,
+  preterLeBouclier,
+  reprendreLArme,
+} from './materielDeLIA';
+import { COND } from '../engine/etatsNommes';
+import { bestDefenseMode, competenceDeDefenseDe, contexteEnMelee, defenseChoisie } from './combat/choixDeDefense';
+import { regleDeNage } from '../engine/nage';
+import { agressionDe, enfreint } from './infraction';
+import type { Classement, Evaluation, MomentDeLIA, ValeurDuGeste, Plateau } from './noteDeLIA';
+import { CALME, siens, unDesSiensAgit, gainDUnPas, sansLArme, plateauDe, armeDeMelee, chanceDuSien, gainDuClone, sansElan } from './plateauDeLIA';
 import { intimider, dresser, influencerLesAnimaux, charmer, ordonner } from './influenceDeLIA';
+
 
 /** Le geste retenu : sa clé (`TourEnCours.gestesJoues`), ce qu'il prend, son jeu par les verbes du joueur. */
 export interface GesteRetenu { cle: string; actionId: string; economie: Offre['economie']; cibleId?: string; jouer: (a: ActionsDuNoyau) => void }
 
-// ── Les mesures partagées ────────────────────────────────────────────────────────────────────────────────────
-
-/** Ce que `sujet` changé vaut à l'acteur : son gain, ou, adverse, sa perte. */
-const pourLActeur = (x: Plateau, sujet: Combatant, gain: number): number => (effectivelyHostile(x.moi, sujet) ? -gain : gain);
-
-/** Ce que vaut `decision` à `moi` : une approche ou un rechargement, au moins la frappe qu'il prépare ; la Focalisation, qui n'a
- *  pas de cible, avec la menace qu'elle vise, comme un geste sur soi (`DecisionDeLIA.peser`). */
-function noteDe({ action, utilite, peser }: DecisionDeLIA, moi: Combatant, foe: Combatant | null, cat: Catalogue): number {
-  const prepare = (action.kind === 'deplacement' && !action.fuite) || action.kind === 'rechargement';
-  if (action.kind === 'focalisation') return utilite + peser(moi, 0);
-  if (!prepare || !foe) return utilite;
-  const frappe = bestAttackEV(moi, foe, cat);
-  return Math.max(utilite, peser(foe, frappe, () => frappe));
-}
-
-/** Ce que vaut la décision de l'acteur (`noteDe`) sur une bataille clonée que `changer` a transformée. */
-function noteApres(x: Plateau, changer: (battle: BattleState, moi: Combatant) => Partial<BattleState> | void): number {
-  const battle: BattleState = { ...x.battle, combatants: structuredClone(x.battle.combatants) };
-  const moi = garanti(inBattleId(battle, x.moi.id), x.moi.id, 'acteur de la bataille clonée');
-  const apres = { ...battle, ...changer(battle, moi) };
-  const etat = { ...x.s, battle: apres };
-  return noteDe(decisionNotee(buildAiInput(moi, () => etat)), moi, x.foe, x.cat);
-}
-
 /** Les ops que les talents et objets de l'acteur jouent au déclencheur `trigger`. */
-const opsAuDeclencheur = (x: Plateau, trigger: string): GameOp[] =>
-  effectSourcesOf(x.moi, objetDuNarratif(x.s.campaignNarratif, x.cat), undefined, x.cat).flatMap(({ effects }) => effects.filter((e) => e.trigger === trigger).flatMap((e) => spellEffectOps(e.flow)));
-
+const opsAuDeclencheur = (x: Plateau, trigger: EffectTrigger): GameOp[] =>
+  effectSourcesOf(x.moi, objetDuNarratif(x.s.campaignNarratif, x.cat), undefined, x.cat, trigger).flatMap(({ effects }) => effects.flatMap((e) => spellEffectOps(e.flow)));
 /** `c`, l'élan qu'il peut dépenser en main, celui de la réserve de son camp compris. LDB 14 l.213 ; AA 86 l.17 */
 const deSaReserve = (x: Plateau, c: Combatant): Combatant => { const porteur = structuredClone(c); poserLElan(porteur, spendableAdvantage(x.battle, c)); return porteur; };
 
@@ -270,7 +235,7 @@ function valeurDuSoin(x: Plateau, patient: Combatant, soin: SoinPret): number {
   if (etat?.retireParSoins) {
     return chance * opValue({ op: 'removeCondition', id: { id: etat.id }, value: pionsRetiresParSoins(etat.retireParSoins, dr, stacks(patient, etat.id, cat), true, parametresDuSoin(s, soin), cat, soin.intBonus) }, moi, patient, x.ops);
   }
-  if (soin.mode === 'aideMedicale') return chance * gainDuClone(x, patient, HORIZON_DE_BENEFICE, (c) => { receiveMedicalAid(c); releaseConditionLocks(c, 'medicalAid', cat); });
+  if (soin.mode === 'aideMedicale') return chance * gainDuClone(x, patient, HORIZON_DE_BENEFICE, (c) => { receiveMedicalAid(c); releaseConditionLocks(c, 'medicalAid', cat, { parSonTest: true }); });
   if (soin.mode !== 'blessures') return 0;
   const rendues = Math.max(0, cappedHealAmount(patient, healWoundsDelta(soin.intBonus, dr, true, soin.test), cat));
   return chance * (rendues + (rendues > 0 && patient.wounds.current <= 0 ? HORIZON_DE_BENEFICE * bestAttackEV(patient, x.foe, cat) : 0));
@@ -279,10 +244,6 @@ function valeurDuSoin(x: Plateau, patient: Combatant, soin: SoinPret): number {
 const soigner: ValeurDuGeste = (x) => siens(x)
   .filter((c) => c.id === x.moi.id || auContact(x.s.scene, x.moi, c, x.cat))
   .flatMap((c) => soinsJouables(x, c).map((soin) => ({ valeur: valeurDuSoin(x, c, soin), cible: c, clic: c, soin })));
-
-/** L'acteur, libre de tout contact, peut-il marcher, puis jouer l'Action `action` là où il arrive ? */
-const marcheEtAgit = ({ s, battle, moi, cat, input }: Plateau, action: ActionId): boolean => input.movement > 0 && !adversairesEngages({ active: moi, battle }, cat).length
-  && actionGate(action, { active: moi, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).ok;
 
 /** La marche jusqu'au contact d'un allié à soigner : elle engage l'Action du soin qui la suit. */
 const marcherVersLeBlesse: ValeurDuGeste = (x) => {
@@ -393,7 +354,7 @@ const transmettreAuRang: ValeurDuGeste = (x) => [{ valeur: donDElan(x, alliesDuR
 /** L'équipe tire à la valeur de son commandant. AA 86 l.29-35 */
 const dirigerLEquipe: ValeurDuGeste = (x) => {
   const sienne = combatValue(x.moi, 'distance', undefined, x.cat);
-  const gain = teamCommandTargets(x.s.scene, x.moi, x.battle.combatants).reduce((n, chef) => {
+  const gain = teamCommandTargets(x.s.scene, x.moi, x.battle.combatants, x.cat).reduce((n, chef) => {
     const valeur = combatValue(chef, 'distance', chef.weapons.find((w) => w.uid === chef.mannedPoste?.item.uid), x.cat);
     return n + x.coup(chef, x.foe) * Math.max(0, sienne - valeur) / Math.max(1, valeur);
   }, 0);
@@ -530,7 +491,7 @@ const viser: ValeurDuGeste = (x) => {
 // ── Les modes, les postures et l'équipement ───────────────────────────────────────────────────────────────────
 
 /** L'adversaire de Taille supérieure, que ni le Battement ni le Désarmement n'atteint. CRB 021 l.63, l.195 */
-const plusGrand = (x: Plateau, c: Combatant): boolean => sizeGap(c.size, x.moi.size, x.cat) > 0;
+const plusGrand = (x: Plateau, c: Combatant): boolean => sizeGap(tailleCourante(c), tailleCourante(x.moi), x.cat) > 0;
 
 /** L'effet du coup porté au mode sur `cible`, en échange des Dégâts de la touche. CRB 021 l.63, l.191, l.195, l.592 ;
  *  LDB 62 l.270-272 */
@@ -612,155 +573,6 @@ const prendreLaDefensive: ValeurDuGeste = (x, { args: { competenceDeDefense } })
   return [{ valeur: avant - apres + chute(avant) - chute(apres) }];
 };
 
-/** Les Blessures que `c` attend de `foe` à la tête, là où les PA dépendent du dé (`paIgnoresParLaTouche`), en moyenne des cent
- *  dés. LDB 14 l.30 ; LDB 63 l.84 */
-function coupsALaTete(x: Plateau, foe: Combatant, c: Combatant): number {
-  const arme = armeDeMelee(foe);
-  if (!arme) return 0;
-  const touche = Math.round(100 * hitProbability(foe, c, arme, { kind: 'melee' }, x.cat));
-  const degats = effectiveWeaponDamage(arme, forceDuPorteur(foe, x.cat), x.cat);
-  return Array.from({ length: touche }, (_, i) => i + 1).filter((de) => localisationTouchee(reverseRoll(de), c, x.cat) === 'tete')
-    .reduce((n, de) => n + coupSansJet(arme, foe, c, 'tete', degats, { roll: de, critical: false }, x.cat).blessures, 0) / 100;
-}
-
-/** ADE3 25 l.34 */
-const basculerLaVisiere: ValeurDuGeste = (x, { geste }) => {
-  const bascule = (c: Combatant): void => { c.items = c.items?.map((i) => (i.uid === geste?.args[0] ? { ...i, visiereOuverte: i.visiereOuverte ? undefined : true } : i)); };
-  const apres = structuredClone(x.moi);
-  bascule(apres);
-  const engages = adversairesEngages({ active: x.moi, battle: x.battle }, x.cat);
-  const tete = (engages.length ? engages : x.foe ? [x.foe] : []).reduce((n, foe) => n + coupsALaTete(x, foe, x.moi) - coupsALaTete(x, foe, apres), 0);
-  return [{ valeur: gainDuClone(x, x.moi, HORIZON_DE_BENEFICE, bascule) + HORIZON_DE_BENEFICE * tete }];
-};
-
-/** Une munition qui frappe mieux que celle retenue, sans décharger l'arme. LDB 62 l.333 */
-const approvisionner: ValeurDuGeste = (x, { args: { weaponUid, ammoUid } }) => {
-  const { s, moi, foe, cat, battle: { combatants: combattants } } = x;
-  const arme = moi.weapons.find((w) => w.uid === weaponUid);
-  if (!arme || !foe || chambrePleine(moi, arme)) return [];
-  const servi = moi.mannedPoste?.item.uid === weaponUid;
-  const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-  const ctx = contexteDesCoups(x.get), voile = voileDuLieu(s, moi);
-  const tir = (choisir: boolean): number => {
-    const tireur = structuredClone(moi);
-    const arc = garanti(tireur.weapons.find((w) => w.uid === weaponUid), ammoUid ?? '', 'arme à approvisionner');
-    const poste = servi ? tireur.mannedPoste : undefined;
-    if (choisir) choisirLaMunition(resolveTrapping, tireur, arc, ammoUid, poste, cat);
-    loadWeapon(resolveTrapping, tireur, arc, poste, cat);
-    return Math.max(0, degatsDeLaFrappe(ctx, tireur, foe, firedWeapon(resolveTrapping, s.scene, tireur, foe, arc.uid, combattants, undefined, undefined, cat, false, voile), { dist: distanceDeCombat(s.scene, moi, foe, cat, voile) }, cat));
-  };
-  return [{ valeur: HORIZON_DE_BENEFICE * (tir(true) - tir(false)) }];
-};
-
-/** Ce que gagne l'acteur à tenir l'objet `objet`. */
-const enMain = (x: Plateau, objet: ItemInstance): number => gainDuClone(x, x.moi, HORIZON_DE_BENEFICE, (c) => recevoirEnMainLibre(c, structuredClone(objet), x.cat));
-
-/** L'arme au sol que l'acteur reprend en main. CRB 036 l.80 */
-const reprendreLArme: ValeurDuGeste = (x, { args: { entityId, pickKey } }) => {
-  const [objet] = (entityId !== undefined && x.s.objetsAuSol[entityId]) || [];
-  return objet && objet.uid === pickKey ? [{ valeur: enMain(x, objet) }] : [];
-};
-
-/** La marche jusqu'à portée d'un objet au sol : elle engage l'Action qui le reprend. LDB 10 l.306 ; CRB 036 l.80 */
-const marcherVersLArme: ValeurDuGeste = (x) => {
-  const { s, battle, moi, cat } = x;
-  const { scene } = s;
-  if (!scene || !marcheEtAgit(x, 'ramassage')) return [];
-  const loin = scene.entities.filter((e) => s.objetsAuSol[e.id] && !decorInapercu(s, e) && !aPorteeDe(scene, moi.pos!, e, cat));
-  if (!loin.length) return [];
-  const cases = [...casesDuMouvement(scene, battle, moi, cat)].map(([cle, cout]) => ({ vers: tileFromKey(cle), cout }));
-  return loin.flatMap((e): Evaluation[] => {
-    const valeur = enMain(x, s.objetsAuSol[e.id][0]);
-    const but = valeur > 0 && maxBy(cases.filter(({ vers }) => aPorteeDe(scene, vers, e, cat)), ({ cout }) => -cout);
-    return but ? [{ valeur, marche: true, economie: 'action', geste: { verbe: 'cliquerLaCase', args: [but.item.vers, undefined, { confirm: true }] } }] : [];
-  });
-};
-
-/** L'arme rendue à l'acteur, contre l'adversaire qu'elle ne tient plus. LDB 62 l.256 */
-const libererLArme: ValeurDuGeste = (x, { args: { weaponUid } }) => [{
-  utilite: noteApres(x, (battle) => { for (const c of battle.combatants) retirerLesPions(c, (p) => p.armeQuiEntrave === weaponUid, [], x.cat); }) - noteDe(x.decision, x.moi, x.foe, x.cat),
-  valeur: x.battle.combatants.reduce((n, c) => n + pourLActeur(x, c, gainDuClone(x, c, HORIZON_DE_BENEFICE, (clone) => { retirerLesPions(clone, (p) => p.armeQuiEntrave === weaponUid, [], x.cat); })), 0),
-}];
-
-/** Les PA du bouclier prêtés jusqu'à la fin du Round, contre leur prix. CRB 021 l.592 */
-const preterLeBouclier: ValeurDuGeste = (x, { args }) => {
-  const allie = alliesSansBouclier(x.s.scene, x.battle, x.moi, x.cat).find((c) => c.id === args.targetId);
-  const prix = prixDeLaReaction(x.ops.elan, x.moi, bouclierUtilisable(x.moi, x.cat), 'porteBouclierPreteSesPa', x.cat);
-  if (!allie || prix === null) return [];
-  const pa = paDuBouclier(x.moi, x.cat);
-  return [{ cible: allie, valeur: gainDuClone(x, allie, 1, (c) => cloneSousLesOps(c, [{ op: 'ap', amount: pa, durationRounds: 1 }], { kind: 'action', id: 'protection-du-bouclier' }, x.cat)) + gainDuClone(x, x.moi, 1, sansElan(prix)) }];
-};
-
-// ── La magie, la réserve et la monture ────────────────────────────────────────────────────────────────────────
-
-/** Ce que le Sort donne aux adversaires ou ôte aux siens, à la chance du Test, au NI qu'un Round en atteint.
- *  LDB 46 l.161-165 */
-const dissiper: ValeurDuGeste = (x, { args: { spellId, casterId } }) => {
-  const { s, battle, moi, cat } = x;
-  const vise = sortsDissipables(s).find((d) => d.spellId === spellId && d.casterId === casterId);
-  const etape = vise && etapeDeDissipation(x.get, moi, vise);
-  if (!vise || !etape?.teste || 'puissance' in etape.teste) return [];
-  const chance = chancesDuJet(s, { ...jetDeLEtape(etape), teste: etape.teste }, cibleDe(etape)) * Math.min(1, Math.max(1, drsMedians(cat).drDOption) / Math.max(1, vise.ni));
-  const lanceur = inBattleId(battle, casterId) ?? moi;
-  const duSortSeul: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: spellOps(entreeDe('spells', vise.spellId, cat)?.effects, 'target').filter((op) => op.op !== 'condition') } };
-  const duSort = battle.combatants.filter((c) => !c.dead).reduce((n, c) => {
-    if (c.summon && c.summon.spellId === spellId && c.summon.byId === casterId) return n - pourLActeur(x, c, HORIZON_DE_BENEFICE * bestAttackEV(c, effectivelyHostile(moi, c) ? moi : x.foe, cat));
-    const apres = structuredClone(c);
-    dissipateSpell([apres], vise.spellId, casterId, [], cat);
-    // Ses États se comptent par ce que vaut de les lui retirer, le reste par ce que le Sort sert son lanceur.
-    const pions = c.conditions.reduce((m, { id }) => {
-      const value = stacks(c, id, cat) - stacks(apres, id, cat);
-      return value > 0 ? m + opValue({ op: 'removeCondition', id: { id }, value }, moi, c, x.ops) : m;
-    }, 0);
-    const porte = (c.activeEffects?.length ?? 0) > (apres.activeEffects?.length ?? 0);
-    const servi = porte ? valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow: duSortSeul }] }, lanceur, [apres], { ...x.ops, sourceSpellId: vise.spellId }) : 0;
-    return n + pourLActeur(x, c, pions) - pourLActeur(x, lanceur, servi);
-  }, 0);
-  return [{ valeur: chance * duSort }];
-};
-
-/** Un Point de Détermination contre ce que la décision y gagne ; celui d'un héros reste à son joueur. LDB 17 l.59-61 */
-const depenserLaDetermination = (atteint: (c: Combatant) => boolean, changer: (c: Combatant, cat: Catalogue) => void): ValeurDuGeste => (x) => (reserveALIA(x.moi) && atteint(x.moi)
-  ? [{ utilite: noteApres(x, (_, moi) => changer(moi, x.cat)) - noteDe(x.decision, x.moi, x.foe, x.cat) }] : []);
-
-/** La frappe de la monture, son Test réussi si elle n'est pas dressée. AA 67 l.15, l.29-38 */
-const dirigerLaMonture: ValeurDuGeste = (x, { args: { targetId } }) => {
-  const monture = mountOf(x.battle, x.moi);
-  const cible = inBattleId(x.battle, targetId);
-  if (!monture || !cible) return [];
-  const chance = montureNonDressee(monture, x.cat) ? chanceDuSien(x, { skill: chevaucher(monture, x.cat) }, testDeRegle(DIRIGER, 'diriger', x.cat).difficulty) : 1;
-  const valeur = chance * bestAttackEV(monture, cible, x.cat);
-  return [{ cible, valeur, blessures: () => valeur }];
-};
-
-/** Les Rounds de l'horizon où l'acteur monte une bête calmée, au rythme que son Test en retire les pions. AA 67 l.48 */
-const calmerLaMonture: ValeurDuGeste = (x, { geste }) => {
-  const monture = mountOf(x.battle, x.moi);
-  const etat = geste?.args[0];
-  const calme = entreeDe('regles', 'calmer-la-monture', x.cat)?.calmeDeLaMonture;
-  if (!monture || typeof etat !== 'string' || !calme) return [];
-  const test = testDeRegle('calmer-la-monture', 'calmer', x.cat);
-  const parRound = chanceDuSien(x, { skill: chevaucher(monture, x.cat) }, test.difficulty) * (calme.aLaReussite + slBonus(drsMedians(x.cat), calme.parDR));
-  const rounds = parRound > 0 ? Math.ceil(stacks(monture, etat, x.cat) / parRound) : Infinity;
-  if (rounds >= HORIZON_DE_BENEFICE) return [];
-  const enSelle = noteApres(x, (battle, moi) => { retirerLEtat(garanti(mountOf(battle, moi), moi.id, 'monture à calmer'), etat, 'tous', x.cat); return { acted: false }; });
-  return [{ leve: 'montureEmportee', utilite: (HORIZON_DE_BENEFICE - rounds) * (enSelle - noteDe(x.decision, x.moi, x.foe, x.cat)) }];
-};
-
-/** Le combat à pied, son Mouvement pris ce Round, plutôt que la monture qui fuit, n'agit plus ou ne mène nulle part. LDB 14 l.173 ; AA 67 l.48 */
-const mettrePiedATerre: ValeurDuGeste = (x) => {
-  const { scene } = x.s;
-  const monture = mountOf(x.battle, x.moi);
-  const { imposee, action } = x.decision;
-  if (!monture || !scene || !(imposee === 'montureEmportee' || isActionLocked(monture, x.cat) || (action.kind === 'fin' && !x.battle.acted))) return [];
-  const aPied = (mouvementPris: boolean): number => noteApres(x, (battle, moi) => {
-    dismount(battle, scene, moi, []);
-    return mouvementPris ? prendreToutLeMouvement(battle, moi, echelleDe(scene), x.cat) : {};
-  });
-  const enSelle = HORIZON_DE_BENEFICE * noteDe(x.decision, x.moi, x.foe, x.cat);
-  return [{ leve: 'montureEmportee', utilite: aPied(true) + (HORIZON_DE_BENEFICE - 1) * aPied(false) - enSelle }];
-};
-
 // ── La table ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 const LECTURE = { decision: 'decisionNotee' } as const;
@@ -833,8 +645,8 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'attaque-trait': attaquerDuTrait,
   'attaque-zone': attaquerEnZone,
   'determination-psychologie': depenserLaDetermination((c) => !!c.psychState?.length, (c, cat) => { spendResolveForPsychImmunity(c, [], cat); }),
-  'determination-critique': depenserLaDetermination((c) => !!c.criticalWounds, (c, cat) => poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, '', [], cat)),
-  'determination-ivresse': depenserLaDetermination(() => true, (c) => suspendSource(c, SOURCE_DE_L_IVRESSE, { scale: 'rounds', left: 2 }, '')),
+  'determination-critique': depenserLaDetermination((c) => !!c.criticalWounds, (c, cat) => poseDeterminationCanceller(c, [], cat)),
+  'determination-ivresse': depenserLaDetermination(() => true, (c) => ignorerLIvresse(c, [])),
   'determination-etat': LECTURE,
   'mise-en-selle': DE_L_ENTREE,
   'pied-a-terre': mettrePiedATerre,
@@ -942,7 +754,7 @@ function noter(x: Plateau): NoteDuGeste[] {
   }));
 }
 
-/** Les offres que l'IA note au-dessus de 0 à ce moment et leur gain, qu'elles l'emportent ou non sur la décision. #5042 */
+/** Les offres que l'IA note au-dessus de 0 à ce moment et leur gain, qu'elles l'emportent ou non sur la décision. #5042 @internal */
 export const offresNotees = (moment: MomentDeLIA): { offre: Offre; gain: number }[] => noter(plateauDe(moment)).map(({ offre, gain }) => ({ offre, gain }));
 
 /** La meilleure façon de jouer l'attaque de trait `attackId` à ce moment, ou `undefined` : elle ne vaut pas son prix. #5042 */

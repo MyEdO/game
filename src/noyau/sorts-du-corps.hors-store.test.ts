@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import type { Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { draineCascade } from './cascade.testkit';
 import { applyLeafOps } from './effets/ops';
 import { advanceTurn } from './combat/passageDuTour';
@@ -28,21 +28,22 @@ import { refusDeTransmettreLElan, sourcesDesGratuitesDArme } from './refusDuTour
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
-import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { jet, pion, mage, loin, ouvrir, lu, cat, jouer, lancer, finDuRound, tourDe } from './sortsJoues.testkit';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { attackModifiers, ligneDeLocalisationVisee } from '../engine/combat';
-import { psychDRAdjust } from '../engine/psych/drDuCoup';
+import { attackModifiers, ligneDeLocalisationVisee} from '../engine/modificateursDAttaque';
 import { elanFixe } from '../engine/elan.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { sommeDesModificateursDR } from '../engine/types';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { effectivePsychTraits, sourceCombattant, vise } from '../engine/psychology';
 import { spendableAdvantage } from './combat/advantagePool';
-import { poserLEtat, purgerLesEtats, removeActiveEffects, stacks, testStatePenaltyParts } from '../engine/conditions';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { purgerLesEtats, removeActiveEffects } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { testStatePenaltyParts } from '../engine/porteeDUnTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { ouvrirLesReperages } from './combat/turnHooks';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { areGrappling, setGrapple } from '../engine/grapple';
@@ -52,9 +53,16 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nuitDuDormeur } from '../engine/rest';
 import { removeSurgicalTrauma } from '../engine/trauma';
 import type { Combatant, Weapon } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { idDeLIncantation } from './incantation.testkit';
+import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import type { SpellData } from '../data';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { naitreLaTouche } from '../engine/modeDeCombat';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 /** Un soin magique d'une Blessure critique, immédiat. LDB 43 l.97 */
 const SOIN_CRITIQUE = sortDeTest('soin-critique', { effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'cureCriticalWound', count: 1 }] } } } as Partial<SpellData>);
@@ -307,13 +315,13 @@ describe('Caresse de Rhya (LDB 43 l.11)', () => {
     expect(lu(b, 'e').wounds.current).toBe(40);
   });
   it.each([[undefined, 0], [true, 1]] as const)('une maladie née de la magie (%s) n’en guérit pas', (magique, reste) => {
-    const b = soigner('maladie', { diseases: [{ id: 'colique', phase: 'active', symptoms: [], minutesLeft: 1e5, durationMinutes: 1e5, ...(magique ? { magique } : {}) }] } as never);
+    const b = soigner('maladie', { diseases: [{ id: 'colique-de-test', phase: 'active', symptoms: [], minutesLeft: 1e5, durationMinutes: 1e5, ...(magique ? { magique } : {}) }] } as never);
     attendre(b, 10);
     expect(lu(b, 'e').diseases?.length ?? 0).toBe(reste);
   });
   it('une maladie contractée par un Sort est dite magique', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'groupe', 6)], false);
-    applyLeafOps(b.getState, b.setState, lu(b, 'e'), { type: 'ops', ops: [{ op: 'contractDisease', disease: { id: 'colique' } }], source: { kind: 'sort', id: 'fletrissement' } } as never, { catalogue: cat(b), auteurId: 'mage', idNeuf: b.getState().forgerUnId, caster: lu(b, 'mage') } as never);
+    applyLeafOps(b.getState, b.setState, lu(b, 'e'), { type: 'ops', ops: [{ op: 'contractDisease', disease: { id: 'colique-de-test' } }], source: { kind: 'sort', id: 'fletrissement' } } as never, { catalogue: cat(b), auteurId: 'mage', idNeuf: b.getState().forgerUnId, caster: lu(b, 'mage') } as never);
     jouer(b);
     expect(lu(b, 'e').diseases?.map((d) => d.magique)).toEqual([true]);
   });
@@ -608,9 +616,9 @@ describe('Fureur d’Ulric au cœur 5e (CRB 067 l.436)', () => {
     };
     return { gratuites, coups: [coup(), coup()] };
   };
-  const toucherSansJouer = (b: Banc) => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'cible'), armeDeTest('epee'), {
-    hit: true, attackerRoll: 32, netSL: 1, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  }, { suite: { passe: PASSE } });
+  const toucherSansJouer = (b: Banc) => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'cible'), armeDeTest('epee'), naitreLaTouche({
+    attackerRoll: 32, netSL: 1, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, 'gardee'), { suite: { passe: PASSE } });
   it('la Frénésie perd son attaque gratuite et sa première touche du tour ajoute 1d10 Dégâts, relancé et ajouté à chaque 10', () => {
     expect(furieux([4])).toEqual({ gratuites: 0, coups: [7, 3] });
     expect(furieux([10, 10, 2]).coups).toEqual([25, 3]);
@@ -650,7 +658,7 @@ describe('Frappe rapide (AA 40 l.63)', () => {
 describe('Trollboyaux (ADE II 13 l.107)', () => {
   const guerir = (de: number, plus: Partial<Combatant> = {}) => {
     const b = ouvrir('4e', [mage(), pion('cible', 'groupe', 6, plus), loin()]);
-    lu(b, 'cible').wounds.current = 20;
+    poserLesBlessures(lu(b, 'cible'), { ...lu(b, 'cible').wounds, current: 20 });
     lancer(b, 'trollboyaux', { sur: ['cible'] });
     const avant = lu(b, 'cible').mutations?.length ?? 0;
     applyLeafOps(b.getState, b.setState, lu(b, 'cible'), { type: 'ops', ops: [{ op: 'heal', amount: 2 }] } as never, { catalogue: cat(b), auteurId: 'mage', idNeuf: b.getState().forgerUnId });

@@ -2,9 +2,10 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction } from './ai';
 import type { EnemyTurnInput } from './ai/contrat';
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * Grimpant (LDB 85 l.160-162) : une créature à `traverse.climb`+`climbFullSpeed` (`EnemyTurnInput.env`,

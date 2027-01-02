@@ -84,7 +84,7 @@
       "marque-du-rat-cornu",
       "servitude-du-rat"
     ],
-    "sansRecolte": "Personne n’a le courage de s’intéresser à ses organes (ZI 46 l.30)."
+    "sansRecolte": "Personne n’a le courage de s’intéresser à ses organes (ZI 46 l.28)."
   },
   {
     "id": "clan-eshin",
@@ -808,7 +808,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.490"
+      "note": "LDB 08 l.504"
     }
   },
   {
@@ -1269,7 +1269,7 @@
     "label": "Gobelins et snotlings",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures que leur nom ou leur chapitre dit gobelin ou snotling, et l’espèce Gobelins. Lecture révisable."
@@ -1280,7 +1280,7 @@
     "label": "Orcs",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures que leur nom ou leur chapitre dit orc, et l’espèce Orcs. Lecture révisable."
@@ -1302,7 +1302,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 326,
-      "note": "LDB 80 l.41"
+      "note": "LDB 81 l.41"
     }
   },
   {
@@ -1366,7 +1366,7 @@
     "label": "Démons de Tzeentch",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Démons qui sont aussi Disciples de Tzeentch. Lecture révisable."
@@ -1377,7 +1377,7 @@
     "label": "Démons de Nurgle",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Démons qui sont aussi Disciples de Nurgle. Lecture révisable."
@@ -1388,7 +1388,7 @@
     "label": "Démons de Khorne",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Démons qui sont aussi Disciples de Khorne. Lecture révisable."
@@ -1399,7 +1399,7 @@
     "label": "Démons de Slaanesh",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Démons qui sont aussi Disciples de Slaanesh. Lecture révisable."
@@ -1410,7 +1410,7 @@
     "label": "Squelettes et zombies",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les morts-vivants que leur nom dit squelette ou zombie, leurs espèces comprises. Lecture révisable."
@@ -1421,7 +1421,7 @@
     "label": "Morts-vivants éthérés",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures aux Traits Éthéré et Mort-vivant. Lecture révisable.",
@@ -1433,11 +1433,33 @@
     "label": "Hommes-lézards",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les profils d’Hommes-lézards. Lecture révisable.",
     "sansRecolte": "Peuple doué de raison : ses restes ne trouvent aucun acheteur."
+  },
+  {
+    "id": "sangs-chauds",
+    "type": "groups",
+    "label": "Créatures à sang chaud",
+    "inclut": [
+      "humain",
+      "elfe",
+      "nain",
+      "halfling",
+      "gnome",
+      "ogre",
+      "geants",
+      "skaven",
+      "homme-bete"
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 166,
+      "note": "Lustria 69 l.67"
+    },
+    "maison": "Groupe composite : les peuples que la liste du livre nomme, et le Gnome, mammifère lui aussi. Les autres mammifères et les oiseaux n’en portent pas la marque. Lecture révisable (#8116)."
   },
   {
     "id": "trolls",
@@ -1445,7 +1467,7 @@
     "label": "Trolls",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures que leur nom dit troll. Lecture révisable."
@@ -1466,7 +1488,7 @@
     "label": "Géants",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par le Géant. Lecture révisable."
@@ -1477,7 +1499,7 @@
     "label": "Farfadets, dryades, lémures, hommes arbres",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Farfadets, Dryades et Hommes-arbres ; aucune lémure au bestiaire. Lecture révisable."
@@ -1488,7 +1510,7 @@
     "label": "Araignées",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par toute araignée, géante comprise. Lecture révisable."
@@ -1499,7 +1521,7 @@
     "label": "Véritables fidèles",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Talents Béni et Invocation (ADE II 21 l.133). Lecture révisable."
@@ -1510,7 +1532,7 @@
     "label": "Lanceurs de sorts",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les Talents Magie des Arcanes, Magie mineure et Sorcier !, et le Trait Lanceur de Sorts (ADE II 21 l.133). Lecture révisable."
@@ -1521,7 +1543,7 @@
     "label": "Araignées géantes",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par l’araignée géante, ses espèces comprises. Lecture révisable."
@@ -1532,7 +1554,7 @@
     "label": "Manticores, chimères",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par la Manticore et la Chimère. Lecture révisable."
@@ -1543,7 +1565,7 @@
     "label": "Pégases",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par le Pégase. Lecture révisable."
@@ -1554,7 +1576,7 @@
     "label": "Griffons, hippogriffes, demigriffons",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par le Griffon, l’Hippogriffe et le Demigriffon. Lecture révisable."
@@ -1565,7 +1587,7 @@
     "label": "Dragons",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par les créatures que leur nom dit dragon, les Dragons zombies compris. Lecture révisable."
@@ -1576,7 +1598,7 @@
     "label": "Jabberslythes",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Porté par le Jabberslythe. Lecture révisable."
@@ -1778,7 +1800,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 31,
-      "note": "SWC 03 l.410"
+      "note": "SWC 03 l.408"
     }
   },
   {
@@ -2286,5 +2308,105 @@
       "note": "AU2 17 l.62"
     },
     "maison": "Groupe de comportement : seule une donnée d'auteur y range un combattant, par `grantGroups`. Un Personnage joueur n'y entre jamais."
+  },
+  {
+    "id": "personnes-minces",
+    "type": "groups",
+    "label": "Personnes minces",
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 31,
+      "note": "PDTC 20 l.18"
+    }
+  },
+  {
+    "id": "ceux-qui-ne-craignent-pas-graber",
+    "type": "groups",
+    "label": "Ceux qui ne craignent pas Hans Gräber",
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 118,
+      "note": "PDTC 78 l.202"
+    }
+  },
+  {
+    "id": "marienburgers",
+    "type": "groups",
+    "label": "Citoyens de Marienburg",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 18,
+      "note": "MSRC 14 l.27"
+    }
+  },
+  {
+    "id": "kliendorfer",
+    "type": "groups",
+    "label": "Entreprise commerciale Kliendorfer et associés",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 81,
+      "note": "MSRC 42 l.73"
+    }
+  },
+  {
+    "id": "ruraux",
+    "type": "groups",
+    "label": "Ruraux",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 104,
+      "note": "MSRC 64 l.29"
+    }
+  },
+  {
+    "id": "arrivistes",
+    "type": "groups",
+    "label": "Arrivistes",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 106,
+      "note": "MSRC 64 l.103"
+    }
+  },
+  {
+    "id": "negliges",
+    "type": "groups",
+    "label": "Négligés",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 108,
+      "note": "MSRC 64 l.223"
+    }
+  },
+  {
+    "id": "deserteurs",
+    "type": "groups",
+    "label": "Déserteurs",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 111,
+      "note": "MSRC 65 l.177"
+    }
+  },
+  {
+    "id": "ombres",
+    "type": "groups",
+    "label": "Ombres",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 49,
+      "note": "MSRC 36 l.406"
+    }
+  },
+  {
+    "id": "ceux-qui-abusent-de-la-connaissance",
+    "type": "groups",
+    "label": "Ceux qui abusent de la connaissance",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 116,
+      "note": "MSRC 69 l.27"
+    }
   }
 ]

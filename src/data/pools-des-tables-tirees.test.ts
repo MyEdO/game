@@ -1,5 +1,6 @@
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { describe, it, expect, afterEach } from 'vitest';
-import { resolveStake } from './index';
+import { resolveStake } from './schemas/catalogue/enjeuDeCascade';
 import { critiqueEntries } from './criticals';
 import { datasetArray, resetData, setDataset } from './overrides';
 import structureCriticalsJson from './structure-criticals.json';
@@ -22,7 +23,7 @@ import { file as fichierDesTestsDEquipage } from './schemas/defs/mer/crew-test-t
 const KIND_DYNAMIQUE = { dataset: 'combat', kind: 'critique-ligne-test' } as const;
 
 const descend = (category: string, entryId: string): boolean => {
-  const rule = resolveStake({ key: { ...KIND_DYNAMIQUE, entryId, entryCategory: category } }).rule;
+  const rule = resolveStake({ key: { ...KIND_DYNAMIQUE, entryId, entryCategory: category } }, catalogueDuProcessus()).rule;
   return rule?.category === category && rule.id === entryId;
 };
 

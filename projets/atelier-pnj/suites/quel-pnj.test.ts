@@ -5,9 +5,20 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, newDraft, parseRefKey, recrueDeLaCarriere } from '../../../src/noyau';
 import { replier } from '../../../src/lib/ordre.mjs';
 import {
-  aidesDeCreation, carrieresOuvertes, entreesDuCodex, especesDeCreation, especesDuProfil, fautesDuPersonnage, ficheDIndividuNomme, leve, niveauxDeLaCarriere,
-  personnageDuProfil, profilDeLEspece, profilsDuBestiaire, tirageDuHasard,
+  aidesDeCreation,
+  carrieresOuvertes,
+  entreesDuCodex,
+  especesDeCreation,
+  especesDuProfil,
+  fautesDuPersonnage,
+  ficheDIndividuNomme,
+  leve,
+  niveauxDeLaCarriere,
+  personnageDuProfil,
+  profilDeLEspece,
+  profilsDuBestiaire,
 } from '../atelier';
+import { tirageDuHasard } from '../magie';
 import { arbreDesPnj, cleDAide, ficheDuCodex } from '../listes';
 import { projetDeLAtelier } from '../page';
 import { chargerLePnjEnCours } from '../mesPnj';

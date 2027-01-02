@@ -1,12 +1,13 @@
-// TYPOGRAPHIE des extractions de `Source/` (#5526 #5536) : deux défauts que l'extraction pose au
-// flux, le trait d'union perdu d'un mot composé (`luimême`, `sac-rée`) et l'espace perdue autour d'une
-// ponctuation (`l'envers!`, `«Lors`). Consommateurs : les familles `compose-soude` et
-// `espace-ponctuation` de `scripts/raw/check-source-format.mjs`, rouges nommés sans stock, et la
-// réparation `scripts/raw/reparer-typographie.mjs`. Module ESM pur, sans accès disque.
+// TYPOGRAPHIE des extractions de `Source/` (#5526 #5536 #5557) : trois défauts que l'extraction pose au
+// flux, le trait d'union perdu d'un mot composé (`luimême`, `sac-rée`), l'espace perdue autour d'une
+// ponctuation (`l'envers!`, `«Lors`) et l'espace de trop (`parasites ,`, `l' ogre`). Consommateurs : les
+// familles `compose-soude`, `espace-ponctuation` et `espace-de-trop` de
+// `scripts/raw/check-source-format.mjs`, rouges nommés sans stock, et la réparation
+// `scripts/raw/reparer-typographie.mjs` pour les deux premières. Module ESM pur, sans accès disque.
 //
 // Le texte se lit BLANCHI (`blanchir`) : ancres, URL, cibles de lien et entités n'y portent aucun mot
 // ni aucune ponctuation, et les positions restent celles du texte brut.
-import { stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
+import { stripSpans } from '../../../src/data/schemas/source/decoupe/bloc.ts'
 
 /** Texte de même longueur que l'entrée : ancres `<span …></span>`, URL `https?://…`, cibles de lien `](…)` et entités HTML `&[a-z]+;` y sont
  *  remplacées par des espaces. Les lignes et les colonnes sont donc conservées. */
@@ -107,4 +108,24 @@ export function sitesEspacePonctuation(texte) {
     sites.push(...trouves.sort((a, b) => a.colonne - b.colonne))
   })
   return sites
+}
+
+/** Les motifs `espace-de-trop`, l'espace au groupe `espace` : devant `,` `.` ou `)`, après une apostrophe d'élision ou
+ *  `(`, d'un côté d'un trait d'union entre deux mots. */
+const MOTIFS_DE_TROP = [
+  /\p{L}[*_]*(?<espace> +)[*_]*[,)]/gdu,
+  /\p{L}(?<espace> +)\.(?=\s|$)(?! \.)/gdu,
+  /(?<!\p{L})(?:[lsdnmtcj]|qu)['’](?<espace> +)\p{L}/gdiu,
+  /\((?<espace> +)\p{L}/gdu,
+  /\p{L}(?<espace> +)-\p{Ll}/gdu,
+  /\p{L}-(?<espace> +)\p{Ll}/gdu,
+]
+
+/** Sites `espace-de-trop` d'UN texte → { ligne, colonne, jeton, texte }[], une ligne dans l'ordre des colonnes. La `colonne` est celle
+ *  de l'espace de trop, le `jeton` le texte du motif. */
+export function sitesEspaceDeTrop(texte) {
+  const brutes = texte.split('\n')
+  return blanchir(texte).split('\n').flatMap((l, i) =>
+    MOTIFS_DE_TROP.flatMap((re) => [...l.matchAll(re)].map((m) => ({ ligne: i + 1, colonne: m.indices.groups.espace[0], jeton: m[0], texte: brutes[i] })))
+      .sort((a, b) => a.colonne - b.colonne))
 }

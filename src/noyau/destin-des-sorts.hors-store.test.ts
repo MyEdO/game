@@ -11,13 +11,13 @@ import { ECHEC_SANS_JET } from '../engine/tests';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDuDestin } from './destin.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyCast } from './combat/resolutionDuSort';
 import { resolveManeuver } from './combatManeuvers';
 import { draineCascade } from './cascade.testkit';
 import { sortDeTest } from './sortDeTest.testkit';
-import { emptyScene } from './monde/scene';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
@@ -27,6 +27,7 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Domaine de fixture dont le rider aveugle toute victime d'un de ses Sorts. LDB 48 */
 const DOMAINE = idDeFixture('domain', 'domaine-du-destin');

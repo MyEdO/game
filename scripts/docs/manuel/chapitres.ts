@@ -4,6 +4,7 @@
  * ses conditions, ses prix, ses Tests et ce qui s'ensuit. Tout vient de la donnée : une réplique de plus au paquet est une
  * ligne de plus au manuel. PUR.
  */
+import { kmDeLaRoute } from '../../../src/noyau/mesureDesRoutes';
 import { COMMANDES, GESTES_DE_SCENE } from '../../../hotes/kit/commandes';
 import { contracter, enTete } from '../../../src/i18n';
 import { enListe } from '../../../src/lib/enListe';
@@ -11,12 +12,12 @@ import { formatMoney, fromBrass } from '../../../src/engine/money';
 import { coeurDeLaPartie, type Catalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { careerLabelFor, refLabel, testSkillLabel } from '../../../src/data/schemas/catalogue/libelles';
 import { humanizeCondition } from '../../../src/noyau/codex/mots/conditions';
-import { humanizeFlow } from '../../../src/noyau/codex/mots/flux';
+import { branchesDuTest } from '../../../src/engine/flowCore';
+import { combineDit, humanizeFlow } from '../../../src/noyau/codex/mots/flux';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
 import { paquetDuJeu } from '../../../src/noyau';
-import { kmDeLaRoute } from '../../../src/noyau/mesureDesRoutes';
-import { type ProjectDoc } from '../../../src/noyau/worldMap';
+import type { ProjectDoc } from '../../../src/noyau/documentDeProjet';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../../../src/engine/types';
 
 export interface Chapitre { id: string; partie: 'joueur' | 'solution'; titre: string; corps: string }
@@ -41,7 +42,7 @@ function flowsDe(f: Flow): Flow[] {
   switch (f.kind) {
     case 'sequence': return [f, ...f.etapes.flatMap(flowsDe)];
     case 'si': return [f, ...flowsDe(f.alors), ...(f.sinon ? flowsDe(f.sinon) : [])];
-    case 'test': return [f, ...flowsDe(f.reussite), ...flowsDe(f.echec)];
+    case 'test': return [f, ...branchesDuTest(f).flatMap(([, branche]) => flowsDe(branche))];
     default: return [f];
   }
 }
@@ -116,7 +117,8 @@ export function chapitresDeLaCampagne({ scenes, worldMap, narratif }: Paquet, ca
       }
       case 'test': {
         const dit = (x: Flow, rien: string): string => consequences(x, chez).join(' ; ') || rien;
-        return [`**Test de ${testSkillLabel(f.test, cat) ?? 'Caractéristique'}, ${libelleDeDifficulte(f.test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat))}.** Réussi : ${dit(f.reussite, 'rien de plus')}. Raté : ${dit(f.echec, 'rien')}.`];
+        const combine = combineDit(f, (x) => dit(x, 'rien'), cat);
+        return [`**Test de ${testSkillLabel(f.test, cat) ?? 'Caractéristique'}, ${libelleDeDifficulte(f.test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat))}.** Réussi : ${dit(f.reussite, 'rien de plus')}.${combine ? ` ${combine.premiere} seule : ${combine.seule}. ${combine.seconde} seule : ${combine.autre}.` : ''} Raté : ${dit(f.echec, 'rien')}.`];
       }
       case 'effet': return effet(f.effet, chez);
       default: return [humanizeFlow(f, narratif.etats, cat)].filter(Boolean);

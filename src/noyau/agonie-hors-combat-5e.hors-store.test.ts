@@ -3,13 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, hasCondition, poserLEtat, setConditionGainedHook } from '../engine/conditions';
+import { setConditionGainedHook } from '../engine/pionsDEtat';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { faitsDe } from '../engine/faits';
 import { TIME_COST } from '../engine/timeCost';
 import type { Combatant } from '../engine/types';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
+import { COND } from '../engine/etatsNommes';
 
 const source = { book: 'core-rulebook-5e', page: 185 };
 const etat = { type: 'etats', marqueCouleur: '#779966', persistsAfterCombat: true, source } as const;
@@ -33,7 +36,7 @@ const documents = {
     id, type: 'stakes', label: 'Perte de sang', cascade: 'combat', template: 'Résister au saignement.', form: 'descripteur', source,
   })),
 } satisfies LivreDeTest;
-const catalogue = composer(documents, { coeur: '5e', regles: { 'combat-mort-subite': 'off' } });
+const catalogue = composer(documents, { coeur: '5e', regles: {} });
 
 function saigne(id: string, pb: number, pions: number) {
   return blesseDeTest(pb, {

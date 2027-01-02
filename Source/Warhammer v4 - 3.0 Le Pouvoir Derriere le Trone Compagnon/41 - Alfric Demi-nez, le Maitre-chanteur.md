@@ -4,7 +4,7 @@
 
 Il y eut un bruit dans l'une des alcôves au fond de la pièce. Personne ne regardait dans cette direction ; je savais donc que ce que je recherchais s'y trouvait, et me glissai discrètement jusqu'à l'alcôve en question. Alfric y avait calé sa large carrure, tandis qu'un de ses sbires et un humain grassouillet richement vêtu étaient assis face à lui. La table était couverte de chopes vides et de pièces d'or. Alfric leva les yeux. Sa barbe était plus grise que dans mes souvenirs, et les cicatrices autour de ce qu'il restait de son nez étaient rouge vif : un signe certain qu'il avait beaucoup bu. Mais il eût été imprudent de ma part de présumer qu'il était ivre ou inattentif.
 
-*« Bonsoir, mon frère »,* dit-il. *« Assieds-toi. Comment puisje être utile au temple de Morr, ce soir ? »*
+*« Bonsoir, mon frère »,* dit-il. *« Assieds-toi. Comment puis-je être utile au temple de Morr, ce soir ? »*
 
 — Les Marteaux d'Ulric, de Dan Abnett et James Wallis
 

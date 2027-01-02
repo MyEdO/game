@@ -9,8 +9,9 @@ import { avancement } from './avancement';
 import { champsDeChoix } from './choixDeCreation';
 import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps, nommerNoeud } from './meta';
-import { idDe, pick, ref, refOuSpec, refs, unionDeFormes, type PorteeLocale } from './ref';
-import { dotationDeGabaritSchema, rangDeTalentSchema, traitInstanceSchema } from './reference';
+import { idDe, type PorteeLocale, ref, refOuSpec, refs } from './ref';
+import { pick, unionDeFormes } from './formes';
+import { dotationDeGabaritSchema, listeDeDotations, rangDeTalentSchema, traitInstanceSchema } from './reference';
 import { charKeySchema, sizeCategorySchema } from './valeurs/profil';
 
 /** Le bonus `plus` que reçoit chaque emplacement de Compétence de `emplacements`. CRB 113 l.19 ; TT 03 l.341 */
@@ -57,7 +58,7 @@ export const moitieDeGabaritSchema = nommerNoeud(nommerChamps(z.strictObject({
 }), { characteristics: { label: 'Caractéristiques' }, traits: { label: 'Indices de Traits', texte: { regime: 'technique' } } }), { label: 'réduit de moitié' });
 
 /** Les dotations d'un gabarit. TT 03 l.341 */
-export const dotationsDeGabaritSchema = listeSansCle(z.array(dotationDeGabaritSchema));
+export const dotationsDeGabaritSchema = listeSansCle(listeDeDotations(dotationDeGabaritSchema));
 
 /** Les options du gabarit, que désigne celle qui en requiert une autre. */
 export const OPTIONS_DU_GABARIT = { collection: 'options', catalogue: 'options du gabarit' } as const satisfies PorteeLocale;

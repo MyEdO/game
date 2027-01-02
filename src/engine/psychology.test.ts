@@ -1,3 +1,4 @@
+import { testValue } from './skills';
 import { projeterLesEtats } from './conditions';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -9,14 +10,11 @@ import {
   psychBranchOps,
   isFrenzyCapable,
   targetedTrigger,
-  ciblesDeTrauma,
-  traitAcquis,
-  TRAITS_DE_TRAUMA,
   effectivePsychTraits,
-  calmeValue,
   sourceCombattant,
   vise,
 } from './psychology';
+import { ciblesDeTrauma, traitAcquis, TRAITS_DE_TRAUMA } from './psych/ciblesAcquises';
 import type { Combatant } from './types';
 import { applyOps } from './ops';
 import { ciblePsy } from './psych/ciblage';
@@ -24,7 +22,7 @@ import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe } from '../data/schemas/cat
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { brancherLeCatalogue, catalogueBranche } from './policy';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
 
 const cat = catalogueDeTest({
@@ -70,77 +68,77 @@ describe('Psychologie (pur)', () => {
     expect(pasDePeur(1, { success: false, sl: -3, isDouble: false }, 2, false, cat)).toEqual({ calmeDR: 0, surmontee: false, echoue: false });
   });
   it('Terreur ratée : Brisé = Indice + |DR négatifs| ; la Peur héritée n’est pas surmontée, LDB 21 l.54-56', () => {
-    const c = blessuresSurLeProfil({
+    const c = combattantDeTest({
       id: 'c', label: 'c', camp: 'groupe', characteristics: { 'force-mentale': 30 }, skills: [], talents: [], psychTraits: [], psychState: [], traits: [], groups: [],
       wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, armour: {} as never, weapons: [],
-    }) as unknown as Combatant;
+    });
     applyOps(c, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 3 }, { success: false }, cat), { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2), catalogue: cat });
     expect(c.conditions.find((k) => k.id === 'brise')?.value).toBe(5);
     expect(c.psychState).toEqual([{ type: 'peur', sourceId: 'o', indice: 3, calmeDR: 0, surmontee: false }]);
   });
   it('isFrenzyCapable : trait OU talent « Frénésie »', () => {
-    expect(isFrenzyCapable({ traits: [{ id: 'frenesie' }], talents: [] } as unknown as Combatant, cat)).toBe(true);
-    expect(isFrenzyCapable({ traits: [], talents: [{ talentId: 'frenesie', times: 1 }] } as unknown as Combatant, cat)).toBe(true);
-    expect(isFrenzyCapable({ traits: [{ id: 'arme', value: 7 }], talents: [] } as unknown as Combatant, cat)).toBe(false);
+    expect(isFrenzyCapable(combattantDeTest({ traits: [{ id: 'frenesie' }], talents: [] }), cat)).toBe(true);
+    expect(isFrenzyCapable(combattantDeTest({ traits: [], talents: [{ talentId: 'frenesie', times: 1 }] }), cat)).toBe(true);
+    expect(isFrenzyCapable(combattantDeTest({ traits: [{ id: 'arme', value: 7 }], talents: [] }), cat)).toBe(false);
   });
   it('targetedTrigger : Animosité (elfe) se déclenche sur un ENNEMI du groupe elfe visible', () => {
-    const self = { id: 's', camp: 'ennemis', psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }], psychState: [] } as unknown as Combatant;
-    const foe = { id: 'f', camp: 'groupe', groups: ['elfe', 'soldat'] } as unknown as Combatant;
-    const other = { id: 'o', camp: 'groupe', groups: ['humain'] } as unknown as Combatant;
+    const self = combattantDeTest({ id: 's', camp: 'ennemis', psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }], psychState: [] });
+    const foe = combattantDeTest({ id: 'f', camp: 'groupe', groups: ['elfe', 'soldat'] });
+    const other = combattantDeTest({ id: 'o', camp: 'groupe', groups: ['humain'] });
     expect(targetedTrigger(self, [other, foe].map(sourceCombattant), cat)).toEqual({ type: 'animosite', cible: ciblePsy.groupe('elfe'), sourceId: 'f' });
     expect(targetedTrigger(self, [sourceCombattant(other)], cat)).toBeNull(); // aucun membre du groupe visible
   });
   it('targetedTrigger : Amour se déclenche sur un membre du groupe MENACÉ (LDB 21 l.75) ; déjà en psychState → pas re-déclenché', () => {
-    const self = { id: 's', camp: 'groupe', psychTraits: [{ type: 'amour', cible: ciblePsy.groupe('humain') }], psychState: [] } as unknown as Combatant;
-    const ally = { id: 'a', camp: 'groupe', groups: ['humain'] } as unknown as Combatant;
-    const brigand = { id: 'b', camp: 'ennemis' } as unknown as Combatant;
+    const self = combattantDeTest({ id: 's', camp: 'groupe', psychTraits: [{ type: 'amour', cible: ciblePsy.groupe('humain') }], psychState: [] });
+    const ally = combattantDeTest({ id: 'a', camp: 'groupe', groups: ['humain'] });
+    const brigand = combattantDeTest({ id: 'b', camp: 'ennemis' });
     expect(targetedTrigger(self, [sourceCombattant(ally)], cat)).toBeNull(); // aimé présent mais non menacé
     expect(targetedTrigger(self, [ally, brigand].map(sourceCombattant), cat)?.type).toBe('amour');
     self.psychState!.push({ type: 'amour', cible: ciblePsy.groupe('humain') });
     expect(targetedTrigger(self, [ally, brigand].map(sourceCombattant), cat)).toBeNull();
   });
   it('targetedTrigger : « un au choix » (Cible indéfinie) → inerte', () => {
-    const self = { id: 's', camp: 'ennemis', psychTraits: [{ type: 'animosite', cible: undefined }], psychState: [] } as unknown as Combatant;
-    const foe = { id: 'f', camp: 'groupe', groups: ['elfe'] } as unknown as Combatant;
+    const self = combattantDeTest({ id: 's', camp: 'ennemis', psychTraits: [{ type: 'animosite', cible: undefined }], psychState: [] });
+    const foe = combattantDeTest({ id: 'f', camp: 'groupe', groups: ['elfe'] });
     expect(targetedTrigger(self, [sourceCombattant(foe)], cat)).toBeNull();
   });
   it('effectivePsychTraits : « Vous êtes mon meilleur ami ! » (ignoreAnimosity) retire Animosité/Préjugé, laisse le reste (LDB 09 l.478)', () => {
-    const c = {
+    const c = combattantDeTest({
       psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }, { type: 'prejuge', cible: ciblePsy.groupe('nain') }, { type: 'haine', cible: ciblePsy.groupe('skaven') }],
-      activeEffects: [{ label: 'Ivresse', bonus: 0, ignoreAnimosity: true }],
-    } as unknown as Combatant;
+      activeEffects: [{ duration: { scale: 'permanent' }, label: 'Ivresse', bonus: 0, ignoreAnimosity: true }],
+    });
     expect(effectivePsychTraits(c, cat)).toEqual([{ type: 'haine', cible: ciblePsy.groupe('skaven') }]);
   });
   it('effectivePsychTraits : sans l’effet actif, Animosité/Préjugé restent', () => {
-    const c = { psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] } as unknown as Combatant;
+    const c = combattantDeTest({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] });
     expect(effectivePsychTraits(c, cat)).toEqual([{ type: 'animosite', cible: ciblePsy.groupe('elfe') }]);
   });
   it('targetedTrigger : sous ignoreAnimosity, l’Animosité ne se déclenche PAS sur un ennemi visible du groupe cible', () => {
-    const self = {
+    const self = combattantDeTest({
       id: 's', camp: 'ennemis',
       psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }],
       psychState: [],
-      activeEffects: [{ label: 'Ivresse', bonus: 0, ignoreAnimosity: true }],
-    } as unknown as Combatant;
-    const foe = { id: 'f', camp: 'groupe', groups: ['elfe'] } as unknown as Combatant;
+      activeEffects: [{ duration: { scale: 'permanent' }, label: 'Ivresse', bonus: 0, ignoreAnimosity: true }],
+    });
+    const foe = combattantDeTest({ id: 'f', camp: 'groupe', groups: ['elfe'] });
     expect(targetedTrigger(self, [sourceCombattant(foe)], cat)).toBeNull();
   });
   it('targetedTrigger : effet EXPIRÉ (retiré des activeEffects) → l’Animosité redéclenche normalement', () => {
-    const self = { id: 's', camp: 'ennemis', psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }], psychState: [], activeEffects: [] } as unknown as Combatant;
-    const foe = { id: 'f', camp: 'groupe', groups: ['elfe'] } as unknown as Combatant;
+    const self = combattantDeTest({ id: 's', camp: 'ennemis', psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }], psychState: [], activeEffects: [] });
+    const foe = combattantDeTest({ id: 'f', camp: 'groupe', groups: ['elfe'] });
     expect(targetedTrigger(self, [sourceCombattant(foe)], cat)).toEqual({ type: 'animosite', cible: ciblePsy.groupe('elfe'), sourceId: 'f' });
   });
 });
 
 describe('Acquisition de Traits psychologiques (ADE II Annexe I, règle FACULTATIVE)', () => {
   // RNG fixe (un d100 constant) — fail (roll 100) / success (roll 1), déterministe.
-  const mk = (p: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-    id: 's', name: 'S', camp: 'groupe',
+  const mk = (p: Partial<Combatant> = {}): Combatant => (combattantDeTest({
+    id: 's', label: 'S', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     skills: [], talents: [], psychTraits: [], psychState: [], traits: [], groups: [],
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, armour: {} as never, weapons: [],
     ...p,
-  }) as unknown as Combatant);
+  }));
 
   it('Trauma : Hostilité (Animosité) ou Haine envers un Groupe, ou une Phobie, sans défaut (LDB 21 l.93 ; arbitrage du 2026-11-18)', () => {
     expect([...TRAITS_DE_TRAUMA].sort()).toEqual(['animosite', 'haine', 'phobie']);
@@ -167,10 +165,10 @@ describe('Acquisition de Traits psychologiques (ADE II Annexe I, règle FACULTAT
 
 describe('Valeur de Calme : la valeur de Test, États compris (LDB 16 l.125)', () => {
   it('Sonné ×3 retire 30 à la Force Mentale plus les avances de Calme', () => {
-    const c = { id: 'c', camp: 'ennemis', characteristics: { 'force-mentale': 50 }, skills: [{ id: 'calme', advances: 10 }], talents: [], traits: [], conditions: [], items: [], weapons: [] } as unknown as Combatant;
-    expect(calmeValue(c, cat)).toBe(60);
+    const c = combattantDeTest({ id: 'c', camp: 'ennemis', characteristics: { 'force-mentale': 50 }, skills: [{ id: 'calme', characteristic: 'force-mentale', advances: 10 }], talents: [], traits: [], conditions: [], items: [], weapons: [] });
+    expect(testValue(c, { skill: { id: 'calme' } }, undefined, cat)).toBe(60);
     projeterLesEtats(c, [{ id: 'sonne', value: 3 }]);
-    expect(calmeValue(c, cat)).toBe(30);
+    expect(testValue(c, { skill: { id: 'calme' } }, undefined, cat)).toBe(30);
   });
 });
 
@@ -200,18 +198,18 @@ describe('Les lectures de Psychologie suivent le catalogue de leur partie', () =
     ...livrePrive,
     ...AUX_ARMES_DE_TEST,
     regles: {
-      'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous', 'test-etendu-dr-minimum': true,
+      'combat-aa-blessures': 'aa', 'test-etendu-dr-minimum': true,
       'psycho-acquisition-optionnelle': true, 'test-bandes-auto': 'inverted',
     },
   });
   const b = catalogueDeTest({
     ...livrePrive,
     regles: {
-      'combat-aa-blessures': 'ldb', 'combat-mort-subite': 'tous', 'test-etendu-dr-minimum': false,
+      'combat-aa-blessures': 'ldb', 'test-etendu-dr-minimum': false,
       'psycho-acquisition-optionnelle': true, 'test-bandes-auto': 'normal',
     },
   });
-  const c = catalogueDeTest({ ...livrePrive, regles: { 'combat-mort-subite': 'off', 'test-bandes-auto': 'off' } });
+  const c = catalogueDeTest({ ...livrePrive, regles: { 'test-bandes-auto': 'off' } });
   const lireC = vi.fn(() => c);
   let precedent: Catalogue | null;
   const catalogues = [a, b, a];
@@ -259,12 +257,12 @@ describe('Les lectures de Psychologie suivent le catalogue de leur partie', () =
   });
 });
 
-describe('ignoreAnimosity nomme ses psychologies (palliatif viridescent, HEPG 09 l.154-160)', () => {
+describe('ignoreAnimosity nomme ses psychologies (palliatif viridescent, HEPG 09 l.152-158)', () => {
   it('tait la Haine et la Frénésie qu’il nomme, l’Animosité qu’il ne nomme pas reste', () => {
-    const c = {
+    const c = combattantDeTest({
       psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }, { type: 'haine', cible: ciblePsy.groupe('skaven') }, { type: 'frenesie' }],
       activeEffects: [],
-    } as unknown as Combatant;
+    });
     expect(isFrenzyCapable(c, cat)).toBe(true);
     c.activeEffects = [{ label: 'Palliatif', bonus: 0, ignoreAnimosity: ['haine', 'frenesie'] }] as never;
     expect(effectivePsychTraits(c, cat).map((p) => p.type)).toEqual(['animosite']);

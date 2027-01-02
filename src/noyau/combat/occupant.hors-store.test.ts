@@ -13,14 +13,14 @@ import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { entreeDeDonnee, type EntreeDuJournal } from '../../engine/journal';
 import { jetDe } from '../../engine/journal.testkit';
 import type { Combatant, ItemInstance } from '../../engine/types';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { ditParLeGeste, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { poserBattleRng } from '../battleRng';
 import { draineCascade, draineEtapes } from '../cascade.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 import { humanizeOp } from '../codex/humanize';
 import { runCombatHooks } from '../combatHooks';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { chargerSurLeBanc, sauverLeBanc } from '../persistance/save.testkit';
 
 type Qualite = NonNullable<LivreDeTest['qualities.json']>[number];

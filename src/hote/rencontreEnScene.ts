@@ -17,7 +17,7 @@ import {
   type Jeu,
   type PresenceAuCroisement,
 } from '../noyau/index';
-import { pluriel, t } from '../i18n';
+import { t } from '../i18n';
 
 /** Ce qu'on lit d'une bande d'un coup d'œil : un dessin, un mot, et la phrase que dit son survol. */
 export interface SigneDeBande { icone: string; nom: string; dit: string }
@@ -48,7 +48,7 @@ export function rencontreEnScene(etat: Jeu): RencontreEnScene | null {
     ...(croisee.bandes.some(({ presence }) => presence !== 'envahit') && { lieu: croisee.lieu }), reponse: etape && litLaReponse(etape) ? etape.label ?? null : null, combien: signeDuNombre(croisee.siens, t('ecran.rencontre.vous', { n: croisee.siens })), siens: debout(etat, etat.compagnieDuGroupe, chefDeBande(etat, etat.compagnieDuGroupe)?.id),
     bandes: croisee.bandes.map(({ lieu, bande, effectif, chef, presence }) => ({
       id: bande.id, nom: bande.label, membres: debout(etat, bande.id, chef?.id), neutre: presence === 'neutre',
-      signes: [signeDuNombre(effectif, t(chef ? 'ecran.rencontre.chef' : 'ecran.rencontre.combien', { n: effectif, s: pluriel(effectif), chef: chef?.nom ?? '' })), signeDePresence(presence, lieu)],
+      signes: [signeDuNombre(effectif, t(chef ? 'ecran.rencontre.chef' : 'ecran.rencontre.combien', { n: effectif, chef: chef?.nom ?? '' })), signeDePresence(presence, lieu)],
     })),
   } : null;
 }

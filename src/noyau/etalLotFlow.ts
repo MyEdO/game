@@ -13,8 +13,10 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { AchatAuPort, PortState } from './portFlow';
-import type { AchatALaHalle, LandMarketState, VenteALaHalle } from './landMarketFlow';
-import type { ReassortATirer } from './merchantFlow';
+import type { AchatALaHalle } from './marcheTerrestre/achat';
+import type { LandMarketState } from './marcheTerrestre/etat';
+import type { VenteALaHalle } from './marcheTerrestre/vente';
+import type { ReassortATirer } from './etalDuMarchand';
 import type { IdentiteDeLaPrise } from './lieuFlow';
 import type { ContrepartieDeMarchandage, OpposantDeMarchandage } from './pendings/test';
 import type { DeTombe, LotDeDes } from './pendings/lotDeDes';
@@ -28,9 +30,12 @@ import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { piloteIAAgit, tirageVisible } from './netOwnership';
-import { displayStep, idDansLaSequence, surfaceDuMonde } from './rollSeam';
+import { displayStep } from './etapesSansTest';
+import { idDansLaSequence } from './rollSeam';
+import { surfaceDuMonde } from './surfaceDesJets';
 import { tablesPosees, type PartDeTable } from './tablesPosees';
-import { purposeDeLaCascadeEnCours, pushStep, startCascade, type CascadeApplier } from './cascade';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
+import { pushStep, startCascade, type CascadeApplier } from './cascade';
 
 /** L'état qu'un générateur lit. */
 export type EtatDeLEtal = Jeu & CatalogueDeLaPartie;
@@ -137,7 +142,7 @@ export function ouvrirLeLot(get: Get, set: Set, lot: LotDuMarche, label: PlayerT
 export type EtalDuJour = { jour: number } & ({ cible: 'port'; etal: PortState } | { cible: 'land'; etal: LandMarketState });
 
 /** Ouvre l'étal du lieu `placeId` par son lot `lot`, titré `label` ; déjà vu ce jour-là (`rangerLEtal`), tel qu'il a été
- *  laissé, sans dé, à la compagnie du lot. MSRC 40 l.25 */
+ *  laissé, sans dé, à la compagnie du lot. MSRC 40 l.23 */
 export function ouvrirEtal(get: Get, set: Set, lot: Extract<LotDuMarche, { cible: EtalDuJour['cible'] }>, placeId: IdDeLieu, label: PlayerText): void {
   const range = etalsDuJour(get()).find((e) => estLEtal(e, lot.cible, placeId));
   if (range) return void set(range.cible === 'port' ? { port: range.etal } : { landMarket: { ...range.etal, ...(lot.cible === 'land' && { compagnie: lot.compagnie }) } });

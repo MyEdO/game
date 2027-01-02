@@ -69,7 +69,7 @@ describe('#1675 — projection des Flows d’Amputation', () => {
     const plaie = 'Plaie d’amputation — Résistance Accessible (+20)';
     expect(faits(fiche)['Jets d’Amputation']).toBe(`${perte} puis ${plaie}`);
     expect(rubrique(fiche, `${perte} — si le jet échoue`)).toEqual([
-      'À Terre', 'perd Orteil(s) amputé(s), et un de plus par DR en dessous de 0 — Amputation', `Puis, ${plaie}`,
+      'À Terre', 'perd Orteils amputés, et un de plus par DR en dessous de 0 — Amputation', `Puis, ${plaie}`,
     ]);
     expect(rubrique(fiche, `${plaie} — si le jet échoue`)).toEqual(CHOC_DE_LA_PLAIE);
     expect(titres(fiche)).not.toContain(`${perte} — si le jet réussit`);
@@ -86,7 +86,7 @@ describe('#1675 — projection des Flows d’Amputation', () => {
     expect(faits(fiche)['Jets d’Amputation']).toBe(`${perte} puis ${plaie}`);
     expect(faits(fiche).Quand).toBe('Une fois la rencontre terminée');
     expect(rubrique(fiche, `${perte} — si le jet échoue`)).toEqual([
-      'perd Orteil(s) amputé(s) — Amputation', `Puis, ${plaie}`,
+      'perd Orteils amputés — Amputation', `Puis, ${plaie}`,
     ]);
     expect(rubrique(fiche, `${plaie} — si le jet échoue`)).toEqual(CHOC_DE_LA_PLAIE);
     expect(titres(fiche)).not.toContain(`${perte} — si le jet réussit`);

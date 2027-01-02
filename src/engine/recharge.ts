@@ -17,6 +17,7 @@ export interface RechargeDAventure {
   aventure: true;
 }
 
+/** La façon dont une capacité retrouve ses usages : par durée ou par aventure. */
 export type Recharge = RechargeHoraire | RechargeDAventure;
 
 /** Le pouvoir d'un exemplaire : la source qui le déclare, ou le Sort qu'on lit d'un objet qui en porte plusieurs, et sa recharge. */

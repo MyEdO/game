@@ -1,17 +1,17 @@
-import type { z } from 'zod';
-import type { reglageDuTourSchema } from '../../data/schemas/defs-scenes/reglages';
 import type { IdDeCompagnie, IdDeModeDeVoyage, IdDePossession, IdDeRoute } from '../designations';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
-import type { Id } from '../../data/schemas/grammaire/ref';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import type { ButDeCampagne } from '../../engine/journal';
-import type { IssueDuCamp } from '../../engine/combat';
+import type { ButDeCampagne } from '../../engine/butsDeCampagne';
+import type { IssueDuCamp } from '../../engine/toucheResolue';
+import type { Id } from '../../data/schemas/grammaire/ref';
 import type { Bande } from '../bandeDeRencontre';
 import type { EtatDEtape } from '../voyageursDuTrajet';
 import type { TravelMode } from '../../engine/travel';
 import type { EffectifDuLieu } from '../../data/schemas/grammaire/effectif';
 import type { Approche } from '../approches';
+import type { z } from 'zod';
+import type { reglageDuTourSchema } from '../../data/schemas/defs-scenes/reglages';
 
 /** L'ordre d'une compagnie pour un tour : tenir son lieu, occupée par une offre qui prend le tour (`occupee`) ou libre d'en recevoir un autre, assaillir la place qu'elle assiège ou qui l'assiège (`peutAssaillir`, MyEdO/game#7708), y travailler (`seMettreAuTravail`), en rejoindre les hommes et s'y dissoudre (`rejoindreSonLieu`, MyEdO/game#7672), guetter de ce lieu les voyageurs de la route `route`, ou qui gagne le lieu `lieu` (`embuscadesDuTour`, DSLF 099 l.7), approcher la place voisine `lieu` (`noyau/approches.ts`, MyEdO/game#7710), sortir de son camp au lieu `lieu`
  *  ou y porter ce camp (`noyau/camps.ts`, MyEdO/game#7875), ou voyager par la route

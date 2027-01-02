@@ -6,7 +6,8 @@
  */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { isActionLocked, isOutOfAction } from '../engine/conditions';
+import { isActionLocked } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { poursuitQuiSeDesengage } from '../engine/combatFeatures/dispatch';
 import { entreeDeGeste } from '../engine/journal';
 import { nomDe } from '../engine/nom';
@@ -31,7 +32,8 @@ import { poseEn } from './monde/poseDuCorps';
 import { combatGeomOf, desengagerLeCouple, mountMovement, testDuCavalier } from './mount';
 import { refusSansMouvement } from './refusDuTour';
 import { CONTEXTE_DE_LA_COURSE } from './coureurs';
-import { choiceStep, idDansLaSequence, monoStep, openSequence, surfaceDuChoix } from './rollSeam';
+import { choiceStep, idDansLaSequence, monoStep, openSequence } from './rollSeam';
+import { surfaceDuChoix } from './surfaceDesJets';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 

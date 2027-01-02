@@ -3,7 +3,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openCombatEndCascade } from './combat/finDeCombat';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { applyOps } from '../engine/ops';
 import { diseaseDefs } from '../engine/disease';
 import { easeDifficulty } from '../engine/tests';
@@ -11,6 +11,10 @@ import { modificateurDeDifficulte } from '../engine/types';
 import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,10 +40,10 @@ const get = (() => ({ battle: { combatants: [] } })) as never;
 
 describe('Contagieux (Type) — transmission au toucher (EDO 82 l.59-61)', () => {
   it('touche SANS perte de PB → exposition quand même (« au toucher », ≠ Infecté), avec shift −2 + instant', () => {
-    const atk = mk({ traits: [{ id: 'contagieux', arg: 'fievre-du-rongeur' }] as never });
+    const atk = mk({ traits: [{ id: 'contagieux', arg: 'fievre-de-test' }] as never });
     const vic = mk({ id: 'v', camp: 'groupe' });
     fireTriggers(get, atk, 'onHit', { victim: vic, woundsDealt: 0 } as never);
-    expect(vic.diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true, transmetteur: { groupes: [], traits: ['contagieux'] } }]);
+    expect(vic.diseaseExposure).toEqual([{ disease: 'fievre-de-test', difficultyShift: -2, instant: true, transmetteur: { groupes: [], traits: ['contagieux'] } }]);
   });
 
   it('trait posé SANS arg (Type manquant) → op droppée (aucune exposition, pas de plantage)', () => {
@@ -51,18 +55,18 @@ describe('Contagieux (Type) — transmission au toucher (EDO 82 l.59-61)', () =>
 
   it('double exposition à la MÊME maladie (Maladie (Type) puis Contagieux) → fusion en gardant la PIRE', () => {
     const vic = mk({ id: 'v', camp: 'groupe' });
-    applyOps(vic, [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }], { auteurId: null, idNeuf: idsDeTest });
-    applyOps(vic, [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' }, difficultyShift: -2, incubation: 'instant' }], { auteurId: null, idNeuf: idsDeTest });
-    expect(vic.diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true }]);
+    applyOps(vic, [{ op: 'exposeDisease', disease: { id: 'fievre-de-test' } }], { auteurId: null, idNeuf: idsDeTest });
+    applyOps(vic, [{ op: 'exposeDisease', disease: { id: 'fievre-de-test' }, difficultyShift: -2, incubation: 'instant' }], { auteurId: null, idNeuf: idsDeTest });
+    expect(vic.diseaseExposure).toEqual([{ disease: 'fievre-de-test', difficultyShift: -2, instant: true }]);
     // L'ordre inverse donne le même résultat (le plus dur gagne, pas le dernier).
     const vic2 = mk({ id: 'v2', camp: 'groupe' });
-    applyOps(vic2, [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' }, difficultyShift: -2, incubation: 'instant' }], { auteurId: null, idNeuf: idsDeTest });
-    applyOps(vic2, [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }], { auteurId: null, idNeuf: idsDeTest });
-    expect(vic2.diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true }]);
+    applyOps(vic2, [{ op: 'exposeDisease', disease: { id: 'fievre-de-test' }, difficultyShift: -2, incubation: 'instant' }], { auteurId: null, idNeuf: idsDeTest });
+    applyOps(vic2, [{ op: 'exposeDisease', disease: { id: 'fievre-de-test' } }], { auteurId: null, idNeuf: idsDeTest });
+    expect(vic2.diseaseExposure).toEqual([{ disease: 'fievre-de-test', difficultyShift: -2, instant: true }]);
   });
 
   it('bilan de fin de combat : le Test de Contraction est 2 NIVEAUX plus difficile (Accessible → Complexe)', () => {
-    const a = mk({ id: 'a', label: 'A', camp: 'groupe', diseaseExposure: [{ disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true }] });
+    const a = mk({ id: 'a', label: 'A', camp: 'groupe', diseaseExposure: [{ disease: 'fievre-de-test', difficultyShift: -2, instant: true }] });
     banc.setState({ battle: { combatants: [a], order: ['a'], turn: 0, round: 1, log: [], over: null } as never, party: [mk({ id: 'a', camp: 'groupe' })] });
     openCombatEndCascade(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     // #1117 L4 : le Test de Contraction est une RANGÉE de la bande de son entrée de règle (Contagion),
@@ -70,7 +74,7 @@ describe('Contagieux (Type) — transmission au toucher (EDO 82 l.59-61)', () =>
     const bande = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'maladieDeFinDeCombat')!;
     const row = bande.participants!.find((r) => r.id === 'a')!;
     const base = 30; // Résistance = E 30, sans avance
-    expect(diseaseDefs()['fievre-du-rongeur'].contractDifficulty).toBe('accessible'); // normale : +20
+    expect(diseaseDefs()['fievre-de-test'].contractDifficulty).toBe('accessible'); // normale : +20
     expect(easeDifficulty('accessible', -2)).toBe('complexe'); // « 2 niveaux plus difficile » : −10
     expect(row.target).toBe(base + modificateurDeDifficulte('complexe', '4e')); // 30 − 10 = 20 (vs 50 sans Contagieux)
     expect(row.meta?.instant).toBe(true);
@@ -78,27 +82,27 @@ describe('Contagieux (Type) — transmission au toucher (EDO 82 l.59-61)', () =>
 
   it('contractée → incubation « Instantanée » : la maladie démarre ACTIVE (symptômes immédiats)', () => {
     seedBattleRng(4); // 1er d100 = 93 → Test de Contraction raté (cible 20)
-    const a = mk({ id: 'a', label: 'A', camp: 'groupe', diseaseExposure: [{ disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true }] });
+    const a = mk({ id: 'a', label: 'A', camp: 'groupe', diseaseExposure: [{ disease: 'fievre-de-test', difficultyShift: -2, instant: true }] });
     banc.setState({ battle: { combatants: [a], order: ['a'], turn: 0, round: 1, log: [], over: null } as never, party: [mk({ id: 'a', camp: 'groupe' })] });
     openCombatEndCascade(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     const bande = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'maladieDeFinDeCombat')!;
     banc.getState().jetLancer('cascadeEnBande', bande.participants![0].id);
     banc.getState().jetValider('cascade');
-    const dz = a.diseases?.find((d) => d.id === 'fievre-du-rongeur');
+    const dz = a.diseases?.find((d) => d.id === 'fievre-de-test');
     expect(dz).toBeTruthy();
     expect(dz!.phase).toBe('active'); // incubation « Instantanée » (3d10+5 jours d'incubation SAUTÉS)
   });
 
   it('SANS Contagieux (Infecté simple) : difficulté normale et incubation tirée (non-régression)', () => {
     seedBattleRng(4);
-    const a = mk({ id: 'a', label: 'A', camp: 'groupe', diseaseExposure: [{ disease: 'fievre-du-rongeur' }] });
+    const a = mk({ id: 'a', label: 'A', camp: 'groupe', diseaseExposure: [{ disease: 'fievre-de-test' }] });
     banc.setState({ battle: { combatants: [a], order: ['a'], turn: 0, round: 1, log: [], over: null } as never, party: [mk({ id: 'a', camp: 'groupe' })] });
     openCombatEndCascade(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     const bande = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'maladieDeFinDeCombat')!;
     expect(bande.participants![0].target).toBe(30 + modificateurDeDifficulte('accessible', '4e')); // 50 — difficulté RAW de la maladie
     banc.getState().jetLancer('cascadeEnBande', bande.participants![0].id); // 93 → raté
     banc.getState().jetValider('cascade');
-    const dz = a.diseases?.find((d) => d.id === 'fievre-du-rongeur');
+    const dz = a.diseases?.find((d) => d.id === 'fievre-de-test');
     expect(dz).toBeTruthy();
     expect(dz!.phase).toBe('incubation'); // incubation 3d10+5 jours (RAW), pas « Instantanée »
   });

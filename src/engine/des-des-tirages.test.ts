@@ -7,12 +7,13 @@ import type { OpsCtx } from './ops/contexte';
 import { demandesDeDes, tablesDepliees } from './faitsDOp';
 import { itemFromTrappingById } from './items/gabarit';
 import { objetsAPrix } from './items/inventaire';
-import { deitySkills } from './magic';
+import { deitySkills } from './canauxDeMagie';
 import { idsDeTest } from './idsDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import type { DiceSpec } from './dice';
 import { cibleTiree, deDeCible } from '../data/schemas/catalogue/obsessions';
 import { mutationTableRows, natureDeMutationDe } from '../data/schemas/catalogue/mutations';
+import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { garanti } from '../lib/garanti';
@@ -99,7 +100,7 @@ describe('les dés d’un tirage d’op', () => {
     const de = { dice: { n: 1, sides: 10 } };
     const unites = [de, { sum: [de, { sinPoints: true }] }, { times: [de, 2] }]
       .flatMap((durationDays) => demandesDeDes([{ op: 'deitySkillMod', pick: 'all', mod: -10, durationDays } as GameOp], c, { ...CONTEXTE, divinite: 'sigmar' }).map((d) => d.unite));
-    expect(unites).toEqual(['jours', undefined, undefined]);
+    expect(unites).toEqual([t('jet.unite.jours'), undefined, undefined]);
   });
 
   it('`push` au hasard : un dé sur les huit caps, et la poussée part au cap tombé (VDM 69 l.35)', () => {

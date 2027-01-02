@@ -154,7 +154,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -260,7 +262,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": true
       },
       {
         "when": {
@@ -342,9 +346,12 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": true
       }
-    ]
+    ],
+    "faitAccompli": true
   },
   {
     "id": "aveugle",
@@ -520,7 +527,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -685,7 +694,10 @@
     "icon": "etat/brise",
     "gravite": 70,
     "marqueCouleur": "#c060c0",
-    "marqueVisuel": "effroi",
+    "marqueVisuel": "deroute",
+    "rendu": {
+      "id": "deroute"
+    },
     "variants": [
       {
         "when": {
@@ -840,7 +852,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -965,7 +979,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -1514,7 +1530,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -1707,7 +1725,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -1813,7 +1833,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": true,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       },
       {
         "when": {
@@ -1886,7 +1908,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": true,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       },
       {
         "when": {
@@ -1947,7 +1971,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": true,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -2111,7 +2137,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       },
       {
         "when": {
@@ -2196,7 +2224,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": true,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -2342,7 +2372,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -2662,7 +2694,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -2845,7 +2879,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -3156,7 +3192,7 @@
     "source": {
       "book": "sylvania",
       "page": 23,
-      "note": "SYL 09 l.137"
+      "note": "SYL 09 l.135"
     },
     "descRef": {
       "book": "sylvania",
@@ -5082,7 +5118,9 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
-        "reparation": null
+        "retireParLaToilette": null,
+        "reparation": null,
+        "faitAccompli": null
       }
     ]
   },
@@ -5152,6 +5190,7 @@
       "page": 185,
       "note": "CRB 042 l.45-49"
     },
+    "maison": "Se laver et se changer va de soi au repos de la nuit, sous un toit ou au bord d’une rivière, d’un lac ou de la mer ; un Sort de toilette le fait partout.",
     "nonCumulable": true,
     "marqueCouleur": "#93613e",
     "passive": [
@@ -5163,7 +5202,8 @@
       }
     ],
     "condition": true,
-    "persistsAfterCombat": true
+    "persistsAfterCombat": true,
+    "retireParLaToilette": true
   },
   {
     "id": "panique",

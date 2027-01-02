@@ -33,7 +33,7 @@ function catalogueDeRecolte(harvest: HarvestProfile, size: SizeCategory) {
 const cataloguePetit = catalogueDeRecolte(rare, 'petite');
 
 describe('harvest — Précieuses Entrailles (ZI)', () => {
-  // ZI 46 l.52-64, LDB 10 l.939
+  // ZI 46 l.50-62, LDB 10 l.939
   it('relit le profil et le même talent de taille sous A, B, puis A', () => {
     const catalogueGrand = catalogueDeRecolte(exotique, 'grande');
     const lire = (cat: typeof catalogueGrand) => {
@@ -48,7 +48,7 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
     expect([lire(catalogueGrand), lire(cataloguePetit), lire(catalogueGrand)]).toEqual([a, b, a]);
   });
 
-  // ZI 46 l.148
+  // ZI 46 l.146
   it('exemple du livre, 4 Enc et le prix selon la conservation', () => {
     const conserve = harvestYield(exotique, 'grande', 0, 'conserve');
     expect(conserve.enc).toBe(4);
@@ -56,18 +56,18 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
     expect(formatMoney(harvestYield(exotique, 'grande', 0, 'pourri').total)).toBe('3 CO');
   });
 
-  // ZI 46 l.137-140
+  // ZI 46 l.135-138
   it('Frais double le prix standard', () => {
     expect(formatMoney(harvestYield(exotique, 'grande', 0, 'frais').total)).toBe('48 CO');
   });
 
-  // ZI 46 l.52-58
+  // ZI 46 l.50-56
   it('produit la quantité exploitable selon la Taille', () => {
     expect((['inf-moyenne', 'moyenne', 'grande', 'enorme', 'monstrueuse'] as const)
       .map((taille) => harvestYield(exotique, taille, 0, 'conserve').enc)).toEqual([1, 2, 4, 8, 16]);
   });
 
-  // ZI 46 l.64
+  // ZI 46 l.62
   it('chaque Degré d’échec retire un cran de quantité, jusqu’à 0', () => {
     expect(harvestYield(exotique, 'grande', 0, 'conserve').enc).toBe(4);
     expect(harvestYield(exotique, 'grande', -1, 'conserve').enc).toBe(2);
@@ -77,12 +77,12 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
     expect(harvestYield(exotique, 'enorme', -2, 'conserve').enc, 'exemple du livre').toBe(2);
   });
 
-  // ZI 46 l.54-58
+  // ZI 46 l.52-56
   it('lit la Taille par l’id du Trait', () => {
     expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'monstrueuse' }] }, cataloguePetit)).toBe('monstrueuse');
   });
 
-  // ZI 46 l.54
+  // ZI 46 l.52
   it('« Inférieure à Moyenne » regroupe les trois catégories sous Moyenne', () => {
     expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'petite' }] }, cataloguePetit)).toBe('inf-moyenne');
     expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'tresPetite' }] }, cataloguePetit)).toBe('inf-moyenne');

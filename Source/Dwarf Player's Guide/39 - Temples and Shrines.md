@@ -190,9 +190,7 @@ Alarm, Communication, Disclosure, Enemy Detection, Luck, Sanctuary
 
 **Major Festivals:** Sonnstill (*Zhomerstikul*)
 
-**Common Holy Symbols:** Stylised stone thrower, rope
-
-and pulley, Morgim's rune
+**Common Holy Symbols:** Stylised stone thrower, rope and pulley, Morgim's rune
 
 Morgrim is the son of Grimnir and Valaya and the first Dwarf engineer. After Grungni's warning of the Coming of Chaos, Morgrim and his clan crafted bolt and stone throwers of all sizes. They also devised traps to form the first line of defence against the invading hordes. Morgrim journeyed part way to the Chaos Wastes with Grimnir, but his father bade his son to return with one of his signature axes to ensure the continued aggressive defence of the Dwarfs until the Warpgate was closed. Morgrim is usually portrayed as a mail-clad Dwarf wearing a belt hung with tools typical of a Dwarf engineer. In most depictions, Morgrim has dust in his hair and beard with his hands covered in grease. He carries one of his father's axes, *Onkegruni* ('Widow-Maker').
 

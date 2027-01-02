@@ -1,25 +1,40 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
+import { doorAt, porteNonSecrete, setDoorOpen, setDoorRevealed } from './monde/gestesDePorte';
 import {
-  doorAt, doorKey, emptyScene, porteAuteur, porteEnJeu, porteMasquee, porteNonSecrete, porteRevelee, secretAuteur, secretKey,
-  croiseeOuverte, setDoorOpen, setDoorRevealed, verrousDeLArete, verrousMis, wallBetween, wallIsOpen, type Scene, type WallSeg,
+  doorKey,
+  porteAuteur,
+  porteEnJeu,
+  porteMasquee,
+  porteRevelee,
+  secretAuteur,
+  secretKey,
+  wallBetween,
+  wallIsOpen,
+  type Scene,
+  type WallSeg,
+  croiseeOuverte,
+  verrousDeLArete,
+  verrousMis,
 } from './monde/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
-import { setDoorSchema, type Effect } from '../data/schemas/defs-scenes/effets';
+import { setDoorSchema } from '../data/schemas/defs-scenes/variantesDEffet';
+import { type Effect } from '../data/schemas/defs-scenes/effets';
 import { roomPortals } from './monde/roomPortals';
 import { buildScene } from './mapSpec';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * PORTE SECRÈTE — `EDO 58 l.241` (« Cette porte ne peut être découverte qu'après la réussite d'un Test
+ * PORTE SECRÈTE — `EDO 58 l.239` (« Cette porte ne peut être découverte qu'après la réussite d'un Test
  * de Perception Complexe (-10) »), `LDB 09 l.397`. Tant qu'elle n'est pas révélée, l'arête n'est PAS
  * une porte pour le jeu (`porteEnJeu`) : elle bloque comme un mur, ne s'offre pas, ne s'enrôle pas.
  */

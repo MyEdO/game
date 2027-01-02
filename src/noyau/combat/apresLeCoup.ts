@@ -23,7 +23,7 @@ import { jouerLaSuiteDuCoup } from './suiteDuCoup';
 import { reconcilierLOffre } from './attaque';
 import { autreCoupEnCours, coupEnCours } from './defense';
 import { armeDeLAutreMain } from './resolution';
-import { offrirLaSecondeArme } from './gratuites';
+import { offrirLaSecondeArme, porteUneGratuiteDeTouche, toucheOffreSesGratuites } from './gratuites';
 import type { Combatant } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { dansUnEvenement } from './triggeredTest';
@@ -33,15 +33,18 @@ import { entreeDeFait } from '../../engine/faits';
 import { drainPendingLog, revealPurpose } from '../effets/journal';
 import { EVT, bus } from '../bus';
 import { checkBattleOver, cloreLaReprise } from './finDeCombat';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { qualiteACapacite } from '../../engine/qualities/dispatch';
-import { pushChoice, pushDie } from '../rollSeam';
+import { pushChoice } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import { t as tr } from '../../i18n';
 import { ciblesDeLaVolee } from './deplacement';
 import { tenuParUnHumain } from '../sieges';
 import { nomDe } from '../../engine/nom';
 import type { SuiteDeCoup } from '../pendings/coup';
-import { type AttackResult, type IncidentDuCoup, type SuiteDuMode, armeDeMainPrincipale, toucheDuTestDeDefense } from '../../engine/combat';
+import { type AttackResult, type IncidentDuCoup, type SuiteDuMode } from '../../engine/modeDeCombat';
+import { armeDeMainPrincipale } from '../../engine/combat';
+import { toucheDuTestDeDefense } from '../../engine/toucheResolue';
 import { bouclierPorte } from '../../engine/items/lots';
 import { reculPerturbant } from '../combatPlacement';
 import { jouerLeDesarmement } from './desarmement';
@@ -126,8 +129,8 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
           // Les gratuites « à la touche » et la seconde arme suivent l'enchaînement qui tient la main, sauf derrière la 2ᵉ
           // frappe de la machine, qui les porte (`premiere`). LDB 10 l.72
           const { passe, gratuitesALaTouche, dualMain } = q.suite;
-          if (get().battle && gratuitesALaTouche && !dualMain) {
-            confierLaSuite(set, [{ verbe: 'apresCoup', queue: { ...q, suite: { passe, gratuitesALaTouche, enchainement: { mode: 'aucun' } }, depuis: 'suite' } }]);
+          if (get().battle && !dualMain && (gratuitesALaTouche || (toucheOffreSesGratuites(get, attacker, q.suite) && porteUneGratuiteDeTouche(get, attacker)))) {
+            confierLaSuite(set, [{ verbe: 'apresCoup', queue: { ...q, suite: { passe, ...(gratuitesALaTouche ? { gratuitesALaTouche } : {}), enchainement: { mode: 'aucun' } }, depuis: 'suite' } }]);
           }
           return true;
         }

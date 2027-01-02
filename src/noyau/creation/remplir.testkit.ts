@@ -5,21 +5,14 @@ import {
   draftStatus,
   avecLaFaceDeCaracteristique,
   avecLaSpecialisation,
-  avecLeJetDuPhysique,
-  avecLesRangsDuNom,
-  avecLeJetDeCarriere,
-  avecLeJetDEspece,
   avecLeJetDuSigne,
   avecLeJetDuTalent,
   specialisationsLibres,
   desDesDotations,
-  desDuPhysique,
-  nomATirer,
-  physiqueATirer,
   tiragesDeTalentAFaire,
-  type CreatorDraft,
-  type StepId,
 } from './brouillon';
+import { avecLeJetDuPhysique, avecLesRangsDuNom, desDuPhysique, nomATirer, physiqueATirer, type StepId } from './choixDuBrouillon';
+import { avecLeJetDeCarriere, avecLeJetDEspece, type CreatorDraft } from './tiragesDuBrouillon';
 import { CHAR_KEYS } from '../../engine/types';
 import { remplirJusquAuTirage } from './defauts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';

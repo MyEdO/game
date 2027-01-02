@@ -14,13 +14,14 @@
 import { describe, it, expect } from 'vitest';
 import { schema as spellsSchema } from './schemas/defs/magie/spells';
 import { spells } from './index';
-import { arcanePhenomena } from './arcanePhenomena';
 import { castingNumberOf } from '../engine/magic';
 import { effectiveCastingNumber, type CastingNumberMod } from '../engine/castingNumber';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import { versDisque } from './schemas/grammaire/prose';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+
+const { phenomena: arcanePhenomena } = catalogueDuProcessus()['arcane-phenomena.json'];
 
 /** Entrée de sort RÉELLE (Caresse de Laniph), re-taguée Rituel — même forme que la donnée committée. */
 const asRituel = () => {

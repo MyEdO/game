@@ -15,7 +15,10 @@
 //
 // Une racine appartient à UNE gate : `couverture()` rend rouge, nominativement, tout test qu'aucune
 // racine ne prend (orphelin) ou que deux prennent (doublon) — garde `testsParGate.test.mjs`.
-import { GitIndisponible, TRAVAIL, depotDe, listerImage } from '../guards/lib/gitPorte.mjs'
+import { GitIndisponible } from '../guards/lib/git/verdict.mjs'
+import { TRAVAIL } from '../guards/lib/git/reperes.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { listerImage } from '../guards/lib/git/images.mjs'
 
 /** Le chemin POSIX relatif `rel` est-il un test `scripts/**` joué par `node --test` ? */
 export const estTestNode = (rel) => rel.startsWith('scripts/') && rel.endsWith('.test.mjs')

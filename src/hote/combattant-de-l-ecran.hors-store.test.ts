@@ -14,7 +14,7 @@ import { deuxCompagnies } from '../noyau/compagnies.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { placeDuHeros } from '../noyau/compagnies';
 import { porteurParId, pretiresOfferts } from '../noyau/index';
-import { combattantDeLEcran } from './projection';
+import { combattantDeLEcran } from './figurinesEnVue';
 import { zonesDeLaPartie } from './groupe';
 import type { Ligne, Portrait } from './elements';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';

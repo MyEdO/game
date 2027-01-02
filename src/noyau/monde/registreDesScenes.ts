@@ -4,7 +4,8 @@
  * catalogue qui la fait entrer en jeu : ponts de ses navires posés et lisière semée (`sceneEnJeu`, #3686,
  * MyEdO/game#6459), dérivés à la lecture (`sceneDuRegistre`) ; une scène déjà en jeu n'y entre pas (#6523).
  */
-import { sansLesEntites, type Scene, type SceneDeLaPartie } from './scene';
+import type { Scene } from './scene';
+import type { SceneDeLaPartie } from './sceneDeLaPartie';
 import { sceneEnJeu, type SceneEnJeu } from '../lisiere';
 import { sceneDeLaMutation } from './sceneInstance';
 import { avecLesZonesPosees, solsDesZones, zoneEpuisee } from './zones';
@@ -13,8 +14,10 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { lieuDeLaScene, placeServices, type MapPlace, type WorldMap } from '../worldMap';
+import type { MapPlace, WorldMap } from '../worldMap';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
+import { lieuDeLaScene, placeServices } from '../worldMap';
+import { sansLesEntites } from './sceneDeLaPartie';
 
 /** Une scène auteur du registre et le catalogue qui la fait entrer en jeu. */
 export interface SceneDuRegistre {
@@ -105,14 +108,16 @@ export function poserLeRegistre(scenes: Readonly<Record<string, SceneDuRegistre>
 }
 
 /** Les scènes du registre : celles qu'une transition rejoint (`sceneDuRegistre`), la désignation d'une scène
- *  (`DESIGNATIONS`, `designations.ts`) et la garde de partage (#2097). */
+ *  (`DESIGNATIONS`, `designations.ts`) et la garde de partage (#2097).
+ * @internal
+ */
 export function scenesDuRegistre(): SceneEnJeu[] {
   return Object.values(sceneRegistry).map((r) => sceneEnJeu(r.auteur, r.cat));
 }
 
 type PaquetSnapshotte = { scenes: readonly Scene[]; narratif: NarratifBlock } | null | undefined;
 
-/** La couche narrative runtime (`HORS_SAVE`, `persistance/save.ts`) que RE-DÉRIVE le paquet de campagne `doc`. Lue par
+/** La couche narrative runtime (`HORS_SAVE`, `persistance/formeDeLaSave.ts`) que RE-DÉRIVE le paquet de campagne `doc`. Lue par
  *  le chargement d'une save (`chargerLaSave`), qui n'enregistre aucune scène : la partie qui s'ouvre sur l'état chargé
  *  les enregistre (`ouvrirLeProprietaire`, #4862) ; et par cette ouverture, pour une partie neuve. MyEdO/game#7020 */
 export function narratifDuPaquet(doc: PaquetSnapshotte): { campaignNarratif?: NarratifBlock } {

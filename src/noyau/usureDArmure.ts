@@ -7,7 +7,8 @@ import { briserLaPiece, userLaPieceA } from '../engine/items/usure';
 import { itemLabel } from '../engine/items/don';
 import { objetTenu } from '../engine/items/gabarit';
 import { entreeDeFait, faitDObjet, type Applique, type FaitDObjet } from '../engine/faits';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -17,7 +18,8 @@ import { hitLocationSchema, issueDUsureSchema } from '../data/schemas/grammaire/
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { conditionCtxDe } from './bourseFlow';
-import { pushStep, type TableStepDef } from './cascade';
+import { pushStep } from './cascade';
+import { type TableStepDef } from './tableDEtape';
 import { cloreLaReprise } from './combat/finDeCombat';
 import { recompterLeCoupDevie, solderLeCoup } from './combat/critiquesDuCoup';
 import { reprendreLeCritiqueSuspendu, suspendreLeCritique, type CoupDevie } from './combat/critique';
@@ -27,15 +29,18 @@ import { revealPurpose } from './effets/journal';
 import { diviseurDeReparation } from '../engine/repair';
 import { touchActors } from './combatOrParty';
 import type { IdDObjet } from './designations';
-import type { CritiqueSuspendu, Jeu } from './etat';
+import type { CritiqueSuspendu } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { porteurParId } from './monde/combatants';
-import { tablesTirees } from './partyFlow';
+import { tablesTirees } from './progressionDuHeros';
 import { refuserGeste } from './refusVisible';
 import { MINUTES_PAR_TEST, objetATravailler, objetPorte } from './reparationFlow';
-import { candidatsDuTest, openPartyTest, tableStep } from './rollSeam';
+import { candidatsDuTest } from './jetDeGroupe';
+import { openPartyTest } from './rollSeam';
+import { tableStep } from './etapesATable';
 import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire } from './verrousDeFiche';
@@ -132,7 +137,7 @@ export function creerActionsDuMecanisme(get: Get, set: Set) {
 function jouerLUsure(get: Get, set: Set, step: CascadeStep, devie?: CritiqueSuspendu): { applique: Applique; dejaDites?: true } | undefined {
   const tire = step.table?.result;
   if (!tire) return;
-  const uid = String(step.meta?.itemUid);
+  const uid = garanti(step.meta?.itemUid, step.id, 'objet');
   const porteur = porteurParId(get(), garanti(step.actorId, step.id, 'porteur de la pièce'));
   const it = porteur?.items?.find((i) => i.uid === uid);
   const lieu = hitLocationSchema.parse(step.meta?.localisation);
@@ -168,7 +173,7 @@ export const TABLES = {
     },
     /** L'heure de travail, à l'allure de l'artisan, passe quel que soit le résultat. ADE3 27 l.28 ; CRB 021 l.688 */
     deblocageDuMecanisme: entrepris((get, set, step, hero) => {
-      const uid = String(step.meta?.itemUid);
+      const uid = garanti(step.meta?.itemUid, step.id, 'objet');
       const porte = objetPorte(get(), uid);
       if (hero) cloturer(get, set, MAIN_RENDUE, [{ verbe: 'avancerHorloge', minutes: MINUTES_PAR_TEST / diviseurDeReparation(hero, step.teste?.skill, get().catalogue) }]);
       if (!step.result?.success || !hero || !porte) return;

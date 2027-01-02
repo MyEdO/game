@@ -1,5 +1,5 @@
 // LIGNE DE CORPS PRISE POUR UN TITRE (#5382) : une extraction pose une marque `#` sur la suite d'une phrase ou sur
-// l'étiquette d'un champ de carrière, qui ouvre alors une section au parseur (`src/data/schemas/source/decoupe.ts`).
+// l'étiquette d'un champ de carrière, qui ouvre alors une section au parseur (`src/data/schemas/source/decoupe/chapitre.ts`).
 // Feuillet PUR ; consommateur : la famille `corps-en-titre` de `scripts/raw/check-source-format.mjs`.
 
 /** Un titre ATX, ses ancres, son glyphe de niveau et son gras de tête écartés. */

@@ -87,7 +87,7 @@ Dans le cadre de sa mission de récolte d'informations sur les ennemis des nains
 
 #### **Aventure de prestige : la filature des maraudeurs du Chaos**
 
-Récemment, un navire de guerre et plusieurs vaisseaux marchands des nains norses ont été victimes d'un guetapens au nord de la Baie des lames. Skaldor a reçu pour ordre de « déchaîner la colère de Grimnir sur les responsables de l'attaque ». Sa première tâche consiste à déterminer si les coupables sont des Sarls ou des Skaelings.
+Récemment, un navire de guerre et plusieurs vaisseaux marchands des nains norses ont été victimes d'un guet-apens au nord de la Baie des lames. Skaldor a reçu pour ordre de « déchaîner la colère de Grimnir sur les responsables de l'attaque ». Sa première tâche consiste à déterminer si les coupables sont des Sarls ou des Skaelings.
 
 Skaldor a besoin qu'un groupe de personnes robustes, discrètes et de confiance n'appartenant pas à la race des nains et sachant s'orienter dans la nature, suive la piste à partir des épaves, pénètre dans les terres, localise les perpétrateurs et lui fasse un rapport. Il n'a pas particulièrement envie que les Personnages massacrent des villageois norses, mais tuer des maraudeurs mérite toujours, selon lui, une récompense.
 

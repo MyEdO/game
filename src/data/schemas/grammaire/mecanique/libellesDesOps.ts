@@ -1,5 +1,5 @@
 import type { Regimes } from './regimes';
-import type { DeclarationsDOps } from './opsRecursives';
+import type { DeclarationsDOps } from './declarationsRecursives';
 
 // ============================================================================
 // FAMILLE MÉCANIQUE — tout nœud qui compose un `GameOp`, construit par `mecaniqueDe(regimes)`.
@@ -69,6 +69,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   reussiteDOffice: 'Réussite d’office à des Tests',
   decalageDeMeteo: 'Décaler les dés de météo',
   decalageDeSite: 'Décaler le dé d’un site',
+  trouvaillesAuMaximum: 'Porter les trouvailles d’une fouille à leur maximum',
+  coursMajore: 'Vendre plus cher les biens à cours',
   determinationAuTestEtendu: 'Détermination contre les Critiques à un Test étendu',
   disponibilite: 'Modif. des Tests de Disponibilité',
   statutAuxTests: 'Échelons de Statut en plus à des Tests sociaux',
@@ -181,6 +183,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   feuDuDecor: 'Feu du décor allumé, éteint, ou qui consume la corruption',
   agrandirLeDecor: 'Plante agrandie',
   porteDuDecor: 'Porte du décor déverrouillée ou refermée',
+  piegeAlentour: 'Pièges alentour cherchés ou désarmés',
   revelerLeDefaut: 'Défaut révélé d’une rune',
   taillerLObjet: 'Taille pour laquelle l’objet est fait',
   confisquer: 'Biens confisqués',
@@ -350,6 +353,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   convalescenceAbregee: 'Raccourcir la convalescence d’une lésion',
   guerisonDuJour: 'Guérison de la journée',
   aideMedicale: 'Aide Médicale',
+  toilette: 'Toilette',
   nourrir: 'Nourrir',
   blessureCritique: 'Subir une Blessure critique',
   cureCriticalWound: 'Guérir une Blessure critique',

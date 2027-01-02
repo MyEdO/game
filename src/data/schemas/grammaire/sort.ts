@@ -11,7 +11,7 @@ import { maisonSchema } from './valeurs/source';
 import { spellDurationSchema, valeurSpecialeDeSortSchema } from './valeurs/plages';
 import { conditionSchema, type Condition } from './mecanique/conditions';
 import { effetDeclencheDeManoeuvreSchema } from './mecanique/usages';
-import { executeesDe, flowSchema, mecaniqueDe } from './mecanique/opsRecursives';
+import { flowSchema, mecaniqueDe } from './mecanique/declarationsRecursives';
 import { flowTestSchema } from './mecanique/tests';
 import { REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
 import { refuserLesLecturesDuDR } from './mecanique/valeursDOp';
@@ -22,17 +22,10 @@ import { CIBLE_D_APPARTENANCE } from './sousListes';
 import { marquerProduit } from './interne/produits';
 import { choixDuLancement } from '../../../engine/spellRange';
 import { estOpABord } from '../../../engine/famillesDOps';
-import {
-  attendUnArgument,
-  carriedFlows,
-  conditionAttendUnArgument,
-  isEffectOp,
-  isFlowNode,
-  opsRetenues,
-  walkConditionLeaves,
-  walkFlow,
-  type Flow,
-} from '../../../engine/flowCore';
+import { attendUnArgument, conditionAttendUnArgument } from '../../../engine/marcheDuFlux';
+import { carriedFlows, isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
+import { opsExecutees } from './mecanique/opsExecutees';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
 export const spellRangeSchema = z.discriminatedUnion('kind', [
@@ -57,7 +50,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     kind: z.literal('area'),
     /** La dimension que `metres` nomme, celle que la Cible du sort chiffre et que l'axe Zone de Surincantation multiplie
      *  (LDB 47 l.15). Une ligne part du lanceur vers la visée : `ligne-largeur`, `metres` = largeur et longueur = portée
-     *  effective (LRCC 23 l.381) ; `ligne-longueur`, `metres` = longueur et `largeurM` requise (LRCC 23 l.191, l.195). */
+     *  effective (LRCC 23 l.379) ; `ligne-longueur`, `metres` = longueur et `largeurM` requise (LRCC 23 l.191, l.195). */
     span: enumNomme({ radius: 'rayon', diameter: 'diamètre', 'ligne-largeur': 'ligne, largeur nommée', 'ligne-longueur': 'ligne, longueur nommée' }),
     metres: formuleSansTirageSchema,
     maximum: z.literal(true).optional(),
@@ -72,8 +65,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     /** Elle touche aussi les Inconscients. VDM 39 l.63 */
     inconscients: z.literal(true).optional(),
     affects: conditionSchema.optional(),
-    /** Cibles que désigne le lanceur : un camp, ou tous avec ou sans lui. VDM 57 l.109-117 ; RM 48 l.19 */
-    choixDeCibles: enumNomme({ camp: 'le camp visé', lanceur: 'le lanceur s’épargne ou non' }).optional(),
+    /** Cibles que désigne le lanceur : un camp, tous avec ou sans lui, ou la zone ou celui seul qu'il vise. VDM 57 l.109-117 ; RM 48 l.19 ; HEPG 36 l.61 */
+    choixDeCibles: enumNomme({ camp: 'le camp visé', lanceur: 'le lanceur s’épargne ou non', uneOuZone: 'une seule cible, ou la zone' }).optional(),
     /** Joué sur chaque structure, mur ou porte que la Zone d'Effet franchit. LRCC 23 l.195-197 */
     structures: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
     /** Joué sur chacun qui se tient entre le lanceur et la Zone d'Effet. HCVM p.503 */
@@ -381,7 +374,7 @@ const seLitSurLeLanceur = (f: Condition): boolean => {
  *  toute autre Surincantation du lancer. TOS 28 l.5 ; TT 11 l.124 */
 const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   when: conditionSchema.optional(),
-  price: executeesDe().optional(),
+  price: opsExecutees().optional(),
   echelle: z.literal(true).optional(),
   marge: z.number().int().min(1).optional(),
   siDegats: z.literal(true).optional(),

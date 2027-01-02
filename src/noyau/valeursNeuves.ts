@@ -25,8 +25,8 @@ import {
 } from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
-import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { OP_DEFS, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { OP_DEFS } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { testFixeDEquipageSchema } from '../data/schemas/grammaire/mecanique/tests';
 import { classeDeProduit } from '../data/schemas/grammaire/produits';
 import { declarationDEnfants, ouverts } from '../data/schemas/grammaire/descente';
@@ -36,7 +36,6 @@ import { estObjet } from '../lib/objet.mjs';
 import type { Condition } from '../engine/flowCore';
 import { terrainsElectifs } from './monde/terrain';
 import { memoByRefDeps } from './monde/sceneMemo';
-import { EFFECT_HANDLERS } from './effets/effets';
 import {
   admetUneListe,
   ariteDuNoeud,
@@ -55,7 +54,6 @@ import {
   type VarianteDuNoeud,
 } from './codex/editFields';
 
-
 /** Règles optionnelles NUMÉRIQUES (`kind: 'param'`) — seules éligibles au terme `{rule}` d'une Formula
  *  (une règle-interrupteur ou un mode n'a pas de valeur à résoudre). Dérivée du registre, jamais listée. */
 const parametresDuCatalogue = memoParIdentite((cat: Catalogue) => collectionDuCatalogue('reglesOptionnelles', cat).filter((r) => r.kind === 'param'));
@@ -63,7 +61,7 @@ export const paramsDeRegle = (cat: Catalogue = catalogueDuProcessus()) => parame
 
 /** Forme de CHAQUE option de la grammaire (`formulaSchema`, `formulaSinSchema` —
  *  `grammaire/valeurs/formules.ts`). La totalité se vérifie par énumération du schéma
- *  (`GameOpEditor.formule-totale.test.tsx`). */
+ * . */
 export type FormulaShape =
   | 'lit' | 'bonus' | 'char' | 'dice' | 'times' | 'rolled' | 'indice' | 'pions' | 'ecartAvantage'
   | 'blessuresInfligees' | 'degatsDuCoup' | 'blessuresMax' | 'blessuresRestantes' | 'misHorsDeCombat' | 'tailleDuNavire' | 'valeurCargaison' | 'bareme' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche'
@@ -196,7 +194,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'teinter': return { op: 'teinter', slot: 'cheveux', couleur: { id: '' } };
     case 'penitenceAchevee': return { op: 'penitenceAchevee' };
     case 'augmentationsPerdues': return { op: 'augmentationsPerdues', skill: { id: '' } };
-    case 'difficulteEnversLesFideles': return { op: 'difficulteEnversLesFideles', difficulty: 'tresDifficile' };
+    case 'difficulteEnversLesFideles': return { op: 'difficulteEnversLesFideles', difficulty: 'intermediaire' };
     case 'corruptionExposure': return { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' };
     case 'castPenalty': return { op: 'castPenalty', mod: -10 };
     case 'money': return { op: 'money', montant: { brass: 1 } };
@@ -263,6 +261,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'feuDuDecor': return { op: 'feuDuDecor', geste: 'allumer' };
     case 'agrandirLeDecor': return { op: 'agrandirLeDecor', facteur: 2 };
     case 'porteDuDecor': return { op: 'porteDuDecor', geste: 'deverrouiller' };
+    case 'piegeAlentour': return { op: 'piegeAlentour', geste: 'chercher' };
     case 'retirerDuJeu': return { op: 'retirerDuJeu', jusqua: 'finDuTour' };
     case 'detournerLeSort': return { op: 'detournerLeSort', par: 'auteur' };
     case 'deplacerLaZone': return { op: 'deplacerLaZone' };
@@ -280,7 +279,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // Aucune zone : elle vient de la ligne « Cible » du sort (ZdE), pas de l'op.
     case 'domeWard': return { op: 'domeWard', trait: { id: '', value: 1 } };
     case 'inattaquable': return { op: 'inattaquable', groupes: [''] };
-    case 'attackWardFM': return { op: 'attackWardFM', difficulty: 'accessible' };
+    case 'attackWardFM': return { op: 'attackWardFM', difficulty: 'intermediaire' };
     case 'plafondDActivites': return { op: 'plafondDActivites', n: 1 };
     case 'remiseEnPx': return { op: 'remiseEnPx', pct: 50, spells: true };
     case 'avantageCompte': return { op: 'avantageCompte', amount: 1 };
@@ -288,7 +287,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'actionSupplementaire': return { op: 'actionSupplementaire', round: 1 };
     case 'grantWeapon': return { op: 'grantWeapon', label: '', damage: { bonusOf: 'force-mentale' } };
     case 'grantNaturalWeapon': return { op: 'grantNaturalWeapon', label: '', damage: 3 };
-    case 'grantFreeAttack': return { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true };
+    case 'grantFreeAttack': return { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' };
     case 'grantTrait': return { op: 'grantTrait', trait: { id: '' } };
     case 'indiceMod': return { op: 'indiceMod', trait: { id: '' }, amount: 1, durationRounds: 1 };
     case 'removeTrait': return { op: 'removeTrait', trait: { id: '' } };
@@ -347,6 +346,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'convalescenceAbregee': return { op: 'convalescenceAbregee', lesions: ['fracture'], jours: 1 };
     case 'guerisonDuJour': return { op: 'guerisonDuJour', repos: true };
     case 'aideMedicale': return { op: 'aideMedicale' };
+    case 'toilette': return { op: 'toilette' };
     case 'nourrir': return { op: 'nourrir' };
     case 'blessureCritique': return { op: 'blessureCritique', lieu: 'jambe' };
     case 'fracturer': return { op: 'fracturer', gravite: 'mineur' };
@@ -444,6 +444,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'reussiteDOffice': return { op: 'reussiteDOffice', skills: [''] };
     case 'decalageDeMeteo': return { op: 'decalageDeMeteo', mod: 1 };
     case 'decalageDeSite': return { op: 'decalageDeSite', mod: 10 };
+    case 'trouvaillesAuMaximum': return { op: 'trouvaillesAuMaximum' };
+    case 'coursMajore': return { op: 'coursMajore', pct: 10 };
     case 'determinationAuTestEtendu': return { op: 'determinationAuTestEtendu' };
     case 'statutAuxTests': return { op: 'statutAuxTests', skills: [''], echelons: 1 };
     case 'issueDeSeance': return { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', contexte: 'psych' };
@@ -492,7 +494,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
     case 'testEtenduDeChacun': return { op: 'testEtenduDeChacun', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, maladresse: [{ op: 'wounds', amount: 1 }] };
     case 'testEtenduEnRoute': return { op: 'testEtenduEnRoute', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, reussite: { kind: 'sequence', etapes: [] } };
-    case 'enfoncerEnRoute': return { op: 'enfoncerEnRoute', label: 'Porte', doorBE: 3, doorB: 10, reussite: { kind: 'sequence', etapes: [] } };
+    case 'enfoncerEnRoute': return { op: 'enfoncerEnRoute', label: 'Porte', BE: 3, B: 10, reussite: { kind: 'sequence', etapes: [] } };
     case 'cederUneBete': return { op: 'cederUneBete', taille: 'moyenne', sinon: { kind: 'sequence', etapes: [] } };
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
     case 'cargaison': return { op: 'cargaison', enc: { dice: { n: 1, sides: 100 } } };
@@ -555,11 +557,6 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
       return brouillon;
     }
   }
-}
-
-/** Effet par défaut d'un type — délégué à la FABRIQUE du registre (`EFFECT_HANDLERS[t].make`). */
-export function newEffect(type: Effect['type'], cat: Catalogue = catalogueDuProcessus()): Effect {
-  return EFFECT_HANDLERS[type].make(cat);
 }
 
 /** La valeur NEUVE du nœud de schéma `noeud` : d'un champ à choix, sa première valeur (`choixDuNoeud`) ; d'un objet,

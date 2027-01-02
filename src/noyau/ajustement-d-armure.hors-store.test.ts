@@ -9,8 +9,7 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { DESIGNATIONS } from './designations';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { pratiquer, tirerSansEffet, issueDActivite, idDeLActivite } from './interlude.testkit';
-import { objetsAReparer } from './merchantFlow';
-import { emptyScene } from './monde/scene';
+import { objetsAReparer } from './inspectionDeLEtal';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { refusDeReparerParLeMetier } from './reparationFlow';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
@@ -30,11 +29,13 @@ import { gesteDuVerbe } from '../hote/geste';
 import { fenetreADessiner } from '../hote/gestes';
 import { zonesDeLaFiche } from '../hote/fiche';
 import { redigerLEntree } from '../hote/journal';
-import { PROJECTION_SANS_BORNE, projeter } from '../hote/projection';
+import { PROJECTION_SANS_BORNE } from '../hote/formesDeLaProjection';
+import { projeter } from '../hote/projection';
 import { garanti } from '../lib/garanti';
 import { partagesDeLEtat } from '../scenes/partage.testkit';
 import { validerLeLotDeDes } from './cargaison.testkit';
 import { jouerLeRound, testEtendu } from './testEtendu.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const LDB = catalogueDuBanc();
 const ADE3 = catalogueDuBanc({ 'armures-ade3': true });
@@ -167,7 +168,7 @@ describe('par un héros, sous la règle des armures d’ADE3 : un Test étendu (
   it('arrêté à 25 DR sur 40, 2 PA d’ouvrage restent ; repris à 20 DR, il s’achève', () => {
     const g = aMiOuvrage();
     expect(g.chez('a')!.mesures).toMatchObject({ essais: { a: 'mal' }, ouvrage: 2 });
-    expect([g.enc(), g.dits()]).toEqual([4, ['a avance l’ajustement de Cotte de mailles : 2 PA d’ouvrage fait(s), 2 à faire.']]);
+    expect([g.enc(), g.dits()]).toEqual([4, ['a avance l’ajustement de Cotte de mailles : 2 PA d’ouvrage faits, 2 à faire.']]);
     g.s().reparerParLeMetier(COTTE, true);
     expect(testEtendu(g.s())).toMatchObject({ drCible: 20 });
     round(g, 20);

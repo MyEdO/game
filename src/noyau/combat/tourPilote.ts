@@ -1,17 +1,16 @@
 import { gestesDesEffets } from '../../engine/gesteOffert';
 import { nomDe } from '../../engine/nom';
-import type { BattleState, GesteDeSuite } from '../etat';
-import { tourEnCoursDe } from '../etat';
+import type { BattleState, GesteDeSuite } from '../etatDeBataille';
+import { tourEnCoursDe } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { GesteRetenu as GesteDeLIA } from '../gestesDeLIA';
 import type { Combatant, Difficulty } from '../../engine/types';
-import { ev, evDuGeste, prolonger } from '../combatLog';
+import { evDuGeste, evLines, prolonger } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
-import { entreeDeFait } from '../../engine/faits';
 import type { TEMPO } from '../monde/tempo';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { setContact, clearContact } from '../../engine/engagement';
-import { elanDe, faitDElan, perdreLElan } from '../../engine/elan';
+import { direLElan, perdreLElan } from '../../engine/elan';
 import type { RegleDElan } from '../../engine/elan';
 import { spendableAdvantage } from './advantagePool';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
@@ -19,10 +18,11 @@ import { faitsDuLieu } from '../faitsDuLieu';
 import { inBattleId, corpsEntraines } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
-import { isOutOfAction, canTakeAction, COND } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { canTakeAction } from '../../engine/porteeDUnTest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { climbEdgeBetween } from '../monde/scene';
+import { climbEdgeBetween } from '../monde/escalade';
 import { echelleDe } from '../../geometry/grid';
 import { casesParcourues } from '../mount';
 import { losClear, pointDeVueDe } from '../monde/lineOfSight';
@@ -39,19 +39,21 @@ import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { pushCombatStep, drainPendingLog } from '../effets/journal';
 import { runCombatFlow } from './triggeredTest';
 import { simpleBatchTestStep, type TestAEnjeu } from './jetDuTestDeclenche';
-import { frappeDArmeJouable, availableAttacks } from '../combatManeuvers';
-import type { AttackOption } from '../combatManeuvers';
+import { frappeDArmeJouable, availableAttacks } from '../effetsDeManoeuvre';
+import type { AttackOption } from '../effetsDeManoeuvre';
 import type { ArgumentsDuReglage } from '../reglagesDuJet';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import { jouerPourLIA, passerDevant } from '../cascade';
+import { jouerPourLIA, passerDevant } from '../piloteDeCascade';
 import type { ActionsDuNoyau } from '../actionsDuNoyau';
-import { surfaceDuJet } from '../rollSeam';
+import { surfaceDuJet } from '../surfaceDesJets';
 import { entreeDeGeste } from '../../engine/journal';
-import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { conditionsTenues } from '../soldeDuJet';
 import { activeCombatant } from './arme';
 import type { ActionId } from './arme';
 import { peursDApproche, groupesDesSources } from './psychologie';
+import { COND } from '../../engine/etatsNommes';
 
 /** Un geste que mène le pilote du tour, devant tout geste de l'IA : sa frappe, ou sa Charge pas à pas. */
 export const estPilotee = (geste: GesteDeSuite | undefined): geste is Extract<GesteDeSuite, { reprise?: GesteDeSuite }> =>
@@ -324,11 +326,7 @@ export function eprouverAvantLeDe(get: Get, set: SetFn, mobile: Combatant): bool
 }
 
 /** `c` perd tout son élan par `regle`, du fait d'`auteur` ; rend l'évènement du fait d'Avantage de la perte réelle. LDB 14 l.217 ; CRB 037 l.17 ; LDB 10 l.277 */
-export function perdreToutLElan(c: Combatant, regle: RegleDElan, cat: Catalogue, auteur?: string): CombatEvent[] {
-  const avant = elanDe(c);
-  perdreLElan(c, 'tout', regle, cat, auteur);
-  return elanDe(c) < avant ? [ev('detail', entreeDeFait(c, faitDElan(c, elanDe(c) - avant, elanDe(c), cat)), c.id)] : [];
-}
+export const perdreToutLElan = (c: Combatant, regle: RegleDElan, cat: Catalogue, auteur?: string): CombatEvent[] => evLines(direLElan(c, perdreLElan(c, 'tout', regle, cat, auteur)), 'detail', c.id);
 
 /** Pose ou retire l'état au contact du vainqueur `mover` et de `foe` selon son `choix`, `null` à l'égalité ; rend
  *  l'entrée du geste. LDB 62 l.174 ; LDB 12 l.160 */

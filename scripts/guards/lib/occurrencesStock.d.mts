@@ -1,5 +1,3 @@
-import type { Redeclaration } from '../../docs/lib/structures-scan.mjs';
-
 /** Une entrée mesurée sous la porte. */
 export type EntreeDeCompte = { readonly occurrences: number } & Readonly<Record<string, unknown>>;
 
@@ -16,10 +14,6 @@ export type VoletSousLaPorte = {
     readonly tient: (e: EntreeDeCompte) => boolean;
     readonly cede: (base: readonly EntreeDeCompte[], tete: readonly EntreeDeCompte[]) => string[];
   };
-};
-export const STRUCTURES_REDECLARATIONS: VoletSousLaPorte & {
-  readonly nom: 'STRUCTURES_REDECLARATIONS';
-  readonly mesure: (redeclarations: readonly Redeclaration[]) => readonly EntreeDeCompte[];
 };
 
 /** Un site de `DETTE_OPS` : l'op et son motif (`MOTIF_NON_TYPEE`, `motifAPlat`). */

@@ -15,6 +15,7 @@ import { dayIndex, joursParSemaine, semainesCompletes } from '../engine/clock';
 import {
   contratDe,
   francTireur,
+  rationDe,
   conscienceDe,
 } from '../engine/gages';
 import { joursALaTable } from '../engine/provisions';
@@ -27,7 +28,7 @@ import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { faitsDesGagesPayes, payerLesGagesDuHeros } from './bourseFlow';
+import { payerLesGagesDuHeros } from './bourseFlow';
 import { porteursDuPot, type EtatDesRangs } from './lieutenants';
 import {
   compagnieDeLaPlace,
@@ -42,12 +43,15 @@ import { jouerFlowEntier } from './effets/marche';
 import type { CombatHook } from './combatHooks';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ecrireActeur, meneurDeboutDuMonde } from './monde/combatants';
-import { laisserPartirLeSalarie, transfererLeReserviste } from './partyFlow';
-import { composeRollLabel, idDansLaSequence, monoStep, openRoll, ouvrirLEtape, type RollRequest } from './rollSeam';
+import { laisserPartirLeSalarie, transfererLeReserviste } from './compositionDuGroupe';
+import { composeRollLabel } from './libellesDeJet';
+import { idDansLaSequence, monoStep, openRoll, ouvrirLEtape } from './rollSeam';
+import { type RollRequest } from './jetMonte';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entrepris } from './gardesDuTest';
@@ -87,12 +91,12 @@ export function joursSurLesSacs(membres: readonly Combatant[], cat: Catalogue): 
 }
 
 /** Ce que la bourse commune de la compagnie du groupe de `s` perd en une semaine quand le tour paie ses repas (`repasPayes`) : ceux de ses
- *  vivants (`coutDUnJour`), aux jours que leurs sacs ne tiennent pas (`joursSurLesSacs`), et les gages de qui tient la sienne (`porteursDuPot`) ; `null` ailleurs. PUR. LDB 57 l.36 ; LDB 75 l.5 ; MyEdO/game#7875 */
+ *  vivants (`coutDUnJour`), aux jours que leurs sacs ne tiennent pas (`joursSurLesSacs`), et les gages de qui ne porte pas cette bourse (`porteursDuPot`), ou les mange (`rationDe`) ; `null` ailleurs. PUR. LDB 58 l.36 ; LDB 75 l.5 ; MyEdO/game#7875 */
 export function fraisDeLaSemaine(s: EtatDesRangs & Pick<Jeu, 'reglageDuTour'>): { repas: Money; gages: Money } | null {
   if (!repasPayes(s)) return null;
   const cat = catalogueDu(s), membres = membresDeLaCompagnieDuGroupe(s), pot = porteursDuPot(s, membres);
   const repas = membres.filter((h) => !h.dead).reduce((somme, h) => somme + coutDUnJour(h, cat), 0) * Math.max(0, joursParSemaine(cat) - joursSurLesSacs(membres, cat));
-  return { repas: fromBrass(repas), gages: fromBrass(sommeDesGages(membres.filter((h) => !pot.includes(h)), cat)) };
+  return { repas: fromBrass(repas), gages: fromBrass(sommeDesGages(membres.filter((h) => !pot.includes(h) || rationDe(h, cat)), cat)) };
 }
 /** La somme de ces frais (`fraisDeLaSemaine`). PUR. */
 export function coutDeLaSemaine(s: Parameters<typeof fraisDeLaSemaine>[0]): Money | null {
@@ -131,7 +135,7 @@ export function gagesAVenir(s: Pick<Jeu, 'party' | 'gameTime'> & Partial<Catalog
 
 /** Règle les gages de chaque membre vivant à gages de chaque compagnie, pour les semaines franchies jusqu'au jour `jour`
  *  depuis la dernière payée, plus une semaine pour la semaine marquée dangereuse : sa compagnie les lui paie de la cotisation
- *  qui le paie (`payerLesGagesDuHeros`), chaque bourse débitée et la sienne créditée dites au journal, ou il part,
+ *  qui le paie (`payerLesGagesDuHeros`), chaque bourse débitée et la sienne créditée, sauf de qui mange les siens (`rationDe`), dites au journal, ou il part,
  *  impayé, sans succession, comme le franc-tireur au terme de son service (`auTermeDeSonService`). Le détaché impayé (`Combatant.gages`) ne part pas : il rentre à la compagnie d'où il est
  *  détaché (`transfererLeReserviste`), et si elle le refuse, il reste, ses semaines dues. Hors combat seulement : les
  *  semaines franchies en combat se règlent à l'entretien suivant. Rend les faits du journal, chacun de la compagnie qui paie,
@@ -150,8 +154,9 @@ export function reglerLesGages(get: Get, set: Set, jour: number): { entree: Entr
     const compagnie = compagnieDeLaPlace(get(), place), duGroupe = get().compagnieDuGroupe;
     const dire = (...entrees: EntreeDuJournal[]) => faits.push(...entrees.map((entree) => ({ entree, compagnie: gages.detacheDe === duGroupe ? duGroupe : compagnie })));
     const montant = fromBrass(toBrass(semaineDeGages(place.heros, get().catalogue)) * semaines);
-    const debits = auTermeDeSonService(get(), place.heros) ? null : payerLesGagesDuHeros(get, set, compagnie, id, montant);
-    if (!debits) {
+    const recu = rationDe(place.heros, get().catalogue) ? fromBrass(0) : montant;
+    const paye = auTermeDeSonService(get(), place.heros) ? null : payerLesGagesDuHeros(get, set, compagnie, id, montant, recu);
+    if (!paye) {
       const origine = gages.detacheDe;
       if (origine === undefined) dire(laisserPartirLeSalarie(get, set, place.heros, 'impaye'));
       else if (transfererLeReserviste(get, set, id, origine, false) === null) dire(entreeDeFait(place.heros, faitDeGages(place.heros, 0, 'impaye')));
@@ -159,7 +164,7 @@ export function reglerLesGages(get: Get, set: Set, jour: number): { entree: Entr
     }
     const { dangereuse: _payee, ...contrat } = gages;
     set((s) => ecrireActeur(s, id, (h) => ({ ...h, gages: { ...contrat, payeeJusqua: semaine } })));
-    dire(...faitsDesGagesPayes(get(), debits, place.heros, montant));
+    dire(...paye);
   }
   return faits;
 }

@@ -2,15 +2,16 @@
  *  trouve la place de se poser. MyEdO/game#7460, MyEdO/game#7480 */
 import { describe, expect, it } from 'vitest';
 import { chebyshev } from '../../../src/engine/grid';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import { reachableCells } from '../../../src/noyau/mapQC';
 import { scenePlanDefects } from '../../../src/noyau/planDefects';
 import { dansLaZoneJouable, type Scene } from '../../../src/noyau/monde/scene';
+import { CATALOGUE } from '../skeggi';
 import skeggi from '../skeggi-projet.json';
 
 /** Les places qu'une rencontre remplit autour d'un camp : une compagnie de douze. */
 const PLACES = 12;
-const { scenes } = parseProject(skeggi);
+const { scenes } = parseProject(skeggi, CATALOGUE);
 /** Les plateaux d'une rencontre : un intérieur ne porte aucun camp adverse. */
 const plateaux = scenes.filter((s) => s.entryPoints?.adverse);
 

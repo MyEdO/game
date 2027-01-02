@@ -4,8 +4,8 @@
  * elle (`refusDeLaCompagnie`). Lu par son pilote, son tour, ses affiches et l'écran du lieu.
  */
 import { nomDe } from '../engine/nom';
-import type { RaisonDuRefus } from '../engine/journal';
-import { travelActivitySpec, type ActivityDef } from '../engine/activities';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { travelActivitySpec, type ActivityDef } from '../engine/equipageDEtape';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ennemies, memeVille, relationsDe } from '../engine/factions';
 import { francTireur } from '../engine/gages';

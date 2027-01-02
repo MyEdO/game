@@ -23,7 +23,8 @@
 // Un `reword` de `rebase -i` passe par `git commit` et l'est.
 import '../node-requis.mjs'
 import { readFileSync } from 'node:fs'
-import { depotDe, parentsDe } from '../guards/lib/gitPorte.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { parentsDe } from '../guards/lib/git/histoire.mjs'
 
 const NUL = /^0+$/
 /** Une ref qui porte une tête : `HEAD` ou une branche locale. */

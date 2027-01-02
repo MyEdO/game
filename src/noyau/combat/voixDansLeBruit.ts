@@ -1,4 +1,5 @@
 /** Qui entend une voix que le bruit d'un combat couvre. VDM 43 l.23 */
+import { effectiveTarget } from '../libellesDeJet';
 import type { Combatant } from '../../engine/types';
 import type { Get } from '../flowTypes';
 import { opsDuPorteur } from '../../engine/trauma';
@@ -6,7 +7,6 @@ import { testValue } from '../../engine/skills';
 import { cibleDe } from '../../engine/tests';
 import { entreeDeSansObjet } from '../../engine/journal';
 import { nomDe } from '../../engine/nom';
-import { effectiveTarget } from '../rollSeam';
 import { jetEnSecret } from '../testSansFenetre';
 
 /** Ceux d'`auditeurs` qui entendent `orateur` : tous, ou, dans une rencontre, ceux dont réussit le Test que demande sa voix

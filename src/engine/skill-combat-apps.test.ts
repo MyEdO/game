@@ -2,13 +2,15 @@ import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';
 import { skillAdvantageCap, combatAdvantageSkills, combatSubstitute, fearsBy } from './skillCombatApps';
-import { defenseValue, defenseModifiers, rollMeleeDefender, finishMelee, substitutionJetee, type ModLine } from './combat';
+import { defenseValue, substitutionJetee } from './modeDeCombat';
+import { defenseModifiers } from './modificateursDAttaque';
+import { rollMeleeDefender, finishMelee, type ModLine } from './combat';
 import { makeRNG, d100 } from './dice';
 import { ligneDe } from './modLine.testkit';
 import { refDeRegle } from './reglesChiffrees';
 import { RULE_REF } from './ruleRefs';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { drFixe, verdictFixe } from './tests.testkit';
 import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
 
@@ -30,13 +32,13 @@ const cat = catalogueDeTest({
 });
 
 function mk(over: Partial<Combatant> = {}): Combatant {
-  return blessuresSurLeProfil({
-    id: 'a', name: 'A', camp: 'groupe',
+  return combattantDeTest({
+    id: 'a', label: 'A', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 45, 'force-mentale': 30, sociabilite: 38 },
     conditions: [], activeEffects: [], skills: [], talents: [], traits: [], psychState: [],
-    weapons: [], armour: [], wounds: blessuresDeBase(10), advantage: elanFixe(0),
+    weapons: [], wounds: blessuresDeBase(10), advantage: elanFixe(0),
     ...over,
-  }) as unknown as Combatant;
+  });
 }
 
 describe('Applications de combat — cumuler l’Avantage (LDB 09 l.303-306)', () => {

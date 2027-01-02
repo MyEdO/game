@@ -1,3 +1,4 @@
+import { poserLesBlessures } from '../engine/characteristics';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -5,7 +6,7 @@ import { hasCondition } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { sourceDeLaGraine } from './rollSeam';
@@ -121,7 +122,7 @@ describe('Critique de Structure : ce qu’il fait à qui s’y tient ou s’y ab
 
   it('Effondrement : qui est derrière reçoit les débris, qui est dessus les Blessures restantes et sa chute au Test raté, les pièces tombent', () => {
     const s = siege('mur-de-pierre-aa', ['baliste']);
-    s.S.wounds.current = 10;
+    poserLesBlessures(s.S, { ...s.S.wounds, current: 10 });
     subirLeCritiqueDeStructure(banc, s.S, 97, { auteurId: s.assaillant });
     draineCascade(banc.getState, 30, () => 1);
     expect([perdues(s.derriere), perdues(s.dessus), en(s.dessus).pos?.z ?? 0]).toEqual([3, 7, 0]);

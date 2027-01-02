@@ -4,10 +4,11 @@
  */
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { IssueDeTest } from '../../engine/issueDeTest';
-import { isOutOfAction, poserLEtat, retirerLEtat, sourceDeLEtat, syncDerivedConditions } from '../../engine/conditions';
+import { isOutOfAction, poserLEtat, retirerLEtat, sourceDeLEtat } from '../../engine/poseDesEtats';
+import { syncDerivedConditions } from '../../engine/conditions';
 import { seDeplace } from '../../engine/coque';
 import { EMPTY_FLOW, flowFromEffects, testFlow } from '../../engine/flowCore';
-import { isAstoundingFailure } from '../../engine/tests';
+import { isAstoundingFailure } from '../../engine/paliersDeTest';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -16,15 +17,16 @@ import { garanti } from '../../lib/garanti';
 import { bus, EVT } from '../bus';
 import { libelleDeLEntite } from '../codex/mots/noms';
 import { enfilerAuJournal } from '../effets/journal';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
 import type { Pt } from '../monde/path';
 import { placeCombatant } from '../monde/spawn';
 import { mountOf, nearestFreeFoot, noterLAllure } from '../mount';
-import { courseEnPointsOf } from '../poursuiteComplexe';
+import { courseEnPointsOf } from '../etapesDeLaPoursuite';
 import { auPasEnCombat } from '../problemeDeVehicule';
-import { routeTriggeredTest, runCombatFlow } from './triggeredTest';
+import { routeTriggeredTest } from './testsSubis';
+import { runCombatFlow } from './triggeredTest';
 
 const FICHE = 'traine-au-sol';
 const SOURCE: EffectSource = { kind: 'regle', id: FICHE };

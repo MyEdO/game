@@ -2,10 +2,9 @@
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import {
-  cheminGit, cheminsIgnores, configurationDe, depotDe, INDEX, listerImage,
-  nonSuivisIgnoresDe, politiqueExclusionsDe, racineDe, racineSurDisque,
-} from '../../guards/lib/gitPorte.mjs'
+import { cheminGit, configurationDe, depotDe, racineDe } from '../../guards/lib/gitPorte.mjs'
+import { cheminsIgnores, listerImage, nonSuivisIgnoresDe, politiqueExclusionsDe } from '../../guards/lib/git/images.mjs'
+import { INDEX, racineSurDisque } from '../../guards/lib/git/reperes.mjs'
 import { cheminAbsent, listerArbre, listerEntrees } from '../../guards/lib/lister.mjs'
 import { porteDeTousLesProjets } from '../../guards/lib/porteDesProjets.mjs'
 import { canoniser, dansLaMesure, EXCLUSIONS_FIXES, relatifSousRacine } from './chemin-mesure.mjs'

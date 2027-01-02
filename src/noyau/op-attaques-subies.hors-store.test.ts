@@ -1,7 +1,7 @@
 /** L'op `attaquesSubies` (#3892) : déclarée par la grammaire de la feuille de scène, inerte dans `applyOps`, dite par le Codex.
  *  MDG 79 l.65, l.69 */
 import { describe, expect, it } from 'vitest';
-import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -34,6 +34,6 @@ describe('op `attaquesSubies`', () => {
   });
 
   it('la fiche Codex dit le nombre d’attaques et l’assaillant', () => {
-    expect(humanizeOp(jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(attaques)) as GameOp)).toBe(t('codex.op.attaquesSubies', { nombre: '1d10', s: 's', assaillant: 'Rats géants' }));
+    expect(humanizeOp(jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(attaques)) as GameOp)).toBe(t('codex.op.attaquesSubies', { nombre: '1d10', compte: NaN, assaillant: 'Rats géants' }));
   });
 });

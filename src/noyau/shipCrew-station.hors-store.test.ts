@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stations } from '../data';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

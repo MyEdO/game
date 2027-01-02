@@ -12,18 +12,19 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { applyOps } from '../../engine/ops';
 import { skillDRBonus } from '../../engine/drDuPorteur.testkit';
 import type { CriticalResolved } from '../../engine/critical';
-import { combatValue, freeAttackWeapon } from '../../engine/combat';
+import { combatValue } from '../../engine/modeDeCombat';
+import { freeAttackWeapon } from '../../engine/combat';
 import { TIME_COST } from '../../engine/timeCost';
 import { attaqueNaturelle } from '../../engine/creatureAttacks';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
 import type { TraitInstance } from '../../engine/statEntry';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { groupeDeScenario } from '../../scenes/test-scenarios/_heros';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { combatReduit, reluDans } from '../combatDeTest.testkit';
-import { availableAttacks, gratuitesRestantes } from '../combatManeuvers';
+import { availableAttacks, gratuitesRestantes } from '../effetsDeManoeuvre';
 import { draineCascade } from '../cascade.testkit';
 import { applyCriticalToTarget } from './critique';
 import { buildAiInput } from './vueIA';
@@ -31,8 +32,11 @@ import { checkBattleOver, constaterLesMisesHorsDeCombat } from './finDeCombat';
 import { franchirLeTour } from './passageDuTour';
 import { chooseEnemyAction } from '../monde/ai';
 import { runCombatHooks } from '../combatHooks';
-import { faitsDeLArmeAdverse, fireTriggers } from '../triggeredEffects';
+import { faitsDeLArmeAdverse } from '../triggeredEffects';
+import { fireTriggers } from '../declenchement';
 import { tirerLesVents } from './roundHooks';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { poserLInventaire } from '../../engine/items/pose';
 
 let banc: Banc;
 let H: Combatant[];
@@ -46,7 +50,7 @@ function ouvrir(ennemis: number, coeur?: '5e'): void {
   for (const c of [...H, ...E]) {
     c.traits = []; c.talents = []; c.skills = [];
     c.characteristics = { ...c.characteristics, 'capacite-de-combat': 50, agilite: 30, endurance: 30 };
-    c.wounds = blessuresDeBase(100, 100, c);
+    poserLesBlessures(c, blessuresDeBase(100, 100, c));
     c.fate = 0;
     poserLElan(c, 1);
   }
@@ -100,7 +104,7 @@ describe('l’aura de gel', () => {
     reluDans(g, E[0]).traits = [{ id: 'vulnerable-au-froid' }];
     expect(dr()[1]).toEqual(Number(drSans) - 4);
     reluDans(g, E[0]).traits = [];
-    reluDans(g, E[0]).items = [{ uid: 'peau', trappingId: 'peau-de-phoque', label: 'Peau de phoque', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { drContreLeFroid: 1 } }] as never;
+    poserLInventaire(reluDans(g, E[0]), [{ uid: 'peau', trappingId: 'peau-de-phoque', label: 'Peau de phoque', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { drContreLeFroid: 1 } }] as never);
     expect(dr()[1], 'le vêtement chaud compte. MDG 76 l.45').toEqual(Number(drSans) + 1);
   });
 
@@ -245,7 +249,7 @@ describe('la renaissance du phénix (SWC 06 l.85)', () => {
   const mourir = (c: Combatant, d10: number, d100: number) => lesDesA(d10, d100, () => {
     const mort = reluDans(g, c);
     mort.dead = true;
-    mort.wounds.current = 0;
+    poserLesBlessures(mort, { ...mort.wounds, current: 0 });
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     draineCascade(banc.getState);
   });

@@ -2,6 +2,7 @@
  * Le BRASSAGE d'une potion (`trappings.json › fabrication.brassage`, `regles.json › brassage`) : ses voies, ses Activités et
  * ses ingrédients. VDM 75 l.234-284
  */
+import type { ActivityDef } from './equipageDEtape';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 import type { BrassageDePotion, VoieDeBrassage } from '../data/schemas/grammaire/fabrication';
@@ -10,7 +11,6 @@ import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import type { ActivityDef } from './activities';
 import { objetsAuMonde } from './capabilities';
 import { MINUTES_PER_DAY } from './clock';
 import { enEtatDeServir } from './items/etat';

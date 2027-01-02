@@ -37,7 +37,9 @@ import { memoByDeps } from '../lib/memoParIdentite';
 import { t } from '../i18n';
 import type { PartieAuGroupe } from './partie';
 import { bilanDeLIssue } from './objectif';
-import { marquesEnVue, ordreEnVue, plateauEnVue, terrainEnVue, tourEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
+import { marquesEnVue, ordreEnVue, terrainEnVue, tourEnVue } from './projection';
+import { plateauEnVue } from './figurinesEnVue';
+import { type CombattantProjete, type TerrainEnVue } from './formesDeLaProjection';
 import { lignesDuJournal, type ZonesDeLaSuite } from './ecran/ensemble';
 import { zonesDuTour } from './ecran/tour';
 import { type ZonesDeLEcran } from './ecran/zones';
@@ -170,7 +172,7 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
  *  (`EVT.ANIM_ATTACK`), de ses États (`marqueGagnee` d'un État), de ce qu'il donne à voir (`effetsDeLAppel`) et des lignes
  *  que son journal (`ResultatDeLAppel.journal`) ajoute, numérotées à la suite de celles du relevé (`lignesDuJournal`) ;
  *  sans rien de neuf, il n'en ajoute aucun ; un pas sans ligne, coup ni effet au même plateau et aux mêmes
- *  marques reçoit ceux du suivant. Hors combat, aucun : ses coups, ses États, ses effets et ses lignes passent au pas
+ *  marques reçoit ceux du suivant, et l'ordre qu'il a changé. Hors combat, aucun : ses coups, ses États, ses effets et ses lignes passent au pas
  *  suivant. Plateau, marques, terrain, actif, ordre, zones du tour (`zonesDuTour`, sans fiche ouverte) et empreintes se
  *  projettent une fois par état du jeu (`memoByDeps`), un résultat sans écriture reprenant ceux du précédent.
  *  MyEdO/game#5982 */
@@ -221,6 +223,7 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
       precedent.coups.push(...coups);
       precedent.etats.push(...etats);
       precedent.effets.push(...effets);
+      Object.assign(precedent, { round: b.round, ordre, ...tour });
     } else {
       pas.push({ plateau, marques, terrain: vu, round: b.round, coups, etats, effets, actif, ordre, ...tour, 'journal.lignes': lignes });
       empreintes = ici;

@@ -12,7 +12,8 @@ import { bourseOf } from '../engine/bourse';
 import type { ItemInstance, Weapon } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, type Intention } from '../noyau/index';
-import { initialNet, type BattleState } from '../noyau/etat';
+import { initialNet } from '../noyau/etat';
+import { type BattleState } from '../noyau/etatDeBataille';
 import { attackPlan } from '../noyau/combat/resolution';
 import { castRefused } from '../noyau/combat/incantation';
 import { openAttackCascade } from '../noyau/combat/attaque';
@@ -24,11 +25,12 @@ import { armurierDuRelais } from '../noyau/marchand.testkit';
 import { applyEffects } from '../noyau/effets/effets';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Scene } from '../noyau/monde/scene';
 import { composerLeJeu } from './catalogue';
 import { envoyerLIntention, jouerLAppel } from './geste';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { jetonsProgrammes } from './memoireDesGestes';
 import { lancerLAttaque } from '../noyau/attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 
@@ -68,10 +70,21 @@ describe('hors combat, le refus d’un geste local se dit à l’écran, hors du
       partie.fermer();
     }
   });
+
+  it('en cadence Rapide, un geste refusé laisse son jeton à l’appel suivant : l’automate qui l’attend repart (MyEdO/game#7875)', () => {
+    const partie = creerPartie({ ...etatInitialDuJeu(), party: [porteur()] } as EtatDeJeu, { ...ENTREES, cadence: 'rapide' });
+    onTestFinished(() => partie.fermer());
+    const jetons = () => jetonsProgrammes(partie.relever());
+    partie.relever().evenements.forEach((e) => e.type === 'programme' && partie.reprendre(e.jeton));
+    expect(jetons()).toEqual([]);
+    for (let refus = 0; refus < 2; refus++) expect(() => jouerLAppel(partie, { type: 'rangerLObjet', args: ['enclume', 'sac'] })).toThrow();
+    const [jeton, ...autres] = jetons();
+    expect([partie.reprendre(jeton).issue, autres]).toEqual(['appliquee', []]);
+  });
 });
 
 /** Un combat sur la scène de test, l'ennemi à trois cases : `h` héros du siège local à l'arbalète, `e` ennemi de l'IA ; les armes
- *  à distance bannies de la rencontre, ou, sous `blizzard`, permises sous un temps qui les rend inutiles (EDOC 052 l.80). */
+ *  à distance bannies de la rencontre, ou, sous `blizzard`, permises sous un temps qui les rend inutiles (EDOC 052 l.78). */
 function combat({ blizzard = false }: { blizzard?: boolean } = {}) {
   const arbalete: Weapon = { label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], uid: 'arb' } as unknown as Weapon;
   const h = combattantDeTest({ id: 'h', label: 'Hilda', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [arbalete] });
@@ -96,7 +109,7 @@ describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui 
     expect([apres.refus?.raison, apres.journal, apres.battle!.log]).toEqual([{ motif: 'armesADistanceBannies', arme: dataLabel(arbalete.label) }, avant.journal, avant.battle!.log]);
   });
 
-  it('sous un temps qui rend le tir inutile, le refus le dit, au plan d’attaque comme au jet (É6, EDOC 052 l.80)', () => {
+  it('sous un temps qui rend le tir inutile, le refus le dit, au plan d’attaque comme au jet (É6, EDOC 052 l.78)', () => {
     const { banc, h, e, arbalete } = combat({ blizzard: true });
     const raison = { motif: 'tirEmpecheParLeTemps', arme: dataLabel(arbalete.label) };
     const plan = attackPlan(banc.getState, h, e);
@@ -105,7 +118,7 @@ describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui 
     expect([plan, banc.getState().refus?.raison]).toEqual([{ kind: 'bloque', reason: raison }, raison]);
   });
 
-  it('sous ce temps, la fenêtre d’attaque et le survol disent le temps, pas la Ligne de Vue (É6, EDOC 052 l.80)', () => {
+  it('sous ce temps, la fenêtre d’attaque et le survol disent le temps, pas la Ligne de Vue (É6, EDOC 052 l.78)', () => {
     const { banc, h, e, arbalete } = combat({ blizzard: true });
     const survol = hoverTargeting(banc.getState, h, e);
     openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, fixtureText('Attaque'), 'action/attaquer');

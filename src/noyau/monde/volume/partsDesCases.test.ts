@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
-import { emptyScene, type Emprise } from '../scene';
+import { type Emprise } from '../scene';
 import { EMPRISES_DU_TEMOIN } from './emprises.testkit';
 import { partsDesCases, type PartsDesCases } from './partsDesCases';
 import { passageDeLOeil } from './passagesDuCorps';
+import { emptyScene } from '../sceneNeuve';
 
 /** La taille de la part principale de la case (`x`, `y`) : `parCote²` hors de la boîte. */
 const tailleDe = (r: PartsDesCases, x: number, y: number): number => {

@@ -23,6 +23,18 @@ test('une suppression qui COLLERAIT deux lignes non vides est REFUSÉE, nommée,
   assert.equal(texte, avant)
 })
 
+test('un folio seul, gras ou sous son ancre : SUPPRIMÉ, et l’ancre ouvre le paragraphe suivant ; sans paragraphe, REFUSÉE', () => {
+  const ancre = '<span id="page-9-0" data-folio="8"></span>'
+  const avant = ['texte', '', '**7**', '', `${ancre}8`, '', '## Titre'].join('\n')
+  const vus = sites(avant, [], [7, 8])
+  const { texte, refus } = reparer(avant, vus)
+  assert.deepEqual(refus, [])
+  assert.equal(texte, ['texte', '', `## ${ancre}Titre`].join('\n'))
+  assert.equal(infidelite(avant, texte, vus), null)
+  const enFin = ['texte', '', `${ancre}8`].join('\n')
+  assert.match(reparer(enFin, sites(enFin, [], [7, 8])).refus[0], /n'a pas de paragraphe à ouvrir/)
+})
+
 test('jeton dans une ligne : retiré, la prose et le gras intacts', () => {
   const avant = ['# **POISONS** V', '', 'V **Aimed Shots** If you spend'].join('\n')
   assert.equal(reparer(avant, sites(avant, ['V'])).texte, ['# **POISONS**', '', '**Aimed Shots** If you spend'].join('\n'))

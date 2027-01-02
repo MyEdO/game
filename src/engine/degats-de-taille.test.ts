@@ -3,14 +3,9 @@
  * CRB 115 l.218-226, l.308
  */
 import { describe, it, expect } from 'vitest';
-import {
-  finishMelee,
-  rederivePassiveAttack,
-  resolveMeleePassive,
-  toucheDuTestDeDefense,
-  type AttackOptions,
-  type RollBreakdown,
-} from './combat';
+import { finishMelee } from './combat';
+import { toucheDuTestDeDefense } from './toucheResolue';
+import { type AttackOptions, type RollBreakdown } from './modeDeCombat';
 import { makeRNG } from './dice';
 import { drFixe, verdictFixe } from './tests.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -19,6 +14,7 @@ import { bonusDeForce } from './characteristics';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import type { Combatant, Weapon } from './types';
 import type { SizeCategory } from './size';
+import { rederivePassiveAttack, resolveMeleePassive } from './attaqueSansOpposition';
 
 const LDB = sousLesTaillesDuCoup(catalogueDuBanc());
 const CRB = sousLesTaillesDuCoup(catalogueDuBanc(), '5e');

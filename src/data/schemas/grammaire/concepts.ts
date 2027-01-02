@@ -1,6 +1,5 @@
 // CLASSEMENT DU DÉTECTEUR (#2969) : ce module voyage avec le détecteur de la porte des comptes (`scripts/guards/lib/corpusDesComptes.mts`).
-import { descendre } from './descente';
-import { conceptDeLaClasse, conceptDuNoeud, conceptsPoses, poseDuConcept, type IdConceptPose, type Pose } from './interne/concepts';
+import { conceptDeLaClasse, conceptDuNoeud, type IdConceptPose } from './interne/concepts';
 import './interne/poses';
 import { classeDeProduit } from './produits';
 
@@ -13,17 +12,3 @@ export function conceptDe(noeud: unknown): IdConceptPose | undefined {
   return conceptDuNoeud(noeud) ?? (produit && conceptDeLaClasse(produit));
 }
 
-/** Le nœud ou la classe de produit où le concept `id` est posé. */
-export function noeudDuConcept(id: IdConceptPose): Pose | undefined {
-  return poseDuConcept(id);
-}
-
-/** Les concepts POSÉS qu'aucun nœud des schémas `racines` n'atteint, par identité ou par classe de produit (`descendre`). */
-export function posesPerdues(racines: readonly unknown[]): IdConceptPose[] {
-  const atteints = new Set<IdConceptPose | undefined>();
-  descendre(racines, ({ noeud }) => {
-    const produit = classeDeProduit(noeud);
-    atteints.add(conceptDuNoeud(noeud)).add(produit && conceptDeLaClasse(produit));
-  });
-  return conceptsPoses().filter((id) => !atteints.has(id));
-}

@@ -155,7 +155,6 @@ export const peuplementDoc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison: 'répartition des habitants d’une ville (conteneur d’application) : le Codex expose des fiches de règle ; les carrières que ses métiers exercent y sont exposées par leur propre document.',
       },
     },

@@ -23,7 +23,10 @@
         "id": "besace"
       },
       {
-        "id": "dejeuner"
+        "id": "dejeuner",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "descRef": {
@@ -43,6 +46,11 @@
     "source": {
       "book": "livre-de-base",
       "page": 31
+    },
+    "presentation": {
+      "rang": 1,
+      "gravure": "metier-etal",
+      "propos": "Ils vivent à l’ombre des remparts, au milieu des cris, des ateliers et des rumeurs. La ville est leur terrain."
     }
   },
   {
@@ -54,11 +62,17 @@
         "id": "besace"
       },
       {
-        "id": "corde"
+        "id": "corde",
+        "place": {
+          "id": "besace"
+        }
       },
       {
         "id": "flasque",
-        "spec": "Alcool"
+        "spec": "Alcool",
+        "place": {
+          "id": "besace"
+        }
       },
       {
         "id": "bourse"
@@ -90,6 +104,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 63
+    },
+    "presentation": {
+      "rang": 9,
+      "gravure": "classe-falaise",
+      "propos": "La mer des Griffes donne et reprend. Ils vivent de ce qu’elle laisse sur le sable."
     }
   },
   {
@@ -113,16 +132,25 @@
         "id": "bourse"
       },
       {
-        "id": "pince-a-epiler"
+        "id": "pince-a-epiler",
+        "place": {
+          "id": "bourse"
+        }
       },
       {
         "id": "cure-oreille",
         "count": {
           "fixed": 2
+        },
+        "place": {
+          "id": "bourse"
         }
       },
       {
-        "id": "peigne"
+        "id": "peigne",
+        "place": {
+          "id": "bourse"
+        }
       }
     ],
     "desc": "Ceux qui dirigent ou qui leur fournissent des services spécialisés. Même les Courtisans les plus humbles de naissance possèdent un statut plus élevè que la plupart des gens, et ont tous la possibilité d'accéder à des posts d'influence.",
@@ -130,6 +158,11 @@
       "book": "livre-de-base",
       "page": 31,
       "note": "LDB 05 l.258"
+    },
+    "presentation": {
+      "rang": 2,
+      "gravure": "classe-cour",
+      "propos": "Un mot à la bonne oreille vaut une armée. Ils servent les puissants, les conseillent, et parfois les remplacent."
     }
   },
   {
@@ -167,6 +200,11 @@
     "source": {
       "book": "livre-de-base",
       "page": 31
+    },
+    "presentation": {
+      "rang": 3,
+      "gravure": "classe-rempart",
+      "propos": "Solde, serment ou vengeance : ils vivent de l’acier, et c’est d’abord vers eux qu’on se tourne quand tout va mal."
     }
   },
   {
@@ -190,13 +228,22 @@
         "id": "sac-a-dos"
       },
       {
-        "id": "boite-a-amadou"
+        "id": "boite-a-amadou",
+        "place": {
+          "id": "sac-a-dos"
+        }
       },
       {
-        "id": "couverture"
+        "id": "couverture",
+        "place": {
+          "id": "sac-a-dos"
+        }
       },
       {
-        "id": "ration"
+        "id": "ration",
+        "place": {
+          "id": "sac-a-dos"
+        }
       }
     ],
     "desc": "Personnes qui gagnent leur vie sur les routes, voyageant loin de leurs villes et villages. La plupart des Itinérants appartiennent à la classe inférieure, mais certains peuvent accéder à des posts de haut statut s'ils persévèrent.",
@@ -204,6 +251,11 @@
       "book": "livre-de-base",
       "page": 31,
       "note": "LDB 05 l.262"
+    },
+    "presentation": {
+      "rang": 5,
+      "gravure": "metier-coursiers",
+      "propos": "Leur maison tient sur leur dos. Ils connaissent chaque auberge, chaque péage, et le prix d’une nuit dehors."
     }
   },
   {
@@ -224,7 +276,10 @@
         "id": "besace"
       },
       {
-        "id": "necessaire-d-ecriture"
+        "id": "necessaire-d-ecriture",
+        "place": {
+          "id": "besace"
+        }
       },
       {
         "id": "parchemin",
@@ -233,6 +288,9 @@
             "n": 1,
             "sides": 10
           }
+        },
+        "place": {
+          "id": "besace"
         }
       }
     ],
@@ -253,6 +311,11 @@
     "source": {
       "book": "livre-de-base",
       "page": 31
+    },
+    "presentation": {
+      "rang": 4,
+      "gravure": "classe-etude",
+      "propos": "Ils savent lire, et c’est déjà un pouvoir. Livres, prières, potions et sortilèges : leur arme est le savoir."
     }
   },
   {
@@ -277,7 +340,10 @@
       },
       {
         "id": "flasque",
-        "spec": "Alcool"
+        "spec": "Alcool",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "desc": "Personnes qui vivivent et travaillent sur les rivières et voies navigables à travers le Reikland et au-delà. Les Riverains commencent tous avec un statut inférieur, mais certains ont des opportunités qui peuvent mener à une vie confortable.",
@@ -285,6 +351,11 @@
       "book": "livre-de-base",
       "page": 31,
       "note": "LDB 05 l.276"
+    },
+    "presentation": {
+      "rang": 6,
+      "gravure": "classe-quai",
+      "propos": "Le Reik les nourrit et les noie. Ils lisent le courant comme d’autres lisent un livre."
     }
   },
   {
@@ -311,6 +382,9 @@
         "id": "bougie",
         "count": {
           "fixed": 2
+        },
+        "place": {
+          "id": "besace"
         }
       },
       {
@@ -320,16 +394,25 @@
             "n": 1,
             "sides": 10
           }
+        },
+        "place": {
+          "id": "besace"
         }
       },
       {
         "pick": 1,
         "of": [
           {
-            "id": "capuchon"
+            "id": "capuchon",
+            "place": {
+              "id": "besace"
+            }
           },
           {
-            "id": "masque"
+            "id": "masque",
+            "place": {
+              "id": "besace"
+            }
           }
         ]
       }
@@ -339,6 +422,11 @@
       "book": "livre-de-base",
       "page": 31,
       "note": "LDB 05 l.284"
+    },
+    "presentation": {
+      "rang": 7,
+      "gravure": "metier-bande",
+      "propos": "Ce que la loi interdit, quelqu’un doit bien le faire. Ils travaillent la nuit, et ne signent jamais."
     }
   },
   {
@@ -362,7 +450,10 @@
         "id": "besace"
       },
       {
-        "id": "ration"
+        "id": "ration",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "desc": "Personnes qui vivent et travaillent dans les fermes, les villages et les campagnes. Les Ruraux appartiennent tous à la classe inférieure, bien qu'il soit possible qu'ils obtiennent une influence significative localement.",
@@ -370,6 +461,11 @@
       "book": "livre-de-base",
       "page": 31,
       "note": "LDB 05 l.292"
+    },
+    "presentation": {
+      "rang": 8,
+      "gravure": "metier-domaine",
+      "propos": "Loin des murs, la terre est dure et la forêt est proche. Ils savent ce qui y marche."
     }
   }
 ]

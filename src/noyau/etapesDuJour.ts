@@ -1,7 +1,12 @@
 /**
  * Les ÉTAPES de voyage qu'un jour ouvre ou clôt : la Météo de chacune, ses postes, son camp et sa fin, pour le groupe comme pour une compagnie
- * du tour. EDOC 048 l.9, EDOC 052 l.5, l.43 ; DSLF 116 l.5 ; MyEdO/game#7127
+ * du tour. EDOC 048 l.9, EDOC 052 l.5, l.41 ; DSLF 116 l.5 ; MyEdO/game#7127
  */
+import type { TravelPlan } from './devisDeTrajet';
+import { pousseSi } from './bandes';
+import { tableStep, tableStepDone, type TableSpec } from './etapesATable';
+import { coutureStep } from './etapesSansTest';
+import { lireEnTable } from './tableDEtape';
 import { quitterLAbriDeLEtape } from '../engine/exposure';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
@@ -12,7 +17,7 @@ import { refDuDegre } from '../engine/ciel';
 import { entamerLesVivresAssures } from '../engine/provisions';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { regle } from '../data/schemas/catalogue/catalogue';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { type Weather } from '../engine/travelStages';
 import {
   buildExposureSteps,
@@ -25,8 +30,6 @@ import {
 } from './travelPostes';
 import { suffixeDEtape } from './etapesDuTrajet';
 import { ouvrirLeCamp } from './campDuTrajet';
-import { lireEnTable } from './cascade';
-import { coutureStep, tableStep, tableStepDone, type TableSpec, pousseSi } from './rollSeam';
 import { evenementDuTerrain } from './rencontresDeVoyage';
 import { etapeDePlanification } from './planificationDuVoyage';
 import { t } from '../i18n';
@@ -47,7 +50,6 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { Get } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entreeDeDonnee } from '../engine/journal';
-import type { TravelPlan } from './travelFlow';
 
 export const STAGE_WEATHER_KIND = 'etape-meteo';
 
@@ -64,10 +66,10 @@ const metaDeLEtape = (get: Get, voyageurs: VoyageursDuTrajet, etape: number, kmF
  *  trajet dure ce que durent ses Étapes (`dureParSesEtapes`), leur nombre changé depuis. LSS 34 l.7 */
 function kmAuSoir(get: Get, step: CascadeStep): number {
   const voyageurs = voyageursDuMeta(step.meta);
-  const kmFin = Number(garanti(step.meta?.kmFin, step.id, 'km parcourus au soir'));
+  const kmFin = garanti(step.meta?.kmFin, step.id, 'km parcourus au soir');
   if (!dureParSesEtapes(get(), voyageurs)) return kmFin;
   const trajet = garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours');
-  return Math.min(trajet.km, (kmFin * dureeDuPlan(trajet, Number(step.meta?.etapes))) / dureeDuPlan(trajet));
+  return Math.min(trajet.km, (kmFin * dureeDuPlan(trajet, garanti(step.meta?.etapes, step.id, 'Étapes à la pose'))) / dureeDuPlan(trajet));
 }
 
 /** L'étape `spec` au tirage déjà tombé `prevue`, relu à sa table. */
@@ -107,14 +109,14 @@ function etapeDOrientation(get: Get, voyageurs: VoyageursDuTrajet): BuiltCascade
 }
 
 /** La fin de l'Étape de rang `index` du trajet des `voyageurs` (`etapeFinDEtape`), un jour qui finit à `kmFin` km : son
- *  applier insère les jets d'Exposition, puis l'ouverture de l'Étape suivante si le jour l'atteint. EDOC 052 l.43 */
+ *  applier insère les jets d'Exposition, puis l'ouverture de l'Étape suivante si le jour l'atteint. EDOC 052 l.41 */
 const etapeDeFinDEtape = (get: Get, voyageurs: VoyageursDuTrajet, index: number, kmFin: number): BuiltCascadeStep =>
   coutureStep({ id: `stage-fin${suffixeDEtape(index)}`, kind: ETAPE_FIN_KIND, icon: 'repos/froid', label: t('step.stageFin'), meta: metaDeLEtape(get, voyageurs, index, kmFin) });
 
 /** Le camp du soir de l'Étape en cours des `voyageurs` (`ouvrirLeCamp`), sa fin derrière lui : celui d'une compagnie du tour suit les
  *  postes de l'Étape `meta`, celui du groupe finit sa journée. DSLF 116 l.5 */
-export const etapeDuCampDuSoir = (voyageurs: VoyageursDuTrajet, meta: CascadeStepMeta = {}): BuiltCascadeStep =>
-  coutureStep({ id: `etape-camp${suffixeDEtape(meta.etape as number | undefined)}`, kind: ETAPE_CAMP_KIND, icon: 'repos/campement', label: t('step.campDuSoir'), meta: { ...meta, ...metaDesVoyageurs(voyageurs) } });
+export const etapeDuCampDuSoir = (voyageurs: VoyageursDuTrajet, meta: Omit<CascadeStepMeta, 'etape'> & { etape?: number } = {}): BuiltCascadeStep =>
+  coutureStep({ id: `etape-camp${suffixeDEtape(meta.etape)}`, kind: ETAPE_CAMP_KIND, icon: 'repos/campement', label: t('step.campDuSoir'), meta: { ...meta, ...metaDesVoyageurs(voyageurs) } });
 
 /** Les km que le groupe aura parcourus au soir, sa chaîne de Conduite comprise. EDOC 044 l.48 */
 function kmDuGroupeAuSoir(get: Get): number {
@@ -125,7 +127,7 @@ function kmDuGroupeAuSoir(get: Get): number {
 /**
  * La première Étape EDOC que le trajet des `voyageurs`, `kmFin` km parcourus, ouvre ou clôt (EDOC 048 l.9) : au départ, le
  * Test qui change le nombre d'Étapes (EDOC 050 l.9) puis la Météo de la première (EDOC 052 l.5), sinon la fin de l'Étape en cours si la
- * suivante s'ouvre ou si l'arrivée la clôt (EDOC 052 l.43). La suite se chaîne pas à pas, chaque ouverture construite quand on
+ * suivante s'ouvre ou si l'arrivée la clôt (EDOC 052 l.41). La suite se chaîne pas à pas, chaque ouverture construite quand on
  * l'atteint : l'applier de la Météo de k insère la fin de k si elle est due, celui de la fin de k la Météo de k+1. Un
  * jour qui n'en ouvre aucune ne tire ni Météo, ni Activité, ni Rencontre : celle de l'Étape en cours tient
  * (`meteoQuiTient`). Rien sous la règle `voyage-etapes` éteinte. MyEdO/game#7127
@@ -192,7 +194,7 @@ export const TABLES = {
       const fin = etapeDeFinDEtape(get, voyageurs, index, kmFin);
       return { insert: [...ouvrirLeCamp(get, set, voyageurs), { ...fin, meta: { ...fin.meta, auSoir: true } }] };
     },
-    /** EDOC 048 l.9, EDOC 052 l.43, EDOC 053 l.15 ; Lustria 83 l.72 */
+    /** EDOC 048 l.9, EDOC 052 l.41, EDOC 053 l.15 ; Lustria 83 l.72 */
     [ETAPE_FIN_KIND]: (get, set, step) => {
       const voyageurs = voyageursDuMeta(step.meta);
       const plan = garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours');

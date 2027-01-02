@@ -2,7 +2,8 @@ import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { IconId } from '../../data/schemas/icons';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { MembreEmbarque } from '../registresDuBord';
 import type { Get, PatchDeFlux, Set as SetFn } from '../flowTypes';
 import type { AttaqueDue } from '../pendings/attaque';
@@ -15,7 +16,7 @@ import { brasDeLaMain } from '../../engine/localisations';
 import { entiteDAction, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
-import type { AttackResult } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { attackHandGate } from '../../engine/combat';
 import { detourneDe, reachTiles } from '../../engine/engagement';
 import { cibleImposee, gratuitesDArmeRestantes, hasFreeWeaponAttack } from '../refusDuTour';
@@ -34,10 +35,13 @@ import { garanti } from '../../lib/garanti';
 import { isWeaponActive } from '../../engine/weaponLoad';
 import { auService } from '../../engine/items/postes';
 import { crochetDuSol } from '../objetsAuSol';
-import { estTue, isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
+import { isOutOfAction, estTue } from '../../engine/poseDesEtats';
+import {
+  peutPrendrePourCible,
+} from '../../engine/conditions';
 import { sortieDeRencontre } from '../../engine/persistence';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { regle } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { echelleDe } from '../../geometry/grid';
@@ -56,10 +60,13 @@ import { MAIN_RENDUE } from '../effets/marche';
 import type { SignalDeSuite } from '../effets/marche';
 import { aiDriven } from '../netOwnership';
 import { tenuParUnHumain } from '../sieges';
-import { laisserTomberLesEtapes, pushStep, purposeDeLaCascadeEnCours } from '../cascade';
+import { laisserTomberLesEtapes } from '../piloteDeCascade';
+import { pushStep } from '../cascade';
+import { purposeDeLaCascadeEnCours } from '../sequenceOuverte';
 import { chargeDuCoup } from '../etapeDAttaque';
 import { declarerSurLOffre, frappeSuivante, offreEnAttente } from './attaqueEnCours';
-import { displayStep, monoStep, idDansLaSequence, openSequence, pushDie, ouvrirLEtape } from '../rollSeam';
+import { displayStep, pushDie } from '../etapesSansTest';
+import { monoStep, idDansLaSequence, openSequence, ouvrirLEtape } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { withArmedStance } from './defense';
@@ -67,7 +74,8 @@ import { etapeDeProtection } from './protection';
 import { attackWeaponOf, firedWeapon, refusDuDetourne, activeCombatant } from './arme';
 import { ciblesDeLaDoubleFrappe, resolveDualSecond } from './resolution';
 import { atteintsDeLAttaque } from './critique';
-import { constaterLesMisesHorsDeCombat, ouvrirLaFinDeRencontre } from './finDeCombat';
+import { constaterLesMisesHorsDeCombat } from './finDeCombat';
+import { ouvrirLaFinDeRencontre } from './contagionsDeFin';
 import { changerDePiece } from './pieces';
 import { servirLeTir, faireAttaquerLaMonture } from './gratuites';
 import { distanceDeLAttaque } from './environnement';
@@ -121,13 +129,14 @@ function pointerLArme(get: Get, set: SetFn, tireur: Combatant, coup: Extract<Cou
   return true;
 }
 
-/** Joue le Test de Dextérité Accessible de `porteur` avant le coup `coup`, tenu dans la main gatée `main` : l'étape
- *  `mainEnsanglantee`, dont l'applier rend le coup à son cours (`rendreLeCoup`). AA 46 l.49 */
+/** Joue le Test (`mainEnsanglantee`) de `porteur` avant le coup `coup`, tenu dans la main gatée `main` : l'étape du même
+ *  genre, dont l'applier rend le coup à son cours (`rendreLeCoup`). LDB 18 l.112 ; AA 46 l.49 ; CRB 038 l.132 */
 export function testerLaMain(get: Get, set: SetFn, porteur: Combatant, main: Main, coup: CoupRetenu): void {
   const cat = get().catalogue;
+  const { characteristic, difficulty } = garanti(entreeDe('regles', 'blessures-critiques', cat)?.mainEnsanglantee, 'blessures-critiques', 'Test de la main ensanglantée');
   jouerAvantLeCoup(get, set, coup, () => monoStep({
     id: idDansLaSequence(get, 'main-ensanglantee'), kind: 'mainEnsanglantee', label: tr('fenetre.mainEnsanglantee'), actor: porteur,
-    ligne: { test: { characteristic: 'dexterite' } }, difficulty: 'accessible',
+    ligne: { test: { characteristic } }, difficulty,
     stake: stakeRef('flux', 'main-ensanglantee-test', undefined, cat),
     meta: { source: entiteDAction('attaque'), mainGatee: main, coupRetenu: coup },
     ...(coup.mode === 'declaration' ? { annulable: {} } : {}),
@@ -165,7 +174,7 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
   const passe = franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, frappe).map(agressionDe), { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true });
   if (!passe) return;
   // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.763-769).
-  const { res, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
+  const { res, defenseEnv } = resolveDualSecond(get, set, attacker, target, off, ds.jet);
   // Elle se déclare avec les lignes de défense que son jet a lues.
   declarerSurLOffre(get, set, { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, defenseEnv, passe, dualSecond: true, weaponUid: off.uid });
 }

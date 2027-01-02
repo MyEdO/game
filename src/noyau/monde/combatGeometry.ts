@@ -8,7 +8,7 @@ import { eauxOuvertesA } from '../../engine/nage';
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import { isVehicle } from '../../engine/coque';
 import { garanti } from '../../lib/garanti';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
 import { croisement } from '../../geometry/contour';
@@ -34,11 +34,11 @@ import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { estSuspendu, inBattleId, type FilePosee } from './combatants';
 import { adversairesEngages } from '../combat/surnombre';
 import { cibleDegagee, losClear, pointDeVueDe, type VoileDeVue } from './lineOfSight';
-import { sizeGap } from '../../engine/size';
+import { sizeGap, tailleCourante } from '../../engine/size';
 import type { FormeDeZdE } from '../../engine/magic';
 import { requiredTerrains } from '../../engine/ops/passifs';
 import { echelleDesDeplacementsSubis, opsDuPorteur } from '../../engine/trauma';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { maxBy } from '../../engine/pick';
 import type { Designe } from '../../engine/journal';
 import {
@@ -194,7 +194,7 @@ export function cannotStopOn(scene: Scene | null, battle: FilePosee, mover: Comb
 
 /** Les combattants qui barrent le passage de `mover` : tout autre, sauf plus petit que lui et qui se laisse déplacer. LDB 85 l.373-374 ; VDM 69 l.208 */
 const barreA = (mover: Combatant | string, cat: Catalogue) => (c: Combatant): boolean =>
-  typeof mover === 'string' ? c.id !== mover : c.id !== mover.id && !(mover.size !== undefined && sizeGap(c.size, mover.size, cat) < 0 && echelleDesDeplacementsSubis(c, cat) > 0);
+  typeof mover === 'string' ? c.id !== mover : c.id !== mover.id && !(mover.size !== undefined && sizeGap(tailleCourante(c), tailleCourante(mover), cat) < 0 && echelleDesDeplacementsSubis(c, cat) > 0);
 
 /** Ceux que `mover` traverse sans pouvoir s'y arrêter (`cannotStopOn`). */
 const traverseSansArret = (mover: Combatant, cat: Catalogue) => (c: Combatant): boolean =>

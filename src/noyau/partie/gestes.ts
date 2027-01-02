@@ -7,7 +7,7 @@ import type { Prix } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { objetDeCatalogueSchema } from '../../data/schemas/grammaire/reference';
 import { type DotationResolue } from '../../engine/items/dotations';
 import { gabaritDObjet } from '../../engine/items/gabarit';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { Combatant } from '../../engine/types';
 import { t } from '../../i18n';
 import { payerLePrix, prixHorsChoix, refusDuPrix } from '../bourseFlow';
@@ -21,7 +21,7 @@ import type { JeuDuNoyau } from '../machinerieDuNoyau';
 import { surfaceTientLaMain } from '../modalArbiter';
 import { ecrireActeur } from '../monde/combatants';
 import { detientLAutoriteDuJeu } from '../netOwnership';
-import { refusComposition, refusDEntretienDu } from '../partyFlow';
+import { refusComposition, refusDEntretienDu } from '../compositionDuGroupe';
 import type { Suite } from '../pendings/cloture';
 import { recevoirLesObjetsDuCatalogue } from '../remiseDObjets';
 

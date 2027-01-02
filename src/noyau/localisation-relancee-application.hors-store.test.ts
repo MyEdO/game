@@ -6,16 +6,17 @@ import { battleRng, seedBattleRng } from './battleRng';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { rederivePassiveAttack } from '../engine/combat';
 import { critTableRows, critTableKeyFor } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
 import { findTableEntry } from '../engine/tables';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { LOCALISATIONS_DE_COUP, type Combatant, type HitLocation, type Weapon } from '../engine/types';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { critiquesDe } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,7 +36,7 @@ function arene() {
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.camp === 'groupe')!;
   const cible = b.combatants.find((c) => c.camp === 'ennemis')!;
-  cible.wounds = blessuresDeBase(20, 20, cible);
+  poserLesBlessures(cible, blessuresDeBase(20, 20, cible));
   cible.important = true;
   return { H, cible };
 }

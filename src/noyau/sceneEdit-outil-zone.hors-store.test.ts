@@ -6,10 +6,11 @@
 import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, it, expect } from 'vitest';
 import { appliquerOutil } from './sceneEdit/outils';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { sceneZoneTiles } from './monde/zones';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDeTest(LIVRE_DE_SCENE);
 

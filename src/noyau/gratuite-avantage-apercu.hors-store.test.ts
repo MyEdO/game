@@ -9,13 +9,14 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { hoverTargeting } from './targeting';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,7 +37,7 @@ function engage(): { H: Combatant; E: Combatant } {
   const E = enemies[0];
   H.pos = { x: 10, y: 10 };
   E.pos = { x: 11, y: 10 };
-  E.wounds = blessuresDeBase(300, 300, E);
+  poserLesBlessures(E, blessuresDeBase(300, 300, E));
   H.size = 'enorme';
   poserLElan(H, 3);
   donnerUnTourNeuf(banc, H.id);

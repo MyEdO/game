@@ -4,7 +4,7 @@
  * semaine : le tour que le monde jouerait s'il tenait sa position (`bataillesAVenir`) annonce celles qui viennent. Une bataille annoncée
  * que le vrai tour ne révèle pas à l'identique ne sert pas ; un fil qui casse laisse la page jouer les siennes elle-même.
  */
-import { auxObjets, sansLeCompteurDesObjets, type SaveGame } from '../noyau/index';
+import { auxIds, sansLeCompteurDesIds, type SaveGame } from '../noyau/index';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
@@ -51,13 +51,13 @@ export const repondreEnFond = (campagne: PartieDeCampagne, demande: DemandeEnFon
 /** Une demande, qui l'attend, et le nombre de ses combattants : la plus longue part la première. */
 interface Travail { cle: string; demande: DemandeEnFond; taille: number; finir(reponse: ReponseDuFond | null): void }
 
-/** Ce qui distingue une bataille d'une autre, et ses objets : le joueur qui en acquiert un décale les ids de ceux que les bandes achètent. */
-const identiteDe = (bataille: BatailleAuLoin) => sansLeCompteurDesObjets(jsonCanonique(bataille));
+/** Ce qui distingue une bataille d'une autre, et ses ids : le joueur qui acquiert un objet ou engage un homme décale ceux des bandes. */
+const identiteDe = (bataille: BatailleAuLoin) => sansLeCompteurDesIds(jsonCanonique(bataille));
 const combattants = ({ partie: { data } }: BatailleAuLoin): number => data.compagnies.reduce((n, c) => n + c.reserve.length, 0);
 
 /** Les batailles jouées en fond par au plus `nombre` fils, chacun ouvert par `ouvrir` au premier travail, ou d'avance (`preparer`) ; un hôte qui refuse d'en ouvrir laisse tout à la page. */
 export function bataillesEnFond(ouvrir: () => FilDeFond, nombre: number) {
-  const rapports = new Map<string, { objets: readonly string[]; rendu: Promise<Rapport | null> }>();
+  const rapports = new Map<string, { ids: readonly string[]; rendu: Promise<Rapport | null> }>();
   let attente: Travail[] = [];
   let fils: { fil: FilDeFond; travail: Travail | null }[] = [];
   let casse = false;
@@ -99,9 +99,9 @@ export function bataillesEnFond(ouvrir: () => FilDeFond, nombre: number) {
     }
   };
   const placer = (bataille: BatailleAuLoin): void => {
-    const { json: cle, objets } = identiteDe(bataille);
+    const { json: cle, ids } = identiteDe(bataille);
     if (rapports.has(cle)) return;
-    rapports.set(cle, { objets, rendu: new Promise((finir) => {
+    rapports.set(cle, { ids, rendu: new Promise((finir) => {
       attente.push({ cle, demande: { bataille }, taille: combattants(bataille), finir: (r) => finir(r && 'rapport' in r ? r.rapport : null) });
     }) });
     attente.sort((a, b) => b.taille - a.taille);
@@ -125,14 +125,15 @@ export function bataillesEnFond(ouvrir: () => FilDeFond, nombre: number) {
     jouer,
     /** Le rapport de la bataille `bataille`, dès que son fil l'a jouée ; `null` : à la page de la jouer. */
     async rapportDe(bataille: BatailleAuLoin): Promise<Rapport | null> {
-      const { json, objets } = identiteDe(bataille);
+      const { json, ids } = identiteDe(bataille);
       const joue = rapports.get(json), rapport = await joue?.rendu;
-      return joue && rapport ? auxObjets(rapport, joue.objets, objets) : null;
+      return joue && rapport ? auxIds(rapport, joue.ids, ids) : null;
     },
-    /** Joue d'avance les batailles du tour que va jouer la sauvegarde `save`, une fois par instant du monde et par faction du groupe. */
+    /** Joue d'avance les batailles du tour que va jouer la sauvegarde `save`, une fois par instant du monde et par faction du groupe, et de nouveau
+     *  quand sa bande fondée entre en campagne. */
     devancer(save: SaveGame): void {
-      const { tourDeCampagne, compagnies, compagnieDuGroupe } = save.data;
-      const instant = `${tourDeCampagne?.numero}/${save.gameTime}/${compagnies.find((c) => c.id === compagnieDuGroupe)?.faction}`;
+      const { tourDeCampagne, compagnies, compagnieDuGroupe, pendingCampaign } = save.data;
+      const instant = `${tourDeCampagne?.numero}/${save.gameTime}/${compagnies.find((c) => c.id === compagnieDuGroupe)?.faction}/${pendingCampaign ? 'fondation' : 'campagne'}`;
       if (casse || instant === devance) return;
       devance = instant;
       const sienne = ++annonce;

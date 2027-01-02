@@ -388,7 +388,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -448,7 +450,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -650,7 +654,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "subornation"
@@ -1238,7 +1244,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -1319,7 +1327,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -1545,7 +1555,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.466"
+      "note": "LDB 08 l.480"
     }
   },
   {
@@ -1612,7 +1622,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.472"
+      "note": "LDB 08 l.486"
     }
   },
   {
@@ -1633,7 +1643,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -1680,7 +1692,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.480"
+      "note": "LDB 08 l.494"
     }
   },
   {
@@ -1738,7 +1750,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.486"
+      "note": "LDB 08 l.500"
     }
   },
   {
@@ -1846,7 +1858,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -1994,7 +2008,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "chapeau",
@@ -2450,7 +2468,10 @@
         "id": "besace"
       },
       {
-        "id": "outils-professionnels-artiste"
+        "id": "outils-professionnels-artiste",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "characteristics": [
@@ -2696,7 +2717,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -2833,7 +2856,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "costume-de-cour",
@@ -2929,7 +2956,10 @@
         "id": "besace"
       },
       {
-        "id": "vetements"
+        "id": "vetements",
+        "place": {
+          "id": "besace"
+        }
       },
       {
         "id": "bandages",
@@ -2938,6 +2968,9 @@
             "n": 1,
             "sides": 10
           }
+        },
+        "place": {
+          "id": "besace"
         }
       }
     ],
@@ -3508,11 +3541,17 @@
         "spec": "différentes",
         "count": {
           "fixed": 2
+        },
+        "place": {
+          "id": "besace"
         }
       },
       {
         "id": "cape",
-        "spec": "à capuchon"
+        "spec": "à capuchon",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "characteristics": [
@@ -3773,7 +3812,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "gain": {
@@ -3900,7 +3941,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "veste-de-cuir"
@@ -4009,7 +4054,9 @@
       },
       {
         "id": "savant",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir-vivre",
@@ -4178,7 +4225,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -4220,7 +4269,11 @@
                 "type": "creature"
               },
               {
-                "id": "selle-et-harnais"
+                "id": "selle-et-harnais",
+                "place": {
+                  "type": "creature",
+                  "id": "cheval-de-monte"
+                }
               }
             ]
           },
@@ -4587,7 +4640,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -4762,7 +4817,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -4838,7 +4897,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "pistolet"
@@ -5048,7 +5111,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "bouclier"
@@ -5124,7 +5191,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "destrier-cheval-de-guerre-lourd"
+        }
       },
       {
         "wildcard": "arme"
@@ -5975,7 +6046,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -6347,7 +6420,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       }
     ],
     "characteristics": [
@@ -6669,7 +6746,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "carte"
@@ -6775,7 +6856,11 @@
         "label": "Blaireau apprivoisé"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "blaireau"
+        }
       }
     ],
     "characteristics": [
@@ -7162,7 +7247,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "bouclier"
@@ -7816,7 +7905,11 @@
       },
       {
         "id": "selle-et-harnais",
-        "spec": "selle"
+        "spec": "selle",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -8310,7 +8403,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -8631,7 +8726,11 @@
         "type": "creature"
       },
       {
-        "id": "fontes-de-selle"
+        "id": "fontes-de-selle",
+        "place": {
+          "type": "creature",
+          "id": "mule"
+        }
       },
       {
         "id": "marchandises",
@@ -8756,7 +8855,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -9443,7 +9544,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "soin-aux-animaux"
@@ -9475,7 +9578,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -10357,7 +10464,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "corde"
@@ -10955,7 +11066,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "corde"
@@ -11000,7 +11115,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -11565,7 +11682,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -11889,6 +12008,9 @@
         "id": "composant-d-incantation",
         "count": {
           "fixed": 10
+        },
+        "place": {
+          "id": "sac"
         }
       },
       {
@@ -12417,7 +12539,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -12622,7 +12746,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       },
       {
         "id": "subornation"
@@ -13222,7 +13348,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -14262,7 +14390,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -14809,7 +14939,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -15575,7 +15707,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -15716,7 +15850,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -16496,7 +16632,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -16762,7 +16900,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -16856,7 +16996,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "cotte-de-mailles"
@@ -17347,7 +17491,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "gain": {
@@ -17778,7 +17924,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "subornation"
@@ -18265,7 +18413,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -18536,7 +18686,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "subornation"
@@ -18626,7 +18778,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "plastron"
@@ -18978,7 +19134,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "label": "Chenil avec chiens de chasse",
@@ -19029,7 +19189,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "survie-en-exterieur"
@@ -19206,7 +19368,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "fontes-de-selle"
@@ -19215,6 +19381,9 @@
         "id": "ration",
         "count": {
           "fixed": 16
+        },
+        "place": {
+          "id": "fontes-de-selle"
         }
       },
       {
@@ -19265,7 +19434,9 @@
       },
       {
         "id": "savant",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "trappings": [
@@ -19317,7 +19488,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -19358,7 +19531,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "fontes-de-selle"
@@ -19367,6 +19544,9 @@
         "id": "ration",
         "count": {
           "fixed": 16
+        },
+        "place": {
+          "id": "fontes-de-selle"
         }
       },
       {
@@ -19763,7 +19943,10 @@
         "id": "besace"
       },
       {
-        "id": "assortiment-d-herbes"
+        "id": "assortiment-d-herbes",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "characteristics": [
@@ -19807,7 +19990,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -20007,7 +20192,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "survie-en-exterieur"
@@ -20682,7 +20869,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -20973,7 +21162,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -21167,7 +21358,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "soin-aux-animaux"
@@ -21382,7 +21575,9 @@
       },
       {
         "id": "savant",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "travailleur-qualifie",
@@ -21492,7 +21687,11 @@
         "id": "javelot"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "veste-de-cuir"
@@ -21825,7 +22024,11 @@
         "spec": "marechal-ferrant"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "veste-de-cuir"
@@ -21917,7 +22120,11 @@
         "nature": "titre"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "destrier-cheval-de-guerre-lourd"
+        }
       }
     ],
     "characteristics": [
@@ -22129,7 +22336,11 @@
         "spec": "marechal-ferrant"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "symbole-religieux",
@@ -22225,7 +22436,11 @@
         "id": "lance"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "destrier-cheval-de-guerre-lourd"
+        }
       }
     ],
     "characteristics": [
@@ -22440,7 +22655,11 @@
         "spec": "marechal-ferrant"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "symbole-religieux",
@@ -22529,7 +22748,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "destrier-cheval-de-guerre-lourd"
+        }
       }
     ],
     "characteristics": [
@@ -22744,7 +22967,11 @@
         "spec": "marechal-ferrant"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "veste-de-cuir"
@@ -22851,7 +23078,11 @@
         "id": "lance"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "destrier-cheval-de-guerre-lourd"
+        }
       }
     ],
     "characteristics": [
@@ -23575,7 +23806,11 @@
         }
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "symbole-de-grade",
@@ -23858,7 +24093,11 @@
         "spec": "lettre de marque"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "symbole-de-grade",
@@ -24136,7 +24375,11 @@
         "spec": "lettre de marque"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "symbole-de-grade",
@@ -24430,7 +24673,11 @@
         "spec": "lettre de marque"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "symbole-de-grade",
@@ -25313,7 +25560,11 @@
         "nature": "personne"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -25468,7 +25719,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "theodolite"
@@ -25509,7 +25764,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -25946,7 +26203,11 @@
         "nature": "vehicule"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-guerre-leger"
+        }
       },
       {
         "id": "symbole-de-grade",
@@ -27105,7 +27366,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "gain": {
@@ -27243,7 +27506,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -28618,7 +28883,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -29108,7 +29375,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "survie-en-exterieur"
@@ -32005,7 +32274,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -32279,7 +32550,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -32648,7 +32921,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       },
       {
         "id": "discretion",
@@ -32925,7 +33200,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "ragot"
@@ -32995,7 +33272,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -33237,7 +33516,10 @@
         "id": "besace"
       },
       {
-        "id": "outils-professionnels-artiste"
+        "id": "outils-professionnels-artiste",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "characteristics": [
@@ -33491,7 +33773,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -33772,7 +34056,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "escamotage"
@@ -34055,7 +34341,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -35219,7 +35507,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -35466,7 +35756,10 @@
         "id": "besace"
       },
       {
-        "id": "vetements"
+        "id": "vetements",
+        "place": {
+          "id": "besace"
+        }
       },
       {
         "id": "bandages",
@@ -35475,6 +35768,9 @@
             "n": 1,
             "sides": 10
           }
+        },
+        "place": {
+          "id": "besace"
         }
       }
     ],
@@ -35825,7 +36121,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -36581,7 +36879,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -37823,7 +38123,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -38081,7 +38383,10 @@
         "id": "besace"
       },
       {
-        "id": "assortiment-d-herbes"
+        "id": "assortiment-d-herbes",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "characteristics": [
@@ -38122,7 +38427,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "orientation"
@@ -38913,7 +39220,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "discretion",
@@ -39115,7 +39424,9 @@
       },
       {
         "id": "savant",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "intrigant"
@@ -39568,11 +39879,15 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -39857,11 +40172,15 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -40187,7 +40506,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "survie-en-exterieur"
@@ -40382,7 +40703,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -41166,7 +41489,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -41408,7 +41733,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -41672,7 +41999,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "projectiles",
@@ -42075,7 +42404,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "perception"
@@ -42424,7 +42755,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       },
       {
         "id": "escamotage"
@@ -42607,7 +42940,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -42755,7 +43090,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -43827,7 +44164,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -44702,7 +45041,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "survie-en-exterieur"
@@ -45844,7 +46185,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -46085,6 +46428,9 @@
         "id": "ration",
         "count": {
           "fixed": 14
+        },
+        "place": {
+          "id": "fontes-de-selle"
         }
       },
       {
@@ -46271,7 +46617,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -46729,7 +47077,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "perception"
@@ -47398,11 +47748,17 @@
         "spec": "différentes",
         "count": {
           "fixed": 2
+        },
+        "place": {
+          "id": "besace"
         }
       },
       {
         "id": "cape",
-        "spec": "à capuchon"
+        "spec": "à capuchon",
+        "place": {
+          "id": "besace"
+        }
       }
     ],
     "characteristics": [
@@ -47722,11 +48078,15 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -47999,7 +48359,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -48215,14 +48577,18 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "recherche"
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "gain": {
@@ -48525,7 +48891,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -48775,7 +49143,9 @@
       },
       {
         "id": "savant",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "trappings": [
@@ -48833,7 +49203,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "perception"
@@ -49068,7 +49440,9 @@
       },
       {
         "id": "savant",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "nanti"
@@ -49480,7 +49854,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -52616,7 +52992,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -53406,7 +53784,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -53608,7 +53988,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -53690,7 +54072,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -53992,7 +54376,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -54911,7 +55297,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -55034,7 +55422,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -55228,7 +55618,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -55415,7 +55809,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "pistage"
@@ -55509,7 +55905,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -55581,7 +55981,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 138,
-      "note": "DSLF 131 l.55"
+      "note": "DSLF 131 l.53"
     }
   },
   {
@@ -55864,7 +56264,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       }
     ],
     "characteristics": [
@@ -56066,7 +56470,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -56510,7 +56916,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",
@@ -57390,7 +57798,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "orientation"
@@ -57849,7 +58259,11 @@
         "type": "creature"
       },
       {
-        "id": "selle-et-harnais"
+        "id": "selle-et-harnais",
+        "place": {
+          "type": "creature",
+          "id": "cheval-de-monte"
+        }
       },
       {
         "id": "tente"
@@ -59310,10 +59724,18 @@
         "id": "forgeage-de-runes"
       },
       {
-        "id": "signes-secrets",
-        "choix": [
-          "mineur",
-          "guilde"
+        "pick": 1,
+        "of": [
+          {
+            "id": "signes-secrets",
+            "spec": "mineur"
+          },
+          {
+            "id": "signes-secrets",
+            "choix": {
+              "groupe": "guilde"
+            }
+          }
         ]
       }
     ],
@@ -61218,7 +61640,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       },
       {
         "id": "metier",
@@ -62010,7 +62434,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       },
       {
         "id": "metier",
@@ -62144,10 +62570,18 @@
         "id": "evaluation"
       },
       {
-        "id": "savoir",
-        "choix": [
-          "local",
-          "politique"
+        "pick": 1,
+        "of": [
+          {
+            "id": "savoir",
+            "choix": {
+              "groupe": "region"
+            }
+          },
+          {
+            "id": "savoir",
+            "spec": "politique"
+          }
         ]
       },
       {
@@ -62883,7 +63317,9 @@
       },
       {
         "id": "signes-secrets",
-        "spec": "guilde"
+        "choix": {
+          "groupe": "guilde"
+        }
       }
     ],
     "talents": [
@@ -64411,7 +64847,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "perception"
@@ -65949,7 +66387,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "savoir",

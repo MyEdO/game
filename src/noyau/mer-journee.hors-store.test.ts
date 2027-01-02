@@ -1,9 +1,9 @@
 /** La journée en mer : le plan de traversée, sa cascade, sa clôture et sa chronique. */
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { garanti } from '../lib/garanti';
 import type { CielEcrit } from '../data/schemas/grammaire/valeurs/meteo';
 import type { CielDeMer } from '../engine/ciel';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { rangeeDeVoyage, TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { CALENDRIER_DE_FIXTURE } from '../engine/profilsDeVoyageDeTest.testkit';
 import { windForces } from '../engine/navigationAuVent';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -14,7 +14,8 @@ import type { SeaVoyageState } from './voyageEnMer/etat';
 import type { MapRoute } from './worldMap';
 import { battleRng, seedBattleRng } from './battleRng';
 import { lotsDeCale } from '../engine/caleDeTest.testkit';
-import { reprendreLeVoyage, type TravelRecapDay } from './travelFlow';
+import { reprendreLeVoyage } from './travelFlow';
+import { type TravelRecapDay } from './devisDeTrajet';
 import { noteEvent } from './evenementDuJour';
 import { voyageEnVue } from './voyageEnVue';
 import { applyEffects } from './effets/effets';
@@ -131,7 +132,7 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     set({ travelPlan: { ...plan, interrupted: true } }); // voyage interrompu, coque de trajet = état D'AVANT combat
     const intactMax = plan.vehicle!.wounds.max;
-    // `finalizeBattle` (combat/finDeCombat.ts) a déjà écrit la fin du combat naval sur `vessel.wounds` — la copie
+    // `finalizeBattle` (combat/victoire.ts) a déjà écrit la fin du combat naval sur `vessel.wounds` — la copie
     // de travail embarquée dans `travelPlan.vehicle` n'a pas bougé (objet distinct de la coque de bataille).
     set({ vessel: { ...get().vessel!, wounds: { current: intactMax - 15, max: intactMax } } });
     expect(get().travelPlan!.vehicle!.wounds.current).not.toBe(intactMax - 15); // toujours périmée avant la reprise
@@ -215,9 +216,9 @@ describe('progression — cause « encalminé »/« affalé » pilotée par la S
 });
 
 describe('voiles affalées sans ancre : la dérive est créditée le long du trajet (MDG 63 l.130, l.98-106)', () => {
-  function derive(windFrom: 'ouest' | 'est' | 'nord', upgrades?: { id: string }[]): { miles: number; cause: SeaVoyageState['causeDuJour'] } {
+  function derive(windFrom: 'ouest' | 'est' | 'nord', upgrades?: { id: string }[], cadence: 'jourParJour' | 'commande' = 'jourParJour'): { miles: number; cause: SeaVoyageState['causeDuJour'] } {
     freshState();
-    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence })!;
     const vehicle = upgrades ? { ...plan.vehicle!, upgrades } : plan.vehicle!;
     set({ travelPlan: { ...plan, vehicle, kmDone: 100, sea: { ...plan.sea!, windFrom, sailsDown: true } } });
     runSeaDay(get, set);
@@ -237,8 +238,37 @@ describe('voiles affalées sans ancre : la dérive est créditée le long du tra
     ]);
   });
 
-  it('ancre jetée : aucune dérive', () => {
-    expect(derive('ouest', [{ id: 'ancre' }])).toEqual({ miles: 0, cause: { cause: 'affale', ancre: true } });
+  const ANCRE = [{ id: 'ancre' }];
+  const choixDeLAncre = () => get().pendingCascade?.participants.find((e) => e.kind === 'mer-ancre-ou-derive');
+
+  it.each([
+    ['ouest', 'derive', 'Le vent pousse le navire de'], ['est', 'ancre', 'Le vent repousse le navire de'],
+  ] as const)('une Ancre à bord, vent d’%s : le groupe choisit, à l’office « %s »', (vent, office, detail) => {
+    const { milles, cause } = { milles: Math.abs(derive(vent).miles), cause: get().travelPlan!.sea!.causeDuJour };
+    expect(choixDeLAncre(), 'sans Ancre, nul choix').toBeUndefined();
+    for (const key of ['ancre', 'derive']) {
+      expect(derive(vent, ANCRE).cause, 'rien avant le choix').toBeUndefined();
+      const etape = choixDeLAncre()!;
+      expect(etape.options!.map((o) => o.key)).toEqual(['ancre', 'derive']);
+      expect(etape.defaultChoice).toBe(office);
+      expect(etape.options![1].detail).toContain(`${detail} ${milles} milles`);
+      avanceEtapeCascade(get, undefined, () => key);
+      const { milesToday, causeDuJour } = get().travelPlan!.sea!;
+      expect([milesToday, causeDuJour]).toEqual(key === 'ancre' ? [0, { cause: 'affale', ancre: true }] : [vent === 'ouest' ? milles : -milles, cause]);
+    }
+  });
+
+  it('en traversée commandée, l’option d’office se joue : dériver vers la destination, jeter l’Ancre contre le vent', () => {
+    const progression = () => get().travelPlan!.log!.slice(-1)[0].sea!.progression;
+    derive('ouest', ANCRE, 'commande');
+    expect(progression()).toMatchObject({ cause: 'affale', vent: 1 });
+    derive('est', ANCRE, 'commande');
+    expect(progression()).toEqual({ cause: 'affale', ancre: true });
+  });
+
+  it('une dérive qui ne change rien à la route ne se demande pas : l’Ancre est jetée', () => {
+    expect(derive('nord', ANCRE)).toEqual({ miles: 0, cause: { cause: 'affale', ancre: true } });
+    expect(choixDeLAncre()).toBeUndefined();
   });
 });
 
@@ -285,8 +315,7 @@ describe('Clôture du jour de mer — le récap porte les events, `travelPlan.ev
 
   it('`continueSeaDayAfterCascade` : le `TravelRecapDay` (`travelPlan.log`) porte les events du jour ; le trajet n’en sert plus (pas de fuite au lendemain)', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
-    const def = rangeeDeVoyage('bord', 'calme-plat', get().catalogue)!;
-    const carried: RecapEvent = { source: { table: TABLES_DE_VOYAGE.bord, id: 'calme-plat' }, title: def.label, text: def.desc, jet: { naturel: 21, effectif: 21 } };
+    const carried: RecapEvent = { source: { table: TABLES_DE_VOYAGE.bord, id: 'calme-plat' }, jet: { naturel: 21, effectif: 21 } };
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, milesToday: 5 } } });
     const meteoDuJour = get().travelPlan!.sea!.weather;
     noteEvent(get, set, carried);

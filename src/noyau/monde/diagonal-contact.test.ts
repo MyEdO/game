@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { distanceDeContact } from './footprint';
-import { emptyScene, setStructureDown, type Scene } from './scene';
+import { setStructureDown, type Scene } from './scene';
 import '../../data';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * GARDE-FOU « on peut taper en diagonale » (retour utilisateur : avant, les attaques diagonales

@@ -6,7 +6,6 @@
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
-import { exemplaireCede, type DemandeDeTroc } from './merchantFlow';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from '../engine/types';
 import { withBourseMoney } from '../engine/bourse';
@@ -15,9 +14,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass } from '../engine/money';
 import { ouvrirLeBanc } from './banc.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { FabriqueDId } from '../engine/fabriqueDId';
+import { exemplaireCede, type DemandeDeTroc } from './troc';
+import { emptyScene } from './monde/sceneNeuve';
 
 export function acheterAuPanier(get: Get, id: string): void {
   const s = get();

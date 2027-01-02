@@ -49,7 +49,7 @@ import {
   isAfflictionActive,
   vise,
 } from '../engine/psychology';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { nomDe } from '../engine/nom';
 import { entreeDeGeste } from '../engine/journal';
 import { garanti } from '../lib/garanti';
@@ -71,7 +71,11 @@ import { eviterLePremier } from '../engine/premierEvite';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { isDoubleRoll, type EchecSansJet, type JetPose } from '../engine/tests';
 import { startCascade, denouerLaRangee, libererLesPnjsHeberges } from './cascade';
-import { makeBandFactory, openSequence, rollStep, surfaceRow, stepDetail, stepPsych, stepSansPeur } from './rollSeam';
+import { makeBandFactory } from './bandes';
+import { openSequence } from './rollSeam';
+import { rollStep } from './jetMonte';
+import { surfaceRow } from './surfaceDesJets';
+import { stepDetail, stepPsych, stepSansPeur } from './libellesDeJet';
 import { porteurParId } from './monde/combatants';
 import { subirLaTerreur } from './cibleAcquise';
 import { touchActors } from './combatOrParty';

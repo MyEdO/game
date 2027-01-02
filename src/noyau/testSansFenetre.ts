@@ -1,9 +1,8 @@
 import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set as SetFn } from './flowTypes';
 import { contexteDesEtats, rawCombatTestBase } from '../engine/skills';
-import { cibleDuTesteur, combatTestPenalty } from '../engine/conditions';
+import { cibleDuTesteur, combatTestPenalty } from '../engine/porteeDUnTest';
 import { avecLeContexteDEtat } from '../engine/flowCore';
-import { contreLIncantation } from '../engine/contreLIncantation';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import type { OpsCtx } from '../engine/ops/contexte';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -15,8 +14,8 @@ import {
   type DiceSpec,
 } from '../engine/dice';
 import { getTestPolicy } from '../engine/testPolicy';
+import { resolveOpposed } from '../engine/testOppose';
 import {
-  resolveOpposed,
   rollTest,
   type CeQueTeste,
   type JetDeTest,
@@ -34,13 +33,16 @@ import { issueDeTest } from '../engine/issueDeTest';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { catalogueDu } from '../engine/catalogueDu';
-import { refusePorte, surfaceDuJet, surfaceOf } from './rollSeam';
-import { jouerLIssueDuTest } from './triggeredEffects';
-import { applyTriggeredTestBranch, brancheDuWalkerDeCombat } from './combat/triggeredTest';
-import { apportsAuJetBrut, entreeDuTestDeclenche } from './combat/jetDuTestDeclenche';
+import { refusePorte } from './jetMonte';
+import { surfaceDuJet, surfaceOf } from './surfaceDesJets';
+import { jouerLIssueDuTest } from './declenchement';
+import { apportsAuJetBrut, brancheDuWalkerDeCombat, entreeDuTestDeclenche, jetAuxDesDeSesLignes } from './combat/jetDuTestDeclenche';
+import { applyTriggeredTestBranch } from './combat/triggeredTest';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { designeGaranti } from './ligneDeJet';
 import { faitsDuLieu } from './faitsDuLieu';
+import { contreLIncantation } from '../engine/contreLIncantation';
+import { lignesDUnDeTire } from './fixedDieMark';
 
 /** Le nœud `test` RACINE du Flow d'un effet déclenché que personne ne tient : `c` le subit, sa branche a `porteur` pour auteur. Un
  *  porteur surfacé est refusé (`refusePorte`) ; un `test` enfoui, aussi : il exige un routeur (`routeTriggeredTest`). #5676 */
@@ -61,15 +63,15 @@ export function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Fl
   const peche = c.sinPoints ?? 0; // LDB 40 l.36, l.46
   const malus = combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill }, cat) + apports.value;
   const cible = cibleDuTesteur(c, ft, difficulty, cat, { valeur: base, points: malus, dr: apports.dr });
-  const res = jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat);
+  const res = jetAuxDesDeSesLignes(jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), apports.surLeDR);
   // LDB 12 l.92-94
   const issue = issueDeTest(res, { requis: ft.drRequis ?? 0 }, cat);
   const branch = issue.reussi ? flow.reussite : flow.echec;
   const suites = set && brancheDuWalkerDeCombat(branch)
     ? applyTriggeredTestBranch(c, issue, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
     : runPureFlowLines(c, porteur, branch, { ...ctx, caster: porteur, issue }, faitsDuLieu(get));
-  return [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...suites,
-    ...jouerLIssueDuTest(get, c, { issue: issueDeTest(res, { gagne: res.success, net: res.sl }, catalogueDu(get())), de: res.roll, jet, peche, set, enLigne: true, tue: ctx.issueTue })];
+  return lignesDUnDeTire(get(), [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...suites,
+    ...jouerLIssueDuTest(get, c, { issue: issueDeTest(res, { gagne: res.success, net: res.sl }, catalogueDu(get())), de: res.roll, jet, peche, set, enLigne: true, tue: ctx.issueTue })]);
 }
 
 /** Ce que jette le combattant `id`, que nul siège ne tient : un porteur surfacé jette dans sa fenêtre (`refusePorte`). */

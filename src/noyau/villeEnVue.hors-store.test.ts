@@ -8,7 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
-import type { EtatDeVille } from './etat';
+import type { EtatDeVille } from './etatDesCompagnies';
 import { deJours, enSaison, fermer, garnison, groupeDe, guet, milice, partie, sousLesFactionsDeTest, veille } from '../bancDeLaGarde.testkit';
 import { heros } from './herosDeRencontre.testkit';
 import { A, B, jouerLesOps } from './tourDeCampagne.testkit';

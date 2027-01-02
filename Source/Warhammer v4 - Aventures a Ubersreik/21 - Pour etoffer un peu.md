@@ -2,8 +2,6 @@
 
 # <span id="page-47-0" data-folio="47"></span>Pour étoffer un peu
 
-*(Page 48 partagée avec un chapitre voisin — le contenu de cette section figure dans le chapitre adjacent de l'extraction Marker.)*
-
 # **Démarrer l'aventure**
 
 *Les Fous de Gotheim* est une aventure simple, mais mortelle, qui peut s'intégrer très simplement dans votre campagne, lors de tout déplacement, ou entre deux aventures. Cependant, si vous voulez la lier plus étroitement aux autres évènements qui se produisent dans le Vieux Monde, vous pourriez envisager l'une de ces amorces alternatives.

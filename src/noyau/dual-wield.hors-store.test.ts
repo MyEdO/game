@@ -10,36 +10,40 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { advanceTurn } from './combat/passageDuTour';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { openAttackCascade } from './combat/attaque';
-import { rollMeleeDefender, type AttackResult } from '../engine/combat';
+import { rollMeleeDefender } from '../engine/combat';
+import { type AttackResult, naitreLaTouche } from '../engine/modeDeCombat';
 import { reverseRoll } from '../engine/tests';
-import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { projeterLesEtats } from '../engine/conditions';
 import { makeRNG, d100 } from '../engine/dice';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
-import { emptyScene } from './monde/scene';
 import type { Combatant, Weapon, Main } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { loadWeapon } from '../engine/items/munitions';
 import { weaponLoaded } from '../engine/weaponLoad';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { ciblesDeLaDoubleFrappe } from './combat/resolution';
 import { paireDesDeuxArmes } from './combat/arme';
 import type { ItemInstance } from '../engine/types';
-import { issueDuCoupDeTest, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { issueDuCoupDeTest, TOUCHE_DE_TEST, coupDeTest } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -50,19 +54,19 @@ const W = (uid: string, hand: Main): Weapon =>
 const CHARS = (cc: number) => ({ 'capacite-de-combat': cc, 'capacite-de-tir': 30, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 });
 const ARM = () => ({ tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 });
 
-const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
+const mkHero = (over: Partial<Combatant> = {}): Combatant => (combattantDeTest({
   id: 'h', label: 'H', camp: 'groupe', pos: { x: 0, y: 0 }, size: 'moyenne',
   characteristics: CHARS(50), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(12),
   weapons: [W('m', 'main'), W('o', 'secondaire')], armour: ARM(), ...over,
-}) as unknown as Combatant);
+}));
 
-const mkFoe = (id: string, x: number): Combatant => (blessuresSurLeProfil({
+const mkFoe = (id: string, x: number): Combatant => (combattantDeTest({
   id, label: id, camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, pos: { x, y: 0 }, size: 'moyenne',
   characteristics: CHARS(30), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(10),
   weapons: [{ label: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }], armour: ARM(),
-}) as unknown as Combatant);
+}));
 
 function setupBattle(heroOver: Partial<Combatant> = {}) {
   seedBattleRng(1);
@@ -118,10 +122,10 @@ describe('resolveDualSecond : 2ᵉ attaque du Maniement de deux armes (LDB 10 l.
     h.weapons = [W('m', 'main'), off];
     projeterLesEtats(f2, [{ id: 'surpris' } as any]); // ne se défend pas → résolution déterministe
     h.skills = [];
-    const rSans = resolveDualSecond(banc.getState, h, f2, off, reverseRoll(32)).res; // jet forcé = 23 (3 unités) → touche
+    const rSans = resolveDualSecond(banc.getState, banc.setState, h, f2, off, reverseRoll(32)).res; // jet forcé = 23 (3 unités) → touche
     h.skills = [{ id: 'corps-a-corps', spec: 'fleau', advances: 0 } as any];
     poserLElan(h, 0); // l'Avantage de la Surprise (LDB 14 l.202), pris à la première
-    const rAvec = resolveDualSecond(banc.getState, h, f2, off, reverseRoll(32)).res;
+    const rAvec = resolveDualSecond(banc.getState, banc.setState, h, f2, off, reverseRoll(32)).res;
     expect([rSans.hit, rAvec.hit]).toEqual([true, true]);
     expect(rAvec.damage! - rSans.damage!).toBe(3); // Percutante (3 unités) conservée AVEC la Spé, retirée SANS
   });
@@ -131,16 +135,16 @@ describe('applyAttackResult : defer de l’Avantage de l’attaquant', () => {
   it('deferAttackerAdvantage=true → n’incrémente PAS l’Avantage de l’attaquant', () => {
     const { h, f1 } = setupBattle();
     poserLElan(h, 0);
-    const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
-      defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
+    const res = naitreLaTouche({ attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
+      defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res, { suite: { passe: PASSE, deferAttackerAdvantage: true } });
     expect(h.advantage).toBe(0);
   });
   it('sans defer → incrémente normalement', () => {
     const { h, f1 } = setupBattle();
     poserLElan(h, 0);
-    const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
-      defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
+    const res = naitreLaTouche({ attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
+      defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res, { suite: { passe: PASSE } });
     expect(h.advantage).toBe(1);
   });
@@ -164,11 +168,11 @@ describe('−10 à toutes les défenses du dual-wield (LDB 10 l.763-769)', () =>
 });
 
 /** Le coup jeté contre un ennemi que la machine tient : sa Parade s'est jouée au jet. LDB 14 l.13 */
-const hitRes = (over: Partial<AttackResult> = {}): AttackResult => ({
-  hit: true, attackerRoll: 30, netSL: 2, defenderRoll: over.hit === false ? 5 : 35,
-  defenderDetail: over.hit === false ? { roll: 5, target: 30, success: true, sl: 3, mode: 'parade' } : { roll: 35, target: 30, success: false, sl: 0, mode: 'parade' }, critical: false, advantageTo: 'attaquant', defenderDefeated: false,
-  woundsLost: 0, location: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, issue: issueDuCoupDeTest(over.hit ?? true), ...over,
-} as unknown as AttackResult);
+const hitRes = (over: Partial<AttackResult> = {}): AttackResult => coupDeTest(over.hit ?? true, {
+  attackerRoll: 30, netSL: 2, defenderRoll: over.hit === false ? 5 : 35,
+  defenderDetail: (over.hit === false ? { roll: 5, target: 30, success: true, sl: 3, mode: 'parade' } : { roll: 35, target: 30, success: false, sl: 0, mode: 'parade' }) as never, critical: false, advantageTo: 'attaquant', defenderDefeated: false,
+  woundsLost: 0, location: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 2 } as never, issue: issueDuCoupDeTest(over.hit ?? true), ...over,
+});
 
 /** L'Action « des deux armes » est celle du talent (LDB 10 l.769). */
 const DEUX_ARMES: Partial<Combatant> = { talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] };
@@ -203,7 +207,7 @@ describe('chaînage de l’Action « des deux armes »', () => {
   it('main touche et TUE la seule cible à portée → aucun « adversaire disponible » (LDB 10 l.769) : pas de 2ᵉ frappe', () => {
     const { f1, f2 } = setupBattle(DEUX_ARMES);
     f2.pos = { x: 7, y: 3 }; // hors d'Allonge de la main secondaire
-    f1.wounds.current = 8; // dépassement : Mort Subite du figurant (LDB 18 l.46)
+    poserLesBlessures(f1, { ...f1.wounds, current: 8 }); // dépassement : Mort Subite du figurant (LDB 18 l.46)
     banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'f1', location: 'corps', result: hitRes({ damage: 9, woundsLost: 9 }), dualMode: true } as any) });
     banc.getState().jetValider('cascade');
     draineCascade(banc.getState); // Blessure Critique du dépassement, Déviation comprise : LDB 18 l.17, LDB 63 l.30
@@ -354,7 +358,7 @@ describe('#998 — la 2ᵉ frappe opposée à un défenseur SURFACÉ passe par S
 
   it('défenseur non surfacé : la 2ᵉ frappe garde son jet de défense neuf', () => {
     const { h, f2 } = setupBattle();
-    const res = resolveDualSecond(banc.getState, h, f2, h.weapons[1], reverseRoll(34)).res;
+    const res = resolveDualSecond(banc.getState, banc.setState, h, f2, h.weapons[1], reverseRoll(34)).res;
     expect(res.defenderDetail).toBeDefined();
   });
 
@@ -374,7 +378,7 @@ describe('#998 — la 2ᵉ frappe opposée à un défenseur SURFACÉ passe par S
 
   it('DR net identique, défenseur surfacé ou non, à dés égaux', () => {
     const { h, f2 } = setupBattle();
-    const inline = resolveDualSecond(banc.getState, h, f2, h.weapons[1], reverseRoll(34)).res;
+    const inline = resolveDualSecond(banc.getState, banc.setState, h, f2, h.weapons[1], reverseRoll(34)).res;
     const deDefense = (inline.defenderDetail as any).roll as number;
     banc.setState({ ...initialFields(), battle: null });
     setupBattle(DEUX_ARMES);
@@ -399,7 +403,7 @@ describe('Maniement de deux armes au tir (LDB 10 l.763-769 ; LDB 14 l.136)', () 
   function tireur(main: ItemInstance, secondaire: ItemInstance, munitions: ItemInstance[]) {
     seedBattleRng(1);
     const h = mkHero({ ...DEUX_ARMES, characteristics: { ...CHARS(50), 'capacite-de-tir': 60 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }] });
-    h.items = [main, secondaire, ...munitions];
+    poserLInventaire(h, [main, secondaire, ...munitions]);
     h.loadouts = [{ id: 'lo', main: main.uid, secondaire: secondaire.uid }];
     h.activeLoadoutId = 'lo';
     recomputeLoadout(h);
@@ -502,11 +506,11 @@ describe('Maniement de deux armes au tir (LDB 10 l.763-769 ; LDB 14 l.136)', () 
   it('cible Inconsciente : la 2e frappe touche d’office, à la mêlée comme au tir (LDB 16 l.113)', () => {
     const { h, f2 } = setupBattle(DEUX_ARMES);
     projeterLesEtats(f2, [{ id: 'inconscient' } as any]);
-    expect(resolveDualSecond(banc.getState, h, f2, h.weapons[1], 96).res.hit).toBe(true);
+    expect(resolveDualSecond(banc.getState, banc.setState, h, f2, h.weapons[1], 96).res.hit).toBe(true);
     const tir = tireur(objet('pistolet', 'p1'), objet('pistolet', 'p2'), [munition(5)]);
     const cible = vivant('f2');
     projeterLesEtats(cible, [{ id: 'inconscient' } as any]);
-    expect(resolveDualSecond(banc.getState, tir, cible, tir.weapons.find((w) => w.uid === 'p2')!, 96).res.hit).toBe(true);
+    expect(resolveDualSecond(banc.getState, banc.setState, tir, cible, tir.weapons.find((w) => w.uid === 'p2')!, 96).res.hit).toBe(true);
   });
 
   it('2e frappe au tir dans la mêlée, manquée par sa seule pénalité : elle dévie sur l’allié Engagé (LDB 14 l.114)', () => {
@@ -515,7 +519,7 @@ describe('Maniement de deux armes au tir (LDB 10 l.763-769 ; LDB 14 l.136)', () 
     vivant('f2').engagedWith = ['a'];
     g().battle!.combatants.push(allie);
     const p2 = h.weapons.find((w) => w.uid === 'p2')!;
-    const cible = resolveDualSecond(banc.getState, h, vivant('f2'), p2, 1).res.attackerDetail!.target;
+    const cible = resolveDualSecond(banc.getState, banc.setState, h, vivant('f2'), p2, 1).res.attackerDetail!.target;
     expect(deuxArmesOffert('f1')).toBe(true);
     g().jetRegler('cascade', 'deuxArmes', true, idDeLAttaque(g()));
     lancerLAttaque(g());
@@ -546,7 +550,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.763-769 ; LDB 14 l.136
     porteur.talents = [{ talentId: 'maniement-de-deux-armes', times: 1 }] as Combatant['talents'];
     porteur.characteristics = { ...CHARS(95), 'capacite-de-tir': 95 } as Combatant['characteristics'];
     porteur.skills = [...porteur.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }];
-    porteur.items = [main, secondaire, ...munitions];
+    poserLInventaire(porteur, [main, secondaire, ...munitions]);
     porteur.loadouts = [{ id: 'lo', main: main.uid, secondaire: secondaire.uid }];
     porteur.activeLoadoutId = 'lo';
     recomputeLoadout(porteur);
@@ -559,7 +563,8 @@ describe('Maniement de deux armes de la machine (LDB 10 l.763-769 ; LDB 14 l.136
         action: null, acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map(), over: null } as any,
     });
   }
-  const ennemiAuTalent = (): Combatant => { const e = mkFoe('e', 5); e.pos = { x: 5, y: 5 }; return e; };
+  /** Immobile : son tour finit sur ses frappes, sans dépenser l'Avantage gagné à se désengager. */
+  const ennemiAuTalent = (): Combatant => ({ ...mkFoe('e', 5), pos: { x: 5, y: 5 }, movement: 0 });
   const herosAuto = (id: string, pos: { x: number; y: number }): Combatant => mkHero({ id, pos, aiControlled: true, weapons: [W(`${id}-m`, 'main')] });
   const aLaMain = (id: string) => tientLeTour(g().battle, id);
   /** Poursuit le tour du porteur, étape par étape, jusqu'à ce qu'il rende la main ou qu'une fenêtre de défense la
@@ -645,7 +650,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.763-769 ; LDB 14 l.136
   it('gratuites « à la touche » de la 1re frappe jouées après la 2e, même quand elle suspend sur un défenseur surfacé (LDB 10 l.72)', () => {
     for (const surface of [false, true]) {
       const h = surface ? mkHero({ pos: { x: 6, y: 5 }, wounds: blessuresDeBase(40) }) : herosAuto('h', { x: 6, y: 5 });
-      h.wounds = blessuresDeBase(40);
+      poserLesBlessures(h, blessuresDeBase(40));
       arene(ennemiAuTalent(), objet('arme-simple', 'e1'), objet('dague', 'd2'), [h], 2);
       const e = vivant('e');
       e.talents = [...e.talents!, { talentId: 'assaut-feroce', times: 1 }] as Combatant['talents'];
@@ -666,7 +671,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.763-769 ; LDB 14 l.136
     for (const surface of [false, true]) {
       const pos = [{ x: 6, y: 5 }, { x: 4, y: 5 }];
       const cibles = pos.map((p, i) => (surface ? mkHero({ id: `h${i}`, pos: p, weapons: [W(`h${i}-m`, 'main')] }) : herosAuto(`h${i}`, p)));
-      for (const h of cibles) h.wounds = blessuresDeBase(90);
+      for (const h of cibles) poserLesBlessures(h, blessuresDeBase(90));
       const e = ennemiAuTalent();
       e.size = 'grande';
       arene(e, objet('arme-simple', 'e1'), objet('dague', 'd2'), cibles, 2);
@@ -709,7 +714,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.763-769 ; LDB 14 l.136
 
   it('cible Sonnée : +1 Avantage avant chacune des deux frappes de mêlée (LDB 16 l.125)', () => {
     const h = herosAuto('h', { x: 6, y: 5 });
-    h.wounds = blessuresDeBase(40);
+    poserLesBlessures(h, blessuresDeBase(40));
     projeterLesEtats(h, [{ id: 'sonne', stacks: 1 } as any]);
     arene(ennemiAuTalent(), objet('arme-simple', 'e1'), objet('dague', 'd2'), [h], 2);
     jouerLeTour('e');

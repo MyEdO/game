@@ -24,7 +24,7 @@
 // vit dans `stockDeSites.mjs` et `regenStock.mts` (#1475).
 //
 // L'unité mesurée est la COLLECTION, jamais le fichier : un fichier de stock en porte parfois
-// plusieurs (`structuresStock.mjs` en porte 8), chacune se mesure pour elle-même. La CLÉ d'un écart
+// plusieurs, chacune se mesure pour elle-même. La CLÉ d'un écart
 // est une fonction LIBRE de l'appelant : elle seule sait ce que sa garde compare — `manualDocsStock`
 // compare des chemins nus. Le COMPTE d'une collection à compte n'entre jamais dans la clé : il se lit
 // par l'accesseur `nombre` et se juge dans un SEUL sens (#2705). Un stock VIDE se sert comme les
@@ -382,7 +382,7 @@ export function champsAveugles(stock, cle, champs, nombre) {
   const base = empreinte(entrees);
   return champs.filter((champ) => {
     const mutees = entrees.map((e, i) =>
-      i === 0 ? { ...e, [champ]: typeof e[champ] === 'number' ? e[champ] + 999 : `${e[champ]}~MUTE` } : e,
+      i === 0 ? { ...e, [champ]: typeof e[champ] === 'number' ? e[champ] + 999 : `${JSON.stringify(e[champ])}~MUTE` } : e,
     );
     return empreinte(mutees) === base;
   });

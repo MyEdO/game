@@ -1,6 +1,7 @@
 /** Les gestes sur la fermeture d'une arête de la scène : une porte et ses verrous, une croisée et ses volets. */
-import { aDesVolets, croiseeOuverte, doorAt, doorKey, verrouKey, verrousDeLArete, voletsKey, type Scene, type WallSeg, type WallSide } from './scene';
+import { aDesVolets, croiseeOuverte, doorKey, verrouKey, verrousDeLArete, voletsKey, type Scene, type WallSeg, type WallSide } from './scene';
 import { aretesA } from './wallIndex';
+import { doorAt } from './gestesDePorte';
 
 /** Ferme la porte de cette arête et remet ses verrous : une NOUVELLE Scène, la même sans porte. PUR. */
 export function verrouillerLaPorte<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number): S {

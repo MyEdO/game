@@ -1,17 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import {
-  traumaById,
-  consolidateAmputations,
-  setTraumaCount,
-  traumaCumulOps,
-  traumaCharPenalties,
-  traumaFicheById,
-  permanentAmputations,
-  avecSequelles,
-  type SequelleNeuve,
-} from './trauma';
+import { traumaById, consolidateAmputations, setTraumaCount, traumaCumulOps, permanentAmputations } from './evolutionDesTraumas';
+import { traumaFicheById, avecSequelles, type SequelleNeuve, volatilsDeCarac, passiveMods } from './trauma';
 import type { Combatant, HitLocation } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -27,11 +18,11 @@ const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
  * l.279 (« pour chaque orteil perdu, −1 Agilité et −1 Capacité de Combat »).
  */
 const C = (traumas: SequelleNeuve[]): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id: 'c', label: 'C', camp: 'groupe', conditions: [], skills: [], items: [],
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(10), traumas: avecSequelles([], traumas),
-  }) as unknown as Combatant);
+  }));
 
 const pose = (id: string, loc: HitLocation, n?: number): SequelleNeuve => {
   const t = traumaById(id, loc, cat);
@@ -55,8 +46,8 @@ describe('AXE `portee` — le regroupement est celui que l’entrée DÉCLARE', 
     expect(orteils.map((t) => t.location).sort()).toEqual(['jambeD', 'jambeG']);
     // …et la pénalité TOTALE reste celle du RAW (« pour chaque orteil perdu, −1 Ag et −1 CC ») : les ops
     // sont GLOBALES au porteur, donc la somme par membre vaut la somme d'un cumul global.
-    expect(traumaCharPenalties(c, 'agilite', cat).reduce((s, n) => s + n, 0)).toBe(-2);
-    expect(traumaCharPenalties(c, 'capacite-de-combat', cat).reduce((s, n) => s + n, 0)).toBe(-2);
+    expect(volatilsDeCarac(passiveMods(c, cat), 'agilite', cat).map((p) => p.mod).reduce((s, n) => s + n, 0)).toBe(-2);
+    expect(volatilsDeCarac(passiveMods(c, cat), 'capacite-de-combat', cat).map((p) => p.mod).reduce((s, n) => s + n, 0)).toBe(-2);
   });
 
   it('`porteur` (dents, l.245) : une seule séquelle, quelle que soit la Localisation d’origine', () => {

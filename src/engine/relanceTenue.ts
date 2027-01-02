@@ -14,7 +14,7 @@ export type JetRelance = z.output<typeof jetRelanceSchema>;
 export function relanceTenueDe(c: Combatant, jet: JetRelance, competence: string | undefined, cat: Catalogue): { offerte: RelanceOfferte; label: string } | undefined {
   for (const m of passifsAvecLesTraits(c, cat)) {
     const { op } = m;
-    if (op.op !== 'relanceTenue' || !op.jets.includes(jet) || (op.skills && !op.skills.some((id) => id === competence))) continue;
+    if (op.op !== 'relanceTenue' || !op.jets.includes(jet) || (op.skills && !op.skills.some((id) => id === competence)) || (op.enCharge && !c.chargedThisTurn)) continue;
     return { offerte: { tenue: true, ...(op.surReussiteSeulement ? { apres: 'reussite' } : {}) }, label: passivePartLine(m, 0, cat).label };
   }
   return undefined;

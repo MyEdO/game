@@ -3,7 +3,7 @@
  * rien contre un tir ; sa Taille et sa Terreur, lues à sa coque. EW 19 l.112-126 ; EDOC 047 l.5 ; #7491
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { fearSourceFor } from '../engine/psychology';
 import type { Weapon } from '../engine/types';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
@@ -12,7 +12,7 @@ import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { previewAttack } from './combat/apercu';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { apaiser, corpsDuBanc, homme, lancerLEngin, tourDe, type Mise, poserLesEngins } from './enginQuiEperonne.testkit';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';

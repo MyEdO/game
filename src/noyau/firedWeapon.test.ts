@@ -2,14 +2,16 @@ import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
 import { firedWeapon } from './combat/arme';
 import type { Combatant, Weapon } from '../engine/types';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { hasQuality } from '../engine/qualities/dispatch';
+import type { QualityId } from '../engine/qualities/ids';
+import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 const W = (uid: string, name: string): Weapon =>
   ({ uid, label: name, type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], hand: uid === 'm' ? 'main' : 'secondaire', hands: 1 });
 const atk = (): Combatant =>
   combattantDeTest({ id: 'a', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [W('m', 'Épée'), W('o', 'Dague')] });
 const tgt = (): Combatant =>
-  ({ id: 't', name: 'T', camp: 'ennemis', pos: { x: 1, y: 0 }, size: 3 } as unknown as Combatant);
+  (combattantDeTest({ id: 't', label: 'T', camp: 'ennemis', pos: { x: 1, y: 0 }, size: 'moyenne' }));
 
 describe('firedWeapon : honore weaponUid', () => {
   it('sans weaponUid : auto-choix (1ʳᵉ mêlée au contact)', () => {
@@ -31,9 +33,9 @@ describe('firedWeapon : sous-effectif d’une pièce SERVIE (poste, MDG 54-58) �
     combattantDeTest({ id: 'chef', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [cannon()],
       mannedPoste: { item: {}, side: 'tribord', crewIds } as unknown as Combatant['mannedPoste'] });
   const sailor = (id: string, alive = true): Combatant =>
-    ({ id, name: id, camp: 'neutre', dead: !alive, wounds: { current: alive ? 5 : 0, max: 5 } }) as unknown as Combatant;
-  const far = (): Combatant => ({ id: 't', name: 'T', camp: 'ennemis', pos: { x: 5, y: 0 }, size: 3 } as unknown as Combatant);
-  const hasQ = (w: Weapon, id: string) => w.qualities.some((q) => q.id === id);
+    combattantDeTest({ id, label: id, camp: 'neutre', dead: !alive, wounds: blessuresDeBase(5, alive ? 5 : 0) });
+  const far = (): Combatant => (combattantDeTest({ id: 't', label: 'T', camp: 'ennemis', pos: { x: 5, y: 0 }, size: 'moyenne' }));
+  const hasQ = (w: Weapon, id: QualityId) => hasQuality(w, id);
 
   it('effectif COMPLET (3/3) → arme nette : Arme d’équipe retirée, aucun Défaut, recharge normale', () => {
     const c = chef(['chef', 's1', 's2']);

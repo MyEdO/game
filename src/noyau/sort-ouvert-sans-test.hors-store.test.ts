@@ -1,5 +1,6 @@
 /** Le Sort qu'un effet ouvre sans Test (op `sortOuvert.sansTest`) : une dépense de Chance, +0 DR, puis une Incantation Imparfaite
  *  mineure. EDOC 084 l.36. #8033 */
+import { emptyScene } from './monde/sceneNeuve';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -12,7 +13,6 @@ import { incantationEnCours } from './etapeDIncantation';
 import { refusDIncanter } from './combat/incantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { buildAiInput } from './combat/vueIA';
-import { emptyScene } from './monde/scene';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 
 const SORT = 'sort-du-mutant-de-test';

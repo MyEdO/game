@@ -7,7 +7,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 /**
  * « Le brouillard » (#3625) : une clairière au pied d'un tertre, au sud, sous le brouillard, en exploration. La brume de sa
  * visibilité se pose en nappes au-dessus du sol le plus bas en tactique, et resserre la brume de profondeur en immersion
- * (`meteoDuRegard`, `lumiereDeLaScene`). Prose de FIXTURE (test-scenario dev, pas du contenu de campagne livré).
+ * (`fxDuLieu`, `lumiereDeLaScene`). Prose de FIXTURE (test-scenario dev, pas du contenu de campagne livré).
  */
 const construire = (cat: Catalogue): Scene => ({
   ...buildScene({

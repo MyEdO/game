@@ -13,12 +13,13 @@
  *    recopié dans la donnée), que `libelleDuTestAnnonce` résout en libellés au registre pour l'hôte qui
  *    l'affiche.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { IconId } from '../data/schemas/icons';
 import type { CharKey, Difficulty } from '../engine/types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { fromBrass, toBrass, type Money } from '../engine/money';
-import { evalCondition, opsRetenues, type ConditionCtx, type FlowTest } from '../engine/flowCore';
+import { evalCondition, type ConditionCtx } from '../engine/conditionsDuFlux';
+import { opsRetenues, type FlowTest } from '../engine/flowCore';
 import { tiragesDuFlow } from '../engine/tiragesDeFlow';
 import { resoudreFlowTest, type ContexteDuTest } from '../engine/decisionDuTest';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
@@ -112,6 +113,8 @@ export interface TestAnnonce {
   characteristic?: CharKey;
   difficulty: Difficulty;
   drCible?: number;
+  /** La seconde Compétence que lit le même dé (`FlowTest.combined`). LDB 12 l.202-208 */
+  combined?: FlowTest['combined'];
   /** Les chances du plus apte d'obtenir ce qu'il demande, en pour cent, quand réussir n'y suffit pas ou n'y est pas nécessaire. */
   chances?: number;
   /** L'interlocuteur le jette (`FlowTest.interlocuteur`). ADE II 21 l.496 */
@@ -125,7 +128,7 @@ export interface TestAnnonce {
 function refusHorsDePortee(test: FlowTest, ctx: ContexteDuTest): RaisonDuRefus | null {
   if (!test.skill || !ctx.groupe?.length || test.interlocuteur || test.crewTestType || test.secret || test.chacun) return null;
   const voies = voiesDuTestDeFlux(test, ctx.cc.monde?.savoirs() ?? []);
-  return ctx.groupe.some((h) => voies.some((v) => peutTenter(h, v, catalogueDu(ctx)))) ? null : refusPersonneNePeutTenter({ skill: test.skill });
+  return ctx.groupe.some((h) => voies.some((v) => peutTenter(h, v, catalogueDu(ctx))) && (!test.combined || peutTenter(h, test.combined, catalogueDu(ctx)))) ? null : refusPersonneNePeutTenter({ skill: test.skill });
 }
 
 /** Une réponse VISIBLE du nœud courant. */
@@ -276,7 +279,7 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
       const decision = resoudreFlowTest(flow.test, ctx);
       if (!decision.joue) return undefined;
       const refus = refusHorsDePortee(flow.test, ctx);
-      return { ...decision.sujet, difficulty: decision.difficulty, ...(flow.test.interlocuteur ? { interlocuteur: true } : {}), ...(refus ? { refus } : {}) };
+      return { ...decision.sujet, difficulty: decision.difficulty, ...(flow.test.combined ? { combined: flow.test.combined } : {}), ...(flow.test.interlocuteur ? { interlocuteur: true } : {}), ...(refus ? { refus } : {}) };
     }
     case 'effet': {
       const e = flow.effet;

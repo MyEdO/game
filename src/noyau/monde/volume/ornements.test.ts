@@ -3,14 +3,17 @@
  * `VIGNETTES_D_ORNEMENT`), les souches des foyers à conduit (`PropData.conduit`) et les décors d'identité de bâtiment
  * (`buildingFeatures`) sortent du volume du monde (`posesDesDecors`)
  * avec leur décor, leur ancre, leur cap, leur pied et la nappe de toit qui les porte (`ornementsDuBati`) ; un décor
- * porté par une nappe a ses faces dans cette nappe (`toitsDuMonde`), qui se lève avec lui (`toitsLeves`,
- * `toutesLesNappes`). Fixture : la rue du test (`laRue`).
+ * porté par une nappe a ses faces dans cette nappe (`toitsDuMonde`), qui se lève avec lui (`toitsLeves`). Fixture : la rue du test (`laRue`).
  */
 import { describe, expect, it } from 'vitest';
 import { heightAt, wallEnds, type FacadeFeature, type Scene } from '../scene';
-import { posesDesDecors, toitsDuMonde, toitsLeves, toutesLesNappes, volumeDuMonde, type PoseDeDecor } from './volume';
-import { fieldHeightAt, formeDeLaNappe, gableEnds, nappeDeCorps, resolveNappes } from './toits';
-import { FACADE_APPEARANCE_IDS, VIGNETTES_D_ORNEMENT } from '../facades';
+import { posesDesDecors, toitsDuMonde, volumeDuMonde, type PoseDeDecor } from './volume';
+import { toitsLeves } from './geometrieDuToit';
+import { fieldHeightAt, formeDeLaNappe, resolveNappes } from './toits';
+import { gableEnds } from './pignons';
+import { nappeDeCorps } from './pansDuToit';
+import { FACADE_DEFS } from '../facades/_registry.generated';
+import { VIGNETTES_D_ORNEMENT } from '../facades';
 import { buildingFeatures } from '../buildings';
 import { WALL_H_M } from '../iso';
 import { scenePlanDefects } from '../../planDefects';
@@ -80,7 +83,7 @@ describe('les ornements de faîte', () => {
     .find((g) => g.edges.some((e) => edgeKey(e) === edgeKey(EPI.edge)))!
     .poly.reduce((haut, p) => (p.h > haut.h ? p : haut));
 
-  for (const apparence of FACADE_APPEARANCE_IDS)
+  for (const { id: apparence } of FACADE_DEFS)
     for (const offset of [undefined, 0, 1]) {
       it(`sur une façade ${apparence}, l’épi coiffe le sommet du pignon que borde son arête, offset ${offset ?? 'absent'} ignoré`, () => {
         const faite: FacadeFeature = { ...EPI, ...(offset === undefined ? {} : { offset }) };
@@ -184,7 +187,6 @@ describe('un décor porté par un toit part avec sa nappe', () => {
   });
 
   it('la nappe porteuse se lève au plateau et sous le groupe qu’elle couvre', () => {
-    expect(toutesLesNappes(scene)).toContain(NAPPE_DE_LA_CHAPELLE);
     expect(toitsLeves(scene, [{ x: 3, y: 2, z: 0 }])).toEqual([NAPPE_DE_LA_CHAPELLE]);
   });
 });

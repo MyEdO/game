@@ -1,10 +1,12 @@
 /** Les postes épinglés, distincts des affectations automatiques au moment du Test ; un aéronef n'a que ses stations.
  *  MDG 59-81 ; EER 014 l.7, MyEdO/game#5236. */
+import { shipboardSouls } from './registresDuBord';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
+import { testDeclare, travailDeMer } from '../engine/resolutionDActivite';
 import { estUnAeronef } from '../engine/airNavigation';
 import { catalogueDu } from '../engine/catalogueDu';
 import { commerceDOpportunite } from '../engine/seaVoyage';
@@ -23,12 +25,11 @@ import { seaActivitiesCatalog } from './seaActivities';
 import { avarieImmobilisante, blessuresDeCoqueARestaurer } from './voyageEnMer/croisiere';
 import { coqueDuNavireDeCampagne } from './voyageEnMer/coque';
 import { equipageApte, laBeteEnJeu } from './monde/combatants';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { possessionLaOuEstLeGroupe } from './compagnies';
 import { possessionLabel } from '../engine/possession';
 import { nomDe } from '../engine/nom';
 import { navigationDuNavire, shipDefaultRoles } from './shipCrew';
-import { shipboardSouls } from './registresDuBord';
 
 /** Les Tests d'équipage que la journée de mer jouera, chacun sous son enjeu. MDG 73 l.9, l.33, l.43-49, l.61-69 */
 const testsDeLaJournee = (infestation: { crewTestType: string } | undefined, coqueEntamee: boolean, immobile: boolean) => [
@@ -40,9 +41,10 @@ const testsDeLaJournee = (infestation: { crewTestType: string } | undefined, coq
 /** Ce que demande et rapporte une Activité : son Test, ou, celle dont le total des DR fixe un pourcentage de la mise, ce
  *  total et ses paliers. MDG 80 l.11-29 */
 const testDeLActivite = (def: ActivityDef, cat: Catalogue) => {
-  const opportunite = def.resolver === 'opportunityTrade' ? commerceDOpportunite(cat) : undefined;
+  const test = testDeclare(def);
+  const opportunite = travailDeMer(def)?.type === 'commerceDOpportunite' ? commerceDOpportunite(cat) : undefined;
   return {
-    test: def.test?.skill && { competence: refLabel('skills', def.test.skill, undefined, cat), difficulte: def.test.difficulty },
+    test: test?.skill && { competence: refLabel('skills', test.skill, undefined, cat), difficulte: test.difficulty },
     etendu: opportunite && {
       drCible: opportunite.drCible, tentatives: opportunite.tentativesMax,
       paliers: [...opportunite.issues].sort((a, b) => b.pct - a.pct).map((o) => ({ reussite: o.on === 'reussite', ecart: o.drSupplementaireMin ?? o.manquantMin ?? null, pct: o.pct })),

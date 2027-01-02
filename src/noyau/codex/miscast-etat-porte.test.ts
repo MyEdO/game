@@ -33,15 +33,15 @@ describe('Codex — palier d’une rangée de miscast qui pose un État porté',
     const palier = rows.findIndex((r) => r.t === 'sub' && r.label === 'Échec ≤ DR -4');
     expect(palier, 'le palier reste nommé').toBeGreaterThanOrEqual(0);
     const label = conditionLabel('inconscient');
-    expect(rows.slice(palier + 1)).toEqual([{ t: 'ref', category: 'etats', id: 'inconscient', label, show: label, badge: '1d10 Round(s)' }]);
+    expect(rows.slice(palier + 1)).toEqual([{ t: 'ref', category: 'etats', id: 'inconscient', label, show: label, badge: '1d10 Rounds' }]);
   });
 });
 
 describe('Codex — drapeaux d’une perte de Blessures (CRB 042 l.41, l.53)', () => {
   it('la perte dit qu’elle s’arrête à 0 Blessure, ou ouvre le Critique à 0 Blessure', () => {
     expect(rangee('perte-de-fixture')).toEqual([
-      { t: 'kv', k: 'Blessures', v: '2 (ignorant le Bonus d’Endurance), s’arrête à 0 Blessure' },
-      { t: 'kv', k: 'Blessures', v: '3, Critique à 0 Blessure' },
+      { t: 'kv', cle: 'codex.fiche.blessures', k: 'Blessures', v: '2 (ignorant le Bonus d’Endurance), s’arrête à 0 Blessure' },
+      { t: 'kv', cle: 'codex.fiche.blessures', k: 'Blessures', v: '3, Critique à 0 Blessure' },
     ]);
   });
 });

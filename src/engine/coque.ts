@@ -104,6 +104,7 @@ export function profilNavalDe(
   return isVehicle(c) ? entreeDe('vehicles', c.creatureId, cat)?.ship : undefined;
 }
 
+/** `c` porte-t-il un profil naval au catalogue `cat` ? */
 export function estNavire(c: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue = catalogueDuProcessus()): boolean {
   return profilNavalDe(c, cat) !== undefined;
 }

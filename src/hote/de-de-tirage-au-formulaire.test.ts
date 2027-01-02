@@ -3,7 +3,7 @@
  * nombre entier de 1, `die/n` et `die/sides`, jamais par un texte (#4056, #841).
  */
 import { describe, expect, it } from 'vitest';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { champsOfferts } from '../noyau/codex/editFields';
 import { avecLaValeur } from '../noyau/edition/formulaire';
 import { elementsDuFormulaireTire, type EcrivainDuFormulaire } from './formulaire';

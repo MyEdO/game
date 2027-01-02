@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { dawnMinute, MINUTES_PER_DAY } from '../engine/clock';
 import { blesseDeTest, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { COND, hasCondition } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
@@ -14,18 +14,20 @@ import { fixtureText } from '../i18n/fixtureText';
 import { planDeDescente, planEnMer } from './aubeDeVoyage.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { draineEtapes, naitreDOffice } from './cascade.testkit';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { avecRencontres } from './monde/encounterAuthoring';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { sleepParty } from './restFlow';
-import { continueRiverDayAfterExposure } from './riverVoyageFlow';
+import { continueRiverDayAfterExposure } from './perilsDuFleuve';
 import { continuerLeTempsEnMer } from './voyageEnMer/journee';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import type { MapRouteTrace } from './worldMap';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOUILLURE = sortDeTest('souillure-en-route', { duration: { kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'minutes', plus: true } });
 poserLesSorts(SOUILLURE);
@@ -95,7 +97,7 @@ const CHEMINS: Chemin[] = [
     nom: 'trajet terrestre',
     lancer: (h, programme = []) => {
       const banc = auDepart(h, { km: 12, modes: ['diligence'] }, programme);
-      creditBourse(banc.getState, banc.setState, 'batelier', { gold: 1, silver: 0, brass: 0 });
+      verserEnBourse(banc.getState, banc.setState, 'batelier', { gold: 1, silver: 0, brass: 0 });
       banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur' });
       return banc;
     },

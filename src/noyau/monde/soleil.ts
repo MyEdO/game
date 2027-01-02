@@ -1,7 +1,7 @@
 /**
  * COURSE DU SOLEIL EN JEU (#1176, #3476) : l'heure de l'horloge (`state.gameTime`, minutes) et le NORD de la scène
  * (`Scene.northDeg`) donnent sa direction. La lumière de la scène (`./lumiere`) le publie aux hôtes ; le rendu le lit
- * aussi, à côté de son soleil de PLANCHE fixe (`SUN_AZIMUTH`/`sunRig`) qui ne bouge jamais.
+ * aussi.
  *
  * COURBE (MAISON, assumée) — aucune simulation astronomique : le canon est muet sur l'heure du lever
  * et du coucher. Une seule arche, symétrique autour de MIDI :

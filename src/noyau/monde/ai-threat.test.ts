@@ -14,12 +14,12 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction } from './ai';
 import type { EnemyAction, EnemyTurnInput, CastableSpell } from './ai/contrat';
-import { emptyScene } from './scene';
 import { chebyshev } from '../../engine/grid';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { Dir8 } from '../../geometry/dir8';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const RANGED: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [] };
@@ -105,7 +105,7 @@ describe('Lot 3 — valeur de CONTRÔLE : un sort qui inflige un État (op:condi
   const controlSpell: CastableSpell = {
     id: 'choc-mental', range: 20, shape: 'single', landProb: () => 1, focusState: 'none',
     data: {
-      id: idDeFixture('spell', 'choc-mental'), type: 'spells', label: 'Choc mental', ecole: 'sort', subType: null, famille: 'arcane', cn: 0,
+      id: idDeFixture('spell', 'choc-mental'), type: 'spells', label: 'Choc mental', famille: 'arcane', cn: 0,
       range: null, target: null, duration: null, desc: '', missile: true, damage: 2,
       effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } },
       source: { book: 'LDB', page: 0 },

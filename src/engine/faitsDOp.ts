@@ -29,7 +29,8 @@ import { itemFromGive } from './items/don';
 import { avecLaQualite, qualityInstance } from '../data/schemas/catalogue/objets';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { chargeLArme } from './items/munitions';
-import { type SequelleNeuve, dechirureFractureFicheId, traumaAvecConvalescence } from './trauma';
+import { type SequelleNeuve } from './trauma';
+import { dechirureFractureFicheId, traumaAvecConvalescence } from './evolutionDesTraumas';
 import { bonusDe } from './characteristics';
 import { degatsDeChute } from './movement';
 import { mainDuBras } from './localisations';
@@ -44,9 +45,10 @@ import { acquisAPerdre, acquisDesigne, desDesAcquis } from './acquisPerdus';
 import { tablesDuTirage } from './traitOctroye';
 import { tirerLeSort } from './lecture';
 import { tableDeMutationTiree, tablesDeCiblesDe } from './corruption';
+import { tableDeLaPlaie } from './regeneration';
 import { mutationById, mutationTablePlayerLabel, tirerLaMutation } from '../data/schemas/catalogue/mutations';
 import { garanti } from '../lib/garanti';
-import { deitySkills, priestCult } from './magic';
+import { deitySkills, priestCult } from './canauxDeMagie';
 import { sortsAOublier } from './sortsDuPnj';
 import { deDuFacteur, etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue, tientLaJauge } from './jauges';
 import { deDuTableauDIvresse, tireLeTableau } from './drunkenness';
@@ -80,7 +82,7 @@ interface TableDeLOp { tableId: string; mod: number; diviseur?: number; enjeu: C
  * (`libelle`), dans quelle unité se lit leur total (`unite` — « m », affichage pur), et si l'auteur de l'effet le pose
  * plutôt que la cible ne le subit (`posee`).
  *
- * C'est la même forme qu'une déclaration d'étape à dé nu (`noyau/rollSeam.DieStepSpec`) privée de ce
+ * C'est la même forme qu'une déclaration d'étape à dé nu (`noyau/etapesSansTest.DieStepSpec`) privée de ce
  * que seul l'applier sait (le porteur, la séquence d'accueil) : le moteur ne connaît ni sièges ni
  * fenêtres, il dit le dé.
  */
@@ -150,9 +152,9 @@ export const JAMBES = ['jambeG', 'jambeD'] as const satisfies readonly HitLocati
 
 /** Les temps d'une op `delayed`, le délai puis la durée de ce qu'elle pose, chacun en minutes par unité. */
 export const TEMPS_DU_DIFFERE = [
-  { champ: 'afterRounds', minutes: TIME_COST.combatRound, unite: 'Rounds' },
-  { champ: 'afterMinutes', minutes: 1, unite: 'minutes' }, { champ: 'afterHours', minutes: 60, unite: 'heures' }, { champ: 'afterDays', minutes: MINUTES_PER_DAY, unite: 'jours' },
-  { champ: 'forRounds', minutes: TIME_COST.combatRound, unite: 'Rounds' }, { champ: 'forMinutes', minutes: 1, unite: 'minutes' }, { champ: 'forHours', minutes: 60, unite: 'heures' }, { champ: 'forDays', minutes: MINUTES_PER_DAY, unite: 'jours' },
+  { champ: 'afterRounds', minutes: TIME_COST.combatRound, unite: t('jet.unite.rounds') },
+  { champ: 'afterMinutes', minutes: 1, unite: t('jet.unite.minutes') }, { champ: 'afterHours', minutes: 60, unite: t('jet.unite.heures') }, { champ: 'afterDays', minutes: MINUTES_PER_DAY, unite: t('jet.unite.jours') },
+  { champ: 'forRounds', minutes: TIME_COST.combatRound, unite: t('jet.unite.rounds') }, { champ: 'forMinutes', minutes: 1, unite: t('jet.unite.minutes') }, { champ: 'forHours', minutes: 60, unite: t('jet.unite.heures') }, { champ: 'forDays', minutes: MINUTES_PER_DAY, unite: t('jet.unite.jours') },
 ] as const;
 
 /** Le temps `champ` d'une op `delayed` est-il son délai (sinon la durée de ce qu'elle pose) ? */
@@ -196,6 +198,7 @@ export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Comba
 }
 
 type OpDeTirage = Extract<GameOp, { op: 'rollTable' }>;
+/** Ce qu'un tirage sur table lit du contexte de son lot d'ops. */
 export type ContexteDuTirage = Pick<OpsCtx, 'issue' | 'overcastDurationSteps' | 'chosenTableRolls' | 'catalogue'>;
 
 /** Nombre de tirages de l’op, tirage de base et suppléments selon les étapes retenues. */
@@ -421,18 +424,18 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   },
   // MSRC 10 l.141
   reduceDiseaseDays: (o): DeDeclare<ChampsDOp['reduceDiseaseDays']>[] => (o.dice
-    ? [{ champ: 'jours' as const, spec: o.dice, libelle: t('op.maladieRaccourcie.de'), unite: 'jours' }]
+    ? [{ champ: 'jours' as const, spec: o.dice, libelle: t('op.maladieRaccourcie.de'), unite: t('jet.unite.jours') }]
     : []),
   // RM 48 l.35
   abregerLaFracture: (o, _target, ctx): DeDeclare<ChampsDOp['abregerLaFracture']>[] =>
-    [{ champ: 'jours', spec: { ...o.dice, n: o.dice.n + slBonus(ctx, o.diceParDR) }, libelle: t('op.fractureAbregee.de'), unite: 'jours' }],
+    [{ champ: 'jours', spec: { ...o.dice, n: o.dice.n + slBonus(ctx, o.diceParDR) }, libelle: t('op.fractureAbregee.de'), unite: t('jet.unite.jours') }],
   // LRCC 23 l.301
-  cureCriticalWound: (o, target): DeDeclare<ChampsDOp['cureCriticalWound']>[] => (o.sequelle || o.regeneration ? [] : target.caracteristiquesPerdues ?? []).flatMap(({ characteristic, regain }, rang) => (regain.soinDeCritique
+  cureCriticalWound: (o, target): DeDeclare<ChampsDOp['cureCriticalWound']>[] => (o.sequelle || o.regeneration || o.count === 0 ? [] : target.caracteristiquesPerdues ?? []).flatMap(({ characteristic, regain }, rang) => (regain.soinDeCritique
     ? [{ champ: `regain.${rang}` as const, spec: regain.soinDeCritique, libelle: t('op.regainDeCaracteristique.de', { car: CHAR_LABELS[characteristic] }) }] : [])),
   // LDB 18 l.200
   fracturer: (o, target, ctx): DeDeclare<ChampsDOp['fracturer']>[] => {
     const { joursDus } = fractureDeLOp(o, target, ctx);
-    return joursDus ? [{ champ: 'convalescence', spec: joursDus.de, libelle: t('op.fracture.deConvalescence'), unite: 'jours' }] : [];
+    return joursDus ? [{ champ: 'convalescence', spec: joursDus.de, libelle: t('op.fracture.deConvalescence'), unite: t('jet.unite.jours') }] : [];
   },
   rollThreshold: (o, _target, ctx): DeDeclare<ChampsDOp['rollThreshold']>[] => [{ champ: 'jet', spec: { n: 1, sides: o.sides }, libelle: ctx.label !== undefined ? dataLabel(ctx.label) : t('op.rollThreshold.de', { faces: o.sides }) }],
   // MDG 70 l.111
@@ -471,7 +474,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const { de: { n, sides }, desParDR = 0 } = o.blessures;
     return [{
       champ: 'blessures', spec: { n: n + slBonus(ctx, { every: 1, amount: desParDR }), sides },
-      libelle: t('op.reconstitution.deBlessures'), unite: 'Blessures', posee: true,
+      libelle: t('op.reconstitution.deBlessures'), unite: t('jet.unite.blessures'), posee: true,
     }];
   },
   // CRB 047 l.69 ; Lustria 53 l.73
@@ -519,9 +522,10 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   },
   // EDOC 103 l.15 ; EDOC 084 l.166, l.183 ; LDB 19 l.76-81
   rollMutation: (o, target, ctx, _avant, rang) => {
+    if (o.parmi) return [];
     const cat = catalogueDu(ctx);
     const des: DeDeclare[] = [];
-    const nommee = tableDeMutationTiree(target, o.table?.id, (table, spec) => {
+    const nommee = tableDeMutationTiree(target, tableDeLaPlaie(target, o), (table, spec) => {
       des.push({ champ: table, spec, libelle: t('step.dissolution'), table: { tableId: table, mod: 0, enjeu: combatStakeRef('mutation-nature', undefined, cat) } });
       return ctx.des?.get(cleDeDe(rang, table));
     }, cat);
@@ -580,8 +584,8 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
 
 /** L'unité que compte le dé d'un champ de temps d'op. */
 export const UNITES_DE_TEMPS: Readonly<Record<string, string>> = {
-  durationRounds: 'Rounds', rounds: 'Rounds', durationMinutes: 'minutes', minutes: 'minutes', durationHours: 'heures', heures: 'heures',
-  durationDays: 'jours', jours: 'jours', durationWeeks: 'semaines', semaines: 'semaines',
+  durationRounds: t('jet.unite.rounds'), rounds: t('jet.unite.rounds'), durationMinutes: t('jet.unite.minutes'), minutes: t('jet.unite.minutes'), durationHours: t('jet.unite.heures'), heures: t('jet.unite.heures'),
+  durationDays: t('jet.unite.jours'), jours: t('jet.unite.jours'), durationWeeks: t('jet.unite.semaines'), semaines: t('jet.unite.semaines'),
 };
 
 type HabillageDeDe = Pick<DeDeclare, 'libelle' | 'unite' | 'posee'>;
@@ -596,28 +600,28 @@ function habillageDuDe(op: GameOp['op'], chemin: string): HabillageDeDe {
 
 function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
   switch (`${op}.${champ}`) {
-    case 'wounds.amount': return { libelle: t('op.blessures.de'), unite: 'Dégâts', posee: true };
-    case 'heal.amount': return { libelle: t('op.soin.de'), unite: 'Blessures' }; // MSRC 10 l.115
-    case 'condition.value': return { libelle: t('op.etat.dePions'), unite: 'pions' };
+    case 'wounds.amount': return { libelle: t('op.blessures.de'), unite: t('jet.unite.degats'), posee: true };
+    case 'heal.amount': return { libelle: t('op.soin.de'), unite: t('jet.unite.blessures') }; // MSRC 10 l.115
+    case 'condition.value': return { libelle: t('op.etat.dePions'), unite: t('jet.unite.pions') };
     case 'charDamage.amount': return { libelle: t('op.caracteristique.dePerte') };
     case 'amputer.unites': return { libelle: t('op.amputation.de') };
     case 'push.metres': return { libelle: t('op.poussee.de'), unite: 'm' };
     case 'giveTrapping.count': return { libelle: t('op.don.deNombre') };
     case 'money.montant': return { libelle: t('op.argent.de') };
     case 'emprisonner.terme': return { libelle: t('op.peine.de') };
-    case 'navireMod.jusqua': return { libelle: t('op.differe.deDuree'), unite: 'jours' };
+    case 'navireMod.jusqua': return { libelle: t('op.differe.deDuree'), unite: t('jet.unite.jours') };
     case 'cargaison.enc': return { libelle: t('op.cargaison.deTrouvee'), unite: 'Enc' }; // MDG 79 l.83, l.89
     case 'cargaison.perdueEnc': case 'cargaison.perteAuDechargement': return { libelle: t('op.cargaison.dePerdue'), unite: 'Enc' }; // MDG 79 l.169
-    case 'provisions.rations': return { libelle: t('op.provisions.deVivres'), unite: 'rations' };
-    case 'provisions.jours': return { libelle: t('op.provisions.deVivres'), unite: 'jours' };
-    case 'provisions.eauTonneaux': return { libelle: t('op.provisions.deEau'), unite: 'tonneaux' };
-    case 'equipage.delta': return { libelle: t('op.equipage.de'), unite: 'marins' }; // MDG 79 l.164
+    case 'provisions.rations': return { libelle: t('op.provisions.deVivres'), unite: t('jet.unite.rations') };
+    case 'provisions.jours': return { libelle: t('op.provisions.deVivres'), unite: t('jet.unite.jours') };
+    case 'provisions.eauTonneaux': return { libelle: t('op.provisions.deEau'), unite: t('jet.unite.tonneaux') };
+    case 'equipage.delta': return { libelle: t('op.equipage.de'), unite: t('jet.unite.marins') }; // MDG 79 l.164
     case 'embuscadeDeRoute.bande': return { libelle: t('op.embuscadeDeRoute.deLaBande') }; // DSLF 113 l.27
     case 'summon.count': return { libelle: t('op.invocation.deNombre'), posee: true };
-    case 'zone.durationRounds': return { libelle: t('op.zone.deDuree'), unite: 'Rounds', posee: true }; // #4202
-    case 'augmentWeapon.durationRounds': return { libelle: t('op.armeAugmentee.deDuree'), unite: 'Rounds', posee: true }; // ZI 47 l.43
-    case 'scheduleRespawn.delayDays': return { libelle: t('op.reconstitution.deDelai'), unite: 'jours', posee: true }; // Middenheim 38 p.115
-    case 'scheduleRespawn.delayRounds': return { libelle: t('op.reconstitution.deDelai'), unite: 'Rounds', posee: true }; // SWC 06 l.85
+    case 'zone.durationRounds': return { libelle: t('op.zone.deDuree'), unite: t('jet.unite.rounds'), posee: true }; // #4202
+    case 'augmentWeapon.durationRounds': return { libelle: t('op.armeAugmentee.deDuree'), unite: t('jet.unite.rounds'), posee: true }; // ZI 47 l.43
+    case 'scheduleRespawn.delayDays': return { libelle: t('op.reconstitution.deDelai'), unite: t('jet.unite.jours'), posee: true }; // Middenheim 38 p.115
+    case 'scheduleRespawn.delayRounds': return { libelle: t('op.reconstitution.deDelai'), unite: t('jet.unite.rounds'), posee: true }; // SWC 06 l.85
     case 'scheduleRespawn.count': return { libelle: t('op.reconstitution.deNombre'), posee: true };
   }
   // MSRC 10 l.113 ; LDB 71 l.24

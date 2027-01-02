@@ -2,14 +2,23 @@
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { enjeuParleSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
+import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { sitesDeLaScene } from '../../data/schemas/defs-scenes/sites-de-paquet';
 import { idsDesActeurs } from '../monde/acteurDeScene';
 import { allMusicDefs } from '../../data/schemas/sons/musique';
-import { carriedFlows, flowHasTest, racinesDeFlow, walkConditionLeaves, walkFlow, type CheminDeFlow, type Condition } from '../../engine/flowCore';
+import {
+  carriedFlows,
+  flowHasTest,
+  walkConditionLeaves,
+  walkFlow,
+  type CheminDeFlow,
+  type Condition,
+} from '../../engine/flowCore';
+import { racinesDeFlow } from '../../engine/marcheDuFlux';
 import { formatMoney, spellMoney } from '../../engine/money';
 import { libellesDesDifficultes } from '../../engine/tests';
 import { CHAR_LABELS } from '../../engine/types';
-import { t } from '../../i18n';
+import { pluriel, t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { termeRecopie, type VocabulaireDuTag } from '../dialogueLibelle';
 import type { EffectHandler } from '../effets/contratDesEffets';
@@ -25,7 +34,7 @@ import { PORTEE_DU_LIEU } from './schema';
 type Portee = Warning['scope'];
 
 /** Avertissement d'un dialogue qu'aucun ouvreur de sa scène ne cite — le texte est l'IDENTITÉ de la
- *  famille (la garde de corpus `scenes/dialogue-jamais-ouvert.test.ts` le relit). */
+ *  famille (la garde du corpus le relit par cette porte). */
 export const avisDialogueJamaisOuvert = (dialogueId: string): PlayerText =>
   t('compo.avis.dialogueJamaisOuvert', { dialogue: dialogueId, effet: EFFECT_HANDLERS.startDialogue.label });
 
@@ -91,7 +100,7 @@ function validerLArbre(v: SceneValidee, flow: Flow, refId: string, scope: Portee
     if (node.kind !== 'test') return;
     const { test } = node;
     if (!enjeuParleSousCatalogue(test.stake, v.p.cat))
-      v.signaler('error', scope, refId, `Jet « ${test.label ?? test.skill ?? test.characteristic ?? 'Test'} » sans enjeu : dites ce que ce jet met en jeu (champ Enjeu du bloc Test)`);
+      v.signaler('error', scope, refId, `Jet « ${test.label ?? testSkillLabel(test, v.p.cat) ?? 'Test'} » sans enjeu : dites ce que ce jet met en jeu (champ Enjeu du bloc Test)`);
     if (test.interlocuteur && scope !== 'dialogue') v.signaler('error', scope, refId, `Test de l’interlocuteur hors d’une réponse de dialogue (« ${refId} ») : personne ne le jette`);
   });
 }
@@ -131,8 +140,14 @@ export function validerLesArbres(v: SceneValidee): ReadonlySet<string> {
   return ouverts;
 }
 
-export function validerLesReponses({ s, signaler }: SceneValidee, vocabulaire: VocabulaireDuTag): void {
+/** Les réponses des dialogues : leur libellé, et l'offre d'un établissement de la carte qu'elles prennent. Un paquet jugé hors de sa campagne n'a que les offres de son livre : une offre
+ *  absente est un avis, un établissement absent une erreur. */
+export function validerLesReponses({ p, s, signaler }: SceneValidee, vocabulaire: VocabulaireDuTag): void {
   for (const d of s.dialogues) for (const { choix } of d.nodes) for (const c of choix) {
+    const offre = p.worldMap ? c.offre : undefined;
+    const offres = offre && p.offresDe(offre.etablissement.id);
+    if (offre && !offres) signaler('error', 'dialogue', d.id, `Dialogue « ${d.id} » → la réponse « ${c.label} » s’adresse à un établissement inexistant « ${offre.etablissement.id} »`);
+    if (offre && offres && !offres.has(offre.offre)) signaler('warn', 'dialogue', d.id, `Dialogue « ${d.id} » → la réponse « ${c.label} » prend une offre absente « ${offre.offre} » de l’établissement « ${offre.etablissement.id} »`);
     const terme = termeRecopie(c, vocabulaire);
     if (terme) signaler('warn', 'dialogue', d.id, avisLibelleRecopie(d.id, c.label, terme));
   }
@@ -153,7 +168,7 @@ function validerLEmpreinte({ p, vue, echelleDuPas, dedans, signaler }: SceneVali
   const sansLui = { ...vue, entities: vue.entities.filter((x) => x.id !== membre.id && x.id !== bord?.id) };
   const barrees = tuiles.filter((t) => dedans(t.x, t.y) && !solPraticable(sansLui, t.x, t.y, z, undefined, p.cat));
   if (barrees.length)
-    signaler('warn', 'entity', membre.id, `${nom} posée sur ${barrees.length} case(s) non marchable(s) (mur, eau ou décor) — ${cases(barrees)} à l'étage ${z}.`);
+    signaler('warn', 'entity', membre.id, `${nom} posée sur ${barrees.length} case${pluriel(barrees.length)} non marchable${pluriel(barrees.length)} (mur, eau ou décor) — ${cases(barrees)} à l'étage ${z}.`);
 }
 
 export function validerLesRencontres(v: SceneValidee): void {

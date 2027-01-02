@@ -2,10 +2,15 @@
  * LE SORT DÉTOURNÉ (déclencheur `onSortAdverse`, op `detournerLeSort`) : un adversaire éprouve le Sort qui vient d'aboutir, et le
  * prend à son lanceur. VDM 96 l.97-112
  */
+import { centreDeLIA } from './poseDuSort';
+import { surfaceDuChoix } from '../surfaceDesJets';
+import { meilleureCible } from '../monde/valeurDUneManoeuvre';
+import { HORIZON_DE_BENEFICE } from '../monde/pesees';
+import { castInfoIsPrayer, estUneRune } from '../../engine/canauxDeMagie';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { isOutOfAction } from '../../engine/conditions';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
-import { castInfoIsPrayer, estUneRune, formeDeLaZdE, formeParDefaut, toucheParLIncantation, type CastResult } from '../../engine/magic';
+import { formeDeLaZdE, formeParDefaut, toucheParLIncantation, type CastResult } from '../../engine/magic';
 import { spellEffectOps } from '../../engine/flowCore';
 import { nomDeSource } from '../../engine/faits';
 import { echelleDe } from '../../geometry/grid';
@@ -25,17 +30,16 @@ import { journaliser } from '../combatLog';
 import { porterOpsCtx } from '../effets/ops';
 import { incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
 import type { Get, Set } from '../flowTypes';
-import { HORIZON_DE_BENEFICE, meilleureCible } from '../monde/aiSpellValue';
 import { acteursEnJeu, actorIn } from '../monde/combatants';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import type { IncantationDue } from '../pendings/incantation';
-import { choiceStep, surfaceDuChoix } from '../rollSeam';
+import { choiceStep } from '../rollSeam';
 import type { SortJoue } from '../pendings/coup';
 import { effectSourcesOf } from '../triggeredEffects';
 import { resolveSpell, type SpellData } from './arme';
 import { aiDriven } from '../netOwnership';
-import { castTargetBlock, centreDeLIA, etapeDIncantation, optionDeDepart, SANS_PALIER, surincantationDuMoteur } from './incantation';
+import { castTargetBlock, etapeDIncantation, optionDeDepart, SANS_PALIER, surincantationDuMoteur } from './incantation';
 import { resultatGaranti } from './lancement';
 import { effectiveSpellOf } from './surincantation';
 
@@ -48,7 +52,7 @@ export function adversaireDuSortAcquis(s: ReturnType<Get>, pc: Pick<IncantationD
   if (castInfoIsPrayer(sort) || estUneRune(sort)) return undefined;
   const { catalogue: cat, campaignNarratif } = s;
   return acteursEnJeu(s).find((c) => c.id !== lanceur.id && !pc.adversairesEprouves?.includes(c.id) && effectivelyHostile(c, lanceur) && !isOutOfAction(c, cat)
-    && effectSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat).some(({ effects }) => effects.some((e) => e.trigger === 'onSortAdverse')));
+    && effectSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat, 'onSortAdverse').length > 0);
 }
 
 /** `adversaire` joue ses effets `onSortAdverse` contre `lanceur`, une seule fois pour ce Sort. VDM 96 l.101 */

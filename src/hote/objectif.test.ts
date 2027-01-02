@@ -2,14 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ItemInstance } from '../engine/types';
 import { factions } from '../data';
 import { battle as batailleDeTest } from '../noyau/pionsEtages.testkit';
-import { emptyScene, type VictoryCondition } from '../noyau/monde/scene';
+import { type VictoryCondition } from '../noyau/monde/scene';
 import type { CampDeLaRencontre, Jeu } from '../noyau';
 import type { RaisonDeLIssue } from '../noyau/objectifDeBataille';
 import type { Jeton, Ligne } from './elements';
 import { bilanDeLIssue, lignesDeLObjectif } from './objectif';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const lieu = (id: string, x: number) => ({ id, label: `Le ${id}`, area: { kind: 'rect' as const, x, y: 5, w: 2, h: 2 } });
 const scene = { ...emptyScene('lieux', 20, 12), effectZones: [lieu('puits', 4), lieu('etal', 9), lieu('porche', 14)] };
@@ -54,8 +55,8 @@ describe('les comptes de l’objectif (MyEdO/game#5215)', () => {
   });
 
   it('les objets : les lieux à fouiller, l’objet seul au sol ou chez son porteur, plusieurs comptés', () => {
-    const objet = (uid: string) => ({ uid, trappingId: 'coffre', label: 'Coffre' });
-    const porte = (id: string, camp: 'groupe' | 'ennemis', x: number, uid: string) => ({ ...mk(id, camp, x), items: [objet(uid)] }) as never as Combatant;
+    const objet = (uid: string): ItemInstance => ({ uid, trappingId: 'coffre', label: 'Coffre', kind: 'misc', qualities: [], enc: 0, equipped: false });
+    const porte = (id: string, camp: 'groupe' | 'ennemis', x: number, uid: string) => ({ ...mk(id, camp, x), items: [objet(uid)] });
     const lus = (...x: Parameters<typeof sous>) => enUneLigne(sous(...x)).filter((l) => !l.startsWith('adversaires'));
     expect(lus(undefined, VIDES, 2, { objets: ['u'], cache: { lots: [], aFouiller: ['puits', 'porche'] } })).toEqual(['fouille .. À fouiller : Le puits, Le porche.']);
     expect(lus(undefined, VIDES, 2, { objets: ['u'] }, { sac: [objet('u')] })).toEqual(['objets . Coffre : au sol.']);
@@ -64,8 +65,8 @@ describe('les comptes de l’objectif (MyEdO/game#5215)', () => {
   });
 
   it('les objets au fond de l’eau comptent sans tenant, ceux qu’on porte jusqu’au dernier Round avec les Rounds qui restent', () => {
-    const objet = (uid: string) => ({ uid, trappingId: 'coffre', label: 'Coffre' });
-    const porteur = { ...mk('a', 'groupe', 3), items: [objet('u')] } as never as Combatant;
+    const objet = (uid: string): ItemInstance => ({ uid, trappingId: 'coffre', label: 'Coffre', kind: 'misc', qualities: [], enc: 0, equipped: false });
+    const porteur = { ...mk('a', 'groupe', 3), items: [objet('u')] };
     expect(enUneLigne(sous({ type: 'tenirLesObjets', auRound: 6, egalite: 'ennemis' }, [porteur, ...VIDES], 6, { objets: ['u', 'v', 'w'], fond: { lieu: 'puits', lots: [[objet('v')], [objet('w')]] } })))
       .toEqual(['objets +.. Dans l’eau : 2. Au sol : 0. Vous en portez 1, eux 0.', 'rounds 1 Fin au Round 6.']);
   });
@@ -132,9 +133,9 @@ describe('le bilan de l’issue (MyEdO/game#5215)', () => {
   });
 
   it('ce que le groupe emporte du scénario, son contenu compris ; ni son équipement, ni ce que l’adversaire porte', () => {
-    const objet = (uid: string, trappingId: string, label: string, o: object = {}) => ({ uid, trappingId, label, ...o });
-    const h = { ...mk('h', 'groupe', 4), items: [objet('u', 'coffre', 'Coffre', { container: { capacity: 8 } }), objet('j1', 'joyau', 'Joyau', { inside: 'u' }), objet('j2', 'joyau', 'Joyau', { inside: 'u' }), objet('e', 'epee', 'Épée')] } as never as Combatant;
-    const e = { ...mk('e', 'ennemis', 14), items: [objet('v', 'coffre', 'Coffre')] } as never as Combatant;
+    const objet = (uid: string, trappingId: string, label: string, o: Partial<ItemInstance> = {}): ItemInstance => ({ uid, trappingId, label, kind: 'misc', qualities: [], enc: 0, equipped: false, ...o });
+    const h = { ...mk('h', 'groupe', 4), items: [objet('u', 'coffre', 'Coffre', { container: { capacity: 8 } }), objet('j1', 'joyau', 'Joyau', { inside: 'u' }), objet('j2', 'joyau', 'Joyau', { inside: 'u' }), objet('e', 'epee', 'Épée')] };
+    const e = { ...mk('e', 'ennemis', 14), items: [objet('v', 'coffre', 'Coffre')] };
     const scenario = { label: '', annonce: { groupe: '', ennemis: '' }, objets: ['u', 'v'], exposes: [] };
     expect(bilan('victoire', { genre: 'elimination' }, [h, e], { scenario })).toEqual(['L’adversaire n’a plus personne au combat.', 'Vous emportez : Coffre, 2 × Joyau.']);
     expect(bilan('victoire', undefined, [mk('h', 'groupe', 4), e], { scenario })).toEqual([]);

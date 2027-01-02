@@ -3,17 +3,19 @@ import { enceinteDuLieu } from '../constructionsDuLieu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import type { ButDeCampagne } from '../../engine/journal';
+import type { ButDeCampagne } from '../../engine/butsDeCampagne';
 import type { ConditionCondCtx } from '../../data/schemas/grammaire/campagne';
 import { ciblesDuGrief, griefsDuMonde, leseDuSite } from '../griefs';
+import { surFichesFigees } from '../../engine/fichesFigees';
 import { compagnieParId, effectifDeLaCompagnie, hommesDebout, membresDebout, menaceDe } from '../compagnies';
 import { valeurDeLaBande } from '../valeurDuCombattant';
 import { lieuPretendu } from '../pretentions';
+import { arcsDesRoutes, distancesDepuis, otherEnd, routesFrom } from '../routesDuPlan';
 import { kmDeLaRoute } from '../mesureDesRoutes';
-import { arcsDesRoutes, distancesDepuis, otherEnd, placeById, profilDeVoyageDeLaRoute, routesFrom } from '../worldMap';
+import { placeById, profilDeVoyageDeLaRoute } from '../worldMap';
 import { saisonDeLaRoute } from '../meteoDeLaRoute';
 import type { MapRoute } from '../worldMap';
-import { vitesseAPied } from '../travelFlow';
+import { vitesseAPied } from '../devisDeTrajet';
 import { minuteDeMarche } from '../voyageursDuTrajet';
 import { toBrass } from '../../engine/money';
 import { unitesDuTrapping } from '../../engine/items/inventaire';
@@ -183,8 +185,8 @@ export function routesDe(s: Jeu, id: IdDeCompagnie, heuresParJour?: number) {
     const { plan, passage, peages, etapes, contourne } = devisDeMarche(s, id, route, ici, mode, heuresParJour, aPied, bateau);
     return { route, mode, ...(bateau ? { bateau } : {}), vers, jours: marcheSurLeChamp(s, id, route, vers) ? 0 : garanti(plan, route.id, 'plan de la route ouverte').days, passage: passage?.cost ? toBrass(passage.cost) : 0, billet: passage?.billet, peages, etapes, contourne };
   }));
-  return (depuis: IdDeLieu) => {
-    const atteints = distancesDepuis(depuis, (l) => arcsDesRoutes(ouvertes(l), l, (r) => kmDeLaRoute(s.worldMap, r)));
+  return (depuis: IdDeLieu, arrivee?: IdDeLieu) => {
+    const atteints = distancesDepuis(depuis, (l) => arcsDesRoutes(ouvertes(l), l, (r) => kmDeLaRoute(s.worldMap, r)), undefined, arrivee);
     const cheminVers = (cible: IdDeLieu): TronconPaye[] => {
       const chemin: TronconPaye[] = [];
       for (let ici = cible; ici !== depuis;) {
@@ -202,9 +204,9 @@ export function routesDe(s: Jeu, id: IdDeCompagnie, heuresParJour?: number) {
 /** Les routes de la compagnie `id` depuis le seul lieu `depuis` (`routesDe`). */
 export const routesDepuis = (s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, heuresParJour?: number) => routesDe(s, id, heuresParJour)(depuis);
 
-/** Le chemin de la compagnie `id` depuis `depuis` jusqu'au lieu `cible` (`routesDepuis`). */
+/** Le chemin de la compagnie `id` depuis `depuis` jusqu'au lieu `cible` (`routesDe`), sans chercher au-delà. */
 export const cheminVers = (s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: IdDeLieu, heuresParJour: number | undefined): TronconPaye[] =>
-  routesDepuis(s, id, depuis, heuresParJour).cheminVers(cible);
+  routesDe(s, id, heuresParJour)(depuis, cible).cheminVers(cible);
 
 /** La part de ses vivres sous laquelle une compagnie se ravitaille avant de partir. Valeur maison MyEdO/game#7616 */
 export const PART_DES_VIVRES = 1 / 2;
@@ -220,12 +222,16 @@ export function previsionsDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie,
   const depuis = c?.position?.lieu;
   const ordres = c?.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres;
   if (depuis === undefined || !motif || !ordres?.preparation?.length) return undefined;
-  const { jours, preparatifs, passages, peages, auberges } = previsionsDeTrajet(s, { compagnie: id }, {
-    aller: cheminVers(s, id, depuis, motif.cible.lieu, ordres.heuresParJour), sejour: joursDuTour(s),
-    retour: motif.but === 'replier' ? [] : cheminVers(s, id, motif.cible.lieu, depuis, ordres.heuresParJour),
+  const preparation = ordres.preparation;
+  const gens = effectifDeLaCompagnie(s, id);
+  return surFichesFigees(gens, () => {
+    const { jours, preparatifs, passages, peages, auberges } = previsionsDeTrajet(s, { compagnie: id }, {
+      aller: cheminVers(s, id, depuis, motif.cible.lieu, ordres.heuresParJour), sejour: joursDuTour(s),
+      retour: motif.but === 'replier' ? [] : cheminVers(s, id, motif.cible.lieu, depuis, ordres.heuresParJour),
+    });
+    const { total } = gagesAVenir({ party: gens, gameTime: s.gameTime, catalogue: s.catalogue }, Math.max(jours, joursDuTour(s)));
+    return { preparatifs: preparation.flatMap((sorte) => preparatifs.filter((p) => p.sorte === sorte)), frais: Math.ceil(passages + peages + toBrass(total) + (ordres.reserve ?? 0)), auberges: Math.ceil(auberges) };
   });
-  const { total } = gagesAVenir({ party: effectifDeLaCompagnie(s, id), gameTime: s.gameTime, catalogue: s.catalogue }, Math.max(jours, joursDuTour(s)));
-  return { preparatifs: ordres.preparation.flatMap((sorte) => preparatifs.filter((p) => p.sorte === sorte)), frais: Math.ceil(passages + peages + toBrass(total) + (ordres.reserve ?? 0)), auberges: Math.ceil(auberges) };
 }
 
 /** Les buts qu'une bande de l'IA ne sert que chez elle, sous `ReglageDuTour.depuisLeCamp`. Valeur maison. MyEdO/game#7875 */

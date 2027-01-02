@@ -5,17 +5,7 @@ import { refKey } from '../../../src/noyau';
 import type { Aide } from '../aides';
 import {
   aidesDeCreation,
-  aFaireEnMagie,
-  bourseDuPersonnage,
-  dieuDuPersonnage,
-  dieux,
-  domaineDuPersonnage,
   entreesDuCodex,
-  domainesDesArcanes,
-  possessionsDuPersonnage,
-  refusDeTirerLaBourse,
-  sortsDuPersonnage,
-  sortsEcrits,
   accrocheDuProfil,
   divinitesOffertes,
   diviniteDuSuivi,
@@ -36,21 +26,20 @@ import {
   specialisationsDe,
   niveauxDeLaCarriere,
   possessionsDuCatalogue,
-  gabaritsOfferts,
-  gabaritsDuPersonnage,
   talentsDeCarriereDe,
   talentsDeCarriereNonPris,
   talentsDuCatalogue,
   talentsDuPersonnage,
-  traitsAProposer,
-  traitsDAuteur,
   traitsDuCatalogue,
   catalogue,
-  type PossessionDuPersonnage,
   type Choix,
   type Parcours,
   type Statbloc,
 } from '../atelier';
+import { aFaireEnMagie, dieuDuPersonnage, dieux, domaineDuPersonnage, domainesDesArcanes, sortsDuPersonnage, sortsEcrits } from '../magie';
+import { bourseDuPersonnage, possessionsDuPersonnage, refusDeTirerLaBourse, type PossessionDuPersonnage } from '../possessions';
+import { gabaritsOfferts, gabaritsDuPersonnage } from '../gabarits';
+import { traitsAProposer, traitsDAuteur } from '../traits';
 import { SORTES_DE_PIECES, faitsDuSort } from '../../../src/hote/ficheDePnj';
 import { arbre, arbreDesProfils, AUCUN_PROFIL, cleDAide, faitsDuCodex, parGroupe, parSousTitre, type CleDuCodex } from '../listes';
 import type { Cadenas } from '../mesPnj';
@@ -118,8 +107,9 @@ const verrou = (e: Atelier, cle: Cadenas) => e.cadenas && { cle, titre: TITRES_D
 function champDuDieu(e: Atelier, aucun: Choix) {
   if (e.mode !== 'heros') return { liste: arbre([aucun, ...dieux()]), valeur: dieuDuPersonnage(e.ent) || AUCUN };
   const carriere = Object.keys(parcoursDe(e.ent))[0];
-  const offerts = carriere ? divinitesOffertes(carriere) : [];
-  return offerts.length && e.brouillon ? { liste: arbre(offerts), valeur: diviniteDuSuivi(e.brouillon) ?? '', verrou: verrou(e, 'dieu') } : undefined;
+  if (!carriere || !e.brouillon) return undefined;
+  const offerts = divinitesOffertes(carriere, e.brouillon.brouillon.speciesId);
+  return offerts.length ? { liste: arbre(offerts), valeur: diviniteDuSuivi(e.brouillon) ?? '', verrou: verrou(e, 'dieu') } : undefined;
 }
 
 /** Les données du seul onglet ouvert pour le PNJ en cours. MyEdO/game#5815, MyEdO/game#6541 */
@@ -313,7 +303,7 @@ function magie(e: Atelier, reserves: ReadonlySet<string>) {
   const rayon = (titre: string, ids: readonly string[]) => ({
     titre,
     lignes: ids.map((id) => ({
-      cle: id, libelle: libelleDe('spells', id), faits: faitsDuSort({ categorie: 'spells', id }, catalogue()).map((f) => f.join(' ')).join(' · '), retirable: !!ecrits?.includes(id),
+      cle: id, libelle: libelleDe('spells', id), faits: faitsDuSort({ categorie: 'spells', id }, catalogue()).map(({ nom, valeur }) => `${nom} ${valeur}`).join(' · '), retirable: !!ecrits?.includes(id),
     })),
   });
   const ajout = (id: string) => {

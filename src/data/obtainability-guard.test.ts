@@ -6,13 +6,9 @@ import { poserLeDataset } from './datasetDeTest.testkit';
 import { idDeFixture } from './idDeFixture.testkit';
 
 /**
- * Garde-fou « obtenabilité réelle » (#321 lentille 1, cliquet baseline patron `scripts/guards/lib/`) :
- * fige le compte de Talents/Sorts JAMAIS-obtenables en jeu (aucune carrière/espèce/créature-statblock/
- * Table aléatoire/GameOp `grantTalent`/scène `learnSpell`/Talent de lanceur ne les confère — mécanique
- * dans `scripts/data/lib/obtainabilityGraph.ts`).
- * Baseline gelée au recensement (2026-07-11) : 6 Talents / 11 Sorts.
- *
- * Triage RAW #326 (2026-07-11) — DESCEND à 1 Talent / 0 Sort, verdict par entrée :
+ * Obtenabilité réelle (#321, #326) : chaque Talent et chaque Sort a un chemin d'obtention en jeu (carrière, espèce,
+ * statblock, gabarit, table aléatoire, op `grantTalent`, scène `learnSpell`, Talent de lanceur ;
+ * `scripts/data/lib/obtainabilityGraph.ts`). Les références que le livre ferme aux personnages portent `codexOnly` :
  * - `sang-neuf` (ADE I 34 l.61-69) : Talent réservé au lignage Éonir
  *   Harioth (« si un Joueur souhaite relever le défi, il peut… ajouter à son Personnage Harioth un
  *   Talent spécial »/« traitée avec condescendance par les Éonirs des autres lignages ») — l'espèce
@@ -35,31 +31,8 @@ import { idDeFixture } from './idDeFixture.testkit';
  *   (`obtainabilityGraph.ts` exclut la famille `chaos` de `spellNever` quand `magie-du-chaos` est
  *   `codexOnly`), pas un silence par-sort.
  * - `talent-aleatoire` (LDB 06 l.168) : entrée MÉTA de la table de tirage, `codexOnly:true`.
- *
- * Curation VDM (#734, 2026-07-26) — +8 : `assistant-magique` (`VDM 83 l.128`) et les 7 `empreint-*`
- * neufs (`VDM 83 l.102`), sans source d'octroi à leur arrivée : plafond monté de 1 → 9, DETTE
- * explicite à solder par les lots qui curèrent ces sources.
- *
- * Curation VDM (#731, 2026-07-26) — −1 : `assistant-magique` est octroyé par le gabarit `familier-de-pouvoir`
- * (`VDM 82 l.90`, `creatures.json`) → 9 → 8. Les 7 `empreint-*` restent dus : les gabarits de familier
- * l'impriment « Empreint de (Vent au choix) » (`VDM 82 l.76/90/102`) et `CreatureData.talents`
- * (`TalentRef` = `{ id, spec?, times? }`) n'a AUCUN vocabulaire de choix — pas de `{choice}`/`{wildcard}`
- * comme `AdvancementRef` (espèces/carrières).
- *
- * Curation VDM (#734, 2026-07-26) — −7 : les 8 tables « Marques Arcaniques de <Vent> » (`tables.json`,
- * `VDM 25 l.17` … `VDM 67 l.17`) octroient chacune son Talent *Empreint* en rangée 10 (op
- * `grantTalent`) → 8 → 1. Le graphe lit `tables.json` comme source d'octroi
- * (`obtainabilityGraph.ts`, tag `table:<id>`) ; câblage prouvé par `vdm-marques-arcaniques.test.ts`.
- * `talent-aleatoire` passe `codexOnly` (cf. ci-dessus) → 1 → 0.
- *
- * #7492 : `pacte-d-ame` (TOS 27 l.29-33), Talent des sorcières druchii, dont la Carrière n'est pas au catalogue (#7494) ;
- * `danse-de-l-epee` s'obtient par sa Carrière, `dons-de-khaine` par les modèles de créature → 0 → 1.
- *
- * Toute RÉGRESSION (compte qui grimpe sans nouveau `codexOnly` justifié) fait échouer la garde ; une
- * baisse (contenu réellement câblé) doit ABAISSER ce nombre ici — jamais l'inverse.
  */
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const BASELINE = { talents: 1, spells: 0 };
 
 describe('chemins d’obtention d’un niveau alternatif', () => {
   const { etude, autre, variante, livre } = lignesDeTest();
@@ -72,19 +45,11 @@ describe('chemins d’obtention d’un niveau alternatif', () => {
 });
 
 describe('garde-fou obtenabilité réelle (talents/sorts jamais obtenables)', () => {
-  it('le compte de Talents JAMAIS-obtenables ne dépasse pas la baseline gelée', () => {
-    const { talentNever } = computeObtainability(ROOT);
-    expect(
-      talentNever.length,
-      `Talents sans chemin d'obtention : ${talentNever.map((t) => t.id).join(', ')} — soit câbler une source (carrière/espèce/créature/mutation/étoile/scène), soit documenter la référence codex-seulement et AJUSTER la baseline (${BASELINE.talents}) de ce test`,
-    ).toBeLessThanOrEqual(BASELINE.talents);
+  it('chaque Talent a un chemin d’obtention', () => {
+    expect(computeObtainability(ROOT).talentNever.map((t) => t.id), 'câbler une source (carrière, espèce, créature, gabarit, mutation, étoile, scène), ou documenter la référence codex-seulement et poser `codexOnly`').toEqual([]);
   });
 
-  it('le compte de Sorts JAMAIS-obtenables ne dépasse pas la baseline gelée', () => {
-    const { spellNever } = computeObtainability(ROOT);
-    expect(
-      spellNever.length,
-      `Sorts sans Talent de lanceur/Domaine/Culte/scène : ${spellNever.map((v) => v.id).join(', ')} — soit câbler une source, soit AJUSTER la baseline (${BASELINE.spells}) de ce test`,
-    ).toBeLessThanOrEqual(BASELINE.spells);
+  it('chaque Sort a un chemin d’obtention', () => {
+    expect(computeObtainability(ROOT).spellNever.map((v) => v.id), 'câbler un Talent de lanceur, un Domaine, un Culte ou une scène').toEqual([]);
   });
 });

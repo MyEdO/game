@@ -5,7 +5,7 @@
   "id": "commandement"
  },
  "richesseDeDepart": {
-  "gold": 55,
+  "gold": 100,
   "silver": 0,
   "brass": 0
  },
@@ -32,6 +32,14 @@
   }
  },
  "semaine": [
+  "soins-de-walburga",
+  "soins-de-cornelis",
+  "soins-de-volkmar",
+  "soins-de-snikt",
+  "soins-de-brunhild",
+  "soins-d-elfriede",
+  "soins-de-kunigunde",
+  "soins-de-morvik",
   "convalescence",
   "avancement-de-carriere-5e",
   "entrainement-au-combat-5e",
@@ -62,7 +70,18 @@
   "sansLouage": true,
   "sansEvenements": true,
   "entretienDOffice": true,
+  "premiersSoins": [
+   {
+    "op": "removeCondition",
+    "id": {
+     "id": "hemorragique"
+    },
+    "all": true
+   }
+  ],
   "desDuMondeDOffice": true,
+  "reperageDOffice": true,
+  "fondSelonLaCadence": true,
   "depuisLeCamp": true,
   "fouille": {
    "vainqueur": 1,
@@ -74,6 +93,7 @@
   "survie": {
    "bareme": "survie"
   },
+  "progression": 2,
   "prise": {
    "bareme": "objectifMineur",
    "value": 25
@@ -175,8 +195,8 @@
   },
   "lieutenants": {
    "max": 5,
-   "fondation": 2,
-   "batailles": 3,
+   "niveau": 2,
+   "chance": 2,
    "talentDuChef": "seigneur-de-guerre"
   },
   "croisement": {
@@ -212,7 +232,8 @@
     "annonce": {
      "attaque": "Mettez la bande adverse hors de combat, ou en fuite.",
      "defense": "Mettez la bande adverse hors de combat, ou en fuite."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "jusqu-au-dernier",
@@ -224,7 +245,8 @@
     "annonce": {
      "attaque": "Vos adversaires ne fuient pas et ne se rendent pas : abattez-les tous.",
      "defense": "Vous ne fuyez pas : abattez tous les assaillants."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "defense-du-butin",
@@ -241,7 +263,8 @@
     "annonce": {
      "attaque": "Soyez les plus nombreux au lieu marqué à la fin du sixième Round.",
      "defense": "À la fin du sixième Round, qu’ils ne soient pas plus nombreux que vous au lieu marqué."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "occupation",
@@ -259,7 +282,8 @@
     "annonce": {
      "attaque": "Tenez plus de lieux qu’eux à la fin du sixième Round : à égalité, ils gagnent.",
      "defense": "Tenez autant de lieux qu’eux à la fin du sixième Round : à égalité, vous gagnez."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "percee",
@@ -276,7 +300,8 @@
     "annonce": {
      "attaque": "Amenez des vôtres au bord de l’adversaire, marqué au sol : il en faut {nombre}.",
      "defense": "Empêchez-les d’amener des leurs à votre bord : il leur en faut {nombre}."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "combat-de-rue",
@@ -419,7 +444,8 @@
     "annonce": {
      "attaque": "Finissez un Round dans l’eau, seul, pour en sortir un éclat ; le reste va au vainqueur.",
      "defense": "Finissez un Round dans l’eau, seul, pour en sortir un éclat ; le reste va au vainqueur."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "embuscade",
@@ -447,7 +473,8 @@
     "annonce": {
      "attaque": "Ils portent des éclats : tenez-en plus qu’eux à la fin du sixième Round.",
      "defense": "Gardez au moins autant d’éclats qu’eux jusqu’à la fin du sixième Round."
-    }
+    },
+    "piegeurs": "attaque"
    },
    {
     "id": "petit-prince",
@@ -475,7 +502,8 @@
     "annonce": {
      "attaque": "Un fils de marchand erre ici et suit qui le rejoint. Ramenez-le vivant à votre bord.",
      "defense": "Un fils de marchand erre ici et suit qui le rejoint. Ramenez-le vivant à votre bord."
-    }
+    },
+    "piegeurs": "defense"
    },
    {
     "id": "sacrifice",
@@ -513,7 +541,8 @@
     "annonce": {
      "attaque": "Délivrez la victime avant la fin du sixième Round, puis ramenez-la à votre bord.",
      "defense": "Gardez la victime à l’autel jusqu’à la fin du sixième Round : elle mourra pour l’Ombre."
-    }
+    },
+    "piegeurs": "defense"
    }
   ],
   "evenementsDeBataille": {
@@ -1009,30 +1038,736 @@
        ]
       }
      }
+    },
+    {
+     "id": "vent-violent",
+     "poids": 3,
+     "annonce": {
+      "label": "Vent violent",
+      "icone": "meteo/blizzard",
+      "texte": "Le vent hurle entre les murs. Tous frappent et tirent plus mal jusqu’au bout."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattants",
+       "ops": [
+        {
+         "op": "testMod",
+         "amount": -10,
+         "characteristic": "capacite-de-combat",
+         "durationRounds": 20
+        },
+        {
+         "op": "testMod",
+         "amount": -10,
+         "characteristic": "capacite-de-tir",
+         "durationRounds": 20
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "coup-de-chance",
+     "poids": 3,
+     "annonce": {
+      "label": "Coup de chance",
+      "icone": "objet/sac",
+      "texte": "Un éclat vert brille sous une botte. Un seul le ramasse."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "giveTrapping",
+         "objet": {
+          "id": "malepierre-brute"
+         },
+         "count": 1
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "poutres-en-feu",
+     "poids": 2,
+     "annonce": {
+      "label": "Bâtiment en feu",
+      "icone": "etat/en-flammes",
+      "texte": "Une braise oubliée prend. Des poutres en feu tombent."
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "en-flammes"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "en-flammes"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "facade-qui-tombe",
+     "poids": 2,
+     "annonce": {
+      "label": "Une façade s’écroule",
+      "icone": "etat/a-terre",
+      "texte": "Un mur entier bascule dans la rue."
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "wounds",
+           "amount": {
+            "dice": {
+             "n": 1,
+             "sides": 10,
+             "plus": 4
+            }
+           }
+          },
+          {
+           "op": "condition",
+           "id": {
+            "id": "a-terre"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "wounds",
+           "amount": {
+            "dice": {
+             "n": 1,
+             "sides": 10,
+             "plus": 4
+            }
+           }
+          },
+          {
+           "op": "condition",
+           "id": {
+            "id": "a-terre"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "wounds",
+           "amount": {
+            "dice": {
+             "n": 1,
+             "sides": 10,
+             "plus": 4
+            }
+           }
+          },
+          {
+           "op": "condition",
+           "id": {
+            "id": "a-terre"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "gouffre",
+     "poids": 2,
+     "annonce": {
+      "label": "Le sol s’ouvre",
+      "icone": "etat/empetre",
+      "texte": "Les catacombes avalent un homme jusqu’à la taille."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "wounds",
+         "amount": {
+          "dice": {
+           "n": 1,
+           "sides": 10
+          }
+         }
+        },
+        {
+         "op": "condition",
+         "id": {
+          "id": "a-terre"
+         }
+        },
+        {
+         "op": "condition",
+         "id": {
+          "id": "empetre"
+         },
+         "value": 2
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "possession",
+     "poids": 2,
+     "annonce": {
+      "label": "Possédé !",
+      "icone": "etat/sonne",
+      "texte": "Un esprit prend le bras d’un combattant et le frappe avec."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "wounds",
+         "amount": {
+          "dice": {
+           "n": 1,
+           "sides": 10,
+           "plus": 3
+          }
+         }
+        },
+        {
+         "op": "condition",
+         "id": {
+          "id": "sonne"
+         },
+         "value": 2
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "esprit-errant",
+     "poids": 2,
+     "annonce": {
+      "label": "Un esprit sans repos",
+      "icone": "etat/brise",
+      "texte": "Il traverse les murs, puis les hommes."
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "brise"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "brise"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "pieges",
+     "poids": 2,
+     "annonce": {
+      "label": "Rue piégée",
+      "icone": "objet/munition",
+      "texte": "Quelqu’un a préparé cette rue. Pas pour vous, mais tant pis."
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "wounds",
+           "amount": {
+            "dice": {
+             "n": 1,
+             "sides": 10,
+             "plus": 2
+            }
+           }
+          }
+         ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "wounds",
+           "amount": {
+            "dice": {
+             "n": 1,
+             "sides": 10,
+             "plus": 2
+            }
+           }
+          }
+         ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "wounds",
+           "amount": {
+            "dice": {
+             "n": 1,
+             "sides": 10,
+             "plus": 2
+            }
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "air-qui-se-tord",
+     "poids": 1,
+     "annonce": {
+      "label": "L’air se tord",
+      "icone": "etat/aveugle",
+      "texte": "Les distances mentent. Tous tirent bien plus mal et avancent deux fois moins vite, deux Rounds."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattants",
+       "ops": [
+        {
+         "op": "testMod",
+         "amount": -30,
+         "characteristic": "capacite-de-tir",
+         "durationRounds": 2
+        },
+        {
+         "op": "moveScale",
+         "num": 1,
+         "den": 2,
+         "durationRounds": 2
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "ecriture-de-sang",
+     "poids": 1,
+     "annonce": {
+      "label": "Des mots sur un mur",
+      "icone": "etat/hemorragique",
+      "texte": "Le sang écrit un nom. Celui qui le porte fait tout plus mal jusqu’au bout."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "testMod",
+         "amount": -10,
+         "durationRounds": 20
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "mare-aux-reflets",
+     "poids": 1,
+     "annonce": {
+      "label": "La mare aux reflets",
+      "icone": "creature/oeil-du-chaos",
+      "texte": "Un combattant s’y voit mourir. Ou vaincre."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "rollTable",
+         "die": {
+          "n": 1,
+          "sides": 6
+         },
+         "entries": [
+          {
+           "min": 1,
+           "max": 3,
+           "ops": [
+            {
+             "op": "testMod",
+             "amount": -10,
+             "durationRounds": 20
+            }
+           ]
+          },
+          {
+           "min": 4,
+           "max": 6,
+           "ops": [
+            {
+             "op": "testMod",
+             "amount": 10,
+             "durationRounds": 20
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "fruit-defendu",
+     "poids": 1,
+     "annonce": {
+      "label": "Le fruit défendu",
+      "icone": "etat/empoisonne",
+      "texte": "Des fleurs blanches s’ouvrent d’un coup. Deux hommes ont déjà la bouche pleine."
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "empoisonne"
+           },
+           "value": 2
+          }
+         ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "empoisonne"
+           },
+           "value": 2
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "arbre-affame",
+     "poids": 1,
+     "annonce": {
+      "label": "Un arbre affamé",
+      "icone": "creature/etreinte",
+      "texte": "Ses branches se referment sur celui qui passait dessous."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "wounds",
+         "amount": {
+          "dice": {
+           "n": 1,
+           "sides": 10,
+           "plus": 3
+          }
+         }
+        },
+        {
+         "op": "condition",
+         "id": {
+          "id": "empetre"
+         },
+         "value": 3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "engeance",
+     "poids": 1,
+     "annonce": {
+      "label": "Une engeance",
+      "icone": "creature/tentacules",
+      "texte": "Elle a eu un nom, avant la comète. Elle choisit un camp."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "summon",
+         "creature": {
+          "id": "mutant-aux-tentacules"
+         },
+         "count": 1,
+         "camp": "adverse",
+         "conduite": "soi",
+         "surLaCible": true,
+         "demeure": true,
+         "addTraits": [
+          {
+           "id": "peur",
+           "value": 1
+          },
+          {
+           "id": "frenesie"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "squelettes",
+     "poids": 2,
+     "annonce": {
+      "label": "Les os se relèvent",
+      "icone": "creature/crane",
+      "texte": "Ils tiennent trois Rounds, puis retombent en tas."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "summon",
+         "creature": {
+          "id": "squelette"
+         },
+         "count": {
+          "dice": {
+           "n": 1,
+           "sides": 3,
+           "plus": 1
+          }
+         },
+         "camp": "adverse",
+         "conduite": "soi",
+         "surLaCible": true,
+         "durationRounds": 3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sang-pour-le-dieu-du-sang",
+     "poids": 1,
+     "annonce": {
+      "label": "Du sang pour le dieu du sang",
+      "icone": "creature/cornes",
+      "texte": "L’odeur du sang l’a fait venir. Il ne reste que deux Rounds."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "summon",
+         "creature": {
+          "id": "sanguinaire-de-khorne"
+         },
+         "count": 1,
+         "camp": "adverse",
+         "conduite": "soi",
+         "surLaCible": true,
+         "durationRounds": 2
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "dernier-debout",
+     "poids": 1,
+     "annonce": {
+      "label": "Le dernier debout",
+      "icone": "objet/marteau",
+      "texte": "Un prêtre a vu mourir tous les siens. Il ne trie plus."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "summon",
+         "creature": {
+          "id": "pretre-de-sigmar"
+         },
+         "count": 1,
+         "camp": "adverse",
+         "conduite": "soi",
+         "surLaCible": true,
+         "demeure": true,
+         "addTraits": [
+          {
+           "id": "frenesie"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "gladiateur-sans-maitre",
+     "poids": 1,
+     "annonce": {
+      "label": "Un gladiateur sans maître",
+      "icone": "objet/fleau",
+      "texte": "Il choisit un camp et se bat pour lui, sans rien demander."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "summon",
+         "creature": {
+          "id": "gladiateur-a-louer"
+         },
+         "count": 1,
+         "conduite": "soi",
+         "surLaCible": true,
+         "demeure": true
+        }
+       ]
+      }
+     }
     }
    ]
   }
  },
- "troupiers": [
-  "soldat",
-  "spadassin",
-  "voleur",
-  "nonne",
-  "flagellant",
-  "chien-de-chasse",
-  "cultiste-du-chaos",
-  "ame-damnee",
-  "mutant",
-  "skaven",
-  "jeune-skaven",
-  "rat-geant",
-  "rebut",
-  "zombie",
-  "loup-funeste",
-  "gobelin",
-  "guerrier-orc",
-  "archer-orc"
- ],
+ "cadence": "essentiel",
  "niveaux": [
   {
    "id": "decouverte",
@@ -1050,10 +1785,15 @@
     {
      "nom": "Attaques contre vous",
      "valeur": "après la semaine 3"
+    },
+    {
+     "nom": "Chances de l’emporter",
+     "valeur": "toujours montrées"
     }
    ],
    "rivaux": {
     "rangs": 4,
+    "effectif": 6,
     "troupiers": true
    },
    "tour": {
@@ -1062,7 +1802,8 @@
     },
     "lieutenants": {
      "destin": 1
-    }
+    },
+    "chancesAdverses": "toujours"
    }
   },
   {
@@ -1080,11 +1821,22 @@
     },
     {
      "nom": "Attaques contre vous",
-     "valeur": "à tout moment"
+     "valeur": "après la semaine 2"
+    },
+    {
+     "nom": "Chances de l’emporter",
+     "valeur": "montrées face à qui vous avez déjà vu se battre"
     }
    ],
    "rivaux": {
-    "rangs": 7
+    "rangs": 7,
+    "effectif": 11
+   },
+   "tour": {
+    "repit": {
+     "tours": 2
+    },
+    "chancesAdverses": "dejaVu"
    }
   },
   {
@@ -1104,13 +1856,21 @@
      "nom": "Bourse de départ",
      "valeur": "réduite",
      "auDepart": true
+    },
+    {
+     "nom": "Chances de l’emporter",
+     "valeur": "inconnues, votre jet seulement"
     }
    ],
    "rivaux": {
-    "rangs": 9
+    "rangs": 9,
+    "effectif": 14
+   },
+   "tour": {
+    "chancesAdverses": "jamais"
    },
    "richesseDeDepart": {
-    "gold": 40,
+    "gold": 75,
     "silver": 0,
     "brass": 0
    }
@@ -1123,7 +1883,8 @@
    "sorcier-eshin",
    "necromancien",
    "chamane-orc-sauvage",
-   "gobelin"
+   "gobelin",
+   "squig"
   ],
   "richesse": {
    "gold": 5,
@@ -1131,8 +1892,10 @@
    "brass": 0
   },
   "scenario": "escarmouche",
+  "ecart": 10,
+  "cadence": "manuel",
   "adversaire": {
-   "label": "Les rôdeurs",
+   "label": "Les forçats",
    "profil": "rodeurs",
    "faction": "forcats-evades"
   }
@@ -1173,13 +1936,19 @@
     "id": "envoyer",
     "quand": "semaineZero",
     "cible": ".gs-cite [data-id=\"sortir\"]:not([aria-disabled=\"true\"])",
-    "texte": "Je vous prête trois de mes gens. Deux rôdeurs tiennent ce quartier, pas plus : **envoyez-les**."
+    "texte": "Je vous prête trois de mes gens. Deux forçats tiennent ce quartier, pas plus : **envoyez-les**."
    },
    {
     "id": "placer",
     "serie": "combat",
     "cible": "[data-id=\"fenetreValider@debutDuRound\"]",
     "texte": "Chacun sur une case dorée, puis **engagez le combat**. Vous ne partez jamais au hasard."
+   },
+   {
+    "id": "poser-un-piege",
+    "quand": "ensuite",
+    "cible": ".gs-puces:has([data-id^=\"pieges/\"])",
+    "texte": "Vous avez eu le temps de vous préparer : **cachez-leur un piège**. Touchez-en un, puis la case où il les attend."
    },
    {
     "id": "deplacer",
@@ -1190,13 +1959,31 @@
    {
     "id": "charger",
     "serie": "combat",
-    "cible": ".main [data-id=\"charge\"]:enabled",
-    "texte": "**Charger** porte le premier coup, avec un bonus. Touchez-le, puis l’ennemi. Trop loin ? Avancez d’abord."
+    "cible": ".main .gs-rapides [aria-label=\"Charger\"]:not([aria-disabled=\"true\"])",
+    "texte": "**Charger** porte le premier coup, avec un bonus : touchez-le, puis l’ennemi."
+   },
+   {
+    "id": "gestes",
+    "quand": "ensuite",
+    "cible": ".main [data-id=\"autres-gestes\"]:enabled",
+    "texte": "**Gestes** ouvre tout le reste de ce qu’il sait faire."
+   },
+   {
+    "id": "chercher-un-piege",
+    "quand": "ensuite",
+    "cible": ".gs-autres [data-id=\"geste-offert/pieges/chercher\"]:enabled",
+    "texte": "Ils ont pu piéger ce terrain. **Chercher un piège** fouille à 4 mètres autour de lui."
+   },
+   {
+    "id": "rapides",
+    "quand": "ensuite",
+    "cible": ".main .gs-rapides .case-r:nth-child(4)",
+    "texte": "Ces raccourcis sont à vous. **Appuyez longtemps** sur l’un d’eux, ou au clic droit, pour y ranger un autre geste."
    },
    {
     "id": "attaquer",
     "serie": "combat",
-    "cible": ".gs-fenetre:not(:has([data-id*=\"#reaction/\"])) .gs-chances",
+    "cible": ".au-coup .gs-chances",
     "texte": "Avant de frapper, lisez **vos chances**, et ce que le coup peut faire. Puis lancez."
    },
    {
@@ -1208,7 +1995,7 @@
    {
     "id": "fin-du-tour",
     "serie": "combat",
-    "cible": ".main:has(#etat [data-jouee]) [data-id=\"fin-de-tour\"]",
+    "cible": ".main:has(.gs-actif [data-jouee]) [data-id=\"fin-de-tour\"]",
     "texte": "Plus rien à faire ? **Fin du tour**, et c’est au suivant, en haut de l’écran."
    },
    {
@@ -1219,8 +2006,8 @@
    },
    {
     "id": "prise",
-    "cible": ".gs-moment .gs-corps:has(.gs-puces)",
-    "texte": "Le quartier est à vous. Voici ce qu’il **vous rapporte chaque semaine**."
+    "cible": ".gs-moment[data-gravure=\"moment-prise\"] .gs-lignes",
+    "texte": "Le quartier est à vous. Voici ce qu’il **vous donne**, et en rouge ce qu’il **vous coûte**."
    },
    {
     "id": "chef",
@@ -1229,26 +2016,32 @@
     "texte": "À vous de choisir le **chef** : il négocie, et tout le monde le suit. S’il meurt, un lieutenant prend sa place."
    },
    {
+    "id": "chevrons",
+    "serie": "bande",
+    "cible": ".gs-fondation .gs-compagnon .gs-chevrons",
+    "texte": "Les **chevrons** disent son rang. Un seul : il débute. Plus il en a, plus il sait, et plus il coûte."
+   },
+   {
     "id": "lieutenant",
     "serie": "bande",
     "cible": ".gs-chrome .gs-ligne[data-id=\"rang-de-bande/lieutenant\"]",
-    "texte": "Un **lieutenant** apprend aussi vite que le chef, et vous choisissez ses armes. Deux pour commencer, cinq au plus."
+    "texte": "L’**étoile** fait le **lieutenant** : il apprend aussi vite que le chef, et vous choisissez ses armes. Étoile creuse : il peut le devenir."
    },
    {
     "id": "homme-de-main",
     "serie": "bande",
     "cible": ".gs-chrome .gs-ligne[data-id=\"rang-de-bande/homme\"]",
-    "texte": "Un **homme de main** apprend moitié moins et s’équipe seul. Après trois batailles, il peut passer lieutenant."
+    "texte": "Un **homme de main** apprend moitié moins et s’équipe seul. À deux chevrons, presque tous peuvent passer lieutenant."
    },
    {
     "id": "a-servi",
-    "cible": ".gs-fondation .gs-compagnon[data-regarde$=\"/a-servi\"]",
-    "texte": "Celui-là revient du quartier avec vous : il ne demande **pas d’avance**, seulement sa semaine."
+    "cible": ".gs-fondation .gs-compagnon[data-regarde*=\"/a-servi\"]",
+    "texte": "Celui-là revient du quartier avec vous : il s’engage **pour rien**."
    },
    {
     "id": "bourse",
     "cible": ".gs-fondation .gs-bourse",
-    "texte": "J’y ai mis **cinq couronnes** du butin. L’avance se paie à l’engagement, les gages chaque semaine."
+    "texte": "Voici **votre bourse**. Vos gens se paient une fois, à l’engagement ; leurs repas, chaque semaine."
    },
    {
     "id": "semaine",
@@ -1280,19 +2073,56 @@
     "id": "soldes",
     "quand": "ensuite",
     "cible": ".gs-bilan .gs-comptes .depense",
-    "texte": "Les **gages et les repas** sortent de votre bourse chaque semaine. Un homme impayé s’en va."
+    "texte": "Les **repas** sortent de votre bourse chaque semaine, et la solde des **francs-tireurs** : impayés, ils s’en vont."
+   },
+   {
+    "id": "monter",
+    "quand": "ensuite",
+    "cible": ".gs-chevrons.a-prendre",
+    "texte": "Ses **chevrons verts** le disent : il est prêt à **passer de rang**. Il lui faut une semaine au camp."
    },
    {
     "id": "progresser",
     "quand": "ensuite",
-    "cible": "[data-a-progresser]",
+    "cible": "[data-a-progresser]:not(.gs-chose)",
     "texte": "Il a assez vu pour **progresser** : choisissez ce qu’il apprend."
+   },
+   {
+    "id": "besoins",
+    "quand": "ensuite",
+    "cible": "[data-besoins=\"tous\"][aria-pressed=\"false\"]",
+    "texte": "**Leurs besoins** : qui est prêt à passer de rang, ce qui manque aux autres, et où le trouver."
+   },
+   {
+    "id": "case",
+    "quand": "ensuite",
+    "cible": ".gs-chose .gs-une-case",
+    "texte": "Un **+1 doré** marque ce qui le rapproche de son rang suivant. Pour l’équipement, il lui suffit de le posséder."
+   },
+   {
+    "id": "prime",
+    "quand": "ensuite",
+    "cible": "[data-jeu*=\"verserUnePrime\"]:enabled:not([aria-disabled=\"true\"])",
+    "texte": "Un homme de main s’achète tout seul ses affaires. S’il lui manque de quoi, **versez-lui une prime** : elle part dans cet objet."
    },
    {
     "id": "nommer",
     "cible": "[data-semaine-volet=\"nommer\"]",
-    "texte": "Une place de **lieutenant** est libre. Un homme de main qui a trois batailles derrière lui peut la prendre."
+    "texte": "Une place de **lieutenant** est libre. Qui porte l’étoile creuse peut la prendre."
    }
   ]
+ },
+ "films": {
+  "ouverture": "ouverture",
+  "factions": {
+   "bande-de-mordheim": "mordheim",
+   "mercenaires-de-marienburg": "marienburg",
+   "repurgateurs": "repurgateurs",
+   "soeurs-de-sigmar": "soeurs",
+   "culte-des-possedes": "possedes",
+   "clan-eshin": "clan-eshin",
+   "morts-vivants": "morts-vivants",
+   "peaux-vertes": "peaux-vertes"
+  }
  }
 }

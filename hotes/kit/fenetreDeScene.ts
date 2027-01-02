@@ -19,9 +19,23 @@ import {
 import { aLaSuite } from './elementsDeScene';
 import { jetDeScene, paragraphes } from './jetDeScene';
 import { esc } from './kit';
-import { appelDeScene, auSurvol, gravureDeScene, ligneDeScene, outilsDeScene, panneauDeScene, peinture, pucesDeScene, troupeDeScene } from './piecesDeScene';
+import {
+  appelDeScene,
+  auSurvol,
+  basculeDeScene,
+  chosesDeScene,
+  corpsDeScene,
+  gravureDeScene,
+  ligneDeScene,
+  outilDeScene,
+  outilsDeScene,
+  panneauDeScene,
+  peinture,
+  pucesDeScene,
+  troupeDeScene,
+} from './piecesDeScene';
 
-const VALIDER_LE_JET: typeof NOM_DE_VERBE.jetValider = 'jetValider', LANCER_LE_JET: typeof NOM_DE_VERBE.jetLancer = 'jetLancer';
+const VALIDER_LE_JET: typeof NOM_DE_VERBE.jetValider = 'jetValider', LANCER_LE_JET: typeof NOM_DE_VERBE.jetLancer = 'jetLancer', ANNULER_LE_JET: typeof NOM_DE_VERBE.jetAnnuler = 'jetAnnuler';
 /** Le geste qui joue d'office toute la suite d'une séquence : en scène, chaque jet se lance et se lit à son tour. */
 const TOUTE_LA_SUITE = `${LANCER_LE_JET}@cascade*`;
 /** Les valeurs du choix que pose une étape, par leur id. */
@@ -40,16 +54,16 @@ const auJet = (z: Zones): boolean => [...(z['fenetre.corps'] ?? []), ...(z['grou
 /** L'élément `e` est-il l'un de ceux que `fenetreDuCombat` place : qui tient la fenêtre, ce qu'elle annonce, le Coup Critique ? */
 const estPlace = (e: Element): boolean => e.type === 'entite' && /^(heros\/|autre\/|annonce$|critique$)/.test(e.id);
 
-type Question = { nom: string; valeurs: readonly Bouton[] };
+type Question = { nom: string; valeurs: readonly Bouton[]; corps?: string; bascule?: string };
 /** Les choix parmi `els`, sous le nom de qui choisit (`qui`) ou le leur. */
 const questionsDe = (els: readonly Element[], qui?: string): Question[] =>
-  els.flatMap((e) => (e.type === 'choix' || e.type === 'liste' ? [{ nom: [qui, e.libelle].filter(Boolean).join(' · '), valeurs: e.valeurs }] : []));
+  els.flatMap((e) => (e.type === 'choix' || e.type === 'liste' ? [{ nom: [qui, e.libelle].filter(Boolean).join(' · '), valeurs: e.valeurs, corps: e.corps, bascule: e.bascule }] : []));
 
 /** L'appel que joue le bouton `b`, s'il en joue un seul. */
 const appelDe = ({ jeu }: { jeu: Jeu }): Appel | null => ('type' in jeu ? jeu : null);
 /** Le geste qui ne fait que valider la question seule de la fenêtre : le seul qu'elle offre, ou celui qu'ouvrira le choix d'une étape. */
 function validation([question, ...autres]: readonly Question[], gestes: readonly Bouton[]): Appel | null {
-  if (!question || autres.length || gestes.length > 1) return null;
+  if (!question || autres.length || gestes.length > 1 || !question.valeurs.some(appelDe)) return null;
   if (gestes.length) return appelDe(gestes[0])?.type === VALIDER_LE_JET ? appelDe(gestes[0]) : null;
   return question.valeurs.every((b) => b.id.startsWith(CHOIX_DE_L_ETAPE)) ? { type: VALIDER_LE_JET, args: ['cascade'] } : null;
 }
@@ -69,10 +83,10 @@ function jeuDuChoix(b: Bouton, valider: Appel | null): Jeu {
   return valider && appel ? { suite: [appel, valider] } : b.jeu;
 }
 
-/** Une valeur à la ligne : son nom, ce qu'elle entraîne, la raison qui la ferme ; `valider` : ce que le même clic joue ensuite. */
-function ligneDuChoix(b: Bouton, k: number, valider: Appel | null, tenue = b.presse): string {
+/** Une valeur à la ligne : son dessin, son nom, ce qu'elle entraîne, la raison qui la ferme, ce qu'elle fait au survol ; `valider` : ce que le même clic joue ensuite. */
+function ligneDuChoix(b: Bouton, k: number, valider: Appel | null, d: DessinsDeLHote, tenue = b.presse): string {
   return ligneDeScene({
-    nom: b.libelle, precision: b.refus === null ? precisionDe(b) : null, ...(b.exige ? { marques: `<em>${esc(b.exige)}</em>` } : {}), tenue, designe: designe('bouton', b.id), fermee: b.refus, ...(k < 9 ? { touche: String(k + 1) } : {}),
+    tete: b.icone ? peinture(b.icone, d) : '', dit: b.apercu?.texte, nom: b.libelle, precision: b.refus === null ? precisionDe(b) : null, ...(b.exige ? { marques: `<em>${esc(b.exige)}</em>` } : {}), tenue, designe: designe('bouton', b.id), fermee: b.refus, ...(k < 9 ? { touche: String(k + 1) } : {}),
     attrs: joue(jeuDuChoix(b, valider)),
   });
 }
@@ -81,7 +95,20 @@ function ligneDuChoix(b: Bouton, k: number, valider: Appel | null, tenue = b.pre
 const LETTRES_DE_LA_PUCE = 24;
 /** Les valeurs ouvertes `valeurs` d'un réglage du jet, en puces ; vide si l'une en dit trop pour la sienne. */
 const enPuces = (valeurs: readonly Bouton[]): string => (valeurs.some((b) => (precisionDe(b) ?? '').length > LETTRES_DE_LA_PUCE) ? ''
-  : pucesDeScene(valeurs.filter((b) => b.refus === null || b.presse).map((b) => ({ nom: b.libelle, valeur: precisionDe(b), tenue: b.presse, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}` }))));
+  : pucesDeScene(valeurs.filter((b) => b.refus === null || b.presse).map((b) => ({ nom: b.libelle, valeur: precisionDe(b), tenue: b.presse, attrs: gesteDe(b) }))));
+const gesteDe = (b: Bouton): string => `${designe('bouton', b.id)} ${joue(b.jeu)}`;
+/** Le réglage `q` d'un jet, sous son nom : la Localisation visée sur un corps, oui ou non à un loquet, des armes à leur dessin, sinon des mots ; vide si l'un de ces mots en dit trop. */
+function reglageDuJet({ nom, valeurs, corps, bascule }: Question, d: DessinsDeLHote): string {
+  const titre = nom ? `<h3>${esc(nom)}</h3>` : '', ouvertes = valeurs.filter((b) => b.refus === null || b.presse), figure = corps === undefined ? undefined : d.figurine?.(corps, true);
+  if (figure) return corpsDeScene({
+    nom, figure, lieux: ouvertes.flatMap((b) => (b.localisation ? [{ localisation: b.localisation, nom: b.libelle, valeur: precisionDe(b), tenue: b.presse, attrs: gesteDe(b) }] : [])), ailleurs: enPuces(valeurs.filter((b) => !b.localisation)),
+  });
+  const oui = valeurs.find((b) => b.id === bascule), non = valeurs.find((b) => b !== oui);
+  if (oui && non) { const autre = oui.presse ? non : oui; return basculeDeScene({ nom, valeur: precisionDe(oui), allumee: oui.presse, attrs: gesteDe(autre), fermee: autre.refus }); }
+  if (ouvertes.length && ouvertes.every((b) => b.icone)) return titre + chosesDeScene(ouvertes.map((b) => ({ dessin: b.icone, nom: b.libelle, valeur: precisionDe(b), tenue: b.presse, attrs: gesteDe(b) })), d, { choisir: true });
+  const mots = enPuces(valeurs);
+  return mots && titre + mots;
+}
 
 const signeDeBande = ({ icone, nom, dit }: SigneDeBande, d: DessinsDeLHote): string => `<span${auSurvol(dit)}>${peinture(icone, d)}${esc(nom)}</span>`;
 const camp = (classe: string, nom: string, signes: readonly SigneDeBande[], membres: readonly string[], parRang: number, d: DessinsDeLHote): string =>
@@ -115,14 +142,19 @@ export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE
   // Une seule réponse ouverte n'est pas un choix : elle s'offre comme tout geste qui passe à la suite.
   const reponse = seule && valider && questions[0].valeurs.length === 1 && questions[0].valeurs[0].refus === null ? questions[0].valeurs[0] : undefined;
   let rang = 0;
-  const lignes = reponse ? '' : questions.map(({ nom, valeurs }) => ((questions.length > 1 || !seule) && nom ? `<h3>${esc(nom)}</h3>` : '')
-    + ((lance && enPuces(valeurs)) || valeurs.map((b) => ligneDuChoix(b, rang++, valider, seule ? b === mene(questions[0]) : b.presse)).join(''))).join('');
+  const lignes = reponse ? '' : questions.map((q) => {
+    const titre = (questions.length > 1 || !seule) && q.nom ? `<h3>${esc(q.nom)}</h3>` : '';
+    return (lance && reglageDuJet(q, d)) || titre + ((enBandeau && enPuces(q.valeurs)) || q.valeurs.map((b) => ligneDuChoix(b, rang++, valider, d, seule ? b === mene(questions[0]) : b.presse)).join(''));
+  }).join('');
   const premier = valider ? undefined : boutons.find((b) => b.focus) ?? boutons[0], autres = valider ? [] : boutons.filter((b) => b !== premier && (!lance || b.refus === null));
   const enLignes = !questions.length && !placee && boutons.length > 1;
-  const choix = lignes + (lance ? autres.map((b) => ligneDuChoix(b, rang++, null, false)).join('') : outilsDeScene(autres.map((b) => ({ nom: b.libelle, attrs: joue(b.jeu), designe: designe('bouton', b.id), fermee: b.refus }))));
+  // Renoncer au jet se tient à côté de son lancer, pas parmi ce qui le règle.
+  const renoncer = lance ? autres.find((b) => appelDe(b)?.type === ANNULER_LE_JET) : undefined;
+  const choix = lignes + (lance ? autres.filter((b) => b !== renoncer).map((b) => ligneDuChoix(b, rang++, null, d, false)).join('') : outilsDeScene(autres.map((b) => ({ nom: b.libelle, attrs: joue(b.jeu), designe: designe('bouton', b.id), fermee: b.refus }))));
   const suite = reponse ? appelDeScene({ nom: reponse.libelle, precision: precisionDe(reponse) ?? undefined, touche: 'Entrée', designe: designe('bouton', reponse.id), attrs: joue(jeuDuChoix(reponse, valider)) })
     : premier ? appelDeScene({ nom: lance && appelDe(premier)?.type === VALIDER_LE_JET ? MOTS.suite : premier.libelle, precision: premier.detail ?? undefined, touche: 'Entrée', designe: designe('bouton', premier.id), attrs: joue(premier.jeu), fermee: premier.refus }) : '';
-  const pied = enLignes ? boutons.map((b, k) => ligneDuChoix(b, k, null, b === premier)).join('') : lignes && suite ? `<div class="gs-choix">${choix}</div>${suite}` : choix + suite;
+  const fin = renoncer ? `<div class="gs-decision">${outilDeScene({ nom: renoncer.libelle, touche: String(rang + 1), designe: designe('bouton', renoncer.id), attrs: joue(renoncer.jeu), fermee: renoncer.refus })}${suite}</div>` : suite;
+  const pied = enLignes ? boutons.map((b, k) => ligneDuChoix(b, k, null, d, b === premier)).join('') : lignes && suite ? `<div class="gs-choix">${choix}</div>${fin}` : choix + fin;
   // Une pause que rien n'occupe : ce qu'elle annonce et le geste qui la passe, ou le dé que rien ne décide.
   const auGeste = (type: string) => sansAttendre && (lance || bande.length > 0) && !questions.length && !auxRangees.length && boutons.length > 0 && boutons.every((b) => appelDe(b)?.type === type && b.refus === null)
     && joues.every((b) => !deLaRangee(b, bande) || b.refus !== null || appelDe(b)?.type === type);

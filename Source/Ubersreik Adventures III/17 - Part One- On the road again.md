@@ -68,7 +68,7 @@ The lead Goblin backs away when he sees the Characters. He barks some orders to 
 
 The leader in the black armour is Chakk Garglegutz, one of the more capable Forest Goblins under the command of Snarlash the Horned. He and his band have been gathering staves from a grove of pollarded ash in order to make spear shafts. Whilst confident enough to take on a lone coachman, Chakk does not wish to tangle with the Characters, and he and his band will slink into the forest and head north if left unmolested.
 
-If the Characters make any aggressive moves against the Goblins, Chakk will bark another quick set of orders. Those bearing sticks and drums will begin to run to the north as Chakk, and the spearmen take up a defensive
+If the Characters make any aggressive moves against the Goblins, Chakk will bark another quick set of orders. Those bearing sticks and drums will begin to run to the north as Chakk, and the spearmen take up a defensive stance and attempt to counterattack. Chakk is prepared to fight to the death unless there are Elves in the party, in which case he will be unnerved and beat a fighting retreat. However, his followers are more typically Goblin in terms of valour and once Chakk is dead, any survivors will flee as fast as they can. If any of the Goblin bearers are attacked, they will defend themselves with a stick or bone beater (count as improvised weapons).
 
 #### <span id="page-42-0" data-folio="43"></span>**CHAKK GARGLEGUTZ — FOREST GOBLIN CHIEF**
 
@@ -83,8 +83,6 @@ If the Characters make any aggressive moves against the Goblins, Chakk will bark
 **Talents:** Combat Aware, Combat Reflexes, Feint, Inspiring, Resolute, Warleader
 
 **Trappings:** Spider Carapace Armour, Hand Weapon (Sword), Spear, Shield, Bow and 12 Arrows (anyone wounded by one of Chakk's arrows must pass a **Challenging (+0) Endurance** Test or suffer a *Poisoned* Condition)
-
-stance and attempt to counterattack. Chakk is prepared to fight to the death unless there are Elves in the party, in which case he will be unnerved and beat a fighting retreat. However, his followers are more typically Goblin in terms of valour and once Chakk is dead, any survivors will flee as fast as they can. If any of the Goblin bearers are attacked, they will defend themselves with a stick or bone beater (count as improvised weapons).
 
 The Goblins carry very little of use on them. Chakk's shiny black armour seems to be made from an odd material that characters who pass a **Challenging (+0) Lore (Science)**  Test might suppose looks like chitin, only much enlarged and strengthened. His armour is too sparse, smelly and badly made to fit anyone else, though it does afford Chakk some protection.
 

@@ -14,7 +14,7 @@ import {
   type OpsCtx,
 } from './contexte';
 import { groupAdvantage } from '../advantagePool';
-import { completerLElan, elanDe, faitDElan, gagnerLElan, perdreLElan } from '../elan';
+import { completerLElan, gagnerLElan, perdreLElan } from '../elan';
 import { crediterLaReserve } from '../magic';
 import { viseLeGroupe } from '../faitsDOp';
 import { vapeursPercees } from '../perception';
@@ -22,43 +22,36 @@ import { entreeSansObjet, etatARetirer, estDesSymptomes } from './sansObjet';
 import { clearGrapple, empoigner, peutEtreEmpoigne } from '../grapple';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { typeAttenueA } from '../typesDeDegats';
+import { type PoseDEtat, pionsPortes } from '../pionsDEtat';
+import { etatReserveALaMagie, exceptionDeLEtat, porteUnPionDe, poserLEtat, retirerLEtat, retirerLesPions } from '../poseDesEtats';
 import {
-  type PoseDEtat,
-  etatReserveALaMagie,
-  exceptionDeLEtat,
   hasCondition,
-  pionsPortes,
-  porteUnPionDe,
   porteursDeLEtat,
-  poserLEtat,
   removeActiveEffects,
-  retirerLEtat,
-  retirerLesPions,
 } from '../conditions';
 import { slBonus } from '../formule';
 import { isVehicle } from '../coque';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { domaineDeLaSource } from './passifs';
 import { type Duration, jusquALaFinDuTourDe } from '../duration';
-import { nomDeSource, sourceDuLot, type Applique } from '../faits';
+import { nomDeSource, sourceDuLot, type Applique, type FaitDAvantage } from '../faits';
 import { garanti } from '../../lib/garanti';
 import { applyActiveEffect } from '../effetsActifs';
 import type { Combatant } from '../types';
 import { armeTenueDe } from '../items/lots';
 import type { JoueursDOps } from './application';
 
-/** `target` gagne `n` d'élan par la porte que le contexte branche, sinon sur lui-même. */
-const gagnerParLeContexte = (target: Combatant, n: number, ctx: OpsCtx, cat: Catalogue): void =>
-  void (ctx.onGainAdvantage ? ctx.onGainAdvantage(target, n) : gagnerLElan(target, n, 'contenu', cat));
+/** `target` gagne `n` d'élan par la porte que le contexte branche, sinon sur lui-même ; le fait du gain réel, `null` sans gain. */
+const gagnerParLeContexte = (target: Combatant, n: number, ctx: OpsCtx, cat: Catalogue): FaitDAvantage | null =>
+  (ctx.onGainAdvantage ? ctx.onGainAdvantage(target, n) : gagnerLElan(target, n, 'contenu', cat));
 
 /** Les États, l'Avantage, le tour et l'Action. */
 export const OPS_DES_ETATS = {
   gainAdvantage: (o, { target, ctx, cat, sujets, emettre }) => {
-    const avant = elanDe(target);
-    gagnerParLeContexte(target, Math.max(0, formuleDuCtx(o.amount, sujets, ctx)), ctx, cat);
-    const gagne = elanDe(target) - avant;
-    if (gagne > 0) emettre(target, faitDElan(target, gagne, elanDe(target), cat));
-    if (o.tantQuAuPoste && gagne > 0) target.elanDePoste = (target.elanDePoste ?? 0) + gagne;
+    const gain = gagnerParLeContexte(target, Math.max(0, formuleDuCtx(o.amount, sujets, ctx)), ctx, cat);
+    if (!gain) return;
+    emettre(target, gain);
+    if (o.tantQuAuPoste) target.elanDePoste = (target.elanDePoste ?? 0) + gain.valeur;
   },
   gainFocus: (o, { target, ctx, cat, sujets, appliquer }) => {
     const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
@@ -68,11 +61,8 @@ export const OPS_DES_ETATS = {
   topUpAdvantage: (o, { target, ctx, cat, sujets, emettre }) => {
     // MDG 82 l.11 ; en Avantage de groupe, MDG 82 l.13
     const want = typeof o.amount === 'string' ? 0 : Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
-    const avant = elanDe(target);
-    if (groupAdvantage(cat)) gagnerParLeContexte(target, want, ctx, cat);
-    else completerLElan(target, want, cat);
-    const gagne = elanDe(target) - avant;
-    if (gagne > 0) emettre(target, faitDElan(target, gagne, elanDe(target), cat, true));
+    const gain = groupAdvantage(cat) ? gagnerParLeContexte(target, want, ctx, cat) : completerLElan(target, want, cat);
+    if (gain) emettre(target, gain);
   },
   condition: (o, { target, ctx, cat, sujets, auteur, sortie, emettre, sur, subiDeMagie, blesseParMagie, absorber }) => {
     const id = o.id.id;
@@ -258,7 +248,7 @@ export const OPS_DES_ETATS = {
     applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, sansVoix: true, ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) }, sortie, cat);
     appliquer(sansDuree(o), duree);
   },
-  // ZI 47 l.193, ZI 49 l.109
+  // ZI 47 l.185, ZI 49 l.109
   etatRetenu: (o, { target, ctx, sujets, source, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
     (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, etatRetenu: o.etat.id, ...(source ? { source } : {}) });
@@ -294,10 +284,9 @@ export const OPS_DES_ETATS = {
     appliquer(o);
   },
   spendAdvantage: (o, { target, ctx, cat, emettre }) => {
-    const avant = elanDe(target);
-    if (ctx.onSpendAdvantage) ctx.onSpendAdvantage(target, o.amount ?? 'tout');
-    else perdreLElan(target, o.amount ?? 'tout', 'contenu', cat);
-    if (o.amount == null && avant > 0) emettre(target, faitDElan(target, -avant, elanDe(target), cat));
+    const n = o.amount ?? 'tout';
+    const depense = ctx.onSpendAdvantage ? ctx.onSpendAdvantage(target, n) : perdreLElan(target, n, 'contenu', cat);
+    if (depense) emettre(target, depense);
   },
   mouvementOuAction: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);

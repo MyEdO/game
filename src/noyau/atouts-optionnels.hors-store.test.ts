@@ -2,7 +2,8 @@ import { findTrappingById } from '../data';
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { appliquerAtoutOptionnel } from '../engine/atoutsOptionnels';
-import { backstabWeapon, resolveMelee } from '../engine/combat';
+import { backstabWeapon } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { deSelonLaPlage, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { loadRegister } from '../engine/weaponLoad';
@@ -16,7 +17,7 @@ import { effectiveWeaponDamage } from '../engine/weaponDamage';
 import type { Weapon } from '../engine/types';
 import { gesteDuVerbe, SANS_PISTE } from '../hote/geste';
 import { fenetreADessiner } from '../hote/gestes';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { seedBattleRng } from './battleRng';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
@@ -27,6 +28,7 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { composerLeJeu } from '../hote/catalogue';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 import { fixtureText } from '../i18n/fixtureText';
 
 const hallebarde = (tailleAttachee = false) => weaponFromItem(itemFromTrappingRef({
@@ -49,7 +51,7 @@ function ouvrirLattaque(aa: boolean, usee = false) {
   return { banc, H, E, arme, armeDuCoup };
 }
 
-describe('Atouts optionnels (AA 48 l.59-67, AA 57 l.34)', () => {
+describe('Atouts optionnels (AA 48 l.57-65, AA 57 l.34)', () => {
   it('profil LDB (LDB 62 l.24) : Taille et Empaleuse restent simultanés, sans réglage', () => {
     const { banc, armeDuCoup } = ouvrirLattaque(false);
     expect(profil(armeDuCoup())).toEqual(['defensive', 'taille', 'empaleuse']);
@@ -133,7 +135,7 @@ function ouvrirLaBaliste() {
   const servir = { skills: [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir' as const, advances: 60 }] };
   const { H: [H, servant], E: [E] } = combatReduit(banc, testScene(), [{ ...heroDuDuel(), ...servir }, { ...heroDuDuel(), id: 'servant', label: 'Servant', ...servir }], 1);
   E.pos = { x: H.pos!.x + 8, y: H.pos!.y };
-  E.wounds = blessuresDeBase(200);
+  poserLesBlessures(E, blessuresDeBase(200));
   const poste = hydratePoste({ engin: { id: 'serre-d-aigle' }, munitions: { 'carreau-de-baliste': 8 } }, 'baliste-de-test');
   poste.crewIds = [H.id, servant.id];
   poste.item.loaded = true;

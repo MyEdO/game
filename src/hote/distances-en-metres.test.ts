@@ -2,7 +2,8 @@
  *  libre. LDB 15 l.12 ; MyEdO/game#7456 */
 import { describe, expect, it } from 'vitest';
 import { echelleDuFait } from '../geometry/grid';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { distanceEnMots, echelleDe, humanizeRefus, humanizeSansObjet } from '../noyau/index';
 import { humanizeCondition } from '../noyau/codex/mots/conditions';

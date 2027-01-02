@@ -2,12 +2,14 @@
 import { z } from 'zod';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
 import { statutSchema } from '../../grammaire/valeurs/recolte';
-import { trappingRefSchema } from '../../grammaire/reference';
+import { listeDeDotations, trappingRefSchema } from '../../grammaire/reference';
 import { avancement, rangDeLEmplacement } from '../../grammaire/avancement';
 import { document } from '../../grammaire/document';
 import { champsDAcces, refuserLAccesMuet } from '../../grammaire/acces';
 import { remplacerLesChamps } from '../../../../engine/variantes';
-import { raffinementDeCatalogue, ref, refOuSpec, refs, type RefASpecialisation } from '../../grammaire/ref';
+import { ref, type RefASpecialisation, refOuSpec, refs } from '../../grammaire/ref';
+import { raffinementDeCatalogue } from '../../grammaire/raffinement';
+import { pluriel } from '../../../../i18n';
 
 export const file = 'careerLevels.json';
 export const famille = 'entite';
@@ -52,7 +54,7 @@ function verifierSousUneGarde(carrieres: Iterable<string>, v: readonly NiveauLu[
     for (const { id, rang, niveau, characteristics, gain } of niveaux) {
       const attendues = niveau === premier ? niveau + 2 : 1;
       if (characteristics && characteristics.length !== attendues)
-        refuser(`« ${id} » ouvre ${characteristics.length} caractéristique(s) — le Schéma de Progression en ouvre ${attendues} au niveau ${niveau}.`, [rang, 'characteristics']);
+        refuser(`« ${id} » ouvre ${characteristics.length} caractéristique${pluriel(characteristics.length)} — le Schéma de Progression en ouvre ${attendues} au niveau ${niveau}.`, [rang, 'characteristics']);
       if (gain && niveau !== premier)
         refuser(`« ${id} » porte une compétence de gain — seul le premier niveau de la carrière (${premier}) en porte une.`, [rang, 'gain']);
     }
@@ -70,7 +72,7 @@ function verifierSousUneGarde(carrieres: Iterable<string>, v: readonly NiveauLu[
       else if (premiers.has(remplace))
         refuser(`« ${id} » remplace « ${remplace} », premier niveau de sa carrière — un alternatif remplace un niveau suivant.`, [rang, 'alternatifA']);
       else if (cible?.characteristics && characteristics && characteristics.length !== cible.characteristics.length)
-        refuser(`« ${id} » ouvre ${characteristics.length} caractéristique(s) — le niveau remplacé « ${remplace} » en ouvre ${cible.characteristics.length}.`, [rang, 'characteristics']);
+        refuser(`« ${id} » ouvre ${characteristics.length} caractéristique${pluriel(characteristics.length)} — le niveau remplacé « ${remplace} » en ouvre ${cible.characteristics.length}.`, [rang, 'characteristics']);
       if (!cible?.carriere) continue;
       const premier = parCarriereRemplacee.get(cible.carriere.id);
       if (premier)
@@ -106,7 +108,7 @@ const doc = document(
     talents: z.array(avancement('talent')),
     /** Traits de créature ouverts à l'achat. ADE3 71 l.5 ; ADE3 72 l.23-47 */
     traits: refs('trait').optional(),
-    trappings: z.array(trappingRefSchema),
+    trappings: listeDeDotations(trappingRefSchema),
     /** DPG 20 l.25 */
     possessionsRequises: z.array(refs('trapping', { min: 1 })).min(1).optional(),
     characteristics: z.array(charKeySchema).optional(),
@@ -188,7 +190,5 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

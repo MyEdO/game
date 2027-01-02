@@ -1,13 +1,13 @@
 /**
  * #7465 — à 4 mètres au plus, le maître lié possède les deux Talents du Trait de compagnon de chacun de ses familiers ;
  * un Talent qu'il a acquis lui vaut +1 DR. En combat comme en scène, à l'entrée, à la sortie et au chargement.
- * ADE3 70 l.27 ; ADE3 71 l.15
+ * ADE3 70 l.25 ; ADE3 71 l.15
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
 import { talentDamageReduction } from '../engine/combatFeatures/dispatch';
-import { COND, poserLEtat, retirerLEtat } from '../engine/conditions';
+import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
 import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -16,20 +16,22 @@ import { applyOps } from '../engine/ops';
 import type { Possession } from '../engine/possession';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { PASSE } from './laissezPasser.testkit';
 import { drFixe } from '../engine/tests.testkit';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { touchActors } from './combatOrParty';
 import { creerPartie } from './index';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { inBattleId, porteurParId } from './monde/combatants';
-import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { type SaveGame } from './persistance/formeDeLaSave';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { transitionDuJeu } from './transitionDuJeu';
 import { talentTestSLBonus } from '../engine/drDuPorteur.testkit';
+import { COND } from '../engine/etatsNommes';
 
 type Bete = Possession & { nature: 'bete' };
 type Etat = ReturnType<Banc['getState']>;

@@ -10,6 +10,7 @@
  * mutations passent par le tronc (`loadCargo`/`unloadCargo`/`transferCargo`) puis sont RE-PERSISTÉES sur
  * ces mêmes champs par `persistCarriersCargo` (patron `shipDamage.ts`).
  */
+import { shipboardSouls } from './registresDuBord';
 import { membreParId, navireAmarreAilleurs, positionDuGroupe, vueDeLaCompagnie } from './compagnies';
 import { bateauxAQuai, chargeHorsVrac } from './bateauDuVoyage';
 import { porteurLocalise } from './monde/carrier';
@@ -19,7 +20,7 @@ import type { NavirePossede, Possession } from '../engine/possession';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { surpoidsDesPieces } from '../engine/piecesDuBord';
 import { estVivante, ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc } from '../engine/possession';
-import { effectiveSize, sizeShipboardEnc } from '../engine/size';
+import { sizeShipboardEnc, tailleCourante } from '../engine/size';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -58,10 +59,10 @@ import { contenanceDuNavire } from '../engine/navalTraits';
 import { natureIllicite } from '../engine/contrebande';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf } from '../engine/relations';
-import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { navireVise } from './navireOps';
 import { effectifNominal } from './shipCrew';
-import { shipboardSouls } from './registresDuBord';
 
 /** Tranche d'état lue pour dresser les porteurs — évite de dépendre du store entier (testable à plat). */
 export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;
@@ -128,7 +129,7 @@ function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'com
   const proprietaires = new Set(aBord.map((h) => h.id));
   const enc = sizeShipboardEnc(cat);
   const { crew, troupe } = shipboardSouls({ ...s, vessel });
-  let occupants = aBord.reduce((somme, h) => somme + enc[effectiveSize(h.size)], (crew + troupe) * enc.moyenne);
+  let occupants = aBord.reduce((somme, h) => somme + enc[tailleCourante(h)], (crew + troupe) * enc.moyenne);
   let portee = 0;
   for (const p of s.possessions) {
     if (p.destroyed || p.location.kind !== 'avec-son-proprietaire' || !proprietaires.has(p.ownerId)) continue;
@@ -141,7 +142,7 @@ function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'com
   return { occupants, portee };
 }
 
-/** Les occupants du navire de campagne : les héros à bord et les serviteurs qui les suivent, chacun à sa fiche. SWC 03 l.410 */
+/** Les occupants du navire de campagne : les héros à bord et les serviteurs qui les suivent, chacun à sa fiche. SWC 03 l.408 */
 export function occupantsDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, cat: Catalogue): Combatant[] {
   const aBord = s.party.filter(heroInParty);
   const proprietaires = new Set(aBord.map((h) => h.id));
@@ -253,7 +254,8 @@ export function contenanceAFlot(s: CarrierStateSlice, lieu: IdDeLieu, cat: Catal
 }
 
 /** TOUS les porteurs de charge réels du groupe (héros → bêtes/véhicules → bateaux à quai → navire). Chaque carrier LIT sa
- *  source unique (aucune copie persistée). */
+ *  source unique (aucune copie persistée).
+ *  @internal */
 export function partyCarriers(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
   const out: CargoCarrier[] = [];
   for (const h of s.party) {
@@ -385,11 +387,6 @@ export function planDuTransfertDemande(carriers: CargoCarrier[], lotId: string, 
   const plan = planDeTransfert(carriers, { fromId, toId, lotId, enc });
   const retenu = fromId !== undefined && plan.from?.id === fromId && plan.to?.id === toId && plan.lot?.uid === lotId;
   return retenu ? plan : { ...plan, refus: { motif: 'transfertNonRetenu' } };
-}
-
-/** Retrouve un porteur du groupe par son id STABLE. */
-export function carrierById(s: CarrierStateSlice, id: string, cat: Catalogue = catalogueDuProcessus()): CargoCarrier | undefined {
-  return partyCarriers(s, cat).find((c) => c.id === id);
 }
 
 /** Porteurs de VRAC TERRESTRES du convoi (bêtes/véhicules — hors navire) : cible du vol terrestre. */

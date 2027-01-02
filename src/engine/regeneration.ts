@@ -1,21 +1,14 @@
 /** La Blessure critique régénérée tout entière : ses lésions, ses membres perdus, ses États et ses peines, jamais ce que le feu
  *  a causé. LDB 85 l.292-298 ; CRB 115 l.202 */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { finDEffet, removeActiveEffects, retirerLesPionsRegeneres } from './conditions';
+import { finDEffet, removeActiveEffects } from './conditions';
+import { retirerLesPionsRegeneres } from './poseDesEtats';
 import type { Applique } from './faits';
 import { recomputeLoadout } from './items/armesDuPorteur';
 import { decompterUnCritiqueGueri, solderLesCritiques } from './suiviDesCritiques';
-import {
-  avecSequelles,
-  consolidateAmputations,
-  entreeDeGuerison,
-  partsDe,
-  poserLesParts,
-  setTraumaCount,
-  seuilDuCumul,
-  traumaById,
-  traumaFicheById,
-} from './trauma';
+import { avecSequelles, entreeDeGuerison, traumaFicheById } from './trauma';
+import { consolidateAmputations, partsDe, poserLesParts, setTraumaCount, seuilDuCumul, traumaById } from './evolutionDesTraumas';
+import type { OpDe } from './ops/application';
 import { CHAR_KEYS, type Combatant, type Trauma } from './types';
 
 /** Les occurrences dont la séquelle `t` garde la trace : celles de ses parts, la sienne, ou elle seule pour une lésion de
@@ -34,6 +27,15 @@ export function occurrenceARegenerer(c: Combatant): string | undefined {
     ...c.conditions.flatMap((x) => (x.pionsLies ?? []).flatMap((p) => p.regenerable ?? [])),
     ...(c.activeEffects ?? []).flatMap((e) => e.regenerable ?? []),
   ][0];
+}
+
+/** La table que tire l'op `rollMutation` `o` sur `c` : la première de ses rangées qui tienne à la Blessure critique que la
+ *  Régénération va refermer, sinon la sienne. MyEdO/game#5215 */
+export function tableDeLaPlaie(c: Combatant, o: OpDe<'rollMutation'>): string | undefined {
+  const occurrence = o.selonLaPlaie && occurrenceARegenerer(c);
+  const atteintes = occurrence === undefined ? [] : (c.traumas ?? []).filter((t) => occurrencesDe(t).includes(occurrence));
+  return (o.selonLaPlaie?.find(({ sequelles, localisations }) => atteintes.some((t) =>
+    (!sequelles || sequelles.some((x) => x === t.traumaId)) && (!localisations || localisations.some((l) => l === t.location)))) ?? o).table?.id;
 }
 
 /** Régénère jusqu'à `n` Blessures critiques de `c` (muté) et rend ce que chacune ôte. */

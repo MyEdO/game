@@ -5,9 +5,10 @@
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { nommerChamps, nommerNoeud } from './meta';
-import { affinerAvecCatalogues, idDe, ref, refs, type LecturesDuRaffinement } from './ref';
+import { idDe, ref, refs} from './ref';
 import { findArcanePhenomenonById } from '../catalogue/arcanePhenomena';
 import { ptSchema } from '../defs-scenes/communs';
+import { affinerAvecCatalogues, type LecturesDuRaffinement } from './raffinement';
 
 /** Un phénomène présent au lieu : `dr`, le DR retenu dans la fourchette `[dr, drMax]` du phénomène, absent = sa borne
  *  basse ; `ventsDeMagie`, les Vents que le site réfracte, qui restreignent les seuls modificateurs `windRestricted` ; `case`, où il se

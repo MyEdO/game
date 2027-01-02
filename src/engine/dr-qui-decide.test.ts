@@ -10,17 +10,14 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   finishMelee,
-  frozenDifficulty,
-  hydrateAttackTR,
-  resolveMelee,
-  type AttackResult,
-  type DefenseMode,
-  type LignesDeDefense,
 } from './combat';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { ciblePsy } from './psych/ciblage';
 import { ligneDeRegle } from './reglesChiffrees';
 import { sommeDesModificateursDR, type Combatant, type Weapon } from './types';
+import { frozenDifficulty, hydrateAttackTR } from './modificateursDAttaque';
+import { resolveMelee } from './toucheResolue';
+import type { AttackResult, DefenseMode, LignesDeDefense } from './modeDeCombat';
 
 type Qualite = NonNullable<LivreDeTest['qualities.json']>[number];
 const qualite = (id: string, mecanique: Partial<Qualite>): Qualite =>

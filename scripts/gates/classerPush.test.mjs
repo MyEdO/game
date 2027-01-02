@@ -37,7 +37,7 @@ import {
 import { envDeDepotForge, envGitFeint, sousGitFeint } from '../guards/lib/depotGabarit.mjs'
 import { gatesDeCi, jobsRequis, stepsCi, CI_SEULEMENT } from './gatesDeCi.mjs'
 import { stepsDu } from './workflowsDuDepot.mjs'
-import { ECRIT_LU } from './toutes.mjs'
+import { ECRIT_LU } from './ecrit-lu.mjs'
 import { essaisEcartes } from '../test/essaisEcartes.mjs'
 import { lancerGit } from '../test/gitDeBanc.mjs'
 import { jetonNomme } from '../test/lib/bancClasserPush.mjs'
@@ -129,7 +129,7 @@ test('gatesSautees — sur un push documentaire, les gates sautées sont les sau
 })
 
 test('gatesDeLaTete — les gates nommées du job de branche et la suite, toutes des gates de la file sauf `raw:reconcile`, que `docs:build` y joue, et `migrations:replay`, hors du rejeu local', () => {
-  assert.deepEqual([...deLaTete].sort(), ['deps:unused', 'livraison:plage', 'migrations:replay', 'raw:check-code-refs', 'raw:reconcile', 'test', 'test:corpus', 'test:raw', 'typecheck'])
+  assert.deepEqual([...deLaTete].sort(), ['deps:unused', 'livraison:plage', 'migrations:replay', 'raw:check-code-refs', 'raw:reconcile', 'test', 'test:raw', 'typecheck'])
   assert.deepEqual([...deLaTete].filter((nom) => !gates.some((g) => g.nom === nom)).sort(), ['migrations:replay', 'raw:reconcile'])
 })
 

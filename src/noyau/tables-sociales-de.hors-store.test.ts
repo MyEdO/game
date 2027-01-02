@@ -14,6 +14,9 @@ import type { JeuDeRegles } from '../engine/policy';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { CAPRICIEUX_DE_TEST, interlocuteurDeTest, poserLeTraitCapricieux } from './capricieux.testkit';
+
+poserLeTraitCapricieux();
 const catalogueDeBase = catalogueDuBanc();
 const documents = livreDe(catalogueDeBase);
 const composerLeJeu = (composition: { regles: JeuDeRegles }) => catalogueDeTest({ ...documents, ...composition });
@@ -26,8 +29,9 @@ function ouvrirLeTest(spec: Parameters<typeof testFlow>[0], options: {
   catalogue?: EntreesDuBanc['catalogue'];
   face?: number;
   niveau?: number;
+  capricieux?: true;
 } = {}) {
-  const { catalogue = catalogueDeTest(documents), face, niveau = 2 } = options;
+  const { catalogue = catalogueDeTest(documents), face, niveau = 2, capricieux } = options;
   const banc = ouvrirLeBanc({ catalogue, desFixes: false });
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'bourgeois', label: 'Felix', seed: 1, speciesTalentChoices: PERSPICACE }, catalogue);
   h.careerLevel = niveau;
@@ -39,7 +43,7 @@ function ouvrirLeTest(spec: Parameters<typeof testFlow>[0], options: {
     characteristic: spec.skill.id === 'intimidation' ? 'force' : 'sociabilite',
     advances: 5,
   }] : [];
-  banc.setState({ party: [h], pendingCascade: null, battle: null });
+  banc.setState({ party: [h], pendingCascade: null, battle: null, ...(capricieux ? interlocuteurDeTest([{ id: CAPRICIEUX_DE_TEST }]) : {}) });
   seedBattleRng(1);
   const int = vi.spyOn(battleRng(), 'int').mockImplementation((_min, max) => max === 100 ? 65 : face ?? max);
   runFlow(banc.getState, banc.setState, testFlow({ difficulty: 'intermediaire', noSupport: true, ...spec }, EMPTY_FLOW, EMPTY_FLOW));
@@ -56,7 +60,7 @@ describe('Tables sociales — tirées au dé de leur table', () => {
     const catalogue = catalogueDeTest({ ...documents,
       'tableau-capricieux.json': { ...catalogueDeBase['tableau-capricieux.json']!, die: { n: 1, sides: 4 } },
     });
-    const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsCapricieux: true }, { catalogue });
+    const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, difficulty: 'intermediaire' }, { catalogue, capricieux: true });
     expect(int.mock.calls).toEqual([[1, 4]]);
     expect(pt.modsDR).toBeUndefined(); // face 4 : « Utiliser le DR indiqué »
   });

@@ -173,7 +173,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
     expect(get().party.filter((h) => h.activeEffects?.some((e) => e.effectId === 'asperge-d-alcool'))).toHaveLength(1);
   });
 
-  it('rester assis finit la soirée sans un coup (EDO 26 l.65)', () => {
+  it('rester assis finit la soirée sans un coup (EDO 26 l.63)', () => {
     repondre('asseoir');
     expect([dialogue(), etat(), get().battle]).toEqual(['edo-ch3-apres-evite', ['edo-ch3-max-evite', 'edo-ch3-soiree-finie'], null]);
   });
@@ -185,7 +185,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
     expect(etat()).toEqual(['edo-ch3-max-evite', 'edo-ch3-soiree-finie']);
   });
 
-  it('Max battu à la rixe se relève et s’en va : 10 PX, et l’on ne paie plus à boire (EDO 26 l.67)', () => {
+  it('Max battu à la rixe se relève et s’en va : 10 PX, et l’on ne paie plus à boire (EDO 26 l.65)', () => {
     const avant = px();
     suivre('lever', 'frapper');
     expect(get().battle?.coupsRetenus).toBe(true);
@@ -197,7 +197,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
     expect(offertes()).toEqual(['verre-offert', 'fin']);
   });
 
-  it('battu, le groupe se relève parmi ceux que Max a eus avant lui (EDO 26 l.67)', () => {
+  it('battu, le groupe se relève parmi ceux que Max a eus avant lui (EDO 26 l.65)', () => {
     suivre('lever', 'frapper');
     tomber();
     expect([dialogue(), etat(), get().battle]).toEqual(['edo-ch3-apres-defaite', ['edo-ch3-max-vainqueur', 'edo-ch3-soiree-finie'], null]);
@@ -209,7 +209,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
     expect([get().scene!.id, get().partyPos.y, etat()]).toMatchObject([QUAIS, 15, ['edo-ch3-soiree-finie']]);
   });
 
-  it('dehors, les nobles se paient par leurs gardes, et Max se tue sans gloire (EDO 26 l.65-69)', () => {
+  it('dehors, les nobles se paient par leurs gardes, et Max se tue sans gloire (EDO 26 l.63-67)', () => {
     suivre('asseoir', 'fin');
     aller(19, 17);
     parler('jacob-von-katzenreik');
@@ -242,7 +242,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
     expect(bourse() - riche, 'deux jours de gages, un seul engagé').toBe(48);
   });
 
-  it('au Sixième Sens, la filature se dit sans un jet (EDO 26 l.73)', () => {
+  it('au Sixième Sens, la filature se dit sans un jet (EDO 26 l.71)', () => {
     get().party.forEach((h, i) => { if (!i) banc.setState({ party: get().party.map((m) => (m.id === h.id ? { ...m, talents: [...m.talents, { talentId: 'sixieme-sens', times: 1 }] } : m)) as never }); });
     suivre('asseoir', 'fin');
     aller(13, 10);
@@ -251,7 +251,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
     expect(dialogue()).toBe('edo-ch3-malaise');
   });
 
-  describe('des projectiles dans la nuit (EDO 26 l.73-87)', () => {
+  describe('des projectiles dans la nuit (EDO 26 l.71-85)', () => {
     const rentrer = (de = 1) => { suivre('asseoir', 'fin'); aller(13, 10); parler('josef-au-batelier'); repondre('partir'); repondre('suite', de); };
 
     it.each([['attendre', 'edo-ch3-abattus-sous-vos-yeux'], ['semer', 'edo-ch3-abattus-sur-la-passerelle'], ['ignorer', 'edo-ch3-abattus-au-bateau']] as const)('suivi, %s : les deux hommes meurent (%s)', (geste, suite) => {
@@ -266,7 +266,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
       expect(dialogue()).toBe('edo-ch3-abattus-au-bateau');
     });
 
-    it.each([['attendre', 'carreaux', 'n'], ['semer', 'plaies', 'repris']] as const)('les carreaux, %s : vus tomber, ils se nomment sans un jet ; semés, le tireur les a repris (EDO 26 l.81-83)', (geste, reponse, noeud) => {
+    it.each([['attendre', 'carreaux', 'n'], ['semer', 'plaies', 'repris']] as const)('les carreaux, %s : vus tomber, ils se nomment sans un jet ; semés, le tireur les a repris (EDO 26 l.79-81)', (geste, reponse, noeud) => {
       rentrer();
       suivre('suite', geste, 'fin');
       const corps = entite('cadavre-poursuivant-1')!.pos;
@@ -277,7 +277,7 @@ describe('la soirée au Batelier (EDO 26)', () => {
       expect([dialogue(), get().dialogue?.nodeId]).toEqual(['edo-ch3-carreaux', noeud]);
     });
 
-    it('leurs poches, leurs plaies, leur tatouage ; puis le Bérébéli part à l’aube (EDO 26 l.83-87)', () => {
+    it('leurs poches, leurs plaies, leur tatouage ; puis le Bérébéli part à l’aube (EDO 26 l.81-85)', () => {
       rentrer();
       suivre('suite', 'ignorer', 'fin');
       aller(28, 20);

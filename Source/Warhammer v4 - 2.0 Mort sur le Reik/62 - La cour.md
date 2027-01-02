@@ -16,11 +16,9 @@ Une créature particulièrement pitoyable (dotée de trois yeux et dénuée de n
 
 #### **6. Écurie – Chevaux de selle**
 
-On y trouve les cinq chevaux de selle du château. Un homme appelé Hans Shumacher s'occupe d'eux et vit au-dessus de 
+On y trouve les cinq chevaux de selle du château. Un homme appelé Hans Shumacher s'occupe d'eux et vit au-dessus de l'écurie. Hans scintille d'une lueur verte malsaine, et ses bras lui arrivent aux genoux. Il s'attaque à quiconque s'approche de ses chevaux : il garde une fourche près de l'entrée de l'écurie et n'hésite pas à s'en servir à la moindre provocation. S'il le faut, vous pouvez utiliser le profil d'un garde normal pour lui (p. 123). Les pièces à l'étage sont bien entretenues, mais peu fournies. Hans dort à même le sol, sur un matelas en crin de cheval infesté de poux. Si une personne touche le lit, elle a 50 % de chance d'être infestée de poux (voir *Les mendiants de Wittgendorf*, p. 69). Il n'y a aucun objet de valeur dans ces pièces.
 
-<span id="page-94-0" data-folio="95"></span>l'écurie. Hans scintille d'une lueur verte malsaine, et ses bras lui arrivent aux genoux. Il s'attaque à quiconque s'approche de ses chevaux : il garde une fourche près de l'entrée de l'écurie et n'hésite pas à s'en servir à la moindre provocation. S'il le faut, vous pouvez utiliser le profil d'un garde normal pour lui (p. 123). Les pièces à l'étage sont bien entretenues, mais peu fournies. Hans dort à même le sol, sur un matelas en crin de cheval infesté de poux. Si une personne touche le lit, elle a 50 % de chance d'être infestée de poux (voir *Les mendiants de Wittgendorf*, p. 69). Il n'y a aucun objet de valeur dans ces pièces.
-
-### **7. Écurie – Chevaux d'attelage**
+### <span id="page-94-0" data-folio="95"></span>**7. Écurie – Chevaux d'attelage**
 
 Quatre chevaux d'attelage noirs (et quelques autres montures) vivent ici. C'est le cocher, Otto, et le valet de pied, Dolf, qui s'occupent d'eux. Otto et Dolf habitent au-dessus de l'écurie. Cet étage est confortablement meublé, et contient même des uniformes de rechange, en plus d'autres babioles. Otto possède trois bras (et ses uniformes aussi), tandis que Dorf a les pieds à l'envers, ce qui lui confère une démarche traînante et chaloupée extrêmement reconnaissable. Les deux ne se battront que pour se défendre. Référez-vous au profil des Domestiques du château (p. 96) si nécessaire. S'il est attaqué, Otto ouvrira sans attendre les portes de l'écurie, et laissera les 1d10+4 chevaux du château se ruer sur les aventuriers. Plusieurs bêtes sont affligées d'une mutation quelconque, et au moins l'une d'entre elles défendra Otto et Dolf contre tout Personnage les attaquant.
 

@@ -18,6 +18,7 @@ type RiverNavigationData = Catalogue['river-navigation.json'];
 /** Cellule d'EFFET DU VENT (MSRC 28 l.13-17). */
 export type RiverWindEffect = RiverNavigationData['windForces']['entries'][number]['effet'][RiverWindDirId];
 
+/** Le document de navigation fluviale du catalogue `cat`. */
 export const navigationFluviale = (cat: Catalogue) => garanti(cat['river-navigation.json'], 'river-navigation.json', 'document river-navigation.json');
 
 /** MSRC 28 l.5-17 */
@@ -119,9 +120,12 @@ export function holeSinkMinutes(hullEndurance: number): number {
 
 // ── Dangers (MSRC 31 l.3-33, MSRC 32 l.3-17) ──────────────────────────────────────────────────────────────────────────
 
+/** Un péril fluvial du catalogue. */
 export type RiverPerilDef = EntreeDuDataset<'riverPerils'>;
+/** La sorte d'un péril fluvial. */
 export type RiverPerilKind = RiverPerilDef['kind'];
 
+/** Le péril fluvial `id` du catalogue `cat`. */
 export const findRiverPeril = (id: string, cat: Catalogue): RiverPerilDef | undefined => entreeDe('riverPerils', id, cat);
 
 /** Les heures que prend à la main le déblaiement de `enc` Points d'Encombrement, au débit `encPerHour`, au moins une.

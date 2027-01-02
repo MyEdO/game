@@ -94,7 +94,7 @@ Un jeune s'habitue mieux à toi qu'un adulte. (ADE3 69 l.7)
 
 ## Apprivoiser, s'harmoniser, se lier
 
-**Sources RAW :** `ADE3 70 l.5-23`
+**Sources RAW :** `ADE3 70 l.5-21`
 
 ### Règle
 
@@ -103,11 +103,11 @@ Un jeune s'habitue mieux à toi qu'un adulte. (ADE3 69 l.7)
 1. **Apprivoise-le** par l'Activité *Dressage*, avec Dressage ou avec Emprise sur les animaux. *Affinité avec les animaux* réussit d'office avec la seconde. Une bête sauvage adulte : Test à (−10). (ADE3 70 l.5)
 2. **Garde-le près de toi une semaine**, à 2 à 4 mètres, sauf quand tu dors. Pas de Test. (ADE3 70 l.7)
 3. **Accomplis le Rituel du lien** : NI 30, tout Domaine, 150 PX pour l'apprendre. (ADE3 70 l.11)
-4. **Raté** : recommence la semaine avant de réessayer. (ADE3 70 l.19)
+4. **Raté** : recommence la semaine avant de réessayer. (ADE3 70 l.17)
 
 **Il se calme.** Apprivoisé, il n'est plus *Bestial*. Après la semaine, il n'est plus *Nerveux*. (ADE3 70 l.5, ADE3 70 l.7)
 
-**Plusieurs animaux.** Le NI double pour chaque animal déjà lié. (ADE3 70 l.23)
+**Plusieurs animaux.** Le NI double pour chaque animal déjà lié. (ADE3 70 l.21)
 
 ### Preuves
 
@@ -116,7 +116,7 @@ Un jeune s'habitue mieux à toi qu'un adulte. (ADE3 69 l.7)
 3. **Se lier** : Rituel *Spirit-Bonding* (nom maison en jeu : « Lien spirituel »), NI 30, tout Domaine, 150 PX d'apprentissage. Le NI double pour chaque familier animal déjà lié. Échec : l'animal perd *Dressé (Magie)* et une nouvelle semaine d'harmonisation est due.
 
 > **Verbatim** (`ADE3 70 l.5`) : « Befriending is resolved using the **Charm Animal** Skill instead of **Animal Training** (the *Animal Affinity* Talent grants autosuccess for befriending). Mature wild animals are harder to train; reduce **Animal Training** or **Charm Animal** Tests to **Difficult (–10)**. »
-> **Verbatim** (`ADE3 70 l.23`) : « the CN of the spirit-bonding ritual is doubled for every existing animal familiar the spellcaster has. »
+> **Verbatim** (`ADE3 70 l.21`) : « the CN of the spirit-bonding ritual is doubled for every existing animal familiar the spellcaster has. »
 
 **Implémente :** [État calculé](../implemente.generated.md#4efamiliersapprivoiser-s-harmoniser-se-lier)
 
@@ -168,7 +168,7 @@ Ni Capacité de Tir, ni Dextérité. (ADE3 68 l.8)
 
 **Survie en extérieur** se joue sur l'Initiative, **Escalade et Natation** sur l'Agilité. (ADE3 68 l.93, ADE3 68 l.94)
 
-**Langue (Basse-cour ou Nature sauvage).** Pour parler aux bêtes domestiques, ou aux sauvages. Une seule des deux par animal, sauf le corbeau. Avec son espèce, il se comprend toujours. (ADE3 70 l.39, ADE3 70 l.43)
+**Langue (Basse-cour ou Nature sauvage).** Pour parler aux bêtes domestiques, ou aux sauvages. Une seule des deux par animal, sauf le corbeau. Avec son espèce, il se comprend toujours. (ADE3 70 l.37, ADE3 70 l.41)
 
 ### Preuves
 
@@ -363,19 +363,19 @@ L'animal devient un Personnage une fois lié. Il n'a ni Capacité de Tir ni Dext
 
 ## Comportement et communication
 
-**Sources RAW :** `ADE3 70 l.27-29`, `l.33-39`, `l.41-43` · `VDM 83 l.13-15`, `l.19`, `l.85`
+**Sources RAW :** `ADE3 70 l.25-27`, `l.31-37`, `l.39-41` · `VDM 83 l.13-15`, `l.19`, `l.85`
 
 ### Règle
 
 #### En jeu › Lui parler, l'envoyer
 
-**L'animal te suit.** À plus de 4 mètres, plus de Trait ni d'aide. (ADE3 70 l.27)
+**L'animal te suit.** À plus de 4 mètres, plus de Trait ni d'aide. (ADE3 70 l.25)
 
-**L'envoyer plus loin** : Test d'Emprise sur les animaux (+20). Porter ou guetter, il comprend. Pour plus compliqué, il peut lui falloir un Test d'Intelligence. (ADE3 70 l.27, ADE3 70 l.29)
+**L'envoyer plus loin** : Test d'Emprise sur les animaux (+20). Porter ou guetter, il comprend. Pour plus compliqué, il peut lui falloir un Test d'Intelligence. (ADE3 70 l.25, ADE3 70 l.27)
 
-**Il peut refuser un lieu dangereux** : Test opposé de Calme contre toi. S'il gagne, il attend à l'abri. (ADE3 70 l.29)
+**Il peut refuser un lieu dangereux** : Test opposé de Calme contre toi. S'il gagne, il attend à l'abri. (ADE3 70 l.27)
 
-**Se comprendre.** Au début, « reste », « du calme », « sauve-toi ». Au Niveau 2, il peut apprendre la télépathie. Au Niveau 3, ta langue. (ADE3 70 l.33, ADE3 70 l.35, ADE3 70 l.37)
+**Se comprendre.** Au début, « reste », « du calme », « sauve-toi ». Au Niveau 2, il peut apprendre la télépathie. Au Niveau 3, ta langue. (ADE3 70 l.31, ADE3 70 l.33, ADE3 70 l.35)
 
 **Un familier créé t'obéit**, sans forcément t'aimer. Il parle ta langue maternelle. Il comprend le Magick : Test de Savoir (Magie) (+40) pour reconnaître un sort qu'il entend. (VDM 83 l.19, VDM 83 l.85)
 
@@ -388,7 +388,7 @@ L'animal devient un Personnage une fois lié. Il n'a ni Capacité de Tir ni Dext
 
 > **Verbatim** (`VDM 83 l.15`) : « Tant que ce lanceur de sorts est vivant et fait partie du groupe, le familier peut exister. »
 
-**Omission documentée.** L'envoi au-delà de 4 mètres (`ADE3 70 l.27`), le Test d'Intelligence d'une consigne complexe et le refus d'un lieu hostile (`ADE3 70 l.29`) règlent un maître qui commande une bête que le MJ joue. Ici le familier est un Personnage que le joueur mène à son Tour : il s'éloigne ou s'abstient par le choix du joueur, et perd ses Traits de compagnon au-delà de 4 mètres.
+**Omission documentée.** L'envoi au-delà de 4 mètres (`ADE3 70 l.25`), le Test d'Intelligence d'une consigne complexe et le refus d'un lieu hostile (`ADE3 70 l.27`) règlent un maître qui commande une bête que le MJ joue. Ici le familier est un Personnage que le joueur mène à son Tour : il s'éloigne ou s'abstient par le choix du joueur, et perd ses Traits de compagnon au-delà de 4 mètres.
 
 **Implémente :** [État calculé](../implemente.generated.md#4efamilierscomportement-et-communication)
 
@@ -509,23 +509,23 @@ Il peut aussi suivre celle des animaux. (ADE3 65 l.11)
 
 ## Corruption et mort d'un familier
 
-**Sources RAW :** `ADE3 70 l.45-49` · `VDM 83 l.177-179`, `l.15` · `EDO 39 l.27`, `l.69`
+**Sources RAW :** `ADE3 70 l.43-47` · `VDM 83 l.177-179`, `l.15` · `EDO 39 l.27`, `l.69`
 
 ### Règle
 
 #### En jeu › Corruption
 
-**Un animal et son maître** : quand l'un est exposé, l'autre fait aussi le Test. Exposés ensemble, un Test chacun. (ADE3 70 l.47)
+**Un animal et son maître** : quand l'un est exposé, l'autre fait aussi le Test. Exposés ensemble, un Test chacun. (ADE3 70 l.45)
 
-**Un animal** se corrompt et mute comme un humain. (ADE3 70 l.47)
+**Un animal** se corrompt et mute comme un humain. (ADE3 70 l.45)
 
 **Un familier créé** aussi. (VDM 83 l.179)
 
 #### En jeu › Sa mort, la tienne
 
-**Ton animal meurt.** Test de Calme (−20), ou (+0) si tu es un sorcier elfe. Raté : 2d10 Blessures, sans Bonus d'Endurance ni armure. Dans tous les cas, un *Trauma*. Rien s'il meurt de vieillesse ou de maladie. (ADE3 70 l.49)
+**Ton animal meurt.** Test de Calme (−20), ou (+0) si tu es un sorcier elfe. Raté : 2d10 Blessures, sans Bonus d'Endurance ni armure. Dans tous les cas, un *Trauma*. Rien s'il meurt de vieillesse ou de maladie. (ADE3 70 l.47)
 
-**Tu meurs.** Ton animal passe la même épreuve. S'il survit, un Point de Destin peut le garder en ce monde, élémentaire mineur ou esprit de la nature. (ADE3 70 l.49)
+**Tu meurs.** Ton animal passe la même épreuve. S'il survit, un Point de Destin peut le garder en ce monde, élémentaire mineur ou esprit de la nature. (ADE3 70 l.47)
 
 **Un familier créé** disparaît peu à peu, ou te suit, quand tu meurs ou quittes le groupe. (VDM 83 l.15)
 
@@ -538,6 +538,6 @@ Il peut aussi suivre celle des animaux. (ADE3 65 l.11)
 
 > **Verbatim** (`EDO 39 l.69`) : « ce décès de cause naturelle »
 
-> **Verbatim** (`ADE3 70 l.49`) : « If the familiar dies, the caster must make a **Hard (–20) Cool** Test or suffer 2d10 Wounds ignoring TB and Armour (Elven wizards can roll at **Challenging (+0)** Difficulty instead). »
+> **Verbatim** (`ADE3 70 l.47`) : « If the familiar dies, the caster must make a **Hard (–20) Cool** Test or suffer 2d10 Wounds ignoring TB and Armour (Elven wizards can roll at **Challenging (+0)** Difficulty instead). »
 
 **Implémente :** [État calculé](../implemente.generated.md#4efamilierscorruption-et-mort-d-un-familier)

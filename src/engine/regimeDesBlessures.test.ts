@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { remplacerLesEntrees, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
-import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, testNommeDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { critiquesDuCoup, jeuDeCritique, REGIMES_DE_CRITIQUE } from './critical';
 import type { Coeur } from './modeleDeProgression';
@@ -92,7 +92,7 @@ type Moment = ReturnType<typeof momentDeLaRecuperation>;
 const guerison = (coeur: Coeur, base: Moment, variante: Moment) => {
   const fixture = {
     id: 'guerison-des-blessures', type: 'regles', label: 'Guérison de fixture', desc: 'fixture', source: sourceDuCoeur('4e'),
-    momentDeLaRecuperation: base,
+    momentDeLaRecuperation: base, tests: [testNommeDeTest('recuperer', 'resistance', 'accessible')],
     variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), momentDeLaRecuperation: variante }],
   };
   return composer({ ...BIBLIOTHEQUE, ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', [fixture]) }, { coeur, regles: {} });

@@ -1,6 +1,5 @@
 /** LE RÉVEIL d'un dormeur (`isMagicallyAsleep`) : la seule porte qui ôte son sommeil avant son terme. */
-import { COND, removeActiveEffects } from '../../engine/conditions';
-import { isMagicallyAsleep, sommeilsDe } from '../../engine/sommeil';
+import { removeActiveEffects } from '../../engine/conditions';
 import type { Applique } from '../../engine/faits';
 import { spellOps } from '../../engine/flowCore';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -8,9 +7,11 @@ import type { Combatant } from '../../engine/types';
 import { emitCombatEvent } from '../combatEvents';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { sourcesDesEffetsActifs } from '../triggeredEffects';
+import { COND } from '../../engine/etatsNommes';
+import { isMagicallyAsleep, sommeilsDe } from '../../engine/sommeil';
 
-/** Ce qui dérange un dormeur : un coup reçu, un bruit fort, ou qui le déplace ou le bouscule. LDB 47 l.275 */
-export type CauseDeReveil = { par: 'attaque'; auteur: Combatant } | { par: 'bruit' | 'contact' };
+/** Ce qui dérange un dormeur : un coup reçu, dont l'auteur a pu quitter la partie, un bruit fort, ou qui le déplace ou le bouscule. LDB 47 l.275 */
+export type CauseDeReveil = { par: 'attaque'; auteur: Combatant | undefined } | { par: 'bruit' | 'contact' };
 
 /** Un effet que porte `dormeur` lui ôte-t-il l'Inconscient quand il sursaute (`onStartled`) ? LDB 47 l.275 */
 const sursauteDansSonSommeil = (dormeur: Combatant, cat: Catalogue): boolean =>
@@ -27,6 +28,6 @@ export function reveiller(get: Get, set: SetFn, dormeur: Combatant, cause: Cause
     const sommeils = sommeilsDe(dormeur);
     removeActiveEffects(dormeur, (e) => sommeils.includes(e), lignes, get().catalogue);
   } else if (sursauteDansSonSommeil(dormeur, get().catalogue)) emitCombatEvent('onStartled', { ...emettre, triggerCtx: cause.par === 'bruit' ? { startleCause: 'noise' } : {} });
-  if (!isMagicallyAsleep(dormeur)) emitCombatEvent('onReveilDuDormeur', { ...emettre, triggerCtx: cause.par === 'attaque' ? { victim: cause.auteur } : {} });
+  if (!isMagicallyAsleep(dormeur)) emitCombatEvent('onReveilDuDormeur', { ...emettre, triggerCtx: cause.par === 'attaque' && cause.auteur ? { victim: cause.auteur } : {} });
   return lignes;
 }

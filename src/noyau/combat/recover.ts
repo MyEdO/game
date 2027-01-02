@@ -15,14 +15,9 @@ import {
 import { auDRRequis, type JetDeTest } from '../../engine/tests';
 import { designeGaranti } from '../ligneDeJet';
 import { issuesSelonLaTaille } from '../../engine/combat';
-import {
-  isOutOfAction,
-  projeterLesEtats,
-  recoveredStacks,
-  sourceDeLEtat,
-  stacks,
-  mettreEnTete,
-} from '../../engine/conditions';
+import { isOutOfAction, sourceDeLEtat, mettreEnTete } from '../../engine/poseDesEtats';
+import { projeterLesEtats } from '../../engine/conditions';
+import { recoveredStacks, stacks } from '../../engine/pionsDEtat';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -34,7 +29,7 @@ import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
 import { entiteDAction } from '../combatLog';
-import { oppositionDeLEtape } from '../cascade';
+import { oppositionDeLEtape } from '../jetDeLEtape';
 import { applyLeafOps } from '../effets/ops';
 import { MAIN_RENDUE } from '../effets/marche';
 import type { Get, Set } from '../flowTypes';
@@ -44,18 +39,18 @@ import { progresDeLEtape } from '../progresEtendu';
 import { porteUneLame } from '../../engine/items/arme';
 import { corpsQuiForce } from '../mount';
 import { seDeplace } from '../../engine/coque';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
+import { type BandeAnnulable, buildBand } from '../bandes';
 import {
-  type BandeAnnulable,
-  buildBand,
   monoStep,
+  type MonoSpec,
 } from '../rollSeam';
 import { jetSansPorteur } from '../testSansFenetre';
-import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { combatConditionCtx } from './flowEval';
 import { crochetsDeBlessure } from './perteHorsCoup';
-import { lignesDuJeteur, rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
+import { lignesDuJeteur } from './jetDuTestDeclenche';
+import { etapeOpposee } from './testOppose';
 import { garanti } from '../../lib/garanti';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -229,7 +224,7 @@ function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step:
 export interface CollectifDuBord { hommes: number; valeurDe: (test: TestDesigne) => number }
 
 /** L'étape du Test d'`acteur` qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet
- *  de l'entrave s'y fige à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. `equipage` : qui teste
+ *  de l'entrave : sa valeur figée sans porteur, sinon celui de sa source vivante (`etapeOpposee`). `equipage` : qui teste
  *  pour un véhicule, sous son `ciel`, un Test chacun, et un pour le `collectif` des membres sans fiche, ou un seul Test du groupe quand il est étendu ; `undefined` si nul ne peut le tenter.
  *  LDB 16 l.66, l.84 ; LDB 12 l.160, l.166 ; MDG 63 l.26, MDG 67 l.27, MDG 70 l.25 ; LDB 09 l.30 */
 export function etapeDeRecuperation(
@@ -259,14 +254,15 @@ export function etapeDeRecuperation(
   const entrave = rt.opposition;
   const source = entrave?.jet.porteur ? garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave') : undefined;
   const selonLaTaille = source && issuesSelonLaTaille(source, corpsQuiForce(battle, acteur), cat);
-  const aT = entrave && (entrave.value !== undefined
-    ? { ...jetSansPorteur(get, entrave.jet.teste, entrave.value, entrave.difficulty), base: entrave.base }
-    : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), cat));
-  return monoStep({
+  const spec: MonoSpec = {
     ...carte, ...etendu, actor: acteur, ligne: { test: { ...rt.teste, contexte: 'etat' } }, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat),
     ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),
-    meta: { ...carte.meta, etat, ...(autrement ? { autrement } : {}), ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true, ...(selonLaTaille ? { selonLaTaille } : {}) } } : {}) },
-  }, cat);
+    meta: { ...carte.meta, etat, ...(autrement ? { autrement } : {}) },
+  };
+  if (!entrave) return monoStep(spec, cat);
+  if (entrave.value === undefined) return etapeOpposee(get, spec, { adversaire: garanti(source, etat, 'source de l’entrave'), sujet: entrave.jet.teste, difficulty: entrave.difficulty, ...(selonLaTaille ? { selonLaTaille } : {}) });
+  const aT = { ...jetSansPorteur(get, entrave.jet.teste, entrave.value, entrave.difficulty), base: entrave.base };
+  return monoStep({ ...spec, meta: { ...spec.meta, opposed: { aT, attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true } } }, cat);
 }
 
 /** L'étape de l'Action par laquelle `porteur` retire son État `etat`, ou de l'`autrement` (`etapeDeRecuperation`), d'id `id`, au
@@ -280,7 +276,7 @@ export const etapeDeLiberation = (get: Get, porteur: Combatant, etat: string, ca
 /** Ce que l'étape jetée `step` (`etapeDeRecuperation`) retire à `porteur`, au verdict du DR requis (`auDRRequis`) et aux DR
  *  nets de l'opposition (`oppositionDeLEtape`). LDB 16 l.66, l.84 ; ZI 13 l.51 */
 export function issueDeLaRecuperation(get: Get, set: Set, porteur: Combatant, step: CascadeStep & { result: CascadeRoll }): Applique {
-  const etat = String(step.meta?.etat);
+  const etat = garanti(step.meta?.etat, step.id, 'État de l’étape');
   if (step.extendedDrTarget != null) return reunirLesDR(get, set, porteur, etat, step, step.extendedDrTarget);
   const fige = resolveRecoverTest(porteur, etat, get().battle ?? undefined, get().catalogue, step.meta?.autrement);
   const netSL = oppositionDeLEtape(step, step.result)?.netSL ?? Math.max(0, step.result.sl);

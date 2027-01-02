@@ -48,9 +48,9 @@ Quelques années plus tard, Dagmar est tombé par hasard sur un ancien volume d'
 
 Cette année, la deux-mille-trois-cent-deuxième de notre Empire, durant l'abominable nuit de Hexenstag, Morrslieb brillait d'une lumière verte et contre-nature, à tel point qu'on eut dit un monstre infâme au sourire funeste.
 
-L es cieux s'emplirent d'innombrables étoiles filantes, dont certaines eurent l'air de choir sur le sol, qui gémit sous leur assaut. Puis, durant la nuit du Geheimnistag, alors que Morrslieb dominait à nouveau le Ciel, le firmament fut traversé d'un nouveau lacis d'étoiles filantes.
+Les cieux s'emplirent d'innombrables étoiles filantes, dont certaines eurent l'air de choir sur le sol, qui gémit sous leur assaut. Puis, durant la nuit du Geheimnistag, alors que Morrslieb dominait à nouveau le Ciel, le firmament fut traversé d'un nouveau lacis d'étoiles filantes.
 
-F ort de mon expérience lors de la nuit de Hexenstag, je fus cette fois-ci en mesure de calculer la trajectoire d'une étoile filante particulièrement grande, qui semblait être tombée de Morrslieb elle-même. D'après mes estimations, l'étoile a dû choir sur les plateaux de Talabecland, près de la source de la rivière Narn.
+Fort de mon expérience lors de la nuit de Hexenstag, je fus cette fois-ci en mesure de calculer la trajectoire d'une étoile filante particulièrement grande, qui semblait être tombée de Morrslieb elle-même. D'après mes estimations, l'étoile a dû choir sur les plateaux de Talabecland, près de la source de la rivière Narn.
 
 D'autres auraient considéré ce phénomène comme une simple curiosité astronomique, mais Dagmar venait de finir de traduire un ancien parchemin écrit dans l'ancienne langue des démons.
 

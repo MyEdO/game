@@ -14,16 +14,8 @@ import { blessuresPosees } from './characteristics';
 import { formulaExpectation, type Formula } from './ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { estNomDOpDuMonde, estNomDOpDuNavire, type NomDOpDesHerosVises, type NomDOpDuGroupe, type NomDOpDuNavire } from './famillesDOps';
-import {
-  opsContreUnAdversaire,
-  spellFlowFor,
-  spellEffectOps,
-  spellOps,
-  type Flow,
-  EMPTY_FLOW,
-  spellOpsVisees,
-  walkFlow,
-} from './flowCore';
+import { opsContreUnAdversaire } from './marcheDuFlux';
+import { spellFlowFor, spellEffectOps, spellOps, type Flow, EMPTY_FLOW, spellOpsVisees, walkFlow } from './flowCore';
 import { attaqueSaCible } from './magic';
 import type { Relation } from './relations';
 import { psychResolution } from './psychology';
@@ -57,6 +49,7 @@ const degradeLArme = (o: Extract<GameOp, { op: 'augmentWeapon' }>): boolean => o
 
 /** Les ops d'un COMBATTANT : toutes, hors celles du navire et du monde (`famillesDOps`), que rien ne joue sur lui en combat. */
 export type NomDOpDuCombattant = Exclude<GameOp['op'], NomDOpDuNavire | NomDOpDuGroupe | NomDOpDesHerosVises>;
+/** `o` s'applique-t-elle à un combattant, ni au navire ni au monde ? */
 export const estOpDuCombattant = (o: GameOp): o is Extract<GameOp, { op: NomDOpDuCombattant }> => !estNomDOpDuNavire(o.op) && !estNomDOpDuMonde(o.op);
 
 /** Ce qu'une op fait à qui la subit. `neutre` : ni un mal ni un bien par elle-même, ou selon ce qu'elle porte. */
@@ -78,7 +71,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   echecDuSortHostile: 'benefique', briseALaPlaceDeLArmure: 'benefique', sentinelle: 'benefique', immunitePsy: 'benefique', peurInspiree: 'benefique', premierEvite: 'benefique', inapercu: 'benefique',
   percer: 'benefique', porteeDeVoix: (op) => (op.facteur < 1 ? 'hostile' : 'benefique'), amplifieLesLumieres: 'neutre', defenseParCaracteristique: 'benefique', porteeDuLien: 'benefique', regardDepuis: 'benefique', parerLesTirs: 'benefique', multiplieLesBlessures: 'benefique', heal: 'benefique', retirerLIvresse: 'benefique', grantNaturalWeapon: 'benefique',
   lifeSteal: 'benefique', removeCondition: 'benefique', healCaster: 'benefique', gainAdvantage: 'benefique', gainFocus: 'benefique', topUpAdvantage: 'benefique', consacrerLeCorps: 'benefique',
-  ranimer: 'benefique', preventInfection: 'benefique', convalescenceAbregee: 'benefique', guerisonDuJour: 'benefique', aideMedicale: 'benefique', nourrir: 'benefique', noBreath: 'benefique',
+  ranimer: 'benefique', preventInfection: 'benefique', convalescenceAbregee: 'benefique', guerisonDuJour: 'benefique', aideMedicale: 'benefique', toilette: 'benefique', nourrir: 'benefique', noBreath: 'benefique',
   noHunger: 'benefique', subsisterAvecPeu: 'benefique', nourriParLeFourrage: 'benefique', competenceALaPlace: 'benefique', nourrirLesSiens: 'benefique',
   endPsych: 'benefique', removePsychTrait: 'benefique', domeWard: 'benefique', issueDeSeance: 'benefique', reserveDeChance: 'benefique', statutDouble: 'benefique', reussiteDOffice: 'benefique',
   disponibilite: 'benefique', statutAuxTests: 'benefique', piecesMaintenues: 'benefique', deplacerLaZone: 'benefique', fermerLeGesteOffert: 'benefique',
@@ -87,7 +80,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   grantTalent: 'benefique', fuiteSansRiposte: 'benefique', reduceDiseaseDays: 'benefique', suppressSymptom: 'benefique', remedeDeMaladie: 'benefique', giveTrapping: 'benefique',
   castWard: 'benefique', gesteOffert: 'benefique', grantWeapon: 'benefique',
   manoeuvreOfferte: 'benefique', prolongerLEffet: 'benefique', donnerUnOrdre: 'benefique', localisationAbsente: 'benefique', localisationVisee: 'benefique', sensDeLaMagie: 'benefique', penitenceAchevee: 'benefique',
-  ouvrageEnCours: 'benefique', magieSure: 'benefique', decalageDeMeteo: 'benefique', decalageDeSite: 'benefique', determinationAuTestEtendu: 'benefique', drDeFocalisationDouble: 'benefique', relanceTenue: 'benefique',
+  ouvrageEnCours: 'benefique', magieSure: 'benefique', decalageDeMeteo: 'benefique', decalageDeSite: 'benefique', trouvaillesAuMaximum: 'benefique', coursMajore: 'benefique', determinationAuTestEtendu: 'benefique', drDeFocalisationDouble: 'benefique', relanceTenue: 'benefique',
   breakBlade: 'hostile', detruireLObjet: 'hostile', interruptFocus: 'hostile', quitterLaRencontre: 'hostile', incantationImparfaite: 'hostile', oups: 'hostile', desarconner: 'hostile',
   critiqueFatal: 'hostile', soulever: 'hostile', sansDefense: 'hostile', damageArmour: 'hostile', senseLoss: 'hostile', fracturer: 'hostile', blessureCritique: 'hostile',
   empriseDeLOccupant: 'hostile', sortDeLOccupant: 'hostile', revele: 'hostile', fall: 'hostile', push: 'hostile', armourPierce: 'hostile', condition: 'hostile', objetPerdu: 'hostile',
@@ -140,7 +133,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   freeReroll: (op) => (op.contreLui ? 'hostile' : 'benefique'),
   prendreLePiedDansLEtrier: 'hostile',
   agrandirLeDecor: 'neutre', bruit: 'neutre', fuiteDeCargaison: 'neutre', partagerLesTraitsPsy: 'neutre', phenomene: 'neutre', plafondDeVol: 'neutre', poserLEtatDeLObjet: 'neutre', prendreEnMain: 'neutre',
-  transformerLObjet: 'neutre', porteDuDecor: 'neutre', poserLEtatDuLieu: 'neutre', meteoImposee: 'neutre', gardeDesCommandements: 'hostile',
+  transformerLObjet: 'neutre', porteDuDecor: 'neutre', piegeAlentour: 'neutre', poserLEtatDuLieu: 'neutre', meteoImposee: 'neutre', gardeDesCommandements: 'hostile',
   vent: (op) => (op.favorable ? 'benefique' : op.force !== undefined ? 'hostile' : 'neutre'),
   confereDesQualites: (op, cat) => (toutes(op.qualities, 'atout', cat) ? 'benefique' : 'neutre'),
   poserDesQualites: (op, cat) => (op.auChoix === 'atout' || op.auChoix === 'bienfait' || toutes(op.qualities, 'atout', cat) ? 'benefique'
@@ -189,6 +182,7 @@ export function spellIsOffensive(spell: Pick<SpellData, 'missile'> & { effects?:
 export const sortAttaqueSaCible = (spell: Parameters<typeof spellIsOffensive>[0], cat: Catalogue): boolean =>
   spellIsOffensive({ ...spell, effects: spellFlowFor(spell.effects, 'target') }, cat);
 
+/** Le camp qu'un sort sert à viser. */
 export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
 
 /** Côté qu'un sort VISE, DÉRIVÉ de ses effets modélisés (aucun champ manuel) : un sort qui déclare un effet pour

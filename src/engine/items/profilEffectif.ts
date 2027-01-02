@@ -15,6 +15,7 @@ const CHAMPS_IMPRIMES = ['reach', 'range', 'onHitEffects', 'minRangeM', 'munitio
 
 type ChampsDuProfilDObjet = Pick<GabaritDObjet, 'trappingId' | 'qualities' | 'damage' | 'manieAussi' | 'defaultAmmo' | (typeof CHAMPS_IMPRIMES)[number]>;
 
+/** Le second maniement d'un objet (`manieAussi`) : celui de sa fiche en vigueur quand une variante le change, sinon le sien. */
 export function maniementDuProfil(
   it: Pick<ChampsDuProfilDObjet, 'manieAussi'>,
   duCoeur: TrappingData | undefined,
@@ -34,7 +35,7 @@ function qualitesHorsGabarit(qualites: QualityInstance[], imprimees: TrappingDat
 }
 
 /** Profil à la lecture d'une instance dont le gabarit du cœur est porté en état ; une armure porte en état celui des règles
- *  en vigueur (`armuresSousLesRegles`). AA 04 l.7, l.11 ; AA 48 l.55 */
+ *  en vigueur (`armuresSousLesRegles`). AA 04 l.7, l.11 ; AA 48 l.53 */
 export function objetAuProfilEffectif<T extends ChampsDuProfilDObjet>(it: T, cat: Catalogue = catalogueDuProcessus()): T {
   const duCoeur = entreeDuCoeurDe('trappings', it.trappingId, cat);
   if (!duCoeur?.variants?.length || duCoeur.categorie === 'armor') return it;
@@ -54,6 +55,7 @@ export function objetAuProfilEffectif<T extends ChampsDuProfilDObjet>(it: T, cat
   };
 }
 
+/** Ce que le profil d'une arme portée lit d'elle et des Traits qui l'ajustent. */
 export type ProfilDArmePorte = Pick<Weapon, 'damage' | 'range' | 'traitsConferes'> & {
   ajustements?: TraitInstance['profilDArme'];
 };
@@ -71,7 +73,7 @@ function degatsDuProfil({ damage, ajustements }: ProfilDArmePorte, arme: Weapon,
   return aPlat ? { ...damage, flat: damage.flat - aPlat } : damage;
 }
 
-/** LDB 85 l.9, l.31 ; ADE II 12 l.108 ; ZI 44 l.85, l.101, l.103 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** LDB 85 l.9, l.31 ; ADE II 12 l.108 ; ZI 44 l.83, l.99, l.101 ; Guide de Frenchy, chap. 26, ligne 882 */
 export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), objet: QualityCarrier | undefined = undefined): Weapon {
   if (!profil) return arme;
   const damage = degatsDuProfil(profil, arme, objet, cat);

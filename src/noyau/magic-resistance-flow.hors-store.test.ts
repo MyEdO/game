@@ -11,47 +11,60 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import type { BattleState } from './etatDeBataille';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyCast } from './combat/resolutionDuSort';
-import { evaluateMissile, type CastResult } from '../engine/magic';
-import { emptyScene } from './monde/scene';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
+
+const source = { book: 'livre-de-base', page: 1 };
+/** Le Trait de LDB 85 l.302 et le Talent de LDB 10 l.1022, à la forme de leur donnée. */
+const TRAIT = { id: 'resistance-de-test', type: 'traits', label: 'Résistance', source, indice: { label: 'Indice' }, passive: [{ op: 'incomingSpellDRMod', amount: -1 }] };
+const TALENT = { id: 'resistance-de-test', type: 'talents', label: 'Résistance', source, max: { bonusOf: 'endurance' }, test: null, passive: [{ op: 'incomingSpellDRMod', amount: -2 }] };
+const base = livreDe(catalogueDuBanc());
+const CAT = catalogueDeTest({
+  ...base,
+  'traits.json': [...(base['traits.json'] ?? []), TRAIT] as never,
+  'talents.json': [...(base['talents.json'] ?? []), TALENT] as never,
+});
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 /** Pions de l'État `id` portés par `c` (0 si absent) — lecture directe de l'instance. */
 const pions = (c: Combatant, id: string): number => c.conditions.find((x) => x.id === id)?.value ?? 0;
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { entreeDEtapeDuSort, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import { drFixe } from '../engine/tests.testkit';
 import { nomDe } from '../engine/nom';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 
 const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id, label: id, camp, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant);
+  }));
 
-/** Résistance à la Magie 2 (trait de créature) / N (talent) — la DONNÉE porte l'op `incomingSpellDRMod`. */
-const RM_TRAIT = [{ id: 'resistance-a-la-magie', value: 2 }] as never;
-const rmTalent = (times: number) => [{ talentId: 'resistance-a-la-magie', times }] as never;
+/** Résistance 2 du Trait, `times` prises du Talent. */
+const RM_TRAIT = [{ id: TRAIT.id, value: 2 }] as never;
+const rmTalent = (times: number) => [{ talentId: TALENT.id, times }] as never;
 
 /** Projectile arcane MINIMAL (non curé → aucun Flow) : Dégâts 8 + DR + BFM 3. */
 const missileSpell = (): never =>
-  ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
+  ({ id: 'dard-test', label: 'Dard', famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
 /** Sort de SOUTIEN : État Aveugle dont la magnitude s'échelonne sur le DR (1 pion / 2 DR). */
 const stateSpell = (): never =>
   ({
-    id: 'ombre-test', label: 'Ombre', type: 'Magie des Arcanes', subType: null, famille: 'arcane',
+    id: 'ombre-test', label: 'Ombre', type: 'Magie des Arcanes', famille: 'arcane',
     cn: 0, range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 },
     duration: { kind: 'rounds', value: 3 }, desc: '',
     effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' }, value: 1, valueParDR: { every: 2, amount: 1 } }] } }] },
@@ -84,7 +97,7 @@ const orcSousLeNi = (sort: string): EntreeDuJournal[] => {
 /** Lance le Projectile par le VRAI chemin (`applyCast`) ; `ni` = NI requis figé au jet (gate par cible). */
 function castMissile(caster: Combatant, target: Combatant, sl: number, extraTargets: Combatant[] = [], ni?: number): void {
   const spell = missileSpell();
-  const mres = evaluateMissile(caster, target, spell, cr(sl, ni));
+  const mres = evaluateMissile(caster, target, spell, cr(sl, ni), undefined, 0, CAT);
   applyCast(banc.getState, banc.setState, PASSE, caster, [target, ...extraTargets], spell, mres, true);
 }
 

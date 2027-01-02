@@ -3,19 +3,20 @@
  * LDB 85 l.362) est UNE étape `attaque` de l'attaquant, poussée derrière ce que le coup a poussé, dans la fenêtre
  * d'insertion de son hôte (`cascade.passerLEtapeCourante`) ; la frappe suivante pose son slot sur elle.
  */
-import { jouerLaFrappe } from './cascade.testkit';
+import { avanceEtapeCascade, jouerLaFrappe } from './cascade.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { t } from '../i18n';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { coupFerme, champTenu } from './targetingHolder';
 import { pushDisplay } from './rollSeam';
@@ -26,6 +27,7 @@ import { attaqueEnCours, reglerLAttaque } from './combat/attaqueEnCours';
 import { attaqueOrpheline } from './etapeDAttaque';
 import { incantationOrpheline } from './etapeDIncantation';
 import { fixtureText } from '../i18n/fixtureText';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -33,11 +35,11 @@ const g = (): JeuDuNoyau => banc.getState();
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const epee: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ep', qualities: [] } as unknown as Weapon;
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
     weapons: [epee], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200),
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
 /** Une touche d'un plus grand : elle ouvre le balayage (LDB 85 l.362). */
-const touche = (): AttackResult => ({ hit: true, cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, damage: 1, woundsLost: 1 } as unknown as AttackResult);
+const touche = (): AttackResult => (naitreLaTouche({ cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, damage: 1, woundsLost: 1 }, 'gardee'));
 
 /** Héros Énorme à Assaut féroce (LDB 10 l.72) au contact de trois ennemis ; `gmSeat` : le siège qui tient les ennemis. */
 function monte(gmSeat: number | undefined): Combatant {
@@ -67,6 +69,7 @@ function frappePrimaire(): string[] {
   openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
   reglerLAttaque(banc.getState, banc.setState, { passe: PASSE,  result: touche(), defenseEnv: { parade: [], esquive: [] } });
   g().jetValider('cascade');
+  avanceEtapeCascade(g, undefined, () => 'avantage');
   jouerLaFrappe(g, 12);
   desabonner();
   return fautes;

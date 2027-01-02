@@ -47,6 +47,7 @@ export function pursuitOutcome(distance: number, escapeAt: number = PURSUIT_ESCA
 
 /** Les Facteurs d'une poursuite, favorables au camp des personnages. CRB 032 l.89-95 */
 export const FACTEURS_DE_POURSUITE = ['oppose', 'terrain', 'allure'] as const;
+/** Un Facteur d'une poursuite, parmi `FACTEURS_DE_POURSUITE`. */
 export type FacteurDePoursuite = (typeof FACTEURS_DE_POURSUITE)[number];
 
 /** Le nombre de personnages, sur `coureurs`, qui doivent franchir leur Obstacle sous `facteurs` favorables. CRB 032 l.101-106 */

@@ -1,3 +1,4 @@
+import { volatilsDeCarac, passiveMods } from '../trauma';
 import { elanFixe } from '../elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
@@ -8,17 +9,17 @@ import {
   isTerritorial, flyMeters, runMultiplier, traitSeesInDark, mutationsAtSpawn,
 } from './dispatch';
 import { contreSurDefenseGagnee } from '../combatFeatures/dispatch';
-import { traitSpellDRMod } from '../magic';
+import { traitSpellDRMod } from '../testDeMagie';
 import { isPsychImmune } from '../psychology';
 import { inversionDOffice, reverseAvailable } from '../reverseToken';
-import { attackModifiers } from '../combat';
+import { attackModifiers } from '../modificateursDAttaque';
 import { ligneDe } from '../modLine.testkit';
-import { traumaCharPenalties } from '../trauma';
 import { effectiveChar } from '../characteristics';
 import { effectiveMovement } from '../encumbrance';
 import type { Combatant } from '../../engine/types';
 import { statblockToCombatant, creatureToCombatant } from '../../noyau/monde/spawn';
-import { findCreatureById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';
 import { cibleDuTest } from '../tests';
 import { sourceDeLaGraine } from '../../noyau/rollSeam';
@@ -43,14 +44,14 @@ describe('dispatch — parsing et prédicats (LDB 85)', () => {
     expect(traitCharMods([{ id: 'ruse' }])).toEqual({ sociabilite: 10, intelligence: 10, initiative: 10 });
   });
   it('sauvegardes : Démoniaque 8+, Protection 9', () => {
-    expect(wardSaves([{ id: 'demoniaque', value: 8 }])).toEqual([8]);
-    expect(wardSaves([{ id: 'protection', value: 9 }])).toEqual([9]);
-    expect(wardSaves([{ id: 'arme', value: 8 }])).toEqual([]);
+    expect(wardSaves({ traits: [{ id: 'demoniaque', value: 8 }] })).toEqual([8]);
+    expect(wardSaves({ traits: [{ id: 'protection', value: 9 }] })).toEqual([9]);
+    expect(wardSaves({ traits: [{ id: 'arme', value: 8 }] })).toEqual([]);
   });
   it('divers combat : Champion, Parasité, Perturbant', () => {
     expect(contreSurDefenseGagnee({ traits: [{ id: 'champion' }] } as never, undefined)).toEqual({ choisie: false }); // Champion : sans condition d'arme
     // Perturbant : l'aura (−20 à BE m) vit en DONNÉE (`TraitData.aura`), projetée par le hook générique.
-    const emitted = traitAuras([{ id: 'perturbant' }])[0];
+    const emitted = traitAuras({ traits: [{ id: 'perturbant' }] })[0];
     expect(emitted?.traitId).toBe('perturbant'); // le trait ÉMETTEUR voyage avec l'aura (il NOMME la pénalité chez la cible)
     expect(emitted?.aura.rangeChar).toBe('endurance');
     expect(emitted?.aura.passive).toEqual([{ op: 'testMod', amount: -20 }]);
@@ -59,23 +60,23 @@ describe('dispatch — parsing et prédicats (LDB 85)', () => {
     // Résistance à la Magie : op passive `incomingSpellDRMod` × Indice (le DR, plus les Blessures).
     expect(traitSpellDRMod(mk({ traits: [{ id: 'resistance-a-la-magie', value: 2 }] }))).toBe(-2);
     expect(traitSpellDRMod(mk({ traits: [{ id: 'resistance-a-la-magie' }] }))).toBe(-1); // Indice absent → 1 (donnée naine)
-    expect(immunityTypes([{ id: 'immunite', arg: 'poison' }])).toEqual(['poison']);
+    expect(immunityTypes({ traits: [{ id: 'immunite', arg: 'poison' }] })).toEqual(['poison']);
   });
   it('psy/IA : Bestial, À sang-froid, Stupide, Territorial, Fabriqué', () => {
-    expect(traitCapability([{ id: 'bestial' }], 'bestial')).toBe(true);
-    expect(isColdBlooded([{ id: 'a-sang-froid' }])).toBe(true); // casse de la donnée
-    expect(isStupid([{ id: 'stupide' }])).toBe(true);
-    expect(isTerritorial([{ id: 'territorial' }])).toBe(true);
-    expect(isMindless([{ id: 'fabrique' }])).toBe(true);
+    expect(traitCapability({ traits: [{ id: 'bestial' }] }, 'bestial')).toBe(true);
+    expect(isColdBlooded({ traits: [{ id: 'a-sang-froid' }] })).toBe(true); // casse de la donnée
+    expect(isStupid({ traits: [{ id: 'stupide' }] })).toBe(true);
+    expect(isTerritorial({ traits: [{ id: 'territorial' }] })).toBe(true);
+    expect(isMindless({ traits: [{ id: 'fabrique' }] })).toBe(true);
   });
   it('mouvement & vision : Vol, Bond/Foulée, Vision nocturne/Infravision, Furtif', () => {
-    expect(flyMeters([{ id: 'vol', value: 100 }])).toBe(100);
-    expect(flyMeters([{ id: 'foulee' }])).toBeNull();
-    expect(runMultiplier([{ id: 'bond' }])).toBe(2);
-    expect(runMultiplier([{ id: 'foulee' }])).toBe(1.5);
-    expect(runMultiplier([{ id: 'bond' }, { id: 'foulee' }])).toBe(2); // Bond prime
-    expect(runMultiplier([{ id: 'rampant' }])).toBe(0); // Rampant (MSRC) : aucune Action de Course
-    expect(traitSeesInDark([{ id: 'infravision' }])).toBe(true);
+    expect(flyMeters({ traits: [{ id: 'vol', value: 100 }] })).toBe(100);
+    expect(flyMeters({ traits: [{ id: 'foulee' }] })).toBeNull();
+    expect(runMultiplier({ traits: [{ id: 'bond' }] })).toBe(2);
+    expect(runMultiplier({ traits: [{ id: 'foulee' }] })).toBe(1.5);
+    expect(runMultiplier({ traits: [{ id: 'bond' }, { id: 'foulee' }] })).toBe(2); // Bond prime
+    expect(runMultiplier({ traits: [{ id: 'rampant' }] })).toBe(0); // Rampant (MSRC) : aucune Action de Course
+    expect(traitSeesInDark({ traits: [{ id: 'infravision' }] })).toBe(true);
     expect(mutationsAtSpawn([{ id: 'mutation' }, { id: 'corruption-mentale' }])).toEqual([{ kind: 'physique', mutationId: undefined }, { kind: 'mentale', mutationId: undefined }]);
     // Mutation EXPLICITE (tell figé en donnée) : l'arg est l'id de la mutation.
     expect(mutationsAtSpawn([{ id: 'mutation', arg: 'cornes-asymetriques' }])).toEqual([{ kind: 'physique', mutationId: 'cornes-asymetriques' }]);
@@ -104,7 +105,7 @@ describe('spawn — profil dérivé des statblocks d’éditeur (LDB 77 « ajout
   it('bestiaire : trait de profil INHÉRENT non ré-appliqué (profil imprimé FINAL → zéro double-compte)', () => {
     // Le bonus de profil d'un trait INHÉRENT (Bella la Noire : Brutal +10 F) est déjà cuit dans creatures.json ;
     // un spawn normal ne met PAS les traits inhérents dans `liveTraits` → le collecteur ne les ré-applique pas.
-    const def = findCreatureById('bella-la-noire')!;
+    const def = entreeDe('creatures', 'bella-la-noire', catalogueDuProcessus())!;
     const c = creatureToCombatant(def, 'b', sourceDeLaGraine, { x: 0, y: 0 });
     expect(c.liveTraits).toBeUndefined(); // traits inhérents PAS « en direct »
     expect(effectiveChar(c, 'force')).toBe(def.char.force as number); // 41 = imprimé ; Brutal +10 NON re-compté (sinon 51)
@@ -146,11 +147,11 @@ describe('câblages moteur', () => {
     const t = { label: 'Déchirure musculaire (Majeure)', location: 'jambeG', ops: [{ op: 'charMod', characteristic: 'agilite', mod: -10 }] } as any;
     const douillet = mk({ traumas: [t] });
     const stoique = mk({ traumas: [t], traits: [{ id: 'insensible-a-la-douleur' }] });
-    expect(traumaCharPenalties(douillet, 'agilite')).toEqual([-10]);
-    expect(traumaCharPenalties(stoique, 'agilite')).toEqual([]);
+    expect(volatilsDeCarac(passiveMods(douillet, catalogueDuProcessus()), 'agilite', catalogueDuProcessus()).map((p) => p.mod)).toEqual([-10]);
+    expect(volatilsDeCarac(passiveMods(stoique, catalogueDuProcessus()), 'agilite', catalogueDuProcessus()).map((p) => p.mod)).toEqual([]);
     // … mais une AMPUTATION reste pénalisante (LDB 85 l.195) — keyée par `traumaId` (`doigt-ampute`
     // porte `amputation: true` dans `traumas.json`), jamais par le `label`.
     const ampute = mk({ traumas: [{ label: 'Doigts amputés', traumaId: 'doigt-ampute', location: 'brasD', ops: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: -5 }] } as any], traits: [{ id: 'insensible-a-la-douleur' }] });
-    expect(traumaCharPenalties(ampute, 'capacite-de-combat')).toEqual([-5]);
+    expect(volatilsDeCarac(passiveMods(ampute, catalogueDuProcessus()), 'capacite-de-combat', catalogueDuProcessus()).map((p) => p.mod)).toEqual([-5]);
   });
 });

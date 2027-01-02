@@ -9,25 +9,27 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { ValeurDeRegle } from '../data/schemas/_ids.generated';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { composer } from '../data/schemas/catalogue/catalogue';
+import { composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { applyHealWounds } from '../engine/healing';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { checkBattleOver } from './combat/finDeCombat';
-import { evaluateMissile } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
 import { battleRng, seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { heroDuDuel, ouvrirLeDuel } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
-import { resolveMelee } from '../engine/combat';
+import { testScene } from '../scenes/scene.testkit';
+import { resolveMelee } from '../engine/toucheResolue';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { COND, hasCondition, sortirDeLaRencontre, sourceDeLEtat, poserLEtat, retirerLEtat, projeterLesEtats, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { hasCondition, sortirDeLaRencontre, projeterLesEtats } from '../engine/conditions';
+import { sourceDeLEtat, poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
 import type { RegleOptionnelleId } from '../engine/policy';
 import { resolveWeaponArea } from './combatArea';
-import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
+import { appliquerLaManoeuvreSurCible } from './effetsDeManoeuvre';
 import { runCombatHooks } from './combatHooks';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
 import { createHero } from '../engine/character';
@@ -40,12 +42,14 @@ import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { drFixe } from '../engine/tests.testkit';
 import { passerUnRoundDansLesZones, surLOccupant } from './monde/zones.testkit';
-import { findManeuverById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
 import { desDe } from '../engine/dice.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 /** Un Trait témoin : chaque déclencheur pose son État marqueur sur son porteur. */
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
@@ -103,7 +107,7 @@ function expectHorsDeCombatPar(victime: Combatant, auteur: Combatant): void {
     .toEqual({ misPar: a.id, onSlain: true, onKill: true, fait: [v.id] });
 }
 /** Projectile arcane de test (LDB 46 l.104) : Dégâts 8 + DR + BFM. */
-const PROJECTILE = ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
+const PROJECTILE = ({ id: 'dard-test', label: 'Dard', famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
 const sortDe = (lanceur: Combatant, cible: Combatant, ops: GameOp[]) =>
   applyOps(cible, ops, { idNeuf: g().forgerUnId, caster: lanceur, auteurId: lanceur.id, catalogue: cat() });
@@ -111,7 +115,7 @@ const sortDe = (lanceur: Combatant, cible: Combatant, ops: GameOp[]) =>
 describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait', () => {
   it('le coup de mêlée qui met E hors de combat', () => {
     const { H, E } = duel('ennemis');
-    E.wounds.current = 1;
+    poserLesBlessures(E, { ...E.wounds, current: 1 });
     imposerLesD100(23, 95);
     frappe(H, E);
     expectHorsDeCombatPar(E, H);
@@ -122,7 +126,7 @@ describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait',
   it('la Blessure critique qui pose l’Inconscient (Clavicule cassée) : LDB 18 l.151', () => {
     const { H, E } = duel('ennemis');
     E.important = true;
-    E.wounds = blessuresDeBase(40, 40, E);
+    poserLesBlessures(E, blessuresDeBase(40, 40, E));
     imposerLesD100(11, 99, 54, 95, 99, 99, 99);
     frappe(H, E);
     expectHorsDeCombatPar(E, H);
@@ -131,7 +135,7 @@ describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait',
   it('la Blessure critique dont le Test raté pose l’Inconscient (Entaille douloureuse) : LDB 18 l.144', () => {
     const { H, E } = duel('ennemis');
     E.important = true;
-    E.wounds = blessuresDeBase(40, 40, E);
+    poserLesBlessures(E, blessuresDeBase(40, 40, E));
     imposerLesD100(11, 99, 54, 63, 99, 99, 99);
     frappe(H, E);
     expectHorsDeCombatPar(E, H);
@@ -141,7 +145,7 @@ describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait',
   it('la Blessure critique défensive (Parade sur un double) : l’auteur est le défenseur : LDB 13 l.183', () => {
     const { H, E } = duel('ennemis');
     E.important = true;
-    E.wounds = blessuresDeBase(40, 40, E);
+    poserLesBlessures(E, blessuresDeBase(40, 40, E));
     imposerLesD100(95, 11, 54, 95, 99, 99, 99);
     const arme = E.weapons[0];
     applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, desDe(battleRng()), { defense: 'parade' }, cat()), { suite: { passe: PASSE } });
@@ -151,7 +155,7 @@ describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait',
   it('le Projectile magique (`applyCast`) qui met E hors de combat', () => {
     const { H, E } = duel('ennemis');
     E.important = true;
-    E.wounds.current = 1;
+    poserLesBlessures(E, { ...E.wounds, current: 1 });
     imposerLesD100(50, 99, 99, 99, 99);
     const mres = evaluateMissile(H, E, PROJECTILE, { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }, undefined, 0, cat());
     applyCast(g, banc.setState, PASSE, H, [E], PROJECTILE, mres, true, undefined, undefined);
@@ -163,7 +167,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   it('le Tir de zone (`resolveWeaponArea`) : l’Inconscient du saignement a pour auteur le tireur : AA 42 l.5', () => {
     const { H, E, T } = duel('ennemis');
     E.important = true;
-    E.wounds.current = 1;
+    poserLesBlessures(E, { ...E.wounds, current: 1 });
     poserLEtat(E, COND.hemorragique, 1, cat(), { auteur: null });
     const arme = { label: 'Tromblon', type: 'distance', range: 20, damage: { flat: 8, plusBF: false }, qualities: [{ id: 'tir-de-zone', value: 3 }] } as never;
     resolveWeaponArea(g, banc.setState, { passe: PASSE, attacker: H, primaryTarget: T, weapon: arme, damage: 8, jet: { roll: 31, critical: false }, issue: issueDeMarge(0), location: 'corps', distanceTiles: 5 }, () => () => [E]);
@@ -173,7 +177,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   it('la plaie critique rouverte (LDB 18 l.118) : son Hémorragique a pour source l’attaquant', () => {
     const { H, E } = duel('ennemis');
     E.important = true;
-    E.wounds = blessuresDeBase(40, 40, E);
+    poserLesBlessures(E, blessuresDeBase(40, 40, E));
     E.traumas = [{ uid: 'plaie', label: 'Blessure béante', location: 'brasD', bleedOnReinjury: 1, needsSurgery: true }] as never;
     imposerLesD100(23, 95, 99, 99, 99);
     frappe(H, E);
@@ -189,7 +193,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
 
   it('le dé de la zone d’un sort tombe à sa porte à la fin du Round, l’auteur reste son lanceur. LDB 48 l.250', () => {
     const { H, E } = duel('ennemis');
-    E.wounds = blessuresDeBase(8, 8, E);
+    poserLesBlessures(E, blessuresDeBase(8, 8, E));
     g().battle!.zones = [{ label: 'Zone', tiles: [E.pos!], duration: { scale: 'rounds', left: 3 }, casterId: H.id, perRound: surLOccupant(
       { op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: true, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } },
     ) }] as never;
@@ -203,7 +207,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   it('le Martyr : le prêtre qui encaisse le coup a pour auteur l’attaquant : LDB 43 l.107', () => {
     const { H, E, T } = duel('groupe');
     T.important = true;
-    T.wounds.current = 1;
+    poserLesBlessures(T, { ...T.wounds, current: 1 });
     poserLEtat(T, COND.hemorragique, 1, cat(), { auteur: null });
     H.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: T.id, ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
     imposerLesD100(23, 95, 99, 99, 99);
@@ -220,10 +224,10 @@ describe('#5347 — les autres chemins à auteur connu', () => {
 
   it('une manœuvre au dé de Blessures : la perte s’affiche et la chute à 0 se juge une fois le dé tombé', () => {
     const { H, E } = duel('ennemis');
-    E.wounds = blessuresDeBase(E.wounds.current, 5, E);
+    poserLesBlessures(E, blessuresDeBase(E.wounds.current, 5, E));
     const pertes: string[] = [];
     const off = bus.on(EVT.ANIM_FLOAT, (d) => { if (d.kind === 'blessures') pertes.push(d.text); });
-    const etreinte = garanti(findManeuverById('etreinte-glaciale'), 'etreinte-glaciale', 'manœuvre');
+    const etreinte = garanti(entreeDe('maneuvers', 'etreinte-glaciale', catalogueDuProcessus()), 'etreinte-glaciale', 'manœuvre');
     appliquerLaManoeuvreSurCible(g, banc.setState, { attackerId: H.id, targetId: E.id, def: etreinte, indice: 0, issues: { attaquant: issueDeMarge(2), cible: issueDeMarge(-2) } });
     expect([vivant(E).wounds.current, hasCondition(vivant(E), COND.aTerre, cat()), pertes]).toEqual([5, false, []]);
     expect(draineCascade(g, 20, () => 4)[0]).toBe('operationsDe');
@@ -260,7 +264,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   it('l’Hémorragique posé par H fait tomber E en fin de Round : l’auteur est la source de l’État : LDB 16 l.105', () => {
     const { H, E } = duel('ennemis');
     E.important = true;
-    E.wounds.current = 1;
+    poserLesBlessures(E, { ...E.wounds, current: 1 });
     sortDe(H, E, [{ op: 'condition', id: { id: 'hemorragique' } } as GameOp]);
     const battle = g().battle!;
     runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle, sink: () => {} });
@@ -271,7 +275,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   it('le premier sang (NADJ 21 l.125) : la cible touchée sort de la rencontre, l’auteur est l’attaquant', () => {
     const { H, E } = duel('ennemis');
     E.important = true;
-    E.wounds = blessuresDeBase(40, 40, E);
+    poserLesBlessures(E, blessuresDeBase(40, 40, E));
     banc.setState({ battle: { ...g().battle!, victoryCondition: { type: 'firstBlood' } } });
     imposerLesD100(23, 95, 99, 99, 99);
     frappe(H, E);
@@ -336,7 +340,7 @@ describe('#5347 — une bascule, une émission', () => {
     const { H, E } = duel('ennemis');
     H.fate = 2;
     H.important = true;
-    H.wounds.current = 1;
+    poserLesBlessures(H, { ...H.wounds, current: 1 });
     poserLEtat(H, COND.hemorragique, 1, cat(), { auteur: null });
     imposerLesD100(11, 99, 54, 100, 99, 99, 99);
     const arme = E.weapons[0];
@@ -409,7 +413,7 @@ describe.each(['4e', '5e'] as const)('#5578 — la chute à 0 Blessure du Démon
     banc.recomposer(composer({ ...BIBLIOTHEQUE, 'traits.json': [...(BIBLIOTHEQUE['traits.json'] as unknown[]), TEMOIN, ZERO] } as never, { regles: SANS_DEROUTE, coeur }));
     const { H, E } = duel('ennemis');
     E.traits = [{ id: 'demoniaque', indice: 8 }, { id: TEMOIN.id }, { id: ZERO.id }] as never;
-    E.wounds = blessuresDeBase(20, 20, E);
+    poserLesBlessures(E, blessuresDeBase(20, 20, E));
     E.important = important;
     return { H, E };
   };

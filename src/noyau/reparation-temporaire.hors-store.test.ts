@@ -10,6 +10,8 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { reparationTemporaireTient } from './voyageEnMer/reparationTemporaire';
 import { reparerAuPort } from './voyageEnMer/reparationAuPort';
@@ -20,17 +22,18 @@ import { manoeuvrerParLeBarreur } from './shipManeuver';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { buildRiverDayCascade, reparationDeCommande } from './riverVoyageFlow';
-import { applierDe, poserLeDeDEtape, startCascade } from './cascade';
+import { applierDe, startCascade } from './cascade';
+import { poserLeDeDEtape } from './jetDeLEtape';
 import { garanti } from '../lib/garanti';
 import { appliquerEnChaine, draineCascade, membresHorsDifficulte, avanceEtapeCascade } from './cascade.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
-import { creditBourse, totalDesBourses } from './bourseFlow';
+import { totalDesBourses } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { deMax, deMin } from '../engine/dice.testkit';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { testValue } from '../engine/skills';
 import { libelleDuTeste } from './rollSeam';
-import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { modificateurDeDifficulte, type Combatant, type Difficulty, type SkillInstance } from '../engine/types';
@@ -47,6 +50,7 @@ import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planEnMer, planDeDescente } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** La réparation temporaire d'un navire et son Test d'Endurance de suivi. MDG 69 l.13-15 ; MSRC 30 l.11-13 */
 let banc: Banc;
@@ -167,7 +171,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 69 l.15, 
     reparerAuSoir();
     expect(testsDeReparation(journee())).toHaveLength(1);
     set({ travelPlan: null, vessel: { ...get().vessel!, escale: lieuDeTest('A') } });
-    creditBourse(get, set, get().party[0].id, { gold: 50, silver: 0, brass: 0 });
+    verserEnBourse(get, set, get().party[0].id, { gold: 50, silver: 0, brass: 0 });
     const depuis = get().journal.length;
     reparerAuPort(get, set);
     draineCascade(get);
@@ -302,7 +306,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 30 l.11-
       vessel: null,
     } as never);
     const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), route, 'barge-fluviale')!;
-    plan.vehicle!.wounds.current = 30;
+    poserLesBlessures(plan.vehicle!, { ...plan.vehicle!.wounds, current: 30 });
     set({ travelPlan: plan });
     poserSurLaCoqueDuTrajet(banc, 'voie-d-eau');
   });
@@ -315,6 +319,19 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 30 l.11-
   it('sans réparation temporaire, ni le jour ni la Navigation ne jouent de Test d’Endurance', () => {
     expect(testsDeReparation(journee())).toEqual([]);
     expect(testsDeReparation(naviguer())).toEqual([]);
+  });
+
+  it.each([1, 98])('une Navigation que retient une garde, son Calme au dé %i, ne joue qu’un Test d’Endurance (MSRC 30 l.13 ; VDM 75 l.211)', (calme) => {
+    colmater();
+    applyOps(get().party[0], [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
+    const navigation: CascadeStep = {
+      id: 'fleuveNavigation', kind: 'fleuveNavigation', label: fixtureText('fleuveNavigation'), actorId: 'r-gunnar', teste: { skill: { id: 'voile', spec: 'chaland' } },
+      rollLabel: 'Voile', target: 40, difficulty: 'intermediaire',
+      result: { roll: 50, target: 40, sl: drFixe(1), success: verdictFixe(true) },
+    };
+    const [garde, ...autres] = appliquer(navigation, get().party[0])?.insert ?? [];
+    expect([garde.teste, autres]).toEqual([{ skill: { id: 'calme' } }, []]);
+    expect(testsDeReparation(appliquer(jouerSur(garde, calme), get().party[0])?.insert ?? [])).toHaveLength(1);
   });
 
   it('le calfatage réussi impose, chaque jour de voyage, un Test d’Endurance Accessible (+20) du bateau', () => {
@@ -383,7 +400,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 30 l.11-
 
   it('règle maison active (défaut) : une étape qui inflige des Dégâts à la coque est suivie du Test ; désactivée : non', () => {
     colmater();
-    const heurter = () => appliquer(etapeJouee('fleuveChoixDObstacle', { result: null, chosen: 'forcer', meta: { perilId: 'barrage' } }));
+    const heurter = () => appliquer(etapeJouee('fleuveChoixDObstacle', { result: null, chosen: 'forcer', meta: { perilId: 'barrage', endurance: 40, blessures: 10, idDuBarrage: 'barrage', rang: 0 } }));
     const coque = () => get().travelPlan!.vehicle!.wounds.current;
     let avant = coque();
     const issue = heurter();
@@ -465,7 +482,7 @@ it('la cale sèche applique le tarif, les Blessures et les heures du catalogue d
         vessel: { uid: 'navire-cale', escale, vehicleId: 'barge-fluviale', jauges: moralDeTest(),
           wounds: { current: 40, max: 70 }, conditions: [{ id: 'reparation-temporaire', value: 1 }] },
       });
-      creditBourse(get, set, get().party[0].id, { gold: 50, silver: 0, brass: 0 });
+      verserEnBourse(get, set, get().party[0].id, { gold: 50, silver: 0, brass: 0 });
       const or = totalDesBourses(get().party).gold;
       const variante = cat === b;
       const n = variante ? 5 : 2;
@@ -516,7 +533,7 @@ describe('fleuve — la réparation à la cale sèche se refuse par la raison du
 
   it('une réparation ouverte refuse la seconde ; le constructeur parti avant le Test, le chantier s’interrompt et rien n’est réparé ni payé', () => {
     set({ worldMap: lieuA({ amarrage: 'cale-seche', constructeurDeBateaux: 80 }) });
-    creditBourse(get, set, get().party[0].id, { gold: 500, silver: 0, brass: 0 });
+    verserEnBourse(get, set, get().party[0].id, { gold: 500, silver: 0, brass: 0 });
     get().reparerLeNavire();
     get().reparerLeNavire();
     expect(get().refus?.raison).toEqual({ motif: 'reparationEnCours' });

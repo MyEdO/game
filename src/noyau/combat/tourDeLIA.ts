@@ -2,8 +2,8 @@
 
 import { t } from '../../i18n';
 import type { Get, Set as SetFn } from '../flowTypes';
+import { type BattleState, type GesteDeSuite, type TourEnCours, cleDeTour, tourEnCoursDe } from '../etatDeBataille';
 import { voileDuLieu } from '../meteoDuLieu';
-import { type BattleState, type GesteDeSuite, type TourEnCours, cleDeTour, tourEnCoursDe } from '../etat';
 import type { Combatant } from '../../engine/types';
 import {
   GENRES_DE_GESTE,
@@ -27,7 +27,9 @@ import {
 } from './tourPilote';
 import { beatHold } from '../combatDirector';
 import { aiDriven, detientLAutoriteDuJeu } from '../netOwnership';
-import { canTakeAction, isActionLocked, isOutOfAction } from '../../engine/conditions';
+import { canTakeAction } from '../../engine/porteeDUnTest';
+import { isActionLocked } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { clearActorAoe, clearActorMove, effacerLesTelegraphes } from './tour';
 import { actorIn, choisitSaMontureHorsCombat, inBattleId, tientLeTour } from '../monde/combatants';
 import { assiege, attackWeaponOf, firedWeapon } from './arme';
@@ -36,7 +38,8 @@ import { EVT, bus } from '../bus';
 import { programmer } from '../plateforme';
 import { combatAdvanceBlocked } from '../combatGate';
 import { poursuivreLaChargeDeChoc } from './chargeDeChoc';
-import { feinteDeLIA, frappeDArmeJouable } from '../combatManeuvers';
+import { feinteDeLIA } from '../combatManeuvers';
+import { frappeDArmeJouable } from '../effetsDeManoeuvre';
 import { advanceTurn, maybeRunEnemyTurn } from './passageDuTour';
 import { distanceDeLAttaque } from './environnement';
 import { isEngaged, meleeReachTiles, reachTiles } from '../../engine/engagement';
@@ -68,23 +71,19 @@ import { estLaPersonneDuScenario } from '../objectifDeBataille';
 import { auDomaineDuLancement } from '../../engine/grimoire';
 import { critiqueDeLaFocalisation, payerLesActions, sortDeLaFocalisation } from './etapes';
 import { seaMagicContext } from '../combatOrParty';
+import { type FocusResult, drDuJetDeFocalisation, entreeDeFocalisation, tableDeMaladresseDeFocalisation } from '../../engine/testDeMagie';
 import {
-  type FocusResult,
   auVentDuLieu,
-  canauxOuverts,
   consumeMalepierre,
-  contrecoupsDuSort,
-  doublesImparfaits,
-  drDuJetDeFocalisation,
-  entreeDeFocalisation,
   focalisationCritiqueImparfaite,
   focalisationTestee,
   focusCriticalDR,
   maitriseLaMalepierre,
   malepierreItemOf,
   roundsDeReserveAboutie,
-  tableDeMaladresseDeFocalisation,
+  testAuLieu,
 } from '../../engine/magic';
+import { canauxOuverts, contrecoupsDuSort, doublesImparfaits } from '../../engine/canauxDeMagie';
 import { magieDuLieu } from '../magieDuLieu';
 import { progresDeFocalisation } from '../progresEtendu';
 import { regimeDuSort, useSpellComponent } from './gratuites';
@@ -98,7 +97,7 @@ import { perdreDeLaFocalisation } from './tirsPreventifs';
 import { jouerLesOpsDuDe, suitesDuTest, sujetsDuTirage } from './imparfaite';
 import { applyMiscast, subirLEnergieEtrangere } from './contrecoupDuSort';
 import { energiesManiees } from '../../engine/energieEtrangere';
-import { participantsDuJet } from '../rollSeam';
+import { participantsDuJet } from '../jetDeGroupe';
 import { bombesALarguer, meilleurLargage, menerLaCoque, prendreSaPosture, tenirUnePiecePrete } from './navireIA';
 import { pieceADesamorcer, posteDeLaBataille } from '../monde/shipPostes';
 import { casesDeLargage } from '../shipManeuver';
@@ -109,7 +108,7 @@ import { checkBattleOver } from './finDeCombat';
 import { promenerLaPersonne } from './deplacementImpose';
 import { arretVoulu, marcheVoulue, secoursVoulu } from './equipage';
 import { isMerScene } from '../monde/scene';
-import { appareilAuxCommandes } from '../airVoyageFlow';
+import { appareilAuxCommandes } from '../altitudeDuVol';
 import { machineSansEmploi } from '../siegePush';
 import { panoplieDeLIA } from './pieces';
 
@@ -419,7 +418,7 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
   lignes.push({ sorte: 'etendu', test: 'focalisation', porteur: nomDe(caster), objet: dataLabel(spell.label), cumul: reserve, cible: ni });
   // LDB 46 l.143 ; VDM 10 l.149 ; CRB 070 l.63
   if (perte) lignes.push(...perdreDeLaFocalisation(get, set, caster, spell, perte.de, composant));
-  const suites = suitesDuTest(get, caster, contrecoups, { propre, roll, reussi: success, composant: composant || !!perte });
+  const suites = suitesDuTest(get, caster, testAuLieu('focalisation'), contrecoups, { propre, roll, reussi: success, composant: composant || !!perte });
   jouerLesOpsDuDe(get, set, caster, suites.ops);
   const regime = { ...regimeDuSort(caster, contrecoups, spell, composant, cat), dr };
   for (const { severite, zone, sansRemede } of suites.tirages) lignes.push(...applyMiscast(get, set, caster, severite, { ...regime, ...sujetsDuTirage(get, set, caster, zone), sansRemede }));

@@ -7,17 +7,16 @@ import type { BilanDeLaSemaine, CarteDuBilan } from '../../src/hote/bilanDeLaSem
 import type { DessinsDeLHote } from './elements';
 import { esc } from './kit';
 import {
+  blessuresDeScene,
   appelDeScene,
   chiffreDeScene,
   comptesDeScene,
   ligneDeScene,
   membreDeScene,
-  mesureDeScene,
-  outilDeScene,
+    outilDeScene,
   pageDeScene,
   panneauDeScene,
   listeDeScene,
-  vieDeScene,
   type OutilDeScene,
 } from './piecesDeScene';
 import { hommesDeMain, pretsAuCombat } from './semaineDeScene';
@@ -27,7 +26,7 @@ import { hommesDeMain, pretsAuCombat } from './semaineDeScene';
 export interface VueDuBilan { bilan: BilanDeLaSemaine; route?: BilanDeLaRoute; mots?: Partial<Record<'titre' | 'lundi' | 'ailleurs' | 'quartiers', string>>; journal: OutilDeScene; suite: OutilDeScene; refus: string | null }
 
 const MOTS = {
-  titre: 'La semaine a passé', route: 'En chemin', lieutenants: 'Vos lieutenants', bande: 'Votre bande', voyageurs: 'Comment vous arrivez', hommes: 'Vos hommes de main', betes: 'Vos bêtes', calme: 'Rien à signaler.', quartiers: 'Vos quartiers', comptes: 'Vos comptes', lundi: 'En bourse lundi', reste: 'Il vous reste', ailleurs: 'Ailleurs dans la cité', auLoin: 'Pendant ce temps', blessures: 'Blessures', depenser: 'Dépenser', px: 'PX',
+  titre: 'La semaine a passé', route: 'En chemin', lieutenants: 'Vos lieutenants', bande: 'Votre bande', voyageurs: 'Comment vous arrivez', hommes: 'Vos hommes de main', betes: 'Vos bêtes', calme: 'Rien à signaler.', quartiers: 'Vos quartiers', comptes: 'Vos comptes', lundi: 'En bourse lundi', reste: 'Il vous reste', ailleurs: 'Ailleurs dans la cité', auLoin: 'Pendant ce temps', depenser: 'Dépenser', px: 'PX',
 };
 /** Au-delà, une carte compte ses hommes au lieu de les nommer. */
 const NOMMES = 3;
@@ -36,7 +35,7 @@ const NOMMES = 3;
 const quiEnEst = ({ membres, noms }: CarteDuBilan): string => (membres.length > NOMMES && new Set(membres.map((m) => m.nom)).size > 1 ? hommesDeMain(membres) : noms);
 const carte = (c: CarteDuBilan, d: DessinsDeLHote): string => membreDeScene({
   id: c.membres[0].id, rang: c.membres.length === 1 ? c.membres[0].rang : undefined, nom: quiEnEst(c), dits: c.lignes,
-  mesure: c.vie ? mesureDeScene({ nom: MOTS.blessures, valeur: c.vie.join(' / '), barre: vieDeScene(c.vie) }) : '',
+  mesure: c.vie ? blessuresDeScene(c.vie) : '',
   fin: c.px || c.aDepenser !== null ? `<div class="gs-fin">${c.px ? chiffreDeScene({ valeur: `+${c.px}`, nom: MOTS.px }) : ''}${
     c.aDepenser === null ? '' : outilDeScene({ nom: `${MOTS.depenser} ${c.aDepenser} ${MOTS.px}`, attrs: `data-a-progresser="${esc(c.membres[0].id)}"` })}</div>` : '',
 }, d);
@@ -48,8 +47,7 @@ export function bilanDeScene({ bilan, route, mots, journal, suite, refus }: VueD
   const vide = !meneurs.length && !hommes.length && !bande.length && !route?.epreuves.length;
   return pageDeScene({
     classe: 'gs-bilan', titre: route?.titre ?? dits.titre, sous: `<p>${esc([route?.sous, sous].filter(Boolean).join(' · '))}</p>`, outils: [journal], refus,
-    corps: `<div class="gs-vecu" data-cle="bilan">${cartes(route ? MOTS.voyageurs : meneurs.some((c) => c.membres.some((m) => m.rang)) ? MOTS.lieutenants : MOTS.bande, meneurs.map((c) => carte(c, d)))}${cartes(([['hommes', false], ['betes', true]] as const).flatMap(([mot, bete]) => (hommes.some((c) => c.membres.some((m) => m.bete === bete)) ? [MOTS[mot]] : [])).join(' · '), hommes.map((c) => carte(c, d)))}${route ? cartes(MOTS.route, route.epreuves.map(({ nom, dit }) => ligneDeScene({ nom, precision: dit })), 'gs-suivi') : ''}${
-      cartes('Pour toute la bande', bande.length ? [listeDeScene({ lignes: bande }, d)] : [], 'gs-suivi')}${vide ? `<p>${MOTS.calme}</p>` : ''}</div>
+    corps: `<div class="gs-vecu" data-cle="bilan">${cartes('Pour toute la bande', bande.length ? [listeDeScene({ lignes: bande }, d)] : [], 'gs-suivi')}${cartes(route ? MOTS.voyageurs : meneurs.some((c) => c.membres.some((m) => m.rang)) ? MOTS.lieutenants : MOTS.bande, meneurs.map((c) => carte(c, d)))}${cartes(([['hommes', false], ['betes', true]] as const).flatMap(([mot, bete]) => (hommes.some((c) => c.membres.some((m) => m.bete === bete)) ? [MOTS[mot]] : [])).join(' · '), hommes.map((c) => carte(c, d)))}${route ? cartes(MOTS.route, route.epreuves.map(({ nom, dit }) => ligneDeScene({ nom, precision: dit })), 'gs-suivi') : ''}${vide ? `<p>${MOTS.calme}</p>` : ''}</div>
     <div class="gs-cote">${panneauDeScene({ titre: MOTS.comptes, cle: 'comptes', corps: `${comptesDeScene([
       ...(comptes.depart ? [{ nom: route?.depart ?? dits.lundi, montant: comptes.depart }] : []),
       ...comptes.lignes.map(({ nom, montant, signe, depense }) => ({ nom, montant, signe, ton: depense ? 'depense' as const : 'recette' as const })),

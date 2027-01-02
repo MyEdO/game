@@ -4,14 +4,15 @@
  * (`src/noyau/combat/lancement.ts`, contrats `src/noyau/castCommitZone-affects.hors-store.test.ts`).
  *
  * Ce test câble la DONNÉE au moteur : chaque `affects` authoré est réellement évalué par
- * `evalCondition` (`src/engine/flowCore.ts`) sur des candidats de camps opposés, et retient
+ * `evalCondition` (`src/engine/conditionsDuFlux.ts`) sur des candidats de camps opposés, et retient
  * exactement ce que la source réserve. Une ZdE dont la source ne réserve rien (`LDB 47 l.28`) ne
  * porte AUCUN `affects` — la retenue est vérifiée aussi.
  */
 import { tableTotale } from '../lib/tableTotale';
 import { describe, it, expect } from 'vitest';
 import { spells } from './index';
-import { evalCondition, type ActorView, type Condition, type ConditionCtx } from '../engine/flowCore';
+import { evalCondition, type ActorView, type ConditionCtx } from '../engine/conditionsDuFlux';
+import { type Condition } from '../engine/flowCore';
 import { CHAR_KEYS } from '../engine/types';
 import type { Camp } from '../engine/relations';
 import type { SpellTarget } from '../engine/spellRange';

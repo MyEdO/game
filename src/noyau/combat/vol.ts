@@ -3,10 +3,9 @@
  * qu'au Vol ; qui n'en est plus capable tombe. LDB 85 l.433-439 ; CRB 115 l.108-110
  */
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { isOutOfAction } from '../../engine/conditions';
 import { METRES_PAR_PIED } from '../../engine/coque';
 import { mouvementDeVol } from '../../engine/encumbrance';
-import { entreeDeGeste, type RaisonDuRefus } from '../../engine/journal';
+import { entreeDeGeste} from '../../engine/journal';
 import { nomDe } from '../../engine/nom';
 import { campOf } from '../../engine/relations';
 import type { Combatant } from '../../engine/types';
@@ -14,7 +13,6 @@ import { echelleDe } from '../../geometry/grid';
 import { journaliser } from '../combatLog';
 import { caseLibreAutourDe } from '../combatPlacement';
 import { ouvrirChute } from '../effets/ops';
-import type { BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { corpsDuCouple } from '../monde/combatants';
 import { arriveeOccupee } from '../monde/combatGeometry';
@@ -24,6 +22,9 @@ import { placerLeCouple } from '../monde/spawn';
 import { casesParcourues, enLAir, mountOf, prendreToutLeMouvement } from '../mount';
 import { refusEngage } from '../refusDuTour';
 import { jouerSousLePiloteIA } from './tourPilote';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
+import type { BattleState } from '../etatDeBataille';
 
 /** Le corps qui porte `c` a-t-il de quoi voler ? */
 const peutVoler = (battle: BattleState, c: Combatant, cat: Catalogue): boolean => {

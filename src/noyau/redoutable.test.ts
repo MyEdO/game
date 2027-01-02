@@ -1,10 +1,11 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { fireTriggers } from './triggeredEffects';
-import { COND, poserLEtat } from '../engine/conditions';
+import { fireTriggers } from './declenchement';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { COND } from '../engine/etatsNommes';
 
 /**
  * Trait Redoutable (Zoo Impérial) — au début de son tour, la créature complète ses Avantages jusqu'à
@@ -12,14 +13,14 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
  * DONNÉE : trigger `onTurnStart` → Flow gardé (`compare` sur les États) → op `topUpAdvantage` dont
  * l'`amount: '$indice'` est baké à la valeur d'instance par `withArg`. Aucun code spécifique à Redoutable.
  */
-const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'x', name: 'X', camp: 'ennemis',
+const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id: 'x', label: 'X', camp: 'ennemis',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   skills: [], talents: [], traits: [],
-  conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: { corps: 0 },
+  conditions: [], activeEffects: [], liveTraits: [], weapons: [],
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
   ...over,
-})) as unknown as Combatant;
+});
 const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
 const fire = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onTurnStart', {});
 

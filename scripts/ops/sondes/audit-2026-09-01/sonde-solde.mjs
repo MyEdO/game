@@ -5,7 +5,7 @@
 // ÉMIS, pas sur le nombre de lignes. Seuls les deux premiers cas sont des contournements.
 // Usage : node scripts/ops/sondes/audit-2026-09-01/sonde-solde.mjs
 
-import { validateSolde } from '../../../git-hooks/porte-du-commit.mjs'
+import { validateSolde } from '../../../git-hooks/solde-du-ticket.mjs'
 
 // SONDE (lecture seule) : un plafond « ≤ 1 reste ROUTANT » (P2-c) est-il tenable, ou se contourne-t-il
 // sans mentir, avec le validateur RÉEL de la porte du commit ? (compte routant ajouté par la sonde)

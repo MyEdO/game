@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** EDOC 052 l.5-45 ; MDG 63 l.3-140 */
+/** EDOC 052 l.5-43 ; MDG 63 l.3-140 */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
@@ -16,7 +16,7 @@ import { formatDice, type DiceSpec } from '../../../../engine/dice';
 import { listeCle } from '../../grammaire/collection-cle';
 import { idPropre, ref, refs } from '../../grammaire/ref';
 import { creneauHoraireSchema } from '../../grammaire/mecanique/conditions';
-import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from '../../grammaire/mecanique/regimes';
 import { provenanceDeValeurSchema } from '../../grammaire/route';
 import { estRegleAUneRangee } from '../../../../engine/ruleRefs';
@@ -60,7 +60,7 @@ const doc = document(
           provenanceDuDebut: provenanceDeValeurSchema.optional(),
           /** Le lieu où le trajet tire sa météo à cette table (`saisonDeLaRoute`). LSS 35 l.9-13 ; MDG 63 l.5 */
           lieu: ref('milieu').optional(),
-          /** EDOC 052 l.45 */
+          /** EDOC 052 l.43 */
           froide: z.literal(true).optional(),
           /** Ce qui décale ses dés, au lieu de la latitude de la région : la saison du calendrier, puis, axe par axe, une mer
            *  plus chaude. MDG 63 l.5-7 */
@@ -82,7 +82,7 @@ const doc = document(
     'id',
     { espace: {} },
   ),
-  /** EDOC 052 l.35 */
+  /** EDOC 052 l.33 */
   physicalTestChars: z.array(charKeySchema),
   conditions: listeCle(
     nommerChamps(proseAdressable(z.strictObject({
@@ -94,7 +94,7 @@ const doc = document(
       icon: idDIconeSchema,
       /** Ce que ce temps pose devant le paysage du voyage. */
       couche: idDeCoucheSchema.optional(),
-      /** La portée (m) où ce temps borne la vue (`VoileDeVue`) ; absente, il ne la réduit pas. EDOC 052 l.31, l.35 */
+      /** La portée (m) où ce temps borne la vue (`VoileDeVue`) ; absente, il ne la réduit pas. EDOC 052 l.29, l.33 */
       visibiliteM: z.number().positive().optional(),
       /** Une tempête, que le Sort qui les révèle nomme. HEPG 46 l.111 */
       tempete: z.literal(true).optional(),
@@ -109,10 +109,10 @@ const doc = document(
       movementWalkOnly: z.boolean().optional(),
       /** Animaux au Trait Nerveux effrayables par les éclairs (pluie diluvienne). */
       lightningNervous: z.boolean().optional(),
-      /** La température du temps, dont l'Exposition se dérive (`severiteDExposition`). EDOC 052 l.43 ; LDB 18 l.326 */
+      /** La température du temps, dont l'Exposition se dérive (`severiteDExposition`). EDOC 052 l.41 ; LDB 18 l.326 */
       temperature: ref('temperature').optional(),
       /** Règle chiffrée à une rangée qui pénalise les attaques sous ce temps, sur le canal de sa rangée. LDB 14 l.76 ;
-       *  EDOC 052 l.31, l.35 */
+       *  EDOC 052 l.29, l.33 */
       attaque: ref('regle').optional(),
       /** Le créneau de la journée où tiennent ses pénalités en un lieu, une Étape les subissant à toute heure ; absent :
        *  tout le jour. Lustria 83 l.48 */
@@ -120,7 +120,7 @@ const doc = document(
       /** Ce qu'il ajoute aux Tests pour éviter une maladie : sur la cible, ou au DR. Lustria 83 l.52, l.56 */
       contraction: modDeContractionSchema.optional(),
       /** Ce que joue l'ouverture de l'Étape sous ce temps, un Flow de la famille de scène (`etapeEpreuve`,
-       *  `src/noyau/travelPostes.ts`). EDOC 052 l.39, l.80 ; LSS 35 l.65, l.75-77 */
+       *  `src/noyau/travelPostes.ts`). EDOC 052 l.37, l.78 ; LSS 35 l.65, l.75-77 */
       epreuve: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
       /** L'énoncé VERBATIM de l'enjeu de l'épreuve, que nomme la clé `meteo` d'un Test (`texteDeLEnjeu`). */
       stake: z.string().optional(),
@@ -188,7 +188,7 @@ const doc = document(
     'id',
     { espace: {} },
   ),
-  /** MDG 63 l.43-65 ; EDOC 052 l.43 ; LDB 18 l.326 */
+  /** MDG 63 l.43-65 ; EDOC 052 l.41 ; LDB 18 l.326 */
   temperatures: listeCle(
     temperatureSchema,
     'id',

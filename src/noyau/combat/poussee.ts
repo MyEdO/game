@@ -6,7 +6,7 @@ import { poserLeRecul, reveillerAuContact } from './coup';
 import { corpsQuiRecule } from '../mount';
 import { decorVise, sansLeDecor } from '../monde/decorVise';
 import { estSuspendu, inBattleId } from '../monde/combatants';
-import { COND, isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { footprintN, footprintsOverlap, porteParLaScene } from '../monde/footprint';
 import { pousserLeDecor, quiRetientLeDecor, sensDuCourant, sensDuPlusProche } from './crochets';
 import { runCombatFlow } from './triggeredTest';
@@ -24,11 +24,12 @@ import { DIR8_DELTA } from '../../geometry/dir8';
 import { jouerFlowEntier } from '../effets/marche';
 import { doAttack } from './porterLeCoup';
 import { sansChoix } from '../infraction';
-import { sizeGap } from '../../engine/size';
+import { sizeGap, tailleCourante } from '../../engine/size';
 import { journaliser } from '../combatLog';
 import { applyOps } from '../../engine/ops';
 import { echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { openWaterExposure } from '../effets/exposition';
+import { COND } from '../../engine/etatsNommes';
 
 
 /** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, est
@@ -85,7 +86,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
           && footprintsOverlap(enFace.pos, footprintN(enFace, get().catalogue), x.pos, footprintN(x, get().catalogue)));
         if (heurtee && op.impact?.attaque) jouerFlowEntier(doAttack(get, set, sansChoix('attaqueSubie'), cible, heurtee));
         // CRB 070 l.559
-        if (heurtee && op.renverse && sizeGap(heurtee.size, corps.size, get().catalogue) <= 0) {
+        if (heurtee && op.renverse && sizeGap(tailleCourante(heurtee), tailleCourante(corps), get().catalogue) <= 0) {
           journaliser(get, set, applyOps(heurtee, [{ op: 'condition', id: { id: COND.aTerre } }], ctx), 'detail', { actorId: heurtee.id });
         }
       }

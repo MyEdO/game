@@ -3,7 +3,9 @@ import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDuDeParDocument, plageSchema } from '../../grammaire/valeurs/plages';
 import type { DiceSpec } from '../../../../engine/dice';
-import { raffinementDeCatalogue, ref, refMorte } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
+import { raffinementDeCatalogue } from '../../grammaire/raffinement';
+import { refMorte } from '../../grammaire/lectures-d-ids';
 import type { DatasetDe } from '../../datasets';
 import { valeurConforme, type FormeDeControle } from '../../grammaire/formeDeControle';
 
@@ -31,8 +33,8 @@ function ouverturesDeLaRegle(regle: FormeDeControle): readonly boolean[] {
 function jeuxDeRacesAtteignables(especes: Especes, regles: Regles, ctx: z.RefinementCtx): Iterable<string> {
   const racesSansCondition = new Set<string>();
   const racesParRegle = new Map<string, Set<string>>();
-  for (const { refChar, gatedByRule, horsDeLaCreation } of especes) {
-    if (horsDeLaCreation) continue;
+  for (const { refChar, gatedByRule, horsDeLaCreation, horsDuTirage } of especes) {
+    if (horsDeLaCreation || horsDuTirage) continue;
     if (gatedByRule === undefined) {
       racesSansCondition.add(refChar.id);
     } else {

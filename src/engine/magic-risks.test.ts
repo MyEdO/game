@@ -7,11 +7,9 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, ItemInstance } from './types';
-import {
-  castingValue, armourCastDRPenalty, resolveCasting, focusSkillFor,
-  incantationArcane, incantationCritique,
-  focalisationValue, castingBaseValue, effectiveSpellRangeTiles,
-} from './magic';
+import { castingValue, armourCastDRPenalty, incantationArcane, focalisationValue, castingBaseValue } from './canauxDeMagie';
+import { resolveCasting, incantationCritique } from './testDeMagie';
+import { focusSkillFor, effectiveSpellRangeTiles } from './magic';
 import { resolveFocus } from './focalisation.testkit';
 import { makeRNG, d100 } from './dice';
 import { deSelonLaPlage } from './dice.testkit';
@@ -44,7 +42,7 @@ const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}, coeur?: Livre
     { id: SORT_DU_TEST, famille: 'arcane' as const },
     { id: PRIERE_DU_TEST, famille: 'beni' as const },
   ].map(({ id, famille: family }) => ({
-    id, type: 'spells', famille: family, label: id, ecole: family, subType: null, cn: null, range: null, target: null, duration: null,
+    id, type: 'spells', famille: family, label: id, cn: null, range: null, target: null, duration: null,
     desc: 'Sort de test.', source: SOURCE,
   })),
   'qualities.json': [{ id: 'flexible', type: 'qualities', label: 'Flexible', polarite: 'atout', subType: 'armure', source: SOURCE, capabilities: { layerable: true } }],
@@ -73,9 +71,9 @@ function wiz(p: Partial<Combatant> = {}): Combatant {
   }) as Combatant;
 }
 
-const SORT_FEU = { label: 'Boule', ecole: 'Magie des Arcanes', subType: 'Feu', domain: { id: 'feu' }, cn: 5, desc: 'x' };
-const SORT_OMBRES = { label: 'Voile', ecole: 'Magie des Arcanes', subType: 'Ombres', domain: { id: 'brume-de-test' }, cn: 4, desc: 'x' };
-const SORT_COMMUN = { label: 'Arme aethyrique', ecole: 'Magie des Arcanes', subType: null, cn: 2, desc: 'x' };
+const SORT_FEU = { label: 'Boule', domain: { id: 'feu' }, cn: 5, desc: 'x' };
+const SORT_OMBRES = { label: 'Voile', domain: { id: 'brume-de-test' }, cn: 4, desc: 'x' };
+const SORT_COMMUN = { label: 'Arme aethyrique', cn: 2, desc: 'x' };
 
 describe('Focalisation — spécialisation par Vent (LDB 46)', () => {
   it('un sort de Domaine exige la Focalisation du MÊME Vent', () => {

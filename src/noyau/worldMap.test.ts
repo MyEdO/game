@@ -5,41 +5,36 @@
  * silence ni migré (#2404).
  */
 import { describe, it, expect } from 'vitest';
+import { parseProject, parseSceneDeProjet, documentDeProjet, projetVersDepot } from './documentDeProjet';
 import { kmDeLaRoute } from './mesureDesRoutes';
 import {
-  parseProject,
-  parseSceneDeProjet,
-  documentDeProjet,
-  projetVersDepot,
   resolvePortRef,
   portVersDepot,
   placeServices,
   marcheDuLieu,
   couchagesDeLAubergeDeScene,
-  produitsDuProfil,
   quaiDuGroupe,
   carteEcrite,
   dansLaRegion,
-  arcsDesRoutes,
-  distancesDepuis,
   ouSeTient,
   regionDe,
   type MapPlace,
   type MapRoute,
 } from './worldMap';
-import { findCargoEntryById } from '../engine/cargo';
+import { arcsDesRoutes, distancesDepuis } from './routesDuPlan';
 import { conditionCtx } from '../engine/flowCore';
 import { validateScene } from './validateScene';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, NAVIGATION_DE_TEST, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE, avecLaPosition } from './compagnies';
-import { etatInitialDuJeu } from './etat';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { LIVRE_DE_SCENE, terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'carnet-de-la-cote', page: 7 };
 const VIDE = catalogueDeTest({});
@@ -410,7 +405,7 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
     const couchages = [{ id: 'repas' as const, source: { book: 'livre-de-base', page: 302 } }];
     const p = place({ port, market, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { qualiteDuRepos: 'grande', couchages } }] });
     const svc = placeServices(p, undefined, CAT);
-    expect(svc.map((s) => s.category)).toEqual(['port', 'marche', 'auberge']);
+    expect(svc.map((s) => s.kind)).toEqual(['port', 'marche', 'auberge']);
     expect(svc[0].port).toBe(p.port); // référence, pas une copie
     expect(svc[1].market).toBe(p.market);
     expect(marcheDuLieu(p, conditionCtx({ flags: {}, gameTime: 0 })), 'le profil du marché à la Taille et à la Richesse du port').toEqual({ ...market, taille: 4, richesse: 5 });
@@ -421,10 +416,10 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
     expect(svc[1].icon).toBe('marchand/pieces');
   });
 
-  it('services de catalogue (temple/forgeron) → catégorie « autre », libellé/icône du catalogue', () => {
+  it('services de catalogue (temple/forgeron) → aucun repos, libellé et icône du catalogue', () => {
     const svc = placeServices(place({ services: [{ id: etablissementDeTest('temple'), kind: { id: 'temple' } }, { id: etablissementDeTest('forgeron'), kind: { id: 'forgeron' } }] }), undefined, CAT);
     expect(svc.map((s) => s.id)).toEqual(['temple', 'forgeron']);
-    expect(svc.every((s) => s.category === 'autre')).toBe(true);
+    expect(svc.every((s) => s.rest === undefined)).toBe(true);
     expect(svc[0].label).toBe('Temple du Clocher');
     expect(svc[0].icon).toBe('foi/priere');
   });
@@ -436,21 +431,21 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
   it('auberge DÉRIVÉE de l\'offre de repos de la scène si non déclarée en service propre', () => {
     const scene = { id: 's1', rest: { auberge: true, camp: true } } as Scene;
     const svc = placeServices(place({}), scene, CAT);
-    expect(svc.map((s) => s.category)).toEqual(['auberge']);
+    expect(svc.map((s) => s.kind)).toEqual(['auberge']);
     expect(svc[0].rest).toEqual({ places: { auberge: true, maison: undefined, camp: true }, quality: 'normale', couchages: couchagesDeLAubergeDeScene(CAT) });
   });
 
   it('l\'établissement d\'hébergement l\'emporte : pas de doublon avec l\'offre de la scène, ni de ses lieux ou de sa qualité', () => {
     const scene = { id: 's1', rest: { auberge: true, maison: true, qualiteDuRepos: 'pietre' } } as Scene;
     const svc = placeServices(place({ services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }] }), scene, CAT);
-    expect(svc.filter((s) => s.category === 'auberge')).toHaveLength(1);
+    expect(svc.filter((s) => s.rest)).toHaveLength(1);
     expect(svc[0].rest).toEqual({ places: { auberge: true }, quality: 'normale', couchages: couchagesDeLAubergeDeScene(CAT) });
   });
 
   it('offre d\'auberge via une restZone de la scène (pas seulement scene.rest)', () => {
     const scene = { id: 's1', restZones: [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { auberge: true } }] } as Scene;
     const svc = placeServices(place({}), scene, CAT);
-    expect(svc.map((s) => s.category)).toEqual(['auberge']);
+    expect(svc.map((s) => s.kind)).toEqual(['auberge']);
   });
 });
 
@@ -643,10 +638,3 @@ describe('distancesDepuis — distances depuis un lieu sur un ensemble de routes
   });
 });
 
-describe('produitsDuProfil — colonne Produits d’un profil commercial (MDG 81 l.15)', () => {
-  it('le marqueur « commerce » nomme la plaque tournante ; seules les marchandises se listent', () => {
-    const { plaque, marchandises } = produitsDuProfil([PLAQUE, POISSON], CAT);
-    expect(plaque).toBeTruthy();
-    expect(marchandises).toEqual([findCargoEntryById(POISSON, CAT)!.label]);
-  });
-});

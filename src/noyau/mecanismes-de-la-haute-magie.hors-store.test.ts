@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
 import { consommerLaRelance, relanceGratuite } from '../engine/activeFlags';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { applyOps } from '../engine/ops';

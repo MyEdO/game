@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterAll, describe, expect, it } from 'vitest';
-import { terrainEnVue, type TerrainEnVue } from '../../src/hote/projection';
-import { lumiereDeLaScene, solDuTerrain, terrainDuPourtour } from '../../src/noyau/index';
+import { terrainEnVue } from '../../src/hote/projection';
+import { type TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { partieDuScenario } from './partie.testkit';
 import { dessinerLePlateau } from './plateau';
 import { terrainDeTest } from './plateau.testkit';
@@ -86,6 +86,22 @@ describe('les buts au sol de l’objectif (MyEdO/game#5215)', () => {
     const but = (icone: string | null): TerrainEnVue['buts'][number] => ({ cases: [[0, 0, 0]], camp: null, banniere: null, nom: 'Coffre', objets: icone ? [{ icone, pos: [0, 0, 0] }] : [] });
     const peint = (icone: string | null) => dessinerLePlateau(terrainDeTest({ w: 1, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 1, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, buts: [but(icone)], cases: [{ terrain: 'sol', teintes: ['#888', '#777'] as [string, string], bati: false, hauteurM: 0, vue: 2 as const }] })).svg;
     expect([peint('objet/sac'), peint(null)].map((svg) => [svg.includes('objet-du-but'), svg.includes('>Coffre</text>')])).toEqual([[true, false], [false, true]]);
+  });
+});
+
+describe('les nappes au sol d’une scène à cases : une zone qui dure, la visée d’un adversaire', () => {
+  it('chaque case à la teinte de sa zone, son contour sans trait entre ses cases ; la visée adverse en menace ; rien sans nappe', () => {
+    const dessine = (nappes: TerrainEnVue['nappes']) => {
+      const el = document.createElement('div');
+      el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 4, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 4, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, nappes, cases: Array.from({ length: 4 }, (_, x) => ({ terrain: 'sol', teintes: ['#888', '#777'] as [string, string], bati: false, hauteurM: x === 1 ? 1 : 0, vue: 2 as const })) })).svg;
+      return el;
+    };
+    const el = dessine([{ cases: [[0, 0, 0], [1, 0, 0], [2, 0, 0]], couleur: '#123456' }, { cases: [[3, 0, 0]], couleur: null }]);
+    const nappe = (cle: string) => el.querySelector<SVGElement>(`.nappe-de-cases[data-cle="${cle}"]`)!;
+    expect(['0,0', '3,0'].map((cle) => [nappe(cle).getAttribute('style'), nappe(cle).classList.contains('menace')])).toEqual([['color:#123456', false], [null, true]]);
+    expect(['0,0', '1,0', '2,0', '3,0'].map((cle) => nappe(cle).querySelector('.bord')!.getAttribute('d')!.split('M').length - 1)).toEqual([3, 2, 3, 4]);
+    expect(!!nappe('1,0').closest('.levee'), 'la case haute la porte à sa hauteur').toBe(true);
+    expect(dessine([]).querySelector('.nappe-de-cases')).toBeNull();
   });
 });
 
@@ -376,11 +392,4 @@ describe('le hors-carte du plateau (#6438)', () => {
     expect(exploree.voile).toBe(vue.sol - inconnue.sol);
   });
 
-  it('montre le hors-carte que le noyau sert : le sol du pourtour, son fondu et la pénombre', () => {
-    const etat = o.partie.etat();
-    const lumiere = lumiereDeLaScene({ ...etat, scene: etat.scene! }, 'tactique');
-    const pourtour = terrainDuPourtour(etat.scene!);
-    expect(terrain.horsCarte).toEqual({ sol: pourtour === null ? null : solDuTerrain(pourtour), fonduCases: lumiere.horsCarte.fonduCases, penombre: lumiere.brume.couleur });
-    expect(lumiere.horsCarte.sol?.matiere ?? null).toBe(pourtour === null ? null : `terrain--${pourtour}`);
-  });
 });

@@ -6,8 +6,7 @@
  * entrée. Module FEUILLE du moteur : aucun couplage UI — l'affichage résout `{category, id}` au
  * Codex.
  *
- * Stock DÉNOMBRABLE : la garde `src/engine/rule-refs.test.ts` recense les producteurs de `ModLine`
- * SANS `ref` — toute règle nouvellement liée retire une ligne du cliquet.
+ * La garde `src/engine/rule-refs.test.ts` refuse un producteur de `ModLine` SANS `ref`.
  */
 import { gelerLaConstante } from '../lib/gelerProfond';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -229,7 +228,9 @@ export const TABLE_D_ACCUEIL = 'accueil-selon-le-statut' satisfies IdsParEspace[
 /** Le Talent dont la spécialisation est l'étiquette d'un établissement (`PlaceService.savoirVivre`). GMB 33 l.23-25 */
 export const TALENT_D_ETIQUETTE = 'savoir-vivre' satisfies IdsParEspace['talents.json'];
 
+/** Le nom d'une règle dont les rangées chiffrées sont référencées. */
 export type RegleChiffree = keyof typeof RANGEES_DE_REGLE;
+/** Une rangée de la règle chiffrée `R`. */
 export type RangeeDe<R extends RegleChiffree> = (typeof RANGEES_DE_REGLE)[R][number];
 
 /** Une règle chiffrée à une seule rangée : celle qu'une donnée nomme par `ref('regle')` pour en émettre la ligne. */
@@ -266,6 +267,7 @@ export const TESTS_DE_REGLE = {
   'influences-corruptrices': ['physique', 'spirituelle'],
   corrompu: ['contenir'],
   'temps-de-voyage': ['marche-forcee'],
+  'double-journee': ['tenir'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
   'cout-de-la-guerre': ['retenir'],
   'affamer-une-place': ['retenir', 'sommer', 'tenir-bon'],
@@ -281,14 +283,23 @@ export const TESTS_DE_REGLE = {
   'suivre-une-bande': ['pister', 'se-cacher'],
   detroussement: ['menacer', 'tenir-bon'],
   poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],
-  'guerison-des-blessures': ['aide-medicale'],
+  'guerison-des-blessures': ['aide-medicale', 'recuperer', 'traiter-l-infection', 'plaie-ouverte', 'infection', 'infection-purulente'],
+  'blessures-critiques': ['chirurgie', 'reeducation', 'infection-apres-chirurgie'],
+  trauma: ['cauchemars', 'ambition-aneantie'],
+  'ignorer-la-peur': ['ignorer'],
+  'reperer-les-vents': ['reperer'],
+  'intimider-en-combat': ['un-groupe'],
+  'lieu-de-l-entretien-du-navire': ['reparer-un-critique'],
+  'prevenir-le-scorbut': ['a-la-soupe-de-chou'],
   'traitement-des-maladies': ['protection-du-soignant'],
   'creation-d-artefact': ['enchanter', 'achever-la-magie', 'achever-l-ouvrage'],
   serrures: ['loquet', 'classique', 'securisee', 'coffre', 'blindee'],
   'sort-de-contact': ['toucher'],
 } as const satisfies Partial<Record<IdsParEspace['regles.json'], readonly string[]>>;
 
+/** Le nom d'une règle dont les Tests sont référencés. */
 export type RegleATest = keyof typeof TESTS_DE_REGLE;
+/** Un Test de la règle `R`. */
 export type TestDe<R extends RegleATest> = (typeof TESTS_DE_REGLE)[R][number];
 
 /** La fiche Codex de chaque règle NON chiffrée, en ids STABLES. Les producteurs de `ModLine` la

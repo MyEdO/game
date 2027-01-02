@@ -11,9 +11,11 @@ import { spellDurationSchema } from '../data/schemas/grammaire/valeurs/plages';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { dawnMinute, fromDate, MINUTES_PER_DAY, toDate } from '../engine/clock';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { COND, combatTestPenalty, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { combatTestPenalty } from '../engine/porteeDUnTest';
 import type { Flow, TriggeredEffect } from '../engine/flowCore';
-import { durationClockMinutes, lignesDuTestDeMagie } from '../engine/magic';
+import { durationClockMinutes } from '../engine/magic';
+import { lignesDuTestDeMagie } from '../engine/testDeMagie';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
@@ -21,7 +23,7 @@ import { testValue } from '../engine/skills';
 import { formatSpellDuration } from '../engine/spellRangeFormat';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi } from './combatDeTest.testkit';
@@ -32,8 +34,10 @@ import { refusDuLancer } from './combat/incantation';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { cloturer } from './effets/suites';
 import { magieDuLieu } from './magieDuLieu';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { refusDuRituel } from './rituelFlow';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 const effet = (on: 'target' | 'caster', ...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops } }) as Flow;
 const perte = (amount: number): GameOp => ({ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }) as GameOp;
@@ -59,7 +63,7 @@ function ouvrir(catalogue = CAT): void {
   E = lu(duel.E.id);
   for (const c of [H, E]) {
     c.engagedWith = [];
-    c.wounds = blessuresDeBase(1000, 1000, c);
+    poserLesBlessures(c, blessuresDeBase(1000, 1000, c));
     c.skills = [...c.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }];
   }
 }
@@ -131,17 +135,17 @@ describe('la durée d’un Sort au calendrier (EDO 84 l.51-229)', () => {
   const mois = () => collectionDuCatalogue('calendarMonths', CAT);
 
   it('« 1 mois » et « 1 an » finissent au même jour, à la même heure ; une semaine a les jours du calendrier', () => {
-    const now = fromDate({ annee: 2512, mois: 3, jour: 12, heure: 9, minute: 30 }, CAT);
-    expect(toDate(now + minutes({ kind: 'clock', unite: 'months', value: 1 }, now), CAT)).toMatchObject({ annee: 2512, mois: { index: 4 }, jour: 12, heure: 9, minute: 30 });
-    expect(toDate(now + minutes({ kind: 'clock', unite: 'years', value: 1 }, now), CAT)).toMatchObject({ annee: 2513, mois: { index: 3 }, jour: 12, heure: 9, minute: 30 });
+    const now = fromDate({ annee: 2512, mois: 'sigmarzeit', jour: 12, heure: 9, minute: 30 }, CAT);
+    expect(toDate(now + minutes({ kind: 'clock', unite: 'months', value: 1 }, now), CAT)).toMatchObject({ annee: 2512, mois: { id: 'sommerzeit' }, jour: 12, heure: 9, minute: 30 });
+    expect(toDate(now + minutes({ kind: 'clock', unite: 'years', value: 1 }, now), CAT)).toMatchObject({ annee: 2513, mois: { id: 'sigmarzeit' }, jour: 12, heure: 9, minute: 30 });
     expect(minutes({ kind: 'clock', unite: 'weeks', value: 2 }, now)).toBe(2 * collectionDuCatalogue('calendarWeekdays', CAT).length * MINUTES_PER_DAY);
   });
 
   it('un mois plus court finit à son dernier jour, et l’année tourne', () => {
     const dernier = mois().length - 1;
-    const now = fromDate({ annee: 2512, mois: dernier, jour: mois()[dernier].jours, heure: 0, minute: 0 }, CAT);
+    const now = fromDate({ annee: 2512, mois: mois()[dernier].id, jour: mois()[dernier].jours, heure: 0, minute: 0 }, CAT);
     const fin = toDate(now + minutes({ kind: 'clock', unite: 'months', value: 1 }, now), CAT);
-    expect(fin).toMatchObject({ annee: 2513, mois: { index: 0 }, jour: Math.min(mois()[dernier].jours, mois()[0].jours) });
+    expect(fin).toMatchObject({ annee: 2513, mois: { id: mois()[0].id }, jour: Math.min(mois()[dernier].jours, mois()[0].jours) });
   });
 
   it('« jusqu’au prochain équinoxe » finit au début du premier des jours nommés ; le jour même, au suivant', () => {

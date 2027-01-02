@@ -151,7 +151,7 @@ it('lit le prix, l’Encombrement et la Disponibilité sous le catalogue reçu',
   expect(lire(catA)).toEqual({ prix: 2, encombrement: -1, disponibilite: 'rare' });
 });
 
-describe('Pièces elfiques ouvragées au prix imprimé (HEPG 09 l.50-66, l.173 ; TOS 19 l.13-16, l.44-45)', () => {
+describe('Pièces elfiques ouvragées au prix imprimé (HEPG 09 l.48-64, l.171 ; TOS 19 l.13-16, l.44-45)', () => {
   it.each([
     ['plastron-en-ithilmar', 1280, 1], ['heaume-ouvert-en-ithilmar', 256, 0], ['brassards-en-ithilmar', 1024, 1], ['jambieres-en-ithilmar', 1280, 1],
     ['heaume-en-ithilmar', 384, 0], ['heaume-ithiltaen', 1536, 0],

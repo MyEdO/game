@@ -4,12 +4,12 @@ import { catalogueSousLesTempsDeTest, voyageSous } from './meteoDuLieu.testkit';
 import { weatherVisibiliteM, type Weather } from '../engine/travelStages';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cielPose } from '../engine/ciel';
-import type { StageOutcome } from '../engine/activities';
 import type { Scene } from './monde/scene';
+import { type StageOutcome } from '../engine/resolutionDActivite';
 
-/** Le temps `w` et la portée où il borne la vue. EDOC 052 l.31, l.35, l.39, l.80 */
+/** Le temps `w` et la portée où il borne la vue. EDOC 052 l.29, l.33, l.37, l.78 */
 const temps = (w: Weather) => { const m = weatherVisibiliteM(w, catalogueDuProcessus()); return { temps: w, ...(m !== undefined && { visibiliteM: m }) }; };
-/** La météo du lieu, repliée axe par axe (#2533 c.6071899887 ; EDOC 052 l.35). */
+/** La météo du lieu, repliée axe par axe (#2533 c.6071899887 ; EDOC 052 l.33). */
 const lieu = (scene: Partial<Scene> | null, travelPlan: unknown = null, reste: Partial<EtatDeLaMeteo> = {}) =>
   meteoDuLieu({ scene: scene && ({ ambiance: 'exterieur', ...scene } as Scene), travelPlan, gameTime: 0, ...reste } as EtatDeLaMeteo);
 
@@ -33,7 +33,7 @@ describe('meteoDuLieu — la mer, d’une scène ou d’un jour de traversée (M
   const TEMPETE = { precipitations: { id: 'tres-abondantes' }, temperature: { id: 'froide' }, visibilite: { id: 'brume' }, vent: { id: 'vent-violent' } } as const;
   const JOUR = { precipitations: 'aucune', temperature: 'mediane', visibilite: 'degage', vent: 'legere-brise' } as const;
   const AU_JOUR = { ...JOUR, subi: { precipitations: 'aucune', vent: 'legere-brise' } };
-  it('hors d’un voyage, une scène navale pose ses quatre axes, et ses précipitations pèsent sur le pont (l.185)', () => {
+  it('hors d’un voyage, une scène navale pose ses quatre axes, et ses précipitations pèsent sur le pont (MDG 63 l.26)', () => {
     expect(lieu({ meteo: TEMPETE })).toEqual({ ...cielPose(TEMPETE), subi: { precipitations: 'tres-abondantes', vent: 'vent-violent' } });
   });
   it('un temps dit déjà ce qui en tombe : les précipitations écrites avec lui ne s’y ajoutent pas', () => {

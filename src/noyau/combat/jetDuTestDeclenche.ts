@@ -1,3 +1,5 @@
+/** Le jet d’un Test déclenché : lignes, opposition figée et bande. */
+import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
 import {
@@ -6,56 +8,151 @@ import {
   cibleDe,
   contexteDuJet,
   type CeQueTeste,
-  type OpposedResult,
   type TestResult,
+  estJete,
+  hydrateTR,
+  drAuDe,
+  avecLesDesTombes,
+  bumpSL,
 } from '../../engine/tests';
+import { type OpposedResult, opposedBranchSuccess } from '../../engine/testOppose';
+import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
 import { hullNavalTraits } from '../../engine/navalTraits';
-import { COND } from '../../engine/conditions';
 import { contexteDuSujet, cleDuTeste, type TestDesigne, type SujetContextualise } from '../../engine/skills';
+import { estOpDuMonde } from '../../engine/famillesDOps';
 import type { EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
 import { type ContexteDOps, type OpsCtx, sourceDuCtx } from '../../engine/ops/contexte';
 import { incomingTestLines } from '../../engine/ops/passifs';
 import { nomDeSource } from '../../engine/faits';
 import { drDExposition, exposureCoatMods, voletDuContexte } from '../../engine/exposure';
-import {
-  effectRef,
-  sommeDesModificateursDR,
-  type Combatant,
-  type Difficulty,
-  type EffectSource,
-  type LigneDeDR,
-  estLigneDeDR,
-} from '../../engine/types';
+import { effectRef, sommeDesModificateursDR, type Combatant, type Difficulty, type EffectSource, type LigneDeDR, estLigneDeDR } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { StakeRef } from '../../data';
 import { derivedStake, porteurDEnjeu, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { regleDeLEnjeu } from '../../data';
+import { regleDeLEnjeu } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { cibleEnVue, libelleDeLaCible, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import { evalCondition, type FlowTest, type ConditionCtx, spellOps } from '../../engine/flowCore';
-import { elanDuTestDeCombat, type ModLine } from '../../engine/combat';
+import { evalCondition, type ConditionCtx } from '../../engine/conditionsDuFlux';
+import { type FlowTest, flowPorteUneOp, flowHasOpADe, flowOffreUnChoixDOp, flowHasTest, walkFlow, type ActeReconnu, spellOps } from '../../engine/flowCore';
+import { flowHasImpureOp } from '../../engine/marcheDuFlux';
+import { elanDuTestDeCombat } from '../../engine/modificateursDAttaque';
+import { type ModLine } from '../../engine/combat';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { drDuCritiqueDeNavire } from '../../engine/shipCritical';
 import { combatConditionCtx } from './flowEval';
-import type { OpposedFreeze } from '../pendings/gels';
-import type { BatchParticipant } from '../pendings/cascade';
+import type { Get, Set as SetFn } from '../flowTypes';
+import type { FreeAttackFreeze, FrappesDeManoeuvre, BladeTrapFreeze, OpposedFreeze, OpposedRowFreeze } from '../pendings/gels';
+import type { BatchParticipant, CascadeStep, CascadeSecondRead, CascadeRoll } from '../pendings/cascade';
 import { battleRng } from '../battleRng';
-import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
-import { candidatsDuTest, rollStep, bandStep, monoStep, groupeDUnSeul, type BandLigne } from '../rollSeam';
+import { ancreDeLaCascade } from '../sequenceOuverte';
+import { resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, issueEntiere } from '../jetDeLEtape';
+import type { Jeu } from '../etat';
+import { candidatsDuTest, groupeDUnSeul } from '../jetDeGroupe';
+import { rollStep, type BandLigne } from '../jetMonte';
+import { bandStep } from '../bandes';
+import { monoStep, type MonoSpec } from '../rollSeam';
 import { designeGaranti, malusDeLaLigne, rollLine, type RollLineParts, type RollLineSpec } from '../ligneDeJet';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { type BuiltCascadeStep } from '../stepBrand';
+import { rencontreEngagee } from '../monde/combatants';
 import { vehiculeDeBord } from '../monde/shipPostes';
 import { ligneParSeuil } from '../../engine/reglesChiffrees';
 import { valeurAuDR } from '../../engine/formule';
 import { t } from '../../i18n';
 import { campDuJet, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
+import { COND } from '../../engine/etatsNommes';
+import { lignesDuLieuAuRecit } from '../../engine/recitAuLieu';
+import { rollDice } from '../../engine/dice';
+
+/** La séquence qu'une étape déclenchée rejoint : celle en cours, sinon celle de la rencontre engagée, sinon une séquence. */
+export const ancreDuDeclencheur = (s: Jeu) => ancreDeLaCascade(s) ?? (rencontreEngagee(s) ? 'combat' : 'sequence');
+
+/**
+ * Environnement d'exécution d'un Flow d'ACTEUR — état (get/set), les combattants en jeu (`target`/`caster`,
+ * en combat comme hors combat) + le contexte d'incantation (`opsCtx` : sl/durée/location…). Reconstruit à
+ * chaque besoin (jamais sérialisé) : porte uniquement des références vivantes. Le Flow de SCÈNE a son
+ * propre walker (`effets/effets.runFlow`).
+ */
+export interface ExecCtx {
+  get: Get;
+  set: SetFn;
+  /** Cible du sous-Flow (combat) — porteur par défaut des feuilles `on:'target'` et référent du Test. */
+  target?: Combatant;
+  /** Lanceur/porteur (combat) — référent des feuilles `on:'caster'` et des formules « (X) ». */
+  caster?: Combatant;
+  /** Libellé de source (journal / ActiveEffect). */
+  label: string;
+  /** Contexte d'incantation des ops (combat) : sl/durée/location/woundsDealt… (cf. `OpsCtx`). */
+  opsCtx?: ContexteDOps;
+  /** Jet d'ATTAQUANT DÉJÀ FIGÉ pour les nœuds `test` OPPOSÉS de ce Flow : le producteur l'a jeté
+   *  lui-même (`rollFrozenOpposedAttacker`) parce qu'UNE opposition vaut pour N défenseurs — l'embuscade
+   *  oppose le MÊME Test de Discrétion à tous les guetteurs (LDB 13 l.67). Absent ⇒ `resolveFlowTest`
+   *  jette l'attaquant pour ce défenseur-là (comportement des oppositions à un seul défenseur). */
+  opposedFreeze?: TestResult;
+  /** Contexte d'une ATTAQUE GRATUITE de talent (op `grantFreeAttack`) : la CIBLE de la frappe (un TIERS —
+   *  le chargeur pour Frappe réactive `onCharged`, la victime touchée pour Assaut féroce `onHit` — distinct
+   *  de `target`/`caster` qui sont le porteur), + le plafond /Round (`cap` = niveau du talent) et la `key`
+   *  d'imputation (`freeAttacksThisRound`). Threadé par `resolveFreeAttacks` ; `accorderLAttaqueGratuite`
+   *  (couche combat/suiteDuCoup) l'emploie quand `runCombatFlow` rencontre un `effet` portant `grantFreeAttack`. Tout
+   *  est sérialisable (ids/nombres) → mirroir dans `meta.freeAttack` pour la voie cascade (héros manuel).
+   *  Sans `targetId`, celle d'une manœuvre : ses frappes entrent en file à sa `key` (`mettreLesFrappesEnFile`). #7491 */
+  freeAttack?: FreeAttackFreeze | FrappesDeManoeuvre;
+  /** L'acte reconnu qu'offre ce Flow, que son premier `choix` paie s'il est accepté (`prendreLActe`). LDB 40 l.95 */
+  acte?: ActeReconnu;
+  /** Contexte de la CONSÉQUENCE d'un Test opposé de Piège-lame GAGNÉ (op `breakBlade`) : l'attaquant désarmé,
+   *  la lame visée et le régime de la Qualité — le hook `piegeALame` (couche
+   *  combat/) l'emploie quand `runCombatFlow` rencontre un `effet` portant `breakBlade`. Tout est sérialisable
+   *  (ids/nombres) → mirroir dans `meta.piegeALame` pour la voie cascade (héros manuel). */
+  piegeALame?: BladeTrapFreeze;
+  /** Le groupe que lisent les Conditions de groupe de ce Flow (`ConditionCtx.party`), à défaut son seul porteur : un
+   *  consommable se juge sur le groupe qui l'a préparé. MSRC 09 l.11, l.15, l.19 */
+  groupe?: ConditionCtx['party'];
+}
+
+/** Le `ConditionCtx` d'un Flow d'acteur (`ExecCtx`) : le porteur de l'`ExecCtx` prime sur celui de son `OpsCtx`. */
+export const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionCtx => {
+  const cc = combatConditionCtx(ctx.target, { ...ctx.opsCtx, caster: ctx.caster, catalogue }, faitsDuLieu(ctx.get));
+  if (ctx.groupe) cc.party = ctx.groupe;
+  return cc;
+};
+
+/** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet ou du monde, la levée d'un
+ *  effet durable ou le geste à cumul dont la fin se joue, un Critique de coque, un Test
+ *  imbriqué, une op qui demande un dé à la porte (#1508) ou un choix à sa cible, ou une feuille au héros qu'elle désigne (`heroId`), que le
+ *  chemin pur ne joue pas. */
+export const brancheDuWalkerDeCombat = (branch: Flow): boolean =>
+  flowHasImpureOp(branch) || flowPorteUneOp(branch, (o) => o.op === 'shipCritical' || o.op === 'leverLEffetDurable' || o.op === 'fermerLeGesteOffert' || estOpDuMonde(o)) || flowHasTest(branch) || flowHasOpADe(branch) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
+
+/** La seconde lecture du `jet` d'un Test combiné opposé, contre le jet adverse `fige` de la première. LDB 09 l.190 ; LDB 12 l.160 */
+export function secondeOpposee({ base }: CascadeSecondRead, jet: CascadeRoll, fige: OpposedRowFreeze, cat: Catalogue) {
+  const o = resoudreOppositionDeCascade(hydrateTR({ ...garanti(jet.secondeLecture, 'second', 'seconde lecture du jet'), base }, cat), fige, base);
+  return { gagne: opposedBranchSuccess(o, fige.defenderMustWin), defender: o.defender, net: o.defender.sl - o.attacker.sl };
+}
+
+/** L'issue du `jet` de l'étape `step`, ou de sa `rangee` quand chaque rangée joue sa branche : au DR net de l'opposition
+ *  figée de l'étape ; sinon au DR exigé (`requireSL`), la Maladresse d'une étape à rangées se lisant sur elles sous l'agrégat
+ *  `tous`, jamais sur un total, et celle d'un Test combiné sur ses deux lectures. LDB 12 l.92-94, l.127, l.164, l.206 */
+export function issueDeLEtape(step: CascadeStep, jet: NonNullable<CascadeStep['result']>, cat: Catalogue, rangee?: BatchParticipant): IssueDeTest {
+  const fige = stepOpposedFreeze(step);
+  if (fige && estJete(jet)) {
+    const { base, second } = rangee ?? step;
+    const o = resoudreOppositionDeCascade(hydrateTR({ ...jet, base }), fige, base);
+    const net = o.defender.sl - o.attacker.sl;
+    const autre = second && secondeOpposee(second, jet, fige, cat);
+    return autre ? issueDeTest(jet.secondeLecture?.success ? autre.defender : o.defender, { gagne: jet.success && autre.gagne, net: Math.min(net, autre.net) }, cat) : issueDeTest(o.defender, { gagne: jet.success, net }, cat);
+  }
+  const rangees = !rangee && step.participants ? { rangees: step.aggregate === 'tous' ? step.participants.map((p) => p.result) : [] } : {};
+  const { second } = rangee ?? step;
+  const seconde = estJete(jet) ? secondReadOf(second, jet) : undefined;
+  const lectures = seconde && estJete(jet) ? { lectures: [jet, seconde] } : {};
+  return issueDeTest(issueEntiere({ second, result: jet }), { requis: step.requireSL ?? 0, ...rangees, ...lectures }, cat);
+}
 
 /** IDENTITÉ d'une étape `testDeclenche` — SOURCE UNIQUE des deux fabriques. La SITUATION entre dans
  *  l'id quand elle diffère de la Compétence lancée : une branche peut APPENDRE à la même cascade un
@@ -97,8 +194,12 @@ const drAccordes = (ft: FlowTest, cc: ConditionCtx, cat: Catalogue): NonNullable
  *  son enjeu (`regleDeLEnjeu`) ; sous opposition, elles entrent à sa résolution (`drAccordesALOpposition`). CRB 086 l.272 ; LDB 62 l.278 */
 export function surLeDRDuJeteur(ft: FlowTest, cc: ConditionCtx, cat: Catalogue): { surLeDR?: LigneDeDR[] } {
   const bonus = ft.opposed ? [] : drAccordes(ft, cc, cat);
-  return bonus.length ? { surLeDR: bonus.map(({ label = t('roll.bonusDeDR'), dr }) => ({ label, famille: 'jet', dr, ref: ft.stake && regleDeLEnjeu(ft.stake) })) } : {};
+  return bonus.length ? { surLeDR: bonus.map(({ label = t('roll.bonusDeDR'), dr }) => ({ label, famille: 'jet', dr, ref: ft.stake && regleDeLEnjeu(ft.stake, cat) })) } : {};
 }
+
+/** Ce que le lieu où se tient `c` ajoute à son Test `ft` (`lignesDuLieuAuRecit`). EDO 21 l.25 */
+export const lieuDuJeteur = (ft: FlowTest, c: Combatant, cc: ConditionCtx, cat: Catalogue): LigneDeDR[] =>
+  (cc.monde && (ft.skill || ft.characteristic) ? lignesDuLieuAuRecit(c, designeGaranti(ft, c.id), cc.monde.magieDuLieu(c), cat) : []);
 
 /** L'allure et la Manœuvrabilité du véhicule où `c` tient une station, à son Test de `conduite` ; celles de ses avaries
  *  (`drDuCritiqueDeNavire`), à tout Test non opposé de `c` quand il se conduit. SWC 05 l.33-45, l.63 */
@@ -116,14 +217,14 @@ function drDeLaConduite(ft: FlowTest, c: Combatant, battle: Pick<BattleState, 'c
   ];
 }
 
-/** Ce que le jeteur `c` d'un Test déclenché `ft` apporte à son jet, hors Avantage : le bonus de DR du Test (`surLeDRDuJeteur`) ;
+/** Ce que le jeteur `c` d'un Test déclenché `ft` apporte à son jet, hors Avantage : le bonus de DR du Test (`surLeDRDuJeteur`) et celui du lieu (`lieuDuJeteur`) ;
  *  au Test d'Exposition, son équipement (`exposureCoatMods`, `drDExposition`) ; à celui de conduite, son véhicule (`drDeLaConduite`).
  *  LDB 18 l.332 ; LDB 65 l.44 ; MDG 76 l.45 ; SWC 06 l.79 */
 export function lignesDuJeteur(ft: FlowTest, c: Combatant, cc: ConditionCtx, cat: Catalogue, battle: Pick<BattleState, 'combatants'> | null = null): { surLaCible: ModLine[]; surLeDR: LigneDeDR[] } {
   const volet = voletDuContexte(ft.contexte);
   return {
     surLaCible: volet ? exposureCoatMods(c, volet, cat) : [],
-    surLeDR: [...(surLeDRDuJeteur(ft, cc, cat).surLeDR ?? []), ...(volet ? drDExposition(c, volet, cat) : []), ...drDeLaConduite(ft, c, battle, cat)],
+    surLeDR: [...(surLeDRDuJeteur(ft, cc, cat).surLeDR ?? []), ...lieuDuJeteur(ft, c, cc, cat), ...(volet ? drDExposition(c, volet, cat) : []), ...drDeLaConduite(ft, c, battle, cat)],
   };
 }
 
@@ -147,10 +248,16 @@ export const dansSonContexte = <T extends FlowTest>(ft: T, echec: Flow): T => {
 /** Les lignes de jeteur de `c` (`lignesDuJeteur`) et son Avantage à un Test de combat non opposé (`elanDuTestDeCombat`), à son
  *  Test `ft` jeté sans ligne, hors de ce que tout Test lit de lui (`lignesDuTesteur`) : leur part à la cible et au DR.
  *  CRB 024 l.58-63 ; LDB 14 l.213 */
-export function apportsAuJetBrut(c: Combatant, ft: FlowTest, cc: ConditionCtx, cat: Catalogue, battle: Pick<BattleState, 'combatants'> | null = null): { value: number; dr: number } {
+export function apportsAuJetBrut(c: Combatant, ft: FlowTest, cc: ConditionCtx, cat: Catalogue, battle: Pick<BattleState, 'combatants'> | null = null): { value: number; dr: number; surLeDR: LigneDeDR[] } {
   const { surLaCible, surLeDR } = lignesDuJeteur(ft, c, cc, cat, battle);
   const lignes = [...(ft.opposed ? [] : elanDuTestDeCombat(c, ft, cat)), ...surLaCible];
-  return { value: lignes.reduce((s, l) => s + l.value, 0), dr: sommeDesModificateursDR(surLeDR) };
+  return { value: lignes.reduce((s, l) => s + l.value, 0), dr: sommeDesModificateursDR(surLeDR), surLeDR };
+}
+
+/** Le jet `t` sans fenêtre, aux dés que son d100 fait lancer à ses lignes `surLeDR` (`LigneDeDR.auDe`). EDO 21 l.25 */
+export function jetAuxDesDeSesLignes(t: TestResult, surLeDR: readonly LigneDeDR[]): TestResult {
+  const dr = drAuDe(t, avecLesDesTombes(surLeDR, t.roll, (de) => rollDice(de, battleRng())));
+  return dr ? bumpSL(t, dr) : t;
 }
 /** Les Conditions des lignes « Tests » de Talent (`conditionsTenues`), exigées de qui monte une ligne déclenchée. CRB 021 l.340 */
 export type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;
@@ -206,7 +313,7 @@ export function surLaVoieRetenue(c: Combatant, ft: TestAEnjeu, cc: ConditionCtx,
 }
 
 /** SOURCE UNIQUE du squelette d'étape `testDeclenche` d'un Test SIMPLE (non opposé) : ligne montée par
- *  le MONTEUR CANONIQUE (`rollSeam.rollStep`, canal `combat`/`test`) — `base` = Niveau de Compétence NU
+ *  le MONTEUR CANONIQUE (`jetMonte.rollStep`, canal `combat`/`test`) — `base` = Niveau de Compétence NU
  *  (`LDB 09 l.17`), États et autres composantes en lignes NOMMÉES (`mods`), Difficulté en donnée de ligne.
  *  Partagée par la voie « push » (`resolveFlowTest`, porteur surfacé mid-cascade) ET le collecteur de fin de
  *  Round (`collectHeroRoundEndUpkeep` : récupération d'États) → héros et ennemi récupèrent à l'identique.
@@ -258,6 +365,20 @@ export function rollFrozenOpposedAttacker(
 ): TestResult {
   const oppose: SujetContextualise = { ...sujet, contexte: sujet.contexte ?? 'oppose' };
   return figerLeJet(attacker, oppose, rollLine({ ...ligne, actor: attacker, test: oppose, difficulty, whenHolds }, cat), cat);
+}
+
+/** L'étape où `adversaire`, qu'un siège humain tient, jette son Test `jet` avant l'étape `etape` qui s'y oppose : elle la porte, et
+ *  l'`opposition` à laquelle ce jet manque (`meta.opposeEnAttente`), sous l'enjeu `stake`. LDB 12 l.160 */
+export function etapeDeLAdversaire(
+  etape: BuiltCascadeStep, adversaire: Combatant, { sujet, difficulty, ligne, whenHolds }: { sujet: SujetContextualise; difficulty: Difficulty; ligne: BandLigne; whenHolds: WhenHolds },
+  opposition: Omit<OpposedFreeze, 'aT'>, stake: MonoSpec['stake'], cat: Catalogue,
+): BuiltCascadeStep | undefined {
+  const { source, differeLaSuite } = etape.meta ?? {};
+  return monoStep({
+    id: `${etape.id}-adverse`, kind: 'adverseDuTestOppose', label: garanti(etape.label, etape.id, 'intitulé du Test opposé'), icon: etape.icon, actor: adversaire, difficulty,
+    ligne: { ...ligne, test: { ...sujet, contexte: sujet.contexte ?? 'oppose' }, whenHolds }, stake,
+    meta: { ...(source ? { source } : {}), ...(differeLaSuite ? { differeLaSuite } : {}), opposeEnAttente: { etape, opposition: { ...opposition, issueDuFige: true } } },
+  }, cat);
 }
 
 /** Les DR que la donnée accorde à l'attaquant d'un Test opposé (`FlowTest.opposed.drDeLAttaquant`), en ligne nommée par l'entité
@@ -313,7 +434,7 @@ export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pi
  * chacune porte SA conséquence
  * (l'applier `testDeclencheEnBande` rejoue la branche `onSuccess`/`onFail` par rangée, la branche
  * pouvant appendre à la cascade le second Test du SEUL défenseur concerné). Ligne montée par le MONTEUR
- * CANONIQUE (`rollSeam.rollStep`) HORS canal combat, comme la voie MONO opposée : la valeur testée est
+ * CANONIQUE (`jetMonte.rollStep`) HORS canal combat, comme la voie MONO opposée : la valeur testée est
  * `testValue`, modifiée par ce qu'impose l'attaquant sous l'environnement `milieu` (`incomingTestLines`). GÉNÉRIQUE : aucune entité nommée ; défenseurs, `FlowTest` et branches viennent du
  * producteur. Les défenseurs dont la gate du Test est fermée sont écartés (même décision que
  * `resolveFlowTest`) ; `undefined` s'il ne reste personne.
@@ -364,7 +485,7 @@ export function frozenOpposedBatchStep(
  * Étape BATCH d'un Test SIMPLE (non opposé) — N testeurs appelés par la MÊME entrée de règle, une
  * RANGÉE par testeur dans la MÊME fenêtre (#1117 : une situation = une fenêtre). Jumelle de
  * `frozenOpposedBatchStep` sans opposition, et calque de la voie MONO simple pour sa ligne : montée par
- * le MONTEUR CANONIQUE (`rollSeam.rollStep`, canal `combat`/`test`), exactement comme
+ * le MONTEUR CANONIQUE (`jetMonte.rollStep`, canal `combat`/`test`), exactement comme
  * `simpleTriggeredTestStep`. `aggregate:'none'` (le défaut de `bandStep`) — les rangées sont
  * INDÉPENDANTES, l'applier `testDeclencheEnBande` rejoue la branche `onSuccess`/`onFail` par rangée.
  * GÉNÉRIQUE : aucune entité nommée ; testeurs, `FlowTest`, branches et `id` viennent du producteur

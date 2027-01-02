@@ -8,10 +8,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { emptyScene, type Scene, type SceneEntity } from '../../../src/noyau/monde/scene';
+import { type Scene, type SceneEntity } from '../../../src/noyau/monde/scene';
 import { seatSlotsOf } from '../../../src/noyau/monde/seating';
 import { estUtilisable } from '../../../src/noyau/monde/usable';
 import { cheminsDesProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
+import { emptyScene } from '../../../src/noyau/monde/sceneNeuve';
 
 function scene(entities: SceneEntity[]): Scene {
   const s = emptyScene('scene-test', 12, 12);

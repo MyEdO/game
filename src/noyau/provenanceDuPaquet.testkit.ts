@@ -4,7 +4,7 @@
  * (`provenance-du-paquet.test.ts`) et par chaque projet sur ses paquets.
  */
 import type { ZodType } from 'zod';
-import type { ProjectDoc } from './worldMap';
+import type { ProjectDoc } from './documentDeProjet';
 import { books } from '../data';
 import { coDescendre, type PointDeDonnee } from '../data/schemas/grammaire/descente';
 import { declarationProseNommee, sourceHeritee } from '../data/schemas/grammaire/prose';

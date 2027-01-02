@@ -8,7 +8,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { fenetreDIncantation } from './fenetreDIncantation';
-import { applyFullPower, type CastResult, type CritChoice } from '../engine/magic';
+import { applyFullPower } from '../engine/testDeMagie';
+import { type CastResult, type CritChoice } from '../engine/magic';
 import type { EntreeDuJournal } from '../engine/journal';
 import { spells, findSpellById } from '../data/index';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -26,7 +27,7 @@ import { incantationEnCours } from './etapeDIncantation';
 type SpellData = EntreeDuDataset<'spells'>;
 
 const SORT: EntreeVivante<SpellData> = {
-  id: 'epreuve-ni-6', label: 'Épreuve', type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 6,
+  id: 'epreuve-ni-6', label: 'Épreuve', type: 'spells', famille: 'arcane', cn: 6,
   range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'rounds', value: { charOf: 'force-mentale' } }, desc: '',
   source: { book: 'livre-de-base', page: 238 },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'ap', amount: 1 }] } },

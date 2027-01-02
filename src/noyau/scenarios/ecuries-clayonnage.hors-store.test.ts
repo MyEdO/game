@@ -2,7 +2,8 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { couvertDuTir, lineOfSightCover, makeLosMemo, type LosMemo } from '../../noyau/monde/lineOfSight';
-import { wallBetween, areteOcculteEntre, structureAt, emptyScene, type Scene } from '../../noyau/monde/scene';
+import { wallBetween, structureAt, type Scene } from '../../noyau/monde/scene';
+import { areteOcculteEntre } from '../monde/vueDesAretes';
 import { parseWalledAscii, scanMarkers } from '../../noyau/monde/asciiMap';
 import { avecRencontres } from '../../noyau/monde/encounterAuthoring';
 import type { Pt } from '../../noyau/monde/path';
@@ -12,8 +13,10 @@ import { chooseEnemyAction } from '../../noyau/monde/ai';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { isStructure } from '../../engine/structures';
 import { couvertDepuisDifficulte } from '../../engine/cover';
-import { findStructureById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
+import { emptyScene } from '../monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -132,7 +135,7 @@ describe('carte-fixture — deux stalles, une arête qui laisse voir, une qui fe
   });
 
   it('le couvert rendu est CELUI que la structure déclare — jamais une valeur écrite ici', () => {
-    const attendu = couvertDepuisDifficulte(findStructureById(CLAYONNAGE)!.couvertPenalty!);
+    const attendu = couvertDepuisDifficulte(entreeDe('structures', CLAYONNAGE, catalogueDuProcessus())!.couvertPenalty!);
     const abrites = HEROS.map((h) => couvertDuTir(sc, lineOfSightCover(sc, h, GOBELIN_VOISIN, []).cover, { pos: h }, { pos: GOBELIN_VOISIN }));
     expect(new Set(abrites).size, 'les deux héros voient la même cible à travers la même arête').toBe(1);
     expect(abrites[0]).toBe(attendu);

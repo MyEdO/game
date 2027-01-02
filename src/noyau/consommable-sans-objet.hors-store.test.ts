@@ -1,15 +1,16 @@
 /** Boire un produit sans effet possible est refusé et dit avant toute consommation (`refusDeConsommer`, `opSansObjet`). #3059
  *  LDB 16 ; LDB 72 l.20, l.24 ; MSRC 10 l.89-91 */
+import { poserLEtat } from '../engine/poseDesEtats';
+import { COND } from '../engine/etatsNommes';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { aideOperante } from '../engine/healing';
-import { COND, poserLEtat } from '../engine/conditions';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { bonusDe } from '../engine/characteristics';
+import { bonusDe, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TAILLES_DOSEES } from '../engine/tailles.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -97,14 +98,14 @@ describe('Consommable — refusé sans objet, avant de le boire', () => {
   });
 
   it('le produit qui guérit, à 0 Blessure : sa condition ne pose rien, refusé sans effet', () => {
-    const { banc } = avecLeProduit(GUERIT, (h) => { h.wounds = { ...h.wounds, current: 0 }; });
+    const { banc } = avecLeProduit(GUERIT, (h) => { poserLesBlessures(h, { ...h.wounds, current: 0 }); });
     expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit')))
       .toEqual({ journal: [], refus: { motif: 'consommableSansEffet', qui: 'Buveur', objet: `Produit de test ${GUERIT}` } });
     expect(produit(banc), 'l’objet est gardé').toBeTruthy();
   });
 
   it('le produit qui guérit, blessé : bu, le Bonus d’Endurance revient', () => {
-    const { banc } = avecLeProduit(GUERIT, (h) => { h.wounds = { ...h.wounds, current: h.wounds.max - bonusDe(h, 'endurance') - 1 }; });
+    const { banc } = avecLeProduit(GUERIT, (h) => { poserLesBlessures(h, { ...h.wounds, current: h.wounds.max - bonusDe(h, 'endurance') - 1 }); });
     banc.actions.utiliserLObjet('produit');
     expect(produit(banc), 'consommé').toBeUndefined();
     expect(buveur(banc).wounds.current).toBe(buveur(banc).wounds.max - 1);

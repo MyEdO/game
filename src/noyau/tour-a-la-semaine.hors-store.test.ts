@@ -13,7 +13,6 @@ import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { poserLaCarriereDeTest } from '../data/carriereDeTest.testkit';
 import { avecLaPosition, compagnieParId, placeDuHeros } from './compagnies';
-import { etatInitialDuJeu } from './etat';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { ecrireActeur } from './monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -41,8 +40,9 @@ import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.test
 import { applyEffects } from './effets/effets';
 import { registerScene } from './monde/registreDesScenes';
 import { startOf } from './monde/scene';
-import { testScene } from '../scenes/test-fixture';
 import { tomberLesRuines } from './ruines';
+import { testScene } from '../scenes/scene.testkit';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** Les semaines de travail d'affilée du premier test : plus que le plafond d'Activités d'un interlude (CRB 048 l.5). */
 const SEMAINES = 5;
@@ -51,7 +51,7 @@ const CARRIERE = poserLaCarriereDeTest('poste', [1, 2, 3, 4].map((standing) => (
 /** Les cœurs, chacun au Niveau de la carrière qui oblige aux devoirs du rang à l'interlude : 4e, les deux meilleurs
  *  Niveaux (LDB 23 l.33) ; 5e, le dernier (CRB 048 l.19). */
 const COEURS = [
-  { coeur: '4e', niveau: 3, progression: undefined },
+  { coeur: '4e', niveau: 4, progression: undefined },
   { coeur: '5e', niveau: 4, progression: '5e' },
 ] as const;
 type Coeur = (typeof COEURS)[number];

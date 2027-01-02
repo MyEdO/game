@@ -6,13 +6,13 @@
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { fichePossedee } from '../engine/navalTraits';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { retirerLEtat } from '../engine/conditions';
+import { retirerLEtat } from '../engine/poseDesEtats';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { equipeDeLaMachine, machineDeRoute, propulsionDeRoute, rythmesDeRoute, vehiculeDuGroupeEnRoute, type VehiculePossede } from './attelage';
 import { pushStep } from './cascade';
-import { stationDeConduite } from './combatManeuvers';
+import { stationDeConduite } from './effetsDeManoeuvre';
 import { revealPurpose } from './effets/journal';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import type { Jeu } from './etat';
@@ -22,11 +22,13 @@ import { cielSubiPar } from './meteoDuLieu';
 import type { CascadeStep } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
 import { vehiculeHorsDUsage } from './problemeDeVehicule';
-import { monoStep, testeurPrevu } from './rollSeam';
+import { monoStep } from './rollSeam';
+import { testeurPrevu } from './jetDeGroupe';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { hoursTravelledToday, travelDayBudget } from './routeDuJour';
-import { finirLaChaine, vitesseDuTrajet } from './travelFlow';
+import { finirLaChaine } from './avanceeDuTrajet';
+import { vitesseDuTrajet } from './meteoDuTrajet';
 import { entrepris } from './gardesDuTest';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
@@ -83,7 +85,7 @@ export function marcherALaMachine(get: Get, set: Set, marche: MarcheALaMachine):
 
 /** La marche que porte l'étape `step`. */
 const marcheDeLEtape = ({ id, meta }: CascadeStep): MarcheALaMachine => ({
-  kmLeft: Number(garanti(meta?.kmLeft, id, 'km à faire')), km: Number(garanti(meta?.km, id, 'km du jour')), hours: Number(garanti(meta?.hours, id, 'heures du jour')),
+  kmLeft: garanti(meta?.kmLeft, id, 'km à faire'), km: garanti(meta?.km, id, 'km du jour'), hours: garanti(meta?.hours, id, 'heures du jour'),
 });
 
 /** Le jour continue depuis `marche` : l'épreuve suivante, sinon sa fin (`finirLaChaine`). */

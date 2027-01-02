@@ -2,19 +2,20 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyIncomingAdvantage } from './combat/arme';
 import { doAttack } from './combat/porterLeCoup';
 import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { MAIN_RENDUE } from './effets/marche';
 import { inBattleId } from './monde/combatants';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -24,9 +25,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 // simple (false). Arc portée 60 m → Bout Portant si dist×2 ≤ 6, soit ≤ 3 tuiles.
 const chars = { 'capacite-de-combat': 35, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, weapons: Weapon[]): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp, characteristics: chars, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: chars, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
 const bow: Weapon = { name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, qualities: [] } as unknown as Weapon;
 const sword: Weapon = { name: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
 const shield: Weapon = { name: 'Bouclier', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sh', qualities: [{ id: 'protectrice', value: 2 }] } as unknown as Weapon;
@@ -82,9 +83,9 @@ describe('le coup de l’IA résout son arme une fois : tireur à profil [mêlé
     const { enemy, hero } = setup([sword], { x: 1, y: 0 }, [sword, arc]);
     poserLEtat(hero, COND.sonne, 1, catalogueDuProcessus());
     const tireur = () => inBattleId(banc.getState().battle!, enemy.id)!;
-    applyIncomingAdvantage(banc.getState, tireur(), hero, arc);
+    applyIncomingAdvantage(banc.getState, banc.setState, tireur(), hero, arc);
     expect(tireur().advantage, 'tir : aucun Avantage de mêlée').toBe(0);
-    applyIncomingAdvantage(banc.getState, tireur(), hero, sword);
+    applyIncomingAdvantage(banc.getState, banc.setState, tireur(), hero, sword);
     expect(tireur().advantage, 'mêlée : +1 Avantage').toBe(1);
   });
 });

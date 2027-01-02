@@ -8,29 +8,33 @@
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { environmentNIMods, environmentWidensCrit, lieuChange, lignesDuLieu, modDR, palierDuLieu, phenomeneEnCours } from './magicEnvironment';
+import {
+  chiffresDuLieu as chiffresAuTest,
+  environmentNIMods,
+  environmentWidensCrit,
+  lieuChange,
+  lignesDuLieu as lignesAuTest,
+  modDR,
+  palierDuLieu,
+  phenomeneEnCours,
+} from './magicEnvironment';
 import {
   findArcanePhenomenonById, type ArcaneData, type ArcanePhenomenon,
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
-import {
-  castTestDRModsInconditionnels,
-  resolveCasting,
-  castLandProbability,
-  castTestDRModsSurReussite,
-  castingNumberOf,
-  focalisationAboutie,
-  niSansFocalisation,
-  reserveDeFocalisation,
-  rederiveCastSL,
-} from './magic';
+import { castTestDRModsInconditionnels, resolveCasting, castLandProbability, castTestDRModsSurReussite, rederiveCastSL } from './testDeMagie';
+import { castingNumberOf, focalisationAboutie, niSansFocalisation, reserveDeFocalisation } from './magic';
 import { resolveFocus } from './focalisation.testkit';
 import { sommeDesModificateursDR, type Combatant } from './types';
 import { makeRNG, type RNG, d100 } from './dice';
+import { lignesAuDe, ligneQuiDoitSesDes } from './tests';
+import { testAuLieu } from './magic';
+import type { MagicEnvironment } from './magicEnvironment';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { politiqueDIncantation } from './politiqueDIncantation';
 import { effectiveCastingNumber } from './castingNumber';
 import { CAT_DE_SORTS, sortDeTest } from './grimoireCatalogue.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { campaignStart, daysPerYear, MINUTES_PER_DAY } from './clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -133,7 +137,11 @@ const AN = daysPerYear(REGION) * MINUTES_PER_DAY, DEBUT = campaignStart(REGION);
 
 const spell = (domainId: string | null) => (domainId === null ? {} : { domain: { id: domainId } });
 const sorcier = (talents: { talentId: string; spec?: string }[] = []): Combatant =>
-  ({ id: 'c1', label: 'Sorcier', talents } as unknown as Combatant);
+  (combattantDeTest({ id: 'c1', label: 'Sorcier', talents: talents.map((x) => ({ times: 1, ...x })) }));
+
+type Joue = Parameters<typeof testAuLieu>[0];
+const lignesDuLieu = (sort: Parameters<typeof lignesAuTest>[0], joue: Joue, part: 'toujours' | 'reussite', env: MagicEnvironment, qui?: Combatant, cat?: Catalogue) =>
+  lignesAuTest(sort, testAuLieu(joue), part, env, qui, cat);
 
 /** Le DR du lieu à un Test : la somme de ses lignes. */
 const environmentTestDR = (...lu: Parameters<typeof lignesDuLieu>): number => sommeDesModificateursDR(lignesDuLieu(...lu));
@@ -152,6 +160,41 @@ describe('option du catalogue', () => {
     expect(lit('site-sans-regle', OFF)).toEqual([-3, [1], true]);
     expect(lit('site-gate', OFF)).toEqual([0, [], false]);
     expect(lit('site-gate', ON)).toEqual([5, [2], true]);
+  });
+});
+
+describe('Altdorf : le 9 du dé (EDO 21 l.25)', () => {
+  const site = { phenomena: [{ id: 'influence-d-altdorf' }] };
+  const PAR_RESISTANCE = testAuLieu('dissipation', { skill: undefined });
+  const EN_KHAZALID = testAuLieu('incantation', { skill: { id: 'langue', spec: 'khazalid' } });
+  const lignes = (test = testAuLieu('incantation'), desDuTest?: { roll: number; dr: number }) => lignesAuTest(spell('feu'), test, 'toujours', { ...site, ...(desDuTest ? { desDuTest } : {}) });
+  const dr = (de?: number, ...lu: Parameters<typeof lignes>) => sommeDesModificateursDR(lignesAuDe(lignes(...lu), de));
+
+  it('avant le dé et sans 9, un DR ; à 9 aux dizaines ou aux unités, la ligne doit 1d10, qui le remplace une fois tombé, pour ce dé seul', () => {
+    expect([dr(), dr(18), dr(100)]).toEqual([1, 1, 1]);
+    expect([18, 19, 92, 100].map((de) => ligneQuiDoitSesDes(lignes(), de))).toEqual([-1, 0, 0, -1]);
+    const tombe = lignes(undefined, { roll: 19, dr: 7 });
+    expect([ligneQuiDoitSesDes(tombe, 19), ligneQuiDoitSesDes(tombe, 92)]).toEqual([-1, 0]);
+    expect([19, 18].map((de) => sommeDesModificateursDR(lignesAuDe(tombe, de)))).toEqual([7, 1]);
+    expect(lignes()[0].auDe?.dr).toEqual({ n: 1, sides: 10 });
+  });
+
+  it('une estimation prend la moyenne du 1d10', () => {
+    expect(sommeDesModificateursDR(lignesAuDe(lignes(testAuLieu('focalisation')), 9, true))).toBe(5);
+  });
+
+  it('tout Test de Langue (Magick) le reçoit, la Dissipation comprise ; ni celle par Résistance à la Magie, ni la lecture d’un parchemin d’une autre langue', () => {
+    expect([testAuLieu('dissipation'), PAR_RESISTANCE, EN_KHAZALID].map((t) => dr(18, t))).toEqual([1, 0, 0]);
+    const imparfaites = (test: Parameters<typeof chiffresAuTest>[1]) => chiffresAuTest(site, test).flatMap((p) => p.chiffres.map((c) => [c.resultat, c.imparfaite]));
+    expect(imparfaites(testAuLieu('dissipation'))).toEqual([[{ contient: 9 }, 'majeure']]);
+    expect([imparfaites(PAR_RESISTANCE), imparfaites(EN_KHAZALID)]).toEqual([[], []]);
+  });
+
+  it('le château Reiksguard pèse sur les mêmes Tests (EER 040 l.15), Tzeentch sur ceux qui lancent et focalisent (EDOC 101 l.13)', () => {
+    const TESTS = [testAuLieu('incantation'), testAuLieu('focalisation'), testAuLieu('dissipation'), PAR_RESISTANCE, EN_KHAZALID];
+    const reiksguard = { phenomena: [{ id: 'chateau-reiksguard' }] };
+    expect(TESTS.map((t) => sommeDesModificateursDR(lignesAuTest(spell('feu'), t, 'toujours', reiksguard)))).toEqual([-3, -3, -3, 0, 0]);
+    expect(TESTS.map((t) => chiffresAuTest({ phenomena: [{ id: 'influence-de-tzeentch' }] }, t).length)).toEqual([1, 1, 0, 0, 1]);
   });
 });
 
@@ -390,17 +433,17 @@ describe('sites arcaniques nommés (folios 200-204)', () => {
 describe('câblage — l’Incantation, son estimation et la Focalisation lisent le lieu', () => {
 
   const mk = (p: Partial<Combatant> = {}): Combatant =>
-    (blessuresSurLeProfil({
+    (combattantDeTest({
       id: 'c', label: 'Sujet', camp: 'groupe',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 90, sociabilite: 30 },
       wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [], movement: 4,
       weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-      skills: [{ id: 'langue', spec: 'magick', advances: 5 }, { id: 'focalisation', advances: 5 }],
+      skills: [{ id: 'langue', characteristic: 'intelligence', spec: 'magick', advances: 5 }, { id: 'focalisation', characteristic: 'force-mentale', advances: 5 }],
       talents: [], spells: [], xp: 0,
       ...p,
-    }) as unknown as Combatant);
+    }));
 
-  const feu = { id: 's', label: 'Flamme d’essai', ecole: 'Magie des Arcanes', domain: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, damage: 0, desc: '' };
+  const feu = { id: 's', label: 'Flamme d’essai', domain: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, damage: 0, desc: '' };
   const lieu = { saturationLevelId: 'elevee', dominantWinds: ['feu'] };
 
   it('resolveCasting : +1 DR sur le MÊME jet dans une zone Élevée dominée par Aqshy', () => {

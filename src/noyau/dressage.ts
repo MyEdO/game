@@ -1,14 +1,14 @@
 import { dataLabel, derivedStake } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { casterTalents } from '../engine/grimoire';
 import { dureeEnJours } from '../engine/clock';
 import { groupMatch } from '../engine/groups';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
-import { hasTalent } from '../engine/magic';
+import { hasTalent } from '../engine/canauxDeMagie';
 import { estNeeEnPersonnage, possessionLabel, profilDeLaBete, type Possession } from '../engine/possession';
 import { peutTenter } from '../engine/skills';
 import type { Combatant } from '../engine/types';
@@ -18,7 +18,8 @@ import type { Get, Set } from './flowTypes';
 import { laBeteHorsRencontre } from './monde/spawn';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagnieDeLaPlace, hoteDe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
-import { pushDie, stepDetail } from './rollSeam';
+import { pushDie } from './etapesSansTest';
+import { stepDetail } from './libellesDeJet';
 import type { CibleDeDressage } from './verdictsDInterlude/confirmation';
 import { effetDeLActivite } from '../engine/effetsDActivite';
 
@@ -85,7 +86,7 @@ function accorderLaDiscipline(get: Get, bete: BetePossedee, disciplineId: string
 }
 
 /** L'harmonie de la bête `uid` avec `avec` recommence après la semaine d'Activité de `jours` jours, encore due (jours
- *  négatifs, `harmoniserLesBetes`). ADE3 70 l.7, l.19 */
+ *  négatifs, `harmoniserLesBetes`). ADE3 70 l.7, l.17 */
 export function devoirLaSemaine(set: Set, uid: string, avec: string, jours: number): void {
   set((s) => ({ possessions: s.possessions.map((p) => (p.uid === uid && p.nature === 'bete' ? { ...p, harmonie: { avec, jours: -jours } } : p)) }));
 }
@@ -133,7 +134,7 @@ function remisee(s: Parameters<typeof hoteDe>[1], p: Possession): boolean {
  *  apprend (`harmonie` du Trait) : au dernier jour elle l'apprend, et son harmonie reste acquise à ce propriétaire ;
  *  avant, une séparation l'efface, et un autre propriétaire la recommence. La semaine de l'Activité (jours négatifs,
  *  `devoirLaSemaine`) passe d'abord, bête séparée ou non. Une bête née en Personnage n'en compte plus. Rend ce qui
- *  s'écrit au journal, par propriétaire. ADE3 70 l.7, l.19, l.23 */
+ *  s'écrit au journal, par propriétaire. ADE3 70 l.7, l.17, l.21 */
 export function harmoniserLesBetes(get: Get, set: Set): { entree: EntreeDuJournal; actorId: string }[] {
   const s = get();
   const cat = s.catalogue;

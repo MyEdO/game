@@ -92,13 +92,13 @@ Vous subissez une pénalité de -10 à tous vos Tests.
 Pour retirer un État *Exténué*, il faut normalement du repos, un Sort ou un effet divin, mais, dans certaines conditions, par exemple lorsque l'État *Exténué* est dû à une charge portée trop importante (voir Encombrement à la page 293), le fait de faire des modifications (comme porter moins de pièges, par exemple), peut permettre de retirer l'État.
 
 
-# OPTION : SE FATIGUER…
+# <span id="page-170-0" data-folio="169"></span>OPTION : SE FATIGUER…
 
 Pour les MJ qui estiment que les Personnages subissent de la fatigue lorsqu'ils effectuent des actions exténuantes, appliquez la règle suivante : gagnez 1 État *Exténué* si vous échouez à un Test de Résistance après un nombre de Rounds passés à cette tâche ardue équivalent à votre Bonus d'Endurance. Les DR obtenus permettent de rallonger ce temps d'autant de Rounds avant le prochain Test.
 
 # SE REPOSER COMBIEN DE TEMPS ?
 
-<span id="page-170-0" data-folio="169"></span>C'est le MJ qui va décider du temps nécessaire pour retirer un État *Exténué*, et ce, bien souvent en fonction du type de partie que vous jouez. Certains groupes préfèrent une approche plutôt réaliste et ne retirer un tel État qu'après une période de repos prolongée. D'autre partiront du principe qu'il ne faut qu'une heure ou deux pour retirer un État *Exténué*, préférant se concentrer sur l'aventure plutôt que de perdre du temps avec des Personnages fatigués. Et d'autres retireront un État par Round de repos, ce qui est une solution simple et rapide. C'est donc à votre groupe et vous de décider de cette vitesse de récupération.
+C'est le MJ qui va décider du temps nécessaire pour retirer un État *Exténué*, et ce, bien souvent en fonction du type de partie que vous jouez. Certains groupes préfèrent une approche plutôt réaliste et ne retirer un tel État qu'après une période de repos prolongée. D'autre partiront du principe qu'il ne faut qu'une heure ou deux pour retirer un État *Exténué*, préférant se concentrer sur l'aventure plutôt que de perdre du temps avec des Personnages fatigués. Et d'autres retireront un État par Round de repos, ce qui est une solution simple et rapide. C'est donc à votre groupe et vous de décider de cette vitesse de récupération.
 
 # **Hémorragique**
 

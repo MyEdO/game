@@ -16,7 +16,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison: 'emploi du temps des habitants d’une ville à la promenade : il se voit dans les rues, aucune règle ne le lit.',
       },
     },

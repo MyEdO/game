@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { AttackResult } from '../../engine/combat';
 import { hasCondition } from '../../engine/conditions';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { issueDuCoupDeTest } from '../../engine/journal.testkit';
@@ -11,8 +10,9 @@ import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
 import { applyAttackResult } from './toucheDuCoup';
-import { emptyScene } from '../monde/scene';
 import { PASSE } from '../laissezPasser.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
+import { naitreLaTouche } from '../../engine/modeDeCombat';
 
 const ASSOMMANTE = 'assommante-de-fixture';
 const FIXTURES: Omit<LivreDeTest, 'regles'> = {
@@ -50,10 +50,10 @@ describe('Assommante sous 5e : Tête et Blessures ≥ Bonus d’Endurance → So
       battle: { combatants: [a, v], order: ['a', 'v'], turn: 0, round: 1, log: [], acted: false, movementUsed: 0, movedPreAction: false, reachable: new Map() } as never,
     });
     const b = banc.getState().battle!;
-    const touche = {
-      hit: true, attackerRoll: 30, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, woundsLost: blessures, location,
-      attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, issue: issueDuCoupDeTest(true),
-    } as unknown as AttackResult;
+    const touche = naitreLaTouche({
+      attackerRoll: 30, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, woundsLost: blessures, location,
+      attackerDetail: { roll: 30, target: 50, success: true, sl: 2 } as never, issue: issueDuCoupDeTest(true),
+    }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, b.combatants[0], b.combatants[1], MARTEAU, touche, { suite: { passe: PASSE } });
     return hasCondition(banc.getState().battle!.combatants.find((c) => c.id === 'v')!, 'sonne', CAT['5e']);
   };

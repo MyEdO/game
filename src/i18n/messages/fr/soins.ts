@@ -3,7 +3,7 @@ import type { TextesDe } from './domaines';
 export const soins = {
   // ── #1318 V8c₂ — MALADIES (`engine/disease.ts`, `dz.*`). Le moteur PUR résout par `t()` : même
   // voie que `engine/ops.ts` (`op.*`) et `engine/conditions.ts` (`cond.*`), aucun canal nouveau. ──
-  'dz.persists': '{name} : {disease} persiste (+{days} jours).',
+  'dz.persists': '{name} : {disease} persiste (+{days} {days:jour|jours}).',
   'dz.endStep': 'Fin de « {disease} »',
   'dz.deDIncubation': 'Incubation de « {disease} »',
   'dz.deDeDuree': 'Durée de « {disease} »',
@@ -13,18 +13,13 @@ export const soins = {
   // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 55 l.72) — chip NOMMÉE
   // de la ligne de jet, qui porte la pénalité en clair (#1685).
   'dz.residualMod': 'Séquelle d’infection',
-  // Unités d'incubation/durée (`formatDiseaseTime`) et échelle du restant (`formatRemaining`).
   'dz.unitWeeks': 'sem.',
-  'dz.unitDays': 'jours',
-  'dz.unitHours': 'heures',
-  'dz.unitMinutes': 'minutes',
   'dz.jusquAuTraitement': 'jusqu’au traitement',
   'dz.jusquALaMort': 'jusqu’à la mort',
   'dz.incubationInstantanee': 'incubation instantanée',
   'dz.incubationDe': 'incubation {n}',
   'dz.dureeDe': 'durée {n}',
   'dz.deTemps': ' de {n}',
-  'dz.remainDays': '{n} j',
   // ── #1318 V8c₃ — GUÉRISON (`engine/healing.ts`, `heal.*`, LDB 09/16/18/62). Le moteur PUR résout par
   // `t()` : même voie que `engine/ops.ts` (`op.*`) et `engine/disease.ts` (`dz.*`). ──
   'heal.infectionPersiste': 'L’infection de la plaie persiste.',
@@ -39,7 +34,7 @@ export const soins = {
   'rest.noDiseaseToBless': '{name} : aucune maladie active à soulager{ciblee}{benie}.',
   'rest.fragTargeted': ' (ciblée)',
   'rest.fragAlreadyBlessed': ' (ou déjà bénie)',
-  'rest.diseaseShortened': '{name} : la durée de « {disease} » est réduite de {days} jour{s}.',
+  'rest.diseaseShortened': '{name} : la durée de « {disease} » est réduite de {days} {days:jour|jours}.',
   'rest.refus.guerisonReservee': 'ne guérit pas au repos (sa nature le lui interdit)',
   'rest.refus.instable': 'à stabiliser (pas de repos réparateur)',
   'rest.refus.prive': 'privé de vivres ou d’eau (pas de récupération)',
@@ -63,8 +58,8 @@ export const soins = {
   'tra.healingScar': '{label} (en cours de guérison)',
   'tra.treatFailed': '{name} : le traitement de {label} ({loc}) échoue, le mal suivra son cours.',
   'tra.fractureSet': '{name} : {label} ({loc}) est réduite et bandée, elle se ressoudera proprement.',
-  'tra.tornDiagnosed': '{name} : {label} ({loc}) demande encore {reste} jour{s} avant de pouvoir réutiliser ce membre.',
-  'tra.recoveryShortened': '{name} : la Guérison raccourcit de {jours} jour{s} la convalescence de {label} ({loc}), reste {reste}.',
+  'tra.tornDiagnosed': '{name} : {label} ({loc}) demande encore {reste} {reste:jour|jours} avant de pouvoir réutiliser ce membre.',
+  'tra.recoveryShortened': '{name} : la Guérison raccourcit de {jours} {jours:jour|jours} la convalescence de {label} ({loc}), reste {reste}.',
   // Pénalité d'Ivresse dans le détail de jet (`engine/trauma.ts`, `passiveMods`).
   'tra.kindIvresse': 'Ivresse',
   // ── #1318 V8c₃ — NUIT DE REPOS (`noyau/restFlow.ts`, `rf.*`, LDB 16/18/20/21/66). Les titres d'ÉTAPE
@@ -83,20 +78,20 @@ export const soins = {
   'rf.mauvaisTemps': 'Mauvais temps',
   'rf.tenteAbrite': 'la tente abritera le camp',
   'rf.lieuRoute': '{from} → {to}',
-  'rf.chambre': 'Chambre {n} ({lits} lits)',
-  'rf.grandeChambre': 'Grande chambre {n} ({lits} lits)',
-  'rf.chambreNeuve': 'Nouvelle chambre ({lits} lits)',
-  'rf.grandeChambreNeuve': 'Nouvelle grande chambre ({lits} lits)',
-  'rf.belleChambre': 'Belle chambre {n} ({lits} lits)',
-  'rf.belleChambreNeuve': 'Nouvelle belle chambre ({lits} lits)',
+  'rf.chambre': 'Chambre {n} ({lits} {lits:lit|lits})',
+  'rf.grandeChambre': 'Grande chambre {n} ({lits} {lits:lit|lits})',
+  'rf.chambreNeuve': 'Nouvelle chambre ({lits} {lits:lit|lits})',
+  'rf.grandeChambreNeuve': 'Nouvelle grande chambre ({lits} {lits:lit|lits})',
+  'rf.belleChambre': 'Belle chambre {n} ({lits} {lits:lit|lits})',
+  'rf.belleChambreNeuve': 'Nouvelle belle chambre ({lits} {lits:lit|lits})',
   'rf.chambreAvec': '{chambre} avec {noms}',
   'rf.chambres': 'Chambres',
   'rf.occupation': '{n} sur {lits}',
-  'rf.nuits': '{n} nuits',
+  'rf.nuits': '{n} {n:nuit|nuits}',
   'rf.offre.commune': 'Chambre commune · par personne',
-  'rf.offre.chambre': 'Chambre · {lits} lits',
-  'rf.offre.grande': 'Grande chambre · {lits} lits',
-  'rf.offre.belle': 'Belle chambre · {lits} lits',
+  'rf.offre.chambre': 'Chambre · {lits} {lits:lit|lits}',
+  'rf.offre.grande': 'Grande chambre · {lits} {lits:lit|lits}',
+  'rf.offre.belle': 'Belle chambre · {lits} {lits:lit|lits}',
   'rf.offre.repas': 'Repas · par personne',
   'rf.risque': 'Risque de maladie · {n} %',
   'rf.auberge': 'Auberge · {qualite}',
@@ -133,7 +128,7 @@ export const soins = {
   'medic.plaie': '{plaie} · {localisation}',
   'medic.chirurgie': 'Chirurgie',
   // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.469-485).
-  'drunk.failedTest': '{name} : {n} échec(s) à l’alcool{malus}.',
+  'drunk.failedTest': '{name} : {n} {n:échec|échecs} à l’alcool{malus}.',
   'drunk.malus': ', {malus} aux {caracteristiques}',
   'drunk.isDrunk': '{name} est IVRE ! {desc}',
   'drunk.soberUp': '{name} dessoûle : l’ivresse se dissipera dans {duree}.',

@@ -3,11 +3,10 @@
  *  bandits ; délaissé, son fief dépérit. Ses coups sur les routes ont leurs complications, jusqu'au chasseur de primes.
  *  Les brigands de l'IA guettent les routes où passe une proie.
  *  DSLF 098 l.5-7 ; DSLF 099 l.3-51 ; DSLF 100 l.5-9 */
-import { prendLesRevenus } from '../../../src/engine/effetsDActivite';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
-import { draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
+import { draineCascade, naitreDOffice, type PoseDe } from '../../../src/noyau/cascade.testkit';
 import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer, issueDActivite, idDeLActivite } from '../../../src/noyau/interlude.testkit';
 import { equipesEnCampagne, mefaits, ouvrirLeTour, passerLeTour } from '../../../src/noyau/equipes.testkit';
 import { activiteDuVerbe } from '../../../src/noyau/verdictsDInterlude/accueil';
@@ -17,12 +16,13 @@ import { createHero } from '../../../src/engine/character';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { fromBrass, toBrass } from '../../../src/engine/money';
 import { drFixe, verdictFixe } from '../../../src/engine/tests.testkit';
-import { testScene } from '../../../src/scenes/test-fixture';
+import { testScene } from '../../../src/scenes/scene.testkit';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { chroniques, contenu } from '../contenu';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { jouerLeTour, partie } from '../partie';
 import { testOuvert } from '../../../src/noyau/testDeScene.testkit';
+import { prendLesRevenus } from '../../../src/engine/effetsDActivite';
 
 const AUBERGE = lieuDeTest('swollen-corpse');
 const RUINE = lieuDeTest('sanglac-castle');
@@ -51,9 +51,10 @@ function monter(banc: Banc, niveau: number): number {
 function reussir(banc: Banc, activite: string): void {
   expect(refusDuChoix(banc.getState(), 'interlude', 'activite', activite, lui(banc).id)).toBeNull();
   pratiquer(banc.getState, lui(banc).id, activite);
-  if (!testOuvert(banc.getState())) draineCascade(banc.getState, 50, undefined, () => 'oui');
+  const poser: PoseDe = (e) => (e.kind === 'testOppose' ? 1 : undefined);
+  if (!testOuvert(banc.getState())) draineCascade(banc.getState, 50, poser, () => 'oui');
   if (testOuvert(banc.getState())) confirmerLeTestDuFlow(banc, true, 3);
-  draineCascade(banc.getState, 50, undefined, () => 'oui');
+  draineCascade(banc.getState, 50, poser, () => 'oui');
 }
 
 const revenus = (banc: Banc) => activiteDuVerbe(lui(banc), prendLesRevenus, banc.getState().catalogue)!.id;
@@ -80,7 +81,7 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
   });
 
   it('il forme la sienne, en fait un fief et monte Roi des bandits, et le perd s’il le délaisse', () => {
-    const banc = ouvrir(); // le chef voisin perd son Test opposé
+    const banc = ouvrir();
     const etat = () => [bande(banc, RUINE)?.niveau, bande(banc, RUINE)?.marques?.map((m) => m.id) ?? []];
     interludeAuLieu(banc, RUINE, 3);
     expect(monter(banc, 3)).toBe(2);

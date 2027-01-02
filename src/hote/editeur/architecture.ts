@@ -10,12 +10,12 @@ import {
   toitureEffective,
   buildingsMeta,
   corpsActif,
-  FACADE_APPEARANCE_IDS,
   POSITION_D_ORNEMENT,
   SORTES_D_ORNEMENT,
+  FACADE_DEFS,
 } from '../../noyau/index';
 import type { GesteDEdition, Scene, SessionDEdition } from '../../noyau/index';
-import { pluriel, t } from '../../i18n';
+import { t } from '../../i18n';
 import { choix, ligne } from '../elements';
 import type { Bouton, Choix, Formulaire, Ligne } from '../elements';
 import { boutonDEdition } from './champs';
@@ -38,7 +38,7 @@ export function inspecteurDArchitecture(s: SessionDEdition): (Choix | Ligne | Bo
         boutonDEdition('corps/style/aucun', t('ecran.editeur.corps.style.aucun'), { geste: 'architecture', patch: { style: null } }, corps.style === undefined),
         ...styles.map((m) => boutonDEdition(`corps/style/${m.id}`, m.label, { geste: 'architecture', patch: { style: { id: m.id } } }, corps.style?.id === m.id)),
       ], 'liste'),
-      ligne('corps/etages', t('ecran.editeur.corps.etages', { n: corps.storeys.length, s: pluriel(corps.storeys.length) })),
+      ligne('corps/etages', t('ecran.editeur.corps.etages', { n: corps.storeys.length })),
       ...toitureDuCorps(scene, corps, s.catalogue),
       supprimer(),
     ];
@@ -171,8 +171,7 @@ function inspecteurDeFacade(scene: Scene, corps: NonNullable<ReturnType<typeof c
   });
   return [
     choix('facade/apparence', t('ecran.editeur.facade.apparence'), [
-      ...FACADE_APPEARANCE_IDS.map((a) => boutonDEdition(`facade/apparence/${a}`, a, sur({ apparence: a }), facade.appearance === a)),
-      ...apparencesCrenelables(cat).map((a) => boutonDEdition(`facade/apparence/${a.id}`, a.label, sur({ apparence: a.id }), facade.appearance === a.id)),
+      ...[...FACADE_DEFS, ...apparencesCrenelables(cat)].map((a) => boutonDEdition(`facade/apparence/${a.id}`, a.label, sur({ apparence: a.id }), facade.appearance === a.id)),
     ], 'liste'),
     choix('facade/couche', t('ecran.editeur.entite.couche'), corps.storeys.map((e) => e.z).sort((a, b) => a - b).map((z) => boutonDEdition(`facade/couche/${z}`, t('ecran.editeur.couche', { z }), sur({ z }), facade.z === z))),
     ...ornements,

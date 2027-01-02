@@ -4,15 +4,18 @@ import { remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { bibliothequeDe, composer, regleActive } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { CHUTE_DE_TEST } from '../engine/chute.testkit';
-import { hasCondition, stacks, retirerLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { retirerLEtat } from '../engine/poseDesEtats';
 import { critiqueTriviale, jeuDeCritique } from '../engine/critical';
 import { faitsDe, type Applique } from '../engine/faits';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { porteUnPionDuCritique } from '../engine/suiviDesCritiques';
 import { tirDOrigine } from '../engine/tests.testkit';
-import { applyFractureEnd, poserLesSequelles, removeSurgicalTrauma, surgeryTraumas, tickTraumaRecovery, type SequelleNeuve } from '../engine/trauma';
+import { applyFractureEnd, tickTraumaRecovery } from '../engine/evolutionDesTraumas';
+import { poserLesSequelles, removeSurgicalTrauma, surgeryTraumas, type SequelleNeuve } from '../engine/trauma';
 import type { Weapon } from '../engine/types';
 import { MAIN_RENDUE } from './effets/marche';
 import { runFlow } from './effets/effets';
@@ -20,14 +23,17 @@ import { flowFromEffects } from './monde/flow';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { applyCriticalToTarget, faitsPrevusDuCritique, previewCritEntry, critSeverityDecl } from './combat/critique';
+import { applyCriticalToTarget, faitsPrevusDuCritique, previewCritEntry } from './combat/critique';
+import { critSeverityDecl } from './combat/deroulementDesCritiques';
 import { openCombatEndCascade } from './combat/finDeCombat';
-import { emptyScene } from './monde/scene';
 import { critiqueAuDe } from '../engine/critical.testkit';
-import { rollTableStep } from './cascade';
+import { rollTableStep } from './tableDEtape';
 import { aucunDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const source = { book: 'core-rulebook-5e', page: 173 };
 const tables = (['corps', 'tete', 'bras', 'jambe'] as const).map((localisation) => ({
@@ -65,10 +71,10 @@ it('le dé posé suit la bonne table une seule fois, même au-delà de 100', () 
 
 it('le dépassement du corps puis le double à la tête gardent chacun leur lieu et leur dé à la reprise', () => {
   const { banc, attaquant, cible } = duel();
-  const res: AttackResult = {
-    hit: true, attackerRoll: 44, netSL: 1, location: 'corps', critLocation: 'tete', damage: 8, woundsLost: 5,
+  const res: AttackResult = naitreLaTouche({
+    attackerRoll: 44, netSL: 1, location: 'corps', damage: 8, woundsLost: 5,
     critical: true, advantageTo: 'attaquant', defenderDefeated: true, issue: TOUCHE_DE_TEST,
-  };
+  }, 'tete');
   applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme, res, { suite: { passe: PASSE } });
   const etapes = draineEtapes(banc.getState, 30, poseSurDeNonTombe(5));
   expect(etapes.filter((e) => e.critSeverity).map((e) => [e.table?.tableId, e.table?.mod])).toEqual([
@@ -208,10 +214,10 @@ it('prévision et résolution rouvrent seulement les plaies antérieures du lieu
 it.each(['corps', 'jambeG'] as const)('le dépassement au corps puis le double à %s ne rouvrent chaque plaie qu’une fois, même à zéro PB', (lieu) => {
   const { banc, cat, cible, attaquant } = duel();
   poserLesSequelles(cible, [plaie('corps'), plaie('corps', 2, 'degats'), plaie('jambeG'), plaie('jambeD')], cat);
-  const res: AttackResult = {
-    hit: true, attackerRoll: 44, netSL: 1, location: 'corps', critLocation: lieu, damage: 8, woundsLost: 5,
+  const res: AttackResult = naitreLaTouche({
+    attackerRoll: 44, netSL: 1, location: 'corps', damage: 8, woundsLost: 5,
     critical: true, advantageTo: 'attaquant', defenderDefeated: true, issue: TOUCHE_DE_TEST,
-  };
+  }, lieu);
   const get = banc.getState;
   const crit = critiqueAuDe(cible, lieu, 50, get().catalogue);
   const premier = critiqueAuDe(cible, 'corps', 50, get().catalogue, { overkill: 2 });
@@ -251,7 +257,7 @@ it.each([undefined, { mode: 'auChoix' }] as const)('une Blessure sans Test pose 
   const { banc, cible, cat } = duel();
   if (critTwice) banc.recomposer(composer(bibliothequeDe(cat), { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } }));
   const get = banc.getState;
-  cible.wounds.current = 1;
+  poserLesBlessures(cible, { ...cible.wounds, current: 1 });
   const crit = critiqueAuDe(cible, 'corps', 50, get().catalogue, { garde: !!critTwice });
   crit.ops.push({ op: 'condition', id: { id: 'hemorragique' }, value: 1 });
   const prevus = faitsPrevusDuCritique(get(), {
@@ -338,7 +344,7 @@ it('Sauvagerie sous AA conserve la fracture CRB jusqu’au Test de convalescence
       ...table, entries: table.entries.map((e) => ({ ...e, traumas: ['fracture-temoin'] })),
     })),
     'traumas.json': [{ id: 'fracture-temoin', type: 'traumas', label: 'Coude', desc: 'Fracture du témoin',
-      kind: 'fracture', gravite: 'majeur', source },
+      kind: 'fracture', gravite: 'majeur', difficulteDeGuerison: 'intermediaire', source },
     { id: 'fracture-mal-ressoudee-membre', type: 'traumas', label: 'Coude tordu', desc: 'Fracture mal ressoudée du témoin', source }],
   }, { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
   banc.recomposer(aa);

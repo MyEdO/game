@@ -58,9 +58,10 @@ import { paresseux } from '../../lib/paresseux';
 import { surFichesFigees } from '../../engine/fichesFigees';
 import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
-import { gesteDAchatDuSort, offresDeTrait, type GesteDAchatDeProgression, type OffreDeTrait } from '../partyFlow';
+import { gesteDAchatDuSort } from '../partyFlow';
+import { offresDeTrait, type GesteDAchatDeProgression, type OffreDeTrait } from '../progressionDuHeros';
 import { refusDuChangementDeCarriere, savoirsDuHeros, type EtatDeChangement } from '../verdictsDInterlude/carriere';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { PlayerText } from '../../i18n/playerText';
 
 /** Chaque rangée achetable est le geste de son achat (`geste`) et son refus (`refus`), celui que rend le verbe. */
@@ -269,7 +270,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
       return slot.needsChoice ? [] : candidatsDuSlot(slot, cat).map(parseRefKey);
     });
     const refsProjetees = new Set(skills.map(({ skill }) => refKey(skill.id, skill.spec)));
-    for (const skill of [...competencesDeCarriere, ...competencesAjouteesALaCarriere(hero, cat, ici), ...competencesDuTalent(hero, cat)]) {
+    for (const skill of [...competencesDeCarriere, ...competencesAjouteesALaCarriere(hero, cat, ici).filter((r) => competenceEnCarriere(hero, sSlots, designations, r.id, r.spec, cat, ici).statut != null), ...competencesDuTalent(hero, cat)]) {
       const cle = refKey(skill.id, skill.spec);
       if (refsProjetees.has(cle) || interditALEspece(hero, 'skill', skill, cat)) continue;
       refsProjetees.add(cle);

@@ -7,6 +7,12 @@ import { facesDuDe } from '../engine/tables';
 import { effectTableDie } from './schemas/catalogue/effectTables';
 import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
+import miscastJson from './miscast.json';
+import type { DescRef } from './schemas/source/decoupe/bloc';
+import { normText } from './schemas/source/decoupe/unites';
+
+interface RangeeDeContrecoup { id: string; min?: number | null; max?: number | null; label: string; source: { book: string }; descRef?: DescRef; desc?: string }
+interface TableDeContrecoup { id: string; entries: RangeeDeContrecoup[]; variants?: { when: { coeur: string }; entries: RangeeDeContrecoup[] }[] }
 
 const cataloguePour = (vdm: boolean) => {
   const livre = livreDe(catalogueDuProcessus());
@@ -85,5 +91,28 @@ describe('Tableaux des Incantations Imparfaites de la 5e — `CRB 070 l.161-209`
     expect(lues('4e', false)).toEqual(['miscast-mineure', 'miscast-majeure', 'miscast-colere']);
     expect(lues('4e', true)).toEqual(['miscast-mineure-vdm', 'miscast-majeure-vdm', 'miscast-colere']);
     for (const vdm of [false, true]) expect(lues('5e', vdm)).toEqual(['miscast-mineure-crb', 'miscast-majeure-crb', 'miscast-colere']);
+  });
+});
+
+describe('la prose des rangées de contrecoup', () => {
+  const rangees = (miscastJson as unknown as TableDeContrecoup[]).flatMap(({ id: table, entries, variants }) =>
+    [{ entries, coeur: '4e' }, ...(variants ?? []).map((v) => ({ entries: v.entries, coeur: v.when.coeur }))].flatMap((jeu) => jeu.entries.map((e) => ({ table, coeur: jeu.coeur, ...e }))));
+
+  it('chaque rangée adresse la cellule de SA plage, au livre qu’elle cite', () => {
+    const sansProse = rangees.filter((r) => !r.descRef).map((r) => `${r.table}/${r.id} (${r.coeur})`);
+    expect(sansProse).toEqual([]);
+    const ailleurs = rangees.filter(({ min, max, source, descRef }) => {
+      const [f] = descRef!.parts;
+      const debut = f.kind === 'cellule' && /^\d+/.exec(f.row)?.[0];
+      return descRef!.parts.length !== 1 || descRef!.book !== source.book || !debut || Number(debut) !== (min ?? max);
+    });
+    expect(ailleurs.map((r) => `${r.table}/${r.id}`)).toEqual([]);
+  });
+
+  it('la prose des tables françaises s’ouvre par le libellé de la rangée', () => {
+    const francaises = rangees.filter((r) => entreeDe('books', r.source.book, catalogueDuProcessus())?.langue === 'VF');
+    expect(francaises.length).toBeGreaterThan(0);
+    const autres = francaises.filter((r) => !normText(r.desc ?? '').startsWith(normText(r.label)));
+    expect(autres.map((r) => r.id)).toEqual([]);
   });
 });

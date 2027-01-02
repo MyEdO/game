@@ -3,7 +3,7 @@
 Ticket : #7707
 
 Sources : LDB 18 l.44-46 ; LDB 09 l.124 ; DSLF 085 l.5-21, 086 l.7-13, 095 l.5-15 ; ADE II 08 l.124 ; MSRC 14 l.98 ; LDB 40 l.29, AA 06 l.221-223 et
-CRB 054 l.41 (Myrmidia) ; MDG 11 l.64 (Stromfels) ; EDOC 11 l.55 et Middenheim 01 l.535 (otages) ; AU2 44 l.11 (100 PA de rançon, scénario).
+CRB 054 l.41 (Myrmidia) ; MDG 11 l.64 (Stromfels) ; EDOC 11 l.55 et MCLB 07 l.102 (otages) ; AU2 44 l.11 (100 PA de rançon, scénario).
 Audité et jugé par un juge neuf le 2026-12-24, amendé sur ses seize points.
 
 ## Cadrage

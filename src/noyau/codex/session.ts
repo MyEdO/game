@@ -59,7 +59,8 @@ import { codexMatch, facetRows, filterItems, type FacetSelection } from './searc
 import type { PaireDuCodex } from './relations';
 import { champsOfferts, identiteFigee, identiteTenue, type FieldDesc } from './editFields';
 import { valeurNeuveDe } from '../valeursNeuves';
-import { choixDeLaReferenceLocale, choixDesApparencesDObjets } from '../sceneEditLecture';
+import { choixDeLaReferenceLocale } from '../porteursDuProjet';
+import { choixDesApparencesDObjets } from '../sceneEditLecture';
 import { armesDEntite } from '../equipementDessine';
 import { auChemin } from '../../lib/objet.mjs';
 import { memoByRefDeps } from '../monde/sceneMemo';
@@ -77,11 +78,13 @@ import {
   type Segment,
 } from '../edition/formulaire';
 import {
+  PHRASE_REFUS,
   adressesDe,
   avecLeChapitreDemande,
   avecLeChapitreRecu,
   choixSousUneAdresse,
   estCheminDerive,
+  etatDeLAdresse,
   sourceServie,
   type SourceServie,
 } from '../edition/adresseDeProse';
@@ -158,6 +161,7 @@ export type GesteDuCompendium =
   | { geste: 'detacher' }
   | { geste: 'modifier' }
   | { geste: 'creer' }
+  | { geste: 'dupliquer' }
   | { geste: 'valeur'; chemin: Segment[]; valeur?: unknown }
   | { geste: 'monter'; chemin: Segment[] }
   | { geste: 'resceller'; chemin: Segment[] }
@@ -516,9 +520,9 @@ function consulter(s: SessionDuCompendium, g: Extract<GesteDuCompendium, { geste
 
 /** L'atelier ouvert sur la catégorie de `s` par le geste `g` : l'entrée montrée, BRUTE, des documents de son
  *  catalogue, ou une entrée neuve, valeur neuve du nœud du premier cas de ses entrées (`noeudsDesEntrees`,
- *  `valeurNeuveDe`) ; refusé hors d'une catégorie éditable, d'une entrée montrée à modifier, ou du livre que l'atelier
- *  écrit (`refusHorsDuLivre`). */
-function ouvrir(s: SessionDuCompendium, g: { geste: 'modifier' | 'creer' }): SessionDuCompendium {
+ *  `valeurNeuveDe`), ou une copie de l'entrée montrée, son identifiant suivi du premier rang libre ; refusé hors d'une catégorie
+ *  éditable, d'une entrée montrée à modifier ou à copier, ou du livre que l'atelier écrit (`refusHorsDuLivre`). */
+function ouvrir(s: SessionDuCompendium, g: { geste: 'modifier' | 'creer' | 'dupliquer' }): SessionDuCompendium {
   if (s.atelier) return refusee(s, tr('ecran.compendium.refus.atelierOuvert'));
   const categorie = s.categorie;
   if (categorie === null) return refusee(s, tr('ecran.compendium.refus.sansCategorie'));
@@ -528,13 +532,19 @@ function ouvrir(s: SessionDuCompendium, g: { geste: 'modifier' | 'creer' }): Ses
     const hors = refusHorsDuLivre(categorie, index, s.catalogue);
     return hors ? refusee(s, hors) : { ...s, atelier: { categorie, index, idDOrigine, entree: structuredClone(entree), enTete: [], enCours: null } };
   };
-  if (g.geste === 'creer') return ds ? atelier(valeurNeuveDe(noeudsDesEntrees(ds)[0], s.catalogue) as Entree, -1, null) : refusee(s, tr('ecran.compendium.refus.creerConfiguration'));
+  if (g.geste !== 'modifier' && !ds) return refusee(s, tr('ecran.compendium.refus.creerConfiguration'));
+  if (g.geste === 'creer') return atelier(valeurNeuveDe(noeudsDesEntrees(ds!)[0], s.catalogue) as Entree, -1, null);
   const bib = documentsDe(s.catalogue);
   if (!ds) return atelier(objetDeLaCategorie(categorie, bib) as Entree, -1, null);
   const entrees = entreesDeLaCategorie(categorie, bib);
   const id = s.montree?.id;
   const index = id === undefined ? -1 : entrees.findIndex((e) => e[CLE_D_IDENTITE] === id);
-  return index < 0 ? refusee(s, tr('ecran.compendium.refus.sansEntree')) : atelier(entrees[index], index, id!);
+  if (index < 0) return refusee(s, tr('ecran.compendium.refus.sansEntree'));
+  if (g.geste === 'modifier') return atelier(entrees[index], index, id!);
+  const pris = new Set(entrees.map((e) => e[CLE_D_IDENTITE]));
+  let n = 2;
+  while (pris.has(`${id}-${n}`)) n += 1;
+  return atelier({ ...entrees[index], [CLE_D_IDENTITE]: `${id}-${n}` }, -1, null);
 }
 
 /** La session `s` où l'identité `actuel` devient `brut`, rogné, écrite par `ecrire` ; refusée vide, déjà prise (le refus
@@ -573,6 +583,13 @@ function identifierLElement(s: SessionDuCompendium, a: AtelierDuCompendium, chem
   });
 }
 
+/** Ce que dit à l'auteur chaque adresse de prose du brouillon de `a` que son chapitre chargé ne résout pas. */
+const adressesRefusees = (s: SessionDuCompendium, a: AtelierDuCompendium): string[] =>
+  adressesDe(formeDeLAtelier(a, s.catalogue).noeud, a.entree).flatMap(({ adresse }) => {
+    const lue = etatDeLAdresse(s.source, adresse);
+    return lue.etat === 'refusee' ? [PHRASE_REFUS[lue.erreur.error]] : [];
+  });
+
 /** La session `s` où le geste d'atelier `g` est joué sur l'atelier `a` ; refusé pendant une transaction demandée. */
 function travailler(s: SessionDuCompendium, a: AtelierDuCompendium, g: Extract<GesteDuCompendium, { geste: 'valeur' | 'monter' | 'resceller' | 'identifier' | 'enTete' | 'enregistrer' | 'supprimer' }>): SessionDuCompendium {
   if (a.enCours) return refusee(s, tr('ecran.compendium.refus.enCours'));
@@ -605,6 +622,8 @@ function travailler(s: SessionDuCompendium, a: AtelierDuCompendium, g: Extract<G
       return avec({ enTete: g.valeur.n === imprime.n && g.valeur.sides === imprime.sides ? [] : [{ ancetre, champ: 'die', valeur: g.valeur }] });
     }
     case 'enregistrer': {
+      const adresse = adressesRefusees(s, a)[0];
+      if (adresse) return refusee(s, adresse);
       const erreurs = ds ? validateEntry(a.categorie, a.entree, a.index, s.catalogue) : [];
       return erreurs.length ? refusee(s, tr('ecran.compendium.refus.invalide', { erreurs: erreurs.join(' ; ') })) : avec({ enCours: 'enregistrer' });
     }
@@ -649,6 +668,7 @@ function jouer(s: SessionDuCompendium, g: GesteDuCompendium): SessionDuCompendiu
       return s.epinglee ? { ...s, epinglee: null } : refusee(s, tr('ecran.compendium.refus.sansEpinglee'));
     case 'modifier':
     case 'creer':
+    case 'dupliquer':
       return ouvrir(s, g);
     case 'abandonner':
       return s.atelier ? { ...s, atelier: null } : refusee(s, tr('ecran.compendium.refus.sansAtelier'));

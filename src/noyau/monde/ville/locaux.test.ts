@@ -11,7 +11,7 @@ const batie = (id: string, x: number, label: string, change: Partial<Maison>): E
   const e = maison(id, rectangle(x, 0, x + 9, 8), [porte] as Emprise['ajouts']);
   return { ...e, label, batisseur: { ...(e.batisseur as Maison), ...change } };
 };
-const lit = (x: number, z: number) => ({ id: `lit-${x}`, kind: 'prop' as const, pos: { x: x / 2, y: z / 2 }, facing: 'S' as const, decor: { id: 'lit' } });
+const lit = (x: number, z: number) => ({ id: `lit-${x}`, kind: 'prop' as const, pos: { x: x / 2, y: z / 2 }, facing: 'S' as const, decor: { id: 'lit' as const } });
 
 describe('locauxDeLaVille', () => {
   const emprises = [

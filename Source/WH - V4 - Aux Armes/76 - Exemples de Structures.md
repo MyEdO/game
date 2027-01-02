@@ -12,7 +12,7 @@ L'ENC des Structures indique le nombre de points d'Encombrement qui s'appliquent
 
 #### **La Pénalité de Couvert**
 
-Nous partons du principe que quand quelqu'un tire depuis une position défensive, il s'en sert activement comme d'un couvert, par exemple en s'accroupissant derrière les platsbords d'un bateau ou en plongeant derrière les créneaux du rempart d'un château. Sauf si les cibles sur une Structure subissent l'État *Surpris* ou se comportent d'une manière qui ne leur fournirait pas de couvert, la Difficulté indiquée est la Difficulté par défaut pour un assaillant quand il tente de tirer sur un Personnage. D'autres modificateurs, par exemple la portée ou la taille de la cible, peuvent affecter cette Difficulté si le MJ le décide.
+Nous partons du principe que quand quelqu'un tire depuis une position défensive, il s'en sert activement comme d'un couvert, par exemple en s'accroupissant derrière les plats-bords d'un bateau ou en plongeant derrière les créneaux du rempart d'un château. Sauf si les cibles sur une Structure subissent l'État *Surpris* ou se comportent d'une manière qui ne leur fournirait pas de couvert, la Difficulté indiquée est la Difficulté par défaut pour un assaillant quand il tente de tirer sur un Personnage. D'autres modificateurs, par exemple la portée ou la taille de la cible, peuvent affecter cette Difficulté si le MJ le décide.
 
 ### <span id="page-121-0" data-folio="119"></span>TABLEAU DES STRUCTURES COURANTES
 

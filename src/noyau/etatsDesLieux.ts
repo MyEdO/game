@@ -16,7 +16,8 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IdDeCompagnie } from './designations';
 import { cargoTotalEnc, nomDeLaCargaison, removeCargo, type CargoLot } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDeDonnee, type EntreeDuJournal, type EtatDuLieuJournalise, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal, type EtatDuLieuJournalise } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { compagnieParId } from './compagnies';
 import { nomDuLieu, refusDuNoeud } from './worldMap';
 

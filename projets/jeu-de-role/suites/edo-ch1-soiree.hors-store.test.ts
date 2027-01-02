@@ -2,7 +2,7 @@
  * Chapitre 1 (EDO 06 à EDO 12) sur le paquet RÉEL, joué du portail de La Diligence à la croisée des chemins : la soirée, la
  * partie de cartes, la poursuite, le matin et la route sous la pluie. #685
  */
-import { COND, stacks } from '../../../src/engine/conditions';
+import { stacks } from '../../../src/engine/pionsDEtat';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { withBourseMoney } from '../../../src/engine/bourse';
 import type { Weapon } from '../../../src/engine/types';
@@ -12,11 +12,25 @@ import { MELEE } from '../../../src/noyau/combatDeTest.testkit';
 import { frapper } from '../../../src/noyau/coupHorsBataille.testkit';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { franchirLeRound, lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
-import {
-  agir, aller, banc, dialogue, duo, entite, get, jouerLaCampagne, lancer, objectifs, offertes, parler, repondre,
-  sous, suivre,
-} from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { COND } from '../../../src/engine/etatsNommes';
+import {
+  agir,
+  aller,
+  banc,
+  dialogue,
+  duo,
+  entite,
+  get,
+  jouerLaCampagne,
+  lancer,
+  objectifs,
+  offertes,
+  parler,
+  repondre,
+  sous,
+  suivre,
+} from '../../../src/noyau/campagneJouee.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 
@@ -97,7 +111,7 @@ describe('l’arrivée à La Diligence (EDO 09 l.7-21)', () => {
   });
 });
 
-describe('l’Impératrice Écarlate (EDO 09 l.123-163)', () => {
+describe('l’Impératrice Écarlate (EDO 09 l.121-161)', () => {
   beforeEach(() => aTable());
 
   it('Phillipe perd exprès deux mains ; la troisième se gagne au Pari, et l’on peut s’arrêter là', () => {

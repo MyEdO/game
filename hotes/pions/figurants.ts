@@ -1,0 +1,637 @@
+/**
+ * LES FIGURANTS : les pions d'un combat joués par le studio d'animation (`hotes/kit/animation/`). Une figurine à deux bras se
+ * tourne de trois quarts (`acteurs.ts`), se tient en garde, court, frappe, pare, plie et tombe à la place de son dessin de face ;
+ * les autres pions gardent le leur. Tout se joue sur l'horloge d'une animation de la page, que l'arrêt sur image suspend avec
+ * les autres. MyEdO/game#7981
+ */
+import { armeEnMain, boucheEnScene, mainEnScene, peindreActeur, peindreSonArme, surLArme } from '../kit/animation/acteur';
+import {
+  assaut,
+  CHANGE_MS,
+  CHANGER,
+  CHUTE,
+  DE_HAUT,
+  DEPIT,
+  EMOIS,
+  GARDE_DE,
+  HARANGUE,
+  RAGE,
+  RAGE_A_TERRE,
+  RAMASSE,
+  RECEPTIONS,
+  RELEVE,
+  ROMPT,
+  RUGIT_MS,
+  S_ASSOIT_MS,
+  seTraine,
+  SOIGNE,
+  SOUBRESAUT,
+  SUR_UN_COUDE,
+  TRESSAILLE,
+  BRAVE,
+  type NomDAssaut,
+} from '../kit/animation/assauts';
+import type { Corps } from '../kit/animation/corps';
+import { aUneHampe, estVoute, poidsDe, tenueDe, type Situation } from '../kit/animation/gardes';
+import { enMarche, porter } from '../kit/animation/gestes';
+import type { Allure, Main, Mimique } from '../kit/animation/pose';
+import { jouer, peindreLeSillage, POSTURES, saisir, type Posture, type Temps } from '../kit/animation/postures';
+import { trajet } from '../kit/animation/temps';
+import { apresLeTir, AVANT_LE_TIR_MS, enMainAuTir, tir, viser, type NomDeTir } from '../kit/animation/tirs';
+import type { Point } from '../kit/animation/trace';
+import { densiteDeLEcran, mouvementReduit, type NomDeProjectile } from '../kit/effets';
+import { adoucie, borne, fenetre } from '../kit/peinture';
+import { vitesseDuCombat } from '../../src/hote/preferences';
+import { hash32 } from '../../src/lib/hash';
+import { acteurDe } from './acteurs';
+import type { figurine } from './figures';
+import { type Dessin } from '../kit/encre';
+
+type ApparenceDePion = Parameters<typeof figurine>[0];
+/** Le corps qui joue la figurine de `apparence` ; `null` pour une bête, un corps couché, une monture ou un cavalier en selle. */
+export function corpsAJouer(apparence: ApparenceDePion): Corps | null {
+  const corps = apparence.vue || apparence.monture ? null : acteurDe(apparence);
+  return corps?.deCote ? corps : null;
+}
+
+type Sens = -1 | 1;
+/** Une course : ses instants, la longueur courue à chacun, aux unités de la figurine, et si c'est une charge. */
+interface Course { de: number; a: number; charge: boolean; etapes: readonly (readonly [ms: number, chemin: number])[] }
+/** Un corps d'aplomb sur ses deux pieds : sa place, et l'avancée de chacun. */
+interface Appuis { x: number; fond: number; pres: number }
+/** Sa situation, sa peur à part (`emoi`). */
+type Entourage = Omit<Situation, 'peur'>;
+interface Figurant {
+  corps: Corps; toile: HTMLCanvasElement; graine: number; finesse: number;
+  /** Il tient une arme, de ses deux mains. */
+  arme: boolean; deux: boolean;
+  /** Le côté où il regarde au départ de son horloge, puis chaque instant où il se tourne. */
+  sens: Sens; voltes: (readonly [ms: number, sens: Sens])[];
+  jeu: Temps[]; courses: Course[];
+  /** L'instant où touche le dernier coup qu'il porte ou reçoit, et le dernier qu'il porte. */
+  choc: number; porte: number | null;
+  /** De combien ses mains remontent sa hampe vers le fer quand il frappe tout près, l'instant où il touche, et celui où elles se mettent à glisser. */
+  prise: readonly [loin: number, ms: number, des: number];
+  /** Son dernier assaut. */
+  assaut: NomDAssaut | null;
+  /** Un autre coup suit son dernier : les appuis qu'il garde d'ici là. */
+  appuis: Appuis | null;
+  /** Il gît une fois son jeu fini, sur un coude s'il a sa tête ; l'instant où ses jambes lâchent. */
+  couche: boolean; eveille: boolean; tombe: number | null;
+  /** Ce qui l'entoure et ce qu'il endure, qui fait sa garde. */
+  situation: Entourage;
+  /** Celle qu'il prendra, tourné de ce côté, son jeu fini. */
+  aPrendre: readonly [situation: Entourage, sens: Sens] | null;
+  /** De quand à quand il est au contact : l'arme de sa garde se redresse, pour ne pas barrer qui lui fait face. */
+  contact: readonly [de: number, a: number] | null;
+  /** L'instant où ses crocs se referment. */
+  mord: number | null;
+  /** L'instant où il prend souffle pour rugir. */
+  rage: number | null;
+  /** Ce qui le tient : la peur, ou son courage brisé. */
+  emoi: keyof typeof EMOIS | null;
+  /** Son dernier tir, l'instant où il part, et de combien sa cible est au-dessus de l'horizon, en radians. */
+  tir: readonly [nom: NomDeTir, ms: number, pente: number] | null;
+  /** Vrai tant que l'écran n'a pas montré le choc de ce coup : son arme s'y arrête. */
+  attend: boolean;
+  /** L'instant que montre sa toile. */
+  vu: number;
+  /** L'image de l'écran qui se peint, et l'instant que tous y montrent de lui. */
+  image: readonly [image: CSSNumberish, ms: number];
+  /** L'arme qui lui est tombée des mains : d'où, dans quel sens, et depuis quand. */
+  tombee: { corps: Corps; ou: Point; angle: number; sens: Sens; depuis: number } | null;
+  /** Ce qu'il tenait avant l'arme qu'il sort, et l'instant où l'une prend la place de l'autre. */
+  range: { de: Pick<Figurant, 'corps' | 'arme' | 'deux'>; a: number } | null;
+  horloge: Animation | null;
+}
+const figurants = new WeakMap<HTMLElement, Figurant>();
+/** Le studio joue-t-il ce pion ? */
+export const estJoue = (el: HTMLElement | null): boolean => !!el && figurants.has(el);
+
+/** La toile d'un figurant dans le repère de son pion, à la place d'un pas de côté et d'une arme au bout du bras, et son pied
+ *  dans ce repère (`PIED_DU_PION`). */
+const TOILE = { x: -100, y: -60, largeur: 300, hauteur: 230 } as const, PIED = [50, 130] as const;
+
+/** Confie le pion `el` au studio, tourné vers `sens`, ou lui rend son dessin (`null`). */
+export function confier(el: HTMLElement, apparence: ApparenceDePion | null, sens: Sens): void {
+  const avant = figurants.get(el), corps = apparence && corpsAJouer(apparence), toile = avant?.toile ?? document.createElement('canvas');
+  const joue = !!corps && !!toile.getContext('2d');
+  el.classList.toggle('en-jeu', joue);
+  if (!joue) { avant?.horloge?.cancel(); toile.remove(); figurants.delete(el); return; }
+  const main = apparence!.portee?.portees.find(({ cle, point }) => cle.champ === 'apparence' && point === 'main'), tient = { corps: corps!, arme: !!corps!.arme, deux: (main?.mains === 2 && !corps!.arme?.corde) || aUneHampe(corps!), finesse: 0 };
+  if (avant) {
+    if (avant.arme && !tient.arme && avant.finesse) { const { place, allure } = enScene(avant, instant(avant) ?? 0), { angle = 0 } = allure.mains![1]; avant.tombee = { corps: avant.corps, ou: mainEnScene(avant.corps, place, allure, 1), angle: angle + (allure.penche ?? 0), sens: allure.versLaGauche ? -1 : 1, depuis: instant(avant) === null ? 0 : performance.now() }; }
+    if (tient.arme) avant.tombee = null;
+    const { arme, deux } = avant, change = arme && tient.arme && !avant.couche && !!avant.finesse && !mouvementReduit() && JSON.stringify(avant.corps.arme) !== JSON.stringify(corps!.arme), de = { corps: avant.corps, arme, deux };
+    Object.assign(avant, tient);
+    if (change) { const fin = CHANGER[CHANGER.length - 1][0], t0 = depart(avant, fin, vitesseDuCombat()); avant.range = { de, a: t0 + CHANGE_MS }; ajouter(avant, CHANGER, fin, vitesseDuCombat()); }
+    return;
+  }
+  toile.className = 'figurant';
+  toile.style.cssText = `left:${TOILE.x}px;top:${TOILE.y}px;width:${TOILE.largeur}px;height:${TOILE.hauteur}px`;
+  el.querySelector(':scope > svg.figurine')!.after(toile);
+  const graine = hash32('figurant', apparence!.id ?? '') % 97;
+  /** Chacun respire à son rythme. */
+  toile.style.setProperty('--souffle', `${3 + (graine % 7) / 5}s`); toile.style.setProperty('--retard', `${-graine / 20}s`);
+  figurants.set(el, { ...tient, toile, graine, sens, voltes: [], jeu: [], courses: [], choc: 0, porte: null, prise: [0, 0, 0], assaut: null, appuis: null, contact: null, mord: null, vu: 0, image: [NaN, 0], couche: false, eveille: false, situation: { cernes: 0, blesse: false }, aPrendre: null, tombe: null, rage: null, emoi: null, tir: null, attend: false, tombee: null, range: null, horloge: null });
+}
+
+/** L'instant où en est l'horloge d'un figurant, à la vitesse 1 ; `null` au repos. */
+function instant({ horloge }: Figurant): number | null {
+  if (!horloge || horloge.playState === 'finished') return null;
+  const ms = horloge.currentTime as number | null;
+  /** `currentTime` date de la dernière image : lue entre deux, elle retarderait sur les effets. */
+  return ms !== null && horloge.playState === 'running' && typeof horloge.startTime === 'number' ? Math.max(ms, (performance.now() - horloge.startTime) * horloge.playbackRate) : ms;
+}
+/** Le jeu `jeu`, `ms` millisecondes plus tard. */
+const plusTard = (jeu: readonly Temps[], ms: number): Temps[] => jeu.map(([t, ...reste]) => [t + ms, ...reste]);
+/** Ajoute `jeu` à ce que joue `f`, ses instants comptés de maintenant : ce qui devait suivre son premier temps n'a plus lieu ; interrompu, il enchaîne de la pose où il est pris. */
+function ajouter(f: Figurant, jeu: readonly Temps[], jusqua: number, vitesse: number): void {
+  const enJeu = instant(f) !== null, t0 = depart(f, jusqua, vitesse), neuf = plusTard(jeu, t0);
+  if (!neuf.length) return;
+  const { place, allure } = enScene(f, t0), pris = enJeu && neuf.length > 1 && allure.vue === 'profil' ? [[t0, place.x - PIED[0], 'garde', 'doux', saisir(f.corps, allure)] as Temps] : [];
+  f.jeu = [...f.jeu.filter(([t]) => t < (pris.length ? t0 : neuf[0][0])), ...pris, ...(pris.length && neuf[0][0] <= t0 ? neuf.slice(1) : neuf)];
+}
+/** L'écran montre le choc : mène l'horloge du pion `el` à l'instant où son coup touche, qu'elle y soit en retard ou en avance. */
+export function auChoc(el: HTMLElement | null): void {
+  const f = el && figurants.get(el), ms = f ? instant(f) : null;
+  if (!f?.attend) return;
+  f.attend = false;
+  if (ms !== null && Math.abs(f.choc - ms) < ATTENTE_MS) f.horloge!.currentTime = f.choc;
+}
+/** Ce que l'arme attend au plus, sur la cible, que l'écran montre son choc. */
+const ATTENTE_MS = 400;
+/** L'instant que `f` montre à `ms` : son choc, tant que l'écran ne l'a pas montré. */
+const montre = (f: Figurant, ms: number): number => (f.attend && ms > f.choc && ms < f.choc + ATTENTE_MS ? f.choc : ms);
+/** Celui qu'il montre à l'image qui se peint, qu'il y soit déjà peint ou non : ce qu'on y ajoute de lui tombe sur lui. */
+function vuCetteImage(f: Figurant): number {
+  /** Le premier qui le demande à une image en fixe l'instant pour tous ceux qui la peignent. */
+  const image = document.timeline?.currentTime ?? NaN, ms = instant(f);
+  if (f.image[0] !== image) f.image = [image, ms === null ? f.vu : montre(f, ms)];
+  return f.image[1];
+}
+/** L'instant de maintenant à l'horloge de `f`, qui tourne encore au moins `jusqua` millisecondes. */
+function depart(f: Figurant, jusqua: number, vitesse: number): number {
+  const t0 = instant(f);
+  if (t0 !== null) { const duree = f.horloge!.effect!.getTiming().duration as number; if (t0 + jusqua > duree) f.horloge!.effect!.updateTiming({ duration: t0 + jusqua }); return t0; }
+  Object.assign(f, { jeu: [], courses: [], voltes: [], contact: auRepos(f), mord: null, porte: null, tombe: null, rage: null, tir: null, range: null });
+  f.horloge = f.toile.animate([], { duration: jusqua });
+  f.horloge.playbackRate = vitesse;
+  f.horloge.startTime = performance.now();
+  const image = () => {
+    if (!f.toile.isConnected) return;
+    const ms = instant(f);
+    if (ms === null) { f.sens = tourneVers(f); f.finesse = 0; seTenir(f); if (f.aPrendre) prendreSaGarde(f, ...f.aPrendre, vitesse); return; }
+    peindre(f, vuCetteImage(f));
+    requestAnimationFrame(image);
+  };
+  requestAnimationFrame(image);
+  return 0;
+}
+
+/** Le côté où il regarde pour finir. */
+const tourneVers = (f: Figurant): Sens => f.voltes[f.voltes.length - 1]?.[1] ?? f.sens;
+/** Le côté où regarde le pion `el`. */
+export const regardDe = (el: HTMLElement): Sens => { const f = figurants.get(el); return f ? tourneVers(f) : 1; };
+/** La chute de qui plie déjà sous le coup : il ne se redresse pas avant de tomber. */
+const SES_JAMBES_CEDENT = plusTard(CHUTE.slice(5), -CHUTE[4][0]);
+/** Ce qu'il met à se redresser sur un coude une fois tombé. */
+const SE_REDRESSE_MS = 420;
+/** Le jeu entier d'un figurant : ses temps, puis sa chute ; à terre, qui a sa tête finit sur un coude. */
+function tous(f: Figurant): readonly Temps[] {
+  const { jeu, tombe, couche, eveille } = f, gite = -DANS_SA_CASE * tourneVers(f), auSol = (ms: number): Temps => (eveille ? [ms, 0.7 * gite, 'assis', 'doux', SUR_UN_COUDE] : [ms, gite, 'surLeDos']);
+  if (tombe !== null) { const avant = jeu.filter(([t]) => t < tombe), chute = plusTard(surPlace(avant.length ? SES_JAMBES_CEDENT : CHUTE, tourneVers(f)), tombe), fin = chute[chute.length - 1][0]; return [...avant, ...chute, ...(eveille ? [[fin + 120, gite, 'surLeDos'] as Temps, auSol(fin + SE_REDRESSE_MS)] : [])]; }
+  if (!jeu.length) return [couche ? auSol(0) : [0, 0, 'garde']];
+  /** Un geste fait à terre part de là où il gît, et y revient. */
+  const [premier, dernier] = [jeu[0], jeu[jeu.length - 1]], aTerre = ([, , posture]: Temps) => posture === 'surLeDos';
+  return !eveille ? jeu : [aTerre(premier) ? auSol(premier[0]) : premier, ...jeu.slice(1, -1), ...(jeu.length < 2 ? [] : [couche && aTerre(dernier) ? auSol(dernier[0]) : dernier])];
+}
+/** Le temps que met son arme à passer de sa garde à sa course. */
+const ELAN_MS = 260;
+/** Le temps d'une volte, de part et d'autre de son milieu, tel que le montre le studio. */
+const VOLTE_MS = 110;
+/** Le temps qu'il reste sur place quand son chemin part dans son dos : sa volte s'achève dans sa première foulée. */
+const SE_RETOURNE_MS = 110;
+/** Une arme à deux mains brandie derrière la tête, avant de s'abattre. */
+const LEVEE_DE_HAUT = [-62, 1.05, -100] as const;
+/** Le temps que pèse son arme sur qui elle écrase. */
+const PESE_MS = 110;
+/** De combien un voûté se penche en chargeant, en radians. */
+const SE_JETTE = 0.24;
+/** La même volte au milieu d'une course : il ne ralentit pas. */
+const VOLTE_EN_COURANT_MS = 70;
+/** La main `b`, à la part `k` de son chemin depuis `a` ; ce qu'elle tient tourne par le plus court. */
+const entreDeux = ({ ou: [x, y], angle: d }: Main, b: Main, k: number): Main => { const angle = d ?? b.angle; return { ...b, ou: [x + (b.ou[0] - x) * k, y + (b.ou[1] - y) * k], ...(b.angle === undefined ? {} : { angle: angle! + Math.atan2(Math.sin(b.angle - angle!), Math.cos(b.angle - angle!)) * k }) }; };
+/** Une arme redressée contre soi, le fer en l'air : penché en avant, un voûté la ramène d'autant. */
+const redressee = (corps: Corps): Partial<Posture> => ({ arme: estVoute(corps) ? [192, 0.72, -44] : [172, 0.62, -6] });
+/** Son contact une fois son jeu fini : il dure jusqu'à ce qu'il s'en aille. */
+const auRepos = ({ contact }: Figurant): Figurant['contact'] => (contact?.[1] === Infinity ? [0, Infinity] : null);
+/** Ce que dit son visage entre deux gestes : la peur, la douleur d'une blessure grave, l'ennemi à portée de bras. */
+const humeurDe = ({ emoi, situation: { blesse, cernes } }: Figurant): Mimique | undefined => (emoi === 'effroi' ? { colere: -1, clos: -0.5, ouvre: 0.3 } : blesse ? { colere: 0.4, clos: 0.4, ouvre: 0.25 } : cernes ? { colere: 0.6 } : undefined);
+/** Chacun a ses appuis, plus larges et plus bas ou plus serrés, selon sa `graine`. */
+const campe = ({ fond = [0], pres = [0], bassin = [0, 0], ...q }: Partial<Posture>, graine: number): Partial<Posture> => { const e = ((graine * 7) % 11) / 5 - 1; return { ...q, fond: [fond[0] + 0.07 * e, fond[1] ?? 0, fond[2] ?? 0], pres: [pres[0] - 0.07 * e, pres[1] ?? 0, pres[2] ?? 0], bassin: [bassin[0], Math.max(0, bassin[1] + 0.05 * e)] }; };
+/** Le jeu entier d'un figurant, sa garde celle de son émoi, de sa situation ou du contact. */
+const jeuDe = (f: Figurant): Temps[] => { const tenue = campe(tenueDe(f.corps, f.deux, { ...f.situation, peur: f.emoi === 'effroi' }), f.graine); return tous(f).map(([t, x, posture, rythme, q]): Temps => (posture !== 'garde' ? [t, x, posture, rythme, q] : f.emoi && GARDE_DE[f.emoi] !== 'garde' ? [t, x, GARDE_DE[f.emoi], rythme, q] : [t, x, posture, rythme, { ...tenue, ...(f.contact && t >= f.contact[0] && t < f.contact[1] ? redressee(f.corps) : {}), ...q }])); };
+/** La place et l'allure de `f` à `ms`. */
+function enScene(f: Figurant, ms: number): { place: { x: number; y: number; echelle: 1 }; allure: Allure } {
+  const { corps, voltes, courses } = f, i = voltes.reduce((n, [t], k) => (t <= ms + VOLTE_MS ? k : n), -1), avant = i > 0 ? voltes[i - 1][1] : f.sens, [volte, apres] = voltes[i] ?? [Infinity, avant];
+  const court = courses.find(({ de, a }) => ms >= de && ms < a), tourne = apres !== avant;
+  if (court) {
+    const { marche } = trajet(ms, court.etapes, 1), versLaGauche = (ms >= volte ? apres : avant) < 0, ecart = Math.abs(ms - volte);
+    /** Il se retourne sans s'arrêter : on le voit de face au passage. */
+    const a: Allure = tourne && ecart < VOLTE_EN_COURANT_MS ? { vue: 'face', quart: (0.8 * ecart) / VOLTE_EN_COURANT_MS, marche, versLaGauche } : enMarche(corps, marche, versLaGauche);
+    /** Au bout d'une charge, l'arme se lève pour s'abattre ; ce qui se tient à deux mains passe derrière la tête. */
+    const arme = court.charge && f.arme && f.deux && a.vue !== 'face' ? adoucie(fenetre(ms, court.a - 480, court.a - 60)) : 0;
+    const haute = arme ? jouer(corps, 0, [[0, 0, 'elanHaut', 'doux', estVoute(corps) ? { arme: LEVEE_DE_HAUT } : {}]], { echelle: 1, versLaGauche, objet: 'arme', aDeux: 1 }).allure.mains : null;
+    const basse = porter(corps, a, f.emoi === 'deroute' ? [['couvre'], f.arme ? ['garde', 'arme'] : ['couvre']] : corps.arme?.corde ? [['garde', 'arme'], null] : [f.deux ? 'hampe' : null, f.arme ? [f.deux || !court.charge ? 'garde' : 'charge', 'arme'] : null]);
+    const mains = haute && basse ? ([0, 1] as const).map((i) => entreDeux(basse[i], haute[i], arme)) as [Main, Main] : basse;
+    /** Il part de ce qu'il faisait, le corps comme les mains. */
+    const k = a.vue === 'face' ? 1 : adoucie(fenetre(ms, court.de, court.de + ELAN_MS)), avantLui = k < 1 ? jouer(corps, court.de, jeuDe(f), { echelle: 1, versLaGauche, graine: f.graine, objet: f.arme ? 'arme' : undefined, aDeux: f.deux ? 1 : 0 }).allure : null;
+    const de = (m: Main, i: 0 | 1): Main => (avantLui ? entreDeux(avantLui.mains![i], m, k) : m), reste = (p = 0, q = 0) => p * (1 - k) + q * k;
+    /** Un voûté qui charge baisse la tête et se jette en avant. */
+    const jete = court.charge && estVoute(corps) && a.vue !== 'face' ? SE_JETTE * (1 - arme) : 0;
+    const buste = (avantLui || jete) && { penche: reste(avantLui?.penche, (a.penche ?? 0) + jete), hoche: reste(avantLui?.hoche, (a.hoche ?? 0) - 0.4 * jete), torse: reste(avantLui?.torse, a.torse), bassin: avantLui ? [reste(avantLui.bassin?.[0]), reste(avantLui.bassin?.[1])] as const : a.bassin };
+    return { place: { x: PIED[0], y: PIED[1], echelle: 1 }, allure: { ...a, ...buste, visage: court.charge ? { colere: 1, ouvre: 0.5 } : humeurDe(f), mains: mains && [de(mains[0], 0), de(mains[1], 1)] } };
+  }
+  const jeu = jeuDe(f);
+  const { x, allure } = jouer(corps, ms, jeu, {
+    echelle: 1, versLaGauche: (tourne ? avant : apres) < 0, demiTour: tourne ? volte : undefined, graine: f.graine, humeur: humeurDe(f), ...((f.rage !== null && ms > f.rage + RUGIT_MS[0] && ms < f.rage + RUGIT_MS[1]) || (f.mord !== null && ms > f.mord - 280 && ms < f.mord + 60) ? { visage: { colere: 1, ouvre: 1 } } : {}), ...(f.arme ? f.tir ? enMainAuTir(f.tir[0], ms - f.tir[1]) : { objet: 'arme' as const } : {}),
+    plusBas: -f.prise[0] * adoucie(fenetre(ms, f.prise[2], f.prise[1] - 160)) * (1 - adoucie(fenetre(ms, f.prise[1] + 60, f.prise[1] + 340))), aDeux: f.deux && !f.couche ? 1 : f.deux ? 1 - borne(f.tombe === null ? 1 : fenetre(ms, f.tombe, f.tombe + 200)) : 0,
+  });
+  return { place: { x: PIED[0] + x, y: PIED[1], echelle: 1 }, allure: f.tir ? viser(corps, allure, f.tir[0], ms - f.tir[1], f.tir[2]) : allure };
+}
+
+const SILLAGE = '#fff4d6';
+/** Autour du choc d'un coup, le temps où son arme fend l'air. */
+const FEND_L_AIR_MS = [-320, 160] as const;
+/** Peint `f` à `ms` sur sa toile, à la finesse où l'écran la montre. */
+function peindre(lui: Figurant, ms: number): void {
+  lui.vu = ms;
+  const f = lui.range && ms < lui.range.a ? { ...lui, ...lui.range.de } : lui, { toile, corps } = f, ctx = toile.getContext('2d')!;
+  if (!f.finesse) {
+    f.finesse = lui.finesse = Math.min(4, Math.max(1, (toile.getBoundingClientRect().width / TOILE.largeur) * densiteDeLEcran(window.devicePixelRatio) || 1));
+    toile.width = Math.ceil(TOILE.largeur * f.finesse); toile.height = Math.ceil(TOILE.hauteur * f.finesse);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, toile.width, toile.height);
+  ctx.setTransform(f.finesse, 0, 0, f.finesse, -TOILE.x * f.finesse, -TOILE.y * f.finesse);
+  const { place, allure } = enScene(f, ms);
+  if (corps.arme && f.porte !== null && ms > f.porte + FEND_L_AIR_MS[0] && ms < f.porte + FEND_L_AIR_MS[1]) peindreLeSillage(ctx, corps, ms, (t) => enScene(f, Math.max(0, t)), corps.arme.auDessus, SILLAGE);
+  if (f.tombee) laisserTomber(ctx, f.tombee);
+  peindreActeur(ctx, corps, place, allure);
+}
+/** L'arme de `el`, le pied où l'écran le montre (`pied`), à l'échelle `s`, et le bras qui l'abat, `ms` millisecondes par-dessus qui il frappe, sauf sa `jauge` de vie : son corps reste derrière lui. */
+export function armePardevant(el: HTMLElement, pied: () => Point, s: number, ms: number, jauge: readonly [x: number, y: number, large: number, haut: number]): Dessin {
+  return { dureeMs: ms, peindre(ctx) {
+    const f = figurants.get(el);
+    if (!f) return;
+    const { place, allure } = enScene(f, vuCetteImage(f));
+    if (allure.vue !== 'profil') return;
+    const [px, py] = pied();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(px - 2000, py - 2000, 4000, 4000); ctx.rect(...jauge); ctx.clip('evenodd');
+    ctx.translate(px, py); ctx.scale(s, s); ctx.translate(-PIED[0], -PIED[1]);
+    peindreSonArme(ctx, f.corps, place, allure);
+    ctx.restore();
+  } };
+}
+/** Où est la gueule du pion `el`, telle que l'écran la montre, de son pied, aux unités de la figurine. */
+export function gueuleDe(el: HTMLElement): Point | null {
+  const f = figurants.get(el);
+  if (!f) return null;
+  const { place, allure } = enScene(f, vuCetteImage(f)), la = boucheEnScene(f.corps, place, allure);
+  return la && [la[0] - PIED[0], la[1] - PIED[1]];
+}
+/** Le temps que met une arme lâchée à toucher le sol. */
+const TOMBE_MS = 320;
+/** Peint l'arme lâchée : elle tombe à plat devant lui, et y reste. */
+function laisserTomber(ctx: CanvasRenderingContext2D, { corps, ou: [x, y], angle, sens, depuis }: NonNullable<Figurant['tombee']>): void {
+  const u = borne((performance.now() - depuis) / TOMBE_MS), chute = u * u;
+  ctx.save();
+  ctx.translate(x + sens * 4 * u, y + (PIED[1] + 5 - y) * chute); ctx.scale(sens, 1); ctx.rotate(angle + (A_PLAT - angle) * u);
+  armeEnMain(corps)(ctx);
+  ctx.restore();
+}
+/** L'angle d'une arme à plat par terre, vue d'en haut. */
+const A_PLAT = 1.72;
+/** Peint `f` au repos : en garde, ou à terre. */
+const seTenir = (f: Figurant) => { Object.assign(f, { jeu: [], courses: [], voltes: [], contact: auRepos(f), mord: null, tombe: null, rage: null, tir: null, range: null }); peindre(f, 0); };
+
+/** Ce qu'il plie sous le coup avant que ses jambes lâchent. */
+const PLIE_MS = 120;
+/** Le coup qui l'achève lui jette la tête et le buste en arrière : il ne se redresse pas avant de tomber. */
+const ACHEVE = { penche: -4, hoche: 30, bassin: [-0.2, 0.24] } as const;
+/** Le pion `el` à son repos après ce pas : debout ou à terre ; ce qui l'y mène se joue. */
+export function tenir(el: HTMLElement, couche: boolean, eveille: boolean, vitesse: number): void {
+  const f = figurants.get(el);
+  if (!f) return;
+  const neuf = !f.finesse, change = f.couche !== couche && !neuf && !mouvementReduit();
+  if (couche && f.couche && f.eveille && !eveille && !neuf && !mouvementReduit() && instant(f) === null) { f.eveille = false; f.jeu = [[depart(f, 400, vitesse), -0.7 * DANS_SA_CASE * tourneVers(f), 'assis', 'doux', SUR_UN_COUDE], [400, -DANS_SA_CASE * tourneVers(f), 'surLeDos', 'tombe']]; return; }
+  f.couche = couche; f.eveille = eveille;
+  /** Touché, il plie d'abord sous le coup. */
+  if (change && couche && instant(f) !== null && (f.tombe !== null || f.jeu[f.jeu.length - 1]?.[2] === 'surLeDos')) return;
+  if (change && couche) { const plie = instant(f) !== null && f.jeu.length ? PLIE_MS : 0; f.tombe = depart(f, plie + FIN_DE_LA_CHUTE_MS + (eveille ? SE_REDRESSE_MS : 0), vitesse) + plie; }
+  else if (change) { f.tombe = null; ajouter(f, surPlace(RELEVE, f.sens), RELEVE[RELEVE.length - 1][0], vitesse); }
+  else if (instant(f) === null) { f.finesse = 0; seTenir(f); }
+}
+/** Le pion `el` attend dans cette `situation`, tourné du côté `dx` de qui le menace ; il en prend la garde dès que son jeu finit. */
+export function seCamper(el: HTMLElement, situation: Entourage, dx: number, vitesse: number): void {
+  const f = figurants.get(el);
+  if (!f) return;
+  const sens: Sens = dx ? dx < 0 ? -1 : 1 : tourneVers(f);
+  if (instant(f) !== null) f.aPrendre = [situation, sens];
+  else if (f.finesse && !f.couche && !mouvementReduit()) prendreSaGarde(f, situation, sens, vitesse);
+  else { Object.assign(f, { situation, sens }); if (f.finesse) seTenir(f); }
+}
+/** `f`, au repos, passe à la garde de `situation`, et se tourne vers `sens`. */
+function prendreSaGarde(f: Figurant, situation: Entourage, sens: Sens, vitesse: number): void {
+  f.aPrendre = null;
+  if (f.couche) { f.situation = situation; return; }
+  if (sens === f.sens && JSON.stringify(situation) === JSON.stringify(f.situation)) return;
+  const avant = saisir(f.corps, enScene(f, 0).allure);
+  f.situation = situation;
+  depart(f, SE_CAMPE_MS, vitesse);
+  f.jeu = [[0, 0, 'garde', 'doux', avant], [SE_CAMPE_MS, 0, 'garde']];
+  tourner(f, sens, 2 * VOLTE_MS);
+}
+/** Le temps de changer sa garde. */
+const SE_CAMPE_MS = 420;
+/** Ce que dure une chute. */
+export const FIN_DE_LA_CHUTE_MS = CHUTE[CHUTE.length - 1][0] + 60;
+/** Quand qui tombe touche le sol, une fois plié sous le coup. */
+export const TOUCHE_LE_SOL_MS = PLIE_MS + SES_JAMBES_CEDENT.find(([, , posture]) => posture === 'surLeDos')![0];
+
+/** Arrête ce que joue le pion `el` : il est à son repos. */
+export function immobiliser(el: HTMLElement): void {
+  const f = figurants.get(el);
+  if (f) { f.horloge?.finish(); seTenir(f); }
+}
+
+/** Le temps d'un coup d'un figurant avant qu'il touche. */
+export const AVANT_LE_CHOC_MS = 760;
+/** Le même quand il finit sa course : le coup part dans son élan. */
+export const CHOC_DE_LA_CHARGE_MS = 210;
+/** Le pion `el` finit-il de courir ? */
+export function sElance(el: HTMLElement | null): boolean {
+  const f = el && figurants.get(el), ms = f ? instant(f) : null;
+  return !!f && ms !== null && f.courses.some(({ a }) => Math.abs(ms - a) < 200);
+}
+/** La distance de pied à pied où deux corps se touchent sans arme, aux unités de la figurine. */
+const auContact = (a: Corps, b: Corps | undefined) => 34 + 0.28 * (a.largeur + (b ?? a).largeur);
+/** L'un est devant l'autre, ou derrière, quand moins les sépare de côté. */
+export const EN_FACE = 30;
+/** Ce dont il s'écarte au plus du milieu de son socle, d'un côté : un pied y reste, c'est son corps et son arme qui vont à l'autre. */
+const DANS_SA_CASE = 5;
+const retenu = (x: number): number => Math.max(-DANS_SA_CASE, Math.min(DANS_SA_CASE, x));
+/** Le jeu `pas`, compté depuis le milieu de sa case et mené vers `sens`, à la mesure de sa case. */
+function surPlace(pas: readonly Temps[], sens: Sens): Temps[] {
+  const loin = Math.max(...pas.map(([, x]) => Math.abs(x))), k = Math.min(1, DANS_SA_CASE / (loin || 1));
+  return pas.map(([t, x, ...reste]) => [t, x * k * sens, ...reste]);
+}
+
+/** Les assauts entre lesquels choisit qui tient une hampe, une autre arme à deux mains, une arme à une main, ou aucune ; un voûté griffe. */
+const ASSAUTS_A = { hampe: ['estoc', 'grandCoup', 'estoc'], deux: ['grandCoup', 'taille', 'remontant'], une: ['taille', 'remontant', 'estoc', 'grandCoup'], nue: ['pied', 'epaule'], griffes: ['taille'] } as const satisfies Record<string, readonly NomDAssaut[]>;
+
+/** À quelle hauteur l'arme levée arrête celle de l'autre, en part de celle du cœur ; de combien un fer peut passer derrière qui il frappe. */
+const HAUT_DE_LA_PARADE = { arme: 1.2, arc: 2, aGenoux: 1.6 } as const, TROP_LOIN = 14;
+/** De combien devant lui l'autre lève son arme. */
+const DEVANT_LUI = 19;
+/** Les prises d'un coup que l'autre arrête ; celles d'un coup à qui est tout près. */
+const PARES = [36, 48, 60, 72, 84, 96].flatMap((d) => [0.5, 0.7, 0.85, 1].flatMap((loin) => [-24, 0, 24].map((a) => [d, loin, d + a] as const))), RACCOURCIS = [70, 95, 120, 145].flatMap((d) => [0.6, 0.8, 1].flatMap((loin) => [60, 90, 120, 150].map((a) => [d, loin, a] as const)));
+/** À genoux, son courage brisé, il lève encore l'arme au-dessus de lui ; un arc se tient en travers. */
+const A_GENOUX = { fond: [-0.3, 0, 90], pres: [-0.42, 0, 90], bassin: [-0.06, 0.5], penche: 4, hoche: -8 } as const, ARC_EN_TRAVERS = { arme: [34, 1, 78], libre: [150, 0.7] } as const, HAMPE_DRESSEE = -10;
+
+/** Le temps qu'il tient ses appuis, au plus, avant le coup qui suit. */
+const ENCHAINE_MS = 2000;
+/** Le temps `t` joué sur ces `appuis` : seul son poids passe d'un pied à l'autre, et le talon arrière se lève quand il frappe. */
+function surSesAppuis([ms, , nom, rythme, retouches]: Temps, { x, fond, pres }: Appuis): Temps {
+  const { bassin, pres: [, , talon = 0] }: Pick<Posture, 'bassin' | 'pres'> = { bassin: [0, 0], pres: [0], ...POSTURES[nom], ...retouches };
+  return [ms, x, nom, rythme, { ...retouches, fond: [fond], pres: [pres, 0, talon], bassin: [Math.max(0.02, bassin[0]), bassin[1]] }];
+}
+/** Le pion `el` porte un coup à `vers`, dont le pied est à `[dx, dy]` du sien et le cœur à `coeur` au-dessus, aux unités de la figurine :
+ *  il fait le pas qui met son arme à sa portée, touche à `choc` millisecondes, ou s'y arrête sur l'arme qui le `pare`, et revient ; s'il frappe `encore` après, il tient ses appuis ; il `mord`, ou frappe `deHaut` bien plus petit que lui, et l'`ecrase` : son arme y pèse. Rend où son arme touche, ou sa gueule, depuis son pied. */
+export function frapper(el: HTMLElement, vers: HTMLElement, [dx, dy]: Point, coeur: number, choc: number, graine: number, vitesse: number, { pare = false, encore = false, mord = false, deHaut = false, ecrase = false }: { pare?: boolean; encore?: boolean; mord?: boolean; deHaut?: boolean; ecrase?: boolean } = {}): Point | null {
+  const f = figurants.get(el);
+  if (!f || mouvementReduit()) return null;
+  const { corps, deux } = f, arme = f.arme && !mord, sens: Sens = Math.abs(dx) < 1 ? tourneVers(f) : dx < 0 ? -1 : 1, enFace = Math.abs(dx) < EN_FACE, lance = choc < AVANT_LE_CHOC_MS, choix = ASSAUTS_A[aUneHampe(corps) && !estVoute(corps) ? 'hampe' : deux ? 'deux' : arme ? 'une' : estVoute(corps) ? 'griffes' : 'nue'];
+  /** Derrière ou devant lui, il le touche d'un coup qui y va ; lancé, ou l'autre à terre, il frappe de haut en bas. */
+  const abattu = figurants.get(vers), bas = !!abattu && (abattu.couche || abattu.emoi === 'deroute');
+  const voulu: NomDAssaut = mord ? 'gueule' : arme && enFace && dy ? (dy < 0 ? 'versLeFond' : 'versNous') : arme && (lance || bas) ? 'grandCoup' : bas ? 'pied' : choix[(graine + (choix[graine % choix.length] === f.assaut ? 1 : 0)) % choix.length], long = corps.arme?.auDessus ?? 0;
+  /** L'assaut `nom` : ses temps, celui où il touche, où est alors son arme, et ce qui le sépare de l'autre. */
+  const essai = (nom: NomDAssaut, retouche: (t: Temps) => Temps = (t) => t) => {
+    const temps = assaut(nom, 'porte', choc, { x: 0, sens, echelle: 1, poids: arme ? poidsDe(corps, deux) : undefined }).filter(([t, , posture]) => !(deHaut && posture === 'garde' && t < choc && t > choc - 700)).map((t): Temps => (t[2] === 'elanHaut' ? [t[0] < choc - 400 ? choc - 340 : lance ? choc - 100 : t[0], t[1], t[2], 'doux', deHaut ? { ...t[4], arme: LEVEE_DE_HAUT } : t[4]] : deHaut && t[2] === 'abat' ? [t[0], t[1], t[2], t[3], { ...t[4], ...DE_HAUT, ...(bas ? { penche: 30, bassin: [0.24, 0.26] } : {}) }] : t)).map((t) => (t[0] === choc ? retouche(t) : t)), touche = temps.find(([t]) => t === choc)!;
+    const { allure } = jouer(corps, choc, [touche], { echelle: 1, versLaGauche: sens < 0, objet: 'arme', aDeux: deux ? 1 : 0 }), sur = (loin: number): Point => surLArme(corps, { x: touche[1], y: 0, echelle: 1 }, allure, loin);
+    /** Trop près pour toute sa hampe, il la prend plus haut. */
+    const [fer, poing] = [0.85, 0].map((part) => sur(long * part)[0] * sens), glisse = deux ? Math.min(0.5, (0.85 * Math.max(0, fer - DANS_SA_CASE - Math.abs(dx))) / Math.max(1, fer - poing)) * long : 0, lame = (part: number): Point => sur(long * part - glisse);
+    return { temps, touche, glisse, lame, gueule: mord ? boucheEnScene(corps, { x: touche[1], y: 0, echelle: 1 }, allure) : null, X: dx - (arme ? lame(0.85)[0] : sens * auContact(corps, abattu?.corps)) };
+  };
+  /** Où va son coup : au cœur de l'autre, ou sur l'arme que l'autre lève devant lui. */
+  const sArrete = pare && arme && !enFace, but: Point = sArrete ? [dx - sens * DEVANT_LUI, dy - coeur * HAUT_DE_LA_PARADE[!abattu?.corps.arme?.corde ? 'arme' : bas ? 'aGenoux' : 'arc']] : [dx, dy - coeur];
+  const manqueDe = ({ lame }: ReturnType<typeof essai>) => { const [x, y] = lame(sArrete ? 0.7 : 0.85), X = but[0] - x; return Math.hypot(X - retenu(X), y - but[1]); };
+  /** De tous les gestes `prises`, celui dont l'arme arrive au plus près. */
+  const auPlusPres = (nom: NomDAssaut, prises: readonly (readonly [direction: number, loin: number, angle: number])[]) => prises.map((prise) => essai(nom, ([t, x, posture, r, q]) => [t, x, posture, r, { ...q, arme: prise }])).reduce((a, b) => (manqueDe(b) < manqueDe(a) ? b : a));
+  const droit = sArrete ? auPlusPres('taille', PARES) : essai(voulu);
+  /** Un fer qui passerait loin derrière l'autre raccourcit son geste ; de haut, il tombe juste. */
+  const { temps: entier, touche, glisse, lame, gueule, X } = !sArrete && arme && !enFace && (sens * droit.X < -TROP_LOIN || deHaut) ? auPlusPres('grandCoup', RACCOURCIS) : droit, tenue = touche[4]?.arme;
+  const joues: readonly Temps[] = sArrete ? [...entier.filter(([t]) => t <= choc), [choc + 120, touche[1], 'fente', 'doux', touche[4]], [choc + 280, touche[1], 'fente', 'jete', { ...touche[4], arme: [tenue![0] - 26, 0.9, tenue![2]! - 40], bassin: [0.3, 0.2], penche: 14 }], [choc + 900, 0, 'garde']]
+    : droit.touche === touche ? entier : entier.map(([t, x, posture, r, q]) => [t, x, posture, r, posture === 'abat' ? { ...q, arme: tenue! } : q]);
+  /** Une massue ne pèse pas sur qui gît : elle s'en relève aussitôt. */
+  const ramene = deHaut && abattu?.couche;
+  const temps = ramene ? joues.filter(([t, , posture]) => posture !== 'abat' || t <= choc + 200).map(([t, x, posture, rythme, q]): Temps => [t, x, posture, posture === 'garde' && t > choc ? 'jete' : rythme, q]) : joues;
+  /** Son arme rebondit sur qui gît : on le voit encaisser ; elle quitte vite qui tient debout, qu'on voie ce que le coup lui fait. Sa gueule le secoue, et lâche sans hâte. */
+  const rebond = mord ? 1 : abattu?.couche ? 0.36 : 0.45;
+  const jeu = temps.map(([t, x, ...reste], i, { length }): Temps => [t > choc ? choc + (t - choc) * rebond + (ecrase ? PESE_MS : 0) : t, i > 0 && i < length - 1 ? retenu(x + X) : x, ...reste]);
+  const tenus = f.choc === f.porte && tourneVers(f) === sens && instant(f) !== null ? f.appuis : null, t0 = depart(f, choc + (encore ? ENCHAINE_MS : 900), vitesse), { fond, pres }: Pick<Posture, 'fond' | 'pres'> = { fond: [0], pres: [0], ...POSTURES[touche[2]], ...touche[4] };
+  /** D'un coup au suivant, il reprend son élan sur ses pieds, qui ne bougent pas. */
+  const appuis = tenus ?? { x: retenu(touche[1] + X), fond: fond[0], pres: pres[0] }, au = appuis.x - touche[1], dernier = jeu.length - 1;
+  /** Il lève son arme sans hâte, son dernier coup à peine fini ; pour se tourner, il se redresse d'abord. */
+  const vire = !lance && instant(f) !== null && tourneVers(f) !== sens, armer = choc - (vire ? (mord ? 300 : 330) : 350);
+  const suite: Temps[] = !tenus && !vire ? jeu.map((t, i) => (encore && i === dernier ? surSesAppuis(t, appuis) : t))
+    : [...(vire ? [[120, 0, 'garde'] as Temps] : []), ...jeu.flatMap((t, i): Temps[] => {
+      if (i === dernier) return [encore ? surSesAppuis(t, appuis) : t];
+      if (t[2] === 'garde' || (t[0] < choc && jeu[i + 1][2] === t[2] && jeu[i + 1][0] < choc)) return [];
+      const pas: Temps = t[0] < choc ? [Math.max(t[0], armer), t[1], t[2], 'doux', t[4]] : t;
+      return [tenus ? surSesAppuis(pas, appuis) : pas];
+    })];
+  f.appuis = encore && (arme || mord) ? appuis : null; f.assaut = voulu;
+  f.choc = f.porte = t0 + choc; f.attend = true;
+  f.prise = [glisse, t0 + choc, t0 + Math.max(0, choc - 460)];
+  if (f.arme && !corps.arme?.crosse && !corps.arme?.corde && !encore && f.contact?.[1] !== Infinity) f.contact = [t0 + choc, Infinity];
+  tourner(f, sens, t0 + Math.max(vire ? 300 : VOLTE_MS, choc - AVANT_LE_CHOC_MS));
+  /** Lancé, il ne repasse pas par la garde. */
+  ajouter(f, lance ? suite.filter(([t, , posture], i) => t > 40 && !(i < 2 && posture === 'garde')) : suite, choc + 900, vitesse);
+  if (mord) f.mord = t0 + choc;
+  if (!arme) return gueule && [gueule[0] + au, gueule[1]];
+  /** De son arme, le point le plus proche de là où va son coup. */
+  const ecart = ([x, y]: Point) => Math.hypot(x + au - but[0], y - but[1]);
+  const [x, y] = [0.45, 0.55, 0.65, 0.75, 0.85, 0.95].map(lame).reduce((a, b) => (ecart(b) < ecart(a) ? b : a));
+  return [x + au, y];
+}
+
+/** Ce que joue qui envoie chaque projectile : l'arc et l'arme qui s'épaule suivent l'arme en main. */
+const TIR_DE = {
+  fleche: 'arc', carreau: 'arbalete', balle: 'epaule', boulet: 'sort', pierre: 'fronde', 'objet-lance': 'jet', 'trait-magique': 'sort', 'jet-de-flammes': 'sort', 'jet-de-souffle': 'souffle', eclair: 'sort', rayon: 'sort',
+} as const satisfies Record<NomDeProjectile, NomDeTir>;
+/** Le tir de `f` qui envoie `projectile`, ou un sort sans vol. */
+function tirDe({ corps: { arme }, deux }: Figurant, projectile: NomDeProjectile | null): NomDeTir {
+  const nom = projectile ? TIR_DE[projectile] : 'sort';
+  return nom === 'arc' && !arme?.corde ? 'fronde' : (nom === 'epaule' || nom === 'arbalete') && !(arme?.crosse && deux) ? 'poing' : nom;
+}
+/** Le temps que prend le pion `el`, si le studio le joue, avant que parte ce qu'il envoie. */
+export const avantLeTir = (el: HTMLElement | null): number => (estJoue(el) ? AVANT_LE_TIR_MS : 0);
+/** Le pion `el` envoie à `part` millisecondes `projectile`, ou un sort, vers qui se tient à `[dx, dy]` de son pied ; rend d'où part la flèche d'un arc, depuis son pied, aux unités de la figurine. */
+export function tirer(el: HTMLElement, projectile: NomDeProjectile | null, [dx, dy]: Point, part: number, vitesse: number): Point | null {
+  const f = figurants.get(el);
+  if (!f || mouvementReduit()) return null;
+  const sens: Sens = Math.abs(dx) < 1 ? tourneVers(f) : dx < 0 ? -1 : 1, nom = tirDe(f, projectile), fin = part + apresLeTir(nom), t0 = depart(f, fin, vitesse);
+  f.tir = [nom, t0 + part, Math.atan2(-dy, Math.abs(dx))];
+  tourner(f, sens, t0 + Math.max(VOLTE_MS, part - AVANT_LE_TIR_MS));
+  ajouter(f, tir(nom, part, { x: 0, sens, echelle: 1 }), fin, vitesse);
+  if (nom !== 'arc') return null;
+  const { place, allure } = enScene(f, t0 + part), [x, y] = mainEnScene(f.corps, place, allure, 0);
+  return [x - PIED[0], y - PIED[1]];
+}
+
+/** Où passe l'arme que tient le pion `el`, du poing à la pointe, de son pied, aux unités de la figurine. */
+export function leLongDeLArme(el: HTMLElement): Point[] {
+  const f = figurants.get(el);
+  if (!f?.arme || f.couche) return [];
+  const { place, allure } = enScene(f, instant(f) ?? 0), long = f.corps.arme?.auDessus ?? 0;
+  return allure.mains ? [0, 0.25, 0.5, 0.75, 1].map((part) => surLArme(f.corps, { ...place, x: place.x - PIED[0], y: 0 }, allure, long * part)) : [];
+}
+/** Où est la main libre du pion `el`, de son pied, aux unités de la figurine. */
+export function mainLibre(el: HTMLElement): Point | null {
+  const f = figurants.get(el);
+  if (!f) return null;
+  const { place, allure } = enScene(f, vuCetteImage(f)), [x, y] = mainEnScene(f.corps, place, allure, 0);
+  return [x - PIED[0], y - PIED[1]];
+}
+/** Le milieu d'un corps à terre, en arrière de son pied et au-dessus du sol, aux unités de la figurine. */
+export const DU_GISANT = [14, 9] as const;
+/** Ce qu'il reste au sol sous les yeux de tous, avant que le plateau dise qu'il y est. */
+const RESTE_A_TERRE_MS = 4000;
+/** Sa chute finie à `ms`, `f` gît : ce qu'il fait ensuite part de là. */
+function finirDeTomber(f: Figurant, ms: number): void {
+  if (f.tombe !== null && f.tombe + FIN_DE_LA_CHUTE_MS <= ms) Object.assign(f, { jeu: [...tous(f)], tombe: null });
+}
+/** Le pion `el` reçoit à `choc` millisecondes un coup de qui se tient du côté `dx` : il le prend, le pare ou l'évite, et tombe
+ *  s'il gît après lui ; `aTerre`, il ne se relève pas de celui qui l'a renversé. */
+export function recevoir(el: HTMLElement, issue: keyof typeof RECEPTIONS, dx: number, choc: number, vitesse: number, aTerre: boolean): void {
+  const f = figurants.get(el);
+  if (!f || mouvementReduit()) return;
+  const joue: readonly Temps[] = RECEPTIONS[issue], reste = aTerre && issue === 'critique', abattu = aTerre && issue === 'touche', pas = reste ? joue.slice(0, joue.findIndex(([, , posture]) => posture === 'assis')) : issue === 'critique' ? [...joue, [joue[joue.length - 1][0] + 260, 0, 'garde'] as Temps] : abattu ? joue.map(([t, x, posture, rythme, q]): Temps => [t, x, posture, rythme, posture === 'plie' ? { ...q, ...ACHEVE } : q]) : joue;
+  const sens: Sens = dx < 0 ? -1 : dx > 0 ? 1 : f.sens, fin = choc + pas[pas.length - 1][0] + (reste || abattu ? RESTE_A_TERRE_MS : 60), t0 = depart(f, fin, vitesse);
+  finirDeTomber(f, t0 + choc);
+  if (f.couche && f.tombe === null) {
+    const gite = -DANS_SA_CASE * tourneVers(f);
+    if (issue === 'touche' || issue === 'critique') f.jeu = [...f.jeu.filter(([t]) => t < t0 + choc), ...SOUBRESAUT.map(([t, , ...reste]): Temps => [t0 + choc + t, gite, ...reste])];
+    return;
+  }
+  f.choc = t0 + choc; f.attend = true;
+  tourner(f, sens, t0 + Math.max(VOLTE_MS, choc - 420));
+  if (abattu || f.tombe !== null) f.tombe = t0 + choc + PLIE_MS;
+  /** Ce qu'il lève pour parer, debout ou à genoux ; le coup paré, une hampe se dresse contre lui au lieu de pencher sur l'autre. */
+  const pose = (posture: Temps[2]) => (posture === 'pare' ? { ...(f.corps.arme?.corde ? ARC_EN_TRAVERS : {}), ...(f.emoi === 'deroute' ? A_GENOUX : {}) } : {});
+  ajouter(f, surPlace(pas, sens).map(([t, x, posture, rythme, retouches]): Temps => [Math.max(0, choc + t), x, posture, rythme, { ...retouches, ...pose(posture), ...(issue === 'pare' && t > 200 && retouches?.arme && aUneHampe(f.corps) ? { arme: [retouches.arme[0], retouches.arme[1], HAMPE_DRESSEE] } : {}) }]), fin, vitesse);
+}
+/** Où le pion `el` tient à `ms` millisecondes l'arme qu'il lève pour parer, de son pied, aux unités de la figurine ; `null` sans elle. */
+export function ouIlPare(el: HTMLElement, ms: number): Point | null {
+  const f = figurants.get(el);
+  if (!f?.arme || f.couche) return null;
+  const { place, allure } = enScene(f, (instant(f) ?? 0) + ms);
+  if (!allure.mains) return null;
+  const [x, y] = surLArme(f.corps, place, allure, 0.45 * (f.corps.arme?.auDessus ?? 0));
+  return [x - PIED[0], y - PIED[1]];
+}
+/** Le pion `el` rugit, `t0` millisecondes plus tard, tourné vers `sens` ; il se ramasse pour s'élancer `elan` millisecondes après, au lieu de se remettre en garde. */
+export const rugir = (el: HTMLElement, t0: number, vitesse: number, sens?: Sens, elan?: number): void => clamer(el, elan === undefined ? RAGE : [...RAGE.filter(([t]) => t < RUGIT_MS[1]), [elan, 0, ...RAMASSE]], t0, vitesse, sens);
+/** Le pion `el` encourage les siens, `t0` millisecondes plus tard. */
+export const haranguer = (el: HTMLElement, t0: number, vitesse: number): void => clamer(el, HARANGUE, t0, vitesse);
+/** Le pion `el`, debout, joue `jeu` à la suite de ce qu'il fait, `t0` millisecondes plus tard, tourné du côté `dx`. */
+function enchainer(el: HTMLElement | null, jeu: readonly Temps[], t0: number, vitesse: number, dx = 0): void {
+  const f = el && figurants.get(el);
+  if (!f || f.couche || mouvementReduit()) return;
+  const fin = t0 + jeu[jeu.length - 1][0], sens: Sens = dx ? dx < 0 ? -1 : 1 : tourneVers(f);
+  tourner(f, sens, depart(f, fin, vitesse) + t0 + VOLTE_MS);
+  ajouter(f, plusTard(surPlace(jeu, sens), t0), fin, vitesse);
+}
+/** Le pion `el` manque ce qu'il tentait : il en baisse la tête. */
+export const depiter = (el: HTMLElement | null, vitesse: number): void => enchainer(el, DEPIT, 0, vitesse);
+/** Le pion `el` panse qui se tient du côté `dx`, ou se panse (`null`). */
+export const soigner = (el: HTMLElement, dx: number | null, t0: number, vitesse: number): void => enchainer(el, dx === null ? SOIGNE.soi : SOIGNE.autre, t0, vitesse, dx ?? 0);
+/** Le pion `el` répond au cri qui vient du côté `dx` : il le `brave`, ou il en sursaute. */
+export const repondre = (el: HTMLElement, brave: boolean, dx: number, t0: number, vitesse: number): void => enchainer(el, brave ? BRAVE : TRESSAILLE, t0, vitesse, dx);
+/** Le pion `el` rompt le combat avec qui se tient du côté `dx`. */
+export const rompre = (el: HTMLElement, dx: number, t0: number, vitesse: number): void => enchainer(el, ROMPT, t0, vitesse, dx);
+/** Le pion `el` joue `debout`, ou crie d'où il gît, la bouche ouverte pendant `RUGIT_MS`. */
+function clamer(el: HTMLElement, debout: readonly Temps[], t0: number, vitesse: number, sens?: Sens): void {
+  const f = figurants.get(el);
+  if (!f || mouvementReduit()) return;
+  const jeu = f.couche ? RAGE_A_TERRE : debout, duree = jeu[jeu.length - 1][0], de = depart(f, t0 + duree, vitesse) + t0;
+  finirDeTomber(f, de);
+  /** À terre, il crie du côté où il est tombé. */
+  if (sens && !f.couche) tourner(f, sens, de + VOLTE_MS);
+  f.rage = de;
+  f.jeu = [...f.jeu.filter(([t]) => t < de), ...plusTard(surPlace(jeu, tourneVers(f)), de)];
+}
+export type Emoi = keyof typeof EMOIS;
+/** L'émoi que disent les `marques` d'un combattant : sa déroute, à défaut sa peur. */
+export const emoiDe = (marques: readonly { visuel: string | null }[]): Emoi | null => (['deroute', 'effroi'] as const).find((emoi) => marques.some(({ visuel }) => visuel === emoi)) ?? null;
+/** Le pion `el` vit cet `emoi`, qui change sa garde ; il le `joue` quand il en est saisi, tourné vers qui le cause, du côté `dx`. */
+export function eprouver(el: HTMLElement, emoi: Emoi | null, joue: boolean, vitesse: number, dx = 0): void {
+  if (emoi) el.dataset.emoi = emoi; else delete el.dataset.emoi;
+  const f = figurants.get(el);
+  if (!f || f.emoi === emoi) return;
+  const avant = f.emoi ? GARDE_DE[f.emoi] : 'garde';
+  f.emoi = emoi;
+  if (emoi && joue && !f.couche && !mouvementReduit()) {
+    const pas: readonly Temps[] = EMOIS[emoi], t0 = depart(f, pas[pas.length - 1][0], vitesse);
+    if (dx) tourner(f, dx < 0 ? -1 : 1, t0 + VOLTE_MS);
+    ajouter(f, surPlace(pas.map(([t, x, posture, ...reste]): Temps => [t, x, t ? posture : avant, ...reste]), tourneVers(f)), pas[pas.length - 1][0], vitesse);
+  } else if (instant(f) === null && f.finesse) seTenir(f);
+}
+/** Tourne `f` vers `sens` à l'instant `ms` de son horloge. */
+function tourner(f: Figurant, sens: Sens, ms: number): void {
+  f.voltes = f.voltes.filter(([t]) => t < ms);
+  if (sens !== tourneVers(f)) f.voltes.push([ms, sens]);
+}
+
+/** Ce qu'une foulée couvre d'un mètre, aux unités de la figurine : le même quel que soit le sens du chemin à l'écran. */
+const FOULEE_PAR_METRE = 32;
+/** Le temps que prend qui charge pour se ramasser avant de partir. */
+export const ELAN_DE_CHARGE_MS = 380;
+/** Ce que tient son élan, l'arme levée, qui charge tant que son coup n'est pas parti. */
+const ATTEND_SON_COUP_MS = 260;
+/** Le temps que prend le pion `el` pour se retourner avant de partir par les abscisses `xs`, quand elles le mènent d'abord dans son dos. */
+export function seRetourne(el: HTMLElement, xs: readonly number[]): number {
+  const f = figurants.get(el), dx = xs.slice(1).map((x, i) => x - xs[i]).find((d) => Math.abs(d) > 1);
+  return f && dx !== undefined && Math.sign(dx) !== tourneVers(f) ? SE_RETOURNE_MS : 0;
+}
+/** Le pion `el` court le long de `pas`, ou s'y traîne s'il gît, la durée de chacun, ses mètres et de combien il va à droite de l'écran, à partir de `t0` ; qui charge se ramasse d'abord (`ELAN_DE_CHARGE_MS`). */
+export function courir(el: HTMLElement, pas: readonly (readonly [ms: number, metres: number, dx: number])[], t0: number, vitesse: number, charge = false): void {
+  const f = figurants.get(el);
+  if (!f || !pas.length || mouvementReduit()) return;
+  const duree = pas.reduce((d, [ms]) => d + ms, 0), de = depart(f, t0 + duree + 300 + (charge ? ATTEND_SON_COUP_MS : 0), vitesse) + t0, etapes: [number, number][] = [[de, 0]];
+  if (f.couche) {
+    const traine = Math.max(0, de - S_ASSOIT_MS), dx = pas.reduce((x, [, , d]) => x + d, 0);
+    finirDeTomber(f, traine);
+    if (Math.abs(dx) > 1) tourner(f, dx < 0 ? 1 : -1, traine + S_ASSOIT_MS);
+    const jeu = plusTard(surPlace(seTraine(duree), tourneVers(f)), traine);
+    f.horloge!.effect!.updateTiming({ duration: Math.max(f.horloge!.effect!.getTiming().duration as number, jeu[jeu.length - 1][0]) });
+    f.jeu = [...f.jeu.filter(([t]) => t < traine), ...jeu];
+    return;
+  }
+  let droit = true;
+  for (const [ms, metres, dx] of pas) {
+    const [t, chemin] = etapes[etapes.length - 1];
+    /** Il part tourné du côté où son chemin le mène d'abord. */
+    if (Math.abs(dx) > 1) { const part = droit && charge ? Math.max(0, de - ELAN_DE_CHARGE_MS) : de; tourner(f, dx < 0 ? -1 : 1, droit ? (charge ? part + 2 * VOLTE_MS : Math.max(VOLTE_MS, de - SE_RETOURNE_MS / 3)) : Math.max(t, de + VOLTE_MS)); droit = false; }
+    etapes.push([t + ms, chemin + metres * FOULEE_PAR_METRE]);
+  }
+  const course = { de, a: de + duree, etapes, charge };
+  f.courses.push(course);
+  if (f.contact) f.contact = [f.contact[0], course.de + 1];
+  const arrivee = saisir(f.corps, enScene(f, course.a - 1).allure), avant = f.jeu.filter(([t]) => t <= course.a - 1);
+  const prend: Temps[] = charge ? [[Math.max(0, de - ELAN_DE_CHARGE_MS), 0, 'garde'], [Math.max(1, de - 130), 0, ...RAMASSE], [Math.max(2, de), 0, ...RAMASSE]] : [[de, 0, 'garde']], fini = avant.length ? avant[avant.length - 1][0] : -1;
+  f.jeu = [...avant, ...prend.filter(([t]) => t > fini), [course.a, 0, 'garde', 'doux', arrivee], ...(charge ? [[course.a + ATTEND_SON_COUP_MS, 0, 'garde', 'doux', arrivee] as Temps] : []), [course.a + (charge ? ATTEND_SON_COUP_MS : 0) + 280, 0, 'garde']];
+}

@@ -2,26 +2,28 @@ import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { aiAvailableFreeAttack, openAttackCascade } from './combat/attaque';
 import { autoCleave, accorderLAttaqueGratuite } from './combat/suiteDuCoup';
 import { doAttack } from './combat/porterLeCoup';
 import { jouerLApresCoup } from './combat/apresLeCoup';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { MAIN_RENDUE } from './effets/marche';
 import { avanceEtapeCascade, jouerLaFrappe } from './cascade.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 import { fixtureText } from '../i18n/fixtureText';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -34,9 +36,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
 const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (combattantDeTest({ id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [sword], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200),
-     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
+     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }));
 
 /** `heros` = nombre de héros ADJACENTS à l'ennemi (le balayage a besoin de cibles suivantes) ;
  *  `gmSeat` pose un siège MJ, donc un attaquant PILOTÉ (chemin `openSurfacedDefense`). */
@@ -100,7 +102,7 @@ describe('Fenêtre de défense — ce que la fermeture joue (#1858)', () => {
 });
 
 /** Touche qui BALAIE (LDB 85 l.362 : « Toutes les frappes réussies… ») — de quoi lancer `autoCleave`. */
-const toucheQuiBalaie = (): AttackResult => ({ hit: true, cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } as unknown as AttackResult);
+const toucheQuiBalaie = (): AttackResult => (naitreLaTouche({ cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'));
 
 describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouverture (#1858)', () => {
   // K1 — chaque producteur déclare EXACTEMENT ce que la fenêtre porte.
@@ -241,7 +243,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     poserLElan(enemy, 1);
     banc.getState().battle!.balayagesDuTour = [enemy.id]; // la chaîne de ce Tour est ouverte
     accorderLAttaqueGratuite(banc.getState, banc.setState, enemy,
-      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: heros[0].id, cap: 1, key: 'assaut-feroce' }, {});
+      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }, { targetId: heros[0].id, cap: 1, key: 'assaut-feroce' }, {});
     expect(defenseEnCours(banc.getState())!.defenderId, 'la gratuite attend la défense de sa cible').toBe(heros[0].id);
     const chaine = { mode: 'chaine', hitIds: [heros[0].id, heros[1].id], n: 1, bcc: 9, fm: false } as const;
     expect(jouerLApresCoup(banc.getState, banc.setState, { attackerId: enemy.id, targetId: heros[1].id, weapon: sword, res: toucheQuiBalaie(), suite: { passe: PASSE, enchainement: { ...chaine, hitIds: [...chaine.hitIds] } }, depuis: 'suite' })).toBe(true);
@@ -317,7 +319,7 @@ describe('Gratuite qui balaie : l’Action d’origine au bout de la chaîne (#1
 /** Un attaquant mis HORS DE COMBAT pendant son propre coup n'enchaîne rien : ni balayage
  *  (LDB 14 l.9, LDB 85 l.362), ni 2ᵉ frappe (LDB 10 l.763-769). */
 describe('Suite d’un coup dont l’attaquant est hors de combat', () => {
-  const horsDeCombat = (enemy: Combatant) => { enemy.wounds.current = 0; (enemy as { dead?: boolean }).dead = true; };
+  const horsDeCombat = (enemy: Combatant) => { poserLesBlessures(enemy, { ...enemy.wounds, current: 0 }); (enemy as { dead?: boolean }).dead = true; };
 
   it('aucun maillon de balayage ne s’ouvre', () => {
     const { enemy, heros } = setup(false, 2);
@@ -383,7 +385,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     const { h, e2 } = setupHeros();
     banc.setState({ pendingCleave: { attackerId: 'h', hitIds: ['e1'], count: 0, fm: false, restitution: { prevActed: false } } });
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
-    h.wounds.current = 0; (h as { dead?: boolean }).dead = true;
+    poserLesBlessures(h, { ...h.wounds, current: 0 }); (h as { dead?: boolean }).dead = true;
     jouerLApresCoup(banc.getState, banc.setState, { attackerId: 'h', targetId: e2.id, weapon: sword, res: toucheDuHeros(false),
       suite: { passe: PASSE, restitution: { prevActed: false }, enchainement: { mode: 'balayage', wasChain: true } }, depuis: 'oupsAttaquant' });
     const st = banc.getState();
@@ -399,7 +401,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     h.characteristics['capacite-de-combat'] = 95; poserLElan(h, 1);
     e1.characteristics['capacite-de-combat'] = 5; e1.characteristics.agilite = 5;
     accorderLAttaqueGratuite(banc.getState, banc.setState, h,
-      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' }, {});
+      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' }, {});
     jouerLaFrappe(banc.getState, 12);
     expect(banc.getState().battle!.combatants.find((c) => c.id === e1.id)!.wounds.current, 'la gratuite a touché e1').toBeLessThan(200);
     expect(banc.getState().pendingCleave?.attackerId, 'la chaîne est offerte au héros').toBe('h');
@@ -423,7 +425,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     banc.setState({ pendingCleave: { attackerId: 'h', hitIds: ['e1'], count: 0, fm: false, restitution: { prevActed: false } } });
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     accorderLAttaqueGratuite(banc.getState, banc.setState, h,
-      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', avantageOuMouvement: true }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' }, {});
+      { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }, { targetId: e1.id, cap: 1, key: 'assaut-feroce' }, {});
     jouerLaFrappe(banc.getState, 12);
     expect(banc.getState().battle!.combatants.find((c) => c.id === e1.id)!.wounds.current, 'la gratuite a touché e1').toBeLessThan(200);
     expect(banc.getState().pendingCleave?.restitution, 'la restitution d’ouverture reste celle de la chaîne').toEqual({ prevActed: false });

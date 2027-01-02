@@ -8,7 +8,7 @@ import { draineCascade } from './cascade.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock } from './combat/incantation';
 import { etatDeTourNeuf } from './combat/tour';
-import { emptyScene, structureIsDown, type Scene, type WallSeg } from './monde/scene';
+import { structureIsDown, type Scene, type WallSeg } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
@@ -22,6 +22,7 @@ import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDuProcessus();
 const STRUCTURE = { kind: 'ouvrage', who: 'target', sortes: ['structure'] };

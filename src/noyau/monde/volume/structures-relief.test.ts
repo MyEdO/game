@@ -5,7 +5,7 @@ import { WALL_PARTS, type WallPart } from '../../../data/schemas/structureAppear
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../../../data/schemas/datasets';
 import { structureAppearance } from './structures';
-import { FASCIA_THICK_M, roofFasciaThickM, roofMaterial } from './matieres';
+import { FASCIA_THICK_M } from './matieres';
 import { RELIEF_PART_KEYS, schema } from '../../../data/schemas/defs/scene/structureAppearance';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
 import { catalogueDeTest } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -103,14 +103,6 @@ describe('RELIEF ÉDITABLE — la surcharge par apparence (et par matériau de t
     const surchargee: StructureAppearanceDef = { ...plain, relief: { thick: { gravats: 1.4 } } };
     expect(wallPartDepthM(surchargee, 'gravats', wallM)).toBeCloseTo(1.4, 12);
     expect(wallPartDepthM(surchargee, 'gravats-tas', wallM)).toBeCloseTo(0.8, 12);
-  });
-
-
-  it('`fasciaThickM` d’un matériau de toit remplace l’épaisseur par défaut de la planche de rive', () => {
-    const tuile = roofMaterial('couverture-du-banc', cat);
-    expect(tuile.fasciaThickM).toBeUndefined();
-    expect(roofFasciaThickM(tuile)).toBe(FASCIA_THICK_M);
-    expect(roofFasciaThickM({ ...tuile, fasciaThickM: 0.42 })).toBe(0.42);
   });
 });
 

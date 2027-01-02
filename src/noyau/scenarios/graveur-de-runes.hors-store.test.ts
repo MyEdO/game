@@ -53,7 +53,7 @@ const sortir = (banc: Banc): void => {
   clore(banc);
   prendreEnMain(banc, DURIN, 'hache-naine');
   prendreEnMain(banc, SNORRI, 'marteau-nain');
-  banc.actions.avancerDUnPas('avant');
+  banc.actions.cliquerLaCase({ x: 4, y: 4 });
   banc.actions.fenetreValider('debutDuRound');
 };
 /** `heros`, à son tour, charge l'orque et le touche au d100 12, le dé de défaut à `defaut` ; rend ce qu'en dit le journal. */

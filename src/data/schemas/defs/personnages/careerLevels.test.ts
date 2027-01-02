@@ -3,6 +3,8 @@
  * un Standing entier de 0 sans borne haute. Un libellé, un Échelon hors vocabulaire ou un Standing négatif ou
  * fractionnaire saisis au Compendium sont refusés comme toute donnée invalide. LDB 08 l.9, l.101
  */
+import { entreeDe } from '../../catalogue/catalogue';
+import { specLabel } from '../../catalogue/libelles';
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from '../../validate';
 import careerLevelsJson from '../../../careerLevels.json';
@@ -12,12 +14,12 @@ import { parserSousCatalogue } from '../../catalogue/references';
 import { ficheDeHerosSchema } from '../../grammaire/ficheDeHeros';
 import { CHAR_KEYS } from '../../../../engine/types';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
-import { findBookById, findCareerById, refLabel, specLabel } from '../../../index';
+import { refLabel } from '../../../index';
 import { rangDeLEmplacement } from '../../grammaire/avancement';
 import { versDisque } from '../../grammaire/prose';
 import type { RefASpecialisation } from '../../grammaire/ref';
 import { violationsDesLivres } from '../../../../../scripts/source/porteDuSource.mjs';
-import { fichierDuChapitre } from '../../source/decoupe';
+import { fichierDuChapitre } from '../../source/decoupe/chapitre';
 import { parseLineCitation } from '../../../../../scripts/guards/lib/folioLineAlign.mjs';
 
 type Niveau = { id: string; statut: unknown; [k: string]: unknown };
@@ -74,7 +76,7 @@ describe('careerLevels — identité `<career>-<level>`, suite de Niveaux, Sché
     const marquees = doc.filter((n) => n.carriere.id === doc[i].carriere.id).flatMap((n) => n.characteristics);
     const libre = CHAR_KEYS.find((k) => !marquees.includes(k))!;
     doc[i] = { ...doc[i], characteristics: [...doc[i].characteristics, libre] };
-    expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`« ${doc[i].id} » ouvre 2 caractéristique(s) — le Schéma de Progression en ouvre 1 au niveau 2`);
+    expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`« ${doc[i].id} » ouvre 2 caractéristiques — le Schéma de Progression en ouvre 1 au niveau 2`);
   });
   it('une caractéristique marquée à deux Niveaux d’une carrière est refusée, nommée', () => {
     const doc = propres();
@@ -151,7 +153,7 @@ describe('careerLevels — lignes de fixture : 1 à 5, 3 à 5, un alternatif de 
   it.each<[string, readonly unknown[], string]>([
     ['un trou', niveaux.filter((n) => n.id !== `${etude}-4`), `les niveaux de la carrière « ${etude} » se suivent sans trou ni doublon — niveaux présents [1, 2, 3, 5]`],
     ['aucun niveau', niveaux.filter((n) => !n.id.startsWith(suite)), `la carrière « ${suite} » n’a aucun niveau`],
-    ['trop peu de marques au premier niveau d’une carrière 3 à 5', avec(`${suite}-3`, { characteristics: ['force', 'endurance', 'agilite'] }), `« ${suite}-3 » ouvre 3 caractéristique(s) — le Schéma de Progression en ouvre 5 au niveau 3`],
+    ['trop peu de marques au premier niveau d’une carrière 3 à 5', avec(`${suite}-3`, { characteristics: ['force', 'endurance', 'agilite'] }), `« ${suite}-3 » ouvre 3 caractéristiques — le Schéma de Progression en ouvre 5 au niveau 3`],
     ['un gain après le premier niveau', avec(`${suite}-4`, { skills: [gain], gain }), `« ${suite}-4 » porte une compétence de gain — seul le premier niveau de la carrière (3) en porte une`],
     ['un niveau propre sans carrière', avec(`${autre}-4`, { carriere: undefined }), `« ${autre}-4 » n’a pas de \`carriere\``],
     ['un niveau propre sans rang', avec(`${autre}-4`, { niveau: undefined }), `« ${autre}-4 » n’a pas de \`niveau\``],
@@ -163,7 +165,7 @@ describe('careerLevels — lignes de fixture : 1 à 5, 3 à 5, un alternatif de 
     ['un alternatif d’un premier niveau', avec(variante, { alternatifA: [`${suite}-3`] }), `« ${variante} » remplace « ${suite}-3 », premier niveau de sa carrière`],
     ['un alternatif d’un alternatif', [...niveaux, alternatifDeTest('second-de-test', [variante])], `« second-de-test » remplace « ${variante} », lui-même alternatif`],
     ['un alternatif de deux niveaux d’une même carrière', avec(variante, { alternatifA: [`${etude}-2`, `${autre}-2`, `${etude}-3`] }), `« ${variante} » remplace « ${etude}-2 » et « ${etude}-3 », deux niveaux de la carrière « ${etude} »`],
-    ['un alternatif à deux marques', avec(variante, { characteristics: ['force', 'agilite'] }), `« ${variante} » ouvre 2 caractéristique(s) — le niveau remplacé « ${etude}-2 » en ouvre 1`],
+    ['un alternatif à deux marques', avec(variante, { characteristics: ['force', 'agilite'] }), `« ${variante} » ouvre 2 caractéristiques — le niveau remplacé « ${etude}-2 » en ouvre 1`],
     ['un alternatif d’un niveau inconnu', avec(variante, { alternatifA: ['niveau-inconnu'] }), '« niveau-inconnu » est absent du catalogue des niveaux de carrière'],
   ])('%s est refusé, nommé', (_cas, entrees, message) => {
     expect(juger(entrees)).toContain(message);
@@ -246,7 +248,7 @@ const cleDeLibelle = (s: string): string =>
 function nomme(imprimee: string, r: RefASpecialisation): boolean {
   const [, base, parenthese] = /^(.*?)\s*(?:\((.*)\))?$/.exec(imprimee.replace(/\*/g, '').trim())!;
   if (cleDeLibelle(base) !== cleDeLibelle(String(refLabel('skills', { id: r.id })))) return false;
-  if (r.spec !== undefined) return parenthese !== undefined && cleDeLibelle(parenthese) === cleDeLibelle(String(specLabel('skills', r.id, r.spec)));
+  if (r.spec !== undefined) return parenthese !== undefined && cleDeLibelle(parenthese) === cleDeLibelle(String(specLabel('skills', r.id, r.spec, catalogueDuProcessus())));
   return r.choix !== undefined || parenthese === undefined;
 }
 
@@ -262,7 +264,7 @@ describe('careerLevels — le `gain` de chaque Niveau 1 est la Compétence que l
       const texte = chapitres.find((c) => c.fichier === fichier)?.texte;
       if (texte === undefined) return [`${n.id} : aucun chapitre ${cite.chapter}`];
       const source = competencesDuSource(texte.split('\n'), cite.line);
-      const remplacee = findCareerById(n.carriere.id)?.aLaPlaceDe?.id;
+      const remplacee = entreeDe('careers', n.carriere.id, catalogueDuProcessus())?.aLaPlaceDe?.id;
       if (source === null && remplacee) return JSON.stringify(n.gain) === JSON.stringify(niveaux.find((x) => x.carriere.id === remplacee)?.gain) ? [] : [`${n.id} : gain ${JSON.stringify(n.gain)}, autre que celui de « ${remplacee} »`];
       if (source === null) return [`${n.id} : aucune ligne des Compétences après la l.${cite.line} du chapitre ${cite.chapter}`];
       const marquees = source.flatMap((e, k) => (e.startsWith('*') ? [k] : []));
@@ -270,7 +272,7 @@ describe('careerLevels — le `gain` de chaque Niveau 1 est la Compétence que l
       if (source.length !== n.skills.length || marquees.length > 1) return [dit];
       if (!n.gain) return marquees.length === 0 ? [] : [dit];
       if (marquees.length === 0) return [dit];
-      const vo = findBookById(n.source.book)?.langue === 'VO';
+      const vo = entreeDe('books', n.source.book, catalogueDuProcessus())?.langue === 'VO';
       const juste = vo ? rangDeLEmplacement(n.skills, n.gain) === marquees[0] : nomme(source[marquees[0]], n.gain);
       return juste ? [] : [dit];
     }), { cites: cites.filter((c): c is Cite => c.cite !== null) });

@@ -35,16 +35,16 @@ import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { deplacerLeNavire } from './monde/sceneInstance';
 import { decalage } from './translationDeLaScene';
-import type { ChocDeNavires, CollisionShip } from '../engine/collision';
+import type { CollisionShip, ChocDeNavires } from '../engine/collision';
 import { inBattleId } from './monde/combatants';
 import { combatantAtTile } from './monde/combatGeometry';
 import { dansLaZoneJouable, type Scene } from './monde/scene';
 import { echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { casesDansLaPortee, chebyshev } from '../engine/grid';
-import type { ActionCtx } from './actionRegistry';
+import type { ActionCtx } from './gestesOfferts';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
-import { altitudePerdue } from './airVoyageFlow';
+import { altitudePerdue } from './altitudeDuVol';
 import { pousserPourLaCoque, rompreAuTestManque } from './critiqueDeNavire';
 import { reparationTemporaireApresLaManoeuvre } from './voyageEnMer/reparationTemporaire';
 import { refuserGeste } from './refusVisible';
@@ -54,17 +54,21 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { estNavire, metresParPoint, procedureDeLaVoie, voieEnVigueur } from '../engine/coque';
 import { riverDriftKm } from '../engine/riverNavigation';
 import { membresExposes } from './registresDuBord';
-import { drPlatsDEquipage, navigationDuNavire, propulsionEnJeu, ventSurLaCoque, withCrewActed } from './shipCrew';
+import {
+  navigationDuNavire,
+  withCrewActed,
+  drPlatsDEquipage,
+} from './shipCrew';
+import { propulsionEnJeu, ventSurLaCoque } from './conseilDeBord';
 import { windAdjustedM, type WindEffectCell } from '../engine/navigationAuVent';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant, LigneDeDR } from '../engine/types';
-import { isOutOfAction } from '../engine/conditions';
-import { eauxProfondes } from '../engine/nage';
-import { maxBy } from '../engine/pick';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import type { Get, Set } from './flowTypes';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
@@ -73,7 +77,7 @@ import { evDuGeste, journaliser } from './combatLog';
 import { auContact, footprintN, footprintsOverlap, footprintTiles, porteParLaScene, rayonDuCorps } from './monde/footprint';
 import { casesTenues, corpsEnPlace } from './monde/combatGeometry';
 import { espaceDeLaScene } from './monde/espaceDeLaScene';
-import { pointDeCase, tileKey, trajetDroit, walkNeighbors, type Pt } from './monde/path';
+import { tileKey, walkNeighbors, type Pt, pointDeCase, trajetDroit } from './monde/path';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { adversairesEngages } from './combat/surnombre';
 import { corpsQuiPorte, desengagerLeCouple } from './mount';
@@ -92,12 +96,16 @@ import {
   type RefusDePose,
 } from './planDeNavire';
 import { nomDe } from '../engine/nom';
-import { t } from '../i18n';
 import { jouerLesDeclencheursDuCombat } from './effets/declencheurs';
-import { choiceStep, idDansLaSequence, jouerLaSequence, monoStep, openPartyTest, testeurPrevu, type GroupeDuTest } from './rollSeam';
-import type { BuiltCascadeStep } from './stepBrand';
+import { openPartyTest, choiceStep, idDansLaSequence, jouerLaSequence, monoStep} from './rollSeam';
+import { type GroupeDuTest, testeurPrevu } from './jetDeGroupe';
+import { accompagneALaBarre } from './testDeBarre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
+import { eauxProfondes } from '../engine/nage';
+import { maxBy } from '../engine/pick';
+import { t } from '../i18n';
+import type { BuiltCascadeStep } from './stepBrand';
 
 /** `ManeuverResult` d'un Test d'ÉQUIPAGE : le total d'équipage tient lieu de DR de Navigation ; `success` =
  *  `crewTestSuccess` du DR final, Man compris (MDG 72 l.9, MDG 73 l.21). Le déplacement suit la Progression. PUR. */
@@ -336,13 +344,13 @@ export const GENRES_D_ETAPE = [MANOEUVRE_DU_BARREUR, CONSIGNE_DU_CHOC, MANOEUVRE
 export const TABLES = {
   appliers: {
     /** MDG 61 l.32-39, MDG 62 l.5-9 */
-    [MANOEUVRE_DU_BARREUR]: (get, set, step) => {
+    [MANOEUVRE_DU_BARREUR]: accompagneALaBarre((get, set, step) => {
       const { battle, catalogue, travelPlan } = get();
-      const ship = inBattleId(battle, String(step.meta?.hullId));
+      const ship = inBattleId(battle, step.meta?.hullId);
       if (!ship || !step.result) return;
-      applyShipManeuver(get, set, ship.id, deriveManeuver(ship, step.result, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id, ventSurLaCoque(get(), ship)), Number(step.meta?.turnSteps), step.meta?.distance === undefined ? undefined : Number(step.meta.distance));
+      applyShipManeuver(get, set, ship.id, deriveManeuver(ship, step.result, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id, ventSurLaCoque(get(), ship)), garanti(step.meta?.turnSteps, step.id, 'crans de virage'), step.meta?.distance);
       journaliser(get, set, rompreAuTestManque(get, set, ship, 'manoeuvre', step.result), 'etat', { actorId: ship.id });
-    },
+    }),
     [CONSIGNE_DU_CHOC]: (get, set, step) => {
       const choc = garanti(step.meta?.choc, step.id, 'choc');
       const { barre, hull } = barreDuChoc(get, choc);
@@ -352,19 +360,19 @@ export const TABLES = {
         id: idDansLaSequence(get, `${MANOEUVRE_DU_CHOC}-${hull.id}`, 'combat'), kind: MANOEUVRE_DU_CHOC, icon: 'voyage/navire-a-voile',
         label: t(step.chosen === 'limiter' ? 'opt.choc.limiter' : 'opt.choc.aggraver'),
         groupe: aLaBarre(get(), hull), test: { skill: navigationDuNavire(get, hull) }, ligne: { surLaCible: lignesDeLaBarre(hull, cat), surLeDR: () => drDuNavireALaManoeuvre(get, hull) },
-        difficulty: 'intermediaire', stake: stakeRef('combat', MANOEUVRE_DU_CHOC, undefined, cat), meta: { choc: { ...choc, sens: step.chosen } },
+        difficulty: 'intermediaire', stake: stakeRef('combat', MANOEUVRE_DU_CHOC, undefined, cat), meta: { hullId: hull.id, choc: { ...choc, sens: step.chosen } },
       }, cat);
       return { insert: etape ? [etape] : etapesDuChoc(get, set, { ...choc, drs: { ...choc.drs, [barre]: 0 } }) };
     },
     /** « Le nombre de DR générés » : un Test manqué n'en génère aucun. MDG 66 l.37-40 */
-    [MANOEUVRE_DU_CHOC]: (get, set, step) => {
+    [MANOEUVRE_DU_CHOC]: accompagneALaBarre((get, set, step) => {
       if (!step.result) return;
       const { sens, ...choc } = garanti(step.meta?.choc, step.id, 'choc');
       const { barre, hull } = barreDuChoc(get, choc);
       journaliser(get, set, rompreAuTestManque(get, set, hull, 'manoeuvre', step.result), 'etat', { actorId: hull.id });
       const dr = step.result.success ? Math.max(0, step.result.sl) : 0;
       return { insert: etapesDuChoc(get, set, { ...choc, drs: { ...choc.drs, [barre]: sens === 'limiter' ? -dr : dr } }) };
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;
 

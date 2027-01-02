@@ -1,3 +1,4 @@
+import { resolveStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { carteDeMer } from './carteDeMer.testkit';
 import { critiqueLu } from '../engine/shipCritical.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -14,22 +15,22 @@ import { seedBattleRng } from './battleRng';
 import { runSeaDay } from './voyageEnMer/journee';
 import { applyCriticalToTarget } from './combat/critique';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene } from './monde/scene';
-import { resolveStake, voyageStakeRef } from '../data';
 import { monoStep } from './rollSeam';
-import { bandeTriggeredTest } from './combat/triggeredTest';
-import { stacks } from '../engine/conditions';
+import { bandeTriggeredTest } from './combat/testsSubis';
+import { stacks } from '../engine/pionsDEtat';
 import { bonus } from '../engine/characteristics';
 import { vehicleCombatant } from '../engine/vehicle';
-import { findVehicleById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ShipPoste } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -74,7 +75,7 @@ function baseState(party: Combatant[]): void {
 /** Voyage FLUVIAL minimal : une barge, l'équipage à bord, le vent posé. */
 function fleuve(party: Combatant[]): void {
   baseState(party);
-  const coque = vehicleCombatant(findVehicleById('barge-fluviale')!)!;
+  const coque = vehicleCombatant(entreeDe('vehicles', 'barge-fluviale', catalogueDuProcessus())!)!;
   set({
     travelPlan: {
       routeId: 'r1', km: 45, mode: 'barge-fluviale', vehicle: coque,
@@ -95,7 +96,7 @@ function greementEnPeril(): readonly CascadeStep[] {
   const minte = monoStep({
     id: 'fleuve-preserver-greement', kind: 'fleuveGreement', actor: barreur, label: fixtureText('Gréement'),
     difficulty: 'accessible', ligne: { test: { skill: { id: 'voile' } } },
-    stake: voyageStakeRef('fleuve-preserver-greement', { malusHorsDeControle: -20 }),
+    stake: stakeRef('voyage', 'fleuve-preserver-greement', { values: { malusHorsDeControle: -20 } }, catalogueDuProcessus()),
   })!;
   const step = { ...minte, result: { roll: 95, target: minte.target!, success: verdictFixe(false), sl: drFixe(-5), crit: false, fumble: false } };
   applierDe('fleuveGreement')!(get, set, step, barreur, { steps: [step], index: 0 });
@@ -118,7 +119,7 @@ describe('#1657 B3-2 — le coup à l’équipage naît comme UNE BANDE, une ran
       expect(row.target, `${row.id} : cible non calculée par le monteur canonique`).toBeGreaterThan(0);
     }
     // L'enjeu descend à la RANGÉE tirée, dans la catégorie Codex de la Localisation touchée.
-    expect(resolveStake(bande!.stake!).rule).toEqual({ category: 'rangeesDeCritiqueDeCoque', id: 'greement-fluvial' });
+    expect(resolveStake(bande!.stake!, catalogueDuProcessus()).rule).toEqual({ category: 'rangeesDeCritiqueDeCoque', id: 'greement-fluvial' });
     // Personne n'a encore rien encaissé : l'issue n'est pas tranchée avant le jet.
     for (const h of get().party) expect(stacks(h, 'empetre'), `${h.id}`).toBe(0);
   });
@@ -169,20 +170,20 @@ describe('#1657 B3-2 — COMBAT NAVAL : le coup à l’équipage part par la por
   it('« Canon détaché » encaissé par une coque en combat → bande poussée dans la cascade, enjeu à SA rangée', () => {
     const party = equipage();
     baseState(party);
-    const coque: Combatant = { ...vehicleCombatant(findVehicleById('cogue')!)!, camp: 'groupe' };
+    const coque: Combatant = { ...vehicleCombatant(entreeDe('vehicles', 'cogue', catalogueDuProcessus())!)!, camp: 'groupe' };
     coque.crewIds = [party[0].id];
     coque.postes = [canonServi(party[0].id)];
     banc.setState({ battle: { combatants: [coque, ...party], order: [], log: [], over: null } } as never);
     applyCriticalToTarget(coque, 'corps', 0, [], set, { get });
     expect(jouerLaFile(get, CANON_DETACHE)).toEqual(['localisationDeNavire', 'critiqueDeNavire']);
     const bande = get().pendingCascade?.participants.find((s) => s.kind === 'testDeclencheEnBande');
-    expect(resolveStake(bande!.stake!).rule).toEqual({ category: 'rangeesDeCritiqueDeCoque', id: 'canon-detache' });
+    expect(resolveStake(bande!.stake!, catalogueDuProcessus()).rule).toEqual({ category: 'rangeesDeCritiqueDeCoque', id: 'canon-detache' });
   });
 
   it('« Gouvernail » d’une barge touchée : le héros affecté à la barre encaisse 5 Dégâts moins son BE, lui seul (MSRC 29 l.43 ; #7595)', () => {
     const [barreur, matelot] = ['barreur', 'matelot'].map((id) => combattantDeTest({ id, label: id, camp: 'groupe', wounds: blessuresDeBase(20) }));
     baseState([barreur, matelot]);
-    const coque: Combatant = { ...vehicleCombatant(findVehicleById('barge-fluviale')!)!, camp: 'groupe', crewIds: [barreur.id, matelot.id] };
+    const coque: Combatant = { ...vehicleCombatant(entreeDe('vehicles', 'barge-fluviale', catalogueDuProcessus())!)!, camp: 'groupe', crewIds: [barreur.id, matelot.id] };
     banc.setState({ battle: { combatants: [coque, barreur, matelot], order: [], log: [], over: null } } as never);
     get().affecterAuRoleABord(barreur.id, 'timonier');
     const lu = (id: string) => get().battle!.combatants.find((c) => c.id === id)!;
@@ -214,7 +215,7 @@ describe('#1657 B3-2 — voyage MARITIME : le coup à l’équipage s’applique
     const bande = avanceJusquAuGenre(get, 'testDeclencheEnBande', poseDuCritiqueDeNavire({ localisation: 50, critique: 3 }));
     expect(get().pendingCascade!.purpose, 'la bande rejoint la journée en vol').toBe('travelDay');
     expect(bande.participants!.map((p) => p.id)).toEqual(get().party.map((h) => h.id));
-    expect(resolveStake(bande.stake!).rule).toEqual({ category: 'rangeesDeCritiqueDeCoque', id: 'coque-degradee' });
+    expect(resolveStake(bande.stake!, catalogueDuProcessus()).rule).toEqual({ category: 'rangeesDeCritiqueDeCoque', id: 'coque-degradee' });
   });
 });
 
@@ -224,13 +225,13 @@ describe('#1657 B3-2 — voyage MARITIME : le coup à l’équipage s’applique
  */
 describe('#1657 B3-2 — la porte SÉPARE : bande pour les sièges, inline JOURNALISÉ pour le reste', () => {
   /** Un marin PNJ : aucun siège ne le tient (il n'est pas du groupe) → voie inline. */
-  const marin = (): Combatant => (blessuresSurLeProfil({
-    id: 'marin', name: 'Marin', label: 'Marin', camp: 'neutre',
+  const marin = (): Combatant => combattantDeTest({
+    id: 'marin', label: 'Marin', camp: 'neutre',
     characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 31, dexterite: 31, intelligence: 31, 'force-mentale': 31, sociabilite: 31 },
     skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [], items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     wounds: blessuresDeBase(13), advantage: elanFixe(0), movement: 4, bodyShape: 'humanoide',
-  })) as unknown as Combatant;
+  });
 
   /** Le nœud RÉEL de `greement-fluvial` (`crewTarget:{stations:['pont']}`), enjeu posé par le producteur. */
   const noeudGreement = () => critiqueLu('navire-fluvial', 'greement', null).crewHit!.test!;

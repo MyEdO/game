@@ -9,7 +9,8 @@
 // la plus récente sans avoir à le savoir, et deux consommateurs ne trient pas différemment.
 import { spawnSync } from 'node:child_process'
 import { estObjet } from '../../../src/lib/objet.mjs'
-import { TRONC, classer, fait, indisponible } from './gitPorte.mjs'
+import { TRONC } from './git/reperes.mjs'
+import { classer, fait, indisponible } from './git/verdict.mjs'
 import { parUnitesDeCode } from './lister.mjs'
 import { PORTE, SUITE } from '../../gates/workflowsDuDepot.mjs'
 import { DEPOT, PAR_PAGE, pagesRest } from './ticketsGh.mjs'

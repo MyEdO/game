@@ -9,6 +9,7 @@ import { garanti } from '../../src/lib/garanti';
 import type { VueDuBilan } from '../kit/bilanDeScene';
 import type { VueDeLaReserve } from '../kit/reserveDeScene';
 import type { VueDeLaCite } from '../kit/citeDeScene';
+import type { VueDesBesoins } from '../kit/besoinsDeScene';
 import type { VueDeLaCompagnie } from '../kit/compagnieDeScene';
 import type { VueDuComptoirDeScene } from '../kit/comptoirDeScene';
 import type { VueDeLaCreation } from '../kit/creationDeScene';
@@ -33,7 +34,7 @@ import { ouvrirLaScene, type ClicDeScene, type Decor, type Etat } from './ecranD
 import { peindreLeSol, poserUnDecor } from './ecranDeScene/sol';
 
 /** Une page du groupe, un moment de sa semaine, un comptoir ou une fenêtre (`null`), devant la scène assombrie. */
-type EnFond = { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { reserve: VueDeLaReserve } | { recrutement: VueDuRecrutement } | { depart: VueDuDepart } | { fondation: VueDeLaFondation }
+type EnFond = { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { besoins: VueDesBesoins } | { reserve: VueDeLaReserve } | { recrutement: VueDuRecrutement } | { depart: VueDuDepart } | { fondation: VueDeLaFondation }
   | { domaine: VueDuDomaine } | { semaine: VueDeLaSemaine } | { moment: VueDuMoment } | { bilan: VueDuBilan } | { comptoir: VueDuComptoirDeScene } | { creation: VueDeLaCreation } | null;
 
 /** Le choix d'un personnage ou d'une origine, ou la bande qui se fonde, devant la scène où l'histoire commence. */
@@ -43,6 +44,7 @@ function pageEnFond(ecran: EnFond, d: DessinsDeLHote): EcranMonte {
   if (!ecran) return monterLeGabarit('fondDeScene', null, d);
   if ('fiche' in ecran) return monterLeGabarit('ficheDeScene', ecran.fiche, d);
   if ('compagnie' in ecran) return monterLeGabarit('compagnieDeScene', ecran.compagnie, d);
+  if ('besoins' in ecran) return monterLeGabarit('besoinsDeScene', ecran.besoins, d);
   if ('domaine' in ecran) return monterLeGabarit('domaineDeScene', ecran.domaine, d);
   if ('reserve' in ecran) return monterLeGabarit('reserveDeScene', ecran.reserve, d);
   if ('semaine' in ecran) return monterLeGabarit('semaineDeScene', ecran.semaine, d);
@@ -70,6 +72,8 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     cacher: () => { racine.hidden = true; },
     /** Montre la cité vue du camp, sur le plan `plan`. MyEdO/game#7875 */
     montrerLaCite(plan: MondeAMontrer, vue: VueDeLaCite): void {
+      // La carte s'ouvre entière, la fiche de son lieu pliée à son pied (`gs-pli`, au téléphone).
+      if (!racine.matches('.en-cite')) racine.classList.add('fiche-pliee');
       poserDevant(s, monterLeGabarit('citeDeScene', vue, dessins), { moment: momentTenu(), au: 'cite' });
       s.fondDeLaCite.montrer(plan, { cite: vue.cite, chef: (vue.equipe.find((m) => m.rang === 'chef') ?? vue.equipe[0])?.id });
       s.fondDeLaCite.mesurer();

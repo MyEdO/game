@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { champsDeSourceNeuve, sourceNeuveSchema } from './mecanique/tests';
-import { executeesDe, mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from './mecanique/declarationsRecursives';
 import { prixSchema, soutienSchema } from './mecanique/valeursDOp';
 import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import { conditionCondCtxSchema } from './campagne';
@@ -19,9 +19,11 @@ import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { refuserSansProvenance } from './document';
 import { chanceSurCentSchema } from './valeurs/plages';
-import { affinerAvecCatalogues, ref, refs, refTypee } from './ref';
+import { ref, refs, refTypee } from './ref';
+import { affinerAvecCatalogues } from './raffinement';
 import { collectionDuCatalogue } from '../catalogue/catalogue';
 import { graviteSchema } from './justice';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Ce que vaut au groupe un séjour d'interlude au lieu d'un établissement bâti en fonction : une rangée sans
  *  conséquence, ses `ops` jouées par `jouerLaRangee` à l'ouverture de l'interlude quand `when` est vrai au lieu
@@ -125,6 +127,14 @@ const creditDuNiveauSchema = nommerChamps(z.strictObject({
   minimum: z.number().int().min(0),
   interet: z.number().int().min(1),
 }), { minimum: { label: 'apport minimal' }, interet: { label: 'intérêt' } });
+
+/** Un créancier que suggère une sorte d'établissement : son nom, ce qu'il est, et la créature dont il a la figure. ADE3 07 l.7 */
+export const creancierSchema = nommerChamps(z.strictObject({
+  nom: z.string().min(1),
+  qualite: z.string().min(1),
+  figure: ref('creature'),
+}), { nom: { label: 'nom', texte: { regime: 'designation' } }, qualite: { label: 'qualité', texte: { regime: 'designation' } }, figure: { label: 'figure' } });
+export type Creancier = z.output<typeof creancierSchema>;
 
 /** Les gens que l'établissement emploie en tout à un poste (`MarqueDeSorte.poste`) quand il atteint le niveau : `nombre`, ou autant
  *  pour chacun de ses investisseurs (`parInvestisseur`). ADE3 06 l.42 ; ADE3 11 l.21 */

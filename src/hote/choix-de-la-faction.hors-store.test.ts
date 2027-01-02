@@ -9,7 +9,7 @@ import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
 import type { Jeu } from '../noyau/index';
 import { A, carte, D } from '../noyau/tourDeCampagne.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { t } from '../i18n';
 import type { Bouton } from './elements';
 import { factionARouvrir, zonesDeLaPartie } from './groupe';
@@ -25,13 +25,12 @@ const factionsDe = (etat: Parameters<typeof zonesDeLaPartie>[0]) => zonesDeLaPar
 const choix = (etat: Parameters<typeof zonesDeLaPartie>[0]) => factionsDe(etat).map((e) => e.elements.find((x): x is Bouton => x.type === 'bouton')!);
 
 describe('le choix de la faction à la nouvelle partie', () => {
-  it('sert les seules factions de départ qui déclarent leurs espèces : lieu, espèces, effectif, et le geste qui la choisit', () => {
+  it('sert les seules factions de départ qui déclarent leurs espèces : espèces, effectif, et le geste qui la choisit', () => {
     const [faction, ...autres] = factionsDe(partieNeuve().getState());
     expect(autres).toEqual([]);
     expect([faction!.id, faction!.nom]).toEqual([`faction/${CHAPITRE}`, LE_CHAPITRE.label]);
-    const puces = Object.fromEntries(faction!.elements.flatMap((e) => (e.type === 'puce' ? [[e.id, e.valeur]] : [])));
-    expect(puces).toEqual({ depart: carte().places.find((p) => p.id === A)!.label, especes: 'Nains', effectif: '3 membres au plus' });
-    expect(faction!.elements.flatMap((e) => (e.type === 'ligne' ? [[e.id, e.texte]] : [])), 'sa présentation').toEqual([['court', 'Chapitre'], ['texte', 'Trois nains.']]);
+    expect(faction!.elements.filter((e) => e.type === 'puce' || e.type === 'entite'), 'ni atout ni profil, rien de plus').toEqual([]);
+    expect(faction!.elements.flatMap((e) => (e.type === 'ligne' ? [[e.id, e.texte]] : [])), 'sa présentation').toEqual([['court', 'Chapitre'], ['sous', 'Nains · 3 membres au plus'], ['propos', 'Trois nains.']]);
     expect(faction!.elements.find((e) => e.type === 'bouton')).toMatchObject({ id: `choisir/${CHAPITRE}`, jeu: { faction: CHAPITRE }, presse: false, refus: null });
   });
 

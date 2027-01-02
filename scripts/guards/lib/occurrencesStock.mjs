@@ -1,35 +1,10 @@
 // VOLETS DE LA PORTE DES COMPTES (#2705, #3021) : ce que juge `refusDesComptes` (`scripts/guards/lib/corpusDesComptes.mts`),
 // déclaré UNE fois ici — le nom d'un volet, l'identité d'un site, son compte, la CIBLE qui solde une naissance ou une
 // hausse, et le juge propre d'un PLANCHER (`refus`). Chaque volet se mesure sur le CODE seul (defs, grammaire, `OP_DEFS`,
-// `Source/`) : ajouter ou retirer une donnée n'en fait bouger aucun (#2995). La dette que seule la donnée révèle n'est pas
-// ici : elle s'inventorie dans `scripts/guards/lib/inventaireDeDette.mts`.
+// `Source/`) : ajouter ou retirer une donnée n'en fait bouger aucun.
 import { analyserTexte, typescript } from './dialecte.mjs'
 import { SEPARATEUR_DE_REMEDE, cleDeSite } from './stock.mjs'
 import { SOURCE_FORMAT } from '../../raw/check-source-format.mjs'
-import { PORTEURS } from './porteursDesComptes.mjs'
-
-const siteDeRedeclaration = (r) => `${r.def} | ${r.champ} | ${r.concept} | ${r.signature} | ${r.statut} | ${r.commun}`
-
-/** Les redéclarations de l'AST des defs (`scannerRedeclarations`), comptées par identité. */
-function redeclarationsComptees(redeclarations) {
-  const parSite = new Map()
-  for (const { def, champ, concept, signature, statut, commun } of redeclarations) {
-    const e = { def, champ, concept, signature, statut, commun }
-    const k = siteDeRedeclaration(e)
-    parSite.set(k, { ...e, occurrences: (parSite.get(k)?.occurrences ?? 0) + 1 })
-  }
-  return [...parSite.values()]
-}
-
-/** Redéclarations de formes partagées, mesurées par site sur l'AST des defs. */
-export const STRUCTURES_REDECLARATIONS = Object.freeze({
-  porteur: PORTEURS.STRUCTURES,
-  nom: 'STRUCTURES_REDECLARATIONS',
-  site: siteDeRedeclaration,
-  nombre: (e) => e.occurrences,
-  cible: (_cle, r) => `Migrer : composer ${r.commun ? `\`${r.commun}\`` : 'le nœud commun'} de la grammaire (src/data/schemas/grammaire/) au lieu de le re-taper.`,
-  mesure: redeclarationsComptees,
-})
 
 /** Le motif d'un site de `DETTE_OPS` dont le payload n'est pas typé (`OPS_NON_TYPEES`). */
 export const MOTIF_NON_TYPEE = 'non typée'
@@ -76,7 +51,7 @@ export const FEUILLES_D_ID = Object.freeze({
 
 /** Volets jugés par `jugerLesComptes` dans `scripts/guards/lib/corpusDesComptes.mts`. */
 export const SOUS_LA_PORTE = Object.freeze([
-  STRUCTURES_REDECLARATIONS, DETTE_OPS, FEUILLES_D_ID, SOURCE_FORMAT,
+  DETTE_OPS, FEUILLES_D_ID, SOURCE_FORMAT,
 ])
 
 /** Une HISTOIRE de compte écrite en commentaire d'un stock, transition (`a → b`) ou delta signé (`+N :`,

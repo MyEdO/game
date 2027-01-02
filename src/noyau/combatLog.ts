@@ -5,7 +5,7 @@
  * flottant et le cadrage caméra : `kind` (type d'événement) + `actorId`/`targetId` + `entree`
  * (`EntreeDuJournal`, rédigée par l'hôte). L'icône et l'importance se déduisent du `kind`, jamais de mots-clés.
  */
-import { conditionSeverity } from '../engine/conditions';
+import { conditionSeverity } from '../engine/pionsDEtat';
 import { entreeDeGeste, type CampDuJet, type Designe, type EntreeDuJournal, type GesteJoue } from '../engine/journal';
 import type { ActionId } from '../data/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -71,8 +71,8 @@ export function entiteDeLaLigne(e: CombatEvent): EffectSource | undefined {
 
 const precisionDe = (s: CampDuJet['sujet']) => ('teste' in s ? s.precision : undefined);
 
-/** L'auteur des lignes, et l'entité du geste qu'elles disent : un geste a toujours son auteur. */
-export type AuteurDuGeste = { actorId?: string; entite?: undefined } | { actorId: string; entite?: EffectSource };
+/** L'auteur des lignes, l'entité du geste qu'elles disent, et celui qu'il vise : un geste a toujours son auteur. */
+export type AuteurDuGeste = { targetId?: string } & ({ actorId?: string; entite?: undefined } | { actorId: string; entite?: EffectSource });
 
 /**
  * Enveloppe une liste d'entrées du journal en événements.
@@ -111,7 +111,7 @@ export function journaliser(
   set: SetFn,
   lines: EntreeDuJournal[],
   kind: CombatEventKind = 'information',
-  opts?: { targetId?: string; extra?: CombatEvent[] } & AuteurDuGeste,
+  opts?: { extra?: CombatEvent[] } & AuteurDuGeste,
 ): void {
   const lignes = opts?.entite ? evLines(lines, kind, opts.actorId, opts.targetId, opts.entite) : evLines(lines, kind, opts?.actorId, opts?.targetId);
   const evenements = [...lignes, ...(opts?.extra ?? [])];
@@ -134,14 +134,14 @@ declare const verse: unique symbol;
 export type JournalDeCombat = readonly [] | (readonly CombatEvent[] & { readonly [verse]: true });
 
 /**
- * Le journal `log` prolongé des `evenements`, marqués `deFixe` sous un jet saisi (`fixedJetOpen`) : la seule écriture du
+ * Le journal `log` prolongé des `evenements`, marqués `deFixe` sous un jet saisi (`fixedJetOpen`), sauf ceux qu'un jet tiré cause : la seule écriture du
  * `battle.log`. Trois formes : `journaliser` ; `log: prolonger(get(), b.log, …)` dans un `set` qui écrit d'autres champs
  * de `battle` (`drainPendingLog`) ; `vivante.log = prolonger(get(), vivante.log, …)` sur la bataille du store au moment
  * de l'écriture (`get().battle`), qu'un appelant publie ensuite. Sans évènement, le journal est rendu tel quel.
  */
 export function prolonger(jeu: Jeu, log: JournalDeCombat, evenements: readonly CombatEvent[]): JournalDeCombat {
   if (!evenements.length) return log;
-  const dits = fixedJetOpen(jeu) ? evenements.map((e) => ({ ...e, entree: { ...e.entree, deFixe: true as const } })) : evenements;
+  const dits = fixedJetOpen(jeu) ? evenements.map((e) => ({ ...e, entree: { ...e.entree, deFixe: e.entree.deFixe ?? true } })) : evenements;
   // eslint-disable-next-line murs/marques -- #7071 : l'unique cast de la marque — verser au journal EST le corps de métier de `prolonger` (cf. JSDoc de `JournalDeCombat`).
   return [...log, ...dits] as readonly CombatEvent[] as JournalDeCombat;
 }

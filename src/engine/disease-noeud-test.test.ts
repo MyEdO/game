@@ -1,12 +1,12 @@
 import { enJours, auxDes, tickDisease } from './maladie.testkit';
-/** LDB 20 l.139, l.206-209 ; EDOC 052 l.57-61 ; #1657 B2b */
+/** LDB 20 l.139, l.206-209 ; EDOC 052 l.55-59 ; #1657 B2b */
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import type { Difficulty } from './types';
 import { MINUTES_PER_DAY } from './clock';
 import { contractDisease, symptomOnTick } from './disease';
 import { catalogueDu } from './catalogueDu';
-import { flowSchema, mecaniqueDe, passifsDe, type gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { flowSchema, mecaniqueDe, passifsDe, type gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { noeudTestFixe } from '../data/schemas/grammaire/mecanique/tests';
 import { schema as schemaDesSymptomes } from '../data/schemas/defs/sante/symptoms';
 import { schema as schemaDesMaladies } from '../data/schemas/defs/sante/maladies';

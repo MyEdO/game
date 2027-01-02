@@ -29,7 +29,11 @@ import { codeDePanne, paquetsDArgv } from '../guards/lib/porteSpawn.mjs';
 import { cheminsMalNormalises, raisonDeRefusEol } from '../guards/lib/eolStage.mjs';
 import { defautsDeForme, defautsDeLien, familleDe, porteursDe, raisonDeRefusDeForme } from '../guards/memoire-forme.mjs';
 import { estCheminGenere } from '../guards/lib/cheminGenere.mjs';
-import { INDEX, ceQuApporteLeCommit, depotDe, eolsDe, lireEnLot, listerImage, racineDe, raisonCourte } from '../guards/lib/gitPorte.mjs';
+import { INDEX } from '../guards/lib/git/reperes.mjs';
+import { ceQuApporteLeCommit } from '../guards/lib/git/changements.mjs';
+import { depotDe, racineDe } from '../guards/lib/gitPorte.mjs';
+import { eolsDe, lireEnLot, listerImage } from '../guards/lib/git/images.mjs';
+import { raisonCourte } from '../guards/lib/git/verdict.mjs';
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs';
 import { produireLesMiroirs, textesDesAvertissements } from './miroirs-d-agents.mjs';
 import { estFichierVitest } from '../guards/lib/fichierVitest.mjs';
@@ -37,9 +41,10 @@ import { journaliserLeHook } from './journal.mjs';
 
 const journal = import.meta.main ? journaliserLeHook('pre-commit') : null;
 const {
-  scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab, scanJsdocOrphelines, scanRenvoisDeLigne,
+  scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab,
   estFichierScanne,
 } = await import('../guards/lib/commentPoison.mjs');
+const { scanJsdocOrphelines, scanRenvoisDeLigne } = await import('../guards/lib/jsdocOrphelines.mjs');
 
 /** Les gardes de FORME jouées ici en avertissement, et le step de CI qui les REFUSE (#2327 A8). */
 const FORMES = Object.freeze({
@@ -49,6 +54,7 @@ const FORMES = Object.freeze({
   'JSDoc orpheline': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   "revendication d'autorité": 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   'renvoi de ligne': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
+  'commentaires non lus': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   "emoji d'affordance": 'suite (`npm test`) — src/no-emoji-affordance.test.ts',
   'forme du stock permanent': 'types-hooks (`npm run test:hooks`) — scripts/guards/memoire-forme.test.mjs',
   lint: 'types (`npm run lint`)',
@@ -140,14 +146,18 @@ export async function jugerLIndex(cwd = process.cwd(), { disque = true } = {}) {
     const isTestFile = estFichierVitest(rel);
     const text = texteAJuger(rel);
     if (text === null) continue;
-    for (const x of scanTombstones(rel, text)) avertir('pierre tombale', `${rel}:${x.line} ${x.detail}`);
-    for (const x of scanExcuses(rel, text)) avertir('excuse sans tag', `${rel}:${x.line} ${x.detail}`);
-    for (const x of scanLegacyVocab(rel, text)) avertir("vocabulaire de l'ancien état", `${rel}:${x.line} ${x.detail}`);
-    for (const x of scanJsdocOrphelines(rel, text)) avertir('JSDoc orpheline', `${rel}:${x.line} ${x.detail}`);
-    for (const x of scanDecisionClaims(rel, text)) avertir("revendication d'autorité", `${rel}:${x.line} ${x.detail}`);
-    for (const x of scanRenvoisDeLigne(rel, text)) avertir('renvoi de ligne', `${rel}:${x.line} ${x.detail}`);
-    for (const x of scanRawClaims(rel, text))
-      signaux.push(`${rel}:${x.line} [affirmation RAW non ancrée] ${x.detail}`);
+    try {
+      for (const x of scanTombstones(rel, text)) avertir('pierre tombale', `${rel}:${x.line} ${x.detail}`);
+      for (const x of scanExcuses(rel, text)) avertir('excuse sans tag', `${rel}:${x.line} ${x.detail}`);
+      for (const x of scanLegacyVocab(rel, text)) avertir("vocabulaire de l'ancien état", `${rel}:${x.line} ${x.detail}`);
+      for (const x of scanJsdocOrphelines(rel, text)) avertir('JSDoc orpheline', `${rel}:${x.line} ${x.detail}`);
+      for (const x of scanDecisionClaims(rel, text)) avertir("revendication d'autorité", `${rel}:${x.line} ${x.detail}`);
+      for (const x of scanRenvoisDeLigne(rel, text)) avertir('renvoi de ligne', `${rel}:${x.line} ${x.detail}`);
+      for (const x of scanRawClaims(rel, text))
+        signaux.push(`${rel}:${x.line} [affirmation RAW non ancrée] ${x.detail}`);
+    } catch (e) {
+      avertir('commentaires non lus', `${rel} — ${raisonCourte(e?.message ?? e)}`);
+    }
     if (!isTestFile && estDansLaPorteeHardcode(rel))
       for (const x of scanHardcode(rel, text)) signaux.push(`${rel}:${x.line} [hardcode réactif par-nom] ${x.detail}`);
     if (!isTestFile && /^src\/(ui|state|gameIso)\//.test(rel))

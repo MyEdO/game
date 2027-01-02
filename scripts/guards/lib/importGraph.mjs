@@ -276,10 +276,13 @@ export const liaisonsDe = (fichier, source, diagnostics) => sitesDeModule(fichie
 export const chargementsDe = (fichier, source, diagnostics) => sitesDeModule(fichier, source, diagnostics)
   .filter(({ acquisition, genre }) => acquisition || genre === 'fournisseur');
 
-/** Les acquisitions à spécificateur littéral de `sites` (`sitesDeModule`). */
+/** `texte` recopié hors du source dont il est une tranche : une tranche de V8 (`SlicedString`) retient son source entier. */
+const detache = (texte) => Buffer.from(texte).toString();
+
+/** Les acquisitions à spécificateur littéral de `sites` (`sitesDeModule`), détachées de leur source. */
 const litterauxDe = (sites) => sites
   .filter(({ acquisition, spec }) => acquisition && spec !== null)
-  .map(({ spec, nature, ligne, debut, fin, texte }) => ({ spec, nature, ligne, debut, fin, texte }));
+  .map(({ spec, nature, ligne, debut, fin, texte }) => ({ spec: detache(spec), nature, ligne, debut, fin, texte: detache(texte) }));
 
 export const specificateursDe = (fichier, source, diagnostics) => litterauxDe(sitesDeModule(fichier, source, diagnostics));
 

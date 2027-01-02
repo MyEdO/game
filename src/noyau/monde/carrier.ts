@@ -10,13 +10,15 @@ import type { PorteurLocalise } from '../../engine/cargo';
 import type { Jeu } from '../etat';
 import { armuresSansLeurDoublure } from '../../engine/items/port';
 import { armuresSousLesRegles, porteurALEquipementEffectif, recomputeLoadout } from '../../engine/items/armesDuPorteur';
-import { cocherLesDotationsRecues } from '../../engine/items/reception';
+import { poserLInventaire } from '../../engine/items/pose';
+import { cocherLesDotationsRecues, recevoirLesObjets } from '../../engine/items/reception';
 import { partagerLeLot, unitesDeLObjet } from '../../engine/items/inventaire';
 import { quitterSonPorteur } from '../../engine/items/charge';
 import { refusHorsDuMonde } from '../../engine/items/mecanisme';
 import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf } from '../../engine/bourse';
 import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../../engine/faits';
-import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../../engine/journal';
+import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -46,7 +48,7 @@ export function resolveCarrier(state: Pick<Jeu, 'party' | 'compagnies' | 'detenu
 }
 
 /** Les objets du porteur `c`. */
-export const objetsDuPorteur = (c: Carrier): ItemInstance[] => (c.nature === 'heros' ? (c.hero.items ?? []) : c.possession.items);
+export const objetsDuPorteur = (c: Carrier): readonly ItemInstance[] => (c.nature === 'heros' ? (c.hero.items ?? []) : c.possession.items);
 
 /** L'id du porteur de l'objet `uid` : le combattant (bataille, groupe, puis réserves des compagnies, MyEdO/game#5251) ou
  *  la possession qui l'a dans ses `items`, `undefined` si personne ne le porte. Un uid n'a qu'un porteur (#2907). */
@@ -145,7 +147,7 @@ function avecLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[],
 
 /** Les objets `ecrits` d'un porteur qui avait `avant` : l'armure qui exigeait la doublure sortie s'ôte
  *  (`armuresSansLeurDoublure`), puis la passe des règles en vigueur (`armuresSousLesRegles`). ADE3 25 l.46 */
-function objetsEcrits(avant: readonly ItemInstance[], ecrits: ItemInstance[], cat: Catalogue): ItemInstance[] {
+function objetsEcrits(avant: readonly ItemInstance[], ecrits: readonly ItemInstance[], cat: Catalogue): readonly ItemInstance[] {
   const otees = new Set(armuresSansLeurDoublure(avant, ecrits, cat));
   return armuresSousLesRegles(ecrits.map((i) => (otees.has(i) ? { ...i, equipped: false } : i)), cat);
 }
@@ -158,7 +160,7 @@ function objetsEcrits(avant: readonly ItemInstance[], ecrits: ItemInstance[], ca
  *  sets d'armes. #6267 #7465 */
 export function ecrireLesPorteurs(
   s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>,
-  ecritures: Readonly<Record<string, (items: ItemInstance[]) => ItemInstance[]>>,
+  ecritures: Readonly<Record<string, (items: readonly ItemInstance[]) => readonly ItemInstance[]>>,
   cat: Catalogue,
 ): Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>> {
   const possessionDe = (id: string) => s.possessions.find((p) => p.uid === id);
@@ -176,7 +178,7 @@ export function ecrireLesPorteurs(
       const bete = engagees.get(h.id);
       const ecrits = bete ? structuredClone(objetsSurElle(bete, cat)) : ecritures[h.id](c.items ?? []);
       if (bete && !ecrits.length && !avant.size) return h;
-      c.items = bete ? ecrits : objetsEcrits(h.items ?? [], ecrits, cat);
+      poserLInventaire(c, bete ? ecrits : objetsEcrits(h.items ?? [], ecrits, cat));
       recomputeLoadout(c, cat);
       cocherLesDotationsRecues(c, ecrits.filter((it) => !avant.has(it.uid)), cat);
       return c;
@@ -226,6 +228,22 @@ function renduAuPorteur(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'd
   }));
 }
 
+/** Le patch qui remet à chaque combattant de `parPorteur`, sur chacune de ses copies (`ecrireActeur`), ses objets neufs (`recevoirLesObjets`), et
+ *  les faits qui le disent, sous `source`. MyEdO/game#6783 */
+export function patchDeLaRemise(
+  s: Parameters<typeof ecrireActeur>[0], parPorteur: Readonly<Record<string, readonly ItemInstance[]>>, source: SourceDuFait | undefined, cat: Catalogue,
+): { patch: ReturnType<typeof ecrireActeur>; faits: EntreeDuJournal[] } {
+  const faits = new Map<string, EntreeDuJournal[]>();
+  const patch = ecrireActeur(s, Object.keys(parPorteur), (h) => {
+    const porteur: Combatant = structuredClone(h);
+    const dits: EntreeDuJournal[] = [];
+    recevoirLesObjets(porteur, structuredClone(parPorteur[h.id]), dits, source, cat);
+    faits.set(h.id, dits);
+    return porteur;
+  });
+  return { patch, faits: [...faits.values()].flat() };
+}
+
 /** Le patch qui fait passer chaque lot (`lotDeLObjet`) de `mouvements` de son porteur `de` (`sansLeLot` ; sans lui, le
  *  sol ou un porteur hors des héros) à son porteur `vers` (`avecLeLot`, son grief éteint s'il est rendu à sa puissance
  *  lésée, l'armure rendue à qui elle va, `renduAuPorteur` ; sans lui, le sol), et les faits de ce transfert, sous `source`, sur le propriétaire de chaque
@@ -233,7 +251,7 @@ function renduAuPorteur(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'd
  *  deux porteurs d'un même propriétaire ; d'une Bourse versée dans celle du receveur, le receveur ne gagne que son
  *  contenu ; `argent`, l'écart de la bourse de chaque héros touché sur tout le transfert ; et les faits du tour de ses
  *  griefs déplacés ou éteints (`faitsDesGriefs`) ; et les lots de `mouvements`, l'armure que son propriétaire quitte
- *  faite pour lui (`quitterSonPorteur`), chacun de la provenance de qui le tenait le premier (`ItemInstance.provenance`). LDB 58 l.9 ; ADE3 22 l.11 ; MyEdO/game#6501 */
+ *  faite pour lui (`quitterSonPorteur`), chacun de la provenance de qui le tenait le premier (`ItemInstance.provenance`). LDB 57 l.9 ; ADE3 22 l.11 ; MyEdO/game#6501 */
 export function patchDuTransfert(
   s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'>,
   transferts: readonly { de?: string; vers?: string; lot: readonly ItemInstance[] }[],
@@ -250,7 +268,7 @@ export function patchDuTransfert(
     if (quitte && vers === quitte.id) return m;
     return { ...m, lot: m.lot.map(({ provenance = quitte?.id, ...i }) => ({ ...(quitte ? quitterSonPorteur(i, quitte, cat) : i), ...(provenance === undefined || provenance === vers ? {} : { provenance }) })) };
   });
-  const ecritures: Record<string, (items: ItemInstance[]) => ItemInstance[]> = {};
+  const ecritures: Record<string, (items: readonly ItemInstance[]) => readonly ItemInstance[]> = {};
   for (const id of new Set(mouvements.flatMap((m) => [m.de, m.vers].filter((x) => x !== undefined)))) {
     const sortants = mouvements.filter((m) => m.de === id).flatMap((m) => m.lot);
     const entrants = mouvements.filter((m) => m.vers === id);
@@ -297,12 +315,12 @@ export function patchDesGriefs(
   s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>, detenus: readonly GriefDetenu[], changer: (g: GriefDeLObjet) => GriefDeLObjet, cat: Catalogue,
 ): Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>> {
   const uids = new Set(detenus.map((g) => g.objet.uid));
-  const ecrire = (items: ItemInstance[]) => items.map((i) => (i.grief && uids.has(i.uid) ? { ...i, grief: changer(i.grief) } : i));
+  const ecrire = (items: readonly ItemInstance[]) => items.map((i) => (i.grief && uids.has(i.uid) ? { ...i, grief: changer(i.grief) } : i));
   return ecrireLesPorteurs(s, tableTotale([...new Set(detenus.map((g) => g.porteur))], () => ecrire), cat);
 }
 
 /** Reprojette l'équipement des porteurs (`porteurALEquipementEffectif`, `armuresSousLesRegles`) lorsqu'une règle d'équipement
- *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 04 l.7, l.11 ; AA 48 l.55 ;
+ *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 04 l.7, l.11 ; AA 48 l.53 ;
  *  #4208 */
 export function patchDeLEquipement(
   s: Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies' | 'detenus' | 'sequence'>,

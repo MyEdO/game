@@ -74,7 +74,7 @@ Les Personnages commencent à avoir un mauvais pressentiment. Ehrlich convoque l
 
 Sur ces mots, il mène le groupe jusqu'aux appartements du Graf. La porte est gardée par l'un des dix Chevaliers Panthères qui protègent le Palais jour et nuit.
 
-*« Trahison ! »* s'écrit Ehrlich. *« Disgrâce ! Hoflich est un traître ! Je dois parler au Graf sur-le-champ ! »* Pendant que les chevaliers digèrent encore l'information, Erhlich ouvre la porte de la chambre du Graf, avant de s'arrêter brusquement. Ce qu'il voit le laisse bouche bée. Au milieu de la pièce, deux Grafs parfaitement identiques sont en plein affrontement : l'un des deux étrangle l'autre parderrière avec une corde ! Les Personnages doivent réussir un Test de **Force Mentale Complexe (-10)** ou gagner l'État *Surpris*.
+*« Trahison ! »* s'écrit Ehrlich. *« Disgrâce ! Hoflich est un traître ! Je dois parler au Graf sur-le-champ ! »* Pendant que les chevaliers digèrent encore l'information, Erhlich ouvre la porte de la chambre du Graf, avant de s'arrêter brusquement. Ce qu'il voit le laisse bouche bée. Au milieu de la pièce, deux Grafs parfaitement identiques sont en plein affrontement : l'un des deux étrangle l'autre par-derrière avec une corde ! Les Personnages doivent réussir un Test de **Force Mentale Complexe (-10)** ou gagner l'État *Surpris*.
 
 Le véritable Graf est celui qui se fait étrangler : il est à deux Rounds de la mort.
 

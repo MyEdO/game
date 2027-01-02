@@ -2,28 +2,17 @@
  * LE JET D'ATTAQUE, celui que joue une étape d'attaque (`meta.coup`, `etapeDAttaque.ts`) : son cycle (`fluxDAttaque`), que le flux
  * `cascade` sert tant qu'elle est courante, sa re-dérivation à chaque influence, et l'Annuler d'avant le dé.
  */
-import { placeCombatant } from '../monde/spawn';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { voileDuLieu } from '../meteoDuLieu';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { relanceContre } from '../../engine/activeFlags';
 import { catalogueDu } from '../../engine/catalogueDu';
-import {
-  attaqueDuTest,
-  REDERIVATIONS,
-  jetDAttaque,
-  deAuChoixContre,
-  finishMelee,
-  finishRanged,
-  frozenDifficulty,
-  hydrateAttackTR,
-  paireTenue,
-  rederivePassiveAttack,
-  substitutionJetee,
-  type AttackResult,
-} from '../../engine/combat';
+import { REDERIVATIONS, frozenDifficulty, hydrateAttackTR, paireTenue } from '../../engine/modificateursDAttaque';
+import { jetDAttaque, deAuChoixContre, finishMelee} from '../../engine/combat';
+import { finishRanged } from '../../engine/toucheResolue';
+import { substitutionJetee, type AttackResult } from '../../engine/modeDeCombat';
 import { entreeDeFait } from '../../engine/faits';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { nomDe } from '../../engine/nom';
 import { inversionsDeLArme } from '../../engine/qualities/dispatch';
 import { effetAgissant } from '../../engine/suspension';
@@ -33,11 +22,10 @@ import { bestForcedRoll, bumpSL, cibleDe, forcedTR, jeterLeDe, type JetDeTest, t
 import { sommeDesModificateursDR, type Combatant, type Weapon } from '../../engine/types';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { garanti } from '../../lib/garanti';
-import { defenseDuPilote } from '../airVoyageFlow';
+import { defenseDuPilote } from '../altitudeDuVol';
 import { bus, EVT } from '../bus';
-import { annulerLEtapeCourante } from '../cascade';
+import { annulerLEtapeCourante } from '../piloteDeCascade';
 import { ev, prolonger } from '../combatLog';
-import { bestDefenseMode } from './choixDeDefense';
 import { attaqueDeLEtape, avecLAttaque } from '../etapeDAttaque';
 import type { Jeu } from '../etat';
 import { malusDeLaLigneDeCombat } from '../ligneDeJet';
@@ -53,10 +41,13 @@ import { campSpend, rendreLAttaqueAchetee } from './advantagePool';
 import { previewAttack } from './apercu';
 import { attackWeaponOf, firedWeapon } from './arme';
 import { lancerLAttaque } from './lancement';
-import { plancherOpposeForce, porteeDuCoup } from './oppositionDuCoup';
+import { plancherOpposeForce, porteeDuCoup, retientSesCoups } from './oppositionDuCoup';
 import { jeterLAttaqueEnAttente } from './resolution';
 import { bouclierDuBinomeEnDefense } from './surnombre';
 import { clearApproachMoves } from './tourPilote';
+import { rederivePassiveAttack, attaqueDuTest } from '../../engine/attaqueSansOpposition';
+import { placeCombatant } from '../monde/spawn';
+import { bestDefenseMode } from './choixDeDefense';
 
 /** Le jet que joue l'étape d'attaque courante : le cycle de l'attaque, sur l'attaque que l'étape porte (`meta.coup`). Son premier
  *  jet est métier (`lancerLAttaque`), sa clôture celle de l'étape (`jetDAttaque`, `clotureDeLaCascade.ts`). */
@@ -229,7 +220,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
   const r = p.result!;
   const compo = frozenDifficulty(r.attackerDetail);
   const { dmgProxy } = r;
-  const retenu = p.withhold || s.battle?.coupsRetenus;
+  const retenu = retientSesCoups(s, p.withhold);
   const lieu = p.localisationAuPalier ?? p.location ?? undefined;
   if (!compo) {
     // Symétrie avec `rederivePassiveAttack` : une re-dérivation qui recompose faute de Difficulté

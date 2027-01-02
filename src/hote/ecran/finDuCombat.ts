@@ -1,4 +1,4 @@
-import { documentEnVue, nomEnVue, porteurParId, humanizeRefus } from '../../noyau/index';
+import { catalogueDu, compteAvantLesDegats, documentEnVue, nomEnVue, porteurParId, humanizeRefus } from '../../noyau/index';
 import type { Catalogue, Jeu } from '../../noyau/index';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
@@ -24,17 +24,26 @@ export function victoire(etat: Jeu): Element[] {
   return r ? [...r['recit.titre'].flatMap((e) => e.elements), ...r['recit.pertes'], ...r['recit.vaincus'].filter((e) => e.type === 'ligne')] : [];
 }
 
+/** Ce que coûte un coup du compte `compte` à qui il reste `vie` Blessures. */
+const ceQuIlCoute = ({ blessures, critiques }: NonNullable<ReturnType<typeof compteAvantLesDegats>>, vie: number): string => [
+  t('ecran.destin.refus.blessures', { n: blessures }),
+  blessures < vie ? t('ecran.destin.refus.reste', { n: vie - blessures }) : t('ecran.destin.refus.aTerre'),
+  ...(critiques.length ? [t('ecran.destin.refus.critique')] : []),
+].join(' · ');
+
 /** Le Sauvetage par le Destin en attente : ce qui emporte le héros, ce qu'il subit sans sacrifice au détail (sa mort, ou
  *  le coup ou le sort avant les Dégâts, avec qui le porte et ce qu'il lui reste de Blessures), et ses Points de Destin. */
-export function destinEnJeu(etat: Jeu, cle: string): Element[] {
+export function destinEnJeu(etat: Jeu & { readonly catalogue?: Catalogue }, cle: string): Element[] {
   const p = etat.pendingFateSave;
   const heros = p && porteurParId(etat, p.heroId);
   if (!heros) return [];
   const points = puce(`${cle}/points`, t('ecran.destin'), String(heros.fate ?? 0));
   if (p.source !== 'avantLesDegats') return [ligne(`${cle}/enjeu`, t(`ecran.destin.cause.${p.cause.genre}`), 'alerte', t('ecran.destin.refus')), points];
   const nom = (id: string) => garanti(nomEnVue(etat, id), id, 'corps du coup');
+  const compte = compteAvantLesDegats(garanti(porteurParId(etat, p.cause.assaillantId), p.cause.assaillantId, 'corps du coup'), heros, p.touche, catalogueDu(etat));
   return [
-    ligne(`${cle}/enjeu`, t(`ecran.destin.avantLesDegats.${p.touche.mode}`, { assaillant: nom(p.cause.assaillantId), cible: nom(heros.id) }), 'alerte', t(`ecran.destin.refus.avantLesDegats.${p.touche.mode}`)),
+    ligne(`${cle}/enjeu`, t(`ecran.destin.avantLesDegats.${p.touche.mode}`, { assaillant: nom(p.cause.assaillantId), cible: nom(heros.id) }), 'alerte',
+      compte ? ceQuIlCoute(compte, heros.wounds.current) : t(`ecran.destin.refus.avantLesDegats.${p.touche.mode}`)),
     puce(`${cle}/blessures`, t('ecran.jauge.blessures'), `${heros.wounds.current} / ${heros.wounds.max}`),
     points,
   ];

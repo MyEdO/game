@@ -14,6 +14,7 @@
  *    bien, Prix d'offre par Richesse+Taille+Demande) ; brader à 25 % du prix de base (l.399).
  *  - Cargaisons (l.402-436) : type au d100 PAR SAISON, prix de base par saison (Vin : 3d10 CO).
  */
+import { TABLES_DE_VOYAGE } from './travelTables';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { t } from '../i18n';
 import type { SeaCargoData } from '../data';
@@ -22,7 +23,6 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { findTableEntryIndex, tableOuverte } from './tables';
-import { TABLES_DE_VOYAGE } from './travelTables';
 import { DE_DIX, type DiceSpec, type LancerUnDe } from './dice';
 import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type JaugesPortees } from './jauges';
 import type { Difficulty } from './types';
@@ -70,6 +70,7 @@ export const sommeDesModificateurs = (mods: readonly ModificateurDuNavire[] | un
 export const meteosActives = <M extends { jusqua: number }>(meteos: readonly M[] | undefined, now: number): M[] =>
   (meteos ?? []).filter((m) => m.jusqua > now);
 
+
 /** Palier de SURCHARGE de la cale (MDG 54 l.71-76 ; MSRC 32 l.31 ; EER 014 l.37) : `pctDepuis` = seuil en % de la Contenance, strict sauf `seuilInclus`,
  *  `mMod`/`drDeManoeuvre` = −M et −DR Manœuvre appliqués au navire. */
 type BaremeDeSurcharge = SeaCargoData['surcharge'];
@@ -78,6 +79,7 @@ type OverloadPalier = BaremeDeSurcharge['paliers'][number];
 const cargaisonsMaritimes = (cat: Catalogue): SeaCargoData =>
   garanti(cat['sea-cargo.json'], 'sea-cargo.json', 'document du commerce maritime');
 
+/** Le commerce d'opportunité des cargaisons maritimes. */
 export const commerceDOpportunite = (cat: Catalogue): SeaCargoData['opportunite'] => cargaisonsMaritimes(cat).opportunite;
 /** La table du Prix d'offre telle que `findTableEntry` la lit (`tableOuverte`, tronc commun — sa
  *  dernière bande est OUVERTE, MDG 81 l.76 « 4 ou plus »). */
@@ -172,6 +174,7 @@ export const JOURS_ENTRE_EVENEMENTS_DE_BORD: DiceSpec = { n: 1, sides: 10 };
 /** Les heures de l'accostage à l'événement de port. MDG 79 l.50 */
 export const HEURES_AVANT_L_EVENEMENT_DE_PORT: DiceSpec = { n: 2, sides: 10 };
 
+
 // ── Longs voyages TRÈS RAPIDES (MDG 78 l.21-37) ─────────────────────────────────────────────────────────
 
 /** Ce que les DR de la Rude épreuve, l'Humeur de Manann (`portees`) et les semaines en mer ajoutent au dé du voyage rapide.
@@ -198,6 +201,8 @@ export interface PortProfile {
   cosmopolite?: boolean;
   /** Signal qui guide les navires vers le port (phare ou clocher) ; absent, aucun. MDG 64 l.29-47 */
   signal?: SignalDuPort;
+  /** Part du prix, en pourcent, que la ville prend au vendeur d'une cargaison ; absente, aucune. MDG 10 l.21 */
+  taxeDesVentesPct?: number;
 }
 
 /** ALTÉRATION du marché du port `placeId` posée par l'op `marcheDuPort`, jusqu'au départ du navire (`escale`)
@@ -259,8 +264,9 @@ export function rollMerchantSkill(cosmopolite: boolean, lancer: (de: DiceSpec, r
   return { value: dice.reduce((a, b) => a + b, 0) + spec.plus, negotiator: cosmopolite ? tens >= 1 : tens >= 2 };
 }
 
-/** Les DR qu'un Marchandage d'ACHAT ajoute à chaque camp. PUR. MDG 81 l.33-35 */
+/** Ce qu'un Marchandage d'achat ajoute au DR de chaque camp. */
 export interface DRDesCampsALAchat { drDuVendeur: number; drDeLAcheteur: number }
+/** Les DR qu'un Marchandage d'ACHAT ajoute à chaque camp. PUR. MDG 81 l.33-35 */
 export function drDesCampsALAchat(partiel: boolean, surplus: boolean, cat: Catalogue = catalogueDuProcessus()): DRDesCampsALAchat {
   const { achat } = cargaisonsMaritimes(cat);
   return { drDuVendeur: partiel ? achat.drVendeurAchatPartiel : 0, drDeLAcheteur: surplus ? achat.drAcheteurSurplus : 0 };
@@ -268,12 +274,14 @@ export function drDesCampsALAchat(partiel: boolean, surplus: boolean, cat: Catal
 
 /** Relation d'un port à une cargaison à la VENTE (MDG 81 l.54-66). PUR. */
 export type SellRelation = 'sansProduction' | 'production' | 'surplus';
+/** La `SellRelation` du port `port` à la cargaison `cargoId`. */
 export function sellRelation(port: PortProfile, cargoId: string, cat: Catalogue = catalogueDuProcessus()): SellRelation {
   if ((port.surplus?.[cargoId] ?? 0) > 0) return 'surplus';
   if (port.production.includes(cargoId) && !isTradeHubColumn(port.production, cat)) return 'production';
   return 'sansProduction';
 }
 
+/** Les Tests qu'une vente de cargaison demande dans un port. */
 export interface SellChance {
   /** Test de Ragot PRÉALABLE requis (ports qui produisent le bien) — `null` = pas de Test. */
   ragot: { difficulty: Difficulty } | null;

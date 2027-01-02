@@ -1,8 +1,8 @@
 /**
  * LE SERVEUR DU POSTE (#3086, `servir.mjs`) : la page construite en statique ; une URI malformée reçoit 400, un chemin hors
  * de la page ou absent 404, le serveur continue.
- * Avec un dépôt (#3508) : `GET depot/` rend les ids de ses projets manuscrits (#4936) ;
- * `GET depot/<id>` rend un projet manuscrit, prose matérialisée ;
+ * Avec un dépôt (#3508) : `GET depot/` rend les ids de ses projets (#4936) ;
+ * `GET depot/<id>` rend un projet, prose matérialisée ;
  * `PUT depot/<id>` écrit à sa place un texte en forme dépôt de ce projet, et refuse tout autre texte sans rien écrire ;
  * `GET source/manifest.json` et `GET source/<livre>/<NNN>.md` rendent l'index des chapitres et le texte d'un chapitre du
  * corpus servi, ici le corpus forgé (`corpusForge`) (#3606 M2g), 404 sans dépôt.
@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ecrireGlb } from './asset/glb.ts';
 import { servir } from './servir.mjs';
-import { dossierDesProjetsLivres, estManuscrit } from '../../scripts/guards/lib/projetsLivres.mjs';
+import { dossierDesProjetsLivres } from '../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../scripts/source/projetLivre.mjs';
 import { CH, CHAPITRE, LIVRE, adresseForgee, corpusForge } from '../../src/data/schemas/source/corpusForge.testkit';
 import paquetDeTest from '../../src/scenes/fixtures/paquet-de-test.json';
@@ -59,19 +59,19 @@ describe('servir', () => {
 describe('servir, le dépôt', () => {
   const depot = join(racine, 'depot');
   const corpus = dossierDesProjetsLivres(depot);
-  /** Deux projets bâtis du paquet de test du commun : un manuscrit, dont un preset porte une prose adressée (une adresse
-   *  du corpus forgé que le serveur reçoit), et un généré, que son `generate.mjs` voisin désigne (`estManuscrit`). */
-  const [manuscrit, genere] = ['un-jeu/manuscrit/manuscrit-projet.json', 'un-jeu/genere/genere-projet.json'];
+  /** Deux projets bâtis du paquet de test du commun : l'un porte à un preset une prose adressée (une adresse du corpus
+   *  forgé que le serveur reçoit). */
+  const [adresse, voisin] = ['un-jeu/adresse/adresse-projet.json', 'un-jeu/voisin/voisin-projet.json'];
   const forge = corpusForge();
   const [pnj, ...autres] = paquetDeTest.narratif.presetsPnj;
   const avecAdresse = (id: string, descRef: unknown) =>
     ({ ...paquetDeTest, id, narratif: { ...paquetDeTest.narratif, presetsPnj: [{ ...pnj, profil: { ...pnj.profil, descRef } }, ...autres] } });
   const projets = {
-    [manuscrit]: avecAdresse('manuscrit-de-test', adresseForgee('Terreur')),
-    [genere]: { ...paquetDeTest, id: 'genere-de-test' },
+    [adresse]: avecAdresse('adresse-de-test', adresseForgee('Terreur')),
+    [voisin]: { ...paquetDeTest, id: 'voisin-de-test' },
   };
   const idDe = (rel: string) => (JSON.parse(readFileSync(join(corpus, rel), 'utf8')) as { id: string }).id;
-  const disque = () => readFileSync(join(corpus, manuscrit), 'utf8');
+  const disque = () => readFileSync(join(corpus, adresse), 'utf8');
   let url = '';
   let id = '';
 
@@ -80,19 +80,17 @@ describe('servir, le dépôt', () => {
       mkdirSync(dirname(join(corpus, rel)), { recursive: true });
       writeFileSync(join(corpus, rel), `${JSON.stringify(doc, null, 2)}\n`);
     }
-    writeFileSync(join(corpus, dirname(genere), 'generate.mjs'), '');
-    expect([manuscrit, genere].map((rel) => estManuscrit(rel, depot))).toEqual([true, false]);
     const s = await servir({ web, depot, corpus: forge });
     serveurs.push(s);
     url = s.url;
-    id = idDe(manuscrit);
+    id = idDe(adresse);
   });
 
-  it('GET rend le projet manuscrit, prose matérialisée, en no-store ; un projet généré, un id inconnu reçoivent 404', async () => {
+  it('GET rend chaque projet du dépôt, prose matérialisée, en no-store ; un id inconnu reçoit 404', async () => {
     const r = await fetch(`${url}depot/${id}`);
     expect([r.status, r.headers.get('cache-control')]).toEqual([200, 'no-store']);
-    expect(await r.json()).toEqual(lireProjetLivre(manuscrit, depot, forge));
-    expect((await fetch(`${url}depot/${idDe(genere)}`)).status).toBe(404);
+    expect(await r.json()).toEqual(lireProjetLivre(adresse, depot, forge));
+    expect((await fetch(`${url}depot/${idDe(voisin)}`)).status).toBe(200);
     expect((await fetch(`${url}depot/nulle-part`)).status).toBe(404);
   });
 
@@ -109,9 +107,9 @@ describe('servir, le dépôt', () => {
     expect([r.status, await r.text()]).toEqual([500, expect.stringContaining('empreinte-divergente')]);
   });
 
-  it('GET depot/ rend l’id et le libellé des seuls projets manuscrits, en no-store ; une autre méthode reçoit 405', async () => {
+  it('GET depot/ rend l’id et le libellé des projets du dépôt, en no-store ; une autre méthode reçoit 405', async () => {
     const r = await fetch(`${url}depot/`);
-    expect([r.status, r.headers.get('cache-control'), await r.json()]).toEqual([200, 'no-store', [{ id, label: (lireProjetLivre(manuscrit, depot, forge) as { label: string }).label }]]);
+    expect([r.status, r.headers.get('cache-control'), await r.json()]).toEqual([200, 'no-store', [adresse, voisin].map((rel) => ({ id: idDe(rel), label: (lireProjetLivre(rel, depot, forge) as { label: string }).label }))]);
     expect((await fetch(`${url}depot/`, { method: 'PUT', body: '[]' })).status).toBe(405);
   });
 
@@ -145,7 +143,7 @@ describe('servir, le dépôt', () => {
   it.each([
     ['du texte illisible', () => '{', /^JSON illisible$/],
     ['un autre projet', () => disque().replace(`"id": "${id}"`, '"id": "autre"'), /^le projet autre au lieu de /],
-    ['la prose matérialisée', () => JSON.stringify(lireProjetLivre(manuscrit, depot, forge)), /descRef/],
+    ['la prose matérialisée', () => JSON.stringify(lireProjetLivre(adresse, depot, forge)), /descRef/],
   ])('PUT refuse %s en 422, sans rien écrire', async (_, texte, raison) => {
     const avant = disque();
     const r = await fetch(`${url}depot/${id}`, { method: 'PUT', body: texte() });
@@ -217,14 +215,14 @@ describe('servir, les données du Compendium (#4020)', () => {
     expect(disque()).toBe(avant);
   });
 
-  it('GET donnees/ rend chaque projet livré du dépôt, à son chemin, avec le livre de son projet', async () => {
+  it('GET donnees/ rend chaque projet livré du dépôt, à son chemin, avec la composition de son projet', async () => {
     const fichier = 'un-jeu/essai-projet.json';
     mkdirSync(dirname(join(dossierDesProjetsLivres(depot), fichier)), { recursive: true });
     writeFileSync(join(dossierDesProjetsLivres(depot), fichier), JSON.stringify({ id: 'essai' }));
-    expect(await (await fetch(`${url}donnees/`)).json()).toEqual([{ fichier, projet: { id: 'essai' }, livre: {} }]);
-    const livre = { 'factions.json': [{ id: 'bande' }] };
-    writeFileSync(join(dossierDesProjetsLivres(depot), dirname(fichier), 'composition.json'), JSON.stringify({ livre }));
-    expect(await (await fetch(`${url}donnees/`)).json()).toEqual([{ fichier, projet: { id: 'essai' }, livre }]);
+    expect(await (await fetch(`${url}donnees/`)).json()).toEqual([{ fichier, projet: { id: 'essai' }, composition: {} }]);
+    const composition = { livre: { 'factions.json': [{ id: 'bande' }] }, modifications: { factions: { autre: { label: 'Autre' } } } };
+    writeFileSync(join(dossierDesProjetsLivres(depot), dirname(fichier), 'composition.json'), JSON.stringify(composition));
+    expect(await (await fetch(`${url}donnees/`)).json()).toEqual([{ fichier, projet: { id: 'essai' }, composition }]);
     expect((await fetch(`${url}donnees/`, { method: 'PUT', body: '{}' })).status).toBe(405);
   });
 

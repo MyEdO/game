@@ -10,10 +10,14 @@ import { facilitationSchema } from './mecanique/tests';
 import { jetSchema } from './mecanique/valeursDOp';
 
 /** Le paramètre que chaque effet de Spécial exige — et lui seul. */
-const PARAMETRE_DE_L_EFFET = { cran: 'steps', difficulte: 'difficulty' } as const;
+const PARAMETRE_DE_L_EFFET = { cran: 'steps', difficulte: 'difficulty', des: 'parNiveau', unites: 'ecart' } as const;
+type Parametres = typeof PARAMETRE_DE_L_EFFET;
 
 /** Les effets d'un Spécial, et leurs libellés. */
-const EFFETS_DE_SPECIAL = { cran: 'Décalage de Difficulté (crans)', difficulte: 'Difficulté imposée' } as const;
+const EFFETS_DE_SPECIAL = {
+  cran: 'Décalage de Difficulté (crans)', difficulte: 'Difficulté imposée',
+  des: 'Dés de plus au tour, dont on garde ceux du jeu', unites: 'Écart au dé des unités',
+} as const;
 
 /** Les libellés des champs d'un Spécial — ceux de l'éditeur ET des refus du schéma. */
 const META_DE_SPECIAL = {
@@ -21,6 +25,8 @@ const META_DE_SPECIAL = {
   hasTalent: { label: 'Talent' },
   steps: { label: 'Crans (plus facile si positif)' },
   difficulty: { label: 'Difficulté imposée' },
+  parNiveau: { label: 'Dés de plus par niveau du Talent' },
+  ecart: { label: 'Écart au dé des unités' },
   source: { label: 'Source' },
 } as const;
 
@@ -28,15 +34,18 @@ const specialAPlat = z.strictObject({
   effet: enumNomme(EFFETS_DE_SPECIAL),
   ...facilitationSchema.pick({ hasTalent: true, steps: true }).shape,
   ...jetSchema.pick({ difficulty: true }).shape,
+  /** NADJ 55 l.9 */
+  parNiveau: z.number().int().positive().optional(),
+  /** NADJ 62 l.9 */
+  ecart: z.number().int().positive().optional(),
   source: sourceRefSchema,
 });
 type SpecialAPlat = z.output<typeof specialAPlat>;
 
 /** Le Spécial tel que le parse le rend : le Talent posé, et le seul paramètre de son effet (`PARAMETRE_DE_L_EFFET`). */
-type FormeDeSpecial = SpecialAPlat & { hasTalent: NonNullable<SpecialAPlat['hasTalent']> } & (
-  | { effet: 'cran'; steps: NonNullable<SpecialAPlat['steps']>; difficulty?: undefined }
-  | { effet: 'difficulte'; difficulty: NonNullable<SpecialAPlat['difficulty']>; steps?: undefined }
-);
+type FormeDeSpecial = SpecialAPlat & { hasTalent: NonNullable<SpecialAPlat['hasTalent']> } & {
+  [E in keyof Parametres]: { effet: E } & { [C in Parametres[E]]: NonNullable<SpecialAPlat[C]> }
+}[keyof Parametres];
 
 /** Le prédicat qui resserre la sortie du Spécial à sa forme (`FormeDeSpecial`), joué sur un Spécial sans faute, dont le
  *  `superRefine` a vérifié la forme. */

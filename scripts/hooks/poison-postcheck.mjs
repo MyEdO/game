@@ -11,7 +11,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contexteDeLaGarde, corpusDeLaGarde, estDansLeCorpus, scanLabelLogicFichier } from '../guards/lib/labelLogic.mjs';
 import { OUTILS_ECRITURE, cheminDEcriture, ecrituresDe, texteAvant, texteNeuf } from '../guards/lib/contratGarde.mjs';
-import { INDEX, depotDe, lireEnLot } from '../guards/lib/gitPorte.mjs';
+import { INDEX } from '../guards/lib/git/reperes.mjs';
+import { depotDe } from '../guards/lib/gitPorte.mjs';
+import { lireEnLot } from '../guards/lib/git/images.mjs';
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -28,10 +30,11 @@ const MAX_POINTEURS = 3;
 async function voletPoison(rel, reel) {
   // Clôture statique chargeable sous un Node refusé : scripts/node-requis.mjs (#1801).
   const {
-    scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab, scanJsdocOrphelines, scanRenvoisDeLigne,
+    scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab,
     EXCUSE_GUARD_ACTIVE,
     estFichierScanne,
   } = await import('../guards/lib/commentPoison.mjs');
+  const { scanJsdocOrphelines, scanRenvoisDeLigne } = await import('../guards/lib/jsdocOrphelines.mjs');
   // MÊME périmètre que la suite Vitest et le pre-commit : `estFichierScanne` (source unique,
   // `commentPoison.mjs`), qui lit `PERIMETRE_DES_GARDES`.
   if (!estFichierScanne(rel)) return [];
@@ -39,22 +42,26 @@ async function voletPoison(rel, reel) {
   try { text = readFileSync(reel, 'utf8'); } catch { text = ''; }
   if (!text) return [];
   const lines = [];
-  for (const f of scanTombstones(rel, text))
-    lines.push(`POISON pierre tombale (règle 6, tolérance zéro) — ${rel}:${f.line} ${f.detail}`);
-  for (const f of scanExcuses(rel, text))
-    lines.push(`${EXCUSE_GUARD_ACTIVE ? 'POISON' : 'ALERTE'} commentaire-excuse sans tag [entériné AAAA-MM-JJ] (règle 6) — ${rel}:${f.line} ${f.detail}`);
-  // Famille (e) — #1486 : un mot qui nomme l'état d'avant se solde par la mort du site, ou par un tag
-  // `[entériné]` de l'utilisateur.
-  for (const f of scanLegacyVocab(rel, text))
-    lines.push(`POISON vocabulaire de l'ancien état (credo règle 1, #1486) — ${rel}:${f.line} ${f.detail}`);
-  for (const f of scanJsdocOrphelines(rel, text))
-    lines.push(`POISON JSDoc orpheline (#5177) — ${rel}:${f.line} ${f.detail}`);
-  for (const f of scanRenvoisDeLigne(rel, text))
-    lines.push(`POISON renvoi de ligne vers du code, à porter au SYMBOLE (#2962) — ${rel}:${f.line} ${f.detail}`);
-  for (const f of scanDecisionClaims(rel, text))
-    lines.push(`POISON revendication d'autorité (tolérance zéro) — ${rel}:${f.line} ${f.detail} → cite le ticket ou la fiche qui porte le verbatim (#N), jamais la revendication.`);
-  for (const f of scanRawClaims(rel, text))
-    lines.push(`ALERTE affirmation RAW non ancrée — ${rel}:${f.line} ${f.detail} → ouvre le Source : cite la réf dans CE commentaire, ou reformule en réf nue. Une thèse RAW non sourcée d'agent est du poison présumé.`);
+  try {
+    for (const f of scanTombstones(rel, text))
+      lines.push(`POISON pierre tombale (règle 6, tolérance zéro) — ${rel}:${f.line} ${f.detail}`);
+    for (const f of scanExcuses(rel, text))
+      lines.push(`${EXCUSE_GUARD_ACTIVE ? 'POISON' : 'ALERTE'} commentaire-excuse sans tag [entériné AAAA-MM-JJ] (règle 6) — ${rel}:${f.line} ${f.detail}`);
+    // Famille (e) — #1486 : un mot qui nomme l'état d'avant se solde par la mort du site, ou par un tag
+    // `[entériné]` de l'utilisateur.
+    for (const f of scanLegacyVocab(rel, text))
+      lines.push(`POISON vocabulaire de l'ancien état (credo règle 1, #1486) — ${rel}:${f.line} ${f.detail}`);
+    for (const f of scanJsdocOrphelines(rel, text))
+      lines.push(`POISON JSDoc orpheline (#5177) — ${rel}:${f.line} ${f.detail}`);
+    for (const f of scanRenvoisDeLigne(rel, text))
+      lines.push(`POISON renvoi de ligne vers du code, à porter au SYMBOLE (#2962) — ${rel}:${f.line} ${f.detail}`);
+    for (const f of scanDecisionClaims(rel, text))
+      lines.push(`POISON revendication d'autorité (tolérance zéro) — ${rel}:${f.line} ${f.detail} → cite le ticket ou la fiche qui porte le verbatim (#N), jamais la revendication.`);
+    for (const f of scanRawClaims(rel, text))
+      lines.push(`ALERTE affirmation RAW non ancrée — ${rel}:${f.line} ${f.detail} → ouvre le Source : cite la réf dans CE commentaire, ou reformule en réf nue. Une thèse RAW non sourcée d'agent est du poison présumé.`);
+  } catch (e) {
+    lines.push(`POISON NON JUGÉ — ${rel} : ${e?.message ?? e}`);
+  }
   // Garde « logique par libellé » : la composition de la lib (`scanLabelLogicFichier`, corpus
   // `estDansLeCorpus`), celle du test ; seuls les sites `nu` (ni couture, ni dette
   // au stock) sont signalés. Le contexte inter-fichiers ne se lit que pour un fichier du corpus.

@@ -10,6 +10,7 @@ import {
 } from '../../../src/noyau/campagneJouee.testkit';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { SOURCE_DE_TEST } from '../../../src/noyau/bourse.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 const PLACE = 'bogenhafen-dreieckeplatz', FORT = 'bogenhafen-les-piques', EGOUTS = 'egouts-de-bogenhafen', HOTEL = 'bogenhafen-hotel-de-ville', GUILDE = 'bogenhafen-guilde-des-marchands';
@@ -26,14 +27,14 @@ const stade = (indice: string) => get().clues[`edo-ch8-indice-${indice}`]?.stade
 function enquete(scene: string, jour: 1 | 2 | 3 | 4, heure: number, flags: Record<string, boolean> = {}): void {
   const jours = [2, 3, 4].filter((j) => j <= jour).map((j) => [`edo-ch8-jour-${j}`, true]);
   lancer(duo(), scene, { 'edo-ch5-clos': true, 'edo-ch6-clos': true, 'edo-ch6-egouts': true, 'edo-ch7-demon-vu': true, 'edo-ch7-clos': true, ...Object.fromEntries(jours), ...flags });
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
+  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 }, SOURCE_DE_TEST);
   sonner(heure);
 }
 
 describe('le calendrier (EDO, pages 81 à 84)', () => {
   it('le chapitre 7 clos, trois aubes ouvrent les trois jours suivants', () => {
     lancer(duo(), 'fin-du-voyage', { 'edo-ch5-clos': true, 'edo-ch6-clos': true, 'edo-ch6-egouts': true, 'edo-ch7-sorti': true });
-    creditBourse(get, banc.setState, get().party[0].id, { gold: 5, silver: 0, brass: 0 });
+    creditBourse(get, banc.setState, get().party[0].id, { gold: 5, silver: 0, brass: 0 }, SOURCE_DE_TEST);
     aller(18, 18); suivre('auberge', 'dormir'); passerLaNuit(); draineCascade(banc.getState);
     expect(get().flags['edo-ch7-clos']).toBe(true);
     const jours = () => [2, 3, 4].filter((j) => su(`jour-${j}`));
@@ -108,7 +109,7 @@ describe('l’hôtel de ville (EDO 58 l.75-147)', () => {
   });
 });
 
-describe('Magirius (EDO 58 l.404-448)', () => {
+describe('Magirius (EDO 58 l.400-444)', () => {
   it('offensé, puis excusé, il emmène dîner ; le dîner nomme les sept', () => {
     enquete(GUILDE, 1, 11); voir('employe-de-la-guilde'); repondre('ordo');
     expect(dialogue()).toBe('edo-ch8-magirius');
@@ -138,7 +139,7 @@ describe('la place des Dieux et la Fosse (EDO, pages 82 et 83)', () => {
   });
 });
 
-describe('le Fort (EDO 58 l.307-321, EDO, page 102)', () => {
+describe('le Fort (EDO 58 l.303-317, EDO, page 102)', () => {
   it('la cellule a une dalle, et la dalle mène aux égouts', () => {
     enquete(FORT, 3, 22, { 'edo-ch8-recherche': true });
     aller(20, 9); expect([dialogue(), su('en-cellule')]).toEqual(['edo-ch8-cellule', true]);
@@ -152,7 +153,7 @@ describe('le Fort (EDO 58 l.307-321, EDO, page 102)', () => {
     repondre('emploi', 1); expect([dialogue(), stade('faux-capitaine')]).toEqual(['edo-ch8-capitaine-repond', 'bureau']);
   });
 
-  it('le rapport au Guet n’a sa réponse que le lendemain (EDO 58 l.309-313)', () => {
+  it('le rapport au Guet n’a sa réponse que le lendemain (EDO 58 l.305-309)', () => {
     enquete(FORT, 2, 10); voir('sergent-de-permanence'); suivre('rapport', 'fin');
     voir('sergent-de-permanence'); expect(noeud()).toBe('rebonjour'); ferme();
     passer(24); voir('sergent-de-permanence'); expect(noeud()).toBe('demain');

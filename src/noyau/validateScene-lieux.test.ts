@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { validateScene } from './validateScene';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import type { MapPlace } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDeTest(LIVRE_DE_SCENE);
 

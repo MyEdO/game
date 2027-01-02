@@ -14,8 +14,6 @@ Le vrai trésor, c'est peut-être plutôt la créature que vous venez d'affronte
 
 Vous trouverez ci-après quelques règles concernant l'étrange marché, pouvant s'avérer lucratif, des « pièces de monstre » qui se développe dans l'Empire et d'autres pays du Vieux Monde. Elles couvrent spécifiquement les organes de créatures prélevés pour d'autres raisons que la préparation du prochain repas. Le plus souvent, on sera intéressé par leurs propriétés inhabituelles, même si parfois infondées. Comme le dit si bien Gromsdottir, la valeur est le produit de la demande, même si cette dernière repose sur des faits discutables.
 
-**98**
-
 #### HAUTE GASTRONOMIE
 
 Les règles qui régissent les créatures chassées pour leur chair sont déjà détaillées pour les Personnages dans la Carrière Chasseur. Il s'agit en effet du métier qu'ils exercent pendant l'Activité *Revenus*. Par exemple, le rhinox est considéré comme un « monstre » par de nombreuses personnes, mais sa viande est très prisée. Cependant, chasser un tel animal n'est pas une mince affaire. C'est une créature dangereuse dont la traque est longue et exige bien des ressources, car elle vit haut dans les montagnes, loin de toute civilisation ; il faut saler ou fumer la viande avant de pouvoir la transporter, les marchands prennent leur part, etc. C'est pourquoi un steak de rhinox dans une taverne d'Altdorf coûte une petite fortune, tandis que la plupart des chasseurs sont relativement pauvres.
@@ -150,8 +148,6 @@ Nos héros ont eu le... plaisir, dira-t-on, de croiser la route d'une cockatrice
 ### **Recherche d'un acheteur**
 
 À moins que les Personnages ne sachent exactement où aller ou à qui parler suite à des aventures précédentes, ils devront trouver un « marché » qui voudra bien de leur nouvelle « marchandise » inhabituelle. Il sera souvent impossible de dénicher un acheteur potentiel dans un village ou une ville, tout simplement parce que personne ne sera intéressé, mais il y a toujours quelqu'un à la recherche de chair exotique dans les cités de l'Empire.
-
-**102**
 
 #### CHASSES SUR COMMANDE
 

@@ -5,10 +5,10 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SORT = 'sort-a-effet-au-choix-de-test';
 const INVOQUE = 'invoque-du-sort-a-effet-au-choix-de-test';
@@ -20,7 +20,7 @@ type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 type Creature = NonNullable<LivreDeTest['creatures.json']>[number];
 
 const sort: Sort = {
-  id: SORT, type: 'spells', label: 'Sort à effet au choix de test', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
+  id: SORT, type: 'spells', label: 'Sort à effet au choix de test', famille: 'arcane', 
   cn: 6, range: { kind: 'self' }, target: { kind: 'area', span: 'diameter', metres: { times: { of: { bonusOf: 'force-mentale' }, facteur: 2 } } }, duration: { kind: 'rounds', value: 3 },
   desc: 'Sort de test.', source: SOURCE,
   effects: { kind: 'choix', invite: INVITE, options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }] } } }, { id: 'non', label: 'Non', flow: {

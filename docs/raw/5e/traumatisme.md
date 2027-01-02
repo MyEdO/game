@@ -508,6 +508,8 @@ Option du GM : plutôt que de suivre le détail des blessures de tous les partic
 
 > « Sudden Death is useful for determining the fate of background NPCs such as brigands or low-tier cultists, but it should not be used to determine the fate of Player Characters, or for NPCs with the *Luck* Talent. » — `CRB 038 l.98`
 
+Le choix se fait PNJ par PNJ, dans la scène : l'auteur dit lequel est important, donc épargné, et lequel en meurt au lieu de tomber Inconscient. Décision au ticket #2654 (2026-10-16).
+
 ### Silence RAW — l'articulation du compte à rebours avec les autres voies de mort
 
 Le livre porte d'autres morts à rebours hors de ce chapitre, sans les articuler avec `CRB 038 l.92` : *Unconscious* + *Bleeding* à 0 Wounds → d10 par Round, mort si le résultat est inférieur ou égal au nombre de *Bleeding*, ou dès 10 *Bleeding* ou plus (`CRB 042 l.55`) ; *Unconscious* + *Poisoned* → Endurance Test tous les Toughness Bonus Rounds ou la mort (`CRB 042 l.103`) ; suffocation → mort en Toughness Bonus Rounds après *Unconscious* à 0 Wounds (`CRB 037 l.51`) ; froid et chaleur → *Unconscious* à 0 Wounds puis mort en Toughness Bonus heures (`CRB 037 l.57`, `CRB 037 l.59`) ; soif → mort en Toughness Bonus jours (`CRB 037 l.65`). Le chapitre 038 nomme le *Bleeding* parmi les déclencheurs de son propre compte à rebours, mais ne dit pas si les deux mécaniques (TB rounds, et d10 du *Bleeding*) courent ensemble. Silence RAW, non tranché ici.

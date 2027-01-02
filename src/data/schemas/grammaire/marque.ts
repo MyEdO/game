@@ -24,6 +24,7 @@ export const visuelDeMarqueSchema = enumNomme({
   etoiles: 'Étoiles',
   sommeil: 'Sommeil',
   effroi: 'Effroi',
+  deroute: 'Déroute',
   sursaut: 'Sursaut',
   voile: 'Voile',
   bourdonnement: 'Bourdonnement',

@@ -10,18 +10,16 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { auSiege } from '../hote/geste.testkit';
 import { decorDuLieu } from '../hote/rencontreEnScene';
 import type { PartieAuGroupe } from '../hote/partie';
-import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { avecSesReprises, draineLeTour } from '../tourAuSiege.testkit';
 import { effectifDeLaCompagnie } from './compagnies';
 import { engage } from './creation/engagement.testkit';
-import { FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
+import { OBJETS, RANGEES, RUINES, carteAuSite, poserLaTrouvailleQuiCorrompt } from './sites.testkit';
 import { REGLAGE, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import { rapportDeLaRencontre } from './tourDeCampagne/rencontre';
 import { corruptionDue } from './corruptionDue.testkit';
 
 poserLeBancDeLExpedition({}, { gardes: false });
-poserLeDataset('activities', (toutes) => toutes.map((a) => ((a.id as string) === FOUILLES.sansTest
-  ? { ...a, stake: 'Une trouvaille.', stakeForm: 'descripteur', reussite: [...a.reussite ?? [], { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } as typeof a : a)));
+poserLaTrouvailleQuiCorrompt();
 
 const JEU = jeuDeLExpedition({ ...REGLAGE, fouille: { vainqueur: 10 } });
 const etat = (o: PartieAuGroupe) => o.partie.etat();

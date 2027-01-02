@@ -5,13 +5,12 @@ import {
   isWalkable,
   obstacleSolide,
   edgeOf,
-  surfaceLink,
-  climbEdgeBetween,
   wallIsOpen,
   heightAt,
   solSepare,
   tileAt,
 } from './scene';
+import { surfaceLink, climbEdgeBetween } from './escalade';
 import { passageDeLaCase } from './passages';
 import { STEP_MAX_M } from './relief';
 import { hasAutoClimb, hasClimbFullSpeed, hasLeap, traverseLesSolides } from '../../engine/traits/dispatch';
@@ -187,9 +186,8 @@ function neighborsOf(scene: Scene, p: Pt, cat: Catalogue, swim?: ReadonlySet<str
 }
 
 /** Voisins 8-connexes MARCHABLES d'une case (toutes couches reliées à pied : surface `flat`/`ramp`,
- *  arête non murée) — wrapper PUBLIC de `neighborsOf`, valeur partagée. SOURCE
- *  UNIQUE de connectivité réutilisée par le pas clavier d'exploration (`exploreStepDest`) : strictement
- *  la même que celle du BFS (`pathTo`), zéro ambiguïté de z. */
+ *  arête non murée) — wrapper PUBLIC de `neighborsOf`, valeur partagée. La
+ *  connectivité du BFS (`pathTo`). */
 export function walkNeighbors(scene: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus(), swim?: MoveEnv['swim']): readonly Pt[] {
   return neighborsOf(scene, p, cat, swim);
 }
@@ -472,12 +470,11 @@ export interface MoveEnv {
  *  (`mouvementDeVol`) ; le Bond de qui est `enElan`, en Charge ou en Course. `undefined` sans aucune.
  *  LDB 85 l.63, l.134, l.160-162, l.433 ; CRB 115 l.37, l.100, l.108 ; DPG 34 l.255 */
 export function traverseeDe(mover: Combatant, enElan: boolean, cat: Catalogue = catalogueDuProcessus()): TraverseCapability | undefined {
-  const { traits } = mover;
-  const airs = mouvementDeVol(mover, cat) !== null ? 'vol' : enElan && hasLeap(traits, cat) ? 'bond' : undefined;
-  const solides = traverseLesSolides(traits, cat)
+  const airs = mouvementDeVol(mover, cat) !== null ? 'vol' : enElan && hasLeap(mover, cat) ? 'bond' : undefined;
+  const solides = traverseLesSolides(mover, cat)
     || (!enElan && coteEntier(mover, cat) === 1 && passiveMods(mover, cat).some(({ op }) => op.op === 'traverserLesObstacles'));
   const traversee: TraverseCapability = {
-    ...(hasAutoClimb(traits, cat) ? { climb: true, climbFullSpeed: hasClimbFullSpeed(traits, cat) } : {}),
+    ...(hasAutoClimb(mover, cat) ? { climb: true, climbFullSpeed: hasClimbFullSpeed(mover, cat) } : {}),
     ...(solides ? { solides } : {}), ...(airs ? { airs } : {}),
   };
   return Object.keys(traversee).length ? traversee : undefined;

@@ -11,12 +11,10 @@ import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
 import { pushStep } from './cascade';
 import { desarconner } from './combat/desarconnement';
-import { rollFrozenOpposedAttacker } from './combat/jetDuTestDeclenche';
-import { issueDeLEtape } from './combat/triggeredTest';
+import { issueDeLEtape, rollFrozenOpposedAttacker } from './combat/jetDuTestDeclenche';
 import { markActed } from './combat/tourPilote';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import { rayonDe } from './combatPlacement';
-import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
 import { campAuContact, corpsEnPlace, moveEnv, placesEnCercles, premiereCaseEnAnneaux } from './monde/combatGeometry';
 import { designeGaranti } from './ligneDeJet';
@@ -31,6 +29,7 @@ import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import { conditionsTenues } from './soldeDuJet';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import type { BattleState } from './etatDeBataille';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['calmeDuNoye', 'sauvetageDuNoye'] as const;
@@ -69,7 +68,7 @@ function etapeDuSauvetage(get: Get, sauveteur: Combatant, noye: Combatant, seDeb
     ligne: { test: sujet, whenHolds }, difficulty, stake: stakeRef('combat', 'noyade-sauvetage', undefined, cat),
     meta: {
       source: entiteDAction('sauvetage-d-un-noye'), adversaire: noye.id,
-      ...(seDebat ? { opposed: { aT: rollFrozenOpposedAttacker(noye, force, difficulteDuNoye, whenHolds, cat), attackerName: nomDe(noye), test: designeGaranti(force, 'nage'), difficulty: difficulteDuNoye } } : {}),
+      ...(seDebat ? { opposed: { aT: rollFrozenOpposedAttacker(noye, force, difficulteDuNoye, whenHolds, cat), attackerId: noye.id, attackerName: nomDe(noye), test: designeGaranti(force, 'nage'), difficulty: difficulteDuNoye, issueDuFige: true } } : {}),
     },
   }, cat);
 }

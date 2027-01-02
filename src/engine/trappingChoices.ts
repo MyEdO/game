@@ -92,11 +92,6 @@ function emplacement(ref: BrancheDeDotation | ObjetMagiqueOffert, chemin: readon
   return undefined;
 }
 
-/** `ref` est-elle un emplacement de dotation (sinon une ref concrète) ? */
-export function estEmplacementDeDotation(ref: TrappingRef): boolean {
-  return emplacement(ref, []) !== undefined;
-}
-
 /** L'emplacement que porte la branche `j` d'un `{pick, of}`, s'il y en a un. */
 export function sousEmplacement(e: EmplacementABranches, j: number): EmplacementDeDotation | undefined {
   const branche = e.ref.of[j];
@@ -355,7 +350,7 @@ function resoudre(ref: BrancheDeDotation, chemin: readonly number[], choices: Ch
   }
   const { qualities } = combinaisonChoisie(e, choices, cat);
   if ('lot' in e.ref) return e.ref.lot.map((membre, k) => ({ adresse: adresseDeCreation.dotation([...chemin, k]), ref: { ...membre, qualities } }));
-  return [{ adresse, ref: { id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.value ? { value: e.ref.value } : {}), ...(e.ref.appearance ? { appearance: e.ref.appearance } : {}), qualities } }];
+  return [{ adresse, ref: { id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.value ? { value: e.ref.value } : {}), ...(e.ref.appearance ? { appearance: e.ref.appearance } : {}), ...('place' in e.ref && e.ref.place ? { place: e.ref.place } : {}), qualities } }];
 }
 
 /** Les dotations des branches de `dotations` que `choices` n'a pas prises. LDB 85 l.33 */

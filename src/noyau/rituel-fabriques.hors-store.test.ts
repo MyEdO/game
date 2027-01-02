@@ -1,9 +1,10 @@
 /** Rituels des élémentaires, des Fabriqués et du marais-vivant. VDM 12 l.70-133, l.278-327, l.376-394 */
+import { stacks } from '../engine/pionsDEtat';
+import { COND } from '../engine/etatsNommes';
 import { describe, it, expect } from 'vitest';
 import { type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet } from './cascade.testkit';
-import { COND, stacks } from '../engine/conditions';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { pratiquer } from './interlude.testkit';
 import { applyOps } from '../engine/ops';
@@ -13,7 +14,7 @@ import { campOf } from '../engine/relations';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import {
   ACTIVITE,
   REUSSI,
@@ -88,6 +89,7 @@ describe('Les élémentaires incarnés (VDM 12 l.278-327)', () => {
     banc.setState((s) => ({ party: s.party.map((c) => ({ ...c, characteristics: { ...c.characteristics, 'force-mentale': 10 } })) }));
     imposerLesD100(...Array.from({ length: 12 }, () => 50));
     incanter(banc, REUSSI, MORT);
+    drainer(banc, 50, 50);
     const [creature] = invoquees(banc);
     expect([campOf(creature!), gestesDesEffets(heros(banc)), JSON.stringify(creature!.activeEffects)]).toEqual(['ennemis', [], expect.stringContaining('"parmi":"tous"')]);
   });

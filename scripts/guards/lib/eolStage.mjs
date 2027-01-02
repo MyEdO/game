@@ -12,7 +12,7 @@
 // ANGLES MORTS DÉCLARÉS : un chemin sans `eol=lf` (binaire, ou attribut levé) n'est pas jugé ; le
 // WORKING TREE (`w/`) n'est pas jugé — c'est ce que le commit emporte qui compte, pas ce que le
 // disque montre.
-// Les colonnes se lisent par `eolsDe` (`gitPorte.mjs`), l'unique lecteur de cette forme.
+// Les colonnes se lisent par `eolsDe` (`git/images.mjs`), l'unique lecteur de cette forme.
 
 /** Un blob d'index est mal normalisé s'il porte des `\r` : `crlf` (tous) ou `mixed` (certains). PURE. */
 export const ESTAMPILLES_FAUTIVES = new Set(['crlf', 'mixed'])

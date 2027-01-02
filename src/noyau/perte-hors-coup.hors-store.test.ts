@@ -6,14 +6,14 @@ import { poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testk
 import { describe, expect, it } from 'vitest';
 import { blesseDeTest, blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { findCritEntrySuffered } from '../engine/critical';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { issue } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import {
@@ -27,7 +27,12 @@ import { applyLeafOps } from './effets/ops';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { applyOups } from './combat/oups';
 import { applyZoneCrossings } from './combatPlacement';
-import { applyTriggeredEffects } from './triggeredEffects';
+import { applyTriggeredEffects } from './declenchement';
+import { poserLesBlessures } from '../engine/characteristics';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const PERTE = 5;
 const BLESSE: GameOp = { op: 'wounds', amount: PERTE, ignoreTB: true, ignoreAP: true };
@@ -42,7 +47,7 @@ const critiques = (c: Combatant): number => c.criticalWounds ?? 0;
 
 interface Famille { nom: string; porteur?: object; combat?: true; avant?: (b: Banc) => void; jouer: (b: Banc) => void }
 const VERS_DU_REIK = {
-  id: 'colique', phase: 'active', symptoms: [{ symptom: 'vers-du-reik' }], activeDaysElapsed: 6, minutesLeft: 1e5, durationMinutes: 1e5,
+  id: 'colique-de-test', phase: 'active', symptoms: [{ symptom: 'vers-du-reik' }], activeDaysElapsed: 6, minutesLeft: 1e5, durationMinutes: 1e5,
 };
 const FAMILLES: Famille[] = [
   {
@@ -98,7 +103,7 @@ function apres(f: Famille, catalogue: ReturnType<typeof catalogueDuBanc>, restan
     banc.getState().lancerLaScene(testScene());
   }
   f.avant?.(banc);
-  soi(banc).wounds.current = restantes;
+  poserLesBlessures(soi(banc), { ...soi(banc).wounds, current: restantes });
   f.jouer(banc);
   drainer(banc);
   return soi(banc);
@@ -134,7 +139,7 @@ describe('Mort subite (LDB 18 l.44-46)', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
     const { E: [E] } = combatReduit(banc, testScene(), [heroDuDuel()], 1);
     Object.assign(E!, { porteurDeFiche: FICHE_DE_TEST, important: undefined });
-    E!.wounds.current = restantes;
+    poserLesBlessures(E!, { ...E!.wounds, current: restantes });
     crochetsDeBlessure(banc.getState, banc.setState).onPerteHorsCoup(E!, { blessures: PERTE, lieu: 'corps', auteur: null, mitigation: 'sans' }, []);
     expect([isOutOfAction(E!), critiques(E!)]).toEqual([sorti, 0]);
   });
@@ -170,7 +175,7 @@ describe('Oups « vous vous blessez » (LDB 14 l.24)', () => {
   it.each([[1, 0], [0, 1]] as const)('à %i Blessure : %i Blessure critique', (restantes, attendu) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
     const { H: [H] } = combatReduit(banc, testScene(), [heroDuDuel()], 1);
-    H!.wounds.current = restantes;
+    poserLesBlessures(H!, { ...H!.wounds, current: restantes });
     applyOups(banc.getState, banc.setState, H!, MELEE, { id: 'vous-vous-blessez-en-attaquant-perdez-1-blessure-ignore-be-pa', roll: 10, kind: 'selfWound', label: 'Oups' });
     draineCascade(banc.getState);
     expect(critiques(banc.getState().battle!.combatants.find((c) => c.id === H!.id)!)).toBe(attendu);
@@ -186,7 +191,7 @@ describe('la Critique reçue pendant ce combat (LDB 20 l.86)', () => {
       banc.getState().lancerLaScene(testScene());
     }
     const c = (banc.getState().battle?.combatants ?? banc.getState().party)[0]!;
-    c.wounds.current = 0;
+    poserLesBlessures(c, { ...c.wounds, current: 0 });
     crochetsDeBlessure(banc.getState, banc.setState).onPerteHorsCoup(c, { blessures: 1, lieu: 'corps', auteur: null, mitigation: 'sans' }, []);
     draineCascade(banc.getState);
     const relu = (banc.getState().battle?.combatants ?? banc.getState().party).find((x) => x.id === c.id)!;

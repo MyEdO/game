@@ -3,7 +3,8 @@ import { poseEn } from '../poseDuCorps';
 import { opIsDamage } from '../../../engine/polariteDesOps';
 import { spellOpsVisees } from '../../../engine/flowCore';
 import type { Pt } from '../path';
-import { harmOfOps, spellTargetHarm } from '../aiSpellValue';
+import { harmOfOps } from '../aiSpellValue';
+import { spellTargetHarm } from '../valeurDUneManoeuvre';
 import { occupants } from '../combatGeometry';
 import { priseDeLaTraversee, prisesDuRound, type BattleZone, type PriseDeZone } from '../zones';
 import type { Tour } from './etapes';
@@ -12,7 +13,7 @@ import type { Tour } from './etapes';
 export interface Mal { traversee: number; round: number; blessures: number }
 
 /** Celles qui se voient (`rendu`, `source`). */
-export const zonesEnVue = (ia: Tour): BattleZone[] => (ia.input.zones ?? []).filter((z) => (z.onCross || z.perRound || z.impact) && (z.rendu || z.source));
+export const zonesEnVue = (ia: Tour): BattleZone[] => (ia.input.zones ?? []).filter((z) => !z.piege && (z.onCross || z.perRound || z.impact) && (z.rendu || z.source));
 
 /** Le mal que `zones` font à l'acteur qui suit `chemin`, sa case d'abord, et s'arrête en `to` (`priseDeLaTraversee`, `prisesDuRound`, l'impact qui y tombe). */
 export function malDuTrajet(ia: Tour, zones: readonly BattleZone[], chemin: readonly Pt[], to: Pt): Mal {

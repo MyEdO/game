@@ -12,7 +12,7 @@
  *
  * EMPIÈTEMENT L3 ASSUMÉ, déclaré : 24 des porteurs vivent dans les projets de scène sous
  * `scenes[].entities[].postes[].ammo[]` — des snapshots d'`ItemInstance`, strate Instance, hors du
- * périmètre du contrat de structures. Leur PRODUCTEUR est `src/engine/items.ts` (recopie de
+ * périmètre du contrat de structures. Leur PRODUCTEUR est `src/engine/items/` (recopie de
  * `t.desc`) : après la purge du catalogue il recopie `undefined`, et la clé est absente à la
  * sérialisation. Les laisser aurait fait mentir le schéma sur ces documents.
  *
@@ -22,7 +22,7 @@
  * CHAÎNE VIDE — périmètre BORNÉ, mesuré (2026-08-27) : 3 porteurs de `desc: ""` dans les deux
  * racines. Un seul est purgé ici, `diligence-projet.json › scenes[0]`, parce que son schéma admet
  * l'absence. Les deux autres — `species.json[4]` et `talents.json[0]` — sont déclarés
- * `desc: z.string()` REQUIS (champ `desc` de `defs/species.ts` et de `defs/talents.ts`) : retirer la clé les rendrait
+ * `desc: z.string()` REQUIS (champ `desc` de `src/data/schemas/defs/personnages/species.ts` et de `src/data/schemas/defs/personnages/talents.ts`) : retirer la clé les rendrait
  * invalides, et aucune prose ne s'invente (règle 1). Ils meurent avec le lot qui posera `min(1)` sur
  * ces deux defs, pas ici.
  *

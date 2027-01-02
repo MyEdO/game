@@ -6,13 +6,13 @@ import { engagerLesRecueillis } from '../shipCrew';
 import { modDeLaJauge } from '../../engine/seaVoyage';
 import { rangeeDeVoyage, TABLES_DE_VOYAGE } from '../../engine/travelTables';
 import { consequenceDeLaRangee, enjeuDuTirage, ouvrirLaConsequence } from '../rangeesDeTable';
-import { conditionCtxDe, faitsDuMouvement, mouvementDeLaBourseDuGroupe } from '../bourseFlow';
+import { conditionCtxDe, mouvementDeLaBourseDuGroupe } from '../bourseFlow';
 import { jouerFlowEntier } from '../effets/marche';
 import { runFlow } from '../effets/effets';
 import { cloturer } from '../effets/suites';
 import { EMPTY_FLOW } from '../../engine/flowCore';
 import type { Get, Set } from '../flowTypes';
-import { tableStep } from '../rollSeam';
+import { tableStep } from '../etapesATable';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
@@ -86,7 +86,7 @@ export function accosterLeNavire(get: Get, set: Set, placeId: IdDeLieu): EntreeD
       const source = { libelle: dataLabel(c.label) };
       return [
         entreeDeFait(coque, { genre: 'effet', cible: coque.id, camp: campOf(coque), op: { op: 'commission', montant: { brass: c.brass } }, valeur: -1, lieu }, source),
-        ...faitsDuMouvement(get(), mouvementDeLaBourseDuGroupe(get, set, c.brass), 1, source),
+        ...mouvementDeLaBourseDuGroupe(get, set, c.brass, source),
       ];
     }) : []),
   ];

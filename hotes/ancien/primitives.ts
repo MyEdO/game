@@ -14,10 +14,6 @@ type TailleDeSceau = 'menu' | 'petit' | 'moyen' | 'grand' | 'maitre';
 export const sceau = (contenu: DessinDIcone | string | number, taille: TailleDeSceau = 'petit', { etat = '', de = '' }: { etat?: '' | 'reussite' | 'critique' | 'vide'; de?: string } = {}) =>
   `<div class="sceau ${taille}${etat === 'critique' ? ' reussite critique' : etat ? ` ${etat}` : ''}${de ? ' de' : ''}" data-primitive="sceau">${typeof contenu === 'object' ? picto(contenu, { menu: 12, petit: 15, moyen: 20, grand: 26, maitre: 32 }[taille], '', 1.9) : contenu === '' ? '' : `<b>${contenu}</b>`}${de ? `<i>${de}</i>` : ''}</div>`;
 
-/** Le rond en marque : une image nommée `libelle` à l'habit du rond, qui ne se presse pas ; `arme` : son laiton vif. */
-export const rondEnMarque = (dessin: DessinDIcone, libelle: string, taille: TailleDeRond, arme = false): string =>
-  `<span class="${habitDuRond(taille, { arme })}" role="img" aria-label="${libelle}" data-primitive="rond">${coeurDuRond(dessin, taille)}</span>`;
-
 /** Le ruban : le titre d'un cadre, ou l'onglet ouvert. */
 export const ruban = (texte: string): string => `<div class="ruban gothique" data-primitive="ruban">${texte}</div>`;
 
@@ -185,14 +181,3 @@ export const mesureDuNom = (texte: string): string => `--lettres:${plusLongMot(t
  *  le nombre qui suit le texte ; `attrs` : ceux du geste qu'elle joue. */
 export const etiquette = ({ texte, variante = 'rectangle', teinte = '', valeur, attrs = '' }: { texte: string; variante?: 'rectangle' | 'pastille' | 'compte'; teinte?: '' | 'or' | 'cire' | 'fer'; valeur?: number | string; attrs?: string }) =>
   `<span class="etiquette ${variante}${teinte ? ` ${teinte}` : ''}"${attrs ? ` ${attrs}` : ''} data-primitive="etiquette">${texte}${valeur == null ? '' : `<em>${valeur}</em>`}</span>`;
-
-/** Joue `faire` au premier appel, puis plus rien ; un échec laisse l'appel suivant le rejouer. La partie neuve s'ouvre
- *  ainsi derrière l'écran titre une fois peint (`apresLaPeinture`), ou au premier geste s'il le devance. #7810 */
-export function uneFois(faire: () => void): () => void {
-  let fait = false;
-  return () => {
-    if (fait) return;
-    faire();
-    fait = true;
-  };
-}

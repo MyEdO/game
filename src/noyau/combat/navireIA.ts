@@ -1,6 +1,6 @@
 import { maxBy } from '../../engine/pick';
+import type { BattleState } from '../etatDeBataille';
 import { voileDuLieu } from '../meteoDuLieu';
-import type { BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { actionGate } from '../actionRegistry';
 import type { Combatant, Weapon, ShipPoste } from '../../engine/types';
@@ -13,14 +13,20 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { occupantsExposes, tireLaCoque } from '../../engine/shipCritical';
 import { ouvrirLaBordee } from './bordee';
 import { ouvrirLaChanson } from './chansonDeMarin';
-import { auditoireDuChant, chansonsConnues, chanteurDuNavire } from '../shipCrew';
+import {
+  auditoireDuChant,
+  chanteurDuNavire,
+  equipageAbstrait,
+} from '../shipCrew';
+import { chansonsConnues } from '../conseilDeBord';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { campOf, effectivelyHostile, seCombattent } from '../../engine/relations';
 import { mannedPosteWeapon } from '../../engine/items/postes';
 import { porteeDeTir } from '../../engine/items/munitions';
 import { doitRemonter, piecesSousLEau, veutPlonger } from '../plongee';
-import { isOutOfAction, canTakeAction, COND, isConditionLocked, regleDeLaPose } from '../../engine/conditions';
+import { isOutOfAction, isConditionLocked, regleDeLaPose } from '../../engine/poseDesEtats';
+import { canTakeAction } from '../../engine/porteeDUnTest';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Scene } from '../monde/scene';
@@ -32,7 +38,7 @@ import { isVehicle, estNavire, voieDePlongee } from '../../engine/coque';
 import { headingToBear } from '../monde/fireArc';
 import { capEnCombat } from '../planDeNavire';
 import { mostArmedSide } from '../monde/shipBattery';
-import { batteryBlock } from '../targetingModes';
+import { batteryBlock } from '../apercusDuCiblage';
 import {
   coqueServie,
   casesDeLargage,
@@ -43,7 +49,8 @@ import {
   mouvementEnVol,
   viragesAdmis,
 } from '../shipManeuver';
-import { altitudeDuDecollage, perteSansDanger, prendreLeMouvementDuPilote } from '../airVoyageFlow';
+import { altitudeDuDecollage } from '../airVoyageFlow';
+import { perteSansDanger, prendreLeMouvementDuPilote } from '../altitudeDuVol';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { porteeDeLaPiece } from '../../engine/volley';
 import { seLargue } from '../../engine/weaponGroup';
@@ -51,7 +58,8 @@ import { distancesDeMarcheVers, tileKey } from '../monde/path';
 import type { Pt } from '../monde/path';
 import { casesDansLaPortee, porteeEnCases } from '../../engine/grid';
 import { degatsDeLaFrappe } from '../monde/ai/frappe';
-import { HORIZON_DE_BENEFICE, opValue } from '../monde/aiSpellValue';
+import { HORIZON_DE_BENEFICE } from '../monde/pesees';
+import { opValue } from '../monde/aiSpellValue';
 import { estAmarree } from '../grappins';
 import { moveEnv, combatantsWithinRadius } from '../monde/combatGeometry';
 import { passageARamper, terrainsFermesA } from '../monde/passages';
@@ -64,6 +72,7 @@ import { jouerSousLePiloteIA } from './tourPilote';
 import { secoursVoulu } from './equipage';
 import { piecesQuiTirent } from './meteo';
 import { changerDePiece } from './pieces';
+import { COND } from '../../engine/etatsNommes';
 
 // ── IA DE COQUE (couche MER, navire-unité — MDG 59-77) ─────────────────────────────────────────────
 /** Le virage admis (`viragesAdmis`, crans signés d'octant) qui rapproche le plus le cap `from` de `to` par le plus
@@ -260,7 +269,8 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   // 2) MANŒUVRE : aligner le bord le plus armé (si à portée) ou fermer la distance (hors portée).
   const primary = mostArmedSide(pieces);
   const marins = battle.combatants.filter((c) => ship.crewIds?.includes(c.id));
-  const portee = Math.max(0, ...pieces.map((p) => porteeDeLaPiece(ship, p, marins, { merScale: isMerScene(scene) }, cat) ?? 0));
+  const abstrait = equipageAbstrait(get, ship);
+  const portee = Math.max(0, ...pieces.map((p) => porteeDeLaPiece(ship, p, marins, abstrait, cat) ?? 0));
   if (surTerre && !largueur && !primary && distMetres <= Math.max(portee, porteeDeLEquipage)) return null;
   const desired = !largueur && primary && 'postes' in batteryBlock(get, ship, target, primary) ? headingToBear(primary, secteurDe(vers)) : secteurDe(vers);
   const virage = passage?.virage ?? shipTurnToward(viragesAdmis(scene, ship.id, get().catalogue), heading, desired);

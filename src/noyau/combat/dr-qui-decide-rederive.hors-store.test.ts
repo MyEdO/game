@@ -2,12 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { hydrateAttackTR, resolveMelee, resolveRanged } from '../../engine/combat';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { bumpSL } from '../../engine/tests';
 import type { Weapon } from '../../engine/types';
 import { rederiveAttack } from './jetDAttaque';
+import { hydrateAttackTR } from '../../engine/modificateursDAttaque';
+import { resolveMelee, resolveRanged } from '../../engine/toucheResolue';
 
 type Qualite = NonNullable<LivreDeTest['qualities.json']>[number];
 const phase = (id: string, p: 'attaque' | 'attaqueReussie' | 'defenseAdverse' | 'testRate', drMod: number): Qualite =>

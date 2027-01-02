@@ -15,8 +15,10 @@ import { fromBrass, toBrass } from '../engine/money';
 import type { SizeCategory } from '../engine/size';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
-import { barterQuote, sellGain, type MerchantState } from './merchantFlow';
+import { sellGain } from './merchantFlow';
+import { type MerchantState } from './etalDuMarchand';
 import { prixDeLaCommande } from './verdictsDInterlude/inventions';
+import { barterQuote } from './troc';
 
 const EPEE = 'epee-de-la-taille-temoin';
 const PRIX = 120;

@@ -1,21 +1,23 @@
 /** Les verrous du lexique : chaque nom du noyau s'y prend, à la compilation. */
 import type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 import type { ClesDeLUnion, MotDuLexique, Mots, Segments, Verrou, VerrouDeLaMachinerie, VerrouDuLexique } from './lexique';
-import type { ActionsDuNoyau, PasRelatif } from './actionsDuNoyau';
+import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { MachinerieDuNoyau } from './machinerieDuNoyau';
 import type { AxeDuChoix, ChoixDesFenetres } from './choixDesFenetres';
 import type { TavernOpponent } from './tavernFlow';
-import type { ModeDEvaluation, ModeDeMarche } from './merchantFlow';
+import type { ModeDEvaluation } from './inspectionDeLEtal';
+import type { ModeDeMarche } from './etalDuMarchand';
 import type { CharMode } from './creation/procedure';
 import type { VoyageCadence } from './voyageCadence';
 import type { CounterDeclaration } from './pendings/incantation';
 import type { ActeDuCorps } from '../engine/healing';
-import type { EntrainementOption, GenreDeDepot, bankWithdrawOutcome } from '../engine/activities';
-import type { IssueDuCamp } from '../engine/combat';
+import type { EntrainementOption, GenreDeDepot, bankWithdrawOutcome } from '../engine/apprentissage';
+import type { IssueDuCamp } from '../engine/toucheResolue';
 import type { EffectSourceKind, ItemKind, Main, Weapon } from '../engine/types';
 import type { ReactionDeBouclier } from './pendings/test';
 import type { IssueDEmpoignade } from '../engine/grapple';
-import type { BattleState, NetState, ShootingStanceKey } from './etat';
+import type { BattleState, ShootingStanceKey } from './etatDeBataille';
+import type { NetState } from './etat';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import type { BattleActionMode } from '../data/schemas/defs/combat/actions';
 import type { CleDeRegistre } from './modalArbiter';
@@ -26,7 +28,7 @@ import type { GenreDeFlottant } from './effetsDeLAppel';
 import type { CargoRaidOutcome } from '../engine/cargo';
 import type { RiverPerilKind } from '../engine/riverNavigation';
 import type { TargetingMode } from './targetingModes';
-import type { massBattleResumeCombat } from './massBattleFlow';
+import type { massBattleResumeCombat } from './chocDeBataille';
 import type { SeaVoyageState } from './voyageEnMer/etat';
 import type { ActorAimKind, CombatEventKind } from './combatLog';
 import type { FenetreDAttaque } from './fenetreDAttaque';
@@ -39,10 +41,11 @@ import type { ZoneEnPose } from './targetingHolder';
 import type { VerdictApprentissage } from '../engine/grimoire';
 import type { OrientationOutcome } from '../engine/seaNavigation';
 import type { SellRelation } from '../engine/seaVoyage';
-import type { VainqueurOppose } from '../engine/tests';
+import type { VainqueurOppose } from '../engine/testOppose';
 import type { RecapTone } from '../engine/journal';
 import type { AttackPlan, MovementResolution } from './combat/deplacement';
-import type { Effect, effectTargetSchema } from '../data/schemas/defs-scenes/effets';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
+import type { effectTargetSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import type { Camp, Equipe, Relation } from '../engine/relations';
 import type { IssueDeLaBataille } from '../engine/massBattle';
 import type { EffectTargeting, Flow } from '../engine/flowCore';
@@ -57,7 +60,7 @@ import type { GroupeDArme, ManeuverDef, SkillData, TraitData, TrappingTypeId } f
 import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import type { SpellAffinity } from '../engine/polariteDesOps';
 import type { PursuitPayload } from './pursuitFlow';
-import type { CourseEnPoints } from './poursuiteComplexe';
+import type { CourseEnPoints } from './courseEnPoints';
 import type { CourseDObstacles } from './poursuiteParObstacles';
 import type { CibleDEffetDeScene } from './effets/cibles';
 import type { Carrier } from './monde/carrier';
@@ -74,7 +77,6 @@ import type { sequenceCumulsDeLaManche } from './sequenceCore';
 const verrousDuLexique: [
   VerrouDuLexique<keyof ActionsDuNoyau>,
   VerrouDeLaMachinerie<keyof MachinerieDuNoyau>,
-  Verrou<Mots<PasRelatif>, MotDuLexique>,
   Verrou<Mots<ChoixDesFenetres['destin']['issue']>, MotDuLexique>,
   Verrou<Mots<TavernOpponent['nature']>, MotDuLexique>,
   Verrou<Mots<AxeDuChoix>, MotDuLexique>,
@@ -148,5 +150,5 @@ const verrousDuLexique: [
   Verrou<Mots<keyof SequenceState | Exclude<ClesDeLUnion<SequenceVerdict<unknown>>, 'log'> | SequenceVerdict<unknown>['suite'] | keyof SequenceRoundActors
     | Exclude<keyof SequenceCloseCtx<unknown>, 'get' | 'seq'> | keyof SequenceDef | Exclude<keyof SequenceAbandon, 'label' | 'title'>
     | keyof ReturnType<typeof sequenceCumulsDeLaManche>>, MotDuLexique>, // #3977
-] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
 void verrousDuLexique;

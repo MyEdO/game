@@ -5,7 +5,8 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { resolveMelee, resolveRanged, type AttackResult } from '../engine/combat';
+import { resolveMelee, resolveRanged } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
 import { deDeLaPartie, deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
@@ -29,10 +30,10 @@ import { draineEtapes } from './cascade.testkit';
 import { fireWakeTriggers } from './clockHooks';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { firedWeapon } from './combat/arme';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { leaveChef } from './monde/shipPostes';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDuProcessus();
 /** L'objet `id` du catalogue, gravé de `n` exemplaires de `rune` ; hors service sans `porte`. */
@@ -117,7 +118,7 @@ describe('talismans : le porteur seul (DPG 34 l.175-261)', () => {
 
 describe('talisman : Clairvoyance', () => {
   it('trois runes voient dans l’obscurité, deux non (DPG 34 l.183 ; atlas runes-naines)', () => {
-    const voit = (n: number, porte = true) => traitSeesInDark(heros([grave('amulette', 'rune-de-clairvoyance', porte, n)]).traits, cat);
+    const voit = (n: number, porte = true) => traitSeesInDark(heros([grave('amulette', 'rune-de-clairvoyance', porte, n)]), cat);
     expect([voit(2), voit(3), voit(3, false)]).toEqual([false, true, false]);
   });
 });

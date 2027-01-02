@@ -7,7 +7,7 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
  */
 import { objetDonneSchema } from '../grammaire/valeurs/objets';
 import { z } from 'zod';
-import { possessionDeCreatureSchema, specialisationDeDressageSchema, talentRefSchema, traitPoseDeSceneSchema } from '../grammaire/reference';
+import { listeDeDotations, possessionDeCreatureSchema, specialisationDeDressageSchema, talentRefSchema, traitPoseDeSceneSchema } from '../grammaire/reference';
 import { ref, refOuSpec, refs, type PorteeLocale, type RefDesignee } from '../grammaire/ref';
 import { cell2Schema } from '../grammaire/valeurs/plan';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
@@ -93,7 +93,7 @@ export const customStatblockSchema = nommerChamps(z.strictObject({
   skills: listeSansCle(z.array(competenceChiffreeSchema)).optional(),
   talents: listeSansCle(z.array(talentRefSchema)).optional(),
   /** LDB 77 l.7 ; la dotation d'un profil du Bestiaire (`defs/creatures/creatures.ts`). */
-  trappings: listeSansCle(z.array(possessionDeCreatureSchema)).optional(),
+  trappings: listeSansCle(listeDeDotations(possessionDeCreatureSchema)).optional(),
   /** AA/MDG 54-58 : un affût servi, sans réaction de combat ni tour propre (`isInanimate`). */
   inert: z.boolean().optional(),
   specialisationDeDressage: specialisationDeDressageSchema.optional(),
@@ -103,7 +103,7 @@ export const customStatblockSchema = nommerChamps(z.strictObject({
   named: z.boolean().optional(),
 }), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, char: { label: "caractéristiques" }, traits: { label: "Traits" }, size: { label: "Taille"  }, groupes: { label: "groupes" , texte: { regime: "technique"} }, spells: { label: "sorts" , texte: { regime: "technique"} }, skills: { label: "Compétences" }, talents: { label: "Talents" }, trappings: { label: "Possessions" }, inert: { label: "inerte" }, specialisationDeDressage: { label: "Spécialisation du dresseur", texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, followsCharacterRules: { label: "règles de personnage" }, named: { label: "Individu nommé", hint: "Source unique de la nommé-ité (vs créature générique) — éditable au Codex" } });
 
-/** Un jeu de taverne offert, par un joueur de la scène (`NADJ 14 l.84`, `SceneEntity.tavernGame`) ou par l'Effet
+/** Un jeu de taverne offert, par un joueur de la scène (`NADJ 14 l.82`, `SceneEntity.tavernGame`) ou par l'Effet
  *  `openTavernGames` : `id` du jeu de `tavernGames.json`, mise de DÉPART en sous,
  *  entière et jamais négative (invariant d'ingénierie), et ce qu'un héros vainqueur y reçoit. EDO 43 l.153 */
 export const offreDeTaverneSchema = ref('tavernGame', { stakeBrass: nommerNoeud(z.number().int().min(0).optional(), { nom: 'mise en cuivre' }), lot: nommerNoeud(objetDonneSchema.optional(), { nom: 'lot du vainqueur' }) });

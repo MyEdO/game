@@ -6,7 +6,7 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { testeurPrevu } from './rollSeam';
+import { testeurPrevu } from './jetDeGroupe';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E } from './banc.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
@@ -20,7 +20,7 @@ import { applyOps } from '../engine/ops';
 import { imposerLesD100 } from './battleRng.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { unarmedWeapon } from '../engine/items/mainsNues';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { jeterAuRound, jetSeul, testEtendu } from './testEtendu.testkit';
@@ -44,11 +44,11 @@ function catalogue4e(augmentationExigee?: 'competenceAvancee'): Catalogue {
   return catalogueDeTest({ ...livre, 'regles.json': fiches, regles });
 }
 
-const heros = (id: string, force: number, skills: Combatant['skills'] = []): Combatant => blessuresSurLeProfil({
-  id, name: id, label: id, camp: 'groupe', characteristics: { force, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 40, 'capacite-de-tir': 40, initiative: 40, intelligence: 40, sociabilite: 40 },
+const heros = (id: string, force: number, skills: Combatant['skills'] = []): Combatant => combattantDeTest({
+  id, label: id, camp: 'groupe', characteristics: { force, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 40, 'capacite-de-tir': 40, initiative: 40, intelligence: 40, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [], resilience: 0, fortune: 0, weapons: [unarmedWeapon()], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills, talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
-}) as unknown as Combatant;
+});
 
 /** Le d100 `de` du Test de Force du meneur que la porte du Test de groupe retient dans `groupe`, Challenging (+0 SL), sa cible
  *  montée par `rollLine` et jetée par la porte des jets, le groupe posé sous le catalogue `cat`. */

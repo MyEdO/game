@@ -9,13 +9,12 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { poserBattleRng } from './battleRng';
-import { draineCascade } from './cascade.testkit';
+import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { ACTIVITIES } from '../data';
 import { learnableSpells } from '../engine/grimoire';
 import { spells } from '../data';
@@ -33,11 +32,15 @@ import { applyOps } from '../engine/ops';
 import { horsComposition, pratiquer, tirerSansEffet, activiteOuverte } from './interlude.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { TEST_DE_SCENE } from './effets/testDuFlux';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -53,7 +56,7 @@ interface Fiche { items?: ItemInstance[]; psychTraits?: PsychTrait[]; magie?: { 
 /** Un banc au lieu `lieu` (Altdorf par défaut), dés d'Événement posés, dont le Vétéran porte `fiche` et doit `favors`. */
 function auLieu(fiche: Fiche = {}, favors: (heroId: string) => Favor[] = () => [], lieu = 'altdorf'): { banc: Banc; heroId: string } {
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Vétéran', seed: 1601 }), { gold: 20, silver: 0, brass: 0 }, idsDeTest);
-  h.items = [...(h.items ?? []), ...(fiche.items ?? [])];
+  poserLInventaire(h, [...(h.items ?? []), ...(fiche.items ?? [])]);
   if (fiche.psychTraits) h.psychTraits = fiche.psychTraits;
   h.skills.push(...(fiche.competences ?? []));
   if (fiche.magie) {
@@ -106,7 +109,10 @@ describe('Catalogue — aucune Activité d’interlude n’est muette', () => {
     if (verdict == null && def.flow) {
       expect(s.interlude!.perHero[heroId].left, 'l’entrée d’offre prise dépense son temps').toBe(left - coutDeLActivite(s, heroId, def));
       if (testConfie(def.flow)?.test.secret) expect([testOuvert(s), s.journal.some((e) => e.sorte === 'jetCache')], 'le Test secret se tire sans fenêtre').toEqual([null, true]);
-      else if (activityRolls(def)) expect(testOuvert(s)?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toMatchObject({ heroId, activite: def.id });
+      else if (activityRolls(def)) {
+        avanceJusquAuGenre(banc.getState, TEST_DE_SCENE);
+        expect(testOuvert(banc.getState())?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toMatchObject({ heroId, activite: def.id });
+      }
     } else if (verdict == null) {
       expect(s.interlude!.perHero[heroId].left, 'ouvrir ne consomme rien').toBe(left);
       expect(activiteOuverte(s)?.activityId, 'les verdicts ouvrent, le geste ouvre').toBe(def.id);
@@ -154,7 +160,7 @@ describe('Catalogue — cible absente ou hors de sa liste', () => {
   });
 
   it('Recherche universitaire sur un sort hors de la liste : refusé et dit', () => {
-    const feu = spells.filter((sp) => sp.famille === 'arcane' && sp.subType === 'Feu').map((sp) => sp.id);
+    const feu = spells.filter((sp) => sp.domain?.id === 'feu').map((sp) => sp.id);
     const { banc, heroId } = auLieu({ magie: { talent: 'magie-des-arcanes', spec: 'feu', sorts: feu.slice(0, 4) }, competences: [RECHERCHE] });
     expect(learnableSpells(heros(banc, heroId)).some((x) => x.cost > 0), 'témoin : un sort payant est à mémoriser').toBe(true);
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'recherche-universitaire', { spellId: 'sort-inexistant' }))).toEqual({ journal: [], refus: { motif: 'choixFerme' } });

@@ -1,9 +1,14 @@
 /** Le navire de campagne pris et rendu : confié par le récit, armé à quai depuis le registre des possessions, désarmé pour
  *  y revenir. MyEdO/game#7899 */
+import { nombreDInscrits } from './registresDuBord';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { NavirePossede, Possession } from '../engine/possession';
-import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
-import { tireLaCoque } from '../engine/shipCritical';
+import {
+  entreeDeGeste,
+  type EntreeDuJournal,
+  type SourceDuFait,
+} from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { garanti } from '../lib/garanti';
 import { membreParId, positionDuGroupe, refusEnRoute } from './compagnies';
 import { conditionCtxDe } from './bourseFlow';
@@ -11,11 +16,10 @@ import { nomDuNavire } from './carriers';
 import type { CampaignVessel, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import { ecrireLePorteur, rencontreEngagee } from './monde/combatants';
+import { rencontreEngagee } from './monde/combatants';
 import { refusAQuai } from './portFlow';
-import { refusDAcces, refusDeDetention } from './possessionsFlow';
+import { lacherLesTraitsDuNavire, perdreLeNavireDeCampagne, refusDAcces, refusDeDetention } from './possessionsFlow';
 import { refuserGeste } from './refusVisible';
-import { nombreDInscrits } from './registresDuBord';
 import { quaiDuGroupe } from './worldMap';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
@@ -72,9 +76,8 @@ export function armerLeNavire(get: Get, set: Set, uid: string): void {
 
 /** Le navire de campagne revient au registre, les bêtes qui le tiraient lâchent ses traits. */
 export function rendreAuRegistre(get: Get, set: Set): void {
-  const { catalogue } = get();
   set((s) => ({ vessel: null, possessions: [...s.possessions, desarme(s, garanti(s.vessel, 'vessel', 'navire à désarmer'))] }));
-  set((s) => ecrireLePorteur(s, s.possessions.flatMap((p) => (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, catalogue) ? [p.uid] : [])), (b) => ({ ...b, station: undefined })));
+  lacherLesTraitsDuNavire(get, set);
 }
 
 /** Le groupe laisse son navire à quai, au registre des possessions. */
@@ -84,6 +87,21 @@ export function desarmerLeNavire(get: Get, set: Set): void {
   const navire = garanti(get().vessel, 'vessel', 'navire désarmé');
   rendreAuRegistre(get, set);
   get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'laisserLeNavire', navire: { id: navire.uid, nom: nomDuNavire(navire, get().catalogue) } }));
+}
+
+/** Le récit ôte au groupe son navire de campagne, l'équipage débarqué : `perdu` avec sa cale, ou laissé `a-quai`, au registre ;
+ *  rend ce qui s'en dit. MSR 83 l.23-47 */
+export function quitterLeNavire(get: Get, set: Set, devenir: 'perdu' | 'a-quai', source: SourceDuFait): EntreeDuJournal[] {
+  const { crew: _crew, recueillisSansSolde: _recueillis, ...navire } = garanti(get().vessel, 'vessel', 'navire quitté');
+  const designe = { id: navire.uid, nom: nomDuNavire(navire, get().catalogue) };
+  set({ vessel: navire });
+  if (devenir === 'perdu') {
+    const pertes = perdreLeNavireDeCampagne(get, set, navire, source);
+    lacherLesTraitsDuNavire(get, set);
+    return [...pertes, entreeDeGeste(null, { verbe: 'perdreLeNavire', navire: designe })];
+  }
+  rendreAuRegistre(get, set);
+  return [entreeDeGeste(null, { verbe: 'laisserLeNavire', navire: designe })];
 }
 
 export function creerActionsDuNavireDeCampagne(get: Get, set: Set) {

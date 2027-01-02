@@ -13,7 +13,7 @@
 import type { IconId } from '../data/schemas/icons';
 import { entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import type { NightEntry } from './restFlow';
-import type { RollBreakdown } from '../engine/combat';
+import type { RollBreakdown } from '../engine/modeDeCombat';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { estJete } from '../engine/tests';
@@ -45,7 +45,7 @@ export const CADENCES_AU_CHOIX: readonly VoyageCadence[] = (Object.keys(CADENCES
 
 /**
  * Tests de ROUTE qu'une traversée sous ordres (`resoluSousOrdres`) résout d'office à la PORTE d'un jet ouvert hors
- * du pilote du jour (`rollSeam.surfaceDesTenus`, son seul lecteur) — LISTE FERMÉE (par `voyage.kind`, en kebab
+ * du pilote du jour (`surfaceDesJets.surfaceDesTenus`, son seul lecteur) — LISTE FERMÉE (par `voyage.kind`, en kebab
  * français préfixé de sa route). Le pilote du jour (`cascade.jouerLaJournee`), lui, ne la lit pas : sous ordres, il
  * joue tout jet de la journée, terre, fleuve ou mer, hors l'étape `meta.horsOrdres`, et seul ce qui ouvre (une interruption,
  * un combat, une scène) l'arrête. En mer, seuls les jours de pure routine (`voyageEnMer/meteo.seaDayAllRoutine`) se jouent sous ordres.
@@ -80,7 +80,7 @@ export function cadenceAUnEffet(s: Pick<Jeu, 'net'>): boolean {
 
 /**
  * La traversée se résout-elle SOUS ORDRES ? — SOURCE UNIQUE de « commandée là où la cadence a un effet », lue par
- * la porte d'un jet (`rollSeam.surfaceDesTenus`, via `resoluSousOrdres`), par le pilote du jour de chaque route
+ * la porte d'un jet (`surfaceDesJets.surfaceDesTenus`, via `resoluSousOrdres`), par le pilote du jour de chaque route
  * (`travelFlow`, `riverVoyageFlow.resolveRiverDay`, `voyageEnMer/`) et par la vue du trajet (`voyageEnVue`). Un
  * plan sans `orders` se joue jour par jour.
  */
@@ -98,6 +98,7 @@ function voyageDayEntry(opts: {
   id: string;
   actorId?: string;
   label: string;
+  essentiel?: boolean;
   icon?: IconId;
   d?: RollBreakdown;
   issue?: EntreeDuJournal[];
@@ -108,7 +109,7 @@ function voyageDayEntry(opts: {
    *  reconstruit : le PV dit ce que le jet mettait en jeu, sans que l'auteur du PV l'écrive. */
   stake?: CascadeStep['stake'];
 }): NightEntry {
-  return { id: opts.id, actorId: opts.actorId, label: opts.label, icon: opts.icon, d: opts.d, issue: opts.issue, tone: opts.tone, group: opts.group, ...(opts.stake ? { stake: opts.stake } : {}) };
+  return { id: opts.id, actorId: opts.actorId, label: opts.label, ...(opts.essentiel ? { essentiel: true as const } : {}), icon: opts.icon, d: opts.d, issue: opts.issue, tone: opts.tone, group: opts.group, ...(opts.stake ? { stake: opts.stake } : {}) };
 }
 
 /** Les entrées d'une BANDE commise : une par contributeur résolu, rendue par `MultiRollList`. Une étape MONO n'en
@@ -126,7 +127,7 @@ function dayEntriesFromStep(get: Get, step: CascadeStep): NightEntry[] {
       actorId: part.id, icon: 'voyage/ancre', group: step.label,
       // L'ENJEU est celui de l'ÉTAPE (#1117 L1b) : recopié tel quel, rendu UNE fois par bande.
       ...(step.stake ? { stake: step.stake } : {}),
-      label: `${entreeDe('crewRoles', part.roleId, catalogue)?.label ?? part.label ?? nom}${part.essential ? ' ★' : ''}`,
+      label: entreeDe('crewRoles', part.roleId, catalogue)?.label ?? part.label ?? nom, essentiel: part.essential,
       // Z5 : la ligne NOMME la COMPÉTENCE lancée (couture id→label du catalogue) ; le RÔLE tenu est
       // la provenance, porté par le libellé d'entrée. La Difficulté posée à la construction voyage
       // avec la ligne (#1112) au lieu d'être jetée. Une ligne non tentable n'a pas de dé : son refus.

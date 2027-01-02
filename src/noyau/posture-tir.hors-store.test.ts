@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { findActionById } from '../data/index';
 import { actionGate } from './actionRegistry';
 import { attackEnv } from './combat/environnement';
@@ -22,6 +22,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, lancerLAttaque } from './attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const DOSSIER = dirname(fileURLToPath(import.meta.url));
 const lire = (rel: string) => readFileSync(join(DOSSIER, rel), 'utf8');
@@ -206,7 +207,7 @@ describe('G5 — postures et KIND du tireur (parité stricte avec `attackEnv`)',
       battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.indexOf(E.id), acted: false, movementUsed: 0 },
       ...attaquePosee({ passe: PASSE,
         attackerId: E.id, targetId: H.id, location: null, tirImmobile: true, defenseEnv: { parade: [], esquive: [] },
-        result: { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST },
+        result: naitreLaTouche({ attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'),
       }),
     });
     banc.getState().jetValider('cascade');

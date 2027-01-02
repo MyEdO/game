@@ -35,10 +35,10 @@ describe('sceneEntitySchema — un personnage NOMME sa fiche (#1882)', () => {
   });
 });
 
-describe('sceneEntitySchema — le PNJ important (#7426), la némésis (#7974)', () => {
+describe('sceneEntitySchema — le PNJ important (#7426), la némésis (#7974), la Mort subite qui tue (#2654)', () => {
   const pose = { id: 'p', pos: { x: 0, y: 0 } };
 
-  it.each(['important', 'nemesis'])('`%s` se dit d’un personnage, à `true` seulement ; un départ des héros ou un décor le refusent', (champ) => {
+  it.each(['important', 'nemesis', 'meurtSubitement'])('`%s` se dit d’un personnage, à `true` seulement ; un départ des héros ou un décor le refusent', (champ) => {
     const personnage = { ...pose, kind: 'personnage', statblock: FICHE };
     expect(fautes({ ...personnage, [champ]: true })).toEqual([]);
     expect(fautes({ ...personnage, [champ]: false }).map(([chemin]) => chemin)).toEqual([champ]);

@@ -33,9 +33,16 @@ import { INDEX } from './check-source-format.mjs'
 import { nomAscii } from '../source/nom-ascii.mjs'
 import { FORMAT_JSON } from '../guards/lib/stockDeSites.mjs'
 import {
-  estNomDExtraction, graphieDeChapitre, largeurDeChapitre, ligne1DePlage, numeroDuFichier,
-  parseChapitre, plageDeLigne1, plageEnTexte, tablesOf,
-} from '../../src/data/schemas/source/decoupe.ts'
+  estNomDExtraction,
+  graphieDeChapitre,
+  largeurDeChapitre,
+  ligne1DePlage,
+  numeroDuFichier,
+  parseChapitre,
+  plageDeLigne1,
+  plageEnTexte,
+} from '../../src/data/schemas/source/decoupe/chapitre.ts'
+import { tablesOf } from '../../src/data/schemas/source/decoupe/tables-de-section.ts'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
 /** Les `.md` de CHAPITRE d'un dossier, dans l'ordre de leur numéro — le FLUX du livre. */

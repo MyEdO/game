@@ -1,4 +1,5 @@
 /** La descente du Reik au banc : l'équipage de barge, la carte à deux quais et le groupe amarré à Grünburg. MSRC 07 */
+import { verserEnBourse } from './bourse.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -6,7 +7,6 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { creditBourse } from './bourseFlow';
 import { buildScene } from './mapSpec';
 import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
 
@@ -63,5 +63,5 @@ export function mettreAQuai(banc: Banc, ...[avecSavoir = false, km = 45, trace =
   jeu.fixerLeGroupe(equipageDeBarge(avecSavoir));
   jeu.chargerLeProjet({ scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf')], entryId: 'quai-a', worldMap: riverMap(km, trace), projet: null });
   banc.setState({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
-  creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 500, silver: 0, brass: 0 });
+  verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 500, silver: 0, brass: 0 });
 }

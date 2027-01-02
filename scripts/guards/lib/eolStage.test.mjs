@@ -8,7 +8,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { envDeDepotForge } from './depotGabarit.mjs'
 import { cheminsMalNormalises, raisonDeRefusEol } from './eolStage.mjs'
-import { depotDe, eolsDe } from './gitPorte.mjs'
+import { depotDe } from './gitPorte.mjs'
+import { eolsDe } from './git/images.mjs'
 import { gitDe } from '../../test/gitDeBanc.mjs'
 
 const ligne = (i, attr, chemin) => ({ index: i, travail: 'lf', attr, chemin })

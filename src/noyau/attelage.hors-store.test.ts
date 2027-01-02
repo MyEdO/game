@@ -8,7 +8,6 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, livreAugmente, type Composition } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { COND } from '../engine/conditions';
 import { elanFixe } from '../engine/elan.testkit';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -20,21 +19,23 @@ import { projeter } from '../hote/projection';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { attelageDuTrajet, betesAttelees, naitreLAttelageLoue } from './attelage';
 import { lesDesA } from './battleRng.testkit';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { livreDeLaBete, BETE_DE_FIXTURE } from './betesDeFixture.testkit';
 import { trajetsDepuis } from './carteEnVue';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { positionDuGroupe } from './compagnies';
 import { mouvementDeCourse } from './coureurs';
-import { courseEnPointsOf } from './poursuiteComplexe';
+import { courseEnPointsOf } from './etapesDeLaPoursuite';
 import { ouvrirLaPoursuite } from './pursuitFlow';
-import { emptyScene } from './monde/scene';
 import { laBeteEnJeu } from './monde/combatants';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { dossierDuBien } from './possessionsEnVue';
-import { refusDeDepart, devisDeTrajet } from './travelFlow';
+import { refusDeDepart } from './travelFlow';
+import { devisDeTrajet } from './devisDeTrajet';
 import type { TravelMode } from '../engine/travel';
 import type { MapRouteTrace, WorldMap } from './worldMap';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 const PATACHE = idDeFixture('vehicle', 'patache-de-fixture');
 const AUTOCHAR = idDeFixture('vehicle', 'autochar-de-fixture');
@@ -69,7 +70,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); avecLesFixtures(); });
 const hero = (id = 'h', p: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
   id, label: id, camp: 'groupe',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-  wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [{ id: 'conduite-d-attelage', advances: 20 }], talents: [],
+  wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [{ id: 'conduite-d-attelage', characteristic: 'agilite', advances: 20 }], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], movement: 4, ...p,
 } as Combatant);
 
@@ -89,7 +90,7 @@ function partie(possessions: Possession[], route: Partial<MapRouteTrace> = {}, p
   banc.setState({ party });
   g().chargerLeProjet({ scenes: ['pa', 'pb'].map((id) => ({ ...emptyScene('scene-test', 10, 10), id: `scene-${id}`, label: id })), entryId: 'scene-pa', worldMap: carte(route), projet: null });
   banc.setState({ possessions });
-  creditBourse(banc.getState, banc.setState, 'h', { gold: 9, silver: 0, brass: 0 });
+  verserEnBourse(banc.getState, banc.setState, 'h', { gold: 9, silver: 0, brass: 0 });
 }
 const atteler = (...uids: string[]) => { for (const uid of uids) g().attelerLaBete(uid, 'char'); };
 const attelees = () => betesAttelees(g(), 'char').map((b) => b.uid);

@@ -1,17 +1,17 @@
 /** LE SORT SIPHONNÉ (`onSortAdverse`, `detournerLeSort`) : l'adversaire d'un Sort acquis le perd, le prend ou le partage. VDM 96 l.97-112 */
+import type { BattleState } from './etatDeBataille';
+import { COND } from '../engine/etatsNommes';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { ouvrirLIncantation } from './combat/incantation';
 import { lancerLeSortGaranti } from './combat/lancement';
-import type { BattleState } from './etat';
 import { incantationCourante, incantationEnCours } from './etapeDIncantation';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { SceneEntity } from './monde/scene';

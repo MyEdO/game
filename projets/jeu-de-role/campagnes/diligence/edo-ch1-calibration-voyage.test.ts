@@ -9,7 +9,7 @@ import {
   travelPlanCalc,
   type Characteristics,
 } from '../../../../src/noyau/moteur.testkit';
-import { baseHoursPerDay } from '../../../../src/noyau/travelFlow';
+import { baseHoursPerDay } from '../../../../src/noyau/devisDeTrajet';
 import { dangersDeLaRoute, EFFECTIF_MAX, placeDeLAdversaire, tirerUneBande } from '../../../../src/noyau/bandeDeRencontre';
 import { sourceDeLaGraine } from '../../../../src/noyau/rollSeam';
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';

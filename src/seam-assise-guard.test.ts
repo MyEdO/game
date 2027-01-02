@@ -1,15 +1,17 @@
+import { catalogueDuProcessus } from './data/catalogueDuProcessus';
 import { personnagesDeScene } from './noyau/monde/acteurDeScene';
 import { HORS_PROJET } from './noyau/monde/idsDEntites';
 import { ast } from '../scripts/guards/lib/dialecte.mjs';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { describe, it, expect } from 'vitest';
 import * as ts from 'typescript/ast';
-import { emptyScene, type Scene, type SceneEntity } from './noyau/monde/scene';
+import { type Scene, type SceneEntity } from './noyau/monde/scene';
 import { validateScene } from './noyau/validateScene';
 import { siegeEmplacementEntity } from './noyau/monde/siegeEmplacement';
-import { editEntity, changePropRef, editEntityCombat, moveEntityTo, removeEntity, seatOccupant } from './noyau/sceneEdit/entites';
+import { editEntity, moveEntityTo, removeEntity, seatOccupant, propRefPatch } from './noyau/sceneEdit/entites';
 import { setPosteCrew, setPosteSide, setPosteEngine } from './noyau/sceneEdit/postes';
 import { deleteSel, moveSel, eraseAt, placeEntity } from './noyau/sceneEdit/selection';
+import { emptyScene } from './noyau/monde/sceneNeuve';
 
 /**
  * INVARIANT DE SOCLE #2 — UN SEUL SEAM D'ASSISE.
@@ -36,7 +38,7 @@ const CLE = 'entities';
 const SEAM = 'normaliseAssises';
 
 /** Écritures MÉCANIQUES : le seam les COMPOSE, elles ne peuvent pas le composer. */
-const MECANIQUES = ['patchEntity', 'patchEntityCombat'];
+const MECANIQUES = ['patchEntity'];
 /** Écritures d'entités d'un AUTRE module, que les primitives de `sceneEdit` appellent par leur nom. */
 const ECRITURES_IMPORTEES = ['sansLesEntites'];
 
@@ -133,13 +135,13 @@ describe('INVARIANT #2 — un seul seam d’assise pour toute mutation d’entit
   it('le balayage n’est PAS vacant — il voit les écrivains réels du dossier', () => {
     const { sf, fns } = fonctionsDuDossier(SCENE_EDIT);
     const vus = [...fns].filter(([, fn]) => ecritUneEntite(fn, sf).length).map(([nom]) => nom);
-    for (const attendu of ['patchEntity', 'patchEntityCombat', 'addEntity', 'editEntity', 'editEntityCombat', 'moveEntityTo', 'removeEntity'])
+    for (const attendu of ['patchEntity', 'addEntity', 'editEntity', 'moveEntityTo', 'removeEntity'])
       expect(vus, `${attendu} devrait être vu comme écrivain d’entité`).toContain(attendu);
   });
 
   it('l’analyseur voit les ONZE formes mesurées du défaut, et laisse passer ce qui ne pose rien', () => {
     // H1..H5 : formes qui ont PASSÉ une version antérieure de cette garde (analyseur de FORME).
-    // E1..E6 : évasions mesurées CONTRE cette version-là (sonde `probe-garde.mjs`, round 3).
+    // E1..E6 : évasions mesurées CONTRE cette version-là (round 3).
     const ATTRAPE: readonly (readonly [string, string])[] = [
       ['H1 retrait déguisé en ajout', 'const vire = (s, id) => ({ ...s, entities: [...s.entities.filter((e) => e.id !== id)] });'],
       ['H2 chaînage multi-ligne', 'const t = (scene) => ({ ...scene, entities: scene.entities\n  .map((e) => ({ ...e })) });'],
@@ -212,13 +214,12 @@ describe('INVARIANT #2 — un seul seam d’assise pour toute mutation d’entit
       'removeEntity — retire le meuble': (s) => removeEntity(s, 'table-1'),
       'eraseAt — gomme le meuble': (s) => eraseAt(s, { x: 2, y: 2 }),
       'placeEntity — pose un décor neuf sur l’abord de la place': (s) => placeEntity(s, HORS_PROJET, { mode: 'entite', kind: 'prop', ref: 'tonneau' }, { x: 2, y: 1 }).scene,
-      'changePropRef — le nouveau type n’offre plus de place': (s) => changePropRef(s, 'table-1', 'tonneau'),
+      'changePropRef — le nouveau type n’offre plus de place': (s) => editEntity(s, 'table-1', propRefPatch('tonneau', s.entities.find((e) => e.id === 'table-1')!, catalogueDuProcessus()), catalogueDuProcessus()),
       // Cap CARDINAL : le seul qu'un décor VOLUMIQUE accepte (#1680 ligne 3). Le cas diagonal est
       // sous contrat juste après cette table — il n'a rien à faire ici, où la règle est « 0 erreur ».
       'editEntity — TOURNE le meuble': (s) => editEntity(s, 'table-1', { facing: 'E' }),
       'editEntity — MONTE le meuble d’un étage': (s) => editEntity(s, 'table-1', { z: 1 }),
       'editEntity — renomme le corps': (s) => editEntity(s, 'pnj-1', { label: 'Aubergiste' }),
-      'editEntityCombat — cache le corps jusqu’au combat': (s) => editEntityCombat(s, 'pnj-1', { hiddenUntilCombat: true }),
       'setPosteCrew — arme l’affût': (s) => setPosteCrew(s, 'affut-1', personnagesDeScene('pnj-1')),
       'setPosteSide — pose l’arc de tir': (s) => setPosteSide(s, 'affut-1', 'babord'),
       'setPosteEngine — change l’engin': (s) => setPosteEngine(s, 'affut-1', 'canon-petit'),

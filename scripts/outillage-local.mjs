@@ -8,8 +8,7 @@
 // et `scripts/docs/build-all.mjs` (le tsx des générateurs de docs). Restent NON COUVERTES deux classes, mesurées :
 //  · un `npx <outil>` tapé à la main hors des scripts npm (session, en-têtes « Lancer : npx tsx … »
 //    des scripts de QC/galeries) — la remontée de Node y sert encore l'arbre parent ;
-//  · un fichier lancé DIRECTEMENT par son shebang `#!/usr/bin/env -S npx tsx` : `scripts/map/check.mts`
-//    et les trois générateurs de campagne (`scripts/{arene,barge-du-sel,loup-et-saumure}/generate.mjs`).
+//  · un fichier lancé DIRECTEMENT par son shebang `#!/usr/bin/env -S npx tsx` : `scripts/map/check.mts`.
 // Zéro script `.mjs`/`.mts` ne spawne un outil PAR SON NOM (`spawn('tsx'…)`, `execFileSync('vitest'…)`).
 import { existsSync } from 'node:fs'
 

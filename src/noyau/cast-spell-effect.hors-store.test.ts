@@ -11,9 +11,10 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { entreeDeRefus } from '../engine/journal';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -69,7 +70,7 @@ describe('Effet castSpell (#98)', () => {
     it('mode "forcerLaReussite" EN COMBAT : applique les effets du sort SANS jet, aucune étape ouverte', () => {
       const { W, A } = setup();
       const before = A.wounds.current;
-      A.wounds.current = Math.max(0, before - 3);
+      poserLesBlessures(A, { ...A.wounds, current: Math.max(0, before - 3) });
       const wounded = banc.getState().battle!.combatants.find((c) => c.id === A.id)!.wounds.current;
       applyEffects(banc.getState, banc.setState, [
         { type: 'castSpell', caster: { kind: 'entite', entityId: { id: W.id } }, spell: { id: 'benediction-de-guerison' }, target: { kind: 'entite', entityId: { id: A.id } }, mode: 'forcerLaReussite' },
@@ -103,7 +104,7 @@ describe('Effet castSpell (#98)', () => {
     it('mode "forcerLaReussite" HORS COMBAT : applique les effets du sort directement (aucune étape)', () => {
       const wiz = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', careerTalent: { id: 'magie-mineure' }, seed: 707 });
       const ally = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 13 });
-      ally.wounds.current = Math.max(0, ally.wounds.current - 3);
+      poserLesBlessures(ally, { ...ally.wounds, current: Math.max(0, ally.wounds.current - 3) });
       const before = ally.wounds.current;
       banc.setState({ party: [wiz, ally], battle: null, pendingCascade: null, journal: [] });
       applyEffects(banc.getState, banc.setState, [

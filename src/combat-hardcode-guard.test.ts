@@ -14,7 +14,7 @@ import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVit
  * QUESTION : un fichier de production de `PORTEE_HARDCODE` nomme-t-il une entité dans une réaction ? →
  * marqueurs par-nom (`hardcode.mjs`) : `hasTraitKey`/`hasTalent`/`hasQuality`/`qualityIndice` à 2ᵉ argument
  * LITTÉRAL, `hasCondition`/`stacks` à `COND.*` ou à littéral hors machinerie d'arène (`MACHINERY_RX`),
- * marqueur nu `isUnstable` → aucun site.
+ * marqueur nu `isUnstable`, ou écrit-il une Difficulté de règle en littéral sous `src/` (`DIFFICULTE_RX`) → aucun site.
  *
  * PRIMITIVE : `scanHardcode` (`scripts/guards/lib/hardcode.mjs`, partagée avec le hook pre-commit), scan
  * LIGNE par ligne, commentaires et imports retirés.
@@ -24,7 +24,7 @@ import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVit
  * ANGLES MORTS : un appel dont le 2ᵉ argument est sur une AUTRE ligne que la parenthèse ouvrante ; un
  * littéral factorisé en constante (`hasQuality(w, SALVE)`) ; un appel par un autre nom (alias d'import).
  *
- * BASELINE : aucune, zéro site. Tickets : Lot 8, #385, #411, #413, #3059, #4574, #6056.
+ * BASELINE : aucune, zéro site. Tickets : Lot 8, #2778, #385, #411, #413, #3059, #4574, #6056.
  */
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -53,6 +53,15 @@ describe('garde-fou « tout migrer » — réactions de combat hardcodées (Lot 
     // gabarit avec interpolation = dynamique => NON littéral ; sans interpolation => littéral.
     expect(scanHardcode('src/x.ts', 'const b = hasTalent(c, `${prefix}-beni`);').length).toBe(0);
     expect(scanHardcode('src/x.ts', 'const b = hasTalent(c, `beni`);').length).toBe(1);
+  });
+
+  it('#2778 — une Difficulté de règle en littéral signalée ; lue, par défaut ou écrite par une scène, non', () => {
+    const compte = (ligne: string, fichier = 'src/x.ts') => scanHardcode(fichier, ligne).length;
+    expect(compte("const st = monoStep({ actor, difficulty: 'accessible' });")).toBe(1);
+    expect(compte("  difficulty: groupe ? 'difficile' : DIFFICULTE_PAR_DEFAUT,")).toBe(1);
+    expect(compte("  difficulty: testDeRegle('double-journee', 'tenir', cat).difficulty,")).toBe(0);
+    expect(compte("  difficulty: 'intermediaire',")).toBe(0);
+    expect(compte("  difficulty: 'facile',", 'projets/x/scene.ts')).toBe(0);
   });
 
   it('#6056 — hasQuality/qualityIndice à id LITTÉRAL signalé, à id donnée non signalé', () => {

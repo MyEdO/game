@@ -1,4 +1,5 @@
-/** Le chargeur d'une arme dont la munition jette son nombre de tirs au premier. LRCC 21 l.274, l.288 */
+/** Le chargeur d'une arme dont la munition jette son nombre de tirs au premier. LRCC 21 l.278, l.288 */
+import { pushDie } from '../etapesSansTest';
 import { t as tr } from '../../i18n';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { DiceSpec } from '../../engine/dice';
@@ -12,7 +13,6 @@ import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { dechargerApresUsage } from '../monde/shipPostes';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
-import { pushDie } from '../rollSeam';
 
 /** Les tirs que contenait le chargeur de l'arme de `step`, son premier tir parti : il lui en reste ce que dit le dé, moins un, ou il est vide, dépensé. LRCC 21 l.288 */
 export function remplirLeChargeurTire(get: Get, tireur: Combatant | undefined, step: Pick<CascadeStep, 'meta' | 'de'>): Applique {

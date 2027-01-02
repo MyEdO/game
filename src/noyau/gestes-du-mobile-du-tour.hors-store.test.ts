@@ -13,10 +13,11 @@ import { t } from '../i18n';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { placeCombatant } from './monde/spawn';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { scenario as pontVitrine } from '../scenes/test-scenarios/pont-vitrine';
 import { gestesDExploration, gestesDuMobileDuTour } from './gestesDExploration';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 afterEach(() => banc.abandonner());

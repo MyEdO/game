@@ -7,6 +7,7 @@ import type { EnemyAction, CastableSpell } from './contrat';
 // `chooseEnemyAction`. GATÉE par `AI_TRACE` (off par défaut) → quand off, `_lastRanking` n'est JAMAIS
 // écrit ⇒ l'IA pure reste pure (zéro effet en prod ET dans les tests). Activée par les devtools (DEV).
 let AI_TRACE = false;
+/** @internal */
 export function setAiTrace(on: boolean) { AI_TRACE = on; }
 export interface AiCandTrace { kind: keyof typeof TIER; action: EnemyAction; targetId?: string; utility: number; }
 let _lastRanking: AiCandTrace[] = [];

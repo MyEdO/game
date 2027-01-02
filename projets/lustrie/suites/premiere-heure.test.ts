@@ -2,12 +2,15 @@
 /** La première heure de la campagne de Skeggi, jouée par ses héros prêts (`herosPrets`) sur l'écran où l'on marche et
  *  parle (`enScene`) : ses origines selon l'Espèce et la Carrière, l'envie dite à la tour, l'affaire qui la fait connaître,
  *  le projet qu'elle nomme ; chacun s'aborde et chaque échoppe s'ouvre. MyEdO/game#7827 */
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { enScene } from '../../../src/hote/enScene';
 import { t } from '../../../src/i18n';
 import type { Jeu } from '../../../src/hote/elements';
 import { entreeDe, flowFromEffects, idDeLieuSchema, intentionDuClicDExploration, lieuDuGroupe, porteursEnVue } from '../../../src/noyau';
+import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
+import { visiblePlaces } from '../../../src/noyau/routesDuPlan';
 import { echoppesAchetables, servicesDuLieu } from '../../../src/noyau/lieuFlow';
 import { cheminVers } from '../../../src/noyau/tourDeCampagne/conduite';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
@@ -34,8 +37,8 @@ function aller(j: JoueurDeSkeggi, lieu: NonNullable<typeof PAQUET.worldMap>['pla
   return scene;
 }
 
-/** La page de Skeggi où la première origine est choisie, devant les personnages ; `touche` presse une touche, `presser` clique. */
-function devantLesHeros() {
+/** La page de Skeggi où l'origine `origine` est choisie, sinon la première, devant les personnages ; `touche` presse une touche, `presser` clique. */
+function devantLesHeros(origine?: string) {
   const page = document.createElement('main');
   page.dataset.theme = 'campagne';
   document.body.append(page);
@@ -47,13 +50,14 @@ function devantLesHeros() {
   };
   presser('[data-id="jouer"]');
   expect(page.querySelector('[data-origine]'), 'les origines d’abord').toBeTruthy();
+  if (origine) presser(`[data-origine="${origine}"]`);
   touche('Enter');
   return { page, touche, presser };
 }
 
-/** La page de Skeggi où commence la première origine, avec le héros prêt `id`. */
+/** La page de Skeggi où commence la première origine ouverte au héros prêt `id`, avec lui. */
 function pageDuHeros(id: string) {
-  const { page, touche, presser } = devantLesHeros();
+  const { page, touche, presser } = devantLesHeros(avec(id, (j) => j.origines().find((x) => !j.devantLOrigine(x.id).refus)!.id));
   presser(`[data-heros-pret="${id}"]:not([aria-disabled])`);
   touche('Enter');
   return { page, touche };
@@ -69,6 +73,8 @@ function prochaineTouche(page: HTMLElement): string | null {
 
 describe('la première heure à Skeggi', () => {
   poserLEcranDeJsdom();
+  const auDepart = ouvrirAuDepartRetenu(partie);
+  beforeEach(() => { vi.spyOn(partie, 'ouvrir').mockImplementation(auDepart); });
 
   it('chaque origine s’ouvre à un héros prêt et se ferme à un autre, sa raison dite, ou accueille chacun', () => {
     const vues = PRETS.map((p) => avec(p.id, (j) => j.origines().map(({ id }) => ({ id, refus: j.devantLOrigine(id).refus, pret: j.devantLOrigine(id, p).refus }))));
@@ -78,7 +84,11 @@ describe('la première heure à Skeggi', () => {
       expect(refus.every((r) => r === null || r.length > 0), `${id} : fermée, elle dit pourquoi`).toBe(true);
       expect(vues.map((v) => v[k].pret), `${id} : dite avant qu’il entre comme après`).toEqual(refus);
     }
-    for (const [k, v] of vues.entries()) expect(v.filter((x) => !x.refus).length, `${PRETS[k].nom} a le choix`).toBeGreaterThan(1);
+    for (const [k, v] of vues.entries()) {
+      const ouvertes = v.filter((x) => !x.refus).map((x) => x.id);
+      const aLuiSeul = ouvertes.some((id) => vues.every((w, n) => n === k || w.find((x) => x.id === id)!.refus !== null));
+      expect(ouvertes.length > 1 || aLuiSeul, `${PRETS[k].nom} a le choix, ou l’origine de son peuple`).toBe(true);
+    }
   }, 120_000);
 
   it.each(PRETS.map((p) => [p.nom, p.id] as const))('%s : chaque origine ouverte commence en scène, un objectif en tête qui mène à quelqu’un', (_, id) => {
@@ -214,10 +224,11 @@ describe('la première heure à Skeggi', () => {
           j.o.partie.envoyer({ type: 'fenetreFermer', args: ['marchand'] } as never);
           echoppes++;
         }
-        const { places, routes } = PAQUET.worldMap!;
-        const voisins = routes.flatMap((r) => (r.a.id === lieu.id ? r.b.id : r.b.id === lieu.id ? r.a.id : [])).filter((id) => !places.find((p) => p.id === id)!.when);
+        const { routes } = PAQUET.worldMap!;
+        const connus = new Set(visiblePlaces(s().worldMap!, conditionCtxDe(s())).map((p) => p.id));
+        const voisins = routes.flatMap((r) => (r.a.id === lieu.id ? r.b.id : r.b.id === lieu.id ? r.a.id : [])).filter((id) => connus.has(id));
         const { sorties } = enScene(s())!;
-        expect(sorties.map((x) => x.depart.lieu).sort(), `${lieu.id} : une sortie par voisin connu d’emblée`).toEqual([...voisins].sort());
+        expect(sorties.map((x) => x.depart.lieu).sort(), `${lieu.id} : une sortie par voisin connu`).toEqual([...voisins].sort());
         for (const { pos, nom } of sorties) expect(intentionDuClicDExploration(s(), pos, null)?.kind, `${lieu.id} : on marche jusqu’à la sortie de ${nom}`).not.toBe('refus');
         for (const service of (lieu.services ?? []).filter((x) => x.scene)) {
           const porte = scene.entities.find((e) => 'etablissement' in e && e.etablissement?.id === service.id && !('dialogueId' in e && e.dialogueId))!;

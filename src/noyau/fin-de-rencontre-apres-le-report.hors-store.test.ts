@@ -25,7 +25,7 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import { PSY } from '../engine/psychology';
 import { collectionDuCatalogue, composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { plateauEnVue } from '../hote/projection';
+import { plateauEnVue } from '../hote/figurinesEnVue';
 import { mutationById, mutationTableRows } from '../data/schemas/catalogue/mutations';
 import { projeterLaBete } from './monde/spawn';
 import { touchActors } from './combatOrParty';
@@ -37,15 +37,17 @@ import { bus, EVT } from './bus';
 import { effetsDeLAppel } from './effetsDeLAppel';
 import type { Evenement } from './partie/appels';
 import { flowFromEffects } from './monde/flow';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
-import { COND, isOutOfAction, poserLEtat } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
 import { applyEffects } from './effets/effets';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue, corruptionsDues, poserLeDeDeCorruption, reniementDu, trancherLeReniement } from './corruptionDue.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -279,7 +281,7 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
     const posDuGroupe = structuredClone(g().party[0].pos);
     const fate = H.fate ?? 0;
     expect(fate, 'chemin : un Point de Destin à dépenser').toBeGreaterThan(0);
-    H.wounds.current = 0;
+    poserLesBlessures(H, { ...H.wounds, current: 0 });
     poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     frapper(banc, E, H, [30]);
     expect(g().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
@@ -298,8 +300,8 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
     const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), T2] }, 'enc-mutants', 'groupe');
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 0, 0, 0], ownership: {} } } as never);
     H.talents = [...H.talents, { talentId: 'diction-instinctive', times: 1 }];
-    T!.wounds.current = 1;
-    E.wounds.current = 1;
+    poserLesBlessures(T!, { ...T!.wounds, current: 1 });
+    poserLesBlessures(E, { ...E.wounds, current: 1 });
     const fate = T!.fate ?? 0;
     expect(fate, 'chemin : un Point de Destin à dépenser').toBeGreaterThan(0);
     const posDuGroupe = structuredClone(g().party.find((h) => h.id === T!.id)!.pos);
@@ -324,7 +326,7 @@ describe('#4860 — les champs de rencontre se lisent sur la file après le repo
   it('(C) le coup fatal du héros qui clôt la rencontre rend son effet, distance lue aux cases de terrain', () => {
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 0, 0, 0], ownership: {} } } as never);
-    E.wounds.current = 1;
+    poserLesBlessures(E, { ...E.wounds, current: 1 });
     const evenements: Evenement[] = [];
     const desabonner = bus.on(EVT.ANIM_ATTACK, (payload) => evenements.push({ type: 'emis', evt: EVT.ANIM_ATTACK, payload } as Evenement));
     onTestFinished(desabonner);
@@ -476,7 +478,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
     banc = ouvrirLeBanc({ catalogue: composer(livreDe(catalogueDuBanc(SANS_DEROUTE)), { coeur, regles: SANS_DEROUTE }) });
     const { H } = rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, bete: (maitre) => naitre(maitre, SITUATIONS.engagée, 0, false) });
     const ids = [H[0].id, 'pos-a'];
-    for (const id of ids) inBattleId(g().battle, id)!.wounds.current = 1;
+    for (const id of ids) poserLesBlessures(inBattleId(g().battle, id)!, { ...inBattleId(g().battle, id)!.wounds, current: 1 });
     checkBattleOver(g, banc.setState);
     expect(g().battle!.over?.groupe).toBe('victoire');
     for (const id of ids) poserLEtat(actorIn(g(), id)!, COND.sonne, 1, g().catalogue);

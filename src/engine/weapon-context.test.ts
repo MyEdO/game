@@ -4,7 +4,8 @@ import { describe, it, expect } from 'vitest';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { effectiveWeapon, effectiveWeaponDamage } from './weaponDamage';
-import { resolveMelee, hasWeaponGroupSkill, combatValue, attackTestOf } from './combat';
+import { resolveMelee } from './toucheResolue';
+import { hasWeaponGroupSkill, combatValue, attackTestOf } from './modeDeCombat';
 import { weaponHands, setADeuxMains } from './items/maniement';
 import { recomputeLoadout } from './items/armesDuPorteur';
 import { itemFromTrappingById } from './items/gabarit';
@@ -14,7 +15,7 @@ import { resolveQualities } from './qualities/dispatch';
 import { hasQuality } from './qualities/dispatch';
 import { makeRNG } from './dice';
 import type { Weapon, Combatant, SkillInstance } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import {
   ARME_IMPROVISEE, CORPS_A_CORPS, ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT, QUALITES_D_ARME, REGLE_AA_ARMEMENT, REGLES_DU_COMBAT,
 } from './armesDeTest.testkit';
@@ -89,13 +90,13 @@ const fleau = (): Weapon => ({
 });
 
 const CHARS = { 'capacite-de-combat': 55, 'capacite-de-tir': 35, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
-const combatant = (p: Partial<Combatant>): Combatant => (blessuresSurLeProfil({
-  id: 'c', name: 'X', camp: 'groupe', characteristics: CHARS,
+const combatant = (p: Partial<Combatant>): Combatant => (combattantDeTest({
+  id: 'c', label: 'X', camp: 'groupe', characteristics: CHARS,
   wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
   engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   ...p,
-}) as unknown as Combatant);
+}));
 
 describe('43.1c — Lance de cavalerie hors Charge → Arme improvisée (LDB 62 l.58)', () => {
   /** #2967 ; LDB 62 l.58 ; AA 53 l.23 */

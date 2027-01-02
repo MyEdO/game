@@ -7,19 +7,16 @@
  */
 import { groupMatch, groupesDe } from './groups';
 import type { IssueDeTest } from './issueDeTest';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { Combatant, ItemInstance, type EffectSource } from './types';
+import { avecLArgument, reecrireFlow, reecrireLesOps } from './marcheDuFlux';
 import {
   EMPTY_FLOW,
-  avecLArgument,
-  evalCondition,
   parOption,
   type Condition,
   type Flow,
   type EffectOp,
   walkFlow,
-  reecrireFlow,
-  reecrireLesOps,
 } from './flowCore';
 import type { Formula } from './ops/formules';
 import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -48,6 +45,7 @@ import {
 } from './passifsDObjet';
 import { qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
 import { magieDeFicheEndormie, raisonDuSommeil, resolveQualities, type QualityCarrier, type ResolvedQuality } from './qualities/dispatch';
+import { evalCondition } from './conditionsDuFlux';
 
 /** Durée d'HORLOGE des effets durables d'un consommable (LDB 71/72 « Durée : … ») — UNE durée par objet
  *  (une drogue a UNE durée, pas une par op). Liée à la prise (`dureeDeLUsage`), avec dés
@@ -59,7 +57,7 @@ export interface ConsumableDuration {
 }
 
 /** Un usage de consommable d'un objet : sa préparation, son Flow, sa durée, sa Dose et les doses de l'unité qu'il prend ; sans
- *  `preparation`, l'usage par défaut. MSRC 09 l.7-23 ; ZI 47 l.151 */
+ *  `preparation`, l'usage par défaut. MSRC 09 l.7-23 ; ZI 47 l.147 */
 export interface UsageDeConsommable {
   preparation?: PreparationId;
   consumable: Flow;
@@ -254,7 +252,7 @@ function selonSaPreparation(flow: Flow, issue: IssueDeTest | undefined, cat: Cat
 }
 
 /** Le Flow d'un vivre `flow` sous son état `etat` (`etats-d-objet.json`) : ce que l'état ajoute au repas, sans rien qui rende malade quand il
- *  l'assainit, ni qui nourrisse quand il le pourrit. RM 48 l.119, l.179 ; VDM 63 l.214 ; LRCC 23 l.375 */
+ *  l'assainit, ni qui nourrisse quand il le pourrit. RM 48 l.119, l.179 ; VDM 63 l.214 ; LRCC 23 l.373 */
 function selonSonEtat(flow: Flow, etat: ItemInstance['etat'], cat: Catalogue): Flow {
   const { repas, sansMaladie, neNourritPas } = (etat && entreeDe('etatsDObjet', etat.id, cat)) ?? {};
   const servi = sansMaladie || neNourritPas ? reecrireLesOps(flow, (o) => ((sansMaladie && exposeAUneMaladie(o)) || (neNourritPas && o.op === 'nourrir') ? null : o)) : flow;
@@ -271,7 +269,7 @@ export function compterLUsage(c: Pick<Combatant, 'usagesComptes'>, cle: string, 
 export const usagePermanent = (c: Pick<Combatant, 'usagesComptes'>, cle: string, t: Pick<TrappingData, 'permanentAuNiemeUsage'> | undefined): boolean =>
   t?.permanentAuNiemeUsage !== undefined && (c.usagesComptes?.[cle] ?? 0) >= t.permanentAuNiemeUsage;
 
-/** Prend `n` doses de `item` : une unité en est-elle épuisée ? Sans `doses`, un usage l'épuise. HEPG 09 l.152 ; ZI 47 l.151 */
+/** Prend `n` doses de `item` : une unité en est-elle épuisée ? Sans `doses`, un usage l'épuise. HEPG 09 l.150 ; ZI 47 l.147 */
 export function prendreDesDoses(item: Pick<ItemInstance, 'trappingId' | 'dosesPrises'>, resolveTrapping: TrappingResolver, n = 1): boolean {
   const doses = ficheDObjetPorte(item, resolveTrapping)?.doses ?? 1;
   const prises = (item.dosesPrises ?? 0) + n;
@@ -280,7 +278,7 @@ export function prendreDesDoses(item: Pick<ItemInstance, 'trappingId' | 'dosesPr
   return prises >= doses;
 }
 
-/** Les doses qui restent au lot `item`, son unité entamée comprise. HEPG 09 l.152 */
+/** Les doses qui restent au lot `item`, son unité entamée comprise. HEPG 09 l.150 */
 export const dosesRestantes = (item: Pick<ItemInstance, 'trappingId' | 'dosesPrises' | 'qty'>, resolveTrapping: TrappingResolver): number =>
   unitesDeLObjet(item) * (ficheDObjetPorte(item, resolveTrapping)?.doses ?? 1) - (item.dosesPrises ?? 0);
 

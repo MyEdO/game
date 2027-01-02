@@ -3,9 +3,10 @@
 import { refusDInteragir } from './accueil';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeGeste, type SourceDuFait } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { ActionGate } from './actionRegistry';
+import type { ActionGate } from './gestesOfferts';
 import {
   actionsAuthorees,
   actionsDe,
@@ -24,8 +25,6 @@ import { ouvrirDialogue } from './dialogue';
 import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type SeatPose, assignSeat } from './monde/seating';
 import { estDebout, meneurDuMonde, poserCapDuGroupe, possessionEnJeu } from './monde/combatants';
 import { referentDeScene } from './navireOps';
-import { provenanceDesNavires } from './planDeNavire';
-import { casesDuDecor } from './monde/decorVise';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
 import { fromBrassParCle, montantAuPct } from '../engine/money';
 import { t } from '../i18n';
@@ -46,10 +45,11 @@ import type { NomDeDonnee } from '../i18n/playerText';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { PorteurDuFlow } from './pendings/dialogue';
 import type { Suite } from './pendings/cloture';
-import { EMPTY_FLOW, flowEffects, reecrireFlow, refusDAcces, walkFlow, type FlowTest } from '../engine/flowCore';
+import { EMPTY_FLOW, flowEffects, refusDAcces, walkFlow, type FlowTest } from '../engine/flowCore';
+import { reecrireFlow } from '../engine/marcheDuFlux';
 import { peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { removeEntity } from './combatPlacement';
-import { cheminsDuGroupe, corpsSolideEn, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
+import { cheminsDuGroupe, corpsSolideEn, entiteQuiArrete, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
 import { ficheExigeeDuPnjDeScene, nomDEntite } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -79,10 +79,13 @@ import type { FragmentDeTables } from './tablesPosees';
 import type { Jeu, PendingInteract } from './etat';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { RoomFocus } from './monde/rooms';
-import { tileFromKey, type Pt } from './monde/path';
+import type { Pt } from './monde/path';
 import { ouvrirParMoyen } from './verrous';
 import { estMoyenDOuverture } from './monde/moyensDOuverture';
 import { sourceDeLaGraine } from './rollSeam';
+import { provenanceDesNavires } from './planDeNavire';
+import { casesDuDecor } from './monde/decorVise';
+import { tileFromKey } from './monde/path';
 
 type JeuDExploration = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -331,10 +334,12 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
   const acteur = preneur ? garanti(membreParId(get(), preneur.heroId), preneur.heroId, 'preneur de l’offre')
     : compagnie === undefined ? undefined : membresDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
-  const refus: RaisonDuRefus | null = prise.debits
-    ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : { motif: 'apportsHorsBourse' })
-    : offre.price ? payerLePrix(get, set, prixHorsChoix(get(), offre.price, acteur?.id), preneur?.activite === undefined ? { libelle: dataLabel(nom ?? libelle) } : { entite: { kind: 'activite', id: preneur.activite } }) : null;
+  const source: SourceDuFait = preneur?.activite === undefined ? { libelle: dataLabel(nom ?? libelle) } : { entite: { kind: 'activite', id: preneur.activite } };
+  const apports = prise.debits && payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service', source });
+  const refus: RaisonDuRefus | null = apports === null ? { motif: 'apportsHorsBourse' }
+    : !apports && offre.price ? payerLePrix(get, set, prixHorsChoix(get(), offre.price, acteur?.id), source) : null;
   if (refus) return void refuserGeste(get, set, refus);
+  if (apports) get().ecrireAuJournal(apports);
   const ouvreUneFenetre = !acteur && !offre.price && flow.kind === 'effet' && flow.effet.type === 'ouvrirLEtablissement';
   if (!ouvreUneFenetre) get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
     verbe: 'accepterLOffre', offre: dataLabel(libelle), ...(nom ? { lieu: dataLabel(nom) } : {}),
@@ -425,9 +430,8 @@ export function offresDeCommerceDeScene(s: JeuDExploration): { id: string; libel
 }
 
 /**
- * Ce que joue un clic d'EXPLORATION sur la case `tuile`, où l'hôte a résolu l'entité `entiteId` sous son pointeur
- * (`stage/geste.ts:entiteDuGeste`) : l'homologue hors combat d'`intentionDuClicDeCase` (`combatOrParty.ts`). Chaque
- * variante nomme les verbes que l'hôte joue : `interagir` → `interagirAvecLEntite` ; `jouer` → `jouerAction` ; `rejoindre`
+ * Ce que joue un clic d'EXPLORATION sur la case `tuile`, où l'hôte a résolu l'entité `entiteId` sous son pointeur.
+ * Chaque variante nomme les verbes que l'hôte joue : `interagir` → `interagirAvecLEntite` ; `jouer` → `jouerAction` ; `rejoindre`
  * → `poserLInteraction(pending)` puis la marche du `plan` ; `marcher` → la marche du `plan` ; `refus` → `refuserGeste` :
  * le figurant qui n'a rien à dire, le décor sans usage, la case qu'aucun chemin n'atteint (et son étage dans une scène
  * à plusieurs couches) ; `annuler` (la case du groupe)
@@ -452,7 +456,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   const cat = catalogueDu(s);
   const chemins = cheminsDuGroupe(sc, s.partyPos, s.party, cat);
   const connue = (e: SceneEntity) => entiteConnue(s, e);
-  const ent = entiteId === null ? undefined : sc.entities.find((e) => e.id === entiteId && !enEmbuscade(e));
+  const ent = entiteId === null ? entiteQuiArrete(sc, tuile, connue, cat) : sc.entities.find((e) => e.id === entiteId && !enEmbuscade(e));
   // Case d'arrivée partagée avec l'aperçu de survol (`exploreMovePlan`) : escalier, abord d'une place, case
   // adjacente d'une entité, ou la case même.
   const plan = exploreMovePlan(sc, tuile, chemins, connue, cat);

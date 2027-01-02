@@ -19,6 +19,7 @@ import type { Duration } from './duration';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PassiveMod } from './ops/passifs';
 import type { CodexTarget } from './ruleRefs';
+import type { TraitList, TraitsDesignes } from './statEntry';
 
 /** Deux identités Codex désignent-elles la MÊME entité ? (comparaison par ids STABLES). */
 export function memeSource(a: CodexTarget | undefined, b: CodexTarget | undefined): boolean {
@@ -40,12 +41,6 @@ export function suspensionDe<E extends EffetSuspendable>(c: { readonly activeEff
   if (!src) return undefined;
   return c.activeEffects?.find((e) => e.suppressedSource?.category === src.category && (e.suppressedSource.id === undefined || e.suppressedSource.id === src.id)
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
-}
-
-/** Le Trait `traitId` de `c` est-il suspendu, par un passif qu'un autre porteur lui projette ou par un de ses effets (op
- *  `traitSuspendu`), ou par une suspension de la source (`sourceSuspended`) ? TNP 23 l.25 ; FOB 23 l.15 ; TOS 28 l.73 */
-export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes' | 'activeEffects'>, traitId: string): boolean {
-  return sourceSuspended(c, { category: 'traits', id: traitId }) || passifsPosesSur(c).some((op) => op.op === 'traitSuspendu' && op.trait.id === traitId);
 }
 
 /** Les passifs que `c` tient sous Condition : ceux de chaque `tantQue` que la projection lui dit tenu (`passifsProjetes`,
@@ -119,10 +114,11 @@ export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: stri
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.
  *  `conditionId` (facultatif) RESTREINT la suspension à cet État (LDB 17 l.61, un pion à la fois). */
-export function suspendSource(c: Combatant, src: NonNullable<ActiveEffect['suppressedSource']>, duration: Duration, label: string, effectId?: string, conditionId?: string): void {
+export function suspendSource(c: Combatant, src: NonNullable<ActiveEffect['suppressedSource']>, duration: Duration, label: string, effectId?: string, conditionId?: string): ActiveEffect {
   const garde = (c.activeEffects ?? []).filter((e) => !effectId || e.effectId !== effectId);
   const effet: ActiveEffect = { label, bonus: 0, duration, suppressedSource: src, ...(effectId ? { effectId } : {}), ...(conditionId ? { suppressedCondition: conditionId } : {}) };
   c.activeEffects = [...garde, effet];
+  return effet;
 }
 
 /** L'effet `e` suspend-il le temps de son porteur (op `tempsSuspendu`) ? */
@@ -167,6 +163,22 @@ export function leverLaSuspension(c: Combatant, effectId: string): void {
 }
 
 type PorteurDePassifsPoses = { readonly [K in 'activeEffects' | 'passifsProjetes']?: Readonly<Combatant[K]> };
+
+/** Qui porte des Traits, et ce qui peut les suspendre ; un profil sans vie n'a que `traits`. */
+export type PorteurDeTraits = PorteurDePassifsPoses & { readonly traits?: Readonly<TraitList> };
+/** `PorteurDeTraits` dont les Traits ne se lisent que par leur désignation. */
+export type PorteurDeTraitsDesignes = PorteurDePassifsPoses & { readonly traits?: TraitsDesignes };
+
+/** Les Traits de `porteur` qui agissent : les siens, hors ceux que tait un passif qu'il porte ou qu'un autre lui projette (op
+ *  `traitSuspendu`), ou une suspension de la source (`sourceSuspended`). Porte unique des capacités d'un Trait (`traitCapability` et
+ *  ses pairs). HEPG 47 l.99 ; TNP 23 l.25 ; FOB 23 l.15 ; TOS 28 l.73 */
+export function traitsAgissants<T extends { readonly id: string }>(porteur: PorteurDePassifsPoses & { readonly traits?: readonly T[] } | undefined): readonly T[] {
+  const traits = porteur?.traits ?? [];
+  if (!porteur || !traits.length || !(porteur.activeEffects?.length || porteur.passifsProjetes?.length)) return traits;
+  const tus = passifsPosesSur(porteur).flatMap((o): string[] => (o.op === 'traitSuspendu' ? [o.trait.id] : []));
+  if (!tus.length && !porteur.activeEffects?.some((e) => e.suppressedSource)) return traits;
+  return traits.filter((t) => !tus.includes(t.id) && !sourceSuspended(porteur, { category: 'traits', id: t.id }));
+}
 
 /** Les ops passives que posent sur `c` les effets qu'il porte (`ActiveEffect.passive`) et d'autres porteurs
  *  (`passifsProjetes`). Salzenmund 65 l.90 ; ADE3 17 l.19 */

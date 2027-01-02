@@ -6,12 +6,15 @@
  * LDB 13 l.31, l.35-43 ; LDB 12 l.160 ; CRB 033 l.29 ; CRB 021 l.141 ; CRB 086 l.224
  */
 import type { PlayerText } from '../../i18n/playerText';
-import { asTest, buildBand, choiceStep, dieStep, gardeDeDeuxJets, jouerLaSequence, pousseSi, type BandPorteur, type DieStepSpec } from '../rollSeam';
-import { confierLaBorne, franchirLeTirageDOuverture } from '../cascade';
+import { asTest, buildBand, pousseSi, type BandPorteur } from '../bandes';
+import { choiceStep, jouerLaSequence } from '../rollSeam';
+import { dieStep, type DieStepSpec } from '../etapesSansTest';
+import { gardeDeDeuxJets } from '../etapesATable';
+import { confierLaBorne } from '../sequenceOuverte';
+import { franchirLeTirageDOuverture } from '../piloteDeCascade';
 import { comptePorteursDeSuite } from '../effets/suites';
 import type { BuiltCascadeStep } from '../stepBrand';
-import type { BatchParticipant, PendingCascade } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { BatchParticipant, CascadeStep, PendingCascade } from '../pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
@@ -21,11 +24,12 @@ import { isMerScene } from '../monde/scene';
 import { batailleEnCours } from '../objectifDeBataille';
 import { rentrerDansLOrdre } from './tour';
 import { lanceDeuxFois } from '../../engine/combatFeatures/dispatch';
-import { estJete, resolveOpposed } from '../../engine/tests';
+import { estJete } from '../../engine/tests';
+import { resolveOpposed } from '../../engine/testOppose';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../../engine/types';
-import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { TestDesigne } from '../../engine/skills';
 import { nomDe } from '../../engine/nom';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -64,9 +68,9 @@ const enCombat = (get: Get, id: string): Combatant =>
  *  (`renforts`), tous à l'ouverture. M2 de #6968 */
 interface Departage { places: string[]; attente: string[]; membre: number; suivants: string[]; rang: number; renforts?: string[] }
 
-const departageDe = (meta: CascadeStepMeta | undefined): Departage => ({
-  places: meta?.places as string[], attente: meta?.attente as string[], membre: Number(meta?.membre),
-  suivants: meta?.suivants as string[], rang: Number(meta?.rang), renforts: meta?.renforts as string[] | undefined,
+const departageDe = ({ id, meta }: Pick<CascadeStep, 'id' | 'meta'>): Departage => ({
+  places: garanti(meta?.places, id, 'membres placés'), attente: garanti(meta?.attente, id, 'entrants à départager'), membre: Number(garanti(meta?.membre, id, 'membre affronté')),
+  suivants: garanti(meta?.suivants, id, 'groupes suivants'), rang: garanti(meta?.rang, id, 'rang de l’étape'), renforts: meta?.renforts,
 });
 
 /** L'étape du d10 d'Initiative de combat de `c`, de modificateur `mod`, doublée en garde de deux jets sous Combat Reflexes.
@@ -173,12 +177,15 @@ function premierDepartage(groupes: readonly string[][], rang: number, renforts?:
   return { places, attente: groupe.filter((id) => !places.includes(id)), membre: 0, suivants: reste.flat(), rang, ...(renforts && { renforts: [...renforts] }) };
 }
 
+/** L'égalité se départage-t-elle sans fenêtre, le vainqueur devant ? */
+const dOffice = (get: Get): boolean => regle('combat-egalite-initiative', get().catalogue) === 'office';
+
 /** Le Test d'Initiative opposé du premier entrant et du membre placé au rang `membre`, une rangée chacun. CRB 033 l.29 */
 function etapeOpposee(get: Get, d: Departage): BuiltCascadeStep | undefined {
   return buildBand(get, {
     id: `${TEST_D_INITIATIVE}-${d.rang}`, kind: TEST_D_INITIATIVE, icon: ICONE, label: t('step.departageDInitiative'), difficulty: DIFFICULTE_PAR_DEFAUT,
     porteurs: [d.places[d.membre], d.attente[0]].map((id) => ({ actor: enCombat(get, id), ligne: { test: INITIATIVE } })),
-    stake: combatStakeRef('initiative-test-oppose', undefined, get().catalogue), meta: { ...d, differeLaSuite: true },
+    stake: combatStakeRef('initiative-test-oppose', undefined, get().catalogue), dOffice: dOffice(get), meta: { ...d, differeLaSuite: true },
   });
 }
 
@@ -193,6 +200,13 @@ function suiteDuDepartage(get: Get, set: SetFn, d: Departage): BuiltCascadeStep 
   poserLeClassement(get, set, d.places);
   const suivant = premierDepartage(groupesAEgalite(get, d.suivants), d.rang + 1, d.renforts);
   return suivant && etapeOpposee(get, suivant);
+}
+
+/** L'affrontement tranché : l'entrant passe devant le membre affronté, ou affronte le membre suivant, ou se place après le
+ *  dernier. M2 de #6968 */
+function apresLAffrontement(get: Get, set: SetFn, d: Departage, entrantAvant: boolean): BuiltCascadeStep | undefined {
+  if (entrantAvant) return suiteDuDepartage(get, set, place(d, d.membre));
+  return d.membre + 1 < d.places.length ? etapeOpposee(get, { ...d, membre: d.membre + 1, rang: d.rang + 1 }) : suiteDuDepartage(get, set, place(d, d.places.length));
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
@@ -219,10 +233,10 @@ export const TABLES = {
       const { catalogue } = get();
       const rangees = new Map((step.participants ?? []).map((r) => [r.id, r]));
       const rangee = (id: string) => garanti(rangees.get(id), id, 'rangée du départage d’Agilité');
-      const renforts = step.meta?.renforts as string[] | undefined;
+      const renforts = step.meta?.renforts;
       const entre = (id: string) => !renforts || renforts.includes(id);
       const encoreEgaux: string[][] = [];
-      for (const groupe of garanti(step.meta?.groupes, step.id, 'groupes à départager') as string[][]) {
+      for (const groupe of garanti(step.meta?.groupes, step.id, 'groupes à départager')) {
         const classe = groupe.filter(entre).reduce((rang, id) => {
           const at = rang.findIndex((x) => comparerLesRangees(rangee(id), rangee(x), catalogue) < 0);
           return at < 0 ? [...rang, id] : [...rang.slice(0, at), id, ...rang.slice(at)];
@@ -236,41 +250,33 @@ export const TABLES = {
         }
         encoreEgaux.push(...tranches.filter((g) => g.length > 1 && g.some(entre)));
       }
-      const reprise = bandeDAgilite(get, encoreEgaux, Number(step.meta?.rang) + 1, renforts);
+      const reprise = bandeDAgilite(get, encoreEgaux, garanti(step.meta?.rang, step.id, 'rang de l’étape') + 1, renforts);
       return reprise ? { insert: [reprise] } : undefined;
     },
     /** Égalité de DR et d'issue : le Test se rejoue (M5 de #6968) ; sinon le vainqueur choisit d'agir avant ou après le
-     *  vaincu. CRB 033 l.29 */
-    [TEST_D_INITIATIVE]: (get, _set, step) => {
+     *  vaincu, ou agit avant (`dOffice`). CRB 033 l.29 */
+    [TEST_D_INITIATIVE]: (get, set, step) => {
       const [duMembre, deLEntrant] = step.participants ?? [];
       if (!duMembre || !deLEntrant) return;
-      const d = departageDe(step.meta);
+      const d = departageDe(step);
       const ordre = comparerLesRangees(duMembre, deLEntrant, get().catalogue);
       if (ordre === 0 && estJete(duMembre.result)) {
         const rejoue = etapeOpposee(get, { ...d, rang: d.rang + 1 });
         return rejoue ? { insert: [rejoue] } : undefined;
       }
       const [vainqueur, vaincu] = ordre > 0 ? [deLEntrant.id, duMembre.id] : [duMembre.id, deLEntrant.id];
-      const autre = enCombat(get, vaincu);
-      const choix = choiceStep({
+      const suite = dOffice(get) ? apresLAffrontement(get, set, d, vainqueur === deLEntrant.id) : choiceStep({
         id: `${AVANT_OU_APRES}-${d.rang}`, kind: AVANT_OU_APRES, icon: ICONE, actorId: vainqueur,
-        label: t('step.initiativeAvantApres', { autre: nomDe(autre) }),
+        label: t('step.initiativeAvantApres', { autre: nomDe(enCombat(get, vaincu)) }),
         options: [{ key: 'avant', label: t('opt.agirAvant') }, { key: 'apres', label: t('opt.agirApres') }],
         defaultChoice: 'avant',
         meta: { ...d, vainqueur, differeLaSuite: true },
       });
-      return choix ? { insert: [choix] } : undefined;
+      return suite ? { insert: [suite] } : undefined;
     },
-    /** L'entrant passe devant le membre affronté, ou affronte le membre suivant, ou se place après le dernier.
-     *  M2 de #6968 */
     [AVANT_OU_APRES]: (get, set, step) => {
-      const d = departageDe(step.meta);
-      const entrantAvant = (step.meta?.vainqueur === d.attente[0]) === (step.chosen === 'avant');
-      const suite = entrantAvant
-        ? suiteDuDepartage(get, set, place(d, d.membre))
-        : d.membre + 1 < d.places.length
-          ? etapeOpposee(get, { ...d, membre: d.membre + 1, rang: d.rang + 1 })
-          : suiteDuDepartage(get, set, place(d, d.places.length));
+      const d = departageDe(step);
+      const suite = apresLAffrontement(get, set, d, (step.meta?.vainqueur === d.attente[0]) === (step.chosen === 'avant'));
       return suite ? { insert: [suite] } : undefined;
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

@@ -142,7 +142,7 @@ Bien avant la fondation des Collèges de Magie, des érudits elfes visitaient r�
 Bien que les patriarches et matriarches humains dirigent désormais les Collèges de Magie, ils travaillent toujours en collaboration avec les sorciers hauts elfes, qui leur servent de conseillers et de superviseurs. Le réseau magique de la ville est en effet trop puissant pour être laissé sans surveillance, et les apprentis humains ont du mal à prononcer la *lingua praestantia*, la langue arcanique dérivée de l'Eltharin. L'asile d'Altdorf attire également des médecins elfes, qui y voit une opportunité pour leurs recherches, tandis que l'École des Navigateurs offre des gratifications importantes à ses très convoités instructeurs elfes.
 
 
-### ZOFIA MISKA - MAÎTRE SORCIER HUMAIN (OR 1)
+### <span id="page-160-0" data-folio="158"></span>ZOFIA MISKA - MAÎTRE SORCIER HUMAIN (OR 1)
 
 | M   | CC  | CT  | F   | E   | I   | Ag  | Dex | Int | FM  | Soc | B   |
 |-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
@@ -160,7 +160,7 @@ Bien que les patriarches et matriarches humains dirigent désormais les Collège
 
 **Mineurs :** Choc, Éblouissant, Flamme magique, Fléchette, Lumière, Purification de l'eau
 
-<span id="page-160-0" data-folio="158"></span>### **Zofia Miska**
+### **Zofia Miska**
 
 Zofia Miska est née dans le coin nord-est de l'Hexxerbezrik, dans une famille d'immigrés kislevites. Elle a la prestance et la présence imposante de ses ancêtres gospodars, mais ses épais cheveux noirs et ses grands yeux bruns suggèrent également un héritage ungol. Les parents de Zofia ont d'ailleurs certainement déjà prétendu qu'ils pouvaient faire remonter leur arbre généalogique jusqu'à la reine-khan Miska elle-même. Cependant, quand bien même ils diraient vrai, alors leur branche familiale serait depuis tombée dans la misère et la pauvreté. Peut-être que l'héritage de la reine-khan Miska a laissé sa marque sur Zofia, car elle semble avoir un véritable don pour la magie.
 

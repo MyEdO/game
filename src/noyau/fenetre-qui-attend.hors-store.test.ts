@@ -14,13 +14,14 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { applyEffects } from './effets/effets';
 import { avecRencontres } from './monde/encounterAuthoring';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { PendingCascade } from './pendings/cascade';
 import { checkBattleOver } from './combat/finDeCombat';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { gesteDuRepos } from './restFlow';
+import { gesteDuRepos } from './ouvertureDuRepos';
 import { runDailyUpkeep } from './upkeep';
 import type { WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 const get = () => banc.getState();
@@ -90,11 +91,11 @@ describe('un geste d’exploration ne passe pas devant la fenêtre qui attend (#
   it('le groupe marche, puis attend sous une séquence ouverte', () => {
     poser();
     const depart = get().partyPos;
-    get().avancerDUnPas('avant');
+    get().cliquerLaCase({ x: depart.x + 1, y: depart.y });
     const apres = get().partyPos;
     expect(apres, 'prémisse : le pas est ouvert').not.toEqual(depart);
     applyEffects(banc.getState, banc.setState, [FROID]);
-    get().avancerDUnPas('avant');
+    get().cliquerLaCase({ x: apres.x + 1, y: apres.y });
     expect(get().partyPos).toEqual(apres);
   });
 

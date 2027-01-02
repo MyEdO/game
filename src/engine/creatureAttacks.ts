@@ -13,7 +13,7 @@ import { traitsPortes } from './talentsPossedes';
 import { traitLisible } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { reecrireFlow } from './flowCore';
+import { reecrireFlow } from './marcheDuFlux';
 import type { TraitInstance, TraitList } from './statEntry';
 import { effectiveWeaponDamage } from './weaponDamage';
 import type { Combatant, Difficulty, Weapon } from './types';
@@ -55,6 +55,7 @@ export type ManoeuvreComposee = ManeuverDef & EtatDeComposition;
 export const chargeOuvre = (c: Pick<Combatant, 'chargedThisTurn' | 'chargeAvecAvantage'>, trigger: AttackTrigger): boolean | null =>
   (trigger === 'charge' ? !!c.chargedThisTurn : trigger === 'chargeAvecAvantage' ? !!c.chargeAvecAvantage : null);
 
+/** Une attaque de créature, telle que son porteur peut la jouer. */
 export interface CreatureAttack {
   /** Clé de l'attaque parmi celles du porteur (`clesDesAttaques`) : l'id de sa manœuvre, distingué par le
    *  rang quand deux Traits octroient la même (deux Souffles de Types différents). LDB 85 l.322 */

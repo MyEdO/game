@@ -2,6 +2,11 @@
  * Ops du TRAJET en cours (`estOpDuTrajet`, `engine/famillesDOps.ts`) : le refus et le geste de chacune (`GESTES_DU_TRAJET`),
  * que `jouerLesOpsDuMonde` et `refusDOpDuMonde` composent (`noyau/opsDuMonde.ts`).
  */
+import { prendreDuRetard, prendreLeRetardDesEtapes } from './avanceeDuTrajet';
+import { perdreDesHeures } from './perilsDuFleuve';
+import { ouvrirAuSlotLibre } from './piloteDeCascade';
+import { accueilDuMonde } from './sequenceOuverte';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { IdDeCompagnie } from './designations';
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
@@ -14,7 +19,6 @@ import {
   entreeDeRefus,
   entreeDeSansObjet,
   type EntreeDuJournal,
-  type RaisonDuRefus,
   entreeDeJalon,
 } from '../engine/journal';
 import { betesDuHeros, betesEnSelle } from '../engine/mountTravel';
@@ -22,7 +26,7 @@ import { profilDeLaBete } from '../engine/possession';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { refDuDegre } from '../engine/ciel';
 import { catalogueDu } from '../engine/catalogueDu';
-import { effectiveSize, SIZE_ORDER, tailleCourante } from '../engine/size';
+import { SIZE_ORDER, tailleCourante } from '../engine/size';
 import { lieuFragile, risquerLeLieu } from './integrite';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -39,7 +43,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { libelleDeLaCible, refLabel } from '../data/schemas/catalogue/libelles';
 import { choiceStep } from './rollSeam';
-import { accueilDuMonde, ouvrirAuSlotLibre, pushStep, type CascadeApplier } from './cascade';
+import { pushStep, type CascadeApplier } from './cascade';
 import { effectifDesVoyageurs, membreParId } from './compagnies';
 import { t } from '../i18n';
 import { gaterLesVivres, ouvrirLeTestDExposition } from './travelPostes';
@@ -54,9 +58,9 @@ import {
   retarderLeTrajetDuTour,
 } from './voyageursDuTrajet';
 import { seNoyer } from './noyade';
-import { perdreDesHeures, subirLePeril } from './riverVoyageFlow';
+import { subirLePeril } from './riverVoyageFlow';
 import { aCoule } from './voyageEnMer/coque';
-import { prendreDuRetard, prendreLeRetardDesEtapes, garderPourLaVictoire, tomberDansLEmbuscade } from './travelFlow';
+import { garderPourLaVictoire, tomberDansLEmbuscade } from './travelFlow';
 import { entreeDeLaBande } from './bandeDeRencontre';
 import { faireSurvenirLaBande } from './bandeEnScene';
 import { garanti } from '../lib/garanti';
@@ -141,7 +145,7 @@ const trajetDeLaBete = (s: Jeu, o: Extract<GameOp, { op: 'montureEnFuite' }>, po
 const voyageurVise = (ctx: ContexteDuMonde, o: GameOp): string => garanti(ctx.heros()[0], o.op, 'voyageur du trajet');
 
 /** Les ops du trajet en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 050 l.9, EDOC 054 l.16, l.48, l.51,
- *  l.54 ; LDB 51 l.215 ; Lustria 83 l.119 ; SYL 09 l.137-139 ; DSLF 118 l.48 */
+ *  l.54 ; LDB 51 l.215 ; Lustria 83 l.119 ; SYL 09 l.135-137 ; DSLF 118 l.48 */
 const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   meteoDuProchainJet: {
     refus: (s) => (trajetTerrestre(s) ? null : { motif: 'horsDuTrajet' }),
@@ -199,7 +203,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     refus: (s, _o, porteurId) => (porteurId !== undefined && lieuFragile(s, porteurId) ? null : { motif: 'lieuSansIntegrite' }),
     jouer: (get, set, o, ctx) => {
       const auteur = garanti(membreParId(get(), garanti(ctx.heros()[0], 'perilDuLieu', 'héros visé')), 'perilDuLieu', 'héros visé');
-      risquerLeLieu(get, set, auteur, { actes: [o.acte], taille: effectiveSize(auteur.size) }, o.plus);
+      risquerLeLieu(get, set, auteur, { actes: [o.acte], taille: tailleCourante(auteur) }, o.plus);
       return [];
     },
   },
@@ -305,9 +309,9 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     jouer: (get, _set, o, ctx) => {
       const referent = porteurDuTrajet(ctx);
       if (referent === undefined) return [];
-      const { label, doorBE, doorB, reussite } = structuredClone(o); // #2097
+      const { label, BE, B, reussite } = structuredClone(o); // #2097
       const heroIds = effectifDesVoyageurs(get(), voyageursDuHeros(get(), referent)).filter((h) => !h.dead).map((h) => h.id);
-      get().enfoncerLaPorte({ label, doorBE, doorB, heroIds, reussite: { flow: reussite, label, referent } });
+      get().enfoncerLaPorte({ label, BE, B, heroIds, reussite: { flow: reussite, label, referent } });
       return [];
     },
   },

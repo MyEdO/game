@@ -58,9 +58,10 @@ function gensDe({ source, document, geometrie }, { scene, bati, catalogue }, { p
 
 /** Dépose sous `sortie` le relevé du bâti de chacune des `villes` à relevé (`villesDImmersion`). */
 async function deposerLesRelevesDuBati(sortie, villes) {
-  const { preparerVilleDuCommun, decorsDuBati, empreinteDuBati, lireLeReleve, morceauxDuBati, ...desGens } = await chargerAssets([
+  const { preparerVilleDuCommun, decorsDuBati, preparerEmpreinteDuBati, lireLeReleve, morceauxDuBati, ecrireLeReleveServi, ...desGens } = await chargerAssets([
     "export { preparerVilleDuCommun } from '/src/hote/partieDuCommun.ts';",
-    "export { decorsDuBati, empreinteDuBati, lireLeReleve, morceauxDuBati, publierLesGens } from '/src/noyau/index.ts';",
+    "export { decorsDuBati, preparerEmpreinteDuBati, lireLeReleve, morceauxDuBati, publierLesGens } from '/src/noyau/index.ts';",
+    "export { ecrireLeReleveServi } from '/src/noyau/monde/bati/releve.ts';",
     "export { nombreDHommes, POSTES_DU_LIEU } from '/src/engine/effectifs.ts';",
   ])
   for (const ville of villes) {
@@ -77,9 +78,9 @@ async function deposerLesRelevesDuBati(sortie, villes) {
       return nom
     }
     const noms = morceaux.map((parts) => tableTotale(VUES_DU_BATI, (vue) => deposer(parts[vue])))
-    const empreinte = empreinteDuBati(scene, decors), ecrits = morceaux.map((m) => readFileSync(m.releve, 'utf8'))
-    writeFileSync(join(releve, 'bati.bin'), gzipSync(`{"empreinte":${empreinte},"dessins":${JSON.stringify(noms)},"morceaux":[${ecrits.join(',')}]}`, { level: 9 }))
-    const gens = gensDe(ville, { scene, bati: lireLeReleve({ morceaux: ecrits.map((m) => JSON.parse(m)) }), catalogue }, desGens)
+    const empreinte = preparerEmpreinteDuBati(scene, decors).lire(), lignes = morceaux.map((m) => readFileSync(m.releve, 'utf8'))
+    writeFileSync(join(releve, 'bati.bin'), gzipSync(ecrireLeReleveServi(empreinte, lignes, noms), { level: 9 }))
+    const gens = gensDe(ville, { scene, bati: lireLeReleve({ morceaux: lignes.map((m) => JSON.parse(m)) }), catalogue }, desGens)
     if (gens) writeFileSync(join(releve, 'gens.bin'), gzipSync(JSON.stringify({ empreinte, ...gens }), { level: 9 }))
   }
 }

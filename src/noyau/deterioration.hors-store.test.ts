@@ -2,6 +2,11 @@
  * La potion bue qui a tourné (MyEdO/game#6925) : le risque en secret, le tableau des Effets de détérioration, et ce que le
  * buveur subit. VDM 75 l.50-221
  */
+import { ouvrirMarchandage } from './inspectionDeLEtal';
+import { faitsAnnonces } from './tableDEtape';
+import { fireTriggers } from './declenchement';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { traumaAvecConvalescence, traumaById } from '../engine/evolutionDesTraumas';
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
@@ -24,8 +29,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
 import { woundsFromHit } from '../engine/woundsCalc';
 import { mainsNuesDe } from '../engine/items/armesDuPorteur';
-import { passiveMods, traumaAvecConvalescence, traumaById } from '../engine/trauma';
-import { poserLEtat } from '../engine/conditions';
+import { passiveMods } from '../engine/trauma';
 import { contractDisease } from '../engine/disease';
 import { apercoit } from '../engine/perception';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -43,18 +47,15 @@ import { groupesDe, groupesPercus } from '../engine/groups';
 import { buildActorView } from '../engine/actorView';
 import { effetsAgissants } from '../engine/suspension';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { fireTriggers } from './triggeredEffects';
 import { sommeDesModificateursDR, type Combatant, type HitLocation, type ItemInstance } from '../engine/types';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
-import { faitsAnnonces } from './cascade';
 import { jetSeul } from './testEtendu.testkit';
-import { ouvrirMarchandage } from './merchantFlow';
-import { avecLaPosition } from './compagnies';
+import { fixtureText } from '../i18n/fixtureText';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { faireConnaitreUnLieu, pratiquer } from './interlude.testkit';
-import { fixtureText } from '../i18n/fixtureText';
+import { avecLaPosition } from './compagnies';
 
 const MAINTENANT = 5000 * MINUTES_PER_DAY;
 

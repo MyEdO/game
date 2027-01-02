@@ -9,7 +9,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { ACTION_CANDIDATES } from './actionRegistry';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { effectiveChar } from '../engine/characteristics';
 import type { Combatant } from '../engine/types';
 import type { ManeuverDef } from '../data';

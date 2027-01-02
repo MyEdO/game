@@ -1,30 +1,31 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { aretesUtilisables } from './aretes';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { flowFromEffects } from './monde/flow';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { buildScene } from './mapSpec';
 import { patchWall } from './sceneEdit/murs';
 import { blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 // Croisée FRANCHISSABLE (#700) : sauter par une fenêtre d'étage EST la chute volontaire (LDB 15 l.82,
-// EDO 09 l.151) ; l'enjamber de plain-pied est un geste sans Test (LDB 15 l.55) qui paie l'allège de
+// EDO 09 l.149) ; l'enjamber de plain-pied est un geste sans Test (LDB 15 l.55) qui paie l'allège de
 // CETTE croisée (`WallSeg.allege`, arbitrage #700 du 2026-10-04). L'atterrissage d'exploration est un PAS du groupe (`deplacerLeGroupe`).
 
 /** Déclencheur `once` sur la case (x,y) au rez : son drapeau prouve que `checkTriggers` a joué. */
@@ -178,7 +179,7 @@ describe('enjamber la croisée de plain-pied — exploration', () => {
     expect(refusPose()).toEqual({ motif: 'personneNePeutAgir' });
   });
 
-  it('dialogue ouvert → rien ne bouge (garde de `stepPartyDir`)', () => {
+  it('dialogue ouvert → rien ne bouge (`marcheOuverte`)', () => {
     explorer(plainPied(), { ...dedans, z: 0 });
     banc.setState({ dialogue: {} as never });
     banc.getState().franchirLArete(dehors, 'enjamber');

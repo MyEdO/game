@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -12,9 +12,10 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { emitCombatEvent } from './combatEvents';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { emptyScene } from './monde/scene';
 import { effectSourcesOf } from './triggeredEffects';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const effet = (trigger: string, on: string, ...etats: string[]) => ({
   trigger, on, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: etats.map((id) => ({ op: 'condition', id: { id } })) } },
@@ -49,10 +50,10 @@ function combat(...items: ItemInstance[]) {
 const vivant = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const pions = (id: string, etat: string) => vivant(id).conditions.find((x) => x.id === etat)?.value ?? 0;
 const arme = (c: Combatant, uid: string) => c.weapons.find((w) => w.uid === uid)!;
-const touche: AttackResult = {
-  hit: true, attackerRoll: 31, netSL: 2, location: 'corps', damage: 6, woundsLost: 1, critical: false,
+const touche: AttackResult = naitreLaTouche({
+  attackerRoll: 31, netSL: 2, location: 'corps', damage: 6, woundsLost: 1, critical: false,
   advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-};
+}, 'gardee');
 const frapper = (H: Combatant, E: Combatant, uid: string) => applyAttackResult(banc.getState, banc.setState, H, E, arme(H, uid), touche, { suite: { passe: PASSE } });
 const debutDuRound = (H: Combatant) => emitCombatEvent('onRoundStart', {
   get: banc.getState, set: banc.setState, battle: banc.getState().battle, audience: [H], sink: () => {}, 

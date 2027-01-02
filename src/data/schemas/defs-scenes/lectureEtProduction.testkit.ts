@@ -1,11 +1,18 @@
 /**
  * Lecteurs et producteurs de drapeaux et d'états d'un paquet (#2219, #2539) : les sites de Condition et d'Effet de
  * l'énumérateur UNIQUE (`sitesDuPaquet`, `./sites-de-paquet.ts`), plus le `cancelFlag` d'un `delayedEffect`. Le parse de
- * `expr` est celui du moteur (`flagTerms`, `src/engine/flowCore.ts`). Skill `adapter-une-campagne`, étape 7.
+ * `expr` est celui du moteur (`src/engine/termesDuDrapeau.ts`). Skill `adapter-une-campagne`, étape 7.
  */
-import { flagTerms } from '../../../engine/flowCore';
 import { valeursDeclarees, type EtatDeclare } from './formes-d-etat';
-import { noeudsDeCondition, sitesDuPaquet, type PaquetASites } from './sites-de-paquet';
+import { termesDuDrapeau } from '../../../engine/termesDuDrapeau';
+import {
+  noeudsDeCondition,
+  type PaquetASites,
+  type SitesDuPaquet,
+  sitesDeLaScene,
+  sitesDeLaCarte,
+  sitesDuNarratifDuPaquet,
+} from './sites-de-paquet';
 
 /** Une lecture : son lieu, ce qu'elle lit (`drapeau`, `état`, ou `valeur` = `état=valeur`), le nom lu. */
 type Lecture = { lieu: string; genre: 'drapeau' | 'état' | 'valeur'; nom: string };
@@ -15,7 +22,7 @@ function lectures(p: PaquetASites): Lecture[] {
   const out: Lecture[] = [];
   for (const c of conditions)
     for (const { noeud } of noeudsDeCondition(c.condition, c.chemin)) {
-      if (noeud.kind === 'flag' && typeof noeud.expr === 'string') for (const t of flagTerms(noeud.expr)) out.push({ lieu: c.lieu, genre: 'drapeau', nom: t.flag });
+      if (noeud.kind === 'flag' && typeof noeud.expr === 'string') for (const t of termesDuDrapeau(noeud.expr)) out.push({ lieu: c.lieu, genre: 'drapeau', nom: t.flag });
       if (noeud.kind === 'etat' && typeof noeud.etat === 'string') {
         out.push({ lieu: c.lieu, genre: 'état', nom: noeud.etat });
         if (typeof noeud.value === 'string') out.push({ lieu: c.lieu, genre: 'valeur', nom: `${noeud.etat}=${noeud.value}` });
@@ -56,4 +63,14 @@ export function declaresNonProduits(p: PaquetASites): string[] {
 export function lusSansProducteur(p: PaquetASites): string[] {
   const prod = produits(p);
   return lectures(p).filter((l) => !prod[l.genre].has(l.nom)).map((l) => `${l.lieu} : ${l.genre} ${l.nom}`);
+}
+
+/** TOUS les sites d'un paquet, dans l'ordre du document. */
+export function sitesDuPaquet(p: PaquetASites): SitesDuPaquet {
+  const parts = [
+    ...p.scenes.map((s, i) => sitesDeLaScene(s, ['scenes', i])),
+    sitesDeLaCarte(p.worldMap, ['worldMap']),
+    sitesDuNarratifDuPaquet(p.narratif, ['narratif']),
+  ];
+  return { conditions: parts.flatMap((x) => x.conditions), effets: parts.flatMap((x) => x.effets) };
 }

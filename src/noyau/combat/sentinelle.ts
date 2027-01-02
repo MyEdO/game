@@ -9,15 +9,16 @@ import { campDuJet, entreeDeSansObjet, type EntreeDuJournal } from '../../engine
 import { itemLabel } from '../../engine/items/don';
 import { nomDe } from '../../engine/nom';
 import { qualitesQuiServent } from '../../engine/pieceDArmure';
-import { effectiveSize, SIZE_ORDER } from '../../engine/size';
+import { SIZE_ORDER, tailleCourante } from '../../engine/size';
 import type { TestDesigne } from '../../engine/skills';
 import { effectiveTalents } from '../../engine/talentEffects';
-import { opposedBranchSuccess, type TestResult } from '../../engine/tests';
+import { opposedBranchSuccess } from '../../engine/testOppose';
+import { type TestResult } from '../../engine/tests';
 import { passiveMods, passivePartLine } from '../../engine/trauma';
 import type { Combatant, Difficulty } from '../../engine/types';
-import { resoudreOppositionDeCascade } from '../cascade';
+import { resoudreOppositionDeCascade } from '../jetDeLEtape';
 import type { Get } from '../flowTypes';
-import { entreeDOppositionFigee } from '../rollSeam';
+import { entreeDOppositionFigee } from '../libellesDeJet';
 import { jetSansPorteur } from '../testSansFenetre';
 
 /** Les `gardes` qui voient un des `rodeurs` : il porte une Qualité que leur Talent voit (`vuParLeTalent`). Chacun, et l'entrée
@@ -32,7 +33,7 @@ export function gardesQuiVoient(gardes: readonly Combatant[], rodeurs: readonly 
 }
 
 /** Les entrées de l'alerte qu'une sentinelle de `gardes` donne contre `rodeur`, dont la Discrétion `aT` est figée ;
- *  `alerte` dit si l'une l'a repéré, et empêche alors la Surprise. ADE II 21 l.498 ; LDB 13 l.77 */
+ *  `alerte` dit si l'une l'a repéré, et empêche alors la Surprise. ADE II 21 l.498 ; LDB 13 l.67 */
 export function sentinelleQuiAlerte(
   get: Get, gardes: readonly Combatant[], rodeur: Combatant, discretion: { aT: TestResult; test: TestDesigne }, difficulty: Difficulty, cat: Catalogue,
 ): { alerte: boolean; entrees: EntreeDuJournal[] } {
@@ -40,7 +41,7 @@ export function sentinelleQuiAlerte(
   if (!groupMatch('vivant', groupesDe(rodeur, cat), cat)) return { alerte: false, entrees };
   for (const garde of gardes) for (const m of passiveMods(garde, cat)) {
     const { op } = m;
-    if (op.op !== 'sentinelle' || !op.skill || op.value === undefined || SIZE_ORDER[effectiveSize(rodeur.size)] < SIZE_ORDER[op.tailleMin]) continue;
+    if (op.op !== 'sentinelle' || !op.skill || op.value === undefined || SIZE_ORDER[tailleCourante(rodeur)] < SIZE_ORDER[op.tailleMin]) continue;
     const teste = { skill: { id: op.skill.id } };
     const jet = jetSansPorteur(get, teste, op.value, difficulty);
     const o = resoudreOppositionDeCascade(jet, { aT: discretion.aT }, op.value);

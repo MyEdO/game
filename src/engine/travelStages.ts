@@ -11,7 +11,7 @@ import {
   dansLeCreneau,
 } from './clock';
 import { garanti } from '../lib/garanti';
-import { evalCondition, type ConditionCtx } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
 import { slBonus, valeurSansActeur } from './formule';
 import { issueDeMarge } from './issueDeTest';
 import type { z } from 'zod';
@@ -74,22 +74,22 @@ export function stageCount(
   return Math.max(1, modifie);
 }
 
-/** EDOC 052 l.80 */
+/** EDOC 052 l.78 */
 export function weatherRangedUseless(w: Weather, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !!degreDuCiel('temps', w, cat).rangedUseless;
 }
 
-/** EDOC 052 l.35 */
+/** EDOC 052 l.33 */
 export function weatherPowderUseless(w: Weather, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !!degreDuCiel('temps', w, cat).powderUseless;
 }
 
-/** EDOC 052 l.31, l.35, l.39, l.80 */
+/** EDOC 052 l.29, l.33, l.37, l.78 */
 export function weatherVisibiliteM(w: Weather, cat: Catalogue): number | undefined {
   return degreDuCiel('temps', w, cat).visibiliteM;
 }
 
-/** EDOC 052 l.39, l.80 */
+/** EDOC 052 l.37, l.78 */
 export function weatherMovementWalkOnly(w: Weather, cat: Catalogue): boolean {
   return !!degreDuCiel('temps', w, cat).movementWalkOnly;
 }
@@ -111,7 +111,7 @@ export function tempsPenalise(w: Weather, gameTime: number, cat: Catalogue): boo
   return !creneau || dansLeCreneau(gameTime, creneau, cat);
 }
 
-/** EDOC 052 l.35 */
+/** EDOC 052 l.33 */
 export function weatherLightningNervous(w: Weather, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !!degreDuCiel('temps', w, cat).lightningNervous;
 }

@@ -2,17 +2,18 @@
  * Le jeu à lanceurs, joué sur le jeu de fixture `TORCHON_DE_FIXTURE` : le tour d'un lanceur contre un danseur tiré au
  * sort, le barème lu sur le DR net, la sanction du raté et le balayage final. NADJ 64 l.5-7
  */
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
-import { alcoholFailures } from '../engine/drunkenness';
+import { alcoholFailures } from '../engine/passifsDIvresse';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
 import { sequenceTableRow } from './sequenceCore';
 import { tavernParams } from './tavernFlow';
 import { testValue } from '../engine/skills';
-import { evaluateTest, resolveOpposed, type TestResult, cibleDuTest } from '../engine/tests';
+import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
+import { resolveOpposed } from '../engine/testOppose';
 import { schema } from '../data/schemas/defs/lieux/tavernGames';
 import type { Combatant } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';

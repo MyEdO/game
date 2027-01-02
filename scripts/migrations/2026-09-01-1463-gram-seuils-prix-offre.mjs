@@ -51,17 +51,14 @@ const TERRE = path.join(ROOT, 'src/data/land-cargo.json');
 
 /** Bandes maritimes attendues au RÉSULTAT : `min` → `[max, pct]` (MDG 15 l.378-383). */
 const ATTENDU_MER = { 1: [1, -50], 2: [2, -25], 3: [3, -10], 4: [null, 0] };
-/** Bandes terrestres attendues au RÉSULTAT : `min` → `[max, label, pct]` — pourcentages de
- *  MSRC 13 l.150-156, libellés de l.52-60 confirmés par l'exemple l.174 (cf. l'arbitrage en tête). */
-const ATTENDU_TERRE = {
-  1: [1, 'Pauvre', -50],
-  2: [2, 'Moyen', -20],
-  3: [3, 'Animé', 0],
-  4: [4, 'Prospère', 5],
-  5: [5, 'Florissant', 10],
-};
+/** Bandes terrestres attendues au RÉSULTAT : `min` → `[max, pct]` (MSRC 13 l.150-156). Le libellé n'y est pas
+ *  jugé : passé son recalage, il appartient à la donnée. */
+const ATTENDU_TERRE = { 1: [1, -50], 2: [2, -20], 3: [3, 0], 4: [4, 5], 5: [5, 10] };
 /** Libellé par indice — l'unique geste de recalage (l.52-60), keyé par l'INDICE, jamais par l'ancien mot. */
 const LIBELLE_PAR_INDICE = { 1: 'Pauvre', 2: 'Moyen', 3: 'Animé', 4: 'Prospère', 5: 'Florissant' };
+/** Le libellé que chaque recalage REMPLACE, relevé au parent de `abd159c496` ; un autre texte n'appartient pas à
+ *  cette migration. */
+const LIBELLE_REMPLACE = { 1: 'Misérable', 2: 'Pauvre', 3: 'Moyen', 4: 'Animé', 5: 'Prospère' };
 
 const arrets = [];
 
@@ -120,7 +117,7 @@ const migresTerre = bandesTerre.some((b) => 'richesse' in b)
   : 0;
 
 /** RECALAGE DES LIBELLÉS (arbitrage en tête) : le mot suit l'INDICE de la bande, pas sa position.
- *  Idempotent — rejoué, le libellé est déjà le bon et rien n'est écrit. */
+ *  Seul le libellé remplacé se réécrit : rejoué, rien n'est écrit. */
 let libellesRecales = 0;
 for (const b of bandesTerre) {
   const attendu = LIBELLE_PAR_INDICE[b.min];
@@ -128,7 +125,7 @@ for (const b of bandesTerre) {
     arrets.push(`land-cargo.json › vente.offreParRichesse : bande d'indice ${b.min} hors de l'échelle imprimée (l.52-60 : 1 à 5)`);
     continue;
   }
-  if (b.label !== attendu) { b.label = attendu; libellesRecales++; }
+  if (b.label === LIBELLE_REMPLACE[b.min]) { b.label = attendu; libellesRecales++; }
 }
 
 /** CONSTAT sur le RÉSULTAT — maritime. */
@@ -147,7 +144,7 @@ for (const b of bandesTerre) {
     arrets.push(`land-cargo.json › vente.offreParRichesse : bande ${JSON.stringify(b)} hors forme \`{min, max, label, pct}\``);
     continue;
   }
-  vuTerre[b.min] = [b.max, b.label, b.pct];
+  vuTerre[b.min] = [b.max, b.pct];
 }
 
 /** Compare un constat au nommé, clé par clé. */

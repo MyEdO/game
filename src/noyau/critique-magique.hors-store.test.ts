@@ -5,11 +5,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
-import { stacks } from '../engine/conditions';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { stacks } from '../engine/pionsDEtat';
 import { faitsDe, type Applique } from '../engine/faits';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { TraitInstance } from '../engine/statEntry';
@@ -22,10 +23,11 @@ import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { applyCriticalToTarget, faitsPrevusDuCritique, previewCritEntry } from './combat/critique';
-import { emptyScene } from './monde/scene';
 import type { DeviationCtx } from './pendings/critique';
 import { critiqueAuDe } from '../engine/critical.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const CREE: TraitInstance[] = [{ id: 'familier-cree' }];
 const MAGIQUE: TraitInstance[] = [{ id: 'magique' }];
@@ -95,10 +97,10 @@ describe('les réouvertures de plaies suivent le coup', () => {
   it.each([['epee-de-peste', 2], ['dague', 0]] as const)('au coup (%s) : %i pions (`preEncaisser`)', (id, pions) => {
     const { banc, cible, attaquant, cat } = duel(CREE);
     poserLesSequelles(cible, [plaie(undefined)], cat);
-    const res: AttackResult = {
-      hit: true, attackerRoll: 21, netSL: 1, location: 'corps', damage: 8, woundsLost: 3,
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 21, netSL: 1, location: 'corps', damage: 8, woundsLost: 3,
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    };
+    }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme(id), res, { suite: { passe: PASSE } });
     expect(stacks(banc.getState().battle!.combatants.find((c) => c.id === 'c')!, 'hemorragique', cat)).toBe(pions);
   });

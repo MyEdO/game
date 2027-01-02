@@ -11,13 +11,13 @@ import { critiquesDeLaTable, documentsDeCritiques } from '../data/schemas/catalo
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { conditionLockCtx } from '../engine/actorView';
-import { stacks } from '../engine/conditions';
-import type { DerivationDeTouche } from '../engine/combat';
+import { stacks } from '../engine/pionsDEtat';
+import type { DerivationDeTouche } from '../engine/modeDeCombat';
 import { cargoTotalEnc, spoilCargoByEnc } from '../engine/cargo';
 import { entreeDeFait, faitDObjet, type Applique } from '../engine/faits';
 import { objetTenu } from '../engine/items/gabarit';
 import { degatSansRempart } from '../engine/items/usure';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { entreeDeConsequencePerdue, entreeDeSansObjet, type SourceDuFait } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { critiquesEnVigueur, entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
@@ -26,6 +26,7 @@ import { poserLesDes } from '../engine/faitsDOp';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { formuleDuCtx, type OpsCtx } from '../engine/ops/contexte';
+import { cargaisonExposeeDe } from '../engine/navalTraits';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import {
   appliquerCritiqueDeNavire, coupALaMontee, DE_DES_CRITIQUES_DE_COQUE, DE_DES_ECLATS, demandesDuCritique, lireCritiqueDeNavire, localisationApplicable,
@@ -33,14 +34,17 @@ import {
 } from '../engine/shipCritical';
 import { findTableEntry } from '../engine/tables';
 import { getTestPolicy } from '../engine/testPolicy';
-import { isAstoundingFailure, isDoubleRoll } from '../engine/tests';
+import { isAstoundingFailure } from '../engine/paliersDeTest';
+import { isDoubleRoll } from '../engine/tests';
 import type { Combatant, HitLocation } from '../engine/types';
 import type { OrigineCritique } from '../engine/critical';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { altitudePerdue, perdreDeLAltitude } from './airVoyageFlow';
-import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
+import { altitudePerdue, perdreDeLAltitude } from './altitudeDuVol';
+import { accueilDuMonde } from './sequenceOuverte';
+import { pushStep } from './cascade';
+import { type TableStepDef } from './tableDEtape';
 import { cloturer } from './effets/suites';
 import { drainPendingLog } from './effets/journal';
 import { emettreHorsSurete } from './effets/ops';
@@ -55,19 +59,23 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { faitsDeCargaison } from './carriers';
 import { actorIn, coqueParId, equipageApte, possessionEnJeu } from './monde/combatants';
-import { estLeNavireDeCampagne, perdreLesPieces, piecesABord } from './monde/coqueDeCampagne';
+import { estLeNavireDeCampagne, exposesALEquipage, perdreLesPieces, piecesABord } from './monde/coqueDeCampagne';
 import { brulerHorsDuRound, fixerLUsureDuMateriel } from './incendieDeCoque';
 import { appliquerOpDuNavire, navireVise, viderLaCaleHorsBataille } from './navireOps';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { DeviationCtx } from './pendings/critique';
 import { jouerLesVictimes, subirUnProbleme } from './problemeDeVehicule';
 import { anonymesDuNavire } from './shipCrew';
+import { dieStep } from './etapesSansTest';
+import { stepPrecision } from './libellesDeJet';
+import { tableStep } from './etapesATable';
+import { testeurPrevu } from './jetDeGroupe';
+import { facesDesVictimes } from './visionDuGroupe';
 import { membresExposes, rangsTires, type MembreEmbarque } from './registresDuBord';
-import { dieStep, stepPrecision, tableStep, testeurPrevu } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { stationsDOffice } from './stationABord';
-import { holeBoat } from './riverVoyageFlow';
+import { holeBoat } from './perilsDuFleuve';
 import { COQUE_PERCEE, fixerLesCritiquesDeLaCoque, persistHullWounds, VOIE_D_EAU } from './voyageEnMer/coque';
 import { noteSeaLine } from './voyageEnMer/journal';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
@@ -422,7 +430,20 @@ function critiqueSurLEquipage(get: Get, set: Set, f: FileDeCritiques, localisati
   const visee = coqueDeLaFile(get, f);
   if (!visee) return ouvrirLesCritiques(get, set, f);
   if (f.equipageEpargne) return [entreeDeSansObjet(nomDe(visee.coque), { motif: 'critiqueEcartee', cause: 'equipageEpargne' }), ...ouvrirLesCritiques(get, set, suiteDeLaFile(f, reste))];
-  const marin: Combatant | undefined = occupantsExposes(visee.equipage, get().catalogue)[0];
+  const exposes = exposesALEquipage(get(), visee.coque, visee.equipage, get().catalogue);
+  if (f.coup && exposes.length > 1 && f.des?.marin === undefined) {
+    pousser(get, set, f, ({ meta, ...commun }, index) => dieStep({
+      ...commun, id: `marin-du-critique-${index}`, kind: 'deDuCritiqueDeNavire', icon: 'navigation/des',
+      label: t('step.victimeDuTir', { victimes: facesDesVictimes(get(), exposes, visee.coque) }),
+      spec: { n: 1, sides: exposes.length },
+      stake: combatStakeRef('navire-localisation', undefined, get().catalogue),
+      meta: { ...meta, opsDeCle: 'marin' },
+    }));
+    return [];
+  }
+  const marin: Combatant | undefined = exposes[(f.des?.marin ?? 1) - 1];
+  const ailleurs = marin?.id === visee.coque.id && cargaisonExposeeDe(visee.coque, get().catalogue)?.localisation;
+  if (f.coup && ailleurs) return ouvrirLesCritiques(get, set, { ...f, file: [{ ...ailleurs }, ...reste], des: undefined });
   if (f.coup && marin) {
     const dit: Applique = [{ sorte: 'critiqueDeNavire', critique: { localisation, marin: nomDe(marin) } }];
     return [...dit, ...frapperLeMarin(get, set, f.coup.ctx, marin), ...ouvrirLesCritiques(get, set, suiteDeLaFile(f, reste))];
@@ -457,12 +478,12 @@ export const TABLES = {
     critiqueDeNavire: (get, set, step) => poursuivre(get, set, step, (f) =>
       ouvrirLesCritiques(get, set, { ...f, de: garanti(step.table?.result, step.id, 'Critique tiré').die })),
     deDuCritiqueDeNavire: (get, set, step) => poursuivre(get, set, step, (f) =>
-      ouvrirLesCritiques(get, set, { ...f, des: { ...f.des, [String(step.meta?.opsDeCle)]: garanti(step.de?.result, step.id, 'dé du Critique').total } })),
+      ouvrirLesCritiques(get, set, { ...f, des: { ...f.des, [garanti(step.meta?.opsDeCle, step.id, 'clé du dé')]: garanti(step.de?.result, step.id, 'dé du Critique').total } })),
     /** MDG 70 l.27-37, l.57 */
     risqueDeChute: (get, set, step) => {
       const { catalogue, forgerUnId } = get();
       const marin = actorIn(get(), step.actorId ?? '');
-      const coque = coqueParId(get(), String(step.meta?.hullId));
+      const coque = coqueParId(get(), garanti(step.meta?.hullId, step.id, 'coque de l’étape'));
       const { entree } = entreeDuCritiqueDeNavire(garanti(step.meta?.critiqueDeLaMontee, step.id, 'Critique de la montée'), catalogue);
       const chance = garanti(entree.aLaMontee, step.id, 'risque de la montée').chance, coup = garanti(coupALaMontee(entree, catalogue), step.id, 'coup de la montée');
       if (!marin || !coque || garanti(step.de?.result, step.id, 'dé de la montée').total > chance) return;

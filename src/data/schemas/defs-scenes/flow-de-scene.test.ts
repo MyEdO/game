@@ -9,7 +9,7 @@
  * La `Condition`, elle, est bien PARTAGÉE (même algèbre des deux côtés).
  */
 import { describe, it, expect } from 'vitest';
-import { flowSchema, mecaniqueDe } from '../grammaire/mecanique/opsRecursives';
+import { flowSchema, mecaniqueDe } from '../grammaire/mecanique/declarationsRecursives';
 import { conditionSchema } from '../grammaire/mecanique/conditions';
 import { REGIMES_DE_SCENE } from '../grammaire/mecanique/regimes';
 import { effectSchema, sceneFlowSchema } from './effets';

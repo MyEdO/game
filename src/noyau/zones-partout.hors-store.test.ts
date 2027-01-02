@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
 import { effectiveChar } from '../engine/characteristics';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { hasCondition, tickDurations } from '../engine/conditions';
 import type { Flow, FlowTest } from '../engine/flowCore';
@@ -30,15 +30,18 @@ import { frapperAuBout, menerAuBout } from './combat/approche';
 import { voileDuLieu } from './meteoDuLieu';
 import { distanceDeCombat, losClear } from './monde/lineOfSight';
 import { poserLeGroupe } from './marcheDuGroupe';
-import { emptyScene, heightAt, type Scene, type SceneDeLaPartie, type SceneEffectZone } from './monde/scene';
+import { heightAt, type Scene, type SceneEffectZone } from './monde/scene';
+import { type SceneDeLaPartie } from './monde/sceneDeLaPartie';
 import { placerLeCouple } from './monde/spawn';
-import { discTiles, sceneZonesToBattle, zonesEnJeu, type BattleZone } from './monde/zones';
+import { discTiles, sceneApresLeCombat, sceneZonesToBattle, zonesALOuverture, zonesEnJeu, type BattleZone } from './monde/zones';
 import { surLOccupant } from './monde/zones.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { perceivedTiles } from './visionState';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const AGILITE = { characteristic: 'agilite', difficulty: 'intermediaire' } as const satisfies FlowTest;
 const BLESSE = surLOccupant({ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true });
@@ -354,7 +357,7 @@ describe('les flammes que l’on porte', () => {
   it('la torche tenue s’éteint et se range, la lanterne reste en main (ISS 12 l.19 ; LDB 74 l.56)', () => {
     const tenir = (id: string): boolean => {
       const banc = promenade(6), h = structuredClone(qui(banc, 'h')), objet = { ...itemFromTrappingById(id, idsDeTest)!, uid: id, equipped: true };
-      h.items = [objet];
+      poserLInventaire(h, [objet]);
       recomputeLoadout(h, banc.getState().catalogue);
       banc.setState((s) => ({ party: s.party.map((x) => (x.id === 'h' ? h : x)) }));
       lancer(banc, SOUFFLE, 'h');
@@ -422,6 +425,41 @@ describe('le groupe qui saute ou se téléporte', () => {
     expect([40 - pv(pris, 'mage'), 40 - pv(pris, 'h')]).toEqual([3, 3]);
     const barre = promenade(2, posee({ id: 'mur', barriere: {} }));
     expect([poserLeGroupe(barre.getState, barre.setState, { x: 6, y: 5 }), barre.getState().partyPos, barre.getState().refus?.raison.motif]).toEqual([false, { x: 2, y: 5 }, 'horsDePas']);
+  });
+});
+
+describe('la zone que pose le document de la scène prend le groupe hors combat (LDB 48 l.745)', () => {
+  const PIEGE = [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }];
+  const ecrite = (plus: Record<string, unknown>) => ({ scene: { effectZones: [{ id: 'fosse', label: 'Fosse', area: { kind: 'rect', x: 5, y: 4, w: 3, h: 3 }, ...plus } as unknown as SceneEffectZone] } });
+  it('à la marche, une fois par entrée, sans rien écrire à la scène', () => {
+    const banc = promenade(4, ecrite({ onCross: PIEGE }));
+    banc.getState().deplacerLeGroupe({ x: 5, y: 5 });
+    draineCascade(banc.getState, 20);
+    expect([banc.getState().partyPos, 40 - pv(banc, 'mage'), 40 - pv(banc, 'h')]).toEqual([{ x: 5, y: 5 }, 3, 3]);
+    expect(banc.getState().scene).not.toHaveProperty('zonesPosees');
+  });
+  it('à chaque Round qui passe, et sa barrière l’arrête', () => {
+    const banc = promenade(6, ecrite({ perRound: PIEGE }));
+    banc.getState().avancerLeTemps(2);
+    draineCascade(banc.getState, 20);
+    expect([40 - pv(banc, 'mage'), 40 - pv(banc, 'h')]).toEqual([6, 6]);
+    const barre = promenade(4, ecrite({ barriere: {} }));
+    barre.getState().deplacerLeGroupe({ x: 5, y: 5 });
+    expect(barre.getState().partyPos).toEqual({ x: 4, y: 5 });
+  });
+  it('posée au seul combat, elle n’est pas en exploration, et s’ouvre avec lui (EDO 32 l.89)', () => {
+    const banc = promenade(6, ecrite({ perRound: PIEGE, auCombat: true }));
+    banc.getState().avancerLeTemps(2);
+    draineCascade(banc.getState, 20);
+    expect([enJeu(banc), 40 - pv(banc, 'mage')]).toEqual([[], 0]);
+    expect(zonesALOuverture(banc.getState().scene!).map((z) => z.id)).toEqual(['fosse']);
+  });
+  it('un combat ouvert puis fini ne la double pas', () => {
+    const banc = promenade(6, ecrite({ onCross: PIEGE }));
+    expect(enJeu(banc).map((z) => z.id)).toEqual(['fosse']);
+    const { scene, gameTime } = banc.getState();
+    const rendue = sceneApresLeCombat(scene!, { zones: enJeu(banc), combatants: [] }, gameTime);
+    expect(zonesEnJeu({ scene: rendue }).map((z) => z.id)).toEqual(['fosse']);
   });
 });
 

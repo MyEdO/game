@@ -7,14 +7,14 @@ import { effectiveMovement } from '../engine/encumbrance';
 import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { stepOpposedFreeze } from './cascade';
+import { stepOpposedFreeze } from './jetDeLEtape';
 import { hasCondition } from '../engine/conditions';
 
-import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
+import { ouvrirLeBanc, type Banc, catalogueDuJeu5e } from './banc.testkit';
 import type { Combatant } from '../engine/types';
 import { setCadence } from '../engine/cadence';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,7 +66,7 @@ describe('Surprise — établissement & comportement (LDB 13 l.52-81 / LDB 16 l.
     expect(banc.getState().battle!.combatants[0].resolve).toBe(0);
   });
 
-  it('trois guetteurs tenus : une seule Discrétion, figée pour toute la bande, et une issue par guetteur (LDB 13 l.77)', () => {
+  it('trois guetteurs tenus : une seule Discrétion, figée pour toute la bande, et une issue par guetteur (LDB 13 l.67)', () => {
     const PERCEPTION = { initiative: 40, agilite: 40 } as never;
     const guetteurs = ['h1', 'h2', 'h3'].map((id) => C({ id, characteristics: PERCEPTION }));
     const embusqueurs = [C({ id: 'e1', camp: 'ennemis', characteristics: PERCEPTION }), C({ id: 'e2', camp: 'ennemis', characteristics: PERCEPTION })];

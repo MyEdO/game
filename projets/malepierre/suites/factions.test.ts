@@ -3,8 +3,8 @@
  *  fin. Une campagne neuve par bande, dont chaque cas monte l'état sur la sauvegarde. */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
-  apercuDeLEngagement, candidatsOfferts, compagnieParId, effectifDeLaCompagnie, engagementDeLaRecrue, entreeDe, exporterLaSauvegarde, fabriqueLocale, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave,
-  MINUTES_PER_DAY, newDraft, porteeDuCombattant, priestCult, withSpecies, type Catalogue, type Combatant, type Id, type RecrueDuProfil, type SaveGame,
+  apercuDeLEngagement, bourseDeLaCompagnie, candidatsOfferts, compagnieParId, effectifDeLaCompagnie, engagementDeLaRecrue, entreeDe, exporterLaSauvegarde, fabriqueLocale, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave, maxEncumbrance,
+  MINUTES_PER_DAY, newDraft, placeDuHeros, porteeDuCombattant, priestCult, toBrass, totalEncumbrance, withSpecies, type Catalogue, type Combatant, type Id, type RecrueDuProfil, type SaveGame,
 } from '../../../src/noyau';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import type { Livre } from '../../../src/data/schemas/catalogue/composition';
@@ -20,11 +20,11 @@ import { refusDeLaBande } from '../../../src/engine/factions';
 import { francTireur } from '../../../src/engine/gages';
 import { isPsychImmune } from '../../../src/engine/psychology';
 import { recruesDeRenfort } from '../../../src/noyau/besoinsDeCompagnie';
-import { carrieresOffertes, especesAdmises, withCareer, withIgnoreRestrictions } from '../../../src/noyau/creation/brouillon';
+import { carrieresOffertes, especesAdmises, withCareer, withIgnoreRestrictions } from '../../../src/noyau/creation/tiragesDuBrouillon';
 import { contexteDeChangement } from '../../../src/noyau/depenseDePx';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { rangsDeLaBande } from '../../../src/noyau/lieutenants';
-import { planDe, porterAuNiveau } from '../../../src/noyau/monde/planDuNiveau';
+import { planDe, porterAuNiveau, possessionsDuPlan } from '../../../src/noyau/monde/planDuNiveau';
 import { refusDeLaRecrue } from '../../../src/noyau/profilsDeCompagnie';
 import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
@@ -39,11 +39,12 @@ import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/ren
 import { jouerLaPremiereRencontre } from '../../../src/hote/tour';
 import { PROFILS, REGLAGES, sceneDuPaquet } from '../contenu';
 import { COMPOSITION, IDS_DES_BANDES, LIVRE, type Bande } from '../livre';
-import { brouillonLeve, JEU, leverLaBande, leverLeMembre, ouvrir, partie as PARTIE, RICHESSE_DU_BANC } from '../partie';
+import { brouillonLeve, JEU, leverLaBande, leverLeMembre, ouvrir, RICHESSE_DU_BANC } from '../partie';
 import { memoParValeur } from '../../../src/lib/memoParIdentite';
 import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
-import { auLieu, IA_EN_LIGNE, jouerLesOps, ouvrirLaCampagne, ouvrirLaSession, sauver } from './bandes.testkit';
+import { auLieu, IA_EN_LIGNE, jouerLesOps, ouvrirLaCampagne, ouvrirLaSession, PARTIE_RETENUE, sauver } from './bandes.testkit';
 import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
+import { combattantDeTest } from '../../../src/engine/combattantDeTest.testkit';
 
 const BANDES: readonly Bande[] = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
 /** Les deux campagnes que ces cas lisent sans les jouer : chaque bande est à l'IA dans l'une au moins. */
@@ -72,6 +73,8 @@ const DEPARTS: Readonly<Record<Bande, string>> = {
   'bande-de-mordheim': 'bourg', 'mercenaires-de-marienburg': 'manoir-des-sorciers', 'soeurs-de-sigmar': 'roc', repurgateurs: 'executions',
   'culte-des-possedes': 'quais', 'clan-eshin': 'quartier-pauvre', 'morts-vivants': 'temple-de-morr', 'peaux-vertes': 'porte-ouest',
 };
+/** Les hommes que l'IA mène de plus qu'ailleurs. */
+const EN_PLUS: Partial<Record<Bande, number>> = { repurgateurs: 1, 'clan-eshin': 3, 'peaux-vertes': 2 };
 const CATALOGUE = composerLeJeu(COMPOSITION);
 const faction = (id: string) => entreeDe('factions', id, CATALOGUE)!;
 
@@ -81,14 +84,16 @@ describe('les relations et les troupes des huit bandes', () => {
     expect(BANDES.map((de) => BANDES.map((envers) => (de === envers ? '-' : faction(de).relations?.find((r) => r.faction.id === envers)?.attitude === 'hostile' ? 'H' : 'n')).join(''))).toEqual(MATRICE);
   });
 
-  it.each(BANDES)('« %s » : une liste d’un rang de moins que son effectif au plus, dont l’IA engage les sept premiers, puis ses francs-tireurs', (id) => {
+  it.each(BANDES)('« %s » : une liste qui tient dans son effectif, dont l’IA engage les sept premiers au départ, puis ses francs-tireurs, puis la suite jusqu’à onze, et ses hommes en plus', (id) => {
     const { recrues } = PROFILS[`recrues-${id}`]!;
-    expect(recrues.length).toBeLessThanOrEqual(faction(id).effectifMax! - 1);
-    const engagees = PROFILS[id]!.recrues;
-    expect(engagees.slice(0, PROFILS[id]!.effectif)).toEqual(recrues.slice(0, 7));
-    const francs = engagees.slice(7);
+    expect(recrues.length).toBeLessThanOrEqual(faction(id).effectifMax!);
+    const { recrues: engagees, depart, effectif } = PROFILS[id]!;
+    const estFranc = (r: (typeof engagees)[number]) => 'fiche' in r && francTireur({ creatureId: r.fiche.ref }, CATALOGUE) !== undefined;
+    const francs = engagees.filter(estFranc);
     expect(francs.length).toBeGreaterThan(0);
-    expect(francs.filter((r) => !('fiche' in r) || !francTireur({ creatureId: r.fiche.ref }, CATALOGUE))).toEqual([]);
+    const plus = EN_PLUS[id] ?? 0;
+    expect([depart, effectif]).toEqual([7 + plus, 11 + plus]);
+    expect(engagees).toEqual([...recrues.slice(0, 7 + plus), ...francs, ...recrues.slice(7 + plus, 11 + plus)]);
   });
 
   it.each(LUES)('« %s » au joueur : chaque membre et chaque recrue des autres porte un nom propre, à lui seul dans sa bande', (id) => {
@@ -137,8 +142,10 @@ const CARRIERES: ReadonlySet<string> = new Set(LIVRE['careers.json'].map((c) => 
 /** Les carrières de la campagne que la création offre à chaque espèce de chaque bande ; les bêtes, les zombies et le troll
  *  n'en ont aucune. MyEdO/game#5215 */
 const A_LA_CREATION: Readonly<Record<Bande, Readonly<Record<string, readonly string[]>>>> = {
-  'bande-de-mordheim': {}, 'mercenaires-de-marienburg': {}, 'soeurs-de-sigmar': {},
-  repurgateurs: { 'humains-reiklander': ['fanatique-religieux'] },
+  'bande-de-mordheim': { 'humains-reiklander': ['arquebusier-de-rue', 'capitaine-de-rue', 'champion-de-rue', 'coureur-de-ruines', 'homme-d-armes', 'recrue-de-rue', 'rodeur-des-toits'] },
+  'mercenaires-de-marienburg': { 'humains-reiklander': ['capitaine-de-compagnie', 'champion-de-rue', 'commis-aux-prises', 'duelliste-des-canaux', 'homme-d-armes', 'tireur-a-gages'] },
+  'soeurs-de-sigmar': { 'humains-reiklander': ['augure-de-sigmar', 'soeur-de-sigmar', 'soeur-superieure'] },
+  repurgateurs: { 'humains-reiklander': ['fanatique-religieux', 'flagellant-des-ruines', 'maitre-chien', 'pretre-des-ruines', 'repurgateur-des-ruines'] },
   'culte-des-possedes': { 'humains-reiklander': ['ame-damnee', 'cultiste-du-chaos', 'mutant', 'possede', 'sorcier-du-chaos'], gors: ['gor'], ungors: ['gor'] },
   'clan-eshin': { skavens: ['assassin', 'coureur-d-egouts', 'coureur-nocturne', 'jeune-skaven', 'skaven', 'sorcier-eshin', 'vermine-de-choc'] },
   'morts-vivants': { 'humains-reiklander': ['necromancien', 'rebut'], goules: ['goule-de-crypte'], vampires: ['vampire'] },
@@ -153,8 +160,8 @@ describe.each(BANDES)('la création d’un héros de « %s »', (id) => {
     const d = { ...newDraft(1, CATALOGUE), faction: id as Id<'faction'> };
     const offertes = especesAdmises(d, CATALOGUE).map((e) => [e.id, carrieresOffertes(withSpecies(d, e.id, CATALOGUE), CATALOGUE).map((c): string => c.id).filter((c) => CARRIERES.has(c)).sort()] as const);
     expect(Object.fromEntries(offertes.filter(([, c]) => c.length))).toEqual(A_LA_CREATION[id]);
-    const reservees = especesAdmises(d, CATALOGUE).flatMap((e) => carrieresOffertes(withIgnoreRestrictions(withSpecies(d, e.id, CATALOGUE), true), CATALOGUE).flatMap((c) => c.factions ?? []));
-    expect(reservees.filter((f) => f !== (id as string))).toEqual([]);
+    const reservees = especesAdmises(d, CATALOGUE).flatMap((e) => carrieresOffertes(withIgnoreRestrictions(withSpecies(d, e.id, CATALOGUE), true), CATALOGUE).filter((c) => c.factions));
+    expect(reservees.filter((c) => !c.factions!.some((f) => f === (id as string))).map((c) => c.id)).toEqual([]);
   });
 
   it('chacune donne un héros complet, au premier rang, avec les objets de sa carrière', () => {
@@ -164,7 +171,7 @@ describe.each(BANDES)('la création d’un héros de « %s »', (id) => {
       leverLeMembre(o, brouillonLeve(o, entrant(7, espece, carriere)));
       const [h] = o.partie.etat().party;
       expect([h?.species, h?.career, h?.careerLevel], carriere).toEqual([espece, carriere, 1]);
-      const dotations = LIVRE['careerLevels.json'].find((n) => n.id === `${carriere}-1`)!.trappings.map((x) => x.id);
+      const dotations = LIVRE['careerLevels.json'].find((n) => n.id === `${carriere}-1`)!.trappings.flatMap((x) => ('id' in x ? [x.id] : []));
       expect(dotations.length, carriere).toBeGreaterThan(0);
       expect(h!.items!.map((i): string | undefined => i.trappingId), carriere).toEqual(expect.arrayContaining(dotations));
     }
@@ -180,7 +187,7 @@ it('un membre d’une autre bande ne prend pas en jeu une carrière réservée',
 
 it.each([['rat-geant', 'clan-eshin', 'assassin'], ['zombie', 'morts-vivants', 'vampire'], ['squig-des-cavernes', 'peaux-vertes', 'chamane-orc-sauvage'], ['gor', 'culte-des-possedes', 'possede']] as const)(
   'une recrue « %s » ne prend pas en jeu la carrière d’une autre race de sa bande (« %s » : %s)', (race, faction, carriere) => {
-    const recrue = { faction, species: race, career: 'gobelin', careerLevel: 1 } as unknown as Combatant;
+    const recrue = combattantDeTest({ faction: faction as Id<'faction'>, species: race, career: 'gobelin', careerLevel: 1 });
     expect(contexteDeChangement(recrue, carriere, 1, true, CATALOGUE)).toMatchObject({ especeFermee: true, factionFermee: false });
   });
 
@@ -195,15 +202,18 @@ it('une bande sans faction se lève à toute graine, aucun de ses membres dans u
 
 /** Qui mène chaque bande et ses unités emblématiques, leurs métiers (`idDuMetier`). Histoire de Mordheim, MyEdO/game#5215 */
 const EMBLEMES: Readonly<Record<Bande, { meneur: string; unites: readonly string[] }>> = {
-  'bande-de-mordheim': { meneur: 'capitaine-mercenaire', unites: ['soldat-5e', 'spadassin-5e', 'arquebusier'] },
-  'mercenaires-de-marienburg': { meneur: 'capitaine-mercenaire', unites: ['duelliste-5e', 'spadassin-5e', 'arquebusier'] },
+  'bande-de-mordheim': { meneur: 'capitaine-mercenaire', unites: ['champion-mercenaire', 'recrue-mercenaire', 'homme-d-armes', 'arquebusier-de-rue', 'rodeur-des-toits', 'coureur-de-ruines'] },
+  'mercenaires-de-marienburg': { meneur: 'capitaine-de-compagnie', unites: ['champion-mercenaire', 'commis-aux-prises', 'duelliste-des-canaux', 'homme-d-armes', 'tireur-a-gages'] },
   'soeurs-de-sigmar': { meneur: 'matriarche-des-soeurs-de-sigmar', unites: ['augure-des-soeurs-de-sigmar', 'superieure-des-soeurs-de-sigmar', 'nonne-de-sigmar'] },
-  repurgateurs: { meneur: 'capitaine-repurgateur', unites: ['repurgateur-5e', 'pretre-guerrier-5e', 'flagellant-5e', 'fanatique-religieux', 'chien-de-chasse'] },
+  repurgateurs: { meneur: 'capitaine-repurgateur', unites: ['repurgateur-des-ruines', 'pretre-des-ruines', 'flagellant-des-ruines', 'fanatique-religieux', 'maitre-chien', 'chien-de-chasse'] },
   'culte-des-possedes': { meneur: 'sorcier-du-chaos', unites: ['possede', 'mutant', 'ame-damnee', 'cultiste-du-chaos', 'gor'] },
   'clan-eshin': { meneur: 'assassin', unites: ['sorcier-eshin', 'vermine-de-choc', 'coureur-nocturne', 'coureur-d-egouts', 'skaven', 'jeune-skaven', 'rat-geant', 'rat-ogre'] },
   'morts-vivants': { meneur: 'vampire', unites: ['necromancien', 'goule-de-crypte', 'rebut', 'zombie', 'loup-funeste'] },
   'peaux-vertes': { meneur: 'chef-orc-sauvage', unites: ['chamane-orc-sauvage', 'costaud-orc', 'guerrier-orc', 'archer-orc', 'gobelin', 'squig', 'troll'] },
 };
+
+/** Les bêtes et les morts qui n'apprennent rien. */
+const SANS_PROGRES = new Set(['zombie', 'loup-funeste', 'chien-de-chasse', 'rat-geant', 'rat-ogre', 'squig', 'troll']);
 
 describe.each(BANDES)('les unités emblématiques de « %s »', (id) => {
   it('son meneur est au premier rang, chez l’IA comme en tête des chefs prêts', () => {
@@ -211,7 +221,7 @@ describe.each(BANDES)('les unités emblématiques de « %s »', (id) => {
     const compagnie = s.compagnies.find(({ faction: f }) => f === (id as string))!.id;
     const [meneur] = effectifDeLaCompagnie(s, compagnie);
     expect([idDuMetier(meneur!, s.catalogue), rangsDeLaBande(s, compagnie)(meneur!.id)]).toEqual([EMBLEMES[id].meneur, 'chef']);
-    const joueur = ouvrirLaPartieJoueur(PARTIE, { graine: 1, factions: [id] });
+    const joueur = ouvrirLaPartieJoueur(PARTIE_RETENUE, { graine: 1, factions: [id] });
     parties.push(joueur.o);
     const prets = joueur.fondation()['fondation.chefs'].flatMap((e) => joueur.chef(e.id) ?? []);
     expect(idDuMetier(prets[0]!, s.catalogue)).toBe(EMBLEMES[id].meneur);
@@ -221,13 +231,22 @@ describe.each(BANDES)('les unités emblématiques de « %s »', (id) => {
     const { catalogue } = lue('soeurs-de-sigmar').etat();
     const recrues = [...PROFILS[`recrues-${id}`]!.recrues, ...PROFILS[id]!.recrues];
     expect(recrues.map((r) => refusDeLaRecrue(r, catalogue, id as Id<'faction'>)).filter((r) => r !== null)).toEqual([]);
-    const parMetier = new Map(recrues.map((r) => leve(r, 0, id)).map((h) => [idDuMetier(h, catalogue)!, h]));
+    const levees = recrues.map((r) => leve(r, 0, id));
+    const surcharges = (hs: readonly Combatant[]) => hs.filter((h) => totalEncumbrance(h, catalogue) > maxEncumbrance(h, catalogue)).map((h) => [idDuMetier(h, catalogue), h.careerLevel]);
+    expect(surcharges(levees), 'aucune ne ploie sous son équipement').toEqual([]);
+    const parMetier = new Map(levees.map((h) => [idDuMetier(h, catalogue)!, h]));
     expect([...parMetier.keys()]).toEqual(expect.arrayContaining([EMBLEMES[id].meneur, ...EMBLEMES[id].unites]));
     for (const [metier, h] of parMetier) {
       const plan = planDe(h, catalogue);
+      if (SANS_PROGRES.has(metier)) {
+        expect([h.career, plan], metier).toEqual([undefined, undefined]);
+        continue;
+      }
       expect([h.career, plan && [plan.talents, plan.skills, plan.characteristics].map((x) => Object.keys(x))], metier).toEqual([expect.any(String), Array.from({ length: 3 }, () => ['1', '2', '3', '4'])]);
       const porte = porterAuNiveau(h, 4, fabriqueLocale('rang'), sourceDeLaGraine, catalogue);
       expect([porte.careerLevel, porte.species], metier).toEqual([4, h.species]);
+      const duPlan = possessionsDuPlan(porte, catalogue);
+      expect.soft(surcharges([{ ...porte, items: porte.items?.filter((i) => duPlan.has(i)) }]), `${metier} ne ploie pas sous l’équipement de son plan`).toEqual([]);
       const appris = [1, 2, 3].flatMap((n) => plan!.spells?.[String(n) as '1'] ?? []).map((x) => x.id);
       expect(porte.spells ?? [], metier).toEqual(expect.arrayContaining(appris));
     }
@@ -236,7 +255,7 @@ describe.each(BANDES)('les unités emblématiques de « %s »', (id) => {
 
 it('le Possédé fait peur, n’a peur de rien et porte une mutation ; chacun la sienne', () => {
   const { catalogue } = lue('soeurs-de-sigmar').etat();
-  const recrue = PROFILS['recrues-culte-des-possedes']!.recrues.find((r) => 'fiche' in r && r.fiche.ref === 'possede')!;
+  const recrue = PROFILS['recrues-culte-des-possedes']!.recrues.find((r) => 'plan' in r && r.plan === 'possede')!;
   const possedes = [0, 1, 2, 3, 4, 5].map((graine) => leve(recrue, graine, 'culte-des-possedes'));
   for (const h of possedes) expect([h.traits?.some((x) => x.id === 'peur'), isPsychImmune(h, undefined, catalogue), h.mutations?.length]).toEqual([true, true, 1]);
   expect(new Set(possedes.map((h) => h.mutations![0]!.id)).size).toBeGreaterThan(1);
@@ -283,8 +302,8 @@ describe('la Matriarche et l’Augure des Sœurs de Sigmar', () => {
 /** Les camps hors les murs. */
 const CAMPS = ['bourg', 'havre', 'coupe-gorges', 'brigandsburg'];
 const parties: PartieDeLHote[] = [];
-/** Les bandes dont la campagne se joue au monde entier ; les autres mènent la leur contre une rivale et la garde de la Fosse. */
-const AU_MONDE_ENTIER = BANDES.slice(0, 2);
+/** La bande dont la campagne se joue au monde entier ; les autres mènent la leur contre une rivale et la garde de la Fosse. */
+const AU_MONDE_ENTIER = BANDES[0];
 /** Le jeu dont les rencontres de l'IA contre l'IA se résument sans combat. */
 const RESUME = { ...JEU, reglageDuTour: { ...REGLAGES.tour, rencontres: 'resumees' as const } };
 const rouvrir = (save: SaveGame): PartieDeLHote => {
@@ -330,7 +349,7 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
   let neuve: SaveGame;
   let menee: SaveGame;
   beforeAll(() => {
-    const o = ouvrirLaCampagne(3, [F]);
+    const o = ouvrirLaCampagne(1, [F]);
     neuve = sauver(o, '2026-01-01T00:00:00.000Z');
     leverLaBande(o, 1);
     jouerLesGestesAttendus(o, [], {}, () => null);
@@ -345,29 +364,38 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
     expect(Object.fromEntries(bandes.map((c) => [c.faction, c.position?.lieu]))).toEqual(DEPARTS);
     expect(bandes).toHaveLength(BANDES.length);
     expect(bandes.filter((c) => !c.pilotage).map((c) => [c.faction, c.id])).toEqual([[F, s.compagnieDuGroupe]]);
+    for (const c of bandes.filter((x) => x.pilotage)) {
+      const { recrues, depart } = PROFILS[c.faction!]!, membres = effectifDeLaCompagnie(s, c.id).map((h) => idDuMetier(h, s.catalogue));
+      expect(membres, `${c.faction} : les premiers de sa liste`).toEqual(recrues.slice(0, membres.length).map((r) => idDuMetier(leve(r, 0, c.faction as Bande), s.catalogue)));
+      expect(depart! - membres.length, `${c.faction} : à un près, que sa bourse ne paie pas`).toBeOneOf([0, 1]);
+      expect(toBrass(bourseDeLaCompagnie(s, c.id)), `${c.faction} a payé les siens`).toBeLessThan(toBrass(JEU.richesseDeDepartDeCompagnie!));
+    }
     expect(s.scene?.id).toBe(s.worldMap!.places.find((p) => p.id === DEPARTS[F])!.scene.id);
     expect(membresRefuses(o)).toEqual([]);
   });
 
-  it('se fonde chez elle : riche, elle engage sa liste entière, puis joue son tour, sans jamais un membre que sa faction refuse', () => {
+  it('se fonde chez elle : riche, elle engage un homme de chaque métier, puis joue son tour, sans jamais un membre que sa faction refuse', () => {
     const o = rouvrir(menee);
     const s = () => o.partie.etat();
-    if (!AU_MONDE_ENTIER.includes(F)) neGarderQue(o.partie, { factions: [F], garde: IA_EN_LIGNE.garde, rivale: BANDES.find((b) => b !== F)! });
+    if (F !== AU_MONDE_ENTIER) neGarderQue(o.partie, { factions: [F], garde: IA_EN_LIGNE.garde, rivale: BANDES.find((b) => b !== F)! });
     jouerLesOps(o, { op: 'money', montant: { brass: 720_000 } });
     auRepos(o);
     auSiege(o, 'ouvrirLeLieu');
     auSiege(o, 'prendreLOffre', ['campement', 'recruter']);
-    const presentes = s().compagnies.filter((c) => c.candidats).flatMap((c) => effectifDeLaCompagnie(s(), c.id).map((h) => h.id));
-    const venus = candidatsOfferts(s()).filter((c) => presentes.includes(c.id));
-    expect(venus.length).toBeGreaterThanOrEqual(PROFILS[`recrues-${F}`]!.recrues.length - 1);
-    expect(venus.filter((c) => c.refus !== null || !c.nom || !c.espece)).toEqual([]);
-    for (const c of venus) auSiege(o, c.engagement.type, [...c.engagement.args]);
-    const engages = effectifDeLaCompagnie(s(), s().compagnieDuGroupe).filter((h) => h.gages).map((h) => h.id);
-    const partis = s().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && venus.some((c) => c.id === e.fait.cible)).length;
-    expect(engages.length + partis, 'chacun reste, ou sa Conscience professionnelle le fait partir').toBe(venus.length);
-    for (const id of engages) auSiege(o, 'engagerLeHeros', [id]);
+    const metierDe = (id: string) => idDuMetier(placeDuHeros(s(), id)!.heros, s().catalogue);
+    const [, ...attendues] = PROFILS[`recrues-${F}`]!.recrues.map((r) => idDuMetier(leve(r, 0, F), s().catalogue));
+    const venus: ReturnType<typeof candidatsOfferts> = [], pris = new Set<string | undefined>();
+    for (let c; (c = candidatsOfferts(s()).find((x) => !pris.has(metierDe(x.id)))) !== undefined;) {
+      const metier = metierDe(c.id);
+      expect([c.refus, !!c.nom, !!c.espece], metier).toEqual([null, true, true]);
+      venus.push(c);
+      pris.add(metier);
+      auSiege(o, c.engagement.type, [...c.engagement.args]);
+    }
+    expect(pris, 'chaque métier de la bande est à prendre').toEqual(new Set(attendues));
+    for (const { id } of venus) if (!s().party.some((h) => h.id === id)) auSiege(o, 'engagerLeHeros', [id]);
     expect(membresRefuses(o)).toEqual([]);
-    expect(s().party).toHaveLength(1 + engages.length);
+    expect(s().party).toHaveLength(1 + venus.length);
     auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
     jouerLesOps(o, { op: 'giveTrapping', objet: { id: 'ration' }, count: 30 });
     jouerLeTour(o);
@@ -411,15 +439,16 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
       if (lieu === 'bourg' || lieu === 'coupe-gorges') {
         const [lesGens, ...questions] = refusDesOffres(o, 'recruteur');
         expect(lesGens, lieu).toBe(REFUSES[F]?.includes(lieu) ? humanizeRefus({ motif: 'recruesNonAdmises' }) : null);
-        expect(questions.map((x) => x === null), `${lieu} : seul le clan Eshin y cherche Veskit, qui la comtesse sert l’y demande`)
-          .toEqual(lieu === 'coupe-gorges' ? [F === 'clan-eshin', !['soeurs-de-sigmar', 'repurgateurs', 'morts-vivants'].includes(F)] : []);
+        expect(questions.map((x) => x === null), `${lieu} : seul le clan Eshin y cherche Veskit et le tireur de Skryre, ni les fidèles de Sigmar ni les morts n’y cherchent la comtesse`)
+          .toEqual(lieu === 'coupe-gorges' ? [F === 'clan-eshin', F === 'clan-eshin', !['soeurs-de-sigmar', 'repurgateurs', 'morts-vivants'].includes(F)] : []);
       }
       if (lieu !== 'havre') auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
     }
     const { verbe, args } = lieuEnVue(o.partie.etat())!.pointsDInteret[0]!.geste.geste;
     auSiege(o, verbe, [...args]);
     auSiege(o, 'jouerAction', ['soigneur-havre', 'se-faire-soigner']);
-    expect(o.partie.etat().medic!.npc).toMatchObject({ id: 'soigneur-havre' });
+    const { medic, party } = o.partie.etat();
+    expect(medic?.npc?.id, 'un vampire ne guérit que de sa morsure (CRB 115 l.366)').toBe(party[0]!.species === 'vampires' ? undefined : 'soigneur-havre');
   });
 
   it('atteint chaque fin : la cité prise, la cité perdue, la dernière bande, Mittherbst gagné ou perdu', () => {
@@ -460,7 +489,7 @@ describe('ce que les Sœurs et les répurgateurs pensent d’une bande qu’ils 
     jouerLesOps(o, { op: 'changerDeTenant', lieu: { lieu: { id: lieu } }, tenant: tenant && { faction: { id: tenant } } });
 
   it.each(['fosse', 'quartier-pauvre'])('une bande qui tient « %s » : hostiles la semaine même, neutres dès qu’elle le perd', (lieu) => {
-    const o = ouvrirLaCampagne(3, ['peaux-vertes']);
+    const o = ouvrirLaCampagne(1, ['peaux-vertes']);
     parties.push(o);
     for (const libre of ['fosse', 'quartier-pauvre']) tenir(o, libre, null);
     semaine(o);
@@ -477,7 +506,7 @@ describe('ce que les Sœurs et les répurgateurs pensent d’une bande qu’ils 
   }, 60_000);
 
   it('n’écrit que leur avis sur les quatre bandes qu’ils peuvent laisser en paix, quel que soit celui d’avant', () => {
-    const o = ouvrirLaCampagne(3, ['peaux-vertes']);
+    const o = ouvrirLaCampagne(1, ['peaux-vertes']);
     parties.push(o);
     for (const libre of ['fosse', 'quartier-pauvre']) tenir(o, libre, null);
     const paires = BANDES.flatMap((de) => BANDES.filter((envers) => envers !== de).map((envers) => [de, envers] as const));
@@ -493,7 +522,7 @@ describe('ce que les Sœurs et les répurgateurs pensent d’une bande qu’ils 
 
   it('marcher dans la Fosse ne le joue pas une fois la campagne ouverte : la semaine seule le relit', () => {
     const marcher = (ouverte: boolean) => {
-      const o = ouvrirLaCampagne(3, ['peaux-vertes']);
+      const o = ouvrirLaCampagne(1, ['peaux-vertes']);
       parties.push(o);
       leverLaBande(o, 1);
       o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'setFlag', flag: 'campagne-ouverte', value: ouverte }]) });
@@ -508,7 +537,7 @@ describe('ce que les Sœurs et les répurgateurs pensent d’une bande qu’ils 
 describe('une espèce que la bande n’admet pas', () => {
   it('un brouillon skaven se refuse à la bande de Mordheim, et entre au clan Eshin', () => {
     const recruter = (bande: Bande) => {
-      const o = ouvrirLaCampagne(3, [bande]);
+      const o = ouvrirLaCampagne(1, [bande]);
       parties.push(o);
       const brouillon = brouillonLeve(o, withSpecies(newDraft(3, o.partie.etat().catalogue), 'skavens'));
       o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon }] });
@@ -522,7 +551,7 @@ describe('une espèce que la bande n’admet pas', () => {
 
 describe('deux bandes à des joueurs', () => {
   it('en session, la seconde bande va au second joueur, avec les drapeaux et les minuteries de l’ouverture', () => {
-    const o = ouvrirLaCampagne(3, ['clan-eshin', 'bande-de-mordheim']);
+    const o = ouvrirLaCampagne(1, ['clan-eshin', 'bande-de-mordheim']);
     parties.push(o);
     const s = () => o.partie.etat();
     expect([s().scheduledEffects.length > 0, s().scheduledEffects.every((e) => e.participant === undefined)], 'les minuteries de l’ouverture sont à toute la partie').toEqual([true, true]);
@@ -533,7 +562,7 @@ describe('deux bandes à des joueurs', () => {
   }, 60_000);
 
   it('chaque bande a une seule compagnie, la première au groupe ; la même deux fois se refuse', () => {
-    const o = ouvrirLaCampagne(3, ['clan-eshin', 'soeurs-de-sigmar']);
+    const o = ouvrirLaCampagne(1, ['clan-eshin', 'soeurs-de-sigmar']);
     parties.push(o);
     const s = o.partie.etat();
     const bandes = s.compagnies.filter((c) => BANDES.some((b) => b === c.faction));
@@ -541,6 +570,6 @@ describe('deux bandes à des joueurs', () => {
     expect(bandes).toHaveLength(BANDES.length);
     expect(bandes.filter((c) => !c.pilotage).map((c) => c.faction).sort()).toEqual(['clan-eshin', 'soeurs-de-sigmar']);
     expect(compagnieParId(s, s.compagnieDuGroupe)!.faction).toBe('clan-eshin');
-    expect(() => ouvrirLaCampagne(3, ['clan-eshin', 'clan-eshin'])).toThrow('a déjà sa bande');
+    expect(() => ouvrirLaCampagne(1, ['clan-eshin', 'clan-eshin'])).toThrow('a déjà sa bande');
   }, 60_000);
 });

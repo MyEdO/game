@@ -1,3 +1,4 @@
+import { equipementManquant } from '../../../../src/noyau/monde/planDuNiveau';
 import { describe, expect, it } from 'vitest';
 import {
   acheter,
@@ -19,7 +20,7 @@ import {
   type PartieDuRoguelite,
   type Heros,
 } from './index';
-import { equipementManquant, porterAuNiveau, progression } from '../noyau';
+import { porterAuNiveau, progression } from '../noyau';
 import { carriereSousLEdition, coeurDeLaPartie, pasDuPlan, planDe } from '../../../../src/noyau';
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { duProfil } from './groupe.testkit';

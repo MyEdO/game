@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { analyserTexte } from './dialecte.mjs'
 import { resolveImport, sitesDeModule } from './importGraph.mjs'
-import { valeursDAcquisition } from './racinesBalayees.mjs'
+import { valeursDAcquisition } from './racines/acquisition.mjs'
 import { tableTotale } from '../../../src/lib/tableTotale.ts'
 
 const F = '/forge'
@@ -35,7 +35,7 @@ function valeurs(pont) {
     .map((s) => valeursDAcquisition('scripts/pont.mjs', arbre, s.noeud.arguments[0], { arbreDe, cible }).map((v) => ('non' in v ? 'non' : v)))
 }
 
-/** Les formes de la sonde du juge (`forge-evaluateur.mjs` et ses suites), et le verdict de la forme fermée : `non`, ou le
+/** Les formes de la sonde du juge, et le verdict de la forme fermée : `non`, ou le
  *  module que l'exécution charge. */
 const CAS = {
   'replace': ["export const x = () => import('../src/noyau/a.ts'.replace('noyau', 'scenes'))\n", [['non']]],

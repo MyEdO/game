@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TRAVAIL, depotDe, listerImage } from '../scripts/guards/lib/gitPorte.mjs';
+import { TRAVAIL } from '../scripts/guards/lib/git/reperes.mjs';
+import { depotDe } from '../scripts/guards/lib/gitPorte.mjs';
+import { listerImage } from '../scripts/guards/lib/git/images.mjs';
 import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
 import { retoursDuRig } from '../scripts/guards/lib/retourDuRig.mjs';
 
@@ -17,7 +19,7 @@ const GARDE = {
     'Arbitrage utilisateur du 2026-10-30 : « Retirer dès maintenant le rig SVG et le rendu web des personnages ' +
     '(src/gameIso/rig, galeries, gardes, outils QC). » Garde ABSOLUE, sans stock : zéro fichier à la pose.',
   primitive:
-    '`listerImage(…, TRAVAIL)` (`gitPorte.mjs`, `git ls-files`) pour l’ÉNUMÉRATION (fichiers suivis ET non suivis ' +
+    '`listerImage(…, TRAVAIL)` (`git/images.mjs`, `git ls-files`) pour l’ÉNUMÉRATION (fichiers suivis ET non suivis ' +
     'non ignorés, hors supprimés du disque), `retoursDuRig` pour les formes et `sitesDeModule` pour les imports littéraux.',
   perimetre:
     'Tout le dépôt, casse ignorée : `src/gameIso/rig/`, `scripts/rig/`, les skills `creer-une-creature` ' +

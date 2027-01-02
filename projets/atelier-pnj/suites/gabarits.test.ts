@@ -8,7 +8,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, fautesDeLEntite, type SceneEntity } from '../../../src/noyau';
 import { domaineOuvertAuxGroupes, groupsFor } from '../../../src/engine/groups';
-import { avecLeGabarit, entreesDuCodex, gabaritsDuPersonnage, personnageDuProfil, profilsDuBestiaire, sortsDuPersonnage } from '../atelier';
+import { avecLeGabarit, gabaritsDuPersonnage } from '../gabarits';
+import { entreesDuCodex, personnageDuProfil, profilsDuBestiaire } from '../atelier';
+import { sortsDuPersonnage } from '../magie';
 import { cat, choisir, cles, ecrite, gardes, montreLaFiche, page, presser } from './page.testkit';
 
 /** Les gabarits du catalogue. */

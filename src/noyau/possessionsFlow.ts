@@ -27,11 +27,14 @@ import type { IdDeCompagnie } from './designations';
 import { lieuDuFret } from './etatsDesLieux';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
-import { entreeDeDonnee, entreeDeGeste, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeGeste, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { hydratePoste } from '../engine/items/postes';
 import { garanti } from '../lib/garanti';
 import { actorIn, ecrireActeur, ecrireLePorteur, rencontreEngagee } from './monde/combatants';
+import { estDotationDObjet } from '../data/schemas/catalogue/objets';
+import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { tireLaCoque } from '../engine/shipCritical';
 import { cocherLaDotation } from '../engine/casesDeCarriere';
 import { payerLePrixDuJour } from './journeeEnSelle';
@@ -43,7 +46,6 @@ import { nomDe } from '../engine/nom';
 import { ouvrirLeLot, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-
 
 /** Sème les Possessions de dotation (`{id, type}` des dotations de Classe et de Carrière, ou de la fiche dont il est né) des héros `heros` : la recrue à son entrée (`recruterLeHeros`, MyEdO/game#6407), le
  *  groupe à la scène lancée (`entreeEnScene.lancerLaScene`) ; celui qui en a déjà une au registre n'en reçoit pas. #617, #618 */
@@ -61,15 +63,30 @@ function dotationsDeCarriere(hero: Combatant, cat: Catalogue): TrappingRef[] {
 /** Le GÉNÉRATEUR des Possessions de dotation : un dé par dotation dont la Carrière tire le nombre. #663 */
 function genererLesDotations(s: EtatDeLEtal, lot: ContextesDeLot['dotations'], tirer: TirerAuLot): RenduDuLot {
   const { possessions, gameTime, catalogue } = s;
-  const dotees = lot.heros.flatMap((id) => {
+  const dotes = lot.heros.flatMap((id) => {
     const hero = membreParId(s, id);
     if (!hero || possessions.some((p) => p.ownerId === hero.id)) return [];
     const refs = hero.porteurDeFiche ? profilDuPorteur(hero.porteurDeFiche, catalogue)?.trappings ?? [] : dotationsDeCarriere(hero, catalogue);
-    return possessionGrantsFromRefs(refs, hero.id, (spec, dotee) => tirer({
+    return [{ id, refs, possessions: possessionGrantsFromRefs(refs, hero.id, (spec, dotee) => tirer({
       id: `${hero.id}:${idDuCatalogue(dotee)}`, label: t('possession.deDeDotation', { dotation: possessionLabel(dotee, catalogue), name: nomDe(hero) }), spec,
-    }), gameTime, catalogue);
+    }), gameTime, catalogue) }];
   });
-  return { poser: (get, set) => { for (const p of dotees) ajouterLaPossession(get, set, p); } };
+  return { poser: (get, set) => {
+    for (const d of dotes) chargerSesBetes(get, set, d.id, d.refs, d.possessions.map((p) => ajouterLaPossession(get, set, p)));
+  } };
+}
+
+/** Passe du sac du héros `heroId` à la bête que nomme sa `place`, l'une des possessions neuves `uids`, chaque objet des dotations
+ *  `refs` rangé sur une bête : la première de ce nom sans objet de dotation. LDB 08 l.1099 */
+function chargerSesBetes(get: Get, set: Set, heroId: string, refs: readonly TrappingRef[], uids: readonly string[]): void {
+  for (const { id, spec, place } of refs.filter(estDotationDObjet)) {
+    if (!place || !('type' in place)) continue;
+    const { possessions, catalogue } = get();
+    const bete = possessions.find((p) => uids.includes(p.uid) && p.nature === 'bete' && idDuCatalogue(p) === place.id && !p.items.some((i) => i.trappingId === id));
+    const sac = membreParId(get(), heroId)?.items ?? [];
+    const objet = sac.find((i) => i.trappingId === id && i.spec === spec);
+    if (bete && objet) set(patchDuTransfert(get(), [{ de: heroId, vers: bete.uid, lot: lotDeLObjet(sac, objet.uid) }], catalogue, undefined).patch);
+  }
 }
 
 /** La possession `p` née sous `uid` : un engin y reçoit son exemplaire (`hydratePoste`). MyEdO/game#7464 */
@@ -96,7 +113,7 @@ export function inscrireLaPossession(get: Get, set: Set, p: PossessionInput): st
     const proprietaire = actorIn(s, p.ownerId);
     const coche = proprietaire && structuredClone(proprietaire);
     const id = idDuCatalogue(full);
-    const acteurs = coche && id && cocherLaDotation(coche, { id }, etat.catalogue) ? ecrireActeur(s, p.ownerId, () => coche) : {};
+    const acteurs = coche && id && cocherLaDotation(coche, { id }, etat.catalogue) ? ecrireActeur(s, p.ownerId, (c) => ({ ...c, casesDeCarriere: coche.casesDeCarriere })) : {};
     return { possessions: [...s.possessions, full], ...acteurs };
   });
   return uid;
@@ -162,7 +179,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       p.location.kind === 'embarquee' ? null : p.location.kind === 'avec-son-proprietaire' ? { motif: 'dejaAvecLeGroupe' } : { motif: 'pasEmbarquee' },
     autreBout: hoteDe,
   },
-  // ADE3 70 l.49 ; VDM 83 l.15 ; MyEdO/game#7465
+  // ADE3 70 l.47 ; VDM 83 l.15 ; MyEdO/game#7465
   abandonner: { condition: (p, s) => (estLieeAuMaitre(p, catalogueDu(s)) && !proprietaire(p, s).dead ? { motif: 'lieeASonMaitre' } : null) },
   embarquer: {
     condition: (p, s, { hostUid }) => {
@@ -428,8 +445,14 @@ export function detruireLaPossession(get: Get, set: Set, uid: string, source: So
   return [entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: uid, nom } }, -1), source)];
 }
 
+/** Les bêtes qui tiraient le navire de campagne lâchent ses traits. */
+export function lacherLesTraitsDuNavire(get: Get, set: Set): void {
+  const { catalogue } = get();
+  set((s) => ecrireLePorteur(s, s.possessions.flatMap((p) => (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, catalogue) ? [p.uid] : [])), (b) => ({ ...b, station: undefined })));
+}
+
 /** Le navire de campagne `vessel` perdu : chaque lot de sa cale dit perdu sur sa coque sous `source`, puis le navire levé
- *  de l'état ; rend les faits de ces pertes. MDG 70 l.23 ; Lustria 87 l.35 ; #6877 */
+ *  de l'état ; rend les faits de ces pertes. L'appelant lâche ses traits (`lacherLesTraitsDuNavire`), le naufrage à sa clôture. MDG 70 l.23 ; Lustria 87 l.35 ; #6877 */
 export function perdreLeNavireDeCampagne(get: Get, set: Set, vessel: CampaignVessel, source: SourceDuFait | undefined): Applique {
   const cale = vessel.cargo ?? [];
   const cargaison = faitsDeCargaison(get(), vessel.uid, cale.filter((l) => l.enc > 0).map((l) => ({ cargoId: l.cargoId, enc: -l.enc })), 0, source);
@@ -454,7 +477,7 @@ export function apprendreLeTrait(_get: Get, set: Set, uid: string, traitId: stri
 }
 
 /** La bête `uid` perd le Trait appris `traitId` ; celui que l'harmonie apprend (`harmonie` du Trait) la remet à son premier
- *  jour. ADE3 70 l.7, l.19 */
+ *  jour. ADE3 70 l.7, l.17 */
 export function desapprendreLeTrait(get: Get, set: Set, uid: string, traitId: string): void {
   const parHarmonie = entreeDe('traits', traitId, get().catalogue)?.harmonie !== undefined;
   set((s) => ({
@@ -475,10 +498,6 @@ export function desapprendreLeTrait(get: Get, set: Set, uid: string, traitId: st
 /** Possessions d'un propriétaire — inclut les détruites (l'appelant filtre s'il veut un journal). */
 export const ownedPossessions = (possessions: Possession[], ownerId: string): Possession[] =>
   possessions.filter((p) => p.ownerId === ownerId);
-
-export function possessionsByOwner(get: Get, ownerId: string): Possession[] {
-  return ownedPossessions(get().possessions, ownerId);
-}
 
 export function creerActionsDesPossessions(get: Get, set: Set) {
   return {
@@ -524,7 +543,7 @@ export function sinistrerLesCoques(
       return coulees.flatMap((p) => detruireLaPossession(get, set, p.uid, source, { genre: 'noyade' }));
     }
     const applique = perdreLeNavireDeCampagne(get, set, c.vessel, source);
-    set((s) => ecrireLePorteur(s, s.possessions.flatMap((p) => (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, cat) ? [p.uid] : [])), (b) => ({ ...b, station: undefined })));
+    lacherLesTraitsDuNavire(get, set);
     return applique.length ? applique : [entreeDeDonnee({ category: 'vehicles', id: c.vessel.vehicleId }, { nature: 'coqueSinistree', nom })];
   });
 }

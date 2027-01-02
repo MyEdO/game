@@ -2,19 +2,26 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { applyRecoveryDay } from '../engine/rest';
 import type { EntreeDuJournal } from '../engine/journal';
-import { catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  catalogueDeTest,
+  REGLES_DE_FAIM_ET_SOIF,
+  REGLES_DE_GUERISON,
+  REGLES_DES_FLUX,
+  SOURCE_DE_TEST,
+  testNommeDeTest,
+} from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { cascadeDeTest } from './cascade.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 
 const catalogueDeCauchemars = (nonCumulable: boolean) => catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
-  'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_FAIM_ET_SOIF],
+  'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_FAIM_ET_SOIF, { id: 'trauma', type: 'regles', label: 'Trauma', desc: 'Trauma de fixture.', source: SOURCE_DE_TEST, tests: [testNommeDeTest('cauchemars', 'calme', 'facile')] }],
   'skills.json': [{
     type: 'skills', id: 'calme', label: 'Calme', characteristic: 'force-mentale', acces: 'base',
     source: { book: 'livre-de-base', page: 119 },

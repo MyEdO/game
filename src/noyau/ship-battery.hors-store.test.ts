@@ -3,22 +3,27 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ShipPoste } from '../engine/types';
+import type { TraitInstance } from '../engine/statEntry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { rangeBandName, jetDePiece, toucheAuJetPose } from '../engine/combat';
+import { rangeBandName, toucheAuJetPose } from '../engine/toucheResolue';
+import { jetDePiece } from '../engine/modeDeCombat';
 import { sceneMetresPerTile } from '../geometry/grid';
-import type { TravelPlan } from './travelFlow';
-import { etatInitialDuJeu } from './etat';
+import type { TravelPlan } from './devisDeTrajet';
 import { applyShipPostes } from './monde/shipPostes';
 import { resolveVolley } from '../engine/volley';
 import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
 import { redigerLEntree } from '../hote/journal';
-import { findVehicleById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { vehicleCombatant } from '../engine/vehicle';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { bordeeEnCours, rangeeDe, rangeeDuRole, bordeeDeLIA } from './equipageEnCombat.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
+import { motsDuCombattant } from '../hote/motsDuCombattant';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,6 +71,15 @@ describe('bordée — la portée se juge aux BANDES, jamais à la Portée moyenn
     banc.getState().ouvrirLaBordee('ship', 'target');
     expect(bordeeEnCours(banc.getState()), 'un tir à portée Longue doit ouvrir son Test d’équipage').toBeDefined();
     expect(banc.getState().refus).toBeNull();
+  });
+
+  it.each([[10, 'Courte portée'], [30, 'Moyenne']] as const)('la cible visée à %i cases dit le bord, la distance et la bande (%s) ; hors d’une bordée, rien', (cases, bande) => {
+    monter(enemyHull({ x: 5 + cases, y: 5 }));
+    banc.setState({ mode: 'battle', scene: { ...emptyScene('mer', 100, 20), metresPerTile: 2 } });
+    const { battle } = banc.getState();
+    const dit = (action: 'bordee' | null) => { banc.setState({ battle: { ...battle!, action } }); return motsDuCombattant(banc.getState(), 'target', true); };
+    expect(dit('bordee')).toContain(`Bordée tribord : ${cases} cases, ${bande}`);
+    expect(dit(null)).not.toContain('Bordée');
   });
 
   it('230 m (au-delà d’Extrême = 225 m) : refus DIT, aucun Test ouvert', () => {
@@ -283,11 +297,11 @@ describe('Cumul de rôles d’équipage (Manque de bras, MDG 72 l.48)', () => {
 // ── Chaque coup de bordée par la couture du coup, selon sa CIBLE (MDG 73 l.73 « un ennemi », EDOC 047 l.23) ──
 describe('bordée — chaque coup passe par la couture du coup, quelle que soit la cible', () => {
   /** Créature ciblée : corps localisé, PA 2 partout. */
-  const pirate = (traits: unknown[] = []): Combatant =>
-    (blessuresSurLeProfil({ ...sailor('target'), label: 'Pirate', wounds: blessuresDeBase(30), armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 },
-      characteristics: { ...sailor('x').characteristics, endurance: 30 }, traits })) as unknown as Combatant;
+  const pirate = (traits: TraitInstance[] = []): Combatant =>
+    combattantDeTest({ ...sailor('target'), label: 'Pirate', wounds: blessuresDeBase(30), armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 },
+      characteristics: { ...sailor('x').characteristics, endurance: 30 }, traits });
   /** Coque SANS profil naval (EDOC 047 l.23-25). */
-  const chariot = (): Combatant => ({ ...enemyHull(), label: 'Chariot', creatureId: undefined } as unknown as Combatant);
+  const chariot = (): Combatant => (combattantDeTest({ ...enemyHull(), label: 'Chariot', creatureId: undefined }));
   const deuxPieces = (): ShipPoste[] => [battPoste(), { ...battPoste(), item: { ...battPoste().item, uid: 'canon2' } } as ShipPoste];
   const monter = (cible: Combatant, postes = [battPoste()]) => {
     seedBattleRng(7);
@@ -331,7 +345,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
   });
 
   it('dirigeable : chaque pièce porte où son dé inversé tombe, au côté d’où vient la bordée (EER 014 l.49)', () => {
-    const ship = monter({ ...vehicleCombatant(findVehicleById('dirigeable-moyen')!, 'target')!, camp: 'ennemis', pos: { x: 9, y: 5 } });
+    const ship = monter({ ...vehicleCombatant(entreeDe('vehicles', 'dirigeable-moyen', catalogueDuProcessus())!, 'target')!, camp: 'ennemis', pos: { x: 9, y: 5 } });
     const battle = banc.getState().battle!;
     banc.setState({ battle: { ...battle, combatants: [...battle.combatants, { ...sailor('pilote'), camp: 'ennemis' }] }, facing: { ship: 'N', target: 'O' } });
     jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'target', actedAvant: false, tirs: [...tirs(ship, 12), ...tirs(ship, 17)] });

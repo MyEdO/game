@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { combatTestPenalty } from './conditions';
+import { combatTestPenalty } from './porteeDUnTest';
 import { avecLeContexteDEtat } from './flowCore';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';

@@ -1,7 +1,7 @@
 /**
  * Migration #7619 — cinq carrières ADRESSENT leur prose (`desc` → `descRef`) : le livre en garde la seule copie. Leur
  * second passage, ou le premier, suit une ligne à intitulé au saut de page (`recollable`,
- * `src/data/schemas/source/decoupe.ts`).
+ * `src/data/schemas/source/decoupe/chapitre.ts`).
  *
  * ENTRÉES :
  *   - `src/data/careers.json`  (le SEUL écrit)

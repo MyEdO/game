@@ -4,32 +4,19 @@
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
-import {
-  attaqueDuTest,
-  jetDAttaque,
-  attaqueSansOpposition,
-  defaultParryWeapon,
-  defenseTestOf,
-  finishMelee,
-  finishRanged,
-  hydrateAttackTR,
-  porteeDuTir,
-  type PorteeDuCoup,
-  rederivePassiveAttack,
-  substitutionJetee,
-  tueDOffice,
-  type AttackResult,
-  type SubstitutionJetee,
-} from '../../engine/combat';
+import { jetDAttaque, finishMelee, tueDOffice} from '../../engine/combat';
+import { defaultParryWeapon, defenseTestOf, substitutionJetee, type AttackResult, type SubstitutionJetee } from '../../engine/modeDeCombat';
+import { finishRanged, porteeDuTir } from '../../engine/toucheResolue';
+import { hydrateAttackTR } from '../../engine/modificateursDAttaque';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { porteeDeTir } from '../../engine/items/munitions';
 import type { TestDesigne } from '../../engine/skills';
 import { estJete, sommeDesDRComptes, type TestResult } from '../../engine/tests';
-import type { Combatant, Weapon } from '../../engine/types';
+import { type Combatant, type Weapon } from '../../engine/types';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { garanti } from '../../lib/garanti';
-import { defenseDuPilote } from '../airVoyageFlow';
-import { etapeEnAttente } from '../cascade';
+import { defenseDuPilote } from '../altitudeDuVol';
+import { etapeEnAttente } from '../sequenceOuverte';
 import type { Jeu } from '../etat';
 import { designeGaranti } from '../ligneDeJet';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -41,6 +28,7 @@ import type { DefenseDue, DefenseEnCours } from '../pendings/defense';
 import { provenanceDuCoup } from '../planDeNavire';
 import { rejeter } from '../rollSeam';
 import { bouclierDuBinomeEnJeu } from './surnombre';
+import { attaqueSansOpposition, rederivePassiveAttack, attaqueDuTest, type PorteeDuCoup } from '../../engine/attaqueSansOpposition';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
 type LectureDuCoup = Pick<Jeu, 'scene' | 'battle' | 'facing' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>;
@@ -91,8 +79,8 @@ function coupOppose(s: Partie, attacker: Combatant, jeteur: Combatant, p: Defens
   // LDB 18 l.53 ; AA 45 l.11 ; ADE3 27 l.15
   const tirage = { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender) };
   return p.weapon.type === 'distance'
-    ? finishRanged(objetDuNarratif(s.campaignNarratif, cat), attacker, defender, p.weapon, p.atk, def, p.mode, tirage, p.distanceTiles, p.location ?? undefined, p.env ?? [], parry, p.defenseEnv, sceneMetresPerTile(s.scene), p.atkCompo, attaquantADeclare(p, 'withhold'), binome, cat, p.defCompo)
-    : finishMelee(attacker, defender, p.weapon, p.atk, def, p.mode, tirage, p.location ?? undefined, p.env ?? [], p.defenseEnv, p.dmgProxy, parry, attaquantADeclare(p, 'withhold') || !!s.battle?.coupsRetenus, sub, p.atkCompo, binome, cat, p.defCompo);
+    ? finishRanged(objetDuNarratif(s.campaignNarratif, cat), attacker, defender, p.weapon, p.atk, def, p.mode, tirage, p.distanceTiles, p.location ?? undefined, p.env ?? [], parry, p.defenseEnv, sceneMetresPerTile(s.scene), p.atkCompo, retientSesCoups(s, attaquantADeclare(p, 'withhold')), binome, cat, p.defCompo)
+    : finishMelee(attacker, defender, p.weapon, p.atk, def, p.mode, tirage, p.location ?? undefined, p.env ?? [], p.defenseEnv, p.dmgProxy, parry, retientSesCoups(s, attaquantADeclare(p, 'withhold')), sub, p.atkCompo, binome, cat, p.defCompo);
 }
 
 /** Le coup de l'attaque figée de `p` contre `defender` qui renonce à s'opposer (`attaqueSansOpposition`), de bout portant
@@ -100,7 +88,7 @@ function coupOppose(s: Partie, attacker: Combatant, jeteur: Combatant, p: Defens
 export function coupSansOpposition(s: LectureDuCoup, attacker: Combatant, defender: Combatant, p: DefenseDue): AttackResult {
   const cat = catalogueDu(s);
   const portee = porteeDuCoup(s, attacker, defender, p, p.weapon, cat);
-  return attaqueSansOpposition(attacker, defender, p.weapon, p.atk, portee, { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender), catalogue: cat }, p.location ?? undefined, attaquantADeclare(p, 'withhold') || !!s.battle?.coupsRetenus, p.atkCompo, p.dmgProxy);
+  return attaqueSansOpposition(attacker, defender, p.weapon, p.atk, portee, { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender), catalogue: cat }, p.location ?? undefined, retientSesCoups(s, attaquantADeclare(p, 'withhold')), p.atkCompo, p.dmgProxy);
 }
 
 /** Le coup de l'attaque figée de `p` contre `defender`, qu'aucune défense n'oppose : le jet tel qu'il est tombé. LDB 14 l.40 ;
@@ -108,7 +96,7 @@ export function coupSansOpposition(s: LectureDuCoup, attacker: Combatant, defend
 export function coupNonOppose(s: LectureDuCoup, attacker: Combatant, defender: Combatant, p: DefenseDue): AttackResult {
   const cat = catalogueDu(s);
   const portee = porteeDuCoup(s, attacker, defender, p, p.weapon, cat);
-  const res = rederivePassiveAttack(attacker, defender, p.weapon, p.atk, p.weapon.type === 'distance' ? 'distance' : 'melee', { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender), catalogue: cat }, p.location ?? undefined, attaquantADeclare(p, 'withhold'), p.atkCompo, p.dmgProxy);
+  const res = rederivePassiveAttack(attacker, defender, p.weapon, p.atk, p.weapon.type === 'distance' ? 'distance' : 'melee', { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender), catalogue: cat }, p.location ?? undefined, retientSesCoups(s, attaquantADeclare(p, 'withhold')), p.atkCompo, p.dmgProxy);
   return res.hit && tueDOffice(defender, portee, cat) ? { ...res, autoKill: true } : res;
 }
 
@@ -119,6 +107,10 @@ export const porteeDuCoup = (s: Pick<Jeu, 'scene' | 'campaignNarratif'>, attaqua
 /** L'attaque figée de `p` porte-t-elle `champ` : « Je ne faillirai pas ! » dépensée (`forcee`), ou les coups retenus (`withhold`) ? Seule
  *  l'attaque pilotée les porte. LDB 17 l.68 ; AA 45 l.37-39 */
 const attaquantADeclare = (p: Pick<DefenseDue, 'suite'>, champ: 'forcee' | 'withhold'): boolean => p.suite.mode === 'pilotee' && !!p.suite.pa[champ];
+
+/** Un coup de la partie `s` est-il retenu : son auteur l'a `declare`, ou le combat l'impose à tous (`BattleState.coupsRetenus`).
+ *  LDB 18 l.30 ; AA 45 l.37-39 */
+export const retientSesCoups = (s: Pick<Jeu, 'battle'>, declare: boolean | undefined): boolean => !!declare || !!s.battle?.coupsRetenus;
 
 /** Plancher de DR du dé forcé en Test OPPOSÉ. Garantie ACTIVE (LDB 17 l.68 : « S'il s'agit d'un Test
  *  opposé, vous l'emportez avec au moins DR +1 ») → DR de l'opposant + 1, au minimum 1 : c'est la

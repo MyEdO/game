@@ -6,7 +6,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { forceDuPorteur } from '../engine/characteristics';
-import { coupSansJet } from '../engine/combat';
+import { coupSansJet } from '../engine/toucheResolue';
 import type { Applique } from '../engine/faits';
 import { consumeAmmo } from '../engine/items/inventaire';
 import { loadedAmmo, unloadWeapon, weaponWithAmmo } from '../engine/items/munitions';
@@ -91,7 +91,7 @@ export function ouvrirLeDesamorcage(get: Get, set: SetFn, servant: Combatant, po
 
 /** La pièce de l'étape `step`, son coup encore coincé. */
 function pieceDeLEtape(get: Get, step: CascadeStep): { porteur: Combatant; poste: ShipPoste } | undefined {
-  const piece = posteDeLaBataille(String(step.meta?.arme), get().battle?.combatants ?? []);
+  const piece = posteDeLaBataille(garanti(step.meta?.arme, step.id, 'arme de l’étape'), get().battle?.combatants ?? []);
   return piece?.poste.minuterie ? piece : undefined;
 }
 

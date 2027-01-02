@@ -25,3 +25,7 @@ Les guildes de travailleurs (par exemple, les manœuvres, les cochers et les dé
 Tous les membres des guildes paient une cotisation annuelle, permettant d'entretenir ses locaux. Il peut s'agir de somptueuses maisons de ville, de cachettes bien dissimulées, ou de petites pièces à l'arrière de la boutique d'un artisan. Les apprentis doivent payer une cotisation pour devenir membre à part entière et être autorisés à exercer leur métier dans une ville. Dans certains endroits, les membres des guildes d'artisans sont également tenus d'effectuer gratuitement une journée de travail par an pour la guilde.
 
 Ceux qui sont assez fous pour agir sans le soutien d'une guilde peuvent s'attendre à toutes sortes d'ennuis : un avertissement verbal, suivi de menaces de violence physique, rapidement mises à exécution si la personne concernée s'entête.
+
+#### ACCROCHE D'AVENTURE : UNE TAXE INNOVANTE
+
+Mathilda Wolfenbüttel utilise une bonne astuce : elle se présente dans une ville, invente un nouvel impôt, collecte autant d'argent que possible et quitte les lieux avant que quelqu'un ne s'aperçoive de la supercherie. Après avoir échappé de justesse au guet de Finsterbad, elle profite de son butin à la Schaffenfest. Elle cherche à engager un groupe de durs à cuire qui ne se doutent de rien pour surveiller ses arrières pendant qu'elle rend des « services légaux à l'Empire » à Bögenhafen.

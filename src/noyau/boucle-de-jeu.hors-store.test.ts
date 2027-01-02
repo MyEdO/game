@@ -4,13 +4,12 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { avanceEtapeCascade, draineCascade, jouerLaMaladresse, TESTE_DE_TEST } from './cascade.testkit';
 import { flowFromEffects, testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { emptyScene } from './monde/scene';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
 import { esquiver, etapeTenue, prendreLaVoie, voiesOffertes } from './rompreLeContact.testkit';
@@ -19,13 +18,13 @@ import { advanceTurn } from './combat/passageDuTour';
 import { applyOups } from './combat/oups';
 import { computeMoveReach } from './combat/deplacement';
 import { seedBattleRng } from './battleRng';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { MAIN_RENDUE } from './effets/marche';
 import { runFlow } from './effets/effets';
 import { faitsDe } from '../engine/faits';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -35,6 +34,9 @@ import { defensePosee } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee } from './attaque.testkit';
 import { banc, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 poserLeBancDeJeu();
 
@@ -114,14 +116,13 @@ describe('Scène, Coup Critique et Test au banc', () => {
     };
     banc.setState({ battle, mode: 'battle' });
     const weapon: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };
-    const res: AttackResult = {
-      hit: true, attackerRoll: 12, netSL: 4, location: 'corps', damage: 8, woundsLost: 3,
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 12, netSL: 4, location: 'corps', damage: 8, woundsLost: 3,
       // LDB 18 l.53-55 : un Coup Critique RE-TIRE la localisation (#80) ; on la PINNE à corps (le seul
       // emplacement blindé du héros) pour un test déterministe — la Déviation (LDB 63 l.30-32) sacrifie 1 PA
       // « à la localisation » du Critique, donc à corps. Sans pin, le re-tirage tomberait sur un emplacement nu.
-      critLocation: 'corps',
       critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    };
+    }, 'corps');
     const suspended = applyAttackResult(banc.getState, banc.setState, enemy, hero, weapon, res, { suite: { passe: PASSE } });
     return { enemy, hero, weapon, res, suspended };
   }
@@ -201,14 +202,14 @@ describe('Scène, Coup Critique et Test au banc', () => {
   }
 
   it('Attaque (jet = étape 0) : une touche simple clôt la séquence (jet seul → resume)', () => {
-    mkAttackSeq({ hit: true, attackerRoll: 23, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST });
+    mkAttackSeq(naitreLaTouche({ attackerRoll: 23, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'));
     banc.getState().jetValider('cascade');
     expect(attaqueEnCours(banc.getState())).toBeNull();
     expect(banc.getState().pendingCascade).toBeNull(); // aucune conséquence empilée → séquence finalisée
   });
 
   it('Attaque (jet = étape 0) : un Coup Critique s’empile DANS la même séquence (pas de 2ᵉ fenêtre)', () => {
-    mkAttackSeq({ hit: true, attackerRoll: 24, netSL: 4, location: 'corps', critLocation: 'corps', damage: 9, woundsLost: 4, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST });
+    mkAttackSeq(naitreLaTouche({ attackerRoll: 24, netSL: 4, location: 'corps', damage: 9, woundsLost: 4, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'corps'));
     banc.getState().jetValider('cascade');
     const seq = banc.getState().pendingCascade;
     expect(seq?.purpose).toBe('combat');
@@ -321,7 +322,7 @@ describe('Maladresse, Déviation et États au banc', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.camp === 'groupe')!;
-    h.wounds.current = 10;
+    poserLesBlessures(h, { ...h.wounds, current: 10 });
     applyOups(banc.getState, banc.setState, h, h.weapons[0], { tableau: 'oups', jetDuTest: 33 });
     jouerLaMaladresse(banc.getState, 11);
     const after = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
@@ -578,7 +579,7 @@ describe('Désengagement et contact au banc (LDB 15 l.35-68)', () => {
   it('Désengagement — Fuir : +1 Avantage à l’adversaire, son coup, puis le Test du fuyard, qui part et peut courir (LDB 15 l.59-68)', () => {
     const { H, E, lu, b } = heroEngage(1, { seed: 5 });
     E.characteristics['capacite-de-combat'] = 90;
-    H.wounds = blessuresDeBase(40, 40, H);
+    poserLesBlessures(H, blessuresDeBase(40, 40, H));
     const avant = elanDe(E);
     banc.getState().rompreLEngagement();
     prendreLaVoie(banc.getState, 'fuir');

@@ -3,7 +3,7 @@
  * livre, la hauteur gardée, les mains, la chute. LDB 15 l.53-57, l.80-84 ; CRB 032 l.13-17 ; LDB 13 l.106 ; #4884
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -12,11 +12,13 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, poser } from './combatDeTest.testkit';
 import { gestesDuMobileDuTour } from './gestesDExploration';
-import { emptyScene, type Scene, type WallClimb } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { type WallClimb } from './monde/escalade';
 import { placeCombatant } from './monde/spawn';
 import { jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const PIED = { x: 2, y: 2 }, SOMMET = { x: 2, y: 1 };
 let banc: Banc;
@@ -62,7 +64,7 @@ const arme: SurchargeDeCombattant = { items: [epee], loadouts: [{ id: 'lo1', mai
 describe('une paroi (LDB 15 l.57 ; CRB 032 l.15)', () => {
   it('six mètres en deux Tours : la moitié du Mouvement et le DR, la hauteur gardée, le Mouvement intact', () => {
     monter();
-    expect(gestes()).toContain('Escalader : Intermédiaire (+0), 0 m faits, 6 m restants');
+    expect(gestes()).toContain('Escalader : Intermédiaire (+0), 0 m fait, 6 m restants');
     grimper();
     expect(enjeu()).toMatchObject({ key: { kind: 'escalade-du-tour-sans-chute' }, values: { gain: 2, reste: 6 } });
     jeter(18);

@@ -3,9 +3,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { cannotDefend, canTakeAction, conditionGating, poserLEtat, refusDeDetermination } from '../engine/conditions';
+import { cannotDefend, canTakeAction, conditionGating, refusDeDetermination } from '../engine/porteeDUnTest';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { setCadence } from '../engine/cadence';
-import { combatBaseValue } from '../engine/combat';
+import { combatBaseValue } from '../engine/modeDeCombat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { dissipateSpell } from '../engine/dispel';
 import { elanFixe } from '../engine/elan.testkit';
@@ -20,7 +21,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { humanizeRefus } from './codex/refus';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
@@ -32,12 +33,13 @@ import { applySurprise } from './combat/protection';
 import { computeChargeReach } from './combat/deplacement';
 import { firedAttackBlock } from './combat/environnement';
 import { combatReduit, donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { refusDeCharge } from './refusDuTour';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLesBlessures } from '../engine/characteristics';
 
 type Gating = Extract<GameOp, { op: 'restriction' }>['gating'];
 const ops = (...o: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } }) as Flow;
@@ -80,7 +82,7 @@ beforeEach(() => {
   seedBattleRng(2);
   const party = ['h1', 'h2'].map((id) => ({ ...heroDuDuel(), id, label: id }));
   [e1, e2] = combatReduit(banc, testScene(), party, 2).E.map((c) => c.id);
-  for (const c of s().battle!.combatants) { c.wounds = blessuresDeBase(200, 200, c); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
+  for (const c of s().battle!.combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
 });
 afterEach(() => setCadence('manuel'));
 
@@ -244,16 +246,16 @@ describe('le Test qui garde le tour', () => {
   it.each([
     ['trouble', 1, false, false], ['trouble', 100, true, false],
     ['hebetude', 1, false, false], ['hebetude', 100, true, true],
-    ['racine', 1, false, false], ['racine', 100, false, true],
+    ['racine', 1, false, true], ['racine', 100, true, true],
   ] as const)('%s, dé %i : Action perdue %s, Mouvement perdu %s', (id, de, acted, bouge) => {
     lancer(id, 'h1');
     expect(ouvrir('h1', de)).toEqual({ tour: 'h1', acted, bouge, genres: ['testDAgir'] });
   });
 
-  it.each([['trouble', true, false, []], ['hebetude', true, true, []], ['racine', false, true, ['choixDAgir']]] as const)('cadence rapide, %s raté : Action perdue %s, Mouvement perdu %s, seul le choix attend le joueur', (id, acted, bouge, genres) => {
+  it.each([['trouble', 100, true, false, []], ['hebetude', 100, true, true, []], ['racine', 100, true, true, []], ['racine', 1, false, true, ['choixDAgir']]] as const)('cadence rapide, %s, dé %i : Action perdue %s, Mouvement perdu %s, seul le choix attend le joueur', (id, de, acted, bouge, genres) => {
     lancer(id, 'h1');
     setCadence('rapide');
-    expect(ouvrir('h1', 100)).toEqual({ tour: 'h1', acted, bouge, genres });
+    expect(ouvrir('h1', de)).toEqual({ tour: 'h1', acted, bouge, genres });
   });
 
   it('deux voies : la meilleure se propose, l’autre reste offerte', () => {

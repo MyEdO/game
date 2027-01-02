@@ -3,22 +3,19 @@
  * ops émises par les tables, pénalités/blocages d'incantation temporisés, plafond
  * de DR de Prière, Tests imbriqués à palier (« Purifier la chair »).
  */
+import { lierLesTirages } from './tiragesDeFlow';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
-import { makeRNG } from './dice';
+import { makeRNG, rollDice } from './dice';
 import { cadrerLeContrecoup, contrecoupALier, miscastTables, rollMiscast, type MiscastResult, type MiscastSeverity } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { setRule, resetRule } from './policy';
-import { lierLesTirages } from './tiragesDeFlow';
 import { valeurAuxDes } from './formule';
 import { applyOps } from './ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import {
-  castingValue, castBlockedBy, plafondDeDR, castPenaltyMod,
-  incantationArcane, focalisationValue, type CastInfo,
-} from './magic';
+import { castingValue, castBlockedBy, plafondDeDR, castPenaltyMod, incantationArcane, focalisationValue, type CastInfo } from './canauxDeMagie';
 import { testValue } from './skills';
 import { endOfRound, hasCondition } from './conditions';
 import { isMagicallyAsleep } from './sommeil';
@@ -155,7 +152,9 @@ describe('tables migrées — sweep d\'application', () => {
       for (let de = 1; de <= 100; de++) {
         const c = hero();
         const r = tirerAuDe(sev, de, cat, { peche: sev === 'colere' ? de % 6 : 0 });
-        const lines = opsAuxDes(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, now: 0 }, makeRNG(de));
+        const rng = makeRNG(de);
+        const lie = lierLesTirages(contrecoupALier(r), (d) => valeurAuxDes(d, c, (spec) => rollDice(spec, rng), cat));
+        const lines = opsAuxDes(c, lie.ops, cadrerLeContrecoup(lie, c, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, now: 0 }).ctx, rng);
         expect(Array.isArray(lines)).toBe(true);
       }
     }

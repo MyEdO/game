@@ -200,36 +200,36 @@ Le faucon sanglant (*Bloodhawk*) n'a pas de batterie décrite (HEPG 11 l.72). R�
 
 ## Améliorations du chantier Silverwave : voiles elfiques
 
-**Source :** SWC 03 l.1130-1140
+**Source :** SWC 03 l.1128-1138
 
 ### Règle
 
 #### Améliorer › Voiles elfiques
 
-**+1 de Mouvement** à un navire qui n'est pas elfe. Ceux des Hauts Elfes les ont déjà. (SWC 03 l.1140)
+**+1 de Mouvement** à un navire qui n'est pas elfe. Ceux des Hauts Elfes les ont déjà. (SWC 03 l.1138)
 
 | Taille | Prix | Enc |
 |---|---|---|
 | Jusqu'à Moyenne | 20 CO | 10 |
 | Plus grande | 120 CO | 60 |
 
-(SWC 03 l.1136, SWC 03 l.1138)
+(SWC 03 l.1134, SWC 03 l.1136)
 
-**Au chantier Silverwave**, à Tor Koruali. On y pose aussi l'ancre, le nid-de-pie, la figure de proue, le clinfoc, la cabine de luxe, l'embarcation de bord, le bélier, le lissage et les freins. (SWC 03 l.1132)
+**Au chantier Silverwave**, à Tor Koruali. On y pose aussi l'ancre, le nid-de-pie, la figure de proue, le clinfoc, la cabine de luxe, l'embarcation de bord, le bélier, le lissage et les freins. (SWC 03 l.1130)
 
 ### Preuves
 
-Le chantier pose aussi des Améliorations de *La Mer des Griffes* (SWC 03 l.1132) :
+Le chantier pose aussi des Améliorations de *La Mer des Griffes* (SWC 03 l.1130) :
 
-> « The shipyard provides two new Upgrades, Elven Sails and Outrigger, as well as the following Upgrades from **Sea of Claws**, pages 97–99: Anchor, Crow's Nest, Figurehead, Flying Jib, Luxury Cabins, Ship's Boat, Ram, Smoothing, and Water Brakes. » — SWC 03 l.1132
+> « The shipyard provides two new Upgrades, Elven Sails and Outrigger, as well as the following Upgrades from **Sea of Claws**, pages 97–99: Anchor, Crow's Nest, Figurehead, Flying Jib, Luxury Cabins, Ship's Boat, Ram, Smoothing, and Water Brakes. » — SWC 03 l.1130
 
-**Voiles elfiques** (SWC 03 l.1136-1140) :
+**Voiles elfiques** (SWC 03 l.1134-1138) :
 
-> « **Cost:** 20 GC (for boats of Size *Tiny* to *Average*), 120 GC (for bigger boats) » — SWC 03 l.1136
+> « **Cost:** 20 GC (for boats of Size *Tiny* to *Average*), 120 GC (for bigger boats) » — SWC 03 l.1134
 
-> « **Weight:** 10 Encumbrance (for boats of Size *Tiny* to *Average*), 60 Encumbrance (for bigger boats) » — SWC 03 l.1138
+> « **Weight:** 10 Encumbrance (for boats of Size *Tiny* to *Average*), 60 Encumbrance (for bigger boats) » — SWC 03 l.1136
 
-> « Refitting a non-Elven boat with Elven sails gives it +1 M. Note that the ships described in the **High Elf Players Guide** are fitted with Elven sails as standard. » — SWC 03 l.1140
+> « Refitting a non-Elven boat with Elven sails gives it +1 M. Note that the ships described in the **High Elf Players Guide** are fitted with Elven sails as standard. » — SWC 03 l.1138
 
 **Implémente :** [État calculé](../implemente.generated.md#4eelfesameliorations-du-chantier-silverwave-voiles-elfiques)
 
@@ -237,13 +237,13 @@ Le chantier pose aussi des Améliorations de *La Mer des Griffes* (SWC 03 l.1132
 
 ## Améliorations du chantier Silverwave : flotteur (Outrigger)
 
-**Source :** SWC 03 l.1142-1146
+**Source :** SWC 03 l.1140-1144
 
 ### Règle
 
 #### Améliorer › Flotteur
 
-**+25 % de Contenance.** (SWC 03 l.1146)
+**+25 % de Contenance.** (SWC 03 l.1144)
 
 | Taille | Prix | Enc |
 |---|---|---|
@@ -251,13 +251,13 @@ Le chantier pose aussi des Améliorations de *La Mer des Griffes* (SWC 03 l.1132
 | Moyenne ou Grande | 200 CO | 150 |
 | Énorme ou Monstrueuse | 600 CO | 350 |
 
-(SWC 03 l.1144)
+(SWC 03 l.1142)
 
 ### Preuves
 
-> « **Cost:** 2 GC (for boats of Size *Tiny* to *Little*), 200 GC (*Average* to *Large*), 600 GC (for *Enormous* to *Monstrous*) **Weight:** 15 Encumbrance (for boats of Size *Tiny* to *Little*), 150 Encumbrance (*Average* to *Large*), 350 Encumbrance (for *Enormous* to *Monstrous*) » — SWC 03 l.1144
+> « **Cost:** 2 GC (for boats of Size *Tiny* to *Little*), 200 GC (*Average* to *Large*), 600 GC (for *Enormous* to *Monstrous*) **Weight:** 15 Encumbrance (for boats of Size *Tiny* to *Little*), 150 Encumbrance (*Average* to *Large*), 350 Encumbrance (for *Enormous* to *Monstrous*) » — SWC 03 l.1142
 
-> « A vessel fitted with an outrigger adds +25% to its Carries limit. » — SWC 03 l.1146
+> « A vessel fitted with an outrigger adds +25% to its Carries limit. » — SWC 03 l.1144
 
 **Implémente :** [État calculé](../implemente.generated.md#4eelfesameliorations-du-chantier-silverwave-flotteur-outrigger)
 
@@ -995,7 +995,7 @@ Degrés de crime : [`justice.md`](justice.md).
 
 ## Tor Koruali : intrigue et facteurs de pression
 
-**Source :** SWC 03 l.278-284, l.306-366, l.861
+**Source :** SWC 03 l.276-282, l.304-364, l.859
 
 ### Règle
 
@@ -1011,29 +1011,29 @@ Degrés de crime : [`justice.md`](justice.md).
 | **Erione de Tor Vael** | Subornation −3. Mais +1 par les marchands étrangers qu'il paie. Tout moyen +2 si tu démasques en secret des agents Elfes noirs. Charme +2 pour un mage de la Tour Blanche. Ragot +2 sur sa défense de Cothique |
 | **Arianne d'Anirain** | Ragot −2 sur ses fournisseurs. Charme +2 si tu as aidé son père. Intimidation +2 avec des preuves. Subornation +3 contre une meilleure affaire que le vin de mirk |
 
-(SWC 03 l.316, SWC 03 l.324, SWC 03 l.334, SWC 03 l.342, SWC 03 l.350, SWC 03 l.358, SWC 03 l.366)
+(SWC 03 l.314, SWC 03 l.322, SWC 03 l.332, SWC 03 l.340, SWC 03 l.348, SWC 03 l.356, SWC 03 l.364)
 
-**Au Hall du commerce maritime** : +1 DR à toute persuasion qui sert Litharys ou une cause proche. (SWC 03 l.861)
+**Au Hall du commerce maritime** : +1 DR à toute persuasion qui sert Litharys ou une cause proche. (SWC 03 l.859)
 
 ### Preuves
 
-Les facteurs donnent des DR aux Tests de persuasion, selon les règles d'intrigue du *High Elf Player's Guide* (SWC 03 l.308) :
+Les facteurs donnent des DR aux Tests de persuasion, selon les règles d'intrigue du *High Elf Player's Guide* (SWC 03 l.306) :
 
-> « These here are summaries of some of the leverage factors that might help influence particular powerful figures in Cothique high society if the Characters were to learn about them. For more information on leverage, see page 121 of the **High Elf Player's Guide**. » — SWC 03 l.308
+> « These here are summaries of some of the leverage factors that might help influence particular powerful figures in Cothique high society if the Characters were to learn about them. For more information on leverage, see page 121 of the **High Elf Player's Guide**. » — SWC 03 l.306
 
 | Prince | Facteurs | Réf |
 |---|---|---|
-| Dalloran de Cothique | Corruption +1 ; Ragot +1 ou +2 ; Intimidation +1 ; Commandement +2 | SWC 03 l.316 |
-| Trasinaya de Tor Andar | toute tactique −3 ; Divertissement +1 ; Corruption +2 ; Ragot +2 ; Hall du commerce maritime (arène sociale) +2 | SWC 03 l.324 |
-| Litharys d'Elisia | Charme +2 ou −2 ; Corruption +1 ; Ragot +1 ; Intimidation +2 | SWC 03 l.334 |
-| Salissael de Tor Dynal | toute tactique −2 à +2 ; Intimidation +1 ; Corruption +2 ; Ragot +2 | SWC 03 l.342 |
-| Interik d'Anirain | Ragot −3 ; Ragot +1 à +3 ; Corruption +5 ; faveurs dues | SWC 03 l.350 |
-| Erione de Tor Vael | Corruption −3 ; Corruption +1 ; toute tactique +2 ; Charme +2 ; Ragot +2 | SWC 03 l.358 |
-| Arianne d'Anirain | Ragot −2 ; Charme +2 ; Intimidation +2 ; Corruption +3 ; faveur due | SWC 03 l.366 |
+| Dalloran de Cothique | Corruption +1 ; Ragot +1 ou +2 ; Intimidation +1 ; Commandement +2 | SWC 03 l.314 |
+| Trasinaya de Tor Andar | toute tactique −3 ; Divertissement +1 ; Corruption +2 ; Ragot +2 ; Hall du commerce maritime (arène sociale) +2 | SWC 03 l.322 |
+| Litharys d'Elisia | Charme +2 ou −2 ; Corruption +1 ; Ragot +1 ; Intimidation +2 | SWC 03 l.332 |
+| Salissael de Tor Dynal | toute tactique −2 à +2 ; Intimidation +1 ; Corruption +2 ; Ragot +2 | SWC 03 l.340 |
+| Interik d'Anirain | Ragot −3 ; Ragot +1 à +3 ; Corruption +5 ; faveurs dues | SWC 03 l.348 |
+| Erione de Tor Vael | Corruption −3 ; Corruption +1 ; toute tactique +2 ; Charme +2 ; Ragot +2 | SWC 03 l.356 |
+| Arianne d'Anirain | Ragot −2 ; Charme +2 ; Intimidation +2 ; Corruption +3 ; faveur due | SWC 03 l.364 |
 
-Arène sociale (SWC 03 l.861) :
+Arène sociale (SWC 03 l.859) :
 
-> « The Hall of Sea Trade is a Social Arena, and any Persuasion Tests made here to the benefit of Princess Litharys, or Characters with a similar agenda, benefit from +1 SL. » — SWC 03 l.861
+> « The Hall of Sea Trade is a Social Arena, and any Persuasion Tests made here to the benefit of Princess Litharys, or Characters with a similar agenda, benefit from +1 SL. » — SWC 03 l.859
 
 **Implémente :** [État calculé](../implemente.generated.md#4eelfestor-koruali-intrigue-et-facteurs-de-pression)
 
@@ -1041,17 +1041,17 @@ Arène sociale (SWC 03 l.861) :
 
 ## Héritiers de Mathlann à bord
 
-**Source :** SWC 03 l.408-410
+**Source :** SWC 03 l.406-408
 
 ### Règle
 
 #### L'équipage › Des Héritiers de Mathlann à bord
 
-**Dix ou plus** ajoutent 2d10 à l'humeur de Manann. Ils ne supportent pas qu'on manque de respect au dieu de la mer. (SWC 03 l.410)
+**Dix ou plus** ajoutent 2d10 à l'humeur de Manann. Ils ne supportent pas qu'on manque de respect au dieu de la mer. (SWC 03 l.408)
 
 ### Preuves
 
-> « Any vessel that carries a unit of 10 or more Scions benefits from +2d10 to their Manann's Mood. » — SWC 03 l.410
+> « Any vessel that carries a unit of 10 or more Scions benefits from +2d10 to their Manann's Mood. » — SWC 03 l.408
 
 Profils : [`bestiaire.md`](bestiaire.md#bêtes-dulthuan-swc).
 
@@ -1061,7 +1061,7 @@ Profils : [`bestiaire.md`](bestiaire.md#bêtes-dulthuan-swc).
 
 ## Armes nommées des princes de Cothique
 
-**Source :** SWC 03 l.266-276, l.627-635, l.763-769, l.787-793
+**Source :** SWC 03 l.266-274, l.625-633, l.761-767, l.785-791
 
 ### Règle
 
@@ -1074,10 +1074,10 @@ Profils : [`bestiaire.md`](bestiaire.md#bêtes-dulthuan-swc).
 | Lame d'Acier vif | 1 | Moyenne | +BF+4 | Solide 3, Rapide, Raffinée 3, Précise |
 | Arc d'Anirain | 1 | 150 m | +BF+5 | Solide 3, Dévastatrice, Raffinée 3, Précise |
 
-(SWC 03 l.272-274, SWC 03 l.631-633, SWC 03 l.767-769, SWC 03 l.791-793)
+(SWC 03 l.270-272, SWC 03 l.629-631, SWC 03 l.765-767, SWC 03 l.789-791)
 
-- **Lame d'Or des mers** : elle ignore les Points d'Armure. (SWC 03 l.276)
-- **Lance incandescente** : sa pointe éclaire comme une lanterne. (SWC 03 l.635)
+- **Lame d'Or des mers** : elle ignore les Points d'Armure. (SWC 03 l.274)
+- **Lance incandescente** : sa pointe éclaire comme une lanterne. (SWC 03 l.633)
 
 ### Preuves
 
@@ -1085,13 +1085,13 @@ Profils : [`bestiaire.md`](bestiaire.md#bêtes-dulthuan-swc).
 |---|---|---|---|---|
 | Blade of Sea Gold | 1 | Average | +SB + 4 | Durable 3, Fine 3, Practical |
 
-> « The Blade of Sea Gold ignores Armour Points. » — SWC 03 l.276
+> « The Blade of Sea Gold ignores Armour Points. » — SWC 03 l.274
 
 | Weapon | Enc | Reach | Damage | Qualities and Flaws |
 |---|---|---|---|---|
 | Spear | 2 | Very Long | +SB+5 | Durable 3, Fine 3, Impale |
 
-> « The head of the Incandescent Spear casts a light as strong as that cast from a lantern. » — SWC 03 l.635
+> « The head of the Incandescent Spear casts a light as strong as that cast from a lantern. » — SWC 03 l.633
 
 | Weapon | Enc | Reach | Damage | Qualities and Flaws |
 |---|---|---|---|---|
@@ -1107,24 +1107,24 @@ Profils : [`bestiaire.md`](bestiaire.md#bêtes-dulthuan-swc).
 
 ## Vin de mirk et poisson des rêves
 
-**Source :** SWC 03 l.922-924, l.1462-1464
+**Source :** SWC 03 l.920-922, l.1460-1462
 
 ### Règle
 
 #### Chez les Elfes › Vin de mirk et poisson des rêves
 
-- **Vin de mirk** : chaque Test de Résistance à l'alcool raté pousse ton *Yenlui* vers l'ombre. Trop bu, tu ne tires pas sur la table de l'ivresse : tu entres en *Frénésie*, jusqu'à dessoûler ou être maîtrisé. (SWC 03 l.924)
-- **Sauce de poisson des rêves** : Test de Résistance Très Difficile (−30), ou 10d10 minutes perdu dans des visions de l'avenir. Ensuite, le Talent *Sixième sens* pendant 1d10 jours. (SWC 03 l.1464)
+- **Vin de mirk** : chaque Test de Résistance à l'alcool raté pousse ton *Yenlui* vers l'ombre. Trop bu, tu ne tires pas sur la table de l'ivresse : tu entres en *Frénésie*, jusqu'à dessoûler ou être maîtrisé. (SWC 03 l.922)
+- **Sauce de poisson des rêves** : Test de Résistance Très Difficile (−30), ou 10d10 minutes perdu dans des visions de l'avenir. Ensuite, le Talent *Sixième sens* pendant 1d10 jours. (SWC 03 l.1462)
 
 ### Preuves
 
-**Vin de mirk** (*Mirkwine*, SWC 03 l.924) :
+**Vin de mirk** (*Mirkwine*, SWC 03 l.922) :
 
-> « For each failed Consume Alcohol Test, the drinker's *Yenlui* moves towards Dark (see the **High Elf Player's Guide** for details). Instead of rolling on the **Stinking Drunk** table, Characters who overdose on mirkwine automatically succumb to *Frenzy* (**WFRP**, page 190) until the wine wears off or they are subdued. » — SWC 03 l.924
+> « For each failed Consume Alcohol Test, the drinker's *Yenlui* moves towards Dark (see the **High Elf Player's Guide** for details). Instead of rolling on the **Stinking Drunk** table, Characters who overdose on mirkwine automatically succumb to *Frenzy* (**WFRP**, page 190) until the wine wears off or they are subdued. » — SWC 03 l.922
 
-**Poisson des rêves** (SWC 03 l.1464) :
+**Poisson des rêves** (SWC 03 l.1462) :
 
-> « Should a Character eat food seasoned with the sauce, they must make a **Very Hard (–30) Endurance** Test or be lost to visions of the future for 10d10 minutes. After the initial effects, a Character gains the *Sixth Sense* Talent for 1d10 days. » — SWC 03 l.1464
+> « Should a Character eat food seasoned with the sauce, they must make a **Very Hard (–30) Endurance** Test or be lost to visions of the future for 10d10 minutes. After the initial effects, a Character gains the *Sixth Sense* Talent for 1d10 days. » — SWC 03 l.1462
 
 **Implémente :** [État calculé](../implemente.generated.md#4eelfesvin-de-mirk-et-poisson-des-reves)
 

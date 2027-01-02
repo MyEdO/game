@@ -46,8 +46,9 @@ export function makeRNG(seed: number): RNGAGraine {
   };
 }
 
-export const d10 = (rng: RNG) => rng.int(1, 10);
+/** Un dé de pourcentage, de 1 à 100. */
 export const d100 = (rng: RNG) => rng.int(1, 100);
+/** La somme de `n` dés à `sides` faces, tirés sur `rng`. */
 export const roll = (n: number, sides: number, rng: RNG) => {
   let total = 0;
   for (let i = 0; i < n; i++) total += rng.int(1, sides);
@@ -92,6 +93,8 @@ export function valeurDeLExemplaire(spec: DiceSpec, cle: string): number {
   const { min, max } = plageNaturelle(spec);
   return totalDuDe(spec, min + (hashSeed(cle) % (max - min + 1)));
 }
+/** L'un des deux dés du d100 `roll`, lu de 01 à 00, montre-t-il `chiffre` ? EDOC 101 l.13 */
+export const leDeMontre = (roll: number, chiffre: number): boolean => String(roll % 100).padStart(2, '0').includes(String(chiffre));
 /** Un dé qui tombe, à la porte de l'appelant : son total. */
 export type LancerUnDe = (de: DiceSpec) => number;
 /** Un dé à cent faces. */

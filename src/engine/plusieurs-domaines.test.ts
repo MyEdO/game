@@ -6,9 +6,9 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import {
-  armourCastDRPenalty, castingNumberOf, castTestDRModsInconditionnels, crediterLaReserve, focalisationPour, focusSkillFor,
-} from './magic';
+import { armourCastDRPenalty, focalisationPour } from './canauxDeMagie';
+import { castingNumberOf, crediterLaReserve, focusSkillFor } from './magic';
+import { castTestDRModsInconditionnels } from './testDeMagie';
 import {
   auDomaineDuLancement, domaineDuLancement, domainesDuLancement, domainesOuRetenir, domainesRetenus, domainSpellsKnown, oublierLeSort, retenirLeSort, spellCost, verdictApprentissage,
 } from './grimoire';

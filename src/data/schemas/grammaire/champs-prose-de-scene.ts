@@ -31,7 +31,3 @@ export type CheminProseDeScene = keyof typeof PROSES_NOMMEES;
 export type ProseNommee = (typeof PROSES_NOMMEES)[CheminProseDeScene];
 export const CHAMPS_PROSE_DE_SCENE = Object.keys(PROSES_NOMMEES) as CheminProseDeScene[];
 
-/** Les chemins de prose d'un document de projet, en notation `adresses.mjs`. */
-export function champsProseDeScene(): readonly CheminProseDeScene[] {
-  return CHAMPS_PROSE_DE_SCENE;
-}

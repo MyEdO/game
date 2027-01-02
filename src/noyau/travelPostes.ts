@@ -11,40 +11,40 @@
  *    RAW à la VALIDATION de chaque étape — un poste réussi/raté (ops/Exténué/issue de portée Étape), puis
  *    l'agrégation (fourrage cumulé, camp, cartes, Rencontre), puis la fin d'Étape (`etapesDuJour`) qui INSÈRE les jets
  *    d'Exposition sur TOUS les postes tenus, ceux de l'Activité supplémentaire compris (`campDuTrajet`).
- *    EDOC 052 l.43, EDOC 053 l.5, l.7, EDOC 054 l.16
+ *    EDOC 052 l.41, EDOC 053 l.5, l.7, EDOC 054 l.16
  */
-import { maxBy } from '../engine/pick';
+import { toBrass, priceToMoney } from '../engine/money';
+import type { LigneDeDR } from '../engine/difficultes';
 import {
-  specsAuTest,
-  type TravelActivitySpec,
-  travelActivitySpec,
-  travelActivitySpecs,
-  activityById,
-  voiesDuGibier,
-  voiesSousUneTente,
-  type ActivityDef,
-  type TravelActivityResult,
-  type StageOutcome,
-} from '../engine/activities';
-import {
-  activitesDeVoyage,
+  abriTrouve,
   aggregateActivityOutcomes,
   chasseAvecDesBetes,
   defaultTravelRole,
-  fourrageDe,
   guetVeille,
-  issueDuBilan,
   meilleureActivite,
-  prixDeLAbsence,
-  posteEpingle,
-  STAGE_OUTCOME_AGG,
   type DrARepartir,
   type StagePosting,
+  activitesDeVoyage,
+  posteEpingle,
   type JetDEtendu,
-  abriTrouve,
   activitesDuPoste,
+  STAGE_OUTCOME_AGG,
+  bilanDeLActivite,
+  issueDuBilan,
+  fourrageDe,
+  prixDeLAbsence,
 } from '../engine/postesDEtape';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import { maxBy } from '../engine/pick';
+import {
+  travelActivitySpec,
+  travelActivitySpecs,
+  type TravelActivitySpec,
+  type ActivityDef,
+  type TravelActivityResult,
+
+  voiesSousUneTente,
+} from '../engine/equipageDEtape';
+import { specsAuTest, activityById, voiesDuGibier } from '../engine/activities';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -63,13 +63,19 @@ import {
   type HealMode,
 } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
-import { pionsRetirables, removeActiveEffects, retirerLEtat, stacks } from '../engine/conditions';
+import { pionsRetirables, retirerLEtat } from '../engine/poseDesEtats';
+import { removeActiveEffects } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import type { Applique } from '../engine/faits';
 import { isDoubleRoll } from '../engine/tests';
-import { extendedTestSteps } from '../engine/testEtendu';
 import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
-import { rangeeDuPorteur, coutureStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi, type PorteurAVoies } from './rollSeam';
+import { rangeeDuPorteur, bandStep, pousseSi, type PorteurAVoies } from './bandes';
+import { coutureStep, displayStep } from './etapesSansTest';
+import {
+  choiceStep,
+  idDansLaSequence,
+} from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
 import { entreeDeGeste, entreeDeSansObjet } from '../engine/journal';
@@ -86,9 +92,8 @@ import {
 } from '../engine/travelStages';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import { degreDuCiel, lignesDuCiel, refDuDegre, severiteDExposition } from '../engine/ciel';
-import { abriterDeLExposition, abritesParLaTente, exposureFirstFailChars, quitterLAbriDeLEtape } from '../engine/exposure';
+import { abriterDeLExposition, exposureFirstFailChars, quitterLAbriDeLEtape, abritesParLaTente } from '../engine/exposure';
 import { aCourtDeVivres, donnerLesRations, estNourriParLeFourrage, isStarving, nourrirParLeFourrage } from '../engine/provisions';
-import { priceToMoney, toBrass } from '../engine/money';
 import { dayIndex } from '../engine/clock';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
@@ -97,29 +102,27 @@ import { deferredUpkeepSteps } from './restFlow';
 import { nourrisDuJour } from './entretien/journee';
 import { testDeFaim } from './entretien/tests';
 import { cranDuSoutien, effectiveSkillCharKey, soutienDe, type SupportDetail, type TestDesigne } from '../engine/skills';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant, type LigneDeDR } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
+import { metaDuPoste, posteDuMeta } from './metaDuPoste';
 import { abimesDuBateau } from './bateauDuVoyage';
 import { perdreLEtapeDuBateauArrete, reparateurs } from './reparateursDuBateau';
-import type { CascadeStepMeta } from './pendings/etape';
 import type { BatchParticipant } from './pendings/cascade';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
+import { denouerLaRangee, pushStep } from './cascade';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
 import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { exposureWaveBand, nightBands } from './nightBands';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
-import {
-  stepDetail,
-} from './rollSeam';
+import { stepDetail } from './libellesDeJet';
 import { betesHorsRencontre, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { tenuParUnHumain } from './sieges';
 import {
   ecrireLEtatDEtape,
-  enPleineNature,
   joursANourrir,
   marcheursDe,
   metaDesVoyageurs,
@@ -127,6 +130,7 @@ import {
   trajetDEtape,
   voyageursDuMeta,
   type TrajetDEtape,
+  enPleineNature,
   profilDuTrajet,
 } from './voyageursDuTrajet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -138,6 +142,8 @@ import { entendreUneRumeur } from './rumeursFlow';
 import { referentDesVoyageurs, rencontreDeLEtape, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
 import { entrepris } from './gardesDuTest';
+import { extendedTestSteps } from '../engine/testEtendu';
+import { type StageOutcome } from '../engine/resolutionDActivite';
 
 /** L'Étape en cours (posée par `buildStageSteps`, lue par les appliers et par chaque jour de l'Étape, remplacée par
  *  l'Étape suivante). Résultats de poste ACCUMULÉS (agrégés par le pas `etapeBilan`) + drapeaux. */
@@ -204,26 +210,6 @@ export function resultatsJuges({ results, auCamp = results.length }: Pick<StageC
   return [...results.slice(0, auCamp).filter((r) => !duCamp.some((c) => c.actorId === r.actorId && c.activityId === r.activityId)), ...duCamp];
 }
 
-/** Reconstruit une réf de compétence libre depuis le meta sérialisé d'une étape. */
-function freeSkillFromMeta(meta?: CascadeStepMeta): RefDesignee | undefined {
-  const id = meta?.freeSkillId;
-  return typeof id === 'string' ? { id, spec: typeof meta?.freeSkillSpec === 'string' ? meta.freeSkillSpec : undefined } : undefined;
-}
-
-/** Le meta d'une étape ou d'une rangée qui tient le poste `posting` : son Activité, sa compétence libre et son gibier. */
-function metaDuPoste(posting: StagePosting): CascadeStepMeta {
-  const meta: CascadeStepMeta = { activityId: posting.activityId };
-  if (posting.freeSkill?.id) { meta.freeSkillId = posting.freeSkill.id; if (posting.freeSkill.spec) meta.freeSkillSpec = posting.freeSkill.spec; }
-  if (posting.gibier !== undefined) meta.gibier = posting.gibier;
-  return meta;
-}
-
-/** Le poste que tient l'étape ou la rangée de meta `meta` (`metaDuPoste`). */
-function posteDuMeta(meta?: CascadeStepMeta): StagePosting | undefined {
-  const freeSkill = freeSkillFromMeta(meta);
-  return typeof meta?.activityId === 'string' ? { activityId: meta.activityId, ...(freeSkill ? { freeSkill } : {}), ...(typeof meta.gibier === 'string' ? { gibier: meta.gibier } : {}) } : undefined;
-}
-
 /** Modificateur météo au Test d'une Activité — DONNÉE (`ActivityDef.weatherMod`, plus d'`id` en dur) :
  *  Plein air (EDOC 053 l.15) / Approvisionnement (EDOC 053 l.19) portent leur table météo ; les autres n'en ont pas. */
 function weatherModOf(def: ActivityDef, weather: Weather): number {
@@ -231,7 +217,7 @@ function weatherModOf(def: ActivityDef, weather: Weather): number {
 }
 
 /** Mods CIRCONSTANCIELS d'une rangée BATCH d'Activité (SOURCE UNIQUE avec le mono) : Météo
- *  (`weatherMod`, EDOC 053 l.15/19) + « Tests physiques » de la pluie diluvienne (EDOC 052 l.35). La DIFFICULTÉ n'y est
+ *  (`weatherMod`, EDOC 053 l.15/19) + « Tests physiques » de la pluie diluvienne (EDOC 052 l.33). La DIFFICULTÉ n'y est
  *  PAS (#1072) : elle voyage en donnée de LIGNE (`RollParticipant.difficulty`), rendue en texte + valeur
  *  par `RollLine`. `undefined` si aucun mod (rien à détailler). */
 function stageActivityMods(weather: Weather, wMod: number, pMod: number, cat: Catalogue): ModLine[] | undefined {
@@ -279,7 +265,7 @@ export function posteDuMoment(hero: Combatant, poste: StagePosting | undefined, 
 
 /**
  * Ouvre l'Étape de rang `index` (EDOC 048-054) du trajet des `voyageurs` : pose l'Étape en cours (`StageContext`), que sa fin
- * lit avec ou sans poste (EDOC 052 l.43 ; LSS 37 l.5), clôt l'Étape de repos de la précédente (`etapeDeRepos`) et son abri
+ * lit avec ou sans poste (EDOC 052 l.41 ; LSS 37 l.5), clôt l'Étape de repos de la précédente (`etapeDeRepos`) et son abri
  * (`quitterLAbriDeLEtape`), puis construit la bande des postes (`bandeDePostes`), chaque
  * héros à son `posteDuMoment`, et le pas d'agrégation
  * `etapeBilan` (fourrage cumulé, camp, cartes, Rencontre, suite du temps), avec ou sans poste tenu. Sa fin vient à l'ouverture de la
@@ -367,7 +353,7 @@ export function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: re
     const def = activityById(posting.activityId, cat);
     if (!def) return [];
     const wMod = weatherModOf(def, weather);
-    // EDOC 052 l.35
+    // EDOC 052 l.33
     const duTemps = (test: TestDesigne): ModLine[] => {
       const pMod = lignesDuCiel({ temps: subi }, { ck: effectiveSkillCharKey(hero, test, undefined, cat) }, cat).reduce((n, l) => n + l.value, 0);
       return stageActivityMods(weather, wMod, pMod, cat) ?? [];
@@ -460,7 +446,7 @@ function donnerLIssueIndividuelle(get: Get, set: Set, voyageurs: VoyageursDuTraj
 
 /** UN poste RÉSOLU : son issue (`appliquerIssueActivite`, source unique terre et mer) enregistrée dans le
  *  contexte d'Étape (l'agrégation `etapeBilan` la relira) avec les `betes` qui l'ont aidé, puis ce qu'elle donne à son titulaire
- *  (`donnerLIssueIndividuelle`) et les conséquences de ses bandes, hors celles que le bilan retient (`issueDuBilan`, `attendLeCamp`) ; sans effet pour qui a souffert pendant l'Étape de l'État qui ferme l'Activité
+ *  (`donnerLIssueIndividuelle`) et ce qu'il fait jouer à la compagnie, hors celles que le bilan retient (`issueDuBilan`, `attendLeCamp`) ; sans effet pour qui a souffert pendant l'Étape de l'État qui ferme l'Activité
  *  (`fermeeParLEtat`). Partagé par le pas d'affichage (`etapePoste`, sans Test) et le pas BATCH
  *  (`etapePosteEnBande`, avec Test). EDOC 053 l.50 */
 function applyPoste(
@@ -486,7 +472,7 @@ function applyPoste(
 }
 
 /** L'épreuve de traversée du temps `weather` (`WeatherCondition.epreuve`) à l'ouverture de l'Étape de rang `index`,
- *  distincte de l'Exposition de fin d'Étape ; aucune sans. EDOC 052 l.39, l.80 ; LSS 35 l.65, l.75-77 */
+ *  distincte de l'Exposition de fin d'Étape ; aucune sans. EDOC 052 l.37, l.78 ; LSS 35 l.65, l.75-77 */
 export function etapeDeLEpreuve({ catalogue: cat }: { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, weather: Weather, index: number): BuiltCascadeStep[] {
   const { epreuve, label } = degreDuCiel('temps', weather, cat);
   return epreuve
@@ -498,7 +484,7 @@ type RefTemperature = NonNullable<ReturnType<typeof degreDuCiel<'temps'>>['tempe
 
 /** Le Test d'EXPOSITION des `heros` sous la `temperature`, à l'adresse `id`, l'abri du groupe donné aux `abrites` (`null` hors
  *  d'une Étape) : la fabrique commune, sur la route d'Étape ; rien sans température qui expose.
- *  EDOC 052 l.43 ; LDB 18 l.324-332 */
+ *  EDOC 052 l.41 ; LDB 18 l.324-332 */
 function expositionDeLEtape(
   heros: readonly Combatant[], temperature: RefTemperature | undefined, abrites: readonly string[] | null, id: string, cat: Catalogue,
 ): ReturnType<typeof exposureWaveBand> {
@@ -511,7 +497,7 @@ function expositionDeLEtape(
 }
 
 /** Le Test d'EXPOSITION de l'Étape des `voyageurs` au `moment` où sa température le place (`aLOuverture`), pour leurs héros
- *  vivants, sous leur Tente s'ils en ont une, sous la règle optionnelle de la température. EDOC 052 l.43 ; Lustria 83 l.40 */
+ *  vivants, sous leur Tente s'ils en ont une, sous la règle optionnelle de la température. EDOC 052 l.41 ; Lustria 83 l.40 */
 export function buildExposureSteps(
   state: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, stage: StageContext, moment: 'ouverture' | 'fin',
 ): ReturnType<typeof exposureWaveBand> {
@@ -526,7 +512,7 @@ export function buildExposureSteps(
 
 /** Ouvre, dans la séquence en cours, le Test d'EXPOSITION des héros vivants des `heros` qui cherchent hors du camp, sans
  *  abri : aucun sous une Météo clémente ni après un Plein air réussi à l'Étape ; ou sous la température `duLieu` où ils
- *  entrent, hors de toute Étape. EDOC 052 l.43, EDOC 053 l.15, EDOC 054 l.54 ; DSLF 114 l.72 */
+ *  entrent, hors de toute Étape. EDOC 052 l.41, EDOC 053 l.15, EDOC 054 l.54 ; DSLF 114 l.72 */
 export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly string[], duLieu?: RefTemperature): [] {
   const { catalogue: cat } = get();
   const stage = duLieu ? undefined : garanti(trajetDEtape(get(), 'groupe')?.stage, 'testDExposition', 'Étape terrestre en cours');
@@ -537,6 +523,7 @@ export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly stri
   for (const st of bande) pushStep(set, st, purposeDeLaCascadeEnCours);
   return [];
 }
+
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
@@ -794,11 +781,11 @@ export function jouerLesIssuesDuBilan(get: Get, set: Set, voyageurs: VoyageursDu
   const retenus = Object.values(aggregateActivityOutcomes(juges, voyageursEnRoute(get(), voyageurs).map((h) => h.id)).retenus)
     .filter((r) => (issueDuBilan(r) === 'unanime' ? auCamp === undefined : dernier));
   const offertes = dernier ? [...activitesSurLaRoute(get(), voyageurs, plan, weather, cat), ...activitesDuCamp(get(), plan, weather)] : [];
-  const sansGuide = offertes.filter((def, i) => issueDuBilan(def) === 'meilleur' && offertes.indexOf(def) === i && !juges.some((r) => r.activityId === def.id));
+  const sansGuide = offertes.filter((def, i) => bilanDeLActivite(def, cat) === 'meilleur' && offertes.indexOf(def) === i && !juges.some((r) => r.activityId === def.id));
   const carte = dernier ? carteDuCamp(get(), plan, juges) : undefined;
   const joues = [
     ...[...retenus, ...(carte ? [carte] : [])].flatMap((r) => (r.consequences ?? []).map((flow) => ({ flow, id: r.activityId, porteur: porteurParId(get(), r.actorId), issue: r.issue }))),
-    ...sansGuide.flatMap((def) => { const flow = prixDeLAbsence(def); return flow ? [{ flow, id: def.id, porteur: undefined, issue: undefined }] : []; }),
+    ...sansGuide.flatMap((def) => prixDeLAbsence(def, cat).map((flow) => ({ flow, id: def.id, porteur: undefined, issue: undefined }))),
   ];
   return joues.flatMap(({ flow, id, porteur, issue }) =>
     jouerLeFlowDeLaCompagnie(get, set, porteur ?? referentDesVoyageurs(get(), voyageurs), flow, activityById(id, cat)!.label, { issue }).applique);
@@ -836,7 +823,7 @@ export const TABLES = {
       set(touchActors(get()));
       return {};
     }),
-    /** EDOC 052 l.39, l.80 ; LSS 35 l.65, l.75-77 */
+    /** EDOC 052 l.37, l.78 ; LSS 35 l.65, l.75-77 */
     etapeEpreuve: (get, set, step) => {
       const temps = garanti(step.meta?.temps, step.id, 'temps de l’Étape') as Weather;
       const { epreuve, label } = degreDuCiel('temps', temps, get().catalogue);
@@ -863,15 +850,16 @@ export const TABLES = {
       const id = `etape-rencontre${suffixeDEtape(plan.stage?.index)}`;
       pousseSi(solde.insert, rencontreDeLEtape(get, voyageurs, profil, tables, id, inverse));
       return solde;
+
     },
     etapePosteCamp: (get, set, step, campeur) => {
       if (!campeur || !step.chosen) return;
       const voyageurs = voyageursDuMeta(step.meta);
       const camps = aggregateActivityOutcomes(trajetDEtape(get(), voyageurs)?.stage?.results ?? []).aRepartir.campCare ?? [];
-      const index = Number(step.meta?.indexCamp);
+      const index = garanti(step.meta?.indexCamp, step.id, 'rang du camp');
       const camp = garanti(camps[index], step.id, 'camp de l’Étape');
-      const dr = Number(step.meta?.drDuCamp);
-      const soignes = step.meta?.soignesAuCamp as string[];
+      const dr = garanti(step.meta?.drDuCamp, step.id, 'DR du camp');
+      const soignes = garanti(step.meta?.soignesAuCamp, step.id, 'soignés du camp');
       const insert: BuiltCascadeStep[] = [];
       if (step.chosen === 'renoncer') {
         pousseSi(insert, choixDuCamp(get(), voyageurs, camps, index + 1));

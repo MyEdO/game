@@ -49,13 +49,15 @@ import { talentReverseFailed } from './combatFeatures/dispatch';
 import { isColdBlooded } from './traits/dispatch';
 import { estDistrait } from './effetsActifs';
 import { effectiveSkillCharKey } from './skills';
-import { desavantageDesEtats, finDEffet, isMovementSkill, removeActiveEffects } from './conditions';
+import { desavantageDesEtats, isMovementSkill } from './porteeDUnTest';
+import { finDEffet, removeActiveEffects } from './conditions';
 import { entreeDeFait, type Applique } from './faits';
 import { peutDepenserLaChance } from './fortune';
 import { varierLaReserve } from './talentEffects';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, regleDElanJoue } from './elan';
-import { avantageCompteAuTest, weaponSkillId } from './combat';
+import { avantageCompteAuTest } from './modificateursDAttaque';
+import { weaponSkillId } from './modeDeCombat';
 import { competenceDeGain } from './careerSlots';
 import { groupMatch } from './groups';
 import { passiveMods, passivePartLine } from './trauma';
@@ -134,7 +136,7 @@ export interface JetonPorte { porteur: Combatant; effet: ActiveEffect }
 /** Le jeton qui couvre le Test `q` de `c`, porté par lui ou cessible par l'un de ses alliés (`ReverseQuery.allies`), les
  *  siens d'abord — le PLUS SPÉCIFIQUE : un jeton générique (« tout Test ») ne se brûle pas là où un jeton
  *  taillé pour ce Test s'applique ; `unique` : à usage unique seulement ; `rate` : le Test est raté, ce qu'exige un jeton payant
- *  (`coutEnChance`), que son porteur peut payer. Lustria 88 l.60 ; ZI 47 l.217 */
+ *  (`coutEnChance`), que son porteur peut payer. Lustria 88 l.60 ; ZI 47 l.209 */
 function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue, { unique = false, rate = false }: { unique?: boolean; rate?: boolean } = {}): JetonPorte | undefined {
   let best: JetonPorte | undefined;
   for (const porteur of [c, ...(q.allies?.() ?? []).filter((a) => a.id !== c.id && !a.dead)]) {
@@ -161,14 +163,14 @@ function depenserLeJeton({ porteur, effet }: JetonPorte, recueil: Applique, cat:
 }
 
 /** Un effet de `c` change-t-il le dé au choix de son joueur là même où inverser est l'Avantage du jet : une inversion payée de
- *  Chance (`coutEnChance`) ou un dé compté (`comptePour`) ? ZI 47 l.217 ; DPG 34 l.447 */
+ *  Chance (`coutEnChance`) ou un dé compté (`comptePour`) ? ZI 47 l.209 ; DPG 34 l.447 */
 export const inverseSansAvantage = (c: Combatant): boolean =>
   effetsAgissants(c).some(({ reverseToken: j }) => j?.coutEnChance !== undefined || j?.comptePour !== undefined);
 
 /** Capacité PERMANENTE d'inverser un Test RATÉ de `c` : un Talent (LDB 10), ou le Trait À sang-froid
  *  sur un Test de Force Mentale (LDB 85 l.13). Son plafond de DR éventuel, `null` si aucune. */
 function capacitePermanente(c: Combatant, q: ReverseQuery, cat: Catalogue): { capDR?: number; libre?: true } | null {
-  return talentReverseFailed(c, q, cat) ?? (isColdBlooded(c.traits, cat) && caracDuTest(c, q, cat) === 'force-mentale' ? {} : null);
+  return talentReverseFailed(c, q, cat) ?? (isColdBlooded(c, cat) && caracDuTest(c, q, cat) === 'force-mentale' ? {} : null);
 }
 
 /** Le Test naturel que la voie TALENT pose (dé renversé, DR plafonné), `null` si elle n'est pas offerte :

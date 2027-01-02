@@ -12,7 +12,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
-/** La Richesse d'un lieu a un porteur : son port, sinon le lieu ; le marché la lit. MSRC 40 l.51-59 */
+/** La Richesse d'un lieu a un porteur : son port, sinon le lieu ; le marché la lit. MSRC 40 l.49-57 */
 
 const MARCHE: MarcheDAuteur = { produits: ['vivres'] };
 const PORT: PortProfile = { taille: 2, richesse: 5, production: ['commerce-mer'], surplus: { 'bois-mer': 1 }, demande: { 'bois-mer': 1 } };
@@ -28,13 +28,13 @@ function marcheAuLieu(place: MapPlace) {
 /** Les chemins des refus que le schéma du lieu oppose à `place`. */
 const refus = (place: unknown) => (parserSousCatalogue(mapPlaceSchema, place, catalogueDuProcessus()).error?.issues ?? []).map((i) => i.path.join('.'));
 
-describe('Richesse du lieu (MSRC 40 l.51-59)', () => {
-  it('Dorchen, Taille 2 et Richesse 2 sans port : son marché reçoit l’une et l’autre (MSRC 40 l.25, l.37)', () => {
+describe('Richesse du lieu (MSRC 40 l.49-57)', () => {
+  it('Dorchen, Taille 2 et Richesse 2 sans port : son marché reçoit l’une et l’autre (MSRC 40 l.23, l.35)', () => {
     const market = marcheAuLieu(lieu({ taille: 2, richesse: 2, market: MARCHE }))!;
     expect([market.richesse, availabilityPct(market), rollCargoQuantity(market, auxDes(desEnSuite([36]))).enc]).toEqual([2, 40, 160]);
   });
 
-  it('la Mise à prix suit la Richesse du lieu, une ligne par indice (MSRC 40 l.146-152)', () => {
+  it('la Mise à prix suit la Richesse du lieu, une ligne par indice (MSRC 40 l.144-150)', () => {
     const offres = [1, 2, 3, 4, 5].map((richesse) => sellOfferPct(marcheAuLieu(lieu({ taille: 2, richesse, market: MARCHE }))!));
     expect(new Set(offres).size).toBe(5);
   });

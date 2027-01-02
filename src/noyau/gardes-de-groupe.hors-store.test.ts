@@ -9,27 +9,30 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { profilsStandard } from '../data';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { pretire } from '../data/pregens';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
 import { ensureBourse, setBourseBrass } from '../engine/bourse';
 import { seedBattleRng } from './battleRng';
-import { refusDAjoutAuGroupe } from './partyFlow';
+import { refusDAjoutAuGroupe } from './compositionDuGroupe';
 import { refusDeRassemblement } from './massBattleFlow';
 import { refusDeJouer, type ReglageDePartie } from './tavernFlow';
 import { refusDeRecuperation, needsRecoveryRoll, applyRecoveryDay } from '../engine/rest';
-import { restCost } from './restFlow';
+import { restCost } from './chambresDuRepos';
 import { refusDeLaValidationNommee } from './validationDeFenetre';
 import { appliquerLIntentionDUnSiege, refusDeLIntention } from './intentionsDeSiege';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { toBrass } from '../engine/money';
 import { fixtureText } from '../i18n/fixtureText';
-import { hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { ouvrirDialogue, reponsesDuNoeud } from './dialogue';
 import type { Dialogue } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { humanizeRefus } from './codex/refus';
 import { toMoney } from '../engine/money';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { poserLesPretires(); banc = ouvrirLeBanc(); seedBattleRng(7); });
@@ -92,7 +95,7 @@ describe('Rassemblement — `refusDeRassemblement` (ADE II 29 l.13 : « tous les
 
 describe('table de taverne — `refusDeJouer` (NADJ 55 l.7)', () => {
   const alZahr = (extra: Partial<ReglageDePartie> = {}): ReglageDePartie => ({
-    gameId: 'al-zahr', opponent: { nature: 'profil', id: profilsStandard()[0] }, ...extra,
+    gameId: 'al-zahr', opponent: { nature: 'profil', id: profilsStandardDe(collectionDuCatalogue('species', catalogueDuProcessus()))[0] }, ...extra,
   });
 
   it('challenger à 11 sous de cuivre, mise de 11 sous : la partie s’ouvre, mise entière', () => {
@@ -128,7 +131,7 @@ describe('table de taverne — `refusDeJouer` (NADJ 55 l.7)', () => {
 describe('récupération de nuit — `refusDeRecuperation` (LDB 18 l.336, LDB 16 l.74, l.105)', () => {
   const blesse = (): Combatant => {
     const [a] = heros(1);
-    a.wounds = { ...a.wounds, current: a.wounds.max - 5 };
+    poserLesBlessures(a, { ...a.wounds, current: a.wounds.max - 5 });
     return a;
   };
 
@@ -149,13 +152,13 @@ describe('récupération de nuit — `refusDeRecuperation` (LDB 18 l.336, LDB 16
     const a = blesse();
     poserLEtat(a, 'empoisonne', 1, catalogueDuProcessus(), { auteur: null });
     expect(refusDeRecuperation(a)).toBeNull();
-    a.wounds = { ...a.wounds, current: 0 };
+    poserLesBlessures(a, { ...a.wounds, current: 0 });
     expect(refusDeRecuperation(a)).toBe('soinBloque');
   });
 
   it('Empoisonné à 0 Blessure : la nuit ne soigne aucune Blessure, mais l’Exténué se dissipe', () => {
     const a = blesse();
-    a.wounds = { ...a.wounds, current: 0 };
+    poserLesBlessures(a, { ...a.wounds, current: 0 });
     poserLEtat(a, 'empoisonne', 1, catalogueDuProcessus(), { auteur: null });
     poserLEtat(a, 'extenue', 1, catalogueDuProcessus());
     applyRecoveryDay(a, { sl: 3, success: true }, []);

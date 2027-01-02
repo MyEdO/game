@@ -28,6 +28,7 @@ import {
   voir,
 } from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { SOURCE_DE_TEST } from '../../../src/noyau/bourse.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 afterEach(() => { resetDesFixes(); vi.restoreAllMocks(); });
@@ -37,7 +38,7 @@ const ou = () => get().scene?.id;
 /** `scene`, une partie avancée jusqu'aux drapeaux `flags`, dix couronnes en poche. */
 function a(scene: string, flags: Record<string, boolean> = {}): void {
   lancer(duo(), scene, flags);
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
+  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 }, SOURCE_DE_TEST);
 }
 
 describe('le pré Gruber (EDOC, pages 101 à 107)', () => {

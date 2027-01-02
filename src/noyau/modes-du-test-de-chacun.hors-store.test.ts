@@ -16,7 +16,9 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { hasCondition } from '../engine/conditions';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 const [ECHOUE, REUSSI] = ['echoue-de-la-fixture', 'reussi-de-la-fixture'];
 const AVANCEE = 'competence-avancee-de-la-fixture';
@@ -81,7 +83,7 @@ describe('les modes de `chacun`, le fort réussit et le faible échoue', () => {
 
   /** Un Test opposé à l'adversaire de la fixture, à la valeur `value`. */
   const contre = (value: number) => ({ opposed: { attacker: 'force', attackerLabel: 'Rival', value, adversaire: { id: 'humain' } } } as Partial<FlowTest>);
-  it('opposé : l’adversaire jette une fois, chaque héros se mesure à ce jet (LDB 12 l.160-166 ; EDO 09 l.125-141)', () => {
+  it('opposé : l’adversaire jette une fois, chaque héros se mesure à ce jet (LDB 12 l.160-166 ; EDO 09 l.123-139)', () => {
     jouer(test('unSuffit', contre(5)), 'groupe');
     expect(portes(), 'le fort l’emporte sur un rival faible').toEqual([[REUSSI], [REUSSI]]);
     banc.setState({ party: [heros('faible-1', { force: 20, agilite: 10 }), heros('faible-2', { force: 20, agilite: 10 })] });
@@ -151,6 +153,31 @@ describe('les modes de `chacun`, le fort réussit et le faible échoue', () => {
   it('chaque voie garde les modificateurs du Test (LDB 12 l.137)', () => {
     jouer(test('pourSoi', { ou: [{ characteristic: 'agilite', difficulty: 'accessible' }], modificateurs: [{ label: 'À travers une grille', mod: -10 }] } as never), 'heros');
     expect(portes(), 'le faible, Agilité 30, +20 et −10, échoue à 50').toEqual([[REUSSI], [ECHOUE]]);
+  });
+});
+
+describe('le Savoir du lieu (`duLieu`) se teste à la région où l’on se tient ; LDB 08 l.140', () => {
+  const REGION = regionDeTest('region-du-test');
+  const LIEU = lieuDeTest('lieu-du-test');
+  const auLieu = (savoir?: string) => banc.setState((s) => ({
+    ...avecLaPosition(s, { lieu: LIEU }),
+    worldMap: { id: 'w', label: 'W', routes: [], regions: [{ id: REGION, label: 'Région', savoir }], places: [{ id: LIEU, label: 'Lieu', region: { id: REGION }, pos: { x: 0, y: 0 }, scene: { id: 'scene' } }] },
+    party: s.party.map((h, i) => ({ ...h, characteristics: { ...h.characteristics, intelligence: 30 }, skills: [{ id: 'savoir', spec: i ? 'histoire' : 'reikland', characteristic: 'intelligence', advances: 30 }] })),
+  }) as never);
+  const duLieu = { skill: { id: 'savoir' }, duLieu: true, chacun: 'unSuffit' } as FlowTest;
+
+  it('seul celui qui a le Savoir de la région jette, à la valeur de ce Savoir', () => {
+    auLieu('reikland');
+    runFlow(banc.getState, banc.setState, { kind: 'test', test: duLieu, reussite: poser(REUSSI, 'groupe'), echec: poser(ECHOUE, 'groupe') } as never, 'Lieu');
+    const rangees = banc.getState().pendingCascade?.participants[0].participants ?? [];
+    expect(rangees.map((r) => [r.id, r.target])).toEqual([['fort', 60]]);
+  });
+
+  it('sans Savoir déclaré à la région, nul ne peut le tenter : la branche échec, sans jet', () => {
+    auLieu();
+    runFlow(banc.getState, banc.setState, { kind: 'test', test: duLieu, reussite: poser(REUSSI, 'groupe'), echec: poser(ECHOUE, 'groupe') } as never, 'Lieu');
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(portes()).toEqual([[ECHOUE], [ECHOUE]]);
   });
 });
 

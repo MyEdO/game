@@ -2,7 +2,7 @@
 // `{ fichier, ancre, jetons, raison, date }` couvre, sur la ligne que son ancre désigne, ses `jetons`
 // premiers sites dans l'ordre de la ligne, et PAS UN DE PLUS. Consommateurs : les familles `mobilier`,
 // `compose-soude` et `espace-ponctuation` de `scripts/raw/check-source-format.mjs`. Module ESM pur.
-import { stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
+import { stripSpans } from '../../../src/data/schemas/source/decoupe/bloc.ts'
 import { positionsDesAncres } from './stock.mjs'
 
 /**

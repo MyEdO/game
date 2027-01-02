@@ -36,6 +36,7 @@ export function varianteActive<V extends VarianteReglee>(variants: readonly V[] 
  * dans le résultat ; un champ déclaré `null` en est retiré (variante complète, #6165). Sans variante active, l'entrée est renvoyée TELLE QUELLE (forme de base, byte-pour-byte).
  */
 export type AVariantes = { variants?: readonly VarianteReglee[] };
+/** L'entrée `entry`, présente à coup sûr, sous les règles que lit `lire` et le cœur `coeur`. */
 export function entreeEffective<T extends AVariantes>(entry: T, lire: LectureDeRegle, coeur: Coeur, blessures?: Blessures): T;
 export function entreeEffective<T extends AVariantes>(entry: T | undefined, lire: LectureDeRegle, coeur: Coeur, blessures?: Blessures): T | undefined;
 export function entreeEffective<T extends AVariantes>(entry: T | undefined, lire: LectureDeRegle, coeur: Coeur, blessures?: Blessures): T | undefined {

@@ -3,7 +3,7 @@
  * (`./index`) lit ce que la modale du jet d'attaque montre, de la déclaration au jet, par les mêmes intentions que
  * le web. Le duel est celui de `combatDeTest.testkit.ts`, dans la scène de fixture.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, onTestFinished } from 'vitest';
 import {
   creerPartie,
   defenseAttendueDe,
@@ -16,12 +16,13 @@ import {
 } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
 import { bibliothequeDe, coeurDeLaPartie, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Combatant } from '../engine/types';
+import type { Combatant, Weapon } from '../engine/types';
+import { unarmedWeapon } from '../engine/items/mainsNues';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque } from './attaque.testkit';
 
@@ -185,4 +186,43 @@ it.each<[string, Catalogue, boolean, { genre: string; unite?: string; n?: number
   } finally {
     partie.fermer();
   }
+});
+
+describe('l’arme au contact : le choix entre le corps à corps et le tir (LDB 14 l.41)', () => {
+  const ARBALETE: Weapon = { uid: 'arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], range: 60 };
+  /** Le héros à la seule arbalète, l'attaque de `E` ouverte ; `poser` retouche les deux avant le clic. */
+  function arbaletrier(poser: (H: Combatant, E: Combatant) => void = () => {}) {
+    const ouvert = duel();
+    const { partie } = ouvert;
+    onTestFinished(() => partie.fermer());
+    const [H, E] = [ouvert.H, ouvert.E].map((c) => partie.etat().battle!.combatants.find((x) => x.id === c.id)!);
+    H.weapons = [ARBALETE, unarmedWeapon(undefined, CATALOGUE)];
+    poser(H, E);
+    partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });
+    return partie;
+  }
+  const valeurs = (f: FenetreDAttaque) => f.choixDArme?.options.map((o) => [o.valeur, o.refus ?? null]);
+
+  it('adjacent sans être Engagé : les Mains nues d’office, l’arbalète au choix, et le tir part', () => {
+    const partie = arbaletrier();
+    const avant = vue(partie);
+    expect([avant.choixDArme?.choisie, valeurs(avant)]).toEqual(['mains-nues', [['arb', null], ['mains-nues', null]]]);
+    partie.envoyer({ type: 'jetRegler', args: ['cascade', 'arme', 'arb', idDeLAttaque(partie.etat())] });
+    const tir = vue(partie);
+    expect([tir.arme, tir.choixDArme?.choisie, tir.bloque]).toEqual(['Arbalète', 'arb', null]);
+    partie.envoyer({ type: 'jetLancer', args: ['cascade', idDeLAttaque(partie.etat())] });
+    expect([vue(partie).jete, vue(partie).arme]).toEqual([true, 'Arbalète']);
+  });
+
+  it('Engagé, l’arbalète se refuse avec sa raison ; un Pistolet reste ouvert (LDB 62 l.282)', () => {
+    const engager = (H: Combatant, E: Combatant) => { H.engagedWith = [E.id]; E.engagedWith = [H.id]; };
+    expect(valeurs(vue(arbaletrier(engager)))).toEqual([['arb', expect.objectContaining({ motif: 'engageSansPistolet' })], ['mains-nues', null]]);
+    const pistolet = arbaletrier((H, E) => { engager(H, E); H.weapons = [{ ...ARBALETE, qualities: [{ id: 'pistolet' }] }, H.weapons[1]]; });
+    expect(valeurs(vue(pistolet))).toEqual([['arb', null], ['mains-nues', null]]);
+  });
+
+  it('hors d’Allonge, rien à choisir : l’arbalète seule', () => {
+    const partie = arbaletrier((_H, E) => { E.pos = { x: 15, y: 10 }; });
+    expect([vue(partie).arme, vue(partie).choixDArme]).toEqual(['Arbalète', null]);
+  });
 });

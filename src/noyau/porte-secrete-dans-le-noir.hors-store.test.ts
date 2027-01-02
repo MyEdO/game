@@ -22,7 +22,7 @@ import { idDuTest, testOuvert } from './testDeScene.testkit';
 /**
  * Le Test de la porte secrète se jette à la vue des cases de sa face, du côté du testeur : dans le noir pour lui, la
  * cible est dans le noir. Par la production (`fouillerLaPiece` → `fouilleDeLaPiece` → `openSkillTest` ; `previsualiserLeTest`),
- * aux deux cœurs. CRB 024 l.31 ; EDO 58 l.241 ; LDB 12 l.189
+ * aux deux cœurs. CRB 024 l.31 ; EDO 58 l.239 ; LDB 12 l.189
  */
 const source = { book: 'livre-de-base', page: 1 };
 const avecPorteurs = (composition: Composition) => catalogueAvec({

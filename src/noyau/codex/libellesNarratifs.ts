@@ -38,6 +38,3 @@ export function entreesNarratives(narratif: NarratifBlock, cle: CleDeReferenceNa
   return (narratif[registre] as readonly { id: string }[]).map((e) => ({ id: e.id, label: libelle(e) }));
 }
 
-/** Libellé de l'entrée `id` du registre que désigne `cle` — `undefined` si elle ne résout pas. */
-export const libelleNarratif = (narratif: NarratifBlock, cle: CleDeReferenceNarrative, id: string): string | undefined =>
-  entreesNarratives(narratif, cle).find((e) => e.id === id)?.label;

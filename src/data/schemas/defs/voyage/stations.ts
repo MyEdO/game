@@ -16,7 +16,7 @@
 import { z } from 'zod';
 import { estRegleAUneRangee } from '../../../../engine/ruleRefs';
 import { document } from '../../grammaire/document';
-import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { refuserLesDes } from '../../grammaire/mecanique/valeursDOp';
 import { ref, refs } from '../../grammaire/ref';
 import { deckCoverSchema } from '../../grammaire/valeurs/combat';

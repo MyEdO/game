@@ -25,11 +25,12 @@ import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
 import { entreeDeNarration } from '../engine/journal';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import { startDisengage } from './rompreLeContact';
 import { prendreLaVoie } from './rompreLeContact.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Les fixtures du catalogue : une action de libération, un trait qui fait perdre son tour à l'échec d'un Test
  *  d'Intelligence au début du Round, un talent qui accorde une attaque gratuite quand son porteur touche, un trait qui
@@ -129,6 +130,10 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     const foe = combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, weapons: arme, conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] as never });
     poser(banc, [foe, src], 'e');
     runEnemyAI(g, banc.setState, 'e');
+    const [adverse] = g().pendingCascade!.participants;
+    expect([adverse.kind, adverse.actorId, adverse.result]).toEqual(['adverseDuTestOppose', 'h', null]);
+    g().jetLancer('cascade', adverse.id);
+    g().jetValider('cascade');
     banc.abandonner();
     expect(gestes(), 'le jet, l’élan du Test opposé et la libération').toEqual([['e', action(LIBERATION)], ['e', action(LIBERATION)], ['e', action(LIBERATION)]]);
   });
@@ -192,6 +197,10 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     poser(banc, [e, h], 'e');
     deDeCombat(5);
     runEnemyAI(g, banc.setState, 'e');
+    const [adverse] = g().pendingCascade!.participants;
+    expect([adverse.kind, adverse.actorId, adverse.result]).toEqual(['adverseDuTestOppose', 'h', null]);
+    g().jetLancer('cascade', adverse.id);
+    g().jetValider('cascade');
     banc.jusquA((st) => st.battle!.log.length > 0);
     banc.abandonner();
     expect(gestes(), 'le jet du Distraire, à égalité : aucune conséquence à nommer').toEqual([['e', action('distraire')]]);
@@ -220,7 +229,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
   it('la Fuite nomme le désengagement, au fuyard', () => {
     const { H, E } = duel();
     E.characteristics['capacite-de-combat'] = 90;
-    H.wounds = blessuresDeBase(40, 40, H);
+    poserLesBlessures(H, blessuresDeBase(40, 40, H));
     for (const [a, b] of [[H, E], [E, H]]) a.engagedWith = [b.id];
     const avant = g().battle!.log.length;
     startDisengage(g, banc.setState, H);

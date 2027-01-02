@@ -1,3 +1,6 @@
+import { opJaugeDe } from './opJauge';
+import { PASSAGES_AU_PLUS } from '../../../../engine/tiragesDeFlow';
+import { PARTICIPANTS_HORS_DU_TEST } from './tests';
 import { nommerChamps, nommerNoeud, variante } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
@@ -12,30 +15,25 @@ import {
   differeesDeRangeeInertes,
   estNomDAttaquesSubies,
   estNomDOpDuNavire,
-  estNomDOpDuWalkerDeCombat,
   opsJoueesEnPlace,
   type OpParcourue,
+  estNomDOpDuWalkerDeCombat,
 } from '../../../../engine/famillesDOps';
 import {
   DECLENCHEURS_D_ATTAQUE_GRATUITE,
   DECLENCHEURS_DE_L_ISSUE_D_UN_TEST,
   DECLENCHEURS_HORS_COMBAT,
   DECLENCHEURS_SANS_DE,
-  flowHasFreeAttack,
-  flowHasImpureOp,
   flowHasOpADe,
   flowHasTest,
-  flowJeteParLAuteur,
   flowPorteUneOp,
   isEffectOp,
   isFlowNode,
-  participantsHorsDeLeurTest,
   walkFlow,
 } from '../../../../engine/flowCore';
-import { PASSAGES_AU_PLUS } from '../../../../engine/tiragesDeFlow';
+import { flowHasFreeAttack, flowHasImpureOp, flowJeteParLAuteur, participantsHorsDeLeurTest } from '../../../../engine/marcheDuFlux';
 import type { CheminDeFlow, Flow } from '../../../../engine/flowCore';
 import { idDIconeSchema, enumNomme, genreDArmeSchema } from '../valeurs/enums';
-import { charKeySchema } from '../valeurs/profil';
 import {
   formulaSchema,
   formuleNommee,
@@ -48,14 +46,16 @@ import {
 } from '../valeurs/formules';
 import { periodeDHorlogeSchema } from '../valeurs/durees';
 import { perSLSchema } from '../valeurs/plages';
-import { idDe, marquerOpAtteinte, raffinementDeCatalogue, ref, refs, relireChargeSansReperes } from '../ref';
+import { charKeySchema } from '../valeurs/profil';
+import { idDe, marquerOpAtteinte, ref, refs, relireChargeSansReperes } from '../ref';
+import { raffinementDeCatalogue } from '../raffinement';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import type { AuPeche } from './familles';
 import type { RegimeDuChamp, SchemaDuPayload, GameOp, GameOpDeSceneAuteur } from './typesDesOps';
-import type { OPS_AU_REGIME_DU_NAVIRE, rollTableDe, DeclarationsDOps, construire } from './opsRecursives';
+import type { OPS_AU_REGIME_DU_NAVIRE, DeclarationsDOps, construire } from './declarationsRecursives';
 import type { PayloadDeclare, CleRefusee, CoutDuChoix } from './valeursDOp';
 import type { Regimes, ClasseRestreinte, SortieDesOps, CHOIX_DE_LA_CIBLE, PAR_ADVERSAIRE_ENGAGE, REPETITIONS, REPARTITIONS } from './regimes';
-import { cibleObjetSchema, opJaugeDe, diagnosticsDeCharge, prixDuChoixSchema, deSaReserve, formuleParDRSchema } from './valeursDOp';
+import { cibleObjetSchema, diagnosticsDeCharge, prixDuChoixSchema, deSaReserve, formuleParDRSchema } from './valeursDOp';
 import {
   OPS_A_CHEMIN_RESTREINT,
   CLASSES_RESTREINTES,
@@ -67,9 +67,11 @@ import {
   TEMOINS_DE_L_EVENEMENT,
 } from './regimes';
 import { conditionSchema } from './conditions';
-import { noeudDeTest, PARTICIPANTS_HORS_DU_TEST } from './tests';
+import { noeudDeTest } from './tests';
 import type { LienRecursif, Condition, cibleDeFeuilleSchema } from './conditions';
 import { effectTargetingSchema, effectTriggerSchema, natureDEntreeSchema } from './declencheurs';
+import { type rollTableDe } from './opsPorteuses';
+import { enTexte } from '../../../../lib/enTexte';
 
 /** La feuille `noeud` d'un payload au dialecte du Péché : `formulaSchema` (facultative ou non) devient `formulaSinSchema`. */
 export const feuilleAuPeche = (noeud: z.ZodType): z.ZodType =>
@@ -111,7 +113,7 @@ export type DeclarationAuRegime<K, D, R> = K extends keyof typeof OPS_AU_REGIME_
 export type CatalogueDePayloads<D, R> = { [K in keyof D & string]: SchemaAuRegime<K, DeclarationAuRegime<K, D[K], R>, R> };
 
 /** Les quantités qu'une op exécutée résout à la pose et qu'un passif porte déjà en nombre, comme `moveMod`
- *  (`modDeMouvementPassifSchema`). LDB 46 l.122 ; LRCC 23 l.467 ; VDM 45 l.108 */
+ *  (`modDeMouvementPassifSchema`). LDB 46 l.122 ; LRCC 23 l.465 ; VDM 45 l.108 */
 export const QUANTITES_FIGEES = {
   testMod: { amount: z.number() },
   charMod: { mod: z.number() },
@@ -246,7 +248,7 @@ export function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R ext
         : [issue]);
     const refus = diagnostics?.cleRefusee?.(v);
     for (const issue of refus ? issues.flatMap(i => nommerCleRefusee(i, refus)) : issues)
-      ctx.addIssue({ ...issue, message: `GameOp « ${op} » : ${issue.message}` });
+      ctx.addIssue({ ...issue, message: `GameOp « ${enTexte(op)} » : ${issue.message}` });
     return z.NEVER;
   };
   const union = marquerProduit(z.transform(lire), 'construire', 'gameOp');
@@ -530,10 +532,14 @@ export type FormesDeFlow = z.output<ReturnType<
   typeof branchesDeFlow<typeof FEUILLE_DE_FLOW, typeof TEST_DE_FLOW, typeof COUT_DU_FLOW, typeof CONDITION_DU_FLOW, LienRecursif>
 >>;
 
-/** Les nœuds que tout Flow admet, hors de ceux qu'un régime réserve et du décideur d'un choix. #7491 */
-export type NoeudsCommuns = Exclude<FormesDeFlow, { kind: NoeudReserve | 'choix' }> | Omit<Extract<FormesDeFlow, { kind: 'choix' }>, 'par'>;
+/** Les nœuds que tout Flow de scène admet, hors de ceux qu'un régime réserve et du décideur d'un choix. #7491 */
+export type NoeudsDeScene = Exclude<FormesDeFlow, { kind: NoeudReserve | 'choix' }> | Omit<Extract<FormesDeFlow, { kind: 'choix' }>, 'par'>;
+/** `N` sans les branches partielles d'un Test combiné, que seul admet un Flow de scène. LDB 12 l.206 */
+type SansCombine<N> = N extends { kind: 'test' } ? Omit<N, 'premiereSeule' | 'secondeSeule'> : N;
+/** Les nœuds que tout Flow admet. */
+export type NoeudsCommuns = SansCombine<NoeudsDeScene>;
 /** Les nœuds qu'admettent les régimes `R`. */
-export type NoeudsDe<R> = (R extends { [CHOIX_DE_LA_CIBLE]: 'admis' } ? Exclude<FormesDeFlow, { kind: NoeudReserve }> : NoeudsCommuns)
+export type NoeudsDe<R> = (R extends { [CHOIX_DE_LA_CIBLE]: 'admis' } ? SansCombine<Exclude<FormesDeFlow, { kind: NoeudReserve }>> : NoeudsCommuns)
   | (R extends { [PAR_ADVERSAIRE_ENGAGE]: 'admis' } ? Extract<FormesDeFlow, { kind: 'pourChaque' }> : never)
   | (R extends { [QUANTITES]: 'admis' } ? Extract<FormesDeFlow, { kind: 'quantite' }> : never)
   | (R extends { [REPETITIONS]: 'admis' } ? Extract<FormesDeFlow, { kind: 'repeter' }> : never)
@@ -556,7 +562,7 @@ export type ArbreDeFlow<E, T, C, D = Condition, N extends FormesDeFlow = FormesD
 
 /** Construit un Flow dont les branches récursives composent les mêmes schémas ; `reserves`, ce que son régime lui ouvre. Sa
  *  racine prouve le placement de la cible « participants » (`participantsHorsDeLeurTest`). #4834 */
-export function arbreDeFlow<E, T, C, D, N extends FormesDeFlow = NoeudsCommuns>(
+export function arbreDeFlow<E, T, C, D, N extends FormesDeFlow = NoeudsDeScene>(
   feuille: z.ZodType<E>,
   condition: z.ZodType<D>,
   cout: z.ZodType<C>,
@@ -571,6 +577,18 @@ export function arbreDeFlow<E, T, C, D, N extends FormesDeFlow = NoeudsCommuns>(
     // Les paramètres de l'arbre sont génériques : seule la forme des nœuds est inspectée, celle que `flowCore.ts` déclare.
     for (const chemin of participantsHorsDeLeurTest(v as ArbreDeFlow<unknown, { crewTestType?: unknown; chacun?: unknown }, unknown, unknown>))
       ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
+  });
+}
+
+/** Un Flow dont la racine porte un Test à elle, `test`, et dont chaque branche est l'arbre `branche` (`arbreDeFlow`) : une
+ *  seule union à son `kind`, où une racine inachevée garde sa variante. */
+export function racineDeFlow<E, T extends z.ZodType, C, D, B extends z.ZodType>(feuille: z.ZodType<E>, condition: z.ZodType<D>, cout: z.ZodType<C>, test: T, branche: B) {
+  type Racine = z.output<ReturnType<typeof noeudDeTest<T, B>>> | Exclude<z.output<B>, { kind: 'test' }>;
+  const racine = branchesDeFlow(feuille, condition, cout, test, branche, { noeuds: [] }) as unknown as z.ZodType<Racine>;
+  // Une branche prouve le placement de ses propres cibles : reste l'effet posé à la racine même.
+  return racine.superRefine((v, ctx) => {
+    const r = v as ArbreDeFlow<unknown, { crewTestType?: unknown; chacun?: unknown }, unknown, unknown>;
+    if (r.kind === 'effet' && participantsHorsDeLeurTest(r).length) ctx.addIssue({ code: 'custom', path: ['effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
   });
 }
 

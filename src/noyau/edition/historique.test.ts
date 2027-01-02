@@ -3,8 +3,9 @@
  * répondent, une écriture neuve efface le futur, au plus `CRANS_MAX` crans se gardent, la réécriture laisse le présent intact.
  */
 import { describe, expect, it } from 'vitest';
-import { emptyScene, type Scene } from '../monde/scene';
+import { type Scene } from '../monde/scene';
 import { annuler, CRANS_MAX, historiqueDe, poser, reecrire, retablir } from './historique';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const scene = (id: string): Scene => emptyScene(id, 2, 2);
 

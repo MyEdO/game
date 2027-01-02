@@ -1,5 +1,6 @@
 import { nomDe } from '../../engine/nom';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -13,8 +14,10 @@ import { evDuGeste, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { entreeDeFait, faitDObjet } from '../../engine/faits';
 import type { Applique, FaitDObjet, IssueDObjet } from '../../engine/faits';
-import type { AttackResult } from '../../engine/combat';
-import { coupSansJet, attackTestOf, armeALaBandeDuTir, rangeBandId } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
+import { coupSansJet, armeALaBandeDuTir } from '../../engine/toucheResolue';
+import { attackTestOf } from '../../engine/modeDeCombat';
+import { rangeBandId } from '../../engine/modificateursDAttaque';
 import { isEngaged, reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
 import { corpsDe, directionDesCorps, distanceDeContact } from '../monde/footprint';
@@ -56,7 +59,9 @@ import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { JetPourToucher } from '../../engine/items/armure';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { casesDeLaPoussee, payerLaReaction, reactionsDuBouclier, reactionSurDefenseGagnee } from './porteBouclier';
-import { isOutOfAction, COND, sansReactionAuxEtats, poserLEtat, perteSansCritique } from '../../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../../engine/poseDesEtats';
+import { sansReactionAuxEtats } from '../../engine/pionsDEtat';
+import { perteSansCritique } from '../../engine/conditions';
 import { zoneCovers } from '../monde/zones';
 import { immuniseAuxCritiques } from '../../engine/immunites';
 import { cloreLeCritique, ouvrirLeCritique } from '../../engine/suiviDesCritiques';
@@ -86,12 +91,8 @@ import {
 } from '../../engine/oups';
 import type { Maladresse, OupsResolved, DemandeDeCasse } from '../../engine/oups';
 import { lireSalveMisfire } from '../../engine/artilleryMisfire';
-import {
-  traumaAvecConvalescence,
-  dechirureFractureFicheId,
-  poserLesSequelles,
-  echelleDesDeplacementsSubis,
-} from '../../engine/trauma';
+import { traumaAvecConvalescence, dechirureFractureFicheId } from '../../engine/evolutionDesTraumas';
+import { poserLesSequelles, echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { effectiveWeaponDamage, solideSaveThreshold, sauvegardeImperdable, armeSousLaConsequence } from '../../engine/weaponDamage';
 import { directionDuCote, directionDuLanceur, scatter } from '../../engine/scatter';
 import type { DiceSpec } from '../../engine/dice';
@@ -129,7 +130,9 @@ import { MAIN_RENDUE } from '../effets/marche';
 import { fireTurnStartTriggers, ouvrirLesReperages, resolveActGates } from './turnHooks';
 import { effrayerDuBruit } from './entreeDansLAura';
 import { pushStep } from '../cascade';
-import { monoStep, idDansLaSequence, pushDie, tableStep } from '../rollSeam';
+import { monoStep, idDansLaSequence } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
+import { tableStep } from '../etapesATable';
 import { entreeDeDonnee, entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { reactionDeBouclierDeclaree, riposteDeclaree, poserLeRecul, type DefenseDuCoup } from './coup';
@@ -138,6 +141,7 @@ import { ouvrirEnVol, tomberDuCiel } from './vol';
 import { checkBattleOver } from './finDeCombat';
 import { jouerLeMouvementImpose } from './deplacementImpose';
 import { fuiteDeLaMontureNonDressee } from './gratuites';
+import { COND } from '../../engine/etatsNommes';
 
 /** La réaction de Porte-bouclier du défenseur `target`, déclarée par le défenseur surfacé, la première du cœur
  *  (`reactionsDuBouclier`) sinon, au bouclier de sa défense (`bouclierDeLaDefense`) ; coût, réserve et défense gagnée
@@ -236,7 +240,7 @@ function poserLeMalusDeLAction(get: Get, actif: Combatant, round: number): Entre
  * OUVRE LE TOUR de rang `turn`, point UNIQUE des deux ouvertures (`ouvrirLeRound`, `advanceTurn`) : les postures du tour
  * passé de l'actif expirent (Sur la défensive, LDB 13 l.110 ; Maniement de deux armes, LDB 10 l.763-769), ses effets de
  * début de tour (`fireTurnStartTriggers`) se jouent, puis tout ce que `loseTurn` lui doit, d'avant ou d'eux (`prendreLesPertes`), se
- * replie dans le budget du tour posé ; son gate d'action (`resolveActGates`, LDB 71 l.35) et ses Tests de repérage
+ * replie dans le budget du tour posé, dû encore si l'actif est hors de combat (`depenserLaDetermination` le prend à son réveil) ; son gate d'action (`resolveActGates`, LDB 71 l.35) et ses Tests de repérage
  * (`ouvrirLesReperages`, VDM 75 l.447) se jouent dans ce tour. Rend `false` quand le combat s'achève à l'ouverture.
  */
 export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
@@ -263,7 +267,7 @@ export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     if (!courant || courant.over) return false;
     partiEnVol = ouvrirEnVol(get, actif);
     if (partiEnVol) courant.partiEnVol = partiEnVol;
-    ({ movementUsed = 0, acted = false, reserveTenue } = prendreLesPertes(get(), courant, actif));
+    if (!isOutOfAction(actif, get().catalogue)) ({ movementUsed = 0, acted = false, reserveTenue } = prendreLesPertes(get(), courant, actif));
     if (actionDeLaMonturePrise(actif)) acted = true; // AA 67 l.13
     journaliser(get, set, poserLeMalusDeLAction(get, actif, courant.round), 'etat', { actorId: actif.id });
   }
@@ -719,7 +723,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       if ((!r.explosion && !r.rate?.detruite) || salve?.entry.strayFire) {
         const charge = chargeApresIncident(r, des);
         if (charge === 'chargee' || 'minuterie' in charge) {
-          garderLeCoup(objetDuNarratif(get().campaignNarratif, catalogue), auPoste, weapon, coup?.res.munition, catalogue); // DPG 27 l.17 ; DPG 30 l.165-167
+          garderLeCoup(objetDuNarratif(get().campaignNarratif, catalogue), auPoste, weapon, coup?.res.munition, log, { libelle: dataLabel(weapon.label) }, catalogue); // DPG 27 l.17 ; DPG 30 l.165-167
           if (charge !== 'chargee' && auPoste.mannedPoste) auPoste.mannedPoste.minuterie = charge.minuterie;
         } else unloadWeapon(auPoste, weapon, undefined, charge.degagement); // CRB 036 l.112 ; DPG 27 l.16 ; AA 79 l.51
       } else if (r.jetDuTest !== undefined) effrayerDuBruit(get, set, c, (entree) => log.push(entree));
@@ -785,7 +789,7 @@ export function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, a
   const { battle, catalogue: cat } = get();
   const cost = coutDeLaReactionDue(get(), defender, kind, parryWeapon, defenseGagnee);
   if (!battle || cost <= 0) return undefined;
-  payerLaReaction(get, defender, cost);
+  payerLaReaction(get, set, defender, cost);
   if (kind === 'degats') return 'degats';
   for (const d of corpsDuCouple(battle, defender)) desengagerLeCouple(battle, attacker, d); // CRB 021 l.592
   const repousse = corpsQuiRecule(battle.combatants, attacker);

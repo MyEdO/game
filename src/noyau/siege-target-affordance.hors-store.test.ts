@@ -5,18 +5,20 @@ import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { hoverTargeting } from './targeting';
+import { nomDe } from '../engine/nom';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import type { Scene } from './monde/scene';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Weapon } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * AFFORDANCE de ciblage joueur — une STRUCTURE de siège (mur Impénétrable, ADE II 29) n'est PAS une
- * cible d'attaque pour une arme SANS l'Atout Siège : « attaquer un rempart à l'épée » n'a pas de sens
- * (même gate que l'IA). Le survol retombe alors sur le déplacement (monter au rempart) au lieu d'un
- * « hors de portée » fantôme. Une arme à Atout Siège, elle, la rend ciblable.
+ * cible d'attaque pour une arme SANS l'Atout Siège (même gate que l'IA) : le survol la refuse, et le clic
+ * dit qu'aucune arme du porteur ne l'entame (#3007). Une arme à Atout Siège, elle, la rend ciblable.
  *
  * On dépose un `WallSeg.structure` (Mur en pierre = Impénétrable) sur la scène de fixture puis `lancerLeCombat` —
  * la structure devient un Combattant inerte ; le mode neutre (action null) = mode d'attaque.
@@ -45,14 +47,15 @@ function start(structId: string, seed = 1) {
 }
 
 describe('Affordance — structures réservées aux armes de siège', () => {
-  it('arme de mêlée ordinaire sur un Mur Impénétrable → aucun réticule (none) : le survol retombe sur le déplacement', () => {
+  it('arme de mêlée ordinaire sur un Mur Impénétrable : le survol refuse, le clic dit que nulle arme ne l’entame, sans ouvrir d’attaque (ADE II 29 l.191)', () => {
     const { S, H } = start('mur-en-pierre');
-    // Arme simple (épée, mêlée, SANS Atout Siège), au contact de la face de la structure.
     const sword = itemFromTrappingById('arme-simple', idsDeTest)!; sword.equipped = true;
-    H.items = [sword]; H.loadouts = undefined; H.activeLoadoutId = undefined; recomputeLoadout(H);
+    poserLInventaire(H, [sword]); H.loadouts = undefined; H.activeLoadoutId = undefined; recomputeLoadout(H);
     H.pos = { x: 1, y: 2 }; // adjacent à la face (2,2) de l'arête E
     expect(H.weapons.length).toBeGreaterThan(0); // sanity : une option d'arme existe
-    expect(hoverTargeting(banc.getState, H, S).kind).toBe('none'); // mur imparable à l'épée → pas de cible
+    expect(hoverTargeting(banc.getState, H, S)).toEqual({ kind: 'invalid', reason: 'structureInentamable' });
+    expect(cliquerSurLeCombattant(banc.getState, S.id, { confirm: true }), 'le clic est joué').toBe(true);
+    expect([banc.getState().refus?.raison, banc.getState().pendingCascade]).toEqual([{ motif: 'structureInentamable', qui: nomDe(H), cible: nomDe(S) }, null]);
   });
 
   it('arme à Atout Siège sur le même Mur → ciblable (PAS none)', () => {
@@ -61,6 +64,7 @@ describe('Affordance — structures réservées aux armes de siège', () => {
     const ram: Weapon = { label: 'Bélier', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [{ id: 'siege' }] } as Weapon;
     H.weapons = [ram];
     H.pos = { x: 1, y: 2 }; // au contact de la face exposée
-    expect(hoverTargeting(banc.getState, H, S).kind).not.toBe('none'); // l'Atout Siège franchit la gate
+    expect(hoverTargeting(banc.getState, H, S)).not.toMatchObject({ reason: 'structureInentamable' });
+    expect(hoverTargeting(banc.getState, H, S).kind).not.toBe('none');
   });
 });

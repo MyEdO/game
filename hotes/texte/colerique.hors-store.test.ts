@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { ENTREES_DU_BANC, surUnBancHorsTest } from '../../src/noyau/banc.testkit';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
 import { groupeDeScenario } from '../../src/scenes/test-scenarios/_heros';
-import { testScene } from '../../src/scenes/test-fixture';
-import { emptyScene, type SceneEntity } from '../../src/noyau/monde/scene';
+import { testScene } from '../../src/scenes/scene.testkit';
+import { type SceneEntity } from '../../src/noyau/monde/scene';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../src/noyau/coop';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from '../../src/noyau/persistance/save';
 import { ciblePsy } from '../../src/engine/psych/ciblage';
@@ -17,6 +17,7 @@ import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuC
 import { drFixe } from '../../src/engine/tests.testkit';
 import { incantationEnCours, reglerLIncantation } from '../../src/noyau/etapeDIncantation';
 import { jeterLIncantation } from '../../src/noyau/incantation.testkit';
+import { emptyScene } from '../../src/noyau/monde/sceneNeuve';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 

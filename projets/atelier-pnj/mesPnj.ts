@@ -11,10 +11,9 @@ import { brouillonALaForme } from '../../src/hote/brouillonEcrit';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import { ecrireLeTexte, lireLeTexte, retirerLaCle } from '../../src/lib/stockage';
 import { entreeDe, etatCivilDuBrouillon, refusDeLEdition, humanizeRefus, refusDuBrouillon, toBrass, type CampDeLaRencontre } from '../../src/noyau';
+import { aLaBourse, bourseDuPersonnage } from './possessions';
 import {
-  aLaBourse,
   auNomFixe,
-  bourseDuPersonnage,
   etapeFermee,
   catalogue,
   duSexe,
@@ -25,12 +24,12 @@ import {
   parseSceneDeProjet,
   physiqueEnUneLigne,
   ProjetRefuse,
-  suiviALaDivinite,
   type BrouillonSuivi,
   type CreatorDraft,
   type Scene,
   type SceneEntity,
 } from './atelier';
+import { suiviALaDivinite } from './magie';
 import { CLE_DU_PNJ_EN_COURS_V2, CLE_DU_STOCKAGE_V2, convertirLeDocumentV2 } from './conversion-v2';
 import { CLE_DU_PNJ_EN_COURS_V3, CLE_DU_STOCKAGE_V3, convertirLeDocumentV3 } from './conversion-v3';
 import { CLE_DU_PNJ_EN_COURS_V4, CLE_DU_STOCKAGE_V4, convertirLeDocumentV4 } from './conversion-v4';

@@ -4,7 +4,7 @@ import { effectOnSchema, effectTriggerSchema, natureDEntreeSchema } from '../../
 import { genreDArmeSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { type PeriodeDHorloge } from '../../data/schemas/grammaire/valeurs/durees';
 import { MINUTES_PER_DAY, estPeriodeDHorloge } from '../../engine/clock';
-import { pluriel, t } from '../../i18n';
+import { t } from '../../i18n';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { humanizeCondition } from './mots/conditions';
@@ -19,7 +19,7 @@ export const onLabel = (on: TriggeredEffect['on'], cat: Catalogue): string =>
     ? 'station' in on
       ? t(on.vacante ? 'codex.on.stationVacante' : 'codex.on.station', { station: refLabel('stations', on.station, undefined, cat) }) + (on.enMarche ? t('codex.on.enMarche') : '')
       : 'pick' in on
-      ? t(on.sizeAtMost === 'soi' ? 'codex.on.engagesTaille' : 'codex.on.engages', { n: on.max, s: pluriel(on.max) })
+      ? t(on.sizeAtMost === 'soi' ? 'codex.on.engagesTaille' : 'codex.on.engages', { n: on.max })
       : t(on.auHasard ? 'codex.on.uneAuHasard' : 'codex.on.lesCibles')
         + t(on.near === 'soi' ? 'codex.on.rayonSoi' : 'codex.on.rayonVictime', { m: humanizeFormula(on.radiusM, cat) })
         + (on.radiusInnerM !== undefined ? t('codex.on.auDela', { m: on.radiusInnerM }) : '')

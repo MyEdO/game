@@ -5,9 +5,10 @@
  */
 import type { CasesDuNiveau, Combatant } from './types';
 import { modeleDe } from './modeleDeProgression';
+import { priceToMoney, toBrass } from './money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { bandesDe, repondAuJoker, type BrancheDeDotation, type ObjetPossede } from '../data/schemas/catalogue/objets';
+import { armesChoisissables, bandesDe, repondAuJoker, type BrancheDeDotation, type ObjetPossede } from '../data/schemas/catalogue/objets';
 import { dotationsEchangeables } from '../data/schemas/catalogue/echanges';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import type { DotationDePossession, ObjetDeCatalogue, TrappingRef } from '../data/schemas/grammaire/reference';
@@ -62,6 +63,31 @@ export const possessionRequiseManquante = (hero: Combatant, cat: Catalogue): rea
 /** Les dotations du niveau SUIVANT de la carrière courante de `hero`. */
 const dotationsDuNiveauSuivant = (hero: Combatant, cat: Catalogue): readonly TrappingRef[] =>
   ligneDuHeros(hero, hero.career ?? '', cat).find((l) => l.niveau === (hero.careerLevel ?? 1) + 1)?.trappings ?? [];
+
+/** Les armes qu'un joker propose à qui doit en acquérir une. MyEdO/game#7875 */
+const ARMES_PROPOSEES = 3;
+
+/** Les objets dont l'acquisition cocherait encore une case à `hero`, une liste par dotation du niveau SUIVANT non cochée : ceux qu'elle nomme, ou, d'une
+ *  arme au choix, les moins chères qu'il n'a pas ; aucune hors d'un modèle à cases, ou le seuil du niveau atteint. PUR. CRB 018 l.21-25 ; CRB 048 l.45 */
+export function objetsACocher(hero: Combatant, cat: Catalogue): string[][] {
+  const { passage } = modeleDe(hero), career = hero.career ?? '', niveau = hero.careerLevel ?? 1;
+  if (passage.type !== 'cases' || casesDuNiveau(hero, career, niveau) >= (passage.seuils[niveau - 1] ?? 0)) return [];
+  const cochees = hero.casesDeCarriere?.[career]?.[niveau]?.dotations ?? [];
+  const objets = (ref: TrappingRef | BrancheDeDotation | ObjetDeCatalogue | DotationDePossession): string[] => {
+    if ('pick' in ref) return ref.of.flatMap(objets);
+    if ('lot' in ref) return ref.lot.flatMap(objets);
+    if ('wildcard' in ref) {
+      return ref.wildcard !== 'arme' ? [] : armesChoisissables(cat).filter((a) => couvre(ref, a, cat) && !hero.items?.some((i) => i.trappingId === a.id))
+        .map((a) => ({ id: a.id, prix: entreeDe('trappings', a.id, cat)?.price })).flatMap(({ id, prix }) => (prix ? [{ id, sous: toBrass(priceToMoney(prix)) }] : []))
+        .sort((a, b) => a.sous - b.sous).slice(0, ARMES_PROPOSEES).map(({ id }) => id);
+    }
+    return 'id' in ref ? [ref.id] : [];
+  };
+  return dotationsDuNiveauSuivant(hero, cat).flatMap((ref, i) => {
+    const ids = cochees.includes('id' in ref ? ref.id : `#${i}`) ? [] : objets(ref);
+    return ids.length ? [ids] : [];
+  });
+}
 
 /** Coche, une seule fois par dotation, la case de la dotation du niveau SUIVANT de la carrière courante qui couvre
  *  l'objet ou la possession `objet` (`couvre`) ; celles de toutes les dotations qu'elle couvre pour une armure d'une

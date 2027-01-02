@@ -81,7 +81,7 @@ describe('registre du Codex sous le couple bibliothèque et catalogue', () => {
     ] as const) {
       const fiche = codexLookupById('skills', ID_DE_LA_COMPETENCE, bibliotheque, catalogue);
       expect(fiche).toMatchObject({ id: ID_DE_LA_COMPETENCE, label, source: { book, page: 1 } });
-      expect(fiche?.meta).toContainEqual({ label: 'Spécialisations', value: specialisation });
+      expect(fiche?.meta).toContainEqual({ cle: 'codex.fiche.specialisations', label: 'Spécialisations', value: specialisation });
     }
   });
 

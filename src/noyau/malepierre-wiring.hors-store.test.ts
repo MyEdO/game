@@ -8,18 +8,19 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castNearCorruption } from './combat/finDeCombat';
+import { castNearCorruption } from './combat/contagionsDeFin';
 import { FLOWS } from './rollFlowSpecs';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
-import { withCastTestDRMods } from '../engine/magic';
+import { withCastTestDRMods } from '../engine/testDeMagie';
 import { findSpellById } from '../data/index';
 import { corruptionDue } from './corruptionDue.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,7 +55,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
   it('OFF (Livre de base) : le doublement reste ACTIF — règle INCONDITIONNELLE (`LDB 46 l.176`) — mais la réserve ne bouge JAMAIS (la finitude est un apport VDM seul)', () => {
     const w = sorcier();
     const carried = itemFromTrappingById('malepierre-brute', idsDeTest)!;
-    w.items = [carried];
+    poserLInventaire(w, [carried]);
     const res = rollWithMalepierre(w);
     expect(res.malepierreConsumed).toBeGreaterThan(0);
     banc.getState().jetValider('cascade');
@@ -67,7 +68,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     reglerLaPartie(RULE, true);
     const w = sorcier();
     const carried = itemFromTrappingById('malepierre-brute', idsDeTest)!;
-    w.items = [carried];
+    poserLInventaire(w, [carried]);
     banc.setState({ party: [w] });
     banc.getState().incanterLeSort(w.id, spellId, w.id);
     jeterLIncantation(banc.getState());
@@ -87,7 +88,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     const w = sorcier();
     w.fortune = 1; // requis par `opBonusSL` pour dépenser la Chance
     const carried = itemFromTrappingById('malepierre-brute', idsDeTest)!;
-    w.items = [carried];
+    poserLInventaire(w, [carried]);
     banc.setState({ party: [w] });
     banc.getState().incanterLeSort(w.id, spellId, w.id);
     jeterLIncantation(banc.getState());
@@ -108,7 +109,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     const epuisee = itemFromTrappingById('malepierre-brute', idsDeTest)!;
     epuisee.niReserve = 0;
     const intacte = itemFromTrappingById('malepierre-brute', idsDeTest)!;
-    w.items = [epuisee, intacte];
+    poserLInventaire(w, [epuisee, intacte]);
     const res = rollWithMalepierre(w);
     expect(res.malepierreConsumed).toBeGreaterThan(0); // la SECONDE pierre est trouvée, pas ignorée en bloc
     banc.getState().jetValider('cascade');
@@ -122,14 +123,14 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     const w = sorcier();
     const carried = itemFromTrappingById('malepierre-brute', idsDeTest)!;
     carried.niReserve = 0;
-    w.items = [carried];
+    poserLInventaire(w, [carried]);
     const res = rollWithMalepierre(w);
     expect(res.malepierreConsumed ?? 0).toBe(0);
   });
 
   it('« Se trouver à proximité d\'une malepierre » (LDB 19 l.40) : porter l\'objet expose le porteur aux Influences malveillantes, MÊME option OFF', () => {
     const w = sorcier();
-    w.items = [itemFromTrappingById('malepierre-brute', idsDeTest)!];
+    poserLInventaire(w, [itemFromTrappingById('malepierre-brute', idsDeTest)!]);
     banc.setState({ party: [w] });
     expect(castNearCorruption(banc.getState, w)).toBe(true);
   });
@@ -137,7 +138,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
   it('LDB 46 l.176 « … entraîne une influence corruptrice » : le Test d’Exposition Modérée (LDB 19 l.51) s’ouvre chez le lanceur', () => {
     reglerLaPartie(RULE, true);
     const w = sorcier();
-    w.items = [itemFromTrappingById('malepierre-brute', idsDeTest)!];
+    poserLInventaire(w, [itemFromTrappingById('malepierre-brute', idsDeTest)!]);
     banc.setState({ party: [w], journal: [] });
     banc.getState().incanterLeSort(w.id, spellId, w.id);
     jeterLIncantation(banc.getState());
@@ -151,7 +152,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     const w = sorcier();
     w.resilience = 1; // requis pour ouvrir la Résilience (LDB 17 l.68)
     const carried = itemFromTrappingById('malepierre-brute', idsDeTest)!;
-    w.items = [carried];
+    poserLInventaire(w, [carried]);
     banc.setState({ party: [w] });
     banc.getState().incanterLeSort(w.id, spellId, w.id);
     banc.getState().jetForcerLaReussite('cascade', idDeLIncantation(banc.getState())); // au lieu du jet, ouvre `forcee` (LDB 17 l.68) — requis avant `jetImposerLeResultat('incantation')`

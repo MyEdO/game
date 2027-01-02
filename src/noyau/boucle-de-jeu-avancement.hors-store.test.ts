@@ -3,16 +3,16 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { flowFromEffects } from './monde/flow';
 import { buildAdvancementView } from './monde/advancement';
-import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
-import { talentConcrete } from '../data';
+import { refLabel } from '../data/index';
 import { caracDeProfil, blessuresPosees } from '../engine/characteristics';
 import { humanizeRefus } from './codex/refus';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
-import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
+import { creneauxDuHeros, designationDeCompetence } from './progressionDuHeros';
 import { banc, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeJeu();
 
@@ -70,6 +70,17 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     expect(h0().characteristics.endurance).toBe(40);
     expect(h0().wounds.max).toBe(14);
     expect(h0().wounds.current).toBe(14);
+  });
+
+  it('Voyageur aguerri : la région achetée est de carrière, 10 PX, et ferme les autres (LDB 11 l.204)', () => {
+    set1(mkHero({ xp: 1000, talents: [{ talentId: 'voyageur-aguerri', times: 1 }] }));
+    const regions = () => buildAdvancementView(banc.getState(), h0()).skills.flatMap((r) => (r.skill.id === 'savoir' && r.inCareer ? [r.skill.spec] : []));
+    expect(regions()).toEqual(expect.arrayContaining(['altdorf', 'reikland']));
+    expect(regions()).not.toContain('region');
+    banc.getState().acheterLaCompetence('h', { id: 'savoir', spec: 'altdorf' });
+    expect([h0().xp, regions().includes('altdorf'), regions().includes('reikland')]).toEqual([990, true, false]);
+    banc.getState().acheterLaCompetence('h', { id: 'savoir', spec: 'reikland' });
+    expect([h0().xp, h0().skills.filter((x) => x.id === 'savoir').map((x) => x.spec)]).toEqual([990, ['altdorf']]);
   });
 
   it('acheterLaCompetence : Compétence connue in-carrière (Charme) +1, coût 10', () => {
@@ -200,21 +211,21 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     expect(h0().careerSlotChoices?.['conseiller']?.[slot.slotKey]).toBe('savoir-vivre|criminels');
     expect(h0().xp).toBe(1000); // gratuit
     banc.getState().acheterLeTalent('h', { id: 'savoir-vivre', spec: 'criminels' });
-    expect(h0().talents.find((t) => talentConcrete(t) === 'Savoir-vivre (Criminels)')!.times).toBe(2);
+    expect(h0().talents.find((t) => refLabel('talents', { id: t.talentId, spec: t.spec }) === 'Savoir-vivre (Criminels)')!.times).toBe(2);
     expect(h0().xp).toBe(800); // 2ᵉ acquisition = 200 PX (LDB 07 l.105)
     // Le slot étant désigné, une AUTRE spec est hors carrière → refusée (l.97).
     banc.getState().acheterLeTalent('h', { id: 'savoir-vivre', spec: 'nobles' });
-    expect(h0().talents.find((t) => talentConcrete(t) === 'Savoir-vivre (Nobles)')).toBeUndefined();
+    expect(h0().talents.find((t) => refLabel('talents', { id: t.talentId, spec: t.spec }) === 'Savoir-vivre (Nobles)')).toBeUndefined();
   });
 
   it('emplacement « (Au choix) » : l\'achat via un slot libre le DÉSIGNE automatiquement', () => {
     set1(mkHero({ xp: 1000, career: 'conseiller' }));
     banc.getState().acheterLeTalent('h', { id: 'savoir-vivre', spec: 'nobles' });
-    expect(h0().talents.find((t) => talentConcrete(t) === 'Savoir-vivre (Nobles)')!.times).toBe(1);
+    expect(h0().talents.find((t) => refLabel('talents', { id: t.talentId, spec: t.spec }) === 'Savoir-vivre (Nobles)')!.times).toBe(1);
     expect(Object.values(h0().careerSlotChoices?.['conseiller'] ?? {})).toContain('savoir-vivre|nobles');
     // Slot consommé : une autre spec n'est plus achetable dans CETTE carrière.
     banc.getState().acheterLeTalent('h', { id: 'savoir-vivre', spec: 'criminels' });
-    expect(h0().talents.find((t) => talentConcrete(t) === 'Savoir-vivre (Criminels)')).toBeUndefined();
+    expect(h0().talents.find((t) => refLabel('talents', { id: t.talentId, spec: t.spec }) === 'Savoir-vivre (Criminels)')).toBeUndefined();
   });
 
   it('op px sur le groupe : octroie les PX à TOUT le groupe (via trigger)', () => {

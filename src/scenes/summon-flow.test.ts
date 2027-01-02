@@ -3,9 +3,9 @@ import { describe, it, expect } from 'vitest';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { applySummon, purgeExpiredSummons } from '../noyau/summonFlow';
-import type { BattleState } from '../noyau/etat';
+import type { BattleState } from '../noyau/etatDeBataille';
 import type { Get, Set as SetFn } from '../noyau/flowTypes';
-import { emptyScene, type Scene } from '../noyau/monde/scene';
+import { type Scene } from '../noyau/monde/scene';
 import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
 import { atteignables, cheminsVersLeCatalogue } from './partage.testkit';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
@@ -18,6 +18,8 @@ import { LIVRE_DU_PERSONNAGE, terrainDeTest } from '../noyau/monde/sceneCatalogu
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { issueDeMarge } from '../engine/issueDeTest';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
+import type { Compagnie } from '../noyau/etat';
 
 const sol = 'sol-de-l-invocation';
 const passage = 'passage-de-l-invocation';
@@ -58,8 +60,8 @@ const cataloguePrive = (
     capabilities: { psychType: idDeFixtureSousCatalogue('psychology', psychologie, undefined, vide) },
   }],
   'spells.json': [{
-    id: idSort, type: 'spells', label: 'Invocation du banc', famille: 'arcane', ecole: 'Magie des Arcanes',
-    subType: null, cn: null, range: null, target: null, duration: { kind: 'rounds', value: 2 },
+    id: idSort, type: 'spells', label: 'Invocation du banc', famille: 'arcane', 
+    cn: null, range: null, target: null, duration: { kind: 'rounds', value: 2 },
     desc: 'Invoque deux créatures du banc.', source,
     effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{
       op: 'summon', creature: { id: squelette }, count: 2, addTraits: [{ id: idTrait, value: 2 }],
@@ -86,7 +88,7 @@ function battle(combatants: BattleState['combatants'], round = 1): BattleState {
 }
 
 function harness(b: BattleState, cat = catalogue, sc = scene(cat)) {
-  let state = { battle: b, scene: sc, catalogue: cat };
+  let state = { battle: b, scene: sc, catalogue: cat, compagnies: [] as Compagnie[] };
   const get: Get = () => state as ReturnType<Get>;
   const set: SetFn = (patch) => {
     const ecrit = typeof patch === 'function' ? patch(get()) : patch;

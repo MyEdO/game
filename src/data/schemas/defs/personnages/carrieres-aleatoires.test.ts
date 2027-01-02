@@ -135,7 +135,7 @@ describe('carrieres-aleatoires.json — colonnes, portions et couverture du dé'
   it('REFUSE, en la nommant, une portion qui porte un dé : elle se tire au dé de sa colonne (MDG 39 l.9)', () => {
     const docs = clone();
     doc(docs, 'cotiers-humain').die = { n: 1, sides: 100 };
-    expect(validateDataset(FICHIER, docs, catalogueDuProcessus())).toMatch(/« die » n’appartient qu’au\(x\) cas kind « colonne, variante » — refusée sur « cotiers-humain » \(kind « portion »\)/);
+    expect(validateDataset(FICHIER, docs, catalogueDuProcessus())).toMatch(/« die » n’appartient qu’au cas kind « colonne, variante » — refusée sur « cotiers-humain » \(kind « portion »\)/);
   });
 
   it('REFUSE, en la nommant, une colonne sans dé (LDB 05 l.214)', () => {
@@ -153,10 +153,10 @@ describe('carrieres-aleatoires.json — colonnes, portions et couverture du dé'
   it('REFUSE, en la nommant, `tableauDuLdb` sur une portion et sur une variante : la portée est un fait de la colonne (AA 10 l.5 ; VDM 14 l.17)', () => {
     const surPortion = clone();
     doc(surPortion, 'cotiers-humain').tableauDuLdb = true;
-    expect(validateDataset(FICHIER, surPortion, catalogueDuProcessus())).toMatch(/« tableauDuLdb » n’appartient qu’au\(x\) cas kind « colonne » — refusée sur « cotiers-humain » \(kind « portion »\)/);
+    expect(validateDataset(FICHIER, surPortion, catalogueDuProcessus())).toMatch(/« tableauDuLdb » n’appartient qu’au cas kind « colonne » — refusée sur « cotiers-humain » \(kind « portion »\)/);
     const surVariante = clone();
     doc(surVariante, 'variantes-sorcier').tableauDuLdb = true;
-    expect(validateDataset(FICHIER, surVariante, catalogueDuProcessus())).toMatch(/« tableauDuLdb » n’appartient qu’au\(x\) cas kind « colonne » — refusée sur « variantes-sorcier » \(kind « variante »\)/);
+    expect(validateDataset(FICHIER, surVariante, catalogueDuProcessus())).toMatch(/« tableauDuLdb » n’appartient qu’au cas kind « colonne » — refusée sur « variantes-sorcier » \(kind « variante »\)/);
   });
 
   it('REFUSE, en la nommant, une portée `colonnes` sur une variante', () => {

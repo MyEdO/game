@@ -2,6 +2,7 @@
  *  suites des projets. MyEdO/game#7566, MyEdO/game#7594 */
 import { exporterLaSauvegarde, type Jeu, type SaveGame } from '../noyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { ouvrirAuDepartRetenu } from './departsRetenus.testkit';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { jouerLesGestesAttendus } from './rencontre';
 import { ouvrirLaRencontre } from './tour';
@@ -9,7 +10,7 @@ import { ouvrirLaRencontre } from './tour';
 type CompagnieDeDepart = NonNullable<SaveGame['data']['compagnies']>[number];
 
 /** L'assaut du lieu `lieu` à la graine de tour `graine` : `camps` prépare la sauvegarde de départ et y désigne les
- *  compagnies assaillantes puis celles qui défendent, toutes amenées au lieu. */
+ *  compagnies assaillantes puis celles qui défendent, toutes amenées au lieu, et seules en jeu avec celle du groupe. */
 interface AssautDeTest { lieu: IdDeLieu; graine: number; camps: (save: SaveGame) => readonly [CompagnieDeDepart[], CompagnieDeDepart[]] }
 
 /** Où en est la porte d'un assaut : le round en cours, et celui où elle n'a plus eu de Blessures. */
@@ -18,14 +19,17 @@ interface EtatDeLaPorte { round: number; porteAZero: number | undefined }
 /** L'assaut `assaut` d'une partie neuve de `jeu`, joué jusqu'à la chute d'une porte, la fin de la bataille, ou ce que
  *  `prouve` attend de sa porte (issue `prouvee`) : son issue, son round, celui où une porte n'a plus de Blessures
  *  (`porteAZero`), sa scène, et l'effectif de chaque camp. */
-export function jouerUnAssaut({ contenu, ouvrir, sauver, recharger }: PartieDeCampagne, { lieu, graine, camps }: AssautDeTest, prouve: (p: EtatDeLaPorte) => boolean = () => false) {
-  const neuve = ouvrir(1);
+export function jouerUnAssaut(campagne: PartieDeCampagne, { lieu, graine, camps }: AssautDeTest, prouve: (p: EtatDeLaPorte) => boolean = () => false) {
+  const { contenu, sauver, recharger } = campagne, neuve = ouvrirAuDepartRetenu(campagne)(1);
   const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, '2026-01-01T00:00:00.000Z'))) as SaveGame;
   neuve.partie.fermer();
   const enPresence = camps(save);
   const ici = { lieu };
   const [assaillants, defenseurs] = enPresence.map((camp) => camp.map((c) => c.id));
-  save.data.compagnies = save.data.compagnies!.map((c) => ([...assaillants, ...defenseurs].includes(c.id) ? { ...c, position: ici } : c));
+  save.data.compagnies = save.data.compagnies!.flatMap((c) => {
+    const presente = enPresence.flat().find((p) => p.id === c.id);
+    return presente ? [{ ...presente, position: ici }] : c.id === save.data.compagnieDuGroupe ? [c] : [];
+  });
   const { tourDeCampagne, lignesAuJournal: rang } = save.data;
   const [attaque, defense] = enPresence.map((camp) => camp.map((c) => ({ id: c.id, nom: c.label })));
   save.data.faitsDuTour = [...save.data.faitsDuTour, { rang, fait: { genre: 'rencontre', numero: tourDeCampagne!.numero, minute: save.data.gameTime, lieu: { id: lieu, nom: lieu }, camps: [attaque, defense] } }];

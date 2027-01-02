@@ -12,7 +12,7 @@ import { blessuresPosees } from './characteristics';
 import { totalDuDe } from './dice';
 import { ELAN_NUL } from './elan';
 import type { FabriqueDId } from './fabriqueDId';
-import { evalCondition } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
 import { groupsFor } from './groups';
 import { attacherLaMutation } from './items/usure';
 import { emptyArmour } from './items/charge';
@@ -47,16 +47,19 @@ export function sujetDesOptions({ speciesId, careerId }: { speciesId: string; ca
   return { ...sujet, wounds: blessuresPosees(sujet, 0, 0, cat) };
 }
 
+/** Ce que lit la Condition d'une option : `sujet` seul, et le groupe qu'il fait à lui seul. */
+const contexteDeLOption = (sujet: Combatant, cat: Catalogue): ConditionCtx => ({ ...conditionLockCtx(sujet, cat), party: [sujet] });
+
 /** Les options offertes à `sujet` sous `cat` : ouvertes par leur règle, leur `when` tenu. */
 export function optionsOffertes(sujet: Combatant, cat: Catalogue): OptionDeCreation[] {
-  const ctx = conditionLockCtx(sujet, cat);
+  const ctx = contexteDeLOption(sujet, cat);
   return collectionDuCatalogue('optionsDeCreation', cat).filter((o) => ouvertParSaRegle(o, cat) && evalCondition(o.when, ctx, cat));
 }
 
 /** Le résultat de d100 que `sujet` ne doit pas dépasser pour prendre `option` ; `null` : elle se choisit. HEPG 19 l.13 */
 export function seuilDAcces(option: OptionDeCreation, sujet: Combatant, cat: Catalogue): number | null {
   if (!option.acces || (option.acces.libreSous && regleActive(option.acces.libreSous.id, cat))) return null;
-  const ctx = conditionLockCtx(sujet, cat);
+  const ctx = contexteDeLOption(sujet, cat);
   return option.acces.chances.find((c) => !c.when || evalCondition(c.when, ctx, cat))?.pct ?? 0;
 }
 
@@ -123,7 +126,7 @@ function octroyer(hero: Combatant, prises: readonly PriseDOption[], garde: (op: 
 
 /** Pose au héros assemblé `hero` ce que ses options `prises` lui donnent et lui coûtent : les plafonds de réserve, ce que
  *  vaut l'absence de Points supplémentaires (`sansPoints`), l'octroi de la rangée choisie, puis la première branche tenue de
- *  chaque rangée vécue ; Chance et Détermination restent sous leur maximum. DPG 19 l.99 ; HEPG 19 l.23, l.27 ;
+ *  chaque rangée vécue ; Chance et Détermination suivent la hausse de leur maximum et restent dessous. DPG 19 l.99 ; HEPG 19 l.23, l.27 ;
  *  HEPG 20 l.19-26 */
 export function appliquerLesOptions(hero: Combatant, prises: readonly PriseDOption[], sansPoints: boolean, idNeuf: FabriqueDId, cat: Catalogue): void {
   if (!prises.length) return;
@@ -131,8 +134,9 @@ export function appliquerLesOptions(hero: Combatant, prises: readonly PriseDOpti
     if (reserves?.plafond !== undefined) for (const r of reserveVarieeSchema.options) ecrireLaReserve(hero, r, Math.min(0, reserves.plafond - valeurDeLaReserve(hero, r)), cat);
     if (sansPoints && reserves?.sansSupplementaire) poser(hero, option, reserves.sansSupplementaire, undefined, idNeuf, cat);
   }
+  const avant = maximaDesReserves(hero, cat);
   octroyer(hero, prises, () => true, idNeuf, cat);
-  for (const [champ, max] of Object.entries(maximaDesReserves(hero, cat)) as ['fortune' | 'resolve', number][]) hero[champ] = Math.min(hero[champ] ?? 0, max);
+  for (const [champ, max] of Object.entries(maximaDesReserves(hero, cat)) as ['fortune' | 'resolve', number][]) hero[champ] = Math.min((hero[champ] ?? 0) + Math.max(0, max - (avant[champ] ?? 0)), max);
 }
 
 /** Pose au héros `hero`, assemblé d'une fiche qui écrit déjà ses réserves, ses Talents et ses Caractéristiques, le reste de

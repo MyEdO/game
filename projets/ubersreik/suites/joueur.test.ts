@@ -1,31 +1,41 @@
 // @vitest-environment jsdom
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
+import { pageDeCampagne } from '../../../hotes/pions/pageDeCampagne';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
-import { EN_SCENE, partieJoueurA, recruterUnPretire, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import {
+  EN_SCENE,
+  partieJoueurA,
+  recruterUnPretire,
+  verifierLaPartieJoueur,
+  verifierLEcranTitre,
+  verifierLeVoyage,
+} from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { flowFromEffects } from '../../../src/noyau/index';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
-import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/brouillon';
+import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/tiragesDuBrouillon';
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { contenu } from '../contenu';
 import { demarrer } from '../page';
 import { VIE_DE_LA_PAGE } from '../../../hotes/pions/page';
 import { partie } from '../partie';
-import { guerreOuverte } from './guerreOuverte.testkit';
+import { enPetit, guerreOuverte } from './guerreOuverte.testkit';
 
 beforeAll(() => history.replaceState(null, '', '?jeu'));
 afterAll(() => history.replaceState(null, '', location.pathname));
 
-verifierLaPartieJoueur({ demarrer, partie }, 'ubersreik', 'Roche Noire', 'La Marktplatz');
+verifierLaPartieJoueur({ demarrer, partie }, 'ubersreik', 'Roche Noire');
+verifierLEcranTitre({ demarrer, partie }, 'La Marktplatz');
 
 describe('La ville en guerre ouverte', () => {
   let paix: () => void;
   beforeAll(() => { paix = guerreOuverte(); });
   afterAll(() => paix());
-  verifierLeVoyage({ demarrer, partie }, 'Le Bastion', 'Wurfel');
+  const page = pageDeCampagne({ partie: enPetit, joueur: contenu, titre: 'Ubersreik', depart: 'marktplatz', adresse: import.meta.url, enScene: {} });
+  verifierLeVoyage({ demarrer: page, partie: enPetit }, 'Le Bastion', 'Wurfel');
 });
 
 describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {

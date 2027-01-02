@@ -27,7 +27,7 @@
 //      qui suit, si elle s'ouvre sur l'une des 1res lignes de la page (`ouvreSurLaPage`) et avant
 //      l'ancre du folio supérieur.
 //   7. Repli (`localiserTete`) : dans chaque ordre, la 1re fenêtre à match UNIQUE dans le fichier
-//      (clé `cle` de `sonde-titres.mjs` ; `headAnchor` de `reanchor.mjs` sur `buildTightIndex`, puis
+//      (clé `cle` de `typo-de-titre.mjs` ; `headAnchor` de `reanchor.mjs` sur `buildTightIndex`, puis
 //      `compactAnchor` sur `buildCompactIndex`, index SANS espace des lettres éclatées), tombant
 //      entre les ancres des folios voisins (`folioBounds`) ; trouvée au décalage s>0, elle REMONTE
 //      sur les lignes `.md` dont tous les mots sont parmi les s lignes sautées (`remonter`). La tête
@@ -56,9 +56,11 @@ import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { livreDuSigle, pdfDuSigle, premiereLigneDeContenu } from './_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
-import { estSeparateur, numeroDuFichier, plageDeLigne1, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
+import { estSeparateur } from '../../src/data/schemas/source/decoupe/table.ts'
+import { numeroDuFichier, plageDeLigne1 } from '../../src/data/schemas/source/decoupe/chapitre.ts'
+import { stripSpans } from '../../src/data/schemas/source/decoupe/bloc.ts'
 import { MIN_QUOTE_LEN, offsetToLine, headAnchor } from './reanchor.mjs'
-import { cle } from './sonde-titres.mjs'
+import { cle } from './typo-de-titre.mjs'
 import { lignes } from './lib/colonnes.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 

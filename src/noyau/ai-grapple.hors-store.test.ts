@@ -4,17 +4,19 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { chooseEnemyAction } from './monde/ai';
 import { EnemyTurnInput } from './monde/ai/contrat';
-import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { spawnEnemy } from './monde/spawn';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { areGrappling } from '../engine/grapple';
-import { stacks, projeterLesEtats } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { projeterLesEtats } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -97,7 +99,7 @@ describe('IA Empoignade — dispatch (runEnemyAI) : l’Empoigné LUTTE, le tire
     projeterLesEtats(e, [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }]);
     const h = herosDeScenario(idsDeTest, 'sorcier');
     h.id = 'h'; h.pos = { x: 6, y: 5 }; h.engagedWith = ['e']; poserLElan(h, 0);
-    h.grapplingWith = ['e']; h.wounds = blessuresDeBase(30, 30, h);
+    h.grapplingWith = ['e']; poserLesBlessures(h, blessuresDeBase(30, 30, h));
     const battle = {
       combatants: [e, h], order: ['e', 'h'], baseOrder: ['e', 'h'], turn: 0, round: 1,
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -113,6 +115,10 @@ describe('IA Empoignade — dispatch (runEnemyAI) : l’Empoigné LUTTE, le tire
     const log = aiTurnLog();
     const last = log[log.length - 1];
     expect(last?.action.startsWith('empoignade')).toBe(true); // a LUTTÉ
+    const [adverse] = banc.getState().pendingCascade!.participants;
+    expect([adverse.kind, adverse.actorId, adverse.result, banc.getState().battle!.acted], 'le tour attend la Force du héros').toEqual(['adverseDuTestOppose', 'h', null, false]);
+    banc.getState().jetLancer('cascade', adverse.id);
+    banc.getState().jetValider('cascade');
     expect(banc.getState().battle!.acted).toBe(true); // le Test opposé EST l'Action (l.159)
   });
 

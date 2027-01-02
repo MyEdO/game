@@ -12,7 +12,7 @@ import { touchActors } from '../combatOrParty';
 import { lacherLaTenue } from '../../engine/items/lacher';
 import { armeTenueDe } from '../../engine/items/lots';
 import { crochetDuSol } from '../objetsAuSol';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { desDeBrisDeLame } from '../../engine/oups';
 import { bus, EVT } from '../bus';
 import { MAIN_RENDUE } from '../effets/marche';

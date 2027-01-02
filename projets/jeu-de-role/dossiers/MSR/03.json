@@ -1,0 +1,2998 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "43f0b6e25a8c4d5d0ad2bea63e774a235e8bab04"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Avant de quitter les Crêtes Noires, les aventuriers doivent avoir mis fin à la menace gobeline et obtenu des informations sur Etelka Herzen, la Couronne Rouge et les Collines Stériles.",
+      "ref": [
+        "MSR 35 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Les aventuriers ne doivent pas pouvoir atteindre Wittgendorf sans être d'abord allés aux Collines Stériles puis retournés à la tour à signaux.",
+      "ref": [
+        "MSR 27 l.35"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "La rencontre au château Wittgenstein, si elle est jouée, ancre l'emplacement du château dans l'esprit des joueurs sans les pousser à le visiter tout de suite, dans une atmosphère menaçante : les comptes se règlent plus tard.",
+      "ref": [
+        "MSR 26 l.5",
+        "MSR 26 l.23"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Si au moins un des deux nains de la taverne est tué, leur clan déclare une vendetta contre les aventuriers.",
+      "ref": [
+        "MSR 27 l.37",
+        "MSR 28 l.5"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Pour mettre fin à la vendetta, les aventuriers doivent prouver que les nains ne sont pas responsables des raids.",
+      "ref": [
+        "MSR 28 l.9"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "À l'arrivée des aventuriers aux Crêtes Noires, Etelka Herzen doit déjà s'être mise en route pour les Collines Stériles : le livre fournit des contretemps pour ralentir un groupe trop rapide.",
+      "ref": [
+        "MSR 19 l.9",
+        "MSR 32 l.9"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Le voyage de Kemperbad à Grissenwald",
+      "statut": "optionnel",
+      "preuveDuStatut": "Ce sont les rencontres du voyage que le livre qualifie : « Quelques rencontres aléatoires peuvent venir pimenter le voyage [...], si vous le souhaitez. » L'arrivée en bateau elle-même n'est pas qualifiée.",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 25 l.7"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Une sinistre découverte : le cadavre mutant sous le château Wittgenstein",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cette rencontre optionnelle survient au moment où les aventuriers passent devant le château Wittgenstein »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 26 l.5",
+        "MSR 26 l.7",
+        "MSR 26 l.9",
+        "MSR 26 l.19"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Grissenwald : se renseigner sur les Crêtes Noires dans les tavernes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; elle est conditionnée par « Si les aventuriers posent des questions sur les Crêtes Noires ».",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "MSR 27 l.5",
+        "MSR 27 l.12"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Une interruption impolie : deux nains ivres cherchent la bagarre",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène : « Alors que les aventuriers interrogent les clients, deux nains alcoolisés entrent dans la taverne. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 27 l.16",
+        "MSR 27 l.25",
+        "MSR 27 l.37"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "La Garde interrompt la bagarre",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène : « Après 6 Rounds de combat, une patrouille de gardes entre dans la taverne. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 27 l.41",
+        "MSR 27 l.43",
+        "MSR 27 l.45"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Les villageois accusent les nains des raids sur les fermes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène : « Après l'incident, les habitants du village présents à la taverne vont commencer à se plaindre ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 27 l.45",
+        "MSR 27 l.51",
+        "MSR 27 l.55",
+        "MSR 27 l.57"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "La vendetta : les nains attaquent les aventuriers",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; elle est conditionnée par « Si les aventuriers ont tué au moins un des deux nains ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 28 l.5",
+        "MSR 28 l.7",
+        "MSR 28 l.9"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "La visite à Khazid Slumbol",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la visite.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 28 l.13",
+        "MSR 28 l.15"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "L'audience auprès de Gorim Grandmarteau",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; elle est conditionnée par « Si les aventuriers parviennent à obtenir une audience ».",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 28 l.31",
+        "MSR 28 l.41",
+        "MSR 28 l.45"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Des amis dans le besoin : Gorim offre une escorte",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; elle est conditionnée par la proposition d'enquêter ou des preuves innocentant les nains.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "MSR 28 l.51",
+        "MSR 28 l.53"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Les fermes isolées : enquêter sur les ruines et visiter les familles",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'enquête.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "MSR 29 l.5",
+        "MSR 29 l.7",
+        "MSR 29 l.9",
+        "MSR 29 l.11"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Disculper les nains auprès des habitants",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; elle dépend des preuves trouvées.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "MSR 29 l.15"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "La quatrième ferme attaquée : la nouvelle fait le tour de la ville",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène : « La prochaine attaque des gobelins a lieu pendant la première nuit ».",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 30 l.5"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Défendre une ferme contre le raid nocturne des gobelins",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène : « Il est possible que les aventuriers veuillent aider les fermiers à se défendre. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 30 l.7",
+        "MSR 30 l.11",
+        "MSR 30 l.17",
+        "MSR 30 l.19",
+        "MSR 30 l.21"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Le voyage jusqu'à la mine : Durak mourant parmi les gobelins morts",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; le départ est un choix (« les aventuriers peuvent choisir d'aller enquêter »).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 31 l.5",
+        "MSR 31 l.7",
+        "MSR 31 l.9",
+        "MSR 31 l.11",
+        "MSR 31 l.13"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Les Crêtes Noires : observer les lieux et approcher, de jour ou de nuit",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "MSR 32 l.5",
+        "MSR 32 l.29",
+        "MSR 32 l.33",
+        "MSR 32 l.35"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "La mine : les dortoirs des gobelins et des loups",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'exploration.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "MSR 33 l.5",
+        "MSR 33 l.17"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Tout s'effondre : l'éboulement dans les tunnels",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène : « Bien qu'il n'y ait pas de risque immédiat d'effondrement, un combat ou toute autre activité brusque pourrait bien en déclencher un. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 33 l.21",
+        "MSR 33 l.23",
+        "MSR 33 l.25"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Rebondissement : un monstre poursuit un nain hors de la mine",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si vous souhaitez créer un rebondissement, les aventuriers pourraient apprendre que le problème qu'ils ont résolu en a créé un autre. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 33 l.9",
+        "MSR 33 l.11",
+        "MSR 33 l.13"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "La tour, rez-de-chaussée : le garde, les gobelins et les prisonniers Gurda et Hanse",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'exploration.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "MSR 34 l.11",
+        "MSR 34 l.15",
+        "MSR 34 l.19"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Rencontrer et interroger Boulette Piedfoin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la rencontre.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 34 l.22",
+        "MSR 34 l.24",
+        "MSR 37 l.107",
+        "MSR 37 l.109"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Le bureau d'Etelka : la bibliothèque et la lettre",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la fouille.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "MSR 34 l.30",
+        "MSR 34 l.32",
+        "MSR 34 l.34"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Affronter Gutbag, le chef des gobelins",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'affrontement.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "MSR 34 l.56",
+        "MSR 34 l.58"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "La chambre d'Etelka : le coffre et son compartiment caché",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la fouille.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "MSR 34 l.60",
+        "MSR 34 l.62",
+        "MSR 34 l.80"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Le laboratoire saccagé et la moisissure pourpre",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'exploration.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 34 l.84",
+        "MSR 34 l.86",
+        "MSR 34 l.88"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Retour à Grissenwald : les gobelins démasqués",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène : « Ils voudront probablement retourner à Grissenwald ».",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "scene-jouee"
+      ],
+      "ref": [
+        "MSR 35 l.5",
+        "MSR 35 l.9"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "Les suites : battues, pillage de la tour et nains reprenant la mine",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie ces suites.",
+      "mediasCandidats": [
+        "resume",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 35 l.11",
+        "MSR 35 l.17"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Boulette, une halfling loin de chez elle",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la scène ; les issues sont données comme possibles (« peut-être », « peut accepter »).",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSR 35 l.21",
+        "MSR 35 l.23"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Des rencontres aléatoires peuvent agrémenter le voyage de Kemperbad à Grissenwald, au choix du MJ.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 25 l.7"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Les fidèles de la Couronne Rouge peuvent être croisés à tout moment du voyage, avec un risque d'affrontement minime.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 25 l.7"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "La découverte du cadavre devant le château Wittgenstein est une rencontre optionnelle.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 26 l.5"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Pour empêcher d'aller directement au château : le déplacer avec Wittgendorf, couper tout chemin avec une porte cachée à mot de passe, ou imaginer une autre solution.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 27 l.29",
+        "MSR 27 l.31",
+        "MSR 27 l.33",
+        "MSR 27 l.35"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "L'arrivée de la Garde peut être retardée si les joueurs veulent prolonger le combat.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 27 l.41"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Les villageois peuvent, au choix du MJ, fournir une partie ou la totalité des informations sur les nains de Grissenwald.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 27 l.57"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Les nains d'escorte peuvent, si l'occasion se présente, tenter de se débarrasser d'un elfe agaçant en maquillant cela en accident.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 28 l.53"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Gorim pourrait aller jusqu'à offrir des renforts nains payants, que les habitants aient été convaincus ou non.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 29 l.15"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Le MJ, d'humeur magnanime, peut faire attaquer la ferme où attendent les aventuriers ; sinon des empreintes fraîches mènent aux Crêtes Noires.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 30 l.13"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "La réaction des fermiers (aide ou panique) s'adapte à l'efficacité du groupe.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 30 l.21"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Il serait plus palpitant que Gutbag soit prêt à en découdre à l'arrivée des aventuriers, même si la surprise reste possible.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 32 l.29"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Rebondissement au choix : Etelka a invoqué un monstre que la présence des gobelins retenait dans la mine.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 33 l.9",
+        "MSR 33 l.11"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "La mine peut cacher de l'or si Etelka avait raison, ce qui contenterait nains et habitants.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSR 33 l.13"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Alternative : pas de gobelins, les nains sont des complices d'Etelka pratiquant des rites du Chaos et cherchant de la malepierre.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 33 l.15"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Le Domaine des sorts d'Arcane du grimoire du bureau est choisi par le MJ.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 34 l.32"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "La lettre et les informations de Boulette changent si Heidlemann a rencontré Etelka à Kemperbad.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "MSR 34 l.36",
+        "MSR 37 l.115"
+      ]
+    },
+    {
+      "id": "mj17",
+      "texte": "Les gobelins peuvent être accompagnés de snotlings.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 34 l.46"
+      ]
+    },
+    {
+      "id": "mj18",
+      "texte": "Gutbag peut réussir par accident un sort Fléchette, qu'il ne pourra pas reproduire, en encaissant 1 Point de Blessure.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 34 l.48"
+      ]
+    },
+    {
+      "id": "mj19",
+      "texte": "Boulette peut être en réalité la complice secrète d'Etelka, armée de poudre de malepierre ou prête à s'enfuir avec les trésors.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 34 l.50"
+      ]
+    },
+    {
+      "id": "mj20",
+      "texte": "Le compartiment caché du coffre peut être remplacé par un faux fond.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 34 l.80",
+        "MSR 34 l.80"
+      ]
+    },
+    {
+      "id": "mj21",
+      "texte": "Le coffre peut être déplacé dans un sous-sol secret sous le placard souillé.",
+      "type": "encart-optionnel",
+      "ref": [
+        "MSR 35 l.15"
+      ]
+    },
+    {
+      "id": "mj22",
+      "texte": "Les nains trouvent peut-être des traces d'or, ou leurs recherches restent vaines ; les aventuriers n'en sauront rien.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "MSR 35 l.17"
+      ]
+    },
+    {
+      "id": "mj23",
+      "texte": "Boulette peut partir en bateau, être déposée à Kemperbad ou rejoindre le groupe comme compagnon.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 35 l.23"
+      ]
+    },
+    {
+      "id": "mj24",
+      "texte": "Sauvé et guéri, Durak serait prêt à rejoindre les aventuriers, sous Test de Charme si le groupe compte un elfe.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSR 37 l.61"
+      ]
+    },
+    {
+      "id": "mj25",
+      "texte": "Prolongement de l'alternative du sanctuaire du Chaos : Etelka pourrait surveiller les nains, qui comptent se servir des aventuriers pour la supprimer et régner sur la zone sans craindre sa magie.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSR 33 l.15"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Le cadavre flottant près du château porte des excroissances semblables à des tentacules à ventouses.",
+      "ref": [
+        "MSR 26 l.9"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Marins et habitués du fleuve rapportent d'autres cadavres et une malédiction sur les Wittgenstein remontant à Dagmar.",
+      "ref": [
+        "MSR 26 l.19",
+        "MSR 26 l.21"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Par Ragot ou Subornation : la mine des Crêtes Noires, naine, a été vendue il y a trois ans à une noble de Nuln.",
+      "ref": [
+        "MSR 27 l.7",
+        "MSR 27 l.9"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Par Ragot Difficile : la mine appartient à Etelka Herzen, discrète, qui habite à côté.",
+      "ref": [
+        "MSR 27 l.12"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Les nains dépensent soudain beaucoup d'argent, dont ils refusent d'expliquer l'origine.",
+      "ref": [
+        "MSR 27 l.55",
+        "MSR 28 l.23"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Gorim affirme qu'Etelka Herzen, sorcière, les a escroqués en enchantant la mine.",
+      "ref": [
+        "MSR 28 l.41"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Dans la première ferme : une épée courte gobeline et, dans les bois, un cadavre de gobelin.",
+      "ref": [
+        "MSR 29 l.7"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Des empreintes de petits humanoïdes et de loups se retrouvent dans les fermes incendiées.",
+      "ref": [
+        "MSR 29 l.9"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Tous les raids visent des fermes proches des Crêtes Noires, point commun que personne n'a relevé.",
+      "ref": [
+        "MSR 30 l.5",
+        "MSR 29 l.5"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Après un raid, des empreintes fraîches peuvent être pistées jusqu'aux Crêtes Noires.",
+      "ref": [
+        "MSR 30 l.13"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Le chef des assaillants, gobelin en robe rouge, dirige l'attaque à l'écart, et les survivants fuient vers les Crêtes Noires.",
+      "ref": [
+        "MSR 30 l.19",
+        "MSR 30 l.21"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Durak mourant révèle que des gobelins occupent la mine.",
+      "ref": [
+        "MSR 31 l.9"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Des empreintes de loups vont et viennent de la mine.",
+      "ref": [
+        "MSR 31 l.13"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "La nuit, les fenêtres de la tour sont éclairées et l'on s'active à l'entrée de la mine.",
+      "ref": [
+        "MSR 32 l.5"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "La bibliothèque du bureau est pleine de livres sur les gobelins et contient un grimoire.",
+      "ref": [
+        "MSR 34 l.32"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Dans le tiroir du bureau : une lettre adressée à Etelka Herzen (Document 9) avec une potion de guérison.",
+      "ref": [
+        "MSR 34 l.34"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "Variante de la lettre : rendez-vous avec Heidlemann à la taverne de la Demi-Lune à Kemperbad, avec description et signe de reconnaissance.",
+      "ref": [
+        "MSR 34 l.36"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Le portrait d'Etelka dans sa chambre permet de la reconnaître si elle a été croisée en route.",
+      "ref": [
+        "MSR 34 l.60"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "Le compartiment caché du coffre contient une bague à l'emblème de la Couronne Rouge.",
+      "ref": [
+        "MSR 34 l.80"
+      ]
+    },
+    {
+      "id": "ind20",
+      "texte": "Sous l'emblème gobelin du bouclier de Gutbag se discerne une grande hache naine.",
+      "ref": [
+        "MSR 34 l.76"
+      ]
+    },
+    {
+      "id": "ind21",
+      "texte": "Boulette rapporte qu'un homme au visage de fouine a apporté une lettre quelques jours plus tôt.",
+      "ref": [
+        "MSR 37 l.111"
+      ]
+    },
+    {
+      "id": "ind22",
+      "texte": "Boulette dit qu'Etelka et cet homme sont partis, selon elle, à la Norn chercher de la colle hystérique (mal entendu pour la Narn jusqu'aux Collines Stériles), en passant d'abord par Kemperbad.",
+      "ref": [
+        "MSR 37 l.112",
+        "MSR 37 l.113"
+      ]
+    },
+    {
+      "id": "ind23",
+      "texte": "Personne n'a vu les nains commettre les raids : trois fermes attaquées de nuit, sans survivant connu ; la seule charge est la rentrée d'argent subite et inexpliquée.",
+      "ref": [
+        "MSR 27 l.53",
+        "MSR 28 l.23"
+      ]
+    },
+    {
+      "id": "ind24",
+      "texte": "De l'aveu même de Gorim, Etelka soutient avoir offert un bon prix pour la mine et les humains sont de son avis : l'escroquerie alléguée ne tient pas.",
+      "ref": [
+        "MSR 28 l.43"
+      ]
+    },
+    {
+      "id": "ind25",
+      "texte": "Les pistes des trois fermes incendiées sont trop anciennes pour être suivies sur plus de deux cents mètres : elles ne mènent pas aux Crêtes Noires, contrairement aux empreintes d'un raid frais.",
+      "ref": [
+        "MSR 29 l.9",
+        "MSR 30 l.13"
+      ]
+    },
+    {
+      "id": "ind26",
+      "texte": "L'inspection du laboratoire montre qu'un gobelin y a provoqué une explosion qui l'a expulsé dans le couloir et a démoli la pièce.",
+      "ref": [
+        "MSR 34 l.86"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Les raids sont l'œuvre de gobelins alliés d'Etelka Herzen et de la Couronne Rouge, non des nains.",
+      "ref": [
+        "MSR 28 l.27"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "L'argent des nains vient de la vente honteuse du marteau de guerre magique de Gorim à un marchand itinérant.",
+      "ref": [
+        "MSR 28 l.27",
+        "MSR 37 l.77"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Etelka a payé un bon prix pour une mine presque épuisée ; la croyance des nains en un or volé par enchantement est fausse.",
+      "ref": [
+        "MSR 28 l.21",
+        "MSR 28 l.43"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Etelka, partie de l'université de Nuln, a fait bâtir sa tour par les nains puis a installé dans la mine les restes d'une tribu gobeline à son service.",
+      "ref": [
+        "MSR 32 l.7",
+        "MSR 32 l.9"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Etelka est partie en mission pour la Couronne Rouge ; sans elle, Gutbag a organisé les raids.",
+      "ref": [
+        "MSR 32 l.9"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Les gobelins de la Gueule Tordue, venus des Montagnes Grises, méprisent, craignent et jalousent Etelka, et ont profité de sa demeure en son absence.",
+      "ref": [
+        "MSR 33 l.27",
+        "MSR 33 l.29"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Gutbag veut devenir sorcier et imite Etelka en portant ses vêtements, bijoux et parfum.",
+      "ref": [
+        "MSR 34 l.54"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Le bouclier magique de Gutbag a été volé à un nain lors d'une embuscade dans les Montagnes Grises.",
+      "ref": [
+        "MSR 34 l.76"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Une explosion provoquée par un gobelin dans le laboratoire a fait remonter une moisissure pourpre qui aggrave les Incantations Imparfaites.",
+      "ref": [
+        "MSR 34 l.86",
+        "MSR 34 l.88"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Etelka et l'homme venu la chercher sont partis le long de la Narn, jusqu'aux Collines Stériles, en passant d'abord par Kemperbad ; la « Norn » et la « colle hystérique » de Boulette en sont la déformation.",
+      "ref": [
+        "MSR 37 l.112",
+        "MSR 37 l.113",
+        "MSR 38 l.5"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Un navire hèle les aventuriers et leur montre une forme flottant sur l'eau.",
+      "condition": "« Alors que les aventuriers passent en bateau sous les tours lugubres »",
+      "ref": [
+        "MSR 26 l.7"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Le navire voisin s'éloigne à toute vitesse et son équipage hurle de rejeter le cadavre.",
+      "condition": "« Si les aventuriers repêchent le cadavre »",
+      "ref": [
+        "MSR 26 l.11"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "L'équipage crie d'autres avertissements contre le château.",
+      "condition": "« Si les aventuriers semblent se diriger vers le château »",
+      "ref": [
+        "MSR 26 l.15"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Deux nains alcoolisés entrent dans la taverne, insultent et cherchent la bagarre.",
+      "condition": "« Alors que les aventuriers interrogent les clients »",
+      "ref": [
+        "MSR 27 l.16"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Une patrouille de la Garde entre dans la taverne.",
+      "condition": "« Après 6 Rounds de combat »",
+      "ref": [
+        "MSR 27 l.41"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Les habitants présents à la taverne se plaignent des nains.",
+      "condition": "« Après l'incident »",
+      "ref": [
+        "MSR 27 l.45"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Un groupe de 2 à 5 nains attaque les aventuriers chaque nuit.",
+      "condition": "Vendetta déclarée : « dès que les aventuriers arrivent dans un lieu qui laisse la possibilité à leurs assaillants de s'enfuir », notamment s'ils se séparent.",
+      "ref": [
+        "MSR 28 l.5"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Un cri s'élève et les nains de Khazid Slumbol se jettent sur les aventuriers.",
+      "condition": "En cas de vendetta, s'ils se rendent à Khazid Slumbol : « Les aventuriers ont 3 ou 4 Rounds pour fuir ».",
+      "ref": [
+        "MSR 28 l.7"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Les nains survivants lancent une ultime attaque désespérée menée par Gorim.",
+      "condition": "« Si, au cours du combat, leur nombre tombe à six ou moins »",
+      "ref": [
+        "MSR 28 l.9"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Les gobelins attaquent une quatrième ferme près des Crêtes Noires ; la nouvelle se répand le lendemain.",
+      "condition": "« pendant la première nuit que les aventuriers passent à Grissenwald »",
+      "ref": [
+        "MSR 30 l.5"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Raid gobelin suivant sur la ferme intacte la plus proche des Crêtes Noires, les cibles imprenables étant évitées.",
+      "condition": "« une nuit sur deux », soit « la troisième nuit que les aventuriers passent à Grissenwald »",
+      "ref": [
+        "MSR 30 l.11"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Des hurlements de loups retentissent puis des gobelins chevaucheurs apparaissent en lisière.",
+      "condition": "« jusqu'à 1 heure du matin » le calme ; « Pendant la demi-heure qui suit, les bruits se rapprochent »",
+      "ref": [
+        "MSR 30 l.17"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Huit gobelins à loup incendient les toits, puis une deuxième vague de six cavaliers et neuf gobelins à pied attaque.",
+      "condition": "« Une fois que le feu s'est répandu »",
+      "ref": [
+        "MSR 30 l.19"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Les gobelins cessent le combat et battent en retraite vers les Crêtes Noires.",
+      "condition": "« Si plus de six gobelins sont tués »",
+      "ref": [
+        "MSR 30 l.21"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Durak s'évanouit puis se vide de son sang.",
+      "condition": "Après son message, « en 5 Rounds, sauf s'il reçoit un traitement qui restaure au moins 1 Point de Blessure »",
+      "ref": [
+        "MSR 31 l.11"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Les gobelins alertent leurs camarades, les plus proches d'abord, puis ceux de la tour et de la mine.",
+      "condition": "Aventuriers bruyants ou imprudents repérés : les camarades rejoignent « en 2d10 Rounds »",
+      "ref": [
+        "MSR 32 l.29"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Gutbag rassemble ses troupes à l'entrée de la mine puis descend vers Grissenwald.",
+      "condition": "Les nuits de raid, « à minuit » ; « Une demi-heure plus tard, ils descendent le chemin »",
+      "ref": [
+        "MSR 32 l.35"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Les raiders reviennent et libèrent leurs loups.",
+      "condition": "« à 5 heures du matin »",
+      "ref": [
+        "MSR 32 l.37"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Le plafond de la mine craque puis s'effondre, bloquant le passage.",
+      "condition": "Après un combat ou une activité brusque : 10 % par Round (30 % avec explosifs) ; effondrement « Au quatrième Round »",
+      "ref": [
+        "MSR 33 l.21",
+        "MSR 33 l.23"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Un nain blessé s'enfuit de la mine, poursuivi par un monstre.",
+      "condition": "Rebondissement au choix : « Alors que les aventuriers se félicitent d'avoir conclu ce chapitre sur une réussite »",
+      "ref": [
+        "MSR 33 l.11"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Boulette se cache sous son lit et peut se signaler en éternuant.",
+      "condition": "« si elle entend qu'on se bat dans la maison » ; éternuement « Si personne ne pense à regarder sous le lit »",
+      "ref": [
+        "MSR 34 l.24"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Gutbag tente de s'enfuir, ou supplie d'être épargné.",
+      "condition": "« Si les choses tournent au vinaigre » ; « en cas de capture »",
+      "ref": [
+        "MSR 34 l.58"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Fermiers et citoyens organisent des battues, et un autre groupe part piller et incendier la tour.",
+      "condition": "Au retour des aventuriers ; « En apprenant que la noble [...] était une sorcière »",
+      "ref": [
+        "MSR 35 l.11"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "Les nains retournent aux Crêtes Noires reprendre la mine et certains démolissent leur bidonville.",
+      "condition": "Après le retour à Grissenwald.",
+      "ref": [
+        "MSR 35 l.17"
+      ]
+    },
+    {
+      "id": "d25",
+      "evenement": "Boulette devient célèbre à Grissenwald en racontant des histoires.",
+      "condition": "Après le retour à Grissenwald.",
+      "ref": [
+        "MSR 35 l.21"
+      ]
+    },
+    {
+      "id": "d26",
+      "evenement": "Les nains de Khazid Slumbol insultent l'elfe et lui lancent des légumes pourris à la figure ; à la porte de Gorim, tous les elfes reçoivent un coup de pied au derrière.",
+      "condition": "« Même si la vendetta n'a pas été déclenchée, tout elfe qui visite Khazid Slumbol »",
+      "ref": [
+        "MSR 28 l.15",
+        "MSR 28 l.33"
+      ]
+    },
+    {
+      "id": "d27",
+      "evenement": "Les fermiers tirent une volée de flèches mal ajustées, y compris sur les nains du groupe.",
+      "condition": "« Tout nain qui ose s'approcher d'une ferme habitée »",
+      "ref": [
+        "MSR 29 l.11"
+      ]
+    },
+    {
+      "id": "d28",
+      "evenement": "Gutbag hausse les épaules, dégaine son épée et charge.",
+      "condition": "« Lorsque rien ne se passe après 1 Round d'incantations »",
+      "ref": [
+        "MSR 34 l.56"
+      ]
+    },
+    {
+      "id": "d29",
+      "evenement": "Gurda et Hanse partent reconstruire leur ferme.",
+      "condition": "« S'ils survivent »",
+      "ref": [
+        "MSR 34 l.15"
+      ]
+    },
+    {
+      "id": "d30",
+      "evenement": "Boulette, soulagée de voir les aventuriers, leur demande de l'escorter jusqu'à Grissenwald ou vers un autre point de départ.",
+      "condition": "À la rencontre des aventuriers : « Elle sera soulagée de voir les aventuriers et leur demandera de l'escorter »",
+      "ref": [
+        "MSR 37 l.107"
+      ]
+    },
+    {
+      "id": "d31",
+      "evenement": "Heidlemann et Herzen, à cheval sur la berge vers le nord, partent au galop avant que les aventuriers puissent mettre pied à terre.",
+      "condition": "Pendant le trajet de Kemperbad à Grissenwald, si la chronologie est respectée (jours 13-15) : « Quand Heidlemann se rend compte qu'il a été reconnu »",
+      "ref": [
+        "MSR 25 l.7",
+        "MSR 19 l.34",
+        "MSR 19 l.36"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Équipage d'un navire croisé devant le château Wittgenstein",
+      "role": "Rencontre optionnelle : hèle les aventuriers, leur montre un cadavre flottant, s'éloigne s'ils le repêchent.",
+      "motivation": "Peur de la contagion et de la malédiction : il somme de rejeter le cadavre et déconseille d'aller au château.",
+      "ref": [
+        "MSR 26 l.7",
+        "MSR 26 l.11",
+        "MSR 26 l.15"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Habitués de la route fluviale",
+      "role": "Interrogés plus loin, rapportent d'autres cadavres et la malédiction des Wittgenstein.",
+      "motivation": "Le livre ne donne pas de motivation propre ; ils tiennent la malédiction pour connue de tous.",
+      "ref": [
+        "MSR 26 l.19"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Fidèles de la secte de la Couronne Rouge",
+      "role": "Peuvent croiser la route des aventuriers pendant le voyage de Kemperbad à Grissenwald.",
+      "motivation": "Le chapitre n'en donne pas (renvoi à La Chronologie, p. 26) ; risques d'affrontement minimes.",
+      "ref": [
+        "MSR 25 l.7"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Clients des tavernes des quais de Grissenwald (villageois)",
+      "role": "Source des renseignements sur la mine et Etelka, témoins de la bagarre, accusateurs des nains.",
+      "motivation": "Persuadés sans preuve de la culpabilité des nains ; ils dissuadent les aventuriers d'approcher les taudis.",
+      "ref": [
+        "MSR 27 l.5",
+        "MSR 27 l.45",
+        "MSR 27 l.53",
+        "MSR 27 l.57"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Le tavernier",
+      "role": "Tente de calmer les deux nains.",
+      "motivation": "Éviter les problèmes : il offre des verres contre la promesse de ne pas en causer.",
+      "ref": [
+        "MSR 27 l.25"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Deux nains alcoolisés (non nommés)",
+      "role": "Entrent dans la taverne, insultent et provoquent la bagarre ; la mort d'au moins un des deux déclenche la vendetta.",
+      "motivation": "Chercher une petite bagarre sympathique pour passer le temps, sans souhaiter la mort de personne ; surtout hostiles aux elfes, favorables aux aventuriers nains.",
+      "ref": [
+        "MSR 27 l.16",
+        "MSR 27 l.23",
+        "MSR 27 l.37"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Sergent de la Garde de Grissenwald",
+      "role": "Arrive après 6 Rounds, met fin à la bagarre, emmène les nains ou, s'il y a un mort, conseille puis ordonne de quitter la ville.",
+      "motivation": "Éviter les ennuis avec la famille des nains (« j'ai déjà assez mal au crâne comme ça »).",
+      "ref": [
+        "MSR 27 l.41",
+        "MSR 27 l.43",
+        "MSR 37 l.31"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Recrues de la Garde",
+      "role": "Accompagnent le sergent (quatre au récit de la taverne ; la page PNJ donne trois par patrouille en règle générale).",
+      "motivation": "Le livre n'en donne pas hors de la mission de la patrouille : mettre un terme à la bagarre.",
+      "ref": [
+        "MSR 27 l.41",
+        "MSR 37 l.29",
+        "MSR 37 l.43"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Gorim Grandmarteau",
+      "role": "Chef des nains de Khazid Slumbol, noble et ancien maître mineur : audience, hostilité ou alliance, escorte payante, mène l'ultime attaque de la vendetta.",
+      "motivation": "Persuadé qu'Etelka, sorcière, a escroqué le clan d'une mine riche en or ; a vendu son marteau de guerre magique pour nourrir les siens et cache cette honte ; offensé par les accusations de raids.",
+      "ref": [
+        "MSR 28 l.9",
+        "MSR 28 l.27",
+        "MSR 28 l.41",
+        "MSR 28 l.45",
+        "MSR 28 l.51",
+        "MSR 37 l.77"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Clan des mineurs nains de Khazid Slumbol (15 combattants)",
+      "role": "Derniers mineurs du coin : vendetta nocturne (2 à 5 nains) ou alliés ; escorte de cinq ; retournent à la mine à la fin. Le texte dit « plus d'une vingtaine » d'habitants pour un clan de 15.",
+      "motivation": "Se venger (rancune) si l'un des leurs a été tué ; taire l'origine de leur argent ; retourner aux Crêtes Noires pour l'or et tuer les gobelins sans prisonniers.",
+      "ref": [
+        "MSR 28 l.5",
+        "MSR 28 l.9",
+        "MSR 28 l.13",
+        "MSR 28 l.53",
+        "MSR 35 l.17",
+        "MSR 37 l.93"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Gardes nains de Gorim (quatre de chaque côté du trône)",
+      "role": "Entourent Gorim lors de l'audience.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "MSR 28 l.39"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Durak Dimholt",
+      "role": "Prospecteur nain mourant trouvé à 2 km de la mine ; révèle les gobelins ; sauvé, peut rejoindre le groupe (avec un elfe dans le groupe, Test de Charme requis).",
+      "motivation": "Resté fidèle à son clan envers et contre tout ; alerter que des gobelins volent « notre or » ; très reconnaissant s'il est sauvé.",
+      "ref": [
+        "MSR 31 l.7",
+        "MSR 31 l.9",
+        "MSR 31 l.11",
+        "MSR 37 l.61",
+        "MSR 36 l.11"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Familles des fermes isolées (villageois humains)",
+      "role": "Dix fermes de 1d10+1 personnes, trois en ruines ; accueillent les aventuriers, tirent sur les nains, aident ou paniquent lors des attaques.",
+      "motivation": "La peur : ils croient les nains coupables, réclament une protection et ne veulent d'aucun groupe comprenant un nain.",
+      "ref": [
+        "MSR 29 l.5",
+        "MSR 29 l.11",
+        "MSR 30 l.7",
+        "MSR 30 l.21",
+        "MSR 37 l.7"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Gurda et Hanse",
+      "role": "Ruraux humains kidnappés par les gobelins, ligotés dans la tour d'Etelka.",
+      "motivation": "S'ils survivent, partir reconstruire leur ferme ; profil avec Haine (Peaux-vertes).",
+      "ref": [
+        "MSR 34 l.15",
+        "MSR 37 l.17",
+        "MSR 37 l.25"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Gutbag Tueur-de-fouines",
+      "role": "Chef des gobelins de la Gueule Tordue, meneur des raids, occupe la tour, porte la clé du coffre.",
+      "motivation": "Devenir sorcier en copiant Etelka (vêtements, bijoux, parfum) ; pulsions meurtrières libérées par son départ ; fuit ou supplie et rejette la faute sur d'autres.",
+      "ref": [
+        "MSR 32 l.9",
+        "MSR 34 l.54",
+        "MSR 34 l.56",
+        "MSR 34 l.58",
+        "MSR 30 l.19"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Gobelins de la Gueule Tordue (24, avec loups géants, 15)",
+      "role": "Auteurs des raids, gardes et occupants de la mine et de la tour.",
+      "motivation": "Méprisent Etelka parce qu'humaine, craignent sa magie, jalousent sa maison ; venus des Montagnes Grises pour échapper à un clan d'orcs.",
+      "ref": [
+        "MSR 33 l.27",
+        "MSR 33 l.29",
+        "MSR 33 l.31",
+        "MSR 33 l.41",
+        "MSR 32 l.9"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Boulette Piedfoin",
+      "role": "Cuisinière halfling d'Etelka : informatrice dans la tour, demande une escorte, peut devenir compagnon ; variante optionnelle où elle est complice secrète.",
+      "motivation": "Quitter le service d'Etelka pour de meilleurs horizons ; coopère sauf si insultée ou menacée ; impressionnée par un halfling non cuisinier.",
+      "ref": [
+        "MSR 34 l.22",
+        "MSR 34 l.50",
+        "MSR 37 l.107",
+        "MSR 37 l.109",
+        "MSR 35 l.23"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Etelka Herzen (absente)",
+      "role": "Propriétaire de la mine et de la tour, alliée des gobelins et de la Couronne Rouge ; partie avant l'arrivée des aventuriers (tableau, lettre, témoignages).",
+      "motivation": "Partie en mission pour la Couronne Rouge ; dans la variante de la mine, a acheté celle-ci convaincue d'y trouver de l'or.",
+      "ref": [
+        "MSR 27 l.12",
+        "MSR 28 l.27",
+        "MSR 32 l.9",
+        "MSR 33 l.11",
+        "MSR 34 l.60"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Ernst Heidlemann (absent)",
+      "role": "Adepte de la Couronne Rouge, absent du chapitre : venu chercher Etelka aux Crêtes Noires ou, en variante, contact que la lettre du bureau ordonne à Etelka de retrouver à Kemperbad (le livre ne le dit pas expéditeur de la lettre).",
+      "motivation": "Le chapitre n'en donne pas.",
+      "ref": [
+        "MSR 34 l.36",
+        "MSR 37 l.115",
+        "MSR 36 l.9"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Homme au visage fin de fouine (non nommé)",
+      "role": "Selon Boulette, a apporté une lettre quelques jours plus tôt et est parti avec Etelka ; c'est Ernst Heidlemann (pnj19), que la note du livre dit attendu ici par Etelka et que la Chronologie fait arriver puis repartir avec elle.",
+      "motivation": "Le chapitre n'en donne pas ; au chapitre 1, les supérieurs de Heidlemann lui ont ordonné d'aider Etelka Herzen à organiser une expédition dans les Collines Stériles.",
+      "ref": [
+        "MSR 37 l.111",
+        "MSR 37 l.112"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Monstre invoqué dans la mine (rebondissement optionnel)",
+      "role": "Poursuit un nain blessé hors de la mine ; élémentaire de terre ou démon puissant, au choix.",
+      "motivation": "Invoqué par Etelka pour chercher l'or, avec ordre d'épargner les gobelins ; retenu dans la mine par leur campement.",
+      "ref": [
+        "MSR 33 l.11"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Trajet fluvial de Kemperbad à Grissenwald (rencontres aléatoires facultatives).",
+      "ref": [
+        "MSR 25 l.7"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Le Reik devant le château Wittgenstein : tours lugubres sur la berge, bateaux longeant la rive opposée, cadavre flottant.",
+      "ref": [
+        "MSR 26 l.7",
+        "MSR 26 l.9"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Grissenwald (carte 7) : hameau au confluent de la Grissen et du Reik, escale de marins, quais à tavernes.",
+      "ref": [
+        "MSR 27 l.5"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Une taverne de Grissenwald : questions sur les Crêtes Noires, provocation des nains, bagarre, arrivée de la Garde.",
+      "ref": [
+        "MSR 27 l.16",
+        "MSR 27 l.41"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Khazid Slumbol : taudis de bois délabrés aux portes de Grissenwald ; guet-apens en cas de vendetta.",
+      "ref": [
+        "MSR 27 l.57",
+        "MSR 28 l.7",
+        "MSR 28 l.13"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "La « grande salle » de Gorim : cabane à porte basse, torches fumantes, peaux de loups mitées, trône de pierre ; malus au combat.",
+      "ref": [
+        "MSR 28 l.31",
+        "MSR 28 l.33",
+        "MSR 28 l.35",
+        "MSR 28 l.47"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Les trois fermes incendiées près des Crêtes Noires et leurs bois (épée gobeline, cadavre de gobelin, empreintes).",
+      "ref": [
+        "MSR 29 l.5",
+        "MSR 29 l.7",
+        "MSR 29 l.9"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Les fermes encore habitées (dix petites fermes au total dans un rayon de 13 km).",
+      "ref": [
+        "MSR 29 l.5",
+        "MSR 29 l.11"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Ferme attaquée de nuit : barrières, granges à toit de chaume, annexes, lisière de forêt ; le livre renvoie à un plan de ferme typique, repris en annexe (« Ferme typique », MSR 88 l.382), et à la carte « Grissenwald et ses environs » (p. 45), images dont Source/ ne porte que les légendes.",
+      "ref": [
+        "MSR 30 l.5",
+        "MSR 30 l.17",
+        "MSR 30 l.19"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Sentier boisé de Grissenwald aux Crêtes Noires (environ 10 km ; MSR 27 donne environ huit kilomètres), avec l'arbre où gît Durak à 2 km de la mine.",
+      "ref": [
+        "MSR 31 l.5",
+        "MSR 31 l.7",
+        "MSR 27 l.5"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Les Crêtes Noires : colline, bâtiment de pierre à l'entrée de la mine, chemin tortueux de la mine à la tour ; états de jour, de nuit et de nuit de raid.",
+      "ref": [
+        "MSR 32 l.5",
+        "MSR 32 l.29",
+        "MSR 32 l.33",
+        "MSR 32 l.35"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "La mine : entrée aux traverses pourries, vieux wagonnet rouillé, trois chambres-dortoirs (zones A, B, C), tunnels menacés d'éboulement.",
+      "ref": [
+        "MSR 33 l.5",
+        "MSR 33 l.17",
+        "MSR 33 l.21",
+        "MSR 32 l.18",
+        "MSR 32 l.19",
+        "MSR 32 l.20"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Sanctuaire du Chaos caché dans la mine (rebondissement optionnel).",
+      "ref": [
+        "MSR 33 l.15"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Tour d'Etelka, rez-de-chaussée : entrée, escalier aux miroirs sans tain, placard (lieu d'aisance des gobelins), salles de réception 4 et 5, salle à manger, cuisine, chambre de Boulette.",
+      "ref": [
+        "MSR 34 l.9",
+        "MSR 34 l.11",
+        "MSR 34 l.13",
+        "MSR 34 l.17",
+        "MSR 34 l.21",
+        "MSR 34 l.22",
+        "MSR 34 l.24"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Tour d'Etelka, premier étage : bureau fermé (9), salon (10), chambre-cantonnement (11), chambre d'Etelka (12), solarium (13), laboratoire ravagé à moisissure pourpre (14), miroirs accessibles par échelle (15).",
+      "ref": [
+        "MSR 34 l.30",
+        "MSR 34 l.38",
+        "MSR 34 l.40",
+        "MSR 34 l.60",
+        "MSR 34 l.82",
+        "MSR 34 l.84",
+        "MSR 34 l.90"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Compartiment secret du coffre de la zone 12 ; variante : sous-sol secret sous une trappe du placard.",
+      "ref": [
+        "MSR 34 l.80",
+        "MSR 34 l.80",
+        "MSR 35 l.15"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Retour à Grissenwald : ville, fermes, battues en forêt, bidonville en démolition, départ par bateau.",
+      "ref": [
+        "MSR 35 l.9",
+        "MSR 35 l.11",
+        "MSR 35 l.17",
+        "MSR 35 l.23"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Variantes anti-raccourci : château et village de Wittgendorf déplacés, ou falaises, embarcadère sans route et porte cachée à mot de passe.",
+      "ref": [
+        "MSR 27 l.31",
+        "MSR 27 l.33"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Équipage : « C'est encore un des pauvres diables ! Qui sait quelles maladies il a ? Et maintenant vous les avez aussi si ça se trouve ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 26 l.13"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Équipage : « Si vous y allez, c'est comme si vous vous passiez la corde autour du cou ! Ces Wittgenstein sont des seigneurs et des dames, alors ils n'en font qu'à leur tête ! On dit que ce château est maudit, et la famille avec, et que la peste emportera tous ceux qui s'en approchent ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 26 l.17"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Habitués : « À l'époque lointaine de Dagmar, un membre de la famille Wittgenstein a fait quelque chose de terrible, et depuis, les dieux punissent sa famille entière et tous ceux qui l'entourent. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 26 l.21"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Échange des deux nains : « Ça sent bizarre par ici, tu trouves pas ? » / « Ouais, c'est l'elfe mort là-bas. Ils sentent déjà pas bon vivants, alors une fois crevés... » / « Attends, ça bouge. Sans doute pas mort, alors. Un mort-vivant, peut-être ? » / « Ça peut s'arranger. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 27 l.18",
+        "MSR 27 l.19",
+        "MSR 27 l.20",
+        "MSR 27 l.21"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Sergent : « Normalement, on vous embarquerait, mais puisque c'était de la légitime défense, on ne dira rien pour cette fois. [...] Quittez la ville et n'y revenez plus, ou vous serez jetés au trou. » (réplique entière à copier de la ligne)",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 27 l.43"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Villageois : « Saletés de nains avides de sang ! Moi je dis qu'on devrait tous les attraper et les pendre ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 27 l.47"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Villageois : « Des meurtriers, tous autant qu'ils sont. C'est dans leur nature d'être vils. Ils ont mis le feu à trois fermes et tué tous ceux qui s'y trouvaient. La Garde n'a pas bougé le petit doigt. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 27 l.51"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Villageois : « Ces nains dépensent leur argent comme s'il ne vaudrait plus rien demain ! Ils viennent de mettre la main sur un sacré pactole. Pas besoin d'être un génie pour faire le rapprochement. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 27 l.55"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Gorim à l'entrée : « Eh bien, entrez, entrez, et cessez donc de tousser. [...] » puis « Vous voulez quoi ? J'ai pas toute la journée, moi ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 28 l.39"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Gorim sur la mine : « Elle en avait après notre or, vous savez. [...] Le moins possible qu'elle a payé, pour sûr ! » et « Elle persiste à dire qu'elle nous en a offert un bon prix [...] Elle nous a volés. Dévalisés, même. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 28 l.41",
+        "MSR 28 l.43"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Fermiers : « Ce sont ces satanés nains ! Ils nous tueront tous jusqu'au dernier ! On n'est plus en sécurité ici. Et pourquoi les patrouilleurs routiers ne font rien ? » et « Comment auraient-ils pu mettre la main sur une somme pareille en si peu de temps, sinon, hein ? Faudrait nous l'expliquer ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 29 l.11"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Fermier face à un nain : « Il vient pour voir ce qu'on a ! Il va tout rapporter à son chef et on sera les prochains à y avoir droit ! Je vous aurai prévenus ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 30 l.9"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Durak : « Des gobelins ! » « Des gobelins plein la mine ! Ils nous volent notre or ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 31 l.9"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Gutbag suppliant : « On nous a forcés, d'abord ! On était une gentille tribu, nous, on a jamais nui à personne [...] Si vous nous laissez partir, on arrêtera les bêtises. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 34 l.58"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Boulette demandant une escorte : « ou tout autre endroit où je pourrai prendre une diligence ou un bateau vers de meilleurs horizons. Ma Maîtresse se débrouillera. Je n'ai pas de scrupule à partir sans prévenir, étant donné la situation déplorable dans laquelle elle m'a laissée. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 37 l.107"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Boulette sur la destination : « Ils se rendaient à la Norn pour se procurer de la colle hystérique. » (méprise pour « le long de la Narn, jusqu'aux Collines Stériles »).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 37 l.112"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Lettre adressée à Etelka Herzen (Document 9), dans le tiroir du bureau. L'aide de jeu existe en annexe du livre (« Aide de jeux 9 », MSR 88 l.318), mais le fichier Source/ n'en porte que la légende, sans texte : la lettre est à relever sur la page imprimée (folio 148). Dans le seul cas où Heidlemann a rencontré Etelka à Kemperbad, le livre en résume un autre contenu : ordre de le retrouver à la taverne de la Demi-Lune, nom, description sommaire, signe de reconnaissance (commander un brandy puis le refuser en s'écriant qu'il n'est pas bretonnien).",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 34 l.34",
+        "MSR 34 l.36"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Cadavre mutant flottant, réaction à sa vue et atmosphère menaçante du château.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 26 l.7",
+        "MSR 26 l.9",
+        "MSR 26 l.23"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Arrivée à Grissenwald : hameau, confluent, tavernes des quais.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 25 l.7",
+        "MSR 27 l.5"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Renseignements sur la mine donnés en taverne (ancienne mine naine, vendue à une noble de Nuln il y a trois ans, Etelka Herzen discrète) : le livre ne donne que le contenu, la réplique s'authore.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 27 l.7",
+        "MSR 27 l.8",
+        "MSR 27 l.9",
+        "MSR 27 l.10",
+        "MSR 27 l.12"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Tavernier calmant les nains ; insultes persistantes des nains au-delà des quatre répliques données.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 27 l.25"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Vendetta : encerclement faussement nonchalant à Khazid Slumbol, cri soudain, ultime attaque menée par Gorim.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 28 l.7",
+        "MSR 28 l.9"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Cabane de Gorim : porte basse (coup de pied aux elfes), torches, fumée, peaux de loups mitées, mites qui s'envolent, silhouette sur le trône.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 28 l.31",
+        "MSR 28 l.33",
+        "MSR 28 l.35",
+        "MSR 28 l.39"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Gorim : réaction à une accusation, retournement d'humeur si les aventuriers enquêtent ou prouvent, offre et marchandage de l'escorte (2 pistoles par nain et par jour, jusqu'à 6sc), renforts.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 28 l.45",
+        "MSR 28 l.51",
+        "MSR 28 l.53",
+        "MSR 29 l.15"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Fermes incendiées : ruines, épée courte, cadavre de gobelin, empreintes de petites créatures et de loups.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 29 l.5",
+        "MSR 29 l.7",
+        "MSR 29 l.9"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Nouvelle de l'attaque faisant le tour de la ville au matin (quatrième ferme).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 30 l.5"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Nuit d'attaque : calme, hurlements de loups à 1 heure, gobelins montés à la lisière, torches, chef en robe rouge à l'écart, ordres criés.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 30 l.17",
+        "MSR 30 l.19",
+        "MSR 30 l.21"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Découverte de Durak contre un arbre parmi quatre cadavres de gobelins, puis son évanouissement.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 31 l.7",
+        "MSR 31 l.11"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Vue des Crêtes Noires depuis le sommet, de jour et de nuit ; rassemblement et descente des gobelins les nuits de raid.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 32 l.5",
+        "MSR 32 l.35",
+        "MSR 32 l.37"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Mine : odeur, traverses vermoulues, grincement du wagonnet, dortoirs infects, poussière et étapes de l'éboulement.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 33 l.5",
+        "MSR 33 l.17",
+        "MSR 33 l.21",
+        "MSR 33 l.23"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Rebondissement optionnel : un nain blessé fuit la mine, poursuivi par un monstre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 33 l.11"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Rez-de-chaussée de la tour : pierre rouge polie, lumière des miroirs, dégâts des salles, cuisine rangée, Boulette qui éternue sous le lit.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 34 l.9",
+        "MSR 34 l.13",
+        "MSR 34 l.17",
+        "MSR 34 l.21",
+        "MSR 34 l.22",
+        "MSR 34 l.24"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Étage de la tour : porte noircie du laboratoire, bureau aux animaux empaillés et couteau dans la serrure, salon saccagé, phalanges et tête de nain, tableau d'Etelka, solarium, laboratoire détruit.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 34 l.28",
+        "MSR 34 l.30",
+        "MSR 34 l.32",
+        "MSR 34 l.38",
+        "MSR 34 l.60",
+        "MSR 34 l.82",
+        "MSR 34 l.84"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Apparition de Gutbag : robe de bal rouge trop longue, tiare, grands gestes, inepties scandées (le texte des inepties n'est pas donné).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 34 l.56"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Boulette répondant aux questions, ou refusant d'aider si insultée ; son récit du visiteur et du départ par Kemperbad (certaines informations à modifier selon la rencontre à Kemperbad).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 37 l.109",
+        "MSR 37 l.111",
+        "MSR 37 l.113",
+        "MSR 37 l.115"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Retour : joie des nains et des habitants, battues, groupe parti piller et brûler la tour, nains pleins d'espoir démolissant le bidonville.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 35 l.9",
+        "MSR 35 l.11",
+        "MSR 35 l.17"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Boulette racontant à Grissenwald des histoires vraies, exagérées ou inventées ; acceptation éventuelle de rejoindre le groupe.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSR 35 l.21",
+        "MSR 35 l.23"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Boulette sur la vie d'aventure : « excursions par monts et par vaux et cette manie de flirter avec le danger à chaque tournant »",
+      "nature": "document-verbatim",
+      "ref": [
+        "MSR 35 l.23"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Découverte de Gurda et Hanse ligotés dans un coin du placard aux odeurs de latrines.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 34 l.13",
+        "MSR 34 l.15"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Variante anti-raccourci : à la place du château et de Wittgendorf, un hameau à l'air parfaitement innocent, aux villageois heureux et en bonne santé, surplombé par un sublime château dont les nobles s'offusquent d'être liés au Chaos.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 27 l.31"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Bouclier de Gutbag : emblème gobelin grossièrement peint par-dessus le motif d'origine, une grande hache naine.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "MSR 34 l.76"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Observer de près le cadavre muté flottant, pour résister à l'envie de vomir (rencontre optionnelle).",
+      "competence": "Calme",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 26 l.9"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "En taverne, obtenir les informations sur la mine des Crêtes Noires (nains, vente à une noble de Nuln il y a trois ans, charbon).",
+      "competence": "Ragot ou Subornation",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 27 l.5"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Apprendre que la mine appartient désormais à Etelka Herzen.",
+      "competence": "Ragot",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 27 l.12"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "S'entretenir avec Gorim Grandmarteau (elfes : malus de -50 ; nains : bonus de +10).",
+      "competence": "Charme",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 28 l.15"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Constater que la cabane de Gorim est de meilleure facture que les huttes voisines (nains : bonus de +10).",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 28 l.31"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Éviter une quinte de toux dans la cabane enfumée ; répétable à chaque Round ; en cas d'échec le Personnage ne peut pas parler jusqu'à l'air libre.",
+      "competence": "Endurance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 28 l.37"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Un nain du groupe peut calmer les nains après que la culpabilité des nains a été suggérée ; échec : expulsion de Khazid Slumbol.",
+      "competence": "Charme",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 28 l.45"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Recevoir de Gorim l'offre d'escorte de cinq nains (aventuriers nains : bonus de +10).",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 28 l.51"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Reconnaître l'origine gobeline de l'épée courte trouvée dans la première ferme.",
+      "competence": "Intelligence",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 29 l.7"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Trouver le cadavre d'un gobelin dans les bois autour de la première ferme.",
+      "competence": "Perception",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 29 l.7"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Repérer les empreintes de petites créatures humanoïdes et de loups (acquis sans nouveau Test dans les autres fermes incendiées).",
+      "competence": "Perception ou Pistage",
+      "difficulte": "Perception Complexe (-10) ou Pistage Accessible (+20)",
+      "ref": [
+        "MSR 29 l.9"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Convaincre les humains de l'innocence des nains avec la seule épée.",
+      "competence": "Charme",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 29 l.15"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Convaincre les humains de l'innocence des nains avec les seules empreintes.",
+      "competence": "Sociabilité",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 29 l.15"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Suivre les empreintes fraîches du raid jusqu'aux Crêtes Noires.",
+      "competence": "Pistage",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 30 l.13"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "À l'approche de la mine, remarquer les empreintes de loups allant et venant.",
+      "competence": "Survie ou Perception",
+      "difficulte": "Survie Accessible (+20) ou Perception Intermédiaire (+0)",
+      "ref": [
+        "MSR 31 l.13"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Retirer les traverses pourries de l'entrée de la mine pour piéger les gobelins.",
+      "competence": "Force",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 33 l.5"
+      ]
+    },
+    {
+      "id": "test17",
+      "texte": "Mouvoir le wagonnet rouillé à deux Personnages, tous deux réussissant à chaque Round.",
+      "competence": "Force",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 33 l.17"
+      ]
+    },
+    {
+      "id": "test18",
+      "texte": "Mouvoir le wagonnet rouillé seul.",
+      "competence": "Force",
+      "difficulte": "Très Difficile (-30)",
+      "ref": [
+        "MSR 33 l.17"
+      ]
+    },
+    {
+      "id": "test19",
+      "texte": "Pris dans l'effondrement : réduire la perte de 8 à 5 Points de Blessure.",
+      "competence": "Esquive",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "MSR 33 l.25"
+      ]
+    },
+    {
+      "id": "test20",
+      "texte": "Faire sortir de ses gonds la porte endommagée du bureau (zone 9).",
+      "competence": "Force",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "MSR 34 l.30"
+      ]
+    },
+    {
+      "id": "test21",
+      "texte": "Ouvrir le coffre de la chambre d'Etelka : Test étendu, DR 5 (Gutbag porte la clé au cou).",
+      "competence": "Crochetage",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 34 l.62"
+      ]
+    },
+    {
+      "id": "test22",
+      "texte": "Déceler le compartiment caché du coffre (rivet à tourner).",
+      "competence": "Perception",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 34 l.80"
+      ]
+    },
+    {
+      "id": "test23",
+      "texte": "Variante au choix du MJ : repérer un faux fond en inspectant le coffre vide.",
+      "competence": "Intelligence",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "MSR 34 l.80",
+        "MSR 34 l.80"
+      ]
+    },
+    {
+      "id": "test24",
+      "texte": "Si le groupe compte un elfe, pour que Durak accepte de suivre les aventuriers (tous les joueurs doivent tester).",
+      "competence": "Charme",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 37 l.61"
+      ]
+    },
+    {
+      "id": "test25",
+      "texte": "Pendant le trajet de Kemperbad à Grissenwald, repérer Heidlemann sous son chapeau à large bord le long de la berge (bonus de +10 possible, au choix du MJ, avec le Talent Sixième sens) ; rencontre décrite dans la Chronologie à laquelle le chapitre renvoie.",
+      "competence": "Perception",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "MSR 25 l.7",
+        "MSR 19 l.34"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Rencontres aléatoires facultatives entre Kemperbad et Grissenwald ; fidèles de la Couronne Rouge possibles, risque d'affrontement minime. Aucun effectif donné.",
+      "ref": [
+        "MSR 25 l.7"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Bagarre en taverne avec deux nains ivres, qui ne veulent la mort de personne et ramassent des armes improvisées (bouteilles, chaises) s'ils sont attaqués.",
+      "ref": [
+        "MSR 27 l.16",
+        "MSR 27 l.37"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Après 6 Rounds de combat (délai réglable), la Garde intervient : quatre recrues et un sergent. La section PNJ donne une patrouille de trois recrues et un Sergent (divergence dans le livre).",
+      "ref": [
+        "MSR 27 l.41",
+        "MSR 37 l.29"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Profils de la Garde : Sergent (B 17, épée +8, plastron 2) ; recrue (B 12, gourdin +7, veste de cuir 1).",
+      "ref": [
+        "MSR 37 l.31",
+        "MSR 37 l.35",
+        "MSR 37 l.41",
+        "MSR 37 l.43",
+        "MSR 37 l.47",
+        "MSR 37 l.53"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Vendetta (si au moins un nain tué) : attaques chaque nuit par 2 à 5 nains, qui saisissent les occasions d'isolement et évitent les humains et la Garde.",
+      "ref": [
+        "MSR 28 l.5"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Aller à Khazid Slumbol pendant la vendetta : encerclement par tous les habitants, 3 ou 4 Rounds pour fuir avant l'assaut.",
+      "ref": [
+        "MSR 28 l.7"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Le clan compte 15 nains ; tombé à six ou moins, les survivants lancent une dernière attaque menée par Gorim Grandmarteau.",
+      "ref": [
+        "MSR 28 l.9"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Profils nains : Gorim (B 21, marteau de guerre +11, cotte de mailles 2, arbalète +9) ; 15 mineurs (B 17, pioche +9).",
+      "ref": [
+        "MSR 37 l.79",
+        "MSR 37 l.83",
+        "MSR 37 l.89",
+        "MSR 37 l.93",
+        "MSR 37 l.97",
+        "MSR 37 l.103"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Audience : Gorim sur son trône, quatre nains armés de chaque côté. Une bagarre dans la salle (ou ailleurs, selon le texte) impose -10 aux humains et elfes sur les Tests de Capacité de Combat, d'Agilité et d'Initiative.",
+      "ref": [
+        "MSR 28 l.39",
+        "MSR 28 l.47"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Escorte alliée de cinq nains : ils tuent tous les gobelins, n'obéissent pas et peuvent chercher à éliminer un elfe agaçant en simulant un accident.",
+      "ref": [
+        "MSR 28 l.51",
+        "MSR 28 l.53"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Fermes encore habitées : tout nain qui s'approche (y compris du groupe) reçoit une volée de flèches mal tirées.",
+      "ref": [
+        "MSR 29 l.11"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Raids gobelins : le premier la première nuit à Grissenwald, puis une nuit sur deux ; cible la plus proche des Crêtes Noires, les fermes mieux défendues sont évitées.",
+      "ref": [
+        "MSR 30 l.5",
+        "MSR 30 l.7",
+        "MSR 30 l.11"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "Attaque de ferme : vers 1 h hurlements, puis 8 gobelins à dos de loup incendient les toits ; ensuite 6 autres montés et 9 à pied attaquent ; le chef en robe rouge, sur un grand loup, reste à l'écart.",
+      "ref": [
+        "MSR 30 l.17",
+        "MSR 30 l.19"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "Au-delà de six gobelins tués, les attaquants battent en retraite vers les Crêtes Noires.",
+      "ref": [
+        "MSR 30 l.21"
+      ]
+    },
+    {
+      "id": "renc15",
+      "texte": "À 2 km de la mine : Durak mourant parmi quatre cadavres de gobelins (combat déjà terminé) ; il se vide de son sang en 5 Rounds sans soin restaurant au moins 1 Point de Blessure.",
+      "ref": [
+        "MSR 31 l.7",
+        "MSR 31 l.11"
+      ]
+    },
+    {
+      "id": "renc16",
+      "texte": "Gobelins en journée, endormis : mine A 4 gobelins et 5 loups, B 3 et 6, C 3 et 4 ; tour zone 1 : 1, zone 4 : 4, zone 5 : 4, zone 11 : 5, zone 12 : Gutbag.",
+      "ref": [
+        "MSR 32 l.18",
+        "MSR 32 l.19",
+        "MSR 32 l.20",
+        "MSR 32 l.23",
+        "MSR 32 l.24",
+        "MSR 32 l.25",
+        "MSR 32 l.26",
+        "MSR 32 l.27"
+      ]
+    },
+    {
+      "id": "renc17",
+      "texte": "Alerte : un garde souvent endormi ; aventuriers bruyants repérés, les gobelins rejoignent en 2d10 Rounds (les plus proches, puis la tour, puis la mine).",
+      "ref": [
+        "MSR 32 l.29"
+      ]
+    },
+    {
+      "id": "renc18",
+      "texte": "De nuit hors raid, gobelins éveillés aux mêmes emplacements. Nuit de raid : rassemblement à minuit, départ à 0 h 30, retour à 5 h ; 3 à 5 gobelins blessés à mi-PB restent dans la tour.",
+      "ref": [
+        "MSR 32 l.33",
+        "MSR 32 l.35",
+        "MSR 32 l.37"
+      ]
+    },
+    {
+      "id": "renc19",
+      "texte": "Gobelins de la Gueule Tordue (24) : B 14, épée +7, arc court +5, Armure 1 (3 avec bouclier).",
+      "ref": [
+        "MSR 33 l.31",
+        "MSR 33 l.35",
+        "MSR 33 l.39"
+      ]
+    },
+    {
+      "id": "renc20",
+      "texte": "Loups géants (15) : B 12, Arme +7, Armure 1.",
+      "ref": [
+        "MSR 33 l.41",
+        "MSR 33 l.45",
+        "MSR 33 l.47"
+      ]
+    },
+    {
+      "id": "renc21",
+      "texte": "Éboulement dans la mine en cas de combat : 10 % par Round (30 avec poudre noire ou explosif), effondrement au 4e Round, 8 Points de Blessure (5 si Esquive), réduits par le Bonus d'Endurance et non par l'armure.",
+      "ref": [
+        "MSR 33 l.21",
+        "MSR 33 l.23",
+        "MSR 33 l.25"
+      ]
+    },
+    {
+      "id": "renc22",
+      "texte": "Rebondissement optionnel : un monstre invoqué par Etelka (peut-être élémentaire de terre ou démon puissant) sort de la mine à la poursuite d'un nain blessé ; aucun profil.",
+      "ref": [
+        "MSR 33 l.11"
+      ]
+    },
+    {
+      "id": "renc23",
+      "texte": "Variante optionnelle : pas de gobelins, les nains sont des chaotiques mutés complices d'Etelka.",
+      "ref": [
+        "MSR 33 l.15"
+      ]
+    },
+    {
+      "id": "renc24",
+      "texte": "Tour : un garde à l'entrée (assoupi de jour, plus vigilant de nuit) ; quatre gobelins dans chacune des salles 4 et 5 sauf raid ; cinq en zone 11.",
+      "ref": [
+        "MSR 34 l.11",
+        "MSR 34 l.19",
+        "MSR 34 l.40"
+      ]
+    },
+    {
+      "id": "renc25",
+      "texte": "Gutbag Tueur-de-Fouines : B 21, épée +8, arc court +6, Armure 2 (5 avec bouclier magique) ; fuit ou supplie si cela tourne mal, perd 1 Round en fausses incantations avant de charger.",
+      "ref": [
+        "MSR 34 l.56",
+        "MSR 34 l.58",
+        "MSR 34 l.66",
+        "MSR 34 l.70"
+      ]
+    },
+    {
+      "id": "renc26",
+      "texte": "Ajouts optionnels : snotlings (spores explosives, déjections) ; Gutbag réussit une fois Fléchette et encaisse 1 Point de Blessure ; Boulette complice secrète d'Etelka.",
+      "ref": [
+        "MSR 34 l.46",
+        "MSR 34 l.48",
+        "MSR 34 l.50"
+      ]
+    },
+    {
+      "id": "renc27",
+      "texte": "Péril du laboratoire : la moisissure pourpre libère des spores dès qu'un sort est lancé à moins de 5 m ; tant qu'un atteint n'est pas nettoyé, toute Incantation Imparfaite Mineure devient Majeure.",
+      "ref": [
+        "MSR 34 l.88"
+      ]
+    },
+    {
+      "id": "renc28",
+      "texte": "Profils des alliés et civils mêlés aux affrontements : villageois humains (B 12, fourche +7), Gurda et Hanse (B 12, Haine des Peaux-vertes), Durak (B 17, hache +8, pioche +9, veste de cuir 1), Boulette (B 10, attendrisseur de viande +3).",
+      "ref": [
+        "MSR 37 l.11",
+        "MSR 37 l.15",
+        "MSR 37 l.21",
+        "MSR 37 l.25",
+        "MSR 37 l.67",
+        "MSR 37 l.71",
+        "MSR 37 l.121",
+        "MSR 37 l.125"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "75 PX pour s'être occupé de Herzen et Heidlemann.",
+      "ref": [
+        "MSR 36 l.9"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "25 PX pour avoir fait ami-ami avec les nains de Khazid Slumbol.",
+      "ref": [
+        "MSR 36 l.10"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "25 PX pour avoir sauvé la vie de Durak Dimholt.",
+      "ref": [
+        "MSR 36 l.11"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "25 PX pour avoir aidé les fermiers près des Crêtes Noires.",
+      "ref": [
+        "MSR 36 l.12"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "75 PX pour avoir vaincu les gobelins.",
+      "ref": [
+        "MSR 36 l.13"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Les PX de fin de session pour jeu de qualité et idées pertinentes s'ajoutent (aucun montant ici).",
+      "ref": [
+        "MSR 36 l.7"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Statut d'alliés des nains si les aventuriers enquêtent ou les innocentent ; escorte payante de cinq nains (2 pistoles d'argent par nain et par jour, négociable jusqu'à « 6sc ») ; renforts offerts contre paiement.",
+      "ref": [
+        "MSR 28 l.51",
+        "MSR 29 l.15"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Durak, sauvé et guéri, se montre reconnaissant et est prêt à rejoindre le groupe (recrue).",
+      "ref": [
+        "MSR 37 l.61"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "Possessions de Durak : entre autres 1d10 pistoles d'argent (équipement de PNJ, non présenté comme récompense).",
+      "ref": [
+        "MSR 37 l.73"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "Boulette Piedfoin peut rejoindre le groupe comme compagnon remplaçant.",
+      "ref": [
+        "MSR 35 l.23"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "Épée courte gobeline trouvée dans la première ferme (pièce à conviction).",
+      "ref": [
+        "MSR 29 l.7"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "Stocks des gobelins dans la tour : 21 torches (pièce 4) et 234 flèches (pièce 5).",
+      "ref": [
+        "MSR 34 l.19"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "Grimoire du bureau : Armure aethyrique, Envol, Explosion, Dôme et tous les sorts d'Arcane d'un Domaine choisi par le MJ.",
+      "ref": [
+        "MSR 34 l.32"
+      ]
+    },
+    {
+      "id": "rec14",
+      "texte": "Potion de guérison (fiole rouge) dans le tiroir fermé à clé, avec la lettre à Etelka (Document 9).",
+      "ref": [
+        "MSR 34 l.34"
+      ]
+    },
+    {
+      "id": "rec15",
+      "texte": "Coffre d'Etelka : 28 CO, 85 pistoles d'argent, 105 sous de cuivre, argenterie (12 assiettes à 1 CO, 12 ensembles de couverts à 2 CO, salière et poivrière à 2 CO chacune), 18 bagues en argent (total 2d10 x 10 pa), 37 boucles d'oreille (total 4d10 x 10 pa), bouteilles de parfum.",
+      "ref": [
+        "MSR 34 l.62",
+        "MSR 34 l.78"
+      ]
+    },
+    {
+      "id": "rec16",
+      "texte": "Compartiment caché : collier en or (1 CO), bracelet en or (2 CO), bague en argent à l'emblème de la Couronne Rouge (1 CO, 2 CO fondue).",
+      "ref": [
+        "MSR 34 l.80"
+      ]
+    },
+    {
+      "id": "rec17",
+      "texte": "Butin sur Gutbag : bouclier magique (+1 PA à toutes les Localisations ; perd Inoffensive aux mains d'un nain réputé), tiare en diamant (9 CO), clé du coffre.",
+      "ref": [
+        "MSR 34 l.72",
+        "MSR 34 l.76"
+      ]
+    },
+    {
+      "id": "rec18",
+      "texte": "Gratitude des nains de Khazid Slumbol, des habitants de Grissenwald et des fermiers quand les gobelins sont démasqués ; la suite de la campagne peut y traiter les aventuriers en héros.",
+      "ref": [
+        "MSR 35 l.9",
+        "MSR 76 l.17"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Rumeurs sur la réputation maléfique du château Wittgenstein, que les aventuriers devraient déjà avoir entendues.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 26 l.7"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Château Wittgenstein vu et ancré (rencontre optionnelle), sans visite immédiate.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 26 l.5",
+        "MSR 26 l.23"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Cadavre repêché : le navire voisin s'éloigne en exigeant qu'on le rejette.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 26 l.11"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Ne pas atteindre Wittgendorf avant d'être allé aux Collines Stériles et revenu à la tour à signaux (verrou posé par le livre).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 27 l.35"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Au moins un des deux nains de la taverne tué : le clan déclare une vendetta.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 27 l.37",
+        "MSR 28 l.5"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Nain tué : le sergent somme les aventuriers de quitter la ville et de ne plus y revenir sous peine de prison.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 27 l.41",
+        "MSR 27 l.43"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Effectif du clan (15 au départ) : à six ou moins, ultime attaque menée par Gorim.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 28 l.9"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Vendetta levée seulement si les aventuriers prouvent que les nains ne sont pas responsables des raids.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 28 l.9"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Audience mal tournée : aventuriers mis à la porte de Khazid Slumbol.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 28 l.45"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Nains devenus alliés (offre d'enquête ou preuves d'innocence).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 28 l.51"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Preuves recueillies (épée, cadavre de gobelin, empreintes) : elles déterminent si les humains sont convaincus de l'innocence des nains ; Gorim apprécie l'effort dans tous les cas.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 29 l.15"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Durak sauvé ou mort (récompensé en PX ; sauvé, il peut rejoindre le groupe).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 31 l.11",
+        "MSR 36 l.11",
+        "MSR 37 l.61"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Fermiers près des Crêtes Noires aidés ou non.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 30 l.7",
+        "MSR 36 l.12"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Raid la nuit précédente : les gobelins se reposent dans la tour et la mine.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 32 l.33"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Entrée de la mine effondrée par retrait des traverses : gobelins piégés au moins deux jours.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 33 l.5"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Menace gobeline éliminée.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 35 l.5",
+        "MSR 36 l.13"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Condition de sortie : informations obtenues sur Etelka Herzen, la Couronne Rouge et les Collines Stériles.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 35 l.5"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Les aventuriers se sont occupés de Herzen et Heidlemann, ou non (récompensé en PX) ; les deux adeptes sont déjà partis à l'arrivée aux Crêtes Noires.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 36 l.9"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Rencontre de Heidlemann avec Etelka à Kemperbad au lieu d'ici : change le contenu de la lettre du bureau et certaines réponses de Boulette.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 34 l.36",
+        "MSR 37 l.115"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Etelka déjà croisée sur le trajet vers Grissenwald : les aventuriers la reconnaissent sur son portrait.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 34 l.60"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Nouvelles révélées aux habitants : un groupe va piller et incendier la tour ; des battues sont organisées.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 35 l.11"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Les nains reprennent la mine et abandonnent leur bidonville ; relations avec les habitants fragiles ; l'issue des recherches d'or reste inconnue des aventuriers.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 35 l.17"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "Gurda et Hanse, captifs dans la tour, survivent ou non ; survivants, ils reconstruisent leur ferme.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 34 l.15"
+      ]
+    },
+    {
+      "id": "etat24",
+      "texte": "Boulette insultée ou menacée : elle refuse d'aider les aventuriers.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 37 l.109"
+      ]
+    },
+    {
+      "id": "etat25",
+      "texte": "Boulette déposée à Kemperbad, partie par bateau ou recrutée comme compagnon.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 35 l.23"
+      ]
+    },
+    {
+      "id": "etat26",
+      "texte": "Variante : Boulette complice, voyage avec le groupe puis s'enfuit avec les trésors magiques les plus précieux.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 34 l.50"
+      ]
+    },
+    {
+      "id": "etat27",
+      "texte": "Etelka Herzen a déjà quitté les Crêtes Noires pour sa mission à l'arrivée des aventuriers (jour 13 de la Chronologie, avec Heidlemann).",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "MSR 32 l.9",
+        "MSR 19 l.9",
+        "MSR 19 l.80"
+      ]
+    },
+    {
+      "id": "etat28",
+      "texte": "Heidlemann a remarqué ou non les aventuriers sur le fleuve entre Kemperbad et Grissenwald : si oui, Etelka paye deux loubards pour incendier leur bateau à Kemperbad.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 25 l.7",
+        "MSR 19 l.36",
+        "MSR 19 l.40"
+      ]
+    },
+    {
+      "id": "etat29",
+      "texte": "Temps passé à Grissenwald : sans délai, les aventuriers peuvent atteindre Kemperbad avant le départ des adeptes de la Couronne Rouge.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "MSR 19 l.40"
+      ]
+    },
+    {
+      "id": "etat30",
+      "texte": "Fermes déjà détruites (trois au départ, une quatrième la première nuit, puis une nuit sur deux) : la cible suivante est la ferme encore intacte la plus proche des Crêtes Noires.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 29 l.5",
+        "MSR 30 l.5",
+        "MSR 30 l.11"
+      ]
+    },
+    {
+      "id": "etat31",
+      "texte": "Gutbag tué, en fuite ou capturé (il supplie alors d'être épargné).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 34 l.58"
+      ]
+    },
+    {
+      "id": "etat32",
+      "texte": "Personnage couvert de spores de moisissure pourpre tant qu'elles ne sont pas complètement enlevées : ses Incantations Imparfaites Mineures deviennent Majeures.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSR 34 l.88"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Trajet de Kemperbad à Grissenwald : plusieurs jours de bateau. Recherche dans les fichiers 25 à 37 (séance, session, jours de jeu, dangereux, difficulté, durée, danger) : aucune durée en séances ni difficulté globale du chapitre ; seule la « fin de session » des PX est citée.",
+      "ref": [
+        "MSR 25 l.7",
+        "MSR 36 l.7"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Rythme en jours : premier raid la première nuit à Grissenwald, puis une nuit sur deux (raid suivant à la troisième nuit).",
+      "ref": [
+        "MSR 30 l.5",
+        "MSR 30 l.11"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Distances : mine à environ huit kilomètres selon les tavernes, sentier d'environ 10 km au chapitre du voyage (divergence) ; fermes dans un rayon de 13 km.",
+      "ref": [
+        "MSR 27 l.5",
+        "MSR 31 l.5",
+        "MSR 29 l.5"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Danger désigné par le livre comme le plus grand de la vendetta : se rendre à Khazid Slumbol.",
+      "ref": [
+        "MSR 28 l.7"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Conseils de dosage : les gobelins endormis peuvent être surpris pour la plupart, mais le livre juge plus palpitant que Gutbag soit prêt à en découdre.",
+      "ref": [
+        "MSR 32 l.29"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "Gobelins bloqués au moins deux jours si les traverses de l'entrée sont retirées.",
+      "ref": [
+        "MSR 33 l.5"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "Pendant le voyage de Kemperbad à Grissenwald, les risques d'affrontement avec la Couronne Rouge sont minimes.",
+      "ref": [
+        "MSR 25 l.7"
+      ]
+    },
+    {
+      "id": "dur8",
+      "texte": "Fenêtre de moindre résistance : les nuits de raid, de 0 h 30 à 5 h, il ne reste dans la tour que 3 à 5 gobelins blessés à la moitié de leurs Points de Blessure, et un garde à l'entrée.",
+      "ref": [
+        "MSR 32 l.35",
+        "MSR 32 l.37",
+        "MSR 34 l.11"
+      ]
+    },
+    {
+      "id": "dur9",
+      "texte": "Calendrier de la Couronne Rouge : départ des Crêtes Noires au jour 13, arrivée à Kemperbad au jour 15, départ de Kemperbad au jour 17.",
+      "ref": [
+        "MSR 19 l.80",
+        "MSR 19 l.81",
+        "MSR 19 l.83"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

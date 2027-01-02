@@ -1,9 +1,11 @@
 /** Le scénario « La pierre gardienne » joué par ses gestes : ses trois Rituels et ce que devient le lieu. VDM 12 l.56-68, l.187-240 ; VDM 86 l.41-89, VDM 87 l.3-26 */
+import { emptyScene } from '../monde/sceneNeuve';
+import { poserLEtat } from '../../engine/poseDesEtats';
+import { COND } from '../../engine/etatsNommes';
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { MINUTES_PER_DAY } from '../../engine/clock';
-import { COND, poserLEtat } from '../../engine/conditions';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { scenario } from '../../scenes/test-scenarios/pierres-gardiennes';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -15,7 +17,6 @@ import { conditionTenue } from '../combat/incantation';
 import { applyEffects } from '../effets/effets';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { magieDuLieu } from '../magieDuLieu';
-import { emptyScene } from '../monde/scene';
 import { refusDuRituel } from '../rituelFlow';
 import { jouerLesAppelsEnAttente } from '../summonFlow';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';

@@ -1,15 +1,20 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { combatTestPenalty, combatTestPenaltyParts, COND, conditionGating, conditionSeverity, isOutOfAction, testStatePenalty, poserLEtat } from './conditions';
-import { conditionModLines, baseTestModLines, baseTestMods, defenseModifiers, GRAPPLE_TEST_CTX } from './combat';
+import { combatTestPenalty, combatTestPenaltyParts, conditionGating, testStatePenalty } from './porteeDUnTest';
+import { conditionSeverity } from './pionsDEtat';
+import { isOutOfAction, poserLEtat } from './poseDesEtats';
+import { conditionModLines, baseTestModLines, defenseModifiers } from './modificateursDAttaque';
+import { GRAPPLE_TEST_CTX } from './combat';
 import { montantDe, type Combatant } from './types';
 import { incomingAttackLines } from './ops/passifs';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { COND } from './etatsNommes';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
@@ -18,11 +23,11 @@ function ajouter(c: Combatant, id: string, valeur = 1): void {
   poserLEtat(c, id, valeur, cat, { auteur: null });
 }
 
-const mk = (): Combatant => (blessuresSurLeProfil({
-  id: 'x', name: 'X', camp: 'groupe', characteristics: {}, skills: [], talents: [], traits: [],
-  conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
+const mk = (): Combatant => combattantDeTest({
+  id: 'x', label: 'X', camp: 'groupe', characteristics: {}, skills: [], talents: [], traits: [],
+  conditions: [], activeEffects: [], liveTraits: [], weapons: [], 
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
-})) as unknown as Combatant;
+});
 
 it('fait jouer restrictions et pénalités de déplacement sous le seul catalogue reçu', () => {
   const id: string = 'gel-du-temoin';
@@ -289,7 +294,7 @@ describe('pénalités de déplacement en combat (LDB 16 l.35, l.64 ; LDB 14 l.77
   });
   it('Empêtré : −10 au Test de Force d’Empoignade', () => {
     const c = mk(); ajouter(c, COND.empetre);
-    expect(baseTestMods(c, 'force', GRAPPLE_TEST_CTX)).toBe(-10);
-    expect(baseTestMods(c, 'force')).toBe(0);
+    expect(baseTestModLines(c, 'force', GRAPPLE_TEST_CTX, catalogueDuProcessus()).reduce((n, l) => n + l.value, 0)).toBe(-10);
+    expect(baseTestModLines(c, 'force', {}, catalogueDuProcessus()).reduce((n, l) => n + l.value, 0)).toBe(0);
   });
 });

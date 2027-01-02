@@ -4,10 +4,13 @@
  * LDB 19 l.126-158 ; CRB 043 l.129 ; EDOC 084 l.36-176. #8033, #8068
  * Fixtures : une mutation par effet, chacune de la forme que la donnée porte.
  */
+import { ouvrirLaFinDeRencontre } from './combat/contagionsDeFin';
+import { finalizeBattle } from './combat/victoire';
+import { acheverLesEffetsSansEtat } from './combat/testsSubis';
+import { stacks } from '../engine/pionsDEtat';
 import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { attachMutation, type Mutation } from '../engine/corruption';
-import { stacks } from '../engine/conditions';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { activeSymptoms } from '../engine/passifsDeMaladie';
 import { traitsPortes } from '../engine/talentsPossedes';
@@ -18,10 +21,9 @@ import type { Flow } from '../engine/flowCore';
 import type { Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
-import { acheverLesEffetsSansEtat, runCombatFlow } from './combat/triggeredTest';
+import { runCombatFlow } from './combat/triggeredTest';
 import { refusDeFuir } from './combat/desengagement';
 import { fireWakeTriggers } from './clockHooks';
-import { finalizeBattle, ouvrirLaFinDeRencontre } from './combat/finDeCombat';
 import { applyMutation } from './corruptionFlow';
 import { effectiveMovement } from '../engine/encumbrance';
 import { perceivedTiles, sceneLightSources } from './visionState';

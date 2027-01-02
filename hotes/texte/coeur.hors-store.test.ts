@@ -62,7 +62,7 @@ describe('les erreurs d’un geste : catégorie, drapeau d’erreur, fichier int
     refuse(partie('dome', verbe('fenetreValider', 'debutDuRound')), geste, categorie, /./);
   });
   it('un verbe inconnu nomme les gestes de la fenêtre qui tient la main et ses voisins de nom', () => {
-    refuse(partie('dome'), verbe('fenetreValid'), 'validation', /verbe inconnu : fenetreValid ; gestes de la fenêtre debutDuRound : fenetreChoisir@debutDuRound#promouvoir, fenetreChoisir@debutDuRound#viser, cliquerLaCase, poserLeCombattant, fenetreValider@debutDuRound ; voisins : fenetreValider/);
+    refuse(partie('dome'), verbe('fenetreValid'), 'validation', /verbe inconnu : fenetreValid ; gestes de la fenêtre debutDuRound : fenetreChoisir@debutDuRound#promouvoir, fenetreChoisir@debutDuRound#agirApres, fenetreChoisir@debutDuRound#viser, cliquerLaCase, poserLeCombattant, poserUnPiege, fenetreValider@debutDuRound ; voisins : fenetreValider/);
   });
 });
 
@@ -101,7 +101,7 @@ describe('la partie et son fichier', () => {
     expect(t.lire('vue').texte).not.toMatch(/intention armée/);
   });
   it('un geste refusé qui a touché l’état (son refus) ne laisse rien en mémoire : la partie est rejouée depuis le fichier', () => {
-    const t = partie('pont-vitrine', ENTRER, verbe('avancerDUnPas', 'arriere'));
+    const t = partie('pont-vitrine', ENTRER, verbe('cliquerLaCase', { x: 7, y: 0 }));
     const avant = t.lire('vue').texte;
     refuse(t, verbe('franchirLArete', { x: 13, y: 13 }, 'chute'), 'regle', /franchirLArete sans effet : /);
     expect(t.lire('vue').texte, 'la mémoire a divergé du fichier : la vue garde le refus').toBe(avant);
@@ -151,11 +151,6 @@ describe('un geste sans effet se refuse (`regle`) et ne s’écrit pas', () => {
   it('une Dissipation sans Langue (Magick) ne dit sa raison qu’au journal : sans effet, la ligne du journal est la raison', { timeout: 120_000 }, () => {
     refuse(partie('revisit'), verbe('dissiperLeSort', 'soldat-de-test', 'arme-aethyrique', 'soldat-de-test'), 'regle', /dissiperLeSort sans effet : Il faut la compétence Langue \(Magick\)/);
   });
-  it('un pas bloqué n’émet qu’un événement informatif : sans effet, l’événement est la raison', { timeout: 120_000 }, () => {
-    const t = partie('pont-vitrine', ENTRER, verbe('avancerDUnPas', 'arriere'));
-    refuse(t, verbe('avancerDUnPas', 'arriere'), 'regle', /avancerDUnPas sans effet : move_blocked/);
-    expect(t.lire('vue').texte).toMatch(/groupe \(7,0\)/);
-  });
   it('un clic du champ sous un coup ouvert (son jet en attente) : le noyau le refuse, sans aperçu posé', { timeout: 120_000 }, () => {
     const t = table(fixture('attaque-ouverte-dome.jsonl'));
     refuse(t, verbe('cliquerLaCase', { x: 7, y: 5 }, 'enemy-enc-dome-1'), 'regle', /cliquerLaCase sans effet/);
@@ -196,7 +191,7 @@ describe('les arguments de `jouer` se contrôlent contre le type du verbe', () =
     ['un Pt sans y', verbe('cliquerLaCase', { x: 3 }), /pt\.y manque/],
     ['un pid nombre', verbe('jetLancer', 'cascade', 0), /pid : une chaîne attendue/],
     ['un argument requis manquant', verbe('dissiperLeSort', 'sorciere'), /l’argument spellId manque/],
-    ['un argument en trop', verbe('jetValider', 'cascade', 1), /1 argument\(s\) au plus/],
+    ['un argument en trop', verbe('jetValider', 'cascade', 1), /1 argument au plus/],
     ['un Indice de placement à 0 (LDB 23 l.166 : de 1 à 10)', verbe('deposerALaBanque', 'sorciere', 'investir', 120, 0), /indice : .* n’est pas une valeur admise \(admises : 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\)/],
     ['un Indice de placement à 11', verbe('deposerALaBanque', 'sorciere', 'investir', 120, 11), /indice : .* n’est pas une valeur admise \(admises : 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\)/],
     ['un Indice de placement non entier', verbe('deposerALaBanque', 'sorciere', 'investir', 120, 3.5), /indice : .* n’est pas une valeur admise \(admises : 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\)/],

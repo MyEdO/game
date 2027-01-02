@@ -3,7 +3,7 @@
  * déclare aucune valeur d'exécution, donc tout import s'efface à la compilation. C'est ce qui lui
  * permet d'être partagé par tous les minteurs sans cycle (leur liste : paragraphe LIMITES ci-dessous).
  *
- * Il vit sous `src/i18n/` : le texte joueur est la matière de ce seam (déjà PUR, sans React/DOM, déjà
+ * Il vit sous `src/i18n/` : le texte joueur est la matière de ce seam (déjà PUR, sans DOM, déjà
  * importé par `engine`/`data` sans cycle), alors qu'un module d'une couche au-dessus serait importé par
  * `data` et `engine` à contresens de leur dépendance.
  *

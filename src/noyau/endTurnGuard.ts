@@ -1,9 +1,9 @@
 import type { Combatant } from '../engine/types';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { PendingCleave } from './pendings/attaque';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { groupAdvantage } from '../engine/advantagePool';
-import { canTakeAction } from '../engine/conditions';
+import { canTakeAction } from '../engine/porteeDUnTest';
 import { focalisationRompueParLeTour, reserveAEvacuer } from '../engine/magic';
 import { casesParcourues } from './mount';
 import { passiveMods } from '../engine/trauma';

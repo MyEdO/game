@@ -20,8 +20,10 @@ import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { chancesDuJet } from './soldeDuJet';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
-import { COND, combatTestPenalty, conditionGating, drDesEffets, poserLEtat, stacks, testStatePenaltyParts } from '../engine/conditions';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
+import { stacks } from '../engine/pionsDEtat';
+import { combatTestPenalty, conditionGating, drDesEffets, testStatePenaltyParts } from '../engine/porteeDUnTest';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { effectiveMovement, encumbrancePenalties } from '../engine/encumbrance';
@@ -43,6 +45,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { COND } from '../engine/etatsNommes';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
 const cles = (banc: Banc) => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]?.options?.map((o) => o.key) ?? []; };
@@ -409,7 +412,7 @@ describe('Ce que la cible subit ou charge', () => {
   });
 
   it('Plume de plomb : deux paliers de Surcharge de plus, ou aucun (LDB 48)', () => {
-    const lourd = { characteristics: { force: 20, endurance: 20 }, items: [objet('hallebarde', { enc: 9 })] } as Partial<Combatant>;
+    const lourd = { characteristics: { force: 20, endurance: 20 }, items: [objet('hallebarde', { enc: 9 })] } as unknown as Partial<Combatant>;
     const sous = (o: string, plus: Partial<Combatant>) => encumbrancePenalties(choisir(auCombat({ id: 'c', x: 3, plus }), 'plume-de-plomb', 'c', o).qui('c'), CAT).tier;
     expect(sous('surcharger', { items: [] })).toBe(2);
     expect(sous('alleger', lourd)).toBe(0);

@@ -43,6 +43,7 @@ import { appelEcrit, RENDRE_LA_VISITE } from './outils';
 import { t } from '../../src/i18n';
 import { jusquAuBout } from '../../src/lib/jusquAuBout';
 import { tableTotale } from '../../src/lib/tableTotale';
+import { enTexte } from '../../src/lib/enTexte';
 
 /** Les pistes de lecture de l'hôte texte : l'appel de `lire` qui montre la suite d'un refus. */
 export const PISTES_DU_TEXTE: PistesDeLecture = {
@@ -69,7 +70,7 @@ export function nouvelEnteteDuFichier(
   { scenario, campagne, ...options }: { scenario?: unknown; campagne?: unknown } & Parameters<typeof nouvellesEntrees>[0],
 ): EnteteDuFichier {
   valider((scenario === undefined) !== (campagne === undefined), 'en-tête : `scenario` ou `campagne`, exactement l’un des deux');
-  if (scenario !== undefined) return nouvelEntete(catalogue, String(scenario), options);
+  if (scenario !== undefined) return nouvelEntete(catalogue, enTexte(scenario), options);
   return { campagne: campagneDeLEntete(campagnes, String(campagne)).id, ...nouvellesEntrees(options) };
 }
 
@@ -212,7 +213,7 @@ function jouerLeVerbe(r: PartieRejouee, lu: Geste): void {
   const [lignes, pas] = [r.journal.length, r.gestes.length + 1];
   absorber(r, resultat, pas);
   // Un geste a un effet s'il change les FAITS, ses jetons repris : la cadence auto en programme un à toute écriture, un
-  // refus compris ; un événement émis seul (`move_blocked`) informe.
+  // refus compris ; un événement émis seul (un son) informe.
   if (empreinteDesFaits(r.partie.etat()) === faitsAvant) {
     r.journal.length = lignes;
     r.reprises.length = pas;
@@ -276,7 +277,7 @@ export const empreinte = (etat: Jeu): string => fnv1a({ ...etat, catalogue: null
 const empreinteDesFaits = (etat: Jeu): string => fnv1a({ ...etat, catalogue: null, ...tableTotale(PAROLE, () => null) });
 
 /** Ce que le jeu a dit d'un geste sans effet : le refus neuf, sinon les lignes du journal de la partie, sinon les événements
- *  informatifs émis (`move_blocked`). */
+ *  informatifs émis (un son). */
 function ceQueDitLeJeu(refusAvant: Jeu['refus'], apres: Jeu, resultat: ResultatDeLAppel): string {
   if (apres.refus && apres.refus !== refusAvant) return ` : ${humanizeRefus(apres.refus.raison)}`;
   const dites = resultat.journal.flatMap((l) => { const texte = l.de === 'journal' ? texteAuJournal(l.entree, apres) : null; return texte === null ? [] : [texte]; });

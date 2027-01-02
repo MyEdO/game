@@ -2,7 +2,7 @@ import { jourImperial, argentEnMots, toBrass, humanizeRefus } from '../../noyau/
 import type { Catalogue, DepartEnVue, PreparatifEnVue } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
 import { compteEnLettres, deElide, t } from '../../i18n';
-import type { Projection } from '../projection';
+import type { Projection } from '../formesDeLaProjection';
 import { ligne, puce, boutonDeGeste, entite } from '../elements';
 import type { Element, Entite } from '../elements';
 import { libelleDuMode } from './carte';
@@ -20,7 +20,7 @@ const OBJETS_NOMMES = 3;
 /** Ce que sert le préparatif `p` du départ `d` : les bouches et les jours de ses vivres, l'Activité qu'il ouvre, ce qu'il
  *  apporte au Test du départ, sinon l'usage de sa sorte. */
 function usageDuPreparatif({ sorte, activite, aide, requis }: PreparatifEnVue, { bouches, jours }: DepartEnVue): string {
-  if (sorte === 'vivres') return t(bouches > 1 ? 'ecran.preparatifs.rations' : 'ecran.preparatifs.rationsPourUn', { rations: requis, bouches: compteEnLettres(bouches, 'f'), jours: compteEnLettres(jours) });
+  if (sorte === 'vivres') return t(bouches > 1 ? 'ecran.preparatifs.rations' : 'ecran.preparatifs.rationsPourUn', { rations: requis, bouches: compteEnLettres(bouches, 'f'), nBouches: bouches, jours: compteEnLettres(jours), nJours: jours });
   if (activite) return t('ecran.preparatifs.activite', { activite: deElide(activite.nom.charAt(0).toLowerCase() + activite.nom.slice(1)) });
   if (sorte === 'carte' || sorte === 'orientation' || sorte === 'activite') {
     if (aide && 'mod' in aide) return t('ecran.preparatifs.mod', { mod: avecSigne(aide.mod) });

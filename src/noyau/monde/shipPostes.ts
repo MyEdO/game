@@ -11,7 +11,7 @@ import { auService, mannedPosteWeapon } from '../../engine/items/postes';
 import { loadWeapon, loadedAmmo, munitionQuiManque, selectedAmmo, unloadWeapon, weaponWithAmmo } from '../../engine/items/munitions';
 import { lacherLArme } from '../../engine/items/lacher';
 import { type TrappingResolver } from '../../data/schemas/trappings.types';
-import { hasWeaponGroupSkill, tirInterdit } from '../../engine/combat';
+import { tirInterdit } from '../../engine/modeDeCombat';
 import { defenseDuVehicule, isVehicle, procedureDeLaVoie, voieDePlongee, voieEnVigueur } from '../../engine/coque';
 import { tireSousLEau } from '../../engine/weaponGroup';
 import { couvertDuPoste, ficheDeLaCoque, hullNavalTraits, navalDeckCover } from '../../engine/navalTraits';
@@ -22,14 +22,11 @@ import type { VueDUnPoint } from './regard';
 import { peutTenter } from '../../engine/skills';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { exposedCrew, stationOuverte, tireLaCoque } from '../../engine/shipCritical';
-import { perdreLElanDePoste } from '../../engine/elan';
-import {
-  canTakeAction,
-  cannotDefend,
-  isOutOfAction,
-  sansCouvertDeStructure,
-  hasCondition,
-} from '../../engine/conditions';
+import type { Applique } from '../../engine/faits';
+import { direLElan, perdreLElanDePoste } from '../../engine/elan';
+import { canTakeAction, cannotDefend, sansCouvertDeStructure } from '../../engine/porteeDUnTest';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { hasCondition } from '../../engine/conditions';
 import { aRecharger, loadRegister, weaponLoaded } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
@@ -52,7 +49,7 @@ import { placeCombatant, placerLeCouple } from './spawn';
 import { provenanceDesNavires } from '../planDeNavire';
 import { estDansLEau, requiredTerrains } from '../../engine/ops/passifs';
 import { campOf, effectivelyHostile } from '../../engine/relations';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
 import type { LaissezPasser } from '../../engine/actesReconnus';
@@ -66,7 +63,6 @@ import type {
   CoverClass,
 } from '../../engine/types';
 import { corpsEntraines, inBattleId } from './combatants';
-
 
 type Pt = { x: number; y: number };
 
@@ -360,36 +356,6 @@ const servieParLEquipage = (poste: ShipPoste, combatants: readonly Combatant[]):
 export const equipeComplete = (poste: ShipPoste, combatants: readonly Combatant[], cat: Catalogue): boolean =>
   exposedCrew(combatants.filter((c) => poste.crewIds?.includes(c.id))).length >= equipeDeLaPiece(poste.item, cat);
 
-/** Un combattant qui SERVIRAIT `poste` (en deviendrait chef) possède-t-il la Compétence Projectiles APPROPRIÉE
- *  au Groupe de l'engin (AA 79 l.5) — donc COMPTERAIT-il dans l'effectif (vs simple « aide » qui déplace/
- *  compense les pertes, AA 79 l.7) ? Pièce SANS Groupe déclaré (générique/stub) ou arme non dérivable (ex. pièce à
- *  2 mains qu'il ne peut tenir) → aucune exigence (true). MÊME prédicat que `servingCrewPresent`, mais l'arme est
- *  dérivée de CE combattant (le futur chef qui la manie). Sert au FEEDBACK d'« Servir cette pièce ». PUR. */
-export function isCrewQualified(actor: Combatant, poste: ShipPoste, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (!poste.item.weaponGroup) return true;
-  const engine = mannedPosteWeapon(actor, poste, cat);
-  return !engine || hasWeaponGroupSkill(actor, engine, 'distance');
-}
-
-/** Répartition de l'équipage APTE (vivant + conscient) d'un poste pour l'AFFICHAGE (tooltip d'équipe) :
- *  `qualified` = membres possédant la Projectiles du Groupe → COMPTENT dans l'effectif (longueur identique à
- *  `servingCrewPresent`) ; `aides` = présents mais non qualifiés → aident à déplacer/compenser les pertes
- *  mais NE comptent PAS (AA 79 l.7). Pièce sans Groupe → tous qualifiés. L'arme est dérivée du CHEF
- *  (`crewIds[0]`), exactement comme `servingCrewPresent`. PUR. */
-export function posteCrewSplit(poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): { qualified: Combatant[]; aides: Combatant[] } {
-  const crew = (poste.crewIds ?? [])
-    .map((id) => combatants.find((c) => c.id === id))
-    .filter((c): c is Combatant => !!c);
-  const apt = exposedCrew(crew);
-  if (!poste.item.weaponGroup) return { qualified: apt, aides: [] };
-  const chef = combatants.find((c) => c.id === poste.crewIds?.[0]);
-  const engine = chef ? mannedPosteWeapon(chef, poste, cat) : undefined;
-  if (!engine) return { qualified: apt, aides: [] };
-  const qualified: Combatant[] = [], aides: Combatant[] = [];
-  for (const c of apt) (hasWeaponGroupSkill(c, engine, 'distance') ? qualified : aides).push(c);
-  return { qualified, aides };
-}
-
 /**
  * Une pièce MONTÉE (`weapon.mountSide`) porte-t-elle sur sa cible ? `heading` = cap du support (coque), `vers` = la
  * direction du support à la cible (`directionDesCorps`). Aucune contrainte d'arc (→ true) si l'arme n'est PAS montée, ou si
@@ -589,11 +555,11 @@ const saitServir = (c: Combatant, poste: ShipPoste, cat: Catalogue): boolean => 
  *  pour le CHEF comme pour un SUPPORT. SUCCESSION : si le chef (`crewIds[0]`) part et qu'il reste de l'équipage
  *  en état, le servant le plus ancien encore apte, qui sait la servir (`saitServir`) de préférence, devient chef (`serveChef` → arme + `crewIds[0]`), pour que
  *  l'invariant « `crewIds[0]` = chef qui TIRE » tienne et que la pièce ne reste pas « occupée mais muette ».
- *  Mute en place. */
-export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
+ *  Mute en place, et rend l'élan de poste qu'il perd (`perdreLElanDePoste`). */
+export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): Applique {
   const wasChef = poste.crewIds?.[0] === actor.id;
   delete actor.mannedPoste;
-  perdreLElanDePoste(actor, cat);
+  const perdu = direLElan(actor, perdreLElanDePoste(actor, cat));
   poste.crewIds = (poste.crewIds ?? []).filter((id) => id !== actor.id);
   const piece = actor.weapons?.find((w) => w.uid === poste.item.uid);
   if (piece) lacherLArme(actor, piece, cat);
@@ -605,6 +571,7 @@ export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combat
       serveChef(next, poste, cat);
     }
   }
+  return perdu;
 }
 
 /** `actor` se joint en renfort à l'équipage de `poste`, sans arme en main. AA 79 l.7 */
@@ -793,7 +760,7 @@ export function rechargeDuTour(
       if (munitionQuiManque(resolveTrapping, porteur, w, cat) !== undefined) return false;
       if (aRecharger(porteur, w)) return true;
       const coups = weaponLoaded(porteur, w) ? loadRegister(porteur, w).chambered ?? 0 : 0;
-      return (!parTest || !!qualiteACapacite(w, 'salvo', cat)) && coups > 0 && coups < (magazineSize(w, cat) ?? 0); // AA 78 l.61
+      return (!parTest || !!qualiteACapacite(w, 'salvo', cat)) && coups > 0 && coups < (magazineSize(w, cat) ?? 0); // AA 78 l.59
     });
     if (arme) return { porteur, arme };
   }
@@ -854,13 +821,13 @@ export function piecesDuChef(scene: Scene | null, chef: Combatant, combatants: r
 }
 
 /** `chef`, premier servant de la pièce `uid`, admis (`passe`), laisse celle qu'il tient pour elle, sans Action ; rend le poste
- *  qu'il prend. LDB 13 l.106 ; DPG 29 l.40 */
-export function tenirLaPiece(_passe: LaissezPasser, chef: Combatant, uid: string | undefined, combatants: Combatant[], cat: Catalogue): ShipPoste | undefined {
+ *  qu'il prend et l'élan de poste qu'il perd. LDB 13 l.106 ; DPG 29 l.40 */
+export function tenirLaPiece(_passe: LaissezPasser, chef: Combatant, uid: string | undefined, combatants: Combatant[], cat: Catalogue): { poste: ShipPoste; perdu: Applique } | undefined {
   const poste = uid === undefined ? undefined : posteDeLaBataille(uid, combatants)?.poste;
   if (!poste || poste === chef.mannedPoste || poste.crewIds?.[0] !== chef.id) return undefined;
-  if (chef.mannedPoste && chef.mannedPoste.crewIds?.[0] !== chef.id) leaveChef(chef, chef.mannedPoste, combatants, cat);
+  const perdu = chef.mannedPoste && chef.mannedPoste.crewIds?.[0] !== chef.id ? leaveChef(chef, chef.mannedPoste, combatants, cat) : [];
   serveChef(chef, poste, cat);
-  return poste;
+  return { poste, perdu };
 }
 
 /**

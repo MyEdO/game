@@ -26,7 +26,7 @@ const phraseRetenue = (phrase: PlayerText | undefined): string => (phrase === un
 /** La phrase joueur de la raison pour laquelle une op, un Effet, un événement tiré ou une étape est resté sans objet sur
  *  son sujet `name` (`RaisonSansObjet`) : la table UNIQUE que lisent le journal de l'hôte et les verdicts du noyau, patron
  *  de `humanizeRefus` ; une Durée de maladie inchangée n'y passe qu'aux verdicts, le journal la rédigeant par son fait
- *  (`texteDeDureeDeMaladie`, `hote/journal.ts`). */
+ *  (`texteDeDureeDeMaladie`, `hote/recitDuCoup.ts`). */
 export function humanizeSansObjet(r: RaisonSansObjet | FaitDeDureeDeMaladie, name: PlayerText, cat: Catalogue = catalogueDuProcessus()): string {
   if ('genre' in r) return t('rest.diseaseUnchanged', { name, disease: refLabel('maladies', { id: r.id }, undefined, cat) });
   return 'motif' in r ? sansObjetDuFlux(r, name, cat) : sansObjetDeLOp(r, name, cat);
@@ -58,6 +58,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'abregerLaFracture': return t('op.sansFractureAAbreger', { name });
     case 'reduceDiseaseDays': return t('rest.noDiseaseToBless', { name, ciblee: r.ciblee ? t('rest.fragTargeted') : '', benie: r.benie ? t('rest.fragAlreadyBlessed') : '' });
     case 'aideMedicale': return t('op.sansAideMedicaleAttendue', { name });
+    case 'toilette': return t('op.sansSouillure', { name });
     case 'nourrir': return t(`sansObjet.nourrir.${r.cause}`, { name });
     case 'heal': return r.perdues ? t('op.sansSoinAApporter.exposition', { name, volet: t(`step.${r.perdues}`) }) : t('op.sansSoinAApporter', { name });
     case 'suppressSymptom': return t('op.sansInfectionATraiter', { name });
@@ -117,7 +118,7 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
         ? t('cf.critiqueSansObjet', { name, critique: refLabel('rangeesDeCritiqueDeCoque', { id: r.rangee }, undefined, cat), par: refLabel('rangeesDeCritiqueDeCoque', { id: r.par }, undefined, cat) })
         : t('cf.localisationSansObjet', { name, loc: refLabel('localisationsDeCoque', { id: r.localisation }, undefined, cat), vers: refLabel('localisationsDeCoque', { id: r.vers }, undefined, cat) });
       if (r.cause === 'armure' || r.cause === 'localisationAbsente') return t(r.cause === 'armure' ? 'cf.critiqueIgnoreParLArmure' : 'cf.critiqueLocalisationAbsente', { name, loc: locationLabel(r.localisation, r.forme) });
-      return t(r.cause === 'immunite' ? 'cf.critiqueImmunite' : r.cause === 'sansTable' ? 'cf.coqueSansCritique' : r.cause === 'equipageEpargne' ? 'cf.equipageEpargne' : 'cf.critiquePremiereDuJour', { name });
+      return t(r.cause === 'immunite' ? 'cf.critiqueImmunite' : r.cause === 'sansTable' ? 'cf.coqueSansCritique' : r.cause === 'equipageEpargne' ? 'cf.equipageEpargne' : r.cause === 'mortSubite' ? 'cf.critiqueMortSubite' : 'cf.critiquePremiereDuJour', { name });
     case 'vapeurPercee': return t('cf.vapeurPercee', { name, etat: refLabel('etats', { id: r.etat }, undefined, cat) });
     case 'etatEcarte': return t('cf.etatEcarteParLArmure', { name, loc: locationLabel(r.localisation, r.forme), etat: refLabel('etats', { id: r.etat }, undefined, cat) });
     case 'imparfaiteAbsorbee': return r.par ? t('sansObjet.imparfaiteEvitee', { name, source: libelleDeLEntite(r.par, cat) }) : t('cf.composanteAbsorbe', { name });

@@ -3,14 +3,14 @@
  * pot-de-vin ou un mensonge, ou plusieurs d'un discours ; il brigue un siège de son conseil, y vote et y propose une affaire ; il perd son siège quand il meurt, quitte la partie, ou que la rue se soulève. Le seigneur du
  * lieu, s'il est de la partie, tranche seul. EERC 100 l.63 ; LDB 09 l.91-93, l.539 ; CRB 028 l.36-38 ; EERC 102 l.17 ; EDO 74 l.9-16 ; MSR 22 l.21
  */
-import type { EtatDeVille } from './etat';
+import type { EtatDeVille } from './etatDesCompagnies';
 import type { Get, Set } from './flowTypes';
 import type { IdDAffaireDeVille, IdDeCompagnie, IdDeDeliberation, IdDeHerosPlace, IdDeSiege, IdDeVoix, IdDIssue } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { TestResult, CeQueTeste } from '../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type EffectSource } from '../engine/types';
 import { SEIGNEUR, type Gouvernement, type Siege } from '../data/schemas/grammaire/gouvernement';
@@ -31,17 +31,19 @@ import { entreeDeSansObjet } from '../engine/journal';
 import { reactionAuStatutDe, statusMeets, statutTenu, type IssueDeReaction } from '../engine/social';
 import { findTableEntry } from '../engine/tables';
 import { talentQuiDispense, testSansOpposition } from '../engine/talentsPossedes';
-import { cibleBrute, easeDifficulty, estJete, evaluateTest, palierDuJet } from '../engine/tests';
+import { cibleBrute, easeDifficulty, estJete, evaluateTest } from '../engine/tests';
+import { palierDuJet } from '../engine/paliersDeTest';
 import { enPieces, gainDeStatut, toBrass, type Status } from '../engine/money';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix, type PrixResolu } from './bourseFlow';
-import { oppositionDeLEtape } from './cascade';
+import { oppositionDeLEtape } from './jetDeLEtape';
 import { lignesDuStatut, reactionAuStatutActive } from './effets/feuille';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
-import { deEnSilence, dieStep, idDansLaSequence, monoStep, openChoice, openSequence } from './rollSeam';
+import { deEnSilence, dieStep } from './etapesSansTest';
+import { idDansLaSequence, monoStep, openChoice, openSequence } from './rollSeam';
 import { entrepris } from './gardesDuTest';
 import { offreDesOptions, optionPrise, ouiOuNon } from './noeudDeChoix';
 import { conditionsTenues } from './soldeDuJet';
@@ -342,9 +344,9 @@ interface Approche { lieu: IdDeLieu; g: Gouvernement; heros: Combatant; delibera
 function persuasionDe(get: Get, step: CascadeStep): Approche | undefined {
   const place = garanti(get().worldMap!.places.find((p) => p.id === step.meta?.lieu), step.id, 'lieu du conseil');
   const g = gouvernementEnPlace(get(), place);
-  const [deliberation, issue] = (['deliberation', 'decision'] as const).map((k) => garanti(step.meta?.[k], step.id, k) as string);
-  const heros = garanti(placeDuHeros(get(), String(garanti(step.actorId ?? step.meta?.heroId, step.id, 'héros au conseil'))), step.id, 'héros au conseil').heros;
-  return g ? { lieu: place.id, g, deliberation, issue, heros, voix: step.meta?.voix as string | undefined } : undefined;
+  const deliberation = garanti(step.meta?.deliberation, step.id, 'délibération'), issue = garanti(step.meta?.decision, step.id, 'issue défendue');
+  const heros = garanti(placeDuHeros(get(), garanti(step.actorId ?? step.meta?.heroId, step.id, 'héros au conseil')), step.id, 'héros au conseil').heros;
+  return g ? { lieu: place.id, g, deliberation, issue, heros, voix: step.meta?.voix } : undefined;
 }
 
 /** Le Test au conseil tombé : réussi, la voix soutient l'issue, ou se laisse percer, et un discours en gagne autant qu'il porte ; raté ou non,
@@ -500,9 +502,9 @@ export const TABLES = {
       const la = persuasionDe(get, step);
       if (!la) return;
       const { deliberation, issue, voix } = la;
-      const facon = step.meta?.facon as Persuasion['facon'];
+      const facon = step.meta?.facon;
       const reaction = reactionAuStatutDe(garanti(step.de?.result, step.id, 'dé tombé').total, get().catalogue);
-      return { insert: [etapeOpposee(get, la, voix === undefined ? { deliberation, issue, voix: null, facon: 'discours' } : { deliberation, issue, voix, facon: facon as FaconDePeser }, reaction)] };
+      return { insert: [etapeOpposee(get, la, voix === undefined ? { deliberation, issue, voix: null, facon: 'discours' } : { deliberation, issue, voix, facon: garanti(facon === 'discours' ? undefined : facon, step.id, 'façon de peser') }, reaction)] };
     },
     /** Le dé de l'intégrité ou du revenu d'une voix, jeté par le MJ. DSLF 096 l.7-18 */
     'voix-percee': (get, set, { id, de, meta, ...step }) => {

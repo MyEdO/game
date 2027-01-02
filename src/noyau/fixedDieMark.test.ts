@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { fixedJetOpen } from './fixedDieMark';
-import { etatInitialDuJeu, type Jeu } from './etat';
+import { type Jeu } from './etat';
 import { incantationPosee } from './incantation.testkit';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** #973 — `fixedJetOpen` lit les slots `pending*` de l'état qu'il reçoit : tout slot de l'état initial
  *  du jeu qui porte un dé fixé ouvre la fenêtre de marquage, aucun sans. */

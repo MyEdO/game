@@ -6,12 +6,13 @@ import { describe, expect, it } from 'vitest';
 import { ACTIONS, talents } from '../data';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema } from '../data/schemas/defs/personnages/talents';
-import { evalCondition, type ConditionCtx } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { talentTestSLBonus } from './drDuPorteur.testkit';
 import { buildActorView } from './actorView';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { effectiveTalents, type SujetDeLaLigneTests } from './talentsPossedes';
+import type { Status } from './money';
 import type { Combatant, Weapon } from './types';
 
 const cat = catalogueDuProcessus();
@@ -72,6 +73,18 @@ const CAS: Cas[] = [
   ['porte-bouclier', { ...CAC, enDefense: true, arme: arme({ shield: true }) }, { ...CAC, enDefense: true, arme: arme() }],
   ['porte-bouclier', { ...CAC, enDefense: true, arme: arme({ shield: true }) }, { ...CAC, arme: arme({ shield: true }) }],
   ['tireur-embusque', { ...TIR, auLoin: true }, TIR],
+  ['trappeur', { ...PERCEPTION, contexte: 'piege' }, PERCEPTION],
+  ['trappeur', { ...PERCEPTION, contexte: 'piegeDExpedition' }, { ...PERCEPTION, contexte: 'rencontreDExpedition' }],
+  ['inebranlable', { ...CALME, contexte: 'poudreNoire' }, { ...CALME, contexte: 'etatBrise' }],
+  ['sociable', { skill: { id: 'ragot' }, contexte: 'voyageurs' }, { skill: { id: 'ragot' } }],
+  ['guide-fluvial', { skill: { id: 'savoir', spec: 'reikland' }, contexte: 'questionFluviale' }, { skill: { id: 'savoir', spec: 'voies-fluviales' } }],
+  ['voyageur-aguerri', { skill: { id: 'savoir', spec: 'region' }, contexte: 'particularitesLocales' }, { skill: { id: 'savoir', spec: 'region' } }],
+  ['ergoteur', { skill: { id: 'charme' }, contexte: 'plaidoirie' }, { skill: { id: 'charme' }, contexte: 'foule' }],
+  ['ferveur-ardente', { skill: { id: 'charme' }, contexte: 'plaidoirieEnPublic' }, { skill: { id: 'charme' }, contexte: 'foule' }],
+  ['grand-orateur', { skill: { id: 'charme' }, contexte: 'plaidoirieEnPublic' }, { skill: { id: 'charme' }, contexte: 'plaidoirie' }],
+  ['maitre-en-deguisement', { skill: { id: 'divertissement', spec: 'interpretation' }, contexte: 'deguisement' }, { skill: { id: 'divertissement', spec: 'interpretation' } }],
+  ['haine', { ...CALME, contexte: 'psych', psychGroups: ['mort-vivant'] }, { ...CALME, contexte: 'psych', psychGroups: ['bete'] }, {}, 'mort-vivant'],
+  ['vice', { ...CALME, contexte: 'psych', psychGroups: ['mort-vivant'] }, { ...CALME, psychGroups: ['mort-vivant'] }, {}, 'mort-vivant'],
   ['charge-berserk', { ...CAC, arme: arme({ enCharge: true }) }, { ...CAC, arme: arme() }],
 ];
 
@@ -85,6 +98,11 @@ describe('la circonstance d’une ligne « Tests » (LDB 10 l.19)', () => {
     expect(talentTestSLBonus(h, dehors), 'hors de sa circonstance').toBe(0);
   });
 
+  /** Un testeur au Statut Bronze 2 face à un interlocuteur au Statut (`tier`, `standing`). LDB 08 l.57-83 */
+  const face = (tier: Status['tier'], standing: number): Partial<ConditionCtx> => ({
+    target: { ...buildActorView(porteur('riposte'), cat)!, statut: () => ({ tier: 'bronze', standing: 2 }) as Status }, interlocuteur: { groups: [], statut: { tier, standing } as Status },
+  });
+
   /** Les Conditions `when`, jugées par `evalCondition` sur ce que la partie en relève. */
   const DE_LA_PARTIE: [talent: string, sujet: SujetDeLaLigneTests, oui: Partial<ConditionCtx>, non: Partial<ConditionCtx>][] = [
     ['battement', CAC, { actionDuTest: 'battement' }, { actionDuTest: 'desarmer' }],
@@ -92,12 +110,18 @@ describe('la circonstance d’une ligne « Tests » (LDB 10 l.19)', () => {
     ['exaltant', { skill: { id: 'commandement' } }, { roundDeCombat: true }, {}],
     ['loup-de-mer', { skill: { id: 'voile', spec: 'cogue' } }, { eaux: () => ({ voie: 'maritime', connues: false }) }, { eaux: () => ({ voie: 'fluvial', connues: false }) }],
     ['marinier', { skill: { id: 'voile', spec: 'chaland' } }, { eaux: () => ({ voie: 'fluvial', connues: false }) }, { eaux: () => ({ voie: 'maritime', connues: false }) }],
+    ['maitre-en-deguisement', { skill: { id: 'divertissement', spec: 'interpretation' } }, { activiteDuTest: { id: 'sabotage', milieux: [] } }, { activiteDuTest: { id: 'reperage', milieux: [] } }],
+    ['identite-secrete', { skill: { id: 'divertissement', spec: 'interpretation' } }, { activiteDuTest: { id: 'identite-d-emprunt', milieux: [] } }, { activiteDuTest: { id: 'reperage', milieux: [] } }],
+    ['cooperatif', { skill: { id: 'charme' } }, face('argent', 1), face('bronze', 1)],
+    ['cooperatif', { skill: { id: 'subornation' } }, face('bronze', 3), face('bronze', 2)],
+    ['noblesse', { skill: { id: 'charme' } }, face('or', 1), face('bronze', 3)],
+    ['noblesse', { skill: { id: 'intimidation' } }, face('bronze', 1), face('argent', 1)],
     ['coude-a-coude', CAC, { alliesAuContact: [buildActorView(porteur('coude-a-coude'), cat)!] }, { alliesAuContact: [buildActorView(porteur('riposte'), cat)!] }],
   ];
   it.each(DE_LA_PARTIE)('%s, jugé sur la partie', (talent, sujet, oui, non) => {
     const h = porteur(talent);
     const juge = (faits: Partial<ConditionCtx>) => talentTestSLBonus(h, sujet, (cond) => evalCondition(cond, { flags: {}, gameTime: 0, ...faits } as ConditionCtx, cat));
-    expect([juge(oui), juge(non)]).toEqual([2, 0]);
+    expect([juge(oui), juge(non)]).toEqual([effectiveTalents(h, cat)[0].times, 0]);
   });
 });
 

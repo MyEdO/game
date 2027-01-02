@@ -1,11 +1,8 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { CritDoc, CritEntry, CritEscalation } from '../data/schemas/catalogue/criticals';
+import { receiveMedicalAid, tickTraumaEscalation, tickTraumaRecovery, stampCriticalEscalation, echeanceTombee } from './evolutionDesTraumas';
 import {
-  receiveMedicalAid,
-  tickTraumaEscalation,
-  tickTraumaRecovery,
-  stampCriticalEscalation,
   recoverableTraumas,
   hasRecoverableTrauma,
   hasLimbAwaitingAid,
@@ -16,11 +13,11 @@ import {
   removeSurgicalTrauma,
   surgeryTraumas,
   plaieDAmputation,
-  echeanceTombee,
 } from './trauma';
 import { resolveCritique } from './critical';
 import { lancerDuTableau } from './critical.testkit';
-import { hasCondition, releaseConditionLocks, tickDurations, poserLEtat, retirerLEtat } from './conditions';
+import { hasCondition, tickDurations } from './conditions';
+import { releaseConditionLocks, poserLEtat, retirerLEtat } from './poseDesEtats';
 import { faitsDe } from './faits';
 import { nomDe } from './nom';
 import { applyOps } from './ops';

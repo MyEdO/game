@@ -14,12 +14,14 @@ import { rangeeDeVoyage } from '../engine/travelTables';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { pushStep, purposeDeLaCascadeEnCours, type CascadeApplier } from './cascade';
+import { pushStep, type CascadeApplier } from './cascade';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
 import { positionDuGroupe } from './compagnies';
 import { animauxDuHeros, specialisationDeLaBete, type EtatDesBetes } from './dressage';
 import type { Get, Set } from './flowTypes';
 import { detruireLaPossession, sansLOrdre } from './possessionsFlow';
-import { choiceStep, idDansLaSequence, monoStep, stepDetail } from './rollSeam';
+import { choiceStep, idDansLaSequence, monoStep } from './rollSeam';
+import { stepDetail } from './libellesDeJet';
 
 type IncidentDeBete = Extract<OpDeLaBete, { op: 'incidentDeBete' }>;
 type SequelleDeMonte = Extract<OpDeLaBete, { op: 'sequelleDeMonte' }>;

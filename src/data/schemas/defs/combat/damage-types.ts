@@ -32,7 +32,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison: 'vocabulaire de catégorisation (argument du Trait Immunité) — aucune fiche autonome.',
       },
     },

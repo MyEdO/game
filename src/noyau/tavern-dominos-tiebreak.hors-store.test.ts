@@ -15,10 +15,11 @@ import { findTavernGameById, TAVERN_FAST_RULE } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { resolveSequenceTie, closeSequenceRound, sequenceVolleyRounds } from './sequenceCore';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
-import { TAVERN_SEQUENCE, HABITUE, taverneEnVue } from './tavernFlow';
+import { TAVERN_SEQUENCE, taverneEnVue } from './tavernFlow';
+import { HABITUE } from './taverne/partie';
 import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
@@ -103,12 +104,12 @@ describe('Les dominos — NADJ 63 l.7', () => {
     expect(redigerLEntree(entreeDeJalon(get().tavernGames!.result!))).toMatch(/ : DR 3 contre 1$/);
   });
 
-  /** C14a (#7079) — MUTATION : omettre `departage` de la partie opposée (`tavernFlow.ts`, `finalizeTavernGame` de la manche opposée). */
+  /** C14a (#7079) — MUTATION : omettre `departage` de la partie opposée (`taverne/partie.ts`, `finalizeTavernGame` de la manche opposée). */
   it('une partie misée gagnée au départage : le jalon de clôture le dit, puis le gain tombe à la bourse ; la salle en fait son bilan', () => {
     const a = heros();
     const enJeu = partie('units-lowest', a.id);
     banc.setState({ party: [a], tavernGames: { result: null, npcId: 'joueuse' }, sequence: { ...enJeu, chargeUtile: { ...enJeu.chargeUtile, stakeBrass: 10 } } });
-    creditBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 100 });
+    verserEnBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 100 });
     const avant = toBrass(bourseOf(get().party[0]));
     const n = get().journal.length;
     closeSequenceRound(get, banc.setState, doneRound(a.id, { roll: 22, nue: 30, sl: 2 }, { roll: 27, nue: 60, sl: 2 }, 10));
@@ -162,7 +163,7 @@ describe('Les dominos — NADJ 63 l.7', () => {
     for (const jeu of collectionDuCatalogue('tavernGames', get().catalogue).filter((g) => g.mode === 'oppose')) {
       const borneCombinee = (jeu.combined?.tours ?? 0) * phasesParTourCombine * (1 + camps);
       banc.setState({ party: [a], sequence: null, pendingCascade: null, tavernGames: null });
-      creditBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 1 });
+      verserEnBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 1 });
       get().jouerALaTaverne(a.id, { gameId: jeu.id, opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' }, stakeBrass: 1, ...(jeu.team ? { allyProfil: 'elfe-haut-et-sylvain' } : {}) });
       const seq = get().sequence;
       expect(seq?.definition, `${jeu.id} : même orchestrateur pour tous`).toBe(TAVERN_SEQUENCE);

@@ -5,7 +5,17 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { estFichierVitest } from './fichierVitest.mjs'
-import { BANC, DOSSIERS_DES_PORTES, HOTE, IMPORT_DE_L_HOTE, RACINE, sitesDuDepot, sitesHorsHote, sourcesDesPortes, testsDeScripts } from './gitHorsHote.mjs'
+import {
+  BANC,
+  DOSSIERS_DES_PORTES,
+  estDeLHote,
+  IMPORT_DE_L_HOTE,
+  RACINE,
+  sitesDuDepot,
+  sitesHorsHote,
+  sourcesDesPortes,
+  testsDeScripts,
+} from './gitHorsHote.mjs'
 
 test('l’arbre : aucun module de porte ne lit git hors de l’hôte, aucun test de `scripts/` ne lance git hors du banc', () => {
   const sites = sitesDuDepot()
@@ -17,7 +27,8 @@ test('le périmètre : les sources suivies des dossiers de portes et les importe
   assert.ok(sources.includes('scripts/git-hooks/porte-du-commit.mjs'))
   assert.ok(sources.includes('scripts/git-hooks/pre-commit.mjs'))
   assert.ok(sources.includes('scripts/guards/lib/plageStock.mjs'))
-  assert.ok(!sources.includes(HOTE), 'l’hôte est la définition, pas un site')
+  assert.ok(['scripts/guards/lib/gitPorte.mjs', 'scripts/guards/lib/git/commande.mjs'].every((f) => existsSync(join(RACINE, f)) && estDeLHote(f)))
+  assert.ok(!sources.some(estDeLHote), 'l’hôte est la définition, pas un site')
   assert.ok(!sources.some(estFichierVitest), 'un instrument Vitest n’est pas une porte')
   const horsDossiers = sources.filter((f) => !DOSSIERS_DES_PORTES.some((d) => f.startsWith(`${d}/`)))
   assert.ok(horsDossiers.includes('scripts/ops/publier.mjs'), 'le train importe l’hôte')
@@ -51,6 +62,13 @@ test('lanceur : git passé comme exécutable, ou en tête d’une ligne de comma
   assert.deepEqual(formes(`${'execSync'}('git status --porcelain')`), [[1, 'lanceur']])
   assert.deepEqual(formes('throw new Error(`git ${args.join(" ")} refusé`)'), [], 'un message qui commence par git n’en lance pas')
   assert.deepEqual(formes("// execFileSync('git', args)\n/* spawnSync('git') */"), [], 'un commentaire ne lance rien')
+})
+
+test('commande : la commande brute de l’hôte ne s’importe pas hors de lui', () => {
+  assert.deepEqual(formes("import { lire } from '../guards/lib/git/commande.mjs'"), [[1, 'commande']])
+  assert.deepEqual(formes("const { lire } = await import('./git/commande.mjs')"), [[1, 'commande']])
+  assert.deepEqual(formes("import { shaDe } from './git/histoire.mjs'"), [])
+  assert.match("import { shaDe } from './git/histoire.mjs'", new RegExp(IMPORT_DE_L_HOTE.replace('[[:space:]]', '\\s')))
 })
 
 test('découpe : un split sur NUL hors de l’hôte', () => {

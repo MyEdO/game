@@ -1,16 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import {
-  appliquerMortSubite,
-  isOutOfAction,
-  usesSuddenDeath,
-  applyZeroWounds,
-  tickDeath,
-  hasCondition,
-  inDeathCondition,
-  setConditionGainedHook,
-  stacks,
-  poserLEtat,
-} from './conditions';
+import { appliquerMortSubite, applyZeroWounds, tickDeath, hasCondition, inDeathCondition } from './conditions';
+import { isOutOfAction, usesSuddenDeath, poserLEtat } from './poseDesEtats';
+import { setConditionGainedHook, stacks } from './pionsDEtat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -19,11 +10,11 @@ import type { Combatant } from './types';
 import { ELAN_NUL } from './elan';
 import type { Applique } from './faits';
 import { donneeDe, faitDEtat } from './journal.testkit';
-import { blessuresDeBase, blessuresSurLeProfil, blesseDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, blesseDeTest, FICHE_DE_TEST, combattantDeTest } from './combattantDeTest.testkit';
 
 const mk = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    name: 'C',
+  combattantDeTest({
+    label: 'C',
     camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, // BE=3
     wounds: blessuresDeBase(12, 10),
@@ -31,7 +22,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant =>
     skills: [],
     advantage: ELAN_NUL,
     ...over,
-  })) as unknown as Combatant;
+  });
 
 describe('Modèle de mort (LDB 18-Traumatisme)', () => {
   it("héros à 0 PB n'est PAS hors de combat (À Terre, agit encore)", () => {
@@ -59,7 +50,8 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
       expect(usesSuddenDeath(chanceux)).toBe(false);
       expect(isOutOfAction(chanceux)).toBe(false);
       const important = mk({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, important: true, wounds: { current: 0, max: 12 } } as Partial<Combatant>);
-      expect(usesSuddenDeath(important)).toBe(true);
+      expect(usesSuddenDeath(important)).toBe(false);
+      expect(isOutOfAction(important)).toBe(false);
     });
   });
   it('Mort subite : les Blessures restantes perdues, puis l’Inconscient du figurant, chacun par son fait (LDB 18 l.44, l.46)', () => {
@@ -68,30 +60,17 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
     appliquerMortSubite(f, null, log);
     expect(log.map(donneeDe)).toEqual([{ genre: 'blessures', cible: 'f', camp: 'ennemis', valeur: -2 }, faitDEtat('f', 'inconscient')]);
   });
-  describe('Mort Subite — portée réglable (LDB 18 l.42) ; jamais les PJ', () => {
-    afterEach(() => resetRule('combat-mort-subite'));
+  describe('Mort Subite — sa portée se lit sur le combattant (LDB 18 l.46) ; jamais les PJ', () => {
     const fig = mk({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST });
-    const vip = mk({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, important: true } as Partial<Combatant>);
+    const vip = mk({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, important: true });
     const hero = mk({ camp: 'groupe' });
-    it.each(['groupe', 'ennemis'] as const)('un héros né de la création, au camp %s : figurant quand son engagement le dit, jamais important ni joueur, quel que soit le mode (LDB 18 l.46 ; MyEdO/game#5979)', (camp) => {
-      for (const mode of ['figurants', 'tous', 'off'] as const) {
-        setRule('combat-mort-subite', mode);
-        expect([false, true, undefined].map((important) => usesSuddenDeath(mk({ camp, important }))), mode).toEqual([mode !== 'off', false, false]);
-      }
+    it.each(['groupe', 'ennemis'] as const)('un héros né de la création, au camp %s : figurant quand son engagement le dit, jamais important ni joueur (LDB 18 l.46 ; MyEdO/game#5979)', (camp) => {
+      expect([false, true, undefined].map((important) => usesSuddenDeath(mk({ camp, important })))).toEqual([true, false, false]);
     });
-    it("'figurants' (défaut) : figurants oui, PNJ important non, PJ non", () => {
+    it('figurants oui, PNJ important non, PJ non', () => {
       expect(usesSuddenDeath(fig)).toBe(true);
       expect(usesSuddenDeath(vip)).toBe(false);
       expect(usesSuddenDeath(hero)).toBe(false);
-    });
-    it("'tous' : tous les non-héros (PNJ important inclus), PJ jamais", () => {
-      setRule('combat-mort-subite', 'tous');
-      expect(usesSuddenDeath(vip)).toBe(true);
-      expect(usesSuddenDeath(hero)).toBe(false);
-    });
-    it("'off' : personne, même les figurants", () => {
-      setRule('combat-mort-subite', 'off');
-      expect(usesSuddenDeath(fig)).toBe(false);
     });
   });
   it('Inconscient ou mort = hors de combat', () => {

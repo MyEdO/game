@@ -2,7 +2,7 @@
  *  noyau. DPG 34 l.383, l.431, l.437 ; MDG 70 l.111 ; LDB 62 l.133 ; MyEdO/game#7464 */
 import { emplacementsDuGroupe } from './monde/acteurDeScene';
 import { describe, expect, it } from 'vitest';
-import { resolveRanged } from '../engine/combat';
+import { resolveRanged } from '../engine/toucheResolue';
 import { deDeLaPartie, deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { trappingDuCatalogue } from '../engine/items/naissance';
@@ -20,11 +20,11 @@ import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { DESIGNATIONS } from './designations';
 import { buildScene } from './mapSpec';
 import { livrerLUnite } from './commerceDesUnites';
-import { objetsAReparer } from './merchantFlow';
+import { objetsAReparer } from './inspectionDeLEtal';
 import { ecrireLExemplaire, exemplairesDuHeros, resolveCarrier } from './monde/carrier';
 import { inBattleId } from './monde/combatants';
 import type { Scene } from './monde/scene';

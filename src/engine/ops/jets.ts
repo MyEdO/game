@@ -1,4 +1,5 @@
 
+import { lierLaMainAuPion } from '../poseDesEtats';
 import { type Duration, jusquALaFinDuTourDe } from '../duration';
 import {
   aUneHorloge,
@@ -12,12 +13,13 @@ import {
   rayonDeGarde,
   sansDuree,
 } from './contexte';
+import { effetDeLaRelance } from '../activeFlags';
 import { MINUTES_PER_DAY, joursParSemaine } from '../clock';
 import { nomDeSource } from '../faits';
 import { ALL_MAGIC, type Combatant } from '../types';
 import { garanti } from '../../lib/garanti';
 import { entreeSansObjet } from './sansObjet';
-import { lierLaMainAuPion, removeActiveEffects } from '../conditions';
+import { removeActiveEffects } from '../conditions';
 import { slBonus, valeurSansTirage } from '../formule';
 import { diviseurDuJetDeTrait, figerLaCible } from './passifs';
 import { mainDuBras } from '../localisations';
@@ -103,14 +105,7 @@ export const OPS_DES_TESTS = {
     target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0,
       duration: duree,
-      ...(o.tables && !o.enVoyage ? {} : { freeReroll: true }), ...(o.effet ? { effectId: o.effet } : {}),
-      ...(o.skills ? { competencesDeRelance: [...o.skills] } : {}),
-      ...(o.surEchecSeulement ? { relanceSurEchecSeulement: true } : {}),
-      ...(o.psychTypes ? { psychologiesDeRelance: [...o.psychTypes] } : {}),
-      ...(o.trompeuse ? { relanceTrompeuse: true } : {}),
-      ...(o.attaque || o.cadence || o.cout || o.enVoyage || o.tables || restantes !== undefined ? { regimeDeRelance: { attaque: o.attaque, cadence: o.cadence, cout: o.cout, enVoyage: o.enVoyage, restantes, ...(o.tables ? { tables: o.tables } : {}) } } : {}),
-      ...(o.contreLui ? { relanceContreLui: o.contreLui } : {}),
-      ...(o.domains ? { domainesDeRelance: [...o.domains] } : {}),
+      ...effetDeLaRelance(o, restantes),
       ...(o.aPorteeDeBras && target.pos ? { aPorteeDeBras: { ...target.pos } } : {}),
       ...(max !== undefined && source ? { source } : {}),
     });

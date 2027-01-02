@@ -1,7 +1,7 @@
 /**
  * Le dé de TIRAGE d'une table aux deux formes de l'histoire des migrations : l'expression « NdM »
  * d'avant `2026-11-18-4056-de-de-tirage-objet.mjs`, le `DiceSpec` `{ n, sides }` d'après
- * (`deDeTirageSchema`, `src/data/schemas/grammaire/valeurs.ts`). Une migration antérieure à #4056 tient
+ * (`deDeTirageSchema`, `src/data/schemas/grammaire/`). Une migration antérieure à #4056 tient
  * la forme objet pour la forme qu'elle attendait : rejouée sur l'arbre migré, elle reste muette.
  */
 import { isDeepStrictEqual } from 'node:util';

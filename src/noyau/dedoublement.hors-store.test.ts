@@ -1,6 +1,5 @@
 /** Le démon qui se divise en deux horreurs bleues. EDO 82 l.67 ; NDS 07 l.28 */
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -14,6 +13,7 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { PASSE } from './laissezPasser.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
+import type { AttackResult } from '../engine/modeDeCombat';
 
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [] } as unknown as Weapon;
 let banc: Banc;
@@ -34,9 +34,9 @@ function frapper(blessures: number, critique: boolean): void {
 
 describe('Dédoublement (EDO 82 l.67)', () => {
   beforeEach(() => {
-    banc = ouvrirLeBanc({ catalogue: catalogueAvec({}, { regles: { ...SANS_DEROUTE, 'combat-mort-subite': 'off' } }), cadence: 'manuel', desFixes: true });
+    banc = ouvrirLeBanc({ catalogue: catalogueAvec({}, { regles: SANS_DEROUTE }), cadence: 'manuel', desFixes: true });
     const heros = combattantDeTest({ id: 'heros', label: 'heros', camp: 'groupe', pos: { x: 5, y: 5 }, fate: 0, wounds: blessuresDeBase(20) });
-    poser(banc, [heros, { ...spawnEnemy({ ref: 'horreur-rose' }, 'rose', { x: 6, y: 5 }, sourceDeLaGraine), id: 'rose' }], 'heros');
+    poser(banc, [heros, { ...spawnEnemy({ ref: 'horreur-rose' }, 'rose', { x: 6, y: 5 }, sourceDeLaGraine), id: 'rose', important: true }], 'heros');
   });
 
   it.each<[string, number, boolean, boolean]>([

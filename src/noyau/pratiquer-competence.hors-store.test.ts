@@ -5,13 +5,19 @@
  * l'Activité : LDB 09 l.30, l.36, l.44, l.46.
  * Sans Compétence choisie, le poste n'est pas tenu (EDOC 053 l.7).
  */
+import { resolution } from '../engine/resolution.testkit';
+import { testLibre } from '../engine/resolutionDActivite';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { avecActiviteRecomposee, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { activitiesFor, activityById, competencesAPratiquer, refusCandidatActivite } from '../engine/activities';
+import {
+  activitiesFor,
+  activityById,
+} from '../engine/activities';
+import { competencesAPratiquer, refusCandidatActivite } from '../engine/equipageDEtape';
 import { postingTenu, stageAssignmentFromRoles } from '../engine/postesDEtape';
 import { refusNePeutTenter } from '../engine/skills';
 import { entreeDeRefus } from '../engine/journal';
@@ -25,6 +31,7 @@ import type { BatchParticipant } from './pendings/cascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -71,8 +78,10 @@ function rangeeAuDepart(posting: Parameters<ReturnType<typeof banc.getState>['af
 /** L'Activité du catalogue, relue à chaque appel : `setDataset` la remplace. */
 const pratiquer = () => activityById('pratiquer-competence')!;
 
-/** Exécute `fn` avec la liste `freeSkill` de Pratiquer éditée, posée au seam et recomposée. */
-const avecListe = <T,>(liste: RefDesignee[], fn: () => T): T => avecActiviteRecomposee(banc, { ...pratiquer(), freeSkill: liste }, fn);
+/** La résolution d'un Test à compétence libre parmi `libre`. */
+const libreParmi = (libre: RefDesignee[]) => resolution({ libre, difficulty: 'intermediaire' });
+/** Exécute `fn` avec la liste de Pratiquer éditée, posée au seam et recomposée. */
+const avecListe = <T,>(liste: RefDesignee[], fn: () => T): T => avecActiviteRecomposee(banc, { ...pratiquer(), resolution: libreParmi(liste) }, fn);
 
 describe('Pratiquer une Compétence : les Compétences offertes', () => {
   it('celles de sa fiche d’abord, une Avancée sans Augmentation fermée avec son refus', () => {
@@ -116,9 +125,9 @@ describe('Pratiquer une Compétence : les Compétences offertes', () => {
   });
 });
 
-describe('Pratiquer une Compétence : la liste `freeSkill` éditée au Compendium (EDOC 053 l.46)', () => {
+describe('Pratiquer une Compétence : la liste éditée au Compendium (EDOC 053 l.46)', () => {
   it('une Compétence retirée de la liste n’est plus offerte, sur la fiche comme hors fiche', () => {
-    const sansElles = pratiquer().freeSkill!.filter((r) => r.id !== 'orientation' && r.id !== 'escalade');
+    const sansElles = testLibre(pratiquer())!.libre.filter((r) => r.id !== 'orientation' && r.id !== 'escalade');
     const offertes = avecListe(sansElles, () => competencesAPratiquer(heros(), pratiquer()));
     expect(offertes.some((o) => o.ref.id === 'orientation')).toBe(false);
     expect(offertes.some((o) => o.ref.id === 'escalade')).toBe(false);
@@ -169,7 +178,7 @@ describe('Poste tenu : une seule source (`postingTenu`)', () => {
 
   it('un rôle épinglé que l’édition du catalogue rend non tenu n’est plus épinglé : l’Étape retombe sur le rôle inféré', () => {
     banc.getState().affecterAuRoleDeMarche('h', { activityId: 'recuperer' });
-    avecActiviteRecomposee(banc, { ...activityById('recuperer')!, freeSkill: [{ id: 'escalade' }] }, () => {
+    avecActiviteRecomposee(banc, { ...activityById('recuperer')!, resolution: libreParmi([{ id: 'escalade' }]) }, () => {
       const h = banc.getState().party[0];
       const { catalogue } = banc.getState();
       const roles = (m: Combatant) => stageAssignmentFromRoles([m], activitiesFor('voyage', catalogue), catalogue);

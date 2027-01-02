@@ -21,16 +21,16 @@ import {
   parcoursManquant, talentViseLOuvrage, voiesDeGainParTalent,
 } from './combatFeatures/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { evalCondition, type ConditionCtx } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
 import { maxEncumbrance } from './items/charge';
 import type { Coeur } from './modeleDeProgression';
 import { toBrass, type Status } from './money';
 import { modificateursDeStatut } from './skills';
-import { coteDesStatuts, statutPourLInterlocuteur } from './social';
+import { coteDesStatuts, ecartDeStatuts, statutPourLInterlocuteur } from './social';
 import { competenceEnCarriere } from './talentEffects';
 import { getTestPolicy } from './testPolicy';
-import { extendedTestSteps } from './testEtendu';
 import type { Combatant } from './types';
+import { extendedTestSteps } from './testEtendu';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Combat = NonNullable<Talent['combat']>;
@@ -98,12 +98,21 @@ describe('le Statut compté devant un autre', () => {
     return { cat, c: { ...auStatut(sien, cat), talents: times ? [{ talentId: TALENT, times }] : [] } };
   };
   const cote = (sien: Status, face: Status, devant: readonly string[] = [], times = 1) => {
-    const { cat, c } = dote({ echelonAuDessusSauf: ['noble'] }, sien, times);
+    const { cat, c } = dote({ auDessusDesAutres: { mesure: 'echelon', sauf: ['noble'] } }, sien, times);
     return coteDesStatuts(statutPourLInterlocuteur(c, 'charme', face, cat, devant), face);
   };
-  it('echelonAuDessusSauf : au-dessus même de l’Or, sauf devant les siens ou sans le Talent', () => {
+  it('auDessusDesAutres, par l’Échelon : au-dessus même de l’Or, sauf devant les siens ou sans le Talent', () => {
     expect([cote(S('bronze', 1), S('argent', 3)), cote(S('bronze', 1), S('or', 5))].map((l) => l.includes('>'))).toEqual([true, true]);
     expect([cote(S('bronze', 1), S('or', 5), ['noble']), cote(S('bronze', 1), S('or', 5), [], 0)].map((l) => l.includes('<'))).toEqual([true, true]);
+  });
+  it('auDessusDesAutres, par le Statut : au-dessus sans un Échelon de plus, sauf devant les siens ou sans le Talent (LDB 10 l.824)', () => {
+    const ecarts = (sien: Status, face: Status, devant: readonly string[] = [], times = 1) => {
+      const { cat, c } = dote({ auDessusDesAutres: { mesure: 'statut', sauf: ['noble'] } }, sien, times);
+      const compte = statutPourLInterlocuteur(c, 'charme', face, cat, devant);
+      return [ecartDeStatuts('echelon', compte, face), ecartDeStatuts('statut', compte, face)];
+    };
+    expect([ecarts(S('bronze', 1), S('argent', 3)), ecarts(S('bronze', 1), S('or', 5)), ecarts(S('argent', 3), S('argent', 3)), ecarts(S('or', 1), S('bronze', 5))]).toEqual([[0, 1], [0, 1], [0, 1], [2, 1]]);
+    expect([ecarts(S('bronze', 1), S('or', 5), ['noble']), ecarts(S('bronze', 1), S('or', 5), [], 0)]).toEqual([[-2, -1], [-2, -1]]);
   });
   const test = (skill: 'charme' | 'intimidation', vsStatus: Status) => ({ skill: { id: skill }, vsStatus, roundDeCombat: false, reaction: undefined });
   it('aupresDUnEchelonSuperieur : l’Avantage remplace la pénalité d’un supérieur, et rien d’un égal', () => {

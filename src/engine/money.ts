@@ -1,20 +1,25 @@
 /**
- * Monnaie impériale (pur). RAW LDB 57 « La monnaie » p.290 : 1 couronne d'or (CO) = 20 pistoles
+ * Monnaie impériale (pur). RAW LDB 58 « La monnaie » p.290 : 1 couronne d'or (CO) = 20 pistoles
  * d'argent = 240 sous de cuivre ; 1 pistole = 12 sous. Le champ `brass` du store = le sou de cuivre
  * (= `price.brass` des catalogues). SOURCE UNIQUE du type `Money` : le state (`pendings/`) le
- * ré-importe d'ici (sens autorisé state→engine), pas de copie. Affichage canon (LDB 57) : CO
+ * ré-importe d'ici (sens autorisé state→engine), pas de copie. Affichage canon (LDB 58) : CO
  * (couronne d'or), notation `/` pour les
  * pistoles d'argent (« 3 CO 6/8 », « 20/– »), sc (sou de cuivre). `formatMoney` = SOURCE UNIQUE d'affichage.
  */
 import { t } from '../i18n';
 import { formatDice, type DiceSpec } from './dice';
+/** Une somme en couronnes d'or, pistoles d'argent et sous de cuivre. */
 export interface Money { gold: number; silver: number; brass: number; }
+/** Le nombre de sous de cuivre d'une pistole d'argent. */
 export const PA_PER_SC = 12;
+/** Le nombre de sous de cuivre d'une couronne d'or. */
 export const PA_PER_CO = 240; // 20 × 12
 
+/** La somme `m` en sous de cuivre. */
 export function toBrass(m: Money): number {
   return m.gold * PA_PER_CO + m.silver * PA_PER_SC + m.brass;
 }
+/** La somme de `pa` sous de cuivre, au plus gros des pièces, jamais négative. */
 export function fromBrass(pa: number): Money {
   let r = Math.max(0, Math.round(pa));
   const gold = Math.floor(r / PA_PER_CO);
@@ -25,6 +30,8 @@ export function fromBrass(pa: number): Money {
 }
 /** Le montant `gold`, en couronnes, fractions comprises, en monnaie (`fromBrass`). */
 export const enCo = (gold: number): Money => fromBrass(gold * PA_PER_CO);
+/** Le prix `gold`, en couronnes, arrondi au sou et jamais négatif. LDB 57 */
+export const auSou = (gold: number): number => toBrass(enCo(gold)) / PA_PER_CO;
 /** Les montants `montants`, en sous de cuivre par clé, en monnaie (`fromBrass`). */
 export function fromBrassParCle(montants: Readonly<Record<string, number>>): Record<string, Money> {
   return Object.fromEntries(Object.entries(montants).map(([cle, brass]) => [cle, fromBrass(brass)]));
@@ -33,6 +40,7 @@ export function fromBrassParCle(montants: Readonly<Record<string, number>>): Rec
 export function montantAuPct(brass: number, pct: number): number {
   return Math.max(0, Math.round(brass * (1 + pct / 100)));
 }
+/** La somme de `a` et de `b`. */
 export function add(a: Money, b: Money): Money {
   return fromBrass(toBrass(a) + toBrass(b));
 }
@@ -41,6 +49,7 @@ export function subtract(a: Money, b: Money): Money | null {
   const d = toBrass(a) - toBrass(b);
   return d < 0 ? null : fromBrass(d);
 }
+/** La bourse `purse` couvre-t-elle le prix `cost` ? */
 export function canAfford(purse: Money, cost: Money): boolean {
   return toBrass(purse) >= toBrass(cost);
 }
@@ -84,11 +93,6 @@ export function statusBudgetBrass(tier: StatusTier, standing: number): number {
   return toBrass(enPieces(GAIN_PAR_STANDING[tier].unite, Math.max(0, standing)));
 }
 
-/** Un objet est-il « toujours abordable » sous « Tenir les comptes » : prix ≤ seuil de Statut (LDB 59) ? */
-export function withinStatusBudget(priceBrass: number, tier: StatusTier, standing: number): boolean {
-  return priceBrass <= statusBudgetBrass(tier, standing);
-}
-
 /** Somme par Standing de chaque Échelon : ses dés (`n` à 0 = somme fixe `plus`) et sa pièce.
  *  LDB 08 l.115-119, LDB 06 l.260-262 */
 const GAIN_PAR_STANDING: Record<StatusTier, { de: DiceSpec; unite: keyof Money }> = {
@@ -122,10 +126,10 @@ export function formuleDeRevenus(tier: StatusTier, standing = 1): string {
 export function formuleDeMonnaie(de: DiceSpec, unite: keyof Money): string {
   const fixe = de.plus ?? 0;
   if (de.n === 0 && fixe === 0) return t('money.none');
-  return t(`money.${unite}`, de.n > 0 ? { n: formatDice(de), s: 's' } : { n: fixe, s: fixe > 1 ? 's' : '' });
+  return t(`money.${unite}`, { n: de.n > 0 ? formatDice(de) : fixe });
 }
 
-/** Affichage canon de la monnaie (LDB 57 « La monnaie », LDB 57 l.7/11/13). Abréviations canon : couronne
+/** Affichage canon de la monnaie (LDB 58 « La monnaie », LDB 58 l.7/11/13). Abréviations canon : couronne
  *  d'or = `CO`, sou de cuivre = `sc`, pistole d'argent = la notation `/` (PAS « pa »). Les pistoles
  *  et les sous se combinent en `S/C` — « 3 CO 6/8 », « 20/– » = 20 pistoles sans sou ; sans couronne devant,
  *  « 6/8 » se confond avec un compte et s'écrit en mots (« 6 pistoles 8 sous »). Sous seuls = `N sc` ; or = `N CO`.
@@ -135,7 +139,7 @@ export function formatMoney(m: Money): string {
   const parts: string[] = [];
   if (m.gold) parts.push(`${m.gold} CO`);
   if (m.silver) parts.push(`${m.silver}/${m.brass || '–'}`); // pistoles (+ sous) : notation canon « S/C »
-  else if (m.brass) parts.push(`${m.brass} sc`); // sous seuls (LDB 57 « 240sc »)
+  else if (m.brass) parts.push(`${m.brass} sc`); // sous seuls (LDB 58 « 240sc »)
   return parts.length ? parts.join(' ') : '0 sc';
 }
 
@@ -148,7 +152,7 @@ export const avecLeMontant = (libelle: string, montant?: Money): string => (mont
 export const spellMoney = (m: Money): string => epeler(m, 'money').join(', ') || t('money.none');
 
 /** Un montant en toutes lettres, sans le métal de ses pièces : « 5 pistoles 9 sous ». */
-export const argentEnMots = (m: Money): string => epeler(m, 'money.court').join(' ') || t('money.court.brass', { n: 0, s: '' });
+export const argentEnMots = (m: Money): string => epeler(m, 'money.court').join(' ') || t('money.court.brass', { n: 0 });
 
 const epeler = (m: Money, forme: 'money' | 'money.court'): string[] =>
-  (['gold', 'silver', 'brass'] as const).filter((piece) => m[piece]).map((piece) => t(`${forme}.${piece}`, { n: m[piece], s: m[piece] > 1 ? 's' : '' }));
+  (['gold', 'silver', 'brass'] as const).filter((piece) => m[piece]).map((piece) => t(`${forme}.${piece}`, { n: m[piece] }));

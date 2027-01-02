@@ -30,6 +30,10 @@ export const statutSchema = nommerChamps(
   { tier: { label: 'échelon' }, standing: { label: 'standing' } },
 ) satisfies z.ZodType<Status>;
 
+/** Ce que mesure un écart de Statut (`ecartDeStatuts`, `engine/social.ts`). LDB 08 l.9-11 */
+export const ecartDeStatutSchema = enumNomme({ echelon: 'l’Échelon seul', statut: 'l’Échelon, puis le Standing' });
+export type EcartDeStatut = z.output<typeof ecartDeStatutSchema>;
+
 /** Le Statut que compte un gain (`StatutDesGains`, `engine/social`), quand il passe celui du héros ou toujours (`impose`).
  *  Lustria 88 l.52 ; LSS 41 l.9 */
 export const statutDesGainsSchema = nommerChamps(
@@ -37,18 +41,18 @@ export const statutDesGainsSchema = nommerChamps(
   { tier: { label: 'échelon' }, standing: { label: 'standing' }, impose: { label: 's’impose' } },
 );
 
-/** ZI 46 l.36 */
+/** ZI 46 l.34 */
 export const harvestRaritySchema = enumNomme({ ...LIBELLES_DE_DISPONIBILITE, unique: 'Unique' });
 
-/** ZI 46 l.47 */
+/** ZI 46 l.45 */
 export const harvestDangerSchema = enumNomme({ inoffensive: 'Inoffensive', inquietante: 'Inquiétante', menacante: 'Menaçante', mortelle: 'Mortelle' });
 
-/** ZI 46 l.52-58 : dans l'ordre croissant des quantités. */
+/** ZI 46 l.50-56 : dans l'ordre croissant des quantités. */
 export const harvestSizeSchema = enumNomme({ 'inf-moyenne': 'Inférieure à Moyenne', moyenne: 'Moyenne', grande: 'Grande', enorme: 'Énorme', monstrueuse: 'Monstrueuse' });
 
-/** ZI 46 l.137-140 */
+/** ZI 46 l.135-138 */
 const CONSERVATIONS = { frais: 'Frais', conserve: 'Conservé', faisande: 'Faisandé', pourri: 'Pourri' } as const;
 export const conservationSchema = enumNomme(CONSERVATIONS);
 
-/** L'état d'une pièce récoltée, jusqu'à celle qui n'a plus aucune valeur. ZI 46 l.123-135 */
+/** L'état d'une pièce récoltée, jusqu'à celle qui n'a plus aucune valeur. ZI 46 l.121-133 */
 export const etatDeRecolteSchema = enumNomme({ ...CONSERVATIONS, perdu: 'Perdu' });

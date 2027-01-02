@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { chooseEnemyAction } from './monde/ai';
@@ -11,13 +11,14 @@ import { findTrappingById } from '../data';
 import { qualityIndice } from '../engine/qualities/dispatch';
 import { weaponLoaded } from '../engine/weaponLoad';
 import { seedBattleRng } from './battleRng';
-import { emptyScene } from './monde/scene';
 import type { Combatant, Weapon } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,28 +36,28 @@ const CROSSBOW: Weapon = { label: 'Arbalète', type: 'distance', damage: { plusB
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 60, force: 35, endurance: 35, initiative: 35, agilite: 35, dexterite: 35, intelligence: 35, 'force-mentale': 35, sociabilite: 35 };
 
 function enemyWith(over: Partial<Combatant>): Combatant {
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     id: 'e1', label: 'Arbalétrier', camp: 'ennemis', characteristics: CHARS, wounds: blessuresDeBase(10),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [],
     size: 'moyenne', weapons: [CROSSBOW], items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant;
+  });
 }
 function heroAt(x: number, y: number): Combatant {
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     id: 'h1', label: 'Héros', camp: 'groupe', characteristics: CHARS, wounds: blessuresDeBase(12),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [],
     pos: { x, y }, size: 'moyenne',
     weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
     items: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-  }) as unknown as Combatant;
+  });
 }
 
-const hitResult: AttackResult = {
-  hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 5, woundsLost: 5,
+const hitResult: AttackResult = naitreLaTouche({
+  attackerRoll: 40, netSL: 2, location: 'corps', damage: 5, woundsLost: 5,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-};
+}, 'gardee');
 
 describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.331-333)', () => {
   it('(a) un ennemi fraîchement spawné avec une arme à Recharge démarre CHARGÉ (peut tirer au tour 1, pas de softlock)', () => {

@@ -1,16 +1,17 @@
 /** La Charge de la Cavalerie de choc, sous les deux cœurs. AA 68 l.20-27 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { COND, poserLEtat, stacks } from '../../engine/conditions';
-import { bonus, bonusDeForce, effectiveChar } from '../../engine/characteristics';
+import { stacks } from '../../engine/pionsDEtat';
+import { poserLEtat } from '../../engine/poseDesEtats';
+import { bonus, bonusDeForce, effectiveChar, poserLesBlessures } from '../../engine/characteristics';
 import { echelleDe } from '../../geometry/grid';
-import { cleDeTour } from '../etat';
+import { cleDeTour } from '../etatDeBataille';
 import { armerLaSuite } from './tourDeLIA';
 import { attackPlan } from './resolution';
 import { budgetDeCharge } from './deplacement';
@@ -19,13 +20,14 @@ import { spawnEnemy } from '../monde/spawn';
 import { mountUp } from '../mount';
 import { seedBattleRng } from '../battleRng';
 import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from '../cascade.testkit';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { bus, EVT, type ChargeDeDeplacement } from '../bus';
 import type { CascadeStep } from '../pendings/cascade';
 import { sourceDeLaGraine } from '../rollSeam';
 import { jouerLaDefense } from '../defenseReactive.testkit';
 import { defenseEnCours } from './oppositionDuCoup';
 import { attaqueEnCours } from './attaqueEnCours';
+import { COND } from '../../engine/etatsNommes';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -320,7 +322,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
       const id = charge();
       rate('a');
       armer('a', 300);
-      vif('monture').wounds.current = 1;
+      poserLesBlessures(vif('monture'), { ...vif('monture').wounds, current: 1 });
       vif('monture').armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
       vif('monture').characteristics['capacite-de-combat'] = -100;
       const { frappe } = charger();

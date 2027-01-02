@@ -8,8 +8,9 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import type { SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { effectiveChar } from '../engine/characteristics';
-import { poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
+import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { nomDe } from '../engine/nom';
 import type { CastResult } from '../engine/magic';
 import { optionsDuLancement } from '../engine/optionsDuLancement';
@@ -26,16 +27,17 @@ import { aiOvercastPlan } from './combat/incantation';
 import { applyCast } from './combat/resolutionDuSort';
 import { applyCounterspellOutcome } from './combat/contreSort';
 import { effectiveSpellOf, drDeSurincantation } from './combat/surincantation';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
-import { etatInitialDuJeu, type BattleState } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';
-import { emptyScene } from './monde/scene';
 import { lireSave, snapshotSave } from './persistance/save';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const etat = (id: string, plus: object = {}) => ({ op: 'condition', id: { id }, value: 1, ...plus });
@@ -341,7 +343,7 @@ describe('Le prix', () => {
 
   it('se paie une fois pour deux options d’un groupe, avant les effets du Sort', () => {
     const { banc, acteur } = ouvrirSur(PAYANT);
-    acteur('lanceur').wounds.current = 10;
+    poserLesBlessures(acteur('lanceur'), { ...acteur('lanceur').wounds, current: 10 });
     prendre(banc, ...cle(PAYANT, 'aveugle', 'assourdi'));
     banc.getState().jetValider('cascade');
     expect(etapesDePrix(banc)).toBe(1);

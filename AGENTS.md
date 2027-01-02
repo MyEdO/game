@@ -46,6 +46,7 @@ script au nom différent du doc est entre parenthèses.
 | Sort, Prière, Bénédiction, Miracle, Rituel | `docs/ajouter-un-sort.md` (`docs:sort`) |
 | Ajouter une icône, remplacer un emoji | `docs/ajouter-une-icone.md` (`docs:icones`) |
 | Mécanique d'une entité (trait, talent, qualité…) | `docs/ajouter-une-mecanique.md` (`docs:mecanique`) |
+| Cinématique, dialogue animé, geste d’une figurine | skill `animer-une-scene` |
 | Rendu du monde, ambiance et modèles | `.claude/rules/rendu-du-monde.md` et `docs/architecture.md` |
 | Relation inverse / index / auto-liage du Codex | `docs/codex-relations.md` |
 | Qui lit ce champ JSON avant de le renommer ? | `docs/consommateurs-de-champs.md` (`docs:field-consumers`) |

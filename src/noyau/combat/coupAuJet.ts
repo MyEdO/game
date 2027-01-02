@@ -2,7 +2,6 @@
 import type { Get, Set } from '../flowTypes';
 import { voileDuLieu } from '../meteoDuLieu';
 import type { AttaqueJetee } from '../pendings/attaque';
-import type { TirRetenu } from '../etat';
 import type { Combatant } from '../../engine/types';
 import { MAIN_RENDUE, type SignalDeSuite } from '../effets/marche';
 import { porteurParId } from '../monde/combatants';
@@ -18,7 +17,7 @@ import { EVT, bus } from '../bus';
 import { checkBattleOver } from './finDeCombat';
 import { attackerFumbled } from './focalisation';
 import { dualStrikeDefensePenalty } from '../../engine/combatFeatures/dispatch';
-import { poserLeDelai } from '../combatManeuvers';
+import { poserLeDelai } from '../effetsDeManoeuvre';
 import { garanti } from '../../lib/garanti';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { gratuitesDArmeRestantes } from '../refusDuTour';
@@ -31,6 +30,7 @@ import type { EnchainementDuCoup, SuiteDeCoup } from '../pendings/coup';
 import { autresDuTourbillon } from './critique';
 import { avantageDiffere } from './advantagePool';
 import { refermer } from '../stateFields';
+import type { TirRetenu } from '../etatDeBataille';
 
 /** Applique le Tir rapide jeté `tir` de `tireur` sur `cibleId` ; il se paie même quand sa cible a quitté le combat. Le tireur n'est PAS actif (`turn: -1`), le tour n'avance pas ; il
  *  épuise son tour NORMAL, l'Action (= ce tir) et le Mouvement, consommés à l'ouverture de son slot normal (loseNext*).
@@ -64,7 +64,7 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
   // défense s'interpose AVANT toute application : son étape est la suite immédiate de l'hôte, et
   // rend la main ICI avec le résultat opposé → un seul chemin d'application, l'interruption Tir
   // rapide comprise (#997). Un tir dans le tas et le pilonnage de zone n'opposent personne
-  // (LDB 14 l.104 ; AA 78 l.35) : gardes portées par `surfacedDefensePending`, prédicat PARTAGÉ avec l'affichage de la
+  // (LDB 14 l.104 ; AA 78 l.33) : gardes portées par `surfacedDefensePending`, prédicat PARTAGÉ avec l'affichage de la
   // modale d'attaque (#1004).
   if (!attacker || !target || !portee) return undefined;
   if (openSurfacedDefense(get, set, attacker, target, portee, pa)) return MAIN_RENDUE;

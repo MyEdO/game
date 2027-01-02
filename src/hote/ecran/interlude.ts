@@ -15,10 +15,10 @@ import {
   humanizeRefus,
 } from '../../noyau/index';
 import type { Catalogue, LieuDInterlude, Jeu } from '../../noyau/index';
-import { pluriel, t } from '../../i18n';
-import type { Projection } from '../projection';
+import { t } from '../../i18n';
+import type { Projection } from '../formesDeLaProjection';
 import { apercuDuRenvoyable } from '../ficheDePnj';
-import { trahison } from '../fiche';
+import { trahison } from '../pagesDeLaFiche';
 import { avecCout, CHOIX_EN_BOUTONS, jauge, ligne, puce, boutonDeGeste, boutonDuNoyau, formulaireDuNoyau, puceDeBourse, saisieDeValeurs } from '../elements';
 import type { Bouton, Choix, Element, Entite, Formulaire, LieuDuGeste } from '../elements';
 import { domaineSurPlace } from './carte';
@@ -45,8 +45,8 @@ export function herosDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogue }
   const itl = p.interlude;
   if (!itl) return [];
   return [
-    ligne('repit/semaines', t('ecran.repit.semaines', { semaines: itl.semaines, s: pluriel(itl.semaines) }), 'neutre', t('ecran.repit.rythme', {
-      ...RYTHME_DES_ACTIVITES, s: pluriel(RYTHME_DES_ACTIVITES.parSemaine),
+    ligne('repit/semaines', t('ecran.repit.semaines', { semaines: itl.semaines }), 'neutre', t('ecran.repit.rythme', {
+      ...RYTHME_DES_ACTIVITES,
     })),
     ...(itl.regional ? [ligne('repit/regional', t('ecran.repit.regional', { evenement: itl.regional.nom }))] : []),
     ...(itl.gaspille ? [ligne('repit/cloture', t('ecran.repit.cloture', { montant: formatMoney(itl.gaspille) }), 'alerte')] : []),

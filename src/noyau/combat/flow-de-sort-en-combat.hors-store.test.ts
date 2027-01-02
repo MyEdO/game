@@ -6,13 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { imposerLesD100 } from '../battleRng.testkit';
+import { jouerLesClotures } from '../effets/suites';
 import { runCombatFlow } from './triggeredTest';
 import './registre';
 import { createHero } from '../../engine/character';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { drFixe } from '../../engine/tests.testkit';
-import { stacks } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
 import { setCadence } from '../../engine/cadence';
 import { chargerLaSave, snapshotSave } from '../persistance/save';
 import { initialNet } from '../etat';
@@ -22,6 +23,7 @@ import { effetsDeSortSchema } from '../../data/schemas/grammaire/sort';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
 import type { CascadeStep } from '../pendings/cascade';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 let banc: Banc;
 const get = () => banc.getState();
@@ -43,7 +45,7 @@ function table(): { lanceur: Combatant; heros: Combatant; ennemi: Combatant } {
   for (const c of [lanceur, heros, ennemi]) {
     c.talents = [];
     c.characteristics['force-mentale'] = 40;
-    c.wounds = blessuresDeBase(200, 200, c);
+    poserLesBlessures(c, blessuresDeBase(200, 200, c));
   }
   banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
   return { lanceur, heros, ennemi };
@@ -123,14 +125,21 @@ const oppose = (plus: object) => ({
   kind: 'test', test: { characteristic: 'force-mentale', stake: { authored: 'La cible résiste.' }, opposed: { attacker: 'force-mentale', ...plus } }, reussite: etat('extenue'), echec: etat('sonne'),
 });
 const gele = () => courante().meta!.opposed!;
+/** Joue la fenêtre du lanceur, qui jette `de` avant celui qui lui résiste. LDB 12 l.160 */
+function jeterLeLanceur(de: number, lanceur: Combatant, ...ensuite: number[]): void {
+  expect(courante()).toMatchObject({ kind: 'adverseDuTestOppose', actorId: lanceur.id, result: null });
+  imposerLesD100(de, ...ensuite);
+  get().jetLancer('cascade', courante().id);
+  get().jetValider('cascade');
+}
 
 describe('`opposed.drDeLAttaquant` : les DR que l’attaquant ajoute au sien', () => {
   it.each([['4e', () => catalogueDuBanc(SANS_DEROUTE)], ['5e', catalogueDuJeu5e]] as const)('au cœur %s, le DR d’Incantation s’ajoute au jet figé de l’attaquant', (_, catalogue) => {
     const jetDeLAttaquant = (plus: object) => {
       ouvrir(catalogue());
       const { lanceur, heros } = table();
-      imposerLesD100(31);
       jouer(lanceur, heros, oppose(plus), 3);
+      jeterLeLanceur(31, lanceur);
       return gele().aT;
     };
     const [nu, accru] = [jetDeLAttaquant({}), jetDeLAttaquant({ drDeLAttaquant: DR })];
@@ -139,11 +148,12 @@ describe('`opposed.drDeLAttaquant` : les DR que l’attaquant ajoute au sien', (
   });
 });
 
-/** Joue le Round ouvert : le jet du défenseur, puis celui de l'attaquant du Round suivant s'il s'ouvre. */
-function round(defenseur: number, attaquantSuivant = 1): void {
-  imposerLesD100(defenseur, attaquantSuivant);
+/** Joue le Round ouvert : le jet du défenseur, puis celui du `lanceur` au Round suivant. */
+function round(defenseur: number, suivant?: { de: number; lanceur: Combatant }): void {
+  imposerLesD100(defenseur);
   get().jetLancer('cascade', courante().id);
   get().jetValider('cascade');
+  if (suivant) jeterLeLanceur(suivant.de, suivant.lanceur);
 }
 const cumuls = () => gele().etendu!.cumuls;
 const enAttente = () => get().pendingCascade?.participants.some((s) => !s.committed) ?? false;
@@ -151,18 +161,18 @@ const enAttente = () => get().pendingCascade?.participants.some((s) => !s.commit
 describe('`opposed.drCible` : l’opposition se rejoue jusqu’au but', () => {
   function ouvrirLOpposition(attaquant: number, drCible = 4) {
     const t = table();
-    imposerLesD100(attaquant);
     jouer(t.lanceur, t.heros, oppose({ drCible }));
+    jeterLeLanceur(attaquant, t.lanceur);
     return t;
   }
 
   it('l’écart s’ajoute au vainqueur, se retranche à l’autre sans passer sous 0, et le camp au but clôt', () => {
-    const { heros } = ouvrirLOpposition(41);
+    const { lanceur, heros } = ouvrirLOpposition(41);
     expect(courante().label).toContain('4 DR à atteindre');
-    round(21, 11);
+    round(21, { de: 11, lanceur });
     expect([cumuls(), pions(heros, 'sonne'), pions(heros, 'extenue')]).toEqual([{ attaquant: 0, defenseur: 2 }, 0, 0]);
     reprendre();
-    round(41, 21);
+    round(41, { de: 21, lanceur });
     expect(cumuls()).toEqual({ attaquant: 3, defenseur: 0 });
     round(41);
     expect([enAttente(), pions(heros, 'sonne'), pions(heros, 'extenue')]).toEqual([false, 1, 0]);
@@ -183,17 +193,28 @@ describe('`opposed.drCible` : l’opposition se rejoue jusqu’au but', () => {
 
   it('l’attaquant sorti du jeu entre deux Rounds : la conséquence se perd, le Flow continue', () => {
     const t = table();
-    imposerLesD100(41);
     jouer(t.lanceur, t.heros, { kind: 'sequence', etapes: [oppose({ drCible: 4 }), etat('assourdi')] });
+    jeterLeLanceur(41, t.lanceur);
     relu(t.lanceur).dead = true;
     round(21);
     expect([enAttente(), pions(t.heros, 'sonne'), pions(t.heros, 'extenue'), pions(t.heros, 'assourdi')]).toEqual([false, 0, 0, 1]);
   });
 
+  it('ce qui suit le Flow attend les deux jets du Test, celui du lanceur puis celui de la cible', () => {
+    const { lanceur, heros } = table();
+    const suite = [oppose({}), etat('assourdi')].map((flow) => ({ verbe: 'reprendreFlowDeCombat', cibleId: heros.id, label: 'Sort de fixture', ctx: { gele: { auteurId: lanceur.id }, casterId: lanceur.id }, flow }));
+    jouerLesClotures(get, banc.setState, suite as never);
+    jeterLeLanceur(41, lanceur);
+    expect([courante().kind, pions(heros, 'assourdi')]).toEqual(['testDeclenche', 0]);
+    round(21);
+    expect([enAttente(), pions(heros, 'extenue'), pions(heros, 'assourdi')]).toEqual([false, 1, 1]);
+  });
+
   it('une cible qu’aucun siège ne tient joue ses Rounds d’elle-même', () => {
     const { lanceur, ennemi } = table();
-    imposerLesD100(41, 21, 41, 21);
     jouer(lanceur, ennemi, oppose({ drCible: 4 }));
+    jeterLeLanceur(41, lanceur, 21);
+    jeterLeLanceur(41, lanceur, 21);
     expect([enAttente(), pions(ennemi, 'extenue'), pions(ennemi, 'sonne')]).toEqual([false, 1, 0]);
   });
 });
@@ -212,6 +233,8 @@ describe('`choix.par: cible` : la cible du Sort répond', () => {
     expect([0, 1].map((siege) => intentAllowedFor(get(), siege, 'jetRegler', args))).toEqual([false, true]);
     banc.setState({ net: { ...get().net, mySeat: 1 } });
     repondre('oui');
+    banc.setState({ net: { ...get().net, mySeat: 0 } });
+    jeterLeLanceur(50, lanceur);
     expect(courante()).toMatchObject({ kind: 'testDeclenche', actorId: heros.id });
     expect(gele().attackerId).toBe(lanceur.id);
   });

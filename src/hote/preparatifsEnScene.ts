@@ -15,7 +15,7 @@ import {
   type Money,
   type PreparatifEnVue,
 } from '../noyau/index';
-import { enPhrase, listeEt, pluriel, t } from '../i18n';
+import { enPhrase, listeEt, t } from '../i18n';
 import { nomDuMode } from './ecran/carte';
 import { nomDuPreparatif } from './ecran/depart';
 import { boutonDeGeste, type Bouton } from './elements';
@@ -100,7 +100,7 @@ const nomDeLaFacon = (m: FaconDePartir): string =>
 
 /** La façon `m` de partir, ses jours de route et ce qu'elle coûte. */
 const ditDeLaFacon = (m: FaconDePartir): string => [
-  nomDeLaFacon(m), ...(m.jours === null ? [] : [t('ecran.carte.jours', { n: m.jours, s: pluriel(m.jours) })]), ...(m.prix ? [argentEnMots(m.prix)] : m.aSoi ? [t('ecran.depart.voyage.gratuit')] : []),
+  nomDeLaFacon(m), ...(m.jours === null ? [] : [t('ecran.carte.jours', { n: m.jours })]), ...(m.prix ? [argentEnMots(m.prix)] : m.aSoi ? [t('ecran.depart.voyage.gratuit')] : []),
 ].join(' · ');
 
 /** Comment le groupe prend la route au départ `d` : sa façon, puis chaque autre, un geste, ou la raison qui la ferme ; rien quand il n'y en a qu'une. MyEdO/game#6516 */

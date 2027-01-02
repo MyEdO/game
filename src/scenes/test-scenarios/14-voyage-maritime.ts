@@ -17,6 +17,7 @@ import { renforcerCompetence, type TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const FICHES = {
   capitaine: {
@@ -68,7 +69,7 @@ const FICHES = {
     label: 'Vigie Perla',
     initiales: { 'capacite-de-combat': 30, 'capacite-de-tir': 33, force: 29, endurance: 35, initiative: 43, agilite: 37, dexterite: 33, intelligence: 36, 'force-mentale': 28, sociabilite: 34 },
     charAdvances: { endurance: 2, initiative: 2, agilite: 1 },
-    skills: [{ id: 'corps-a-corps', spec: 'base', advances: 5 }, { id: 'emprise-sur-les-animaux', advances: 5 }, { id: 'escalade', advances: 5 }, { id: 'perception', advances: 5 }, { id: 'ragot', advances: 8 }, { id: 'resistance', advances: 5 }, { id: 'savoir', spec: 'region', advances: 5 }, { id: 'survie-en-exterieur', advances: 5 }, { id: 'projectiles', spec: 'arc', advances: 5 }, { id: 'calme', advances: 5 }, { id: 'savoir', spec: 'reikland', advances: 5 }, { id: 'langue', spec: 'bretonnien', advances: 3 }, { id: 'commandement', advances: 3 }],
+    skills: [{ id: 'corps-a-corps', spec: 'base', advances: 5 }, { id: 'emprise-sur-les-animaux', advances: 5 }, { id: 'escalade', advances: 5 }, { id: 'perception', advances: 5 }, { id: 'ragot', advances: 8 }, { id: 'resistance', advances: 5 }, { id: 'savoir', spec: 'reikland', advances: 10 }, { id: 'survie-en-exterieur', advances: 5 }, { id: 'projectiles', spec: 'arc', advances: 5 }, { id: 'calme', advances: 5 }, { id: 'langue', spec: 'bretonnien', advances: 3 }, { id: 'commandement', advances: 3 }],
     talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'attirant', times: 1 }, { id: 'reflexes-foudroyants', times: 1 }, { id: 'bonnes-jambes', times: 1 }, { id: 'vivacite', times: 1 }],
     trappings: [{ id: 'cape', qte: 1 }, { id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'ration', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'veste-de-cuir', qte: 1 }, { id: 'bottes', spec: 'robustes', qte: 1 }, { id: 'cape', qte: 1 }, { id: 'corde', qte: 1 }],
     spells: [],
@@ -85,7 +86,7 @@ function crew(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   cap.shipRole = 'capitaine';
   renforcerCompetence(cap, 'commandement', 50, undefined, cat);
   renforcerCompetence(cap, 'voile', 40, 'cogue', cat);
-  cap.items = [...(cap.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!];
+  poserLInventaire(cap, [...(cap.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!]);
   cap.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   const timo = heroDeFiche(FICHES.timoniere, idNeuf);
@@ -159,7 +160,8 @@ const construireCarte = (): CarteEcrite => ({
     {
       id: 'p-marienburg', label: 'Marienburg', pos: { x: 75, y: 55 }, scene: { id: 'test-mer-arrivee' }, motif: 'lieu/port',
       // grand port cosmopolite (MDG 81 l.37) + phare à l'atterrage (MDG 64 l.33)
-      port: { taille: 4, richesse: 5, production: ['commerce-mer', 'produits-de-luxe-mer'], surplus: { 'produits-de-luxe-mer': 1 }, cosmopolite: true, signal: 'phare' },
+      port: { taille: 4, richesse: 5, production: ['commerce-mer', 'produits-de-luxe-mer'], surplus: { 'produits-de-luxe-mer': 1 }, cosmopolite: true, signal: 'phare', taxeDesVentesPct: 2 },
+      octroi: { id: 'pilote-de-marienburg' }, // MDG 10 l.21
     },
   ],
   routes: [

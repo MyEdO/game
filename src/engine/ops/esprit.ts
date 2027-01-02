@@ -1,39 +1,33 @@
 
 import { afflictionsFinies, dUnSort, entreeSansObjet, rangDeLaPose, rangDuTraitARetirer } from './sansObjet';
-import {
-  effectivePsychTraits,
-  isPsychAfflictionActive,
-  possedeLeTraitPsy,
-  psychologiesEclipsees,
-  psychResolution,
-  suppressPsychTraits,
-  traitOuRemplacant,
-} from '../psychology';
+import { effectivePsychTraits, isPsychAfflictionActive, psychResolution, suppressPsychTraits, psychologiesEclipsees } from '../psychology';
+import { possedeLeTraitPsy, traitOuRemplacant } from '../psych/ciblesAcquises';
 import { cibleDeRef, ciblePsy, enversDeLaCible, estCibleType, identiteDeCiblage } from '../psych/ciblage';
 import { psychologieOfferte } from '../psych/registry';
 import { aUneHorloge, durationFromCtx, durationFromOp, dureeDeclaree, formuleDuCtx, poserUnPorteur, sansDuree } from './contexte';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { acheverUnePenitence, annoncerLEtatPsychologique, effetsAPenitence, removeActiveEffects } from '../conditions';
+import { acheverUnePenitence, effetsAPenitence, removeActiveEffects } from '../conditions';
+import { annoncerLEtatPsychologique } from '../pionsDEtat';
 import { estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
 import { traitOctroye, traitsPsyAuChoix } from '../psych/opsPsy';
 import { garanti } from '../../lib/garanti';
 import { dernierIndex, grantPsychTrait, memeTraitPsy, remplacerParLeTraitPsy } from '../grantedTraits';
-import { nomDeSource } from '../faits';
+import { nomDeSource} from '../faits';
 import { slBonus } from '../formule';
-import { corruptionEaseSteps, easeExposure, recoitLaCorruption, tableDeMutationTiree, tablesDeCiblesDe } from '../corruption';
+import { tableDeLaPlaie } from '../regeneration';
+import { ecrireLaReserve } from '../talentEffects';
+import { recoitLaCorruption, tableDeMutationTiree, tablesDeCiblesDe } from '../corruption';
 import { MINUTES_PER_DAY, dayIndex } from '../clock';
-import { entreeDeJalon } from '../journal';
-import { nomDe } from '../nom';
-import { rendreLesRetenus } from '../items/saisie';
-import { deitySkills, priestCult } from '../magic';
+import { deitySkills, priestCult } from '../canauxDeMagie';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { applyExposureFailure, exposureFailureRank, retirerUnEchecDExposition } from '../exposure';
 import { ciblesTombees, desDeclaresDe } from '../faitsDOp';
-import { tirerLaMutation } from '../../data/schemas/catalogue/mutations';
+import { mutationById, tirerLaMutation } from '../../data/schemas/catalogue/mutations';
 import { attacherLaMutation } from '../items/usure';
 import { bandeDe, campOf } from '../relations';
 import { maxEncumbrance } from '../items/charge';
 import type { JoueursDOps } from './application';
+import { rendreLesRetenus } from '../items/saisie';
 
 /** La Psychologie, la Corruption, le Péché et la foi. */
 export const OPS_DE_L_ESPRIT = {
@@ -166,7 +160,7 @@ export const OPS_DE_L_ESPRIT = {
     else target.corpsPerdu = o.jours === undefined ? {} : { jusqua: garanti(ctx.now, 'consacrerLeCorps', 'heure de la partie') + o.jours * MINUTES_PER_DAY };
     appliquer(o);
   },
-  corruptionExposure: (o, { target, ctx, cat, sortie, emettre, sur, appliquer }) => {
+  corruptionExposure: (o, { target, ctx, cat, sortie, appliquer }) => {
     // VDM 33 l.39
     if (o.easeSteps != null) {
       target.activeEffects = target.activeEffects ?? [];
@@ -188,16 +182,7 @@ export const OPS_DE_L_ESPRIT = {
     // LDB 19 l.29 ; VDM 33 l.39
     const niveau = garanti(o.niveau, 'corruptionExposure', 'niveau de l’Exposition');
     if (dUnSort(ctx) && !recoitLaCorruption(target, cat, true)) return;
-    if (ctx.onCorruptionExposure) {
-      ctx.onCorruptionExposure(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId, sort: ctx.sortDuContrecoup ?? ctx.sourceSpellId, ...(o.align ? { align: o.align } : {}), ...(ctx.label !== undefined && { origine: ctx.label }) }, garanti(o.nature, 'corruptionExposure', 'nature de l’Influence'), o.difficulty, sortie);
-      return;
-    }
-    const level = easeExposure(niveau, corruptionEaseSteps(target, cat));
-    if (level == null) {
-      if (recoitLaCorruption(target, cat)) emettre(target, { genre: 'corruption', ...sur(target), valeur: 0, contre: 'protection' });
-      return;
-    }
-    sortie.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: target.id, nom: nomDe(target) }, test: 'exposition', niveau: level }));
+    garanti(ctx.onCorruptionExposure, 'corruptionExposure', 'porte du Test d’Exposition')(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId, sort: ctx.sortDuContrecoup ?? ctx.sourceSpellId, ...(o.align ? { align: o.align } : {}), ...(ctx.label !== undefined && { origine: ctx.label }) }, garanti(o.nature, 'corruptionExposure', 'nature de l’Influence'), o.difficulty, sortie);
   },
   // LDB 40 l.75-85
   penitenceAchevee: (o, { target, ctx, cat, emettre, appliquer, absorber }) => {
@@ -257,12 +242,17 @@ export const OPS_DE_L_ESPRIT = {
     for (const p of actives) emettre(target, { genre: 'psychologie', ...sur(target), id: p.type, valeur: -1 });
   },
   rollMutation: (o, { target, ctx, cat, sortie, dureeDuFait, lecteurDe }, rang) => {
+    if (o.parmi) {
+      if (ctx.onMutationAuChoix) return ctx.onMutationAuChoix(target, o.parmi);
+      attacherLaMutation(target, garanti(mutationById(o.parmi[0], cat), o.parmi[0], 'mutation au choix'), [], sortie, cat);
+      return;
+    }
     // EDOC 103 l.15 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
     // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur, hors `tantQuePsych`, que la rencontre n'outrepasse pas.
     const borne = o.tantQuePsych && { tantQuePsych: o.tantQuePsych.id, finDeRencontre: true as const };
     const dur = o.duration === 'permanent' || borne ? { scale: 'permanent' as const } : durationFromCtx(ctx);
     const lire = (champ: string): number => lecteurDe(rang, desDeclaresDe(o, target, ctx))(champ);
-    const table = garanti(tableDeMutationTiree(target, o.table?.id, lire, cat), o.op, 'table de la mutation');
+    const table = garanti(tableDeMutationTiree(target, tableDeLaPlaie(target, o), lire, cat), o.op, 'table de la mutation');
     const tiree = garanti(tirerLaMutation(table, lire, cat), table, 'mutation tirée');
     const m = attacherLaMutation(target, { ...tiree, ...(o.horsCompte && { horsCompte: o.horsCompte }) }, ciblesTombees(tablesDeCiblesDe(tiree), lire, cat), sortie, cat,
       dur.scale === 'permanent' ? undefined : dureeDuFait(dur).duree);
@@ -312,11 +302,14 @@ export const OPS_DE_L_ESPRIT = {
     });
     for (const id of frappees) appliquer(o.unite === 'dr' ? { op: 'skillDRBonus', skill: { id }, bonus: o.mod } : { op: 'skillMod', skill: { id }, mod: o.mod }, duree);
   },
-  // CRB 070 l.203
-  fortuneCorruptrice: (o, { target, ctx, appliquer }) => {
+  // CRB 070 l.203 ; LDB 46 l.75
+  fortuneCorruptrice: (o, { target, ctx, cat, sujets, appliquer, emettre }) => {
+    const fait = o.points === undefined ? undefined : ecrireLaReserve(target, 'fortune', formuleDuCtx(o.points, sujets, ctx), cat);
+    if (fait === null) return;
     target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: { scale: 'permanent' }, fortuneCorruptrice: true });
-    appliquer(o);
+    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: { scale: 'permanent' }, fortuneCorruptrice: true, ...(fait ? { grantedFortune: fait.valeur } : {}) });
+    if (fait) emettre(target, fait);
+    appliquer(fait ? { ...o, points: fait.valeur } : { op: 'fortuneCorruptrice' });
   },
   ignoreAnimosity: (o, { target, ctx }) => {
     target.activeEffects = target.activeEffects ?? [];

@@ -39,7 +39,7 @@ Ashamira finira un jour par vouloir retourner chez elle et aider les gens à com
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 26 | 28 | 28 | 32 | 49 | 43 | 33  | 58  | 53 | 35  | 13 |
 
-**Compétences :** Calme 58, Corps à corps ( Arme d'hast 36, Base 39), Discrétion (Rurale) 52, Divertissement (Chant) 56, Esquive 63,Focalisation (*Hysh*) 73, Intuition 69, Langue (Magick 78, Néhékharéen 63, Reikspiel 73), Perception 63, Savoir (Arabie 78, Magie 73, Nécromancie 68, Néhékhara 68), Survie en extérieur 68
+**Compétences :** Calme 58, Corps à corps (Arme d'hast 36, Base 39), Discrétion (Rurale) 52, Divertissement (Chant) 56, Esquive 63,Focalisation (*Hysh*) 73, Intuition 69, Langue (Magick 78, Néhékharéen 63, Reikspiel 73), Perception 63, Savoir (Arabie 78, Magie 73, Nécromancie 68, Néhékhara 68), Survie en extérieur 68
 
 **Talents :** Harmonisation aethyrique, Lire/Écrire, Magie des Arcanes (Lumière), Magie mineure, Perspicace, Seconde vue, Sixième sens
 

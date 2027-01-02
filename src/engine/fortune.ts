@@ -1,3 +1,4 @@
+import { estUnMarqueurNarratif } from './marqueursNarratifs';
 import { fortuneMax, valeurDeLaReserve, varierLaReserve, varierLIndice } from './talentEffects';
 import { chanceInterdite } from './skills';
 import { effetsAgissants } from './suspension';
@@ -12,20 +13,12 @@ import { passifsDesObjetsPortes } from './passifsDObjet';
 import { valeurSansTirage } from './formule';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 import { campOf, estUnHeros } from './relations';
-import {
-  applyZeroWounds,
-  basculerHorsDeCombat,
-  COND,
-  viderLesBlessures,
-  poserInconscientSiAbsent,
-  purgerLesEtats,
-  sortirDeLaRencontre,
-  rentrerDansLaRencontre,
-} from './conditions';
-import { estUnMarqueurNarratif } from './marqueursNarratifs';
+import { applyZeroWounds, viderLesBlessures, poserInconscientSiAbsent, purgerLesEtats, sortirDeLaRencontre, rentrerDansLaRencontre } from './conditions';
+import { basculerHorsDeCombat } from './poseDesEtats';
 import { applyHealWounds } from './healing';
 import { caracDeProfil, solderLesPertes } from './characteristics';
 import { garanti } from '../lib/garanti';
+import { COND } from './etatsNommes';
 
 /** Les Points de Chance que chaque objet porté donne à `c` (`attrMod` de Chance passif), par uid. DPG 34 l.207 ; EERC 075 l.15 */
 function chanceDesObjets(c: Combatant, cat: Catalogue): Map<string, number> {
@@ -76,7 +69,7 @@ export function restoreFortune(h: Combatant, cat: Catalogue = catalogueDuProcess
   };
   if (!estUnHeros(h) || h.fate == null) return { heros, fait: null };
   const manque = fortuneMax(h, cat) - (h.fortune ?? 0);
-  const plafonds = manque <= 0 ? [] : effetsAgissants(h).flatMap((e) => (e.regainDeFortune?.jusqua === 'prochainRegain' ? [e.regainDeFortune.plafond] : []));
+  const plafonds = manque <= 0 ? [] : effetsAgissants(h).flatMap((e) => (e.regainDeFortune?.jusqua === 'prochainRegain' ? e.regainDeFortune.plafond ?? [] : []));
   if (plafonds.length) heros.activeEffects = h.activeEffects!.filter((e) => e.regainDeFortune?.jusqua !== 'prochainRegain');
   return { heros, fait: varierLaReserve(heros, 'fortune', Math.min(manque, ...plafonds)) };
 }
@@ -86,6 +79,7 @@ export type FateSaveSource = z.output<typeof momentDuDestinSchema>;
 
 /** Options du sacrifice, dont le geste est codé : `survivre` LDB 17 l.31, `eviter` LDB 17 l.32. */
 const OPTIONS_DU_DESTIN = ['survivre', 'eviter'] as const;
+/** Une façon de dépenser un point de Destin, parmi `OPTIONS_DU_DESTIN`. */
 export type FateSaveOption = (typeof OPTIONS_DU_DESTIN)[number];
 
 /** L'option de la donnée qui déclare un moment est l'une de celles dont le geste est codé : sinon la donnée est fausse. */
@@ -131,6 +125,11 @@ export function peutEtreRanime(c: Combatant, minutes: number, now: number | unde
 /** Les minutes de jeu pendant lesquelles le corps de `c` reste perdu (`corpsPerdu`), `Infinity` à jamais, 0 quand il ne l'est pas. */
 export const minutesDuCorpsPerdu = (c: Pick<Combatant, 'corpsPerdu'>, now: number): number =>
   (c.corpsPerdu ? Math.max(0, (c.corpsPerdu.jusqua ?? Infinity) - now) : 0);
+
+/** Le corps de `c` échappe-t-il à la minute `now` à un Sort du Domaine `domaine` : perdu, ou consacré contre ce Domaine ? LDB 42 l.110 ; CRB 067 l.93 ;
+ *  HEPG 42 l.151 */
+export const corpsInterditAuSort = (c: Pick<Combatant, 'corpsPerdu' | 'corpsConsacre'>, domaine: string | undefined, now: number): boolean =>
+  minutesDuCorpsPerdu(c, now) > 0 || (domaine !== undefined && !!c.corpsConsacre?.includes(domaine));
 
 /** Défait ce que `constaterDeces` a constaté : `c` rentre dans la rencontre, ses États gardés, et sa prochaine mort se notifiera. VDM 57 l.264 */
 export function defaireLeDeces(c: Combatant): void {

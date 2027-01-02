@@ -5,7 +5,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
-import { entreeDeRefus, type FermetureDuJet, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeRefus } from '../engine/journal';
+import { type FermetureDuJet, type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { humanizeRefus, type MotifRedige, type RefusDuMotif } from './codex/refus';
 import { redigerLEntree } from '../hote/journal';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -14,18 +15,22 @@ import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { fr } from '../i18n/messages/fr';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { runCascadeImmediate, startCascade } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
+import { startCascade } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
-import { bandStep, monoStep, rollStep } from './rollSeam';
+import { bandStep } from './bandes';
+import { monoStep } from './rollSeam';
+import { rollStep } from './jetMonte';
 import { combatStakeRef } from '../data';
 import { CHAR_LABELS, type Combatant, type Weapon } from '../engine/types';
 import { attackPlan } from './combat/resolution';
 import { firedAttackBlock } from './combat/environnement';
 import { heldGroundStanceBlock } from './combat/defense';
 import { refusActionDepensee, refusEngage, refusSetDejaChange } from './refusDuTour';
-import { refusDEmpoignade, refusDuPrixDeLEmpoignade, selectedAttackOption } from './combatManeuvers';
+import { refusDEmpoignade, refusDuPrixDeLEmpoignade } from './effetsDeManoeuvre';
+import { selectedAttackOption } from './combatManeuvers';
 import { refusDAttaque } from './targetingModes';
 import { setEngaged } from '../engine/engagement';
 import { cleDeLaPriseResolue } from '../engine/grapple';
@@ -33,27 +38,33 @@ import { applyEffects } from './effets/effets';
 import { amorcerLaBataille } from './massBattleFlow';
 import { startGroundPursuit } from './pursuitFlow';
 import { poser as poserLeCombat } from './combatDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { premierOffert } from '../data/schemas/catalogue/semences';
 import { refusDeLInterlude } from './interlude/ouverture';
-import { refusDuReposClos } from './restFlow';
+import { refusDuReposClos } from './ouvertureDuRepos';
 import { refusDeQuitterLaScene } from './entreeEnScene';
 import { refusDeLaDesignation } from './campagne';
 import { refusDuMarchand } from './merchantFlow';
 import { initialNet, type Jeu } from './etat';
-import { refusComposition, refusDeLancer, refusDeMettreEnReserve } from './partyFlow';
+import { refusComposition, refusDeLancer, refusDeMettreEnReserve } from './compositionDuGroupe';
 import { refusDuBudget } from './creation/engagement';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { nomDuSiege, refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
-import { ACTION_GATES, actionGate, etatDeLaBarre, refusDuGeste } from './actionRegistry';
+import { ACTION_GATES } from './gestesOfferts';
+import { actionGate, etatDeLaBarre } from './actionRegistry';
+import { refusDuGeste } from './verbesDeLaBarre';
 import { refusDeFocalisation } from './refusDeFocalisation';
 import { nomEnVue } from './visionDuGroupe';
 import type { GesteDuNoyau } from './actionsDuNoyau';
-import { isArcaneSpell, ventDuDomaine } from '../engine/magic';
+import { isArcaneSpell, ventDuDomaine } from '../engine/canauxDeMagie';
 import { toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -311,7 +322,6 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   sortDejaConnu: [{ qui: HILDA, sort: { id: 'drain' } }],
   sortInapprenable: [{ qui: HILDA, sort: { id: 'drain' } }],
   sortInconnuDuMaitre: [{ qui: HILDA, sort: { id: 'drain' } }],
-  sortsDuMaitreAtteints: [{ qui: HILDA, n: 1 }, { qui: HILDA, n: 2 }],
   grimoireRefuse: [{ qui: HILDA, sort: { id: 'drain' } }],
   grimoireMainsPrises: [{ qui: HILDA, sort: { id: 'drain' } }],
   outilManquant: [{ qui: HILDA, objet: { id: 'necessaire-d-ecriture' } }],
@@ -324,6 +334,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   elanInsuffisant: [{ qui: HILDA, cout: 2, avantage: 1 }],
   reserveInsuffisante: [{ qui: HILDA, reserve: 'determination', n: 1, stock: 0 }],
   bordeeNoArc: [{ navire: MULE, cote: 'babord' }],
+  bordeeDechargee: [{ navire: MULE, cote: 'babord' }],
   tirHorsArc: [{ arme: DAGUE, cote: 'babord' }],
   enCombat: [{ effet: 'startMassBattle' }],
   horsCombat: [{ effet: 'changerDeBloc' }],
@@ -331,7 +342,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   leveeAuPlafond: [{ faction: { id: 'main-pourpre' } }],
   poseurAbsent: [{ faction: { id: 'main-pourpre' } }],
   roleSansTitulaire: [{ role: { id: 'timonier' } }],
-  maladieDejaPortee: [{ qui: HILDA, maladie: { id: 'blessure-purulente' } }],
+  maladieDejaPortee: [{ qui: HILDA, maladie: { id: 'purulence-de-test' } }],
   autreSorte: [{ sorte: { id: 'auberge' } }],
   sansNiveau: [{ sorte: { id: 'auberge' } }],
   talentDePriereManquant: [{ qui: HILDA, talent: 'beni' }, { qui: HILDA, talent: 'invocation' }],
@@ -343,11 +354,11 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
     { acte: 'blessures' }, { acte: 'traumatisme' }, { acte: 'chirurgie' }, { acte: 'reeducation' }, { acte: 'infection' }, { acte: 'aideMedicale' }, { acte: 'bandage' },
     { acte: 'empoisonne' },
   ],
-  verrouParActe: [{ acte: 'medicalAid' }],
+  verrouParActe: [{ acte: 'medicalAid' }, { acte: 'toilette' }],
   verrouDUnPassif: [{ etat: { id: 'a-terre' }, par: { category: 'regles', id: 'espace-clos' } }],
   verrouJusquALaFinDeLaRencontre: [{ acte: 'surgery' }],
   verrouDeLEtat: [{ etat: { id: 'a-terre' } }, { etat: { id: 'brise' } }],
-  determinationSansFenetre: [{ etat: { id: 'brise' }, source: { category: 'maladies', id: 'blessure-purulente' } }],
+  determinationSansFenetre: [{ etat: { id: 'brise' }, source: { category: 'maladies', id: 'purulence-de-test' } }],
   protectionInterdite: [{ qui: HILDA, par: { category: 'careers', id: 'tueur' } }, { qui: HILDA, par: { category: 'plansDeCarriere', id: 'tueur' } }],
   carriereAProlonger: [{ carriere: { id: 'chasseur' }, niveau: 2 }],
   prevDomain: [{ domain: { id: 'lumiere' }, advances: 3, known: 2, sorts: 8, augmentations: 20 }],
@@ -414,6 +425,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   politiqueInconnue: [{ faction: 'main-pourpre', valeur: 'absente' }],
   politiqueSansRepli: [{ faction: 'main-pourpre' }],
   politiqueCondition: [{ faction: 'main-pourpre', valeur: 'defendre' }],
+  politiqueConduite: [{ faction: 'main-pourpre', valeur: 'defendre', lieu: 'absent' }],
+  leveeCondition: [{ faction: 'main-pourpre' }],
   politiqueButs: [{ faction: 'main-pourpre', valeur: 'defendre', raison: { motif: 'ordresPesentReplier' } }],
   leveeProfilInconnu: [{ faction: 'main-pourpre', profil: 'absent' }],
   leveeRythmeNonEntier: [{ faction: 'main-pourpre', rythme: 1.5 }],
@@ -446,8 +459,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
     { reste: 'talentDeCarriere' }, { reste: 'bourse' }, { reste: 'nom' }, { reste: 'age' },
   ],
   reussiteSansObjet: [{ qui: HILDA, activite: CALFATAGE, sansObjet: { op: 'removeCondition' } }],
-  incomeBlocked: [{ qui: HILDA }, { qui: HILDA, evenement: { category: 'maladies', id: 'blessure-purulente' } }],
-  sourceInterdite: [{ source: DAGUE }, { source: DAGUE, evenement: { category: 'maladies', id: 'blessure-purulente' } }],
+  incomeBlocked: [{ qui: HILDA }, { qui: HILDA, evenement: { category: 'maladies', id: 'purulence-de-test' } }],
+  sourceInterdite: [{ source: DAGUE }, { source: DAGUE, evenement: { category: 'maladies', id: 'purulence-de-test' } }],
   apportHorsBourse: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
   objetManquant: [{ qui: HILDA, objet: { id: 'marmite' } }],
   craftMaterialsKo: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
@@ -490,7 +503,6 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ecartDeTailleImpayable: [{ objet: DAGUE, cout: { gold: 1, silver: 2, brass: 3 } }],
   ecartDeTailleIrremboursable: [{ objet: DAGUE, cout: { gold: 1, silver: 2, brass: 3 } }],
   contrepartieInsolvable: [{ compagnie: MULE, montant: { gold: 1, silver: 2, brass: 3 } }],
-  dotationsDuNiveauSuivant: [{ n: 1, actuel: 2 }],
   competencePrise: [{ competence: { id: 'savoir' }, raison: { motif: 'takenByOther' } }],
   utilisationDuTalent: [{ talent: { id: 'lire-ecrire' } }],
   utilisationDuTalentTire: [{ talent: { id: 'lire-ecrire' } }],

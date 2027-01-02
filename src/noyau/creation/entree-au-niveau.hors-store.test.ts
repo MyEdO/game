@@ -4,7 +4,9 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { buildHero, desDesDotations, draftLevel, draftStatus, draftWealth, newDraft, withCareer, withSpecies, type CreatorDraft } from './brouillon';
+import { buildHero } from './choixDuBrouillon';
+import { desDesDotations, draftStatus, draftWealth } from './brouillon';
+import { draftLevel, newDraft, withCareer, withSpecies, type CreatorDraft } from './tiragesDuBrouillon';
 import { brouillonAuxJets } from './remplir.testkit';
 import { buildAdvancementView } from '../monde/advancement';
 import { HORS_COMBAT, planDe } from '../monde/planDuNiveau';
@@ -17,7 +19,7 @@ import {
   type HerosEngage,
   type RemplacantEngage,
 } from './engagement';
-import { prixDAchat } from '../merchantFlow';
+import { prixDAchat } from '../etalDuMarchand';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { bourseOf } from '../../engine/bourse';
@@ -30,7 +32,7 @@ import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { statutTenu } from '../../engine/social';
 
 const livre = livreDe(catalogueDuBanc());

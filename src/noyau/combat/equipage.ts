@@ -1,17 +1,17 @@
 import { cielSubiPar } from '../meteoDuLieu';
 import type { Get, Set as SetFn } from '../flowTypes';
-import { offresDeLActif } from '../actionRegistry';
+import { offresDeLActif } from '../verbesDeLaBarre';
 import type { Combatant, ConditionInstance } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import { mDeCroisiere } from '../voyageEnMer/croisiere';
 import { perdreLeTempsDuTrajet } from '../voyageEnMer/jour';
-import { maneuverEffects } from '../triggeredEffects';
+import { maneuverEffects } from '../declenchement';
 import { flowPorteUneOp, seJoueAuxRoundsDeCombat } from '../../engine/flowCore';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { etatsDesCritiques } from '../../engine/shipCritical';
 import { inBattleId, equipageApte } from '../monde/combatants';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { selfManeuversOf } from '../../engine/creatureAttacks';
 import { TIME_COST } from '../../engine/timeCost';
 import { driftPctOfSpeed } from '../../engine/riverNavigation';
@@ -23,10 +23,12 @@ import { prixDeLAllure, traceVers } from '../conduiteDeCoque';
 import { auPasEnCombat } from '../problemeDeVehicule';
 import { MAIN_RENDUE } from '../effets/marche';
 import { etapeDeRecuperation } from './recover';
-import { enginMene } from '../combatManeuvers';
-import { pushStep, accueilDuMonde } from '../cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
-import { coutureStep, idDansLaSequence } from '../rollSeam';
+import { enginMene } from '../effetsDeManoeuvre';
+import { pushStep } from '../cascade';
+import { accueilDuMonde } from '../sequenceOuverte';
+import { coutureStep } from '../etapesSansTest';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
+import { idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeRefus } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -83,7 +85,7 @@ export const coutureDeLEquipage = (get: Get, meta: CascadeStepMeta): BuiltCascad
  *  MDG 67 l.27, MDG 68 l.24, MDG 70 l.21-25 ; MSRC 29 l.59 ; MDG 56 l.117-158 ; MSRC 39 l.248-258 */
 export function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: CascadeStepMeta): { stopSequence?: true; insert?: BuiltCascadeStep[]; applique?: EntreeDuJournal[] } {
   const { rounds, etat, ...suite } = meta;
-  if (rounds && get().avancerLeTemps(Number(rounds) * TIME_COST.combatRound) === MAIN_RENDUE) {
+  if (rounds && get().avancerLeTemps(rounds * TIME_COST.combatRound) === MAIN_RENDUE) {
     pushStep(set, coutureDeLEquipage(get, { ...suite, ...(etat === undefined ? {} : { etat }) }), accueilDuMonde);
     return {};
   }

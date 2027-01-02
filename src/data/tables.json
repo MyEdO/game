@@ -1547,6 +1547,7 @@
       "page": 214,
       "note": "VDM 96 l.75"
     },
+    "maison": "VDM 96 l.75 laisse l’effet au MJ : la rangée relance sur le Tableau. Lecture révisable.",
     "entries": [
       {
         "min": 1,
@@ -1791,7 +1792,7 @@
       {
         "min": 96,
         "max": 100,
-        "label": "Au choix du MJ — arbitrage maison : le jeu n'a pas de MJ, la rangée relance sur le Tableau",
+        "label": "Au choix du MJ",
         "ops": [
           {
             "op": "rollTable",
@@ -16768,7 +16769,8 @@
                           "id": "savoir",
                           "spec": "loi"
                         },
-                        "difficulty": "accessible"
+                        "difficulty": "accessible",
+                        "contexte": "plaidoirie"
                       },
                       "reussite": {
                         "kind": "sequence",
@@ -20509,7 +20511,8 @@
                           "id": "savoir",
                           "spec": "loi"
                         },
-                        "difficulty": "accessible"
+                        "difficulty": "accessible",
+                        "contexte": "plaidoirie"
                       },
                       "reussite": {
                         "kind": "sequence",
@@ -25273,7 +25276,8 @@
                         "key": {
                           "dataset": "voyage",
                           "kind": "route-monture-forcee",
-                          "entryId": "boiteux"
+                          "entryId": "boiteux",
+                          "entryCategory": "effectTableRows"
                         }
                       },
                       "skill": {
@@ -30195,7 +30199,7 @@
             }
           ]
         },
-        "maison": "CRB 076 l.162 ne dit pas ce que vaut la halte : qui est voué à un dieu et s’y recueille perd un Point de Péché, comme à l’autel de SYL 09 l.75 ; l’offrande nourrit un héros, pour un Point de Péché. Valeurs maison révisables."
+        "maison": "CRB 076 l.162 ne dit pas ce que vaut la halte : qui est voué à un dieu et s’y recueille perd un Point de Péché, comme à l’autel de SYL 09 l.73 ; l’offrande nourrit un héros, pour un Point de Péché. Valeurs maison révisables."
       },
       {
         "min": 2,
@@ -31773,7 +31777,8 @@
                 "entryId": "voyageurs-gens-du-vieux-monde",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "voyageurs"
           },
           "reussite": {
             "kind": "effet",
@@ -31829,7 +31834,8 @@
                 "entryId": "voyageurs-marchands",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "voyageurs"
           },
           "reussite": {
             "kind": "effet",
@@ -32843,7 +32849,7 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "contexte": "rencontreDExpedition",
+            "contexte": "piegeDExpedition",
             "subi": true
           },
           "reussite": {
@@ -44786,7 +44792,7 @@
               {
                 "skill": {
                   "id": "divertissement",
-                  "spec": "comedie"
+                  "spec": "interpretation"
                 }
               },
               {
@@ -46422,7 +46428,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 139,
-      "note": "DSLF 131 l.81-85"
+      "note": "DSLF 131 l.79-83"
     },
     "die": {
       "n": 1,
@@ -47838,7 +47844,8 @@
                 "id": "savoir",
                 "spec": "loi"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "contexte": "plaidoirie"
             },
             "reussite": {
               "kind": "effet",
@@ -47912,7 +47919,8 @@
                 "id": "savoir",
                 "spec": "loi"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "contexte": "plaidoirie"
             },
             "reussite": {
               "kind": "si",
@@ -50122,7 +50130,7 @@
         "id": "eau-profonde",
         "min": 3,
         "max": 3,
-        "label": "Une eau profonde",
+        "label": "Un passage inondé",
         "ops": [],
         "obstacle": {
           "voies": [
@@ -50418,7 +50426,7 @@
           ]
         },
         "ops": [],
-        "maison": "Cave-in : aucun allié PNJ n’est modélisé ; l’Activité « Déblayer l’éboulement » est ouverte à tous, son issue tient en une ligne de journal"
+        "maison": "Cave-in : aucun allié PNJ n’est modélisé ; l’Activité « Déblayer l’éboulement » est ouverte à tous, et son enjeu en dit l’issue"
       },
       {
         "id": "karak-trolls-au-garde-manger",
@@ -51444,7 +51452,8 @@
                     "id": "savoir",
                     "spec": "loi"
                   },
-                  "difficulty": "intermediaire"
+                  "difficulty": "intermediaire",
+                  "contexte": "plaidoirie"
                 },
                 "reussite": {
                   "kind": "effet",
@@ -54443,7 +54452,8 @@
                     "skill": {
                       "id": "charme"
                     },
-                    "difficulty": "tresDifficile"
+                    "difficulty": "tresDifficile",
+                    "contexte": "plaidoirie"
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -55668,7 +55678,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 54,
+      "page": 55,
       "note": "ADE II 21 l.118-133"
     },
     "maison": "Le livre écrit « 0–19 » pour un d100 qui ne rend pas 0 : la rangée va de 01 à 19 (ADE II 21 l.124).",
@@ -64118,7 +64128,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -64139,7 +64149,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -64225,7 +64235,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -64246,7 +64256,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -64267,7 +64277,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -64833,7 +64843,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -64854,7 +64864,7 @@
               "sec": "menu",
               "secOcc": 1,
               "b0": 0,
-              "b1": 1,
+              "b1": 0,
               "sum": "562b6c3173dd56ae"
             }
           ]
@@ -70680,6 +70690,142 @@
     ]
   },
   {
+    "id": "demon-inferieur-seul",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Démon inférieur qui répond à la Prière",
+    "maison": "Le livre fait apparaître un démon inférieur sans dire lequel (CRB 065 l.60). Valeur maison : 1d10 désigne sa sorte, à parts égales entre les démons inférieurs des quatre dieux du Chaos et la Furie du Chaos.",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 218,
+      "note": "CRB 065 l.60"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "combat",
+        "kind": "colere-des-dieux",
+        "entryId": "colere-interferences-demoniaques",
+        "entryCategory": "imparfaiteRows"
+      }
+    },
+    "entries": [
+      {
+        "id": "demon-inferieur-seul-sanguinaire",
+        "min": 1,
+        "max": 2,
+        "label": "Sanguinaire de Khorne",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "sanguinaire-de-khorne"
+            },
+            "count": 1,
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      },
+      {
+        "id": "demon-inferieur-seul-demonette",
+        "min": 3,
+        "max": 4,
+        "label": "Démonette de Slaanesh",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "demonette-de-slaanesh"
+            },
+            "count": 1,
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      },
+      {
+        "id": "demon-inferieur-seul-porte-peste",
+        "min": 5,
+        "max": 6,
+        "label": "Porte-Peste de Nurgle",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "porte-peste-de-nurgle"
+            },
+            "count": 1,
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      },
+      {
+        "id": "demon-inferieur-seul-horreur",
+        "min": 7,
+        "max": 8,
+        "label": "Horreur rose",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "horreur-rose"
+            },
+            "count": 1,
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      },
+      {
+        "id": "demon-inferieur-seul-furie",
+        "min": 9,
+        "max": 10,
+        "label": "Furie du Chaos",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "furie-du-chaos"
+            },
+            "count": 1,
+            "aDistance": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "camp": "adverse"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "invocations-sans-nom",
     "type": "tables",
     "kind": "tiree",
@@ -71544,7 +71690,8 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "subi": true
+            "subi": true,
+            "contexte": "piege"
           },
           "reussite": {
             "kind": "sequence",
@@ -71629,7 +71776,8 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "subi": true
+            "subi": true,
+            "contexte": "piege"
           },
           "reussite": {
             "kind": "sequence",
@@ -71709,7 +71857,8 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "subi": true
+            "subi": true,
+            "contexte": "piege"
           },
           "reussite": {
             "kind": "sequence",
@@ -71795,7 +71944,8 @@
                 "entryCategory": "effectTableRows"
               }
             },
-            "subi": true
+            "subi": true,
+            "contexte": "piege"
           },
           "reussite": {
             "kind": "sequence",
@@ -71836,7 +71986,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.65-76"
+      "note": "SYL 09 l.63-74"
     },
     "die": {
       "n": 1,
@@ -71939,7 +72089,7 @@
             }
           ]
         },
-        "maison": "SYL 09 l.67 ne dit pas ce qui a tué le loup : un Test de Pistage ou de Survie en extérieur Intermédiaire (+0) l’apprend, une rumeur ; l’échec épuise le groupe en vain, un État Exténué chacun. Valeurs maison révisables."
+        "maison": "SYL 09 l.65 ne dit pas ce qui a tué le loup : un Test de Pistage ou de Survie en extérieur Intermédiaire (+0) l’apprend, une rumeur ; l’échec épuise le groupe en vain, un État Exténué chacun. Valeurs maison révisables."
       },
       {
         "min": 2,
@@ -71975,7 +72125,8 @@
                 "entryId": "sylvanie-negociants",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "voyageurs"
           },
           "reussite": {
             "kind": "effet",
@@ -71994,7 +72145,7 @@
             "etapes": []
           }
         },
-        "maison": "SYL 09 l.68 : les faire parler demande un Test de Ragot Intermédiaire (+0). Valeur maison révisable."
+        "maison": "SYL 09 l.66 : les faire parler demande un Test de Ragot Intermédiaire (+0). Valeur maison révisable."
       },
       {
         "min": 3,
@@ -72028,7 +72179,7 @@
             ]
           }
         },
-        "maison": "SYL 09 l.69 : les nouvelles de la route sont l’une des rumeurs qui courent. Valeur maison révisable."
+        "maison": "SYL 09 l.67 : les nouvelles de la route sont l’une des rumeurs qui courent. Valeur maison révisable."
       },
       {
         "min": 4,
@@ -72228,7 +72379,7 @@
             }
           }
         },
-        "maison": "SYL 09 l.72 : le carrosse et ses six chevaliers ne s’arrêtent pas ; qui rate son Test d’Esquive Accessible (+20) est renversé, 1d10 Blessures. Valeurs maison révisables."
+        "maison": "SYL 09 l.70 : le carrosse et ses six chevaliers ne s’arrêtent pas ; qui rate son Test d’Esquive Accessible (+20) est renversé, 1d10 Blessures. Valeurs maison révisables."
       },
       {
         "min": 7,
@@ -72266,7 +72417,8 @@
                 "entryId": "sylvanie-funerailles",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "particularitesLocales"
           },
           "reussite": {
             "kind": "effet",
@@ -72285,7 +72437,7 @@
             "etapes": []
           }
         },
-        "maison": "SYL 09 l.73 ne chiffre pas la Difficulté du Test de Savoir (Sylvanie) : Intermédiaire (+0) ; qui comprend le rite sait ce que ces villageois redoutent, une rumeur. Valeurs maison révisables."
+        "maison": "SYL 09 l.71 ne chiffre pas la Difficulté du Test de Savoir (Sylvanie) : Intermédiaire (+0) ; qui comprend le rite sait ce que ces villageois redoutent, une rumeur. Valeurs maison révisables."
       },
       {
         "min": 8,
@@ -72354,7 +72506,7 @@
             }
           ]
         },
-        "maison": "SYL 09 l.74 : ces mutants craignent tout le monde ; un Test de Charme Complexe (-10) leur fait dire ce qui les attire à Drakenhof, une rumeur. Valeurs maison révisables."
+        "maison": "SYL 09 l.72 : ces mutants craignent tout le monde ; un Test de Charme Complexe (-10) leur fait dire ce qui les attire à Drakenhof, une rumeur. Valeurs maison révisables."
       },
       {
         "min": 9,
@@ -72486,7 +72638,7 @@
             }
           ]
         },
-        "maison": "SYL 09 l.76 : une pistole les renvoie ; les écarter demande un Test d’Intimidation ou de Charme Intermédiaire (+0), sinon la faim l’emporte, et 1d3+1 d’entre eux, déjà goules, attaquent. Valeurs maison révisables."
+        "maison": "SYL 09 l.74 : une pistole les renvoie ; les écarter demande un Test d’Intimidation ou de Charme Intermédiaire (+0), sinon la faim l’emporte, et 1d3+1 d’entre eux, déjà goules, attaquent. Valeurs maison révisables."
       }
     ]
   },
@@ -72498,7 +72650,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.75"
+      "note": "SYL 09 l.73"
     },
     "entries": [
       {
@@ -72696,7 +72848,7 @@
     "source": {
       "book": "sylvania",
       "page": 23,
-      "note": "SYL 09 l.144"
+      "note": "SYL 09 l.142"
     },
     "die": {
       "n": 1,
@@ -72779,7 +72931,7 @@
     "source": {
       "book": "sylvania",
       "page": 23,
-      "note": "SYL 09 l.134-145"
+      "note": "SYL 09 l.132-143"
     },
     "die": {
       "n": 1,
@@ -73041,7 +73193,7 @@
             ]
           }
         },
-        "maison": "SYL 09 l.141 laisse le choix du monstre : la pieuvre des tourbières, que le livre nomme en premier. Valeur maison révisable."
+        "maison": "SYL 09 l.139 laisse le choix du monstre : la pieuvre des tourbières, que le livre nomme en premier. Valeur maison révisable."
       },
       {
         "min": 7,
@@ -73116,7 +73268,7 @@
             }
           }
         },
-        "maison": "SYL 09 l.142 : convaincre deux équipages méfiants demande un Test de Charme ou d’Intimidation Intermédiaire (+0) ; l’échec confirme l’embuscade qu’ils redoutaient, et 1d3+3 bateliers attaquent. Valeurs maison révisables."
+        "maison": "SYL 09 l.140 : convaincre deux équipages méfiants demande un Test de Charme ou d’Intimidation Intermédiaire (+0) ; l’échec confirme l’embuscade qu’ils redoutaient, et 1d3+3 bateliers attaquent. Valeurs maison révisables."
       },
       {
         "min": 8,
@@ -74742,7 +74894,7 @@
             }
           ]
         },
-        "maison": "SYL 11 l.44 : le prêtre de Bylorak indique le village voisin, un repas et un État Exténué de moins pour chacun ; qui est voué à un dieu et fait la paix avec celui des marais au sanctuaire y perd un Point de Péché, comme à l’autel de SYL 09 l.75. Valeurs maison révisables."
+        "maison": "SYL 11 l.44 : le prêtre de Bylorak indique le village voisin, un repas et un État Exténué de moins pour chacun ; qui est voué à un dieu et fait la paix avec celui des marais au sanctuaire y perd un Point de Péché, comme à l’autel de SYL 09 l.73. Valeurs maison révisables."
       }
     ]
   },
@@ -83011,7 +83163,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 36,
-      "note": "HEPG 09 l.139-150"
+      "note": "HEPG 09 l.137-148"
     },
     "entries": [
       {
@@ -84113,7 +84265,7 @@
                     "skill": {
                       "id": "savoir"
                     },
-                    "duTrajet": true
+                    "duLieu": true
                   }
                 ],
                 "chacun": "unSuffit",
@@ -89872,8 +90024,8 @@
                     {
                       "op": "enfoncerEnRoute",
                       "label": "Une porte de chêne renforcé",
-                      "doorBE": 5,
-                      "doorB": 20,
+                      "BE": 5,
+                      "B": 20,
                       "reussite": {
                         "kind": "effet",
                         "effet": {
@@ -89988,8 +90140,8 @@
                     {
                       "op": "enfoncerEnRoute",
                       "label": "Une porte de chêne renforcé",
-                      "doorBE": 5,
-                      "doorB": 20,
+                      "BE": 5,
+                      "B": 20,
                       "reussite": {
                         "kind": "effet",
                         "effet": {
@@ -90104,8 +90256,8 @@
                     {
                       "op": "enfoncerEnRoute",
                       "label": "Une grille de fer forgé",
-                      "doorBE": 6,
-                      "doorB": 25,
+                      "BE": 6,
+                      "B": 25,
                       "reussite": {
                         "kind": "effet",
                         "effet": {
@@ -90220,8 +90372,8 @@
                     {
                       "op": "enfoncerEnRoute",
                       "label": "Une grille de fer forgé",
-                      "doorBE": 6,
-                      "doorB": 25,
+                      "BE": 6,
+                      "B": 25,
                       "reussite": {
                         "kind": "effet",
                         "effet": {
@@ -93440,7 +93592,8 @@
                 "entryId": "ecluse-l-imposteur",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "questionFluviale"
           },
           "reussite": {
             "kind": "choix",
@@ -93815,7 +93968,8 @@
                 "entryId": "ecluse-un-petit-supplement",
                 "entryCategory": "effectTableRows"
               }
-            }
+            },
+            "contexte": "questionFluviale"
           },
           "reussite": {
             "kind": "choix",
@@ -94672,7 +94826,8 @@
                   "entryId": "skygg-tue-a-la-tache",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -94989,7 +95144,8 @@
                   "entryId": "skygg-tonneau",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -95078,7 +95234,8 @@
                   "entryId": "skygg-gardes",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -95278,7 +95435,8 @@
                   "entryId": "skygg-esclaves-skavens",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -95498,7 +95656,8 @@
                   "entryId": "skygg-esclaves",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -95698,7 +95857,8 @@
                   "entryId": "skygg-technomage",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -95919,7 +96079,8 @@
                   "entryId": "skygg-esclaves-du-clan-galeux",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -96118,7 +96279,8 @@
                   "entryId": "skygg-poussez-vous",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",
@@ -96317,7 +96479,8 @@
                   "entryId": "skygg-cultistes",
                   "entryCategory": "effectTableRows"
                 }
-              }
+              },
+              "contexte": "deguisement"
             },
             "reussite": {
               "kind": "sequence",

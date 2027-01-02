@@ -6,7 +6,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
-import { hasCondition, COND } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -19,11 +19,12 @@ import { poserBattleRng } from './battleRng';
 import { draineCascade, poseSansEffet } from './cascade.testkit';
 import { etapesDExpositionHydrique } from './effets/exposition';
 import { attackEnv, modificateursDeVisibiliteDuTir } from './combat/environnement';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import type { BattleZone } from './monde/zones';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { perceivedTiles } from './visionState';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 const objet = (uid: string, qualities: QualityInstance[], id = 'amulette', equipped = true): ItemInstance =>
   ({ ...itemFromTrappingById(id, idsDeTest)!, uid, equipped, qualities });

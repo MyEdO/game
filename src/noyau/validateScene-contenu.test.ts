@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateScene } from './validateScene';
 import type { Warning } from './validateScene/avis';
-import { emptyScene, type Scene, type SceneEntity, type WallSeg } from './monde/scene';
+import { type Scene, type SceneEntity, type WallSeg } from './monde/scene';
 import type { PorteurDeFiche } from '../engine/statblock';
 import { RefIrresoluble, spawnEnemy } from './monde/spawn';
 import { flowFromEffects } from './monde/flow';
@@ -19,6 +19,7 @@ import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import type { MapPlace, WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** La coque sans ponts que la suite déclare (`vehiculeDuLivreDeTest`). */
 const COQUE = 'coque-du-livre-de-test';

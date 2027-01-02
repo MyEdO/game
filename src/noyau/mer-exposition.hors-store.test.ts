@@ -8,7 +8,7 @@ import { lotsDeCale } from '../engine/caleDeTest.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
-import { stepPrecision } from './rollSeam';
+import { stepPrecision } from './libellesDeJet';
 import { t } from '../i18n';
 import { hasCoat } from '../engine/exposure';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';

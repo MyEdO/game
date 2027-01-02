@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { teteDessineePortee, type CombattantProjete } from '../../src/hote/projection';
+import { teteDessineePortee } from '../../src/hote/figurinesEnVue';
+import { type CombattantProjete } from '../../src/hote/formesDeLaProjection';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
 import { buste, DEGRADES_DES_FIGURINES, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
@@ -9,7 +10,14 @@ import { assombrir } from './trace';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
-import { dessinDeLArme, dessinDeLaCoiffure, dessinDeLaTete, dessinDuCorps, gardeRobe, type LigneDeGardeRobe } from '../../src/noyau/index';
+import {
+  dessinDeLArme,
+  dessinDeLaCoiffure,
+  dessinDeLaTete,
+  dessinDuCorps,
+  gardeRobe,
+} from '../../src/noyau/index';
+import type { LigneDeGardeRobe } from '../../src/noyau/apparence/gardeRobe';
 
 type Apparence = Pick<CombattantProjete, 'portee' | 'forme'>;
 type Portee = NonNullable<Apparence['portee']>;
@@ -168,13 +176,12 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 
     it('s’élève jusqu’au plus haut de sa tête et de ses coiffures dessinées, ou de sa coiffe, et cadre son buste dessus', () => {
       const coiffures = gardeRobe.filter((e) => e.kind === 'coiffure' && e.svg !== undefined);
-      const taille = (id: string) => ({ nain: 1.1, halfling: 1.28, gnome: 1.1 })[id] ?? 0.94;
       for (const { id } of gardeRobe.filter((e) => e.kind === 'tete')) {
         for (const c of [undefined, ...coiffures]) {
           const pion = humain([tete(id), ...(c ? [coiffure(c.id)] : [])]);
           const portee = teteDessineePortee(pion.portee)!;
           const sommet = Math.min(portee.sommet, ...portee.coiffures.flatMap(({ sommet: s }) => (s === undefined ? [] : [s])));
-          expect(hauteurDeLaFigurine(pion), `${id} ${c?.id ?? 'nue'}`).toBeCloseTo(-(teteDeLaFigurine(pion, 'groupe')[1] + taille(id) * sommet));
+          expect(hauteurDeLaFigurine(pion), `${id} ${c?.id ?? 'nue'}`).toBeCloseTo(-(teteDeLaFigurine(pion, 'groupe')[1] + (portee.tailleDeLaTete ?? 0.94) * sommet));
           expect(Number(/viewBox="[-\d.]+ ([-\d.]+)/.exec(buste(pion, 'groupe'))![1]), `${id} ${c?.id ?? 'nue'}`).toBeLessThan(-hauteurDeLaFigurine(pion));
         }
       }
@@ -349,7 +356,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(rangee('brute').x, 'plus loin en arrière').toBeLessThan(rangee('debout').x - 3);
     });
 
-    const ARMES_AU_COTE = ['epee', 'rapiere', 'sabre', 'dague', 'hache', 'marteau_guerre', 'pique_armes', 'zweihander', 'hallebarde'] as const;
+    const ARMES_AU_COTE = ['epee', 'rapiere', 'sabre', 'dague', 'pique_armes', 'zweihander', 'hallebarde'] as const;
     it.each(ALLURES.flatMap((allure) => ARMES_AU_COTE.map((id) => [allure, id] as const)))(
       'l’allure %s porte au côté l’arme %s la poignée à la hanche, le bout en bas, au-dessus du sol (MyEdO/game#5215)', (allure, id) => {
         for (const point of ['ceinture_g', 'ceinture_d']) {
@@ -362,6 +369,19 @@ describe('figurines depuis l’apparence de l’hôte', () => {
           expect(bout, 'le bout sous la hanche').toBeGreaterThan(hanche + 8);
         }
       });
+
+    it.each(ALLURES)('l’allure %s passe à la ceinture le manche d’une hache, d’un marteau, d’une masse, la tête au-dessus (MyEdO/game#7875)', (allure) => {
+      for (const id of ['hache', 'marteau_guerre', 'masse']) {
+        const [, k, glisse] = /scale\(-?[\d.]+,(-?[\d.]+)\)" data-rigide=""><g transform="translate\(0,(-?[\d.]+)\)">/.exec(pion(race(allure), [{ cle: { champ: 'apparence', id }, label: 'Arme', point: 'ceinture_g' }]))!;
+        expect([+k! > 0, +glisse! > 10], id).toEqual([true, true]);
+      }
+    });
+
+    it('une dague rangée est au fourreau, sa lame cachée (MyEdO/game#7875)', () => {
+      const [rangee, tiree] = (['rangee', 'svg'] as const).map((quand) => dessinDArme({ id: 'dague' }, {}, quand));
+      expect(rangee).not.toBe(tiree);
+      expect(pion(race('debout'), [{ cle: { champ: 'apparence', id: 'dague' }, label: 'Dague', point: 'ceinture_d' }])).toContain(rangee);
+    });
 
     it.each(ALLURES)('l’allure %s, sans arme, porte des manches de la couleur du nuancier que déclare sa pièce (#6485)', (allure) => {
       expect(pion(race(allure), [porte('manches-fixes')])).toMatch(new RegExp(`(fill|stroke)="${TEINTE_FIXE}"`));

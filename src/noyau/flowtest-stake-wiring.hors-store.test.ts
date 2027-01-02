@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -5,11 +7,12 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './effets/effets';
 import { EMPTY_FLOW, testFlow } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { combatStakeRef, resolveStake, findSpellById } from '../data';
-import { routeTriggeredTest } from './combat/triggeredTest';
-import { emptyScene, type Scene } from './monde/scene';
+import { combatStakeRef, findSpellById } from '../data';
+import { routeTriggeredTest } from './combat/testsSubis';
+import { type Scene } from './monde/scene';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -24,13 +27,13 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * `CascadeModal` rend (`cur.stake` → `StakeNote`/`StakeRule`), et le texte est celui que `resolveStake`
  * produit — trous remplis par les valeurs du producteur.
  */
-const hero = (): Combatant => (blessuresSurLeProfil({
-  id: 'h1', name: 'Grimpeur', camp: 'groupe',
+const hero = (): Combatant => (combattantDeTest({
+  id: 'h1', label: 'Grimpeur', camp: 'groupe',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 40, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
   skills: [{ id: 'escalade', characteristic: 'force', advances: 0 }], talents: [], weapons: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
-}) as unknown as Combatant);
+}));
 
 /** Falaise de 4 m (patron `climbMove.test.ts`) : pied en (2,1) à 0 m, sommet (2,0) à 4 m, arête N
  *  grimpable en `surface` — la hauteur RÉELLE du décor fait l'enjeu. */
@@ -54,8 +57,8 @@ describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, v
     runFlow(banc.getState, banc.setState, testFlow<Effect>({ skill: { id: 'escalade' }, stake, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const step = firstStep();
     expect(step.stake, 'étape muette : le joueur ne saurait pas ce que ce jet met en jeu').toEqual(stake);
-    expect(resolveStake(step.stake!).text).toContain('4 m de chute');
-    expect(resolveStake(step.stake!).rule).toEqual({ category: 'skills', id: 'escalade' });
+    expect(resolveStake(step.stake!, catalogueDuProcessus()).text).toContain('tombe seul de 4 m');
+    expect(resolveStake(step.stake!, catalogueDuProcessus()).rule).toEqual({ category: 'skills', id: 'escalade' });
   });
 
   it('sans enjeu déclaré NI porteur, l’étape dit celui du Test simple (LDB 12 l.7-15)', () => {
@@ -76,7 +79,7 @@ describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, v
       testFlow<Effect>({ skill: { id: 'escalade' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW), { auteurId: null, idNeuf: idsDeTest, source: { kind: 'sort', id: 'chute' } });
     const stake = firstStep().stake;
     expect(stake, 'jet muet : le porteur n’a pas été lu').toBeTruthy();
-    const resolu = resolveStake(stake!);
+    const resolu = resolveStake(stake!, catalogueDuProcessus());
     expect(resolu.text, 'l’enjeu doit NOMMER l’entité porteuse').toContain(findSpellById('chute')!.label);
     expect(resolu.rule, 'le renvoi Codex vise la fiche de l’entité').toEqual({ category: 'spells', id: 'chute' });
   });
@@ -99,20 +102,20 @@ describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, v
     runFlow(banc.getState, banc.setState, testFlow<Effect>({ skill: { id: 'escalade' }, stake, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const step = firstStep();
     expect(step.stake).toEqual(stake);
-    expect(resolveStake(step.stake!).text).toBe(stake.authored);
-    expect(resolveStake(step.stake!).rule, 'un document ne renvoie à aucune fiche Codex').toBeUndefined();
+    expect(resolveStake(step.stake!, catalogueDuProcessus()).text).toBe(stake.authored);
+    expect(resolveStake(step.stake!, catalogueDuProcessus()).rule, 'un document ne renvoie à aucune fiche Codex').toBeUndefined();
   });
 
   it('FAIL-CLOSED : un enjeu authoré VIDE jette au lieu d’afficher un blanc', () => {
-    expect(() => resolveStake({ authored: '   ' })).toThrow(/enjeu vide/);
+    expect(() => resolveStake({ authored: '   ' }, catalogueDuProcessus())).toThrow(/enjeu vide/);
   });
 
-  it('en descente, l’enjeu d’Escalade annonce le seuil, la hauteur et le retour à l’appui sur les autres échecs', () => {
+  it('en descente, l’enjeu d’Escalade annonce la réussite qui suffit, le seuil et la hauteur de la chute', () => {
     banc.setState({ scene: cliff(), mode: 'exploration', partyPos: { x: 2, y: 0 } });
     banc.getState().franchirLArete({ x: 2, y: 1 }, 'escalade');
-    const resolu = resolveStake(firstStep().stake!);
-    expect(resolu.text).toContain('−4 DR ou moins ou une Maladresse entraîne 4 m de chute');
-    expect(resolu.text).toContain('Sur les autres échecs, vous restez à votre point de départ');
+    const resolu = resolveStake(firstStep().stake!, catalogueDuProcessus());
+    expect(resolu.text).toContain('Une seule réussite suffit');
+    expect(resolu.text).toContain('−4 DR ou moins, ou est une Maladresse, tombe seul de 4 m');
     expect(resolu.rule).toEqual({ category: 'skills', id: 'escalade' });
   });
 });

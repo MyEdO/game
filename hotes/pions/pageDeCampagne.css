@@ -12,6 +12,9 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
 }
 
 .visite-de-campagne, .vue-de-la-visite { position: absolute; inset: 0; overflow: hidden; }
+.film-du-jeu { position: fixed; inset: 0; z-index: 70; background: rgb(var(--gs-noir, 0 0 0)); }
+.film-du-jeu > iframe { display: block; width: 100%; height: 100%; border: 0; }
+.film-du-jeu [data-passer] { position: absolute; right: 24px; bottom: max(24px, env(safe-area-inset-bottom, 0px)); z-index: 1; }
 .page-de-campagne .monde > [data-panorama] { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); }
 .barre-de-la-visite > [data-retour-carte] { position: absolute; bottom: 24px; left: 24px; z-index: 3; }
 .visite-de-campagne:has(.sans-commandes, .paroles-en-ville:not([hidden])) > .barre-de-la-visite { display: none; }

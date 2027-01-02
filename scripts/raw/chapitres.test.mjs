@@ -11,7 +11,9 @@ import assert from 'node:assert/strict'
 import { estLivreExtrait, refRe, REGISTRE_CHAPITRES, REGISTRE_LIVRES } from './_lib.mjs'
 import { idsDeCatalogue } from './build-catalogs.mjs'
 import { violationsDesLivres } from '../source/porteDuSource.mjs'
-import { fichierDuChapitre } from '../../src/data/schemas/source/decoupe.ts'
+import { fichierDuChapitre } from '../../src/data/schemas/source/decoupe/chapitre.ts'
+import { tablesOf } from '../../src/data/schemas/source/decoupe/tables-de-section.ts'
+import { lireEnTetes } from './lib/schema-de-progression.mjs'
 
 const { horsRegle, enCatalogue, entites } = REGISTRE_CHAPITRES
 const TOUTES = [
@@ -150,4 +152,27 @@ test('#1825 : les trois listes suivent l’ordre du registre des livres, puis le
     const trie = [...cles].sort((a, b) => a[0] - b[0] || a[1] - b[1])
     assert.deepEqual(cles, trie, `${nom} : l’ordre du fichier doit être « ordre du registre, puis chapitre »`)
   }
+})
+
+/** Un chapitre parsé nourrit le bestiaire : une table y porte la rangée d'en-têtes d'un PROFIL (`M`, puis les dix
+ *  Caractéristiques, `lireEnTetes`), ou une section y titre des Traits. */
+const nourritLeBestiaire = (chapitre) => chapitre.sections.some((s) => /\btraits?\b/iu.test(s.title)
+  || tablesOf(s).some(({ table }) => [table.headers, ...table.rows].some((r) => r[0]?.trim() === 'M' && lireEnTetes(r.slice(1)) !== null)))
+/** Les SUITES d'entrées `creatures` d'un livre aux numéros consécutifs : un chapitre imprimé, découpé en plusieurs
+ *  fichiers, en est une, et son profil peut n'être que dans l'un d'eux. */
+const suitesDe = (entrees) => entrees.reduce((suites, e) => {
+  if (suites.at(-1)?.at(-1).ch === e.ch - 1) suites.at(-1).push(e)
+  else suites.push([e])
+  return suites
+}, [])
+/** Les suites `creatures` d'un livre où aucun chapitre ne nourrit le bestiaire. */
+const suitesSansProfil = (chapitres, cites) => suitesDe(cites)
+  .filter((suite) => !suite.some((e) => { const c = chapitreN(chapitres, e.ch)?.parse; return c && nourritLeBestiaire(c) }))
+  .map((suite) => `${suite.map((e) => e.ch).join('-')} — aucun profil ni Trait de créature`)
+
+test('#5384 : toute suite d’entrées `creatures` porte un profil ou des Traits de créature', () => {
+  const creatures = enCatalogue.filter((e) => e.catalogue === 'creatures')
+  assert.deepEqual(violationsDesLivres(suitesSansProfil, { cites: creatures }), [], 'un chapitre sans créature n’alimente pas `catalogue-creatures.md`')
+  const commerce = { book: 'mort-sur-le-reik-compagnon', ch: 40, catalogue: 'creatures' }
+  assert.equal(violationsDesLivres(suitesSansProfil, { cites: [commerce] }).length, 1, 'les Règles du commerce n’ont aucun profil : la garde les refuse')
 })

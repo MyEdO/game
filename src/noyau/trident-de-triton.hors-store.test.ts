@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { Combatant, Weapon } from '../engine/types';
-import { toucheAuJetPose } from '../engine/combat';
+import { toucheAuJetPose } from '../engine/toucheResolue';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { buildActorView } from '../engine/actorView';
-import { evalCondition } from '../engine/flowCore';
-import { stacks } from '../engine/conditions';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { stacks } from '../engine/pionsDEtat';
 import { effectiveMovement } from '../engine/encumbrance';
 import { totalEncumbrance } from '../engine/items/charge';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -14,22 +14,24 @@ import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { jouerLaFile } from './critiqueDeNavire.testkit';
-import { emptyScene } from './monde/scene';
 import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * Naufrageuse du Trident de Triton par la chaîne d'attaque réelle (`applyAttackResult`) : MDG 91 l.50 ;
- * arbitrage du 2026-11-15, #4202 ; MDG 68 l.20.
+ * arbitrage du 2026-11-15, #4202 ; MDG 68 l.20. Un seul coup : sans Assaut féroce, LDB 10 l.78.
  */
 const triton = (): Combatant => {
   const t = spawnEnemy({ ref: 'triton' }, 'tri', { x: 5, y: 5 }, sourceDeLaGraine);
   t.label = 'Triton';
+  t.talents = (t.talents ?? []).filter((x) => x.talentId !== 'assaut-feroce');
   return t;
 };
 const trident = (t: Combatant): Weapon => t.weapons!.find((w) => w.trappingId === 'trident-de-triton')!;
@@ -106,7 +108,7 @@ describe('Naufrageuse (MDG 91 l.50) — coque ennemie, jets résolus', () => {
   it('touche critique sur une créature non navire : aucun Test', () => {
     const cible = humain('cible', 'Cible');
     cible.characteristics.endurance = 1;
-    cible.wounds = blessuresDeBase(200, 200, cible);
+    poserLesBlessures(cible, blessuresDeBase(200, 200, cible));
     const apres = frapper(cible, 44, COQUE);
     expect(apres.dead || apres.wounds.current <= 0, 'la cible survit au coup').toBe(false);
     expect(testsDEndurance()).toEqual([]);

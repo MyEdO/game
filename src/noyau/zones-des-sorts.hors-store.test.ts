@@ -4,7 +4,9 @@
  * DSLF 079 l.45-61 ; ISS 12 l.9 ; CRB 072 l.35
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { tenuSansDefense, hasCondition, stacks } from '../engine/conditions';
+import { tenuSansDefense } from '../engine/porteeDUnTest';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { effectiveMovement } from '../engine/encumbrance';
 import { elanFixe } from '../engine/elan.testkit';
 import { apercoit } from '../engine/perception';
@@ -41,6 +43,7 @@ import {
   sol,
   REUSSIT,
 } from './sortJoue.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -78,10 +81,10 @@ describe('Ce que la donnée seule joue', () => {
 
   it('Chevaucher l’Obscurité : le corps reste, l’esprit va, invisible et sans Action ; le corps tué, il se perd (LDB 48 l.816-826)', () => {
     const combat = auCombat(E('e', 9));
-    combat.qui('l').items = [objetDeTest('composant-d-incantation', { uid: 'comp', sortLie: 'chevaucher-l-obscurite' } as never)];
+    poserLInventaire(combat.qui('l'), [objetDeTest('composant-d-incantation', { uid: 'comp', sortLie: 'chevaucher-l-obscurite' } as never)]);
     const c = lancer(combat, 'chevaucher-l-obscurite');
     const esprit = invoque(c);
-    expect([tenuSansDefense(c.qui('l'), CAT), effectiveMovement(c.qui('l'), CAT), effectiveMovement(esprit, CAT) > 0, apercoit(c.qui('e'), esprit, CAT), hasTrait(esprit.traits, 'ethere', CAT)]).toEqual([true, 0, true, false, true]);
+    expect([tenuSansDefense(c.qui('l'), CAT), effectiveMovement(c.qui('l'), CAT), effectiveMovement(esprit, CAT) > 0, apercoit(c.qui('e'), esprit, CAT), hasTrait(esprit, 'ethere', CAT)]).toEqual([true, 0, true, false, true]);
     scene(c, { walls: Array.from({ length: 12 }, (_x, y) => ({ x: 4, y, side: 'E', material: { id: 'pierre' } })) as never });
     expect([atteint(c, esprit.id, 6), narrees('chevaucher-l-obscurite')]).toEqual([true, 0]);
   });

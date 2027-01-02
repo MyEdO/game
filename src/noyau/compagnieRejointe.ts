@@ -7,7 +7,7 @@
  * attend qu'on le lui propose (`seDirePret`, MyEdO/game#7781).
  */
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { refusDeLaBande } from '../engine/factions';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
@@ -28,7 +28,7 @@ import { butsDe } from './profilsDeCompagnie';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { declinerLAffiche, lieuDeRecrutement, retirerLAffiche, type AfficheDeRecrutement } from './recrutement';
-import { engagerLeHeros, patchDeLaMiseEnReserve, refusDeMettreEnReserve, transfererLeReserviste } from './partyFlow';
+import { engagerLeHeros, patchDeLaMiseEnReserve, refusDeMettreEnReserve, transfererLeReserviste } from './compositionDuGroupe';
 import { bandesDesJoueurs } from './sieges';
 
 /** Ce que joue le groupe à une compagnie de son lieu : partir avec elle, ou la quitter, et pourquoi il ne le peut pas. */
@@ -81,7 +81,7 @@ export interface AfficheLue extends AfficheDeRecrutement { id: IdDAffiche; titul
 /** Les affiches des autres compagnies au lieu du groupe, que ses héros vivants liraient pour partir avec elles
  *  (`gestesAupresDesCompagnies`), dites par des Signes secrets qu'un d'eux connaît (`litSesSignes`) ou proposées au groupe :
  *  le refus d'y répondre est celui d'un groupe où personne ne tient le poste (`valeurAuPoste`), puis celui de les rejoindre. Rien pour un groupe
- *  qu'une compagnie emploie. PUR. EDO 09 l.127-141 ; LDB 09 l.496-514 ; MyEdO/game#5602 ; MyEdO/game#7781 */
+ *  qu'une compagnie emploie. PUR. EDO 09 l.125-139 ; LDB 09 l.496-514 ; MyEdO/game#5602 ; MyEdO/game#7781 */
 export function affichesLues(s: Jeu & Partial<CatalogueDeLaPartie>): AfficheLue[] {
   if (employeurDuGroupe(s)) return [];
   const ici = compagnieParId(s, s.compagnieDuGroupe)?.position?.lieu;

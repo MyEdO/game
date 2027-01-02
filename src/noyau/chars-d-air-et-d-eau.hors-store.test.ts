@@ -9,7 +9,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, livreAugmente } from '../data/schemas/catalogue/catalogue';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';

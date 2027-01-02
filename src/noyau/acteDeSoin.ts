@@ -11,15 +11,16 @@ import { garanti } from '../lib/garanti';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { type FlowStakeId, type SkillRef } from '../data';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { sourcesDAvantage } from '../engine/conditions';
+import { sourcesDAvantage } from '../engine/porteeDUnTest';
 import { conditionsTenues } from './soldeDuJet';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
-import { cibleDe, probabiliteDeReussite } from '../engine/tests';
+import { cibleDe } from '../engine/tests';
+import { probabiliteDeReussite } from '../engine/probabilitesDeTest';
 import { maxBy } from '../engine/pick';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { peutTenter, testValue, type SupportDetail } from '../engine/skills';
 import { catalogueDu } from '../engine/catalogueDu';
-import { testeurPrevu } from './rollSeam';
+import { testeurPrevu } from './jetDeGroupe';
 import { bonusDe } from '../engine/characteristics';
 import {
   acteDuBandage,
@@ -49,7 +50,7 @@ import type { Flow } from '../engine/flowCore';
 import { extractionDe, surgeryTraumas, recoverableTraumas } from '../engine/trauma';
 import type { Money } from '../engine/money';
 import { refusDuMontant } from './bourseFlow';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings/cascade';
@@ -401,8 +402,7 @@ export function soinDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMo
   const patient = garanti(patientDe(s, m.patientId), m.patientId ?? undefined, 'patient de l’acte');
   const soigneur = garanti(soigneurDeLActe(s, act, patient, fourniture), act, 'soigneur de l’acte');
   const reprise = m.surgery?.kind === act ? m.surgery : undefined;
-  // Chirurgie : Intermédiaire +0 (LDB 10). Récupération d'usage : Accessible +20 (LDB 18 l.120/179).
-  const difficulty: Difficulty = reprise ? reprise.difficulty : act === 'reeducation' ? 'accessible' : act === 'chirurgie' ? 'intermediaire' : difficulteDuSoin(soigneur.test, act, catalogueDu(s), patient, soigneur.remede?.flow);
+  const difficulty: Difficulty = reprise ? reprise.difficulty : difficulteDuSoin(soigneur.test, act, catalogueDu(s), patient, soigneur.remede?.flow);
   const plaies = estOperation(act) && !reprise ? plaiesDeLActe(patient, act) : [];
   const plaie = reprise ? reprise.traumaUid : (plaies.find((x) => x.uid === m.plaie) ?? plaies[0])?.uid;
   const chirurgien = reprise && porteurParId(s as Jeu, reprise.healerId);

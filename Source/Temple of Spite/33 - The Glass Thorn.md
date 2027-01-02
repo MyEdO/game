@@ -73,9 +73,7 @@ Few inhabitants of *Temple of Spite* know anything of the Glass Thorn, but Khain
 
 ## **Internal tensions**
 
-'Graelis Doomveil' is a high elf double agent. Two years ago, Eryndor Brightmere voyaged from Saphery to Marienburg and presented Harzeth Duskmantle with a forged letter of
-
-introduction from Anethra Helbane, complete with her magical seal. Duskmantle despatched him to L'Anguille, where he feigns allegiance to the Glass Thorn, while striving to identify his fellow agents, pass intelligence to Sapherian spies in Altdorf, and minimise harm from dark elf schemes.
+'Graelis Doomveil' is a high elf double agent. Two years ago, Eryndor Brightmere voyaged from Saphery to Marienburg and presented Harzeth Duskmantle with a forged letter of introduction from Anethra Helbane, complete with her magical seal. Duskmantle despatched him to L'Anguille, where he feigns allegiance to the Glass Thorn, while striving to identify his fellow agents, pass intelligence to Sapherian spies in Altdorf, and minimise harm from dark elf schemes.
 
 The ring of human agents working for Sylthin Ashrend in Carroburg intend to murder him for his gold. Delaethra Bladeborn discovered the plot and is debating whether to intervene and put Ashrend in her debt, or let it happen and take control of Carroburg herself.
 

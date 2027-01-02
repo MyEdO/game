@@ -18,7 +18,9 @@ const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
 
 /** Les modules dont le code DÉCIDE du contenu des mémos : leur texte signe la version des mémos. Les mémos de la
  *  dérivation du périmètre se signent à part (`versionDesMemosDeDerivation`, #2603). */
-const VERSIONNANTS = Object.freeze(['scripts/guards/lib/importGraph.mjs', 'scripts/guards/lib/racinesBalayees.mjs', 'scripts/guards/lib/dialecte.mjs',
+const VERSIONNANTS = Object.freeze(['scripts/guards/lib/importGraph.mjs', 'scripts/guards/lib/racinesBalayees.mjs',
+  'scripts/guards/lib/racines/acquisition.mjs', 'scripts/guards/lib/racines/chemins.mjs', 'scripts/guards/lib/racines/encodage.mjs',
+  'scripts/guards/lib/racines/expressions.mjs', 'scripts/guards/lib/racines/lot.mjs', 'scripts/guards/lib/dialecte.mjs',
   'scripts/guards/lib/tsProgram.mjs', 'scripts/guards/lib/memosDAnalyse.mjs'])
 /** Les paquets dont la version DÉCIDE aussi des mémos : l'analyseur et le transpileur (`sourceALExecution`). */
 export const PAQUETS_VERSIONNANTS = Object.freeze(['typescript', 'rolldown'])

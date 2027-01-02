@@ -10,7 +10,8 @@ import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import type { RectDeCases } from '../../../data/schemas/grammaire/valeurs/plan';
 import { empreinteDuProp } from '../../../data/schemas/props.types';
-import { heightAt, porteNonSecrete, wallEnds, type SceneDesToits, type SceneDuBati, type WallSeg } from '../scene';
+import { heightAt, wallEnds, type SceneDesToits, type SceneDuBati, type WallSeg } from '../scene';
+import { porteNonSecrete } from '../gestesDePorte';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { buildingFeatures, massFootBBox, massFootprintCells } from '../buildings';
 import { POSITION_D_ORNEMENT } from '../../sceneEdit/architecture';
@@ -22,7 +23,9 @@ import { WALL_H_M } from '../iso';
 import { DIR8_DELTA, rotateDir8, type Dir4, type Dir8 } from '../../../geometry/dir8';
 import { decorEnVolume } from './propVolumes';
 import { propFootTiles } from '../footprint';
-import { fieldHeightAt, formeDeLaNappe, nappeDeCorps, nappeKey, resolveNappes, sommetDuPignon, WALL_NB, type RoofField, type RoofShapeSpec } from './toits';
+import { fieldHeightAt, formeDeLaNappe, nappeKey, resolveNappes, WALL_NB, type RoofField, type RoofShapeSpec } from './toits';
+import { nappeDeCorps } from './pansDuToit';
+import { sommetDuPignon } from './pignons';
 
 type Point = { x: number; y: number };
 

@@ -3,10 +3,11 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 import { z } from 'zod';
 import { effetCrbSchema, extractionSchema } from '../../grammaire/traumatisme';
 import { document } from '../../grammaire/document';
-import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { idDe, ref } from '../../grammaire/ref';
 import { SANS_CONVALESCENCE } from '../../grammaire/sousListes';
 import { enumNomme, graviteDeFractureSchema } from '../../grammaire/valeurs/enums';
+import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { estObjet } from '../../../../lib/objet.mjs';
 
 /** LDB 18 l.245/249/271/275/279 */
@@ -46,6 +47,8 @@ const doc = document(
     effetCrb: effetCrbSchema.optional(),
     kind: z.enum(['dechirure', 'fracture']).optional(),
     gravite: graviteDeFractureSchema.optional(),
+    /** LDB 18 l.200-210 ; CRB 038 l.222-230 */
+    difficulteDeGuerison: difficultySchema.optional(),
     prosthesis: z.array(protheseSchema).optional(),
     cumul: cumulSchema.optional(),
     needsSurgery: z.boolean().optional(),
@@ -62,6 +65,7 @@ const doc = document(
     effetCrb: { label: 'Effets en régime de blessures de 5e édition', hint: 'Remplace les passifs de la fiche et de ses paliers' },
     kind: { label: 'Type de séquelle', hint: 'Déchirure ou fracture' },
     gravite: { label: 'Sévérité', hint: 'Mineure ou majeure' },
+    difficulteDeGuerison: { label: 'Difficulté de guérison', hint: 'Des Tests d’une fracture : sa réduction, et la fin de sa convalescence' },
     prosthesis: { label: 'Prothèses compatibles', hint: 'Prothèses pouvant annuler tout ou partie de la séquelle' },
     cumul: { label: 'Règle de cumul', hint: 'Comptage/agrégation d’une séquelle qui s’accumule' },
     needsSurgery: { label: 'Nécessite une opération' },
@@ -86,6 +90,9 @@ const doc = document(
         path: ['cumul'],
         error: (iss: { input?: unknown }) =>
           `traumas : « ${String(estObjet(iss.input) ? iss.input.id : iss.input)} » a une convalescence (\`kind\`) : « cumul » refusé.`,
+      }).refine((e: { kind?: unknown; difficulteDeGuerison?: unknown }) => (e.kind === 'fracture') === (e.difficulteDeGuerison !== undefined), {
+        path: ['difficulteDeGuerison'],
+        message: 'Une fracture porte la Difficulté de ses Tests, aucune autre séquelle.',
       }),
   },
 );

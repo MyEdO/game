@@ -1,7 +1,7 @@
 /** LA TABLE D'UNE PARTIE EN LIGNE (MyEdO/game#5325) : les joueurs qui la tiennent, la bande que chacun mène et où il en est,
  *  avant la partie comme en attendant la semaine. */
 import type { Coeur } from '../noyau/index';
-import { compteEnLettres, t } from '../i18n';
+import { compteEnLettres, enTete, t } from '../i18n';
 import { enListe } from '../lib/enListe';
 import { garanti } from '../lib/garanti';
 import type { EtatDeLaTable, PlaceDeLaTable } from './coop/protocol';
@@ -99,7 +99,8 @@ export function zonesDeLaTable(etat: PartieNeutre, v: TableVue): ZonesDeLaTable 
   const factions = zonesDeLaPartie(etat, null, [])['groupe.factions'];
   const { places, moment } = v;
   const libres = moment === 'factions' ? PLACES - places.length : 0;
-  const autres = t('ecran.table.autres', { n: compteEnLettres(factions.length - places.filter((p) => p.faction !== undefined).length, 'f') });
+  const sansJoueur = factions.length - places.filter((p) => p.faction !== undefined).length;
+  const autres = enTete(t('ecran.table.autres', { n: compteEnLettres(sansJoueur, 'f'), compte: sansJoueur }));
   const sous = v.lien ?? (typeof moment !== 'number' ? [autres, ...v.niveaux.filter((n) => n.id === v.niveau).map((n) => t('ecran.table.niveau', { nom: n.nom }))].join(' · ') : etatDeLaBataille(places) ?? semaineEnLigne(v));
   return {
     'table.titre': [entite('table', typeof moment === 'number' ? t('ecran.table.semaine', { n: moment }) : t('ecran.table.titre', { monde: garanti(etat.worldMap, 'worldMap', 'carte de la table').label }), [ligne('attend', sous, v.lien ? 'alerte' : 'neutre')])],

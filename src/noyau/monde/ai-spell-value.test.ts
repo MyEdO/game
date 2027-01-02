@@ -7,7 +7,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { BLESSURES_DU_BANC } from '../../engine/tailles.testkit';
 import { describe, it, expect } from 'vitest';
 import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
-import { attackModifiers } from '../../engine/combat';
+import { attackModifiers } from '../../engine/modificateursDAttaque';
 import { bibliothequeDe, composer, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import {
   catalogueDeTest,
@@ -16,17 +16,9 @@ import {
   REGLES_DE_MAGIE,
   TABLES_DE_SURINCANTATION,
 } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import {
-  cloneSousLesOps,
-  expectedDamage,
-  expectedSpellOutput,
-  issuesDeLaManoeuvre,
-  opValue,
-  oppositionDiscount,
-  spellActionValue,
-  spellTargetHarm,
-  type OpEvalCtx,
-} from './aiSpellValue';
+import { cloneSousLesOps, expectedSpellOutput, type OpEvalCtx } from './pesees';
+import { expectedDamage, issuesDeLaManoeuvre, opValue } from './aiSpellValue';
+import { oppositionDiscount, spellActionValue, spellTargetHarm } from './valeurDUneManoeuvre';
 import { blessuresDeLIncident, hitProbability } from './chanceDeToucher';
 import { OUPS_DE_TEST } from '../../engine/oups.testkit';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
@@ -157,8 +149,8 @@ describe('opValue — INVOCATION', () => {
 
 describe('spellActionValue — la valeur réelle de tout effet, sur une seule échelle (#5042)', () => {
   const sortDe = (ops: readonly GameOp[], over: Partial<SpellData> = {}): SpellData => ({
-    id: idDeFixtureSousCatalogue('spell', 'effets-du-score', undefined, CAT), type: 'spells', label: 'Effets du score', famille: 'arcane', ecole: 'fixture',
-    subType: null, cn: 0, range: null, target: null, duration: null, desc: '', source: SOURCE,
+    id: idDeFixtureSousCatalogue('spell', 'effets-du-score', undefined, CAT), type: 'spells', label: 'Effets du score', famille: 'arcane', 
+    cn: 0, range: null, target: null, duration: null, desc: '', source: SOURCE,
     effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [...ops] } } satisfies Flow as SpellData['effects'], ...over,
   });
   const arme = (id: string, camp: Combatant['camp'], over: Partial<Combatant> = {}) => combatant({ id, camp, weapons: [MELEE], ...over });
@@ -218,7 +210,7 @@ describe('spellActionValue — la valeur réelle de tout effet, sur une seule é
 describe('oppositionDiscount — Sorts de Contact / résistés (LDB 46 l.106-108)', () => {
   const caster = () => combatant({ characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 } });
   const target = () => combatant({ id: 'h', characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 } });
-  const spell = (opposed?: SpellData['opposed']): SpellData => ({ id: idDeFixtureSousCatalogue('spell', 'opposition-du-score', undefined, CAT), type: 'spells', label: 'Sort', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', opposed, source: SOURCE });
+  const spell = (opposed?: SpellData['opposed']): SpellData => ({ id: idDeFixtureSousCatalogue('spell', 'opposition-du-score', undefined, CAT), type: 'spells', label: 'Sort', famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', opposed, source: SOURCE });
 
   const contact = (opposed?: SpellData['opposed']): SpellData => ({ ...spell(opposed), range: { kind: 'touch' } });
   it('Sort de Contact sur un adversaire → une chance sur deux à valeurs égales, et moitié moins s’il résiste aussi', () => {
@@ -308,7 +300,7 @@ it('la valeur du sort et le signe de son armure suivent la règle du catalogue p
   const armure = { op: 'ap', amount: { sum: [{ rule: 'combat-plafond-malus-difficulte' }, -5] } } satisfies GameOp;
   const sort: SpellData = {
     id: idDeFixtureSousCatalogue('spell', 'armure-du-score', undefined, CAT), type: 'spells', label: 'Armure du score',
-    famille: 'arcane', ecole: 'fixture', subType: null, cn: 0, range: null, target: null, duration: null, desc: '', source: SOURCE,
+    famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: SOURCE,
     effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [armure] } },
   };
   const caster = combatant({ id: 'lanceur', camp: 'groupe' });
@@ -352,7 +344,7 @@ it('le clone conserve la limite de pions de son propre catalogue', () => {
 
 describe('expectedSpellOutput — Projectile magique (LDB 46 l.104 ; CRB 070 l.31, l.77)', () => {
   it('le DR moyen pèse sur l’espérance au Livre de base, jamais au cœur 5e, faute de DR versé', () => {
-    const projectile = { id: idDeFixtureSousCatalogue('spell', 'projectile-du-score', undefined, CAT), type: 'spells', label: 'Projectile', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: SOURCE, missile: true, damage: 5 } satisfies SpellData;
+    const projectile = { id: idDeFixtureSousCatalogue('spell', 'projectile-du-score', undefined, CAT), type: 'spells', label: 'Projectile', famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: SOURCE, missile: true, damage: 5 } satisfies SpellData;
     const L = combatant(); // BFM 4
     expect(expectedSpellOutput(L, null, projectile, CAT_5E)).toBe(5 + 4);
     expect(expectedSpellOutput(L, null, projectile, CAT)).toBeGreaterThan(5 + 4);

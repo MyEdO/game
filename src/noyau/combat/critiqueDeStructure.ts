@@ -1,5 +1,7 @@
 /** Le Critique d'une Structure et son Effondrement : ce qu'ils font à la Structure, à qui s'y tient ou s'y abrite, et aux pièces
  *  qu'elle porte. AA 77 l.20-35 */
+import { pushDie } from '../etapesSansTest';
+import { parapetTilesAbove } from '../monde/vueDesAretes';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CritiqueDeStructureDu } from '../pendings/coup';
@@ -14,7 +16,7 @@ import { garanti } from '../../lib/garanti';
 import { clearEngagementOf } from '../../engine/engagement';
 import { applyOps } from '../../engine/ops';
 import { formuleDuCtx, type OpsCtx } from '../../engine/ops/contexte';
-import { reecrireLesOps } from '../../engine/flowCore';
+import { reecrireLesOps } from '../../engine/marcheDuFlux';
 import { poserEnjeu } from '../../engine/enjeuDuTest';
 import { jeuDeCritique, severiteDuPorteur } from '../../engine/critical';
 import { isEngin, isInanimate } from '../../engine/structures';
@@ -29,11 +31,11 @@ import { ecrireLesZones, peutSePoser, sousLAppui } from '../combatPlacement';
 import { drainPendingLog, revealPurpose } from '../effets/journal';
 import { inBattleId, porteurParId } from '../monde/combatants';
 import { structureAbrite } from '../monde/lineOfSight';
-import { parapetTilesAbove, perdreDuCouvert, setStructureDown, setTileCollapsed, structureAt, type Scene } from '../monde/scene';
+import { perdreDuCouvert, setStructureDown, setTileCollapsed, structureAt, type Scene } from '../monde/scene';
 import { placeCombatant } from '../monde/spawn';
 import { zonesEnJeu } from '../monde/zones';
 import { jouerLesVictimes } from '../problemeDeVehicule';
-import { pushDie, pushTable } from '../rollSeam';
+import { pushTable } from '../rollSeam';
 import { accorderLesSols } from './coup';
 
 type Rangee = EntreeDuDataset<'structureCriticals'>;

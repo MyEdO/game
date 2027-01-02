@@ -2,13 +2,15 @@
  * PRENDRE, GARDER ET RENDRE DES PRISONNIERS DE GUERRE (MyEdO/game#7707) : les vaincus laissés à terre pris par qui l'emporte, leur garde et
  * leur pain à la clôture du tour, ce que l'IA en fait, et leur retour chez les leurs. Règle maison `prisonniers-de-guerre`. LDB 18 l.44-46 ; ADE II 29 l.15
  */
-import type { CaptifARegler, Compagnie, Jeu } from './etat';
+import { laisserPartirLeHeros } from './compositionDuGroupe';
+import type { CaptifARegler } from './etatDesCompagnies';
+import type { Compagnie, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { groupeVoitLaGarde } from './renseignement';
-import type { RaisonDuRefus, SortDesPrisonniers } from '../engine/journal';
+import type { RaisonDuRefus, SortDesPrisonniers } from '../engine/raisonsDuRefus';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { regle } from '../data/schemas/catalogue/catalogue';
@@ -19,7 +21,7 @@ import { tenantDe } from '../engine/factions';
 import { fromBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { garanti } from '../lib/garanti';
-import { encaisserLePaiement, faitsDuMouvement, payeursDeLAmende, payFromGroup, refusDuMontant, tresorierDeLaCompagnie } from './bourseFlow';
+import { payeursDeLAmende, payFromGroup, refusDuMontant, tresorierDeLaCompagnie, creditBourse } from './bourseFlow';
 import { puiser, tresorDe, type Bourse } from './bourseDuLieu';
 import {
   captifDAilleurs,
@@ -53,7 +55,6 @@ import {
   reserveDuHeros,
 } from './compagnies';
 import { commandeLeLieu, ecrireLesPrisonniers, engagerEnFiche, factionDuTenant, rejoindreUnLieu, rendreLaGarde, reprendreSonPoste } from './garde';
-import { laisserPartirLeHeros } from './partyFlow';
 import { attendusParLaJustice } from './justiceDuTour';
 import { capturer, ecrireLeDetenu, jouerLOpDeLaJustice, liberer, payerLAmende, remettreALaCompagnie } from './justiceFlow';
 import { chefDeLaCompagnie, constater, leChef, type RefDeChef } from './viesDesChefs';
@@ -196,9 +197,9 @@ export function racheterLeCaptif(get: Get, set: SetFn, c: Captif, compagnie: IdD
     payerLAmende(get, set, c.id);
     return !get().detenus.some((d) => d.heros.id === c.id);
   }
-  const debits = payFromGroup(get, set, fromBrass(c.rancon), { motif: 'amende' }, { compagnie });
-  if (!debits) return false;
-  get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('bourse.source.rancon') }));
+  const paye = payFromGroup(get, set, fromBrass(c.rancon), { motif: 'amende', source: { libelle: t('bourse.source.rancon') } }, { compagnie });
+  if (!paye) return false;
+  get().ecrireAuJournal(paye.faits);
   const rachat = { captif: c.id, sort: 'rachat', montant: c.rancon } as const;
   if (captifDAilleurs(get(), c)) laisserAuMonde(set, compagnie, rachat);
   else acheverLeRachat(get, set, compagnie, rachat);
@@ -210,7 +211,7 @@ export function acheverLeRachat(get: Get, set: SetFn, compagnie: IdDeCompagnie, 
   const c = captifsEnJeu(get()).find((x) => x.id === captif);
   if (!c) {
     const tresorier = tresorierDeLaCompagnie(get(), compagnie);
-    if (tresorier) get().ecrireAuJournal(encaisserLePaiement(get, set, {}, { id: tresorier.id, montant: fromBrass(montant) }, { libelle: t('bourse.source.rancon') }), compagnie);
+    if (tresorier) get().ecrireAuJournal(creditBourse(get, set, tresorier.id, fromBrass(montant), { libelle: t('bourse.source.rancon') }), compagnie);
     return;
   }
   toucherLaRancon(get, set, c, montant);

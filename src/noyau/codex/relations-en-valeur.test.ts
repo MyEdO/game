@@ -4,10 +4,11 @@ import { composer } from '../../data/schemas/catalogue/catalogue';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { file as fichierDesCompetences } from '../../data/schemas/defs/personnages/skills';
 import { file as fichierDesSorts } from '../../data/schemas/defs/magie/spells';
-import { bookContents, labelIndex, reverseGroups, tokenizeLinks } from './relations';
+import { bookContents, reverseGroups, tokenizeLinks } from './relations';
 
 describe('relations du Codex sous le couple bibliothèque et catalogue', () => {
-  it('retrouve les livres, les inverses et les libellés de chaque bibliothèque à catalogue fixe', () => {
+
+  it('retrouve les livres, les inverses et les liens de chaque bibliothèque à catalogue fixe', () => {
     const id = 'competence-de-sonde';
     const competence = { id, type: 'skills', acces: 'base', characteristic: 'force', desc: 'Compétence de test.' } as const;
     const bibliothequeA = {
@@ -17,7 +18,6 @@ describe('relations du Codex sous le couple bibliothèque et catalogue', () => {
       [fichierDesCompetences]: [{ ...competence, label: 'Arrimage', source: { book: 'livre-de-test-b', page: 2 } }],
     } satisfies LivreDeTest;
     const cat = catalogueDeTest({});
-    const indexA = labelIndex(bibliothequeA, cat);
     const contenuA = [{ category: 'skills', entries: [{ id, label: 'Calibrage' }] }];
     const inverseA = [{ category: 'skills', title: 'Compétences liées', referrers: [{ category: 'skills', id, label: 'Calibrage' }] }];
     const texte = 'Calibrage puis Arrimage.';
@@ -26,14 +26,8 @@ describe('relations du Codex sous le couple bibliothèque et catalogue', () => {
     expect(bookContents('livre-de-test-a', bibliothequeA, cat)).toEqual(contenuA);
     expect(bookContents('livre-de-test-b', bibliothequeA, cat)).toEqual([]);
     expect(reverseGroups('characteristics', 'force', bibliothequeA, cat)).toEqual(inverseA);
-    expect(indexA.get('calibrage')).toEqual({ category: 'skills', label: 'Calibrage' });
-    expect(indexA.has('arrimage')).toBe(false);
     expect(tokenizeLinks(texte, undefined, undefined, bibliothequeA, cat)).toEqual(liensA);
 
-    const indexB = labelIndex(bibliothequeB, cat);
-    expect(indexB).not.toBe(indexA);
-    expect(indexB.get('arrimage')).toEqual({ category: 'skills', label: 'Arrimage' });
-    expect(indexB.has('calibrage')).toBe(false);
     expect(bookContents('livre-de-test-a', bibliothequeB, cat)).toEqual([]);
     expect(bookContents('livre-de-test-b', bibliothequeB, cat)).toEqual([
       { category: 'skills', entries: [{ id, label: 'Arrimage' }] },
@@ -45,7 +39,6 @@ describe('relations du Codex sous le couple bibliothèque et catalogue', () => {
       'Calibrage puis ', { category: 'skills', id, label: 'Arrimage', text: 'Arrimage' }, '.',
     ]);
 
-    expect(labelIndex(bibliothequeA, cat)).toBe(indexA);
     expect(bookContents('livre-de-test-a', bibliothequeA, cat)).toEqual(contenuA);
     expect(reverseGroups('characteristics', 'force', bibliothequeA, cat)).toEqual(inverseA);
     expect(tokenizeLinks(texte, undefined, undefined, bibliothequeA, cat)).toEqual(liensA);
@@ -93,7 +86,7 @@ describe('relations du Codex sous le couple bibliothèque et catalogue', () => {
   it('suit les effets et libellés des Sorts du catalogue en gardant leur publication auteur', () => {
     const id = 'sort-de-sonde';
     const sort = {
-      id, type: 'spells', famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: 0,
+      id, type: 'spells', famille: 'mineure', cn: 0,
       range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: 'Sort de test.',
     } as const;
     const bibliotheque = {

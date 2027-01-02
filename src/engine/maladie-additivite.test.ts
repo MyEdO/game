@@ -1,13 +1,14 @@
 /** Une maladie vit chaque minute une fois, et son cycle chaque minuit une fois, quel que soit le découpage du temps.
- *  LDB 20 l.10-14, l.139, l.194, l.206 ; EDOC 052 l.75 ; EDOC 055 l.13 ; MDG 75 l.31 ; #7270 */
+ *  LDB 20 l.10-14, l.139, l.194, l.206 ; EDOC 052 l.73 ; EDOC 055 l.13 ; MDG 75 l.31 ; #7270 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { MINUTES_PER_DAY } from './clock';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { deFixe } from './dice.testkit';
-import { contractDisease, poserLeTemps, vivreLesMaladies, journeeDesMaladies, type Disease, type PorteurDeMaladies } from './disease';
-import { auxDes, ecouler, tickDisease } from './maladie.testkit';
+import { contractDisease, type Disease, type PorteurDeMaladies } from './disease';
+import { poserLeTemps, vivreLesMaladies, journeeDesMaladies } from './cycleDesMaladies';
+import { auxDes, ecouler, MALADIE_DE_TEST, tickDisease } from './maladie.testkit';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
 import type { DiseaseTime } from '../data/schemas/defs/sante/maladies';
 
@@ -28,6 +29,7 @@ const base = livreDe(cat0);
 const cat = catalogueDeTest({
   ...base,
   'maladies.json': [...(base['maladies.json'] ?? []),
+    MALADIE_DE_TEST,
     maladie(SOUCHE, { mutation: { into: FILLE, afterDays: 1 } }),
     maladie(FILLE, { duration: enMinutes(9000) }),
     maladie(FRAICHE, { dureeAuFrais: true }),
@@ -47,14 +49,14 @@ describe('l’état produit ne dépend pas du découpage du pas', () => {
   it('une éclosion en cours de pas vit le reliquat : 60 min d’incubation puis 5000 de Durée, après 1470 min (LDB 20 l.12-13)', () => {
     const c = combattantDeTest({ id: 'h', camp: 'groupe' });
     const etat = memeEtat(parDecoupage(DECOUPAGES, (pas) => {
-      const h = { ...structuredClone(c), diseases: [contractDisease('rhume-commun', { incubation: enMinutes(60), duration: enMinutes(5000) }, cat)!] };
+      const h = { ...structuredClone(c), diseases: [contractDisease('rhume-de-test', { incubation: enMinutes(60), duration: enMinutes(5000) }, cat)!] };
       for (const m of pas) tickDisease(h, m, sansDe, () => {}, undefined, cat);
       return h.diseases;
     })) as Disease[];
     expect(etat).toMatchObject([{ phase: 'active', minutesLeft: 3590, infectedMinutes: 1470, activeDaysElapsed: 1 }]);
   });
 
-  it('la mue tombe à son minuit et la fille vit la suite (EDOC 052 l.75)', () => {
+  it('la mue tombe à son minuit et la fille vit la suite (EDOC 052 l.73)', () => {
     const mues = [[4000], [2000, 2000], [2159, 1, 1840], Array.from({ length: 400 }, () => 10)];
     const etat = memeEtat(parDecoupage(mues, (pas) => {
       const p = equipage(SOUCHE);
@@ -138,7 +140,7 @@ describe('le cycle d’un minuit', () => {
 
   it('l’incubation retenue perd le reliquat du pas (EDOC 055 l.13)', () => {
     const c = combattantDeTest({ id: 'h', camp: 'groupe' });
-    c.diseases = [contractDisease('rhume-commun', { incubation: enMinutes(60), duration: enMinutes(5000) }, cat)!];
+    c.diseases = [contractDisease('rhume-de-test', { incubation: enMinutes(60), duration: enMinutes(5000) }, cat)!];
     vivreLesMaladies(c, 0, 1000, () => {}, { defer: () => {}, peutDeclarer: () => false, journeeActive: () => {}, finDeDuree: () => false }, cat);
     expect(c.diseases).toMatchObject([{ phase: 'incubation', minutesLeft: 0, vecueJusqua: 1000 }]);
     vivreLesMaladies(c, 1000, 1010, () => {}, undefined, cat);
@@ -147,7 +149,7 @@ describe('le cycle d’un minuit', () => {
 
   it('un même temps offert deux fois ne se vit qu’une', () => {
     const p = active();
-    p.diseases = [contractDisease('rhume-commun', { incubation: 'instant', duration: enMinutes(5000) }, cat)!];
+    p.diseases = [contractDisease('rhume-de-test', { incubation: 'instant', duration: enMinutes(5000) }, cat)!];
     for (let k = 0; k < 2; k++) vivreLesMaladies(p, 0, 1000, () => {}, undefined, cat);
     expect(p.diseases![0].minutesLeft).toBe(4000);
   });

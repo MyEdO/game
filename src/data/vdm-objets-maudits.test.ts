@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { qualities, trappings, type TrappingData } from './index';
 import { paDeLaPiece } from '../engine/pieceDArmure';
-import type { DescRef } from './schemas/source/decoupe';
+import { type DescRef } from './schemas/source/decoupe/bloc';
 
 const TRAPPINGS = trappings;
 const byId = (id: string): TrappingData => {

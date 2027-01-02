@@ -4,12 +4,14 @@
  * joue ; une Psychologie du seul LDB n'est ni posée ni lue au cœur 5e.
  * CRB 041 l.15-45 ; CRB 115 l.234 ; LDB 21 l.19-87 ; LDB 85 l.381-383 ; #1816
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { describe, expect, it } from 'vitest';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { VARIANT_RESOLVED_FIELDS as CHAMPS_DE_PSY } from '../data/schemas/defs/sante/psychology';
+import { schema as psychologiesDef } from '../data/schemas/defs/sante/psychology';
+import { champsDeVariante } from '../data/schemas/grammaire/variantes.testkit';
 import { sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { datasetArray } from '../data/overrides';
 import { tableTotale } from '../lib/tableTotale';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
 import {
@@ -27,7 +29,6 @@ import { applyOps } from './ops';
 import { incomingAttackLines } from './ops/passifs';
 import { elanApresGain, elanDe } from './elan';
 import { elanFixe } from './elan.testkit';
-import { psychDRAdjust } from './psych/drDuCoup';
 import { talentDamageBonus } from './combatFeatures/dispatch';
 import { bonusPassif } from './characteristics';
 import { ciblePsy } from './psych/ciblage';
@@ -35,12 +36,14 @@ import { opPsy } from './psych/opsPsy';
 import { idsDeTest } from './idsDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
-import { sommeDesModificateursDR, type Combatant, type Weapon } from './types';
+import type { Combatant, Weapon } from './types';
 import type { PsychAffliction } from './psychology';
 import { BLESSURES_DU_BANC } from './tailles.testkit';
+import { sommeDesModificateursDR } from './types';
+import { psychDRAdjust } from './psych/drDuCoup';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
-const VARIANTE_VIDE = tableTotale(CHAMPS_DE_PSY.filter((k) => !ENVELOPPE.includes(k)), () => null);
+const VARIANTE_VIDE = tableTotale(champsDeVariante(psychologiesDef).filter((k) => !ENVELOPPE.includes(k)), () => null);
 const CIBLEE = { targets: ['groupe', 'individu'] };
 
 /** Une Psychologie de fixture : sa forme de base sourcée au LDB, et, s'il y en a une, sa variante du cœur 5e sourcée au CRB. */
@@ -65,7 +68,7 @@ const PSYS = [
 ];
 
 /** Un supplément du registre : un livre sans cœur, offert aux deux. */
-const SUPPLEMENT = datasetArray('books').find((b) => b.coeur == null)!.id;
+const SUPPLEMENT = collectionDuCatalogue('books', catalogueDuProcessus()).find((b) => b.coeur == null)!.id;
 
 const TRAITS = [
   ...livre['traits.json'].filter((t) => t.id !== 'taille'),

@@ -202,7 +202,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison: "apparences de structure utilisées par la géométrie du noyau et le rendu de l’immersion.",
       },
     },

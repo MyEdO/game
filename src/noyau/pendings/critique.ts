@@ -6,10 +6,11 @@ import type { JetPourToucher } from '../../engine/items/armure';
 import type { PartDeZone } from '../monde/zones';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { SortDeLIllusion } from '../../engine/ops/contexte';
-import type { AttackResult, DerivationDeTouche } from '../../engine/combat';
+import type { AttackResult, DerivationDeTouche } from '../../engine/modeDeCombat';
 import type { CauseCoupCritique, CriticalResolved, OrigineCritique } from '../../engine/critical';
 import type { IssueDeTest } from '../../engine/issueDeTest';
-import type { CastResult, MissileResult } from '../../engine/magic';
+import type { CastResult } from '../../engine/magic';
+import type { MissileResult } from '../../engine/testDeMagie';
 import type { SuiteDeCorruption } from '../../engine/corruption';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { SuiteDeCoup, ToucheDeProjectile } from './coup';
@@ -37,7 +38,7 @@ export interface RevealEntry {
   origine?: OrigineCritique;
 }
 /** Ce qu'un porteur lié (`liesParLaCorruption`) doit à la source `origine` à l'instant `moment` : les Expositions qu'il en a
- *  subies lui-même et les Tests qu'il a joués, les siens comme ceux de ses liés. ADE3 70 l.47 */
+ *  subies lui-même et les Tests qu'il a joués, les siens comme ceux de ses liés. ADE3 70 l.45 */
 export interface ExpositionDUnLie {
   porteurId: string;
   origine: string;

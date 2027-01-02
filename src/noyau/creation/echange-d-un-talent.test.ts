@@ -10,11 +10,18 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDuBanc } from '../banc.testkit';
 import {
-  avecLeJetDuTalent, buildHero, newDraft, refusDuBrouillon, speciesTalentChoiceEntries, speciesTalentRandomDrawn, speciesTalentsAcquis, tiragesDeTalentAFaire, tiragesSansUtilisation, validateStep,
-  withCareer, withSpecies, type CreatorDraft,
+  avecLeJetDuTalent,
+  speciesTalentChoiceEntries,
+  speciesTalentRandomDrawn,
+  speciesTalentsAcquis,
+  tiragesDeTalentAFaire,
+  tiragesSansUtilisation,
 } from './brouillon';
+import { buildHero, refusDuBrouillon, validateStep } from './choixDuBrouillon';
+import { newDraft, withCareer, withSpecies, type CreatorDraft } from './tiragesDuBrouillon';
 import { brouillonAuxJets } from './remplir.testkit';
-import { apresLeGeste, refusDeLaPage, rubriquesDeLaPage, type RubriqueDeCreation } from './vueDeLaCreation';
+import { apresLeGeste, type RubriqueDeCreation } from './pagesDeLaCreation';
+import { refusDeLaPage, rubriquesDeLaPage } from './vueDeLaCreation';
 
 const HUMAIN = 'humains-reiklander';
 const DON = 'psychometrie';
@@ -57,10 +64,10 @@ describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('la Psychométrie contr
     const tires = speciesTalentRandomDrawn(d, cat).map((x) => x.ref.id);
     expect(tires.length).toBeGreaterThan(1);
     expect(echanges(d, cat).map((r) => r.id)).toEqual(speciesTalentRandomDrawn(d, cat).map((x) => `echange/${x.adresse}`));
-    for (const { sujet, options } of echanges(d, cat)) {
+    for (const [k, { sujet, options }] of echanges(d, cat).entries()) {
       expect(sujet).toEqual({ genre: 'echange' });
       expect(options.map((o) => o.genre === 'nom' && [o.nom, o.choisie, o.refus, o.renvoi?.id])).toEqual([
-        [t('crea.vue.garderLeTalent'), true, null, undefined],
+        [refLabel('talents', speciesTalentRandomDrawn(d, cat)[k].ref, undefined, cat), true, null, tires[k]],
         [t('crea.vue.echangeContre', { nom: refLabel('skills', { id: DON }, undefined, cat), n: 5 }), false, null, DON],
       ]);
     }

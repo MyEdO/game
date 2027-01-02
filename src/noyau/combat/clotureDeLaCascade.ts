@@ -1,12 +1,15 @@
 /** La clôture de la cascade : l'étape validée, la suite de la séquence, et les tables du jeu que ces étapes déclarent. */
 import type { Get, Set } from '../flowTypes';
-import { advanceCascade, confierLaBorne, finalizeCascade, parqueeHorsDeSaScene, reprendreLaPile, reprendreLePilote } from '../cascade';
+import { advanceCascade, finalizeCascade, reprendreLaPile, reprendreLePilote } from '../piloteDeCascade';
+import { confierLaBorne } from '../sequenceOuverte';
+import { parqueeHorsDeSaScene } from '../cascade';
 import { gesteOuvert } from '../effets/gesteHorsCascade';
 import { confierLaSuite, jouerLesClotures } from '../effets/suites';
 import { checkPartyWiped } from '../partyWipe';
-import { continueRestNights } from '../restFlow';
-import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from '../riverVoyageFlow';
-import { continueAirDayAfterCascade, continueAirDayAfterHealth } from '../airVoyageFlow';
+import { continueRestNights } from '../ouvertureDuRepos';
+import { continueRiverDayAfterCascade } from '../riverVoyageFlow';
+import { continueRiverDayAfterExposure } from '../perilsDuFleuve';
+import { continueAirDayAfterCascade, continueAirDayAfterHealth } from '../altitudeDuVol';
 import {
   continueSeaDayAfterCascade,
   suspendreLaJourneeDeMer,
@@ -20,15 +23,19 @@ import { closeSequenceRound } from '../sequenceCore';
 import { continueSeaActivitiesAfterCascade } from '../seaActivities';
 import { reprendreLOuverture } from './ouverture';
 import { enterRoundStartPause, franchirLeTour, jouerLaFinDuRound, reprendreLaRelance, resumeSuspendedAI } from './passageDuTour';
-import { checkBattleOver, finishCombatEnd } from './finDeCombat';
-import { resumeManeuverDefense } from './suiteDuCoup';
+import { checkBattleOver } from './finDeCombat';
+import { finishCombatEnd } from './victoire';
+import { jouerLesTirsDeBordee, resumeManeuverDefense } from './suiteDuCoup';
+import { MAIN_RENDUE } from '../effets/marche';
 import { resoudreLeCoup } from './coupAuJet';
+import { frapperLeMarin } from './sortSurCible';
 import { confierLaSuiteDeLEtape } from './attaque';
 import { attaqueDeLEtape } from '../etapeDAttaque';
 import { coupSansOpposition, defenseDeLEtape } from './oppositionDuCoup';
 import { porteurParId } from '../monde/combatants';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import type { PendingCascade } from '../pendings/cascade';
+import { rendreLaTouche } from './apresLeLancer';
 
 /** Les bornes de combat que porte la séquence close `done`. */
 const bornesDeCombat = ({ ouvertureDuCombat, relanceDInitiative, combatEndBoundary, turnBoundary, repriseDuRound, roundBoundary }: PendingCascade) => ({
@@ -142,11 +149,16 @@ export const GENRES_D_ETAPE = ['victimeDuTir', 'jetDAttaque', 'jetDeDefense'] as
 export const TABLES = {
   appliers: {
     /** Le dé de la victime est tombé : le coup reprend à sa résolution, sur celui que sa face désigne. LDB 14 l.104, l.114 ;
-     *  CRB 036 l.203 */
+     *  CRB 036 l.203 ; MDG 68 l.20 */
     victimeDuTir: (get, set, step) => {
       const hasard = step.meta?.tirAuHasard;
       if (!hasard || !step.de?.result) return;
-      const suspendu = resoudreLeCoup(get, set, hasard.pa, hasard.parmi[step.de.result.total - 1]);
+      const victimeId = hasard.parmi[step.de.result.total - 1];
+      if (hasard.projectile) {
+        const { projectile } = hasard;
+        return rendreLaTouche(step, () => ({ applique: frapperLeMarin(get, set, projectile, victimeId) }));
+      }
+      const suspendu = hasard.bordee ? (jouerLesTirsDeBordee(get, set, hasard.bordee, victimeId) ? MAIN_RENDUE : undefined) : resoudreLeCoup(get, set, hasard.pa, victimeId);
       return confierLaSuiteDeLEtape(set, step, suspendu);
     },
     /** L'attaquant a jeté : son coup se résout. Une étape close sans jet n'en porte aucun. LDB 13 l.120-142 */

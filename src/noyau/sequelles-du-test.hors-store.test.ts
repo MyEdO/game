@@ -1,24 +1,23 @@
 /** LDB 18 l.271, l.275 ; CRB 038 l.218-246+254-302. La fiche du banc porte des séquelles de test.
  * Le d100 passe par le même modulateur que celui de la table. */
+import { poserLInventaire } from '../engine/items/pose';
 import { expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { catalogueDuBanc, ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
 import { rollLine } from './ligneDeJet';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import {
   avecSequelles,
   cannotWieldTwoHanded,
-  consolidateAmputations,
   grantProsthesisTier,
   handAmputated,
   nextProsthesisTier,
-  permanentAmputations,
-  tickTraumaRecovery,
   treatTrauma,
   type SequelleNeuve,
 } from '../engine/trauma';
+import { consolidateAmputations, permanentAmputations, tickTraumaRecovery } from '../engine/evolutionDesTraumas';
 import { verdictNaturel, cibleDe, cibleDuTest, jeterLeDe, type CeQueTeste } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { atteinteDuSens, cibleSansVue, drDePrise } from '../engine/sequellesDuTest';
@@ -96,7 +95,7 @@ it('les deux oreilles, les deux yeux et le nez portent chacun sur leur sens', ()
 
 it('un cache-œil porté ne rend pas la vue à qui a perdu les deux yeux (CRB 098 l.18)', () => {
   const { h } = bancDe(lesion('oeil-perdu', 'tete', { count: 2, prosthesis: [{ id: 'cache-oeil', cancels: 'all' }] }));
-  h.items = [{ uid: 'cache', trappingId: 'cache-oeil', label: 'Cache-œil', equipped: true } as never];
+  poserLInventaire(h, [{ uid: 'cache', trappingId: 'cache-oeil', label: 'Cache-œil', equipped: true } as never]);
   expect([atteinteDuSens(h, perception, 'vue', cat).length, cibleSansVue(h).length]).toEqual([1, 1]);
 });
 
@@ -107,7 +106,7 @@ it('le nez l’emporte sur le bonus de cicatrice, sans double compte', () => {
 
 it('le faux nez ne rend que la Sociabilité : l’odorat et la mine restent ceux d’un visage sans nez (CRB 098 l.24)', () => {
   const { h, jet } = bancDe(lesion('nez-ampute', 'tete', { prosthesis: [{ id: 'nez-du-temoin', cancels: 'all' }] }));
-  h.items = [prothese('nez-du-temoin')];
+  poserLInventaire(h, [prothese('nez-du-temoin')]);
   expect([jet({ skill: { id: 'intimidation' } }).sl, jet({ skill: { id: 'charme' } }).sl]).toEqual([3, 1]);
   expect(atteinteDuSens(h, perception, 'odorat', cat)).toHaveLength(1);
 });
@@ -117,7 +116,7 @@ it('une main perdue désavantage le Test des deux mains ; le crochet porté en f
   const escalade = () => { const r = jet({ skill: { id: 'escalade' } }, 16); return [r.roll, r.drDeSequelle]; };
   expect(escalade()).toEqual([61, undefined]);
   const crochet = prothese('crochet-du-temoin', [{ px: 100, label: 'Premier', reduitDR: 1 }, { px: 100, label: 'Second', reduitDR: 1, grants: 'all' }]);
-  h.items = [crochet];
+  poserLInventaire(h, [crochet]);
   const releves = [escalade()];
   for (let palier = nextProsthesisTier(crochet); palier; palier = nextProsthesisTier(crochet)) {
     grantProsthesisTier(crochet, palier);

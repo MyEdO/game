@@ -20,9 +20,9 @@ import type { EntreeDuDataset, Catalogue, IconId, IdDeCouche, Jeu, DayPhaseId } 
 import { avecSigne, enScore } from '../../lib/avecSigne';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import type { Projection } from '../projection';
+import type { Projection } from '../formesDeLaProjection';
 import { redigerSansRattache } from '../journal';
-import { interpolerLEnjeu, texteDeLEnjeu } from '../../data/schemas/catalogue/enjeux';
+import { resolveStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { sensDeLaDate, sensDuCalendrier } from '../ficheDePnj';
 import { ligne, puce, boutonDeGeste } from '../elements';
 import type { Choix, Element, Icone, Paysage, Plan, Ton } from '../elements';
@@ -160,7 +160,7 @@ export function incidentDeNavigation(etat: Jeu & { readonly catalogue?: Catalogu
   if (cle === 'conseil' && conseil) {
     if (conseil.phase === 'choix') {
       const n = semainesDuConseil(etat);
-      return [puce('conseil/solde', t('crew.soldeDue', { n, s: n > 1 ? 's' : '' }), formatMoney(fromBrass(n * conseil.wageBrass)))];
+      return [puce('conseil/solde', t('crew.soldeDue', { n }), formatMoney(fromBrass(n * conseil.wageBrass)))];
     }
     const { before } = conseil;
     const after = scoreDuMoral(etat.vessel?.jauges, catalogueDu(etat));
@@ -188,7 +188,7 @@ export function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue },
     && (!e.actorId || porteurEnVue(etat, e.actorId))
     && !e.participants?.some((p) => !porteurEnVue(etat, p.id))
     && !jets.some((j) => j.lignes.some((l) => l.etat === 'masque' || l.porteurHorsDeVue || (l.genre === 'test' && l.poste?.enjeux?.length)))
-    ? interpolerLEnjeu(ref, texteDeLEnjeu(ref.key, catalogueDu(etat))?.texte) : undefined;
+    ? resolveStake(ref, catalogueDu(etat)).text : undefined;
   if (navigation) {
     return [
       { type: 'icone', id: 'voyage/peril', icone: 'nautique/bois-flottant' },

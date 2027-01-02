@@ -22,13 +22,13 @@ export const fiche = {
   'picker.roster.elague': 'Personnages enregistrés : cette version du jeu ne connaît plus {liste} ; ils ont été retirés de leurs fiches.',
   'picker.roster.retire': 'Personnages enregistrés d’un autre format : ils ont été retirés.',
   'picker.hero.export': 'Exporter',
-  "picker.hero.export.title": "Télécharger ce personnage (JSON) — backup, autre appareil, ou coop d'un ami",
   'picker.hero.delete': 'Supprimer',
   'picker.import.btn': 'Importer un personnage…',
   'picker.import.elague': 'Personnage importé sans ce que cette version du jeu ne connaît plus : {liste}.',
   // ── Narration moteur (États, upkeep). ──
   'cond.natureEtat': 'État',
   'cond.natureAura': 'Aura',
+  'cond.lockLifted': '{name} : plus rien ne retient l’État {cond}, qui peut se retirer.',
   'cond.lockReleased': "{name} : l'État {cond} est levé par le soin (Blessure critique).",
   // États PORTÉS par un canal passif (`syncDerivedConditions`) : la ligne NOMME le fait porteur.
   'cond.derivedGain': '{name} gagne l’État {cond} — {src}{duree}.',
@@ -47,8 +47,8 @@ export const fiche = {
   'eff.titreDeLEau': 'Eau souillée',
   'eff.expositionHydrique': 'Exposition hydrique ({mode})',
   // ── Phase C : narration des effets de scène/campagne au journal (noyau/effets/). ──
-  'eff.ravitaillementImporte': '{lieu} importe le ravitaillement de {n} ferme(s), jusqu’à la fin de la prochaine aventure.',
-  'eff.ravitaillementVendu': '{lieu} vend l’excédent de ravitaillement de {n} ferme(s).',
+  'eff.ravitaillementImporte': '{lieu} importe le ravitaillement de {n} {n:ferme|fermes}, jusqu’à la fin de la prochaine aventure.',
+  'eff.ravitaillementVendu': '{lieu} vend l’excédent de ravitaillement de {n} {n:ferme|fermes}.',
   'eff.commissionSansPort': '{label} : aucun autre port sur la carte, la commission tombe.',
   'eff.objectifPose': 'Objectif : {text}',
   'eff.objectifPoseAuPorteur': 'Objectif de {porteur} : {text}',
@@ -70,7 +70,6 @@ export const fiche = {
   'eff.titreDeCritique': 'Blessure Critique',
   'eff.deDEcheance.convalescence': 'Durée de convalescence',
   'eff.deDEcheance.perteDuMembre': 'Délai avant la perte du membre',
-  'eff.psychologieSocialeEnvers': '{mods} envers {groupes}',
   'article.jeune': '{nom} (jeune)',
   'eff.tirageCommun.ligne': '{label} (jet commun : {roll})',
   'retraite.titre': '{nom} a accompli {titres}',
@@ -86,6 +85,8 @@ export const fiche = {
   // place. Les libellés de PALETTE de l'éditeur (`group`/`label`/`message` du registre) restent hors
   // catalogue — surface d'atelier, pas de jeu. ──
   'eff.titreDeFlux': 'Effet',
+  'eff.echangeDeLecture': 'Une seule Compétence réussit : laquelle ?',
+  'eff.echangeDeLecture.seule': '{competence} seule',
   'eff.recompenseDeDestin': 'Récompense de Destin',
   'eff.garderLeDestin': 'Garder ce Point de Destin plutôt que de devenir « {option} » ?',
   'eff.valeurLiee.de': '{label} — valeur tirée',
@@ -153,12 +154,13 @@ export const fiche = {
   'eff.etatDuLieu.habitant.ouvrage': 'Un habitant de {lieu} a changé d’ouvrage.',
   'eff.etatDuLieu.habitant.logis': 'Un habitant de {lieu} a déménagé.',
   'eff.etatDuLieu.blocusLeve': 'Le blocus de {lieu} est levé.',
-  'eff.etatDuLieu.jungle': 'La jungle avance sur {lieu} : {n} Déforestation(s) avant toute Construction.',
-  'eff.etatDuLieu.defriche': 'La jungle recule à {lieu} : {n} Déforestation(s) encore avant toute Construction.',
+  'eff.etatDuLieu.jungle': 'La jungle avance sur {lieu} : {n} {n:Déforestation|Déforestations} avant toute Construction.',
+  'eff.etatDuLieu.defriche': 'La jungle recule à {lieu} : {n} {n:Déforestation|Déforestations} encore avant toute Construction.',
   // ── #1318 V8c₄ — CORRUPTION (`noyau/corruptionFlow.ts`, `cor.*`, LDB 19 l.70-87 / LDB 17 l.67). La
   // NATURE de la mutation était l'id interpolé (`physique`/`mentale`) : elle passe par ses deux clés.
   'cor.mutationDEntreeDeNiveau': '{name} accède au niveau {niveau} de {carriere} : mutation',
   'cor.revealTitle': 'Mutation — {label}',
+  'cor.choixDeLaMutation': 'La chair de {name} se refait',
   'cor.renounceTitle': 'Je te renie !',
   'cor.renier': 'Renier la mutation, 1 Point de Résilience',
   'cor.muter': 'Laisser la mutation se développer',
@@ -168,12 +170,6 @@ export const fiche = {
   // rendue par son ID (« carrière → chasseur-de-primes ») : elle passe par `findCareerById`.
   'pf.don': 'Don',
   'pf.sortsOfferts': ' {n} au choix inclus — à apprendre (Avancement).',
-  'sheet.tab.etat': 'État',
-  'sheet.tab.possessions': 'Possessions',
-  'sheet.tab.competences': 'Compétences & Talents',
-  'sheet.tab.magie': 'Magie & Foi',
-  'sheet.tab.avancement': 'Avancement',
-  'sheet.tab.histoire': 'Histoire',
   'pf.fragSpellDiscount': ', remise de {n} PX — Recherche universitaire',
   'pf.spellGranted': '{name} reçoit {spell} (inclus au Talent).',
   'pf.richesseDeDepart': 'Richesse de départ',
@@ -237,13 +233,13 @@ export const fiche = {
   'ref.argument': 'ce que la fiche précise',
   'ref.argument.maladie': 'que la fiche précise',
   'ref.argument.symptome': 'que la fiche précise',
-  // Le Savoir du lieu traversé d'un Test « de X ou de Y » (`duTrajet`). EDOC 050 l.9
+  // Le Savoir du lieu où l'on se tient, à un Test (`duLieu`). EDOC 050 l.9
   'ref.duLieu': '{base} du lieu',
   'ref.regionDuPorteur': 'de la région',
   // Tête de « n parmi », partagée par le texte (`advancementLabel`) et les chips (`EntityChoice`).
   'ref.parmi': '{n} parmi :',
   'ref.talentAleatoire': 'Talent aléatoire',
-  'ref.talentsAleatoires': '{n} Talents aléatoires',
+  'ref.talentsAleatoires': '{n} {n:Talent aléatoire|Talents aléatoires}',
   'ref.armeAuChoix': 'Arme (au choix)',
   'ref.objetMagiqueAuChoix': 'Objet magique (au choix)',
   'ref.armeMagiqueAuChoix': 'Arme magique (au choix)',
@@ -267,7 +263,7 @@ export const fiche = {
   'plan.suivre': 'Suivre le plan',
   'plan.dAbord': 'D’abord : {etapes}',
   'plan.etapeRefusee': '{etape} ({refus})',
-  'plan.dOffice': 'Suit son plan seul : {valeur}',
-  'plan.objets': '{n} objet{s} · {prix}',
-  'plan.etapes': '{n} étape{s} · {px} PX',
+  'plan.dOffice': 'Progresse tout seul : {valeur}',
+  'plan.objets': '{n} {n:objet|objets} · {prix}',
+  'plan.etapes': '{n} {n:étape|étapes} · {px} PX',
 } as const satisfies TextesDe<'fiche'>;

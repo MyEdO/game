@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { ManeuverDef } from '../data';
 import type { Cadence } from '../engine/cadence';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Flow } from '../engine/flowCore';
 import { setGrapple } from '../engine/grapple';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -26,12 +26,12 @@ import { openRoundEndCascade } from './combat/passageDuTour';
 import { poursuivreLesFrappes } from './combat/gratuites';
 import { startGrapple } from './combat/incantation';
 import { runCombatHooks } from './combatHooks';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import type { CascadeStep } from './pendings/cascade';
 import { tablesPosees } from './tablesPosees';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { emptyScene } from './monde/sceneNeuve';
 
 interface Champ { banc: Banc; h: Combatant; a: Combatant; b: Combatant }
 interface Cas { nom: string; kind: string; heros?: Partial<Combatant>; jouer: (c: Champ) => void }
@@ -60,8 +60,8 @@ const CAS: readonly Cas[] = [
       flow: FRAPPE_OFFERTE }] }) },
   { nom: 'la suite de la Langue', kind: 'suiteDeLaLangue', jouer: ({ banc, h, a }) => { poserLEtat(a, 'empetre', 1, banc.getState().catalogue); tablesPosees().apresToucheDeManoeuvre(banc.getState, banc.setState, h, LANGUE, a, 0); } },
   { nom: 'l’Action ou le Mouvement', kind: 'choixDAgir', heros: gate({ mouvementOuAction: true }), jouer: ({ banc, h }) => { resolveActGates(banc.getState, banc.setState, h); } },
-  { nom: 'l’Action ou le Mouvement, le Test d’agir raté', kind: 'choixDAgir', heros: gate({ testDAgir: { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' } } }),
-    jouer: ({ banc, h }) => { imposerLesD100(99); resolveActGates(banc.getState, banc.setState, h); } },
+  { nom: 'l’Action ou le Mouvement, le Test d’agir réussi', kind: 'choixDAgir', heros: gate({ testDAgir: { test: { characteristic: 'force-mentale', difficulty: 'intermediaire' } } }),
+    jouer: ({ banc, h }) => { imposerLesD100(1); resolveActGates(banc.getState, banc.setState, h); } },
   { nom: 'la fin de la Frénésie', kind: 'choixDeclenche', heros: { talents: [{ talentId: 'controle-de-la-frenesie', times: 1 }], psychState: [{ type: 'frenesie' }] }, jouer: finirLeRound },
   { nom: 'la prolongation d’un Sort', kind: 'sortProlongeChoix',
     heros: { activeEffects: [{ label: 'Ailes de l’aigle', sourceSpellId: 'ailes-de-l-aigle', awaitingExtension: true, duration: { scale: 'rounds', left: 0 } }] } as never, jouer: finirLeRound },
@@ -128,9 +128,10 @@ describe('un choix de combat selon la cadence (#7854)', () => {
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'a')!.wounds.current, 'le défaut, les dégâts').toBeLessThan(60);
   });
 
-  /** MUTATION : le choix inséré à chaque `testDAgir` raté (`noyau/combat/turnHooks.ts`) — rouge. */
-  it.each([[99, 99], [99, 1], [1, 99]])('Manuel : deux Tests d’agir (%i, %i) ouvrent un seul choix, et un seul se perd (LDB 71 l.35)', (...des) => {
-    const { banc, h } = champ('manuel', { activeEffects: (['force-mentale', 'endurance'] as const).map((characteristic) => ({ label: characteristic, duration: { scale: 'rounds', left: 3 }, testDAgir: { test: { characteristic, difficulty: 'intermediaire' } } })) } as never);
+  /** MUTATION : le choix inséré à chaque `testDAgir` réussi (`noyau/combat/turnHooks.ts`) — rouge. */
+  it.each([[1, 1, ['choixDAgir'], 0], [99, 1, [], 1], [1, 99, [], 1]] as const)('Manuel : deux Tests d’agir (%i, %i) n’ouvrent un choix que réussis tous deux (LDB 71 l.35)', (premier, second, choix, mouvementsPerdus) => {
+    const des = [premier, second];
+    const { banc, h } = champ('manuel', { activeEffects: (['force-mentale', 'endurance'] as const).map((characteristic) => ({ label: characteristic, source: { kind: 'objet', id: 'racine-de-mandragore' }, duration: { scale: 'rounds', left: 3 }, testDAgir: { test: { characteristic, difficulty: 'intermediaire' } } })) } as never);
     resolveActGates(banc.getState, banc.setState, h);
     const vues: string[] = [];
     for (let i = 0; i < 9 && courante(banc); i++) {
@@ -138,8 +139,8 @@ describe('un choix de combat selon la cadence (#7854)', () => {
       vues.push(etape.kind);
       avanceEtapeCascade(banc.getState, etape.kind === 'testDAgir' ? () => des[vues.length - 1] : undefined, () => 'mouvement');
     }
-    expect(vues).toEqual(['testDAgir', 'testDAgir', 'choixDAgir']);
-    expect([banc.getState().battle!.acted, banc.getState().battle!.movementUsed]).toEqual([true, 0]);
+    expect(vues).toEqual(['testDAgir', 'testDAgir', ...choix]);
+    expect([banc.getState().battle!.acted, banc.getState().battle!.movementUsed > 0]).toEqual([true, mouvementsPerdus > 0]);
   });
 });
 

@@ -14,10 +14,11 @@ import type { Scene } from './monde/scene';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { porteeDeTir } from '../engine/items/munitions';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { freeAttackWeapon, resolveMelee } from '../engine/combat';
+import { freeAttackWeapon } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { creatureAttacks } from '../engine/creatureAttacks';
 import { weaponsFromTraits } from '../engine/creatureEquip';
-import { effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
+import { effectiveMaxWounds, forceDuPorteur, poserLesBlessures } from '../engine/characteristics';
 import { formulaExpectation } from '../engine/ops/formules';
 import { indiceSurLeProfil, valeurSansTirage } from '../engine/formule';
 import { findTavernGameById } from '../engine/tavernGame';
@@ -30,6 +31,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 // LDB 21 l.33
 /** Le jet de l'attaquant, réussi de 2 DR. */
@@ -61,7 +63,7 @@ const scene = (): Scene =>
 
 const armeDe = (c: Combatant, id: string): Weapon => {
   const it: ItemInstance = { ...garanti(itemFromTrappingById(id, idsDeTest, objetDeTest, undefined, CAT), id, 'trapping'), uid: id, equipped: true };
-  c.items = [it];
+  poserLInventaire(c, [it]);
   recomputeLoadout(c, CAT);
   return garanti(c.weapons.find((w) => w.uid === id), id, 'arme dérivée');
 };
@@ -108,7 +110,7 @@ describe('Tout lecteur du Bonus de Force passe par bonusDe (LDB 21 l.33)', () =>
   it('lutte gagnée, option Dégâts : +1 Blessure en Frénésie', () => {
     const perte = (fr: boolean): number => {
       const foe = combattantDeTest({ id: 't', pos: { x: 1, y: 0 }, characteristics: { endurance: 10 } });
-      foe.wounds = blessuresDeBase(30, 30, foe);
+      poserLesBlessures(foe, blessuresDeBase(30, 30, foe));
       resolveGrappleWin(combattant(fr), foe, 'degats', issueDeMarge(0), 50, idsDeTest);
       return 30 - foe.wounds.current;
     };

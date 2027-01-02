@@ -15,9 +15,9 @@ import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
-import type { OpenRestOpts, RestLodging } from './restFlow';
+import type { OpenRestOpts, RestLodging } from './chambresDuRepos';
+import { emptyScene } from './monde/sceneNeuve';
 
 const VOLEUR = 10;
 const RIEN = 11;

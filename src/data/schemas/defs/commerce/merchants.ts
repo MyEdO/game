@@ -1,8 +1,7 @@
 import { nommerChamps } from '../../grammaire/meta';
 /**
  * Schéma de `merchants.json` — archétypes de marchand (#2, migré du CODE en donnée éditable,
- * doctrine « aucun archétype en dur »). Reflet FIDÈLE de `MerchantArchetypeDef`
- * (`src/data/schemas/merchants.types.ts`).
+ * doctrine « aucun archétype en dur »).
  */
 import { z } from 'zod';
 import { marqueDeListe, marquerCollection } from '../../grammaire/collection-cle';
@@ -14,7 +13,8 @@ import {
   acheteurSchema,
   uniteAchetableSchema,
 } from '../../grammaire/offreDuMarchand';
-import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
+import { ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { INSTANCIABLE_PAR_ID } from '../../grammaire/sousListes';
 import { document } from '../../grammaire/document';
 import { trappingCategorieSchema } from '../../grammaire/valeurs/recolte';
@@ -71,6 +71,7 @@ const doc = document(
     rayon: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
     raretes: raretesSchema.optional(),
     unitKinds: z.array(uniteAchetableSchema).optional(),
+    betes: refs('creature', { min: 1 }).optional(),
   },
   {
     categorie: { label: 'Familles vendues', hint: 'Filtre le catalogue vendu par type/sous-type de possession' },
@@ -90,17 +91,11 @@ const doc = document(
       label: 'Catégories d’unités vendues',
       hint: 'Types d’unités (bêtes, véhicules terrestres, navires que le lieu reçoit, engins de siège) proposées à l’achat et reprises',
     },
+    betes: { label: 'Bêtes vendues', hint: 'Les seules bêtes proposées à l’achat, une de chacune à chaque réassort ; absent : toutes, tirées' },
   },
   {
-    codex: {
-      exempt: {
-        kind: 'dette',
-        raison:
-          'exposition Codex des archétypes de marchand DUE, non faite — lot UI séparé : le document ne se lit aujourd’hui qu’à l’étal',
-        ticket: '#747',
-      },
-    },
-    edit: { none: 'aucune catégorie du Codex ne l’édite — le stock se règle en Scène, l’archétype reste app-owned', dataset: 'merchants' },
+    codex: { keys: ['merchants'] },
+    edit: { dataset: 'merchants' },
   },
 );
 

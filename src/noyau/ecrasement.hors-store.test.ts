@@ -5,8 +5,9 @@
 import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { blessuresPosees } from '../engine/characteristics';
-import { hasCondition, isOutOfAction, poserLEtat } from '../engine/conditions';
+import { blessuresPosees, poserLesBlessures } from '../engine/characteristics';
+import { hasCondition } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
 import { faitsDe } from '../engine/faits';
 import { vehicleCombatant } from '../engine/vehicle';
 import type { Combatant } from '../engine/types';
@@ -62,7 +63,7 @@ function lancer(altitude: number, { allie = false, avant = () => {}, membre = {}
 const monterABord = (h: Combatant): void => {
   Object.assign(h, { station: 'pont', altitude: lu('ballon').altitude, pos: { ...lu('ballon').pos! } });
   lu('ballon').crewIds!.push(h.id);
-  h.wounds = blessuresPosees(h, 200, 200, cat());
+  poserLesBlessures(h, blessuresPosees(h, 200, 200, cat()));
 };
 const critiquer = (lieu = 'ballon') => ouvrirLesCritiques(banc.getState, banc.setState, { coqueId: 'ballon', file: [{ id: lieu }] });
 /** Les dés de la chute : `altitude` pieds perdus, `ratent` manquent leur Test, chaque autre dé nu à `de`. */

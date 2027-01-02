@@ -1,6 +1,6 @@
 /**
  * Bâtisseur unique d'un objet inanimé comme `Combatant` : une structure de siège (`structureCombatant`), une coque de
- * véhicule (`vehicleCombatant`), un engin de siège (`carcasse`), un décor. ADE II 29 ; MDG 12 ; AA 78 l.3-61
+ * véhicule (`vehicleCombatant`), un engin de siège (`carcasse`), un décor. ADE II 29 ; MDG 12 ; AA 78 l.3-59
  */
 import { ELAN_NUL } from './elan';
 import type { Combatant, Characteristics, BodyShape, CharKey } from './types';
@@ -24,6 +24,7 @@ export interface HullProfile {
   woundsB: number;
 }
 
+/** Ce dont un combattant inanimé se construit : structure, véhicule ou décor. */
 export interface InanimateSpec {
   id: string;
   label: string;
@@ -44,7 +45,7 @@ export interface InanimateSpec {
 }
 
 /** Construit le `Combatant` transitoire d'un objet inanimé : `camp: 'neutre'`, caractéristiques nulles sauf
- *  l'Endurance de coque, Blessures = pool de coque (0 si inerte), inerte (`psychImmune`, `movement:0`, pas
+ *  l'Endurance de coque, Blessures = pool de coque (0 si inerte), inerte (`movement:0`, pas
  *  d'arme). C'est la SOURCE UNIQUE du squelette — `structureCombatant`/`vehicleCombatant` le paramètrent. */
 export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sansBlessures: Omit<Combatant, 'wounds'> = {
@@ -60,7 +61,6 @@ export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueD
     skills: [],
     talents: [],
     bodyShape: s.bodyShape,
-    psychImmune: true, // un objet inerte ignore la Psychologie
     movement: 0,
     ...(s.size ? { size: s.size } : {}),
   };

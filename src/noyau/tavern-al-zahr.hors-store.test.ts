@@ -7,22 +7,25 @@
  * Les dés du héros sont POSÉS (`jetImposerLeResultat('cascadeTirage')`, le mode « dés fixés » du dépôt) : c'est
  * le seul moyen d'exercer une PLAGE précise (2 = éliminé, 20 = rafle) sans dépendre d'une graine.
  */
+import type { TavernPayload } from './taverne/partie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { toBrass } from '../engine/money';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { bourseOf } from '../engine/bourse';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
 import { deDeLaTableTiree } from '../engine/tables';
 import { formatDice } from '../engine/dice';
 import { activeSequence, resolveSequencePotTurn, sequenceAbandonEtatOf, sequenceAbandonOf } from './sequenceCore';
-import { tavernParams, potProchain, type TavernPayload } from './tavernFlow';
+import { tavernParams } from './tavernFlow';
+import { potProchain } from './taverne/pot';
 import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { tableSpec, tableStepNaturalRange } from './cascade';
+import { tableSpec } from './tableDEtape';
+import { tableStepNaturalRange } from './naturelsDeTable';
 import { fixtureText } from '../i18n/fixtureText';
 import { nomDe } from '../engine/nom';
 import { texteOuNomDe } from '../engine/journal.testkit';
@@ -101,7 +104,7 @@ function heros(): Combatant {
 function tableDeJeu(brass = 2000): Combatant {
   const a = heros();
   banc.setState({ party: [a] });
-  creditBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass });
+  verserEnBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass });
   return get().party[0];
 }
 
@@ -196,7 +199,11 @@ describe('Al-zahr — la partie au store', () => {
     const { entrees } = await drain();
     const res = get().tavernGames!.result!;
     expect(res.jeu).toEqual({ category: 'tavernGames', id: 'al-zahr' });
-    expect(res.partie).toEqual({ forme: 'pot', mise: 100 });
+    expect(res.partie).toMatchObject({ forme: 'pot', mise: 100 });
+    const soldes = res.partie.forme === 'pot' ? res.partie.soldes : [];
+    expect(soldes.map((s) => s.joueur.nom), 'chaque joueur de la table, pas le seul vis-à-vis (MyEdO/game#2881)').toHaveLength(3);
+    expect(soldes.reduce((n, s) => n + s.montant, 0), 'ce que l’un gagne, les autres le perdent').toBe(0);
+    expect(soldes.find((s) => s.joueur.id === a.id)?.montant ?? 0).toBe(verseALaCloture(entrees, a.id));
     expect(toBrass(bourseOf(get().party[0]))).toBe(avant + verseALaCloture(entrees, a.id));
     expect(get().sequence).toBeNull();
   });
@@ -205,7 +212,7 @@ describe('Al-zahr — la partie au store', () => {
     seedBattleRng(1);
     const [a, b] = tousLesHerosDeScenario(idsDeTest).slice(0, 2) as [Combatant, Combatant];
     banc.setState({ party: [a, b] });
-    for (const h of [a, b]) creditBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
+    for (const h of [a, b]) verserEnBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'heros', id: b.id }, stakeBrass: 10, tablePlayers: 3 });
     const cur = () => get().pendingCascade!.participants[get().pendingCascade!.cursor];
     const fermeEntreDeuxManches = (quoi: string) => {
@@ -218,6 +225,8 @@ describe('Al-zahr — la partie au store', () => {
     expect(cur().table && !cur().table!.result && cur().actorId, 'tour du challenger, dé non posé').toBe(a.id);
     fermeEntreDeuxManches('tour non lancé du challenger');
     get().jetImposerLeResultat('cascadeTirage', 4, cur().id);
+    get().jetValider('cascade');
+    get().jetRegler('cascade', 'choix', '4', cur().id);
     get().jetValider('cascade');
     expect(cur().kind, 'le 4 appende « remettre ou abandonner »').toBe('tavernePotCoucher');
     expect(cur().defaultChoice, 'aucune demande ne fait du pli un défaut').toBe('remise');
@@ -375,8 +384,8 @@ describe('Al-zahr — la partie au store', () => {
   async function compagnonRuineEnUneManche() {
     const [a, b] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({ party: [a, b] });
-    creditBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 5000 });
-    creditBourse(get, banc.setState, b.id, { gold: 0, silver: 0, brass: 100 - toBrass(bourseOf(get().party[1])) });
+    verserEnBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 5000 });
+    verserEnBourse(get, banc.setState, b.id, { gold: 0, silver: 0, brass: 100 - toBrass(bourseOf(get().party[1])) });
     const avant = toBrass(bourseOf(get().party[0]));
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'heros', id: b.id }, stakeBrass: 100, tablePlayers: 2 });
     return { a, b, avant, entrees: (await drain({ des: [20] })).entrees };
@@ -478,5 +487,51 @@ describe('Al-zahr — la partie au store', () => {
     const partie = activeSequence<TavernPayload>(get)!.chargeUtile;
     expect(partie.pot).toBe(300);
     expect(partie.seats).toHaveLength(3);
+  });
+});
+
+describe('Al-zahr — Maîtrise des dés et Points de Chance (NADJ 55 l.9)', () => {
+  const courante = () => { const p = get().pendingCascade!; return p.participants[p.cursor]; };
+  /** Le tour du héros au nombre annoncé 10, ses talents et ses Points de Chance posés. */
+  function auTour(talents: Combatant['talents'], fortune: number): Combatant {
+    const a = tableDeJeu();
+    banc.setState({ party: [{ ...a, talents, fortune }] });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 2 });
+    for (let i = 0; i < 10 && !['tavernePotTour', 'tavernePotDe'].includes(courante().kind); i++) avanceEtapeCascade(get, undefined, () => undefined);
+    return get().party[0];
+  }
+  const poser = (...des: number[]) => { for (const de of des) avanceEtapeCascade(get, () => de); };
+  const trancher = (cle: string) => { get().jetRegler('cascade', 'choix', cle, courante().id); get().jetValider('cascade'); };
+
+  it('un dé de plus par niveau, deux gardés au choix : un total par paire', () => {
+    auTour([{ talentId: 'maitrise-des-des', times: 2 }], 0);
+    expect(get().pendingCascade!.participants.filter((e) => e.kind === 'tavernePotDe')).toHaveLength(4);
+    poser(1, 2, 3, 5);
+    expect(courante()).toMatchObject({ kind: 'tavernePotGarde' });
+    expect(courante().options!.map((o) => Number(o.key))).toEqual([3, 4, 5, 6, 7, 8]);
+    trancher('7');
+    expect(get().journal.map(compteDe)).toContainEqual(expect.objectContaining({ quoi: 'totalDuPot', total: 7 }));
+  });
+
+  it('un Point de Chance relance les dés une seule fois ; sans Chance, rien n’est offert', () => {
+    auTour([], 1);
+    poser(4);
+    expect(courante().options!.map((o) => o.key)).toEqual(['4', 'relance']);
+    trancher('relance');
+    expect(get().party[0].fortune).toBe(0);
+    expect(courante()).toMatchObject({ kind: 'tavernePotTour' });
+    poser(5);
+    expect(courante()?.kind, 'le second lancer se joue tel quel').not.toBe('tavernePotGarde');
+    expect(get().journal.map(compteDe).filter((c) => c?.quoi === 'totalDuPot').map((c) => (c?.quoi === 'totalDuPot' ? c.total : 0))[0]).toBe(5);
+    auTour([], 0);
+    poser(4);
+    expect(courante()?.kind).not.toBe('tavernePotGarde');
+  });
+
+  it('le lancer qui remporte la manche n’offre pas la relance', () => {
+    auTour([], 1);
+    poser(20);
+    expect(get().pendingCascade?.participants.some((e) => e.kind === 'tavernePotGarde') ?? false).toBe(false);
+    expect(get().party[0].fortune).toBe(1);
   });
 });

@@ -1,3 +1,4 @@
+import { verserEnBourse } from './bourse.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { composer, regle } from '../data/schemas/catalogue/catalogue';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -14,20 +15,21 @@ import { draineCascade } from './cascade.testkit';
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, Scene } from './monde/scene';
+import { Scene } from './monde/scene';
 import { WorldMap } from './worldMap';
-import { maxHoursPerDay } from './travelFlow';
-import { sceneLieu } from './restFlow';
+import { maxHoursPerDay } from './devisDeTrajet';
+import { sceneLieu } from './lieuDuRepos';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { COND, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { applyEffects } from './effets/effets';
 import { lesDesA } from './battleRng.testkit';
 import { encumbrancePenalties } from '../engine/encumbrance';
-import { creditBourse } from './bourseFlow';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -140,7 +142,7 @@ describe('#340 / #2533 — budget d’heures PAR JOUR CALENDAIRE (LDB 51 l.195)'
       worldMap: { ...worldMap!, routes: worldMap!.routes.map((r) => ({ ...r, modes: [mode] })) },
       possessions: [{ uid: 'm1', ownerId: 'h', nature: 'bete', ref: { id: 'cheval-de-monte' }, location: { kind: 'avec-son-proprietaire' }, items: [] }],
     });
-    creditBourse(get, banc.setState, 'h', { gold: 50, silver: 0, brass: 0 });
+    verserEnBourse(get, banc.setState, 'h', { gold: 50, silver: 0, brass: 0 });
     const surcharge = encumbrancePenalties(get().party[0], get().catalogue).travelFatigue;
     expect(surcharge, 'prémisse : la charge fatigue').toBeGreaterThan(0);
     get().partirEnVoyage('r1', mode, allure);
@@ -262,7 +264,7 @@ it('en 5e le voyage à pied attend le jet de minuit avant les trois heures resta
 // CRB 042 l.53-55, CRB 038 l.13. La perte de sang précède la récupération.
 it('en route, deux Rounds puis un effet programmé rendent la main avant le seul entretien de minuit', () => {
   const catalogue = composer(livreDe(get().catalogue), { coeur: '5e', regles: {
-    'maladie-mode': 'off', 'voyage-heure-de-depart': false, 'combat-mort-subite': 'off',
+    'maladie-mode': 'off', 'voyage-heure-de-depart': false,
   } });
   banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
   const malade = hero({ wounds: blessuresDeBase(12, 1), fate: 0, progression: '5e',

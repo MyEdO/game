@@ -1,12 +1,12 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { firedAttackBlock } from './combat/environnement';
-import type { Combatant, ShipPoste } from '../engine/types';
-import type { BattleState } from './etat';
+import type { Combatant, ShipPoste, Weapon } from '../engine/types';
+import type { BattleState } from './etatDeBataille';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /**
  * Étape 3 « Servir un poste » (MDG 54-70). Un chef de pièce (`mannedPoste`) voit une attaque DÉDIÉE
@@ -16,24 +16,24 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
  */
 const POSTE_UID = 'p-pierrier';
 const cannon = { label: 'Pierrier', type: 'distance' as const, damage: { plusBF: false, flat: 9 }, range: 50, qualities: [], uid: POSTE_UID, mountSide: 'tribord' as const };
-const personalSword = { label: 'Épée', type: 'melee' as const, damage: { plusBF: true, flat: 0 }, reach: 1, qualities: [], uid: 'sword' };
+const personalSword: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], uid: 'sword' };
 const poste: ShipPoste = { item: { uid: POSTE_UID, trappingId: 'pierrier', label: 'Pierrier', kind: 'distance' } as never, side: 'tribord', crewIds: ['gunner'] };
 
 const gunner = (): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id: 'gunner', label: 'Canonnier', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 45, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [personalSword, cannon], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    movement: 4, pos: { x: 5, y: 5 }, mannedPoste: poste, loaded: true,
-  })) as unknown as Combatant;
+    movement: 4, pos: { x: 5, y: 5 }, mannedPoste: poste,
+  });
 
 const enemyAt = (id: string, x: number, y: number): Combatant =>
-  ({ id, label: id, camp: 'ennemis', pos: { x, y }, wounds: { current: 10, max: 10 }, conditions: [], weapons: [] }) as unknown as Combatant;
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, wounds: blessuresDeBase(10), conditions: [], weapons: [] });
 
 /** Coque AMIE dont l'équipage inclut le canonnier — son cap (`facing[hull]`) détermine l'arc. */
 const hull = (): Combatant =>
-  ({ id: 'hull', label: 'Chaloupe', camp: 'neutre', pos: { x: 5, y: 5 }, crewIds: ['gunner'], postes: [poste], wounds: { current: 20, max: 20 }, conditions: [], weapons: [] }) as unknown as Combatant;
+  combattantDeTest({ id: 'hull', label: 'Chaloupe', camp: 'neutre', pos: { x: 5, y: 5 }, crewIds: ['gunner'], postes: [poste], wounds: blessuresDeBase(20), conditions: [], weapons: [] });
 
 const battle = (combatants: Combatant[]): BattleState =>
   ({ combatants, order: combatants.map((c) => c.id), turn: 0, movementUsed: 0, action: null, selectedSpellId: null, acted: false, over: null }) as unknown as BattleState;

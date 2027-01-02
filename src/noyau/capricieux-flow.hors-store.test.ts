@@ -1,6 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { CAPRICIEUX_DE_TEST, interlocuteurDeTest, poserLeTraitCapricieux } from './capricieux.testkit';
 import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -8,9 +9,15 @@ import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
+
+poserLeTraitCapricieux();
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
 
 /** Humains (Reiklander), « Affable *ou* Perspicace » (LDB 06 l.174) : Perspicace, la Sociabilité reste nue. */
 const PERSPICACE = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } };
@@ -25,13 +32,13 @@ const PERSPICACE = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } }
  * restent celles du personnage, et l'issue reste celle du dé.
  */
 describe('Capricieux — delta de DR sur le Test de Sociabilité résolu (MSRC 52 l.19-29)', () => {
-  function openCharme(vsCapricieux?: boolean) {
+  function openCharme(capricieux?: boolean, skill = 'charme') {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Felix', seed: 1, speciesTalentChoices: PERSPICACE });
     h.characteristics.sociabilite = 60;
     h.skills = []; // pas d'avances → testValue = Sociabilité brute
-    banc.setState({ party: [h], pendingCascade: null, battle: null });
+    banc.setState({ party: [h], pendingCascade: null, battle: null, ...interlocuteurDeTest(capricieux ? [{ id: CAPRICIEUX_DE_TEST }] : []) });
     runFlow(banc.getState, banc.setState, testFlow(
-      { skill: { id: 'charme' }, difficulty: 'intermediaire', ...(vsCapricieux ? { vsCapricieux: true } : {}) },
+      { skill: { id: skill }, difficulty: 'intermediaire' },
       EMPTY_FLOW, EMPTY_FLOW,
     ));
     return testOuvert(banc.getState())!;
@@ -43,6 +50,12 @@ describe('Capricieux — delta de DR sur le Test de Sociabilité résolu (MSRC 5
     expect(pt.modsDR).toMatchObject([{ dr: -2 }]);
     expect(pt.skillValue).toBe(60); // Sociabilité brute
     expect(pt.target).toBe(60); // Intermédiaire (+0)
+  });
+
+  it('face à qui n’a pas le Trait, ou à un Test d’une autre Caractéristique, aucun dé ne tombe', () => {
+    expect(openCharme(false).modsDR).toBeUndefined();
+    seedBattleRng(7); // le même d10 = 1 donnerait −2
+    expect(openCharme(true, 'intimidation').modsDR).toBeUndefined();
   });
 
   it('jet RÉUSSI + table à 1 → DR −2, la réussite est INCHANGÉE', () => {

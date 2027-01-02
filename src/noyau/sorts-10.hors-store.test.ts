@@ -2,11 +2,13 @@
  * LES SORTS DE LA MAGIE NATURELLE, DE LA SORCELLERIE, DU CHAOS ET DES SKAVENS, joués par la porte du jeu : chacun fait ce que son livre annonce.
  * RM 48 ; EDOC 085-106 ; LRCC 23 ; HEPG 37
  */
+import { relanceGratuite } from '../engine/activeFlags';
+import { toursImposes } from '../engine/tourImpose';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { runFlow } from './effets/effets';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
@@ -18,26 +20,27 @@ import { applyMiscast } from './combat/contrecoupDuSort';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { avecLaPosition } from './compagnies';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { testFlow } from './monde/flow';
 import { discTiles } from './monde/zones';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { carteEcrite } from './worldMap';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { absentDuMonde, canTakeAction, projeterLesEtats, removeActiveEffects, stacks } from '../engine/conditions';
-import { toursImposes } from '../engine/tourImpose';
+import { absentDuMonde, projeterLesEtats, removeActiveEffects } from '../engine/conditions';
+import { canTakeAction } from '../engine/porteeDUnTest';
+import { stacks } from '../engine/pionsDEtat';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
-import { durationClockMinutes, evaluateMissile, niSansFocalisation, type CastResult } from '../engine/magic';
+import { durationClockMinutes, niSansFocalisation, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
 import { bourseBrass, setBourseBrass } from '../engine/bourse';
-import { freeRerollOf } from '../engine/activeFlags';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { passifsSubis } from '../engine/trauma';
 import { sortsAOublier } from '../engine/sortsDuPnj';
@@ -52,6 +55,9 @@ import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { fermeturesDuFlux } from './verbesOuverts';
+import { emptyScene } from './monde/sceneNeuve';
+import { enTexte } from '../lib/enTexte';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -121,7 +127,7 @@ const effetsDe = (c: Combatant, id: string) => (c.activeEffects ?? []).filter((e
 const echoir = (b: Banc, id: string, sortId: string, test?: number): void => {
   const c = lu(b, id);
   jouerLesFinsDEffet(b.getState, b.setState, c, removeActiveEffects(c, (e) => e.sourceSpellId === sortId, [], cat(b)));
-  draineCascade(b.getState, 40, (e) => (e.target != null ? test : undefined));
+  draineCascade(b.getState, 40, (e) => (e.target != null && e.kind !== 'adverseDuTestOppose' ? test : undefined));
 };
 
 /** Le Test de `skill` que le mage passe hors combat, dé à `de` ; `auChoix` : il y joue son modificateur. */
@@ -211,7 +217,7 @@ describe('Sorcellerie (RM 48)', () => {
   it('Aimant de sang exige le sang d’une cible blessée, et dit sa direction au lancement puis à volonté', () => {
     const b = ouvrir('4e', [mage(), ennemi({}, 9)]);
     expect(refus(b, 'aimant-de-sang', 'e')).toBeDefined();
-    lu(b, 'e').wounds!.current -= 1;
+    poserLesBlessures(lu(b, 'e'), { ...lu(b, 'e').wounds, current: lu(b, 'e').wounds.current - 1 });
     expect(refus(b, 'aimant-de-sang', 'e')).not.toBe('conditionNonRemplie');
     lancer(b, 'aimant-de-sang', { sur: ['e'] });
     const vues = () => dites(b).split('\n').filter((l) => l.startsWith('Direction d’e : Est')).length;
@@ -308,7 +314,7 @@ describe('Magie du Chaos (EDOC 085-106)', () => {
     const marque = { traits: [{ id: 'marque-de-tzeentch' }] } as never as Partial<Combatant>;
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7), pion('m', 'groupe', 8, marque), pion('hors', 'groupe', 28)]);
     lancer(b, 'flammes-vacillantes-du-capricieux-destin', { sur: ['h', 'm'], centre: { x: 6, y: 5 }, rayon: 5 });
-    expect(['h', 'm', 'hors'].map((id) => !!freeRerollOf(lu(b, id), undefined, true))).toEqual([true, true, false]);
+    expect(['h', 'm', 'hors'].map((id) => !!(relanceGratuite(lu(b, id), undefined, true, undefined) !== undefined))).toEqual([true, true, false]);
   });
   it.each([[[], 95, [1, true, false]], [[], 5, [0, true, false]], [['marque-de-tzeentch'], 95, [0, false, false]]] as const)('Flammes vacillantes : relancer coûte à qui porte %j un Test de Résistance au dé %i, qui ne se relance pas (EDOC 104 l.90)', (traits, de, attendu) => {
     const b = ouvrir('4e', [mage({ fortune: 0, traits: traits.map((id) => ({ id })) } as never)], {}, false);
@@ -421,7 +427,7 @@ describe('Skavens (LRCC 23) et Hauts Elfes (HEPG 37)', () => {
   it('Malevent hurlant : les tirs perdent 10 dedans et du dehors, les ennemis ne volent plus, les alliés tirent sans gêne', () => {
     const b = ouvrir('4e', [mage(), pion('a', 'groupe', 6), ennemi({}, 8), pion('dehors', 'ennemis', 27)]);
     lancer(b, 'rafale-hurlante', { sur: [], centre: { x: 5, y: 5 }, rayon: 6 });
-    const passifs = (id: string) => passifsSubis(lu(b, id), cat(b)).flatMap(({ op }) => (op.op === 'tantQue' ? [] : [op.op === 'restriction' ? 'vol' : 'amount' in op ? `${op.op} ${String(op.amount)}` : op.op]));
+    const passifs = (id: string) => passifsSubis(lu(b, id), cat(b)).flatMap(({ op }) => (op.op === 'tantQue' ? [] : [op.op === 'restriction' ? 'vol' : 'amount' in op ? `${op.op} ${enTexte(op.amount)}` : op.op]));
     expect(['mage', 'a', 'e', 'dehors'].map(passifs)).toEqual([['incomingAttackMod -10'], ['incomingAttackMod -10'], ['testMod -10', 'vol'], []]);
   });
   it('Faveur du Rat Cornu donne un Point de Chance et ne se reprend pas avant treize heures', () => {
@@ -470,9 +476,9 @@ describe('Skavens (LRCC 23) et Hauts Elfes (HEPG 37)', () => {
     const b = ouvrir('4e', [mage({ items: [objet('dague')], loadouts: [{ id: 's', main: 'dague' }], activeLoadoutId: 's' }), ennemi({}, 6), loin()]);
     const frapper = () => {
       const avant = blessuresPerdues(b, 'e');
-      lesDesA(de, de, () => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'e'), lu(b, 'mage').weapons[0], {
-        hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: woundsLost, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-      }, { suite: { passe: PASSE } }));
+      lesDesA(de, de, () => applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'e'), lu(b, 'mage').weapons[0], naitreLaTouche({
+        attackerRoll: 30, netSL: 1, location: 'corps', damage: woundsLost, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+      }, 'gardee'), { suite: { passe: PASSE } }));
       draineCascade(b.getState, 20, () => de);
       return [blessuresPerdues(b, 'e') - avant, /"resistance"[^}]*}},"difficulte":"(\w+)"/.exec(JSON.stringify(b.getState().battle!.log))?.[1]];
     };

@@ -5,6 +5,7 @@
  * LSS 34-37
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { doffice, etape } from '../engine/resolution.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, naitreDOffice, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -15,15 +16,16 @@ import { LIVRE_DES_PROFILS, saisonsDuCalendrierDeFixture, tablesDEtapeDeFixture,
 import { campaignStart } from '../engine/clock';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { garanti } from '../lib/garanti';
-import { pionsRetirables, stacks } from '../engine/conditions';
+import { pionsRetirables } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { desEnSuite } from '../engine/dice.testkit';
-import { devisDeTrajet } from './travelFlow';
+import { devisDeTrajet } from './devisDeTrajet';
 import { avecRencontres } from './monde/encounterAuthoring';
-import { emptyScene } from './monde/scene';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { pursuitOf } from './pursuitFlow';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); setDesFixes(true); });
@@ -58,7 +60,7 @@ interface Variante { epreuve?: NonNullable<LivreDuBanc['weather.json']>['conditi
 /** Le catalogue du banc : les deux milieux, leur profil et leur table de temps, sous un même temps que règle la `variante`. */
 function livre({ epreuve, passive, rencontresTirees, ferme, score, rangees }: Variante): Catalogue {
   const fond = get().catalogue;
-  const posteDeVoyage = (id: string) => ({ id, type: 'activities' as const, label: id, icon: 'navigation/repos' as const, contexts: ['voyage' as const], source, stageOutcome: 'countsAsRest' as const });
+  const posteDeVoyage = (id: string) => ({ id, type: 'activities' as const, label: id, icon: 'navigation/repos' as const, contexts: ['voyage' as const], source, resolution: doffice(etape('countsAsRest')) });
   return catalogueDeTest({
     ...bibliothequeDe(fond),
     regles: { ...fond.composition.regles, 'voyage-etapes': true, 'voyage-etapes-supplementaires': false, 'voyage-etapes-duree': false },

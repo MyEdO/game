@@ -1,11 +1,16 @@
 /** La porte commune des gestes du combat : la barre, l'entrée d'action et son refus. */
 import type { Combatant, ShipPoste } from '../../../engine/types';
 import type { Effect, Flow } from '../../../data/schemas/defs-scenes/effets';
-import type { BattleState, Jeu } from '../../etat';
-import { type ContexteDOffre, type EtatDeLaBarre, actionGate, etatDeLaBarre } from '../../actionRegistry';
+import type { BattleState } from '../../etatDeBataille';
+import type { Jeu } from '../../etat';
+import { type ContexteDOffre } from '../../gestesOfferts';
+import { type EtatDeLaBarre, actionGate, etatDeLaBarre } from '../../actionRegistry';
 import { incantationEnCours } from '../../etapeDIncantation';
-import type { RaisonDuRefus } from '../../../engine/journal';
+import type { RaisonDuRefus } from '../../../engine/raisonsDuRefus';
 import type { Get, Set } from '../../flowTypes';
+import type { CatalogueDeLaPartie } from '../../machinerieDuNoyau';
+import { catalogueDu } from '../../../engine/catalogueDu';
+import { refusHorsDAction } from '../../refusDuTour';
 import { controlsCombatant } from '../../netOwnership';
 import { refuserGesteDuSiege } from '../../refusVisible';
 import type { GesteRetenu } from '../../pendings/cloture';
@@ -34,11 +39,11 @@ export function barreDuGeste(s: Jeu): EtatDeLaBarre {
   return barre.forme === 'ouverte' && incantationEnCours(s) ? { forme: 'tenue', raison: { motif: 'mainTenue' } } : barre;
 }
 
-/** Le refus du geste de combat de l'acteur `acteurId` (#3700) : la barre (`barreDuGeste`), puis l'actif, dit par
- *  `horsDuTour`. `null` = admis. */
-export function refusDuTourDe(s: Jeu, acteurId: string, horsDuTour: RaisonDuRefus): RaisonDuRefus | null {
+/** Le refus du geste de combat de l'acteur `acteurId` (#3700) : la barre (`barreDuGeste`), l'actif, dit par
+ *  `horsDuTour`, puis l'actif hors de combat (`refusHorsDAction`). `null` = admis. LDB 16 l.113 ; CRB 042 l.131 */
+export function refusDuTourDe(s: Jeu & Partial<CatalogueDeLaPartie>, acteurId: string, horsDuTour: RaisonDuRefus): RaisonDuRefus | null {
   const barre = barreDuGeste(s);
-  return barre.forme !== 'ouverte' ? barre.raison : barre.active.id !== acteurId ? horsDuTour : null;
+  return barre.forme !== 'ouverte' ? barre.raison : barre.active.id !== acteurId ? horsDuTour : refusHorsDAction(barre.active, catalogueDu(s));
 }
 
 /** Le verdict de l'ENTRÉE du registre (`actionGate`) que ce commit exécute, lu au commit comme à l'offre.

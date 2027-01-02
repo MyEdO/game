@@ -40,10 +40,13 @@ export function estProjet(z: unknown): boolean;
 /** La zone `vers` est-elle fermée à la zone `de` parce qu'elle est un projet, et `de` une autre zone ? */
 export function fermeParLeProjet(de: string, vers: string | null): boolean;
 
-/** Les surfaces du noyau : portes de `noyau`, seuls modules de `src/noyau/` et `src/scenes/` qui réexportent. */
+/** Les surfaces du noyau : portes de `noyau`. */
 export const SURFACES_DU_NOYAU: readonly ["src/noyau/index.ts", "src/noyau/vocabulaireDesModeles.ts"];
 
-/** Les zones dont la production ne réexporte rien hors des surfaces du noyau. */
+/** Les seuls modules des zones sans réexportation qui réexportent : les surfaces du noyau et le vocabulaire des règles. */
+export const MODULES_QUI_REEXPORTENT: readonly string[];
+
+/** Les zones dont la production ne réexporte rien hors de `MODULES_QUI_REEXPORTENT`. */
 export const ZONES_SANS_REEXPORTATION: readonly string[];
 
 /** Les paquets de l'hôte web : fermés par défaut aux zones qui survivent. */

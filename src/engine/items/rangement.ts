@@ -2,22 +2,11 @@ import type { Combatant, ItemInstance } from '../types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
-import { encDeLObjet } from '../qualities/dispatch';
-import { containerFillEnc } from './contenants';
+import { canStow, containerFillEnc } from './contenants';
 import type { InventaireDAuteur } from '../../data/schemas/defs-scenes/scene';
 import { objetsDeLInventaire, equipConflicts } from './armesDuPorteur';
 import { trappingDuCatalogue } from './naissance';
 import { auPort, estPorte } from './gabarit';
-
-/** Peut-on ranger `it` dans le contenant `containerUid` (LDB 64) ? Le contenant existe et a une capacité ;
- *  `it` n'est ni le contenant lui-même ni un contenant (pas d'imbrication) ; le Contenu restant suffit. PUR. */
-export function canStow(c: Pick<Combatant, 'items'>, it: ItemInstance, containerUid: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const container = (c.items ?? []).find((i) => i.uid === containerUid);
-  const capacity = container?.container?.capacity;
-  if (capacity == null || container?.horsDuMonde) return false;
-  if (it.uid === containerUid || it.container) return false; // pas d'auto-rangement ni d'imbrication de sacs
-  return containerFillEnc(c, containerUid, cat) + encDeLObjet(it, cat) <= capacity;
-}
 
 /** Ce que l'auteur fait d'un objet de l'inventaire d'un personnage de scène : porter ou ôter l'objet posé, le retirer,
  *  ajouter un objet du catalogue. #3684 */
@@ -40,19 +29,11 @@ export function inventaireApres(
   return Object.fromEntries(Object.entries(inventaire).map(([id, p]) => [id, auPort(p, id === objet.porter ? !estPorte(p) : estPorte(p) && !otes.has(id))]));
 }
 
-/** Rangement PAR DÉFAUT d'un objet nouvellement acquis (#204, retour playtest) : uid du contenant avec le
- *  PLUS de place LIBRE (capacité − `containerFillEnc`) parmi ceux où `canStow(c, it, uid)` l'autorise —
- *  `canStow` écarte déjà l'auto-rangement/l'imbrication, donc un objet qui EST lui-même un contenant ne
- *  reçoit jamais de cible. Un contenant qui prend une main (`mains`) n'en est jamais un : le joueur seul le garnit. `null` = aucun contenant compatible → `it` reste porté/en vrac. Départage
- *  déterministe : premier contenant rencontré (ordre de `c.items`) à égalité de place libre. PUR. */
+/** Rangement PAR DÉFAUT de l'objet acquis `it` (#204) : l'uid du contenant au PLUS de place libre (capacité moins
+ *  `containerFillEnc`) parmi ceux où `canStow` l'autorise, du plus grand à égalité et pour un objet d'Encombrement nul, du
+ *  premier de `c.items` ensuite ; jamais celui qui prend une main (`mains`) ; `null` si aucun ne le reçoit. PUR. */
 export function defaultContainerFor(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): string | null {
-  let best: string | null = null;
-  let bestFree = -Infinity;
-  for (const cand of c.items ?? []) {
-    if (!cand.container || cand.container.mains) continue;
-    if (!canStow(c, it, cand.uid, cat)) continue;
-    const free = cand.container.capacity - containerFillEnc(c, cand.uid, cat);
-    if (free > bestFree) { bestFree = free; best = cand.uid; }
-  }
-  return best;
+  const recoivent = (c.items ?? []).flatMap(({ uid, container }) => (container && !container.mains && canStow(c, it, uid, cat)
+    ? [{ uid, capacite: container.capacity, libre: it.enc ? container.capacity - containerFillEnc(c, uid, cat) : 0 }] : []));
+  return recoivent.sort((a, b) => b.libre - a.libre || b.capacite - a.capacite)[0]?.uid ?? null;
 }

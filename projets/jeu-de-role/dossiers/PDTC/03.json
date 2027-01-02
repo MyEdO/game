@@ -1,0 +1,103 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Les adeptes à Middenheim",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le chapitre décrit le culte, l’aventure est au chapitre 2.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 21 l.5",
+        "PDTC 22 l.5",
+        "PDTC 22 l.7"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Les cellules du Sceptre de Jade, sans chef commun.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 23 l.5",
+        "PDTC 23 l.7",
+        "PDTC 23 l.9"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Les méthodes et les initiations.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 24 l.5",
+        "PDTC 24 l.7",
+        "PDTC 24 l.9",
+        "PDTC 24 l.11"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Le Sceptre de Jade et les gens de Khorne.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 22 l.9"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Bâtir un cultiste.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 26 l.5",
+        "PDTC 26 l.7",
+        "PDTC 26 l.11",
+        "PDTC 26 l.13",
+        "PDTC 26 l.15",
+        "PDTC 26 l.19",
+        "PDTC 26 l.21",
+        "PDTC 26 l.25",
+        "PDTC 26 l.34"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Les talents et les sorts du Prince des plaisirs.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 25 l.13",
+        "PDTC 25 l.17",
+        "PDTC 25 l.23",
+        "PDTC 27 l.3",
+        "PDTC 27 l.7",
+        "PDTC 27 l.71"
+      ]
+    }
+  ],
+  "indices": [],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Il existe un vrai Sceptre de Jade.",
+      "ref": [
+        "PDTC 23 l.15"
+      ]
+    }
+  ],
+  "declencheurs": [],
+  "pnj": [],
+  "lieux": [],
+  "textes": [],
+  "tests": [],
+  "rencontres": [],
+  "recompenses": [],
+  "etats": [],
+  "dureeEtDifficulte": [],
+  "matiereCompagnons": []
+}

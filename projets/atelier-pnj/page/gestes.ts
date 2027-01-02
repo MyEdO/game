@@ -5,19 +5,7 @@ import {
   aidesDeCreation,
   aLAugmentationDeCaracteristique,
   aLAugmentationDeCompetence,
-  aLaBourse,
-  aLaQuantite,
   auCatalogue,
-  auDieu,
-  auDomaine,
-  avecLaPossession,
-  avecLesSorts,
-  bourseTiree,
-  possessionsDuPersonnage,
-  sansLaPossession,
-  sansLeSort,
-  sortsDuPersonnage,
-  ajouterAuStatbloc,
   avecApparenceTiree,
   auNomFixe,
   auProfil,
@@ -28,8 +16,6 @@ import {
   aPartirDeRien,
   auxMutations,
   auxTalentsDeCarriere,
-  auTraitDAuteur,
-  avecLeTrait,
   avecLeTalent,
   blessuresCalculees,
   carrieresOuvertes,
@@ -40,14 +26,8 @@ import {
   niveauxDeLaCarriere,
   nomme,
   nomTire,
-  avecLeGabarit,
-  sansLeGabarit,
-  auChoixDuGabarit,
-  auxGabarits,
   sansLaCompetence,
-  sansLOption,
   talentsDuPersonnage,
-  traitsAProposer,
   varie,
   type CharKey,
   type CleDuProfil,
@@ -55,6 +35,10 @@ import {
   type SceneEntity,
   type Statbloc,
 } from '../atelier';
+import { aLaBourse, aLaQuantite, avecLaPossession, bourseTiree, possessionsDuPersonnage, sansLaPossession } from '../possessions';
+import { auDieu, auDomaine, avecLesSorts, sansLeSort, sortsDuPersonnage } from '../magie';
+import { ajouterAuStatbloc, avecLeGabarit, sansLeGabarit, auChoixDuGabarit, auxGabarits } from '../gabarits';
+import { auTraitDAuteur, avecLeTrait, sansLOption, traitsAProposer } from '../traits';
 import { SORTES_DE_DESCRIPTIONS, SORTES_DE_PIECES, type Longueur, type SorteDeDescription } from '../../../src/hote/ficheDePnj';
 import { AUCUN_PROFIL, cleDAide } from '../listes';
 import type { Cadenas } from '../mesPnj';

@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { actionGate } from './actionRegistry';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { engage } from '../engine/engagement';
 import type { Combatant } from '../engine/types';
 

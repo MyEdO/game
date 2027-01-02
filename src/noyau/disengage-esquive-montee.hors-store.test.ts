@@ -3,7 +3,7 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 
 let banc: Banc;

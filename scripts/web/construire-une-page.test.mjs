@@ -191,9 +191,9 @@ test('toute page qui porte l’écran de combat porte les feuilles du menu qu’
   }
 })
 
-test('le projet choisit un thème du kit sans fournir de chemin de feuille', () => {
+test('le projet choisit un thème du kit sans fournir de chemin de feuille', async () => {
   for (const theme of ['../page.css', 'constructor', '__proto__']) {
-    assert.throws(() => construireUnePage({ theme }), /Thème de page inconnu/)
+    await assert.rejects(construireUnePage({ theme }), /Thème de page inconnu/)
   }
 })
 
@@ -306,11 +306,11 @@ function importsHorsImmersion(fil) {
 }
 
 test('le fil des dessins servis ne charge du noyau que leur lecture et leurs normales (#7374)', () => {
-  assert.deepEqual(importsHorsImmersion('hotes/immersion/filDesDessins.ts'), ['src/noyau/monde/bati/dessinsServis.ts', 'src/noyau/monde/bati/normalesDuLot.ts'])
+  assert.deepEqual(importsHorsImmersion('hotes/immersion/filDesDessins.ts'), ['src/noyau/monde/bati/dessinsServis.ts', 'hotes/kit/filDeTravail.ts', 'src/noyau/monde/bati/normalesDuLot.ts'])
 })
 
 test('le fil du sol ne charge hors de l’immersion que la géométrie du contour (#7374)', () => {
-  assert.deepEqual(importsHorsImmersion('hotes/immersion/filDuSol.ts'), ['src/geometry/contour.ts'])
+  assert.deepEqual(importsHorsImmersion('hotes/immersion/filDuSol.ts'), ['hotes/kit/filDeTravail.ts', 'src/geometry/contour.ts'])
 })
 
 test('les maisons d’un projet se dessinent à la construction, et un projet sans maison n’en porte aucune', async () => {

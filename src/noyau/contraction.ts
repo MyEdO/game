@@ -3,7 +3,8 @@ import { diseaseTestModLines, sujetDeContraction } from '../engine/disease';
 import type { SujetContextualise } from '../engine/skills';
 import type { Ciel } from '../engine/ciel';
 import { lignesDeContractionDuTemps } from '../engine/travelStages';
-import type { Combatant, TransmetteurDeMaladie } from '../engine/types';
+import type { Combatant } from '../engine/types';
+import type { TransmetteurDeMaladie } from '../engine/expositionDeMaladie';
 
 /** La ligne du Test de Contraction de `disease` par `porteur`, à son `sujet` (celui que déclare la maladie, ou l'épreuve
  *  tirée), transmise par `transmetteur`, sous le temps du `ciel` qu'il subit (`cielSubiPar`), Test physique compris, le pont d'un navire n'y étant pour rien.

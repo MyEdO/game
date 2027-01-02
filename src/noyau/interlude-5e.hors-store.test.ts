@@ -18,13 +18,13 @@ import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { avanceEtapeCascade, draineEtapes, poseSansEffet, tomberLesDes } from './cascade.testkit';
-import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass, type Money } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { coutDUnJour } from '../engine/trainDeVie';
-import { activityById, type ActivityDef } from '../engine/activities';
+import { activityById } from '../engine/activities';
+import { type ActivityDef } from '../engine/equipageDEtape';
 import { avecActivite } from '../engine/activiteMer.testkit';
 import { interludeCatalog } from './interlude/catalogue';
 import { type BankDeposit } from './interlude/etat';
@@ -34,9 +34,10 @@ import { pratiquer, activiteOuverte, issueDActivite, idDeLActivite, faireConnait
 import { jouerLOpDIntermede } from './opsDIntermede';
 import type { Combatant } from '../engine/types';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 const DIX_CO: Money = { gold: 10, silver: 0, brass: 0 };
@@ -186,7 +187,7 @@ describe('Clôture sous la règle `argent-a-gaspiller` : Money to Burn et Hardly
 });
 
 describe('Clôture sans la règle `argent-a-gaspiller` : ni Money to Burn ni sa pièce restante (CRB 048 l.176 ; MyEdO/game#7129)', () => {
-  it('5e sans Income : la bourse ne paie que le repos de clôture, au coût d’un jour du Statut (LDB 57 l.36), aucune pièce créditée', () => {
+  it('5e sans Income : la bourse ne paie que le repos de clôture, au coût d’un jour du Statut (LDB 58 l.36), aucune pièce créditée', () => {
     const banc = apresLeTirage(heros('soldat-5e', 2, '5e'));
     const avant = bourse(banc);
     const devis = devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! });

@@ -7,7 +7,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { OUTILS_SHELL, commandeDe, verdictDe } from '../guards/lib/contratGarde.mjs'
-import { REFUS_SATURE, basenameExecutable, nouveauBudget, segmentsProfonds } from '../guards/lib/commandeShell.mjs'
+import { REFUS_SATURE, nouveauBudget, segmentsProfonds } from '../guards/lib/commandeShell.mjs'
+import { basenameExecutable } from '../guards/lib/enrobeursDeCommande.mjs'
 import { fermetureGh } from '../guards/lib/fermetures.mjs'
 import { grammaireDesNatures } from '../guards/lib/nature.mjs'
 

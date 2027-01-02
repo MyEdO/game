@@ -4,26 +4,27 @@
  * `CrewAssignment[]` que la manœuvre attend. Partagé par TOUS les Tests d'équipage (manœuvre,
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
-import { cielAlentour, cielSubiPar, type EtatDeLaMeteo, meteoDuLieu } from './meteoDuLieu';
 import {
-  entreeDeGeste,
-  entreeDeRefus,
-  entreeDeSansObjet,
-  entreeDeCompte,
-  type EntreeDuJournal,
-  type RaisonDuRefus,
-  type SourceDuFait,
-} from '../engine/journal';
+  nombreDInscrits,
+  shipboardSouls,
+  troupeDuGroupe,
+  membresSansFiche,
+  membreDuBord,
+  modifierUnRegistre,
+  posteDuMembre,
+  noterLaBlessure,
+  posteDeLInscrit,
+} from './registresDuBord';
+import { placesSurLePont } from './voyageEnMer/bord';
+import { placeCombatant } from './monde/spawn';
+import { acteursEnJeu } from './monde/combatants';
+import { entreeDeGeste, entreeDeSansObjet, entreeDeCompte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { accorderLaStation } from './stationABord';
 import { journaliser } from './combatLog';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import {
-  refCouvre,
-  type RefDesignee,
-  type Id,
-} from '../data/schemas/grammaire/ref';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import {
   crewRoleValue,
   competencesDuRole,
@@ -31,130 +32,77 @@ import {
   undercrewPenalty,
   weeklyCrewWageBrass,
   ajouterAuRoster,
-  payChoiceCostBrass,
-  payChoices,
-  isPayChoice,
-  isFreePayChoice,
-  freePayChoiceId,
-  recommendedPayChoiceId,
-  facteursDeLEncadrement,
-  facteursDuConstat,
-  jaugeDuMoral,
   scoreDuMoral,
-  maladieFaitRage,
-  type ConstatDuBord,
   type CrewAssignment,
   type UndercrewPenalty,
 } from '../engine/crewMorale';
-import { fromBrass } from '../engine/money';
-import { payerLesGages, porteursDeLaCotisation, refusDesPorteurs, refusDuMontant } from './bourseFlow';
 import { navireVise } from './navireOps';
-import { tonDuFait } from './recapLine';
-import { cadenceAutoCombat } from '../engine/cadence';
-import type { DiceSpec } from '../engine/dice';
-import {
-  type BattleState,
-  type CampaignVessel,
-  type EtatObserve,
-  type Jeu,
-  type PosteDInscrit,
-  type PosteDuBord,
-} from './etat';
+import type {
+  DiceSpec,
+} from '../engine/dice';
+import { type BattleState } from './etatDeBataille';
+import { type CampaignVessel, type EtatObserve, type Jeu, type PosteDInscrit, type PosteDuBord } from './etat';
 import { perdreUnHomme } from './garde';
 import { nombreDHommes } from '../engine/effectifs';
-import type { NightEntry } from './restFlow';
-import type { PendingBase } from './fluxDeJet/contrat';
 import { applyOps } from '../engine/ops';
 import type { PairedSense } from '../engine/ops/contexte';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { SHIP_SIZE_ORDER, estNavire, hullShipSize, voieEnVigueur, profilNavalDe } from '../engine/coque';
+import { SHIP_SIZE_ORDER, estNavire, hullShipSize, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } from './carriers';
-import { exposedCrew, occupantsExposes, propulsionAvarieeDuNavire, remorqueDuBord, tireLaCoque, type PropulsionEnVigueur } from '../engine/shipCritical';
-import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
-import { autonomieDeLaCale, estUnAeronef } from '../engine/airNavigation';
-import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell, VENT_DOMINANT } from '../engine/navigationAuVent';
-import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
-import { peutTenter, type SujetContextualise } from '../engine/skills';
+import { exposedCrew, occupantsExposes, tireLaCoque } from '../engine/shipCritical';
+import { estUnAeronef } from '../engine/airNavigation';
+import { windAspect, type WindEffectCell } from '../engine/navigationAuVent';
+import { knownShanties } from '../engine/combatFeatures/dispatch';
+import { peutTenter } from '../engine/skills';
 import { maxBy } from '../engine/pick';
-import { MINUTES_PER_DAY } from '../engine/clock';
-import {
-  echeancesDeLaJauge,
-  etatDeLaJauge,
-  facteurDeLaJauge,
-  noterLeFacteur,
-  passifsDesJauges,
-  passifsDesRoles,
-  recalculer,
-  reglerLesJauges,
-  varier,
-  type Jauge,
-  type RecalculDeJauge,
-  jaugesDuPorteur,
-} from '../engine/jauges';
-import { desDuRecalcul, ouvrirLeRecalculDuNavire, type DeDuRecalcul } from './jaugesALaPorte';
-import { faitDuDeplacement, faitsDuRecalcul } from '../engine/faitsDeJauge';
-import { drDuTypeDeTest, hullNavalTraits, navalPassiveOps, navalTestTypeDR, shipHasNavalTrait } from '../engine/navalTraits';
+import { etatDeLaJauge, passifsDesJauges, passifsDesRoles, varier, type Jauge } from '../engine/jauges';
+import { faitDuDeplacement } from '../engine/faitsDeJauge';
+import { drDuTypeDeTest, hullNavalTraits, navalPassiveOps, navalTestTypeDR } from '../engine/navalTraits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { applyRecoveryDay } from '../engine/rest';
-import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
-import { t } from '../i18n';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import { acteursEnJeu, actorIn, betesALEntretien, betesEntretenues, equipageApte, ecrireActeur, ecrireLePorteur, inBattleId } from './monde/combatants';
+import { actorIn, betesALEntretien, betesEntretenues, equipageApte, ecrireActeur, ecrireLePorteur, inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
 import type { SeaVoyageState } from './voyageEnMer/etat';
-import type { Dir8 } from '../geometry/dir8';
-import { capEnCombat } from './planDeNavire';
 import { choisirLaMunition } from '../engine/items/munitions';
 import { bandeDe } from '../engine/relations';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
-import {
-  placeCombatant,
-  spawnEnemy,
-} from './monde/spawn';
+import { spawnEnemy } from './monde/spawn';
 import { dechargerApresUsage, posteDeLaBataille, poserLAltitude } from './monde/shipPostes';
 import { prendrePart } from './summonFlow';
 import { aFuiLeCombat } from './objectifDeBataille';
 import type { RenfortsEntres } from './entreeDesHeros';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { avecLesDus } from './maladiesALaPorte';
-import { applyContraction, type PorteurDeMaladies } from '../engine/disease';
+import { applyContraction } from '../engine/disease';
 import { expositionSansObjet } from '../engine/expositionDeMaladie';
-import { ligneDeContraction } from './contraction';
-import { inscritAuRole, WORLD_STEP_OWNER, type BatchParticipant, type CascadeStep } from './pendings/cascade';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
-import {
-  entreeDeFait,
-  faitDEquipage,
-  faitDeGages,
-  type Applique,
-  type RaisonDEquipage,
-  entreeEnPresence,
-} from '../engine/faits';
+import { inscritAuRole, type BatchParticipant } from './pendings/cascade';
+import { entreeDeFait, faitDEquipage, type Applique, type RaisonDEquipage, entreeEnPresence } from '../engine/faits';
 import { nomDe } from '../engine/nom';
-import { sourceDeLaGraine, sourceSansDe, type BandPorteur } from './rollSeam';
-import { refermer } from './stateFields';
+import { sourceDeLaGraine, sourceSansDe } from './rollSeam';
 import {
-  troupeDuGroupe,
-  shipboardSouls,
-  inscritsDuBord,
-  nombreDInscrits,
-  posteDeLInscrit,
-  posteDuMembre,
-  membresSansFiche,
-  blessuresDuBord,
-  modifierUnRegistre,
-  noterLaBlessure,
-  membreDuBord,
-} from './registresDuBord';
-import { tombesDuBord } from './gensDuBordEnBataille';
-import { placesSurLePont } from './voyageEnMer/bord';
+  arreterLaPaie,
+  avecLEquipage,
+  effectifDuNavire,
+  effetDuVentSur,
+  type EtatDuVent,
+  type PorteurABord,
+  porteurAFiche,
+  porteursABord,
+  propulsionEnJeu,
+} from './conseilDeBord';
+import { refermer } from './stateFields';
+import type { EquipageAbstrait } from '../engine/volley';
+import { isMerScene } from './monde/scene';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
  *  poste (ligne « Repos » du roster, `noyau/poste.reposAsPoste`), elle est respectée telle quelle par
@@ -222,62 +170,6 @@ export function equipageImplique(party: readonly Combatant[], manieurs: readonly
  *  MSRC 39 l.133. PUR. */
 export function effetDuVentDuJour(hull: Combatant, { heading, weather, windFrom }: Required<Pick<SeaVoyageState, 'heading' | 'windFrom' | 'weather'>>, cat: Catalogue): WindEffectCell {
   return effetDuVentSur(hull, weather.vent, windAspect(heading, windFrom), cat);
-}
-
-/** L'effet d'un vent de force `duJour` et d'allure `aspect` sur la coque `hull`, à son gréement et sous ses effets actifs (op `vent`) :
- *  les crans changent la force du jour, une force imposée la remplace, un vent favorable ne retranche rien.
- *  MDG 63 l.98-122 ; MDG 53 l.82 ; LDB 42 l.60. PUR. */
-function effetDuVentSur(hull: Combatant, duJour: Id<'forceDeVent'> | undefined, aspect: WindAspect, cat: Catalogue): WindEffectCell {
-  const traits = hullNavalTraits(hull, cat);
-  const rigging = shipHasNavalTrait(traits, 'greement-de-course') ? 'greement' : shipHasNavalTrait(traits, 'clinfoc') ? 'clinfoc' : 'none';
-  const vents = ventsDesEffets(hull, cat);
-  const forces = windForces(cat);
-  const crans = vents.reduce((n, o) => n + (o.cran ?? 0), 0);
-  const force = vents.reduce<Id<'forceDeVent'> | undefined>((id, o) => o.force?.id ?? id, undefined)
-    ?? (duJour === undefined ? undefined : forces[Math.min(forces.length - 1, Math.max(0, forces.indexOf(duJour) + crans))]);
-  const cell = force === undefined ? {} : windEffect(force, aspect, rigging, cat);
-  return vents.some((o) => o.favorable) ? { pctSail: Math.max(0, cell.pctSail ?? 0), pctOther: Math.max(0, cell.pctOther ?? 0) } : cell;
-}
-
-const ventsDesEffets = (hull: Combatant, cat: Catalogue) => navalPassiveOps(hull, cat).flatMap((o) => (o.op === 'vent' ? [o] : []));
-
-/** Le cap de la rencontre dans la rose des vents ; oblique, il n'y figure pas. MDG 63 l.98-106 */
-const CAP_AU_VENT: Partial<Record<Dir8, WindDirection>> = { N: 'nord', S: 'sud', E: 'est', O: 'ouest' };
-
-/** Le vent que subit la coque `ship` (`effetDuVentSur`) : celui du lieu (`meteoDuLieu`) autour d'elle (`cielAlentour`), à son cap de la rencontre ou du
- *  trajet, un cap oblique le prenant de côté (valeur maison), le vent dominant hors d'un jour de mer ; sans vent ni cap, celui que ses
- *  effets actifs lui donnent, `undefined` sans eux. MDG 63 l.92-122 ; HEPG 46 l.135. PUR. */
-export function ventSurLaCoque(s: EtatDuVent, ship: Combatant): WindEffectCell | undefined {
-  const { travelPlan, catalogue: cat } = s;
-  const { windFrom = VENT_DOMINANT, heading } = travelPlan?.sea ?? {};
-  const { vent } = meteoDuLieu(s);
-  const cap = inBattleId(s.battle ?? null, ship.id) && capEnCombat(s, ship.id);
-  const auVent = cap ? CAP_AU_VENT[cap] : heading;
-  if (!vent || (!cap && !heading)) return ventsDesEffets(ship, cat).length ? effetDuVentSur(ship, undefined, 'arriere', cat) : undefined;
-  return effetDuVentSur(ship, cielAlentour(s, ship, 'vent', vent), auVent ? windAspect(auVent, windFrom) : 'lateral', cat);
-}
-
-export type EtatDuVent = EtatDeLaMeteo & Pick<JeuDuNoyau, 'catalogue'> & Partial<Pick<JeuDuNoyau, 'battle' | 'facing'>>;
-
-/** La propulsion en vigueur de la coque `ship` sur sa voie (`voieEnVigueur`), que le schéma de véhicule garantit à un
- *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`), en vol celle qui marche (`AirVoyageState.propulsion`)
- *  tant que sa cale la nourrit ; encalminé (`ventSurLaCoque`) ou la soute vide, il passe à sa propulsion suivante, et encalminé sans
- *  autre qu'à voiles, à sa remorque (`remorqueDuBord`). MSRC 27 l.5-11 ; MDG 60 l.7-14,
- *  MDG 63 l.133-135, MDG 70 l.65-66, l.99-104 ; EER 014 l.43 */
-export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVent, ship: Combatant): PropulsionEnVigueur {
-  const { travelPlan, vessel, catalogue: cat } = get();
-  const enTrajet = travelPlan && (travelPlan.vehicle === ship || estLeNavireDeCampagne(ship, vessel)) ? travelPlan : undefined;
-  const { sea, air } = enTrajet ?? {};
-  const aSec = ({ carburant }: PropulsionDuNavire) => !!air && !!carburant?.cargo && autonomieDeLaCale(carburant, air.minutesDeMarche, vessel?.cargo) < 1;
-  const enMarche = propulsionsDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), cat).find((p) => p.propulsion.id === air?.propulsion);
-  const vent = ventSurLaCoque(get(), ship);
-  const enVigueur = garanti(
-    propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), ship, sea?.modeToday ?? (enMarche && !aSec(enMarche) ? enMarche.propulsion.id : undefined), cat,
-      (p) => (!!vent?.encalmine && p.propulsion.vent === 'voiles') || aSec(p)),
-    ship.creatureId, 'propulsion du navire',
-  );
-  const remorque = remorqueDuBord(ship, enVigueur, vent, cat);
-  return remorque ? { ...enVigueur, competence: remorque.competence, remorque } : enVigueur;
 }
 
 /** Compétence de Navigation de la coque `ship` (`propulsionEnJeu`). MSRC 27 l.5-11 ; MDG 60 l.8-9. */
@@ -355,6 +247,22 @@ export function titulairesDuTestDEquipage(get: Get, ship: Combatant, combatants:
   return [...titulaires, ...inscritsAuxRolesLibres(get, ship, testTypeId, titulaires, sense)];
 }
 
+/** Qui, parmi `combatants`, tient pour le Test d'équipage `testTypeId` de `ship` le rôle qui lui est essentiel. MDG 72 l.5, l.34 */
+export function titulaireEssentiel(get: Get, ship: Combatant, combatants: Combatant[], testTypeId: string): Combatant | undefined {
+  const { party, catalogue } = get();
+  const essentiel = entreeDe('crewTestTypes', testTypeId, catalogue)?.essential.id;
+  return crewTestContributors(ship, combatants, testTypeId, new Set(party.map((h) => h.id)), navigationDuNavire(get, ship), undefined, catalogue).find((a) => a.roleId === essentiel)?.crew;
+}
+
+/** L'équipage qui sert les pièces sans servant de `ship` (`occupantsExposes`), le titulaire de sa batterie en tête. MDG 72 l.32, l.34 */
+export function equipageAbstrait(get: Get, ship: Combatant): EquipageAbstrait {
+  const { battle, scene, catalogue } = get();
+  if (!isMerScene(scene)) return undefined;
+  const servants = occupantsExposes((ship.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []), catalogue);
+  const tireur = titulaireEssentiel(get, ship, servants, 'batterie');
+  return tireur ? [tireur, ...servants.filter((c) => c !== tireur)] : servants;
+}
+
 /** Ajoute des marins à la liste « ayant agi ce Round » d'un navire (Manque de bras / cumul, MDG 72 l.48). PUR
  *  (renvoie un nouveau `crewActed`). Dédupliqué : un marin déjà listé n'y figure qu'une fois. */
 export function withCrewActed(crewActed: Record<string, string[]> | undefined, shipId: string, ids: string[]): Record<string, string[]> {
@@ -379,51 +287,6 @@ export function drPlatsDEquipage(get: Get, ship: Combatant, testTypeId: string):
 export const effectifNominal = (vessel: Jeu['vessel'], cat: Catalogue): number =>
   vessel ? entreeDe('vehicles', vessel.vehicleId, cat)?.ship?.crew ?? 0 : 0;
 
-/** Un porteur de maladies à bord (`porteursABord`). */
-export interface PorteurABord {
-  /** L'id de sa rangée de bande (`BandPorteur`) : le héros, ou `WORLD_STEP_OWNER` pour l'équipage collectif. */
-  id: string;
-  /** Ce que le moteur maladie lit et mute ; une COPIE pour l'équipage collectif, à écrire par `ecrire`. */
-  porteur: PorteurDeMaladies;
-  /** Sa rangée de Test de Résistance. */
-  rangee: BandPorteur;
-  /** Sa rangée de Test de Contraction contre `diseaseId` (au `sujet` tiré, sinon celui qu'elle déclare), taguée de la menace `maladie` : celle du PJ porte en lignes
-   *  nommées sur la cible les bonus d'effet scopés à cette maladie (`diseaseTestModLines`). LDB 10 l.1012-1016 ; LDB 20 l.25 */
-  contraction: (diseaseId: string, sujet?: SujetContextualise) => BandPorteur;
-  /** Écrit l'état muté de `porteur` dans le jeu. */
-  ecrire: () => void;
-}
-
-const RESISTANCE: SujetDuJet = { skill: { id: 'resistance' }, characteristic: 'endurance' };
-/** La rangée `r` en Test de Contraction, qui résiste à la menace maladie. LDB 10 l.1012-1016 */
-const enContraction = (r: BandPorteur): BandPorteur => ({ ...r, menace: 'maladie' });
-
-/** Le navire `vessel` qui porte `equipage` comme équipage collectif ; sans maladie ni régime, le champ tombe. */
-function avecLEquipage(vessel: CampaignVessel, equipage: CampaignVessel['porteurDeLEquipage']): CampaignVessel {
-  const { porteurDeLEquipage: _ancien, ...reste } = vessel;
-  const diseases = equipage?.diseases?.length ? equipage.diseases : undefined;
-  const maladiesSurvecues = equipage?.maladiesSurvecues?.length ? equipage.maladiesSurvecues : undefined;
-  const regimeDeBord = equipage?.regimeDeBord;
-  if (!diseases && !maladiesSurvecues && !regimeDeBord) return reste;
-  return {
-    ...reste,
-    porteurDeLEquipage: {
-      ...(diseases ? { diseases } : {}),
-      ...(maladiesSurvecues ? { maladiesSurvecues } : {}),
-      ...(regimeDeBord ? { regimeDeBord } : {}),
-    },
-  };
-}
-
-/** Le porteur vivant `h` à sa propre fiche (héros, bête), sous le temps qu'il subit dans `s` (`cielSubiPar`) : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
-const porteurAFiche = (h: Combatant, ecrire: () => void, s: Jeu & CatalogueDeLaPartie): PorteurABord => ({
-  id: h.id,
-  porteur: h,
-  rangee: { actor: h, ligne: { test: RESISTANCE } },
-  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, cielSubiPar(s, h.id), s.catalogue, sujet) }),
-  ecrire,
-});
-
 /** Les porteurs qu'une Contraction connaît : ceux à bord (`porteursABord`), les bêtes et serviteurs que l'entretien suit
  *  (`betesEntretenues`), puis les réservistes vivants suivis, que le repas de leur lieu expose (`runDailyUpkeep`).
  *  LDB 66 l.5 ; MyEdO/game#5302 ; #6306 */
@@ -442,32 +305,6 @@ const porteurDeLaBete = (get: Get, set: SetFn, b: Combatant): PorteurABord => po
 export const porteursDesBetes = (get: Get, set: SetFn): PorteurABord[] =>
   betesALEntretien(get()).filter((b) => !b.dead).map((b) => porteurDeLaBete(get, set, b));
 
-/**
- * Les PORTEURS DE MALADIES à bord du navire de campagne : les PJ vivants, chacun sur sa copie en jeu (`actorIn`), puis l'équipage PNJ collectif
- * (`CampaignVessel.porteurDeLEquipage`), troupe du groupe comprise, tant que son effectif présent (`shipboardSouls`) n'est pas nul. Chacun dit sa
- * rangée de Test et écrit son état : le collectif teste à la valeur maison `mer-resistance-de-l-equipage`, en rangée de
- * monde. MDG 74 l.42, MDG 75 l.7-8, l.29 ; #4243
- */
-export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
-  const s = get();
-  const ecrire = (equipage?: PorteurDeMaladies) => () => set((e) => ({
-    party: [...e.party],
-    ...(equipage && e.vessel ? { vessel: avecLEquipage(e.vessel, equipage) } : {}),
-  }));
-  const pjs = s.party.map((h) => actorIn(s, h.id) ?? h).filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s));
-  const { crew, troupe } = shipboardSouls(s);
-  if (!s.vessel || !(crew + troupe)) return pjs;
-  const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), camp: 'groupe', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
-  const rangee: BandPorteur = { monde: t('crew.lEquipage'), ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };
-  return [...pjs, {
-    id: WORLD_STEP_OWNER,
-    porteur: equipage,
-    rangee,
-    contraction: () => enContraction(rangee),
-    ecrire: ecrire(equipage),
-  }];
-}
-
 /** Le verdict de la rangée `row` d'une bande de Contraction contre `diseaseId`, exposée le jour `jour` : sans objet
  *  quand le porteur (`porteursDeMaladies`) ne la doit plus (`expositionSansObjet`), sinon il contracte sur échec ; puis
  *  son état s'écrit. Rend la contraction ; rien sans porteur ni dé. LDB 20 l.25 ; MDG 75 l.7-8 ; CRB 039 l.29, l.201 */
@@ -484,23 +321,6 @@ export function contracterABord(
     aLui.ecrire();
     return contraction;
   });
-}
-
-/** Le minimum requis (É) de la propulsion du jour du navire `ship` et ses présents : le navire de campagne compte ses
- *  héros aptes, lus dans leur état en jeu (`actorIn`), ses inscrits et la troupe du groupe, moins ceux à 0 Blessure en bataille et,
- *  valeur maison, tout blessé en route, au repos jusqu'à sa guérison, une autre coque sa Caractéristique Équipage
- *  moins ses `crewIds` hors d'état (`exposedCrew`, #2853 lecture 4). MDG 54 l.43 ; MDG 61 l.41 ; MDG 72 l.34, l.50 */
-export function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): { minimum: number; presents: number } {
-  const etat = get();
-  const { vessel, party, catalogue } = etat;
-  const campagne = vessel && estLeNavireDeCampagne(ship, vessel) ? vessel : undefined;
-  const minimum = propulsionEnJeu(get, ship).crew;
-  const voie = voieEnVigueur(ship, etat.travelPlan, catalogue);
-  if (campagne) return { minimum, presents: brasDeLEquipage(equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)), voie, catalogue) + shipboardSouls(etat).crew + shipboardSouls(etat).troupe - blessuresDuBord(etat).filter((reste) => !etat.battle || reste === 0).length - tombesDuBord(etat.battle) };
-  const nominal = profilNavalDe(ship, catalogue)?.crew ?? 0;
-  const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c && !tireLaCoque(c, catalogue));
-  const valides = exposedCrew(named);
-  return { minimum, presents: Math.max(0, nominal - (named.length - valides.length)) + brasDeLEquipage(valides, voie, catalogue) - valides.length };
 }
 
 /** Les marins que la Caractéristique Équipage de `ship` compte en plus de ceux `aFiche` qui ne le tirent pas (`tireLaCoque`).
@@ -691,6 +511,7 @@ export function monterLesVagues(s: Jeu & CatalogueDeLaPartie, battle: BattleStat
   const { catalogue: cat } = s;
   const lines: EntreeDuJournal[] = [];
   const entrants: string[] = [];
+
   for (const hull of [...battle.combatants]) {
     const r = hull.reserveDAbordage, ref = r?.ref;
     if (!ref || !r?.restant || !hull.pos || !hull.crewIds?.length || isOutOfAction(hull) || aFuiLeCombat(s, battle, bandeDe(hull), cat)) continue;
@@ -732,266 +553,6 @@ export function varierLaJaugeDuNavire(get: Get, set: SetFn, ship: Combatant, jau
   const apres = varier(avant, jauge, delta);
   set({ vessel: { ...vessel, jauges: { ...vessel.jauges, [jauge.id]: apres.etat } } });
   return faitDuDeplacement(ship, jauge, apres.delta, avant.score, apres.etat.score, {}, source);
-}
-
-/** CONSEIL DE BORD hebdomadaire (#229) : phase `choix` de la paie (aucune mutation), puis `bilan` du recalcul de Moral, que
- *  la fenêtre montre une fois tombés les dés de ses facteurs (`jaugesALaPorte.ts`). Ancré au navire de campagne unique. */
-export interface PendingCouncil extends PendingBase {
-  /** Jour de campagne au franchissement de semaine (source de la semaine recalculée). */
-  today: number;
-  /** Barème hebdomadaire (solde régulière due, sous de cuivre) — base des montants offerts. */
-  wageBrass: number;
-  phase: 'choix' | 'bilan';
-  /** bilan : id du facteur de paie retenu. */
-  decision?: string;
-  /** bilan : semaines réglées par la décision (`semainesDuConseil` à l'arrêt de la paie). */
-  semaines?: number;
-  /** bilan : procès-verbal des jets de Moral (un par facteur). */
-  results?: NightEntry[];
-  /** bilan : le Moral avant le recalcul. */
-  before?: number;
-}
-
-/** Résultat PUR d'une semaine d'entretien du navire (paie + recalcul du Moral). */
-export interface VesselWeekOutcome {
-  /** Navire mis à jour (recalcul du Moral ouvert, `wagesOwed` cumulé). */
-  vessel: CampaignVessel;
-  /** La PAIE de la semaine : le montant versé (0 au choix gratuit), ou le refus des bourses ; `null` sans équipage
-   *  salarié. */
-  paie: { valeur: number } | { refus: RaisonDuRefus } | null;
-  /** Solde EFFECTIVEMENT versée cette semaine (sous de cuivre). */
-  costBrass: number;
-  /** Le recalcul du Moral : les facteurs déjà comptés, et ceux dont le dé se tire à la porte. */
-  recalcul: RecalculDeJauge;
-}
-
-/**
- * Cœur PUR de l'entretien HEBDOMADAIRE du navire de campagne (MDG 71-77), à l'échéance `quand` : PAIE de l'équipage salarié selon
- * la DÉCISION `decision` (id d'un facteur de `paies`, ou null = pas d'équipage salarié) PUIS recalcul du Moral, ouvert.
- * Ne lit ni ne mute le store — prend le navire + les porteurs dont les bourses paient (leur verdict :
- * `refusDesPorteurs`), renvoie le navire + le coût à débiter (`costBrass`) + la paie + le recalcul ouvert ; le DÉBIT
- * de groupe (gages, sans bénéficiaire unique) est appliqué par l'appelant via `payerLesGages`. La solde =
- * `payChoiceCostBrass(barème, decision)` ; un choix GRATUIT, ou un groupe insolvable qui s'y replie, cumule la solde due dans
- * `wagesOwed`. Le facteur de paie et ceux de la `situation` de la semaine (`facteursDeSituation`, calculés par l'appelant)
- * jouent avec les facteurs notés. MDG 74 l.13, l.42, MDG 75 l.7 ; #216/#229/#4058.
- */
-export function resolveVesselWeek(vessel: CampaignVessel, porteurs: readonly Combatant[], decision: string | null, quand: number, situation: readonly string[], cat: Catalogue = catalogueDuProcessus()): VesselWeekOutcome {
-  const wageBrass = weeklyCrewWageBrass(vessel.crew, cat);
-  let paidFactor: string | null = null;
-  let paie: VesselWeekOutcome['paie'] = null;
-  let costBrass = 0;
-  let wagesOwed = vessel.wagesOwed ?? 0;
-  if (wageBrass > 0 && decision && isPayChoice(decision, cat)) {
-    if (isFreePayChoice(decision, cat)) {
-      paidFactor = decision;
-      wagesOwed += wageBrass;
-      paie = { valeur: 0 };
-    } else {
-      costBrass = payChoiceCostBrass(wageBrass, decision, cat);
-      const refus = refusDesPorteurs(porteurs, fromBrass(costBrass));
-      if (!refus) {
-        paidFactor = decision;
-        paie = { valeur: costBrass };
-      } else {
-        // Bourse insuffisante → repli sur le choix GRATUIT du registre + dette (défaut de la cadence
-        // auto ; en Conseil de bord manuel l'option non payable est désactivée, ce repli ne s'y produit pas).
-        paidFactor = freePayChoiceId(cat);
-        costBrass = 0;
-        wagesOwed += wageBrass;
-        paie = { refus };
-      }
-    }
-  }
-  const jauge = jaugeDuMoral(cat);
-  const avant = etatDeLaJauge(vessel.jauges, jauge);
-  const recalcul = recalculer(avant, jauge, [...(paidFactor ? [paidFactor] : []), ...situation], quand);
-  const newVessel: CampaignVessel = {
-    ...vessel,
-    jauges: { ...vessel.jauges, [jauge.id]: recalcul.etat },
-    ...(wagesOwed ? { wagesOwed } : {}),
-  };
-  return { vessel: newVessel, paie, costBrass, recalcul: { ...recalcul, jauge, avant: avant.score } };
-}
-
-/** Décision de paie PAR DÉFAUT de la cadence auto (#216) : paie RÉGULIÈRE dès qu'il y a un équipage
- *  salarié — `resolveVesselWeek` bascule seul sur le repli « bourse insuffisante » (dette) si besoin ;
- *  null sans équipage salarié. PUR. */
-function defaultPayDecision(wageBrass: number, cat: Catalogue): string | null {
-  return wageBrass > 0 ? recommendedPayChoiceId(cat) : null;
-}
-
-/** Les échéances du Moral que `vessel` a franchies à l'entretien du jour `today`. MDG 74 l.13 */
-const semainesDues = (vessel: CampaignVessel, today: number, cat: Catalogue): number[] => {
-  const jauge = jaugeDuMoral(cat);
-  return echeancesDeLaJauge(etatDeLaJauge(vessel.jauges, jauge), jauge, today * MINUTES_PER_DAY, cat);
-};
-
-/**
- * Entretien HEBDOMADAIRE du navire de campagne (MDG 71-77) — appelé par `upkeep.ts` (site UNIQUE) à chaque entretien,
- * règle les semaines franchies depuis le dernier recalcul (`semainesDues`), et les autres jauges du navire à leurs propres
- * échéances (`reglerLesAutresJauges`). CADENCE-AWARE (#229) : quand un humain est à la barre
- * (cadence Manuelle ou Rapide, MyEdO/game#7854) et qu'un vrai choix de paie existe (équipage salarié), la décision REMONTE en CONSEIL DE
- * BORD (modale `pendingCouncil`) — aucune mutation ici, le recalcul se joue à la validation du joueur. Il n'y
- * a pas de combattant « navire » à piloter → le prédicat de contrôle canonique se réduit à la cadence
- * (`cadenceAutoCombat`). En combat, jamais
- * de conseil (repli auto silencieux). Cadence auto / pas d'équipage salarié → recalcul immédiat, régulière par
- * défaut (#216). Chaque semaine franchie se règle (`reglerLesSemaines`) ; un Conseil en cours vaut pour les semaines
- * qui passent pendant qu'il siège (bloc étendu en phase `choix`, reprises au prochain entretien en phase `bilan`).
- * Renvoie le journal (vide si aucune semaine franchie / conseil convoqué / pas de navire) ; les dés des facteurs vont à
- * `defer`.
- */
-export function tickCampaignVesselWeek(get: Get, set: SetFn, today: number, defer: (de: DeDuRecalcul) => void): EntreeDuJournal[] {
-  const lignes = reglerLesAutresJauges(get, set, today, defer);
-  const { vessel, catalogue } = get();
-  if (!vessel || !semainesDues(vessel, today, catalogue).length) return lignes;
-  const conseil = get().pendingCouncil;
-  if (conseil) {
-    if (conseil.phase === 'choix') set({ pendingCouncil: { ...conseil, today } });
-    return lignes;
-  }
-  const wageBrass = weeklyCrewWageBrass(vessel.crew, catalogue);
-  if (!cadenceAutoCombat() && wageBrass > 0 && !get().battle) {
-    set({ pendingCouncil: { today, wageBrass, phase: 'choix' } });
-    return lignes;
-  }
-  return [...lignes, ...reglerLesSemaines(get, set, defaultPayDecision(wageBrass, catalogue), today, defer)];
-}
-
-/** Ouvre à leurs échéances le recalcul des jauges du navire de campagne autres que le Moral, leurs dés à `defer` ; rend leurs
- *  faits. */
-function reglerLesAutresJauges(get: Get, set: SetFn, today: number, defer: (de: DeDuRecalcul) => void): EntreeDuJournal[] {
-  const { vessel, catalogue } = get();
-  if (!vessel) return [];
-  const { portees, recalculs } = reglerLesJauges(
-    jaugesDuPorteur('navire', catalogue).filter((j) => j.id !== jaugeDuMoral(catalogue).id), vessel.jauges, today * MINUTES_PER_DAY, catalogue,
-  );
-  if (!recalculs.length) return [];
-  const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
-  set({ vessel: { ...vessel, jauges: portees } });
-  recalculs.flatMap(desDuRecalcul).forEach(defer);
-  return recalculs.flatMap((r) => faitsDuRecalcul(coque, r));
-}
-
-/** Semaines que le Conseil de bord en phase `choix` règle d'une décision : celles que dit `semainesDues` à son jour. */
-export function semainesDuConseil(s: Jeu & Partial<CatalogueDeLaPartie>): number {
-  const p = s.pendingCouncil;
-  return p && s.vessel ? semainesDues(s.vessel, p.today, catalogueDu(s)).length : 0;
-}
-
-/** Les facteurs de Moral que suscite la situation du navire de campagne de coque `coque` : une maladie qui y fait rage
- *  (`maladieFaitRage`), des présents sous son minimum requis (`effectifDuNavire`), le nombre de ses officiers parmi ses inscrits
- *  (`facteursDeLEncadrement`). MDG 72 l.50, MDG 74 l.13, l.24, l.30, l.39, l.42, l.48 */
-function facteursDeSituation(get: Get, set: SetFn, coque: Combatant): string[] {
-  const { party, vessel, catalogue } = get();
-  const { minimum, presents } = effectifDuNavire(get, coque, []);
-  const malade = maladieFaitRage(party, porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER)?.porteur, catalogue);
-  return [
-    ...(malade ? facteursDuConstat((fait) => fait === 'maladie', catalogue) : []),
-    ...(presents < minimum ? facteursDuConstat((fait) => fait === 'manqueDeBras', catalogue) : []),
-    ...facteursDeLEncadrement(inscritsDuBord({ vessel }), party, catalogue),
-  ];
-}
-
-/** Le constat du bord que fait la relâche à terre, accordée ou refusée. MDG 74 l.29, l.37 */
-export const constatDeLaRelache = (accordee: boolean): ConstatDuBord => (accordee ? 'relacheAccordee' : 'relacheRefusee');
-
-/** `vessel`, les facteurs que suscite `constat` notés à son prochain recalcul du Moral. MDG 74 l.13 */
-export function noterLeConstat(vessel: CampaignVessel, constat: ConstatDuBord, cat: Catalogue): CampaignVessel {
-  const jauge = jaugeDuMoral(cat);
-  const moral = facteursDuConstat((fait) => fait === constat, cat).reduce((e, id) => noterLeFacteur(e, jauge, facteurDeLaJauge(jauge, id)), etatDeLaJauge(vessel.jauges, jauge));
-  return { ...vessel, jauges: { ...vessel.jauges, [jauge.id]: moral } };
-}
-
-/** Règle chaque semaine due au jour `today` (`semainesDues` ; MDG 74 l.13, MDG 77 l.11-20) : une solde et un
- *  recalcul du Moral par semaine, sous la même `decision`, ses dés à `defer`. Débite le groupe semaine après semaine (la solvabilité de
- *  chaque semaine lit la bourse restante). Renvoie les lignes du bloc. */
-function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, today: number, defer: (de: DeDuRecalcul) => void): EntreeDuJournal[] {
-  const { vessel: navire, catalogue } = get();
-  let vessel = garanti(navire, today, 'navire de campagne');
-  const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
-  const situation = facteursDeSituation(get, set, coque);
-  const lignes: EntreeDuJournal[] = [];
-  for (const quand of semainesDues(vessel, today, catalogue)) {
-    const out = resolveVesselWeek(vessel, porteursDeLaCotisation(get()), decision, quand, situation, catalogue);
-    if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass), { libelle: t('bourse.source.equipage') });
-    vessel = out.vessel;
-    set({ vessel });
-    const { paie } = out;
-    if (paie) lignes.push(...('refus' in paie ? [entreeDeRefus(paie.refus)] : []), entreeDeFait(coque, faitDeGages(coque, 'refus' in paie ? 0 : paie.valeur)));
-    lignes.push(...faitsDuRecalcul(coque, out.recalcul));
-    desDuRecalcul(out.recalcul).forEach(defer);
-  }
-  return lignes;
-}
-
-/** Une entrée de procès-verbal (`NightEntry`) par fait `jauge` d'un facteur de Moral de `entrees` — non-d100 (dés signés
- *  `+2d10`), donc ligne de PV LECTURE SEULE (le recalcul de Moral n'est pas un Test influençable par la Chance). #229 */
-function factorLedger(entrees: readonly EntreeDuJournal[], rang = 0): NightEntry[] {
-  return entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'jauge' && e.fait.facteur ? [{ e, fait: e.fait, facteur: e.fait.facteur }] : []))
-    .map(({ e, fait, facteur }, i) => ({ id: `council-factor-${rang + i}`, icon: 'scenario/naval', label: facteur.nom, issue: [e], tone: tonDuFait(fait) }));
-}
-
-/**
- * CONSEIL DE BORD — le joueur ARRÊTE la paie du bloc de semaines franchies (#229, #1652). Phase `choix` (aucune
- * mutation encore) → `fenetreChoisir('conseil', 'paie', decision)` règle chaque semaine du bloc sous cette décision
- * (`reglerLesSemaines`, partagé avec la cadence auto : une solde et un recalcul par semaine, une ligne de solde par
- * semaine au journal), bascule en phase `bilan` et ouvre les dés du recalcul, que `noterAuConseil` porte au procès-verbal. Le verbe n'admet qu'un choix que `refusDeChoixDePaie` ouvre (`OUVERTS_DU_CHOIX`) ; le choix
- * GRATUIT reste toujours offert.
- */
-function arreterLaPaie(get: Get, set: SetFn, decision: string): void {
-  const s = get();
-  const p = garanti(s.pendingCouncil, decision, 'Conseil de bord');
-  if (!s.vessel) return;
-  const semaines = semainesDuConseil(s);
-  const before = scoreDuMoral(s.vessel.jauges, catalogueDu(s));
-  const des: DeDuRecalcul[] = [];
-  const lignes = reglerLesSemaines(get, set, decision, p.today, (de) => des.push(de));
-  set({ pendingCouncil: { ...p, phase: 'bilan', decision, semaines, before, results: factorLedger(lignes) } });
-  get().ecrireAuJournal(lignes);
-  ouvrirLeRecalculDuNavire(get, set, des);
-}
-
-/** Porte au procès-verbal du Conseil en phase `bilan` les facteurs de jauge que disent `entrees`. #229 */
-export function noterAuConseil(get: Get, set: SetFn, entrees: readonly EntreeDuJournal[]): void {
-  const { pendingCouncil: p } = get();
-  if (p?.phase !== 'bilan') return;
-  const results = p.results ?? [];
-  set({ pendingCouncil: { ...p, results: [...results, ...factorLedger(entrees, results.length)] } });
-}
-
-/** Les choix de paie que `fenetreChoisir('conseil', 'paie', …)` accepte : ceux du registre (`payChoices`) dont la bourse du groupe couvre la
- *  solde de tout le bloc (`semainesDuConseil`), le choix gratuit compris. Vide hors phase `choix` du Conseil. #229 */
-export function choixDePaieOuverts(s: Jeu & Partial<CatalogueDeLaPartie>): string[] {
-  const p = s.pendingCouncil;
-  if (!p || p.phase !== 'choix' || !s.vessel) return [];
-  const semaines = semainesDuConseil(s);
-  const cat = catalogueDu(s);
-  return payChoices(cat).map((c) => c.factorId).filter((id) => isFreePayChoice(id, cat) || !refusDuMontant(s, fromBrass(semaines * payChoiceCostBrass(p.wageBrass, id, cat))));
-}
-
-/** Refus d'un choix de paie du Conseil : la bourse ne couvre pas ce choix ; `null` sinon. Lu par le choix de la paie
- *  (`OUVERTS_DU_CHOIX`), que `refusDuChoix` refuse d'abord à un invité. #229 */
-export function refusDeChoixDePaie(s: Jeu & Partial<CatalogueDeLaPartie>, decision: string): RaisonDuRefus | null {
-  return choixDePaieOuverts(s).includes(decision) ? null : { motif: 'paieHorsBourse' };
-}
-
-/** Le genre de l'étape-jet d'une chanson de marin. MDG 39 l.36 */
-export const CHANSON_KIND = 'chansonDeMarin';
-
-/** L'étape de chanson courante, son dé à jeter. */
-export function etapeDeLaChanson(s: Pick<Jeu, 'pendingCascade'>): CascadeStep | undefined {
-  const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
-  return etape?.kind === CHANSON_KIND && !etape.result ? etape : undefined;
-}
-
-/** Les chansons que `chanteur` connaît (`knownShanties`) et que le catalogue porte. MDG 39 l.32 */
-export const chansonsConnues = (chanteur: Combatant, cat: Catalogue): string[] => knownShanties(chanteur, cat).filter((id) => entreeDe('seaShanties', id, cat));
-
-/** Les chansons que le réglage `cascade.chanson` accepte : celles que connaît le chanteur de l'étape courante
- *  (`etapeDeLaChanson`). MDG 39 l.32-40 */
-export function chansonsDuChanteur(s: Jeu & Partial<CatalogueDeLaPartie>): string[] {
-  const chanteur = inBattleId(s.battle, etapeDeLaChanson(s)?.actorId ?? '');
-  return chanteur ? chansonsConnues(chanteur, catalogueDu(s)) : [];
 }
 
 /** Le rôle tenu par défaut par un membre de l'équipage sans autre poste. MDG 72 l.11 */

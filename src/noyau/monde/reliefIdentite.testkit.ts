@@ -9,17 +9,17 @@
  * projet sur ses campagnes — aucun cardinal en dur ; la non-vacuité se mesure par GISEMENT.
  */
 
-import { buildFloors } from './volume/floors';
+import { solsDeLaScene } from './volume/floors.testkit';
 import { tileAt, type Scene } from './scene';
 import { terrainMatiere, terrainSolidHeightM } from './terrain';
-import { matieresDe } from '../../data';
+import { matieresDe } from '../../data/collections';
 
 /** `<scène> (x,y,z) <part> <side> : id émis ≠ id posé par la donnée` — une ligne par écart. */
 export function ecarts(nom: string, scene: Scene): { fautes: string[]; faces: number; idsEmis: Set<string> } {
   const fautes: string[] = [];
   const idsEmis = new Set<string>();
   let faces = 0;
-  for (const el of buildFloors(scene)) {
+  for (const el of solsDeLaScene(scene)) {
     const { x, y, z } = el.cell;
     const terrain = tileAt(scene, x, y, z);
     const solidBlock = terrainSolidHeightM(terrain) > 0;

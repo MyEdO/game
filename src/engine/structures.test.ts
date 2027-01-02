@@ -4,7 +4,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catal
 import { structureDeTest } from '../noyau/monde/sceneCatalogue.testkit';
 import { LIVRE_DES_EMPREINTES } from '../noyau/monde/sceneRulesCatalogue.testkit';
 import { footprintN } from '../noyau/monde/footprint';
-import { peurTerreurFromSize } from './psychology';
+import { isPsychImmune, peurTerreurFromSize } from './psychology';
 import { effectiveSize, partDeTaille, forceOpposedOutcome } from './size';
 import { sousLesTaillesDuCoup } from './tailles.testkit';
 import { woundsFromHit } from './woundsCalc';
@@ -20,13 +20,13 @@ import {
 } from './structures';
 import { improvisedProfile } from './weaponDamage';
 import { bonus } from './characteristics';
-import { resolveMeleePassive } from './combat';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import {
   ARME_IMPROVISEE, CORPS_A_CORPS, ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT, QUALITES_D_ARME, REGLES_DU_COMBAT,
 } from './armesDeTest.testkit';
 import type { Weapon, Combatant } from './types';
 import { drFixe, verdictFixe } from './tests.testkit';
+import { resolveMeleePassive } from './attaqueSansOpposition';
 
 const catalogueVide = catalogueDeTest({});
 const RESISTANT = idDeFixtureSousCatalogue('trait', 'resistant-de-la-suite-structures', undefined, catalogueVide);
@@ -91,7 +91,7 @@ describe('structureCombatant (Combatant à PV calqué sur la coque)', () => {
     expect(c.bodyShape).toBe('structure');
     expect(c.characteristics.endurance).toBe(20); // BE 2 × 10 ⇒ bonus(E) = 2
     expect(c.wounds).toMatchObject({ current: 8, max: 8 });
-    expect(c.psychImmune).toBe(true);
+    expect(isPsychImmune(c)).toBe(true);
     expect(c.movement).toBe(0);
     expect(c.creatureId).toBe('porte');
   });

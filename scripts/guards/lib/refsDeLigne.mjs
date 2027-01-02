@@ -12,7 +12,9 @@
 // Banc et balayage : `refsDeLigne.test.mjs`, joué par `test:hooks`.
 import { basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { TRAVAIL, depotDe, listerImage } from './gitPorte.mjs'
+import { TRAVAIL } from './git/reperes.mjs'
+import { depotDe } from './gitPorte.mjs'
+import { listerImage } from './git/images.mjs'
 import { alternationDuRegistre, refReDe } from '../../raw/_lib.mjs'
 
 const RACINE = fileURLToPath(new URL('../../..', import.meta.url))

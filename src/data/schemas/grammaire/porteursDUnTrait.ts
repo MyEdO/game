@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref, refs } from './ref';
-import { executeesDe } from './mecanique/opsRecursives';
+import { opsExecutees } from './mecanique/opsExecutees';
 
 /** TOS 15 l.251 ; CRB 115 l.154 */
 export const tetesMultiplesSchema = nommerChamps(z.strictObject({
@@ -20,7 +20,7 @@ export const tetesMultiplesSchema = nommerChamps(z.strictObject({
 /** SWC 06 l.69-79 */
 export const effetsSurLesPorteursSchema = nommerChamps(z.strictObject({
   trait: ref('trait'),
-  ops: executeesDe(),
+  ops: opsExecutees(),
 }), {
   trait: { label: 'Trait des porteurs' },
   ops: { label: 'Effets' },

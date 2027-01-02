@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
+import { readCorpus, sitesHorsFoyer } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { hasInlineSourceRef } from '../../scripts/guards/lib/sourceRefInline.mjs';
 
 /**
@@ -12,18 +12,20 @@ import { hasInlineSourceRef } from '../../scripts/guards/lib/sourceRefInline.mjs
  */
 
 const SCAN_DIR = 'src/data/schemas';
-const EXCLUDED = (rel: string) => rel === 'src/data/schemas/grammaire/valeurs/source.ts';
+const GARDE = { foyer: 'src/data/schemas/grammaire/valeurs/source.ts' };
 
 describe('garde-fou « sourceRefSchema » — réf de source `{book,page}` réinventée (#281)', () => {
   it('aucune def zod hors `grammaire/valeurs/source.ts` ne réinvente `{book:string, page:number}`', () => {
-    const offenders: string[] = [];
-    for (const { rel, text } of readCorpus([SCAN_DIR], { tests: true })) {
-      if (EXCLUDED(rel)) continue;
-      if (hasInlineSourceRef(rel, text)) offenders.push(rel);
-    }
+    const { fautes, foyersMuets } = sitesHorsFoyer(readCorpus([SCAN_DIR], { tests: true }), GARDE, (rel, text) => (hasInlineSourceRef(rel, text) ? [{}] : []));
     expect(
-      offenders,
-      `Réf de source {book,page} réinventée inline — importer sourceRefSchema (src/data/schemas/grammaire/valeurs/source.ts) :\n${offenders.join('\n')}`,
+      fautes,
+      `Réf de source {book,page} réinventée inline — importer sourceRefSchema (src/data/schemas/grammaire/valeurs/source.ts) :\n${fautes.join('\n')}`,
     ).toEqual([]);
+    expect(foyersMuets, 'le foyer a bougé').toEqual([]);
+  });
+  it('mord sur chaque graphie du livre, et sur elles seules', () => {
+    for (const livre of ['z.string()', "idDe('book', undefined, { nue: true })", "ref('book')"])
+      expect(hasInlineSourceRef('x.ts', `z.strictObject({ book: ${livre},\n  page: z.number().int().optional() })`), livre).toBe(true);
+    expect(hasInlineSourceRef('x.ts', "z.strictObject({ book: idDe('book'), ch: z.string() })")).toBe(false);
   });
 });

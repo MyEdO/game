@@ -7,10 +7,10 @@ import { seedBattleRng } from './battleRng';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { bonusDe } from '../engine/characteristics';
 import { effectiveMovement } from '../engine/encumbrance';
-import { stacks } from '../engine/conditions';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant } from './pendings/cascade';
+import { stacks } from '../engine/pionsDEtat';
 
 let banc: Banc;
 let a: Combatant, b: Combatant;

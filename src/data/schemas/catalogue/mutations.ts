@@ -16,7 +16,7 @@ export type MutationTable = EntreeDuDataset<'mutationTables'>;
 
 /** Une LIGNE d'étape d'une table de Corruption : la fourchette de `mutationTables.json` projetée
  *  sur l'**id** STABLE de la mutation référencée, plus son `label` (AFFICHAGE seul — picker de lignes).
- *  Forme compatible `TableStepRow` (`noyau/cascade.ts`) : la DONNÉE reste la seule source des plages. */
+ *  Forme compatible `TableStepRow` (`noyau/tableDEtape.ts`) : la DONNÉE reste la seule source des plages. */
 interface MutationTableRow {
   min: number;
   max: number;
@@ -101,7 +101,7 @@ export function mutationById(id: string, cat: Catalogue): Mutation | null {
 }
 
 /** Le tableau « corps ou esprit » de l'espèce : celui de sa race, ou de la race qu'elle nomme (`mutationsDeLaRace`) ; sans espèce, celui qui se dit tel (`sansEspece`).
- *  LDB 19 l.76-81 ; ADE3 70 l.47 */
+ *  LDB 19 l.76-81 ; ADE3 70 l.45 */
 export function natureDeMutationDe(speciesId: string | undefined, cat: Catalogue): EntreeDuDataset<'mutationNature'> {
   const espece = entreeDe('species', speciesId, cat);
   const race = espece?.mutationsDeLaRace?.id ?? espece?.refChar.id ?? speciesId;

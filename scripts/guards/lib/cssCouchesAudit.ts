@@ -27,7 +27,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readCorpus } from './sourceCorpus.mjs';
 import { CHEMIN_STOCK_CSS, COLLECTIONS_VENTILEES, imageCss, sourceGit, ventilationDeGit } from './cssImages.mjs';
-import { TRAVAIL } from './gitPorte.mjs';
+import { TRAVAIL } from './git/reperes.mjs';
 import { DECROISSANT, type PolitiqueDeCroissance, type RegenerationDeStock } from './stockDeSites.mjs';
 import {
   admisAuRetour,

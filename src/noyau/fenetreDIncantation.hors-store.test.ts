@@ -4,7 +4,7 @@ import { LIVRE_D_INCANTATION } from '../engine/catalogueIncantation.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../data/schemas/datasets';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
@@ -14,7 +14,7 @@ import { incantationPosee, jeterLIncantation } from './incantation.testkit';
 type SpellData = EntreeDuDataset<'spells'>;
 
 const epreuve = (id: string, champs: Partial<SpellData>): EntreeVivante<SpellData> => ({
-  id, label: id, type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 0,
+  id, label: id, type: 'spells', famille: 'arcane', cn: 0,
   range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' },
   target: { kind: 'count', n: 1 },
   duration: { kind: 'instant' },

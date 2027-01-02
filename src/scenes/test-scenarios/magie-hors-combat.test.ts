@@ -3,7 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { scenario } from './magie-hors-combat';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { layerTiles } from '../../noyau/monde/scene';
-import { knowsCastingSkill, isArcaneSpell, isMagicMissile, castInfo } from '../../engine/magic';
+import { knowsCastingSkill, isMagicMissile } from '../../engine/magic';
+import { isArcaneSpell, castInfo } from '../../engine/canauxDeMagie';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
 
 const CAT = catalogueDuBanc();

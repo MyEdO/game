@@ -14,10 +14,10 @@
  * (get/set), jamais une closure capturée dans un pending (snapshoté/transmis en coop).
  */
 import type { Get, Set as SetFn } from './flowTypes';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Combatant, HitLocation, ItemInstance, Weapon } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { SpellData } from '../data';
 import type { RegleOptionnelleId } from '../engine/policy';
 import { regle } from '../data/schemas/catalogue/catalogue';

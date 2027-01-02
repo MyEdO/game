@@ -8,7 +8,7 @@ import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { dataLabel } from './schemas/dataLabel';
 import { partDeLaFiche, type FicheDeHerosEcrite, type IdentiteDeLaFiche } from './schemas/grammaire/ficheDeHeros';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from './schemas/catalogue/catalogue';
 
 /** Le héros de la fiche de héros `d` sous l'identité `identite` (`heroDeFiche`). */
 export function heroDeLaFiche(d: FicheDeHerosEcrite, identite: IdentiteDeLaFiche, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
@@ -40,11 +40,6 @@ export function pretire(idNeuf: FabriqueDId, id: string, cat: Catalogue = catalo
   const d = entreeDe('pregens', id, cat);
   if (!d) throw new Error(`Prétiré « ${id} » introuvable (pregens.json).`);
   return heroDuPretire(d, idNeuf, cat);
-}
-
-/** Les héros de tous les prétirés, dans l'ordre de `pregens.json`. */
-export function pretires(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  return collectionDuCatalogue('pregens', cat).map((d) => heroDuPretire(d, idNeuf, cat));
 }
 
 export const GROUPE_VITRINE = ['wanda-weltschmertz', 'harbull-piedvelu', 'malmir-giluviel', 'werner-murrmann'] as const;

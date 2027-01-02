@@ -92,7 +92,7 @@ Benbow ressemble exactement à ce qu'il est : un vieux loup de mer, au corps et 
 
 **Talents :** Bon marcheur (Zones côtières),Claquer le fouet, Infatigable, Marinier, Savoir-vivre (soldats), Voyageur aguerri
 
-**Traits :** À distance (Fouet) (6) +5, Arme (Épée) +6, Armure ( Justaucorps en cuir) 1
+**Traits :** À distance (Fouet) (6) +5, Arme (Épée) +6, Armure (Justaucorps en cuir) 1
 
 **Possessions :** fifre, fouet, justaucorps en cuir, épée, dague, vêtements de voyage, 2d10 pistoles d'argent.
 
@@ -643,7 +643,7 @@ Vous commencez avec 4d10 sous de cuivre (sc)
 
 *« Si vous pensez que votre vie est ennuyeuse, imaginez-vous percer des trous dans du bois toute la journée ! »*
 
-Werner a des cheveux bruns courts et des yeux bleu foncé. C'est un homme scrupu- leusement honnête, toujours prêt à accorder le bénéfice du doute. Amateur de bières fortes du Reikland, Werner est lent à se mettre en colère et terriblement impétueux une fois énervé. Mais l'éclat de ses yeux donne aux autres la possibilité d'y réfléchir à deux fois.
+Werner a des cheveux bruns courts et des yeux bleu foncé. C'est un homme scrupuleusement honnête, toujours prêt à accorder le bénéfice du doute. Amateur de bières fortes du Reikland, Werner est lent à se mettre en colère et terriblement impétueux une fois énervé. Mais l'éclat de ses yeux donne aux autres la possibilité d'y réfléchir à deux fois.
 
 Faisant le double de la taille de Harbull, musclé avec une carrure impressionnante, il forme avec le halfling corpulent un drôle de duo. Malgré leurs différences physiques, ils sont devenus des amis très proches. Mais la bonne humeur contagieuse du jeune homme fait de lui un bon compagnon de voyage pour tous les membres du groupe.
 

@@ -28,11 +28,16 @@
     "gate": [
       "set-de-melee",
       "charge-possible",
-      "hors-verrou-d-etat"
+      "hors-verrou-d-etat",
+      "cible-a-charger"
     ],
     "run": "armerLIntention",
     "intent": "portee-charge",
     "coutAction": "mouvement",
+    "rangeDAvance": {
+      "ordre": 2,
+      "arme": "melee"
+    },
     "rule": {
       "id": "charger",
       "type": "regle"
@@ -56,6 +61,9 @@
     "run": "armerLIntention",
     "intent": "portee-course",
     "coutAction": "action",
+    "rangeDAvance": {
+      "ordre": 7
+    },
     "rule": {
       "id": "course",
       "type": "regle"
@@ -155,6 +163,10 @@
     ],
     "run": "prendreLaVisee",
     "coutAction": "action",
+    "rangeDAvance": {
+      "ordre": 2,
+      "arme": "distance"
+    },
     "rule": {
       "id": "viser",
       "type": "regle"
@@ -226,6 +238,10 @@
     "run": "rechargerLArme",
     "candidates": "armes-a-recharge",
     "coutAction": "action",
+    "rangeDAvance": {
+      "ordre": 3,
+      "arme": "recharge"
+    },
     "rule": {
       "id": "recharge",
       "type": "quality"
@@ -298,6 +314,9 @@
     "run": "basculerLeModeDeTouche",
     "modeDeTouche": "battement",
     "coutAction": "aucun",
+    "rangeDAvance": {
+      "ordre": 1
+    },
     "maison": "arme un MODE d’attaque (la prochaine Melee Attack réussie bat l’arme au lieu de blesser) — le coût est celui de l’attaque.",
     "rule": {
       "id": "battement",
@@ -323,6 +342,9 @@
     "run": "basculerLeModeDeTouche",
     "modeDeTouche": "desarmement",
     "coutAction": "aucun",
+    "rangeDAvance": {
+      "ordre": 1
+    },
     "maison": "arme un MODE d’attaque (la prochaine Melee Attack à +4 DR désarme au lieu de blesser) — le coût est celui de l’attaque.",
     "rule": {
       "id": "desarmer",
@@ -349,6 +371,9 @@
     "run": "basculerLeModeDeTouche",
     "modeDeTouche": "coupBas",
     "coutAction": "aucun",
+    "rangeDAvance": {
+      "ordre": 1
+    },
     "maison": "arme un MODE d’attaque (la prochaine Melee Attack à mains nues vise le corps et inflige « Low Blow! » au lieu de ses Dégâts) — le coût est celui de l’attaque.",
     "rule": {
       "id": "combat-deloyal",
@@ -374,6 +399,9 @@
     "run": "basculerLeModeDeTouche",
     "modeDeTouche": "renversement",
     "coutAction": "aucun",
+    "rangeDAvance": {
+      "ordre": 1
+    },
     "maison": "arme un MODE d’attaque (la prochaine attaque au corps à corps gagnée prend l’Avantage de l’adversaire au lieu de blesser) — le coût est celui de l’attaque.",
     "rule": {
       "id": "renversement",
@@ -475,6 +503,13 @@
     "mode": "soins",
     "candidates": "cibles-soin",
     "coutAction": "action",
+    "rangeDAvance": {
+      "ordre": 4,
+      "skills": [
+        "guerison",
+        "soin-aux-animaux"
+      ]
+    },
     "rule": {
       "id": "guerison",
       "type": "skill"
@@ -592,6 +627,9 @@
     "run": "prendreLaDefensive",
     "candidates": "competences-de-defense",
     "coutAction": "action",
+    "rangeDAvance": {
+      "ordre": 6
+    },
     "rule": {
       "id": "sur-la-defensive",
       "type": "regle"
@@ -658,6 +696,9 @@
     ],
     "run": "rompreLEngagement",
     "coutAction": "action",
+    "rangeDAvance": {
+      "ordre": 8
+    },
     "rule": {
       "id": "desengagement",
       "type": "regle"
@@ -1178,6 +1219,9 @@
     ],
     "run": "faireUnBattement",
     "coutAction": "action",
+    "rangeDAvance": {
+      "ordre": 1
+    },
     "rule": {
       "id": "battement",
       "type": "talent"
@@ -1203,6 +1247,9 @@
     ],
     "run": "tenterDeDistraire",
     "coutAction": "mouvement",
+    "rangeDAvance": {
+      "ordre": 1
+    },
     "rule": {
       "id": "distraire",
       "type": "talent"
@@ -1227,6 +1274,9 @@
     ],
     "run": "tenterDeDesarmer",
     "coutAction": "action",
+    "rangeDAvance": {
+      "ordre": 1
+    },
     "maison": "« effets supplémentaires déterminés par le MJ » : aucun (#6163).",
     "rule": {
       "id": "desarmer",
@@ -1334,6 +1384,9 @@
     ],
     "run": "entrerEnFrenesie",
     "coutAction": "action",
+    "rangeDAvance": {
+      "ordre": 1
+    },
     "rule": {
       "id": "frenesie",
       "type": "talent"
@@ -1769,6 +1822,9 @@
     ],
     "run": "aiderLEquipe",
     "coutAction": "action",
+    "rangeDAvance": {
+      "ordre": 1
+    },
     "rule": {
       "id": "commandant-d-equipe",
       "type": "talent"
@@ -1788,6 +1844,12 @@
     "run": "transmettreLeMomentum",
     "candidates": "allies-a-portee-de-voix",
     "coutAction": "action",
+    "rangeDAvance": {
+      "ordre": 5,
+      "skills": [
+        "commandement"
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 120,
@@ -1827,8 +1889,14 @@
       "sans-l-etat"
     ],
     "run": "encourager",
-    "candidates": "allies-a-portee-de-voix",
+    "candidates": "allies-a-encourager",
     "coutAction": "action",
+    "rangeDAvance": {
+      "ordre": 4,
+      "skills": [
+        "commandement"
+      ]
+    },
     "maison": "Les subalternes : les alliés du camp à portée de voix ; les encouragés sont l’allié choisi, puis les plus proches, jusqu’à Bonus de Sociabilité + DR (LDB 09 l.124-126 ; lecture de #6165) ; l’IA encourage l’allié le plus proche qui a une Psychologie à tester.",
     "rule": {
       "id": "brise",
@@ -1854,7 +1922,9 @@
         "coutAction": "gratuit"
       }
     ],
-    "rendu": null
+    "rendu": {
+      "id": "harangue"
+    }
   },
   {
     "id": "intimider",
@@ -1869,6 +1939,12 @@
     ],
     "run": "tenterDIntimider",
     "coutAction": "action",
+    "rangeDAvance": {
+      "ordre": 4,
+      "skills": [
+        "intimidation"
+      ]
+    },
     "rule": {
       "id": "intimider-en-combat",
       "type": "regle"
@@ -1892,7 +1968,9 @@
         "maison": "Le groupe : les adversaires en vue d’une même bande ; « bien mené » : son chef est debout, ni Brisé ni Inconscient, et a des Augmentations en Commandement (CRB 037 l.33-37 ; lecture A50 de #6165)."
       }
     ],
-    "rendu": null
+    "rendu": {
+      "id": "fureur"
+    }
   },
   {
     "id": "dresser",

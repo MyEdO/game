@@ -21,16 +21,21 @@ import { inBattleId } from './combatants';
 import { coteDuPied, memeNiveau, type PiedPose } from './espaceDeLaScene';
 import { METRES_PER_LEVEL } from './relief';
 import type { Cordes, Voile } from './regard';
-import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
+import { spellSLFor, zoneTalentSpellDRMod } from '../../engine/testDeMagie';
+import { type FormeDeZdE } from '../../engine/magic';
 import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { isStructure, structureCombatant, structureFaceCells } from '../../engine/structures';
 import { altitudeDe } from '../../engine/trauma';
 import { garanti } from '../../lib/garanti';
+import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
+import { campOf, type Camp } from '../../engine/relations';
 import type {
   AireDEffet,
   Combatant,
+  Difficulty,
   EffectSource,
   HitLocation,
+  ItemInstance,
 } from '../../engine/types';
 import { ctxDeLaDuree, type OpsCtx } from '../../engine/ops/contexte';
 import type { FormuleSansTirage } from '../../engine/ops/formules';
@@ -38,21 +43,20 @@ import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/t
 import type { RaisonSansObjet } from '../../engine/ops/sansObjet';
 import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
-import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
+import { EMPTY_FLOW, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import { tickRound, type Duration } from '../../engine/duration';
 import {
   isDescriptiveZone,
-  poserLesSols,
   structureAt,
   type Scene,
-  type SceneDeLaPartie,
-  type SolPose,
-  type Trigger,
   type ZoneArea,
   type SceneEffectZone,
+  type Trigger,
 } from './scene';
+import { poserLesSols, type SceneDeLaPartie, type SolPose } from './sceneDeLaPartie';
 import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { VapeursPercees } from '../../engine/perception';
@@ -62,6 +66,7 @@ import { sourceDuLot } from '../../engine/faits';
 import { tempsSuspendu } from '../../engine/suspension';
 import { TIME_COST } from '../../engine/timeCost';
 import { idDEtiquetteDeSort } from '../../lib/entityId';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 /** Une part de zone : une case, ou la forme exacte qu'une échelle continue donne à la zone, ancrée au centre de son disque
  *  ou au départ de sa ligne, qui va `vers` un point ; une fumée y joint l'`altitude` de sa pose (`losBlockingTiles`), une brume
@@ -88,6 +93,9 @@ export interface BattleZone {
   altitude?: number;
   /** Le gabarit que ses cases prennent où qu'on la pose, d'une zone posée au combat. LDB 47 l.28 */
   forme?: FormeDeZdE;
+  /** Le piège qu'elle est : sa sorte, qui l'a posé et pour quel camp, ce qu'il faut pour le voir, les camps qui le connaissent et s'en gardent (`piegeConnuDe`), et l'objet qu'il tient.
+   *  CRB 027 l.100-180 */
+  piege?: { sorte: string; poseur: string; camp: Camp; reperage: Difficulty; connus: Camp[]; objet?: ItemInstance };
   /** Ce qu'elle dure, comme un effet actif : permanente si elle est authorée dans la scène. LDB 47 l.15 */
   duration: Duration;
   blocksLoS?: boolean;
@@ -274,7 +282,7 @@ export const poseurDeLaZone = (z: Pick<BattleZone, 'casterId'>, combatants: read
 /** Pourquoi la zone est sans effet sur `c` : posée par un Sort auquel il est immunisé (`immuniseAuSort`) ; `null` sinon.
  *  SEUL prédicat de la traversée, du Test de traversée et du Round. VDM 80 l.16, l.53 ; ZI 35 l.27 ; RM 06 l.119-121 */
 export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Extract<RaisonSansObjet, { motif: 'immuniteAuxSorts' }> | null =>
-  z.source?.kind === 'sort' && immuniseAuSort(c.traits, { famille: entreeDe('spells', z.source.id, cat)?.famille, domaine: z.domain?.id }, cat)
+  z.source?.kind === 'sort' && immuniseAuSort(c, { famille: entreeDe('spells', z.source.id, cat)?.famille, domaine: z.domain?.id }, cat)
     ? { motif: 'immuniteAuxSorts', sort: z.source.id } : null;
 
 /** Ce dont l'appartenance d'un corps à une zone se lit : son ancre, son empreinte ou son rayon, et son altitude. */
@@ -422,7 +430,7 @@ function dansLaForme(t: PartDeZone, p: Pt, marge = 0): boolean {
 
 /** La case `c` est-elle dans la ligne `ligne` partie d'`origine` vers `visee` ? Le centre de la case est à au plus une
  *  demi-largeur plus une demi-case de l'axe, devant l'origine, et à au plus `longueur` cases de Chebyshev d'elle : la
- *  bande n'a aucun trou et toute visée à portée est dans la ligne. LRCC 23 l.191, l.381 */
+ *  bande n'a aucun trou et toute visée à portée est dans la ligne. LRCC 23 l.191, l.379 */
 export function dansLaLigne(c: Pt, origine: Pt, visee: Pt, ligne: Extract<FormeDeZdE, { kind: 'ligne' }>): boolean {
   const axe = surLAxe(c, origine, visee);
   return !!axe && axe.distanceALAxe <= (ligne.largeur - 1) / 2 + 0.5 + EPSILON && axe.projection > EPSILON && chebyshev(origine, c) <= ligne.longueur;
@@ -488,9 +496,26 @@ export function sceneZoneTiles(zone: SceneEffectZone): Pt[] {
   return zone.tiles ?? zoneAreaTiles(zone.area, zone.z);
 }
 
-/** Les zones en jeu : celles du combat, sinon celles que la scène garde posées. SEUL lecteur des zones. #6255 */
-export const zonesEnJeu = (s: { battle?: { zones?: BattleZone[] } | null; scene?: Pick<SceneDeLaPartie, 'zonesPosees'> | null }): BattleZone[] =>
-  sansLesVapeursChassees(s.battle?.zones ?? s.scene?.zonesPosees ?? []);
+type SceneAuxZones = Pick<SceneDeLaPartie, 'zonesPosees' | 'effectZones' | 'dimensions'>;
+
+const memoDuDocument = memoParIdentiteEtDeps<SceneEffectZone[], BattleZone[]>();
+
+/** Les zones que pose le document de `scene` hors du combat (`sceneZonesToBattle`), les mêmes tant qu'il ne change pas. */
+const zonesDuDocument = ({ effectZones, dimensions }: Pick<Scene, 'effectZones' | 'dimensions'>): BattleZone[] =>
+  (effectZones?.length ? memoDuDocument(effectZones, [dimensions], () => sceneZonesToBattle(effectZones.filter((z) => !z.auCombat), dimensions)) : []);
+
+/** Les zones en jeu à l'ouverture d'un combat dans `scene` : les siennes (`zonesEnJeu`), et celles que son document n'y pose qu'au combat. */
+export const zonesALOuverture = (scene: SceneDeLaPartie): BattleZone[] =>
+  [...structuredClone(zonesEnJeu({ scene })), ...sceneZonesToBattle(scene.effectZones?.filter((z) => z.auCombat), scene.dimensions)];
+
+/** Les zones en jeu : celles du combat, sinon celles du document de la scène et celles qu'elle garde posées. SEUL lecteur des
+ *  zones. #6255 */
+export function zonesEnJeu(s: { battle?: { zones?: BattleZone[] } | null; scene?: SceneAuxZones | null }): BattleZone[] {
+  if (s.battle?.zones) return sansLesVapeursChassees(s.battle.zones);
+  if (!s.scene) return [];
+  const duDocument = zonesDuDocument(s.scene), posees = s.scene.zonesPosees ?? [];
+  return sansLesVapeursChassees(duDocument.length ? [...duDocument, ...posees] : posees);
+}
 
 /** `zones` sans les vapeurs que touche une zone qui les chasse ; `zones` même quand il n'en est rien. ISS 12 l.21 */
 export function sansLesVapeursChassees(zones: BattleZone[]): BattleZone[] {
@@ -527,7 +552,7 @@ export function structuresDesZones(presents: Combatant[], zones: readonly Battle
     const pos = milieuDeLaZone(z);
     if (!z.structure || z.id === undefined || !pos || combatants.some((c) => c.id === z.id)) return [];
     const c = structureCombatant(garanti(entreeDe('structures', z.structure.id, cat), z.structure.id, 'structure de la zone'), z.id, cat);
-    if (z.structure.blessures !== undefined) c.wounds.current = z.structure.blessures;
+    if (z.structure.blessures !== undefined) poserLesBlessures(c, { ...c.wounds, current: z.structure.blessures });
     c.pos = { x: pos.x, y: pos.y, ...(pos.z ? { z: pos.z } : {}) };
     return [c];
   });
@@ -535,8 +560,9 @@ export function structuresDesZones(presents: Combatant[], zones: readonly Battle
   return neuves.length || debout.length < combatants.length ? [...debout, ...neuves.map((c) => ({ ...c, zoneTenue: true as const }))] : combatants;
 }
 
-/** `scene` aux zones posées `zones` ; elle-même quand rien ne change. */
-export function avecLesZonesPosees(scene: SceneDeLaPartie, zones: BattleZone[]): SceneDeLaPartie {
+/** `scene` aux zones posées `enJeu`, hors de celles que son document pose (`sceneZonesToBattle`) ; elle-même quand rien ne change. */
+export function avecLesZonesPosees(scene: SceneDeLaPartie, enJeu: BattleZone[]): SceneDeLaPartie {
+  const authorees = new Set((scene.effectZones ?? []).map((z) => z.id)), zones = enJeu.filter((z) => z.id === undefined || !authorees.has(z.id));
   if (!zones.length && !scene.zonesPosees) return scene;
   const { zonesPosees: _, ...nue } = scene;
   return zones.length ? { ...nue, zonesPosees: zones } : nue;
@@ -553,14 +579,13 @@ export function zoneHorsCombat(z: BattleZone, now: number): BattleZone[] {
   return !duration || zoneEpuisee({ duration }, now) ? [] : [{ ...z, duration }];
 }
 
-/** `scene` qui garde les zones du combat `zones` à sa fin, hors de celles que son document pose (`sceneZonesToBattle`). */
+/** `scene` qui garde les zones du combat `battle` à sa fin. */
 export function sceneApresLeCombat(scene: Scene, battle: { zones?: BattleZone[]; combatants: Combatant[] } | null, now: number): Scene {
   const zones = battle?.zones?.map((z) => {
     const structure = z.structure && z.id !== undefined ? inBattleId(battle, z.id) : undefined;
     return z.structure && structure ? { ...z, structure: { ...z.structure, blessures: structure.wounds.current } } : z;
   });
-  const authorees = new Set((scene.effectZones ?? []).map((z) => z.id));
-  return avecLesZonesPosees(scene, (zones ?? []).filter((z) => z.id === undefined || !authorees.has(z.id)).flatMap((z) => zoneHorsCombat(z, now)));
+  return avecLesZonesPosees(scene, (zones ?? []).flatMap((z) => zoneHorsCombat(z, now)));
 }
 
 /** Les zones où ceux de `presents` qui y sont pris (`BattleZone.pris`) sont tous encore ; `zones` même quand aucun n'en est sorti. LDB 49 l.31 */
@@ -842,12 +867,15 @@ const dureeEtSortDeLaZone = (z: BattleZone): Pick<OpsCtx, 'defaultDurationRounds
   ({ ...ctxDeLaDuree(z.duration), ...(z.source?.kind === 'sort' ? { sourceSpellId: z.source.id } : {}) });
 
 /** Ce qu'une zone fait à `cible` : le Flow à jouer dans le contexte de son poseur (`jouerLaPriseDeZone`,
- *  `noyau/combat/triggeredTest.ts`), ou la raison qui l'en laisse indemne. */
+ *  `noyau/combat/testsSubis.ts`), ou la raison qui l'en laisse indemne. */
 export type PriseDeZone = {
   zone: BattleZone; cible: Combatant; caster?: Combatant; flow: Flow;
   ctx: ReturnType<typeof ctxDuPoseur> & Pick<OpsCtx, 'drDOption' | 'centreDeZone' | 'casesDeZone' | 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpellId' | 'franchissement'>;
   sansEffet?: Extract<RaisonSansObjet, { motif: 'immuniteAuxSorts' }>;
 };
+
+/** La zone `z` est-elle un piège que connaît le camp `camp` : il s'en garde. CRB 027 l.134 */
+export const piegeConnuDe = (z: Pick<BattleZone, 'piege'>, camp: Camp): boolean => !!z.piege?.connus.includes(camp);
 
 /** Traversée : ce que la zone `z` fait à `mover` dont le `corps` la traverse par son CHEMIN (`zoneTraversee`), ou en franchit le bord
  *  dans le sens `franchit` depuis `depart`, une fois par déplacement ; `null` : elle ne le prend pas. PUR. LDB 48 l.284, l.745 */
@@ -855,12 +883,12 @@ export function priseDeLaTraversee(
   z: BattleZone, mover: Combatant, path: Pt[], resolveCaster: (id: string) => Combatant | undefined, scene: Scene | null = null,
   cat: Catalogue = catalogueDuProcessus(), corps: CorpsDeZone = mover, depart: Pt = path[0],
 ): PriseDeZone | null {
-  if (mover.dead || isOutOfAction(mover, cat) || !z.onCross) return null;
+  if (mover.dead || isOutOfAction(mover, cat) || !z.onCross || piegeConnuDe(z, campOf(mover))) return null;
   const caster = z.casterId ? resolveCaster(z.casterId) : undefined;
   if (survole(z, mover, cat) || !zoneTargets(z, mover, caster, cat)) return null;
   if (z.franchit ? bordFranchi(z, corps, [depart, ...path], z.franchit, scene, cat) === undefined : !zoneTraversee(z, corps, path, scene, cat)) return null;
   const sansEffet = zoneSansEffetSur(z, mover, cat);
-  const franchissement = z.passiveDesPris && z.id ? { franchissement: { entrant: mover.id, zone: z.id } } : {};
+  const franchissement = (z.passiveDesPris || z.piege) && z.id ? { franchissement: { entrant: mover.id, zone: z.id } } : {};
   return { zone: z, cible: mover, ...(caster ? { caster } : {}), ctx: { ...ctxDuPoseur(z, mover, [mover], cat), ...dureeEtSortDeLaZone(z), ...franchissement }, flow: z.onCross, ...(sansEffet ? { sansEffet } : {}) };
 }
 

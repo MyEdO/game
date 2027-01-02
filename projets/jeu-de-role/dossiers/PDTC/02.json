@@ -1,0 +1,571 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "L’ivrogne de la tente Thijksson",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Elle peut être omise ou servir à un autre moment ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 14 l.47",
+        "PDTC 14 l.57"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Le personnel de la tente et le baril",
+      "statut": "optionnel",
+      "preuveDuStatut": "Même aventure.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 14 l.59",
+        "PDTC 14 l.61",
+        "PDTC 14 l.63"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "L’âne et les trois barils",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Personnages ont une chance d’intercepter la charrette ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 14 l.69"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "La cave de la Chute du Templier",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages parviennent à se faufiler ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 14 l.71",
+        "PDTC 14 l.73"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "La pie",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cet incident pourrait survenir presque partout ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 15 l.5",
+        "PDTC 15 l.7",
+        "PDTC 15 l.11"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "L’ours et le garçon",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Dans n’importe quelle zone ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 16 l.5",
+        "PDTC 16 l.7",
+        "PDTC 16 l.9",
+        "PDTC 16 l.13"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Les pilleurs de tombes",
+      "statut": "optionnel",
+      "preuveDuStatut": "Rencontre indépendante.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 17 l.5",
+        "PDTC 17 l.9",
+        "PDTC 17 l.13"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Le garçon aux amulettes",
+      "statut": "optionnel",
+      "preuveDuStatut": "Rencontre indépendante.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 19 l.15",
+        "PDTC 19 l.17",
+        "PDTC 19 l.23"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Les autorités promettent une enquête.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDTC 14 l.65",
+        "PDTC 14 l.77"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "La nuit, si le vin a coulé.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDTC 14 l.83"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Le voleur à la pie connaît du monde.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDTC 15 l.27"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "La joueuse de flûte, si l’ours est mort.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDTC 16 l.13",
+        "PDTC 16 l.37"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Le médecin et son pot-de-vin.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDTC 17 l.21",
+        "PDTC 17 l.23"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Ce que l’on apprend des Mangeurs du Monde.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "PDTC 19 l.7",
+        "PDTC 19 l.9",
+        "PDTC 19 l.11"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Une autre puissance s’en mêle.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 14 l.87",
+        "PDTC 14 l.89",
+        "PDTC 14 l.91",
+        "PDTC 14 l.93"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Des skavens volent le vin.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 14 l.97"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Les deux autres acheteurs du corps.",
+      "type": "variante-pnj",
+      "ref": [
+        "PDTC 17 l.19",
+        "PDTC 17 l.25"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Golthog, personnage de joueur.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDTC 20 l.24",
+        "PDTC 20 l.26",
+        "PDTC 20 l.28",
+        "PDTC 20 l.34"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Le baril servi n’avait pas de sceau.",
+      "ref": [
+        "PDTC 14 l.61"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Des caisses de vin partent vers la Guilde.",
+      "ref": [
+        "PDTC 14 l.71"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Un employé de la tente sert le Sceptre de Jade.",
+      "ref": [
+        "PDTC 14 l.63"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Le signe de la main est celui du Sceptre de Jade.",
+      "ref": [
+        "PDTC 14 l.67"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Les barils contiennent de la mosca estalienne.",
+      "ref": [
+        "PDTC 14 l.35",
+        "PDTC 14 l.55",
+        "PDTC 14 l.73"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Eric Schmidt sert Babrakkos.",
+      "ref": [
+        "PDTC 19 l.11",
+        "PDTC 19 l.23"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Les fontaines donnent du vin.",
+      "condition": "La dernière nuit du Carnaval.",
+      "ref": [
+        "PDTC 14 l.33"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Le médecin envoie des voleurs.",
+      "condition": "Le groupe a pris son argent.",
+      "ref": [
+        "PDTC 17 l.23"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Les cauchemars.",
+      "condition": "Un jour de plus avec l’amulette au cou.",
+      "ref": [
+        "PDTC 19 l.19"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Gotthard von Wittgenstein, dit Wallenstein",
+      "role": "Président de la Guilde des Marchands, du Sceptre de Jade.",
+      "motivation": "Une nuit dont on parlera.",
+      "ref": [
+        "PDTC 14 l.15",
+        "PDTC 14 l.19",
+        "PDTC 14 l.21",
+        "PDTC 14 l.33",
+        "PDTC 14 l.35"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Addic",
+      "role": "Son agent.",
+      "motivation": "Livrer les barils.",
+      "ref": [
+        "PDTC 14 l.39",
+        "PDTC 14 l.69"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Le voleur à la pie",
+      "role": "Dresseur, sous les toits.",
+      "motivation": "Payer son loyer.",
+      "ref": [
+        "PDTC 15 l.25"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "La joueuse de flûte",
+      "role": "Saltimbanque.",
+      "motivation": "Garder son ours.",
+      "ref": [
+        "PDTC 16 l.5",
+        "PDTC 16 l.37"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Eric Schmidt",
+      "role": "Mangeur du Monde.",
+      "motivation": "Que tout recommence.",
+      "ref": [
+        "PDTC 19 l.15",
+        "PDTC 19 l.23"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Golthog",
+      "role": "Mercenaire ogre.",
+      "motivation": "Trouver les Blitztruppen de Baumann.",
+      "ref": [
+        "PDTC 20 l.5",
+        "PDTC 20 l.7",
+        "PDTC 20 l.11"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "La Chute du Templier, au Neumarkt.",
+      "ref": [
+        "PDTC 14 l.39"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "L’annonce des fontaines.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "PDTC 14 l.33"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Voir que l’ivrogne n’est pas ivre.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 14 l.57"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Trouver qu’il est bien tôt.",
+      "competence": "Intelligence",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "PDTC 14 l.57"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Reconnaître le signe.",
+      "competence": "Savoir (Chaos)",
+      "difficulte": "Difficile (−20)",
+      "ref": [
+        "PDTC 14 l.67"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Reconnaître la mosca.",
+      "competence": "Métier (Apothicaire ou Empoisonneur)",
+      "difficulte": "Difficile (−20)",
+      "ref": [
+        "PDTC 14 l.73"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Apaiser la Garde.",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 15 l.15"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "La porte du grenier.",
+      "competence": "Force",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 15 l.23"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Calmer l’ours, tirer la chaîne.",
+      "competence": "Emprise sur les animaux, Calme, Force",
+      "difficulte": "Accessible (+20) ou Intermédiaire (+0)",
+      "ref": [
+        "PDTC 16 l.31",
+        "PDTC 16 l.33"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "L’ours s’en prend au groupe.",
+      "competence": "Emprise sur les animaux",
+      "difficulte": "Opposé",
+      "ref": [
+        "PDTC 16 l.17"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Faire venir la Garde.",
+      "competence": "Subornation ou Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDTC 17 l.15"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Dormir avec l’amulette.",
+      "competence": "Calme",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "PDTC 19 l.19"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Les trois hommes d’Addic.",
+      "ref": [
+        "PDTC 14 l.69"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Les cultistes de la cave.",
+      "ref": [
+        "PDTC 14 l.73"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Les démonettes.",
+      "ref": [
+        "PDTC 14 l.83"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "L’ours.",
+      "ref": [
+        "PDTC 16 l.11"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Les voleurs du médecin.",
+      "ref": [
+        "PDTC 17 l.23"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "Cent points d’expérience, et Gotthard pour instrument.",
+      "ref": [
+        "PDTC 14 l.105"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "Cinq couronnes de la dame.",
+      "ref": [
+        "PDTC 15 l.17"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "Dix-sept couronnes et dix pistoles.",
+      "ref": [
+        "PDTC 15 l.27"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "Ce que sait la joueuse de flûte.",
+      "ref": [
+        "PDTC 16 l.37"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Dix couronnes du Temple de Morr.",
+      "ref": [
+        "PDTC 17 l.9",
+        "PDTC 17 l.15"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Le vin n’a pas coulé.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDTC 14 l.101"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Le vin a coulé.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDTC 14 l.101",
+        "PDTC 14 l.103"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Wellentag, de midi à une heure.",
+      "ref": [
+        "PDTC 14 l.47",
+        "PDTC 14 l.67"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

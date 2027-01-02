@@ -9,9 +9,11 @@ import { recomputeLoadout } from './items/armesDuPorteur';
 import { objetDeTest } from './objetsDeTest.testkit';
 import { castingNumberOf, niSansFocalisation } from './magic';
 import { politiqueDIncantation } from './politiqueDIncantation';
-import { avecLArgument, type Flow } from './flowCore';
+import { avecLArgument } from './marcheDuFlux';
+import { type Flow } from './flowCore';
 import { DOMAINE_A, DOMAINE_B, SORT_A, SORT_B, SORT_COMMUN } from './ventsDeTest.testkit';
 import type { Combatant, ItemInstance } from './types';
+import { poserLInventaire } from './items/pose';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const BATON = 'baton-de-test';
@@ -58,7 +60,7 @@ describe('bâton enchanté : le NI du Domaine associé', () => {
   });
   it('le NI à dissiper double au grimoire, jamais pour un Sort lu sur son parchemin (LDB 47 l.21 ; LDB 46 l.161)', () => {
     const c = lanceur('magie-des-arcanes', DOMAINE_A.id, undefined, false);
-    c.items!.push(objetDeTest('grimoire', { uid: 'g', sortsEcrits: [SORT_A.id] }));
+    poserLInventaire(c, [...c.items!, objetDeTest('grimoire', { uid: 'g', sortsEcrits: [SORT_A.id] })]);
     const lu = { ...sort(SORT_A.id), lecture: { uid: 'p', langue: 'magick', difficulty: 'intermediaire' as const } };
     expect([niSansFocalisation(sort(SORT_A.id), c, {}, CAT), niSansFocalisation(lu, c, {}, CAT)]).toEqual([8, 4]);
   });

@@ -7,7 +7,6 @@ import {
   campEnVue,
   catalogueDu,
   compagnieParId,
-  DR_DU_CHEF_AGUERRI,
   entreeDe,
   libelleDe,
   refLabelSousCatalogue,
@@ -32,12 +31,19 @@ import {
   lieuDuNoeud,
   type EclaireurAuLieu,
 } from '../noyau/index';
-import { enPhrase, enTete, listeEt, nomEtNombre, pluriel, t } from '../i18n';
+import { regle } from '../data/schemas/catalogue/catalogue';
+import {
+  enPhrase,
+  listeEt,
+  nomEtNombre,
+  t,
+  enTete,
+} from '../i18n';
 import { apercuDuRenvoyable } from './ficheDePnj';
 import { blasonDeLaFaction, type Blason, type Jeu as JeuDeLHote } from './elements';
 import { aAlleger, pisteEnScene, type DepartEnScene } from './enScene';
 import type { Pastille } from './pastille';
-import { quandDuMonde } from './projection';
+import { quandDuMonde } from './formesDeLaProjection';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 
@@ -86,7 +92,7 @@ function tirageEnMots(objets: { objet: string; n: number }[], cat: Catalogue): s
     const nombres = objets.filter((o) => o.objet === objet).map((o) => o.n), nombre = Math.max(...nombres), min = Math.min(...nombres), nom = refLabelSousCatalogue('trappings', { id: objet }, undefined, cat);
     return min < nombre ? t('ecran.cite.gain.entre', { min, max: nombre, nom }) : nomEtNombre({ nom, nombre });
   }), reste = noms.length - OBJETS_NOMMES;
-  return reste > 1 ? t('ecran.cite.autres', { noms: noms.slice(0, OBJETS_NOMMES).join(', '), n: reste, s: pluriel(reste) }) : listeEt(noms);
+  return reste > 1 ? t('ecran.cite.autres', { noms: noms.slice(0, OBJETS_NOMMES).join(', '), n: reste }) : listeEt(noms);
 }
 
 /** Ce qui distingue le plus un lieu d'un autre, d'abord : ce que la cité entière convoite (`ApportDuLieu.coffre`), un trésor, un objet, un métier, un avantage, des recrues, de l'argent. */
@@ -110,7 +116,7 @@ function atoutsDuLieu({ apports, magie, ouvertures, ferme, aguerri, fouille, tre
         case 'objet': return [deLObjet(a.coffre ? 'convoite' : 'objet', a.objet, nomEtNombre({ nom: nomDe(a.objet), nombre: a.n }), [parSemaine, ...(a.objet === riche?.objet ? [riche.dit] : [])].join(', '))];
         case 'tirage': return a.objets.length ? [a.objets.every((o) => o.objet === a.objets[0].objet) ? deLObjet('objet', a.objets[0].objet, tirageEnMots(a.objets, cat), parSemaine)
           : gain('objet', iconeDeLObjet({ trappingId: a.objets[0].objet }, cat), t('ecran.cite.gain.hasard'), tirageEnMots(a.objets, cat))] : [];
-        case 'avantage': return [gain('avantage', 'interface/etoile', t('ecran.cite.gain.bande', { gain: a.ops.map((o) => humanizeOp('temporary' in o ? { ...o, temporary: undefined } : o, cat)).join(', ') }), parSemaine)];
+        case 'avantage': return [gain('avantage', 'interface/etoile', enTete(listeEt(a.ops.map((o) => humanizeOp('temporary' in o ? { ...o, temporary: undefined } : o, cat)))), parSemaine)];
         default: return [];
       }
     }), ...(ferme ? [] : ouvertures.map((o): GainDuLieu => {
@@ -118,7 +124,7 @@ function atoutsDuLieu({ apports, magie, ouvertures, ferme, aguerri, fouille, tre
       return { genre, pastille: { ...pastille, ...(o.qui && { visage: o.qui.id }) } };
     }))],
     autres: [
-      ...(aguerri === null ? [] : [dit('action/commander', aguerri, t('ecran.cite.effet.aguerri', { dr: DR_DU_CHEF_AGUERRI }))]),
+      ...(aguerri === null ? [] : [dit('action/commander', aguerri, t('ecran.cite.effet.aguerri', { dr: regle('chef-aguerri-dr', cat) }))]),
       ...magie.aides.map(({ vents, dr }) => {
         const domaines = vents.map((v) => entreeDe('domains', v, cat));
         return dit('scenario/magie', domaines.every((x) => x?.famille === 'chaos') ? t('ecran.cite.effet.magieNoire', { dr }) : t('ecran.cite.effet.magie', { dr, vents: listeEt(domaines.map((x, k) => x?.label ?? vents[k])) }), t('ecran.cite.effet.focalisation', { dr }));
@@ -192,7 +198,7 @@ export function gensDuLieu(s: Partie, monde: PlanMisEnPage, l: Pick<LieuVuDuCamp
 /** Ce qui s'ordonne au lieu `l`, puis y passer, y envoyer un éclaireur, puis suivre chaque bande qui s'y tient. */
 function gestesDuLieu(s: Partie, l: LieuVuDuCamp, ici: readonly CompagnieDuPlan[], cat: Catalogue): GesteDeLaCite[] {
   const bataille = l.bataille ? {
-    dit: [...(l.bataille.siOnRentre === null ? [] : [t(l.sien ? 'ecran.cite.bataille.rentrer' : 'ecran.cite.bataille.rentre', { scenario: l.bataille.siOnRentre })]), ...(l.fouille ? [t('ecran.cite.fouille', { des: l.fouille.des, s: pluriel(l.fouille.des), victoire: l.fouille.victoire })] : [])].join(' '),
+    dit: [...(l.bataille.siOnRentre === null ? [] : [t(l.sien ? 'ecran.cite.bataille.rentrer' : 'ecran.cite.bataille.rentre', { scenario: l.bataille.siOnRentre })]), ...(l.fouille ? [t('ecran.cite.fouille', { des: l.fouille.des, victoire: l.fouille.victoire })] : [])].join(' '),
   } : {};
   const mots = {
     sortir: { nom: t(l.sien ? 'ecran.cite.garder' : 'ecran.cite.aller'), ...bataille },

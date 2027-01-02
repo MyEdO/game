@@ -14,19 +14,12 @@ import type { Combatant, TalentInstance } from '../../engine/types';
 import { refusDAchatDuSort } from '../depenseDePx';
 import { sourceDeLaGraine } from '../rollSeam';
 import { divinitesABatir } from '../verdictsDInterlude/benedictions';
-import {
-  buildHero,
-  choixDeSortsDuBrouillon,
-  newDraft,
-  refusDuSousEcran,
-  withCareer,
-  withCareerTalent,
-  withSortChoisi,
-  withSpecies,
-  type CreatorDraft,
-} from './brouillon';
+import { buildHero, refusDuSousEcran } from './choixDuBrouillon';
+import { choixDeSortsDuBrouillon, withCareerTalent, withSortChoisi } from './brouillon';
+import { newDraft, withCareer, withSpecies, type CreatorDraft } from './tiragesDuBrouillon';
 import { brouillonAuxJets } from './remplir.testkit';
-import { apresLeGeste, rubriquesDeLaPage } from './vueDeLaCreation';
+import { apresLeGeste } from './pagesDeLaCreation';
+import { rubriquesDeLaPage } from './vueDeLaCreation';
 
 const QUATRE = composer(BIBLIOTHEQUE, { regles: {}, coeur: '4e' });
 const CINQ = composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' });

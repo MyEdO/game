@@ -3,7 +3,8 @@
  * lui, ce qu'il rapporte et ce qu'il ouvre à qui le tient, les lieux où il mène, les ordres qui s'y donnent. Lecteur PUR.
  */
 import type { ExposureLevel } from '../engine/corruption';
-import { evalCondition, refusDAcces, walkFlow, type ConditionCtx } from '../engine/flowCore';
+import { evalCondition, type ConditionCtx } from '../engine/conditionsDuFlux';
+import { refusDAcces, walkFlow } from '../engine/flowCore';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { aidesDuLieu, influenceMalveillanteDuLieu, magieALaMinute } from '../engine/magicEnvironment';
 import { nomDe } from '../engine/nom';
@@ -23,18 +24,18 @@ import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { meilleurEclaireur } from './eclaireurs';
 import type { Compagnie, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { chefDeBande } from './lieutenants';
 import { logisDuCamp } from './lieuFlow';
 import { recruteAuService } from './metiers';
 import { expositionDesDecors } from './monde/footprint';
 import { sceneDuRegistre } from './monde/registreDesScenes';
-import { idDuPnjDuRegistre } from './monde/sceneNpc';
 import { fouilleAVenir, type FouilleAVenir } from './sites';
-import { batailleDuLieu, chefsQuiOntDefendu, type BatailleDuLieu } from './scenariosDeBataille';
 import { gesteDeTenir, gestesDuCamp, type GesteDuCamp } from './tourDeCampagne/gestes';
 import { refusDEnvoyerUnEclaireur, refusDePasserChezSoi } from './tourDeCampagne/cloture';
 import { lieuxAEclairer } from './vueDesBandes';
 import { placeServices, type MapPlace } from './worldMap';
+import { chefDeBande } from './lieutenants';
+import { idDuPnjDuRegistre } from './monde/sceneNpc';
+import { batailleDuLieu, chefsQuiOntDefendu, type BatailleDuLieu } from './scenariosDeBataille';
 
 /** Une chose que rapporte un lieu à qui le tient : de l'argent, en sous ; `n` unités d'un objet, gardé à la réserve (`coffre`) si le jeu la tient ; l'un des objets d'une table ; une Exposition à la
  *  Corruption ; l'hostilité d'une faction ; ou l'avantage `nom` que ses `ops` valent à toute la bande. */

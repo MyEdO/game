@@ -2,14 +2,14 @@ import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 /**
  * Schéma de `props.json` — accessoires de scène : couche sémantique (solidité/opacité/couvert/lumière),
  * recette VOLUMIQUE locale, REQUISE (#3198, d'où les cases du décor se dérivent) et places. Les sous-schémas sont des exports
- * NOMMÉS de ce module (arbitrage vague mobilier), miroir de l'interface `PropData`
- * (`src/data/schemas/props.types.ts`) ; l'ENTRÉE elle-même est rendue par `document()`.
+ * NOMMÉS de ce module (arbitrage vague mobilier) ; l'ENTRÉE elle-même est rendue par `document()`.
  */
 import { z } from 'zod';
 import { cell2Schema } from '../../grammaire/valeurs/plan';
 import { deckCoverSchema } from '../../grammaire/valeurs/combat';
 import { dir8Schema, enumNomme, exposureLevelSchema } from '../../grammaire/valeurs/enums';
-import { affinerAvecCatalogues, idDe, ref } from '../../grammaire/ref';
+import { idDe, ref } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { lumiereDuModeleSchema } from '../../grammaire/entiteDeScene';
 import { listeSansCle } from '../../grammaire/liste-sans-cle';
 import { metalOuGemmeSchema } from '../../grammaire/valeurs/armure';
@@ -162,7 +162,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison:
           'catalogue des placeables de décor (art, pas règle) — aucune catégorie du Codex ne l’expose, aucun écran ne l’écrit : il s’édite au fichier `src/data/props.json`',
       },

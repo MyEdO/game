@@ -1,7 +1,8 @@
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { nomDe } from '../../engine/nom';
 import type { SansMarqueNonAffichable } from '../../i18n/playerText';
-import type { BattleState, Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -15,16 +16,19 @@ import type { Combatant, HitLocation, Weapon, EffectSource } from '../../engine/
 import { evDuGeste, journaliser, prolonger } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
 import { t as tr } from '../../i18n';
-import { nomDeSource, sourceDuLot } from '../../engine/faits';
+import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
+import { fortuneMax, varierLaReserve, varierLIndice } from '../../engine/talentEffects';
 import type { Applique } from '../../engine/faits';
 import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import type { Dir8 } from '../../geometry/dir8';
-import type { AttackResult } from '../../engine/combat';
-import { armeADesarmer, defenseTestOf, rateSurLocalisationAbsente } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
+import { defenseTestOf } from '../../engine/modeDeCombat';
+import { rateSurLocalisationAbsente } from '../../engine/toucheResolue';
+import { armeADesarmer } from '../../engine/combat';
 import { clearEngagementOf } from '../../engine/engagement';
 import { dir8Schema } from '../../data/schemas/grammaire/valeurs/enums';
 import { adversairesEngages } from './surnombre';
-import { jouerLIssueDuTest } from '../triggeredEffects';
+import { jouerLIssueDuTest } from '../declenchement';
 import { agressionDe, enfreint } from '../infraction';
 import { contreSurDefenseGagnee, contresEpuisees, esquiveDegage } from '../../engine/combatFeatures/dispatch';
 import { formeDuMur } from '../../engine/magic';
@@ -41,16 +45,16 @@ import { ECHEC_SANS_JET, isDoubleRoll } from '../../engine/tests';
 import { blessuresDeLaRangee, jeuDeCritique } from '../../engine/critical';
 import { critiqueDie } from '../../data/schemas/catalogue/criticals';
 import { caracteristiquesDeDefense } from '../../engine/skillCombatApps';
-import { poserLEtat } from '../../engine/conditions';
 import { deSansFenetre } from '../testSansFenetre';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isStructure } from '../../engine/structures';
 import { tientLeTour, porteurParId, corpsDuCouple } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
-import { campOf } from '../../engine/relations';
+import { campOf, estUnHeros } from '../../engine/relations';
 import { bouclierDeLaDefense, casesDeLaPoussee, reactionsDuBouclier } from './porteBouclier';
-import { isOutOfAction, finDEffet, removeActiveEffects } from '../../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../../engine/poseDesEtats';
+import { finDEffet, removeActiveEffects } from '../../engine/conditions';
 import { hasActiveFlag } from '../../engine/activeFlags';
 import {
   portesJumelles,
@@ -70,14 +74,15 @@ import {
   solsDesZones,
 } from '../monde/zones';
 import type { BattleZone, PoseDeZone, VortexDeZone } from '../monde/zones';
-import { jouerLaPriseDeZone } from './triggeredTest';
+import { jouerLaPriseDeZone } from './testsSubis';
 import { issueDeTest } from '../../engine/issueDeTest';
 import { armeSousLaConsequence } from '../../engine/weaponDamage';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { hauteurDe, poserLesSols } from '../monde/scene';
-import type { SolPose } from '../monde/scene';
+import { hauteurDe } from '../monde/scene';
+import { poserLesSols } from '../monde/sceneDeLaPartie';
+import type { SolPose } from '../monde/sceneDeLaPartie';
 import { echelleDe } from '../../geometry/grid';
 import { placeCombatant, placerLeCouple, terrainSousLeCorps } from '../monde/spawn';
 import { corpsQuiRecule, mountMovement, mountOf, desengagerLeCouple } from '../mount';
@@ -100,7 +105,8 @@ import { tenuParUnHumain } from '../sieges';
 import { reveiller } from './reveil';
 import { pushStep } from '../cascade';
 import { APRES_COUP } from '../pendings/suiteDuCoup';
-import { worldStep, pushChoice } from '../rollSeam';
+import { worldStep } from '../etapesSansTest';
+import { pushChoice } from '../rollSeam';
 import { designeGaranti } from '../ligneDeJet';
 import { entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -212,12 +218,25 @@ export function jouerLOrdre(get: Get, set: SetFn, battle: BattleState, mover: Co
   });
 }
 
-/** Attaquer un allié lève de `auteur` ce qui tenait jusqu'à sa trahison (`ActiveEffect.regainDeFortune`). CRB 070 l.206 */
+/** Attaquer un allié lève de `auteur` le plafond qui tenait jusqu'à sa trahison (`ActiveEffect.regainDeFortune`), et lui rend toute sa
+ *  Chance à `rendTout`, une fois : la tentation reste, pour le Destin (`destinDeLaTrahison`). CRB 070 l.206 ; LDB 46 l.79 */
 export function leverParLaTrahison(get: Get, set: SetFn, auteur: Combatant, cible: Combatant): void {
   if (auteur.id === cible.id || cible.dead || campOf(auteur) !== campOf(cible)) return;
   const sortie: Applique = [];
-  const leves = removeActiveEffects(auteur, (e) => e.regainDeFortune?.jusqua === 'intermedeOuTrahison', sortie, get().catalogue);
-  if (leves.length) enfilerAuJournal(get, set, [...leves.map((e) => finDEffet(auteur, e)), ...sortie], auteur.id);
+  const leves = removeActiveEffects(auteur, (e) => e.regainDeFortune?.jusqua === 'intermedeOuTrahison' && e.regainDeFortune.plafond !== undefined, sortie, get().catalogue);
+  const tentations = (auteur.activeEffects ?? []).flatMap(({ regainDeFortune: r }) => (r?.rendTout ? [r] : []));
+  for (const r of tentations) delete r.rendTout;
+  const manque = tentations.length ? fortuneMax(auteur, get().catalogue) - (auteur.fortune ?? 0) : 0;
+  const regain = manque > 0 ? varierLaReserve(auteur, 'fortune', manque, get().catalogue) : null;
+  if (leves.length || regain) enfilerAuJournal(get, set, [...leves.map((e) => finDEffet(auteur, e)), ...sortie, ...(regain ? [entreeDeFait(auteur, regain)] : [])], auteur.id);
+}
+
+/** Le Point de Destin que gagne `auteurId`, tenté de trahir (`ActiveEffect.regainDeFortune` sans plafond), quand `victime`, un autre
+ *  Personnage, vient d'en perdre un par sa faute. LDB 46 l.79 ; VDM 10 l.263 */
+export function destinDeLaTrahison(get: Get, auteurId: string | null | undefined, victime: Combatant): Applique {
+  const auteur = auteurId == null || auteurId === victime.id || !estUnHeros(victime) ? undefined : porteurParId(get(), auteurId);
+  if (!auteur?.activeEffects?.some((e) => e.regainDeFortune?.jusqua === 'intermedeOuTrahison' && e.regainDeFortune.plafond === undefined)) return [];
+  return varierLIndice(auteur, 'fate', 1, get().catalogue).map((fait) => entreeDeFait(auteur, fait));
 }
 
 /** L'issue du Test de défense de `target`, que ses effets lisent ; celle d'un coup que son Destin peut éviter attend son choix.

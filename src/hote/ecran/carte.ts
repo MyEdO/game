@@ -1,14 +1,14 @@
 import { CADRE, EMPRISE_ENTIERE, libelleDeDistance, formatMoney, humanizeRefus, allureLabel } from '../../noyau/index';
 import type { Catalogue, ExpeditionEnVue, LieuDuPlan, LieuMisEnPage, PlanDeLaCarte, PlanMisEnPage, Jeu, TrajetEnVue } from '../../noyau/index';
-import { pluriel, t } from '../../i18n';
+import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import { etiquetteAuNiveau, LARGEUR_DU_PION, marqueAuNiveau, piedsDesPions, resteDuTrajet, teintesDesFactions, teinteDeLEcu } from '../pionsDeLaCarte';
-import type { Projection } from '../projection';
+import type { Projection } from '../formesDeLaProjection';
 import { domainesDeLaPartie, lignesDesMenaces } from '../domaines';
 import type { DomaineEnVue } from '../domaines';
 import { epreuveDeRoute } from '../fiche';
 import { puce, boutonDeGeste } from '../elements';
 import type { Choix, Element, Entite, Plan, PionDuPlan, PointDuPlan, Ton } from '../elements';
+import { etiquetteAuNiveau, LARGEUR_DU_PION, marqueAuNiveau, piedsDesPions, resteDuTrajet, teintesDesFactions, teinteDeLEcu } from '../pionsDeLaCarte';
 
 /** Le nom du mode `m` d'un trajet, et l'allure de l'attelage qui le fait, la machine ou la rame qu'on pousse, ou le bateau de la compagnie. */
 export const nomDuMode = (m: TrajetEnVue['modes'][number]): string => {
@@ -39,7 +39,7 @@ const departDuTrajet = (tr: TrajetEnVue, cat: Catalogue): Choix => ({
 function dureeDuMode(tr: TrajetEnVue, { jours }: TrajetEnVue['modes'][number]): string {
   if (jours === null) return '';
   const nuits = jours - 1;
-  return [t('ecran.carte.jours', { n: jours, s: pluriel(jours) }), ...(nuits ? [t(tr.auberges ? 'ecran.carte.nuitsALAuberge' : 'ecran.carte.nuitsEnRoute', { n: nuits, s: pluriel(nuits) })] : [])].join(' · ');
+  return [t('ecran.carte.jours', { n: jours }), ...(nuits ? [t(tr.auberges ? 'ecran.carte.nuitsALAuberge' : 'ecran.carte.nuitsEnRoute', { n: nuits })] : [])].join(' · ');
 }
 
 /** Le lieu `l` du plan `plan` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui :

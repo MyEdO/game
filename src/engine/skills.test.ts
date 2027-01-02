@@ -14,7 +14,7 @@ import {
 import { candidatsDuGroupe } from './testDeGroupe';
 import { Combatant, SkillInstance } from './types';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
 
@@ -24,11 +24,11 @@ const cat = catalogueDeTest(LIVRE_DES_COMPETENCES);
 const propose = (membres: Combatant[], test: SujetDuJet, opts: OptionsDuGroupe = {}) => candidatsDuGroupe(membres, test, opts, cat)?.propose;
 
 const mk = (chars: Partial<Record<string, number>>, skills: { id: string; advances: number; spec?: string }[] = []): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     camp: 'groupe', wounds: blessuresDeBase(10), conditions: [],
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, ...chars },
     skills: skills.map((s) => ({ ...s, characteristic: 'dexterite' }) as SkillInstance),
-  })) as unknown as Combatant;
+  });
 
 describe('skills — testValue / candidatsDuGroupe / skillCharKeyById', () => {
   it('caractéristique fournie → valeur de la caractéristique', () => {
@@ -91,8 +91,8 @@ describe('skills — testValue / candidatsDuGroupe / skillCharKeyById', () => {
   it('testValue transmet `sense` à skillModSum — Surdité restreinte aux Tests auditifs (LDB 18)', () => {
     const deaf = (): Combatant => ({
       ...mk({ initiative: 40 }),
-      traumas: [{ label: 'Surdité', traumaId: 'surdite', location: 'tete', ops: [{ op: 'skillMod', skill: { id: 'perception' }, mod: -20, sense: 'ouie' }] }],
-    } as Combatant);
+      traumas: [{ uid: 'surdite-1', label: 'Surdité', traumaId: 'surdite', location: 'tete', ops: [{ op: 'skillMod', skill: { id: 'perception' }, mod: -20, sense: 'ouie' }] }],
+    });
     expect(testValue(deaf(), { skill: { id: 'perception' } }, undefined, cat)).toBe(20); // sens inconnu : pénalité appliquée par défaut
     expect(testValue(deaf(), { skill: { id: 'perception' } }, 'ouie', cat)).toBe(20); // Test auditif : pénalisé
     expect(testValue(deaf(), { skill: { id: 'perception' } }, 'vue', cat)).toBe(40); // Test visuel : exempté
@@ -215,7 +215,7 @@ describe('Spécialisation de Voile du navire (LDB 09 l.30, l.569 ; MDG 60 l.8)',
     expect(tenues(aeronaute)).toEqual([true, false, false]);
     expect(tenues(caravelle)).toEqual([false, true, true]);
     expect(tenues(marin([{ ...AERONEF, advances: 20 }, { id: 'voile', spec: 'caravelle', advances: 5 }]))).toEqual([true, true, true]);
-    const deBase = { ...marin([]), activeEffects: [{ label: 'effet', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'competenceDeBase', skill: { id: 'voile' } }] }] } as unknown as Combatant;
+    const deBase = combattantDeTest({ ...marin([]), activeEffects: [{ label: 'effet', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'competenceDeBase', skill: { id: 'voile' } }] }] });
     expect(tenues(deBase)).toEqual([false, true, true]);
   });
 

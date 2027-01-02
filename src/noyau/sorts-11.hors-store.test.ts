@@ -2,11 +2,13 @@
  * LES SORTS DES HAUTS ELFES, DES PEAUX-VERTES, DE LUSTRIE, DE MYRMIDIA ET DE LA GUEULE, joués par la porte du jeu : chacun fait ce que son livre annonce.
  * HEPG 36-37 ; HCVM p. 120, 456-503 ; Lustria 35, 53 ; AA 26-41 ; ADE II 13 ; AU2 05 ; MSRC 17 ; CRB 072
  */
+import { relanceGratuite } from '../engine/activeFlags';
+import { toursImposes } from '../engine/tourImpose';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { runFlow } from './effets/effets';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyCast } from './combat/resolutionDuSort';
@@ -17,25 +19,27 @@ import { SANS_SURINCANTATION } from '../engine/overcast';
 import { etatDeTourNeuf } from './combat/tour';
 import { fuitSansRiposte } from './combat/deplacement';
 import { avecLaPosition } from './compagnies';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import { testFlow } from './monde/flow';
 import { discTiles } from './monde/zones';
-import { effectSourcesOf, fireTriggers } from './triggeredEffects';
+import { effectSourcesOf } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { carteEcrite } from './worldMap';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { projeterLesEtats, removeActiveEffects, stacks } from '../engine/conditions';
-import { toursImposes } from '../engine/tourImpose';
-import { EMPTY_FLOW, evalCondition, type Condition, type Flow } from '../engine/flowCore';
+import { projeterLesEtats, removeActiveEffects } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { EMPTY_FLOW, type Condition, type Flow } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
-import { durationClockMinutes, evaluateCasting, evaluateMissile, type CastResult } from '../engine/magic';
+import { durationClockMinutes, type CastResult } from '../engine/magic';
+import { evaluateCasting, evaluateMissile } from '../engine/testDeMagie';
 import { chanceInterdite } from '../engine/skills';
-import { freeRerollOf } from '../engine/activeFlags';
 import type { CleDOption } from '../engine/optionsDuLancement';
 import { degatsReduits } from '../engine/mitigation';
 import { manqueDAir } from '../engine/suffocation';
@@ -59,6 +63,9 @@ import { campOf } from '../engine/relations';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { raisonVerrouDe } from '../engine/poseDesEtats';
+import { applyOps } from '../engine/ops';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -182,6 +189,15 @@ describe('Hauts Elfes (HEPG 36-37)', () => {
     lu(b, 'h').activeEffects = [{ label: 'boue', bonus: 0, duration: { scale: 'permanent' }, effectId: 'souille' }] as never;
     lancer(b, 'oter-la-salete', { sur: ['h'] });
     expect(lu(b, 'h').activeEffects).toEqual([]);
+  });
+  it.each(['oter-la-salete', 'toilette'])('%s libère l’Exténué d’une Rébellion intestinale', (id) => {
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 6)], {}, false);
+    const qui = id === 'toilette' ? 'mage' : 'h';
+    const verrou = () => raisonVerrouDe(lu(b, qui), 'extenue', cat(b));
+    applyOps(lu(b, qui), [{ op: 'condition', id: { id: 'extenue' }, value: 1, unlockBy: 'toilette', pionDistinct: true, deverrouillerSeulement: true }], { auteurId: null, idNeuf: b.getState().forgerUnId, catalogue: cat(b) });
+    expect(verrou()).toEqual({ motif: 'verrouParActe', acte: 'toilette' });
+    lancer(b, id, { sur: [qui] });
+    expect([verrou(), etats(b, qui, 'extenue')]).toEqual([undefined, [1]]);
   });
 });
 
@@ -423,7 +439,7 @@ describe('Myrmidia (AA 26-41)', () => {
   it('Fureur Vengeresse : charge l’adversaire, et relance chaque Test de Corps à corps', () => {
     const b = ouvrir('4e', [mage(), ennemi()]);
     lancer(b, 'fureur-vengeresse');
-    expect([toursImposes(lu(b, 'mage'), cat(b)).map((t) => t.op.geste), !!freeRerollOf(lu(b, 'mage'), 'corps-a-corps', false), !!freeRerollOf(lu(b, 'mage'), 'esquive', false)]).toEqual([['attaquer'], true, false]);
+    expect([toursImposes(lu(b, 'mage'), cat(b)).map((t) => t.op.geste), !!(relanceGratuite(lu(b, 'mage'), 'corps-a-corps', false, undefined) !== undefined), !!(relanceGratuite(lu(b, 'mage'), 'esquive', false, undefined) !== undefined)]).toEqual([['attaquer'], true, false]);
   });
 });
 
@@ -438,7 +454,7 @@ describe('La Gueule (ADE II 13)', () => {
   });
   const mord = (groupes: string[], traitsDe: string[] = [], type = 'melee') => {
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7, { groups: groupes as never }), ennemi({ traits: traitsDe.map((id) => ({ id })) as never }, 8), loin()]);
-    lu(b, 'h').wounds!.current -= 20;
+    poserLesBlessures(lu(b, 'h'), { ...lu(b, 'h').wounds, current: lu(b, 'h').wounds.current - 20 });
     lancer(b, 'festin-des-damnes', { sur: ['h'], choix: 'accepter' });
     for (let i = 0; i < 2; i++) fireTriggers(b.getState, lu(b, 'h'), 'onHit', { victim: lu(b, 'e'), set: b.setState, attackType: type as never, woundsDealt: 6 });
     draineCascade(b.getState, 20);
@@ -530,7 +546,7 @@ describe('Le reste', () => {
     expect([nu[0], nu[1] > 0, doue[1] === 2 * doue[0] && doue[0] > 0]).toEqual([0, true, true]);
   });
   const filtre = (b: Banc) => (sort(b, 'invitation-de-vanhel-a-la-danse-macabre').target as { affects: Condition }).affects;
-  it.each(['squelette', 'zombie'] as const)('Invitation de Vanhel : chaque mort, et lui seul, se relève, %s, au camp du lanceur, corrompu d’un point par 100 mètres (AU2 05 l.205)', (id) => {
+  it.each(['squelette', 'zombie'] as const)('Invitation de Vanhel : chaque mort, et lui seul, se relève, %s, au camp du lanceur, corrompu d’un point par 100 mètres (AU2 05 l.203)', (id) => {
     const mort = (x: string, ou: number, plus: object = {}) => pion(x, 'ennemis', ou, { dead: true, deces: { genre: 'maladie' }, groups: ['vivant'], wounds: { ...blessuresDeBase(10), current: 0 }, ...plus } as never);
     const joue = (tranches: number) => {
       const b = ouvrir('4e', [mage(), mort('a', 8), mort('b', 12), loin()]);

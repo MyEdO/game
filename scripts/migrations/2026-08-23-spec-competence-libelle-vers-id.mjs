@@ -59,7 +59,7 @@ for (const def of skills) {
       if (!byLabel.has(k)) byLabel.set(k, e.id);
     }
   }
-  CATALOGUE.set(def.id, { ids: new Set(entries.map((e) => e.id)), byLabel });
+  CATALOGUE.set(def.id, { ids: new Set(entries.map((e) => e.id)), byLabel, ouverte: def.specsOpen === true });
 }
 
 /** Marqueur « au choix » des spécialisations saisies. */
@@ -68,6 +68,8 @@ const CHOICE_RE = /^(au choix|une? au choix)$/i;
 const resolus = [];
 const nonResolus = [];
 const ouverts = [];
+/** Saisies libres d'une Compétence ouverte (`specsOpen`). */
+const libres = [];
 
 /** id du catalogue, marqueur canonique, ou libellé résolu — sinon `null` (à arbitrer). */
 function resolve(skillId, spec, where) {
@@ -77,6 +79,7 @@ function resolve(skillId, spec, where) {
   if (CHOICE_RE.test(spec)) { ouverts.push({ skillId, spec, where }); return spec; }
   const id = cat.byLabel.get(norm(spec));
   if (id) { resolus.push({ skillId, spec, id, where }); return id; }
+  if (cat.ouverte) { libres.push({ skillId, spec, where }); return spec; }
   nonResolus.push({ skillId, spec, where, motif: 'spécialisation absente du catalogue' });
   return null;
 }
@@ -146,6 +149,7 @@ for (const f of touches) console.log(`  - ${f}`);
 console.log(`\nSpecs résolues LIBELLÉ → id : ${resolus.length}`);
 for (const r of resolus) console.log(`  ${r.where}  ${r.skillId}/"${r.spec}" → ${r.id}`);
 console.log(`\nMarqueur « au choix » (forme canonique, inchangé) : ${ouverts.length}`);
+console.log(`Saisies libres d’une Compétence ouverte (inchangées) : ${libres.length}`);
 
 if (nonResolus.length) {
   const uniq = new Map();

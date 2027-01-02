@@ -3,28 +3,24 @@
  * sur son trajet (`TourDeCampagne.trajets`) ; leur effectif, l'état de leurs Étapes, lu et écrit par une seule paire keyée
  * par eux, et leur nom au `meta` d'une étape de la chaîne d'Étape. EDOC 048 l.9 ; Lustria 83 l.9
  */
+import type { DevisDeTrajet } from './devisDeTrajet';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import type { Difficulty } from '../engine/difficultes';
+import type { TravelActivityResult } from '../engine/equipageDEtape';
+import { abriTrouve, activitesDeVoyage, stageAssignmentFromRoles, aggregateActivityOutcomes } from '../engine/postesDEtape';
 import { degreDuCiel, refDuDegre } from '../engine/ciel';
-import { activitesDeVoyage, abriTrouve, aggregateActivityOutcomes, stageAssignmentFromRoles } from '../engine/postesDEtape';
-import type { TravelActivityResult } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { terrainDuMilieu } from '../engine/milieux';
 import { heuresMarchees, type TravelMode } from '../engine/travel';
 import { premiereVoie, estVoieTerrestre } from '../engine/coque';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { aCourtDeVivres, etapesAssurees } from '../engine/provisions';
 import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';
 import { type Weather } from '../engine/travelStages';
-import type { Combatant, ContexteDeTest, Difficulty, ReverseQuery } from '../engine/types';
-import {
-  collectionDuCatalogue,
-  entreeDe,
-  type Catalogue,
-  regle,
-  type EntreeDuDataset,
-} from '../data/schemas/catalogue/catalogue';
-import { memoParIdentite } from '../lib/memoParIdentite';
+import type { Combatant, ContexteDeTest, ReverseQuery } from '../engine/types';
+import { entreeDe, type Catalogue, collectionDuCatalogue, type EntreeDuDataset, regle } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { vaSurLeFleuve } from '../engine/coque';
@@ -32,7 +28,7 @@ import { bateauDeLaCompagnie, passifsDuBateau, passifsDuModele } from './bateauD
 import { compagnieDeLaPlace, compagnieDeLaPossession, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
 import { testConcerneLaCible } from './cibleDesignee';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
-import { dureeEnEtapes, ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
+import { ouEnChemin, terrainDuSite, dureeEnEtapes } from './milieuxDeLaCarte';
 import { kmDeLaRoute } from './mesureDesRoutes';
 import {
   etapeResumee,
@@ -47,15 +43,14 @@ import type { EtatDeJeu, Jeu, EtatObserve } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { TrajetDuTour } from './tourDeCampagne/etat';
 import type { PatchDeFlux, Set } from './flowTypes';
-import type { DevisDeTrajet } from './travelFlow';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 
 /** Ceux qui marchent du trajet des `voyageurs` : le groupe (`party`), ou les membres debout de l'effectif des voyageurs
  *  (`effectifDesVoyageurs`, `isOutOfAction`), qui portent ceux qui sont hors de combat (MyEdO/game#6081). */
 export const marcheursDe = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): Combatant[] =>
   (voyageurs === 'groupe' ? s.party : effectifDesVoyageurs(s, voyageurs).filter((h) => !isOutOfAction(h, catalogueDu(s))));
 
-/** L'état des Étapes d'un trajet, porté par `travelPlan` hors tour et par son `TrajetDuTour` au tour. EDOC 048 l.9, EDOC 052 l.43 ;
+/** L'état des Étapes d'un trajet, porté par `travelPlan` hors tour et par son `TrajetDuTour` au tour. EDOC 048 l.9, EDOC 052 l.41 ;
  *  EDOC 055 l.13 */
 export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapesOuvertes' | 'postes' | 'stage' | 'etapesDeMarche' | 'evenementDu' | 'extendedProgress' | 'moindreDR' | 'auteurs' | 'diseasesAtStart' | 'vivresGates' | 'etapeDesBetes' | 'montureEnFuite'>;
 
@@ -332,11 +327,11 @@ export function tenirLExpositionDesEtapes(s: Jeu & CatalogueDeLaPartie, minute: 
 }
 
 /** Le `meta` qui nomme les `voyageurs` d'une étape de la chaîne d'Étape : rien pour le groupe, sa compagnie sinon. */
-export const metaDesVoyageurs = (voyageurs: VoyageursDuTrajet): CascadeStepMeta => (voyageurs === 'groupe' ? {} : { compagnie: voyageurs.compagnie });
+export const metaDesVoyageurs = (voyageurs: VoyageursDuTrajet): Pick<CascadeStepMeta, 'compagnie'> => (voyageurs === 'groupe' ? {} : { compagnie: voyageurs.compagnie });
 
 /** Les voyageurs que nomme le `meta` d'une étape (`metaDesVoyageurs`). */
 export const voyageursDuMeta = (meta: CascadeStepMeta | undefined): VoyageursDuTrajet =>
-  (typeof meta?.compagnie === 'string' ? { compagnie: meta.compagnie } : 'groupe');
+  (meta?.compagnie !== undefined ? { compagnie: meta.compagnie } : 'groupe');
 
 /** Les Étapes du trajet `plan`, ou `etapes` d'elles, en durée (`dureeEnEtapes`). */
 export const dureeDuPlan = (plan: TrajetDEtape, etapes: number = garanti(plan.etapes, plan.routeId, 'Étapes du trajet')): number =>
@@ -355,6 +350,6 @@ export const etapeSuivanteAtteinte = (plan: TrajetDEtape, index: number, kmFin: 
   index + 1 < garanti(plan.etapes, plan.routeId, 'Étapes du trajet') && seuilPasse(seuilDEtape(plan, index + 1), kmFin);
 
 /** L'Étape de rang `index` du trajet `plan` finit-elle avant `kmFin` km parcourus : la suivante s'ouvre, ou l'arrivée clôt
- *  la dernière ? EDOC 048 l.9, EDOC 052 l.43 */
+ *  la dernière ? EDOC 048 l.9, EDOC 052 l.41 */
 export const finDEtapeAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
   etapeSuivanteAtteinte(plan, index, kmFin) || (index + 1 === plan.etapes && plan.km - kmFin < 1e-9);

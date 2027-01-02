@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { OPTIONAL_RULES, brancherLeCatalogue, rule, ruleDef, resetRule, type OptionalRule } from './policy';
-import { books, ouvertParSaRegle, findCareerById } from '../data';
+import { OPTIONAL_RULES, brancherLeCatalogue, rule, resetRule, type OptionalRule } from './policy';
+import { books } from '../data';
 import { ecartsDeLaRegle, schema } from '../data/schemas/defs/regles/reglesOptionnelles';
 import { ref } from '../data/schemas/grammaire/ref';
 import { jugerSousCatalogue, parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { composer } from '../data/schemas/catalogue/catalogue';
+import { composer, entreeDe, ouvertParSaRegle } from '../data/schemas/catalogue/catalogue';
 
 /**
  * Le registre des RÈGLES OPTIONNELLES est une DONNÉE (V9 #1318) : `src/engine/policy.ts` n'en garde
@@ -15,7 +15,7 @@ import { composer } from '../data/schemas/catalogue/catalogue';
  *  (a) PARITÉ — `OPTIONAL_RULES` EST le contenu de `src/data/reglesOptionnelles.json`, lu du disque
  *      ici : réinscrire le catalogue en dur dans le TS (ou l'y diverger d'une entrée) fait rouge ;
  *  (b) LECTURE — `rule(id)` rend le `default` de la donnée pour chacune des entrées (chaîne
- *      donnée → moteur), lue sous une partie du cœur qui l'offre (`regleOffertePour`), et `ruleDef(id)`
+ *      donnée → moteur), lue sous une partie du cœur qui l'offre (`regleOffertePour`), et l’entrée du catalogue
  *      retrouve l'entrée ;
  *  (c) CITATION — chaque entrée porte un `ref` dont l'abréviation est un `abbr` RÉEL de
  *      `books.json`, et aucune `citation` ne porte de justification en prose (celle d'une valeur maison
@@ -59,12 +59,12 @@ describe('registre des règles optionnelles — LU de src/data/reglesOptionnelle
     };
     const divergentes = OPTIONAL_RULES.filter((r) => lue(r) !== r.default).map((r) => r.id);
     expect(divergentes).toEqual([]);
-    expect(OPTIONAL_RULES.filter((r) => ruleDef(r.id) === undefined).map((r) => r.id)).toEqual([]);
+    expect(OPTIONAL_RULES.filter((r) => entreeDe('reglesOptionnelles', r.id, catalogueDuProcessus()) === undefined).map((r) => r.id)).toEqual([]);
   });
 
   it('lit la référence de règle d’une carrière et refuse une référence de compétence (#4175)', () => {
-    const carriere = findCareerById('chevaucheur-de-blaireau')!;
-    expect(ouvertParSaRegle(carriere)).toBe(Boolean(rule(carriere.gatedByRule!.id)));
+    const carriere = entreeDe('careers', 'chevaucheur-de-blaireau', catalogueDuProcessus())!;
+    expect(ouvertParSaRegle(carriere, catalogueDuProcessus())).toBe(Boolean(rule(carriere.gatedByRule!.id)));
 
     const competence = jugerSousCatalogue(catalogueDuProcessus(), () => ref('skill').parse({ id: 'athletisme' }));
     expect(() => {
@@ -116,7 +116,7 @@ describe('registre des règles optionnelles — LU de src/data/reglesOptionnelle
     const drapeau = { id: 'sonde', type: 'reglesOptionnelles', label: 'Sonde', citation: 'LDB 12', group: 'Tests', source: { book: 'livre-de-base', page: 150 }, kind: 'flag', default: true };
     expect(parserSousCatalogue(schema, [drapeau], catalogueDuProcessus()).error?.issues).toBeUndefined();
     const refus = parserSousCatalogue(schema, [{ ...drapeau, modificateur: 'bonus' }], catalogueDuProcessus()).error?.issues.map((i) => i.message) ?? [];
-    expect(refus, 'un `modificateur` hors d’un `param`').toEqual([expect.stringMatching(/« modificateur » n’appartient qu’au\(x\) cas kind « param »/)]);
+    expect(refus, 'un `modificateur` hors d’un `param`').toEqual([expect.stringMatching(/« modificateur » n’appartient qu’au cas kind « param »/)]);
   });
 
   it('FORME : un `param` borne son défaut (min ≤ défaut ≤ max), un `flag` vaut un booléen', () => {

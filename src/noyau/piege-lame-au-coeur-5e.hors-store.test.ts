@@ -8,7 +8,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { reluDans } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, catalogueDuDuel, combatDeLElan, herosDeLElan, DESARMER } from './elanDuDuel.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -18,7 +18,7 @@ import { setEngaged } from '../engine/engagement';
 import { elanDe, poserLElan } from '../engine/elan';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
-import type { AttackResult, RollBreakdown } from '../engine/combat';
+import type { AttackResult, RollBreakdown } from '../engine/modeDeCombat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
@@ -28,7 +28,7 @@ import { PASSE } from './laissezPasser.testkit';
 const PIEGE = 'piege-lame-du-duel';
 const INCASSABLE = 'incassable-du-duel';
 const qualites = [
-  qualiteDeFixture(PIEGE, { piegeALame: 'opposeDeForce' }, { capabilities: { piegeALame: 'arrachement' } }),
+  qualiteDeFixture(PIEGE, { piegeALame: 'opposeDeForce' }, { capabilities: { piegeALame: 'arrachement', brisureDeLaLame: { characteristic: 'force', difficulty: 'difficile' } } }),
   qualiteDeFixture(INCASSABLE, { unbreakable: true }, { capabilities: { unbreakable: true } }),
 ];
 const CAT_4E = catalogueDuDuel({ regles: {} }, { qualities: qualites });
@@ -147,9 +147,9 @@ describe('Piège-lame au cœur 5e (CRB 086 l.270-272)', () => {
     });
   });
 
-  describe('Test de brisure : Force Très difficile, DR de la parade ajouté', () => {
-    // Force 40, Très difficile (−3 DR), +2 DR de la parade : un 35 réussit à DR 0 (4 − 3 − 3 + 2), sans les DR de la parade
-    // il échoue à −2 ; un 90 échoue.
+  describe('Test de brisure : la Force et la Difficulté de l’Atout, DR de la parade ajouté', () => {
+    // Force 40, Difficile (−2 DR), +2 DR de la parade : un 35 réussit à DR 1 (4 − 3 − 2 + 2), sans les DR de la parade il
+    // échoue à −1 ; un 90 échoue.
     it.each<[string, number, string[], string[]]>([
       ['réussi grâce au DR de la parade : brisée, puis tombée', 35, [], ['brisee', 'lachee']],
       ['raté : entière, tombée', 90, [], ['lachee']],
@@ -159,7 +159,7 @@ describe('Piège-lame au cœur 5e (CRB 086 l.270-272)', () => {
       parerDUnCritique(D, A);
       imposerLesD100(d100);
       const etapes = trancher('briser');
-      expect([kinds(etapes).includes('testDeclenche'), tient(A, 'lame-a'), issuesDeLaLame(etapes)]).toEqual([true, false, issues]);
+      expect([etapes.find((e) => e.kind === 'testDeclenche')?.difficulty, tient(A, 'lame-a'), issuesDeLaLame(etapes)]).toEqual(['difficile', false, issues]);
     });
   });
 

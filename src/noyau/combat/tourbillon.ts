@@ -4,14 +4,13 @@
  * MDG 67 l.55-78 ; MDG 11 l.41-58 ; MDG 50 l.9-13
  */
 import { type Combatant, type LigneDeDR } from '../../engine/types';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { EMPTY_FLOW, type Flow } from '../../engine/flowCore';
-import { estNavire } from '../../engine/coque';
+import { estNavire} from '../../engine/coque';
 import { casesDansLaPortee } from '../../engine/grid';
 import { METRES_PAR_POINT } from '../../engine/movement';
 import { findWhirlpool, type WhirlpoolDef } from '../../engine/seaPerils';
 import { ECHEC_SANS_JET, estJete, isDoubleRoll } from '../../engine/tests';
-import { extendedTestStep } from '../../engine/testEtendu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { lignesDeLaBarre } from '../../engine/shipCritical';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
@@ -37,12 +36,14 @@ import { zoneCovers, type BattleZone } from '../monde/zones';
 import { navigationDuNavire } from '../shipCrew';
 import { aLaBarre, drDuNavireALaManoeuvre } from '../shipManeuver';
 import { idDansLaSequence, jouerLaSequence, monoStep } from '../rollSeam';
+import { accompagneALaBarre } from '../testDeBarre';
 import { inBattleId } from '../monde/combatants';
 import { changerLaZone } from './vortex';
-import { routeTriggeredTest } from './triggeredTest';
+import { routeTriggeredTest } from './testsSubis';
 import { t } from '../../i18n';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
+import { extendedTestStep } from '../../engine/testEtendu';
 
 type ZoneTourbillon = BattleZone & Required<Pick<BattleZone, 'id' | 'tourbillon'>>;
 const estTourbillon = (z: BattleZone): z is ZoneTourbillon => z.id !== undefined && z.tourbillon !== undefined;
@@ -157,10 +158,10 @@ const MANOEUVRE = 'tourbillon-manoeuvre';
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [EVASION, MANOEUVRE] as const;
 
-const appliquer = (kind: typeof EVASION | typeof MANOEUVRE): NonNullable<PartDeTable<'appliers', typeof GENRES_D_ETAPE>[typeof kind]> => (get, set, step) => {
+const appliquer = (kind: typeof EVASION | typeof MANOEUVRE): NonNullable<PartDeTable<'appliers', typeof GENRES_D_ETAPE>[typeof kind]> => accompagneALaBarre((get, set, step) => {
   const { hullId, zoneId } = step.meta ?? {};
   if (step.result && hullId && zoneId) denouer(get, set, kind, { hullId, zoneId }, { success: step.result.success, sl: step.result.sl, isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) });
-};
+});
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {

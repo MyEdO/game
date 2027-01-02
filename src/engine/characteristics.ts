@@ -95,7 +95,7 @@ interface VolatileEntry { label: string; value: number; ref?: CibleEnVue; pool?:
 /** Contributions VOLATILES étiquetées RETENUES pour une Caractéristique — source UNIQUE de
  *  `effectiveChar` (leur Σ) et de `volatileCharLines` (leur affichage, issue #202). Un pool ne garde que
  *  son meilleur bonus et sa pire pénalité (`effectPool`) ; le reste — effets hors pool, passifs
- *  volatils (traumatisme, faim, effet…, `traumaCharPenaltiesLabeled`) — est retenu en entier. Sépare la BASE
+ *  volatils (traumatisme, faim, effet…, `volatilsDeCarac`) — est retenu en entier. Sépare la BASE
  *  (permanente : `characteristics` + `passiveCharSum`) des contributions volatiles ; l'Agilité y ajoute son malus
  *  d'Encombrement, hors pool (`chargeSurLAgilite`). `mods` : `passiveMods(c, cat)`. */
 function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
@@ -254,11 +254,11 @@ export function maxWounds(
 
 /** Points de Blessure d'après les Bonus `b` du porteur (`maxWounds`). */
 function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits: TraitList | undefined, cat: Catalogue): number {
-  const parLaForce = traitCapability(traits, 'woundsUseForce', cat);
+  const parLaForce = traitCapability({ traits }, 'woundsUseForce', cat);
   const bonusDe = (k: CharKey): number => b(parLaForce && k === 'force-mentale' ? 'force' : k);
   const { termes } = blessuresDeTaille(size, cat);
   const sansBfm = termes.some((t) => t.bonus) && !termes.some((t) => t.bonus === 'force-mentale');
-  const avantTaille = (traitCapability(traits, 'bonusWoundsBE', cat) ? bonusDe('endurance') : 0) + (sansBfm && traitCapability(traits, 'bonusWoundsBFM', cat) ? bonusDe('force-mentale') : 0);
+  const avantTaille = (traitCapability({ traits }, 'bonusWoundsBE', cat) ? bonusDe('endurance') : 0) + (sansBfm && traitCapability({ traits }, 'bonusWoundsBFM', cat) ? bonusDe('force-mentale') : 0);
   return woundsForSize(bonusDe, size, cat, avantTaille);
 }
 
@@ -278,7 +278,7 @@ function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; fact
 }
 
 /** Facteur des Blessures que les Traits `traits` donnent : celui d'une Nuée, 1 sinon. LDB 85 l.253 */
-export const facteurDesBlessures = (traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number => (isSwarm(traits, cat) ? 5 : 1);
+export const facteurDesBlessures = (traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number => (isSwarm({ traits }, cat) ? 5 : 1);
 
 /** Maximum des Blessures (#1463) : `(derive + wounds.ecart) × facteur + plats` (`partsDesBlessures`), entier : l'écart d'une
  *  Nuée est une fraction de son facteur. */
@@ -312,6 +312,11 @@ export function blessuresReconciliees(c: Combatant, cat: Catalogue = catalogueDu
   return pose(max, Math.max(0, max - perdues), w.ecart, Math.max(0, perdues - max), w.deFeu);
 }
 
+/** Écrit `blessures` sur `c`, sans fait : une naissance, la reprise d'une fiche gardée, un soin annulé avant d'être dit. MyEdO/game#6884 */
+export function poserLesBlessures(c: Pick<Combatant, 'wounds'>, blessures: Combatant['wounds']): void {
+  (c as { wounds: Combatant['wounds'] }).wounds = blessures;
+}
+
 /** Les Blessures perdues de `c` que le feu lui a prises (`Combatant.wounds.deFeu`), bornées à celles qui lui manquent.
  *  LDB 85 l.298 ; CRB 115 l.202 */
 export const blessuresDeFeu = (c: Pick<Combatant, 'wounds'>): number => Math.min(c.wounds.deFeu ?? 0, Math.max(0, c.wounds.max - c.wounds.current));
@@ -322,7 +327,7 @@ export function bornerLesBlessuresDeFeu(c: Combatant): void {
   if (c.wounds.deFeu === undefined) return;
   const { deFeu: _, ...reste } = c.wounds;
   const n = blessuresDeFeu(c);
-  c.wounds = n ? { ...reste, deFeu: n } : reste;
+  poserLesBlessures(c, n ? { ...reste, deFeu: n } : reste);
 }
 
 /** Blessures d'un porteur NÉ, son profil en main : au maximum dérivé (`ecart` 0), ou à `maximum` imprimé

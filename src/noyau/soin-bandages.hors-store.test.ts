@@ -8,7 +8,8 @@ import { etapeDuSoinDe, forcerLeSoin, imposerAuSoin, lancerLeSoin, poserLIssue, 
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { bus, EVT, type ChargesDuBus } from './bus';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { jetsEnVue, libelleDeTest } from './jetsEnVue';
@@ -17,6 +18,7 @@ import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { applyOps } from '../engine/ops';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { besoinDuMode } from '../engine/healing';
 import { unarmedWeapon } from '../engine/items/mainsNues';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { seedBattleRng } from './battleRng';
@@ -28,6 +30,11 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+/** Ceux sur qui flotte un échec. */
+let echecs: (string | undefined)[] = [];
+const noter = ({ kind, to }: ChargesDuBus[typeof EVT.ANIM_FLOAT]) => { if (kind === 'rate') echecs.push(to); };
+beforeEach(() => { echecs = []; bus.on(EVT.ANIM_FLOAT, noter); });
+afterEach(() => bus.off(EVT.ANIM_FLOAT, noter));
 
 const bandage = (uid: string): ItemInstance => ({ ...garanti(itemFromTrappingById('bandages', idsDeTest), 'bandages', 'Bandages'), uid });
 const GUERISON = [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] as never;
@@ -123,6 +130,9 @@ describe('Hémorragie et Bandage en régime CRB (CRB 038 l.23 et CRB 042 l.57, C
     if (engage) reglerLeSoin(banc, 'fourniture', 'b1');
     jete(succes ? 10 : 80, succes, succes ? 1 : -1);
     validerLeSoin(banc);
+    /** Le geste nomme le blessé ; manqué, il se voit sur le soigneur. #7981 */
+    expect(banc.getState().battle!.log.some((e) => e.actorId === 'doc' && e.targetId === 'al' && e.entite?.id === 'soins')).toBe(true);
+    expect(echecs).toEqual(succes ? [] : ['doc']);
     expect(hemorragie('al')).toBe(reste);
     expect(enCombat('al').wounds.current).toBe(pb);
     expect(enCombat('doc').items).toHaveLength(engage ? 0 : 1);
@@ -139,11 +149,13 @@ describe('Hémorragie et Bandage en régime CRB (CRB 038 l.23 et CRB 042 l.57, C
       banc.getState().ouvrirLeMedecin('al');
     }
     const g = banc.getState;
-    expect(soinTenu(g())).toMatchObject({ mode: 'hemorragique', fourniture: null });
-    expect(FLOWS.cascade.fermetures(g, etapeDuSoinDe(banc).id)).toMatchObject({ lancer: 'nonOffert', valider: 'choixDu', forcerLaReussite: 'nonOffert' });
-    validerLeSoin(banc);
-    expect(soinTenu(g())?.fourniture).toBeNull();
-    reglerLeSoin(banc, 'fourniture', 'b1');
+    expect(soinTenu(g())).toMatchObject({ mode: 'hemorragique', fourniture: contexte === 'combat' ? 'b1' : null });
+    expect(FLOWS.cascade.fermetures(g, etapeDuSoinDe(banc).id)).toMatchObject({ lancer: 'nonOffert', valider: contexte === 'combat' ? null : 'choixDu', forcerLaReussite: 'nonOffert' });
+    if (contexte === 'infirmerie') {
+      validerLeSoin(banc);
+      expect(soinTenu(g())?.fourniture).toBeNull();
+      reglerLeSoin(banc, 'fourniture', 'b1');
+    }
     expect(FLOWS.cascade.fermetures(g, etapeDuSoinDe(banc).id).valider).toBeNull();
     lancerLeSoin(banc);
     imposerAuSoin(banc, 5);
@@ -299,10 +311,34 @@ describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.309
     combat([hero({ id: 'doc', wounds: blessuresDeBase(12), items: [bandage('b1')], ...(id === 'doc' ? blesse : {}) }), hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12), pos: { x: 2, y: 1 }, ...(id === 'al' ? blesse : {}) })]);
     const g = banc.getState;
     g().ouvrirLaGuerison(id);
-    expect(soinTenu(g())).toMatchObject({ mode: 'bandage', fourniture: null });
-    reglerLeSoin(banc, 'fourniture', 'b1');
+    expect(soinTenu(g())).toMatchObject({ mode: 'bandage', fourniture: 'b1' });
     validerLeSoin(banc);
     expect([enCombat(id).traumas![0].awaitingMedicalAid, enCombat('doc').items, g().battle!.acted]).toEqual([false, [], true]);
+  });
+
+  it.each([
+    ['le Bandage seul', 'bandage', 'b1', null, 1, 0],
+    ['un soin de Blessures réussi sous Bandages', 'blessures', 'b1', true, 1, 0],
+    ['l’Aide Médicale ratée', 'aideMedicale', null, false, 1, 1],
+    ['l’Aide Médicale réussie', 'aideMedicale', null, true, 0, 0],
+  ] as const)('%s : un verrou qui dicte son Test ne cède qu’à ce Test, les autres à tout (LDB 46 l.41 ; VDM 10 l.225)', (_nom, acte, fourniture, reussi, oreille, sonne) => {
+    const conditions = [{ id: 'assourdi', value: 1, pionsLies: [{ rang: 1, unlockBy: 'medicalAid', difficulty: 'accessible' }] }, { id: 'sonne', value: 1, unlockBy: 'medicalAid' }] as never;
+    combat([hero({ id: 'doc', skills: reussi === null ? [] : GUERISON, items: [bandage('b1')] }), hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3), conditions, pos: { x: 2, y: 1 } })]);
+    const g = banc.getState;
+    g().ouvrirLaGuerison('al');
+    reglerLeSoin(banc, 'acte', acte);
+    reglerLeSoin(banc, 'fourniture', fourniture);
+    expect(soinTenu(g())).toMatchObject({ mode: acte, fourniture });
+    if (reussi !== null) jete(reussi ? 11 : 90, reussi, reussi ? 2 : -3);
+    validerLeSoin(banc);
+    const reste = (id: string) => enCombat('al').conditions.find((c) => c.id === id)?.value ?? 0;
+    expect([reste('assourdi'), reste('sonne')]).toEqual([oreille, sonne]);
+  });
+
+  it('un verrou qui dicte son Test ne fait pas offrir le Bandage seul', () => {
+    const conditions = [{ id: 'assourdi', value: 1, pionsLies: [{ rang: 1, unlockBy: 'medicalAid', difficulty: 'accessible' }] }] as never;
+    const sourd = hero({ id: 'al', wounds: blessuresDeBase(12), conditions });
+    expect([besoinDuMode(sourd, 'bandage'), besoinDuMode(sourd, 'aideMedicale')]).toEqual([false, true]);
   });
 
   it('soin raté sous Bandages : l’unité s’use et l’Aide Médicale est reçue ; raté sans Bandages, rien', () => {

@@ -11,7 +11,7 @@ import { schema as activitesSchema } from '../data/schemas/defs/regles/activitie
 import { schema as sortesSchema } from '../data/schemas/defs/personnages/sortesDAmbition';
 import { schema as traitsSchema } from '../data/schemas/defs/creatures/traits';
 import { narratifSchema, type Ambition } from '../data/schemas/defs-scenes/narratif';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Coeur } from '../engine/modeleDeProgression';
@@ -30,12 +30,12 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
 import { testFlow } from './monde/flow';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';
 import { initialNet } from './etat';
 import { lireSave, snapshotSave } from './persistance/save';
 import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const COEURS = ['4e', '5e'] as const;
 const REGLE = 'regle-du-banc';

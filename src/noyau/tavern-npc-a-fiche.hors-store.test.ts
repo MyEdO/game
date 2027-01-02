@@ -3,9 +3,9 @@
  * valeur nue recopiée.
  *
  * Le RAW authore ce cas deux fois, et c'est un PNJ NOMMÉ qui propose la partie, jamais une abstraction :
- *  · `NADJ 14 l.84` — « Elle jouera une partie de L'Impératrice écarlate avec quiconque lui propose,
+ *  · `NADJ 14 l.82` — « Elle jouera une partie de L'Impératrice écarlate avec quiconque lui propose,
  *    la mise de départ étant d'1 pistole par partie. »
- *  · `EDO 09 l.123` — « il leur propose une partie d'Impératrice Écarlate, un jeu de cartes populaire
+ *  · `EDO 09 l.121` — « il leur propose une partie d'Impératrice Écarlate, un jeu de cartes populaire
  *    dans l'Empire, pour passer le temps. »
  *
  * CE QUE CES TESTS VERROUILLENT : la valeur de Test de l'adversaire est DÉRIVÉE de sa fiche par les
@@ -21,15 +21,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findTavernGameById } from '../engine/tavernGame';
-import { jouerALaTaverne, refusDAdversaire, refusDeJouer, tavernGameValue, tavernNpcOffers, taverneEnVue, type TavernPayload } from './tavernFlow';
-import { creditBourse } from './bourseFlow';
+import { jouerALaTaverne, refusDAdversaire, refusDeJouer, tavernGameValue, tavernNpcOffers, taverneEnVue } from './tavernFlow';
+import { type TavernPayload } from './taverne/partie';
+import { verserEnBourse } from './bourse.testkit';
 import { nomDe } from '../engine/nom';
 import { sceneNpc } from './monde/sceneNpc';
 import { activeSequence, sequenceDefOf } from './sequenceCore';
 import { applierDe } from './cascade';
 import type { CascadeStep } from './pendings/cascade';
 import { applyEffects } from './effets/effets';
-import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -38,6 +38,7 @@ import type { PresetPnj } from '../data/schemas/defs-scenes/narratif';
 import type { SceneEntity } from './monde/scene';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -82,6 +83,8 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     expect(tavernGameValue(fort, jeu)).toBe(tavernGameValue(faible, jeu) + 40);
     // …et surtout : ce ne sont PAS des valeurs de table, ce sont des lectures de fiche.
     expect(tavernGameValue(faible, jeu)).toBe(30);
+    const vif = { ...faible, characteristics: { ...faible.characteristics, initiative: 90 } };
+    expect(tavernGameValue(vif, { ...jeu, characteristic: 'initiative' }), 'la Compétence jetée, sur sa Caractéristique').toBe(30);
   });
 
   it('la partie ouverte contre lui porte SA valeur et SON nom — jamais un id brut ni une valeur saisie', () => {
@@ -109,7 +112,7 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     expect(seq.chargeUtile.opponentValue).not.toBe(tavernGameValue(challenger, jeu));
   });
 
-  it('la SCÈNE décide : `tavernGame` sur l’entité déclare le jeu et la mise de départ (patron `NADJ 14 l.84`)', () => {
+  it('la SCÈNE décide : `tavernGame` sur l’entité déclare le jeu et la mise de départ (patron `NADJ 14 l.82`)', () => {
     poseScene([
       pnjDeScene('pnj-plantule', 'Plantule', 55, { id: 'dominos', stakeBrass: 12 }),
       pnjDeScene('pnj-muet', 'Un buveur', 35),
@@ -124,7 +127,7 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
   it.each(['al-zahr', 'imperatrice-ecarlate'] as const)('%s : le PNJ s’assied en habitué de la salle, dont la mise suit toujours', (gameId) => {
     poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55)]);
     const challenger = get().party[0]!;
-    creditBourse(get, set, challenger.id, { gold: 0, silver: 0, brass: 100 });
+    verserEnBourse(get, set, challenger.id, { gold: 0, silver: 0, brass: 100 });
     jouerALaTaverne(get, set, challenger.id, { gameId, opponent: { nature: 'pnj', id: 'pnj-plantule' }, stakeBrass: 10 });
     const p = activeSequence<TavernPayload>(get)!.chargeUtile;
     expect(p.seats!.map((s) => [s.label, s.hero])).toEqual([[nomDe(challenger), true], ['Plantule', false]]);
@@ -261,7 +264,7 @@ describe('#1279 S4-b — le PNJ authoré par PRESET (forme réelle de la campagn
 /**
  * LE NOM VIENT DE L'ENTITÉ (L2 #1548) — un PNJ de taverne renommé par l'auteur joue et s'affiche sous
  * SON nom, jamais sous le libellé d'espèce de la fiche qu'il référence. Même invariant que l'infirmerie
- * (`scenarios/arene-flow.hors-store.test.ts` « Prêtre ») : la fiche donne les VALEURS, l'entité donne le NOM — et il
+ * (`projets/jeu-de-role/suites/arene-flow.hors-store.test.ts` « Prêtre ») : la fiche donne les VALEURS, l'entité donne le NOM — et il
  * est résolu par la projection UNIQUE `sceneNpc`, pas recomposé au site.
  */
 describe('L2 #1548 — le PNJ de taverne RENOMMÉ garde son nom', () => {
@@ -326,6 +329,16 @@ describe('#1279 — la table s’ouvre sur l’offre du PROPOSEUR', () => {
 
     expect(get().tavernGames, 'la table est ouverte').toBeTruthy();
     expect(get().tavernGames!.npcId, 'sur l’offre de CELUI QUI PARLE').toBe('pnj-plantule');
+  });
+
+  it('un `endDialogue` qui la précède dans le lot ne fait pas perdre le proposeur', () => {
+    poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55, { id: 'dominos', stakeBrass: 12 })]);
+    set({ dialogue: { dialogue: { id: 'd', start: { id: 'n1' }, nodes: [] }, nodeId: 'n1', speakerId: 'pnj-plantule' } as never });
+
+    applyEffects(get, set, [{ type: 'endDialogue' }, { type: 'openTavernGames' }]);
+
+    expect(get().dialogue).toBeNull();
+    expect(get().tavernGames!.npcId).toBe('pnj-plantule');
   });
 
   it('sa table se joue contre lui seul ; les autres tables gardent leurs profils', () => {

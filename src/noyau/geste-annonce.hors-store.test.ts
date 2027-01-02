@@ -38,7 +38,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { setGrapple } from '../engine/grapple';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { entiteDeLaLigne } from './combatLog';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Weapon } from '../engine/types';
 import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
 import { surLOccupant } from './monde/zones.testkit';
@@ -209,8 +209,8 @@ describe('agir en premier : le geste, puis la Chance dépensée (C5 ; LDB 17 l.2
   });
 });
 
-describe('la Détermination contre la Psychologie : le seul fait de sa dépense (C22 ; LDB 17 l.59)', () => {
-  it('sur un Test ouvert grevé d’un malus psychologique, le journal dit la dépense sourcée par son action, rien d’autre', () => {
+describe('la Détermination contre la Psychologie : sa dépense et l’immunité qu’elle donne (C22 ; LDB 17 l.59)', () => {
+  it('sur un Test ouvert grevé d’un malus psychologique, le journal dit la dépense sourcée par son action, puis l’immunité et sa durée, rien d’autre', () => {
     const h = combattant({ id: 'h1', label: 'Hans', resolve: 2 });
     banc.setState({ battle: null, party: [h], pendingCascade: cascadeDuTest({
       actorId: 'h1', sujet: { skill: { id: 'charme' } }, base: 45, mods: [LIGNE_D_ANIMOSITE], target: 25,
@@ -219,6 +219,7 @@ describe('la Détermination contre la Psychologie : le seul fait de sa dépense 
     g().depenserLaDetermination('h1', 'immuniserALaPsychologie');
     expect(journal).toEqual([
       { sorte: 'fait', fait: { genre: 'reserve', cible: 'h1', camp: 'groupe', champ: 'resolve', valeur: -1, total: 1 }, nom: 'Hans', source: { entite: act(IMMUNITE) } },
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'h1', camp: 'groupe', valeur: 1, effetActif: { libelle: 'Détermination (immunité psy)' }, duree: { rounds: 2 } }, nom: 'Hans' },
     ]);
   });
 });
@@ -303,7 +304,7 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
     const { m, f, tranche } = esquive('gagne');
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: true } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
-      { kind: 'information', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'm', camp: 'groupe', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Max' }, actorId: 'm' },
+      { kind: 'information', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'm', camp: 'groupe', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Max', source: { entite: act('desengagement') } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
     ]);
   });
 
@@ -311,7 +312,7 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
     const { m, f, tranche } = esquive('perdu');
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: false } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
-      { kind: 'information', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'f', camp: 'ennemis', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Fritz' }, actorId: 'm' },
+      { kind: 'information', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'f', camp: 'ennemis', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Fritz', source: { entite: act('desengagement') } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
     ]);
   });
 });
@@ -423,7 +424,7 @@ describe('la traversée d’une zone se dit par les faits de ses ops, sourcés p
   });
 });
 
-describe('donner un objet se dit par le geste quand aucun fait de possession ne le dit (C14 ; LDB 58 l.9)', () => {
+describe('donner un objet se dit par le geste quand aucun fait de possession ne le dit (C14 ; LDB 57 l.9)', () => {
   const h = () => combattant({ id: 'h', label: 'Hans', items: [objet('e', EPEE, 'melee')] });
   const avec = (destinataire: object) => banc.setState({ mode: 'exploration', battle: null, ...destinataire });
 

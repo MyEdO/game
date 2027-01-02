@@ -13,7 +13,7 @@ import { bibliothequeDeLHote } from './catalogue';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Bouton, Choix, Entite, Formulaire } from './elements';
 import type { ZonesDuCompendium } from './compendium';
-import { datasetArray, datasetObject, setDataset, setEnTete } from '../data/overrides';
+import { datasetArray, setDataset, setEnTete } from '../data/overrides';
 import { hash32 } from '../lib/hash';
 import { rangee } from '../data/schemas/defs/sante/mutationTables';
 import { traitCapabilitiesSchema } from '../data/schemas/defs/creatures/traits';
@@ -166,7 +166,7 @@ describe('compendium', () => {
     const r = compendium(boutonDe(ecrit, 'enregistrer').jeu);
     expect([r.donnees!.fichier, r.donnees!.avant, r.donnees!.texte.includes('Libellé édité')]).toEqual(['talents.json', hash32(avant), true]);
     const fermee = compendium({ compendium: { geste: 'enregistrement', reussi: true } }).zones;
-    expect(fermee['compendium.atelier'].map((e) => e.id)).toEqual(['modifier', 'creer']);
+    expect(fermee['compendium.atelier'].map((e) => e.id)).toEqual(['modifier', 'creer', 'dupliquer']);
     expect(fermee['compendium.fiche'][0].nom).toBe('Libellé édité');
   });
 
@@ -330,7 +330,7 @@ describe('compendium', () => {
     compendium({ ouvrir: true });
     for (const g of [{ geste: 'famille', famille: categoryByKey('seaPerils')!.group }, { geste: 'categorie', categorie: 'seaPerils' }]) compendium({ compendium: g });
     const atelier = compendium({ compendium: { geste: 'modifier' } }).zones['compendium.atelier'];
-    const rang = datasetObject('seaPerils').detroits.findIndex((d) => d.id === 'faible');
+    const rang = catalogueDuProcessus()['sea-perils.json'].detroits.findIndex((d) => d.id === 'faible');
     const formulaire = atelier.find((e): e is Formulaire => e.type === 'formulaire' && e.id === `identifier/detroits/${rang}`)!;
     expect(formulaire.champs.map((c) => [c.type, c.type === 'fixe' ? c.valeur : null])).toEqual([['fixe', ['detroits', rang]], ['saisieTexte', null]]);
     const renomme = compendium({ type: 'identifier', args: [['detroits', rang], 'tres-faible'] }).zones['compendium.atelier'];

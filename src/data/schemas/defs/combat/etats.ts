@@ -2,7 +2,7 @@ import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 /**
  * Schéma de `etats.json`, d'où dérive `EtatData` (`src/data/index.ts`). `effects` (`TriggeredEffect[]`) et
  * son `Flow` récursif : MÊME algèbre que talents.json (`engine/flowCore.ts`), PROMUE dans
- * `grammaire/mecanique/opsRecursives.ts` (`flowSchema`/`conditionSchema`/`triggeredEffectSchema`).
+ * `grammaire/mecanique/declarationsRecursives.ts` (`flowSchema`/`conditionSchema`/`triggeredEffectSchema`).
  * `icon` et `maison` sont des clés d'ENVELOPPE, posées par la fabrique.
  */
 import { z } from 'zod';
@@ -16,12 +16,13 @@ import { stakeFormSchema } from '../../grammaire/valeurs/enjeu';
 import { document } from '../../grammaire/document';
 import { autreSortieSchema, exigenceDeSortieSchema, META_DE_L_EXIGENCE } from '../../grammaire/mecanique/tests';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
-import { executeesDe, mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { jetSchema, refuserHorsDUneSortie, retireParSoinsSchema } from '../../grammaire/mecanique/valeursDOp';
 import { REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { ref, refs } from '../../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { champsDeMarque, META_DE_LA_MARQUE } from '../../grammaire/marque';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 export const file = 'etats.json';
 export const famille = 'entite';
@@ -43,7 +44,7 @@ const recoverSchema = nommerChamps(z.strictObject({
   /** Rounds consacrés avant chaque Test. Absent : le Test se joue aussitôt. MDG 70 l.25 */
   rounds: z.number().int().min(1).optional(),
   /** MDG 56 l.135-154 ; MSRC 39 l.255-257 */
-  ensuite: executeesDe().optional(),
+  ensuite: opsExecutees().optional(),
   /** SWC 05 l.101 ; EDOC 044 l.103 ; EW 17 l.20 */
   stations: refs('station', { min: 1 }).optional(),
   exige: exigenceDeSortieSchema.optional(),
@@ -95,14 +96,18 @@ const doc = document(
     retireParSoins: retireParSoinsSchema.optional(),
     /** LDB 16 l.56/70/84/92/107/117 ; LDB 62 l.248. */
     persistsAfterCombat: z.boolean().optional(),
+    /** LDB 16 l.35-40 ; LDB 47 l.275 */
+    faitAccompli: z.literal(true).optional(),
     /** LDB 16 l.105 */
     aStabiliserAvantLeRepos: z.literal(true).optional(),
     /** LDB 16 l.95 ; CRB 042 l.93-95 */
     renduParLeRepos: z.literal(true).optional(),
+    /** CRB 042 l.47 */
+    retireParLaToilette: z.literal(true).optional(),
     /** CRB 042 l.135 */
     heuresParDefaut: formulaSchema.optional(),
     /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 42 l.11. */
-    aLaSortie: executeesDe().optional(),
+    aLaSortie: opsExecutees().optional(),
     /** MDG 70 l.74 */
     sansVirage: z.literal(true).optional(),
     /** EDOC 044 l.99, l.103 */
@@ -122,12 +127,14 @@ const doc = document(
     /** EDOC 044 l.74-99 ; EW 17 l.24-28 ; EW 19 l.139 */
     reparation: mecaniqueDe({}).reparationDeCritique.optional(),
     ...champsDeMarque,
+    rendu: ref('rendu').optional(),
   },
   {
     condition: { label: 'Condition du livre', hint: 'Sa pose gagnée fait perdre le Momentum au cœur 5e' },
     passive: { label: 'Effets passifs', hint: 'Effets mécaniques appliqués en continu tant que l’État est actif' },
     localisation: { label: 'Localisation de coque', hint: 'La partie du navire que l’État frappe : ses effets passifs ne pèsent que sur les propulsions de cette localisation ; vide : sur tout le navire' },
     effects: { label: 'Effets déclenchés' },
+    rendu: { label: 'Rendu', hint: 'Rendu visuel et sonore de l’État quand il prend son porteur (`rendus.json`), sous sa vignette ; absent : son nom seul' },
     gating: { label: 'Restrictions Action/Mouvement/défense', hint: 'Limite Action/Mouvement/défense pendant l’État' },
     gravite: { label: 'Sévérité' },
     perStack: { label: 'Par cumul', hint: 'L’effet se recalcule à chaque palier de cumul, pas une seule fois' },
@@ -151,7 +158,9 @@ const doc = document(
     blessureRetenueParPion: { label: 'Une Blessure retenue par pion', hint: 'Chaque pion porté retient une Blessure que nul soin ne rend' },
     retireParSoins: { label: 'Retiré par un Test de soin', hint: 'L’acte de soin qui retire l’État, de soi ou d’autrui' },
     persistsAfterCombat: { label: 'Persiste hors combat' },
+    faitAccompli: { label: 'Fait accompli', hint: 'La fin du Sort qui l’a posé sans durée ne le retire pas' },
     aStabiliserAvantLeRepos: { label: 'À stabiliser avant le repos', hint: 'Son porteur ne tire rien d’une nuit de repos' },
+    retireParLaToilette: { label: 'Retiré par la toilette', hint: 'Se laver et se changer retire l’État en entier' },
     renduParLeRepos: { label: 'Rendu par le repos', hint: 'Une nuit de repos en retire tous les pions qu’aucune autre cause ne tient' },
     heuresParDefaut: { label: 'Durée par défaut (heures)', hint: 'Un pion posé sans durée, sans verrou et hors d’un Critique tombe après ce nombre d’heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     aLaSortie: { label: 'À la sortie', hint: 'Effets joués quand le dernier pion de cet État quitte son porteur, quelle que soit la voie, sans tirer de dé ni créer d’objet' },
@@ -190,8 +199,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-/** #1816 ; #6165 */
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

@@ -3,28 +3,31 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { degatsSubis } from '../engine/repair';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { seedBattleRng } from './battleRng';
 import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { draineCascade, draineEtapes, tirerLesLocalisations } from './cascade.testkit';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { spawnEnemy } from './monde/spawn';
-import { emptyScene } from './monde/scene';
-import { toucheAuJetPose, type AttackResult, type JetDePiece } from '../engine/combat';
+import { toucheAuJetPose } from '../engine/toucheResolue';
+import { type AttackResult, type JetDePiece } from '../engine/modeDeCombat';
 import { damageArmour } from '../engine/items/usure';
-import { hasCondition, COND, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant, Weapon, ItemInstance, HitLocation } from '../engine/types';
 import type { CoupDeTouche } from './pendings/critique';
-import { evaluateMissile } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
 import { findSpellById } from '../data';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -38,12 +41,12 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endu
 const SANS_PA = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 const PA3 = { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 };
 const mk = (camp: Combatant['camp'], id: string, p: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, label: id, camp, important: true, characteristics: { ...CHARS },
+  (combattantDeTest({
+    id, label: id, camp, important: true, characteristics: { ...CHARS },
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [], fate: 0, activeEffects: [], liveTraits: [],
     armour: { ...SANS_PA }, ...p,
-  }) as unknown as Combatant);
+  }));
 /** Une pièce PORTÉE sur toutes les Localisations — la Déviation d'un héros la sacrifie (LDB 63 l.30). */
 const piece = (): ItemInstance =>
   ({ uid: 'arm1', name: 'Maille', kind: 'armor', equipped: true, pa: 3, locs: [...LOCALISATIONS_DE_COUP], qualities: [] } as unknown as ItemInstance);

@@ -2,7 +2,7 @@ import { nommerChamps, nommerNoeud, metaDesChamps } from '../../grammaire/meta';
 /** VDM 84-93 ; EER 040 l.15 ; EER 084 l.7-423. */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
-import { affinerAvecCatalogues, ref, refs, type PorteeLocale } from '../../grammaire/ref';
+import { ref, refs, type PorteeLocale } from '../../grammaire/ref';
 import { jugerLaNature } from '../../grammaire/etatMagique';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire/prose';
 import { listeCle, ouvrirPortees } from '../../grammaire/collection-cle';
@@ -16,6 +16,7 @@ import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { plageSchema } from '../../grammaire/valeurs/plages';
 import { castingNumberModSchema, magieDuChaosSchema } from '../../grammaire/valeurs/incantation';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 
 export const file = 'arcane-phenomena.json';
 export const famille = 'config';
@@ -28,6 +29,7 @@ export const phenomenonTestSchema = enumNomme({
   incantation: 'Incantation',
   focalisation: 'Focalisation',
   dissipation: 'Dissipation',
+  'langue-magick': 'Langue (Magick)',
 });
 
 
@@ -58,16 +60,22 @@ const testMod = nommerChamps(z.strictObject({
 
   drMax: z.number().optional(),
 
-  drDie: nommerChamps(z.strictObject({ faces: z.number(), divide: z.number(), perRound: z.boolean().optional() }), {
+  /** Le dé que tire le phénomène à chaque Round, divisé et arrondi au supérieur. VDM 87 l.63, l.69 */
+  drDie: nommerChamps(z.strictObject({ faces: z.number(), divide: z.number() }), {
     faces: { label: 'faces du dé' },
     divide: { label: 'diviser' },
-    perRound: { label: 'par Round' },
   }).optional(),
   scope: scope.optional(),
   /** VDM 84-93. */
   windRestricted: z.boolean().optional(),
   /** Ne compte que sur un Test réussi. EER 084 l.7 */
   surReussite: z.literal(true).optional(),
+  /** Ce que vaut le modificateur quand un des deux dés du Test montre ce chiffre, à la place de `dr`. EDO 21 l.25 */
+  siLeDe: nommerChamps(z.strictObject({ contient: z.number().int().min(0).max(9), dr: diceSpecSchema, imparfaite: enumNomme({ mineure: 'Mineure', majeure: 'Majeure' }).optional() }), {
+    contient: { label: 'l’un des deux dés' },
+    dr: { label: 'DR' },
+    imparfaite: { label: 'Incantation Imparfaite' },
+  }).optional(),
   /** Valeur maison ÉDITABLE portant sa justification, quand le RAW ne chiffre qu'une fourchette sans
    *  cas général (AGENTS.md règle 7 ; #831). Comptée comme citation par `citationCoverage.mjs`. */
   maison: maisonSchema.optional(),
@@ -76,10 +84,11 @@ const testMod = nommerChamps(z.strictObject({
   tests: { label: 'Tests' },
   dr: { label: 'DR' },
   drMax: { label: 'DR maximal' },
-  drDie: { label: 'dé de DR' },
+  drDie: { label: 'dé de DR', hint: 'Tiré à chaque Round, quand la scène n’écrit pas le DR' },
   scope: { label: 'portée' },
   windRestricted: { label: 'Vent restreint' },
   surReussite: { label: 'si le Test réussit' },
+  siLeDe: { label: 'quand le dé montre', hint: 'Ce DR remplace alors celui du modificateur' },
   maison: { label: 'arbitrage maison' },
   source: { label: 'source' },
 });
@@ -125,8 +134,6 @@ export const phenomenonKindSchema = enumNomme({
 
 /** Les tables du chapitre, que désignent `fluxTableId` et `tableId`. */
 const TABLES = { collection: 'tables', catalogue: 'tables arcaniques' } as const satisfies PorteeLocale;
-
-const attestedNote = nommerChamps(z.strictObject({ source: sourceRefSchema }), { source: { label: 'source' } });
 
 const tableArcanique = tableTiree(
   nommerChamps(z.strictObject({
@@ -240,16 +247,13 @@ const doc = document(
 
       critOnTens: z.boolean().optional(),
 
-      daemonsDoubled: z.boolean().optional(),
-
-      singleWind: z.boolean().optional(),
+      /** Les Sorts et les Rituels lancés près de lui appellent deux fois plus de créatures de ce Trait. VDM 87 l.63, l.69 */
+      doubleLesInvocationsDe: ref('trait').optional(),
 
       /** Seuls se lancent les Sorts des Vents que porte son occurrence. TOS 27 l.44 */
       seulsSesVents: z.literal(true).optional(),
 
       cancelsTraitId: ref('trait').optional(),
-
-      refractedWindsOnly: attestedNote.optional(),
 
       stonePropertySlots: nommerChamps(z.strictObject({ max: z.number(), maison: maisonSchema.optional(), source: sourceRefSchema }), {
         max: { label: 'maximum' },
@@ -264,8 +268,10 @@ const doc = document(
         source: { label: 'source' },
       }).optional(),
 
-      overcastPerSpell: nommerChamps(z.strictObject({ dice: diceSpecSchema, source: sourceRefSchema }), {
+      /** Les DR que le lieu verse à la Surincantation de chaque Sort lancé, sur un axe au hasard. VDM 85 l.103 */
+      overcastPerSpell: nommerChamps(z.strictObject({ dice: diceSpecSchema, maison: maisonSchema.optional(), source: sourceRefSchema }), {
         dice: { label: 'dés' },
+        maison: { label: 'arbitrage maison' },
         source: { label: 'source' },
       }).optional(),
 
@@ -290,11 +296,9 @@ const doc = document(
       influenceMalveillante: { label: 'influence malveillante' },
       devient: { label: 'devient', hint: 'Les nuits où l’astre est plein, et pour toujours au bout du nombre d’années' },
       critOnTens: { label: 'critiques sur les dizaines' },
-      daemonsDoubled: { label: 'démons doublés' },
-      singleWind: { label: 'Vent unique' },
+      doubleLesInvocationsDe: { label: 'invocations doublées', hint: 'Le Trait des créatures que ses Sorts et ses Rituels appellent deux fois plus nombreuses' },
       seulsSesVents: { label: 'aucun Sort d’un autre Vent' },
       cancelsTraitId: { label: 'Trait annulé' },
-      refractedWindsOnly: { label: 'Vents réfractés uniquement' },
       stonePropertySlots: { label: 'emplacements de propriétés de pierre' },
       fluxTableId: { label: 'table de flux' },
       controlFlux: { label: 'contrôle du flux' },

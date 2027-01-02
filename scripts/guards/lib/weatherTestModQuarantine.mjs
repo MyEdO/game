@@ -1,4 +1,4 @@
-// QUARANTAINE d'import du CANAL de la météo (EDOC 052 l.35, #341 ; MDG 63 l.26, #1936 ; #6655). Les étages
+// QUARANTAINE d'import du CANAL de la météo (EDOC 052 l.33, #341 ; MDG 63 l.26, #1936 ; #6655). Les étages
 // propriétaires de son LECTEUR vivent dans deux couches (`src/engine`, `src/noyau`) qu'aucun dossier
 // `interne/` ne regroupe (#2724) : seuls ces étages l'importent.
 // Module ESM pur (node nu).
@@ -21,4 +21,4 @@ export function scanNamedImport(contenu, symbol) {
 
 /** Le LECTEUR du canal : seuls les étages de Test canoniques peuvent l'importer. POSIX relatifs à la racine du repo. */
 export const CHANNEL_SYMBOL = 'lignesDuCiel';
-export const CHANNEL_ALLOWED = ['src/engine/combat.ts', 'src/noyau/ligneDeJet.ts', 'src/noyau/travelPostes.ts'];
+export const CHANNEL_ALLOWED = ['src/engine/modificateursDAttaque.ts', 'src/noyau/ligneDeJet.ts', 'src/noyau/travelPostes.ts'];

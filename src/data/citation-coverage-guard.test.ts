@@ -117,10 +117,10 @@ describe('garde-fou « citation par entrée » — couverture source:{book,page}
     expect(audit.cited).toBe(audit.total);
     expect(audit.missing).toEqual([]);
 
-    // MORSURE : une source de RANGÉE retirée est comptée manquante ET nommée par son chemin d'ids.
+    // MORSURE : une RANGÉE sans source ni adresse est comptée manquante ET nommée par son chemin d'ids.
     const cible = reel[0].entries[3];
     const mute = reel.map((d, i) =>
-      i === 0 ? { ...d, entries: d.entries.map((e, j) => (j === 3 ? { ...e, source: undefined } : e)) } : d,
+      i === 0 ? { ...d, entries: d.entries.map((e, j) => (j === 3 ? { ...e, source: undefined, descRef: undefined } : e)) } : d,
     );
     const rouge = auditDataset(mute);
     expect(rouge.total).toBe(audit.total);

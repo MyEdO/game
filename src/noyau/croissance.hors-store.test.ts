@@ -14,7 +14,8 @@ import { avecLaPosition } from './compagnies';
 import { currentMarket } from './landMarketFlow';
 import { currentPort } from './portFlow';
 import { conditionCtxDe } from './bourseFlow';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { type Condition } from '../engine/flowCore';
 import { placeServices, type MapPlace, type MarcheDAuteur, type PlaceService } from './worldMap';
 import { richesseEcrite, tailleEcrite } from '../engine/croissances';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -102,7 +103,7 @@ describe('la Taille et la Richesse en jeu d’un lieu, relevées par les paliers
     const colonie = lieu(ICI, { taille: 1, richesse: 1, market: MARCHE, croissance: croissance(), services: etablissements(LIEU_DE_SPECTACLE, 5) });
     const banc = monter(colonie);
     expect([auMarche(banc), tailleEcrite(colonie), richesseEcrite(colonie)]).toEqual([[2, 2], 1, 1]);
-    expect(placeServices(colonie, undefined, CATALOGUE).find((sv) => sv.category === 'marche')?.market).toEqual(MARCHE);
+    expect(placeServices(colonie, undefined, CATALOGUE).find((sv) => sv.market)?.market).toEqual(MARCHE);
   });
 });
 

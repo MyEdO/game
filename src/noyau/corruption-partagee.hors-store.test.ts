@@ -1,7 +1,7 @@
 /**
  * #7465 — le lien d'un familier partage l'EXPOSITION à la Corruption, jamais le gain : maître et bête liée font chacun leur
  * Test, une seule fois par source ; la bête la subit comme un humain et la garde. Joué par la porte d'une feuille
- * (`applyLeafOps`) et par la fin de rencontre (`openCombatEndCascade`). ADE3 70 l.47
+ * (`applyLeafOps`) et par la fin de rencontre (`openCombatEndCascade`). ADE3 70 l.45
  */
 import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -21,7 +21,7 @@ import type { SourceDExposition } from '../engine/ops/contexte';
 import { ecrireLeCorpsDeLaBete, type Possession, type PossessionVivante } from '../engine/possession';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, EffectSource } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyLeafOps } from './effets/ops';
 import { expositionEnJeu } from './corruptionFlow';
@@ -75,7 +75,7 @@ const jouer = (reussi: boolean) => {
 };
 const rater = () => jouer(false);
 
-describe('l’Exposition se partage, dans les deux sens (ADE3 70 l.47)', () => {
+describe('l’Exposition se partage, dans les deux sens (ADE3 70 l.45)', () => {
   it.each(['maitre', 'bete'] as const)('%s exposé : un Test chacun, au même niveau, à la même nature et Difficulté', (qui) => {
     poser(familier('pos-a', maitre.id));
     exposer(qui === 'maitre' ? maitre.id : 'pos-a');
@@ -176,7 +176,7 @@ describe('l’Exposition se partage, dans les deux sens (ADE3 70 l.47)', () => {
   });
 });
 
-describe('la bête subit la Corruption comme un humain (ADE3 70 l.47)', () => {
+describe('la bête subit la Corruption comme un humain (ADE3 70 l.45)', () => {
   it('son Test s’ouvre au siège de son maître, sa fenêtre et son jet le nomment', () => {
     poser(familier('pos-a', maitre.id));
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [maitre.id]: 1 }, slots: [0, 1, 0, 0] } });
@@ -232,7 +232,7 @@ describe('la bête subit la Corruption comme un humain (ADE3 70 l.47)', () => {
   });
 });
 
-describe('la fin de rencontre partage l’Exposition (LDB 19 l.27 ; ADE3 70 l.47)', () => {
+describe('la fin de rencontre partage l’Exposition (LDB 19 l.27 ; ADE3 70 l.45)', () => {
   const finDuCombat = (bete: Bete) => {
     banc.setState({ party: [maitre] });
     g().lancerLaScene(testScene());

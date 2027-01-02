@@ -10,9 +10,11 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
 import { bibliothequeDe, collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { composerLaComposition, texteDuRefus, type Livre } from '../../data/schemas/catalogue/composition';
-import { buildHero, newDraft, withCareer, withSexe, withSpecies, type CreatorDraft } from './brouillon';
+import { buildHero, withSexe } from './choixDuBrouillon';
+import { newDraft, withCareer, withSpecies, type CreatorDraft } from './tiragesDuBrouillon';
 import { avecLePhysique } from './remplir.testkit';
-import { apresLeGeste, rubriquesDeLaPage, type PageDeCreation, type RubriqueDeCreation } from './vueDeLaCreation';
+import { apresLeGeste, type RubriqueDeCreation } from './pagesDeLaCreation';
+import { rubriquesDeLaPage, type PageDeCreation } from './vueDeLaCreation';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const RACE = 'race-du-livre-de-test';

@@ -7,9 +7,10 @@
  * distingue de la fouille répétable de la table de fixture.
  */
 import { describe, expect, it } from 'vitest';
+import { EXTENUE, resolution } from '../engine/resolution.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import type { Difficulty } from '../engine/types';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -22,10 +23,10 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { joursParSemaine } from '../engine/clock';
 import { avecLaPosition } from './compagnies';
 import { activitesDuSite, refusDeFouillerLeSite, siteEnVue, visiterLeSite } from './sites';
-import { COND } from '../engine/conditions';
 import { garanti } from '../lib/garanti';
 import { premierTour } from './tourDeCampagne/reglage';
 import { FOUILLES, OBJETS, REGLE_DU_SITE, RUINES, carteAuSite, poserLaTableDesSites, poserLesRangees } from './sites.testkit';
+import { COND } from '../engine/etatsNommes';
 
 const SOURCE = { book: 'lustria', page: 208 } as const;
 const RUINEE = 'site-fixture-ruinee';
@@ -41,7 +42,7 @@ const GRAINE_A_TROUVAILLES = 3;
 
 const defense = ({ id, difficulte }: (typeof VAGUES)[number], rang: number): ActivityDef => ({
   id, type: 'activities', label: id, icon: 'interface/rechercher', contexts: [], source: SOURCE, rule: { id: REGLE_DU_SITE, type: 'regle' },
-  test: { skill: { id: 'perception' }, difficulty: difficulte }, failExtenue: true, defense: rang, stake: 'Une vague.', stakeForm: 'descripteur',
+  resolution: resolution({ skill: { id: 'perception' }, difficulty: difficulte }, [], [[EXTENUE]]), defense: rang, stake: 'Une vague.', stakeForm: 'descripteur',
 } as ActivityDef);
 const rangeeDeFixture = (id: string, fouilles: string[]) => ({ id, min: 1, max: 1, label: id, descRef: adresseDeTest(SOURCE.book), fouilles, repetable: true as const });
 

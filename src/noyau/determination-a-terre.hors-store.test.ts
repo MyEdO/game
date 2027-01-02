@@ -12,12 +12,14 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { actionGate } from './actionRegistry';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { hasCondition, raisonRefusDetermination, projeterLesEtats } from '../engine/conditions';
-import { findConditionById } from '../data/index';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ConditionInstance } from '../engine/types';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -34,7 +36,7 @@ function setup(pb: number, resolve: number, inst: Partial<ConditionInstance> = {
   const H = b.combatants.find((c) => c.camp === 'groupe')!;
   H.engagedWith = [];
   H.resolve = resolve;
-  H.wounds.current = pb;
+  poserLesBlessures(H, { ...H.wounds, current: pb });
   projeterLesEtats(H, [{ id: 'a-terre', value: 1, ...inst }] as ConditionInstance[]);
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, acted: false } });
   return { H };
@@ -44,7 +46,7 @@ const vivant = (id: string): Combatant => banc.getState().battle!.combatants.fin
 
 describe('Détermination — « Retirez un État » relève d’À Terre à 0 Blessure (LDB 17 l.61)', () => {
   it('la donnée déclare le soin de la dépense', () => {
-    expect(findConditionById('a-terre')!.resolveHeals, 'sans ce champ, la règle l.61 n’a plus de porteur').toBe(1);
+    expect(entreeDe('etats', 'a-terre', catalogueDuProcessus())!.resolveHeals, 'sans ce champ, la règle l.61 n’a plus de porteur').toBe(1);
   });
 
   it('0 PB + 1 Détermination → `depenserLaDetermination` : État retiré, 1 PB regagné, point débité, le fait du soin au journal', () => {

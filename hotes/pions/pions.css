@@ -14,7 +14,7 @@
 /* celui qu'on peut viser le prend partout dans son contour, entre ses jambes comprises */
 .pion.ciblable .corps { pointer-events: bounding-box; }
 .plateau-sol [data-navire].glisse { transition: transform .45s ease; } /* `glisserLesNavires`, `ecranDeCombat.ts` */
-.repere { pointer-events: none; }
+.repere { pointer-events: none; z-index: 3001; }
 /* la corde tendue d'un grappin (`poserLaCorde`) : son cerne, son chanvre, ses torons */
 .pion > .corde { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .corde path { fill: none; stroke-linecap: round; stroke: #c2a26a; stroke-width: 2.6; }
@@ -40,6 +40,8 @@
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, #09070be0, #09070b91 10%, transparent 25%), linear-gradient(0deg, #08070be0, transparent 22%);
 }
+/* Sans barre d'action à porter, le bas du champ reste clair : ce qui s'y joue se lit. */
+.combat-ecran:not(:has(#barre))::before { background: linear-gradient(90deg, #09070be0, #09070b91 10%, transparent 25%), linear-gradient(0deg, #08070b8c, transparent 20%); }
 .combat-tete { position: absolute; z-index: 6; inset: max(12px, env(safe-area-inset-top,0px)) var(--bord) auto; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
 .combat-tete button { pointer-events: auto; }
 .annonce-du-coup { position: absolute; top: 16px; left: 50%; z-index: 3; }
@@ -49,25 +51,26 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); mask-composite: intersect; }
 .pion .corps { transition: transform .5s ease; }
-.pion .halo { fill: rgba(110,180,240,.34); transition: fill .2s; filter: blur(5px); }
-.pion.camp-ennemis .halo { fill: rgba(255,84,50,.42); }
-.pion .corps { filter: drop-shadow(0 0 1.5px rgba(150,205,250,.95)); }
-.pion.camp-ennemis .pv-fig i { background: #d9482f; }
-.pion.camp-ennemis .corps { filter: drop-shadow(0 0 1px #ff6040) drop-shadow(0 0 4px rgba(255,84,50,.9)); }
+.pion > .figurant { position: absolute; pointer-events: none; transform-origin: 150px 190px; }
+.pion.en-jeu .corps { opacity: 0; }
+.pion .halo { fill: transparent; transition: fill .2s; filter: blur(5px); }
 .pion:is(.actif, .en-main) .halo { fill: rgba(255,226,166,.55); }
 .pion.camp-ennemis.actif .halo { fill: var(--halo-ennemi); }
 .pion.cible .halo, .pion.ciblable .halo { fill: rgba(224,85,58,.6); }
 .pion:is(.actif, .en-main) .socle { stroke-width: 3.6; }
 .pion:is(.actif, .en-main)::before { content: ""; position: absolute; left: 50%; top: calc(130px - var(--haut) - 26px); width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); background: var(--or-eclat); box-shadow: 0 0 10px var(--halo-vif); animation: flotte 1s ease-in-out infinite; }
 .pion.camp-ennemis.actif::before { background: var(--ennemi-vif); box-shadow: 0 0 10px var(--halo-ennemi); }
+.pion.actif.dit::before { opacity: 0; }
 @keyframes flotte { 50% { transform: translateX(-50%) translateY(-5px) rotate(45deg); } }
 .pion .pv-fig { position: absolute; left: 31px; width: 38px; top: calc(130px - var(--haut)); height: 6px; background: #0d0806; box-shadow: 0 0 0 .8px rgba(233,220,192,.55); border-radius: 1px; }
-.pion .pv-fig i { display: block; height: 4px; margin: 1px; max-width: calc(100% - 2px); background: #6fae5a; transition: width .3s; }
+.pion.couche .pv-fig { top: 98px; transition: top .3s; }
+.pion.couche:is(.actif, .en-main)::before { top: 76px; }
+.pion .pv-fig i { display: block; height: 4px; margin: 1px; max-width: calc(100% - 2px); background: #b9412c; transition: width .3s; }
 .pion.couche .corps { transform: var(--gisant); }
 .pion.gisant .pv-fig, .pion.sorti .pv-fig { opacity: 0; }
 .pion.sans-blessures .pv-fig { display: none; }
 .pion.gisant .socle { opacity: .5; }
-:is(.pion.sorti, .pion.hors-plan, .pion.inapercu) .figurine { opacity: .45; }
+:is(.pion.sorti, .pion.hors-plan, .pion.inapercu) :is(.figurine, .figurant) { opacity: .45; }
 .pion.hors-plan .pv-fig { opacity: .45; }
 .pion.camp-neutre .halo { fill: rgba(233,220,192,.4); }
 .pion.camp-neutre .corps { filter: drop-shadow(0 0 1.5px rgba(255,244,214,.95)); }
@@ -81,12 +84,12 @@
 .pion.camp-neutre .insigne { left: 34px; top: calc(130px - var(--haut) - 54px); width: 32px; height: 32px; }
 .pion.camp-neutre .insigne svg { width: 28px; height: 28px; }
 /* un but au sol hors de la vue : une flèche au bord du champ, à la teinte du camp qui le tient */
-.fleches-des-buts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.fleche-du-but { --teinte: var(--but-aucun); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--teinte); border-radius: 50%; background: rgba(var(--gs-noir, 14, 8, 4), .72); color: var(--teinte); pointer-events: auto; cursor: pointer; }
-.fleche-du-but[data-camp="groupe"] { --teinte: var(--but-groupe); }
-.fleche-du-but[data-camp="ennemis"] { --teinte: var(--but-ennemis); }
-.fleche-du-but:hover { background: var(--teinte); color: rgb(var(--gs-noir, 14, 8, 4)); }
-.fleche-du-but > i { width: 0; height: 0; border: 9px solid transparent; border-left: 15px solid currentColor; border-right: 0; transform: rotate(var(--vers)); }
+.fleches-des-reperes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fleche-du-repere { --teinte: var(--but-aucun); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--teinte); border-radius: 50%; background: rgba(var(--gs-noir, 14, 8, 4), .72); color: var(--teinte); pointer-events: auto; cursor: pointer; }
+.fleche-du-repere[data-camp="groupe"] { --teinte: var(--but-groupe); }
+.fleche-du-repere[data-camp="ennemis"] { --teinte: var(--but-ennemis); }
+.fleche-du-repere:hover { background: var(--teinte); color: rgb(var(--gs-noir, 14, 8, 4)); }
+.fleche-du-repere > i { width: 24px; height: 20px; background: currentColor; clip-path: polygon(0 34%, 50% 34%, 50% 0, 100% 50%, 50% 100%, 50% 66%, 0 66%); transform: rotate(var(--vers)); }
 /* la ville 3D d'un combat sans cases (`villeVueDeHaut`), à la taille du champ qui la couvre : elle déborde le cadre des pions */
 .ville-du-combat { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .ville-du-combat + .champ-de-bataille .plateau-cadre { overflow: visible; -webkit-mask-image: none; mask-image: none; }
@@ -111,7 +114,9 @@
 .portees .aires path { fill: var(--zone); stroke: var(--zone); }
 .portees .bord { fill: none; stroke: var(--zone); stroke-width: calc(var(--joint) + 4px / var(--k, 1)); stroke-linejoin: round; }
 .nappe { fill: currentColor; fill-opacity: .34; stroke: currentColor; stroke-width: calc(2px / var(--k, 1)); }
-.nappe.menace { color: #d11a1a; }
+.nappe-de-cases { fill: currentColor; fill-opacity: .34; }
+.nappe-de-cases .bord { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
+.nappe.menace, .nappe-de-cases.menace { color: #d11a1a; }
 .zone-visee { fill: #3fd0c9; fill-opacity: .34; stroke: #3fd0c9; stroke-width: calc(2.5px / var(--k, 1)); }
 .zone-visee.invalide { fill: #777777; stroke: #777777; }
 .chemin path { fill: none; stroke-linecap: round; }
@@ -156,26 +161,51 @@
   .combat-ecran > :is(.main, .attente-du-tour) { padding-inline: 4px; }
 }
 .combat-ecran.recit-pose > :not(.combat-tete, .champ-de-bataille, .main, .pause, .gs-recit, .ecran-plein), .combat-ecran.recit-pose .marques-d-etat { visibility: hidden; }
+.pion > :is(.marques-d-etat, .calque-d-effets), .pion.en-jeu > .figurant { transition: opacity .3s, filter .45s; }
+/* entre deux actions, les noms d'États ne clignotent pas : ils reviennent quand le plateau se tait */
+.pions:not(.dit) .marques-d-etat { transition-delay: .7s; }
+.pions.dit .marques-d-etat, .pion.dit:not([data-emoi]) > .calque-d-effets { opacity: 0; }
+.pion.gisant:not(:hover) > .marques-d-etat { visibility: hidden; }
+/* pendant un échange, ceux qui n'y sont pas passent dans l'ombre ; qui le cache n'est plus qu'une silhouette */
+.pions.en-vedette > .pion:not(.en-vedette, .actif) > :is(.figurant, .figurine) { filter: brightness(.58) saturate(.6); transition: opacity .2s, filter .25s; }
+.pions.en-vedette > .pion:not(.en-vedette, .actif) > .pv-fig { opacity: .3; }
+.pions.en-vedette > .pion > .marques-d-etat { opacity: 0; }
+.pions.en-vedette > .pion:not(.emu) > .calque-d-effets { opacity: .35; }
+.pion.en-retrait:is(.actif, .cible, .en-vedette) > :is(.figurant, .figurine) { opacity: .55; transition: opacity .2s, filter .2s; }
+.pion.en-retrait:not(.actif, .cible, .en-vedette) > :is(.figurant, .figurine) { opacity: .4; filter: brightness(.3) !important; transition: opacity .2s, filter .2s; }
+.pion.en-retrait:not(.actif, .cible, .en-vedette) > :is(.calque-d-effets, .pv-fig, .marques-d-etat), .pion.emu > .calque-d-effets { opacity: 0; }
 .combat-ecran.recit-pose > .main { inset: 0; max-height: none; }
 /* la fiche d'un combattant (`ficheDeScene`) couvre le combat entier, son coin compris */
 .combat-ecran.recit-pose > .main.grande-scene { z-index: 20; max-height: none; }
 .combat-ecran.recit-pose > .champ-de-bataille { filter: brightness(.4); }
-.pion.tire .figurine { animation: recul .3s ease-out; }
+/* pris de peur, il tremble ; brisé, il sanglote */
+/* qui tient debout respire, chacun à son rythme (`confier`) ; gravement blessé, il halète */
+.pion.en-jeu:not(.couche) > .figurant { animation: respire var(--souffle) ease-in-out var(--retard) infinite; }
+.pion.en-jeu.essouffle:not(.couche) > .figurant { animation-duration: 1.3s; }
+@keyframes respire { 50% { scale: 1 1.014; } }
+.pion[data-emoi="effroi"] > :is(.figurine, .figurant) { animation: tremble .13s steps(2, jump-none) infinite alternate; }
+.pion[data-emoi="deroute"] > :is(.figurine, .figurant) { animation: sanglote .7s ease-in-out infinite alternate; }
+@keyframes tremble { from { transform: translateX(-.7px); } to { transform: translateX(.7px); } }
+@keyframes sanglote { 40% { transform: translateY(0); } 100% { transform: translateY(1.6px); } }
+.pion.tire :is(.figurine, .figurant) { animation: recul .3s ease-out; }
 @keyframes recul { 30% { transform: translateX(-4px); } }
 .pion.frappe .corps { animation: frappe .45s ease-out; }
-@keyframes frappe { 0% { filter: brightness(2.6) sepia(1) saturate(5) hue-rotate(-25deg); } 30% { transform: translate(calc(var(--ux) * var(--reaction)), calc(var(--uy) * var(--reaction))) scale(.97, 1.03); } 60% { transform: translate(calc(var(--ux) * var(--reaction) * -.4), calc(var(--uy) * var(--reaction) * -.4)); } 100% { filter: none; } }
+.pion.frappe > .figurant { animation: frappe-au-sol .45s ease-out; }
+@keyframes frappe { 0% { filter: brightness(1.9) saturate(.7); } 30% { transform: translate(calc(var(--ux) * var(--reaction)), calc(var(--uy) * var(--reaction))) scale(.97, 1.03); } 60% { transform: translate(calc(var(--ux) * var(--reaction) * -.4), calc(var(--uy) * var(--reaction) * -.4)); } 100% { filter: none; } }
 .pion.couche.frappe .corps { animation: frappe-au-sol .45s ease-out; }
-@keyframes frappe-au-sol { 0% { filter: brightness(2.6) sepia(1) saturate(5) hue-rotate(-25deg); } 100% { filter: none; } }
+@keyframes frappe-au-sol { 0% { filter: brightness(1.9) saturate(.7); } 100% { filter: none; } }
 .pion.esquive .figurine { animation: esquive .4s ease-out; }
 @keyframes esquive { 40% { transform: translate(calc(var(--ux) * var(--reaction)), calc(var(--uy) * var(--reaction) + 2px)) scale(1, .96); } }
-.flottant { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 100; white-space: nowrap; pointer-events: none; animation: monte 1.4s ease-out forwards;
+.flottant { position: absolute; left: 50%; top: calc(100px - var(--haut, 106px)); transform: translateX(-50%); z-index: 100; white-space: nowrap; pointer-events: none; animation: monte 1.4s ease-out forwards;
   font: 600 22px "Grenze Gotisch", serif; text-shadow: 0 2px 2px #000, 0 0 8px #000; }
-.flottant.chiffres { font: 700 22px "Chiffres", sans-serif; }
-.flottant.critique { font-size: 28px; }
+.flottant.chiffres { font: 700 25px "Chiffres", sans-serif; text-shadow: 1.6px 0 #1a0e08, -1.6px 0 #1a0e08, 0 1.6px #1a0e08, 0 -1.6px #1a0e08, 1.2px 1.2px #1a0e08, -1.2px 1.2px #1a0e08, 1.2px -1.2px #1a0e08, -1.2px -1.2px #1a0e08, 0 3px 5px #000; }
+.flottant.critique { font-size: 30px; }
 .flottant.sur-allie { top: -2%; font: 600 20px "Grenze Gotisch", serif; color: #ff9a3a; }
 .flottant.etat { top: 34%; font: italic 16px "Spectral", serif; color: var(--or-eclat); }
-@keyframes monte { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
-@media (prefers-reduced-motion: reduce) { .pion, .pion .pv-fig i, .plateau-sol [data-navire].glisse { transition: none; } .flottant, .pion.actif::before, .pion.tire .figurine, .pion.frappe .corps, .pion.esquive .figurine { animation: none !important; } .flottant { opacity: 1; } }
+.flottant.au-sol { top: 52%; }
+.flottant.soin { left: 104%; top: calc(118px - var(--haut, 106px)); }
+@keyframes monte { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .pion, .pion .pv-fig i, .plateau-sol [data-navire].glisse { transition: none; } .flottant, .pion.actif::before, .pion > .figurant, .pion.tire .figurine, .pion.frappe .corps, .pion.esquive .figurine, .pion [data-emoi], [data-emoi] { animation: none !important; } .flottant { opacity: 1; } }
 .carte-du-monde { display: block; width: 100%; height: auto; }
 .sol-de-la-carte .route { stroke: var(--rouille); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 5 6; vector-effect: non-scaling-stroke; }
 .sol-de-la-carte .route[data-voie="air"] { stroke-dasharray: 10 8; }

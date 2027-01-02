@@ -4,7 +4,8 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { difficulteDuSoin } from './healing';
-import { applyFractureEnd, avecSequelles, hasTreatableTrauma, tickTraumaRecovery, treatTrauma } from './trauma';
+import { applyFractureEnd, tickTraumaRecovery } from './evolutionDesTraumas';
+import { avecSequelles, hasTreatableTrauma, treatTrauma } from './trauma';
 import { traumaAuxDes } from './trauma.testkit';
 import { faitsDe } from './faits';
 import type { HitLocation } from './types';
@@ -15,6 +16,7 @@ type Fiche = NonNullable<LivreDeTest['traumas.json']>[number];
 const lesion = (id: string, kind: Fiche['kind'], severity: Fiche['gravite']): Fiche => ({
   id, kind, gravite: severity, type: 'traumas', label: id, desc: 'Ancien régime', source,
   ops: [{ op: 'charMod', characteristic: 'agilite', mod: -17 }],
+  ...(kind === 'fracture' ? { difficulteDeGuerison: severity === 'majeur' ? 'intermediaire' : 'accessible' } : {}),
 });
 const livre: LivreDeTest = {
   'sizes.json': TAILLES_DU_BANC,

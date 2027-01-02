@@ -4,13 +4,14 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { makeRNG } from '../engine/dice';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
-import { hasCondition, isOutOfAction } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { battleAreaTargets } from './combat/critique';
 import { draineEtapes } from './cascade.testkit';
-import type { AttackResult } from '../engine/combat';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { TOUCHE_DE_TEST, coupDeTest } from '../engine/journal.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { deFixe, desEnSuite } from '../engine/dice.testkit';
 import { rollTest } from '../engine/tests';
@@ -25,8 +26,9 @@ import type { Combatant, Weapon } from '../engine/types';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import type { TriggeredEffect } from '../engine/flowCore';
-import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, FICHE_DE_TEST, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const EXPLOSION = 'explosion-de-test';
 const TIR_DE_ZONE = 'tir-de-zone-de-test';
@@ -47,9 +49,9 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat4e }); });
 
 // ── Fabriques minimales ────────────────────────────────────────────────────────────────────────────────
 const foe = (id: string, x: number, y: number, wounds = 20, E = 30): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp: 'ennemis', pos: { x, y }, wounds: blessuresDeBase(wounds), advantage: elanFixe(0),
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, wounds: blessuresDeBase(wounds), advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, conditions: [], traits: [], talents: [], skills: [], weapons: [] })) as unknown as Combatant;
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, conditions: [], traits: [], talents: [], skills: [], weapons: [] });
 
 const shooter = (id = 'tireur', x = 0, y = 0): Combatant =>
   ({ ...foe(id, x, y), camp: 'groupe' }) as Combatant;
@@ -80,14 +82,15 @@ const mkHit = (attacker: Combatant, primaryTarget: Combatant, weapon: Weapon, da
   ({ passe: PASSE, attacker, primaryTarget, weapon, damage, jet: { roll: 31, critical: false }, issue: issueDeMarge(0), location: 'corps', distanceTiles });
 
 describe('le catalogue de la partie sur un banc 4e (LDB 62 l.252 ; CRB 038 l.96-98)', () => {
-  it.each([false, true])('à zéro exact le figurant secondaire subit la Mort Subite du CRB, décès choisi %s', (deces) => {
+  it.each([false, true])('à zéro exact le figurant secondaire subit la Mort Subite du CRB, meurt subitement : %s', (deces) => {
     const explosion = 'explosion-du-crb-de-test';
-    const catalogue = catalogueDuDuel({ coeur: '5e', regles: { 'combat-mort-subite-deces': deces } },
+    const catalogue = catalogueDuDuel({ coeur: '5e', regles: {} },
       { qualities: [qualiteDeFixture(explosion, { explosion: 'radius' })] });
     const atk = shooter();
     const cible = foe('cible', 4, 0);
     const proche = foe('voisin', 5, 0, 3);
     proche.porteurDeFiche = FICHE_DE_TEST;
+    if (deces) proche.meurtSubitement = true;
     const { get, set } = mountBattle([atk, cible, proche]);
     const partie = () => ({ ...get(), catalogue });
     const hit = mkHit(atk, cible, rangedWeapon([{ id: explosion, value: 2 }]), 6, 4);
@@ -104,7 +107,7 @@ describe('le catalogue de la partie sur un banc 4e (LDB 62 l.252 ; CRB 038 l.96-
     const cible = foe('cible', 4, 0);
     const sorti = foe('sorti', 5, 0);
     sorti.porteurDeFiche = FICHE_DE_TEST;
-    sorti.wounds.current = 0;
+    poserLesBlessures(sorti, { ...sorti.wounds, current: 0 });
     const actif = foe('actif', 5, 1);
     const { get } = mountBattle([atk, cible, sorti, actif]);
     const partie = () => ({ ...get(), catalogue });
@@ -257,9 +260,9 @@ describe('resolveWeaponArea — Explosion, z-blindness (#798)', () => {
 // ── Branche NAVALE : cible = navire → équipage exposé (composition MDG 59-70 × ch.12) ──────────────────────
 describe('resolveWeaponArea — cible NAVIRE → équipage exposé (Éclats-like)', () => {
   const ship = (id: string): Combatant =>
-    (blessuresSurLeProfil({ id, name: id, camp: 'ennemis', bodyShape: 'vehicule', pos: { x: 9, y: 5 }, crewIds: ['m1', 'm2', 'm3'],
+    combattantDeTest({ id, label: id, camp: 'ennemis', bodyShape: 'vehicule', pos: { x: 9, y: 5 }, crewIds: ['m1', 'm2', 'm3'],
       wounds: blessuresDeBase(50), advantage: elanFixe(0), characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
-      armour: { corps: 0 }, conditions: [], traits: [], talents: [], skills: [], weapons: [] })) as unknown as Combatant;
+     conditions: [], traits: [], talents: [], skills: [], weapons: [] });
 
   it('Tir de zone → jusqu’à Indice marins exposés (pas le rayon métrique, dégénéré à 10 m/case)', () => {
     const atk = shooter('ship-tireur', 5, 5);
@@ -291,7 +294,7 @@ describe('resolveWeaponArea — cible NAVIRE → équipage exposé (Éclats-like
 // ── Non-régression : munition simple → aucune cible secondaire ─────────────────────────────────────────────
 describe('l’aire d’un tir qui abat sa cible (LDB 62 l.252 ; AA 49 l.17)', () => {
   const touche = (o: Partial<AttackResult> = {}): AttackResult =>
-    ({ hit: true, attackerRoll: 31, netSL: 1, location: 'corps', damage: 12, woundsLost: 9, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, ...o });
+    coupDeTest(true, { attackerRoll: 31, netSL: 1, location: 'corps', damage: 12, woundsLost: 9, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, ...o });
   /** Le tireur, sa cible à une Blessure de la fin, un voisin à une case d'elle et un combattant hors de l'aire. */
   function devantLaCible() {
     const [atk, cible, voisin, loin] = [shooter(), foe('cible', 10, 0, 1), foe('voisin', 11, 0), foe('loin', 20, 0)];

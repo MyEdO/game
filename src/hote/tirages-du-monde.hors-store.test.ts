@@ -1,15 +1,15 @@
 /** Ce que la fenêtre dit d'un tirage que nul héros ne tient : la table du monde et son dé, l'arrivage d'un marché et ses
  *  prix. MyEdO/game#7160 */
+import { COND } from '../engine/etatsNommes';
 import { lotOuvert } from '../noyau/cargaison.testkit';
 import { expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { COND } from '../engine/conditions';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { seedBattleRng } from '../noyau/battleRng';
 import { offresDuLot } from '../noyau/etalLotFlow';
 import { startCascade } from '../noyau/cascade';
-import { tableStep } from '../noyau/rollSeam';
+import { tableStep } from '../noyau/etapesATable';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildScene } from '../noyau/mapSpec';
 import { t } from '../i18n';

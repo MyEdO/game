@@ -11,10 +11,11 @@ import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { entreeEnRencontre } from '../engine/persistence';
-import { liveTableDecl } from './cascade';
+import { liveTableDecl } from './tableDEtape';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +48,7 @@ describe('Péché et Colère Divine (LDB 40)', () => {
 
   it('unités ≤ Péchés sur Prière RÉUSSIE → l\'effet s\'applique ET la Colère frappe, Péché −1 (l.36, l.46)', () => {
     const { priest, ally, party } = priestParty(3);
-    ally.wounds.current = ally.wounds.max - 3;
+    poserLesBlessures(ally, { ...ally.wounds, current: ally.wounds.max - 3 });
     banc.setState({ party });
     const before = ally.wounds.current;
     confirmPrayerWithRoll(priest.id, ally.id, 42); // unités 2 ≤ 3 Péchés

@@ -47,6 +47,7 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   // ── LES PORTÉES de règle chiffrées en mètres
   { fichier: 'engine/grid.ts', texte: 'estContinue(echelle) ? Math.max(0, metres) / echelle.metresParUnite : enCases(metres / echelle);', role: 'PORTÉE et SEUIL de règle, escalade, dispersion, poussée → cases arrondies par la conversion qui l’appelle, exacts sur une scène au déplacement libre' },
   { fichier: 'noyau/combat/environnement.ts', texte: 'if (seLargue(weapon, cat)) return hauteurDeLargage(attacker) / sceneMetresPerTile(scene);', role: 'HAUTEUR d’un largage (m, DPG 27 l.115-117) → cases' },
+  { fichier: 'noyau/pieges.ts', texte: 'const rayon = regle.fouilleM / sceneMetresPerTile(scene);', role: 'PORTÉE de la fouille d’un piège (m, `regleDesPieges`, CRB 027 l.126-138) → cases' },
   { fichier: 'noyau/visionState.ts', texte: 'const pas = metres / sceneMetresPerTile(scene);', role: 'PORTÉE d’un regard posé hors du porteur (m, `regardDepuis`) → cases' },
   { fichier: 'noyau/monde/relief.ts', texte: 'return Math.abs(hA - hB) / metresPerTile;', role: 'PENTE : dénivelé métrique rapporté au pas de grille' },
 
@@ -60,7 +61,7 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   { fichier: 'noyau/sceneEdit/toitures.ts', texte: 'return Math.max(1, Math.floor(ROOF_GABLE_SPAN_MAX_M / sceneMetresPerTile(scene)));', role: 'PORTÉE maximale d’un pignon (m) → cases' },
   { fichier: 'noyau/monde/volume/creneaux.ts', texte: 'const enCases = (metres: number): number => metres / mpt;', role: 'LONGUEUR et PROFONDEUR d’une couronne (m, `structureAppearance.json` `parapet`) → cases de son parcours' },
   { fichier: 'noyau/monde/volume/passagesDuCorps.ts', texte: 'const ecrans = Math.min(...pleins.map((p) => p.bas)) - sol < ACCROCHE_M ? pleins : tenants(pleins, TENANT_M / sceneMetresPerTile(scene))', role: 'JEU (m) entre deux pièces d’un décor accroché → cases' },
-  { fichier: 'noyau/monde/volume/toits.ts', texte: 'const overhang = (def.eaveOverhangM ?? 0) / sceneMetresPerTile(scene);', role: 'DÉBORD du soffite (m, `materials.json`) → cases' },
+  { fichier: 'noyau/monde/volume/pansDuToit.ts', texte: 'const overhang = (def.eaveOverhangM ?? 0) / sceneMetresPerTile(scene);', role: 'DÉBORD du soffite (m, `materials.json`) → cases' },
 ];
 
 describe('échelle de la scène — les sites de traduction mètres ⇄ cases sont NOMMÉS', () => {

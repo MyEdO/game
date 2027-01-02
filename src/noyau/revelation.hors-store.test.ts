@@ -10,7 +10,7 @@ import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, objetsQueViseLeSort } from './combat/incantation';
 import { netDuTest } from './contre-sort.testkit';
 import { gesteDIncantation } from './combat/gestes/magie';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { poserLObjet, ramasserHorsCombat } from './objetsAuSol';
 import { presencesRevelees } from './revelation';
 import { purgeClockEffects } from './entretien/horloge';
@@ -18,7 +18,7 @@ import { entiteConnue } from './visionDuGroupe';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
 import type { SpellData } from '../data';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
-import { mecaniqueDe, passifsDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -27,13 +27,15 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { PROJECTION_SANS_BORNE, projeter } from '../hote/projection';
+import { PROJECTION_SANS_BORNE } from '../hote/formesDeLaProjection';
+import { projeter } from '../hote/projection';
 import { seLitAuSiege, texteAuJournal } from '../hote/journal';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { rendreLaCarte } from '../../hotes/texte/vue';
 import { PASSE } from './laissezPasser.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as SpellData['effects'];
 const sortQui = (nom: string, op: object, champs: object = {}) =>
@@ -168,7 +170,7 @@ describe('`reveler` un objet', () => {
 
 describe('`reveler` une personne', () => {
   const DITES: readonly string[] = [
-    t('journal.revelation.corruption', { nom: fixtureText('b'), points: 3, s: 's' }), t('journal.revelation.motivation.aucune', { nom: fixtureText('b') }),
+    t('journal.revelation.corruption', { nom: fixtureText('b'), points: 3 }), t('journal.revelation.motivation.aucune', { nom: fixtureText('b') }),
     t('journal.revelation.destinee', { nom: fixtureText('b'), prediction: fixtureText('Le feu.') }), t('journal.revelation.intention.hostile', { nom: fixtureText('b') }),
   ];
   const cache = () => pion('b', 'ennemis', 1, { corruption: 3, destinee: { nature: 'convenue', texte: 'Le feu.' } });

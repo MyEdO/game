@@ -8,6 +8,7 @@ import { scheduleAt, dayIndex, toDate, fromDate, MINUTES_PER_DAY, minutesUntilNe
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -20,9 +21,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 describe('scheduleAt — résolveur ScheduleSpec (engine/clock)', () => {
   it('atDate : résout via fromDate (date impériale absolue)', () => {
     const now = 12345;
-    const spec = { atDate: { jour: { mois: 2, jour: 10 }, heure: 9, minute: 30 } };
+    const spec = { atDate: { jour: { mois: 'pflugzeit', jour: 10 }, heure: 9, minute: 30 } };
     const y = toDate(now).annee;
-    expect(scheduleAt(now, spec)).toBe(fromDate({ annee: y, mois: 2, jour: 10, heure: 9, minute: 30 }));
+    expect(scheduleAt(now, spec)).toBe(fromDate({ annee: y, mois: 'pflugzeit', jour: 10, heure: 9, minute: 30 }));
   });
 
   it('afterDays : J+N à atHour:atMinute (défaut minuit)', () => {
@@ -48,7 +49,7 @@ describe('delayedEffect — échéance en JOURS via le store réel', () => {
 
   function lonePartyAt(wounds: number) {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
-    h.wounds = blessuresDeBase(wounds, wounds, h);
+    poserLesBlessures(h, blessuresDeBase(wounds, wounds, h));
     banc.setState({ party: [h] });
     return h;
   }
@@ -142,7 +143,7 @@ describe('effets de temps sous le catalogue de la partie', () => {
       ],
     });
     const get: Banc['getState'] = () => ({ ...banc.getState(), catalogue });
-    const atDate = { jour: { mois: 1, jour: 2 }, heure: 9, minute: 15 };
+    const atDate = { jour: { mois: 'pluie', jour: 2 }, heure: 9, minute: 15 };
     banc.setState({
       battle: null, gameTime: 200, objectives: [], scheduledEffects: [],
       party: [combattantDeTest({ id: 'voyageur', camp: 'groupe' })],

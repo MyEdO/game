@@ -1,21 +1,22 @@
 // LE RENOMMAGE DE CLÉS D'UNE MIGRATION (#1463) : les clés de données qu'un lot renomme, chacune par une règle, dans les
 // documents que le noyau lit. Une clé que deux notions portent prend une règle par porteur, la première qui tient.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { serializeDataset } from '../../../src/data/schemas/serialize.ts';
 import { estObjet } from '../../../src/lib/objet.mjs';
 import { cheminsDesProjetsLivres } from '../../guards/lib/projetsLivres.mjs';
 
 const canoniqueDeScene = (doc) => `${JSON.stringify(doc, null, 1)}\n`;
 
-/** Les documents du renommage : les jeux de données, les villes, le paquet de test, les projets livrés, la composition de Malepierre
+/** Les documents du renommage : les jeux de données, les villes, le paquet de test, les projets livrés et leur composition,
  *  et les textes d'ops des sorts qu'une migration passée pose. */
 const documentsDe = (racine) => [
   ...readdirSync(join(racine, 'src/data')).filter((f) => f.endsWith('.json')).map((f) => `src/data/${f}`),
   ...readdirSync(join(racine, 'src/scenes/villes')).filter((f) => f.endsWith('.json')).map((f) => `src/scenes/villes/${f}`),
-  'src/scenes/fixtures/paquet-de-test.json', 'projets/malepierre/composition.json',
+  'src/scenes/fixtures/paquet-de-test.json',
   'scripts/migrations/entrees/2026-12-06-5332-narratives-des-sorts.json',
   ...cheminsDesProjetsLivres(racine),
+  ...new Set(cheminsDesProjetsLivres(racine).map((rel) => `${dirname(rel)}/composition.json`).filter((rel) => existsSync(join(racine, rel)))),
 ];
 
 /** `doc` où chaque clé suit la première des `regles` (`{ cle, nom, ou? }`, `ou(porteur, chemin, rel)`) qui tient, à son

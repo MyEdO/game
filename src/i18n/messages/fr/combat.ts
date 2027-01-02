@@ -1,34 +1,41 @@
 import type { TextesDe } from './domaines';
 
 export const combat = {
+  // Les effets d'un Point de Détermination dépensé. LDB 17 l.59-61 ; LDB 09 l.485
+  'effet.determination.psychologie': 'Détermination (immunité psy)',
+  'effet.determination.critique': 'Détermination (Critique)',
+  'effet.determination.ivresse': 'Détermination (ivresse)',
+  'effet.determination.conscience': 'Détermination (conscience)',
   // Localisations d'impact (LDB) — lu par `HIT_LOCATION_LABELS` (`engine/types.ts`) et par la table de classement d'un Trait (`engine/classementDeTrait.ts`).
+  'piege.chercher': 'Chercher un piège',
+  'piege.desarmer': 'Désarmer : {piege}',
   'hitloc.tete': 'Tête',
   'hitloc.brasG': 'Bras gauche',
   'hitloc.brasD': 'Bras droit',
   'hitloc.corps': 'Corps',
   'hitloc.jambeG': 'Jambe gauche',
   'hitloc.jambeD': 'Jambe droite',
-  // Ligne de touche sans effet sur une coque (MDG 59-70) — lue par `phraseDeTouche` (`hote/journal.ts`).
+  // Ligne de touche sans effet sur une coque (MDG 59-70) — lue par `phraseDeTouche` (`hote/recitDuCoup.ts`).
   'touche.sansEffetCoque': '{tete}, sans effet sur la coque ({raison}).',
   'touche.coquePetitesArmes': 'les tirs de petites armes n’infligent pas assez de Dégâts pour avoir un effet sur un vaisseau',
   'touche.coqueTropPetit': 'trop petit pour entamer cette coque',
   // LDB 18 l.53, l.55 ; AA 45 l.11 ; LDB 17 l.68 — lues par `phraseDeTouche` et `CritLocationPicker`.
   'touche.nouvelleLocalisation': 'nouvelle Localisation : {lieu}',
   'touche.nouvelleLocalisationATirer': 'nouvelle Localisation à tirer',
-  // La ligne de touche (`phraseDeTouche`, `hote/journal.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 68 l.41 ; AA 77 l.7 ; ADE II 29 l.183.
+  // La ligne de touche (`phraseDeTouche`, `hote/recitDuCoup.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 68 l.41 ; AA 77 l.7 ; ADE II 29 l.183.
   'touche.teteSurSoi': '{attaquant} se touche',
   'touche.tete': '{attaquant} touche {cible}',
   'touche.teteDuSort': '{attaquant} lance {sort} sur {cible}',
   'touche.localisee': '{tete} ({lieu})',
-  'touche.degatsSeuls': '{tete} : {degats} dégâts',
-  'touche.chiffree': '{tete} : {degats} dégâts − {absorbes} ({mitigation}) = {blessures} Blessure{s}',
+  'touche.degatsSeuls': '{tete} : {degats} {degats:dégât|dégâts}',
+  'touche.chiffree': '{tete} : {degats} {degats:dégât|dégâts} − {absorbes} ({mitigation}) = {blessures} {blessures:Blessure|Blessures}',
   'touche.degatsDoubles': '{degats}, doublés (Atout Siège), soit {total}',
   'touche.critique': '{phrase} — CRITIQUE !',
   'touche.mitigationStructure': 'Endurance {be} × {mult}, soit {total}, Taille {taille} contre {tailleAttaquant}, et armure',
   'touche.mitigationNulle': 'rien',
   'touche.mitigationBE': 'Endurance',
   'touche.mitigationPA': 'armure',
-  // L'issue d'une attaque sans touche (`AttackResult.log`, `engine/combat.ts`). LDB 12 l.160 ; LDB 85 l.134.
+  // L'issue d'une attaque sans touche (`AttackResult.log`, `engine/modeDeCombat.ts`). LDB 12 l.160 ; LDB 85 l.134.
   'touche.rateEtAvantage': '{attaquant} rate son attaque ; {cible} gagne {gain}.',
   'touche.echangeNeutre': "Échange neutre : ni {attaquant} ni {cible} ne prend l'avantage.",
   'touche.manque': '{attaquant} manque {cible}.',
@@ -51,7 +58,7 @@ export const combat = {
   'defense.porteBouclier': 'Porte-bouclier ({cout})',
   'elan.reglage.depense.momentum': 'Élan dépensé',
   // Fenêtre d'attaque — libellés lus par `fenetreDAttaque` (`noyau/fenetreDAttaque.ts`), le web et tout hôte.
-  // Dégâts d'arme avant le DR du jet : en-tête de la fenêtre web et réticule du stage (`gameIso/stage/AimOverlay.tsx`).
+  // Dégâts d'arme avant le DR du jet : en-tête de la fenêtre web et réticule du stage.
   'attaque.auHasard': 'Au hasard',
   'attaque.toucheAuHasard': 'Le tir touche au hasard : {victimes}.',
   'attaque.tas.armee': 'Dans le tas — armée',
@@ -117,7 +124,7 @@ export const combat = {
   // #1318 V8c₅ — « Se fatiguer » (règle optionnelle, LDB 16 l.97), `noyau/combat/roundHooks.ts`.
   // ── Phase C : narration de manœuvres de créature (noyau/combatManeuvers). ──
   'manv.enjeu.sansEffet': 'rien',
-  'manv.enjeu.fumee': ' Dans tous les cas, la zone se remplit de fumée qui bloque les Lignes de vue pendant {rounds} {unite}{suffocation}.',
+  'manv.enjeu.fumee': ' Dans tous les cas, la zone se remplit de fumée qui bloque les Lignes de vue pendant {rounds} {rounds:Round|Rounds}{suffocation}.',
   'manv.enjeu.suffocation': ' ; qui s’y trouve {effet}',
   'fx.resists': 'Résiste',
   'fx.dodge': 'Esquive',
@@ -151,6 +158,7 @@ export const combat = {
   'cf.localisationSansObjet': '{name} n’a rien à la localisation {loc} : le Critique porte sur la localisation {vers}.',
   'cf.critiqueVise': '{name} : « {critique} » cède la place à ce que le coup visait.',
   'cf.critiqueImmunite': '{name} est immunisé aux Critiques : la Blessure critique est écartée.',
+  'cf.critiqueMortSubite': '{name} relève de la Mort subite : la Blessure critique est écartée.',
   'cf.critiqueLocalisationAbsente': 'Localisation absente chez {name} ({loc}) : la Blessure critique est écartée.',
   'cf.critiquePremiereDuJour': '{name} ignore sa première Blessure Critique du jour.',
   'cf.critiqueIgnoreParLArmure': "L'armure de {name} ({loc}) ignore la Blessure critique du coup.",
@@ -171,7 +179,8 @@ export const combat = {
   'fx.soin': '+{n}',
   'fx.encaisse': 'Encaissé',
   'fx.horsDeCombat': '✦ hors de combat',
-  'fx.pareOuEsquive': 'Paré / Esquivé',
+  'fx.parade': 'Paré',
+  'fx.esquive': 'Esquivé',
   'fx.rate': 'Raté',
   'fx.incantationRatee': 'Incantation ratée',
   'fx.etatCumule': '{etat} {n}',
@@ -242,9 +251,9 @@ export const combat = {
   'if.eventRevenue': 'Événement ({event}) : Revenus {pct} %.',
   'if.eventRevenueMeilleur': 'Événement ({event}) : Revenus tirés deux fois, le plus haut gardé.',
   // ACE 93 l.21
-  'if.ouvrageCommande': '{name} commande {objet} : {semaines} semaines de travail.',
-  'if.ouvrageRecommence': 'L’artisan recommence à ses frais {objet} de {name} : {semaines} semaines de travail.',
-  'if.ouvrageEnRetard': '{objet} de {name} demande encore {semaines} semaines de travail.',
+  'if.ouvrageCommande': '{name} commande {objet} : {semaines} {semaines:semaine|semaines} de travail.',
+  'if.ouvrageRecommence': 'L’artisan recommence à ses frais {objet} de {name} : {semaines} {semaines:semaine|semaines} de travail.',
+  'if.ouvrageEnRetard': '{objet} de {name} demande encore {semaines} {semaines:semaine|semaines} de travail.',
   'if.eventBankPct': "Événement : {pct} % sur l'argent placé ({event}).",
   'if.bankFailBank': 'la banque a fait faillite',
   'if.bankFailStash': 'la planque a été découverte',
@@ -264,7 +273,6 @@ export const combat = {
   'mbf.allyDefault': 'Armée des Personnages',
   'mbf.enemyDefault': 'Armée ennemie',
   'mbf.modPrep': 'Préparation',
-  'mbf.modThreat': 'Menace',
   'mbf.modTenue': 'Rounds tenus',
   'mbf.configurationDuTerrain': 'Configuration du terrain',
   'mbf.facteurEnvironnemental': 'Facteur environnemental',
@@ -363,7 +371,7 @@ export const combat = {
   'suff.holding': "{name} retient son souffle ({s} s d'air).",
   'suff.noAir': "{name} n'a plus d'air — la suffocation commence.",
   'suff.libelle': 'Suffocation',
-  'suff.countdown': '{name} étouffe — mort dans {n} Round(s).',
+  'suff.countdown': '{name} étouffe — mort dans {n} {n:Round|Rounds}.',
   // ── Stats d'AFFICHAGE d'une arme (`engine/weaponStats.ts`, `ws.*`).
   'ws.degats': 'Dégâts {spec} ({total})',
   'ws.degatsFixes': 'Dégâts {spec}',

@@ -18,6 +18,7 @@ import { heightAt, tileAt, solPraticable } from './monde/scene';
 import { estAbsent } from './monde/terrain';
 import { paintHeight } from './sceneEdit/murs';
 import { STEP_MAX_M } from './monde/relief';
+import { pluriel } from '../i18n';
 
 /** Case d'une volée (la couche `z` est portée par la volée entière, jamais par la case). */
 export type StairCell = { x: number; y: number };
@@ -143,7 +144,7 @@ export function planStairFlight(scene: Scene, cells: readonly StairCell[], z: nu
   const L = ordered.length;
   const minCells = minFlightCells(delta);
   if (L < minCells)
-    return { ok: false, reason: `volée de ${L} case${L > 1 ? 's' : ''} insuffisante pour Δh=${delta} m ; minimum = ${minCells} (STEP_MAX_M=${STEP_MAX_M} m)` };
+    return { ok: false, reason: `volée de ${L} case${pluriel(L)} insuffisante pour Δh=${delta} m ; minimum = ${minCells} (STEP_MAX_M=${STEP_MAX_M} m)` };
 
   for (const c of ordered)
     if (!estAbsent(tileAt(scene, c.x, c.y, toZ, cat), cat))
@@ -162,9 +163,3 @@ export function applyStairFlight(scene: Scene, steps: readonly StairStep[], z: n
   return out;
 }
 
-/** Pose la volée tracée `cells` de la couche `z` vers l'étage `toZ` : des COTES, la traversée verticale
- *  s'en dérive. null si le plan est refusé (`planStairFlight`). */
-export function placeStairFlight(scene: Scene, cells: readonly StairCell[], z: number, toZ: number, cat: Catalogue = catalogueDuProcessus()): Scene | null {
-  const plan = planStairFlight(scene, cells, z, toZ, cat);
-  return plan.ok ? applyStairFlight(scene, plan.steps, z) : null;
-}

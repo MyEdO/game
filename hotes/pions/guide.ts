@@ -89,7 +89,7 @@ export function suivreLeGuide(guide: Guide, { stockage, dessins, vie, tu = () =>
     racine.hidden = false;
     poserLeGuide(`${bulle.id} ${semaineZero()} ${aConfirmer}`, {
       parole: {
-        nom: guide.qui.label, portrait, texte: bulle.texte, ...(serie.length > 1 ? { rang: { n: serie.indexOf(bulle) + 1, sur: serie.length } } : {}),
+        nom: guide.qui.label, portrait, texte: bulle.texte, ...(serie.length > 1 ? { rang: { n: serie.filter((b) => lues.has(b.id)).length + 1, sur: serie.length } } : {}),
         gestes: [...gestesPourPasser(), ...(aConfirmer ? [] : [{ nom: t('ecran.guide.compris'), attrs: 'data-guide="compris"' }])],
       },
     }, () => {
@@ -99,10 +99,10 @@ export function suivreLeGuide(guide: Guide, { stockage, dessins, vie, tu = () =>
       Object.assign(racine.querySelector<HTMLElement>('.gs-pointe')!.style, { left: `${pointe.x}px`, top: `${pointe.y}px` });
     });
   };
-  /** Sans bulle, la semaine 0 garde de quoi la passer, sauf devant ce que le joueur a ouvert pour lire. */
+  /** Sans bulle, la semaine 0 garde de quoi la passer, sauf devant le bilan de la semaine, une fenêtre du combat et ce que le joueur a ouvert pour lire. */
   const seule = () => {
     montree = null;
-    racine.hidden = !semaineZero() || [...document.querySelectorAll('.gs-pause, .gs-fiche, .gs-combat > :is(.gs-liste, .gs-chronique)')].some((e) => e.getClientRects().length);
+    racine.hidden = !semaineZero() || [...document.querySelectorAll('.gs-pause, .gs-fiche, .gs-bilan, .gs-fenetre, .gs-combat > :is(.gs-liste, .gs-chronique)')].some((e) => e.getClientRects().length);
     if (!racine.hidden) poserLeGuide(String(aConfirmer), { gestes: gestesPourPasser() });
   };
   const suivre = () => {

@@ -13,7 +13,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { applyEffects } from './effets/effets';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { emptyScene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 const TIRER: Effect = { type: 'ops', on: 'heros', heroId: 'a', ops: [{ op: 'rollTable', table: { id: 'artefacts-magiques' } }] };
 
@@ -26,7 +26,7 @@ function salle() {
   banc.setState({ party: [combattantDeTest({ id: 'a', label: 'Aldric', camp: 'groupe', wounds: blessuresDeBase(12), items: [] })] });
   return { banc, scene };
 }
-const embrasee = (objets: ItemInstance[] | undefined) => {
+const embrasee = (objets: readonly ItemInstance[] | undefined) => {
   expect(objets?.map((o) => [o.trappingId, o.identified])).toEqual([['dague', false]]);
   expect(objets![0].qualities.map((q) => q.id)).toContain('embrasee');
 };

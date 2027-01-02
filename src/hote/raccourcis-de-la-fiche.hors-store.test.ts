@@ -4,10 +4,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { t } from '../i18n';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
-import type { BattleState } from '../noyau/etat';
-import { emptyScene } from '../noyau/monde/scene';
+import type { BattleState } from '../noyau/etatDeBataille';
 import type { Bouton, Choix, FicheOuverte } from './elements';
 import { zonesDeLaFiche } from './fiche';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 let banc: Banc;
 let fiche: FicheOuverte;
@@ -33,12 +33,14 @@ beforeEach(() => {
   fiche = { porteur: 'h' };
 });
 
+const DEFENSE = 'Défensive (Corps à corps (Bagarre))';
+
 describe('les emplacements rapides sur la fiche', () => {
-  it('six cases, la libre sans dessin ; chacune s’ouvre au volet et s’y referme', () => {
-    expect(noms()).toEqual(['Fléchette', 'Choc', null, null, null, null]);
+  it('six cases, celles qu’il laisse à ses gestes habituels ; chacune s’ouvre au volet et s’y referme', () => {
+    expect(noms()).toEqual(['Fléchette', 'Choc', 'Charger', DEFENSE, 'Course', 'Se désengager']);
     expect(cases()[0].apercu, 'son sort se lit au survol').toMatchObject({ nom: 'Fléchette' });
     presser(cases()[4]);
-    expect(volet()).toMatchObject({ id: 'raccourci/4', nom: t('ecran.rapide.raccourci', { n: 5 }), elements: [] });
+    expect(volet()).toMatchObject({ id: 'raccourci/4', nom: t('ecran.rapide.raccourci', { n: 5 }), elements: [{ type: 'bouton', libelle: t('ecran.rapide.vider') }] });
     expect(cases().map((c) => c.presse)).toEqual([false, false, false, false, true, false]);
     expect(listes().map((l) => l.libelle)).toEqual([t('ecran.offre.incantation'), t('ecran.offre.defensive'), t('ecran.rapide.actions')]);
     expect(listes()[0].valeurs.map((v) => [v.libelle, v.detail])).toEqual([['Fléchette', t('ecran.rapide.deja', { n: 1 })], ['Choc', t('ecran.rapide.deja', { n: 2 })]]);
@@ -49,12 +51,12 @@ describe('les emplacements rapides sur la fiche', () => {
   it('se garnit, s’échange et se vide, le volet restant ouvert', () => {
     presser(cases()[4]);
     choisir('Défensive (Esquive)');
-    expect(noms()).toEqual(['Fléchette', 'Choc', null, null, 'Défensive (Esquive)', null]);
+    expect(noms()).toEqual(['Fléchette', 'Choc', 'Charger', DEFENSE, 'Défensive (Esquive)', 'Se désengager']);
     choisir('Fléchette');
-    expect(noms()).toEqual(['Défensive (Esquive)', 'Choc', null, null, 'Fléchette', null]);
+    expect(noms()).toEqual(['Défensive (Esquive)', 'Choc', 'Charger', DEFENSE, 'Fléchette', 'Se désengager']);
     expect(volet().page!.elements.find((e) => e.id === 'sous')).toMatchObject({ texte: 'Fléchette' });
     presser(volet().elements[0] as Bouton);
-    expect(noms()).toEqual(['Défensive (Esquive)', 'Choc', null, null, null, null]);
+    expect(noms()).toEqual(['Défensive (Esquive)', 'Choc', 'Charger', DEFENSE, null, 'Se désengager']);
     expect(banc.getState().refus).toBeNull();
   });
 

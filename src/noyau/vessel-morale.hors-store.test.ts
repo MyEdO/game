@@ -1,19 +1,11 @@
-import { enJours, auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { deDesPostesPerdus, postesPerdus, nombreDInscrits } from './registresDuBord';
+import { enJours, auxDes, maladieAuxDes, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import {
-  desDeLaDesertion,
-  deserter,
-  semainesDuConseil,
-  choixDePaieOuverts,
-  resolveVesselWeek,
-  porteursABord,
-  applyVesselCrewLoss,
-  varierLaJaugeDuNavire,
-} from './shipCrew';
-import { deDesPostesPerdus, postesPerdus, nombreDInscrits } from './registresDuBord';
+import { desDeLaDesertion, deserter, applyVesselCrewLoss, varierLaJaugeDuNavire } from './shipCrew';
+import { semainesDuConseil, choixDePaieOuverts, resolveVesselWeek, porteursABord } from './conseilDeBord';
 import { pickActiveModalKey } from './modalArbiter';
 import { navireVise } from './navireOps';
 import { draineEtapes, poseLeMaximum, tomberLesDes, type PoseDe } from './cascade.testkit';
@@ -22,11 +14,12 @@ import { entreeDeFait, faitDeGages, faitsDe, type FaitApplique } from '../engine
 import { entreeDeRefus } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { MINUTES_PER_DAY, campaignStart, dayIndex, minutesParSemaine } from '../engine/clock';
 import { applyEffects } from './effets/effets';
 import { makeRNG, type RNG } from '../engine/dice';
-import { roulerLeDeNu } from './cascade';
+import { roulerLeDeNu } from './tableDEtape';
 import { toBrass, fromBrass, type Money } from '../engine/money';
 
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -42,6 +35,9 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { moralDe, moralDeTest, semaineDuMoral } from '../engine/moralDeTest.testkit';
 import { elementsDesGestes, type Choix } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -167,7 +163,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 74 
   }
 
   it('un Personnage porte une maladie contagieuse déclarée → le recalcul compte −2d10, jamais persisté', () => {
-    uneSemaineMalade('verole-urticante', 0);
+    uneSemaineMalade('verole-de-test', 0);
     expect(contagiousDiseases(banc.getState().party[0]).length).toBe(1);
     const v = banc.getState().vessel!;
     expect(semaineDuMoral(v)).toBe(1);
@@ -177,7 +173,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 74 
   });
 
   it('maladie non contagieuse → aucun facteur de maladie', () => {
-    uneSemaineMalade('courante-galopante', 0);
+    uneSemaineMalade('courante-de-test', 0);
     expect(banc.getState().party[0].diseases).toHaveLength(1);
     expect(contagiousDiseases(banc.getState().party[0])).toEqual([]);
     expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
@@ -185,7 +181,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 74 
   });
 
   it('maladie contagieuse encore en incubation → aucun facteur de maladie', () => {
-    uneSemaineMalade('verole-urticante', 20);
+    uneSemaineMalade('verole-de-test', 20);
     expect(banc.getState().party[0].diseases?.[0]?.phase).toBe('incubation');
     expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
     expect(facteursJoues()).not.toContain(MALADIE);
@@ -193,7 +189,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 74 
 
   it('règle désactivée → aucun facteur de maladie', () => {
     desactiverLeMoralDeLaContagion();
-    uneSemaineMalade('verole-urticante', 0);
+    uneSemaineMalade('verole-de-test', 0);
     expect(contagiousDiseases(banc.getState().party[0]).length).toBe(1);
     expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
     expect(facteursJoues()).not.toContain(MALADIE);
@@ -240,18 +236,18 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
     jouerLEntretien();
   }
 
-  it('scorbut déclaré du collectif → −2d10 au procès-verbal de la semaine, règle des Personnages désactivée comprise', () => {
+  it('maladie déclarée du collectif → −2d10 au procès-verbal de la semaine, règle des Personnages désactivée comprise', () => {
     desactiverLeMoralDeLaContagion();
-    equipageMalade('scorbut');
+    equipageMalade('carence-de-test');
     const v = banc.getState().vessel!;
-    expect(v.porteurDeLEquipage?.diseases?.map((d) => `${d.id}/${d.phase}`)).toEqual(['scorbut/active']);
+    expect(v.porteurDeLEquipage?.diseases?.map((d) => `${d.id}/${d.phase}`)).toEqual(['carence-de-test/active']);
     expect(semaineDuMoral(v)).toBe(1);
     expect(facteursJoues()).toContain(MALADIE);
     expect(moralDe(v)).not.toHaveProperty('notes');
   });
 
   it('maladie du collectif encore en incubation → aucun facteur de maladie', () => {
-    equipageMalade('verole-urticante', 30);
+    equipageMalade('verole-de-test', 30);
     expect(banc.getState().vessel!.porteurDeLEquipage?.diseases?.[0]?.phase).toBe('incubation');
     expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
     expect(facteursJoues()).not.toContain(MALADIE);
@@ -260,7 +256,7 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
   it('effectif PNJ à 0 → le collectif est vidé et n’est plus énuméré', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), recueillisSansSolde: [{ role: 'mousse', count: 15 }] } });
     const e = equipage()!;
-    applyContraction(e.porteur, 'scorbut', false, auxDes(makeRNG(1)), 0);
+    applyContraction(e.porteur, 'carence-de-test', false, auxDes(makeRNG(1)), 0);
     e.ecrire();
     expect(banc.getState().vessel!.porteurDeLEquipage?.diseases).toHaveLength(1);
     applyVesselCrewLoss(banc.getState, banc.setState, 1000, { postes: postesPerdus(banc.getState(), 1000) }, 'perte');
@@ -295,7 +291,7 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 73, #216) — couture
     banc.setState({
       vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] },
     });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 10, silver: 0, brass: 0 }); // Mousse hebdo = 288 sc, largement couvert
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 10, silver: 0, brass: 0 }); // Mousse hebdo = 288 sc, largement couvert
     const bourseInitiale = toBrass(partyMoneyTotal(banc.getState));
     const mesure = () => ({
       bourse: toBrass(partyMoneyTotal(banc.getState)),
@@ -324,7 +320,7 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 73, #216) — couture
     banc.setState({
       vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] },
     });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 0, silver: 10, brass: 0 }); // 120 sc < 288
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 0, silver: 10, brass: 0 }); // 120 sc < 288
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
     jouerLEntretien();
     const v = banc.getState().vessel!;
@@ -340,7 +336,7 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 73, #216) — couture
     banc.setState({
       vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest() },
     });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5, silver: 0, brass: 0 });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
     const v = banc.getState().vessel!;
     expect(semaineDuMoral(v)).toBe(1);
@@ -358,7 +354,7 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 73, #216) — couture
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), gameTime: 8 * MINUTES_PER_DAY - 100, lastUpkeepDay: 7,
       vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] },
     });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 10, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 10, silver: 0, brass: 0 });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     banc.getState().fenetreValider('repos');
     expect(faitsDuJournal().filter((f) => f.genre === 'gages')).toHaveLength(1);
@@ -371,7 +367,7 @@ describe('Conseil de bord (#229) — cadence MANUELLE : la paie remonte en modal
   // prélever la solde en silence.
   const withCrew = (money: Money = { gold: 10, silver: 0, brass: 0 }) => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] } });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, money);
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, money);
   };
 
   it('franchissement de semaine avec équipage salarié → pendingCouncil (choix), AUCUNE mutation avant validation', () => {
@@ -385,7 +381,7 @@ describe('Conseil de bord (#229) — cadence MANUELLE : la paie remonte en modal
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(toBrass({ gold: 10, silver: 0, brass: 0 })); // bourse intacte
   });
 
-  /** MUTATION : `cadenceAuto()` à la place de `cadenceAutoCombat()` dans `tickCampaignVesselWeek` (`noyau/shipCrew.ts`) — rouge. */
+  /** MUTATION : `cadenceAuto()` à la place de `cadenceAutoCombat()` dans `tickCampaignVesselWeek` (`noyau/conseilDeBord.ts`) — rouge. */
   it('cadence Rapide : le Conseil attend le joueur, bourse et Moral intacts (#7854)', () => {
     withCrew();
     setCadence('rapide');
@@ -454,7 +450,7 @@ describe('Saut d’horloge long (MDG 74 l.13, MDG 77 l.11-20, #1652) — chaque 
   const soldes = () => faitsDuJournal().flatMap((f) => (f.genre === 'gages' ? [f.valeur] : []));
   const sauter = (pas: number[], conseil?: string) => {
     banc.setState({ gameTime: 0, lastUpkeepDay: 0, journal: [], pendingCouncil: null, pendingCascade: null, suspendedCascades: [], vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] } });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
     const avant = toBrass(partyMoneyTotal(banc.getState));
     let jetsAuConseil = 0;
     for (const j of pas) {
@@ -493,7 +489,7 @@ describe('Saut d’horloge long (MDG 74 l.13, MDG 77 l.11-20, #1652) — chaque 
 
   it('cadence manuelle : les semaines qui passent pendant que le Conseil siège rejoignent son bloc', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] } });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
     expect(semainesDuConseil(banc.getState())).toBe(1);
     banc.getState().avancerLeTemps(16 * MINUTES_PER_DAY);
@@ -510,7 +506,7 @@ describe('Saut d’horloge long (MDG 74 l.13, MDG 77 l.11-20, #1652) — chaque 
   it('cadence auto : la solvabilité se juge semaine par semaine (trois soldes payées, la quatrième due)', () => {
     setCadence('auto');
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] } });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(3 * 288));
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(3 * 288));
     banc.getState().avancerLeTemps(32 * MINUTES_PER_DAY);
     jouerLEntretien();
     const s = banc.getState();
@@ -527,7 +523,7 @@ describe('Saut d’horloge long (MDG 74 l.13, MDG 77 l.11-20, #1652) — chaque 
     setCadence('auto');
     banc.setState({ gameTime: campaignStart(), lastUpkeepDay: dayIndex(campaignStart()) });
     applyEffects(banc.getState, banc.setState, [{ type: 'setVessel', navire: { id: 'esquif' }, crew: [{ role: 'mousse', count: 2 }] }]);
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
     const avant = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().avancerLeTemps(1 * MINUTES_PER_DAY);
     expect({ paye: avant - toBrass(partyMoneyTotal(banc.getState)), recalcs: recalcs() }).toEqual({ paye: 0, recalcs: 0 });
@@ -538,7 +534,7 @@ describe('Saut d’horloge long (MDG 74 l.13, MDG 77 l.11-20, #1652) — chaque 
 
   it('cadence manuelle : un choix dont la bourse ne couvre pas la solde du bloc est refusé', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] } });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(3 * 288)); // trois soldes, bloc de quatre
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(3 * 288)); // trois soldes, bloc de quatre
     banc.getState().avancerLeTemps(32 * MINUTES_PER_DAY);
     expect(choixDePaieOuverts(banc.getState())).not.toContain('paie-reguliere');
     expect(choixDePaieOuverts(banc.getState())).toContain('paie-chiche');

@@ -5,10 +5,11 @@
  * l'annonce de dialogue (`testAnnonce`) et la voie inline la consomment. PUR.
  */
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types';
-import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
+import { type FlowTest } from './flowCore';
 import { groupMatch, groupesDe } from './groups';
 import { actorHasSkill } from './skills';
-import { hasTalent, testInterdit } from './magic';
+import { hasTalent, testInterdit } from './canauxDeMagie';
 import { contexteDuJet, easeDifficulty, type ContexteDuJet } from './tests';
 import { statutAuTest } from './social';
 import type { SujetDeLaLigneTests } from './talentsPossedes';
@@ -19,7 +20,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from './catalogueDu';
 import { isWeatherWarded, voletDuContexte } from './exposure';
 import { peutLancerLeTest } from './structures';
-import { dosageDe, dosesALaTaille } from './size';
+import { dosageDe, dosesALaTaille, tailleCourante } from './size';
 import { garanti } from '../lib/garanti';
 
 /** Qui jette le Test `ft` d'un Flow joué sur `cible` : l'auteur du Flow quand le Test le désigne (`jeteur`), sinon la cible.
@@ -90,7 +91,7 @@ function groupesOuvrent(ft: TestAResoudre, sujet: Combatant | undefined, cat: Ca
  *  une sinon. CRB 040 l.11, l.15-21 */
 function dosesResistees(ft: TestAResoudre, sujet: Combatant | undefined, cat: Catalogue): number {
   const dosage = ft.menace && dosageDe(cat);
-  return dosage && ft.menace === dosage.menace ? dosesALaTaille(ft.doses ?? 1, sujet?.size, dosage, cat) : 1;
+  return dosage && ft.menace === dosage.menace ? dosesALaTaille(ft.doses ?? 1, sujet && tailleCourante(sujet), dosage, cat) : 1;
 }
 
 /** Le contexte de qui s'oppose à un Test de `sujet`, selon ce que sollicite sa Compétence, et, quand `jeteur` jette ce Test

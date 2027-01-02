@@ -1,7 +1,7 @@
 /** La journée de mer suspendue sur une bande ou une décision, puis reprise. */
 import { rangeeDeVoyage } from '../engine/travelTables';
 import { sansReperage } from '../engine/seaPerils.testkit';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, vi, onTestFinished } from 'vitest';
 import { creatures, type CreatureData } from '../data';
@@ -17,7 +17,7 @@ import { seedBattleRng, battleRng } from './battleRng';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { avecRencontres } from './monde/encounterAuthoring';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -27,10 +27,11 @@ import { runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { runCascadeImmediate, startCascade } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
+import { startCascade } from './cascade';
 import { duskMinute, minutesUntilNext } from '../engine/clock';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineEtapes, type PoseDe, type ChoisitCle, jouerLInitiative } from './cascade.testkit';
-import { buildBand } from './rollSeam';
+import { buildBand } from './bandes';
 import { entreeDeJalon } from '../engine/journal';
 import { t } from '../i18n';
 import { checkBattleOver } from './combat/finDeCombat';
@@ -56,6 +57,10 @@ import {
   poserLesEvenementsDeBord,
   poserLeBancDeMer,
 } from '../voyageEnMer.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 poserLeBancDeMer();
 
@@ -171,7 +176,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     for (let i = 0; i < 40 && get().pendingCascade && !get().pendingRest; i++) unPas();
     expect(get().pendingRest).toBeTruthy();
     expect(get().travelPlan!.sea!.daysAtSea).toBe(1);
-    expect(get().travelPlan!.log!.flatMap((j) => j.events ?? []).filter((e) => e.title === rangeeDeVoyage('bord', 'ouragan', get().catalogue)!.label)).toHaveLength(1);
+    expect(get().travelPlan!.log!.flatMap((j) => j.events ?? []).filter((e) => e.source.id === 'ouragan')).toHaveLength(1);
   });
 
   /* Le pilote du jour (`jouerLaJournee`) joue d'office l'étape de table de l'événement de bord : ce que son
@@ -209,7 +214,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   };
   /** L'événement de bord du jour est-il raconté (`travelPlan.evenements`, versé au procès-verbal à la clôture) ? */
   const evenementRaconte = (id: string) => [...(get().travelPlan!.evenements ?? []), ...(get().travelPlan!.log ?? []).flatMap((j) => j.events ?? [])]
-    .some((e) => e.title === rangeeDeVoyage('bord', id, get().catalogue)!.label);
+    .some((e) => e.source.id === id);
   /** Une séquence vivante, slot ou pile, porte-t-elle une étape de ce `kind` à son curseur ? */
   const ouverte = (kind: string) => [get().pendingCascade, ...get().suspendedCascades].some((c) => c?.participants[c.cursor]?.kind === kind);
   const etapeAuSlot = () => get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind;
@@ -388,7 +393,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   const lignesDeMeteo = () => get().journal.filter(estLaMeteo).length;
   /** Les événements de bord racontés dans le jour en cours et dans les procès-verbaux clos. */
   const evenementsDeLaTraversee = () => [...(get().travelPlan!.evenements ?? []), ...(get().travelPlan!.log ?? []).flatMap((j) => j.events ?? [])];
-  const racontes = (id: string) => evenementsDeLaTraversee().filter((e) => e.text === rangeeDeVoyage('bord', id, get().catalogue)!.desc);
+  const racontes = (id: string) => evenementsDeLaTraversee().filter((e) => e.source.id === id);
 
   it('Présage NOMMÉ d’avance (albatros, feu bleu ; réussi, raté) : le Test de Prière s’ouvre sous le jour en vol, puis le jour reprend, une seule Météo du jour, compteur retiré', () => {
     const prierManann = (x: CascadeStep) => !!x.stake && 'key' in x.stake && x.stake.key?.kind === 'mer-priere-manann';
@@ -492,7 +497,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     expect(bandes.map((e) => e.participants!.map((r) => r.id).sort())).toEqual(Array(nombreDHeures).fill(pjs));
     expect(get().gameTime - debut).toBe(duree);
     expect(get().travelPlan?.sea?.tempsEnMer).toBeUndefined();
-    expect(get().travelPlan?.log?.[0].events?.map((e) => e.title)).toEqual([label]);
+    expect(get().travelPlan?.log?.[0].events?.map((e) => e.source.id)).toEqual([id]);
     uneJourneeComptee('Prière et Contraction');
   });
 
@@ -543,7 +548,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
         const releve = {
           rang, etape, slot: etapeAuSlot(), pile: pile(), curseur: jour!.cursor,
           lignes: get().journal.filter((l) => l.sorte === 'donnee' && l.cible.category === 'effectTableRows' && l.cible.id === EV),
-          events: (get().travelPlan!.evenements ?? []).map((e) => ({ title: e.title, jet: e.jet })),
+          events: (get().travelPlan!.evenements ?? []).map((e) => ({ id: e.source.id, jet: e.jet })),
           forcedEventId: get().travelPlan!.sea!.forcedEventId,
           tirages: [battleRng().int(1, 1000), battleRng().int(1, 1000), battleRng().int(1, 1000)],
         };
@@ -568,8 +573,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       // Les trois différences, aucun dé n'étant tombé.
       expect([nomme.etape.table, nomme.etape.stake], `pas de rangée de table ni d’enjeu de tirage (${cadence})`).toEqual([undefined, undefined]);
       expect(naturel.etape.stake).toBeDefined();
-      expect(naturel.events, `le dé au procès-verbal du tiré (${cadence})`).toEqual([{ title: rangeeDeVoyage('bord', EV, get().catalogue)!.label, jet: { naturel: expect.any(Number), effectif: expect.any(Number) } }]);
-      expect(nomme.events, `pas de dé au procès-verbal du nommé (${cadence})`).toEqual([{ title: rangeeDeVoyage('bord', EV, get().catalogue)!.label, jet: undefined }]);
+      expect(naturel.events, `le dé au procès-verbal du tiré (${cadence})`).toEqual([{ id: EV, jet: { naturel: expect.any(Number), effectif: expect.any(Number) } }]);
+      expect(nomme.events, `pas de dé au procès-verbal du nommé (${cadence})`).toEqual([{ id: EV, jet: undefined }]);
       expect(nomme.tirages.slice(1), `un tirage du générateur de moins (${cadence})`).toEqual(naturel.tirages.slice(0, 2));
     }
   });
@@ -651,7 +656,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   });
 
   describe('péril d’AUTEUR en traversée COMMANDÉE : ce que son effet ouvre passe avant le reste du jour', () => {
-    const MALADIE = 'blessure-purulente';
+    const MALADIE = 'purulence-de-test';
     const perilMap = (effects: NonNullable<WorldMap['routes'][number]['perils']>[number]['effects']): WorldMap => ({
       ...carteDeMer, routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Fièvre', chance: 100, effects }] }],
     });
@@ -661,7 +666,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       runSeaDay(get, set);
     };
     const porteurs = () => get().party.filter((h) => (h.diseases ?? []).some((d) => d.id === MALADIE));
-    const titreDeMaladie = t('eff.titreDeMaladie', { disease: 'Blessure Purulente' });
+    const titreDeMaladie = t('eff.titreDeMaladie', { disease: 'Purulence de test' });
 
     it('[inflictDisease, exposureNight] : la maladie, son dé, puis le Test passent avant le jour, qui se dénoue une fois', () => {
       set({ worldMap: perilMap([{ type: 'inflictDisease', disease: MALADIE }, { type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }]) } as never);
@@ -846,8 +851,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   });
 
   describe('péril d’auteur à maladie en jour par jour, le jour tenu au slot : la carte de maladie se montre (#4075)', () => {
-    const MALADIE = 'blessure-purulente';
-    const titreDeMaladie = t('eff.titreDeMaladie', { disease: 'Blessure Purulente' });
+    const MALADIE = 'purulence-de-test';
+    const titreDeMaladie = t('eff.titreDeMaladie', { disease: 'Purulence de test' });
     const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
     /** Le jour de mer au slot, son péril d'auteur en tête. */
     const jourAuSlot = (effects: NonNullable<WorldMap['routes'][number]['perils']>[number]['effects']) => {

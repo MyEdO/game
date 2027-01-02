@@ -1,7 +1,7 @@
 // RENVOIS « page N » du texte d'un livre de `Source/`, résolus en ADRESSE (#1393, épique #1388).
 // Un lien est DÉRIVÉ, jamais écrit dans le verbatim : ce module lit un texte, y trouve ses renvois, et
 // rend pour chacun une `Resolution` qui porte son NIVEAU DE PREUVE et, quand la preuve suffit, une
-// `DescRef` — le format d'adresse EXISTANT (`decoupe.ts`), section entière `b0=0..b1=blocs-1` (au niveau
+// `DescRef` — le format d'adresse EXISTANT (`bloc.ts`), section entière `b0=0..b1=blocs-1` (au niveau
 // `page`, la cible est la page elle-même, `{ book, page }`), `sum`
 // calculé ICI par `empreinteDe`, jamais écrit en donnée.
 //
@@ -35,17 +35,10 @@
 // Un texte NOMME une clé par `nommes`, sur des clés `cle` mises au `singulier`, dans ses trois rôles :
 // titre dans une clause, clause ou terme dans un titre, terme dans le texte d'une section (#1887, lot 7).
 // Design : #1393, lot 1 (2026-09-25) ; #1887, lot 7.
-import {
-  adresseDe,
-  estErreur,
-  graphieDuFichier,
-  normText,
-  tablesOf,
-  type Bloc,
-  type ChapitreParse,
-  type DescRef,
-  type TableDeSection,
-} from './decoupe.ts';
+import { adresseDe, estErreur, graphieDuFichier } from './decoupe/chapitre.ts';
+import { normText } from './decoupe/unites.ts';
+import { tablesOf, type TableDeSection } from './decoupe/tables-de-section.ts';
+import type { Bloc, ChapitreParse, DescRef } from './decoupe/bloc.ts';
 import type { EntreeDeLivre } from './livre-extrait.ts';
 import type { SourceRef } from '../grammaire/valeurs/source.ts';
 

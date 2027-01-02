@@ -3,7 +3,9 @@ import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { Combatant } from '../../../engine/types';
 import { bouclierDuBinome } from '../../combat/surnombre';
 import { maxBy } from '../../../engine/pick';
-import { canTakeAction, conditionGating, isActionLocked, pionsQuiBlessent, raisonVerrouEtat } from '../../../engine/conditions';
+import { canTakeAction, conditionGating } from '../../../engine/porteeDUnTest';
+import { isActionLocked } from '../../../engine/conditions';
+import { pionsQuiBlessent, raisonVerrouEtat } from '../../../engine/poseDesEtats';
 import { isTerritorial } from '../../../engine/traits/dispatch';
 import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../../engine/grapple';
 import type { Tour, Marche, Moyens } from './etapes';
@@ -16,6 +18,7 @@ import {
   gesteVersLaPorte,
   pasVers,
   planProactiveSpend,
+  valeurSurSoi,
   imposer,
   fleeMove,
   engage,
@@ -72,8 +75,13 @@ export function chercherUnAdversaire(ia: Moyens): DecisionDeLIA | null {
   // Un tireur sans vue quitte sa case même sans en trouver une plus proche : la vue s'ouvre ailleurs.
   const seuil = ia.isShooterOrCaster ? Infinity : closest.reste;
   const meilleur = pasVers(ia, closest.c, closest.approche).reduce<{ action: EnemyAction; reste: number } | null>((m, p) => (p.reste < (m?.reste ?? seuil) ? p : m), null);
-  return forced(ia, meilleur?.action ?? { kind: 'fin' });
+  return forced(ia, meilleur?.action ?? gesteHorsDeVue(ia, closest.c) ?? { kind: 'fin' });
 }
+/** Le geste à son gré (`gestesOfferts`) qui sert le mieux l'acteur que personne ne voit, face à `adverse`, le plus proche ; aucun ne valant, `undefined`. CRB 027 l.31 */
+const gesteHorsDeVue = (ia: Tour, adverse: Combatant): EnemyAction | undefined => maxBy((ia.input.gestesOfferts ?? []).flatMap(({ gesteId, geste: { flow }, cibleId }) => {
+  const valeur = cibleId === undefined ? valeurSurSoi(ia, flow, adverse) : 0;
+  return valeur > 0 ? [{ action: { kind: 'gesteOffert' as const, gesteId }, valeur }] : [];
+}), ({ valeur }) => valeur)?.item.action;
 /** Verrouillage d'Action data-driven (`restrictsAction`, ex. Brisé LDB 16 l.52) : Mouvement + Action doivent
  *  servir à fuir/se cacher, Engagé compris (son geste passe alors par le Désengagement, LDB 15 l.43-61). AVANT de
  *  fuir, l'IA tente de se RESSAISIR par la Détermination. */
@@ -85,11 +93,11 @@ export function fuiteImposee(ia: Moyens): DecisionDeLIA | null {
 }
 /** Le repli d'un blessé libre de tout engagement : le Bestial sous la moitié de ses Blessures (LDB 85 l.59), sauf Territorial,
  *  puis celui de la doctrine (`retreatBelow`, latitude de moteur, aucune règle ne la porte), qu'un Bestial et le bouclier d'un
- *  binôme (ZI 44 l.55) n'ont pas. L'État qu'une Action retire passe avant la fuite. LDB 16 l.66, l.84 */
+ *  binôme (ZI 44 l.53) n'ont pas. L'État qu'une Action retire passe avant la fuite. LDB 16 l.66, l.84 */
 export function repliDuBlesse(ia: Moyens): DecisionDeLIA | null {
   const { enemy, cat } = ia;
   if (ia.frenzied || engage(ia)) return null;
-  const seuil = !ia.bestial ? ia.retreatBelow : isTerritorial(enemy.traits, cat) ? undefined : 1 / 2;
+  const seuil = !ia.bestial ? ia.retreatBelow : isTerritorial(enemy, cat) ? undefined : 1 / 2;
   if (seuil == null || enemy.wounds.current >= enemy.wounds.max * seuil) return null;
   const aRetirer = !ia.input.sansAction && enemy.conditions.some((e) => entreeDe('etats', e.id, cat)?.recover && pionsQuiBlessent(enemy, e.id, cat) > 0 && !raisonVerrouEtat(e, enemy, cat));
   if (aRetirer || (!ia.bestial && bouclierDuBinome(ia.input.scene, [enemy, ...ia.squad], enemy, cat))) return null;

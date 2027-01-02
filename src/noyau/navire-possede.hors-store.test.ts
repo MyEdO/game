@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { withBourseMoney } from '../engine/bourse';
-import { lignesDuService } from '../engine/combat';
+import { lignesDuService } from '../engine/modificateursDAttaque';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { toBrass, toMoney } from '../engine/money';
@@ -32,7 +32,6 @@ import { devisDeVente, unitesDeLEtal } from './merchantFlow';
 import { marchandEnVue } from './marchandEnVue';
 import { acheterAuPanier } from './marchand.testkit';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { emptyScene } from './monde/scene';
 import { piecesDeSerie, prendreLesPieces } from './monde/coqueDeCampagne';
 import { postesDeLaCoque } from '../engine/vehicle';
 import { refusDArmer, refusDeDesarmer } from './navireDeCampagne';
@@ -40,6 +39,7 @@ import { devisDAvitaillement } from './portFlow';
 import { ajouterLaPossession } from './possessionsFlow';
 import { resolvePortRef } from './worldMap';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const [A, B] = [lieuDeTest('A'), lieuDeTest('B')];

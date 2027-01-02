@@ -9,7 +9,7 @@ const ORIGINE = { x: 100, z: 200 };
 const table = (x: number, z: number, sol = 0): MeubleDOffice => ({
   prop: 'table', emprise: 'a', x, z, lacet: 0, niveau: 0, sol, haut: 0.8, contour: [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([u, v]) => ({ x: x + u, y: z + v })),
 });
-const maison = (emprise: string, x: number, meubles: MeubleDOffice[]): MaisonDOffice => ({ emprise, boite: { x0: x - 4, y0: 196, x1: x + 4, y1: 204 }, avancer: () => true, meubles: () => meubles });
+const maison = (emprise: string, x: number, meubles: MeubleDOffice[]): MaisonDOffice => ({ emprise, boite: { x0: x - 4, y0: 196, x1: x + 4, y1: 204 }, avancer: () => true, meubles: () => meubles, manques: () => [] });
 /** Une chandelle au milieu de la table. */
 const CHANDELLE: FoyerPose = { place: new Vector3(0, 1, 0), largeurM: 0.02, genre: 'flammeche', abrite: true, couleur: '#ffbf66' };
 const SOURCE: SourceDeLumiere = { cle: 'posee/table', x: 0, y: 0, z: 0, hM: 0, rayonCases: 10, couleur: '#ffbf66', energie: 1, scintillement: null, visuel: null, son: null };

@@ -20,7 +20,6 @@ import {
   type PorteurDeSexe,
   type RefDesignee,
   buildHero,
-  designationDeCompetence,
   equiperDuPlan,
   fabriqueLocale,
   ficheDuCombattant,
@@ -39,6 +38,7 @@ import {
   type ConditionInstance,
   ETATS_HORS_DE_COMBAT,
 } from '../../../../src/noyau';
+import { pluriel } from '../../../../src/i18n';
 
 /** La spécialisation `spec` de la Compétence `id` désignée à l'emplacement « (Au choix) » du niveau `niveau`. */
 export interface Designation { niveau: number; id: string; spec: string }
@@ -179,19 +179,6 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   return d;
 }
 
-/** Le profil d'essai d'une recrue, avant son recrutement par une compagnie. */
-export function nouvelleRecrue(partie: Pick<Partie, 'leverLeTirage' | 'leverUneRecrue' | 'etat'>, graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): Combatant {
-  const d = partie.leverUneRecrue(() => brouillonDeLaRecrue(partie, graine, carriere, espece, identite, utile));
-  let c = lireLaRecrue(d, graine, carriere);
-  const designations = identite.designations ?? [];
-  for (const { id, spec, niveau } of designations.filter((x) => x.niveau > 1)) {
-    const r = designationDeCompetence(c, niveau, { id, spec });
-    if ('refus' in r) throw new Error(`Désignation ${id} (${spec}) au niveau ${niveau} de ${carriere} : ${humanizeRefus(r.refus)}`);
-    c = r.heros;
-  }
-  return c;
-}
-
 /** Aperçu de création, sous le plan de carrière `plan`, pour résoudre les branches de dotation du profil. */
 export const lireLaRecrue = (brouillon: CreatorDraft, graine: number, plan: string): Combatant => ({ ...buildHero(brouillon, fabriqueLocale(`r${graine}`)), planDeCarriere: plan });
 
@@ -218,7 +205,6 @@ export function especeDeLaRecrue(partie: Pick<Partie, 'leverLeBrouillon' | 'etat
 /** Valeur courante d'une Caractéristique, Augmentations et effets compris ; `null` sans elle. */
 export const carac = (c: Combatant, k: CharKey): number | null => ficheDuCombattant(c, () => undefined).caracteristiques.find((x) => x.cle === k)!.valeur;
 
-
 /** Libellé de la carrière d'un porteur (`careers.json`), à la forme de son sexe. */
 export const nomDeCarriere = (c: { career?: string } & PorteurDeSexe): string => careerLabelFor(c);
 
@@ -235,10 +221,10 @@ export function causesDEtat(c: Combatant, e: ConditionInstance): string[] {
     ...(verrou ? [verrou] : []),
     ...[...new Set(rounds)].map((r) => {
       const n = e.roundsLeft != null ? e.value : rounds.filter((x) => x === r).length;
-      return `${n === e.value ? 'Encore' : `${n} sur ${e.value} pour encore`} ${r} Round${r > 1 ? 's' : ''}.`;
+      return `${n === e.value ? 'Encore' : `${n} sur ${e.value} pour encore`} ${r} Round${pluriel(r)}.`;
     }),
     ...(c.activeEffects ?? []).filter((x) => x.opsPerRound?.some((o) => o.op === 'condition' && o.id.id === e.id))
-      .map((x) => `Reposé à chaque fin de Round par ${x.label}${x.duration.scale === 'rounds' ? `, encore ${x.duration.left} Round${x.duration.left > 1 ? 's' : ''}` : ''}.`),
+      .map((x) => `Reposé à chaque fin de Round par ${x.label}${x.duration.scale === 'rounds' ? `, encore ${x.duration.left} Round${pluriel(x.duration.left)}` : ''}.`),
     ...(e.id === ETATS_HORS_DE_COMBAT.personne && c.wounds.current <= 0 ? ['À 0 Blessure.'] : []),
   ];
 }

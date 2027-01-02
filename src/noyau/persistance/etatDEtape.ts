@@ -6,7 +6,7 @@ import { refOuSpec } from '../../data/schemas/grammaire/ref';
 const champsDUnPoste = { activityId: z.string(), freeSkill: refOuSpec('skill').optional(), gibier: z.string().optional() };
 
 /** Les champs de l'état des Étapes d'un trajet (`EtatDEtape`), à la frontière de la save : ceux d'un trajet du tour
- *  (`TrajetDuTour`) comme ceux du plan du groupe (`travelPlan`). EDOC 048 l.9, EDOC 052 l.43 ; EDOC 055 l.13 ; MyEdO/game#7127 */
+ *  (`TrajetDuTour`) comme ceux du plan du groupe (`travelPlan`). EDOC 048 l.9, EDOC 052 l.41 ; EDOC 055 l.13 ; MyEdO/game#7127 */
 export const champsDeLEtatDEtape = {
   etapes: z.int().positive().optional(),
   etapesDeMarche: z.number().positive().optional(),

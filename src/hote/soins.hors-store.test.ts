@@ -6,7 +6,7 @@ import { nomDe } from '../engine/nom';
 import type { Combatant } from '../engine/types';
 import type { MedicNpc } from '../noyau/acteDeSoin';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
-import { creditBourse } from '../noyau/bourseFlow';
+import { verserEnBourse } from '../noyau/bourse.testkit';
 import { heroDuDuel } from '../noyau/combatDeTest.testkit';
 import { ouvrirLeMedecin } from '../noyau/medicFlow';
 import { zonesDeLEcran } from './ecran/ensemble';
@@ -24,7 +24,7 @@ function chevet(praticien?: MedicNpc) {
   const compagnon: Combatant = { ...heroDuDuel(), skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] };
   const patient: Combatant = { ...heroDuDuel(), wounds: blessuresDeBase(14, 8), traumas: [{ uid: 'cuisse', label: 'Cuisse lacérée', location: 'jambeG', needsSurgery: true }] };
   banc.setState({ mode: 'exploration', battle: null, party: [patient, compagnon] });
-  for (const h of [patient, compagnon]) creditBourse(banc.getState, banc.setState, h.id, { gold: 1, silver: 0, brass: 0 });
+  for (const h of [patient, compagnon]) verserEnBourse(banc.getState, banc.setState, h.id, { gold: 1, silver: 0, brass: 0 });
   ouvrirLeMedecin(banc.getState, banc.setState, patient.id, praticien);
   const etat = banc.getState();
   return { patient: etat.party[0], zones: zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []) };

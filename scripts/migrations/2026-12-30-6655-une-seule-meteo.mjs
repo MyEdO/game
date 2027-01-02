@@ -1,6 +1,6 @@
 /**
  * #6655, #6383, #6396 — une seule météo : `weather.json` porte tous les axes du ciel et leurs tables, `sea-navigation.json`
- * la navigation au vent ; `sea-weather.json` disparaît. EDOC 08 l.50-92 ; MDG 13 l.162-305
+ * la navigation au vent ; `sea-weather.json` disparaît. EDOC 052 l.5-45 ; MDG 63 l.3-140
  *
  *   `sea-weather.json` `table`, `seasonMod`, `warmSeaMod`       `weather.json` `saisons[]` « mer-des-griffes », ses `decalages`
  *   `sea-weather.json` `precipitations`, `visibilites`, `vents` `weather.json`, mêmes noms
@@ -62,7 +62,7 @@ else {
     id: TABLE_DE_MER, label: 'Mer des Griffes', lieu: { id: 'mer' }, die: table.die,
     decalages: { saison: seasonMod.saisons, merChaude: { temperature: warmSeaMod, visibilite: warmSeaMod } },
     entries: table.entries.map(({ source: _source, ...r }, i) => (i === derniere ? { ...r, max: null } : r)),
-    source: { ...source, note: 'MDG 13 l.164-182' },
+    source: { ...source, note: 'MDG 63 l.5-23' },
   });
   ecrits.set(donnee('weather'), {
     ...ciel,

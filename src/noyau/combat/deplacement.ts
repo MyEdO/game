@@ -1,7 +1,8 @@
 import { nomDe } from '../../engine/nom';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { IdDIntention } from '../designations';
-import type { Jeu, BattleState, AllureDeLIA } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState, AllureDeLIA } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze } from '../pendings/gels';
 import type { FileDeFrappes } from '../pendings/fuite';
@@ -11,17 +12,17 @@ import { journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { entreeDeFait } from '../../engine/faits';
 import type { Applique, FaitDAvantage } from '../../engine/faits';
-import { issuesSelonLaTaille, GRAPPLE_TEST_CTX, baseTestModLines } from '../../engine/combat';
+import { issuesSelonLaTaille, GRAPPLE_TEST_CTX } from '../../engine/combat';
+import { baseTestModLines } from '../../engine/modificateursDAttaque';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { meleeReachTiles } from '../../engine/engagement';
 import type { IssueDEmpoignade } from '../../engine/grapple';
 import { elanDe } from '../../engine/elan';
-import { parUnBienDeLaCible } from '../../engine/magic';
-import { entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
+import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { campSpend } from './advantagePool';
-import { sizeGap } from '../../engine/size';
+import { sizeGap, tailleCourante } from '../../engine/size';
 import { cibleImposee, refusHorsDeLaCibleImposee, courseGratuite, refusDeCharge, refusDeCourse, doitFuir, refusDeLaMontureEmportee } from '../refusDuTour';
 import type { mouvementImpose } from '../refusDuTour';
 import { adversairesEngages } from './surnombre';
@@ -36,17 +37,16 @@ import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { reverseRoll } from '../../engine/tests';
-import type { TestResult } from '../../engine/tests';
 import { effectiveChar } from '../../engine/characteristics';
-import type { TestDesigne } from '../../engine/skills';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { apercoit } from '../../engine/perception';
 import { campOf } from '../../engine/relations';
 import { unarmedWeapon } from '../../engine/items/mainsNues';
 import { mouvementDeVol } from '../../engine/encumbrance';
-import { isOutOfAction, peutPrendrePourCible, COND, isActionLocked, poserLEtat } from '../../engine/conditions';
-import type { EtatTestCtx } from '../../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../../engine/poseDesEtats';
+import { peutPrendrePourCible, isActionLocked } from '../../engine/conditions';
+import type { EtatTestCtx } from '../../engine/porteeDUnTest';
 import { casesContiennent, casesCouvrent, zoneTraversee, zonesEnJeu, milieuDeLaZone } from '../monde/zones';
 import type { BattleZone } from '../monde/zones';
 import type { IssueDeTest } from '../../engine/issueDeTest';
@@ -90,6 +90,7 @@ import { reachable, enCourant, fleeReachable, nApprochePas, pathTo, tileKey, til
 import type { MoveEnv, Pt } from '../monde/path';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { adversairesDe } from '../monde/ai/frappe';
+import { doctrineDe, pickDoctrine } from '../monde/aiDoctrine';
 import { chooseEnemyAction } from '../monde/ai';
 import { nouveauMemoDeLaDecision } from '../monde/ai/contrat';
 import type { EnemyAction, EnemyTurnInput } from '../monde/ai/contrat';
@@ -101,29 +102,20 @@ import { moveEnv, combatantsWithinRadius } from '../monde/combatGeometry';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { controlsCombatant } from '../netOwnership';
 import { runCombatFlow } from './triggeredTest';
-import { rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
-import { refusDuPrixDeLEmpoignade, testDeCombatBrut } from '../combatManeuvers';
+import { refusDuPrixDeLEmpoignade } from '../effetsDeManoeuvre';
+import { testDeCombatBrut } from '../battement';
+import { etapeOpposee } from './testOppose';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { refuserGeste } from '../refusVisible';
 import { monoStep, idDansLaSequence, choiceStep, ouvrirLEtape } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { effetAgissant, suspendSource } from '../../engine/suspension';
-import { conditionsTenues } from '../soldeDuJet';
 import { activeCombatant, refusDuDetourne } from './arme';
 import type { JeuAvecCatalogue } from './arme';
 import { payerLesActions, APPROCHE_KIND } from './etapes';
 import { peursDApproche, groupesDesSources } from './psychologie';
-
-/** L'actif s'il est un héros-ATTAQUANT (arme à brandir + position) — précondition PARTAGÉE des calculs
- *  d'éligibilité de cible. Un navire-coque (sans arme) renvoie null : il agit en UNITÉ (Tests d'équipage), il
- *  n'attaque pas au fusil/à l'épée → `previewAttack` n'est pas appelé sur lui (et planterait faute d'arme). */
-export function activeHeroAttacker(get: Get): Combatant | null {
-  const battle = get().battle;
-  if (!battle) return null;
-  const active = activeCombatant(battle);
-  return active && controlsCombatant(get(), active) && !!active.pos && active.weapons.length > 0 ? active : null;
-}
+import { COND } from '../../engine/etatsNommes';
 
 /** Ligne de Vue d'un SORT (LDB 46 l.124 : « sauf indication contraire, vous devez toujours être
  *  capable de voir – par exemple, avoir en Ligne de vue – votre cible ») : BINAIRE — un Sort n'est
@@ -301,22 +293,6 @@ function resoudreLaCase(get: Get, pt: Pt): MovementResolution {
   return { status: 'possible', kind: inWalk ? 'deplacement' : 'course', path, cost: (inWalk ? reach.get(k) : runReach!.get(k)) ?? 0 };
 }
 
-/** Ennemis SANS Ligne de Vue depuis le héros actif pour un SORT (LDB 46 l.124) — même grisage
- *  que le tir, mais indépendant de l'arme portée (mode incantation). */
-export function castOutOfSightTargetIds(get: Get): Set<string> {
-  const battle = get().battle;
-  const ids = new Set<string>();
-  if (!battle) return ids;
-  const active = activeCombatant(battle);
-  if (!active || !controlsCombatant(get(), active) || !active.pos) return ids;
-  const sort = battle.selectedSpellId ? entreeDe('spells', battle.selectedSpellId, get().catalogue) : undefined;
-  for (const c of battle.combatants) {
-    if (campOf(c) === campOf(active) || isOutOfAction(c, get().catalogue) || !c.pos) continue; // camp RELATIF
-    if (!(sort && parUnBienDeLaCible(sort, active, c.id)) && (sortSansVoirSaCible(get(), active, c) || castTargetSightBlocked(get, active, c))) ids.add(c.id);
-  }
-  return ids;
-}
-
 /** Lève l'Engagement de `mover` par le sacrifice de l'Avantage, dépensé par `campSpend` : la réserve du camp en mode
  *  « Avantage de groupe » (AA 84 l.36 ; AA 86 l.71), sinon l'Avantage ramené à 0, ou gardé par Impitoyable (LDB 10 l.589).
  *  LDB 15 l.47 ; CRB 035 l.47 */
@@ -440,24 +416,24 @@ export function poserLeBrise(fuyard: Combatant, broken: number, cat: Catalogue):
   return broken > 0 ? poserLEtat(fuyard, COND.brise, broken, cat) : [];
 }
 
-/** Le Corps à corps « brut » (`testDeCombatBrut`) de `foe`, figé pour le Test opposé d'un Désengagement ou d'Au contact.
+/** Le Corps à corps « brut » (`testDeCombatBrut`) que `foe` oppose à un Désengagement ou à un Au contact.
  *  LDB 15 l.49 ; LDB 62 l.174 */
-export function corpsACorpsFige(s: Parameters<typeof conditionsTenues>[0] & CatalogueDeLaPartie, foe: Combatant): { test: TestDesigne; aT: TestResult } {
-  const { teste, ligne } = testDeCombatBrut(foe, 'melee', foe.weapons[0], s.catalogue);
-  return { test: teste, aT: rollFrozenOpposedAttacker(foe, teste, 'intermediaire', conditionsTenues(s), s.catalogue, ligne) };
+export function corpsACorpsOppose(foe: Combatant, cat: Catalogue): Parameters<typeof etapeOpposee>[2] {
+  const { teste, ligne } = testDeCombatBrut(foe, 'melee', foe.weapons[0], cat);
+  return { adversaire: foe, sujet: teste, difficulty: 'intermediaire', ligne };
 }
 
-/** L'étape du Test opposé de Corps à corps d'Au contact de `mover` contre `foe` : le jet de `foe` figé à la construction
- *  (`corpsACorpsFige`), que `mover` doit remporter. LDB 62 l.174 ; LDB 12 l.160 ; LDB 14 l.213 */
+/** L'étape du Test opposé de Corps à corps d'Au contact de `mover` contre `foe` (`etapeOpposee`), que `mover` doit remporter.
+ *  LDB 62 l.174 ; LDB 12 l.160 ; LDB 14 l.213 */
 function etapeDAuContact(get: Get, passe: LaissezPasser, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  return monoStep({
+  return etapeOpposee(get, {
     id: idDansLaSequence(get, 'auContact'), kind: 'auContact', label: tr('fenetre.auContact'), actor: mover,
     ...testDeCombatBrut(mover, 'melee', mover.weapons[0], cat), difficulty: 'intermediaire',
     stake: stakeRef('flux', 'au-contact-test', undefined, cat),
-    meta: { passe, source: { kind: 'regle', id: 'au-contact' }, opposed: { ...corpsACorpsFige(get(), foe), attackerId: foe.id, attackerName: nomDe(foe), difficulty: 'intermediaire', defenderMustWin: true, issueDuFige: true } },
+    meta: { passe, source: { kind: 'regle', id: 'au-contact' } },
     annulable: {},
-  }, cat);
+  }, corpsACorpsOppose(foe, cat));
 }
 
 /** Ouvre l'étape d'Au contact de `mover` contre `foe` (`etapeDAuContact`). LDB 62 l.174 */
@@ -473,20 +449,21 @@ export const GRAPPLE_SOURCE = { kind: 'regle', id: 'empoignade' } as const;
 const ligneDeForceBrute = (c: Combatant, etat: EtatTestCtx, cat: Catalogue) =>
   ({ valeur: effectiveChar(c, 'force', cat), valeurEtrangere: true as const, surLaCible: baseTestModLines(c, 'force', etat, cat) });
 
-/** L'étape du Test opposé de Force d'Empoignade de `actor` contre `foe` : le jet de `foe` figé à la construction
- *  (`rollFrozenOpposedAttacker`), que `actor` doit remporter ; `membre`, la gratuite de Tentacule qui le paie. LDB 14 l.159 ;
- *  LDB 12 l.160 ; LDB 16 l.64 ; LDB 85 l.405 */
+/** L'étape du Test opposé de Force d'Empoignade de `actor` contre `foe` (`etapeOpposee`), que `actor` doit remporter ;
+ *  `membre`, la gratuite de Tentacule qui le paie. LDB 14 l.159 ; LDB 12 l.160 ; LDB 16 l.64 ; LDB 85 l.405 */
 export function etapeDEmpoignade(get: Get, passe: LaissezPasser, actor: Combatant, foe: Combatant, membre: string | undefined): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const aT = rollFrozenOpposedAttacker(foe, { characteristic: 'force' }, 'intermediaire', conditionsTenues(get()), cat, ligneDeForceBrute(foe, GRAPPLE_TEST_CTX, cat));
   const selonLaTaille = issuesSelonLaTaille(corpsQuiForce(get().battle, foe), corpsQuiForce(get().battle, actor), cat);
-  return monoStep({
+  return etapeOpposee(get, {
     id: idDansLaSequence(get, 'empoignade'), kind: 'empoignade', label: tr('fenetre.empoignade'), actor,
     ligne: { test: { characteristic: 'force', contexte: 'etat' }, ...ligneDeForceBrute(actor, { ...GRAPPLE_TEST_CTX, contexte: 'etat' }, cat) },
     difficulty: 'intermediaire', stake: derivedStake(GRAPPLE_SOURCE, cat),
-    meta: { passe, source: GRAPPLE_SOURCE, opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: { characteristic: 'force' }, difficulty: 'intermediaire', defenderMustWin: true, issueDuFige: true, ...(selonLaTaille ? { selonLaTaille } : {}) }, ...(membre ? { membre } : {}) },
+    meta: { passe, source: GRAPPLE_SOURCE, ...(membre ? { membre } : {}) },
     annulable: {},
-  }, cat);
+  }, {
+    adversaire: foe, sujet: { characteristic: 'force' }, difficulty: 'intermediaire', ligne: ligneDeForceBrute(foe, GRAPPLE_TEST_CTX, cat),
+    ...(selonLaTaille ? { selonLaTaille } : {}),
+  });
 }
 
 /** Le choix d'ouverture de `actor` qui peut briser l'Empoignade avec `foe` (`voie`) : le Test, refusé faute de son prix
@@ -648,7 +625,7 @@ export function budgetDeCourse(battle: BattleState, active: Combatant, echelle: 
 export function budgetDeCharge(battle: BattleState, active: Combatant, cible: Combatant | null, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
   const corps = mountOf(battle, active) ?? active;
   const perdus = cible ? passiveMods(cible, cat).reduce((m, { op }) => m + (op.op === 'ralentitLAssaut' ? op.metres : 0), 0) : 0;
-  const aTerre = refusEnVol(battle, active) ? 0 : chargeReach(mouvementDeMarche(battle, active, cat), runMultiplier(corps.traits, cat), echelle, perdus);
+  const aTerre = refusEnVol(battle, active) ? 0 : chargeReach(mouvementDeMarche(battle, active, cat), runMultiplier(corps, cat), echelle, perdus);
   return Math.max(aTerre, casesDansLaPortee(Math.max(0, (mouvementDeVol(corps, cat) ?? 0) - perdus), echelle));
 }
 
@@ -673,17 +650,28 @@ export function displayedReach(get: Get<JeuAvecCatalogue>): Map<string, number> 
   return battle.reachable.size > 0 ? battle.reachable : computeMoveReach(get);
 }
 
+/** Au bout de sa course en `to`, l'acteur d'`input` est-il à portée de charge (`chargeDe`) de plus d'adversaires qu'ils ne sont des siens, lui
+ *  compris, à le soutenir ? Jamais pour qui agit encore après sa course (`courseGratuite`), un frénétique ni une doctrine sans `soutien`. Politique maison. Pure. */
+function offertAuBout(input: EnemyTurnInput, to: Pt, chargeDe: (c: Combatant) => number, cat: Catalogue): boolean {
+  const { enemy, squad = [], scene } = input, adversaires = adversairesDe(input);
+  const { soutien } = doctrineDe(pickDoctrine(enemy, adversaires, cat), cat);
+  if (soutien === undefined || courseGratuite(enemy, cat) || isFrenzied(enemy)) return false;
+  const loin = (c: Combatant): number => (c.pos ? distanceEntre(echelleDe(scene), to, c.pos) : Infinity);
+  return adversaires.filter((h) => loin(h) <= chargeDe(h)).length > 1 + squad.filter((c) => loin(c) <= soutien).length;
+}
+
 /**
  * L'ALLURE de l'approche de l'IA (LDB 15 l.35-41), sa DÉCISION seule : la Marche si elle amène au contact ; sinon une
  * CHARGE dans la zone du joueur (`budgets.charge`) qui y amène ; sinon une COURSE dans sa zone nominale
- * (`budgets.course`), dont l'étape se joue au geste (`ouvrirLaCourse`), plus loin que la Marche. Un budget `null` :
+ * (`budgets.course`), dont l'étape se joue au geste (`ouvrirLaCourse`), plus loin que la Marche, sauf à s'y offrir (`offertAuBout`). Un budget `null` :
  * l'allure que la porte du joueur refuse (`budgetsDAllure`) ; `chargeVers`, celui de la Charge vers une cible élue. Une marche au but
  * (`versLeBut`) ne charge pas ; qui ne marche vers personne peut encore bondir (`MoveEnv.enElan`, LDB 85 l.63 ; CRB 115 l.37). `auContact` : le plan finit au contact de sa cible. Pure.
  */
 export function aiApproachPlan(
   input: EnemyTurnInput,
   action: EnemyAction,
-  budgets: { charge: number | null; course: number | null }, chargeVers: (cible: Combatant) => number, cat: Catalogue = catalogueDuProcessus(),
+  budgets: { charge: number | null; course: number | null }, chargeVers: (cible: Combatant) => number, chargeDe: (adversaire: Combatant) => number,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { plan: EnemyAction; allure: AllureDeLIA; auContact: boolean } {
   const enemy = input.enemy;
   const adversaires = adversairesDe(input);
@@ -706,7 +694,8 @@ export function aiApproachPlan(
   if (elue && chargeVers(elue) < budgets.charge!) charge = chargeA(chargeVers(elue)); // DPG 34 l.325
   if (charge?.kind === 'deplacement' && !charge.versLeBut && atContact(charge)) return { plan: charge, allure: 'charge', auContact: true };
   const run = budgets.course != null && budgets.course > input.movement ? chooseEnemyAction({ ...vite, movement: budgets.course }) : action;
-  if (run.kind === 'deplacement' && (action.kind !== 'deplacement' || tileKey(run.to.x, run.to.y, run.to.z ?? 0) !== tileKey(action.to.x, action.to.y, action.to.z ?? 0)))
+  if (run.kind === 'deplacement' && (action.kind !== 'deplacement' || tileKey(run.to.x, run.to.y, run.to.z ?? 0) !== tileKey(action.to.x, action.to.y, action.to.z ?? 0)
+    && (run.versLeBut || !offertAuBout(input, run.to, chargeDe, cat))))
     return { plan: run, allure: 'course', auContact: atContact(run) };
   // La Course ne porte pas plus loin que le plan de Marche : marcher normalement (pas d'Action gâchée).
   return none;
@@ -738,8 +727,8 @@ export function refusDuPrudent(get: Get<JeuAvecCatalogue>, c: Combatant, ordre: 
   if (!estPrudent(c)) return null;
   const s = get(), cat = catalogueDu(s);
   const blesse = (z: BattleZone): boolean => [z.onCross, z.perRound].some((flow) => flow && flowPorteUneOp(flow, opIsDamage));
-  const perilleux = 'saut' in ordre || ('cible' in ordre ? effetAgissant(c, 'allegeance')?.allegeance?.prudent === 'danger' && sizeGap(ordre.cible.size, c.size, cat) >= 2
-    : zonesEnJeu(s).some((z) => blesse(z) && zoneTraversee(z, c, ordre.chemin, s.scene, cat)));
+  const perilleux = 'saut' in ordre || ('cible' in ordre ? effetAgissant(c, 'allegeance')?.allegeance?.prudent === 'danger' && sizeGap(tailleCourante(ordre.cible), tailleCourante(c), cat) >= 2
+    : zonesEnJeu(s).some((z) => !z.piege && blesse(z) && zoneTraversee(z, c, ordre.chemin, s.scene, cat)));
   return perilleux ? { motif: 'ordreTropDangereux', qui: nomDe(c) } : null;
 }
 
@@ -765,7 +754,7 @@ export function retenuParLaPeur(
     ligne: { test: { ...test, contexte: 'psych', psych: PSY.peur, psychGroups: groupesDesSources({ battle, sources }, craintes.map((s) => s.id), cat) } }, difficulty: test.difficulty,
     contexte: 'psych', // ADE II 34 l.11
     stake: stakeRef('flux', 'approche-test', undefined, cat),
-    meta: { source: { kind: 'psychologie', id: PSY.peur }, sourcePsy: feared.id, ...geste, ...(intent.intentionId ? { intentionId: intent.intentionId } : {}) },
+    meta: { source: { kind: 'psychologie', id: PSY.peur }, ...geste, ...(intent.intentionId ? { intentionId: intent.intentionId } : {}) },
     annulable: {},
   }, cat);
   set({ battle: { ...battle, preview: null } });

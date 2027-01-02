@@ -1,9 +1,10 @@
 /**
  * #2534 — le billet de la diligence du chapitre 1, sur le paquet RÉEL committé.
  *
- * EDO 09 l.67, LDB 51 l.178, LDB 10 l.814
+ * EDO 09 l.65, LDB 51 l.178, LDB 10 l.814
  * Arbitrage #2547 (2026-10-09).
  */
+import { devisDeTrajet } from '../../../src/noyau/devisDeTrajet';
 import {
   idsDeTest,
   prixParPassager,
@@ -22,16 +23,17 @@ import { carteDuPaquet, refusDeLaPorte } from './carteDuPaquet.testkit';
 import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
 import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { creditBourse, partyMoneyTotal } from '../../../src/noyau/bourseFlow';
+import { partyMoneyTotal } from '../../../src/noyau/bourseFlow';
+import { verserEnBourse } from '../../../src/noyau/bourse.testkit';
 import { toBrass } from '../../../src/noyau/index';
 import { billetApresDepart, offreDePassage } from '../../../src/noyau/billetFlow';
-import { cleDeBillet, type ProjectDoc } from '../../../src/noyau/worldMap';
+import { cleDeBillet } from '../../../src/noyau/worldMap';
+import type { ProjectDoc } from '../../../src/noyau/documentDeProjet';
 import { pnjAuPreset } from '../../../src/noyau/monde/sceneNpc';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { etapeDuGenre } from '../../../src/noyau/cargaison.testkit';
 import { presetDuNarratif } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
-import { devisDeTrajet } from '../../../src/noyau/travelFlow';
 import { nomDe } from '../../../src/engine/nom';
 import { membreParId, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { sourceSansDe } from '../../../src/noyau/rollSeam';
@@ -58,7 +60,7 @@ function aBord(): void {
   const groupe = groupeVitrineDeScenario(idsDeTest);
   banc.setState({ party: groupe });
   expect(poserLaCampagneLivree(banc.getState, diligenceCampaign, paquet.scenes[0].id)).toBeNull();
-  for (const h of groupe) creditBourse(get, banc.setState, h.id, BOURSE_DE_FIXTURE);
+  for (const h of groupe) verserEnBourse(get, banc.setState, h.id, BOURSE_DE_FIXTURE);
   get().fenetreValider('ouverture');
   banc.setState({ flags: { ...get().flags, 'edo-ch1-depart': true } });
 }
@@ -158,7 +160,7 @@ describe('(a) le billet La Diligence → Sept Rayons se paie UNE fois, au dépar
   });
 });
 
-describe('(b) prix des paliers par passager (EDO 09 l.67 ; LDB 59 l.43 ; LDB 10 l.814)', () => {
+describe('(b) prix des paliers par passager (EDO 09 l.65 ; LDB 59 l.43 ; LDB 10 l.814)', () => {
   const tarif = tarifDuBillet();
   const issue = (won: boolean, drNet: number, negotiator = false): BargainOutcome => ({ won, drNet, negotiator });
   it('perdu → 4/- au toit', () => {

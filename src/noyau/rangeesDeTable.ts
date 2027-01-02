@@ -6,22 +6,23 @@
  * l'intermède (`noyau/interlude/`), par les tables de la nuit (`noyau/restFlow.ts`) et par les rencontres de voyage
  * (`noyau/rencontresDeVoyage.ts`). LDB 22 l.5 ; LDB 66 l.26 ; CRB 046 l.5 ; CRB 047 l.5 ; AA 66 l.9 ; EDOC 054 l.3-54 ; LDB 51 l.208
  */
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { comptePorteursDeSuite, cloturer } from './effets/suites';
 import type { PorteurDuFlow } from './pendings/dialogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Applique } from '../engine/faits';
-import { poserEnjeu, reecrireFlow, type Flow } from '../engine/flowCore';
+import { poserEnjeu, type Flow } from '../engine/flowCore';
+import { reecrireFlow } from '../engine/marcheDuFlux';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { sourceDeRangee, type Combatant } from '../engine/types';
 import type { IssueDeTest } from '../engine/issueDeTest';
-import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
-import { runFlow } from './effets/effets';
 import { MAIN_RENDUE } from './effets/marche';
+import { runFlow } from './effets/effets';
 import { applyLeafOps } from './effets/ops';
-import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import type { Get, Set } from './flowTypes';
 import { porteurParId } from './monde/combatants';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
@@ -61,7 +62,7 @@ export type PorteurDeLaRangee = 'chaqueHeros' | { referent: string; issue?: Issu
  *  de journal des ops du monde et de la bête. */
 export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Combatant[], porteur: PorteurDeLaRangee, bete?: string, enJeu: Pick<PorteurDuFlow, 'objet' | 'cuvee'> = {}): Applique {
   if (!heros.length) return [];
-  const source = ev.id ? { source: ev.id } : {};
+  const source = ev.id ? { source: sourceDeRangee(ev.id) } : {};
   const avant = comptePorteursDeSuite(get());
   const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, {
     label: ev.label, referent: () => heros[0], heros: () => heros.map((h) => h.id), ...source, ...(bete ? { bete } : {}),

@@ -8,14 +8,14 @@
  *  2. `maneuvers.json` : les six manœuvres `souffle-<Type>` cèdent la place à la manœuvre `souffle`
  *     (Dégâts d'Arme égaux à l'Indice, LDB 85 l.320), dont l'enjeu laisse un trou à la règle du Type ; la
  *     règle de chaque Type passe sur son Type. La forme hybride d'Enfant d'Ulric octroie Arme et Morsure à
- *     l'Indice formulé (Middenheim 04 l.29).
+ *     l'Indice formulé (MCLB 04 l.29).
  *  3. `breath-types.json` : chaque Type porte sa règle (PA ignorées, État infligé, équipement endommagé,
  *     fumée) et son folio (LDB 85 l.322-329) ; le Type imprimé
  *     « Corrosion et Poison » (EDOC 13 l.237) entre au registre et nomme ses deux Types.
  *  4. `etats.json` : le Test de Résistance qui élimine Empoisonné prend la Difficulté de l'État (LDB 16 l.70).
  *  5. `domains.json` : la marque `arcane` d'un Domaine des Arcanes devient l'`id` du Type de son Souffle,
  *     dont la raison se dit à son `maison`, motivée par la description de son Vent (LDB 47 l.509).
- *  6. Fiches (`FICHES`) : Indice imprimé en formule (Middenheim 04 l.29 ; VDM 02 l.479), Traits conférés
+ *  6. Fiches (`FICHES`) : Indice imprimé en formule (MCLB 04 l.29 ; VDM 02 l.479), Traits conférés
  *     (ZI 03 l.75, l.77 ; ZI 06 l.32 ; ZI 13 l.61, l.101, l.132), Type et Difficulté du Souffle (MDG 16 l.226).
  *  7. `tables.json` : le Souffle du Tableau de l'Allure démoniaque de Nurgle désigne son Type (EDOC 13 l.237).
  *
@@ -110,7 +110,7 @@ const iAncienne = manoeuvres.findIndex(estAncienne);
 if (iAncienne >= 0 && !manoeuvres.some((m) => m.id === 'souffle')) { manoeuvres.splice(iAncienne, 0, SOUFFLE); gestes++; }
 for (let i = manoeuvres.length - 1; i >= 0; i--) if (estAncienne(manoeuvres[i])) { manoeuvres.splice(i, 1); gestes++; }
 
-// Middenheim 04 l.29
+// MCLB 04 l.29
 const BF_PLUS = (n) => ({ sum: [{ bonusOf: 'force' }, n] });
 const HYBRIDE = [
   { id: 'arme', avant: 4, apres: BF_PLUS(4) },
@@ -183,7 +183,7 @@ for (const d of doc(F.domains)) {
 
 // 6. Fiches : dans la liste `liste` de la fiche, le Trait à la forme `avant` est réécrit en `apres`.
 const FICHES = [
-  // Middenheim 04 l.29
+  // MCLB 04 l.29
   { fiche: 'enfant-d-ulric', liste: 'traits', avant: { id: 'arme', arg: 'BF +4' }, apres: { id: 'arme', value: { sum: [{ bonusOf: 'force' }, 4] } } },
   { fiche: 'enfant-d-ulric', liste: 'traits', avant: { id: 'morsure', arg: 'BF +3' }, apres: { id: 'morsure', value: { sum: [{ bonusOf: 'force' }, 3] } } },
   // VDM 02 l.479

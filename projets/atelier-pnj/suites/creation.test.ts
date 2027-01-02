@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 /** La création pas à pas de l'atelier, menée au clic par le parcours du kit : un PNJ, un Personnage Joueur, un personnage
  *  repris ; un abandon n'écrit rien, et l'atelier garde ses gestes. MyEdO/game#7427 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import { describe, expect, it } from 'vitest';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { pageDAtelier } from '../../../hotes/pions/pageDAtelier';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { apercuDuHeros, careersForSpecies, especesOffertes, newDraft, refusDuBrouillon } from '../../../src/noyau';
-import { brouillonDuPJ, brouillonSuiviNeuf, divinitesOffertes, faconPJ, type BrouillonSuivi } from '../atelier';
+import { apercuDuHeros, especesOffertes, newDraft, refusDuBrouillon } from '../../../src/noyau';
+import { brouillonDuPJ, divinitesOffertes, faconPJ, type BrouillonSuivi } from '../atelier';
+import { brouillonSuiviNeuf } from '../magie';
 import { chargerLePnjEnCours, CLE_DU_STOCKAGE, ecrireLeDocument, type PnjGarde } from '../mesPnj';
 import { CLE_DES_CREATIONS } from '../creationsLaissees';
 import { projetDeLAtelier } from '../page';
@@ -62,6 +64,11 @@ function atelier(pnj: readonly PnjGarde[] | null = []) {
       cliquer($(`[data-a="creer"][data-k="${sorte}"]`));
     },
     achever: () => menerLaCreation(racine, cliquer, () => parties[parties.length - 1].partie.etat(), mener),
+    /** Prend le peuple que l'écran des peuples montre d'abord. */
+    prendreUnPeuple: () => {
+      cliquer($('.creation .gs-choix .gs-appel'));
+      if ($('.creation .gs-choix')) cliquer($('.creation .gs-choix .gs-appel'));
+    },
     /** Va à la page `page` par la frise. */
     aLaPage: (page: string) => cliquer($(`.gs-etapes [data-id="${page}"]`)),
     abandonner: () => cliquer($('.creation [data-jeu=\'{"creation":null}\']')),
@@ -104,7 +111,7 @@ describe('créer pas à pas', () => {
     const avant = stockage();
     for (const sorte of ['pnj', 'pj', 'reprise']) {
       a.creer(sorte);
-      if (sorte !== 'reprise') a.cliquer(a.$('.creation [data-jeu*=\'"geste":"espece"\']'));
+      if (sorte !== 'reprise') a.prendreUnPeuple();
       a.aLaPage('career');
       a.abandonner();
       a.revenu(sorte);
@@ -114,7 +121,7 @@ describe('créer pas à pas', () => {
       if (sorte === 'reprise') continue;
       a.creer(sorte);
       expect(a.parties[a.parties.length - 1].partie.etat().creation!.brouillon.speciesId, 'reprise où elle en était').toBeTruthy();
-      expect(a.$('.gs-etapes > .tenu')!.dataset.id, 'à son étape').toBe('career');
+      expect(a.$('.gs-etapes > [aria-pressed="true"]')!.dataset.id, 'à son étape').toBe('career');
       a.abandonner();
       expect(a.dit()).toContain('Création fermée');
       a.cliquer(a.$(`[data-a="recreer"][data-k="${sorte}"]`));
@@ -127,14 +134,14 @@ describe('créer pas à pas', () => {
     for (const quitter of [true, false]) {
       const a = atelier();
       a.creer('pnj');
-      a.cliquer(a.$('.creation [data-jeu*=\'"geste":"espece"\']'));
+      a.prendreUnPeuple();
       a.aLaPage('career');
       const { brouillon } = a.parties[0].partie.etat().creation!;
       if (quitter) a.abandonner();
       const b = atelier(null);
       b.creer('pnj');
       expect(b.parties[0].partie.etat().creation!.brouillon).toEqual(brouillon);
-      expect(b.$('.gs-etapes > .tenu')!.dataset.id).toBe('career');
+      expect(b.$('.gs-etapes > [aria-pressed="true"]')!.dataset.id).toBe('career');
       b.achever();
       galerie(b.racine);
       expect(b.$('[data-a="recreer"]')).toBeNull();
@@ -214,9 +221,9 @@ describe('reprendre pas à pas', () => {
   });
 
   it('engagé sans rien changer, il reste le même, sa divinité comprise', () => {
-    const [espece, carriere] = COUPLES.find(([sp, c]) => divinitesOffertes(c).length > 1 && brouillonSuiviNeuf(sp, c, GRAINE_TENUE, undefined).divinite)!;
+    const [espece, carriere] = COUPLES.find(([sp, c]) => divinitesOffertes(c, sp).length > 1 && brouillonSuiviNeuf(sp, c, GRAINE_TENUE, undefined).divinite)!;
     const tiree = brouillonSuiviNeuf(espece, carriere, GRAINE_TENUE, undefined).divinite;
-    const autre = divinitesOffertes(carriere).find((d) => d.id !== tiree)!.id;
+    const autre = divinitesOffertes(carriere, espece).find((d) => d.id !== tiree)!.id;
     const a = atelier([garde(brouillonSuiviNeuf(espece, carriere, GRAINE_TENUE, undefined, autre))]);
     ouvrir(a.racine);
     const avant = enCours();

@@ -2,12 +2,14 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { compteDuCoup, resolveStrayRangedHit, toucheAuJetPose, toucheDuTestDeDefense, type AttackResult } from '../engine/combat';
-import { testScene } from '../scenes/test-fixture';
+import { compteDuCoup, resolveStrayRangedHit, toucheAuJetPose, toucheDuTestDeDefense } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { tirDOrigine } from '../engine/tests.testkit';
 import { cibleDuJetDeCombat, evaluateTest } from '../engine/tests';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -31,7 +33,7 @@ function combat(current: number): { H: Combatant; cible: Combatant } {
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.camp === 'groupe')!;
   const cible = b.combatants.find((c) => c.camp === 'ennemis')!;
-  cible.wounds = blessuresDeBase(20, current, cible);
+  poserLesBlessures(cible, blessuresDeBase(20, current, cible));
   cible.important = true;
   return { H, cible };
 }
@@ -43,7 +45,7 @@ const producteurs: readonly (readonly [string, (H: Combatant, cible: Combatant) 
 ];
 
 describe('le verdict de relance naît sur la cible au compte, pour chaque producteur', () => {
-  beforeEach(() => { banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'off' })); });
+  beforeEach(() => { banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' })); });
 
   for (const [nom, produire, arme] of producteurs) for (const current of [0, 3]) it(`${nom}, coup non critique, cible à ${current} Blessure`, () => {
     const { H, cible } = combat(current);

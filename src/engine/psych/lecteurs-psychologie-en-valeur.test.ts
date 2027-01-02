@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { formatTrait, D10_AU_MOINS, formatWardSave, optionalLabels, traitCharMods, traitLabelById, traitLisible, wardSaves } from '../traits/dispatch';
+import { formatTrait, D10_AU_MOINS, formatWardSave, traitCharMods, traitLabelById, traitLisible, wardSaves } from '../traits/dispatch';
+import { optionalLabels } from '../traits/dispatch.testkit';
 import { ciblePsy, libelleDeCible, libelleDePsy } from './ciblage';
 import { libelleDuTraitOctroye, opPsy } from './opsPsy';
 import { parsePsychTraits } from './registry';
@@ -71,7 +72,7 @@ it('résout le registre, le profil passif, la protection et la cible du Trait pr
   const lire = (cat: typeof catA) => ({
     registre: TRAITS(cat)[TRAIT],
     profil: traitCharMods(pose, cat),
-    protections: wardSaves(pose, cat),
+    protections: wardSaves({ traits: pose }, cat),
     psychologie: parsePsychTraits(pose, cat),
   });
   const actif = {

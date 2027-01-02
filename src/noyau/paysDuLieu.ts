@@ -1,6 +1,6 @@
 /**
  * LE PAYS D'UN LIEU (MyEdO/game#7713), sous la règle optionnelle `pays-qui-souffre` : ce que la guerre a fait d'un lieu et de ses alentours, au
- * palier de sa jauge de porteur `pays` (`jauges.json`) ; recalculée avec l'humeur (`noyau/humeurDesLieux.ts`). MSRC 40 l.51-59 ; EERC 107 l.13
+ * palier de sa jauge de porteur `pays` (`jauges.json`) ; recalculée avec l'humeur (`noyau/humeurDesLieux.ts`). MSRC 40 l.49-57 ; EERC 107 l.13
  */
 import type { Jeu } from './etat';
 import type { IdDeLieu } from '../lib/idDeLieu';

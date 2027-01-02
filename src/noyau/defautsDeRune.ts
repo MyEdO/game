@@ -19,7 +19,8 @@ import { demandesDeDes } from '../engine/faitsDOp';
 import { itemLabel } from '../engine/items/don';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { rederiverLArmeTenue } from '../engine/items/lacher';
-import type { EntreeDuJournal, FermetureDuJet } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { FermetureDuJet } from '../engine/raisonsDuRefus';
 import { exemplairesDeLaPossession } from '../engine/possession';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -36,7 +37,8 @@ import { touchActors } from './combatOrParty';
 import { depenserLaChance } from './corruptionFlow';
 import type { Get, Set as SetFn } from './flowTypes';
 import { porteurParId } from './monde/combatants';
-import { deEnSilence, dieStep, idDansLaSequence, ouvrirLEtape } from './rollSeam';
+import { deEnSilence, dieStep } from './etapesSansTest';
+import { idDansLaSequence, ouvrirLEtape } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { daterLesQualites } from '../engine/magieDesObjets';
 import { deSansFenetre } from './testSansFenetre';
@@ -101,9 +103,9 @@ export const GENRES_D_ETAPE = [DEFAUT_DE_RUNE] as const;
 export const TABLES = {
   appliers: {
     [DEFAUT_DE_RUNE]: (get, set, { id, de, meta }) => {
-      const porteur = porteurParId(get(), String(meta?.porteur));
+      const porteur = porteurParId(get(), garanti(meta?.porteur, id, 'porteur de la rune'));
       const jet = garanti(de?.result, id, 'dé tombé').total;
-      return porteur ? { applique: surLesObjets(get, set, (it, items) => (it.uid === meta?.objet ? ecrireLeDefaut(get, porteur, it, items, String(meta.rune), jet) : [])) } : {};
+      return porteur ? { applique: surLesObjets(get, set, (it, items) => (it.uid === meta?.objet ? ecrireLeDefaut(get, porteur, it, items, garanti(meta.rune, id, 'rune'), jet) : [])) } : {};
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

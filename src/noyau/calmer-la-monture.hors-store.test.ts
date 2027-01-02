@@ -1,12 +1,13 @@
 /** La monture Brisée : le Test du cavalier pour la calmer, et la fuite où elle l'emporte, sous les deux cœurs. AA 67 l.46-48 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { COND, poserLEtat, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { setEngaged } from '../engine/engagement';
 import { distanceEntre } from '../engine/grid';
 import { echelleDe } from '../geometry/grid';
@@ -14,7 +15,7 @@ import { tileFromKey } from './monde/path';
 import { spawnEnemy } from './monde/spawn';
 import { computeMoveReach } from './combat/deplacement';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { refusDeCharge } from './refusDuTour';
 import { mountUp } from './mount';
 import { solDuTour } from './targeting';
@@ -23,6 +24,7 @@ import { seedBattleRng } from './battleRng';
 import { sourceDeLaGraine } from './rollSeam';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { etapeTenue } from './rompreLeContact.testkit';
+import { COND } from '../engine/etatsNommes';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;

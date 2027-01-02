@@ -1,30 +1,30 @@
 /**
- * Ciblage au SURVOL — source unique du tooltip + réticule + ligne de visée du joueur (IsoStage).
+ * Ciblage au SURVOL — source unique du tooltip + réticule + ligne de visée du joueur.
  * Rejoue les MÊMES prédicats que le clic (via le REGISTRE DE MODES `targetingModes.ts`) pour que
  * l'affordance ne mente jamais : réticule présent = le clic aboutira, réticule interdit = il sera refusé (et pourquoi).
  * Pur (lit l'état). `hoverTargeting`/`validTargets` sont seulement des entrées qui délèguent au mode
  * courant ; les corps d'affordance/candidats vivent dans `targetingModes.ts` (source unique).
  */
 import { Combatant } from '../engine/types';
-import { isOutOfAction } from '../engine/conditions';
-import { surFichesFigees } from '../engine/fichesFigees';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { isEngin } from '../engine/structures';
 import { EN_DECA_M } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
 import { selectedAttackOption } from './combatManeuvers';
-import { currentTargetingMode, teleporteDe, type HoverTargeting, type TilePreview } from './targetingModes';
+import { currentTargetingMode, teleporteDe } from './targetingModes';
+import { type HoverTargeting } from './apercusDuCiblage';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
-import { abordsDuCorps, arretSurLeChemin, droitAuBut, enCourant, marcheLibre, tileFromKey, tileKey, type Pt } from './monde/path';
+import { abordsDuCorps, arretSurLeChemin, marcheLibre, tileFromKey, tileKey, type Pt, droitAuBut, enCourant } from './monde/path';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cordeDuDisque, eventail } from '../geometry/contour';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { attackPlan } from './combat/resolution';
 import { computeRunReach } from './combat/deplacement';
-import { zoneSousLeCurseur } from './combat/incantation';
+import { zoneSousLeCurseur } from './combat/poseDuSort';
 import { type JeuAvecCatalogue } from './combat/arme';
 import { porteesDuTour } from './localIntent';
 import { combatGeomOf, mountOf, tourDeCourse } from './mount';
@@ -33,6 +33,7 @@ import { campOf } from '../engine/relations';
 import { moveEnv } from './monde/combatGeometry';
 import { espaceDeLaScene, type CheminsLibres, type CorpsEnPlace, type MarcheDansLEspace } from './monde/espaceDeLaScene';
 import { contourDeLaPart, type PartDeZone } from './monde/zones';
+import { surFichesFigees } from '../engine/fichesFigees';
 
 /**
  * Évalue le survol de `target` par le héros `active` selon le MODE de ciblage courant
@@ -76,9 +77,9 @@ export function preemptShooterIds(get: () => JeuAvecCatalogue): string[] {
   return tireursAppeles(s).filter((c) => !refusDeTirerAvantLeRound(s.battle!, c, catalogueDu(s))).map((c) => c.id);
 }
 
-/** Combattants que le TIREUR courant (actif OU visée Tir rapide armée) peut cibler au survol selon le mode
+/** Combattants que le TIREUR courant (actif OU visée Tir rapide armée) peut cibler selon le mode
  *  courant — `candidates` du mode s'il en fournit (soin/surincantation/cleave/dual), sinon ceux dont
- *  l'affordance est 'ok' (le clic aboutira) — triés du PLUS PROCHE au plus loin. Base du ciblage clavier (Tab). */
+ *  l'affordance est 'ok' (le clic aboutira) — triés du PLUS PROCHE au plus loin. */
 export function validTargets(get: () => Jeu): Combatant[] {
   const battle = get().battle;
   if (!battle || battle.over) return [];
@@ -87,22 +88,8 @@ export function validTargets(get: () => Jeu): Combatant[] {
   const mode = currentTargetingMode(get);
   const cands = surFichesFigees(battle.combatants, () => (mode.candidates
     ? mode.candidates(get, active)
-    : battle.combatants.filter((c) => c.id !== active.id && c.pos && !isOutOfAction(c) && hoverTargeting(get, active, c).kind === 'ok')));
+    : battle.combatants.filter((c) => c.id !== active.id && c.pos && hoverTargeting(get, active, c).kind === 'ok')));
   return [...cands].sort((a, b) => distanceDeCombat(get().scene, active, a) - distanceDeCombat(get().scene, active, b));
-}
-
-/** Aperçu du mode-CASE courant (Pousser/Téléportation/pose de zone) à `pt` — MÊME registre que le clic
- *  (`tileValidAt`/`tilePreview` du mode courant, #198) : réticule + direction/coût au survol souris ET
- *  au déplacement du curseur clavier (`combatCursor.tile`, appelant commun). null hors mode-case ou
- *  tuile invalide (le mode ATTAQUE/CAST/HEAL/BATTERY, sans `tileValidAt`, retombe toujours à null ici —
- *  ces modes gardent l'aperçu de DÉPLACEMENT normal, `resolveMovement`). */
-export function tilePreviewAt(get: () => Jeu, pt: Pt): TilePreview | null {
-  const battle = get().battle;
-  const active = cursorActor(get);
-  if (!battle || battle.over || !active) return null;
-  const mode = currentTargetingMode(get);
-  if (!mode.tileValidAt || !mode.tilePreview || !mode.tileValidAt(get, active, pt)) return null;
-  return mode.tilePreview(get, active, pt);
 }
 
 // ── Le sol d'une scène au déplacement libre, au tour du joueur (MyEdO/game#7456) ──

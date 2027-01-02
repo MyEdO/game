@@ -11,9 +11,13 @@
 import { describe, it, expect } from 'vitest';
 import { maxEncumbranceFactor } from './dispatch';
 import { maxEncumbrance } from '../items/charge';
-import { findCreatureById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { bonus } from '../characteristics';
-import type { Combatant } from '../types';
+import { combattantDeTest } from '../combattantDeTest.testkit';
+import { traitsSansTirage, type PorteurDeTraits } from '../statEntry';
+
+const SANS_INDICE: PorteurDeTraits = { id: 'c', indice: () => 0 };
 
 describe('encumbranceFactor (ADE II 12 l.106) — facteur MULTIPLICATIF sur BF+BE', () => {
   it('0 excédent : sans capacité, facteur = 1 (aucun effet)', () => {
@@ -30,23 +34,23 @@ describe('encumbranceFactor (ADE II 12 l.106) — facteur MULTIPLICATIF sur BF+B
   });
 
   it("maxEncumbrance compose le facteur AVANT l'ajout additif de Costaud (LDB 10) : sans capacité, la formule est INCHANGÉE", () => {
-    const c = { characteristics: { force: 35, endurance: 42 }, talents: [] } as unknown as Combatant;
+    const c = combattantDeTest({ characteristics: { force: 35, endurance: 42 }, talents: [] });
     expect(maxEncumbrance(c)).toBe(3 + 4); // (BF+BE) × 1 + 0 — parité avec le comportement pré-#513
   });
 
   it('#513 — un ogre RÉEL du registre (bestiaire) porte le Trait racial `ogre` : maxEnc = (BF+BE) × 2', () => {
-    const ogre = findCreatureById('ogre')!;
+    const ogre = entreeDe('creatures', 'ogre', catalogueDuProcessus())!;
     expect(ogre.traits.some((t) => t.id === 'ogre')).toBe(true);
-    const c = { characteristics: ogre.char, talents: [], traits: ogre.traits } as unknown as Combatant;
+    const c = combattantDeTest({ characteristics: { force: ogre.char.force!, endurance: ogre.char.endurance! }, traits: traitsSansTirage(ogre.traits, SANS_INDICE, catalogueDuProcessus()) });
     const bf = bonus(ogre.char.force ?? 0);
     const be = bonus(ogre.char.endurance ?? 0);
     expect(maxEncumbrance(c)).toBe((bf + be) * 2);
   });
 
   it('#513 — un NON-ogre (Trait racial absent) reste au facteur ×1', () => {
-    const humain = findCreatureById('humain')!;
+    const humain = entreeDe('creatures', 'humain', catalogueDuProcessus())!;
     expect(humain.traits.some((t) => t.id === 'ogre')).toBe(false);
-    const c = { characteristics: humain.char, talents: [], traits: humain.traits } as unknown as Combatant;
+    const c = combattantDeTest({ characteristics: { force: humain.char.force!, endurance: humain.char.endurance! }, traits: traitsSansTirage(humain.traits, SANS_INDICE, catalogueDuProcessus()) });
     const bf = bonus(humain.char.force ?? 0);
     const be = bonus(humain.char.endurance ?? 0);
     expect(maxEncumbrance(c)).toBe(bf + be);

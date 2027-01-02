@@ -8,12 +8,12 @@ import { evenementDuJet } from '../../../src/noyau/verdictsDInterlude/tirage';
 import { t } from '../../../src/i18n';
 import { trajetsDepuis } from '../../../src/noyau/carteEnVue';
 import { pratiquer } from '../../../src/noyau/interlude.testkit';
-import { visiblePlaces } from '../../../src/noyau/worldMap';
 import { preparerLaSemaine } from '../../../src/hote/semaine';
 import { flowFromEffects, lireSave } from '../../../src/noyau';
+import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
-import { partie } from '../skeggi';
+import { CATALOGUE, partie } from '../skeggi';
 import { griefDeLOr } from './skeggi.testkit';
 import {
   ICI,
@@ -35,6 +35,7 @@ import {
   unTour,
   type Raconte,
 } from './concession.testkit';
+import { visiblePlaces } from '../../../src/noyau/routesDuPlan';
 
 const visibles = ({ s }: Raconte) => visiblePlaces(s().worldMap!, conditionCtxDe(s())).map((p) => p.id);
 
@@ -80,7 +81,7 @@ describe('la Concession', () => {
     r.parler('swamp-town-place', 'griet');
     expect(reponses(r), 'Griet ne vend pas deux fois').toEqual(['r1']);
     r.clore();
-    expect(typeof lireSave(JSON.stringify(partie.sauver(r.j.o, '2026-12-30T00:00:00.000Z')), null), 'la partie se relit').toBe('object');
+    expect(typeof lireSave(JSON.stringify(partie.sauver(r.j.o, '2026-12-30T00:00:00.000Z')), null, CATALOGUE), 'la partie se relit').toBe('object');
   }), 60_000);
 
   it('une ferme se bâtit du bois des familles, une semaine à la hache en rapporte dix, et qui n’a pas d’ordre en coupe', () => aSwampTown((r) => {
@@ -157,9 +158,10 @@ describe('la Concession', () => {
       r.allerA(TEMPLE);
       r.parler('temple-du-fleuve-place', 'xoloq', 'r1');
       expect(reponses(r).includes('r1'), 'rendre se propose à qui a de quoi').toBe(reponse === 'r1');
-      if (reponse === 'r5') r.s().party[0].characteristics.sociabilite = leve ? 95 : 1;
-      r.repondre(reponse);
-      draineCascade(r.s, 20, () => (leve ? 5 : 95));
+      lesDesA(1, leve ? 5 : 95, () => {
+        r.repondre(reponse);
+        draineCascade(r.s, 20);
+      });
       r.clore();
       expect(r.s().ruinesAnnoncees[ICI] ?? false).toBe(!leve);
       if (leve) return;

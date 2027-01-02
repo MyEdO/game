@@ -22,7 +22,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LECTEUR_DU_DISQUE, prouver } from '../source/lieux.mjs';
 import { jsonIndente, remplacerAncre } from '../source/reecriture-ancree.mjs';
-import { aligner, estErreur, fragmentBlocs, ouDeLAdresse, unitesDeLAdresse, unitesDuTexte } from '../../src/data/schemas/source/decoupe.ts';
+import { aligner, unitesDuTexte } from '../../src/data/schemas/source/decoupe/unites.ts';
+import { estErreur, fragmentBlocs, ouDeLAdresse, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe/chapitre.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 

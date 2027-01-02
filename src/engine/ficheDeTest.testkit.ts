@@ -4,7 +4,8 @@
  * (`setDataset('regles', …)`) et restaurée à l'identique. Un site qui écrit une valeur de la fiche du
  * jeu au lieu de lire le Test posé diffère d'elle, et rougit.
  */
-import { regles, type RegleData } from '../data';
+import { type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { regles } from '../data';
 import { setDataset } from '../data/overrides';
 import { TESTS_DE_REGLE } from './ruleRefs';
 import type { Difficulty } from './types';
@@ -54,7 +55,18 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   'suivre-une-bande': { pister: ['intuition', 'difficile'], 'se-cacher': ['escalade', 'complexe'] },
   detroussement: { menacer: ['commandement', 'difficile'], 'tenir-bon': ['resistance', 'complexe'] },
   poursuite: { 'a-pied': ['chevaucher', 'difficile'], 'en-selle': ['athletisme', 'complexe'], 'a-l-attelage': ['escalade', 'complexe'] },
-  'guerison-des-blessures': { 'aide-medicale': ['soin-aux-animaux', 'complexe'] },
+  'guerison-des-blessures': {
+    'aide-medicale': ['soin-aux-animaux', 'complexe'], recuperer: ['calme', 'difficile'], 'traiter-l-infection': ['soin-aux-animaux', 'tresDifficile'],
+    'plaie-ouverte': ['calme', 'complexe'], infection: ['calme', 'difficile'], 'infection-purulente': ['calme', 'tresDifficile'],
+  },
+  'blessures-critiques': { chirurgie: ['soin-aux-animaux', 'complexe'], reeducation: ['soin-aux-animaux', 'difficile'], 'infection-apres-chirurgie': ['calme', 'difficile'] },
+  trauma: { cauchemars: ['resistance', 'complexe'], 'ambition-aneantie': ['resistance', 'difficile'] },
+  'ignorer-la-peur': { ignorer: ['resistance', 'complexe'] },
+  'reperer-les-vents': { reperer: ['intuition', 'complexe'] },
+  'double-journee': { tenir: ['calme', 'complexe'] },
+  'prevenir-le-scorbut': { 'a-la-soupe-de-chou': ['calme', 'difficile'] },
+  'intimider-en-combat': { 'un-groupe': ['commandement', 'complexe'] },
+  'lieu-de-l-entretien-du-navire': { 'reparer-un-critique': ['natation', 'tresDifficile'] },
   'traitement-des-maladies': { 'protection-du-soignant': ['soin-aux-animaux', 'difficile'] },
   'creation-d-artefact': { enchanter: ['recherche', 'difficile'], 'achever-la-magie': ['evaluation', 'complexe'], 'achever-l-ouvrage': ['perception', 'difficile'] },
   'sauter-en-marche': { 'meme-allure': ['escalade', 'complexe'], 'allure-differente': ['esquive', 'tresDifficile'], 'monture-nerveuse': ['escalade', 'difficile'], 'monture-montee': ['escalade', 'complexe'] },
@@ -71,7 +83,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
 
 /** La fiche en vigueur au moment de la pose, rendue par `restaurerFiche` — lue À LA POSE, jamais à
  *  l'import : les fichiers de test partagent leurs modules (`isolate: false`). */
-let origine: RegleData[] | null = null;
+let origine: EntreeDuDataset<'regles'>[] | null = null;
 
 /** Le Test `cle` de `regle` dans la fiche du jeu : celle d'avant la pose, ou la fiche en vigueur. */
 export function testDuJeu<R extends Regle>(regle: R, cle: Cle<R>): [string, Difficulty] {
@@ -88,14 +100,16 @@ export function testDeFiche<R extends Regle>(regle: R, cle: Cle<R>): { skill: { 
 /** Le libellé d'un Test dans la fiche de test. */
 export const libelleDeTest = (duJeu: string): string => `${duJeu} (fiche de test)`;
 
-/** Pose la fiche de test au seam ; une règle dont seule une variante porte ses Tests garde sa fiche. */
+/** Pose la fiche de test au seam, sur la base et les variantes de chaque règle. */
 export function poserFicheDeTest(): void {
   if (origine) throw new Error('poserFicheDeTest : fiche de test déjà posée, `restaurerFiche` d’abord.');
   const livre = structuredClone([...regles]);
   origine = livre;
-  const posees = (Object.keys(FICHE_DE_TEST) as Regle[]).flatMap((regle) => {
+  const posees = (Object.keys(FICHE_DE_TEST) as Regle[]).map((regle) => {
     const r = livre.find((x) => x.id === regle)!;
-    return !r.tests ? [] : { ...r, tests: r.tests.map((t) => ({ ...t, label: libelleDeTest(t.label), test: { ...t.test, ...testDeFiche(regle as Regle, t.id as never) } })) };
+    const poser = <E extends Pick<(typeof livre)[number], 'tests'>>(e: E): E =>
+      (!e.tests ? e : { ...e, tests: e.tests.map((t) => ({ ...t, label: libelleDeTest(t.label), test: { ...t.test, ...testDeFiche(regle as Regle, t.id as never) } })) });
+    return { ...poser(r), ...(r.variants ? { variants: r.variants.map(poser) } : {}) };
   });
   setDataset('regles', livre.map((r) => posees.find((p) => p.id === r.id) ?? r));
 }

@@ -177,10 +177,10 @@ describe('références narratives des Effects — résolues au parse du projet',
   });
 });
 
-// EDO 16 l.17 (référence à un héros) ; EDO 09 l.163 (issue énumérée).
+// EDO 16 l.17 (référence à un héros) ; EDO 09 l.161 (issue énumérée).
 describe('états de campagne (#2539) — lus et posés résolus au parse du projet', () => {
   const SOSIE = { id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 16 l.17' }, forme: { kind: 'membre' } };
-  const ISSUE = { id: 'issue', label: 'Issue', source: { book: 'ennemi-dans-l-ombre', page: 17, note: 'EDO 09 l.163' }, forme: { kind: 'enum', valeurs: [{ id: 'relache', label: 'Relâché' }, { id: 'condamne', label: 'Condamné' }] } };
+  const ISSUE = { id: 'issue', label: 'Issue', source: { book: 'ennemi-dans-l-ombre', page: 17, note: 'EDO 09 l.161' }, forme: { kind: 'enum', valeurs: [{ id: 'relache', label: 'Relâché' }, { id: 'condamne', label: 'Condamné' }] } };
   const avecEtats = (scenes: Jouet[]): Jouet =>
     projet({ narratif: narratif({ documents: [LETTRE], indices: [INDICE], etats: [SOSIE, ISSUE] }), scenes });
   const declencheur = (when: unknown, effect?: Jouet): Jouet => ({

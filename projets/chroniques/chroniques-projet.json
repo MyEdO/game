@@ -4,7 +4,7 @@
  "label": "Chroniques",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EDO 75 l.409), Andréa Pfeffer et Erwin Blucher (NADJ 46 l.31), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; ce que les livres taisent des conseils des villes : les penchants de chaque voix, la répartition des treize sièges de Kemperbad entre marchands, artisans, familles et cultes (EDOC 016 l.7), la voix du bourgmestre d’Ubersreik et l’opposition de Dame Nacht, qui y tient le véritable pouvoir (BIU 04 l.15-17), la constance des débardeurs de Bögenhafen contre les conducteurs, écrite en penchants contraires (EDO 74 l.34), les classes de carrière à qui s’ouvre un siège à pourvoir, et le Baronnet de Diesdorf encore en vie, valeurs d’adaptation MyEdO/game#7769 ; les morts-vivants et les gardes de Wittgenstein, chacun au lieu où son livre le situe : Helspire (LDB 56 l.24), Fort du Sang (LRC 079 l.58 ; ADE I 28 l.81), Drachenfels (Adventures Afoot in the Reikland 09), Tertre de Krell (ADE I 31 l.28-34), Furdienst (EW 05 l.31), Vorbergland (TNP 03-04), Château Wittgenstein (MSR 58 l.13, l.17, MSR 64 l.30, MSR 69 l.7), les garnisons de Helspire et du Fort du Sang aux nombres d’adaptation, MyEdO/game#7495",
+ "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EDO 75 l.403), Andréa Pfeffer et Erwin Blucher (NADJ 46 l.31), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; ce que les livres taisent des conseils des villes : les penchants de chaque voix, la répartition des treize sièges de Kemperbad entre marchands, artisans, familles et cultes (EDOC 016 l.7), la voix du bourgmestre d’Ubersreik et l’opposition de Dame Nacht, qui y tient le véritable pouvoir (BIU 04 l.15-17), la constance des débardeurs de Bögenhafen contre les conducteurs, écrite en penchants contraires (EDO 74 l.34), les classes de carrière à qui s’ouvre un siège à pourvoir, et le Baronnet de Diesdorf encore en vie, valeurs d’adaptation MyEdO/game#7769 ; les morts-vivants et les gardes de Wittgenstein, chacun au lieu où son livre le situe : Helspire (LDB 56 l.24), Fort du Sang (LRC 079 l.58 ; ADE I 28 l.81), Drachenfels (Adventures Afoot in the Reikland 09), Tertre de Krell (ADE I 31 l.28-34), Furdienst (EW 05 l.31), Vorbergland (TNP 03-04), Château Wittgenstein (MSR 58 l.13, l.17, MSR 64 l.30, MSR 69 l.7), les garnisons de Helspire et du Fort du Sang aux nombres d’adaptation, MyEdO/game#7495",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -94208,13 +94208,27 @@
          "test": {
           "skill": {
            "id": "savoir",
-           "spec": "region"
+           "spec": "reikland"
           },
           "difficulty": "intermediaire",
           "label": "Reconnaître Brunner",
           "stake": {
            "authored": "Le reconnaître sous son heaume, et savoir ce qui le fait parler ; raté, la journée est perdue."
-          }
+          },
+          "ou": [
+           {
+            "skill": {
+             "id": "savoir",
+             "spec": "altdorf"
+            }
+           },
+           {
+            "skill": {
+             "id": "savoir",
+             "spec": "empire"
+            }
+           }
+          ]
          },
          "reussite": {
           "kind": "choix",
@@ -96144,13 +96158,21 @@
          "test": {
           "skill": {
            "id": "savoir",
-           "spec": "region"
+           "spec": "empire"
           },
           "difficulty": "intermediaire",
           "label": "Reconnaître Brunner",
           "stake": {
            "authored": "Le reconnaître sous son heaume, et savoir ce qui le fait parler ; raté, la journée est perdue."
-          }
+          },
+          "ou": [
+           {
+            "skill": {
+             "id": "savoir",
+             "spec": "reikland"
+            }
+           }
+          ]
          },
          "reussite": {
           "kind": "choix",

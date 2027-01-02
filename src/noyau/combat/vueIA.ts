@@ -2,11 +2,10 @@ import { placeAPrendre, stationsAPrendre } from '../stationABord';
 import { partsDuSort } from '../../engine/grimoire';
 import type { StationAPrendre } from '../stationABord';
 import { traitsPortes } from '../../engine/talentsPossedes';
-import { gestesDesEffets } from '../../engine/gesteOffert';
-import type { BattleState } from '../etat';
-import { tourEnCoursDe } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import { tourEnCoursDe } from '../etatDeBataille';
 import type { Get } from '../flowTypes';
-import { offresDeLActif } from '../actionRegistry';
+import { offresDeLActif } from '../verbesDeLaBarre';
 import { refusDeFocalisation } from '../refusDeFocalisation';
 import { attaqueVoulue } from '../gestesDeLIA';
 import type { Combatant, ShipPoste, LigneDeSource } from '../../engine/types';
@@ -14,23 +13,15 @@ import { sommeDesModificateursDR } from '../../engine/types';
 import { cibleImposee, refusActionIndisponible, refusDeMagieDuTour, doitFuir, refusDeLaMontureEmportee } from '../refusDuTour';
 import { adversaireDeReference, departLibre, voieDeDepartLibre, peutFuir, peutSacrifierLAvantage, refusDEsquiveDeDesengagement } from './desengagement';
 import { adversairesEngages } from './surnombre';
-import { maneuverEffects } from '../triggeredEffects';
+import { maneuverEffects } from '../declenchement';
 import { portDe } from '../../engine/actesReconnus';
 import { agressionDe, enfreint } from '../infraction';
 import { attackModesFor } from '../../engine/combatFeatures/dispatch';
-import {
-  toucheParLIncantation,
-  lignesDeResistance,
-  isDispellableSpell,
-  formeDeLaZdE,
-  porteeDeLaVisee,
-  castLandProbability,
-  focalisationAboutie,
-  niSansFocalisation,
-  focalisationTestee,
-  testDuLancement,
-} from '../../engine/magic';
-import { evalCondition, spellOps, flowPorteUneOp } from '../../engine/flowCore';
+import { toucheParLIncantation, formeDeLaZdE, porteeDeLaVisee, focalisationAboutie, niSansFocalisation, focalisationTestee } from '../../engine/magic';
+import { lignesDeResistance, isDispellableSpell, castLandProbability } from '../../engine/testDeMagie';
+import { testDuLancement } from '../../engine/canauxDeMagie';
+import { evalCondition } from '../../engine/conditionsDuFlux';
+import { spellOps, flowPorteUneOp } from '../../engine/flowCore';
 import { combatConditionCtx } from './flowEval';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { prieresTenues } from '../effets/soins';
@@ -50,7 +41,7 @@ import { campOf, effectivelyHostile, seCombattent } from '../../engine/relations
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { etatDeLaJauge, jaugeDuCatalogue } from '../../engine/jauges';
 import { mouvementDeVol } from '../../engine/encumbrance';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { attaqueDeCle, selfManeuversOf } from '../../engine/creatureAttacks';
 import { portesMagiquesPour, zonesEnJeu, type PoseDeZone } from '../monde/zones';
 import { placeDArrivee } from '../combatPlacement';
@@ -94,18 +85,10 @@ import { moveEnv } from '../monde/combatGeometry';
 import { combatAdvanceBlocked } from '../combatGate';
 import { perceivedTiles } from '../visionState';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
+import { gestesAuGreDe } from '../visee';
 import { aiDriven } from '../netOwnership';
-import {
-  gratuiteDeLaPrise,
-  OFFRE_D_EMPOIGNADE_PAR_TENTACULE,
-  availableAttacks,
-  attaqueImmediate,
-  ciblesDeManoeuvre,
-  refusDeCibleDeManoeuvre,
-  valeurDeLaZone,
-  refusDeLaPiece,
-  enginMene,
-} from '../combatManeuvers';
+import { gratuiteDeLaPrise, OFFRE_D_EMPOIGNADE_PAR_TENTACULE, availableAttacks, attaqueImmediate, refusDeLaPiece, enginMene } from '../effetsDeManoeuvre';
+import { ciblesDeManoeuvre, refusDeCibleDeManoeuvre, valeurDeLaZone } from '../combatManeuvers';
 import { tempsSuspendu } from '../../engine/suspension';
 import { modulationDuJet } from '../soldeDuJet';
 import { activeCombatant, assiege, resolveSpell, refusDeLArmeSansCible, paireDeLaDoubleFrappe, firedWeapon, weaponContextOf, banRangedActive } from './arme';
@@ -122,26 +105,27 @@ import {
   estPrudent,
   refusDuPrudent,
 } from './deplacement';
+import { contreLanceurPrevu, passeLeContreSortDe } from './dissipation';
 import {
-  runesAPortee,
   refusDIncanter,
   autrePart,
-  refusDuSupport,
   sortAuSupport,
   jetNaturelDIncantation,
   soutienDeLaFocalisation,
   SANS_PALIER,
   porteePropreDuSort,
-  voisinsDeLaZone,
   refusDeLaCibleNommee,
   refusSelonLaCible,
-  meilleureZone,
   zonesDuLancer,
 } from './incantation';
-import { counterspellCandidates, contreLanceurPrevu, passeLeContreSortDe } from './contreSort';
+import { runesAPortee, refusDuSupport } from './supportDuSort';
+import { voisinsDeLaZone } from './apresLeLancer';
+import { meilleureZone } from './poseDuSort';
+import { counterspellCandidates } from './contreSort';
 import { jetNaturelDeFocalisation } from './etapes';
 import { opDeChaine, centreDirectDeLaZone, prochainRebond, mesuresDuRebond } from './lancer';
 import { arriveeEsperee, estDisparu } from './crochets';
+import { corpsDuSort } from '../summonFlow';
 import { valeurDuSouffleDuSort } from './contexteDuSort';
 import { atteintsDuCoup } from './critique';
 import { attackEnv, firedAttackBlock } from './environnement';
@@ -301,7 +285,8 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const squad = battle.combatants.filter((c) => campOf(c) === campOf(enemy) && !isOutOfAction(c, get().catalogue) && c.pos && c.id !== enemy.id);
   const pulsion = ciblesDePulsion(enemy, battle.combatants, get().catalogue); // #3045
   // Sans manœuvre sur soi ni geste offert, rien à demander à la barre.
-  const ouvertes = selfManeuversOf(enemy, get().catalogue).length || gestesDesEffets(enemy).length
+  const gestes = gestesAuGreDe(get(), enemy, get().catalogue);
+  const ouvertes = selfManeuversOf(enemy, get().catalogue).length || gestes.some((g) => !g.ferme)
     ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() }).filter((o) => o.gate.ok)
     : [];
   const surSoi = ouvertes.flatMap(({ args: { maneuverId } }) => {
@@ -341,7 +326,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   // Qui contrerait d'office l'incantation sur chaque cible (`contreLanceurPrevu`), et les chances de ses Tests. LDB 46 l.159
   const contreurs = new Map<string, Combatant | undefined>();
   const contreurSur = (cible: Combatant): Combatant | undefined => {
-    if (!contreurs.has(cible.id)) contreurs.set(cible.id, contreLanceurPrevu(counterspellCandidates(battle, scene, (c) => voileDuLieu(get(), c), enemy, cible, get().catalogue), get().catalogue));
+    if (!contreurs.has(cible.id)) contreurs.set(cible.id, contreLanceurPrevu(get(), counterspellCandidates(battle, scene, (c) => voileDuLieu(get(), c), enemy, cible, get().catalogue)));
     return contreurs.get(cible.id);
   };
   const chancesDuContreSort = new Map<string, number>();
@@ -400,7 +385,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
           : 'single';
     spells.push({
       id: data.id, ...(supportUid !== undefined ? { supportUid } : {}), ...(prixDeLaLecture ? { prixDeLaLecture } : {}), data: typeof shape === 'object' ? sortDansSaZone(data) : data, range: porteePropreDuSort(enemy, data, echelleDe(scene), get().catalogue) ?? porteeDeLaVisee(forme, data, enemy, 0, echelleDe(scene), get().catalogue), shape, landProb, focusState,
-      ...arriveeEsperee(get, enemy, spellOps(data.effects, 'caster')), ...(spellAffinity(data, get().catalogue) === 'tout' ? { pourLesDeuxCamps: true as const } : {}),
+      ...arriveeEsperee(get, enemy, spellOps(data.effects, 'caster')), ...corpsDuSort(get, enemy, data), ...(spellAffinity(data, get().catalogue) === 'tout' ? { pourLesDeuxCamps: true as const } : {}),
       ...(data.voisins ? { voisins: (t: Combatant) => voisinsDeLaZone(get, enemy, data, centreDirectDeLaZone(get, data, enemy, t), [t], 0) } : {}),
       ...(data.breathAttack ? { souffle: valeurDuSouffleDuSort(get, enemy, data, data.breathAttack) } : {}),
       ...(chaine ? { rebond: (de: Combatant, touchees: readonly string[]) => prochainRebond(get, enemy, de, touchees, mesuresDuRebond(get, enemy, data, chaine, inBattleId(battle, touchees[0])), data) } : {}),
@@ -464,11 +449,11 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     arriveesDesManoeuvres: Object.fromEntries(selfManeuversOf(enemy, get().catalogue).filter((m) => surSoi.includes(m.id)).map((m) =>
       [m.id, arriveeEsperee(get, enemy, maneuverEffects(m).flatMap((e) => spellOps(e.flow, 'caster'))).arrivee])),
     gestesOfferts: ouvertes.flatMap(({ args: { gesteOffertId, targetId } }) => {
-      const geste = gesteOffertId && gestesDesEffets(enemy).find((g) => g.id === gesteOffertId);
+      const geste = gesteOffertId && gestes.find((g) => g.id === gesteOffertId);
       if (!geste) return [];
       const lancer = flowPorteUneOp(geste.effet.gesteOffert.flow, (o) => o.op === 'deplacerLaZone') ? lancerDe(geste.effet) : undefined;
       const zone = lancer && { couverts: meilleureZone(get, lancer)?.couverts.map((c) => c.id) ?? [], flow: zonesDuLancer(battle, lancer)[0]?.perRound };
-      return [{ gesteId: geste.id, ...(targetId ? { cibleId: targetId } : {}), ...(zone ? { zone } : {}) }];
+      return [{ gesteId: geste.id, geste: geste.effet.gesteOffert, ...(targetId ? { cibleId: targetId } : {}), ...(zone ? { zone } : {}) }];
     }),
     // Une attaque `surLeTrajet` que seul le trajet lui ferme se juge aussi d'où un Mouvement la mènerait. SWC 06 l.83
     attaquesDeZone: availableAttacks(scene, enemy, battle, get().catalogue).flatMap((o) => {

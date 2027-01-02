@@ -1,7 +1,7 @@
 /**
  * LES FAITS DE POSSESSION (#4574, lot P) : un bien qui entre dans les biens d'un propriétaire ou en sort se dit par UN fait
  * `possession` signé, au nombre d'unités, sur ce propriétaire, par un seul producteur ; l'écriture en rencontre ne fait
- * fuir aucun champ de rencontre vers la copie du groupe. LDB 58 l.9 ; LDB 22 l.107
+ * fuir aucun champ de rencontre vers la copie du groupe. LDB 57 l.9 ; LDB 22 l.107
  */
 import { entreeDeFait } from '../engine/faits';
 import { fixtureText } from '../i18n/fixtureText';
@@ -25,9 +25,9 @@ import { livrerLeButin } from './effets/butin';
 import { unitIdsOfKind } from '../engine/articles';
 import { garanti } from '../lib/garanti';
 import { payerLePrix, type PrixResolu } from './bourseFlow';
-import { emptyScene } from './monde/scene';
-import type { BattleState } from './etat';
-import type { MerchantState } from './merchantFlow';
+import type { BattleState } from './etatDeBataille';
+import type { MerchantState } from './etalDuMarchand';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const OBJET = 'objet-de-la-fixture';

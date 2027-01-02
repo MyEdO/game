@@ -1,12 +1,14 @@
 /** ADE II 18 l.9-36. */
 import { z } from 'zod';
 import { document, sousTirage } from '../../grammaire/document';
-import { executeesDe, mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
+import { presentationDuChoixSchema } from '../../grammaire/presentation';
 import { META_PROSE, proseAdressable } from '../../grammaire/prose';
 import { ecartsDuDeDeLaTable, plageDeSousTirageSchema, plageSchema } from '../../grammaire/valeurs/plages';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
 import { formatDice, type DiceSpec } from '../../../../engine/dice';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'stars.json';
 export const famille = 'config';
@@ -28,6 +30,8 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ops: executeesDe(mecaniqueDe({ 'grantTalent.talent': 'specOuChoixFacultatifs' }).gameOp).optional(),
   /** ADE II 18 l.36. */
   sub: plageDeSousTirageSchema.optional(),
+  /** Ce que montre l'écran où un joueur le choisit (`presentationDuChoix`, `src/hote/presentation.ts`). MyEdO/game#6587 */
+  presentation: presentationDuChoixSchema.optional(),
   source: sourceRefSchema,
 }), { type: 'stars', exigeProse: false }), {
   id: { label: 'identifiant' },
@@ -44,6 +48,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
     hint: 'Ajustement de Caractéristique / Talent octroyé, appliqué une fois à la création',
   },
   sub: { label: 'Sous-tirage', hint: 'Fourchette du dé du sous-tirage (Étoile du Sorcier)' },
+  presentation: { label: 'Présentation au choix', hint: 'Ce que montre l’écran où le joueur le choisit : sa gravure, son propos, ses figures' },
   ...META_PROSE,
   source: { label: 'source' },
 });

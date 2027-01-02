@@ -129,7 +129,7 @@ describe('fenetreChoisir', () => {
     function semaine(banc: Banc, bourse = 5): { a: string; b: string } {
       const { a, b } = hoteEtUnInvite(banc);
       banc.setState({
-        party: banc.getState().party.map((h) => withBourseMoney(h.id === a ? { ...h, skills: [...h.skills, { id: 'metier', spec: 'cartographe', advances: 10 }] } as Combatant : h, { gold: bourse, silver: 0, brass: 0 }, idsDeTest)),
+        party: banc.getState().party.map((h) => withBourseMoney(h.id === a ? { ...h, skills: [...h.skills, { id: 'metier', spec: 'cartographe', characteristic: 'dexterite' as const, advances: 10 }] } : h, { gold: bourse, silver: 0, brass: 0 }, idsDeTest)),
         vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [] },
         pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } },
       } as never);

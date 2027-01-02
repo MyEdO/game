@@ -3,12 +3,14 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import type { TestResult } from '../../engine/tests';
-import type { AttackResult, NouvelleLocalisation, RollBreakdown } from '../../engine/combat';
+import type { AttackResult, NouvelleLocalisation, RollBreakdown } from '../../engine/modeDeCombat';
 import type { OrigineCritique } from '../../engine/critical';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { SpellData } from '../../data';
 import type { AuxValeursInitiales } from '../../engine/overcast';
-import type { CastResult, MissileResult, SpellLike } from '../../engine/magic';
+import type { CastResult } from '../../engine/magic';
+import type { MissileResult } from '../../engine/testDeMagie';
+import type { SpellLike } from '../../engine/canauxDeMagie';
 import type { LectureDeSort } from '../../engine/lecture';
 import type { RebondDeChaine, DecisionDeCritique, DeviationCtx, CoupSuspendu } from './critique';
 import type { QueueDuCoup, ToucheDeManoeuvre } from './suiteDuCoup';
@@ -119,9 +121,12 @@ export type EnchainementDuCoup =
   | { mode: 'defenseVisee'; queue: QueueDuCoup }
   | { mode: 'subie' };
 
-/** Un tir qui frappe au hasard : l'attaque à son jet final, et les ids des éligibles dans l'ordre des faces.
- *  LDB 14 l.104, l.114 ; CRB 036 l.203 */
-export interface TirAuHasardDu { pa: AttaqueJetee; parmi: string[] }
+/** Un tir à son jet final, qui attend celui qu'il frappe : une attaque, le premier d'une bordée, ou la touche d'un Projectile magique sur une
+ *  coque. MDG 68 l.20 */
+export type TirSansVictime = { pa: AttaqueJetee; bordee?: undefined; projectile?: undefined } | { bordee: TirsDeBordee; pa?: undefined; projectile?: undefined } | { projectile: ToucheDeProjectile; pa?: undefined; bordee?: undefined };
+
+/** Un tir qui frappe au hasard, et les ids des éligibles dans l'ordre des faces. LDB 14 l.104, l.114 ; CRB 036 l.203 ; MDG 68 l.20 */
+export type TirAuHasardDu = TirSansVictime & { parmi: string[] };
 
 /** Le Critique dû à la Structure `structureId` : son auteur, et le coup dont l'après se joue à son application.
  *  AA 77 l.20-35 */

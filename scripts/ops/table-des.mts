@@ -12,12 +12,13 @@
  * (valeur + Difficulté) est calée par la policy du moteur, écart rendu dans `clamped`.
  * `difficulte` = id de `DIFFICULTY_LADDER`.
  * L'aléa d'un `(seed, tirage)` est `makeRNG(hashSeed(…))` : même couple, même jet. Le calcul est
- * celui de `evaluateTest` sur un d100 et de `resolveOpposed` (`src/engine/tests.ts`), rendu tel quel en JSON sur stdout.
+ * celui de `evaluateTest` sur un d100 et de `resolveOpposed` (`src/engine/testOppose.ts`), rendu tel quel en JSON sur stdout.
  * Entrée invalide : `{ "erreur": … }` sur stderr, code de sortie 2.
  */
 import { parseArgs } from 'node:util';
 import { d100, hashSeed, makeRNG, type RNG } from '../../src/engine/dice';
-import { cibleDuTest, DIFFICULTY_LADDER, evaluateTest, resolveOpposed } from '../../src/engine/tests';
+import { cibleDuTest, DIFFICULTY_LADDER, evaluateTest } from '../../src/engine/tests';
+import { resolveOpposed } from '../../src/engine/testOppose';
 import type { Difficulty } from '../../src/engine/types';
 
 /** L'aléa d'UN tirage : dérivé du seul couple `(seed, tirage)`, indépendant des tirages voisins. */

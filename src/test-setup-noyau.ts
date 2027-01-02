@@ -11,16 +11,16 @@
  * partagé par worker (`isolate: false`, `vitest.config.ts`), et un fichier dont les tests jouent une même partie
  * la tient jusqu'à son dernier test. Un tour de boucle d'événements suit chaque test : V8 garde jusque-là la cible de tout
  * `WeakRef` lue ou créée, jsdom et les `AbortSignal` s'en servent, et les pages des tests finis resteraient au tas (#8108).
- * Sous le lanceur, les workers se partagent les compositions de jeu déjà jugées (`partageSurDisque`, #5041).
+ * Sous le lanceur, les workers se partagent les compositions de jeu et les paquets de campagne déjà jugés (`partageSurDisque`, #5041).
  */
 import { afterAll, afterEach, beforeEach } from 'vitest';
 import './data/overrides';
 import { jeuBranche, suspendreLeJeuBranche } from './noyau/branchement';
 import { resetSceneRegistry, scenesDuRegistre } from './noyau/monde/registreDesScenes';
-import { partagerLesJugements } from './hote/jugementsPartages';
+import { partagerLesJugements } from './lib/jugementsPartages';
 import { jugementsDuPartage, partageSurDisque } from './hote/partageSurDisque.testkit';
 import { remettreLesSingletons } from './singletons.testkit';
-import { resetIssueDuTest } from './noyau/triggeredEffects';
+import { resetIssueDuTest } from './noyau/declenchement';
 import { messagePartage, partagesDeLEtat } from './scenes/partage.testkit';
 
 const jugements = partageSurDisque('jugements');

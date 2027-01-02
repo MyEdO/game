@@ -3,9 +3,9 @@
  * case ; au bord de deux sols de même hauteur, celui de plus forte priorité (`TerrainDef.priority`) mord sur l'autre, en
  * pavés et en lames rompues s'il est bâti, en langues s'il est naturel ; et l'usure court sans suivre les cases.
  */
+import type { CaseEnVue, TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { TH, TW } from '../../src/geometry/iso';
 import { hash32 } from '../../src/lib/hash';
-import type { CaseEnVue, TerrainEnVue } from '../../src/hote/projection';
 import { hasard, melange } from '../kit/peinture';
 import { definition, pt } from './pansDresses';
 
@@ -17,6 +17,21 @@ export type CoteDeCase = readonly [dx: number, dy: number, a: Point, b: Point];
 export const COTES_DE_CASE: readonly CoteDeCase[] = [
   [0, -1, [-0.5, -0.5], [0.5, -0.5]], [1, 0, [0.5, -0.5], [0.5, 0.5]], [0, 1, [0.5, 0.5], [-0.5, 0.5]], [-1, 0, [-0.5, 0.5], [-0.5, -0.5]],
 ];
+
+/** Le retrait, en part de case, du bord d'une étendue de cases. */
+const RETRAIT_DU_BORD = 0.05;
+
+/** Le bord en retrait de la case (x, y) d'une étendue `du`, sur ses côtés qui en sortent. */
+export function bordDeLaCase(du: ReadonlySet<string>, x: number, y: number, point: (x: number, y: number) => Point): string {
+  const borde = COTES_DE_CASE.map(([vx, vy]) => !du.has(`${x + vx},${y + vy}`));
+  return COTES_DE_CASE.map(([dx, dy, a, b], k) => {
+    if (!borde[k]) return '';
+    const [avant, apres] = [COTES_DE_CASE[(k + 3) % 4], COTES_DE_CASE[(k + 1) % 4]];
+    const [ra, rb] = [borde[(k + 3) % 4] ? RETRAIT_DU_BORD : 0, borde[(k + 1) % 4] ? RETRAIT_DU_BORD : 0];
+    const au = ([cx, cy]: Point, [vx, vy]: CoteDeCase, recul: number) => pt(point(x + cx - dx * RETRAIT_DU_BORD - vx * recul, y + cy - dy * RETRAIT_DU_BORD - vy * recul));
+    return `M${au(a, avant, ra)}L${au(b, apres, rb)}`;
+  }).join('');
+}
 
 /** La part du ton sombre dans la teinte d'une nappe. */
 const PART_DU_SOMBRE = 0.42;

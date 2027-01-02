@@ -5,15 +5,20 @@
  */
 import { describe, expect, it } from 'vitest';
 import { emptyNarratif } from '../monde/campaignNarratif';
-import { emptyScene, type Scene, type Trigger } from '../monde/scene';
+import { type Scene, type Trigger } from '../monde/scene';
 import { addTrigger } from '../sceneEdit/entrees';
 import { avecLAdresseRescellee, avecLaValeurDuPorteur, avecLElementMonte } from '../sceneEdit/porteurs';
 import type { Segment } from './formulaire';
-import { choixDuChamp, formulaireDe, type CadreDuPorteur, type ProjetDEdition } from '../sceneEditLecture';
-import { empreinteDe, parseChapitre, type DescRef, type Fragment } from '../../data/schemas/source/decoupe';
+import { choixDuChamp, formulaireDe } from '../porteursDuProjet';
+import { type CadreDuPorteur, type ProjetDEdition } from '../sceneEditLecture';
+import { empreinteDe, parseChapitre } from '../../data/schemas/source/decoupe/chapitre';
+import { type DescRef, type Fragment } from '../../data/schemas/source/decoupe/bloc';
 import { cleDuChapitre, etatDeLAdresse, type SourceDeLEdition } from './adresseDeProse';
-import { editer, ouvrirLEdition, sceneEditee, texteAEnregistrer, type SessionDEdition } from './session';
+import { editer } from './gestes';
+import { ouvrirLEdition, sceneEditee, type SessionDEdition } from './session';
+import { texteAEnregistrer } from './enregistrement';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /** Un chapitre de fixture : un préambule, une section titrée à un paragraphe et une table légendée, une autre section. */
 const TEXTE = [
@@ -55,6 +60,13 @@ describe('les choix d’une adresse de prose', () => {
       scelle({ kind: 'blocs', sec: 'les-armes', secOcc: 1, b0: 0, b1: 2, sum: '' }),
       scelle(DAGUE),
     ]);
+  });
+
+  it('les colonnes d’une table sans en-têtes s’offrent par leur rang', () => {
+    const chapitre = parseChapitre('# Les Dés\n\n| | |\n|---|---|\n| 01 | Un fou |\n');
+    const source: SourceDeLEdition = { manifeste: MANIFESTE, chapitres: { [cleDuChapitre(LIVRE, '01')]: chapitre } };
+    const cellule = avecJournal({ book: LIVRE, ch: '01', parts: [{ ...DAGUE, sec: 'les-des', row: '01', col: '#2' } as Fragment] });
+    expect(valeursAuChemin(cellule, [...ICI, 'parts', 0, 'col'], source)).toEqual(['#1', '#2']);
   });
 
   it('sans chapitre chargé, aucun fragment ne se choisit ; l’empreinte n’est jamais offerte', () => {

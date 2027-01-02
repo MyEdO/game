@@ -2,6 +2,12 @@
  * LA FICHE EN SCÈNE (MyEdO/game#7875, `src/hote/ficheEnScene.ts`) : la bande rangée autour de son chef, et l'arme ouverte par ce
  * qu'en dit le livre et le calcul de son Test.
  */
+import { dataLabel } from '../data/schemas/dataLabel';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
+import type { Combatant } from '../engine/types';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
@@ -12,22 +18,25 @@ import { emptyNarratif, ficheDuPorteur, ficheEditee, porteurEnVue } from '../noy
 import type { EtatDeJeu } from '../noyau/etat';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios/index';
-import { COND } from '../engine/conditions';
-import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
-import type { Combatant } from '../engine/types';
-import { findEffectTableById } from '../data';
 import { t } from '../i18n';
 import { bandeEnScene, groupeEnScene } from './enScene';
 import { zonesDeLaFiche } from './fiche';
 import { termeDuCodex } from './ficheDePnj';
 import { enCommun, ficheEnScene, ficheSansPartie } from './ficheEnScene';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 
-const RANGS = { ...REGLAGE, lieutenants: { max: 5, fondation: 2, batailles: 3 } } as EtatDeJeu['reglageDuTour'];
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
+import { COND } from '../engine/etatsNommes';
+
+const RANGS = { ...REGLAGE, lieutenants: { max: 5, niveau: 2 } } as EtatDeJeu['reglageDuTour'];
 
 /** Un groupe de `a`, qui l'a fondé, à `h` ; `d` et `g` sont d'une créature du bestiaire. */
 function groupe(reglageDuTour: EtatDeJeu['reglageDuTour']): Banc {
   const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 10, reglageDuTour, successionDuPatron: { characteristic: 'sociabilite' } } });
   for (const id of 'abcdefgh') banc.getState().recruterLeHeros(engage(id));
+  banc.setState((s) => ecrireActeur(s, ['b', 'c'], (h) => ({ ...h, careerLevel: 2 })));
+  for (const id of ['b', 'c']) banc.getState().designerLeLieutenant(id);
   banc.setState((s) => ecrireActeur(s, ['d', 'g'], (h) => ({ ...h, creatureId: 'rat-geant' })));
   return banc;
 }
@@ -48,9 +57,9 @@ describe('la bande autour de celui qu’on lit', () => {
 it('la fiche d’un héros dit ses séquelles, hors des seules marques, et ses maladies (MyEdO/game#7967)', () => {
   const banc = groupe(REGLAGE);
   const perte = { uid: 's1', label: 'Œil perdu', location: 'tete' }, marque = { uid: 's2', label: 'Cicatrice', location: 'tete', cosmetic: true };
-  banc.setState((s) => ecrireActeur(s, ['a'], (h) => ({ ...h, traumas: [perte, marque], diseases: [{ id: 'blessure-purulente', phase: 'active', symptoms: [] }, { id: 'galopante', phase: 'incubation', symptoms: [] }] }) as never));
+  banc.setState((s) => ecrireActeur(s, ['a'], (h) => ({ ...h, traumas: [perte, marque], diseases: [{ id: 'purulence-de-test', phase: 'active', symptoms: [] }, { id: 'galopante', phase: 'incubation', symptoms: [] }] }) as never));
   const [porteur] = zonesDeLaFiche(banc.getState(), { porteur: 'a' })['fiche.porteur'];
-  expect(porteur.elements.map((e) => e.id).filter((id) => /^(sequelle|maladie)\//.test(id))).toEqual(['sequelle/s1', 'maladie/blessure-purulente']);
+  expect(porteur.elements.map((e) => e.id).filter((id) => /^(sequelle|maladie)\//.test(id))).toEqual(['sequelle/s1', 'maladie/purulence-de-test']);
 });
 
 it('la fiche nomme une Marque arcanique et rend son texte ; celle qui offre un geste ne s’y dit qu’une fois (VDM 10 l.239)', () => {
@@ -64,7 +73,7 @@ it('la fiche nomme une Marque arcanique et rend son texte ; celle qui offre un g
   banc.setState((s) => ecrireActeur(s, ['a'], marque));
   const [porteur] = zonesDeLaFiche(banc.getState(), { porteur: 'a' })['fiche.porteur'];
   const puces = porteur.elements.filter((e) => /^(marque|effet)\//.test(e.id));
-  expect(puces.map((e) => [e.id.split('/')[0], 'libelle' in e && e.libelle])).toEqual([['marque', 'Cataractes'], ['marque', findEffectTableById('vdm-marques-arcaniques-lumiere')!.entries[0].label], ['effet', 'J\'entends des gens qui sont morts']]);
+  expect(puces.map((e) => [e.id.split('/')[0], 'libelle' in e && e.libelle])).toEqual([['marque', 'Cataractes'], ['marque', findEffectTableById('vdm-marques-arcaniques-lumiere', catalogueDuProcessus()).entries[0].label], ['effet', 'J\'entends des gens qui sont morts']]);
   const texte = JSON.stringify(zonesDeLaFiche(banc.getState(), { porteur: 'a', objet: puces[0].id }));
   expect(texte).toContain('Un voile blanc couvre vos yeux');
 });
@@ -121,10 +130,11 @@ describe('ce qu’une troupe a en commun', () => {
   it('à un seul, tout ce qu’il montre ; à plusieurs, ce qu’ils ont tous, à la même valeur', () => {
     const banc = groupe(RANGS);
     const [un, autre] = ['e', 'f'].map((id) => enCommun(banc.getState(), [id]));
-    expect([un, un.scores.some((x) => x.nom === t('ecran.jauge.blessures'))]).toEqual([autre, true]);
-    banc.setState((s) => ecrireActeur(s, ['f'], (h) => ({ ...h, wounds: { ...h.wounds, current: h.wounds.current - 1 } })));
+    const calme = dataLabel(entreeDe('skills', 'calme', catalogueDuProcessus())!.label);
+    expect([un, un.scores.some((x) => x.nom === calme)]).toEqual([autre, true]);
+    banc.setState((s) => ecrireActeur(s, ['f'], (h) => ({ ...h, characteristics: { ...h.characteristics, 'force-mentale': h.characteristics['force-mentale'] + 1 } })));
     const deux = enCommun(banc.getState(), ['e', 'f']);
-    expect(deux).toEqual({ ...un, scores: un.scores.filter((x) => x.nom !== t('ecran.jauge.blessures')) });
+    expect(deux).toEqual({ ...un, scores: un.scores.filter((x) => x.nom !== calme) });
   });
 
   it('le groupe compte ceux qui peuvent se battre, et chacun dit le geste qui le renvoie', () => {

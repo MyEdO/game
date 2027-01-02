@@ -1,5 +1,10 @@
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
-import { nommerChamps, metaDesChamps, nommerNoeud, variante } from '../meta';
+import {
+  nommerChamps,
+  nommerNoeud,
+  metaDesChamps,
+  variante,
+} from '../meta';
 import type { MetaDesChamps } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
@@ -8,7 +13,7 @@ import { ptSchema } from '../../defs-scenes/communs';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { listeCle } from '../collection-cle';
-import { categorieAPool, trousDeLEnjeu } from '../../catalogue/enjeux';
+import { categorieAPool, categorieDeLEntreeDeLEnjeu, DOCUMENTS_DES_POOLS, estDansLePool, trousDeLEnjeu } from '../../catalogue/enjeux';
 import type { Flow, FlowTestNode } from '../../../../engine/flowCore';
 import { charKeySchema } from '../valeurs/profil';
 import { cibleEtendueSchema, ouReserve } from '../valeurs/plages';
@@ -21,7 +26,8 @@ import { maisonSchema } from '../valeurs/source';
 import { moneySchema } from '../valeurs/monnaie';
 import { statutSchema } from '../valeurs/recolte';
 import { refuserLaFourchette, traitInstanceSchema } from '../reference';
-import { affinerAvecCatalogues, idDe, ref, refs, refOuSpec, specFermeeDe } from '../ref';
+import { idDe, ref, refOuSpec, refs, specFermeeDe } from '../ref';
+import { affinerAvecCatalogues } from '../raffinement';
 import { CHAMPS_D_ECHEANCE, META_D_ECHEANCE } from '../modsDuPorteur';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../sousListes';
 import {
@@ -215,12 +221,14 @@ export const catalogStakeSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
     entryCategory: z.string().optional(),
   }), { dataset: { label: "registre"  }, kind: { label: "type" , texte: { regime: "technique"} }, entryId: { label: "entrée" , texte: { regime: "technique"} }, entryCategory: { label: "catégorie d’entrée" , texte: { regime: "technique"} } }),
 }), (lire) => {
-  const cat = lire.catalogueLu('stakes.json', 'weather.json', 'activity', 'psychology', 'maneuver');
+  const cat = lire.catalogueLu('stakes.json', ...DOCUMENTS_DES_POOLS);
   return ({ key }, ctx) => {
     const trous = trousDeLEnjeu(key, cat());
     const cle = `${key.dataset}/${key.kind}${key.entryId ? `/${key.entryId}` : ''}`;
     if (key.entryCategory !== undefined && !categorieAPool(key.entryCategory))
       ctx.addIssue({ code: 'custom', path: ['key', 'entryCategory'], message: `la catégorie d’entrée « ${key.entryCategory} » de l’enjeu « ${cle} » n’a aucun pool` });
+    if (key.entryId !== undefined && !estDansLePool(categorieDeLEntreeDeLEnjeu(key, cat()) ?? '', key.entryId, cat()))
+      ctx.addIssue({ code: 'custom', path: ['key', 'entryId'], message: `« ${key.entryId} » n’est l’entrée d’aucun pool de l’enjeu « ${cle} »` });
     if (!trous) ctx.addIssue({ code: 'custom', path: ['key'], message: `aucune entrée d’enjeu « ${cle} »` });
     else if (trous.length) ctx.addIssue({ code: 'custom', path: ['key'], message: `l’entrée d’enjeu « ${cle} » a des trous que seul le moteur remplit (${trous.join(', ')}) : un document ne peut pas la viser` });
   };
@@ -380,8 +388,6 @@ const champsDuTestAvantLaDecision = {
   vsStatus: statutSchema.optional(),
   /** LDB 08 l.46/50. */
   avisSurLeStatut: enumNomme({ favorable: 'Favorable', hostile: 'Hostile' }).optional(),
-  /** MSRC 52 l.19-29 */
-  vsCapricieux: z.boolean().optional(),
 };
 
 /** Les champs d'un Test de donnée qui suivent sa décision. */
@@ -396,7 +402,7 @@ const champsDuTestApresLaDecision = {
   contexte: contexteDeTestSchema.optional(),
 };
 
-const metaDuTestAvantLaDecision: MetaDesChamps<typeof champsDuTestAvantLaDecision> = { ...metaDesChamps(jetSchema, { exigees: true }), sense: { label: "sens"  }, crewTestType: { label: "Test d’équipage" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, drRequis: { label: "DR requis" }, label: { label: "libellé" , texte: { regime: "designation"} }, tool: { label: "outil" , texte: { regime: "technique"} }, vsGroups: { label: "contre les groupes" , texte: { regime: "technique"} }, vsStatus: { label: "contre le statut" }, avisSurLeStatut: { label: "avis de l’interlocuteur sur le Statut" }, vsCapricieux: { label: "contre Capricieux" } };
+const metaDuTestAvantLaDecision: MetaDesChamps<typeof champsDuTestAvantLaDecision> = { ...metaDesChamps(jetSchema, { exigees: true }), sense: { label: "sens"  }, crewTestType: { label: "Test d’équipage" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, drRequis: { label: "DR requis" }, label: { label: "libellé" , texte: { regime: "designation"} }, tool: { label: "outil" , texte: { regime: "technique"} }, vsGroups: { label: "contre les groupes" , texte: { regime: "technique"} }, vsStatus: { label: "contre le statut" }, avisSurLeStatut: { label: "avis de l’interlocuteur sur le Statut" } };
 const metaDuTestApresLaDecision: MetaDesChamps<typeof champsDuTestApresLaDecision> = { noSupport: { label: "sans assistance" }, menace: { label: "menace" , texte: { regime: "technique"} }, contexte: { label: "contexte du Test" } };
 
 /** UN JET NOMME CE QU'IL TESTE (#1657 B3-3). Sans `skill` ni `characteristic`, la porte n'a rien à
@@ -405,7 +411,8 @@ const metaDuTestApresLaDecision: MetaDesChamps<typeof champsDuTestApresLaDecisio
  *  Caractéristique que la sienne (Venin : Résistance sur Endurance, `LDB 20`) est une forme RAW. */
 export function nommerCeQueTesteLeJet(v: { stake?: unknown; skill?: unknown; characteristic?: unknown; crewTestType?: unknown; aComposer?: unknown; ou?: unknown }, ctx: z.RefinementCtx): void {
   if (v.aComposer !== undefined) {
-    if (v.crewTestType || v.skill || v.characteristic || v.ou) ctx.addIssue({ code: 'custom', path: ['aComposer'], message: 'Test à composer : la composition de l’Activité nomme ses voies ; retirer `skill`, `characteristic`, `ou` et `crewTestType`.' });
+    if (v.crewTestType || v.skill || v.characteristic) ctx.addIssue({ code: 'custom', path: ['aComposer'], message: 'Test à composer : la composition de l’Activité nomme ses voies ; retirer `skill`, `characteristic` et `crewTestType`.' });
+    if (v.ou && v.aComposer !== 'savoirs') ctx.addIssue({ code: 'custom', path: ['ou'], message: 'Test à composer : seuls les Savoirs avancés prennent les voies de `ou`, faute d’en compter un.' });
     return;
   }
   if (v.crewTestType) {
@@ -437,6 +444,7 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape, O extends
     z.strictObject({ stake: enjeu.optional(), ...champsDuTestAvantLaDecision, ...ajoute, ...champsDuTestApresLaDecision, opposed: opposition.optional() }).superRefine((v, ctx) => {
       nommerCeQueTesteLeJet(v, ctx);
       borneLesVoies(v, ctx);
+      combineDeuxLectures(v, ctx);
       jetteParLInterlocuteur(v, ctx);
       regardeALaVue(v, ctx);
       borneLeTestDeChacun(v, ctx);
@@ -484,33 +492,60 @@ export const testAuChoixSchema = nommerChamps(z.strictObject({ ...sujetDuJetSche
 });
 export type TestAuChoix = z.output<typeof testAuChoixSchema>;
 
+/** Le Savoir du lieu : la Compétence nue du sujet se spécialise par les régions où l'on se tient. LDB 08 l.140 ; EDOC 050 l.9 */
+const duLieuSchema = z.literal(true);
+const LIBELLE_DU_LIEU = 'Savoir du lieu où l’on se tient';
+/** Un sujet `duLieu` est une Compétence nue : sans spécialisation, sans Caractéristique. */
+function exigeUneCompetenceNue(v: { skill?: unknown; characteristic?: unknown; duLieu?: unknown }, ctx: z.RefinementCtx): void {
+  if (v.duLieu && (v.skill === undefined || (v.skill as { spec?: string }).spec !== undefined || v.characteristic !== undefined))
+    ctx.addIssue({ code: 'custom', path: ['duLieu'], message: '`duLieu` : le sujet est une Compétence nue (`skill` sans `spec`, sans `characteristic`), que le lieu spécialise.' });
+}
+
+/** Le Test au choix que le même jet confronte aussi à `combine`, à toute voie. ADE II 28 l.19 ; LDB 12 l.202-206 */
+export const testCombinableSchema = nommerNoeud(nommerChamps(testAuChoixSchema.safeExtend({ combine: voieAuChoixSchema.optional() }), {
+  ...metaDesChamps(testAuChoixSchema, { exigees: true }),
+  combine: { label: 'Test combiné', hint: 'Le second Test que le même jet confronte ; réussi seulement si les deux cibles sont atteintes' },
+}), { label: 'Au choix de ses voies' });
+
 /** Une voie d'un Test « de X ou de Y », jouée à la décision du Test : un sujet, à sa Difficulté propre ou, sans elle, à celle
- *  du Test, ou (`duTrajet`) une Compétence nue que le Test déplie en une voie par spécialisation de la lignée du trajet
- *  (`MondeEnLecture.savoirs`). EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
+ *  du Test, ou (`duLieu`) une Compétence nue que le Test déplie en une voie par Savoir des régions où l'on se tient
+ *  (`MondeEnLecture.savoirs`). LDB 08 l.140 ; EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
 export const voieDuTestSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape,
-  duTrajet: z.literal(true).optional(),
+  duLieu: duLieuSchema.optional(),
 }).superRefine((v, ctx) => {
   nommeSaVoie(v, ctx);
-  if (v.duTrajet && (v.skill === undefined || v.skill.spec !== undefined || v.characteristic !== undefined))
-    ctx.addIssue({ code: 'custom', path: ['duTrajet'], message: '`duTrajet` : la voie est une Compétence nue (`skill` sans `spec`, sans `characteristic`), que le trajet spécialise.' });
-}), { ...metaDesChamps(jetSchema, { exigees: true }), duTrajet: { label: 'Savoir du lieu traversé' } });
+  exigeUneCompetenceNue(v, ctx);
+}), { ...metaDesChamps(jetSchema, { exigees: true }), duLieu: { label: LIBELLE_DU_LIEU } });
 
-/** Les voies au choix des Tests de flux du monde et de scène, du Test d'un consommable et du Test de scène : le Test se jette sur l'une, que les joueurs
+/** Le Savoir du lieu (`duLieu`), et les voies au choix, des Tests de flux du monde et de scène, du Test d'un consommable et du Test de scène : le Test se jette sur l'une, que les joueurs
  *  retiennent (réglage `voie`), la plus sûre présélectionnée (`candidatsDuTest`). EDOC 050 l.9 ;
- *  ZI 46 l.64 ; LDB 12 l.195 */
-const champsDesVoies = { ou: z.array(voieDuTestSchema).min(1).optional() };
-const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { ou: { label: 'ou un Test de' } };
+ *  ZI 46 l.62 ; LDB 12 l.195 */
+const champsDesVoies = { duLieu: duLieuSchema.optional(), ou: z.array(voieDuTestSchema).min(1).optional() };
+const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { duLieu: { label: LIBELLE_DU_LIEU }, ou: { label: 'ou un Test de' } };
 
-/** Les champs qu'un Test à voies (`ou`) exclut : chacun fixe ce que tous jettent, ou ce qui s'y oppose. */
+/** Les champs qu'un Test à voies (`ou`, `duLieu`) exclut : chacun fixe ce que tous jettent, ou ce qui s'y oppose. */
 const CHAMPS_SANS_VOIES = ['crewTestType', 'vsStatus', 'vsGroups', 'opposed'] as const;
 
-/** Le Test « de X ou de Y » (`ou`) : sans aucun champ de `CHAMPS_SANS_VOIES`, son sujet désigné comme une voie. */
+/** Le Test à voies (`ou`, `duLieu`) : sans aucun champ de `CHAMPS_SANS_VOIES`, son sujet désigné comme une voie. */
 function borneLesVoies(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
-  if (v.ou === undefined) return;
+  exigeUneCompetenceNue(v, ctx);
+  if (v.ou === undefined && v.duLieu === undefined) return;
   for (const champ of CHAMPS_SANS_VOIES)
-    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test « de X ou de Y » : \`ou\` exclut \`${champ}\`.` });
+    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test à voies : \`ou\` et \`duLieu\` excluent \`${champ}\`.` });
   designeUneVoie(v, ctx);
+}
+
+/** La seconde Compétence d'un Test combiné, lue au même dé, à sa Difficulté ou à celle du Test. LDB 12 l.202-208 */
+const champsDuTestCombine = { combined: voieAuChoixSchema.optional() };
+const metaDuTestCombine: MetaDesChamps<typeof champsDuTestCombine> = { combined: { label: 'combiné avec', hint: 'Un seul jet, lu aussi sur cette Compétence' } };
+
+/** Les champs qu'un Test combiné exclut : chacun désigne d'autres jeteurs, d'autres voies, ou un dé qui ne se lit qu'une fois. */
+const CHAMPS_SANS_COMBINE = ['chacun', 'crewTestType', 'ou', 'secret', 'interlocuteur', 'aComposer'] as const;
+function combineDeuxLectures(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
+  if (v.combined === undefined) return;
+  for (const champ of CHAMPS_SANS_COMBINE)
+    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test combiné : \`combined\` exclut \`${champ}\`.` });
 }
 
 /** Le DR requis (`drRequis`) : celui d'un Test simple, jamais d'un Test opposé (`opposed`), que la comparaison des DR
@@ -568,7 +603,7 @@ export const metaDuDRAjoute: MetaDesChamps<typeof champsDuDRAjoute> = { drAjoute
 
 /** Ce que le Test de flux ajoute au Test de donnée : sa décision (`decisionDuTestSchema`), que `resoudreFlowTest` lit
  *  seule, ses modificateurs de situation, et les marqueurs `argDifficulty` (LDB 85 l.423-425) et `argGroup`, le Groupe qui
- *  le tente (ADE II 21 l.265, l.268), que `avecLArgument` (`engine/flowCore.ts`) remplace AVANT elle. */
+ *  le tente (ADE II 21 l.265, l.268), que `avecLArgument` (`engine/marcheDuFlux.ts`) remplace AVANT elle. */
 const ajoutDuTestDeFlux = {
   ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional(), argGroup: z.literal(true).optional(),
   ...champsDuDRAjoute,
@@ -579,7 +614,7 @@ const ajoutDuTestDeFlux = {
 const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" }, argGroup: { label: "Groupe de l’argument" }, ...metaDuDRAjoute, doses: { label: "doses" } };
 
 /** Le Test opposé au jet d'Incantation du Sort qui l'impose, déjà tiré : le DR qu'il faut battre (`contreLIncantation`,
- *  `engine/flowCore.ts`). CRB 071 l.527, l.535 */
+ *  `engine/marcheDuFlux.ts`). CRB 071 l.527, l.535 */
 const ajoutDuTestDeSort = { ...ajoutDuTestDeFlux, contre: enumNomme({ incantation: 'le Test d’Incantation' }).optional() };
 const metaDeLAjoutDuTestDeSort: MetaDesChamps<typeof ajoutDuTestDeSort> = { ...metaDeLAjoutDuTestDeFlux, contre: { label: 'opposé à' } };
 
@@ -636,7 +671,7 @@ function borneLeTestDeChacun(v: Readonly<Record<string, unknown>>, ctx: z.Refine
 const champsDuTestSecret = { secret: z.literal(true).optional() };
 const metaDuTestSecret: MetaDesChamps<typeof champsDuTestSecret> = { secret: { label: 'jet caché', hint: 'Le jeu tire le Test sans rien montrer du dé ni de l’issue' } };
 /** Les champs qu'un Test secret exclut : ce qui demande un choix, un autre jeteur ou un dé de plus. */
-const CHAMPS_SANS_SECRET = ['chacun', 'ou', 'opposed', 'crewTestType', 'vsStatus', 'vsCapricieux'] as const;
+const CHAMPS_SANS_SECRET = ['chacun', 'ou', 'opposed', 'crewTestType', 'vsStatus'] as const;
 function seTireEnSecret(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (v.secret === undefined) return;
   for (const champ of CHAMPS_SANS_SECRET)
@@ -647,8 +682,8 @@ function seTireEnSecret(v: Readonly<Record<string, unknown>>, ctx: z.RefinementC
  *  `when` fait le Test (étape à participants), sur sa meilleure voie. EDOC 054 l.48 ; Lustria 83 l.117 */
 export const flowTestDeSceneSchema = testDeDonnee(
   stakeRefSchema,
-  { ...ajoutDuTestDeFlux, ...champsDuTestDeChacun, ...champsDesVoies },
-  { ...metaDeLAjoutDuTestDeFlux, ...metaDuTestDeChacun, ...metaDesVoies }, opposeHorsCombatSchema,
+  { ...ajoutDuTestDeFlux, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestCombine },
+  { ...metaDeLAjoutDuTestDeFlux, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestCombine }, opposeHorsCombatSchema,
 );
 
 /** Le Test FIXE : sans aucun champ de décision, sa Difficulté est celle qu'il déclare. La forme du Test d'un
@@ -669,6 +704,15 @@ export const testFixeDEquipageSchema = nommerChamps(z.strictObject({
   difficulty: metaDuTestFixe.difficulty,
 });
 
+/** Le Test fixe d'une Caractéristique nue, à Difficulté déclarée. LDB 18 l.112 ; CRB 086 l.272 */
+export const testDeCaracteristiqueSchema = nommerChamps(z.strictObject({
+  characteristic: testFixeSchema.shape.characteristic.unwrap(),
+  difficulty: testFixeSchema.shape.difficulty.unwrap(),
+}), {
+  characteristic: metaDuTestFixe.characteristic,
+  difficulty: metaDuTestFixe.difficulty,
+});
+
 /** Ce que le Test d'un document de scène ajoute au Test de donnée : sa décision, ses modificateurs de situation et le
  *  héros choisi. */
 const ajoutDuTestDeScene = { ...decisionDuTestSchema.shape, ...champsDeSituation, ...champsDuDRAjoute, testeur: z.string().min(1).optional() };
@@ -679,7 +723,7 @@ const metaDeLAjoutDuTestDeScene: MetaDesChamps<typeof ajoutDuTestDeScene> = { ..
 export const testDeSceneSansVoiesSchema = testDeDonnee(authoredStakeSchema, ajoutDuTestDeScene, metaDeLAjoutDuTestDeScene, opposeSchema);
 
 /** Ce que teste un Test d'Activité que sa composition nomme (`voiesDuTest`) : la Compétence de gain, la Caractéristique du Talent à
- *  apprendre, les Savoirs avancés du héros, l'arme à maîtriser, le Métier de l'armure à réparer, le Dressage de la bête.
+ *  apprendre, les Savoirs avancés du héros (sans aucun, les voies de `ou`), l'arme à maîtriser, le Métier de l'armure à réparer, le Dressage de la bête.
  *  LDB 08 l.110 ; LDB 23 l.64-70, l.128, l.218-232 ; ACE 93 l.21 ; ADE3 24 l.26-30 */
 const sujetAComposerSchema = enumNomme({
   gain: 'Compétence de gain', talent: 'Caractéristique du Talent', savoirs: 'Savoirs avancés', arme: 'Arme à maîtriser', reparation: 'Métier de l’armure', dressage: 'Dressage de la bête',
@@ -693,8 +737,8 @@ export type SujetAComposer = z.output<typeof sujetAComposerSchema>;
  *  créature qui jette pour l'autre camp (`opposeHorsCombatSchema`). CRB 024 l.31 ; ADE II 21 l.496 */
 export const testDeSceneSchema = testDeDonnee(
   authoredStakeSchema,
-  { ...ajoutDuTestDeScene, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestSecret, regarde: z.array(ptSchema).min(1).optional(), interlocuteur: z.literal(true).optional(), aComposer: sujetAComposerSchema.optional() },
-  { ...metaDeLAjoutDuTestDeScene, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestSecret, aComposer: { label: 'sujet à composer', hint: 'Présent : la composition de l’Activité d’interlude nomme ce que teste le jet' }, regarde: { label: 'cases regardées' }, interlocuteur: { label: 'jeté par l’interlocuteur', hint: 'Le personnage du dialogue fait le Test ; un objet du groupe peut le lui rendre plus dur' } },
+  { ...ajoutDuTestDeScene, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestCombine, ...champsDuTestSecret, regarde: z.array(ptSchema).min(1).optional(), interlocuteur: z.literal(true).optional(), aComposer: sujetAComposerSchema.optional() },
+  { ...metaDeLAjoutDuTestDeScene, ...metaDuTestDeChacun, ...metaDesVoies, ...metaDuTestCombine, ...metaDuTestSecret, aComposer: { label: 'sujet à composer', hint: 'Présent : la composition de l’Activité d’interlude nomme ce que teste le jet' }, regarde: { label: 'cases regardées' }, interlocuteur: { label: 'jeté par l’interlocuteur', hint: 'Le personnage du dialogue fait le Test ; un objet du groupe peut le lui rendre plus dur' } },
   opposeHorsCombatSchema,
 );
 
@@ -827,9 +871,29 @@ export function noeudTestFixe<B extends z.ZodType>(branche: B, options: Pick<Opt
 
 export const PARTICIPANTS_HORS_DU_TEST = 'cible « participants » hors de la branche d’un Test : elle vise les héros qui ont participé au Test dont elle est la réussite ou l’échec (pas un Test d’équipage ni un Test que chaque héros fait).';
 
-/** Le nœud `test` de `noeudTest`, sur le Test `test` : de flux, fixe, ou de scène. */
+
+/** Les branches d'un Test combiné dont une seule lecture réussit, celle du Test ou l'autre (`combined`) ; absente, l'échec. LDB 12 l.206 */
+const branchesPartielles = <B extends z.ZodType>(branche: B) => ({ premiereSeule: branche.optional(), secondeSeule: branche.optional() });
+const META_DES_BRANCHES_PARTIELLES = {
+  premiereSeule: { label: 'première Compétence seule réussie', hint: 'D’un Test combiné ; absente : l’échec', texte: { regime: 'technique', usage: 'branche de Flow paramétrée par son schéma' } },
+  secondeSeule: { label: 'seconde Compétence seule réussie', hint: 'D’un Test combiné ; absente : l’échec', texte: { regime: 'technique', usage: 'branche de Flow paramétrée par son schéma' } },
+} as const;
+
+/** Une branche partielle est celle d'un Test combiné (`combined`). LDB 12 l.206 */
+function partageSesBranches(v: object, ctx: z.RefinementCtx): void {
+  const { test, ...branches } = v as { test: { combined?: unknown } } & Record<string, unknown>;
+  if (test.combined !== undefined) return;
+  for (const cle of Object.keys(META_DES_BRANCHES_PARTIELLES))
+    if (branches[cle] !== undefined) ctx.addIssue({ code: 'custom', path: [cle], message: `branche « ${cle} » hors d’un Test combiné : le Test ne déclare pas \`combined\`.` });
+}
+
+/** Le nœud `test` de `noeudTest`, sur le Test `test` : de flux, fixe, ou de scène ; ses branches partielles, là où le Test se combine. */
 export function noeudDeTest<T extends z.ZodType, B extends z.ZodType>(test: T, branche: B, options: OptionsNoeudTest) {
-  const marque = marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('test'), test, reussite: branche, echec: branche }), { kind: { label: "type"  }, test: { label: "Test", texte: { regime: "technique", usage: "Test paramétré par son schéma" } }, reussite: { label: "réussite" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} }, echec: { label: "échec" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} } }), 'noeudTest', 'test');
+  // Les champs n'existent qu'au schéma dont le Test se combine ; la sortie du nœud est la plus large.
+  const seCombine = test instanceof z.ZodObject && 'combined' in test.shape;
+  const partielles = (seCombine ? branchesPartielles(branche) : {}) as ReturnType<typeof branchesPartielles<B>>;
+  const metaDesPartielles = (seCombine ? META_DES_BRANCHES_PARTIELLES : {}) as typeof META_DES_BRANCHES_PARTIELLES;
+  const marque = marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('test'), test, reussite: branche, echec: branche, ...partielles }).superRefine(partageSesBranches), { kind: { label: "type"  }, test: { label: "Test", texte: { regime: "technique", usage: "Test paramétré par son schéma" } }, reussite: { label: "réussite" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} }, echec: { label: "échec" , texte: { regime: "technique",usage: "branche de Flow paramétrée par son schéma"} }, ...metaDesPartielles }), 'noeudTest', 'test');
   const noeud = options.difficulteRequise ? marque.superRefine(exigerDuTest('difficulty')) : marque;
   if (!options.echecSeulServi) return noeud;
   return noeud.superRefine((valeur, ctx) => {

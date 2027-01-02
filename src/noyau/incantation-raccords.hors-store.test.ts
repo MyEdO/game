@@ -5,6 +5,8 @@
  * Projectile en Zone d'Effet : LDB 47 l.451 ; Prières : LDB 40 ; Surincantation : LDB 47 l.15 ; pose de la zone :
  * LDB 47 l.15, l.28. Lanceur au siège MJ : réponse Q3 du design jugé (#3059).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { draineCascade, naitreDOffice } from './cascade.testkit';
@@ -12,8 +14,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDIncantation, refusDuChoixCritique, refusDeLaForme, refusDuPasDeSurincantation, refusDeLaPose, refusDuReglage } from './fenetreDIncantation';
 import { castSpell } from './combat/incantation';
-import { isDispellableCast } from './combat/contreSort';
-import { ruleDef } from '../engine/policy';
+import { isDispellableCast } from './combat/dissipation';
 import type { IncantationEnCours } from './pendings/incantation';
 import { spells, findSpellById } from '../data/index';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -22,20 +23,23 @@ import type { EntreeVivante } from '../data/schemas/datasets';
 import { setDataset } from '../data/overrides';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { createHero } from '../engine/character';
-import { castAfterCrit, castInfoIsPrayer, castingNumberOf, defaultCritChoice, sortInfligeDesDegats, type CritChoice } from '../engine/magic';
+import { castAfterCrit, defaultCritChoice, sortInfligeDesDegats } from '../engine/testDeMagie';
+import { castInfoIsPrayer } from '../engine/canauxDeMagie';
+import { castingNumberOf, type CritChoice } from '../engine/magic';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import { REGLAGE_DE_L_AXE } from './reglagesDuJet';
 import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
 const epreuve = (id: string, champs: Partial<SpellData>): EntreeVivante<SpellData> => ({
-  id, label: id, type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 0,
+  id, label: id, type: 'spells', famille: 'arcane', cn: 0,
   range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' },
   target: { kind: 'count', n: 1 },
   duration: { kind: 'instant' },
@@ -218,7 +222,7 @@ function enCombat(banc: Banc) {
   autres.forEach((e) => (e.dead = true));
   H.skills = [...H.skills.filter((s) => s.id !== 'langue'), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }] as typeof H.skills;
   H.characteristics['force-mentale'] = 40;
-  H.wounds = blessuresDeBase(99, 99, H);
+  poserLesBlessures(H, blessuresDeBase(99, 99, H));
   E.characteristics.intelligence = 48; E.characteristics['force-mentale'] = 53;
   E.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }];
   E.spells = [FIXTURES.degats.id, FIXTURES.sansDegats.id];
@@ -334,7 +338,7 @@ const crit = (cast: boolean, sl: number) => ({ cast, roll: 44, target: 60, sl, i
 
 describe('Registre des règles optionnelles — l’option VDM s’auto-rend dans le panneau (#733)', () => {
   it('entrée `magie-vdm-incantation` : groupe Magie, drapeau, DÉSACTIVÉE par défaut, réf VDM', () => {
-    const def = ruleDef(RULE);
+    const def = entreeDe('reglesOptionnelles', RULE, catalogueDuProcessus());
     expect(def).toBeTruthy();
     expect(def!.group).toBe('Magie');
     expect(def!.kind).toBe('flag');

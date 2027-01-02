@@ -200,7 +200,7 @@ export function compilerMatcher(matcher, surface) {
 
 /**
  * Le `timeout` (s) du hook de synchronisation du principal : l'attente de ses verrous
- * (`ATTENTE`, `scripts/ops/synchroniser.mjs`), le `fetch`, l'avance git ; le `post-merge` court en fond
+ * (`ATTENTE`, `scripts/ops/consommateurs-dus.mjs`), le `fetch`, l'avance git ; le `post-merge` court en fond
  * (`--consommer`, #2493). Valeur maison.
  */
 export const TIMEOUT_SYNCHRONISEUR = 300

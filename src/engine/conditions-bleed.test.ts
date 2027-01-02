@@ -1,16 +1,7 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  raisonVerrouDe,
-  deDAgonie,
-  hemorragieImmediate,
-  lireLeDeDAgonie,
-  loseWounds,
-  applyZeroWounds,
-  hasCondition,
-  retirerLEtat,
-  projeterLesEtats,
-} from './conditions';
+import { raisonVerrouDe, hemorragieImmediate, retirerLEtat } from './poseDesEtats';
+import { deDAgonie, lireLeDeDAgonie, loseWounds, applyZeroWounds, hasCondition, projeterLesEtats } from './conditions';
 import { applyOps } from './ops';
 import { applyHealWounds } from './healing';
 import type { Combatant } from './types';
@@ -20,6 +11,7 @@ import { entreeDeFait, faitsDe, type Applique } from './faits';
 import { campOf } from './relations';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { poserLesBlessures } from './characteristics';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
@@ -190,7 +182,7 @@ describe('Hémorragie à la fin du Round (CRB 042 l.53-57)', () => {
 
   it('avec des Blessures restantes, aucun jet, mais un réveil toujours interdit tant que le sang coule', () => {
     const c = mk(10);
-    c.wounds.current = 1;
+    poserLesBlessures(c, { ...c.wounds, current: 1 });
     expect(deDAgonie(c, crb)).toBeUndefined();
     expect(raisonVerrouDe(c, 'inconscient', crb)).toBeDefined();
     retirerLEtat(c, 'hemorragique', 10, crb);
@@ -201,7 +193,7 @@ describe('Hémorragie à la fin du Round (CRB 042 l.53-57)', () => {
     const c = mk(dernier === 'dixième pion' ? 9 : 10);
     c.fate = 0;
     if (dernier === 'inconscience') projeterLesEtats(c, c.conditions.filter((e) => e.id !== 'inconscient'));
-    if (dernier === 'zéro Blessure') c.wounds.current = 1;
+    if (dernier === 'zéro Blessure') poserLesBlessures(c, { ...c.wounds, current: 1 });
     const sortie: Applique = [];
     if (dernier === 'zéro Blessure') loseWounds(c, 1, 'source', sortie, null, crb);
     else sortie.push(...applyOps(c, [{ op: 'condition', id: { id: dernier === 'inconscience' ? 'inconscient' : 'hemorragique' } }],

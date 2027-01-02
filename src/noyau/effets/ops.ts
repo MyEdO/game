@@ -1,3 +1,6 @@
+import { crochetDuPhenomene } from '../magieDuLieu';
+import { crochetDuSortDetourne } from '../combat/sortDetourne';
+import { lierLesTirages } from '../../engine/tiragesDeFlow';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
@@ -6,7 +9,7 @@ import { appliquerJusquAuSol, crochetDuSol } from '../objetsAuSol';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { tablesPosees } from '../tablesPosees';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { ClotureALier, OpsCtxPorte, Suite } from '../pendings/cloture';
 import type { Combatant, ShipPoste } from '../../engine/types';
 import { gelerOpsCtx, type OpsCtx } from '../../engine/ops/contexte';
@@ -29,25 +32,26 @@ import { emitCombatEvent } from '../combatEvents';
 import { crochetDePoussee } from '../combat/poussee';
 import { crochetDImparfaite } from '../combat/contrecoupDuSort';
 import { crochetDuCavalier, crochetDeTeleportation, crochetsDInvocation, crochetDeLaFrayeur } from '../combat/crochets';
-import { crochetDeZoneDeplacee } from '../combat/incantation';
+import { crochetDeZoneDeplacee } from '../combat/poseDuSort';
 import { crochetDeZone } from '../combat/coup';
 import { crochetDeLOups } from '../combat/passive';
-import { ouvrirLesContagions } from '../combat/finDeCombat';
+import { ouvrirLesContagions } from '../combat/contagionsDeFin';
 import { crochetsDeBlessure } from '../combat/perteHorsCoup';
 import { crochetDuTourPerdu } from '../mount';
 import { reporterALaProchaineAventure } from '../opsDIntermede';
-import { jouerLesFinsDEffet } from '../combat/triggeredTest';
+import { jouerLesFinsDEffet } from '../combat/testsSubis';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import type { ContexteDuMonde } from '../opsDuMonde';
 import type { EffectOp } from '../../engine/flowCore';
 import { leafOpsCtx } from '../../engine/flowCore';
-import { lierLesTirages } from '../../engine/tiragesDeFlow';
-import { pushStep, accueilDuMonde, ouvrirAuSlotLibre } from '../cascade';
-import { deSansFenetre } from '../testSansFenetre';
-import { desDuMJMontres } from '../etalLotFlow';
-import { gardeDeDeuxJets, choiceStep, pushDie, tableStep } from '../rollSeam';
+import { pushStep } from '../cascade';
+import { accueilDuMonde } from '../sequenceOuverte';
+import { ouvrirAuSlotLibre } from '../piloteDeCascade';
+import { gardeDeDeuxJets, tableStep } from '../etapesATable';
+import { choiceStep } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { touchActors } from '../combatOrParty';
 import { actorIn, coqueParId, porteurParId } from '../monde/combatants';
 import { referentDeScene, referentDuHeros } from '../navireOps';
@@ -56,13 +60,12 @@ import { crochetDuLien } from '../lienDeLaBete';
 import { crochetDuBruit } from '../combat/entreeDansLAura';
 import { crochetDuFeu } from '../feuDuDecor';
 import { crochetDuDecorAgrandi } from '../decorAgrandi';
+import { crochetDesPieges } from '../pieges';
 import { crochetDeLaPorte } from '../porteDuDecor';
 import { crochetDeRevelation } from '../revelation';
 import { crochetDeLEtatDuLieu } from '../etatsPosesDesLieux';
-import { crochetDuPhenomene } from '../magieDuLieu';
 import { crochetDeLaConception } from '../enfants';
 import { crochetDuRetraitDuJeu } from '../retraitDuJeu';
-import { crochetDuSortDetourne } from '../combat/sortDetourne';
 import { crochetDuCiel } from '../meteoDuLieu';
 import { journaliser } from '../combatLog';
 import { tenuParUnHumain } from '../sieges';
@@ -77,6 +80,8 @@ import { comptePorteursDeSuite } from './suites';
 import { drainPendingLog, enfilerAuJournal, revealPurpose } from './journal';
 import { scheduleDelayedOps } from './echeances';
 import { rattraperLaChute, jouerLaChute } from './chute';
+import { deSansFenetre } from '../testSansFenetre';
+import { desDuMJMontres } from '../etalLotFlow';
 
 /** Applique les ops d'UNE feuille EffectOp à `c` — SOURCE UNIQUE des exécuteurs d'EffectOp (handler de
  *  scène `ops`, `runCombatFlow`, runner de consommable) : pendant un interlude, celles « pendant la prochaine aventure »
@@ -99,14 +104,14 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const ctx = leafOpsCtx({
     ...base, ...(base.drDIncantation === undefined && lancer ? { drDIncantation: lancer.dr, drDOption: lancer.drDOption ?? 0 } : {}), ...(lanceur ? { caster: lanceur } : {}), now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get, set), ...crochetsDInvocation(get, set), ...crochetDImparfaite(get, set), ...crochetDeLOups(get, set), ...crochetDeLaFrayeur(get, set), ...crochetDeLOccupant(get, set), ...crochetDePoussee(get, set),
-    ...crochetDeTeleportation(get, set), ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuSortDetourne(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDuPhenomene(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
+    ...crochetDeTeleportation(get, set), ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuSortDetourne(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDuPhenomene(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set), ...crochetDesPieges(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(base.onTempsDeMaladie ? { onTempsDeMaladie: base.onTempsDeMaladie } : {}),
   }, e);
   const maintenant = reporterALaProchaineAventure(get, set, visee.id, e.ops, ctx);
   const avant = comptePorteursDeSuite(get());
   const { reste: rest, lignes: duMonde } = jouerLesOpsDuMonde(get, set, maintenant, {
-    label: ctx.label, referent: () => visee, heros: () => [visee.id], surObjet: ctx.objet !== undefined, ...(ctx.issue !== undefined ? { issue: ctx.issue } : {}),
+    label: ctx.label, referent: () => visee, heros: () => [visee.id], surObjet: ctx.objet !== undefined, ...(ctx.source !== undefined ? { source: ctx.source } : {}), ...(ctx.issue !== undefined ? { issue: ctx.issue } : {}),
   });
   const lignes = [...duMonde];
   const c = apresLesOpsDuMonde(get, visee, maintenant);
@@ -116,7 +121,8 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   // (`operationsDe`), avec les valeurs tombées. Aucune demande ⇒ chemin inchangé.
   if (ouvrirLesDes(get, set, c, rest, ctx)) {
     if (lignes.length) journaliser(get, set, lignes, 'etat', { actorId: c.id });
-    return MAIN_RENDUE;
+    // Des dés joués d'office (`ouvrirAuSlotLibre`) ne tiennent pas la main : la feuille est déjà appliquée.
+    return comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : [];
   }
   programmerLesDifferees(get, set, c, rest, ctx);
   const immediates = rest.filter((o) => o.op !== 'delayed');
@@ -401,13 +407,8 @@ export function lierLaSuite<C extends ClotureALier>(get: Get, set: SetFn, repris
   return MAIN_RENDUE;
 }
 
-/** Les ops DIFFÉRÉES que porte une étape — le `meta` est une union (il porte aussi des ids), donc la
- *  lecture NOMME ce qu'elle attend : un tableau d'objets à `op`. Rien d'autre n'est appliqué. */
-export function opsDeLEtape(step: CascadeStep): GameOp[] | null {
-  const v = step.meta?.operationsDe;
-  if (!Array.isArray(v) || !v.every((o) => typeof o === 'object' && o !== null && 'op' in o)) return null;
-  return v as GameOp[];
-}
+/** Les ops différées que porte une étape. */
+export const opsDeLEtape = (step: CascadeStep): GameOp[] | null => step.meta?.operationsDe ?? null;
 
 /** Programme chaque op `delayed` d'`ops` sur `cible`, aux dés que la porte a posés (`ctx.des`). */
 function programmerLesDifferees(get: Get, set: SetFn, cible: Combatant, ops: readonly GameOp[], ctx: OpsCtx): void {
@@ -432,7 +433,7 @@ export const suiteALaTouche = (suite: Suite, { woundsDealt, blessuresRecues, mir
   (c.verbe === 'reprendreFlowDeCombat' ? { ...c, ctx: { ...c.ctx, gele: { ...c.ctx.gele, woundsDealt, blessuresRecues, ...(miracleCompte ? { miracleCompte } : {}) } } } : c));
 
 /** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */
-export const groupeDe = (s: CascadeStep): string => (typeof s.meta?.opsDeGroupe === 'string' ? s.meta.opsDeGroupe : s.id);
+export const groupeDe = (s: CascadeStep): string => s.meta?.opsDeGroupe ?? s.id;
 
 /** Les dés TOMBÉS de la grappe de `step`, par clé (`opsDeCle`), relus sur les étapes sœurs jusqu'à elle : rien n'est
  *  recopié dans le `meta`, donc rien ne peut diverger de ce que la fenêtre a montré. */
@@ -442,7 +443,7 @@ export function desDeLaGrappe(step: CascadeStep, { steps, index }: { steps: Casc
   for (const s of steps.slice(0, index + 1)) {
     const cle = s.meta?.opsDeCle;
     const valeur = s.de?.result?.total ?? s.table?.result?.roll ?? ((s.kind === 'operationsDe' || s.kind === 'operationsDuMondeDe') && (s.chosen === 'garder' || s.chosen === 'relancer') ? DECISION_DE_RELANCE[s.chosen] : undefined);
-    if (groupeDe(s) === groupe && typeof cle === 'string' && valeur !== undefined) des.set(cle, valeur);
+    if (groupeDe(s) === groupe && cle !== undefined && valeur !== undefined) des.set(cle, valeur);
   }
   return des;
 }
@@ -495,7 +496,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
     ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuSortDetourne(get, set),
-    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDuPhenomene(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
+    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDuPhenomene(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set), ...crochetDesPieges(get, set),
     ...crochetDuTourPerdu(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(hull ? { hull } : {}),
@@ -551,7 +552,7 @@ export function ouvrirLesEcheances(get: Get, set: SetFn, cible: Combatant, depui
       label: t(`eff.deDEcheance.${joursDus.echeance}`),
       icon: 'journal/critique',
       spec: joursDus.de,
-      unite: 'jours',
+      unite: t('jet.unite.jours'),
       actorId: cible.id,
       meta: { differeLaSuite: true, sequelleUid: uid },
     }, revealPurpose('sequence', false));

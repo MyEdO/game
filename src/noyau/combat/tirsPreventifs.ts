@@ -4,10 +4,11 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, Weapon } from '../../engine/types';
 import { type SpellData, firedWeapon, refusDuDetourne, resolveSpell } from './arme';
 import type { DiceSpec } from '../../engine/dice';
-import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { applyMiscast } from './contrecoupDuSort';
 import { optionsDuContrecoup } from './imparfaite';
-import { pushDie } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import { PERTE_DE_FOCALISATION_KIND } from './focalisation';
 import { t as tr } from '../../i18n';
 import { enfilerAuJournal, revealPurpose } from '../effets/journal';
@@ -18,33 +19,33 @@ import { actorIn, inBattleId } from '../monde/combatants';
 import { perteDeFocalisation } from '../../engine/politiqueDIncantation';
 import { nomDe } from '../../engine/nom';
 import { checkBattleOver } from './finDeCombat';
-import { armesDuTirRapide, attaqueAvantLeRoundDe, tirRapideDe } from '../../engine/combatFeatures/dispatch';
+import { tirRapideDe, armesDuTirRapide, attaqueAvantLeRoundDe } from '../../engine/combatFeatures/dispatch';
 import { aiDriven } from '../netOwnership';
-import { isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
+import { peutPrendrePourCible } from '../../engine/conditions';
 import { cibleDegagee, distanceDeCombat, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
 import { voileDuLieu } from '../meteoDuLieu';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { inFiringBand, ouvrirLeTour } from './oups';
-import { refusDeTirerAvantLeRound } from '../refusDuTour';
-import type { AttaqueDue } from '../pendings/attaque';
 import { jouerSousLePiloteIA } from './tourPilote';
 import { combatAdvanceBlocked } from '../combatGate';
-import { programmer } from '../plateforme';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { horsDuTirEnSelle } from '../mount';
 import { motifDeSeparation } from '../monde/shipPostes';
-import { refusDeLaPiece } from '../combatManeuvers';
+import { refusDeLaPiece } from '../effetsDeManoeuvre';
 import { agressionDe, enfreint } from '../infraction';
 import { atteintsDuCoup } from './critique';
 import { MAIN_RENDUE, jouerFlowEntier } from '../effets/marche';
-import { sauterLeTour } from './tour';
+import { sauterLeTour, sonTourSOuvre } from './tour';
 import { oublierLeTour } from './turnHooks';
 import { openRoundStartPsych } from './psychologie';
 import { maybeRunEnemyTurn } from './passageDuTour';
+import { refusDeTirerAvantLeRound } from '../refusDuTour';
+import type { AttaqueDue } from '../pendings/attaque';
+import { programmer } from '../plateforme';
 import { appliquerLeTirRapide } from './coupAuJet';
 import { refermer } from '../stateFields';
-import type { BattleState, TireurRapide } from '../etat';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { BattleState, TireurRapide } from '../etatDeBataille';
 
 
 /** Ce que perd la Focalisation de `spell` par `lanceur`, à la Maladresse comme à l'interruption : le dé de la perte s'ouvre
@@ -63,7 +64,7 @@ export function perdreDeLaFocalisation(get: Get, set: SetFn, lanceur: Combatant,
 export function appliquerLaPerte(get: Get, set: SetFn, step: CascadeStep, tire: number): Applique {
   const cat = get().catalogue;
   const lanceur = garanti(actorIn(get(), step.actorId ?? ''), step.id, 'lanceur de la Focalisation');
-  const sort = String(step.meta?.sort);
+  const sort = garanti(step.meta?.sort, step.id, 'Sort de l’étape');
   const contrecoup = optionsDuContrecoup(lanceur, garanti(resolveSpell(sort, cat), sort, 'Sort focalisé'), 'focalisation', step.meta?.composant === true, cat);
   const perdus = Math.min(tire, lanceur.focus?.dr ?? 0);
   const reste = (lanceur.focus?.dr ?? 0) - perdus;
@@ -281,7 +282,7 @@ function ouvrirLeRound(get: Get, set: SetFn): void {
   let turn = 0;
   for (let i = 0; i < battle.order.length; i++) {
     const c = inBattleId(battle, battle.order[i]);
-    if (c && !isOutOfAction(c, get().catalogue)) {
+    if (c && sonTourSOuvre(get(), c)) {
       turn = i;
       break;
     }

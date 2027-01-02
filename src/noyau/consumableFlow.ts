@@ -46,7 +46,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
 import { consignerLInspection, type GesteOffertPorte } from '../engine/gesteOffert';
 import { ficheDObjetPorte } from '../engine/items/naissance';
-import { retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
+import { retirerLesUnites } from '../engine/items/inventaire';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import {
@@ -70,16 +70,16 @@ import { porteurParId } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runCombatFlow } from './combat/triggeredTest';
 import { withDerivedStake } from './combat/jetDuTestDeclenche';
-import { utiliserLObjetPorte } from './triggeredEffects';
+import { utiliserLObjetPorte } from './declenchement';
 import { openSkillTest, ouvrirEtConfier } from './effets/testDuFlux';
 import { runFlow } from './effets/effets';
 import { cloturer, comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { applyLeafOps, apresLesOpsDuMonde, lierLaSuite } from './effets/ops';
 import { ouvrirLeChoixDuFlow } from './effets/branches';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
-import { ouvrirLesContagions } from './combat/finDeCombat';
+import { ouvrirLesContagions } from './combat/contagionsDeFin';
 import { touchActors } from './combatOrParty';
-import { estUnVerre, fireBoisson } from './triggeredEffects';
+import { estUnVerre, fireBoisson } from './declenchement';
 import type { Get, Set as SetFn } from './flowTypes';
 import { actorIn } from './monde/combatants';
 
@@ -183,7 +183,7 @@ export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemIns
   const perdu: Applique = [];
   const doses = usageDeLObjet(item, resoudre, catalogueDu(s), vise)?.usage.dosesParUsage;
   if (usageConsommeLObjet(item, resoudre, catalogueDu(s)) && prendreDesDoses(item, resoudre, doses)) {
-    const unites = ficheDObjetPorte(item, resoudre)?.doses ? 1 : usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item);
+    const unites = ficheDObjetPorte(item, resoudre)?.doses ? 1 : usageBrutDe(item, catalogueDu(s), vise)?.unites ?? 1;
     retirerLesUnites(hero, { [item.uid]: unites }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
   const pouvoir = pouvoirDeLObjet(item, resoudre, catalogueDu(s), sort);

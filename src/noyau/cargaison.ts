@@ -6,7 +6,7 @@
  * dit aussi ce qu'un hôte en lit : les porteurs qui chargent un achat, le devis d'une offre, ce qui ferme la vente et le
  * bradage d'un lot (`marcheEnVue`).
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison } from './designations';
@@ -21,16 +21,9 @@ import {
   vendreAuPort,
   type PortOffer,
 } from './portFlow';
-import {
-  acheterALaHalle,
-  devisDAchatDeCargaison,
-  devisDeVenteALaHalle,
-  jeterALaHalle,
-  refusDeBradageALaHalle,
-  refusDeVenteALaHalle,
-  vendreALaHalle,
-  type LandOffer,
-} from './landMarketFlow';
+import { acheterALaHalle, devisDAchatDeCargaison } from './marcheTerrestre/achat';
+import { devisDeVenteALaHalle, jeterALaHalle, refusDeBradageALaHalle, refusDeVenteALaHalle, vendreALaHalle } from './marcheTerrestre/vente';
+import { type LandOffer } from './marcheTerrestre/etat';
 import { bulkCarriers, naviresAuPort, primaryCargoCarrier, vueDuMarche } from './carriers';
 import { prixDeCargaisonLocale } from './negoceDeCargaison';
 import { partialSurchargePct } from '../engine/landCargo';
@@ -42,7 +35,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 
-/** Ce qui fait varier le prix de base d'un achat : le prix régional des aliments, le lot partagé (MSRC 40 l.128), la remise de
+/** Ce qui fait varier le prix de base d'un achat : le prix régional des aliments, le lot partagé (MSRC 40 l.126), la remise de
  *  l'offre, le Marchandage déjà consigné. */
 export type VariationDeLAchat = { genre: 'region' | 'partage' | 'remise' | 'consigne'; pourcent: number };
 
@@ -55,8 +48,8 @@ export interface DevisDeCargaison { enc: number; max: number; estimationGold: nu
 export interface BrouillonDAchat { offre: IdDOffreDeCargaison; porteur: IdDePorteurDeCargaison; enc: number }
 
 /** Estimation pour le lot entier. L'acheteur, à la cible `cible` (`null` : connu d'une rumeur), et les variations du
- *  Marchandage restent à jouer. */
-export interface DevisDeVente { cible: number | null; ragot: boolean; estimation: Money; braderie: Money | null }
+ *  Marchandage restent à jouer ; les prix sont nets de la taxe `taxePct` de la ville (MDG 10 l.21). */
+export interface DevisDeVente { cible: number | null; ragot: boolean; estimation: Money; taxePct: number; braderie: Money | null }
 
 /** Les variations non nulles parmi `pourcents`. */
 const variationsDe = (pourcents: [genre: VariationDeLAchat['genre'], pourcent: number | undefined][]): VariationDeLAchat[] =>
@@ -121,12 +114,12 @@ const HALLE: FormuleDeMarche = {
       refus: d.refus };
   },
   refusDuPorteur: () => null,
-  devisDeVente: devisDeVenteALaHalle,
-  refusDeVente: refusDeVenteALaHalle,
-  refusDeBradage: refusDeBradageALaHalle,
+  devisDeVente: (...a) => devisDeVenteALaHalle(...a),
+  refusDeVente: (...a) => refusDeVenteALaHalle(...a),
+  refusDeBradage: (...a) => refusDeBradageALaHalle(...a),
   brouillon: (s) => s.landMarket?.achat,
   poser: (get, set, achat) => set({ landMarket: avecLAchat(garanti(get().landMarket, 'halle', 'halle ouverte'), achat) }),
-  acheter: acheterALaHalle, vendre: vendreALaHalle, jeter: jeterALaHalle,
+  acheter: (...a) => acheterALaHalle(...a), vendre: (...a) => vendreALaHalle(...a), jeter: (...a) => jeterALaHalle(...a),
 };
 
 /** La formule de chaque fenêtre de marché. */

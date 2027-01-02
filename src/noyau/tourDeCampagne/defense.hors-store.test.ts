@@ -15,7 +15,6 @@ import { garanti } from '../../lib/garanti';
 import { draineLeTour, resoudreAuSiege } from '../../tourAuSiege.testkit';
 import { jeuBranche } from '../branchement';
 import { engage } from '../creation/engagement.testkit';
-import type { TemperamentsAuCroisement } from '../croisement';
 import { preferenceDef } from '../preferences';
 import { COMPTOIR, RUINES, carteAuSite } from '../sites.testkit';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
@@ -34,7 +33,7 @@ poserLeBancDeLExpedition({}, { gardes: false, factions: [LA_TIERCE, LA_QUARTE] }
 const MOULIN = lieuDeTest('defense-moulin');
 const CARTE_A_TROIS = ((carte) => ({ ...carte, places: [...carte.places, { id: MOULIN, label: 'Moulin', pos: { x: 5, y: 5 }, scene: { id: `scene-${MOULIN}` }, tenant: { faction: { id: TIERCE } } }] }))(carteAuSite());
 
-const TEMPERAMENTS: TemperamentsAuCroisement = {
+const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
   orgueil: { rapport: 0.5 }, ambition: { rapport: 1, lieuAPrendre: true }, interet: { rapport: 1.5 }, devoir: { guerre: true, sien: true },
 };
 const DEFENDU = { ...REGLAGE, croisement: TEMPERAMENTS, defense: true } satisfies ReglageDuTour;

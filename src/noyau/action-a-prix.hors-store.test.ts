@@ -9,7 +9,6 @@ import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
-import { emptyScene } from './monde/scene';
 import { offresDExploration } from './interactionsDExploration';
 import { gestesDExploration } from './gestesDExploration';
 import { refusDuMontant } from './bourseFlow';
@@ -21,8 +20,10 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
-import { etatInitialDuJeu, type Jeu } from './etat';
+import { type Jeu } from './etat';
 import type { Dialogue } from './monde/scene';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 

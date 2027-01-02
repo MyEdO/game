@@ -4,11 +4,12 @@
  * l'activation de l'écran aussi (`activatePortal`). En combat, la porte est à l'actif que le siège mène, et ne lui coûte
  * rien (LDB 13 l.106 ; CRB 034 l.39 ; #6097).
  */
+import { areteOcculte } from './monde/vueDesAretes';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { areteOcculte, emptyScene, wallIsOpen, type Dialogue, type Scene } from './monde/scene';
+import { wallIsOpen, type Dialogue, type Scene } from './monde/scene';
 import { t } from '../i18n';
 import type { RoomPortal } from './monde/roomPortals';
 import { aretesUtilisables } from './aretes';
@@ -19,7 +20,8 @@ import { combatReduit } from './combatDeTest.testkit';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { nomDe } from '../engine/nom';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

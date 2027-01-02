@@ -26,6 +26,7 @@ import { baseDe, lireCleDEspace, suivreLeChemin } from '../../data/schemas/gramm
 import { ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { espaceDe, reperesDuParse, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
 import { documentsDe, collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { specsNommees } from '../../data/schemas/catalogue/ids';
 import { libelleDAuteur } from '../../data/schemas/catalogue/libelles';
 import { projectionsDuNiveau } from '../../data/schemas/catalogue/porteurs';
 import { resoutEnEntree, sourceAuCatalogue, SOURCES_DE_SPECS } from '../../data/schemas/grammaire/sourcesDeSpecs';
@@ -185,7 +186,7 @@ const graph = memoDuCodex((bibliotheque, cat) => {
       const source = entreeDe('talents', ref.id, cat)?.specsSource;
       if (!source || !resoutEnEntree(source) || !sourceAuCatalogue(source)) continue;
       const categorie = categorieDeLEspace(baseDe(lireCleDEspace(SOURCES_DE_SPECS[source].univers)));
-      const nommees = [...(ref.spec ? [ref.spec] : []), ...(Array.isArray(ref.choix) ? ref.choix : [])];
+      const nommees = [...(ref.spec ? [ref.spec] : []), ...(specsNommees('talents', ref, cat) ?? [])];
       for (const by of referantsDe('careerLevels', niveau, cat)) for (const id of nommees) inverserVers(categorie, id, by, by.detail);
     }
   }
@@ -264,6 +265,7 @@ const TITRES_INVERSES: Readonly<Record<string, Readonly<Record<string, TitreInve
   },
   mutations: { mutationTables: 'Tables de Corruption la tirant' },
   locations: { locations: 'Sous-lieux' },
+  merchants: { lieuxServices: 'Établissements qui l’ouvrent' },
 };
 
 const GENERIC_PLURAL: Record<string, string> = {
@@ -362,28 +364,6 @@ export function bookContents(
   return [...byCat.entries()]
     .map(([category, entries]) => ({ category, entries: entries.sort((a, b) => a.label.localeCompare(b.label, 'fr')) }))
     .sort((a, b) => orderOf(a.category) - orderOf(b.category));
-}
-
-/**
- * Index d'auto-liage (LOCALE-SCOPED) : libellé replié (`replier`) → (category, label)
- * de l'entité à lier. Construit depuis les libellés de la LOCALE active (ici FR) → 100 %
- * langue-agnostique de principe (dérivé des données, jamais une chaîne FR en dur). Les libellés
- * ambigus (même texte pour 2 entités) et trop courts (< 4) sont ÉCARTÉS pour ne pas sur-lier.
- * Mémoïsé par bibliothèque et catalogue.
- */
-const labelIndexCached = memoDuCodex<Map<string, { category: string; label: string }>>((bibliotheque, cat) => {
-  const seen = new Map<string, { category: string; label: string } | null>();
-  for (const e of catalog(bibliotheque, cat)) {
-    const key = replier(e.label);
-    if (key.length < 4) continue;
-    seen.set(key, seen.has(key) ? null : { category: e.category, label: e.label }); // collision → null (ambigu)
-  }
-  return new Map([...seen.entries()].filter((x): x is [string, { category: string; label: string }] => x[1] != null));
-});
-export function labelIndex(
-  ...contexte: ContexteDuCodex
-): Map<string, { category: string; label: string }> {
-  return labelIndexCached(...paireDuCodex(contexte));
 }
 
 /** Catégories dont le VOCABULAIRE apparaît en prose (règles) → auto-liées dans les descriptions.

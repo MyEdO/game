@@ -29,6 +29,8 @@ export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrier
   objetsLibres?: SceneEntity['objetsLibres'];
   facing?: Dir8;
   label?: string;
+  /** Faction de l'entité (`SceneEntity.faction`). */
+  faction?: SceneEntity['faction'];
   anim?: SceneEntity['anim'];
   /** Camp où il se bat (défaut `ennemis`). */
   camp?: EncounterMember['camp'];
@@ -110,7 +112,7 @@ export interface BuiltEncounter {
 /** Les champs qu'un ennemi authoré partage avec son entité, recopiés tels quels. MyEdO/game#5786 */
 export const CHAMPS_DE_L_ENTITE = [
   'z', 'creature', 'vehicule', 'engin', 'statblock', 'presetId', 'heros', 'equipage', 'station', 'altitude', 'postes', 'upgrades', 'appearance', 'inventaire', 'objetsLibres',
-  'facing', 'label', 'anim', 'carrieres', 'talentsDeCarriere', 'competencesDeCarriere', 'dotationsDeCarriere', 'mutations',
+  'facing', 'label', 'faction', 'anim', 'carrieres', 'talentsDeCarriere', 'competencesDeCarriere', 'dotationsDeCarriere', 'mutations',
 ] as const satisfies readonly (keyof AuthoredEnemy & keyof SceneEntity)[];
 
 /** Les champs qu'un ennemi authoré range sous le rôle de combat de son entité (`SceneEntity.combat`), chacun vers sa

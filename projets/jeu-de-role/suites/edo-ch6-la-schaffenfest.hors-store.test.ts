@@ -5,7 +5,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { resetDesFixes, setDesFixes } from '../../../src/engine/fixedDie';
 import { creditBourse } from '../../../src/noyau/bourseFlow';
-import { finishCombatEnd } from '../../../src/noyau/combat/finDeCombat';
 import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import {
@@ -13,6 +12,9 @@ import {
   repondre, sous, suivre, tomber, vaincre,
 } from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { finishCombatEnd } from '../../../src/noyau/combat/victoire';
+import { poserLesBlessures } from '../../../src/engine/characteristics';
+import { SOURCE_DE_TEST } from '../../../src/noyau/bourse.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 afterEach(resetDesFixes);
@@ -22,7 +24,7 @@ const pris = (id: string) => get().flags[`edo-ch6-${id}`] === true;
 /** Le groupe à la porte Est, le pilori déjà vu ou non. */
 function aLaFoire(flags: Record<string, true> = {}, membres = duo()): void {
   lancer(membres, FOIRE, { 'edo-ch5-clos': true, ...flags });
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 5, silver: 0, brass: 0 });
+  creditBourse(get, banc.setState, get().party[0].id, { gold: 5, silver: 0, brass: 0 }, SOURCE_DE_TEST);
 }
 type DesDuMeneur = Record<string, number>;
 /** Joue `geste` sous « Dés fixés » : chaque dé du meneur tombe à la valeur de `des` qui porte son nom, à 1 sans elle. */
@@ -187,7 +189,7 @@ describe('le ring (EDO 44 l.9-26)', () => {
     expect(argent - sous()).toBe(24);
     expect(get().battle!.combatants.filter((c) => c.camp === 'groupe').map((c) => c.id)).toEqual([get().party[0].id]);
     expect(get().battle!.combatants.find((c) => c.id === 'braugen')).toBeTruthy();
-    combattant(get().party[0].id).wounds.current = 0;
+    poserLesBlessures(combattant(get().party[0].id), { ...combattant(get().party[0].id).wounds, current: 0 });
     finishCombatEnd(banc.getState, banc.setState, { groupe: 'defaite', ennemis: 'victoire' });
     get().fenetreFermer('defaite'); draineCascade(banc.getState);
     expect([dialogue(), gagnes(avant), entite('braugen')]).toEqual(['edo-ch6-ring-perdu', [5, 5], undefined]);

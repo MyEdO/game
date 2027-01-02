@@ -3,18 +3,20 @@
  * campagne (`TrajetDuTour.bateau`), où il l'attend à quai, sa coque et ses avaries. MyEdO/game#6516, MyEdO/game#8024 ;
  * Lustria 83 l.15-16, l.96, l.129-158
  */
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { abimeDuBateauSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import { cargoTotalEnc } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
-import { hasCondition, isOutOfAction } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
 import { procedureDeLaVoie, vaParLaProcedure, vaSurLeFleuve } from '../engine/coque';
-import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { possessionCapacity, possessionLabel, possessionLoadEnc, type Possession, type PossessionLocation } from '../engine/possession';
-import { effectiveSize, sizeShipboardEnc } from '../engine/size';
+import { sizeShipboardEnc, tailleCourante } from '../engine/size';
 import type { BateauDesVoyageurs } from '../engine/travelStages';
 import { vehicleCombatant } from '../engine/vehicle';
 import { maxBy } from '../engine/pick';
@@ -77,7 +79,7 @@ export const bateauArrete = (p: BateauPossede, cat: Catalogue): boolean =>
 export function chargeHorsVrac(s: EtatDuQuai, id: IdDeCompagnie, p: BateauPossede): number {
   const cat = catalogueDu(s);
   const places = entreeDe('vehicles', p.vehicleId, cat)?.ship?.crew ?? 0;
-  return gensABord(s, id).slice(places).reduce((enc, h) => enc + sizeShipboardEnc(cat)[effectiveSize(h.size)], possessionLoadEnc({ ...p, cargo: [] }, s.possessions, cat));
+  return gensABord(s, id).slice(places).reduce((enc, h) => enc + sizeShipboardEnc(cat)[tailleCourante(h)], possessionLoadEnc({ ...p, cargo: [] }, s.possessions, cat));
 }
 
 /** Pourquoi le bateau `p` de la compagnie `id` ne part pas : trop peu de bras pour lui, ou trop chargé de ce qu'il porte et de ceux

@@ -15,7 +15,7 @@ import type { Jeu } from './etat';
 import { logementDuLieu, noteDuJour } from './lieuDeLaReserve';
 import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { vendDesVivres } from './merchantFlow';
+import { vendDesVivres } from './etalDuMarchand';
 import { preparatifsDuTrajet, type Preparatif, type Troncon } from './preparatifs';
 import { joursANourrir, marcheursDe } from './voyageursDuTrajet';
 import { placeById, type MapRoute } from './worldMap';

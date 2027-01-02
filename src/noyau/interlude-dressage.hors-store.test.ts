@@ -14,24 +14,26 @@ import { testValue } from '../engine/skills';
 import { traitCapability } from '../engine/traits/dispatch';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { draineEtapes } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { clore, pratiquer, preJetPropose, tirerSansEffet, expertDeTest, activiteOuverte, idDeLActivite } from './interlude.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { projeterLaBete } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
-import { fireTriggers } from './triggeredEffects';
-import { stacks, COND } from '../engine/conditions';
+import { fireTriggers } from './declenchement';
+import { stacks } from '../engine/pionsDEtat';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { withBourseMoney } from '../engine/bourse';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer } from '../data/schemas/catalogue/catalogue';
+import { COND } from '../engine/etatsNommes';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SCENE = { ...emptyScene('altdorf-centre', 1, 1), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol'] }] };
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
@@ -271,8 +273,8 @@ describe('Dressage d’un animal possédé (LDB 23 l.128 ; CRB 048 l.49)', () =>
     expect(getState().pendingCascade).toBeNull();
     recharger(banc);
     const apres = projeter();
-    expect(traitCapability(base.traits, 'bestial')).toBe(true);
-    expect(traitCapability(apres.traits, 'bestial')).toBe(false);
+    expect(traitCapability(base, 'bestial')).toBe(true);
+    expect(traitCapability(apres, 'bestial')).toBe(false);
     expect(effectiveChar(apres, 'sociabilite')).toBe(effectiveChar(base, 'sociabilite') + bonus);
     expect(effectiveChar(apres, 'capacite-de-combat')).toBe(effectiveChar(base, 'capacite-de-combat') + 10);
     expect(effectiveChar(projeter(), 'sociabilite')).toBe(effectiveChar(apres, 'sociabilite'));
@@ -300,7 +302,7 @@ describe('Apprivoisement d’un animal doué (ADE3 70 l.5)', () => {
     expect(activiteOuverte(banc.getState())).toMatchObject({ teste: EMPRISE, difficulty, ...dompter });
     reussir(banc);
     expect(bete().learnedTraits).toEqual([APPRIVOISE]);
-    expect(traitCapability([...profilDeLaBete(bete()).traits], 'bestial')).toBe(false);
+    expect(traitCapability({ traits: [...profilDeLaBete(bete()).traits] }, 'bestial')).toBe(false);
   });
 
   it('la bête mature durcit aussi la voie de Dressage, retenue quand elle est la meilleure', () => {
@@ -408,7 +410,7 @@ describe('Disciplines de chasse (DSLF 126 l.45 ; DSLF 127 l.33)', () => {
     const { getState, actions } = banc;
     const etale: Scene = { ...SCENE, entities: [{ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: MAQUIGNON as never }, settlement: 'cite' } }] };
     banc.setState({ possessions: [], scene: etale });
-    creditBourse(getState, banc.setState, h.id, { gold: 50, silver: 0, brass: 0 });
+    verserEnBourse(getState, banc.setState, h.id, { gold: 50, silver: 0, brass: 0 });
     actions.ouvrirLeMarchand('pnj');
     actions.fenetreChoisir('marchand', 'ajouterAuPanier', MOLOSSE);
     actions.fenetreChoisir('marchand', 'payer', true);

@@ -1,5 +1,5 @@
 /**
- * Pilote d'AUTO-CADENCE (« Cadence de combat » Rapide / Auto-combat) — brique FEUILLE.
+ * Pilote d'AUTO-CADENCE (« Cadence de combat » L'essentiel / Rapide / Auto-combat) — brique FEUILLE.
  *
  * `tickCombatAuto` regarde la modale ACTIVE (`pickActiveModalKey`) et, si le mode l'autorise et qu'elle
  * relève de l'autorité, la résout en enchaînant ses résolveurs de store — SANS jamais toucher aux
@@ -10,19 +10,21 @@
  * « Tout résoudre ».
  *
  * Module FEUILLE : n'importe RIEN de `combat/` ; tout passe par `get().xxx`. INERT tant que la chaîne
- * de reprise (C3/C4) ne l'appelle pas — `cadenceAuto()` est faux par défaut (mode « manuel »).
+ * de reprise (C3/C4) ne l'appelle pas — `cadencePilotee()` est faux par défaut (mode « manuel »).
  */
 import { faitsDuLieu } from './faitsDuLieu';
 import type { Get, Set } from './flowTypes';
 import { ciblageALaCarte, etapeDIncantationCourante, incantationCourante } from './etapeDIncantation';
 import type { Jeu } from './etat';
-import { tourEnCoursDe } from './etat';
+import { tourEnCoursDe } from './etatDeBataille';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { SauvegardeSuite } from './pendings/coup';
 import type { Combatant } from '../engine/types';
-import { meilleureIssue, type VerdictDuJet } from '../engine/tests';
+import { meilleureIssue } from '../engine/tests';
+import { type VerdictDuJet } from '../engine/paliersDeTest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { malDeLaManoeuvre, spellTargetHarm } from './monde/aiSpellValue';
+import { malDeLaManoeuvre } from './monde/aiSpellValue';
+import { spellTargetHarm } from './monde/valeurDUneManoeuvre';
 import {
   pickActiveModalKey,
   modalOwnerOf,
@@ -30,7 +32,6 @@ import {
   modaleActive,
   pendingOuvert,
   HORS_MODAL,
-  MODAL_DEFS,
   SURFACES_HORS_PENDING,
   AUCUN_VERBE_DE_JOUEUR,
   cleDuGeste,
@@ -45,14 +46,19 @@ import {
   type VerbesDeFenetre,
   estATousLesSieges,
 } from './modalArbiter';
-import { porteursDeLEtape, stepReady } from './cascade';
+import {
+  porteursDeLEtape,
+} from './cascade';
+import { stepReady } from './jetDeLEtape';
 import { FLOWS, fermetureDeToutResoudre } from './rollFlowSpecs';
 import { stepInteraction } from './interactionDEtape';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FluxDuVerbe, type FlowVerbs } from './flowVerbs';
 import { aiDriven, decidingSeat, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
-import { enAttenteDUnRetour, sansSonJoueur, siegeDe, tenuParUnHumain } from './sieges';
+import { batailleEntreJoueurs, enAttenteDUnRetour, sansSonJoueur, siegeDe, tenuParUnHumain } from './sieges';
 import { porteurParId } from './monde/combatants';
-import { cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
+import { cadenceAutoCombat, cadenceEssentielle, cadencePilotee } from '../engine/cadence';
+import { perteRattrapable, reactionAuCoup } from './arretsDeLEssentiel';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { beatHold } from './combatDirector';
 import { programmer, enAttente, type Jeton } from './plateforme';
 import { travailEnCours } from './reprises';
@@ -64,6 +70,7 @@ import { reglageDeLaQuantite, reglageDuChoix, type Reglage } from './reglages';
 import { declarationDuReglageNomme, reglagesDuFlux, VERBE_DE_REGLAGE, type ArgumentsDuReglage } from './reglagesDuJet';
 import { axesDeLaFenetre, VERBE_DE_CHOIX, type FenetreAChoix } from './choixDesFenetres';
 import { VERBE_DE_VALIDATION } from './validationDeFenetre';
+import { bandesDeLaFinAJeter } from './piloteDeCascade';
 
 /** Les verbes généraux qu'offre un jet où la Détermination se dépense : le Test de scène et la bande où la Psychologie se joue
  *  (LDB 17 l.59), le Test étendu (HEPG 45 l.73) ; leurs valeurs se règlent à `fenetreDeDetermination`. */
@@ -229,10 +236,6 @@ export const GESTES_DE_LA_CREATION = ((def: SurfaceHorsPendingDef) => ({
   abandonner: issueDe(def, 'sortie')[0],
 }))(SURFACES_A_ISSUE.find((d) => d.key === 'creation')!);
 
-/** Les clés que `fenetreDuJeu` peut rendre : chaque modale (`MODAL_DEFS`), chaque situation hors modale (`HORS_MODAL`),
- *  puis chaque surface partagée qui se valide ou se ferme (`SURFACES_A_ISSUE`). */
-export const CLES_DE_FENETRE: readonly CleDeRegistre[] = [...MODAL_DEFS.map((d) => d.key), ...HORS_MODAL.map((d) => d.key), ...SURFACES_A_ISSUE.map((d) => d.key)];
-
 /** La fenêtre qui tient la main : sa clé, son propriétaire, ses gestes, les flux de jet qui les jouent (`flux`, celui
  *  que sa politique résout en tête), l'id que ses gestes désignent (`pid` : l'étape de cascade courante, ou la rangée
  *  due d'une fenêtre à plusieurs jets ; `argumentsPosesDuGeste`), les gestes qui la résolvent sans choix du joueur
@@ -339,12 +342,16 @@ const choixTranches = (s: Jeu): boolean => cadenceAutoCombat() || mainReprise(s)
 /** Le Sauvetage par le Destin se tranche-t-il seul : en Auto-combat, ou pour un combattant qu'aucun humain ne tient. */
 const destinTranche = (s: Jeu): boolean => choixTranches(s) || destinDeLIA(s);
 
+/** Le mode de cadence laisse-t-il des fenêtres au pilote : hors Manuel, et hors de « L'essentiel » dans une bataille entre joueurs
+ *  (`batailleEntreJoueurs`), qui l'impose. MyEdO/game#7875 */
+const cadenceDuPilote = (s: Jeu): boolean => cadencePilotee() && !(cadenceEssentielle() && batailleEntreJoueurs(s));
+
 /** Siège au nom duquel l'autorité résout la fenêtre, y compris celle d'un héros distant en Auto, le Destin d'un
  *  combattant que l'IA conduit (`destinDeLIA`) et la main d'un joueur parti (`mainReprise`), en toute cadence ; aucun
  *  quand la bataille attend le retour d'un joueur (`enAttenteDUnRetour`). */
 function siegeDeLaCadence(s: Jeu): number | null {
   const ia = destinDeLIA(s) || mainReprise(s);
-  if (!detientLAutoriteDuJeu(s) || !(cadenceAuto() || ia) || enAttenteDUnRetour(s)) return null;
+  if (!detientLAutoriteDuJeu(s) || !(cadenceDuPilote(s) || ia) || enAttenteDUnRetour(s)) return null;
   const owner = mainReprise(s) ? porteurDeLaMain(s) ?? rangeeReprise(s)?.pid : modalOwnerOf(s);
   if (owner == null || estATousLesSieges(owner)) return s.net.mySeat;
   const siege = siegeDe(s, owner);
@@ -361,6 +368,33 @@ function jouerPourLeSiege(s: Jeu, siege: number, jouer: () => void): void {
 /** Le BILAN de la cascade `pc` se ferme-t-il sans que le joueur le lise ? Celui du combat, et celui de toute séquence jouée
  *  en plein combat (une manche de poursuite) ; en voyage, la nuit ou au Test, le RÉSUMÉ reste au joueur (« Terminer »). */
 const bilanSansLecteur = ({ battle }: Jeu, pc: PendingCascade): boolean => pc.purpose === 'combat' || (!!battle && !battle.over);
+
+/** « L'essentiel » laisse-t-il l'étape `etape` au joueur : une réaction à chances proches avant le dé (`reactionAuCoup`), une perte qui se
+ *  rattrape après lui (`perteRattrapable`) ? MyEdO/game#7875 */
+const attendLeJoueur = memoParIdentite((s: Jeu) => memoParIdentite((etape: CascadeStep): boolean =>
+  (!!etape.meta?.defense && !stepReady(etape, s) && !!reactionAuCoup(s)?.disputee) || perteRattrapable(s, etape)));
+
+/** Joue l'étape au curseur en cadence « L'essentiel » : la meilleure réaction d'une défense, les dés du siège `siege`, puis la validation quand
+ *  rien n'attend le joueur (`attendLeJoueur`). MyEdO/game#7875 */
+function jouerLEssentiel(get: Get, set: Set, siege: number): void {
+  const avant = get();
+  const courante = () => fenetreDuJeu(get())?.etape;
+  const etape = courante();
+  if (!etape || attendLeJoueur(avant)(etape)) return;
+  jouerPourLeSiege(avant, siege, () => {
+    if (bandesDeLaFinAJeter(get()).length) return get().jetLancer('cascade');
+    if (!stepReady(etape, avant)) {
+      const reaction = etape.meta?.defense && reactionAuCoup(avant);
+      if (reaction) get().jetRegler('cascade', 'reaction', reaction.valeur, etape.id);
+      const lancer = fenetreDuJeu(get())?.drive?.[0];
+      if (etape.participants) for (const r of etape.participants) { if (r.interactive !== false && !r.result && siegeDe(avant, r.id) === siege) get().jetLancer('cascadeEnBande', r.id); }
+      else if (lancer) get().jetLancer(lancer.flux as FluxDuVerbe<'lancer'>, etape.id);
+    }
+    const jouee = courante();
+    if (jouee?.id === etape.id && stepReady(jouee, get()) && !attendLeJoueur(get())(jouee)) get().jetValider('cascade');
+  });
+  if (get() !== avant) programmer(() => tickCombatAuto(get, set), beatHold(get, 'autoResolve'));
+}
 
 /** Auto-résout la cascade active, étape après étape. */
 function autoResolveCascade(get: Get, set: Set, siege: number): void {
@@ -385,6 +419,7 @@ function autoResolveCascade(get: Get, set: Set, siege: number): void {
       jouerPourLeSiege(get(), siege, () => get().jetRegler('cascade', 'choix', choix, cur.id));
     }
   }
+  if (cadenceEssentielle() && !mainReprise(get())) return jouerLEssentiel(get, set, siege);
   // Au combat, une étape par battement, comme le joueur : « Tout résoudre » jouerait d'un trait les étapes qui suivent.
   const parSonGeste = !!(cur.meta?.defense || cur.meta?.coup || cur.meta?.incantation);
   if (pc.purpose === 'combat' && (stepInteraction(cur) === 'choix' || parSonGeste)) {
@@ -403,6 +438,7 @@ function stepAutoResolved(s: Jeu, step: CascadeStep): boolean {
   if (step.meta?.incantation) return choixTranches(s);
   if (stepInteraction(step) === 'choix') return choixTranches(s) && (step.defaultChoice != null || mainReprise(s)); // choix : auto SEULEMENT si un défaut est authoré (sinon décision au joueur, pas de hang)
   if (stepInteraction(step) === 'quantite') return choixTranches(s);
+  if (cadenceEssentielle() && !mainReprise(s) && attendLeJoueur(s)(step)) return false;
   return !step.aEngager && (!step.aLaMain || choixTranches(s)); // jet/affichage générique (nuit/voyage) → tout résoudre (`jetLancer('cascade')`)
 }
 
@@ -410,6 +446,7 @@ function stepAutoResolved(s: Jeu, step: CascadeStep): boolean {
  * La modale ACTIVE va-t-elle être auto-résolue par le driver ? PURE (zéro effet). Ne s'y résout PAS : le BILAN
  * d'une cascade voyage/nuit (le joueur veut voir le résumé), ni un vrai choix laissé au joueur (surincantation
  * ou Destin en Rapide), ni les fenêtres que l'autorité laisse au joueur.
+ * @internal
  */
 export function willAutoResolve(s: Jeu): boolean {
   const siege = siegeDeLaCadence(s);
@@ -426,13 +463,6 @@ export function willAutoResolve(s: Jeu): boolean {
       return stepAutoResolved(s, pc.participants[pc.cursor]);
     }
   }
-}
-
-/** La fenêtre active de `porteurId` se joue-t-elle sans qu'aucun humain la voie : aucun humain ne tient son porteur, ou
- *  le pilote de cadence la résout masquée (`willAutoResolve`) ? Lue avant que la clôture ferme son pending : son jet
- *  n'a alors que le journal pour surface. */
-export function fenetreSansTemoin(s: Jeu, porteurId: string): boolean {
-  return !tenuParUnHumain(s, porteurId) || willAutoResolve(s);
 }
 
 /** Le geste de l'IA sur la main qu'un joueur parti a laissée (`mainReprise`), quand aucune politique de cadence ne le joue :
@@ -469,7 +499,7 @@ function gesteDeReprise(s: Jeu): ((get: Get) => void) | null {
 }
 
 /**
- * TICK du pilote d'auto-cadence. L'autorité joue en Rapide ou en Auto les fenêtres que
+ * TICK du pilote d'auto-cadence. L'autorité joue hors Manuel les fenêtres que
  * `siegeDeLaCadence` lui confie. Le Sauvetage par Destin fait partie des choix automatiques en Auto, et celui d'un
  * combattant que l'IA conduit en toute cadence (`destinDeLIA`). Rien pendant un travail cédé (`travailEnCours`), dont la
  * suite écrit, donc replanifie. MyEdO/game#5982
@@ -522,12 +552,12 @@ export function tickCombatAuto(get: Get, set: Set): void {
 const tickPlanifie = new WeakMap<Get, Jeton>();
 
 /**
- * Planifie un tick d'auto-cadence après une écriture de l'autorité en Rapide ou Auto, ou quand le Destin d'un combattant
+ * Planifie un tick d'auto-cadence après une écriture de l'autorité hors Manuel, ou quand le Destin d'un combattant
  * que l'IA conduit (`destinDeLIA`) ou un joueur parti (`mainReprise`) tient la main. Le jeton
  * coalesce les réveils hors du cycle de `set` tant que la plateforme le garde en attente.
  */
 export function planifierLeTickAuto(get: Get, set: Set): void {
   const planifie = tickPlanifie.get(get);
-  if (!detientLAutoriteDuJeu(get()) || !(cadenceAuto() || destinDeLIA(get()) || mainReprise(get())) || (planifie !== undefined && enAttente(planifie))) return;
+  if (!detientLAutoriteDuJeu(get()) || !(cadenceDuPilote(get()) || destinDeLIA(get()) || mainReprise(get())) || (planifie !== undefined && enAttente(planifie))) return;
   tickPlanifie.set(get, programmer(() => tickCombatAuto(get, set), 0));
 }

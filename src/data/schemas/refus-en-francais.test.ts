@@ -62,7 +62,7 @@ describe('les refus de schéma parlent français (#1588)', () => {
 
     // Plancher anti-faux-vert : un porteur TÉMOIN dans `schemas/**` et un hors, que le périmètre doit voir.
     expect(porteurs, 'périmètre sans ses témoins = faux vert : la garde ne mesurerait rien')
-      .toEqual(expect.arrayContaining(['src/data/schemas/defs/scene/props.ts', 'src/noyau/persistance/bibliotheque.ts']));
+      .toEqual(expect.arrayContaining(['src/data/schemas/defs/scene/props.ts', 'src/noyau/persistance/save.ts']));
 
     // UNE marche depuis tous les porteurs, puis ses arcs remontés depuis la locale.
     const cache = new Map<string, Arc[] | null>();

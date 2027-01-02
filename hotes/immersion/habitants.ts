@@ -15,7 +15,7 @@ import { allureDesPassants, ECART_DE_LA_FILE_M, ECART_DU_PLANCHER_M, postureDe, 
 import { devantLesAdresses, type Marche, suivreLaTrace } from './habitants/arrets';
 import { cheminDuModele, incarner, liberer, modelesDesHabitants, verifierHabitant, type Cachent, type Figure, type Modele } from './habitants/corps';
 import { distance, PORTEE_DEDANS_M, suivreLesPresences, type Passant } from './habitants/presence';
-import { lireAuReleve, lireLeReleve } from './releve';
+import { lireAuReleve, lireAuRelevePlie, lireLeReleve } from './releve';
 
 /** Un habitant que l'on rencontre : sa figure, son nom, ce qu'il dit, et de ses liens ce que sa fiche en fixe. */
 export interface Habitant extends Figure, LiensDeFiche {
@@ -100,7 +100,7 @@ async function lireLaVille(base: string, signal: AbortSignal, { population, empr
   const { habitants: fiches, places: brutes } = population ?? {
     habitants: await lireLeReleve<Habitant[]>(base + '/habitants.json', signal), places: await lireAuReleve<PlaceDeVille[]>(base + '/places.json', signal) ?? [],
   };
-  const servis = empreinte === undefined ? undefined : await lireAuReleve<GensServis & { empreinte: number }>(base + '/gens.bin', signal, true), publies = servis?.empreinte === empreinte ? servis : undefined;
+  const servis = empreinte === undefined ? undefined : await lireAuRelevePlie<GensServis & { empreinte: number }>(base + '/gens.bin', signal), publies = servis?.empreinte === empreinte ? servis : undefined;
   const adresses = new Map(toutes.map((a) => [a.id, a])), places = lireLesPlacesDeVille(brutes, adresses), fichesParId = new Map(fiches.map((f) => [f.id, f])), siens = new Map(publies?.gens.map((h) => [h.id, h]));
   const connu = (ref: RefDeTenue) => ('adresse' in ref ? adresses.has(ref.adresse) : 'place' in ref ? places.has(ref.place) : !publies || publies.locaux.some(({ id }) => id === ref.local));
   const evenements = lireLesEvenements(await lireAuReleve<EvenementDeVille[]>(base + '/evenements.json', signal) ?? [], fiches, connu);

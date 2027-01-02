@@ -7,7 +7,7 @@ import {
   type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { blessuresPosees, effectiveChar } from './characteristics';
+import { blessuresPosees, effectiveChar, poserLesBlessures } from './characteristics';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { tickDurations } from './conditions';
 import { CHUTE_DE_TEST } from './chute.testkit';
@@ -51,7 +51,7 @@ function catalogue(variante: boolean, ambiant = false): Catalogue {
       group: 'Combat', kind: 'flag', default: false,
     }],
     ...AUX_ARMES_DE_TEST,
-    regles: { 'structure-soin-magique': variante, 'combat-aa-blessures': 'aa', 'combat-mort-subite': variante ? 'tous' : 'off' },
+    regles: { 'structure-soin-magique': variante, 'combat-aa-blessures': variante ? 'aa' : 'ldb' },
     'regles.json': [CHUTE_DE_TEST],
     'etats.json': ['a-terre', 'inconscient', 'hemorragique', 'extenue', ...(ambiant ? [] : ['munition-logee'])].map(etat),
     'psychology.json': (['haine', 'animosite'] as const).map((id) => ({
@@ -86,7 +86,7 @@ function porteurDuProfil(cat: Catalogue, points?: number) {
   const porteur = combattantDeTest();
   porteur.traits = [profil];
   porteur.liveTraits = [profil];
-  porteur.wounds = blessuresPosees(porteur, points, points, cat);
+  poserLesBlessures(porteur, blessuresPosees(porteur, points, points, cat));
   return porteur;
 }
 

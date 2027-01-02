@@ -1,0 +1,6 @@
+[
+  { "nom": "trois-quarts", "regard": "immersion", "case": { "x": 18.495, "y": 15.495 }, "lacet": 315, "tangage": -20, "oeilM": 0.64, "champDeg": 28 },
+  { "nom": "face", "regard": "immersion", "case": { "x": 18, "y": 15.7 }, "lacet": 0, "tangage": -9, "oeilM": 0.36, "champDeg": 25 },
+  { "nom": "profil", "regard": "immersion", "case": { "x": 18.7, "y": 15 }, "lacet": 270, "tangage": -9, "oeilM": 0.36, "champDeg": 25 },
+  { "nom": "dos", "regard": "immersion", "case": { "x": 18, "y": 14.3 }, "lacet": 180, "tangage": -9, "oeilM": 0.36, "champDeg": 25 }
+]

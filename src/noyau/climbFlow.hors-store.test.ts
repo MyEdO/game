@@ -1,6 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { emptyScene, type Scene, type WallClimb } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { type WallClimb } from './monde/escalade';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -8,9 +9,12 @@ import type { ItemInstance } from '../engine/types';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
 import { memeCase } from './monde/seating';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -19,6 +23,19 @@ function resoudreLeTest(de: number, sl: number, success = false) {
   banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
   banc.getState().jetImposerLeResultat('cascade', de, idDuTest(banc.getState()));
   expect(testOuvert(banc.getState())).toMatchObject({ target: 40, roll: de, sl, success });
+  banc.getState().jetValider('cascade');
+}
+
+/** Pose le d100 de chaque grimpeur du groupe à la bande de l'escalade, dans l'ordre du groupe, puis la valide. */
+function resoudreLaBande(...des: number[]) {
+  const s = banc.getState();
+  const etape = s.pendingCascade!.participants[s.pendingCascade!.cursor];
+  expect(etape).toMatchObject({ kind: 'escalade-du-groupe' });
+  expect(etape.participants!.map((r) => [r.id, r.target])).toEqual(s.party.map((h) => [h.id, 40]));
+  des.forEach((de, i) => {
+    banc.getState().jetLancer('cascadeEnBande', s.party[i].id);
+    banc.getState().jetImposerLeResultat('cascadeEnBande', de, s.party[i].id);
+  });
   banc.getState().jetValider('cascade');
 }
 
@@ -42,7 +59,7 @@ const top = { x: 2, y: 0 };
 describe('franchirLArete, escalade — aucun grimpeur (#1906)', () => {
   it('seul héros à 0 PB, conscient : refus NOMMÉ au journal, le groupe ne bouge pas, rien ne lève', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    hero.wounds.current = 0;
+    poserLesBlessures(hero, { ...hero.wounds, current: 0 });
     for (const climb of [{ kind: 'surface', requiresGrimpeur: true }, { kind: 'ladder' }] as WallClimb[]) {
       banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: foot, scene: cliffScene(climb), journal: [] });
       expect(() => banc.getState().franchirLArete(top, 'escalade')).not.toThrow();
@@ -70,7 +87,7 @@ describe('franchirLArete, escalade — exploration', () => {
     banc.setState({ scene: cliffScene({ kind: 'surface' }) });
     banc.getState().franchirLArete(top, 'escalade');
     expect(banc.getState().partyPos).toEqual(foot);
-    resoudreLeTest(28, 2, true);
+    resoudreLaBande(28);
     expect(banc.getState().partyPos).toEqual(top);
     expect(chutesOuvertes()).toHaveLength(0);
   });
@@ -78,7 +95,7 @@ describe('franchirLArete, escalade — exploration', () => {
   it('paroi en descente : le groupe reste au sommet sur un échec ordinaire', () => {
     banc.setState({ scene: cliffScene({ kind: 'surface' }), partyPos: top });
     banc.getState().franchirLArete(foot, 'escalade');
-    resoudreLeTest(79, -3);
+    resoudreLaBande(79);
     expect(banc.getState().partyPos).toEqual(top);
     expect(chutesOuvertes()).toHaveLength(0);
   });
@@ -87,7 +104,7 @@ describe('franchirLArete, escalade — exploration', () => {
     banc.setState({ scene: cliffScene({ kind: 'surface' }), partyPos: top });
     banc.getState().franchirLArete(foot, 'escalade');
     expect(banc.getState().partyPos).toEqual(top);
-    resoudreLeTest(28, 2, true);
+    resoudreLaBande(28);
     expect(banc.getState().partyPos).toEqual(foot);
     expect(chutesOuvertes()).toHaveLength(0);
   });
@@ -103,7 +120,7 @@ describe('franchirLArete, escalade — exploration', () => {
       const objet = (id: string): ItemInstance => ({ uid: id, trappingId: id, label: id, kind: 'misc', qualities: [], equipped: false, enc: 1, ...(id === 'grappin' ? { capabilities: { accrocheAvec: { id: 'corde' } } } : {}) }) as ItemInstance;
       const [meneur] = banc.getState().party, second = structuredClone(meneur);
       second.id = 'second';
-      [meneur.items, second.items] = [portes.slice(0, 1).map(objet), portes.slice(1).map(objet)];
+      poserLInventaire(meneur, portes.slice(0, 1).map(objet)); poserLInventaire(second, portes.slice(1).map(objet));
       banc.setState({ party: [meneur, second], scene: cliffScene({ kind: 'surface', requiresGrimpeur: true }), partyPos: foot });
       banc.getState().franchirLArete(top, 'escalade');
       expect([banc.getState().refus?.raison ?? null, !!banc.getState().pendingCascade]).toEqual(ouvre ? [null, true] : [{ motif: 'paroiTropDifficile', qui: meneur.label }, false]);
@@ -116,6 +133,49 @@ describe('franchirLArete, escalade — exploration', () => {
     banc.getState().franchirLArete(top, 'escalade');
     expect(banc.getState().partyPos).toEqual(foot);
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sansReceptionDuSaut' });
+  });
+
+  describe('en groupe, chacun grimpe à son Test (LDB 15 l.57 ; MyEdO/game#2217)', () => {
+    beforeEach(() => {
+      const deux = [1, 2].map((seed) => {
+        const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${seed}`, seed });
+        h.characteristics.force = 40;
+        h.skills = [];
+        return h;
+      });
+      banc.setState({ party: deux, scene: cliffScene({ kind: 'surface' }), partyPos: top });
+    });
+
+    it('une réussite amène le groupe ; qui tombe est seul à subir sa chute', () => {
+      const [premier, second] = banc.getState().party;
+      banc.getState().franchirLArete(foot, 'escalade');
+      resoudreLaBande(28, 84);
+      expect(banc.getState().partyPos).toEqual(foot);
+      expect(chutesOuvertes()).toMatchObject([{ actorId: second.id, meta: { chuteMetres: 4 } }]);
+      const avant = [premier, second].map((h) => h.wounds.current);
+      draineCascade(banc.getState);
+      expect(banc.getState().party[0].wounds.current).toBe(avant[0]);
+      expect(banc.getState().party[1].wounds.current).toBeLessThan(avant[1]);
+    });
+
+    it('sans réussite, le groupe rejoint qui est tombé, ou reste à son départ', () => {
+      banc.getState().franchirLArete(foot, 'escalade');
+      resoudreLaBande(79, 79);
+      expect(banc.getState().partyPos).toEqual(top);
+      expect(chutesOuvertes()).toHaveLength(0);
+      banc.getState().franchirLArete(foot, 'escalade');
+      resoudreLaBande(79, 84);
+      expect(banc.getState().partyPos).toMatchObject(foot);
+    });
+
+    it('une paroi qui exige Grimpeur ne fait jeter que celui qui l’a', () => {
+      const [premier] = banc.getState().party;
+      premier.talents = [...premier.talents, { talentId: 'grimpeur', times: 1 }];
+      banc.setState({ scene: cliffScene({ kind: 'surface', requiresGrimpeur: true }) });
+      banc.getState().franchirLArete(foot, 'escalade');
+      const p = banc.getState().pendingCascade!;
+      expect(p.participants[p.cursor].participants!.map((r) => r.id)).toEqual([premier.id]);
+    });
   });
 });
 

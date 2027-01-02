@@ -3,11 +3,12 @@
  * `buildNightCascade`) pose — première nuit jusqu'à l'aube suivante, un jour plein si l'on y est, puis un
  * jour par nuit. L'oracle est la boucle du repos d'avant l'extraction, écrite en clair.
  */
+import { buildNightCascade } from './restFlow.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { aubeApresNuits, minutesUntilNext, dawnMinute, MINUTES_PER_DAY } from '../engine/clock';
-import { sleepParty, buildNightCascade } from './restFlow';
+import { sleepParty } from './restFlow';
 import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
 

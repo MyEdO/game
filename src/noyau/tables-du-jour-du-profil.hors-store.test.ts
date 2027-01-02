@@ -1,6 +1,6 @@
 /**
  * LES TABLES DU JOUR D'UN PROFIL DE VOYAGE : chaque jour de trajet tire la table de son lieu, une ou plusieurs fois, sans dé
- * de péril. SYL 09 l.51-55, l.130 ; SYL 10 l.25 ; SYL 11 l.29
+ * de péril. SYL 09 l.51-53, l.128 ; SYL 10 l.25 ; SYL 11 l.29
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -12,7 +12,7 @@ import { avecLesTablesDuJour } from '../engine/profilsDeVoyageDeTest.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { rencontresDuJour, tableDuJourDuProfil } from './rencontresDeVoyage';
 import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
-import type { TravelPlan } from './travelFlow';
+import type { TravelPlan } from './devisDeTrajet';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -84,7 +84,7 @@ describe('les tirages du jour', () => {
     expect(new Set(tirees).size).toBe(1);
   });
 
-  it('en selle ou en voiture, `sansMarcher` remplace les tirages (SYL 09 l.51-55)', () => {
+  it('en selle ou en voiture, `sansMarcher` remplace les tirages (SYL 09 l.51-53)', () => {
     expect(tablesTirees(poser(route()))).toHaveLength(1);
     expect(tablesTirees(poser(route(), 'monture'))).toHaveLength(2);
   });

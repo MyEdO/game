@@ -1,4 +1,5 @@
 /** Le passage payé en mer, à bord d'un navire marchand. LDB 51 l.178-189 ; MDG 78 l.56-75 ; MyEdO/game#7983 */
+import { verserEnBourse } from './bourse.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -12,12 +13,13 @@ import type { Combatant } from '../engine/types';
 import { draineCascade } from './cascade.testkit';
 import { trajetsDepuis } from './carteEnVue';
 import { jouerDesOps } from './effets/ops';
-import { bourseDeLaCompagnie, creditBourse } from './bourseFlow';
+import { bourseDeLaCompagnie, } from './bourseFlow';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { recitEnVue } from './recitEnVue';
 import { refusDeDepart } from './travelFlow';
 import { lieuDuGroupe, placeById, type MapRoute, type WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const MARCHAND = 'knarr';
 const MILLES = 100;
@@ -59,7 +61,7 @@ function auPort(co: number, modes: MapRoute['modes'] = ['mer', MARCHAND]): void 
   banc.setState({ party: [heros('h1'), heros('h2')], travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
   get().chargerLeProjet({ scenes: [scene('scene-a'), scene('scene-b')], entryId: 'scene-a', worldMap: carte(modes), projet: null });
   banc.setState({ gameTime: campaignStart() });
-  if (co) creditBourse(get, banc.setState, 'h1', { gold: co, silver: 0, brass: 0 });
+  if (co) verserEnBourse(get, banc.setState, 'h1', { gold: co, silver: 0, brass: 0 });
 }
 const bourse = () => toBrass(bourseDeLaCompagnie(get(), get().compagnieDuGroupe));
 
@@ -81,7 +83,7 @@ describe('le passage payé en mer', () => {
     expect(lieuDuGroupe(get())?.id).toBe(lieuDeTest('pb'));
   });
 
-  it('la nuit, chacun dort à bord : nul ne monte de camp, ni ne souffre d’une nuit sans abri (MDG 15 l.9)', () => {
+  it('la nuit, chacun dort à bord : nul ne monte de camp, ni ne souffre d’une nuit sans abri (MDG 15 l.9 ; maison `exposition-tests-nuit-difficile`)', () => {
     auPort(10);
     get().partirEnVoyage('mer', MARCHAND);
     draineCascade(get);

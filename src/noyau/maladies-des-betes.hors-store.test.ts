@@ -2,13 +2,14 @@
  * Les maladies d'une bête possédée qui suit le groupe progressent, se soignent et guérissent chaque jour comme celles
  * d'un héros (#6279). LDB 20 l.10-14 ; LDB 09 l.254, l.265, l.519, l.521 ; EDOC 055 l.13
  */
+import { buildNightCascade } from './restFlow.testkit';
 import { describe, it, expect } from 'vitest';
 import { tableTotale } from '../lib/tableTotale';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { sleepParty, buildNightCascade } from './restFlow';
-import { runCascadeImmediate } from './cascade';
+import { sleepParty } from './restFlow';
+import { runCascadeImmediate } from './piloteDeCascade';
 import { contractDisease, type Disease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { MINUTES_PER_DAY, campaignStart } from '../engine/clock';
@@ -17,10 +18,11 @@ import type { Combatant } from '../engine/types';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene } from './monde/scene';
-import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
+import { documentDeProjet, parseProject } from './documentDeProjet';
+import { type WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Bete = Possession & { nature: 'bete' };
 

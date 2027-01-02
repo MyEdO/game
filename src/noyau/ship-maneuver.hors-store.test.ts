@@ -9,7 +9,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import { ECHEC_SANS_JET } from '../engine/tests';
-import { emptyScene } from './monde/scene';
 import {
   applyShipManeuver,
   deriveManeuver,
@@ -28,7 +27,7 @@ import { entreeDeRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/refus';
 import { progressionMovement } from '../engine/shipNavigation';
 import { windEffect } from '../engine/navigationAuVent';
-import type { TravelPlan } from './travelFlow';
+import type { TravelPlan } from './devisDeTrajet';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, NavalTraitRef, ShipPoste } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -43,6 +42,8 @@ import { fenetreDeManoeuvre } from './combat/manoeuvreDuNavire';
 import { setCadence } from '../engine/cadence';
 import { garanti } from '../lib/garanti';
 import { draineCascade, jeteursAuChoix, retenirLesParticipants } from './cascade.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -253,7 +254,7 @@ describe('Test de Manœuvre du barreur seul (MDG 62 l.5-9)', () => {
 
   it('un marin hors de combat n’est jamais désigné à la barre', () => {
     const down = { ...helmsman(), id: 'ace', label: 'As' } as Combatant;
-    down.wounds = blessuresDeBase(10, 0, down);
+    poserLesBlessures(down, blessuresDeBase(10, 0, down));
     const ok = { ...helmsman(), skills: [{ id: 'voile', characteristic: 'agilite', advances: 10 }] } as Combatant;
     const journal = manoeuvrer({ ...ship(), crewIds: ['ace', 'helm'] }, [down, ok], 7);
     expect(journal.filter((e) => e.sorte === 'jet')).toMatchObject([{ camp: { nom: 'Timonier' } }]);
@@ -437,10 +438,10 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
 
   /** Marin ÉPINGLÉ (`shipRole`) à la barre sans Voile — Compétence Avancée sans Augmentation (LDB 09 l.30) :
    *  la seule façon pour un rôle d'échoir à qui ne peut pas le tenter (`shipDefaultRoles` n'élit que des formés). */
-  const sansVoile = (): Combatant => ({ ...helm(), id: 'muet', label: 'Muet', skills: [], shipRole: 'timonier' }) as unknown as Combatant;
+  const sansVoile = (): Combatant => combattantDeTest({ ...helm(), id: 'muet', label: 'Muet', skills: [], shipRole: 'timonier' });
   const ouvreAvecSansVoile = (): void => {
     seedBattleRng(7);
-    const shipC = { ...ship(), crewIds: ['helm', 'muet'] } as unknown as Combatant;
+    const shipC = combattantDeTest({ ...ship(), crewIds: ['helm', 'muet'] });
     banc.setState({ battle: { combatants: [shipC, helm(), sansVoile()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm(), sansVoile()], facing: { ship: 'N' }, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
   };
