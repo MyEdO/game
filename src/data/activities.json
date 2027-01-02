@@ -11551,6 +11551,133 @@
     }
   },
   {
+    "id": "consulter-le-thaumodivinator",
+    "type": "activities",
+    "label": "Consulter le Thaumodivinator",
+    "icon": "navigation/des",
+    "contexts": [
+      "interlude"
+    ],
+    "where": [
+      "altdorf"
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 46,
+      "note": "VDM 19 l.60-67"
+    },
+    "price": {
+      "montant": {
+        "brass": 12
+      },
+      "payeur": "heros"
+    },
+    "temps": {
+      "activites": 1
+    },
+    "flow": {
+      "kind": "si",
+      "condition": {
+        "kind": "talent",
+        "id": "lire-ecrire"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "testDActivite",
+              "activite": {
+                "id": "augure"
+              },
+              "test": {
+                "characteristic": "intelligence",
+                "difficulty": "accessible"
+              }
+            }
+          ]
+        }
+      },
+      "sinon": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "testDActivite",
+              "activite": {
+                "id": "augure"
+              },
+              "test": {
+                "characteristic": "intelligence",
+                "difficulty": "complexe"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-thaumodivinator",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0ca0ed8ebe406c1f"
+        }
+      ]
+    },
+    "stake": [
+      {
+        "genre": "palier",
+        "titre": "+6 DR ou plus",
+        "effet": "deux symboles au choix."
+      },
+      {
+        "genre": "palier",
+        "titre": "+4/+5",
+        "effet": "deux tirages sur le Tableau des Symboles."
+      },
+      {
+        "genre": "palier",
+        "titre": "+2/+3",
+        "effet": "un symbole au choix."
+      },
+      {
+        "genre": "palier",
+        "titre": "0/+1",
+        "effet": "un tirage."
+      },
+      {
+        "genre": "palier",
+        "titre": "−2/−3",
+        "effet": "un tirage, symbole inversé."
+      },
+      {
+        "genre": "palier",
+        "titre": "−4/−5",
+        "effet": "deux, inversés."
+      },
+      {
+        "genre": "palier",
+        "titre": "−6 ou pire",
+        "effet": "trois, inversés."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "tableau-augure",
+      "type": "regle"
+    }
+  },
+  {
     "id": "mendier",
     "type": "activities",
     "label": "Mendier",

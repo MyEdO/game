@@ -69,7 +69,7 @@ export const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) =
 export function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def: ActivityDef, issue: IssueDeTest): EntreeDuJournal[] {
   const source: EffectSource = { kind: 'activite', id: def.id };
   const lines: EntreeDuJournal[] = [];
-  const sansObjet = reussiteSansObjet(h, ops, { issue, source });
+  const sansObjet = reussiteSansObjet(h, ops, { issue, now: get().gameTime, source });
   if (sansObjet) lines.push(entreeSansObjet(h, sansObjet));
   lines.push(...jouerDesOps(get, set, h, ops, { idNeuf: get().forgerUnId, auteurId: null, label: def.label, source, issue, catalogue: get().catalogue }));
   return lines;

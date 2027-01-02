@@ -155,7 +155,7 @@ export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: 
   if (opsDeLUsage(s, patient, flow, 'toutes')?.length === 0) return { motif: 'consommableSansEffet', qui: nomDe(patient), objet: dataLabel(item.label) };
   const ops = opsDeLUsage(s, patient, flow, 'reussite');
   const source = sourceDeLUsage(item, vise, catalogueDu(s));
-  const sansObjet = ops ? reussiteSansObjet(patient, ops, { catalogue: catalogueDu(s), avantLeJet: true, ...(source ? { source } : {}) }) : null;
+  const sansObjet = ops ? reussiteSansObjet(patient, ops, { catalogue: catalogueDu(s), now: s.gameTime, avantLeJet: true, ...(source ? { source } : {}) }) : null;
   return sansObjet && { motif: 'consommableSansObjet', qui: nomDe(patient), objet: dataLabel(item.label), sansObjet };
 }
 

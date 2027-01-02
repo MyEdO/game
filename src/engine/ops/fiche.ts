@@ -27,6 +27,9 @@ import { ciblePsyLue, enversDeLaCible, individuDe } from '../psych/ciblage';
 
 /** Les Caractéristiques, Compétences, Talents, Traits et réserves de la fiche. */
 export const OPS_DE_LA_FICHE = {
+  quitterLeGroupe: (_o, { target }) => {
+    target.retraite = true;
+  },
   charMod: (o, { target, ctx, cat, sujets, source, appliquer, absorber, blessuresAuTotal }) => {
     const dur: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
     const pertes: Applique = [];

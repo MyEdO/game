@@ -106,7 +106,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   desapprendreLeTrait: 'neutre', offTerrainMod: 'neutre', desertionALaRelache: 'neutre', etatTenace: 'neutre', marcheSousEtat: 'neutre', esquiveInterdite: 'neutre', refusDeServir: 'neutre',
   jetDeTraitDivise: 'neutre', traitSuspendu: 'neutre', charDRBonus: 'neutre', chanceInterdite: 'neutre', competenceDeBase: 'neutre', sortOuvert: 'neutre', retraitParDetermination: 'neutre',
   sansVoix: 'neutre', sonEtouffe: 'neutre', facteurDeTemps: 'neutre', etatRetenu: 'neutre', vivresAssures: 'neutre', leverLEffetDurable: 'neutre', maladresseIgnoree: 'neutre', penalitesDeStatutIgnorees: 'neutre',
-  charDamage: 'neutre', copierCaracteristique: 'neutre', testDAgir: 'neutre', mouvementOuAction: 'neutre', ventsSurLesSorts: 'neutre', incomingSpellDRMod: 'neutre', forbidFlee: 'neutre', coupsDetournes: 'neutre', caracteristiqueNulle: 'hostile',
+  charDamage: 'neutre', copierCaracteristique: 'neutre', testDAgir: 'neutre', testDActivite: 'neutre', quitterLeGroupe: 'hostile', mouvementOuAction: 'neutre', ventsSurLesSorts: 'neutre', incomingSpellDRMod: 'neutre', forbidFlee: 'neutre', coupsDetournes: 'neutre', caracteristiqueNulle: 'hostile',
   grantReverseToken: 'neutre', muerLaMaladie: 'neutre', summon: 'neutre', scheduleRespawn: 'neutre', polymorph: 'neutre', incomingAttackMod: 'neutre', incomingTestMod: 'neutre',
   incomingAdvantage: 'neutre', aggravateSymptom: 'neutre', attenuateSymptom: 'neutre', intoxicate: 'neutre', transform: 'neutre', rollTable: 'neutre', perRound: 'neutre', atExpiry: 'neutre',
   effetsDeclenches: 'neutre', aura: 'neutre', delayed: 'neutre', zone: 'neutre', effetDurable: 'neutre', rollThreshold: 'neutre',

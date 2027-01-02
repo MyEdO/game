@@ -11,10 +11,13 @@ import {
   quantiteDuCtx,
   rayonDeGarde,
   sansDuree,
+  sourceDuCtx,
 } from './contexte';
 import { MINUTES_PER_DAY, joursParSemaine } from '../clock';
 import { nomDeSource } from '../faits';
 import { ALL_MAGIC, type Combatant } from '../types';
+import { prendreLaDose } from '../consumables';
+import { cleDuTestDActivite, epreuveDeLActivite, jourDuTest } from '../testDActivite';
 import { garanti } from '../../lib/garanti';
 import { entreeSansObjet } from './sansObjet';
 import { lierLaMainAuPion, removeActiveEffects } from '../conditions';
@@ -28,6 +31,10 @@ import type { JoueursDOps } from './application';
 
 /** Les Tests : modificateurs, relances, issues, gardes et contrecoups. */
 export const OPS_DES_TESTS = {
+  testDActivite: (o, { target, ctx, cat }) => {
+    prendreLaDose(target, cleDuTestDActivite(o), 'jour', jourDuTest(o, ctx));
+    garanti(ctx.onTestImpose, o.op, 'porte du Test de l’Activité')(target, epreuveDeLActivite(o, cat), garanti(sourceDuCtx(ctx), o.op, 'source du Test'));
+  },
   castPenalty: (o, { target, ctx, cat, sujets, source, appliquer }) => {
     const { rounds: _rounds, minutes: _minutes, heures: _hours, jours: _days, semaines: _weeks, ...charge } = o;
     const dans = (minutes: number): Duration => ({ scale: 'clock', until: garanti(ctx.now, o.op, 'heure de jeu') + minutes });

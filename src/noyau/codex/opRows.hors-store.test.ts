@@ -44,7 +44,8 @@ const EXPECTED_ANCHOR: Partial<Record<GameOp['op'], string>> = {
 };
 
 /** Ce que l'op neuve laisse à écrire, sans quoi son schéma la refuse. */
-const COMPLEMENTS: Readonly<Record<string, object>> = { narrative: { texte: 'Texte du journal.' }, perilDuBateau: { abord: 'heurte' } };
+const COMPLEMENTS: Readonly<Record<string, object>> = { narrative: { texte: 'Texte du journal.' },
+  testDActivite: { activite: { id: collectionDuCatalogue('activities', CAT).find((a) => a.flow?.kind === 'test')?.id } } };
 
 /** Remplit les références laissées à choisir d'un brouillon depuis les choix de son schéma. */
 function sample(kind: string): GameOp {

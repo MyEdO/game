@@ -35,7 +35,8 @@ import { type EntreeDuJournal, entreeDeSansObjet } from '../journal';
 import { nomDe } from '../nom';
 import type { PreparationId } from '../../data/schemas/grammaire/valeurs/enums';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import { usageDe, usageDePoison } from '../consumables';
+import { doseDejaPrise, usageDe, usageDePoison } from '../consumables';
+import { cleDuTestDActivite, jourDuTest } from '../testDActivite';
 import { effetsAgissants, memeSource } from '../suspension';
 import { estLEffet } from '../cibleDesignee';
 import { isFromSpell, pionLeveAvecLeSort } from '../dispel';
@@ -155,7 +156,7 @@ export type RaisonSansObjet =
   | { op: 'transform' | 'endTransform' }
   /** La journée déjà couverte, ou le Bonus d'Endurance atteint en journées d'en-cas de suite. TAV 16 l.89 */
   | { op: 'nourrir'; cause: 'journeeCouverte' | 'enCasDeSuite' }
-  | { op: 'rollMutation' | 'removePsychTrait' | 'sinMod' | 'penitenceAchevee' | 'retirerLIvresse' | 'consacrerLeCorps' | 'ranimer' | 'cureDisease' | 'cureCriticalWound' | 'abregerLaFracture' | 'aideMedicale' | 'toilette' | 'preventInfection' | 'convalescenceAbregee' | 'suppressSymptom' }
+  | { op: 'rollMutation' | 'removePsychTrait' | 'sinMod' | 'penitenceAchevee' | 'retirerLIvresse' | 'testDActivite' | 'consacrerLeCorps' | 'ranimer' | 'cureDisease' | 'cureCriticalWound' | 'abregerLaFracture' | 'aideMedicale' | 'toilette' | 'preventInfection' | 'convalescenceAbregee' | 'suppressSymptom' }
   /** `perdues` : le genre d'Exposition dont l'op ne rend que les Blessures. MSRC 10 l.115 */
   | { op: 'heal'; perdues?: ExposureKind }
   /** Le porteur n'a pas d'ouvrage en cours, ou le sien a déjà reçu son Sort, ou l'op ne le vise pas. HEPG 45 l.87 */
@@ -451,6 +452,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'removePsychTrait': return rangDuTraitARetirer(c, o) < 0 ? { op: 'removePsychTrait' } : null;
     case 'penitenceAchevee': return effetsAPenitence(c).length ? null : { op: 'penitenceAchevee' };
     case 'sinMod': return o.amount === 0 || (o.amount < 0 && !(c.sinPoints ?? 0)) ? { op: 'sinMod' } : null;
+    case 'testDActivite': return doseDejaPrise(c, cleDuTestDActivite(o), 'jour', jourDuTest(o, ctx)) ? { op: 'testDActivite' } : null;
     case 'retirerLIvresse': return porteurDIvresse(c) ? null : { op: 'retirerLIvresse' };
     case 'consacrerLeCorps': return (o.ame ? c.ameBannie : o.domain ? c.corpsConsacre?.includes(o.domain.id) : c.corpsPerdu) ? { op: 'consacrerLeCorps' } : null;
     case 'ranimer': return peutEtreRanime(c, o.depuis.minutes, ctx.now) ? null : { op: 'ranimer' };

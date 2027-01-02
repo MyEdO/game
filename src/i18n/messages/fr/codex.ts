@@ -1914,6 +1914,8 @@ export const codex = {
   'codex.op.revenusDIntermede.standing': 'Revenus calculés à Standing {n} ({classes})',
   'codex.op.revenusDIntermede.meilleurDeDeux': 'Revenus tirés deux fois, le plus haut gardé ({classes})',
   'codex.op.coutDActivite': '{activites} : coût {n} {n:Activité|Activités}',
+  'codex.op.testDActivite': 'fait le Test de l’Activité « {activite} » par un Test de {tests}, une fois par jour',
+  'codex.op.quitterLeGroupe': 'quitte le groupe',
   'codex.op.activiteOfferte': 'une Activité au choix sans en dépenser : {activites}',
   'codex.op.activiteOfferte.auFamilier': 'le familier choisi peut entreprendre une Activité permise à son espèce',
   'codex.op.modificateurDActivite': '{activites} : {effets} ({classes})',

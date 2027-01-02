@@ -2323,8 +2323,8 @@ export interface Combatant {
   mutations?: import('./corruption').Mutation[];
   /** Damné : il sort de la rencontre (`sortirDeLaRencontre`), puis du groupe (`emporterLesSortants`). LDB 19 l.87-89 */
   damned?: boolean;
-  /** À la retraite, son Ambition accomplie : il quitte le groupe hors rencontre (`laisserPartirLesSortants`), devenu PNJ.
-   *  LDB 06 l.482-484, l.524 */
+  /** À la retraite, son Ambition accomplie, ou parti de lui-même (op `quitterLeGroupe`) : il quitte le groupe hors rencontre
+   *  (`laisserPartirLesSortants`), devenu PNJ. LDB 06 l.482-484, l.524 ; VDM 19 l.102 */
   retraite?: true;
   /** Trauma psychologique « Cauchemars », éprouvé chaque nuit (LDB 21 l.95). Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
   nightmares?: boolean;

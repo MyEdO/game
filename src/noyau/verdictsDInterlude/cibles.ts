@@ -52,6 +52,7 @@ import { conditionCtxDe } from '../bourseFlow';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
 import type { CompositionDActivite } from './composition';
+import type { Jeu } from '../etat';
 import type { EtatDInterlude } from './etat';
 import type { ObjetCompose, objetsAuNoir } from './objetCompose';
 
@@ -314,7 +315,7 @@ export function opsHorsDeLEchec(flow: Flow): GameOp[] {
 
 /** Refus d'une Activité dont la RÉUSSITE, sous la cible choisie, n'aurait rien à changer au héros
  *  (`reussiteSansObjet`, jugée avant le jet). ACE 93 l.15, ADE II 34 l.11 */
-export function refusDeReussiteSansObjet(h: Combatant, def: ActivityDef, opts: CiblesChoisies): RaisonDuRefus | null {
-  const raison = reussiteSansObjet(h, opsCiblees(opsDeReussite(def) ?? [], viseDuTrait(h, opts.traitPsy)), { avantLeJet: true, source: { kind: 'activite', id: def.id } });
+export function refusDeReussiteSansObjet({ gameTime: now }: Pick<Jeu, 'gameTime'>, h: Combatant, def: ActivityDef, opts: CiblesChoisies): RaisonDuRefus | null {
+  const raison = reussiteSansObjet(h, opsCiblees(opsDeReussite(def) ?? [], viseDuTrait(h, opts.traitPsy)), { now, avantLeJet: true, source: { kind: 'activite', id: def.id } });
   return raison ? { motif: 'reussiteSansObjet', qui: nomDe(h), activite: dataLabel(def.label), sansObjet: raison } : null;
 }

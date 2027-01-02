@@ -190,6 +190,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'critTwice': return { op: 'critTwice' };
     case 'gainResource': return { op: 'gainResource', resource: 'fortune', amount: 1 };
     case 'corruption': return { op: 'corruption', amount: 1 };
+    case 'testDActivite': return { op: 'testDActivite', activite: { id: '' }, test: testANommer() };
+    case 'quitterLeGroupe': return { op: 'quitterLeGroupe' };
+    case 'perilDuBateau': return { op: 'perilDuBateau', abord: 'heurte' };
     case 'retirerLIvresse': return { op: 'retirerLIvresse' };
     case 'consacrerLeCorps': return { op: 'consacrerLeCorps', domain: { id: '' } };
     case 'sinMod': return { op: 'sinMod', amount: 1 };

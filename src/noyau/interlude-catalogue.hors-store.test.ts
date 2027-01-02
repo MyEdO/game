@@ -24,6 +24,7 @@ import { refusDeLaComposition } from './verdictsDInterlude/composition';
 import { refusDeRetrait } from './verdictsDInterlude/apprentissage';
 import { testConfie } from './verdictsDInterlude/ouverture';
 import { activityRolls } from '../engine/activities';
+import { testsDActiviteDuFlow } from '../engine/testDActivite';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Favor } from '../engine/favor';
@@ -93,6 +94,9 @@ function confirmerLeTest(banc: Banc, success: boolean, sl: number): void {
 }
 
 
+/** Le Flow mène-t-il à son Test par un choix, ou par l'op qui joue le Test d'une autre Activité ? */
+const passeParUneEtape = (flow: NonNullable<(typeof ACTIVITIES)[number]['flow']>): boolean => flow.kind === 'choix' || testsDActiviteDuFlow(flow).length > 0;
+
 describe('Catalogue — aucune Activité d’interlude n’est muette', () => {
   const INTERLUDE = ACTIVITIES.filter((d) => d.contexts.includes('interlude'));
   it.each(INTERLUDE.map((d) => [d.id, d] as const))('%s : composée et pratiquée comme ses verdicts le disent, ou refusée par sa raison, sans Activité consommée', (_id, def) => {
@@ -106,6 +110,7 @@ describe('Catalogue — aucune Activité d’interlude n’est muette', () => {
     if (verdict == null && def.flow) {
       expect(s.interlude!.perHero[heroId].left, 'l’entrée d’offre prise dépense son temps').toBe(left - coutDeLActivite(s, heroId, def));
       if (testConfie(def.flow)?.test.secret) expect([testOuvert(s), s.journal.some((e) => e.sorte === 'jetCache')], 'le Test secret se tire sans fenêtre').toEqual([null, true]);
+      else if (activityRolls(def) && passeParUneEtape(def.flow)) expect(s.pendingCascade?.participants[s.pendingCascade.cursor]?.actorId, 'le Flow ouvre l’étape qui mène à son Test').toBe(heroId);
       else if (activityRolls(def)) expect(testOuvert(s)?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toMatchObject({ heroId, activite: def.id });
     } else if (verdict == null) {
       expect(s.interlude!.perHero[heroId].left, 'ouvrir ne consomme rien').toBe(left);

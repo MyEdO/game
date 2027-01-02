@@ -97,6 +97,7 @@ export const op = {
   'op.sansPsychologieARetirer': "{name} n'a aucun Trait psychologique à retirer.",
   'op.relancesAuPlafond': '{name} garde déjà autant de relances que possible',
   'op.sansInstanceDePsychologie': '{name} n’a aucun état psychologique en cours ici.',
+  'op.testDActiviteDejaFait': '{name} a déjà fait ce Test aujourd’hui.',
   'op.sansIvresseARetirer': '{name} n’est pas sous les effets de l’alcool.',
   'op.corpsDejaConsacre': 'Le corps de {name} est déjà soustrait aux Sorts.',
   'op.sansMortARanimer': '{name} ne peut pas être ramené à la vie.',
