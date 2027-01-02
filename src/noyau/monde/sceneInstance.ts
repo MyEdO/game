@@ -147,7 +147,7 @@ export function mutationDeLaScene(courante: SceneDeLaPartie, auteur: Scene, cat:
  *  (`sceneDeBase`), clonée, la mutation appliquée (`applyMutation`, `partySize`). PUR. */
 export function sceneDeLaMutation(auteur: Scene, mutation: SceneMutation | undefined, partySize: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): SceneDeLaPartie {
   const base = sceneDeBase(auteur, naviresDe(applyMutation(auteur, mutation), cat), cat);
-  return applyMutation(structuredClone(base), mutation, partySize, cat);
+  return applyMutation(base, mutation, partySize, cat);
 }
 
 /** La scène courante `courante` de la scène auteur `auteur` dont les navires deviennent `navires` : sa mutation
@@ -174,7 +174,7 @@ export function sceneAuxNavires(courante: SceneDeLaPartie, auteur: Scene, navire
       ...navires.filter((e) => !memeJsonCanonique(deLAuteur.get(e.id), e)),
     ],
   };
-  return applyMutation(structuredClone(apres), mutation, undefined, cat);
+  return applyMutation(apres, mutation, undefined, cat);
 }
 
 /** La scène courante `courante` de la scène auteur `auteur`, son navire posé `id` à la pose `vers` (`sceneAuxNavires`) :

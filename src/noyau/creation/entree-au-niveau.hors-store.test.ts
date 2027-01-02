@@ -11,6 +11,7 @@ import { brouillonAuxJets } from './remplir.testkit';
 import { buildAdvancementView } from '../monde/advancement';
 import { HORS_COMBAT, planDe } from '../monde/planDuNiveau';
 import {
+  apercuDeLEngagement,
   auxDesDuPlan,
   carriereDeLEngagement,
   herosDeLEngagement,
@@ -245,4 +246,13 @@ describe('remplacement : la Bourse du remplacé et la dotation d’un autre hér
       expect(bourseDe('a'), fois).toBe(bourseDe('temoin'));
     }
   });
+});
+
+it('la même recrue relevée à la même graine ne se bâtit qu’une fois par catalogue, un autre nom a la sienne (MyEdO/game#5041)', () => {
+  const cat = catalogue(), d = brouillon('5e', 'chasseur');
+  const apercu = (brouillonEngage: CreatorDraft, sous = cat) => apercuDeLEngagement({ brouillon: brouillonEngage, niveau: 3 }, { catalogue: sous, prochainId: 0 });
+  const premier = apercu(d);
+  expect(apercu(structuredClone(d))).toBe(premier);
+  expect(apercu({ ...d, label: 'Autre nom' }).label).toBe('Autre nom');
+  expect(apercu(d, catalogueDeTest(livre))).not.toBe(premier);
 });
