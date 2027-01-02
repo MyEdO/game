@@ -28,7 +28,7 @@ export const OCCULTATION = {
   sautM: 3,
 };
 
-interface Suivi { question?: WebGLQuery; image: number; entiere: boolean; vers: Vector3 }
+interface Suivi { question?: WebGLQuery; image: number; entiere: boolean; vers: Vector3; origineQuestion: Vector3; origineMasque: Vector3 }
 
 /** Suit ce que cachent les murs de `scene` à `camera`, d'une image de `rendu` à la suivante. */
 export function suivreLesOccultations(rendu: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, cellules: Cellules) {
@@ -40,8 +40,8 @@ export function suivreLesOccultations(rendu: WebGLRenderer, scene: Scene, camera
   sonde.frustumCulled = false;
   sonde.renderOrder = Infinity;
   const place = new Vector3(), avant = new Vector3(), sens = new Vector3(), centre = new Vector3(), taille = new Vector3(), grossie = new Box3(), sphere = new Sphere();
-  const cachees = OCCULTATION.imagesDUneCachee;
-  let image = 0;
+  const cachees = OCCULTATION.imagesDUneCachee, margeCarree = OCCULTATION.marge.m ** 2;
+  let image = 0, perime = false;
 
   function oublier(cellule: Cellule, { question }: Suivi) {
     cellule.cachee = false;
@@ -59,14 +59,20 @@ export function suivreLesOccultations(rendu: WebGLRenderer, scene: Scene, camera
     const saute = avant.distanceTo(place.setFromMatrixPosition(camera.matrixWorld)) > OCCULTATION.sautM;
     avant.copy(place);
     for (const [cellule, s] of suivis) {
-      if (saute) { oublier(cellule, s); continue; }
+      if (saute || perime || (cellule.cachee && place.distanceToSquared(s.origineMasque) > margeCarree)
+        || (s.question && place.distanceToSquared(s.origineQuestion) > margeCarree)) {
+        oublier(cellule, s);
+        continue;
+      }
       if (s.question && gl.getQueryParameter(s.question, gl.QUERY_RESULT_AVAILABLE)) {
         cellule.cachee = !gl.getQueryParameter(s.question, gl.QUERY_RESULT);
+        if (cellule.cachee) s.origineMasque.copy(s.origineQuestion);
         libres.push(s.question);
         s.question = undefined;
       }
       if (!cellules.toutes.has(cellule) || !cellules.oeil.intersectsBox(cellule.boite) || (!s.entiere && sens.dot(s.vers) < OCCULTATION.tour)) oublier(cellule, s);
     }
+    perime = false;
     cellules.perimer();
   };
   /** Interroge la boîte des cellules que l'œil a devant lui ; celle où il est se voit. */
@@ -82,9 +88,10 @@ export function suivreLesOccultations(rendu: WebGLRenderer, scene: Scene, camera
       grossie.copy(boite).expandByScalar(OCCULTATION.marge.m + OCCULTATION.marge.parM * distanceM);
       if (grossie.containsPoint(place)) { if (s) oublier(cellule, s); continue; }
       grossie.getBoundingSphere(sphere);
-      if (!s) suivis.set(cellule, s = { image, entiere: false, vers: new Vector3() });
+      if (!s) suivis.set(cellule, s = { image, entiere: false, vers: new Vector3(), origineQuestion: new Vector3(), origineMasque: new Vector3() });
       Object.assign(s, { image, question: libres.pop() ?? gl.createQuery()!, entiere: dansLeCadre(cellules.oeil, sphere) });
       s.vers.copy(sens);
+      s.origineQuestion.copy(place);
       sonde.matrixWorld.makeScale(...grossie.getSize(taille).toArray()).setPosition(grossie.getCenter(centre));
       sonde.modelViewMatrix.multiplyMatrices(camera.matrixWorldInverse, sonde.matrixWorld);
       gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE, s.question!);
@@ -94,6 +101,7 @@ export function suivreLesOccultations(rendu: WebGLRenderer, scene: Scene, camera
   };
   scene.add(sonde);
   return {
+    perimer() { perime = true; },
     demonter() {
       for (const [cellule, s] of suivis) oublier(cellule, s);
       for (const q of libres) gl.deleteQuery(q);

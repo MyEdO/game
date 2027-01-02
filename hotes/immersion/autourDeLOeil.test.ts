@@ -8,15 +8,16 @@ import { PORTEES_LEGERES_M, PORTEES_M } from './portee';
  *  occupe la carte. */
 function rue(n: number, travaux = 1, dessiner?: (rang: number, vue: VueDuBati) => Promise<Dessin>, porteesM = PORTEES_M, x = 5) {
   const vues = Array.from({ length: n }, () => new Set<VueDuBati>()), faits: string[] = [], tenus = new Set<string>();
+  const changer = vi.fn<(remplacement: boolean) => void>();
   const autour = dessinerAutour({ x, y: 5 }, {
-    boites: vues.map((_, i) => ({ x0: 60 * i, y0: 0, x1: 60 * i + 10, y1: 10 })), porteesM, travaux, changer() {},
+    boites: vues.map((_, i) => ({ x0: 60 * i, y0: 0, x1: 60 * i + 10, y1: 10 })), porteesM, travaux, changer,
     dessiner: dessiner ?? ((rang, vue) => {
       faits.push(vue + rang);
       tenus.add(vue + rang);
       return Promise.resolve({ montrer: (oui) => { vues[rang][oui ? 'add' : 'delete'](vue); }, oublier() { tenus.delete(vue + rang); vues[rang].delete(vue); } });
     }),
   });
-  return { autour, faits, tenus, vues: () => vues.map((v) => [...v].join('+')), laisserFaire: () => new Promise((suite) => { setTimeout(suite); }) };
+  return { autour, changer, faits, tenus, vues: () => vues.map((v) => [...v].join('+')), laisserFaire: () => new Promise((suite) => { setTimeout(suite); }) };
 }
 
 it('la ville s’ouvre dès que la rue de l’œil est dessinée et son horizon fermé, le reste suit', async () => {
@@ -96,10 +97,12 @@ it('un morceau sans aucune vue à l’ouverture se dit ; une vue en panne laisse
 });
 
 it.each([PORTEES_M, PORTEES_LEGERES_M])('prépare la relève du détail entre ses deux seuils (près à $pres m)', async (portees) => {
-  const { autour, faits, tenus, vues, laisserFaire } = rue(1, 1, undefined, portees), { detail } = abordsM(portees);
+  const { autour, changer, faits, tenus, vues, laisserFaire } = rue(1, 1, undefined, portees), { detail } = abordsM(portees);
   await autour.ouvrir(() => {});
   autour.reprendre();
   expect(faits).toEqual(['horizon0', 'detail0', 'dedans0']);
+  expect(changer.mock.calls).toEqual([[false], [true], [false]]);
+  changer.mockClear();
   autour.suivre({ x: 10 + detail.de + 1, y: 5 });
   await laisserFaire();
   expect(tenus).toEqual(new Set(['horizon0', 'detail0', 'ebauche0']));
@@ -110,10 +113,14 @@ it.each([PORTEES_M, PORTEES_LEGERES_M])('prépare la relève du détail entre se
     expect(vues()).toEqual(['detail']);
   }
   expect(faits.filter((vue) => vue === 'ebauche0')).toHaveLength(1);
+  expect(changer.mock.calls).toEqual([[false], [false]]);
+  changer.mockClear();
   autour.suivre({ x: 10 + detail.a + 1, y: 5 });
   expect(vues()).toEqual(['ebauche']);
+  expect(changer.mock.calls).toEqual([[true]]);
   autour.suivre({ x: 5, y: 5 });
   await laisserFaire();
+  expect(changer.mock.calls).toEqual([[true], [true], [false]]);
   expect(tenus).toEqual(new Set(['horizon0', 'detail0', 'dedans0']));
   autour.arreter();
   expect(tenus.size).toBe(0);
