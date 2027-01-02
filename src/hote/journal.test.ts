@@ -205,7 +205,7 @@ describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.32
     ['froid, l’échéance de la mort', { genre: 'privation', ...sur, besoin: 'froid', valeur: 0, heuresAvantMort: 3 }, 'Cobaye mourra dans 3 h sans protection.'],
     ['air, souffle retenu', { genre: 'privation', ...sur, besoin: 'air', valeur: 0, souffle: 10 }, 'Cobaye retient son souffle (10 s d\'air).'],
     ['air, privé d’air', { genre: 'privation', ...sur, besoin: 'air', valeur: 1 }, 'Cobaye n\'a plus d\'air — la suffocation commence.'],
-    ['air, Rounds avant la mort', { genre: 'privation', ...sur, besoin: 'air', valeur: 0, roundsAvantMort: 3 }, 'Cobaye étouffe — mort dans 3 Round(s).'],
+    ['air, Rounds avant la mort', { genre: 'privation', ...sur, besoin: 'air', valeur: 0, roundsAvantMort: 3 }, 'Cobaye étouffe — mort dans 3 Rounds.'],
   ])('%s', (_cas, f, texte) => {
     expect(redigerLEntree(entreeDeFait(heros(), f))).toBe(texte);
   });
@@ -456,7 +456,7 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
   });
 
   it('la perte d’une réserve de Focalisation a sa phrase (LDB 46 l.133, l.147)', () => {
-    expect(redigerLEntree(focalisation({ genre: 'perdue', dr: 3 }))).toBe(`Elsa perd les 3 DR focalisés sur ${nomDuSort}.`);
+    expect(redigerLEntree(focalisation({ genre: 'perdue', dr: 3 }))).toBe(`Elsa perd 3 DR focalisés sur ${nomDuSort}.`);
   });
 
   it('une incantation et une Focalisation sont au ton neutre', () => {

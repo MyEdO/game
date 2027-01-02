@@ -58,7 +58,7 @@ import {
   seuilsDeSauvegarde,
 } from './combat/hitModifiers';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
-import { sizeGap } from '../engine/size';
+import { sizeGap, tailleCourante } from '../engine/size';
 import { typesDesFlux } from '../engine/typesDeDegats';
 import type { SourceDeDegats } from '../engine/mitigation';
 import { localisationTouchee } from '../engine/localisationDuCoup';
@@ -95,7 +95,16 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { evalCondition } from '../engine/conditionsDuFlux';
 import { flowHasFreeAttack } from '../engine/marcheDuFlux';
-import { flowPorteUneOp, issuesDuFlow, walkFlow, repartitionHorsDuLancer, type BrancheOuverte, type Flow, type NoeudABranches } from '../engine/flowCore';
+import {
+  flowPorteUneOp,
+  issuesDuFlow,
+  walkFlow,
+  repartitionHorsDuLancer,
+  type BrancheOuverte,
+  type Flow,
+  type NoeudABranches,
+  branchesDuTest,
+} from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
@@ -263,7 +272,7 @@ export function cibleDEcartDeTaille(scene: Scene | null, battle: BattleState, c:
       !!t.pos &&
       !!c.pos &&
       auContact(scene, c, t, cat) &&
-      sizeGap(c.size, t.size, cat) >= ecart,
+      sizeGap(tailleCourante(c), tailleCourante(t), cat) >= ecart,
   );
 }
 
@@ -358,7 +367,7 @@ const seConduitPar = (o: GameOp): boolean => o.op === 'avancerLaCoque' || o.op =
 
 /** Toutes les branches d'un nœud, d'où naissent tous les chemins d'un Flow (`issuesDuFlow`). */
 const toutesLesBranches = (n: NoeudABranches): BrancheOuverte[] =>
-  (n.kind === 'pourChaque' || n.kind === 'repeter' ? [undefined] : n.kind === 'repartition' ? repartitionHorsDuLancer() : n.kind === 'quantite' ? [n.puis] : n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? [n.reussite, n.echec] : n.options.map((o) => o.flow)).map((flow) => ({ flow, poids: 1 }));
+  (n.kind === 'pourChaque' || n.kind === 'repeter' ? [undefined] : n.kind === 'repartition' ? repartitionHorsDuLancer() : n.kind === 'quantite' ? [n.puis] : n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? branchesDuTest(n).map(([, branche]) => branche) : n.options.map((o) => o.flow)).map((flow) => ({ flow, poids: 1 }));
 
 /** Les ops de chaque issue d'une manœuvre aux effets `effets` (`maneuverEffects`). */
 const issuesDesEffets = (effets: ReturnType<typeof maneuverEffects>): GameOp[][] =>

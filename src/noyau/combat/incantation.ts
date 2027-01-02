@@ -80,7 +80,7 @@ import { opsDuSortAuNavire } from '../../engine/marcheDuFlux';
 import type { Condition } from '../../engine/flowCore';
 import { combatConditionCtx, optionsAdmises } from './flowEval';
 import { caseDuCorps, faitsDuLieu } from '../faitsDuLieu';
-import { invocationsEnScene } from '../summonFlow';
+import { invocationsEnScene, corpsDuSort } from '../summonFlow';
 import { documentDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import { auDomaineDuLancement, aUnNi, partsDuSort, domaineDuLancement, talentSuspenduDuSort, domainesDuLancement } from '../../engine/grimoire';
 import { sortsDisponibles, sortSansTest } from '../../engine/sortsDuPnj';
@@ -92,7 +92,7 @@ import { assiste, soutienDe } from '../../engine/skills';
 import type { SupportDetail, SujetContextualise } from '../../engine/skills';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { actorIn, autresDuLien, acteursEnJeu, porteursDeSorts } from '../monde/combatants';
-import { filtreDeCiblesDuSort, sortARegler } from '../reglagesDIncantation';
+import { filtreDeCiblesDuSort, sortARegler, choixDeCiblesRetenu, choixDeCiblesDuSort } from '../reglagesDIncantation';
 import { garanti } from '../../lib/garanti';
 import { exposeAuxVents, ventsDuLancement, seaMagicContext, ventsAnnonces } from '../combatOrParty';
 import { apercoit } from '../../engine/perception';
@@ -106,7 +106,7 @@ import { relanceTenueDe } from '../../engine/relanceTenue';
 import { casesDeLaZdE, zonesEnJeu } from '../monde/zones';
 import type { BattleZone, PoseCouverte, PoseDeZone } from '../monde/zones';
 import { decorDeLaScene, fermetureDe } from '../monde/decorVise';
-import { minutesDuCorpsPerdu } from '../../engine/fortune';
+import { corpsInterditAuSort } from '../../engine/fortune';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { dispellableSpellsOn, isFromSpell, sortsActifs, isSpellActive } from '../../engine/dispel';
 import type { DispellableSpell } from '../../engine/dispel';
@@ -170,6 +170,7 @@ import { agitApresSaPose, ancreDuLanceur } from './lancer';
 import { etapeDIncantationCourante, incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
 import { COND } from '../../engine/etatsNommes';
 import { refusDuSupport, poseDuSupport } from './supportDuSort';
+import { memeCase } from '../monde/seating';
 
 /** Ouvre le tour d'Empoigné de `actor` face à `foe` : le choix d'ouverture quand briser lui est ouvert (`voieDEmpoignade`,
  *  qui garde sa distance selon `gardeSaDistance`, hors de la prise d'un Tentacule), sinon l'étape du Test. LDB 14 l.159 ;
@@ -276,7 +277,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
   if (spell.unSeulParCible && sortsActifs([target], [], cat).some((a) => a.spellId === spell.id && a.casterId === caster.id)) {
     return { reason: 'cible-invalide', refus: { motif: 'sortDejaActif', qui: nomDe(caster), sort: { id: spell.id } } };
   }
-  if (target.dead && (minutesDuCorpsPerdu(target, s.gameTime) > 0 || (spell.domain && target.corpsConsacre?.includes(spell.domain.id)))) {
+  if (target.dead && corpsInterditAuSort(target, spell.domain?.id, s.gameTime)) {
     return { reason: 'cible-invalide', refus: { motif: 'corpsConsacre', qui: nomDe(target), sort: { id: spell.id } } };
   }
   const refuse = refusSelonLaCible(s, caster, spell, target);
@@ -745,7 +746,9 @@ export function occupantsVises(
   const excludesCaster = spell.target?.kind === 'area' && spell.target.excludesCaster === true;
   const admis = (c: Combatant): boolean => !tempsSuspendu(c) && (c.dead ? viseLesMorts(spell) : !isOutOfAction(c, cat) || (spell.target?.kind === 'area' && !!spell.target.inconscients && hasCondition(c, COND.inconscient)));
   const abrites = zonesDuSort(spell, caster, cat).some((z) => z.abri);
-  return occupants(scene, pool, pose, cat, caster.pos && { forme, origine: caster.pos }, admis)
+  const { centre, cases } = pose;
+  const visee = choixDeCiblesRetenu(choixDeCiblesDuSort(spell.target), choixDeCibles)?.auCentre ? { centre, cases: cases.filter((c) => memeCase(c, centre)) } : pose;
+  return occupants(scene, pool, visee, cat, caster.pos && { forme, origine: caster.pos }, admis)
     .filter((c) => (!excludesCaster || c.id !== caster.id) && !bordQuiSepare(pool, caster, c, cat) && !(abrites && scene && c.pos && aCouvertDuPoint(scene, c, pose.centre, cat)) && viseParLeSort(caster, c, spell, choixDeCibles, { ...ctx, centreDeZone: pose.centre }, cat, lieu));
 }
 
@@ -829,7 +832,7 @@ export function surincantationDuMoteur(
   return {
     ...(formeChoisie ? { formeChoisie } : {}),
     ...aiOvercastPlan(s.scene, caster, { ...pc, formeChoisie }, spell, res, acteursEnJeu(s), spellSightOf(() => s), critChoice, cat, lieu,
-      (sort, c) => enfreint(caster, faitsDuSort(caster, [c], sort, cat, 'aChoisir'), s.gameTime, cat)),
+      (sort, c) => enfreint(caster, faitsDuSort(caster, [c], sort, cat, 'aChoisir'), s.gameTime, cat), corpsDuSort(() => s, caster, spell)),
   };
 }
 
@@ -839,7 +842,7 @@ export function surincantationDuMoteur(
  *  valeur (`spellActionValue`, `valeurNetteDeZone`, prix déduit), celle qui gagne le plus par DR, jamais une dont le prix, au
  *  pire de ses dés, met le lanceur à 0 Blessure. L'échelle à prix ne se paie que d'un gain qui passe ce prix. Cibles
  *  retenues : de valeur positive, hors les adversaires d'un Sort tourné vers autrui (`viseAutrui`) et celles que la Prière ferait pécher (`priereFeraitPecher`) et celles que le dieu du
- *  lanceur protège (`interdite`), au plus proche ; une zone élargie sur l'une d'elles perd à la couvrir, comme sur un allié. Le
+ *  lanceur protège (`interdite`), au plus proche ; les invoqués qui se relèvent d'un corps, dans la limite de ceux qu'il trouve (`corps`) ; une zone élargie sur l'une d'elles perd à la couvrir, comme sur un allié. Le
  *  partage Portée/Cible couvre le plus de cibles au moins de pas ; le reliquat va au plus haut cran payable de l'option du Sort (`cransDOption`), puis aux Dégâts, sinon
  *  à la Durée ; une option exclusive ne se prend que si rien d'autre n'est dépensé. Des options gratuites qu'une marge ouvre (`marge`), la première. Rend le patch de l'incantation ({} si rien). LDB 47 l.13-17, l.28 ; LDB 41 l.21-27 ; LDB 42 l.9-13 ; VDM 10 l.198 ; CRB 070 l.75-79 ; #885 */
 export function aiOvercastPlan(
@@ -853,11 +856,12 @@ export function aiOvercastPlan(
   critChoice: CritChoice | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
   lieu?: ReturnType<typeof faitsDuLieu>,
   interdite: (sort: SortJoue, c: Combatant) => boolean = () => false,
+  corps: ReturnType<typeof corpsDuSort> = {},
 ): Pick<IncantationEnCours, 'overcast' | 'extraTargetIds' | 'optionsDeSurincantation'> {
   const coutDuPas = coutDuPasDeSurincantation(caster, spell, cat);
   if (!castAfterCrit(res, critChoice)) return {};
   const surplus = Math.min(castOvercastSurplus(spell, res, critChoice, caster, cat), franchiseDuSurmenage(caster, domaineDuLancement(caster, spell, cat), cat)); // HEPG 39 l.13
-  const evalCtx = { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: pc.formeChoisie, lieu };
+  const evalCtx = { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: pc.formeChoisie, lieu, ...corps };
   const cible = pool.find((c) => c.id === pc.targetId);
   // Un Sort bénéfique donné à un adversaire de son lanceur sert le camp de cette cible.
   const sens = cible && !spellIsOffensive(spell, cat) && effectivelyHostile(caster, cible) ? -1 : 1;

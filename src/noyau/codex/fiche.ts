@@ -129,6 +129,8 @@ export interface CodexItem {
    *  par `CodexEntry` — c'est la provenance des documents SANS livre (AGENTS.md règle 7). */
   maison?: string;
   source?: CodexSource | null;
+  /** Les autres emplacements de l'entrée (`alsoIn` de l'enveloppe), chacun sa citation. */
+  aussiDans?: (CodexSource & { quote?: string })[];
   /** Statbloc COMPACT (bande parchemin en tête de fiche) : profil imprimé (M + 10 caracs + Blessures)
    *  + traits en chips cross-réf. Projection data-driven (catégorie créatures). */
   statblock?: { profile: CodexFact[]; traits: CodexRow[] };
@@ -164,12 +166,12 @@ export function aLaLecture(fiche: FicheDeSpec): CodexItem {
  *
  * `source` passe TOUJOURS par `src()` : `d.source` brut porte l'**id** du livre, et l'imprimer
  * afficherait `livre-de-base` au lieu de l'abréviation `LDB` (cf. `CodexSource` ci-dessus).
- * `desc`, `maison` ET `source` ne sont posées que si la donnée les porte : un champ absent reste ABSENT
+ * `desc`, `maison`, `source` ET `alsoIn` ne sont posées que si la donnée les porte : un champ absent reste ABSENT
  * (ni `undefined`, ni `null`) — la clé même est l'observable, gelée par `registry-enveloppe.test.ts`.
  * `extras` est fusionné APRÈS le défaut — un `label`/`desc` fourni par la spec l'emporte.
  */
 export function depuisEnveloppe<E extends Partial<FicheDeSpec>>(
-  d: Pick<EnveloppeDocument, 'id' | 'label' | 'desc' | 'source' | 'maison'>,
+  d: Pick<EnveloppeDocument, 'id' | 'label' | 'desc' | 'source' | 'maison' | 'alsoIn'>,
   extras: E | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): FicheDeSpec & E {
@@ -178,6 +180,7 @@ export function depuisEnveloppe<E extends Partial<FicheDeSpec>>(
   if (s) base.source = s;
   if (d.desc !== undefined) base.desc = d.desc;
   if (d.maison !== undefined) base.maison = d.maison;
+  if (d.alsoIn) base.aussiDans = d.alsoIn.map((l) => ({ ...src(l, cat)!, ...(l.quote === undefined ? {} : { quote: l.quote }) }));
   return { ...base, ...extras } as FicheDeSpec & E;
 }
 
@@ -415,18 +418,14 @@ function crewTargetLabel(cible: CrewTarget, cat: Catalogue): string {
 
 /** Libellé FR d'une entrée de `production`/`surplus`/`demande` d'un Port (`naval-ports.json`) ou d'un Lieu relevé
  *  (`locations.json`), et sa précision, indice ou nature : le
- *  catalogue `cargoes.json` porte tout le vocabulaire de la colonne. Une MARCHANDISE ouvre un lien
- *  cross-réf vers sa fiche ; un MARQUEUR (`echangeable: false`, MDG 81 l.15) n'a pas de fiche — il
- *  s'annonce en texte simple, avec son qualificatif `hint` lu EN DONNÉE (« plaque tournante » /
- *  « rien à échanger »), jamais un suffixe codé ici ni un texte par id. */
+ *  catalogue `cargoes.json` porte tout le vocabulaire de la colonne. Un marqueur (`echangeable: false`) dit son `hint`.
+ *  MDG 81 l.15 */
 export function cargoRow(id: string, qty: number | string | undefined, cat: Catalogue): CodexRow {
   const entry = garanti(entreeDe('cargoes', id, cat), id, 'marchandise');
   const { label } = entry;
   const nom = !isEchangeable(entry) && entry.hint ? `${label} (${entry.hint})` : label;
   const show = qty != null ? `${nom} (${qty})` : nom;
-  // Repli : une cargaison NON échangeable n'a pas de fiche à ouvrir — pastille NUE, jamais un
-  // paragraphe de prose au milieu des pastilles voisines (même classe que les Possessions).
-  return entry && isEchangeable(entry) ? { t: 'ref', category: 'cargoes', id: entry.id, label, show } : { t: 'chip', label: show };
+  return { t: 'ref', category: 'cargoes', id: entry.id, label, show };
 }
 
 /** Fait signé (« +10 % », « −20 », « 0 ») — évite de dupliquer le ternaire de signe à chaque site. */

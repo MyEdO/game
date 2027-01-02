@@ -2,6 +2,7 @@
  * Ce qu'un coup fait aux AUTRES attend le Destin de sa victime : « Comment ça a pu rater ? » (LDB 17 l.32) le fait tomber
  * avec le coup ; « Meurs un autre jour » (l.31), le refus, ou un porteur sans Destin le gardent. #2965
  */
+import { applyOps } from '../engine/ops';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroDuDuel, INCANTATION_CRITIQUE, MELEE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
@@ -94,6 +95,15 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
       expect(lire(d)).toEqual(porte);
     });
   }
+
+  it.each([['eviter', 4], ['survivre', 4], ['accepter', 3]] as const)('l’attaquant au Cœur de traître gagne le Destin que son coup fait perdre : %s (LDB 46 l.79)', (issue, attendu) => {
+    const { banc, H, E } = duel();
+    E.fate = 3;
+    applyOps(E, [{ op: 'regainDeFortune', jusqua: 'intermedeOuTrahison', rendTout: true }], { idNeuf: idsDeTest, auteurId: null, catalogue: banc.getState().catalogue });
+    coupLetal(banc, H, E);
+    trancher(banc, H, issue);
+    expect(vivant(banc, E.id).fate).toBe(attendu);
+  });
 
   for (const groupe of [false, true]) {
     it.each([['eviter', 1], ['survivre', 0], ['accepter', 1]] as const)(`l’échange perdu par E, dont le Critique tue H, garde son issue${groupe ? ', réserves de camp' : ''} (LDB 14 l.3, l.217) : %s`, (issue, deH) => {

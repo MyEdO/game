@@ -400,7 +400,7 @@ describe('l’éditeur de carte au poste, une scène bâtie de bout en bout', ()
     presser('outil/prop'); cliquerLaCase(5, 4); presser('outil/select'); cliquerLaCase(5, 4); presser('entite/cap/E');
     presser('outil/heroStart'); cliquerLaCase(3, 5);
     presser('outil/zone'); presser('zone/trigger'); tirerPar([[6, 4], [7, 5], [8, 6]]);
-    expect((e.vue.zones['editeur.validation'][0] as Ligne).texte).toMatch(/^Validation : 0 erreur\(s\)/);
+    expect((e.vue.zones['editeur.validation'][0] as Ligne).texte).toMatch(/^Validation : 0 erreur/);
     expect(editer(boutonDe(e, 'tester').jeu).essai, 'la scène bâtie se met à l’essai').toBeDefined();
 
     const enregistree = editer(boutonDe(e, 'enregistrer').jeu);
@@ -421,7 +421,7 @@ describe('l’éditeur de carte au poste, une scène bâtie de bout en bout', ()
     const { editer: rouvrir } = auPoste();
     const rouverte = rouvrir({ ouvrir: servi.id, projet: reluDuDepot(enregistree.depot!.texte) });
     const relue = editer(boutonDe(rouverte, `scenes/${neuve.id}`).jeu);
-    expect((relue.vue.zones['editeur.validation'][0] as Ligne).texte, 'rouverte du dépôt, la porte la lit et la validation ne dit aucune erreur').toMatch(/^Validation : 0 erreur\(s\)/);
+    expect((relue.vue.zones['editeur.validation'][0] as Ligne).texte, 'rouverte du dépôt, la porte la lit et la validation ne dit aucune erreur').toMatch(/^Validation : 0 erreur/);
   });
 });
 

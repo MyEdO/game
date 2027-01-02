@@ -25,14 +25,14 @@ import {
   valeurFR,
 } from '../fiche';
 import { groupesDeRemedes, libelleDuGroupeDeRemedes } from '../../../engine/remedesDuCommerce';
-import { pluriel, t as tr } from '../../../i18n';
+import { t as tr } from '../../../i18n';
 import { damageString } from '../../../engine/items/arme';
 import { armeDeriveeDe } from '../../../engine/items/armesDuPorteur';
 import { gabaritDuCatalogue } from '../../../engine/items/gabarit';
 import { itemCapabilitiesSchema } from '../../../data/schemas/grammaire/valeurs/armes';
 import { formatDice } from '../../../engine/dice';
 import { ammoRangeModLabel, conditionalDamageNote, rangeSpecLabel } from '../../../engine/weaponStats';
-import { qualityRefLabel, refLabel as refLabelAuCatalogue, weaponGroupLabel } from '../../../data/schemas/catalogue/libelles';
+import { qualityRefLabel, refLabel as refLabelAuCatalogue, testSkillLabel, weaponGroupLabel } from '../../../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { matiereDArmureSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { file as fichierConstructionNavale } from '../../../data/schemas/defs/mer/ship-construction';
@@ -108,7 +108,7 @@ const renvoisDeGardeRobe = (e: EntreeDuDataset<'gardeRobe'>, cat: Catalogue): (C
 
 type QualiteAuCodex = Parameters<typeof qualityRefLabel>[0];
 /** Rangées de référence des Qualités `qualites`, valeur d’Indice comprise. */
-const rangeesDeQualites = (qualites: readonly QualiteAuCodex[] | undefined, cat: Catalogue): CodexRow[] =>
+export const rangeesDeQualites = (qualites: readonly QualiteAuCodex[] | undefined, cat: Catalogue): CodexRow[] =>
   (qualites ?? []).map((q) => idRefRow('qualities', q.id, undefined, qualityRefLabel(q, cat), cat));
 /** AA 48 l.55-65 ; Lustria 38 l.13 */
 const atoutsAuChoixSection = ({ qualities, qualitesAuChoix }: { qualities: readonly QualiteAuCodex[]; qualitesAuChoix?: readonly string[] }, cat: Catalogue) =>
@@ -273,7 +273,7 @@ export const CATEGORIES_EQUIPEMENT = {
           fact('codex.fiche.marchand.rachat', tr('codex.fiche.marchand.partDuPrix', { n: Math.round(m.resaleRate * 100) })),
           fact('codex.fiche.marchand.majoration', m.buyMarkup ? tr('codex.fiche.marchand.partDuPrix', { n: Math.round(m.buyMarkup * 100) }) : null),
           fact('codex.fiche.marchand.marchandage', m.bargainSkill),
-          fact('codex.fiche.marchand.reassort', m.restockDays ? tr('codex.fiche.marchand.jours', { n: m.restockDays, s: pluriel(m.restockDays) }) : null),
+          fact('codex.fiche.marchand.reassort', m.restockDays ? tr('codex.fiche.marchand.jours', { n: m.restockDays }) : null),
           fact('codex.fiche.marchand.unites', m.unitKinds?.map((u) => libelleDeValeur(uniteAchetableSchema, u)).join(', ')),
           fact('codex.fiche.metiers', m.acheteur?.metiers.map((x) => libelleDeValeur(metierDAcheteurSchema, x)).join(', ')),
           fact('codex.fiche.marchand.exclusif', m.acheteur?.exclusif ? tr('codex.fiche.oui') : null),
@@ -323,7 +323,7 @@ export const CATEGORIES_EQUIPEMENT = {
         fact('codex.fiche.coutDeFabrication', a.cout
           ? tr(a.cout.parCapacite ? 'codex.fiche.coutMultiplieParCapacite' : 'codex.fiche.coutMultiplie', { base: libelleDeValeur(baseDeCoutSchema, a.cout.base), facteur: a.cout.facteur })
           : null),
-        fact('codex.fiche.tempsDeCreation', a.semaines ? tr('codex.fiche.semainesDeCreation', { n: a.semaines, s: pluriel(a.semaines) }) : null),
+        fact('codex.fiche.tempsDeCreation', a.semaines ? tr('codex.fiche.semainesDeCreation', { n: a.semaines }) : null),
         fact('codex.fiche.unites', a.unites),
         fact('codex.fiche.rayonDeRune', a.runique?.radiusM ? tr('codex.fiche.rayonDeRune.valeur', { m: a.runique.radiusM }) : null),
         fact('codex.fiche.disponibilite', a.availability && libelleDeValeur(availabilitySchema, a.availability)),
@@ -394,6 +394,8 @@ export const CATEGORIES_EQUIPEMENT = {
       meta: facts(
         signedFact('codex.fiche.capacite', t.capacityPct, ' %'),
         signedFact('codex.fiche.testDeNavigation', t.navTestMod),
+        fact('codex.fiche.cargaisonExposee', t.cargaisonExposee && tr('codex.fiche.cargaisonExposee.parMarin', { lieu: refLabelAuCatalogue('localisationsDeCoque', t.cargaisonExposee.localisation, undefined, cat), n: t.cargaisonExposee.parMarin })),
+        fact('codex.fiche.testDeBarre', t.testDeBarre && testSkillLabel(t.testDeBarre, cat)),
         fact('codex.fiche.belier', t.ram && tr('codex.fiche.belierValeur', { ic: avecSigne(t.ram.ic), ap: avecSigne(t.ram.ap) })),
         fact('codex.fiche.choc', t.choc ? [
           ...(t.choc.qualities ?? []).map((q) => qualityRefLabel(q, cat)),

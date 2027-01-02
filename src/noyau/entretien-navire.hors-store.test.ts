@@ -55,6 +55,7 @@ const ACTIVITE_D_ESSAI: ActivityDef = {
 const REGLE_D_ESSAI: EntreeDuDataset<'regles'> = {
   id: REGLE_DU_LIEU, type: 'regles', label: 'Lieu du Test d’Entretien',
   source: SOURCE_D_ESSAI, desc: 'Modificateurs de lieu injectés pour le test.',
+  tests: [{ id: 'reparer-un-critique', label: 'Réparer un Critique', source: SOURCE_D_ESSAI, test: { skill: { id: 'metier', spec: CHARPENTIER }, difficulty: 'difficile', ou: [{ skill: { id: 'metier', spec: CONSTRUCTEUR }, difficulty: 'difficile' }] } }],
   rangees: [
     { id: 'en-mer', label: 'En mer', famille: 'circonstance', value: -10 },
     { id: 'chantier-specialise', label: 'Au chantier', famille: 'circonstance', value: 30 },

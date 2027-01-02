@@ -14,6 +14,7 @@ import type * as criticalsDef from '../defs/combat/criticals';
 import type * as structureCriticalsDef from '../defs/combat/structure-criticals';
 import type * as artilleryMisfireDef from '../defs/combat/artillery-misfire';
 import type * as crewTestTypesDef from '../defs/mer/crew-test-types';
+import { interpolate } from '../../../i18n/index';
 
 /** CASCADE d'un enjeu de `stakes.json` : la famille de jets qu'il sert — ses valeurs sont celles de
  *  `StakeKey.dataset` (`schemas/defs/regles/stakes.ts`). */
@@ -154,24 +155,24 @@ export function texteDeLEnjeu(key: StakeKey, cat: Catalogue): { texte?: string; 
   return { ...(texte ? { texte } : {}), ...(e.rule ? { foyer: e.rule } : {}) };
 }
 
-/** Un TROU du gabarit d'enjeu : `{nom}`, rempli par la valeur que le flux calcule (`CatalogStake.values`). */
-const TROU_D_ENJEU = /\{(\w+)\}/g;
+/** Un TROU du gabarit d'enjeu : `{nom}`, ou `{nom:singulier|pluriel}`, rempli par la valeur que le flux calcule (`CatalogStake.values`). */
+const TROU_D_ENJEU = /\{(\w+)(?::[^|}]*\|[^}]*)?\}/g;
+const trousDuGabarit = (texte: string): string[] => [...texte.matchAll(TROU_D_ENJEU)].map((m) => m[1]);
 
 /** Le texte d'une référence d'enjeu de catalogue, avec les valeurs calculées par le flux. */
 export function interpolerLEnjeu(
   ref: { key: StakeKey; values?: Record<string, string | number> }, texte: string | undefined,
 ): string | undefined {
-  return texte && sansRenvoiDePage(texte).replace(TROU_D_ENJEU, (_m, nom: string) => {
-    const valeur = ref.values?.[nom];
-    if (valeur == null) throw new Error(`resolveStake('${ref.key.dataset}/${ref.key.kind}') : valeur manquante pour « ${nom} »`);
-    return String(valeur);
-  });
+  if (texte === undefined) return undefined;
+  const manquant = trousDuGabarit(texte).find((nom) => ref.values?.[nom] == null);
+  if (manquant) throw new Error(`resolveStake('${ref.key.dataset}/${ref.key.kind}') : valeur manquante pour « ${manquant} »`);
+  return interpolate(sansRenvoiDePage(texte), ref.values);
 }
 
 /** Les TROUS du texte d'enjeu de la clé sous `cat` ; `undefined` quand la clé ne nomme aucune entrée d'enjeu. */
 export function trousDeLEnjeu(key: CleDEnjeuSaisie, cat: Catalogue): string[] | undefined {
   const lu = texteDeLEnjeu(key, cat);
-  return lu && [...(lu.texte ?? '').matchAll(TROU_D_ENJEU)].map((m) => m[1]);
+  return lu && trousDuGabarit(lu.texte ?? '');
 }
 
 /** L'enjeu authoré ou de catalogue parle-t-il ? Critère d'`enjeuParleSousCatalogue` hors enjeu dérivé. #1117 */

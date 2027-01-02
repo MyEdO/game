@@ -185,7 +185,7 @@ describe('Momentum au cœur 5e, au combat', () => {
     expect(E.map(lu)).toEqual([1, 1]);
     expect(banc.getState().battle!.log.slice(n).map((l) => l.entree), 'le raté, puis le gain de chaque adversaire, le vainqueur du Test en dernier').toEqual([
       esquive(H, E[0], false),
-      ...[E[1], E[0]].map((e) => ({ sorte: 'fait', fait: { genre: 'avantage', cible: e.id, camp: 'ennemis', valeur: 1, total: 1, unite: 'momentum' }, nom: nomDe(e) })),
+      ...[E[1], E[0]].map((e) => ({ sorte: 'fait', fait: { genre: 'avantage', cible: e.id, camp: 'ennemis', valeur: 1, total: 1, unite: 'momentum' }, nom: nomDe(e), ...(e === E[0] ? { source: { entite: { kind: 'action', id: 'desengagement' } } } : {}) })),
     ]);
   });
 

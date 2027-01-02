@@ -394,7 +394,7 @@ export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, coutCh
  *  CRB 101 l.5 (maison) ; MyEdO/game#7017 ; MyEdO/game#7115 ; MyEdO/game#7216 */
 export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('setObjective'),
-  id: z.string(),
+  id: z.string().min(1, 'id vide.'),
   /** Le nom de l'affaire, court, qu'affiche le rail du carnet ; le récit est `desc`. MyEdO/game#7024 */
   titre: z.string().min(1, 'titre vide.'),
   ...scheduleShape,

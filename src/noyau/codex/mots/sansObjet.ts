@@ -58,6 +58,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'abregerLaFracture': return t('op.sansFractureAAbreger', { name });
     case 'reduceDiseaseDays': return t('rest.noDiseaseToBless', { name, ciblee: r.ciblee ? t('rest.fragTargeted') : '', benie: r.benie ? t('rest.fragAlreadyBlessed') : '' });
     case 'aideMedicale': return t('op.sansAideMedicaleAttendue', { name });
+    case 'toilette': return t('op.sansSouillure', { name });
     case 'nourrir': return t(`sansObjet.nourrir.${r.cause}`, { name });
     case 'heal': return r.perdues ? t('op.sansSoinAApporter.exposition', { name, volet: t(`step.${r.perdues}`) }) : t('op.sansSoinAApporter', { name });
     case 'suppressSymptom': return t('op.sansInfectionATraiter', { name });
@@ -117,7 +118,7 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
         ? t('cf.critiqueSansObjet', { name, critique: refLabel('rangeesDeCritiqueDeCoque', { id: r.rangee }, undefined, cat), par: refLabel('rangeesDeCritiqueDeCoque', { id: r.par }, undefined, cat) })
         : t('cf.localisationSansObjet', { name, loc: refLabel('localisationsDeCoque', { id: r.localisation }, undefined, cat), vers: refLabel('localisationsDeCoque', { id: r.vers }, undefined, cat) });
       if (r.cause === 'armure' || r.cause === 'localisationAbsente') return t(r.cause === 'armure' ? 'cf.critiqueIgnoreParLArmure' : 'cf.critiqueLocalisationAbsente', { name, loc: locationLabel(r.localisation, r.forme) });
-      return t(r.cause === 'immunite' ? 'cf.critiqueImmunite' : r.cause === 'sansTable' ? 'cf.coqueSansCritique' : r.cause === 'equipageEpargne' ? 'cf.equipageEpargne' : 'cf.critiquePremiereDuJour', { name });
+      return t(r.cause === 'immunite' ? 'cf.critiqueImmunite' : r.cause === 'sansTable' ? 'cf.coqueSansCritique' : r.cause === 'equipageEpargne' ? 'cf.equipageEpargne' : r.cause === 'mortSubite' ? 'cf.critiqueMortSubite' : 'cf.critiquePremiereDuJour', { name });
     case 'vapeurPercee': return t('cf.vapeurPercee', { name, etat: refLabel('etats', { id: r.etat }, undefined, cat) });
     case 'etatEcarte': return t('cf.etatEcarteParLArmure', { name, loc: locationLabel(r.localisation, r.forme), etat: refLabel('etats', { id: r.etat }, undefined, cat) });
     case 'imparfaiteAbsorbee': return r.par ? t('sansObjet.imparfaiteEvitee', { name, source: libelleDeLEntite(r.par, cat) }) : t('cf.composanteAbsorbe', { name });

@@ -14,7 +14,7 @@ import {
   factureSchema,
   faitDeBatailleSchema,
 } from '../valeurs/enums';
-import { echelonDeStatutSchema, favorLevelSchema, statutSchema } from '../valeurs/recolte';
+import { ecartDeStatutSchema, echelonDeStatutSchema, favorLevelSchema, statutSchema } from '../valeurs/recolte';
 import { objetDonneSchema } from '../valeurs/objets';
 import { armeAdverseSchema, marqueurDeGroupeSchema, hitLocationSchema } from '../valeurs/armure';
 import { charKeySchema } from '../valeurs/profil';
@@ -188,10 +188,6 @@ const hasConditionDe = (regimeDuTalent: RegimeDePorteur) => z.discriminatedUnion
 ]);
 export const hasConditionSchema = hasConditionDe('specSeule');
 
-/** Ce que mesure un écart de Statut (`ecartDeStatuts`, `engine/social.ts`). LDB 08 l.9-11 */
-export const ecartDeStatutSchema = enumNomme({ echelon: 'en Échelons, de −2 à 2', statut: 'qui est au-dessus : 1, 0 ou −1' });
-export type EcartDeStatut = z.output<typeof ecartDeStatutSchema>;
-
 const charRefSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" } });
 /** L'État dont une comparaison lit les pions, ou ceux dont elle lit la somme, tous sous une liste vide. LDB 43 l.42 ; PDTC 27 l.91 */
 const etatsComptesSchema = z.union([variante('Un État', idDe('etat')), variante('Plusieurs États', listeSansCle(z.array(idDe('etat'))))]);
@@ -201,7 +197,7 @@ const compareSubjectSchema = z.union([
   charRefSchema,
   nommerChamps(z.strictObject({ who: actorRefSchema, skill: ref('skill') }), { who: { label: "acteur" }, skill: { label: "compétence" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, dosesDuJour: ref('trapping') }), { who: { label: "acteur" }, dosesDuJour: { label: "doses prises ce jour" } }),
-  nommerChamps(z.strictObject({ who: actorRefSchema, ecart: ecartDeStatutSchema }), { who: { label: "acteur" }, ecart: { label: "écart de Statut avec l’autre acteur" } }),
+  nommerChamps(z.strictObject({ who: actorRefSchema, ecart: ecartDeStatutSchema }), { who: { label: "acteur" }, ecart: { label: "écart de Statut avec l’autre acteur", hint: "En Échelons, de −2 à 2 ; en Statut, qui est au-dessus : 1, 0 ou −1" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, ecartAvecLeLieu: z.literal('echelon') }), { who: { label: "acteur" }, ecartAvecLeLieu: { label: "écart d’Échelon avec l’établissement où se tient le groupe" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, jauge: ref('jauge') }), { who: { label: "acteur" }, jauge: { label: "score de la jauge", hint: "D’un navire : celle du bord où il se tient" } }),
   variante('Dé tiré', nommerChamps(z.strictObject({ tire: z.string().min(1), de: z.lazy(() => formulaSchema).optional(), auMJ: z.literal(true).optional() }), { tire: { label: 'valeur liée', texte: { regime: 'technique' } }, de: { label: 'tirage', hint: 'Absent : le tirage que le même enchaînement a défini sous ce nom' }, auMJ: { label: 'lu du meneur seul', hint: 'Le dé tombe sans fenêtre ni annonce aux joueurs' } })),
@@ -531,7 +527,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     }).superRefine((c, ctx) => {
       if ([c.groupes, c.cibleDuSort, c.echelon].filter((x) => x !== undefined).length !== 1) ctx.addIssue({ code: 'custom', path: ['groupes'], message: 'interlocuteur : exactement l’un de `groupes`, `cibleDuSort` et `echelon`.' });
     }), { kind: { label: "type" }, echelon: { label: "d’Échelon" }, groupes: { label: "groupes", texte: { regime: "technique" } }, cibleDuSort: { label: "celui que le Sort vise", texte: { regime: "technique" } } }), 'conditionDe', 'condition.interlocuteur'))),
-    variante('Écart de Statut avec l’interlocuteur', reservee('ecartAvecLInterlocuteur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ecartAvecLInterlocuteur'), ecart: ecartDeStatutSchema, op: compareOpSchema, value: z.number().int() }), { kind: { label: "type" }, ecart: { label: "écart du testeur" }, op: { label: "opération" }, value: { label: "valeur" } }), 'conditionDe', 'condition.ecartAvecLInterlocuteur'))),
+    variante('Écart de Statut avec l’interlocuteur', reservee('ecartAvecLInterlocuteur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ecartAvecLInterlocuteur'), ecart: ecartDeStatutSchema, op: compareOpSchema, value: z.number().int() }), { kind: { label: "type" }, ecart: { label: "écart du testeur", hint: "En Échelons, de −2 à 2 ; en Statut, qui est au-dessus : 1, 0 ou −1" }, op: { label: "opération" }, value: { label: "valeur" } }), 'conditionDe', 'condition.ecartAvecLInterlocuteur'))),
     variante('Cible de l’affliction ou du Sort en vue', reservee('cibleEnVue', conditionCibleEnVueSchema)),
     variante('Environnement de la scène', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('environnement'), est: environnementDeSceneSchema }), { kind: { label: "type" }, est: { label: "environnement" } }), 'conditionDe', 'condition.environnement')),
     variante('Tenant d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('tenant'), lieu: refDeLieuSchema.optional(), tenant: tenantDesigneSchema.nullable() }), { kind: { label: "type" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }), 'conditionDe', 'condition.tenant')),
@@ -612,8 +608,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('La jungle avance sur un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('jungle'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.jungle')),
     // Lustria 84 l.29 ; Lustria 85 l.23 ; MyEdO/game#7115
     variante('Un objet grevé au profit d’une faction est détenu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('grief'), lese: ref('faction'), detenu: z.literal(true).optional() }), { kind: { label: "type" }, lese: { label: "faction lésée" }, detenu: { label: "par la compagnie" } }), 'conditionDe', 'condition.grief')),
-    // MyEdO/game#5215
-    variante('La compagnie est de la faction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('factionDuGroupe'), faction: ref('faction') }), { kind: { label: "type" }, faction: { label: "faction" } }), 'conditionDe', 'condition.factionDuGroupe')),
+    // `faction` nulle : elle n'en a aucune. MyEdO/game#5215 ; MyEdO/game#8124
+    variante('La compagnie est de la faction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('factionDuGroupe'), faction: ref('faction').nullable() }), { kind: { label: "type" }, faction: { label: "faction" } }), 'conditionDe', 'condition.factionDuGroupe')),
     // `faction` absente : celle de la compagnie du groupe. MyEdO/game#7430 ; MyEdO/game#5325
     variante('Lieux tenus par une faction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('lieuxTenus'), faction: ref('faction').optional(), min: z.number().int().min(1).optional(), enTete: z.literal(true).optional() }).refine((c) => (c.min === undefined) !== (c.enTete === undefined), { message: 'lieuxTenus : exactement l’un de `min` et `enTete`.' }), { kind: { label: "type" }, faction: { label: "faction" }, min: { label: "minimum" }, enTete: { label: "en tête des factions" } }), 'conditionDe', 'condition.lieuxTenus')),
     // `faction` absente : celle de la compagnie du groupe ; `rivales` : toutes les autres. MyEdO/game#7430 ; MyEdO/game#5325

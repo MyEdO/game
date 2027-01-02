@@ -24,7 +24,7 @@ import { DIR8_DELTA } from '../../geometry/dir8';
 import { jouerFlowEntier } from '../effets/marche';
 import { doAttack } from './porterLeCoup';
 import { sansChoix } from '../infraction';
-import { sizeGap } from '../../engine/size';
+import { sizeGap, tailleCourante } from '../../engine/size';
 import { journaliser } from '../combatLog';
 import { applyOps } from '../../engine/ops';
 import { echelleDesDeplacementsSubis } from '../../engine/trauma';
@@ -86,7 +86,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
           && footprintsOverlap(enFace.pos, footprintN(enFace, get().catalogue), x.pos, footprintN(x, get().catalogue)));
         if (heurtee && op.impact?.attaque) jouerFlowEntier(doAttack(get, set, sansChoix('attaqueSubie'), cible, heurtee));
         // CRB 070 l.559
-        if (heurtee && op.renverse && sizeGap(heurtee.size, corps.size, get().catalogue) <= 0) {
+        if (heurtee && op.renverse && sizeGap(tailleCourante(heurtee), tailleCourante(corps), get().catalogue) <= 0) {
           journaliser(get, set, applyOps(heurtee, [{ op: 'condition', id: { id: COND.aTerre } }], ctx), 'detail', { actorId: heurtee.id });
         }
       }

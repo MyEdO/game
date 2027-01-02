@@ -37,6 +37,7 @@ import {
   hommesDuDu,
   hommesEnNombre,
   montantDuDu,
+  nomsDesPrises,
   prixDuPresent,
   propositionDe,
   propositionRecue,
@@ -77,7 +78,7 @@ export interface PorteParole { id: string; nom: string; role: string; heros: Com
 
 /** Les refus qui disent qu'un geste n'a pas lieu d'être entre ces deux-là, maintenant : il ne se propose pas. */
 const SANS_OBJET: ReadonlySet<RaisonDuRefus['motif']> = new Set([
-  'regleEteinte', 'compagnieHorsDeLaPartie', 'aucunTour', 'neTraitePas', 'dejaLies', 'dejaDesSiens', 'dejaEnPaix', 'sertUnAutre', 'nulAMarier', 'sansProposition', 'dejaBienVu', 'sansAccord', 'rienADevoir',
+  'regleEteinte', 'compagnieHorsDeLaPartie', 'aucunTour', 'neTraitePas', 'neVeutPasDArgent', 'rienARendre', 'dejaLies', 'dejaDesSiens', 'dejaEnPaix', 'sertUnAutre', 'nulAMarier', 'sansProposition', 'dejaBienVu', 'sansAccord', 'rienADevoir',
   'dejaVerse', 'sansTroupe', 'tientDejaUnLieu', 'neSeDemandePas', 'sansEnnemi', 'sansRefus', 'accordATerme', 'tropFaible', 'mariageIndissoluble', 'nAssiegePas', 'garnisonCommandee', 'neFaitPasDePrisonniers', 'lieuNonCommande', 'placeLibre', 'ordreNonOffert',
   'dejaLouee', 'contratEnCours', 'pasDesSiens', 'capitaineEnPlace', 'sonPropreCamp', 'chefLoyal',
 ] satisfies RaisonDuRefus['motif'][]);
@@ -120,7 +121,7 @@ function propositions(s: EnJeu, faction: Id<'faction'>): GesteDuService[] {
     if (refus && SANS_OBJET.has(refus.motif)) return [];
     const dr = drQuIlFaut(enjeuxDe(s, x));
     const chances = Math.max(0, ...des.map((d) => d.filter((obtenu) => obtenu >= dr).length));
-    if (!refus && chances === 0) return [];
+    if ((!refus || refus.motif === 'neSeComprennentPas') && chances === 0) return [];
     const dot = dotDe(s, x);
     return [{
       id: ['proposer', id, ...(doit ? [] : ['recu'])].join('/'), libelle: t('porteParole.dire', { parole: paroleDe(s, x) }),
@@ -143,7 +144,7 @@ function gestesEnversLaFaction(s: EnJeu, faction: Id<'faction'>): GesteDuService
   const niveau = refusee && natureDe(s, refusee).faveur;
   const accord = x ? nomDeLAccord(s, x) : '';
   const prixDe: Partial<Record<GesteEnversUneFaction, () => GesteDuService['prix']>> = { present: () => prixDuPresent(s, groupe), ...(lie ? { verserEnArgent: () => montantDuDu(s, lie) } : {}) };
-  const gestes = GESTES_ENVERS_UNE_FACTION.filter((g) => (g === 'accepter' || g === 'refuser' ? recue : g === 'promettreUneFaveur' ? refusee : g === 'present' || lie));
+  const gestes = GESTES_ENVERS_UNE_FACTION.filter((g) => (g === 'accepter' || g === 'refuser' ? recue : g === 'promettreUneFaveur' ? refusee : g === 'rendre' || g === 'present' || lie));
   return [
     ...gestes.flatMap((geste): GesteDuService[] => {
       const refus = refusEnversLaFaction(s, groupe, faction, geste);
@@ -151,6 +152,7 @@ function gestesEnversLaFaction(s: EnJeu, faction: Id<'faction'>): GesteDuService
       const g: GesteDuService = { id: geste, libelle, geste: { verbe: 'traiterAvecUneFaction', args: [groupe, faction, geste] }, refus };
       if (geste === 'accepter') return [{ ...g, note: termes(s, recue!) }];
       if (geste === 'promettreUneFaveur') return siPropose({ ...g, note: termes(s, refusee!) });
+      if (geste === 'rendre') return siPropose({ ...g, note: nomsDesPrises(s, groupe, faction).join(', ') });
       return siPropose(g).map((vu) => {
         const prix = prixDe[geste]?.();
         return { ...vu, ...(prix ? { prix } : {}) };

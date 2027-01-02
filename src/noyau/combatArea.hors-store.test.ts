@@ -82,14 +82,15 @@ const mkHit = (attacker: Combatant, primaryTarget: Combatant, weapon: Weapon, da
   ({ passe: PASSE, attacker, primaryTarget, weapon, damage, jet: { roll: 31, critical: false }, issue: issueDeMarge(0), location: 'corps', distanceTiles });
 
 describe('le catalogue de la partie sur un banc 4e (LDB 62 l.252 ; CRB 038 l.96-98)', () => {
-  it.each([false, true])('à zéro exact le figurant secondaire subit la Mort Subite du CRB, décès choisi %s', (deces) => {
+  it.each([false, true])('à zéro exact le figurant secondaire subit la Mort Subite du CRB, meurt subitement : %s', (deces) => {
     const explosion = 'explosion-du-crb-de-test';
-    const catalogue = catalogueDuDuel({ coeur: '5e', regles: { 'combat-mort-subite-deces': deces } },
+    const catalogue = catalogueDuDuel({ coeur: '5e', regles: {} },
       { qualities: [qualiteDeFixture(explosion, { explosion: 'radius' })] });
     const atk = shooter();
     const cible = foe('cible', 4, 0);
     const proche = foe('voisin', 5, 0, 3);
     proche.porteurDeFiche = FICHE_DE_TEST;
+    if (deces) proche.meurtSubitement = true;
     const { get, set } = mountBattle([atk, cible, proche]);
     const partie = () => ({ ...get(), catalogue });
     const hit = mkHit(atk, cible, rangedWeapon([{ id: explosion, value: 2 }]), 6, 4);

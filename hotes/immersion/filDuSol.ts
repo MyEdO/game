@@ -1,6 +1,6 @@
 /** Le relevé du sol d’une ville. MyEdO/game#7374 */
 import { champDuSol } from './champDuSol';
-import { tenirLeFil } from './filDeTravail';
+import { tenirLeFil } from '../kit/filDeTravail';
 
 tenirLeFil(
   async (demande: Parameters<typeof champDuSol>) => champDuSol(...demande),

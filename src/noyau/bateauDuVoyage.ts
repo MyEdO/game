@@ -16,7 +16,7 @@ import { entreeDeNarration } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { possessionCapacity, possessionLabel, possessionLoadEnc, type Possession, type PossessionLocation } from '../engine/possession';
-import { effectiveSize, sizeShipboardEnc } from '../engine/size';
+import { sizeShipboardEnc, tailleCourante } from '../engine/size';
 import type { BateauDesVoyageurs } from '../engine/travelStages';
 import { vehicleCombatant } from '../engine/vehicle';
 import { maxBy } from '../engine/pick';
@@ -79,7 +79,7 @@ export const bateauArrete = (p: BateauPossede, cat: Catalogue): boolean =>
 export function chargeHorsVrac(s: EtatDuQuai, id: IdDeCompagnie, p: BateauPossede): number {
   const cat = catalogueDu(s);
   const places = entreeDe('vehicles', p.vehicleId, cat)?.ship?.crew ?? 0;
-  return gensABord(s, id).slice(places).reduce((enc, h) => enc + sizeShipboardEnc(cat)[effectiveSize(h.size)], possessionLoadEnc({ ...p, cargo: [] }, s.possessions, cat));
+  return gensABord(s, id).slice(places).reduce((enc, h) => enc + sizeShipboardEnc(cat)[tailleCourante(h)], possessionLoadEnc({ ...p, cargo: [] }, s.possessions, cat));
 }
 
 /** Pourquoi le bateau `p` de la compagnie `id` ne part pas : trop peu de bras pour lui, ou trop chargé de ce qu'il porte et de ceux

@@ -19,6 +19,11 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { fixtureText } from '../i18n/fixtureText';
 import { emptyScene } from './monde/sceneNeuve';
+import { regles } from '../data';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { remplacerLesEntrees } from '../data/catalogueAvec.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { composer } from '../data/schemas/catalogue/catalogue';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -80,6 +85,15 @@ describe('attaque déclarée du joueur', () => {
       stake: { key: { dataset: 'flux', kind: 'main-ensanglantee-test' } }, meta: { mainGatee: 'main', coupRetenu: { mode: 'declaration' } },
     });
     expect(attaqueEnCours(banc.getState())).toBeNull();
+  });
+
+  it('sa Caractéristique et sa Difficulté sont celles de la fiche des Blessures critiques', () => {
+    const { composition } = catalogueDuProcessus();
+    const fiche = { ...regles.find((r) => r.id === 'blessures-critiques')!, mainEnsanglantee: { characteristic: 'agilite', difficulty: 'difficile' } };
+    banc = ouvrirLeBanc({ catalogue: composer({ ...BIBLIOTHEQUE, ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', [fiche]) }, composition) });
+    const { h, f } = setup(mkHero(bleeding()), mkFoe('f'));
+    declarer(h, f, 'm');
+    expect(etape()).toMatchObject({ target: 10, difficulty: 'difficile' });
   });
 
   it('main non gatée : la fenêtre d’attaque s’ouvre aussitôt', () => {

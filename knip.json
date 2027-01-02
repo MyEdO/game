@@ -35,7 +35,6 @@
     "hotes/godot/asset/evaluateur/gardes/{etirement,poids,silhouettes}.ts!",
     "hotes/ancien/editeur/page.ts!",
     "hotes/pions/compendium/page.ts!",
-    "hotes/pions/tourner.ts!",
     "hotes/pions/{animation,cinematiques,galerie,galerieDesDecors,plancheDuKit}.ts!",
     "src/scenes/villes/interieurs.ts!"
   ],

@@ -5,13 +5,14 @@ import { dataLabel } from '../../../data/schemas/dataLabel';
 import type { CreneauHoraire } from '../../../engine/clock';
 import { type Echelle, estContinue, sceneMetresPerTile } from '../../../geometry/grid';
 import type { PlayerText } from '../../../i18n/playerText';
-import { pluriel, t } from '../../../i18n';
+import { t } from '../../../i18n';
 import { type Catalogue, collectionDuCatalogue, entreeDe, libelleDe } from '../../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../../lib/garanti';
 import { groupesLabel, refLabel } from '../../../data/schemas/catalogue/libelles';
 import { type ActorRef, type CompareOp, type CompareSubject, type PartySelector, designeLArgument } from '../../../engine/conditionsDuFlux';
 import { type Condition, type NoeudDeRepartition } from '../../../engine/flowCore';
-import { type EcartDeStatut, abimeDuBateauSchema, capaciteDeCombatSchema, domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
+import { abimeDuBateauSchema, capaciteDeCombatSchema, domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
+import type { EcartDeStatut } from '../../../data/schemas/grammaire/valeurs/recolte';
 import {
   effetDesigne,
   factionEcrite,
@@ -33,7 +34,7 @@ import { libelleDEtat } from '../libellesNarratifs';
 import { formatMoney, fromBrass, libelleDuStatut, libelleDEchelon } from '../../../engine/money';
 import { seuilDuPalier } from '../../../engine/paliersDeTest';
 import { getTestPolicy } from '../../../engine/testPolicy';
-import { assertNever, humanizeFormula, nombreEtParDR, plural } from './nombres';
+import { assertNever, humanizeFormula, nombreEtParDR } from './nombres';
 import { libelleDeValeur, valeursSous } from '../../../data/schemas/grammaire/meta';
 import { saisonSchema } from '../../../data/schemas/grammaire/valeurs/meteo';
 import {
@@ -59,7 +60,7 @@ import { marqueDeLaSorte } from '../../../engine/croissances';
  *  cases, en cases sinon. LDB 15 l.12 */
 export const distanceEnMots = (distance: number, echelle?: Echelle): PlayerText => (estContinue(echelle)
   ? t('distance.metres', { m: (Math.round(distance * echelle.metresParUnite * 10) / 10).toLocaleString('fr-FR') })
-  : t('distance.cases', { n: distance, s: pluriel(distance) }));
+  : t('distance.cases', { n: distance }));
 
 /** L'objet `id` et l'article indéfini de son `accord`. */
 const nomAvecArticle = (id: string, cat: Catalogue): string =>
@@ -189,7 +190,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'touches': return t('codex.c.touches', { op: opWord(c.op, neg), valeur: c.value });
     case 'incantationCritique': return t(neg ? 'codex.c.incantationCritique.non' : 'codex.c.incantationCritique');
     case 'activitesDuGroupe':
-      if (c.who) return t(neg ? 'codex.c.activitesDuHeros.non' : 'codex.c.activitesDuHeros', { sujet: sujetDuGroupe(c.who), n: c.atLeast, s: plural(c.atLeast, '', 's') });
+      if (c.who) return t(neg ? 'codex.c.activitesDuHeros.non' : 'codex.c.activitesDuHeros', { sujet: sujetDuGroupe(c.who), n: c.atLeast });
       return t(neg ? 'codex.c.activitesDuGroupe.non' : 'codex.c.activitesDuGroupe', { n: c.atLeast });
     case 'location': return t(neg ? 'codex.c.location.non' : 'codex.c.location', { loc: HIT_LOCATION_LABELS[c.is] });
     case 'attackKind': return t(neg ? 'codex.c.attackKind.non' : 'codex.c.attackKind', { type: libelleDeValeur(attackKindSchema, c.is) });
@@ -418,7 +419,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'grief': return c.detenu
       ? t(neg ? 'codex.c.grief.detenu.non' : 'codex.c.grief.detenu', { faction: factionEcrite(c.lese, cat) })
       : t(neg ? 'codex.c.grief.non' : 'codex.c.grief', { faction: factionEcrite(c.lese, cat) });
-    case 'factionDuGroupe': return t(neg ? 'codex.c.factionDuGroupe.non' : 'codex.c.factionDuGroupe', { faction: factionEcrite(c.faction, cat) });
+    case 'factionDuGroupe': return c.faction === null ? t(neg ? 'codex.c.factionDuGroupe.sans.non' : 'codex.c.factionDuGroupe.sans') : t(neg ? 'codex.c.factionDuGroupe.non' : 'codex.c.factionDuGroupe', { faction: factionEcrite(c.faction, cat) });
     case 'lieuxTenus': return c.min === undefined
       ? t(neg ? 'codex.c.lieuxTenus.enTete.non' : 'codex.c.lieuxTenus.enTete', { faction: factionEcrite(c.faction, cat) })
       : t(neg ? 'codex.c.lieuxTenus.non' : 'codex.c.lieuxTenus', { faction: factionEcrite(c.faction, cat), min: c.min });

@@ -37,7 +37,7 @@ describe('materials.json — un document, trois domaines, une disjonction gardé
   it('une clé ÉTRANGÈRE à son domaine est refusée, en nommant le domaine et la clé', () => {
     const doc = clone();
     uneDe(doc, 'prop').N = '#a04836';
-    expect(refus(doc).join(' ')).toMatch(/« N » n’appartient qu’au\(x\) cas domain « roof » — refusée sur « .+ » \(domain « prop »\)/);
+    expect(refus(doc).join(' ')).toMatch(/« N » n’appartient qu’au cas domain « roof » — refusée sur « .+ » \(domain « prop »\)/);
   });
 
   it('une clé REQUISE par le domaine est exigée, en nommant le domaine et la clé', () => {
@@ -74,7 +74,7 @@ describe('materials.json — un document, trois domaines, une disjonction gardé
   it('le PLAN vu du dessus est UNIQUE dans le dataset : zéro marqueur est refusé, en le chiffrant', () => {
     const doc = clone();
     delete doc.find((e) => e.vueDeDessus === true)!.vueDeDessus;
-    expect(refus(doc).join(' ')).toMatch(/0 entrée\(s\) marquée\(s\) « plan vu du dessus »/);
+    expect(refus(doc).join(' ')).toMatch(/0 entrée marquée « plan vu du dessus »/);
   });
 
   it('…et DEUX marqueurs le sont aussi, en les NOMMANT', () => {
@@ -82,6 +82,6 @@ describe('materials.json — un document, trois domaines, une disjonction gardé
     const couvrante = doc.find((e) => e.domain === 'roof' && e.couverture === true)!;
     delete couvrante.couverture;
     couvrante.vueDeDessus = true;
-    expect(refus(doc).join(' ')).toMatch(new RegExp(`2 entrée\\(s\\) marquée\\(s\\) « plan vu du dessus ».*${couvrante.id}`));
+    expect(refus(doc).join(' ')).toMatch(new RegExp(`2 entrées marquées « plan vu du dessus ».*${couvrante.id}`));
   });
 });

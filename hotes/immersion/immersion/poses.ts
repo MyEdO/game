@@ -90,7 +90,7 @@ let visite = 0;
 
 /** Un décor rigide garde le repère du GLB. Son origine est l'ancre de sa recette au pied du décor. Un véhicule remisé (`PropData.vehicule`) prend le modèle de sa coque, sa quille ou ses roues au pied du décor. */
 export async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], cat: JeuDuNoyau['catalogue'], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis,
-  abriDe: (p: Pt, hM: number) => Abri, sources: readonly SourceDeLumiere[], pauvre: (p: Pt) => boolean, ouverture?: { depart: Pt; respirer: Respirer; signal: AbortSignal }) {
+  abriDe: (p: Pt, hM: number) => Abri, sources: readonly SourceDeLumiere[], pauvre: (p: Pt) => boolean, ouverture?: { depart: Pt; respirer: Respirer; signal: AbortSignal; avancer: (part: number) => void }) {
   const signal = ouverture?.signal;
   signal?.throwIfAborted();
   const couleurs = new Map(sources.map((s) => [s.cle, s.couleur]));
@@ -119,6 +119,7 @@ export async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], cat: Jeu
   const chargeur = new GLTFLoader(gestion);
   const decors: GroupeDePoses[] = [], decorsServis = new Set<string>();
   const groupes = [...parProp].sort(([, a], [, b]) => a.distance - b.distance);
+  let faits = 0;
   const interrompre = () => gestion.abort();
   signal?.addEventListener('abort', interrompre, { once: true });
   try {
@@ -140,8 +141,10 @@ export async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], cat: Jeu
         if (erreur instanceof DOMException && erreur.name === 'AbortError') throw erreur;
         console.warn(`Décor ${modele} indisponible, conservation du volume.`, erreur);
       }
+      ouverture?.avancer(++faits / groupes.length);
     });
     signal?.throwIfAborted();
+    if (!groupes.length) ouverture?.avancer(1);
   } finally {
     signal?.removeEventListener('abort', interrompre);
   }

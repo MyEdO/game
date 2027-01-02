@@ -83,7 +83,7 @@ describe('le passage payé en mer', () => {
     expect(lieuDuGroupe(get())?.id).toBe(lieuDeTest('pb'));
   });
 
-  it('la nuit, chacun dort à bord : nul ne monte de camp, ni ne souffre d’une nuit sans abri (MDG 15 l.9)', () => {
+  it('la nuit, chacun dort à bord : nul ne monte de camp, ni ne souffre d’une nuit sans abri (MDG 15 l.9 ; maison `exposition-tests-nuit-difficile`)', () => {
     auPort(10);
     get().partirEnVoyage('mer', MARCHAND);
     draineCascade(get);

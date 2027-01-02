@@ -38,6 +38,7 @@ import { reactionAuStatutDe } from '../engine/social';
 import { dispenseAuConseil, etapeDeLaVoix, oppositionAuConseil, refusDeBriguer, refusDePeser, refusDeProposer } from './siegerEnVille';
 import { A, B, jouerLesOps } from './tourDeCampagne.testkit';
 import { heros } from './herosDeRencontre.testkit';
+import type { CascadeRoll } from './pendings/cascade';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 
@@ -412,6 +413,24 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
     };
     expect(ligne('marchand', 'charme') - ligne('mendiant', 'charme')).toBe(10);
     expect(ligne('marchand', 'mensonge') - ligne('mendiant', 'mensonge')).toBe(10);
+  });
+
+  it.each([
+    ['ergoteur', 'charme', 'marchand', 1], ['ferveur-ardente', 'charme', 'marchand', 1], ['ferveur-ardente', 'mensonge', 'marchand', 0], ['ergoteur', 'mensonge', 'marchand', 0],
+    ['cooperatif', 'charme', 'mendiant', 1], ['cooperatif', 'charme', 'marchand', 0],
+    ['noblesse', 'charme', 'mendiant', 1], ['noblesse', 'charme', 'marchand', 0], ['noblesse', 'subornation', 'mendiant', 0],
+  ] as const)('%s, « %s » d’un %s devant une voix : %i DR (LDB 10 l.259, l.409, l.457, l.822-824)', (talentId, facon, career, apport) => {
+    const dr = (talents: { talentId: string; times: number }[]) => {
+      const o = ville(ELU, { affaires }, { heros: { career, careerLevel: 2, or: 20, talents } });
+      return fermer(o, () => {
+        lesDesA(5, 96, () => auSiege(o, 'peserSurUneVoix', [groupeDe(o), 'elu', IMPOT, 'temple', 'impot-bas', facon]));
+        const { id } = etapeCourante(() => etat(o));
+        etat(o).jetLancer('cascade', id);
+        etat(o).jetImposerLeResultat('cascade', 1, id);
+        return (etapeCourante(() => etat(o)).result as CascadeRoll).sl;
+      });
+    };
+    expect(dr([{ talentId, times: 1 }]) - dr([])).toBe(apport);
   });
 
   it('la salle démasque moins bien un visage difforme, qui ne change rien à un discours (EDOC 084 l.65)', () => {

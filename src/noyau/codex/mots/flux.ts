@@ -10,20 +10,20 @@ import {
 import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie } from '../../../data/schemas/catalogue/catalogue';
 import type { PlayerText } from '../../../i18n/playerText';
 import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
-import { accorder, deElide, enTete, pluriel, t } from '../../../i18n';
+import { deElide, enTete, t } from '../../../i18n';
 import { libelleDElan } from '../../../engine/elan';
 import { type Flow, libelleEffet } from '../../../data/schemas/defs-scenes/effets';
 import { type EffectOp, type FlowTest, optionDOffice } from '../../../engine/flowCore';
 import { avecLArgument } from '../../../engine/marcheDuFlux';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
-import { groupesLabel, refLabel, testSkillLabel } from '../../../data/schemas/catalogue/libelles';
+import { groupesLabel, refLabel, testSkillLabel, type TestDeclare } from '../../../data/schemas/catalogue/libelles';
 import { avecSigne } from '../../../lib/avecSigne';
 import { CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, type Difficulty, libelleDeDifficulte } from '../../../engine/types';
 import type { PassifDInversion } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { contexteDeTestSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import type { CastingNumberMod, CastingNumberScope } from '../../../engine/castingNumber';
-import { assertNever, deFormule, humanizeFormula, montantEnMonnaie, plural } from './nombres';
+import { assertNever, deFormule, humanizeFormula, montantEnMonnaie } from './nombres';
 import type { EtatDeclare } from '../../../data/schemas/defs-scenes/formes-d-etat';
 import { humanizeCondition, repartitionDite } from './conditions';
 import { humanizeOp } from '../humanize';
@@ -31,6 +31,8 @@ import { type FlowADire, estDeBoucle, feuilleDeBoucleDite } from './feuilleDeBou
 import type { Formula } from '../../../engine/ops/formules';
 import { donneDuTalentSchema } from '../../../data/schemas/defs/personnages/talents';
 import { testDeFouleSchema } from '../../../data/schemas/grammaire/sort';
+import { findEffectTableById } from '../../../data/schemas/catalogue/effectTables';
+import { domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
 
 /** Libellé du coût d'un nœud `choix`, commun à la fenêtre du choix, à la phrase joueur et au détail technique ; `sorte`
  *  celui de l'élan. AA 49 l.11 */
@@ -105,7 +107,7 @@ export function humanizeNiMod(m: CastingNumberMod, cat: Catalogue): string {
 
 /** La durée TIRÉE d'une feuille `ops` (`pendantJours`), en suffixe ; vide sans elle. */
 export const dureeDeLaFeuille = (e: EffectOp, cat: Catalogue = catalogueDuProcessus()): string =>
-  (e.pendantJours === undefined ? '' : ` (${t('codex.op.pendantJours', { n: humanizeFormula(e.pendantJours, cat), s: plural(e.pendantJours, '', 's') })})`);
+  (e.pendantJours === undefined ? '' : ` (${t('codex.op.pendantJours', { n: humanizeFormula(e.pendantJours, cat), compte: Number(e.pendantJours) })})`);
 
 /** La Difficulté posée d'un Test (`difficulty`, celle de chacune de ses voies `ou`, `difficultyBy`), à la suite de son nom ; vide sans elle. */
 // lecture déclarée : la fiche du Codex dit la Difficulté que la donnée écrit
@@ -118,7 +120,7 @@ export function difficulteDuJet({ difficulty, difficultyBy, ou }: Pick<FlowTest,
       const cond = humanizeCondition(ligne.when, etats, false, cat);
       if ('difficulty' in ligne) return t('codex.flow.difficulte.si', { difficulte: dite(ligne.difficulty), cond });
       const n = Math.abs(ligne.crans);
-      return t(ligne.crans > 0 ? 'codex.flow.difficulte.plusFacileSi' : 'codex.flow.difficulte.plusDifficileSi', { n, s: pluriel(n), cond });
+      return t(ligne.crans > 0 ? 'codex.flow.difficulte.plusFacileSi' : 'codex.flow.difficulte.plusDifficileSi', { n, cond });
     }),
   ].join('');
 }
@@ -148,7 +150,7 @@ export const precisionsDuJet = (test: Pick<FlowTest, 'difficulty' | 'difficultyB
 
 /** Les adversaires qu'un nœud `pourChaque` laisse au choix de l'auteur. HEPG 30 ; TOS 29 */
 export const adversairesAuChoixDits = ({ count: nombre, range: portee, engages, enVue, autourDeLaCible }: Extract<Extract<Flow, { kind: 'pourChaque' }>['who'], { auChoix: unknown }>['auChoix'], cat: Catalogue): string =>
-  [t(autourDeLaCible ? 'codex.flow.auChoix.autourDeLaCible' : 'codex.flow.auChoix', { n: humanizeFormula(nombre, cat) }), engages ? t('codex.flow.auChoix.engages') : '', portee === undefined ? '' : t(autourDeLaCible ? 'codex.flow.auChoix.portee.autourDeLaCible' : 'codex.flow.auChoix.portee', { n: humanizeFormula(portee, cat) }), enVue ? t('codex.flow.auChoix.enVue') : ''].join('');
+  [t(autourDeLaCible ? 'codex.flow.auChoix.autourDeLaCible' : 'codex.flow.auChoix', { n: humanizeFormula(nombre, cat), compte: Number(nombre) }), engages ? t('codex.flow.auChoix.engages') : '', portee === undefined ? '' : t(autourDeLaCible ? 'codex.flow.auChoix.portee.autourDeLaCible' : 'codex.flow.auChoix.portee', { n: humanizeFormula(portee, cat) }), enVue ? t('codex.flow.auChoix.enVue') : ''].join('');
 
 /** Un Flow absent, ou une `sequence` sans étape, qui n'a rien à dire. */
 export const flowMuet = (f: FlowADire | undefined): boolean => !f || (f.kind === 'sequence' && f.etapes.length === 0);
@@ -164,6 +166,31 @@ export function gardeDite(flow: Flow, dieu: string | null, cat: Catalogue): stri
   });
 }
 
+/** Les étapes qui tirent toutes de même sur une table, une par Domaine du Chaos du lanceur : la formule une fois, puis la table de chaque
+ *  Domaine ; `undefined` si elles disent autre chose. EDOC 103 l.9-15 */
+function tablesParDomaineDuChaos(etapes: readonly FlowADire[], cat: Catalogue): string | undefined {
+  const branches = etapes.flatMap((s) => {
+    if (s.kind !== 'si' || s.sinon || s.condition.kind !== 'casterChaosDomain' || s.alors.kind !== 'effet' || s.alors.effet.type !== 'ops') return [];
+    const [op, ...autres] = s.alors.effet.ops;
+    if (autres.length || op?.op !== 'rollTable' || !op.table) return [];
+    const { label: table } = findEffectTableById(op.table.id, cat);
+    return [{
+      formule: humanizeFlow(s.alors, [], cat).replace(t('codex.op.jetSurTable.table', { table }), t('codex.op.jetSurTable.tableDuDomaine')),
+      branche: t('codex.flow.parDomaineDuChaos.branche', { table, dieu: libelleDeValeur(domaineDuChaosSchema, s.condition.is) }),
+    }];
+  });
+  if (branches.length < 2 || branches.length < etapes.length || new Set(branches.map((b) => b.formule)).size > 1) return undefined;
+  return t('codex.flow.parDomaineDuChaos', { formule: branches[0].formule, branches: branches.map((b) => b.branche).join(', ') });
+}
+
+/** Les deux Compétences du Test combiné `noeud`, et ce que `dit` chacune de ses branches, celle d'une réussite partielle
+ *  absente disant l'échec ; `undefined` d'un Test simple. LDB 12 l.206 */
+export function combineDit<F>({ test, echec, premiereSeule = echec, secondeSeule = echec }: { test: TestDeclare; echec: F; premiereSeule?: F; secondeSeule?: F }, dit: (f: F) => string, cat: Catalogue) {
+  if (!test.combined) return undefined;
+  const nom = (v: NonNullable<typeof test.combined>) => testSkillLabel(v, cat) ?? t('codex.flow.unTest');
+  return { premiere: nom({ skill: test.skill, characteristic: test.characteristic }), seule: dit(premiereSeule), seconde: nom(test.combined), autre: dit(secondeSeule) };
+}
+
 /** Effet MÉCANIQUE d'un Flow en prose JOUEUR — « Si {condition}, {conséquence}. » / « Jet de … : en cas
  *  de réussite … ». Switch EXHAUSTIF sur les kinds de Flow (never en default). SOURCE UNIQUE joueur. */
 export function humanizeFlow(f: FlowADire, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
@@ -173,7 +200,7 @@ export function humanizeFlow(f: FlowADire, etats: readonly EtatDeclare[], cat: C
       if (e.type === 'ops') return `${e.ops.map((op) => humanizeOp(op, cat)).filter(Boolean).join(' ; ')}${dureeDeLaFeuille(e, cat)}`;
       return estDeBoucle(e) ? feuilleDeBoucleDite(e, cat) : e.type === 'setFlag' ? '' : libelleEffet(e.type);
     }
-    case 'sequence': return f.etapes.map((s) => humanizeFlow(s, etats, cat)).filter(Boolean).join(' ; ');
+    case 'sequence': return tablesParDomaineDuChaos(f.etapes, cat) ?? f.etapes.map((s) => humanizeFlow(s, etats, cat)).filter(Boolean).join(' ; ');
     case 'si': {
       const base = t('codex.flow.si', { cond: humanizeCondition(f.condition, etats, false, cat), alors: humanizeFlow(f.alors, etats, cat) });
       return flowMuet(f.sinon) ? base : `${base}${t('codex.flow.sinon', { sinon: humanizeFlow(f.sinon!, etats, cat) })}`;
@@ -183,7 +210,10 @@ export function humanizeFlow(f: FlowADire, etats: readonly EtatDeclare[], cat: C
       // lecture déclarée : la fiche Codex dit la Condition d'accès authorée
       const { when: gate } = f.test;
       const sujet = `${deElide(who)}${precisionsDuJet(f.test, etats, cat)}${gate ? t('codex.flow.jetGate', { cond: humanizeCondition(gate, etats, false, cat) }) : ''}`;
-      return t(f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : f.test.opposed ? 'codex.flow.jetOppose' : f.test.interlocuteur ? 'codex.flow.jetDeLInterlocuteur' : 'codex.flow.jet', { oppose: f.test.opposed ? t('codex.flow.jetChacun.oppose') : '', sujet, ok: humanizeFlow(f.reussite, etats, cat) || t('codex.flow.rien'), ko: humanizeFlow(f.echec, etats, cat) || t('codex.flow.rien') });
+      const dit = (branche: FlowADire): string => humanizeFlow(branche, etats, cat) || t('codex.flow.rien');
+      const combine = combineDit(f, dit, cat);
+      if (combine) return t(f.test.opposed ? 'codex.flow.jetCombineOppose' : 'codex.flow.jetCombine', { ...combine, sujet, ok: dit(f.reussite), ko: dit(f.echec) });
+      return t(f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : f.test.opposed ? 'codex.flow.jetOppose' : f.test.interlocuteur ? 'codex.flow.jetDeLInterlocuteur' : 'codex.flow.jet', { oppose: f.test.opposed ? t('codex.flow.jetChacun.oppose') : '', sujet, ok: dit(f.reussite), ko: dit(f.echec) });
     }
     case 'choix': {
       return t(f.par ? 'codex.flow.choixDeLaCible' : 'codex.flow.choix', { chacun: f.chacunParmi ? t('codex.flow.choix.chacun', { groupes: groupesLabel(f.chacunParmi, cat) }) : '', invite: f.invite, options: optionsDites(f.options).map((o) => {
@@ -248,7 +278,7 @@ export function humanizeDonneDuTest(test: EntreeDuDataset<'talents'>['test'] | u
 
 /** Wrapper : effet de Flow rendu comme UNE phrase (majuscule initiale). Utilisé par `describe`. */
 export function humanizeFlowSentence(f: FlowADire, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
-  return accorder(enTete(humanizeFlow(f, etats, cat)));
+  return enTete(humanizeFlow(f, etats, cat));
 }
 
 /** Ce qu'un Domaine compte autour du lanceur (`castBonus`), en français de joueur et en texte plat. */

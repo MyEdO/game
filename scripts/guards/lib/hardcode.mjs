@@ -26,6 +26,13 @@ export function stripComments(src) {
 }
 
 /**
+ * Une Difficulté de règle écrite en littéral, hors l'Intermédiaire du défaut (LDB 12 l.166) : la donnée de l'entité ou de la
+ * fiche de règle la possède (`testDeRegle`). Jugée sous `src/` : une scène de `projets/` écrit les siennes. #2778
+ * @type {RegExp}
+ */
+export const DIFFICULTE_RX = /\bdifficulty ?[:=][^;]*?['"](?:tresFacile|facile|accessible|complexe|difficile|tresDifficile|presqueImpossible|impossible)['"]/;
+
+/**
  * Marqueurs réactifs par-nom, famille TRAIT/TALENT — recensés aux Lots 4bis/6 sur
  * noyau/combat/, généralisés à tout `SCAN_DIRS`
  * (Lot 8) : une réaction de combat codée PAR-NOM (trait/talent) plutôt que par donnée.
@@ -198,8 +205,9 @@ export function scanHardcode(relPath, contenu) {
       if (EXCLUDE_RX.test(line)) return;
       const trait = TRAIT_TALENT_RX.test(line) || nameCallHasLiteralArg(line);
       const etat = PER_ETAT_RX.test(line) || perEtatHasLiteralArg(line);
-      if (!trait && !etat) return;
-      if (etat && !trait && MACHINERY_RX.test(line) && !perEtatHasLiteralArg(line)) return; // gate/mesure d'arène (forme canonique) — pas une réaction par-nom
+      const difficulte = relPath.startsWith('src/') && DIFFICULTE_RX.test(line);
+      if (!trait && !etat && !difficulte) return;
+      if (etat && !trait && !difficulte && MACHINERY_RX.test(line) && !perEtatHasLiteralArg(line)) return; // gate/mesure d'arène (forme canonique) — pas une réaction par-nom
       findings.push({ line: i + 1, detail: line.trim() });
     });
   return findings;

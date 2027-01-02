@@ -58,7 +58,7 @@ function nousEtEux(etat: Jeu, battle: NonNullable<Jeu['battle']>, comptes: ButAu
 }
 
 /** Un compte de lieux, à l'accord de son nombre. */
-const lieux = (n: number): string => t(n > 1 ? 'ecran.objectif.lieux' : 'ecran.objectif.lieu', { n });
+const lieux = (n: number): string => t('ecran.objectif.lieux', { n });
 
 /** Ce qu'on compte d'un but de la bataille : son dessin, un jeton par chose comptée, et ce compte en toutes lettres. */
 const compte = (id: string, icone: string, jetons: Jeton[], texte: string, ton?: Ton): Ligne => ({ ...ligne(`objectif/${id}`, texte, ton), icone, jetons });

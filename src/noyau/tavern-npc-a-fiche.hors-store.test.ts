@@ -83,6 +83,8 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     expect(tavernGameValue(fort, jeu)).toBe(tavernGameValue(faible, jeu) + 40);
     // …et surtout : ce ne sont PAS des valeurs de table, ce sont des lectures de fiche.
     expect(tavernGameValue(faible, jeu)).toBe(30);
+    const vif = { ...faible, characteristics: { ...faible.characteristics, initiative: 90 } };
+    expect(tavernGameValue(vif, { ...jeu, characteristic: 'initiative' }), 'la Compétence jetée, sur sa Caractéristique').toBe(30);
   });
 
   it('la partie ouverte contre lui porte SA valeur et SON nom — jamais un id brut ni une valeur saisie', () => {
@@ -327,6 +329,16 @@ describe('#1279 — la table s’ouvre sur l’offre du PROPOSEUR', () => {
 
     expect(get().tavernGames, 'la table est ouverte').toBeTruthy();
     expect(get().tavernGames!.npcId, 'sur l’offre de CELUI QUI PARLE').toBe('pnj-plantule');
+  });
+
+  it('un `endDialogue` qui la précède dans le lot ne fait pas perdre le proposeur', () => {
+    poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55, { id: 'dominos', stakeBrass: 12 })]);
+    set({ dialogue: { dialogue: { id: 'd', start: { id: 'n1' }, nodes: [] }, nodeId: 'n1', speakerId: 'pnj-plantule' } as never });
+
+    applyEffects(get, set, [{ type: 'endDialogue' }, { type: 'openTavernGames' }]);
+
+    expect(get().dialogue).toBeNull();
+    expect(get().tavernGames!.npcId).toBe('pnj-plantule');
   });
 
   it('sa table se joue contre lui seul ; les autres tables gardent leurs profils', () => {

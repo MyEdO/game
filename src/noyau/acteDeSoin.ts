@@ -402,8 +402,7 @@ export function soinDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMo
   const patient = garanti(patientDe(s, m.patientId), m.patientId ?? undefined, 'patient de l’acte');
   const soigneur = garanti(soigneurDeLActe(s, act, patient, fourniture), act, 'soigneur de l’acte');
   const reprise = m.surgery?.kind === act ? m.surgery : undefined;
-  // Chirurgie : Intermédiaire +0 (LDB 10). Récupération d'usage : Accessible +20 (LDB 18 l.120/179).
-  const difficulty: Difficulty = reprise ? reprise.difficulty : act === 'reeducation' ? 'accessible' : act === 'chirurgie' ? 'intermediaire' : difficulteDuSoin(soigneur.test, act, catalogueDu(s), patient, soigneur.remede?.flow);
+  const difficulty: Difficulty = reprise ? reprise.difficulty : difficulteDuSoin(soigneur.test, act, catalogueDu(s), patient, soigneur.remede?.flow);
   const plaies = estOperation(act) && !reprise ? plaiesDeLActe(patient, act) : [];
   const plaie = reprise ? reprise.traumaUid : (plaies.find((x) => x.uid === m.plaie) ?? plaies[0])?.uid;
   const chirurgien = reprise && porteurParId(s as Jeu, reprise.healerId);

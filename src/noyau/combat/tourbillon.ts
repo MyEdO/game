@@ -36,6 +36,7 @@ import { zoneCovers, type BattleZone } from '../monde/zones';
 import { navigationDuNavire } from '../shipCrew';
 import { aLaBarre, drDuNavireALaManoeuvre } from '../shipManeuver';
 import { idDansLaSequence, jouerLaSequence, monoStep } from '../rollSeam';
+import { accompagneALaBarre } from '../testDeBarre';
 import { inBattleId } from '../monde/combatants';
 import { changerLaZone } from './vortex';
 import { routeTriggeredTest } from './testsSubis';
@@ -157,10 +158,10 @@ const MANOEUVRE = 'tourbillon-manoeuvre';
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [EVASION, MANOEUVRE] as const;
 
-const appliquer = (kind: typeof EVASION | typeof MANOEUVRE): NonNullable<PartDeTable<'appliers', typeof GENRES_D_ETAPE>[typeof kind]> => (get, set, step) => {
+const appliquer = (kind: typeof EVASION | typeof MANOEUVRE): NonNullable<PartDeTable<'appliers', typeof GENRES_D_ETAPE>[typeof kind]> => accompagneALaBarre((get, set, step) => {
   const { hullId, zoneId } = step.meta ?? {};
   if (step.result && hullId && zoneId) denouer(get, set, kind, { hullId, zoneId }, { success: step.result.success, sl: step.result.sl, isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) });
-};
+});
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {

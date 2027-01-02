@@ -52,7 +52,7 @@ import {
   humanizeRefus,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { compteEnLettres, deElide, enTete, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { compteEnLettres, deElide, enTete, listeEt, t, type MsgKey } from '../i18n';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { parLibelle } from '../lib/ordre.mjs';
 import { RESERVES } from './journal';
@@ -120,7 +120,7 @@ const PART_DU_GAIN: Readonly<Record<keyof Gain, MsgKey>> = {
   dotations: 'crea.vue.gainDeDotations',
   bonusDeCarriere: 'crea.vue.gainDeBonusDeCarriere',
 };
-const partDuGain = (part: keyof Gain, n: number): string => t(PART_DU_GAIN[part], { n, s: pluriel(n) });
+const partDuGain = (part: keyof Gain, n: number): string => t(PART_DU_GAIN[part], { n });
 
 /** Le libellé de la valeur d'une part d'un gain. */
 const LIBELLE_DE_LA_PART: Readonly<Record<keyof Gain, MsgKey>> = {
@@ -179,7 +179,7 @@ function libelleDuGeste(r: Rubrique<'geste'>): string {
     }
     case 'variante': return t('crea.vue.secondLancer', { carriere: d.carriere.nom });
     case 'acces': return t('crea.vue.tirerLOption', { option: d.option, die: formatDice(d.de), seuil: d.seuil });
-    case 'carriereVecue': return t('crea.vue.tirerLaCarriereVecue', { rangee: d.rangee, die: formatDice(d.de), n: d.n, s: pluriel(d.n) });
+    case 'carriereVecue': return t('crea.vue.tirerLaCarriereVecue', { rangee: d.rangee, die: formatDice(d.de), n: d.n });
     case 'talents': return t('crea.vue.tirerTalents', { n: d.n, die: listeEt([...new Set(d.des.map(formatDice))]) });
     case 'relanceDeTalent': return t('crea.vue.relancerTalent', { nom: d.talent.nom });
     case 'nom': return d.race ? t('crea.vue.tirerNomDeRace', { race: d.race.toLocaleLowerCase('fr') }) : t('crea.vue.tirerNom');
@@ -284,11 +284,11 @@ function libelleDuChoixDeCreation(r: Rubrique<'choix'>, cat: Catalogue): string 
     case 'specialite': return t('crea.vue.specialite', { nom: deElide(s.competence.nom) });
     case 'utilisation': return t('crea.vue.utilisation', { nom: s.talent.nom });
     case 'echange': return t('crea.vue.echange');
-    case 'sorts': return t(s.prieres ? 'crea.vue.prieresDuTalent' : 'crea.vue.sortsDuTalent', { liste: s.liste, n: s.quota, s: pluriel(s.quota) });
+    case 'sorts': return t(s.prieres ? 'crea.vue.prieresDuTalent' : 'crea.vue.sortsDuTalent', { liste: s.liste, n: s.quota });
     case 'dotationsDuNiveauSuivant': return t('crea.vue.dotationsDuNiveauSuivant', { n: s.quota });
     case 'branche': return t('crea.vue.auChoix');
     case 'option': return s.nom;
-    case 'carriereVecue': return t('crea.vue.carriereVecue', { rangee: s.rangee, n: s.n, s: pluriel(s.n) });
+    case 'carriereVecue': return t('crea.vue.carriereVecue', { rangee: s.rangee, n: s.n });
   }
 }
 
@@ -524,7 +524,7 @@ function pageDeLEspece(id: string, v: ValeurDe<'espece'>, desc: string | null, c
     return { ...puce(`fait/${x}`, nom, String(valeur)), icone: iconeDuRenvoi(r.renvoi, cat), apercu: apercuDuRenvoyable(r, cat) };
   };
   return entite(id, v.nom, [
-    ligne('sous', enTete(t('crea.vue.competencesDeRace', { n: compteEnLettres(e.competences, 'f') }))),
+    ligne('sous', enTete(t('crea.vue.competencesDeRace', { n: compteEnLettres(e.competences, 'f'), compte: e.competences }))),
     reserve('mouvement', t('codex.fiche.mouvement'), e.mouvement),
     ...(e.reserves ? [
       { ...puce('fait/supplementaires', t('codex.fiche.pointsSupplementaires'), String(e.reserves.supplementaires)), icone: 'ressource/experience' },
@@ -583,14 +583,15 @@ function pageDeLEntree(id: string, { donnee: v, desc }: NonNullable<Extract<Rubr
 const pageDeLaVariante = (id: string, v: ValeurDe<'variante'>, desc: string | null): Entite =>
   entite(id, v.nom, [ligne('sous', t('crea.vue.traitFacultatif', { espece: v.espece })), ...paragraphes(desc)]);
 
-/** La page de l'option de création `v` : ses rangées et leur âge, la choisie à sa note, sa mutation, sa description `desc`.
+/** La page de l'option de création `v` : ses rangées et leur âge, la choisie à sa note, sa mutation, sa description `desc`,
+ *  puis celle de ce que donne la choisie.
  *  HEPG 19 l.13-27 ; HEPG 20 l.19-26 */
 const pageDeLOption = (id: string, v: ValeurDe<'option'>, desc: string | null): Entite =>
   entite(id, v.nom, [
     ...(v.rangees.some((x) => x.choisie) ? [ligne('sous', v.rangees.filter((x) => x.choisie).map((x) => x.nom).join(t('crea.vue.separateur')))] : []),
     ...v.rangees.flatMap((x, k) => (x.age ? [puce(`rangee/${k}`, x.nom, t('codex.fiche.ans', { v: fourchette(x.age.min, x.age.max) }))] : [])),
     ...(v.mutation ? [puce('mutation', t('crea.vue.mutation'), v.mutation)] : []),
-    ...paragraphes(desc),
+    ...paragraphes([desc, ...v.rangees.filter((x) => x.choisie).map((x) => x.desc)].filter(Boolean).join('\n\n')),
   ]);
 
 /** Ce qui nomme chaque trait de la personne. */
@@ -654,7 +655,7 @@ function retenuEnMots(r: NonNullable<ReturnType<typeof acquisDuBrouillon>[number
     case 'entite': return r.nom;
     case 'aucuneVariante': return t('crea.vue.aucuneVariante');
     case 'methode': return t(`crea.vue.methode.${r.methode}`);
-    case 'augmentees': return enTete(t('crea.vue.augmentees', { n: compteEnLettres(r.n, 'f'), s: pluriel(r.n) }));
+    case 'augmentees': return enTete(t('crea.vue.augmentees', { n: compteEnLettres(r.n, 'f'), compte: r.n }));
     case 'talents': return enTete(t('crea.vue.talentsAcquis', { n: compteEnLettres(r.n) }));
     case 'possessions': {
       const n = compteEnLettres(r.n, 'f');

@@ -10,7 +10,7 @@ import { listeSansCle } from '../../grammaire/liste-sans-cle';
 import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 import { META_PROSE, champsProse, proseAdressable } from '../../grammaire/prose';
 import { ref } from '../../grammaire/ref';
-import { dotationDeCatalogueSchema, sommeSchema } from '../../grammaire/reference';
+import { dotationDeCatalogueSchema, listeDeDotations, sommeSchema } from '../../grammaire/reference';
 import { maisonSchema } from '../../grammaire/valeurs/source';
 import { ficheDeHerosSchema } from '../../grammaire/ficheDeHeros';
 
@@ -49,7 +49,7 @@ const doc = document(
   famille,
   {
     ...ficheDeHerosSchema.shape,
-    trappings: listeSansCle(z.array(dotationDeCatalogueSchema)),
+    trappings: listeSansCle(listeDeDotations(dotationDeCatalogueSchema)),
     xp: entier(0),
     motivation: ref('motivation'),
     age: entier(1),

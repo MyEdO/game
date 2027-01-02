@@ -52,7 +52,7 @@ export interface FicheDeHeros {
   talents: readonly (RefDesignee & { times: number; prediction?: string })[];
   /** Possessions, chacune à sa quantité imprimée : un objet du catalogue avec ses Atouts attachés, ou la ligne de la
    *  fiche hors catalogue. */
-  trappings: readonly ((Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities'> | { texte: string }) & { qte: number })[];
+  trappings: readonly ((Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities' | 'place'> | { texte: string }) & { qte: number })[];
   /** Tous les sorts de la fiche, Bénédictions comprises. */
   spells: readonly string[];
   /** Les Domaines sous lesquels il les retient (`Combatant.sortsParDomaine`). HEPG 35 l.27 */
@@ -178,7 +178,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
   const skills: SkillInstance[] = [];
   for (const s of fiche.skills) augmenterLaCompetence(skills, s, s.advances, cat);
   const variante = fiche.variante && garanti(poseDeLaVariante(espece, fiche.variante, cat), fiche.variante.facultatif, 'variante offerte');
-  const porteur = { species: fiche.speciesId, career: actuelle.id, size: tailleDuHeros(talents, variante, cat), talents };
+  const porteur = { species: fiche.speciesId, career: actuelle.id, size: tailleDuHeros(espece, talents, variante, cat), talents };
 
   const hero = assemblerLeHeros({
     espece: structuredClone(espece), // #2097

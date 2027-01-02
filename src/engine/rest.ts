@@ -22,7 +22,7 @@ import { bonusDe } from './characteristics';
 import { type TestDesigne } from './skills';
 import { retirerLEtat, reprendreConnaissance } from './poseDesEtats';
 import { stacks } from './pionsDEtat';
-import { hasCondition, syncDerivedConditions, derivedStacks, TEST_DES_CAUCHEMARS, perteSansCritique } from './conditions';
+import { hasCondition, syncDerivedConditions, derivedStacks, perteSansCritique } from './conditions';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';
 import { type Applique } from './faits';
@@ -67,12 +67,15 @@ import { passifsPosesSur, tempsSuspendu } from './suspension';
 import { garanti } from '../lib/garanti';
 import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './journal';
 import { COND } from './etatsNommes';
+import { testDeRegle } from './reglesChiffrees';
 
 /** Le Test de récupération de la nuit, tel que le jet d'office, l'étape de cascade et le Test différé d'un PNJ gardé le
  *  lisent : son enjeu de nuit, son libellé, la compétence testée et sa Difficulté, que le remède de la journée `jour` de `c`
- *  remplace (`Combatant.guerisonDuJour`) ; `nuit`, celle que donne le couchage. LDB 18 l.294 ; MSRC 10 l.177 ; DSLF 119 l.33 */
-export function testDeRecuperation(c: Combatant, jour: number, nuit: Difficulty = 'accessible'): { kind: 'recuperation'; label: PlayerText; test: TestDesigne; difficulty: Difficulty } {
-  return { kind: 'recuperation', label: t('step.recuperation'), test: { skill: { id: 'resistance' } }, difficulty: (c.guerisonDuJour?.jour === jour ? c.guerisonDuJour.difficulty : undefined) ?? nuit };
+ *  remplace (`Combatant.guerisonDuJour`) ; `nuit`, celle que donne le couchage, au lieu de celle de la règle. LDB 18 l.294 ;
+ *  CRB 038 l.13 ; MSRC 10 l.177 ; DSLF 119 l.33 */
+export function testDeRecuperation(c: Combatant, jour: number, nuit: Difficulty | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { kind: 'recuperation'; label: PlayerText; test: TestDesigne; difficulty: Difficulty } {
+  const { skill, difficulty } = testDeRegle('guerison-des-blessures', 'recuperer', cat);
+  return { kind: 'recuperation', label: t('step.recuperation'), test: { skill }, difficulty: (c.guerisonDuJour?.jour === jour ? c.guerisonDuJour.difficulty : undefined) ?? nuit ?? difficulty };
 }
 
 /** États qui empêchent un repos réparateur. LDB 16 l.105 */
@@ -350,8 +353,8 @@ export function applyRecoveryDay(
   a.push(...syncDerivedConditions(c, cat));
 }
 
-/** La nuit d'un dormeur vivant dont les Tests sont des étapes : la récupération (Résistance Accessible, LDB 18 l.294)
- *  et les cauchemars (Calme Facile, LDB 21 l.95) partent par `jet` ; sans Test utile, la récupération s'applique ici, et
+/** La nuit d'un dormeur vivant dont les Tests sont des étapes : la récupération (LDB 18 l.294)
+ *  et les cauchemars (LDB 21 l.95) partent par `jet` ; sans Test utile, la récupération s'applique ici, et
  *  la nuit dit pourquoi le dormeur ne récupère pas (`entreeSansRecuperation`). `journee` : la journée qui finit, dont la
  *  résolution lit ce qu'elle vaut de repos (`journeesDeRepos`) ; `nuit` : la Difficulté que son couchage donne à la récupération. Rend les lignes de ce qu'elle applique. Partagé par la nuit du groupe
  *  (`buildNightCascade`) et celle d'un membre de la réserve (`runDailyUpkeep`). */
@@ -359,7 +362,7 @@ export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, journee: Journ
   if (tempsSuspendu(c)) return []; // ADE3 47 l.57
   const lignes: EntreeDuJournal[] = [];
   if (momentDeLaRecuperation(cat) === 'apresLeSommeil' && needsRecoveryRoll(c, cat)) {
-    jet({ ...testDeRecuperation(c, journee.jour, nuit), meta: { journee } });
+    jet({ ...testDeRecuperation(c, journee.jour, nuit, cat), meta: { journee } });
   } else {
     const sans = entreeSansRecuperation(c, cat);
     applyRecoveryDay(c, null, lignes, cat, { journeesDeRepos: journeesDeRepos(c, journee, cat) });
@@ -367,6 +370,9 @@ export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, journee: Journ
   }
   const eprouve = c.outOfRencontre ? undefined : fatigueADelasser(c, cat).map(({ etat }) => testDeLEtatTenace(c, etat)).find((test) => test !== undefined);
   if (eprouve) jet({ kind: 'extenue-tenace', label: t('step.extenueTenace'), test: { ...(eprouve.skill ? { skill: eprouve.skill } : { characteristic: garanti(eprouve.characteristic, 'extenue-tenace', 'sujet du Test') }), contexte: 'etat' }, difficulty: eprouve.difficulty });
-  if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: { ...TEST_DES_CAUCHEMARS, contexte: 'etat' }, difficulty: 'facile' });
+  if (c.nightmares) {
+    const { skill, difficulty } = testDeRegle('trauma', 'cauchemars', cat);
+    jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: { skill, contexte: 'etat' }, difficulty });
+  }
   return lignes;
 }

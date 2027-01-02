@@ -321,7 +321,7 @@ export function etapeDeBataille(
   const cat = get().catalogue;
   const step = monoStep({
     id: idDansLaSequence(get, kind, 'test'), kind, label: dataLabel(def.label), stake: combatStakeRef(kind, { entryId: def.id }, cat), meta: { activite: def.id, ...meta },
-    groupe, test: voiesDeBataille(def, mb), difficulty: DIFFICULTE_PAR_DEFAUT, ligne: { surLaCible }, ...(second ? { second } : {}),
+    groupe, test: voiesDeBataille(def, mb), difficulty: DIFFICULTE_PAR_DEFAUT, ligne: { surLaCible }, cadreDuTest: { activite: { id: def.id, milieux: [] } }, ...(second ? { second } : {}),
   }, cat);
   return garanti(step, def.id, 'étape de la bataille');
 }

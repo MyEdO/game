@@ -399,7 +399,7 @@ describe('validateScene — l’empreinte d’un membre se juge hors de son prop
 
   it('un brasero sous la diligence : sa case seule est signalée', () => {
     const [avis] = avisDEmpreinte(cour({ id: 'feu', kind: 'prop', decor: { id: 'brasero' }, pos: { x: 5, y: 5 } }));
-    expect(avis?.message).toContain('1 case(s) non marchable(s)');
+    expect(avis?.message).toContain('1 case non marchable');
     expect(avis?.message).toContain('(5,5)');
   });
 });

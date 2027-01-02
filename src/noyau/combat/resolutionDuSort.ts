@@ -469,7 +469,7 @@ function toucherAuProjectile(l: Lancement): void {
     frapperAuProjectile(l, t, { ...toucheDuLancer(lance, t, mres, zoneMod(t)), spell: structuredClone(sort), critWound: false });
   });
   // Suspendue, la touche initiale rebondit à sa reprise, sur des Blessures à jour.
-  if (rebond && toucheInitiale && initiale?.issue === 'appliquee') l.lignes.push(...jouerLeRebond(get, set, toucheInitiale, initiale.blessures));
+  if (initiale?.touche) l.lignes.push(...jouerLeRebond(get, set, initiale.touche, initiale.blessures));
   poserSaZone(l);
 }
 

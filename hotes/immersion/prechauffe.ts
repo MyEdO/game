@@ -98,14 +98,15 @@ export async function prechauffer(rendu: WebGLRenderer, scene: Scene, monde: Obj
   }
   let premierePasse = true;
   try {
+    if (optique) await attendre(optique, signal);
     if (!lots.length) {
-      if (optique) await attendre(optique, signal);
       avancer(1);
+      return;
     }
-    for (const [i, { lot, maillages }] of lots.entries()) {
+    if (optique) await attendre(respirer(), signal);
+    for (const { lot, maillages } of lots) {
       signal.throwIfAborted();
-      const compiler = async () => dansLaCible(() => rendu.compileAsync(lot, oeil, scene));
-      await attendre(i === 0 ? Promise.all([compiler(), optique]) : compiler(), signal);
+      await attendre(dansLaCible(() => rendu.compileAsync(lot, oeil, scene)), signal);
       await progresser();
       for (let j = 0; j < maillages.length; j += MAILLAGES_PAR_ENVOI) {
         signal.throwIfAborted();

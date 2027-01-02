@@ -56,9 +56,14 @@ import { type TypeAcquis, type CiblesAcquises } from '../../engine/psych/ciblesA
 import { type AttackComposition } from '../../engine/modificateursDAttaque';
 import { type ContractionEntry } from '../combat/contagionsDeFin';
 import { type ModeDeMarche } from '../etalDuMarchand';
+import type { CampDeLaRencontre } from '../../engine/relations';
+import type { BranchesPartielles } from './test';
 
 /** Le jet `detail` que `qui` a déjà fait. */
 export interface JetSubi { qui: string; detail: RollBreakdown }
+
+/** Une embuscade tendue à l'ouverture d'un combat : le camp qu'elle surprend, et celui qui la tend. LDB 13 l.67 */
+export interface EmbuscadeTendue { surpris: CampDeLaRencontre; embusque: CampDeLaRencontre }
 
 /** La Compétence enseignée à l'équipage, et les DR du Commandement une fois tombés. MDG 80 l.33 */
 export interface FormationDEquipage { competence: { id: string; spec?: string }; dr?: number }
@@ -67,7 +72,7 @@ export interface FormationDEquipage { competence: { id: string; spec?: string };
  *  snapshoté/transmis). Chaque clé est déclarée et se lit sous son type ;
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
  *  voyage dans le `meta`, exécutée par l'applier — un Flow est pur-donnée, donc sérialisable). */
-export interface CascadeStepMeta {
+export interface CascadeStepMeta extends BranchesPartielles {
   /** L'applier de l'étape joue lui-même ce que le dé de son Test coûte au lieu (`suitesDuTest`). EDO 21 l.25 */
   contrecoupJoue?: true;
   /** Le lancer garanti qui attend le dé de la durée de son Sort. */
@@ -164,7 +169,7 @@ export interface CascadeStepMeta {
   critiqueDeStructure?: CritiqueDeStructureDu;
   /** Le coup de la rangée `rangee` que l'étape `debrisDeStructure` inflige à l'un des `candidats`. AA 77 l.28 */
   debris?: DebrisDus;
-  /** Le tir dont le dé `victimeDuTir` désigne la victime. LDB 14 l.104, l.114 ; CRB 036 l.203 */
+  /** Le tir, ou le Projectile magique, dont le dé `victimeDuTir` désigne la victime. LDB 14 l.104, l.114 ; CRB 036 l.203 ; MDG 68 l.20 */
   tirAuHasard?: TirAuHasardDu;
   /** La Charge que l'étape fait attendre : renverser ou écarter, la réponse d'une créature, la cible au bout. AA 68 l.23-27 */
   chargeDeChoc?: ChargeDeChoc;
@@ -212,6 +217,8 @@ export interface CascadeStepMeta {
   sortRetenu?: { spellId: string; supportUid?: string; libre?: true; enZone?: true };
   /** Ce que l'échec de l'étape `protection` ou `testDAgir` applique à qui se teste, et l'entité qui l'exige. TOS 28 l.13, l.89 */
   echec?: EchecDuTestDAgir;
+  /** Réussi, le Test de l'étape `testDAgir` n'ouvre que l'Action ou le Mouvement. LDB 71 l.35 */
+  unSeulDesDeux?: true;
   /** L'option de Surincantation que tranche le Test de l'étape `epreuveDOption` (`CleDOption`). HEPG 42 l.247 */
   optionDuSort?: string;
   /** Le phénomène du lieu dont l'étape `deDuLieu` ou `deDuLieuAuLancement` tire le dé. VDM 87 l.63, l.69 */
@@ -312,6 +319,8 @@ export interface CascadeStepMeta {
   subi?: true;
   /** Les gardes du Test se sont jetées : elles ne se rejettent pas ; `manquees`, plus personne n'y reste. VDM 75 l.211 */
   gardes?: 'passees' | 'manquees';
+  /** Le Test de Navigation que l'étape, le Test de barre, retient ; `jouee`, le Test de barre du sien est passé (`testDeBarre.ts`). MSRC 39 l.57 */
+  barre?: Pick<import('./test').TestRetenu, 'etape'> | 'jouee';
   /** Le Test étendu dont l'étape `testEtendu` joue un Round (`testsDeScene.ts`). LDB 12 l.170-185 */
   testEtendu?: import('./testEtendu').TestEtendu;
   /** Le Test étendu de chacun dont l'issue `testDeChacun` joue la suite. LRC 093 l.61 */
@@ -348,7 +357,7 @@ export interface CascadeStepMeta {
   /** La compagnie qui piste et sa proie (`noyau/pistage.ts`). MyEdO/game#7875 */
   pistage?: { compagnie: IdDeCompagnie; proie: IdDeCompagnie };
   /** La créature qui transmet la maladie que juge l'étape. MSRC 10 l.127 */
-  transmetteur?: import('../../engine/types').TransmetteurDeMaladie;
+  transmetteur?: import('../../engine/expositionDeMaladie').TransmetteurDeMaladie;
   /** La journée dont l'étape joue la récupération (`journeesDeRepos`). CRB 038 l.13 */
   journee?: import('../../engine/rest').JourneeVecue;
   repriseDuRepos?: import('./repos').RepriseDuRepos;
@@ -476,7 +485,7 @@ export interface CascadeStepMeta {
   /** Le total jusqu'où le dé d'une étape `agonie` tue. LDB 16 l.105 ; CRB 042 l.55 */
   seuilDAgonie?: number;
   /** Le Test social qu'attend le dé `cle` d'une étape `deDuTestSocial`, ses testeurs et ses dés déjà tombés
-   *  (`effets/branches.ouvrirLeTestDuFlow`). LDB 08 l.38-46 ; MSRC 52 l.19-29 */
+   *  (`effets/branches.ouvrirLeDeSocial`). LDB 08 l.38-46 ; MSRC 52 l.19-29 */
   testSocial?: import('../effets/testDuFlux').TestSocialEnAttente;
   /** Semaine du train de vie (`SemaineJugee.semaine`) qu'une étape `reglementDuTrainDeVie` offre de régler
    *  (`noyau/trainDeVie.ts`). LDB 08 l.97-99 */
@@ -537,8 +546,11 @@ export interface CascadeStepMeta {
   chanceDeSurmenage?: number;
   /** Le jet de surmenage que le lanceur peut relancer (`surmenageARelancer`). HEPG 40 l.13 */
   jetDuSurmenage?: number;
-  /** L'intimidation que le Test de l'opposant attend (applier `defenseDIntimidation`). LDB 09 l.273 ; CRB 037 l.33 */
-  intimidation?: import('../influenceAuCombat').IntimidationEngagee;
+  /** Le Test opposé que l'étape de l'adversaire fait attendre (`combat/testOppose.etapeOpposee`) ; l'issue du sien se joue à la
+   *  clôture de celui-là. LDB 12 l.160 */
+  opposeEnAttente?: import('./test').TestOpposeEnAttente;
+  /** Les deux camps de l'embuscade dont l'étape `discretionDeLEmbuscade` jette la Discrétion. LDB 13 l.67 */
+  embuscadeTendue?: EmbuscadeTendue;
   /** Contexte d'une DÉFENSE de manœuvre de zone (applier `defenseDeManoeuvre`) : l'attaquant + la manœuvre +
    *  l'indice/l'Avantage. Le jet d'attaquant FIGÉ voyage à côté dans `opposed.aT`. */
   defenseDeManoeuvre?: ManeuverDefenseFreeze;
@@ -813,6 +825,8 @@ export interface CascadeStepMeta {
   rendues?: number;
   /** Ceux que le naufrage laisse inconscients. */
   inconscients?: string[];
+  /** Ceux que le naufrage met au canot. MDG 56 l.79 */
+  canot?: string[];
   /** Les dégâts de l'allure forcée du navire. */
   overspeedDamage?: number;
   /** Le DR de l'équipage à la manche de Poursuite, ou celui du palier rapide. */

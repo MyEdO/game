@@ -8,7 +8,7 @@ import { groupesDe } from '../engine/groups';
 import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { tailleALaNaissance, versionDeLObjet, versionnable, type SizeCategory } from '../engine/size';
-import { bargainBuyFactor, variationDuNegoce, type BargainOutcome, type TermesDuNegoce } from '../engine/bargain';
+import { bargainBuyFactor, variationDuNegoce, type BargainOutcome, type TermesDuNegoce, MARCHANDAGE } from '../engine/bargain';
 import { getTestPolicy } from '../engine/testPolicy';
 import { type Applique } from '../engine/faits';
 import { prixDeLaFiche, saitForger } from '../engine/qualities/craftEconomy';
@@ -326,7 +326,7 @@ export const refusDeLaBourseDAchat = ({ payeur, porteurs }: ContexteDAchat, mont
  *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 40 l.122 ; MDG 81 l.29). */
 export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus(), termes?: TermesDuNegoce): number {
   const gagne = { winner: 'attaquant', netSL: getTestPolicy(cat).paliers.stupefiant } as const;
-  return Math.max(0, ...party.filter((h) => peutTenter(h, { skill: { id: 'marchandage' } }, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, termes)));
+  return Math.max(0, ...party.filter((h) => peutTenter(h, MARCHANDAGE, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, termes)));
 }
 
 /** Prix d'achat UNITAIRE de l'article `id` du catalogue (`catalogEntryOf`) au facteur `facteur` (la majoration d'achat

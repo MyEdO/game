@@ -66,7 +66,7 @@ import type { Pt } from '../monde/path';
 import { bus, EVT } from '../bus';
 import { risquerLeLieu } from '../integrite';
 import { courirDansLeNoir } from '../tenebres';
-import { effectiveSize } from '../../engine/size';
+import { tailleCourante } from '../../engine/size';
 import { moveEnv } from '../monde/combatGeometry';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { adjacentAuMeneur } from '../effets/environnement';
@@ -404,7 +404,7 @@ export function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { re
   journaliser(get, set, lignes, 'deplacement', { actorId: c.id, entite: entiteDAction('course') });
   if (cost) (monture ?? c).aCouru = true;
   if (cost) courirDansLeNoir(get, set, c);
-  if (cost) risquerLeLieu(get, set, c, { actes: ['course'], taille: effectiveSize(c.size) });
+  if (cost) risquerLeLieu(get, set, c, { actes: ['course'], taille: tailleCourante(c) });
   return lignes;
 }
 

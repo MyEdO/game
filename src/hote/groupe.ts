@@ -203,7 +203,7 @@ const planDe = (h: Combatant, cat: Catalogue): PlanDuPortrait | undefined =>
   sizeGap(h.size, undefined, cat) > 0 ? 'fond' : formeDuCombattant(h, cat)?.corps ? 'sol' : undefined;
 /** La condition `quand` n'admet-elle que le groupe de la faction `faction` ? */
 const estReserveA = (quand: Condition | undefined, faction: string): boolean =>
-  quand?.kind === 'all' ? quand.of.some((c) => estReserveA(c, faction)) : quand?.kind === 'factionDuGroupe' && quand.faction.id === faction;
+  quand?.kind === 'all' ? quand.of.some((c) => estReserveA(c, faction)) : quand?.kind === 'factionDuGroupe' && quand.faction?.id === faction;
 /** Les profils des recrues que le lieu `lieu` n'offre qu'à la faction `faction` (`offrirDesRecrues`). */
 const profilsOfferts = (lieu: WorldMap['places'][number], faction: string): string[] => (lieu.services ?? []).filter((e) => estReserveA(e.when, faction)).flatMap((e) => e.offres ?? [])
   .flatMap(({ flow }) => (flow?.kind === 'effet' && flow.effet.type === 'offrirDesRecrues' ? [flow.effet.profil] : []));

@@ -45,6 +45,7 @@ import {
   priceLabel,
   regleChips,
   reverseSections,
+  sectionARubriques,
   sectionDesReparations,
   sections,
   signedFact,
@@ -64,11 +65,14 @@ import { harvestProfileFor } from '../../recolteDeLaCreature';
 import { costPerEnc } from '../../../engine/harvest';
 import { type TraitList, isOptionalNote } from '../../../engine/statEntry';
 import { competencesLuesSous } from '../../../data/schemas/catalogue/ids';
-import { harvestDangerSchema, harvestRaritySchema } from '../../../data/schemas/grammaire/valeurs/recolte';
+import { harvestDangerSchema, harvestRaritySchema, trappingCategorieSchema } from '../../../data/schemas/grammaire/valeurs/recolte';
 import { garanti } from '../../../lib/garanti';
 import { attitudeSchema } from '../../../data/schemas/grammaire/faction';
 import { procedureDeVoieSchema } from '../../../data/schemas/defs/voyage/voies-de-deplacement';
 import { effectsSection, passiveSection } from '../describe';
+import { metierDAcheteurSchema, qualitesMinimalesSchema, uniteAchetableSchema } from '../../../data/schemas/grammaire/offreDuMarchand';
+import { file as fichierMarchands } from '../../../data/schemas/defs/commerce/merchants';
+import { rangeesDeQualites } from './equipement';
 import { file as fichierLieuxServices } from '../../../data/schemas/defs/lieux/lieux-services';
 import { file as fichierProfilsDeVoyage } from '../../../data/schemas/defs/voyage/profils-de-voyage';
 import { sectionsDesFlows } from '../flowsDesChamps';
@@ -88,6 +92,7 @@ import { libelleDuBord } from '../../monde/fireArc';
 import { couvertDepuisDifficulte } from '../../../engine/cover';
 import { formatDice } from '../../../engine/dice';
 import { isEchangeable } from '../../../engine/cargo';
+import { dataLabel } from '../../../data/schemas/dataLabel';
 import { file as fichierCargaisons } from '../../../data/schemas/defs/commerce/cargoes';
 import { rangeesEnVigueur } from '../../../engine/reglesChiffrees';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
@@ -133,9 +138,9 @@ const troupeEnClair = (t: z.output<typeof troupeSchema>): string => `${t.effecti
 /** Ce que le Spécial `sp` d'un jeu de taverne change pour qui possède son Talent. NADJ 55 l.9 ; NADJ 60 l.19 ; NADJ 62 l.9 */
 function effetDuSpecial(sp: NonNullable<EntreeDuDataset<'tavernGames'>['specials']>[number], cat: Catalogue): string {
   switch (sp.effet) {
-    case 'cran': return tr('codex.fiche.cranPlusFacile', { steps: sp.steps, v: sp.steps > 1 ? 's' : '' });
+    case 'cran': return tr('codex.fiche.cranPlusFacile', { steps: sp.steps });
     case 'difficulte': return libelleDeDifficulte(sp.difficulty, coeurDeLaPartie(cat));
-    case 'des': return tr('codex.fiche.desDePlusParNiveau', { n: sp.parNiveau, s: sp.parNiveau > 1 ? 's' : '' });
+    case 'des': return tr('codex.fiche.desDePlusParNiveau', { n: sp.parNiveau });
     case 'unites': return tr('codex.fiche.ecartDesUnites', { n: sp.ecart });
   }
 }
@@ -635,6 +640,7 @@ export const CATEGORIES_MONDE = {
     // `docs/plans/2026-12-01-lieu-unique.md` § 3.3
     build: (_bibliotheque, cat) => collectionDuCatalogue('lieuxServices', cat).map((e) => depuisEnveloppe(e, {
       sections: () => sections(
+        chips(tr('codex.genre.merchants'), e.merchantArchetype ? [idRefRow('merchants', e.merchantArchetype.id, undefined, undefined, cat)] : []),
         chips(tr('codex.fiche.ateliers'), (e.ateliers ?? []).map((id) => idRefRow('trappings', id, undefined, undefined, cat))),
         e.rafistoleur ? { title: tr('codex.fiche.rafistoleur'), rows: [{ t: 'kv', k: testSkillLabelAuCatalogue(e.rafistoleur, cat) ?? '', v: tr('codex.fiche.rafistoleur.dit', { artisan: e.rafistoleur.artisan, tarif: e.rafistoleur.tarif }) } satisfies CodexRow] } : undefined,
         e.niveaux ? {
@@ -645,6 +651,48 @@ export const CATEGORIES_MONDE = {
       ),
     }, cat)),
   },
+  merchants: {
+    label: 'codex.fiche.merchants', genre: 'codex.genre.merchants', group: 'monde',
+    build: (bibliotheque, cat) => {
+      const meta = metaPourFichier(fichierMarchands);
+      const nom = (cle: string) => libelleDuChamp(cle, { meta }, cat);
+      const sauf = (cle: string) => libelleDuChamp(cle, { noeud: qualitesMinimalesSchema, niveau: 'profondeur' }, cat);
+      const categories = (ids: readonly z.output<typeof trappingCategorieSchema>[] = []) => ids.map((c): CodexRow => ({ t: 'chip', label: libelleDeValeur(trappingCategorieSchema, c) }));
+      const groupes = (ids: readonly string[] = []) => ids.map((id) => idRefRow('weaponGroups', id, undefined, undefined, cat));
+      const objets = (ids: readonly string[] = []) => ids.map((id) => idRefRow('trappings', id, undefined, undefined, cat));
+      const partDuPrix = (part: number | undefined) => part === undefined ? null : tr('codex.fiche.pctDuPrixDeBase', { pct: Math.round(part * 100) });
+      return collectionDuCatalogue('merchants', cat).map((m) => depuisEnveloppe(m, {
+        meta: facts(
+          factNomme(nom('resaleRate'), partDuPrix(m.resaleRate)),
+          factNomme(nom('buyMarkup'), partDuPrix(m.buyMarkup)),
+          factNomme(nom('bargainSkill'), m.bargainSkill),
+          factNomme(nom('restockDays'), m.restockDays === undefined ? null : tr('op.frag.jours', { n: m.restockDays })),
+        ),
+        sections: () => sections(
+          m.rayon ? chips(nom('rayon'), objets(m.rayon)) : chips(nom('categorie'), [...categories(m.categorie.categories), ...groupes(m.categorie.subTypes)]),
+          chips(nom('curated'), objets(m.curated)),
+          chips(nom('unitKinds'), (m.unitKinds ?? []).map((u) => ({ t: 'chip', label: libelleDeValeur(uniteAchetableSchema, u) }))),
+          m.qualitesMinimales && sectionARubriques(nom('qualitesMinimales'), [
+            { label: '', de: [chips('', rangeesDeQualites(m.qualitesMinimales.qualities, cat))] },
+            { label: sauf('saufCategories'), de: [chips('', categories(m.qualitesMinimales.saufCategories))] },
+            { label: sauf('saufSubTypes'), de: [chips('', groupes(m.qualitesMinimales.saufSubTypes))] },
+            { label: sauf('saufObjets'), de: [chips('', objets(m.qualitesMinimales.saufObjets))] },
+          ]),
+          chips(nom('tarifs'), (m.tarifs ?? []).map(({ objet, price: prix, availability: dispo }): CodexRow => {
+            const label = refLabelAuCatalogue('trappings', objet, undefined, cat);
+            return { t: 'ref', category: 'trappings', id: objet.id, label, show: label, badge: join(priceLabel(prix), libelleDeValeur(availabilitySchema, dispo)) };
+          })),
+          chips(nom('exclus'), objets(m.exclus)),
+          m.acheteur && {
+            title: nom('acheteur'), layout: 'chips', ...(m.acheteur.exclusif ? { note: tr('codex.fiche.acheteurExclusif') } : {}),
+            rows: m.acheteur.metiers.map((metier) => ({ t: 'chip', label: libelleDeValeur(metierDAcheteurSchema, metier) })),
+          },
+          chips(nom('licencesDeGuilde'), objets((m.licencesDeGuilde ?? []).map(({ id }) => id))),
+          ...reverseSections('merchants', m.id, bibliotheque, cat),
+        ),
+      }, cat));
+    },
+  },
   navalPorts: {
     label: 'codex.fiche.portsIndexDeLaMerDes', genre: 'codex.genre.portsIndexDeLaMerDes', group: 'monde', sourceRef: 'MDG 78-81',
     build: (_bibliotheque, cat) => collectionDuCatalogue('navalPorts', cat).map((p) => depuisEnveloppe(p, {
@@ -652,6 +700,7 @@ export const CATEGORIES_MONDE = {
       meta: facts(
         fact('codex.fiche.taille', p.taille), fact('codex.fiche.richesse', p.richesse),
         fact('codex.fiche.dirigeant', p.dirigeant ?? null), fact('codex.fiche.cosmopolite', p.cosmopolite ? tr('codex.fiche.oui') : null),
+        fact('codex.fiche.taxeDesVentes', p.taxeDesVentesPct === undefined ? null : tr('codex.fiche.pourcentage', { pct: p.taxeDesVentesPct })),
       ),
       sections: () => sections(
         p.production?.length ? { title: tr('codex.fiche.production'), layout: 'chips', rows: p.production.map((id) => cargoRow(id, undefined, cat)) } : null,
@@ -687,15 +736,12 @@ export const CATEGORIES_MONDE = {
       ),
     }, cat)),
   },
-  // Cargaisons (#1684) : le DATASET éditable est le tableau brut du JSON (marqueurs de l'Index compris,
-  // cf. `data/overrides.ts`), la VUE Compendium n'en montre que les marchandises — un marqueur n'a ni
-  // prix ni disponibilité, donc aucune fiche à ouvrir. Le filtre est ICI, pas dans la donnée. Les
-  // marchandises se groupent par voie, la table du livre qui les porte.
+  // Cargaisons (#1684), marqueurs de l'Index compris, groupées par voie, la table du livre qui les porte. MDG 81 l.15 ; MSRC 40 l.23
   cargoes: {
     label: 'codex.fiche.cargaisons', genre: 'codex.genre.cargaisons', group: 'monde',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('cargoes', cat).filter(isEchangeable).map((c) => {
+    build: (_bibliotheque, cat) => collectionDuCatalogue('cargoes', cat).map((c) => {
       const voie = valeurFR(fichierCargaisons, 'voie', c.voie);
-      return depuisEnveloppe(c, { group: voie, sub: voie, meta: facts(fact('codex.fiche.vin', c.wine ? tr('codex.fiche.oui') : null)) }, cat);
+      return depuisEnveloppe(c, { group: voie, sub: isEchangeable(c) || !c.hint ? voie : dataLabel(c.hint), meta: facts(fact('codex.fiche.vin', isEchangeable(c) && c.wine ? tr('codex.fiche.oui') : null)) }, cat);
     }),
   },
   riverPerils: {

@@ -12,6 +12,7 @@ import { getTestPolicy } from './testPolicy';
 import { type TestDesigne } from './skills';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { testDeRegle } from './reglesChiffrees';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   coeurDeLaPartie,
@@ -31,7 +32,7 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { ciblePsy, ciblePsyLue, estCibleType, identiteDeCiblage, selonCible, type CiblePsy } from './psych/ciblage';
 import { opPsy, traitsPsyProjetes } from './psych/opsPsy';
-import { SizeCategory, sizeGap } from './size';
+import { SizeCategory, sizeGap, tailleCourante } from './size';
 import { isInanimate } from './structures';
 import { debutDEffet, hasCondition, removeActiveEffects } from './conditions';
 import { isOutOfAction } from './poseDesEtats';
@@ -276,7 +277,7 @@ function psyInspiree(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategor
     // AA 86 l.25
     // LDB 85 l.383 ; EW 19 l.114
     const agressif = agressifEnvers(foe, self), coque = isVehicle(foe);
-    const size = agressif && !isInanimate(foe) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
+    const size = agressif && !isInanimate(foe) ? peurTerreurFromSize(tailleCourante(foe), selfSizeForSize ?? tailleCourante(self), cat) : null;
     if (size) cands.push(size);
     const agissants = traitsAgissants(foe);
     const inspire = agissants.length < (foe.traits?.length ?? 0) ? parsePsychTraits([...agissants], cat) : foe;
@@ -301,10 +302,10 @@ export function psychResolution(kind: string, cat: Catalogue = catalogueDuProces
 
 /** Le Test de Psychologie d'un état, lu en DONNÉES (`psychology.json` `test`) — SOURCE UNIQUE du Test de
  *  combat, de la bande de rencontre, de l'IA et de la puce d'état ; défauts : en-tête de ce module.
- *  `sansPeur` : Accessible. LDB 10 l.1047 */
+ *  `sansPeur` : celui de sa règle (`ignorer-la-peur`). LDB 10 l.1047 */
 export function psychTest(kind: string, sansPeur = false, cat: Catalogue = catalogueDuProcessus()): { skill: RefDesignee; difficulty: Difficulty } {
   const td = entreeDe('psychologies', kind, cat)?.test;
-  return { skill: td?.skill ?? { id: 'calme' }, difficulty: sansPeur ? 'accessible' : td?.difficulty ?? DIFFICULTE_PAR_DEFAUT };
+  return { skill: td?.skill ?? { id: 'calme' }, difficulty: sansPeur ? testDeRegle('ignorer-la-peur', 'ignorer', cat).difficulty : td?.difficulty ?? DIFFICULTE_PAR_DEFAUT };
 }
 
 /** Une affliction psy est-elle ACTIVE ? Ciblé : drapeau `active` ; sinon `sousPeur`. */
@@ -574,6 +575,7 @@ export function peurTerreurFromSize(foe: SizeCategory | undefined, self: SizeCat
 /**
  * Immunité à la Psychologie — PRÉDICAT CENTRAL (toute source d'immunité passe par ici) :
  * - trait « Immunité (Psychologie) » (`psychImmune`, LDB 85 l.179) ;
+ * - objet inanimé (`isInanimate`) ;
  * - Frénésie active (LDB 21 l.33) ;
  * - Détermination « immunisé à Psychologie jusqu'à la fin du prochain Round » (LDB 17 l.59), via le
  *   compteur `psychImmuneRoundsLeft` (décrémenté au passage de Round) → l'immunité ne fait que RETARDER :
@@ -589,7 +591,7 @@ export function isPsychImmune(c: Combatant, foesMaxAdvantage: number | undefined
   // Immunité par DONNÉE : trait « Immunité (Psychologie) » (`c.psychImmune`), Détermination temporaire
   // (`ActiveEffect.psychImmune`), OU un état psy porté qui l'accorde (Frénésie → `psychology.json`
   // `psychImmune:true`, LDB 21 l.33) — lu GÉNÉRIQUEMENT, jamais par-nom.
-  return !!c.psychImmune
+  return !!c.psychImmune || isInanimate(c)
     || effetsAgissants(c).some((e) => e.psychImmune)
     || (c.psychState ?? []).some((p) => entreeDe('psychologies', p.type, cat)?.psychImmune);
 }

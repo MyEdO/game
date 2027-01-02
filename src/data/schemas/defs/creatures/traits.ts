@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { castingKindSchema } from '../../grammaire/valeurs/incantation';
 import { charKeySchema, valeurParIndiceSchema } from '../../grammaire/valeurs/profil';
 import { deDeTirageSchema } from '../../grammaire/valeurs/des';
+import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
 import { issueDEmpoignadeSchema, enumNomme, mutationKindSchema, natureSchema } from '../../grammaire/valeurs/enums';
 import { motCleDAttaqueSchema } from '../../grammaire/valeurs/durees';
 import { specsSourceSchema } from '../../grammaire/valeurs/sources';
@@ -57,6 +58,10 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   sansSubsistance: z.boolean().optional(),
   /** VDM 83 l.142 */
   encombrementDouble: z.boolean().optional(),
+  /** Lustria 67 l.127 */
+  armuresAuDouble: refs('weaponGroup', { sousListe: 'armour', min: 1 }).optional(),
+  /** Lustria 67 l.95 */
+  maladiesDesSiensSeules: z.boolean().optional(),
   /** VDM 83 l.151 */
   etatSansDegats: etatSansDegatsSchema.optional(),
   mutationAtSpawn: mutationKindSchema.optional(),
@@ -168,8 +173,10 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   noRun: z.boolean().optional(),
   /** LDB 85 l.191 ; CRB 115 l.80-82 */
   seesInDark: z.boolean().optional(),
-  /** MSRC 45-52 */
-  wakelessBite: z.boolean().optional(),
+  /** Les Rounds que sa morsure laisse dormir la victime, une fois détaché. MSRC 52 l.45 */
+  wakelessBite: formuleSansTirageSchema.optional(),
+  /** MSRC 52 l.19-29 */
+  humeurCapricieuse: z.boolean().optional(),
   /** ADE II 12 l.106 */
   encumbranceFactor: z.number().optional(),
   /** ADE II 12 l.106 */
@@ -195,6 +202,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   seuleGuerison: { label: 'Seule guérison des Blessures', hint: 'Le porteur ne regagne de Blessures que par cette attaque, ou par l’un des Traits exceptés' },
   sansSubsistance: { label: 'Sans nourriture ni eau' },
   encombrementDouble: { label: 'Encombrement doublé', hint: 'Tout objet pèse double au porteur, sauf magique ou né avec lui' },
+  armuresAuDouble: { label: 'Armures au double Encombrement', hint: 'Matières d’armure qui pèsent double au porteur qui les a sur lui' },
+  maladiesDesSiensSeules: { label: 'Maladies des siens seules', hint: 'Le porteur ne contracte que les maladies dont la cible (« Ne touche que ») le désigne' },
   etatSansDegats: { label: 'État sans Dégâts', hint: 'État dont les Dégâts épargnent le porteur d’un Talent, sauf d’une source magique hors d’un Domaine' },
   corruptionPartagee: { label: 'Expositions à la Corruption partagées', hint: 'Une Influence corruptrice qui expose la bête ou son propriétaire expose les deux' },
   mutationAtSpawn: { label: 'Mutations à l’apparition' },
@@ -254,7 +263,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   climbFullSpeed: { label: 'Escalade à pleine vitesse' },
   noRun: { label: 'Course interdite' },
   seesInDark: { label: 'Voit dans l’obscurité comme en plein jour' },
-  wakelessBite: { label: 'Morsure sans réveil' },
+  wakelessBite: { label: 'Morsure sans réveil', hint: 'Rounds de sommeil laissés à la victime après qu’il s’est détaché', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  humeurCapricieuse: { label: 'Humeur capricieuse', hint: 'Un Test de Sociabilité face à lui tire d’abord le Tableau de Capricieux' },
   encumbranceFactor: { label: 'Facteur d’Encombrement' },
   consumptionFactor: { label: 'Facteur de consommation' },
   castingChar: { label: 'Caractéristique d’incantation', hint: 'Celle que teste le lancement à la place de la Caractéristique de sa Compétence' },
@@ -409,6 +419,10 @@ const doc = document(
         provenancesExigees(v, ctx);
         if (v.value !== undefined && v.specsSource === 'sizes') {
           ctx.addIssue({ code: 'custom', path: ['value'], message: 'Le Trait de Taille ne porte pas de valeur : la Taille se chiffre par ses Blessures et par la valeur de sa catégorie (`sizes.json`).' });
+        }
+        const conferes = ((v.passive ?? []) as { op: string }[]).findIndex((o) => o.op === 'grantTrait' || o.op === 'indiceMod');
+        if (conferes >= 0) {
+          ctx.addIssue({ code: 'custom', path: ['passive', conferes], message: 'Un Trait porté ne prête ni Trait ni Indice : l’op se joue où il s’accorde (`rangees[].ops`, `confereTrait`).' });
         }
         const bonus = v.bonusDeCaracteristiqueAppris as object | undefined;
         if (bonus !== undefined && Object.keys(bonus).length !== 1) {

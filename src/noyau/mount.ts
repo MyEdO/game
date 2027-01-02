@@ -20,7 +20,7 @@ import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { RANGEES_DE_REGLE, estRegleAUneRangee, type RegleChiffree } from '../engine/ruleRefs';
 import { stationOuverte, tireLaCoque } from '../engine/shipCritical';
-import { sizeGap, type SizeCategory } from '../engine/size';
+import { sizeFromTraits, sizeGap, type SizeCategory, tailleCourante } from '../engine/size';
 import { isVehicle, seDeplace } from '../engine/coque';
 import { dirigeSansAction, fearSizeAsMount, fleeMovementBonus, reglesIgnorees, runMovementBonus, verseUnMoveDeFuite } from '../engine/combatFeatures/dispatch';
 import type { AttackOptions } from '../engine/modeDeCombat';
@@ -168,8 +168,8 @@ export const chargeDmgProxy = (combatants: Combatant[] | undefined, rider: Comba
   const m = fromCharge && rider.mountId ? combatants?.find((c) => c.id === rider.mountId) : undefined;
   if (!m) return undefined;
   return entreeDe('regles', 'combat-monte', cat)?.chargeAvecLaTailleDeLaMonture
-    ? { sb: bonusDeForce(m, cat), size: m.size }
-    : { sb: Math.max(bonusDeForce(rider, cat), bonusDeForce(m, cat)), size: rider.size };
+    ? { sb: bonusDeForce(m, cat), size: tailleCourante(m) }
+    : { sb: Math.max(bonusDeForce(rider, cat), bonusDeForce(m, cat)), size: tailleCourante(rider) };
 };
 
 /** Ce qui change les Dégâts d'un coup de `attacker` sans toucher à son jet : la Charge montée (`chargeDmgProxy`), et la
@@ -232,7 +232,7 @@ export const attackGeomOf = (battle: BattleState, c: Combatant, weapon: Weapon |
 export function meleeWeaponInRangeList(scene: Scene | null, combatants: Combatant[], attacker: Combatant, target: Combatant, weapons: Weapon[] = attacker.weapons, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
   const tGeom = combatGeomOfList(combatants, target);
   const inRange = weapons.filter((w) => w.type === 'melee' && distanceDeContact(scene, attackGeomOfList(combatants, attacker, w), tGeom, cat) <= reachTiles(w, echelleDe(scene)));
-  return inRange.find((w) => !structureImmune(w, target)) ?? inRange[0];
+  return inRange.find((w) => !structureImmune(w, target, cat)) ?? inRange[0];
 }
 export function meleeWeaponInRange(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant): Weapon | undefined {
   return meleeWeaponInRangeList(scene, battle.combatants, attacker, target);
@@ -293,12 +293,13 @@ export function pickAttackWeapon(scene: Scene | null, battle: BattleState, attac
 
 /** Cavalier émérite (AA 86 l.25) : Taille EFFECTIVE de `self` face à la Peur/Terreur causée par la TAILLE
  *  de l'adversaire. Le porteur du Talent, une fois monté, compte la Taille de sa MONTURE (« confiant une
- *  fois monté »). `undefined` (→ l'appelant retombe sur `self.size`) s'il n'a pas le Talent ou n'est pas
+ *  fois monté »). `undefined` (→ l'appelant retombe sur la Taille de `self`) s'il n'a pas le Talent ou n'est pas
  *  monté. Passé à `fearSourceFor(self, foe, ⇐)` : seul le versant Taille est concerné, jamais un
  *  `causesPeur`/`causesTerreur` de statbloc (un démon fait toujours peur, RAW). */
 export function riderFearSize(battle: BattleState, self: Combatant): SizeCategory | undefined {
   if (!fearSizeAsMount(self)) return undefined;
-  return mountOf(battle, self)?.size;
+  const monture = mountOf(battle, self);
+  return monture && tailleCourante(monture);
 }
 
 /** Le Test que fait le cavalier de `monture` : Chevaucher, à la Spécialisation de cette monture quand son profil en porte une que
@@ -433,7 +434,7 @@ export function dismount(battle: BattleState, scene: Scene, rider: Combatant, a:
  *  (`ConditionInstance.tenuEnSelle`). AA 69 l.29 */
 export function corpsQuiForce(battle: BattleState | null | undefined, c: Combatant): Combatant {
   const monture = battle && c.conditions.some((e) => e.tenuEnSelle) ? mountOf(battle, c) : undefined;
-  return monture ? { ...c, size: monture.size } : c;
+  return monture ? { ...c, size: tailleCourante(monture), activeEffects: c.activeEffects?.filter((e) => !e.grantedTrait || sizeFromTraits([e.grantedTrait]) === null) } : c;
 }
 
 // ── Combat monté : Mouvement & modificateurs de combat (LDB 14 l.177-182) ──────────────────────────
@@ -707,10 +708,10 @@ export function mountedAttackMods(battle: Pick<BattleState, 'combatants'>, attac
     return seuil !== null && rang !== null && rang >= seuil;
   };
   return [
-    attMount && sizeGap(attMount.size, target.size, cat) >= 1 && duGroupe() ? ligneDeRegle('combat-monte', 'cible-plus-petite', { canal }, cat) : null,
-    attPlateForme?.regle && sizeGap(attPlateForme.coque.size, target.size, cat) >= 1 ? ligneDeRegle(attPlateForme.regle, RANGEES_DE_REGLE[attPlateForme.regle][0], { canal }, cat) : null,
+    attMount && sizeGap(tailleCourante(attMount), tailleCourante(target), cat) >= 1 && duGroupe() ? ligneDeRegle('combat-monte', 'cible-plus-petite', { canal }, cat) : null,
+    attPlateForme?.regle && sizeGap(tailleCourante(attPlateForme.coque), tailleCourante(target), cat) >= 1 ? ligneDeRegle(attPlateForme.regle, RANGEES_DE_REGLE[attPlateForme.regle][0], { canal }, cat) : null,
     frappe && estRegleAUneRangee(frappe) ? ligneDeRegle(frappe, RANGEES_DE_REGLE[frappe][0], { canal }, cat) : null,
-    porteurs.some((p) => sizeGap(attacker.size, p.size, cat) <= -1) && !exempteParLAllonge() ? ligneDeRegle('combat-monte', 'cibler-le-cavalier', { canal }, cat) : null,
+    porteurs.some((p) => sizeGap(tailleCourante(attacker), tailleCourante(p), cat) <= -1) && !exempteParLAllonge() ? ligneDeRegle('combat-monte', 'cibler-le-cavalier', { canal }, cat) : null,
   ].filter((l): l is LigneDeModificateur => l !== null);
 }
 
