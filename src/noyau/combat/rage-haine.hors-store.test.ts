@@ -5,7 +5,7 @@
  * le trait `rage-de-test`, ses manœuvres `haine-de-test` et `frenesie-de-test`, le Groupe `engages-de-test`.
  */
 import { poserLElan } from '../../engine/elan';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { buildAiInput } from './vueIA';
@@ -19,7 +19,6 @@ import { testScene } from '../../scenes/scene.testkit';
 import { isFrenzied } from '../../engine/psychology';
 import { engage } from '../../engine/engagement';
 import { ciblePsy } from '../../engine/psych/ciblage';
-import { setRule, resetRule } from '../../engine/policy';
 import { mirrorPools } from '../../engine/advantagePool';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
@@ -55,7 +54,6 @@ poserLeDataset('groups', (livre) => [...livre, { id: GROUPE, type: 'groups', lab
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
-afterEach(() => resetRule('combat-aa-avantage-groupe'));
 const g = () => banc.getState();
 
 /** Le duel au contact, le héros au tour, `porteur` portant le trait de Rage, Engagés l'un avec l'autre ou non. */
@@ -106,7 +104,7 @@ describe('Rage : la Haine (LDB 85 l.282, au moins 1 Avantage)', () => {
   });
 
   it('F7 — en Avantage de groupe, elle débite la réserve du camp (AA 84 l.29-37)', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-avantage-groupe': true }));
     const { H } = duel('H', 0);
     const b = g().battle!;
     b.advantagePools = { groupe: 2, ennemis: 0 };

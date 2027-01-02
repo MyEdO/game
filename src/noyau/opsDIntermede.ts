@@ -26,7 +26,7 @@ import {
 } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
-import { rangeesNommees } from '../data/effectTables';
+import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { objetLePlusPrecieux, prisesDUnAchat, prisesEntieres, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { objetTenu } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -34,7 +34,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { degatsSubis, isRepairable, reprendreLObjet } from '../engine/repair';
 import { nomDeLOuvrage } from '../engine/ouvrages';
 import { rangeeDeLaSource, type Combatant, type ItemInstance, type OuvrageEnCours } from '../engine/types';
-import { dataLabel } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { possessionLabel } from '../engine/possession';
 import { animauxDuHeros } from './dressage';
 import { actorStatus } from '../engine/social';
@@ -147,7 +147,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   const source = rangeeDeLaSource(tireur);
   if (o.op === 'commanderUnOuvrage') return commanderUnOuvrage(get, set, o, heroIds);
   if (o.op === 'faveurAcquise' && !o.mecene) {
-    const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label ?? label });
+    const deQui = nomDeSource({ label: rangeesNommees(get().catalogue).find((r) => r.rangee.id === source)?.rangee.label ?? label });
     const ici = lieuDuGroupe(get());
     const carriere = o.envers && refLabel('careers', o.envers, undefined, get().catalogue);
     // Lustria 87 l.31 ; LDB 23 l.98

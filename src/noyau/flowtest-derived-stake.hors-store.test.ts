@@ -136,7 +136,7 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`. Le Test d'une `resolution` a l'enjeu de l'Activité (`activityStakeRef`) ; un second, sous une de ses branches, porte l'enjeu authoré (DSLF 118 l.69).
   'activities.json': () => ACTIVITIES.flatMap((a) => [...[a, ...(a.variants ?? []).map((v) => ({ ...a, flow: undefined, ...v }))]
-    .flatMap((lue) => (lue.flow ? noeudsTestDe(flowDeLActivite({ ...lue, flow: lue.flow }, undefined, undefined, { voies: VOIES_DU_KIT })).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
+    .flatMap((lue) => (lue.flow ? noeudsTestDe(flowDeLActivite({ ...lue, flow: lue.flow }, undefined, undefined, { voies: VOIES_DU_KIT }, catalogueDuProcessus())).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
     ...[a, ...(a.variants ?? [])].flatMap(({ resolution }) => (resolution?.kind === 'test' ? [{ entryId: a.rule?.id ?? a.id, stake: activityStakeRef(a.id) },
       ...[resolution.reussite, resolution.echec].flatMap((branche) => noeudsTestDe(branche as Flow)).map((n) => ({ entryId: a.id, stake: n.test.stake }))] : []))]),
   // `flow` d'une offre d'établissement (#7472) : la prise enjeue chacun de ses Tests à la sorte (`avecLEtablissement`).

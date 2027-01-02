@@ -1,4 +1,5 @@
-import { dataLabel, derivedStake } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActivityDef } from '../engine/equipageDEtape';
@@ -108,7 +109,7 @@ export function resoudreLeDressage(get: Get, set: Set, heros: Combatant, cible: 
     id: 'bonus-de-dressage', kind: 'bonusDeDressage', actorId: heros.id,
     label: stepDetail(dataLabel(discipline.label), dataLabel(possessionLabel(bete, cat))),
     spec: Object.values(bonus)[0],
-    stake: derivedStake({ kind: 'trait', id: discipline.id }),
+    stake: derivedStake({ kind: 'trait', id: discipline.id }, cat),
     meta: { apprentissageDeDressage: cible },
   }, purpose);
   return [];

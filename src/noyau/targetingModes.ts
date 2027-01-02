@@ -274,7 +274,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   // LE SURVOL N'AFFICHE QUE LE FAISABLE (contrat de ce fichier, arbitrage 2026-08-24) : le verdict du clic,
   // l'intention de Charge lue au client.
   const plan = planDuGeste(get, active, target, option);
-  const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(intentionLocale(get)) });
+  const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(intentionLocale(get), catalogueDu(get())) });
   if (refus) return { kind: 'invalid', reason: refus.reason };
   if (option.targeting === 'zone') { // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
     const route = option.def && ciblesDeManoeuvre(s.scene, battle, voileDuLieu(get(), active), get().possessions, active, option.def, target, cat).route;
@@ -432,7 +432,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     return;
   }
   const plan = planDuGeste(get, active, target, option);
-  const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(opts?.intentionId ?? null) });
+  const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(opts?.intentionId ?? null, catalogueDu(get())) });
   if (refus) {
     refuserGesteDuSiege(get, set, refus.raison);
     if (refus.raison.motif === 'detourneDeLaCible') avertirLeDetourne(active, target);

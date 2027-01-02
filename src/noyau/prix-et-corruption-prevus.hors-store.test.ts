@@ -130,7 +130,7 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
     const h = marchander('achat', 70, 40);
     expect(consequences()).toEqual([{ genre: 'prix', valeur: -20, qui: h.id, ton: 'reussite', detail: { sens: 'achat' } }]);
     validerLeMarchandage(get, reprendre);
-    expect(bargainBuyFactor(get().merchant!.bargainBuy!)).toBe((100 - 20) / 100);
+    expect(bargainBuyFactor(get().merchant!.bargainBuy!, get().catalogue)).toBe((100 - 20) / 100);
   });
 
   /** Le gain de vente que le marchand affiche (`sellGain`) pour un objet pré-valué à 1 CO, avant le Marchandage de vente
@@ -168,7 +168,7 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
     marchander('achat', 99, 5);
     expect(consequences()).toEqual([]);
     validerLeMarchandage(get, reprendre);
-    expect(bargainBuyFactor(get().merchant!.bargainBuy!)).toBe(1);
+    expect(bargainBuyFactor(get().merchant!.bargainBuy!, get().catalogue)).toBe(1);
   });
 });
 

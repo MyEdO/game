@@ -16,7 +16,7 @@ import { ouvrirAuSlotLibre } from '../piloteDeCascade';
 import { buildBand } from '../bandes';
 import { ecrireActeur, estDebout } from '../monde/combatants';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { flowStakeRef } from '../../data';
+import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { revealPurpose } from './journal';
 
@@ -42,7 +42,7 @@ export function rattraperLaChute(get: Get, set: SetFn, cible: Combatant, metres:
   ouvrirAuSlotLibre(get, set, () => pushStep(set, (index) => buildBand(get, {
     id: `${CHUTE_RATTRAPEE}-${cible.id}-${index}`, kind: CHUTE_RATTRAPEE, label: dataLabel(test.label), difficulty: test.difficulty,
     porteurs: [{ actor: cible, ligne: { test } }],
-    stake: flowStakeRef('chute-test', { values: { metres } }),
+    stake: stakeRef('flux', 'chute-test', { values: { metres } }, cat),
     meta: { differeLaSuite: true, chuteMetres: metres },
   }), revealPurpose('sequence', false)));
   return true;

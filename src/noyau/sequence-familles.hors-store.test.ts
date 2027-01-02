@@ -10,12 +10,11 @@ import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { combatStakeRef } from '../data';
 import { monoStep } from './rollSeam';
 import { hasCondition } from '../engine/conditions';
-import { setRule } from '../engine/policy';
 import { startSequence, sequenceTableRow, sequencePhaseOf, sequenceRoundOps } from './sequenceCore';
 import { tavernParams } from './tavernFlow';
 import { type SequenceParams, type SequenceRound, type SequenceVerdict } from './sequenceContract';
@@ -157,7 +156,7 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
   });
 
   it('en combat sous « Avantage de groupe », le gain de manche passe par la réserve du camp (AA 84 l.11-13)', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-avantage-groupe': true }));
     const h = banc.getState().party[0];
     const battle = { combatants: [h], advantagePools: { groupe: 0, ennemis: 0 }, log: [] };
     const get = (() => ({ ...banc.getState(), battle, party: [h] })) as never;
@@ -189,7 +188,7 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
   });
 
   it('sous « Avantage de groupe », la manche perdue ne touche pas la réserve du camp (AA 84 l.41-43)', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-avantage-groupe': true }));
     const h = banc.getState().party[0];
     poserLElan(h, 3);
     const battle = { combatants: [h], advantagePools: { groupe: 3, ennemis: 1 }, log: [] };

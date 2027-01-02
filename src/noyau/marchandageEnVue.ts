@@ -52,12 +52,12 @@ function tarifsDuBillet(s: Jeu, step: CascadeStep, issue: BargainOutcome | undef
   const tarif = { price: billet.price, paliers: billet.marchandage?.paliers };
   const classes = vehicleTravel(vehicule, cat)?.classes ?? [];
   return Object.keys(tarif.price).map((id) => {
-    const prix = (drNet: number) => fromBrass(prixParPassager(tarif, id, { won: true, drNet, negotiator }));
-    const de = fromBrass(prixParPassager(tarif, id));
+    const prix = (drNet: number) => fromBrass(prixParPassager(tarif, id, cat, { won: true, drNet, negotiator }));
+    const de = fromBrass(prixParPassager(tarif, id, cat));
     return {
       classe: garanti(classes.find((c) => c.id === id), id, 'classe de passage').label,
       de,
-      ...(issue ? { vers: fromBrass(prixParPassager(tarif, id, issue)) } : {}),
+      ...(issue ? { vers: fromBrass(prixParPassager(tarif, id, cat, issue)) } : {}),
       paliers: issue ? [] : (tarif.paliers ?? []).filter((p) => p.price[id] !== undefined).map(({ seuil }) => ({ seuil, prix: prix(seuil) })),
     };
   });
@@ -81,8 +81,8 @@ export function marchandageEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, step: Ca
   const billets = billet ? tarifsDuBillet(s, step, resultat?.issue, talent, cat) : undefined;
   const { termes, ...enVue } = { termes: undefined, ...devis };
   const variation = (won: boolean, drNet: number, negotiator = false) => devis
-    ? variationDuNegoce({ winner: won ? 'attaquant' : 'defenseur', netSL: drNet }, sens, { joueur: negotiator, marchand: !!step.meta?.merchantNegotiator }, termes)
-    : variationDuMarchandage({ won, drNet, negotiator }, sens);
+    ? variationDuNegoce({ winner: won ? 'attaquant' : 'defenseur', netSL: drNet }, sens, { joueur: negotiator, marchand: !!step.meta?.merchantNegotiator }, cat, termes)
+    : variationDuMarchandage({ won, drNet, negotiator }, sens, cat);
   const enjeux: EnjeuDuPrix[] = [];
   if (!revele && !billets?.some((b) => b.paliers.length)) {
     const seuil = getTestPolicy(cat).paliers.stupefiant;

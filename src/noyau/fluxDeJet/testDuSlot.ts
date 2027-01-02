@@ -28,6 +28,7 @@ import { type JetLuParLaRelance, competenceDuTest, voyageDuJet } from './fermetu
 import { apportsDuPorteur, lireLePorteur } from '../soldeDuJet';
 import { tenuParUnHumain } from '../sieges';
 import { payeurHumain } from '../relanceImposee';
+import { getTestPolicy } from '../../engine/testPolicy';
 
 // Slot TÉMOIN d'un multi (façon MultiRollList) : pas d'INFLUENCE joueur (Résilience, issue
 // décidée, renversement). Son jet est NÉ ROULÉ chez un porteur qu'aucun siège ne surface (cible IA
@@ -132,7 +133,7 @@ export const partsDuPorteur = <P extends PendingBase, Slot extends PendingBase>(
 /** Le Test que le porteur `a` jettera au slot échoue-t-il d'office (`apportsDuPorteur`). CRB 038 l.302 */
 export const echoueraDOffice = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s2: JeuLu, slot: Slot, a: Combatant, p2: P): boolean => {
   const jet = jetDuDe(spec, s2, slot, a, p2);
-  return !!jet && !('puissance' in jet.teste) && apportsDuPorteur(s2, { ...jet, teste: jet.teste }, a, cibleDuTest(0)).echec;
+  return !!jet && !('puissance' in jet.teste) && apportsDuPorteur(s2, { ...jet, teste: jet.teste }, a, cibleDuTest(0, undefined, 0, getTestPolicy(catalogueDu(s2)))).echec;
 };
 /** Ce flux sait-il RÉÉVALUER un dé saisi ? (lire où vit le dé ET réécrire l'issue re-dérivée.) */
 export const deReevaluable = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>): boolean => !!spec.die;

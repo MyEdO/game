@@ -37,6 +37,9 @@ import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { nomDe } from '../../../src/engine/nom';
 import { membreParId, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { sourceSansDe } from '../../../src/noyau/rollSeam';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
+
+const CAT = catalogueDuProcessus();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -164,31 +167,31 @@ describe('(b) prix des paliers par passager (EDO 09 l.65 ; LDB 59 l.43 ; LDB 10 
   const tarif = tarifDuBillet();
   const issue = (won: boolean, drNet: number, negotiator = false): BargainOutcome => ({ won, drNet, negotiator });
   it('perdu → 4/- au toit', () => {
-    expect(prixParPassager(tarif, 'exterieur', issue(false, 3))).toBe(48);
-    expect(prixParPassager(tarif, 'exterieur')).toBe(48);
+    expect(prixParPassager(tarif, 'exterieur', CAT, issue(false, 3))).toBe(48);
+    expect(prixParPassager(tarif, 'exterieur', CAT)).toBe(48);
   });
   it('gagné → 3/-', () => {
-    expect(prixParPassager(tarif, 'exterieur', issue(true, 0))).toBe(36);
-    expect(prixParPassager(tarif, 'exterieur', issue(true, 5))).toBe(36);
+    expect(prixParPassager(tarif, 'exterieur', CAT, issue(true, 0))).toBe(36);
+    expect(prixParPassager(tarif, 'exterieur', CAT, issue(true, 5))).toBe(36);
   });
   it('gagné avec au moins 6 DR net → 2/-', () => {
-    expect(prixParPassager(tarif, 'exterieur', issue(true, 6))).toBe(24);
-    expect(prixParPassager(tarif, 'exterieur', issue(true, 9))).toBe(24);
+    expect(prixParPassager(tarif, 'exterieur', CAT, issue(true, 6))).toBe(24);
+    expect(prixParPassager(tarif, 'exterieur', CAT, issue(true, 9))).toBe(24);
   });
   it('intérieur → le double à chaque palier', () => {
-    expect(prixParPassager(tarif, 'interieur', issue(false, 0))).toBe(96);
-    expect(prixParPassager(tarif, 'interieur', issue(true, 1))).toBe(72);
-    expect(prixParPassager(tarif, 'interieur', issue(true, 6))).toBe(48);
+    expect(prixParPassager(tarif, 'interieur', CAT, issue(false, 0))).toBe(96);
+    expect(prixParPassager(tarif, 'interieur', CAT, issue(true, 1))).toBe(72);
+    expect(prixParPassager(tarif, 'interieur', CAT, issue(true, 6))).toBe(48);
   });
   it('Négociateur, gagné → −10 % sur le prix du palier atteint, au sou supérieur ; perdu → sans effet (arbitrage #2547)', () => {
-    expect(prixParPassager(tarif, 'exterieur', issue(true, 1, true)), '3/- × 0,9 = 32,4').toBe(33);
-    expect(prixParPassager(tarif, 'exterieur', issue(true, 7, true)), '2/- × 0,9 = 21,6').toBe(22);
-    expect(prixParPassager(tarif, 'interieur', issue(true, 0, true)), '6/- × 0,9 = 64,8').toBe(65);
-    expect(prixParPassager(tarif, 'interieur', issue(true, 6, true)), '4/- × 0,9 = 43,2').toBe(44);
-    expect(prixParPassager(tarif, 'exterieur', issue(false, 1, true))).toBe(48);
+    expect(prixParPassager(tarif, 'exterieur', CAT, issue(true, 1, true)), '3/- × 0,9 = 32,4').toBe(33);
+    expect(prixParPassager(tarif, 'exterieur', CAT, issue(true, 7, true)), '2/- × 0,9 = 21,6').toBe(22);
+    expect(prixParPassager(tarif, 'interieur', CAT, issue(true, 0, true)), '6/- × 0,9 = 64,8').toBe(65);
+    expect(prixParPassager(tarif, 'interieur', CAT, issue(true, 6, true)), '4/- × 0,9 = 43,2').toBe(44);
+    expect(prixParPassager(tarif, 'exterieur', CAT, issue(false, 1, true))).toBe(48);
   });
   it('le total = prix par passager × passagers', () => {
-    expect(toBrass(transportCost(tarif, 'exterieur', [100, 100, 100, 100], issue(true, 1)))).toBe(144);
+    expect(toBrass(transportCost(tarif, 'exterieur', [100, 100, 100, 100], CAT, issue(true, 1)))).toBe(144);
   });
 });
 
@@ -276,8 +279,8 @@ describe('(e) tronçon sans billet d’auteur : tarif au km (LDB 51 l.178)', () 
     if (!offre || offre.couvert) throw new Error('aucune offre au départ des Sept Rayons');
     expect(offre.vendeurPresetId).toBeUndefined();
     expect(offre.suite).toEqual([]);
-    expect(toBrass(transportCost(offre.tarif, 'exterieur', [100, 100, 100, 100]))).toBe(4 * 115);
-    expect(toBrass(transportCost(offre.tarif, 'interieur', [100, 100, 100, 100]))).toBe(4 * 230);
+    expect(toBrass(transportCost(offre.tarif, 'exterieur', [100, 100, 100, 100], CAT))).toBe(4 * 115);
+    expect(toBrass(transportCost(offre.tarif, 'interieur', [100, 100, 100, 100], CAT))).toBe(4 * 230);
   });
 });
 

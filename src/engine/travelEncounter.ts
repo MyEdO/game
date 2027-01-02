@@ -19,7 +19,7 @@
  * Seuls les héros ayant réellement passé un Test comptent (Activités sans Test ignorées).
  */
 import type { TravelActivityResult } from './equipageDEtape';
-import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { isImpressiveSuccess } from './paliersDeTest';
 import { getTestPolicy } from './testPolicy';
 
@@ -27,10 +27,10 @@ import { getTestPolicy } from './testPolicy';
 export type CategorieDeRencontre = NonNullable<EntreeDuDataset<'effectTables'>['categorie']>;
 
 /** La catégorie de rencontre d'une étape, d'après ses Activités testées ; `null` sans Test. */
-export function stageEncounterCategory(results: readonly TravelActivityResult[]): CategorieDeRencontre | null {
+export function stageEncounterCategory(results: readonly TravelActivityResult[], cat: Catalogue): CategorieDeRencontre | null {
   const tested = results.filter((r) => r.roll != null);
   if (!tested.length) return null;
-  const { paliers } = getTestPolicy();
+  const { paliers } = getTestPolicy(cat);
   if (tested.some((r) => isImpressiveSuccess(r.success, r.sl, paliers))) return 'positives';
   const failed = tested.filter((r) => !r.success).length;
   if (failed === 0) return null;

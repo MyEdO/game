@@ -206,11 +206,11 @@ export function classeRetenue(tarif: TarifDePassage, classeId: string): string {
 /** Prix d'UN passager dans la classe retenue (`classeRetenue`), arrondi au sou supérieur.
  *  Gagné avec `paliers` : le palier atteint par le DR net (`findTierEntry`, EDO 09 l.65), puis `NEGOTIATOR_PCT`
  *  (LDB 10 l.814 ; arbitrage #2547, 2026-10-09) ; gagné sans `paliers` : `bargainPct`. */
-export function prixParPassager(tarif: TarifDePassage, classeId: string, issue?: BargainOutcome): number {
+export function prixParPassager(tarif: TarifDePassage, classeId: string, cat: Catalogue, issue?: BargainOutcome): number {
   const classe = classeRetenue(tarif, classeId);
   const plein = tarif.price[classe]!;
   if (!issue?.won) return Math.ceil(plein);
-  if (!tarif.paliers?.length) return Math.ceil((plein * (100 - bargainPct(true, issue.drNet, issue.negotiator))) / 100);
+  if (!tarif.paliers?.length) return Math.ceil((plein * (100 - bargainPct(true, issue.drNet, issue.negotiator, cat))) / 100);
   const palier = findTierEntry(tarif.paliers.filter((p) => p.price[classe] != null), issue.drNet);
   const prix = palier ? palier.price[classe]! : plein;
   return Math.ceil((prix * (100 - (issue.negotiator ? NEGOTIATOR_PCT : 0))) / 100);
@@ -218,9 +218,9 @@ export function prixParPassager(tarif: TarifDePassage, classeId: string, issue?:
 
 /** Coût d'un passage payant : le prix par passager (`prixParPassager`) × la somme des `parts` de place, en pour cent,
  *  de chaque passager, arrondi au sou supérieur ; sans passager, une place pleine. LDB 51 l.172, l.178 */
-export function transportCost(tarif: TarifDePassage, classeId: string, parts: readonly number[], issue?: BargainOutcome): Money {
+export function transportCost(tarif: TarifDePassage, classeId: string, parts: readonly number[], cat: Catalogue, issue?: BargainOutcome): Money {
   const pourCent = parts.length ? parts.reduce((a, b) => a + b, 0) : 100;
-  return fromBrass(Math.ceil((prixParPassager(tarif, classeId, issue) * pourCent) / 100));
+  return fromBrass(Math.ceil((prixParPassager(tarif, classeId, cat, issue) * pourCent) / 100));
 }
 
 /** Le RÉSULTAT d'un Test de marche forcée : les faits de l'échec. Mute `c`. LDB 51 l.195 ; LDB 61 l.33 */

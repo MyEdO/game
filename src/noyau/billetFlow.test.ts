@@ -8,6 +8,9 @@ import { billetImplicite, transportCost } from '../engine/travel';
 import { cleDeBillet, type MapRoute, type WorldMap } from './worldMap';
 import { toBrass } from '../engine/money';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+
+const CAT = catalogueDuProcessus();
 
 const route: MapRoute = {
   id: 'r', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 100, modes: ['diligence'],
@@ -30,15 +33,15 @@ describe('#2534 M1 — route à double sens, billet d’auteur au départ de A, 
   it('au départ de A : le billet d’auteur porte l’issue (palier marchandé)', () => {
     const offre = offreDePassage(carte, route, 'diligence', lieuDeTest('A'), gagneDepuisA);
     if (!offre || offre.couvert) throw new Error('aucune offre au départ de A');
-    expect(toBrass(transportCost(offre.tarif, 'exterieur', [100], offre.issue)), 'palier 3/- × 0,9 (Négociateur, LDB 10 l.814)').toBe(33);
+    expect(toBrass(transportCost(offre.tarif, 'exterieur', [100], CAT, offre.issue)), 'palier 3/- × 0,9 (Négociateur, LDB 10 l.814)').toBe(33);
   });
   it('au départ de B : billet implicite au km, prix PLEIN — l’issue de A ne s’y applique pas', () => {
     const offre = offreDePassage(carte, route, 'diligence', lieuDeTest('B'), gagneDepuisA);
     if (!offre || offre.couvert) throw new Error('aucune offre au départ de B');
     expect(offre.issue).toBeUndefined();
     expect(offre.vendeurPresetId).toBeUndefined();
-    const plein = toBrass(transportCost(billetImplicite(100, 'diligence')!, 'exterieur', [100]));
-    expect(toBrass(transportCost(offre.tarif, 'exterieur', [100], offre.issue))).toBe(plein);
+    const plein = toBrass(transportCost(billetImplicite(100, 'diligence')!, 'exterieur', [100], CAT));
+    expect(toBrass(transportCost(offre.tarif, 'exterieur', [100], CAT, offre.issue))).toBe(plein);
   });
 });
 

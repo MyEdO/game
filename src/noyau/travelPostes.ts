@@ -846,7 +846,7 @@ export const TABLES = {
           label: stepDetail(t('step.ciel.temps'), dataLabel(degreDuCiel('temps', plan.stage.weather, catalogue).label)), meta: metaDesVoyageurs(voyageurs) }));
       }
       const results = plan.stage?.results ?? [];
-      const tables = tablesDEtape(profil.tablesDEtape ?? [], lieuDeLaRoute(route, catalogue, plan.mode), stageEncounterCategory(results), catalogue);
+      const tables = tablesDEtape(profil.tablesDEtape ?? [], lieuDeLaRoute(route, catalogue, plan.mode), stageEncounterCategory(results, catalogue), catalogue);
       const inverse = aggregateActivityOutcomes(results).gates.includes('rencontreInversee');
       const id = `etape-rencontre${suffixeDEtape(plan.stage?.index)}`;
       pousseSi(solde.insert, rencontreDeLEtape(get, voyageurs, profil, tables, id, inverse));

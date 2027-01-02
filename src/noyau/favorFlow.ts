@@ -10,7 +10,7 @@ import { campOf } from '../engine/relations';
 import { premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Get, Set } from './flowTypes';
-import { rule } from '../engine/policy';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import { favorRequiredActivities, NIVEAUX_DE_FAVEUR, type Favor, type FavorLevel, type SensDeFaveur } from '../engine/favor';
 import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -143,7 +143,7 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
     return void get().ecrireAuJournal({ ...rompue, statut: actorStatus(h, get().catalogue) });
   }
   const avant = h.careerLevel ?? 1;
-  if (rule('faveur-rumeur-se-repand')) enGardantSonStatut(h, () => { h.careerLevel = Math.max((premierNiveau(h.career ?? '', get().catalogue)?.niveau ?? 1) - 1, avant - 1); }, get().catalogue);
+  if (regle('faveur-rumeur-se-repand', get().catalogue)) enGardantSonStatut(h, () => { h.careerLevel = Math.max((premierNiveau(h.career ?? '', get().catalogue)?.niveau ?? 1) - 1, avant - 1); }, get().catalogue);
   set(touchActors(get()));
   get().ecrireAuJournal(rompue);
   const niveau = h.careerLevel ?? 1;

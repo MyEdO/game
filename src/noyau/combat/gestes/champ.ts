@@ -244,7 +244,7 @@ export function gestesDuChamp(get: Get, set: Set) {
       const intention = intentionDuClic(get, opts);
       if ('refus' in intention) return void refuserGesteDuSiege(get, set, intention.refus);
       const { intentionId } = intention;
-      const courseDemandee = courseArmee(intentionId);
+      const courseDemandee = courseArmee(intentionId, get().catalogue);
       const armedTile = dissoudreLIntention(get, set);
       const clickOpts = armedTile ? { ...opts, confirm: true } : opts;
       // Le MODE de ciblage courant peut posséder un commit-CASE (téléportation, pose de zone de sort
@@ -259,7 +259,7 @@ export function gestesDuChamp(get: Get, set: Set) {
         startDisengage(get, set, active);
         return;
       }
-      if (sautArme(intentionId)) {
+      if (sautArme(intentionId, get().catalogue)) {
         const verdict = sautVersLaCase(get, active, pt);
         if ('refus' in verdict) return void refuserGeste(get, set, verdict.refus);
         const prudence = refusDuPrudent(get, active, { saut: true });

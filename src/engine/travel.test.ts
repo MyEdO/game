@@ -11,6 +11,9 @@ import { optionsDuNoeud } from '../data/schemas/grammaire/meta';
 import { modesDeVoyageReservesSchema } from '../data/schemas/grammaire/route';
 import { toBrass } from './money';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+
+const CAT = catalogueDuProcessus();
 
 const chars = (E = 30): Characteristics => ({
   'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30,
@@ -102,27 +105,27 @@ describe('travelPlanCalc (LDB 51 l.195 : 6 h/jour sans Test)', () => {
 describe('transportCost — billet implicite (LDB 51 l.178 : prix par km par passager)', () => {
   const implicite = (km: number, mode: string) => billetImplicite(km, mode)!;
   it('diligence Intérieur 2 sous/km : 10 km × 4 passagers = 80 sous', () => {
-    expect(toBrass(transportCost(implicite(10, 'diligence'), 'interieur', [100, 100, 100, 100]))).toBe(80);
+    expect(toBrass(transportCost(implicite(10, 'diligence'), 'interieur', [100, 100, 100, 100], CAT))).toBe(80);
   });
   it('diligence Extérieur 1 sou/km ; barge Cabine 5 / Pont 2', () => {
-    expect(toBrass(transportCost(implicite(10, 'diligence'), 'exterieur', [100]))).toBe(10);
-    expect(toBrass(transportCost(implicite(10, 'barge-fluviale'), 'cabine', [100]))).toBe(50);
-    expect(toBrass(transportCost(implicite(10, 'barge-fluviale'), 'pont', [100]))).toBe(20);
+    expect(toBrass(transportCost(implicite(10, 'diligence'), 'exterieur', [100], CAT))).toBe(10);
+    expect(toBrass(transportCost(implicite(10, 'barge-fluviale'), 'cabine', [100], CAT))).toBe(50);
+    expect(toBrass(transportCost(implicite(10, 'barge-fluviale'), 'pont', [100], CAT))).toBe(20);
   });
   it('km fractionnaires arrondis au sou supérieur', () => {
-    expect(toBrass(transportCost(implicite(2.5, 'diligence'), 'exterieur', [100]))).toBe(3);
+    expect(toBrass(transportCost(implicite(2.5, 'diligence'), 'exterieur', [100], CAT))).toBe(3);
   });
   it('classe absente du tarif → la moins chère (Extérieur)', () => {
     expect(classeLaMoinsChere(implicite(10, 'diligence'))).toBe('exterieur');
-    expect(toBrass(transportCost(implicite(10, 'diligence'), '', [100]))).toBe(10);
+    expect(toBrass(transportCost(implicite(10, 'diligence'), '', [100], CAT))).toBe(10);
   });
   it('mode « mer » (navire de campagne, pas un passage payant à la classe) → aucun billet, jamais de throw', () => {
     expect(billetImplicite(100, 'mer')).toBeNull();
   });
   it('sans paliers, le Marchandage gagné applique la remise RAW (LDB 59 l.43)', () => {
-    expect(prixParPassager(implicite(100, 'diligence'), 'exterieur', { won: true, drNet: 1, negotiator: false })).toBe(90);
-    expect(prixParPassager(implicite(100, 'diligence'), 'exterieur', { won: false, drNet: 3, negotiator: true })).toBe(100);
-    expect(prixParPassager(implicite(100, 'diligence'), 'exterieur', { won: true, drNet: 6, negotiator: true })).toBe(70);
+    expect(prixParPassager(implicite(100, 'diligence'), 'exterieur', CAT, { won: true, drNet: 1, negotiator: false })).toBe(90);
+    expect(prixParPassager(implicite(100, 'diligence'), 'exterieur', CAT, { won: false, drNet: 3, negotiator: true })).toBe(100);
+    expect(prixParPassager(implicite(100, 'diligence'), 'exterieur', CAT, { won: true, drNet: 6, negotiator: true })).toBe(70);
   });
 });
 

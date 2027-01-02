@@ -18,11 +18,10 @@ import { partiDebout, sortirDeLaRencontre} from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
 import type { Applique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
-import { rule } from '../engine/policy';
 import { isPsychImmune } from '../engine/psychology';
 import { adverseAuGroupe, bandeDe, campOf, type Camp } from '../engine/relations';
 import type { Combatant, Difficulty } from '../engine/types';
-import { flowStakeRef } from '../data';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
 import { blocDuCamp, deboutDeLaBande, enBataille, marinsEnReserve, membresDe } from './blocs';
 import { conditionCtxDe } from './bourseFlow';
@@ -41,7 +40,7 @@ import { testeurPrevu } from './jetDeGroupe';
 import { type RollRequest } from './jetMonte';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { conditionsTenues } from './soldeDuJet';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { durcir } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { estDUneMenace } from './compagnies';
@@ -63,8 +62,8 @@ const estBlesse = (c: Combatant): boolean => !!c.wounds && c.wounds.current < c.
 
 /** La morale de la bande `camp` : la sienne, celle de la rencontre pour les adversaires du groupe, sinon celle des règles
  *  optionnelles. MSRC 43 l.72-74 ; #5222 */
-const moraleDe = (battle: BattleState, camp: Camp): NonNullable<BattleState['deroute']> => (camp === 'neutre' ? undefined : battle.camps?.[camp]?.deroute) ?? (adverseAuGroupe(blocDuCamp(battle, camp)) ? battle.deroute : undefined)
-  ?? { premierTest: rule('deroute-seuil-premier-test'), difficulty: rule('deroute-difficulte'), fuite: rule('deroute-seuil-fuite') };
+const moraleDe = (battle: BattleState, camp: Camp, cat: Catalogue): NonNullable<BattleState['deroute']> => (camp === 'neutre' ? undefined : battle.camps?.[camp]?.deroute) ?? (adverseAuGroupe(blocDuCamp(battle, camp)) ? battle.deroute : undefined)
+  ?? { premierTest: regle('deroute-seuil-premier-test', cat), difficulty: regle('deroute-difficulte', cat), fuite: regle('deroute-seuil-fuite', cat) };
 
 /** Relève, pour chaque bande, ses membres posés sur le pont d'une coque d'un autre bloc (ses abordeurs, cumulés), et la
  *  passe à l'abordage quand une coque de son bloc touche une coque adverse (`pontsAuContact`). MSRC 43 l.74 */
@@ -118,15 +117,15 @@ const membrePese = (s: Jeu, c: Combatant): Combatant => avantLeCoupEnSuspens(s, 
 function testerLeChef(get: Get, set: Set, battle: BattleState, chef: Combatant, debout: Combatant[], meta: { bande: Camp; etatDeLEchec?: string }, difficulty: Difficulty, test: RollRequest['test'] = COMMANDEMENT): void {
   pushMono(set, (index) => ({
     id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: { ...test, ...contexteDeBord(battle.combatants, chef.id, (debout.find((c) => c.id !== chef.id) ?? chef).id, 'equipage') }, whenHolds: conditionsTenues(get()) }, difficulty,
-    label: t('deroute.test'), meta, stake: meta.etatDeLEchec === undefined ? flowStakeRef('deroute-test')
-      : flowStakeRef('deroute-blessure', { values: { etat: garanti(entreeDe('etats', meta.etatDeLEchec, get().catalogue), meta.etatDeLEchec, 'État de la bande').label } }),
+    label: t('deroute.test'), meta, stake: meta.etatDeLEchec === undefined ? stakeRef('flux', 'deroute-test', undefined, get().catalogue)
+      : stakeRef('flux', 'deroute-blessure', { values: { etat: garanti(entreeDe('etats', meta.etatDeLEchec, get().catalogue), meta.etatDeLEchec, 'État de la bande').label } }, get().catalogue),
   }), get().catalogue);
 }
 
 /** À la première Blessure d'un homme de la bande `camp`, son chef debout teste son Commandement (`aLaBlessure`), une seule étape à la fois.
  *  EDO 36 l.27 */
 function peserLesBlessures(get: Get, set: Set, battle: BattleState, camp: Camp): void {
-  const regle = moraleDe(battle, camp).aLaBlessure;
+  const regle = moraleDe(battle, camp, get().catalogue).aLaBlessure;
   if (!regle) return;
   const bande = battle.bandes![camp]!, cat = get().catalogue;
   const debout = deboutDeLaBande(battle, camp, cat);
@@ -151,7 +150,7 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
   const debout = deboutDeLaBande(battle, camp, cat);
   const peses = membres.map((c) => membrePese(get(), c));
   if (debout.every((c) => neFuitPas(get(), c, cat))) return [];
-  const morale = moraleDe(battle, camp);
+  const morale = moraleDe(battle, camp, get().catalogue);
   const abordage = bande.aLAbordage ? morale.abordage : undefined;
   const abordeurs = enBataille(battle, bande.abordeurs);
   if (abordage && abordeurs.filter((c) => estTue(c, cat)).length * 100 > abordeurs.length * abordage.fuiteDesAbordeurs) return fuir(get(), membres, camp, cat);

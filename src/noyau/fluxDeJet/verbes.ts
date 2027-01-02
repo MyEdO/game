@@ -175,7 +175,7 @@ export const lecturesDuFlux = <P extends PendingBase, Slot extends PendingBase>(
     if (!slot || !actor) return null;
     const cat = catalogueDu(s);
     const jet = slot.sansMalus && jetAVenir(spec, s, slot, actor, p, get as Get);
-    const levee = jet ? leveeDuJet(actor, jet, cibleDuTest(0), cat) : null;
+    const levee = jet ? leveeDuJet(actor, jet, cibleDuTest(0, undefined, 0, getTestPolicy(cat)), cat) : null;
     return { porteur: actor.id, sources: [...(levee ? [levee] : []), ...(slot.modificateurJoue ? [slot.modificateurJoue] : []), ...(slot.effort ? [sourceDeLEffort(slot.effort, cat)] : []), ...(slot.avantageAchete ? [sourceDeLAvantageAchete(cat)] : [])] };
   },
   reverseAvailable(get, pid) {

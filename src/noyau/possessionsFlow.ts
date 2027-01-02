@@ -12,7 +12,6 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { profilDuPorteur } from '../engine/statblock';
-import { findTraitById } from '../data';
 import type { CauseDuDeces, Combatant } from '../engine/types';
 import { estLieeAuMaitre, estVivante, idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
 import { betesQuiPeuventLePorter, heroCombatMount, tropPetitePourTirer } from '../engine/mountTravel';
@@ -465,7 +464,7 @@ export function perdreLeNavireDeCampagne(get: Get, set: Set, vessel: CampaignVes
 
 /** Ajoute un trait appris (`learnedTraits`, nature `bete` uniquement — LDB 23 → LDB 85, dresse-*). */
 export function apprendreLeTrait(_get: Get, set: Set, uid: string, traitId: string, valeur?: number, cat: Catalogue = catalogueDuProcessus()): void {
-  const tire = findTraitById(traitId)?.bonusDeCaracteristiqueAppris !== undefined;
+  const tire = entreeDe('traits', traitId, cat)?.bonusDeCaracteristiqueAppris !== undefined;
   if (tire && valeur === undefined) return;
   set((s) => ({
     possessions: s.possessions.map((p) => {

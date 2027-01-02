@@ -213,20 +213,22 @@ export function sequenceCumulDuCamp<P>(
   seq: SequenceState<P>,
   camp: string,
   r: { success: boolean; sl: number; isDouble: boolean },
+  cat: Catalogue,
 ): { total: number; done: boolean; echoue: boolean } {
-  return extendedTestStep(seq.cumuls[camp] ?? 0, r, seq.parametres.target ?? Number.POSITIVE_INFINITY, getTestPolicy());
+  return extendedTestStep(seq.cumuls[camp] ?? 0, r, seq.parametres.target ?? Number.POSITIVE_INFINITY, getTestPolicy(cat));
 }
 
 /** Les cumuls de TOUS les camps après leur manche — un seul appel, un Record neuf. */
 export function sequenceCumulsDeLaManche<P>(
   seq: SequenceState<P>,
   rounds: Record<string, { success: boolean; sl: number; isDouble: boolean }>,
+  cat: Catalogue,
 ): { cumuls: Record<string, number>; atteints: string[]; perdants: string[] } {
   const cumuls: Record<string, number> = { ...seq.cumuls };
   const atteints: string[] = [];
   const perdants: string[] = [];
   for (const [camp, r] of Object.entries(rounds)) {
-    const step = sequenceCumulDuCamp(seq, camp, r);
+    const step = sequenceCumulDuCamp(seq, camp, r, cat);
     cumuls[camp] = step.total;
     if (step.done) atteints.push(camp);
     if (step.echoue) perdants.push(camp); // CRB 076 l.113

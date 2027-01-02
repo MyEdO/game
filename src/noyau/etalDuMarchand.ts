@@ -326,7 +326,7 @@ export const refusDeLaBourseDAchat = ({ payeur, porteurs }: ContexteDAchat, mont
  *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 40 l.122 ; MDG 81 l.29). */
 export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus(), termes?: TermesDuNegoce): number {
   const gagne = { winner: 'attaquant', netSL: getTestPolicy(cat).paliers.stupefiant } as const;
-  return Math.max(0, ...party.filter((h) => peutTenter(h, MARCHANDAGE, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, termes)));
+  return Math.max(0, ...party.filter((h) => peutTenter(h, MARCHANDAGE, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, cat, termes)));
 }
 
 /** Prix d'achat UNITAIRE de l'article `id` du catalogue (`catalogEntryOf`) au facteur `facteur` (la majoration d'achat
@@ -345,7 +345,7 @@ export function prixDeLigne(m: MerchantState, id: string, ent: SceneEntity | und
   const entry = ficheDuRayon(m, id, cat);
   if (!entry?.price) return null;
   if (marketRule(ent, 'tenirComptes', cat) && auStatutDe(acheteur, listedBrassOf(entry, cat) * facteurDeTaille, cat)) return fromBrass(0);
-  return prixDeLaFiche(entry, facteur * facteurDeTaille * (m.buyMarkup ?? 1) * (m.bargainBuy ? bargainBuyFactor(m.bargainBuy) : 1), cat);
+  return prixDeLaFiche(entry, facteur * facteurDeTaille * (m.buyMarkup ?? 1) * (m.bargainBuy ? bargainBuyFactor(m.bargainBuy, cat) : 1), cat);
 }
 
 /** La fiche de l'article `id` telle que l'offre du marchand `m` la vend (`sousLOffre`). */

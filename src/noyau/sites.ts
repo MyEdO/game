@@ -10,7 +10,7 @@
 import { issueAnnoncee } from '../engine/resolutionDActivite';
 import { cibleAtteinte, seTenteAuSite } from '../engine/postesDEtape';
 import type { PlayerText } from '../i18n/playerText';
-import { dataLabel } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { rangeeDeSite, type RangeeDeSite } from '../data/schemas/catalogue/sites';

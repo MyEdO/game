@@ -372,7 +372,7 @@ export function prixDuMarchandage(s: Jeu, step: CascadeStep, cat: Catalogue = ca
   const mode: ModeDeMarche | null = step.meta?.routeId !== undefined ? null : step.meta?.mode === 'vente' ? 'vente' : 'achat';
   // LDB 59 l.43 ; ADE3 34 l.19
   const mefiance = !!mode && !issue.won && !effetAgit(joueur, 'bonne-impression') && issue.drNet >= getTestPolicy(cat).paliers.stupefiant;
-  const variation = mode ? variationDuMarchandage(issue, mode) : 0;
+  const variation = mode ? variationDuMarchandage(issue, mode, cat) : 0;
   return { issue, mefiance, applique: [
     ...(mode && variation ? [entreeDeFait(joueur, faitDePrix(joueur, variation, mode))] : []),
     ...(mefiance ? [{ sorte: 'mefiance' as const, marchand: garanti(step.meta?.opposed, step.id, 'opposant du Marchandage').attackerName }] : []),

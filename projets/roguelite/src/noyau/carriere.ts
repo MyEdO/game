@@ -17,6 +17,7 @@ import {
   chancesDuJet,
   cibleDuJetDeCombat,
   cibleDuTest,
+  getTestPolicy,
   type EtatDeJeu,
   type TestDesigne,
   testValue,
@@ -170,7 +171,7 @@ export function effetEnCombat(
   if (!r || r.refus !== null) return null;
   const copie = r.heros;
   const chances = (heros: Combatant, teste: TestDesigne, attaque: boolean, valeur: number): number =>
-    Math.round(100 * chancesDuJet({ ...etat, party: [heros] }, { porteur: heros.id, teste }, attaque || estTestDAttaque(teste.skill?.id) ? cibleDuJetDeCombat(valeur) : cibleDuTest(valeur)));
+    Math.round(100 * chancesDuJet({ ...etat, party: [heros] }, { porteur: heros.id, teste }, attaque || estTestDAttaque(teste.skill?.id) ? cibleDuJetDeCombat(valeur, undefined, 0, getTestPolicy(cat)) : cibleDuTest(valeur, undefined, 0, getTestPolicy(cat))));
   const ecart = (label: string, attaque: boolean, avant: { teste: TestDesigne; valeur: number }, apres: { teste: TestDesigne; valeur: number }): EcartDeTest =>
     ({
       label, attaque, avant: avant.valeur, apres: apres.valeur,

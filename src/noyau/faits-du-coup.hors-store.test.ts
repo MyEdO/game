@@ -7,8 +7,8 @@
  */
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import { type BattleState } from './etatDeBataille';
 import { openAttackCascade } from './combat/attaque';
@@ -17,7 +17,6 @@ import { testScene } from '../scenes/scene.testkit';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
-import { setRule, resetRule } from '../engine/policy';
 import { reserveOuVerse } from '../engine/advantagePool';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
@@ -36,7 +35,6 @@ import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-afterEach(() => resetRule('combat-aa-avantage-groupe'));
 const g = () => banc.getState();
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -143,7 +141,7 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
   });
 
   it('mode groupe : le gain va à la réserve du camp de l’attaquant, aucune remise à 0', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-avantage-groupe': true }));
     poserLAttaque(hardi(), brute(), TOUCHE, { groupe: 1, ennemis: 2 });
     const { faits, applique } = preverPuisValider(true);
     expect(faits.filter((f) => f.genre === 'avantage')).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 }]);
@@ -151,12 +149,12 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
     expect(applique.avantage).toEqual(annonces(faits, true).avantage);
   });
 
-  it('mode groupe, défense gagnée : le défenseur gagne pour la réserve de son camp', () => {
-    setRule('combat-aa-avantage-groupe', true);
+  it('mode groupe, défense gagnée : le défenseur n’a pas déclenché le Test, aucune réserve ne bouge (AA 84 l.24)', () => {
+    banc.recomposer(catalogueDuBanc({ 'combat-aa-avantage-groupe': true }));
     poserLAttaque(hardi(), brute(), { ...TOUCHE, hit: false, issue: MANQUE_DE_TEST, woundsLost: 0, advantageTo: 'defenseur', defenderDetail: { target: 45, roll: 12, sl: 3, success: true } as never }, { groupe: 1, ennemis: 2 });
     const { faits, applique } = preverPuisValider(true);
-    expect(faits).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('e1', 'ennemis'), valeur: 1, total: 3 }]);
-    expect(applique.avantage).toEqual({ ennemis: 1 });
+    expect(faits).toEqual([]);
+    expect(applique.avantage).toEqual({});
   });
 
   it('Porte-Bouclier (LDB 10 l.968) : la défense perdue au Bouclier rend ses Niveaux au défenseur', () => {

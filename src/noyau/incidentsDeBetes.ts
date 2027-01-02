@@ -1,5 +1,6 @@
 import { herosDeLInterlude } from './compagnies';
-import { combatStakeRef, dataLabel } from '../data';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { estSpecialisable } from '../data/schemas/catalogue/ids';
 import { refCouvre } from '../data/schemas/grammaire/ref';
@@ -51,7 +52,7 @@ function testDeLaBete(get: Get, heros: Combatant, incident: IncidentDeBete, rang
     actor: heros,
     difficulty: incident.difficulty,
     ligne: { test, ...(peutTenter(heros, test, cat) ? {} : { refus: refusNePeutTenter(heros, test, cat) }) },
-    stake: combatStakeRef('rangee-test', { entryId: rangee }),
+    stake: combatStakeRef('rangee-test', { entryId: rangee }, cat),
     meta: { incidentDeBete: [incident], rangeeDeLIncident: rangee, beteLiee: bete.uid },
   }, cat);
 }

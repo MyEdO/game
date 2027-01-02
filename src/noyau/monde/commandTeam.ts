@@ -20,7 +20,6 @@ import { stacks } from '../../engine/pionsDEtat';
 import { effetActif } from '../../engine/conditions';
 import { opSansObjet } from '../../engine/ops/sansObjet';
 import { isInanimate } from '../../engine/structures';
-import { rule } from '../../engine/policy';
 import { sansVoix, sonParvient } from '../../engine/voix';
 import { distanceEntre } from '../../engine/grid';
 import { evalCondition } from '../../engine/conditionsDuFlux';
@@ -35,7 +34,7 @@ import type { BattleState } from '../etatDeBataille';
 import { sourcesEnVue } from './porteurs';
 import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { combatConditionCtx } from '../combat/flowEval';
 import { rollLine } from '../ligneDeJet';
 import { type Scene } from './scene';
@@ -43,8 +42,8 @@ import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { crewedTeamIndice } from '../../engine/qualities/dispatch';
 
 /** Portée de voix de commandement EFFECTIVE, en mètres (règle `combat-portee-voix-m`). */
-export function voiceCommandRangeM(): number {
-  return rule('combat-portee-voix-m') as number;
+export function voiceCommandRangeM(cat: Catalogue = catalogueDuProcessus()): number {
+  return regle('combat-portee-voix-m', cat);
 }
 
 /** La voix de `a` parvient-elle à `b` : à portée, que l'op `porteeDeVoix` multiplie, et qu'aucune aura n'étouffe (`sonParvient`), sauf
@@ -52,7 +51,7 @@ export function voiceCommandRangeM(): number {
 export function withinVoice(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!a.pos || !b.pos) return false;
   const facteurs = opsDuPorteur(a, 'porteeDeVoix', cat).map((o) => o.facteur);
-  return distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM() * Math.max(1, ...facteurs) * Math.min(1, ...facteurs) && (facteurs.some((f) => f >= 1) || sonParvient(a, b));
+  return distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM(cat) * Math.max(1, ...facteurs) * Math.min(1, ...facteurs) && (facteurs.some((f) => f >= 1) || sonParvient(a, b));
 }
 
 /** Le combattant SERT-il une Arme d'équipe (chef de pièce d'une arme au Défaut `crewedTeam`) ? On lit la

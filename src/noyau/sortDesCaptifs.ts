@@ -71,6 +71,7 @@ import { placeById } from './worldMap';
 import { entrepris } from './gardesDuTest';
 import { jetsDesCentDes } from '../engine/probabilitesDeTest';
 import type { GestesDe } from './classesDesActions';
+import { getTestPolicy } from '../engine/testPolicy';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -224,7 +225,7 @@ export function epreuveDEnrolement(s: EnJeu, compagnie: IdDeCompagnie, c: Captif
 
 /** Les chances, en pour cent, que l'épreuve `epreuve` enrôle le captif : la part des paires de dés que gagne qui parle. PUR. LDB 12 l.160 ; CRB 024 l.81-83 */
 export function chanceDEnrolement({ etape, refuser, base }: ReturnType<typeof epreuveDEnrolement>, cat: Catalogue): number {
-  const siens = jetsDesCentDes(cibleDuTest(base, refuser.difficulty), cat).map((jet) => ({ ...jet, base }));
+  const siens = jetsDesCentDes(cibleDuTest(base, refuser.difficulty, 0, getTestPolicy(cat)), cat).map((jet) => ({ ...jet, base }));
   const gagnes = jetsDesCentDes(cibleDe({ ...etape, target: garanti(etape.target, etape.id, 'cible du Test d’enrôlement') }), cat).reduce((n, jet) => n + siens.filter((aT) => resoudreOppositionDeCascade(jet, { aT }, etape.base, cat).winner === 'defenseur').length, 0);
   return Math.round(gagnes / 100);
 }

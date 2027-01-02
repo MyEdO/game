@@ -266,7 +266,7 @@ export function rollMeleeAttacker(
   const atkVal = combatValue(attacker, 'melee', weapon, cat);
   const m = attackModifiers(attacker, defender, weapon, { kind: 'melee', location, emplacement, env, flankRear }, cat);
   const jet: JetDeTest = { ...jetDAttaque(attacker, weapon, 'melee', cat), malus: malusDeCombat(m, combatValueModParts(attacker, 'melee', weapon, cat), cat) };
-  const cible = cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat));
+  const cible = cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat), getTestPolicy(cat));
   return jeterLAttaque(jet, de, cible, combatBaseValue(attacker, 'melee', weapon, { cat }), defender, 'melee', m.sources, cat, localisationDuCoup(attacker, weapon, location)); // LDB 12 l.160
 }
 
@@ -323,7 +323,7 @@ export function testDuDefenseur(
   const m = defenseTargetMods(defender, mode, defenseEnv, parryWeapon, vsWeapon, cat, sub);
   const mods = combineMods(m.mods, cat);
   // La Parade est un Test de Corps à corps fait en combat, l'Esquive non. CRB 036 l.72-74
-  const cible = mode === 'parade' ? cibleDuJetDeCombat(defVal, 'intermediaire', mods) : cibleDuTest(defVal, 'intermediaire', mods);
+  const cible = mode === 'parade' ? cibleDuJetDeCombat(defVal, 'intermediaire', mods, getTestPolicy(cat)) : cibleDuTest(defVal, 'intermediaire', mods, getTestPolicy(cat));
   return {
     jet: { porteur: defender.id, teste, enDefense: true, ...(mode === 'parade' ? { arme: parryWeapon } : {}), ...(defenseEnv?.autrePartie !== undefined ? { autrePartie: defenseEnv.autrePartie } : {}), malus: malusDeCombat(m, defenseValueModParts(defender, mode, parryWeapon, cat, sub), cat) },
     cible: m.sources.reduce(avecSource, cible), base: defenseBaseValue(defender, mode, parryWeapon, sub, cat), modsDR: m.modsDR, // LDB 12 l.160

@@ -243,7 +243,7 @@ export function resolveCasting(
   cible: Cible | null = castTestTarget(caster, spell, difficulty, extraMod, cat, sources),
 ): CastResult {
   const info = castInfo(spell);
-  if (info.sansTest) return lancementDeLObjet(caster, spell, env, niMods, toucheParLIncantation(spell) ? deTombe(de, { porteur: null, teste: testDuLancement(caster, spell, cat).teste }, cibleDuTest(0)).roll : 0, cat);
+  if (info.sansTest) return lancementDeLObjet(caster, spell, env, niMods, toucheParLIncantation(spell) ? deTombe(de, { porteur: null, teste: testDuLancement(caster, spell, cat).teste }, cibleDuTest(0, undefined, 0, getTestPolicy(cat))).roll : 0, cat);
   if (!cible) return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   const jet = jeterLeDe({ porteur: caster.id, ...testDuLancement(caster, spell, cat) }, de, cible, undefined, getTestPolicy(cat), cat);
   const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env }, cat);
@@ -286,7 +286,7 @@ export function castTestTarget(
  */
 export function castLandProbability(
   caster: Combatant, spell: SpellLike, ctx: Omit<CastTestModsContext, 'spell'>, cat: Catalogue = catalogueDuProcessus(),
-  modulation: ModulationDuJet | null = modulationDeLaFiche(caster, testDuLancement(caster, spell, cat), cibleDuTest(0), cat),
+  modulation: ModulationDuJet | null = modulationDeLaFiche(caster, testDuLancement(caster, spell, cat), cibleDuTest(0, undefined, 0, getTestPolicy(cat)), cat),
 ): number {
   const info = castInfo(spell);
   if (info.sansTest) return 1;
@@ -593,7 +593,7 @@ export function counterspellOutcomeFrom(
   counter: Combatant, counterT: TestResult, castT: TestResult, cat: Catalogue = catalogueDuProcessus(), teste: CeQueTeste = { skill: incantationArcane().skill },
 ): CounterspellOutcome {
   const nue = { ...counterT, base: parLaResistance(teste) ? skillBaseValue(counter, teste, cat) : castingBaseValue(counter, incantationArcane(), cat) };
-  const opp = resolveOpposed(castT, nue); // le lanceur tient le rôle « attaquant »
+  const opp = resolveOpposed(castT, nue, getTestPolicy(cat)); // le lanceur tient le rôle « attaquant »
   const dispelled = opp.winner === 'defenseur';
   const net = castT.sl - counterT.sl;
   return {

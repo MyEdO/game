@@ -147,7 +147,7 @@ export function conclureLaPratique(get: Get, set: Set, heroId: string, c: Compos
       ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
       periode: periodeDuFlow(get(), heroId, entree.id),
       ...(voies ? { voies } : {}),
-    }),
+    }, cat),
     nom: undefined, libelle: entree.label, clotures: [],
     preneur: { heroId, activite: entree.id, composition: structuredClone(c), ...(entree.armeAuChoix ? { objet: { uid: garanti(c.cibles.itemUid, entree.id, 'arme choisie') } } : {}) },
   }, 0);

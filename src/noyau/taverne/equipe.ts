@@ -59,6 +59,7 @@ import {
 import { TAVERN_CHOICE_KIND, TAVERN_DANCER_KIND, TAVERN_DRINK_KIND, TAVERN_ROUND_KIND } from './genres';
 import { enjeuDeLaPartie } from './pot';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { getTestPolicy } from '../../engine/testPolicy';
 
 /** Valeur des COÉQUIPIERS figurants d'un jeu d'équipe, posée à l'ouverture depuis `allyProfil`. */
 function valeurDesCoequipiers(p: TavernPayload): number {
@@ -277,7 +278,7 @@ export function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[
   const jet = rows.find((r) => r.id === lanceur?.id);
   const danseur = rows.find((r) => r.id.startsWith('danseur-'));
   if (!lanceur || !jet || !danseur || !estJete(jet.result) || !estJete(danseur.result)) return [];
-  if (resolveOpposed(asTest(jet.result, jet.base, cat), asTest(danseur.result, danseur.base, cat)).attackerWins) return [];
+  if (resolveOpposed(asTest(jet.result, jet.base, cat), asTest(danseur.result, danseur.base, cat), getTestPolicy(cat)).attackerWins) return [];
   const heros = actorIn(get(), lanceur.id);
   const id = `${TAVERN_DRINK_KIND}-${seq.manche}`;
   const verre = heros ? verreDeLaSanction(get, heros, regles) : [];
@@ -386,7 +387,7 @@ export function torchonClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerd
   const cumuls = { ...seq.cumuls };
   const log: EntreeDuJournal[] = [];
   if (jet && danseur && estJete(jet.result) && estJete(danseur.result)) {
-    const opp = resolveOpposed(asTest(jet.result, jet.base, get().catalogue), asTest(danseur.result, danseur.base, get().catalogue));
+    const opp = resolveOpposed(asTest(jet.result, jet.base, get().catalogue), asTest(danseur.result, danseur.base, get().catalogue), getTestPolicy(get().catalogue));
     if (opp.attackerWins) {
       const ligne = sequenceTableRow(seq.parametres, opp.netSL);
       const touche = garanti(ligne, opp.netSL, 'ligne de touche');

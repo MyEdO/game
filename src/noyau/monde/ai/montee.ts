@@ -16,7 +16,6 @@ import { seLargue } from '../../../engine/weaponGroup';
 import { structureImmune } from '../../../engine/structures';
 import { doctrineDe, pickDoctrine } from '../aiDoctrine';
 import { spellIsOffensive } from '../../../engine/polariteDesOps';
-import { findTrappingById } from '../../../data';
 import { isActionLocked } from '../../../engine/conditions';
 import { isOutOfAction } from '../../../engine/poseDesEtats';
 import { isEngagedWith, meleeReachTiles } from '../../../engine/engagement';
@@ -51,6 +50,7 @@ import {
 import type { Candidate } from './candidats';
 import { frenzyPick } from './valeurs';
 import { catalogueDu } from '../../../engine/catalogueDu';
+import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 
 /** Le tour de l'entrée `input`, et ceux qu'il y perçoit. */
 export function situationDe(input: EnemyTurnInput): Situation {
@@ -62,7 +62,7 @@ export function situationDe(input: EnemyTurnInput): Situation {
   const { poids: Weff, retreatBelow } = doctrineDe(pickDoctrine(enemy, input.heroes, cat), cat);
   const tour: Tour = {
     input, cat, enemy, scene, voile, flying, facing, envDeMarche, squad, adversaires, combattants, Weff, retreatBelow, meleeDeStructure,
-    resolveTrapping: input.resolveTrapping ?? findTrappingById,
+    resolveTrapping: input.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat)),
     movement: input.holdsFormation ? 0 : input.movement,
     spells: input.spells ?? [], // absent (tests purs / fixtures sans sort) → aucun candidat de sort
     corps: attackGeomOfList([...combattants], enemy, null, cat),

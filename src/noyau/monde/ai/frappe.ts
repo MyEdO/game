@@ -25,7 +25,6 @@ import type { TrappingResolver } from '../../../data/schemas/trappings.types';
 import { expectedDamage, tirEgareAttendu } from '../aiSpellValue';
 import type { AttackEnv } from '../../combat/environnement';
 import { blessuresDeLIncident, finite, type OptionsDeLaFrappe } from '../chanceDeToucher';
-import { findTrappingById } from '../../../data';
 import { inattaquable } from '../../../engine/conditions';
 import { detourneDe, reachTiles } from '../../../engine/engagement';
 import type { SautDeLaScene } from '../jumpMove';
@@ -34,6 +33,7 @@ import { type FormeDeZdE } from '../../../engine/magic';
 import { abordsDeLaPorte, casesDeLaZdE, type BattleZone, type PorteMagique, type PoseDeZone } from '../zones';
 import type { Approche, EnemyTurnInput, EnemyAction, CastableSpell } from './contrat';
 import { catalogueDu } from '../../../engine/catalogueDu';
+import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 
 /**
  * MENACE d'un héros pour l'ennemi (Lot 3 — REMPLACE le « PV le plus bas » comme critère de cible) :
@@ -184,7 +184,7 @@ export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis
   const type = action.kind === 'tir' ? 'distance' : 'melee';
   const arme = attaquant.weapons.find((w) => (action.weaponUid ? w.uid === action.weaponUid : w.type === type)) ?? (type === 'melee' ? attaquant.weapons[0] : undefined);
   if (!cible?.pos || !attaquant.pos || !arme) return 0;
-  const ctx = { combattants: combattantsDeLaDecision(input), scene: input.scene, resolveTrapping: input.resolveTrapping ?? findTrappingById, environ: input.environDuCoup };
+  const ctx = { combattants: combattantsDeLaDecision(input), scene: input.scene, resolveTrapping: input.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat)), environ: input.environDuCoup };
   const tir = type === 'distance' ? { dist: distanceDesCorps(input.scene, ctx.combattants, attaquant, cible, cat, input.voile) } : undefined;
   return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir, cat, gratuite);
 }

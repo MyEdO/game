@@ -203,7 +203,7 @@ describe('un Test étendu dont le cumul passe sous 0 échoue comme à court d’
   it('dans une séquence, le camp dont le cumul passe sous 0 perd la course', () => {
     ouvrirLeBanc({ catalogue: CAT_5E });
     const seq = { definition: 'course', manche: 1, cumuls: { joueur: 1, adversaire: 2 }, parametres: { target: 10 }, chargeUtile: {} };
-    const { perdants } = sequenceCumulsDeLaManche(seq, { joueur: { success: false, sl: -2, isDouble: false }, adversaire: { success: true, sl: 1, isDouble: false } });
+    const { perdants } = sequenceCumulsDeLaManche(seq, { joueur: { success: false, sl: -2, isDouble: false }, adversaire: { success: true, sl: 1, isDouble: false } }, CAT_5E);
     expect(perdants).toEqual(['joueur']);
   });
 });

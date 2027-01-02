@@ -130,6 +130,7 @@ import { valeurDuSouffleDuSort } from './contexteDuSort';
 import { atteintsDuCoup } from './critique';
 import { attackEnv, firedAttackBlock } from './environnement';
 import type { ContexteDeLaFrappe } from '../monde/ai/frappe';
+import { getTestPolicy } from '../../engine/testPolicy';
 
 /** L'IA enchaîne ses attaques gratuites de créature après l'attaque principale (chacune 1 Avantage,
  *  OPPOSÉE). File initialisée au 1er appel (Morsure/Attaque caudale des traits, PUIS Piétinement de
@@ -315,7 +316,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const prudent = estPrudent(enemy);
   const perceived = (altitude?: number) => perceivedTiles(get(), enemy, altitude);
   // Aucune source ne vient du sort : la cible du Test n'apporte rien à la modulation de son porteur.
-  const modulationMagique = (jet: { teste: TestDesigne } & Partial<Pick<JetDeTest, 'contexte' | 'domaine'>>, sources: readonly LigneDeSource[] = []) => modulationDuJet(get(), { porteur: enemy.id, ...jet, composeSonDR: true }, { ...cibleDuTest(0), sources });
+  const modulationMagique = (jet: { teste: TestDesigne } & Partial<Pick<JetDeTest, 'contexte' | 'domaine'>>, sources: readonly LigneDeSource[] = []) => modulationDuJet(get(), { porteur: enemy.id, ...jet, composeSonDR: true }, { ...cibleDuTest(0, undefined, 0, getTestPolicy(get().catalogue)), sources });
   // Sorts connus, puis ceux qu'il lit sur ses objets (`parcheminsSus`), résolus + enrichis (portée en cases, forme, fiabilité d'incantation, Focalisation, Unicité).
   const lieu = magieDuLieu(get(), enemy);
   const vusPourUnSort = new Map<string, boolean>();

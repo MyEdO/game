@@ -485,9 +485,9 @@ export function issueSousLeSolde(roll: number, cible: Cible, solde: number, poli
  *  la question « aurait-il réussi sans cette circonstance ? ». LDB 14 l.104, l.114 ; LDB 12 l.119-121 ; CRB 024 l.50-54 ;
  *  CRB 021 l.199 */
 export function rejeuSansLaLigne(
-  t: JetPose, ligne: Exclude<LigneDeModificateur, LigneDeSource> | (LigneDeSource & { sens: 'desavantage' }), policy: TestPolicy = getTestPolicy(), cat: Catalogue = catalogueDuProcessus()
+  t: JetPose, ligne: Exclude<LigneDeModificateur, LigneDeSource> | (LigneDeSource & { sens: 'desavantage' }), policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()
 ): TestResult {
-  const rejoue = (cible: Cible, solde: number): TestResult => issueSousLeSolde(t.deNaturel ?? t.roll, cible, solde, policy, cat);
+  const rejoue = (cible: Cible, solde: number): TestResult => issueSousLeSolde(t.deNaturel ?? t.roll, cible, solde, policy ?? getTestPolicy(cat), cat);
   const avec = fabriquerCible({ ...cibleDe({ ...t, drDeSequelle: undefined }), reussite: t.drDeReussite });
   const solde = t.soldeDAvantage ?? 0;
   if (!('sens' in ligne) && porteSansMalus(t) && montantDe(ligne) < 0) return rejoue(avec, solde);
@@ -804,7 +804,7 @@ export function avecDR(cible: Cible, dr: number): Cible {
 
 /** Le verdict NATUREL d'un jet rangé (son dé contre sa cible ; un jet forcé est réussi), quand sa rangée en porte un
  *  autre (la branche d'un Test opposé). LDB 12 l.160 */
-export function verdictNaturel(r: Omit<JetPose, 'sl' | 'success'>, policy: TestPolicy = getTestPolicy(), cat: Catalogue = catalogueDuProcessus()): Verdict {
+export function verdictNaturel(r: Omit<JetPose, 'sl' | 'success'>, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Verdict {
   return r.forcee ? enVerdict(!r.echecImpose) : evaluateTest(r.roll, cibleBrute(r), undefined, policy, cat).success;
 }
 
@@ -851,8 +851,8 @@ export const combinerLesTests = (a: TestResult, b: TestResult): TestResult => ({
  *  DR, CRB 024 l.58-63) : la SEULE porte d'un DR ajouté à un jet posé, pour le RÉ-opposer ou le réappliquer. Au `4e`, le
  *  DR monte sans toucher le verdict ; au `5e`, le jet se ré-évalue depuis ses composantes (`CRB 076 l.91`), part de réussite
  *  comprise s'il réussit alors, garde son `isDouble` posé et un jet forcé reste réussi. */
-export function bumpSL<T extends Omit<JetPose, 'success'> & { success?: Verdict; base?: number }>(t: T, by = 1, policy: TestPolicy = getTestPolicy(), cat: Catalogue = catalogueDuProcessus()): T {
-  if (policy.verdict !== 'dr') return { ...t, sl: enDR(sousLePlafond(t.success ?? false, t.sl + by, t.plafondDR)) } as T;
+export function bumpSL<T extends Omit<JetPose, 'success'> & { success?: Verdict; base?: number }>(t: T, by = 1, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): T {
+  if ((policy ?? getTestPolicy(cat)).verdict !== 'dr') return { ...t, sl: enDR(sousLePlafond(t.success ?? false, t.sl + by, t.plafondDR)) } as T;
   const dr = (t.drComptes ?? 0) + by;
   const composantes = dr ? { drComptes: enDR(dr) } : {};
   const { drComptes: _ancien, ...sansDR } = t;

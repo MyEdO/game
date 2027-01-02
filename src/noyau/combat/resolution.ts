@@ -453,7 +453,7 @@ export function resolveDualSecond(
     surLaCible: m.mods, plafond: 'difficultes',
   }, cat).target;
   const atk = attaqueDeMeleeDOffice(attacker, arme, cat, jet, tenu ? undefined : rejeter, (de) =>
-    jeterLAttaque(jetDAttaque(attacker, arme, 'melee', cat), de, cibleDuJetDeCombat(toHit), valeur, target, 'melee', m.sources, cat, opts?.location));
+    jeterLAttaque(jetDAttaque(attacker, arme, 'melee', cat), de, cibleDuJetDeCombat(toHit, undefined, 0, getTestPolicy(cat)), valeur, target, 'melee', m.sources, cat, opts?.location));
   // MÊME composition que la cible montée ci-dessus (`mods`, plafond compris) : les deux branches la
   // reçoivent FIGÉE — la 2ᵉ frappe annonce la Difficulté qui a fait sa cible.
   const compo = composeAttack(attackModifiers(attacker, target, arme, { ...avantLeJet, solde: atk.soldeDAvantage }, cat), cat);

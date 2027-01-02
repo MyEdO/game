@@ -185,7 +185,7 @@ export function issueEntiere<P extends Pick<PendingBase, 'decidee'> & { second?:
  */
 export function resoudreOppositionDeCascade(def: TestResult, opp: OpposedRowFreeze, defBase?: number, cat: Catalogue = catalogueDuProcessus()) {
   const initiateur = opp.sansInitiateur ? null : opp.defenderMustWin ? 'defenseur' : 'attaquant';
-  const issue = resolveOpposed(opp.aT, { ...bumpSL(def, opp.bonusSL ?? 0, undefined, cat), base: defBase }, undefined, initiateur);
+  const issue = resolveOpposed(opp.aT, { ...bumpSL(def, opp.bonusSL ?? 0, undefined, cat), base: defBase }, getTestPolicy(cat), initiateur);
   return opp.selonLaTaille ? trancherParLaTaille(issue, opp.selonLaTaille) : issue;
 }
 
