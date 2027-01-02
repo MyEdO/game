@@ -15,8 +15,6 @@ const props = collectionDuCatalogue('props', CATALOGUE_DU_DECOR);
 /** Les refs du catalogue, chacune à recette (#3198) : une recette de plus entre sous contrat par sa seule déclaration. */
 export const IDS = props.map((p) => p.id);
 
-/** Les recettes qui offrent une place assise. */
-export const propsAvecPlaces = props.filter((p) => (p.seatSlots?.length ?? 0) > 0);
 
 export const propEntity = ({ id, ref, pos, facing }: { id: string; ref: string; pos: { x: number; y: number }; facing: 'N' | 'E' | 'S' | 'O' }): SceneEntity =>
   ({ id, kind: 'prop', pos, decor: { id: ref }, facing }) as SceneEntity;
@@ -39,6 +37,9 @@ export const corpsEtSieges = (id: string) => {
   const parts = prop.volume.primitives.map((p) => ({ e: emprise(p), slot: placeAssiseDe(prop, p) }));
   return { corps: parts.filter((v) => !v.slot), sieges: parts.filter((v) => v.slot) };
 };
+
+/** Les meubles ENSEMBLES : un corps, et des sièges rangés autour de lui. */
+export const propsAvecPlaces = props.filter(({ id }) => { const { corps, sieges } = corpsEtSieges(id); return corps.length > 0 && new Set(sieges.map(({ slot }) => slot!.id)).size > 1; });
 
 /** Le barycentre des sommets d'un polygone (ou d'un triangle) monde. */
 export const centroide = (poly: readonly { x: number; y: number; z: number }[]) =>

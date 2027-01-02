@@ -832,7 +832,7 @@ describe('validateScene — assise authorée (`Scene.seatAssignments`)', () => {
     const table = entreeDe('props', 'table-ronde-4-tabourets', CAT)!;
     const livre = livreDe(CAT);
     const avecPlace = catalogueDeTest({ ...livre, 'props.json': [table] });
-    const sansPlace = catalogueDeTest({ ...livre, 'props.json': [{ ...table, seatSlots: [] }] });
+    const sansPlace = catalogueDeTest({ ...livre, 'props.json': [{ ...table, places: [] }] });
     const scene = attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } });
     expect(validateScene([scene], undefined, undefined, avecPlace)).toEqual([]);
     expect(msgs(validateScene([scene], undefined, undefined, sansPlace))).toContainEqual(

@@ -74,10 +74,10 @@ it('les places du même meuble suivent le catalogue reçu et sont retenues à ca
   const siege: Omit<PropData, 'id'> & { id: string } = {
     type: 'props', id: 'siege-de-fixture', label: 'Siège',
     volume: { capIdentite: 'S', primitives: [] },
-    seatSlots: [{ id: 'place-1', anchor: { xM: 0, yM: 0, hM: 0.45 }, facing: 'S', approach: { x: 0, y: -1 } }],
+    places: [{ id: 'place-1', usage: 'asseoir', anchor: { xM: 0, yM: 0, hM: 0.45 }, facing: 'S', approach: { x: 0, y: -1 } }],
   };
   const avecPlace = catalogueDeTest({ ...LIVRE_DE_SCENE, 'props.json': [siege] });
-  const sansPlace = catalogueDeTest({ ...LIVRE_DE_SCENE, 'props.json': [{ ...siege, seatSlots: [] }] });
+  const sansPlace = catalogueDeTest({ ...LIVRE_DE_SCENE, 'props.json': [{ ...siege, places: [] }] });
   const scene: Scene = { ...emptyScene('places', 6, 6, avecPlace), entities: [{ id: 'siege', kind: 'prop', decor: { id: siege.id }, pos: { x: 2, y: 2 } }] };
   const places = seatSlotsOf(scene, 'siege', avecPlace);
   expect(places).toHaveLength(1);

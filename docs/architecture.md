@@ -606,7 +606,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `CellSide` = l'ARÊTE d'une case (quel bord porte un mur) ; le CAP, lui, vit
                             au foyer des caps (`geometry/dir8.ts`)
   monde/seating.ts            ASSISE — source UNIQUE des places assises d'une Scène : `seatSlotsOf`
-                              (places déclarées par le TYPE de décor → abord EFFECTIF, jamais partagé
+                              (places d'usage `asseoir` du TYPE de décor → abord EFFECTIF, jamais partagé
                               avec une autre place de la scène), `seatIsOccupiable`/`seatPoseOf`,
                               `assignSeat`/`releaseSeat` et l'élagage (`pruneSeatAssignments`,
                               `releaseUnavailableSeats`). PUR : aucun store, aucun rendu, aucun `gameIso`

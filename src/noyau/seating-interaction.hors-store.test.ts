@@ -72,7 +72,7 @@ it('l’offre, le plan et le geste d’assise lisent les places du catalogue de 
   const scene = banc.getState().scene!;
   banc.setState({ scene: { ...scene, entities: scene.entities.map((ent) => ent.id === PROP ? { ...ent, decor: { id } } : ent) } });
   const avecPlace = catalogueDeTest({ ...LIVRE, 'props.json': [table] });
-  const sansPlace = catalogueDeTest({ ...LIVRE, 'props.json': [{ ...table, seatSlots: [] }] });
+  const sansPlace = catalogueDeTest({ ...LIVRE, 'props.json': [{ ...table, places: [] }] });
   const offres = () => offresDExploration(banc.getState()).find((porteur) => porteur.porteurId === PROP)?.offres;
   const clic = () => intentionDuClicDExploration(banc.getState(), { x: 5, y: 5 }, PROP);
 

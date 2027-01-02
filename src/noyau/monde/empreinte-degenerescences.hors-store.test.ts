@@ -38,7 +38,7 @@ describe('empreinte dérivée — aucune dégénérescence', () => {
       ...base,
       id: idDeFixture('prop', 'tout-siege-de-fixture'),
       volume: { ...base.volume!, primitives: [assise] },
-      seatSlots: [{ id: 'place-1', anchor: { xM: assise.center.xM, yM: assise.center.yM, hM: 2 }, facing: 'S', approach: { x: 0, y: -1 } }],
+      places: [{ id: 'place-1', usage: 'asseoir', anchor: { xM: assise.center.xM, yM: assise.center.yM, hM: 2 }, facing: 'S', approach: { x: 0, y: -1 } }],
     };
     for (const facing of DIR4_ORDER) {
       const { w, h } = empreinteDeriveeDuProp(toutSiege, { facing }, 2);

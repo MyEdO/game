@@ -501,7 +501,7 @@ ${tableChamps(ENC_FIELDS)}
 
 ## \`seatAssignments\` — attabler, à ids FIXES seulement
 
-- Les places d'un meuble viennent de son TYPE (\`PropData.seatSlots\` dans \`src/data/props.json\`) ;
+- Les places d'un meuble viennent de son TYPE (\`PropData.places\` dans \`src/data/props.json\`), dont celles d'usage \`asseoir\` ;
   la Scène ne déclare que l'OCCUPATION. \`src/noyau/monde/seating.ts\` est l'unique couture de résolution.
 - Un occupant du GROUPE est un **EMPLACEMENT**, pas un personnage : \`{ kind: 'groupe', rang }\` avec
   \`rang\` entier d'au moins 1 (\`rangDeGroupeValide\`, \`src/noyau/monde/seating.ts\`), sans plafond : le document ne

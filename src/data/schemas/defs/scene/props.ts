@@ -1,14 +1,14 @@
 import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 /**
  * Schéma de `props.json` — accessoires de scène : couche sémantique (solidité/opacité/couvert/lumière),
- * recette VOLUMIQUE locale, REQUISE (#3198, d'où les cases du décor se dérivent) et places assises. Les sous-schémas sont des exports
+ * recette VOLUMIQUE locale, REQUISE (#3198, d'où les cases du décor se dérivent) et places. Les sous-schémas sont des exports
  * NOMMÉS de ce module (arbitrage vague mobilier), miroir de l'interface `PropData`
  * (`src/data/schemas/props.types.ts`) ; l'ENTRÉE elle-même est rendue par `document()`.
  */
 import { z } from 'zod';
 import { cell2Schema } from '../../grammaire/valeurs/plan';
 import { deckCoverSchema } from '../../grammaire/valeurs/combat';
-import { dir8Schema, exposureLevelSchema } from '../../grammaire/valeurs/enums';
+import { dir8Schema, enumNomme, exposureLevelSchema } from '../../grammaire/valeurs/enums';
 import { affinerAvecCatalogues, idDe, ref } from '../../grammaire/ref';
 import { lumiereDuModeleSchema } from '../../grammaire/entiteDeScene';
 import { listeSansCle } from '../../grammaire/liste-sans-cle';
@@ -83,26 +83,30 @@ export const propPrimitiveSchema = z.discriminatedUnion('kind', [
  *  autre repère ne peut pas entrer en silence (#1680 ligne 16). */
 export const propVolumeRecipeSchema = nommerChamps(z.strictObject({ capIdentite: z.literal(CAP_IDENTITE_PROP), primitives: z.array(propPrimitiveSchema).min(1) }), { capIdentite: { label: 'Identité visuelle' }, primitives: { label: 'Primitives' } });
 
-/** `PropSeatSlot` (`src/data/schemas/props.types.ts`) — place assise offerte par un décor : ancre MÉTRIQUE du
- *  corps (`propPoint3Schema`), cap du corps assis (Dir8), et case d'ABORD relative à l'ancre de
- *  l'empreinte (`cell2Schema` : un offset de CASE, pas une longueur). */
-export const propSeatSlotSchema = nommerChamps(z.strictObject({
+/** `PropPlace` (`src/data/schemas/props.types.ts`) — place qu'offre un décor : son USAGE, qui dit la posture du
+ *  corps (`dormir` couché, `asseoir` assis, `travailler` debout), ancre MÉTRIQUE du corps (`propPoint3Schema`), son
+ *  cap (Dir8), et case d'ABORD relative à la case de l'ancre (`cell2Schema` : un offset de CASE, pas une
+ *  longueur). L'ancre est le point du sol où l'on se tient debout, le milieu de l'assise, ou le milieu du corps
+ *  couché sur sa literie ; le cap d'un corps couché va de sa tête à ses pieds. */
+export const propPlaceSchema = nommerChamps(z.strictObject({
   // `place-<rang>` — un id de place ne porte JAMAIS de côté (#1680 ligne 16) : le côté vit dans
   // `anchor`/`facing`/`approach`, qui tournent avec le cap de l'instance quand l'id, lui, ne tourne pas.
   // Verrou par CONSTRUCTION : un `place-nord` ne peut plus entrer.
   id: z.string().regex(/^place-\d+$/, 'id de place : `place-<rang>` attendu (un id de place ne porte pas de côté)'),
+  usage: enumNomme({ dormir: 'Dormir', asseoir: 'S’asseoir', travailler: 'Travailler debout' }),
   anchor: propPoint3Schema,
   facing: dir8Schema,
   approach: cell2Schema,
 }), {
   id: { label: 'Identifiant' },
+  usage: { label: 'Usage', hint: 'Ce qu’on y fait, et la posture du corps : couché, assis ou debout' },
   anchor: { label: 'Ancre' },
   facing: { label: 'Orientation' },
   approach: { label: 'Approche' },
 });
 
 /** `PropData` (`src/data/schemas/props.types.ts`) — type de décor app-owned : vérité UNIQUE de l'empreinte,
- *  de la physique, de la recette volumique et des places assises. Entrée de `props.json`, et contrat
+ *  de la physique, de la recette volumique et des places. Entrée de `props.json`, et contrat
  *  partagé par la règle (walkability, LdV, lumière) et le rendu. Le `label` de
  *  l'enveloppe est la seule source du libellé du décor. */
 const doc = document(
@@ -130,7 +134,7 @@ const doc = document(
     /** DPG 34 l.289 */
     metauxEtGemmes: listeSansCle(z.array(metalOuGemmeSchema).min(1)).optional(),
     volume: propVolumeRecipeSchema,
-    seatSlots: z.array(propSeatSlotSchema).optional(),
+    places: z.array(propPlaceSchema).optional(),
     svg: z.string().optional(),
   },
   {
@@ -149,7 +153,7 @@ const doc = document(
     objet: { label: 'Objet montré', hint: 'L’objet que ce décor est, posé dans la scène : son aura et ses runes s’y jouent' },
     vehicule: { label: 'Véhicule remisé', hint: 'Le véhicule que ce décor est, sans son attelage ni son équipage : il en prend le modèle' },
     volume: { label: 'Recette volumique', hint: 'Primitives (caisse/cylindre/prisme) composant le rendu volumique du décor — cotes en mètres' },
-    seatSlots: { label: 'Places assises', hint: 'Ancres, orientation et case d’abord des places offertes par le décor' },
+    places: { label: 'Places', hint: 'Où l’on dort, s’assoit ou travaille : usage, ancre, orientation et case d’abord de chaque place offerte par le décor' },
     svg: {
       label: 'Dessin',
       hint: 'Le dessin vectoriel du décor vu de trois quarts, nu : sans métadonnées, sans nom posé sur ses formes ni marque d’un logiciel de dessin, sur fond transparent, sans ombre portée. Il tient dans un cadre de 180 de large sur 220 de haut (viewBox « -90 -200 180 220 »), ou de 360 sur 320 pour un décor de plusieurs cases (« -180 -260 360 320 ») ; son origine est celle de sa recette volumique, une case s’y étend de 46 à gauche et à droite, de 23 en haut et en bas, et il se dessine au cap S de sa recette (l’hôte le retourne aux caps E et O). Un décor sans dessin se montre par son volume.',

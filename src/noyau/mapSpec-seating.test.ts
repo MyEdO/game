@@ -9,7 +9,7 @@ import type { PropData } from '../data/schemas/props.types';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, TABLE_DU_BANC } from './monde/sceneCatalogue.testkit';
 
 const tableMurale: PropData = {
-  ...TABLE_DU_BANC, id: 'table-murale-2-tabourets', label: 'Table murale du banc', seatSlots: TABLE_DU_BANC.seatSlots.slice(0, 2),
+  ...TABLE_DU_BANC, id: 'table-murale-2-tabourets', label: 'Table murale du banc', places: TABLE_DU_BANC.places.slice(0, 2),
 };
 const CAT = catalogueDeTest({ ...LIVRE_DE_SCENE, ...LIVRE_DU_PERSONNAGE, 'props.json': [TABLE_DU_BANC, tableMurale] });
 
