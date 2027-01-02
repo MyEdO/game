@@ -544,6 +544,14 @@ function texteDuGrappin(f: FaitDuGrappin): string {
   }
 }
 
+/** Ce qu'il advient des prisonniers du fait `f`, sans le lieu où ils sont gardés. */
+export function sortDesPrisonniers(f: Extract<FaitDuTour, { genre: 'prisonniers' }>): string {
+  const qui = f.nom ?? t('tour.journal.prisonniers.hommes', { n: f.hommes });
+  return f.montant !== undefined && (f.sort === 'rancon' || f.sort === 'rachetes' || f.sort === 'vendus')
+    ? t(`tour.journal.prisonniers.${f.sort}`, { qui, montant: formatMoney(fromBrass(f.montant)) })
+    : t(`tour.journal.prisonniers.${f.sort}`, { qui, voie: f.voie === undefined ? '' : refLabel('activities', { id: f.voie }) });
+}
+
 /** Ce que dit une rumeur qui voyage. MyEdO/game#7128 */
 export const texteDuSujetDeRumeur = (sujet: SujetDeRumeur): string => ('site' in sujet
   ? t('rumeur.site', { site: sujet.site.nom })
@@ -698,10 +706,8 @@ function texteDuTour(f: FaitDuTour): string {
       return f.de ? dire(f.contre ? `tour.journal.rumeurAchetee.${f.contre}` : 'tour.journal.rumeurPassee', { ...sujet, de: f.de.nom }) : dire('tour.journal.rumeur', sujet);
     }
     case 'prisonniers': {
-      const sujet = { lieu: f.lieu.nom, qui: f.nom ?? t('tour.journal.prisonniers.hommes', { n: f.hommes }) };
-      if (f.montant !== undefined && (f.sort === 'rancon' || f.sort === 'rachetes' || f.sort === 'vendus')) return dire(`tour.journal.prisonniers.${f.sort}`, { ...sujet, montant: formatMoney(fromBrass(f.montant)) });
-      if (f.nom !== undefined && (f.sort === 'fideles' || f.sort === 'enroles')) return dire(`tour.journal.prisonniers.${f.sort}.seul`, sujet);
-      return dire(`tour.journal.prisonniers.${f.sort}`, { ...sujet, voie: f.voie === undefined ? '' : refLabel('activities', { id: f.voie }) });
+      if (f.nom !== undefined && (f.sort === 'fideles' || f.sort === 'enroles')) return dire(`tour.journal.prisonniers.${f.sort}.seul`, { qui: f.nom });
+      return dire('tour.journal.prisonniers.aLieu', { lieu: f.lieu.nom, sort: sortDesPrisonniers(f) });
     }
     case 'siege-d-une-place': {
       const { suite } = f, lieu = f.lieu.nom;

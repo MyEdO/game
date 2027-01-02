@@ -92,15 +92,15 @@ const poserLesSorties = (s: SceneMontee, x: number, y: number, k: number): Cadre
   return posees.map((p) => ({ x: p.x - p.large, y: p.y - 28 * u, l: 2 * p.large, h: 56 * u }));
 };
 
-/** Tient chaque nom dans la largeur de l'écran quand ce qu'il nomme s'y voit, et le monte au-dessus de ce qui le couvrirait (`prises`, puis les noms déjà posés) ; trop loin, il se tait, hors celui du but ou celui qu'on vise. */
+/** Tient chaque nom dans la largeur de l'écran quand ce qu'il nomme s'y voit, le tait sinon, et le monte au-dessus de ce qui le couvrirait (`prises`, puis les noms déjà posés) ; trop loin, il se tait, hors celui du but ou celui qu'on vise. */
 const degagerLesNoms = (s: SceneMontee, x: number, y: number, k: number, prises: Cadre[]) => {
   const { u } = s.taille;
   for (const { el, px, py, l, h } of s.etiquettes) {
     if (!l) continue;
-    const milieu = x + px * k, bord = l / 2 + BORDS_DES_SORTIES.devant * u / 2, tenu = milieu >= 0 && milieu <= s.taille.l ? Math.max(bord, Math.min(s.taille.l - bord, milieu)) : milieu;
+    const milieu = x + px * k, bord = l / 2 + BORDS_DES_SORTIES.devant * u / 2, enVue = milieu >= 0 && milieu <= s.taille.l, tenu = Math.max(bord, Math.min(s.taille.l - bord, milieu));
     const c = { x: tenu - l / 2, y: y + py * k - h, l, h }, haut = c.y;
     for (let sur = prises.find((p) => seCroisent(p, c)); sur && haut - c.y <= NOM.monte * u; sur = prises.find((p) => seCroisent(p, c))) c.y = sur.y - h - NOM.air * u;
-    const degage = haut - c.y <= NOM.monte * u, tait = !degage && !el.matches('.cle, .vise');
+    const degage = haut - c.y <= NOM.monte * u, tait = !enVue || (!degage && !el.matches('.cle, .vise'));
     el.classList.toggle('tait', tait);
     el.style.setProperty('--glisse', `${(tenu - milieu) / k}px`);
     el.style.setProperty('--monte', `${degage ? (c.y - haut) / k : 0}px`);

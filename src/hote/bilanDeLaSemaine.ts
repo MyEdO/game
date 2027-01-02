@@ -38,7 +38,7 @@ import { ecuDe } from './citeEnScene';
 import { bandeEnScene, groupeEnScene, type MembreDeLaBande } from './enScene';
 import type { PartieDeLHote } from './jouerLeJeu';
 import { libelleDeLaSource } from './desAuJournal';
-import { libelleDeLObjetPossede, redigerLEntree, redigerSansRattache, seLitAuSiege } from './journal';
+import { libelleDeLObjetPossede, redigerLEntree, redigerSansRattache, seLitAuSiege, sortDesPrisonniers } from './journal';
 import { nomDeLAcquis } from './recitDuCoup';
 import { raconter } from './nouvelles';
 import type { Pastille } from './pastille';
@@ -308,6 +308,8 @@ function nouvelleEnPastille(s: Partie, e: Extract<EntreeDuJournal, { sorte: 'tou
     } break;
     case 'objectif-echoue': if (!f.porteur || nous.has(f.porteur.id)) return { icone: 'interface/etoile', nom: f.objectif.nom, valeur: t('ecran.bilan.echoue'), mal: true }; break;
     case 'levee': if (f.pretention) return { icone: ecuDe(compagnieParId(s, f.compagnie.id)?.faction ?? f.compagnie.id, cat), nom: f.compagnie.nom, valeur: t('ecran.bilan.pretend', { lieu: f.pretention.lieu.nom }), ...(nous.has(f.pretention.tenante.id) ? { mal: true } : {}) }; break;
+    case 'repli': return { icone: ecuDe(compagnieParId(s, f.compagnie.id)?.faction ?? f.compagnie.id, cat), nom: f.compagnie.nom, valeur: t('ecran.bilan.repli', { camp: f.camp.nom }), ...(nous.has(f.compagnie.id) ? { mal: true } : {}) };
+    case 'prisonniers': if (f.nom === undefined) return { icone: 'objet/menottes', nom: f.lieu.nom, valeur: sortDesPrisonniers(f) }; break;
     case 'contrat-offert': return { icone: 'marchand/marche-conclu', nom: f.contrat.nom, valeur: t('ecran.bilan.contrat', { lieu: f.lieu.nom }) };
   }
   const phrase = redigerLEntree(nousY(e, nous))!;
