@@ -95,7 +95,7 @@
   .gs-vitrine > .gs-offres:has(> .en-rang) { margin-inline: calc(-24 * var(--u)); }
   .gs-vitrine > .gs-appel { order: 2; align-self: stretch; }
   .gs-offres > .gs-choses.en-rang { --m: calc(104 * var(--u)); display: flex; align-items: flex-start; gap: calc(6 * var(--u)); padding: calc(16 * var(--u)) calc(24 * var(--u)) 0; overflow: auto hidden; scrollbar-width: none; }
-  .gs-offres > .gs-choses.en-rang > * { flex: 0 0 21%; }
+  .gs-offres > .gs-choses.en-rang > * { flex: 0 0 max(90px, 21%); }
   .etal > .gs-bande-debout { display: none; }
   .etal > .gs-offres { order: 0; flex: 1 1 0; padding: calc(10 * var(--u)) calc(4 * var(--u)); }
   .etal > .gs-presentation { order: 1; flex: 0 1 auto; max-height: 30vh; padding-top: calc(14 * var(--u)); border-top: 1px solid var(--gs-rond); }
