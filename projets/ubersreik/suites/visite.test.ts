@@ -8,11 +8,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ouvrirLaScene, type Visite } from '../../../hotes/pions/immersion';
 import { glb, habitantArticule, poserLaPageDeLImmersion } from '../../../hotes/pions/immersion.testkit';
 import { preparerVilleDuCommun } from '../../../src/hote/partieDuCommun';
-import { carreDeLaDistanceAuSegment, dansLeContour, decorsDuBati, type EmploiEnArmes, preparerEmpreinteDuBati } from '../../../src/noyau';
+import { dansLeContour, decorsDuBati, type EmploiEnArmes, preparerEmpreinteDuBati } from '../../../src/noyau';
 import { releverLeBati } from '../../../src/noyau/monde/bati/atelierDuMonde';
 import { ecrireLeReleve, ecrireLeReleveServi } from '../../../src/noyau/monde/bati/releve';
 import adresses from '../adresses.json';
 import { visites } from '../visites';
+import { reduireAuxAbords } from './abords.testkit';
 
 const DEPOT = resolve(import.meta.dirname, '../../..');
 const lire = (chemin: string) => readFileSync(resolve(DEPOT, chemin), 'utf8');
@@ -308,8 +309,6 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
   });
 });
 
-type Emprise = { id: string; contour: { x: number; y: number }[] };
-
 type Adresses = typeof adresses;
 /** Le bâti gardé autour d'une arrivée, en mètres : tout ce qu'elle et ses premiers pas rencontrent, tant qu'ils restent à un mètre
  *  du bord. */
@@ -318,22 +317,8 @@ const ORIGINE = JSON.parse(lire('src/scenes/villes/ubersreik.json')).scene.origi
 
 /** Où arrivent les `siennes`, en cases. */
 const arriveesDe = (siennes: Adresses) => siennes.map(({ arrivee: { x, z } }) => ({ x: (x - ORIGINE.x) / 2, y: (z - ORIGINE.z) / 2 }));
-/** La ville d'Ubersreik réduite au bâti des abords (`ABORDS_M`) de `siennes`, un bâtiment toujours entier, et aux décors posés à
- *  quatre mètres de plus. */
-function bordsDesArrivees(siennes: Adresses) {
-  const ville = JSON.parse(lire('src/scenes/villes/ubersreik.json'));
-  const points = arriveesDe(siennes);
-  for (const secteur of ville.secteurs) {
-    secteur.decors = secteur.decors?.filter(({ pos }: { pos: { x: number; y: number } }) => points.some((p) => Math.hypot(p.x - pos.x, p.y - pos.y) < (ABORDS_M + 4) / 2));
-    const pres = ({ contour }: Emprise) => points.some((p) =>
-      dansLeContour(p, contour) || contour.some((a, i) => carreDeLaDistanceAuSegment(p, a, contour[(i + 1) % contour.length]) < (ABORDS_M / 2) ** 2));
-    const gardees = new Set((secteur.emprises as Emprise[]).filter(pres).map(({ id }) => id));
-    secteur.batiments = secteur.batiments?.filter(({ emprises }: { emprises: string[] }) => emprises.some((id) => gardees.has(id)));
-    for (const { emprises } of secteur.batiments ?? []) for (const id of emprises) gardees.add(id);
-    secteur.emprises = (secteur.emprises as Emprise[]).filter(({ id }) => gardees.has(id));
-  }
-  return JSON.stringify(ville);
-}
+/** La ville d'Ubersreik réduite aux abords (`ABORDS_M`) de `siennes`. */
+const bordsDesArrivees = (siennes: Adresses) => JSON.stringify(reduireAuxAbords(JSON.parse(lire('src/scenes/villes/ubersreik.json')), arriveesDe(siennes), ABORDS_M / 2));
 
 /** Le bâti de `ville` tel que sa page le sert, relevé sans dessin, et le dedans des seules maisons où arrive l'une des `siennes`, et des `visitees`. */
 function batiDe(ville: string, siennes: Adresses, visitees: readonly string[]) {

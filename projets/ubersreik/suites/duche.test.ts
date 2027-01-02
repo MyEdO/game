@@ -9,7 +9,8 @@ import { garanti } from '../../../src/lib/garanti';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { exporterLaSauvegarde, paquetDuJeu, type SaveGame } from '../../../src/noyau';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
+import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree.testkit';
 import { acheterAuMarche, trouverLAcheteur, validerLeLotDeDes } from '../../../src/noyau/cargaison.testkit';
 import { bulkCargoRefs } from '../../../src/noyau/carriers';
 import { draineCascade, draineCascadeDifferee } from '../../../src/noyau/cascade.testkit';
@@ -44,12 +45,15 @@ const VILLE = CARTE.regions!.find((r) => r.plan)!;
 const DE_LA_VILLE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === VILLE.id);
 const DU_DUCHE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === null);
 
+const LIVREE = campagneDuJeu(ubersreik);
+/** La campagne sans ses compagnies de départ, que le banc n'a pas à lever. */
+const SANS_COMPAGNIES = { ...LIVREE, worldMap: { ...LIVREE.worldMap!, places: LIVREE.worldMap!.places.map(({ compagnies: _levees, ...lieu }) => lieu) } };
+
 /** Le banc du duché sans ses autres compagnies, dés fixés : un héros de la carrière `carriere`, riche de cent couronnes. */
 function ouvrir(carriere: string): Banc {
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
   banc.actions.fixerLeGroupe([withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: carriere, label: 'Héros', seed: 1 }), { gold: 100, silver: 0, brass: 0 }, idsDeTest)]);
-  expect(poserLaCampagneLivree(banc.getState, ubersreik)).toBeNull();
-  banc.setState((s) => ({ compagnies: s.compagnies.filter((c) => c.id === s.compagnieDuGroupe) }));
+  expect(poserLaCampagne(banc.getState, SANS_COMPAGNIES)).toBeNull();
   return banc;
 }
 const lui = (banc: Banc) => banc.getState().party[0];

@@ -9,19 +9,21 @@ import { reperesDuReleve } from '../../../src/noyau/monde/reperesDuReleve';
 import document from '../../../src/scenes/villes/ubersreik.json';
 import { lireVille, scenarioDeVille } from '../../../src/scenes/villes/ville';
 import places from '../releve/places.json';
+import { reduireAuxAbords } from './abords.testkit';
 
-const cat = catalogueDuProcessus(), ville = lireVille(document, cat), { enScene } = reperesDuReleve(ville.scene);
+/** De quoi (en cases) garder le voisinage d'une maison où une place se tient. */
+const VOISINAGE = 4;
+
+const cat = catalogueDuProcessus(), { enScene } = reperesDuReleve((document as never as { scene: Parameters<typeof reperesDuReleve>[0] }).scene);
+const debout = places.flatMap(({ id, x, z, ...reste }) => ('assise' in reste || 'solM' in reste ? [] : [{ place: id, p: enScene({ x, y: z }) }]));
+const ville = lireVille(reduireAuxAbords(structuredClone(document) as never, debout.map(({ p }) => p), VOISINAGE), cat);
 const maisonA = indexDeBoites(ville.secteurs.flatMap(({ id, emprises }) => emprises.map(({ contour }) => [boiteDe(contour), { secteur: id, contour }] as const)), 10);
-const parSecteur = new Map<string, { place: string; p: { x: number; y: number } }[]>();
-for (const { id, x, z, ...reste } of places) {
-  if ('assise' in reste || 'solM' in reste) continue;
-  const p = enScene({ x, y: z });
-  maisonA(p, p, ({ secteur, contour }) => {
-    if (!dansLeContour(p, contour)) return false;
-    parSecteur.set(secteur, [...parSecteur.get(secteur) ?? [], { place: id, p }]);
-    return true;
-  });
-}
+const parSecteur = new Map<string, typeof debout>();
+for (const ici of debout) maisonA(ici.p, ici.p, ({ secteur, contour }) => {
+  if (!dansLeContour(ici.p, contour)) return false;
+  parSecteur.set(secteur, [...parSecteur.get(secteur) ?? [], ici]);
+  return true;
+});
 
 it.each([...parSecteur])('%s : chaque place dans une maison y laisse tenir debout', (secteur, siennes) => {
   let n = 0;
