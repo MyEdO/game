@@ -1,6 +1,6 @@
 /** L'état d'une poursuite complexe en cours. */
 import type { PositionsDeCourse } from '../engine/courseComplexe';
-import type { PursuitPolicy, RuptureDeCombat } from '../engine/pursuit';
+import { type PursuitPolicy, type RuptureDeCombat } from '../engine/pursuit';
 import type { CampsDePoursuite } from './coureurs';
 
 /** Ce qu'une fenêtre met en jeu, dans l'ordre où un Round les joue ; les rênes et la rupture ne s'ouvrent qu'au départ. */

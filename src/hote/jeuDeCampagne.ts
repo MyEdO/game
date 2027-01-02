@@ -5,13 +5,12 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { reglagesDeCampagneSchema, type ReglagesDeCampagne } from '../data/schemas/defs-scenes/reglages';
-import { rapportDeFautes, validateDocument } from '../data/schemas/validate';
 import { garanti } from '../lib/garanti';
 import {
   campagneDuPaquet, campaignStart, casesDuRect, chebyshev, flowFromEffects, joursParSemaine, lineOfSightCover, maxBy, MINUTES_PER_DAY, paquetDuJeu, rectJouable, startOf, tientDebout,
   type BuiltinCampaign, type FlowDeScene, type ProfilsDeCompagnie, type RecrueDuProfil, type Scene,
 } from '../noyau/index';
-import { composerLeJeu } from './catalogue';
+import { composerLeJeu, documentDuJeu } from './catalogue';
 import type { ContenuDUnJeu } from './contenu';
 import type { Guide, IssueDeLaSemaineZero, Prologue } from './guide';
 import type { JeuOuvert } from './partie';
@@ -21,9 +20,7 @@ type Niveau = ReglagesDeCampagne['niveaux'][number];
 
 /** Les réglages `document` du jeu composé par `composition`, lus dans `fichier` ; lève leurs fautes. */
 export function reglagesDuJeu(document: unknown, fichier: string, composition: JeuOuvert<Livre>['composition']): ReglagesDeCampagne {
-  const fautes = validateDocument(reglagesDeCampagneSchema, document, composerLeJeu(composition));
-  if (fautes) throw new Error(rapportDeFautes(fichier, fautes));
-  return document as ReglagesDeCampagne;
+  return documentDuJeu(reglagesDeCampagneSchema, document, fichier, composerLeJeu(composition));
 }
 
 /** Le niveau qui joue le jeu tel quel : celui qu'on conseille à qui passe la semaine 0. PUR. */

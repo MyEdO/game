@@ -92,7 +92,7 @@ import {
 } from '../engine/travelStages';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import { degreDuCiel, lignesDuCiel, refDuDegre, severiteDExposition } from '../engine/ciel';
-import { abriterDeLExposition, exposureFirstFailChars, quitterLAbriDeLEtape, abritesParLaTente } from '../engine/exposure';
+import { abriterDeLExposition, libellesDeLEchecDExposition, quitterLAbriDeLEtape, abritesParLaTente } from '../engine/exposure';
 import { aCourtDeVivres, donnerLesRations, estNourriParLeFourrage, isStarving, nourrirParLeFourrage } from '../engine/provisions';
 import { dayIndex } from '../engine/clock';
 import { cloreLEtapeDeRepos } from '../engine/rest';
@@ -492,7 +492,7 @@ function expositionDeLEtape(
   if (!temperature || !def?.exposure) return { bande: [], applique: [] };
   return exposureWaveBand(heros, {
     route: 'etapeExposition', id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: 1, etape: abrites && { abrites },
-    temperature: temperature.id, stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(def.exposure) } }, cat),
+    temperature: temperature.id, stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: libellesDeLEchecDExposition(def.exposure, 1, cat) } }, cat),
   }, cat);
 }
 

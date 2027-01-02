@@ -27,12 +27,13 @@ import {
   sourceDeLaQualite,
 } from '../../engine/qualities/dispatch';
 import {
+  metresDeLaPoussee,
   shieldReactionCost,
   contreSurDefenseGagnee,
-  attaqueAvantLeRoundDe,
   tirRapideDe,
   reglesIgnorees,
   defautsIgnoresDe,
+  attaqueAvantLeRoundDe,
 } from '../../engine/combatFeatures/dispatch';
 import { D10_AU_MOINS, seuilAtteint } from '../../engine/traits/dispatch';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
@@ -797,7 +798,7 @@ export function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, a
   const subi = repousse ? echelleDesDeplacementsSubis(repousse, cat) : 0;
   if (subi && defender.pos && repousse?.pos && !isOutOfAction(attacker, cat)) {
     const { scene } = get();
-    const r = pushAway(scene!, sensDepuis(defender.pos, repousse.pos, echelleDe(scene)), repousse.pos, Math.floor(casesDeLaPoussee(scene) * subi), moveEnv(scene, battle, repousse, cat), cat);
+    const r = pushAway(scene!, sensDepuis(defender.pos, repousse.pos, echelleDe(scene)), repousse.pos, Math.floor(casesDeLaPoussee(garanti(metresDeLaPoussee(defender, cat), defender.id, 'poussée au bouclier'), scene) * subi), moveEnv(scene, battle, repousse, cat), cat);
     attend = r.pushed > 0 && poserLeRecul(get, set, attacker, r).attend;
   }
   journaliser(get, set, [], 'information', { extra: [evDuGeste('detail', { id: defender.id, nom: nomDe(defender) }, { verbe: 'repousserAuBouclier', cible: { id: attacker.id, nom: nomDe(attacker) } })] });

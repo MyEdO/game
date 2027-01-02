@@ -153,7 +153,7 @@ describe('Distraire, étape de la cascade (LDB 10 l.362 ; CRB 021 l.199)', () =>
     expect(etape('distraire')?.meta?.opposed, 'Intelligence 30 + 25 avances de Langue (Magick)').toMatchObject({ test: { skill: { id: 'langue', spec: 'magick' } }, aT: { base: 55 } });
   });
 
-  /** MUTATION : `ouvrirLEtape` sur le choix de `startDistraire` (`noyau/battement.ts`) — rouge. */
+  /** MUTATION : `ouvrirLEtape` sur le choix de `ouvrirLaManoeuvre` (`noyau/battement.ts`) — rouge. */
   it('en cadence Rapide, le choix de l’adversaire attend le joueur (#7103)', () => {
     duel(ennemi('e1', 3), ennemi('e2', 1));
     try {

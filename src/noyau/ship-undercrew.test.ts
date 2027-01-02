@@ -16,7 +16,8 @@ const cogue = combattantDeTest({
   pos: { x: 5, y: 5 }, crewIds: crew.map((c) => c.id),
 });
 const combatants = [cogue, ...crew];
-const get = (() => ({})) as unknown as Get;
+const catalogue = catalogueAvec({});
+const get = (() => ({ catalogue })) as unknown as Get;
 /** Le Talent de qui vaut deux marins sur la voie `voie`, et `c` qui le porte. */
 const gabierSur = (voie: 'maritime' | 'fluvial') => catalogueAvec({ 'talents.json': [{ id: 'gabier-du-banc', type: 'talents', label: 'Gabier du banc', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, combat: { compteDoubleDansLEquipage: { id: voie } } }] });
 const enGabier = (c: Combatant): Combatant => ({ ...c, talents: [{ talentId: 'gabier-du-banc', times: 1 }] });
@@ -49,7 +50,7 @@ describe('shipUndercrew du navire de campagne — ses héros aptes dans leur ét
   const coque: CombattantDeRencontreOuTrajet = { ...cogue, camp: 'groupe', navireDeCampagneUid: 'navire-1', crewIds: heros.map((h) => h.id) };
   const vessel = { uid: 'navire-1', vehicleId: 'cogue', crew: [{ role: 'mousse', count: 4 }] };
   const enBataille = (tombe: boolean) => [coque, ...heros.map((h, i) => ({ ...structuredClone(h), ...(tombe && i === 0 ? { dead: true } : {}) }))];
-  const getEnCombat = (combattants: Combatant[]) => (() => ({ vessel, party: heros, compagnies: [], battle: { combatants: combattants } })) as unknown as Get;
+  const getEnCombat = (combattants: Combatant[]) => (() => ({ catalogue, vessel, party: heros, compagnies: [], battle: { combatants: combattants } })) as unknown as Get;
 
   it('8 à bord en combat → aucune pénalité', () => {
     const file = enBataille(false);

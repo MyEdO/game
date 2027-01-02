@@ -7,7 +7,7 @@ import { rollDice, type RNG } from './dice';
 import { perteSansCritique } from './conditions';
 import { rollTest } from './tests';
 import {
-  appliquerLeTestDePrivation, dailyFoodUpkeep, dailyWaterUpkeep, DE_DE_L_ENDURANCE_PERDUE, deDuProchainEchec, perdreLEndurance,
+  appliquerLeTestDePrivation, dailyFoodUpkeep, dailyWaterUpkeep, deDeLEndurancePerdue, deDuProchainEchec, perdreLEndurance,
   type Besoin, type GardeManger,
 } from './provisions';
 import { garanti } from '../lib/garanti';
@@ -32,7 +32,7 @@ export function testDePrivation(c: Combatant, besoin: Besoin, issue: boolean | {
     const de = issue === true ? null : deDuProchainEchec(c, besoin);
     const r = appliquerLeTestDePrivation(c, besoin, typeof issue === 'boolean' ? issue : 'impose', de && rollDice(de, rng), cat, perteSansCritique(cat));
     log.push(...r.log);
-    if (r.perdLEndurance) log.push(...perdreLEndurance(c, rollDice(DE_DE_L_ENDURANCE_PERDUE, rng), cat));
+    if (r.perdLEndurance) log.push(...perdreLEndurance(c, rollDice(deDeLEndurancePerdue(cat), rng), cat));
   }
   const damage = faitsDe(log).reduce((n, f) => (f.genre === 'blessures' && f.mitigation ? n - f.valeur : n), 0);
   return { log, damage };

@@ -5,7 +5,7 @@
  */
 import type { z } from 'zod';
 import type { equipeDeRepaireSchema } from '../data/schemas/defs-scenes/reglages';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { bourseOf } from '../engine/bourse';
@@ -26,9 +26,6 @@ import { manquants } from './personnel';
 
 /** L'équipe qu'envoie une sorte de repaire (`equipeDeRepaireSchema`). */
 export type EquipeDeRepaire = z.output<typeof equipeDeRepaireSchema>;
-
-/** La part de sa bourse qu'une équipe remet à son chef à chaque tour, valeur maison. */
-const PART_DU_CHEF = 1 / 2;
 
 /** L'équipe que chaque repaire tenu par un héros envoie à ce tour : une de plus tant qu'il en a moins que de niveaux et qu'il
  *  garde au moins autant d'hommes qu'il en donne. PUR. Valeurs maison */
@@ -72,13 +69,14 @@ export function rentrerAuRepaire(get: Get, set: Set, c: Compagnie): number {
   return compte;
 }
 
-/** Chaque équipe remet à son chef vivant sa part des bourses de ses membres (`PART_DU_CHEF`), hors de qui tient la sienne (`tientSaBourse`), dite au journal. */
+/** Chaque équipe remet à son chef vivant sa part des bourses de ses membres (`equipe-part-du-chef-pct`), hors de qui tient la sienne (`tientSaBourse`), dite au journal. */
 export function remettreLesParts(get: Get, set: Set): void {
   for (const { ref, heroId } of biensTenus(get())) {
     const chef = placeDuHeros(get(), heroId)?.heros;
     if (!chef || chef.dead) continue;
+    const pct = regle('equipe-part-du-chef-pct', get().catalogue);
     const debits = Object.fromEntries(equipesDe(get(), ref).flatMap(({ id }) => effectifDeLaCompagnie(get(), id)).flatMap((h) => {
-      const part = Math.floor(toBrass(bourseOf(h)) * PART_DU_CHEF);
+      const part = Math.floor(toBrass(bourseOf(h)) * pct / 100);
       return part > 0 && !h.dead && !tientSaBourse(get(), h) ? [[h.id, fromBrass(part)] as const] : [];
     }));
     const total = Object.values(debits).reduce((n, m) => n + toBrass(m), 0);

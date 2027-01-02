@@ -16,7 +16,7 @@ import { enfantsEnVue } from './enfants';
 import { defautRevele } from '../engine/defautDeRune';
 import { gestesDeLaDestinee, type GestesDeLaDestinee } from './partyFlow';
 import { gestesDesTirages, rangeesDeCaractere } from './tiragesDePersonnage';
-import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
+import { rangeeDUneTable } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { maladieDeclaree } from '../engine/passifsDeMaladie';
@@ -413,7 +413,7 @@ export function porteurDeLaFiche(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
 export function predictionDeLaFiche(s: Jeu, destinee: Destinee, cat: Catalogue): NonNullable<DestineeDeLaFiche['prediction']> {
   const { nature } = destinee;
   if (nature !== 'table') return { nature, texte: destinee.texte, ligne: null };
-  const rangee = rangeesNommees(cat).find((r) => r.rangee.id === destinee.rangee)?.rangee;
+  const rangee = rangeeDUneTable(destinee.rangee, cat);
   return {
     nature,
     texte: recitDeLaRangee(s, destinee.rangee) ?? rangee?.desc ?? null,
@@ -580,7 +580,7 @@ function effetsDeLAventure(c: Combatant, cat: Catalogue): FicheDuPorteur['aventu
 function marquesArcaniques(c: Combatant, cat: Catalogue): FicheDuPorteur['marques'] {
   const ids = new Set((c.activeEffects ?? []).flatMap((e) => (e.source?.kind === 'rangee' ? [e.source.id] : [])));
   return [...ids].flatMap((id) => {
-    const rangee = rangeesNommees(cat).find((r) => r.rangee.id === id)?.rangee;
+    const rangee = rangeeDUneTable(id, cat);
     if (!rangee) return [];
     const dite = rangee.ops.find((o) => o.op === 'narrative');
     return [{ ...renvoyable('effectTableRows', id, rangee.label ?? id, cat), texte: rangee.desc ?? dite?.texte ?? null }];

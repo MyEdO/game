@@ -45,6 +45,7 @@ import { jet } from './sortsJoues.testkit';
 import { avecLaPosition, compagnieParId, effectifDeLaCompagnie, enLice, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros, refusAutreLieu } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { contratsOuverts, lieuxDesContrats, refusDeLOffreDuService } from './lieuFlow';
+import { avecLesValeursDeLaPoursuite } from './pursuit.testkit';
 import { pursuitOf } from './pursuitFlow';
 import { MINUTES_PER_DAY, rangDuMois } from '../engine/clock';
 import { compagniesQuiRefusent, lieuxDeLaCible, mandatsOuverts, offresDesMandats } from './mandats';
@@ -371,6 +372,16 @@ describe('la poursuite du recherché qui fuit (DSLF 104 l.17-19 ; LDB 15 l.88-10
     chasserLeTour(banc.getState, banc.setState);
     avanceJusquAuGenre(banc.getState, 'mouvementDePoursuite');
     expect(pursuitOf(banc.getState())).toMatchObject({ fuyards: [{ id: 'r1' }], poursuivants: [{ id: 'g1' }, { id: 'g2' }], distance: 4, skill: 'athletisme' });
+  });
+
+  it('l’avance confortable se règle (LDB 15 l.90)', () => {
+    const { banc } = traqueDuGroupe('groupe');
+    banc.recomposer(avecLesValeursDeLaPoursuite(banc.getState().catalogue, { avanceConfortable: 6 }));
+    setCadence('manuel');
+    poserLesDes({ intimidation: [99], calme: [1] });
+    chasserLeTour(banc.getState, banc.setState);
+    avanceJusquAuGenre(banc.getState, 'mouvementDePoursuite');
+    expect(pursuitOf(banc.getState())!.distance).toBe(6);
   });
 
   it('le chasseur qui porte une arme d’entraves y court à Projectiles (Entraves) quand il y vaut mieux', () => {

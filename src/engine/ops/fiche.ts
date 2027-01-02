@@ -1,6 +1,6 @@
 
 import { type Duration, jusquALaFinDuTourDe, jusquAuDebutDuProchainTourDe } from '../duration';
-import { chargeDuTrait, dureeDeclaree, durationFromCtx, durationFromOp, formuleDuCtx, poserUnPorteur, quantiteDuCtx, sansDuree } from './contexte';
+import { chargeDuTrait, dureeDeclaree, durationFromCtx, durationFromOp, formuleDuCtx, poserUnPorteur, quantiteDuCtx, sansDuree, poserLEffet } from './contexte';
 import { type Applique, nomDeSource, sourceDuLot } from '../faits';
 import type { ActiveEffect } from '../types';
 import { caracHorsDuPool, effectPool, effectiveChar, modEntreBornes } from '../characteristics';
@@ -26,7 +26,7 @@ import type { ApplicationDOps, JoueursDOps } from './application';
 import { ciblePsyLue, enversDeLaCible, individuDe } from '../psych/ciblage';
 
 /** Pose sur la cible un effet qui porte le passif `o` le temps du contexte. MyEdO/game#5215 */
-const porterLePassif = (o: Extract<OpPassive, { op: 'decalageDeSite' | 'trouvaillesAuMaximum' | 'coursMajore' }>, { target, ctx, appliquer }: ApplicationDOps): void => {
+const porterLePassif = (o: Extract<OpPassive, { op: 'decalageDuDe' | 'trouvaillesAuMaximum' | 'coursMajore' }>, { target, ctx, appliquer }: ApplicationDOps): void => {
   poserUnPorteur(target, { passive: [structuredClone(o)] }, ctx);
   appliquer(o, durationFromCtx(ctx));
 };
@@ -61,9 +61,8 @@ export const OPS_DE_LA_FICHE = {
     if (!fait) return;
     const duree: Duration = o.temporary ? durationFromCtx(ctx)
       : o.jusquAuDebutDuProchainTour ? jusquAuDebutDuProchainTourDe(target.id) : { scale: 'permanent' };
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0, duration: duree, [accorde]: n,
+    poserLEffet(target, ctx, duree, {
+[accorde]: n,
       ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
     });
     emettre(target, { ...fait, ...dureeDuFait(o.finDeRencontre ? undefined : duree) });
@@ -81,8 +80,7 @@ export const OPS_DE_LA_FICHE = {
     const duree: Duration = o.pourLaProchaineAventure && o.durationDays == null ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
     const { parDR: _parDR, ...charge } = sansDuree(o);
     const { pourLaProchaineAventure: _aventure, ...passif } = { ...charge, amount };
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [structuredClone(passif)] });
+    poserLEffet(target, ctx, duree, { passive: [structuredClone(passif)] });
     appliquer({ ...charge, amount }, duree);
   },
   grantTrait: (o, { target, ctx, cat, ref, sujets, source, appliquer, lecteurDe }, rang) => {
@@ -91,12 +89,7 @@ export const OPS_DE_LA_FICHE = {
     const duree = o.pourLaProchaineAventure ? { scale: 'adventure' as const } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
     for (const inst of traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: ciblesTombees(tablesDuTirage(o), lecteurDe(rang, desDeclaresDe(o, target, ctx)), cat), issue: ctx.issue, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, drDOption: ctx.drDOption, src: source }, cat)) {
       const accorde = grantTrait(target, inst, ctx.idNeuf, cat);
-      target.activeEffects = target.activeEffects ?? [];
-      target.activeEffects.push({
-        label: nomDeSource(ctx), bonus: 0,
-        duration: { ...duree },
-        grantedTrait: structuredClone(accorde), ...(o.remplace ? { traitRemplace: true } : {}),
-      });
+      poserLEffet(target, ctx, { ...duree }, { grantedTrait: structuredClone(accorde), ...(o.remplace ? { traitRemplace: true } : {}) });
       appliquer({ op: 'grantTrait', trait: { ...chargeDuTrait(inst), id: o.trait.id } }, duree);
     }
   },
@@ -105,7 +98,7 @@ export const OPS_DE_LA_FICHE = {
     const borne = { ...(o.max !== undefined ? { max: o.max } : {}), ...(o.min !== undefined ? { min: o.min } : {}) };
     const amount = formuleDuCtx(o.amount, sujets, ctx);
     surLesIndicesPropres(target, cat, () => {
-      (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, indiceMod: { trait: o.trait.id, amount, ...borne } });
+      poserLEffet(target, ctx, duree, { indiceMod: { trait: o.trait.id, amount, ...borne } });
     });
     if (target.items?.length) recomputeLoadout(target, cat);
     appliquer({ op: 'indiceMod', trait: o.trait, amount, ...borne }, duree);
@@ -149,11 +142,7 @@ export const OPS_DE_LA_FICHE = {
       sortie.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
       return;
     }
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: dur,
-      grantedTalent: accorde,
-    });
+    poserLEffet(target, ctx, dur, { grantedTalent: accorde });
     if (talentAltereLesArmes(accorde.talentId, cat)) recomputeLoadout(target, cat);
     const envers = enversDeLaCible(cible, ctx.nomDIndividu).envers;
     const dite = cible !== undefined && individuDe(cible) !== undefined ? { ...accordee, talent: { id: o.talent.id } } : accordee;
@@ -173,6 +162,7 @@ export const OPS_DE_LA_FICHE = {
     appliquer({ op: 'suppressTalents', talents }, duree);
   },
   jauge: (o, { target, ctx, cat, sortie, lecteurDe }, rang) => {
+    if ('groupe' in o && o.groupe) return;
     const { portees, entrees, sansObjet } = jouerLOpDeJauge(target, target.jauges, o, { now: ctx.now, lancer: () => lecteurDe(rang, desDeclaresDe(o, target, ctx))('jauge'), valeurDe: (f) => formuleDuCtx(f, { ref: ctx.caster ?? target, cible: target }, ctx), source: sourceDuLot(ctx), cat });
     target.jauges = portees;
     sortie.push(...(sansObjet ? [entreeSansObjet(target, sansObjet)] : entrees));
@@ -228,18 +218,13 @@ export const OPS_DE_LA_FICHE = {
     poserUnPorteur(target, { passive: [o], ...(tantQueEtat ? { tantQueEtat } : {}) }, ctx, duree);
     appliquer(o, duree);
   },
-  decalageDeSite: porterLePassif,
+  decalageDuDe: porterLePassif,
   trouvaillesAuMaximum: porterLePassif,
   coursMajore: porterLePassif,
   skillMod: (o, { target, ctx, cat, appliquer }) => {
     const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
     const { plus: _plus, ...pose } = passifPose(o, target, cat);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      passive: [pose],
-    });
+    poserLEffet(target, ctx, duree, { passive: [pose] });
     appliquer(pose, duree);
   },
   // +DR temporisé à une Compétence / une Caractéristique (chansons de marin, MDG 41 l.81/85) :
@@ -247,21 +232,15 @@ export const OPS_DE_LA_FICHE = {
   skillDRBonus: (o, { target, ctx, sujets, appliquer }) => {
     const duree: Duration = 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
     const bonus = formuleDuCtx(o.bonus, sujets, ctx);
-    target.activeEffects = target.activeEffects ?? [];
     // MDG 50 l.37-39
-    if ('crewTestType' in o && o.crewTestType) target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [{ op: 'skillDRBonus', crewTestType: o.crewTestType, bonus }] });
-    else target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0, duration: duree,
-      drBonus: [{ skill: o.skill ? structuredClone(o.skill) : undefined, ...('domain' in o && o.domain ? { domaine: o.domain.id } : {}), ...('chaosMagic' in o && o.chaosMagic ? { chaosMagic: true } : {}), ...('milieux' in o && o.milieux ? { milieux: [...o.milieux] } : {}), ...('contexte' in o && o.contexte ? { contexte: o.contexte } : {}), ...('surReussite' in o && o.surReussite ? { surReussite: true } : {}), bonus }],
-    });
+    if ('crewTestType' in o && o.crewTestType) poserLEffet(target, ctx, duree, { passive: [{ op: 'skillDRBonus', crewTestType: o.crewTestType, bonus }] });
+    else poserLEffet(target, ctx, duree, { drBonus: [{ skill: o.skill ? structuredClone(o.skill) : undefined, ...('domain' in o && o.domain ? { domaine: o.domain.id } : {}), ...('chaosMagic' in o && o.chaosMagic ? { chaosMagic: true } : {}), ...('milieux' in o && o.milieux ? { milieux: [...o.milieux] } : {}), ...('contexte' in o && o.contexte ? { contexte: o.contexte } : {}), ...('surReussite' in o && o.surReussite ? { surReussite: true } : {}), bonus }] });
     appliquer({ ...sansDuree(o), bonus }, duree);
   },
   charDRBonus: (o, { target, ctx, sujets, appliquer }) => {
     const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
     const bonus = formuleDuCtx(o.bonus, sujets, ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0, duration: duree,
+    poserLEffet(target, ctx, duree, {
       drBonus: [{ characteristic: o.characteristic, bonus, ...(o.testBrut ? { testBrut: true } : {}), ...(o.surReussite ? { surReussite: true } : {}) }],
       ...(o.dansLAire && ctx.aire ? { aire: ctx.aire } : {}),
     });
@@ -270,8 +249,7 @@ export const OPS_DE_LA_FICHE = {
   // CRB 047 l.77
   chanceInterdite: (o, { target, ctx, appliquer }) => {
     const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, chanceInterdite: o.characteristic ?? 'toute' });
+    poserLEffet(target, ctx, duree, { chanceInterdite: o.characteristic ?? 'toute' });
     appliquer(o, duree);
   },
   // CRB 047 l.41
@@ -288,35 +266,24 @@ export const OPS_DE_LA_FICHE = {
   // CRB 070 l.206 ; CRB 065 l.67 ; LDB 46 l.79
   regainDeFortune: (o, { target, ctx, appliquer }) => {
     const duree: Duration = { scale: o.jusqua === 'intermedeOuTrahison' ? 'adventure' : 'permanent' };
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, regainDeFortune: { ...(o.rendTout ? { rendTout: true } : { plafond: o.plafond }), jusqua: o.jusqua } });
+    poserLEffet(target, ctx, duree, { regainDeFortune: { ...(o.rendTout ? { rendTout: true } : { plafond: o.plafond }), jusqua: o.jusqua } });
     appliquer(o, duree);
   },
   // Lustria 86 l.82
   competenceDeBase: (o, { target, ctx, appliquer }) => {
     const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o] });
+    poserLEffet(target, ctx, duree, { passive: [o] });
     appliquer(o, duree);
   },
   // Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (« Naviguons tous ensemble », MDG 41 l.77).
   crewTestMod: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0, duration: duree,
-      crewTestMod: o.mod,
-    });
+    poserLEffet(target, ctx, duree, { crewTestMod: o.mod });
     appliquer(o, duree);
   },
   moveScale: (o, { target, ctx, sujets, appliquer }) => {
     const duree = o.jusquALaFinDuTourDuPorteur ? jusquALaFinDuTourDe(target.id) : durationFromOp(o, ctx, sujets);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      passive: [sansDuree(o)],
-    });
+    poserLEffet(target, ctx, duree, { passive: [sansDuree(o)] });
     appliquer(sansDuree(o), duree);
   },
   moveMod: (o, { target, ctx, cat, sujets, source, sortie, appliquer }) => {
@@ -324,12 +291,7 @@ export const OPS_DE_LA_FICHE = {
     const brut = formuleDuCtx(o.mod, sujets, ctx) + slBonus(ctx, o.parDR);
     if (o.sansCumul) removeActiveEffects(target, (e) => e.source?.kind === source?.kind && e.source?.id === source?.id && !!e.passive?.some((p) => p.op === 'moveMod'), sortie, cat);
     const mod = o.max === undefined ? brut : modEntreBornes(brut, { max: o.max }, effectiveMovement(target, cat));
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      passive: [{ op: 'moveMod', mod }],
-    });
+    poserLEffet(target, ctx, duree, { passive: [{ op: 'moveMod', mod }] });
     const { parDR: _parDR, max: _plafond, sansCumul: _remplace, ...charge } = o;
     appliquer({ ...charge, mod }, duree);
   },

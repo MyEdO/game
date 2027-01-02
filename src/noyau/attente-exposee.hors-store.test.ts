@@ -61,7 +61,7 @@ it('les petites attentes exposent les deux héros et laissent le reliquat suivan
   expect(attendre(2, 100)).toHaveLength(1);
   expect(attendre(238)).toHaveLength(0);
   expect(attendre(1, 100)).toHaveLength(1);
-  expect(get().party.map((h) => exposureFailureRank(h, 'froid'))).toEqual([3, 3]);
+  expect(get().party.map((h) => exposureFailureRank(h, 'froid', get().catalogue))).toEqual([3, 3]);
 });
 
 it('une protection individuelle expire en cours de lot', () => {

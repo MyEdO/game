@@ -29,7 +29,7 @@ export const QUALITE_SANGLE_FX = qualiteDeFixture(SHIELD_FX, { parryAP: true }, 
 export const TALENT_SHIELDSMAN_FX = {
   id: SHIELDSMAN_FX, type: 'talents', label: SHIELDSMAN_FX, max: { bonusOf: 'force' }, specs: [], source: { book: 'livre-de-base', page: 144 },
   combat: { shieldAdvantage: true },
-  variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 125 }, combat: { advantageDefenseReaction: { avantage: 1 } } }],
+  variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 125 }, combat: { advantageDefenseReaction: { avantage: 1, metres: 2 } } }],
 } as const;
 
 /** Le bouclier en main secondaire qui porte `pa` de la Protectrice de fixture. */

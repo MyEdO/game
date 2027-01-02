@@ -1,8 +1,9 @@
 /**
  * LE SIÈGE D'UNE PLACE (MyEdO/game#7708) : les vivres d'un lieu enfermé, la faim de sa garnison, ce qu'elle consent pour se
- * rendre, et ce que le camp coûte à l'assiégeant. AA 21 l.261-263 ; ADE II 27 l.42 ; valeurs maison
+ * rendre, et ce que le camp coûte à l'assiégeant. AA 21 l.261-263 ; ADE II 27 l.42 ; donnée maison
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { SIZE_ORDER, type SizeCategory } from './size';
 import { isDoorEdgeStructure } from './structures';
 import { traitCapability } from './traits/dispatch';
@@ -28,18 +29,8 @@ export type ConditionDeReddition = (typeof CONDITIONS_DE_REDDITION)[number];
  *  sommation (`sommee`) ; la condition la plus dure qu'elle a dite à l'assiégeant (`offre`) ; `enfermee` : le siège ferme ses routes depuis la clôture du dernier tour. */
 export interface VivresDUnePlace { readonly rations: number; readonly faim?: number; readonly tenueJusquA?: number; readonly sommee?: number; readonly offre?: ConditionDeReddition; readonly enfermee?: true }
 
-/** Les jours que garde une place close pour ses hommes. EERC 103 l.29 ; valeur maison */
-export const JOURS_DE_RESERVE = 28;
-/** Les jours sans vivres au bout desquels une garnison se rend ou se disperse. ADE II 27 l.42 */
-export const JOURS_SANS_VIVRES = 2;
-/** Les jours de résistance où une garnison consent à chaque condition. Valeur maison. */
-const SEUILS: Record<ConditionDeReddition, number> = { libreSortie: 7, prisonniers: 0, pillage: -4 };
-/** Ce que valent à la résistance des secours en marche, et un assaut que l'assiégeant est de taille à gagner. Valeurs maison. */
-const ESPOIR_DE_SECOURS = 14;
-const MURS_INTENABLES = -7;
-/** La part des hommes d'un camp que la maladie prend par semaine, et en hiver. AA 21 l.261 ; valeurs maison */
-const MALADIE_DU_CAMP = 1 / 20;
-const MALADIE_D_HIVER = 1 / 10;
+/** Les valeurs d'un siège : les jours de vivres que garde une place close, ceux sans vivres au bout desquels sa garnison se rend ou se disperse, les semaines de solde d'un pillage, les jours où elle consent à chaque condition, ceux que valent des secours ou un assaut, et la maladie du camp. EERC 103 l.29 ; ADE II 27 l.42 ; donnée maison */
+export const valeursDuSiege = (cat: Catalogue) => garanti(entreeDe('regles', 'affamer-une-place', cat)?.valeursDuSiege, 'affamer-une-place', 'valeurs d’un siège');
 
 /** Les rations d'une place de `hommes` hommes qui garde `reserve` jours de vivres, ses vivres `v` absents : le plein. */
 export const rationsDe = (v: VivresDUnePlace | undefined, hommes: number, reserve: number): number => v?.rations ?? hommes * reserve;
@@ -60,18 +51,19 @@ export function vivresApres(v: VivresDUnePlace | undefined, { hommes, bouches, j
 
 /** Ce que tient encore une place, en jours : ceux de ses vivres `v` pour ses `bouches`, ou moins ceux de sa faim ; plus
  *  si des secours approchent (`secours`), moins si l'assiégeant est de taille à l'emporter d'assaut (`intenable`). */
-export const resistanceDe = (v: VivresDUnePlace | undefined, { hommes, bouches, reserve, secours, intenable }: { hommes: number; bouches: number; reserve: number; secours: boolean; intenable: boolean }): number =>
-  (v?.faim ? -v.faim : Math.floor(rationsDe(v, hommes, reserve) / bouches)) + (secours ? ESPOIR_DE_SECOURS : 0) + (intenable ? MURS_INTENABLES : 0);
+export const resistanceDe = (v: VivresDUnePlace | undefined, { hommes, bouches, reserve, secours, intenable }: { hommes: number; bouches: number; reserve: number; secours: boolean; intenable: boolean }, cat: Catalogue): number =>
+  (v?.faim ? -v.faim : Math.floor(rationsDe(v, hommes, reserve) / bouches)) + (secours ? valeursDuSiege(cat).secoursJours : 0) - (intenable ? valeursDuSiege(cat).assautJours : 0);
 
 /** À la résistance `resistance`, la garnison consent-elle à la condition `condition`. */
-export const consent = (resistance: number, condition: ConditionDeReddition): boolean => resistance <= SEUILS[condition];
+export const consent = (resistance: number, condition: ConditionDeReddition, cat: Catalogue): boolean => resistance <= valeursDuSiege(cat).redditionJours[condition];
 
-const maladie = (hiver: boolean): number => (hiver ? MALADIE_D_HIVER : MALADIE_DU_CAMP);
+/** La part des hommes d'un camp que la maladie prend par semaine. AA 21 l.261 */
+const maladie = (hiver: boolean, cat: Catalogue): number => valeursDuSiege(cat)[hiver ? 'maladieHiverPct' : 'maladiePct'] / 100;
 
 /** Les morts de `hommes` assiégeants en `semaines` semaines de camp. */
-export const mortsAuCamp = (hommes: number, semaines: number, hiver: boolean): number => Math.round(hommes * (1 - (1 - maladie(hiver)) ** semaines));
+export const mortsAuCamp = (hommes: number, semaines: number, hiver: boolean, cat: Catalogue): number => Math.round(hommes * (1 - (1 - maladie(hiver, cat)) ** semaines));
 
-/** `assiegeants` hommes enfermeront-ils encore `defenseurs` hommes au bout de `jours` jours de vivres, la faim comprise, les
+/** `assiegeants` hommes enfermeront-ils encore `defenseurs` hommes au bout de `jours` jours de vivres et de `faimJours` de faim, les
  *  semaines de `parSemaine` jours. */
-export const tiendraJusquALaFaim = ({ assiegeants, defenseurs, jours, hiver, parSemaine }: { assiegeants: number; defenseurs: number; jours: number; hiver: boolean; parSemaine: number }): boolean =>
-  assiegeants - mortsAuCamp(assiegeants, Math.floor((jours + JOURS_SANS_VIVRES) / parSemaine), hiver) >= defenseurs;
+export const tiendraJusquALaFaim = ({ assiegeants, defenseurs, jours, faimJours, hiver, parSemaine }: { assiegeants: number; defenseurs: number; jours: number; faimJours: number; hiver: boolean; parSemaine: number }, cat: Catalogue): boolean =>
+  assiegeants - mortsAuCamp(assiegeants, Math.floor((jours + faimJours) / parSemaine), hiver, cat) >= defenseurs;

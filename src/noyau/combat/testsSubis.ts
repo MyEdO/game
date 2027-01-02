@@ -1,4 +1,5 @@
 /** Les Tests subis : bande, prise de zone, État gagné et Blessures perdues. */
+import { consequencePerdue } from '../piloteDeCascade';
 import { garanti } from '../../lib/garanti';
 import { lancerDe, type EffetsRetires } from '../../engine/dispel';
 import { nomDe } from '../../engine/nom';
@@ -22,7 +23,7 @@ import { combatConditionCtx } from './flowEval';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { TestDeScene } from '../pendings/test';
 import { openSkillTest } from '../effets/testDuFlux';
-import { porterOpsCtx, ctxRepris, desDeLaGrappe, groupeDe } from '../effets/ops';
+import { ctxDeLEtape, porterOpsCtx, ctxRepris, desDeLaGrappe, groupeDe } from '../effets/ops';
 import { drainPendingLog, enfilerAuJournal } from '../effets/journal';
 import { brancheDeLEtape } from '../effets/branches';
 import { MAIN_RENDUE } from '../effets/marche';
@@ -374,7 +375,7 @@ export const TABLES = {
       // plus là, la file de combat non plus. La branche d'échec ne peut pas être calculée (la hauteur de
       // chute se lit sur la Taille du bateau) : le refus est JOURNALISÉ et NOMMÉ, jamais joué à moitié —
       // même régime que les gardes d'entrée ci-dessus (l'applier ne lève pas en pleine résolution).
-      if (hullId && !hull) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      if (hullId && !hull) return consequencePerdue(step, 'navire');
       const journal: EntreeDuJournal[] = [];
       for (const part of step.participants) {
         const hero = porteurParId(get(), part.id);
@@ -407,8 +408,8 @@ export const TABLES = {
       // Contexte d'ops PORTÉ (`porterOpsCtx` au mint) : le référent des Formules (le lanceur — Forêt
       // d'épines LDB 48 l.745 : « qui utilise VOTRE Force Mentale »), retrouvé combat OU groupe
       // (`actorIn`), l'entité porteuse (#1262 V2 L6d), l'horloge et les durées du Flow d'origine.
-      const repris = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!repris) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      const repris = ctxDeLEtape(get, set, step);
+      if (!repris) return consequencePerdue(step, 'navire');
       const exec = {
         get, set, opsCtx: repris,
         ...(fa ? { freeAttack: fa } : {}),
@@ -417,7 +418,7 @@ export const TABLES = {
       // Le Test de l'auteur joue ses branches et sa suite sur la cible que porte l'étape (`choiceTargetId`). #7491
       const cibleId = step.meta?.choiceTargetId;
       const cible = cibleId !== undefined ? porteurParId(get(), cibleId) ?? coqueParId(get(), cibleId) ?? decorVise(get().scene, cibleId, get().catalogue) : hero;
-      if (!cible || (cible !== hero && cible.dead)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!cible || (cible !== hero && cible.dead)) return consequencePerdue(step, 'cible');
       const defenseOuverte = coupEnCours(get());
       const fige = step.meta?.opposed;
       const opposition = fige?.etendu && estJete(step.result) ? oppositionDeLEtape(step, step.result) : undefined;
@@ -467,8 +468,8 @@ export const TABLES = {
       // la cible d'un sort) si présent, sinon le décideur lui-même (Frappe réactive : Test sur soi).
       const tid = step.meta?.choiceTargetId;
       const branchTarget = (tid ? porteurParId(get(), tid) ?? decorVise(get().scene, tid, get().catalogue) : undefined) ?? hero;
-      const oc = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      const oc = ctxDeLEtape(get, set, step);
+      if (!oc) return consequencePerdue(step, 'navire');
       // La cible qui a décidé elle-même laisse au Flow son lanceur.
       const caster = tid === hero.id ? oc.caster ?? hero : hero;
       const ctx: ExecCtx = { get, set, target: branchTarget, caster, label: step.label ?? 'Réaction', opsCtx: oc, ...(freeAttack ? { freeAttack } : {}) };
@@ -486,7 +487,7 @@ export const TABLES = {
       const { quantite, choiceTargetId, freeAttack, opsDeCtx, after = EMPTY_FLOW } = step.meta ?? {};
       if (!hero || !quantite) return;
       const oc = ctxRepris(get, set, opsDeCtx ?? { gele: { auteurId: null } });
-      if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      if (!oc) return consequencePerdue(step, 'navire');
       const target = (choiceTargetId === undefined ? undefined : porteurParId(get(), choiceTargetId)) ?? hero;
       const choisie = garanti(step.amount, step.id, 'quantité posée');
       runCombatFlow({ get, set, target, caster: hero, label: step.label ?? dataLabel(quantite.invite), opsCtx: oc, ...(freeAttack ? { freeAttack } : {}) },
@@ -504,9 +505,9 @@ export const TABLES = {
       const tid = step.meta?.choiceTargetId;
       if (!hero || feuille?.kind !== 'effet' || feuille.effet.type !== 'ops' || tid === undefined) return;
       const cible = actorIn(get(), tid);
-      if (!cible || cible.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const oc = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      if (!cible || cible.dead) return consequencePerdue(step, 'cible');
+      const oc = ctxDeLEtape(get, set, step);
+      if (!oc) return consequencePerdue(step, 'navire');
       const etat = get();
       const options = step.meta?.personnesEnOption;
       const rang = step.options?.findIndex((option) => option.key === step.chosen) ?? -1;
@@ -524,8 +525,8 @@ export const TABLES = {
     cibleRepartie: (get, set, step, hero) => {
       const e = step.meta?.repartition;
       if (!hero || !e) return;
-      const oc = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      const oc = ctxDeLEtape(get, set, step);
+      if (!oc) return consequencePerdue(step, 'navire');
       const lanceur = oc.caster ?? hero;
       const ctx: ExecCtx = { get, set, target: lanceur, caster: lanceur, label: nomDeSource(oc), opsCtx: oc };
       const cible = ciblesADesigner(ctx, e).find((c) => c.id === step.chosen);
@@ -538,9 +539,9 @@ export const TABLES = {
     [CIBLE_CHOISIE_KIND]: (get, set, step, auteur) => {
       const { designation, after = EMPTY_FLOW, opsDeCtx, freeAttack } = step.meta ?? {};
       if (!designation || !opsDeCtx) return;
-      if (!auteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!auteur) return consequencePerdue(step, 'cible');
       const oc = ctxRepris(get, set, opsDeCtx);
-      if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      if (!oc) return consequencePerdue(step, 'navire');
       const designe = garanti(step.chosen ?? step.defaultChoice, step.id, 'adversaire désigné');
       const choisis = designe === PERSONNE_D_AUTRE ? designation.choisis : [...designation.choisis, designe];
       const enJeu = (id: string): Combatant[] => { const c = actorIn(get(), id); return c && !isOutOfAction(c, get().catalogue) ? [c] : []; };
@@ -558,9 +559,9 @@ export const TABLES = {
     ciblesDeLEffet: (get, set, step, porteur, sctx) => {
       const eff = step.meta?.effetDeclenche?.[0];
       if (!eff || !step.de?.result) return;
-      if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const repris = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!repris) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      if (!porteur) return consequencePerdue(step, 'cible');
+      const repris = ctxDeLEtape(get, set, step);
+      if (!repris) return consequencePerdue(step, 'navire');
       const oc = { ...repris, resolveTrapping: objetDuNarratif(get().campaignNarratif, get().catalogue) };
       const victimeId = step.meta?.choiceTargetId;
       const ciblage = ciblesDeLEffet(get, porteur, eff, eff.trigger, {
@@ -582,7 +583,7 @@ export const TABLES = {
     cibleAcquise: (get, set, step, hero) => {
       const type = step.meta?.psychAcquis;
       if (!type) return;
-      if (!hero || hero.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!hero || hero.dead) return consequencePerdue(step, 'cible');
       const choisie = step.options?.find((o) => o.key === step.chosen)?.key;
       const cible = choisie === undefined ? undefined : ciblePsyLue(choisie, get().catalogue);
       const entree = cible ? poserLeTraitAcquis(get, hero, type, cible) : entreeDeSansObjet(nomDe(hero), { motif: 'cibleAcquiseAbsente' });
@@ -597,7 +598,7 @@ export const TABLES = {
      * première offerte.
      */
     traitDeTraumatisme: (get, set, step, hero) => {
-      if (!hero || hero.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!hero || hero.dead) return consequencePerdue(step, 'cible');
       const type = garanti(TRAITS_DE_TRAUMA.find((p) => p === step.chosen), step.chosen, 'Trait de Trauma choisi parmi les options');
       const cibles = ciblesDeTrauma(get().catalogue);
       const entree = acquerirLeTrait(get, set, hero, type, step.defaultChoice === undefined ? cibles : { ...cibles, parDefaut: cibles.candidats[0] });

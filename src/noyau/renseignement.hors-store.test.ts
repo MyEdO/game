@@ -10,6 +10,7 @@ import { deJours, fermer, garnison, groupeDe, partie, rouverte, sousLesFactionsD
 import { compagnieParId } from './compagnies';
 import type { Jeu } from './etat';
 import { gardeEnVue } from './gardeEnVue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garnisonsAApprendre, gardesSues, nombresDits, observatrice, ordreDeGrandeur } from './renseignement';
 import { ordreDeLIA } from './tourDeCampagne/forces';
 import { A, B, CONQUERANTS, D, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
@@ -66,7 +67,7 @@ describe('ce qu’une compagnie sait d’une garde', () => {
     fermer(vide, () => fermer(stable, () => {
       expect(garnisonsAApprendre(etat(vide), ligue as never).map(({ lieu, hommes }) => [lieu, hommes])).toEqual([[B, 90]]);
       expect(garnisonsAApprendre(etat(stable), etat(stable).compagnies.find((c) => c.faction === LIGUE)!.id)).toEqual([]);
-      const { vrai, faux } = nombresDits({ hommes: 400, jour: 0, dOu: 'notoire' }, 90);
+      const { vrai, faux } = nombresDits({ hommes: 400, jour: 0, dOu: 'notoire' }, 90, catalogueDuProcessus());
       expect([vrai, faux.includes(vrai), faux.every((n) => n === ordreDeGrandeur(n))]).toEqual([90, false, true]);
     }));
   });

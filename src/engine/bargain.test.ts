@@ -1,6 +1,7 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import {
-  bargainBuyFactor, bargainPct, bargainSellFactor, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, hausseDeVente, variationDuMarchandage, variationDuNegoce,
+  bargainBuyFactor, bargainPct, bargainSellFactor, facteurDeVenteSansMarchandage, hausseDeVente, variationDuMarchandage, variationDuNegoce,
 } from './bargain';
 
 const issue = (won: boolean, drNet: number, negotiator: boolean) => ({ won, drNet, negotiator });
@@ -35,7 +36,7 @@ describe('bargain — Marchandage RAW (LDB 59 l.43 / l.54)', () => {
     expect(variationDuMarchandage(issue(true, 5, false), 'vente'), 'le double du prix sans Marchandage').toBe(100);
     expect(bargainSellFactor(issue(true, 0, false))).toBe(1);
     expect(variationDuMarchandage(issue(false, 0, false), 'vente'), 'le prix sans Marchandage').toBe(0);
-    expect(bargainSellFactor(issue(false, 0, false))).toBe(FACTEUR_DE_VENTE_SANS_MARCHANDAGE);
+    expect(bargainSellFactor(issue(false, 0, false))).toBe(facteurDeVenteSansMarchandage(catalogueDuProcessus()));
     expect(bargainSellFactor(issue(false, 0, false))).toBe(0.5);
   });
   it('vente, arbitrage #2547 (2026-10-09) « dans l’autre sens » : Stupéfiant +10 %, Négociateur +10 %, cumulés', () => {

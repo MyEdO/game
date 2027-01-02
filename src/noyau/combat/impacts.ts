@@ -12,7 +12,6 @@ import { casesDeLaZdE, entreeDeZone, zoneEpuisee } from '../monde/zones';
 import { EVT, bus } from '../bus';
 import { domaineDe } from './incantation';
 import {
-  DISTANCE_DE_DISPERSION,
   type ZoneAImpact,
   choixDUneIssue,
   faitsDuGuidage,
@@ -36,6 +35,7 @@ import type { CoupRetenu } from '../pendings/gels';
 import { coupNonParti } from './porterLeCoup';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { garanti } from '../../lib/garanti';
+import { distanceDeDispersion } from '../../engine/scatter';
 import { isOutOfAction } from '../../engine/poseDesEtats';
 import { choiceStep, idDansLaSequence, monoStep } from '../rollSeam';
 import { type Combatant } from '../../engine/types';
@@ -126,7 +126,7 @@ export function guiderLImpact(get: Get, set: SetFn, etape: CascadeStep, zoneId: 
     const parDR = attente.metresParDRNegatif;
     ouvrirLaDispersion(set, {
       depuis: centre, vers: centre, unite: 'm', chute: { genre: 'impact', zoneId },
-      ...(typeof parDR === 'object' && 'sides' in parDR ? { distance: { n: -sl * parDR.n, sides: parDR.sides } } : { distance: DISTANCE_DE_DISPERSION, distancePosee: -sl * valeurSansTirage(parDR, caster, cat) }),
+      ...(typeof parDR === 'object' && 'sides' in parDR ? { distance: { n: -sl * parDR.n, sides: parDR.sides } } : { distance: distanceDeDispersion(cat), distancePosee: -sl * valeurSansTirage(parDR, caster, cat) }),
     }, cat);
     return {};
   }

@@ -2,7 +2,7 @@ import { nommerChamps } from '../../grammaire/meta';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire/prose';
 /** LDB 48. */
 import { z } from 'zod';
-import { couleurHexSchema } from '../../grammaire/valeurs/apparence';
+import { couleurHexSchema, signeDeVoieSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme, environnementDeSceneSchema } from '../../grammaire/valeurs/enums';
 import { matiereDArmureSchema } from '../../grammaire/valeurs/armure';
 import { emblemeSchema } from '../../grammaire/valeurs/objets';
@@ -86,6 +86,7 @@ const doc = document(
     armureIgnoree: z.array(matiereDArmureSchema).min(1).optional(),
     /** #3771 */
     couleur: couleurHexSchema.optional(),
+    signe: signeDeVoieSchema.optional(),
     /** Le signe du Domaine sur son écu. MyEdO/game#6587 */
     embleme: emblemeSchema.optional(),
     /** Ce que montre l'écran où un joueur le choisit (`presentationDuChoix`, `src/hote/presentation.ts`). MyEdO/game#6587 */
@@ -211,6 +212,7 @@ const doc = document(
     surmenage: { label: 'Surmenage magique', hint: 'Ce qu’une Surincantation excessive fait risquer au lanceur' },
     armureIgnoree: { label: 'Matières d’armure sans malus', hint: 'Les matières d’armure qui ne pénalisent pas l’Incantation et la Focalisation des Sorts du Domaine' },
     foundry: { label: 'Clé Foundry', hint: 'Clé que lui donne le système « wfrp4e » de Foundry VTT ; vide : il ne le connaît pas' },
+    signe: { label: 'Signe', hint: 'Icône et teinte au portrait de qui suit cette voie' },
     embleme: { label: 'Emblème', hint: 'Le signe du Domaine, emblème de la garde-robe' },
     presentation: { label: 'Présentation au choix', hint: 'Ce que montre l’écran où le joueur le choisit : sa gravure, son propos, ses figures' },
     couleur: { label: 'Teinte des effets', hint: 'Teinte `#rrggbb` des effets visuels d’un Sort du Domaine, à la place de celle de son rendu' },

@@ -43,7 +43,7 @@ export function voieLisible(h: Porteur, cat: J.Catalogue): { nom: string; signe:
   const voie = J.voieDe(h.c.career, h.c, cat);
   if (!voie) return undefined;
   const nom = voie.nom.replace(/^[^(]*\(|\)$/g, '');
-  const signe = signeDeVoie(voie.spec, nom);
+  const signe = signeDeVoie(J.signeDeLaVoie(voie, cat), nom);
   return { nom, signe, voie, sorts: voie.sorts.map((s) => refLabel('spells', { id: s.id })).join(' · ') };
 }
 

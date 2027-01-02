@@ -5,22 +5,13 @@ import { auMillieme } from '../../../lib/auMillieme';
 import { hash32, seedStream } from '../../../lib/hash';
 import type { Vitre } from '../bati/vitres';
 import { CONTREMARCHE_M, ENJAMBEE_M, RAYON_DE_L_OEIL_M } from '../relief';
-import { METIERS } from './metiers';
 import { cotesDe, passagesDuPlan, type PlancherDuPlan, type PlanDuBatiment, type Point } from './plan';
-import { type Tenue, trainDuBati, type TrainDeVieId } from './trainsDeVie';
+import type { DecoupeDOffice, TrainDeVie } from './trainsDeVie';
 
 export type Piece = NonNullable<Batiment['pieces']>[number];
 type Passage = NonNullable<Batiment['passages']>[number];
 type Limite = NonNullable<Batiment['limites']>[number];
 
-/** Ce qu'un train de vie fait d'un niveau : l'aire (m²) où tend une pièce, la part des pièces au plancher relevé, celle des cloisons de planches et celle des baies sans porte. */
-export interface Decoupe { aire: number; relevees: number; planches: number; sansPorte: number }
-export const DECOUPES: Record<TrainDeVieId, Decoupe> = {
-  misere: { aire: 9, relevees: 0.75, planches: 0.45, sansPorte: 0.3 }, modeste: { aire: 15, relevees: 0.15, planches: 0.25, sansPorte: 0.15 }, aise: { aire: 24, relevees: 0, planches: 0, sansPorte: 0.05 },
-  garde: { aire: 26, relevees: 0, planches: 0.2, sansPorte: 0.1 }, bureau: { aire: 22, relevees: 0, planches: 0, sansPorte: 0.05 }, remise: { aire: 60, relevees: 0, planches: 1, sansPorte: 0.4 }, ecurie: { aire: 60, relevees: 0, planches: 1, sansPorte: 0.4 },
-  dispensaire: { aire: 30, relevees: 0, planches: 0, sansPorte: 0.05 }, musee: { aire: 40, relevees: 0, planches: 0, sansPorte: 0.6 }, grenier: { aire: 60, relevees: 0, planches: 1, sansPorte: 0.4 },
-  nain: { aire: 18, relevees: 0, planches: 0, sansPorte: 0.3 }, atelierNain: { aire: 34, relevees: 0, planches: 0, sansPorte: 0.3 },
-};
 /** La plus petite pièce (m²), et son plus petit côté (m). */
 const AIRE_MINIMALE_M2 = 4.5, COTE_MINIMAL_M = 1.7;
 /** Le vide (m) gardé entre une cloison et une volée, un bout de volée ou une porte, une fenêtre. */
@@ -158,7 +149,7 @@ const devantLaPorte = (p: Point, contour: readonly Point[]): Point => {
 export const toucheLe = (p: Point, contour: readonly Point[]) => cotesDe(contour).some(({ a, b }) => carreDeLaDistanceAuSegment(p, a, b) < 0.02 ** 2);
 
 /** Les morceaux d'un niveau dits au bâtiment : une pièce chacun, une porte par cloison, des marches où la pièce en prend. */
-export function decrire(morceaux: readonly Morceau[], c: PlancherDuPlan, { planches, sansPorte }: Decoupe, libre: (prefixe: string) => string) {
+export function decrire(morceaux: readonly Morceau[], c: PlancherDuPlan, { planches, sansPorte }: TrainDeVie['decoupe'], libre: (prefixe: string) => string) {
   const de = seedStream(hash32('portes', c.emprise!, c.niveau)), pieces = new Map(morceaux.map((m): [Morceau, Piece] => {
     const label = m.fixe ? (c.niveau ? 'Palier' : 'Entrée') : aire(m.contour) < 7 ? 'Réduit' : 'Chambre';
     return [m, { id: libre('piece'), label, niveau: c.niveau, contour: auReleve(m.contour), ...(m.releveM && { releveM: m.releveM }) }];
@@ -208,11 +199,10 @@ export function marchesEntre(m: Morceau, n: Morceau, de: () => number): Marches 
 const PIECE_D_OFFICE = 1.5;
 /** Le vide (m) laissé à l'aplomb d'une souche pour l'âtre et sa gaine. */
 const AUTOUR_D_UNE_SOUCHE_M = 0.8;
-/** Le dedans d'office du bâtiment `b`, une maison que personne n'a décrite, bâti sur son `plan` d'un seul tenant : ses grands niveaux coupés en pièces de plain-pied, au tirage `essai`, et le sol de son métier. */
-export function dedansDOffice(b: Batiment, plan: PlanDuBatiment, { genre, metier }: Tenue, { vitres, souches }: { vitres: readonly Vitre[]; souches: readonly Point[] }, essai?: number): Batiment {
+/** Le dedans d'office du bâtiment `b`, une maison que personne n'a décrite, bâti sur son `plan` d'un seul tenant : ses grands niveaux coupés en pièces de plain-pied, à sa découpe et au tirage `essai`, et le sol de son métier. */
+export function dedansDOffice(b: Batiment, plan: PlanDuBatiment, { dallage, ...decoupe }: DecoupeDOffice, { vitres, souches }: { vitres: readonly Vitre[]; souches: readonly Point[] }, essai?: number): Batiment {
   const conduits = souches.map(({ x, y }) => ({ contour: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => ({ x: x + u * AUTOUR_D_UNE_SOUCHE_M, y: y + v * AUTOUR_D_UNE_SOUCHE_M })), bas: -Infinity, haut: Infinity }));
   const rangs = new Map<string, number>(), libre = (prefixe: string) => { const n = (rangs.get(prefixe) ?? 0) + 1; rangs.set(prefixe, n); return `${prefixe}-${n}`; };
-  const decoupe = DECOUPES[trainDuBati({ genre, metier })], dallage = metier && metier !== 'logis' && METIERS[metier].dallage;
   if (essai === undefined) return dallage ? { ...b, dallage } : b;
   const niveaux = plan.planchers.filter((c) => c.emprise && !c.comble && !c.aCiel).map((c) => {
     const gene = geneDe(c, plan, { conduits, vitres });

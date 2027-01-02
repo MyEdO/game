@@ -59,7 +59,7 @@ const RANGEES = {
   petitPourUne: [marquer('petit-pour-une')],
   demarque: [{ op: 'demarquer', sorte, marques: ['compte', 'levable'] }],
   dissous: [{ op: 'niveauPerdu', sorte, tous: true }],
-  vendu: [{ op: 'entrepriseRachetee', sorte }],
+  vendu: [{ op: 'entrepriseRachetee', fois: 2, sorte }],
   relance: [{ op: 'tirageCommun', table: { id: TABLE }, target: 'heros' }],
   autrui: [{ op: 'tirageCommun', table: { id: TABLE }, target: 'autreHeros' }],
   evenementDAutrui: [{ op: 'tirageCommun', target: 'autreHeros' }],

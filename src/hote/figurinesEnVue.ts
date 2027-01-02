@@ -430,7 +430,7 @@ function formesBaties(scene: Scene, cat: Catalogue) {
     const volume = facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, biaisDeg: pose.biaisDeg, echelle: pose.echelle, baseHeightM: pose.piedM }, metresParCase, cat);
     return volume ? [[idDeLaPose(pose), volume.map((f) => faceEnVue(f, cat))] as const] : [];
   }));
-  const batis = batisDeLaScene(scene);
+  const batis = batisDeLaScene(scene, cat);
   const toits = buildRoofs(sceneDuVolume(scene), undefined, cat).map((r) => ({
     cle: r.key, corps: r.bodyId, z: r.cell.z, egoutM: r.eaveHeightM, couche: scene.layers.findIndex((l) => l.z === r.cell.z), cases: r.cells, faces: r.faces.map((f) => faceEnVue(f, cat)), tuile: roofMaterial(r.material, cat).motif ?? null,
   }));

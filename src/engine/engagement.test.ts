@@ -115,7 +115,7 @@ describe('cibleDeMeleeOuverte — verrou de l’Engagement sous chaque cœur (LD
 
 describe('chargeAdvantage — +1 si la cible est à ≥ M mètres, dans la portée de Charge (LDB 15 l.37)', () => {
   const MPT = 2;
-  const budget = (M: number) => chargeReach(M, 1, MPT);
+  const budget = (M: number) => chargeReach(M, 1, MPT, cat);
   it('M=4 à 2 m par case : seuil 2 cases (4 m), portée 8 cases (16 m), arrivée adjacente → cible jusqu’à 9', () => {
     expect(chargeAdvantage(4, 0, budget(4), MPT)).toBe(0); // déjà au contact
     expect(chargeAdvantage(4, 1, budget(4), MPT)).toBe(0); // 2 m < 4 m
@@ -133,12 +133,12 @@ describe('chargeAdvantage — +1 si la cible est à ≥ M mètres, dans la port�
     expect(chargeAdvantage(5, 3, budget(5), MPT)).toBe(1);
   });
   it('la borne est la portée de Charge reçue, multiplicateur de Course compris', () => {
-    expect(chargeAdvantage(4, 17, chargeReach(4, 2, MPT), MPT)).toBe(1); // Course ×2 : 16 cases + l’arrivée adjacente
-    expect(chargeAdvantage(4, 18, chargeReach(4, 2, MPT), MPT)).toBe(0);
+    expect(chargeAdvantage(4, 17, chargeReach(4, 2, MPT, cat), MPT)).toBe(1); // Course ×2 : 16 cases + l’arrivée adjacente
+    expect(chargeAdvantage(4, 18, chargeReach(4, 2, MPT, cat), MPT)).toBe(0);
   });
   it('à 10 m par case : M4 → seuil 1 case (≥ 4 m), portée 1 case (16 m), cible jusqu’à 2', () => {
-    expect(chargeAdvantage(4, 1, chargeReach(4, 1, 10), 10)).toBe(1);
-    expect(chargeAdvantage(4, 2, chargeReach(4, 1, 10), 10)).toBe(1);
-    expect(chargeAdvantage(4, 3, chargeReach(4, 1, 10), 10)).toBe(0);
+    expect(chargeAdvantage(4, 1, chargeReach(4, 1, 10, cat), 10)).toBe(1);
+    expect(chargeAdvantage(4, 2, chargeReach(4, 1, 10, cat), 10)).toBe(1);
+    expect(chargeAdvantage(4, 3, chargeReach(4, 1, 10, cat), 10)).toBe(0);
   });
 });

@@ -10,6 +10,7 @@ import { battantDePorte, vantauxDePorte } from '../bati/charniere';
 import type { Conduit } from '../bati/cheminees';
 import type { EscalierDuBati } from '../bati/escaliersDuBati';
 import type { PorteDuBati } from '../bati/portesDuBati';
+import { decoupeDOffice } from '../batiment/trainsDeVie';
 import { reperesDuReleve } from '../reperesDuReleve';
 import { memoByRefDeps } from '../sceneMemo';
 import { memoParValeur } from '../../../lib/memoParIdentite';
@@ -65,8 +66,11 @@ export function contoursDesDecors(scene: Scene, cat: Catalogue, z: number, oeilM
   return projection(scene, cat, z, oeilM).lire();
 }
 
-/** Les décors du sol que lit `atelierDuMonde`. */
-export const decorsDuBati = (scene: Scene, cat: Catalogue): DecorsDuBati => ({ auSol: contoursDesDecors(scene, cat, 0, EYE_H), foyers: departsDeFumee(scene, cat) });
+/** Ce que lit `atelierDuMonde` du catalogue : les décors du sol, et la découpe d'office des maisons. */
+export const decorsDuBati = (scene: Scene, cat: Catalogue): DecorsDuBati => ({
+  auSol: contoursDesDecors(scene, cat, 0, EYE_H), foyers: departsDeFumee(scene, cat),
+  decoupes: Object.fromEntries((scene.emprises ?? []).flatMap(({ id, batisseur: b }) => (b?.type === 'maisonMarchande' ? [[id, decoupeDOffice(b, cat)]] : []))),
+});
 
 /** Le rez et les étages de maison où un décor est posé (`solDEtage`). */
 const etagesDesDecors = (scene: Scene, cat: Catalogue): number[] => [...new Set([0, ...scene.entities.flatMap((e) => solDEtage(scene, e, cat) === undefined ? [] : [e.z!])])];

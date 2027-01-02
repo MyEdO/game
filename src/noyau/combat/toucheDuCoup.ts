@@ -80,8 +80,8 @@ import { leverLeSort } from './etapes';
 import { itemCapability } from '../../engine/capabilities';
 import { lacherAuSol } from '../objetsAuSol';
 import { ouvrirLaDispersion } from './crochets';
-import { DISTANCE_DE_DISPERSION, poserLesZonesALArrivee } from './zoneDuSort';
-import { demiDistance } from '../../engine/scatter';
+import { poserLesZonesALArrivee } from './zoneDuSort';
+import { demiDistance, distanceDeDispersion } from '../../engine/scatter';
 import { echelleDe } from '../../geometry/grid';
 import { type Catalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { loadRegister, objetSourceDeLArme, reloadProgressOf } from '../../engine/weaponLoad';
@@ -249,7 +249,7 @@ function laisserLArmeLancee(get: Get, set: SetFn, attacker: Combatant, target: C
   const objet = lancee && !itemCapability(lancee, 'detruitAuLancer') ? lancee : undefined;
   if (res.hit) { if (objet) lacherAuSol(get, set, objet, target.pos); } else if (!incident) {
     ouvrirLaDispersion(set, {
-      depuis: attacker.pos, vers: target.pos, distance: DISTANCE_DE_DISPERSION, unite: 'm',
+      depuis: attacker.pos, vers: target.pos, distance: distanceDeDispersion(cat), unite: 'm',
       plafondM: demiDistance(attacker.pos, target.pos, echelleDe(get().scene)),
       chute: { genre: 'armeLancee', attaquantId: attacker.id, cibleId: target.id, arme: weapon, ...(objet ? { objet } : {}) },
     }, cat);

@@ -575,7 +575,7 @@ describe('la partie d’une bande chez son joueur', () => {
     const { chez } = chezElle(o, bande);
     chez.partie.etat();
     aLaBande({ op: 'px', amount: 25 } as GameOp);
-    aLaBande({ op: 'jaugeDeCampagne', jauge: { id: 'allegeance' }, score: 4 } as GameOp);
+    aLaBande({ op: 'jauge', groupe: true, jauge: { id: 'allegeance' }, score: 4 } as GameOp);
     poser('secret-d-Anna');
     effet(objectif('but-d-Anna'));
     effet({ type: 'delayedEffect', afterMinutes: 60, flow: lever('minuterie-d-Anna') } as unknown as Effect);

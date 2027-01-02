@@ -3,6 +3,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { FrancTireur } from '../data/schemas/grammaire/reference';
+import { garanti } from '../lib/garanti';
 import { BOURSE_TRAPPING_ID } from './bourse';
 import { rangeeNommee } from '../data/schemas/catalogue/effectTables';
 import { catalogueDu } from './catalogueDu';
@@ -14,8 +15,8 @@ import type {
   ItemInstance,
 } from './types';
 
-/** CRB 101 l.13 */
-const TRAVAUX_RAPIDES_PAR_SEMAINE = 24;
+/** Combien de fois son Statut un engagé reçoit chaque semaine. CRB 101 l.13 */
+const travauxParSemaine = (cat: Catalogue): number => garanti(entreeDe('regles', 'mercenaires', cat)?.travauxParSemaine, 'mercenaires', 'travaux rapides par semaine');
 
 /** L'id commun de la table et de la règle optionnelle de la Conscience professionnelle. AA 74 l.186-206 */
 export const CONSCIENCE_PROFESSIONNELLE = 'conscience-professionnelle';
@@ -31,7 +32,7 @@ export function conscienceDe(rangee: string | undefined, cat: Catalogue = catalo
  *  Conscience professionnelle (la rangée `conscience`). LDB 75 l.5 ; CRB 101 l.13 ; AA 74 l.200, l.202 */
 export function gagesHebdo({ tier, standing }: Status, cat: Catalogue = catalogueDuProcessus(), conscience?: string): Money {
   const part = (conscienceDe(conscience, cat)?.paiePct ?? 100) / 100;
-  return fromBrass(Math.round(TRAVAUX_RAPIDES_PAR_SEMAINE * statusBudgetBrass(tier, standing) * part * regle('gages-taux-pct', cat) / 100));
+  return fromBrass(Math.round(travauxParSemaine(cat) * statusBudgetBrass(tier, standing) * part * regle('gages-taux-pct', cat) / 100));
 }
 
 /** La semaine de gages d'un engagé au Statut `statut` à qui l'on a promis `promis` sous de cuivre : la plus haute des deux.

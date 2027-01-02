@@ -8,7 +8,6 @@ import type { Emprise } from '../scene';
 import { decorsDuBati } from '../volume/passagesDuCorps';
 import { seGenent } from './mobilier';
 import { mobilierDOffice } from './mobilierDOffice';
-import { METIERS } from './metiers';
 import { atteindre } from './verifications';
 
 const porte = { type: 'porteDeFacade' as const, modele: 'cintree' as const, cote: 2, x: 0, largeurM: 1, hauteurM: 2.1, z: 0.1, couleur: '#999183', teinte: '#70472f' };
@@ -42,7 +41,7 @@ describe('mobilierDOffice', () => {
   it('tient au rez-de-chaussée l’atelier du métier, et un lit dans le logis d’un seul niveau', () => {
     const { maisons } = meubler([logis('forge', 0, { metier: 'forgeron' }), logis('masure', 12, { genre: 'taudis', floors: 1, h: 3.4, rise: 1.4 })]);
     const [forge, masure] = maisons.map((m) => m.meubles());
-    expect(forge.filter((m) => m.niveau === 0).map(({ prop }) => prop)).toContain(METIERS.forgeron.dedans![1]);
+    expect(forge.filter((m) => m.niveau === 0).map(({ prop }) => prop)).toContain(entreeDe('metiersDeMaison', 'forgeron', cat)!.dedans![1]);
     expect(masure.some(({ prop }) => /paillasse|grabat|couchette|chiffons/.test(prop))).toBe(true);
   });
   it.each([

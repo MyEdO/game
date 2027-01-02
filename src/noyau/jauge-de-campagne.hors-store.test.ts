@@ -1,16 +1,18 @@
 /**
- * LES JAUGES DE CAMPAGNE (MyEdO/game#7486) : l'op `jaugeDeCampagne` déplace le score de la compagnie du porteur, son palier donne ses DR
+ * LES JAUGES DE CAMPAGNE (MyEdO/game#7486) : l'op `jauge` à `groupe` déplace le score de la compagnie du porteur, son palier donne ses DR
  * aux Tests de ses membres selon l'interlocuteur, la Condition `jaugeDeCampagne` lit le palier, le carnet le dit ; chaque compagnie tient
  * les siennes, que gardent la bascule de compagnie, la sauvegarde et la coop. L'allégeance (EER 007 l.226-240) et le siège de Diesdorf
  * (EERC 109 l.17-64) sont la donnée livrée.
  */
 import { describe, expect, it } from 'vitest';
+import type { z } from 'zod';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema as jaugesSchema } from '../data/schemas/defs/sante/jauges';
 import { conditionSchema } from '../data/schemas/grammaire/mecanique/conditions';
-import { OP_DEFS } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
+import { REGIMES_DU_MONDE } from '../data/schemas/grammaire/mecanique/regimes';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drPassifs } from '../engine/porteeDUnTest';
@@ -52,7 +54,7 @@ function bancADeuxCompagnies(): { banc: Banc; bande: IdDeCompagnie; candidats: I
   return { banc, ...compagnies };
 }
 const feuille = (jauge: string, quoi: object): Flow =>
-  ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'jaugeDeCampagne', jauge: { id: jauge }, ...quoi }] } }) as never;
+  ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'jauge', groupe: true, jauge: { id: jauge }, ...quoi }] } }) as never;
 const jouer = (banc: Banc, jauge: string, quoi: object, heroId = 'b1') => runFlow(banc.getState, banc.setState, feuille(jauge, quoi), 'jauge', { heroId });
 const drapeau = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } });
 const auPalier = (jauge: string, ...paliers: string[]) =>
@@ -197,9 +199,10 @@ describe('l’op, la Condition et le journal', () => {
     const recue = (schema: Parameters<typeof parserSousCatalogue>[0], v: object) => parserSousCatalogue(schema, v, cat).success;
     const condition = (jauge: string, palier: string) => recue(conditionSchema, { kind: 'jaugeDeCampagne', jauge: { id: jauge }, paliers: [palier] });
     expect([condition(ALLEGEANCE, 'neutres'), condition(ALLEGEANCE, 'inconnu'), condition('humeur-de-manann', 'neutres')]).toEqual([true, false, false]);
-    const op = (quoi: object, jauge = SIEGE) => recue(OP_DEFS.jaugeDeCampagne, { op: 'jaugeDeCampagne', jauge: { id: jauge }, ...quoi });
+    const op = (quoi: object, jauge = SIEGE, schema: z.ZodType = mecaniqueDe(REGIMES_DU_MONDE).gameOp) => recue(schema, { op: 'jauge', groupe: true, jauge: { id: jauge }, ...quoi });
     expect([op({ delta: 1 }), op({ facteur: { id: 'etelka' } }), op({ facteur: { id: 'inconnu' } }), op({}), op({ delta: 1, score: 2 }), op({ delta: 1 }, 'humeur-de-manann')])
       .toEqual([true, true, false, false, false, false]);
+    expect([op({ delta: 1, groupe: undefined }), op({ delta: 1 }, SIEGE, gameOpSchema)], 'sans `groupe`, ou hors d’un conteneur du monde').toEqual([false, false]);
   });
 });
 

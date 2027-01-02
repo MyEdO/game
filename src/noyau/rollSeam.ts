@@ -83,7 +83,7 @@ import { composeRollLabel } from './libellesDeJet';
 import { surfaceDeLEtape, surfaceDesEtapes, surfaceOf } from './surfaceDesJets';
 import { candidatsDuTest, champsDuJeuDeGroupe, type GroupeDuTest, type LigneDuGroupe, ligneReportee, outilDuCandidat, soutienDuCandidat } from './jetDeGroupe';
 import { type DisplaySpec, displayStep, worldStep } from './etapesSansTest';
-import { type BandOpenSpec, type BandRowsSpec, buildBand } from './bandes';
+import { champsPortes, type BandOpenSpec, type BandRowsSpec, buildBand } from './bandes';
 import { type TableSpec, tableStep } from './etapesATable';
 
 /** Résout un test skill/characteristic SIMPLE (mono, côté `actorId`) en `CascadeStep`
@@ -315,20 +315,10 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     id: spec.id,
     kind: spec.kind,
     label: spec.label,
-    ...(spec.icon ? { icon: spec.icon } : {}),
-    ...(spec.actorId ? { actorId: spec.actorId } : {}),
+    ...champsPortes(spec, 'icon', 'actorId'),
     options: spec.options.map((o) => structuredClone(o)), // #2097
     ...(defaut != null ? { defaultChoice: defaut } : {}),
-    ...(spec.stake ? { stake: spec.stake } : {}),
-    ...(spec.stakeRule ? { stakeRule: spec.stakeRule } : {}),
-    ...(spec.reveal ? { reveal: spec.reveal } : {}),
-    ...(spec.outcome ? { outcome: spec.outcome } : {}),
-    ...(spec.deviation ? { deviation: spec.deviation } : {}),
-    ...(spec.piegeLame ? { piegeLame: spec.piegeLame } : {}),
-    ...(spec.deuxJets ? { deuxJets: spec.deuxJets } : {}),
-    ...(spec.incantationImparfaite ? { incantationImparfaite: spec.incantationImparfaite } : {}),
-    ...(spec.meta ? { meta: spec.meta } : {}),
-    ...(spec.annulable ? { annulable: spec.annulable } : {}),
+    ...champsPortes(spec, 'stake', 'stakeRule', 'reveal', 'outcome', 'deviation', 'piegeLame', 'deuxJets', 'incantationImparfaite', 'meta', 'annulable'),
     ...(spec.survitAuCombat ? { survitAuCombat: true } : {}),
     ...(spec.attendLaFin ? { attendLaFin: true } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `choiceStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
@@ -403,13 +393,10 @@ export function quantityStep(spec: QuantitySpec): BuiltCascadeStep | undefined {
     id: spec.id,
     kind: spec.kind,
     label: spec.label,
-    ...(spec.icon ? { icon: spec.icon } : {}),
-    ...(spec.actorId ? { actorId: spec.actorId } : {}),
+    ...champsPortes(spec, 'icon', 'actorId'),
     quantity,
     amount: clampStepAmount(quantity, spec.value ?? spec.min),
-    ...(spec.stakeRule ? { stakeRule: spec.stakeRule } : {}),
-    ...(spec.outcome ? { outcome: spec.outcome } : {}),
-    ...(spec.meta ? { meta: spec.meta } : {}),
+    ...champsPortes(spec, 'stakeRule', 'outcome', 'meta'),
   // eslint-disable-next-line murs/marques -- #1262 : porte `quantityStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }
@@ -533,19 +520,13 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     ...parts,
     result: parts.result ?? null,
     ...duJet,
-    ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
-    ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),
+    ...champsPortes(spec, 'requireSL', 'cadreDuTest'),
     ...(spec.extendedDrTarget != null ? { extendedDrTarget: spec.extendedDrTarget } : {}),
     ...(spec.extendedDrDone != null ? { extendedDrDone: spec.extendedDrDone } : {}),
     stake: spec.stake,
-    ...(spec.second ? { second: spec.second } : {}),
-    ...(spec.reveal ? { reveal: spec.reveal } : {}),
-    ...(spec.outcome ? { outcome: spec.outcome } : {}),
-    ...(spec.meta ? { meta: spec.meta } : {}),
+    ...champsPortes(spec, 'second', 'reveal', 'outcome', 'meta'),
     ...(spec.issues ? { options: spec.issues.map((o) => ({ ...o })), defaultChoice: spec.issues[0].key, chosen: spec.issues[0].key } : {}),
-    ...(spec.annulable ? { annulable: spec.annulable } : {}),
-    ...(spec.decideur ? { decideur: spec.decideur } : {}),
-    ...(spec.aLaMain ? { aLaMain: spec.aLaMain } : {}),
+    ...champsPortes(spec, 'annulable', 'decideur', 'aLaMain'),
   // eslint-disable-next-line murs/marques -- #1262 : porte `monoStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

@@ -92,7 +92,7 @@ describe('Exposition et privations au cœur 5e', () => {
     it(`${volet} — le second échec élargit la portée du premier, le troisième ignore les PA`, () => {
       const h = heros();
       poserLInventaire(h, [armure(true)]);
-      const echec = () => applyExposureFailure(h, exposureFailureRank(h, volet), deMin.int(1, 10), volet, 0, catalogue, perteSansCritique(catalogue));
+      const echec = () => applyExposureFailure(h, exposureFailureRank(h, volet, catalogue), deMin.int(1, 10), volet, 0, catalogue, perteSansCritique(catalogue));
       echec();
       expect(solde(h, 'dexterite')).toBe(volet === 'froid' ? -1 : 0);
       expect(solde(h, 'intelligence')).toBe(volet === 'chaleur' ? -1 : 0);
@@ -207,7 +207,7 @@ describe('Exposition et privations au cœur 5e', () => {
     const { get, set, porteur } = installer(h);
     applyEffects(get, set, [{ type: 'exposureNight', kind: 'chaleur', count: 2, target: 'groupe' }]);
     expect(draineCascade(get, 10, () => 99)).not.toContain('exposition-delestage');
-    expect(exposureFailureRank(porteur(), 'chaleur')).toBe(3);
+    expect(exposureFailureRank(porteur(), 'chaleur', catalogue)).toBe(3);
     expect(porteur().items).toHaveLength(1);
   });
 });

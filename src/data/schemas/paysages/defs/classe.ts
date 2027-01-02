@@ -1,5 +1,6 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, n } from '../formes';
+import { seedStream } from '../../../../lib/hash';
+import { n } from '../formes';
 import {
   caisse,
   cerne,
@@ -38,7 +39,7 @@ function cour(): string {
 }
 
 function rempart(): string {
-  const id = 'classe-rempart', x = 1050, r = alea(1111);
+  const id = 'classe-rempart', x = 1050, r = seedStream(1111);
   const pavillon = (a: number, b: number, h: number, c: string) => poutre(a, b, a, b - h, 14) + cerne(trace([[a + 7, b - h], [a + h * .62, b - h * .92], [a + h * .46, b - h * .78], [a + h * .6, b - h * .6], [a + 7, b - h * .56]]), c, 5) + cerne(trace([[a - 9, b - h], [a, b - h - 34], [a + 9, b - h]]), 'gravure-fer', 4);
   return `${embrase(id, 'gravure-nuit', 'gravure-sang-ombre', 'gravure-flamme', x + 60, 500, .12, 17)}${plein(Array.from({ length: 11 }, () => { const a = r() * 1600, b = 90 + r() * 260, q = 60 + r() * 70; return rond(a, b, q * 2.4, q * .5); }).join(''), 'gravure-encre', .35)}${Array.from({ length: 40 }, (_, k) => trait(`M${380 + k * 31} 560V${400 + (k * 37) % 70}`, 'gravure-encre', 5)).join('')}${plein(Array.from({ length: 40 }, (_, k) => rond(380 + k * 31, 540 + (k % 3) * 8, 15, 22)).join(''), 'gravure-encre')}${[[560, 250], [1420, 280], [1220, 210]].map(([a, h], k) => pavillon(a, 560, h, ['gravure-sang', 'gravure-or', 'gravure-mer'][k])).join('')}
     ${mur(300, 560, 1400, 180, 42, 1113)}${Array.from({ length: 11 }, (_, k) => cerne(rect(310 + k * 130, 500, 74, 66), 'gravure-pierre', 6) + plein(rect(314 + k * 130, 504, 24, 58), 'gravure-pierre-claire', .6)).join('')}

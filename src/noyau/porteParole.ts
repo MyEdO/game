@@ -15,7 +15,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { favorLevelSchema } from '../data/schemas/grammaire/valeurs/recolte';
 import type { NomDeDonnee } from '../i18n/playerText';
-import { drQuIlFaut, rangDansLAccord, SEMAINES_DU_DU } from '../engine/accords';
+import { drQuIlFaut, rangDansLAccord, valeursDesAccords } from '../engine/accords';
 import { minutesParSemaine } from '../engine/clock';
 import { argentEnMots } from '../engine/money';
 import { peutTenter } from '../engine/skills';
@@ -51,7 +51,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { prixDuChef, refusDeTraiter } from './chefs';
 import { compagnieParId, estDUnJoueur, membresDebout } from './compagnies';
 import { chancesDuCommandement, chancesDuDefi, designePourSuccesseur, refusEnversUneFranche, type GesteEnversUneFranche } from './compagniesFranches';
-import { estLibre, licencePour, prixDeLEngagement, REGLE_DES_FRANCHES, SEMAINES_DU_CONTRAT } from './franches';
+import { delaisDuContrat, estLibre, licencePour, prixDeLEngagement, REGLE_DES_FRANCHES } from './franches';
 import { capitaine, factionDuTenant, gardeDuLieu } from './garde';
 import { spawnEnemy } from './monde/spawn';
 import { nomDuLieu } from './worldMap';
@@ -105,7 +105,7 @@ function termes(s: EnJeu, x: Omit<Proposition, 'de'>): string {
     t(cran === 'allie' ? 'porteParole.allies' : 'porteParole.enPaix'),
     ...(remis === undefined ? [] : [t('porteParole.vousServez', { lieu: nomDuLieu(s.worldMap, remis) })]),
     ...(semaines === undefined ? [] : [t('porteParole.semaines', { n: semaines })]),
-    ...(redevable ? [t(loue ? 'porteParole.ellePaie' : doit ? 'porteParole.vousDevez' : 'porteParole.elleDoit', { montant: argentEnMots(montantDuDu(s, x)), n: SEMAINES_DU_DU })] : []),
+    ...(redevable ? [t(loue ? 'porteParole.ellePaie' : doit ? 'porteParole.vousDevez' : 'porteParole.elleDoit', { montant: argentEnMots(montantDuDu(s, x)), n: valeursDesAccords(s.catalogue).echeanceSemaines })] : []),
   ].join(' ');
 }
 
@@ -119,7 +119,7 @@ function propositions(s: EnJeu, faction: Id<'faction'>): GesteDuService[] {
     const x = propositionDe(groupe, faction, id, doit);
     const refus = refusDeProposerUnAccord(s, groupe, x);
     if (refus && SANS_OBJET.has(refus.motif)) return [];
-    const dr = drQuIlFaut(enjeuxDe(s, x));
+    const dr = drQuIlFaut(enjeuxDe(s, x), s.catalogue);
     const chances = Math.max(0, ...des.map((d) => d.filter((obtenu) => obtenu >= dr).length));
     if ((!refus || refus.motif === 'neSeComprennentPas') && chances === 0) return [];
     const dot = dotDe(s, x);
@@ -148,7 +148,7 @@ function gestesEnversLaFaction(s: EnJeu, faction: Id<'faction'>): GesteDuService
   return [
     ...gestes.flatMap((geste): GesteDuService[] => {
       const refus = refusEnversLaFaction(s, groupe, faction, geste);
-      const libelle = t(`porteParole.${geste}`, { accord, n: geste === 'verserEnHommes' && lie ? hommesDuDu(compagnieParId(s, groupe)!, lie) : 0, faveur: niveau ? libelleDeValeur(favorLevelSchema, niveau) : '' });
+      const libelle = t(`porteParole.${geste}`, { accord, n: geste === 'verserEnHommes' && lie ? hommesDuDu(s, compagnieParId(s, groupe)!, lie) : 0, faveur: niveau ? libelleDeValeur(favorLevelSchema, niveau) : '' });
       const g: GesteDuService = { id: geste, libelle, geste: { verbe: 'traiterAvecUneFaction', args: [groupe, faction, geste] }, refus };
       if (geste === 'accepter') return [{ ...g, note: termes(s, recue!) }];
       if (geste === 'promettreUneFaveur') return siPropose({ ...g, note: termes(s, refusee!) });
@@ -207,12 +207,13 @@ function gestesEnversUneFranche(s: EnJeu, c: Compagnie): GesteDuService[] {
   const dire = (cle: 'engager' | 'prolonger' | 'debaucher' | 'defier' | 'succeder') => t('porteParole.dire', { parole: t(`porteParole.franche.${cle}`) });
   const envers = (geste: GesteEnversUneFranche): Pick<GesteDuService, 'id' | 'geste' | 'refus'> =>
     ({ id: geste, geste: { verbe: 'traiterAvecUneFranche', args: [groupe, c.id, geste] }, refus: refusEnversUneFranche(s, groupe, c.id, geste) });
-  const suivent = t('porteParole.franche.vousSuivent', { hommes, n: SEMAINES_DU_CONTRAT });
+  const { contratSemaines: n } = delaisDuContrat(s.catalogue);
+  const suivent = t('porteParole.franche.vousSuivent', { hommes, n });
   const libre = estLibre(c);
   const licence = libre && licencePour(s, c, { compagnie: groupe }) === 'payante';
   const engager: GesteDuService = {
     ...envers('engager'), libelle: dire(libre ? 'engager' : 'prolonger'), prix: prixDeLEngagement(s, groupe, c),
-    note: [libre ? suivent : t('porteParole.franche.restent', { n: SEMAINES_DU_CONTRAT }), t(licence ? 'porteParole.franche.avanceEtLicence' : 'porteParole.franche.avance', { solde })].join(' '),
+    note: [libre ? suivent : t('porteParole.franche.restent', { n }), t(licence ? 'porteParole.franche.avanceEtLicence' : 'porteParole.franche.avance', { solde })].join(' '),
   };
   const debaucher: GesteDuService[] = leChef(s, { compagnie: c.id }) ? [{
     id: 'debaucher', libelle: dire('debaucher'), geste: { verbe: 'traiterAvecLeChef', args: [groupe, c.id, 'debaucher'] }, refus: refusDeTraiter(s, groupe, c.id, 'debaucher'),

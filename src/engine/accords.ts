@@ -5,6 +5,7 @@
 import type { Attitude } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { gravite } from './entente';
 
@@ -34,18 +35,8 @@ export interface Pourparler extends Pick<AccordConclu, 'nature' | 'entre'> {
   readonly refuse?: 'refuse' | 'trahi';
 }
 
-/** Les semaines d'une échéance à l'autre. Valeur maison. EDOC 027 l.7 */
-export const SEMAINES_DU_DU = 4;
-/** Les manques de suite qui rompent l'accord. Valeur maison. */
-export const MANQUES_ADMIS = 2;
-/** Les semaines où une proposition refusée ne se refait pas. Valeur maison. */
-export const SEMAINES_APRES_UN_REFUS = 4;
-/** Les semaines avant qu'un accord se dénonce, ou que l'ordinateur trahisse. Valeur maison. */
-export const SEMAINES_AVANT_DE_ROMPRE = 8;
-/** Ce que vaut un DR, un doublement de force ou un ennemi commun, en points d'entente. Valeur maison. */
-const PAS = 10;
-/** Les doublements de force que l'on compte. Valeur maison. */
-const DOUBLEMENTS = 2;
+/** Les valeurs d'un accord : ses délais, en semaines, les manques qui le rompent, ce qui pèse à l'accepter, et les forces qui décident l'ordinateur à trahir ou à proposer. Donnée maison. EDOC 027 l.7 */
+export const valeursDesAccords = (cat: Catalogue) => garanti(entreeDe('regles', 'diplomatie', cat)?.valeursDesAccords, 'diplomatie', 'valeurs des accords');
 
 /** Les parties `a` et `b` sont-elles la même. */
 export const memePartie = (a: PartieDAccord, b: PartieDAccord): boolean =>
@@ -69,9 +60,11 @@ export const attitudeSousAccord = (sans: Attitude, accords: readonly AccordConcl
 /** Ce qui pousse une partie à accepter : son entente envers qui propose, celle que l'accord demande, combien de fois plus d'hommes a qui propose, et s'ils sont en guerre avec la même. */
 export interface Enjeux { readonly entente: number; readonly attendue: number; readonly rapport: number; readonly ennemiCommun: boolean }
 
-/** Ce qu'il manque, négatif, ou reste, à une proposition pour être acceptée, `dr` DR de la parole compris : à 0, elle l'est. Valeurs maison. LDB 54 l.84-86 ; DSLF 100 l.9-11 */
-export const interet = ({ entente, attendue, rapport, ennemiCommun }: Enjeux, dr = 0): number =>
-  entente - attendue + PAS * (Math.min(DOUBLEMENTS, Math.max(0, Math.floor(Math.log2(rapport)))) + (ennemiCommun ? 1 : 0) + dr);
+/** Ce qu'il manque, négatif, ou reste, à une proposition pour être acceptée, `dr` DR de la parole compris : à 0, elle l'est. Donnée maison. LDB 54 l.84-86 ; DSLF 100 l.9-11 */
+export const interet = ({ entente, attendue, rapport, ennemiCommun }: Enjeux, cat: Catalogue, dr = 0): number => {
+  const { pasDEntente, doublements } = valeursDesAccords(cat);
+  return entente - attendue + pasDEntente * (Math.min(doublements, Math.max(0, Math.floor(Math.log2(rapport)))) + (ennemiCommun ? 1 : 0) + dr);
+};
 
 /** Le DR qu'il faut pour que la proposition soit acceptée. */
-export const drQuIlFaut = (enjeux: Enjeux): number => Math.ceil(-interet(enjeux) / PAS);
+export const drQuIlFaut = (enjeux: Enjeux, cat: Catalogue): number => Math.ceil(-interet(enjeux, cat) / valeursDesAccords(cat).pasDEntente);

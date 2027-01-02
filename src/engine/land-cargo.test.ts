@@ -77,6 +77,7 @@ const document = {
       { min: 10, max: 10, label: 'Supérieur', price: 12, source },
     ],
   },
+  foisLePrixDesRumeurs: 2,
   rumeurs: {
     die: d100,
     entries: [

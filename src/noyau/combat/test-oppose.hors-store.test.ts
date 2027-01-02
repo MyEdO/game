@@ -22,7 +22,7 @@ import { startAuContact } from './deplacement';
 import { ouvrirLaRecuperation } from './gestes/offerts';
 import { startGrapple } from './incantation';
 import { stacks } from '../../engine/pionsDEtat';
-import { startDesarmer, startDistraire } from '../battement';
+import { ouvrirLaManoeuvre } from '../battement';
 import { emptyScene } from '../monde/sceneNeuve';
 
 const TALENT = 'temoin-du-test-oppose';
@@ -77,8 +77,8 @@ const ENNEMI_QUI_AGIT: [string, string, (e: Combatant, h: Combatant) => void, { 
   ['Empoignade', 'empoignade', (e, h) => { setGrapple(h, e); startGrapple(g, banc.setState, PASSE, e, h); }],
   ['se libérer', 'liberation', (e) => ouvrirLaRecuperation(g, banc.setState, e, 'empetre', false), { e: empetrePar('h') }],
   ['Au contact', 'auContact', (e, h) => startAuContact(g, banc.setState, PASSE, e, h)],
-  ['Distraire', 'distraire', (e, h) => startDistraire(g, banc.setState, e, [h]), { e: { talents: [{ talentId: idDeFixture('talent', TALENT), times: 1 }] } }],
-  ['Désarmer', 'desarmer', (e, h) => startDesarmer(g, banc.setState, e, [h])],
+  ['Distraire', 'distraire', (e, h) => ouvrirLaManoeuvre(g, banc.setState, 'distraire', e, [h]), { e: { talents: [{ talentId: idDeFixture('talent', TALENT), times: 1 }] } }],
+  ['Désarmer', 'desarmer', (e, h) => ouvrirLaManoeuvre(g, banc.setState, 'desarmer', e, [h])],
   ['Battre', 'coupDAvantage', (e, h) => ouvrirLeCoup(g, banc.setState, 'battre', e, [h])],
   ['se désengager', 'esquiveDuDesengagement', (e) => startDisengage(g, banc.setState, e), { h: { advantage: elanFixe(1) } }],
 ];

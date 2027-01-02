@@ -138,17 +138,14 @@ export const acteDuBandage = (mode: HealMode, cat: Catalogue): boolean => mode =
 
 /** CRB 038 l.17+23+27. L'accès aux fournitures suffit. Seule la pose d'un
  *  Bandage en consomme une unité. #6164, autres fournitures du médecin. */
-const FOURNITURES_DE_SOIN = new Set([BANDAGES, 'cataplasme-de-guerison', 'outils-professionnels-medecin', 'atelier-medecin']);
-
-function porteDesFournitures(c: Combatant): boolean {
-  return !!c.items?.some((i) => i.trappingId && FOURNITURES_DE_SOIN.has(i.trappingId) && unitesDeLObjet(i) > 0);
-}
+const porteDesFournitures = (c: Combatant, cat: Catalogue): boolean =>
+  !!c.items?.some((i) => entreeDe('trappings', i.trappingId, cat)?.fournitureDeSoin && unitesDeLObjet(i) > 0);
 
 /** À l'infirmerie, le groupe partage ses fournitures et le praticien professionnel
  *  dispose des siennes. Au combat, le soigneur et le patient sont seuls au contact. */
 export function refusDesFournitures(mode: HealMode, patient: Combatant, groupe: readonly Combatant[], cat: Catalogue): RaisonDuRefus | null {
   if (!actePanse(mode, cat) || regimeDesBlessures(cat).regime !== 'crb') return null;
-  return porteDesFournitures(patient) || groupe.some(porteDesFournitures) ? null : { motif: 'sansFournitures' };
+  return [patient, ...groupe].some((c) => porteDesFournitures(c, cat)) ? null : { motif: 'sansFournitures' };
 }
 
 /** Le refus d'un soigneur sans la Compétence de chaque Test de soin. */

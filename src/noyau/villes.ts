@@ -37,9 +37,6 @@ import { paysDuLieu } from './paysDuLieu';
 export type Affaire = EntreeDuDataset<'affairesDeVille'>;
 export type VilleEnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** Les semaines de revenu que tiennent d'avance la caisse d'une ville et le trésor d'une faction (`noyau/bourseDuLieu.ts`) sans état en partie. Valeur maison. */
-export const SEMAINES_D_AVANCE = 8;
-
 /** Une compagnie ou un héros de la partie tient-il le lieu `lieu` en propre, la compagnie `id` si elle est donnée. PUR. */
 export function tenueParLaPartie(s: VilleEnJeu, lieu: IdDeLieu, id?: IdDeCompagnie): boolean {
   const tenant = tenantDe(s, { lieu });
@@ -63,7 +60,7 @@ const habitantsDe = (s: VilleEnJeu, lieu: IdDeLieu): number => placeById(s.world
 /** Ce que lève en `jours` jours, une semaine par défaut, l'impôt `impot` au lieu `lieu`, en sous de cuivre : l'unité des caisses et des coûts. PUR. */
 export const recettes = (s: VilleEnJeu, lieu: IdDeLieu, impot: NiveauDImpot = 'ordinaire', jours?: number): number => {
   const cat = catalogueDu(s);
-  return recettesDuJour(habitantsDe(s, lieu), { pistoles: regle('impot-par-tete-pistoles', cat), imposes: regle('habitants-imposes-pct', cat), joursParAn: daysPerYear(cat), impot }) * (jours ?? joursParSemaine(cat));
+  return recettesDuJour(habitantsDe(s, lieu), { pistoles: regle('impot-par-tete-pistoles', cat), imposes: regle('habitants-imposes-pct', cat), joursParAn: daysPerYear(cat), impot }, cat) * (jours ?? joursParSemaine(cat));
 };
 
 /** Ce que lève en `jours` jours le lieu `lieu` à l'impôt `impot` : ses recettes (`recettes`), à la part des habitants que la guerre
@@ -76,7 +73,7 @@ export const ouvriersDe = (s: VilleEnJeu, lieu: IdDeLieu, rues: SoinDesRues = 't
   (rues === 'laissees' ? 0 : ouvriersDesRues(habitantsDe(s, lieu), regle('habitants-par-ouvrier-des-rues', catalogueDu(s))));
 
 /** L'état de la ville `lieu` : celui de la partie, sinon sa caisse de départ. PUR. */
-export const villeDe = (s: VilleEnJeu, lieu: IdDeLieu): EtatDeVille => s.villes[lieu] ?? { caisse: recettes(s, lieu) * SEMAINES_D_AVANCE };
+export const villeDe = (s: VilleEnJeu, lieu: IdDeLieu): EtatDeVille => s.villes[lieu] ?? { caisse: recettes(s, lieu) * regle('caisse-d-avance-semaines', catalogueDu(s)) };
 
 /** Écrit la ville `lieu` par `f`. */
 export function ecrireLaVille(get: Get, set: Set, lieu: IdDeLieu, f: (v: EtatDeVille) => EtatDeVille): void {
@@ -86,12 +83,12 @@ export function ecrireLaVille(get: Get, set: Set, lieu: IdDeLieu, f: (v: EtatDeV
 
 /** La construction que bâtirait au lieu `lieu` l'issue `issue` (`construit`) : de celles que sa caisse paie, celle qui sert le mieux le thème voulu ; `undefined` : aucune. PUR. MyEdO/game#6075 */
 export const constructionDeLIssue = (s: VilleEnJeu, lieu: IdDeLieu, { effects }: Affaire['issues'][number]): SorteABatir | undefined =>
-  (effects?.construit === undefined ? undefined : constructionPreferee(constructionsOffertes(s, placeById(s.worldMap!, lieu)!, villeDe(s, lieu).caisse), { [effects.construit]: 1 }));
+  (effects?.construit === undefined ? undefined : constructionPreferee(constructionsOffertes(s, placeById(s.worldMap!, lieu)!, villeDe(s, lieu).caisse), { [effects.construit]: 1 }, catalogueDu(s)));
 
 /** Le coût de l'issue `issue` pour la ville `lieu`, en sous de cuivre : le sien, et le prix de ce qu'elle bâtit. PUR. */
 export const coutDeLIssue = (s: VilleEnJeu, lieu: IdDeLieu, issue: Affaire['issues'][number]): number => {
   const batie = constructionDeLIssue(s, lieu, issue);
-  return Math.round((issue.coute ?? 0) * recettes(s, lieu)) + (batie ? prixDeLaConstruction(batie) : 0);
+  return Math.round((issue.coute ?? 0) * recettes(s, lieu)) + (batie ? prixDeLaConstruction(batie, catalogueDu(s)) : 0);
 };
 
 /** Les affaires qu'un élu propose : celles qui ne naissent pas d'elles-mêmes, hors de celles qui bâtissent quand les lieux ne s'administrent pas (`laRegie`). PUR. EDO 74 l.9 */

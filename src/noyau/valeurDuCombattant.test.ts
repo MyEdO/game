@@ -96,7 +96,7 @@ const cat = catalogueDeTest({
     trait(TERREUR, { value: { base: 150 }, provenanceDeLaValeur: maison }),
     trait(DEMONIAQUE, { indice: { label: 'Indice' }, value: { base: 400, parPoint: -50 }, provenanceDeLaValeur: maison }),
     trait(ENDURANT, { capabilities: { bonusWoundsBE: true } }),
-    trait(NUEE, { capabilities: { swarm: true } }),
+    trait(NUEE, { capabilities: { swarm: true, constructionDeNuee: { blessures: 5, capaciteDeCombat: 10 } } }),
     trait(BESTIAL),
     trait(VELOCE, {
       passive: [{ op: 'charMod', characteristic: 'agilite', mod: 10 }, { op: 'moveMod', mod: 1 }],

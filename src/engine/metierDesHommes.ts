@@ -3,7 +3,7 @@
  * leur carrière. PUR.
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import { avecLesHommes, nombreDHommes, POSTES_DU_LIEU, troupesDe, type HommeDuLieu } from './effectifs';
 
@@ -11,10 +11,6 @@ type Profil = HommeDuLieu['id'];
 
 /** Le niveau de carrière d'une recrue. */
 export const NIVEAU_DE_RECRUE = 1;
-/** Le dernier niveau de carrière d'un homme du rang, le gradé d'une troupe : au-delà, il commande le poste. Valeur maison. */
-const NIVEAU_DU_RANG = 3;
-/** Les hommes qu'il faut à un poste pour un gradé. EERC 128 l.11, valeur maison */
-const HOMMES_PAR_GRADE = 10;
 
 /** Le niveau de carrière des hommes du profil `id` ; `undefined` : il n'a pas de carrière. PUR. */
 export const niveauDuProfil = (id: Profil, cat: Catalogue): number | undefined => entreeDe('creatures', id, cat)?.carriere?.niveau;
@@ -36,17 +32,18 @@ export const recrueDe = (id: Profil, cat: Catalogue): Profil => auNiveau(id, NIV
 export interface Montee extends HommeDuLieu { readonly vers: Profil; readonly nombre: number }
 
 /** Les hommes de l'effectif `e` qui montent d'un niveau, `combien(troupe)` par troupe et `max` en tout : au profil que leur poste compte déjà, sinon au premier de
- *  `auNiveau` ; un poste n'a qu'un homme sur `HOMMES_PAR_GRADE` au niveau `NIVEAU_DU_RANG`, arrondi au-dessus, et nul ne monte au-delà. PUR. */
+ *  `auNiveau` ; un poste n'a qu'un homme sur `grade-de-troupe-hommes` au niveau `grade-de-troupe-niveau`, arrondi au-dessus, et nul ne monte au-delà. PUR. EERC 128 l.11 */
 export function montees(e: EffectifDuLieu, combien: (t: HommeDuLieu & { readonly nombre: number; readonly niveau: number }) => number, cat: Catalogue, max = Infinity): Montee[] {
   let reste = max;
-  const grades = new Map(POSTES_DU_LIEU.map((poste) => [poste, (e[poste] ?? []).reduce((n, t) => n + ((niveauDuProfil(t.id, cat) ?? 0) >= NIVEAU_DU_RANG ? t.count : 0), 0)]));
+  const niveauDuGrade = regle('grade-de-troupe-niveau', cat), hommesParGrade = regle('grade-de-troupe-hommes', cat);
+  const grades = new Map(POSTES_DU_LIEU.map((poste) => [poste, (e[poste] ?? []).reduce((n, t) => n + ((niveauDuProfil(t.id, cat) ?? 0) >= niveauDuGrade ? t.count : 0), 0)]));
   return troupesDe(e).flatMap((t) => {
     const niveau = niveauDuProfil(t.id, cat);
-    if (niveau === undefined || niveau >= NIVEAU_DU_RANG) return [];
+    if (niveau === undefined || niveau >= niveauDuGrade) return [];
     const suivants = auNiveau(t.id, niveau + 1, cat);
     const vers = suivants.find((id) => e[t.poste]?.some((x) => x.id === id)) ?? suivants[0];
-    const gradee = niveau + 1 === NIVEAU_DU_RANG;
-    const places = gradee ? Math.ceil(nombreDHommes(e, t.poste) / HOMMES_PAR_GRADE) - grades.get(t.poste)! : Infinity;
+    const gradee = niveau + 1 === niveauDuGrade;
+    const places = gradee ? Math.ceil(nombreDHommes(e, t.poste) / hommesParGrade) - grades.get(t.poste)! : Infinity;
     const nombre = Math.min(t.nombre, combien({ ...t, niveau }), places, reste);
     if (vers === undefined || nombre <= 0) return [];
     reste -= nombre;

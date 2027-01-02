@@ -1,5 +1,6 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, n, type Lumiere } from '../formes';
+import { n, type Lumiere } from '../formes';
+import { seedStream } from '../../../../lib/hash';
 
 /** Un rameau de sapin dentelé qui part de `(x, y)`, long de `l` (vers la gauche si négatif), qui ploie de `pente`,
  *  épais de `ep`. */
@@ -21,7 +22,7 @@ const JETON = { jour: 'sous-bois', ombre: 'bg' } as const satisfies Record<Lumie
 /** Les silhouettes du premier plan à la lumière `l` : le tronc et les rameaux à gauche, le tronc, le talus et ses herbes
  *  à droite, les herbes du bas ; jamais sur le centre. */
 function foret(l: Lumiere): string {
-  const r = alea(61);
+  const r = seedStream(61);
   let gauche = 'M-30 900L-30 0L62 0';
   for (let y = 0; y <= 900; y += 30) gauche += `L${n(58 + Math.sin(y / 170) * 16 + (r() - 0.5) * 10 + y * 0.05)} ${y}`;
   const rameaux = [[30, 70, 300, 0.34, 46], [30, 170, 230, 0.5, 40], [30, 268, 170, 0.62, 34], [20, -10, 380, 0.16, 40], [30, 360, 110, 0.8, 26], [1570, 300, -150, 0.5, 30], [1570, 380, -110, 0.7, 24]]

@@ -5,6 +5,7 @@
  */
 import {
   catalogueDu,
+  entreeDe,
   formatEffetSigne,
   formatMoney,
   fromBrass,
@@ -16,12 +17,13 @@ import {
   type Jeu,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
+import { garanti } from '../lib/garanti';
 import { dire, t } from '../i18n';
 import type { TenueAuCommerce } from './commerce';
 import { auServiceOuvert, type CompteDuDomaine, type DomaineEnScene, type FigureDuDomaine, type ServiceDuDomaine } from './domaineEnScene';
 import { boutonDuNoyau, choix, entite, ligne, puce, type Bouton } from './elements';
 import { figurant } from './figurants';
-import { chantierDebout, habitants, sousDuLieu } from './lieuTenu';
+import { chantierDebout, figurantsDe, habitants, sousDuLieu } from './lieuTenu';
 import { combattantDeLEcran } from './figurinesEnVue';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
@@ -33,9 +35,12 @@ type Souci = Voix['tous'][number]['souci'];
 type Geste = (id: string, libelle: string, g: GesteFermable) => Bouton;
 
 /** L'habit d'une voix du conseil, d'après ce dont elle se soucie. */
-const CARRIERE_DU_SOUCI: Partial<Record<NonNullable<Souci>, string>> = { commerce: 'marchand', foi: 'pretre', humbles: 'artisan', ordre: 'juriste', defense: 'soldat' };
+function habitDe(souci: Souci, cat: Catalogue): string {
+  const { parTheme, autre } = garanti(entreeDe('regles', 'peser-sur-un-conseil', cat)?.habitsDesVoix, 'peser-sur-un-conseil', 'habits des voix');
+  return ((souci && parTheme[souci]) ?? autre).id;
+}
 /** Une voix du conseil debout : `heros`, où la partie le tient, sinon un figurant à son habit. */
-const enPied = (etat: Partie, id: string, souci: Souci, heros?: string): string => (heros !== undefined && combattantDeLEcran(etat, heros) ? heros : figurant('carriere', (souci && CARRIERE_DU_SOUCI[souci]) ?? 'noble', id));
+const enPied = (etat: Partie, id: string, souci: Souci, heros?: string): string => (heros !== undefined && combattantDeLEcran(etat, heros) ? heros : figurant('carriere', habitDe(souci, catalogueDu(etat)), id));
 
 const enSuite = (dits: readonly (string | false | null)[]) => dits.filter(Boolean).join(t('ecran.separateur'));
 const voixDites = (n: number) => t('ecran.gouverner.nVoix', { n });
@@ -142,10 +147,8 @@ function lesCharges(etat: Partie, c: NonNullable<Ville['charges']>, geste: Geste
   };
 }
 
-/** Ceux qui tiennent les rues d'une ville. */
-const OUVRIERS = ['artisan', 'villageois'] as const;
 /** Ce que la ville a, ses règles, et ce que le groupe propose d'y changer. EDOC 027 l.5-7 */
-function laVille({ ville: x }: Ville, geste: Geste): ServiceDuDomaine {
+function laVille({ ville: x }: Ville, geste: Geste, cat: Catalogue): ServiceDuDomaine {
   const regle = x.vue?.regle;
   const changements = x.vue?.issues.filter((i) => !i.sinon) ?? [], proposee = changements.find((i) => i === x.vue?.choisie) ?? changements[0];
   const ouvriers = t('ecran.gouverner.ouvriers', { n: x.rues.ouvriers }), hommes = x.guet.complet === null ? String(x.guet.hommes) : t('ecran.gouverner.sur', { n: x.guet.hommes, complet: x.guet.complet });
@@ -159,10 +162,10 @@ function laVille({ ville: x }: Ville, geste: Geste): ServiceDuDomaine {
   const [detail, valeur] = etat[regle?.touche ?? 'impot'];
   return {
     debout: [
-      ...x.humeurs.slice(0, 1).map(habitants),
-      { id: 'guet', nom: t('ecran.lieuTenu.lePoste.guet'), sous: hommes, figures: [0, 1, 2].map((k) => figurant('carriere', 'garde', k)), tenu: null, mesure: x.guet.complet === null ? null : { nom: t('ecran.gouverner.auPoste'), dit: hommes, jauge: [x.guet.hommes, x.guet.complet] } },
-      { id: 'rues', nom: t('ecran.gouverner.lesRues'), sous: enSuite([t(`ecran.gouverner.soin.${x.rues.soin}`), ouvriers]), figures: OUVRIERS.map((c) => figurant('carriere', c, 'rues')), tenu: null },
-      ...(x.chantier ? [chantierDebout(x.chantier)] : []),
+      ...x.humeurs.slice(0, 1).map((h) => habitants(h, cat)),
+      { id: 'guet', nom: t('ecran.lieuTenu.lePoste.guet'), sous: hommes, figures: figurantsDe('guet', cat).map((c, k) => figurant('carriere', c, k)), tenu: null, mesure: x.guet.complet === null ? null : { nom: t('ecran.gouverner.auPoste'), dit: hommes, jauge: [x.guet.hommes, x.guet.complet] } },
+      { id: 'rues', nom: t('ecran.gouverner.lesRues'), sous: enSuite([t(`ecran.gouverner.soin.${x.rues.soin}`), ouvriers]), figures: figurantsDe('rues', cat).map((c) => figurant('carriere', c, 'rues')), tenu: null },
+      ...(x.chantier ? [chantierDebout(x.chantier, cat)] : []),
     ],
     comptes: [
       { id: 'caisse', nom: t('ecran.gouverner.laCaisse'), valeur: argent(x.caisse) }, { id: 'entrees', nom: t('ecran.gouverner.impots'), valeur: `+${argent(x.recettes + Math.max(0, x.constructions))}`, sous: t('ecran.lieuTenu.cetteSemaine') },
@@ -197,6 +200,6 @@ export function gouvernerEnScene(etat: Partie, tenue: TenueAuCommerce): DomaineE
     { id: 'affaires', nom: t('ecran.gouverner.service.affaires'), contenu: () => lesAffaires(etat, v, geste) },
     { id: 'voix', nom: t('ecran.gouverner.service.voix'), contenu: () => lesVoix(etat, v, geste) },
     ...(charges ? [{ id: 'charges', nom: t('ecran.gouverner.service.charges'), contenu: () => lesCharges(etat, charges, geste) }] : []),
-    { id: 'ville', nom: t('ecran.gouverner.service.ville'), contenu: () => laVille(v, geste) },
+    { id: 'ville', nom: t('ecran.gouverner.service.ville'), contenu: () => laVille(v, geste, cat) },
   ], service);
 }

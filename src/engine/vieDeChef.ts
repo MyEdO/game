@@ -4,7 +4,7 @@
  * se note quand il a lieu et se compte à la semaine. AA 19 l.11 ; DSLF 100 l.9-11
  */
 import type { CaractereDeChef, ConstatDuChef } from '../data/schemas/grammaire/jauge';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { DiceSpec } from './dice';
 import {
@@ -98,6 +98,9 @@ export function vieComptee(vie: VieDeChef, now: number, lancer: (de: DiceSpec) =
   return { ...vie, ...(jauges ? { jauges } : {}), ...(avis ? { avis } : {}), ...(neufs.length ? { souvenirs: [...neufs, ...vie.souvenirs ?? []].slice(0, SOUVENIRS) } : {}) };
 }
 
-/** Combien des `hommes` hommes d'un chef le suivent quand il part, à `dr` DR de son Test : la moitié, un dixième de plus ou de moins par DR, d'un dixième à tous.
+/** Combien des `hommes` hommes d'un chef le suivent quand il part, à `dr` DR de son Test, selon la fiche `loyaute-des-chefs` (`hommesDuPartant`).
  *  Valeur maison. ADE II 27 l.42 */
-export const suivants = (hommes: number, dr = 0): number => Math.round((hommes * Math.max(10, Math.min(100, 50 + 10 * dr))) / 100);
+export function suivants(hommes: number, cat: Catalogue, dr = 0): number {
+  const { partPct, parDRPct, auMoinsPct } = garanti(entreeDe('regles', 'loyaute-des-chefs', cat)?.hommesDuPartant, 'loyaute-des-chefs', 'hommes qui suivent leur chef');
+  return Math.round((hommes * Math.max(auMoinsPct, Math.min(100, partPct + parDRPct * dr))) / 100);
+}

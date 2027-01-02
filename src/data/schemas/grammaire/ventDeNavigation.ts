@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { tableTiree } from './document';
 import { metaDesChamps, nommerChamps } from './meta';
 import { ref } from './ref';
+import { deDeTirageSchema } from './valeurs/des';
 import { difficultySchema } from './valeurs/difficulte';
 import { windAspectSchema } from './valeurs/meteo';
 import { plageSchema } from './valeurs/plages';
@@ -47,6 +48,7 @@ const encalmineSchema = nommerChamps(z.strictObject({
 });
 
 export const ventDeNavigationSchema = nommerChamps(z.strictObject({
+  windTickDie: deDeTirageSchema,
   windTickThreshold: z.number(),
   windTicksPerDay: z.number(),
   /** MDG 63 l.91 */
@@ -56,9 +58,10 @@ export const ventDeNavigationSchema = nommerChamps(z.strictObject({
   affaler: affalerSchema,
   encalmine: encalmineSchema,
 }), {
+  windTickDie: { label: 'Dé des bascules du vent' },
   windTickThreshold: {
     label: 'Résultat de bascule du vent',
-    hint: 'Résultat exact du d10 qui fait changer la FORCE du vent d’un cran',
+    hint: 'Résultat exact du dé qui fait changer la FORCE du vent d’un cran',
   },
   windTicksPerDay: { label: 'Bascules par jour', hint: 'Nombre de tirages de vent par journée en mer' },
   roseDesVents: { label: 'Rose des vents', hint: 'Tirage de la direction du vent (« dominant » = vents dominants du plan d’eau)' },

@@ -6,6 +6,7 @@ import { nommerChamps } from './meta';
 import { ref, refOuSpec, refs } from './ref';
 import { penaliteDePortSchema } from './reference';
 import { difficultySchema } from './valeurs/difficulte';
+import { maisonSchema } from './valeurs/source';
 
 /** Ce que gagne et ce que coûte une pièce visière ouverte. ADE3 25 l.34 */
 export const visiereSchema = nommerChamps(z.strictObject({
@@ -17,9 +18,9 @@ export const visiereSchema = nommerChamps(z.strictObject({
 });
 
 /** Ce que demande à un héros le déblocage du mécanisme d'un casque. ADE3 27 l.28 */
-const deblocageDuMecanismeSchema = nommerChamps(z.strictObject({ metier: refOuSpec('skill'), difficulty: difficultySchema, ...champsDAcces })
+const deblocageDuMecanismeSchema = nommerChamps(z.strictObject({ metier: refOuSpec('skill'), difficulty: difficultySchema, minutes: z.int().min(1), maison: maisonSchema.optional(), ...champsDAcces })
   .superRefine((d, ctx) => refuserLAccesMuet(d, ctx, 'un déblocage')), {
-  metier: { label: 'Métier' }, difficulty: { label: 'Difficulté' }, ...META_DE_L_ACCES,
+  metier: { label: 'Métier' }, difficulty: { label: 'Difficulté' }, minutes: { label: 'Minutes du Test' }, maison: { label: 'Arbitrage maison' }, ...META_DE_L_ACCES,
 });
 
 /** Le dé que tire chaque PA qu'un casque va perdre. ADE3 27 l.21-28 */

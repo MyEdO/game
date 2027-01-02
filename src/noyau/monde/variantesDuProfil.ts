@@ -21,7 +21,7 @@ import { bonus } from '../../engine/characteristics';
 import { indiceSurLeProfil } from '../../engine/formule';
 import { resizeBySteps, SIZE_ORDER, SizeCategory, sizeFromTraits } from '../../engine/size';
 import { apportsDesTalents } from '../../engine/talentsPossedes';
-import { traitCharMods, isSwarm } from '../../engine/traits/dispatch';
+import { constructionDeNuee, traitCharMods, isSwarm } from '../../engine/traits/dispatch';
 import { totalDuDe, type SourceDeDes } from '../../engine/dice';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { t as tr } from '../../i18n';
@@ -33,8 +33,9 @@ import { weaponFromTrait } from '../../engine/creatureEquip';
 import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
 import { deplierLeProfil } from '../../engine/gabaritsDeCreature';
 
-/** Nuée non imprimée au profil : LDB 85 l.253 ; ZI 13 l.17-19 (Nuée imprimée). Ses Blessures : `effectiveMaxWounds`. */
-export const CONSTRUCTION_DE_NUEE: Partial<Characteristics> = { 'capacite-de-combat': 10 };
+/** Ce qu'une Nuée parmi `traits` ajoute au profil, non imprimé. LDB 85 l.253 ; ZI 13 l.17-19 (Nuée imprimée). Ses Blessures : `effectiveMaxWounds`. */
+export const caracsDeNuee = (traits: TraitsDesignes | undefined, cat: Catalogue): Partial<Characteristics> =>
+  (isSwarm(traits && { traits }, cat) ? { 'capacite-de-combat': constructionDeNuee(traits, cat)!.capaciteDeCombat } : {});
 
 /** Les entrées `livre` d'un profil (Compétences, Talents), celles de l'auteur `auteur` posées par-dessus : une entrée de
  *  l'auteur remplace celle du profil qu'elle désigne (`meme`), les autres s'ajoutent. MyEdO/game#5815 */
@@ -137,7 +138,7 @@ const profilDeLIndividu = (chars: Characteristics, imprimes: Partial<Record<Char
  *  construction d'une Nuée. EDO 79 l.11 */
 export function modsDuProfilImprime(traits: TraitsDesignes, talents: readonly TalentRef[] | undefined, cat: Catalogue): Partial<Record<CharKey, number>> {
   const mods = traitCharMods(traits, cat);
-  const ajouts = [apportsDesTalents(talentsFromBook(talents, cat), cat).caracteristiques, ...(isSwarm({ traits }, cat) ? [CONSTRUCTION_DE_NUEE] : [])];
+  const ajouts = [apportsDesTalents(talentsFromBook(talents, cat), cat).caracteristiques, caracsDeNuee(traits, cat)];
   for (const [k, v] of ajouts.flatMap((a) => Object.entries(a))) mods[k as CharKey] = (mods[k as CharKey] ?? 0) + v;
   return mods;
 }

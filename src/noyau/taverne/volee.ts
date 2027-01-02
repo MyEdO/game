@@ -14,7 +14,6 @@ import { ELAN_NUL } from '../../engine/elan';
 import { coeurDeLaPartie } from '../../data/schemas/catalogue/catalogue';
 import { bandStep } from '../bandes';
 import { choiceStep } from '../rollSeam';
-import { rollStep } from '../jetMonte';
 import { surfaceDuChoix, surfaceOf, surfaceRow } from '../surfaceDesJets';
 import { dieStep, displayStep } from '../etapesSansTest';
 import { type BuiltCascadeStep } from '../stepBrand';
@@ -27,10 +26,10 @@ import { actorIn } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import type { PlayerText } from '../../i18n/playerText';
 import { entreeDeCompte, entreeDeGeste } from '../../engine/journal';
 import {
+  rangeeDuHeros,
   CAMP_OPPONENT,
   CAMP_PLAYER,
   difficulteDuSiege,
@@ -251,11 +250,7 @@ export function volleyRound(get: Get, seq: SequenceState<TavernPayload>): Sequen
   const difficulty = difficulteDuSiege(base, ligne.row?.difficulty ?? difficulteDeBase(game), lanceur.id);
   const test = tavernTestSpec(game);
   const rowJet: BatchParticipant = heros
-    ? {
-      id: lanceur.id, label: testSkillLabel(test, cat) ?? game.label, teste: test,
-      difficulty, result: null, interactive: true,
-      ...rollStep({ actor: heros, test, difficulty }, cat),
-    }
+    ? rangeeDuHeros(heros, game, test, difficulty, cat)
     : figurantRow(get, lanceur.id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...enOption(test).test, difficulty } }, ELAN_NUL);
   const rows: BatchParticipant[] = [surfaceRow(get, heros?.id, rowJet)];
   const band = bandStep({

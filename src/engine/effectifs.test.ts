@@ -1,5 +1,6 @@
 /** Les effectifs (MyEdO/game#7672) : les hommes en nombre d'un lieu, comptés, réunis, mobilisés, perdus. */
 import { describe, expect, it } from 'vitest';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { creatures } from '../data';
 import { apresLesPertes, avecLesHommes, effectifEnArmes, nombreDHommes, presenceDuGuet, reunis } from './effectifs';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
@@ -9,7 +10,7 @@ const VILLE: EffectifDuLieu = { garnison: [{ id: X, count: 7 }, { id: Y, count: 
 
 describe('les effectifs (MyEdO/game#7672)', () => {
   it('la milice ne prend les armes que hors des semailles et des moissons (MSRC 40 l.267), la garnison toute l’année', () => {
-    expect((['printemps', 'ete', 'automne', 'hiver'] as const).map((s) => nombreDHommes(effectifEnArmes(VILLE, s)))).toEqual([9, 100, 9, 100]);
+    expect((['printemps', 'ete', 'automne', 'hiver'] as const).map((s) => nombreDHommes(effectifEnArmes(VILLE, s, catalogueDuProcessus())))).toEqual([9, 100, 9, 100]);
   });
 
   it('des morts, jamais plus que les hommes, chaque troupe perd sa part et leur somme est exacte', () => {
@@ -31,10 +32,10 @@ describe('les effectifs (MyEdO/game#7672)', () => {
   });
 
   it('le Guet compté veille selon ses hommes : trait seul à son complet, moins en sous-nombre, rien sans personne', () => {
-    const avec = (nombre: number) => presenceDuGuet({ presenceDuGuet: 2, guet: { complet: 10 }, effectif: { guet: [{ id: X, count: nombre }] } });
+    const avec = (nombre: number) => presenceDuGuet({ presenceDuGuet: 2, guet: { complet: 10 }, effectif: { guet: [{ id: X, count: nombre }] } }, catalogueDuProcessus());
     expect([20, 15, 14, 10, 9, 5, 4, 1].map(avec)).toEqual([3, 3, 2, 2, 1, 1, 0, 0]);
-    expect(presenceDuGuet({ presenceDuGuet: 2, guet: { complet: 10 }, effectif: { guet: [] } })).toBeUndefined();
-    expect(presenceDuGuet({ presenceDuGuet: 2 })).toBe(2);
-    expect(presenceDuGuet({ effectif: VILLE })).toBeUndefined();
+    expect(presenceDuGuet({ presenceDuGuet: 2, guet: { complet: 10 }, effectif: { guet: [] } }, catalogueDuProcessus())).toBeUndefined();
+    expect(presenceDuGuet({ presenceDuGuet: 2 }, catalogueDuProcessus())).toBe(2);
+    expect(presenceDuGuet({ effectif: VILLE }, catalogueDuProcessus())).toBeUndefined();
   });
 });

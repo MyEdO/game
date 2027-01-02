@@ -1,4 +1,5 @@
 /** Les ÉTAPES à table : le jet, les deux jets dont on garde un, et la garde de leur porteur. */
+import { champsPortes } from './bandes';
 import { nomDe } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
 import type { Get } from './flowTypes';
@@ -105,12 +106,7 @@ export function tableStep(spec: TableSpec): BuiltCascadeStep | undefined {
     stake: spec.stake,
     ...(spec.options ? { options: spec.options.map((o) => ({ ...o })) } : {}),
     ...(defaut != null ? { defaultChoice: defaut } : {}),
-    ...(spec.deviation ? { deviation: spec.deviation } : {}),
-    ...(spec.critSeverity ? { critSeverity: spec.critSeverity } : {}),
-    ...(spec.incantationImparfaite ? { incantationImparfaite: spec.incantationImparfaite } : {}),
-    ...(spec.mutation ? { mutation: spec.mutation } : {}),
-    ...(spec.casse ? { casse: spec.casse } : {}),
-    ...(spec.meta ? { meta: spec.meta } : {}),
+    ...champsPortes(spec, 'deviation', 'critSeverity', 'incantationImparfaite', 'mutation', 'casse', 'meta'),
   // eslint-disable-next-line murs/marques -- #1262 : porte `tableStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

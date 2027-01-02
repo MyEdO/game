@@ -43,7 +43,7 @@ import { garanti } from '../lib/garanti';
 import { payerLesGages, refusDuMontant } from './bourseFlow';
 import { conduiteEnvers } from './captifs';
 import { monterEnGrade } from './chefsDePoste';
-import { aDesCaptifs, avecLaCompagnie, compagnieParId, designeLaCompagnie, membresDebout } from './compagnies';
+import { aDesCaptifs, avecLaCompagnie, compagnieAuLieu, compagnieParId, designeLaCompagnie, membresDebout } from './compagnies';
 import {
   chefDuPoste,
   ecrireLEffectif,
@@ -151,7 +151,7 @@ function changerDeCamp(get: Get, set: Set, ref: RefDeChef, camp: Camp | undefine
   const nombre = nombreDHommes(hommes);
   const { skill, difficulty } = testDeRegle(REGLE_DES_CHEFS.id, 'suivre', cat);
   const franche = 'compagnie' in ref && compagnieParId(s, ref.compagnie)!.franche !== undefined;
-  const suivent = nombre === 0 || franche ? nombre : suivants(nombre, jetSansPorteur(get, { skill }, testValue(enFiche(s, ref), { skill }, undefined, cat), difficulty).sl);
+  const suivent = nombre === 0 || franche ? nombre : suivants(nombre, cat, jetSansPorteur(get, { skill }, testValue(enFiche(s, ref), { skill }, undefined, cat), difficulty).sl);
   const fideles = apresLesPertes(hommes, suivent);
   const partis = manquantsEntre(hommes, fideles);
   const servie = factionDuChef(s, ref);
@@ -256,20 +256,18 @@ export function presentPour(s: EnJeu, ref: RefDeChef): Money {
   return fromBrass(Math.max(1, Math.round(parJour * joursParSemaine(s.catalogue))));
 }
 
-/** Les semaines de solde que coûte un chef qu'on débauche. Valeur maison. */
-const SEMAINES_POUR_DEBAUCHER = 4;
-
-/** Ce que coûte de débaucher le chef `ref` : quatre semaines de sa paie et de la solde de ses hommes. PUR. Valeur maison. AA 19 l.11 */
+/** Ce que coûte de débaucher le chef `ref` : des semaines (`semainesPourDebaucher`) de sa paie et de la solde de ses hommes. PUR. Donnée maison. AA 19 l.11 */
 export const prixDuChef = (s: EnJeu, ref: RefDeChef): Money =>
-  fromBrass(SEMAINES_POUR_DEBAUCHER * (toBrass(presentPour(s, ref)) + toBrass(soldeDuJour({ effectif: sesHommes(s, ref) }, s.catalogue)) * joursParSemaine(s.catalogue)));
+  fromBrass(garanti(entreeDe('regles', 'loyaute-des-chefs', s.catalogue)?.semainesPourDebaucher, 'loyaute-des-chefs', 'prix d’un chef') * (toBrass(presentPour(s, ref)) + toBrass(soldeDuJour({ effectif: sesHommes(s, ref) }, s.catalogue)) * joursParSemaine(s.catalogue)));
 
-/** Les hommes que le chef `ref` donne à qui l'appelle : le quart des siens, si son poste garde ensuite la moitié de son complet ; 0 : il ne le peut pas. PUR. Valeur maison. */
+/** Les hommes que le chef `ref` donne à qui l'appelle : une part des siens, si son poste garde ensuite assez de son complet (`appelDUnChef`) ; 0 : il ne le peut pas. PUR. Donnée maison. */
 export function hommesDeLAppel(s: EnJeu, ref: RefDeChef): number {
   if ('compagnie' in ref || ref.poste === 'milice') return 0;
+  const { donnesPct, gardesPct } = garanti(entreeDe('regles', 'loyaute-des-chefs', s.catalogue)?.appelDUnChef, 'loyaute-des-chefs', 'appel à un chef');
   const presents = nombreDHommes(sesHommes(s, ref));
-  const donnes = Math.floor(presents / 4);
+  const donnes = Math.floor((presents * donnesPct) / 100);
   const complet = nombreDHommes(hommesDuLieuEntier(s, ref.lieu), ref.poste) + nombreDHommes(s.postesDesLieux[ref.lieu]?.manquants, ref.poste);
-  return (presents - donnes) * 2 >= complet ? donnes : 0;
+  return (presents - donnes) * 100 >= complet * gardesPct ? donnes : 0;
 }
 
 /** Le poste vacant au-dessus de celui du chef `ref`, au même lieu et de la même faction, le plus haut ; `undefined` : aucun. PUR. */
@@ -289,12 +287,10 @@ export const seigneurDe = (s: EnJeu, c: Compagnie, ref: RefDeChef): boolean =>
 export function refusDeTraiter(s: EnJeu, id: IdDeCompagnie, chef: IdDeChef, geste: GesteEnversUnChef): RaisonDuRefus | null {
   const cat = s.catalogue;
   if (!chefsLoyaux(s)) return { motif: 'regleEteinte', regle: { id: REGLE_DES_CHEFS.id } };
-  if (s.battle) return { motif: 'tourApresLeCombat' };
-  if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
-  const c = compagnieParId(s, id);
-  if (!c) return { motif: 'compagnieHorsDeLaPartie' };
+  const surPlace = compagnieAuLieu(s, id);
+  if (surPlace.refus) return surPlace.refus;
+  const { c } = surPlace;
   const compagnie = dataLabel(c.label);
-  if (!c.position || !s.worldMap) return { motif: 'compagnieHorsCarte', compagnie };
   const ref = chefEnVue(s, c, chef);
   if (!ref) return { motif: 'sansInterlocuteur' };
   const { vie } = leChef(s, ref)!;
@@ -323,7 +319,7 @@ export function refusDeTraiter(s: EnJeu, id: IdDeCompagnie, chef: IdDeChef, gest
 
 /** Combien d'hommes suivraient le chef `ref` relevé, à son Test réussi de justesse ; 0 : loyal, il rentre dans le rang. PUR. ADE II 27 l.42 */
 export const partiraientAvec = (s: EnJeu, ref: RefDeChef): number =>
-  (loyauteDuChef(leChef(s, ref)?.vie, s.catalogue).palier.conduite === 'rentreDansLeRang' ? 0 : suivants(nombreDHommes(sesHommes(s, ref))));
+  (loyauteDuChef(leChef(s, ref)?.vie, s.catalogue).palier.conduite === 'rentreDansLeRang' ? 0 : suivants(nombreDHommes(sesHommes(s, ref)), s.catalogue));
 
 /** Le Test de Charme des membres debout de la compagnie `compagnie` devant le chef `chef`. PUR. LDB 09 l.87 */
 export function epreuveDeParole(s: EnJeu, compagnie: IdDeCompagnie, chef: IdDeChef, nom: string) {
