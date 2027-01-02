@@ -98,7 +98,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
   });
 
   it('ne nomme l’id d’aucune arme ni d’aucun bouclier (#6442)', () => {
-    const source = readFileSync(new URL('./figures.ts', import.meta.url), 'utf8');
+    const source = readFileSync('hotes/pions/figures.ts', 'utf8');
     const gestes: ReadonlySet<string> = new Set([...Object.values(portDArmeSchema.enum), ...Object.values(priseEnMainSchema.enum)]);
     const ids = [...apparences.filter((a) => a.dessin).map((a) => a.id), ...gardeRobe.filter((l) => l.kind === 'arme' || l.kind === 'bouclier').map((l) => l.id)].filter((id) => !gestes.has(id));
     expect(ids.length).toBeGreaterThan(100);
