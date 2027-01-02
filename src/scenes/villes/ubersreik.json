@@ -810362,19 +810362,6 @@
      "biaisDeg": -2.09
     },
     {
-     "id": "fripiers-j-1-banc-de-rondin-1",
-     "pos": {
-      "x": -222.479,
-      "y": -147.274
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "banc-de-rondin"
-     },
-     "facing": "O",
-     "biaisDeg": 21.21
-    },
-    {
      "id": "fripiers-nb-banc-de-rondin-1",
      "pos": {
       "x": -208.521,
@@ -842139,19 +842126,6 @@
      },
      "facing": "N",
      "biaisDeg": 1.47
-    },
-    {
-     "id": "tamponniers-fa-banc-de-rondin-1",
-     "pos": {
-      "x": -265.901,
-      "y": -134.737
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "banc-de-rondin"
-     },
-     "facing": "S",
-     "biaisDeg": -4.7
     },
     {
      "id": "tamponniers-g-banc-de-rondin-2",
@@ -978708,32 +978682,6 @@
       "id": "banc-de-rondin"
      },
      "biaisDeg": -8.55
-    },
-    {
-     "id": "rempailleurs-h-perche-aux-echeveaux-1",
-     "pos": {
-      "x": 6.804,
-      "y": -225.092
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "perche-aux-echeveaux"
-     },
-     "biaisDeg": -7.33
-    },
-    {
-     "id": "rempailleurs-h-cuve-de-teinturier-1",
-     "pos": {
-      "x": 10.398,
-      "y": -225.736
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "cuve-de-teinturier"
-     },
-     "biaisDeg": -7.33
     },
     {
      "id": "rempailleurs-h-e-caisse-1",

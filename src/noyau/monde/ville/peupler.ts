@@ -31,8 +31,8 @@ interface Menage { id: string; quartier: string; gens: Personne[]; logis?: RefDe
 /** Parmi les solitaires, un sur `COUPLES_SUR` cherche un conjoint, et un sur `CHAMBREES_SUR` garde sa chambre, que les autres partagent. */
 const COUPLES_SUR = 3, CHAMBREES_SUR = 3, ENFANTS_AU_PLUS = 4, ENFANTS_D_UN_PARENT_SEUL = 2;
 const SERVITEURS_PAR_MAITRE = 5, APPRENTIS_PAR_MAITRE = 2, LOCATAIRES = 2, CHAMBREE = 4, TAVERNES_DU_COIN = 2;
-/** Les lieux d'une promenade, au plus ; un enfant sur `JEUX_AU_LOIN_SUR` joue loin de chez lui. */
-const FLANERIE = 5, JEUX_AU_LOIN_SUR = 4;
+/** Les lieux d'une promenade, au plus ; un enfant sur `JEUX_AU_LOIN_SUR` joue devant chez un autre, à `VOISINAGE_M` mètres au plus. */
+const FLANERIE = 5, JEUX_AU_LOIN_SUR = 2, VOISINAGE_M = 80;
 /** Le coût d'un logis, en places perdues : hors de son quartier, dans l'atelier d'un autre, au-dessus ou au-dessous de son rang, à l'étage d'une maison qui n'est pas un taudis, au-delà de tant de mètres de son ouvrage ; où l'on travaille, il passe avant tout autre. */
 const AILLEURS = 6, ATELIER_D_AUTRUI = 8, RANG_MANQUE = 3, ETAGE_MONTE = 4, METRES_PAR_PLACE = 150, CHEZ_SOI = -40;
 
@@ -233,20 +233,26 @@ export function peupler(ville: VilleAPeupler): { gens: HabitantDeVille[]; sansTo
   loger(suites, 'quartier', maitres);
   loger(suites, 'ville', maitres);
 
+  const menages: Menage[] = [...logeables, ...internes.filter((m) => m.logis), ...suites, ...dehors.map((p): Menage => ({ id: p.id, quartier: p.quartier, gens: [p], logis: p.fiche?.logis ?? premierLieu(p) }))];
+  const foyersDEnfants = [...new Set(menages.flatMap(({ logis, gens: siens }) => (logis && 'local' in logis && siens.some((p) => placeAuMenage(p) === 'enfant') ? parLocal.get(logis.local)! : [])))];
+  /** La porte d'un autre enfant du voisinage de `logis` ; aucune s'il est seul. */
+  const chezUnAutre = (id: string, logis: RefDeTenue): RefDeTenue[] => {
+    const sien = 'local' in logis ? parLocal.get(logis.local)! : undefined;
+    return sien ? melanger(id, foyersDEnfants.filter((l) => l !== sien && Math.hypot(l.acces.x - sien.acces.x, l.acces.z - sien.acces.z) <= VOISINAGE_M).map((l) => l.id)).slice(0, 1).map((local) => ({ local })) : [];
+  };
   const tables = grouper(ville.locaux.filter((l) => l.assises > 0 && (l.metier === 'traiteur' || l.metier === 'logeur')), (l) => l.quartier);
   const adressesDe = grouper(ville.adresses, ([, a]) => a.quartier);
-  /** Il flâne des promenades de son quartier à ses adresses ; l'enfant joue devant chez lui, ou là où l'on joue. */
+  /** Il flâne des promenades de son quartier à ses adresses ; l'enfant joue devant chez lui ou devant chez un autre du voisinage, et où l'on joue quand leurs portes sont prises. */
   const habitudesDe = ({ id, quartier, fiche }: Personne, logis: RefDeTenue): HabitantDeVille['habitudes'] => {
     const { sorties } = parQuartier.get(quartier)!, coin = melanger(id, (tables.get(quartier) ?? []).map((l) => l.id)).slice(0, TAVERNES_DU_COIN).map((local) => ({ local }));
     const sortie = (s: Sortie): RefDeTenue[] => melanger(id, sorties[s]).map((adresse) => ({ adresse }));
     const flanerie = [...new Set([...sorties.promenade, ...(adressesDe.get(quartier) ?? []).map(([adresse]) => adresse)])];
     return {
       taverne: [...coin, ...sortie('taverne')], temple: sortie('temple'), marche: sortie('marche'), promenade: melanger(id, flanerie).slice(0, FLANERIE).map((adresse) => ({ adresse })),
-      jeu: hash32('jeu', id) % JEUX_AU_LOIN_SUR ? [logis, ...sortie('jeu')] : [...sortie('jeu'), logis], ...fiche?.habitudes,
+      jeu: [...(hash32('jeu', id) % JEUX_AU_LOIN_SUR ? [logis, ...chezUnAutre(id, logis)] : [...chezUnAutre(id, logis), logis]), ...sortie('jeu')], ...fiche?.habitudes,
     };
   };
   const gens: HabitantDeVille[] = [], sansToit: string[] = [], sansAtelier: string[] = [];
-  const menages: Menage[] = [...logeables, ...internes.filter((m) => m.logis), ...suites, ...dehors.map((p): Menage => ({ id: p.id, quartier: p.quartier, gens: [p], logis: p.fiche?.logis ?? premierLieu(p) }))];
   for (const { id: menage, logis, gens: siens } of menages) for (const p of siens) {
     if (!logis) {
       sansToit.push(p.id);

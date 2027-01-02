@@ -92,6 +92,14 @@ describe('peupler', () => {
     expect(deplaces.length).toBeLessThan(gens.length / 4);
   });
 
+  it('fait jouer l’enfant devant chez lui ou devant chez un autre enfant, avant la place du quartier', () => {
+    const enfants = de('enfant'), logis = new Set(enfants.map((g) => JSON.stringify(g.logis))), premiers = enfants.map((g) => ({ g, premier: JSON.stringify(g.habitudes.jeu![0]) }));
+    expect(premiers.filter(({ premier }) => !logis.has(premier))).toEqual([]);
+    expect(premiers.some(({ g, premier }) => premier === JSON.stringify(g.logis))).toBe(true);
+    expect(premiers.some(({ g, premier }) => premier !== JSON.stringify(g.logis))).toBe(true);
+    for (const { habitudes } of enfants) expect(habitudes.jeu!.at(-1)).toEqual({ adresse: 'place' });
+  });
+
   it('une fiche compte pour un dans son métier et garde les liens qu’elle dit', () => {
     const avec = peupler({ ...ville, fiches: [{ id: 'hanna', vie: 'forgeron', quartier: 'bas', logis: { local: 'b9' }, habitudes: { taverne: [{ adresse: 'auberge' }] } }] }).gens;
     expect(avec).toHaveLength(gens.length);
