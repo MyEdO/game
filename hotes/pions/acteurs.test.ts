@@ -14,8 +14,10 @@ import { troupeDuRoi } from './cinematiques/troupeDuRoi';
 
 /** Les têtes au cou tranché, que leur dessin ne monte pas au-dessus du centre du visage. */
 const SANS_VISAGE = gardeRobe.filter((t) => t.kind === 'tete' && t.sommet === 0).map((t) => t.id);
-const acteurs = sectionsDeLaGalerie().flatMap((s) => s.groupes.flatMap((g) => g.pions)).flatMap((p) => (p.apparence ? [{ id: p.id, corps: acteurDe(p.apparence), decapite: SANS_VISAGE.some((id) => p.id.startsWith(`${id}-`)) }] : []));
-const aDeuxBras = acteurs.filter(({ corps }) => corps.bras);
+const acteursDe = (sections: ReturnType<typeof sectionsDeLaGalerie>) => sections.flatMap((s) => s.groupes.flatMap((g) => g.pions)).flatMap((p) => (p.apparence ? [{ id: p.id, corps: acteurDe(p.apparence), decapite: SANS_VISAGE.some((id) => p.id.startsWith(`${id}-`)) }] : []));
+const SECTIONS = sectionsDeLaGalerie(), acteurs = acteursDe(SECTIONS);
+/** Les corps à deux bras, sans la section des armes : un même homme y tient chacune. */
+const aDeuxBras = acteursDe(SECTIONS.filter((s) => s.id !== 'armes')).filter(({ corps }) => corps.bras);
 const loin = ([a, b]: readonly [number, number], [c, d]: readonly [number, number]) => Math.hypot(c - a, d - b);
 /** Les ids de `liste` que `faux` retient. */
 const ids = <T extends { id: string }>(liste: readonly T[], faux: (a: T) => boolean) => liste.filter(faux).map((a) => a.id);
