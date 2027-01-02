@@ -5,8 +5,7 @@ import { withBourseMoney } from '../engine/bourse';
 import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { poserLaCampagne } from './campagne.testkit';
-import { paquetDuJeu } from './campagneLivree';
+import { poserLaCampagneLivree } from './campagne.testkit';
 import { avanceEtapeCascade, draineCascade, naitreDOffice } from './cascade.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { frapper } from './coupHorsBataille.testkit';
@@ -17,7 +16,6 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { createHero, idsDeTest } from './moteur.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { lieuDuGroupe } from './worldMap';
-import { campagneDuJeu } from './campagneLivree.testkit';
 
 export const MASSUE: Weapon = { ...MELEE, damage: { plusBF: false, flat: 60 } };
 
@@ -32,7 +30,7 @@ export function ouvrirLAventure(campagne: BuiltinCampaign, groupe: Combatant[]) 
   const banc: Banc = ouvrirLeBanc({ desFixes: false });
   const get = () => banc.getState();
   get().fixerLeGroupe(groupe);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(campagne), paquetDuJeu(campagne).scenes[0].id)).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, campagne)).toBeNull();
   get().fenetreValider('ouverture');
 
   const dialogue = () => get().dialogue?.dialogue.id;
