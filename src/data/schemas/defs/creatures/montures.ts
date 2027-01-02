@@ -35,7 +35,7 @@ const doc = document(
     codex: { keys: ['montures'] },
     edit: { dataset: 'montures' },
   },
-  // EDOC 041 l.8-89 ; `mountProfileForCreature` (`src/engine/mountTravel.ts`) lit le profil d'une créature.
+  // EDOC 041 l.8-89 ; `mountProfileForCreature` (`src/engine/profilsDeMonture.ts`) lit le profil d'une créature.
   {
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {

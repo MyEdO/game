@@ -49,7 +49,7 @@ const SUIT_LA_BASCULE = 'garde d’unicité d’une bascule (`notifySlain`), qui
 /** Table TOTALE des champs de `Combatant` (#2312) : un champ ajouté au type sans classement ne compile pas. */
 export const REPORT_DE_COMBATTANT = {
   id: PERSISTE, idDeRoster: PERSISTE, label: PERSISTE, camp: rencontre(CAMP), followsCharacterRules: PERSISTE, creatureId: PERSISTE, porteurDeFiche: PERSISTE,
-  crewIds: rencontre(COQUE), reserveDAbordage: rencontre(COQUE), postes: rencontre(COQUE), saboteurDR: rencontre(COQUE), cargoEnc: rencontre(COQUE), carene: rencontre(COQUE),
+  crewIds: rencontre(COQUE), reserveDAbordage: rencontre(COQUE), postes: rencontre(COQUE), saboteurDR: rencontre(COQUE), propulsionVoulue: rencontre(COQUE), cargoEnc: rencontre(COQUE), carene: rencontre(COQUE),
   lastShantyQuart: rencontre(COQUE), upgrades: rencontre(COQUE), mannedPoste: rencontre(COQUE),
   singingShanty: rencontre(REGLE), // MDG 39 l.38
   commandePar: rencontre(REGLE), // AA 86 l.29-35 ; CRB 021 l.720
@@ -76,6 +76,7 @@ export const REPORT_DE_COMBATTANT = {
   servisCeRound: rencontre(TOUR),
   effortRounds: rencontre(REGLE), // LDB 16 l.97
   dispelledThisRound: rencontre(REGLE), // LDB 46 l.159
+  incanteCeRound: rencontre(REGLE), // EDOC 105 l.17
   characteristics: PERSISTE, wounds: PERSISTE,
   advantage: rencontre(REGLE, ELAN_NUL), // LDB 14 l.217
   elanDePoste: rencontre(REGLE), // DPG 34 l.407
@@ -83,7 +84,7 @@ export const REPORT_DE_COMBATTANT = {
   conditions: { sort: 'etats-persistants' },
   weapons: rencontre(DERIVE), armour: rencontre(DERIVE), items: PERSISTE, encumbrance: rencontre(DERIVE),
   skills: PERSISTE, talents: PERSISTE, loadouts: PERSISTE, activeLoadoutId: PERSISTE, barre: PERSISTE,
-  spells: PERSISTE, sortsParDomaine: PERSISTE, sinPoints: PERSISTE, dernierPeche: PERSISTE, masteredWeapons: PERSISTE, echecsDApprentissage: PERSISTE, expertConnu: PERSISTE, casier: PERSISTE, revenusInterditsAux: PERSISTE, enfants: PERSISTE, contacts: PERSISTE, // CRB 048 l.88 ; DSLF 085 l.11 ; Salzenmund 71 l.96 ; DSLF 050 l.5
+  spells: PERSISTE, sortsParDomaine: PERSISTE, prodiges: PERSISTE, sinPoints: PERSISTE, dernierPeche: PERSISTE, masteredWeapons: PERSISTE, echecsDApprentissage: PERSISTE, expertConnu: PERSISTE, casier: PERSISTE, revenusInterditsAux: PERSISTE, enfants: PERSISTE, contacts: PERSISTE, // CRB 048 l.88 ; DSLF 085 l.11 ; Salzenmund 71 l.96 ; DSLF 050 l.5
   castPenalties: PERSISTE,
   activeEffects: PERSISTE, // LDB 46 l.96, CRB 070 l.27
   focus: PERSISTE, // LDB 46 l.133 ; VDM 10 l.131-139 ; CRB 070 l.59
@@ -136,6 +137,7 @@ export const REPORT_DE_COMBATTANT = {
   blessuresRegagnees: { sort: true, raison: SUIT_LA_BASCULE },
   misHorsDeCombatPar: rencontre('auteur de la mise hors de combat, lu par le balayage de la rencontre'),
   reduitAZero: rencontre('chute à 0 Blessure, lue par le balayage de la rencontre'),
+  blessePar: rencontre('auteurs de ses Blessures dans la rencontre, lus par la condition `relation`'),
   dernierCoup: rencontre('dernier coup d’arme encaissé, lu par le balayage de la rencontre'),
   misHorsDeCombat: { sort: true, entree: [] }, // #5347
   cadavresRencontres: rencontre(REGLE, []), // LDB 85 l.17 ; #5576
@@ -157,6 +159,7 @@ export const REPORT_DE_COMBATTANT = {
   neCraintPlus: rencontre(REGLE), // LDB 09 l.287
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR), pointage: rencontre(TOUR),
   tache: rencontre(REGLE), // MDG 70 l.25
+  abri: rencontre(REGLE), // AA 52 l.13-15
   ciel: rencontre(REGLE), // EDOC 052 l.33 ; MDG 63 l.26
   bloc: rencontre(RELATION), // MyEdO/game#5275
   engagedWith: rencontre(RELATION, []), engagesDuRoundPasse: rencontre(RELATION), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION), observation: rencontre(TOUR),

@@ -61,6 +61,7 @@ import {
 } from './voyageursDuTrajet';
 import { seNoyer } from './noyade';
 import { subirLePeril } from './riverVoyageFlow';
+import { abandonnerLaCargaison } from './carriers';
 import { aCoule } from './voyageEnMer/coque';
 import { garderPourLaVictoire, tomberDansLEmbuscade } from './travelFlow';
 import { entreeDeLaBande } from './bandeDeRencontre';
@@ -226,8 +227,12 @@ const GESTES_DU_TRAJET: { [N in OpDuTrajet['op']]: GesteDuTrajet<N> } = {
     },
   },
   perilDuBateau: {
-    refus: (s) => (s.travelPlan?.river && !aCoule(s) ? null : { motif: 'horsDeLaDescente' }),
-    jouer: (get, set, o) => subirLePeril(get, set, o.peril.id),
+    refus: (s, o) => (s.travelPlan?.river && !aCoule(s) && (o.peril || s.travelPlan.river.day?.ecueil) ? null : { motif: 'horsDeLaDescente' }),
+    jouer: (get, set, o) => subirLePeril(get, set, o),
+  },
+  cederLaCargaison: {
+    refus: (s) => (s.travelPlan ? null : { motif: 'horsDuTrajet' }),
+    jouer: (get, set, _o, ctx) => abandonnerLaCargaison(get, set, sourceDuLot(ctx.label ? { label: ctx.label } : {})),
   },
   jourDeRetard: {
     refus: (s, o, porteurId) => (journeeDuGroupe(s) || (o.heures === undefined && compagnieEnMarche(s, porteurId)) ? null : { motif: 'horsDeLaJournee' }),

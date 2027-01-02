@@ -19,7 +19,12 @@ import { formatMoney, toMoney, type Money } from '../engine/money';
 import { retirerLEtat } from '../engine/poseDesEtats';
 import type { Possession } from '../engine/possession';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { payFromGroup, porteursDeLaCotisation, refusDesPorteurs } from './bourseFlow';
+import {
+  oublierLesParts,
+  payFromGroup,
+  porteursDeLaCotisation,
+  refusDesPorteurs,
+} from './bourseFlow';
 import { coqueTenue, ecrireLeRegistre, garderLaCoqueTenue, garderLeVehicule, perdreLeRafistolage, soignerLaCoque, vehiculeAPortee } from './coqueTenue';
 import { METIER, reparateurs, refusDuReparateur, repare } from './voyageEnMer/reparationDuGroupe';
 import { artisanDe, atelierDuGroupe, minutesDeLaReparation } from './voyageEnMer/reparationPermanente';
@@ -253,7 +258,7 @@ export const nomDuCritique = (cle: string, cat: Catalogue) => {
 
 /** Chaque geste de réparation de la coque tenue : son nom, son Test, son temps, ce qu'il use ou coûte, et son refus. EER 014 l.115 ;
  *  DPG 28 l.25 ; EDOC 047 l.42-46. PUR. */
-export function reparationsEnVue(s: EtatAReparer, uid?: string): { cle: string; libelle: PlayerText; detail: PlayerText; refus: RaisonDuRefus | null }[] {
+export function reparationsEnVue(s: EtatAReparer, uid?: string): { cle: string; libelle: PlayerText; detail: PlayerText; refus: RaisonDuRefus | null; prix?: Money }[] {
   const cat = catalogueDu(s);
   const fortune = coqueAReparer(s, uid)?.reparations.fortune;
   const degats = fortune ? formatDice(fortune.blessures.dice) : '';
@@ -273,7 +278,7 @@ export function reparationsEnVue(s: EtatAReparer, uid?: string): { cle: string; 
   };
   const nomme = (o: OffreDeReparation | OffreDAvarie) => (o.voie === 'avarie' ? t(o.prix ? 'reparation.avarieConfiee' : 'reparation.avarie', { avarie: nomDeLAvarie(o, cat) })
     : o.critique === undefined ? t(o.artisan ? 'reparation.blessuresConfiees' : 'reparation.blessures') : t(o.artisan ? 'reparation.fortuneConfiee' : `reparation.${o.voie}`, { critique: nomDuCritique(o.critique, cat) }));
-  return offresDeReparation(s, uid).map((o) => ({ cle: cleDuGesteDeReparation(o), libelle: nomme(o), detail: estDAvarie(o) ? deLAvarie(o) : dit(o), refus: o.refus ?? null }));
+  return offresDeReparation(s, uid).map((o) => ({ cle: cleDuGesteDeReparation(o), libelle: nomme(o), detail: estDAvarie(o) ? deLAvarie(o) : dit(o), refus: o.refus ?? null, ...(o.prix ? { prix: o.prix } : {}) }));
 }
 
 const estDAvarie = (o: OffreDeReparation | OffreDAvarie): o is OffreDAvarie => o.voie === 'avarie';
@@ -296,7 +301,9 @@ export function etapeDuChoixDeReparation(get: Get, { terminer = t('reparation.te
     label: t(uid !== undefined ? 'step.reparationDuVehicule' : coqueAReparer(s) ? 'step.reparation' : 'step.reparationDuNavire'),
     actorId: auteur?.id ?? WORLD_STEP_OWNER, meta: uid === undefined ? meta : { ...meta, vesselUid: uid },
     options: [
-      ...reparationsEnVue(s, uid).map(({ cle, libelle, detail, refus }) => ({ key: cle, label: libelle, detail, ...(refus ? { refus } : {}) })),
+      ...reparationsEnVue(s, uid).map(({ cle, libelle, detail, refus, prix }) => ({
+        key: cle, label: libelle, detail, ...(refus ? { refus } : {}), ...(prix ? { commune: { depense: 'navire' as const, montant: prix } } : {}),
+      })),
       { key: TERMINER, label: terminer },
     ],
     defaultChoice: defaut ? cleDuGesteDeReparation(ouverte) : TERMINER,
@@ -723,6 +730,7 @@ export const TABLES = {
       const uid = vehiculeDeLEtape(step);
       const offre = offresDeReparation(get(), uid).find((o) => cleDuGesteDeReparation(o) === step.chosen);
       const duJour = step.meta?.duJour;
+      if (!offre?.prix) oublierLesParts(get, set, 'navire');
       if (!offre || offre.refus) return duJour ? { insert: poursuivreApresLaReparation(get, set, true) } : {};
       if (estDAvarie(offre)) return void eprouverLAvarie(get, set, offre, uid);
       const { test, critique } = offre;
@@ -766,6 +774,7 @@ export const TABLES = {
     reparationDeCoque: entrepris((get, set, step) => {
       const geste = garanti(step.meta?.reparation, step.id, 'réparation en cours');
       if (!estJete(step.result)) return;
+      if (!step.result.success) oublierLesParts(get, set, 'navire');
       const uid = vehiculeDeLEtape(step);
       if (geste.voie === 'avarie') {
         return passerLesHeures(get, set, minutesDeLaReparation(get(), { ...step, meta: { ...step.meta, ...artisanDe(step) } }, avarieDuGeste(get, geste, uid).test.minutes, get().catalogue), { etape: aFinir(step) });

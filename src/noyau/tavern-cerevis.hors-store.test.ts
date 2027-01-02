@@ -136,8 +136,11 @@ function poserLeDe(flux: 'cascade' | 'cascadeEnBande', id: string, de: number, s
 function jouerLeTour(a: Combatant, b: Combatant, des: [number, number], siegeAdverse = 0): void {
   poserLeDe('cascadeEnBande', a.id, des[0]);
   poserLeDe('cascadeEnBande', b.id, des[1], siegeAdverse);
-  expect(etapeCourante().participants?.map((r) => r.result?.roll)).toEqual(des);
+  const jetee = etapeCourante();
+  expect(jetee.participants?.map((r) => r.result?.roll)).toEqual(des);
   get().jetValider('cascade');
+  const p = get().pendingCascade;
+  if (siegeAdverse && p?.participants[p.cursor]?.id === jetee.id) expect(appliquerLIntentionDUnSiege(get, siegeAdverse, 'jetValider', ['cascade']), 'l’autre siège renonce').toBe('appliquee');
 }
 
 const ivresseDesCamps = () => get().party.map(alcoholFailures);

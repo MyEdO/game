@@ -25,6 +25,7 @@ export {
   fromBrass,
   libelleDuStatut,
   PA_PER_CO,
+  PA_PER_SC,
   spellMoney,
   toBrass,
   type Money,
@@ -63,7 +64,7 @@ export {
 } from '../engine/faits';
 export { libelleDeSequelle } from '../engine/evolutionDesTraumas';
 export { traumaFicheById } from '../engine/trauma';
-export { idDeLaStructure } from '../engine/structures';
+export { idDeLaStructure, isInanimate, isStructure } from '../engine/structures';
 export { noeudsDuLieu } from '../engine/factions';
 export { rangeeDIvresse } from '../engine/drunkenness';
 export {
@@ -153,7 +154,7 @@ export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export { cibleDuJetDeCombat, cibleDuTest, auDRRequis } from '../engine/tests';
 export { type VerdictDuJet } from '../engine/paliersDeTest';
 export { TIME_COST } from '../engine/timeCost';
-export { chargeSurLeMouvement, encumbrancePenalties, palierDEncombrement } from '../engine/encumbrance';
+export { chargeSurLeMouvement, encumbrancePenalties, palierDEncombrement, effectiveMovement } from '../engine/encumbrance';
 export { penalitesEnVigueur } from '../engine/wearPenalty';
 export { consommableDe, isConsumable } from '../engine/consumables';
 export { effectiveWeaponDamage } from '../engine/weaponDamage';
@@ -300,10 +301,8 @@ export {
   forceDuPorteur,
   malusDAgiliteDEncombrement,
 } from '../engine/characteristics';
-export { effectiveMovement } from '../engine/encumbrance';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
-export type { Nouvelle } from '../engine/journal';
 export type {
   ArmourPoints,
   Availability,
@@ -324,7 +323,7 @@ export type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
 export { FORMES_D_ETAT, type FormeDEtatKind } from '../data/schemas/defs-scenes/formes-d-etat';
 export { SOUS_ENTREES } from '../data/schemas/defs-scenes/ecritures-du-narratif';
 export { allMusicDefs } from '../data/schemas/sons/musique';
-export type { CampDesigne, IssueDUnCamp } from '../engine/journal';
+export type { CampDesigne, IssueDUnCamp, Nouvelle } from '../engine/journal';
 export { noteDesConditionnels, rangeSpecLabel, weaponStatParts } from '../engine/weaponStats';
 export type { FaitAccompli } from '../engine/actesReconnus';
 export { activitesDeLaBete } from '../engine/traits/dispatch';
@@ -357,7 +356,6 @@ export { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { isVehicle, premiereVoie, procedureDeLaVoie, voieSansVehicule } from '../engine/coque';
-export { isInanimate, isStructure } from '../engine/structures';
 export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';
 export { rangeeDeSite } from '../data/schemas/catalogue/sites';

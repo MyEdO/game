@@ -13,6 +13,8 @@ import type { LigneDeModificateur } from '../../engine/types';
 import { outnumberCountBonus } from '../../engine/combatFeatures/dispatch';
 import { bouclierQuiAFrappe } from '../../engine/qualities/dispatch';
 import { compteAuSurnombre, cranDeTaille, tailleCourante } from '../../engine/size';
+import { abriQuiCouvre } from '../../engine/abriPlante';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { isInanimate } from '../../engine/structures';
 import { auContact } from '../monde/footprint';
 import { estUnEspaceClos } from '../monde/path';
@@ -184,7 +186,13 @@ export function bouclierDuBinomeEnDefense(scene: Scene | null, combattants: read
   return b && !bouclierQuiAFrappe(b.porteur, b.arme) ? b.arme : undefined;
 }
 
-/** `bouclierDuBinomeEnDefense` parmi les combattants de la bataille en cours. */
-export function bouclierDuBinomeEnJeu(s: Pick<Jeu, 'scene' | 'battle'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
-  return s.battle ? bouclierDuBinomeEnDefense(s.scene, s.battle.combatants, c, cat) : undefined;
+/** Le bouclier que `c` ne tient pas et qui couvre sa défense contre `arme` d'`attaquant` : celui qu'il a planté (`abriQuiCouvre`), sinon
+ *  celui de son binôme (`bouclierDuBinomeEnDefense`). AA 52 l.15 ; ZI 44 l.53 */
+export function bouclierQuiCouvre(scene: Scene | null, combattants: readonly Combatant[], c: Combatant, attaquant: Combatant, arme: Pick<Weapon, 'type'>, cat: Catalogue): Weapon | undefined {
+  return abriQuiCouvre(c, attaquant, arme.type, sceneMetresPerTile(scene), cat) ?? bouclierDuBinomeEnDefense(scene, combattants, c, cat);
+}
+
+/** `bouclierQuiCouvre` parmi les combattants de la bataille en cours. */
+export function bouclierQuiCouvreEnJeu(s: Pick<Jeu, 'scene' | 'battle'>, c: Combatant, attaquant: Combatant, arme: Pick<Weapon, 'type'>, cat: Catalogue): Weapon | undefined {
+  return s.battle ? bouclierQuiCouvre(s.scene, s.battle.combatants, c, attaquant, arme, cat) : undefined;
 }

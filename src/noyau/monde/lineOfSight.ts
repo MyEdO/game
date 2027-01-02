@@ -47,6 +47,7 @@ import {
   footprintTiles,
   pairesEnRegard,
   type Corps,
+  type CorpsMesure,
   rayonDuCorps,
   ecartDesCorps,
   footprintChebyshev,
@@ -56,7 +57,7 @@ import { ancreDePart, casesCouvrent, partsOpaquesA, voilesDe, type PartDeZone } 
 import { pointDeCase, tilesBetween, trajetDroit, type Pt } from './path';
 import { METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
 import type { Combatant, CoverClass } from '../../engine/types';
-import { effectiveSize, type SizeCategory } from '../../engine/size';
+import { tailleCourante, type SizeCategory } from '../../engine/size';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins } from '../../engine/cover';
 import {
   casesDansLaPortee,
@@ -278,9 +279,9 @@ export type PointVu = PiedPose & Pick<Combatant, 'size' | 'footprint' | 'altitud
 /** Le point de vue du corps `c` posé en `pos`. */
 export type PointDeVue = PointVu & { size: SizeCategory };
 
-/** Le point de vue de `c` posé en `pos`, sous sa Taille et son empreinte, à son altitude. */
-export const pointDeVueDe = <P extends PiedPose>(c: Pick<Combatant, 'size' | 'footprint' | 'altitude'>, pos: P): P & PointDeVue =>
-  ({ ...pos, size: effectiveSize(c.size), footprint: c.footprint, altitude: c.altitude });
+/** Le point de vue de `c` posé en `pos`, sous sa Taille courante et son empreinte, à son altitude. */
+export const pointDeVueDe = <P extends PiedPose>(c: CorpsMesure & Pick<Combatant, 'altitude'>, pos: P): P & PointDeVue =>
+  ({ ...pos, size: tailleCourante(c), footprint: c.footprint, altitude: c.altitude });
 
 /** La distance au sol, dans l'unité du plan, des corps que tiennent deux points (`distanceAuSol`). LDB 15 l.12 */
 export const distanceDeVue = (scene: Scene | null, a: PointVu, b: PointVu, cat: Catalogue): number =>

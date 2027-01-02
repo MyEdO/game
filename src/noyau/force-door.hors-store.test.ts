@@ -69,6 +69,8 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     appliquerLIntentionDUnSiege(get, 1, 'jetForcerLaReussite', ['cascadeEnBande', b.id]);
     expect(porteFrappee(get())?.rangees.every((r) => r.result)).toBe(true);
     get().jetValider('cascade');
+    expect(get().flags.cave_ouverte, 'l’autre siège peut encore payer (#1055)').toBeUndefined();
+    expect(appliquerLIntentionDUnSiege(get, 1, 'jetValider', ['cascade'])).toBe('appliquee');
     expect(get().flags.cave_ouverte).toBe(true);
     expect(get().pendingCascade).toBeNull();
   });

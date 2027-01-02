@@ -40,7 +40,7 @@ import { appliquerLaRecuperation, issueDeLaRecuperation } from './recover';
 import { issueDeLEtape } from './jetDuTestDeclenche';
 import { pousserSauvegarde } from './hitModifiers';
 import { gratuiteDeLaPrise, payerLaGratuiteDeLaPrise } from '../effetsDeManoeuvre';
-import { resolveDistraire, resolveBattement } from '../battement';
+import { jouerLaRuse, resolveBattement } from '../battement';
 import { oppositionDeLEtape } from '../jetDeLEtape';
 import { idDansLaSequence, choiceStep } from '../rollSeam';
 import { pushDie } from '../etapesSansTest';
@@ -106,12 +106,13 @@ import { reglerLIncantation } from '../etapeDIncantation';
 import { poserLesDesDuTest } from './jetDIncantation';
 import { COND } from '../../engine/etatsNommes';
 import { ciblesGagnees } from '../influenceAuCombat';
+import type { Id } from '../../data/schemas/grammaire/ref';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   'incantation', 'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse',
   INCIDENT_EVITE_KIND, 'deDuSort', 'desDuTest', 'sortAuHasard', CIBLE_DU_SORT_DETOURNE_KIND, 'epreuveDOption', 'dispersionDe', 'souffleDeSort', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND,
-  FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider',
+  FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'ruse', 'intimider',
   'desarmer', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue',
   CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
@@ -160,12 +161,13 @@ export const APPLIERS_DU_DUEL = {
     const { apresSuite, ...meta } = step.meta ?? {};
     return { applique, suite: [{ verbe: 'secourirLaCoque', meta: { ...meta, etat: undefined, rounds: 1 } }, ...(apresSuite ?? [])] };
   },
-  // `resolveDistraire` sur le verdict de l'opposition figée (`meta.opposed`), puis le coût de l'action (`payerLesActions`).
-  // LDB 10 l.362 ; CRB 021 l.199
-  distraire: (get, set, step) => {
+  // `jouerLaRuse` sur le verdict de l'opposition figée (`meta.opposed`), puis le coût de l'action (`payerLesActions`).
+  // LDB 10 l.95, l.362, l.451 ; CRB 021 l.199
+  ruse: (get, set, step) => {
     if (!estJete(step.result)) return {};
-      const { mover, foe } = duelDeLEtape(get(), step);
-    const sortie = resolveDistraire(get, set, mover, foe, step.result.success);
+    const { mover, foe } = duelDeLEtape(get(), step);
+    const action = garanti(step.meta?.source, step.id, 'action de la ruse').id as Id<'action'>;
+    const sortie = jouerLaRuse(get, set, mover, foe, action, { gagne: step.result.success, marge: garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition de la ruse').netSL });
     set(touchActors(get()));
     return { applique: [...sortie, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
   },
@@ -296,7 +298,7 @@ export const APPLIERS_DU_DUEL = {
       return { applique };
     }
     const opts = { confirm: true, skipMountChoice: true, wardCleared: true, ...(intentionId === undefined ? {} : { intentionId }) };
-    if (success) reprendreLeClic(get, attaquant.id, () => (sort ? castSpell(get, set, attaquant, cible, sort.spellId, null, sort.supportUid, undefined, sort.libre, true) : get().cliquerLeCombattant(cible.id, opts)));
+    if (success) reprendreLeClic(get, attaquant.id, () => (sort ? castSpell(get, set, attaquant, cible, sort.spellId, null, sort.supportUid, sort.rituel, sort.libre, true) : get().cliquerLeCombattant(cible.id, opts)));
     return { applique };
   },
   // La manœuvre au Test jeté de l'attaquant, l'Avantage `meta.avantage` dépensé. LDB 85 l.290, l.318 ; CRB 115 l.374

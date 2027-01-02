@@ -22,7 +22,8 @@ import { bargainPct, facteurDeVenteSansMarchandage } from '../engine/bargain';
 import { serviceDuJet, trimestreEchu } from '../engine/contacts';
 import { gagesHebdo } from '../engine/gages';
 import { gagesDesOuvriers, valeursDuConseil } from '../engine/gouvernement';
-import { ecrireLeGrimoire } from '../engine/grimoire';
+import { ecrireLesGrimoires } from '../engine/grimoire';
+import { poserLInventaire } from '../engine/items/pose';
 import { chargeReach, distanceDeCourse, drDuSaut, porteesDuSaut } from '../engine/movement';
 import { effectiveRangeMetres, overcastDurationParts, overcastStepCost } from '../engine/overcast';
 import { heuresAvantLEvenementDePort, joursEntreEvenementsDeBord } from '../engine/seaVoyage';
@@ -205,8 +206,13 @@ function ouvrirLaCourse(cat: Catalogue, distance: number, reste: object = {}) {
   return banc;
 }
 const courseOuverte = (cat: Catalogue, distance: number) => pursuitOf(ouvrirLaCourse(cat, distance).getState())!;
-/** Les Sorts d'un grimoire d'inconnu. VDM 76 l.21 */
-const grimoire = (cat: Catalogue) => ecrireLeGrimoire({ ...itemFromTrappingById('grimoire', idsDeTest)!, sortsEcrits: undefined as string[] | undefined }, (_champ, { sides }) => sides, cat).sortsEcrits?.length;
+/** Combien de Sorts compte le grimoire vierge que porte un sorcier d'un Domaine. VDM 10 l.23 */
+const grimoire = (cat: Catalogue) => {
+  const sorcier = heros('s', 40, [], { talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
+  poserLInventaire(sorcier, [{ ...itemFromTrappingById('grimoire', idsDeTest)!, sortsEcrits: undefined }]);
+  ecrireLesGrimoires(sorcier, cat);
+  return sorcier.items![0].sortsEcrits?.length;
+};
 /** Les jours jusqu'au terme d'une conception. LDB 43 l.50 */
 function terme(cat: Catalogue): number {
   const banc = ouvrirLeBanc();
@@ -641,7 +647,7 @@ const BETE = { m: 4, e: 45, trot: true };
 /** Dix emplacements de carrière, et ce que la création `edition` y répartit. */
 const avancesDeCarriere = (edition: '4e' | '5e', cat: Catalogue): number[] =>
   Object.values(repartitionDeCarriere(Array.from({ length: 10 }, (_, i) => ({ cle: `c${i}` })) as never, procedureDe({ procedure: edition }, cat).competencesDeCarriere, cat));
-const monture = { hero: {}, possession: {}, profile: BETE } as unknown as PartyMount;
+const monture = { hero: {}, possession: {}, profile: BETE, mouvement: BETE.m } as unknown as PartyMount;
 /** Un corps qui boit un verre à un Test raté de DR `sl`, à minuit. */
 const buveur = (sl: number, cat: Catalogue) => {
   const c = heros('h', 40, []);
@@ -701,7 +707,7 @@ describe('un nombre du livre changé au catalogue change le jeu (MyEdO/game#8135
     ['les événements de bord (MDG 79 l.11)', joursEntreEvenementsDeBord, refaite('regles.json', 'evenements-de-bord', () => ({ joursEntreEvenements: { n: 2, sides: 6 } })), { n: 1, sides: 10 }, { n: 2, sides: 6 }],
     ['les événements de port (MDG 79 l.50)', heuresAvantLEvenementDePort, refaite('regles.json', 'evenements-de-port', () => ({ heuresAvantLEvenement: { n: 1, sides: 4 } })), { n: 2, sides: 10 }, { n: 1, sides: 4 }],
     ['l’Endurance perdue de faim (CRB 037 l.67)', deDeLEndurancePerdue, variante5e('regles.json', 'faim-et-soif', { enduranceDeLaFaim: { n: 1, sides: 4 } }), { n: 1, sides: 10 }, { n: 1, sides: 4 }, SOUS_5E],
-    ['le prix d’un Trait de familier (ADE3 71 l.5)', (cat) => offresDeTrait({ battle: null, catalogue: cat }, heros('h', 40, [], { species: 'renards', career: 'familier-de-pouvoir', careerLevel: 1 })).map((o) => o.cost)[0], refaite('regles.json', 'traits-d-un-familier', () => ({ pxDUnTrait: 150 })), 100, 150],
+    ['le prix d’un Trait de familier (ADE3 71 l.5)', (cat) => offresDeTrait({ battle: null, horsPartie: true, catalogue: cat }, heros('h', 40, [], { species: 'renards', career: 'familier-de-pouvoir', careerLevel: 1 })).map((o) => o.cost)[0], refaite('regles.json', 'traits-d-un-familier', () => ({ pxDUnTrait: 150 })), 100, 150],
     ['ce que demande un Niveau (LDB 07 l.124-131)', (cat) => [exigenceDuNiveau(heros('h', 40, [], { career: 'soldat', careerLevel: 2 }), cat)], dansLaFiche('completer-une-carriere', 'completerUneCarriere', { nombreDeCompetences: 6, augmentationsParNiveau: 4 }), [{ type: 'completion', competences: 8, points: { caracteristiques: 10, competences: 10 } }], [{ type: 'completion', competences: 6, points: { caracteristiques: 8, competences: 8 } }]],
     ['les Avantages du départ (AA 84 l.51-60)', reserves(AVANTAGES), dansLaFiche('avantage-initial', 'avantageInitial', { manoeuvrabilite: 4, menace: { dangereuse: 1, tresDangereuse: 3, extreme: 7 }, surnombre: { plus: 1, double: 6, triple: 8 } }), { groupe: 2, ennemis: 5, bande: 2 }, { groupe: 4, ennemis: 7, bande: 6 }],
     ['les Avantages de chaque menace et de chaque surnombre (AA 84 l.51-60)', credits, dansLaFiche('avantage-initial', 'avantageInitial', { menace: { dangereuse: 4, tresDangereuse: 6, extreme: 7 }, surnombre: { plus: 5, double: 6, triple: 8 } }), [1, 3, 5, 1, 2, 3], [4, 6, 7, 5, 6, 8]],

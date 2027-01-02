@@ -19,9 +19,11 @@ import {
   domainSeaWidensCritFumble,
   domainWindDR,
   effetsDesAttributs,
+  type CirconstanceDuVent,
 } from './domainAttributes';
 import { resolveCasting, castLandProbability, castTestDRModsInconditionnels } from './testDeMagie';
 import { resolveFocus } from './focalisation.testkit';
+import { garanti } from '../lib/garanti';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
@@ -325,16 +327,16 @@ describe('Magie des mers (MDG 11 l.7-15) — 4 Domaines, seaModifier (DomainData
   it('Feu (Aqshy, MDG 11 l.11) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR »', () => {
     expect(domainSeaFocalisationDR(feuSpell, true, CATALOGUE)).toBe(-1);
     const w = caster('feu');
-    const off = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', false, undefined, undefined, {}, CATALOGUE); // 21 : succès non-double, DR 2
-    const sea = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', true, undefined, undefined, {}, CATALOGUE);
+    const off = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', false, undefined, {}, CATALOGUE); // 21 : succès non-double, DR 2
+    const sea = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', true, undefined, {}, CATALOGUE);
     expect(sea.dr).toBe(Math.max(0, off.dr - 1));
   });
 
   it("Vie (Ghyran, MDG 11 l.15) : « Les DR des Tests de Focalisation sont doublés sur les mers »", () => {
     expect(domainSeaFocalisationDoubled(vieSpell, true, CATALOGUE)).toBe(true);
     const w = caster('vie');
-    const off = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', false, undefined, undefined, {}, CATALOGUE);
-    const sea = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', true, undefined, undefined, {}, CATALOGUE);
+    const off = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', false, undefined, {}, CATALOGUE);
+    const sea = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', true, undefined, {}, CATALOGUE);
     expect(sea.dr).toBe(off.dr * 2);
   });
 
@@ -348,10 +350,10 @@ describe('Magie des mers (MDG 11 l.7-15) — 4 Domaines, seaModifier (DomainData
     expect(domainSeaIncantationDR(cieuxSpell, true, 'calme-plat', CATALOGUE)).toBe(-1);
     expect(domainSeaIncantationDR(cieuxSpell, true, 'legere-brise', CATALOGUE)).toBe(0); // vent neutre : silence RAW
     const w = caster('cieux');
-    const off = resolveCasting(w, cieuxSpell, d100(seq([21])), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
-    const storm = resolveCasting(w, cieuxSpell, d100(seq([21])), 'intermediaire', 0, { atSea: true, wind: 'violente-tempete' }, undefined, {}, undefined, CATALOGUE);
+    const off = resolveCasting(w, cieuxSpell, d100(seq([21])), 'intermediaire', 0, {}, {}, undefined, CATALOGUE);
+    const storm = resolveCasting(w, cieuxSpell, d100(seq([21])), 'intermediaire', 0, { atSea: true, wind: 'violente-tempete' }, {}, undefined, CATALOGUE);
     expect(storm.sl).toBe(off.sl + 1);
-    const calm = resolveCasting(w, cieuxSpell, d100(seq([21])), 'intermediaire', 0, { atSea: true, wind: 'calme-plat' }, undefined, {}, undefined, CATALOGUE);
+    const calm = resolveCasting(w, cieuxSpell, d100(seq([21])), 'intermediaire', 0, { atSea: true, wind: 'calme-plat' }, {}, undefined, CATALOGUE);
     expect(calm.sl).toBe(off.sl - 1);
   });
 
@@ -359,9 +361,9 @@ describe('Magie des mers (MDG 11 l.7-15) — 4 Domaines, seaModifier (DomainData
     expect(domainSeaWidensCritFumble(beteSpell, true, CATALOGUE)).toBe(true);
     const w = caster('bete');
     // 40 (succès, pas un double) : Critique seulement si widen (Bête + mer).
-    const off = resolveCasting(w, beteSpell, d100(seq([40])), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
+    const off = resolveCasting(w, beteSpell, d100(seq([40])), 'intermediaire', 0, {}, {}, undefined, CATALOGUE);
     expect(off.isCritical).toBe(false);
-    const sea = resolveCasting(w, beteSpell, d100(seq([40])), 'intermediaire', 0, { atSea: true }, undefined, {}, undefined, CATALOGUE);
+    const sea = resolveCasting(w, beteSpell, d100(seq([40])), 'intermediaire', 0, { atSea: true }, {}, undefined, CATALOGUE);
     expect(sea.isCritical).toBe(true);
   });
 });
@@ -404,40 +406,49 @@ describe('Rubrique de VENT du Domaine (VDM 23 l.25-33, folio 55) — windModifie
   });
 
   it("l'assistant qui chante annule les DEUX pénalités (VDM 23 l.29) — circonstance signalée par l'appelant", () => {
-    const chante = { circumstances: ['assistance-chantee'] };
+    const chante = ['assistance-chantee'] as const;
     expect(domainWindDR(hyshSpell, 'incantation', chante, CATALOGUE)).toBe(0);
     expect(domainWindDR(hyshSpell, 'focalisation', chante, CATALOGUE)).toBe(0);
     expect(domainWindDR(hyshSpell, 'seconde-vue', chante, CATALOGUE)).toBe(0);
   });
 
   it("une circonstance ÉTRANGÈRE n'annule rien", () => {
-    expect(domainWindDR(hyshSpell, 'incantation', { circumstances: ['brouillard'] }, CATALOGUE)).toBe(-1);
+    expect(domainWindDR(hyshSpell, 'incantation', ['temps-brumeux'], CATALOGUE)).toBe(-1);
+  });
+
+  it('une circonstance plus forte prend la place de la moindre (VDM 41 l.31 ; VDM 59 l.27 ; VDM 65 l.23-25)', () => {
+    const beteSpell = { ...metalSpell, domain: { id: 'bete' } };
+    const vent = (dr: number, when: CirconstanceDuVent, unless?: CirconstanceDuVent[]) => ({ tests: ['focalisation' as const], dr, when: [when], ...(unless ? { unless } : {}), source: sourceArmure });
+    const domaine = { ...garanti(entreeDe('domains', 'bete', CATALOGUE), 'bete', 'Domaine du banc'), windModifiers: [vent(-1, 'ville', ['cite', 'middenheim']), vent(-2, 'cite', ['middenheim']), vent(2, 'middenheim')] };
+    const gradue = catalogueDeTest({ ...livreDe(CATALOGUE), 'domains.json': [domaine] });
+    const dr = (...c: NonNullable<Parameters<typeof domainWindDR>[2]>) => domainWindDR(beteSpell, 'focalisation', c, gradue);
+    expect([dr('ville'), dr('cite'), dr('ville', 'cite'), dr('cite', 'middenheim'), dr('pleine-nature')]).toEqual([-1, -2, -2, 2, 0]);
   });
 
   it("CÂBLAGE — resolveCasting : le lanceur de Hysh perd 1 DR par rapport au MÊME jet d'un autre Domaine, et le récupère quand l'assistant chante", () => {
     const w = wizard('lumiere');
-    const temoin = resolveCasting(w, metalSpell, d100(seq([21])), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
-    const hysh = resolveCasting(w, hyshSpell, d100(seq([21])), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
+    const temoin = resolveCasting(w, metalSpell, d100(seq([21])), 'intermediaire', 0, {}, {}, undefined, CATALOGUE);
+    const hysh = resolveCasting(w, hyshSpell, d100(seq([21])), 'intermediaire', 0, {}, {}, undefined, CATALOGUE);
     expect(hysh.sl).toBe(temoin.sl - 1);
-    const assiste = resolveCasting(w, hyshSpell, d100(seq([21])), 'intermediaire', 0, {}, { circumstances: ['assistance-chantee'] }, {}, undefined, CATALOGUE);
+    const assiste = resolveCasting(w, hyshSpell, d100(seq([21])), 'intermediaire', 0, {}, { circonstances: ['assistance-chantee'] }, undefined, CATALOGUE);
     expect(assiste.sl).toBe(temoin.sl);
   });
 
   it('CÂBLAGE — le Test de Focalisation : même morsure du Vent, levée par la circonstance', () => {
-    const dr = (domaine: string, spell: typeof hyshSpell, wind = {}) => castTestDRModsInconditionnels(wizard(domaine), 'focalisation', { spell, wind, env: {} }, CATALOGUE);
+    const dr = (domaine: string, spell: typeof hyshSpell, env = {}) => castTestDRModsInconditionnels(wizard(domaine), 'focalisation', { spell, env }, CATALOGUE);
     expect(dr('metal', metalSpell)).toBe(0);
     expect(dr('lumiere', hyshSpell)).toBe(-1);
-    expect(dr('lumiere', hyshSpell, { circumstances: ['assistance-chantee'] })).toBe(0);
+    expect(dr('lumiere', hyshSpell, { circonstances: ['assistance-chantee'] })).toBe(0);
   });
 
   it("CÂBLAGE — resolveFocus : même morsure sur le DR de Focalisation", () => {
     const hyshW = wizard('lumiere');
     const metalW = wizard('metal');
-    const temoin = resolveFocus(metalW, metalSpell, seq([21]), 'intermediaire', false, undefined, undefined, {}, CATALOGUE);
-    const hysh = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, undefined, undefined, {}, CATALOGUE);
+    const temoin = resolveFocus(metalW, metalSpell, seq([21]), 'intermediaire', false, undefined, {}, CATALOGUE);
+    const hysh = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, undefined, {}, CATALOGUE);
     expect(temoin.dr).toBeGreaterThan(0);
     expect(hysh.dr).toBe(temoin.dr - 1);
-    const assiste = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, 0, { circumstances: ['assistance-chantee'] }, {}, CATALOGUE);
+    const assiste = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, 0, { circonstances: ['assistance-chantee'] }, CATALOGUE);
     expect(assiste.dr).toBe(temoin.dr);
   });
 
@@ -447,7 +458,7 @@ describe('Rubrique de VENT du Domaine (VDM 23 l.25-33, folio 55) — windModifie
     const temoin = castLandProbability(w, { ...metalSpell, cn: 2 }, { env: {} }, CATALOGUE);
     const hysh = castLandProbability(w, ni2, { env: {} }, CATALOGUE);
     expect(hysh).toBeLessThan(temoin);
-    expect(castLandProbability(w, ni2, { env: {}, wind: { circumstances: ['assistance-chantee'] } }, CATALOGUE)).toBe(temoin);
+    expect(castLandProbability(w, ni2, { env: { circonstances: ['assistance-chantee'] } }, CATALOGUE)).toBe(temoin);
   });
 
   it("l'annulation est de la DONNÉE : la rubrique déclare la Compétence exigée et le Test de l'assistant", () => {

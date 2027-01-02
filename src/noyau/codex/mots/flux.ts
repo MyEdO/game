@@ -40,6 +40,7 @@ export function libelleDuCout(cout: CoutDuChoix, sorte: 'cout' | 'coutEnToutesLe
   const points = cout.points === INDICE_TEMPLATE ? 'X' : cout.points;
   if (cout.en === 'determination') return t('determination.cout', { cout: points });
   if (cout.en === 'fate') return t('destin.cout', { cout: points });
+  if (cout.en === 'focalisation') return t('codex.flow.choix.coutEnFocalisation', { cout: points });
   return cout.en === 'fortune' ? t('chance.cout', { cout: points }) : libelleDElan(sorte, { cout: points }, cat);
 }
 
@@ -213,6 +214,7 @@ export function humanizeFlow(f: FlowADire, etats: readonly EtatDeclare[], cat: C
       const dit = (branche: FlowADire): string => humanizeFlow(branche, etats, cat) || t('codex.flow.rien');
       const combine = combineDit(f, dit, cat);
       if (combine) return t(f.test.opposed ? 'codex.flow.jetCombineOppose' : 'codex.flow.jetCombine', { ...combine, sujet, ok: dit(f.reussite), ko: dit(f.echec) });
+      if (f.test.tiers) return t('codex.flow.jetDuTiers', { creature: refLabel('creatures', f.test.tiers, undefined, cat), sujet, ok: dit(f.reussite), ko: dit(f.echec) });
       return t(f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : f.test.opposed ? 'codex.flow.jetOppose' : f.test.interlocuteur ? 'codex.flow.jetDeLInterlocuteur' : 'codex.flow.jet', { oppose: f.test.opposed ? t('codex.flow.jetChacun.oppose') : '', sujet, ok: dit(f.reussite), ko: dit(f.echec) });
     }
     case 'choix': {

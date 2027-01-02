@@ -233,6 +233,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   etat?: string;
   /** L'interlocuteur du dialogue fait le Test. ADE II 21 l.496 */
   interlocuteur?: z.output<typeof testDeSceneSchema>['interlocuteur'];
+  /** La créature qui fait le Test hors dialogue. DSLF 041 l.91 */
+  tiers?: z.output<typeof testDeSceneSchema>['tiers'];
 }
 
 /** Le Test que son PORTEUR fixe (`testFixeSchema`, `porteurDeTestFixe`, `grammaire/mecanique/tests.ts`) : les champs `K`

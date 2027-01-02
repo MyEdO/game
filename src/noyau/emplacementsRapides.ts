@@ -16,24 +16,27 @@ import { ACTION_PORTEURS } from './porteursDAction';
 import { offreDeId, offresDeLActif, type Offre } from './verbesDeLaBarre';
 import {
   cleEntree,
-  CLE_D_ATTAQUE,
-  CLE_DE_COMPETENCE,
-  CLE_DE_GESTE,
-  CLE_DE_MANOEUVRE,
-  CLE_DE_PARCHEMIN,
-  CLE_DE_SORT,
-  CLE_D_OBJET,
   entreesPossedees,
   materialiserLaBarre,
   modeleDeParchemin,
   parcheminDuModele,
   RANGS_RAPIDES,
-  CLE_DE_DEFENSE,
 } from './dispositionConsole';
 import { coutDeLAction } from './refusDuTour';
 import type { IconId } from '../data/schemas/icons';
 import type { SelecteurDAction } from '../data/schemas/defs/combat/actions';
-import type { Combatant, EntreeBarre } from '../engine/types';
+import type { Combatant } from '../engine/types';
+import {
+  CLE_DE_COMPETENCE,
+  CLE_DE_DEFENSE,
+  CLE_DE_GESTE,
+  CLE_DE_MANOEUVRE,
+  CLE_DE_PARCHEMIN,
+  CLE_DE_SORT,
+  CLE_D_ATTAQUE,
+  CLE_D_OBJET,
+  type EntreeBarre,
+} from '../engine/barreDeCombat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';

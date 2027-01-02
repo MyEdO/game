@@ -81,7 +81,7 @@ import { condCtx, payFromGroup } from './bourseFlow';
 import { refuseSi } from './verrousDeFiche';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
-import { isTravelDaylight, minutesUntilNext, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { isTravelDaylight, minutesUntilNext, dayIndex, MINUTES_PER_DAY, duskMinute } from '../engine/clock';
 import { dispenseParLePleinAir, groupeAuxAguets, campDu, campeAuSoir } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee } from './piloteDeCascade';
@@ -107,7 +107,7 @@ import { runSeaDay, startFastVoyage } from './voyageEnMer/journee';
 import { cloturer } from './effets/suites';
 import { zoneDuTrajet } from './voyageEnMer/meteo';
 import { syncHullWoundsFromVessel, synchroniserAvariesDuNavire, coqueDuNavireDeCampagne } from './voyageEnMer/coque';
-import { buildRiverPlan } from './etatDeLaDescente';
+import { buildRiverPlan, propulsionsAuDepart } from './etatDeLaDescente';
 import { runRiverDays } from './riverVoyageFlow';
 import { buildAirPlan, volDeNuit } from './airVoyageFlow';
 import { runAirDays } from './altitudeDuVol';
@@ -141,6 +141,7 @@ import {
   type TravelRecap,
   type TravelRecapDay,
   type TravelThen,
+  type DevisDeTrajet,
 } from './devisDeTrajet';
 import { dansLaScene, meteoQuiTient, vitesseDuTrajet } from './meteoDuTrajet';
 import { PERIL_DIFFERE } from './genresDuTrajet';
@@ -178,6 +179,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   if (ferme !== null) return ferme;
   // MyEdO/game#7023
   if (!routesConnues(s.worldMap!, from.id, ctx).some((r) => r.id === route.id)) return { motif: 'destinationInconnue' };
+  if (opts.propulsion !== undefined && !propulsionsAuDepart(s, route, mode, catalogueDu(s)).includes(opts.propulsion)) return { motif: 'modeNonDesservi' };
   const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts) ?? (parLesEaux(route, mode, catalogueDu(s)) ? refusDEntrer(s, 'eaux') : null);
   if (refus !== null || !routeEnMer(route, catalogueDu(s))) return refus;
   // Lustria 87 l.75
@@ -188,10 +190,23 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   return refusDuDepartEnMer(() => s, route.voie?.id);
 }
 
-/** Les voyageurs paient `peages` sous de cuivre de péages et d'octrois de leur `cotisation` (`payFromGroup`, motif `peage`), par
- *  avance ; chaque porteur débité reçoit son fait d'argent au journal. EDOC 059 l.9 ; MyEdO/game#7624 */
-export function payerLesPeages(get: Get, set: Set, peages: number, cotisation?: Parameters<typeof payFromGroup>[4]): void {
-  get().ecrireAuJournal(garanti(payFromGroup(get, set, fromBrass(peages), { motif: 'peage', source: { libelle: t('tour.journal.peages') } }, cotisation), 'péages', 'péages payables (`refusDuTrajet`)').faits);
+/** Close avant le soir, la journée de route garde ses repos et ses arrêts : ils mènent au crépuscule la halte de jour du trajet par voie
+ *  terrestre, dont la clôture suit (`continueTravelDayAfterCascade`). Rend `false` là où la halte s'ouvre tout de suite. Valeur maison.
+ *  LDB 51 l.195 ; MyEdO/game#2552 */
+function arretsJusquAuSoir(get: Get, set: Set, land: LandDayContext): boolean {
+  const { gameTime, catalogue } = get();
+  if (!isTravelDaylight(gameTime, catalogue)) return false;
+  const arrets = avancerLeTrajet(get, minutesUntilNext(gameTime, duskMinute(catalogue)));
+  set({ travelPlan: { ...garanti(get().travelPlan, 'arretsJusquAuSoir', 'trajet en cours'), land } });
+  jouerLaJournee(get, set, arrets, { title: t('tf.titreDuJour'), purpose: 'travelDay' }, false);
+  return true;
+}
+
+/** Les voyageurs paient les péages et octrois de leur devis, de leur `cotisation` (`payFromGroup`, motif `peage`), par avance,
+ *  aux parts réglées du passage (`Depense.parts`), qu'ils paient ensuite ; chaque porteur débité reçoit son fait d'argent au journal. EDOC 059 l.9 ; MyEdO/game#7624 */
+export function payerLesPeages(get: Get, set: Set, { peages, passage }: Pick<DevisDeTrajet, 'peages' | 'passage'>, cotisation?: Parameters<typeof payFromGroup>[4]): void {
+  if (!peages) return;
+  get().ecrireAuJournal(garanti(payFromGroup(get, set, fromBrass(peages), { motif: 'peage', source: { libelle: t('tour.journal.peages') }, parts: 'passage', suite: !!passage?.cost }, cotisation), 'péages', 'péages payables (`refusDuTrajet`)').faits);
 }
 
 /** Démarre un voyage depuis le lieu courant le long d'une route de la carte. */
@@ -223,13 +238,13 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   }
   if (parLesEaux(route, mode, catalogue) && !franchirLEntree(get, set, 'eaux', { verbe: 'partirEnVoyage', args: [routeId, mode, { ...opts }] })) return;
   laisserLesSedentaires(get, set, 'groupe');
-  if (devis.peages) payerLesPeages(get, set, devis.peages);
+  payerLesPeages(get, set, devis);
   prendreLePassage(get, set, 'groupe', mode, devis.passage);
 
   // Route MARITIME (MDG 59-81) : se voyage sur le NAVIRE DE CAMPAGNE — mode 'mer', distance en
   // MILLES, résolution du jour déléguée à `voyageEnMer/` (météo/vent, Tests d'équipage, événements).
   if (mode === 'mer') {
-    const seaOpts = { pace: opts.rythme, cadence: opts.cadence };
+    const seaOpts = { pace: opts.rythme, propulsion: opts.propulsion, cadence: opts.cadence };
 
     // Le navire appareille : il n'est plus à quai (`escale`, posé à l'accostage), le constructeur de navires, les
     // rations et les altérations du marché de l'escale sont levés. MDG 79 l.171, l.173, l.174, l.180, l.181
@@ -258,7 +273,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // EER 014 l.7-45 : un vol part de même, sans passage à payer.
   if (devis.coqueFluviale || devis.coqueAerienne) {
     const eaux = devis.coqueAerienne ? 'air' : 'fleuve';
-    const navirePlan = garanti((eaux === 'air' ? buildAirPlan : buildRiverPlan)(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence, rythme: opts.rythme }),
+    const navirePlan = garanti((eaux === 'air' ? buildAirPlan : buildRiverPlan)(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence, rythme: opts.rythme, propulsion: opts.propulsion }),
       routeId, 'plan de descente ou de vol');
     const { vessel } = get();
     const appareillage: Partial<Pick<Jeu, 'vessel'>> = {};
@@ -398,8 +413,9 @@ export function runTravelDays(get: Get, set: Set): void {
     }
     if (plan.stage?.reposAuCamp === 'du') {
       // Le soir du camp, la nuit d'abord : le jour de repos est celui du matin qui vient. DSLF 119 l.39
-      if (heuresDeRoute(hoursTravelledToday(get())) > 0) openRouteHalt(get, set, route, []);
-      else resterAuCamp(get, set, recap);
+      if (heuresDeRoute(hoursTravelledToday(get())) > 0) {
+        if (!arretsJusquAuSoir(get, set, { marchHeroes: [] })) openRouteHalt(get, set, route, []);
+      } else resterAuCamp(get, set, recap);
       return;
     }
     if (plan.stage?.reposAuCamp === 'pris') { finirLeJourAuCamp(get, set); continue; }
@@ -457,7 +473,7 @@ export function runTravelDays(get: Get, set: Set): void {
     // Budget du jour épuisé — la reprise d'un jour interrompu, clos au log par `reprendreLeVoyage` : la halte
     // de nuit, sans jour de 0 h (LDB 51 l.195).
     if (budget < 1e-9) {
-      openRouteHalt(get, set, route, []);
+      if (!arretsJusquAuSoir(get, set, { marchHeroes: [] })) openRouteHalt(get, set, route, []);
       return;
     }
 
@@ -637,6 +653,7 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     jouerLaJournee(get, set, nightBands(marche, get), { title: t('step.marcheForcee'), purpose: 'travelDay' }, false);
     return true;
   }
+  if (!interrompu && !arrived && route && ctx && arretsJusquAuSoir(get, set, { ...ctx, forcedPaceResult: undefined })) return true;
   // Chaque sortie du jour (interruption, arrivée, halte) part avec ses événements rangés (#4005).
   if (recapDay) rangerLesEvenements(get, set, recapDay);
   // Le Plein air ou le camp réussi de l'Étape en cours dispense chacune de ses nuits. EDOC 053 l.15 ; DSLF 119 l.33

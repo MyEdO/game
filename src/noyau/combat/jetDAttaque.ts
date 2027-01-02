@@ -43,7 +43,7 @@ import { attackWeaponOf, firedWeapon } from './arme';
 import { lancerLAttaque } from './lancement';
 import { plancherOpposeForce, porteeDuCoup, retientSesCoups } from './oppositionDuCoup';
 import { jeterLAttaqueEnAttente } from './resolution';
-import { bouclierDuBinomeEnDefense } from './surnombre';
+import { bouclierQuiCouvre } from './surnombre';
 import { clearApproachMoves } from './tourPilote';
 import { rederivePassiveAttack, attaqueDuTest } from '../../engine/attaqueSansOpposition';
 import { placeCombatant } from '../monde/spawn';
@@ -123,7 +123,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     const jet = jetDeLAttaque(s, p, actor, target);
     const cible = cibleDe(pose);
     const atk2 = jeterLeDe(jet, jeterAuDe(cat)(jet, cible), cible, pose.base, undefined, cat);
-    return { result: rederiveAttack(resolveTrapping, s, actor, target, { ...p, localisationAuPalier: undefined }, atk2, cat), localisationAuPalier: undefined, lieuDuCritique: undefined };
+    return { result: rederiveAttack(resolveTrapping, s, actor, target, { ...p, localisationChoisie: undefined }, atk2, cat), localisationChoisie: undefined, lieuDuCritique: undefined };
   },
   // 2ᵉ frappe du Maniement de deux armes : un jet IMPOSÉ (d100 inversé), engagé dès que la cible est choisie.
   // LDB 10 l.763-769
@@ -220,8 +220,8 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
   const r = p.result!;
   const compo = frozenDifficulty(r.attackerDetail);
   const { dmgProxy } = r;
-  const retenu = retientSesCoups(s, p.withhold);
-  const lieu = p.localisationAuPalier ?? p.location ?? undefined;
+  const retenu = retientSesCoups(s, p.withhold, attacker, target);
+  const lieu = p.localisationChoisie ?? p.location ?? undefined;
   if (!compo) {
     // Symétrie avec `rederivePassiveAttack` : une re-dérivation qui recompose faute de Difficulté
     // transportée ne peut pas être SILENCIEUSE (patron `REDERIVATIONS`).
@@ -241,7 +241,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
     // La Compétence substituée vient du jet de défense figé. LDB 09 l.207, l.287 ; DPG 28 l.23 ; EW 19 l.116
     const sub = r.opposant !== undefined ? defenseDuPilote({ ...s, catalogue: cat }, garanti(inBattleId(s.battle, r.opposant), r.opposant, 'pilote opposé'), target)
       : dd.competenceSubstituee && substitutionJetee(target, dd.competenceSubstituee, cat);
-    const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
+    const binome = combatants ? bouclierQuiCouvre(scene, combatants, target, attacker, weapon, cat) : undefined;
     return weapon.type === 'distance'
       ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, p.distanceTiles, lieu, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, retenu, binome, cat, frozenDifficulty(dd))
       : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, lieu, [], p.defenseEnv, dmgProxy, r.parryWeapon, retenu, sub, compo, binome, cat, frozenDifficulty(dd));

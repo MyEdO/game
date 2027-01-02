@@ -15,6 +15,7 @@ import { SERVITEUR_DIVIN } from '../../../../engine/ops/contexte';
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { champsRevelesSchema, natureDesLieuxSchema, zoneShapeSchema } from '../../../../data/schemas/grammaire/mecanique/valeursDOp';
+import { domainCircumstanceSchema } from '../../../../data/schemas/grammaire/valeurs/circonstances';
 import { pendant } from '../portees';
 import { traitLisible } from '../../../../engine/traits/dispatch';
 import { type MotsDesOps, humanizeOp } from '../../humanize';
@@ -100,6 +101,7 @@ export const MOTS_DE_LA_SCENE = {
         + (o.pose.dr === undefined ? '' : t('codex.op.phenomene.dr', { dr: humanizeFormula(o.pose.dr, cat) }))
         + (o.pose.ventsDeMagie ? t('codex.op.phenomene.vents', { vents: listeEt(o.pose.ventsDeMagie.map((id) => refLabel('domains', { id }, undefined, cat))) }) : '')] : []),
       ...(o.fluxSansMaitre ? [t('codex.op.phenomene.fluxSansMaitre')] : []),
+      ...(o.circonstance ? [t('codex.op.phenomene.circonstance', { circonstance: libelleDeValeur(domainCircumstanceSchema, o.circonstance) })] : []),
       ...(o.neutralise ? [t('codex.op.phenomene.neutralise', { phenomenes: noms(o.neutralise) })] : []),
     ];
     return listeEt(clauses) + (o.auLieu ? t('codex.op.phenomene.auLieu') : '') + (o.aDemeure ? t(o.voisin ? `codex.op.phenomene.voisin.${o.voisin.sens}` : 'codex.op.phenomene.aDemeure') : '')
@@ -192,7 +194,7 @@ export const MOTS_DE_LA_SCENE = {
   porteDuDecor: (o, cat) => o.geste !== 'deverrouiller' ? t(`codex.op.porteDuDecor.${o.geste}`)
     : t('codex.op.porteDuDecor.deverrouiller', { n: humanizeFormula(o.count ?? 1, cat), compte: Number(o.count ?? 1) }) + (o.saufMagique ? t('codex.op.porteDuDecor.saufMagique') : ''),
   piegeAlentour: (o) => t(`codex.op.piegeAlentour.${o.geste}`),
-  feuDuDecor: (o) => t(`codex.op.feuDuDecor.${o.geste}`) + (o.influence ? t('codex.op.feuDuDecor.influence', { degre: libelleDeValeur(exposureLevelSchema, o.influence) }) : '') + (o.max ? t('codex.op.feuDuDecor.max', { n: o.max }) : '') + (o.portes ? t('codex.op.feuDuDecor.portes') : '') + (o.abritees ? t('codex.op.feuDuDecor.abritees') : '') + (o.inextinguible && o.geste !== 'consumer' ? t(`codex.op.feuDuDecor.inextinguible.${o.geste}`) : ''),
+  feuDuDecor: (o) => t(`codex.op.feuDuDecor.${o.geste}`) + (o.influence ? t('codex.op.feuDuDecor.influence', { degre: libelleDeValeur(exposureLevelSchema, o.influence) }) : '') + (o.max ? t('codex.op.feuDuDecor.max', { n: o.max }) : '') + (o.portes ? t('codex.op.feuDuDecor.portes') : '') + (o.abritees ? t('codex.op.feuDuDecor.abritees') : '') + (o.inextinguible && (o.geste === 'allumer' || o.geste === 'eteindre') ? t(`codex.op.feuDuDecor.inextinguible.${o.geste}`) : ''),
   reveler: (o, cat) => revelation(o, cat),
   poserLEtatDuLieu: (o, cat) => t(`codex.op.poserLEtatDuLieu.${o.etatDuLieu}`, { duration: t(`codex.op.poserLEtatDuLieu.${o.duration.unite}`, { n: humanizeFormula(o.duration.n, cat) }) }),
 } satisfies Partial<MotsDesOps>;

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
-import { gabaritDObjet } from './items/gabarit';
 import { armeAuProfilDeLaForme, conjureFormOptions, specDArmeInvoquee, type OpDArmeAuProfil } from './conjuredWeapons';
 import type { Combatant } from './types';
 
@@ -55,37 +54,25 @@ describe('Formes d’arme invoquée', () => {
     expect(conjureFormOptions(lanceur, cat)).toEqual([{ weapon: 'rapiere-du-banc', group: 'escrime' }]);
   });
 
-  // LDB 47 l.319
-  it('retient la même arme privée lorsque son catalogue supplante Inoffensive', () => {
+  // LDB 47 l.321 ; #2240
+  it('prend la forme d’un bouclier ou d’une arme Inoffensive, jamais celle d’un objet magique ni d’une arme improvisée', () => {
     const source = { book: 'livre-de-base', page: 1 } as const;
-    const inoffensive = {
-      id: 'inoffensive', type: 'qualities', label: 'Inoffensive', polarite: 'defaut', subType: 'arme', source,
-      passive: [{ op: 'weaponDamageMod', armureDoublee: true, sansMinimumDeBlessure: true }],
-    } satisfies NonNullable<LivreDeTest['qualities.json']>[number];
-    const atout = {
-      id: 'qualite-d-invocation-du-banc', type: 'qualities', label: 'Atout du banc',
-      polarite: 'atout', subType: 'arme', source,
-    } as const;
-    const catalogueDesQualites = catalogueDeTest({ 'qualities.json': [inoffensive, atout] });
-    const atoutId = jugerSousCatalogue(catalogueDesQualites, () => idDe('quality').parse(atout.id));
-    const arme = {
-      id: 'arme-a-invoquer-du-banc', type: 'trappings', label: 'Arme à invoquer du banc', accord: 'feminin', source,
-      categorie: 'melee', subType: { id: 'base' }, availability: null, price: null,
-      qualities: [{ id: 'inoffensive' }, { id: atoutId }],
-    } satisfies NonNullable<LivreDeTest['trappings.json']>[number];
-    const a = catalogueDeTest({
-      'trappings.json': [arme],
-      'qualities.json': [inoffensive, { ...atout, capabilities: { beats: ['inoffensive'] } }],
+    const qualite = (id: string, plus: object) => ({ id, type: 'qualities', label: id, polarite: 'atout', subType: 'arme', source, ...plus });
+    const arme = (id: string, plus: object) => ({
+      id, type: 'trappings', label: id, accord: 'feminin', source, categorie: 'melee', subType: { id: 'base' }, availability: null, price: null, qualities: [], ...plus,
     });
-    const b = catalogueDeTest({ 'trappings.json': [arme], 'qualities.json': [inoffensive, atout] });
-
-    expect(gabaritDObjet(arme.id, undefined, undefined, a)).toMatchObject({ trappingId: arme.id });
-    expect(gabaritDObjet(arme.id, undefined, undefined, b)).toMatchObject({ trappingId: arme.id });
-    const lanceur = { skills: [] } satisfies Pick<Combatant, 'skills'>;
-    const formeLocale = [{ weapon: arme.id, group: 'base' }];
-    expect(conjureFormOptions(lanceur, a)).toEqual(formeLocale);
-    expect(conjureFormOptions(lanceur, b)).toEqual([{ weapon: 'arme-simple', group: 'base' }]);
-    expect(conjureFormOptions(lanceur, a)).toEqual(formeLocale);
+    const cat = catalogueDeTest({
+      'qualities.json': [
+        qualite('sans-mal-du-banc', { passive: [{ op: 'weaponDamageMod', armureDoublee: true, sansMinimumDeBlessure: true }] }),
+        qualite('aura-du-banc', { capabilities: { objetMagique: true } }),
+      ],
+      'trappings.json': [
+        arme('masse-du-banc', {}), arme('targe-du-banc', { shield: true }), arme('canif-du-banc', { qualities: [{ id: 'sans-mal-du-banc' }] }),
+        arme('relique-du-banc', { artefact: { id: 'arme' } }), arme('lame-enchantee-du-banc', { qualities: [{ id: 'aura-du-banc' }] }),
+        arme('tabouret-du-banc', { improvised: true }),
+      ],
+    } as unknown as LivreDeTest);
+    expect(conjureFormOptions({ skills: [] }, cat).map((f) => f.weapon)).toEqual(['masse-du-banc', 'targe-du-banc', 'canif-du-banc']);
   });
 
   describe('au profil de sa forme : CRB 070 l.415', () => {

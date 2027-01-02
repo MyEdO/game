@@ -51,7 +51,6 @@ import { type OvercastSource, missileOvercastDamageBonus, overcastSourceOf, over
 import { politiqueDIncantation } from './politiqueDIncantation';
 import { chaosDomainOf } from './combatFeatures/dispatch';
 import { domainMissileMods, domainSeaFocalisationDoubled, domainSeaWidensCritFumble } from './domainAttributes';
-import type { WindContext } from './domainAttributes';
 import { favoriDuFlux, environmentWidensCrit } from './magicEnvironment';
 import type { MagicEnvironment } from './magicEnvironment';
 import { pasSousLeContrecoup } from './contrecoup';
@@ -125,6 +124,7 @@ import {
 } from './canauxDeMagie';
 import { lieuDeLaTouche } from './toucheResolue';
 import { traitsAgissants } from './suspension';
+import { traitCapability } from './traits/dispatch';
 
 /** Les lignes de DR propres à un Test de la famille Incantation, SOURCE UNIQUE de ce que le moteur compte et de ce que
  *  l'écran montre. `toujours` : armure, robe d'un autre Domaine (`robeDUnAutreDomaine`)
@@ -227,9 +227,6 @@ export function resolveCasting(
   extraMod = 0,
   /** Magie des mers (MDG 11 l.7-15) : contexte navigation + vent, fourni par l'appelant. */
   sea: { atSea?: boolean; wind?: string | null } = {},
-  /** Rubrique de VENT du Domaine (`VDM 23 l.25-33` et ses 7 homologues) : circonstances du monde
-   *  courant, fournies par l'appelant (état). */
-  wind: WindContext = {},
   /** Magie ENVIRONNEMENTALE (`VDM 84-93` ; EER 040 l.15 ; EER 084 l.7-423) : état magique du LIEU
    *  (palier de Saturation + phénomènes arcaniques présents), fourni par l'appelant (état). */
   env: MagieDuTest,
@@ -246,7 +243,7 @@ export function resolveCasting(
   if (info.sansTest) return lancementDeLObjet(caster, spell, env, niMods, toucheParLIncantation(spell) ? deTombe(de, { porteur: null, teste: testDuLancement(caster, spell, cat).teste }, cibleDuTest(0)).roll : 0, cat);
   if (!cible) return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   const jet = jeterLeDe({ porteur: caster.id, ...testDuLancement(caster, spell, cat) }, de, cible, undefined, getTestPolicy(cat), cat);
-  const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env }, cat);
+  const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, env }, cat);
   // Malepierre (`LDB 46 l.176`, règle INCONDITIONNELLE) : doublement du DR obtenu tant que
   // la réserve de NI de l'objet PORTÉ n'est pas épuisée. Lecture SEULE ici (`malepierreReserveOf`) ;
   // l'écriture de la réserve (`consumeMalepierre`) vit au site de résolution (state layer), sur
@@ -339,7 +336,7 @@ function jugeDeLIncantation(
   const info = castInfo(spell);
   const ni = info.requireNI || (spell.lecture && !estUneRune(spell)) ? garanti(castingNumberOf(spell, env, niMods, caster, cat), spell.id, 'NI du Sort incanté') : undefined;
   const elargiEnMer = domainSeaWidensCritFumble(auVentDuLieu(caster, spell, env, cat), atSea, cat);
-  const elargiAuLieu = !castInfoIsPrayer(spell) && environmentWidensCrit(env, cat);
+  const elargiAuLieu = !castInfoIsPrayer(spell) && (environmentWidensCrit(env, cat) || traitCapability(caster, 'critiqueAuZero', cat));
   const favori = favoriDuFlux(spell, env, caster, cat);
   const reserve = reserveAuDr(caster, spell, cat);
   // `base` : le Niveau de Compétence du lanceur, RELU à sa source canonique — jamais `t.base`, que le
@@ -656,8 +653,6 @@ export function resolveMagicMissile(
   /** Magie des mers (MDG 11 l.7-15) : le Projectile magique EST un Test d'Incantation
    *  (LDB 46 l.24 : « Pour lancer un Sort, effectuez un Test de Langue (Magick) ») — même contexte que `resolveCasting`. */
   sea: { atSea?: boolean; wind?: string | null } = {},
-  /** Rubrique de VENT du Domaine — même contexte que `resolveCasting`. */
-  wind: WindContext = {},
   /** Magie ENVIRONNEMENTALE (`VDM 85`) — même contexte que `resolveCasting`. */
   env: MagieDuTest,
   cat: Catalogue = catalogueDuProcessus(),
@@ -665,7 +660,7 @@ export function resolveMagicMissile(
   /** Même cible que `resolveCasting`. */
   cible: Cible | null | undefined = undefined,
 ): MissileResult {
-  const cr = resolveCasting(caster, spell, de, castInfo(spell).difficulty, extraMod, sea, wind, env, undefined, cat, sources, cible);
+  const cr = resolveCasting(caster, spell, de, castInfo(spell).difficulty, extraMod, sea, env, undefined, cat, sources, cible);
   return evaluateMissile(caster, target, spell, cr, undefined, undefined, cat);
 }
 

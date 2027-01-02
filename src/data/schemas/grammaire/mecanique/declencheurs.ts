@@ -147,8 +147,9 @@ export const effectTriggerSchema = enumNomme({
   onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie',
   /** Un adversaire, en `victime`, vient de réussir un Sort (`sortLance`), ses Contre-sorts joués, avant qu'il n'agisse (`eprouverLeSortAcquis`). VDM 96 l.101 */
   onSortAdverse: 'Quand un adversaire réussit un Sort',
-  /** Le PORTEUR vient de gagner son Distraire contre la victime (`resolveDistraire`). LDB 10 l.362 ; CRB 021 l.199 */
-  onDistraction: 'En distrayant un adversaire',
+  /** Le PORTEUR vient de gagner la ruse de son Talent contre la victime (`jouerLaRuse`), au DR net du Test opposé. LDB 10 l.95, l.362, l.451 ;
+   *  CRB 021 l.199 */
+  onRuse: 'En trompant un adversaire par sa ruse',
   /** Le PORTEUR vient d'être arrosé à pleine contenance (`aspergerDEau`). VDM 63 l.65 */
   onAsperge: 'Arrosé d’eau',
   /** Une rencontre du voyage survient au groupe du PORTEUR (`jouerLaRencontre`). DSLF 079 l.69 */

@@ -87,6 +87,7 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'miscast-majeure-vdm': { die: { n: 1, sides: 100 }, ref: 'VDM 10 l.248' },
   'miscast-mineure-crb': { die: { n: 1, sides: 100 }, ref: 'CRB 070 l.161' },
   'miscast-majeure-crb': { die: { n: 1, sides: 100 }, ref: 'CRB 070 l.186' },
+  'miscast-grimoire': { die: { n: 1, sides: 100 }, ref: 'VDM 76 l.36' },
   'miscast-waaagh': { die: { n: 1, sides: 100 }, ref: 'TT 11 l.59' },
   'miscast-colere': { die: { n: 1, sides: 100 }, ref: 'LDB 40 l.54' },
   'mendier-ennuis': { die: { n: 1, sides: 10 }, ref: 'maison, LDB 09 l.97' },

@@ -62,6 +62,8 @@ import { repartirLeButin } from '../affairesDesMorts';
 import { receveursDuButin } from '../lieutenants';
 import { ouvrirLaFinDeLaBataille, sansDebutDeRound } from './contagionsDeFin';
 import { payerLOffrande } from '../objetsDuScenario';
+import { jeterLesBombes } from './mecheDEngin';
+import { centiemesDuButin, garderLesNaviresPris } from '../navirePris';
 
 /** Fin de combat : réécrit l'état persistant de chaque héros (Blessures, critiques, mort, États
  *  persistants) vers sa copie de place, `party` ou la réserve de sa compagnie (`herosPlaces`, #5251, #5252). Idempotent ;
@@ -75,6 +77,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // Effets « fin de combat » authorés de chaque combattant survivant (inerte tant qu'aucune donnée ne
   // porte un effet `onCombatEnd`) → collectés dans le journal de fin de combat.
   const endLines: EntreeDuJournal[] = [];
+  jeterLesBombes(get, battle.combatants, endLines);
   rappelerSansLanceur(get, set);
   rappelerLesFinsDeTour(get, set);
   emitCombatEvent('onCombatEnd', {
@@ -303,7 +306,7 @@ function reporterLaBataille(get: Get, set: SetFn): PertesDesCamps {
 }
 
 /** Ce que le camp vainqueur `camp` prend aux camps battus de la bataille (`BattleState.butinDesVaincus`) : leurs Bourses, versées à sa
- *  compagnie (`verserLesBourses`), leurs dépouilles (`butinDesVaincus`), sans butin déclaré ce qu'ils tenaient des siens, et qui peut les recevoir (`receveursDuButin`) : le groupe,
+ *  compagnie (`verserLesBourses`), leurs navires (`garderLesNaviresPris`), leurs dépouilles (`butinDesVaincus`), sans butin déclaré ce qu'ils tenaient des siens, et qui peut les recevoir (`receveursDuButin`) : le groupe,
  *  sinon la bande que tient un joueur (`bandeTenue`), à la table ou non ; sans elle, personne ne les prend.
  *  MyEdO/game#6358 ; MyEdO/game#7875 ; MyEdO/game#5042 */
 function partDuVainqueur(get: Get, set: SetFn, camp: CampDeLaRencontre, issues: IssuesDesCamps): { receveurs: Combatant[]; depouilles: LootGear[]; bourses: number } {
@@ -315,7 +318,8 @@ function partDuVainqueur(get: Get, set: SetFn, camp: CampDeLaRencontre, issues: 
   const bande = compagnieDeLaPlace(s, garanti(placeDuHeros(s, membres[0].id), membres[0].id, 'place du vainqueur'));
   const vaincus = vaincusADepouiller(combatants, campsBattus(issues), survivantsPlaces(s), s.catalogue);
   const depouilles = butinDesVaincus(vaincus, s.forgerUnId, s.catalogue, ouvert ? undefined : new Set(membres.map((h) => h.id)));
-  const bourses = ouvert ? verserLesBourses(get, set, vaincus, bande) : 0;
+  const bourses = ouvert ? verserLesBourses(get, set, vaincus, bande, camp === 'groupe' ? centiemesDuButin(s, campsBattus(issues), s.catalogue) : 0) : 0;
+  if (ouvert && camp === 'groupe') garderLesNaviresPris(get, set, campsBattus(issues));
   return { receveurs: receveursDuButin(get(), membres.map((h) => garanti(membreParId(get(), h.id), h.id, 'vainqueur')), effectifDeLaCompagnie(get(), bande)), depouilles, bourses };
 }
 

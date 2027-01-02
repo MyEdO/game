@@ -8,6 +8,7 @@ import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/ca
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { Combatant, Difficulty } from '../../engine/types';
+import { modeleDe } from '../../engine/modeleDeProgression';
 import { effetDeLActivite, joue, prendLesRevenus } from '../../engine/effetsDActivite';
 import type { ActivityDef } from '../../engine/equipageDEtape';
 import type { Jeu } from '../etat';
@@ -70,12 +71,16 @@ export const activiteDeLEdition = (h: Pick<Combatant, 'progression'>, genre: 'pa
 export const activiteDOuvrage = (h: Pick<Combatant, 'progression'>, cat: Catalogue): (ActivityDef & { flow: NonNullable<ActivityDef['flow']> }) | undefined =>
   collectionDuCatalogue('activities', cat).find((a): a is EntreeDuDataset<'activities'> & { flow: NonNullable<ActivityDef['flow']> } => commandeDOuvrage(a) !== undefined && offertSousLeCatalogue(a, cleDeProgression(h), cat));
 
+/** L'Activité change-t-elle de Carrière, par opposition au passage de niveau ? LDB 23 l.106 ; CRB 048 l.72 */
+export const changeDeCarriere = (a: ActivityDef): boolean => effetDeLActivite(a, 'changerDeCarriere')?.porte === 'carriere';
+
 /** L'Activité que joue le passage de `hero` vers le niveau `newLevel` de `newCareer` : celle du passage au niveau suivant de
  *  sa carrière, ou à une autre entrée de son niveau (`changerDeCarriere`, `niveau`), sinon celle du changement (`carriere`) ; `undefined` quand le catalogue de
- *  son édition n'en porte pas (`activiteDuVerbe`), ou sous la règle `interlude-avancement-par-endeavour` éteinte.
- *  CRB 048 l.45, l.72 ; #7492 */
-export function activiteDuChangement(hero: Combatant, newCareer: string, newLevel: number, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined {
-  if (!regle('interlude-avancement-par-endeavour', cat)) return undefined;
+ *  son édition n'en porte pas (`activiteDuVerbe`), ou sous la règle `interlude-avancement-par-endeavour` éteinte. Celle que son modèle
+ *  rend facultative ne joue que demandée (`parActivite`). LDB 23 l.106 ; CRB 048 l.45, l.72 ; #7492 */
+export function activiteDuChangement(hero: Combatant, newCareer: string, newLevel: number, cat: Catalogue = catalogueDuProcessus(), parActivite = false): ActivityDef | undefined {
+  const facultative = modeleDe(hero).changement.parActivite !== undefined;
+  if (facultative !== parActivite || regle(facultative ? 'avancement-reconnu-en-jeu' : 'interlude-avancement-par-endeavour', cat) === facultative) return undefined;
   const niveau = hero.careerLevel ?? 1;
   const passage = newCareer === (hero.career ?? '') && (newLevel === niveau || newLevel === niveau + 1);
   return activiteDuVerbe(hero, (a) => effetDeLActivite(a, 'changerDeCarriere')?.porte === (passage ? 'niveau' : 'carriere'), cat);

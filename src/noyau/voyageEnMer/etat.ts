@@ -33,9 +33,9 @@ export interface SeaBoarding {
   tributLivre?: Extract<GameOp, { op: 'navireHostile' }>['tributLivre'];
 }
 
-/** Crise NAVALE en cours (un Test d'équipage par manche jusqu'à l'issue). */
+/** Crise NAVALE en cours (un Test d'équipage par manche jusqu'à l'issue) ; `cabestan`, le DR cumulé à lever l'Ancre. MDG 56 l.21 */
 export type SeaCrisis =
-  | { kind: 'poursuite'; label: string; distance: number; escapeAt: number; foeM: number; foeTest: RefDesignee; foeSkill: number }
+  | { kind: 'poursuite'; label: string; distance: number; escapeAt: number; foeM: number; foeTest: RefDesignee; foeSkill: number; cabestan?: number }
   | { kind: 'tourbillon'; label: string; whirlpoolId: string; need: number; progress: number };
 
 /** État NAVAL d'un TravelPlan (route `sea`) — persiste dans la save avec le plan. Un jour de voyage

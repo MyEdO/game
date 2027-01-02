@@ -12,6 +12,7 @@ import {
   prudenceDuConduitSchema,
   attaqueAIssueSchema,
   palierDuJetSchema,
+  mauxTusSchema,
 } from '../valeurs/enums';
 import { ouReserve, perSLSchema } from '../valeurs/plages';
 import { difficultySchema } from '../valeurs/difficulte';
@@ -70,7 +71,7 @@ import {
   groupeDeLEffetSchema,
   META_DU_GROUPE_DE_L_EFFET,
 } from './valeursDOp';
-import { testDeReperageSchema, flowTestSchema, champsDePorteeDuTest, conditionDuTestSchema } from './tests';
+import { testDeReperageSchema, flowTestSchema, champsDePorteeDuTest, conditionDuTestSchema, menaceSchema } from './tests';
 import type { TirageDeCible } from './valeursDOp';
 import type { ConditionDuTest } from './tests';
 
@@ -169,8 +170,9 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
     durationMinutes: formulaSchema.optional(),
     durationHours: formulaSchema.optional(),
     jusquALaFinDuProchainTour: CHAMPS_D_ECHEANCE.jusquALaFinDuProchainTour,
+    finDeRencontre: z.literal(true).optional(),
     pourLaProchaineAventure: champsDuModExecute.pourLaProchaineAventure,
-  }, { op: { label: "opération" }, trait: { label: "Trait" }, indice: { label: "Indice du porteur" }, choix: { label: "Choisir la spécialisation" }, sAjoute: { label: "s’ajoute", hint: "L’Indice s’ajoute à la Peur que le porteur inspire déjà" }, remplace: { label: "à la place du sien", hint: "Le même Trait déjà porté se tait tant que celui-ci dure" }, target: { label: "Cible tirée" }, indiceParDR: { label: "Indice par DR" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, jusquALaFinDuProchainTour: META_D_ECHEANCE.jusquALaFinDuProchainTour, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }, raffinementDeCatalogue((lire) => {
+  }, { op: { label: "opération" }, trait: { label: "Trait" }, indice: { label: "Indice du porteur" }, choix: { label: "Choisir la spécialisation" }, sAjoute: { label: "s’ajoute", hint: "L’Indice s’ajoute à la Peur que le porteur inspire déjà" }, remplace: { label: "à la place du sien", hint: "Le même Trait déjà porté se tait tant que celui-ci dure" }, target: { label: "Cible tirée" }, indiceParDR: { label: "Indice par DR" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, jusquALaFinDuProchainTour: META_D_ECHEANCE.jusquALaFinDuProchainTour, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }, raffinementDeCatalogue((lire) => {
     const { specAuCatalogue } = lire.specialisations('trait');
     const cat = lire.catalogueLu('trait', 'obsessions.json', 'tables.json');
     const lireLeTrait = (id: string) => entreeDe('traits', id, cat());
@@ -462,11 +464,28 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
   detourneDeLAuteur: nommerChamps(z.strictObject({ op: z.literal('detourneDeLAuteur'), connu: z.string().min(1).optional(), effet: effetDurableSchema.optional(), jusquALaChute: z.literal(true).optional(), avertit: z.literal(true).optional(), sansEcheance: z.literal(true).optional(), manoeuvre: ref('maneuver').optional(), finDeRencontre: z.literal(true).optional(), permises: formulaSchema.optional() }), {
     op: { label: 'opération' }, connu: { label: 'personne connue désignée', hint: 'Vide : l’auteur', texte: { regime: 'technique' } }, effet: { label: 'effet durable' }, jusquALaChute: { label: 'prend fin quand tombe sa nouvelle cible' }, avertit: { label: 'l’en avertit une fois, puis le laisse faire' }, sansEcheance: { label: 'jusqu’à ce qu’il soit levé' }, manoeuvre: { label: 'par cette seule manœuvre' }, finDeRencontre: { label: 'prend fin avec la rencontre' }, permises: { label: 'attaques encore permises', hint: 'Vide : aucune', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   }),
-  /** `inattaquable` — passif : aucune attaque de qui est des `groupes`, de quiconque sans eux, ne prend le porteur pour cible (`inattaquable`,
-   *  `engine/conditions.ts`) ; une zone le couvre encore. MSR 54 l.183 ; VDM 57 l.199 */
-  inattaquable: nommerChamps(z.strictObject({ op: z.literal('inattaquable'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional() }), {
-    op: { label: 'opération' }, groupes: { label: 'pour ces Groupes', hint: 'Absents : pour quiconque', texte: { regime: 'technique' } },
+  /** `inattaquable` — passif : aucune attaque de qui est des `groupes`, ou de quiconque sans eux, ne prend le porteur pour cible (`inattaquable`,
+   *  `engine/conditions.ts`) ; une zone le couvre encore. `sansEsprit` : qui a une Intelligence passe outre ; `saufRiposte` : ceux que le porteur
+   *  a attaqués ce Round aussi ; `siAutreCible` : tant qu'un autre de ses adversaires se tient aussi près (`detourneDe`, `engine/engagement.ts`).
+   *  MSR 54 l.183 ; VDM 57 l.199 ; ADE3 81 l.15 ; ADE3 87 l.11 */
+  inattaquable: nommerChamps(z.strictObject({
+    op: z.literal('inattaquable'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
+    sansEsprit: z.literal(true).optional(), saufRiposte: z.literal(true).optional(), siAutreCible: z.literal(true).optional(),
+  }), {
+    op: { label: 'opération' }, groupes: { label: 'pour ces Groupes', hint: 'Absents : pour quiconque', texte: { regime: 'technique' }, neuve: [''] },
+    sansEsprit: { label: 'sauf qui a une Intelligence' }, saufRiposte: { label: 'sauf qui le porteur attaque', hint: 'Dans le Round' },
+    siAutreCible: { label: 'tant qu’une autre cible est aussi proche' },
   }),
+  /** `coupsMenages` — passif : qui est des `groupes` ne vise le porteur d'aucun tir ni Projectile magique, et retient ses coups contre lui
+   *  (`estMenage`, `engine/conditions.ts`). VDM 95 l.95 */
+  coupsMenages: nommerChamps(z.strictObject({ op: z.literal('coupsMenages'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }) }), {
+    op: { label: 'opération' }, groupes: { label: 'Groupes qui le ménagent', texte: { regime: 'technique' }, neuve: [''] },
+  }),
+  /** `ignorerLesRegles` — passif : les lignes des `regles` chiffrées ne s'appliquent pas au porteur (`reglesIgnorees`). ADE3 87 l.15 */
+  ignorerLesRegles: nommerChamps(z.strictObject({ op: z.literal('ignorerLesRegles'), regles: refs('regle', { min: 1 }) }), { op: { label: 'opération' }, regles: { label: 'règles ignorées', texte: { regime: 'technique' }, neuve: [''] } }),
+  /** `taireLesMaux` — ce que les `maux` de la cible émettent ne joue pas le temps de l'effet (`suspendSource`, sans id : toute la catégorie).
+   *  ADE3 81 l.15 ; ADE3 86 l.15 */
+  taireLesMaux: nommerChamps(z.strictObject({ op: z.literal('taireLesMaux'), maux: z.array(mauxTusSchema).min(1) }), { op: { label: 'opération' }, maux: { label: 'maux tus', neuve: ['symptoms'] } }),
   /** `retraitDiffere` — passif : le porteur garde l'État `etat` la première fois qu'il devrait le perdre après chaque gain
    *  (`retirerLEtat`). CRB 115 l.62 ; ZI 47 l.163 */
   retraitDiffere: nommerChamps(z.strictObject({ op: z.literal('retraitDiffere'), etat: ref('etat') }), { op: { label: 'opération' }, etat: { label: 'État' } }),
@@ -480,15 +499,17 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
    *  de ses `skills`, hors de `sauf`, ou du contexte `ouContexte`. HEPG 47 l.175, l.181 */
   reussiteDOffice: nommerChamps(z.strictObject({
     op: z.literal('reussiteDOffice'), skills: refs('skill', { min: 1 }).optional(), contre: refs('skill', { min: 1 }).optional(),
+    /** Les Tests qui résistent à l'une de ces menaces (`FlowTest.menace`). ADE3 85 l.11 */
+    menaces: listeSansCle(z.array(z.lazy(() => menaceSchema)).min(1)).optional(),
     when: z.lazy((): z.ZodType<ConditionDuTest> => conditionDuTestSchema).optional(),
     prochainTest: nommerChamps(z.strictObject({ dr: formulaSchema, sauf: listeSansCle(z.array(refOuSpec('skill')).min(1)).optional(), ouContexte: contexteDeTestSchema.optional() }), {
       dr: { label: 'DR de la réussite', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
       sauf: { label: 'sauf ces Compétences' }, ouContexte: { label: 'ou un Test de ce contexte' },
     }).optional(),
-  }).refine((o) => o.skills || o.contre, { path: ['skills'], message: 'Une réussite d’office nomme les Compétences qu’elle teste, ou celles auxquelles elle s’oppose.' })
-    .refine((o) => !o.prochainTest || (o.skills && !o.contre && !o.when), { path: ['prochainTest'], message: 'Le prochain Test réussi d’office se dit par ses Compétences (`skills`) seules.' }), {
+  }).refine((o) => o.skills || o.contre || o.menaces, { path: ['skills'], message: 'Une réussite d’office nomme les Compétences qu’elle teste, celles auxquelles elle s’oppose, ou les menaces auxquelles elle résiste.' })
+    .refine((o) => !o.prochainTest || (o.skills && !o.contre && !o.when && !o.menaces), { path: ['prochainTest'], message: 'Le prochain Test réussi d’office se dit par ses Compétences (`skills`) seules.' }), {
     op: { label: "opération" }, skills: { label: "Compétences", hint: 'Absentes : toutes', texte: { regime: "technique" }, neuve: [''] },
-    contre: { label: 'contre les Compétences', hint: 'Celles du Test adverse', texte: { regime: 'technique' } }, when: { label: 'quand', hint: 'Absent : à tout Test de sa portée' }, prochainTest: { label: 'au prochain Test seulement' },
+    contre: { label: 'contre les Compétences', hint: 'Celles du Test adverse', texte: { regime: 'technique' } }, menaces: { label: 'contre les menaces', texte: { regime: 'technique' } }, when: { label: 'quand', hint: 'Absent : à tout Test de sa portée' }, prochainTest: { label: 'au prochain Test seulement' },
   }),
   /** `decalageDuDe` — passif : ce que le porteur ajoute à un dé de table. `meteo` : chaque dé de la météo de ses voyageurs, en mer
    *  comme à terre (`decalageDeMeteoDesVoyageurs`, `noyau/compagnies.ts`) ; `site` : le dé de la table de sites qu'ouvre sa compagnie, tant
@@ -666,12 +687,16 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
   /** Chaque point de Chance dépensé par le porteur lui donne 1 Point de Corruption, jusqu'à la fin de la séance ; à `points`, il gagne
    *  ces points au-delà de son maximum, eux seuls corrompent, et ceux qui restent alors sont perdus. CRB 070 l.203 ; LDB 46 l.75 */
   fortuneCorruptrice: nommerChamps(z.strictObject({ op: z.literal('fortuneCorruptrice'), points: formulaSchema.optional() }), { op: { label: "opération" }, points: { label: "Points de Chance accordés", hint: "Eux seuls corrompent ; vide : tout Point de Chance dépensé", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+  /** Le porteur mémorise le Sort du contrecoup (`OpsCtx.sortDuContrecoup`), sans frais ni Talent à prendre. VDM 76 l.40 */
+  retenirLeSort: nommerChamps(z.strictObject({ op: z.literal('retenirLeSort') }), { op: { label: "opération" } }),
   /** Le porteur oublie un Sort qu'il connaît : celui qu'il lançait (`OpsCtx.sortDuContrecoup`), `sort`, ou l'un des siens tiré
-   *  au sort (`auHasard`), à jamais ou pendant `durationDays`. CRB 070 l.208 ; EDOC 104 l.116 ; TT 11 l.80 */
-  oublierLeSort: nommerChamps(z.strictObject({ op: z.literal('oublierLeSort'), spell: ref('spell').optional(), auHasard: z.literal(true).optional(), ecrits: z.literal(true).optional(), durationDays: formulaSchema.optional() })
+   *  au sort (`auHasard`), à jamais ou pendant `durationDays` ; `page` : le Sort lancé quitte aussi le grimoire où il le lisait (`OpsCtx.grimoire`).
+   *  CRB 070 l.208 ; EDOC 104 l.116 ; TT 11 l.80 ; VDM 10 l.262 ; VDM 76 l.43 */
+  oublierLeSort: nommerChamps(z.strictObject({ op: z.literal('oublierLeSort'), spell: ref('spell').optional(), auHasard: z.literal(true).optional(), ecrits: z.literal(true).optional(), page: z.literal(true).optional(), durationDays: formulaSchema.optional() })
     .refine((o) => !o.auHasard || (!o.spell && !o.ecrits), { path: ['auHasard'], message: 'Un Sort tiré au sort (« auHasard ») ne se nomme pas (« spell ») et n’efface aucun écrit (« ecrits »)' })
-    .refine((o) => o.durationDays === undefined || !o.ecrits, { path: ['durationDays'], message: 'Un écrit effacé (« ecrits ») l’est sans terme.' }), {
-    op: { label: "opération" }, spell: { label: 'Sort', hint: 'Absent : le Sort lancé' }, auHasard: { label: 'l’un des siens, au hasard' }, ecrits: { label: 'écrits compris', hint: 'Les écrits du porteur où ce Sort est inscrit sont détruits' },
+    .refine((o) => o.durationDays === undefined || !o.ecrits, { path: ['durationDays'], message: 'Un écrit effacé (« ecrits ») l’est sans terme.' })
+    .refine((o) => !o.page || (!o.spell && !o.auHasard && !o.ecrits && o.durationDays === undefined), { path: ['page'], message: 'La page qui brûle (« page ») est celle du Sort lancé, seule et sans terme.' }), {
+    op: { label: "opération" }, spell: { label: 'Sort', hint: 'Absent : le Sort lancé' }, auHasard: { label: 'l’un des siens, au hasard' }, ecrits: { label: 'écrits compris', hint: 'Les écrits du porteur où ce Sort est inscrit sont détruits' }, page: { label: 'page du grimoire comprise', hint: 'Le grimoire où il lisait ce Sort le perd' },
     durationDays: { ...META_DE_DUREE_D_OBJET.durationDays, hint: 'Absente : à jamais' },
   }),
   /** Tout ce que l'objet `origine`, le Sort `sort` ou chacun des objets `magiques` du porteur a posé sur lui se tait pour la

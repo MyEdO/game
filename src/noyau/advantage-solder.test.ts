@@ -3,10 +3,10 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import type { AdvantagePools } from '../engine/advantagePool';
-import { resolveBattement, battementEligible, battementRemoval, distraireEligible, meilleurTestDuDistraire } from './battement';
+import { resolveBattement, battementEligible, battementRemoval, ruseEligible, meilleurTestDeLaRuse } from './battement';
 import { fearSourceFor, sourceCombattant } from '../engine/psychology';
 import { riderFearSize } from './mount';
-import { retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdvantage } from '../engine/combatFeatures/dispatch';
+import { type RuseDuTalent, retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdvantage } from '../engine/combatFeatures/dispatch';
 import type { TestResult } from '../engine/tests';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { issue } from '../engine/tests.testkit';
@@ -99,15 +99,16 @@ describe('Battement (LDB 10 l.103 / AA 86 l.17)', () => {
 describe('Distraire (LDB 10 l.362 / AA 86 l.51)', () => {
   it('éligibilité : adversaire vivant du camp opposé', () => {
     const a = mk('h', 'groupe');
-    expect(distraireEligible(a, mk('e', 'ennemis'))).toBe(true);
-    expect(distraireEligible(a, mk('h2', 'groupe'))).toBe(false);
+    const ruse: RuseDuTalent = { action: { id: 'distraire' }, tests: [{ id: 'athletisme' }], contre: { id: 'calme' } };
+    expect(ruseEligible(a, mk('e', 'ennemis'), ruse)).toBe(true);
+    expect(ruseEligible(a, mk('h2', 'groupe'), ruse)).toBe(false);
   });
 
   const distrayeur = (over: Partial<Combatant> = {}): Combatant => mk('h', 'groupe', { talents: [{ talentId: 'distraire', times: 1 }] as never, ...over });
 
   it('le meneur teste Ag/Athlétisme', () => {
     const a = distrayeur({ skills: [{ id: 'athletisme', advances: 10 }] as never });
-    const test = meilleurTestDuDistraire(a);
+    const test = meilleurTestDeLaRuse(a, 'distraire');
     expect(test).toEqual({ id: 'athletisme' });
     expect(testValue(a, { skill: test })).toBe(CHARS.agilite + 10);
   });

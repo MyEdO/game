@@ -60,7 +60,7 @@ import {
 } from './negoceDeCargaison';
 import { toBrass, fromBrass, PA_PER_CO, auSou, enCo, priceToMoney, type Money } from '../engine/money';
 import {
-  payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant, debitsDesPorteurs, faitsDuMouvement, mouvementDeLaBourseDuGroupe, partsDuGain,
+  payFromGroup, encaisserLaVente, conditionCtxDe, refusDuMontant, partsDeLaDepense, faitsDuMouvement, partsDeLaVente,
   porteursDeLaCotisation, type EtatDesConditions,
 } from './bourseFlow';
 import { remiseMaximaleDeMarchandage } from './etalDuMarchand';
@@ -366,7 +366,7 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
   const lignes = [
     ...entreesDuPrixTelQuel(issue),
     ...faitsDeCargaison(s, navire.uid, [{ cargoId: a.cargoId, enc }], cargoTotalEnc(navire.cargo ?? []) + enc, source),
-    ...faitsDuMouvement(s, debitsDesPorteurs(porteursDeLaCotisation(s), toBrass(prix)), -1, source),
+    ...faitsDuMouvement(s, partsDeLaDepense(s, porteursDeLaCotisation(s), prix, 'cargaison'), -1, source),
   ];
   const over = navire.uid === s.vessel?.uid ? surchargeDuNavireDeCampagne(s, cat, enc) : null;
   if (over?.palierId) lignes.push(entreeDeDonnee({ category: 'vehicles', id: navire.vehicleId }, { nature: 'caleSurchargee', palier: dataLabel(over.label), pct: over.ratioPct, m: over.mMod, dr: over.drDeManoeuvre }));
@@ -480,7 +480,7 @@ function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAu
   const { prixAu, taxePct, refus } = termesDeVenteAuPort(s, v, lot);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
-  const credits = partsDuGain(s, prix);
+  const credits = partsDeLaVente(s, prix);
   const source = sourceDeVente(t('port.actionSell'), taxePct);
   return { refus: false, navire, lot, prix, credits, source, applique: [
     ...entreesDuPrixTelQuel(issue),
@@ -496,7 +496,7 @@ function conclureLaVenteAuPort(get: Get, set: Set, v: VenteAuPort, issue: IssueC
   if (d.refus) return d.applique;
   const { navire } = d;
   const cargo = sansLaPart(navire.cargo ?? [], v.lotId, v.sellEnc);
-  distributeCredit(get, set, d.prix, d.source, d.credits);
+  encaisserLaVente(get, set, d.prix, d.source, d.credits);
   set(leNavireChange(get(), navire.uid, (n) => ({ ...n, cargo })));
   return d.applique;
 }
@@ -704,7 +704,7 @@ export function jeterAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   const prix = prixBradeAuPort(lot, pct, termes.facteur);
   const cargo = (navire.cargo ?? []).filter((l) => l.uid !== lotId);
   const source = sourceDeVente(t('ecran.marche.braderie'), termes.taxePct);
-  const credits = mouvementDeLaBourseDuGroupe(get, set, toBrass(prix), source);
+  const credits = encaisserLaVente(get, set, prix, source, partsDeLaVente(get(), prix));
   set(leNavireChange(get(), navire.uid, (n) => ({ ...n, cargo })));
   log(get, set, [
     ...faitsDeCargaison(get(), navire.uid, [{ cargoId: lot.cargoId, enc: -lot.enc }], cargoTotalEnc(cargo), source),
@@ -889,7 +889,7 @@ export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeViv
 }
 
 export function sortiesDuPort(get: Get, set: Set) {
-  return { port: () => { const { port } = get(); set({ ...refermer('port'), ...(port && { etalsDuJour: rangerLEtal(get(), { cible: 'port', etal: { ...port, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
+  return { port: () => { const { port } = get(); set({ ...refermer('port', 'partsReglees'), ...(port && { etalsDuJour: rangerLEtal(get(), { cible: 'port', etal: { ...port, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
 }
 
 /** Les actions que `creerActionsDuPort` joue. */

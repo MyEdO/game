@@ -18,7 +18,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDeCompte, entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../../engine/journal';
 import { CAMP_OPPONENT, CAMP_PLAYER, CAMPS_DE_TAVERNE, idAdverse, tavernActor, type TavernCombinedState, type TavernPayload, tavernSides } from './partie';
 import { effetsDeLaSanction, sanctionDeTaverneStep, verreDeLaSanction } from './equipe';
-import { TAVERN_ERASE_KIND } from './genres';
+import { TAVERN_ERASE_KIND, VIS_A_VIS } from './genres';
 import { miseEngagee } from './pot';
 
 /** La charge SANS le choix d'option retenu : le tour suivant le REDEMANDE (« à chaque tour, faites
@@ -199,11 +199,11 @@ export function combinedClose(ctx: SequenceCloseCtx<TavernPayload>, game: Tavern
 }
 
 /** MOUVEMENT des bourses d'une partie sans pot, par héros : le perdant (l'abandon compris) paie ce qu'il a engagé au
- *  gagnant ; à l'égalité ou à l'interruption, rien ne bouge. La salle et le PNJ n'ont pas de bourse (en tête du bloc
- *  AL-ZAHR). TAV 24 l.7 */
+ *  gagnant ; à l'égalité ou à l'interruption, rien ne bouge. Le vis-à-vis qui n'est pas un héros a la sienne
+ *  (`TavernPayload.bourseAdverse`), sauf au jeu d'équipe. TAV 24 l.7 */
 export function tavernNetBrass(get: Get, p: TavernPayload, winner: TavernGameResult['winner']): Record<string, number> {
   if (winner === 'egalite') return {};
   const gain = winner === 'joueur' ? miseEngagee(p) : -miseEngagee(p);
   const heros = p.opponentId && actorIn(get(), p.opponentId) ? p.opponentId : undefined;
-  return { [p.challengerId]: gain, ...(heros ? { [heros]: -gain } : {}) };
+  return { [p.challengerId]: gain, ...(heros ? { [heros]: -gain } : {}), ...(p.bourseAdverse ? { [VIS_A_VIS]: -gain } : {}) };
 }

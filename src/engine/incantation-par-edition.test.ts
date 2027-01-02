@@ -231,7 +231,7 @@ describe('Dissipation, Influences, composants (LDB 46 l.92, l.116, l.159 ; VDM 1
 
   it('le Vent du Domaine pèse sur l’incantation et la Focalisation, sauf où la variante le retire (VDM 23 l.25-33 ; CRB 071)', () => {
     const domaine = { domain: { id: 'domaine-du-temoin' } } as never;
-    for (const test of ['incantation', 'focalisation'] as const) expect(sous((cat) => domainWindDR(domaine, test, {}, cat)), test).toEqual([-1, -1, 0]);
+    for (const test of ['incantation', 'focalisation'] as const) expect(sous((cat) => domainWindDR(domaine, test, [], cat)), test).toEqual([-1, -1, 0]);
   });
 
   it('chaque réglage d’incantation se lit sous les trois livres', () => {

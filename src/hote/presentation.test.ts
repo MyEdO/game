@@ -5,7 +5,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { presentationDeLEntree, presenteeDeLaRef, sortPresente, type EntreePresentee } from '../noyau/index';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { COUCHES_DE_PAYSAGE } from '../data/schemas/paysages';
-import { achatPresente, enRang, presentationDuChoix, presentationDuSort } from './presentation';
+import { achatPresente, enRang, presentationDuChoix, presentationDuProdige, presentationDuSort } from './presentation';
 import { boutonDeGeste, puce, type Bouton } from './elements';
 
 const cat = catalogueDuProcessus();
@@ -90,5 +90,20 @@ describe('ce que l’avancement y ajoute', () => {
   it('le dieu déjà prié vient devant, puis le rang de la donnée, puis ce qui n’a pas d’écran', () => {
     const o = (id?: string) => ({ presentee: id ? { collection: 'gods' as const, id } : undefined, id });
     expect(enRang([o(), o('morr'), o('sigmar'), o('shallya')], cat, [{ collection: 'gods', id: 'shallya' }]).map((x) => x.id)).toEqual(['shallya', 'sigmar', 'morr', undefined]);
+  });
+});
+
+describe('l’écran d’un petit prodige à apprendre (ADE3 79 l.13)', () => {
+  const ecrans = collectionDuCatalogue('petitsProdiges', cat).map((p) => ({ p, elements: presentationDuProdige(p, cat).elements }));
+  it('chacun montre un dessin et une gravure, et dit ce qu’il fait sans identifiant ni trou', () => {
+    const textes = ecrans.map(({ p, elements }) => {
+      const de = (type: string) => elements.filter((e) => e.type === type);
+      expect([de('paysage').length, de('icone').length], p.id).toEqual([1, 1]);
+      const dit = JSON.stringify(elements.filter((e) => e.id !== 'question' && e.id !== 'engager' && e.type !== 'paysage' && e.type !== 'icone'));
+      expect(dit, p.id).not.toMatch(/undefined|NaN|[{]\w+[}]/);
+      return dit;
+    });
+    expect(textes.length).toBeGreaterThan(0);
+    expect(new Set(textes).size).toBe(textes.length);
   });
 });

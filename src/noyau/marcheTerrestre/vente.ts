@@ -36,7 +36,7 @@ import {
 import type { CascadeStep } from '../pendings/cascade';
 import { garanti } from '../../lib/garanti';
 import { toBrass, type Money, enCo } from '../../engine/money';
-import { distributeCredit, faitsDuMouvement, mouvementDeLaBourseDuGroupe, partsDuGain } from '../bourseFlow';
+import { encaisserLaVente, faitsDuMouvement, partsDeLaVente } from '../bourseFlow';
 import {
   availabilityPct,
   tradeRumourApplies,
@@ -177,7 +177,7 @@ export function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueCo
   const { prixAu, taxePct, refus } = termesDeVenteALaHalle(s, st, v, lot, cat);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
-  const credits = partsDuGain(vueDuMarche(s), prix);
+  const credits = partsDeLaVente(vueDuMarche(s), prix);
   const source = sourceDeVente(t('port.actionSell'), taxePct);
   return { refus: false, porteur, lot, prix, credits, source, connu: acheteurConnu(s, st, lot, cat), applique: [
     ...entreesDuPrixTelQuel(issue),
@@ -187,12 +187,12 @@ export function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueCo
 }
 
 /** Conclut la VENTE décidée par `decisionDeVenteALaHalle` : retire le lot (ou la fraction vendue) du porteur, crédite
- *  les bourses par tête, éteint la rumeur de l'acheteur connu. MSRC 40 l.128-154 */
+ *  les bourses (`partsDeLaVente`), éteint la rumeur de l'acheteur connu. MSRC 40 l.128-154 */
 export function conclureLaVenteALaHalle(get: Get, set: Set, v: VenteALaHalle, issue: IssueConclue): Applique {
   const d = decisionDeVenteALaHalle(get(), v, issue, get().catalogue);
   if (d.refus) return d.applique;
   const { porteur, connu } = d;
-  distributeCredit(get, set, d.prix, d.source, d.credits);
+  encaisserLaVente(get, set, d.prix, d.source, d.credits);
   set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: sansLaPart(porteur.cargo, v.lotId, v.sellEnc) }]));
   if (connu) set({ rumeurs: get().rumeurs.filter((r) => r !== connu) });
   return d.applique;
@@ -334,7 +334,7 @@ export function jeterALaHalle(get: Get, set: Set, lotId: IdDeCargaison): void {
   const prix = prixBradeALaHalle(lot, pct, termes.facteur);
   // MSRC 40 l.154
   const source = sourceDeVente(t('ecran.marche.braderie'), termes.taxePct);
-  const credits = mouvementDeLaBourseDuGroupe(get, set, toBrass(prix), source);
+  const credits = encaisserLaVente(get, set, prix, source, partsDeLaVente(vueDuMarche(s), prix));
   const reste = porteur.cargo.filter((l) => l.uid !== lotId);
   set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: reste }]));
   log(get, set, [

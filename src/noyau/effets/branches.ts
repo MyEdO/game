@@ -12,7 +12,8 @@ import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { valeurSansTirage } from '../../engine/formule';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { contexteDuSujet, hasSkillAdvance, isSocialTest, modificateursSociauxPsy, testValue } from '../../engine/skills';
-import type { TestDesigne } from '../../engine/skills';
+import { testSansOpposition } from '../../engine/talentsPossedes';
+import type { SujetContextualise, TestDesigne } from '../../engine/skills';
 import { cibleDe, cibleMesuree } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { contexteDeQuiSOppose, resoudreFlowTest } from '../../engine/decisionDuTest';
@@ -28,6 +29,7 @@ import {
   ligneDeLOpposition,
   drAccordesALOpposition,
   lignesDuJeteur,
+  testEnSituation,
 } from '../combat/jetDuTestDeclenche';
 import { entrepriseDe, entrepriseDuHeros } from '../entreprises';
 import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
@@ -73,6 +75,7 @@ import {
   desDuTestSocial,
   openSkillTest,
   preparerLeTestDuPorteur,
+  rapportsDuTestSocial,
   DE_DU_TEST_SOCIAL,
   humeurCapricieuse,
   humeurPour,
@@ -301,7 +304,8 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
   const testeurs = testeursDeChacun(groupe, node.test, cc, enFace, get().catalogue).map(({ actor }) => actor);
   if (!testeurs.length) return false;
   if (ouvrirLeDeSocial(get, set, node, label, porteur, { heros: testeurs.map((h) => h.id) }, { testeurs }, des)) return true;
-  return ouvrirLaBandeDeChacun(get, set, node, label, cc, groupe, porteur, { mods: [], modsDR: [], sources: [], enFace }, des);
+  const { sociauxPsy } = rapportsDuTestSocial(get(), node.test, get().catalogue);
+  return ouvrirLaBandeDeChacun(get, set, node, label, cc, groupe, porteur, { subis: sociauxPsy, enFace }, des);
 }
 
 /**
@@ -310,10 +314,10 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
  * dés sociaux `des` (`humeurCapricieuse`, `lignesDuStatut`),
  * sur la voie que son joueur retient (`PorteurAVoies`) ; son applier `testDeChacun` joue la branche du verdict commun (`tous`,
  * `unSuffit`, `lePlusFaible`, ou `compter`, au DR du nombre de réussites) sous le `porteur` du Flow, celle de chacun sous lui (`pourSoi`), ou l'échec sous le premier qui échoue (`premierEchec`), porteuse de la suite (`differeLaSuite`).
- * `subis` : ce que l'autre camp leur impose, et qui leur fait face (`enFace`), son jet figé quand il s'oppose au leur (`opposed`) ; `subi`, il répond à celui d'un autre, ou le nœud le dit (`FlowTest.subi`). `false` : personne ne peut tenter. EDOC 054 l.48 ;
+ * `subis` : ce que l'autre camp impose à chacun et ce que lui valent ses Psychologies, et qui leur fait face (`enFace`), son jet figé quand il s'oppose au leur (`opposed`) ; `subi`, il répond à celui d'un autre, ou le nœud le dit (`FlowTest.subi`). `false` : personne ne peut tenter. EDOC 054 l.48 ;
  * Lustria 83 l.114-127 ; MyEdO/game#7105
  */
-function ouvrirLaBandeDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur: PorteurDuFlow | undefined, { enFace, opposed, subi, ...subis }: ModificateursDuTest & { enFace?: Combatant } & Pick<CascadeStepMeta, 'opposed' | 'subi'>, des: DesDuTestSocial): boolean {
+function ouvrirLaBandeDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur: PorteurDuFlow | undefined, { subis, enFace, opposed, subi }: { subis: (testeur: Combatant) => ModificateursDuTest; enFace?: Combatant } & Pick<CascadeStepMeta, 'opposed' | 'subi'>, des: DesDuTestSocial): boolean {
   const cat = get().catalogue;
   const s = get();
   const whenHolds = conditionsTenues(s);
@@ -323,9 +327,10 @@ function ouvrirLaBandeDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind:
     const { skill, characteristic, value, ...situation } = testEnSituation(voies.length === 1 ? { ...node.test, ...voies[0] } : node.test, decision.sujet, cc, enFace);
     const ciel = cielSubiPar(s, actor.id);
     const duStatut = lignesDuStatut(s, ouSeTient(s), actor, { ...node.test, monde: cc.monde, reaction: reactionTombee(des, cat) }, cat);
-    const surLeDR = [...subis.modsDR, ...apports.surLeDR, ...duStatut.modsDR, ...humeurCapricieuse(des[humeurPour(actor.id)], cat)];
-    const sources = [...subis.sources, ...duStatut.sources];
-    const commun = { whenHolds, surLaCible: [...subis.mods, ...apports.surLaCible, ...duStatut.mods] };
+    const { mods, modsDR, sources: dAutrui } = subis(actor);
+    const surLeDR = [...modsDR, ...apports.surLeDR, ...duStatut.modsDR, ...humeurCapricieuse(des[humeurPour(actor.id)], cat)];
+    const sources = [...dAutrui, ...duStatut.sources];
+    const commun = { whenHolds, surLaCible: [...mods, ...apports.surLaCible, ...duStatut.mods] };
     return {
       actor, difficulty: decision.difficulty, ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
       ...(voies.length > 1 ? {
@@ -347,11 +352,23 @@ function ouvrirLaBandeDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind:
   return true;
 }
 
-/** Le Test que lit la ligne de son jeteur : son sujet `sujet`, et ce que le nœud `test` dit de sa situation (sens, modificateurs,
- *  groupes, Statut, monde), face à `adversaire`. LDB 12 l.137 */
-const testEnSituation = (test: FlowTest, sujet: ReturnType<typeof resoudreFlowTest>['sujet'], { monde }: ConditionCtx, adversaire: Combatant | undefined) => ({
-  ...sujet, sense: test.sense, modificateurs: test.modificateurs, vsGroups: test.vsGroups, vsStatus: test.vsStatus ?? sujet.vsStatus, etat: test.etat, monde, adversaire,
-});
+/** Ce que le héros `h` impose au `test` que jette le personnage `pnj` (`incomingTestLines`), et ce que valent à celui-ci ses
+ *  Psychologies à un Test social (`modificateursSociauxPsy`). LDB 21 l.19, l.45 */
+function imposeAuPnj(s: EtatDeJeu & CatalogueDeLaPartie, pnj: Combatant, h: Combatant, test: SujetContextualise): ModificateursDuTest {
+  const psy = isSocialTest(test, s.catalogue) ? modificateursSociauxPsy(pnj, sourceCombattant(h), s.catalogue) : { mods: [], modsDR: [], sources: [] };
+  const subi = incomingTestLines(h, test, s.scene?.environment, s.catalogue);
+  return { mods: [...subi.surLaCible, ...psy.mods], modsDR: [...subi.surLeDR, ...psy.modsDR], sources: psy.sources };
+}
+
+/** Le vivant du `groupe` face à qui le personnage `pnj` a le moins de chances à son `test`, et ce qu'il lui impose. LDB 21 l.19 ; ADE II 21 l.496 */
+function quiLeGeneLePlus(s: EtatDeJeu & CatalogueDeLaPartie, pnj: Combatant, test: FlowTest, difficulty: Difficulty, groupe: readonly Combatant[]): (ModificateursDuTest & { enFace: Combatant }) | undefined {
+  const subis = groupe.filter((h) => !h.dead).map((h) => ({ ...imposeAuPnj(s, pnj, h, test), enFace: h }));
+  const chances = ({ mods, modsDR, sources, enFace }: (typeof subis)[number]) => chancesDuJet(
+    s, { porteur: pnj.id, teste: designeGaranti(test, 'Test d’un personnage'), ...contexteDuSujet({ ...test, adversaire: enFace }, s.catalogue) },
+    cibleDe(rollStep({ actor: pnj, test: { ...test, adversaire: enFace }, difficulty, surLaCible: mods, surLeDR: modsDR, sources }, s.catalogue)),
+  );
+  return maxBy(subis, (m) => -chances(m))?.item;
+}
 
 /** Ouvre le Test que fait l'interlocuteur du dialogue (`FlowTest.interlocuteur`), à sa fiche de scène : une rangée de
  *  `ouvrirLaBandeDeChacun`, sous ce que lui impose (`incomingTestLines`) et lui vaut de ses Psychologies à un Test social
@@ -363,34 +380,51 @@ export function ouvrirLeTestDeLInterlocuteur(get: Get, set: SetFn, node: Extract
   const pnj = ficheDeLInterlocuteur(s);
   if (!pnj) return false;
   const { test } = node;
-  const social = isSocialTest(test, cat);
   const { difficulty } = resoudreFlowTest(test, { cc, catalogue: cat });
   const hais = haisDeLInterlocuteur(s);
-  const subis = groupe.filter((h) => !h.dead && !hais.has(h.id)).map((h) => {
-    const psy = social ? modificateursSociauxPsy(pnj, sourceCombattant(h), cat) : { mods: [], modsDR: [], sources: [] };
-    const subi = incomingTestLines(h, test, s.scene?.environment, cat);
-    return { ...psy, mods: [...subi.surLaCible, ...psy.mods], modsDR: [...subi.surLeDR, ...psy.modsDR], enFace: h };
-  });
-  const chances = ({ mods, modsDR, sources, enFace }: (typeof subis)[number]) => chancesDuJet(
-    s, { porteur: pnj.id, teste: designeGaranti(test, 'Test de l’interlocuteur'), ...contexteDuSujet({ ...test, adversaire: enFace }, cat) },
-    cibleDe(rollStep({ actor: pnj, test: { ...test, adversaire: enFace }, difficulty, surLaCible: mods, surLeDR: modsDR, sources }, cat)),
-  );
-  return ouvrirLaBandeDeChacun(get, set, node, label, cc, [pnj], porteur, { ...(maxBy(subis, (m) => -chances(m))?.item ?? { mods: [], modsDR: [], sources: [] }), subi: true }, {});
+  const pire = quiLeGeneLePlus(s, pnj, test, difficulty, groupe.filter((h) => !hais.has(h.id)));
+  return ouvrirLaBandeDeChacun(get, set, node, label, cc, [pnj], porteur, { subis: () => pire ?? { mods: [], modsDR: [], sources: [] }, enFace: pire?.enFace, subi: true }, {});
+}
+
+/** Ouvre le Test que fait une créature hors dialogue (`FlowTest.tiers`), dont les dés passent d'abord par la porte
+ *  (`ouvrirLesNaissancesPuis`, puis `jouerLeTestDuTiers`), face au `groupe`. DSLF 041 l.91 */
+export function ouvrirLeTestDuTiers(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, groupe: readonly Combatant[], porteur?: PorteurDuFlow): true {
+  const tiers = garanti(node.test.tiers, label, 'créature qui jette le Test');
+  const id = get().forgerUnId('tiers');
+  ouvrirLesNaissancesPuis(get, set, { individus: [{ id, porteur: { ref: tiers.id } }] }, { verbe: 'faireJeterLeTiers', noeud: node, label, groupe: groupe.map((h) => h.id), tiers: id, ...(porteur !== undefined ? { porteur } : {}) });
+  return true;
+}
+
+/** Met au monde le Test du nœud `node` que fait la créature `ne`, son id et ses faces de naissance, sous ce que lui impose celui
+ *  du `groupe` qui la gêne le plus (`quiLeGeneLePlus`) ; l'applier `testDeChacun` joue la branche du verdict sous le
+ *  `porteur` du Flow, porteuse de la suite (`differeLaSuite`). DSLF 041 l.91 */
+export function jouerLeTestDuTiers(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur: PorteurDuFlow | undefined, ne: { id: string; faces: FacesDeNaissance }): void {
+  const cat = get().catalogue;
+  const tiers = spawnEnemy({ ref: garanti(node.test.tiers, label, 'créature qui jette le Test').id }, ne.id, undefined, sourceAuxFaces(new Map(Object.entries(ne.faces))).des, undefined, cat);
+  const { sujet, difficulty } = resoudreFlowTest(node.test, { cc, sujet: tiers, catalogue: cat });
+  const { mods = [], modsDR = [], sources = [] } = quiLeGeneLePlus(get(), tiers, node.test, difficulty, groupe) ?? {};
+  const etape = monoStep({
+    id: idDansLaSequence(get, 'testDeChacun', 'test'), kind: 'testDeChacun', icon: 'navigation/des', monde: nomDe(tiers),
+    ligne: { test: sujet, valeur: testValue(tiers, sujet, undefined, cat), surLaCible: mods, surLeDR: modsDR, sources },
+    label: dataLabel(node.test.label, testSkillLabel(node.test, cat) ?? label), difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),
+    meta: { ...metaDeBranche(node, label, porteur), subi: true },
+  }, cat);
+  if (etape) openSequence(get, set, { title: dataLabel(label), icon: 'navigation/des', purpose: 'test', steps: [etape] });
 }
 
 /**
  * Ouvre le Test OPPOSÉ d'un nœud `test` hors combat (`FlowTest.opposed.adversaire`) contre la fiche de l'adversaire, dont les dés
  * passent d'abord par la porte (`ouvrirLesNaissancesPuis`, puis `jouerLeTestOppose`) : les `heros` d'un Test que chacun fait
  * (`chacun`) ; sinon le porteur du Flow, le meneur du groupe, ou le premier membre vivant que l'interlocuteur du dialogue ne refuse pas
- * (`haisDeLInterlocuteur`). `false` : le Test ne se joue pas. LDB 12 l.160-166 ; DSLF 060 l.51, l.55 ; #7589
+ * et que sa propre Haine n'écarte pas (`rapportsDuTestSocial`). `false` : le Test ne se joue pas. LDB 21 l.39 ; LDB 12 l.160-166 ; DSLF 060 l.51, l.55 ; #7589
  */
 export function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, heros?: readonly Combatant[], porteur?: PorteurDuFlow): boolean {
   const cat = get().catalogue;
   const adversaire = garanti(node.test.opposed?.adversaire, label, 'adversaire du Test hors combat');
-  const hais = haisDeLInterlocuteur(get());
+  const { interdit } = rapportsDuTestSocial(get(), node.test, cat);
   const meneur = meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
-  const seul = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneur && hais.has(meneur.id) ? get().party.find((h) => !h.dead && !hais.has(h.id)) : meneur;
-  const testeurs = (heros ?? (seul ? [seul] : [])).filter((h) => !h.dead && !hais.has(h.id) && resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, h, cat), sujet: h, catalogue: cat }).joue);
+  const seul = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneur && interdit(meneur) ? get().party.find((h) => !h.dead && !interdit(h)) : meneur;
+  const testeurs = (heros ?? (seul ? [seul] : [])).filter((h) => !h.dead && !interdit(h) && resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, h, cat), sujet: h, catalogue: cat }).joue);
   if (!testeurs.length) return false;
   const id = get().forgerUnId('assaillant');
   ouvrirLesNaissancesPuis(get, set, { individus: [{ id, porteur: { ref: adversaire.id } }] }, { verbe: 'opposerLeRival', noeud: node, label, heros: testeurs.map((h) => h.id), rival: id, ...(porteur !== undefined ? { porteur } : {}) });
@@ -400,7 +434,7 @@ export function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { k
 /** Joue le Test opposé du nœud `node` entre les `heros` et l'adversaire `ne`, son id et ses faces de naissance ; ses dés sociaux qui manquent
  *  à `des` tombent d'abord au monde (`ouvrirLeDeSocial`) : le jet de l'adversaire, un seul, est figé
  *  (`rollFrozenOpposedAttacker`) sous ses `modificateurs` et ce que lui impose le héros qui le gêne le plus ; les bonus de DR dont la Condition est
- *  vraie s'ajoutent à celui des héros (`drAccordesALOpposition`). Une bande au Test que chacun fait (`ouvrirLaBandeDeChacun`), sinon une étape
+ *  vraie s'ajoutent à celui des héros (`drAccordesALOpposition`) ; un Talent peut en dispenser le héros (`testSansOpposition`). Une bande au Test que chacun fait (`ouvrirLaBandeDeChacun`), sinon une étape
  *  dont l'applier `testOppose` joue la branche du verdict au DR net, porteuse de la suite (`differeLaSuite`). LDB 12 l.160-166 ; LDB 08 l.38-46 ; MSRC 52 l.19-29 */
 export function jouerLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, heros: readonly Combatant[], porteur: PorteurDuFlow | undefined, ne: { id: string; faces: FacesDeNaissance }, des: DesDuTestSocial = {}): void {
   const cat = get().catalogue;
@@ -409,8 +443,8 @@ export function jouerLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { ki
   const testeurs = node.test.chacun ? testeursDeChacun(heros, node.test, cc, rival, cat).map(({ actor }) => actor) : undefined;
   if (ouvrirLeDeSocial(get, set, node, label, porteur, { heros: heros.map((h) => h.id), rival: ne }, { rival, testeurs }, des)) return;
   const milieu = get().scene?.environment;
-  const subiDe = (h: Combatant) => incomingTestLines(h, { ...sujetDeLOpposition(opp), contexte: node.test.contexte }, milieu, cat);
-  const gene = ({ surLaCible, surLeDR }: ReturnType<typeof subiDe>) => -surLaCible.reduce((n, m) => n + m.value, 0) - 10 * surLeDR.reduce((n, m) => n + m.dr, 0);
+  const subiDe = (h: Combatant) => imposeAuPnj(get(), rival, h, { ...sujetDeLOpposition(opp), contexte: node.test.contexte });
+  const gene = ({ mods, modsDR }: ModificateursDuTest) => -mods.reduce((n, m) => n + m.value, 0) - 10 * modsDR.reduce((n, m) => n + m.dr, 0);
   const hero = garanti(maxBy(heros, (h) => gene(subiDe(h)))?.item, label, 'héros du Test opposé');
   const siennes = ccDuTesteur(cc, hero, cat);
   const decision = resoudreFlowTest(node.test, { cc: siennes, sujet: hero, adversaire: rival, catalogue: cat });
@@ -418,28 +452,36 @@ export function jouerLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { ki
   const ref = porteur?.source === undefined ? undefined : { category: CATEGORY_BY_SOURCE_KIND[porteur.source.kind], id: porteur.source.id };
   const contreLeHeros = subiDe(hero);
   const surLaCible: ModLine[] = [...(opp.modificateurs ?? []).filter(vaut).map((m) => ({ label: m.label, value: Math.round(valeurSansTirage(m.mod, rival, cat)), famille: 'circonstance' as const, ref })),
-    ...contreLeHeros.surLaCible];
+    ...contreLeHeros.mods];
   const whenHolds = conditionsTenues(get());
-  const aT = rollFrozenOpposedAttacker(rival, { ...sujetDeLOpposition(opp), ...contexteDeQuiSOppose(node.test, cat), adversaire: hero }, decision.declaree, whenHolds, cat, ligneDeLOpposition(opp, { surLaCible, surLeDR: contreLeHeros.surLeDR }));
+  const aT = rollFrozenOpposedAttacker(rival, { ...sujetDeLOpposition(opp), ...contexteDeQuiSOppose(node.test, cat), adversaire: hero }, decision.declaree, whenHolds, cat, ligneDeLOpposition(opp, { surLaCible, surLeDR: contreLeHeros.modsDR, sources: contreLeHeros.sources }));
   const opposed = { aT, attackerName: nomDe(rival), ...opposedAttackerFreeze(opp), difficulty: decision.declaree, ...drAccordesALOpposition(node.test, siennes, cat), ...(opp.defenderMustWin ? { defenderMustWin: true } : {}) };
-  const subis = incomingTestLines(rival, decision.sujet, milieu, cat);
+  const impose = incomingTestLines(rival, decision.sujet, milieu, cat);
+  const { sociauxPsy } = rapportsDuTestSocial(get(), node.test, cat, sourceCombattant(rival));
+  const subis = (h: Combatant): ModificateursDuTest => {
+    const psy = sociauxPsy(h);
+    return { mods: [...impose.surLaCible, ...psy.mods], modsDR: [...impose.surLeDR, ...psy.modsDR], sources: psy.sources };
+  };
   if (node.test.chacun) {
-    ouvrirLaBandeDeChacun(get, set, node, label, cc, heros, porteur, { mods: subis.surLaCible, modsDR: subis.surLeDR, sources: [], enFace: rival, opposed }, des);
+    ouvrirLaBandeDeChacun(get, set, node, label, cc, heros, porteur, { subis, enFace: rival, opposed }, des);
     return;
   }
   const duStatut = lignesDuStatut(get(), ouSeTient(get()), hero, { ...node.test, monde: cc.monde, reaction: reactionTombee(des, cat) }, cat);
-  const surSonJet = { surLaCible: [...subis.surLaCible, ...duStatut.mods], surLeDR: [...subis.surLeDR, ...duStatut.modsDR, ...humeurCapricieuse(des.capricieux, cat)], sources: duStatut.sources };
+  const sien = subis(hero);
+  const surSonJet = { surLaCible: [...sien.mods, ...duStatut.mods], surLeDR: [...sien.modsDR, ...duStatut.modsDR, ...humeurCapricieuse(des.capricieux, cat)], sources: [...sien.sources, ...duStatut.sources] };
   const skillLabel = testSkillLabel(node.test, cat) ?? label;
   const { combined, contexte } = node.test;
   // LDB 10 l.354
   const simple = combineAuPlusHaut(hero, contexte, cat);
   const sujet = combined && simple && testValue(hero, { ...combined, contexte }, undefined, cat) > testValue(hero, { ...decision.sujet, contexte }, undefined, cat) ? { ...decision.sujet, skill: combined.skill, characteristic: combined.characteristic } : decision.sujet;
-  const second = combined && !simple ? secondeLecture({ actor: hero, teste: designeGaranti(combined, label), difficulty: combined.difficulty ?? decision.difficulty, contexte, surLaCible: subis.surLaCible }, cat) : undefined;
+  const second = combined && !simple ? secondeLecture({ actor: hero, teste: designeGaranti(combined, label), difficulty: combined.difficulty ?? decision.difficulty, contexte, surLaCible: sien.mods }, cat) : undefined;
+  const situation = testEnSituation(node.test, sujet, siennes, rival);
+  const sansOpposition = testSansOpposition(hero, { ...situation, contexte }, whenHolds, cat);
   const etape = monoStep({
     id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: combined ? libelleDuTeste(designeGaranti(sujet, label), cat) : skillLabel, ...(second ? { second } : {}),
-    actor: hero, ligne: { test: testEnSituation(node.test, sujet, siennes, rival), whenHolds, ciel: cielSubiPar(get(), hero.id), ...surSonJet }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),
+    actor: hero, ligne: { test: situation, whenHolds, ciel: cielSubiPar(get(), hero.id), ...surSonJet }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),
     ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
-    meta: { ...metaDeBranche(node, label, porteur), opposed, ...(node.test.subi ? { subi: true } : {}) },
+    meta: { ...metaDeBranche(node, label, porteur), ...(sansOpposition ? {} : { opposed }), ...(node.test.subi ? { subi: true } : {}) },
   }, cat);
   if (etape) openSequence(get, set, { title: dataLabel(label), icon: 'navigation/des', purpose: 'test', steps: [etape] });
 }

@@ -489,6 +489,7 @@
         "amount": 2
       }
     ],
+    "rouille": true,
     "install": {
       "installation": {
         "per": "5m",
@@ -554,7 +555,8 @@
           "sum": "22865430866f2c25"
         }
       ]
-    }
+    },
+    "maison": "Le livre retire les PA quand le vaisseau devient Sali (MDG 56 l.43) sans dire s’ils reviennent : ici ils manquent tant que la coque est Salie, et un carénage les rend."
   },
   {
     "id": "cabine-de-luxe",
@@ -673,6 +675,14 @@
         ]
       }
     },
+    "ventDuFleuve": {
+      "arriere": {
+        "ajout": 5
+      },
+      "contraire": {
+        "facteur": 2
+      }
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 98
@@ -769,6 +779,51 @@
     }
   },
   {
+    "id": "figure-de-proue-raffinee",
+    "type": "naval-traits",
+    "label": "Figure de proue raffinée",
+    "icon": "objet/masque",
+    "kind": "amelioration",
+    "moral": 1,
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "maxLengthM": null,
+            "value": 8
+          }
+        ]
+      },
+      "weightEnc": {
+        "bands": [
+          {
+            "maxLengthM": null,
+            "value": 10
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 98
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "figure-de-proue",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "226c56955d945816"
+        }
+      ]
+    },
+    "maison": "Deux Atouts Raffiné doublent chacun le prix de la Figure de proue (LDB 60 l.11) ; le point de Moral s’ajoute une fois, à la pose."
+  },
+  {
     "id": "lissage",
     "type": "naval-traits",
     "label": "Lissage",
@@ -780,6 +835,9 @@
         "mod": 1
       }
     ],
+    "reparation": {
+      "surcoutPct": 50
+    },
     "install": {
       "installation": {
         "per": "5m",
@@ -1014,6 +1072,7 @@
         ]
       }
     },
+    "mVersLAval": 2,
     "source": {
       "book": "mer-des-griffes",
       "page": 99
@@ -1340,6 +1399,19 @@
         "den": 1
       }
     ],
+    "reparation": {
+      "surcoutPct": 100,
+      "crans": 1
+    },
+    "allure": {
+      "difficulty": "complexe",
+      "echecPct": 50,
+      "impressionnantPct": 25,
+      "avarie": {
+        "vitessePct": 25,
+        "prixPct": 50
+      }
+    },
     "install": {
       "voie": {
         "id": "fluvial"
@@ -1389,7 +1461,8 @@
           "sum": "2d5b7b7c377a7dff"
         }
       ]
-    }
+    },
+    "maison": "Le livre demande un Test de Navigation toutes les heures (MSRC 39 l.35) : ici un seul par jour de descente, qui vaut pour la journée. La vitesse gardée se compte sur celle de la coque de course, double de la normale : 50 % la ramène à la normale, 25 % à sa moitié."
   },
   {
     "id": "safran",
@@ -1595,6 +1668,7 @@
     "label": "Allégement",
     "icon": "interface/retirer",
     "kind": "amelioration",
+    "capacityPct": 75,
     "install": {
       "installation": {
         "bands": [
@@ -1691,6 +1765,12 @@
     "icon": "nautique/cordage",
     "kind": "amelioration",
     "navTestMod": -10,
+    "fragile": {
+      "localisation": {
+        "id": "greement"
+      },
+      "facteur": 2
+    },
     "install": {
       "installation": {
         "bands": [
@@ -1759,6 +1839,17 @@
             "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
+      }
+    },
+    "ventDuFleuve": {
+      "arriere": {
+        "ajout": 10
+      },
+      "cote": {
+        "ajout": 10
+      },
+      "contraire": {
+        "ajout": 5
       }
     },
     "source": {

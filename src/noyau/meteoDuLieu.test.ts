@@ -83,4 +83,12 @@ describe('meteoDuLieu — le temps subi (`subi`) : à son créneau, et sans abri
     } as unknown as Parameters<typeof cielSubiPar>[0];
     expect(['engage', 'en-route', 'au-bourg', 'detenu'].map((id) => cielSubiPar(etat, id))).toEqual([{ temps: 'neige' }, { temps: 'pluie' }, undefined, undefined]);
   });
+
+  it('ce qui tombe frappe le pont, pas qui dort à bord (MDG 63 l.26)', () => {
+    const nuit = (lodging?: string) => ({
+      scene: null, gameTime: 0, party: [{ id: 'h' }], possessions: [], travelPlan: { sea: { weather: { precipitations: 'abondantes', vent: 'fort' } } },
+      ...(lodging ? { pendingRest: { perHero: { h: { lodging } } } } : {}),
+    }) as unknown as Parameters<typeof cielSubiPar>[0];
+    expect([nuit(), nuit('dehors'), nuit('bord')].map((etat) => Object.keys(cielSubiPar(etat, 'h') ?? {}))).toEqual([['precipitations', 'vent'], ['precipitations', 'vent'], ['vent']]);
+  });
 });

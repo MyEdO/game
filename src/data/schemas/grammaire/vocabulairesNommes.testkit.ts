@@ -88,7 +88,7 @@ export const NOMMES = [
   'jours|saisons|annees',
   'dr|desavantage|avantage|cran',
   // `sortEnJeu.est` : ce qu'est le Sort en train de s'appliquer. CRB 071 l.507 ; CRB 074 l.11, l.39
-  'durable|protecteur',
+  'durable|protecteur|piege',
   // `domains.environmentBonus` : ce que donne un lieu, et à quel Test. CRB 070 l.71
   'avantage',
   'incantation|focalisation',
@@ -112,7 +112,7 @@ export const NOMMES = [
   // `refusDeLaDetteSchema` : ce qu'un débiteur refuse à son créancier. ADE3 07 l.23, l.29
   'interet|dette',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'dupe-aveugle|dupe-empetre|dupe-en-flammes|animal-souffrant|esprit-aneanti|esprit-brise|salete-affrontee|corruption-recente|repere-au-bruit|vice-assouvi|en-manque|vice-au-grand-jour|acide-sur-l-armure|fievre-dessechante|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bourse-pleine|offrande-a-la-nature|bourse-vide|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|domaine-tire|sang-frais|gros-bras|receleur-indique|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|nuits-hantees|poison-persistant|membres-geles|paumes-violettes|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|parle-aux-betes|ordre-a-vue|parle-aux-oiseaux|parle-aux-morts|parle-a-la-nature|toutes-les-langues|bonne-impression|bonnes-adresses|medisances|vole-sur-la-route|recommandation|gratitude-promise|souvenir-efface|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|tente-par-un-appat|obsession-1|obsession-2|obsession-3|obsession-4|sans-ambition-courte|hors-de-son-corps|sans-trace|foule-acquise|oreille-d-une-foule|haine-redoublee|coup-furieux|localisation-frappee|frenesie-tenace|pieges-reperes|chair-de-troll|nuage-embrase|penitence-due|excommunie|chasse-par-son-dieu|hurlement-de-la-bete-surmonte|bave-gluante|champichaman|morsure-du-crane-pourpre|pris-de-panique|objets-magiques-reveles|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|egare-hors-des-routes|etape-cartographiee|route-eclairee|voyage-planifie|offrande-de-vaul|meditation-des-cadai|esprit-domine-le-corps|sanctuaire-ouvert|veille-des-flammes|oeil-de-la-tempete|sanctuaire-de-l-esprit|etude-de-hoeth|etude-recente|envoute|sourd-au-chant|sagesse-de-hoeth|dans-le-miasme|brumes-tournoyantes|brume-effrayante|cadence-ecoutee|cadence-remarquee|augure-morrslieb|augure-morrslieb-inverse|augure-morr|augure-morr-inverse|augure-ulric|augure-ulric-inverse|augure-la-tour|augure-la-tour-inverse|augure-sigmar|augure-sigmar-inverse|augure-le-marteau-legendaire|augure-le-marteau-legendaire-inverse|augure-verena|augure-verena-inverse|augure-blitzbeil|augure-blitzbeil-inverse|augure-le-donjon|augure-le-donjon-inverse|augure-le-demon|augure-le-demon-inverse|pret|brule-par-la-pluie-toxique|fige-dans-sa-fourrure|yeux-pleins-de-cendres|expose-par-un-vetement-souille|stigmates-du-rat-cornu|beni-par-le-rat-cornu|tout-a-son-affaire|tourne-autour|coups-retenus|tournoiement-du-fanatique|reserve-d-eau-de-mer|tapi|influence-du-lieu|asperge-d-alcool|aux-gages|fumee-avalee|affaires-saisies|malediction-decryptee|ennemis-ligues|bravoure-usurpee|lame-coincee|lame-arrachee|vacarme-maudit|puanteur-maudite|brulure-acide|blessee-au-service|exposition-froid|exposition-chaleur|grosses-gouttes|alopecie|zones-degarnies|changement-de-voix|changement-haut-en-couleur|goitre|verrues|mycose|voix-rauque|hallucinations|odeur-de-soufre|chevelure-abondante|cheveux-dans-la-bouche|pouvoir-concentre|fascination-du-chaos|cicatrices-qui-demangent|cicatrices-apaisees|crainte-des-morts-vivants|potion-de-force|meneurs-debout|puissance-de-l-idole|vision-des-morts|enrage|possession-de-l-ombre|souffle-glacial|cheville-tordue',
+  'robe-scintillante|dupe-aveugle|dupe-empetre|dupe-en-flammes|animal-souffrant|esprit-aneanti|esprit-brise|salete-affrontee|corruption-recente|repere-au-bruit|enrage|possession-de-l-ombre|vice-assouvi|en-manque|vice-au-grand-jour|acide-sur-l-armure|fievre-dessechante|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bourse-pleine|offrande-a-la-nature|bourse-vide|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|domaine-tire|sang-frais|gros-bras|receleur-indique|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|nuits-hantees|poison-persistant|membres-geles|paumes-violettes|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|parle-aux-betes|ordre-a-vue|parle-aux-oiseaux|parle-aux-morts|parle-a-la-nature|toutes-les-langues|bonne-impression|bonnes-adresses|medisances|vole-sur-la-route|recommandation|gratitude-promise|souvenir-efface|en-transe|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|tente-par-un-appat|obsession-1|obsession-2|obsession-3|obsession-4|sans-ambition-courte|hors-de-son-corps|sans-trace|foule-acquise|oreille-d-une-foule|haine-redoublee|coup-furieux|localisation-frappee|frenesie-tenace|pieges-reperes|chair-de-troll|nuage-embrase|penitence-due|excommunie|chasse-par-son-dieu|hurlement-de-la-bete-surmonte|bave-gluante|champichaman|morsure-du-crane-pourpre|pris-de-panique|objets-magiques-reveles|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|egare-hors-des-routes|etape-cartographiee|route-eclairee|voyage-planifie|offrande-de-vaul|meditation-des-cadai|esprit-domine-le-corps|sanctuaire-ouvert|veille-des-flammes|oeil-de-la-tempete|sanctuaire-de-l-esprit|etude-de-hoeth|etude-recente|envoute|sourd-au-chant|sagesse-de-hoeth|dans-le-miasme|brumes-tournoyantes|brume-effrayante|cadence-ecoutee|cadence-remarquee|augure-morrslieb|augure-morrslieb-inverse|augure-morr|augure-morr-inverse|augure-ulric|augure-ulric-inverse|augure-la-tour|augure-la-tour-inverse|augure-sigmar|augure-sigmar-inverse|augure-le-marteau-legendaire|augure-le-marteau-legendaire-inverse|augure-verena|augure-verena-inverse|augure-blitzbeil|augure-blitzbeil-inverse|augure-le-donjon|augure-le-donjon-inverse|augure-le-demon|augure-le-demon-inverse|pret|brule-par-la-pluie-toxique|fige-dans-sa-fourrure|yeux-pleins-de-cendres|expose-par-un-vetement-souille|stigmates-du-rat-cornu|beni-par-le-rat-cornu|tout-a-son-affaire|tourne-autour|coups-retenus|tournoiement-du-fanatique|reserve-d-eau-de-mer|tapi|influence-du-lieu|asperge-d-alcool|aux-gages|fumee-avalee|affaires-saisies|malediction-decryptee|ennemis-ligues|bravoure-usurpee|lame-coincee|lame-arrachee|vacarme-maudit|puanteur-maudite|brulure-acide|blessee-au-service|exposition-froid|exposition-chaleur|grosses-gouttes|alopecie|zones-degarnies|changement-de-voix|changement-haut-en-couleur|goitre|verrues|mycose|voix-rauque|hallucinations|odeur-de-soufre|chevelure-abondante|cheveux-dans-la-bouche|pouvoir-concentre|fascination-du-chaos|cicatrices-qui-demangent|cicatrices-apaisees|crainte-des-morts-vivants|potion-de-force|meneurs-debout|puissance-de-l-idole|vision-des-morts|souffle-glacial|cheville-tordue|guet-vegetal|contemplation|sous-le-regard|corruption-cherchee',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'accords|mariages',
   'achat|vente',
@@ -196,7 +196,7 @@ export const NOMMES = [
   'bois|pierre',
   // `kitDeToitSchema` (#4471) : la famille du kit 3D de toit d'une couverture (`materials.json`).
   'ardoise|tuile|chaume',
-  'armeVisee|objetUtilise',
+  'armeVisee|objetUtilise|grimoire',
   'arme|armure|objet|particularite|boisson',
   'colonne|portion|variante',
   // `temperatureSchema.exposure` (#6498) : l'Exposition d'une température (`weather.json › temperatures[]`).
@@ -470,6 +470,7 @@ export const NOMMES = [
   'groupe|individu',
   'harness|jolt|wheel|crash',
   'imparfaite|moyenne|totale',
+  'imposteur|sansNautonier|heurte',
   'incantation|focalisation|dissipation|langue-magick',
   'ingestion|immersion',
   'ligne-de-force|pierre-gardienne|vortex|nexus|appui-arcanique|tempete|corruption|site',
@@ -489,7 +490,7 @@ export const NOMMES = [
   'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|tenirSaPlace|etatBrise|perilDesEaux|enFlammes|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|objetsEloignes|lieuxMagiques|equipage|apaiserLEquipage|endormissement|incantation|incantationBlessante|blesser|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|malediction|poison|toxineAmbiante|toxineSoporifique|contraction|document|intrigue|contact|oppositionDeMelee|desDeuxArmes|etat|froid|conduite|chaleur|rencontreDExpedition|oppose|jeuDEsprit|mendicite|influence|localiser|empetre|frenesie|aLOuie|auToucher|objetEnMetal|secondeVue|pisteDeBlesse|veracite|mensonge|foule|potDeVin|reparation|pointeDeVitesse|coutDeRelance|briserUnObjet|faim|soif|marcheForcee|poursuite|fuite|sorcier|artefactMagique|frappeReactive|assommer|jeuDeCartes|embuscade|filature|piege|piegeDExpedition|poudreNoire|voyageurs|questionFluviale|particularitesLocales|plaidoirie|plaidoirieEnPublic|deguisement',
+  'psych|tenirSaPlace|etatBrise|perilDesEaux|enFlammes|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|objetsEloignes|lieuxMagiques|equipage|apaiserLEquipage|endormissement|incantation|incantationBlessante|blesser|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|malediction|poison|toxineAmbiante|toxineSoporifique|contraction|document|intrigue|contact|oppositionDeMelee|desDeuxArmes|etat|froid|conduite|chaleur|rencontreDExpedition|oppose|jeuDEsprit|mendicite|influence|localiser|empetre|frenesie|aLOuie|auToucher|objetEnMetal|secondeVue|pisteDeBlesse|veracite|mensonge|foule|potDeVin|reparation|pointeDeVitesse|coutDeRelance|briserUnObjet|faim|soif|marcheForcee|poursuite|fuite|sorcier|artefactMagique|frappeReactive|assommer|jeuDeCartes|embuscade|filature|piege|piegeDExpedition|poudreNoire|voyageurs|questionFluviale|particularitesLocales|plaidoirie|plaidoirieEnPublic|deguisement|jeuDeDes|attrait|terrainDifficile|contorsion|soulever|escroquerie|accent|vueDeTous|lecturePressee|lectureLabiale|fete|monnaies|solSacre|batirUnAbri|memoire',
   // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
   'indice|raison|degre',
   // Ce que presse ou retarde un facteur de temps. VDM 37 l.27 ; VDM 55 l.20
@@ -499,7 +500,7 @@ export const NOMMES = [
   // `genreDeDeuxJetsSchema` : les dés lancés deux fois. MSRC 61 l.181 ; CRB 021 l.17, l.141
   'mutation|initiative|critique|imparfaiteMineure|imparfaiteMajeure',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680 ; MDG 39 l.54
-  'avantage|unites|dispense|sansOpposition|drParNiveau',
+  'avantage|unites|dispense|sansOpposition|drParNiveau|sansMalus|sansMalusDuTemps',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
   'humanoide|quadrupede|oiseau|serpent|araignee|centaure|tentacules|bipede|apode',
   // `jets` d'une table d'Incident de Tir (`grammaire/incidentDeTir.ts`) : les jets qui la tirent. DPG 27 l.11
@@ -554,7 +555,7 @@ export const NOMMES = [
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avantage|desavantage',
   // `cout.en` d'un nœud `choix` (`grammaire/mecanique/`, #7491) : la réserve débitée. LDB 14 l.217 ; LDB 17
-  'avantage|fortune|determination|fate',
+  'avantage|fortune|determination|fate|focalisation',
   // `copierCaracteristique.contre`. DSLF 022 l.37
   'cibleDuSort',
   // `objetPerdu.tirage` (#5277, #738) : l'objet perdu d'une rangée d'événement.
@@ -562,7 +563,7 @@ export const NOMMES = [
   // `sortDeLOccupant.parmi.cible` (#738) : la cible du Sort qu'essaie l'occupant d'un objet. ADE II 21 l.177
   'adversaire|adversaireBlesse',
   // `feuDuDecor.geste` (#6255) : ce que le sort fait des feux du décor. ISS 12 l.10-28
-  'allumer|eteindre|consumer',
+  'allumer|eteindre|attiser|consumer',
   // `regarde.vers` (#6255) : ce que la cible regarde. LDB 48 l.333-363
   'caster|point|feu|decor',
   // `regardDepuis.corps` (#6255) : le corps qui prête ses yeux. VDM 69 l.285-295
@@ -612,15 +613,16 @@ export const NOMMES = [
   'nuit|voyage|flux|combat',
   'noise|magic',
   'soignee|ordinaire|defectueuse',
-  'soi|allie|adversaire|groupe|neutre|ennemis',
+  'symptoms|traumas|mutations',
+  'soi|allie|adversaire|groupe|neutre|ennemis|blesse',
   'target|caster|victime',
   // `giveTrapping.provenance` (#6255) : de qui ou de quoi vient l'objet donné. EDOC 104 l.102 ; DSLF 079 l.25
   'target|nature',
   'tous|hostiles',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|vices|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|runes|runesMajeures|groupesDAppartenance|metauxEtGemmes|arts|savoirs|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|creaturesVisees|creatures|difficulties',
-  'woundsCurrent|woundsMax|altitude|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeLaTete|armureTouchee|armureDeLObjet|armureDeMetal|enCourse|meilleureArme|armesAPoudre|armesADistance|sortsConnus|piecesEnEtat|allonge|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin|mouvement|altitudeEnPieds|mats|excesDeProfondeur|chance|focalisation|minutesDepuisCorruption|heuresDepuisLaMort|corruption|peche|echelonDeStatut',
+  'woundsCurrent|woundsMax|altitude|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeLaTete|armureTouchee|armureDeLObjet|armureDeMetal|enCourse|meilleureArme|armesAPoudre|armesADistance|sortsConnus|piecesEnEtat|allonge|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin|mouvement|altitudeEnPieds|mats|excesDeProfondeur|chance|focalisation|minutesDepuisCorruption|heuresDepuisLaMort|corruption|peche|cauchemars|echelonDeStatut',
   'yeux|nez|oreilles|bouche',
-  'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onMortDUnAffecte|onZeroWounds|onBlessuresRegagnees|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onEntreeDansLAura|onBruit|onHorloge|onDeplacement|onWake|onReveilDuDormeur|onTestDArmeGagne|onAttackResolved|onAttaquePerdue|onCastResolved|onInvocation|onMiscast|onSonSortDissipe|onRituelRompu|onSortDissipe|onSortAdverse|onDistraction|onAsperge|onRencontre|onFinDuVoyage|onProieTrouvee|onBattement|onProtectionPretee|onHorsSurete|onVehiculeBrise|onAllureForcee|onDesarmement|onDesarme|onDepouille|onSaisieEnLAir|onToucheMalgreLaDefense|onSauvegarde|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onSortSubi|onGainDeCorruption|onCorruptionProvoquee|onAgression|onAgresse|onPort|onActivite|onAugmentation|onBoisson|onIssueChoisie|onAvantDEntrer|onDelit',
+  'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onMortDUnAffecte|onZeroWounds|onBlessuresRegagnees|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onEntreeDansLAura|onBruit|onHorloge|onDeplacement|onWake|onReveilDuDormeur|onTestDArmeGagne|onAttackResolved|onAttaquePerdue|onCastResolved|onInvocation|onMiscast|onSonSortDissipe|onRituelRompu|onSortDissipe|onSortAdverse|onRuse|onAsperge|onRencontre|onFinDuVoyage|onProieTrouvee|onBattement|onProtectionPretee|onHorsSurete|onVehiculeBrise|onAllureForcee|onDesarmement|onDesarme|onDepouille|onSaisieEnLAir|onToucheMalgreLaDefense|onSauvegarde|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onSortSubi|onGainDeCorruption|onCorruptionProvoquee|onAgression|onAgresse|onPort|onActivite|onAugmentation|onBoisson|onIssueChoisie|onAvantDEntrer|onDelit',
   // `onAvantDEntrer` (`natureDEntreeSchema`) : la nature du lieu où l'on entre. VDM 61 l.21 ; VDM 67 l.20
   'batiment|eaux',
   'soi|victime|engages|empoigne|maitre|cavalier|temoins|invocation|aBord|sonVehicule|porteurs',
@@ -714,6 +716,8 @@ export const NOMMES = [
   'trapping|tenue',
   // `garde-robe.couvreChef` (#5408) : la pièce principale et ses ornements.
   'principal|ornement',
+  // `surincantation.groupes.exclusif` (`grammaire/sort.ts`) : ce qu'exclut l'option prise. TOS 28 l.5 ; VDM 19 l.73
+  'lancer|groupe',
   // `baseDeCoutSchema` (#738) : ce que multiplie le coût d’un artefact. ADE II 21 l.27-34
   'prix|ni',
   'prochain',
@@ -797,8 +801,8 @@ export const NOMMES = [
   // `variationDeJaugeSchema` : le sens de la variation d'une jauge du navire. MDG 50 l.55
   'versZero',
   // `cleDeTableDuDomaineSchema` (`defs/magie/domains.ts`) : la clé de rôle d'une table d'un Domaine (`tables`), visée par
-  // `domainTable` d'une rangée de miscast, VDM 10 l.239.
-  'arcaneMark',
+  // `domainTable` d'une rangée de miscast, VDM 10 l.239 ; VDM 82 l.49.
+  'arcaneMark|personnaliteDuFamilier',
   // `periodeDeDoseSchema` (#4839) : la période de la Dose d'un trapping (`dose`), LDB 72 l.22-30.
   'rencontre|jour|blessureCritique|comptee',
   // `couvertPerdu` (`structureCriticals`, #5759) : ce que la Structure effondrée ôte au couvert. AA 77 l.30, l.34
@@ -826,7 +830,7 @@ export const NOMMES = [
   // `posteDuLieuSchema` (#7672) : le poste d'un homme dans l'effectif d'un lieu.
   'garnison|guet|milice',
   // La gravité d'une table d'Incantations Imparfaites et d'une relance : LDB 46 l.34, l.60 ; LDB 40 l.54 ; TOS 27 l.19.
-  'mineure|majeure|colere|complication',
+  'mineure|majeure|colere|complication|grimoire',
   // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
   'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
   'naine|nordique',

@@ -105,7 +105,7 @@ const cat = catalogueDeTest({
     ] },
     windTickDie: { n: 1, sides: 10 }, windTickThreshold: 1, windTicksPerDay: 4,
     driftPctOfSpeed: 25, driftNavPenalty: -10, navBaseDifficulty: 'intermediaire', tackDifficulty: 'accessible',
-    savoirVoiesFluvialesDR: 1, barreurSansVoile: { difficulty: 'intermediaire', echecPct: -20, echecSpectaculaire: { maxDR: -6, pct: -50 }, source }, surcharge: { pctPlafond: 150, seuilInclus: true, paliers: [], source }, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, failCritLocation: { id: 'greement' }, source },
+    savoirVoiesFluvialesDR: 1, nautonier: { petitBateau: { longueurAuPlus: 15, sous: 72 }, grandBateau: { sous: 720 }, imposteur: { chance: 0, table: { id: 'audience' }, value: 1 }, source, maison: 'Prix du témoin' }, barreurSansVoile: { difficulty: 'intermediaire', echecPct: -20, echecSpectaculaire: { maxDR: -6, pct: -50 }, source }, surcharge: { pctPlafond: 150, seuilInclus: true, paliers: [], source }, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, failCritLocation: { id: 'greement' }, source },
     horsDeControle: { navPenalty: -20, source }, echouage: { hullDamage: 12, source },
     permanentRepairCarpenterPenalty: 0, permanentRepairGoldPerDamage: 1, permanentRepairWounds: fleuve, permanentRepairHours: fleuve,
     temporaryRepair: { woundsPerRepair: fleuve, enduranceDifficulty: 'accessible', failDamage: fleuve, source, maison: 'Durée du témoin' },
@@ -113,7 +113,7 @@ const cat = catalogueDeTest({
 });
 
 it('un véhicule d’une voie des airs sans altitude maximum est refusé au parse (EER 014 l.45)', () => {
-  const planeur = { ...aeronef(PLANEUR), manoeuvre: 0, ship: { crew: 1, longueurM: 5, capacity: 20, traits: [] }, propulsions: [{ propulsion: { id: MEMBRANES }, m: 9, crew: 1 }] };
+  const planeur = { ...aeronef(PLANEUR), manoeuvre: 0, enc: 35, ship: { crew: 1, longueurM: 5, capacity: 20, traits: [] }, propulsions: [{ propulsion: { id: MEMBRANES }, m: 9, crew: 1 }] };
   const refus = (fiche: object) => (parserSousCatalogue(schemaDesVehicules, [fiche], cat).error?.issues ?? []).map((i) => i.path);
   expect([refus(planeur), refus({ ...planeur, plafond: undefined })]).toEqual([[], [[0, 'plafond']]]);
 });

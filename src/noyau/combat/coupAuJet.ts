@@ -12,6 +12,9 @@ import { avecSesAcquis } from '../../engine/suspension';
 import { coupDeLaGratuiteDArme, coupPrincipal, victimeDuCoup } from './resolution';
 import { armeAuPalier } from '../../engine/manoeuvreDuCoup';
 import { applyAttackResult, pilonner } from './toucheDuCoup';
+import { mecheAllumee, optionsDeLaMeche, retardAuPlus } from './mecheDEngin';
+import { pushChoice } from '../rollSeam';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { payerLeTirRapide } from './oups';
 import { EVT, bus } from '../bus';
 import { checkBattleOver } from './finDeCombat';
@@ -35,10 +38,12 @@ import type { TirRetenu } from '../etatDeBataille';
 /** Applique le Tir rapide jeté `tir` de `tireur` sur `cibleId` ; il se paie même quand sa cible a quitté le combat. Le tireur n'est PAS actif (`turn: -1`), le tour n'avance pas ; il
  *  épuise son tour NORMAL, l'Action (= ce tir) et le Mouvement, consommés à l'ouverture de son slot normal (loseNext*).
  *  LDB 11 l.97-103 */
-export function appliquerLeTirRapide(get: Get, set: Set, tireur: Combatant, cibleId: string, { arme, res, victimeId, passe }: TirRetenu): SignalDeSuite {
+export function appliquerLeTirRapide(get: Get, set: Set, tireur: Combatant, cibleId: string, { arme, res, victimeId, passe, retard }: TirRetenu): SignalDeSuite {
   payerLeTirRapide(get, set, tireur);
   const [cible, victime] = [porteurParId(get(), cibleId), porteurParId(get(), victimeId)];
-  const signal = cible && victime ? applyAttackResult(get, set, tireur, cible, arme, res, { victime, suite: { passe, enchainement: { mode: 'aucun' } } }) : undefined;
+  const meche = retard || mecheAllumee(tireur, arme);
+  if (meche && cible && victime?.pos) pilonner(get, set, passe, tireur, cible, arme, res, victime.pos, meche);
+  const signal = !meche && cible && victime ? applyAttackResult(get, set, tireur, cible, arme, res, { victime, suite: { passe, enchainement: { mode: 'aucun' } } }) : undefined;
   set({ battle: { ...get().battle! } });
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
@@ -80,17 +85,27 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
     return applyAttackResult(get, set, attacker, target, weapon, lance, { victime: victim, suite: { ...suite, ...(reaction ? { reaction } : {}), ...(riposte != null ? { riposte } : {}) } });
   }
   if (!battle) return undefined;
+  const auPlus = pa.siege ? undefined : retardAuPlus(weapon, get().catalogue);
+  if (auPlus && pa.retard === undefined) {
+    pushChoice(set, (index) => ({
+      id: `retardDuCoup-${attacker.id}-${index}`, kind: 'retardDuCoup', actorId: attacker.id, label: dataLabel(weapon.label),
+      options: optionsDeLaMeche(0, auPlus), defaultChoice: '0', meta: { differeLaSuite: true, retardDuCoup: structuredClone({ pa, victimeId }) }, // #2097
+    }));
+    return MAIN_RENDUE;
+  }
   if (pa.interrupt) {
     // Tir rapide (INTERRUPTION, LDB 11 l.97-103) : la fenêtre du défenseur surfacé s'est interposée plus haut (#997), on
     // arrive ici avec le résultat opposé. À plusieurs au rang, il se retient jusqu'aux jets des autres.
-    const tir: TirRetenu = { arme: weapon, res: lance, victimeId: victim.id, passe: pa.passe };
+    const tir: TirRetenu = { arme: weapon, res: lance, victimeId: victim.id, passe: pa.passe, ...(pa.retard ? { retard: pa.retard } : {}) };
     const tirs = battle.tirsRapides ?? [];
     const seul = tirs.filter((t) => t.auRang).length < 2;
     set({ battle: { ...get().battle!, tirsRapides: tirs.flatMap((t) => (t.id !== attacker.id ? [t] : seul ? [] : [{ ...t, tir }])) } });
     return seul ? appliquerLeTirRapide(get, set, attacker, target.id, tir) : undefined;
   }
-  if (pa.siege && pa.center) {
-    pilonner(get, set, pa.passe, attacker, target, weapon, lance, pa.center);
+  const meche = pa.retard || mecheAllumee(attacker, weapon); // AA 64 l.13-15 ; LRCC 21 l.121
+  const centre = pa.siege ? pa.center : meche ? victim.pos : undefined;
+  if (centre) {
+    pilonner(get, set, pa.passe, attacker, target, weapon, lance, centre, meche);
     return undefined;
   }
   const prevActed = battle.acted; // restitution d'une gratuite (LDB 85 l.43)

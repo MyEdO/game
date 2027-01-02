@@ -48,10 +48,10 @@ const CAT = catalogueDeTest({
 /** Primitives pures consommées par le headless-editor `buildScene`. */
 
 describe('édition de scène — scalaires de scène', () => {
-  it('emptyScene pose des défauts EXPLICITES pour metresPerTile/ambientLight (#841 FU-A)', () => {
+  it('emptyScene pose son échelle en clair, et laisse l’éclairage suivre l’horloge (#841 FU-A, #2166)', () => {
     const s = emptyScene('scene-test', 4, 4, CAT);
     expect(s.metresPerTile).toBe(2);
-    expect(s.ambientLight).toBe('auto');
+    expect(s).not.toHaveProperty('ambientLight');
     expect(s.environment).toBeUndefined(); // « non spécifié » est une valeur légitime, pas un défaut caché
   });
 
@@ -62,7 +62,7 @@ describe('édition de scène — scalaires de scène', () => {
     const retire = setSceneScalaires(pose, { metresPerTile: undefined, ambientLight: undefined, environment: undefined, meteo: undefined, integrite: undefined });
     for (const k of ['metresPerTile', 'ambientLight', 'environment', 'meteo', 'integrite'] as const) expect(k in retire, `${k} retiré du document`).toBe(false);
     expect(s.metresPerTile).toBe(2); // immuable — défaut d'origine inchangé
-    expect(s.ambientLight).toBe('auto');
+    expect(s).not.toHaveProperty('ambientLight');
   });
 
   it('renameScene refuse un id vide ou porté par une autre scène du projet', () => {

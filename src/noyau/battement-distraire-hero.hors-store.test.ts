@@ -16,7 +16,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /**
  * GATES DE CIBLE du registre (#1411 P1, `actions.json` : `gate` COMPOSÉ). Le verdict d'offre porte la
  * CONDITION DE CIBLE, mesurée par les MÊMES prédicats que le dispatcher (`battementFoes` /
- * `distraireFoes`) : la case est offerte si et seulement si le dispatcher a un adversaire à traiter,
+ * `adversairesDeLaRuse`) : la case est offerte si et seulement si le dispatcher a un adversaire à traiter,
  * sinon refusée AVEC sa raison. La composition rend la PREMIÈRE raison refusée — l'économie du tour
  * se dit avant la cible.
  */
@@ -56,14 +56,14 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
   it('DISTRAIRE : un adversaire ACTIF ouvre la case, même masqué par une fumée ; plus aucun, elle est refusée AVEC sa raison', () => {
     const { H, E } = terrain();
     expect(actionGate('distraire', ctx(H)).ok, 'un adversaire actif ouvre le geste').toBe(true);
-    // Aucune Ligne de vue au prédicat (`distraireFoes`) — sources : `LDB 10 l.362` · `AA 86 l.51`.
+    // Aucune Ligne de vue au prédicat (`adversairesDeLaRuse`) — sources : `LDB 10 l.362` · `AA 86 l.51`.
     const b = banc.getState().battle!;
     banc.setState({
       battle: { ...b, zones: [{ id: 'fumee', label: 'Fumée', tiles: [{ x: 8, y: 10 }], duration: { scale: 'permanent' }, blocksLoS: true }] } as typeof b,
     });
     expect(actionGate('distraire', ctx(H)).ok, 'une fumée entre les deux ne ferme pas le geste').toBe(true);
-    banc.getState().tenterDeDistraire();
-    const etape = banc.getState().pendingCascade?.participants.find((st) => st.kind === 'distraire');
+    banc.getState().tenterUneRuse('distraire');
+    const etape = banc.getState().pendingCascade?.participants.find((st) => st.kind === 'ruse');
     expect(etape?.meta?.opposed?.attackerId, 'le dispatcher ouvre bien sur cet adversaire').toBe(E.id);
     banc.getState().jetAnnuler('cascade');
     const b2 = banc.getState().battle!;
@@ -71,7 +71,7 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
     banc.setState({ battle: { ...b2 } });
     const refus = actionGate('distraire', ctx(H));
     expect(refus.ok, 'plus aucun adversaire actif : le dispatcher n’aurait rien à traiter').toBe(false);
-    expect(refus.reason).toEqual({ motif: 'noDistraireTarget' });
+    expect(refus.reason).toEqual({ motif: 'aucunATromper' });
   });
 
   it('COMPOSITION : toutes les conditions passent, sinon la PREMIÈRE raison refusée est rendue', () => {

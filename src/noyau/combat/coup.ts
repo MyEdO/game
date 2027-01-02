@@ -54,7 +54,7 @@ import { distanceDeDispersion } from '../../engine/scatter';
 import { touchActors } from '../combatOrParty';
 import { campOf, estUnHeros } from '../../engine/relations';
 import { bouclierDeLaDefense, casesDeLaPoussee, reactionsDuBouclier } from './porteBouclier';
-import { isOutOfAction, poserLEtat } from '../../engine/poseDesEtats';
+import { isOutOfAction, poserLEtat, taireLaParole } from '../../engine/poseDesEtats';
 import { finDEffet, removeActiveEffects } from '../../engine/conditions';
 import { hasActiveFlag } from '../../engine/activeFlags';
 import {
@@ -117,13 +117,13 @@ import { hauteurDeLargage } from './arme';
 import { destinEnAttente } from './hitModifiers';
 import { porteursDuDeplacement } from './tourPilote';
 
-/** Les liens de bataille d'une cible hors de combat, levés : LDB 13 ; l'Amour re-mesuré (LDB 21 l.75) ; rend les sorties de
+/** Les liens de bataille d'une cible hors de combat, levés : LDB 13 ; l'Amour re-mesuré (LDB 21 l.75) ; sa parole tue (LDB 10 l.95) ; rend les sorties de
  *  Psychologie, à écrire par l'appelant. */
 export function delierLeHorsDeCombat(get: Get, cible: Combatant): Applique {
   const battle = get().battle;
   if (!battle || !isOutOfAction(cible, get().catalogue)) return [];
   clearEngagementOf(battle.combatants, cible.id);
-  const sorties = clearPsychOf(battle.combatants, cible.id, get().catalogue);
+  const sorties = [...clearPsychOf(battle.combatants, cible.id, get().catalogue), ...taireLaParole(battle.combatants, cible.id, get().catalogue)];
   refreshAllDefendedPsych(battle.combatants);
   return sorties;
 }
@@ -264,11 +264,11 @@ export function effroiDeLaDefense(get: Get, attaquant: Combatant, defenseur: Com
 export const echangeDevie = ({ echangeVise, incidents }: Pick<AttackResult, 'echangeVise' | 'incidents'>): AttackResult['echangeVise'] =>
   incidents?.some((i) => 'reussiteDueAuBonus' in i) ? undefined : echangeVise;
 
-/** Le souffle `s` éclate où la Dispersion le porte depuis la case `vers`, d'au plus la moitié de la hauteur de `attacker`.
+/** Le souffle `s` éclate où la Dispersion le porte depuis la case `vers`, d'au plus `plafondM` mètres.
  *  LDB 14 l.140-149 ; DPG 27 l.115-117 */
-export function disperserLeSouffle(set: SetFn, attacker: Combatant, s: SouffleAuPoint, vers: Pt, cat: Catalogue): void {
+export function disperserLeSouffle(set: SetFn, attacker: Combatant, s: SouffleAuPoint, vers: Pt, plafondM: number, cat: Catalogue): void {
   ouvrirLaDispersion(set, {
-    depuis: attacker.pos ?? vers, vers, distance: distanceDeDispersion(cat), unite: 'm', plafondM: hauteurDeLargage(attacker) / 2,
+    depuis: attacker.pos ?? vers, vers, distance: distanceDeDispersion(cat), unite: 'm', plafondM,
     chute: { genre: 'explosion', ...s },
   }, cat);
 }
@@ -277,7 +277,7 @@ export function disperserLeSouffle(set: SetFn, attacker: Combatant, s: SouffleAu
 export function rebondir(get: Get, set: SetFn, attacker: Combatant, s: SouffleAuPoint, centre: Pt): void {
   const { battle, catalogue: cat } = get();
   const rebond = entreeDe('siegeEngines', s.arme.trappingId, cat)?.rebond;
-  if (rebond && !s.rebond && battle && !battle.over) disperserLeSouffle(set, attacker, { ...s, arme: armeSousLaConsequence(s.arme, rebond), rebond: true }, centre, cat);
+  if (rebond && !s.rebond && battle && !battle.over) disperserLeSouffle(set, attacker, { ...s, arme: armeSousLaConsequence(s.arme, rebond), rebond: true }, centre, hauteurDeLargage(attacker) / 2, cat);
 }
 
 /** L'après-coup `q` passé à son temps suivant, le dernier restant le dernier. */

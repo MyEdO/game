@@ -117,7 +117,7 @@ describe('Table de correspondance des longueurs et Tailles (MDG 55 l.3-24)', () 
 });
 
 describe('Réparations au port (MDG 69 l.3-7)', () => {
-  it('port : 1 CO par Blessure ; Lissage +50 % (MDG 69 l.7 ; MDG 56 l.99)', () => {
-    expect([prixDeLaReparation(6, false), prixDeLaReparation(6, true)]).toEqual([6, 9]);
+  it('port : 1 CO par Blessure, sous le facteur de la coque (MDG 69 l.7 ; MDG 56 l.99)', () => {
+    expect([prixDeLaReparation(6, 1), prixDeLaReparation(6, 1.5)]).toEqual([6, 9]);
   });
 });

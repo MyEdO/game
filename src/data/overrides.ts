@@ -201,6 +201,7 @@ import type * as ventsTourbillonnants from './schemas/defs/magie/vents-tourbillo
 import navalProgressionJson from './naval-progression.json';
 import type * as progressionDeNavire from './schemas/defs/mer/naval-progression';
 import { estObjet } from '../lib/objet.mjs';
+import { petitsProdiges } from './collections';
 
 // Les documents-tables de `criticals.json` (4 Localisations par jeu) : rangées des documents de base pour les surcharges du processus.
 const criticalsTete = critiqueEntries('criticals-ldb-tete');
@@ -232,7 +233,7 @@ const RIVER_PERILS = collectionVivanteDeVoyage('riverPerils');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, mutations, mutationTables, effectTables, trappings, etatsDObjet, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, reseauRoutier, generateurs, croissances, affairesDeVille, accords, artefacts, astres, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures, methodesDIntrigue,
+  qualities, mutations, mutationTables, effectTables, trappings, etatsDObjet, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, reseauRoutier, generateurs, croissances, affairesDeVille, accords, artefacts, astres, petitsProdiges, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures, methodesDIntrigue,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare

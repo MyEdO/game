@@ -20,8 +20,13 @@ import type { Get, Set } from './flowTypes';
 import type { Combatant, CharKey, Difficulty, ContexteDeTest, ModLine } from '../engine/types';
 import type { PairedSense } from '../engine/ops/contexte';
 import type { CascadeStep, CascadeSecondRead, PendingCascade, SeuilVerdict } from './pendings/cascade';
+import type { DepenseCommune } from './pendings/butin';
 import type { CascadeStepMeta } from './pendings/metaDEtape';
-import type { RevealEntry, PendingDeviation } from './pendings/critique';
+import type {
+  RevealEntry,
+  PendingDeviation,
+  SeveriteAReposer,
+} from './pendings/critique';
 import type { PendingBladeTrap, PendingMiscastStep, PendingDeuxJets } from './pendings/incident';
 import type { CandidatDuTest, JetDuGroupe } from './pendings/test';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -254,8 +259,9 @@ export interface ChoiceSpec {
   groupOwner?: never;
   /** Les VOIES offertes. `label` est du TEXTE JOUEUR marqué (#1318 V8a₁) : un bouton de choix est lu
    *  par le joueur au même titre que le titre de l'étape — le murage vaut donc aussi pour lui. `refus` =
-   *  la cause qui FERME cette voie, recopiée sur l'étape (`CascadeStep.options`) ; `exige` = le Test que la voie coûte. */
-  options: readonly { key: string; label: PlayerText; detail?: string; exige?: string; refus?: RaisonDuRefus }[];
+   *  la cause qui FERME cette voie, recopiée sur l'étape (`CascadeStep.options`) ; `exige` = le Test que la voie coûte ;
+   *  `commune` = ce que le groupe en paiera. */
+  options: readonly { key: string; label: PlayerText; detail?: string; exige?: string; refus?: RaisonDuRefus; commune?: DepenseCommune }[];
   /** Clé retenue d'office par une résolution IMMÉDIATE (`runCascadeImmediate`) — l'une des `options`. */
   defaultChoice?: string;
   /** Enjeu annoncé avant le choix, lorsque les options modifient un test à venir. */
@@ -277,6 +283,8 @@ export interface ChoiceSpec {
   piegeLame?: PendingBladeTrap;
   /** CHARGE de l'applier de garde (`gardeDeDeuxJets`) : l'étape doublée et ses deux jets. */
   deuxJets?: PendingDeuxJets;
+  /** CHARGE de l'applier `reponseAuCritique` : la Blessure critique à tirer. ADE3 84 l.11 */
+  severiteAReposer?: SeveriteAReposer;
   /** CHARGE de l'applier `imparfaiteAIgnorer` : l'Imparfaite qui se tire si elle est subie. ADE II 21 l.448 */
   incantationImparfaite?: PendingMiscastStep;
   meta?: CascadeStepMeta;
@@ -318,7 +326,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     ...champsPortes(spec, 'icon', 'actorId'),
     options: spec.options.map((o) => structuredClone(o)), // #2097
     ...(defaut != null ? { defaultChoice: defaut } : {}),
-    ...champsPortes(spec, 'stake', 'stakeRule', 'reveal', 'outcome', 'deviation', 'piegeLame', 'deuxJets', 'incantationImparfaite', 'meta', 'annulable'),
+    ...champsPortes(spec, 'stake', 'stakeRule', 'reveal', 'outcome', 'deviation', 'piegeLame', 'deuxJets', 'severiteAReposer', 'incantationImparfaite', 'meta', 'annulable'),
     ...(spec.survitAuCombat ? { survitAuCombat: true } : {}),
     ...(spec.attendLaFin ? { attendLaFin: true } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `choiceStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.

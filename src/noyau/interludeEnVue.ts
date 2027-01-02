@@ -8,7 +8,6 @@
  * compose (`Projection.interlude`).
  */
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
-import { effetDeLActivite } from '../engine/effetsDActivite';
 import { surFichesFigees } from '../engine/fichesFigees';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -24,7 +23,7 @@ import { interludeCatalog } from './interlude/catalogue';
 import { type BankDeposit } from './interlude/etat';
 import { armyMight } from './chocDeBataille';
 import { refusDePrepaDeBataille } from './massBattleFlow';
-import { activiteDeLEdition, activiteDuVerbe } from './verdictsDInterlude/accueil';
+import { activiteDeLEdition, activiteDuVerbe, changeDeCarriere } from './verdictsDInterlude/accueil';
 import { devisDeCloture } from './verdictsDInterlude/cloture';
 import { devisDeDepot } from './verdictsDInterlude/banque';
 import { evenementDuJet } from './verdictsDInterlude/tirage';
@@ -40,7 +39,7 @@ import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetr
 import { fenetreDuJeu } from './combatAuto';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { detentionDe, estDetenu, herosDeLInterlude } from './compagnies';
-import { autresCarrieres, buildAdvancementView, changementVers } from './monde/advancement';
+import { autresCarrieres, buildAdvancementView, changementVers, changementsParActivite } from './monde/advancement';
 import { garanti } from '../lib/garanti';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
@@ -141,7 +140,7 @@ const compositionDuHeros = (s: Jeu, h: Combatant, axes: readonly AxeDe<'interlud
 function carrieresDeLaGeole(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue[] {
   const vue = buildAdvancementView(s, h);
   const offres = autresCarrieres(s, h, vue).flatMap((c) => c.offres.map((o) => ({ label: o.label, ...changementVers(s, h, vue, o.id, o.niveau) }))).filter((o) => o.refus?.motif !== 'carriereHorsDeLaGeole' && o.refus?.motif !== 'passageFerme');
-  return offres.length ? [{ id: 'carriere', activite: activiteDuVerbe(h, (a) => effetDeLActivite(a, 'changerDeCarriere')?.porte === 'carriere', catalogueDu(s))?.id, libelle: t('interlude.carriere'), refus: null, cible: true, gestes: offres.map((o) => ({ libelle: o.label, cout: { px: o.cout }, geste: o.geste, refus: o.refus })) }] : [];
+  return offres.length ? [{ id: 'carriere', activite: activiteDuVerbe(h, changeDeCarriere, catalogueDu(s))?.id, libelle: t('interlude.carriere'), refus: null, cible: true, gestes: offres.map((o) => ({ libelle: o.label, cout: { px: o.cout }, geste: o.geste, refus: o.refus })) }] : [];
 }
 
 /** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170 ; aucune où le comptoir les prend, `commande-au-comptoir`, MyEdO/game#7875), Faveurs dues, puis la préparation de bataille de ce lieu ; d'un détenu, le
@@ -154,7 +153,9 @@ function activitesDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): 
   const favors = (s.favors ?? []).filter((f) => f.heroId === h.id && f.sens === 'due');
   const aCommander = articlesACommander(h, cat);
   const commande = activiteDeLEdition(h, 'passerCommande', cat);
+  const metiers = changementsParActivite(s, h, buildAdvancementView(s, h));
   return [
+    ...(metiers.length ? [parCible('carriere', metiers[0].activite.id, metiers[0].activite.label, metiers.map((m) => ({ libelle: m.label, cout: { px: m.cout }, geste: m.geste, refus: m.refus })))] : []),
     ...(regleActive('commande-au-comptoir', cat) ? [] : [parCible('order', commande.id, commande.label, aCommander.map((o) => ({
       libelle: o.label, cout: { prix: fromBrass(o.priceBrass) }, geste: { verbe: 'commanderLObjet', args: [h.id, o.id] }, refus: refusDeCommande(s, h.id, o.id),
     })))]),

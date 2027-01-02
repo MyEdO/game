@@ -40,7 +40,8 @@ export const presenteeDe = (collection: CollectionPresentee, id: string, cat: Ca
 
 /** Un sort ou une Prière à apprendre, sur son écran : son dessin, la gravure du Domaine ou du dieu dont `lanceur` le tient, sinon celle de l'étude. */
 export interface SortPresente { id: string; dessin: string; gravure: IdDeCouche; priere: boolean }
-const GRAVURE_DE_L_ETUDE = 'classe-etude';
+/** La gravure sous laquelle s'apprend une magie sans Domaine ni dieu. */
+export const GRAVURE_DE_L_ETUDE = 'classe-etude';
 export const sortPresente = (s: SpellData, lanceur: Combatant, cat: Catalogue): SortPresente =>
   ({ id: s.id, dessin: dessinDuSort(s, lanceur, cat), gravure: origineDuSort(s, lanceur, cat)?.presentation?.gravure ?? GRAVURE_DE_L_ETUDE, priere: isPrayerFamily(s.famille) });
 

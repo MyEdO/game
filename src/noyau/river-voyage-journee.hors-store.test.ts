@@ -239,6 +239,25 @@ describe('chronique fluviale (#4574) : chaque jour clos pousse son `TravelRecapD
     for (const [k, { jour }] of journees.entries()) expect([jour.river?.vent.force, jour.kmTo > jour.kmFrom], `jour ${k + 1}`).toEqual([expect.any(String), true]);
     expect(journees[journees.length - 1].jour.kmTo, 'la dernière journée finit à l’accostage').toBe(150);
   });
+
+  it('sans la règle « Navigation fluviale », le bateau arrive sans encombre : ni vent, ni barre, ni péril, au seul courant (MSRC 26 l.5 ; MSRC 29 l.21)', () => {
+    launch(false, 60, { riverPerils: [{ perilId: 'debris', chance: 100 }], ecluses: 1 });
+    const livre = livreDe(get().catalogue);
+    banc.recomposer(catalogueDeTest({ ...livre, regles: { ...livre.regles, 'navigation-fluviale': false } }));
+    get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'jourParJour' });
+    let franchies = 0;
+    const genres = new Set<string>();
+    for (let jour = 0; jour < 8 && get().travelPlan; jour++) {
+      for (let i = 0; i < 400 && get().pendingCascade; i++) { genres.add(String(get().pendingCascade!.participants[get().pendingCascade!.cursor]?.kind)); avanceEtapeCascade(get); }
+      franchies = get().travelPlan?.river?.eclusesFranchies ?? franchies;
+      expect(get().travelPlan?.river?.windForce).toBeUndefined();
+      if (get().pendingRest) get().fenetreValider('repos');
+    }
+    expect(positionDuGroupe(get())?.lieu).toBe('B');
+    expect(franchies, 'l’écluse de la route, passée').toBe(1);
+    expect([...genres].filter((g) => /fleuveNavigation|fleuveTestDePeril|fleuveVirement|vent/i.test(g))).toEqual([]);
+    expect(get().travelRecap!.days.map((j) => [j.river, j.kmTo > j.kmFrom])).toEqual(get().travelRecap!.days.map(() => [undefined, true]));
+  });
 });
 
 describe('#5167 — la halte d’une nuit sans jet attend le Test qui tient la main, puis la descente reprend', () => {
@@ -506,7 +525,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
     set({ party: get().party.map((h) => ({ ...h, aiControlled: true })), vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest(), cargo: lots } });
     seedBattleRng(8);
     const detect = {
-      id: 'river-peril-0', kind: 'fleuveDetectionDePeril' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const, label: fixtureText('Détection'),
+      id: 'river-peril-0', kind: 'fleuveEvitementDEcueil' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const, label: fixtureText('Évitement'),
       result: rate, meta: { perilId: 'rochers' },
     };
     const { applique } = appliquerEnChaine(get, set, detect, deMin);

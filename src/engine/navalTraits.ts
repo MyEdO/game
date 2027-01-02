@@ -23,9 +23,10 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { sauveDe, type CoupASauver } from './traits/dispatch';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import type { ActiveEffect, Combatant, CoverClass, DeckCoverClass, ModLine, NavalTraitRef, VehicleData } from './types';
+import type { ActiveEffect, Combatant, CoverClass, DeckCoverClass, Difficulty, ModLine, NavalTraitRef, VehicleData } from './types';
 import { traitsPrives } from './critiquesAuRegistre';
 import { valeurSansActeur } from './formule';
+import { easeDifficulty } from './tests';
 import { effetsAgissants, passifsRecus } from './suspension';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from './cover';
 
@@ -106,6 +107,26 @@ export function contenanceDuNavire(vehicleId: string | undefined, upgrades: Nava
   return Math.round((entreeDe('vehicles', vehicleId, cat)?.ship?.capacity ?? 0) * (1 + pct / 100));
 }
 
+/** Ce que les Traits et Améliorations `traits` d'une coque ajoutent à sa réparation. */
+const reparationsAlourdies = (traits: readonly NavalTraitRef[], cat: Catalogue) => traits.flatMap(({ id }) => entreeDe('navalTraits', id, cat)?.reparation ?? []);
+
+/** Le facteur du prix et des pièces d'une réparation de coque sous `traits`. MDG 56 l.99 ; MSRC 39 l.37. PUR. */
+export const facteurDeReparation = (traits: readonly NavalTraitRef[], cat: Catalogue): number =>
+  1 + reparationsAlourdies(traits, cat).reduce((somme, { surcoutPct }) => somme + surcoutPct, 0) / 100;
+
+/** La Difficulté `base` d'un Test qui répare une coque sous `traits`. MSRC 39 l.37. PUR. */
+export const difficulteDeReparation = (base: Difficulty, traits: readonly NavalTraitRef[], cat: Catalogue): Difficulty =>
+  easeDifficulty(base, -reparationsAlourdies(traits, cat).reduce((somme, { crans = 0 }) => somme + crans, 0));
+
+/** L'Amélioration de la coque `hull` qui multiplie les Dégâts d'un coup à l'emplacement `lieu`, et par combien. MSRC 39 l.137. PUR. */
+export function fragiliteDuLieu(hull: CoqueEquipee, lieu: string | undefined, cat: Catalogue): { amelioration: string; facteur: number } | undefined {
+  if (lieu === undefined) return undefined;
+  return hullNavalTraits(hull, cat).flatMap(({ id }) => {
+    const fragile = entreeDe('navalTraits', id, cat)?.fragile;
+    return fragile?.localisation.id === lieu ? [{ amelioration: id, facteur: fragile.facteur }] : [];
+  })[0];
+}
+
 /** Ce qui dit l'équipement d'une coque en jeu. */
 type CoqueEquipee = Pick<Combatant, 'creatureId' | 'upgrades' | 'critEntriesSuffered'>;
 
@@ -150,6 +171,7 @@ export function navalPassiveOps(porteur: PorteurNaval, cat: Catalogue = catalogu
     if (!e?.passive?.length) continue;
     const level = e.ranked ? ref.value ?? 1 : 1;
     for (let i = 0; i < level; i++) out.push(...e.passive);
+    if (ref.endommagee && e.allure) out.push({ op: 'moveScale', num: e.allure.avarie.vitessePct, den: 100 }); // MSRC 39 l.35
   }
   return out;
 }
@@ -162,10 +184,11 @@ export const sauvegardesDeCoque = (hull: Combatant, coup: CoupASauver, cat: Cata
   });
 
 /** PA de coque conférés par l'Amélioration **Blindage** — op `ap` sur la Coque (MÊME op que l'armure naturelle
- *  d'une mutation ; MDG 56 l.41/43 : bronze 1 / fer 2). Sommé puis baké sur `armour.corps` au spawn,
- *  mitigé par les dégâts navals. PUR. */
-export function hullArmourBonus(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return navalPassiveOps(traits, cat).reduce(
+ *  d'une mutation ; MDG 56 l.41/43), sans ceux qui rouillent quand la coque est `salie`. Posés sur `armour.corps`,
+ *  mitigés par les dégâts navals. PUR. */
+export function hullArmourBonus(traits: NavalTraitRef[] | undefined, salie = false, cat: Catalogue = catalogueDuProcessus()): number {
+  const tiennent = salie ? traits?.filter(({ id }) => !entreeDe('navalTraits', id, cat)?.rouille) : traits;
+  return navalPassiveOps(tiennent, cat).reduce(
     (n, op) => (op.op === 'ap' && (op.localisation === 'corps' || op.localisation == null) ? n + valeurSansActeur(op.amount, cat) : n),
     0,
   );
@@ -177,6 +200,10 @@ export function navalMoveMod(traits: PorteurNaval, cat: Catalogue = catalogueDuP
   return navalPassiveOps(traits, cat).reduce((n, op) => (op.op === 'moveMod' ? n + op.mod : n), 0);
 }
 
+/** Les points de Mouvement que les Améliorations de `coque` lui donnent dans le sens du courant. MSRC 39 l.73. PUR. */
+export const navalMVersLAval = (coque: CoqueEquipee, cat: Catalogue): number =>
+  hullNavalTraits(coque, cat).reduce((m, { id }) => m + (entreeDe('navalTraits', id, cat)?.mVersLAval ?? 0), 0);
+
 /** Facteur MULTIPLICATIF du Mouvement — op `moveScale` (MÊME op que la séquelle/sort ; MSRC 39 l.27 :
  *  **Coque de course** « une rapidité équivalente à deux fois sa vitesse de Mouvement normale » → 2/1). Produit
  *  de tous les `moveScale` collectés (défaut neutre 1/1). Appliqué APRÈS les `moveMod` (ordre canonique
@@ -185,6 +212,14 @@ export function navalMoveMult(traits: PorteurNaval, cat: Catalogue = catalogueDu
   let num = 1, den = 1;
   for (const op of navalPassiveOps(traits, cat)) if (op.op === 'moveScale') { num *= op.num; den *= op.den; }
   return { num, den };
+}
+
+/** L'Amélioration de la coque `hull` dont l'allure exige un Test, tant qu'elle n'est pas abîmée. MSRC 39 l.35. PUR. */
+export function allureExigeanteDe(hull: CoqueEquipee, cat: Catalogue) {
+  return hullNavalTraits(hull, cat).flatMap(({ id, endommagee }) => {
+    const trait = endommagee ? undefined : entreeDe('navalTraits', id, cat);
+    return trait?.allure ? [{ trait, allure: trait.allure }] : [];
+  })[0];
 }
 
 /** Bonus de DR (négatif = malus) à un Test de Compétence `skillId` conféré par le Trait **Peu maniable** & co —

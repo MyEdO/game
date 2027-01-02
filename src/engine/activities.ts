@@ -16,6 +16,7 @@ import { uniteAchetableSchema } from '../data/schemas/grammaire/offreDuMarchand'
 import { evalCondition } from './conditionsDuFlux';
 import { reecrireFlow } from './marcheDuFlux';
 import { walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
+import { testsDActiviteDuFlow } from './testDActivite';
 import type { ModLine } from './combat';
 import type { TestDesigne } from './skills';
 import type { Equipe } from './relations';
@@ -134,11 +135,11 @@ export function testCombine(def: Pick<ActivityDef, 'resolution'>) {
   return test?.combine && voiesDuTestAuChoix({ ...test.combine, difficulty: test.combine.difficulty ?? test.difficulty })[0];
 }
 
-/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou un Effet qui les enchaîne (`chasser`, `sEvader`, `extendedTest`) ; entrée
+/** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou un Effet qui les enchaîne (`chasser`, `sEvader`, `extendedTest`, `testDActivite`) ; entrée
  *  à résolution : le Test qui en est la racine. Une Activité sans Test (Récupérer, Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT
  *  tactique d'une bataille) n'a rien à mettre en jeu. PURE. @internal */
 export function activityRolls(def: Pick<ActivityDef, 'resolution' | 'flow'>): boolean {
-  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && (n.effet.type === 'chasser' || n.effet.type === 'sEvader' || n.effet.type === 'extendedTest')) ? 'stop' : undefined));
+  if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && (n.effet.type === 'chasser' || n.effet.type === 'sEvader' || n.effet.type === 'extendedTest')) ? 'stop' : undefined)) || testsDActiviteDuFlow(def.flow).length > 0;
   return def.resolution?.kind === 'test';
 }
 

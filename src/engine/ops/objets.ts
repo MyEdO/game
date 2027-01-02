@@ -3,6 +3,7 @@ import { daterLesIngredients } from '../brassage';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { ApplicationDOps, JoueursDOps, OpDe } from './application';
 import { objetTenu, weaponItem } from '../items/gabarit';
+import { planterLAbri } from '../abriPlante';
 import { bourseBrass, reunirLesBourses, setBourseBrass } from '../bourse';
 import { armeDeLaMain, estUneVraieArme, ganteletRetient, recomputeLoadout, uidDArme } from '../items/armesDuPorteur';
 import {
@@ -23,7 +24,7 @@ import { garanti } from '../../lib/garanti';
 import { detruireLArmeTenue, lacherLaTenue, objetEtContenu, quitterLePort, retirerLePoste } from '../items/lacher';
 import { bouclierQuiCompte, estUnObjetMagique, qualiteSuperflue, vaALObjet } from '../qualities/dispatch';
 import { LOCALISATIONS_DE_COUP, mainDuBras } from '../localisations';
-import { armourPhysiqueAt, paUnParUn } from '../armourBypass';
+import { armourPhysiqueAt, armurePorteeDe, paUnParUn } from '../armourBypass';
 import { aRetirer, armeAEnchanter, armesAEnchanter, armuresARajuster, choixDeLaQualite, entreeSansObjet, objetsPerdus } from './sansObjet';
 import {
   type Applique,
@@ -153,7 +154,7 @@ export const OPS_DES_OBJETS = {
     const n = bouclier?.pa ?? formuleDuCtx(o.amount, sujets, ctx);
     const { localisation: loc } = o;
     if (loc && bouclier?.localisations && !bouclier.localisations.includes(loc)) return;
-    const lieux = o.surLArmure ? LOCALISATIONS_DE_COUP.filter((l) => armourPhysiqueAt(target, l, cat) > 0) : loc ? [loc] : bouclier?.localisations;
+    const lieux = o.surLArmure ? LOCALISATIONS_DE_COUP.filter((l) => (o.armure === undefined ? armourPhysiqueAt(target, l, cat) : armurePorteeDe(target, l, o.armure, cat)) > 0) : loc ? [loc] : bouclier?.localisations;
     if (lieux && !lieux.length) { sortie.push(entreeSansObjet(target, { op: 'ap' })); return; }
     const dur = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
     poserLEffet(target, ctx, dur, {
@@ -434,6 +435,7 @@ export const OPS_DES_OBJETS = {
           ...(dmg ? { damageBonus: dmg } : {}),
           ...(severite ? { severiteDesCritiques: severite } : {}),
           ...(o.bypass != null ? { bypass: o.bypass } : {}),
+          ...(o.paEnDegats ? { paEnDegats: true } : {}),
           ...(o.onHitEffects?.length ? { onHitEffects: stampSource(o.onHitEffects, source) } : {}),
           ...(o.removeQualities?.length ? { removeQualities: o.removeQualities } : {}),
           ...(o.removeType != null ? { removeType: o.removeType } : {}),
@@ -602,6 +604,11 @@ export const OPS_DES_OBJETS = {
     appliquer(sansDuree(o), duree);
   },
   detruireLObjet: (o, { target, ctx, cat, emettre, lecteurDe }, rang) => {
+    if (o.vise === 'grimoire') {
+      const fait = ctx.grimoire === undefined ? null : detruireLObjetVise(target, ctx.grimoire, cat);
+      if (fait) emettre(target, fait);
+      return;
+    }
     if (o.vise === 'armeVisee') {
       const arme = ctx.armeVisee;
       if (!arme || !armeADetruire(o, arme, cat)) return;
@@ -620,6 +627,10 @@ export const OPS_DES_OBJETS = {
     if (poste) retirerLePoste(target, poste, ctx.crew ?? [], cat);
     else recomputeLoadout(target, cat);
     emettre(target, faitDObjet(target, objetTenu(detruit), 'brisee'));
+  },
+  planterLeBouclier: (o, { target, ctx, cat }) => {
+    const objet = target.items?.find((i) => i.trappingId === ctx.source?.id && i.equipped);
+    if (objet && ctx.victime) planterLAbri(target, ctx.victime, objet, o, cat);
   },
   disarm: (o, { target, ctx, cat, resoudreTrapping, sortie, emettre, absorber, lecteurDe }, rang) => {
     // L'arme que vise le coup (`armeVisee`), sinon la main RÉSOLUE depuis la localisation du coup courant (convention

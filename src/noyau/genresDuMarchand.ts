@@ -7,7 +7,7 @@
 export const MERCHANT_RAGOT_KIND = 'marchand-ragot';
 export const MERCHANT_BARGAIN_KIND = 'marchand-marchandage';
 export const MERCHANT_APPRAISE_KIND = 'marchand-evaluation';
-export const MERCHANT_DRESSAGE_KIND = 'marchand-dressage';
+export const MERCHANT_JUGEMENT_KIND = 'marchand-jugement';
 export const MERCHANT_INSPECTION_KIND = 'marchand-inspection';
 export const MERCHANT_GUILD_CHOICE = 'marchand-contact-choix';
 export const MERCHANT_GUILD_GOSSIP = 'marchand-contact-ragot';

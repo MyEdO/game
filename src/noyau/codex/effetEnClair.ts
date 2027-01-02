@@ -5,6 +5,8 @@
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Catalogue, DireLaVO, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { coeurDeLaPartie } from '../../data/schemas/catalogue/catalogue';
+import { armeAdverseSchema } from '../../data/schemas/grammaire/valeurs/armure';
+import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { branchesDuTest, type TriggeredEffect } from '../../engine/flowCore';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -15,7 +17,8 @@ import {
     t,
 } from '../../i18n';
 import { dureePropre } from './mots/portees';
-import { flowMuet, humanizeFlow } from './mots/flux';
+import { humanizeCondition } from './mots/conditions';
+import { flowMuet, humanizeFlow, libelleDuCout } from './mots/flux';
 import { humanizeFormula } from './mots/nombres';
 import { humanizeOp } from './humanize';
 import { momentLabel, onLabel } from './triggerLabels';
@@ -97,6 +100,23 @@ export function effetEnClair(n: Mecanique, cat: Catalogue): string {
     escalation?.bleedOnReinjury ? t('codex.enClair.seRouvre') : '',
     escalation?.medicalAidGate ? t('codex.enClair.inutilisable') : '',
   ].map((x) => phrase(x.replace(/\*/g, ''))).filter(Boolean).join(' ');
+}
+
+/** Ce que fait le petit prodige `p`, en clair : son geste, ce qu'il offre à la touche et le prix de chaque option, ou sa réponse à une
+ *  Blessure critique. ADE3 79 l.7-15 ; ADE3 84 l.11 */
+export function effetDuProdige(p: EntreeDuDataset<'petitsProdiges'>, cat: Catalogue): string {
+  const offert = (e: TriggeredEffect): string => {
+    const choix = e.flow.kind === 'si' ? e.flow.alors : e.flow;
+    if (choix.kind !== 'choix') return '';
+    const dites = choix.options.flatMap((o) => (o.flow && o.cout ? [{ dit: choix.options.filter((x) => x.flow).length > 1 ? o.label : flowDit(o.flow, cat), cout: libelleDuCout(o.cout, 'coutEnToutesLettres', cat) }] : [])).map((o) => t('codex.enClair.auPrix.option', o));
+    const cond = e.flow.kind === 'si' ? e.flow.condition : undefined;
+    return t('codex.enClair.auPrix', {
+      moment: momentLabel(e), a: e.on === 'soi' || e.on === 'victime' ? '' : ` (${onLabel(e.on, cat)})`,
+      si: !cond ? '' : cond.kind === 'armeAdverse' ? t(cond.is === 'corps' ? 'codex.enClair.parLeCorps' : 'codex.enClair.parLArme', { arme: libelleDeValeur(armeAdverseSchema, cond.is) }) : t('codex.enClair.si', { cond: humanizeCondition(cond, [], false, cat) }),
+      options: dites.length > 2 ? t('codex.enClair.auPrix.plage', { premiere: dites[0], derniere: dites[dites.length - 1] }) : dites.join(', '),
+    });
+  };
+  return [effetEnClair({ flow: p.geste?.flow }, cat), ...(p.effects ?? []).map((e) => phrase(offert(e))), p.reponse ? t('codex.enClair.severiteAuMoindre') : ''].filter(Boolean).join(' ');
 }
 
 /** Ce qui se lit à la place de la prose VO du nœud `noeud` : son effet en clair si l'édition a changé sa mécanique, sinon le texte

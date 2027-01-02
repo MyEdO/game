@@ -27,9 +27,9 @@ import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { formuleDuCtx, type OpsCtx } from '../engine/ops/contexte';
 import { cargaisonExposeeDe } from '../engine/navalTraits';
-import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
+import { localisationApplicable, rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import {
-  appliquerCritiqueDeNavire, coupALaMontee, DE_DES_CRITIQUES_DE_COQUE, DE_DES_ECLATS, demandesDuCritique, lireCritiqueDeNavire, localisationApplicable,
+  appliquerCritiqueDeNavire, coupALaMontee, DE_DES_CRITIQUES_DE_COQUE, DE_DES_ECLATS, demandesDuCritique, lireCritiqueDeNavire,
   moteursDuNavire, occupantsExposes, rangeeQuiJoue,
 } from '../engine/shipCritical';
 import { findTableEntry } from '../engine/tables';

@@ -94,7 +94,7 @@ describe('l’étape opposée, selon son genre et qui la déclenche', () => {
   };
 
   it.each<[Coeur, boolean, number[]]>([['4e', true, [2, 0]], ['4e', false, [0, 2]], ['5e', true, [1, 1]], ['5e', false, [1, 1]]])('%s, remportée %s : les deux camps', (coeur, gagne, elans) => {
-    for (const kind of ['distraire', 'liberation', 'intimider', 'contactDuSort', 'defenseDeManoeuvre', 'testDeclenche', CONTRE_SORT_KIND] as const) expect(jouee(coeur, kind, gagne), kind).toEqual(elans);
+    for (const kind of ['ruse', 'liberation', 'intimider', 'contactDuSort', 'defenseDeManoeuvre', 'testDeclenche', CONTRE_SORT_KIND] as const) expect(jouee(coeur, kind, gagne), kind).toEqual(elans);
   });
 
   it.each<[GenreDeCascade, { defenderMustWin?: true }, number[], number[]]>([
@@ -102,7 +102,7 @@ describe('l’étape opposée, selon son genre et qui la déclenche', () => {
     ['testDeclenche', { defenderMustWin: true }, [1, 0], [0, 0]],
     ['defenseDeManoeuvre', {}, [0, 0], [0, 1]],
     ['contactDuSort', {}, [0, 0], [0, 1]],
-    ['distraire', { defenderMustWin: true }, [1, 0], [0, 0]],
+    ['ruse', { defenderMustWin: true }, [1, 0], [0, 0]],
     [CONTRE_SORT_KIND, {}, [1, 0], [0, 0]],
   ])('en Avantage de groupe, %s %o : le déclencheur seul gagne (AA 84 l.24)', (kind, meta, remportee, perdue) => {
     expect([jouee('4e', kind, true, meta, true), jouee('4e', kind, false, meta, true)]).toEqual([remportee, perdue]);

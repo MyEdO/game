@@ -5,6 +5,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
@@ -25,6 +26,8 @@ import type { CascadeStep } from './pendings/cascade';
 import { emptyScene } from './monde/sceneNeuve';
 
 poserLeTraitCapricieux();
+const RIVAL_ANIMEUX = 'rival-animeux-de-test';
+poserLeDataset('creatures', (livre) => [...livre, { ...livre.find((c) => c.id === 'humain')!, id: RIVAL_ANIMEUX, traits: [{ id: 'animosite', arg: 'humain' }] }] as never);
 
 const DOCUMENTS = livreDe(catalogueDuBanc());
 const REGLES = { 'social-reaction-au-statut': true } as const;
@@ -40,15 +43,15 @@ const heros = (id: string, catalogue: Catalogue, psychTraits: PsychTrait[] = [])
 
 afterEach(() => { vi.restoreAllMocks(); });
 
-type Options = { traits?: Parameters<typeof interlocuteurDeTest>[0]; absent?: true; psychTraits?: PsychTrait[]; fixes?: true };
+type Options = { traits?: Parameters<typeof interlocuteurDeTest>[0]; absent?: true; psychTraits?: PsychTrait[]; aussiBert?: true; fixes?: true };
 /** Le Test `test` joué face à l'interlocuteur de fixture, chaque d10 du monde pris dans `d10` : le banc et les dés tirés. */
-function ouvrir(test: Test, d10: readonly number[], { traits = [{ id: CAPRICIEUX_DE_TEST }], absent, psychTraits, fixes }: Options = {}) {
+function ouvrir(test: Test, d10: readonly number[], { traits = [{ id: CAPRICIEUX_DE_TEST }], absent, psychTraits, aussiBert, fixes }: Options = {}) {
   const catalogue = catalogueDeTest({ ...DOCUMENTS, regles: REGLES });
   const banc = ouvrirLeBanc({ catalogue, desFixes: !!fixes });
   const { scene, dialogue } = interlocuteurDeTest(traits, ['elfe']);
   if (absent) registerScene(scene!, catalogue);
   banc.setState({
-    battle: null, pendingCascade: null, party: [heros('anna', catalogue, psychTraits), heros('bert', catalogue)],
+    battle: null, pendingCascade: null, party: [heros('anna', catalogue, psychTraits), heros('bert', catalogue, aussiBert && psychTraits)],
     ...(absent ? { scene: emptyScene('scene-du-groupe', 4, 4), dialogue: { ...dialogue!, absent: scene!.id } } : { scene, dialogue }),
   });
   const file = [...d10];
@@ -136,6 +139,42 @@ describe('le Test opposé', () => {
   it('se mesure au Statut sous sa Réaction', () => {
     const { etape } = ouvrir({ ...CONTRE, vsStatus: OR }, [10], { traits: [] });
     expect(ligneDe(etape()?.mods, refDeRegle('statut'))?.value).toBe(10);
+  });
+});
+
+/** LDB 21 l.19, l.39, l.45 */
+describe('les Psychologies, à chaque porte', () => {
+  const envers = (type: 'animosite' | 'haine', groupe: string) => ({ traits: [], psychTraits: [{ type, cible: ciblePsy.groupe(groupe) }] }) satisfies Options;
+  const valeurs = (x: Pick<CascadeStep, 'mods'> | undefined) => x?.mods?.map((m) => m.value) ?? [];
+
+  it('le Test que chacun fait : l’Animosité pèse sur la rangée de qui la porte', () => {
+    const { etape } = ouvrir({ chacun: 'tous' }, [], envers('animosite', 'elfe'));
+    expect(etape()?.participants?.map(valeurs)).toEqual([[-20], []]);
+    expect(ouvrir({ chacun: 'tous', skill: { id: 'perception' } }, [], envers('animosite', 'elfe')).etape()?.participants?.map(valeurs)).toEqual([[], []]);
+  });
+
+  it('le Test que chacun fait : qui hait l’interlocuteur n’en est pas ; si tous le haïssent, il est raté', () => {
+    expect(ouvrir({ chacun: 'tous' }, [], envers('haine', 'elfe')).etape()?.participants?.map((p) => p.id)).toEqual(['bert']);
+    const aucun = ouvrir({ chacun: 'tous' }, [], { ...envers('haine', 'elfe'), aussiBert: true });
+    expect([aucun.etape(), aucun.flags()]).toEqual([undefined, ['echoue', 'apres']]);
+  });
+
+  it('le Test opposé : l’Animosité envers l’adversaire pèse, seul ou chacun sur sa rangée', () => {
+    expect(valeurs(ouvrir(CONTRE, [], envers('animosite', 'humain')).etape())).toEqual([-20]);
+    expect(valeurs(ouvrir(CONTRE, [], envers('animosite', 'elfe')).etape()), 'l’adversaire n’est pas un elfe').toEqual([]);
+    expect(ouvrir({ ...CONTRE, chacun: 'tous' }, [], envers('animosite', 'humain')).etape()?.participants?.map(valeurs)).toEqual([[-20], []]);
+  });
+
+  it('le Test opposé : qui hait l’adversaire laisse sa place ; si tous le haïssent, il est raté', () => {
+    expect(ouvrir(CONTRE, [], envers('haine', 'humain')).etape()?.actorId).toBe('bert');
+    const aucun = ouvrir(CONTRE, [], { ...envers('haine', 'humain'), aussiBert: true });
+    expect([aucun.etape(), aucun.flags()]).toEqual([undefined, ['echoue', 'apres']]);
+  });
+
+  it('le Test opposé : l’Animosité de l’adversaire pèse sur son jet de Sociabilité, pas sur un autre', () => {
+    const cible = (attacker: 'sociabilite' | 'force') => ouvrir({ opposed: { attacker, adversaire: { id: RIVAL_ANIMEUX } } } as never, [], { traits: [] }).etape()?.meta?.opposed?.aT?.target;
+    const neutre = (attacker: 'sociabilite' | 'force') => ouvrir({ opposed: { attacker, adversaire: { id: 'humain' } } } as never, [], { traits: [] }).etape()?.meta?.opposed?.aT?.target;
+    expect([cible('sociabilite')! - neutre('sociabilite')!, cible('force')! - neutre('force')!]).toEqual([-20, 0]);
   });
 });
 

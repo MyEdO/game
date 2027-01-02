@@ -667,7 +667,7 @@ describe('les postes d’une coque au formulaire tiré du schéma (#3606 M1f)', 
     expect(choix(servi, ['postes', 0, 'servants', 0]), 'ni un autre poste de la coque').toEqual(equipage.slice(1));
     expect(choix(servi, ['postes', postes.length, 'servants', 0]), 'le servant courant reste offert').toEqual(equipage);
     expect(coque(cogue).postes![0].engin.id).toBe('canon-moyen');
-    expect([...(choix(cogue, ['postes', 0, 'munitions']) as string[])].sort(), 'canon → boulet et mitraille seulement').toEqual(['boulet-et-poudre', 'mitraille-et-poudre']);
+    expect([...(choix(cogue, ['postes', 0, 'munitions']) as string[])].sort(), 'canon → boulets et mitraille seulement').toEqual(['boulet-chaine-et-poudre', 'boulet-et-poudre', 'mitraille-et-poudre']);
     expect(choix(jouer(ajoute, valeur(['postes', postes.length, 'engin', 'id'], 'belier-ade2')), ['postes', postes.length, 'munitions']), 'bélier → aucune').toEqual([]);
     expect(refusDeLaValeur(cogue, valeur(['postes', 0, 'munitions', 'carreau-de-baliste'], 2)), 'un carreau n’est pas offert au coffre d’un canon').toBe('nonOffert');
     const canonACarreaux = { ...coque(cogue), postes: [{ engin: { id: 'canon-moyen' }, munitions: { 'carreau-de-baliste': 2, 'boulet-et-poudre': 4 } }] };

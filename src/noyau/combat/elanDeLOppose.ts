@@ -39,7 +39,7 @@ export function departagerLElan(get: Get, jeteur: CampDOppose, adversaire: CampD
   const declencheur = (defenderMustWin ? jeteur : adversaire).c;
   const [gagnant, perdant] = (issue.success ? [jeteur, adversaire] : [adversaire, jeteur]).map((camp) => ({ ...camp, joue: camp === adversaire && sansElan ? undefined : camp.c }));
   const gain = gagnant.joue && (!teste(perdant, 'distance') || regleDElanJoue('defenseContreUnTir', cat)) && (declencheur || !groupAdvantage(cat))
-    ? gagnerALOppose(get, gagnant.joue, declencheur ?? gagnant.joue, teste(gagnant, 'melee') ? 'opposeDeMeleeGagne' : 'testOpposeGagne') : null;
+    ? gagnerALOppose(get, gagnant.joue, declencheur ?? gagnant.joue, teste(gagnant, 'melee') ? 'opposeDeMeleeGagne' : 'testOpposeGagne', perdant.c) : null;
   const perdre = (regle: RegleDElan) => (perdant.joue ? perdreToutLElan(perdant.joue, regle, cat, gagnant.c?.id) : []);
   const pertes = [...(groupAdvantage(cat) ? [] : perdre('opposeDeMeleePerdu')), ...(teste(perdant, 'melee') ? perdre('meleeRate') : [])];
   return [...(gain ? [entreeDeFait(gagnant.joue!, gain, source)] : []), ...pertes.map((e) => e.entree)];

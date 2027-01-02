@@ -798,7 +798,14 @@
           "skill": {
             "id": "charme"
           },
-          "manual": true
+          "contexte": "attrait"
+        },
+        {
+          "skill": {
+            "id": "charme"
+          },
+          "contexte": "attrait",
+          "donne": "unites"
         }
       ]
     },
@@ -864,7 +871,7 @@
               "skill": {
                 "id": "charme"
               },
-              "manual": true,
+              "contexte": "attrait",
               "donne": "unites"
             }
           ]
@@ -887,7 +894,12 @@
           "skill": {
             "id": "charme"
           },
-          "manual": true
+          "when": {
+            "kind": "testDAction",
+            "action": {
+              "id": "baratiner"
+            }
+          }
         }
       ]
     },
@@ -935,9 +947,60 @@
           "note": "CRB 021 l.75"
         },
         "max": 1,
-        "test": null
+        "test": null,
+        "combat": {},
+        "effects": []
       }
-    ]
+    ],
+    "combat": {
+      "ruse": {
+        "action": {
+          "id": "baratiner"
+        },
+        "tests": [
+          {
+            "id": "charme"
+          }
+        ],
+        "contre": {
+          "characteristic": "intelligence"
+        },
+        "parLaParole": true
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onRuse",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "sonne"
+                },
+                "value": {
+                  "sum": [
+                    1,
+                    {
+                      "niveauDuTalent": {
+                        "id": "baratiner"
+                      }
+                    }
+                  ]
+                },
+                "parLaParole": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
   },
   {
     "id": "battement",
@@ -1193,7 +1256,7 @@
           "skill": {
             "id": "athletisme"
           },
-          "manual": true
+          "contexte": "terrainDifficile"
         }
       ]
     },
@@ -2363,6 +2426,11 @@
         }
       ]
     },
+    "combat": {
+      "reglesIgnorees": [
+        "allonge-longueur-d-arme"
+      ]
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -2509,6 +2577,16 @@
         }
       ]
     },
+    "combat": {
+      "concoction": {
+        "metiers": [
+          {
+            "id": "metier",
+            "spec": "apothicaire"
+          }
+        ]
+      }
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -2649,11 +2727,11 @@
           "skill": {
             "id": "representation"
           },
-          "manual": true
+          "contexte": "contorsion"
         },
         {
           "characteristic": "agilite",
-          "manual": true
+          "contexte": "contorsion"
         }
       ]
     },
@@ -2707,7 +2785,7 @@
               "skill": {
                 "id": "athletisme"
               },
-              "manual": true,
+              "contexte": "contorsion",
               "donne": "avantage"
             }
           ]
@@ -2868,7 +2946,42 @@
         },
         {
           "skill": {
+            "id": "charme"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
+          },
+          "donne": "unites"
+        },
+        {
+          "skill": {
             "id": "commandement"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
+          }
+        },
+        {
+          "skill": {
+            "id": "commandement"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
+          },
+          "donne": "unites"
+        },
+        {
+          "skill": {
+            "id": "intimidation"
           },
           "when": {
             "kind": "ecartAvecLInterlocuteur",
@@ -2886,11 +2999,35 @@
             "ecart": "statut",
             "op": "<=",
             "value": -1
+          },
+          "donne": "unites"
+        },
+        {
+          "skill": {
+            "id": "marchandage"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
           }
         },
         {
           "skill": {
             "id": "marchandage"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": "<=",
+            "value": -1
+          },
+          "donne": "unites"
+        },
+        {
+          "skill": {
+            "id": "subornation"
           },
           "when": {
             "kind": "ecartAvecLInterlocuteur",
@@ -2908,7 +3045,8 @@
             "ecart": "statut",
             "op": "<=",
             "value": -1
-          }
+          },
+          "donne": "unites"
         }
       ]
     },
@@ -3029,7 +3167,7 @@
       "matches": [
         {
           "characteristic": "force",
-          "manual": true
+          "contexte": "soulever"
         }
       ]
     },
@@ -4023,7 +4161,10 @@
       "bonusOf": "agilite"
     },
     "combat": {
-      "distraire": {
+      "ruse": {
+        "action": {
+          "id": "distraire"
+        },
         "tests": [
           {
             "id": "athletisme"
@@ -4117,7 +4258,10 @@
           "note": "CRB 021 l.199"
         },
         "combat": {
-          "distraire": {
+          "ruse": {
+            "action": {
+              "id": "distraire"
+            },
             "tests": [
               {
                 "id": "athletisme"
@@ -4137,7 +4281,7 @@
         },
         "effects": [
           {
-            "trigger": "onDistraction",
+            "trigger": "onRuse",
             "on": "victime",
             "flow": {
               "kind": "effet",
@@ -4164,7 +4308,7 @@
     ],
     "effects": [
       {
-        "trigger": "onDistraction",
+        "trigger": "onRuse",
         "on": "victime",
         "flow": {
           "kind": "effet",
@@ -4462,6 +4606,9 @@
           "contexte": "briserUnObjet"
         }
       ]
+    },
+    "combat": {
+      "degatsAuxObjets": 1
     },
     "descRef": {
       "book": "livre-de-base",
@@ -5433,6 +5580,13 @@
             "id": "charme"
           },
           "contexte": "plaidoirie"
+        },
+        {
+          "skill": {
+            "id": "charme"
+          },
+          "contexte": "plaidoirie",
+          "donne": "unites"
         }
       ]
     },
@@ -5497,7 +5651,7 @@
       "matches": [
         {
           "characteristic": "intelligence",
-          "manual": true
+          "contexte": "escroquerie"
         }
       ]
     },
@@ -5755,7 +5909,12 @@
             "id": "corps-a-corps",
             "spec": "escrime"
           },
-          "manual": true
+          "when": {
+            "kind": "testDAction",
+            "action": {
+              "id": "feinte"
+            }
+          }
         }
       ]
     },
@@ -5808,9 +5967,57 @@
           }
         },
         "max": 1,
-        "test": null
+        "test": null,
+        "effects": []
       }
-    ]
+    ],
+    "combat": {
+      "ruse": {
+        "action": {
+          "id": "feinte"
+        },
+        "tests": [
+          {
+            "id": "corps-a-corps",
+            "spec": "escrime"
+          }
+        ],
+        "contre": {
+          "id": "corps-a-corps"
+        },
+        "contreArme": true
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onRuse",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": {
+                  "dr": true
+                },
+                "unite": "dr",
+                "attaque": "melee",
+                "usage": "prochain",
+                "when": {
+                  "kind": "interlocuteur",
+                  "cibleDuSort": true
+                },
+                "durationRounds": 2
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
   },
   {
     "id": "ferveur-ardente",
@@ -5830,6 +6037,9 @@
           "contexte": "plaidoirie"
         }
       ]
+    },
+    "combat": {
+      "sociabiliteDeSaCause": 2
     },
     "descRef": {
       "book": "livre-de-base",
@@ -5883,7 +6093,7 @@
               "skill": {
                 "id": "charme"
               },
-              "manual": true,
+              "contexte": "plaidoirie",
               "donne": "avantage"
             }
           ]
@@ -6370,7 +6580,10 @@
         },
         "max": 1
       }
-    ]
+    ],
+    "combat": {
+      "deplaceLaLocalisation": 10
+    }
   },
   {
     "id": "frappe-reactive",
@@ -6805,6 +7018,12 @@
           "skill": {
             "id": "escalade"
           }
+        },
+        {
+          "skill": {
+            "id": "escalade"
+          },
+          "donne": "sansMalus"
         }
       ]
     },
@@ -6943,6 +7162,44 @@
             "id": "savoir"
           },
           "contexte": "questionFluviale"
+        },
+        {
+          "skill": {
+            "id": "ramer"
+          },
+          "contexte": "perilDesEaux",
+          "jusqua": "intermediaire",
+          "donne": "dispense"
+        },
+        {
+          "skill": {
+            "id": "voile"
+          },
+          "contexte": "perilDesEaux",
+          "jusqua": "intermediaire",
+          "donne": "dispense"
+        },
+        {
+          "skill": {
+            "id": "ramer"
+          },
+          "contexte": "perilDesEaux",
+          "when": {
+            "kind": "surLesEaux",
+            "connues": true
+          },
+          "donne": "dispense"
+        },
+        {
+          "skill": {
+            "id": "voile"
+          },
+          "contexte": "perilDesEaux",
+          "when": {
+            "kind": "surLesEaux",
+            "connues": true
+          },
+          "donne": "dispense"
         }
       ]
     },
@@ -7349,7 +7606,7 @@
             "id": "divertissement",
             "spec": "interpretation"
           },
-          "manual": true
+          "contexte": "accent"
         }
       ]
     },
@@ -7669,6 +7926,10 @@
         }
       ]
     },
+    "combat": {
+      "encumbranceBonus": 1,
+      "forceOpposee": 1
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -7744,7 +8005,7 @@
           "skill": {
             "id": "discretion"
           },
-          "manual": true
+          "contexte": "vueDeTous"
         }
       ]
     },
@@ -7792,9 +8053,13 @@
           "note": "CRB 021 l.67"
         },
         "max": 1,
-        "test": null
+        "test": null,
+        "combat": {}
       }
-    ]
+    ],
+    "combat": {
+      "vaincuSansMerite": true
+    }
   },
   {
     "id": "intrigant",
@@ -7809,7 +8074,7 @@
       "matches": [
         {
           "characteristic": "intelligence",
-          "manual": true
+          "contexte": "intrigue"
         }
       ]
     },
@@ -7914,6 +8179,9 @@
     "grantGroups": [
       "veritables-fideles"
     ],
+    "rachat": 100,
+    "colereAuRachat": true,
+    "maison": "« vous encourrez l'extrême défaveur de votre Dieu, dont les effets sont déterminés par le MJ » : un jet sur la table de la Colère des dieux, au Péché du porteur. Valeur maison révisable.",
     "variants": [
       {
         "when": {
@@ -7938,8 +8206,6 @@
           "page": 121,
           "note": "CRB 021 l.348-358"
         },
-        "rachat": 100,
-        "colereAuRachat": true,
         "maison": "« with effects determined by your GM » : le dieu délaissé répond par un jet sur la table de la Colère des dieux, au Péché du porteur. Valeur maison révisable.",
         "incompatible": [
           {
@@ -7995,13 +8261,13 @@
           "skill": {
             "id": "recherche"
           },
-          "manual": true
+          "contexte": "lecturePressee"
         },
         {
           "skill": {
             "id": "langue"
           },
-          "manual": true
+          "contexte": "lecturePressee"
         }
       ]
     },
@@ -8225,7 +8491,7 @@
           "skill": {
             "id": "perception"
           },
-          "manual": true
+          "contexte": "lectureLabiale"
         }
       ]
     },
@@ -8298,8 +8564,22 @@
               "id": "maritime"
             }
           }
+        },
+        {
+          "when": {
+            "kind": "surLesEaux",
+            "voie": {
+              "id": "maritime"
+            }
+          },
+          "donne": "sansMalusDuTemps"
         }
       ]
+    },
+    "combat": {
+      "compteDoubleDansLEquipage": {
+        "id": "maritime"
+      }
     },
     "descRef": {
       "book": "livre-de-base",
@@ -8523,6 +8803,11 @@
     "label": "Mage de guerre",
     "icon": "action/incanter",
     "max": 1,
+    "combat": {
+      "incantationLibre": {
+        "niMax": 5
+      }
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -8568,7 +8853,8 @@
         },
         "combat": {
           "incantationLibre": {
-            "niMax": 5
+            "niMax": 5,
+            "momentum": 1
           }
         }
       }
@@ -8602,12 +8888,14 @@
         "tranche": {
           "bonusOf": "intelligence"
         },
+        "domaineSombreEnseigne": true,
         "domaineSuivant": {
           "spells": 8,
           "augmentations": 20
         }
       }
     },
+    "rachat": 100,
     "variants": [
       {
         "when": {
@@ -8632,7 +8920,6 @@
           "page": 115,
           "note": "CRB 021 l.33-43"
         },
-        "rachat": 100,
         "combat": {
           "castingKind": "arcane",
           "apprentissage": {
@@ -9284,13 +9571,27 @@
           "skill": {
             "id": "pari"
           },
-          "manual": true
+          "contexte": "jeuDeDes"
+        },
+        {
+          "skill": {
+            "id": "pari"
+          },
+          "contexte": "jeuDeDes",
+          "donne": "unites"
         },
         {
           "skill": {
             "id": "escamotage"
           },
-          "manual": true
+          "contexte": "jeuDeDes"
+        },
+        {
+          "skill": {
+            "id": "escamotage"
+          },
+          "contexte": "jeuDeDes",
+          "donne": "unites"
         }
       ]
     },
@@ -9543,8 +9844,23 @@
               "id": "fluvial"
             }
           }
+        },
+        {
+          "contexte": "perilDesEaux",
+          "when": {
+            "kind": "surLesEaux",
+            "voie": {
+              "id": "fluvial"
+            }
+          },
+          "donne": "sansMalus"
         }
       ]
+    },
+    "combat": {
+      "compteDoubleDansLEquipage": {
+        "id": "fluvial"
+      }
     },
     "descRef": {
       "book": "livre-de-base",
@@ -9803,6 +10119,9 @@
         }
       ]
     },
+    "combat": {
+      "souffleEnPlus": 1
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -9874,6 +10193,16 @@
     "label": "Nanti",
     "icon": "ressource/bourse",
     "max": null,
+    "combat": {
+      "revenus": {
+        "reussite": {
+          "couronnesParNiveau": 1
+        },
+        "echec": {
+          "couronnesParNiveau": 1
+        }
+      }
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "10",
@@ -10224,13 +10553,13 @@
           "skill": {
             "id": "charme"
           },
-          "manual": true
+          "contexte": "fete"
         },
         {
           "skill": {
             "id": "ragot"
           },
-          "manual": true
+          "contexte": "fete"
         }
       ]
     },
@@ -10400,7 +10729,7 @@
           "skill": {
             "id": "evaluation"
           },
-          "manual": true
+          "contexte": "monnaies"
         }
       ]
     },
@@ -10455,7 +10784,7 @@
                 "id": "savoir",
                 "spec": "heraldique"
               },
-              "manual": true,
+              "contexte": "monnaies",
               "donne": "avantage"
             },
             {
@@ -10999,6 +11328,11 @@
           "circonstance": "defense"
         }
       ]
+    },
+    "combat": {
+      "esquiveDegage": {
+        "metres": 2
+      }
     },
     "descRef": {
       "book": "livre-de-base",
@@ -11611,6 +11945,20 @@
             "id": "resistance"
           },
           "contexte": "tempeteEnMer"
+        },
+        {
+          "skill": {
+            "id": "resistance"
+          },
+          "contexte": "premierJourEnMer",
+          "donne": "dispense"
+        },
+        {
+          "skill": {
+            "id": "resistance"
+          },
+          "contexte": "tempeteEnMer",
+          "donne": "sansMalus"
         }
       ]
     },
@@ -11913,6 +12261,18 @@
           "skill": {
             "id": "commandement"
           }
+        },
+        {
+          "skill": {
+            "id": "commandement"
+          },
+          "when": {
+            "kind": "ecartAvecLInterlocuteur",
+            "ecart": "statut",
+            "op": ">=",
+            "value": 1
+          },
+          "donne": "sansOpposition"
         }
       ]
     },
@@ -13170,7 +13530,59 @@
           }
         ]
       }
-    ]
+    ],
+    "effects": [
+      {
+        "trigger": "onGainCondition",
+        "etat": "a-terre",
+        "on": "soi",
+        "contreLaForceDuCoup": true,
+        "flow": {
+          "kind": "choix",
+          "invite": "Se relever d’un bond ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "athletisme"
+                  },
+                  "difficulty": "intermediaire",
+                  "label": "Saut carpé"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "a-terre"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        }
+      }
+    ],
+    "rendu": null
   },
   {
     "id": "savant",
@@ -13677,7 +14089,144 @@
         "seuil": 2
       }
     ],
-    "maison": "Inspecter un être en vue coûte l’Action et un Test d’Intuition Intermédiaire (+0), une fois par heure : réussi, il dit les Vents et si un sort tient ; à +2 DR, lequel. Valeur maison révisable (LDB 46 l.5-15)."
+    "maison": "Inspecter un être en vue coûte l’Action et un Test d’Intuition Intermédiaire (+0), une fois par heure : réussi, il dit les Vents et si un sort tient ; à +2 DR, lequel. Valeur maison révisable (LDB 46 l.5-15). Chercher les signes d’une corruption arcanique se tente une fois par jour (VDM 09 l.88) : réussi, le Test dit si la région est corrompue, ou si sa Saturation extrême menace de l’être.",
+    "offres": [
+      {
+        "id": "sonder-la-corruption",
+        "label": "Chercher les signes d’une corruption arcanique",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "regle",
+              "rule": {
+                "id": "magie-vdm-environnementale"
+              },
+              "value": true
+            },
+            {
+              "kind": "phenomene",
+              "saturation": [
+                "basse",
+                "normale",
+                "elevee",
+                "extreme",
+                "corrompue"
+              ]
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "corruption-cherchee"
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Ces signes ne se cherchent qu’une fois par jour, là où la magie du lieu est connue.",
+          "adapteDe": {
+            "book": "vents-de-la-magie",
+            "page": 17,
+            "note": "VDM 09 l.88"
+          }
+        },
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "corruption-cherchee",
+                    "durationHours": 24
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "perception"
+                },
+                "contexte": "secondeVue",
+                "difficulty": "difficile"
+              },
+              "reussite": {
+                "kind": "si",
+                "condition": {
+                  "kind": "phenomene",
+                  "saturation": [
+                    "corrompue"
+                  ]
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "journal",
+                    "desc": "La magie de la région est corrompue : la Magie noire s’y mêle à chacun des Vents.",
+                    "adapteDe": {
+                      "book": "vents-de-la-magie",
+                      "page": 17,
+                      "note": "VDM 09 l.88"
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "phenomene",
+                    "saturation": [
+                      "extreme"
+                    ]
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "journal",
+                      "desc": "Des signes infimes trahissent un excès de Magie noire : la corruption arcanique menace d’éclater ici.",
+                      "adapteDe": {
+                        "book": "vents-de-la-magie",
+                        "page": 17,
+                        "note": "VDM 09 l.88"
+                      }
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "journal",
+                      "desc": "Aucun signe de corruption arcanique : les Vents de Magie soufflent ici sans excès de Magie noire.",
+                      "adapteDe": {
+                        "book": "vents-de-la-magie",
+                        "page": 17,
+                        "note": "VDM 09 l.88"
+                      }
+                    }
+                  }
+                }
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "journal",
+                  "desc": "Les Vents de Magie ne laissent rien deviner.",
+                  "adapteDe": {
+                    "book": "vents-de-la-magie",
+                    "page": 17,
+                    "note": "VDM 09 l.88"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "seigneur-de-guerre",
@@ -14269,6 +14818,9 @@
           "contexte": "chute"
         }
       ]
+    },
+    "combat": {
+      "chuteToujoursDeliberee": true
     },
     "descRef": {
       "book": "livre-de-base",
@@ -15453,6 +16005,26 @@
             "id": "pari"
           },
           "contexte": "jeuDeCartes"
+        },
+        {
+          "skill": {
+            "id": "pari"
+          },
+          "contexte": "jeuDeCartes",
+          "donne": "unites"
+        },
+        {
+          "skill": {
+            "id": "escamotage"
+          },
+          "contexte": "jeuDeCartes"
+        },
+        {
+          "skill": {
+            "id": "escamotage"
+          },
+          "contexte": "jeuDeCartes",
+          "donne": "unites"
         }
       ]
     },
@@ -15841,7 +16413,7 @@
           "skill": {
             "id": "intuition"
           },
-          "manual": true
+          "contexte": "solSacre"
         }
       ]
     },
@@ -16210,7 +16782,12 @@
       "matches": [
         {
           "characteristic": "sociabilite",
-          "manual": true
+          "when": {
+            "kind": "interlocuteur",
+            "groupes": [
+              "eonir"
+            ]
+          }
         }
       ]
     },
@@ -19657,7 +20234,7 @@
           "skill": {
             "id": "metier"
           },
-          "manual": true
+          "contexte": "batirUnAbri"
         }
       ]
     },
@@ -19969,7 +20546,7 @@
       "matches": [
         {
           "characteristic": "intelligence",
-          "manual": true
+          "contexte": "memoire"
         }
       ]
     },

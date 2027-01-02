@@ -190,9 +190,6 @@ describe('Nuée AUTHORÉE en scène — spawn et Round joués par le store (LDB 
   });
 
   it('la Nuée quitte un Engagement SANS Test, liens levés et déplacement rouvert', () => {
-    // Volet joué par la porte JOUEUR (`rompreLEngagement`) : la Nuée ENNEMIE se pilote sous un siège MJ
-    // (`net.gmSeat`, `conduitParLeSiegeDuMonde` et `seatOwns`, `sieges.ts`). L'IA, elle, ne joue PAS ce volet : `src/noyau/monde/ai.ts`
-    // n'appelle jamais `startDisengage` — ticket ouvert par l'orchestratrice (#1718).
     const { scene, nueeId } = nueeScene();
     const { battle, heroId } = startNuee(scene);
     banc.setState({ net: { ...banc.getState().net, gmSeat: 0 } }); // « contrôle des ennemis » en solo

@@ -11,12 +11,12 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import type { WeaponSpec } from './items/arme';
 import { recomputeLoadout, effetChangeLesArmes, ensureDefaultLoadout } from './items/armesDuPorteur';
-import { gabaritDObjet } from './items/gabarit';
+import { gabaritDObjet, type GabaritDObjet } from './items/gabarit';
 import { newLoadoutId } from './items/lots';
 import { poserLInventaire } from './items/pose';
-import { isUnarmed, isShieldItem } from './items/arme';
+import { isUnarmed } from './items/arme';
+import { porteUneAura } from './items/connaissance';
 import { champsDeLaMatiere } from './items/usure';
-import { weaponPassiveOps } from './qualities/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
@@ -128,14 +128,10 @@ export interface ConjureForm {
   group: string; // `id` du Groupe / Spé de Corps à corps appliquée par combatValue
 }
 
-/** LDB 47 ; #2240 */
-function isConjurableWeapon(
-  it: Pick<ItemInstance, 'qualities' | 'unarmed' | 'improvised' | 'shield'>, cat: Catalogue,
-): boolean {
-  if (isUnarmed(it) || it.improvised === true || isShieldItem(it)) return false;
-  if (weaponPassiveOps(it, cat).some((op) => op.op === 'weaponDamageMod' && op.sansMinimumDeBlessure)) return false;
-  return true;
-}
+/** Une arme a-t-elle une forme ordinaire à prendre : ni les Mains nues, ni une Arme improvisée, ni un objet magique, dont le nom est
+ *  celui d'une pièce unique. LDB 47 l.321 ; #2240 */
+const isConjurableWeapon = (it: GabaritDObjet, cat: Catalogue): boolean =>
+  !isUnarmed(it) && !it.improvised && !porteUneAura(it, cat);
 
 /** Formes proposées au lanceur : « n'importe quelle Compétence de Corps à corps que vous POSSÉDEZ »
  *  (LDB 47) → TOUTES les armes réelles des Spécialisations de Corps à corps connues (le lanceur

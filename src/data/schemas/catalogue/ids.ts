@@ -43,12 +43,15 @@ export const estSpecialisable = (type: TypeEntite, id: string, cat: Catalogue): 
 /** Le refus de la spécialisation `spec` de l'entrée `id` de `type` sous `cat`, `null` si elle est admise. */
 export const refusDeSpec = (type: TypeEntite, id: string, spec: string, cat: Catalogue): RefusDeSpec | null => sous(cat).refusDeSpec(type, id, spec);
 
+/** Les dieux sous lesquels se pratique la Magie du Chaos. LDB 10 l.703 ; EDOC 102 l.5 */
+export const dieuxDeLaMagieDuChaos = (cat: Catalogue) => collectionDuCatalogue('gods', cat).filter((dieu) => dieu.chaosSpells?.length || dieu.arcanesDuChaos);
+
 /** Les listes de Sorts que nomme un Trait de lanceur hors des Domaines d'Arcane : la Magie mineure, les Sorts d'Arcane communs, et
  *  chaque dieu du Chaos qui offre des Sorts ; aucune pour un Trait qui n'est pas de lanceur. LDB 85 l.207 ; LDB 47 l.5-11, l.307 ; VDM 96 l.75 ; Lustria 19 l.37 */
 export const listesHorsDesDomaines = (idDuTrait: string, cat: Catalogue): { id: string; label: string }[] =>
   !entreeDe('traits', idDuTrait, cat)?.capabilities?.spellcaster ? [] : [
     ...[castingKindSchema.enum.mineure, castingKindSchema.enum.arcane].map((id) => ({ id, label: libelleDeValeur(castingKindSchema, id) })),
-    ...collectionDuCatalogue('gods', cat).filter((dieu) => dieu.chaosSpells?.length).map(({ id, label }) => ({ id, label })),
+    ...dieuxDeLaMagieDuChaos(cat).map(({ id, label }) => ({ id, label })),
   ];
 
 /** La source `src` puise-t-elle ses spécialisations parmi les Groupes d'armes ? */

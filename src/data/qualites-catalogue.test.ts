@@ -62,10 +62,10 @@ describe('catalogue — entrées attendues', () => {
 });
 
 describe('libellés des qualités', () => {
-  it('le doublon de libellé du catalogue est CONNU et borné à « Immobilisante »', () => {
+  it('deux qualités ne portent jamais le même libellé', () => {
     const parLabel = new Map<string, string[]>();
     for (const q of qualities) parLabel.set(q.label.toLowerCase(), [...(parLabel.get(q.label.toLowerCase()) ?? []), q.id]);
-    expect([...parLabel].filter(([, ids]) => ids.length > 1)).toEqual([['immobilisante', ['immobilisante', 'immobilisante-fixe']]]);
+    expect([...parLabel].filter(([, ids]) => ids.length > 1)).toEqual([]);
   });
 });
 

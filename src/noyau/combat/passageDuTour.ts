@@ -72,6 +72,7 @@ import { programmer } from '../plateforme';
 import { arriveesDues } from './crochets';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { impactsDus } from './impacts';
+import { brulerLesMeches } from '../enginsAmorces';
 import { collectHeroRoundEndUpkeep } from './roundHooks';
 import { etapesDesProlongations } from './prolongations';
 import { collectRoundEndPsych, combatPsychBands, passeDePsy } from './psychologie';
@@ -371,6 +372,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     c.freeAttacksThisRound = undefined; // CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.498
     c.servisCeRound = undefined; // EW 16 l.17-31
     c.dispelledThisRound = undefined; // Dissipation : « un seul Sort chaque Round » (LDB 46 l.159)
+    c.incanteCeRound = undefined; // EDOC 105 l.17
   }
   // Nuée (LDB 85 l.253) : tout opposant ENGAGÉ avec une nuée perd 1 PB en fin de Round (submergé).
   const swarms = battle.combatants.filter((s) => s.swarm && !isOutOfAction(s, catalogue));
@@ -502,6 +504,7 @@ export function openRoundEndCascade(get: Get, set: SetFn): void {
   if (!battle || battle.over || get().pendingFateSave) return; // une séquence en vol n'interdit rien : doctrine du slot (`startCascade`)
   arriveesDues(get, set);
   const steps: BuiltCascadeStep[] = impactsDus(get, set);
+  brulerLesMeches(get, set);
   if (get().battle?.over) return;
   for (const c of get().battle!.combatants) {
     // Le porteur de tout siège entre par sa surface (#1262), même prédicat que les hooks `roundBoundary` et

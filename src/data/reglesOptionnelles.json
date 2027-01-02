@@ -268,7 +268,23 @@
     "max": 100,
     "modificateur": "malus",
     "step": 10,
-    "hint": "Limite le total des malus dus aux circonstances d’un Test de combat. Saisissez 30 pour limiter ce total à −30 (Très Difficile), comme dans le Livre de base, ou 50 pour jouer avec les Difficultés extrêmes (EDO, appendice 2). Les États et la Maladresse du combattant ne comptent pas dans ce total."
+    "hint": "Limite le total des malus dus aux circonstances d’un Test de combat. Saisissez 30 pour limiter ce total à −30 (Très Difficile), comme dans le Livre de base. Les États et la Maladresse du combattant ne comptent pas dans ce total. Avec les Difficultés extrêmes, ce total peut toujours descendre jusqu’à −50."
+  },
+  {
+    "id": "difficultes-extremes",
+    "type": "reglesOptionnelles",
+    "label": "Difficultés extrêmes",
+    "citation": "EDO 81 l.55-64",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 146,
+      "note": "EDO 81 l.55-64"
+    },
+    "group": "Tests",
+    "kind": "flag",
+    "default": true,
+    "coeur": "4e",
+    "hint": "Deux paliers de L’Ennemi Intérieur au-delà de Très Difficile : Presque Impossible (−40) et Impossible (−50), et des malus de combat combinés jusqu’à −50. Si elles sont désactivées, ces deux paliers se jouent Très Difficile (−30)."
   },
   {
     "id": "combat-frappe-mortelle",
@@ -1413,6 +1429,19 @@
     "hint": "Sous « Tenir les comptes », le Marchandage d’un objet plus cher que votre Statut est Intermédiaire jusqu’à ce multiple du seuil, puis un cran plus difficile à chaque nouveau multiple, jusqu’à Très difficile. À 2 : Intermédiaire jusqu’au double, Complexe jusqu’au quadruple, Difficile jusqu’à huit fois."
   },
   {
+    "id": "marche-defectueux-part",
+    "type": "reglesOptionnelles",
+    "label": "Marchandises défectueuses (%)",
+    "citation": "LDB 60 l.42",
+    "maison": "« Beaucoup de vendeurs proposent des objets défectueux, mais prétendent le contraire » (LDB 60 l.42), sans dire combien. Un Défaut rapproche la Disponibilité d’un cran : un objet façonné que son dé de Disponibilité déclare absent se trouve défectueux si ce dé tombe dans la part du cran gagné que fixe ce réglage. Dans une ville à Guilde d’artisans, où la piètre qualité est rarement disponible (LDB 60 l.36), nul n’en vend. Le Défaut se tire parmi ceux du livre, et le vendeur demande le plein prix tant que personne ne l’a repéré.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 25,
+    "min": 0,
+    "max": 100,
+    "hint": "Part des objets introuvables qu’un vendeur tient quand même, avec un Défaut qu’il ne dit pas. Examiner la fabrication (Évaluation, maniement de l’arme ou Métier) le révèle et divise le prix par deux. À 0, tout ce qui se vend est sain."
+  },
+  {
     "id": "marche-guildes",
     "type": "reglesOptionnelles",
     "label": "Guildes d’Artisans",
@@ -1473,6 +1502,20 @@
     "max": 999,
     "step": 1,
     "hint": "Quantité disponible d’un objet en stock dans une cité. La valeur par défaut de 99 représente un stock pratiquement illimité. Réduisez-la pour représenter le rationnement."
+  },
+  {
+    "id": "marche-fonds-part",
+    "type": "reglesOptionnelles",
+    "label": "Caisse des marchands (% du rayon)",
+    "citation": "LDB 59 l.54",
+    "maison": "LDB 59 l.54 demande de trouver un acheteur, sans dire de quoi il paie. À chaque réassort, sa caisse tient cette part de la valeur de ce qu’il a en rayon ; sa marge sur ce qu’on lui achète et le prix de ses réparations la remplissent, ce qu’on lui vend la vide. Une caisse trop courte ne rachète plus jusqu’au réassort suivant. Valeur maison révisable.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 50,
+    "min": 0,
+    "max": 500,
+    "step": 10,
+    "hint": "Ce qu’un marchand peut dépenser pour vous racheter vos objets, en part de la valeur de son rayon. Une échoppe de village est vite à sec, une grande boutique de cité presque jamais. À 0, sa caisse n’a pas de limite."
   },
   {
     "id": "marche-route-stock",
@@ -1814,6 +1857,20 @@
     "kind": "flag",
     "default": false,
     "hint": "Ajoute les jeux de taverne (Nuits agitées & dures journées, ch.16) : Al-zahr, bras de fer, fléchettes, dominos, boules, Middenball, Cerevis… chacun joué avec SES règles (manches, mises, passages de lancers, camps). Désactivé par défaut."
+  },
+  {
+    "id": "taverne-bourse-habitues",
+    "type": "reglesOptionnelles",
+    "label": "Jeux de taverne : argent de l’adversaire",
+    "citation": "EDO 79 l.36-40",
+    "maison": "Le livre dit ce qu’un PNJ a sur lui selon son Statut (EDO 79 l.36-40), jamais ce qu’un joueur de taverne peut perdre. L’adversaire joue l’argent de son Statut, autant de fois que le dit ce réglage, ou de quoi tenir vingt mises de la partie qu’il propose. Ce qu’il perd sort de sa bourse, ce qu’il gagne y entre ; à sec, il ne mise plus. Un habitué revient le lendemain avec une autre bourse. Valeur maison révisable.",
+    "group": "Activités",
+    "kind": "param",
+    "default": 10,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Combien de fois l’argent de son Statut votre adversaire a sur lui. La mise ne dépasse jamais ce qu’il peut perdre. À 0, sa bourse n’a pas de limite."
   },
   {
     "id": "jeux-de-taverne-rapides",
@@ -2357,7 +2414,21 @@
     "min": 0,
     "max": 100,
     "step": 5,
-    "hint": "Chance, en pour cent, qu’un grimoire trouvé, acheté ou fabriqué contienne un Rituel plutôt que quatre Sorts d’un même Domaine."
+    "hint": "Chance, en pour cent, qu’un grimoire trouvé, acheté ou fabriqué contienne un Rituel plutôt que des Sorts."
+  },
+  {
+    "id": "grimoire-sorts-max",
+    "type": "reglesOptionnelles",
+    "label": "Sorts qu’un grimoire peut contenir",
+    "citation": "VDM 76 l.21",
+    "maison": "Le livre dit qu’un grimoire contient « généralement quatre Sorts » et sa table des grimoires aléatoires en porte jusqu’à six (VDM 76 l.95), sans fixer de limite à qui en copie. Par défaut, un héros n’écrit pas au-delà de six Sorts. Valeur maison révisable.",
+    "group": "Magie",
+    "kind": "param",
+    "default": 6,
+    "min": 1,
+    "max": 20,
+    "step": 1,
+    "hint": "Nombre de Sorts au-delà duquel un héros n’en copie plus dans un grimoire. Un Rituel occupe un livre à lui seul."
   },
   {
     "id": "magie-vdm-environnementale",
@@ -2426,6 +2497,21 @@
     "hint": "« Livre de base » (défaut) utilise les tables du Livre de base. « Toute Puissance » utilise les tables étendues du Compagnon tome 1, pour les mutations physiques et mentales. Choisir Khorne, Nurgle, Slaanesh ou Tzeentch utilise les tables dédiées à cette Puissance. Certaines mutations diffèrent du Livre de base, comme les Écailles épineuses."
   },
   {
+    "id": "sombres-murmures",
+    "type": "reglesOptionnelles",
+    "label": "Sombres murmures",
+    "citation": "LDB 19 l.99-105",
+    "source": {
+      "book": "livre-de-base",
+      "page": 183
+    },
+    "group": "Corruption",
+    "coeur": "4e",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un héros corrompu peut perdre un Point de Corruption en trahissant les siens : toucher un allié d’un tir manqué, s’endormir à son tour de garde, laisser s’échapper des adversaires en fuite. Le livre laisse le moment au MJ : ici, la voix parle une fois par jour au plus à chaque héros. Désactivée, elle se tait."
+  },
+  {
     "id": "psycho-acquisition-optionnelle",
     "type": "reglesOptionnelles",
     "label": "Acquisition de Traits psychologiques",
@@ -2437,7 +2523,7 @@
     "group": "Psychologie",
     "kind": "flag",
     "default": false,
-    "hint": "De nouveaux Traits psychologiques se gagnent en jouant. Phobie : quand les États Brisé dus à la Terreur atteignent le Bonus de Force Mentale. Animosité ou Haine : après avoir dépensé un point de Destin pour survivre, sur un Test de Calme raté, un doublon donnant la Haine. Trauma : quand une Ambition devient impossible, sur un Test de Calme raté. L’Animosité vise le tueur, son peuple ou son groupe ; la Phobie, la cause de ses Terreurs. Le joueur choisit quand plusieurs s’offrent. Désactivée par défaut."
+    "hint": "De nouveaux Traits psychologiques se gagnent en jouant. Phobie : quand les États Brisé dus à la Terreur atteignent le Bonus de Force Mentale. Animosité ou Haine : après avoir dépensé un point de Destin pour survivre, sur un Test de Calme raté, un doublon donnant la Haine. Trauma : quand une Ambition devient impossible, sur un Test de Calme raté. Après une bataille de masse perdue, chaque héros peut prendre l’Animosité envers l’armée ennemie, ou la Haine s’il l’avait déjà. L’Animosité vise le tueur, son peuple ou son groupe ; la Phobie, la cause de ses Terreurs. Le joueur choisit quand plusieurs s’offrent. Désactivée par défaut."
   },
   {
     "id": "peur-une-approche-par-tour",
@@ -3641,6 +3727,21 @@
     "hint": "« Les Tests de Métier (Construction de bateaux) ou Métier (Charpentier) nécessaires pour y arriver vont de Complexe (–10) à Très Difficile (–30), selon les circonstances ». Le calfatage d’une coque percée et la réparation du gréement en route se jouent à cette Difficulté : défaut Complexe (–10)."
   },
   {
+    "id": "navigation-fluviale",
+    "type": "reglesOptionnelles",
+    "label": "Navigation fluviale",
+    "citation": "MSRC 26 l.5 ; MSRC 29 l.21",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 26 l.5 ; MSRC 29 l.21"
+    },
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "hint": "Chaque jour de descente se joue au vent, à la barre et aux périls du fleuve. Si elle est désactivée, le bateau arrive toujours sans encombre, à sa vitesse et au courant : restent les écluses et les rencontres de la route."
+  },
+  {
     "id": "fleuve-reparation-temporaire-navigation",
     "type": "reglesOptionnelles",
     "label": "Réparation temporaire : Test d’Endurance du bateau à chaque Test de Navigation",
@@ -3703,6 +3804,20 @@
     "max": 100,
     "step": 5,
     "hint": "Part de la cargaison de la cale, en pourcentage d’Encombrement, que prend la Cogue pirate si vous vous soumettez. Par défaut : 100 %."
+  },
+  {
+    "id": "parts-de-prise-equipage-pct",
+    "type": "reglesOptionnelles",
+    "label": "Navire pris : part de l’équipage (%)",
+    "citation": "MDG 77 l.9",
+    "maison": "MDG 77 l.9 partage une prise entre le propriétaire du navire (50 %), son capitaine (10 %) et le reste de l’équipage (40 %), sans dire ce que devient la part d’un équipage où personne ne l’attend : le groupe, propriétaire et capitaine, la garde.",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 40,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "hint": "Part du prix d’un navire pris à l’ennemi que touche l’équipage embauché quand le groupe le vend, si des mousses, des marins ou des mercenaires expérimentés sont à bord. Les officiers et les non-combattants y renoncent. Par défaut : 40 %."
   },
   {
     "id": "abordage-taille-de-vague",
@@ -4034,6 +4149,34 @@
     "hint": "Activée par défaut. Active, chaque employé tire sa Conscience professionnelle à son embauche : membre à gages, recrue d’une bande que mène l’ordinateur, mercenaire payé pour l’interlude, personnel de la mine. Il peut exiger davantage, ne pas venir, ne pas voyager, ou bâcler son travail sans ordre ni surveillance. Le tirage est secret : le MJ le jette et le lit ; sans MJ à la table, il tombe en silence."
   },
   {
+    "id": "mercenaires-differents",
+    "type": "reglesOptionnelles",
+    "label": "Mercenaires différents",
+    "citation": "AA 74 l.95-234",
+    "source": {
+      "book": "aux-armes",
+      "page": 115
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Désactivée par défaut. Active, quiconque s’engage à gages tire une fois une variante de son profil, une particularité physique et un trait de personnalité. La fiche montre les deux derniers ; la variante reste secrète, et change ses Caractéristiques, ses Compétences, ses Talents et ses possessions. Une amputation, une mutation ou une Corruption mentale compte comme les autres. Désactivée, un engagé garde le profil de sa carrière ou de sa fiche."
+  },
+  {
+    "id": "hypnotisme",
+    "type": "reglesOptionnelles",
+    "label": "Hypnotisme",
+    "citation": "PDT 73 l.5-43",
+    "source": {
+      "book": "pouvoir-derriere-le-trone",
+      "page": 149
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Désactivée par défaut. Active, le Médecin, le Prêtre, l’Érudit, le Sorcier, l’Espion, le Sorcier de village, le Mystique, le Saltimbanque et le Charlatan apprennent l’Hypnotisme dès leur premier niveau. Hors d’un combat, l’hypnotiseur met en transe un personnage en vue, l’interroge ou lui suggère de l’oublier ; il peut aussi libérer un compagnon de ses cauchemars. Désactivée, aucune de ces Carrières ne l’enseigne."
+  },
+  {
     "id": "victoire-notable",
     "type": "reglesOptionnelles",
     "label": "Rancune ancestrale : victoire notable",
@@ -4045,6 +4188,21 @@
     "max": 5,
     "hint": "Combien d’adversaires de la Cible le groupe doit abattre dans le combat, par héros engagé, pour que la victoire paie la Rancune ancestrale. 0 : un seul suffit.",
     "maison": "DPG 21 l.47 ne chiffre pas ce qu’est une victoire notable. Un adversaire abattu par héros engagé est une adaptation."
+  },
+  {
+    "id": "depense-px-entre-aventures",
+    "type": "reglesOptionnelles",
+    "label": "PX dépensés entre les aventures seulement",
+    "citation": "LDB 06 l.589 ; CRB 045 l.5",
+    "source": {
+      "book": "livre-de-base",
+      "page": 43,
+      "note": "LDB 06 l.589"
+    },
+    "group": "Avancement",
+    "kind": "flag",
+    "default": false,
+    "hint": "Les PX se dépensent seulement pendant l’entre-deux-aventures. Si elle est désactivée, ils se dépensent à tout moment hors combat."
   },
   {
     "id": "humeur-des-nains",

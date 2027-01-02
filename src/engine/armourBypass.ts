@@ -107,6 +107,10 @@ function typedAPAt(c: Combatant, loc: HitLocation, pred: (m: MatiereDArmure) => 
   return sommeDesPA(sourcesDArmureA(c, loc, cat).filter((s) => s.matiere !== undefined && pred(s.matiere)));
 }
 
+/** PA de l'armure portée de matière `matiere` à `loc`. ADE3 80 l.15 ; ADE3 84 l.7 */
+export const armurePorteeDe = (c: Combatant, loc: HitLocation, matiere: MatiereDArmure, cat: Catalogue): number =>
+  (armureOtee(c) ? 0 : typedAPAt(c, loc, (m) => m === matiere, cat));
+
 /** PA MÉTALLIQUES à `loc`. */
 export const metalAPAt = (c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): number =>
   typedAPAt(c, loc, (m) => m === 'metal', cat);

@@ -30,6 +30,7 @@ const CATALOGUE = catalogueDeTest({
     id: PROTHESE, type: 'trappings', label: 'Prothèse du banc', accord: 'feminin', categorie: 'trapping', subType: null,
     availability: null, qualities: [], price: null, source, prosthesisTraining: [{ px: 100, label: 'Palier du banc', grants: 'all' }],
   }],
+  'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: 'depense-px-entre-aventures', label: 'PX dépensés entre les aventures seulement', citation: 'LDB 06 l.589', group: 'Avancement', kind: 'flag', default: false }],
 } satisfies LivreDeTest);
 
 /** Le héros du banc, ses PX et ses objets. */

@@ -11,7 +11,11 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { flowPorteUneOp, spellEffectOps, type EffectTrigger } from '../engine/flowCore';
 import { armeADesarmer, armeDeLaParadeOuDeLaMain } from '../engine/combat';
 import { combatValue } from '../engine/modeDeCombat';
-import { armeLeModeDeTouche, distraireDe, drDuDesarmement } from '../engine/combatFeatures/dispatch';
+import {
+  armeLeModeDeTouche,
+  ruseDe,
+  drDuDesarmement,
+} from '../engine/combatFeatures/dispatch';
 import { recoveredStacks, stacks } from '../engine/pionsDEtat';
 import { hasCondition, poseDeterminationCanceller} from '../engine/conditions';
 import { pionsQuiBlessent, regleDeLaPose, retirerLEtat, releaseConditionLocks, estTue } from '../engine/poseDesEtats';
@@ -60,8 +64,9 @@ import {
   alliesDuRang,
   battementFoes,
   battementRemoval,
-  distraireFoes,
-  meilleurTestDuDistraire,
+  adversairesDeLaRuse,
+  meilleurTestDeLaRuse,
+  testContreLaRuse,
 } from './battement';
 import {
   ciblesDeManoeuvre,
@@ -71,6 +76,7 @@ import {
 } from './combatManeuvers';
 import { avantageDebite, availableAttacks, frappesDArmeDuTour, gratuitesRestantes, type AttackOption } from './effetsDeManoeuvre';
 import { armeDeChoc } from './conduiteDeCoque';
+import type { IdDeRuse } from './designations';
 import { tourEnCoursDe, type BattleState } from './etatDeBataille';
 import { approcheDe, frappeDeLAction, approche } from './frappeDeLaDecision';
 import { voileDuLieu } from './meteoDuLieu';
@@ -122,7 +128,7 @@ import { bestDefenseMode, competenceDeDefenseDe, contexteEnMelee, defenseChoisie
 import { regleDeNage } from '../engine/nage';
 import { agressionDe, enfreint } from './infraction';
 import type { Classement, Evaluation, MomentDeLIA, ValeurDuGeste, Plateau } from './noteDeLIA';
-import { CALME, siens, unDesSiensAgit, gainDUnPas, sansLArme, plateauDe, armeDeMelee, chanceDuSien, gainDuClone, sansElan } from './plateauDeLIA';
+import { siens, unDesSiensAgit, gainDUnPas, sansLArme, plateauDe, armeDeMelee, chanceDuSien, gainDuClone, sansElan } from './plateauDeLIA';
 import { intimider, dresser, influencerLesAnimaux, charmer, ordonner } from './influenceDeLIA';
 
 
@@ -394,16 +400,28 @@ const tenterUnCoup: ValeurDuGeste = (x, { def }) => {
   }));
 };
 
-/** LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199 */
-const distraire: ValeurDuGeste = (x) => {
-  const skill = meilleurTestDuDistraire(x.moi, x.cat);
-  if (!skill) return [];
-  const aPortee = (c: Combatant): boolean => distraireDe(x.moi, x.cat)?.range !== undefined || auContact(x.s.scene, x.moi, c, x.cat);
-  return distraireFoes(x.s.scene, x.moi, x.battle, x.cat).filter((c) => !estDistrait(c) && spendableAdvantage(x.battle, c) > 0 && aPortee(c)).map((c) => ({
-    cible: c, geste: { verbe: 'tenterDeDistraire', args: [c.id] },
-    valeur: chanceDeLOppose(testValue(x.moi, { skill }, undefined, x.cat), testValue(c, CALME, undefined, x.cat)) * -gainDuClone(x, c, 1, sansElan(elanDe(c))),
+/** La ruse `id`, au contact quand elle n'a pas de portée à elle, sur chacun de ceux qu'elle peut tromper : ce que `gagner` vaut contre
+ *  lui, à la chance du Test opposé. LDB 10 l.95, l.362, l.451 ; CRB 021 l.199 */
+const ruser = (id: IdDeRuse, gagner: (x: Plateau, cible: Combatant, ruse: IdDeRuse) => number): ValeurDuGeste => (x) => {
+  const skill = meilleurTestDeLaRuse(x.moi, id, x.cat);
+  const ruse = ruseDe(x.moi, id, x.cat);
+  if (!skill || !ruse) return [];
+  const aPortee = (c: Combatant): boolean => ruse.range !== undefined || ruse.parLaParole || auContact(x.s.scene, x.moi, c, x.cat);
+  return adversairesDeLaRuse(x.s.scene, x.moi, id, x.battle, x.cat).filter(aPortee).map((c) => ({
+    cible: c, geste: { verbe: 'tenterUneRuse', args: [id, c.id] },
+    valeur: chanceDeLOppose(testValue(x.moi, { skill }, undefined, x.cat), testValue(c, testContreLaRuse(ruse), undefined, x.cat)) * gagner(x, c, id),
   }));
 };
+
+/** LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199 */
+const distraire = ruser('distraire', (x, c) => (estDistrait(c) || spendableAdvantage(x.battle, c) <= 0 ? 0 : -gainDuClone(x, c, 1, sansElan(elanDe(c)))));
+
+/** LDB 10 l.451 */
+const feinte = ruser('feinte', (x, c, ruse) => (x.moi.activeEffects?.some((e) => e.source?.kind === 'talent' && e.source.id === ruse)
+  ? 0 : opValue({ op: 'testMod', amount: drsMedians(x.cat).drDOption, unite: 'dr', attaque: 'melee', usage: 'prochain', durationRounds: 2 }, x.moi, x.moi, { ...x.ops, refEnemy: c })));
+
+/** LDB 10 l.95 */
+const baratiner = ruser('baratiner', (x, c) => harmOfOps(x.moi, c, [{ op: 'condition', id: { id: COND.sonne } }], x.cat, x.input.lieu));
 
 /** LDB 10 l.306 */
 const desarmer: ValeurDuGeste = (x) => {
@@ -625,6 +643,8 @@ const CLASSEMENT: Readonly<Partial<Record<ActionId, Classement>>> = {
   'geste-offert-gratuit': LECTURE,
   battement: battre,
   distraire,
+  feinte,
+  baratiner,
   desarmer,
   frenesie: entrerEnFrenesie,
   'manoeuvre-sur-soi': LECTURE,

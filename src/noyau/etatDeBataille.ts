@@ -169,7 +169,7 @@ export interface ScenarioEnBataille {
 export interface PoseDePiege { poseur: string; camp: CampDeLaRencontre; sorte: string; issue: 'pose' | 'rate' | 'maladresse' }
 
 /** Un Tir rapide jeté dont les effets attendent les autres jets de son rang. LDB 11 l.103 */
-export interface TirRetenu { arme: Weapon; res: AttackResult; victimeId: string; passe: LaissezPasser }
+export interface TirRetenu { arme: Weapon; res: AttackResult; victimeId: string; passe: LaissezPasser; retard?: number }
 
 /** Un participant au Tir rapide du Round : son rang venu (`auRang`), sa `cible`, puis son tir, `parti` tant qu'il se joue, ou
  *  jeté et retenu. LDB 11 l.103 */

@@ -47,15 +47,17 @@ import type { MsgKey } from '../i18n';
 import type { CodexTarget } from './ruleRefs';
 import type { Surmenage } from './surmenage';
 
-/** TOS 27 l.19 : `complication`, ce que Dhar fait au monde. */
-export type MiscastSeverity = 'mineure' | 'majeure' | 'colere' | 'complication';
+/** TOS 27 l.19 : `complication`, ce que Dhar fait au monde. VDM 76 l.36 : `grimoire`, ce qu'une Maladresse fait au livre où le Sort est lu, en plus de
+ *  l'Imparfaite normale. */
+export type MiscastSeverity = 'mineure' | 'majeure' | 'colere' | 'complication' | 'grimoire';
 
-/** Le nom de la table d'une gravité, celui de l'étape qui la tire et du tirage au journal. LDB 46 l.34-83 ; LDB 40 l.52-86 */
+/** Le nom de la table d'une gravité, celui de l'étape qui la tire et du tirage au journal. LDB 46 l.34-83 ; LDB 40 l.52-86 ; VDM 76 l.34 */
 export const LIBELLE_DE_GRAVITE: Readonly<Record<MiscastSeverity, MsgKey>> = {
   mineure: 'step.incantationImparfaiteMineure',
   majeure: 'step.incantationImparfaiteMajeure',
   colere: 'step.colereDesDieux',
   complication: 'step.complicationMagique',
+  grimoire: 'step.incantationImparfaiteDeGrimoire',
 };
 
 /** Un tirage sur une table d'Incantation Imparfaite ou de Colère des dieux : sa gravité, son jet effectif (Péché compris),
@@ -198,7 +200,7 @@ function mkTest(t: NestedTest, rowId: string, cat: Catalogue): Flow {
 export function componentDowngrade(severity: MiscastSeverity): MiscastSeverity | null {
   if (severity === 'majeure') return 'mineure'; // Majeure → Mineure
   if (severity === 'mineure') return null; // Mineure → aucun effet
-  return severity; // Colère, complication : hors périmètre des composants (RAW)
+  return severity; // Colère, complication, grimoire : hors périmètre des composants (RAW)
 }
 
 /**

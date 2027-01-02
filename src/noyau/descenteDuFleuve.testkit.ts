@@ -28,10 +28,10 @@ export const savoirFluvial = (dr: number) => ({ label: refLabel('skills', { id: 
 
 export const launch = (...trajet: TrajetDuBanc) => mettreAQuai(banc, ...trajet);
 
-/** La Détection ratée du péril `eaux-peu-profondes` par le premier héros : rend ce qui s'ensuit, dés du monde au plus bas. MSRC 31 l.25-27 */
-export function rateLaDetection(): ReturnType<typeof appliquerEnChaine> {
+/** L'Évitement Détection ratée du péril `eaux-peu-profondes` par le premier héros : rend ce qui s'ensuit, dés du monde au plus bas. MSRC 31 l.25-27 */
+export function rateLEvitement(): ReturnType<typeof appliquerEnChaine> {
   const detect = {
-    id: 'river-peril-0', kind: 'fleuveDetectionDePeril' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const, label: fixtureText('Détection'),
+    id: 'river-peril-0', kind: 'fleuveEvitementDEcueil' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const, label: fixtureText('Évitement'),
     result: { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) }, meta: { perilId: 'eaux-peu-profondes' },
   };
   return appliquerEnChaine(get, set, detect, deMin);

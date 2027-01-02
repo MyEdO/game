@@ -38,7 +38,9 @@ export const momentDeLUsageSchema = enumNomme({ avantLeJet: 'Avant le jet', tout
 const gainDeCarriereAjusteSchema = nommerChamps(z.strictObject({
   facteur: z.number().int().min(0).optional(),
   couronnes: z.number().int().min(1).optional(),
-}), { facteur: { label: 'Multiplié par', hint: 'Zéro : aucun gain' }, couronnes: { label: 'Couronnes en plus' } });
+  /** LDB 10 l.806 */
+  couronnesParNiveau: z.number().int().min(1).optional(),
+}), { facteur: { label: 'Multiplié par', hint: 'Zéro : aucun gain' }, couronnes: { label: 'Couronnes en plus' }, couronnesParNiveau: { label: 'Couronnes en plus, par niveau' } });
 
 /** Ce qu'un Talent fait des gains de la Carrière de son porteur : `par`, les Compétences qu'il peut tester au lieu de sa
  *  Compétence de gain, et l'ajustement ne vaut alors qu'à ce Test ; `parcoursAvec`, seulement dans une Carrière dont le

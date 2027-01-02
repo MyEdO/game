@@ -3,10 +3,11 @@ import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire
 /** MDG 61 l.3-72, MDG 62 l.3-49, MDG 63 l.3-140, MDG 64 l.3-47 */
 import { z } from 'zod';
 import { document, tableTiree, type EnveloppeDocument } from '../../grammaire/document';
-import { deDuParse, plageOuverteSchema } from '../../grammaire/valeurs/plages';
+import { cibleEtendueSchema, deDuParse, plageOuverteSchema } from '../../grammaire/valeurs/plages';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
+import { shipSizeSchema } from '../../grammaire/valeurs/plan';
 import { tirageSchema } from '../../grammaire/valeurs/des';
 import { ref } from '../../grammaire/ref';
 import { guetEnMerSchema } from '../../grammaire/guetEnMer';
@@ -24,6 +25,15 @@ export const famille = 'config';
 const PROSE: ContexteProse = { type: 'sea-navigation', exigeProse: true };
 
 const tableRange = plageOuverteSchema;
+
+/** Le Test étendu de Force qui lève l’Ancre en hâte, selon la Taille du navire. MDG 56 l.21 */
+const ancreALeverSchema = nommerChamps(z.strictObject({
+  ...cibleEtendueSchema.shape,
+  difficulties: z.array(nommerChamps(z.strictObject({ maxSize: shipSizeSchema.optional(), difficulty: difficultySchema }), {
+    maxSize: { label: 'Taille maximale' }, difficulty: { label: 'Difficulté' },
+  })).min(1),
+  source: sourceRefSchema,
+}), { drCible: { label: 'DR à atteindre' }, difficulties: { label: 'Difficultés selon la Taille' }, source: { label: 'Source' } });
 
 const champs = {
   epuisement: nommerChamps(z.strictObject({ difficulty: difficultySchema, forcedDifficulty: difficultySchema, source: sourceRefSchema }), {
@@ -153,6 +163,7 @@ const champs = {
     voileSansProfil: z.number().int().min(1),
     voilesSansVent: z.number().int().min(0),
     roundsParManche: z.number().int().min(1),
+    ancre: ancreALeverSchema,
     guet: guetEnMerSchema,
     maison: maisonSchema,
   }), {
@@ -164,6 +175,7 @@ const champs = {
     voileSansProfil: { label: 'Voile du Poursuivant sans profil' },
     voilesSansVent: { label: 'Mouvement des voiles sans vent' },
     roundsParManche: { label: 'Rounds par manche' },
+    ancre: { label: 'Ancre à lever', hint: 'Le Test étendu de Force d’un navire à l’ancre, avant de fuir' },
     guet: { label: 'Guet d’une route de mer' },
     maison: { label: 'Arbitrage maison' },
   }),
@@ -171,7 +183,6 @@ const champs = {
     portCostGoldPerWound: z.number(),
     testHours: tirageSchema,
     woundsPerTest: tirageSchema,
-    lissageRepairSurcoutPct: z.number(),
     charpentierMalus: z.number().int().max(0),
     piecesEncParTranche: z.number().int().min(1),
     piecesBlessuresParTranche: z.number().int().min(1),
@@ -191,7 +202,6 @@ const champs = {
     portCostGoldPerWound: { label: 'Coût au port par Blessure (co)' },
     testHours: { label: 'Durée du Test (heures)' },
     woundsPerTest: { label: 'Blessures par Test' },
-    lissageRepairSurcoutPct: { label: 'Surcoût de lissage (%)' },
     charpentierMalus: { label: 'Malus du Métier (Charpentier)' },
     piecesEncParTranche: { label: 'Enc de pièces détachées par tranche' },
     piecesBlessuresParTranche: { label: 'Blessures restaurées par tranche de pièces' },

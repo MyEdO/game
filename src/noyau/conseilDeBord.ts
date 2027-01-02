@@ -67,6 +67,7 @@ import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
 import type { BandPorteur } from './bandes';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { entreeDeFait, faitDeGages } from '../engine/faits';
+import { refermer } from './stateFields';
 
 /** L'effet d'un vent de force `duJour` et d'allure `aspect` sur la coque `hull`, à son gréement et sous ses effets actifs (op `vent`) :
  *  les crans changent la force du jour, une force imposée la remplace, un vent favorable ne retranche rien.
@@ -391,7 +392,7 @@ function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, today:
   const lignes: EntreeDuJournal[] = [];
   for (const quand of semainesDues(vessel, today, catalogue)) {
     const out = resolveVesselWeek(vessel, porteursDeLaCotisation(get()), decision, quand, situation, catalogue);
-    if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass), { libelle: t('bourse.source.equipage') });
+    if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass), { libelle: t('bourse.source.equipage') }, undefined, true);
     vessel = out.vessel;
     set({ vessel });
     const { paie } = out;
@@ -424,7 +425,7 @@ export function arreterLaPaie(get: Get, set: SetFn, decision: string): void {
   const before = scoreDuMoral(s.vessel.jauges, catalogueDu(s));
   const des: DeDuRecalcul[] = [];
   const lignes = reglerLesSemaines(get, set, decision, p.today, (de) => des.push(de));
-  set({ pendingCouncil: { ...p, phase: 'bilan', decision, semaines, before, results: factorLedger(lignes) } });
+  set({ ...refermer('partsReglees'), pendingCouncil: { ...p, phase: 'bilan', decision, semaines, before, results: factorLedger(lignes) } });
   get().ecrireAuJournal(lignes);
   ouvrirLeRecalculDuNavire(get, set, des);
 }

@@ -8,7 +8,7 @@ import type {
   HitLocation,
 } from './types';
 import { brasDeLaMain } from './localisations';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, sequellesAgissantes } from './suspension';
 
 type Porteur = Pick<Combatant, 'traumas' | 'activeEffects' | 'items'>;
 type Prothese = NonNullable<Trauma['prosthesis']>[number];
@@ -78,7 +78,7 @@ export function partieDuBrasInutilisable(c: Porteur, main: Main): 'main' | 'bras
     if (e.membreInutilisable.partie === 'bras') return 'bras';
     mainSeule = true;
   }
-  for (const t of c.traumas ?? []) {
+  for (const t of sequellesAgissantes(c)) {
     if (t.location !== brasDeLaMain(main) || prosthesisCancels(c, t, 'all')) continue;
     if (!t.crb && !t.partieDuBras && !t.ops?.some((o) => o.op === 'maxWeaponHands' && o.membreInutilisable)) continue;
     if (t.partieDuBras === 'main') mainSeule = true;

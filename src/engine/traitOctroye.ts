@@ -8,8 +8,8 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { indiceSurLeProfil, slBonus, type DrsDuCtx } from './formule';
 import { traitsSansTirage, type TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { poolDeSpecs } from '../data/schemas/catalogue/ids';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { dieuxDeLaMagieDuChaos, poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { TableDeCibles } from '../data/schemas/grammaire/valeurs/enums';
 import type { ChoixDOp } from './opAChoix';
@@ -29,8 +29,7 @@ export function choixDuTrait(id: string, porteur: Combatant, cat: Catalogue = ca
       ? [{ key, label: dataLabel(domaine.label) }]
       : [];
   });
-  const chaos = collectionDuCatalogue('gods', cat).filter((dieu) => dieu.chaosSpells?.length)
-    .map((dieu) => ({ key: dieu.id, label: dataLabel(dieu.label) }));
+  const chaos = dieuxDeLaMagieDuChaos(cat).map((dieu) => ({ key: dieu.id, label: dataLabel(dieu.label) }));
   return [...arcanes, ...chaos];
 }
 

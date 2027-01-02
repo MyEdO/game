@@ -41,7 +41,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planDeDescente } from './aubeDeVoyage.testkit';
 import { equipageDeBarge, perilsAEchouageCertain } from './descente.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import { banc, BE_DE_LA_BARGE, get, launch, malus, rateLaDetection, rouvrirLeBanc, savoirFluvial, set, survenir } from './descenteDuFleuve.testkit';
+import { banc, BE_DE_LA_BARGE, get, launch, malus, rateLEvitement, rouvrirLeBanc, savoirFluvial, set, survenir } from './descenteDuFleuve.testkit';
 import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 
@@ -650,7 +650,7 @@ it('l’évitement et les Dégâts d’échouage suivent le catalogue de la mêm
     const apresCollision = avant - (variante ? 3 * (6 - BE_DE_LA_BARGE) : 2 * (10 - BE_DE_LA_BARGE));
     expect(coque()).toBe(apresCollision);
     const echouage = (variante ? 7 : 12) - BE_DE_LA_BARGE;
-    expect(rateLaDetection().applique).toContainEqual(expect.objectContaining({
+    expect(rateLEvitement().applique).toContainEqual(expect.objectContaining({
       sorte: 'fait', source: { libelle: t('fleuve.sourceEchouage') }, fait: expect.objectContaining({ genre: 'blessures', valeur: -echouage }),
     }));
     expect(coque()).toBe(apresCollision - echouage);

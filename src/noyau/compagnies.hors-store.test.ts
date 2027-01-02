@@ -122,13 +122,13 @@ describe('les compagnies', () => {
     const { banc, candidats } = bancADeuxCompagnies(1);
     banc.getState().recruterLeHeros(engage('a'));
     banc.getState().recruterLeHeros(engage('r'), candidats);
-    const portes = (placeDuHeros(banc.getState(), 'r')!.heros.conditions ?? []).map((c) => c.id);
-    banc.setState((s) => ecrireActeur(s, 'r', (h) => ({ ...h, conditions: [...(h.conditions ?? []), { id: 'etat-inconnu', value: 1 }] })));
+    const portes = placeDuHeros(banc.getState(), 'r')!.heros.conditions.map((c) => c.id);
+    banc.setState((s) => ecrireActeur(s, 'r', (h) => ({ ...h, conditions: [...h.conditions, { id: 'etat-inconnu', value: 1 }] })));
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z')), null);
     if (typeof lue === 'string') throw new Error(lue);
     const { etat, retraits } = chargerLaSave(lue);
     expect(retraits?.etats).toEqual(['etat-inconnu']);
-    expect((placeDuHeros(etat, 'r')!.heros.conditions ?? []).map((c) => c.id)).toEqual(portes);
+    expect(placeDuHeros(etat, 'r')!.heros.conditions.map((c) => c.id)).toEqual(portes);
     expect(etat.party.map((h) => h.id)).toEqual(['a']);
   });
 

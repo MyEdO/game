@@ -40,7 +40,7 @@ export function bilanDuRound(porte: PorteAEnfoncer, rangees: readonly BatchParti
   const degats = rangees.reduce((somme, { id, result }) => {
     if (!estJete(result)) return somme;
     const actor = porteur(id);
-    return somme + degatsDEnfoncement(actor, armeDEnfoncement(actor, porte, cat), result.sl, porte.BE, porte.B);
+    return somme + degatsDEnfoncement(actor, armeDEnfoncement(actor, porte, cat), result.sl, porte.BE, porte.B, cat);
   }, 0);
   return { degats, reste: Math.max(0, porte.B - degats) };
 }

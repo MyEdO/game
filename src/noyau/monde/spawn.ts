@@ -2,6 +2,10 @@
  * Construction de Combattants depuis le bestiaire (réf.) ou un statblock
  * personnalisé d'une scène. Sert au combat tactique.
  */
+import { fabriqueLocale } from '../../engine/fabriqueDId';
+import { marqueDe, memoriserLaMarque } from '../../engine/marquesArcaniques';
+import { applyOps } from '../../engine/ops';
+import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { positionPosee, serreEn } from './poseDuCorps';
 import { reachTiles } from '../../engine/engagement';
 import { distanceEntre } from '../../engine/grid';
@@ -32,6 +36,7 @@ import {
   objetsSurElle,
   possessionLabel,
   tientSonSac,
+  apparenceDuFamilier,
 } from '../../engine/possession';
 import { nomDuCorps } from '../../engine/nom';
 import { estNavire } from '../../engine/coque';
@@ -258,6 +263,18 @@ function attacherMutationsDeSpawn(c: Combatant, traits: TraitList | undefined, d
   porterLesMutations(c, spawnMutations(traits, flux, cat), flux, cat);
 }
 
+/** `c` porte les Marques arcaniques `ids` de son profil, gagnées de longue date : les États qu'en donne l'apparition sont passés.
+ *  VDM 10 l.239 */
+function porterLesMarques(c: Combatant, ids: readonly string[], cat: Catalogue): void {
+  const idNeuf = fabriqueLocale(`marques:${c.id}`);
+  for (const id of ids) {
+    const { table, rangee } = garanti(rangeesNommees(cat).find((r) => r.rangee.id === id), id, 'rangée de Marque');
+    const marque = marqueDe(rangee, table.id);
+    memoriserLaMarque(c, marque);
+    applyOps(c, rangee.ops.filter((o) => o.op !== 'condition'), { ...marque, idNeuf, auteurId: null, now: 0, catalogue: cat });
+  }
+}
+
 /** Les mutations que l'auteur choisit au personnage `c` (`SceneEntity.mutations`), attachées après celles de son profil
  *  par `porterLesMutations`. #5704 */
 function porterLesMutationsChoisies(c: Combatant, ids: readonly string[], des: SourceDeDes, cat: Catalogue): void {
@@ -372,12 +389,13 @@ const socleDuCorps = (corps: {
   ...(corps.pos ? { pos: corps.pos } : {}),
 });
 
-/** Le combattant que naît `corps`, aux Blessures que son `livre` pose sur son profil `imprime`, ses mutations et acquis reçus.
+/** Le combattant que naît `corps`, aux Blessures que son `livre` pose sur son profil `imprime`, ses mutations, Marques et acquis reçus.
  *  LDB 77 l.89-93 ; LDB 06 l.682 ; LDB 10 l.109 */
-function naitre(corps: Omit<Combatant, 'wounds'>, imprime: Omit<Combatant, 'wounds'>, livre: number | undefined, traits: NonNullable<Combatant['traits']>, des: SourceDeDes, cat: Catalogue): Combatant {
+function naitre(corps: Omit<Combatant, 'wounds'>, imprime: Omit<Combatant, 'wounds'>, livre: number | undefined, traits: NonNullable<Combatant['traits']>, marques: CreatureData['marques'], des: SourceDeDes, cat: Catalogue): Combatant {
   const ne: Combatant = { ...corps, wounds: blessuresPosees(imprime, livre, undefined, cat) };
   const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne, cat) };
   attacherMutationsDeSpawn(combattant, traits, des, cat);
+  porterLesMarques(combattant, marques ?? [], cat);
   appliquerAcquisitions(combattant, cat);
   return combattant;
 }
@@ -438,7 +456,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
     ...sansBlessures, traits: traitsDeLIndividu(creature.traits, porteur, des, {}, cat), liveTraits: [], characteristics: ote(chars, augmentations),
     talents: talentsImprimes, size: auteur.optSize ?? tailleDuProfil(creature, cat),
   };
-  return naitre(sansBlessures, imprime, livre, traits, des, cat);
+  return naitre(sansBlessures, imprime, livre, traits, creature.marques, des, cat);
 }
 
 /** Statbloc personnalisé COPIÉ de la créature `c` du Bestiaire pour le porteur `id`, que `statblockToCombatant` rend comme
@@ -470,6 +488,7 @@ export function statblockDeLaCreature(c: CreatureData, id: string, des: SourceDe
     ...(groupes.length ? { groupes } : {}),
     ...(c.followsCharacterRules ? { followsCharacterRules: true } : {}),
     ...(isNamed(c) ? { named: true } : {}),
+    ...(c.marques ? { marques: c.marques } : {}),
   };
 }
 
@@ -524,7 +543,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
     ...sansBlessures, traits: horsNuee, liveTraits: horsNuee, characteristics: ote(chars, augmentations),
     talents: talentsFromBook(sb.talents, cat), size: auteur.optSize ?? tailleDuProfil({ size: sb.size, traits: sb.traits, talents: sb.talents }, cat),
   };
-  return naitre(sansBlessures, imprime, livre, traits, des, cat);
+  return naitre(sansBlessures, imprime, livre, traits, sb.marques, des, cat);
 }
 
 /** Un corps hors de son catalogue a franchi la porte (`sceneEntitySchema`, #1882) : bogue du jeu. */
@@ -694,7 +713,7 @@ export function spawnEnemy(
   // les dégâts navals (`applyOps` op `wounds` déduit `armour.corps`).
   if (estNavire(c, cat)) {
     const navalTraits = hullNavalTraits(c, cat);
-    const ap = hullArmourBonus(navalTraits, cat);
+    const ap = hullArmourBonus(navalTraits, false, cat);
     if (ap) c.armour.corps = (c.armour.corps ?? 0) + ap;
   }
 
@@ -829,6 +848,8 @@ export function projeterLaBete(p: PossessionVivante, pos: { x: number; y: number
   if (tirees && corps.mutations) rapprocherDesMutations(c, () => { for (const m of tirees) detachMutation(c, m); }, null, cat);
   const b: Combatant = { ...c, ...corps };
   if (acquis) b.psychTraits = [...(b.psychTraits ?? []), ...acquis];
+  const forme = apparenceDuFamilier(p, cat);
+  if (forme) b.appearanceOverride = { ...b.appearanceOverride, ...forme.appearance };
   poserLeCorps(b, corps.mutations, estNeeEnPersonnage(p), cat);
   if (activeEffects) reposerLesEffetsActifs(b, activeEffects, cat);
   if (p.blessures !== undefined) poserLesBlessures(b, { ...b.wounds, current: Math.min(p.blessures, b.wounds.max) });

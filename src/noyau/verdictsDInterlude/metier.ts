@@ -16,7 +16,7 @@ import { concoctionsDe, talentViseLOuvrage } from '../../engine/combatFeatures/d
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import type { ModLine } from '../../engine/combat';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
-import type { Combatant, OuvrageEnCours } from '../../engine/types';
+import type { Combatant, ItemInstance, OuvrageEnCours } from '../../engine/types';
 import type { FavorLevel } from '../../engine/favor';
 import { metiersAppris } from '../../engine/apprentissage';
 import { testsDeLActivite } from '../../engine/equipageDEtape';
@@ -51,9 +51,9 @@ export const concoctionEnCours = (s: Pick<Jeu, 'interlude'>, h: Combatant, activ
 /** Le Métier où `h` fait par `def` l'ouvrage `ouvrage` : des Compétences apprises que couvre l'Activité (`metiersAppris`) et
  *  que nomment les formes ou le Groupe de l'ouvrage, à leur modificateur (`metiersDeLOuvrage`), la meilleure
  *  (`valeurDeLaVoie`) et les autres dont il a les outils, siens ou d'un atelier de son Entreprise (`ateliersDuHeros`), et un atelier
- *  (celui-là, ou `atelierAccessible`), aucun par le Talent `parTalent`, au seul Métier et au seul ouvrage qu'il vise, ou ceux du Métier que nomme l'Activité (`outilsDe`) ; sinon le refus, qui nomme le meilleur Métier que l'atelier, puis les outils, lui
+ *  (celui-là, ou `atelierAccessible`), aucun pour une retouche ni par le Talent `parTalent`, au seul Métier et au seul ouvrage qu'il vise, ou ceux du Métier que nomme l'Activité (`outilsDe`) ; sinon le refus, qui nomme le meilleur Métier que l'atelier, puis les outils, lui
  *  ferment. SEULE lecture de l'outillage et du Métier d'un ouvrage. LDB 23 l.74 ; LDB 69 l.5-30 ; CRB 048 l.98-104 ;
- *  CRB 093 l.5-34 ; ADE3 11 l.19 ; ZI 47 l.15, l.25, l.35 ; CRB 021 l.149 ; DPG 33 l.7 */
+ *  CRB 093 l.5-34 ; ADE3 11 l.19 ; ZI 47 l.15, l.25, l.35 ; CRB 021 l.149 ; DPG 33 l.7 ; LSS 42 l.93 */
 export function metierDeLOuvrage(
   s: EtatDInterlude, h: Combatant, def: DefDeLOuvrage, ouvrage: string | undefined, parTalent?: string,
 ): MetierDeLOuvrage | { refus: RaisonDuRefus } {
@@ -65,6 +65,7 @@ export function metierDeLOuvrage(
   const sus = metiersAppris(h, def).map(({ id, spec }) => ({ skill: spec === undefined ? { id } : { id, spec } }));
   const connus = concoction ? sus.filter(({ skill }) => talentViseLOuvrage(concoction, skill, t, cat)) : sus;
   const { outilsDe, faveur } = ouvrageDeRuneDe(def) ?? {};
+  const sansAtelierRequis = concoction !== undefined || def.ouvrage?.cote === 'retouche';
   const outille = (skill: RefDesignee) => outilsDe ?? skill;
   const voieDe = (skill: RefDesignee, mods: readonly ModLine[] = []): VoieDuMetier => voieALAtelier(s, h, { skill }, [...mods, ...modDeLObjetDOuvrage(s, h, skill, cat)]);
   const meilleure = (voies: readonly VoieDuMetier[]) => maxBy(voies, (v) => valeurDeLaVoie(h, v, cat))?.item;
@@ -74,7 +75,7 @@ export function metierDeLOuvrage(
     return voie ? [voieDe(skill, voie.mod ? [modDeLaPreparation(voie.mod, cat)] : [])] : [];
   }) : connus.map(({ skill }) => voieDe(skill));
   const outilles = appris.filter(({ test: { skill } }) => deLEntreprise(outille(skill)) || objetsAuMonde(h).some((i) => enEtatDeServir(i, cat) && sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', outille(skill), cat)));
-  const atelierDe = (skill: RefDesignee) => (concoction !== undefined || deLEntreprise(outille(skill)) ? 'libre' : atelierAccessible(s, h, def.id, outille(skill)));
+  const atelierDe = (skill: RefDesignee) => (sansAtelierRequis || deLEntreprise(outille(skill)) ? 'libre' : atelierAccessible(s, h, def.id, outille(skill)));
   const voies = outilles.filter(({ test: { skill } }) => atelierDe(skill) !== null);
   const retenu = meilleure(voies);
   if (retenu) return { ...(faveur && atelierDe(retenu.test.skill) === 'dAutrui' ? { faveur } : {}), metier: retenu.test.skill, voies, materiauxOfferts: siens.some((x) => x.materiauxOfferts && refCouvre(x.competence, outille(retenu.test.skill))) };
@@ -89,13 +90,24 @@ export function metierDeLOuvrage(
     : { motif: 'craftNoSkill', qui: nomDe(h) } };
 }
 
+/** Le Métier où `h` pose par `def` une Qualité sur `objet` (`metierDeLOuvrage`) : d'une gravure, celui de ses outils ; d'une
+ *  retouche, l'un de ceux qui font l'objet. DPG 33 l.7, l.19 ; LSS 42 l.95-97 */
+export const metierDeLaPose = (s: EtatDInterlude, h: Combatant, def: DefDeLOuvrage, objet: Pick<ItemInstance, 'trappingId'> | undefined) =>
+  metierDeLOuvrage(s, h, def, ouvrageDeRuneDe(def) ? undefined : objet?.trappingId);
+
+/** Refus de tenir ce Métier (`metierDeLaPose`). */
+export const refusDuMetierDeLaPose = (...lu: Parameters<typeof metierDeLaPose>): RaisonDuRefus | null => {
+  const metier = metierDeLaPose(...lu);
+  return 'refus' in metier ? metier.refus : null;
+};
+
 /** Le modificateur `value` du Métier qui prépare une forme sans être le sien, sous sa règle. ZI 47 l.15, l.25 */
 const modDeLaPreparation = (value: number, cat: Catalogue): ModLine =>
   ({ label: refLabel('regles', { id: 'preparation-alchimique' }, undefined, cat), value, famille: 'circonstance', ref: { category: 'regles', id: 'preparation-alchimique' } });
 
-/** Le modificateur du Test qui grave la rune de `gravure` : celui de la forme dont son objet n'est qu'un support voisin ; aucun
- *  sur un support d'une de ses formes. DPG 33 l.33 */
-export function modDuSupportVoisin({ id, objet }: NonNullable<OuvrageEnCours['rune']>, cat: Catalogue): ModLine[] {
+/** Le modificateur du Test qui pose la Qualité `id` sur `objet` : celui de la forme de rune dont cet objet n'est qu'un support
+ *  voisin ; aucun sur un support d'une de ses formes, ni d'un Atout. DPG 33 l.33 */
+export function modDuSupportVoisin({ id, objet }: NonNullable<OuvrageEnCours['pose']>, cat: Catalogue): ModLine[] {
   const genres = entreeDe('qualities', id, cat)?.artefacts ?? [];
   const tenus = genres.map((genre) => ({ genre, support: supportRunique(genre, objet, cat) }));
   const voisin = tenus.some((x) => x.support === 'support') ? undefined : tenus.find((x) => x.support === 'voisin')?.genre;

@@ -106,7 +106,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     for (let s = 0; s < 600; s++) {
       banc.setState({ battle: structuredClone(depart), pendingCascade: null, pendingLogQueue: [] });
       seedBattleRng(s);
-      applyMiscast(banc.getState, banc.setState, live(id), 'mineure', { suppressReveal: true, sort: SORT });
+      applyMiscast(banc.getState, banc.setState, live(id), 'mineure', { sort: SORT });
       draineCascade(banc.getState); // le dé du Tableau tombe à SON étape : la Marque n'existe qu'après
       if (effectiveTalents(live(id)).some((t) => t.talentId === TALENT)) return (graineDeLaMarque = s);
     }
@@ -121,7 +121,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(talentTestSLBonus(H, { skill: { id: 'recherche' } })).toBe(0);
 
     seedBattleRng(seed);
-    applyMiscast(banc.getState, banc.setState, H, 'mineure', { suppressReveal: true, sort: SORT });
+    applyMiscast(banc.getState, banc.setState, H, 'mineure', { sort: SORT });
     draineCascade(banc.getState);
 
     const marque = live(H.id);
@@ -140,7 +140,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     const H = setup();
     for (let i = 0; i < 3; i++) {
       seedBattleRng(seed);
-      applyMiscast(banc.getState, banc.setState, live(H.id), 'mineure', { suppressReveal: true, sort: SORT });
+      applyMiscast(banc.getState, banc.setState, live(H.id), 'mineure', { sort: SORT });
       draineCascade(banc.getState);
     }
     const marque = live(H.id);

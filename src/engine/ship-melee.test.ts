@@ -1,4 +1,4 @@
-import { CORPS_A_CORPS } from './armesDeTest.testkit';
+import { CORPS_A_CORPS, PLAFONDS_DE_DIFFICULTE } from './armesDeTest.testkit';
 import { elanFixe } from './elan.testkit';
 import { BLESSURES_DU_BANC, sousLesTaillesDuCoup } from './tailles.testkit';
 import { describe, it, expect } from 'vitest';
@@ -43,10 +43,7 @@ const cat = catalogueDeTest({
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
     { id: 'combat-longueur-arme', type: 'reglesOptionnelles', label: 'Longueur d’arme', citation: 'LDB 62 l.170', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
-    { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
-      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
-    { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
-      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+    ...PLAFONDS_DE_DIFFICULTE,
   ],
   'weaponGroups.json': [{ id: 'armes-de-siege', type: 'weaponGroups', label: 'Armes de siège', kind: 'weapon', siege: true, source }],
 });

@@ -50,6 +50,7 @@ import type * as tourbillon from './combat/tourbillon';
 import type * as tiragesDuLancement from './combat/tiragesDuLancement';
 import type * as vortex from './combat/vortex';
 import type * as agonie from './combat/agonie';
+import type * as reponseAuCritique from './combat/reponseAuCritique';
 import type * as cibleAcquise from './cibleAcquise';
 import type * as effets from './effets/etapes';
 import type * as etapesDuDuel from './combat/etapesDuDuel';
@@ -67,6 +68,7 @@ import type * as etalLotFlow from './etalLotFlow';
 import type * as combatManeuvers from './combatManeuvers';
 import type * as influenceAuCombat from './influenceAuCombat';
 import type * as coupsDAvantage from './combat/coupsDAvantage';
+import type * as murmuresDuTir from './combat/murmuresDuTir';
 import type * as testOppose from './combat/testOppose';
 import type * as protection from './combat/protection';
 import type * as clotureDeLaCascade from './combat/clotureDeLaCascade';
@@ -94,6 +96,7 @@ import type * as poursuiteDuDesengage from './poursuiteDuDesengage';
 import type * as poursuiteParObstacles from './poursuiteParObstacles';
 import type * as ouvertureDuRepos from './ouvertureDuRepos';
 import type * as airVoyageFlow from './airVoyageFlow';
+import type * as enginsAmorces from './enginsAmorces';
 import type * as pieceCoincee from './pieceCoincee';
 import type * as plongee from './plongee';
 import type * as rituelFlow from './rituelFlow';
@@ -194,6 +197,7 @@ export type GenreDEtape =
   | (typeof testsSubis.GENRES_D_ETAPE)[number]
   | (typeof turnHooks.GENRES_D_ETAPE)[number]
   | (typeof agonie.GENRES_D_ETAPE)[number]
+  | (typeof reponseAuCritique.GENRES_D_ETAPE)[number]
   | (typeof cibleAcquise.GENRES_D_ETAPE)[number]
   | (typeof tourbillon.GENRES_D_ETAPE)[number]
   | (typeof tiragesDuLancement.GENRES_D_ETAPE)[number]
@@ -214,6 +218,7 @@ export type GenreDEtape =
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof influenceAuCombat.GENRES_D_ETAPE)[number]
   | (typeof coupsDAvantage.GENRES_D_ETAPE)[number]
+  | (typeof murmuresDuTir.GENRES_D_ETAPE)[number]
   | (typeof testOppose.GENRES_D_ETAPE)[number]
   | (typeof protection.GENRES_D_ETAPE)[number]
   | (typeof combatArea.GENRES_D_ETAPE)[number]
@@ -246,6 +251,7 @@ export type GenreDEtape =
   | (typeof riverVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof airVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof pieceCoincee.GENRES_D_ETAPE)[number]
+  | (typeof enginsAmorces.GENRES_D_ETAPE)[number]
   | (typeof plongee.GENRES_D_ETAPE)[number]
   | (typeof seaActivities.GENRES_D_ETAPE)[number]
   | (typeof entrainementDEquipage.GENRES_D_ETAPE)[number]

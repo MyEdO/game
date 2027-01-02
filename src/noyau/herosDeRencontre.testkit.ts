@@ -20,6 +20,13 @@ export function heros(id: string, cc: number, trappings: readonly string[], over
   return h;
 }
 
+/** Un héros du groupe au profil `cc`, qu'un beau parleur ne Sonne guère : l'issue de la rencontre se joue aux armes. LDB 10 l.95 */
+export function herosMefiant(id: string, cc: number, trappings: readonly string[]): Combatant {
+  const h = heros(id, cc, trappings);
+  h.characteristics.intelligence = 90;
+  return h;
+}
+
 /** L'id de l'horreur de fixture que `poserLHorreurDeTest` pose. */
 export const HORREUR_DE_TEST = 'horreur-de-test';
 

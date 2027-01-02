@@ -42,7 +42,7 @@ import { attackModesFor } from '../../engine/combatFeatures/dispatch';
 import { defenseEnv, tirImposeEnAttente } from './environnement';
 import { rederiveAttack } from './jetDAttaque';
 import { hydrateAttackTR } from '../../engine/modificateursDAttaque';
-import { localiserLeCritique } from './resolution';
+import { localisationsAChoisir, localiserLeCritique } from './resolution';
 import type { CorpsDesReglages } from '../reglagesDuJet';
 import { fenetreDeDefense } from '../fenetreDeDefense';
 import { reglerLaDefense } from './defense';
@@ -315,17 +315,17 @@ function reglagesDeLAttaque(get: Get, set: Set) {
     empoigner: option('grapple', true),
     tourbillon: (on) => reglerLAttaque(get, set, { tourbillon: on, ...(on ? { ...SEULE_OPTION, manoeuvre: undefined } : {}) }),
     manoeuvre: (on) => reglerLAttaque(get, set, { ...(on ? { ...SEULE_OPTION, tourbillon: false } : {}), manoeuvre: on ? manoeuvreOfferte(get())?.def.id : undefined }),
-    localisationAuPalier: (lieu) => {
+    localisationChoisie: (lieu) => {
       const [s, pa] = [get(), attaque()];
       const { battle, catalogue: cat } = s;
       const attaquant = inBattleId(battle, pa.attackerId);
       const cible = inBattleId(battle, pa.targetId);
       const pose = pa.result?.attackerDetail;
-      if (!pa.result || !pose || !attaquant || !cible) return;
+      if (!pa.result || !pose || !attaquant || !cible || !localisationsAChoisir(s, pa, attaquant, cible).has(lieu)) return;
       // Le Critique qui porte à la Localisation du coup la suit. AA 85 l.13 ; DPG 34 l.437
       const suitLeCoup = !!pa.weapon?.critiqueChoisi && pa.result.critLocation === pa.result.location;
-      const declaree = { ...pa, localisationAuPalier: lieu, ...(suitLeCoup ? { result: { ...pa.result, critLocation: undefined } } : {}) };
-      reglerLAttaque(get, set, { localisationAuPalier: lieu, result: rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, attaquant, cible, declaree, hydrateAttackTR(pose, cat), cat) });
+      const declaree = { ...pa, localisationChoisie: lieu, ...(suitLeCoup ? { result: { ...pa.result, critLocation: undefined } } : {}) };
+      reglerLAttaque(get, set, { localisationChoisie: lieu, result: rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, attaquant, cible, declaree, hydrateAttackTR(pose, cat), cat) });
     },
     localisationDuCritique: (loc) => {
       const [s, pa] = [get(), attaque()];

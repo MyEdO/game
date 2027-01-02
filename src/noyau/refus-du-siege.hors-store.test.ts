@@ -19,7 +19,8 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { nomDe } from '../engine/nom';
 import { refusDuLancer } from './combat/incantation';
 import { humanizeRefus } from './codex/refus';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DU_CALENDRIER } from '../engine/profilsDeVoyageDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { incantationEnCours } from './etapeDIncantation';
@@ -117,7 +118,7 @@ describe('le refus de lancer un sort est une raison typée (`refusDuLancer`)', (
   const SOURCE = { book: 'livre-de-base', page: 1 } as const;
   const CULTE = 'culte-du-peche-de-test';
   const MIRACLE = 'miracle-de-test';
-  const cat = catalogueDeTest({
+  const cat = catalogueDeTest({ ...LIVRE_DU_CALENDRIER, 'reglesOptionnelles.json': REGLES_DES_FLUX,
     'talents.json': [{ id: 'invocation', type: 'talents', label: 'Invocation de test', source: SOURCE, max: null, combat: { castingKind: 'invocation' }, specsSource: 'cultMiracles' }],
     'gods.json': [{ id: CULTE, type: 'gods', label: 'Culte de test', blessings: [], miracles: [idDeFixture('spell', MIRACLE)], associatedSkills: ['priere'], sinLocks: { invocation: 2 } }],
     'spells.json': [{ id: MIRACLE, type: 'spells', label: 'Miracle de test', famille: 'invocation', cn: null, range: null, target: null, duration: null, desc: 'Sort de test.', source: SOURCE }],

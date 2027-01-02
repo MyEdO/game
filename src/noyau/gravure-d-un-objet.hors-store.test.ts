@@ -130,7 +130,7 @@ describe('ce qui se grave (DPG 33 l.7, l.29)', () => {
 describe('la gravure (DPG 33 l.7-9, l.19)', () => {
   it.each([[SIMPLE, 10, 'intermediaire'], [REINE, 20, 'difficile']] as const)('« %s » : %i DR de sa fiche, Difficulté %s, engagée sans Activité', (qualite, cible, difficulte) => {
     const { banc, uid } = engagee(qualite);
-    expect([ouvrages(banc), reste(banc)]).toEqual([[{ uid: expect.any(String), activite: GRAVER, rune: { id: qualite, objet: { type: 'trapping', id: LAME, uid } }, fait: 0, cible }], 3]);
+    expect([ouvrages(banc), reste(banc)]).toEqual([[{ uid: expect.any(String), activite: GRAVER, pose: { id: qualite, objet: { type: 'trapping', id: LAME, uid } }, fait: 0, cible }], 3]);
     pratiquer(banc.getState, A, GRAVER);
     expect(activiteOuverte(banc.getState())).toMatchObject({ extendedDrTarget: cible, difficulty: difficulte, teste: { skill: { id: GRAVURE } } });
   });
@@ -206,14 +206,14 @@ describe('ce que la gravure laisse aux autres ouvrages', () => {
     banc.setState((s) => issueDActivite(s, { roll: 12, success: verdictFixe(true), sl: drFixe(1) }));
     banc.actions.jetValider('cascade');
     draineEtapes(banc.getState, 5);
-    expect([ouvrages(banc)[0].fait, ouvrages(banc)[0].rune!.defaut]).toEqual([1, undefined]);
+    expect([ouvrages(banc)[0].fait, ouvrages(banc)[0].pose!.defaut]).toEqual([1, undefined]);
   });
 
   it('la sauvegarde rend la gravure à l’identique', () => {
     const { banc, uid } = engagee();
     const avant = structuredClone(ouvrages(banc));
     chargerSurLeBanc(banc, sauverLeBanc(banc));
-    expect([ouvrages(banc), avant[0].rune!.objet.uid]).toEqual([avant, uid]);
+    expect([ouvrages(banc), avant[0].pose!.objet.uid]).toEqual([avant, uid]);
   });
 
   it('abandonnée, elle quitte le graveur, l’objet reste nu, et le journal nomme l’objet et la rune', () => {
@@ -223,14 +223,14 @@ describe('ce que la gravure laisse aux autres ouvrages', () => {
     composer(banc);
     banc.actions.fenetreChoisir('interlude', 'abandonner', ouvrages(banc)[0].uid, A);
     expect([ouvrages(banc), runes(banc, uid)]).toEqual([[], []]);
-    expect(faitsDe(ecrites).filter((f) => f.genre === 'ouvrage')).toMatchObject([{ etape: 'abandonne', ouvrage: { type: 'trapping', id: LAME, rune: { id: SIMPLE } } }]);
+    expect(faitsDe(ecrites).filter((f) => f.genre === 'ouvrage')).toMatchObject([{ etape: 'abandonne', ouvrage: { type: 'trapping', id: LAME, pose: { id: SIMPLE } } }]);
   });
 });
 
 describe('le défaut volontaire (DPG 33 l.49)', () => {
   it('refusé, il se repropose à la séance suivante ; pris, il donne ses 5 DR et ne se propose plus', () => {
     const { banc } = engagee(REINE);
-    const etapes = (['oui', 'non', 'non'] as const).map((cle) => [seance(banc, 1, cle), ouvrages(banc)[0].fait, ouvrages(banc)[0].rune!.defaut]);
+    const etapes = (['oui', 'non', 'non'] as const).map((cle) => [seance(banc, 1, cle), ouvrages(banc)[0].fait, ouvrages(banc)[0].pose!.defaut]);
     expect(etapes).toEqual([[1, 1, undefined], [1, 7, true], [0, 8, true]]);
   });
 
@@ -238,7 +238,7 @@ describe('le défaut volontaire (DPG 33 l.49)', () => {
     const { banc } = engagee(REINE);
     seance(banc, 1, 'non');
     const [avant] = structuredClone(ouvrages(banc));
-    expect([avant.fait, avant.rune!.defaut]).toEqual([6, true]);
+    expect([avant.fait, avant.pose!.defaut]).toEqual([6, true]);
     const jouerLOp = (defaut: object) => jouerLOpDIntermede(banc.getState, banc.setState, { op: 'avancerLOuvrage', dr: 1, ...defaut }, [A], { ouvrage: avant.uid });
     expect([jouerLOp({ defaut: true }), ouvrages(banc)]).toEqual([[], [avant]]);
     jouerLOp({});

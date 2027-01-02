@@ -25,6 +25,7 @@ import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeComba
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { TABLES, tirerLesVents } from './roundHooks';
 import { draineEtapes } from '../cascade.testkit';
+import { LIVRE_DU_CALENDRIER } from '../../engine/profilsDeVoyageDeTest.testkit';
 import { REGLES_D_INCANTATION } from '../../engine/catalogueIncantation.testkit';
 import { COND } from '../../engine/etatsNommes';
 
@@ -33,6 +34,7 @@ const idMaitrise = 'maitrise-du-temoin-de-round';
 const idPsy = 'defense-du-temoin-de-round';
 const idSequelle = 'sequelle-du-temoin-de-round';
 const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDeTest = {}) => catalogueDeTest({
+  ...LIVRE_DU_CALENDRIER,
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer', citation: 'LDB 16 l.97',
     group: 'Combat', kind: 'flag', default: false,

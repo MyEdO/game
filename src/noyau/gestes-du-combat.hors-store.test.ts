@@ -47,7 +47,7 @@ const ACTIONS_JOUEES = [
   { id: 'dissipation-sort', type: 'actions', label: 'Dissiper ce sort', surface: 'gestes', gate: 'action-libre-hors-frenesie', run: 'dissiperLeSort', candidates: 'sorts-a-dissiper', coutAction: 'action', rule: { id: 'dissipation', type: 'regle' }, rendu: null },
   { id: 'rechargement', type: 'actions', label: 'Recharger', surface: 'situation', gate: ['action-libre-hors-frenesie', 'arme-a-recharger'], run: 'rechargerLArme', candidates: 'armes-a-recharge', coutAction: 'action', rule: { id: 'recharge', type: 'quality' }, rendu: null },
   { id: LIBERATION, type: 'actions', label: 'Libération de la fixture', surface: 'situation', gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'], run: 'seRemettre', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null },
-  { id: 'distraire', type: 'actions', label: 'Distraire', surface: 'situation', gate: ['distraire-connu', 'mouvement-intact', 'hors-verrou-d-etat', 'distraire-cible-eligible'], run: 'tenterDeDistraire', coutAction: 'mouvement', rule: { id: DISTRAIRE, type: 'talent' }, rendu: null },
+  { id: 'distraire', type: 'actions', label: 'Distraire', surface: 'situation', gate: ['ruse-connue', 'mouvement-intact', 'hors-verrou-d-etat', 'ruse-cible-eligible'], run: 'tenterUneRuse', coutAction: 'mouvement', rule: { id: DISTRAIRE, type: 'talent' }, rendu: null },
 ] as const;
 
 function catalogueDesGestes() {
@@ -70,8 +70,8 @@ function catalogueDesGestes() {
       effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } }],
     }, {
       id: DISTRAIRE, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: SOURCE, max: 1, specs: [], rendu: null,
-      combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
-      effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2 }] } } }],
+      combat: { ruse: { action: { id: 'distraire' }, tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
+      effects: [{ trigger: 'onRuse', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2 }] } } }],
     }] as never,
   });
 }
@@ -316,7 +316,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
   it('Distraire paie le Mouvement, l’Action reste', () => {
     poser(banc, [combattant({ id: 'h', pos: { x: 5, y: 5 }, talents: [{ talentId: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never }), combattant({ id: 'e', camp: 'ennemis', pos: { x: 6, y: 5 }, weapons: arme })], 'h');
     deDeCombat(5);
-    g().tenterDeDistraire('e');
+    g().tenterUneRuse('distraire', 'e');
     draineCascade(g, 5);
     expect([g().battle!.acted, g().battle!.movementUsed > 0]).toEqual([false, true]);
   });

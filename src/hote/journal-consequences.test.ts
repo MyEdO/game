@@ -143,6 +143,8 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     aLaVictoireEnRoute: [[{ op: 'aLaVictoireEnRoute' }, 'Cobaye : aucune embuscade n’a eu lieu, il n’y a rien à y gagner.']],
     perilDeMer: [[{ op: 'perilDeMer', peril: PERIL.id, evitePar: fixtureText('Talisman') }, `Cobaye évite ${PERIL.label} (Talisman).`]],
     navireHostile: [[{ op: 'navireHostile' }, 'Cobaye : le navire ne lui paraît pas une cible vulnérable, il passe son chemin.']],
+    testDActivite: [[{ op: 'testDActivite' }, 'Cobaye a déjà fait ce Test aujourd’hui.']],
+    oublierLesCauchemars: [[{ op: 'oublierLesCauchemars' }, 'Cobaye ne fait pas de cauchemars.']],
     retirerLIvresse: [[{ op: 'retirerLIvresse' }, 'Cobaye n’est pas sous les effets de l’alcool.']],
     consacrerLeCorps: [[{ op: 'consacrerLeCorps' }, 'Le corps de Cobaye est déjà soustrait aux Sorts.']],
   } as const satisfies { [O in Extract<RaisonSansObjet, { op: string }>['op']]: readonly (readonly [RaisonSansObjet & { op: O }, string])[] };

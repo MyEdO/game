@@ -137,8 +137,9 @@ export function refusDeLActivite(s: EtatDInterlude, heroId: string, def: Activit
   if (def.pasApresLaBanque && s.interlude?.perHero[heroId]?.aBanque) return { motif: 'apresLaBanque', activite: dataLabel(def.label) };
   if (def.once && s.interlude?.perHero[heroId]?.activitesPrises?.includes(def.id)) return { motif: 'activiteDejaPrise', activite: dataLabel(def.label) };
   if (offreDe(s, heroId, def.id, voie) < 0 && !activityAvailableAt(def, positionDuGroupe(s)?.lieu ?? null)) return { motif: 'activiteDUnAutreLieu', activite: dataLabel(def.label) };
-  if (!def.flow) return refusDAccesDuPreneur(s, def, h);
-  return refusDExpert(s, h, def, false) ?? refusDeLOffre(s, { ...def, price: def.price && prixDeLActivite(s, heroId, { id: def.id, price: def.price }) }, def.flow, h)
+  const sansExpert = refusDExpert(s, h, def, false);
+  if (sansExpert || !def.flow) return sansExpert ?? refusDAccesDuPreneur(s, def, h);
+  return refusDeLOffre(s, { ...def, price: def.price && prixDeLActivite(s, heroId, { id: def.id, price: def.price }) }, def.flow, h)
     ?? (joue('payerLAmende')(def) ? refusDeLAmende(s, h) : null);
 }
 
@@ -157,7 +158,7 @@ export function refusDOuvertureDActivite(s: EtatDInterlude, heroId: string, def:
   if (!choisie && cibleAChoisir(s, h, def, opts)) return refusDeCibleDActivite(s, h, def, opts, choisie);
   const cible = refusDeCibleDActivite(s, h, def, opts, choisie);
   if (cible) return cible;
-  if (def.flow) return refusDesVoies(s, h, def, opts) ?? refusDeReussiteSansObjet(h, def, opts);
+  if (def.flow) return refusDesVoies(s, h, def, opts) ?? refusDeReussiteSansObjet(s, h, def, opts);
   const preJet = preJetDeLOuvrage(s, heroId, def, opts);
-  return preJet ? ('refus' in preJet ? preJet.refus : refusDeReussiteSansObjet(h, def, opts)) : { motif: 'activiteSansVoie', activite: dataLabel(def.label) };
+  return preJet ? ('refus' in preJet ? preJet.refus : refusDeReussiteSansObjet(s, h, def, opts)) : { motif: 'activiteSansVoie', activite: dataLabel(def.label) };
 }

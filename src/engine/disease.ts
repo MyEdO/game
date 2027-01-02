@@ -46,7 +46,7 @@ import { avecLeContexteDEtat, flattenFlow, isEffectOp, spellOps, type Condition,
 import { evalCondition } from './conditionsDuFlux';
 import type { IssueDeTest } from './issueDeTest';
 import { buildActorView } from './actorView';
-import { entreeDeFait, type Applique, type IssueDeMaladie, type OpAppliquee } from './faits';
+import { entreeDeFait, type Applique, type OpAppliquee } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { cibleEnVue, refLabel } from '../data/schemas/catalogue/libelles';
@@ -70,6 +70,7 @@ import type { SujetContextualise } from './skills';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { entreeDeDureeDeMaladie, entreeDeMaladie } from './faitsDeMaladie';
 
 export {
   activeSymptoms,
@@ -189,6 +190,9 @@ export interface Disease {
   /** Localisation de la maladie, tirée à la porte ou imposée par l'instance (`localiserLaMaladie`). MSRC 55 l.74 ;
    *  LDB 20 l.170 ; Lustria 79 l.105 */
   localisation?: HitLocation;
+  /** Les Rounds que son porteur a passés Empoisonné depuis la dernière Épreuve de son parasite ; absent sans parasite vivant.
+   *  Lustria 79 l.169 */
+  roundsDePoison?: number;
   /** Le tirage de sa Localisation est déjà remis à la porte. LDB 20 l.170 */
   localisationDemandee?: true;
   /** Ce que la porte doit encore tirer ou offrir, dans l'ordre : tant qu'il en reste, la maladie ne vit pas ses pas de
@@ -317,6 +321,7 @@ export function contractDisease(
     id: def.id, symptoms, phase: 'incubation', minutesLeft: 0, durationMinutes: 0,
     persistDifficulty: difficulteDePersistance(def.id, symptoms, cat),
   };
+  if (def.parasite) dz.roundsDePoison = 0;
   if (incubation !== 'instant') inscrireLeTemps(dz, { sur: 'incubation', temps: incubation }, porteur, cat);
   if (!dz.tempsDus && dz.minutesLeft <= 0) dz.phase = 'active';
   if (duration === 'jusquAuTraitement') dz.fin = 'traitement';
@@ -637,14 +642,6 @@ const survecue = (p: PorteurDeMaladies, id: string): boolean => (p.maladiesSurve
 /** `p` a-t-il survécu à `id`, qui laisse au survivant un Test par jour avec Avantage ? CRB 039 l.29 */
 const survivantAvecAvantage = (p: PorteurDeMaladies, id: string, cat: Catalogue): boolean =>
   survecue(p, id) && entreeDe('maladies', id, cat)?.apresGuerison === 'testQuotidienAvecAvantage';
-
-/** L'entrée de l'issue `issue` de la maladie `id` de `p` ; `source`, ce qui l'applique. LDB 20 l.10-14 */
-export const entreeDeMaladie = (p: PorteurDeMaladies, id: string, issue: IssueDeMaladie, source?: SourceDuFait): EntreeDuJournal =>
-  entreeDeFait(p, { genre: 'maladie', cible: p.id, camp: campOf(p), id, ...issue }, source);
-
-/** L'entrée de la Durée de la maladie `id` de `p` allongée (+) ou raccourcie (−) de `jours`. */
-export const entreeDeDureeDeMaladie = (p: PorteurDeMaladies, id: string, jours: number): EntreeDuJournal =>
-  entreeDeFait(p, { genre: 'dureeDeMaladie', cible: p.id, camp: campOf(p), id, valeur: jours });
 
 /** LA contraction de la maladie `id` par `p`, seule pose d'une maladie neuve : refusée à un porteur ou à un immunisé
  *  (`contractionDue`), aux temps `temps`, sinon ceux de sa donnée ; `transmetteur`, la créature qui l'a transmise.

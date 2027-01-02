@@ -13,14 +13,22 @@ import {
   navalTestTypeDR,
   navalNavTestModLines,
   hullArmourBonus,
+  contenanceDuNavire,
+  difficulteDeReparation,
+  facteurDeReparation,
+  fragiliteDuLieu,
   belierRam,
   navalDeckCover,
   couvertDuPoste,
 } from './navalTraits';
 import { resolveCollision } from './collision';
-import { installCost } from './shipBuild';
+import { emplacementDuJet, installCost } from './shipBuild';
+import { vehicleCombatant } from './vehicle';
+import { combattantDeTest } from './combattantDeTest.testkit';
+import { drFixe, verdictFixe } from './tests.testkit';
+import { garanti } from '../lib/garanti';
 import { NAVAL_TRAITS } from '../data';
-import type { Combatant } from './types';
+import type { Combatant, Weapon } from './types';
 import { schema as schemaDesTraitsNavals } from '../data/schemas/defs/mer/naval-traits';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { versDisque } from '../data/schemas/grammaire/prose';
@@ -28,7 +36,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { PLAT_BORD, platBordDuLivreDeTest, vehiculeDuLivreDeTest } from '../noyau/navireDuLivreDeTest.testkit';
-import { combattantDeTest } from './combattantDeTest.testkit';
+import { rederivePassiveAttack } from './attaqueSansOpposition';
 
 /**
  * EFFETS des Traits & Améliorations de navire (MDG 54-58) — DATA-DRIVEN : les valeurs vivent dans le catalogue
@@ -419,7 +427,69 @@ describe('une quantité de coque écrite en formule se compte, ou lève : aucun 
     amelioration('d-un-acteur', [{ op: 'skillDRBonus', skill: { id: 'voile' }, bonus: { bonusOf: 'agilite' } }]),
   ] } as never);
   it('la somme donne ses PA et son DR ; un Bonus de Caractéristique, qu’aucune coque n’a, lève', () => {
-    expect([hullArmourBonus([{ id: 'composee' }], CAT), navalSkillTestDR([{ id: 'composee' }], 'voile', CAT)]).toEqual([3, 2]);
+    expect([hullArmourBonus([{ id: 'composee' }], false, CAT), navalSkillTestDR([{ id: 'composee' }], 'voile', CAT)]).toEqual([3, 2]);
     expect(() => navalSkillTestDR([{ id: 'd-un-acteur' }], 'voile', CAT)).toThrow('sans acteur');
+  });
+});
+
+describe('ce qu’une Amélioration coûte à la coque (MDG 56 l.43, l.99 ; MSRC 39 l.37, l.115, l.137)', () => {
+  const LIVRE = { book: 'livre-de-coque', page: 1 };
+  const amelioration = (id: string, champs: object) => ({ id, type: 'naval-traits' as const, label: id, kind: 'amelioration' as const, source: LIVRE, desc: 'Amélioration de test.', ...champs });
+  const CAT = catalogueAvec({ 'naval-traits.json': [
+    amelioration('surcout', { reparation: { surcoutPct: 50 } }),
+    amelioration('surcout-et-cran', { reparation: { surcoutPct: 100, crans: 1 } }),
+    amelioration('rouillable', { rouille: true, passive: [{ op: 'ap', localisation: 'corps', amount: 2 }] }),
+    amelioration('inoxydable', { passive: [{ op: 'ap', localisation: 'corps', amount: 1 }] }),
+    amelioration('spacieuse', { capacityPct: 75 }),
+    amelioration('voilure-fragile', { fragile: { localisation: { id: 'greement' }, facteur: 2 } }),
+  ] } as never);
+  it('les surcoûts de réparation s’ajoutent, et chaque cran durcit le Test', () => {
+    expect([facteurDeReparation([], CAT), facteurDeReparation([{ id: 'surcout' }], CAT), facteurDeReparation([{ id: 'surcout' }, { id: 'surcout-et-cran' }], CAT)]).toEqual([1, 1.5, 2.5]);
+    expect([difficulteDeReparation('intermediaire', [{ id: 'surcout' }], CAT), difficulteDeReparation('intermediaire', [{ id: 'surcout-et-cran' }], CAT)]).toEqual(['intermediaire', 'complexe']);
+  });
+  it('une coque Salie perd le Blindage qui rouille, et lui seul', () => {
+    const traits = [{ id: 'rouillable' }, { id: 'inoxydable' }];
+    expect([hullArmourBonus(traits, false, CAT), hullArmourBonus(traits, true, CAT)]).toEqual([3, 1]);
+  });
+  it('la part de Contenance s’ajoute à celle du type', () => {
+    const nue = contenanceDuNavire('cogue', undefined, CAT);
+    expect(contenanceDuNavire('cogue', [{ id: 'spacieuse' }], CAT)).toBe(Math.round(nue * 1.75));
+  });
+  it('l’emplacement fragile, et lui seul, multiplie les Dégâts', () => {
+    const hull = combattantDeTest({ creatureId: 'cogue', upgrades: [{ id: 'voilure-fragile' }] });
+    expect(fragiliteDuLieu(hull, 'greement', CAT)).toEqual({ amelioration: 'voilure-fragile', facteur: 2 });
+    for (const lieu of ['coque', undefined]) expect(fragiliteDuLieu(hull, lieu, CAT)).toBeUndefined();
+  });
+  it('un coup de canon au gréement fragile compte double, ailleurs non, et sa touche nomme l’Amélioration', () => {
+    const coque = { ...vehicleCombatant(entreeDe('vehicles', 'cogue', CAT)!)!, id: 'coque', upgrades: [{ id: 'voilure-fragile' }] };
+    const canon = { label: 'Canon', type: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [] } as unknown as Weapon;
+    const servant = combattantDeTest({ id: 'servant', label: 'Servant', camp: 'groupe' });
+    const coup = (lieu: string) => {
+      const jet = garanti(Array.from({ length: 60 }, (_, i) => i + 1).find((d) => emplacementDuJet(coque, d, undefined, CAT) === lieu), lieu, 'jet');
+      return rederivePassiveAttack(servant, coque, canon, { roll: jet, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, 'distance', { catalogue: CAT, deFace: false });
+    };
+    const [voiles, flanc] = [coup('greement'), coup('coque')];
+    expect(voiles.damage).toBe(flanc.damage);
+    expect(voiles.woundsLost).toBe(flanc.woundsLost! + voiles.damage!);
+    expect(voiles.issue).toMatchObject({ fragile: { amelioration: 'voilure-fragile', facteur: 2 } });
+    expect(flanc.issue).not.toHaveProperty('fragile');
+  });
+  it('une munition qui promet un Critique de coque le fait dès son DR, à sa Localisation, sur une coque qui la porte (MSRC 39 l.177)', () => {
+    const MUNITION = 'boulet-enchaine-de-test';
+    const cat = catalogueAvec({ 'trappings.json': [{
+      id: MUNITION, type: 'trappings', label: 'Boulet de test', accord: 'masculin', categorie: 'ammunition', subType: { id: 'munition-de-siege' }, enc: 1, availability: 'rare', reach: null,
+      localisation: null, pa: null, damage: null, qualities: [], price: { gold: 1, silver: 0, brass: 0 }, desc: 'Munition de test.', source: LIVRE, critiqueDeCoque: { localisation: { id: 'greement' }, dr: 4 },
+    }] } as never);
+    const servant = combattantDeTest({ id: 'servant', label: 'Servant', camp: 'groupe' });
+    const coup = (vehicule: string, sl: number, munition?: string) => {
+      const coque = { ...vehicleCombatant(entreeDe('vehicles', vehicule, CAT)!)!, id: 'coque' };
+      const canon = { label: 'Canon', type: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [], ...(munition ? { munition } : {}) } as unknown as Weapon;
+      const roll = garanti(Array.from({ length: 60 }, (_, i) => i + 1).find((d) => d % 11 && emplacementDuJet(coque, d, undefined, cat) !== 'greement'), vehicule, 'jet hors du gréement');
+      const { critical, emplacement } = rederivePassiveAttack(servant, coque, canon, { roll, target: 60, success: verdictFixe(true), sl: drFixe(sl), isDouble: false }, 'distance', { catalogue: cat, deFace: false });
+      return { critical, lieu: emplacement?.id };
+    };
+    expect(coup('cogue', 4, MUNITION)).toEqual({ critical: true, lieu: 'greement' });
+    expect([coup('cogue', 3, MUNITION).critical, coup('cogue', 4).critical]).toEqual([false, false]);
+    expect(coup('barque-fluviale', 4, MUNITION).critical, 'une coque sans voiles').toBe(false);
   });
 });

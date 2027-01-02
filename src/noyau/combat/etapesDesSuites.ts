@@ -122,7 +122,7 @@ export const APPLIERS_DES_SUITES = {
       return { applique, ...(pourEux ? { insert: [pourEux], suite: [] } : {}) };
     }
     const tirage = ctx.sortSubi ? undefined : etapeDImparfaite(get, caster, { ...miscastTableSpec(caster, ctx, `${step.id}-table`, catalogue), meta: step.meta });
-    const applique = emitMiscastTriggered(get, set, caster, ctx.sort);
+    const applique = emitMiscastTriggered(get, set, caster, ctx);
     if (ctx.sortSubi) applique.push(...lancerLeSortGaranti(get, set, caster, caster, ctx.sortSubi.id));
     if (ctx.inscription) conclureLInscription(caster, ctx.inscription, false, applique, catalogue);
     return { ...(tirage ? { insert: [tirage], suite: [] } : {}), applique };

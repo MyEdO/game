@@ -1,3 +1,4 @@
+import { refuserLaRangeeInconnue } from './rangees';
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { libelleDeValeur, nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
@@ -49,7 +50,6 @@ import {
   tenantDesigneSchema,
   marqueLueSchema,
   refuserLaMarqueInconnue,
-  refuserLaRangeeInconnue,
   ciblePsyExecutee,
   etatDuRivalSchema,
   rangeeDeMethodeSchema,
@@ -114,11 +114,12 @@ export const relationOrCampSchema = enumNomme({
   groupe: 'du groupe (joueur)',
   neutre: 'neutre (PNJ)',
   ennemis: 'des ennemis',
+  blesse: 'blessé par l’autre dans la rencontre',
 });
 
 /** Donnée FIXE d'un acteur, comparable par la Condition `compare` (`ActorField`, `engine/flowCore`).
  *  UNE instance pour les deux côtés de la comparaison (sujet et valeur). */
-export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', altitude: 'Hauteur au-dessus du sol (m)', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', armureDeLaTete: 'Armure portée à la tête', armureTouchee: 'Armure portée à la Localisation touchée', armureDeLObjet: 'Armure de l’objet d’où vient l’effet, à la Localisation touchée', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', armesADistance: 'Armes à distance portées', sortsConnus: 'Sorts connus', piecesEnEtat: 'Pièces en état', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement', altitudeEnPieds: 'Altitude en pieds, négative sous la surface', mats: 'Mâts du navire', excesDeProfondeur: 'Pieds sous la profondeur sûre', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption', heuresDepuisLaMort: 'Heures depuis sa mort', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or' });
+export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', altitude: 'Hauteur au-dessus du sol (m)', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', armureDeLaTete: 'Armure portée à la tête', armureTouchee: 'Armure portée à la Localisation touchée', armureDeLObjet: 'Armure de l’objet d’où vient l’effet, à la Localisation touchée', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', armesADistance: 'Armes à distance portées', sortsConnus: 'Sorts connus', piecesEnEtat: 'Pièces en état', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement', altitudeEnPieds: 'Altitude en pieds, négative sous la surface', mats: 'Mâts du navire', excesDeProfondeur: 'Pieds sous la profondeur sûre', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption', heuresDepuisLaMort: 'Heures depuis sa mort', corruption: 'Points de Corruption', peche: 'Points de Péché', cauchemars: 'En proie aux cauchemars', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or' });
 
 /** QUANTIFICATEUR sur le groupe des héros (`partyDead`/`skill`/`career`/`species`/`status`) — déclaré
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
@@ -289,7 +290,7 @@ export const domaineDuChaosSchema = enumNomme({
   nurgle: 'Nurgle',
   slaanesh: 'Slaanesh',
   tzeentch: 'Tzeentch',
-  indivisible: 'Indivisible',
+  'chaos-indivisible': 'Chaos Indivisible',
 });
 
 /**
@@ -469,7 +470,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Par ce Sort', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('parCeSort'), etat: ref('etat').optional() }), { kind: { label: "type"  }, etat: { label: "État dû au sort" } }), 'conditionDe', 'condition.parCeSort')),
     variante('Astre visible, en plein air', conditionAstreVisibleSchema),
     // CRB 071 l.507 ; CRB 074 l.11, l.39
-    variante('Le Sort en jeu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sortEnJeu'), est: enumNomme({ durable: 'À durée', protecteur: 'De protection' }) }), { kind: { label: "type" }, est: { label: "nature" } }), 'conditionDe', 'condition.sortEnJeu')),
+    variante('Le Sort en jeu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sortEnJeu'), est: enumNomme({ durable: 'À durée', protecteur: 'De protection', piege: 'Piégé dans le grimoire où il se lit' }) }), { kind: { label: "type" }, est: { label: "nature" } }), 'conditionDe', 'condition.sortEnJeu')),
     // ADE II 21 l.161
     variante('Objet identifié par un porteur qui parle', reservee('objetIdentifie', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('objetIdentifie') }), { kind: { label: "type" } }), 'conditionDe', 'condition.objetIdentifie'))),
     variante('Exigences d’un dieu respectées', reservee('respectDesExigences', conditionRespectDesExigencesSchema)),

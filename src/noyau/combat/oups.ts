@@ -196,7 +196,7 @@ export function inFiringBand(resolveTrapping: TrappingResolver, scene: Scene | n
 
 /** Alliés (même camp) encore actifs, hors `c`, et À PORTÉE de `weapon` (LDB 14 l.30 : « à distance »).
  *  Sans position connue (tests), on ne filtre pas. Hors bataille, aucun : #3892 (P2). */
-function alliesAtRange(s: EtatDeLaMeteo & Pick<Jeu, 'battle' | 'campaignNarratif'>, c: Combatant, weapon: Weapon, cat: Catalogue): Combatant[] {
+export function alliesAPorteeDeTir(s: EtatDeLaMeteo & Pick<Jeu, 'battle' | 'campaignNarratif'>, c: Combatant, weapon: Weapon, cat: Catalogue): Combatant[] {
   return (s.battle?.combatants ?? []).filter((x) => x.id !== c.id && campOf(x) === campOf(c) && !isOutOfAction(x, cat) && inFiringBand(objetDuNarratif(s.campaignNarratif, cat), s.scene, c, x, weapon, cat, voileDuLieu(s, c)));
 }
 
@@ -379,7 +379,7 @@ function autourDe({ battle, scene }: Jeu, c: Combatant, metres: number, cat: Cat
  *  (LRCC 21 l.189) ; aucun pour un autre Oups. Lu par l'application
  *  (`applyOups`) et la prévision (`faitsPrevusDeLOups`). */
 function exposesDeLOups(s: Jeu, c: Combatant, weapon: Weapon, r: OupsResolved, cat: Catalogue): Combatant[] {
-  if (r.kind === 'hitAlly') return alliesAtRange(s, c, weapon, cat);
+  if (r.kind === 'hitAlly') return alliesAPorteeDeTir(s, c, weapon, cat);
   if (r.explosion?.radiusM !== undefined) return autourDe(s, c, r.explosion.radiusM, cat).filter((x) => x.id !== c.id); // LRCC 21 l.189
   if (!r.explosion || ![weapon, objetSourceDeLArme(aSaPiece(s, c, weapon), weapon)].some((w) => w && qualiteACapacite(w, 'crewedTeam', cat))) return [];
   return coServants(s, c, weapon, cat);
@@ -532,16 +532,19 @@ function toucherDeLaDecharge(c: Combatant, coup: NonNullable<ReturnType<typeof d
   return coup.cibles.flatMap((cible) => toucherDeLOups(c, tir, cible, cible === c ? 'corps' : localisationDeLOups(r, cible, cat), degatsDeLOups(c, tir, r, cat), jetDeLOups(r), cat, perdre));
 }
 
+/** Le Test que lit une touche sans cible voulue. */
+type JetDuTir = Parameters<typeof jetDuTest>[0];
+
 /** Les Dégâts d'une touche de l'Oups `r` à l'arme `weapon` : son DR est le chiffre des unités du Test. LDB 14 l.30 */
-const degatsDeLOups = (c: Combatant, weapon: Weapon, r: OupsResolved, cat: Catalogue): number =>
+const degatsDeLOups = (c: Combatant, weapon: Weapon, r: JetDuTir, cat: Catalogue): number =>
   effectiveWeaponDamage(armeALaBandeDuTir(weapon, null, cat), forceDuPorteur(c, cat), cat) + (jetDuTest(r) % 10);
 
 /** La Localisation de `cible` que donne le Test de l'Oups `r`. LDB 13 l.159 */
-const localisationDeLOups = (r: OupsResolved, cible: Combatant, cat: Catalogue): HitLocation => localisationTouchee(reverseRoll(jetDuTest(r)), cible, cat);
+const localisationDeLOups = (r: JetDuTir, cible: Combatant, cat: Catalogue): HitLocation => localisationTouchee(reverseRoll(jetDuTest(r)), cible, cat);
 
 /** Le jet pour toucher d'un Oups : le Test qui l'a causé, un échec, et le numéro de sa Localisation (`JetPourToucher`).
  *  LDB 14 l.30, l.34 ; CRB 036 l.92 */
-const jetDeLOups = (r: OupsResolved, numeroDeLocalisation?: number | null): JetPourToucher => ({ roll: jetDuTest(r), critical: false, numeroDeLocalisation });
+const jetDeLOups = (r: JetDuTir, numeroDeLocalisation?: number | null): JetPourToucher => ({ roll: jetDuTest(r), critical: false, numeroDeLocalisation });
 
 /** Une touche qu'inflige l'Oups de `c` à `cible` : son coup, rattaché à la rangée, puis ce que ses Blessures font, par
  *  `perdre`. LDB 14 l.30, l.34 ; MDG 58 l.29 ; AA 79 l.38 */
@@ -552,6 +555,17 @@ function toucherDeLOups(
   const a: Applique = [{ ...entree, rattache: true }];
   perdre(cible, { blessures, lieu, auteur: c.id, mitigation: null, touche: { arme: weapon, degats, jet } }, a);
   return a;
+}
+
+/** Le tir de `c` au Test `jet` atteint `allie`, touche de l'Oups qui frappe un des siens, puis `suite` s'écrit. LDB 14 l.30 ; LDB 19 l.102 */
+export function toucherParAccident(get: Get, set: SetFn, c: Combatant, weapon: Weapon, allie: Combatant, jet: number, suite: Applique): void {
+  const { catalogue: cat } = get();
+  const r: JetDuTir = { roll: jet };
+  const a = toucherDeLOups(c, weapon, allie, localisationDeLOups(r, allie, cat), degatsDeLOups(c, weapon, r, cat), jetDeLOups(r), cat, crochetsDeBlessure(get, set).onPerteHorsCoup);
+  journaliser(get, set, [...a, ...suite], 'information', { actorId: c.id, targetId: allie.id });
+  set(touchActors(get()));
+  bus.emit(EVT.SCENE_DIRTY);
+  checkBattleOver(get, set);
 }
 
 /** LA PRÉVISION de la Maladresse tirée (#4574) : les faits que son application pose sans dé, l'usure de l'arme

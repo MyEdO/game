@@ -51,7 +51,7 @@ describe.each(COEURS)('Lanceurs de sorts sur la Force, %s', (coeur) => {
   ])('%s', (creature, force, trait) => {
     const valeur = force + (coeur === '5e' ? 10 : 0);
     const naitre = () => spawnEnemy({ ref: creature }, 'e', undefined, sourceDeLaGraine, {}, cat);
-    const incanter = (de: number) => resolveCasting(naitre(), entreeDe('spells', 'armure-aethyrique', cat)!, de, 'intermediaire', 0, {}, {}, {}, [], cat);
+    const incanter = (de: number) => resolveCasting(naitre(), entreeDe('spells', 'armure-aethyrique', cat)!, de, 'intermediaire', 0, {}, {}, [], cat);
 
     it('son Trait est celui du livre, et sa valeur d’incantation est sa Force, +10 au 5e', () => {
       const c = naitre();
@@ -74,7 +74,7 @@ describe.each(COEURS)('Lanceurs de sorts sur la Force, %s', (coeur) => {
     c.skills.push({ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 10 });
     const attendue = coeur === '5e' ? 'endurance' : 'force-mentale';
     expect(focalisationValue(c, { id: 'focalisation', spec: 'feu' }, cat)).toBe(effectiveChar(c, attendue, cat) + 10);
-    expect(testesDe(() => resolveFocus(c, entreeDe('spells', 'armure-aethyrique', cat)!, desEnSuite([5]), undefined, undefined, undefined, undefined, {}, cat)))
+    expect(testesDe(() => resolveFocus(c, entreeDe('spells', 'armure-aethyrique', cat)!, desEnSuite([5]), undefined, undefined, undefined, {}, cat)))
       .toEqual([{ skill: { id: 'focalisation', spec: 'feu' }, characteristic: attendue }]);
   });
 });
@@ -83,7 +83,7 @@ it('4e, un Avantage : l’Élémentaire de mer lance son Tourbillon sur un dé b
   const cat = CATALOGUES['4e'];
   const c = spawnEnemy({ ref: 'elementaire-de-mer' }, 'e', undefined, sourceDeLaGraine, {}, cat);
   poserLElan(c, 1);
-  expect(resolveCasting(c, entreeDe('spells', 'tourbillon', cat)!, 5, 'intermediaire', 0, {}, {}, {}, [], cat)).toMatchObject({ cast: true, target: 69 });
+  expect(resolveCasting(c, entreeDe('spells', 'tourbillon', cat)!, 5, 'intermediaire', 0, {}, {}, [], cat)).toMatchObject({ cast: true, target: 69 });
 });
 
 describe('Contre-sort de l’Élémentaire de mer (LDB 46 l.159)', () => {

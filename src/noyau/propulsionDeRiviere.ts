@@ -7,6 +7,8 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant } from '../engine/types';
 import type { CombatantEnVoie } from '../engine/vehicle';
 import { garanti } from '../lib/garanti';
+import { competenceCouverte } from '../data/schemas/catalogue/ids';
+import { possesses } from '../engine/skills';
 import { avarieDeLaPropulsion, malusDeBarreDesEtats, propulsionAvarieeDuNavire, type PropulsionEnVigueur } from '../engine/shipCritical';
 import { COQUE_PERCEE } from './voyageEnMer/coque';
 
@@ -18,6 +20,11 @@ export function riverPropulsion(hull: CombatantEnVoie | undefined, cat: Catalogu
 /** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 27 l.5-7 ; MDG 55 l.26). PUR. */
 export function riverNavSkill(hull: CombatantEnVoie | undefined, cat: Catalogue): RefDesignee {
   return riverPropulsion(hull, cat).competence;
+}
+
+/** `c` a-t-il augmenté `competence` (LDB 09 l.30, l.569) ? PUR. */
+export function aAugmente(c: Combatant, competence: RefDesignee, cat: Catalogue): boolean {
+  return possesses(c, competence, cat) && (c.skills ?? []).some((s) => (competenceCouverte(competence, s, cat) || competenceCouverte({ id: competence.id }, s, cat)) && s.advances > 0);
 }
 
 /** `coque` une fois sa brèche calfatée : le jour de descente ne se barre qu'après. MSRC 29 l.61 */

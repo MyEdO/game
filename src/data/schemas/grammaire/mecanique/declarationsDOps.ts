@@ -13,6 +13,7 @@ import {
   porteeDAssautSchema,
 } from '../valeurs/enums';
 import { ouReserve, perSLSchema } from '../valeurs/plages';
+import { domainCircumstanceSchema } from '../valeurs/circonstances';
 import { castingKindSchema, castingNumberModDe } from '../valeurs/incantation';
 import { delaiDeMaladieSchema, deDeTirageSchema, diceSpecSchema } from '../valeurs/des';
 import { difficultySchema } from '../valeurs/difficulte';
@@ -513,6 +514,8 @@ export const DECLARATIONS_D_OPS = {
     amount: z.number(),
     unite: enumNomme({ dr: 'en DR', avantage: 'en Avantage', /** DPG 34 l.343 */ desavantage: 'en Désavantage' }).optional(),
     flankRear: z.boolean().optional(),
+    /** LDB 16 l.29 ; VDM 32 l.77 */
+    sansCumul: z.literal(true).optional(),
     rangee: enumNomme({ couvert: 'couvert de la cible' }).optional(),
     saufAttaquant: refDEtatSchema.optional(),
     /** HEPG 42 l.69 */
@@ -525,7 +528,7 @@ export const DECLARATIONS_D_OPS = {
     /** DPG 34 l.231 */
     incantation: z.literal(true).optional(),
     ...champsDuMilieu,
-  }), { ...META_DU_MILIEU, op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, flankRear: { label: "par le flanc ou par derrière" }, rangee: { label: "rangée de la table d’attaque", hint: "Comptée une fois avec la même rangée du Test" }, saufAttaquant: { label: "sauf contre un attaquant qui porte" }, bouclierSansEffet: { label: "bouclier de la cible sans effet", hint: "Il oppose encore l’attaque, sans PA ni Défensive" }, localisationAuChoix: { label: "Localisation au choix de l’attaquant", hint: "Sans la pénalité d’une Localisation visée" }, vs: { label: "attaquant admis", hint: "Absent : tout attaquant" }, usage: { label: "usage", hint: "Absent : à chaque attaque" }, incantation: { label: "au Test d’Incantation aussi", hint: "Celui d’un Sort qui vise le porteur" } }),
+  }), { ...META_DU_MILIEU, op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, flankRear: { label: "par le flanc ou par derrière" }, sansCumul: { label: "sans cumul", hint: "Plusieurs fois le même État, ou la même source, ne l’augmentent pas" }, rangee: { label: "rangée de la table d’attaque", hint: "Comptée une fois avec la même rangée du Test" }, saufAttaquant: { label: "sauf contre un attaquant qui porte" }, bouclierSansEffet: { label: "bouclier de la cible sans effet", hint: "Il oppose encore l’attaque, sans PA ni Défensive" }, localisationAuChoix: { label: "Localisation au choix de l’attaquant", hint: "Sans la pénalité d’une Localisation visée" }, vs: { label: "attaquant admis", hint: "Absent : tout attaquant" }, usage: { label: "usage", hint: "Absent : à chaque attaque" }, incantation: { label: "au Test d’Incantation aussi", hint: "Celui d’un Sort qui vise le porteur" } }),
   incomingTestMod: nommerChamps(z.strictObject({
     op: z.literal('incomingTestMod'),
     skills: listeSansCle(z.array(refOuSpec('skill')).min(1)).optional(),
@@ -556,17 +559,21 @@ export const DECLARATIONS_D_OPS = {
     }).optional(),
     neutralise: refs('phenomeneArcanique', { min: 1 }).optional(),
     fluxSansMaitre: z.literal(true).optional(),
+    /** VDM 23 l.29 */
+    circonstance: domainCircumstanceSchema.optional(),
     auLieu: z.literal(true).optional(),
     aDemeure: z.literal(true).optional(),
     remove: refs('phenomeneArcanique', { min: 1 }).optional(),
     dansJours: formulaSchema.optional(),
     voisin: nommerChamps(z.strictObject({ ligne: ref('phenomeneArcanique'), sens: enumNomme({ amont: 'en amont', aval: 'en aval' }) }), { ligne: { label: 'ligne de force' }, sens: { label: 'sens' } }).optional(),
     durationRounds: formulaSchema.optional(),
-  }).refine((o) => o.aDemeure || [o.pose, o.neutralise, o.fluxSansMaitre].filter((x) => x !== undefined).length === 1, 'pose un phénomène, en neutralise, ou laisse le Flux sans maître')
-    .refine((o) => o.aDemeure ? (o.pose || o.remove) && !o.neutralise && !o.fluxSansMaitre && !o.auLieu && o.durationRounds === undefined : !o.remove && !o.voisin && o.dansJours === undefined, 'à demeure, le lieu gagne `pose` ou perd `remove`, sans autre portée ni durée ; hors de là, ni `remove`, ni `dansJours`, ni `voisin`'), {
-    op: { label: "opération" }, pose: { label: "phénomène posé", neuve: { id: '' } }, neutralise: { label: "phénomènes neutralisés", texte: { regime: "technique" } }, fluxSansMaitre: { label: "Flux magique sans maître", hint: "Nul ne le choisit depuis un appui arcanique" },
+    durationHours: formulaSchema.optional(),
+  }).refine((o) => o.aDemeure || [o.pose, o.neutralise, o.fluxSansMaitre, o.circonstance].filter((x) => x !== undefined).length === 1, 'pose un phénomène ou une circonstance, en neutralise, ou laisse le Flux sans maître')
+    .refine((o) => o.aDemeure ? (o.pose || o.remove) && !o.neutralise && !o.fluxSansMaitre && !o.circonstance && !o.auLieu && o.durationRounds === undefined && o.durationHours === undefined : !o.remove && !o.voisin && o.dansJours === undefined, 'à demeure, le lieu gagne `pose` ou perd `remove`, sans autre portée ni durée ; hors de là, ni `remove`, ni `dansJours`, ni `voisin`'), {
+    op: { label: "opération" }, pose: { label: "phénomène posé", neuve: { id: '' } }, neutralise: { label: "phénomènes neutralisés", texte: { regime: "technique" } }, fluxSansMaitre: { label: "Flux magique sans maître", hint: "Nul ne le choisit depuis un appui arcanique" }, circonstance: { label: "circonstance des Vents", hint: "Ce que les Vents de magie trouvent au lieu tant qu’il dure" },
     auLieu: { label: "pour tout le lieu", hint: "Absent : pour les Tests de son porteur" }, aDemeure: { label: "à demeure", hint: "Le lieu lui-même change, sans terme" }, remove: { label: "phénomènes qui cessent", texte: { regime: "technique" } },
     dansJours: { label: "délai en jours", hint: "Vide : sur-le-champ", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, voisin: { label: "au mégalithe voisin", hint: "Vide : au lieu du porteur" }, durationRounds: META_D_ECHEANCE.durationRounds,
+    durationHours: { label: "durée en heures", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
   }),
   incomingAdvantage: nommerChamps(z.strictObject({
     op: z.literal('incomingAdvantage'),

@@ -224,7 +224,7 @@ export function fireCritTriggers(target: Combatant, location: HitLocation): Flow
     const trig = t.critTrigger;
     if (!trig) continue;
     if (trig.location && trig.location !== location) continue;
-    if (!(target.conditions ?? []).some((c) => c.id === trig.whileCondition)) continue;
+    if (!target.conditions.some((c) => c.id === trig.whileCondition)) continue;
     const key = `${trig.location ?? ''}|${trig.whileCondition}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -552,11 +552,13 @@ function modSurvives(c: Combatant, kind: PassiveKind, cat: Catalogue, sequelle?:
   return true;
 }
 
-/** Multiplie la magnitude d'une op d'État par le nombre de pions (perStack — Exténué −10/pion) : `testMod`, `moveMod` et
- *  `jaugeSurete` (EW 17 l.28) seuls ; les autres ops d'État ne sont pas perStack. LDB 16 l.90 ; DPG 21 l.109 */
+/** Multiplie la magnitude d'une op d'État par le nombre de pions (perStack — Exténué −10/pion) : `testMod`, `moveMod`,
+ *  `jaugeSurete` (EW 17 l.28) et ce que l'État donne à l'assaillant, sauf `sansCumul` ou en Avantage de Test, seuls.
+ *  LDB 16 l.11, l.29, l.90 ; DPG 21 l.109 */
 function scaleEtatOp(op: OpPassive, mult: number): OpPassive {
   if (mult === 1) return op;
-  if (op.op === 'testMod' || op.op === 'jaugeSurete') return { ...op, amount: op.amount * mult };
+  if (op.op === 'incomingAttackMod' && (op.sansCumul || op.unite === 'avantage' || op.unite === 'desavantage')) return op;
+  if (op.op === 'testMod' || op.op === 'jaugeSurete' || op.op === 'incomingAttackMod' || op.op === 'incomingAdvantage') return { ...op, amount: op.amount * mult };
   return op.op === 'moveMod' ? { ...op, mod: op.mod * mult } : op;
 }
 
@@ -692,6 +694,7 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
   // grantFreeAttack) émis kind `intrinseque`, par niveau — comme les traits. Disjoint → zéro double-compte.
   out.push(...talentPassiveMods(c, cat));
   for (const op of entreeDe('careers', c.career, cat)?.passive ?? []) out.push({ op, kind: 'intrinseque', src: { category: 'careers', id: c.career! } });
+  for (const { id, advances } of c.skills) if (advances > 0) for (const op of entreeDe('skills', id, cat)?.passive ?? []) out.push({ op, kind: 'intrinseque', src: { category: 'skills', id } }); // PDT 73 l.11-29
   out.push(...passifsDesJaugesDuPersonnage(c, cat));
   out.push(...passifsDesEffets(c));
   out.push(...(c.passifsProjetes ?? []).filter((m) => m.kind && m.op.op !== 'tantQue'), ...passifsSousCondition(c)); // DPG 21 l.91 ; DPG 34 l.265

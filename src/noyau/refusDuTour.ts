@@ -32,7 +32,12 @@ import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
 import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/canauxDeMagie';
-import { niDIncantationLibre, armesDuTirRapide, attaqueAvantLeRoundDe } from '../engine/combatFeatures/dispatch';
+import {
+  armesDuTirRapide,
+  attaqueAvantLeRoundDe,
+  momentumDIncantationLibre,
+  niDIncantationLibre,
+} from '../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './combat/advantagePool';
 import {
   mountMovement,
@@ -208,7 +213,7 @@ export function refusDIncantationLibre(battle: BattleState, c: Combatant, spell:
   if (!sIncanteEnActionGratuite(c, spell, cat)) return { motif: 'sortHorsDeLActionGratuite', ni: niDIncantationLibre(c, cat) };
   if (battle.magieDuTour) return { motif: 'magieDuTourClose' };
   if (isFrenzied(c)) return { motif: 'frenzyOnly' };
-  return refusHorsDAction(c, cat) ?? (spendableAdvantage(battle, c) > 0 ? null : { motif: 'noMomentum' });
+  return refusHorsDAction(c, cat) ?? (spendableAdvantage(battle, c) >= momentumDIncantationLibre(c, cat) ? null : { motif: 'noMomentum' });
 }
 
 /** Une coque n'a pas de corps de fantassin (`engine/vehicle.ts`). */

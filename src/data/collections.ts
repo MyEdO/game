@@ -184,6 +184,8 @@ import affairesDeVilleJson from './affaires-de-ville.json';
 import accordsJson from './accords.json';
 import artefactsJson from './artefacts.json';
 import astresJson from './astres.json';
+import petitsProdigesJson from './petits-prodiges.json';
+import type * as petitsProdigesDef from './schemas/defs/magie/petits-prodiges';
 import jaugesJson from './jauges.json';
 import contactsJson from './contacts.json';
 import motivationsJson from './motivations.json';
@@ -466,7 +468,7 @@ export const spells = datasetDe<typeof spellsDef>(spellsJson);
 export const maneuvers = datasetDe<typeof maneuversDef>(maneuversJson);
 /** Niveaux de lumière ambiante app-owned (brouillard de guerre) : `scalar` 0..1 (assombrissement du
  *  rendu) + `baseSightTiles` (rayon de vue de base en cases — réglage MAISON : le LDB ne stat pas la
- *  portée de vue). Édité au Codex. `Scene.ambientLight` réfère un `id` (ou `auto` = suit l'horloge). */
+ *  portée de vue). Édité au Codex. `Scene.ambientLight` réfère un `id` (absent = suit l'horloge). */
 export const lightLevels = datasetDe<typeof lightLevelsDef>(lightLevelsJson);
 /** TON de lumière app-owned (#1245, L4) : l'APPARENCE d'une source PONCTUELLE — couleur, part
  *  d'intensité (facteur du calage anti-saturation du rendu, jamais une intensité absolue) et
@@ -572,6 +574,8 @@ export const accords = datasetDe<typeof accordsDef>(accordsJson);
 export const artefacts = datasetDe<typeof artefactsDef>(artefactsJson);
 /** Les astres d'où un objet magique tire sa puissance (`astres.json`, MyEdO/game#738). */
 export const astres = datasetDe<typeof astresDef>(astresJson);
+/** Les petits prodiges des sorciers (`petits-prodiges.json`, MyEdO/game#5966). */
+export const petitsProdiges = datasetDe<typeof petitsProdigesDef>(petitsProdigesJson);
 /** Les jauges nommées (`jauges.json`). */
 export const jauges = datasetDe<typeof jaugesDef>(jaugesJson);
 /** Les sortes de Contact (`contacts.json`, MyEdO/game#7420). */

@@ -1,6 +1,8 @@
 /** CE QUE DÉCLENCHE UN ÉTAT GAGNÉ, physique ou psychologique : ses effets déclenchés et ce qu'il interrompt. */
 import type { FaitsDeLaPose } from '../../engine/pionsDEtat';
-import type { Combatant } from '../../engine/types';
+import { effectiveChar } from '../../engine/characteristics';
+import type { Combatant, EffectSource } from '../../engine/types';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { enfilerAuJournal } from '../effets/journal';
 import { perdreLesSoins } from '../effets/soins';
@@ -24,6 +26,14 @@ export function jouerLEtatPsychologique(get: Get, set: SetFn, c: Combatant, type
   enfilerAuJournal(get, set, lines, c.id);
 }
 
+/** Ce que la Force du coup qui vient de donner l'État `etat` à `c` ajoute à son Test : −10 par tranche de 10 au-delà de son Endurance, et vice
+ *  versa ; rien d'un État sans auteur, ou né d'un Sort. LDB 10 l.1053 */
+function forceDuCoup(combattants: readonly Combatant[], c: Combatant, etat: string, source: EffectSource | undefined, cat: Catalogue): number | undefined {
+  const auteurId = c.conditions.find((x) => x.id === etat)?.sourceId;
+  const auteur = auteurId !== c.id && source?.kind !== 'sort' ? combattants.find((x) => x.id === auteurId) : undefined;
+  return auteur && -10 * Math.trunc((effectiveChar(auteur, 'force', cat) - effectiveChar(c, 'endurance', cat)) / 10);
+}
+
 export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: string, faits: FaitsDeLaPose): void {
   const s = get();
   if (porteurParId(s, c.id) !== c) return;
@@ -34,7 +44,7 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
   try {
     const lines: EntreeDuJournal[] = [];
     const battle = inBattleId(s.battle, c.id) ? s.battle : null;
-    emitCombatEvent('onGainCondition', { get, set, battle, self: c, etat: name, sink: (entree) => lines.push(entree), triggerCtx: { conditionName: name, elanEnJeu: faits.elanEnJeu } });
+    emitCombatEvent('onGainCondition', { get, set, battle, self: c, etat: name, sink: (entree) => lines.push(entree), triggerCtx: { conditionName: name, elanEnJeu: faits.elanEnJeu, forceDuCoup: battle ? forceDuCoup(battle.combatants, c, name, faits.source, s.catalogue) : undefined } });
     enfilerAuJournal(get, set, lines, c.id);
     if (battle) resolveFreeAttacks(get, set, c, 'onGainCondition', adversaireAuContact(get, c), { conditionName: name });
     if (battle) interrompreParUnEtat(get, set, c, name);

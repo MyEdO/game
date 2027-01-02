@@ -107,7 +107,7 @@ describe('cœur 5e : une fenêtre de Destin par cible touchée, dans l’ordre d
     g().fenetreChoisir('destin', 'issue', 'accepter');
     expect(g().pendingFateSave).toBeNull();
     const [h1, h2] = [vivant(banc, 'h1'), vivant(banc, 'h2')];
-    expect([h1.wounds.current, h1.fate, h1.conditions ?? []], 'H1 : ni Dégâts ni État, Destin dépensé').toEqual([12, 0, []]);
+    expect([h1.wounds.current, h1.fate, h1.conditions], 'H1 : ni Dégâts ni État, Destin dépensé').toEqual([12, 0, []]);
     expect(h2.fate, 'H2 garde son Destin').toBe(1);
     expect(h2.wounds.current, 'H2 subit les Dégâts').toBeLessThan(12);
     expect([coupsSur(banc, 'h1').length, coupsSur(banc, 'h2').length], 'une seule application par cible').toEqual([1, 1]);

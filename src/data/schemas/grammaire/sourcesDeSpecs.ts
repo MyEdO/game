@@ -63,7 +63,7 @@ export const SOURCES_DE_SPECS = {
   winds: { univers: 'domains.json', pool: 'domains.json?ventDeMagie', sauf: 'domains.json?plafondDeFocalisation', libelle: { champs: ['ventDeMagie', 'label'] } },
   cultBlessings: { univers: 'gods.json', pool: 'gods.json?blessings', libelle: LIBELLE_AU_LABEL },
   cultMiracles: { univers: 'gods.json', pool: 'gods.json?miracles|prieresAuChoix', libelle: LIBELLE_AU_LABEL },
-  cultChaos: { univers: 'gods.json', pool: 'gods.json?chaosSpells', libelle: LIBELLE_AU_LABEL },
+  cultChaos: { univers: 'gods.json', pool: 'gods.json?chaosSpells|arcanesDuChaos', libelle: LIBELLE_AU_LABEL },
   seaShanties: { univers: 'sea-shanties.json', libelle: LIBELLE_AU_LABEL },
   careers: { univers: 'careers.json', libelle: LIBELLE_AU_LABEL },
   ciblesPsy: { univers: 'groups.json', libelle: LIBELLE_AU_LABEL },

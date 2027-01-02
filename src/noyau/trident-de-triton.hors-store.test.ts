@@ -57,9 +57,8 @@ const poser = (combatants: Combatant[]): void => {
 const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const });
 /** Les Tests d'Endurance de la cogue y échouent tous. */
 const SEED = 5;
-/** Les d100 de Localisation du Critique de navire. MDG 68 l.9-18 */
+/** Le d100 de Localisation du Critique de navire. MDG 68 l.9-18 */
 const COQUE = 50;
-const EQUIPAGE = 5;
 
 /** Un héros du groupe au contact de la coque : le journal nomme ce que le groupe voit (#4017). */
 const temoin = (): Combatant => {
@@ -67,13 +66,14 @@ const temoin = (): Combatant => {
   h.id = 'temoin'; h.pos = { x: 7, y: 5 };
   return h;
 };
-const frapper = (cible: Combatant, roll: number, localisation: number, autres: Combatant[] = []): Combatant => {
+/** Le Triton frappe `cible`, à l'emplacement `vise` s'il en vise un (EDOC 047 l.5) : un jet en double n'inverse jamais vers l'équipage. */
+const frapper = (cible: Combatant, roll: number, autres: Combatant[] = [], vise?: string): Combatant => {
   const t = triton();
   poser([t, cible, temoin(), ...autres]);
   seedBattleRng(SEED);
   const w = trident(t);
-  applyAttackResult(banc.getState, banc.setState, t, cible, w, toucheAuJetPose(t, cible, w, jet(roll), 2, { deFace: false }), { suite: { passe: PASSE } });
-  jouerLaFile(banc.getState, { localisation, critique: 1 });
+  applyAttackResult(banc.getState, banc.setState, t, cible, w, toucheAuJetPose(t, cible, w, jet(roll), 2, { deFace: false, ...(vise && { emplacement: { id: vise } }) }), { suite: { passe: PASSE } });
+  jouerLaFile(banc.getState, { localisation: COQUE, critique: 1 });
   return banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
 };
 /** Les Difficultés des Tests d'Endurance du journal de combat, dans leur ordre. */
@@ -82,14 +82,14 @@ const testsDEndurance = (): string[] => banc.getState().battle!.log.flatMap(({ e
 
 describe('Naufrageuse (MDG 91 l.50) — coque ennemie, jets résolus', () => {
   it('touche avec Dégâts : un Test Complexe, échec → Voie d’eau 1', () => {
-    const nav = frapper(cogue(), 43, COQUE);
+    const nav = frapper(cogue(), 43);
     expect(testsDEndurance()).toEqual(['complexe']);
     expect(banc.getState().battle!.log.map((e) => e.entree), 'le testeur est nommé par son label').toContainEqual(jetDe({ characteristic: 'endurance' }, { nom: 'Cogue' }));
     expect(stacks(nav, 'voie-d-eau')).toBe(1);
   });
 
   it('touche critique de coque : les deux Tests, échecs → Voie d’eau 1 puis 3', () => {
-    const nav = frapper(cogue(), 44, COQUE);
+    const nav = frapper(cogue(), 44);
     expect(critiquesDeNavireDe(banc.getState().battle!.log.map((e) => e.entree)), 'le Critique est pris par la coque').not.toHaveLength(0);
     expect(testsDEndurance()).toEqual(['complexe', 'difficile']);
     expect(stacks(nav, 'voie-d-eau')).toBe(4);
@@ -99,7 +99,7 @@ describe('Naufrageuse (MDG 91 l.50) — coque ennemie, jets résolus', () => {
     const marin = humain('mar', 'Marin');
     const coque = cogue();
     coque.crewIds = [marin.id];
-    const nav = frapper(coque, 44, EQUIPAGE, [marin]);
+    const nav = frapper(coque, 44, [marin], 'equipage');
     expect(critiquesDeNavireDe(banc.getState().battle!.log.map((e) => e.entree)), 'le marin encaisse').toContainEqual({ localisation: 'equipage', marin: 'Marin' });
     expect(testsDEndurance()).toEqual(['complexe']);
     expect(stacks(nav, 'voie-d-eau')).toBe(1);
@@ -109,7 +109,7 @@ describe('Naufrageuse (MDG 91 l.50) — coque ennemie, jets résolus', () => {
     const cible = humain('cible', 'Cible');
     cible.characteristics.endurance = 1;
     poserLesBlessures(cible, blessuresDeBase(200, 200, cible));
-    const apres = frapper(cible, 44, COQUE);
+    const apres = frapper(cible, 44);
     expect(apres.dead || apres.wounds.current <= 0, 'la cible survit au coup').toBe(false);
     expect(testsDEndurance()).toEqual([]);
     expect(stacks(apres, 'voie-d-eau')).toBe(0);
@@ -120,7 +120,7 @@ describe('Naufrageuse — coque du groupe, cadence manuelle', () => {
   it('chaque Test est une étape `testDeclenche` de la coque, à sa difficulté', () => {
     const coque = cogue();
     coque.camp = 'groupe';
-    frapper(coque, 44, COQUE);
+    frapper(coque, 44);
     const etapes = banc.getState().pendingCascade!.participants.filter((p) => p.kind === 'testDeclenche');
     expect(etapes.map((p) => [p.actorId, p.difficulty])).toEqual([['nav', 'difficile'], ['nav', 'complexe']]);
   });

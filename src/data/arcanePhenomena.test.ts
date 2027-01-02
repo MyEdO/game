@@ -30,12 +30,12 @@ describe('registre — la donnée porte le chapitre 14 en entier', () => {
 
   it('les entrées des Vents de Magie, et elles seules, se soumettent à leur règle optionnelle ; chacune cite son folio', () => {
     const soumises = [...saturationLevels, ...arcanePhenomena].filter((e) => e.gatedByRule);
-    expect(soumises.map((e) => e.gatedByRule!.id)).toEqual(Array.from({ length: 31 }, () => RULE));
+    expect(soumises.map((e) => e.gatedByRule!.id)).toEqual(Array.from({ length: 32 }, () => RULE));
     expect([...saturationLevels, ...arcanePhenomena].filter((e) => !e.gatedByRule).map((e) => [e.id, e.source.book, e.source.page])).toEqual([
       ['empreint-de-ghur', 149], ['empreint-d-ulgu', 150], ['empreint-de-chamon', 152], ['empreint-d-azyr', 153], ['empreint-de-shyish', 154],
       ['empreint-d-aqshy', 155], ['empreint-d-hysh', 156], ['empreint-de-ghyran', 158], ['empreint-de-dhar', 159], ['chateau-reiksguard', 69],
     ].map(([id, page]) => [id, 'empire-en-ruine', page]).concat([['source-de-dhar', 'ennemi-dans-l-ombre-compagnon', 78], ['vent-dominant', 'temple-of-spite', 63], ['eclat-de-malepierre', 'temple-of-spite', 63], ['influence-de-tzeentch', 'ennemi-dans-l-ombre-compagnon', 79], ['influence-d-altdorf', 'ennemi-dans-l-ombre', 32],
-      ['idole-de-gork', 'tribes-and-tribulations', 101], ['idole-de-mork', 'tribes-and-tribulations', 101], ['sanctuaire-elfique', 'guide-des-hauts-elfes', 98], ['astres-de-tlaxtlan', 'lustria', 101]]));
+      ['idole-de-gork', 'tribes-and-tribulations', 101], ['idole-de-mork', 'tribes-and-tribulations', 101], ['sanctuaire-elfique', 'guide-des-hauts-elfes', 98], ['impregne-de-mort', 'empire-en-ruine-compagnon', 64], ['astres-de-tlaxtlan', 'lustria', 101]]));
     for (const e of [...soumises, ...windSaturationEffects, ...arcaneTables]) {
       expect(e.source.book).toBe('vents-de-la-magie');
       expect(e.source.page).toBeGreaterThanOrEqual(189);
@@ -149,7 +149,7 @@ describe('lieux magiques sous les règles de base (EER 040 l.15 ; EER 084 l.7-42
     sommeDesModificateursDR(lignesDuLieu(s, test, part, { phenomena: [{ id }] }, c, cat));
   const TESTS = ['incantation', 'focalisation', 'dissipation'] as const;
 
-  it('option des Vents de Magie inactive : aucune de ses 31 entrées ne joue', () => {
+  it('option des Vents de Magie inactive : aucune de ses 32 entrées ne joue', () => {
     const domaines = CAT['domains.json']!.map((d) => d.id);
     const envs = [
       ...saturationLevels.map((l) => ({ saturationLevelId: l.id, dominantWinds: ['feu'] })),
@@ -157,7 +157,7 @@ describe('lieux magiques sous les règles de base (EER 040 l.15 ; EER 084 l.7-42
     ];
     const joue = (cat: typeof CAT) => envs.filter((env) => domaines.some((d) => TESTS.some((test) =>
       sommeDesModificateursDR(lignesDuLieu({ ...auDomaine(d), famille: 'chaos' }, test, 'toujours', env, undefined, cat)) !== 0))).length;
-    expect([envs.length, joue(CAT)]).toEqual([31, 0]);
+    expect([envs.length, joue(CAT)]).toEqual([32, 0]);
     expect(joue(VDM)).toBeGreaterThan(15);
   });
 

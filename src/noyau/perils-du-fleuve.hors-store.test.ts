@@ -66,10 +66,10 @@ describe('les périls subis d’une table du jour', () => {
   it('un État de la coque se pose sans Test, ralentit la descente et pénalise la barre (SYL 09 l.135)', () => {
     const chance = devant(ALGUES);
     const coque = () => get().travelPlan!.vehicle!;
-    const avant = vitesseDeDescente(reik(), 'barge-fluviale', coque(), get().catalogue);
+    const avant = vitesseDeDescente(reik(), 'barge-fluviale', coque(), lieuDeTest('A'), get().catalogue);
     expect(survenir(chance).ouvertes).toEqual([]);
     expect(hasCondition(coque(), ALOURDI, get().catalogue)).toBe(true);
-    expect(vitesseDeDescente(reik(), 'barge-fluviale', coque(), get().catalogue)).toBe(avant - 1);
+    expect(vitesseDeDescente(reik(), 'barge-fluviale', coque(), lieuDeTest('A'), get().catalogue)).toBe(avant - 1);
     const barre = garanti(buildRiverDayCascade(get, set, reik()).steps.find((s) => s.kind === 'fleuveNavigation'), 'barre', 'Navigation');
     expect(barre.modsDR).toContainEqual(expect.objectContaining({ label: 'Alourdi', dr: -1 }));
   });
@@ -77,7 +77,7 @@ describe('les périls subis d’une table du jour', () => {
   it('une route qui pose la vitesse du bateau la perd comme la sienne : une avarie la réduit de même (MDG 70 l.58-66)', () => {
     devant(ALGUES);
     const coque = structuredClone(get().travelPlan!.vehicle!);
-    const vitesse = (route: MapRoute) => vitesseDeDescente(route, 'barge-fluviale', coque, get().catalogue);
+    const vitesse = (route: MapRoute) => vitesseDeDescente(route, 'barge-fluviale', coque, lieuDeTest('A'), get().catalogue);
     const sienne = vitesse(reik()), posee: MapRoute = { ...reik(), speed: { 'barge-fluviale': sienne } };
     expect(vitesse(posee), 'témoin : intacte').toBe(sienne);
     coque.critEntriesSuffered = ['vergue-detachee'];

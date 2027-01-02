@@ -11,6 +11,7 @@ import { specsSourceSchema } from '../../grammaire/valeurs/sources';
 import { document, exigerLesProvenances } from '../../grammaire/document';
 import { provenanceDeValeurSchema } from '../../grammaire/route';
 import { senseSchema } from '../../grammaire/mecanique/valeursDOp';
+import { passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { ref, refs } from '../../grammaire/ref';
 import { incompatibleSchema, metaDIncompatible } from '../../grammaire/reference';
 
@@ -30,6 +31,12 @@ const doc = document(
     secretDuMetier: z.literal(true).optional(),
     /** VDM 20 l.18-27 */
     carrieresPrealables: refs('career', { min: 1 }).optional(),
+    /** La règle optionnelle qui l'ouvre, dès leur premier niveau, à ces Carrières et à celles prises à leur place. PDT 73 l.32-43 ; #915 */
+    ouverteAux: nommerChamps(z.strictObject({ gatedByRule: ref('regleOptionnelle'), carrieres: refs('career', { min: 1 }) }), {
+      gatedByRule: { label: 'Règle optionnelle requise' }, carrieres: { label: 'Carrières' },
+    }).optional(),
+    /** PDT 73 l.11-29 */
+    passive: passifsDe().optional(),
     /** VDM 20 l.18 ; valeur maison, #7842 */
     contreUnTalentAleatoire: z.number().int().min(1).optional(),
     /** VDM 19 l.59 */
@@ -101,6 +108,8 @@ const doc = document(
     races: { label: 'Races', hint: 'Seules ces races l’apprennent ; vide : toutes' },
     secretDuMetier: { label: 'Secret du métier', hint: 'Un tuteur ne l’enseigne qu’à qui porte ou a porté une Carrière qui l’ouvre' },
     carrieresPrealables: { label: 'Carrières préalables', hint: 'Ses Augmentations ne s’achètent qu’à qui porte ou a porté une de ces Carrières, ou une Carrière prise à la place de l’une d’elles ; vide : aucune condition' },
+    ouverteAux: { label: 'Ouverte par une règle optionnelle', hint: 'Ajoutée au premier niveau de ces Carrières et de celles prises à leur place' },
+    passive: { label: 'Effets continus', hint: 'Présents : ce que tient qui possède la Compétence' },
     contreUnTalentAleatoire: { label: 'Points contre un Talent aléatoire', hint: 'À la création, points reçus dans la Compétence en abandonnant un Talent aléatoire tiré ; vide : aucun échange' },
     incompatible: metaDIncompatible,
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },

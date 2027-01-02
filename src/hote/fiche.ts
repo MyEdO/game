@@ -135,8 +135,9 @@ export interface ZonesDeLaFiche {
    * abréviation et sa valeur), ses Augmentations (`augmentations`, `null` sans elles), et pour qui dépense des PX le
    * bouton qui en achète une (`acheter`, son coût en PX au détail, refusé avec sa raison), puis l'intertitre
    * `groupe/offerts` et chaque Compétence de carrière qu'il n'a pas ; Talents (`talent/<id>`) et son niveau, le bouton
-   * qui le reprend en `page`, puis l'intertitre et chaque Talent à apprendre ; Sorts, puis l'intertitre et chaque sort
-   * à apprendre (`sort/offert/<id>`), son bouton en `page` ; Prières, d'abord la foi du porteur : son dieu
+   * qui le reprend en `page`, puis l'intertitre et chaque Talent à apprendre ; Sorts, ses petits prodiges (`prodige/<i>`) et
+   * ceux qu'il peut apprendre (`prodige/offert/<id>`), puis l'intertitre et chaque sort à apprendre (`sort/offert/<id>`),
+   * son bouton en `page` ; Prières, d'abord la foi du porteur : son dieu
    * (`foi/culte`), ses Points de Péché (`foi/peche`) et chaque commandement reconnu (`foi/commandement/<id>`), son prix
    * en valeur, chaque acte de pénitence (`foi/penitence/<id>`), la Pénitence de la semaine quand elle est faite
    * (`foi/semaine`) et ce que lèvent celles qu'il doit (`foi/due/<rang>`) ; Possessions, chaque possession en bouton qui la
@@ -399,7 +400,7 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
     ...[nombre(p.nombre)].map((n) => (n === null ? null : puce('nombre', n, null))),
     p.argent === null ? null : puce('argent', formatMoney(p.argent), null),
     p.contenant === null ? null : puce('contenant', t('ecran.objet.contenant', { contenant: p.contenant.nom }), null),
-    ...(p.etat?.sorte !== 'grimoire' ? [] : p.etat.sorts.length ? p.etat.sorts.map((x, i) => terme(puce(`sort/${i}`, x.libelle, null), x, cat)) : [puce('sorts', t('ecran.fiche.grimoireVierge'), null)]),
+    ...(p.etat?.sorte !== 'grimoire' ? [] : p.etat.sorts?.length ? p.etat.sorts.map((x, i) => terme(puce(`sort/${i}`, x.libelle, null), x, cat)) : [puce('sorts', t(p.etat.sorts ? 'ecran.fiche.grimoireVierge' : 'ecran.fiche.grimoireFerme'), null)]),
     ...(p.aApprendre ? [
       ligne('savoir', t(p.aApprendre.identifie ? 'ecran.objet.savoir.cachees' : 'ecran.objet.savoir.nonIdentifie')),
       p.aApprendre.magie && !p.aApprendre.identifie ? puce('magie', t('ecran.objet.savoir.magie'), null) : null,
@@ -433,6 +434,7 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
         : boutonDeGeste('utiliser', t(g.utiliser.depece ? 'ecran.objet.depecer' : 'ecran.objet.utiliser'), g.utiliser.geste, humanizeRefus(g.utiliser.refus, cat))),
       g.lire && listeDObjet('lire', t('ecran.objet.lire'), g.lire, cat),
       g.ecrire && listeDObjet('ecrire', t('ecran.objet.ecrire'), g.ecrire, cat),
+      g.dechiffrer && listeDObjet('dechiffrer', t('ecran.objet.dechiffrer'), g.dechiffrer, cat),
       g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
       g.placer && listeDObjet('placer', t('ecran.objet.placer', { ou: g.placer.ou }), g.placer, cat),
       g.verser && listeDObjet('verser', t('ecran.objet.verser'), g.verser, cat),

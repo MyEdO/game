@@ -123,7 +123,7 @@ const mouvements = (...etats: string[]): number[] => {
   set({ vessel: vaisseau(etats.length ? { conditions: etats.map((id) => pion(id)) } : {}) });
   const enCombat = garanti(voyageShip(get, 'maritime'), NEF, 'coque bâtie').hull;
   const auFleuve = garanti(voyageShip(get, 'fluvial'), NEF, 'coque bâtie').hull;
-  return [mDeCroisiere(get().vessel!, 'maritime', CAT), vitesseDeDescente(FLEUVE, 'barge-fluviale', auFleuve, CAT), shipManeuverParams(enCombat, 'maritime', CAT).baseM];
+  return [mDeCroisiere(get().vessel!, 'maritime', CAT), vitesseDeDescente(FLEUVE, 'barge-fluviale', auFleuve, lieuDeTest('A'), CAT), shipManeuverParams(enCombat, 'maritime', CAT).baseM];
 };
 
 describe('un État de coque pèse sur le Mouvement par la lecture des Critiques (MDG 70 l.21, l.49-102)', () => {

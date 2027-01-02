@@ -345,6 +345,28 @@ const modificationsParFichier = (modifications: ModificationsJugees | undefined)
 const copie = (v: unknown): unknown =>
   Array.isArray(v) ? [...v] : estObjet(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copie(x)])) : v;
 
+type Ouvertures = { readonly [F in 'skills.json' | 'careers.json' | 'careerLevels.json']?: readonly unknown[] };
+
+/** Les niveaux de Carrière de `effectifs`, le premier de chaque Carrière portant en plus les Compétences qu'une règle optionnelle active lui ouvre
+ *  (`ouverteAux`), ou ouvre à celle dont elle prend la place. PDT 73 l.32-43 ; #915 */
+function niveauxOuverts(effectifs: Ouvertures, lire: LectureDeRegle): readonly unknown[] | undefined {
+  const niveaux = effectifs['careerLevels.json'] as readonly EntreeDuDataset<'careerLevels'>[] | undefined;
+  const ouvertes = (effectifs['skills.json'] as readonly EntreeDuDataset<'skills'>[] | undefined)?.filter((s) => s.ouverteAux) ?? [];
+  const actives = niveaux ? ouvertes.filter((s) => lire(s.ouverteAux!.gatedByRule.id) === true) : [];
+  if (!niveaux || !actives.length) return niveaux;
+  const remplacees = new Map((effectifs['careers.json'] as readonly EntreeDuDataset<'careers'>[]).map((c) => [c.id as string, c.aLaPlaceDe?.id as string | undefined]));
+  const lignee = (id: string | undefined): readonly string[] => (id === undefined ? [] : [id, ...lignee(remplacees.get(id))]);
+  return niveaux.map((n) => {
+    if (n.niveau !== 1) return n;
+    const places = new Set(lignee(n.carriere?.id));
+    const skills = actives.filter((s) => s.ouverteAux!.carrieres.some((c) => places.has(c)) && !n.skills.some((k) => 'id' in k && k.id === s.id)).map(({ id }) => ({ id }));
+    if (!skills.length) return n;
+    const ouvert = { ...n, skills: [...n.skills, ...skills] };
+    origineParEntreeEffective.set(ouvert, origineParEntreeEffective.get(n) ?? n);
+    return ouvert;
+  });
+}
+
 /**
  * Le CATALOGUE de `composition` sur `bibliotheque` (fichier → racine) : une valeur neuve, dont l'identité tient lieu de
  * version, et qui ne partage aucune collection avec la bibliothèque. Les entrées du livre de la composition s'ajoutent à
@@ -380,7 +402,7 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
     if (effective !== entree) origineParEntreeEffective.set(effective as object, origine as object);
     return effective;
   }
-  const effectifs = Object.fromEntries(
+  const projetes = Object.fromEntries(
     Object.entries(documents).map(([fichier, racine]) => {
       const modifications = modificationsDu.get(fichier);
       return [
@@ -389,6 +411,8 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
       ];
     }),
   );
+  const niveaux = niveauxOuverts(projetes, lire);
+  const effectifs = niveaux ? { ...projetes, 'careerLevels.json': niveaux } : projetes;
   const cat = enCatalogue(effectifs, composition);
   bibliotheques.set(cat, bibliotheque);
   if (composition.proseVO !== 'enClair' || !dire) return cat;

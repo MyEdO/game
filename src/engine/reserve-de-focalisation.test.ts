@@ -221,7 +221,7 @@ describe('NI d’un Rituel : grimoire ×4, puis moitié en Activité (VDM 12 l.1
   const ETEINTE = avecRituels(false);
   const mage = (domaine: string, focus?: Combatant['focus'], plus: Partial<Combatant> = {}): Combatant =>
     ({ ...wiz(focus, {}), talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }], spells: [RITUEL.id, RITUEL_REDUIT.id], ...plus });
-  const auGrimoire = { spells: [], items: [{ uid: 'g', label: 'Grimoire', kind: 'item', capabilities: { isGrimoire: true }, sortsEcrits: [RITUEL.id, RITUEL_REDUIT.id] }] } as unknown as Partial<Combatant>;
+  const auGrimoire = { spells: [], items: [{ uid: 'g', label: 'Grimoire', kind: 'item', qualities: [], capabilities: { isGrimoire: true }, sortsEcrits: [RITUEL.id, RITUEL_REDUIT.id] }] } as unknown as Partial<Combatant>;
 
   it('la moitié s’arrondit au supérieur, sur la valeur réduite du Domaine', () => {
     expect(niSansFocalisation(RITUEL, mage(DOMAINE_A.id), {}, ETEINTE, ACTIVITE)).toBe(18);

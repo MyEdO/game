@@ -8,9 +8,11 @@ import {
   type Jeu,
   catalogueDu,
   humanizeRefus,
+  misesDeLaSemaine,
+  toBrass,
   type Catalogue,
 } from '../noyau/index';
-import { bouton, ligne, puce, type Apercu, type Element, type Entite, type Formulaire, type Saisie } from './elements';
+import { bouton, ligne, partsDeBourse, puce, type Apercu, type Element, type Entite, type Formulaire, type Saisie } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { enTexte } from '../lib/enTexte';
 
@@ -45,6 +47,7 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
   const cat = catalogueDu(etat);
   const b = bordEnVue(etat, semaine);
   if (!b) return [];
+  const mises = misesDeLaSemaine(etat);
   const demande = ({ valeur, test }: Activite) => (valeur === null ? t('ecran.bord.semainePasse')
     : test ? `${test.competence} · ${libelleDeDifficulte(test.difficulte, coeurDeLaPartie(b.catalogue))}` : null);
   const navire: Entite = { ...entite('navire', b.nom, [
@@ -63,6 +66,7 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
     ]),
     ...(b.eau == null ? [] : [puce('eau', t('ecran.bord.eau'), t('ecran.bord.litres', { n: b.eau.toLocaleString('fr') }))]),
     ...(b.vivres == null ? [] : [puce('vivres', t('ecran.bord.vivres'), t('ecran.bord.rations', { n: b.vivres.toLocaleString('fr') }))]),
+    ...(semaine && toBrass(mises) > 0 ? [ligne('mises', t('ecran.bord.mises')), ...partsDeBourse(etat, 'commerce', mises)] : []),
   ]), ...(b.journee.length ? { jouera: b.journee.map((j) => ({ ...puce('jouera/' + j.id, j.nom, `${j.tenants.join(', ') || j.role} · ${j.competence}`), icone: j.icone })) } : {}) };
   const posteDe = (h: { id: string; station?: string; role?: string }) => (id: string | null, label: string, station = false) => bouton(
     (station ? 'station/' : 'poste/') + (id ?? 'libre'), label,

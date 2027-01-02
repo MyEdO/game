@@ -9,6 +9,7 @@ import { poserLEtat } from './poseDesEtats';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { bonusDe } from './characteristics';
+import { enPlusParNiveau } from './combatFeatures/talents';
 import { seNoie } from './nage';
 import { offTerrainSuffocates } from './ops/passifs';
 import { porteLOp } from './trauma';
@@ -41,9 +42,9 @@ export function waterSprayCandidates(active: Combatant, pool: Combatant[], cat: 
 /** Durée d'un Round de combat en secondes, règle maison `combat-round-secondes`. LDB 13 l.13 */
 const secondsPerRound = (cat: Catalogue): number => Number(regle('combat-round-secondes', cat));
 
-/** Souffle retenable sans Test (LDB 18 l.344) : Bonus d'Endurance × 10 secondes. Pur. */
+/** Souffle retenable sans Test : Bonus d'Endurance × 10 secondes. Pur. LDB 18 l.344 ; LDB 10 l.800 */
 export function breathHoldSeconds(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.max(0, bonusDe(c, 'endurance', undefined, cat)) * 10;
+  return Math.max(0, bonusDe(c, 'endurance', undefined, cat) + enPlusParNiveau(c, 'souffleEnPlus', cat)) * 10;
 }
 
 /** Anticipation d'une privation d'air (plongée volontaire, apnée préparée) : pose le crédit de souffle

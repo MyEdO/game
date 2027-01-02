@@ -167,7 +167,7 @@ export function avecLeJetDeCarriereVecue(d: CreatorDraft, option: string, rangee
 }
 /** Les Compétences du premier Niveau de la Carrière d'une rangée vécue. HEPG 20 l.9 */
 export const competencesVecues = ({ carriere, ligne }: Pick<RangeeVecue, 'carriere' | 'ligne'>, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] =>
-  competencesDeCarriere(ligne.find((l) => l.niveau === 1), { talents: [], skills: [] } as unknown as Combatant, carriere.specChoices, cat);
+  competencesDeCarriere(ligne.find((l) => l.niveau === 1), { talents: [], skills: [], conditions: [] } as unknown as Combatant, carriere.specChoices, cat);
 /** Les points posés aux Compétences désignées des Carrières vécues du brouillon. HEPG 20 l.9 */
 export const augmentationsVecues = (d: CreatorDraft, cat: Catalogue): { ref: RefDesignee; n: number }[] =>
   rangeesVecuesDuBrouillon(d, cat).flatMap((v) => competencesVecues(v, cat).flatMap((c) => {
@@ -503,7 +503,7 @@ export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc =
     if (ref.choix == null || spec) add(designer('talent', ref, spec, undefined, undefined, cat));
   });
   if (charsAlloc) for (const k of CHAR_KEYS) characteristics[k] += d.charAdvancesAlloc[k] ?? 0;
-  return { characteristics, species: d.speciesId, talents: acquis.talents ?? [], skills: [], traits: traitsDesOptions(prisesDuBrouillon(d, cat)), movement: sp?.movement ?? 0 } as unknown as Combatant;
+  return { characteristics, species: d.speciesId, talents: acquis.talents ?? [], skills: [], conditions: [], traits: traitsDesOptions(prisesDuBrouillon(d, cat)), movement: sp?.movement ?? 0 } as unknown as Combatant;
 }
 
 const competencesRetenues = memoParIdentiteEtDeps<CreatorDraft, readonly CompetenceDeCarriere[]>();

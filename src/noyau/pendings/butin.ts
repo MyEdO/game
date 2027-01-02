@@ -4,6 +4,7 @@ import type { NoeudDeRepartition } from '../../engine/flowCore';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import type { Money } from '../../engine/money';
 import type { IdDeLigneDeButin } from '../designations';
+import type { MotifDeDepense } from '../../engine/trainDeVie';
 import type { LancerDuSort } from './coup';
 
 /** Une répartition en cours de désignation : `rang` sur `total`, parmi les combattants `ids`. `groupes`, d'une répartition sans
@@ -42,3 +43,6 @@ export interface PendingLoot {
   gold?: Money;
   gear: LootGear[];
 }
+
+/** Ce que le groupe paiera à parts réglables (`reglerLaPart`) au motif `depense`. MyEdO/game#3004 */
+export interface DepenseCommune { depense: MotifDeDepense; montant: Money }

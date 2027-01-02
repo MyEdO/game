@@ -138,7 +138,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
       const { mage } = duel(...domaines);
       mage.characteristics['force-mentale'] = 60;
       mage.skills = [{ id: 'focalisation', spec: domaines[0], characteristic: 'force-mentale', advances: 10 }];
-      return resolveFocus(mage, sort('carreau'), desEnSuite([20]), undefined, true, undefined, undefined, {}).isCritical;
+      return resolveFocus(mage, sort('carreau'), desEnSuite([20]), undefined, true, undefined, {}).isCritical;
     };
     expect([critique('bete'), critique('feu')]).toEqual([true, false]);
   });

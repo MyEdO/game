@@ -55,9 +55,9 @@ function sorcier(): Combatant {
 }
 
 /** La partie du héros `h` seul dans une salle, hors combat. */
-function partie(h: Combatant, saut = false): PartieDeLHote {
+function partie(h: Combatant, saut = false, regles: Record<string, boolean> = {}): PartieDeLHote {
   const scene = { ...emptyScene('salle', 4, 4), id: 'salle' };
-  const p = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', party: [h], partyPos: { x: 1, y: 1 }, scene }, { graine: 7, catalogue: composerLeJeu({ regles: { 'progression-saut-de-niveau': saut } }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} });
+  const p = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', party: [h], partyPos: { x: 1, y: 1 }, scene }, { graine: 7, catalogue: composerLeJeu({ regles: { 'progression-saut-de-niveau': saut, ...regles } }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} });
   return { partie: p, jetons: tenueDesJetons(p), lignes: 0, jour: null };
 }
 
@@ -289,6 +289,20 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
       expect(o.partie.etat().party[0].spells).toContain('drain');
       expect(o.partie.etat().party[0].xp).toBe(10);
       expect(offert()).toBeUndefined();
+    } finally { o.partie.fermer(); }
+  });
+
+  it('un petit prodige s’apprend sans PX sous les Sorts, autant que ses Sorts du Domaine en ouvrent (ADE3 79 l.13-15)', () => {
+    const o = partie({ ...sorcier(), talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }], spells: ['mur-de-feu'] }, false, { 'magie-vdm-incantation': true });
+    try {
+      const sorts = () => section(o.partie.etat(), 'sorts');
+      const offerts = () => sorts().filter((e) => e.id.startsWith('prodige/offert/')).map((e) => e.id);
+      expect(offerts()).toEqual(['prodige/offert/attiser', 'prodige/offert/embraser', 'prodige/offert/cri-ardent']);
+      const achat = boutonDe(puceDe(sorts(), 'prodige/offert/embraser')!.page!.elements, 'acheter')!;
+      expect([achat.detail, achat.refus]).toEqual([t('ecran.px', { px: 0 }), null]);
+      jouerLeJeu(o, achat.jeu, fiche());
+      expect([o.partie.etat().party[0].prodiges, o.partie.etat().party[0].xp, offerts()]).toEqual([['embraser'], 60, []]);
+      expect(puceDe(sorts(), 'prodige/0')?.libelle).toBe('Embraser');
     } finally { o.partie.fermer(); }
   });
 

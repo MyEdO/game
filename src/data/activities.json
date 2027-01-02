@@ -7345,6 +7345,48 @@
     "enBref": "Un jet de combat raté à relancer, à la prochaine bataille"
   },
   {
+    "id": "changement-de-carriere",
+    "type": "activities",
+    "label": "Changement de Carrière",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "changement-de-carriere",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "14e282826a0465e5"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.102-106"
+    },
+    "icon": "outil-de-carte/personnage",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "guilde"
+    },
+    "maison": "« En supposant que votre MJ soit d'accord », « pour n'importe quel Niveau de Carrière qui correspond à l'histoire de votre Personnage » (LDB 23 l.106) : toute autre Carrière ouverte à l'Espèce du héros, jusqu'au Niveau qu'il tient dans la sienne ; au-delà, sous la règle optionnelle du saut de Niveau.",
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "changerDeCarriere",
+        "porte": "carriere"
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
+  },
+  {
     "id": "avancement-de-carriere-5e",
     "type": "activities",
     "label": "Avancement au sein d'une Carrière",
@@ -9757,7 +9799,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "+1 de Standing pour la prochaine aventure, +2 sur un Succès Stupéfiant (+6 DR)."
+        "effet": "+1 de Standing pour la prochaine aventure, +2 sur un Succès Stupéfiant (+6 DR) ; le double pour un Nain."
       },
       {
         "genre": "echec",
@@ -9796,31 +9838,73 @@
           "value": "stupefiant"
         },
         "alors": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "statusMod",
-                "amount": 2,
-                "pourLaProchaineAventure": "pendant"
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "race",
+            "id": "nain"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statusMod",
+                  "amount": 4,
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statusMod",
+                  "amount": 2,
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
           }
         },
         "sinon": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "statusMod",
-                "amount": 1,
-                "pourLaProchaineAventure": "pendant"
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "race",
+            "id": "nain"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statusMod",
+                  "amount": 2,
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statusMod",
+                  "amount": 1,
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
           }
         }
       },
@@ -9855,7 +9939,8 @@
         "revenuMax": true
       },
       "payeur": "heros"
-    }
+    },
+    "maison": "Un Nain y gagne deux fois plus (LSS 42 l.11). Cette lecture s’en tient à l’Activité où le héros relève son propre Standing par un Test ; une campagne de rumeurs (DSLF 040 l.37) garde les valeurs de son livre."
   },
   {
     "id": "reputation-5e",
@@ -12517,6 +12602,133 @@
       ]
     },
     "maison": "Tableau d'Augure (VDM 19 l.24-34, regles.json id `tableau-augure`) : le signe du présage, +1 DR ou −1 DR, se choisit dès que le symbole est reçu, un symbole à la fois, et non au Test. Valeur maison révisable.",
+    "stake": [
+      {
+        "genre": "palier",
+        "titre": "+6 DR ou plus",
+        "effet": "deux symboles au choix."
+      },
+      {
+        "genre": "palier",
+        "titre": "+4/+5",
+        "effet": "deux tirages sur le Tableau des Symboles."
+      },
+      {
+        "genre": "palier",
+        "titre": "+2/+3",
+        "effet": "un symbole au choix."
+      },
+      {
+        "genre": "palier",
+        "titre": "0/+1",
+        "effet": "un tirage."
+      },
+      {
+        "genre": "palier",
+        "titre": "−2/−3",
+        "effet": "un tirage, symbole inversé."
+      },
+      {
+        "genre": "palier",
+        "titre": "−4/−5",
+        "effet": "deux, inversés."
+      },
+      {
+        "genre": "palier",
+        "titre": "−6 ou pire",
+        "effet": "trois, inversés."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "tableau-augure",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "consulter-le-thaumodivinator",
+    "type": "activities",
+    "label": "Consulter le Thaumodivinator",
+    "icon": "navigation/des",
+    "contexts": [
+      "interlude"
+    ],
+    "where": [
+      "altdorf"
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 46,
+      "note": "VDM 19 l.60-67"
+    },
+    "price": {
+      "montant": {
+        "brass": 12
+      },
+      "payeur": "heros"
+    },
+    "temps": {
+      "activites": 1
+    },
+    "flow": {
+      "kind": "si",
+      "condition": {
+        "kind": "talent",
+        "id": "lire-ecrire"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "testDActivite",
+              "activite": {
+                "id": "augure"
+              },
+              "test": {
+                "characteristic": "intelligence",
+                "difficulty": "accessible"
+              }
+            }
+          ]
+        }
+      },
+      "sinon": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "testDActivite",
+              "activite": {
+                "id": "augure"
+              },
+              "test": {
+                "characteristic": "intelligence",
+                "difficulty": "complexe"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-thaumodivinator",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0ca0ed8ebe406c1f"
+        }
+      ]
+    },
     "stake": [
       {
         "genre": "palier",
@@ -15371,6 +15583,1803 @@
     },
     "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse.",
     "enBref": "Voler 2d10 couronnes : un délit très grave",
+    "gagnePain": true
+  },
+  {
+    "id": "graver-un-moule-a-monnaie",
+    "type": "activities",
+    "label": "Graver un moule à monnaie",
+    "icon": "objet/couronne",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "041",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "counterfeit-coins",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba01bd9097dc84bb"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.83"
+    },
+    "flow": {
+      "kind": "choix",
+      "invite": "Quelle pièce contrefaire ?",
+      "options": [
+        {
+          "id": "sous",
+          "label": "Des sous de cuivre",
+          "when": {
+            "kind": "not",
+            "of": {
+              "kind": "hasItem",
+              "objet": {
+                "id": "moule-a-sous"
+              }
+            }
+          },
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "metier",
+                "spec": "forgeron"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "artiste"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "graveur"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "art",
+                    "spec": "gravure"
+                  }
+                }
+              ],
+              "difficulty": "difficile"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "objet": {
+                      "id": "moule-a-sous"
+                    }
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        },
+        {
+          "id": "pistoles",
+          "label": "Des pistoles d’argent",
+          "when": {
+            "kind": "not",
+            "of": {
+              "kind": "hasItem",
+              "objet": {
+                "id": "moule-a-pistoles"
+              }
+            }
+          },
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "metier",
+                "spec": "forgeron"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "artiste"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "graveur"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "art",
+                    "spec": "gravure"
+                  }
+                }
+              ],
+              "difficulty": "difficile"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "objet": {
+                      "id": "moule-a-pistoles"
+                    }
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        },
+        {
+          "id": "couronnes",
+          "label": "Des couronnes d’or",
+          "when": {
+            "kind": "not",
+            "of": {
+              "kind": "hasItem",
+              "objet": {
+                "id": "moule-a-couronnes"
+              }
+            }
+          },
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "metier",
+                "spec": "forgeron"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "artiste"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "graveur"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "art",
+                    "spec": "gravure"
+                  }
+                }
+              ],
+              "difficulty": "difficile"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "objet": {
+                      "id": "moule-a-couronnes"
+                    }
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        },
+        {
+          "id": "renoncer",
+          "label": "Y renoncer"
+        }
+      ]
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un moule, qui sert à toutes vos frappes de cette pièce."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la gravure ne trompera personne : pas de moule."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Le jour de travail du livre compte pour une Activité. Le Test passe par le Métier d’artiste ou de forgeron (DSLF 041 l.83), par l’Art de la gravure (LDB 57 l.54), ou par le Métier de graveur, de la même main.",
+    "enBref": "De quoi frapper de fausses pièces"
+  },
+  {
+    "id": "battre-de-la-fausse-monnaie",
+    "type": "activities",
+    "label": "Battre de la fausse monnaie",
+    "icon": "objet/couronne",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "marche"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "041",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "counterfeit-coins",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "a575443ee9622471"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.83-85 ; DSLF 091 l.27-29, l.55-61"
+    },
+    "flow": {
+      "kind": "choix",
+      "invite": "Quelle pièce frapper ?",
+      "options": [
+        {
+          "id": "sous",
+          "label": "Des sous de cuivre",
+          "when": {
+            "kind": "hasItem",
+            "objet": {
+              "id": "moule-a-sous"
+            }
+          },
+          "price": {
+            "montant": {
+              "brass": 13
+            },
+            "payeur": "heros"
+          },
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "metier",
+                "spec": "forgeron"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "artiste"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "graveur"
+                  }
+                }
+              ],
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": 50
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delit",
+                        "gravite": "grave"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "echec": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "escamotage"
+                },
+                "difficulty": "intermediaire",
+                "opposed": {
+                  "attacker": "initiative",
+                  "attackerSkill": {
+                    "id": "perception"
+                  },
+                  "adversaire": {
+                    "id": "humain-marchand"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "money",
+                          "montant": {
+                            "brass": 50
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "delit",
+                          "gravite": "grave"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "echec": {
+                "kind": "si",
+                "condition": {
+                  "kind": "casier",
+                  "gravite": "mineur"
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "delit",
+                            "gravite": "grave",
+                            "flagrant": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "presence-du-guet"
+                            },
+                            "target": "heros"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delit",
+                        "gravite": "grave"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "pistoles",
+          "label": "Des pistoles d’argent",
+          "when": {
+            "kind": "hasItem",
+            "objet": {
+              "id": "moule-a-pistoles"
+            }
+          },
+          "price": {
+            "montant": {
+              "brass": 150
+            },
+            "payeur": "heros"
+          },
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "metier",
+                "spec": "forgeron"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "artiste"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "graveur"
+                  }
+                }
+              ],
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": 600
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delit",
+                        "gravite": "odieux"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "echec": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "escamotage"
+                },
+                "difficulty": "intermediaire",
+                "opposed": {
+                  "attacker": "initiative",
+                  "attackerSkill": {
+                    "id": "perception"
+                  },
+                  "adversaire": {
+                    "id": "humain-marchand"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "money",
+                          "montant": {
+                            "brass": 600
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "delit",
+                          "gravite": "odieux"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "echec": {
+                "kind": "si",
+                "condition": {
+                  "kind": "casier",
+                  "gravite": "mineur"
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "delit",
+                            "gravite": "odieux",
+                            "flagrant": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "presence-du-guet"
+                            },
+                            "target": "heros"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delit",
+                        "gravite": "odieux"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "couronnes",
+          "label": "Des couronnes d’or",
+          "when": {
+            "kind": "hasItem",
+            "objet": {
+              "id": "moule-a-couronnes"
+            }
+          },
+          "price": {
+            "montant": {
+              "brass": 3000
+            },
+            "payeur": "heros"
+          },
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "metier",
+                "spec": "forgeron"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "artiste"
+                  }
+                },
+                {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "graveur"
+                  }
+                }
+              ],
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": 12000
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delit",
+                        "gravite": "odieux"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "echec": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "escamotage"
+                },
+                "difficulty": "intermediaire",
+                "opposed": {
+                  "attacker": "initiative",
+                  "attackerSkill": {
+                    "id": "perception"
+                  },
+                  "adversaire": {
+                    "id": "humain-marchand"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "money",
+                          "montant": {
+                            "brass": 12000
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "delit",
+                          "gravite": "odieux"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "echec": {
+                "kind": "si",
+                "condition": {
+                  "kind": "casier",
+                  "gravite": "mineur"
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "delit",
+                            "gravite": "odieux",
+                            "flagrant": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "presence-du-guet"
+                            },
+                            "target": "heros"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delit",
+                        "gravite": "odieux"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "renoncer",
+          "label": "Y renoncer"
+        }
+      ]
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "50 pièces que rien ne distingue des vraies, et un délit."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "des pièces ratées, à glisser sous le nez d’un marchand. S’il les voit, il les refuse ; déjà fiché, il vous dénonce au Guet."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "agglomeration"
+            },
+            {
+              "kind": "presenceDuGuet"
+            }
+          ]
+        },
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "moule-a-sous"
+              }
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "moule-a-pistoles"
+              }
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "moule-a-couronnes"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut un moule à monnaie, et un marché où écouler les pièces."
+    },
+    "maison": "Le jour de travail du livre compte pour une Activité, écoulement compris. Une pièce pèse trente grammes (LDB 57 l.7) et demande un quart d’once de métal : le métal, des pièces rognées ou fondues, coûte un quart de ce qu’elles valent. Un marchand des marchés tient le Test de Perception. Un faussaire se juge comme un voleur de la même somme (DSLF 091 l.29) : Grave jusqu’à une couronne, Odieux au-delà. Le marchand refuse sans crier, mais dénonce un récidiviste : qui répond déjà d’un délit.",
+    "enBref": "Écouler 50 fausses pièces : un délit grave, ou très grave",
+    "gagnePain": true
+  },
+  {
+    "id": "contrefaire-des-papiers",
+    "type": "activities",
+    "label": "Contrefaire des papiers de cargaison",
+    "icon": "fichier/document",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "041",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bogus-documents-and-seals",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "56f24c9ecfaeafb3"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.89-91"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "art",
+          "spec": "calligraphie"
+        },
+        "ou": [
+          {
+            "skill": {
+              "id": "art",
+              "spec": "gravure"
+            }
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "sculpture"
+            }
+          }
+        ],
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "faux-papiers"
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "faux-papiers-grossiers"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "de faux papiers presque parfaits, à montrer au garde qui trouve votre contrebande."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "de faux papiers grossiers, qu’un garde reconnaît bien plus aisément."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "agglomeration"
+    },
+    "refus": {
+      "texte": "Il faut une ville, où trouver de vrais papiers à copier."
+    },
+    "maison": "Le faussaire doit connaître l’original : il le trouve en ville. La semaine de travail du livre compte pour une Activité. Les papiers couvrent une cargaison taxée ou interdite, jamais subversive, qu’aucune autorité ne permet, et ne servent qu’une fois.",
+    "enBref": "Des papiers à montrer au garde qui trouve votre contrebande"
+  },
+  {
+    "id": "etudier-une-oeuvre",
+    "type": "activities",
+    "label": "Étudier une œuvre d’art",
+    "icon": "fichier/document",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "041",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forged-artwork",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "224f932b3c5c769c"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.97"
+    },
+    "expert": "requis",
+    "resolution": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "art",
+          "spec": "peinture"
+        },
+        "difficulty": "intermediaire",
+        "ou": [
+          {
+            "skill": {
+              "id": "art",
+              "spec": "sculpture"
+            }
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "gravure"
+            }
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "mosaique"
+            }
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "icones"
+            }
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "dessin"
+            }
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "tissage"
+            }
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "ouvrage": {
+      "cote": "fixe",
+      "dr": 5,
+      "surPlace": true,
+      "donne": {
+        "objet": {
+          "id": "etude-d-oeuvre"
+        }
+      },
+      "when": {
+        "kind": "not",
+        "of": {
+          "kind": "hasItem",
+          "objet": {
+            "id": "etude-d-oeuvre"
+          }
+        }
+      },
+      "refus": {
+        "texte": "Vous étudiez déjà une œuvre : copiez-la d’abord."
+      }
+    },
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "les DR du lancer s’ajoutent (ou se retranchent) au total de l’étude ; à la cible atteinte, vous connaissez assez l’œuvre pour la copier. L’étude inachevée se conserve."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Consulter un expert trouve la pièce et y donne accès (DSLF 041 l.97) : il faut en connaître un. Le livre laisse au MJ les DR et le temps : 5 DR, une Activité par Test, au Test d’Art Intermédiaire (+0) du genre qu’on copie. L’étude sert à toutes les copies de la même œuvre, jusqu’à ce que l’une se vende. Valeurs maison révisables.",
+    "enBref": "De quoi copier une œuvre d’art"
+  },
+  {
+    "id": "contrefaire-une-oeuvre",
+    "type": "activities",
+    "label": "Contrefaire une œuvre d’art",
+    "icon": "fichier/document",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "041",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forged-artwork",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "54592611cf18429a"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.99"
+    },
+    "resolution": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "art",
+          "spec": "peinture"
+        },
+        "difficulty": "difficile",
+        "ou": [
+          {
+            "skill": {
+              "id": "art",
+              "spec": "sculpture"
+            }
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "gravure"
+            }
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "mosaique"
+            }
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "icones"
+            }
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "dessin"
+            }
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "tissage"
+            }
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "ouvrage": {
+      "cote": "fixe",
+      "dr": 10,
+      "donne": {
+        "objet": {
+          "id": "copie-d-oeuvre"
+        }
+      },
+      "degresDEchec": [
+        {
+          "aPartirDe": 1,
+          "objet": {
+            "id": "copie-d-oeuvre-hesitante"
+          }
+        },
+        {
+          "aPartirDe": 4,
+          "objet": {
+            "id": "copie-d-oeuvre-grossiere"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "essai",
+          "label": "Essai",
+          "valeurs": [
+            {
+              "id": "reprise",
+              "label": "Recommencer une copie déjà faite",
+              "dr": -1,
+              "when": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "copie-d-oeuvre"
+                    }
+                  },
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "copie-d-oeuvre-hesitante"
+                    }
+                  },
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "copie-d-oeuvre-grossiere"
+                    }
+                  }
+                ]
+              },
+              "refus": {
+                "texte": "Vous n’avez encore achevé aucune copie."
+              }
+            },
+            {
+              "id": "premier",
+              "label": "Première copie"
+            }
+          ]
+        }
+      ],
+      "when": {
+        "kind": "hasItem",
+        "objet": {
+          "id": "etude-d-oeuvre"
+        }
+      },
+      "refus": {
+        "texte": "Il faut d’abord étudier l’œuvre d’origine."
+      }
+    },
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "les DR du lancer s’ajoutent (ou se retranchent) au total de la copie ; à la cible atteinte, elle est finie. Chaque degré d’échec la rend plus facile à démasquer. La copie inachevée se conserve."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Le livre laisse au MJ les DR et le temps : 10 DR, une Activité par Test, au Test d’Art Difficile (−20) du livre. Les degrés d’échec s’ajoutent : dès 1 la copie est hésitante, dès 4 grossière. Recommencer après une copie finie vaut 1 DR d’avance. Aucun matériau n’est chiffré par le livre : le faussaire travaille du sien. Valeurs maison révisables.",
+    "enBref": "Une copie à vendre pour l’original"
+  },
+  {
+    "id": "vendre-une-copie",
+    "type": "activities",
+    "label": "Vendre une copie pour l’original",
+    "icon": "fichier/document",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "marche"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "041",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forged-artwork",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7d3dba2629670c67"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 45,
+      "note": "DSLF 041 l.95, l.99"
+    },
+    "flow": {
+      "kind": "choix",
+      "invite": "Quelle copie vendre pour l’original ?",
+      "options": [
+        {
+          "id": "parfaite",
+          "label": "La copie sans défaut",
+          "when": {
+            "kind": "hasItem",
+            "objet": {
+              "id": "copie-d-oeuvre"
+            }
+          },
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "payerEnObjets",
+                      "objet": {
+                        "id": "copie-d-oeuvre"
+                      },
+                      "count": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "etude-d-oeuvre"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "payerEnObjets",
+                        "objet": {
+                          "id": "etude-d-oeuvre"
+                        },
+                        "count": 1
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "evaluation"
+                  },
+                  "difficulty": "tresDifficile",
+                  "tiers": {
+                    "id": "humain-marchand"
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "delit",
+                            "gravite": "odieux",
+                            "flagrant": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "presence-du-guet"
+                            },
+                            "target": "heros"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": {
+                                "times": {
+                                  "of": {
+                                    "dice": {
+                                      "n": 5,
+                                      "sides": 10
+                                    }
+                                  },
+                                  "facteur": 240
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "delit",
+                            "gravite": "odieux"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "hesitante",
+          "label": "La copie hésitante",
+          "when": {
+            "kind": "hasItem",
+            "objet": {
+              "id": "copie-d-oeuvre-hesitante"
+            }
+          },
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "payerEnObjets",
+                      "objet": {
+                        "id": "copie-d-oeuvre-hesitante"
+                      },
+                      "count": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "etude-d-oeuvre"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "payerEnObjets",
+                        "objet": {
+                          "id": "etude-d-oeuvre"
+                        },
+                        "count": 1
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "evaluation"
+                  },
+                  "difficulty": "intermediaire",
+                  "tiers": {
+                    "id": "humain-marchand"
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "delit",
+                            "gravite": "odieux",
+                            "flagrant": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "presence-du-guet"
+                            },
+                            "target": "heros"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": {
+                                "times": {
+                                  "of": {
+                                    "dice": {
+                                      "n": 5,
+                                      "sides": 10
+                                    }
+                                  },
+                                  "facteur": 240
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "delit",
+                            "gravite": "odieux"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "grossiere",
+          "label": "La copie grossière",
+          "when": {
+            "kind": "hasItem",
+            "objet": {
+              "id": "copie-d-oeuvre-grossiere"
+            }
+          },
+          "flow": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "payerEnObjets",
+                      "objet": {
+                        "id": "copie-d-oeuvre-grossiere"
+                      },
+                      "count": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "etude-d-oeuvre"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "payerEnObjets",
+                        "objet": {
+                          "id": "etude-d-oeuvre"
+                        },
+                        "count": 1
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "evaluation"
+                  },
+                  "difficulty": "accessible",
+                  "tiers": {
+                    "id": "humain-marchand"
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "delit",
+                            "gravite": "odieux",
+                            "flagrant": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "tirageCommun",
+                            "table": {
+                              "id": "presence-du-guet"
+                            },
+                            "target": "heros"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": {
+                                "times": {
+                                  "of": {
+                                    "dice": {
+                                      "n": 5,
+                                      "sides": 10
+                                    }
+                                  },
+                                  "facteur": 240
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "delit",
+                            "gravite": "odieux"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "renoncer",
+          "label": "Y renoncer"
+        }
+      ]
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "Test de l’acheteur",
+        "effet": "il examine la pièce : trompé, il la paie en couronnes d’or ; s’il la démasque, vous êtes pris à le voler."
+      },
+      {
+        "genre": "regle",
+        "titre": "Qualité de la copie",
+        "effet": "sans défaut, elle se démasque à −30 ; hésitante, à +0 ; grossière, à +20."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "copie-d-oeuvre"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "copie-d-oeuvre-hesitante"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "copie-d-oeuvre-grossiere"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Vous n’avez aucune copie à vendre."
+    },
+    "maison": "Le livre ne chiffre ni le prix ni le Test de l’acheteur, et dit seulement que les degrés d’échec l’aident (DSLF 041 l.99) : une Évaluation (LDB 09 l.243), aux Difficultés des faux documents du même encadré (l.91), +20 devant une copie grossière. 5d10 couronnes d’or, plusieurs semaines de travail au tarif d’un grand larcin. Le crime d’un faussaire se juge à la valeur de ses faux, comme volée (DSLF 091 l.29) : odieux. Vendue, l’œuvre ne se copie plus : l’étude part avec elle. Valeurs maison révisables.",
+    "enBref": "De l’argent, si l’acheteur n’y voit rien",
     "gagnePain": true
   },
   {
@@ -26012,6 +28021,225 @@
         "book": "lords-of-stone-and-steel",
         "page": 65
       }
+    }
+  },
+  {
+    "id": "retoucher-un-objet",
+    "type": "activities",
+    "label": "Retoucher un objet",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "customise-a-trapping",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e94a6fe66fb1987b"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 66,
+      "note": "LSS 42 l.89-106"
+    },
+    "maison": "Customise a Trapping (LSS 42 l.89-106) laisse au MJ les Qualités qui conviennent : un Atout de Fabrication que l’objet n’a pas encore, un par ouvrage de 5 DR. Le Métier est l’un de ceux qui font l’objet (LDB 23 l.74). Les Atouts déjà portés rendent l’objet plus rare, donc le Test plus dur (LDB 60 l.11). La réparation que permet la même Activité n’en prend aucune ici : le Métier la fait à ses heures (LDB 62 l.133, LDB 63 l.64). Un changement d’apparence ne joue rien. Valeurs maison révisables.",
+    "icon": "objet/divers",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "forgeron"
+    },
+    "resolution": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "metier"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "ouvrage": {
+      "cote": "retouche",
+      "dr": 5,
+      "difficulties": {
+        "commune": "accessible",
+        "limitee": "intermediaire",
+        "rare": "complexe",
+        "exotique": "tresDifficile"
+      }
+    },
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "les DR du lancer s'ajoutent (ou se retranchent) au total de la retouche ; à la cible atteinte, l'objet gagne l'Atout choisi. La retouche inachevée se conserve."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "id": "nain",
+      "kind": "race"
+    },
+    "refus": {
+      "texte": "Seul un Nain retouche ainsi son matériel.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 66
+      }
+    }
+  },
+  {
+    "id": "consulter-les-archives",
+    "type": "activities",
+    "label": "Consulter les archives",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consult-the-archives",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "d4efe1a804a8c8c3"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 66,
+      "note": "LSS 42 l.81-87"
+    },
+    "maison": "Consult the Archives (LSS 42 l.81-87) demande l’accès aux annales d’une forteresse naine : l’Activité s’offre là où les Royaumes nains tiennent le lieu. Le bonus de +20 vaut pour tout Test de Sociabilité envers un Nain pendant la prochaine aventure, dès qu’une information a été trouvée. Lecture maison révisable.",
+    "icon": "fichier/document",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "temple"
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "race",
+          "id": "nain"
+        },
+        {
+          "kind": "tenant",
+          "tenant": {
+            "faction": {
+              "id": "royaumes-nains"
+            }
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Ces annales ne s’ouvrent qu’à un Nain, dans une forteresse naine.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 66
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "une information, plus une par DR ; +20 à tes Tests de Sociabilité envers un Nain pendant la prochaine aventure."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec Impressionnant (−4 DR ou pire)",
+        "effet": "une information fausse, tenue pour vraie."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "recherche"
+        },
+        "difficulty": "accessible",
+        "ou": [
+          {
+            "skill": {
+              "id": "savoir"
+            }
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Tu apprends une information intéressante, utile ou cachée sur ton sujet, de la main des ancêtres, et une de plus par DR.",
+              "adapteDe": {
+                "book": "lords-of-stone-and-steel",
+                "page": 66
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 20,
+                  "characteristic": "sociabilite",
+                  "groupes": [
+                    "nain"
+                  ],
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": "impressionnant"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "journal",
+            "desc": "Tu apprends une information fausse, que tu tiens pour vraie.",
+            "adapteDe": {
+              "book": "lords-of-stone-and-steel",
+              "page": 66
+            }
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
     }
   },
   {

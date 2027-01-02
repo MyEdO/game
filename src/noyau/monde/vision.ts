@@ -173,10 +173,10 @@ function fumeeSurLeRayon(occ: Occ, smoke: Set<string>, from: PoseDeZone['centre'
   return false;
 }
 
-/** Niveau de lumière effectif d'une scène : `Scene.ambientLight` explicite, sinon `auto`/absent →
+/** Niveau de lumière effectif d'une scène : `Scene.ambientLight`, sinon
  *  dérivé de l'horloge (`sceneIsDark` : extérieur de nuit = sombre). */
 function levelOf(scene: Scene, gameTime: number, cat: Catalogue) {
-  const id = scene.ambientLight && scene.ambientLight !== 'auto' ? scene.ambientLight : sceneIsDark(scene, gameTime) ? 'nuit' : 'jour';
+  const id = scene.ambientLight ?? (sceneIsDark(scene, gameTime) ? 'nuit' : 'jour');
   return entreeDe('lightLevels', id, cat) ?? entreeDe('lightLevels', 'jour', cat);
 }
 

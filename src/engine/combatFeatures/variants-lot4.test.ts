@@ -148,7 +148,7 @@ describe('provenance 3 — câblage combat/ (Frappe blessante variante AA → la
 });
 
 /** Le Distraire du LDB, que la variante d'Aux Armes garde. LDB 10 l.362 ; AA 86 l.51 */
-const DISTRAIRE_DU_LDB: CombatFeature['distraire'] = { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } };
+const DISTRAIRE_DU_LDB: CombatFeature['ruse'] = { action: { id: 'distraire' }, tests: [{ id: 'athletisme' }], contre: { id: 'calme' } };
 
 /**
  * provenance 4 — NON-RÉGRESSION du passage à la sémantique REPLACE (#564). La `CombatFeature` effective
@@ -161,7 +161,7 @@ const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeat
   'battement': { off: { battement: true }, on: { battement: true } },
   'cavalier-emerite': { off: { dirigeSansAction: true }, on: { fearSizeAsMount: true, dirigeSansAction: true } },
   'coude-a-coude': { off: { gardeLAvantagePerdu: true }, on: { transferWeight: 2 } },
-  'distraire': { off: { distraire: DISTRAIRE_DU_LDB }, on: { distraire: DISTRAIRE_DU_LDB } },
+  'distraire': { off: { ruse: DISTRAIRE_DU_LDB }, on: { ruse: DISTRAIRE_DU_LDB } },
   'frappe-blessante': { off: { critExtraWounds: true }, on: { critExtraWounds: false, deuxJets: ['critique'] } },
   'fuite': { off: { fleeBonus: true }, on: { fleeBonus: true, poursuite: { role: 'fleeing', movement: 1, mouvementPar: { id: 'athletisme' } } } },
   'impitoyable': {
@@ -171,7 +171,7 @@ const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeat
   'porte-bouclier': { off: { shieldAdvantage: true }, on: { shieldAdvantage: false, advantageDefenseReaction: { avantage: 2, metres: 2 } } },
   'rechargement-rapide': { off: { reloadDR: 'all' }, on: { reloadDR: 'all', reloadAssessAdvantage: true } },
   'renversement': { off: { stealAdvantage: true }, on: { stealAdvantage: false, stealOne: true } },
-  'concocter': { off: undefined, on: { concoction: { metiers: [{ id: 'metier', spec: 'apothicaire' }, { id: 'metier', spec: 'alchimiste' }] } } },
+  'concocter': { off: { concoction: { metiers: [{ id: 'metier', spec: 'apothicaire' }] } }, on: { concoction: { metiers: [{ id: 'metier', spec: 'apothicaire' }, { id: 'metier', spec: 'alchimiste' }] } } },
   'resistance-a-la-magie': { off: undefined, on: undefined },
 };
 

@@ -37,7 +37,7 @@ import { specPoolOf } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { miscastRowSource } from '../engine/miscast';
-import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
+import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant, type ItemInstance } from '../engine/types';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { lancerLeGesteOffert } from './consumableFlow';
@@ -281,6 +281,13 @@ function dureeDuSort(n: Noeud): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultU
   return echelle === 'clock' ? { defaultUntilTime: get().gameTime + 60 } : {};
 }
 
+/** L'objet qu'utilise le sujet d'un effet `onObjetUtilise`, à la Qualité qui porte le nœud : celui que son déclencheur met en jeu. */
+function objetUtilise(n: Noeud): ItemInstance | undefined {
+  if (![...descenteVers(n)].some(({ o }) => (o as { trigger?: string }).trigger === 'onObjetUtilise')) return undefined;
+  const [{ id }] = collectionDuCatalogue('trappings', catalogueDuProcessus());
+  return { ...itemFromTrappingRef({ id } as Parameters<typeof itemFromTrappingRef>[0], idsDeTest)!, uid: 'sonde-utilisee', qualities: [{ id: n.entryId }] };
+}
+
 /** Le DÉCOR et l'`OpsCtx` de la porte d'un nœud — UNE écriture, lue par la porte ET par l'oracle.
  *  L'ENTITÉ PORTEUSE voyage avec le nœud, comme chez tout producteur réel (`effectSourcesOf`,
  *  `runCastFlow`) : c'est d'elle que le nœud — et un second Test enfoui dans sa branche — dérive
@@ -296,7 +303,8 @@ function dureeDuSort(n: Noeud): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultU
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit son lanceur, le DR
   // du Test d'Incantation et la Durée que son producteur pose (`ctxDuLancer`, #5363).
-  const opsCtx: OpsCtx = { idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), alliesAuContact: releveDeRound(get, get().party[2]), ...(sourceDuNoeud(n) ? { source: sourceDuNoeud(n) } : {}), ...(n.source?.kind === 'sort' ? { source: { ...n.source, lancer: { parId: 'h1', dr: 2 } }, auteurId: 'h1', drDIncantation: 2, drDOption: 2, ...dureeDuSort(n) } : {}), ...(viseUnEtre(n) ? { victime: get().party[2] } : {}) };
+  const utilise = objetUtilise(n);
+  const opsCtx: OpsCtx = { ...(utilise ? { objet: utilise.uid } : {}), idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), alliesAuContact: releveDeRound(get, get().party[2]), ...(sourceDuNoeud(n) ? { source: sourceDuNoeud(n) } : {}), ...(n.source?.kind === 'sort' ? { source: { ...n.source, lancer: { parId: 'h1', dr: 2 } }, auteurId: 'h1', drDIncantation: 2, drDOption: 2, ...dureeDuSort(n) } : {}), ...(viseUnEtre(n) ? { victime: get().party[2] } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   if (!opsRetenues(ops, (o) => estOpDIntermede(o as unknown as GameOp)).next().done) set({ interlude: { semaines: 1, phase: 'activities', perHero: {} } });
@@ -311,6 +319,7 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
     ...c,
     ...(groupes.length ? { groups: [...new Set([...(c.groups ?? []), ...groupes])] } : {}),
     conditions: [...c.conditions, ...aRetirer.map((id) => ({ id, value: 1 }))],
+    ...(utilise ? { items: [...(c.items ?? []), utilise] } : {}),
     skills: [...c.skills, ...skills],
     activeEffects: [...(c.activeEffects ?? []), ...activeEffects],
   } : c)) as never });

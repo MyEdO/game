@@ -34,6 +34,7 @@ import { progresDeRecharge } from '../progresEtendu';
 import { touchActors, seaMagicContext, ventsAnnonces } from '../combatOrParty';
 import { reloadProgressOf } from '../../engine/weaponLoad';
 import { auService, mannedPosteWeapon } from '../../engine/items/postes';
+import { choisirLaMeche } from './mecheDEngin';
 import { acheverLaRecharge, setReloadProgress } from '../../engine/items/munitions';
 import { entreeDeZone, zonesEnJeu } from '../monde/zones';
 import type { BattleZone } from '../monde/zones';
@@ -221,8 +222,10 @@ function finirLaRecharge(
 ): Applique {
   const cat = get().catalogue;
   const battle = garanti(get().battle, porteur.id, 'combat de la recharge');
-  if (avance.chargee) acheverLaRecharge(objetDuNarratif(get().campaignNarratif, cat), porteur, arme, cat);
-  else setReloadProgress(porteur, arme, avance.cumul);
+  if (avance.chargee) {
+    acheverLaRecharge(objetDuNarratif(get().campaignNarratif, cat), porteur, arme, cat);
+    choisirLaMeche(set, porteur, arme);
+  } else setReloadProgress(porteur, arme, avance.cumul);
   const faits = payerLesActions(get, set, payeurs, source);
   const piece = porteur.mannedPoste?.item.uid === arme.uid ? porteur.mannedPoste : undefined;
   const coque = piece && posteDeLaBataille(piece.item.uid, battle.combatants)?.porteur;

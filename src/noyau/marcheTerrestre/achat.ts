@@ -25,7 +25,7 @@ import {
 import type { CascadeStep } from '../pendings/cascade';
 import { garanti } from '../../lib/garanti';
 import { PA_PER_CO, toBrass, type Money, enCo } from '../../engine/money';
-import { payFromGroup, refusDuMontant, debitsDesPorteurs, faitsDuMouvement, porteursDeLaCotisation, cotisationDeLaCompagnie } from '../bourseFlow';
+import { payFromGroup, refusDuMontant, faitsDuMouvement, porteursDeLaCotisation, cotisationDeLaCompagnie, partsDeLaDepense } from '../bourseFlow';
 import { minCargoEnc } from '../../engine/landCargo';
 import { type CargoCarrier, cargoTotalEnc, loadCargo, carrierCanLoad, carrierFreeEnc } from '../../engine/cargo';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -120,7 +120,7 @@ export function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuN
   return { refus: false, st, offre, porteur, prix, source, applique: [
     ...entreesDuPrixTelQuel(issue),
     ...faitsDeCargaison(vueDuMarche(s), porteur.id, [{ cargoId: offre.cargoId, enc: a.want }], cargoTotalEnc(porteur.cargo) + a.want, source),
-    ...faitsDuMouvement(s, debitsDesPorteurs(porteursDeLaCotisation(vueDuMarche(s)), toBrass(prix)), -1, source),
+    ...faitsDuMouvement(s, partsDeLaDepense(s, porteursDeLaCotisation(vueDuMarche(s)), prix, 'cargaison'), -1, source),
     ...entreesDuNegoce(issue, 'achat', prixAu),
   ] };
 }

@@ -70,7 +70,7 @@ import { porteeDeLOpDuMonde } from './opsDuMonde';
 import { jouerLesClotures } from './suites';
 import { makeEffectEnv } from './environnement';
 import { jouerLaFeuille } from './feuille';
-import { rouvrirLeTestSocial, brancheDeLEtape, jouerLeTestOppose } from './branches';
+import { rouvrirLeTestSocial, brancheDeLEtape, jouerLeTestDuTiers, jouerLeTestOppose } from './branches';
 import { ccDuPorteurDuFlow, serieDuVote } from './flux';
 import { ouvrirLaRecolte } from './appliquer';
 import { ouvrirLeTestDeChacun } from './testEtendu';
@@ -378,6 +378,7 @@ export const TABLES = {
     donnerAuxAutresBandes: (_get, set, c) => donnerAuxAutresBandes(set, c.avant),
     effetsProgrammes: (get, set, c) => jouerEffetsProgrammes(get, set, c.restants),
     reprendreFlow: (get, set, c) => jouerFlowEntier(runFlow(get, set, c.flow, c.label, c.porteur, c.issue)),
+    faireJeterLeTiers: (get, set, { noeud, label, porteur, groupe, tiers, faces }) => { jouerLeTestDuTiers(get, set, noeud, label, ccDuPorteurDuFlow(get, porteur), groupe.flatMap((id) => membreParId(get(), id) ?? []), porteur, { id: tiers, faces }); },
     opposerLeRival: (get, set, { noeud, label, porteur, heros, rival, faces }) => { jouerLeTestOppose(get, set, noeud, label, ccDuPorteurDuFlow(get, porteur), heros.flatMap((id) => membreParId(get(), id) ?? []), porteur, { id: rival, faces }); },
   },
 } satisfies FragmentDeTables;

@@ -131,7 +131,7 @@ const SITES: Record<string, (bonus: number, de: number, coeur: Coeur) => Issue> 
   incantation: (bonus, de, coeur) => {
     const h = porteur(bonus);
     banqueAvec([h], coeur);
-    const r = resolveCasting(h, PRIERE, d100(deFixe(de)), 'intermediaire', 0, {}, {}, {}, [], CATALOGUES[coeur]);
+    const r = resolveCasting(h, PRIERE, d100(deFixe(de)), 'intermediaire', 0, {}, {}, [], CATALOGUES[coeur]);
     return { success: r.cast, sl: r.sl };
   },
   attaque: (bonus, de, coeur) => {
@@ -236,7 +236,7 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
     const lance = (bonus: number, domaine: string, de: number, coeur: Coeur): Issue => {
       const h = mage(bonus);
       banqueAvec([h], coeur);
-      const r = resolveCasting(h, sort(domaine), d100(deFixe(de)), 'intermediaire', 0, {}, {}, {}, [], CATALOGUES[coeur]);
+      const r = resolveCasting(h, sort(domaine), d100(deFixe(de)), 'intermediaire', 0, {}, {}, [], CATALOGUES[coeur]);
       return { success: r.cast, sl: r.sl };
     };
     expect([lance(0, 'cieux', 43, '5e'), lance(-1, 'cieux', 43, '5e'), lance(-1, 'feu', 43, '5e'), lance(1, 'cieux', 47, '5e')])
@@ -270,7 +270,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, un Test de Prière réussi pl
     expect(declenche(puni(), 'commandement', 12, coeur)).toEqual(declenche(porteur(0), 'commandement', 12, coeur));
     const h = puni();
     banqueAvec([h], coeur);
-    expect(resolveCasting(h, PRIERE, d100(deFixe(12)), 'intermediaire', 0, {}, {}, {}, [], CATALOGUES[coeur])).toMatchObject({ cast: true, sl: 0 });
+    expect(resolveCasting(h, PRIERE, d100(deFixe(12)), 'intermediaire', 0, {}, {}, [], CATALOGUES[coeur])).toMatchObject({ cast: true, sl: 0 });
   });
 });
 

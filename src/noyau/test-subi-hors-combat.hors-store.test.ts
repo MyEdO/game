@@ -58,7 +58,7 @@ function decor(seed = 42): Combatant {
 }
 
 const heros = (id: string): Combatant => get().party.find((c) => c.id === id)!;
-const etatsDe = (id: string): string[] => (heros(id).conditions ?? []).map((c) => c.id).sort();
+const etatsDe = (id: string): string[] => heros(id).conditions.map((c) => c.id).sort();
 /** Empreinte JSON des héros AUTRES que le sujet — la preuve « personne d'autre n'a bougé ». */
 const lesAutres = (sujetId: string): string => JSON.stringify(get().party.filter((c) => c.id !== sujetId));
 
@@ -345,7 +345,7 @@ describe('#1874 C0 — un oubli de routage HURLE, il ne se tait jamais', () => {
   it('T10a — une feuille `on:target` jouée par le marcheur de SCÈNE LÈVE en nommant sa porte', () => {
     const flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } } as unknown as Flow;
     expect(() => runFlow(get, set, flow, 'Feuille égarée')).toThrow(/routeTriggeredTest/);
-    expect(get().party.every((c) => !(c.conditions ?? []).length), 'rien n’a été appliqué avant le refus').toBe(true);
+    expect(get().party.every((c) => !c.conditions.length), 'rien n’a été appliqué avant le refus').toBe(true);
   });
 
   it('T10b — idem pour `on:caster`', () => {

@@ -26,11 +26,11 @@ export function navigationDeTest(source: { book: string; page: number }): NonNul
       vivresDeCale: [{ id: 'ration-biscuits-de-mer' }], tonneauDeCale: { id: 'tonneau-d-eau-douce' }, litresParTonneau: 145, maison: 'Témoin du catalogue',
     },
     poursuite: {
-      distanceUnitM: 1, source, escapeDistances: [{ id: 'large', label: 'Large', distance: 3, source }], guet: { echappement: 'large', surprise: 1, reperee: 2 }, roundsParManche: 1, drDeltas: [{ min: null, max: null, delta: 0, source }],
+      distanceUnitM: 1, source, escapeDistances: [{ id: 'large', label: 'Large', distance: 3, source }], guet: { echappement: 'large', surprise: 1, reperee: 2 }, roundsParManche: 1, ancre: { drCible: 1, difficulties: [{ difficulty: 'intermediaire' }], source }, drDeltas: [{ min: null, max: null, delta: 0, source }],
       lowMPenalty: [], voileSansProfil: 1, voilesSansVent: 1, maison: 'Témoin du catalogue',
     },
     reparation: {
-      portCostGoldPerWound: 1, testHours: tirage, woundsPerTest: tirage, lissageRepairSurcoutPct: 0, charpentierMalus: 0,
+      portCostGoldPerWound: 1, testHours: tirage, woundsPerTest: tirage, charpentierMalus: 0,
       piecesEncParTranche: 1, piecesBlessuresParTranche: 1, source,
       temporaire: { woundsPerRepair: tirage, failDamage: tirage }, entretienCrewTestDR: 0, constructeurLocal: 1,
       joursDePose: tirage, maison: 'Témoin du catalogue',

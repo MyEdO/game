@@ -313,7 +313,7 @@ export function milieuxDeLEtape(s: EnChemin, route: string, cat: Catalogue, comp
   return terrain === undefined ? milieux : [terrain, ...milieux.filter((m) => m !== terrain && !terrainDuMilieu(m, cat))];
 }
 
-type OuSeTientUnActeur = Pick<Jeu, 'scene' | 'partyPos' | 'worldMap' | 'interlude' | 'battle'> & EnChemin & Parameters<typeof porteurDuFlow>[0] & Partial<CatalogueDeLaPartie>;
+type OuSeTientUnActeur = Pick<Jeu, 'scene' | 'worldMap' | 'interlude' | 'battle'> & { readonly partyPos: Jeu['partyPos'] | null } & EnChemin & Parameters<typeof porteurDuFlow>[0] & Partial<CatalogueDeLaPartie>;
 
 /** Où se tient `acteur` sous l'état `s` : le site de sa compagnie, celle du groupe sans place (`porteurDuFlow`, `ouSeTient`), sa portion de route sous
  *  la règle optionnelle `voyage-en-pleine-nature` (`ouEnChemin`),

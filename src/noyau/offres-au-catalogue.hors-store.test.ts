@@ -10,7 +10,8 @@ import type { Combatant } from '../engine/types';
 import { ACTION_CANDIDATES } from './actionRegistry';
 import { offresDeLActif, refusDuGeste } from './verbesDeLaBarre';
 import { ouvrirLeBanc } from './banc.testkit';
-import { CLE_D_OBJET, CLE_DE_SORT, poserDansBarre } from './dispositionConsole';
+import { CLE_D_OBJET, CLE_DE_SORT } from '../engine/barreDeCombat';
+import { poserDansBarre } from './dispositionConsole';
 import { emplacementsRapides } from './emplacementsRapides';
 import type { BattleState } from './etatDeBataille';
 

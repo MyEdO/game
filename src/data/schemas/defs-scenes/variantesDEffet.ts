@@ -59,6 +59,7 @@ import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
 import { waterAppliesToSchema } from '../defs/voyage/water-exposure';
 import type { ActeDuCorps } from '../../../engine/healing';
 import { opsExecutees } from '../grammaire/mecanique/opsExecutees';
+import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
 
 // ── Vocabulaire des effets ──────────────────────────────────────────────────────────────────────
 
@@ -99,6 +100,8 @@ export const massBattleSpecSchema = proseNommee(nommerChamps(affinerAvecCatalogu
   sceneEncounters: recordDIds('sceneDeBataille', ref(RENCONTRES_DE_LA_SCENE)).optional(),
   /** ADE II 28 l.25. */
   modificateurAllie: z.number().optional(),
+  /** ADE II 29 l.77 */
+  adversaires: listeCle(ref('groupe', undefined, CIBLE_D_APPARTENANCE), 'id', { min: { taille: 1, message: 'au moins un Groupe' } }).optional(),
 }), (lire) => {
   const cat = lire.catalogueLu('activities.json');
   // #6861
@@ -107,7 +110,7 @@ export const massBattleSpecSchema = proseNommee(nommerChamps(affinerAvecCatalogu
       for (const id of scenesSansRencontre(ids, sceneEncounters, cat()))
         ctx.addIssue({ code: 'custom', path: [...chemin], message: `La Scène de combat « ${id} », offerte ou imposée par une Scène offerte, n’a aucune rencontre désignée (« sceneEncounters »).` });
   };
-}), { nomDesAllies: { label: "nom des alliés" , texte: { regime: "designation"} }, nomDesEnnemis: { label: "nom des ennemis" , texte: { regime: "designation"} }, puissanceAlliee: { label: "puissance alliée" }, puissanceEnnemie: { label: "puissance ennemie" }, plannedRounds: { label: "Rounds prévus" }, scenes: { label: "Scènes" , texte: { regime: "technique"} }, situations: { label: "situations" , texte: { regime: "technique"} }, situationSize: { label: "taille de situation" }, sceneEncounters: { label: "rencontres de scène" , texte: { regime: "technique"} }, modificateurAllie: { label: "modificateur allié" } }), 'massBattle.terrain');
+}), { nomDesAllies: { label: "nom des alliés" , texte: { regime: "designation"} }, nomDesEnnemis: { label: "nom des ennemis" , texte: { regime: "designation"} }, puissanceAlliee: { label: "puissance alliée" }, puissanceEnnemie: { label: "puissance ennemie" }, plannedRounds: { label: "Rounds prévus" }, scenes: { label: "Scènes" , texte: { regime: "technique"} }, situations: { label: "situations" , texte: { regime: "technique"} }, situationSize: { label: "taille de situation" }, sceneEncounters: { label: "rencontres de scène" , texte: { regime: "technique"} }, modificateurAllie: { label: "modificateur allié" }, adversaires: { label: "Groupes ennemis", hint: "Ceux que les vaincus peuvent prendre en Animosité ou en Haine, avec la règle optionnelle « Acquisition de Traits psychologiques »" } }), 'massBattle.terrain');
 
 /** `ScheduleSpec` (`engine/clock.ts`) — échéance d'horloge, résolue par `scheduleAt` (source unique
  *  de `delayedEffect` ET `setObjective`). Étalée en SHAPE : `DelayedEffect` (manuscrit, ci-dessous) la
@@ -626,6 +629,8 @@ const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: s
     const dire = (path: string[], message: string) => ctx.addIssue({ code: 'custom', path, message: `engendrer : « ${gen.id} » ${message}` });
     const { genre } = gen.sortie;
     const lie = genre === 'heros' && gen.sortie.avec === true;
+    if (genre === 'heros' && gen.sortie.aGages) dire(['generateur'], 'se tire à l’engagement d’un compagnon');
+    if (genre === 'grimoire') dire(['generateur'], 'rend un grimoire, qui se tire à la naissance de l’objet');
     if (genre === 'pnj' && entityId === undefined) dire(['entityId'], 'rend un PNJ, « entityId » nomme le personnage qui le devient');
     if (genre !== 'pnj' && entityId !== undefined) dire(['entityId'], 'ne rend pas un PNJ, « entityId » est refusé');
     if (genre !== 'etablissement' && lieu !== undefined) dire(['lieu'], 'ne rend pas un établissement, « lieu » est refusé');

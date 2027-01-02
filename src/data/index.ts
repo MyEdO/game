@@ -147,6 +147,7 @@ export {
   seaNavigation,
   seaPerils,
   seaShanties,
+  petitsProdiges,
   semencesDeScene,
   shipConstruction,
   type ShipSize,

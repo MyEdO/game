@@ -208,7 +208,7 @@ const doc = document(
     ...champsDesVues,
   },
   {
-    enc: { label: 'Encombrement (objet)', hint: 'Encombrement propre du véhicule, vide : inconnu, ou il ne se porte pas' },
+    enc: { label: 'Encombrement (objet)', hint: 'Encombrement propre du véhicule, vide : il ne se porte pas ; un navire en a toujours un, qui pèse sur son renflouage' },
     chargement: {
       label: 'Chargement',
       hint: 'Points d’Encombrement que contient un véhicule terrestre ; en combat, les gens à bord y pèsent selon leur Taille',
@@ -258,6 +258,7 @@ const doc = document(
     affinerEntree: (entree) =>
       ouvrirPortees(affinerAvecCatalogues(entree.superRefine((v, ctx) => {
         const { id, ship: navire, manoeuvre, propulsions, voies, stations, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: unknown; manoeuvre?: number; propulsions?: unknown; voies: { voie: { id: string } }[]; stations?: { station: { id: string } }[]; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };
+        if (navire && (v as { enc?: number | null }).enc == null) ctx.addIssue({ code: 'custom', path: ['enc'], message: `${id} : un navire sans Encombrement propre ne se renfloue pas à son poids` }); // MDG 67 l.9
         if (amenagement && !ponts) ctx.addIssue({ code: 'custom', path: ['amenagement'], message: `${id} : un aménagement sans ponts` });
         else if (amenagement && ponts)
           for (const { chemin, message } of fautesDeLAmenagement(amenagement, ponts)) ctx.addIssue({ code: 'custom', path: ['amenagement', ...chemin], message: `${id} : ${message}` });

@@ -830,8 +830,7 @@ Pour un SYSTÈME de règles (ses termes), trois outils enchaînés, sans agent j
 > livre, `user-doctrine-une-entite-n-livres-n-variantes`) / republie**,
 > avec réf `<ABRÉV> NN l.X`. Sortie = un artefact DATÉ `docs/plans/AAAA-MM-JJ-<livre>-inventaire-entites.md`.
 > Puis **RÉCONCILIER** : chaque entité est soit déjà dans `src/data`, soit portée par un ticket. Rien
-> qui flotte. Le livre n'est « fait » que quand l'inventaire est soldé (précédent VDM :
-> `docs/plans/2026-07-22-vdm-inventaire-entites.md`, 460 entités → tickets #729-#735).
+> qui flotte. Le livre n'est « fait » que quand l'inventaire est soldé.
 
 `src/data/*.json` est la **source app-owned**, commitée, éditable au Compendium. Toute donnée
 mécanique tirée d'un nouveau livre s'ajoute **à la main** (ou via l'éditeur en jeu), jamais par

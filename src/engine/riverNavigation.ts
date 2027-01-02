@@ -50,6 +50,16 @@ export function riverWindEffect(force: string, dir: RiverWindDirId, cat: Catalog
   return rangee.effet[dir];
 }
 
+type Voilure = NonNullable<EntreeDuDataset<'navalTraits'>['ventDuFleuve']>;
+
+/** `effet`, le vent de direction `dir`, sous les `voilures` d'un bateau : leurs avantages ne se cumulent pas, la meilleure
+ *  compte ; un vent sans pourcentage ne leur donne rien. MSRC 39 l.125, l.133. PUR. */
+export function ventSousVoilure(effet: RiverWindEffect, dir: RiverWindDirId, voilures: readonly Voilure[]): RiverWindEffect {
+  const { pourcentage } = effet;
+  if (pourcentage === undefined || !voilures.length) return effet;
+  return { ...effet, pourcentage: Math.max(...voilures.map(({ [dir]: v }) => pourcentage * (v?.facteur ?? 1) + (v?.ajout ?? 0))) };
+}
+
 // ── Navigation (MSRC 27 l.5-11) ─────────────────────────────────────────────────────────────────────────
 
 /** La Compétence qui aide à naviguer sur les fleuves, les rivières et les canaux. MSRC 27 l.7 */

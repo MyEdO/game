@@ -55,11 +55,17 @@ export const REGLE_AA_ARMEMENT: Regle = {
   group: 'Combat', kind: 'flag', default: false,
 };
 
+/** Les plafonds des Difficultés combinées, les Difficultés extrêmes éteintes. LDB 14 l.93 ; EDO 81 l.57 */
+export const PLAFONDS_DE_DIFFICULTE: readonly Regle[] = [
+  { type: 'reglesOptionnelles', id: 'combat-plafond-malus-difficulte', label: 'Plafond des malus de Difficulté', citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+  { type: 'reglesOptionnelles', id: 'combat-plafond-bonus-difficulte', label: 'Plafond des bonus de Difficulté', citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
+  { type: 'reglesOptionnelles', id: 'difficultes-extremes', label: 'Difficultés extrêmes', citation: 'EDO 81 l.55-64', group: 'Tests', kind: 'flag', default: false, coeur: '4e' },
+];
+
 /** Les règles optionnelles qu'une passe d'armes lit, au-delà de celles de tout jet. LDB 14 l.93 ; LDB 62 l.170 ; CRB 036 l.195 */
 export const REGLES_DU_COMBAT: readonly Regle[] = [
   ...REGLES_DES_FLUX,
-  { type: 'reglesOptionnelles', id: 'combat-plafond-malus-difficulte', label: 'Plafond des malus de Difficulté', citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
-  { type: 'reglesOptionnelles', id: 'combat-plafond-bonus-difficulte', label: 'Plafond des bonus de Difficulté', citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
+  ...PLAFONDS_DE_DIFFICULTE,
   { type: 'reglesOptionnelles', id: 'combat-longueur-arme', label: 'Longueur d’arme', citation: 'LDB 62 l.170', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
   { type: 'reglesOptionnelles', id: 'combat-charme', label: 'Charme en combat', citation: 'LDB 09 l.103', maison: 'fixture', group: 'Combat', kind: 'flag', default: true, coeur: '4e' },
   { type: 'reglesOptionnelles', id: 'encercle-seuil', label: 'Seuil de l’Encerclé', citation: 'CRB 036 l.195', maison: 'fixture', group: 'Combat', kind: 'param', default: 3, min: 2, max: 8, coeur: '5e' },

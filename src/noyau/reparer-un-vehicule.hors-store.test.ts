@@ -212,6 +212,27 @@ describe('un véhicule brisé en route', () => {
     expect(offres()['avarie/essieu-brise/artisan']).toBe('bourseInsuffisante');
   });
 
+  it('entre deux héros, la part de chacun se règle au choix, suit au paiement de l’artisan, et s’éteint s’il échoue (#3004)', () => {
+    for (const [de, bourses] of [[REUSSI, [8, 9]], [RATE, [9, 9]]] as const) {
+      banc = ouvrirLeBanc();
+      avecLesFixtures();
+      arriverAbime({ ville: true, critiques: ['roues'], sait: [] });
+      const [h] = g().party;
+      banc.setState({ party: [h, { ...structuredClone(h), id: 'k', label: 'Second' }] });
+      g().reparerEnRoute('char');
+      const parts = () => zonesDeLEcran(g(), projeter(g(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(g()), null, null, [])['fenetre.corps']
+        .filter((e) => e.type === 'curseur').map((e) => [e.id, e.valeur]);
+      expect(parts()).toEqual([['part/h', 120], ['part/k', 120]]);
+      g().reglerLaPart('navire', 'k', 0);
+      expect(parts()).toEqual([['part/h', 240], ['part/k', 0]]);
+      avanceEtapeCascade(g, undefined, () => 'avarie/essieu-brise/artisan');
+      avanceEtapeCascade(g, () => de);
+      expect(g().partsReglees, 'éteint dès le Test, avant tout autre choix').toBeNull();
+      finir({});
+      expect([g().party.map((x) => totalDesBourses([x]).gold), g().partsReglees]).toEqual([bourses, null]);
+    }
+  });
+
   it.each(['au sac d’un héros', 'dans le véhicule'])('au village, la pièce de rechange %s se pose par la Conduite d’attelage et s’use', (ou) => {
     arriverAbime({ critiques: ['roues'], sait: [] });
     expect(offres()).toMatchObject({ 'avarie/essieu-brise/0': 'sansAtelierDAppareil', 'avarie/essieu-brise/1': 'sansMaterielDeBord' });

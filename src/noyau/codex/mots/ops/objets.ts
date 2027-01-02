@@ -9,7 +9,13 @@ import { t } from '../../../../i18n';
 import { estDebit, gainOuPerte, humanizeFormula, montantEnMonnaie, quantiteRemise, sansSigne } from '../nombres';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { effetDurableSchema, familleDEnginSchema, genreDArmeSchema, settlementSchema } from '../../../../data/schemas/grammaire/valeurs/enums';
-import { armourBypassCategorieSchema, magieDeLArmeSchema, matiereDObjetSchema, matiereViseeSchema } from '../../../../data/schemas/grammaire/valeurs/armure';
+import {
+  armourBypassCategorieSchema,
+  magieDeLArmeSchema,
+  matiereDArmureSchema,
+  matiereDObjetSchema,
+  matiereViseeSchema,
+} from '../../../../data/schemas/grammaire/valeurs/armure';
 import { auDebutDeLAventure, echeance, pendant } from '../portees';
 import { retraitsDits } from '../../../../engine/weaponDamage';
 import { giveTrappingLabel } from '../../../../engine/items/don';
@@ -28,7 +34,7 @@ export function testDeReperageLisible(r: NonNullable<Extract<GameOp, { op: 'inap
 export const MOTS_DES_OBJETS = {
   ap: (o, cat) => {
     const { perte, n } = gainOuPerte(o.amount, cat);
-    const pa = o.surLArmure ? t('codex.op.pa.surLArmure', { n }) : o.localisation ? t(perte ? 'codex.op.pa.localisation.perd' : 'codex.op.pa.localisation', { n, loc: HIT_LOCATION_LABELS[o.localisation] }) : t(perte ? 'codex.op.pa.perd' : 'codex.op.pa', { n });
+    const pa = o.surLArmure ? t(o.armure ? 'codex.op.pa.surLArmure.matiere' : 'codex.op.pa.surLArmure', { n, ...(o.armure ? { matiere: libelleDeValeur(matiereDArmureSchema, o.armure) } : {}) }) : o.localisation ? t(perte ? 'codex.op.pa.localisation.perd' : 'codex.op.pa.localisation', { n, loc: HIT_LOCATION_LABELS[o.localisation] }) : t(perte ? 'codex.op.pa.perd' : 'codex.op.pa', { n });
     return pa + (o.attackType ? t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) }) : '')
       + (o.matiere ? t('codex.op.pa.matiere', { matiere: libelleDeValeur(matiereDObjetSchema, o.matiere) }) : '') + (o.nonCumules ? t('codex.op.pa.nonCumules') : '') + echeance(o, cat);
   },
@@ -89,7 +95,8 @@ export const MOTS_DES_OBJETS = {
   grantWeapon: (o, cat) => o.profilDeLaForme ? t('codex.op.octroiDArme.profil', { nom: o.label }) : t('codex.op.octroiDArme', { nom: o.label, bf: o.plusBF ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) }),
   grantNaturalWeapon: (o, cat) => t('codex.op.octroiDArmeNaturelle', { nom: o.label, bf: o.plusBF !== false ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) }) + (o.value ? t('codex.op.octroiDArmeNaturelle.valeur', { n: o.value }) : ''),
   maxWeaponHands: (o, cat) => `${t('codex.op.mainsDArmeMax', { n: o.hands })}${pendant(o, cat)}`,
-  detruireLObjet: (o) => t(o.vise === 'objetUtilise' ? 'codex.op.objetDetruit.objetUtilise' : o.magique ? 'codex.op.objetDetruit.armeVisee.magique' : 'codex.op.objetDetruit.armeVisee'),
+  detruireLObjet: (o) => t(o.vise !== 'armeVisee' ? `codex.op.objetDetruit.${o.vise}` : o.magique ? 'codex.op.objetDetruit.armeVisee.magique' : 'codex.op.objetDetruit.armeVisee'),
+  planterLeBouclier: (o, cat) => t('codex.op.planterLeBouclier', { n: o.actions, qualites: o.qualities.map((q) => qualityRefLabel(q, cat)).join(', ') }),
   disarm: (o) => t(o.saisie ? 'codex.op.desarmement.saisie' : 'codex.op.desarmement'),
   removeShipPoste: (o) => t('codex.op.retraitDePoste', { familles: o.familles.map((f) => libelleDeValeur(familleDEnginSchema, f)).join(', ') }),
   light: (o, cat) => t('codex.op.lumiere', { n: humanizeFormula(o.radiusM, cat) }) + (o.feu ? t('codex.op.lumiere.feu') : '') + (o.perceLesTenebres ? t('codex.op.lumiere.perceLesTenebres') : ''),

@@ -31,6 +31,8 @@ import { touchActors } from '../combatOrParty';
 import { faitsDesVivres, navireVise } from '../navireOps';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Applique } from '../../engine/faits';
+import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
+import { garanti } from '../../lib/garanti';
 import { foulingEffects } from '../../engine/seaNavigation';
 import { navireIntact, sommeDesModificateurs } from '../../engine/seaVoyage';
 
@@ -148,11 +150,36 @@ function leverLesEtatsRepares(coque: Combatant, avant: readonly string[] | undef
   });
 }
 
-/** RECHARGE sur la coque neuve `hull` les avaries du navire `vessel` (`synchroniserAvariesDuNavire`) et les effets qu'il porte.
- *  HEPG 46 l.137 */
-export function rechargerLesAvariesDuNavire(hull: Combatant, vessel: CampaignVessel, cat: Catalogue): void {
+/** RECHARGE sur la coque neuve `hull` les avaries du navire `vessel` (`synchroniserAvariesDuNavire`), les effets qu'il porte et ses
+ *  Améliorations, leur Blindage posé. HEPG 46 l.137 ; MDG 56 l.41-43 */
+export function rechargerLeNavire(hull: Combatant, vessel: CampaignVessel, cat: Catalogue): void {
   synchroniserAvariesDuNavire(hull, vessel, cat);
   if (vessel.effets) hull.activeEffects = structuredClone(vessel.effets);
+  hull.upgrades = vessel.upgrades ? [...vessel.upgrades] : undefined;
+  hull.armour = blindageDuNavire(hull, vessel, cat);
+}
+
+/** Les PA de la coque `hull` du navire `vessel`, son Blindage rouillé quand elle est Salie. MDG 56 l.41-43. PUR. */
+const blindageDuNavire = (hull: Combatant, vessel: CampaignVessel, cat: Catalogue): Combatant['armour'] =>
+  ({ ...hull.armour, corps: hullArmourBonus(hullNavalTraits(hull, cat), (vessel.fouling?.niveau ?? 0) > 0, cat) });
+
+/** L'Amélioration `id` de la coque en trajet est abîmée, sur le navire de campagne comme sur elle. MSRC 39 l.35 */
+export function abimerLAmelioration(get: Get, set: Set, id: string): void {
+  const { travelPlan: plan, vessel } = get();
+  const coque = garanti(plan?.vehicle, id, 'coque en trajet');
+  const abimees = (upgrades: NavalTraitRef[] = []): NavalTraitRef[] =>
+    (upgrades.some((u) => u.id === id) ? upgrades.map((u) => (u.id === id ? { ...u, endommagee: true } : u)) : [...upgrades, { id, endommagee: true }]);
+  set({
+    travelPlan: { ...garanti(plan, id, 'trajet'), vehicle: { ...coque, upgrades: abimees(coque.upgrades) } },
+    ...(vessel && coqueDuNavireDeCampagne(plan, vessel) ? { vessel: { ...vessel, upgrades: abimees(vessel.upgrades) } } : {}),
+  });
+}
+
+/** Le Blindage de la coque en trajet suit les Salissures du navire de campagne. MDG 56 l.43 */
+export function accorderLeBlindage(get: Get, set: Set): void {
+  const { travelPlan: plan, vessel, catalogue } = get();
+  const coque = coqueDuNavireDeCampagne(plan, vessel);
+  if (plan && vessel && coque) set({ travelPlan: { ...plan, vehicle: { ...coque, armour: blindageDuNavire(coque, vessel, catalogue) } } });
 }
 
 /** Les Blessures critiques `criticals` de `coque`, au combat comme au trajet. MDG 70 l.41 */
@@ -181,8 +208,7 @@ export function voyageShip(get: Get<EtatObserve & Partial<CatalogueDeLaPartie>>,
   hull.camp = 'groupe';
   lierLaCoqueDeCampagne(hull, vessel);
   hull.label = nomDuNavire(vessel, cat); // #230 — le rendu reste keyé par creatureId
-  rechargerLesAvariesDuNavire(hull, vessel, cat);
-  hull.upgrades = vessel.upgrades ? [...vessel.upgrades] : undefined;
+  rechargerLeNavire(hull, vessel, cat);
   hull.saboteurDR = vessel.saboteurDR;
   hull.cargoEnc = chargeDuNavireDeCampagne(s, cat); // #243 — surcharge (cargoOverload) sur la manœuvre de trajet
   return { vessel, hull };
@@ -306,8 +332,9 @@ export interface NavireEnRoute {
   upgrades?: NavalTraitRef[];
   criticals?: string[];
   conditions?: Combatant['conditions'];
+  propulsionVoulue?: string;
 }
 
 export function navireDeLaCoque(hull: Combatant): NavireEnRoute {
-  return { vehicleId: hull.creatureId, upgrades: hull.upgrades, criticals: hull.critEntriesSuffered, conditions: hull.conditions };
+  return { vehicleId: hull.creatureId, upgrades: hull.upgrades, criticals: hull.critEntriesSuffered, conditions: hull.conditions, propulsionVoulue: hull.propulsionVoulue };
 }

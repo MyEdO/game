@@ -13,7 +13,6 @@ import {
   paquetDuJeu,
   toBrass,
   type Combatant,
-  type Id,
 } from '../../../src/noyau';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { refKey } from '../../../src/engine/careerSlots';
@@ -44,6 +43,7 @@ import { malepierre, PROFILS } from '../contenu';
 import { auLieu, ouvrirLaCampagne, PARTIE_RETENUE } from './bandes.testkit';
 import { devisDeTroc } from '../../../src/noyau/troc';
 import { applyTriggeredEffects } from '../../../src/noyau/declenchement';
+import type { Id } from '../../../src/data/schemas/grammaire/ref';
 
 const CATALOGUE = composerLeJeu(COMPOSITION);
 /** Par bande : ce que ne vend aucun établissement de la cité hors ceux des bandes qui l'ont aussi. */

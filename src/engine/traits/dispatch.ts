@@ -6,7 +6,8 @@
  */
 import { elanDe } from '../elan';
 import { isPrayerFamily } from '../combatFeatures/types';
-import { CHAR_KEYS, libelleDeDifficulte, type CharKey, type Combatant, type EffectSource } from '../types';
+import { CHAR_KEYS, libelleDeDifficulte, type CharKey, type Combatant, type CoverClass, type EffectSource } from '../types';
+import { couvertDepuisDifficulte, couvertLePlusProtecteur } from '../cover';
 import { TRAITS } from './registry';
 import { sizeGap, type SizeCategory, tailleCourante } from '../size';
 import { type TraitList, type TraitsDesignes } from '../statEntry';
@@ -521,3 +522,8 @@ export function runMultiplier(porteur: PorteurDeTraits | undefined, cat: Catalog
 export function traitSeesInDark(porteur: PorteurDeTraits | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitsAgissants(porteur).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.seesInDark);
 }
+
+/** Le couvert que les Traits du porteur emportent contre un tir, `deFace` ou d'ailleurs. Lustria 52 l.167 */
+export const couvertPorte = (traits: TraitsDesignes | undefined, deFace: boolean, cat: Catalogue = catalogueDuProcessus()): CoverClass =>
+  (traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.couvertPorte ?? [])
+    .reduce<CoverClass>((c, p) => couvertLePlusProtecteur(c, couvertDepuisDifficulte(deFace ? p.devant : p.ailleurs)), 'none');

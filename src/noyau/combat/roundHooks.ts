@@ -17,7 +17,7 @@ import { stepInteraction } from '../interactionDEtape';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { ev, journaliser } from '../combatLog';
 import { bonusDe } from '../../engine/characteristics';
-import { poserLEtat, isOutOfAction, hemorragieImmediate } from '../../engine/poseDesEtats';
+import { poserLEtat, isOutOfAction, hemorragieImmediate, taireLaParole } from '../../engine/poseDesEtats';
 import {
   hasCondition,
   tickDeath,
@@ -25,6 +25,7 @@ import {
   removeActiveEffects,
   suffoquerDesLaPose,
 } from '../../engine/conditions';
+import { sansVoix } from '../../engine/voix';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { findTableEntry } from '../../engine/tables';
@@ -527,6 +528,8 @@ export const TABLES = {
       run: ({ get, battle, sink }) => {
         const { catalogue } = get();
         for (const mort of battle.combatants) if (isOutOfAction(mort, catalogue)) for (const c of battle.combatants) clearPsychOf([c], mort.id, catalogue).forEach((e) => sink(e, c));
+        // LDB 10 l.95
+        for (const muet of battle.combatants) if (isOutOfAction(muet, catalogue) || sansVoix(muet, catalogue) !== null) for (const c of battle.combatants) taireLaParole([c], muet.id, catalogue).forEach((e) => sink(e, c));
         refreshAllDefendedPsych(battle.combatants, catalogue);
       },
     },

@@ -62,7 +62,7 @@ const auNiveau = (op: OpPassive, n: number): OpPassive =>
 
 /** `c` subit-il un État ? Un corps étranger logé dans une plaie (`blessureRetenueParPion`) n'en est pas un. */
 const subitUnEtat = (c: Combatant, cat: Catalogue): boolean =>
-  (c.conditions ?? []).some(({ id, value }) => (value ?? 1) > 0 && !entreeDe('etats', id, cat)?.blessureRetenueParPion);
+  c.conditions.some(({ id, value }) => (value ?? 1) > 0 && !entreeDe('etats', id, cat)?.blessureRetenueParPion);
 
 /** Les auras qu'émet `c` de lui-même : celles de ses Traits, de ses Talents effectifs, de ses effets actifs, puis de ses passifs, sans
  *  celles que ses États suspendent (`horsDesEtats`) ; celles de ses objets, `aurasDeLObjet`. */

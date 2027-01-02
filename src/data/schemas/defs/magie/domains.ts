@@ -2,8 +2,13 @@ import { nommerChamps } from '../../grammaire/meta';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire/prose';
 /** LDB 48. */
 import { z } from 'zod';
-import { couleurHexSchema, signeDeVoieSchema } from '../../grammaire/valeurs/apparence';
+import {
+  couleurHexSchema,
+  entityAppearanceSchema,
+  signeDeVoieSchema,
+} from '../../grammaire/valeurs/apparence';
 import { enumNomme, environnementDeSceneSchema } from '../../grammaire/valeurs/enums';
+import { domainCircumstanceSchema } from '../../grammaire/valeurs/circonstances';
 import { matiereDArmureSchema } from '../../grammaire/valeurs/armure';
 import { emblemeSchema } from '../../grammaire/valeurs/objets';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
@@ -13,13 +18,14 @@ import { effetDeclencheHorsSourcesSchema } from '../../grammaire/mecanique/usage
 import { flowTestSchema } from '../../grammaire/mecanique/tests';
 import { composantDuDomaineSchema } from '../../grammaire/incantation';
 import { presentationDuChoixSchema } from '../../grammaire/presentation';
+import { listeSansCle } from '../../grammaire/liste-sans-cle';
 import { idDe, ref, refOuSpec, refs } from '../../grammaire/ref';
 import { contrecoupSchema, foulePorteeSchema, surincantationHorsDuSortSchema, surmenageSchema, ventsAffaiblisSchema } from '../../grammaire/sort';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
-/** Clé de rôle d'une table déclarée par un Domaine (`tables`), visée par `domainTable` d'une rangée de miscast. VDM 10 l.239. */
-export const cleDeTableDuDomaineSchema = enumNomme({ arcaneMark: 'Marques Arcaniques' });
+/** Clé de rôle d'une table déclarée par un Domaine (`tables`), visée par `domainTable` d'une rangée de miscast. VDM 10 l.239 ; VDM 82 l.51-63 */
+export const cleDeTableDuDomaineSchema = enumNomme({ arcaneMark: 'Marques Arcaniques', personnaliteDuFamilier: 'Personnalité du familier' });
 
 export const file = 'domains.json';
 export const famille = 'entite';
@@ -27,40 +33,20 @@ export const famille = 'entite';
 /** Le passage qui porte un modificateur du Vent ou son annulation : adressé au livre, ou écrit ici. */
 const PROSE: ContexteProse = { type: 'domains', exigeProse: true };
 
+/** Un familier que crée le Domaine : sa fiche, et l'apparence qu'il y prend. VDM 82 l.23-30, l.112-179 */
+const familierDuDomaineSchema = nommerChamps(proseAdressable(z.strictObject({
+  creature: ref('creature'),
+  label: z.string().min(1),
+  appearance: entityAppearanceSchema,
+}), PROSE), {
+  creature: { label: 'Fiche' },
+  label: { label: 'Apparence', texte: { regime: 'designation' } },
+  appearance: { label: 'Rendu', hint: 'L’espèce et les couleurs que montre son pion' },
+  ...META_PROSE,
+});
+
 /** LDB 48. */
 export const missileBypassSchema = enumNomme({ metal: 'PA métalliques', nonMagic: 'PA non magiques' });
-
-/** VDM 22-27 ; VDM 11. */
-export const domainCircumstanceSchema = enumNomme({
-  'feu-proche': 'Proche d’un feu',
-  'volcan-actif': 'Volcan actif',
-  'ville-en-flammes': 'Ville en flammes',
-  charnier: 'Charnier',
-  'lieu-de-massacre': 'Lieu de massacre',
-  'lieu-sans-mort': 'Lieu sans mort',
-  'eau-abondante': 'Eau abondante',
-  'milieu-sec': 'Milieu sec',
-  'mois-sommerzeit': 'Mois de Sommerzeit',
-  'mois-vorgeheim': 'Mois de Vorgeheim',
-  'mois-ulriczeit': 'Mois d’Ulriczeit',
-  'mois-vorhexen': 'Mois de Vorhexen',
-  tour: 'Au sommet d’une tour',
-  'colline-elevee': 'Colline élevée',
-  'sommet-de-montagne': 'Sommet de montagne',
-  'en-vol': 'En vol',
-  'voyage-vers-equateur': 'Voyage vers l’équateur',
-  'metaux-abondants': 'Métaux abondants',
-  'temps-orageux': 'Temps orageux',
-  'temps-brumeux': 'Temps brumeux',
-  'temps-ensoleille': 'Temps ensoleillé',
-  'brise-legere': 'Brise légère',
-  ville: 'Ville',
-  cite: 'Cité',
-  'pleine-nature': 'Pleine nature',
-  'region-reculee': 'Région reculée',
-  middenheim: 'Middenheim',
-  'assistance-chantee': 'Assistance chantée d’un tiers',
-});
 
 /** Champs qu'une variante de `domains.json` republie (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`). CRB 070 l.71 ; CRB 071 l.9, l.143, l.219, l.295 ; CRB 072 l.9-11, l.81 */
@@ -108,11 +94,11 @@ const doc = document(
     extraSpells: refs('spell', { min: 1 }).optional(),
     /** LDB 50 l.9 ; EDOC 105 l.28 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** VDM 82 l.23-30 */
-    familiers: refs('creature', { min: 1 }).optional(),
+    /** VDM 82 l.23-30, l.112-179 */
+    formesDeFamilier: listeSansCle(z.array(familierDuDomaineSchema).min(1)).optional(),
     /** VDM 83 l.25-27, l.102-126 */
     empreinte: ref('talent').optional(),
-    /** VDM 10 l.239. */
+    /** VDM 10 l.239 ; VDM 82 l.51-63 */
     tables: z.partialRecord(cleDeTableDuDomaineSchema, idDe('table', 'tiree')).optional(),
 
     effects: z.array(effetDeclencheHorsSourcesSchema).optional(),
@@ -178,6 +164,8 @@ const doc = document(
       /** Circonstances dont UNE suffit à déclencher le modificateur, signées par l'appelant.
        *  ABSENT = permanent. */
       when: z.array(domainCircumstanceSchema).min(1).optional(),
+      /** VDM 41 l.31 ; VDM 59 l.27 ; VDM 65 l.23-25 */
+      unless: z.array(domainCircumstanceSchema).min(1).optional(),
 
       cancelledBy: nommerChamps(proseAdressable(z.strictObject({
         circumstance: domainCircumstanceSchema,
@@ -198,6 +186,7 @@ const doc = document(
       tests: { label: 'Tests' },
       dr: { label: 'DR' },
       when: { label: 'condition' },
+      unless: { label: 'sauf', hint: 'Les circonstances qui écartent le modificateur' },
       cancelledBy: { label: 'annulation' },
       source: { label: 'source' },
       ...META_PROSE,
@@ -223,7 +212,7 @@ const doc = document(
     famille: { label: 'Famille d’incantation', hint: 'Famille dont les Sorts, sans Domaine propre, relèvent de ce Domaine pour les bâtons, les parchemins et la Focalisation' },
     extraSpells: { label: 'Sorts supplémentaires', hint: 'Sorts sans Domaine propre que le Talent Magie des Arcanes de ce Domaine ouvre', inverseCodex: { detail: 'Sort supplémentaire' } },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur d’un Talent ou d’un Trait qui nomme ce Domaine' },
-    familiers: { label: 'Familiers créables', hint: 'Fiches de familier qu’un lanceur du Domaine peut créer ; absentes : aucune', inverseCodex: true },
+    formesDeFamilier: { label: 'Familiers créables', hint: 'Fiches de familier qu’un lanceur du Domaine peut créer, et l’apparence que chacune y prend ; absentes : aucune', inverseCodex: { type: 'creature', portee: 'directe' } },
     empreinte: { label: 'Talent d’empreinte', hint: 'Talent « Empreint de (Vent) » que reçoit un familier créé sous le Domaine ; absent : aucun', inverseCodex: true },
     tables: { label: 'Tables associées', hint: 'Tables de tables.json déclarées par le Domaine, par clé de rôle' },
     effects: { label: 'Effets déclenchés', hint: 'Effets à la touche d’un Sort du Domaine' },

@@ -519,6 +519,23 @@
     }
   },
   {
+    "id": "epreuve-du-parasite",
+    "type": "stakes",
+    "label": "Épreuve du parasite",
+    "cascade": "nuit",
+    "template": "Au pourcentage annoncé ou moins, le parasite survit au poison. Au-dessus, il meurt, et le Personnage guérit le lendemain.",
+    "form": "descripteur",
+    "source": {
+      "book": "lustria",
+      "page": 188,
+      "note": "Lustria 79 l.169"
+    },
+    "rule": {
+      "id": "symptomes-des-maladies",
+      "type": "regle"
+    }
+  },
+  {
     "id": "dessoulage",
     "type": "stakes",
     "label": "Dessoûlage",
@@ -753,6 +770,20 @@
     }
   },
   {
+    "id": "fleuve-allure",
+    "type": "stakes",
+    "label": "Tenir l’allure",
+    "cascade": "voyage",
+    "template": "Échec : le bateau ne garde que {echec} % de sa vitesse ce jour-là, {impressionnant} % sur un Échec Impressionnant. Échec Stupéfiant : la coque est abîmée jusqu’à sa réparation au chantier.",
+    "form": "descripteur",
+    "entryCategory": "navalTraits",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 64,
+      "note": "MSRC 39 l.35"
+    }
+  },
+  {
     "id": "fleuve-chavirage",
     "type": "stakes",
     "label": "Retirer la voile (chavirage)",
@@ -824,6 +855,23 @@
     "id": "fleuve-peril-detection",
     "type": "stakes",
     "label": "Détection d’un péril",
+    "cascade": "voyage",
+    "template": "Échec : l’écueil vu trop tard, un Test d’Agilité l’évite encore.",
+    "form": "descripteur",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 31,
+      "note": "MSRC 31 l.19"
+    },
+    "rule": {
+      "id": "navigation-rochers",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "fleuve-ecueil-evitement",
+    "type": "stakes",
+    "label": "Évitement d’un écueil",
     "cascade": "voyage",
     "template": "Échec : {damage} Dégâts à la coque.",
     "form": "descripteur",
@@ -1455,6 +1503,23 @@
       "book": "mer-des-griffes",
       "page": 109,
       "note": "MDG 65 l.25"
+    }
+  },
+  {
+    "id": "mer-lever-l-ancre",
+    "type": "stakes",
+    "label": "Ancre à lever",
+    "cascade": "voyage",
+    "template": "Tant que l'ancre n'est pas levée, le navire reste sur place et le poursuivant gagne du terrain.",
+    "form": "descripteur",
+    "rule": {
+      "id": "lever-l-ancre",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 97,
+      "note": "MDG 56 l.21"
     }
   },
   {
@@ -3084,6 +3149,40 @@
       "book": "livre-de-base",
       "page": 136,
       "note": "LDB 10 l.362"
+    }
+  },
+  {
+    "id": "feinte-test",
+    "type": "stakes",
+    "label": "Feinte",
+    "cascade": "flux",
+    "template": "Test opposé Corps à corps (Escrime) contre Corps à corps — gagné : le DR de la Feinte s’ajoute à votre prochaine attaque contre cet adversaire, avant la fin du prochain Round.",
+    "form": "descripteur",
+    "rule": {
+      "id": "feinte",
+      "type": "talent"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 137,
+      "note": "LDB 10 l.451"
+    }
+  },
+  {
+    "id": "baratiner-test",
+    "type": "stakes",
+    "label": "Baratiner",
+    "cascade": "flux",
+    "template": "Test opposé Charme contre Intelligence — gagné : l’adversaire est Sonné, une fois de plus par niveau du Talent, et ne fait que vous écouter.",
+    "form": "descripteur",
+    "rule": {
+      "id": "baratiner",
+      "type": "talent"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 133,
+      "note": "LDB 10 l.95"
     }
   },
   {
@@ -8315,6 +8414,40 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 59,
       "note": "MSRC 37 l.269-277"
+    }
+  },
+  {
+    "id": "etape-rencontre-faux-nautonier",
+    "type": "stakes",
+    "label": "Le faux nautonier",
+    "cascade": "voyage",
+    "template": "Échec : le bateau suit le nautonier.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 79,
+      "note": "MSRC 42 l.19-21"
+    }
+  },
+  {
+    "id": "etape-rencontre-balises-deplacees",
+    "type": "stakes",
+    "label": "Des balises sur l’eau",
+    "cascade": "voyage",
+    "template": "Échec : le bateau suit les balises.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 79,
+      "note": "MSRC 42 l.9-13"
     }
   },
   {

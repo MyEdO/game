@@ -30,7 +30,6 @@ import {
   activeSymptoms,
   contractDiseaseOnce,
   diseaseBlesseCount,
-  entreeDeDureeDeMaladie,
   guerison,
   idsDuNoeud,
   maladieDeclaree,
@@ -40,6 +39,7 @@ import {
   type OuvreurDeTemps,
   type TempsDu,
 } from './disease';
+import { entreeDeDureeDeMaladie } from './faitsDeMaladie';
 import {
   cycleDeFiche,
   cycleDuSymptome,
@@ -56,7 +56,7 @@ import { dawnMinute, MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';
 import { momentDeLaRecuperation } from './regimeDesBlessures';
 import { applyHealWounds, cappedHealAmount, guerisonReservee, soinBloqueAZero } from './healing';
-import { guerisonEnPlus } from './combatFeatures/dispatch';
+import { enPlusParNiveau } from './combatFeatures/talents';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { libelleDeLaCible, refLabel } from '../data/schemas/catalogue/libelles';
@@ -80,7 +80,7 @@ export function testDeRecuperation(c: Combatant, jour: number, nuit: Difficulty 
 
 /** États qui empêchent un repos réparateur. LDB 16 l.105 */
 function unstable(c: Combatant, cat: Catalogue): boolean {
-  return (c.conditions ?? []).some(({ id }) => !!entreeDe('etats', id, cat)?.aStabiliserAvantLeRepos && hasCondition(c, id, cat));
+  return c.conditions.some(({ id }) => !!entreeDe('etats', id, cat)?.aStabiliserAvantLeRepos && hasCondition(c, id, cat));
 }
 
 /** Le motif d'un repos qui ne rend aucune Blessure (`rest.refus.<motif>`). */
@@ -298,14 +298,14 @@ interface JourDeRecuperation {
 function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean } | null, be: number, a: Applique, cat: Catalogue, jour: JourDeRecuperation): void {
   if (refusDeRecuperation(c, cat) !== null || c.wounds.current >= c.wounds.max) return;
   const rendues = (roll?.success ? Math.max(0, roll.sl) + be : 0) + jour.journeesDeRepos * be;
-  const gain = roll && rendues > 0 ? rendues + guerisonEnPlus(c, cat) : rendues;
+  const gain = roll && rendues > 0 ? rendues + enPlusParNiveau(c, 'guerisonEnPlus', cat) : rendues;
   const montant = cappedHealAmount(c, Math.min(gain, jour.blessuresARecuperer ?? gain), cat) - diseaseBlesseCount(c, cat);
   if (montant > 0) applyHealWounds(c, montant, a, { wake: jour.blessuresARecuperer !== undefined }, cat);
 }
 
 /** Les États qu'une nuit rendrait à `c` (`renduParLeRepos`) et leurs pions. LDB 18 l.336 ; LDB 20 l.139, l.182 */
 const fatigueADelasser = (c: Combatant, cat: Catalogue): { etat: string; pions: number }[] =>
-  isDeprived(c) ? [] : [...new Set((c.conditions ?? []).map(({ id }) => id))]
+  isDeprived(c) ? [] : [...new Set(c.conditions.map(({ id }) => id))]
     .filter((id) => entreeDe('etats', id, cat)?.renduParLeRepos)
     .map((etat) => ({ etat, pions: stacks(c, etat, cat) - derivedStacks(c, etat, cat) }))
     .filter(({ pions }) => pions > 0);

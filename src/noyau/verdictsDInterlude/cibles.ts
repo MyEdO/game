@@ -57,6 +57,7 @@ import { conditionCtxDe } from '../bourseFlow';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
 import type { CompositionDActivite } from './composition';
+import type { Jeu } from '../etat';
 import type { EtatDInterlude } from './etat';
 import type { ObjetCompose, objetsAuNoir } from './objetCompose';
 
@@ -85,8 +86,8 @@ export interface CiblesDActivite {
   traitsPsy: TraitPsyChoisissable[];
   /** Les objets à écouler. DSLF 040 l.11 */
   aEcouler: ItemInstance[];
-  /** Les objets à graver (`objetsAGraver`). DPG 33 l.7 */
-  aGraver: ItemInstance[];
+  /** Les objets où poser une Qualité (`supportsDePose`). DPG 33 l.7 ; LSS 42 l.95 */
+  supports: ItemInstance[];
 }
 
 /** La réussite de `def` retire-t-elle un Trait psychologique au choix du joueur ? ADE II 34 l.11 */
@@ -312,8 +313,8 @@ export function opsHorsDeLEchec(flow: Flow): GameOp[] {
 
 /** Refus d'une Activité dont la RÉUSSITE, sous la cible choisie, n'aurait rien à changer au héros, ou dont le soin de Blessure
  *  critique, tiré ou non, n'en trouverait aucune (`reussiteSansObjet`, jugée avant le jet). ACE 93 l.15, ADE II 34 l.11 */
-export function refusDeReussiteSansObjet(h: Combatant, def: ActivityDef, opts: CiblesChoisies): RaisonDuRefus | null {
-  const ctx = { avantLeJet: true, source: { kind: 'activite', id: def.id } } as const;
+export function refusDeReussiteSansObjet({ gameTime: now }: Pick<Jeu, 'gameTime'>, h: Combatant, def: ActivityDef, opts: CiblesChoisies): RaisonDuRefus | null {
+  const ctx = { now, avantLeJet: true, source: { kind: 'activite', id: def.id } } as const;
   const raison = reussiteSansObjet(h, opsCiblees(opsDeReussite(def), viseDuTrait(h, opts.traitPsy)), ctx)
     ?? reussiteSansObjet(h, [...opsRetenues(def.flow, (n) => n.op === 'cureCriticalWound')] as unknown as GameOp[], ctx);
   return raison ? { motif: 'reussiteSansObjet', qui: nomDe(h), activite: dataLabel(def.label), sansObjet: raison } : null;

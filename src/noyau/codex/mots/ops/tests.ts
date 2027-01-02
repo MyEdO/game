@@ -99,6 +99,7 @@ export const MOTS_DES_TESTS = {
       + (o.prochainTest.ouContexte ? t('codex.op.reussiteDOffice.ouContexte', { contexte: libelleDeValeur(contexteDeTestSchema, o.prochainTest.ouContexte) }) : '');
     return (o.skills ? t('codex.op.reussiteDOffice', { competences: nommees(o.skills) }) : t('codex.op.reussiteDOffice.tout'))
       + (o.contre ? t('codex.op.reussiteDOffice.contre', { competences: nommees(o.contre) }) : '')
+      + (o.menaces ? t('codex.op.reussiteDOffice.menaces', { menaces: o.menaces.map((id) => refLabel('talents', { id: 'resistance', spec: id }, undefined, cat)).join(', ') }) : '')
       + (o.when ? t('codex.op.modificateurDeTest.condition', { condition: humanizeCondition(o.when, [], false, cat) }) : '');
   },
   handGate: (o, cat) => t('codex.op.mainRequise', { etat: stateItal(o.tantQue.id, cat) }),

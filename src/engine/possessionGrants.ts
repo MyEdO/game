@@ -9,7 +9,9 @@ import type { Possession, PossessionInput } from './possession';
 import { jaugesNeuves } from './jauges';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { DiceSpec } from './dice';
+import type { MentionDuPorteur } from './types';
 import { enPieces, type Money } from './money';
+import { nomAuDeDeLaDotation } from '../data/schemas/catalogue/libelles';
 
 /** Le nombre d'unités qu'une ref de dotation donne : `count.fixed`, `count.roll` par `jet` (le total des dés, que
  *  l'appelant roule ou a gardé, #663), sinon 1. */
@@ -52,4 +54,14 @@ export function possessionGrantsFromRefs(refs: TrappingRef[], ownerId: string, j
     for (let i = 0; i < n; i++) grants.push(neuve());
   }
   return grants;
+}
+
+/** Les dotations de possession de `refs` en mentions, pour un PNJ : l'équipement de sa Carrière se répertorie, sans entrer au
+ *  registre des possessions du groupe. `jet` : `compteDeLaDotation`. EDO 79 l.15 ; MyEdO/game#3004 */
+export function mentionsDesPossessions(refs: readonly TrappingRef[], jet: (de: DiceSpec, ref: TrappingRef) => number, cat: Catalogue): MentionDuPorteur[] {
+  return refs.flatMap((ref) => ('type' in ref ? [{
+    nature: ref.type === 'creature' ? 'bete' as const : 'vehicule' as const,
+    label: nomAuDeDeLaDotation(ref, cat),
+    nombre: compteDeLaDotation(ref, (de) => jet(de, ref)),
+  }] : []));
 }

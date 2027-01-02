@@ -17,7 +17,7 @@ import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import type { ChoixDeDotation } from './trappingChoices';
 import type { RegimeDeBord } from './disease';
-import type { ActionId } from '../data/index';
+import type { DispositionConsole } from './barreDeCombat';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { MenaceId } from './menace';
 import type { Elan } from './elan';
@@ -107,22 +107,24 @@ export type Availability = (typeof AVAILABILITIES)[number];
 /** L'objet d'un ouvrage : un Équipement du catalogue, ou un engin de siège. LDB 23 l.74 ; DPG 33 l.29 */
 export interface ObjetOuvre { type: 'trapping' | 'engin'; id: string }
 /** Un ouvrage qu'un héros mène d'un interlude à l'autre (`Combatant.ouvrages`) : l'Activité qui l'a engagé, ses DR réunis
- *  (`fait`) sur ceux à réunir (`cible`), et ce qu'il fait — un objet du catalogue (`objet`), une rune sur un objet possédé
- *  (`rune`), ou un travail à DR fixe aux `options` prises, par groupe. LDB 23 l.74-100 ; LSS 42 l.15-73 ; DPG 33 l.7 */
+ *  (`fait`) sur ceux à réunir (`cible`), et ce qu'il fait — un objet du catalogue (`objet`), une Qualité sur un objet possédé
+ *  (`pose`), ou un travail à DR fixe aux `options` prises, par groupe. LDB 23 l.74-100 ; LSS 42 l.15-106 ; DPG 33 l.7 */
 export interface OuvrageEnCours {
   uid: string;
   activite: string;
   fait: number;
   cible: number;
+  /** Les degrés d'échec de ses Tests manqués, d'un travail qui les compte (`ouvrage.degresDEchec`). DSLF 041 l.99 */
+  echecs?: number;
   /** `spec`, le Sort ou le Groupe qu'il portera ; `composant`, l'état des pièces versées et si l'une fut prise sur une
    *  dépouille (ZI 47 l.15-33, ZI 48 l.49) ; une invention y vit aussi, son Plan réussi : `aConstruire` jusqu'à
    *  l'engagement de sa Construction, `drDuPlan` les DR du Plan ajoutés à chacun de ses Tests (CRB 048 l.163-170) ;
    *  `concoction`, le Talent qui le mène sans atelier (`ItemInstance.concoction`) ; `brassage`, la voie d'une potion (VDM 75 l.238-245) ; `sort`, `enc` et `sansAleas`, ce qu'y laisse
    *  l'op `ouvrageEnCours`. CRB 021 l.149 ; HEPG 45 l.87-215 */
   objet?: { id: Id<'trapping'>; spec?: string; atouts: string[]; defauts: string[]; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; aConstruire?: true; drDuPlan?: number; concoction?: string; brassage?: { voie: string }; sort?: 'pris' | 'rouvert'; enc?: number; sansAleas?: true };
-  /** La rune, son argument, la phrase qu'elle retient et le défaut pris contre des DR, sur l'exemplaire `objet`. DPG 33 l.7, l.49 ;
-   *  DPG 34 l.53, l.271 */
-  rune?: { id: Id<'quality'>; objet: ObjetOuvre & { uid: string }; spec?: string; phrase?: string; defaut?: true };
+  /** La rune ou l'Atout de Fabrication, sur l'exemplaire `objet` ; d'une rune, son argument, la phrase qu'elle retient et le défaut
+   *  pris contre des DR. DPG 33 l.7, l.49 ; DPG 34 l.53, l.271 ; LSS 42 l.95 */
+  pose?: { id: Id<'quality'>; objet: ObjetOuvre & { uid: string }; spec?: string; phrase?: string; defaut?: true };
   options?: Record<string, string[]>;
   /** Le Test qui précède ses DR (`ouvrage.prealable`) reste à réussir. VDM 21 l.113 */
   aPreparer?: true;
@@ -225,29 +227,6 @@ export interface EchecDuTestDAgir { ops: import('../data/schemas/grammaire/mecan
 export const memeLancer = (a: EffectSource | undefined, b: EffectSource | undefined): boolean =>
   !!a?.lancer && !!b?.lancer && a.kind === b.kind && a.id === b.id && a.lancer.parId === b.lancer.parId;
 
-/** Le rang d'un EMPLACEMENT RAPIDE de la barre de combat, sa touche avec lui. */
-export type RangRapide = 0 | 1 | 2 | 3 | 4 | 5;
-
-/** UNE case posée : l'action du registre (`src/data/actions.json`) et la CLÉ DÉCLARÉE de la case,
- *  qui distingue les N cases d'une même action (`sort-<spellId>`, `avantage-<skillId>`,
- *  `q-objet-<trappingId>`, `q-parchemin-<trappingId>/<spellId>`, `attaque-<attackId>`, `soi-<maneuverId>`), l'id de
- *  l'action pour celle qui s'offre une seule fois.
- *  Cette clé est une identité de MODÈLE, déclarée au site de la case — jamais un uid d'INSTANCE
- *  (boire une potion changerait l'uid et tuerait l'adresse), jamais un libellé. */
-export interface EntreeBarre {
-  actionId: ActionId;
-  cle: string;
-}
-
-/** CE QUE PORTENT les emplacements rapides, PAR RANG : `null` = case vidée par le joueur, rang ABSENT = case encore
- *  libre, que la déduction garnit. Objet creux, jamais un tableau à trous : le snapshot de partie sérialise en JSON, où un
- *  trou deviendrait `null`, donc « vidée ». `connues` : l'identité (`cleEntree`) de chaque entrée posée un jour, que la
- *  déduction n'écrit pas une seconde fois. Écriture : `poserDansBarre` du noyau (`src/noyau/dispositionConsole.ts`). */
-export interface DispositionConsole {
-  rangs: Partial<Record<RangRapide, EntreeBarre | null>>;
-  connues: string[];
-}
-
 /** Un personnage, une créature, un véhicule ou une structure en jeu. */
 export interface Combatant {
   id: string;
@@ -293,6 +272,8 @@ export interface Combatant {
    *  d'équipage de VOYAGE (Progression, Orientation… `bandeDEquipage.rangeesDEquipage`, #214) — en
    *  voyage, la valeur vient de `CampaignVessel.saboteurDR`, recopiée sur la coque de trajet (`voyageShip`). */
   saboteurDR?: number;
+  /** La propulsion qu'a choisie le groupe pour le trajet de cette coque mixte (`propulsionAvarieeDuNavire`) ; absente : sa première. MDG 60 l.7-9 */
+  propulsionVoulue?: string;
   /** Coque/navire : Encombrement de la CARGAISON en cale (MDG 54 l.69-76) — recopié de `CampaignVessel.cargo`
    *  sur la coque de trajet/combat, source de la SURCHARGE (−M/−DR Manœuvre par palier, `cargoOverload`).
    *  Absent = cale vide (aucune surcharge). #243. */
@@ -495,6 +476,8 @@ export interface Combatant {
   servisCeRound?: string[];
   /** Dissipation (LDB 46 l.159 : « un seul Sort chaque Round ») — Contre-sort déjà tenté ce Round. */
   dispelledThisRound?: boolean;
+  /** A fait un Test de magie ce Round. EDOC 105 l.17 */
+  incanteCeRound?: true;
   characteristics: Characteristics;
   /** Points de Blessure (#1463). `max` = `effectiveMaxWounds` : formule du profil courant + porteurs +
    *  `ecart`, marqué (`MaximumDesBlessures`), écrit par ses seules fabriques ; `current` = PB restants ;
@@ -536,6 +519,8 @@ export interface Combatant {
   /** Ses sorts connus sans Domaine propre, communs ou à plusieurs Vents, par Domaine sous lequel il les retient, écrits
    *  par `retenirLeSort` ; un sort sans inscription l'est sous tous ceux qu'il pratique. HEPG 35 l.27-29 */
   sortsParDomaine?: Partial<Record<string, string[]>>;
+  /** Les petits prodiges qu'il connaît, `id` de `petits-prodiges.json`. ADE3 79 l.13 */
+  prodiges?: string[];
   /** Points de Péché (LDB 40 l.30-36) — Bienheureux ayant violé les commandements de
    *  son dieu. Octroyés par le MJ/l'auteur (Effet `giveSin`), jamais inventés ; pas de
    *  maximum ; chaque jet de Colère des dieux en retire 1 (l.52). Persisté entre combats. */
@@ -649,8 +634,8 @@ export interface Combatant {
   mutations?: import('./corruption').Mutation[];
   /** Damné : il sort de la rencontre (`sortirDeLaRencontre`), puis du groupe (`emporterLesSortants`). LDB 19 l.87-89 */
   damned?: boolean;
-  /** À la retraite, son Ambition accomplie : il quitte le groupe hors rencontre (`laisserPartirLesSortants`), devenu PNJ.
-   *  LDB 06 l.482-484, l.524 */
+  /** À la retraite, son Ambition accomplie, ou parti de lui-même (op `quitterLeGroupe`) : il quitte le groupe hors rencontre
+   *  (`laisserPartirLesSortants`), devenu PNJ. LDB 06 l.482-484, l.524 ; VDM 19 l.102 */
   retraite?: true;
   /** Trauma psychologique « Cauchemars », éprouvé chaque nuit (LDB 21 l.95). Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
   nightmares?: boolean;
@@ -807,6 +792,8 @@ export interface Combatant {
   /** L'auteur de la dernière mise hors de combat (`isOutOfAction`) ou chute à 0 Blessure, écrit par la primitive de bascule
    *  (`basculerHorsDeCombat`) ; `null` quand le chemin n'en a pas. #5347 */
   misHorsDeCombatPar?: string | null;
+  /** Ceux qui lui ont ôté au moins une Blessure dans la rencontre (`basculerHorsDeCombat`). ADE3 81 l.11 */
+  blessePar?: string[];
   /** La cause de sa dernière chute à 0 Blessure, quand le chemin la dit : celle qu'`onZeroWounds` porte (`zeroNotifie`).
    *  EDOC 104 l.52 */
   reduitAZero?: { source?: EffectSource };
@@ -954,6 +941,8 @@ export interface Combatant {
   engagedWith?: string[];
   /** Ceux avec qui ce combattant était encore Engagé à la fin du Round passé (`decayEngagement`). AA 85 l.28 */
   engagesDuRoundPasse?: string[];
+  /** Le bouclier qu'il plante ou qu'il a planté en couvert (`engine/abriPlante.ts`). AA 52 l.13-15 */
+  abri?: import('./abriPlante').AbriPlante;
   /** IDs avec qui une attaque de mêlée a été échangée CE Round (upkeep de fin de Round,
    *  parallèle à gainedAdvThisRound) → sert à purger l'Engagement périmé (LDB 13 l.171). */
   meleeThisRound?: string[];

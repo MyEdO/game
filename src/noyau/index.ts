@@ -45,14 +45,22 @@ export { activiteDeMecenat } from './verdictsDInterlude/offre';
 export { humanizeRefus, libelleDeLaFermeture } from './codex/refus';
 export { distanceEnMots } from './codex/mots/conditions';
 export { fragmentDeRecuperation, humanizeSansObjet } from './codex/mots/sansObjet';
-export { dessinDuSort, dessinDuSortALaCouleur } from './dessinDuSort';
-export { presentationDeLEntree, presenteeDeLaRef, revenusDeLEntreprise, sortPresente, type EntreePresentee, type SortPresente } from './presentation';
+export { dessinDuProdige, dessinDuSort, dessinDuSortALaCouleur } from './dessinDuSort';
+export {
+  GRAVURE_DE_L_ETUDE,
+  presentationDeLEntree,
+  presenteeDeLaRef,
+  revenusDeLEntreprise,
+  sortPresente,
+  type EntreePresentee,
+  type SortPresente,
+} from './presentation';
 export { humanizeLevee, humanizeOp } from './codex/humanize';
 export { gardeDite, humanizeFlowSentence } from './codex/mots/flux';
 export { jusquAuxPenitences } from './codex/mots/portees';
 export { libelleDeLEntite, libelleDeLEvenement, humanizeSommeil } from './codex/mots/noms';
 export { opRow } from './codex/opRows';
-export { direLaVO } from './codex/effetEnClair';
+export { direLaVO, effetDuProdige } from './codex/effetEnClair';
 export { libelleDuTeste, sourceDeLaGraine } from './rollSeam';
 export { opposedAttackerLabel, stepDetail, stepPrecision } from './libellesDeJet';
 export { surfaceDesEtapes } from './surfaceDesJets';
@@ -182,7 +190,7 @@ export { objectifsEnVue, vueDuSiege } from './objectifsSecrets';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
 export { refusDuSiege, verbesDInvite } from './intentionsDeSiege';
 export { DESIGNATIONS, type Designation, type IdDEntiteDeScene, type IdDeHeros } from './designations';
-export { refusDeDesignerLeMeneur } from './marcheDuGroupe';
+export { refusDeDesignerLeMeneur, gesteDeLaPorte } from './marcheDuGroupe';
 export { gestesDExploration, gestesDuMobileDuTour, type GesteDExploration, gestesDesPortes } from './gestesDExploration';
 export { apercuDuPreview, apercuSurLaCible, couvertDeLApercu } from './apercusDuCiblage';
 export { consigneDuCiblage } from './targetingModes';
@@ -227,8 +235,7 @@ export {
 export { altitudeDeLaScene, type AltitudeDeLaScene } from './monde/altitude';
 export type { SolBati } from './monde/terrasses';
 export { lotsDuTerrain } from './monde/bati/ouvragesDeTerre';
-export { estUneVitre, type LotDeBati, type PointDeBati, type PorteeDeLot } from './monde/bati/atelier';
-export { porteeDe, trianglesDeLaFace } from './monde/bati/atelier';
+export { estUneVitre, type LotDeBati, type PointDeBati, type PorteeDeLot, porteeDe, trianglesDeLaFace } from './monde/bati/atelier';
 export { atelierDuMorceau, dehorsDuBati, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { preparerEmpreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
@@ -384,9 +391,8 @@ export {
   surelevationMaximale,
 } from './edition/meublesDuTrace';
 export { meublerLesNiveauxVides } from './edition/mobilierDuTrace';
-export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
 export { decoupeDOffice } from './monde/batiment/trainsDeVie';
-export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
+export { mobilierDOffice, type MaisonDOffice, type MeubleDOffice } from './monde/batiment/mobilierDOffice';
 export { habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
 export { DISPOSITIONS, planterLeSol } from './edition/plantationDesSols';
 export { cloisonnerLesNiveaux } from './edition/piecesDuTrace';
@@ -425,7 +431,7 @@ export { FACADE_DEFS } from './monde/facades/_registry.generated';
 export { musiqueDeLaPartie } from './musiqueDeLaPartie';
 export { POSITION_D_ORNEMENT } from './sceneEdit/architecture';
 export { toitureEffective } from './sceneEdit/toitures';
-export { corpsMontre, creatureMontree, ficheDEntite, ficheNommee, nomDEntite, pnjDuRegistre } from './monde/sceneNpc';
+export { corpsMontre, creatureMontree, ficheDEntite, ficheNommee, nomDEntite, pnjDuRegistre, nomDIndividu } from './monde/sceneNpc';
 export { ambitionsDeLaPartie, objetDuNarratif, objetsInstanciablesDuProjet, presetDuNarratif } from './monde/resolveursDuNarratif';
 export {
   calquesAStocker,
@@ -457,7 +463,6 @@ export {
 export { reposDeScene } from './monde/sceneDeLaPartie';
 export { echelleDe, estContinue, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 export { portesBatiesAuContact } from './monde/roomPortals';
-export { gesteDeLaPorte } from './marcheDuGroupe';
 export { isRoomZone } from './monde/rooms';
 export { contourDeLaPart, sceneZoneTiles, type PartDeZone } from './monde/zones';
 export {
@@ -549,7 +554,9 @@ export { fenetreDesSoinsDuRound, gesteDeSoins, REGLAGES_DES_SOINS_DU_ROUND } fro
 export { gesteDeDetermination } from './combat/determination';
 export { gesteDIncantation } from './combat/gestes/magie';
 export { offresDesGestesOfferts } from './combat/gestes/offerts';
-export { autresCarrieres, buildAdvancementView, changementVers, niveauxDeLaCarriere, offresDeSort } from './monde/advancement';
+export {
+  autresCarrieres, buildAdvancementView,
+  changementVers, niveauxDeLaCarriere, offresDeProdige, offresDeSort } from './monde/advancement';
 export {
   budgetDeDevis,
   butDuPas,
@@ -654,12 +661,13 @@ export { caractereDe } from './caractereDesCompagnons';
 export { recitDeLaRangee } from './recitDeRangee';
 export { coutDeReparation, objetsAReparer } from './inspectionDeLEtal';
 export { destinatairesDesAchats, prixDAchat } from './etalDuMarchand';
+export { refusDeLaCaisse } from './caisseDuMarchand';
 export { refusDeLaBoutique } from './merchantFlow';
 export { estUneRarete } from './raretesDeLEtal';
 export { fouilleAuJournal } from './fouilleAuJournal';
 export { prixAuCoffre, type PrixAuCoffre } from './offreDuMarchand';
 export { acheteurDeLEtal } from './preneurDeLEtal';
-export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
+export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses, type MotifDePartage } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
 export { marcheursEnVue, type MarcheurEnVue } from './rolesDeMarche';
 export {
@@ -668,6 +676,7 @@ export {
   type CompositionAQuai,
 } from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';
+export { misesDeLaSemaine } from './seaActivities';
 export { libreAuTerme } from './justiceFlow';
 export {
   echoppesDuLieu,
@@ -726,10 +735,9 @@ export { ACTIVITE_KIND } from './interlude/activite';
 export { activiteDuChangement } from './verdictsDInterlude/accueil';
 export { opsDuFlow, seDonneDOffice } from './verdictsDInterlude/cibles';
 export { batailleEnVue, type BatailleEnVue, type EffetDeScene } from './batailleEnVue';
-export { reposEnVue, type ReposEnVue } from './reposEnVue';
 export { LIBELLES_DE_CHAMBRE } from './chambresDuRepos';
 export { TITRE_DE_LA_NUIT, gesteDuRepos, refusDuRepos } from './ouvertureDuRepos';
-export { nuitsDeTroupe, type NuitDeTroupe } from './reposEnVue';
+export { nuitsDeTroupe, reposEnVue, type NuitDeTroupe, type ReposEnVue } from './reposEnVue';
 export { gesteDeLaisserPasserLeTemps } from './horloge';
 export { fenetreDuButin, REGLAGES_DU_BUTIN } from './fenetreDuButin';
 export { fenetreDeDetermination } from './determinationDuJet';
@@ -932,7 +940,6 @@ export { refusDeConsommer } from './verdictDeConsommation';
 export { estOperation, refusDeLActeALInfirmerie, refusDuPatient, soinAEngager, soinDeLInfirmerie } from './acteDeSoin';
 export { METRES_PAR_PIED } from '../engine/coque';
 export { cleDuContact } from './contacts';
-export { nomDIndividu } from './monde/sceneNpc';
 export { statblockDeLaCreature } from './monde/spawn';
 export { valeurDuCombattant } from './valeurDuCombattant';
 export { auxIds, sansLeCompteurDesIds } from './idsDuMonde';

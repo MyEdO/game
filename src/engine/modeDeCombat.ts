@@ -534,7 +534,7 @@ interface CoupPorte {
   paExterne?: PaExterne[];
   /** Coup Critique (LDB 13 l.183 ; LDB 62 l.246) — jamais le dépassement, compté par `critiquesDuCoup`. */
   critical: boolean;
-  /** Le Coup Critique vient d'un palier de la manœuvre du coup (`critiqueAuPalier`). AA 85 l.15 */
+  /** Le Coup Critique vient d'un palier de la manœuvre du coup (`critiqueAuPalier`) ou de sa munition (`critiqueDeCoque`). AA 85 l.15 ; MSRC 39 l.177 */
   critiqueAuPalier?: true;
   /** Retenir ses coups effectif sur CE coup (`profilDuCoup`). LDB 18 l.30 ; AA 45 l.37, l.39. */
   retenu?: true;
@@ -685,6 +685,8 @@ export interface ToucheDuCoup extends CampsDuCoup {
   structure?: { be: number; mult: number; taille: SizeCategory; tailleAttaquant: SizeCategory };
   /** `siegeMultiplier` du coup quand il dépasse 1. ADE II 29 l.183 */
   siege?: number;
+  /** L'Amélioration qui fragilise l'emplacement touché, et le facteur des Dégâts (`fragiliteDuLieu`). MSRC 39 l.137 */
+  fragile?: { amelioration: string; facteur: number };
   coque?: 'petites-armes' | 'taille';
   /** Le Type de Dégâts dont l'Immunité de la cible annule le coup (`immuniteAuCoup`). LDB 85 l.174 ; CRB 115 l.142 */
   immunite?: string;

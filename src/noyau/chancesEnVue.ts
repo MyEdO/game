@@ -28,7 +28,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { gagnerLElan } from '../engine/elan';
 import type { Combatant, HitLocation, LigneDeDR, LigneDeSource } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { bouclierDuBinomeEnJeu } from './combat/surnombre';
+import { bouclierQuiCouvreEnJeu } from './combat/surnombre';
 import { previewAttack, reactionSous, type AttackPreview } from './combat/apercu';
 import { elanDeLaCharge } from './combat/gratuites';
 import { reglagesDuCombat } from './combat/fenetres';
@@ -96,7 +96,7 @@ function attaqueComptee(s: Partie, step: CascadeStep): JetCompte | null {
   if (!pa || !attaquant || !cible || !fenetre?.jet) return null;
   const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, attaquant, cible, pa, cat, voileDuLieu(s, attaquant));
   if (pa.result) {
-    const bouclierDuBinome = bouclierDuBinomeEnJeu(s, cible, cat);
+    const bouclierDuBinome = bouclierQuiCouvreEnJeu(s, cible, attaquant, arme, cat);
     const { attackerDetail: ad, defenderDetail: dd, parryWeapon = defaultParryWeapon(cible, cat), opposant } = pa.result;
     if (!ad) return null;
     const attaque: CampDuCoup = { issues: issuesDuRejet(hydrateAttackTR(ad, cat), cat), modsDR: frozenDifficulty(ad)?.modsDR };
@@ -132,7 +132,7 @@ function compterLeCoup(s: Partie, attaquant: Combatant, cible: Combatant, apercu
     const { defenseur, ctx } = reaction, { arme: parade, armee } = reactionSous(defenseur, ctx, cat), mode = ctx.sub ? 'substituee' : armee;
     const d = testDuDefenseur(defenseur, mode, ctx.defenseEnv, parade, ctx.vsWeapon, ctx.sub, cat);
     const adverse = modulationDuJet(s, d.jet, d.cible);
-    const defense: (CampDuCoup & DefenseDuDepartage) | null = adverse && { issues: issuesPesees(d.cible, adverse, d.base, cat), modsDR: d.modsDR, jeteur: defenseur, mode, parryWeapon: parade, bouclierDuBinome: bouclierDuBinomeEnJeu(s, cible, cat) };
+    const defense: (CampDuCoup & DefenseDuDepartage) | null = adverse && { issues: issuesPesees(d.cible, adverse, d.base, cat), modsDR: d.modsDR, jeteur: defenseur, mode, parryWeapon: parade, bouclierDuBinome: bouclierQuiCouvreEnJeu(s, cible, attaquant, arme, cat) };
     return { siennes, emporter: defense && chancesDuCoupOppose(attaquant, cible, arme, attaque, defense, cat).attaquant };
   };
 }
@@ -151,7 +151,7 @@ function defenseComptee(s: Partie, step: CascadeStep): JetCompte | null {
   const attaque: CampDuCoup = { issues: montree ? issueTombee(p.atk) : issuesDuRejet(p.atk, cat), modsDR: p.atkCompo?.modsDR };
   const contre = (issues: readonly IssuePesee[], modsDR: readonly LigneDeDR[] | undefined): Parts => ({
     siennes: siennesDuCamp({ issues, modsDR }, cat),
-    emporter: chancesDuCoupOppose(attaquant, cible, p.weapon, attaque, { issues, modsDR, jeteur, mode: p.mode, parryWeapon, bouclierDuBinome: bouclierDuBinomeEnJeu(s, cible, cat) }, cat).defenseur,
+    emporter: chancesDuCoupOppose(attaquant, cible, p.weapon, attaque, { issues, modsDR, jeteur, mode: p.mode, parryWeapon, bouclierDuBinome: bouclierQuiCouvreEnJeu(s, cible, attaquant, p.weapon, cat) }, cat).defenseur,
   });
   return {
     adverse: attaquant.id, tombe: !!p.def,

@@ -193,7 +193,7 @@ describe('Weissbruck (EDO 32)', () => {
   });
 });
 
-const surpris = () => get().party.map((h) => (combattant(h.id).conditions ?? []).some((c) => c.id === 'surpris'));
+const surpris = () => get().party.map((h) => combattant(h.id).conditions.some((c) => c.id === 'surpris'));
 
 describe('l’attaque du Bérébéli (EDO 32 l.87-105, EDO 33)', () => {
   const nuit = (choix: string, plan = false) => {
@@ -210,7 +210,7 @@ describe('l’attaque du Bérébéli (EDO 32 l.87-105, EDO 33)', () => {
     const avant = px();
     jouerLesRounds(30, 'trancher');
     expect([get().battle!.round, get().battle!.over?.groupe]).toEqual([6, 'victoire']);
-    expect(get().party.some((h) => (combattant(h.id).conditions ?? []).some((c) => c.id === 'extenue')), 'la fumée épuise').toBe(true);
+    expect(get().party.some((h) => combattant(h.id).conditions.some((c) => c.id === 'extenue')), 'la fumée épuise').toBe(true);
     get().fenetreFermer('victoire'); draineCascade(banc.getState);
     expect([dialogue(), sort(), gagnes(avant)]).toEqual(['edo-ch4-largue', 'fugitif', [15, 15]]);
     repondre('fin');
@@ -249,7 +249,7 @@ describe('l’attaque du Bérébéli (EDO 32 l.87-105, EDO 33)', () => {
 
   it('les gaillards lancent leur pot d’huile, puis sortent leur massue (EDO 32 l.91)', () => {
     nuit('attendre', true); repondre('attaquer'); naitreDOffice(banc.getState);
-    for (let round = 0; round < 4 && !get().battle!.over; round++) for (const h of GAILLARDS) {
+    for (let round = 0; round < 8 && !get().battle!.over; round++) for (const h of GAILLARDS) {
       lancerLeRoundDu(banc);
       jouerLeTourDeLIA(banc, get().party[0].id, h); draineCascade(banc.getState);
     }

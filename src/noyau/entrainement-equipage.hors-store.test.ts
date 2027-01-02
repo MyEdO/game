@@ -1,5 +1,6 @@
 /** L'Entraînement d'équipage, et les inscrits qui tiennent les rôles que les héros laissent libres. MDG 72 l.34-38 ; MDG 80 l.31-37 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { crewRoleValue } from '../engine/crewMorale';
@@ -75,6 +76,24 @@ describe('Entraînement d’équipage (MDG 80 l.31-37)', () => {
     expect(bourse - toBrass(partyMoneyTotal(get))).toBe(10 * 2 * 12);
     expect(get().journal).toContainEqual(expect.objectContaining({ sorte: 'geste', geste: expect.objectContaining({ verbe: 'formerLEquipage', n: 4 }) }));
     expect(get().pendingSeaActivities).toBeNull();
+  });
+
+  it('la part réglée de la leçon la paie, sans toucher à celle des mises du commerce (#3004)', () => {
+    semaine([], 10);
+    semaine([voile(voileDuMarin() + 9), commandement(20)]);
+    const [a, b] = get().party;
+    set({ party: [a, b] });
+    for (const h of [a, b]) verserEnBourse(get, set, h.id, { gold: 10, silver: 0, brass: 0 });
+    const bourses = () => get().party.map((h) => toBrass(bourseOf(h)));
+    const [deA, deB] = bourses();
+    jouerLaSemaine(get, { [a.id]: { activityId: ACTIVITE } });
+    for (const o of get().pendingCascade!.participants[0].options!) expect(o.commune).toMatchObject({ depense: 'gages', montant: { gold: 1 } });
+    get().reglerLaPart('commerce', b.id, 7);
+    get().reglerLaPart('gages', a.id, 0);
+    expect(get().partsReglees).toEqual({ commerce: { [b.id]: 7 }, gages: { [a.id]: 0 } });
+    imposerLesD100(21, 20);
+    while (get().pendingCascade?.purpose === 'seaActivities') avanceEtapeCascade(get, undefined, () => refKey(VOILE.id, VOILE.spec));
+    expect([bourses(), get().partsReglees]).toEqual([[deA, deB - 10 * 2 * 12], null]);
   });
 
   it('un marin qui sait déjà la Compétence ne dépasse jamais les Augmentations de l’instructeur, qui n’a alors plus rien à lui apprendre', () => {

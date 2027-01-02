@@ -49,7 +49,7 @@ import { file as fichierPhenomenes, phenomenonKindSchema, phenomenonTestSchema, 
 import { avecSigne } from '../../../lib/avecSigne';
 import type { CastingNumberMod } from '../../../engine/castingNumber';
 import { libelleDesPAIgnores } from '../../../engine/armourBypass';
-import { degatsContreDits, effectsSection, spellFlowSection, surincantationSection } from '../describe';
+import { degatsContreDits, effectsSection, passiveSection, spellFlowSection, surincantationSection } from '../describe';
 import { sectionsDesFlows } from '../flowsDesChamps';
 import { file as fichierDomaines } from '../../../data/schemas/defs/magie/domains';
 import { file as fichierSorts } from '../../../data/schemas/defs/magie/spells';
@@ -61,6 +61,7 @@ import { commandementsDe, penitencesDe } from '../../../engine/magic';
 import * as vents from '../../../data/schemas/defs/magie/vents-tourbillonnants';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
 import { enTexte } from '../../../lib/enTexte';
+import { presagesDuSort } from '../../../engine/optionsDuLancement';
 
 
 /** Rubriques d'ANATOMIE D'UN RITUEL (`VDM 12 l.19-35`) portées par `ritual` : rendues
@@ -214,9 +215,9 @@ function miscastRowItem(rangee: MiscastRowEntry, table: EntreeDuDataset<'imparfa
 /** Une rangée de Test (`PhenomenonTestMod`) → ligne Codex (Incantation/Focalisation +N DR, portée). */
 function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
   const tests = m.tests.map((t) => libelleDeValeur(phenomenonTestSchema, t)).join(' / ');
-  const drText = m.drMax != null && m.drMax !== m.dr
+  const drText = m.drMax != null && m.dr != null && m.drMax !== m.dr
     ? tr('difficulty.montantDR', { mod: `${avecSigne(m.dr)}…${avecSigne(m.drMax)}` })
-    : montantAffiche({ dr: m.dr });
+    : montantAffiche(m.mod === undefined ? { dr: m.dr ?? 0 } : { value: m.mod });
   const v = [
     drText,
     m.drDie ? `1d${m.drDie.faces}/${m.drDie.divide}${tr('codex.fiche.parRound')}` : undefined,
@@ -332,6 +333,8 @@ export const CATEGORIES_MAGIE = {
           sections: () => sections(
             p.testMods?.length ? { title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: p.testMods.map((m) => testModRow(m, cat)) } : null,
             niModsSection(p.niMods, cat),
+            passiveSection(p.passive, undefined, cat),
+            effectsSection(p.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
             ...sectionsDesFlows(fichierPhenomenes, p, ['offres'], cat, ['phenomena']),
             p.tableId || p.fluxTableId
               ? {
@@ -399,6 +402,22 @@ export const CATEGORIES_MAGIE = {
       ),
     }, cat)),
   },
+  petitsProdiges: {
+    label: 'codex.fiche.petitsProdiges', genre: 'codex.genre.petitsProdiges', group: 'magie',
+    // ADE3 79 l.7-15
+    build: (bibliotheque, cat) => collectionDuCatalogue('petitsProdiges', cat).map((p) => depuisEnveloppe(p, {
+      group: refLabelAuCatalogue('domains', p.domain, undefined, cat),
+      meta: facts(
+        fact('codex.fiche.prixEnDr', p.geste || p.reponse ? String(p.geste?.dr ?? p.reponse) : tr('codex.fiche.prixEnDr.auChoix')),
+        fact('codex.fiche.coutDuGeste', p.geste ? tr(`codex.op.gesteOffert.${p.geste.cout ?? 'action'}`) : null),
+      ),
+      sections: () => sections(
+        spellFlowSection(p.geste?.flow, ETATS_DU_CODEX, undefined, cat),
+        effectsSection(p.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
+        ...reverseSections('petitsProdiges', p.id, bibliotheque, cat),
+      ),
+    }, cat)),
+  },
   spells: {
     label: 'codex.fiche.sorts', genre: 'codex.genre.sorts', group: 'magie',
     build: (bibliotheque, cat) => collectionDuCatalogue('spells', cat).map((s) => {
@@ -427,7 +446,7 @@ export const CATEGORIES_MAGIE = {
         spellFlowSection(s.voisins?.effects, ETATS_DU_CODEX, tr('codex.fiche.autresCiblesDeLaZone'), cat),
         spellFlowSection(s.echec, ETATS_DU_CODEX, tr('codex.fiche.effetsDeLEchec'), cat),
         ...sectionsDesFlows(fichierSorts, s, ['ritual', 'target'], cat),
-        surincantationSection(s.surincantation, ETATS_DU_CODEX, cat),
+        surincantationSection([...(s.surincantation ?? []), ...(presagesDuSort(s.id, cat)?.groupes ?? [])], ETATS_DU_CODEX, cat),
         ...reverseSections('spells', s.id, bibliotheque, cat),
       ),
     }, cat);

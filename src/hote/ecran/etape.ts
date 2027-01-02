@@ -15,6 +15,7 @@ import {
   porteurEnVue,
   humanizeLevee,
   opRow,
+  toBrass,
 } from '../../noyau/index';
 import type { Catalogue, EtapeDeConvalescence, FaitApplique, EntreeDuJournal, Jeu } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
@@ -24,9 +25,18 @@ import { libelleDeLaSource } from '../desAuJournal';
 import { RESERVES, libelleDeLObjetPossede, texteAuSiege, seLitAuSiege, redigerSansRattache } from '../journal';
 import { libelleDuTraumatisme, texteDeDuree, texteDeLEstimation, texteDesQualites, tonDeLEntree } from '../recitDuCoup';
 import { sansRenvoiDePage } from '../../lib/sansRenvoiDePage';
-import { ligne, puce, puceDElan, puceDeStatut, entite } from '../elements';
+import { ligne, partsDeBourse, puce, puceDElan, puceDeStatut, entite } from '../elements';
 import type { Element, Puce, Ton } from '../elements';
 import { LIBELLE_DE_PRIVATION } from './finDuCombat';
+
+/** Ce que chaque héros paiera de l'option retenue au choix en cours, à défaut de la plus chère des options ouvertes. MyEdO/game#3004 */
+export function partsDuChoix(etat: Jeu & { readonly catalogue?: Catalogue }, cle: string): Element[] {
+  const pc = etat.pendingCascade, e = pc?.participants[pc.cursor];
+  if (cle !== 'cascade' || !e?.options) return [];
+  const [commune] = e.options.filter((o) => !o.refus && (e.chosen === undefined || o.key === e.chosen)).flatMap((o) => o.commune ?? [])
+    .sort((a, b) => toBrass(b.montant) - toBrass(a.montant));
+  return commune ? [ligne('commune', t('ecran.etape.chacunPaie')), ...partsDeBourse(etat, commune.depense, commune.montant)] : [];
+}
 
 /** Ce qui expose à la Corruption et ce que coûte chaque issue du Test, le dé à jeter. LDB 19 l.29-58 */
 export function corruptionEnJeu(etat: Jeu & { readonly catalogue?: Catalogue }, cle: string): Element[] {
@@ -50,6 +60,7 @@ function puceDeDesignation(d: Extract<FaitVisible, { genre: 'designation' }>['de
   switch (d.quoi) {
     case 'creneau': return puce(cle, 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent), t('ecran.designation.creneau'), null, ton);
     case 'composant': return puce(cle, d.objet.nom, t('ecran.designation.composant', { spell: refLabel('spells', d.sort) }), null, ton);
+    case 'copie': return puce(cle, d.objet.nom, t('ecran.designation.copie', { spell: refLabel('spells', d.sort) }), null, ton);
     case 'domaine': return puce(cle, d.objet.nom, t('ecran.designation.domaine', { domaine: refLabel('domains', d.domaine) }), null, ton);
     case 'personne': return puce(cle, t('ecran.designation.personne'), d.personne.nom, null, ton);
     case 'nom': return puce(cle, t('ecran.designation.nom'), d.nom, null, ton);
@@ -66,6 +77,7 @@ function puceDAcquis(a: Extract<FaitVisible, { genre: 'acquis' }>['acquis'], cle
     case 'talent': return puce(cle, refLabel('talents', a.talent), gain, null, ton);
     case 'talentQuitte': return puce(cle, refLabel('talents', a.talent), avecSigne(-1), null, ton);
     case 'sort': return puce(cle, refLabel('spells', a.sort), gain, null, ton);
+    case 'prodige': return puce(cle, refLabel('petitsProdiges', a.prodige), gain, null, ton);
     case 'main': return puce(cle, t('ecran.acquis.main'), gain, null, ton);
     case 'maitrise': return puce(cle, a.objet.nom, t('ecran.acquis.maitrise'), null, ton);
     case 'carriere': return puce(cle, a.carriere.nom, t('ecran.acquis.niveau', { n: a.niveau }), null, ton);
@@ -156,7 +168,8 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
     case 'objet': return puce(`${cle}/objet/${i}`, 'armure' in f.objet ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, 'forme' in f ? f.forme : undefined) }) : f.objet.nom,
       t(f.issue === 'identifiee' && f.magie ? 'ecran.objet.identifiee.magie' : f.issue === 'evaluee' && f.inconnu ? 'ecran.objet.evaluee.inconnu' : f.issue === 'ajustee' && f.reste !== undefined ? 'ecran.objet.ajustement' : `ecran.objet.${f.issue}`),
       f.issue === 'evaluee' && f.estimation ? texteDeLEstimation(f.estimation) : f.issue === 'meprise' && f.soupcons ? texteDesQualites(f.soupcons) : 'apprises' in f && f.apprises ? texteDesQualites(f.apprises)
-        : f.issue === 'dressageJuge' ? f.dressages.map((d) => refLabel('traits', d)).join(', ') || t('ecran.echoppe.dressage.aucun') : null, ton);
+        : f.issue === 'dressageJuge' ? f.dressages.map((d) => refLabel('traits', d)).join(', ') || t('ecran.echoppe.dressage.aucun')
+          : f.issue === 'factureJugee' ? f.defauts.map((d) => refLabel('qualities', d)).join(', ') || t('ecran.echoppe.facture.aucun') : null, ton);
   }
 }
 

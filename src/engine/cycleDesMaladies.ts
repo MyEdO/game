@@ -51,9 +51,7 @@ import {
   diseaseTestModLines,
   dureJusquALaMort,
   enOpsCertaines,
-  entreeDeDureeDeMaladie,
   entreeDeLaContraction,
-  entreeDeMaladie,
   epreuveAuDe,
   grantDiseaseSymptom,
   guerison,
@@ -84,6 +82,8 @@ import {
   tireSonEpreuve,
   contractionSansObjet,
 } from './disease';
+import { entreeDeDureeDeMaladie, entreeDeMaladie } from './faitsDeMaladie';
+import { parasiteEprouve } from './parasites';
 
 const symptomLabel = (id: string, cat: Catalogue): PlayerText => refLabel('symptoms', { id }, undefined, cat);
 
@@ -438,6 +438,11 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
       // EDOC 055 l.13
       if (dz.minutesLeft > 0 || fiche?.peutDeclarer?.(dz.id) === false) return true;
       log.push(...declareDisease(p, dz));
+    }
+    const endurance = fiche && parasiteEprouve(dz, cat);
+    if (endurance) {
+      dz.roundsDePoison = 0;
+      du({ kind: 'epreuve-du-parasite', label: diseaseLabel(dz.id, cat), pourcent: endurance, meta: { diseaseName: dz.id } }, jusqua);
     }
     const ecoule = dz.phase === 'sequelle' || sansEcheance(dz) ? 0 : decompteLeFrais(dz) ? Math.max(0, auFrais - incubees) : minutes - incubees;
     dz.minutesLeft -= ecoule;

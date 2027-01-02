@@ -26,7 +26,8 @@
         "op": "incomingAttackMod",
         "mode": "melee",
         "amount": 10,
-        "flankRear": true
+        "flankRear": true,
+        "sansCumul": true
       },
       {
         "op": "testMod",

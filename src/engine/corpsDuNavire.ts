@@ -51,7 +51,7 @@ export interface CorpsDuNavire {
   /** Modificateurs de M et de Manœuvre posés par un événement (op `navireMod`). MDG 79 l.72, l.74 */
   modificateurs?: import('./seaVoyage').ModificateurDuNavire[];
   /** Les effets que la coque porte à l'horloge, un sort lancé sur elle : écrits par `ecrireLesEffetsDuNavire`, rechargés par
-   *  `rechargerLesAvariesDuNavire`, purgés par `purgeSurAvanceDHorloge`. HEPG 46 l.137, l.175 */
+   *  `rechargerLeNavire`, purgés par `purgeSurAvanceDHorloge`. HEPG 46 l.137, l.175 */
   effets?: ActiveEffect[];
   /** Météos imposées par un événement (op `meteoImposee`), valables en mer comme au départ d'un port. MDG 79 l.167 */
   meteosImposees?: import('./seaVoyage').MeteoImposeeDuNavire[];

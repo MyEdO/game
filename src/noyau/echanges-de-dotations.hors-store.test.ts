@@ -1,5 +1,5 @@
 /** Les échanges de dotations et de Compétences d'armes d'une race, de la création au semis des Possessions, par la donnée
- *  du dépôt. DPG 20 l.31-45 */
+ *  du dépôt. DPG 20 l.31-45 ; MDG 35 l.49-51 */
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
@@ -84,5 +84,27 @@ describe('Les Compétences d’armes échangeables d’un Nain (DPG 20 l.45)', (
 
   it('les Niveaux d’un Humain sont ceux du livre', () => {
     expect(ligneDuHeros({ species: 'humains-reiklander' }, 'archer', cat)).toEqual(ligneDuHeros({}, 'archer', cat));
+  });
+});
+
+describe('Les échanges d’un Norse (MDG 35 l.49-51)', () => {
+  const NORSE = 'humains-sarl-norse';
+  const offertes = (species: string, carriere: string, niveau = 1) => dotationsDuHeros({ species }, carriere, niveau, cat)
+    .flatMap((r) => ('pick' in r ? [r.of.map((b) => ('id' in b ? b.id : ''))] : []));
+
+  it('le fleuret du Noble s’échange contre une arme à deux mains, l’armure de plates du Chevalier contre ses pièces de mailles', () => {
+    expect(offertes(NORSE, 'noble')).toEqual([['fleuret', 'miroir-a-main', 'grande-hache', 'epee-batarde']]);
+    const avecHeaume = offertes(NORSE, 'chevalier', 2);
+    expect(avecHeaume).toEqual(expect.arrayContaining([['plastron', 'chemise-de-mailles'], ['heaume', 'coiffe-de-mailles']]));
+  });
+
+  it('les autres Humains n’échangent rien', () => {
+    expect(offertes('humains-reiklander', 'noble')).toEqual([['fleuret', 'miroir-a-main']]);
+  });
+
+  it('une Compétence de Projectiles à poudre s’offre aussi en Lancer', () => {
+    const projectiles = (species: string) => JSON.stringify(ligneDuHeros({ species }, 'artilleur-de-navire', cat).flatMap((n) => n.skills).filter((r) => JSON.stringify(r).includes('"projectiles"')));
+    expect(projectiles(NORSE)).toContain('"spec":"lancer"');
+    expect(projectiles('humains-reiklander')).not.toContain('"spec":"lancer"');
   });
 });

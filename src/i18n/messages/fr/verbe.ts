@@ -121,7 +121,7 @@ export const verbe = {
   'verbe.marchand.payeur': 'Qui paie',
   'verbe.marchand.beneficiaireDuRabais': 'Bénéficiaire du rabais',
   'verbe.marchand.articleAuRabais': 'Article à moitié prix',
-  'verbe.marchand.jugerLeDressage': 'Juger le dressage',
+  'verbe.marchand.jugerLArticle': 'Juger l’article',
   'verbe.marchand.payer': 'Payer',
   'verbe.marchand.vendre': 'Vendre le lot',
   'verbe.marchand.refuser': 'Refuser le marché',

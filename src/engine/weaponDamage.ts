@@ -105,6 +105,7 @@ export function applyEnchants(w: Weapon, enchants: Omit<WeaponEnchant, 'id'>[]):
   if (dmgPlus > 0 && 'flat' in out.damage) out.damage = { ...out.damage, flat: out.damage.flat + dmgPlus };
   const bypasses = live.map((e) => e.bypass).filter((b): b is ArmourBypass => b != null);
   if (bypasses.length) out.bypass = bypasses.includes('all') ? 'all' : bypasses[bypasses.length - 1]; // 'all' prime
+  if (live.some((e) => e.paEnDegats)) out.paEnDegats = true;
   if (onHit.length) out.onHitEffects = onHit;
   if (passive.length) out.passive = passive;
   return out;

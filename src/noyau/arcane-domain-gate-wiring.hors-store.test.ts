@@ -74,9 +74,13 @@ describe('acheterLeTalent — arcaneDomainGate câblé (VDM 10 l.190-192)', () =
 });
 
 describe('acheterLeTalent — Maxi de Magie des Arcanes compté par Domaine (LDB 46 l.180)', () => {
-  it('ACCEPTE un Domaine sombre (Nécromancie) en plus de Feu', () => {
+  it('ACCEPTE un Domaine sombre (Nécromancie) en plus de Feu, quand un compagnon le lui enseigne', () => {
     const h = sorcierHumain();
+    const maitre: Combatant = { ...sorcierHumain(), id: 'maitre', talents: [{ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 }] };
     banc.setState({ party: [h] });
+    banc.getState().acheterLeTalent(h.id, { id: 'magie-des-arcanes', spec: 'necromancie' });
+    expect([banc.getState().party[0].xp, banc.getState().refus?.raison]).toEqual([500, expect.objectContaining({ raison: { motif: 'darkNeedsTeacher' } })]);
+    banc.setState({ party: [h, maitre] });
     banc.getState().acheterLeTalent(h.id, { id: 'magie-des-arcanes', spec: 'necromancie' });
     const after = banc.getState().party[0];
     expect(after.talents.some((t) => t.talentId === 'magie-des-arcanes' && t.spec === 'necromancie')).toBe(true);

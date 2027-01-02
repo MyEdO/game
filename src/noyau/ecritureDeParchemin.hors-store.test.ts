@@ -62,7 +62,7 @@ const offre = (uid: string) => gestesDeLObjet(banc.getState(), 'scribe', uid)!.e
 
 /** Le Test étendu, un dé par Round. */
 function tester(uid: string, ...des: number[]) {
-  banc.actions.ecrireLeParchemin(uid, CONNU);
+  banc.actions.ecrireLeSort(uid, CONNU);
   poursuivre(...des);
 }
 function poursuivre(...des: number[]) {
@@ -86,7 +86,7 @@ function inscrire(de: number) {
 describe('écrire sur un support vierge', () => {
   it('offre chaque Sort qu’il connaît, un Rituel excepté', () => {
     const { uid } = scribe();
-    expect(offre(uid)).toMatchObject({ refus: null, choix: [{ geste: { verbe: 'ecrireLeParchemin', args: [uid, CONNU] } }] });
+    expect(offre(uid)).toMatchObject({ refus: null, choix: [{ geste: { verbe: 'ecrireLeSort', args: [uid, CONNU] } }] });
     expect(offre(items()[1].uid), 'une plume ne s’écrit pas').toBeNull();
   });
   it.each<[string, Parameters<typeof scribe>[0], RaisonDuRefus['motif']]>([
@@ -94,14 +94,14 @@ describe('écrire sur un support vierge', () => {
   ])('%s, refusé et dit', (_cas, profil, motif) => {
     const { uid } = scribe(profil);
     expect(offre(uid)!.refus).toMatchObject({ motif });
-    banc.actions.ecrireLeParchemin(uid, CONNU);
+    banc.actions.ecrireLeSort(uid, CONNU);
     expect(testEtendu(banc.getState())).toBeNull();
   });
   it('Inconscient, refusé et dit (LDB 16 l.113)', () => {
     const { h, uid } = scribe();
     banc.setState({ party: [{ ...h, conditions: [{ id: 'inconscient', value: 1 }] }] });
     expect(offre(uid)!.refus).toMatchObject({ motif: 'nonTentable' });
-    banc.actions.ecrireLeParchemin(uid, CONNU);
+    banc.actions.ecrireLeSort(uid, CONNU);
     expect(testEtendu(banc.getState())).toBeNull();
   });
   it('le support donné pendant le Test, rien ne s’écrit', () => {
@@ -114,7 +114,7 @@ describe('écrire sur un support vierge', () => {
   });
   it('un Sort ignoré n’ouvre rien', () => {
     const { uid } = scribe();
-    banc.actions.ecrireLeParchemin(uid, INCONNU);
+    banc.actions.ecrireLeSort(uid, INCONNU);
     expect(testEtendu(banc.getState())).toBeNull();
   });
   it('au DR atteint, emploie une feuille, prend le temps de ses Tests et donne l’écrit à achever, que nul ne lit', () => {

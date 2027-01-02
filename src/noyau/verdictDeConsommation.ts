@@ -16,6 +16,7 @@ import {
   preparationVisee,
   usageBrutDe,
   dosesRestantes,
+  dosesDeLUsage,
   usageDeLObjet,
   type UsageVise,
 } from '../engine/consumables';
@@ -156,7 +157,7 @@ export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: 
   if (opsDeLUsage(s, patient, flow, 'toutes')?.length === 0) return { motif: 'consommableSansEffet', qui: nomDe(patient), objet: dataLabel(item.label) };
   const ops = opsDeLUsage(s, patient, flow, 'reussite');
   const source = sourceDeLUsage(item, vise, catalogueDu(s));
-  const sansObjet = ops ? reussiteSansObjet(patient, ops, { catalogue: catalogueDu(s), avantLeJet: true, ...(source ? { source } : {}) }) : null;
+  const sansObjet = ops ? reussiteSansObjet(patient, ops, { catalogue: catalogueDu(s), now: s.gameTime, avantLeJet: true, ...(source ? { source } : {}) }) : null;
   return sansObjet && { motif: 'consommableSansObjet', qui: nomDe(patient), objet: dataLabel(item.label), sansObjet };
 }
 
@@ -182,7 +183,7 @@ export function refusDeConsommer(s: EtatDeConsommation & Pick<Jeu, 'scene'>, her
     const refus = s.battle ? refusSansMouvement(s.scene, s.battle, hero) ?? refusMouvementEntame(s.battle) : { motif: 'usageHorsCombat' as const };
     if (refus) return refus;
   }
-  const demande = usageDeLObjet(item, resoudre, catalogueDu(s), vise)?.usage.dosesParUsage ?? 1;
+  const demande = dosesDeLUsage(item, resoudre, hero, catalogueDu(s), vise);
   const restent = dosesRestantes(item, resoudre);
   if (restent < demande) return { motif: 'dosesInsuffisantes', objet: dataLabel(item.label), restent, demande };
   return refusDUsage(hero, item, s.gameTime, resoudre, catalogueDu(s)) ?? refusDUsageSur(s, hero, item, flow, vise);

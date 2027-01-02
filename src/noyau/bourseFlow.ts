@@ -26,6 +26,8 @@ import type { Compagnie, Jeu, EtatObserve } from './etat';
 import type { Detenu } from './etatDesCompagnies';
 import { actorIn, ecrireActeur, meneurDuMonde, possessionEnJeu } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
+import { refuserGeste } from './refusVisible';
+import { refermer } from './stateFields';
 import { tientSonSac } from '../engine/possession';
 import { entreeDeRefus, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
@@ -43,7 +45,7 @@ import {
   porteurDuFlow,
   type EtatDesCompagniesEtPlaces,
 } from './compagnies';
-import type { IdDeCompagnie } from './designations';
+import type { IdDeCompagnie, IdDeHeros } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementsDesHeros } from '../engine/factions';
 import type { MontantDuChoix, PorteeDeCotisation, Prix, PrixDuChoix } from '../data/schemas/grammaire/mecanique/valeursDOp';
@@ -148,6 +150,44 @@ export function partsDuGain(s: EtatDesRangs, montant: Money, cotisation?: Cotisa
   return { ...perHead(porteurs, fromBrass(toBrass(montant) - deLHomme * hommes.length)), ...Object.fromEntries(hommes.map((h) => [h.id, fromBrass(deLHomme)])) };
 }
 
+/** Le partage réglable d'une somme commune : une dépense, ou la vente d'une cargaison. MyEdO/game#3004 */
+export type MotifDePartage = MotifDeDepense | 'vente';
+
+/** Le partage de la vente `montant` : chaque porteur du pot reçoit sa part réglée, en pour cent du pot (`Jeu.partsReglees`), la dernière réglée d'abord,
+ *  bornée au reste ; ce reste par tête aux vivants sans réglage, au plus ancien réglage quand tous le sont. Les hommes de main gardent la leur
+ *  (`partsDuGain`). PUR. MyEdO/game#3004 */
+export function partsDeLaVente(s: EtatDesRangs & Pick<Jeu, 'partsReglees'>, montant: Money): Record<string, Money> {
+  const proposees = partsDuGain(s, montant);
+  const reglees = s.partsReglees?.vente ?? {};
+  const duPot = porteursDeLaCotisation(s).filter((h) => proposees[h.id]);
+  const regles = Object.keys(reglees).filter((id) => duPot.some((h) => h.id === id));
+  if (!regles.length) return proposees;
+  const pot = duPot.reduce((n, h) => n + toBrass(proposees[h.id]!), 0);
+  let reste = pot;
+  const fixees = tableTotale(regles, (id) => {
+    const part = Math.min(Math.round((pot * reglees[id]!) / 100), reste);
+    reste -= part;
+    return part;
+  });
+  const libres = duPot.filter((h) => !regles.includes(h.id));
+  const ancien = regles.reduce((_, id) => id);
+  const auReste = libres.length ? perHead(libres, fromBrass(reste)) : { [ancien]: fromBrass(fixees[ancien]! + reste) };
+  return Object.fromEntries(Object.entries({ ...proposees, ...fromBrassParCle(fixees), ...auReste }).filter(([, part]) => toBrass(part) > 0));
+}
+
+/** Le groupe touche `prix` d'une vente commune aux parts `credits` (`partsDeLaVente`), dont le réglage s'éteint. MyEdO/game#3004 */
+export function encaisserLaVente(get: Get, set: Set, prix: Money, source: SourceDuFait, credits: Record<string, Money>): EntreeDuJournal[] {
+  const faits = distributeCredit(get, set, prix, source, credits);
+  oublierLesParts(get, set, 'vente');
+  return faits;
+}
+
+/** Éteint le réglage du partage `depense`, et lui seul. MyEdO/game#3004 */
+export function oublierLesParts(get: Get, set: Set, depense: MotifDePartage): void {
+  const { [depense]: eteint, ...autres } = get().partsReglees ?? {};
+  if (eteint) set(Object.keys(autres).length ? { partsReglees: autres } : refermer('partsReglees'));
+}
+
 /** La cotisation de la compagnie `compagnie` qui agit : pour la compagnie du groupe, la portée `portee` (sans portée,
  *  son groupe engagé) ; pour toute autre, son effectif (`effectifDeLaCompagnie`), qui n'a pas de groupe engagé.
  *  MyEdO/game#5214 */
@@ -209,10 +249,10 @@ export function refusDuMontant(s: EtatDesRangs, montant: Money, cotisation?: Cot
 
 /** Paie `montant` de gages par la cotisation `cotisation`, défaut le groupe, au seul motif des gages, chaque bourse débitée au journal sous `source`, ou rend
  *  son refus sans rien débiter : la solde d'un équipage (`shipCrew.ts`) ou d'une troupe (`soldeDesTroupes.ts`), qu'aucun héros ne reçoit ; les gages d'un
- *  héros passent par `payerLesGagesDuHeros`. MDG 74 l.13 ; MyEdO/game#7875 */
-export function payerLesGages(get: Get, set: Set, montant: Money, source: SourceDuFait, cotisation?: Cotisation): RaisonDuRefus | null {
+ *  héros passent par `payerLesGagesDuHeros` ; `suite` (`Depense`). MDG 74 l.13 ; MyEdO/game#7875 */
+export function payerLesGages(get: Get, set: Set, montant: Money, source: SourceDuFait, cotisation?: Cotisation, suite = false): RaisonDuRefus | null {
   const refus = refusDuMontant(get(), montant, cotisation);
-  const paye = refus ? null : payFromGroup(get, set, montant, { motif: 'gages', source }, cotisation);
+  const paye = refus ? null : payFromGroup(get, set, montant, { motif: 'gages', source, suite }, cotisation);
   if (paye) get().ecrireAuJournal(paye.faits);
   return refus;
 }
@@ -373,7 +413,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const complet = {
     ...s, worldMap: s.worldMap ?? null, vessel: s.vessel ?? null, possessions: s.possessions ?? [], entreprises: s.entreprises ?? {}, jauges: s.jauges ?? {},
     rumeurs: s.rumeurs ?? [], battle: s.battle ?? null, tourDeCampagne: s.tourDeCampagne ?? null,
-    scene: s.scene ?? null, interlude: s.interlude ?? null, sceneInstances: s.sceneInstances ?? {}, regionsCorrompues: s.regionsCorrompues ?? {}, partyPos: s.partyPos ?? null, enSceneDepuis: s.enSceneDepuis ?? null, travelRecap: s.travelRecap ?? null,
+    scene: s.scene ?? null, interlude: s.interlude ?? null, sceneInstances: s.sceneInstances ?? {}, regionsCorrompues: s.regionsCorrompues ?? {}, partyPos: s.partyPos ?? null, enSceneDepuis: s.enSceneDepuis ?? null, travelRecap: s.travelRecap ?? null, travelPlan: s.travelPlan ?? null,
   };
   const evaluee = { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits(complet, compagnie) };
   const monde: MondeEnLecture = {
@@ -427,11 +467,14 @@ export function bienDuHeros(s: EtatDesConditions, heroId: string, sorte: string)
 }
 
 /** Ce qu'une somme paie (`motif`) et pour qui (`beneficiaires`, la part de chacun ; défaut : les payeurs), sous la `source` qui en dit
- *  les faits. */
+ *  les faits ; `parts` : la dépense commune dont elle est un versement et suit les parts réglées, défaut celle de son motif ; `suite` : d'autres
+ *  versements de cette dépense la suivent, aux parts réglées qu'il en reste. */
 export interface Depense {
   motif: MotifDeDepense;
   beneficiaires?: Readonly<Record<string, Money>>;
   source: SourceDuFait;
+  parts?: MotifDeDepense;
+  suite?: boolean;
 }
 
 /** Ce qu'une cotisation a payé : la somme de chaque bourse débitée, et son fait d'argent. MyEdO/game#6850 */
@@ -497,15 +540,24 @@ export function payWithAllocation(
 /** DÉPENSE DE GROUPE (péage, gages, cargaison), miroir DÉBIT de `distributeCredit` : TOUT ou RIEN sur le total de la cotisation,
  *  débitée ATOMIQUEMENT (`payWithAllocation`) aux parts des bénéficiaires, ceux qui ne peuvent pas payer la leur couverts par
  *  les autres (`debitsDesPorteurs`). Sans bénéficiaires, elle revient au seul héros que nomme la cotisation, sinon par tête à ses
- *  héros vivants (`perHead`). Renvoie le mouvement des bourses débitées, `null` sur refus. */
+ *  héros vivants (`perHead`) ; une dépense commune du groupe, sans bénéficiaires ni cotisation, se paie aux parts réglées
+ *  (`partsDeLaDepense`), qu'elle éteint. Renvoie le mouvement des bourses débitées, `null` sur refus. */
 export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, cotisation?: Cotisation): Paiement | null {
   const porteurs = payeursDeLaCotisation(get(), cotisation);
   if (!bourseCouvre(porteurs, cost)) return null;
   const nomme = typeof cotisation === 'object' && 'heros' in cotisation && typeof cotisation.heros === 'string' ? cotisation.heros : undefined;
   const beneficiaires = depense.beneficiaires ?? (nomme === undefined ? perHead(porteurs.filter((h) => !h.dead), cost) : soloPayer(nomme, cost));
-  const debits = debitsDesPorteurs(porteurs, toBrass(cost), {}, beneficiaires);
+  const commune = cotisation === undefined && !depense.beneficiaires;
+  const reglage = depense.parts ?? depense.motif;
+  const debits = commune ? partsDeLaDepense(get(), porteurs, cost, reglage) : debitsDesPorteurs(porteurs, toBrass(cost), {}, beneficiaires);
   const faits = payWithAllocation(get, set, { ...depense, debits, beneficiaires });
-  return faits && { sommes: debits, faits };
+  if (!faits) return null;
+  const reglees = commune && get().partsReglees?.[reglage];
+  if (reglees && depense.suite) {
+    const restent = Object.entries(reglees).map(([id, sous]) => [id, Math.max(0, sous - toBrass(debits[id] ?? fromBrass(0)))]);
+    set({ partsReglees: { ...get().partsReglees, [reglage]: Object.fromEntries(restent) } });
+  } else if (commune) oublierLesParts(get, set, reglage);
+  return { sommes: debits, faits };
 }
 
 /** Paie `montant` au héros `heroId` de la cotisation de la compagnie `compagnie` qui le paie (`cotisationQuiPaieLeHeros`)
@@ -567,6 +619,36 @@ export function debitsDesPorteurs(
   for (const h of porteurs) prendre(h, parts[h.id] ? toBrass(parts[h.id]!) : 0);
   for (const h of porteurs) prendre(h, restant);
   return fromBrassParCle(Object.fromEntries(Object.entries(payes).filter(([, part]) => part > 0)));
+}
+
+/** Ce que chaque porteur de `porteurs` paie de `montant` pour la dépense `depense` : sa part réglée (`Jeu.partsReglees`), la
+ *  dernière réglée d'abord, bornée à sa bourse et au reste ; ce reste par tête aux vivants sans réglage ; le manque aux porteurs
+ *  sans réglage, puis aux réglés, du plus ancien au dernier (`debitsDesPorteurs`). PUR. MyEdO/game#3004 */
+export function partsDeLaDepense(s: Pick<Jeu, 'partsReglees'>, porteurs: readonly Combatant[], montant: Money, depense: MotifDeDepense): Record<string, Money> {
+  const reglees = s.partsReglees?.[depense] ?? {};
+  const regles = Object.keys(reglees).flatMap((id) => porteurs.filter((h) => h.id === id));
+  const libres = porteurs.filter((h) => !regles.includes(h));
+  let reste = toBrass(montant);
+  const fixees = Object.fromEntries(regles.map((h) => {
+    const part = Math.min(reglees[h.id]!, toBrass(bourseOf(h)), reste);
+    reste -= part;
+    return [h.id, part];
+  }));
+  return debitsDesPorteurs([...libres, ...regles.reverse()], toBrass(montant), {}, {
+    ...perHead(libres.filter((h) => !h.dead), fromBrass(reste)), ...fromBrassParCle(fixees),
+  });
+}
+
+/** Règle à `part` la part du porteur `heros` de la cotisation du groupe dans le partage `depense`, en sous bornés à sa bourse, ou en pour cent d'une
+ *  vente (`Jeu.partsReglees`) ; refuse un partage inconnu, un héros qui n'y cotise pas, un nombre non entier. MyEdO/game#3004 */
+export function reglerLaPart(get: Get, set: Set, depense: MotifDePartage, heros: IdDeHeros, part: number): void {
+  const s = get();
+  const porteur = porteursDeLaCotisation(s).find((h) => h.id === heros);
+  if (!porteur) return void refuserGeste(get, set, { motif: 'herosInconnu', id: heros });
+  if (depense !== 'vente' && !Object.keys(MOTIFS_DE_DEPENSE).includes(depense)) return void refuserGeste(get, set, { motif: 'valeurNonConforme', id: heros, valeur: depense });
+  if (!Number.isInteger(part)) return void refuserGeste(get, set, { motif: 'valeurNonConforme', id: heros, valeur: String(part) });
+  const { [heros]: _ancienne, ...autres } = s.partsReglees?.[depense] ?? {};
+  set({ partsReglees: { ...s.partsReglees, [depense]: { [heros]: Math.max(0, Math.min(part, depense === 'vente' ? 100 : toBrass(bourseOf(porteur)))), ...autres } } });
 }
 
 /** PAIEMENT EN OBJETS du groupe, miroir objet de `payFromGroup` : `nombre` unités du trapping `objet` prises dans les

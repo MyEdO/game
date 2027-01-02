@@ -819,10 +819,21 @@
         }
       ]
     },
+    "indice": {
+      "label": "Force",
+      "facultatif": true
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
     },
+    "alsoIn": [
+      {
+        "book": "aux-armes",
+        "page": 96,
+        "quote": "le filet a une Force de 55"
+      }
+    ],
     "effects": [
       {
         "trigger": "onHit",
@@ -843,98 +854,10 @@
                     },
                     "value": 1,
                     "escapeStrength": {
-                      "charOf": "force"
+                      "indiceOu": {
+                        "charOf": "force"
+                      }
                     }
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    ],
-    "variants": [
-      {
-        "when": {
-          "coeur": "5e"
-        },
-        "label": "Inflige (Empêtré)",
-        "descRef": {
-          "book": "core-rulebook-5e",
-          "ch": "086",
-          "parts": [
-            {
-              "kind": "blocs",
-              "sec": "inflict-condition",
-              "secOcc": 1,
-              "b0": 0,
-              "b1": 0,
-              "sum": "5520bfc8844b332f"
-            }
-          ]
-        },
-        "source": {
-          "book": "core-rulebook-5e",
-          "page": 304,
-          "note": "CRB 086 l.236-238 ; LDB 62 l.254-256"
-        }
-      }
-    ]
-  },
-  {
-    "id": "immobilisante-fixe",
-    "type": "qualities",
-    "label": "Immobilisante",
-    "polarite": "atout",
-    "subType": "arme",
-    "descRef": {
-      "book": "aux-armes",
-      "ch": "57",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "les-armes-de-parade",
-          "secOcc": 1,
-          "b0": 6,
-          "b1": 6,
-          "sum": "ec4d9e481877d4c1"
-        }
-      ]
-    },
-    "indice": {
-      "label": "Force"
-    },
-    "source": {
-      "book": "aux-armes",
-      "page": 96
-    },
-    "alsoIn": [
-      {
-        "book": "aux-armes",
-        "page": 95,
-        "quote": "Filet lesté"
-      }
-    ],
-    "effects": [
-      {
-        "trigger": "onHit",
-        "on": "victime",
-        "flow": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "empetre"
-                    },
-                    "value": 1,
-                    "escapeStrength": "$indice"
                   }
                 ]
               }
@@ -15512,5 +15435,846 @@
       "n": 1,
       "sides": 2
     }
+  },
+  {
+    "id": "feuilles-volantes",
+    "type": "qualities",
+    "label": "Feuilles volantes",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Mort",
+          "col": "Type",
+          "sum": "04f8726baad08404"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.92"
+    }
+  },
+  {
+    "id": "rouleau-en-longueur",
+    "type": "qualities",
+    "label": "Rouleau en longueur",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Feu",
+          "col": "Type",
+          "sum": "2a2e48a8f5357d23"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.93"
+    }
+  },
+  {
+    "id": "rouleau-en-largeur",
+    "type": "qualities",
+    "label": "Rouleau en largeur",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Bête",
+          "col": "Type",
+          "sum": "9f125a31494dfb54"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.94"
+    }
+  },
+  {
+    "id": "boite-a-parchemins",
+    "type": "qualities",
+    "label": "Boîte à parchemins",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Magie noire ou du Chaos",
+          "col": "Type",
+          "sum": "92e2b5b7e21cde26"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.95"
+    }
+  },
+  {
+    "id": "sorts-d-arcane-et-mineurs",
+    "type": "qualities",
+    "label": "Sorts d’Arcane et Mineurs",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Arcane",
+          "col": "Particularité 1",
+          "sum": "39d425acfe9f7757"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.85"
+    }
+  },
+  {
+    "id": "mal-ecrit",
+    "type": "qualities",
+    "label": "Mal écrit",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Lumière",
+          "col": "Particularité 1",
+          "sum": "420c8f6fefaf831c"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.87"
+    },
+    "maison": "Le livre ne dit pas si ce NI s’ajoute avant ou après celui de la lecture (VDM 76 l.87) : avant, puisqu’il est celui du Sort écrit.",
+    "capabilities": {
+      "niDesSorts": {
+        "avant": 1
+      }
+    }
+  },
+  {
+    "id": "terriblement-mal-ecrit",
+    "type": "qualities",
+    "label": "Terriblement mal écrit",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Métal",
+          "col": "Particularité 1",
+          "sum": "b780c963cc4d7f34"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.88"
+    },
+    "maison": "Le livre ne dit pas si ce NI s’ajoute avant ou après celui de la lecture (VDM 76 l.88) : avant, puisqu’il est celui du Sort écrit.",
+    "capabilities": {
+      "niDesSorts": {
+        "avant": 1
+      },
+      "pxDesSorts": 50
+    }
+  },
+  {
+    "id": "clair-et-elegant",
+    "type": "qualities",
+    "label": "Clair et élégant",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Vie",
+          "col": "Particularité 1",
+          "sum": "416629cbc15e0926"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.89"
+    },
+    "capabilities": {
+      "niDesSorts": {
+        "apres": -1
+      }
+    }
+  },
+  {
+    "id": "notes-d-apprentissage",
+    "type": "qualities",
+    "label": "Notes d’apprentissage",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Cieux",
+          "col": "Particularité 1",
+          "sum": "526d33203f9e85dd"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.90"
+    },
+    "capabilities": {
+      "pxDesSorts": -50
+    }
+  },
+  {
+    "id": "autres-notes",
+    "type": "qualities",
+    "label": "Autres notes",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Ombres",
+          "col": "Particularité 1",
+          "sum": "b81577b3476f02aa"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.91"
+    }
+  },
+  {
+    "id": "code",
+    "type": "qualities",
+    "label": "Codé",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Feuilles volantes dans une boîte ou un sac",
+          "col": "Particularité 1",
+          "sum": "a942db6050dc8649"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.92"
+    },
+    "maison": "Le livre ne donne ni Difficulté ni durée au Test (VDM 76 l.92) : Intermédiaire (+0), une heure, comme celui d’un grimoire incomplet (VDM 76 l.94).",
+    "capabilities": {
+      "sortsFermes": {
+        "test": {
+          "skill": {
+            "id": "signes-secrets"
+          },
+          "difficulty": "intermediaire"
+        },
+        "drParSort": 40,
+        "minutesParTest": 60
+      }
+    }
+  },
+  {
+    "id": "faux-grimoire",
+    "type": "qualities",
+    "label": "Faux grimoire",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Rouleau de parchemin (en longueur)",
+          "col": "Particularité 1",
+          "sum": "98660c0126c24556"
+        }
+      ]
+    },
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.93"
+    },
+    "capabilities": {
+      "sansSort": true
+    }
+  },
+  {
+    "id": "incomplet",
+    "type": "qualities",
+    "label": "Incomplet",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Rouleau de parchemin (en largeur)",
+          "col": "Particularité 1",
+          "sum": "22b3b84c06e5e791"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.94"
+    },
+    "maison": "« Toute ou partie » (VDM 76 l.94) : tous les Sorts sont inachevés. Le livre ne donne pas la Difficulté du Test : Intermédiaire (+0).",
+    "capabilities": {
+      "sortsFermes": {
+        "test": {
+          "skill": {
+            "id": "recherche"
+          },
+          "difficulty": "intermediaire"
+        },
+        "drParSort": 20,
+        "minutesParTest": 60
+      }
+    }
+  },
+  {
+    "id": "abime",
+    "type": "qualities",
+    "label": "Abîmé",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Boîte à parchemins (1 par Sort) avec ceinture",
+          "col": "Particularité 1",
+          "sum": "3d9be3ac89fc4d93"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.95"
+    }
+  },
+  {
+    "id": "cuir-traite",
+    "type": "qualities",
+    "label": "Cuir traité",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Arcane",
+          "col": "Particularité 2",
+          "sum": "4b63f4e5df7ef9c8"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.85"
+    }
+  },
+  {
+    "id": "grimoire-verrouille",
+    "type": "qualities",
+    "label": "Verrouillé",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Sort Mineur ou relancez",
+          "col": "Particularité 2",
+          "sum": "9343abfae74eec3f"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.86"
+    },
+    "capabilities": {
+      "sortsFermes": {
+        "serrure": "classique"
+      }
+    },
+    "maison": "Le livre ne dit pas la serrure (VDM 76 l.86) : celle d’une porte classique, Crochetage Intermédiaire (+0), 2 DR (LDB 09 l.173). Ouverte, elle le reste."
+  },
+  {
+    "id": "alarme-magique",
+    "type": "qualities",
+    "label": "Alarme magique",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Lumière",
+          "col": "Particularité 2",
+          "sum": "0de56bab2ed0ec92"
+        }
+      ]
+    },
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.87"
+    },
+    "maison": "Le livre ne dit ni ce qui déclenche l’alarme ni ce qu’elle fait (VDM 76 l.87) : elle se lit sur la fiche, sans effet de règle."
+  },
+  {
+    "id": "couverture-decoree",
+    "type": "qualities",
+    "label": "Couverture décorée",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Métal",
+          "col": "Particularité 2",
+          "sum": "8bd0b3c881aa7899"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.88"
+    }
+  },
+  {
+    "id": "grimoire-vole",
+    "type": "qualities",
+    "label": "Volé",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Vie",
+          "col": "Particularité 2",
+          "sum": "78f09f2ec9989b23"
+        }
+      ]
+    },
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.89"
+    }
+  },
+  {
+    "id": "materiau-inhabituel",
+    "type": "qualities",
+    "label": "Matériau inhabituel",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Cieux",
+          "col": "Particularité 2",
+          "sum": "e6267ca69508e5d9"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.90"
+    }
+  },
+  {
+    "id": "feuilles-d-une-autre-matiere",
+    "type": "qualities",
+    "label": "Feuilles d’une autre matière",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Ombres",
+          "col": "Particularité 2",
+          "sum": "4945b8412941436a"
+        }
+      ]
+    },
+    "aspect": true,
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.91"
+    }
+  },
+  {
+    "id": "grimoire-repute",
+    "type": "qualities",
+    "label": "Réputé",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Feuilles volantes dans une boîte ou un sac",
+          "col": "Particularité 2",
+          "sum": "b96ba04c172fa7b7"
+        }
+      ]
+    },
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.92"
+    }
+  },
+  {
+    "id": "malepierre-cousue",
+    "type": "qualities",
+    "label": "Malepierre cousue",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Rouleau de parchemin (en longueur)",
+          "col": "Particularité 2",
+          "sum": "b6aead82e7e9cf4d"
+        }
+      ]
+    },
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.93"
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "mineure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "« Une petite quantité de malepierre en poudre […] cousue dans le dos du livre » (VDM 76 l.93) : une Exposition Mineure, « se trouver à proximité d’une malepierre » (LDB 19 l.40), à chaque Sort lu dans le livre."
+  },
+  {
+    "id": "grimoire-piege",
+    "type": "qualities",
+    "label": "Piégé",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "76",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "grimoires-aleatoires",
+          "secOcc": 1,
+          "row": "Rouleau de parchemin (en largeur)",
+          "col": "Particularité 2",
+          "sum": "9f177b5739d154e2"
+        }
+      ]
+    },
+    "propreA": "isGrimoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.94"
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "tresDifficile"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "poserDesQualites",
+                  "remove": {
+                    "qualities": [
+                      "grimoire-piege"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "poserDesQualites",
+                      "remove": {
+                        "qualities": [
+                          "grimoire-piege"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "characteristic": "endurance",
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "complexe",
+                  "when": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "immunity",
+                      "ref": {
+                        "id": "poison"
+                      }
+                    }
+                  },
+                  "menace": "poison"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "empoisonne"
+                        },
+                        "value": 2
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "Le livre ne nomme pas le poison (VDM 76 l.94) : la sève de Lotus noir, qui passe par une blessure comme celle des aiguilles du dos, 2 États Empoisonné, combattue par Résistance Complexe (−10) (LDB 71 l.31). Le piège ne joue qu’une fois : repéré, il est écarté ; déclenché, il est épuisé."
   }
 ]

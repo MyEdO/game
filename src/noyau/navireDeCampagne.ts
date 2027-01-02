@@ -70,9 +70,9 @@ export function armerLeNavire(get: Get, set: Set, uid: string): void {
   const refus = refusDArmer(get(), uid);
   if (refus) return void refuserGeste(get, set, refus);
   if (get().vessel) rendreAuRegistre(get, set);
-  const { nature: _nature, location: _location, destroyed: _destroyed, ownerId, items, bien, qualities, ...corps } = navireDuRegistre(get(), uid) as NavirePossede;
+  const { nature: _nature, location: _location, destroyed: _destroyed, ownerId, items, bien, qualities, prise, ...corps } = navireDuRegistre(get(), uid) as NavirePossede;
   set((s) => ({ possessions: s.possessions.filter((p) => p.uid !== uid).map((p) => (p.location.kind === 'embarquee' && p.location.hostUid === uid ? { ...p, location: { kind: 'avec-son-proprietaire' as const } } : p)) }));
-  prendreLaMer(get, set, { ...corps, titre: { ownerId, items, ...(bien ? { bien } : {}), ...(qualities ? { qualities } : {}) } });
+  prendreLaMer(get, set, { ...corps, titre: { ownerId, items, ...(bien ? { bien } : {}), ...(qualities ? { qualities } : {}), ...(prise ? { prise } : {}) } });
   get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'prendreLeNavire', navire: { id: uid, nom: nomDuNavire(corps, get().catalogue) } }));
 }
 

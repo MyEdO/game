@@ -4,12 +4,32 @@
  * `grandeScene.css` ; `brancherLesElements` les joue.
  */
 import type { Bouton, Curseur, Element, Formulaire, Jet, Puce, Saisie } from '../../src/hote/elements';
-import { issuesDeLaCourse, type Course } from './epreuve';
+import { de, issuesDeLaCourse, type Course } from './epreuve';
 import { attenteDes, designe, dessinDuPlan, gesteDeLaPuce, joue, quiJette, saisieALaPlace, type DessinsDeLHote } from './elements';
 import { apercuDe, esc, picto } from './kit';
 import { prose } from './pages';
 import {
-  blessuresDeScene, chosesDeScene, chosesLuesDeScene, curseurDeScene, faitsDeScene, familleDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilDeScene, peinture, pucesDeScene, rondDeScene, scoresDeScene, vieDeScene, type GesteDeScene, type ChoseDeScene, type PuceDeScene, type ScoreDeScene,
+  curseurDeScene,
+  familleDeScene,
+  jaugeDeScene,
+  ligneDeScene,
+  mesureDeScene,
+  modesDeScene,
+  outilDeScene,
+  pucesDeScene,
+  reglageDeScene,
+  rondDeScene,
+  vieDeScene,
+  type GesteDeScene,
+  type PuceDeScene,
+  blessuresDeScene,
+  chosesDeScene,
+  chosesLuesDeScene,
+  faitsDeScene,
+  peinture,
+  scoresDeScene,
+  type ChoseDeScene,
+  type ScoreDeScene,
 } from './piecesDeScene';
 
 /** Le geste du bouton `b`, à sa `touche`. */
@@ -53,6 +73,18 @@ const distanceDeLaCourse = (c: Course): string =>
 /** Le curseur `c`, dit `texte`, sinon en pour cent. */
 export const curseurDe = (c: Curseur, texte = `${c.valeur} %`): string =>
   curseurDeScene({ nom: c.libelle, valeur: c.valeur, min: c.min, max: c.max, pas: c.pas, texte, attrs: `${designe('curseur', c.id, c.ton, c.refus)} data-curseur="${esc(JSON.stringify({ type: c.verbe, args: c.arguments }))}"`, ferme: c.refus !== null });
+
+/** Ce qui se règle, à son nom. */
+export const reglage = (c: Curseur): string => reglageDeScene({ nom: c.libelle, reglage: curseurDe(c, c.texte ?? String(c.valeur)) });
+
+/** L'adresse d'une part dans une dépense commune, et celle de leur total (`partsDeBourse`). */
+export const PART = 'part/', TOTAL = 'part/total';
+
+/** Ce que chacun paie d'une dépense commune parmi `elements`, sous le titre `titre`, sa bourse au survol ; une part qui se règle, à son curseur. MyEdO/game#3004 */
+export function partsDeScene(elements: readonly Element[], titre: string): string {
+  const puces = de(elements, 'puce').filter((p) => p.id.startsWith(PART) && p.id !== TOTAL), regles = de(elements, 'curseur').filter((c) => c.id.startsWith(PART));
+  return puces.length || regles.length ? `<h3>${esc(titre)}</h3>${pucesDeScene(puces.map((p) => ({ nom: p.libelle, valeur: p.valeur, dit: p.detail })))}${regles.map(reglage).join('')}` : '';
+}
 
 /** Une saisie à sa place : ce qui s'écrit dans son champ, ce qui se choisit en puces. */
 export function saisieDeScene(s: Saisie): string {

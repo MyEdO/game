@@ -19,7 +19,7 @@ import { ficheDObjetPorte } from '../engine/items/naissance';
 import { unitesDeLObjet } from '../engine/items/inventaire';
 import { weaponFromItem } from '../engine/items/lots';
 import { hydratePoste } from '../engine/items/postes';
-import { mountProfileForCreature } from '../engine/mountTravel';
+import { mountProfileForCreature } from '../engine/profilsDeMonture';
 import { contenanceDuNavire } from '../engine/navalTraits';
 import { profilDArme } from '../engine/weaponStats';
 import { testValue } from '../engine/skills';
@@ -35,8 +35,10 @@ import { armesDuCombattant } from './equipementDessine';
 import { accordDeLObjet } from './ficheDuPorteur';
 import { refusDEquiperLHomme } from './lieutenants';
 import { echoppesDuLieu } from './lieuFlow';
-import { destinatairesDesAchats, lignesDAchat, objetDeLArticle, porteursDeLaVisite, RAGOT_AU_MARCHE, type MerchantState } from './etalDuMarchand';
-import { sellRefusal } from './merchantFlow';
+import { destinatairesDesAchats, lignesDAchat, objetDeLArticle, porteursDeLaVisite, RAGOT_AU_MARCHE, type MerchantState, defautAvoue } from './etalDuMarchand';
+import {
+  sellRefusal,
+} from './merchantFlow';
 import { marchandeurPrevu } from './negoceDeCargaison';
 import { facteurDePreference } from './preneurDeLEtal';
 import { effectifDeLaCompagnie } from './compagnies';
@@ -99,9 +101,10 @@ export function groupeDeLObjet(it: Pick<ItemInstance, 'subType'>, cat: Catalogue
 
 const objetsDesArticles = memoParIdentite((_cat: Catalogue) => new Map<string, ItemInstance | null>());
 /** L'objet que donnerait l'article `id` à l'étal `m`, un par article ; `null` pour une bête, un véhicule ou un engin. */
-function objetALEtal(m: Pick<MerchantState, 'offre'>, id: string, cat: Catalogue): ItemInstance | null {
-  const retenus = objetsDesArticles(cat), cle = m.offre ? `${id}|${jsonCanonique(m.offre)}` : id;
-  if (!retenus.has(cle)) retenus.set(cle, objetDeLArticle(id, () => `etal/${id}`, undefined, m.offre, cat));
+function objetALEtal(m: Pick<MerchantState, 'offre' | 'stock'>, id: string, cat: Catalogue): ItemInstance | null {
+  const defaut = defautAvoue(m, id);
+  const retenus = objetsDesArticles(cat), cle = [id, defaut ?? '', m.offre ? jsonCanonique(m.offre) : ''].join('|');
+  if (!retenus.has(cle)) retenus.set(cle, objetDeLArticle(id, () => `etal/${id}`, undefined, m.offre, cat, defaut));
   return retenus.get(cle)!;
 }
 
@@ -120,13 +123,13 @@ function manie(s: Jeu, h: Combatant, it: ItemInstance, cat: Catalogue): boolean 
 
 /** L'objet `id` du catalogue, hors de tout étal, sa sorte et son groupe ; `null` s'il n'est pas un objet. MyEdO/game#5215 */
 export function objetDuCatalogue(id: string, cat: Catalogue): Omit<ObjetAuComptoir, 'manie'> | null {
-  const objet = objetALEtal({}, id, cat);
+  const objet = objetALEtal({ stock: [] }, id, cat);
   return objet && { objet, sorte: sorteDeLObjet(objet), groupe: groupeDeLObjet(objet, cat) };
 }
 
 /** L'objet `id` du catalogue est-il une munition qu'aucune arme de `h` ne charge ? */
 export function munitionSansArme(s: Jeu, h: Combatant, id: string, cat: Catalogue): boolean {
-  const objet = objetALEtal({}, id, cat);
+  const objet = objetALEtal({ stock: [] }, id, cat);
   return objet?.kind === 'ammo' && chargeUneArme(s, h, objet, cat) === undefined;
 }
 

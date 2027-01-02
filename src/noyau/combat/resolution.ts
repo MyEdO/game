@@ -40,17 +40,20 @@ import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import { chargeAdvantage, reachTiles } from '../../engine/engagement';
 import { regleDElanJoue } from '../../engine/elan';
 import { hasFreeWeaponAttack, refusMouvementEntame, refusRampe } from '../refusDuTour';
-import { adversairesEngages, bouclierDuBinomeEnJeu } from './surnombre';
+import { adversairesEngages, bouclierQuiCouvreEnJeu } from './surnombre';
 import { aMemeAltitude, distanceDeContact, distanceAuSol } from '../monde/footprint';
 import { agressionDe, enfreint } from '../infraction';
-import { secondeArmeSansMomentum } from '../../engine/combatFeatures/dispatch';
-import { evaluateTest, relancer, cibleBrute, avecLaSourceDuPorteur, rejeuSansLaLigne, reverseRoll, bumpSL, cibleDuJetDeCombat } from '../../engine/tests';
+import { ecartDeLocalisation, secondeArmeSansMomentum } from '../../engine/combatFeatures/dispatch';
+import { LOCALISATIONS_DE_COUP } from '../../engine/localisations';
+import { localisationsProches } from '../../engine/localisationDuCoup';
+import { reverseRoll } from '../../engine/tests';
+import { evaluateTest, relancer, cibleBrute, avecLaSourceDuPorteur, rejeuSansLaLigne, bumpSL, cibleDuJetDeCombat } from '../../engine/tests';
 import type { De, Jeteur, TestResult, DeJete } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isInanimate } from '../../engine/structures';
 import { cargaisonExposeeDe } from '../../engine/navalTraits';
-import { rigDuNavire, tableDeLaCoque } from '../../engine/shipBuild';
+import { emplacementDuJet } from '../../engine/shipBuild';
 import { auContactDeLaSerie, inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { isOutOfAction } from '../../engine/poseDesEtats';
@@ -111,9 +114,6 @@ import type { Scene } from '../monde/scene';
 import { verticalTiles } from '../monde/relief';
 import { COND } from '../../engine/etatsNommes';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { isVehicle } from '../../engine/coque';
-import { tablesDeLocalisationDeNavire, tableDeLocalisationDeNavire } from '../tablesDeLocalisation';
-import { findTableEntry } from '../../engine/tables';
 import { exposesALEquipage } from '../monde/coqueDeCampagne';
 
 /** Ce que dit au joueur la cause `blocked` d'`attackEnv` qui empêche le coup de `arme` sur `cible`. */
@@ -196,7 +196,7 @@ export function resolveAttack(
   const s = get();
   const { battle, catalogue: cat } = s;
   const dansSaFenetre = attaqueEnCours(s)?.attackerId === attacker.id && surfaceOf(get, attacker.id);
-  const withhold = retientSesCoups(s, retenu);
+  const withhold = retientSesCoups(s, retenu, attacker, target);
   const mpt = sceneMetresPerTile(s.scene);
   if (refusDuDetourne(get, attacker, target)) return null; // LDB 09 l.219 ; RM 48 l.257
   // Restriction d'armes à distance de la rencontre (#471, `EncounterDef.banRanged`, NADJ 21 l.131) —
@@ -234,7 +234,7 @@ export function resolveAttack(
   const reponse = defenseur && defenseDeLaFenetre(s, defenseur, target, contre, feinte);
   const sub = defenseur && reponse && defenseSubOf(s, defenseur, reponse);
   const defense = reponse && defenseur && seDefend(defenseur, cat) && !defenseSurfaced(s, defenseur) ? reponse.mode : 'aucune';
-  return { res: resolveMelee(attacker, target, weapon, { ...desDuCoup(get, jeter, defenseur ?? target, defense !== 'aucune'), ...(dansSaFenetre ? {} : { relanceDAttaque: jeter }) }, { defense, ...(sub ? { sub } : {}), location, emplacement, cote: provenanceDuCoup(s, attacker, target).cote, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
+  return { res: resolveMelee(attacker, target, weapon, { ...desDuCoup(get, jeter, defenseur ?? target, defense !== 'aucune'), ...(dansSaFenetre ? {} : { relanceDAttaque: jeter }) }, { defense, ...(sub ? { sub } : {}), location, emplacement, cote: provenanceDuCoup(s, attacker, target).cote, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierQuiCouvreEnJeu(get(), target, attacker, weapon, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
 }
 
 /** Un tir qui frappe au hasard un autre que sa cible : ses victimes éligibles, et la touche que chacune subirait ; `coque`, celle qui y tient
@@ -242,7 +242,7 @@ export function resolveAttack(
 interface TirAuHasard { eligibles: readonly Combatant[]; touche: (victime: Combatant) => AttackResult; coque?: Combatant }
 
 /** Ce que le tir au hasard lit de son attente. */
-type GesteDuTir = Pick<AttaqueDue, 'dansLeTas' | 'withhold' | 'siege' | 'center' | 'defended' | 'localisationAuPalier' | 'lieuDuCritique'>;
+type GesteDuTir = Pick<AttaqueDue, 'dansLeTas' | 'withhold' | 'siege' | 'center' | 'defended' | 'localisationChoisie' | 'lieuDuCritique'>;
 
 /**
  * Ce que le tir de `attacker` sur `target`, au jet FINAL `res`, frappe au hasard, `null` quand il n'engage que sa cible ou
@@ -254,7 +254,7 @@ type GesteDuTir = Pick<AttaqueDue, 'dansLeTas' | 'withhold' | 'siege' | 'center'
  */
 export function tirAuHasard(
   s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult,
-  { dansLeTas, withhold, siege, center, defended, localisationAuPalier: lieu, lieuDuCritique }: GesteDuTir,
+  { dansLeTas, withhold, siege, center, defended, localisationChoisie: lieu, lieuDuCritique }: GesteDuTir,
 ): TirAuHasard | null {
   const cat = catalogueDu(s);
   const ligne = res.attackerDetail;
@@ -265,7 +265,7 @@ export function tirAuHasard(
   const rendre = (possibles: readonly Combatant[], atk: TestResult, incident: NonNullable<AttackResult['incidents']>[number]): TirAuHasard | null => (possibles.length ? {
     eligibles: center ? possibles.slice(0, 1) : possibles,
     touche: (victime) => ({
-      ...resolveStrayRangedHit(attacker, victime, weapon, atk, { fige: lieuDuCritique ?? res.critLocation, ...provenanceDuCoup(s, attacker, victime), catalogue: cat }, detail, retientSesCoups(s, withhold), lieu),
+      ...resolveStrayRangedHit(attacker, victime, weapon, atk, { fige: lieuDuCritique ?? res.critLocation, ...provenanceDuCoup(s, attacker, victime), catalogue: cat }, detail, retientSesCoups(s, withhold, attacker, victime), lieu),
       incidents: [incident],
       echangeVise: { ...res, cibleId: target.id },
     }),
@@ -279,7 +279,7 @@ export function tirAuHasard(
   const penalite = l && 'sens' in l ? (l.sens === 'desavantage' ? { ...l, sens: l.sens } : null) : l;
   if (!penalite) return null;
   const engages = engagesDuTirDansLaMelee(battle, attacker, target, cat).filter((c) => c.id !== attacker.id);
-  const atk = engages.length ? toucheSansLaLigne(attacker, target, weapon, res, penalite, bouclierDuBinomeEnJeu(s, target, cat), cat) : null;
+  const atk = engages.length ? toucheSansLaLigne(attacker, target, weapon, res, penalite, bouclierQuiCouvreEnJeu(s, target, attacker, weapon, cat), cat) : null;
   return atk && rendre(engages, atk, { genre: 'tirDevieDansLaMelee' });
 }
 
@@ -287,10 +287,7 @@ export function tirAuHasard(
  *  Localisation du navire ; aucun quand il se lit ailleurs. MDG 68 l.7-20 ; MSRC 29 l.7-27 */
 export function frappesALEquipage(s: JeuAvecCatalogue, coque: Combatant, jet: number): Combatant[] {
   const cat = catalogueDu(s);
-  const vehicule = entreeDe('vehicles', coque.creatureId, cat);
-  if (!s.battle || !vehicule || !isVehicle(coque)) return [];
-  const colonne = tablesDeLocalisationDeNavire(cat).get(tableDeLocalisationDeNavire(tableDeLaCoque(coque, cat), rigDuNavire(vehicule, cat)) ?? '');
-  if (!colonne || !entreeDe('localisationsDeCoque', findTableEntry(colonne.rows, reverseRoll(jet)).id, cat)?.frappeEquipage) return [];
+  if (!s.battle || !entreeDe('localisationsDeCoque', emplacementDuJet(coque, jet, undefined, cat), cat)?.frappeEquipage) return [];
   return exposesALEquipage(s, coque, s.battle.combatants.filter((c) => coque.crewIds?.includes(c.id)), cat);
 }
 
@@ -361,12 +358,18 @@ export function pousserLaVictimeDuTir(get: Get, set: SetFn, eligibles: readonly 
   }, revealPurpose('sequence', false));
 }
 
-/** L'attaquant du coup `pa` de `attacker` sur `cible` choisit-il la Localisation de sa touche, sur celui qu'elle frappe ou
- *  frappera au hasard ? AA 85 l.13 */
-export function localisationAuPalierOuverte(s: JeuAvecCatalogue, pa: AttaqueDue, attacker: Combatant, cible: Combatant): boolean {
+/** Les Localisations où l'attaquant du coup `pa` de `attacker` sur `cible` peut porter sa touche, sur celui qu'elle frappe ou frappera au
+ *  hasard : toutes au palier de sa manœuvre, celles que son Talent met à portée d'un jet sans lieu visé ; aucune à choisir, vide.
+ *  AA 85 l.13 ; LDB 10 l.492 */
+export function localisationsAChoisir(s: JeuAvecCatalogue, pa: AttaqueDue, attacker: Combatant, cible: Combatant): ReadonlySet<HitLocation> {
   const { weapon, result } = pa;
-  if (!weapon || !result) return false;
-  return touchesEnVue(s, attacker, cible, weapon, pa, result).some(({ victime, lance }) => lance.hit && !isInanimate(victime) && localisationAuPalier(weapon, lance.attackerDetail?.sl ?? 0));
+  if (!weapon || !result) return new Set();
+  const cat = catalogueDu(s);
+  const touchees = touchesEnVue(s, attacker, cible, weapon, pa, result).filter(({ victime, lance }) => lance.hit && !isInanimate(victime));
+  if (touchees.some(({ lance }) => localisationAuPalier(weapon, lance.attackerDetail?.sl ?? 0))) return new Set(LOCALISATIONS_DE_COUP);
+  const ecart = pa.location ? 0 : ecartDeLocalisation(attacker, cat);
+  const proches = new Set(touchees.flatMap(({ victime, lance }) => (ecart && lance.attackerDetail ? localisationsProches(reverseRoll(lance.attackerDetail.roll), ecart, victime, cat) : [])));
+  return proches.size > 1 ? proches : new Set();
 }
 
 /** La Localisation que l'attaquant qui a forcé son jet donne au Critique du coup `pa`, sur celui qu'il frappe ou frappera au
@@ -387,13 +390,13 @@ export function localiserLeCritique(s: JeuAvecCatalogue, pa: AttaqueEnCours, att
   return tirAuHasard(s, attacker, cible, weapon, pa.result, pa) ? { ...pa, lieuDuCritique: lieu } : { ...pa, result: { ...pa.result, critLocation: lieu } };
 }
 
-/** L'attaque en attente laisse-t-elle à son attaquant la Localisation de sa touche (`localisationAuPalierOuverte`) ? AA 85 l.13 */
-export function localisationAuPalierEnAttente(s: JeuAvecCatalogue): boolean {
+/** L'attaque en attente laisse-t-elle à son attaquant la Localisation de sa touche (`localisationsAChoisir`) ? AA 85 l.13 ; LDB 10 l.492 */
+export function localisationAChoisir(s: JeuAvecCatalogue): boolean {
   const { battle } = s;
   const pa = attaqueEnCours(s);
   const cible = pa && inBattleId(battle, pa.targetId);
   const attaquant = pa && inBattleId(battle, pa.attackerId);
-  return !!cible && !!attaquant && localisationAuPalierOuverte(s, pa, attaquant, cible);
+  return !!cible && !!attaquant && localisationsAChoisir(s, pa, attaquant, cible).size > 0;
 }
 
 /** Défense RAW contre le tir (Protectrice 2+ / Bout Portant / tireur Engagé) : un défenseur dont la
@@ -462,7 +465,7 @@ export function resolveDualSecond(
   const provenance = { ...provenanceDuCoup(s, attacker, target), catalogue: cat };
   const res = !defenseur || !reponse
     ? resolveMeleePassive(attacker, target, arme, atk, provenance, opts?.location, env, { gratuite: true }, false, compo)
-    : finishMelee(attacker, target, arme, atk, defenseDOffice(defenseur, reponse.mode, deDuJeteur(get, defenseur.id), deDuJeteur(get, defenseur.id), lignesDeDefense, defaultParryWeapon(defenseur, cat), arme, sub, cat), reponse.mode, provenance, opts?.location, env, lignesDeDefense, { gratuite: true }, defaultParryWeapon(defenseur, cat), false, sub, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
+    : finishMelee(attacker, target, arme, atk, defenseDOffice(defenseur, reponse.mode, deDuJeteur(get, defenseur.id), deDuJeteur(get, defenseur.id), lignesDeDefense, defaultParryWeapon(defenseur, cat), arme, sub, cat), reponse.mode, provenance, opts?.location, env, lignesDeDefense, { gratuite: true }, defaultParryWeapon(defenseur, cat), false, sub, compo, bouclierQuiCouvreEnJeu(get(), target, attacker, arme, cat), cat);
   if (toucheAvecPrise(res) && tueDOffice(target, 'melee', cat)) res.autoKill = true;
   return { res, weapon: arme, defenseEnv: lignesDeDefense };
 }
@@ -608,9 +611,9 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
  *  mêlée dès qu'elle est à portée. `weaponUid` n'est JAMAIS réécrit : il porte le choix du JOUEUR, et son absence
  *  discrimine l'attaque naturelle. Les issues données à la seule Empoignade (`issuesDuTest`) n'y valent que déclarée.
  *  LDB 14 l.157, l.181 ; LDB 18 l.30 ; AA 45 l.37 ; CRB 021 l.262 ; VDM 57 l.125 */
-export function jeterLAttaqueEnAttente(get: Get, pa: AttaqueDue, attacker: Combatant, target: Combatant, weapon: Weapon, jeter: Jeteur): Pick<AttaqueJetee, 'result' | 'defenseEnv' | 'localisationAuPalier' | 'lieuDuCritique'> & { weapon: Weapon } | null {
+export function jeterLAttaqueEnAttente(get: Get, pa: AttaqueDue, attacker: Combatant, target: Combatant, weapon: Weapon, jeter: Jeteur): Pick<AttaqueJetee, 'result' | 'defenseEnv' | 'localisationChoisie' | 'lieuDuCritique'> & { weapon: Weapon } | null {
   const s = get();
   const resoudre = () => resolveAttack(get, attacker, target, weapon, jeter, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(s) : undefined, pa.sansOpposition, attaqueGratuite(s, attacker, pa), pa.emplacement);
   const r = pa.grapple ? avecLaSourceDuPorteur(attacker.id, (jet) => (jet.attaque ? issuesDuTest(attacker, jet, s.catalogue, 'empoignade')[0] ?? null : null), resoudre) : resoudre();
-  return r && { result: r.res, weapon: r.weapon, defenseEnv: r.defenseEnv, localisationAuPalier: undefined, lieuDuCritique: undefined };
+  return r && { result: r.res, weapon: r.weapon, defenseEnv: r.defenseEnv, localisationChoisie: undefined, lieuDuCritique: undefined };
 }

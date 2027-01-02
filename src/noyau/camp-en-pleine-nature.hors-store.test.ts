@@ -3,7 +3,6 @@
  * pièges du matin, le journal du trajet, la nuit d'un camp joué et celle du jour de repos. DSLF 117 l.13 ; DSLF 118 l.55 ; DSLF 119 l.7-55
  */
 import { finishCombatEnd } from './combat/victoire';
-import { stacks } from '../engine/pionsDEtat';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { setCadence } from '../engine/cadence';
 import { dayIndex } from '../engine/clock';
@@ -33,6 +32,8 @@ const rations = (): [number, number] => {
   const crues = (cru: boolean) => toutes.filter((i) => estRationCrue(i, get().catalogue) === cru).reduce((n, i) => n + unitesDeLObjet(i), 0);
   return [crues(true), crues(false)];
 };
+/** Les pions d'Empoisonné posés ce jour-là, à qui : le poison court ensuite jusqu'au soir. LDB 16 l.56 */
+const empoisonnes = () => get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'empoisonne' && e.fait.valeur > 0 ? [[e.fait.cible, e.fait.valeur]] : []));
 const malades = () => get().party.map((h) => (h.diseases ?? []).map((d) => d.id));
 const offertes = (jouees: Jouee[], heros: string) => garanti(jouees.find((j) => j.id.startsWith(`activite-camp-${heros}`)), heros, 'choix du camp').options ?? [];
 /** Karl pêche 6 rations crues, puis prend le soir l'Activité `soir`, au dé `de`. */
@@ -63,7 +64,7 @@ describe('Cuisiner, DSLF 119 l.7-21', () => {
     ['Courante galopante', 10, [0, 2], 0, [['courante-galopante'], ['courante-galopante']], undefined],
   ] as const)('à la Maladresse, %s', (_, cuisine, reste, empoisonne, maux, fumee) => {
     pecherPuis(CUISINER, 99, cuisine, [CANNE, RATION]);
-    expect([rations(), get().party.map((h) => stacks(h, 'empoisonne')), malades(), plan().evenementDu]).toEqual([reste, [empoisonne, empoisonne], maux, fumee]);
+    expect([rations(), empoisonnes(), malades(), get().travelPlan?.evenementDu]).toEqual([reste, empoisonne ? [['h', empoisonne], ['k', empoisonne]] : [], maux, fumee]);
   });
 
   it('gâté, le cru qui reste est perdu, le sec reste au sac', () => {

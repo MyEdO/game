@@ -235,6 +235,10 @@ export function reecrireFlow<E, T, C, D>(
   }
 }
 
+/** Le `flow` dont chaque Test reçoit en plus les `modificateurs`. */
+export const avecUnModificateur = (flow: Flow, ...modificateurs: NonNullable<Extract<Flow, { kind: 'test' }>['test']['modificateurs']>): Flow =>
+  reecrireFlow(flow, (n) => (n.kind === 'test' ? { ...n, test: { ...n.test, modificateurs: [...(n.test.modificateurs ?? []), ...modificateurs] } } : n));
+
 /** Les ops des feuilles EffectOp d'un Flow, réécrites par `f` ; une op rendue `null` tombe, une liste prend
  *  sa place. Immuable. */
 export function reecrireLesOps<E = EffectOp>(flow: Flow<E>, f: (op: GameOp) => GameOp | GameOp[] | null): Flow<E> {
@@ -263,6 +267,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   const remplir = <I extends string>(ids: readonly I[]): I[] => ids.flatMap((id) => (id !== ARG_TEMPLATE ? [id] : arg === undefined ? [] : [arg as I]));
   if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
     return valeur === undefined ? null : opAvecLArgument({ ...op, escapeStrength: valeur }, instance);
+  }
+  if (op.op === 'condition' && typeof op.escapeStrength === 'object' && 'indiceOu' in op.escapeStrength) {
+    return opAvecLArgument({ ...op, escapeStrength: valeur ?? op.escapeStrength.indiceOu }, instance);
   }
   if (op.op === 'condition' && op.argDifficulty) {
     const pose = { ...op };

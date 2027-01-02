@@ -736,8 +736,8 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
       'presetsPnj/profil/trappings': 'ajouter',
       '/trappings/0': 'variantes',
       '/trappings/0<forme=0>/of/0': 'variantes',
-      'presetsPnj/profil/skills/0/choix': 'variantes',
-      'presetsPnj/profil/skills/0/choix<forme=1>': 'ajouter',
+      'entite/combat/optionals/0<note=swap>/grant/0<forme=1>/choix': 'variantes',
+      'entite/combat/optionals/0<note=swap>/grant/0<forme=1>/choix<forme=1>': 'ajouter',
     };
     expect(tableTotale(Object.keys(attendues), saisieDe)).toEqual(attendues);
     expect(unionDuNoeud(trappingRefSchema)?.variantes.map((v) => v.libelle)).toEqual(['une parmi', 'objet du catalogue', 'mention', 'possession', 'somme d’argent', 'arme au choix', 'objet magique au choix', 'lot gravé']);

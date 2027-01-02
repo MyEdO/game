@@ -32,6 +32,12 @@ export function localisationTouchee(reversed: number, cible: Combatant, cat: Cat
   return detour && reversed - rangee.min < (rangee.max - rangee.min + 1) / 2 ? detour.vers : rangee.localisation;
 }
 
+/** Les Localisations de `cible` qu'atteint un jet inversé `reversed` déplacé d'au plus `ecart`. LDB 10 l.492 */
+export function localisationsProches(reversed: number, ecart: number, cible: Combatant, cat: Catalogue): HitLocation[] {
+  const [de, a] = [Math.max(1, reversed - ecart), Math.min(100, reversed + ecart)];
+  return [...new Set(Array.from({ length: a - de + 1 }, (_, i) => localisationTouchee(de + i, cible, cat)))];
+}
+
 /** Les Localisations que porte la forme de `c`. LDB 76 l.15-29 ; BNO p.8 */
 export function localisationsDeLaForme(c: Pick<Combatant, 'bodyShape'>, cat: Catalogue): HitLocation[] {
   const { shapes } = tablesDuCorps(cat);

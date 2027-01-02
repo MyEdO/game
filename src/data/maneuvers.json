@@ -680,6 +680,184 @@
     ]
   },
   {
+    "id": "regard-vampirique",
+    "type": "maneuvers",
+    "label": "Regard vampirique",
+    "kind": "regard",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "distance",
+    "cibleVivante": true,
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "force-mentale"
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "allegeance",
+                  "conduite": "lanceur",
+                  "durationRounds": {
+                    "times": {
+                      "of": {
+                        "sum": [
+                          1,
+                          {
+                            "minimum": 0,
+                            "of": {
+                              "times": {
+                                "of": {
+                                  "dr": true
+                                },
+                                "facteur": -1
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "facteur": 600
+                    }
+                  }
+                },
+                {
+                  "op": "effetDurable",
+                  "effet": "sous-le-regard",
+                  "durationRounds": {
+                    "times": {
+                      "of": {
+                        "sum": [
+                          1,
+                          {
+                            "minimum": 0,
+                            "of": {
+                              "times": {
+                                "of": {
+                                  "dr": true
+                                },
+                                "facteur": -1
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "facteur": 600
+                    }
+                  },
+                  "passive": [
+                    {
+                      "op": "effetsDeclenches",
+                      "effects": [
+                        {
+                          "trigger": "onTurnStart",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "choix",
+                            "invite": "Se défaire du regard ?",
+                            "options": [
+                              {
+                                "id": "determination",
+                                "label": "Dépenser un Point de Détermination",
+                                "cout": {
+                                  "en": "determination",
+                                  "points": 1
+                                },
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "allegeance",
+                                        "conduite": "camp"
+                                      },
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "effet": "sous-le-regard"
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "calme",
+                                "label": "Résister à l’ordre",
+                                "flow": {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "calme"
+                                    },
+                                    "difficulty": "accessible"
+                                  },
+                                  "reussite": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "allegeance",
+                                          "conduite": "camp"
+                                        },
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "effet": "sous-le-regard"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "echec": {
+                                    "kind": "sequence",
+                                    "etapes": []
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 73,
+      "note": "Lustria 32 l.35"
+    },
+    "stake": "Test opposé de Calme contre la Force Mentale du vampire — vous l’emportez : son regard glisse. Il l’emporte : il vous commande une heure, plus une par DR ; à chacun de vos tours, un Test de Calme Accessible (+20) ou un Point de Détermination vous libère.",
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "regard-petrifiant"
+    },
+    "maison": "Combattre ses compagnons sur ordre répugne toujours : le Test de Calme qui libère se fait à chaque tour de combat sous l’emprise (Lustria 32 l.35)."
+  },
+  {
     "id": "souffle",
     "type": "maneuvers",
     "label": "Souffle",

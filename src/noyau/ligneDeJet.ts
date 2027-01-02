@@ -39,10 +39,20 @@ import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catal
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { defautInterne } from '../lib/defautInterne';
 import { garanti } from '../lib/garanti';
+import { malusLeves, type JugeDesConditions } from '../engine/talentsPossedes';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { RefusNonTentable } from '../engine/raisonsDuRefus';
 import { lignesDuTesteur, testStatePenaltyParts, sourcesDAvantage } from '../engine/porteeDUnTest';
-import type { JugeDesConditions } from '../engine/talentsPossedes';
-import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type MalusDuJet } from '../engine/tests';
+import {
+  avecSource,
+  clampTarget,
+  cibleDuTest,
+  cibleMesuree,
+  DIFFICULTY_LADDER,
+  difficulteJouee,
+  type CibleMesuree,
+  type MalusDuJet,
+} from '../engine/tests';
 import { probabiliteDeReussite, seuilDeReussite } from '../engine/probabilitesDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { RULE_REF } from '../engine/ruleRefs';
@@ -306,7 +316,8 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
   const t = declaree.test ?? {};
   // LDB 40 l.83, l.85
   const imposee = declaree.actor && difficulteEnversLesFideles(declaree.actor, t, cat);
-  const spec = imposee ? { ...declaree, difficulty: imposee.difficulty } : declaree;
+  const palier = difficulteJouee(imposee ? imposee.difficulty : declaree.difficulty, cat);
+  const spec = palier === declaree.difficulty ? declaree : { ...declaree, difficulty: palier };
   const dansLaValeur = spec.dansLaValeur ?? [];
   const fusedSum = dansLaValeur.reduce((s, m) => s + m.value, 0);
   if (!DIFFICULTY_LADDER.includes(spec.difficulty)) throw new Error(`rollLine : Difficulté inconnue « ${String(spec.difficulty)} » — la cible serait NaN.`);
@@ -333,9 +344,10 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
   }
   if (spec.combat && spec.ciel) throw new Error('rollLine : `ciel` sur un canal de combat — le moteur de combat lit `Combatant.ciel`, la ligne serait comptée deux fois.');
   const duTesteur = spec.actor && lignesDuTesteur(spec.actor, t, spec.difficulty, cat);
-  const circonstances = [...(spec.surLaCible ?? []),
-    ...lignesDuCiel(spec.ciel, { ck: spec.actor && (t.skill || t.characteristic) ? effectiveSkillCharKey(spec.actor, t, undefined, cat) : null, skill: t.skill }, cat),
-    ...(duTesteur?.mods ?? [])];
+  const leves = spec.actor && (t.skill || t.characteristic) ? malusLeves(spec.actor, t, spec.whenHolds ?? (() => false), cat) : [];
+  const duCiel = lignesDuCiel(spec.ciel, { ck: spec.actor && (t.skill || t.characteristic) ? effectiveSkillCharKey(spec.actor, t, undefined, cat) : null, skill: t.skill }, cat);
+  const situation = [...(spec.surLaCible ?? []), ...(leves.some(({ leve }) => leve === 'sansMalusDuTemps') ? duCiel.filter((m) => m.value > 0) : duCiel)];
+  const circonstances = [...situation, ...(duTesteur?.mods ?? [])];
   const ameliorations = imposee ? [...split.mods, ...dansLaValeur, ...circonstances].reduce((s, m) => s + Math.max(0, m.value), 0) : 0;
   const surLaCible: ModLine[] = imposee && ameliorations ? [...circonstances, { label: tr('ligne.sansAmelioration', { source: imposee.source.label }), value: -ameliorations, famille: 'jet', ref: imposee.source.ref }] : circonstances;
   const brut = surLaCible.reduce((s, m) => s + m.value, 0);
@@ -351,11 +363,18 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
   const cible = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(surLeDR));
   const sens = spec.actor && t.sense ? atteinteDuSens(spec.actor, entreeDe('skills', t.skill?.id, cat), t.sense, cat) : [];
   const siennes = spec.actor && (t.skill || t.characteristic) ? sourcesDAvantage(spec.actor, t, spec.whenHolds ?? (() => false), cat) : [];
+  // LDB 10 l.526, l.777, l.954
+  const penalites = () => malusDeLaLigne({ mods: situation, modsDR: [...(spec.surLeDR ?? [])], difficulty: spec.difficulty }, cat);
+  const levees = leves.flatMap(({ id, leve }): LigneDeSource[] => {
+    const ref = { category: 'talents' as const, id };
+    const { valeur = 0, difficulte = 0, dr = 0 } = (leve === 'sansMalus' && penalites()) || {};
+    return valeur + difficulte + dr < 0 ? [{ label: refLabel('talents', { id }, undefined, cat), famille: 'jet', ref, sens: 'sansMalus', cause: `talents/${id}/sansMalus`, leve: { valeur: valeur + difficulte, dr } }] : [];
+  });
   return {
     base: split.base - fusedSum,
     ...(surLeDR.length ? { modsDR: surLeDR } : {}),
     mods: [...split.mods, ...dansLaValeur, ...(compo ? compo.mods : surLaCible)],
-    ...cibleMesuree(clampTarget([...(spec.sources ?? []), ...sens, ...siennes].filter((s) => !imposee || s.sens === 'desavantage')
+    ...cibleMesuree(clampTarget([...(spec.sources ?? []), ...sens, ...siennes, ...levees].filter((s) => !imposee || s.sens === 'desavantage')
       .reduce(avecSource, imposee ? cible : cibleSoutenue(cible, spec.soutien)), policy)),
     difficulty: compo?.difficulty ?? spec.difficulty,
     ...(compo?.difficultyCombined != null ? { difficultyCombined: compo.difficultyCombined } : {}),

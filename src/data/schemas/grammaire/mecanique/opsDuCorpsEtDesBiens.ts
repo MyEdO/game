@@ -24,7 +24,7 @@ import { perSLSchema, ouReserve } from '../valeurs/plages';
 import { acteDeDeverrouillageSchema, difficultySchema } from '../valeurs/difficulte';
 import { charKeySchema, sizeCategorySchema } from '../valeurs/profil';
 import { formulaSchema, formuleSansTirageSchema } from '../valeurs/formules';
-import { hitLocationSchema, matiereDObjetSchema } from '../valeurs/armure';
+import { hitLocationSchema, matiereDObjetSchema, matiereDArmureSchema } from '../valeurs/armure';
 import { proseNommee } from '../prose';
 import { graviteSchema, issueDuDelitSchema } from '../justice';
 import { hauteurDeChuteSchema } from '../hauteurDeChute';
@@ -57,7 +57,7 @@ import {
   refDEtatSchema,
   arrondiSchema,
   directionDePousseeSchema,
-  formuleOuIndice,
+  forceDEntraveSchema,
   fenetreDeDeterminationSchema,
   refusDeLaPoseDEtat,
   montantSchema,
@@ -222,6 +222,8 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
     noDeviation: z.boolean().optional(),
     /** Aux seules Localisations que l’armure du porteur couvre à la pose. DPG 34 l.451 */
     surLArmure: z.literal(true).optional(),
+    /** L’armure portée de cette seule matière. ADE3 80 l.15 ; ADE3 84 l.7 */
+    armure: matiereDArmureSchema.optional(),
     /** PA qui ne valent que contre ce type d'attaque (« contre les Attaques de Corps à corps », LDB 48 l.134). */
     attackType: genreDArmeSchema.optional(),
     /** CRB 071 l.229 */
@@ -229,9 +231,11 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
     /** HEPG 42 l.49 */
     nonCumules: z.literal(true).optional(),
     ...CHAMPS_D_ECHEANCE,
-  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE).refine((o) => !o.surLArmure || o.localisation === undefined, { path: ['surLArmure'], message: 'Les PA de l’armure portée vont à toutes ses Localisations.' }), { ...META_D_ECHEANCE, op: { label: "opération"  }, surLArmure: { label: "à l’armure portée" }, localisation: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"}, neuve: 1 }, noDeviation: { label: "sans déviation" }, matiere: { label: 'contre une arme de cette matière' }, attackType: { label: "contre les attaques" }, nonCumules: { label: "non cumulés aux PA portés", hint: "Le plus haut des deux vaut à chaque Localisation" } }),
+  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE).refine((o) => !o.surLArmure || o.localisation === undefined, { path: ['surLArmure'], message: 'Les PA de l’armure portée vont à toutes ses Localisations.' }).refine((o) => !o.armure || !!o.surLArmure, { path: ['armure'], message: 'La matière est celle de l’armure portée.' }), { ...META_D_ECHEANCE, op: { label: "opération"  }, surLArmure: { label: "à l’armure portée" }, armure: { label: 'de cette matière', hint: 'Absente : toute armure portée' }, localisation: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"}, neuve: 1 }, noDeviation: { label: "sans déviation" }, matiere: { label: 'contre une arme de cette matière' }, attackType: { label: "contre les attaques" }, nonCumules: { label: "non cumulés aux PA portés", hint: "Le plus haut des deux vaut à chaque Localisation" } }),
   /** CRB 071 l.408 */
   retirerLIvresse: nommerChamps(z.strictObject({ op: z.literal('retirerLIvresse') }), { op: { label: "opération" } }),
+  /** `oublierLesCauchemars` — le souvenir qui trouble les nuits de la cible (`Combatant.nightmares`) s'efface. PDT 73 l.27 ; LDB 21 l.95 */
+  oublierLesCauchemars: nommerChamps(z.strictObject({ op: z.literal('oublierLesCauchemars') }), { op: { label: "opération" } }),
   /** `penitenceAchevee` — une Pénitence que la cible achève (`acheverUnePenitence`). LDB 40 l.75-85, l.95 */
   penitenceAchevee: nommerChamps(z.strictObject({ op: z.literal('penitenceAchevee') }), { op: { label: "opération" } }),
   /** `augmentationsPerdues` — toutes les Augmentations de la cible en `skill`. LDB 40 l.85 */
@@ -370,7 +374,7 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
     onlyIfCondition: refDEtatSchema.optional(),
     unlessCondition: refDEtatSchema.optional(),
-    escapeStrength: formuleOuIndice.optional(),
+    escapeStrength: forceDEntraveSchema.optional(),
     escapeThreshold: formulaSchema.optional(),
     entangleOnFail: z.boolean().optional(),
     struggleDamage: formulaSchema.optional(),
@@ -381,6 +385,8 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
     pionDistinct: z.literal(true).optional(),
     /** Rien ne se pose tant que la cible porte un pion de cet État venu de la même source. CRB 071 l.77 */
     uniqueParSource: z.literal(true).optional(),
+    /** Ces pions tiennent tant que leur auteur parle, et leur porteur ne fait que l'écouter (`taireLaParole`). LDB 10 l.95 */
+    parLaParole: z.literal(true).optional(),
     deverrouillerSeulement: z.literal(true).optional(),
     lockedUntil: z.lazy(() => conditionSurLaVue('Verrou d’État')).optional(),
     resolveWindow: fenetreDeDeterminationSchema.optional(),
@@ -395,7 +401,7 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
     malgreLImmunite: z.literal(true).optional(),
     /** ADE3 12 l.35 ; Lustria 88 l.17 */
     ...champDuDebutDAventure,
-  }).superRefine(refusDeLaPoseDEtat), { op: { label: "opération"  }, ...metaDuDebutDAventure, id: { label: "État" }, emplacement: { label: "partie de la coque" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"}, neuve: 1 }, valueParDR: { label: "pions par DR" }, vapeur: { label: "par une vapeur magique" }, perRound: { label: "chaque Round" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: 'durée en heures', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, jusquALAube: { label: 'jusqu’à l’aube' }, finDeRencontre: { label: "jusqu’à la fin de la rencontre" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, onlyIfCondition: { label: "si la cible porte" }, unlessCondition: { label: "sauf si la cible porte" }, escapeStrength: { label: "Force d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, escapeThreshold: { label: "DR d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, entangleOnFail: { label: "aggravé sur échec" }, struggleDamage: { label: "dégâts de lutte" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, difficulty: { label: "difficulté d’élimination" }, argDifficulty: { label: "difficulté de l’argument" }, pionDistinct: { label: "verrou ou échéance du seul pion posé" }, uniqueParSource: { label: 'un seul à la fois de la même source' }, deverrouillerSeulement: { label: "déverrouiller sans retirer" }, lockedUntil: { label: "verrouillé tant que" }, resolveWindow: { label: "fenêtre de Détermination" }, unlockBy: { label: "retiré seulement par" }, grapple: { label: "Empoignade" }, carried: { label: "porté par l’effet" }, jusquALaFinDuProchainTour: META_D_ECHEANCE.jusquALaFinDuProchainTour, sansSuite: { label: "sa fin ne laisse pas de suite" }, malgreLImmunite: { label: "même qui y est immunisé" } }),
+  }).superRefine(refusDeLaPoseDEtat), { op: { label: "opération"  }, ...metaDuDebutDAventure, id: { label: "État" }, emplacement: { label: "partie de la coque" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"}, neuve: 1 }, valueParDR: { label: "pions par DR" }, vapeur: { label: "par une vapeur magique" }, perRound: { label: "chaque Round" }, parLaParole: { label: "tant que son auteur parle" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: 'durée en heures', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, jusquALAube: { label: 'jusqu’à l’aube' }, finDeRencontre: { label: "jusqu’à la fin de la rencontre" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, onlyIfCondition: { label: "si la cible porte" }, unlessCondition: { label: "sauf si la cible porte" }, escapeStrength: { label: "Force d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, escapeThreshold: { label: "DR d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, entangleOnFail: { label: "aggravé sur échec" }, struggleDamage: { label: "dégâts de lutte" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, difficulty: { label: "difficulté d’élimination" }, argDifficulty: { label: "difficulté de l’argument" }, pionDistinct: { label: "verrou ou échéance du seul pion posé" }, uniqueParSource: { label: 'un seul à la fois de la même source' }, deverrouillerSeulement: { label: "déverrouiller sans retirer" }, lockedUntil: { label: "verrouillé tant que" }, resolveWindow: { label: "fenêtre de Détermination" }, unlockBy: { label: "retiré seulement par" }, grapple: { label: "Empoignade" }, carried: { label: "porté par l’effet" }, jusquALaFinDuProchainTour: META_D_ECHEANCE.jusquALaFinDuProchainTour, sansSuite: { label: "sa fin ne laisse pas de suite" }, malgreLImmunite: { label: "même qui y est immunisé" } }),
   removeCondition: nommerChamps(z.strictObject({
     op: z.literal('removeCondition'),
     id: refDEtatSchema.optional(),
@@ -740,10 +746,11 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
    *  (`noyau/feuDuDecor.ts`) ; `max` : ceux dont la lumière porte à ce rayon au plus ; `portes` : les flammes nues tenues aussi, et avec `abritees` celles des lanternes (VDM 49 l.28) ;
    *  `inextinguible` : le feu qui brûle est tenu pour la durée du sort (`BattleZone.feuTenu`), ou s'éteint même tenu ;
    *  `consumer` : les Influences corruptrices d'Exposition `influence` au plus brûlent, portées, posées ou de la scène.
-   *  LDB 48 l.294 ; VDM 63 l.13-21, l.172-182 ; ISS 12 l.10-28 */
+   *  `attiser` : sa lumière porte d'un cran plus loin, et qui se tient au contact s'enflamme.
+   *  LDB 48 l.294 ; VDM 63 l.13-21, l.172-182 ; ISS 12 l.10-28 ; ADE3 82 l.7 */
   feuDuDecor: nommerChamps(z.strictObject({
     op: z.literal('feuDuDecor'),
-    geste: enumNomme({ allumer: 'allumer', eteindre: 'éteindre', consumer: 'consumer la corruption' }),
+    geste: enumNomme({ allumer: 'allumer', eteindre: 'éteindre', attiser: 'attiser', consumer: 'consumer la corruption' }),
     influence: exposureLevelSchema.optional(),
     max: z.number().min(1).optional(),
     portes: z.literal(true).optional(),

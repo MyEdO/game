@@ -192,7 +192,7 @@ describe('resolveWeaponArea — Explosion (rayon Indice m, États propagés)', (
     const onHit: TriggeredEffect[] = [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' }, value: 1 }] } } } as never];
     const w = rangedWeapon([{ id: EXPLOSION, value: 4 }], 60, 14, onHit);
     resolveWeaponArea(get, set, mkHit(atk, tgt, w, 14, 4), areaTargets(null, [atk, tgt, near], 2));
-    expect((near.conditions ?? []).some((c) => c.id === 'en-flammes')).toBe(true); // État propagé au secondaire
+    expect(near.conditions.some((c) => c.id === 'en-flammes')).toBe(true); // État propagé au secondaire
   });
 
   it('échelle 10 m/case : un rayon Indice 4 m ne couvre que la case de la cible, la case adjacente (10 m) est épargnée', () => {

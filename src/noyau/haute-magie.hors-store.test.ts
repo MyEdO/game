@@ -205,8 +205,8 @@ describe('incantation et Focalisation', () => {
   });
 
   it('les Vents affaiblis : −1 DR dès deux, −2 dès cinq, à la seule Focalisation (HEPG 38 l.7)', () => {
-    const dr = (test: 'focalisation' | 'incantation', ...circumstances: string[]) => domainWindDR({ domain: { id: HAUTE } }, test, { circumstances }, cat());
-    const RARES = ['milieu-sec', 'ville', 'lieu-sans-mort', 'voyage-vers-equateur', 'brise-legere'];
+    const dr = (test: 'focalisation' | 'incantation', ...circonstances: NonNullable<Parameters<typeof domainWindDR>[2]>) => domainWindDR({ domain: { id: HAUTE } }, test, circonstances, cat());
+    const RARES = ['milieu-sec', 'ville', 'lieu-sans-mort', 'voyage-vers-equateur', 'brise-legere'] as const;
     expect(dr('focalisation'), 'Hysh seul').toBe(0);
     expect([dr('focalisation', 'ville'), dr('focalisation', ...RARES)]).toEqual([-1, -2]);
     expect([dr('incantation', ...RARES), dr('focalisation', 'tour', 'metaux-abondants')]).toEqual([0, 1]);

@@ -465,6 +465,16 @@
           "page": 53,
           "note": "TOS 17 l.107"
         }
+      },
+      {
+        "id": "dragon",
+        "label": "Dragon",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 121,
+          "note": "VDM 56 l.56"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -1267,6 +1277,739 @@
     "characteristic": "intelligence",
     "acces": "avancee",
     "specs": [],
+    "ouverteAux": {
+      "gatedByRule": {
+        "id": "hypnotisme"
+      },
+      "carrieres": [
+        "medecin",
+        "pretre",
+        "erudit",
+        "sorcier",
+        "espion",
+        "sorcier-de-village",
+        "mystique",
+        "saltimbanque",
+        "charlatan"
+      ]
+    },
+    "passive": [
+      {
+        "op": "gesteOffert",
+        "viseUnEtre": true,
+        "sansEcheance": true,
+        "parmi": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "roundDeCombat"
+              }
+            },
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "relation",
+                      "who": "target",
+                      "is": "allie"
+                    },
+                    {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "cauchemars"
+                      },
+                      "op": ">=",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "relation",
+                        "who": "target",
+                        "is": "allie"
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "bestial"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "fabrique"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "mort-vivant"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "demoniaque"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "immunitePsychologique",
+                        "who": "target"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "hypnotisme"
+              },
+              "difficulty": "intermediaire",
+              "jeteur": "auteur"
+            },
+            "reussite": {
+              "kind": "test",
+              "test": {
+                "characteristic": "force-mentale",
+                "difficulty": "intermediaire",
+                "modificateurs": [
+                  {
+                    "mod": -30,
+                    "label": "Désire la suggestion"
+                  }
+                ],
+                "opposed": {
+                  "attacker": "intelligence",
+                  "attackerSkill": {
+                    "id": "hypnotisme"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "oublierLesCauchemars"
+                    }
+                  ]
+                }
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire",
+              "opposed": {
+                "attacker": "intelligence",
+                "attackerSkill": {
+                  "id": "hypnotisme"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "en-transe",
+                        "sansEcheance": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "choix",
+                  "invite": "En transe, il n’entend que votre voix.",
+                  "options": [
+                    {
+                      "id": "interroger",
+                      "label": "L’interroger",
+                      "flow": {
+                        "kind": "choix",
+                        "invite": "Il doit répondre. Que lui demandez-vous ?",
+                        "options": [
+                          {
+                            "id": "ce-qu-il-sait",
+                            "label": "Que savez-vous de cet endroit ?",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "reveler",
+                                    "quoi": "indice",
+                                    "count": 1
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "ses-projets",
+                            "label": "Que comptez-vous faire ?",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "reveler",
+                                    "quoi": "personne",
+                                    "champs": [
+                                      "intention"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "ses-raisons",
+                            "label": "Qu’est-ce qui vous pousse ?",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "reveler",
+                                    "quoi": "personne",
+                                    "champs": [
+                                      "motivation"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "ses-ambitions",
+                            "label": "De quoi rêvez-vous ?",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "reveler",
+                                    "quoi": "personne",
+                                    "champs": [
+                                      "ambitions"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "oublier",
+                      "label": "Lui suggérer de vous oublier",
+                      "flow": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "test",
+                            "test": {
+                              "characteristic": "force-mentale",
+                              "difficulty": "intermediaire",
+                              "opposed": {
+                                "attacker": "intelligence",
+                                "attackerSkill": {
+                                  "id": "hypnotisme"
+                                }
+                              }
+                            },
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "detourneDeLAuteur",
+                                    "effet": "souvenir-efface",
+                                    "sansEcheance": true
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "effet": "en-transe"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "reveiller",
+                      "label": "Le réveiller",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "effet": "en-transe"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "repeter",
+                  "fois": 9,
+                  "faire": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "effet",
+                      "effet": "en-transe"
+                    },
+                    "alors": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "calme"
+                            },
+                            "difficulty": "intermediaire",
+                            "opposed": {
+                              "attacker": "intelligence",
+                              "attackerSkill": {
+                                "id": "hypnotisme"
+                              }
+                            }
+                          },
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "leverLEffetDurable",
+                                      "effet": "en-transe"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "slThreshold",
+                                  "op": "<=",
+                                  "value": 1
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "condition",
+                                        "id": {
+                                          "id": "sonne"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "echec": {
+                            "kind": "sequence",
+                            "etapes": []
+                          }
+                        },
+                        {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "effet",
+                            "effet": "en-transe"
+                          },
+                          "alors": {
+                            "kind": "choix",
+                            "invite": "En transe, il n’entend que votre voix.",
+                            "options": [
+                              {
+                                "id": "interroger",
+                                "label": "L’interroger",
+                                "flow": {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "hypnotisme"
+                                    },
+                                    "difficulty": "intermediaire",
+                                    "jeteur": "auteur",
+                                    "modificateurs": [
+                                      {
+                                        "mod": -5,
+                                        "label": "Questions déjà posées",
+                                        "parPassage": true
+                                      }
+                                    ]
+                                  },
+                                  "reussite": {
+                                    "kind": "choix",
+                                    "invite": "Il doit répondre. Que lui demandez-vous ?",
+                                    "options": [
+                                      {
+                                        "id": "ce-qu-il-sait",
+                                        "label": "Que savez-vous de cet endroit ?",
+                                        "flow": {
+                                          "kind": "effet",
+                                          "effet": {
+                                            "type": "ops",
+                                            "on": "target",
+                                            "ops": [
+                                              {
+                                                "op": "reveler",
+                                                "quoi": "indice",
+                                                "count": 1
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "ses-projets",
+                                        "label": "Que comptez-vous faire ?",
+                                        "flow": {
+                                          "kind": "effet",
+                                          "effet": {
+                                            "type": "ops",
+                                            "on": "target",
+                                            "ops": [
+                                              {
+                                                "op": "reveler",
+                                                "quoi": "personne",
+                                                "champs": [
+                                                  "intention"
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "ses-raisons",
+                                        "label": "Qu’est-ce qui vous pousse ?",
+                                        "flow": {
+                                          "kind": "effet",
+                                          "effet": {
+                                            "type": "ops",
+                                            "on": "target",
+                                            "ops": [
+                                              {
+                                                "op": "reveler",
+                                                "quoi": "personne",
+                                                "champs": [
+                                                  "motivation"
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "ses-ambitions",
+                                        "label": "De quoi rêvez-vous ?",
+                                        "flow": {
+                                          "kind": "effet",
+                                          "effet": {
+                                            "type": "ops",
+                                            "on": "target",
+                                            "ops": [
+                                              {
+                                                "op": "reveler",
+                                                "quoi": "personne",
+                                                "champs": [
+                                                  "ambitions"
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "echec": {
+                                    "kind": "sequence",
+                                    "etapes": [
+                                      {
+                                        "kind": "si",
+                                        "condition": {
+                                          "kind": "slThreshold",
+                                          "op": "<=",
+                                          "value": -2
+                                        },
+                                        "alors": {
+                                          "kind": "effet",
+                                          "effet": {
+                                            "type": "ops",
+                                            "on": "target",
+                                            "ops": [
+                                              {
+                                                "op": "leverLEffetDurable",
+                                                "effet": "en-transe"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "kind": "si",
+                                        "condition": {
+                                          "kind": "slThreshold",
+                                          "op": "<=",
+                                          "value": -6
+                                        },
+                                        "alors": {
+                                          "kind": "effet",
+                                          "effet": {
+                                            "type": "ops",
+                                            "on": "target",
+                                            "ops": [
+                                              {
+                                                "op": "condition",
+                                                "id": {
+                                                  "id": "sonne"
+                                                },
+                                                "value": 2
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "sinon": {
+                                          "kind": "si",
+                                          "condition": {
+                                            "kind": "slThreshold",
+                                            "op": "<=",
+                                            "value": -4
+                                          },
+                                          "alors": {
+                                            "kind": "effet",
+                                            "effet": {
+                                              "type": "ops",
+                                              "on": "target",
+                                              "ops": [
+                                                {
+                                                  "op": "condition",
+                                                  "id": {
+                                                    "id": "sonne"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "oublier",
+                                "label": "Lui suggérer de vous oublier",
+                                "flow": {
+                                  "kind": "sequence",
+                                  "etapes": [
+                                    {
+                                      "kind": "test",
+                                      "test": {
+                                        "characteristic": "force-mentale",
+                                        "difficulty": "intermediaire",
+                                        "opposed": {
+                                          "attacker": "intelligence",
+                                          "attackerSkill": {
+                                            "id": "hypnotisme"
+                                          }
+                                        }
+                                      },
+                                      "reussite": {
+                                        "kind": "sequence",
+                                        "etapes": []
+                                      },
+                                      "echec": {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "detourneDeLAuteur",
+                                              "effet": "souvenir-efface",
+                                              "sansEcheance": true
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "leverLEffetDurable",
+                                            "effet": "en-transe"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "id": "reveiller",
+                                "label": "Le réveiller",
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "effet": "en-transe"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "effet": "en-transe"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
     "descRef": {
       "book": "pouvoir-derriere-le-trone",
       "ch": "73",
@@ -1284,7 +2027,8 @@
     "source": {
       "book": "pouvoir-derriere-le-trone",
       "page": 149
-    }
+    },
+    "maison": "Valeurs maison : chaque question prend un Round, à chacun desquels le sujet contraint tente d’en sortir ; dix moments au plus par séance, hors de tout combat, une fois par heure pour chaque sujet. Le +30 dû à qui désire la suggestion se compte en −30 à sa Force Mentale. L’oubli de l’hypnotiseur est la suggestion proposée à un sujet contraint, l’oubli de ses cauchemars celle proposée à un compagnon."
   },
   {
     "id": "guerison",
@@ -4143,6 +4887,26 @@
           "note": "MSR 66 l.65"
         },
         "pool": false
+      },
+      {
+        "id": "arabie",
+        "label": "Arabie",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 61,
+          "note": "VDM 26 l.42"
+        },
+        "pool": false
+      },
+      {
+        "id": "nuln",
+        "label": "Nuln",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 121,
+          "note": "VDM 56 l.56"
+        },
+        "pool": false
       }
     ],
     "groupesDeSpecs": [
@@ -4164,6 +4928,7 @@
         ],
         "membres": [
           "altdorf",
+          "arabie",
           "bylorak",
           "cote-des-vampires",
           "drakenhof",
@@ -4177,6 +4942,7 @@
           "nehekhara",
           "nordland",
           "norsca",
+          "nuln",
           "ostermark",
           "ostland",
           "principautes-frontalieres",
@@ -4634,6 +5400,16 @@
           "page": 136,
           "note": "EDO 75 l.437"
         }
+      },
+      {
+        "id": "chambre-noire",
+        "label": "Chambre noire",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 109,
+          "note": "VDM 50 l.50"
+        },
+        "pool": false
       }
     ],
     "groupesDeSpecs": [

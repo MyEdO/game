@@ -770,7 +770,7 @@ const auDRDeLEchec = memoParIdentite((echec: Flow): Flow => reecrireLesOps(echec
   Object.fromEntries(Object.entries(op).map(([k, v]) => [k, (v as PerSL | undefined)?.enCasDEchec ? { ...v, enCasDEchec: false } : formuleDEchec(v)])) as GameOp) as Flow);
 
 /** Les branches que l'IA attend d'un nœud du Flow d'`auteur` joué sur `cible` : la Condition jugée, le Test à sa chance, la
- *  option d'un choix que l'automate retient (`optionDeLAutomate`) parmi celles que ses `elan`, sa Détermination ou sa Chance (`vautSaChance`) paient, et qui n'exigent aucun autre prix. #7491 */
+ *  option d'un choix que l'automate retient (`optionDeLAutomate`) parmi celles que ses `elan`, sa Détermination ou sa Chance (`vautSaChance`) paient, jamais sa réserve de Focalisation, et qui n'exigent aucun autre prix. #7491 */
 function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 'repartition' }>, auteur: Combatant, cible: Combatant, elan: number, plateau: PlateauDeLIA, cat: Catalogue): BrancheOuverte[] {
   // EW 18 l.9
   if (n.kind === 'quantite') {
@@ -781,7 +781,7 @@ function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 're
     const payable = (option: (typeof n.options)[number]): boolean => {
       const points = option.cout?.points ?? 0;
       const reserve = deSaReserve(option.cout) ? reserveDuCout(n.par ? cible : auteur, option.cout) : elan;
-      return !option.price && typeof points === 'number'
+      return !option.price && option.cout?.en !== 'focalisation' && typeof points === 'number'
         && (option.cout?.en === 'fortune' ? vautSaChance(option, optionDOffice(n.options), points, auteur, cible, elan, plateau, cat) : points <= reserve);
     };
     return [{ flow: optionDeLAutomate(plateau.genre, auteur, optionsAdmises(n.options, auteur, cible, cat, plateau.lieu).filter(payable), (o) => o.flow, cible, plateau.lieu, cat)?.flow, poids: 1 }];

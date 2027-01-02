@@ -82,6 +82,8 @@ import { lacherAuSol } from '../objetsAuSol';
 import { ouvrirLaDispersion } from './crochets';
 import { poserLesZonesALArrivee } from './zoneDuSort';
 import { demiDistance, distanceDeDispersion } from '../../engine/scatter';
+import { hauteurDeLargage } from './arme';
+import { poserLEngin } from './mecheDEngin';
 import { echelleDe } from '../../geometry/grid';
 import { type Catalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { loadRegister, objetSourceDeLArme, reloadProgressOf } from '../../engine/weaponLoad';
@@ -462,24 +464,27 @@ function appliquerLaTouche(
 /** PILONNAGE INDIRECT de la case `centre` par la pièce de `attacker`, le jet `res` porté contre `repere`, l'ennemi le plus
  *  proche de l'impact : l'aire touche sans touche directe ni Critique, le tir se dépense, et sa Maladresse se joue en
  *  après-coup. Une bombe larguée à côté explose où elle se disperse, sauf Incident de Tir. AA 78 l.33, l.35 ; LDB 62 l.252 ;
- *  LDB 14 l.19 ; DPG 27 l.115-117 */
-export function pilonner(get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, repere: Combatant, weapon: Weapon, res: AttackResult, centre: Pt): void {
+ *  LDB 14 l.19 ; DPG 27 l.115-117. `meche` : le projectile, tiré ou lancé, attend ces Rounds à terre avant d'éclater. AA 64 l.13-15 ;
+ *  LRCC 21 l.121 */
+export function pilonner(get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, repere: Combatant, weapon: Weapon, res: AttackResult, centre: Pt, meche?: number): void {
   const cat = get().catalogue;
   const lignes: EntreeDuJournal[] = [];
   const touche = res.hit && res.damage != null;
   const souffle: SouffleAuPoint = {
     passe, attaquantId: attacker.id, arme: structuredClone(weapon), degats: res.damage ?? degatsAuDR(attacker, weapon, res.attackerRoll, 0, cat), // #2097
-    jet: jetPourToucherDe(res), issue: issuesDuCoup(attacker, repere, weapon, res, cat).attaquant, lieu: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, repere, cat, voileDuLieu(get(), attacker)), ...(touche ? { margin: res.netSL } : {}),
+    jet: jetPourToucherDe(res), issue: issuesDuCoup(attacker, repere, weapon, res, cat).attaquant, lieu: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, repere, cat, voileDuLieu(get(), attacker)), ...(touche ? { margin: res.netSL } : {}), ...(meche ? { meche } : {}),
   };
   const incident = incidentDuCoup(get(), attacker, repere, weapon, res);
-  if (touche) lignes.push(...exploser(get, set, attacker, souffle, centre));
+  if (touche) lignes.push(...(meche ? poserLEngin(get, set, souffle, centre) : exploser(get, set, attacker, souffle, centre)));
+  if (meche && isThrownWeapon(weapon, cat)) laisserTomber(attacker, weapon, get().forgerUnId, lignes, cat);
   servirLeTir(get, set, attacker, weapon, lignes, { cible: repere, res });
   set({ battle: { ...markActed(get, set), action: null, preview: null, log: prolonger(get(), get().battle!.log, evLines(lignes, 'tir', attacker.id)) } });
   if (armeAPoudre(weapon, cat) && !estATirer(incident)) effrayerDuBruit(get, set, attacker, (entree, id) => journaliser(get, set, [entree], 'etat', { actorId: id }));
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
   if (res.hit) poserLesZonesALArrivee(get, set, attacker, repere, weapon, centre);
-  if (touche) rebondir(get, set, attacker, souffle, centre);
-  else if (seLargue(weapon, cat) && !incident) disperserLeSouffle(set, attacker, souffle, centre, cat);
+  if (touche) { if (!meche) rebondir(get, set, attacker, souffle, centre); }
+  else if (!incident && seLargue(weapon, cat)) disperserLeSouffle(set, attacker, souffle, centre, hauteurDeLargage(attacker) / 2, cat);
+  else if (!incident && meche && attacker.pos) disperserLeSouffle(set, attacker, souffle, centre, demiDistance(attacker.pos, centre, echelleDe(get().scene)), cat); // LDB 14 l.140-149
   jouerFlowEntier(jouerLApresCoup(get, set, { attackerId: attacker.id, targetId: repere.id, weapon, res, centre, suite: { passe, enchainement: { mode: 'aucun' } }, depuis: APRES_COUP[0] }) ? MAIN_RENDUE : undefined);
 }

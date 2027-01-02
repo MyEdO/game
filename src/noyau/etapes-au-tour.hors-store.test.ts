@@ -198,7 +198,10 @@ function ecranDuTour(o: PartieAuGroupe, montrees: string[] = []): boolean {
   const apres = fenetreDuJeu(o.partie.etat() as Jeu)?.cle ?? null;
   expect([avant, 'cascade'], 'le tour n’ouvre pas d’autre fenêtre qu’une séquence').toContain(apres);
   const vues = draineCascade(() => new Proxy(o.partie.etat() as Jeu, {
-    get: (etat, cle: keyof Jeu) => (typeof etat[cle] === 'function' ? (...args: unknown[]) => [0, 1].some((siege) => !avecSesReprises(o, o.partie.envoyer({ type: cle, args, siege } as never)).refus) : etat[cle]),
+    get: (etat, cle: keyof Jeu) => (typeof etat[cle] === 'function' ? (...args: unknown[]) => [0, 1].some((siege) => {
+      const cascade = o.partie.etat().pendingCascade;
+      return !avecSesReprises(o, o.partie.envoyer({ type: cle, args, siege } as never)).refus && o.partie.etat().pendingCascade !== cascade;
+    }) : etat[cle]),
   }));
   montrees.push(...vues);
   return vues.some((kind) => !kind.startsWith('campement'));

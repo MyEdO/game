@@ -65,6 +65,8 @@ export type FormuleDe<J> =
   | { woundsDealt: true }
   /** Dégâts du coup qui cause l'effet, avant l'encaisse de sa cible (`ctx.degatsDuCoup`). 0 hors contexte. EDOC 047 l.38 */
   | { degatsDuCoup: true }
+  /** Le NI imprimé du Sort en jeu (`ctx.sourceSpellId`). 0 hors contexte. VDM 76 l.76 */
+  | { niDuSort: true }
   /** BLESSURES MAXIMALES du référent (`wounds.max`) — « Le vaisseau perd 75 % de ses Blessures »
    *  (MDG 78 l.33) s'écrit `{parTranche:4, of:{times:{of:{blessuresMax:true}, facteur:3}}}`. 0 sans combattant. */
   | { blessuresMax: true }
@@ -181,7 +183,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'degatsDuCoup', 'blessuresMax', 'blessuresRestantes', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'dr', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'mutations', 'dosesDuJour', 'paPortes', 'paDuBouclier', 'movement', 'cransSousLaTaille', 'skillOf', 'niveauDuTalent', 'tailleDuLieu', 'presents', 'mise', 'standing', 'etat', 'surLaCible', 'reserve'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'degatsDuCoup', 'niDuSort', 'blessuresMax', 'blessuresRestantes', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'dr', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'mutations', 'dosesDuJour', 'paPortes', 'paDuBouclier', 'movement', 'cransSousLaTaille', 'skillOf', 'niveauDuTalent', 'tailleDuLieu', 'presents', 'mise', 'standing', 'etat', 'surLaCible', 'reserve'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`

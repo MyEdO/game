@@ -66,7 +66,7 @@ import { refusDeLaRecuperation } from './combat/recover';
 import { refusDuGesteOffert } from '../engine/gesteOffert';
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { refusDeConsommer } from './verdictDeConsommation';
-import { adversairesADesarmer, battementFoes, distraireFoes, alliesDuRang } from './battement';
+import { adversairesADesarmer, battementFoes, alliesDuRang, adversairesDeLaRuse } from './battement';
 import { availableAttacks, refusDeLaManoeuvre } from './effetsDeManoeuvre';
 import { peutTenter, possesses, refusPersonneNePeutTenter } from '../engine/skills';
 import { canAidTeam } from './monde/commandTeam';
@@ -128,6 +128,7 @@ import { refusDeChangerDeVol } from './combat/vol';
 import { secoursALaCoque } from './combat/secoursALaCoque';
 import { aLeSavoir } from './gestesDeTalent';
 import { peutChargerQuelquUn } from './targetingModes';
+import { magieDuLieu } from './magieDuLieu';
 
 export type ActionDef = EntreeDuDataset<'actions'>;
 export type ManeuverDef = EntreeDuDataset<'maneuvers'>;
@@ -418,10 +419,12 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  a un adversaire à traiter, sinon refusée AVEC sa raison. */
   'battement-cible-eligible': (ctx) =>
     viseParmi(ctx, battementFoes(ctx.active, ctx.battle, catalogueDu(ctx))) ? ok : no({ motif: 'noBattementTarget' }),
-  /** Distraire (`LDB 10 l.362` · `AA 86 l.46-51` · CRB 021 l.199) : même prédicat que le verbe (`distraireFoes`) —
-   *  offerte si et seulement si `tenterDeDistraire` a un adversaire à traiter. */
-  'distraire-cible-eligible': (ctx) =>
-    viseParmi(ctx, distraireFoes(ctx.scene, ctx.active, ctx.battle, catalogueDu(ctx))) ? ok : no({ motif: 'noDistraireTarget' }),
+  /** Une ruse de Talent (`LDB 10 l.95, l.362, l.451` · `AA 86 l.46-51` · CRB 021 l.199) : même prédicat que le verbe
+   *  (`adversairesDeLaRuse`) — offerte si et seulement si `tenterUneRuse` a un adversaire à traiter. */
+  'ruse-cible-eligible': (ctx) => {
+    const { id } = garanti(ctx.def, 'ruse-cible-eligible', 'entrée d’action');
+    return viseParmi(ctx, adversairesDeLaRuse(ctx.scene, ctx.active, id, ctx.battle, catalogueDu(ctx))) ? ok : no({ motif: 'aucunATromper' });
+  },
   /** Focalisation (`LDB 46`) : le Sort visé vient des ARGS de l'alvéole ; verdict de `refusDeFocalisation` ; un
    *  Rituel ne se joue pas en combat (`4e/magie#rituels-liste-vdm`, `raw.manifest.json`). */
   'sort-focalisable': (ctx) => {
@@ -453,10 +456,10 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const spell = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
     return verdict(spell ? refusDIncantationLibre(ctx.battle, ctx.active, spell, catalogueDu(ctx)) : null);
   },
-  /** Les mains que prend le Sort de la case s'il se lit au grimoire (`refusDeLireAuGrimoire`). LDB 47 l.21 */
+  /** Les mains que prend le Sort de la case s'il se lit au grimoire, et le Vent qu'exige le livre (`refusDeLireAuGrimoire`). LDB 47 l.21 ; VDM 76 l.66 */
   'mains-pour-le-grimoire': (ctx) => {
     const spell = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
-    return verdict(spell ? refusDeLireAuGrimoire(ctx.active, spell, true, catalogueDu(ctx)) : null);
+    return verdict(spell ? refusDeLireAuGrimoire(ctx.active, spell, true, () => magieDuLieu(garanti(ctx.state, spell.id, 'état du lieu'), ctx.active), catalogueDu(ctx)) : null);
   },
   coop: ({ netMode }) => (netMode && netMode !== 'local' ? ok : no({ motif: 'localGame' })),
   /** ÉQUIPAGE de poussée SUFFISANT — verdict de la source unique (`pushSlot.undercrew`, seuil
@@ -570,7 +573,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'animal-a-influencer': (ctx) => (viseParmi(ctx, animauxAInfluencer(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))) ? ok : no({ motif: 'noEmpriseTarget' })),
   engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no({ motif: 'notEngaged' })),
   'battement-connu': (ctx) => (aLeSavoir('battement-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
-  'distraire-connu': (ctx) => (aLeSavoir('distraire-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDistraire' })),
+  'ruse-connue': (ctx) => (aLeSavoir('ruse-connue', ctx.active, catalogueDu(ctx), garanti(ctx.def, 'ruse-connue', 'entrée d’action').id) ? ok : no({ motif: 'ruseInconnue' })),
   'frenesie-possible': (ctx) => (aLeSavoir('frenesie-possible', ctx.active, catalogueDu(ctx)) && !isFrenzied(ctx.active) ? ok : no({ motif: 'noFrenzy' })),
   'equipe-a-aider': (ctx) => (canAidTeam(ctx.scene, ctx.active, ctx.battle.combatants, catalogueDu(ctx)) ? ok : no({ motif: 'noTeamToAid' })),
   /** À descendre : en selle, ou à bord d'un véhicule sans ponts (`corpsQuiPorte`), hors d'une station `posee`. */
@@ -663,7 +666,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
-  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'avantage-de-groupe', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'renversement-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
+  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'avantage-de-groupe', 'engage', 'battement-connu', 'ruse-connue', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'renversement-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
   'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'ordre-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'coque-qui-plonge', 'coque-en-plongee', 'altitude-a-prendre', 'altitude-a-perdre', 'bord-en-flammes', 'piece-a-desamorcer', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter', 'vol-a-tenir', 'vol-a-finir',
 ]);
 

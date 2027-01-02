@@ -1,3 +1,4 @@
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 import { metaDesChamps, nommerChamps, nommerNoeud } from '../../grammaire/meta';
 /**
  * Schéma de `trappings.json` — vocabulaire UNIFIÉ des objets (armes/armures/munitions/possessions/
@@ -38,6 +39,7 @@ import { effetsDArmeDe } from '../../grammaire/mecanique/familles';
 import {
   flowDeConsommableSchema,
   preparationDObjetSchema,
+  contenuDuGrimoireSchema,
   ecritureDeSortSchema,
   refractionDObjetSchema,
   lectureDeSortSchema,
@@ -193,6 +195,15 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   removedQualities: { label: 'Qualités de famille retirées', hint: 'Qualités du Groupe que l’objet n’a pas ; d’une munition, celles que perd l’arme qui la tire' },
 });
 
+/** MSRC 39 l.177 */
+const critiqueDeCoqueSchema = nommerNoeud(nommerChamps(z.strictObject({
+  localisation: ref('localisationDeCoque'),
+  dr: z.number().int().positive(),
+}), {
+  localisation: { label: 'Emplacement', hint: 'Où la coque prend le Coup Critique' },
+  dr: { label: 'DR', hint: 'Le DR que le Test du tireur doit atteindre' },
+}), { nom: 'critique de coque' });
+
 type QualitesDuProfil = {
   qualities: readonly QualiteDObjetRef[];
   qualitesAuChoix?: readonly string[];
@@ -204,6 +215,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   categorie: Categorie;
   subType: { id: string } | null;
   sousLaFlottaison?: unknown;
+  critiqueDeCoque?: unknown;
   incidentDeTir?: unknown;
   shape?: { id: string };
   gatedByRule?: { id: string };
@@ -345,6 +357,8 @@ const doc = document(
     ammoRangeMod: ammoRangeModSchema.nullable().optional(),
     /** DPG 30 l.151 */
     sousLaFlottaison: ref('localisationDeCoque').optional(),
+    /** MSRC 39 l.177 */
+    critiqueDeCoque: critiqueDeCoqueSchema.optional(),
     /** DPG 30 l.159-167 */
     incidentDeTir: ratesPropresSchema.nullable().optional(),
     /** LRCC 21 l.288 */
@@ -414,6 +428,8 @@ const doc = document(
     artefact: ref('artefact').optional(),
     /** Le Domaine dont l'objet tire son énergie (`contrecoup.etranger`). TT 11 l.114-120 */
     energie: ref('domain').optional(),
+    /** Ce que subit qui échoue à l'étudier, en plus de l'énergie étrangère (`subirLEnergieEtudiee`). VDM 56 l.40 */
+    etudeManquee: opsExecutees().optional(),
     /** HEPG 45 l.169 */
     ingredientDArtefact: z.number().int().positive().optional(),
     /** LDB 63 l.93-101 ; #4208 */
@@ -447,6 +463,8 @@ const doc = document(
     ecriture: ecritureDeSortSchema.optional(),
     /** Lustria 27 l.41 */
     sortsEcrits: refs('spell', { min: 1 }).optional(),
+    /** VDM 76 l.21, l.54, l.76 */
+    contenuDuGrimoire: contenuDuGrimoireSchema.optional(),
     /** VDM 21 l.154-166 */
     refraction: z.array(refractionDObjetSchema).min(1, 'un prisme a au moins un usage').optional(),
     /** LDB 23 l.74 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
@@ -518,6 +536,7 @@ const doc = document(
       hint: 'Fraction, ou mètres ajoutés ou retranchés à la Portée de l’arme',
     },
     sousLaFlottaison: { label: 'Frappe sous la flottaison', hint: 'La munition de siège n’atteint que ce qui est dans l’eau, et touche une coque à cette Localisation sans la tirer' },
+    critiqueDeCoque: { label: 'Critique de coque', hint: 'Le Coup Critique d’office qu’un tir de la munition fait à une coque, dès un DR ; vide : aucun' },
     incidentDeTir: { label: 'Ratés propres', hint: 'Remplacent l’Incident de Tir du cœur ; ceux de la munition passent avant ceux de l’arme ; vide dans une variante : ceux du cœur' },
     chargeurTire: { label: 'Chargeur tiré', hint: 'Les tirs que contient la munition se jettent au premier tir qui suit la recharge, à la place de l’Indice d’À répétition' },
     localisation: { label: 'Localisation protégée', hint: 'Zone du corps couverte par l’armure' },
@@ -573,6 +592,7 @@ const doc = document(
     },
     energie: { label: 'Domaine de son énergie', hint: 'Ce que risque qui la manie sans être des siens' },
     artefact: { label: 'Genre d’artefact magique', inverseCodex: true, hint: 'Présent : l’objet est magique de naissance, de ce genre' },
+    etudeManquee: { label: 'Étude manquée', hint: 'Ce que subit qui échoue à tester l’objet magique' },
     ingredientDArtefact: { label: 'Ingrédient d’artefact', hint: 'Les crans dont une unité allège le Savoir (Magie) d’une séance d’artefact' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
     horsCommerce: { label: 'Jamais en vente', hint: 'Ni en stock, ni sur commande : seul le stock garanti d’un marchand le tient. Son artisanat suit sa Disponibilité' },
@@ -588,6 +608,7 @@ const doc = document(
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
     avantagesDuModele: { label: 'Avantages du modèle', hint: 'Ce que ce modèle de casque apporte à qui le porte, visière fermée' },
     sortsEcrits: { label: 'Sorts du livre', hint: 'Ceux que contient tout exemplaire de ce grimoire' },
+    contenuDuGrimoire: { label: 'Contenu du grimoire', hint: 'Le fonds et le nombre des Sorts que contient chaque exemplaire, tirés à sa naissance' },
     lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte, ou aucun ; le Sort lancé détruit l’objet, ou dépense sa recharge' },
     refraction: { label: 'Prisme de pouvoir', hint: 'Ses usages, une fois posé au lieu : chacun un Test étendu' },
     ecriture: { label: 'Écriture en cours de partie', hint: 'Le Test étendu qui prépare l’objet ; lancer ensuite son Sort l’y inscrit' },
@@ -651,8 +672,8 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.spell\`, \`lecture.spells\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
           if (e.ecriture && !e.lecture)
             ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });
-          if (e.sousLaFlottaison !== undefined && e.categorie !== 'ammunition')
-            ctx.addIssue({ code: 'custom', path: ['sousLaFlottaison'], message: `${e.id} : seule une munition porte ce champ` });
+          for (const champ of ['sousLaFlottaison', 'critiqueDeCoque'] as const) if (e[champ] !== undefined && e.categorie !== 'ammunition')
+            ctx.addIssue({ code: 'custom', path: [champ], message: `${e.id} : seule une munition porte ce champ` });
           if ([e, ...(e.variants ?? [])].some((v) => v.incidentDeTir) && e.categorie !== 'ammunition' && e.categorie !== 'distance')
             ctx.addIssue({ code: 'custom', path: ['incidentDeTir'], message: `${e.id} : seule une arme à distance ou une munition porte ce champ` });
           affinerLesQualites(e, e, ctx);

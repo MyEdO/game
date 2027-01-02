@@ -98,6 +98,8 @@ export const voyage = {
   'fleuve.heuresDesTravaux': 'Travaux de la porte de l’écluse',
   'fleuve.blessuresDeLaPorte': 'Porte de l’écluse remise en état',
   'fleuve.amendeDeLEcluse': 'Amende et réparations de l’écluse',
+  'fleuve.detailDuNautonier': 'Il monte à bord, fait passer l’écueil et prend sa paie ensuite.',
+  'fleuve.detailSansNautonier': 'Le timonier repère l’écueil par un Test de Perception, sinon l’évite par un Test d’Agilité.',
   'fleuve.detailDuBelier': 'Enfoncer le barrage : +{dmg} {dmg:Dégât|Dégâts} au barrage et à la coque.',
   'fleuve.naufrageParVoieDEau': "La coque prend l'eau plus vite qu'on ne la vide — le bateau sombre.",
   'fleuve.libelleDExposition': 'Exposition hydrique',

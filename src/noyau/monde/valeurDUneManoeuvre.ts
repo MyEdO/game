@@ -62,6 +62,7 @@ import {
   reserveDuCout,
   valeurDesAttendues,
 } from './aiSpellValue';
+import { sansMeriteAVaincre } from '../../engine/social';
 
 /**
  * MAL total qu'un sort inflige à UNE cible (Blessures-équivalent) : le Projectile et ses effets sur elle, à la chance de chaque
@@ -115,7 +116,7 @@ export const valeurDUnAvantage = (c: Combatant, foe: Combatant | null, cat: Cata
 /** Ce que vaut à `c` de vaincre `vaincu` (`gainDeLaVictoire`) : en mode groupe, ce que valent les Avantages gagnés (`valeurDUnAvantage`) ;
  *  sinon les frappes espérées qu'ils ajoutent, sur l'horizon d'un buff. LDB 14 l.205 ; AA 84 l.23 */
 export function valeurDeLaVictoire(c: Combatant, vaincu: Combatant, cat: Catalogue): number {
-  const gain = gainDeLaVictoire(vaincu);
+  const gain = sansMeriteAVaincre(c, vaincu, cat) ? 0 : gainDeLaVictoire(vaincu);
   if (!gain || groupAdvantage(cat)) return gain && gain * valeurDUnAvantage(c, null, cat);
   const apres = structuredClone(c);
   poserLElan(apres, elanApresGain(elanDe(c), gain, plafondDElan(c, cat), 'victoire', c, cat));
@@ -283,7 +284,7 @@ function effetsDecides<F extends FlowDeSort>(caster: Combatant, flow: F | undefi
   return flow && reecrireFlow(flow as FlowDeSort, (n) => {
     if (n.kind !== 'choix') return n;
     const admises = optionsAdmises(n.options, caster, sujets[0], catalogueDu(ctx), ctx.lieu);
-    const payable = ({ cout }: (typeof admises)[number]): boolean => !deSaReserve(cout) || (typeof cout?.points === 'number' && cout.points <= reserveDuCout(sujets[0], cout));
+    const payable = ({ cout }: (typeof admises)[number]): boolean => cout?.en !== 'focalisation' && !deSaReserve(cout) || (typeof cout?.points === 'number' && cout.points <= reserveDuCout(sujets[0], cout));
     return (n.par && sujets[0] ? reponseDeLaCible(admises.filter(payable), caster, sujets[0]) : meilleureOption(caster, admises, (o) => o.flow, sujets, ctx)).flow ?? EMPTY_FLOW;
   }) as F;
 }

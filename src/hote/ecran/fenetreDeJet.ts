@@ -77,7 +77,7 @@ import { apercuDuRenvoyable } from '../ficheDePnj';
 import { jauge, ligne, places, puce, boutonDuNoyau } from '../elements';
 import type { Bouton, Choix, Element, Entite, Jet, Ligne, Plan, Puce } from '../elements';
 import type { FaitVisible } from './etape';
-import { puceDuFait, revelationDeLEtape, issueDeLEtape, corruptionEnJeu } from './etape';
+import { puceDuFait, revelationDeLEtape, issueDeLEtape, corruptionEnJeu, partsDuChoix } from './etape';
 import { choixDuDormeur, REGLE_DE_L_ALERTE, texteDeLAlerte, nuitDuRepos } from './repos';
 import { patientDuSoin } from './infirmerie';
 import { trajetsDeLaCarte } from './carte';
@@ -449,7 +449,7 @@ function ecartsDesPoursuivis(etat: Jeu, course: CourseEnPoints): Element[] {
 }
 
 /** Les étapes d'une manche de Poursuite en mer. MDG 65 l.25 */
-const MANCHE_EN_MER: ReadonlySet<NonNullable<ReturnType<typeof etapeEnCours>>['kind'] | undefined> = new Set(['equipage-poursuite', 'mer-voile-du-poursuivant']);
+const MANCHE_EN_MER: ReadonlySet<NonNullable<ReturnType<typeof etapeEnCours>>['kind'] | undefined> = new Set(['equipage-poursuite', 'mer-voile-du-poursuivant', 'mer-lever-l-ancre']);
 
 // Seule la distance publique est projetée. Les tests adverses restent ceux de la cascade.
 function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
@@ -522,6 +522,7 @@ export function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue },
     ...nuitDuRepos(p, cle, etat.vessel?.vehicleId, cat),
     ...(cle === 'jeuxDeTaverne' ? tablesDeJeu(etat) : []),
     ...jetsRestants,
+    ...partsDuChoix(etat, cle),
     ...manoeuvreAnnoncee(etat),
     ...arrivage(etat),
     ...(defenseVisible && defense.issue ? [ligne('defense/issue', texteDuCoup(defense.issue.coup))] : []),

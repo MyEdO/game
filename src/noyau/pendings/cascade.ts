@@ -13,11 +13,9 @@ import type { FaitApplique } from '../../engine/faits';
 import type { RollParticipant, MultiPending } from '../fluxDeJet/contrat';
 import type { PlayerText } from '../../i18n/playerText';
 import type { SupportDetail, TestDesigne } from '../../engine/skills';
-import type {
-  CascadeRollStep,
-  CascadeStepBase,
-} from './etape';
-import type { CascadeStepMeta, EmbuscadeTendue } from './metaDEtape';
+import type { CascadeRollStep, CascadeStepBase } from './etape';
+import type { CascadeStepMeta } from './metaDEtape';
+import type { EmbuscadeTendue } from './attaque';
 import type { Suite } from './cloture';
 
 /** Le jet d'UNE étape de cascade (slot du flux multi SÉQUENTIEL `FLOWS.cascade`). */
@@ -136,6 +134,8 @@ export interface BatchParticipant extends RollParticipant {
   /** SECONDE LECTURE du MÊME dé pour CETTE rangée (Test combiné, `LDB 12 l.202-208`) — cf.
    *  `CascadeSecondRead` : la rangée dit ses deux cibles, un seul jet les tranche. */
   second?: CascadeSecondRead;
+  /** Ceux qui pouvaient encore influencer ce jet et y ont renoncé en validant la bande partagée (`influencesDeBande.ts`). #1055 */
+  renoncements?: string[];
   /** La voie retenue du Test à plusieurs voies de CETTE rangée, et celles que son porteur peut tenter (`CascadeStep.voies`). LDB 12 l.195 */
   voie?: CascadeStep['voie'];
   voies?: CascadeStep['voies'];

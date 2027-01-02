@@ -490,6 +490,7 @@ export const CATEGORIES_TABLES = {
         fact('codex.fiche.recuperationAuCamp', a.recuperationAuCamp ? libelleDeDifficulte(a.recuperationAuCamp, coeurDeLaPartie(cat)) : null),
         ...[ouvrageFixeDe(a) ?? []].flat().flatMap((o) => [
           fact('codex.fiche.rendement', o.rendement ? tr('codex.fiche.rendementParDR', { parDR: o.rendement.parDR, max: o.rendement.max }) : null),
+          fact('codex.fiche.degresDEchec', o.degresDEchec?.map((p) => tr('codex.fiche.objetDesEchecs', { n: p.aPartirDe, objet: refLabelAuCatalogue('trappings', p.objet, undefined, cat) })).join(' · ') ?? null),
           ...(o.options ?? []).map((g) => factNomme(g.label, valeurDuGroupeDOptions(o, g, cat))),
         ]),
       ),
@@ -536,7 +537,7 @@ export const CATEGORIES_TABLES = {
           rows: [
             { t: 'kv', ...intitule('codex.fiche.ambiance'), v: semencesDeScene.ambiance },
             { t: 'kv', ...intitule('codex.fiche.metresParCase'), v: `${semencesDeScene.metresPerTile} m` },
-            // Absent = `auto` : l’éclairage suit l’horloge (même convention que `Scene.ambientLight`).
+            // Absent : l’éclairage suit l’horloge (même convention que `Scene.ambientLight`).
             { t: 'kv', ...intitule('codex.fiche.eclairage'), v: semencesDeScene.ambientLight ?? tr('codex.fiche.automatiqueSuitLHorloge') },
             { t: 'kv', ...intitule('codex.fiche.solDeDepart'), v: refLabelAuCatalogue('terrains', semencesDeScene.terrain, undefined, cat) },
             { t: 'kv', ...intitule('codex.fiche.matieresDeRelief'), v: Object.entries(semencesDeScene.reliefDefaults).map(([part, mat]) => `${libelleDuChamp(part, { noeud: reliefDefaultsSchema, niveau: 'profondeur' }, cat)} : ${matiereLabel(mat.id, cat)}`).join(' · ') },

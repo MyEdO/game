@@ -339,6 +339,13 @@ describe('édition de scène — patchZone et la poignée de la sélection', () 
     expect(poigneeDeLaSelection(s, { type: 'trigger', id: 'trig-0' }, 1)).toBeNull();
     expect(poigneeDeLaSelection(s, { type: 'entity', id: 'perso-0' }, 0)).toBeNull();
   });
+  it('un toit d’un seul tenant a sa poignée, un toit de plusieurs parties aucune : `resizeSel` ne le redimensionne pas (#837)', () => {
+    const toit = { type: 'roofSection', bodyId: 'corps-0', id: 'roof-0' } as const;
+    expect(poigneeDeLaSelection(s, toit, 0)).toEqual({ x: 8, y: 8 });
+    const enL = { ...s, architecture: s.architecture!.map((c) => ({ ...c, masses: c.masses.map((m) => ({ ...m, footprint: [...m.footprint, { x: 6, y: 9, w: 1, h: 2 }] })) })) };
+    expect(poigneeDeLaSelection(enL, toit, 0)).toBeNull();
+    expect(resizeSel(enL, toit, { x: 9, y: 9 }).architecture).toEqual(enL.architecture);
+  });
   it('un déclencheur rejoue, une zone de repos change de lieux et de qualité, chacune monte d’une couche', () => {
     const trig = patchZone(s, { type: 'trigger', id: 'trig-0' }, { once: false, z: 1 }).triggers[0];
     expect(trig).not.toHaveProperty('once');

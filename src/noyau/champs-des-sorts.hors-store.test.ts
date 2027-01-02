@@ -82,7 +82,7 @@ function combat(coeur: Coeur, tous: Combatant[]): Banc {
   return banc;
 }
 const relu = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-const etats = (banc: Banc, id: string): string[] => (relu(banc, id).conditions ?? []).map((c) => c.id);
+const etats = (banc: Banc, id: string): string[] => relu(banc, id).conditions.map((c) => c.id);
 const sort = (banc: Banc, s: { id: string }): SpellData => banc.getState().catalogue['spells.json']!.find((x) => x.id === s.id) as SpellData;
 const incantation = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
 

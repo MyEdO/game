@@ -34,6 +34,8 @@ import type { OpPassive } from '../../grammaire/mecanique/typesDesOps';
 import { runeSchema } from '../../grammaire/fabrication';
 import { particulariteDeBoissonSchema } from '../../grammaire/boisson';
 import { ref, refs } from '../../grammaire/ref';
+import { capaciteDObjetSchema } from '../../grammaire/valeurs/armes';
+import { sortsFermesSchema } from '../../grammaire/mecanique/usages';
 import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { visiereSchema } from '../../grammaire/casque';
 import { diceSpecSchema } from '../../grammaire/valeurs/des';
@@ -162,6 +164,16 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   identifieeParLeTalent: ref('talent').optional(),
   /** L'esprit de l'objet retient un Sort du Domaine de la Qualité (`retientLeSort`). VDM 77 l.28 */
   memoireDeSort: z.literal(true).optional(),
+  /** Le NI des Sorts lus dans ce grimoire, avant et après celui de la lecture (`niModsAuLivre`). VDM 76 l.87-89 */
+  niDesSorts: nommerChamps(z.strictObject({ avant: z.int().optional(), apres: z.int().optional() }), {
+    avant: { label: 'Avant le NI de la lecture' }, apres: { label: 'Après le NI de la lecture' },
+  }).optional(),
+  /** Lu par `pxDuLivre`. VDM 76 l.88, l.90 */
+  pxDesSorts: z.int().optional(),
+  /** Lu par `fermetureDuLivre`. VDM 76 l.86-87, l.92, l.94 */
+  sortsFermes: sortsFermesSchema.optional(),
+  /** Lu par `sortsLisibles`. VDM 76 l.93 */
+  sansSort: z.literal(true).optional(),
   /** Lu par `avancerLaPiste`. VDM 78 l.35 */
   sansTrace: z.literal(true).optional(),
   /** Lu par `rattraperLeCoup`. VDM 78 l.89 */
@@ -282,6 +294,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   vuParLeTalent: { label: 'Vu par le Talent', hint: 'Qui a ce Talent voit le porteur : ni sa Discrétion contre lui, ni surprise de sa part' },
   identifieeParLeTalent: { label: 'Identifiée par le Talent', hint: 'Qui a ce Talent identifie l’objet sans Test' },
   memoireDeSort: { label: 'Retient un Sort', hint: 'L’objet garde un Sort du Domaine de la Qualité, qui se libère sans Test' },
+  niDesSorts: { label: 'NI des Sorts du livre', hint: 'Ce qui s’ajoute au NI d’un Sort lu dans ce grimoire' },
+  pxDesSorts: { label: 'PX pour mémoriser', hint: 'Ce qui s’ajoute au prix d’un Sort mémorisé depuis ce grimoire' },
+  sortsFermes: { label: 'Sorts fermés', hint: 'Aucun Sort du livre ne se lance, ne s’apprend ni ne se copie avant ce Test étendu, un par Sort ou un pour tout le livre' },
+  sansSort: { label: 'Sans Sort', hint: 'Le grimoire a l’air vrai, mais aucun des Sorts qu’il affiche ne se lance, ne s’apprend ni ne se copie' },
   encPorteeUn: { label: 'Encombrement 1 même portée' },
   encTransporteMin: { label: 'Encombrement transporté minimal', hint: 'Encombrement au moins compté quand la pièce n’est pas portée' },
   facteurDePrix: { label: 'Facteur de prix', hint: 'Multiplie le prix de l’objet, en plus de ses Atouts et Défauts de Fabrication' },
@@ -337,11 +353,13 @@ const doc = document(
     /** EER 010 l.539 */
     contre: contreSchema.optional(),
     /** LDB 60 l.28 ; AA 49 l.11 ; LDB 62 l.66 */
-    indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional(), valeurs: listeSansCle(z.array(z.int().min(1)).min(1)).optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' }, valeurs: { label: 'Valeurs au choix', hint: 'Celles entre lesquelles choisit qui pose la Qualité' } }).optional(),
+    indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional(), facultatif: z.literal(true).optional(), valeurs: listeSansCle(z.array(z.int().min(1)).min(1)).optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' }, facultatif: { label: 'Facultatif', hint: 'La Qualité se pose aussi sans Indice' }, valeurs: { label: 'Valeurs au choix', hint: 'Celles entre lesquelles choisit qui pose la Qualité' } }).optional(),
     /** ADE II 21 l.118-133, l.159, l.167 */
     specsSource: specsSourceSchema.optional(),
     /** LDB 60 l.24 ; LDB 60 l.52 ; ADE II 21 l.49, l.159-160 — lu par `defs/apparence/apparences.ts` et `estEvidente`. */
     aspect: z.literal(true).optional(),
+    /** La Particularité ordinaire des objets de cette capacité, ni magie ni soupçon d'un artefact (`estDArtefact`). VDM 76 l.66, l.83-95 */
+    propreA: capaciteDObjetSchema.optional(),
     /** Les genres d'artefact qui peuvent recevoir la capacité magique. ADE II 21 l.25-36 */
     artefacts: refs('artefact', { min: 1 }).optional(),
     /** ADE II 21 l.349 */
@@ -390,6 +408,7 @@ const doc = document(
     },
     specsSource: { label: 'Registre de spécialisations', hint: 'Catalogue partagé (Groupes, Cultes, astres…) d’où provient l’argument de la Qualité' },
     aspect: { label: 'Qualité d’aspect', hint: 'La Qualité se remarque sur l’objet, même non identifié ; une apparence peut naître d’elle' },
+    propreA: { label: 'Propre aux objets', hint: 'La Particularité ordinaire des objets de cette capacité : elle n’est pas une magie, et nul ne la soupçonne d’un autre objet' },
     artefacts: { label: 'Genres d’artefact', inverseCodex: true, hint: 'Les genres d’artefact qui peuvent recevoir cette capacité magique' },
     groupesExclus: { label: 'Groupes exclus', hint: 'Un objet de ces Groupes ne peut pas recevoir la Qualité' },
     exclut: { label: 'Qualités exclues', hint: 'Un objet qui en a une ne peut pas recevoir la Qualité' },

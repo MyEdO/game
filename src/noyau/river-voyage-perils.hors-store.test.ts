@@ -19,7 +19,7 @@ import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planDeDescente } from './aubeDeVoyage.testkit';
 import { perilsAEchouageCertain } from './descente.testkit';
-import { banc, BE_DE_LA_BARGE, get, launch, rateLaDetection, rouvrirLeBanc, set } from './descenteDuFleuve.testkit';
+import { banc, BE_DE_LA_BARGE, get, launch, rateLEvitement, rouvrirLeBanc, set } from './descenteDuFleuve.testkit';
 
 beforeEach(() => rouvrirLeBanc());
 
@@ -142,7 +142,7 @@ describe('renflouage à l\'échouage (MSRC 29 l.55) — l\'Enc de la CARGAISON e
     ];
     set({ possessions, travelPlan: plan, journal: [] });
     seedBattleRng(7);
-    const issue = rateLaDetection();
+    const issue = rateLEvitement();
     return { applique: issue.applique, renflouage: issue.ouvertes.find((st) => st.kind === 'fleuveEchouageForce') };
   }
   /** Le malus de renflouage de l'Encombrement `enc` (bateau et cargaison). MSRC 29 l.55 */

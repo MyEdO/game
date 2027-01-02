@@ -8,6 +8,7 @@ import { castBlockedBy } from './canauxDeMagie';
 import { TEST_DE_PRIERE } from './testDeMagie';
 import type { EntreeDuJournal } from './journal';
 import { nomDe } from './nom';
+import { refusDuProdige } from './petitsProdiges';
 import type { CodexTarget } from './ruleRefs';
 import { memeSource } from './suspension';
 import type { IssueDeTest } from './issueDeTest';
@@ -127,14 +128,16 @@ export function consignerLeGesteGratuit(c: Pick<Combatant, 'activeEffects'>, ref
 }
 
 /** Pourquoi `c` ne peut pas jouer à la minute `now`, au Round `round` d'un combat, le geste de la source `id`, parmi `portes` ; `undefined`
- *  s'il le peut. MSRC 10 l.113 ; LDB 13 l.106 ; LDB 40 l.60-65 */
+ *  s'il le peut. MSRC 10 l.113 ; LDB 13 l.106 ; LDB 40 l.60-65 ; ADE3 79 l.7-9 */
 export function refusDuGesteOffert(c: Combatant, portes: readonly GesteOffertPorte[], id: string | undefined, now: number, cat: Catalogue, round?: number): RaisonDuRefus | undefined {
   const porte = portes.find((r) => r.id === id);
   if (!porte) return { motif: 'effetSansGesteOffert' };
-  const { rouvre, ferme, effet: { gesteOffert: { flow, joueAuRound } } } = porte;
+  const { rouvre, ferme, effet: { gesteOffert: { flow, joueAuRound, prix } } } = porte;
   if (ferme) return ferme;
   if (rouvre !== undefined && rouvre > now) return { motif: 'gesteOffertFerme', rouvre };
   if (round !== undefined && joueAuRound === round) return { motif: 'gesteOffertJoue' };
+  const refusDuPrix = prix === undefined ? null : refusDuProdige(c, prix);
+  if (refusDuPrix) return refusDuPrix;
   const interdit = flow.kind === 'test' && viseLeTest(TEST_DE_PRIERE, flow.test, cat) ? castBlockedBy(c, TEST_DE_PRIERE.skill.id, cat) : null;
   return interdit === null ? undefined : { motif: 'priereBloquee', qui: nomDe(c), par: dataLabel(interdit) };
 }

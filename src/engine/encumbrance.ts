@@ -23,7 +23,7 @@ export type EncumbrancePenalties = EntreeDe<typeof encumbranceTiersDef>;
 export const palierDEncombrement = (tier: EncumbrancePenalties['tier'], cat: Catalogue): EncumbrancePenalties =>
   ({ ...garanti(collectionDuCatalogue('encumbranceTiers', cat).find((p) => p.tier === tier), tier, 'palier d’Encombrement') });
 
-/** Ce qu'une bête attelée porte et tire (`enc`), sur ce qu'elle peut porter (`cap`). SWC 05 l.13 ; EDOC 041 l.99-122 */
+/** Ce qu'une bête attelée ou montée porte et tire (`enc`), sur ce qu'elle peut porter (`cap`). SWC 05 l.13 ; EDOC 041 l.99-122 */
 export interface ChargeDeTrait { enc: number; cap: number }
 
 /** Palier d'Encombrement atteint par `c`, sous sa `charge` de trait quand elle en a une : multiples de sa capacité, sans lire la donnée des paliers, et ce que ses effets y changent
@@ -89,6 +89,12 @@ export function mouvementDeVol(c: Combatant, cat: Catalogue = catalogueDuProcess
  *  « son M tombe à 1 » MDG 82 l.17 ; Aquatique → 0, MSRC 52 l.9) — les gates/demi-Mouvement s'appliquent dessus. */
 export const mouvementSansCharge = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): number =>
   offTerrainMoveCap(c, cat) ?? Math.max(0, c.movement + passiveMoveMod(c, cat));
+
+/** Ce que la `charge` d'une monture laisse du Mouvement `m` de son profil de route ; 0 quand elle la cloue sur place. LDB 61 l.17, l.35-40 */
+export function mouvementSousLaCharge(m: number, charge: ChargeDeTrait, cat: Catalogue): number {
+  const p = palierDEncombrement(palierDe(charge), cat);
+  return p.immobile ? 0 : m + malusAuPlancher(-(p.movePenalty ?? 0), p.moveFloor, m);
+}
 
 /** Malus d'Encombrement du Mouvement de `c`, borné par le plancher du palier (`moveFloor`). LDB 61 l.38-40 ; CRB 085 l.41-43 */
 export function chargeSurLeMouvement(c: Combatant, cat: Catalogue = catalogueDuProcessus(), charge?: ChargeDeTrait): number {

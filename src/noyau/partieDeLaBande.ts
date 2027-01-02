@@ -498,6 +498,7 @@ function lieuRendu(s: Monde, chez: EtatDeJeu, lieu: IdDeLieu): PatchDeFlux {
     merchantStocks: rendre(s.merchantStocks, chez.merchantStocks, (id) => echoppes.has(id) || entites.has(id)),
     etalsDuJour: [...s.etalsDuJour.filter((e) => e.etal.placeId !== lieu), ...chez.etalsDuJour.filter((e) => e.etal.placeId === lieu)],
     recherchesDuMilieu: rendre(s.recherchesDuMilieu, chez.recherchesDuMilieu, (id) => id === lieu),
+    boursesDesHabitues: { ...s.boursesDesHabitues, ...chez.boursesDesHabitues },
     marchandagesDesLieux: rendre(s.marchandagesDesLieux, chez.marchandagesDesLieux, (id) => id === lieu),
     sitesVisites: rendre(s.sitesVisites, chez.sitesVisites, (id) => id === lieu),
     sceneInstances: rendre(s.sceneInstances, instances, (id) => scenes.has(id)),

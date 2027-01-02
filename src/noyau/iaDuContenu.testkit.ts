@@ -879,6 +879,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
         return auContact(moi, foe, ...renforts);
       },
     },
+    escrimeurSansRapiere: { combattants: () => auContact(ordinaire({ talents: [{ talentId: 'feinte', times: 1 }], skills: [{ id: 'corps-a-corps', spec: 'escrime', characteristic: 'capacite-de-combat', advances: 60 }] }), adversaire(1, 4, 5)) },
     // Un porteur que sa frappe laisse à l'Avantage qui paie le hurlement.
     hurleur: { combattants: () => { const c = ordinaire({ traits: [{ id: 'hurlement-fantomatique', value: 40 }] }); poserLElan(c, 5); return auContact(c, adversaire(1, 4, 5, { characteristics: { ...PROFIL, 'capacite-de-combat': 5, agilite: 5 } })); } },
     meneur: { combattants: () => { const c = ordinaire(); poserLElan(c, 1); return auContact(c, adversaire(1, 4, 5), allie(3, 6)); } },

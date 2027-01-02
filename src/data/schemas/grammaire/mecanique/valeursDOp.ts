@@ -77,9 +77,9 @@ export const FAMILLES_DENGIN = { label: "familles d'engin, dans l'ordre du repli
  *  Détermination, la Résilience et sa perte par le modèle de l'édition ; la Détermination regagnée ne passe pas son maximum. LDB 17 ; CRB 025 l.30 ; CRB 116 l.35 */
 export const reserveVarieeSchema = enumNomme({ fortune: 'Chance', fate: 'Destin', determination: 'Détermination', resilience: 'Résilience', perteDeResilience: 'Résilience' });
 
-const reserveDuChoixSchema = enumNomme({ avantage: 'Avantage', fortune: 'Chance', determination: 'Détermination', fate: 'Destin' });
+const reserveDuChoixSchema = enumNomme({ avantage: 'Avantage', fortune: 'Chance', determination: 'Détermination', fate: 'Destin', focalisation: 'DR de Focalisation' });
 const METAS_DU_COUT = { en: { label: 'en' }, points: { label: 'points' } };
-/** Coût d'un nœud `choix`, que son décideur paie de l'Avantage de son camp, de sa Chance, de sa Détermination ou de son Destin. LDB 14 l.217 ; LDB 17 ; EDOC 103 l.78, EDOC 104 l.39 */
+/** Coût d'un nœud `choix`, que son décideur paie de l'Avantage de son camp, de sa Chance, de sa Détermination, de son Destin ou de sa réserve de Focalisation. LDB 14 l.217 ; LDB 17 ; EDOC 103 l.78, EDOC 104 l.39 ; ADE3 79 l.7 */
 export const coutChiffreSchema = nommerChamps(z.strictObject({ en: reserveDuChoixSchema, points: z.number() }), METAS_DU_COUT);
 export type CoutChiffre = z.output<typeof coutChiffreSchema>;
 /** Le même en donnée d'auteur, ses points pouvant être l'Indice de l'instance porteuse (`avecLArgument`, `engine/marcheDuFlux.ts`). */
@@ -548,12 +548,6 @@ export const soutienSchema = nommerChamps(z.strictObject({
 /** Une marque lue sur un établissement : posée, et son compte au moins `min` quand il est nommé. DSLF 060 */
 export const marqueLueSchema = nommerChamps(z.strictObject({ id: z.string().min(1), min: z.number().int().min(1).optional() }), { id: { label: 'marque', texte: { regime: 'technique' } }, min: { label: 'compte au moins' } });
 
-/** Refuse la rangée `rangee` d'aucune table d'effets (`tables.json`). */
-export function refuserLaRangeeInconnue(rangee: string, cat: Catalogue, ctx: z.RefinementCtx): void {
-  if (collectionDuCatalogue('effectTables', cat).some((table) => table.entries.some((r) => r.id === rangee))) return;
-  ctx.addIssue({ code: 'custom', path: ['rangee'], message: `« ${rangee} » n’est la rangée d’aucune table.` });
-}
-
 /** Refuse la rangée `rangee` de Critique qu'aucune table n'a à la localisation de coque `localisation`. */
 export function refuserLeCritiqueDeCoqueInconnu(localisation: string, rangee: string, cat: Catalogue, ctx: z.RefinementCtx, path: string[]): void {
   if (rangeesDeCritiqueDeCoque(cat).some(({ document, rangee: r }) => document.localisation.id === localisation && r.id === rangee)) return;
@@ -964,6 +958,8 @@ export const compagnieDeLaPartieSchema = ref(z.string());
 
 /** Une formule, ou l'Indice de l'instance porteuse (`INDICE_TEMPLATE`), substitué par `avecLArgument` (`engine/flowCore`). */
 export const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ [INDICE_TEMPLATE]: 'valeur de l’indice' }), { label: 'valeur de l’indice' }));
+/** La Force d'une entrave : une formule, l'Indice de l'instance porteuse, ou `indiceOu`, son Indice s'il est écrit et sinon la formule. LDB 62 l.256 ; AA 57 l.40-42 */
+export const forceDEntraveSchema = z.union([...formuleOuIndice.options, nommerNoeud(nommerChamps(z.strictObject({ indiceOu: formuleNommee }), { indiceOu: { label: 'à défaut d’indice' } }), { label: 'indice de l’arme, ou à défaut' })]);
 
 /** Un nombre, ou les Points de Péché du lanceur, liés à son lancer (`lierLePeche`, `engine/miscast.ts`). MDG 50 l.55 ; MDG 53 l.19 */
 export const nombreOuPecheSchema = z.union([nommerNoeud(z.number().int(), { label: 'nombre' }), sinPointsSchema]);

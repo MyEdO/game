@@ -16,6 +16,7 @@ import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import { groupeDuChoix } from '../../data/schemas/catalogue/marqueurs';
 import { skillInstanceLabel } from '../../data/schemas/catalogue/libelles';
 import { testValue, actorHasSkill } from '../../engine/skills';
+import { isOptionalNote } from '../../engine/statEntry';
 import { knowsCastingSkill } from '../../engine/magic';
 import { traitCapability } from '../../engine/traits/dispatch';
 import { catalogueDuBanc } from '../banc.testkit';
@@ -25,10 +26,10 @@ import { sourceDeLaGraine } from '../rollSeam';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
-const spawn = (creatureId: string, uid = `${creatureId}-1`) => {
+const spawn = (creatureId: string, uid = `${creatureId}-1`, extras?: SpawnExtras) => {
   const c = entreeDe('creatures', creatureId, cat);
   expect(c, `créature « ${creatureId} » absente de creatures.json`).toBeTruthy();
-  return creatureToCombatant(c!, uid, sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat);
+  return creatureToCombatant(c!, uid, sourceDeLaGraine, { x: 0, y: 0 }, extras, cat);
 };
 const poolDe = (skillId: string) => poolDeSpecs(entreeDe('skills', skillId, cat)!, cat);
 
@@ -74,12 +75,22 @@ describe('désignation au spawn d’un `choix` de spécialisation (L2 #1548)', (
     expect(vus.size, `40 uids → ${[...vus].join(', ')}`).toBeGreaterThan(1);
   });
 
+  const PARLE = entreeDe('creatures', 'grand-aigle', cat)!.optionals!.filter(isOptionalNote)[0];
+  it('une Langue facultative ne vient qu’avec son option, désignée elle aussi', () => {
+    const langues = (extras?: SpawnExtras) => spawn('grand-aigle', 'm-1', extras).skills.filter((s) => s.id === 'langue');
+    expect(langues()).toEqual([]);
+    const [dite] = langues({ optionals: [PARLE] });
+    expect(poolDe('langue')).toContain(dite.spec);
+    expect(testValue(spawn('grand-aigle', 'm-1', { optionals: [PARLE] }), { skill: { id: 'langue', spec: dite.spec } }, undefined, cat)).toBe(50);
+  });
+
   it('Langue à choix : `magick` n’est VRAI que si magick a été RÉELLEMENT désigné (ZI 30 l.27)', () => {
     // L'emplacement ne « répond » plus : `actorHasSkill` suit la spec désignée, jamais le choix ouvert.
     for (const uid of ['m-1', 'm-2', 'm-3', 'm-4', 'm-5', 'm-60']) { // m-60 désigne magick
-      const c = spawn('grand-aigle', uid);
+      const c = spawn('grand-aigle', uid, { optionals: [PARLE] });
       const langues = c.skills.filter((s) => s.id === 'langue').map((s) => s.spec);
-      expect(langues.every((sp) => sp != null)).toBe(true);
+      expect(langues).toHaveLength(1);
+      expect(langues[0]).toBeTruthy();
       expect(actorHasSkill(c, { id: 'langue', spec: 'magick' })).toBe(langues.includes('magick'));
     }
   });

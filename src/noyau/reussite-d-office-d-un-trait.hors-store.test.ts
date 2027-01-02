@@ -216,7 +216,7 @@ it.each(COEURS)('%s : l’élémentaire de mer jette son incantation, sur la For
   const cat = CATALOGUES[coeur];
   const c = naitre(coeur, 'elementaire-de-mer');
   ouvrir(coeur, c);
-  const incanter = (de: number) => resolveCasting(c, entreeDe('spells', 'armure-aethyrique', cat)!, de, 'intermediaire', 0, {}, {}, {}, [], cat);
+  const incanter = (de: number) => resolveCasting(c, entreeDe('spells', 'armure-aethyrique', cat)!, de, 'intermediaire', 0, {}, {}, [], cat);
   expect([incanter(5).cast, incanter(99).cast]).toEqual([true, false]);
 });
 

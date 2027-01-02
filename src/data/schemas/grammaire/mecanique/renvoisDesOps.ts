@@ -17,7 +17,8 @@ import { facesDuDe } from '../../../../engine/tables';
 import { ref } from '../ref';
 import { affinerAvecCatalogues } from '../raffinement';
 import { META_D_ECHEANCE, champsDuModExecute } from '../modsDuPorteur';
-import { nomDOpRollTable, nombreOuPecheSchema, champDEcheanceEnPenitences, metaDEcheanceEnPenitences, refuserLaRangeeInconnue } from './valeursDOp';
+import { nomDOpRollTable, nombreOuPecheSchema, champDEcheanceEnPenitences, metaDEcheanceEnPenitences } from './valeursDOp';
+import { refuserLaRangeeInconnue } from './rangees';
 import { REGIMES_DES_HEROS_VISES, DUREE_DE_LA_SOURCE } from './regimes';
 import type { Regimes } from './regimes';
 

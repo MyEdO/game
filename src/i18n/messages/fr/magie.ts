@@ -52,6 +52,7 @@ export const magie = {
   'incantation.dr.isole': 'Seul de son peuple',
   'incantation.dr.recherches': 'Recherches du Rituel',
   'incantation.dr.foule': '{n} × {groupe}',
+  'incantation.dr.pouvoirEnCommun': 'Pouvoir en commun ({n})',
   'incantation.avantage.foule': 'Au milieu des siens',
   'incantation.dr.sansMalepierre': 'Sans malepierre',
   'incantation.avantage.lieu': 'Lieu où se rassemble {vent}',

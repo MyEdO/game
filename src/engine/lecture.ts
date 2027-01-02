@@ -1,7 +1,7 @@
 /**
  * Le Sort que porte un objet (`TrappingData.lecture`) : le Test que le lecteur d'un parchemin y joue, ou aucun à l'anneau,
  * et ce que son usage lui fait. ADE II 21 l.416-422, l.463-465 ; VDM 74 l.9-17. Et son écriture en cours de partie
- * (`TrappingData.ecriture`) : VDM 74 l.19-27
+ * (`TrappingData.ecriture`) : VDM 74 l.19-27. Et la copie d'un Sort dans un grimoire (`copieDeSort`) : VDM 76 l.30-31
  */
 import { modificateurAuChoix, objetJoueAuJet } from './porteeDUnTest';
 import type { Combatant, Difficulty, ItemInstance } from './types';
@@ -10,7 +10,13 @@ import { avecLArgument } from './marcheDuFlux';
 import type { RaisonDuRefus } from './raisonsDuRefus';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { SortTire, SortTireDeRangee } from '../data/schemas/grammaire/valeurs/objets';
-import { collectionDuCatalogue, entreeDe, estPropose, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import {
+  collectionDuCatalogue,
+  entreeDe,
+  estPropose,
+  type EntreeDuDataset,
+  regle,
+} from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { garanti } from '../lib/garanti';
 import type { DiceSpec } from './dice';
@@ -22,12 +28,24 @@ import { ficheDObjetPorte } from './items/naissance';
 import { modeleSu } from './items/connaissance';
 import { sertLeMetier } from './items/gabarit';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
-import { hasTalent, composantLie } from './canauxDeMagie';
+import { hasTalent, composantLie, castInfoIsPrayer, estUneRune } from './canauxDeMagie';
 import type { JetDeTest } from './tests';
 import { mainsLibres } from './items/lots';
 import { resteAApprendre } from './items/connaissance';
 import { peutTenter, possesses, refusNePeutTenter } from './skills';
-import { canCastFromGrimoire, sortDeLEdition } from './grimoire';
+import {
+  canCastFromGrimoire,
+  casterTalents,
+  grimoiresPortes,
+  livreSousSerrure,
+  sortsLisibles,
+  sortDeLEdition,
+  ventQuiManqueAuLivre,
+  rituelJouable,
+} from './grimoire';
+import type { MagicEnvironment } from './magicEnvironment';
+import { copieDeSort } from './politiqueDIncantation';
+import { itemCapability } from './capabilities';
 import { sortsConnus } from './sortsDuPnj';
 import { nomDe } from './nom';
 import { isHeld } from './weaponLoad';
@@ -35,6 +53,7 @@ import { resolveQualities } from './qualities/dispatch';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 type Position = NonNullable<Combatant['pos']>;
+type CopieDeSort = NonNullable<ReturnType<typeof copieDeSort>>;
 
 /** L'objet (`uid`) dont un porteur lance le Sort : la spécialisation de Langue de ses mots de commande et la Difficulté de
  *  leur Test (parchemin), ou `sansTest` (anneau de sort), avec l'Incantation Imparfaite que coûte chaque usage et le DR que donne l'objet ; ou l'objet posé à la
@@ -156,9 +175,19 @@ export function sortsLiables(c: Combatant, cat: Catalogue): EntreeDuDataset<'spe
   return collectionDuCatalogue('spells', cat).filter((s) => s.cn !== null && !s.isRitual && (connus.has(s.id) || canCastFromGrimoire(c, s, cat)));
 }
 
-/** Le refus de lier `sort` par `c` (`sortsLiables`), ou `null`. */
+/** Les Rituels que `c` peut écrire, connus ou lus à son grimoire. VDM 74 l.52 */
+const rituelsLiables = (c: Combatant, cat: Catalogue): EntreeDuDataset<'spells'>[] => {
+  const connus = new Set(sortsConnus(c, cat));
+  return collectionDuCatalogue('spells', cat).filter((s) => s.isRitual && rituelJouable(s) && (s.cn !== null || s.ritual?.cnFrom !== undefined) && (connus.has(s.id) || canCastFromGrimoire(c, s, cat)));
+};
+
+/** Les Sorts que `c` peut écrire selon `ecriture`, et les Rituels quand elle en règle l'écriture. VDM 74 l.23, l.52 */
+export const sortsAEcrire = (c: Combatant, { rituel }: NonNullable<TrappingData['ecriture']>, cat: Catalogue): EntreeDuDataset<'spells'>[] =>
+  [...sortsLiables(c, cat), ...(rituel ? rituelsLiables(c, cat) : [])];
+
+/** Le refus de lier `sort` par `c` (`sortsLiables`, `rituelsLiables`), ou `null`. */
 export const refusDeLier = (c: Combatant, sort: string, cat: Catalogue): RaisonDuRefus | null =>
-  (sortsLiables(c, cat).some((s) => s.id === sort) ? null : { motif: 'spellUnknown', qui: nomDe(c), sort: { id: sort } });
+  ([...sortsLiables(c, cat), ...rituelsLiables(c, cat)].some((s) => s.id === sort) ? null : { motif: 'spellUnknown', qui: nomDe(c), sort: { id: sort } });
 
 /** Ce qui s'écrit sur le support vierge `item` : l'objet du catalogue et son écriture ; `null` si rien ne s'y écrit. VDM 74 l.24 */
 export function ecritureSur(item: Pick<ItemInstance, 'trappingId' | 'destroyed'>, cat: Catalogue): { ecrit: EntreeDuDataset<'trappings'>; ecriture: NonNullable<TrappingData['ecriture']> } | null {
@@ -169,12 +198,50 @@ export function ecritureSur(item: Pick<ItemInstance, 'trappingId' | 'destroyed'>
   return null;
 }
 
-/** Le refus d'écrire par `c` ce que porte `ecriture`, et, `sort` nommé, d'y lier ce Sort ; ou `null`. VDM 74 l.23-26 */
-export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: NonNullable<TrappingData['ecriture']>, sort: string | undefined, cat: Catalogue): RaisonDuRefus | null {
+/** Ce que joue l'écriture `ecriture` du Sort `sort` : son Test étendu, ou celui d'un Rituel ; `null` quand elle n'en admet pas. VDM 74 l.26, l.55 */
+export const testDeLEcriture = ({ test, drCible, rituel }: NonNullable<TrappingData['ecriture']>, sort: Pick<EntreeDuDataset<'spells'>, 'isRitual'>) =>
+  (sort.isRitual ? rituel ?? null : { test, drCible });
+
+/** Le refus d'écrire par `c` ce que porte `ecriture`, et, `sort` nommé, d'y lier ce Sort ; ou `null`. VDM 74 l.23-26, l.52-55 */
+export function refusDEcrire(c: Combatant, ecriture: NonNullable<TrappingData['ecriture']>, sort: string | undefined, cat: Catalogue): RaisonDuRefus | null {
+  const { talent, outil, test, rituel } = ecriture;
   if (!hasTalent(c, talent.id, cat)) return { motif: 'talentManquant', qui: nomDe(c), talent };
   if (!c.items?.some((i) => i.trappingId === outil.id && !i.destroyed)) return { motif: 'outilManquant', qui: nomDe(c), objet: outil };
-  if (!peutTenter(c, { skill }, cat)) return refusNePeutTenter(c, { skill });
-  return sort === undefined ? null : refusDeLier(c, sort, cat);
+  const sansTest = ({ skill }: typeof test): RaisonDuRefus | null => (peutTenter(c, { skill }, cat) ? null : refusNePeutTenter(c, { skill }));
+  if (sort === undefined) return rituel && !sansTest(rituel.test) ? null : sansTest(test);
+  const liable = sortsAEcrire(c, ecriture, cat).find((s) => s.id === sort);
+  const joue = liable && testDeLEcriture(ecriture, liable);
+  return joue ? sansTest(joue.test) : { motif: 'spellUnknown', qui: nomDe(c), sort: { id: sort } };
+}
+
+/** Les Sorts que `c` peut copier dans son grimoire `livre` : ceux qu'il connaît, et ceux qu'il lit au lieu `lieu` dans un autre
+ *  de ses grimoires, à NI imprimé, ni Prière ni rune, hors de ceux déjà écrits ; aucun dans un livre sous serrure, ni sans les règles de la copie. VDM 76 l.30-31, l.66, l.86-87 */
+export function sortsACopier(c: Combatant, livre: ItemInstance, lieu: () => MagicEnvironment, cat: Catalogue): EntreeDuDataset<'spells'>[] {
+  if (!itemCapability(livre, 'isGrimoire') || livre.destroyed || !copieDeSort(cat) || livreSousSerrure(livre, cat)) return [];
+  const autres = grimoiresPortes(c).filter((i) => i.uid !== livre.uid && ventQuiManqueAuLivre(i, lieu, cat) === null);
+  const sources = new Set([...sortsConnus(c, cat), ...autres.flatMap((i) => sortsLisibles(i, cat))]);
+  return collectionDuCatalogue('spells', cat).filter((s) => s.cn !== null && sources.has(s.id) && !livre.sortsEcrits?.includes(s.id) && !castInfoIsPrayer(s) && !estUneRune(s));
+}
+
+/** `c` copie-t-il les Sorts en sorcier : il a un Talent de lanceur d'Arcane ? VDM 76 l.30-31 */
+export const copieEnSorcier = (c: Combatant, cat: Catalogue): boolean => casterTalents(c, cat).some((t) => t.kind === 'arcane');
+
+/** La durée de la copie de `sort` selon `copie`, en minutes, abrégée par les DR `dr` d'une copie en hâte. VDM 76 l.30-31 */
+export function minutesDeLaCopie({ minutes, minutesParNi, enHate }: CopieDeSort, sort: Pick<EntreeDuDataset<'spells'>, 'cn'>, dr = 0): number {
+  const pleine = minutes + minutesParNi * (sort.cn ?? 0);
+  return dr > 0 ? Math.max(enHate.minutesAuMoins, pleine - enHate.minutesParDR * dr) : pleine;
+}
+
+/** Le refus de copier par `c` dans son grimoire `livre`, et, `sort` nommé, d'y copier ce Sort, `enHate` ou en profane sur un Test ;
+ *  ou `null`. Un livre tient un Rituel seul, ou `grimoire-sorts-max` Sorts. VDM 76 l.21, l.30-31 */
+export function refusDeCopier(c: Combatant, livre: ItemInstance, { talent, enHate: hate, profane }: CopieDeSort, cat: Catalogue, sort?: Pick<EntreeDuDataset<'spells'>, 'isRitual'>, enHate = false): RaisonDuRefus | null {
+  if (!hasTalent(c, talent.id, cat)) return { motif: 'talentManquant', qui: nomDe(c), talent };
+  const ecrits = livre.sortsEcrits ?? [];
+  const objet = dataLabel(livre.label);
+  if (ecrits.length >= regle('grimoire-sorts-max', cat) || ecrits.some((id) => entreeDe('spells', id, cat)?.isRitual)) return { motif: 'grimoirePlein', objet };
+  if (sort?.isRitual && ecrits.length) return { motif: 'grimoireEntame', objet };
+  const test = !copieEnSorcier(c, cat) ? profane.test : enHate ? hate.test : undefined;
+  return test && !peutTenter(c, { skill: test.skill }, cat) ? refusNePeutTenter(c, { skill: test.skill }) : null;
 }
 
 /** Les Sorts de `tire` au Niveau d'Incantation le plus proche de `ni` sans le dépasser, au plus bas quand tous le dépassent ;

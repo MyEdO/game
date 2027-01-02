@@ -154,7 +154,7 @@ describe('Pas une butte — Furtif tant que le Troll n’a ni bougé ni agi (TT 
 });
 
 describe('Effondrement du fanatique — une chance sur cinq par tour, après le premier où il a tournoyé (EER 079 l.315)', () => {
-  const effondre = () => (relu('t').conditions ?? []).some((c) => c.id === 'inconscient');
+  const effondre = () => relu('t').conditions.some((c) => c.id === 'inconscient');
   /** Un combat de `tours` fins de tour, le fanatique y agissant ou non : s'est-il effondré, tour par tour ? */
   const jouer = (tours: number, acted: boolean) => {
     combat([{ id: 'effondrement-du-fanatique' }]);

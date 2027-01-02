@@ -19,6 +19,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { sourcesDEtats } from '../triggeredEffects';
+import { etapeDuCabestan } from './poursuite';
 import { etapeDEquipageOuDuMonde, buildVoyageCrewStep, lignesDeLEntretien } from './equipage';
 import { reparationTemporaireDuNavire } from './reparationTemporaire';
 import { buildOverspeedSteps, buildFoulingStep } from './allure';
@@ -50,6 +51,8 @@ export function etapesDeLaCrise(get: Get): BuiltCascadeStep[] {
   const plan = get().travelPlan!;
   const { crisis } = plan.sea!;
   if (!crisis) return [];
+  const cabestan = etapeDuCabestan(get);
+  if (cabestan) return [cabestan]; // MDG 56 l.21
   const kind = crisis.kind === 'poursuite' ? 'equipage-poursuite' : 'equipage-tourbillon';
   const testTypeId = crisis.kind === 'poursuite' ? 'progression-poursuite' : 'manoeuvre';
   const aLaBarre = entreeDe('crewTestTypes', testTypeId, get().catalogue)?.steering;

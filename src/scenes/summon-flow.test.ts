@@ -20,6 +20,8 @@ import { garanti } from '../lib/garanti';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { emptyScene } from '../noyau/monde/sceneNeuve';
 import type { Compagnie } from '../noyau/etat';
+import type { Detenu } from '../noyau/etatDesCompagnies';
+import type { Combatant } from '../engine/types';
 
 const sol = 'sol-de-l-invocation';
 const passage = 'passage-de-l-invocation';
@@ -88,7 +90,7 @@ function battle(combatants: BattleState['combatants'], round = 1): BattleState {
 }
 
 function harness(b: BattleState, cat = catalogue, sc = scene(cat)) {
-  let state = { battle: b, scene: sc, catalogue: cat, compagnies: [] as Compagnie[] };
+  let state = { battle: b, scene: sc, catalogue: cat, party: [] as Combatant[], detenus: [] as Detenu[], compagnies: [] as Compagnie[] };
   const get: Get = () => state as ReturnType<Get>;
   const set: SetFn = (patch) => {
     const ecrit = typeof patch === 'function' ? patch(get()) : patch;

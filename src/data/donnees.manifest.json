@@ -146,6 +146,12 @@
         },
         {
           "fichiers": [
+            "petits-prodiges.json"
+          ],
+          "desc": "Petits prodiges des sorciers, trois par Domaine de Couleur"
+        },
+        {
+          "fichiers": [
             "gods.json"
           ],
           "desc": "Dieux (bénédictions/miracles rattachés)"

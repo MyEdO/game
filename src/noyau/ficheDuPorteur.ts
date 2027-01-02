@@ -36,7 +36,9 @@ import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { humanizeSommeil } from './codex/mots/noms';
+import { garanti } from '../lib/garanti';
 import { gardeDite } from './codex/mots/flux';
+import { effetDuProdige } from './codex/effetEnClair';
 import {
   entiteConnue,
   nomEnVue,
@@ -104,7 +106,7 @@ import { traitLisible } from '../engine/traits/dispatch';
 import type { Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { interetDuPret, pretDe } from '../engine/dettes';
-import { sortDesigne } from '../engine/grimoire';
+import { livreSousSerrure, sortDesigne } from '../engine/grimoire';
 import {
   charAbr,
   metierDe,
@@ -185,8 +187,8 @@ export interface PossessionDeLaFiche extends Renvoyable {
   /** Tenue par le set actif (`enMain`, `isWeaponActive`), portée (`portee`, `equipped` de ce qui n'est pas une arme
    *  à tenir), dans un autre de ses sets (`autrePanoplie`) ; sinon un composant d'incantation (`isSpellComponent`) et
    *  le Sort qu'il favorise (`lie`, `null` : à lier), ou un grimoire (`isGrimoire`) et les Sorts qu'il contient
-   *  (`sorts`) ; `null` : en vrac ou rangée. LDB 46 l.116 ; VDM 76 l.21-29 */
-  etat: { sorte: 'enMain' | 'portee' | 'autrePanoplie' } | { sorte: 'composant'; lie: string | null } | { sorte: 'grimoire'; sorts: Renvoyable[] } | null;
+   *  (`sorts`, `null` : sous serrure) ; `null` : en vrac ou rangée. LDB 46 l.116 ; VDM 76 l.21-29, l.86-87 */
+  etat: { sorte: 'enMain' | 'portee' | 'autrePanoplie' } | { sorte: 'composant'; lie: string | null } | { sorte: 'grimoire'; sorts: Renvoyable[] | null } | null;
   nombre: number;
   /** Ses exemplaires, chacun l'uid de son instance et les unités qu'elle compte ; le premier est `uid`. */
   exemplaires: { uid: string; unites: number }[];
@@ -281,7 +283,7 @@ export interface FicheDuPorteur {
   tire?: string;
   /** Ce que ses tirages de personnage montrent de lui (`rangeesDeCaractere`), et ceux qu'il peut tirer. GMB 36 l.154-209 ;
    *  GMI 01 l.38-64 */
-  caractere?: { rangees: { id: string; etape: string; avec: PlayerText | null; rangee: Renvoyable }[]; tirages: ReturnType<typeof gestesDesTirages> };
+  caractere?: { rangees: { id: string; etape: string; avec: PlayerText | null; rangee: Renvoyable; texte?: string }[]; tirages: ReturnType<typeof gestesDesTirages> };
   blessures: [courant: number, max: number];
   /** Ses réserves de Points, par le champ qu'elles écrivent, et le modèle qui les lit ; absente, une réserve qu'il n'a
    *  pas (une créature). LDB 17 ; CRB 116 l.35 */
@@ -319,6 +321,8 @@ export interface FicheDuPorteur {
   talents: TalentDeLaFiche[];
   sorts: EntreeDeLaFiche[];
   prieres: EntreeDeLaFiche[];
+  /** Ses petits prodiges (`Combatant.prodiges`). ADE3 79 l.13 */
+  prodiges: EntreeDeLaFiche[];
   /** Son dieu (`culteDe`), ses Points de Péché, les commandements que le jeu lui reconnaît, chacun à son prix, ses actes de
    *  pénitence, si l'un d'eux a déjà valu cette semaine, et ce que lèveront les Pénitences qu'il doit, chacun au nombre
    *  qu'il en reste ; `null` sans dieu. LDB 40 l.25-31, l.75-85, l.95 */
@@ -449,8 +453,8 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   const conscience = conscienceDuPorteur(s, c);
   const tire = navireTire(s, c);
   const enfants = enfantsEnVue(s, c);
-  const rangees = rangeesDeCaractere(s, c).map(({ etape, cible, libelle, avec }, i) => ({
-    id: `${etape.id}/${i}`, etape: etape.label, avec, rangee: renvoyable(cible.category, cible.id, libelle, cat),
+  const rangees = rangeesDeCaractere(s, c).map(({ etape, cible, libelle, avec, texte }, i) => ({
+    id: `${etape.id}/${i}`, etape: etape.label, avec, rangee: cible ? renvoyable(cible.category, cible.id, libelle, cat) : { libelle, renvoi: null }, ...(texte ? { texte } : {}),
   }));
   const tirages = gestesDesTirages(s, id);
   return {
@@ -527,7 +531,7 @@ function etatsDesPossessions(c: Combatant, cat: Catalogue): (it: ItemInstance) =
       : !aTenir && isHeld(c, it) ? { sorte: 'portee' }
         : enPanoplie.has(it.uid) ? { sorte: 'autrePanoplie' }
           : itemCapability(it, 'isSpellComponent') ? { sorte: 'composant', lie: it.sortLie === undefined ? null : libelleDe('spells', it.sortLie, cat) }
-            : itemCapability(it, 'isGrimoire') ? { sorte: 'grimoire', sorts: (it.sortsEcrits ?? []).map((id) => renvoyable('spells', id, libelleDe('spells', id, cat), cat)) }
+            : itemCapability(it, 'isGrimoire') ? { sorte: 'grimoire', sorts: livreSousSerrure(it, cat) ? null : (it.sortsEcrits ?? []).map((id) => renvoyable('spells', id, libelleDe('spells', id, cat), cat)) }
               : null;
   };
 }
@@ -675,6 +679,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     })),
     sorts: entreesDeSorts(c, false, cat),
     prieres: entreesDeSorts(c, true, cat),
+    prodiges: (c.prodiges ?? []).map((id) => ({ ...renvoyable('petitsProdiges', id, refLabel('petitsProdiges', { id }, undefined, cat), cat), desc: effetDuProdige(garanti(entreeDe('petitsProdiges', id, cat), id, 'petit prodige'), cat) })),
     foi: foiDe(c, now, cat),
     possessions,
     mentions: mentionsParNature(c.mentions ?? []).map(({ nature, titre, mentions }) => ({ nature, titre, mentions: mentions.map((m) => ({ libelle: m.label, nombre: m.nombre })) })),

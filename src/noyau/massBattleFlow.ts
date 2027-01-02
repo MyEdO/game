@@ -205,6 +205,7 @@ export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec, suit
     assignment: {},
     ralliedHeroes: [],
     sceneEncounters: spec.sceneEncounters,
+    adversaires: spec.adversaires,
     sceneState: {},
     ...(suite ? { suite } : {}),
     ...(lignes ? { lignes } : {}),

@@ -159,6 +159,8 @@ export type Cloture =
   | { verbe: 'poserLesInvoques'; invocateur: string; invocation: Extract<GameOp, { op: 'summon' }> | Omit<Extract<GameOp, { op: 'summon' }>, 'op'>; opts: import('../summonFlow').SummonOpts; ids: readonly string[]; dejaDit?: true; faces: FacesDeNaissance }
   /** Le Test opposé du nœud `noeud`, que font les `heros`, son rival `rival` né aux faces `faces` (`effets/`). LDB 12 l.160-166 ; #7589 */
   | { verbe: 'opposerLeRival'; noeud: Extract<Flow, { kind: 'test' }>; label: string; porteur?: PorteurDuFlow; heros: readonly string[]; rival: string; faces: FacesDeNaissance }
+  /** Le Test du nœud `noeud` que fait la créature `tiers`, née aux faces `faces`, face au `groupe` (`effets/`). DSLF 041 l.91 */
+  | { verbe: 'faireJeterLeTiers'; noeud: Extract<Flow, { kind: 'test' }>; label: string; porteur?: PorteurDuFlow; groupe: readonly string[]; tiers: string; faces: FacesDeNaissance }
   /** L'acte `jeu` contre la cible de l'intrigue, sa fiche née aux faces `faces` (`intrigueFlow.ts`). HEPG 51 l.174-219 ; #7589 */
   | { verbe: 'opposerLaCible'; jeu: import('../intrigueFlow').ActeEnJeu; faces: FacesDeNaissance }
   /** Les faces `faces` des fiches des artisans gardées sur leur commande de l'ouvrage `objet`
@@ -366,8 +368,8 @@ export type ChuteDispersee =
   | { genre: 'explosion' } & SouffleAuPoint;
 
 /** Le souffle de la pièce `arme` sur une case : ses Dégâts, le jet qui la porte et son issue, le lieu touché, la distance de son tir en
- *  cases ; `margin`, le DR du tir qui touche ; `rebond`, il est le second. LDB 62 l.252 ; DPG 27 l.117 */
-export interface SouffleAuPoint { passe: LaissezPasser; attaquantId: string; distanceTiles: number; arme: Weapon; degats: number; jet: JetPourToucher; issue: IssueDeTest; lieu: HitLocation; margin?: number; rebond?: true }
+ *  cases ; `margin`, le DR du tir qui touche ; `rebond`, il est le second ; `meche`, les Rounds qu'il attend à terre. LDB 62 l.252 ; DPG 27 l.117 ; AA 64 l.15 */
+export interface SouffleAuPoint { passe: LaissezPasser; attaquantId: string; distanceTiles: number; arme: Weapon; degats: number; jet: JetPourToucher; issue: IssueDeTest; lieu: HitLocation; margin?: number; rebond?: true; meche?: number }
 
 /** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
  *  distance en mètres, la direction déjà tombée ou choisie, la distance choisie en `unite`, et ce qui tombe à l'arrivée.

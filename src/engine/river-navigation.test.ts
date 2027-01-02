@@ -6,7 +6,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { strandingPenalty } from './seaPerils';
 import {
   riverForces, riverForceLabel, drDuSavoirFluvial,
-  riverDayKm, riverDriftKm, navPenaltyMods,
+  riverDayKm, riverDriftKm, ventSousVoilure, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes,
   echouageDamage, findRiverPeril,
 } from './riverNavigation';
@@ -33,7 +33,7 @@ const catVent = catalogueDeTest({
     ] },
     windTickDie: { n: 1, sides: 10 }, windTickThreshold: 1, windTicksPerDay: 4,
     driftPctOfSpeed: 25, driftNavPenalty: -10, navBaseDifficulty: 'intermediaire', tackDifficulty: 'accessible',
-    savoirVoiesFluvialesDR: 1, barreurSansVoile: { difficulty: 'intermediaire', echecPct: -20, echecSpectaculaire: { maxDR: -6, pct: -50 }, source }, surcharge: { pctPlafond: 150, seuilInclus: true, paliers: [], source }, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, failCritLocation: { id: 'greement' }, source },
+    savoirVoiesFluvialesDR: 1, barreurSansVoile: { difficulty: 'intermediaire', echecPct: -20, echecSpectaculaire: { maxDR: -6, pct: -50 }, source }, nautonier: { petitBateau: { longueurAuPlus: 15, sous: 72 }, grandBateau: { sous: 720 }, imposteur: { chance: 0, table: { id: 'audience' }, value: 1 }, source, maison: 'Prix du témoin' }, surcharge: { pctPlafond: 150, seuilInclus: true, paliers: [], source }, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, failCritLocation: { id: 'greement' }, source },
     horsDeControle: { navPenalty: -20, source }, echouage: { hullDamage: 12, source },
     permanentRepairCarpenterPenalty: 0, permanentRepairGoldPerDamage: 1, permanentRepairWounds: tirage, permanentRepairHours: tirage,
     temporaryRepair: { woundsPerRepair: tirage, enduranceDifficulty: 'accessible', failDamage: tirage, source, maison: 'Durée du témoin' },
@@ -150,5 +150,20 @@ describe('Dangers de rivière (MSRC 31 l.3-33, MSRC 32 l.3-17)', () => {
 
   it('échouage = 12 Dégâts (MSRC 29 l.55)', () => {
     expect(echouageDamage(catVent)).toBe(12);
+  });
+});
+
+describe('la voilure d’un bateau au vent du fleuve (MSRC 39 l.125, l.133)', () => {
+  const foc = { arriere: { ajout: 5 }, contraire: { facteur: 2 } }, course = { arriere: { ajout: 10 }, cote: { ajout: 10 }, contraire: { ajout: 5 } };
+  const pct = (pourcentage: number, dir: 'arriere' | 'cote' | 'contraire', voilures: Parameters<typeof ventSousVoilure>[2]) => ventSousVoilure({ pourcentage }, dir, voilures).pourcentage;
+  it('chaque direction ajoute ses points ou multiplie le pourcentage, et ne change rien là où elle ne dit rien', () => {
+    expect([pct(10, 'arriere', [foc]), pct(5, 'cote', [foc]), pct(-10, 'contraire', [foc])]).toEqual([15, 5, -20]);
+    expect([pct(10, 'arriere', [course]), pct(0, 'cote', [course]), pct(-10, 'contraire', [course])]).toEqual([20, 10, -5]);
+  });
+  it('deux voilures ne se cumulent pas : la meilleure compte', () => {
+    expect([pct(10, 'arriere', [foc, course]), pct(-10, 'contraire', [foc, course])]).toEqual([20, -5]);
+  });
+  it('un vent sans pourcentage ne lui donne rien', () => {
+    for (const effet of [{ derive: true }, { risqueDeChavirage: true }]) expect(ventSousVoilure(effet, 'cote', [course])).toEqual(effet);
   });
 });

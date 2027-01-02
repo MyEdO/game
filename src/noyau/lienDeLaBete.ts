@@ -9,6 +9,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { parseRefKey } from '../engine/careerSlots';
 import { joursParSemaine } from '../engine/clock';
@@ -52,7 +53,7 @@ import type { CascadeStep } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
 import type { NaissanceEnCours } from './pendings/incantation';
 import { apprendreLeTrait, desapprendreLeTrait, detruireLaPossession, inscrireLaPossession } from './possessionsFlow';
-import { choiceStep, idDansLaSequence, openSequence, sourceAuxFaces, type ChoiceSpec } from './rollSeam';
+import { choiceStep, idDansLaSequence, openSequence, sourceAuxFaces, sourceDeLaGraine, type ChoiceSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { sizeCategorySchema } from '../data/schemas/grammaire/valeurs/profil';
@@ -201,13 +202,18 @@ function cederUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCour
 }
 
 /** Crée le familier de `maitre`, avec lui, sans objet offert ; sa Taille du Rituel prime sur celle de sa fiche, ses autres
- *  Traits lui sont acquis. VDM 12 l.147-173 ; VDM 83 l.61-65 */
+ *  Traits lui sont acquis, et sa personnalité se tire à la graine de la partie. VDM 12 l.147-173 ; VDM 82 l.47-63 ; VDM 83 l.61-65 */
 function creer(get: Get, set: Set, maitre: Combatant, { creation }: Extract<GameOp, { op: 'naitreLeFamilier' }>): EntreeDuJournal[] {
   const { creature, domain: domaine, traits } = garanti(creation, maitre.id, 'création du familier');
   const taille = sizeFromTraits(traits);
   const portes = traits.filter((x) => !sizeFromTraits([x]));
+  const personnalite = entreeDe('domains', domaine.id, get().catalogue)?.tables?.personnaliteDuFamilier;
   const uid = inscrireLaPossession(get, set, {
     nature: 'bete', ownerId: maitre.id, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: creature.id },
+    creation: {
+      domaine: domaine.id,
+      ...(personnalite ? { personnalite: sourceDeLaGraine(`${personnalite}/${get().suiteDesBrouillons.graine}/${get().possessions.length}`)(effectTableDie(personnalite, get().catalogue), dataLabel(findEffectTableById(personnalite, get().catalogue).label)) } : {}),
+    },
     ...(portes.length ? {
       learnedTraits: portes.map((x) => x.id),
       valeursDesTraitsAppris: Object.fromEntries(portes.flatMap((x) => (typeof x.value === 'number' ? [[x.id, x.value]] : []))),

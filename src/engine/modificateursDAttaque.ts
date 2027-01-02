@@ -5,7 +5,7 @@ import { elanApresGain, elanDe, plafondDElan } from './elan';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
-import { bumpSL, sommeDesDRComptes, type MalusDuJet, exactDifficultyFromModifier, cibleMesuree, hydrateTR, TestResult } from './tests';
+import { bumpSL, sommeDesDRComptes, type MalusDuJet, exactDifficultyFromModifier, cibleMesuree, hydrateTR, TestResult, plafondDesMalus } from './tests';
 import { EFFET_BATTU } from './effetsActifs';
 import { caracDeProfil } from './characteristics';
 import { estNavire, isVehicle, seDeplace } from './coque';
@@ -144,8 +144,7 @@ export function combineMods(mods: ModLine[], cat: Catalogue = catalogueDuProcess
     else neg += m.value;
   }
   const capBonus = regleActive('combat-plafond-bonus-difficulte', cat) ?? Number.POSITIVE_INFINITY;
-  const capMalus = regleActive('combat-plafond-malus-difficulte', cat) ?? Number.POSITIVE_INFINITY;
-  return free + Math.min(capBonus, pos) + Math.max(-capMalus, neg);
+  return free + Math.min(capBonus, pos) + Math.max(-plafondDesMalus(cat), neg);
 }
 
 /** Les modificateurs négatifs d'un jet de combat : ceux que sa valeur a fondus (`dansLaValeur`), ce que ceux de sa cible

@@ -81,7 +81,7 @@ import { canStow } from './contenants';
 import type { DotationResolue } from './dotations';
 import { fondreLesArmures } from './fonte';
 import { refusDOter } from './mecanisme';
-import { loadWeapon } from './munitions';
+import { loadWeapon, mecheAuPlus, munitionDuCoup } from './munitions';
 import { tuSi } from '../ruleRefs';
 
 /** Projection des objets possédables de l'inventaire d'auteur, sous `uid(trappingId)`, port et apparence admissible :
@@ -664,6 +664,7 @@ export function chargerLesArmesDuCombattant(
   cat: Catalogue = catalogueDuProcessus(),
 ): void {
   for (const arme of [...c.weapons, ...armesRangees(c, cat)]) {
-    if (arme.type === 'distance') loadWeapon(resolveTrapping, c, arme, undefined, cat);
+    // AA 64 l.13
+    if (arme.type === 'distance' && !mecheAuPlus(munitionDuCoup(resolveTrapping, c, arme, cat), cat)) loadWeapon(resolveTrapping, c, arme, undefined, cat);
   }
 }

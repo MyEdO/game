@@ -109,20 +109,21 @@ export const suffixesPatronymiquesSchema = nommerChamps(z.strictObject({
   F: z.array(z.string()),
 }), { M: { label: 'Masculin' }, F: { label: 'Féminin' } });
 
-/** DPG 20 l.31-45 */
+/** Les échanges d'une race, à ses seules `species` si elles sont dites. DPG 20 l.31-45 ; MDG 35 l.49-51 */
 export const echangesDeRaceSchema = nommerChamps(z.strictObject({
   gatedByRule: ref('regleOptionnelle').optional(),
   source: sourceRefSchema,
   maison: z.string().min(1).optional(),
+  species: refs('species', { min: 1 }).optional(),
   lignes: z.array(echangeDeDotationSchema).min(1),
 }), {
-  gatedByRule: { label: 'règle optionnelle requise' }, source: { label: 'source' }, maison: { label: 'maison' }, lignes: { label: 'échanges' },
+  gatedByRule: { label: 'règle optionnelle requise' }, source: { label: 'source' }, maison: { label: 'maison' }, species: { label: 'origines', hint: 'Absentes : toutes celles de la race' }, lignes: { label: 'échanges' },
 });
 
-/** Un emplacement de `careerLevels.json`, et celui qui le tient à son rang. */
+/** Un emplacement de `careerLevels.json`, et celui qui le tient à son rang, s'il en est un. */
 const remplacementDe = <T extends z.ZodType>(emplacement: T) => marquerProduit(nommerChamps(z.strictObject({
-  de: emplacement, par: emplacement,
-}), { de: { label: 'remplacé' }, par: { label: 'remplaçant' } }), 'remplacementDe', 'remplacement', { de: emplacement, par: emplacement });
+  de: emplacement, par: emplacement.optional(),
+}), { de: { label: 'remplacé' }, par: { label: 'remplaçant', hint: 'Absent : l’emplacement est retiré' } }), 'remplacementDe', 'remplacement', { de: emplacement, par: emplacement });
 
 /** Des spécialisations d'une Compétence, et celle qui en tient lieu, dans chaque emplacement. Lustria 67 l.107-119 */
 const specialisationsRemplaceesSchema = nommerChamps(z.strictObject({ de: listeSansCle(z.array(refOuSpec('skill')).min(1)), par: refOuSpec('skill') }), {

@@ -397,7 +397,7 @@ export interface IssueDUnCamp extends CampDesigne { issue: IssueDuCamp }
 /** Une étape du déroulé d'un Sort ou d'une Prière que ni l'issue de l'incantation ni un fait ne dit. */
 export type EtapeDuSort =
   /** LDB 46 l.114 ; CRB 070 l.43 */
-  | { etape: 'imparfaiteDegradee'; lanceur: Designe }
+  | { etape: 'imparfaiteDegradee'; lanceur: Designe; deNature?: true }
   /** LDB 85 l.302 ; LDB 10 l.1022 */
   | { etape: 'resistanceALaMagie'; cible: Designe; reduction: number }
   /** LDB 47 l.338 */
@@ -589,12 +589,12 @@ export type FaitDuTour = { numero: number } & (
   | ({ genre: 'siege-d-une-place'; lieu: Designe } & SuiteDUnSiege)
 );
 /** Un Test étendu tenté par une équipe, un équipage ou le groupe. LDB 46 l.163 ; LDB 12 l.174 ; MDG 67 l.27, l.69, MDG 70 l.66 ;
- *  MDG 73 l.45 ; EDOC 053 l.35 */
-type EtenduCollectif = 'dissipation' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'reparation' | 'foyer';
+ *  MDG 73 l.45 ; EDOC 053 l.35 ; MDG 56 l.21 */
+type EtenduCollectif = 'dissipation' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'reparation' | 'foyer' | 'ancre';
 /** Les Tests étendus dont le cumul se rompt : ceux que le cœur 5e mène, et le Test de scène à ses tentatives épuisées.
  *  CRB 076 l.113 ; CRB 038 l.88, l.142 ; CRB 086 l.296 ; CRB 048 l.98-127 ; MDG 80 l.11-23 ; MDG 67 l.27, l.69, MDG 70 l.66 ;
- *  MDG 73 l.45 ; EDOC 053 l.35 ; MDG 56 l.149 */
-type EtenduRompu = 'peur' | 'reeducation' | 'dissipation' | 'ouvrage' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'reparation' | 'foyer';
+ *  MDG 73 l.45 ; EDOC 053 l.35 ; MDG 56 l.21, l.149 */
+type EtenduRompu = 'peur' | 'reeducation' | 'dissipation' | 'ouvrage' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'reparation' | 'foyer' | 'ancre';
 /** Les Tests étendus dont l'achèvement se dit par le fait de sa conséquence, jamais par l'entrée. LDB 21 l.25 ; LDB 23 l.100 ;
  *  MDG 67 l.27 */
 export type EtenduAcheveParUnFait = 'peur' | 'ouvrage' | 'degagement';

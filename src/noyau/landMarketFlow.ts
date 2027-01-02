@@ -43,7 +43,7 @@ import {
   sansMarchander,
 } from './negoceDeCargaison';
 import { garanti } from '../lib/garanti';
-import { conditionCtxDe } from './bourseFlow';
+import { conditionCtxDe, reglerLaPart } from './bourseFlow';
 import {
   type LandMarketProfile,
   availabilityPct,
@@ -63,9 +63,10 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { bulkCarriers, faitsDeCargaison, lotDeCargaison, persistCarriersCargo, planDuTransfertDemande, vueDuMarche } from './carriers';
-import type { IdDeCargaison, IdDeCompagnie, IdDePorteurDeCargaison, IdDOffreDeCargaison } from './designations';
+import type { IdDeCargaison, IdDeCompagnie, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeHeros } from './designations';
 
 import { refuserGeste } from './refusVisible';
+import { refermer } from './stateFields';
 import { entendreUneRumeurDePrix } from './rumeursDeCommerce';
 import type { Jeu } from './etat';
 import { currentSeason, type Season } from '../engine/saisons';
@@ -345,7 +346,7 @@ export function deplacerLaCargaison(get: Get, set: Set, lotId: IdDeCargaison, to
 }
 
 export function sortiesDuMarcheTerrestre(get: Get, set: Set) {
-  return { marcheDeTerre: () => { const { landMarket } = get(); set({ landMarket: null, ...(landMarket && { etalsDuJour: rangerLEtal(get(), { cible: 'land', etal: { ...landMarket, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
+  return { marcheDeTerre: () => { const { landMarket } = get(); set({ landMarket: null, ...refermer('partsReglees'), ...(landMarket && { etalsDuJour: rangerLEtal(get(), { cible: 'land', etal: { ...landMarket, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
 }
 
 /** Les actions que `creerActionsDuMarcheTerrestre` joue. */
@@ -358,6 +359,9 @@ export interface ActionsDuMarcheTerrestre {
   chercherLaContrebande: () => void;
   /** Transfère `enc` du lot `lotId` vers le porteur CO-LOCALISÉ `toId` (bête/véhicule/navire, #327). */
   deplacerLaCargaison: (lotId: IdDeCargaison, toId: IdDePorteurDeCargaison, enc: number) => void;
+  /** Règle à `part` la part du héros `heros` dans le partage `depense` en vue : en sous de cuivre, au plus sa bourse, d'une dépense commune
+   *  (`partsDeLaDepense`), en pour cent d'une vente (`partsDeLaVente`) ; un autre partage réglé s'oublie. MyEdO/game#3004 */
+  reglerLaPart: (depense: import('./bourseFlow').MotifDePartage, heros: IdDeHeros, part: number) => void;
   /** Évalue la qualité secrète d'un lot de Vin proposé (Test d'Évaluation, MSRC 40 l.91) ; chaque refus est dit
    *  (`refusDEvaluerLeVin`, `landMarketFlow.ts`). */
   evaluerLeVin: (offreId: IdDOffreDeCargaison) => void;
@@ -369,6 +373,7 @@ export const gestes = {
   chercherLaContrebande: { classe: 'monde', sujets: [] },
   deplacerLaCargaison: { classe: 'monde', sujets: [1] },
   evaluerLeVin: { classe: 'monde', sujets: [] },
+  reglerLaPart: { classe: 'invité', qui: 'herosArg1' },
 } as const satisfies GestesDe<ActionsDuMarcheTerrestre>;
 
 export function creerActionsDuMarcheTerrestre(get: Get, set: Set) {
@@ -377,6 +382,7 @@ export function creerActionsDuMarcheTerrestre(get: Get, set: Set) {
     chercherLaContrebande: () => chercherLaContrebande(get, set),
     deplacerLaCargaison: (lotId, toId, enc) => deplacerLaCargaison(get, set, lotId, toId, enc),
     evaluerLeVin: (offreId) => evaluerLeVin(get, set, offreId),
+    reglerLaPart: (depense, heros, part) => reglerLaPart(get, set, depense, heros, part),
   } satisfies FabriqueDuNoyau;
 }
 

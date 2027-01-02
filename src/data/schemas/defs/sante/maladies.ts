@@ -99,6 +99,8 @@ const champs = {
   infectionPeriodeJours: z.number().int().positive().optional(),
   /** MDG 75 l.8. */
   contaminatesWaterBarrel: z.boolean().optional(),
+  /** Lustria 79 l.161-169. */
+  parasite: ref('creature').optional(),
   /** MSR 53 l.21 ; EDO 81 l.13 ; Lustria 79 l.13, l.134 ; CRB 039 l.85. */
   contagionParContact: z.boolean().optional(),
   /** LRCC 65 l.59-66 */
@@ -144,6 +146,7 @@ const doc = document(
     infectionPassive: { label: 'Effets passifs (infection)', hint: 'Effets actifs en continu tant que l’infection dure' },
     infectionPeriodeJours: { label: 'Période d’infection (jours)', hint: 'Les jours d’infection au bout desquels ses effets passifs comptent une fois de plus' },
     contaminatesWaterBarrel: { label: 'Contamine un baril d’eau' },
+    parasite: { label: 'Parasite', hint: 'La créature que le porteur héberge : empoisonné autant de Rounds que son Bonus d’Endurance, il peut la tuer, et guérit le lendemain' },
     contagionParContact: { label: 'Contagion par contact', hint: 'Dès l’infection, incubation comprise, le porteur expose les Personnages et les bêtes qui partagent sa vie, à la cadence de la règle « Contagion par contact »' },
     expositionQuotidienne: { label: 'Exposition quotidienne', hint: 'Un seul Test de Contraction à la fin de chaque jour d’exposition, à la source la plus dure du jour ; une source absente d’ici garde la Difficulté de contraction' },
     dailyTest: { label: 'Test quotidien', hint: 'Jet porté par la maladie elle-même, roulé à chaque jour d’entretien (écart à EDOC 052 l.55, #674) ; sa branche d’échec porte la conséquence' },
@@ -168,16 +171,19 @@ const doc = document(
         !testDeContraction || testDeContraction.skill != null || testDeContraction.characteristic != null,
       { path: ['testDeContraction'], message: 'Nommer la Compétence ou la Caractéristique du Test de Contraction.' },
     ).refine(
-      (m: { contractDifficulty?: unknown; testDeContraction?: unknown; endTestDifficulty?: unknown; epreuveTiree?: unknown }) => (m.epreuveTiree
+      (m: { contractDifficulty?: unknown; testDeContraction?: unknown; endTestDifficulty?: unknown; epreuveTiree?: unknown; parasite?: unknown }) => (m.epreuveTiree
         ? m.contractDifficulty === undefined && m.testDeContraction === undefined && m.endTestDifficulty === undefined
-        : m.contractDifficulty !== undefined),
-      { path: ['epreuveTiree'], message: 'Le Test vient de la Difficulté de contraction, ou de l’Épreuve tirée seule.' },
+        : m.contractDifficulty !== undefined || !!m.parasite),
+      { path: ['epreuveTiree'], message: 'Le Test vient de la Difficulté de contraction, ou de l’Épreuve tirée seule ; seul un parasite s’installe sans Test.' },
     ).refine(
       (m: { epreuveTiree?: unknown; selonLePorteur?: unknown }) => !m.epreuveTiree || !m.selonLePorteur,
       { path: ['selonLePorteur'], message: 'Une Épreuve tirée ne varie pas selon le porteur.' },
     ).refine(
       (m: { jusquALaMort?: true; endTestDifficulty?: unknown; duration?: unknown }) => !m.jusquALaMort || (m.endTestDifficulty !== undefined && m.duration !== 'jusquAuTraitement'),
       { path: ['jusquALaMort'], message: 'Une maladie jusqu’à la mort a une Durée chiffrée et un Test à sa fin.' },
+    ).refine(
+      (m: { parasite?: unknown; duration?: unknown }) => !m.parasite || m.duration === 'jusquAuTraitement',
+      { path: ['parasite'], message: 'Une maladie dure tant que son parasite vit : écrire une Durée « jusqu’au traitement ».' },
     ).refine(
       (m: { destin?: unknown; jusquALaMort?: true }) => !m.destin || !!m.jusquALaMort,
       { path: ['destin'], message: 'Le Point de Destin repousse le Test de fin de Durée d’une maladie jusqu’à la mort.' },

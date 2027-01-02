@@ -1,9 +1,17 @@
 import type { TriggeredEffect } from '../../../engine/flowCore';
-import type { WeaponDamageSpec } from '../../../engine/types';
+import { libelleDeDifficulte, type WeaponDamageSpec } from '../../../engine/types';
 /** Les catégories du Codex : l'équipement. */
 
 import type { TrappingData } from '../../../data/schemas/trappings.types';
-import { type Catalogue, type EntreeDuDataset, collectionDuCatalogue, entreeDe, entreeDuCoeurDe, libelleDe } from '../../../data/schemas/catalogue/catalogue';
+import {
+  type Catalogue,
+  type EntreeDuDataset,
+  coeurDeLaPartie,
+  collectionDuCatalogue,
+  entreeDe,
+  entreeDuCoeurDe,
+  libelleDe,
+} from '../../../data/schemas/catalogue/catalogue';
 import {
   type CodexCategorySpec,
   type CodexRow,
@@ -33,6 +41,7 @@ import { itemCapabilitiesSchema } from '../../../data/schemas/grammaire/valeurs/
 import { formatDice } from '../../../engine/dice';
 import { ammoRangeModLabel, conditionalDamageNote, rangeSpecLabel } from '../../../engine/weaponStats';
 import { qualityRefLabel, refLabel as refLabelAuCatalogue, testSkillLabel, weaponGroupLabel } from '../../../data/schemas/catalogue/libelles';
+import { navigationFluviale } from '../../../engine/riverNavigation';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { matiereDArmureSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { file as fichierConstructionNavale } from '../../../data/schemas/defs/mer/ship-construction';
@@ -179,12 +188,14 @@ export const CATEGORIES_EQUIPEMENT = {
         t.container?.mains ? tr(t.container.mainsPlein ? 'codex.fiche.mainsDuContenantPlein' : 'codex.fiche.mainsDuContenant') : null,
         caps?.isRations ? tr('codex.fiche.rationDeVoyage') : null,
         caps?.isGrimoire ? tr('codex.fiche.grimoireLectureDeSorts') : null,
+        caps?.lisibleSousLeVent ? tr('codex.fiche.lisibleSousLeVent', { domaine: refLabelAuCatalogue('domains', caps.lisibleSousLeVent, undefined, cat) }) : null,
         t.minutesDUsage !== undefined ? tr('codex.fiche.minutesDUsage', { n: t.minutesDUsage }) : null, // CRB 031 l.50
         t.joursDeGarde !== undefined ? tr('codex.fiche.joursDeGarde', { n: t.joursDeGarde }) : null, // CRB 031 l.50, l.54
         t.traverse ? tr('codex.fiche.traverseUneFile') : null, // EW 19 l.58
         t.epuisement ? tr('codex.fiche.epuisement', { de: formatDice(t.epuisement.dice), n: t.epuisement.auPlus }) : null, // ZI 48 l.29
         caps?.preventForcedDrop ? tr('codex.fiche.empecheLeLacherForceGanteletVerrouille') : null,
         derivee ? tr('codex.fiche.armeDerivee', { label: derivee.label, v: damageString(derivee.damage) }) : null,
+        caps?.meche ? tr('codex.fiche.meche', { n: caps.meche }) : null, // AA 64 l.13-15 ; LRCC 21 l.121
         caps?.dechargeSurMaladresse ? tr('codex.fiche.dechargeSurMaladresse', { ou: libelleDeValeur(itemCapabilitiesSchema.shape.dechargeSurMaladresse.unwrap(), caps.dechargeSurMaladresse) }) : null, // AA 62 l.11, l.40
       ].filter(Boolean) as string[];
       // Allonge = mêlée, Portée = distance (LDB 62). Tir/munition : « Portée 50 m » (fixe) / « BF×3 m » (jet)
@@ -203,6 +214,7 @@ export const CATEGORIES_EQUIPEMENT = {
           fact('codex.fiche.chargeurTire', t.chargeurTire && formatDice(t.chargeurTire)),
           fact('codex.fiche.acheteursPreferes', t.acheteursPreferes?.map((p) => `${libelleDeValeur(metierDAcheteurSchema, p.acheteur)} ×${p.facteur}`).join(', ')),
           fact('codex.fiche.clientele', t.clientele && tr('codex.fiche.clienteleTrouvee', { difficulte: libelleDeValeur(difficultySchema, t.clientele.difficulty), partout: t.clientele.partout ? tr('codex.fiche.clientelePartout') : '' })),
+          fact('codex.fiche.critiqueDeCoque', t.critiqueDeCoque && tr('codex.fiche.critiqueDeCoque.valeur', { lieu: refLabelAuCatalogue('localisationsDeCoque', t.critiqueDeCoque.localisation, undefined, cat), dr: avecSigne(t.critiqueDeCoque.dr) })),
           fact('codex.fiche.sousLaFlottaison', t.sousLaFlottaison && refLabelAuCatalogue('localisationsDeCoque', t.sousLaFlottaison, undefined, cat))),
         sections: () => sections(
           chips(tr('codex.fiche.qualites'), fixes.map((r) => idRefRow('qualities', r.id, undefined, qualityRefLabel(r.instance, cat), cat))),
@@ -397,6 +409,19 @@ export const CATEGORIES_EQUIPEMENT = {
         fact('codex.fiche.cargaisonExposee', t.cargaisonExposee && tr('codex.fiche.cargaisonExposee.parMarin', { lieu: refLabelAuCatalogue('localisationsDeCoque', t.cargaisonExposee.localisation, undefined, cat), n: t.cargaisonExposee.parMarin })),
         fact('codex.fiche.testDeBarre', t.testDeBarre && testSkillLabel(t.testDeBarre, cat)),
         fact('codex.fiche.belier', t.ram && tr('codex.fiche.belierValeur', { ic: avecSigne(t.ram.ic), ap: avecSigne(t.ram.ap) })),
+        fact('codex.amelioration.reparation', t.reparation && [
+          tr('codex.amelioration.reparation.surcout', { pct: t.reparation.surcoutPct }),
+          ...(t.reparation.crans ? [tr('codex.amelioration.reparation.crans', { n: t.reparation.crans })] : []),
+        ].join(', ')),
+        fact('codex.amelioration.fragile', t.fragile && tr('codex.amelioration.fragile.valeur', { lieu: refLabelAuCatalogue('localisationsDeCoque', t.fragile.localisation, undefined, cat), facteur: t.fragile.facteur })),
+        fact('codex.amelioration.allure', t.allure && tr('codex.amelioration.allure.valeur', { difficulte: libelleDeDifficulte(t.allure.difficulty, coeurDeLaPartie(cat)), echec: t.allure.echecPct, impressionnant: t.allure.impressionnantPct })),
+        fact('codex.amelioration.allure.avarie', t.allure && tr('codex.amelioration.allure.avarie.valeur', { vitesse: t.allure.avarie.vitessePct, prix: t.allure.avarie.prixPct })),
+        signedFact('codex.amelioration.mVersLAval', t.mVersLAval),
+        ...(t.ventDuFleuve ? navigationFluviale(cat).windDirections.entries : []).map(({ id, label }) => {
+          const v = t.ventDuFleuve?.[id];
+          return factNomme(tr('codex.amelioration.ventDuFleuve', { direction: label }), v && (v.facteur ? `× ${v.facteur}` : `${avecSigne(v.ajout ?? 0)} %`));
+        }),
+        signedFact('codex.amelioration.moral', t.moral),
         fact('codex.fiche.choc', t.choc ? [
           ...(t.choc.qualities ?? []).map((q) => qualityRefLabel(q, cat)),
           ...(t.choc.removeQualities?.length ? [tr('codex.fiche.choc.sans', { qualites: t.choc.removeQualities.map((id) => qualityRefLabel({ id }, cat)).join(', ') })] : []),

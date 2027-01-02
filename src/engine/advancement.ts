@@ -363,9 +363,10 @@ export function rangAcheve(hero: Combatant, careerId: string, rang: number, cat:
 }
 
 /** Coût en PX d'un changement de Carrière de `hero`, niveau courant validé ou non (`completed`), vers une carrière de
- *  la même Classe ou non. LDB 07 l.118, l.144 ; CRB 048 l.72 */
-export function coutDuChangement(hero: Combatant, completed: boolean, sameClass = true): number {
+ *  la même Classe ou non, ou par l'Activité facultative de son modèle. LDB 07 l.118, l.144 ; LDB 23 l.106 ; CRB 048 l.72 */
+export function coutDuChangement(hero: Combatant, completed: boolean, sameClass = true, parActivite = false): number {
   const c = modeleDe(hero).changement;
+  if (parActivite && c.parActivite) return completed ? c.parActivite.complete : c.parActivite.incomplet;
   return (completed ? c.complete : c.incomplet) + (sameClass ? 0 : c.autreClasse);
 }
 
@@ -395,12 +396,14 @@ export interface CareerChangeContext {
   autreEntree?: boolean;
   /** L'entrée visée, alternative, est réservée à d'autres peuples que celui du héros (`races`). */
   niveauFerme?: boolean;
+  /** Le changement passe par l'Activité facultative du modèle (`ModeleDeProgression.changement`). LDB 23 l.106 */
+  parActivite?: boolean;
 }
 
 /** Valide et chiffre un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : même Carrière, Niveau
  *  suivant ou autre entrée du même Niveau, le Niveau courant validé ou sous le premier (coût du passage), Niveau inférieur si le modèle
  *  l'ouvre, saut sur règle optionnelle ; autre Carrière, premier Niveau, ou le même Niveau de la Classe sur règle
- *  optionnelle. LDB 07 l.118, l.135-148 ; CRB 048 l.45, l.72 ; CRB 021 l.171 ; #7492 */
+ *  optionnelle ; par l'Activité, tout Niveau jusqu'au sien, tout Niveau sur la même règle. LDB 07 l.118, l.135-148 ; LDB 23 l.106 ; CRB 048 l.45, l.72 ; CRB 021 l.171 ; #7492 */
 export function validateCareerChange(
   hero: Combatant,
   newCareer: string,
@@ -408,7 +411,7 @@ export function validateCareerChange(
   ctx: CareerChangeContext,
 ): AdvanceResult {
   const m = modeleDe(hero);
-  const base = coutDuChangement(hero, ctx.completed);
+  const base = coutDuChangement(hero, ctx.completed, true, ctx.parActivite);
   if (!ctx.targetLevelExists) return { ok: false, cost: base, reason: { motif: 'unknownLevel' } };
   if (ctx.niveauFerme) return { ok: false, cost: base, reason: { motif: 'niveauFerme' } };
   const cur = hero.careerLevel ?? 1;
@@ -426,7 +429,8 @@ export function validateCareerChange(
   if (ctx.factionFermee) return { ok: false, cost: base, reason: { motif: 'factionFermee' } };
   if (ctx.parcours) return { ok: false, cost: base, reason: { motif: 'parcoursSansTalent', talent: ctx.parcours } };
   if (ctx.prolongement) return { ok: false, cost: base, reason: { motif: 'carriereAProlonger', ...ctx.prolongement } };
-  if (newLevel === (ctx.premierNiveau ?? 1)) return { ok: true, cost: coutDuChangement(hero, ctx.completed, ctx.sameClass) };
+  if (newLevel === (ctx.premierNiveau ?? 1)) return { ok: true, cost: coutDuChangement(hero, ctx.completed, ctx.sameClass, ctx.parActivite) };
+  if (ctx.parActivite && newLevel > (ctx.premierNiveau ?? 1) && (newLevel <= cur || ctx.gmJump)) return { ok: true, cost: base };
   if (ctx.gmJump && ctx.sameClass && ctx.completed && newLevel === cur) return { ok: true, cost: base };
   return { ok: false, cost: base, reason: { motif: 'newCareerFirstLevel' } };
 }

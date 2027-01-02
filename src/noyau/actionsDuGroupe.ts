@@ -38,6 +38,7 @@ import {
   nourrirLObjet,
   tirerLaDestinee,
   verserLaDose,
+  changerDeCarriereParActivite,
 } from './partyFlow';
 import {
   compositionRefusee,
@@ -74,6 +75,7 @@ import type {
   IdDeSortAApprendre,
   IdDeTalent,
   IdDeTrait,
+  IdDePetitProdige,
 } from './designations';
 import type { OptionsDeCreationDeCompagnie, OptionsDeRecrutement } from './compositionDuGroupe';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
@@ -148,6 +150,8 @@ export interface ActionsDuGroupe {
   designerLeCreneau: (acheteurId: IdDePorteurDAvancement, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */
   acheterLeSort: (acheteurId: IdDePorteurDAvancement, sort: IdDeSortAApprendre) => void;
+  /** Apprend, sans PX, un petit prodige d'un Domaine que ses Sorts lui ouvrent. ADE3 79 l.13-15 */
+  apprendreLeProdige: (acheteurId: IdDePorteurDAvancement, prodige: IdDePetitProdige) => void;
   /** Après perte de la main principale, rachète 1 DR en mêlée pour 100 PX. CRB 038 l.280 */
   entrainerLaMainSecondaire: (acheteurId: IdDePorteurDAvancement) => void;
   /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine connu. LDB 46 l.116 */
@@ -168,6 +172,8 @@ export interface ActionsDuGroupe {
   /** Change de Carrière/Niveau (validation LDB 07 l.137 / LDB 08 : complétion, +100 hors Classe) ; `alternatif` : l'entrée
    *  visée à ce Niveau, absent pour celle d'origine. #7492 */
   changerDeCarriere: (acheteurId: IdDePorteurDAvancement, newCareer: IdDeCarriere, newLevel: number, alternatif?: IdDeNiveau) => void;
+  /** Change de Carrière à l'interlude par l'Activité facultative qui le porte, à son prix. LDB 23 l.106 */
+  changerDeCarriereParActivite: (acheteurId: IdDePorteurDAvancement, newCareer: IdDeCarriere, newLevel: number) => void;
 }
 
 /** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
@@ -200,6 +206,7 @@ export const gestes = {
   quitterLeTalent: { classe: 'invité', qui: 'arg0' },
   designerLeCreneau: { classe: 'invité', qui: 'arg0' },
   acheterLeSort: { classe: 'invité', qui: 'arg0' },
+  apprendreLeProdige: { classe: 'invité', qui: 'arg0' },
   entrainerLaMainSecondaire: { classe: 'invité', qui: 'arg0' },
   acheterLaComposante: { classe: 'invité', qui: 'arg0' },
   designerLObjet: { classe: 'invité', qui: 'porteurDeLObjet' },
@@ -209,6 +216,7 @@ export const gestes = {
   fixerLaDestinee: { classe: 'monde', sujets: [0] },
   entrainerLaProthese: { classe: 'invité', qui: 'porteurDeLObjet' },
   changerDeCarriere: { classe: 'invité', qui: 'arg0' },
+  changerDeCarriereParActivite: { classe: 'invité', qui: 'arg0' },
 } as const satisfies GestesDe<ActionsDuGroupe>;
 
 export function creerActionsDuGroupe(get: Get, set: Set) {
@@ -239,6 +247,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     quitterLeTalent: (heroId, talent) => void jouerAchatDeProgression(get, set, { verbe: 'quitterLeTalent', args: [heroId, talent] }),
     entrainerLaMainSecondaire: (heroId) => void jouerAchatDeProgression(get, set, { verbe: 'entrainerLaMainSecondaire', args: [heroId] }),
     acheterLeSort: (heroId, sort) => void jouerAchatDeProgression(get, set, { verbe: 'acheterLeSort', args: [heroId, sort] }),
+    apprendreLeProdige: (heroId, prodige) => void jouerAchatDeProgression(get, set, { verbe: 'apprendreLeProdige', args: [heroId, prodige] }),
     acheterLaComposante: (heroId, spellId) => acheterLaComposante(get, set, heroId, spellId),
     nourrirLObjet: (uid, nourrir) => nourrirLObjet(get, set, uid, nourrir),
     libererLOccupant: (uid) => libererLOccupant(get, set, uid),
@@ -249,6 +258,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     fixerLaDestinee: (heroId, texteAttendu, accord) => fixerLaDestinee(get, set, heroId, texteAttendu, accord),
     entrainerLaProthese: (uid) => entrainerLaProthese(get, set, uid),
     changerDeCarriere: (heroId, newCareer, newLevel, alternatif) => changerDeCarriere(get, set, heroId, newCareer, newLevel, alternatif),
+    changerDeCarriereParActivite: (heroId, newCareer, newLevel) => changerDeCarriereParActivite(get, set, heroId, newCareer, newLevel),
     fixerLeGroupe: (p) => {
       const { compagnies, compagnieDuGroupe, catalogue } = get();
       const sienne = garanti(compagnieParId({ compagnies }, compagnieDuGroupe), compagnieDuGroupe, 'compagnie du groupe');

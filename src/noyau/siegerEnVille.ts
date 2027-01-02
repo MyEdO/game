@@ -386,7 +386,7 @@ function gagnerLaVoix(get: Get, set: Set, step: CascadeStep): void {
     const jete = estJete(jet) ? jet : undefined;
     const maladroit = jete !== undefined && !evaluateTest(jete.roll, cibleBrute(jete), undefined, undefined, catalogue).success && palierDuJet(jete.sl, jete.roll, catalogue) === 'stupefiant';
     lasser(get, set, lieu, salle.map((x) => x.id), maladroit);
-    let gagnees = jet.success && jete ? auditoireGagne(heros, oppositionDeLEtape(step, jete)?.netSL ?? jete.sl, catalogue) : 0;
+    let gagnees = jet.success && jete ? auditoireGagne(heros, oppositionDeLEtape(step, jete)?.netSL ?? jete.sl, catalogue, true) : 0;
     for (const { id, personnes } of salle) {
       if (personnes > gagnees) continue;
       gagnees -= personnes;

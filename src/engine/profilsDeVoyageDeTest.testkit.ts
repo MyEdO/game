@@ -191,6 +191,12 @@ export const MOIS_DE_FIXTURE: NonNullable<LivreDeTest['calendarMonths.json']> = 
   'nachhexen', 'jahrdrung', 'pflugzeit', 'sigmarzeit', 'sommerzeit', 'vorgeheim', 'nachgeheim', 'erntezeit', 'brauzeit', 'kaldezeit', 'ulriczeit', 'vorhexen',
 ].map((id) => ({ id, type: 'calendarMonths', label: `Mois ${id}`, jours: 30, source }));
 
+/** Le calendrier de fixture que date `toDate` : ses mois et un jour de semaine. */
+export const LIVRE_DU_CALENDRIER: LivreDeTest = {
+  'calendarMonths.json': MOIS_DE_FIXTURE,
+  'calendarWeekdays.json': [{ id: 'jour-de-fixture', type: 'calendarWeekdays', label: 'Jour de fixture', source }],
+};
+
 /** Le catalogue `cat`, les saisons de sa météo remplacées par celles du calendrier de fixture, qui tirent le Beau temps :
  *  la saison d'une date se lit au calendrier de la fixture. */
 export const avecLeCalendrierDeFixture = (cat: Catalogue): Catalogue => {

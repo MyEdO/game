@@ -11,7 +11,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
-import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
+import { toBrass, fromBrass, PA_PER_CO, type Money } from '../engine/money';
 import { payFromGroup, debitBourse, distributeCredit, bourseDeLaCotisation } from './bourseFlow';
 import { ouvrirLaFormation, refusDeLaFormation } from './entrainementDEquipage';
 import { currentPort, refusAQuai } from './portFlow';
@@ -20,7 +20,7 @@ import { cargoTotalEnc, removeCargo } from '../engine/cargo';
 import { blessuresPayeesParLesPieces, piecesDeLaReparation } from '../engine/shipBuild';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { ligneDeRegle, testDeRegle } from '../engine/reglesChiffrees';
-import { shipHasNavalTrait, vesselNavalTraits } from '../engine/navalTraits';
+import { facteurDeReparation, vesselNavalTraits } from '../engine/navalTraits';
 import { bourseOf } from '../engine/bourse';
 import { commerceDOpportunite, opportunityTradePct } from '../engine/seaVoyage';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -56,6 +56,7 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
+import { refermer } from './stateFields';
 import { entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
 import { type SourceDuFait, entreeDeGeste, entreeDeRefus } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
@@ -93,6 +94,10 @@ function boursesLibres(s: CarrierStateSlice & Pick<Jeu, 'pendingSeaActivities'> 
   const engage = Object.entries(s.pendingSeaActivities?.picks ?? {}).reduce((n, [id, p]) => (id === pid || !p ? n : n + (p.investGold ?? 0) + (p.stashGold ?? 0)), 0);
   return Math.floor(toBrass(bourseDeLaCotisation(s)) / PA_PER_CO) - engage;
 }
+
+/** Les mises du Commerce d'opportunité choisies pour la semaine, ensemble : une dépense commune aux parts réglables. MDG 80 l.13 ; MyEdO/game#3004. PUR. */
+export const misesDeLaSemaine = (s: Pick<Jeu, 'pendingSeaActivities'>): Money =>
+  fromBrass(Object.values(s.pendingSeaActivities?.picks ?? {}).reduce((n, p) => n + (p?.investGold ?? 0), 0) * PA_PER_CO);
 
 /** Plafond de mise du Commerce d'opportunité du héros `pid`, en CO (MDG 80 l.13) : l'Enc libre non surchargé du navire
  *  (`encLibreNominale`), borné par les bourses du groupe que les autres choix de la semaine laissent libres. PUR. */
@@ -221,7 +226,7 @@ function openNextOpportunityTrade(get: Get, set: Set, hero: Combatant, pick: Sea
     continueSeaActivitiesAfterCascade(get, set);
     return;
   }
-  const { sommes, faits: mise } = garanti(payFromGroup(get, set, fromBrass(invest * PA_PER_CO), { motif: 'commerce', source: { entite: { kind: 'activite', id: def.id } } }), hero.id, 'mise que les bourses couvrent (`plafondDeMiseDOpportunite`)');
+  const { sommes, faits: mise } = garanti(payFromGroup(get, set, fromBrass(invest * PA_PER_CO), { motif: 'commerce', suite: true, source: { entite: { kind: 'activite', id: def.id } } }), hero.id, 'mise que les bourses couvrent (`plafondDeMiseDOpportunite`)');
   get().ecrireAuJournal(mise);
   noteSeaLine(get, set, mise);
   const { catalogue, ouvrirLeTestEtendu } = get();
@@ -255,6 +260,7 @@ export function continueSeaActivitiesAfterCascade(get: Get, set: Set): void {
     return;
   }
   poserLesActivitesDuNavire(set, null);
+  if (get().partsReglees) set(refermer('partsReglees'));
   if (!pending.day) return;
   const plan = get().travelPlan;
   const activityLines = plan?.sea?.lines ?? [];
@@ -329,7 +335,7 @@ interface EtatDEntretien {
   manquantes: number;
   usure: number;
   mod: ModificateursDuTest;
-  lissage: boolean;
+  facteur: number;
   pieces: number;
   bois: number;
 }
@@ -358,14 +364,14 @@ function etatDEntretien(get: Get): EtatDEntretien | RaisonDuRefus {
   return {
     vessel, taille: profil.ship.longueurM, courant, maximum, manquantes, mod,
     usure: Math.min(manquantes, vessel.usure ?? 0),
-    lissage: shipHasNavalTrait(vesselNavalTraits(vessel, s.catalogue), 'lissage'),
+    facteur: facteurDeReparation(vesselNavalTraits(vessel, s.catalogue), s.catalogue),
     pieces: encDePiecesDetachees(vessel, s.party, catalogueDu(s)),
     bois: cargoTotalEnc(vessel.cargo ?? [], BOIS_DE_REPARATION),
   };
 }
 
 function plafondDesBlessures(etat: EtatDEntretien, cat: Catalogue): number {
-  return Math.min(etat.manquantes, blessuresPayeesParLesPieces(etat.pieces, etat.lissage, cat));
+  return Math.min(etat.manquantes, blessuresPayeesParLesPieces(etat.pieces, etat.facteur, cat));
 }
 
 function ventilationDuCritique({ taille, bois, pieces }: EtatDEntretien): { min: number; max: number } {
@@ -423,7 +429,7 @@ function choixDEntretien(get: Get, hero: Combatant, def: ActivityDef, suite: Sui
   if ('motif' in etat) return etat;
   const refusMetier = refusDesTestsDEntretien(hero, def, get().catalogue);
   const refusDesBlessures: RaisonDuRefus | undefined = etat.manquantes <= 0 ? { motif: 'aucuneBlessureARestaurer' }
-    : plafondDesBlessures(etat, get().catalogue) <= 0 ? { motif: 'entretienSansPieces', enc: piecesDeLaReparation(1, etat.lissage, get().catalogue) } : undefined;
+    : plafondDesBlessures(etat, get().catalogue) <= 0 ? { motif: 'entretienSansPieces', enc: piecesDeLaReparation(1, etat.facteur, get().catalogue) } : undefined;
   const critiques = etat.vessel.criticals ?? [];
   return choiceStep({
     id: idDansLaSequence(get, 'merEntretienChoix', 'seaActivities'), kind: 'merEntretienChoix',
@@ -435,7 +441,7 @@ function choixDEntretien(get: Get, hero: Combatant, def: ActivityDef, suite: Sui
       }] : []),
       ...(!suite.blessuresTraitees ? [{
         key: 'blessures', label: t('sact.entretienBlessures'),
-        detail: t('sact.entretienBareme', { enc: piecesDeLaReparation(1, etat.lissage, get().catalogue), n: reparationMaritime(get().catalogue).piecesBlessuresParTranche }),
+        detail: t('sact.entretienBareme', { enc: piecesDeLaReparation(1, etat.facteur, get().catalogue), n: reparationMaritime(get().catalogue).piecesBlessuresParTranche }),
         refus: refusDesBlessures,
       }] : []),
       ...critiques.flatMap((cle, index) => {
@@ -556,7 +562,7 @@ function soinDUsure(get: Get, set: Set, etat: EtatDEntretien, faits: Applique, s
 
 function soinDesBlessures(get: Get, set: Set, etat: EtatDEntretien, n: number, faits: Applique, source: SourceDuFait): RaisonDuRefus | undefined {
   if (n < 1 || n > plafondDesBlessures(etat, get().catalogue)) return { motif: 'entretienTravauxCaducs' };
-  const enc = piecesDeLaReparation(n, etat.lissage, get().catalogue);
+  const enc = piecesDeLaReparation(n, etat.facteur, get().catalogue);
   const debit = debiterPiecesDetachees(etat.vessel, get().party, enc, source, get().catalogue);
   if (!debit) return { motif: 'entretienSansPieces', enc };
   faits.push(...debit.faits);

@@ -108,11 +108,15 @@ export function meteoDuLieu(etat: EtatDeLaMeteo, compagnie: IdDeCompagnie | unde
 }
 
 /** Le ciel que subit le porteur `id`, héros ou bête (`placeDuPorteur`), là où se tient sa compagnie (`compagnieDeLaPlace`,
- *  `meteoDuLieu`), celui du groupe pour qui n'a pas de place ; aucun dans une geôle. EDOC 052 l.33 ; MDG 63 l.26 ; Lustria 83 l.56 */
-export function cielSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'compagnieDuGroupe' | 'possessions'>, id: string): Ciel | undefined {
+ *  `meteoDuLieu`), celui du groupe pour qui n'a pas de place ; aucun dans une geôle, et rien de ce qui tombe sur le pont pour qui
+ *  dort à bord. EDOC 052 l.33 ; MDG 63 l.26 ; Lustria 83 l.56 */
+export function cielSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'compagnieDuGroupe' | 'possessions'> & Partial<Pick<Jeu, 'pendingRest'>>, id: string): Ciel | undefined {
   const place = placeDuPorteur(etat, id);
   if (place?.ou === 'geole' || place?.ou === 'horsDuMonde') return undefined;
-  return meteoDuLieu(etat, place && compagnieDeLaPlace(etat, place)).subi;
+  const { subi } = meteoDuLieu(etat, place && compagnieDeLaPlace(etat, place));
+  if (!subi?.precipitations || etat.pendingRest?.perHero[id]?.lodging !== 'bord') return subi;
+  const { precipitations: _surLePont, ...abrite } = subi;
+  return abrite;
 }
 
 /** Les échelles qu'une zone décale, un cran de plus vers la fin. MDG 63 l.67-87 */

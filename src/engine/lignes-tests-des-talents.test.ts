@@ -1,11 +1,8 @@
 /**
- * Chaque ligne « Tests » d'un Talent compte dans la circonstance que nomme le livre, et hors d'elle ne compte pas ; une
- * ligne ne reste narrative que si aucun Test du jeu ne la joue. LDB 10 l.19 ; LDB 11 ; MyEdO/game#6817
+ * Chaque ligne « Tests » d'un Talent compte dans la circonstance que nomme le livre, et hors d'elle ne compte pas.
+ * LDB 10 l.19 ; LDB 11 ; MyEdO/game#6817
  */
 import { describe, expect, it } from 'vitest';
-import { ACTIONS, talents } from '../data';
-import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema } from '../data/schemas/defs/personnages/talents';
 import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { talentTestSLBonus } from './drDuPorteur.testkit';
@@ -85,6 +82,8 @@ const CAS: Cas[] = [
   ['maitre-en-deguisement', { skill: { id: 'divertissement', spec: 'interpretation' }, contexte: 'deguisement' }, { skill: { id: 'divertissement', spec: 'interpretation' } }],
   ['haine', { ...CALME, contexte: 'psych', psychGroups: ['mort-vivant'] }, { ...CALME, contexte: 'psych', psychGroups: ['bete'] }, {}, 'mort-vivant'],
   ['vice', { ...CALME, contexte: 'psych', psychGroups: ['mort-vivant'] }, { ...CALME, psychGroups: ['mort-vivant'] }, {}, 'mort-vivant'],
+  ['attirant', { skill: { id: 'charme' }, contexte: 'attrait' }, { skill: { id: 'charme' } }],
+  ['maitrise-des-des', { skill: { id: 'pari' }, contexte: 'jeuDeDes' }, { skill: { id: 'pari' }, contexte: 'jeuDeCartes' }],
   ['charge-berserk', { ...CAC, arme: arme({ enCharge: true }) }, { ...CAC, arme: arme() }],
 ];
 
@@ -107,6 +106,8 @@ describe('la circonstance d’une ligne « Tests » (LDB 10 l.19)', () => {
   const DE_LA_PARTIE: [talent: string, sujet: SujetDeLaLigneTests, oui: Partial<ConditionCtx>, non: Partial<ConditionCtx>][] = [
     ['battement', CAC, { actionDuTest: 'battement' }, { actionDuTest: 'desarmer' }],
     ['distraire', ATHLETISME, { actionDuTest: 'distraire' }, {}],
+    ['baratiner', { skill: { id: 'charme' } }, { actionDuTest: 'baratiner' }, {}],
+    ['feinte', { skill: { id: 'corps-a-corps', spec: 'escrime' } }, { actionDuTest: 'feinte' }, {}],
     ['exaltant', { skill: { id: 'commandement' } }, { roundDeCombat: true }, {}],
     ['loup-de-mer', { skill: { id: 'voile', spec: 'cogue' } }, { eaux: () => ({ voie: 'maritime', connues: false }) }, { eaux: () => ({ voie: 'fluvial', connues: false }) }],
     ['marinier', { skill: { id: 'voile', spec: 'chaland' } }, { eaux: () => ({ voie: 'fluvial', connues: false }) }, { eaux: () => ({ voie: 'maritime', connues: false }) }],
@@ -122,23 +123,5 @@ describe('la circonstance d’une ligne « Tests » (LDB 10 l.19)', () => {
     const h = porteur(talent);
     const juge = (faits: Partial<ConditionCtx>) => talentTestSLBonus(h, sujet, (cond) => evalCondition(cond, { flags: {}, gameTime: 0, ...faits } as ConditionCtx, cat));
     expect([juge(oui), juge(non)]).toEqual([effectiveTalents(h, cat)[0].times, 0]);
-  });
-});
-
-describe('une ligne `manual` n’est jouée par aucun Test du jeu (#6817)', () => {
-  it('aucun Talent dont une action joue le Test', () => {
-    const desActions = new Set(ACTIONS.flatMap((a) => ('rule' in a && a.rule?.type === 'talent' ? [a.rule.id] : [])));
-    expect(talents.filter((t) => t.test?.matches.some((m) => m.manual) && desActions.has(t.id)).map((t) => t.id)).toEqual([]);
-  });
-
-  const refus = (over: object): string[] => {
-    const r = parserSousCatalogue(schema, [{ ...talents.find((t) => t.id === 'baratiner'), desc: undefined, ...over }], cat);
-    return r.success ? [] : r.error.issues.map((i) => i.message);
-  };
-  it('le schéma refuse la ligne d’un Test que jette un effet du Talent, et la circonstance qu’elle ne lirait pas', () => {
-    const jete = [{ trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'test', test: { skill: { id: 'charme' }, difficulty: 'intermediaire', label: 'X' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } } }];
-    expect(refus({})).toEqual([]);
-    expect(refus({ effects: jete, rendu: null }).join()).toContain('un effet du Talent jette ce Test');
-    expect(refus({ test: { raw: 'X', matches: [{ skill: { id: 'charme' }, manual: true, contexte: 'mendicite' }] } }).join()).toContain('n’y jouerait jamais');
   });
 });

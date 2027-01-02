@@ -18,7 +18,7 @@ import type { SupportDetail } from '../../engine/skills';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { GenreDeCascade } from '../tablesPosees';
 import type { PendingMutationStep, PendingMiscastStep, PendingBladeTrap, PendingDeuxJets, PendingTestRetenu } from './incident';
-import type { RevealEntry, PendingDeviation, PendingCritSeverity } from './critique';
+import type { RevealEntry, PendingDeviation, PendingCritSeverity, SeveriteAReposer } from './critique';
 import type { PendingWardSave, PendingAbsorption, PendingCasseDArme } from './suiteDuCoup';
 import type { LotDeDes } from './lotDeDes';
 import type {
@@ -32,6 +32,7 @@ import type {
   CascadeAggregate,
 } from './cascade';
 import type { CandidatDuTest } from './test';
+import type { DepenseCommune } from './butin';
 import { type CascadeStepMeta } from './metaDEtape';
 import { type Effect } from '../../data/schemas/defs-scenes/effets';
 
@@ -227,6 +228,8 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape à TABLE « sévérité du Critique » (#942 L4) : le d100 de la table de Blessures est resté à
    *  poser ; l'applier construit le Critique sur le dé posé et rejoue `applyAttackResult`. */
   critSeverity?: PendingCritSeverity;
+  /** Étape de CHOIX « réponse à la Blessure critique » : la sévérité qui se tire ensuite. ADE3 84 l.11 */
+  severiteAReposer?: SeveriteAReposer;
   /** Étape de SAUVEGARDE « 1d10 ≥ Indice » (#1508) : les seuils restants + la suite du coup suspendu.
    *  L'applier lit le dé (`seuilAtteint`) puis RÉ-ENTRE dans le site d'origine — patron de
    *  `critSeverity`, dont la charge rejoue `applyAttackResult` avec le Critique construit. */
@@ -275,9 +278,10 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape « choix » : options présentées au joueur (l'option retenue pilote la conséquence). Leur
    *  `label` est du TEXTE JOUEUR marqué (#1318 V8a₁), comme celui de l'étape qui les porte. `refus` =
    *  la CAUSE d'indisponibilité de CETTE option (coût d'Avantage hors de portée…), rendue au survol/
-   *  focus/tap par `OptionChooser`/`GatedAction` — jamais en texte inline (arbitrage 2026-08-24). `exige` = le Test que l'option coûte.
+   *  focus/tap par `OptionChooser`/`GatedAction` — jamais en texte inline (arbitrage 2026-08-24). `exige` = le Test que l'option coûte ;
+   *  `commune` = ce que le groupe en paiera.
    *  `rangee` = la fiche de Codex dont la prose suit le libellé. MyEdO/game#6769 */
-  options?: { key: string; label: PlayerText; rangee?: CodexTarget; detail?: string; exige?: string; refus?: RaisonDuRefus }[];
+  options?: { key: string; label: PlayerText; rangee?: CodexTarget; detail?: string; exige?: string; refus?: RaisonDuRefus; commune?: DepenseCommune }[];
   /** Option retenue (clé) — analogue de `result` pour une étape « choix ». */
   chosen?: string;
   /** Clé consommée par `runCascadeImmediate` (résolution immédiate) SEUL — SANS elle, une cascade

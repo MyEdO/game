@@ -34,7 +34,7 @@ import {
   armesDuCoup,
   refusDeLArmeSansCible,
 } from './combat/arme';
-import { victimeEnVue, refusDeLApercu, localisationAuPalierOuverte, critiqueALocaliser } from './combat/resolution';
+import { victimeEnVue, refusDeLApercu, localisationsAChoisir, critiqueALocaliser } from './combat/resolution';
 import { previewAttack, previewDefense } from './combat/apercu';
 import { distanceDeLAttaque, feinteDuCoupEnAttente, tirImposeEnAttente } from './combat/environnement';
 import { surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock } from './combat/defense';
@@ -242,8 +242,9 @@ export interface FenetreDAttaque {
   attente: string | null;
   /** La Localisation du Coup Critique d'un jet forcé, à choisir ; `null` sinon. LDB 17 l.68 */
   critiqueALocaliser: ChoixNomme<HitLocation> | null;
-  /** La Localisation que le palier atteint laisse à l'attaquant (`localisationAuPalierOuverte`), `null` sinon. AA 85 l.13 */
-  localisationAuPalier: ChoixNomme<HitLocation> | null;
+  /** La Localisation de la touche laissée à l'attaquant par le palier atteint ou par son Talent (`localisationsAChoisir`), `null` sinon.
+   *  AA 85 l.13 ; LDB 10 l.492 */
+  localisationChoisie: ChoixNomme<HitLocation> | null;
   /** Pourquoi l'Annuler d'avant le jet est refusé (`refusDAnnulerLAttaque`), `null` s'il est offert. */
   annulation: RaisonDuRefus | null;
 }
@@ -369,6 +370,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     return { valeur: location ?? piece?.uid ?? emplacement, libelle: lieu, ...chancesA(location, emplacement && { id: emplacement, ...(piece ? { piece: piece.uid } : {}) }) };
   };
   const aLocaliser = critiqueALocaliser(s, pa, attaquant, cible, arme);
+  const lieuxAChoisir = localisationsAChoisir(s, pa, attaquant, cible);
 
   return {
     attaquantId: attaquant.id,
@@ -472,8 +474,8 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     critiqueALocaliser: aLocaliser
       ? choix('localisationDuCritique', aLocaliser.lieu, localisationsDe(victime, cat).map((l) => ({ valeur: l, libelle: locationLabel(l, victime.bodyShape) })))
       : null,
-    localisationAuPalier: localisationAuPalierOuverte(s, pa, attaquant, cible)
-      ? choix('localisationAuPalier', pa.localisationAuPalier ?? lance?.location ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, victime.bodyShape) })))
+    localisationChoisie: lieuxAChoisir.size
+      ? choix('localisationChoisie', pa.localisationChoisie ?? lance?.location ?? null, LOCALISATIONS_A_L_ECRAN.filter((l) => lieuxAChoisir.has(l)).map((l) => ({ valeur: l, libelle: locationLabel(l, victime.bodyShape) })))
       : null,
     annulation: refusDAnnulerLAttaque(s, pa),
   };

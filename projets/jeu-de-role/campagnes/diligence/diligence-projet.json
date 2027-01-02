@@ -83625,7 +83625,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -86793,7 +86792,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -91504,7 +91502,6 @@
      }
     ]
    },
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -102552,7 +102549,6 @@
      }
     ]
    },
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -107329,7 +107325,6 @@
      }
     ]
    },
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -116535,7 +116530,6 @@
    "metresPerTile": 2,
    "ambiance": "exterieur",
    "environment": "sauvage",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -121775,7 +121769,6 @@
    "metresPerTile": 2,
    "ambiance": "exterieur",
    "environment": "urbain",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -134740,7 +134733,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -141851,7 +141843,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -155598,7 +155589,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -162197,7 +162187,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -165924,7 +165913,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -175485,7 +175473,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -188302,7 +188289,6 @@
    },
    "ambiance": "interieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -202839,7 +202825,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -212969,7 +212954,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -216640,7 +216624,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -220367,7 +220350,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -224833,7 +224815,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -229414,7 +229395,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -233740,7 +233720,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -241825,7 +241804,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -245338,7 +245316,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -259413,7 +259390,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -265671,7 +265647,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -301731,7 +301706,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -328492,7 +328466,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -361999,7 +361972,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -413239,7 +413211,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -426408,7 +426379,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -432739,7 +432709,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -436093,7 +436062,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -441887,7 +441855,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -445545,7 +445512,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -461892,7 +461858,6 @@
    },
    "ambiance": "interieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -468969,7 +468934,6 @@
    },
    "ambiance": "interieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -474767,7 +474731,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -485866,7 +485829,6 @@
    },
    "ambiance": "interieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -487475,7 +487437,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -495958,7 +495919,6 @@
    "metresPerTile": 2,
    "ambiance": "exterieur",
    "environment": "sauvage",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -502278,7 +502238,6 @@
    "metresPerTile": 2,
    "ambiance": "exterieur",
    "environment": "sauvage",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -505027,7 +504986,6 @@
    "metresPerTile": 2,
    "ambiance": "exterieur",
    "environment": "urbain",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -514719,7 +514677,6 @@
    "metresPerTile": 2,
    "ambiance": "exterieur",
    "environment": "urbain",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -524467,7 +524424,6 @@
    "metresPerTile": 2,
    "ambiance": "exterieur",
    "environment": "urbain",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -558689,7 +558645,6 @@
    "metresPerTile": 2,
    "ambiance": "exterieur",
    "environment": "urbain",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -627809,7 +627764,6 @@
    "metresPerTile": 2,
    "ambiance": "exterieur",
    "environment": "urbain",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -664462,7 +664416,6 @@
    },
    "metresPerTile": 1,
    "ambiance": "interieur",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -671256,7 +671209,6 @@
    },
    "metresPerTile": 1,
    "ambiance": "interieur",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -676423,7 +676375,6 @@
    },
    "metresPerTile": 1,
    "ambiance": "interieur",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -679500,7 +679451,6 @@
    },
    "metresPerTile": 1,
    "ambiance": "interieur",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -685834,7 +685784,6 @@
    },
    "metresPerTile": 2,
    "ambiance": "exterieur",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -725820,7 +725769,6 @@
    },
    "metresPerTile": 1,
    "ambiance": "interieur",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -731550,7 +731498,6 @@
    },
    "metresPerTile": 2,
    "ambiance": "exterieur",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -775527,7 +775474,6 @@
    },
    "metresPerTile": 2,
    "ambiance": "exterieur",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -781831,7 +781777,6 @@
    },
    "metresPerTile": 2,
    "ambiance": "exterieur",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -842999,7 +842944,6 @@
    },
    "metresPerTile": 2,
    "ambiance": "exterieur",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -849904,7 +849848,6 @@
    },
    "metresPerTile": 2,
    "ambiance": "exterieur",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -865232,7 +865175,6 @@
    },
    "metresPerTile": 2,
    "ambiance": "exterieur",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -913653,7 +913595,6 @@
    },
    "metresPerTile": 1,
    "ambiance": "interieur",
-   "ambientLight": "auto",
    "zoneJouable": {
     "x": 1,
     "y": 1,
@@ -915672,7 +915613,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -923835,10 +923775,10 @@
       "route",
       "plancher",
       "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "herbe",
@@ -923867,10 +923807,10 @@
       "plancher",
       "plancher",
       "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "pierre",
@@ -923899,10 +923839,10 @@
       "plancher",
       "plancher",
       "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "plancher",
@@ -923931,10 +923871,10 @@
       "plancher",
       "plancher",
       "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "plancher",
@@ -923963,10 +923903,10 @@
       "plancher",
       "plancher",
       "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "plancher",
@@ -923995,10 +923935,10 @@
       "plancher",
       "plancher",
       "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "plancher",
@@ -924027,10 +923967,10 @@
       "plancher",
       "plancher",
       "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "plancher",
@@ -924059,10 +923999,10 @@
       "plancher",
       "plancher",
       "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "plancher",
@@ -924091,42 +924031,10 @@
       "plancher",
       "plancher",
       "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "herbe",
-      "herbe",
-      "route",
-      "route",
-      "route",
-      "route",
-      "pierre",
-      "pierre",
-      "pierre",
-      "pierre",
-      "pierre",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "plancher",
@@ -924155,10 +924063,10 @@
       "plancher",
       "plancher",
       "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "plancher",
@@ -924187,10 +924095,10 @@
       "plancher",
       "plancher",
       "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "plancher",
@@ -924219,10 +924127,42 @@
       "plancher",
       "plancher",
       "plancher",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "herbe",
+      "herbe",
       "route",
       "route",
       "route",
       "route",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "plancher",
@@ -924251,10 +924191,10 @@
       "plancher",
       "plancher",
       "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "plancher",
@@ -924283,10 +924223,10 @@
       "plancher",
       "plancher",
       "plancher",
-      "route",
-      "route",
-      "route",
-      "route",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
       "plancher",
       "plancher",
       "plancher",
@@ -933000,6 +932940,7 @@
      "y": 15,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -933100,6 +933041,7 @@
      "y": 20,
      "side": "E",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -933371,6 +933313,7 @@
      "y": 8,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -933561,6 +933504,7 @@
      "y": 19,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -933568,6 +933512,7 @@
      "y": 19,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -933575,6 +933520,7 @@
      "y": 19,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -933886,6 +933832,7 @@
      "y": 33,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -933941,6 +933888,7 @@
      "y": 31,
      "side": "E",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -933948,6 +933896,7 @@
      "y": 30,
      "side": "E",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -933955,6 +933904,7 @@
      "y": 29,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -934100,6 +934050,7 @@
      "y": 33,
      "side": "E",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -934107,6 +934058,7 @@
      "y": 34,
      "side": "E",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -934146,6 +934098,7 @@
      "y": 33,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -934153,6 +934106,7 @@
      "y": 33,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -934293,6 +934247,7 @@
      "y": 26,
      "side": "E",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -934300,6 +934255,7 @@
      "y": 24,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -934307,6 +934263,7 @@
      "y": 24,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -934368,6 +934325,7 @@
      "y": 33,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -934956,6 +934914,7 @@
      "y": 4,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -935776,6 +935735,7 @@
      "side": "N",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -935784,6 +935744,7 @@
      "side": "N",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -935792,6 +935753,7 @@
      "side": "N",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936025,6 +935987,7 @@
      "side": "N",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936033,6 +935996,7 @@
      "side": "N",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936041,6 +936005,7 @@
      "side": "N",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936049,6 +936014,7 @@
      "side": "N",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936120,6 +936086,7 @@
      "side": "E",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936198,6 +936165,7 @@
      "side": "N",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936206,6 +936174,7 @@
      "side": "N",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936263,6 +936232,7 @@
      "side": "N",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936271,6 +936241,7 @@
      "side": "N",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936306,6 +936277,7 @@
      "y": 21,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936313,6 +936285,7 @@
      "y": 21,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936320,6 +936293,7 @@
      "y": 21,
      "side": "N",
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936405,6 +936379,7 @@
      "side": "E",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936525,6 +936500,7 @@
      "side": "E",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936589,6 +936565,7 @@
      "side": "E",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936724,6 +936701,7 @@
      "side": "E",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936732,6 +936710,7 @@
      "side": "E",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936740,6 +936719,7 @@
      "side": "E",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     },
     {
@@ -936839,6 +936819,7 @@
      "side": "N",
      "z": 1,
      "door": true,
+     "closed": true,
      "structure": "solide-porte-en-bois"
     }
    ],
@@ -943284,7 +943265,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -951522,7 +951502,6 @@
    },
    "ambiance": "interieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -953949,7 +953928,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -957125,7 +957103,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -970576,7 +970553,6 @@
    },
    "ambiance": "interieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -973430,7 +973406,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -976444,7 +976419,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -978476,7 +978450,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -987832,7 +987805,6 @@
    },
    "ambiance": "interieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -991635,7 +991607,6 @@
    },
    "ambiance": "interieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -996092,7 +996063,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1005082,7 +1005052,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1011810,7 +1011779,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1019133,7 +1019101,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1023506,7 +1023473,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1030848,7 +1030814,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1046057,7 +1046022,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1056045,7 +1056009,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1062710,7 +1062673,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1076864,7 +1076826,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1084345,7 +1084306,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1110864,7 +1110824,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1119482,7 +1119441,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1140286,7 +1140244,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1146330,7 +1146287,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1152425,7 +1152381,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1209793,7 +1209748,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1223361,7 +1223315,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1286012,7 +1285965,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1337927,7 +1337879,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1379711,7 +1379662,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1429639,7 +1429589,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1461631,7 +1461580,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1499404,7 +1499352,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1505291,7 +1505238,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1509721,7 +1509667,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1515948,7 +1515893,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1520515,7 +1520459,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1530136,7 +1530079,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1533726,7 +1533668,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1539353,7 +1539294,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1547099,7 +1547039,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1551014,7 +1550953,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1553584,7 +1553522,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -1562201,7 +1562138,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"

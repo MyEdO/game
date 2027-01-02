@@ -35,7 +35,7 @@ import type { FormeDEtatKind } from './formes-d-etat';
 import { origineSchema } from './origine';
 import { LIEUX_DU_PROJET } from '../grammaire/route';
 
-export const CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE = ['variants', 'qualitesAuChoix', 'preparation', 'preparations', 'incidentDeTir', 'sousLaFlottaison', 'traverse'] as const;
+export const CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE = ['variants', 'qualitesAuChoix', 'preparation', 'preparations', 'incidentDeTir', 'sousLaFlottaison', 'critiqueDeCoque', 'traverse'] as const;
 
 /** Un stade RÉVÉLABLE d'un indice : la prose dévoilée à ce palier, le document qu'il croise
  *  (`narratif.documents`, #679), ou les deux — au moins l'un (`raffineNarratif`). */

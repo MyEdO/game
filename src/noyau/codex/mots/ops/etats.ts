@@ -11,9 +11,14 @@ import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { contexteDeTestSchema } from '../../../../data/schemas/grammaire/valeurs/enums';
 import { garanti } from '../../../../lib/garanti';
 import { libelleDeDifficulte } from '../../../../engine/types';
-import { coeurDeLaPartie } from '../../../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue } from '../../../../data/schemas/catalogue/catalogue';
+import type { TestAuChoix } from '../../../../data/schemas/grammaire/mecanique/tests';
 import { type MotsDesOps, humanizeOp } from '../../humanize';
 import { voiesDuTestAuChoix } from '../../../../engine/voiesDuTest';
+
+/** Les voies du Test au choix `test`, chacune à sa Difficulté. */
+const testsAuChoix = (test: TestAuChoix, cat: Catalogue): string => voiesDuTestAuChoix(test)
+  .map((v) => `${garanti(testSkillLabel(v.test, cat), v.difficulty, 'Test au choix')} ${libelleDeDifficulte(v.difficulty, coeurDeLaPartie(cat))}`).join(t('codex.ou'));
 
 export const MOTS_DES_ETATS = {
   condition: (o, cat) => {
@@ -24,7 +29,7 @@ export const MOTS_DES_ETATS = {
     return t('codex.op.condition', {
       fois: o.value != null && o.value !== 1 ? `${humanizeFormula(o.value, cat)} × ` : '',
       etat: stateItal(o.id.id, cat), parDR, duree, parRound: o.perRound ? t('codex.op.condition.parRound') : '', determination,
-    }) + (o.difficulty ? t('codex.op.condition.difficulte', { difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) }) : '') + (o.malgreLImmunite ? t('codex.op.condition.malgreLImmunite') : '') + (o.uniqueParSource ? t('codex.op.condition.uniqueParSource') : '') + auDebutDeLAventure(o);
+    }) + (o.difficulty ? t('codex.op.condition.difficulte', { difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) }) : '') + (o.malgreLImmunite ? t('codex.op.condition.malgreLImmunite') : '') + (o.parLaParole ? t('codex.op.condition.parLaParole') : '') + (o.uniqueParSource ? t('codex.op.condition.uniqueParSource') : '') + auDebutDeLAventure(o);
   },
   removeCondition: (o, cat) => o.grapple ? t('codex.op.lachePrise') : o.desSymptomes ? t('codex.op.perd.desSymptomes', { symptomes: o.desSymptomes.map((id) => refLabel('symptoms', { id }, undefined, cat)).join(', ') }) : t('codex.op.perd', { quoi: `${o.id ? t('codex.op.etat', { etat: stateItal(o.id.id, cat) }) : t('codex.op.etatAuChoix') + (o.sauf ? t('codex.op.etatAuChoix.sauf', { etats: o.sauf.map((e) => stateItal(e, cat)).join(', ') }) : '')}${o.valueParDR ? ` (${humanizePerSL(o.valueParDR)})` : ''}` }) + (o.devient ? t('codex.op.perd.devient', { etat: stateItal(o.devient.id, cat) }) : '') + (o.verrouCompris ? t('codex.op.perd.verrouCompris') : '') + auDebutDeLAventure(o),
   gainAdvantage: (o, cat) => libelleDElan('gain', { n: humanizeFormula(o.amount, cat), compte: Number(o.amount) }, cat) + (o.tantQuAuPoste ? t('codex.op.gainAuPoste') : ''),
@@ -53,8 +58,9 @@ export const MOTS_DES_ETATS = {
     + (o.durationDays === undefined ? '' : pendant(o, cat))
     + (o.etapes ? t('codex.op.vivresAssures.etapes', { n: o.etapes }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
   loseTurn: (o) => t(o.ceRound ? 'codex.op.perdDuRound' : 'codex.op.perd', { quoi: quoiDuTourPerdu(o) }) + (o.count === undefined ? '' : t('codex.op.perd.tours', { n: o.count })),
+  testDActivite: (o, cat) => t('codex.op.testDActivite', { activite: refLabel('activities', { id: o.activite.id }, undefined, cat), tests: testsAuChoix(o.test, cat) }),
   testDAgir: (o, cat) => {
-    const tests = voiesDuTestAuChoix(o.test).map(({ test, difficulty }) => `${garanti(testSkillLabel(test, cat), o.op, 'Test pour agir')} ${libelleDeDifficulte(difficulty, coeurDeLaPartie(cat))}`).join(t('codex.ou'));
+    const tests = testsAuChoix(o.test, cat);
     if (o.avantUnTest) {
       const { sauf, difficulty, contexte } = o.avantUnTest;
       return t('codex.op.testDAgir.avantUnTest', { tests })

@@ -60,7 +60,7 @@ import { couperLaTrace } from '../lib/couperLaTrace';
 import { garanti } from '../lib/garanti';
 import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { metierDe, nomDuMetier } from '../data/schemas/catalogue/libelles';
+import { metierDe, nomDuMetier, refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { compagnieParId, effectifDeLaCompagnie, estDetention, videeParLaMort, menaceDe } from './compagnies';
 import { rangsDeLaBande } from './lieutenants';
@@ -99,7 +99,7 @@ import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { artefactsDe } from '../engine/items/inventaire';
 import { itemLabel } from '../engine/items/don';
 import { estTenueParUnSiege } from './sieges';
-import { coqueDeDescente } from './etatDeLaDescente';
+import { coqueDeDescente, propulsionsAuDepart } from './etatDeLaDescente';
 
 /** Un mode de voyage par son id, son nom et son dessin (`travelModeIcon`). */
 export interface ModeEnVue { id: TravelMode; nom: string; icone: IconId }
@@ -115,9 +115,9 @@ export function modeEnVue(mode: TravelMode): ModeEnVue {
  *  les jours de vivres du voyageur le moins pourvu quand ils ne les couvrent pas (`vivres`, `null` : ils suffisent), et,
  *  au tour de campagne, le prix du passage pour tous les voyageurs, ses péages compris (`prix`, `null` : aucun), s'ils les contournent (`contourne`) et l'ordre déjà reçu (`donne`) ;
  *  chaque classe de place qui s'y achète, de la moins chère à la plus chère (`classes`, vide au tour de campagne) ;
- *  d'un véhicule possédé, sa vitesse (`kmh`), l'allure de son attelage (`allure`) ou le rythme forcé de sa machine ou de la rame (`rythme`), et le Test qu'elle
+ *  d'un véhicule possédé, sa vitesse (`kmh`), l'allure de son attelage (`allure`), le nom de la propulsion choisie à son navire mixte (`propulsion`) ou le rythme forcé de sa machine ou de la rame (`rythme`), et le Test qu'elle
  *  demande (`epreuve`) ; sur l'eau, si le bateau est à la compagnie (`aSoi`) ; `id` : le sien parmi ceux de la route, `conduite` : ce que son départ dit en plus de son mode. #6875 ; #7491 ; Lustria 83 l.150-158 */
-export interface ModeDuTrajet { id: IdDeModeDuDepart; conduite: ConduiteDuDepart | null; mode: ModeEnVue; allure: Allure | null; rythme: number | null; epreuve: ConduiteDeRoute['epreuve'] | null; kmh: number | null; aSoi: boolean; geste: GesteDuNoyau; refus: RaisonDuRefus | null; jours: number | null; vivres: number | null; prix: Money | null; contourne: boolean; donne: boolean; classes: ClasseDuTrajet[] }
+export interface ModeDuTrajet { id: IdDeModeDuDepart; conduite: ConduiteDuDepart | null; mode: ModeEnVue; allure: Allure | null; propulsion: string | null; rythme: number | null; epreuve: ConduiteDeRoute['epreuve'] | null; kmh: number | null; aSoi: boolean; geste: GesteDuNoyau; refus: RaisonDuRefus | null; jours: number | null; vivres: number | null; prix: Money | null; contourne: boolean; donne: boolean; classes: ClasseDuTrajet[] }
 /** Une classe de place d'un passage : son id et son nom, son prix par tête, et le départ qui la prend. LDB 51 l.178 */
 export interface ClasseDuTrajet { id: string; nom: string; prix: Money; geste: GesteDuNoyau; refus: RaisonDuRefus | null }
 
@@ -257,12 +257,12 @@ function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute
   }));
 }
 
-/** Un départ qu'offre une route : son mode, et la conduite du véhicule possédé, la rame qu'on force (`rame`, `rameAForcer`) ou le bateau de la compagnie (`uid`) qui le fait. */
-type DepartOffert = { mode: TravelMode; conduite?: Partial<ConduiteDeRoute>; uid?: string; rame?: true };
+/** Un départ qu'offre une route : son mode, et la conduite du véhicule possédé, la propulsion de son navire mixte (`propulsionsAuDepart`), la rame qu'on force (`rame`, `rameAForcer`) ou le bateau de la compagnie (`uid`) qui le fait. */
+type DepartOffert = { mode: TravelMode; conduite?: Partial<ConduiteDeRoute>; propulsion?: string; uid?: string; rame?: true };
 
-/** L'id d'un mode de la route parmi les siens : son véhicule, et l'allure qui n'est pas le pas, le rythme forcé de sa machine ou de la rame, ou le bateau de la compagnie. */
-const idDuMode = ({ mode, uid, rame, conduite: { allure, rythme } = {} }: DepartOffert): IdDeModeDuDepart =>
-  [mode, uid ?? (allure === 'pas' ? undefined : allure) ?? (rythme ? (rame ? `rame-${rythme}` : `vapeur-${rythme}`) : undefined)].filter(Boolean).join('/');
+/** L'id d'un mode de la route parmi les siens : son véhicule, et l'allure qui n'est pas le pas, sa propulsion choisie, le rythme forcé de sa machine ou de la rame, ou le bateau de la compagnie. */
+const idDuMode = ({ mode, uid, rame, propulsion, conduite: { allure, rythme } = {} }: DepartOffert): IdDeModeDuDepart =>
+  [mode, propulsion, uid ?? (allure === 'pas' ? undefined : allure) ?? (rythme ? (rame ? `rame-${rythme}` : `vapeur-${rythme}`) : undefined)].filter(Boolean).join('/');
 
 /** Chaque façon de prendre la route `route` depuis le lieu `ici` : ses modes, puis chaque bateau de la compagnie du groupe sur la rivière (`bateauxDeLaRoute`, Lustria 86 l.72), refusée par la raison
  *  de son départ (`refusDeDepart`), sauf celle que nul ordre du tour ne prend ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sinon l'offre de marcher (`gesteDeMarcher`). PUR. */
@@ -271,12 +271,15 @@ export function modesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, route: Map
   const vehicules = s.tourDeCampagne ? [] : vehiculesDeRoute(s, cat).map((v) => v.vehicleId);
   const offerts = [...modesDuTrajet(route.modes, !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions), vehicules).flatMap((mode) => {
     const mene = s.tourDeCampagne ? undefined : vehiculeSurLaRoute(s, route, mode, cat);
-    const force = !mene && !s.tourDeCampagne && route.modes.includes(mode) ? rameAForcer(coqueDeDescente(s, route, mode, cat), cat) : undefined;
-    return [...(mene ? conduitesDeRoute(s, mene, cat) : [undefined]).map((conduite): DepartOffert => ({ mode, conduite })), ...(force ? [{ mode, conduite: { rythme: force }, rame: true } satisfies DepartOffert] : [])];
+    if (mene || s.tourDeCampagne || !route.modes.includes(mode)) return (mene ? conduitesDeRoute(s, mene, cat) : [undefined]).map((conduite): DepartOffert => ({ mode, conduite }));
+    return [undefined, ...propulsionsAuDepart(s, route, mode, cat)].flatMap((propulsion): DepartOffert[] => {
+      const force = rameAForcer(coqueDeDescente(s, route, mode, cat, propulsion), cat);
+      return [{ mode, propulsion }, ...(force ? [{ mode, propulsion, conduite: { rythme: force }, rame: true as const }] : [])];
+    });
   }), ...(s.tourDeCampagne ? bateauxDeLaRoute(s, s.compagnieDuGroupe, route) : []).map((b): DepartOffert => ({ mode: b.vehicleId, uid: b.uid }))];
   return offerts.flatMap((offert) => {
-    const { mode, uid, conduite: { allure, rythme, epreuve } = {} } = offert;
-    const opts = uid ? { bateau: uid } : allure ? { allure } : rythme ? { rythme } : undefined;
+    const { mode, uid, propulsion, conduite: { allure, rythme, epreuve } = {} } = offert;
+    const opts = uid ? { bateau: uid } : allure ? { allure } : rythme || propulsion ? { ...(rythme ? { rythme } : {}), ...(propulsion ? { propulsion } : {}) } : undefined;
     const marche = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici, mode, opts);
     if (marche.refus?.motif === 'ordreNonOffert') return [];
     const ordre = s.tourDeCampagne && marche;
@@ -287,7 +290,7 @@ export function modesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, route: Map
     const prix = (ordre && passage?.cost ? toBrass(passage.cost) : 0) + peages;
     return [{
       id: idDuMode(offert), conduite: opts ?? null,
-      mode: modeEnVue(mode), allure: allure ?? null, rythme: rythme ?? null, epreuve: epreuve ?? null, kmh: possede ? kmh : null, aSoi: !!bateau,
+      mode: modeEnVue(mode), allure: allure ?? null, propulsion: propulsion === undefined ? null : refLabel('propulsions', { id: propulsion }, undefined, cat), rythme: rythme ?? null, epreuve: epreuve ?? null, kmh: possede ? kmh : null, aSoi: !!bateau,
       geste: !marche.donne && sePrepare({ ...s, catalogue: cat }, route, mode, jours) ? { verbe: 'ouvrirLesPreparatifs', args: opts ? [route.id, mode, otherEnd(route, ici), opts] : [route.id, mode] }
         : marche.geste,
       refus: marche.refus,

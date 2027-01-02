@@ -188,6 +188,28 @@
       "note": "MSRC 27 l.11, « Règles de navigation »"
     }
   },
+  "nautonier": {
+    "petitBateau": {
+      "longueurAuPlus": 15,
+      "sous": 72
+    },
+    "grandBateau": {
+      "sous": 720
+    },
+    "imposteur": {
+      "chance": 10,
+      "table": {
+        "id": "naufrageurs-du-fleuve"
+      },
+      "value": 1
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 31,
+      "note": "MSRC 31 l.17-19"
+    },
+    "maison": "Le livre ne dit ni où finit un petit bateau, 15 mètres, ni la part des naufrageurs parmi les nautoniers, un sur dix ; un nautonier attend devant chaque écueil que le timonier ne connaît pas."
+  },
   "surcharge": {
     "pctPlafond": 150,
     "seuilInclus": true,

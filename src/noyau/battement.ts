@@ -15,15 +15,15 @@ import { meilleurTestDe, possesses, peutTenter, type TestDesigne } from '../engi
 import { isOutOfAction } from '../engine/poseDesEtats';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { stakeRef, type GenreDEnjeu } from '../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDansLaSequence, monoStep, openChoice, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { garanti } from '../lib/garanti';
 import { sizeGap, tailleCourante } from '../engine/size';
-import { armeLeModeDeTouche, distraireDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { distanceDeContact } from './monde/footprint';
+import { armeLeModeDeTouche, ruseDe, transmetLElanAuRang, type RuseDuTalent } from '../engine/combatFeatures/dispatch';
+import { refCouvre, type RefDesignee, type Id } from '../data/schemas/grammaire/ref';
+import { distanceDeContact, auContact } from './monde/footprint';
 import { type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { alliesAuContactParmi } from './combat/surnombre';
@@ -35,6 +35,9 @@ import { t } from '../i18n';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { etapeOpposee } from './combat/testOppose';
+import { seFaitEntendre, enReprise, cesserDeCraindre } from '../engine/influence';
+import { issueDeMarge } from '../engine/issueDeTest';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 
 // ---------------------------------------------------------------------------
 // TEST de l'attaquant d'une manœuvre, et des Tests de combat sans Atout d'arme
@@ -62,7 +65,7 @@ export function testDeCombatBrut(c: Combatant, kind: 'melee' | 'distance', weapo
 }
 
 // ---------------------------------------------------------------------------
-// Manœuvres de TALENT liées à l'Avantage (Battement / Distraire) — LDB 10 / AA
+// Manœuvres de TALENT (Battement / ruses) — LDB 10 / AA
 // ---------------------------------------------------------------------------
 
 /** Battement (`LDB 10 l.103` · `AA 86 l.15-17` · `LDB 13 l.114`) est-il déclarable par `attacker` contre
@@ -87,33 +90,41 @@ export function resolveBattement(get: Get, foe: Combatant, jet: { success: boole
   return fait ? [entreeDeFait(foe, fait, { entite: { kind: 'action', id: 'battement' } })] : [];
 }
 
-/** Distraire (`LDB 10 l.362` · `AA 86 l.51`) est-il déclarable par `attacker` contre `foe` ? Conditions
- *  mesurées ici : camp opposé, `foe` peut tenter le Calme du Test opposé (`peutTenter`). LDB 12 l.160 */
-export function distraireEligible(attacker: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return campOf(foe) !== campOf(attacker) && peutTenter(foe, CALME, cat);
+/** Ce que `foe` oppose à la ruse `ruse`. LDB 10 l.95, l.362, l.451 ; CRB 021 l.199 */
+export const testContreLaRuse = ({ contre }: RuseDuTalent): TestDesigne => ('characteristic' in contre ? contre : { skill: structuredClone(contre) }); // #2097
+
+/** La ruse `ruse` est-elle déclarable par `mover` contre `foe` ? Camp opposé, `foe` peut tenter ce qu'il y oppose (`peutTenter`), et ce
+ *  que la ruse exige de lui : une arme tenue, ou d'entendre `mover` sans avoir déjà percé son jeu dans la rencontre (`enReprise`).
+ *  LDB 10 l.95, l.362, l.451 ; AA 86 l.51 ; LDB 12 l.160 */
+export function ruseEligible(mover: Combatant, foe: Combatant, ruse: RuseDuTalent, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return campOf(foe) !== campOf(mover) && peutTenter(foe, testContreLaRuse(ruse), cat)
+    && (!ruse.contreArme || (foe.weapons ?? []).some((w) => w.type === 'melee' || w.type === 'distance'))
+    && (!ruse.parLaParole || (seFaitEntendre(mover, foe, cat) && !enReprise(foe, mover, ruse.action.id)));
 }
 
-/** Les Tests que `mover` mène pour son Distraire (`distraireDe`) : chaque Compétence de son Talent qu'il peut tester
- *  (`possesses`), une par Spécialisation qu'il possède d'une Compétence groupée. LDB 10 l.362 ; CRB 021 l.199 */
-export function testsDuDistraire(mover: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
-  return (distraireDe(mover, cat)?.tests ?? []).flatMap((ref) => {
+/** Les Tests que `mover` mène pour la ruse de l'action `action` (`ruseDe`) : chaque Compétence de son Talent qu'il peut tester
+ *  (`possesses`), une par Spécialisation qu'il possède d'une Compétence groupée. LDB 10 l.95, l.362, l.451 ; CRB 021 l.199 */
+export function testsDeLaRuse(mover: Combatant, action: string, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+  return (ruseDe(mover, action, cat)?.tests ?? []).flatMap((ref) => {
     const specs = ref.spec ? [] : (mover.skills ?? []).filter((s) => !!s.spec && refCouvre(ref, s) && possesses(mover, { id: s.id, spec: s.spec }, cat));
     if (specs.length) return specs.map((s) => ({ id: s.id, spec: s.spec }));
     return possesses(mover, ref, cat) ? [ref] : [];
   });
 }
 
-/** Le Test du Distraire de `mover` qui vaut le plus (`meilleurTestDe`), celui qu'il mène par défaut. CRB 021 l.199 */
-export function meilleurTestDuDistraire(mover: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
-  return meilleurTestDe(mover, testsDuDistraire(mover, cat).map((skill) => ({ skill })), undefined, cat)?.test.skill;
+/** Le Test de la ruse de `mover` qui vaut le plus (`meilleurTestDe`), celui qu'il mène par défaut. CRB 021 l.199 */
+export function meilleurTestDeLaRuse(mover: Combatant, action: string, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
+  return meilleurTestDe(mover, testsDeLaRuse(mover, action, cat).map((skill) => ({ skill })), undefined, cat)?.test.skill;
 }
 
-/** La conséquence du Distraire de `mover` sur `foe` (`gagne` : le Test opposé l'emporte) : l'événement `onDistraction`
- *  joue sur victoire les effets que le Talent de `mover` déclare sur `foe`. Rend ce que ces effets ont appliqué. MUTE
- *  `foe`. LDB 10 l.362 ; CRB 021 l.199 */
-export function resolveDistraire(get: Get, set: SetFn, mover: Combatant, foe: Combatant, gagne: boolean): Applique {
+/** La conséquence de la ruse `action` de `mover` sur `foe`, `gagne` au DR net `marge` : l'événement `onRuse` joue sur victoire les
+ *  effets que le Talent de `mover` déclare sur `foe` ; qui a entendu le boniment ne s'y laisse plus prendre de la rencontre
+ *  (`cesserDeCraindre`). Rend ce que ces effets ont appliqué. MUTE `foe`. LDB 10 l.95, l.362, l.451 ; CRB 021 l.199 */
+export function jouerLaRuse(get: Get, set: SetFn, mover: Combatant, foe: Combatant, action: Id<'action'>, { gagne, marge }: { gagne: boolean; marge: number }): Applique {
   const sortie: Applique = [];
-  if (gagne) emitCombatEvent('onDistraction', { get, set, battle: get().battle, self: mover, audience: [mover], sink: (e) => sortie.push(e), triggerCtx: { victim: foe } });
+  const { source, parLaParole } = garanti(ruseDe(mover, action, get().catalogue), mover.id, 'Talent de la ruse');
+  if (parLaParole) cesserDeCraindre(foe, mover, action);
+  if (gagne) emitCombatEvent('onRuse', { get, set, battle: get().battle, self: mover, audience: [mover], sink: (e) => sortie.push(e), triggerCtx: { victim: foe, deLaSource: source, issue: issueDeMarge(marge) } });
   return sortie;
 }
 
@@ -123,12 +134,15 @@ export function battementFoes(attacker: Combatant, battle: BattleState, cat: Cat
   return battle.combatants.filter((c) => battementEligible(attacker, c, cat));
 }
 
-/** Adversaires ÉLIGIBLES au Distraire de `mover`, à la portée de son Talent quand il en a une (`DistraireDuTalent.portee`,
- *  en mètres de `scene`) — SOURCE UNIQUE : gate de la hotbar, défaut de l'ouverture, picker de la modale, IA. LDB 10 l.362 ;
- *  AA 86 l.51 ; CRB 021 l.199. Pur. */
-export function distraireFoes(scene: Scene | null, mover: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  const portee = distraireDe(mover, cat)?.range;
-  return battle.combatants.filter((c) => distraireEligible(mover, c, cat) && !!c.pos
+/** Adversaires ÉLIGIBLES à la ruse `action` de `mover`, à la portée de son Talent quand il en a une (`RuseDuTalent.range`, en mètres de
+ *  `scene`), au contact quand elle trompe une arme — SOURCE UNIQUE : gate de la hotbar, défaut de l'ouverture, picker de la modale,
+ *  IA. LDB 10 l.95, l.362, l.451 ; AA 86 l.51 ; CRB 021 l.199. Pur. */
+export function adversairesDeLaRuse(scene: Scene | null, mover: Combatant, action: string, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  const ruse = ruseDe(mover, action, cat);
+  if (!ruse) return [];
+  const portee = ruse.range;
+  return battle.combatants.filter((c) => ruseEligible(mover, c, ruse, cat) && !!c.pos
+    && (!ruse.contreArme || auContact(scene, mover, c, cat))
     && (portee === undefined || distanceDeContact(scene, mover, c, cat) * sceneMetresPerTile(scene) <= portee));
 }
 
@@ -164,19 +178,19 @@ export function etapeDeBattement(get: Get, attacker: Combatant, foe: Combatant):
   }, cat);
 }
 
-/** L'étape du Test opposé de Distraire de `mover` contre `foe` : ses Tests du Talent en voies (`testsDuDistraire`), contre
- *  le Test `contre` de `foe` (`etapeOpposee`). LDB 10 l.360, l.362 ; CRB 021 l.199 ; LDB 12 l.160 */
-export function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
+/** L'étape du Test opposé de la ruse `action` de `mover` contre `foe` : ses Tests du Talent en voies (`testsDeLaRuse`), contre
+ *  ce que `foe` y oppose (`testContreLaRuse`, `etapeOpposee`). LDB 10 l.95, l.362, l.451 ; CRB 021 l.199 ; LDB 12 l.160 */
+export function etapeDeLaRuse(get: Get, mover: Combatant, foe: Combatant, action: Id<'action'>): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const sujet: TestDesigne = { skill: structuredClone(garanti(distraireDe(mover, cat), mover.id, 'Talent du Distraire').contre) }; // #2097
   return etapeOpposee(get, {
-    id: idDansLaSequence(get, 'distraire'), kind: 'distraire', label: t('fenetre.distraire'),
-    groupe: { membres: [mover] }, test: testsDuDistraire(mover, cat).map((skill) => ({ test: { skill: structuredClone(skill) } })), cadreDuTest: { action: 'distraire' }, difficulty: 'intermediaire',
-    stake: stakeRef('flux', 'distraire-test', undefined, cat),
-    meta: { source: entiteDAction('distraire') },
+    id: idDansLaSequence(get, 'ruse'), kind: 'ruse', label: refLabel('actions', { id: action }, undefined, cat),
+    groupe: { membres: [mover] }, test: testsDeLaRuse(mover, action, cat).map((skill) => ({ test: { skill: structuredClone(skill) } })), cadreDuTest: { action }, difficulty: DIFFICULTE_PAR_DEFAUT,
+    stake: stakeRef('flux', `${action}-test` as GenreDEnjeu<'flux'>, undefined, cat),
+    meta: { source: entiteDAction(action) },
     annulable: {},
-  }, { adversaire: foe, sujet, difficulty: 'intermediaire' });
+  }, { adversaire: foe, sujet: testContreLaRuse(garanti(ruseDe(mover, action, cat), mover.id, 'Talent de la ruse')), difficulty: DIFFICULTE_PAR_DEFAUT });
 }
+
 
 /** L'étape du Test opposé de Corps à corps du Désarmer de `mover` contre `foe` : le Corps à corps de `foe`
  *  (`etapeOpposee`), que `mover` doit remporter. LDB 10 l.306 ; LDB 12 l.160 */
@@ -194,24 +208,27 @@ export function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): Bui
   }, { adversaire: foe, sujet: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, ligne: adverse.ligne });
 }
 
-/** Chaque manœuvre d'un Test contre un seul adversaire : l'étape du choix de cet adversaire, et celle de son Test. */
-const MANOEUVRES_CONTRE_UN_ADVERSAIRE = {
+/** Chaque manœuvre d'un Test contre un seul adversaire : l'étape du choix de cet adversaire, et celle de son Test. Les autres actions
+ *  sont des ruses de Talent. */
+const MANOEUVRES_CONTRE_UN_ADVERSAIRE: Readonly<Partial<Record<Id<'action'>, { choix: GenreDuChoix; etape: typeof etapeDeBattement }>>> = {
   // LDB 10 l.103 ; AA 86 l.17
   battement: { choix: 'adversaireDuBattement', etape: etapeDeBattement },
-  // LDB 10 l.362 ; CRB 021 l.199
-  distraire: { choix: 'adversaireADistraire', etape: etapeDeDistraire },
   // LDB 10 l.306
   desarmer: { choix: 'adversaireADesarmer', etape: etapeDuDesarmer },
-} as const;
-type ManoeuvreContreUnAdversaire = keyof typeof MANOEUVRES_CONTRE_UN_ADVERSAIRE;
+};
+type GenreDuChoix = 'adversaireDuBattement' | 'adversaireADesarmer' | 'adversaireDeLaRuse';
+
+/** La manœuvre `action`. LDB 10 l.95, l.362, l.451 ; CRB 021 l.199 */
+const manoeuvreDe = (action: Id<'action'>) => MANOEUVRES_CONTRE_UN_ADVERSAIRE[action]
+  ?? { choix: 'adversaireDeLaRuse' as const, etape: (get: Get, mover: Combatant, foe: Combatant) => etapeDeLaRuse(get, mover, foe, action) };
 
 /** Ouvre la manœuvre `action` de `mover` parmi les adversaires `candidats` : l'étape de son Test contre le seul, sinon
  *  celle du choix de l'adversaire, le premier par défaut. */
-export function ouvrirLaManoeuvre(get: Get, set: SetFn, action: ManoeuvreContreUnAdversaire, mover: Combatant, candidats: readonly Combatant[]): void {
+export function ouvrirLaManoeuvre(get: Get, set: SetFn, action: Id<'action'>, mover: Combatant, candidats: readonly Combatant[]): void {
   const [premier] = candidats;
   if (!premier) return;
-  const { choix, etape } = MANOEUVRES_CONTRE_UN_ADVERSAIRE[action];
-  const libelle = t(`fenetre.${action}`);
+  const { choix, etape } = manoeuvreDe(action);
+  const libelle = refLabel('actions', { id: action }, undefined, get().catalogue);
   if (candidats.length > 1) return openChoice(get, set, {
     title: libelle, purpose: 'test', id: idDansLaSequence(get, choix), kind: choix, label: libelle, actorId: mover.id,
     options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
@@ -223,11 +240,9 @@ export function ouvrirLaManoeuvre(get: Get, set: SetFn, action: ManoeuvreContreU
 
 export const CALME: TestDesigne = { skill: { id: 'calme' } };
 
-/** L'applier du choix de l'adversaire de la manœuvre `action` : l'étape de son Test contre lui. */
-export function contreLAdversaireChoisi(action: ManoeuvreContreUnAdversaire): CascadeApplier {
-  return (get, _set, step, mover) => {
-    const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
-    const test = mover && foe && MANOEUVRES_CONTRE_UN_ADVERSAIRE[action].etape(get, mover, foe);
-    if (test) return { insert: [test] };
-  };
-}
+/** L'applier du choix de l'adversaire d'une manœuvre, l'action que l'étape dit : l'étape de son Test contre lui. */
+export const contreLAdversaireChoisi: CascadeApplier = (get, _set, step, mover) => {
+  const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
+  const test = mover && foe && manoeuvreDe(garanti(step.meta?.source, step.id, 'action de la manœuvre').id as Id<'action'>).etape(get, mover, foe);
+  if (test) return { insert: [test] };
+};

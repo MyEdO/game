@@ -171,6 +171,7 @@ import {
   type WhenHolds,
   jetAuxDesDeSesLignes,
   etapeDeLAdversaire,
+  testEnSituation,
 } from './jetDuTestDeclenche';
 import {
   agressesDuGroupe,
@@ -660,7 +661,7 @@ function jouerLeTestDecide(ctx: ExecCtx, node: Extract<Flow, { kind: 'test' }>, 
     const step = opposition && adversaire
       ? monoStep({
         id: triggeredTestStepId(c, ft.label, skillLabel), kind: 'testDeclenche', icon: 'navigation/des', rollLabel: skillLabel,
-        actor: c, ligne: { test: { ...decision.sujet, adversaire }, whenHolds, ...contreLePorteur }, label, difficulty,
+        actor: c, ligne: { test: testEnSituation(ft, decision.sujet, cc, adversaire), whenHolds, ...contreLePorteur }, label, difficulty,
         stake: ft.stake,
         meta: { onSuccess: node.reussite, onFail: node.echec, after, ...(aT ? { opposed: { aT, ...opposition } } : {}), ...extraMeta, differeLaSuite: true },
         ...(ft.menace ? { menace: ft.menace } : {}),
@@ -789,13 +790,13 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
   if (ouvertes.length < 2) return jouer(derniere.flow);
   const { battle, scene } = ctx.get();
   const genre = ctx.opsCtx?.source?.kind;
-  /** L'option que l'automate prend, aucune d'un nœud qui n'est qu'au joueur, celles qu'il ne peut payer et la Chance qui ne vaut pas la dernière (`vautSaChance`) écartées. */
+  /** L'option que l'automate prend, aucune d'un nœud qui n'est qu'au joueur, celles qu'il ne peut payer, la réserve de Focalisation, qu'il garde à ses Sorts, et la Chance qui ne vaut pas la dernière (`vautSaChance`) écartées. */
   const priseDOffice = (): (typeof ouvertes)[number] | undefined => {
     if (node.auJoueur) return undefined;
     const payables = ouvertes.filter(({ option }) => {
       const chiffre = coutChiffre(option.cout);
       if (decider && (refusDuCout(ctx.get, decider, chiffre) || refusDeLaBranche(option.flow, decider, alliesDuHeros(ctx.get(), decider.id), cat) || enfreint(decider, faitsDeLaGratuite(ctx, option.flow), ctx.get().gameTime, cat))) return false;
-      return chiffre?.en !== 'fortune' || (!!decider && vautSaChance(option as Parameters<typeof vautSaChance>[0], derniere as Parameters<typeof vautSaChance>[1], chiffre.points, decider, ctx.target ?? decider, spendableAdvantage(battle, decider), { combatants: battle?.combatants, scene, lieu: faitsDuLieu(ctx.get) }, cat));
+      return chiffre?.en !== 'focalisation' && (chiffre?.en !== 'fortune' || (!!decider && vautSaChance(option as Parameters<typeof vautSaChance>[0], derniere as Parameters<typeof vautSaChance>[1], chiffre.points, decider, ctx.target ?? decider, spendableAdvantage(battle, decider), { combatants: battle?.combatants, scene, lieu: faitsDuLieu(ctx.get) }, cat)));
     });
     return decider && ctx.target ? optionDeLAutomate(genre, decider, payables, ({ option }) => option.flow as Parameters<typeof vautSaChance>[0]['flow'], ctx.target, faitsDuLieu(ctx.get), cat) : payables[0];
   };

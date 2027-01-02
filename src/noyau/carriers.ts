@@ -59,8 +59,9 @@ import { contenanceDuNavire } from '../engine/navalTraits';
 import { natureIllicite } from '../engine/contrebande';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf } from '../engine/relations';
-import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { t } from '../i18n';
 import { navireVise } from './navireOps';
 import { effectifNominal } from './shipCrew';
 
@@ -74,7 +75,7 @@ const heroInParty = (h: Combatant): boolean => !h.dead && !h.outOfRencontre;
 
 /** Construit le porteur `CargoCarrier` d'une Possession de bât/véhicule (capacité déjà résolue), situé par
  *  `porteurLocalise`. */
-function possessionCarrier(s: Pick<CarrierStateSlice, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, p: Possession, capacity: number, cat: Catalogue, discreteEnc = 0): CargoCarrier {
+function possessionCarrier(s: Pick<CarrierStateSlice, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, p: Possession, capacity: number, cat: Catalogue, discreteEnc: number): CargoCarrier {
   return { ...porteurLocalise(s, { nature: 'possession', possession: p }), label: possessionLabel(p, cat), capacity, discreteEnc, cargo: p.cargo ?? [] };
 }
 
@@ -85,14 +86,14 @@ export function partyLandPossessions(s: Pick<CarrierStateSlice, 'party' | 'posse
     (p.nature === 'vehicule' || p.nature === 'bete') && !p.destroyed && ownerIds.has(p.ownerId) && p.location.kind === 'avec-son-proprietaire');
 }
 
-/** Porteurs de bât/chargement possédés par le groupe, SÉPARÉS véhicules/bêtes (pour la priorité d'achat). */
+/** Porteurs de bât/chargement possédés par le groupe, SÉPARÉS véhicules/bêtes (pour la priorité d'achat), chacun sous ce qu'il porte hors du vrac. LDB 61 l.17 */
 function landCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, cat: Catalogue): { vehicles: CargoCarrier[]; beasts: CargoCarrier[] } {
   const vehicles: CargoCarrier[] = [];
   const beasts: CargoCarrier[] = [];
   for (const p of partyLandPossessions(s)) {
     const cap = possessionCapacity(p, cat);
     if (cap == null) continue;
-    (p.nature === 'vehicule' ? vehicles : beasts).push(possessionCarrier(s, p, cap, cat));
+    (p.nature === 'vehicule' ? vehicles : beasts).push(possessionCarrier(s, p, cap, cat, possessionLoadEnc({ ...p, cargo: [] }, s.possessions, cat)));
   }
   return { vehicles, beasts };
 }
@@ -446,6 +447,17 @@ export function statuerSurLesLotsIllicites(get: Get, set: Set, o: Extract<GameOp
     const { cible } = cibleDuPorteur(s, p.porteurId);
     return [entreeDeFait(cible, { genre: 'effet', cible: cible.id, camp: campOf(cible), op: o, valeur: 1 }, source)];
   });
+}
+
+/** Le groupe abandonne toute la cargaison de ses porteurs de vrac, navire compris, chaque perte dite en fait de chargement ; sans
+ *  cargaison, le journal le dit. MSRC 42 l.15 */
+export function abandonnerLaCargaison(get: Get, set: Set, source: SourceDuFait | undefined): EntreeDuJournal[] {
+  const s = get();
+  const { patch, pertes } = reecrireLesCargaisons(s, bulkCarriers(s, catalogueDu(s)), (lots) =>
+    (lots.length ? { lots: [], pertes: lots.map(({ cargoId, enc }) => ({ cargoId, enc })) } : null));
+  if (!pertes.length) return [entreeDeSansObjet(t('store.leConvoi'), { motif: 'pillageSansCargaison' })];
+  set(patch);
+  return pertes.flatMap((p) => faitsDeCargaison(s, p.porteurId, p.pertes.map((l) => ({ ...l, enc: -l.enc })), p.reste, source));
 }
 
 /** Les lots du groupe, sur chacun de ses porteurs de vrac, sont passés au lieu `lieu` (`CargoLot.passe`). MyEdO/game#7473 */

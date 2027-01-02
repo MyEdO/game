@@ -135,6 +135,7 @@
     "id": "sommerzeit",
     "type": "calendarMonths",
     "label": "Sommerzeit",
+    "circonstance": "mois-sommerzeit",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
       "ch": "84",
@@ -168,6 +169,7 @@
     "id": "vorgeheim",
     "type": "calendarMonths",
     "label": "Vorgeheim",
+    "circonstance": "mois-vorgeheim",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
       "ch": "84",
@@ -333,6 +335,7 @@
     "id": "ulriczeit",
     "type": "calendarMonths",
     "label": "Ulriczeit",
+    "circonstance": "mois-ulriczeit",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
       "ch": "84",
@@ -366,6 +369,7 @@
     "id": "vorhexen",
     "type": "calendarMonths",
     "label": "Vorhexen",
+    "circonstance": "mois-vorhexen",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
       "ch": "84",

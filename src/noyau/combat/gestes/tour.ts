@@ -37,6 +37,7 @@ import { ouvrirLaRecuperation, refusDeJouerLeGesteOffert, refusDeSeRemettre, sec
 import { garanti } from '../../../lib/garanti';
 import { minutesDePriere, rompreSesPrieres } from '../../effets/soins';
 import { consignerLeGesteGratuit } from '../../../engine/gesteOffert';
+import { payerLeProdige } from '../../../engine/petitsProdiges';
 import { crochetDuTourPerdu, prendreToutLeMouvement } from '../../mount';
 import { echelleDe } from '../../../geometry/grid';
 import { pnjsEnVue } from '../../visionDuGroupe';
@@ -255,9 +256,10 @@ export function gestesDuTour(get: Get, set: Set) {
         return;
       }
       const offert = garanti(gestesAuGreDe(s, porteur, s.catalogue).find((g) => g.id === gesteId), gesteId, 'geste offert admis');
-      const { cout } = offert.effet.gesteOffert;
+      const { cout, prix } = offert.effet.gesteOffert;
       const { coque } = offert;
       if (!s.battle && coque && isStructure(coque)) return ouvrirLaReparation(get, set, porteur, coque);
+      if (prix !== undefined) payerLeProdige(porteur, prix);
       if (s.battle && coque && isVehicle(coque)) consignerLeGesteGratuit(coque, offert.ref, s.battle.round);
       if (s.battle && cout === 'mouvement') set({ battle: { ...s.battle, ...prendreToutLeMouvement(s.battle, porteur, echelleDe(s.scene), s.catalogue), action: null } });
       else if (s.battle && cout === 'gratuit') consignerLeGesteGratuit(porteur, offert.ref, s.battle.round);

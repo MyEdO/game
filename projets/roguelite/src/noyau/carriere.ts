@@ -195,8 +195,9 @@ export const COMPETENCES_DU_COMBAT = new Set(['corps-a-corps', 'projectiles', 'e
 type CapacitesDUnTalent = NonNullable<EntreeDuDataset<'talents'>['combat']>;
 /** Les capacités d'un Talent qui ne jouent que hors du combat : métier, Statut, revenus, études, commerce et équipage. */
 const CAPACITES_HORS_DU_COMBAT: ReadonlySet<string> = new Set([
-  'auDessusDesAutres', 'augmentationsA', 'aupresDUnEchelonSuperieur', 'bargainBonus', 'compteDoubleDansLEquipage', 'concoction', 'dosesEnPlus',
-  'doubleLeProgresEtendu', 'entreeEnCarriere', 'grimpeLesParoisReservees', 'relanceAdverseSurDouble', 'revenus', 'voitLesVents',
+  'auDessusDesAutres', 'augmentationsA', 'aupresDUnEchelonSuperieur', 'bargainBonus', 'compteDoubleDansLEquipage', 'concoction', 'degatsAuxObjets', 'dosesEnPlus',
+  'doubleLeProgresEtendu', 'entreeEnCarriere', 'grimpeLesParoisReservees', 'relanceAdverseSurDouble', 'revenus',
+  'sociabiliteDeSaCause', 'souffleEnPlus', 'voitLesVents',
 ] satisfies (keyof CapacitesDUnTalent)[]);
 /** L'une des capacités `capacites`, par prise comprises, joue-t-elle en combat ? */
 const agitEnCombat = ({ parPrise = [], ...capacites }: CapacitesDUnTalent): boolean =>
@@ -207,7 +208,7 @@ export function talentDeCombat(id: string, cat: Catalogue): boolean {
   const t = entreeDe('talents', id, cat);
   if (!t) return false;
   if ((t.combat && agitEnCombat(t.combat)) || t.passive || t.effects || t.confereTrait || t.grantsArcaneDomain) return true;
-  return (t.test?.matches ?? []).some((m) => !('manual' in m && m.manual) && 'skill' in m && !!m.skill && [...COMPETENCES_DU_COMBAT].some((id) => refCouvre({ id }, m.skill!)));
+  return (t.test?.matches ?? []).some((m) => 'skill' in m && !!m.skill && [...COMPETENCES_DU_COMBAT].some((id) => refCouvre({ id }, m.skill!)));
 }
 
 /** Les Talents que porte le héros : id, libellé, nombre de fois, et s'il agit en combat automatique (`talentDeCombat`). */

@@ -59,16 +59,16 @@ describe('chaosDomainOf — Domaine du Chaos du lanceur (spec du Talent Magie du
 describe('Condition casterChaosDomain — 4 branches', () => {
   const ctxFor = (spec?: string): ConditionCtx => ({ flags: {}, gameTime: 0, caster: buildActorView(caster(spec)) });
   it('vraie SEULEMENT pour le Domaine du lanceur', () => {
-    for (const dom of ['nurgle', 'slaanesh', 'tzeentch', 'indivisible'] as const) {
+    for (const dom of ['nurgle', 'slaanesh', 'tzeentch', 'chaos-indivisible'] as const) {
       const ctx = ctxFor(dom);
-      for (const probe of ['nurgle', 'slaanesh', 'tzeentch', 'indivisible'] as const) {
+      for (const probe of ['nurgle', 'slaanesh', 'tzeentch', 'chaos-indivisible'] as const) {
         expect(evalCondition({ kind: 'casterChaosDomain', is: probe }, ctx)).toBe(probe === dom);
       }
     }
   });
   it('lanceur sans Domaine → toutes les branches fausses', () => {
     const ctx = ctxFor();
-    for (const probe of ['nurgle', 'slaanesh', 'tzeentch', 'indivisible'] as const)
+    for (const probe of ['nurgle', 'slaanesh', 'tzeentch', 'chaos-indivisible'] as const)
       expect(evalCondition({ kind: 'casterChaosDomain', is: probe }, ctx)).toBe(false);
   });
 });
@@ -98,7 +98,7 @@ describe('Allure démoniaque — Flow end-to-end (dés posés)', () => {
   });
 
   it('Indivisible : un 1 confère Démoniaque (8), EDOC 100 l.11', () => {
-    const c = caster('indivisible');
+    const c = caster('chaos-indivisible');
     jouer(c, 1, { defaultDurationRounds: 3 });
     const traits = (c.activeEffects ?? []).flatMap((effet) => effet.grantedTrait ? [effet.grantedTrait] : []);
     expect(traits).toEqual([expect.objectContaining({ id: 'demoniaque', value: 8 })]);

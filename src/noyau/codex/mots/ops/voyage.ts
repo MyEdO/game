@@ -74,7 +74,10 @@ export const MOTS_DU_VOYAGE = {
       : t('codex.op.vivresGates.rations', { rations: [...(o.count === undefined ? [] : [humanizeFormula(o.count, cat)]), ...(o.parDR ? [humanizePerSL(o.parDR)] : [])].join(', ') }),
   poursuiteDeRoute: (o, cat) => t('codex.op.poursuiteDeRoute', { nombre: o.poursuivants.count, adversaire: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat), skill: refLabel('skills', o.skill, undefined, cat), distance: o.parDR ? `${o.distance} (${humanizePerSL(o.parDR)})` : o.distance, rattrape: humanizeFlow(o.rattrape, [], cat) }),
   perilDuLieu: (o) => t(o.plus === undefined ? 'codex.op.perilDuLieu' : 'codex.op.perilDuLieu.plus', { plus: o.plus ?? 0, acte: libelleDeValeur(acteDeRisqueSchema, o.acte) }),
-  perilDuBateau: (o, cat) => t('codex.op.perilDuBateau', { peril: libelleDe('riverPerils', o.peril.id, cat) }),
+  perilDuBateau: (o, cat) => {
+    const peril = o.peril ? libelleDe('riverPerils', o.peril.id, cat) : t('codex.op.perilDuBateau.ecueil');
+    return o.abord ? t(`codex.op.perilDuBateau.${o.abord}`, { peril }) : t('codex.op.perilDuBateau', { peril });
+  },
   embuscadeDeRoute: (o, cat) => t(o.surpris ? 'codex.op.embuscadeDeRoute' : 'codex.op.embuscadeDeRoute.averti', {
     bande: o.bande ? t('codex.op.embuscadeDeRoute.bande', { bande: listeEt(o.bande.map((b) => `${humanizeFormula(b.count, cat)} × ${refLabel('creatures', { id: b.id }, undefined, cat)}${b.gabarits ? t('codex.op.embuscadeDeRoute.gabarits', { gabarits: listeEt(b.gabarits.map((g) => refLabel('creatureTemplates', { id: g.id }, undefined, cat))) }) : ''}`)) }) : t('codex.op.embuscadeDeRoute.tiree'),
   }),

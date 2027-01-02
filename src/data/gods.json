@@ -2609,7 +2609,30 @@
     "chaosSpells": [
       "consentement",
       "cacophonie-scabreuse",
-      "langue-aceree"
+      "langue-aceree",
+      "aura-de-consentement",
+      "caresse-de-succube",
+      "caresse-maudite",
+      "convocation-de-demonette",
+      "convocation-de-meute-de-demonettes",
+      "delicieuse-torture",
+      "don-de-slaanesh",
+      "engeance-du-chaos",
+      "fantasmagorie",
+      "fleau-de-la-chair",
+      "fouet-de-slaanesh",
+      "illusion-irresistible",
+      "liens-de-slaanesh",
+      "marionnette-de-chair",
+      "masque-de-desir",
+      "merveilleuse-agonie",
+      "murmures-imprudents",
+      "pavane-de-slaanesh",
+      "plaisir-dans-la-douleur",
+      "souffle-d-inspiration",
+      "tourment-somptueux",
+      "excretions-incontrolables",
+      "torpeur-soporifique"
     ],
     "descRef": {
       "book": "livre-de-base",
@@ -2649,7 +2672,29 @@
           "consentement",
           "cacophonie-scabreuse",
           "langue-aceree",
-          "fantasmagorie"
+          "fantasmagorie",
+          "aura-de-consentement",
+          "caresse-de-succube",
+          "caresse-maudite",
+          "convocation-de-demonette",
+          "convocation-de-meute-de-demonettes",
+          "delicieuse-torture",
+          "don-de-slaanesh",
+          "engeance-du-chaos",
+          "fleau-de-la-chair",
+          "fouet-de-slaanesh",
+          "illusion-irresistible",
+          "liens-de-slaanesh",
+          "marionnette-de-chair",
+          "masque-de-desir",
+          "merveilleuse-agonie",
+          "murmures-imprudents",
+          "pavane-de-slaanesh",
+          "plaisir-dans-la-douleur",
+          "souffle-d-inspiration",
+          "tourment-somptueux",
+          "excretions-incontrolables",
+          "torpeur-soporifique"
         ],
         "effects": [
           {
@@ -5281,5 +5326,39 @@
       "voile"
     ],
     "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de la prospérité des Elfes marins (HEPG 23 l.15)."
+  },
+  {
+    "id": "chaos-indivisible",
+    "type": "gods",
+    "label": "Chaos Indivisible",
+    "blessings": [],
+    "miracles": [],
+    "arcanesDuChaos": true,
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "102",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sorts-du-chaos",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7647ca1cbb11f64f"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 79,
+      "note": "EDOC 102 l.5"
+    },
+    "grantGroups": [
+      "cultiste"
+    ],
+    "associatedSkills": [
+      "focalisation"
+    ],
+    "maison": "Compétence associée : liste d’adaptation (LDB 40 l.61, l.67) : la Focalisation, qui sert tous ses Sorts."
   }
 ]

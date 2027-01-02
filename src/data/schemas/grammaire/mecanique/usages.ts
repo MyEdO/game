@@ -1,3 +1,4 @@
+import { verrouSchema } from '../arete';
 import { nommerChamps, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
 import { listeCle } from '../collection-cle';
@@ -5,6 +6,9 @@ import { outillageSchema } from '../outillage';
 import { cibleEtendueSchema } from '../valeurs/plages';
 import { consumableDurationSchema, periodeDeDoseSchema } from '../valeurs/durees';
 import { difficultySchema } from '../valeurs/difficulte';
+import { fondsDeSortsSchema } from '../valeurs/fondsDeSorts';
+import { castingNumberModSchema } from '../valeurs/incantation';
+import { sourceRefSchema } from '../valeurs/source';
 import { enumNomme, preparationSchema } from '../valeurs/enums';
 import { formulaSinSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { idDe, ref, refs, specDe } from '../ref';
@@ -151,6 +155,16 @@ export const refractionDObjetSchema = nommerChamps(porteurDeTestFixe(z.strictObj
   ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
   de: { label: 'Vent réfracté', hint: 'Absent : celui que le lieu favorise, échangé contre celui du porteur' },
 });
+/** VDM 74 l.55-56 */
+const ecritureDeRituelSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
+  test: testFixeSchema,
+  ...cibleEtendueSchema.shape,
+  ni: castingNumberModSchema,
+}), 'skill', 'difficulty'), {
+  test: { label: 'Test étendu' },
+  ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
+  ni: { label: 'Niveau d’Incantation', hint: 'De l’Incantation qui inscrit le Rituel' },
+});
 /** VDM 74 l.23-27 */
 export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   talent: ref('talent'),
@@ -159,6 +173,7 @@ export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObjec
   test: testFixeSchema,
   ...cibleEtendueSchema.shape,
   minutesParTest: z.number().int().positive(),
+  rituel: ecritureDeRituelSchema.optional(),
 }), 'skill', 'difficulty'), {
   talent: { label: 'Talent requis', hint: 'Talent sans lequel personne n’écrit l’objet' },
   outil: { label: 'Outil requis' },
@@ -166,7 +181,55 @@ export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObjec
   test: { label: 'Test étendu' },
   ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
   minutesParTest: { label: 'Durée de chaque Test, en minutes' },
+  rituel: { label: 'Écriture d’un Rituel', hint: 'Absent : aucun Rituel ne s’y lie' },
 });
+/** Les Sorts d'un grimoire dont le livre dit le fonds et le nombre, et ceux qui y sont des pièges. VDM 76 l.21, l.54, l.76 */
+export const contenuDuGrimoireSchema = nommerChamps(z.strictObject({
+  fonds: fondsDeSortsSchema,
+  count: z.number().int().positive(),
+  lesPlusPuissants: z.literal(true).optional(),
+  piegesAuPlus: z.number().int().min(2).optional(),
+}), {
+  fonds: { label: 'Sorts du grimoire' },
+  count: { label: 'Nombre de Sorts' },
+  lesPlusPuissants: { label: 'Les plus puissants', hint: 'Se tirent parmi les Sorts au NI le plus haut, ex æquo compris' },
+  piegesAuPlus: { label: 'Sorts piégés au plus', hint: 'Un dé à autant de faces dit combien de ses Sorts sont des pièges' },
+});
+/** Ce que demande la copie d'un Sort ou d'un Rituel dans un grimoire. VDM 76 l.30-31 */
+export const copieDeSortSchema = nommerChamps(z.strictObject({
+  talent: ref('talent'),
+  minutes: z.number().int().positive(),
+  minutesParNi: z.number().int().positive(),
+  enHate: nommerChamps(porteurDeTestFixe(z.strictObject({ test: testFixeSchema, minutesParDR: z.number().int().positive(), minutesAuMoins: z.number().int().positive() }), 'skill', 'difficulty'), {
+    test: { label: 'Test' },
+    minutesParDR: { label: 'Minutes gagnées par DR' },
+    minutesAuMoins: { label: 'Durée la plus courte, en minutes' },
+  }),
+  profane: nommerChamps(porteurDeTestFixe(z.strictObject({ test: testFixeSchema, drParNi: z.number().int().positive() }), 'skill', 'difficulty'), {
+    test: { label: 'Test étendu' },
+    drParNi: { label: 'DR à atteindre par NI' },
+  }),
+  source: sourceRefSchema,
+}), {
+  talent: { label: 'Talent requis', hint: 'Talent sans lequel personne ne copie un Sort' },
+  minutes: { label: 'Durée au NI 0, en minutes' },
+  minutesParNi: { label: 'Minutes par NI' },
+  enHate: { label: 'Copie en hâte', hint: 'Le Test que peut choisir un lanceur de Sorts d’Arcane ; raté, la durée passe et rien n’est écrit' },
+  profane: { label: 'Copie par un profane', hint: 'Le Test étendu de qui ne lance aucun Sort d’Arcane' },
+  source: { label: 'Source' },
+});
+/** Ce qui ferme un grimoire : le Test étendu qui en ouvre un à un les Sorts, ou la serrure qui les tient tous. VDM 76 l.86-87, l.92, l.94 */
+export const sortsFermesSchema = z.union([variante('Sort par Sort', nommerChamps(porteurDeTestFixe(z.strictObject({
+  test: testFixeSchema,
+  drParSort: z.number().int().positive(),
+  minutesParTest: z.number().int().positive(),
+}), 'skill', 'difficulty'), {
+  test: { label: 'Test étendu' },
+  drParSort: { label: 'DR à atteindre par Sort' },
+  minutesParTest: { label: 'Durée de chaque Test, en minutes' },
+})), variante('Sous serrure', nommerChamps(z.strictObject({ serrure: verrouSchema.shape.qualite.unwrap() }), {
+  serrure: { label: 'Qualité de la serrure', hint: 'La règle des serrures en donne le Test, qui ouvre tout le livre' },
+}))]);
 /** L'effet déclenché d'une manœuvre (`effetDeclencheHorsSourcesSchema`), dont l'auteur peut jeter le Test, et dont les ops de
  *  crochet se jouent par le walker de combat. #7491 #7526 */
 export const effetDeclencheDeManoeuvreSchema: ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDeManoeuvreAuteur>>> = mecaniqueDe(REGIMES_DE_MANOEUVRE).triggeredEffect;

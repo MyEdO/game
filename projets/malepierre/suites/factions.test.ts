@@ -3,8 +3,33 @@
  *  fin. Une campagne neuve par bande, dont chaque cas monte l'état sur la sauvegarde. */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
-  apercuDeLEngagement, bourseDeLaCompagnie, candidatsOfferts, compagnieParId, effectifDeLaCompagnie, engagementDeLaRecrue, entreeDe, exporterLaSauvegarde, fabriqueLocale, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave, maxEncumbrance,
-  MINUTES_PER_DAY, newDraft, placeDuHeros, porteeDuCombattant, priestCult, toBrass, totalEncumbrance, withSpecies, type Catalogue, type Combatant, type Id, type RecrueDuProfil, type SaveGame,
+  apercuDeLEngagement,
+  bourseDeLaCompagnie,
+  candidatsOfferts,
+  compagnieParId,
+  effectifDeLaCompagnie,
+  engagementDeLaRecrue,
+  entreeDe,
+  exporterLaSauvegarde,
+  fabriqueLocale,
+  fenetreDuJeu,
+  flowFromEffects,
+  humanizeRefus,
+  lieuEnVue,
+  lireSave,
+  maxEncumbrance,
+  MINUTES_PER_DAY,
+  newDraft,
+  placeDuHeros,
+  porteeDuCombattant,
+  priestCult,
+  toBrass,
+  totalEncumbrance,
+  withSpecies,
+  type Catalogue,
+  type Combatant,
+  type RecrueDuProfil,
+  type SaveGame,
 } from '../../../src/noyau';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import type { Livre } from '../../../src/data/schemas/catalogue/composition';
@@ -45,6 +70,7 @@ import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { auLieu, IA_EN_LIGNE, jouerLesOps, ouvrirLaCampagne, ouvrirLaSession, PARTIE_RETENUE, sauver } from './bandes.testkit';
 import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 import { combattantDeTest } from '../../../src/engine/combattantDeTest.testkit';
+import type { Id } from '../../../src/data/schemas/grammaire/ref';
 
 const BANDES: readonly Bande[] = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
 /** Les deux campagnes que ces cas lisent sans les jouer : chaque bande est à l'IA dans l'une au moins. */

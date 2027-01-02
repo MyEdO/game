@@ -4,7 +4,7 @@ import { chargeDuTrait, dureeDeclaree, durationFromCtx, durationFromOp, formuleD
 import { type Applique, nomDeSource, sourceDuLot } from '../faits';
 import type { ActiveEffect } from '../types';
 import { caracHorsDuPool, effectPool, effectiveChar, modEntreBornes } from '../characteristics';
-import { EFFET_DU_RABAIS_D_INTERMEDE, applyActiveEffect } from '../effetsActifs';
+import { EFFET_DU_RABAIS_D_INTERMEDE, applyActiveEffect, leverLaPosePrecedente } from '../effetsActifs';
 import { slBonus } from '../formule';
 import { POINTS_ACCORDES, ecrireLaReserve, varierCeQueDitLaDonnee } from '../talentEffects';
 import { ciblesTombees, cleDeDe, desDeclaresDe, sousVueDesDes, viseLeGroupe } from '../faitsDOp';
@@ -33,6 +33,9 @@ const porterLePassif = (o: Extract<OpPassive, { op: 'decalageDuDe' | 'trouvaille
 
 /** Les Caractéristiques, Compétences, Talents, Traits et réserves de la fiche. */
 export const OPS_DE_LA_FICHE = {
+  quitterLeGroupe: (_o, { target }) => {
+    target.retraite = true;
+  },
   charMod: (o, { target, ctx, cat, sujets, source, appliquer, absorber, blessuresAuTotal }) => {
     const dur: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
     const pertes: Applique = [];
@@ -89,7 +92,7 @@ export const OPS_DE_LA_FICHE = {
     const duree = o.pourLaProchaineAventure ? { scale: 'adventure' as const } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
     for (const inst of traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: ciblesTombees(tablesDuTirage(o), lecteurDe(rang, desDeclaresDe(o, target, ctx)), cat), issue: ctx.issue, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, drDOption: ctx.drDOption, src: source }, cat)) {
       const accorde = grantTrait(target, inst, ctx.idNeuf, cat);
-      poserLEffet(target, ctx, { ...duree }, { grantedTrait: structuredClone(accorde), ...(o.remplace ? { traitRemplace: true } : {}) });
+      poserLEffet(target, ctx, { ...duree }, { grantedTrait: structuredClone(accorde), ...(o.remplace ? { traitRemplace: true } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) });
       appliquer({ op: 'grantTrait', trait: { ...chargeDuTrait(inst), id: o.trait.id } }, duree);
     }
   },
@@ -289,7 +292,7 @@ export const OPS_DE_LA_FICHE = {
   moveMod: (o, { target, ctx, cat, sujets, source, sortie, appliquer }) => {
     const duree = durationFromCtx(ctx);
     const brut = formuleDuCtx(o.mod, sujets, ctx) + slBonus(ctx, o.parDR);
-    if (o.sansCumul) removeActiveEffects(target, (e) => e.source?.kind === source?.kind && e.source?.id === source?.id && !!e.passive?.some((p) => p.op === 'moveMod'), sortie, cat);
+    if (o.sansCumul) leverLaPosePrecedente(target, o.op, source, sortie, cat);
     const mod = o.max === undefined ? brut : modEntreBornes(brut, { max: o.max }, effectiveMovement(target, cat));
     poserLEffet(target, ctx, duree, { passive: [{ op: 'moveMod', mod }] });
     const { parDR: _parDR, max: _plafond, sansCumul: _remplace, ...charge } = o;

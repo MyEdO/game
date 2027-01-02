@@ -10,7 +10,7 @@ import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 const seaCreature = (traitId: string, offTerrain: boolean): Combatant => (combattantDeTest({
   id: 'c1', label: 'Bête', camp: 'ennemis',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 0, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-  movement: 6, wounds: blessuresDeBase(20), weapons: [], skills: [], talents: [],
+  movement: 6, wounds: blessuresDeBase(20), weapons: [], skills: [], talents: [], conditions: [],
   traits: [{ id: traitId }],
   ...(offTerrain ? { offTerrain: true } : {}),
 }));

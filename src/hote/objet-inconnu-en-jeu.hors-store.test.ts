@@ -34,7 +34,7 @@ import { ligneApprise } from '../noyau/effets/butin';
 import { etapesDesCiblesARenommer } from '../noyau/interlude/suites';
 import { sellGain, sellRefusal } from '../noyau/merchantFlow';
 import { effectSourcesOf } from '../noyau/triggeredEffects';
-import { refusDeLaRuneAGraver } from '../noyau/verdictsDInterlude/artefact';
+import { refusDeLaQualiteAPoser } from '../noyau/verdictsDInterlude/artefact';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { texteAuJournal } from './journal';
@@ -133,7 +133,7 @@ describe('ce que le groupe ignore ne s’offre ni ne se refuse par son nom', () 
 
   it('la gravure qu’elle empêche le dit sans la nommer', () => {
     const o = inconnu('epee', ['de-plaies-atroces']), h = anna([o]), s = bancDe(h).getState();
-    const refus = (x: ItemInstance) => refusDeLaRuneAGraver(s as never, h, x, 'rune-de-brise-sort')?.motif;
+    const refus = (x: ItemInstance) => refusDeLaQualiteAPoser(s as never, h, x, 'rune-de-brise-sort')?.motif;
     expect([o, identifie(o)].map(refus)).toEqual(['proprieteInconnue', 'dejaMagique']);
   });
 

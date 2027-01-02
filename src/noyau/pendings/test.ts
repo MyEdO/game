@@ -18,6 +18,7 @@ import type { PlayerText } from '../../i18n/playerText';
 import type { AidantPossible, SupportDetail, TestDesigne } from '../../engine/skills';
 import type { AidantDuTestEtendu } from './testEtendu';
 import type { PorteurDuFlow } from './dialogue';
+import type { RollBreakdown } from '../../engine/modeDeCombat';
 
 /** La ligne d'un candidat à un cran de Soutien (`cranDuSoutien`) : sa valeur soutenue, sa ligne montée, et le Soutien
  *  qui l'a montée. #6561 */
@@ -102,3 +103,6 @@ export interface OpposantDeMarchandage {
   label: PlayerText;
   valeur: number;
 }
+
+/** Le jet `detail` que `qui` a déjà fait. */
+export interface JetSubi { qui: string; detail: RollBreakdown }

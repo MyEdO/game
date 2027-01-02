@@ -169,6 +169,8 @@ export const crea = {
   'crea.choix.sorts.engager': 'Apprendre ce sort',
   'crea.choix.prieres.question': 'Quelles prières vous répondent ?',
   'crea.choix.prieres.engager': 'Apprendre cette prière',
+  'crea.choix.prodiges.question': 'Quel petit prodige retenez-vous ?',
+  'crea.choix.prodiges.engager': 'Apprendre ce prodige',
   'crea.choix.lieuxServices.question': 'Qu’allez-vous bâtir ?',
   'crea.choix.lieuxServices.sous': 'Votre Entreprise de départ',
   'crea.choix.lieuxServices.engager': 'Fonder cette Entreprise',

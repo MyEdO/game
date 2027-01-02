@@ -344,7 +344,7 @@ describe('ensureDefaultLoadout', () => {
 describe('items — recomputeLoadout / encombrement', () => {
   it('recomputeLoadout dérive armes ET armure actives des objets ÉQUIPÉS', () => {
     const c = combattantDeTest({
-      characteristics: { force: 30, endurance: 30 },
+      characteristics: { force: 30, endurance: 30 }, conditions: [],
       items: [
         item({ label: 'Hache', kind: 'melee', damage: { plusBF: true, flat: 4 }, equipped: true }),
         item({ label: 'Plastron', kind: 'armor', pa: 2, locs: ['corps'], equipped: true }),
@@ -537,7 +537,7 @@ describe('totalEncumbrance — qualités d’artisanat (LDB 60 l.18/62)', () => 
 
 describe('Dégâts d’armure (LDB 63 l.19-21)', () => {
   const heroWith = (items: ItemInstance[]): Combatant =>
-    combattantDeTest({ characteristics: { force: 30, endurance: 30 }, items, armour: emptyArmour() });
+    combattantDeTest({ characteristics: { force: 30, endurance: 30 }, conditions: [], items, armour: emptyArmour() });
 
   it('recomputeLoadout dérive la PA NETTE des dégâts de l’Emplacement (plancher 0)', () => {
     const c = heroWith([item({ kind: 'armor', pa: 3, locs: ['corps'], equipped: true, usure: { corps: 1 } })]);

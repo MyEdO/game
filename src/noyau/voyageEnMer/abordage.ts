@@ -127,6 +127,7 @@ function sceneDuPont(coque: CoqueDuPont, label: string, rencontre: RencontreDuPo
       id: rencontre.id,
       enemies: [...rencontre.ennemis.map(place), { ...allie, pos: enPos(sien.pos, coin), ...(aPonts ? { facing: 'E' as const } : {}) }],
       ...(rencontre.victoryCondition ? { victoryCondition: rencontre.victoryCondition } : {}),
+      ...(hostile ? { butinDesVaincus: true as const } : {}), // MDG 77 l.9
     }],
   }, cat);
   const notre = idEnFace(rencontre.id, rencontre.ennemis.length);

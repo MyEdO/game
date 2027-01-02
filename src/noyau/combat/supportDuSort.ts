@@ -21,6 +21,7 @@ import { objetsPoses } from '../monde/auras';
 import type { ObjetPose } from '../monde/auras';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { SpellData, JeuAvecCatalogue } from './arme';
+import { magieDuLieu } from '../magieDuLieu';
 
 /** Les objets posés à portée de main de `c` (`aPorteeDe`). DPG 34 l.441 */
 const posesAPortee = (s: Pick<Jeu, 'scene' | 'objetsAuSol'> & Partial<CatalogueDeLaPartie>, c: Combatant): ObjetPose[] =>
@@ -61,7 +62,7 @@ export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif'
 export function refusDuSupport(s: JeuAvecCatalogue, lanceur: Combatant, spell: SpellData, uid: string | undefined): RaisonDuRefus | null {
   if (uid === undefined && estUneRune(spell)) return { motif: 'supportSansCeSort', qui: nomDe(lanceur), sort: { id: spell.id } };
   if (sortSansTest(lanceur, spell.id, uid, catalogueDu(s))) return null;
-  if (uid === undefined) return refusDeLireAuGrimoire(lanceur, spell, !!s.battle, catalogueDu(s));
+  if (uid === undefined) return refusDeLireAuGrimoire(lanceur, spell, !!s.battle, () => magieDuLieu(s, lanceur), catalogueDu(s));
   const lu = supportDuSort(s, lanceur, spell, uid);
   return 'refus' in lu ? lu.refus : null;
 }
@@ -72,7 +73,7 @@ export function poseDuSupport(s: JeuAvecCatalogue, lanceur: Combatant, spell: Sp
   const sansTest = sortSansTest(lanceur, spell.id, uid, catalogueDu(s));
   if (sansTest) return { support: { sansTest: true, ...sansTest } };
   if (uid === undefined) {
-    const grimoire = canCastFromGrimoire(lanceur, spell, catalogueDu(s)) ? carriedGrimoire(lanceur, spell.id) : undefined;
+    const grimoire = canCastFromGrimoire(lanceur, spell, catalogueDu(s)) ? carriedGrimoire(lanceur, spell.id, catalogueDu(s)) : undefined;
     return grimoire ? { support: { uid: grimoire.uid, grimoire: true } } : {};
   }
   const lu = supportDuSort(s, lanceur, spell, uid);

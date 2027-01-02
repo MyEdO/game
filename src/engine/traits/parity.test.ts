@@ -66,10 +66,11 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['contagieux', 'transmet au TOUCHER la maladie hébergée (`$arg`) — `effects` AUTHORÉ onHit on:victim → op `exposeDisease{difficultyShift:-2, incubation:\'instant\'}` (ops/maladies.ts), moissonnée par `applyAttackResult` (combat/toucheDuCoup.ts) et résolue au bilan de fin de combat (`decideCombatEndHeroTests`, combat/contagionsDeFin.ts) ; cf. `noyau/contagieux.hors-store.test.ts`'],
   ['absorption', 'engloutissement de fin de Round MÉCANISÉ 100% data-driven (`absorption.effects` : onRoundEnd Empêtré×BF + Empoigné + Digéré ; digestion drain BF ignore PA/BE + créature guérit ; redirection onWoundLoss ; un/Round ; purge à la mort) — dispatché par `fireTriggers`, cf. `absorption.test.ts` (EDO 82 l.53)'],
   ['vampirique', 'drain de PB sur Morsure — `effects` AUTHORÉ du trait (Condition Flow `attackKind: morsure` + op `lifeSteal`, fireTriggers onHit)'],
-  ['attaquant-immobile', 'confère Immunité Psychologique (`confereTrait`, `idsDesTraitsGagnes`) ; immobilité, allonge et embuscade restent en desc (Lustria 166)'],
+  ['attaquant-immobile', 'confère Immunité Psychologique (`confereTrait`) ; `passive` : Mouvement nul et `aura` dont l’entrée Surprend qui rate sa Perception (Lustria 69 l.48-62)'],
   ['etreinte-etouffante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 27 l.230)'],
   ['etreinte-gluante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 69 l.266-274)'],
   ['indestructible', '`mitigateIncoming` sans exception lu par `incomingDamageNullified` (VDM 63 l.151)'],
+  ['feu-de-tzeentch', '`capabilities.pouvoirEnCommun` lu par `pouvoirEnCommun.ts` : le DR des autres Horreurs à portée (EDOC 105 l.17)'],
   ['ombre-insaisissable', 'passifs `inattaquable` et `inapercu` lus par le ciblage et `apercoit` (VDM 57 l.199)'],
   ['charge-inarretable', '`capabilities.avantageDeCharge` lu par `declarerLaCharge` : +3 Avantage au lieu de celui de la Charge (Lustria 76 l.27)'],
   ['frenesie-du-sang', 'Frénésie sur PB infligés — `effects` AUTHORÉ du trait (op `beginPsych`, fireTriggers onHit) (Lustria 77 l.43)'],
@@ -160,8 +161,6 @@ const COUVERT_AILLEURS = new Map<string, string>([
 const JOURNAL_MJ = new Map<string, string>([
   ['limicole', 'pas de terrain marécageux à pénalité de Mouvement'],
   ['increvable', 'recousue/ressuscitée post-combat — arbitrage MJ'],
-  // Traits des Horreurs de Tzeentch (EDO) — flavor de statbloc sans système support, desc verbatim.
-  ['feu-de-tzeentch', 'aura de feu entre Horreurs du même type — pas de système d’aura inter-créatures (MJ)'],
   // Traits de créature EDO (Appendice 2) — desc verbatim, mécaniques complexes sans système support.
   ['decerebre', 'sans I/Int/FM/Soc, joue toujours en dernier — pas de système « sans Initiative » (MJ)'],
   ['voleur-de-chair', 'revêt la peau d’un humain tué (trait de Gideon) — pas de système de déguisement (MJ)'],
@@ -176,9 +175,7 @@ const JOURNAL_MJ = new Map<string, string>([
   ['partage-sensoriel', 'ADE3 82 — le familier suit le groupe, qui voit déjà par ses yeux en combat ; aucun Sort ne part de son corps'],
   ['horreur-metamorphe', 'PDTC 85 — `polymorph` et `transform` nomment une créature fixe : aucune op ne prend une forme choisie en jeu, ni celle d’un individu étudié'],
   ['main-massue', 'EERC 62 — aucun op ne modifie le jet de sévérité d’une Blessure critique infligée'],
-  ['impregne-de-mort', 'EERC 64 — aucun op ne porte +DR ou un malus à l’incantation d’un Domaine nommé dans un rayon en mètres : `aura` porte au Bonus d’une Caractéristique, `castWard` vise tout Sort'],
   ['fontaine-de-flammes', 'EERC 21 — aucun op n’ouvre une manœuvre sans son coût en Avantage : `gainAdvantage` donnerait l’Avantage lui-même'],
-  ['regard-vampirique', 'Lustria 73 — aucun op de contrôle d’une créature par Test opposé, ni de durée en heures par DR (#5966)'],
 ]);
 
 // Traits dont la mécanique est portée par les helpers de `dispatch` (capabilities/passive/effects/
@@ -200,11 +197,13 @@ const DISPATCH = new Set<string>([
   'immunite-attaques-ordinaires',
   // ADE3 71 l.83 : `passive` = `gesteOffert`.
   'invisibilite',
-  'grand', 'immunite', 'infravision', 'insensible-a-la-douleur', 'instable', 'intelligent', 'magique',
+  'grand', 'immunite', 'impregne-de-mort', 'infravision', 'insensible-a-la-douleur', 'instable', 'intelligent', 'magique',
   'meneur', 'mutation', 'nerveux', 'nuee', 'parasite', 'perturbant', 'protection', 'rage', 'rapide',
   // Rampant (MSRC 45-52) : capability `noRun` (donnée) → `runMultiplier`=0 (budget de Course nul), la Marche
   // reste intacte. Dispatché (capability lue par hasNoRun).
   'rampant',
+  'regard-vampirique', 'douve-dans-le-crane', 'nuee-de-spores',
+  'contemplation', 'don-du-pouvoir-total', 'maitre-des-incidents-magiques', 'teleportation-d-urgence', 'palanquin',
   // Salive analgésique : capability `wakelessBite`, lue par le modifier de touche `wake-sleeper`. MSRC 52 l.45
   'salive-analgesique',
   // Métamorphose (Enfant d'Ulric, Middenheim p.116) : le trait `grantsManeuvers` DEUX manœuvres `ciblage:'soi'`

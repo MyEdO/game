@@ -895,7 +895,24 @@
     "voileSansProfil": 51,
     "voilesSansVent": 1,
     "roundsParManche": 10,
-    "maison": "Un navire hostile dont ni le chef ni l'équipage n'ont de profil à Voile (MDG 79 l.62, l.68 n'en donnent pas) mène sa Poursuite avec la Voile 51 du profil Marin (MDG 77 l.38). Au tour de campagne, un navire qui guette une route de mer attend aux criques de la côte : sa proie lui échappe à la Distance de cette rangée ; elle part à 100 mètres devant lui, à 200 si elle l’a repéré (MDG 65 l.11 laisse ce nombre au Meneur). Au large, un ciel dégagé vaut une mer un peu houleuse, et une mer d’huile par calme plat. Chaque manche vaut dix Rounds (MDG 65 l.5) et les manches s’enchaînent jusqu’à l’issue ; nul ne tire avant l’abordage. Au large, le vent du jour vaut pour les deux bords, le poursuivant à la même allure que sa proie, et des voiles qu’il ne meut pas gardent un M de 1 ; au guet, il ne compte pas (MyEdO/game#8024).",
+    "ancre": {
+      "drCible": 15,
+      "difficulties": [
+        {
+          "maxSize": "moyenne",
+          "difficulty": "complexe"
+        },
+        {
+          "difficulty": "difficile"
+        }
+      ],
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 97,
+        "note": "MDG 56 l.21"
+      }
+    },
+    "maison": "Un navire hostile dont ni le chef ni l'équipage n'ont de profil à Voile (MDG 79 l.62, l.68 n'en donnent pas) mène sa Poursuite avec la Voile 51 du profil Marin (MDG 77 l.38). Au tour de campagne, un navire qui guette une route de mer attend aux criques de la côte : sa proie lui échappe à la Distance de cette rangée ; elle part à 100 mètres devant lui, à 200 si elle l’a repéré (MDG 65 l.11 laisse ce nombre au Meneur). Au large, un ciel dégagé vaut une mer un peu houleuse, et une mer d’huile par calme plat. Chaque manche vaut dix Rounds (MDG 65 l.5) et les manches s’enchaînent jusqu’à l’issue ; nul ne tire avant l’abordage. Au large, le vent du jour vaut pour les deux bords, le poursuivant à la même allure que sa proie, et des voiles qu’il ne meut pas gardent un M de 1 ; au guet, il ne compte pas (MyEdO/game#8024). Un navire à l’ancre la lève avant de fuir, d’un Test de Force par manche, au total de 15 DR que MDG 56 l.21 donne en général ; d’ici là il ne bouge pas.",
     "guet": {
       "echappement": "faible-lumiere-fjords",
       "surprise": 10,
@@ -916,7 +933,6 @@
         "sides": 10
       }
     },
-    "lissageRepairSurcoutPct": 50,
     "charpentierMalus": -10,
     "piecesEncParTranche": 2,
     "piecesBlessuresParTranche": 5,

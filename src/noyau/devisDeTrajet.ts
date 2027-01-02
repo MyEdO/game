@@ -26,7 +26,7 @@ import { type OpenRestOpts } from './chambresDuRepos';
 import { placesOfKind } from './restFlow';
 import { routeLieu, sceneLieu } from './lieuDuRepos';
 import type { Jeu } from './etat';
-import type { IdDeClasseDePassage, IdDePossession } from './designations';
+import type { IdDeClasseDePassage, IdDePossession, IdDePropulsion } from './designations';
 import { repasPayes } from './gages';
 import { AUCUNE_MARCHE, hoursTravelledToday, routeDuJourFaite, travelDayBudget } from './routeDuJour';
 import { modeDesservi, routeEnMer, type MapRoute, type WorldMap, profilDeVoyageDeLaRoute } from './worldMap';
@@ -59,7 +59,9 @@ import { compagnieParId, effectifDeLaCompagnie, vueDeLaCompagnie, type Voyageurs
 import { fatigueSesVoyageurs, joursANourrir, marcheursDe, enPleineNature } from './voyageursDuTrajet';
 import { type RecapLine } from './recapLine';
 import { millesDeCroisiere } from './voyageEnMer/traversee';
-import { aAugmente, coqueDeDescente, vitesseDeDescente, type RiverVoyageState } from './etatDeLaDescente';
+import { coqueDeDescente, vitesseDeDescente } from './etatDeLaDescente';
+import type { RiverVoyageState } from './jourDuFleuve';
+import { aAugmente } from './propulsionDeRiviere';
 import { competencesDuPilote } from './riverVoyageFlow';
 import { estUnAeronef } from '../engine/airNavigation';
 import { devisDeVol, refusDePrendreLAir } from './airVoyageFlow';
@@ -91,7 +93,7 @@ export interface TravelRecapDay {
   /** MER (route COMMANDÉE) : l'instantané du jour clos. */
   sea?: import('./voyageEnMer/etat').SeaRecapChrome;
   /** FLEUVE : l'instantané du jour clos. */
-  river?: import('./etatDeLaDescente').RiverRecapChrome;
+  river?: import('./jourDuFleuve').RiverRecapChrome;
   /** VOL : l'instantané du jour clos. */
   air?: import('./airVoyageFlow').AirRecapChrome;
   /** MÉTÉO d'Étape (EDOC 052 l.5) = CONTEXTE DU JOUR (arbitrage user 2026-07-11 : « elle doit juste
@@ -353,9 +355,10 @@ export function differerALAube(get: Get, set: Set, depart: Omit<NonNullable<Jeu[
   set({ pendingDeparture: { ...depart, dawnAt: get().gameTime + minutesUntilNext(get().gameTime, dawnMinute(get().catalogue)) } });
 }
 
-/** Comment des voyageurs mènent ce qui les porte : l'allure de leur attelage, le rythme de leur véhicule, ou le bateau de la compagnie, par son uid,
- *  qu'elle mène elle-même (`bateauDeLaRoute`). EDOC 043 l.5, EDOC 044 l.48 ; Lustria 83 l.150-158 */
-export interface ConduiteDuDepart { allure?: Allure; rythme?: number; bateau?: IdDePossession }
+/** Comment des voyageurs mènent ce qui les porte : l'allure de leur attelage, le rythme de leur véhicule, la propulsion de leur navire mixte
+ *  (`propulsionsAuDepart`), ou le bateau de la compagnie, par son uid,
+ *  qu'elle mène elle-même (`bateauDeLaRoute`). EDOC 043 l.5, EDOC 044 l.48 ; MDG 60 l.7-9 ; Lustria 83 l.150-158 */
+export interface ConduiteDuDepart { allure?: Allure; rythme?: number; bateau?: IdDePossession; propulsion?: IdDePropulsion }
 
 /** Réglages d'un départ choisis à la carte du monde : classe du billet, heures de route par jour, allure,
  *  rythme forcé en mer, à la machine (`propulsions.json › forcerLeRythme`) ou à la rame (`rameAForcer`), cadence du trajet, traversée rapide. */
@@ -475,7 +478,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const allure: Allure | undefined = mode === 'monture'
     ? (opts.allure ?? 'pas')
     : allures.length ? allures.find((a) => a === opts.allure) ?? 'pas' : undefined;
-  const coqueFluviale = groupe ? coqueDeDescente(s, route, mode, cat) : null;
+  const coqueFluviale = groupe ? coqueDeDescente(s, route, mode, cat, opts.propulsion) : null;
   const duProfil = !enMer && regle('voyage-etapes', cat) ? etapesDuTrajet({ worldMap: map, possessions: s.possessions, catalogue: cat }, { routeId: route.id, km, mode }, marcheurs, aPied, possede ? tractionDe(s, possede, cat).marche : menes, bateau ?? undefined) : undefined;
   const cotisation = groupe ? undefined : { compagnie: voyageurs.compagnie };
   const compagnie = compagnieParId(s, groupe ? s.compagnieDuGroupe : voyageurs.compagnie);
@@ -493,7 +496,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const aSec = (!cost || !toBrass(cost)) && !coqueFluviale && refusDuMontant(s, fromBrass(dus.postes + dus.octrois), cotisation) !== null;
   const attele = aSec && (!!bateau || partyLandPossessions(groupe ? s : vueDeLaCompagnie(s, voyageurs.compagnie)).some((p) => p.nature === 'vehicule')); // EDOC 059 l.7
   const contourne = aSec && !attele && dus.postes > 0;
-  const alAller = (etapes: number | undefined): number => (vol ? vol.kmh : enMer ? millesDeCroisiere(mouvementEnMer, bateau ? bateauVogueDeNuit(bateau.vehicleId, marcheurs.length, cat) : regle('mer-voguer-de-nuit', cat), cat) / hours : coqueFluviale ? auCourant(vitesseDeDescente(route, mode, coqueFluviale, cat), route, fromId, cat, surchargeDuBateau(s, coqueFluviale, cat))
+  const alAller = (etapes: number | undefined): number => (vol ? vol.kmh : enMer ? millesDeCroisiere(mouvementEnMer, bateau ? bateauVogueDeNuit(bateau.vehicleId, marcheurs.length, cat) : regle('mer-voguer-de-nuit', cat), cat) / hours : coqueFluviale ? auCourant(vitesseDeDescente(route, mode, coqueFluviale, fromId, cat), route, fromId, cat, surchargeDuBateau(s, coqueFluviale, cat))
     : vitesseSurLaRoute(map, solDeLaRoute(map, route, contourne, possede, cat), fromId, marcheurs, s.possessions, mode, allure, cat, mene, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied));
   // DSLF 108 l.5
   const marche = duProfil === undefined ? undefined : enPleineNature(map, route.id, contourne, cat)?.joursParEtape;

@@ -242,12 +242,12 @@ const circonstanceTenue: Record<CirconstanceDuTest, (c: Combatant, q: SujetDeLaL
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
  *  `niveauxAuDR`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when` pour le porteur `c`, que le moteur
  *  ne résout pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`), et dont le
- *  `contexte` borne tous ses matchs et tranche ceux que la table jugeait (`manual`). VDM 31 l.27 ; LDB 10 l.19 ; CRB 021 l.105, l.366, l.514, l.612, l.688 */
+ *  `contexte` tient lieu du leur à tous ses matchs. VDM 31 l.27 ; LDB 10 l.19 ; CRB 021 l.105, l.366, l.514, l.612, l.688 */
 export function matchApplies(
   m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], c: Combatant, t: Pick<TalentInstance, 'talentId' | 'spec' | 'contexte'>,
   q: SujetDeLaLigneTests, whenHolds: JugeDesConditions, cat: Catalogue,
 ): boolean {
-  if (t.contexte ? !contexteTenu(t.contexte, q, cat) : m.manual) return false;
+  if (t.contexte && !contexteTenu(t.contexte, q, cat)) return false;
   if (m.apresLUsage && usagesDeSeancePris(c, { id: t.talentId, spec: t.spec }) === 0) return false;
   if (m.menaceDeLInstance && (q.menace === undefined || t.spec !== q.menace)) return false;
   if (m.siAugmentee && !c.skills.some((s) => s.advances > 0 && q.skill !== undefined && refCouvre(q.skill, s))) return false;
@@ -257,7 +257,7 @@ export function matchApplies(
   if (m.etat && m.etat.id !== q.etat) return false;
   if (m.arme && !(q.arme && (!m.arme.objet || m.arme.objet.id === q.arme.trappingId) && (!m.arme.qualite || resolveQualities(q.arme, cat).some((r) => r.id === m.arme?.qualite?.id)))) return false;
   if (m.circonstance && !circonstanceTenue[m.circonstance](c, q, cat)) return false;
-  if (!viseLeTest(m, q, cat, m.specFromInstance ? t.spec : m.skill?.spec)) return false;
+  if (!viseLeTest(t.contexte ? { ...m, contexte: undefined } : m, q, cat, m.specFromInstance ? t.spec : m.skill?.spec)) return false;
   return m.when ? whenHolds(m.when, c, q) : true;
 }
 
@@ -268,7 +268,7 @@ const drParNiveauDeTalent = (cat: Catalogue): number => entreeDe('regles', 'nive
  *  soit, et le Niveau n'y vaut aucun DR. LDB 10 l.19 ; CRB 021 l.5 */
 export function ligneTestsEnVigueur(def: EntreeDuDataset<'talents'>, cat: Catalogue): EntreeDuDataset<'talents'>['test'] {
   const matches = def.test?.matches ?? [];
-  const joue = matches.length === 0 || matches.some((m) => m.manual || m.donne) || drParNiveauDeTalent(cat) > 0;
+  const joue = matches.length === 0 || matches.some((m) => m.donne) || drParNiveauDeTalent(cat) > 0;
   return joue ? def.test : undefined;
 }
 
@@ -300,6 +300,14 @@ export function talentQuiDispense(
     && (!m.jusqua || DIFFICULTY_LADDER.indexOf(difficulty) <= DIFFICULTY_LADDER.indexOf(m.jusqua))
     && matchApplies(m, c, t, q, whenHolds, cat)))?.talentId;
 }
+
+/** Les Talents de `c` qui ôtent au Test `q` ses pénalités : toutes celles de sa situation (`sansMalus`), ou celles du temps
+ *  qu'il fait (`sansMalusDuTemps`). LDB 10 l.526, l.663, l.777, l.954 */
+export const malusLeves = (c: Combatant, q: SujetDeLaLigneTests, whenHolds: JugeDesConditions, cat: Catalogue): { id: string; leve: 'sansMalus' | 'sansMalusDuTemps' }[] =>
+  effectiveTalents(c, cat).flatMap((t) => {
+    const leve = entreeDe('talents', t.talentId, cat)?.test?.matches.filter((m) => m.donne?.startsWith('sansMalus') && matchApplies(m, c, t, q, whenHolds, cat)).map((m) => m.donne)[0];
+    return leve === 'sansMalus' || leve === 'sansMalusDuTemps' ? [{ id: t.talentId, leve }] : [];
+  });
 
 /** Un Talent de `c` ôte-t-il à qui l'écoute de s'opposer à son Test `q` (`donne: 'sansOpposition'`) ? LDB 10 l.792 */
 export const testSansOpposition = (c: Combatant, q: SujetDeLaLigneTests, whenHolds: JugeDesConditions, cat: Catalogue): boolean =>

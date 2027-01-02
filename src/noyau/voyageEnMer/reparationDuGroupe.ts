@@ -10,7 +10,7 @@ import { peutTenter, refusPersonneNePeutTenter } from '../../engine/skills';
 import type { TestDesigne, VoieDuTest } from '../../engine/skills';
 import { consommerLaCapacite, encDeLaCapacite } from '../../engine/items/usure';
 import { reparationMaritime } from '../../engine/seaNavigation';
-import { shipHasNavalTrait, vesselNavalTraits } from '../../engine/navalTraits';
+import { difficulteDeReparation, facteurDeReparation, vesselNavalTraits } from '../../engine/navalTraits';
 import { navigationFluviale } from '../../engine/riverNavigation';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import type { Combatant } from '../../engine/types';
@@ -18,6 +18,7 @@ import type { CascadeStep } from '../pendings/cascade';
 import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel } from '../etat';
+import type { PorteurDeCoque } from '../coqueTenue';
 import { composeRollLabel } from '../libellesDeJet';
 import { monoStep } from '../rollSeam';
 import { dieStep } from '../etapesSansTest';
@@ -75,8 +76,8 @@ export function debiterPiecesDetachees(
 /** Blessures que la réparation par le groupe peut restaurer à `vessel` : au plus les manquantes et ce que paient les
  *  pièces détachées du groupe (`encDePiecesDetachees`). MDG 80 l.43 ; MDG 56 l.99 */
 export function plafondDeLaReparationDuGroupe(vessel: CampaignVessel, party: readonly Combatant[], cat: Catalogue): number {
-  const lissage = shipHasNavalTrait(vesselNavalTraits(vessel, cat), 'lissage');
-  return Math.min(blessuresDeCoqueARestaurer(vessel, cat).missing, blessuresPayeesParLesPieces(encDePiecesDetachees(vessel, party, cat), lissage, cat));
+  const facteur = facteurDeReparation(vesselNavalTraits(vessel, cat), cat);
+  return Math.min(blessuresDeCoqueARestaurer(vessel, cat).missing, blessuresPayeesParLesPieces(encDePiecesDetachees(vessel, party, cat), facteur, cat));
 }
 
 export const CONSTRUCTION_DE_BATEAUX = 'construction-de-bateaux';
@@ -128,15 +129,17 @@ export type PorteurDeReparation =
   | ReparationDuGroupe
   | { monde: string; groupe?: never; ligne: { test: RollRequest['test']; valeur: number } };
 
-/** Le Test de réparation `id`, de genre `kind`, tenu par `porteur`, sous le titre `titre` de son chantier. */
+/** Le Test de réparation `id`, de genre `kind`, de la coque que garde `garde`, tenu par `porteur`, sous le titre `titre` de son chantier.
+ *  MSRC 39 l.37 */
 export function etapeDeReparation(
-  get: Get, id: string, titre: PlayerText, kind: GenreDEtape, porteur: PorteurDeReparation, stake: StakeRef, meta?: CascadeStepMeta,
+  get: Get, id: string, titre: PlayerText, kind: GenreDEtape, garde: PorteurDeCoque, porteur: PorteurDeReparation, stake: StakeRef, meta?: CascadeStepMeta,
 ): BuiltCascadeStep | undefined {
+  const { catalogue: cat } = get();
   return monoStep({
     ...porteur, id, kind, icon: 'voyage/reparer', contexte: 'reparation',
-    label: composeRollLabel(undefined, titre, porteur.monde ? porteur.ligne.test : {}, get().catalogue),
-    difficulty: DIFFICULTE_PAR_DEFAUT, stake, meta,
-  }, get().catalogue);
+    label: composeRollLabel(undefined, titre, porteur.monde ? porteur.ligne.test : {}, cat),
+    difficulty: difficulteDeReparation(DIFFICULTE_PAR_DEFAUT, vesselNavalTraits(garde, cat), cat), stake, meta,
+  }, cat);
 }
 
 type DeDeReparation = { kind: GenreDEtape; tirage: Tirage; mod?: number };
@@ -162,10 +165,10 @@ export function desDeReparation(
 export function reparerLaCoqueParLeGroupe(get: Get, set: Set, tirees: number): Applique {
   const vessel = garanti(get().vessel, 'navire', 'navire réparé au chantier');
   const cat = get().catalogue;
-  const lissage = shipHasNavalTrait(vesselNavalTraits(vessel, cat), 'lissage');
+  const facteur = facteurDeReparation(vesselNavalTraits(vessel, cat), cat);
   const party = get().party;
   const n = Math.min(tirees, plafondDeLaReparationDuGroupe(vessel, party, get().catalogue));
-  const enc = piecesDeLaReparation(n, lissage, get().catalogue);
+  const enc = piecesDeLaReparation(n, facteur, get().catalogue);
   const libelle = t('sv.reparationDuGroupeBlessures');
   const debit = garanti(debiterPiecesDetachees(vessel, party, enc, { libelle }, cat), enc, 'pièces de la réparation plafonnée');
   set({ party: debit.party, vessel: debit.vessel });

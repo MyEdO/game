@@ -12,6 +12,7 @@ import {
   effectiveArmourAt,
   forceDuPorteur,
 } from './characteristics';
+import { enPlusParNiveau } from './combatFeatures/talents';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { bypassedAP, ignoreLArmure, paIrreductiblesA } from './armourBypass';
 import {
@@ -103,6 +104,7 @@ export function woundsFromHit(
     const ignorees = [weapon.bypass, ...qualityArmourBypasses(weapon, cat)];
     const sansNonMetal = ignorees.includes('nonMetal');
     for (const b of ignorees) if (!sansNonMetal || typeof b !== 'object') ap = reduits(ignoreLArmure(b) ? 0 : ap, ap - bypassedAP(target, location, b, ap, cat, weapon, paMagiquesDuCoup));
+    if (weapon.paEnDegats) totalDamage += bypassedAP(target, location, weapon.bypass, rawAP, cat, weapon, paMagiquesDuCoup); // ADE3 84 l.15
   }
   if (weapon) ap = reduits(ap, ap - reductionDArmure(weapon, cat));
   if (location) ap = paContreLesTypes(target, location, { bruts: rawAP, restants: ap }, types, cat); // HEPG 09 l.80-83
@@ -119,9 +121,9 @@ export function dissoutLObstacle(actor: Combatant, arme: Weapon | undefined): bo
 }
 
 /** Les Blessures qu'inflige `actor` à un objet noté BE et B (une porte, une corde) au DR `sl`, au plancher 0 : le Bonus de
- *  Force à mains nues, la moitié des Dégâts de l'arme `arme` sinon. EDO 80 l.13-17 ; décision de l'orchestrateur
+ *  Force à mains nues, la moitié des Dégâts de l'arme `arme` sinon, et ceux de ses Talents. EDO 80 l.13-17 ; LDB 10 l.390 ; décision de l'orchestrateur
  *  (2026-11-03, #3059) : avec une arme, ⌊dégâts de l'arme ÷ 2⌋ au lieu du Bonus de Force. */
-export function degatsDEnfoncement(actor: Combatant, arme: Weapon | undefined, sl: number, be: number, reste: number): number {
+export function degatsDEnfoncement(actor: Combatant, arme: Weapon | undefined, sl: number, be: number, reste: number, cat: Catalogue): number {
   if (dissoutLObstacle(actor, arme)) return reste;
-  return Math.max(0, sl + (arme ? Math.floor(effectiveWeaponDamage(arme, forceDuPorteur(actor)) / 2) : bonusDeForce(actor)) - be);
+  return Math.max(0, sl + (arme ? Math.floor(effectiveWeaponDamage(arme, forceDuPorteur(actor)) / 2) : bonusDeForce(actor)) + enPlusParNiveau(actor, 'degatsAuxObjets', cat) - be);
 }

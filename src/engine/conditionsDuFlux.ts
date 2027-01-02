@@ -101,7 +101,7 @@ export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeLaTete' | 'armureTouchee' | 'armureDeLObjet' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'armesADistance' | 'sortsConnus' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeLaTete' | 'armureTouchee' | 'armureDeLObjet' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'armesADistance' | 'sortsConnus' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'cauchemars' | 'echelonDeStatut';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 59-70). */
@@ -122,6 +122,8 @@ export interface ActorView {
   /** Types de Dégâts dont l'acteur est immunisé (`immunityTypes` — Immunité (Type), LDB 85 l.174), lus par
    *  `has what:'immunity'`. Absent → aucune Immunité. */
   immunities?: string[];
+  /** Ceux qui l'ont blessé dans la rencontre (`Combatant.blessePar`). ADE3 81 l.11 */
+  blessePar?: readonly string[];
   /** Armes tenues, par leur identité (`weaponIdentity`), lues par `has what:'arme'`. */
   armes?: string[];
   /** Les objets de l'acteur (`Combatant.items`), lus par `has what:'possession'` et par `hasItem` sous `provenance`. HEPG 40 l.5 ; EDOC 104 l.102 */
@@ -213,6 +215,8 @@ export interface ActorView {
   peche?: number;
   /** Rang de l'Échelon de Statut (`ECHELONS_DE_STATUT`), absent sans Carrière. DSLF 024 l.13, l.37 */
   echelonDeStatut?: number;
+  /** Est-il en proie aux cauchemars (`Combatant.nightmares`) ? LDB 21 l.95 */
+  cauchemars?: 1;
   /** Jours consécutifs sans manger (`HungerState.days`), 0 nourri. CRB 039 l.191 */
   joursSansManger?: number;
   /** Doses prises ce jour, par objet (`Combatant.dosesDuJour`), lues par `compare` via `{who, dosesDuJour}`. MSRC 10 l.55 */
@@ -319,7 +323,7 @@ export interface ConditionCtx {
   /** Les participants de l'intermède ouvert qui y doivent un devoir, par id de héros — lu par la Condition
    *  `devoirDIntermede`. Absent hors intermède. LDB 23 l.52-54 */
   devoirs?: Readonly<Record<string, true>>;
-  /** La gravure inachevée du Flow, lue par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
+  /** La pose inachevée du Flow, lue par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
   ouvrage?: { defaut?: true };
   /** La cuvée que brasse le Flow, lue par la Condition `brassageSansAtelier`. VDM 75 l.282 */
   cuvee?: Pick<Cuvee, 'sansAtelier'>;
@@ -408,8 +412,8 @@ export interface ConditionCtx {
   typesDesDegats?: readonly string[];
   /** Les Qualités des objets que vise l'effet, par id — lues par `objetVise`. VDM 11 l.37 */
   qualitesDeLObjetVise?: readonly string[];
-  /** Le Sort dont l'effet se joue : à durée, de protection — lu par `sortEnJeu`. */
-  sortEnJeu?: { durable: boolean; protecteur: boolean };
+  /** Le Sort dont l'effet se joue : à durée, de protection, piège du grimoire où il se lit — lu par `sortEnJeu`. VDM 76 l.76 */
+  sortEnJeu?: { durable: boolean; protecteur: boolean; piege?: boolean };
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
    *  Précalculés sur la `battle` par l'appelant. */
   alliesAuContact?: ActorView[];
@@ -528,7 +532,7 @@ const designation = (r: { readonly id: string }, magie: MagieEnLecture | undefin
 
 /** Le fait `fait` du lieu de `qui` pour la Condition `kind`. Un contexte sans lui LÈVE : la Condition y serait fausse en silence. */
 function faitLu<K extends keyof FaitsDuLieu>(ctx: ConditionCtx, kind: Condition['kind'], fait: K, qui: ActorRef = 'target'): FaitsDuLieu[K] | undefined {
-  if (!ctx.faitsDuLieu) throw new Error(`Condition « ${kind} » : aucun fait du lieu dans le contexte — seuls les contextes du combat, des sorts, des consommables et des Tests (\`faitsDuLieu\`, src/noyau/faitsDuLieu.ts) la résolvent.`);
+  if (!ctx.faitsDuLieu) throw new Error(`Condition « ${kind} » : aucun fait du lieu dans le contexte — seuls les contextes du combat, des sorts, des consommables, des Tests et du Flow d’un héros (\`faitsDuLieu\`, src/noyau/faitsDuLieu.ts) la résolvent.`);
   const faits = ctx.faitsDuLieu(qui);
   if (faits && !(fait in faits)) throw new Error(`Condition « ${kind} » : fait du lieu « ${fait} » absent du contexte`);
   return faits?.[fait];
@@ -827,6 +831,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (!a) return false;
       if (cond.is === 'groupe' || cond.is === 'neutre' || cond.is === 'ennemis') return a.camp === cond.is; // camp ABSOLU
       const other = cond.who === 'caster' ? ctx.target : ctx.caster; // RELATIF à l'autre acteur
+      if (cond.is === 'blesse') return !!other && !!a.blessePar?.includes(other.id);
       return !!other && relationBetween(a, other) === cond.is;
     }
     case 'has': {

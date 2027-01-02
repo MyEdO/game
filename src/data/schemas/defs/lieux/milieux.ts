@@ -13,6 +13,7 @@ import { ref } from '../../grammaire/ref';
 import { estDeNature, type IdDeMotif } from '../../motifs';
 import { passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { enumNomme } from '../../grammaire/valeurs/enums';
+import { circonstanceDuVentSchema, META_DE_LA_CIRCONSTANCE } from '../../grammaire/valeurs/circonstances';
 import { idDeMotifDeMilieuSchema } from '../../grammaire/valeurs/motifs';
 
 export const file = 'milieux.json';
@@ -35,6 +36,8 @@ const doc = document(
     passive: passifsDe().optional(),
     /** LDB 48 l.698 */
     bati: z.literal(true).optional(),
+    /** VDM 35 l.21 ; VDM 41 l.31 ; VDM 53 l.23 */
+    circonstance: circonstanceDuVentSchema,
   },
   {
     parent: { label: 'Milieu parent', inverseCodex: true, hint: 'Le milieu plus large qui contient celui-ci : une herbe de ce parent s’y trouve aussi' },
@@ -45,6 +48,7 @@ const doc = document(
     vitesseHorsPiste: { label: 'Vitesse hors-piste', hint: 'La part de sa vitesse qu’un voyageur garde hors des routes. Absente : celle de son parent, ou celle de la carte' },
     passive: { label: 'Effets passifs', hint: 'Ce que subit qui le traverse hors des routes. Absents avec la vitesse hors-piste : ceux de son parent' },
     bati: { label: 'Bâti', hint: 'Fait de main d’homme : aucune carte des caractéristiques naturelles ne le montre' },
+    circonstance: META_DE_LA_CIRCONSTANCE,
   },
   {
     codex: { keys: ['milieux'] },

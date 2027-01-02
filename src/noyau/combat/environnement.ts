@@ -12,7 +12,9 @@ import type { LignesDeDefense } from '../../engine/modeDeCombat';
 import { ligneDeRegle, ligneParSeuil } from '../../engine/reglesChiffrees';
 import { isEngaged, meleeReachRank } from '../../engine/engagement';
 import { grappleEnvMod } from '../../engine/grapple';
+import { couvertLePlusProtecteur } from '../../engine/cover';
 import { sizeGap, tailleCourante } from '../../engine/size';
+import { couvertPorte } from '../../engine/traits/dispatch';
 import { assiseFerme, surnombreDeLAttaque } from './surnombre';
 import { ancreDeLaScene, corpsDe, distanceDeContact, directionDesCorps } from '../monde/footprint';
 import { resolveQualities, lignesDuTestALObjet } from '../../engine/qualities/dispatch';
@@ -31,7 +33,7 @@ import { REACH_IDS } from '../../engine/items/arme';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import { lignesDeLaVisee } from './tirIndirect';
 import { isOutOfAction } from '../../engine/poseDesEtats';
-import { hasCondition } from '../../engine/conditions';
+import { estMenage, hasCondition } from '../../engine/conditions';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -172,7 +174,7 @@ export function attackEnv(
   const s = get();
   const scene = s.scene!;
   const cat = catalogueDu(s);
-  if (tempsSuspendu(target)) return { env: [], blocked: 'cibleInattaquable' };
+  if (tempsSuspendu(target) || (weapon.type === 'distance' && estMenage(target, attacker, cat))) return { env: [], blocked: 'cibleInattaquable' };
   if (!apercoit(attacker, target, cat, 'adversaire')) return { env: [], blocked: 'ligneDeVue' };
   // Environnement composé sur le combat où l'attaquant est DÉJÀ à sa case d'attaque (Charge/rejoindre) ; hors
   // bataille (série d'attaques subies, `serieSubie`), aucune file de combat.
@@ -211,7 +213,7 @@ export function attackEnv(
   // Le sol sous l'attaquant (`terrains.json › terrainDifficile`), sur le canal de sa rangée : LDB 14 l.82 ; CRB 036 l.167.
   const caseAttaquant = attacker.pos ?? caseCible;
   const sol = terrainEntree(terrainSousLeCorps(scene, caseAttaquant, cat), cat)?.terrainDifficile;
-  if (sol) poser(ligneDeRegle('neige-eau-terrain-difficile', sol, { canal }, cat));
+  if (sol && !reglesIgnorees(attacker, weapon, cat).has('neige-eau-terrain-difficile')) poser(ligneDeRegle('neige-eau-terrain-difficile', sol, { canal }, cat));
   if (scene.environment) env.push(...incomingAttackLines(target, canal, { attaquant: attacker, milieu: scene.environment }, cat)); // ADE II 21 l.502
   // Empoignade (LDB 14 l.167) : un attaquant NON partie à l'Empoignade, mêlée comme tir.
   poser(grappleEnvMod(attacker, target, enBataille?.combatants ?? [], cat));
@@ -244,7 +246,10 @@ export function attackEnv(
     // Commandant d'équipe (AA 86 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).
     poser(teamCommandMod(scene, attacker, weapon, battle.combatants));
-    couvrir(couvertContreLeTir(scene, (sansStructure) => (sansStructure ? regard(true) : los), attacker, corpsA!, corpsC!, target, battle.combatants, cat));
+    const capVise = capEnCombat(s, target.id);
+    const deFace = !capVise || !corpsVise || !isFlankOrRear(capVise, directionDesCorps(scene, corpsVise, corpsA!, cat));
+    couvrir(couvertLePlusProtecteur(couvertPorte(target.traits, deFace, cat),
+      couvertContreLeTir(scene, (sansStructure) => (sansStructure ? regard(true) : los), attacker, corpsA!, corpsC!, target, battle.combatants, cat)));
     obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.93)
     // Tir en bougeant (LDB 14 l.70 ; CRB 036 l.161) : sous `avantLeTir`, le seul déplacement déjà parcouru avant l'Action de
     // qui tient le tour ; sinon si l'on bouge ET tire au même Round. Le Mouvement étant
@@ -307,7 +312,7 @@ export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant:
   const sol = s.scene ? terrainEntree(terrainSousLeCorps(s.scene, caseDuDefenseur, cat), cat)?.terrainDifficile : undefined;
   const esquive = [
     ...mountedDodgeMods(s.battle?.combatants ?? [], defenseur, cat),
-    ...(sol === 'profond' ? [ligneDeRegle('neige-eau-terrain-difficile', 'esquive-en-terrain-profond', undefined, cat)].filter((l) => l !== null) : []),
+    ...(sol === 'profond' && !reglesIgnorees(defenseur, armeDeParade, cat).has('neige-eau-terrain-difficile') ? [ligneDeRegle('neige-eau-terrain-difficile', 'esquive-en-terrain-profond', undefined, cat)].filter((l) => l !== null) : []),
   ];
   if (!attaquant) return { parade: [], esquive };
   const enBataille = s.battle && withAttackerAt(s.battle, attaquant);

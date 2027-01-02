@@ -25,6 +25,7 @@ import { offreDesOptions } from '../noeudDeChoix';
 import type { OptionDuNoeud } from '../noeudDeChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
+import { faitsDuLieu } from '../faitsDuLieu';
 import { compagnieDeLaPlace, membreParId, placeDuHeros, detentionDe } from '../compagnies';
 import type { PlaceDuHeros } from '../compagnies';
 import { entreeDeSansObjet } from '../../engine/journal';
@@ -45,9 +46,9 @@ export function ccDuPorteurDuFlow(get: Get, porteur: PorteurDuFlow | undefined):
   const s = get();
   const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
   const cc = !place ? condCtx(get) : porteur?.pourSaCompagnie ? conditionCtxDe(s, compagnieDeLaPlace(s, place)) : ccDuHeros(s, place);
-  const rune = porteur?.ouvrage === undefined ? undefined : membreParId(s, porteur.heroId)?.ouvrages?.find((o) => o.uid === porteur.ouvrage)?.rune;
+  const pose = porteur?.ouvrage === undefined ? undefined : membreParId(s, porteur.heroId)?.ouvrages?.find((o) => o.uid === porteur.ouvrage)?.pose;
   const cuvee = porteur?.cuvee;
-  return { ...cc, ...(rune ? { ouvrage: rune } : {}), ...(cuvee ? { cuvee } : {}) };
+  return { ...cc, ...(pose ? { ouvrage: pose } : {}), ...(cuvee ? { cuvee } : {}) };
 }
 
 /** Ce que le journal dit du premier de `heros` qu'un Talent dispense du Test `test` (`talentQuiDispense`) ; `undefined` : il se jette. CRB 021 l.93 */
@@ -62,9 +63,9 @@ export function dispenseDuFlow(s: EtatDeJeu & CatalogueDeLaPartie, heros: readon
 
 /** Le contexte de Condition du héros de la place `place`, jugé sur lui seul (`ccDuTesteur`) sous le contexte de la
  *  compagnie de sa place (`compagnieDeLaPlace`) : le Flow qu'il porte, l'étape d'Ambition qu'il porte, l'offre qu'il
- *  prend ; un détenu y est au lieu de sa geôle, hors de l'Événement d'un établissement. MyEdO/game#7012 ; MyEdO/game#7019 ; MyEdO/game#7105 */
+ *  prend, aux faits du lieu où il se tient ; un détenu y est au lieu de sa geôle, hors de l'Événement d'un établissement. MyEdO/game#7012 ; MyEdO/game#7019 ; MyEdO/game#7105 */
 export function ccDuHeros(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, place: PlaceDuHeros): ConditionCtx {
-  const cc = ccDuTesteur(conditionCtxDe(s, compagnieDeLaPlace(s, place)), place.heros, catalogueDu(s));
+  const cc = { ...ccDuTesteur(conditionCtxDe(s, compagnieDeLaPlace(s, place)), place.heros, catalogueDu(s)), faitsDuLieu: () => faitsDuLieu(() => s).duCorps(place.heros) };
   const geole = s.interlude?.bienEnJeu ? undefined : detentionDe(s, place.heros.id)?.lieu.lieu;
   return geole === undefined || !cc.monde ? cc : { ...cc, monde: { ...cc.monde, lieuEvalue: geole } };
 }

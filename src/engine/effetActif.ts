@@ -71,6 +71,9 @@ export interface ConditionInstance {
     blesse?: true;
     /** La partie de la coque que ce pion touche. MDG 68 l.24 */
     emplacement?: string;
+    /** L'id de qui tient ce pion par sa parole : le porteur ne fait que l'écouter, et le pion tombe quand il se tait (`taireLaParole`).
+     *  LDB 10 l.95 */
+    parole?: string;
   })[];
   /** id de l'État (slug d'etats.json) — ≠ libellé (résolu à l'affichage via `conditionLabel`). */
   id: ConditionId;
@@ -260,9 +263,10 @@ export interface ActiveEffect {
   surDissipation?: true;
   /** Le geste que CET effet offre à son porteur tant qu'il dure (op `gesteOffert`, verbe `jouerLeGesteOffert`) ; `rouvre` : la
    *  minute de jeu avant laquelle, résolu, il ne se rejoue pas ; `joueAuRound` : le Round où il s'est joué gratuitement ;
+   *  `prix` : les DR que celui d'un petit prodige prend à la réserve de Focalisation (`payerLeProdige`, ADE3 79 l.7) ;
    *  `cumul` : son Test étendu, sa cible tirée et le DR déjà cumulé. MSRC 10 l.113 ; ZI 49 l.109 ; LDB 13 l.106 ; RM 48 l.83 */
   gesteOffert?: Omit<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'gesteOffert' }>, 'op' | 'sansEcheance' | 'cumul'>
-    & { rouvre?: number; joueAuRound?: number; cibles?: readonly string[]; cumul?: { cible: number; total: number; atteint: import('./flowCore').Flow } };
+    & { prix?: number; rouvre?: number; joueAuRound?: number; cibles?: readonly string[]; cumul?: { cible: number; total: number; atteint: import('./flowCore').Flow } };
   /** CET effet tient son porteur hors du jeu tant qu'il dure (op `retirerDuJeu`), jusqu'à l'incantation suivante du même Sort
    *  (`prochaineIncantation`), la mort du lanceur jouant alors `siLanceurMort`. VDM 45 l.25 ; VDM 57 l.148-154 */
   retireDuJeu?: { prochaineIncantation?: true; siLanceurMort?: import('./flowCore').Flow };
@@ -495,7 +499,7 @@ export interface ActiveEffect {
    *  `radiusM` du porteur subit `mod` au Test d'incantation ; `sorts` : ceux-là seuls. HEPG 37 l.71 */
   castWard?: { radiusM: number; mod: number; sorts?: readonly string[] };
   /** Ce que l'op `phenomene` pose ou neutralise, lu par `magieDuLieu`. HEPG 42 l.51-53, l.71, l.81 */
-  phenomene?: { pose?: NonNullable<import('./magicEnvironment').MagicEnvironment['poses']>[number]; neutralise?: readonly string[]; fluxSansMaitre?: true; auLieu?: true };
+  phenomene?: { pose?: NonNullable<import('./magicEnvironment').MagicEnvironment['poses']>[number]; neutralise?: readonly string[]; fluxSansMaitre?: true; circonstance?: import('./domainAttributes').CirconstanceDuVent; auLieu?: true };
   /** Aura de combat posée par l'op `aura` (LRCC 23 l.409), projetée par `aurasDuCombat` comme celle d'un Trait. */
   aura?: Omit<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'aura' }>, 'op'>;
   /** Le porteur SUFFOQUE (Noyade et Suffocation, LDB 18 l.344 — Ombres étrangleuses,

@@ -49,6 +49,8 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'freeReroll': return t('op.relancesAuPlafond', { name });
     case 'sinMod': return t('op.sansPecheARetirer', { name });
     case 'penitenceAchevee': return t('op.sansPenitenceDue', { name });
+    case 'oublierLesCauchemars': return t('op.sansCauchemarAOublier', { name });
+    case 'testDActivite': return t('op.testDActiviteDejaFait', { name });
     case 'retirerLIvresse': return t('op.sansIvresseARetirer', { name });
     case 'consacrerLeCorps': return t('op.corpsDejaConsacre', { name });
     case 'ranimer': return t('op.sansMortARanimer', { name });

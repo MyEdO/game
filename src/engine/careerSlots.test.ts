@@ -21,6 +21,7 @@ import {
   competenceDeGain,
   type EmplacementsDuNiveau,
 } from './careerSlots';
+import { garanti } from '../lib/garanti';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { specLabel } from '../data/schemas/catalogue/libelles';
@@ -252,8 +253,8 @@ describe('wildcardSpecs — pool d’un joker (SOURCE UNIQUE créateur + avancem
   it('Magie des Arcanes → ids de domaine (specs id-based, data-driven)', () => {
     expect(wildcardSpecs(joker('magie-des-arcanes'), 'talent', cat)).toEqual(expect.arrayContaining(['feu', 'ombres', 'metal']));
   });
-  it('Magie du Chaos → ids nurgle / slaanesh / tzeentch', () => {
-    expect(wildcardSpecs(joker('magie-du-chaos'), 'talent', cat).sort()).toEqual(['nurgle', 'slaanesh', 'tzeentch']);
+  it('Magie du Chaos → les dieux du Chaos, et le Chaos Indivisible (EDOC 102 l.5)', () => {
+    expect(wildcardSpecs(joker('magie-du-chaos'), 'talent', cat).sort()).toEqual(['chaos-indivisible', 'nurgle', 'slaanesh', 'tzeentch']);
   });
   it('Invocation → cultes (ids)', () => {
     expect(wildcardSpecs(joker('invocation'), 'talent', cat)).toContain('sigmar');
@@ -313,9 +314,15 @@ describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 10 l.190
     expect(arcaneDomainGate(h, 'metal', cat).ok).toBe(true);
   });
 
-  it('Domaine sombre : autorisé EN PLUS d\'un Domaine non sombre, même hors carrière elfe (VDM 10 l.192)', () => {
+  it('Domaine sombre : autorisé EN PLUS d\'un Domaine non sombre, d’un maître ou d’un grimoire (VDM 10 l.192, LDB 46 l.180)', () => {
     const h = hero({ talents: [domainTalent('feu')] });
-    expect(arcaneDomainGate(h, 'necromancie', cat).ok).toBe(true);
+    const necromancien = hero({ talents: [domainTalent('necromancie')] });
+    const livre = (sort: string) => hero({ items: [{ uid: 'g', label: 'Grimoire', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: [sort], qualities: [], enc: 0, equipped: false }] });
+    const noir = garanti(cat['spells.json'].find((s) => s.domain?.id === 'necromancie' && s.cn != null), 'necromancie', 'Sort').id;
+    const vu = (...groupe: Combatant[]) => arcaneDomainGate(h, 'necromancie', cat, [h, ...groupe]);
+    const sansMaitre = { ok: false, reason: { motif: 'darkNeedsTeacher' } };
+    expect([vu(), vu(hero({ talents: [domainTalent('demonologie')] })), vu(livre(FEU_SPELLS[0]))]).toEqual([sansMaitre, sansMaitre, sansMaitre]);
+    expect([vu(necromancien), vu(livre(noir))]).toEqual([{ ok: true }, { ok: true }]);
   });
 
   it('REFUSÉ : un Domaine sombre ne peut pas être le PREMIER Domaine appris (LDB 46 l.180 : « en plus d\'un autre Domaine »)', () => {

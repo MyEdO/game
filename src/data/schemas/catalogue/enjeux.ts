@@ -48,7 +48,7 @@ export type CleDEnjeuSaisie = StakeKey & { dataset: Exclude<StakeDataset, 'etat'
 
 /** Catégories d'entrée à pool NOMMÉES une à une, à côté de celles des tables tirées (`estDansLePool`). */
 const CATEGORIES_NOMMEES_A_POOL = [
-  'symptoms', 'seaShanties', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables', 'arcanePhenomena',
+  'symptoms', 'seaShanties', 'petitsProdiges', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables', 'arcanePhenomena',
   'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'rangeesDeCritiqueDeCoque', 'imparfaiteRows', 'actions', 'domains', 'gods', 'motivations', 'sortesDAmbition', 'jauges', 'optionsDeCreation', 'voiesDeDeplacement', 'plansDeCarriere', 'pregens',
   'profilsDeVoyage', 'weatherConditions', 'reglesOptionnelles', 'stations', 'lieuxServices', 'methodesDIntrigue', 'navalTraits',
 ] as const satisfies readonly CleCodex[];

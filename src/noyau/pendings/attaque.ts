@@ -2,6 +2,7 @@ import type { HitLocation, Weapon, Combatant } from '../../engine/types';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Pt } from '../monde/path';
 import type { Dir8 } from '../../geometry/dir8';
+import type { CampDeLaRencontre } from '../../engine/relations';
 import type { AttackResult, LignesDeDefense, DerivationDeTouche } from '../../engine/modeDeCombat';
 import type { ReactionDeBouclier } from './test';
 import type { SuiteDeCoup } from './coup';
@@ -75,8 +76,8 @@ export type AttaqueDue = {
   tourbillon?: boolean;
   /** L'id de la manœuvre déclarée AVANT le jet (`manoeuvreOfferte`), que porte l'arme du coup (`attackWeaponOf`). AA 85 l.9, l.28 */
   manoeuvre?: string;
-  /** La Localisation que l'attaquant choisit APRÈS le jet, au palier de sa manœuvre (`localisationAuPalier`). AA 85 l.13 */
-  localisationAuPalier?: HitLocation;
+  /** La Localisation que l'attaquant choisit APRÈS le jet, au palier de sa manœuvre ou par son Talent (`localisationsAChoisir`). AA 85 l.13 ; LDB 10 l.492 */
+  localisationChoisie?: HitLocation;
   /** La Localisation donnée au Critique d'un jet forcé qui frappe au hasard (`localiserLeCritique`) ; sur la cible visée, elle
    *  est à son échange (`result.critLocation`). LDB 17 l.68 */
   lieuDuCritique?: HitLocation;
@@ -106,6 +107,8 @@ export type AttaqueDue = {
    *  directe « primaire » ni Critique par victime ; `targetId` n'est que la cible-REPÈRE de la bande de
    *  portée/du DR (l'ennemi le plus proche de l'impact). Absent → tir direct (STRICTEMENT inchangé). */
   center?: Pt;
+  /** Les Rounds dont l'attaquant règle la mèche de l'arme qu'il lance, 0 pour un éclat à l'impact. LRCC 21 l.121 */
+  retard?: number;
   /** Marqueur de pilonnage indirect (cf. `center`) — la résolution du coup frappe l'aire au lieu d'une touche directe. */
   siege?: boolean;
 } & (
@@ -121,6 +124,9 @@ export type AttaqueDue = {
 export type AttaqueEnCours = AttaqueDue & PendingBase;
 /** L'attaque dont le jet est tombé. */
 export type AttaqueJetee = AttaqueEnCours & { result: AttackResult };
+
+/** Le coup d'un engin dont l'étape règle le retard, sur la victime déjà désignée. LRCC 21 l.121 */
+export interface RetardDuCoup { pa: AttaqueJetee; victimeId?: string }
 /** Pilonnage INDIRECT EN COURS (« viser une case », AA 78 l.33/35) : une pièce indirecte SERVIE attend le
  *  POINT D'IMPACT au sol — placeur de zone PARTAGÉ (`placingZoneOf` source 'siege', même gabarit que les
  *  sorts de zone). Le clic-case → `poserLePointDImpact` ouvre la fenêtre du tir. */
@@ -159,3 +165,6 @@ export interface PendingDualStrike {
   offWeaponUid: string;
   jet: number;
 }
+
+/** Une embuscade tendue à l'ouverture d'un combat : le camp qu'elle surprend, et celui qui la tend. LDB 13 l.67 */
+export interface EmbuscadeTendue { surpris: CampDeLaRencontre; embusque: CampDeLaRencontre }

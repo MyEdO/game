@@ -6324,5 +6324,454 @@
         "id": "tables-de-personnage"
       }
     }
+  },
+  {
+    "id": "mercenaire",
+    "type": "generateurs",
+    "label": "Mercenaire",
+    "source": {
+      "book": "aux-armes",
+      "page": 115,
+      "note": "AA 74 l.95-234"
+    },
+    "etapes": [
+      {
+        "id": "particularite",
+        "label": "Particularité physique",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "mercenaire-particularite",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "personnalite",
+        "label": "Trait de personnalité",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "mercenaire-personnalite",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "variante",
+        "label": "Variante",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "mercenaire-variante",
+            "type": "table"
+          }
+        }
+      }
+    ],
+    "sortie": {
+      "genre": "heros",
+      "aGages": true,
+      "vues": [
+        "particularite",
+        "personnalite"
+      ],
+      "rule": {
+        "id": "mercenaires-differents"
+      }
+    }
+  },
+  {
+    "id": "grimoire-aleatoire",
+    "type": "generateurs",
+    "label": "Grimoire aléatoire",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 166,
+      "note": "VDM 76 l.81-95"
+    },
+    "maison": "« Arcane » (VDM 76 l.85) : les Sorts d’Arcane sans Domaine. « Sort Mineur ou relancez » (VDM 76 l.86) : des Sorts mineurs. « Magie noire ou du Chaos » (VDM 76 l.95) : la Nécromancie, la Démonologie ou Dhar, au dé. Quand il y a moins de Sorts au NI maxi que le nombre tiré, tous y sont. « Relancez deux fois » : deux jets, où ce même résultat ne rouvre rien et un doublon ne compte qu’une fois.",
+    "etapes": [
+      {
+        "id": "type",
+        "label": "Type",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "grimoire-type",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "nombre",
+        "label": "Nombre de Sorts",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "grimoire-nombre-de-sorts",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "ni-maxi",
+        "label": "NI maxi",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "grimoire-ni-maxi",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "domaine",
+        "label": "Domaine",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "grimoire-domaine",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "particularite-1",
+        "label": "Particularité 1",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "grimoire-particularite-1",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "particularite-2",
+        "label": "Particularité 2",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "grimoire-particularite-2",
+            "type": "table"
+          }
+        }
+      }
+    ],
+    "sortie": {
+      "genre": "grimoire",
+      "count": {
+        "etape": {
+          "id": "nombre"
+        },
+        "parRangee": {
+          "grimoire-sorts-3": 3,
+          "grimoire-sorts-4": 4,
+          "grimoire-sorts-5": 5,
+          "grimoire-sorts-6": 6
+        }
+      },
+      "niMax": {
+        "etape": {
+          "id": "ni-maxi"
+        },
+        "parRangee": {
+          "grimoire-ni-3": 3,
+          "grimoire-ni-4": 4,
+          "grimoire-ni-5": 5,
+          "grimoire-ni-6": 6,
+          "grimoire-ni-7": 7,
+          "grimoire-ni-8": 8,
+          "grimoire-ni-9": 9,
+          "grimoire-ni-10": 10,
+          "grimoire-ni-12": 12
+        }
+      },
+      "fonds": {
+        "etape": {
+          "id": "domaine"
+        },
+        "parRangee": {
+          "grimoire-domaine-arcane": {
+            "communs": true
+          },
+          "grimoire-domaine-mineur": {
+            "mineurs": true
+          },
+          "grimoire-domaine-lumiere": {
+            "domains": [
+              {
+                "id": "lumiere"
+              }
+            ]
+          },
+          "grimoire-domaine-metal": {
+            "domains": [
+              {
+                "id": "metal"
+              }
+            ]
+          },
+          "grimoire-domaine-vie": {
+            "domains": [
+              {
+                "id": "vie"
+              }
+            ]
+          },
+          "grimoire-domaine-cieux": {
+            "domains": [
+              {
+                "id": "cieux"
+              }
+            ]
+          },
+          "grimoire-domaine-ombres": {
+            "domains": [
+              {
+                "id": "ombres"
+              }
+            ]
+          },
+          "grimoire-domaine-mort": {
+            "domains": [
+              {
+                "id": "mort"
+              }
+            ]
+          },
+          "grimoire-domaine-feu": {
+            "domains": [
+              {
+                "id": "feu"
+              }
+            ]
+          },
+          "grimoire-domaine-bete": {
+            "domains": [
+              {
+                "id": "bete"
+              }
+            ]
+          },
+          "grimoire-domaine-noire": {
+            "domains": [
+              {
+                "id": "necromancie"
+              },
+              {
+                "id": "demonologie"
+              },
+              {
+                "id": "dhar"
+              }
+            ]
+          }
+        }
+      },
+      "apports": [
+        {
+          "etape": {
+            "id": "type"
+          },
+          "parRangee": {
+            "grimoire-livre": {},
+            "grimoire-feuilles": {
+              "qualities": [
+                {
+                  "id": "feuilles-volantes"
+                }
+              ]
+            },
+            "grimoire-rouleau-long": {
+              "qualities": [
+                {
+                  "id": "rouleau-en-longueur"
+                }
+              ]
+            },
+            "grimoire-rouleau-large": {
+              "qualities": [
+                {
+                  "id": "rouleau-en-largeur"
+                }
+              ]
+            },
+            "grimoire-boite": {
+              "qualities": [
+                {
+                  "id": "boite-a-parchemins"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "particularite-1"
+          },
+          "parRangee": {
+            "grimoire-inclut": {
+              "qualities": [
+                {
+                  "id": "sorts-d-arcane-et-mineurs"
+                }
+              ],
+              "ajoute": {
+                "communs": true,
+                "mineurs": true
+              }
+            },
+            "grimoire-mal-ecrit": {
+              "qualities": [
+                {
+                  "id": "mal-ecrit"
+                }
+              ]
+            },
+            "grimoire-terriblement-mal-ecrit": {
+              "qualities": [
+                {
+                  "id": "terriblement-mal-ecrit"
+                }
+              ]
+            },
+            "grimoire-clair": {
+              "qualities": [
+                {
+                  "id": "clair-et-elegant"
+                }
+              ]
+            },
+            "grimoire-notes-soignees": {
+              "qualities": [
+                {
+                  "id": "notes-d-apprentissage"
+                }
+              ]
+            },
+            "grimoire-autres-notes": {
+              "qualities": [
+                {
+                  "id": "autres-notes"
+                }
+              ]
+            },
+            "grimoire-code": {
+              "qualities": [
+                {
+                  "id": "code"
+                }
+              ]
+            },
+            "grimoire-faux": {
+              "qualities": [
+                {
+                  "id": "faux-grimoire"
+                }
+              ]
+            },
+            "grimoire-incomplet": {
+              "qualities": [
+                {
+                  "id": "incomplet"
+                }
+              ]
+            },
+            "grimoire-abime": {
+              "qualities": [
+                {
+                  "id": "abime"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "etape": {
+            "id": "particularite-2"
+          },
+          "parRangee": {
+            "grimoire-cuir": {
+              "qualities": [
+                {
+                  "id": "cuir-traite"
+                }
+              ]
+            },
+            "grimoire-serrure": {
+              "qualities": [
+                {
+                  "id": "grimoire-verrouille"
+                }
+              ]
+            },
+            "grimoire-serrure-et-alarme": {
+              "qualities": [
+                {
+                  "id": "grimoire-verrouille"
+                },
+                {
+                  "id": "alarme-magique"
+                }
+              ]
+            },
+            "grimoire-decore": {
+              "qualities": [
+                {
+                  "id": "couverture-decoree"
+                }
+              ]
+            },
+            "grimoire-recherche": {
+              "qualities": [
+                {
+                  "id": "grimoire-vole"
+                }
+              ]
+            },
+            "grimoire-materiau": {
+              "qualities": [
+                {
+                  "id": "materiau-inhabituel"
+                }
+              ]
+            },
+            "grimoire-autre-matiere": {
+              "qualities": [
+                {
+                  "id": "feuilles-d-une-autre-matiere"
+                }
+              ]
+            },
+            "grimoire-connu": {
+              "qualities": [
+                {
+                  "id": "grimoire-repute"
+                }
+              ]
+            },
+            "grimoire-corrupteur": {
+              "qualities": [
+                {
+                  "id": "malepierre-cousue"
+                }
+              ]
+            },
+            "grimoire-a-aiguilles": {
+              "qualities": [
+                {
+                  "id": "grimoire-piege"
+                }
+              ]
+            },
+            "grimoire-relance": {
+              "relances": 2
+            }
+          }
+        }
+      ]
+    }
   }
 ]

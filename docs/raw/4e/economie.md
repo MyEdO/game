@@ -77,6 +77,15 @@ Un Personnage reçoit des Possessions par sa Classe et sa Carrière, et en acqui
 1. **Test d'Art (Gravure)** pour la matrice. (LDB 58 l.54)
 2. **Test de Métier (Forgeron)** pour frapper les pièces, en général avec un aide. (LDB 58 l.54)
 
+**Le faussaire de métier** s'y prend en deux jours de travail : (DSLF 041 l.83)
+
+1. **Le moule**, un par pièce imitée : Test de Métier (Artiste ou Forgeron) Difficile (−20). Il ressert. (DSLF 041 l.83)
+2. **La frappe** : un quart d'once de métal par pièce, puis un Test de Métier (Artiste ou Forgeron) Intermédiaire (+0), pour 50 pièces au plus. Raté, les pièces portent un défaut visible : les écouler demande un Test d'Escamotage opposé à la Perception. (DSLF 041 l.83)
+
+- **Un marchand qui les voit** les refuse, sans crier le plus souvent ; un récidiviste finit dénoncé. (DSLF 041 l.85)
+
+**Faux documents et sceaux :** le faussaire doit connaître l'original, puis réussir un Test d'Art (Calligraphie, Gravure ou Sculpture) Complexe (−10), en une semaine de travail par défaut. Réussi, seul un Test de Perception Très difficile (−30) reconnaît le faux ; raté, un Test de Perception Intermédiaire (+0) y suffit. (DSLF 041 l.91)
+
 - **Avec plus de métal précieux**, elle est plus dure à repérer. Avec moins d'un cinquième, bien plus facile. (LDB 58 l.54)
 - **Rogner une pièce**, c'est limer un peu d'or ou d'argent sur son bord. Un Test d'Évaluation le voit, plus facile si elle est très rognée. (LDB 58 l.58)
 

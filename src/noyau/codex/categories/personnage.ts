@@ -10,6 +10,7 @@ import {
   ETATS_DU_CODEX,
   advancementRow,
   charRefRows,
+  chips,
   depuisEnveloppe,
   fact,
   facts,
@@ -57,7 +58,7 @@ import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated'
 const testDuTalent = (test: EntreeDuDataset<'talents'>['test'], cat: Catalogue): CodexFact | null => {
   const f = fact('codex.fiche.test', test?.raw ?? humanizeDonneDuTest(test ?? undefined, ETATS_DU_CODEX, cat));
   const [seule, autre] = test?.matches ?? [];
-  return f && seule?.skill && !autre && !seule.manual
+  return f && seule?.skill && !autre
     ? { ...f, kref: { category: 'skills', id: seule.skill.id, label: refLabelAuCatalogue('skills', { id: seule.skill.id }, undefined, cat) } } : f;
 };
 
@@ -228,7 +229,9 @@ export const CATEGORIES_PERSONNAGE = {
         meta: facts(fact('codex.fiche.statut', careerStatusRange(levels))),
         tabs: () => [
           ...(levelSections.length ? [{ title: tr('codex.fiche.progression'), sections: levelSections }] : []),
-          ...sections(...sectionsDesFlows(fichierCarrieres, c, ['avantLesRevenus', 'suiteDesRevenus'], cat)).map((s) => ({ title: s.title, sections: [s] })),
+          ...sections(chips(tr('codex.fiche.sortsPermis'), (c.talentsBornes ?? []).flatMap(({ talent, spells }): CodexRow[] => [
+            { t: 'sub', label: refLabelAuCatalogue('talents', talent, undefined, cat) }, ...spells.map((id) => idRefRow('spells', id, undefined, undefined, cat)),
+          ])), ...sectionsDesFlows(fichierCarrieres, c, ['avantLesRevenus', 'suiteDesRevenus'], cat)).map((s) => ({ title: s.title, sections: [s] })),
           ...reverseSections('careers', c.id, bibliotheque, cat).map((s) => ({ title: s.title, sections: [s] })), // Races y accédant
         ],
       }, cat);
@@ -367,7 +370,7 @@ export const CATEGORIES_PERSONNAGE = {
     build: (bibliotheque, cat) => collectionDuCatalogue('skills', cat).map((s) => depuisEnveloppe(s, {
       sub: join(CHAR_LABELS[s.characteristic], valeurFR(fichierCompetences, 'acces', s.acces)),
       meta: facts(fact('codex.fiche.caracteristique', CHAR_LABELS[s.characteristic]), fact('codex.fiche.acces', valeurFR(fichierCompetences, 'acces', s.acces)), fact('codex.fiche.specialisations', specsFact('skills', s, cat))),
-      sections: () => sections(...reverseSections('skills', s.id, bibliotheque, cat)),
+      sections: () => sections(passiveSection(s.passive, undefined, cat), ...reverseSections('skills', s.id, bibliotheque, cat)),
     }, cat)),
   },
   talents: {

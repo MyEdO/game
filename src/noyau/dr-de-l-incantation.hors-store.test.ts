@@ -85,8 +85,8 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
     return garanti(banc.getState().party[0], 'A', 'mage du banc');
   };
   const sort = (id: string) => garanti(entreeDe('spells', id, cat), id, 'sort de fixture');
-  const incanter = (c: Combatant, id: string, de: number) => resolveCasting(c, sort(id), d100(deFixe(de)), 'intermediaire', 0, {}, {}, {}, [], cat);
-  const focaliser = (c: Combatant, id: string, de: number) => resolveFocus(c, sort(id), deFixe(de), 'intermediaire', false, 0, {}, {}, cat);
+  const incanter = (c: Combatant, id: string, de: number) => resolveCasting(c, sort(id), d100(deFixe(de)), 'intermediaire', 0, {}, {}, [], cat);
+  const focaliser = (c: Combatant, id: string, de: number) => resolveFocus(c, sort(id), deFixe(de), 'intermediaire', false, 0, {}, cat);
   /** Le DR que `talents` ajoutent à la mesure `f`. */
   const apport = (talents: string[], f: (c: Combatant) => number, domaines?: string[]) => f(poser(mage(talents, domaines))) - f(poser(mage([], domaines)));
   const simple = (jet: Pick<JetDeTest, 'teste'>) => (c: Combatant) =>
@@ -230,7 +230,7 @@ it('l’inversion garde le DR du porteur (cœur 4e)', () => {
     } as never);
     banc = ouvrirLeBanc({ catalogue: cat });
     banc.setState({ party: [c], battle: { combatants: [c, combattantDeTest({ id: 'E', camp: 'ennemis' })], log: [], order: ['A', 'E'], turn: 0, round: 1 } } as never);
-    const jeter = (de: number) => resolveCasting(c, garanti(entreeDe('spells', FEU, cat), FEU, 'sort'), d100(deFixe(de)), 'intermediaire', 0, {}, {}, {}, [], cat);
+    const jeter = (de: number) => resolveCasting(c, garanti(entreeDe('spells', FEU, cat), FEU, 'sort'), d100(deFixe(de)), 'intermediaire', 0, {}, {}, [], cat);
     banc.setState({ ...incantationPosee({ casterId: 'A', targetId: 'E', spellId: FEU, missile: false, result: jeter(71) }) } as never);
     FLOWS.cascade.inverser(banc.getState, banc.setState, idDeLIncantation(banc.getState()));
     const r = garanti(incantationEnCours(banc.getState())?.result, 'A', 'jet inversé');

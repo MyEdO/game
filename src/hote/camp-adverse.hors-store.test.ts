@@ -17,7 +17,7 @@ import type { ProfilDeCompagnie } from '../noyau/profilsDeCompagnie';
 import { ouvrirLeLancement, tenueDesJetons, type PartieOuverte } from './partie';
 import { rouvrirParLeJeu } from './sauvegardes.testkit';
 import { jouerLaRencontre } from './rencontre';
-import { heros } from '../noyau/herosDeRencontre.testkit';
+import { herosMefiant } from '../noyau/herosDeRencontre.testkit';
 import { buildScene } from '../noyau/mapSpec';
 import type { Combatant, Scene } from '../noyau/index';
 import type { EntreeEnScene } from '../noyau/lancementDeScenario';
@@ -70,7 +70,7 @@ function lisiere(): Scene {
 /** La partie lancée au départ : la Bande, six héros au groupe, et les Candidats, six héros en réserve. */
 function composee(): PartieOuverte & { bande: string; candidats: string } {
   const depart = buildScene({ id: 'depart', label: 'Départ', size: [8, 8], terrain: 'herbe', heroStart: [2, 2], ambientLight: 'jour' });
-  const o = ouvrirLeLancement(ENTREES, JEU, () => ({ party: ids(TAILLE, 'b').map((id) => heros(id, 45, ['epee-batarde'])), scene: depart, projet: null }), () => {});
+  const o = ouvrirLeLancement(ENTREES, JEU, () => ({ party: ids(TAILLE, 'b').map((id) => herosMefiant(id, 45, ['epee-batarde'])), scene: depart, projet: null }), () => {});
   const { bande, candidats } = deuxCompagnies(o.partie.etat);
   for (const id of ids(TAILLE, 'c')) o.partie.etat().recruterLeHeros(engage(id), candidats);
   return { ...o, bande, candidats };

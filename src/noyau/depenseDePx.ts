@@ -40,8 +40,7 @@ import { modeleDe } from '../engine/modeleDeProgression';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
-import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { refusDepensePx } from './verrousDeFiche';
+import { refusDepensePx, type EtatDeLaDepense } from './verrousDeFiche';
 import type { Combatant } from '../engine/types';
 import { perteDeLaMainPrincipale } from '../engine/bras';
 import { penaliteDeMainSecondaire } from '../engine/modeDeCombat';
@@ -76,7 +75,7 @@ function refusDeCompetenceHorsCarriere(hero: Combatant, competence: RefDesignee,
 /** Refus d'acquérir le Talent (id, spec) propre au Talent : prise fermée (`refusDeLaPrise`), puis Domaine
  *  arcanique réservé à d'autres Groupes (`domaineOuvertAuxGroupes`, TT 11 l.25-57) ou refusé (`arcaneDomainGate`, LDB 46 l.180), après l'accès réservé du Talent (`when`), dont chaque Condition manquante est nommée (HEPG 35 l.37). Verdict UNIQUE d'`acheterLeTalent` et de la vue
  *  d'avancement ; le combat et les PX se refusent à part (`refusDepensePx`). */
-export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus(), groupe: readonly Combatant[] = [hero]): RaisonDuRefus | null {
   const quoi = { talent: { id: talentId, spec } };
   const prise = refusDeLaPrise(hero, { id: talentId, spec }, cat);
   if (prise) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: prise };
@@ -86,7 +85,7 @@ export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: 
   if (manque.length) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'conditionsManquantes', texte: dataLabel(garanti(refus, talentId, 'refus du Talent').texte), manque } };
   if (spec == null || !grantsArcaneDomain) return null;
   if (!domaineOuvertAuxGroupes(spec, groupesDe(hero, cat), cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'interditALEspece' } };
-  const gate = arcaneDomainGate(hero, spec, cat);
+  const gate = arcaneDomainGate(hero, spec, cat, groupe);
   return gate.ok ? null : { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: gate.reason };
 }
 
@@ -119,7 +118,7 @@ export function entrainementDeLaMain(heros: Combatant, cat: Catalogue) {
  *  Verdict UNIQUE d'`acheterLaCaracteristique`, d'`acheterLaCompetence` et de la vue d'avancement. LDB 07 l.89 ;
  *  CRB 018 l.69 */
 export function refusDAugmentation(
-  s: Pick<Jeu, 'battle' | 'flags'> & Partial<CatalogueDeLaPartie>, hero: Combatant, cible: CibleDAugmentation, inCareer: boolean, remise = 0,
+  s: EtatDeLaDepense & Pick<Jeu, 'flags'>, hero: Combatant, cible: CibleDAugmentation, inCareer: boolean, remise = 0,
   c = coutDeLAugmentation(hero, cible, inCareer, remise, catalogueDu(s)),
 ): RaisonDuRefus | null {
   const cat = catalogueDu(s);
@@ -204,7 +203,7 @@ export const memeClasse = (hero: Combatant, careerId: string, cat: Catalogue): b
  *  l'appelant), même Classe, entrée visée (`alternatif` : son id, absent pour le niveau d'origine) existante et ouverte, carrière
  *  prolongée à son rang, Talent que son parcours devrait donner, Saut de Niveau (`regleDeProgression`). LDB 07 l.137-148 ;
  *  CRB 021 l.171 ; #7492 */
-export function contexteDeChangement(hero: Combatant, newCareer: string, newLevel: number, completed: boolean, cat: Catalogue = catalogueDuProcessus(), alternatif?: string): CareerChangeContext {
+export function contexteDeChangement(hero: Combatant, newCareer: string, newLevel: number, completed: boolean, cat: Catalogue = catalogueDuProcessus(), alternatif?: string, parActivite = false): CareerChangeContext {
   const cible = niveauVise(newCareer, newLevel, alternatif, cat);
   return {
     completed,
@@ -218,14 +217,15 @@ export function contexteDeChangement(hero: Combatant, newCareer: string, newLeve
     gmJump: regleDeProgression(hero, 'progression-saut-de-niveau', cat),
     especeFermee: especeFermee(hero, newCareer, cat),
     factionFermee: factionFermee(hero, newCareer, cat),
+    parActivite,
   };
 }
 
 /** Refus de changer de Carrière vers l'entrée visée (`contexteDeChangement`) : combat, cible fermée (`validateCareerChange`),
  *  puis PX — la raison que rend `changerDeCarriere`, ou `null`. Verdict UNIQUE du geste et de la vue d'avancement. */
 export function refusDeChangerDeCarriere(
-  s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number, completed: boolean, alternatif?: string,
+  s: EtatDeLaDepense, hero: Combatant, newCareer: string, newLevel: number, completed: boolean, alternatif?: string, parActivite = false,
 ): RaisonDuRefus | null {
-  const v = validateCareerChange(hero, newCareer, newLevel, contexteDeChangement(hero, newCareer, newLevel, completed, catalogueDu(s), alternatif));
+  const v = validateCareerChange(hero, newCareer, newLevel, contexteDeChangement(hero, newCareer, newLevel, completed, catalogueDu(s), alternatif, parActivite));
   return refusDepensePx(s) ?? (v.ok ? refusDePx(hero, v.cost) : { motif: 'careerRefused', qui: nomDe(hero), raison: v.reason });
 }

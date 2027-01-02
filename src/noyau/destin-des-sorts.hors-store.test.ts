@@ -85,7 +85,7 @@ function combat(coeur: Coeur, cibles: Combatant[]): { banc: Banc; mage: Combatan
 }
 
 const vivant = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-const aveugle = (c: Combatant): boolean => (c.conditions ?? []).some((e) => e.id === 'aveugle');
+const aveugle = (c: Combatant): boolean => c.conditions.some((e) => e.id === 'aveugle');
 const etat = (banc: Banc, id: string) => {
   const c = vivant(banc, id);
   return { blessures: c.wounds.current, destin: c.fate, aveugle: aveugle(c) };

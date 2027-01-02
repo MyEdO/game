@@ -1,4 +1,5 @@
 /** Le déclenchement des effets : le dé du ciblage, les effets joués, et l’issue d’un Test, d’un acte ou d’un État. */
+import { withSource } from './effetsDeLaSource';
 import { lancerLesDureesEnAttente } from '../engine/disease';
 import { hebergerLesCibles } from './combatPlacement';
 import { posteDeLaBataille } from './monde/shipPostes';
@@ -73,13 +74,15 @@ import {
   sourcesPsychologiques,
   type TriggerCtx,
   vehiculeDeLActeur,
-  withSource,
 } from './triggeredEffects';
+import type { Weapon } from '../engine/objetPossede';
+import { dosesPourUnEffet, usageDePoison } from '../engine/consumables';
 
 /** `porteur` vient d'utiliser l'objet `it`, qu'il le garde ou non : SEUL émetteur d'`onObjetUtilise`, aux effets de cet objet seul,
  *  sa fiche puis ses Qualités en vigueur, une Qualité à `recharge` pour le seul pouvoir `depense` ; rien quand sa magie dort. Rend le
- *  journal de ces effets. L'engin dont l'objet est une pièce en est la victime. ADE II 21 l.162, l.169, l.210 ; LSS 09 l.59 ; DPG 34 l.431 */
-export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it: ItemInstance, depense?: PouvoirRechargeable | null): EntreeDuJournal[] {
+ *  journal de ces effets. L'engin dont l'objet est une pièce en est la victime ; `sortLu`, le Sort qu'il y lit. ADE II 21 l.162, l.169, l.210 ;
+ *  LSS 09 l.59 ; DPG 34 l.431 ; VDM 76 l.76 */
+export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it: ItemInstance, depense?: PouvoirRechargeable | null, sortLu?: string): EntreeDuJournal[] {
   if (it.magieEndormie !== undefined) return [];
   const etat = get();
   const cat = catalogueDu(etat);
@@ -89,7 +92,7 @@ export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it
   const qualites = toutes.filter((q) => q === payee || !q.data?.recharge).map((q) => sourceDeQualite(q, q.effects, it.uid, cat));
   const effets = [...(fiche ? [fiche] : []), ...qualites].flatMap((s) => s.effects);
   const engin = posteDeLaBataille(it.uid, etat.battle?.combatants ?? [])?.porteur;
-  const lignes = applyTriggeredEffects(get, porteur, effets, 'onObjetUtilise', { set, victim: engin, objetUtilise: it.uid });
+  const lignes = applyTriggeredEffects(get, porteur, effets, 'onObjetUtilise', { set, victim: engin, objetUtilise: it.uid, ...(sortLu === undefined ? {} : { sort: () => ({ sourceSpellId: sortLu }) }) });
   return [...lignes, ...drainPendingLog(get, set).map((e) => e.entree)];
 }
 
@@ -172,7 +175,7 @@ export function applyTriggeredEffects(
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
       const hull = battle && eff.on === 'sonVehicule' ? vehiculeDeLActeur(battle.combatants, actor, cat) : undefined;
       const horsDuTour = trigger === 'onCombatStart' || trigger === 'onRoundStart' || trigger === 'onRoundEnd';
-      return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: ctx.lanceur ?? actor, ...(hull ? { hull } : {}), ...(horsDuTour ? { horsDuTour } : {}), ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: ctx.round ?? battle?.round, now: ctx.now ?? get().gameTime, ...(ctx.auFeuDuCamp ? { auFeuDuCamp: true } : {}), tourDeLAuteur, ...(trigger === 'onTurnStart' ? { tourQuiSOuvre: true } : {}), issue: ctx.issue, source: eff.source, causeDeLEvenement: ctx.cause, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, emplacement: ctx.emplacement, ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}), jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, typesDesDegats: ctx.typesDesDegats, armeVisee: ctx.armeVisee, ...(ctx.objetUtilise === undefined ? {} : { objetUtilise: ctx.objetUtilise, crew: battle?.combatants }), sortDissipe: ctx.sortDissipe, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact, ...campAdvantageHooks(get),
+      return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: ctx.lanceur ?? actor, ...(hull ? { hull } : {}), ...(horsDuTour ? { horsDuTour } : {}), ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: ctx.round ?? battle?.round, now: ctx.now ?? get().gameTime, ...(ctx.auFeuDuCamp ? { auFeuDuCamp: true } : {}), tourDeLAuteur, ...(trigger === 'onTurnStart' ? { tourQuiSOuvre: true } : {}), issue: ctx.issue, source: eff.source, causeDeLEvenement: ctx.cause, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, emplacement: ctx.emplacement, ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}), jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, typesDesDegats: ctx.typesDesDegats, armeVisee: ctx.armeVisee, ...(ctx.objetUtilise === undefined ? {} : { objetUtilise: ctx.objetUtilise, objet: ctx.objetUtilise, crew: battle?.combatants }), sortDissipe: ctx.sortDissipe, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact, ...campAdvantageHooks(get),
         ...(ctx.defenses ? { defenses: ctx.defenses } : {}),
         ...(ctx.actif ? sortDeLEffet(ctx.actif) : {}),
         ...(ctx.sort && flowLitLaCondition(eff.flow, 'sortEnJeu') ? ctx.sort() : {}),
@@ -260,6 +263,10 @@ function declenchesDesSorts(get: Get, actor: Combatant, trigger: EffectTrigger, 
   });
 }
 
+/** `arme` sans le poison qui l'enduit, d'une seule dose, quand il en faut plus à `victime`. ADE II 12 l.106 */
+const armeSurSaVictime = (arme: Weapon, victime: Combatant, cat: Catalogue): Weapon =>
+  (arme.onHitEffects?.length && dosesPourUnEffet(victime, cat) > 1 ? { ...arme, onHitEffects: arme.onHitEffects.filter((e) => !usageDePoison(e.flow)) } : arme);
+
 /**
  * DISPATCHER UNIQUE des effets déclenchés de `actor` pour un `trigger` — SOURCE UNIQUE, sans code
  * spécifique par KIND d'entité ni par trigger. Réunit TOUTES les sources d'effets portées par le
@@ -273,7 +280,7 @@ function declenchesDesSorts(get: Get, actor: Combatant, trigger: EffectTrigger, 
 export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): EntreeDuJournal[] {
   const etat = get();
   const cat = catalogueDu(etat);
-  const lines = effectsOf(actor, objetDuNarratif(etat.campaignNarratif, cat), ctx.weapon, cat)
+  const lines = effectsOf(actor, objetDuNarratif(etat.campaignNarratif, cat), ctx.weapon && ctx.victim ? armeSurSaVictime(ctx.weapon, ctx.victim, cat) : ctx.weapon, cat)
     .flatMap(({ effects, actif }) => (effects.some((e) => e.trigger === trigger)
       ? applyTriggeredEffects(get, actor, effects, trigger, { ...ctx, actif, ...(actif?.drDIncantation === undefined ? {} : { drDIncantation: actif.drDIncantation }) }) : [])); // VDM 63 l.267
   lines.push(...declenchesDesSorts(get, actor, trigger, ctx, cat));

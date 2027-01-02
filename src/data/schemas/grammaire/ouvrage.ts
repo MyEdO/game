@@ -1,8 +1,8 @@
 /**
  * L'OUVRAGE qu'une Activité fait mener à un héros d'un interlude à l'autre (`activities.json › ouvrage`, MyEdO/game#7490) : un
  * objet du catalogue, coté par le barème d'Artisanat (`regles.json › artisanat`), un travail à DR fixe que ses options cotent,
- * ou une rune sur un objet possédé. Lu par `engine/ouvrages.ts` et `noyau/interlude/`. LDB 23 l.74-100 ; CRB 048 l.98-127 ;
- * LSS 42 l.15-73 ; DPG 33 l.7-19
+ * ou une Qualité sur un objet possédé, rune ou Atout. Lu par `engine/ouvrages.ts` et `noyau/interlude/`. LDB 23 l.74-100 ; CRB 048 l.98-127 ;
+ * LSS 42 l.15-106 ; DPG 33 l.7-19
  */
 import { z } from 'zod';
 import { entreeDe } from '../catalogue/catalogue';
@@ -114,6 +114,10 @@ const rendementSchema = nommerChamps(z.strictObject({ parDR: z.number().int().po
   parDR: { label: 'Par DR (%)' }, max: { label: 'Au plus (%)' },
 });
 
+const palierDEchecSchema = nommerChamps(z.strictObject({ aPartirDe: z.number().int().positive(), objet: ref('trapping') }), {
+  aPartirDe: { label: 'Degrés d’échec', hint: 'Cumulés par les Tests manqués, au moins' }, objet: { label: 'Objet achevé' },
+});
+
 const ouvrageFixeSchema = nommerChamps(z.strictObject({
   cote: z.literal('fixe'),
   dr: z.number().int().min(0).optional(),
@@ -123,6 +127,8 @@ const ouvrageFixeSchema = nommerChamps(z.strictObject({
   rendement: rendementSchema.optional(),
   surPlace: z.literal(true).optional(),
   donne: donDOuvrageSchema.optional(),
+  /** DSLF 041 l.99 */
+  degresDEchec: listeCle(palierDEchecSchema, 'aPartirDe', { min: { taille: 1, message: 'les degrés d’échec changent l’objet achevé à un palier au moins' } }).optional(),
   acheve: sceneFlowSchema.optional(),
   options: listeCle(groupeDOptionsSchema, 'id').optional(),
   equipe: equipeDOuvrageSchema.optional(),
@@ -130,6 +136,7 @@ const ouvrageFixeSchema = nommerChamps(z.strictObject({
 }).superRefine((o, ctx) => {
   const { donne, options } = o;
   refuserLAccesMuet(o, ctx, 'un ouvrage');
+  if (o.degresDEchec && (o.dr === undefined || !donne)) ctx.addIssue({ code: 'custom', path: ['degresDEchec'], message: 'les degrés d’échec se cumulent sur des DR à réunir (« dr »), et changent l’objet achevé (« donne »).' });
   if (o.dr === undefined && o.prealable) ctx.addIssue({ code: 'custom', path: ['prealable'], message: 'un Test préalable précède des DR à réunir (« dr »).' });
   options?.forEach((g, i) => g.valeurs.forEach((v, j) => {
     if (o.dr === undefined && (v.dr !== undefined || v.moitie)) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : un seul Test achève cet ouvrage, qui ne réunit aucun DR.` });
@@ -151,6 +158,7 @@ const ouvrageFixeSchema = nommerChamps(z.strictObject({
   rendement: { label: 'Rendement', hint: 'Unités en plus, par DR du Test qui l’achève' },
   surPlace: { label: 'Sur place', hint: 'Poursuivi dans la seule ville où il a commencé' },
   donne: { label: 'Objet achevé' },
+  degresDEchec: { label: 'Objet selon les échecs', hint: 'Celui du plus haut palier atteint, à la place de l’objet achevé' },
   acheve: { label: 'À l’achèvement', hint: 'Avant ce que jouent ses options' },
   options: { label: 'Options', hint: 'Leurs DR se comptent dans l’ordre des groupes' },
   equipe: { label: 'Équipe', hint: 'Présente : les autres héros du groupe le poursuivent aussi' },
@@ -177,19 +185,32 @@ const ouvrageDeRuneSchema = nommerChamps(z.strictObject({
   faveur: { label: 'Faveur due', hint: 'Une par ouvrage engagé dans l’atelier d’autrui' },
 });
 
+/** La retouche d’un objet possédé, sans atelier ni matériaux. LSS 42 l.95-104 */
+const ouvrageDeRetoucheSchema = nommerChamps(z.strictObject({
+  cote: z.literal('retouche'),
+  dr: z.number().int().positive(),
+  difficulties: z.record(availabilitySchema, difficultySchema),
+}), {
+  cote: { label: 'Cote', hint: 'Un Atout de Fabrication de plus, sur un objet possédé' },
+  dr: { label: 'DR', hint: 'À réunir' },
+  difficulties: { label: 'Difficultés', hint: 'Par Disponibilité de l’objet' },
+});
+
 const ouvrageDeBrassageSchema = nommerChamps(z.strictObject({
   cote: z.literal('brassage'),
 }), { cote: { label: 'Cote', hint: 'La potion du catalogue que choisit le héros, brassée d’un Test par une voie de la fiche `brassage-de-potion`' } });
 
 /** L'ouvrage que mène une Activité : ce qui en fixe les DR (`cote`). */
 export const ouvrageDActiviteSchema = z.discriminatedUnion('cote', [
-  variante('Objet du catalogue', ouvrageDuCatalogueSchema), variante('Travail à DR fixe', ouvrageFixeSchema), variante('Rune sur un objet possédé', ouvrageDeRuneSchema), variante('Potion à brasser', ouvrageDeBrassageSchema),
+  variante('Objet du catalogue', ouvrageDuCatalogueSchema), variante('Travail à DR fixe', ouvrageFixeSchema), variante('Rune sur un objet possédé', ouvrageDeRuneSchema), variante('Atout sur un objet possédé', ouvrageDeRetoucheSchema), variante('Potion à brasser', ouvrageDeBrassageSchema),
 ]);
 
 /** Un ouvrage à DR fixe (`ouvrageFixeSchema`). */
 export type OuvrageFixe = z.output<typeof ouvrageFixeSchema>;
 /** La gravure d'une rune (`ouvrageDeRuneSchema`). */
 export type OuvrageDeRune = z.output<typeof ouvrageDeRuneSchema>;
+/** La pose d'une Qualité sur un objet possédé : une rune qui se grave, un Atout qui le retouche. */
+export type OuvrageDePose = OuvrageDeRune | z.output<typeof ouvrageDeRetoucheSchema>;
 /** Un groupe d'options d'un ouvrage à DR fixe, et l'une d'elles. */
 export type GroupeDOptions = NonNullable<OuvrageFixe['options']>[number];
 export type ValeurDOption = GroupeDOptions['valeurs'][number];

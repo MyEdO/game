@@ -45,8 +45,9 @@ import type { Combatant } from '../engine/types';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { t } from '../i18n';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { avecLaPosition } from './compagnies';
-import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
 import { validerLeLotDeDes } from './cargaison.testkit';
 import { poserLInventaire } from '../engine/items/pose';
 import { emptyScene } from './monde/sceneNeuve';
@@ -602,7 +603,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 69 l.5
 
   it('sans pièces détachées, ni en cale ni sur les héros : refus nommé, aucun jet', () => {
     const { getState: get } = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 0)], { ...ENDOMMAGE, cargo: [lot(PIECES, 1)] });
-    expect(refus(get)).toEqual({ motif: 'sansPiecesDetachees', enc: piecesDeLaReparation(1, false, get().catalogue) });
+    expect(refus(get)).toEqual({ motif: 'sansPiecesDetachees', enc: piecesDeLaReparation(1, 1, get().catalogue) });
     get().reparerParLeGroupe();
     expect(get().pendingCascade).toBeNull();
   });
@@ -660,7 +661,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 69 l.5
 
   it('coque lissée : +50 % de pièces (MDG 56 l.99), Lissage conservé', () => {
     const { getState: get } = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 10)], navire({ wounds: { current: B - 8, max: B }, upgrades: [{ id: 'lissage' } as never] }));
-    expect(devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue).lissage).toBe(true);
+    expect(devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue).facteur).toBe(1.5);
     jouer(get, 1, 6, 3);
     expect(get().vessel!.wounds!.current).toBe(B - 2);
     expect(piecesDe(get), '2 tranches × 2 Enc × 1,5 = 6 Enc').toBe(10 - 6);
@@ -739,5 +740,40 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 69 l.5
     expect(reparationTemporaireTient(get().vessel!)).toBe(true);
     expect(get().gameTime - avant).toBe(4 * 60);
     expect(piecesDe(get)).toBe(10);
+  });
+});
+
+describe('ce qu’une Amélioration change au navire (MDG 56 l.43, l.89)', () => {
+  const source = { book: 'livre-de-coque', page: 1 };
+  const pose = { install: { installation: { bands: [{ maxLengthM: null, value: 5 }] } } };
+  const amelioration = (id: string, champs: object) => ({ id, type: 'naval-traits', label: id, kind: 'amelioration', desc: 'Fixture.', source, ...champs });
+  const CAT = catalogueAvec({ 'naval-traits.json': [
+    amelioration('figure-de-test', { moral: 1, ...pose }),
+    amelioration('fer-de-test', { rouille: true, passive: [{ op: 'ap', localisation: 'corps', amount: 2 }], ...pose }),
+  ] } as never);
+  const aLEscale = (vessel: CampaignVessel) =>
+    ouvrirLeBanc({ graine: 2, catalogue: CAT, cadence: 'manuel', etat: etatAQuai(vessel, { gold: 900, silver: 0, brass: 0 }, 'local', {}) });
+  const moral = (b: Banc) => moralDe(b.getState().vessel).score;
+
+  it('sa pose ajoute son Moral une seule fois', () => {
+    const banc = aLEscale(navire());
+    const avant = moral(banc);
+    banc.actions.installerLAmelioration('figure-de-test', 1);
+    draineCascade(banc.getState);
+    expect(moral(banc)).toBe(avant + 1);
+    banc.actions.installerLAmelioration('figure-de-test', 1);
+    draineCascade(banc.getState);
+    expect(moral(banc)).toBe(avant + 1);
+  });
+
+  it('le Blindage du navire compte sur sa coque, se perd quand elle est Salie, et le carénage le rend', () => {
+    const pa = (b: Banc) => garanti(voyageShip(b.getState), 'navire-1', 'navire').hull.armour.corps;
+    const upgrades = [{ id: 'fer-de-test' }];
+    expect(pa(aLEscale(navire({ upgrades })))).toBe(2);
+    const sale = aLEscale(navire({ upgrades, fouling: { niveau: 1, lastTestDay: 0 } }));
+    expect(pa(sale)).toBe(0);
+    sale.actions.carenerLeNavire();
+    draineCascade(sale.getState);
+    expect(pa(sale)).toBe(2);
   });
 });

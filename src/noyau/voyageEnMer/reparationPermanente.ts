@@ -14,6 +14,7 @@ import { formatDice } from '../../engine/dice';
 import type { Tirage } from '../../engine/dice';
 import { peutTenter, refusPersonneNePeutTenter } from '../../engine/skills';
 import type { TestDesigne, VoieDuTest } from '../../engine/skills';
+import { facteurDeReparation, vesselNavalTraits } from '../../engine/navalTraits';
 import { diviseurDeReparation } from '../../engine/repair';
 import { navigationFluviale } from '../../engine/riverNavigation';
 import { toMoney, toBrass } from '../../engine/money';
@@ -42,10 +43,10 @@ import { reparationTemporaireTient, leverLaReparationTemporaire } from './repara
 import { passerLesTravaux } from './perils';
 
 export function ouvrirUneReparation(
-  get: Get, set: Set, titre: PlayerText, kind: GenreDEtape, porteur: PorteurDeReparation,
+  get: Get, set: Set, titre: PlayerText, kind: GenreDEtape, garde: PorteurDeCoque, porteur: PorteurDeReparation,
   stake: StakeRef, meta?: CascadeStepMeta,
 ): void {
-  const st = etapeDeReparation(get, idDansLaSequence(get, kind, 'test'), titre, kind, porteur, stake, meta);
+  const st = etapeDeReparation(get, idDansLaSequence(get, kind, 'test'), titre, kind, garde, porteur, stake, meta);
   if (!st) return;
   const sequence = { title: titre, icon: 'voyage/reparer' as const, purpose: 'test' as const, steps: [st] };
   // Le curseur résout le Test d'un artisan IA et les dés qu'insère sa réussite reviennent au siège du monde.
@@ -92,7 +93,7 @@ const avariesAPart = (tableId: string, cat: Catalogue): boolean =>
 
 /** Le barème de la coque que garde `porteur` au lieu `lieu` : celui de ses réparations (`reparationsDeLaCoque`), à l'atelier d'une ville ou,
  *  si la table le dit et que la coque n'est pas une épave, partout avec ses outils ; sinon la cale sèche du fleuve ;
- *  `undefined` où rien ne la répare. PUR. MSRC 30 l.5-7 ; EDOC 047 l.42-46 ; EW 19 l.135-139 */
+ *  `undefined` où rien ne la répare. PUR. MSRC 30 l.5-7, MSRC 39 l.37 ; EDOC 047 l.42-46 ; EW 19 l.135-139 */
 function baremeDeReparation(s: Jeu, porteur: PorteurDeCoque, lieu: MapPlace | undefined, cat: Catalogue): BaremeDeReparation | undefined {
   const coque = { creatureId: porteur.vehicleId, voie: undefined, conditions: porteur.conditions ?? [] };
   const table = tableDeLaCoque(coque, cat);
@@ -119,7 +120,7 @@ function baremeDeReparation(s: Jeu, porteur: PorteurDeCoque, lieu: MapPlace | un
   return {
     nom: t('fleuve.caleSeche'), confier: t('fleuve.reparerParLeConstructeur'), parLeGroupe: t('chantier.reparerParLeGroupe'), nomDeLArtisan: t('ecran.commerce.constructeur'), installations,
     artisan: { skill: { id: 'metier', spec: CONSTRUCTION_DE_BATEAUX } }, voiesDuGroupe: voiesDuConstructeur(true, cat), membres: s.party, personneDuGroupe: { motif: 'sansReparateur' },
-    tarif: permanentRepairGoldPerDamage, degats: permanentRepairWounds, plusLesDR: false, duree: permanentRepairHours, repareLesCritiques: false,
+    tarif: permanentRepairGoldPerDamage * facteurDeReparation(vesselNavalTraits(porteur, cat), cat), degats: permanentRepairWounds, plusLesDR: false, duree: permanentRepairHours, repareLesCritiques: false,
     enjeux: { constructeur: 'fleuve-reparation-par-le-constructeur', groupe: 'fleuve-reparation-par-le-groupe', permanente: 'fleuve-reparation-permanente' },
   };
 }
@@ -199,7 +200,7 @@ export function reparerPourDeBon(get: Get, set: Set, voie: VoieDeReparation, uid
     degats: formatDice(bareme.degats.dice), plafond: devis.plafond, tarif: devis.tarif,
     ...('minutes' in bareme.duree ? { minutes: bareme.duree.minutes } : { heures: formatDice(bareme.duree.dice) }),
   } }, s.catalogue);
-  ouvrirUneReparation(get, set, bareme.nom, TEST_DE_REPARATION_PERMANENTE, porteur, stake, {
+  ouvrirUneReparation(get, set, bareme.nom, TEST_DE_REPARATION_PERMANENTE, garde, porteur, stake, {
     vesselUid: garde.uid, escale, plafondReparation: devis.plafond, tarifReparation: devis.tarif,
     ...(porteur.monde ? { constructeur: porteur.ligne.valeur } : {}),
   });

@@ -3146,7 +3146,34 @@
       "book": "vents-de-la-magie",
       "page": 36,
       "note": "VDM 15 l.5"
-    }
+    },
+    "talentsBornes": [
+      {
+        "talent": {
+          "id": "magie-mineure"
+        },
+        "spells": [
+          "alerte",
+          "choc",
+          "reperes",
+          "serrure-ouverte"
+        ]
+      },
+      {
+        "talent": {
+          "id": "magie-des-arcanes",
+          "spec": "metal"
+        },
+        "spells": [
+          "aura-ordinaire",
+          "protection",
+          "arme-enchantee",
+          "forge-de-chamon",
+          "metal-changeant",
+          "l-or-des-fous"
+        ]
+      }
+    ]
   },
   {
     "id": "bedeau",
@@ -4960,20 +4987,22 @@
         "quote": "Mystic"
       }
     ],
-    "talentBorne": {
-      "talent": {
-        "id": "magie-des-arcanes",
-        "spec": "cieux"
-      },
-      "spells": [
-        "ironie-du-destin",
-        "maudit",
-        "le-premier-signe-d-amul",
-        "le-second-signe-d-amul",
-        "le-troisieme-signe-d-amul"
-      ]
-    },
-    "coeur": "5e"
+    "coeur": "5e",
+    "talentsBornes": [
+      {
+        "talent": {
+          "id": "magie-des-arcanes",
+          "spec": "cieux"
+        },
+        "spells": [
+          "ironie-du-destin",
+          "maudit",
+          "le-premier-signe-d-amul",
+          "le-second-signe-d-amul",
+          "le-troisieme-signe-d-amul"
+        ]
+      }
+    ]
   },
   {
     "id": "noble-5e",

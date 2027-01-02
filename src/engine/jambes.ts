@@ -3,14 +3,14 @@
 import type { Combatant, HitLocation, Trauma } from './types';
 import type { PassiveMod } from './ops/passifs';
 import { prosthesisCancels } from './bras';
-import { passifsRecus } from './suspension';
+import { passifsRecus, sequellesAgissantes } from './suspension';
 
 function piedPerdu(t: Trauma): boolean {
   return t.atteinte === 'pied';
 }
 
 function membresInferieurs(c: Combatant, aspect: 'movement' | 'all'): Trauma[] {
-  const atteintes = (c.traumas ?? []).filter((t) => t.crb && (t.location === 'jambeG' || t.location === 'jambeD')
+  const atteintes = sequellesAgissantes(c).filter((t) => t.crb && (t.location === 'jambeG' || t.location === 'jambeD')
     && (piedPerdu(t) || t.kind === 'fracture' || t.membreInutilisable === 'jambe') && !prosthesisCancels(c, t, aspect));
   const distinctes = new Map<HitLocation, Trauma>();
   for (const t of atteintes) if (!distinctes.has(t.location) || piedPerdu(t)) distinctes.set(t.location, t);
@@ -23,7 +23,7 @@ export const esquiveInterdite = (c: Combatant): boolean => passifsRecus(c).some(
 /** L’Esquive de `c` échoue : une jambe inutilisable sans compensation, ou un passif projeté qui la ferme
  * (`esquiveInterdite`). */
 export function sansEsquive(c: Combatant): boolean {
-  return esquiveInterdite(c) || !!c.traumas?.some((t) => (t.location === 'jambeG' || t.location === 'jambeD')
+  return esquiveInterdite(c) || sequellesAgissantes(c).some((t) => (t.location === 'jambeG' || t.location === 'jambeD')
     && (t.partieDeJambe === 'jambe' || (t.crb && (t.kind === 'fracture' || t.membreInutilisable === 'jambe'))) && !prosthesisCancels(c, t, 'all'));
 }
 
@@ -41,7 +41,7 @@ export function piedsIndisponibles(c: Combatant, aspect: 'movement' | 'all'): nu
 export function pertesDesPieds(c: Combatant): PassiveMod[] {
   return membresInferieurs(c, 'all').flatMap((t, i) => {
     if (piedPerdu(t)) return [];
-    const orteils = (c.traumas ?? []).reduce((n, o) => o.crb && o.atteinte === 'orteils' && o.location === t.location ? n + (o.count ?? 1) : n, 0);
+    const orteils = sequellesAgissantes(c).reduce((n, o) => o.crb && o.atteinte === 'orteils' && o.location === t.location ? n + (o.count ?? 1) : n, 0);
     const mod = Math.min(0, orteils - (i === 0 ? 10 : 5));
     const pertes: PassiveMod[] = [];
     if (mod) {

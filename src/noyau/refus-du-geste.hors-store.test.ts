@@ -26,7 +26,7 @@ import { mountablesNear } from './mount';
 import { pieceADesamorcer, rechargeDuTour, servablePostes } from './monde/shipPostes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { waterSprayCandidates } from '../engine/suffocation';
-import { battementFoes, distraireFoes } from './battement';
+import { battementFoes, adversairesDeLaRuse } from './battement';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { BattleState } from './etatDeBataille';
@@ -41,7 +41,7 @@ const CAS_DU_CORPS: { readonly [V in keyof VerbesDeLaBarre]?: (a: Combatant, b: 
   desarmerLaPiece: (a, b, _scene, s) => [{ omis: [], designe: pieceADesamorcer(a, b, undefined, s.catalogue)?.poste.item.uid }],
   aspergerDEau: (a, b, scene, s) => [{ omis: [], designe: waterSprayCandidates(a, campAuContact(scene, b, a), s.catalogue)[0]?.id }],
   faireUnBattement: (a, b, _scene, s) => [{ omis: [], designe: battementFoes(a, b, s.catalogue)[0]?.id }],
-  tenterDeDistraire: (a, b, scene, s) => [{ omis: [], designe: distraireFoes(scene, a, b, s.catalogue)[0]?.id }],
+  tenterUneRuse: (a, b, scene, s) => [{ omis: ['distraire'], designe: ['distraire', adversairesDeLaRuse(scene, a, 'distraire', b, s.catalogue)[0]?.id] }],
   monterEnSelle: (a, b, scene, s) => [{ omis: [], designe: mountablesNear(s, b, scene, a)[0]?.id }],
   servirLePoste: (a, b, scene) => [{ omis: [], designe: servablePostes(scene, a, b.combatants)[0]?.poste.item.uid }],
   chanterLaChanson: (a) => [{ omis: [], designe: a.id }],
@@ -59,7 +59,7 @@ function horsCandidat(a: Combatant, b: BattleState): GesteDuNoyau[] {
   const gestes: [string, unknown[]][] = [
     ['armerLAttaque', [X]], ['lancerLAttaqueDeZone', [X]], ['rechargerLArme', [X]], ['desarmerLaPiece', [X]], ['approvisionnerLArme', [X]],
     ['approvisionnerLArme', [munition, X]], ['aspergerDEau', [X]], ['aspergerDEau', [autre]], ['secourirUnNoye', [X]], ['achever', [X]], ['achever', [autre]], ['gagnerLAvantage', [X]],
-    ['faireUnBattement', [X]], ['tenterDeDistraire', [X]], ['manoeuvrerSurSoi', [X]], ['monterEnSelle', [X]],
+    ['faireUnBattement', [X]], ['tenterUneRuse', ['distraire', X]], ['manoeuvrerSurSoi', [X]], ['monterEnSelle', [X]],
     ['servirLePoste', [X]], ['prendreLaStation', [X, 'pont']], ['prendreLaStation', [autre, 'pont']], ['manoeuvrerLeNavire', [autre]],
     ['chanterLaChanson', [autre]], ['chanterLaChanson', [X]],
   ];

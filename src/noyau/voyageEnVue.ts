@@ -29,7 +29,7 @@ import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import type { RecapEvent, RecapLine } from './recapLine';
 import type { NightEntry } from './restFlow';
 import type { SeaRecapChrome } from './voyageEnMer/etat';
-import type { RiverRecapChrome } from './etatDeLaDescente';
+import type { RiverRecapChrome } from './jourDuFleuve';
 import type { AirRecapChrome } from './airVoyageFlow';
 import type { TravelRecapDay } from './devisDeTrajet';
 import type { GesteDuNoyau } from './actionsDuNoyau';

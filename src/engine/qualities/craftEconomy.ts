@@ -7,6 +7,7 @@ import type { ClasseDeQualite, ClasseDeRune } from '../../data/schemas/grammaire
 import { encDeLObjet, qualitesDeLObjet, vaALObjet, type QualityCarrier } from './dispatch';
 import { AVAILABILITIES, type Availability, type ItemInstance, type LigneDeDR, type QualityInstance } from '../types';
 import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
+import type { TrappingData } from '../../data/schemas/trappings.types';
 import { groupMatch } from '../groups';
 
 type Facture = (typeof factureSchema.options)[number];
@@ -71,6 +72,10 @@ export function matieresEmployees(i: Parameters<typeof encDeLObjet>[0], cat: Cat
     return m ? [{ ...(m.objet ? { objet: m.objet, unites: 1 } : { creatures: m.creatures ?? [], unites }), prix: m.prixParEnc ? toBrass(m.prixParEnc) * unites : 0 }] : [];
   });
 }
+
+/** L'objet `t` sort-il d'un atelier, où il a pu naître défectueux : une arme, une armure, ou un objet d'un Groupe `faconne`. LDB 60 l.3, l.42 */
+export const estFaconne = (t: Pick<TrappingData, 'categorie' | 'subType' | 'service'>, cat: Catalogue): boolean =>
+  !t.service && (t.categorie === 'melee' || t.categorie === 'distance' || t.categorie === 'armor' || entreeDe('weaponGroups', t.subType?.id, cat)?.faconne === true);
 
 /** LDB 60 l.11, l.36-38, l.42-44 */
 export function shiftAvailability(

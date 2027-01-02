@@ -1,9 +1,10 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { shipSizeSchema } from '../data/schemas/grammaire/valeurs/plan';
 import type { ModLine } from './combat';
 import type { CibleEnVue } from './ruleRefs';
 import { t } from '../i18n';
+import { garanti } from '../lib/garanti';
 
 type ShipSize = (typeof shipSizeSchema.options)[number];
 
@@ -37,6 +38,10 @@ export function findWhirlpool(id: string, cat: Catalogue = catalogueDuProcessus(
 /** Les chances de repérer un péril, de la plus lointaine à la plus proche. MDG 66 l.7-17 */
 export const chancesDeReperage = (cat: Catalogue): Catalogue['sea-perils.json']['gestionDesPerils'] =>
   [...cat['sea-perils.json'].gestionDesPerils].sort((a, b) => b.distanceM - a.distanceM);
+
+/** L'Encombrement propre du navire `id`. MDG 67 l.9 ; MSRC 29 l.55 */
+export const encombrementDuNavire = (id: string | undefined, cat: Catalogue): number =>
+  garanti(entreeDe('vehicles', id, cat)?.enc, id, 'Encombrement propre');
 
 /** MDG 67 l.9 */
 export function strandingPenalty(shipEnc: number, cargoEnc: number): number {

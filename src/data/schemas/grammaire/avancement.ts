@@ -16,7 +16,7 @@ import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
 import { chaosAlignSchema, mutationKindSchema } from './valeurs/enums';
 import { moneySchema } from './valeurs/monnaie';
-import { type Id, idDe, memeSpecialisation, ref, type RefASpecialisation, refOuSpec, refs, specRef, type TypeEntite } from './ref';
+import { type Id, idDe, memeSpecialisation, ref, type RefASpecialisation, refOuSpec, refs, type TypeEntite } from './ref';
 import { pick, tirageSurTable, unionDeFormes } from './formes';
 
 /** LDB 06 l.168, l.198-215 */
@@ -63,9 +63,9 @@ export const mutationOfferteSchema = nommerChamps(
   { mutation: { label: 'Mutation' }, price: { label: 'Prix', hint: 'À l’engagement ; le double dès la deuxième' } },
 );
 
-/** Les seuls Sorts qu'une carrière laisse apprendre d'un Talent. CRB 071 l.289 */
+/** Les seuls Sorts qu'une carrière laisse apprendre d'un Talent. CRB 071 l.289 ; VDM 15 l.92-98 */
 export const talentBorneSchema = nommerChamps(z.strictObject({
-  talent: specRef('talent'),
+  talent: refOuSpec('talent'),
   spells: refs('spell', { min: 1 }),
 }), {
   talent: { label: 'Talent' },

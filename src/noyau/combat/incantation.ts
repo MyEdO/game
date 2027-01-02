@@ -67,7 +67,7 @@ import type { SpellLike } from '../../engine/canauxDeMagie';
 import type { SortNomme } from '../../engine/testDeMagie';
 import type { OvercastAxis } from '../../engine/overcast';
 import { cransDOption, drRestantsDeSurincantation, jetsSurLeTableauPermis, overcastSourceOf, SANS_SURINCANTATION } from '../../engine/overcast';
-import { groupesPris, nombreDePrises, optionsDuLancement, optionsPrises, prisesAuPlus } from '../../engine/optionsDuLancement';
+import { exclusionRompue, groupesPris, nombreDePrises, optionsDuLancement, optionsPrises, prisesAuPlus } from '../../engine/optionsDuLancement';
 import type { GroupeDuLancement, OptionDuLancement } from '../../engine/optionsDuLancement';
 import type { ObjetVise } from '../../engine/items/usure';
 import { caseDuRegard } from '../visionState';
@@ -85,6 +85,7 @@ import { documentDesVents } from '../../data/schemas/catalogue/vents-tourbillonn
 import { auDomaineDuLancement, aUnNi, partsDuSort, domaineDuLancement, talentSuspenduDuSort, domainesDuLancement } from '../../engine/grimoire';
 import { sortsDisponibles, sortSansTest } from '../../engine/sortsDuPnj';
 import { refusDeLaChance } from '../reserveCommune';
+import { refusDuPouvoirPrete } from '../pouvoirEnCommun';
 import { franchiseDuSurmenage } from '../../engine/surmenage';
 import { relancer, cibleDe } from '../../engine/tests';
 import type { De, Jeteur } from '../../engine/tests';
@@ -101,7 +102,7 @@ import { objetsDuSort } from '../../engine/objetsDuSort';
 import { porteurDuLot } from '../objetsAuSol';
 import { porteUneFlamme } from '../monde/vision';
 import { isOutOfAction } from '../../engine/poseDesEtats';
-import { hasCondition, inattaquable } from '../../engine/conditions';
+import { estMenage, hasCondition, inattaquable } from '../../engine/conditions';
 import { relanceTenueDe } from '../../engine/relanceTenue';
 import { casesDeLaZdE, zonesEnJeu } from '../monde/zones';
 import type { BattleZone, PoseCouverte, PoseDeZone } from '../monde/zones';
@@ -124,7 +125,7 @@ import { bordQuiSepare, motifDeSeparation } from '../monde/shipPostes';
 import { desDuLieu, ventExige, type MagicEnvironment } from '../../engine/magicEnvironment';
 import { magieDuLieu } from '../magieDuLieu';
 import type { Pt } from '../monde/path';
-import { distanceEntre, porteeEnCases } from '../../engine/grid';
+import { porteeEnCases } from '../../engine/grid';
 import { gardeSaDistance } from '../monde/ai/contrat';
 import { HORIZON_DE_BENEFICE, cloneSousLesOps } from '../monde/pesees';
 import { harmOfOps } from '../monde/aiSpellValue';
@@ -271,7 +272,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
     && (!s.battle || !target.pos || isOutOfAction(target, cat) || campOf(target) === 'neutre' || !effectivelyHostile(caster, target))) {
     return { reason: 'cible-invalide', refus: { motif: 'projectileSansCible', sort: { id: spell.id } } };
   }
-  if (spellIsOffensive(spell, cat) && (tempsSuspendu(target) || campOf(target) !== campOf(caster)) && (inattaquable(target, caster, cat) || !apercoit(caster, target, cat, 'adversaire'))) {
+  if (spellIsOffensive(spell, cat) && (tempsSuspendu(target) || campOf(target) !== campOf(caster)) && (inattaquable(target, caster, cat) || (spell.missile && estMenage(target, caster, cat)) || !apercoit(caster, target, cat, 'adversaire'))) {
     return { reason: 'cible-invalide', refus: { motif: 'cibleInattaquable', qui: nomDe(target), sort: { id: spell.id } } };
   }
   if (spell.unSeulParCible && sortsActifs([target], [], cat).some((a) => a.spellId === spell.id && a.casterId === caster.id)) {
@@ -377,8 +378,8 @@ export function jeterLIncantation(s: Jeu, p: IncantationEnCours, lanceur: Combat
   const { difficulty, extraMod, sources, sea, env, missile } = jetNaturelDIncantation(s, p, lanceur, cible, spell, cat);
   const posee = p.result && p.result.target > 0 ? cibleDe(cibleDuLancement(p.result)) : undefined;
   return missile
-    ? resolveMagicMissile(lanceur, cible, spell, de, extraMod, sea, undefined, env, cat, sources, posee)
-    : resolveCasting(lanceur, spell, de, difficulty, extraMod, sea, undefined, env, p.rituel?.niMods, cat, sources, posee);
+    ? resolveMagicMissile(lanceur, cible, spell, de, extraMod, sea, env, cat, sources, posee)
+    : resolveCasting(lanceur, spell, de, difficulty, extraMod, sea, env, p.rituel?.niMods, cat, sources, posee);
 }
 
 /** Test d'Incantation de l'étape courante (`fluxDIncantation.onRoll`). */
@@ -430,6 +431,8 @@ export function refusDIncanter(s: JeuAvecCatalogue & Parameters<typeof magieDuLi
   const suspension = suspensionDe(caster, { category: 'spells', id: spell.id }); // HEPG 42 l.81
   if (suspension) return { motif: priere ? 'priereBloquee' : 'incantationBloquee', qui: nomDe(caster), par: dataLabel(suspension.label) };
   if (!s.battle && spell.target?.kind !== 'navire' && opsDuSortAuNavire(spell.effects).length && !navireVise(s)) return { motif: 'sansNavire' };
+  const prete = refusDuPouvoirPrete(s, caster, spell, cat);
+  if (prete) return prete;
   if (!priere && !aUnNi(spell, cat)) return { motif: 'rituelNoFormula', sort: { id: spell.id } };
   const talentManquant = prayerTalentMissing(caster, spell, cat);
   if (talentManquant) return { motif: 'talentDePriereManquant', qui: nomDe(caster), talent: talentManquant };
@@ -550,7 +553,7 @@ export function castSpell(
     return;
   }
   if (lancementRetenu(get, set, caster, spell, supportUid, geste, (sort) => visesDuClic(get(), caster, sort, target))) return;
-  const garde = gardeFranchie || !get().battle || !spellIsOffensive(spell, get().catalogue) ? undefined : etapeDeProtection(get, caster, target, { sortRetenu: { spellId, ...(supportUid ? { supportUid } : {}), ...(libre ? { libre } : {}) } });
+  const garde = gardeFranchie || !get().battle || !spellIsOffensive(spell, get().catalogue) ? undefined : etapeDeProtection(get, caster, target, { sortRetenu: { spellId, ...(supportUid ? { supportUid } : {}), ...(rituel ? { rituel } : {}), ...(libre ? { libre } : {}) } });
   if (garde) return void ouvrirLEtape(get, set, garde, tr('fenetre.protection'));
   const domaineDuMoteur = domaineDeLIA(get(), caster, target, spell);
   const support = poseDuSupport(get(), caster, spell, supportUid);
@@ -613,9 +616,9 @@ export function objetsQueViseLeSort(s: JeuAvecCatalogue, caster: Combatant, cibl
   const { scene, objetsAuSol } = s;
   const depuis = caseDuRegard(s, caster);
   if (!spell.cibleObjet?.sol || caster.id !== cible.id || !scene || !depuis) return surLaCible;
-  const portee = porteeAvecSesOptions(caster, spell, echelleDe(scene), cat);
-  const auSol = scene.entities.filter((e) => objetsAuSol[e.id] && (portee === null ? aPorteeDe(scene, depuis, e, cat) : distanceEntre(echelleDe(scene), depuis, e.pos) <= portee));
-  const decors = !spell.cibleObjet.decor ? [] : scene.entities.filter((e) => e.kind === 'prop' && !objetsAuSol[e.id] && aPorteeDe(scene, depuis, e, cat, portee === null ? 0 : portee * sceneMetresPerTile(scene)));
+  const rayonM = (porteeAvecSesOptions(caster, spell, echelleDe(scene), cat) ?? 0) * sceneMetresPerTile(scene);
+  const auSol = scene.entities.filter((e) => objetsAuSol[e.id] && aPorteeDe(scene, depuis, e, cat, rayonM));
+  const decors = !spell.cibleObjet.decor ? [] : scene.entities.filter((e) => e.kind === 'prop' && !objetsAuSol[e.id] && aPorteeDe(scene, depuis, e, cat, rayonM));
   return [...surLaCible, ...auSol.flatMap((e) => objetsDuSort(caster, porteurDuLot(caster, objetsAuSol[e.id]), spell, drs, cat).map((o): ObjetVise => ({ ...o, lieu: 'auSol' }))),
     ...decors.map((e): ObjetVise => ({ uid: e.id, label: libelleDuDecor(e, cat), lieu: 'decor' }))];
 }
@@ -898,10 +901,10 @@ export function aiOvercastPlan(
   };
   let prises: OptionDuLancement[] = [];
   for (;;) {
-    const payables = groupes.filter((g) => g.ouvert && g.marge === undefined && !g.exclusif).flatMap((g) => g.options)
+    const payables = groupes.filter((g) => g.ouvert && g.marge === undefined && g.exclusif !== 'lancer').flatMap((g) => g.options)
       .filter((o) => nombreDePrises(clesDe(prises), o.cle) < prisesAuPlus(o, caster, cat) && o.dr <= drRestantsDeSurincantation(coutDuPas, surplus, {}, prises))
       .map((o) => ({ dr: o.dr, avec: optionsPrises(groupes, [...clesDe(prises), o.cle]) }))
-      .filter(({ avec }) => survitAuPrix(avec) && !optionsEnTrop(avec, sousOptions(avec).effects, spell.effects));
+      .filter(({ avec }) => survitAuPrix(avec) && !exclusionRompue(groupes, clesDe(avec)) && !optionsEnTrop(avec, sousOptions(avec).effects, spell.effects));
     if (!payables.length) break;
     const acquis = valeur(prises);
     const gains = payables.map(({ dr, avec }) => ({ avec, parDR: (valeur(avec) - acquis) / Math.max(1, dr) })).filter((g) => g.parDR > 0);
@@ -934,7 +937,7 @@ export function aiOvercastPlan(
   const autre = plan.extras.length || option || damage || duration;
   // TT 11 l.124
   const exclusive = autre || prises.length ? undefined
-    : groupes.filter((g) => g.ouvert && g.exclusif).flatMap((g) => g.options).find((o) => o.dr <= surplus && survitAuPrix([o]));
+    : groupes.filter((g) => g.ouvert && g.exclusif === 'lancer').flatMap((g) => g.options).find((o) => o.dr <= surplus && survitAuPrix([o]));
   if (exclusive) prises = [exclusive];
   const options = prises.length ? { optionsDeSurincantation: clesDe(prises) } : {};
   if (!autre) return options;

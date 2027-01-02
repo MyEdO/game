@@ -40,9 +40,10 @@ import {
   prixListeDuBien,
   refusDeLaContrepartie,
   refusDeLaReplique,
+  sousSonOffre,
+  defautPorte,
 } from './etalDuMarchand';
 import { facteurDuBien, refusDeLaCotationAlimentaire, facteurFeint, articleDeLObjet } from './merchantFlow';
-import { sousLOffre } from './offreDuMarchand';
 
 /** Le plus de divisions par deux du prix de vente d'une instance (LDB 59 l.60). */
 export const baissesDePrixMax = (cat: Catalogue): number => regle('marche-baisses-de-prix-max', cat);
@@ -179,7 +180,7 @@ export function devisDeTroc(
   const cede = parseRefKey(opts.giveArticle);
   const donne = resolveTrapping(cede.id);
   const ficheRecue = ficheDeLArticle(opts.getStockId, cat);
-  const recu = ficheRecue && sousLOffre(opts.getStockId, ficheRecue, m.offre, cat);
+  const recu = ficheRecue && sousSonOffre(m, opts.getStockId, ficheRecue, cat);
   const specs = { donne: cede.spec, recu: parseRefKey(opts.getStockId).spec };
   const hero = placeDuHeros(s, opts.giveHeroId) && membreParId(s, opts.giveHeroId);
   const cedables = hero ? exemplairesCedables(hero, opts.giveArticle, s, cat) : [];
@@ -219,7 +220,7 @@ export function troquerLesObjets(get: Get, set: Set): void {
   const hero = garanti(membreParId(s, opts.giveHeroId), opts.giveHeroId, 'troc — héros cédant');
   const cedes = unitesCedees(hero, opts.giveArticle, quote.giveCount, s, cat);
   const contexte = contexteDeNaissanceDObjet(hero, cat);
-  const acquis = Array.from({ length: getCount }, () => objetDeLArticle(opts.getStockId, s.forgerUnId, contexte, m.offre, cat)).filter((i) => i !== null).map((i) => ecrireLeGrimoire(i, jetsDeLIdentite(i.uid), cat));
+  const acquis = Array.from({ length: getCount }, () => objetDeLArticle(opts.getStockId, s.forgerUnId, contexte, m.offre, cat, defautPorte(m, opts.getStockId))).filter((i) => i !== null).map((i) => ecrireLeGrimoire(i, jetsDeLIdentite(i.uid), cat));
   const newStock = m.stock.map((l) => (l.id === opts.getStockId ? { ...l, qty: l.qty - getCount } : l));
   const source = { libelle: t('mf.troc') };
   const faits: Applique = [];

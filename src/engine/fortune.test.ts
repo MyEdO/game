@@ -1,4 +1,5 @@
 import { elanFixe } from './elan.testkit';
+import { PLAFONDS_DE_DIFFICULTE } from './armesDeTest.testkit';
 import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { describe, it, expect } from 'vitest';
 import { fateSaveOptions, survivreParLeDestin } from './fortune';
@@ -27,10 +28,7 @@ const CAT = catalogueDeTest({
   }],
   'reglesOptionnelles.json': [
     ...LIVRE_D_INCANTATION['reglesOptionnelles.json'],
-    { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
-      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
-    { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
-      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+    ...PLAFONDS_DE_DIFFICULTE,
   ],
 });
 
@@ -84,7 +82,7 @@ const mage = (Int = 30): Combatant =>
   combattantDeTest({
     label: 'Mage',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: Int, 'force-mentale': 35, sociabilite: 30 },
-    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(10),
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(10), conditions: [],
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }],
   });
 const dart: SortNomme = { id: 'flechette', label: 'Fléchette', cn: 3 };

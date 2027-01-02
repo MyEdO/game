@@ -28,10 +28,10 @@ import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf } from './relations';
 import { groupAdvantage } from './advantagePool';
-import { blessuresDeFeu, blessuresReconciliees, poserLesBlessures } from './characteristics';
+import { blessuresDeFeu, blessuresReconciliees, poserLesBlessures, caracteristiqueAbsente } from './characteristics';
 import { estDeFeu, typesDeLArme } from './typesDeDegats';
 import { DE_CENT, DE_DIX, type DiceSpec } from './dice';
-import { passifsAvecLesTraits, annulateurDeSequelles, causeDure, passiveMods, leverLesSequellesPassageres } from './trauma';
+import { passifsSubis, passifsAvecLesTraits, annulateurDeSequelles, causeDure, passiveMods, leverLesSequellesPassageres } from './trauma';
 import { incomingDamageNullified } from './mitigation';
 import { effetsAgissants, memeSource, quiSEcoule, suiviDeLaSuspension, suspendLeTemps, tempsSuspendu } from './suspension';
 import { apercoit } from './perception';
@@ -128,7 +128,7 @@ export function appliquerMortSubite(target: Combatant, auteur: string | null, lo
  *  suites de sortie. */
 export function purgerLesEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, cat: Catalogue): Applique {
   const suites: Applique = [];
-  const faits = faitsDesPoses(c, (c.conditions ?? []).filter(pred).map((x) => x.id), () => purgerEtats(c, pred, suites, cat));
+  const faits = faitsDesPoses(c, c.conditions.filter(pred).map((x) => x.id), () => purgerEtats(c, pred, suites, cat));
   return [...faits.map((f) => entreeDeFait(c, { ...f, tous: true })), ...suites];
 }
 
@@ -267,7 +267,7 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: numbe
   const sortie: Applique = [];
   // `?? []` : un porteur FORGÉ (coque de navire, sonde de test) peut n'avoir aucune liste d'États — la
   // réconciliation reste inerte sur lui, elle ne lève pas.
-  const portees = inscriptible(c).conditions ?? [];
+  const portees = inscriptible(c).conditions;
   const ids = new Set([...cible.keys(), ...portees.filter((x) => x.derivedFrom).map((x) => x.id)]);
   for (const id of ids) {
     const voulu = cible.get(id);
@@ -418,6 +418,8 @@ export function endOfRound(
     return tic;
   }
   const log: EntreeDuJournal[] = [];
+  // Lustria 79 l.169
+  if (hasCondition(c, 'empoisonne')) for (const dz of c.diseases ?? []) if (dz.phase === 'active' && dz.roundsDePoison !== undefined) dz.roundsDePoison++;
   // CRB 038 l.92. Les effets de cette fin de Round peuvent ouvrir un nouveau délai.
   if (regimeDesBlessures(cat).regime === 'crb') tickDeath(c, log, cat);
   // Hémorragique : dégâts par-round (« 1 Blessure par pion, en ignorant les modificateurs », l.104) MIGRÉS
@@ -768,10 +770,20 @@ export function lireLeDeDAgonie(c: Combatant, de: number, seuil: number, cat: Ca
   };
 }
 
+/** Le passif `inattaquable` de `c` vaut-il devant `par` : de ses Groupes, sans Intelligence, hors de ceux que `c` a attaqués ce Round, chacun s'il le
+ *  dit. MSR 54 l.183 ; ADE3 81 l.15 */
+export const epargneDe = (op: Extract<GameOp, { op: 'inattaquable' }>, c: Combatant, par: Combatant, cat: Catalogue): boolean =>
+  (!op.groupes || op.groupes.some((g) => groupMatch(g, groupesDe(par, cat), cat))) && !(op.sansEsprit && !caracteristiqueAbsente(par, 'intelligence', cat))
+  && !(op.saufRiposte && c.attackedThisRound?.includes(par.id));
+
 /** Nulle attaque de `par` ne peut prendre `c` pour cible : son temps est suspendu, ou un passif l'en garde (op `inattaquable`),
  *  celui d'un Trait compris. VDM 57 l.199 ; ADE3 47 l.57 ; MSR 54 l.183 */
 export const inattaquable = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => tempsSuspendu(c)
-  || [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? [])].some(({ op }) => op.op === 'inattaquable' && (!op.groupes || op.groupes.some((g) => groupMatch(g, groupesDe(par, cat), cat))));
+  || [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? [])].some(({ op }) => op.op === 'inattaquable' && !op.siAutreCible && epargneDe(op, c, par, cat));
+
+/** `par` ménage-t-il `c` (op `coupsMenages`) : il ne tire ni ne lance de Projectile magique sur lui, et retient ses coups. VDM 95 l.95 */
+export const estMenage = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  passifsSubis(c, cat).some(({ op }) => op.op === 'coupsMenages' && op.groupes.some((g) => groupMatch(g, groupesDe(par, cat), cat)));
 
 /** `x` peut-il prendre `cible` pour cible d'une attaque : un adversaire en jeu (`campOf`), ou un combattant que vise sa pulsion
  *  (`pulsion` : `ciblesDePulsion`), qu'aucune capacité ne rend inattaquable et qu'il aperçoit (`apercoit`). LDB 21 l.21 ; VDM 57 l.199 */

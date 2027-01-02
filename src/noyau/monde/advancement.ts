@@ -30,6 +30,8 @@ import {
 } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { domainesPratiques, learnableSpells } from '../../engine/grimoire';
+import { dataLabel } from '../../data/schemas/dataLabel';
+import { prodigesAApprendre } from '../../engine/petitsProdiges';
 import { competencesDuTalent } from '../../engine/skills';
 import { caracDeProfil } from '../../engine/characteristics';
 import { skillCharacteristicById } from '../../engine/character';
@@ -59,6 +61,8 @@ import { surFichesFigees } from '../../engine/fichesFigees';
 import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import { gesteDAchatDuSort } from '../partyFlow';
+import { activiteDuChangement } from '../verdictsDInterlude/accueil';
+import { t } from '../../i18n';
 import { offresDeTrait, type GesteDAchatDeProgression, type OffreDeTrait } from '../progressionDuHeros';
 import { refusDuChangementDeCarriere, savoirsDuHeros, type EtatDeChangement } from '../verdictsDInterlude/carriere';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
@@ -232,7 +236,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     ({ verbe: 'acheterLeTalent', args: [hero.id, { id, ...(spec != null ? { spec } : {}) }] });
   /** Refus d'acquérir un Talent : combat, puis Maxi et Domaine (`refusDAcquerirLeTalent`), puis PX. */
   const refusDeTalent = (id: string, spec: string | undefined, cost: number): RaisonDuRefus | null =>
-    refus ?? refusDAcquerirLeTalent(hero, id, spec, cat) ?? refusPx(cost);
+    refus ?? refusDAcquerirLeTalent(hero, id, spec, cat, s.party) ?? refusPx(cost);
   const career = hero.career ?? '';
   const careerLevel = hero.careerLevel ?? 1;
   const { levels, niveau: cur, skillSlots: sSlots, talentSlots: tSlots, careerChars, designations } = contexteDeCarriere(hero, career, careerLevel, cat, maitreDuPorteur(s, hero.id));
@@ -425,6 +429,21 @@ export function niveauxDeLaCarriere(hero: Combatant, career: string, cat: Catalo
   return entreesDeNiveau(career, cat).filter((l) => !l.alternatifA || !niveauFerme(hero, l, cat)).map((n) => niveauDuPorteur(n, hero, cat)).map((l) => ({ id: l.id, level: l.niveau, alternatif: l.alternatifA !== undefined, label: displayLabelForSex(sex, l.label, l.labelF), statut: libelleDuStatut(l.statut) }));
 }
 
+/** Le changement du héros, par l'Activité facultative de son modèle, vers chaque Niveau qu'elle lui ouvre (`validateCareerChange`) des autres
+ *  carrières offertes (`autresCarrieres`) ; aucun sans elle (`activiteDuChangement`). LDB 23 l.106 */
+export function changementsParActivite(s: EtatDAvancement, hero: Combatant, vue: AdvancementView) {
+  const cat = catalogueDu(s);
+  return autresCarrieres(s, hero, vue).flatMap((c) => c.offres).flatMap((o) => niveauxDeLaCarriere(hero, o.id, cat).filter((n) => !n.alternatif).flatMap((n) => {
+    const activite = activiteDuChangement(hero, o.id, n.level, cat, true);
+    const v = validateCareerChange(hero, o.id, n.level, contexteDeChangement(hero, o.id, n.level, vue.completed, cat, undefined, true));
+    return activite && (v.ok || n.level === o.niveau) ? [{
+      activite, label: t('interlude.carriereAuNiveau', { carriere: o.label, n: n.level, niveau: n.label }), cout: v.cost,
+      geste: { verbe: 'changerDeCarriereParActivite', args: [hero.id, o.id, n.level] } satisfies GesteDAchatDeProgression,
+      refus: refusDuChangementDeCarriere(s, hero, o.id, n.level, vue.completed, undefined, true),
+    }] : [];
+  }));
+}
+
 /** Le changement du héros vers le niveau `level` de la carrière `career`, à l'entrée `alternatif` s'il est donné : son coût (`validateCareerChange`), son geste
  *  et le refus que rend `changerDeCarriere`. LDB 07 l.118, l.135-148 ; CRB 048 l.45, l.72 */
 export function changementVers(s: EtatDAvancement, hero: Combatant, vue: AdvancementView, career: string, level: number, alternatif?: string): Pick<CareerTarget, 'geste' | 'refus'> & { cout: number } {
@@ -447,6 +466,12 @@ export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: Advanc
     return offres.length ? [{ id: classe.id, label: classe.label, offres }] : [];
   });
 }
+
+/** Les petits prodiges que les Sorts du porteur lui ouvrent, sans PX, par Domaine, et combien il en choisit ; refusés au combat. ADE3 79 l.13-15 */
+export const offresDeProdige = (s: Jeu & EtatDAvancement, hero: Combatant) => prodigesAApprendre(hero, catalogueDu(s)).map(({ domaine, places, offerts }) => ({
+  domaine, places,
+  offres: offerts.map((p): GesteFermable & { id: string; label: PlayerText; cout: number } => ({ id: p.id, label: dataLabel(p.label), cout: 0, geste: { verbe: 'apprendreLeProdige', args: [hero.id, p.id] }, refus: refusDepensePx(s) })),
+}));
 
 /** Les sorts que les Talents du porteur lui ouvrent, chacun sous chaque Domaine où il peut le retenir (`learnableSpells`), et que
  *  son maître connaît s'il les tient de lui, y compris les gratuits ; `id`, sa clé d'achat (`cleDuSortAApprendre`). Le geste

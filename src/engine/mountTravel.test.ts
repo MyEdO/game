@@ -11,22 +11,15 @@ import { possessionCapacity, type Possession } from './possession';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import {
-  mountProfileForCreature,
-  mountBE,
-  heroMount,
-  heroCombatMount,
-  partyMounts,
-  partyFullyMounted,
-  availableAllures,
-  mountedSpeedKmh,
-  allureEnduranceHours,
-  lameLedCapKmh,
-  heuresDeSurEndurance,
-  lignesDesSequelles,
-  sequellesPrisesAForcer,
+  chargeEnSelle, poidsDuCavalier, mountBE,
+  heroMount, heroCombatMount, partyMounts,
+  partyFullyMounted, availableAllures, mountedSpeedKmh,
+  allureEnduranceHours, lameLedCapKmh,
+  heuresDeSurEndurance, lignesDesSequelles, sequellesPrisesAForcer,
   type PartyMount,
   type MountInjury,
 } from './mountTravel';
+import { mountProfileForCreature } from './profilsDeMonture';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { createHero } from './character';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -88,6 +81,7 @@ it('le profil de la monture et son allure suivent le catalogue reçu', () => {
       traits: [{ id: 'dresse-monture' }], optionals: [], skills: [], talents: [], trappings: [], spells: [],
     }],
     'planDeBestiaire.json': [{ id: 'cheval', type: 'planDeBestiaire', label: 'Cheval du témoin', omis: 'Fixture sans rendu.', localisations: 'quadrupede', maison: 'fixture' }],
+    'encumbranceTiers.json': livreDe(catalogueDuProcessus())['encumbranceTiers.json'],
     'montures.json': [{ id, type: 'montures', label: 'Cheval du témoin', creatureIds: [id],
       m: mouvement, e: 45, trot: true, encPortee: 8, source }],
   });
@@ -100,6 +94,30 @@ it('le profil de la monture et son allure suivent le catalogue reçu', () => {
     expect(mountedSpeedKmh(mount ? [mount] : [], 'trot', cat)).toBe(attendu * 2.5);
     expect(entreeDe('montures', 'cheval-de-monte', cat)?.m).toBe(attendu);
   }
+});
+
+describe('la charge de la bête montée (LDB 61 l.17, l.35-40 ; EDOC 041 l.99-122)', () => {
+  const sac = (enc: number) => ({ uid: 'sac', label: 'Sac', kind: 'misc' as const, qualities: [], enc, equipped: false });
+  const palefroi = (enc: number): Possession => ({ ...beast('h', 'cheval-de-monte'), items: [sac(enc)] });
+
+  it.each([[0, 7], [6, 7], [7, 6], [22, 6], [23, 5], [38, 5], [39, undefined]])('porte 16 : sous son cavalier (10) et %i d’Encombrement, Mouvement %s', (enc, mouvement) => {
+    expect(heroMount(hero(), [palefroi(enc)])?.mouvement).toBe(mouvement);
+  });
+
+  it('l’allure part du Mouvement que la charge laisse', () => {
+    expect(mountedSpeedKmh(partyMounts([hero()], [palefroi(23)]), 'galop')).toBe(5 * 3);
+  });
+
+  it('le cavalier pèse sur la seule bête qui le porte, quand tout le groupe va en selle', () => {
+    const [selle, bat] = [palefroi(0), { ...beast('h', 'mule'), uid: 'bat' }];
+    const pese = (p: Possession, gens = [hero()]) => poidsDuCavalier(p, gens, [selle, bat], catalogueDuProcessus());
+    expect([pese(selle), pese(bat), pese(selle, []), pese(selle, [hero(), hero({ id: 'a-pied' })]), pese(selle, [hero(), hero({ id: 'mort', dead: true })])]).toEqual([10, 0, 0, 0, 10]);
+  });
+
+  it('au combat, ses objets et son cavalier pèsent sur son port ; une bête sans profil de route n’a pas de port connu', () => {
+    const cheval = hero({ id: 'c', creatureId: 'cheval-de-monte', items: [sac(7)] });
+    expect([chargeEnSelle(cheval, hero(), catalogueDuProcessus()), chargeEnSelle({ ...cheval, creatureId: 'griffon' }, hero(), catalogueDuProcessus())]).toEqual([{ enc: 17, cap: 16 }, undefined]);
+  });
 });
 
 describe('vitesse de voyage (EDOC 043 l.5 : M × 1,5 / 2,5 / 3 km/h)', () => {

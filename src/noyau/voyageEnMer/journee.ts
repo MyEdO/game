@@ -249,7 +249,7 @@ function etapesSousLeVent(get: Get, set: Set): BuiltCascadeStep[] {
  *  = aucun navire en état, ou un Détroit qu'il ne remonte pas (`JOURS_DE_MER_INESTIMABLES`) : l'appelant le joue au jour le jour. */
 export function startFastVoyage(
   get: Get, set: Set, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu,
-  route: Pick<MapRoute, 'id' | 'km' | 'seaHeading' | 'voie'>, opts: { pace?: number; cadence?: VoyageCadence } = {},
+  route: Pick<MapRoute, 'id' | 'km' | 'seaHeading' | 'voie'>, opts: { pace?: number; propulsion?: string; cadence?: VoyageCadence } = {},
 ): boolean {
   const plan = buildSeaPlan(get, routeId, fromPlaceId, toPlaceId, route, opts);
   if (!plan) return false;

@@ -38,7 +38,7 @@ describe('talentTestSLBonus — règle LDB 10 universelle (matcher structuré te
     expect(talentTestSLBonus(l, { skill: { id: 'langue', spec: 'magick' } })).toBe(0); // desc : « ne fonctionne pas avec Langue (Magick) »
   });
 
-  it('manual (contexte narratif) : Haine ne s’applique JAMAIS automatiquement', () => {
+  it('hors de son contexte, Haine ne compte pas', () => {
     expect(talentTestSLBonus(c([{ talentId: 'haine', times: 3 }]), { characteristic: 'force-mentale' })).toBe(0);
   });
 
@@ -53,12 +53,14 @@ describe('talentTestSLBonus — règle LDB 10 universelle (matcher structuré te
 describe('Intégrité des talent.test.matches (garde de curation)', () => {
   const skillIds = new Set<string>(skills.map((s) => s.id));
   const CHARS = new Set(['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'intelligence', 'force-mentale', 'sociabilite']);
+  /** Ce qu'une ligne lève sur tout Test de sa circonstance. MSRC 11 l.9 ; MDG 5 l.9 */
+  const LEVE = new Set<unknown>(['sansMalus', 'sansMalusDuTemps']);
   it('chaque match vise sa Compétence ou sa Caractéristique, sinon sa menace, et l’id/la Caractéristique résout', () => {
     const bad: string[] = [];
     for (const t of talents) {
       for (const m of t.test?.matches ?? []) {
         if (m.skill != null && m.characteristic != null) bad.push(`${t.id}: match à la fois sur une Compétence et une Caractéristique`);
-        if ([m.skill, m.characteristic, m.menace, m.menaceDeLInstance].every((v) => v == null)) bad.push(`${t.id}: match sans Test visé`);
+        if ([m.skill, m.characteristic, m.menace, m.menaceDeLInstance, LEVE.has(m.donne) ? m.donne : undefined].every((v) => v == null)) bad.push(`${t.id}: match sans Test visé`);
         if (m.skill != null && !skillIds.has(m.skill.id)) bad.push(`${t.id}: skill '${m.skill.id}' inconnu`);
         if (m.characteristic != null && !CHARS.has(m.characteristic)) bad.push(`${t.id}: characteristic '${m.characteristic}' inconnu`);
       }

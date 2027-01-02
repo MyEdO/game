@@ -67,6 +67,7 @@ export const CONSTANTES_DU_COUP = {
   martyr: { libelle: 'Martyr (recevoir les Dégâts)', polarite: 'benefique', mesure: 'calculee' },
   endTransform: { libelle: 'Fin de transformation', polarite: 'neutre', mesure: 'fiche' },
   detruireLObjet: { libelle: 'Détruire l’objet de l’événement', polarite: 'hostile', mesure: 'fiche' },
+  planterLeBouclier: { libelle: 'Bouclier planté en couvert', polarite: 'neutre', mesure: 'calculee' },
   disarm: { libelle: 'Lâcher l’objet tenu (main)', polarite: 'neutre', mesure: 'calculee', forge: true },
   handGate: { libelle: 'Main ensanglantée (Test par Action)', polarite: 'neutre', mesure: 'fiche' },
   senseLoss: { libelle: 'Perte sensorielle (œil, oreille, sens entier)', polarite: 'hostile', mesure: 'fiche' },

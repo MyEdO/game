@@ -22,7 +22,7 @@ import {
   ecrireLOuvrage,
   idDeLArtisan,
   jouerLOpDIntermede,
-  poserLaRune,
+  poserLaQualite,
 } from '../opsDIntermede';
 import type { CascadeStep } from '../pendings/cascade';
 import type { CascadeStepMeta } from '../pendings/metaDEtape';
@@ -51,7 +51,7 @@ import {
 import { modsDeLaPeriode, periodeDuFlow } from '../verdictsDInterlude/periode';
 import { rolesDeLArtefact, armuresAReparer } from '../verdictsDInterlude/artefact';
 import { savoirDeLaMagie } from '../verdictsDInterlude/specialisations';
-import { materiauxOfferts, metierDeLOuvrage } from '../verdictsDInterlude/metier';
+import { materiauxOfferts, metierDeLaPose, metierDeLOuvrage } from '../verdictsDInterlude/metier';
 import { soutienDInterlude } from '../verdictsDInterlude/voiesDuTest';
 import type { Chantier } from '../verdictsDInterlude/ouvrages';
 import type { CompositionDActivite } from '../verdictsDInterlude/composition';
@@ -70,9 +70,10 @@ import { flowDeLOuvrage } from '../../engine/resolutionDActivite';
 import type { ComposantEssentiel } from '../../engine/activities';
 import type { ActivityDef, VoieDActivite } from '../../engine/equipageDEtape';
 import {
+  donSelonLesEchecs,
   drDeLaGamme,
   coteDeLOuvrage,
-  coteDeLaRune,
+  coteDeLaPose,
   nomDeLOuvrage,
   activitesDeLOuvrage,
   materiauxDeLOuvrage,
@@ -81,7 +82,7 @@ import {
   seJoueDUnTest,
   unitesRendues,
 } from '../../engine/ouvrages';
-import type { OuvrageDeRune, OuvrageFixe } from '../../data/schemas/grammaire/ouvrage';
+import type { OuvrageDePose, OuvrageFixe } from '../../data/schemas/grammaire/ouvrage';
 import { campOf } from '../../engine/relations';
 import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../../engine/grimoire';
@@ -240,27 +241,27 @@ export function commencerLOuvrageFixe(get: Get, set: Set, h: Combatant, def: Act
   return ouvrage;
 }
 
-/** Engage la gravure que compose `c`, que le choix `pratiquer` a jugée (`refusDeGraver`) : l'ouvrage vise l'exemplaire choisi,
- *  un objet du sac seul de son lot (`isolerDuLot`), ou un engin du héros, aux DR de la rune (`coteDeLaRune`) ; l'engagement ne
- *  consomme aucune Activité, et doit la Faveur de l'atelier d'autrui (`metierDeLOuvrage`). DPG 33 l.7-9 */
-export function graver(get: Get, set: Set, heroId: string, def: ActivityDef, o: OuvrageDeRune, c: CompositionDActivite, source: SourceDuFait): void {
+/** Engage la pose que compose `c`, gravure ou retouche, que le choix `pratiquer` a jugée (`refusDEngagerLaPose`) : l'ouvrage vise l'exemplaire choisi,
+ *  un objet du sac seul de son lot (`isolerDuLot`), ou un engin du héros, aux DR de la Qualité (`coteDeLaPose`) ; l'engagement ne
+ *  consomme aucune Activité, et doit la Faveur de l'atelier d'autrui (`metierDeLOuvrage`). DPG 33 l.7-9 ; LSS 42 l.95 */
+export function commencerLaPose(get: Get, set: Set, heroId: string, def: ActivityDef, o: OuvrageDePose, c: CompositionDActivite, source: SourceDuFait): void {
   const { catalogue: cat, forgerUnId } = get();
-  const h = structuredClone(garanti(porteurParId(get(), heroId), heroId, 'héros qui grave'));
-  const lu = metierDeLOuvrage(get(), h, def, undefined);
-  if ('refus' in lu) throw new Error(`Gravure de ${heroId} engagée sans Compétence`);
-  const choisi = garanti(c.cibles.itemUid, heroId, 'objet à graver');
-  const vise = h.items?.some((i) => i.uid === choisi) ? isolerDuLot(h, choisi, forgerUnId, cat) : garanti(exemplairesDuHeros(get(), h).find((i) => i.uid === choisi), choisi, 'engin à graver');
+  const h = structuredClone(garanti(porteurParId(get(), heroId), heroId, 'héros qui pose la Qualité'));
+  const choisi = garanti(c.cibles.itemUid, heroId, 'objet à travailler');
+  const vise = h.items?.some((i) => i.uid === choisi) ? isolerDuLot(h, choisi, forgerUnId, cat) : garanti(exemplairesDuHeros(get(), h).find((i) => i.uid === choisi), choisi, 'engin à travailler');
+  const lu = metierDeLaPose(get(), h, def, vise);
+  if ('refus' in lu) throw new Error(`Pose de ${heroId} engagée sans Compétence`);
   const objet = { uid: vise.uid, ...garanti(objetOuvre(vise, cat), vise.uid, 'objet du catalogue') };
-  const id = garanti(entreeDe('qualities', c.atouts[0], cat), heroId, 'rune à graver').id;
-  const { dr } = coteDeLaRune(o, id, cat);
+  const id = garanti(entreeDe('qualities', c.atouts[0], cat), heroId, 'Qualité à poser').id;
+  const { dr } = coteDeLaPose(o, id, vise, cat);
   const { groupId: spec } = c.cibles;
   const phrase = demandeUnePhrase(def, c, cat) ? c.phrase : undefined;
   const uid = forgerUnId('it');
-  const rune = { id, ...(spec === undefined ? {} : { spec }) };
-  ecrireLOuvrage(h, uid, { uid, activite: def.id, fait: 0, cible: dr, rune: { ...rune, objet, ...(phrase ? { phrase } : {}) } });
+  const pose = { id, ...(spec === undefined ? {} : { spec }) };
+  ecrireLOuvrage(h, uid, { uid, activite: def.id, fait: 0, cible: dr, pose: { ...pose, objet, ...(phrase ? { phrase } : {}) } });
   set(ecrireActeur(get(), heroId, () => h));
   viserLOuvrageEngage(set, heroId, c, uid);
-  get().ecrireAuJournal(ouvrageInstalle(h, { ...objet, rune }, dr, lu.metier, source));
+  get().ecrireAuJournal(ouvrageInstalle(h, { ...objet, pose }, dr, lu.metier, source));
   if (lu.faveur) jouerLOpDIntermede(get, set, { op: 'faveurAcquise', niveau: lu.faveur, sens: 'due' }, [heroId], { label: def.label });
 }
 
@@ -309,9 +310,9 @@ export function verserLesComposants(get: Get, set: Set, heroId: string, composan
   return { faits, pieces };
 }
 
-/** L'ouvrage de `h` sur l'objet `objet`, ou la `rune` qu'il y grave, à `dr` DR, installé sous `source` à la Compétence `metier`. LDB 23 l.74 ; DPG 33 l.7 */
-const ouvrageInstalle = (h: Combatant, { type, id, rune }: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'> & { rune?: RefDesignee }, dr: number, metier: RefDesignee, source: SourceDuFait): EntreeDuJournal =>
-  entreeDeFait(h, { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: { ...(type ? { type } : {}), id, ...(rune ? { rune } : {}) }, etape: 'engage', valeur: 1, dr, metier }, source);
+/** L'ouvrage de `h` sur l'objet `objet`, ou la Qualité `pose` qu'il y pose, à `dr` DR, installé sous `source` à la Compétence `metier`. LDB 23 l.74 ; DPG 33 l.7 */
+const ouvrageInstalle = (h: Combatant, { type, id, pose }: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'> & { pose?: RefDesignee }, dr: number, metier: RefDesignee, source: SourceDuFait): EntreeDuJournal =>
+  entreeDeFait(h, { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: { ...(type ? { type } : {}), id, ...(pose ? { pose } : {}) }, etape: 'engage', valeur: 1, dr, metier }, source);
 
 /** Le Plan de l'invention `id` par l'Activité `activite` sous l'issue `issue` : réussi, `h` la porte parmi ses ouvrages, à la
  *  Difficulté `difficulty` de sa Construction et aux DR que le Plan lui ajoute. CRB 048 l.165-169 */
@@ -405,7 +406,7 @@ export function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chan
   const prises = optionsRetenues(o, ouvrage);
   ecrireLOuvrage(h, ouvrage.uid, undefined);
   const flows = [o, ...prises].flatMap(({ acheve }) => acheve ?? []);
-  const don = prises.find((v) => v.donne)?.donne ?? o.donne;
+  const don = prises.find((v) => v.donne)?.donne ?? donSelonLesEchecs(o, ouvrage.echecs ?? 0);
   if (!don) return { lines: [{ sorte: 'etendu', test: 'activite', objet: dataLabel(def.label), cible: ouvrage.cible, cumul: ouvrage.cible }], flows };
   const { objet: modele } = don;
   const unites = don.unites === undefined ? undefined : unitesRendues(don.unites, o.rendement, sl);
@@ -435,13 +436,14 @@ export function seanceDeLOuvrage(get: Get, set: Set, pa: ActiviteJetee, h: Comba
   }
   const { total, done, echoue } = progresDeLEtape(pa.jet, ouvrage.fait, ouvrage.cible, cat);
   const voie = fixe?.equipe?.voie;
+  const juge: OuvrageEnCours = fixe?.degresDEchec ? { ...ouvrage, echecs: (ouvrage.echecs ?? 0) + Math.max(0, -pa.sl) } : ouvrage;
   const suivi: OuvrageEnCours = fixe?.equipe ? {
-    ...ouvrage, oeuvre: true, equipiers: [...new Set([...(ouvrage.equipiers ?? []), h.id])],
+    ...juge, oeuvre: true, equipiers: [...new Set([...(ouvrage.equipiers ?? []), h.id])],
     ...(voie && cleDuTeste({ skill: voie.skill }) === cleDuTeste(pa.teste) ? { specialiste: h.id } : {}),
-  } : ouvrage;
+  } : juge;
   if (!done) return { lines: [cumulerLOuvrage({ proprietaire, ouvrage: suivi }, total, echoue, cat)], flows: [] };
   if (fixe) return acheverLOuvrageFixe(get, { proprietaire, ouvrage: suivi }, def, fixe, pa.sl);
-  if (ouvrage.rune) return { lines: poserLaRune(get, set, { proprietaire, ouvrage }), flows: [] };
+  if (ouvrage.pose) return { lines: poserLaQualite(get, set, { proprietaire, ouvrage }), flows: [] };
   const ne = naitreLOuvrage(get, { proprietaire, ouvrage }, activitySource(pa), 'skill' in pa.teste ? pa.teste.skill : undefined);
   return { lines: ne ? [ne.ligne] : [], flows: [] };
 }

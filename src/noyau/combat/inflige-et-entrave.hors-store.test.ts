@@ -31,7 +31,6 @@ type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
 
 const IMMOBILISANTE = 'immobilisante-de-fixture';
-const IMMOBILISANTE_FIXE = 'immobilisante-fixe-de-fixture';
 const EXPLOSION = 'explosion-de-fixture';
 const BOLAS = 'bolas-de-fixture';
 const RELACHER = 'relacher-de-fixture';
@@ -40,14 +39,13 @@ const INFLIGE = { 'a-terre': 'inflige-a-terre-de-fixture', assourdi: 'inflige-as
 const touche = (ops: object[]) => [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops } } }];
 const qualite = (id: string, champs: object) =>
   ({ id, type: 'qualities', label: id, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: sourceDuCoeur('4e'), ...champs });
-const immobilisante = (id: string, escapeStrength: unknown) =>
-  qualite(id, { effects: touche([{ op: 'condition', id: { id: 'empetre' }, value: 1, escapeStrength }]), variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e') }] });
+const immobilisante = (id: string) =>
+  qualite(id, { indice: { label: 'Force', facultatif: true }, effects: touche([{ op: 'condition', id: { id: 'empetre' }, value: 1, escapeStrength: { indiceOu: { charOf: 'force' } } }]), variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e') }] });
 
 const SUR_UNE_JAMBE = { kind: 'any', of: [{ kind: 'location', is: 'jambeG' }, { kind: 'location', is: 'jambeD' }] };
 const FIXTURES: Omit<LivreDeTest, 'regles'> = {
   'qualities.json': [
-    immobilisante(IMMOBILISANTE, { charOf: 'force' }),
-    immobilisante(IMMOBILISANTE_FIXE, '$indice'),
+    immobilisante(IMMOBILISANTE),
     ...Object.entries(INFLIGE).map(([etat, id]) => qualite(id, { effects: touche([{ op: 'condition', id: { id: etat } }]) })),
     qualiteDeFixture(EXPLOSION, { explosion: 'radius' }, { capabilities: { explosion: 'diameter', sansOpposition: true }, passive: [{ op: 'weaponDamageMod', sansDR: true }] }),
   ] as unknown as NonNullable<LivreDeTest['qualities.json']>,
@@ -103,7 +101,7 @@ describe('Immobilisante à la touche (LDB 62 l.254-256 ; CRB 086 l.236-238)', ()
     expect(empetre(banc)?.pionsLies?.[0].entrave?.escapeStrength).toBe(47);
   });
   it.each(COEURS)('%s : à Indice, la Force d’évasion est l’Indice de l’instance', (coeur) => {
-    const w = arme('filet', [{ id: IMMOBILISANTE_FIXE, value: coeur === '4e' ? 55 : 50 }], 'distance');
+    const w = arme('filet', [{ id: IMMOBILISANTE, value: coeur === '4e' ? 55 : 50 }], 'distance');
     const banc = combat(coeur, [w]);
     frapper(banc, w);
     expect(empetre(banc)?.pionsLies?.[0].entrave?.escapeStrength).toBe(coeur === '4e' ? 55 : 50);

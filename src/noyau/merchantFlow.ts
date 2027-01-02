@@ -28,7 +28,7 @@ import { itemLabel } from '../engine/items/don';
 import { facteurDePrixDeLObjet, type SizeCategory } from '../engine/size';
 import { bargainSellFactor, facteurDeVenteSansMarchandage } from '../engine/bargain';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
-import { matieresEmployees, prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
+import { matieresEmployees, prixDeLaFiche, shiftAvailability, estFaconne, qualitesAuChoix } from '../engine/qualities/craftEconomy';
 import type { SceneEntity } from './monde/scene';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { accueilDuGroupe, refusDInteragir, refusDesEvites } from './accueil';
@@ -69,7 +69,7 @@ import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { trappingsEnVente } from '../data/schemas/catalogue/objets';
+import { trappingsEnVente, qualityInstance } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { catalogEntryOf, clesDeLObjet, unitIdsOfKind } from '../engine/articles';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -146,12 +146,17 @@ import {
   porteursDeLaVisite,
   sansLInterdit,
   lignesSurCommande,
+  ficheDeLArticle,
+  defautPorte,
+  listedBrassOf,
+  type StockPersiste,
 } from './etalDuMarchand';
 import { MERCHANT_RAGOT_KIND } from './genresDuMarchand';
 import { currentSeason } from '../engine/saisons';
 import { offreDuMarchand, sousLOffre, lotDeLAchat } from './offreDuMarchand';
 import { raretesTirees, rayonDeLEtal } from './raretesDeLEtal';
 import { changerLeCoffre, direLeCoffre } from './coffre';
+import { caisseAuReassort, mouvoirLaCaisse, refusDeLaCaisse } from './caisseDuMarchand';
 
 /** La graine des dés d'un réassort : l'échoppe, sa période, et la journée de recherche, qui fait un autre tirage de la même
  *  période. */
@@ -183,7 +188,7 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
       return clesDeLObjet(t, cat, regions).map((cle) => {
         const article = garanti(catalogEntryOf(cle, cat), cle, 'article du rayon');
         // Sans prix, aucun tirage au rayon.
-        return { id: cle, label: article.label, availability: article.price ? av : null, deRoute: t.capabilities?.isRations === true || t.id === BANDAGES };
+        return { id: cle, label: article.label, availability: article.price ? av : null, deRoute: t.capabilities?.isRations === true || t.id === BANDAGES, faconne: estFaconne(t, cat) };
       });
     });
   // Unités vendues (#619 Lot A) — DÉRIVÉES des catégories `arch.unitKinds` (`unitIdsOfKind`, jamais une
@@ -208,11 +213,15 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
   const curated = garantis && fullCat.map((a) => a.id).filter((cle) => garantis.includes(parseRefKey(cle).id));
   const { stock, echecs } = marketMode === 'sans-disponibilite' || marketMode === 'simplifie'
     ? { stock: fullStock(fullCat, settlement, lancer, curated, cat), echecs: [] }
-    : rollStock(fullCat, settlement, lancer, curated, dispoBonus, cat);
+    : rollStock(fullCat, settlement, lancer, curated, dispoBonus, cat, guild ? 0 : regle('marche-defectueux-part', cat) as number);
+  const defautTire = ({ id, label }: StockLine): string => {
+    const defauts = qualitesAuChoix('defaut', { qualities: ficheDeLArticle(id, cat)?.qualities?.map(qualityInstance) ?? [] }, cat);
+    return garanti(defauts[tirer({ id: `defaut-${id}`, label: t('mf.de.defaut', { article: label }), spec: { n: 1, sides: defauts.length }, auMJ: true }) - 1], id, 'Défaut tiré');
+  };
   const faction = compagnieParId(s, compagnie)?.faction;
   const raretes = raretesTirees(arch, entreeDe('factions', faction, cat)?.raretesEnPlus ?? 0, tirer, cat).map((id): LigneDeStock => ({ id, qty: 1 }));
   const betes = (arch.betes ?? []).map((id): LigneDeStock => ({ id, qty: 1 }));
-  return { stock: [...stock.map(({ id, qty }) => ({ id, qty })), ...raretes, ...betes], tested: stock.filter((l) => l.test), echecs };
+  return { stock: [...stock.map((l) => ({ id: l.id, qty: l.qty, ...(l.defectueux ? { defautTu: defautTire(l) } : {}) })), ...raretes, ...betes], tested: stock.filter((l) => l.test), echecs };
 }
 
 /** Ce que le stock `apres` a en rayon et que `avant` n'y avait pas. PUR. */
@@ -226,17 +235,18 @@ const arrivagesDe = (avant: readonly LigneDeStock[], apres: readonly LigneDeStoc
 export function genererLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): RenduDuLot {
   const { stock, tested, echecs } = tirerLeReassort(s, r, tirer);
   const { entityId, compagnie, archetype, settlement, resaleRate, buyMarkup, backdrop, now } = r;
+  const caisse = caisseDuRayon(stock, s.catalogue);
   const offre = offreDuMarchand(marchandDeLaScene(s, entityId), garanti(entreeDe('merchants', archetype, s.catalogue), archetype, 'archétype du marchand'));
   return { poser: (get, set) => {
     if (tested.length && get().net.gmSeat == null && !desDuMJMontres(get())) get().ecrireAuJournal(tested.map(entreeDeDisponibilite));
     set(({ merchant, merchantStocks }) => ({
       merchantStocks: { ...merchantStocks, [entityId]: {
-        stock, rolledAt: now, echecs, bargainLocked: false, recherche: merchantStocks[entityId]?.recherche,
+        stock, caisse, rolledAt: now, echecs, bargainLocked: false, recherche: merchantStocks[entityId]?.recherche,
         ...(r.recherche ? { arrivages: arrivagesDe(merchantStocks[entityId]?.stock ?? [], stock) } : {}),
       } },
       merchant: merchant?.entityId === entityId
-        ? { ...merchant, stock, cart: [], bargainBuy: null, bargainSell: null, bargainLocked: false }
-        : { ...visiteDeLEchoppe(entityId, compagnie, archetype, { settlement, resaleRate, buyMarkup, offre }, stock), backdrop },
+        ? { ...merchant, stock, caisse, cart: [], bargainBuy: null, bargainSell: null, bargainLocked: false }
+        : { ...visiteDeLEchoppe(entityId, compagnie, archetype, { settlement, resaleRate, buyMarkup, offre }, { stock, caisse }), backdrop },
     }));
   } };
 }
@@ -259,14 +269,17 @@ function openMerchantByArchetype(get: Get, set: Set, entityId: string, compagnie
   const arch = garanti(entreeDe('merchants', archetype, etat.catalogue), archetype, 'archétype du marchand');
   const { settlement, resaleRate, buyMarkup, offre, restockPeriod, now, prev } = stockDeLEchoppe(etat, entityId, arch, lieu, ent);
   if (!prev) return reassortir(get, set, { entityId, compagnie, archetype, settlement, resaleRate, buyMarkup, backdrop, now, restockPeriod, recherche: false, gossipDay: false });
-  set({ merchant: { ...visiteDeLEchoppe(entityId, compagnie, archetype, { settlement, resaleRate, buyMarkup, offre }, prev.stock), backdrop, bargainLocked: prev.bargainLocked ?? false } });
+  set({ merchant: { ...visiteDeLEchoppe(entityId, compagnie, archetype, { settlement, resaleRate, buyMarkup, offre }, prev), backdrop, bargainLocked: prev.bargainLocked ?? false } });
 }
 
-/** La visite de l'échoppe `entityId` par la compagnie `compagnie`, à ses taux et au stock `stock`, panier vide. */
+/** Ce que l'étal garni de `stock` tient en caisse (`caisseAuReassort`), chaque article à son prix listé. */
+const caisseDuRayon = (stock: readonly LigneDeStock[], cat: Catalogue) => caisseAuReassort(stock, (id) => { const fiche = catalogEntryOf(id, cat); return fiche ? listedBrassOf(fiche, cat) : 0; }, cat);
+
+/** La visite de l'échoppe `entityId` par la compagnie `compagnie`, à ses taux, son stock et sa caisse, panier vide. */
 function visiteDeLEchoppe(
-  entityId: string, compagnie: IdDeCompagnie, archetype: string, taux: Pick<MerchantState, 'settlement' | 'resaleRate' | 'buyMarkup' | 'offre'>, stock: LigneDeStock[],
+  entityId: string, compagnie: IdDeCompagnie, archetype: string, taux: Pick<MerchantState, 'settlement' | 'resaleRate' | 'buyMarkup' | 'offre'>, { stock, caisse }: Pick<StockPersiste, 'stock' | 'caisse'>,
 ): MerchantState {
-  return { entityId, compagnie, archetype, ...taux, stock, cart: [], bargainLocked: false };
+  return { entityId, compagnie, archetype, ...taux, stock, caisse, cart: [], bargainLocked: false };
 }
 
 /** Ce que l'ouverture de l'échoppe `entityId` lit de son archétype `arch`, de son entité `ent` et du lieu `lieu` où elle
@@ -325,8 +338,7 @@ export function refusDeLaBoutique(s: Jeu & Partial<CatalogueDeLaPartie>, echoppe
   return svc ? refusDuService(s, svc, compagnie) ?? refusDesEvites(effectifDeLaCompagnie(s, compagnie), dataLabel(svc.label), catalogueDu(s)) : { motif: 'etablissementInconnu', id: echoppeId };
 }
 
-/** Les lignes d'achat en stock (`lignesDAchat`, quantité non nulle) de chaque échoppe ouverte et achetable (`echoppesAchetables`)
- *  du lieu où se tient la compagnie du héros `heroId` (`placeDuHeros`), sa visite par cette compagnie au stock en vigueur, persisté s'il n'est
+/** Les lignes d'achat en stock (`lignesDAchat`, quantité non nulle) de chaque échoppe ouverte et achetable (`echoppesAchetables`) du lieu où se tient la compagnie du héros `heroId` (`placeDuHeros`), sa visite par cette compagnie au stock en vigueur, persisté s'il n'est
  *  pas échu, sinon à celui que son réassort tirera (`tirerALaGraine`), le héros payeur ; aucune hors de tout lieu. PUR.
  *  MyEdO/game#5214 ; MyEdO/game#5601 */
 export function lignesDuLieu(s: EtatDeLEtal, heroId: string): LigneDAchat[] {
@@ -359,17 +371,16 @@ export const etalsDuLieu = (s: EtatDeLEtal, compagnie: IdDeCompagnie): EtalDuLie
   visitesDuLieu(s, compagnie).filter(({ echoppe, offre }) => refusDeLOffreDuService(s, echoppe.id, offre.id, compagnie) === null)
     .map(({ echoppe, offre, visite }) => ({ echoppe, offre, lignes: lignesEnStock(s, visite) }));
 
-/** La visite de l'échoppe `svc` du lieu `ici` par la compagnie `compagnie`, sans l'ouvrir : au stock en vigueur, persisté
- *  s'il n'est pas échu, sinon à celui que son réassort tirera (`tirerALaGraine`) ; aucune d'un archétype inconnu. PUR. MyEdO/game#5214 ;
- *  MyEdO/game#7016 */
+/** La visite de l'échoppe `svc` du lieu `ici` par la compagnie `compagnie`, sans l'ouvrir : au stock en vigueur, persisté s'il n'est pas échu, sinon à
+ *  celui que son réassort tirera (`tirerALaGraine`) ; aucune d'un archétype inconnu. PUR. MyEdO/game#5214 ; MyEdO/game#7016 */
 function visiteDUneEchoppeDuLieu(s: EtatDeLEtal, ici: MapPlace, svc: Echoppe, compagnie: IdDeCompagnie): MerchantState | undefined {
   const arch = entreeDe('merchants', svc.merchantArchetype, s.catalogue);
   if (!arch) return undefined;
   const entityId = placeServiceMerchantId({ lieu: ici.id, etablissement: svc.id });
   const { settlement, resaleRate, buyMarkup, offre, restockPeriod, now, prev } = stockDeLEchoppe(s, entityId, arch, ici, undefined);
   const reassort: ReassortATirer = { entityId, compagnie, archetype: svc.merchantArchetype, settlement, resaleRate, buyMarkup, now, restockPeriod, gossipDay: false, recherche: false };
-  const stock = prev?.stock ?? tirerLeReassort(s, reassort, tirerALaGraine(graineDuReassort(reassort))).stock;
-  return visiteDeLEchoppe(entityId, compagnie, svc.merchantArchetype, { settlement, resaleRate, buyMarkup, offre }, stock);
+  const frais = prev ? [] : tirerLeReassort(s, reassort, tirerALaGraine(graineDuReassort(reassort))).stock;
+  return visiteDeLEchoppe(entityId, compagnie, svc.merchantArchetype, { settlement, resaleRate, buyMarkup, offre }, prev ?? { stock: frais, caisse: caisseDuRayon(frais, s.catalogue) });
 }
 
 /** Une échoppe d'un lieu et ce qu'elle vend à une compagnie des articles demandés ; `ouverte` : la compagnie qui s'y tiendrait y entre. */
@@ -394,10 +405,8 @@ export function etalsDAilleurs(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu: I
 
 /** L'étal du lieu `lieu` qui prend des prises que portent les membres de la compagnie `compagnie` (objets à
  *  `valeurDeRevente`), et celles qu'il prend : parmi ses échoppes ouvertes à la compagnie qui s'y tiendrait
- *  (`echoppesDuLieu`, `refusDuService`), un marchand de scène les prend toutes si leur devis de vente (`devisDeVente`) est
- *  sans refus ; une contrepartie (`contrepartieDeLEtal`), celles sans refus par gain du devis décroissant, chacune que
- *  laisse sans refus le devis des précédentes et d'elle, les autres sautées. La première à contrepartie, sinon la première ; valeur d'adaptation du but `commercer` : une compagnie
- *  acheteuse passe avant un marchand de scène. `undefined` : aucune prise, ou aucun étal n'en prend. Lu par le but
+ *  (`echoppesDuLieu`, `refusDuService`), chacune prend celles sans refus par gain du devis de vente (`devisDeVente`) décroissant, tant que
+ *  le laisse sans refus le devis des précédentes et d'elle. La première à contrepartie (`contrepartieDeLEtal`), sinon la première ; valeur d'adaptation du but `commercer` : une compagnie acheteuse passe avant un marchand de scène. `undefined` : aucune prise, ou aucun étal n'en prend. Lu par le but
  *  `commercer` et par sa vente, qui vend exactement ces prises. PUR. Lustria 85 l.7 ; MyEdO/game#7016 ; MyEdO/game#7129 */
 export function acheteurDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu: IdDeLieu): { etal: Echoppe; aContrepartie: boolean; lots: { uid: string; heroId: string }[] } | undefined {
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, s.catalogue);
@@ -411,14 +420,12 @@ export function acheteurDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu
     if (!visite) return [];
     const contrepartie = contrepartieDeLEtal(la, visite);
     const devisDe = (panier: typeof lots) => devisDeVente({ ...visite, sellCart: panier }, la, resolveTrapping, s.catalogue);
-    const devis = devisDe(lots);
-    if (!contrepartie) return devis.refus === null && devis.lignes.every((l) => l.refus === null) ? [{ etal: svc, aContrepartie: false, lots }] : [];
     let prises: typeof lots = [];
-    for (const l of devis.lignes.filter((x) => x.refus === null).sort((a, b) => toBrass(b.gain) - toBrass(a.gain))) {
+    for (const l of devisDe(lots).lignes.filter((x) => x.refus === null).sort((a, b) => toBrass(b.gain) - toBrass(a.gain))) {
       const avec = [...prises, { uid: l.it.uid, heroId: l.hero.id }];
       if (devisDe(avec).refus === null) prises = avec;
     }
-    return prises.length ? [{ etal: svc, aContrepartie: true, lots: prises }] : [];
+    return prises.length ? [{ etal: svc, aContrepartie: !!contrepartie, lots: prises }] : [];
   });
   return preneurs.find((p) => p.aContrepartie) ?? preneurs[0];
 }
@@ -592,7 +599,7 @@ export function payerLesAchats(get: Get, set: Set): void {
     } else {
       const facteur = contexte.facteurRegional?.(c.id) ?? 1;
       for (let i = 0; i < c.qty; i++) {
-        const it = objetDeLArticle(c.id, s.forgerUnId, undefined, m.offre, cat);
+        const it = objetDeLArticle(c.id, s.forgerUnId, undefined, m.offre, cat, defautPorte(m, c.id));
         const enRabais = i === 0 && devis.rabaisApplique?.articleId === c.id;
         const taille = tailleDeLArticle(c.id, pour(c, i), cat);
         if (it) staged.push({ uid: get().forgerUnId('it'), item: ecrireLeGrimoire(it, jetsDeLIdentite(it.uid), cat), prix: { facteur: enRabais ? facteur * 0.5 : facteur, ...(taille ? { taille } : {}) }, heroId: pour(c, i)?.id ?? dest });
@@ -634,6 +641,7 @@ function remettreTout(get: Get, set: Set, achats: readonly LigneDeRepartition[])
 /** Le paiement `montant` d'un marché encaissé par le receveur de la contrepartie `contrepartie` de l'étal, qui le
  *  partage entre les siens (`partagerLeGain`) ; rend les faits d'argent. MyEdO/game#7016 ; MyEdO/game#7875 */
 export function encaisserALEtal(get: Get, set: Set, contrepartie: ReturnType<typeof contrepartieDeLEtal>, montant: Money, source: SourceDuFait): EntreeDuJournal[] {
+  if (!contrepartie) mouvoirLaCaisse(get, set, toBrass(montant));
   const receveur = contrepartie?.receveur;
   return receveur ? [...creditBourse(get, set, receveur.id, montant, source), ...partagerLeGain(get, set, receveur.id, toBrass(bourseOf(receveur)))] : [];
 }
@@ -914,7 +922,7 @@ export function devisDeVente(
     unites,
     total,
     refus: [...lignes, ...unites].some((l) => !l.refus)
-      ? refusDeLaContrepartie(contrepartie, total, !!contrepartie && refusDuMontant(s, total, cotisationDeLaCompagnie(s, contrepartie.compagnie.id)) !== null)
+      ? (contrepartie ? null : refusDeLaCaisse(m, total)) ?? refusDeLaContrepartie(contrepartie, total, !!contrepartie && refusDuMontant(s, total, cotisationDeLaCompagnie(s, contrepartie.compagnie.id)) !== null)
       : (lignes.find((l) => sellRefusal(l.it, resolveTrapping, undefined, cat) === null) ?? unites[0])?.refus ?? { motif: 'rienAVendre' },
   };
 }

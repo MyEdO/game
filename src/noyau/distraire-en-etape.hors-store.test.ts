@@ -1,7 +1,7 @@
 /**
  * Distraire, étape de la cascade (LDB 10 l.360, l.362 ; CRB 021 l.199) : le Test du meneur, opposé au Test `contre` de
  * l'adversaire figé à la construction de l'étape, que le meneur doit remporter (LDB 12 l.160) ; la conséquence
- * (`onDistraction`) et le coût que dit le `coutAction` de l'action. Le Talent et l'action sont des fixtures du catalogue.
+ * (`onRuse`) et le coût que dit le `coutAction` de l'action. Le Talent et l'action sont des fixtures du catalogue.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
@@ -27,15 +27,15 @@ function catalogueDuDistraire() {
     ...base,
     'talents.json': [...(base['talents.json'] ?? []), {
       id: TALENT, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: SOURCE, max: 1,
-      combat: { distraire: { tests: [{ id: 'athletisme' }, { id: 'esquive' }], contre: { id: 'calme' } } },
-      effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2 }] } } }],
+      combat: { ruse: { action: { id: 'distraire' }, tests: [{ id: 'athletisme' }, { id: 'esquive' }], contre: { id: 'calme' } } },
+      effects: [{ trigger: 'onRuse', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2 }] } } }],
     }, {
       id: 'distraire-specialise-de-la-fixture', type: 'talents', label: 'Distraire spécialisé de la fixture', desc: 'Texte.', source: SOURCE, max: 1,
-      combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'langue', spec: 'magick' } } },
+      combat: { ruse: { action: { id: 'distraire' }, tests: [{ id: 'athletisme' }], contre: { id: 'langue', spec: 'magick' } } },
     }] as never,
     'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'distraire'), {
-      id: 'distraire', type: 'actions', label: 'Distraire', surface: 'situation', gate: ['distraire-connu', 'mouvement-intact', 'hors-verrou-d-etat', 'distraire-cible-eligible'],
-      run: 'tenterDeDistraire', coutAction: 'mouvement', rule: { id: TALENT, type: 'talent' }, rendu: null,
+      id: 'distraire', type: 'actions', label: 'Distraire', surface: 'situation', gate: ['ruse-connue', 'mouvement-intact', 'hors-verrou-d-etat', 'ruse-cible-eligible'],
+      run: 'tenterUneRuse', coutAction: 'mouvement', rule: { id: TALENT, type: 'talent' }, rendu: null,
     }] as never,
   });
 }
@@ -75,8 +75,8 @@ const apresLaTrace = () => banc.getState().battle!.log.slice(1).map((l) => l.ent
 /** Le d100 `adverse` figé à l'ouverture, puis le d100 `meneur` posé sur l'étape, validée. */
 function distraire(adverse: number, meneur: number, foeId?: string): void {
   deDeCombat(adverse);
-  banc.getState().tenterDeDistraire(foeId);
-  const id = etape('distraire')!.id;
+  banc.getState().tenterUneRuse('distraire', foeId);
+  const id = etape('ruse')!.id;
   banc.getState().jetLancer('cascade', id);
   banc.getState().jetImposerLeResultat('cascade', meneur, id);
   banc.getState().jetValider('cascade');
@@ -86,20 +86,20 @@ describe('Distraire, étape de la cascade (LDB 10 l.362 ; CRB 021 l.199)', () =>
   it('l’étape : Tests du Talent en voies, opposée au Calme figé de l’adversaire, que le meneur doit remporter', () => {
     duel(ennemi('e', 3));
     deDeCombat(30);
-    banc.getState().tenterDeDistraire('e');
-    expect(etape('distraire')).toMatchObject({
+    banc.getState().tenterUneRuse('distraire', 'e');
+    expect(etape('ruse')).toMatchObject({
       actorId: 'h', result: null, stake: { key: { dataset: 'flux', kind: 'distraire-test' } },
       meta: { source: { kind: 'action', id: 'distraire' }, opposed: { attackerId: 'e', test: { skill: { id: 'calme' } }, defenderMustWin: true, aT: { roll: 30 } } },
     });
-    expect(Object.keys(etape('distraire')!.voies ?? {}), 'chaque Test du Talent est une voie').toHaveLength(2);
+    expect(Object.keys(etape('ruse')!.voies ?? {}), 'chaque Test du Talent est une voie').toHaveLength(2);
   });
 
   it('l’étape d’un seul membre : aucun réglage `participants` offert, aucun soutien enrôlé, chaque voie jetée par le seul meneur', () => {
     duel(ennemi('e', 3), combattant({ id: 'a', pos: { x: 2, y: 3 } }));
     banc.setState({ party: [vif('h'), vif('a')] });
     deDeCombat(30);
-    banc.getState().tenterDeDistraire('e');
-    const e = etape('distraire')!;
+    banc.getState().tenterUneRuse('distraire', 'e');
+    const e = etape('ruse')!;
     expect(fermetureDuReglage(banc.getState, 'cascade', 'participants', e.id)).toBe('nonOffert');
     expect([e.support, Object.values(e.voies ?? {}).map((v) => v.equipe)]).toEqual([undefined, [['h'], ['h']]]);
   });
@@ -149,8 +149,8 @@ describe('Distraire, étape de la cascade (LDB 10 l.362 ; CRB 021 l.199)', () =>
       battle: { combatants: [H, E], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
     });
     deDeCombat(30);
-    banc.getState().tenterDeDistraire('e');
-    expect(etape('distraire')?.meta?.opposed, 'Intelligence 30 + 25 avances de Langue (Magick)').toMatchObject({ test: { skill: { id: 'langue', spec: 'magick' } }, aT: { base: 55 } });
+    banc.getState().tenterUneRuse('distraire', 'e');
+    expect(etape('ruse')?.meta?.opposed, 'Intelligence 30 + 25 avances de Langue (Magick)').toMatchObject({ test: { skill: { id: 'langue', spec: 'magick' } }, aT: { base: 55 } });
   });
 
   /** MUTATION : `ouvrirLEtape` sur le choix de `ouvrirLaManoeuvre` (`noyau/battement.ts`) — rouge. */
@@ -158,22 +158,22 @@ describe('Distraire, étape de la cascade (LDB 10 l.362 ; CRB 021 l.199)', () =>
     duel(ennemi('e1', 3), ennemi('e2', 1));
     try {
       setCadence('rapide');
-      banc.getState().tenterDeDistraire();
+      banc.getState().tenterUneRuse('distraire');
       banc.reprendreLesEnAttente();
-      const choix = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'adversaireADistraire');
-      expect([choix?.kind, choix?.chosen, willAutoResolve(banc.getState())]).toEqual(['adversaireADistraire', undefined, false]);
+      const choix = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'adversaireDeLaRuse');
+      expect([choix?.kind, choix?.chosen, willAutoResolve(banc.getState())]).toEqual(['adversaireDeLaRuse', undefined, false]);
     } finally { resetCadence(); }
   });
 
   it('plusieurs adversaires sans argument : l’étape de choix, le premier par défaut ; le Test se construit contre l’élu', () => {
     duel(ennemi('e1', 3), ennemi('e2', 1));
-    banc.getState().tenterDeDistraire();
-    const choix = etape('adversaireADistraire')!;
+    banc.getState().tenterUneRuse('distraire');
+    const choix = etape('adversaireDeLaRuse')!;
     expect([choix.options?.map((o) => o.key), choix.defaultChoice]).toEqual([['e1', 'e2'], 'e1']);
-    expect(etape('distraire'), 'le Calme n’est figé qu’après le choix').toBeUndefined();
+    expect(etape('ruse'), 'le Calme n’est figé qu’après le choix').toBeUndefined();
     banc.getState().jetRegler('cascade', 'choix', 'e2', choix.id);
     banc.getState().jetValider('cascade');
-    expect(etape('distraire')?.meta?.opposed).toMatchObject({ attackerId: 'e2' });
+    expect(etape('ruse')?.meta?.opposed).toMatchObject({ attackerId: 'e2' });
   });
 
   it('l’IA distrait par le verbe du joueur : l’adversaire armé qui a de l’Avantage est distrait (LDB 10 l.362)', () => {

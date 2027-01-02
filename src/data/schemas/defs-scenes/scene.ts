@@ -2,7 +2,6 @@ import { nommerChamps, metaDesChamps, nommerNoeud, variante, type MetaDesChamps 
 import { z } from 'zod';
 import { ambianceSchema, rectDeCasesSchema, tailleDeGrilleSchema } from '../grammaire/valeurs/plan';
 import { OBJETS_DU_PROJET } from '../grammaire/valeurs/objets';
-import { ouReserve } from '../grammaire/valeurs/plages';
 import { qualiteDeReposSchema, roleAmbiantSchema, sujetDeNouvelleSchema, environnementDeSceneSchema, campOuNeutreSchema } from '../grammaire/valeurs/enums';
 import { integriteDuLieuSchema } from '../grammaire/integrite';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
@@ -751,8 +750,8 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   integrite: integriteDuLieuSchema.optional(),
   /** Son état magique (VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7), absent = aucun ; lu par `magieDuLieu`. */
   magie: etatMagiqueSchema.optional(),
-  /** `'auto'`/absent = suit l'horloge via `ambiance`. */
-  ambientLight: ouReserve(idDe('lightLevel', undefined, { nue: true }), 'auto').optional(),
+  /** Absent = suit l'horloge via `ambiance`. */
+  ambientLight: idDe('lightLevel', undefined, { nue: true }).optional(),
   /** NORD de la carte — rotation horaire en degrés `[0,360[` du nord réel (posé par `setNorthDeg`). */
   northDeg: z.number().optional(),
   /** Point du plan relevé, en mètres, sur lequel la case (0, 0) est centrée : le repère des emprises (`repere`). */

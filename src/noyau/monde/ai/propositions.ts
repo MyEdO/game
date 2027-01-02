@@ -161,7 +161,7 @@ export function proposerLesTirs(ia: Choix, cibles: readonly Combatant[]): void {
 }
 /** Rien à gagner, pour le tireur, à approcher `t` dont il retient son tir : il tire sur une autre, ou le retiendrait au plus près. */
 const approcheVaine = (ia: Choix, t: Combatant): boolean => ia.isShooterOrCaster && ia.tirsRetenus.includes(t)
-  && (ia.canShoot || ia.armesDeTir.every((w) => tirRetenu(contexteDuCoup(ia, ia.pos), ia.enemy, t, w, ia.mr, ia.cat)));
+  && (ia.canShoot || ia.armesDeTir.every((w) => tirRetenu(contexteDuCoup(ia, t.pos), ia.enemy, t, w, ia.mr, ia.cat)));
 /** Mêlée et approche, sur un vivier hate-restreint (LDB 21). Aucun gate `!canCast && !canShoot` : un lanceur/tireur peut
  *  AUSSI frapper au contact (acculé). Le biais `TIER` (cast < shoot < melee < move) garantit qu'un coup jouable
  *  prime à utilité comparable. L'APPROCHE, des cibles non attaquables ce tour, est suspendue en PRÉPARATION. */

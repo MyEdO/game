@@ -15,7 +15,7 @@ import { t as tr } from '../../i18n';
 import { gainDeLaVictoire } from '../../engine/elan';
 import { entreeDeFait, faitsDe } from '../../engine/faits';
 import type { Applique, FaitApplique, FaitDAvantage } from '../../engine/faits';
-import { tableDeLaCoque } from '../../engine/shipBuild';
+import { emplacementDuJet, tableDeLaCoque } from '../../engine/shipBuild';
 import { toucheAvecPrise } from '../../engine/combat';
 import type { AttackResult } from '../../engine/modeDeCombat';
 import { engagesDe, setContact, setEngaged } from '../../engine/engagement';
@@ -153,7 +153,7 @@ export function crediterLAuteur(get: Get, set: SetFn, bascule: 'horsDeCombat' | 
   const auteur = auteurId ? porteurParId(get(), auteurId) : undefined;
   if (!auteur || isOutOfAction(auteur, get().catalogue) || !effectivelyHostile(auteur, c)) return;
   auteur.misHorsDeCombat = [...(auteur.misHorsDeCombat ?? []), c.id];
-  const victoire = bascule === 'horsDeCombat' ? campGain(get, auteur, gainDeLaVictoire(c), 'victoire') : null;
+  const victoire = bascule === 'horsDeCombat' ? campGain(get, auteur, gainDeLaVictoire(c), 'victoire', c) : null;
   const deLAuteur: EntreeDuJournal[] = victoire ? [entreeDeFait(auteur, victoire)] : [];
   emitCombatEvent('onKill', { get, set, battle: get().battle, self: auteur, sink: (entree) => deLAuteur.push(entree), triggerCtx: { victim: c, ...(c.dernierCoup?.par === auteur.id ? { attackType: c.dernierCoup.attaque } : {}) } });
   parActeur.unshift({ actorId: auteur.id, lines: deLAuteur });
@@ -439,14 +439,17 @@ export function applyCriticalToTarget(
       log.push(...poserLEtat(target, panne.id, 1, cat, { auteur: ctx?.attackerId ?? null }));
       return 'subie'; // DPG 28 l.49, l.61
     }
-    const emplacement = ctx?.coup?.mode === 'melee' ? ctx.coup.res.emplacement : ctx?.coup?.mode === 'projectile' ? ctx.coup.touche.mres.emplacement : ctx?.emplacement;
+    const auteur = ctx?.attackerId === undefined ? undefined : actorIn(get(), ctx.attackerId);
+    const { cote } = auteur ? provenanceDuCoup(get(), auteur, target) : {};
+    const touche = ctx?.coup?.mode === 'melee' ? ctx.coup.res : ctx?.coup?.mode === 'projectile' ? ctx.coup.touche.mres : undefined;
+    const jet = touche && ('attackerRoll' in touche ? touche.attackerRoll : touche.roll);
+    const lue = jet === undefined ? undefined : emplacementDuJet(target, jet, cote, cat); // MDG 68 l.7 ; MSRC 29 l.31
+    const emplacement = (touche ?? ctx)?.emplacement ?? (lue === undefined ? undefined : { id: lue });
     const table = tableDeLaCoque(target, cat);
     if (!emplacement && !table?.tirage && !table?.parDefaut) {
       log.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'sansTable' })); // EDOC 047 l.25
       return 'aucune';
     }
-    const auteur = ctx?.attackerId === undefined ? undefined : actorIn(get(), ctx.attackerId);
-    const { cote } = auteur ? provenanceDuCoup(get(), auteur, target) : {};
     log.push(...ouvrirLesCritiques(get, set, {
       coqueId: target.id, ...(cote ? { cote } : {}), ...(ctx?.attackerId === undefined ? {} : { auteurId: ctx.attackerId }), file: [emplacement ?? 'aTirer'],
       ...(ctx ? { coup: { ctx, lieu: location, origine: garanti(origine, target.id, 'origine du Critique de navire') } } : {}),
@@ -751,7 +754,7 @@ function confierLAvantage(get: Get, set: SetFn, avantLeCoup: Combatant, faits: r
 export function gagnerParLesDeuxArmes(get: Get, set: SetFn, attacker: Combatant, weapon: Weapon, res: AttackResult, avantLeCoup: Combatant): void {
   if (res.advantageTo !== 'attaquant') return;
   const gagnait = !!attacker.gainedAdvThisRound;
-  const fait = campGain(get, attacker, 1, weapon.type === 'melee' ? 'opposeDeMeleeGagne' : 'toucheSansOpposition');
+  const fait = campGain(get, attacker, 1, weapon.type === 'melee' ? 'opposeDeMeleeGagne' : 'toucheSansOpposition', avantLeCoup);
   const gagne = !!attacker.gainedAdvThisRound;
   attacker.gainedAdvThisRound = gagnait;
   confierLAvantage(get, set, avantLeCoup, fait ? [fait] : [], res.hit, gagne ? attacker : null);

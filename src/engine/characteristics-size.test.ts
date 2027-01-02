@@ -51,7 +51,7 @@ describe('maxWounds — `bonusWoundsBFM` ajoute le BFM aux Tailles dont les Bles
 /** Profil à 30 partout (Moyenne : 3 + 2×3 + 3 = 12), sans Blessures : un porteur NÉ s'y pose. */
 const profil = (over: Partial<Combatant> = {}): Omit<Combatant, 'wounds'> =>
   ({
-    characteristics: { force: 30, endurance: 30, 'force-mentale': 30 } as Characteristics,
+    skills: [], conditions: [], characteristics: { force: 30, endurance: 30, 'force-mentale': 30 } as Characteristics,
     size: 'moyenne',
     activeEffects: [],
     ...over,
@@ -96,7 +96,7 @@ describe('effectiveMaxWounds — formule du profil courant + écart du livre (LD
 });
 
 describe('effectiveMaxWounds — Fabriqué : le maximum suit le Bonus de Force, pas de Force Mentale', () => {
-  const fabrique = () => ne({ characteristics: { force: 30, endurance: 30, 'force-mentale': 0 } as Characteristics, traits: [{ id: 'fabrique' }] });
+  const fabrique = () => ne({ skills: [], characteristics: { force: 30, endurance: 30, 'force-mentale': 0 } as Characteristics, traits: [{ id: 'fabrique' }] });
 
   it('sans buff : 3 + 6 + 3 = 12', () => expect(effectiveMaxWounds(fabrique(), CAT)).toBe(12));
   it('buff +10 Force Mentale → SANS effet (Fabriqué ignore la FM pour les Blessures)', () => {

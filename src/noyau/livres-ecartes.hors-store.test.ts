@@ -18,6 +18,8 @@ import { offreDuJet, tableDeCarrieres } from '../data/schemas/catalogue/carriere
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { uniteAchetableSchema } from '../data/schemas/grammaire/offreDuMarchand';
 import { unitIdsOfKind } from '../engine/articles';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { learnableSpells } from '../engine/grimoire';
 import { OPTIONAL_RULES } from '../engine/policy';
 import { livresAuChoix, livresEcartesAvec } from './livresAuChoix';
 import { carrieresOffertes, carrieresDeLEspece, especesOffertes, newDraft, rangeesDuTirageDEspece, withSpecies } from './creation/tiragesDuBrouillon';
@@ -99,6 +101,18 @@ describe('les livres écartés d’une partie', () => {
       return estPropose(entreeDe('careers', 'patrouilleur-des-karak', cat)!, cat);
     };
     expect([rangerEn('archives-de-l-empire-1'), rangerEn('guide-des-nains'), rangerEn('archives-de-l-empire-1', 'guide-des-nains')]).toEqual([true, true, false]);
+  });
+
+  it('écarter le livre d’une greffe laisse s’offrir, au même prix, chaque sort et chaque espèce du livre de base qui la porte (MyEdO/game#5373)', () => {
+    const duLivreDeBase = (x: { source: { book: string } }) => x.source.book === 'livre-de-base';
+    const sorts = (cat: Catalogue) => collectionDuCatalogue('domains', cat).flatMap(({ id }) => {
+      const sorcier = combattantDeTest({ talents: [{ talentId: 'magie-des-arcanes', spec: id, times: 1 }] });
+      return learnableSpells(sorcier, cat).filter(({ spell }) => duLivreDeBase(spell)).map(({ spell, domaine, cost }) => `${id} ${spell.id} ${domaine} ${cost}`);
+    });
+    const especes = (cat: Catalogue) => especesOffertes(newDraft(1, cat), cat).filter(duLivreDeBase).map((e) => e.id);
+    expect(new Set(sorts(NU).map((x) => x.split(' ')[1])).size).toBeGreaterThan(70);
+    expect(sorts(sous({ livresEcartes: ['vents-de-la-magie'] }))).toEqual(sorts(NU));
+    expect(especes(sous({ livresEcartes: ['aux-armes'] }))).toEqual(especes(NU));
   });
 
   it('l’option d’un livre écarté s’éteint à son défaut, et reste où le jeu l’a réglée', () => {

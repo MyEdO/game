@@ -116,7 +116,7 @@ export function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incant
 /** La phrase de l'étape `e` du déroulé d'un Sort. LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.338 ; LDB 40 l.36 ; VDM 85 l.103 */
 export function texteDeLEtapeDuSort(e: EtapeDuSort): string {
   switch (e.etape) {
-    case 'imparfaiteDegradee': return t('journal.etapeDuSort.imparfaiteDegradee', { name: e.lanceur.nom });
+    case 'imparfaiteDegradee': return t(e.deNature ? 'journal.etapeDuSort.imparfaiteDegradee.deNature' : 'journal.etapeDuSort.imparfaiteDegradee', { name: e.lanceur.nom });
     case 'resistanceALaMagie': return t('journal.etapeDuSort.resistanceALaMagie', { name: e.cible.nom, reduction: e.reduction });
     case 'rebond': return t('journal.etapeDuSort.rebond', { sort: refLabel('spells', e.sort), name: e.cible.nom });
     case 'colere': return t('journal.etapeDuSort.colere', { name: e.lanceur.nom, unites: e.unites, peche: e.peche });
@@ -205,8 +205,9 @@ function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { 
   const localisee = lieu ? t('touche.localisee', { tete, lieu }) : tete;
   if (sansPrise === 'sauvegarde') return t('touche.sauvegarde', { tete: localisee });
   if (touche.immunite) return t('touche.immunite', { tete: localisee, type: refLabel('damageTypes', { id: touche.immunite }) });
-  const damage = chiffres.degats * (touche.siege ?? 1);
-  const degats = touche.siege ? t('touche.degatsDoubles', { degats: chiffres.degats, total: damage }) : damage;
+  const damage = chiffres.degats * (touche.siege ?? touche.fragile?.facteur ?? 1);
+  const degats = touche.siege ? t('touche.degatsDoubles', { degats: chiffres.degats, total: damage })
+    : touche.fragile ? t('touche.degatsFragiles', { degats: chiffres.degats, facteur: touche.fragile.facteur, amelioration: refLabel('navalTraits', { id: touche.fragile.amelioration }), total: damage }) : damage;
   const phrase = sansPrise || transferee ? localisee : aTirer || blessures === undefined ? t('touche.degatsSeuls', { tete: localisee, degats }) : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - blessures, mitigation: libelleDeMitigation(touche), blessures });
   const dite = ponctuee(chiffres.critique ? t('touche.critique', { phrase }) : phrase);
   // LDB 14 l.157
@@ -584,6 +585,9 @@ export function texteDObjet(f: FaitDObjet, name: string): string | null {
     case 'dressageJuge': return f.dressages.length
       ? t('journal.objet.dressageJuge', { name, objet, dressages: f.dressages.map((d) => refLabel('traits', d)).join(', ') })
       : t('journal.objet.dressageJuge.aucun', { name, objet });
+    case 'factureJugee': return f.defauts.length
+      ? t('journal.objet.factureJugee', { name, objet, defauts: f.defauts.map((d) => refLabel('qualities', d)).join(', ') })
+      : t('journal.objet.factureJugee.aucun', { name, objet });
     case 'meprise': return f.soupcons
       ? t('journal.objet.meprise.soupcons', { name, objet, soupcons: texteDesQualites(f.soupcons) })
       : t('journal.objet.meprise', { name, objet });
@@ -616,6 +620,7 @@ export function texteDeDesignation(d: Extract<FaitApplique, { genre: 'designatio
   switch (d.quoi) {
     case 'creneau': return t('journal.designation.creneau', { name, label: 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent) });
     case 'composant': return t('journal.designation.composant', { name, objet: d.objet.nom, spell: refLabel('spells', d.sort) });
+    case 'copie': return t('journal.designation.copie', { name, objet: d.objet.nom, spell: refLabel('spells', d.sort) });
     case 'domaine': return t('journal.designation.domaine', { name, objet: d.objet.nom, domaine: refLabel('domains', d.domaine) });
     case 'personne': return t('journal.designation.personne', { name, personne: d.personne.nom, src: nomDeSource({ label: source }) });
     case 'nom': return t('journal.designation.nom', { name, nom: d.nom });
@@ -629,6 +634,7 @@ export function nomDeLAcquis(a: Acquis): string {
     case 'competence': return refLabel('skills', a.competence);
     case 'talent': case 'talentQuitte': return refLabel('talents', a.talent);
     case 'sort': return refLabel('spells', a.sort);
+    case 'prodige': return refLabel('petitsProdiges', a.prodige);
     case 'main': return t('ecran.bilan.main');
     case 'maitrise': case 'palier': return a.objet.nom;
     case 'carriere': case 'passage': return a.carriere.nom;

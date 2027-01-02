@@ -29,7 +29,7 @@ import { findTableEntry } from './tables';
 import { reverseRoll } from './tests';
 import { reparationMaritime } from './seaNavigation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant, NavalTraitRef, VehicleData } from './types';
@@ -111,6 +111,35 @@ export function localisationDeLaCoque(coque: Pick<Combatant, 'bodyShape'> & Coqu
   return tirage?.selon === 'cote' ? findTableEntry(tirage.entries, reverseRoll(jet))[cote ?? 'cote'].id : undefined;
 }
 
+/** L'emplacement que lit sur la coque `coque` le d100 `jet` inversé d'un coup, à la colonne de sa propulsion, de son côté `cote` ou à la seule
+ *  qu'elle a ; `undefined` sans table ou pour un autre corps. MDG 68 l.7-18 ; MSRC 29 l.7-17 ; EER 014 l.49-58. PUR. */
+export function emplacementDuJet(coque: Pick<Combatant, 'bodyShape'> & CoqueEnVoie, jet: number, cote: DerivationDeTouche['cote'], cat: Catalogue): string | undefined {
+  const tirage = isVehicle(coque) ? tableDeLaCoque(coque, cat)?.tirage : undefined;
+  if (!tirage) return undefined;
+  const lu = reverseRoll(jet);
+  if (tirage.selon === 'cote') return localisationDeLaCoque(coque, jet, cote, cat);
+  if (tirage.selon === 'aucun') return findTableEntry(tirage.entries, lu).localisation.id;
+  const vehicule = entreeDe('vehicles', coque.creatureId, cat);
+  const greement = vehicule ? rigDuNavire(vehicule, cat) : null;
+  return greement ? findTableEntry(tirage.entries, lu)[greement].id : undefined;
+}
+
+/** La `propulsion` porte-t-elle la Localisation : une des siennes, ou son moteur ? MDG 70 l.49-102 ; MDG 56 l.117 */
+export const porteLaLocalisation = ({ moteur, localisations }: Pick<PropulsionDuNavire['propulsion'], 'moteur' | 'localisations'>, localisation: string): boolean =>
+  moteur?.id === localisation || localisations.some((l) => l === localisation);
+
+/** La Localisation existe-t-elle sur `coque` : celle qu'une propulsion porte veut une telle propulsion à bord. MDG 68 l.7-18.
+ *  PUR. */
+export function localisationApplicable(coque: Pick<Combatant, 'creatureId' | 'upgrades'>, localisation: string, cat: Catalogue): boolean {
+  const porteuses = collectionDuCatalogue('propulsions', cat).filter((p) => porteLaLocalisation(p, localisation));
+  if (!porteuses.length) return true;
+  const aBord = [
+    ...(entreeDe('vehicles', coque.creatureId, cat)?.propulsions ?? []).map((p) => p.propulsion.id),
+    ...navalTraitsDe(coque.creatureId, coque.upgrades, undefined, cat).flatMap(({ id }) => entreeDe('navalTraits', id, cat)?.apporte?.propulsion.id ?? []),
+  ];
+  return porteuses.some((p) => aBord.some((id) => id === p.id));
+}
+
 /** Les propulsions d'un navire, désigné par son couple (id de véhicule, améliorations) comme `navalTraitsDe`, sur la voie
  *  `voie` : celles que ses Traits apportent, puis celles de sa conception, dans leur ordre. MDG 55 l.26-28, MDG 56 l.115 ;
  *  MSRC 39 l.248 ; MDG 60 l.7-14 ; MSRC 32 l.21-27. PUR. */
@@ -184,29 +213,25 @@ export function installCost(install: NavalInstall, coque: CoqueAEquiper | number
 
 // ── Réparations (MDG 69 l.3-15) ────────────────────────────────────────────────────────────
 
-/** Facteur du coût de réparation d'une coque lissée ou non. MDG 56 l.99 */
-const facteurDeLissage = (lissage: boolean, cat: Catalogue): number =>
-  lissage ? 1 + reparationMaritime(cat).lissageRepairSurcoutPct / 100 : 1;
-
-/** Prix au port de `wounds` Blessures restaurées, coque lissée ou non. MDG 69 l.7 ; MDG 56 l.99 */
-export const prixDeLaReparation = (wounds: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number =>
-  wounds * reparationMaritime(cat).portCostGoldPerWound * facteurDeLissage(lissage, cat);
+/** Prix au port de `wounds` Blessures restaurées, sous le facteur `facteur` de la coque (`facteurDeReparation`). MDG 69 l.7 ; MDG 56 l.99 */
+export const prixDeLaReparation = (wounds: number, facteur: number, cat: Catalogue = catalogueDuProcessus()): number =>
+  wounds * reparationMaritime(cat).portCostGoldPerWound * facteur;
 
 /** Enc de pièces détachées de navire que coûtent `wounds` Blessures restaurées, tranche entamée comptée, arrondi
- *  au-dessus, coque lissée ou non. MDG 80 l.43 ; MDG 56 l.99 */
-export function piecesDeLaReparation(wounds: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
+ *  au-dessus, sous le facteur `facteur` de la coque (`facteurDeReparation`). MDG 80 l.43 ; MDG 56 l.99 */
+export function piecesDeLaReparation(wounds: number, facteur: number, cat: Catalogue = catalogueDuProcessus()): number {
   const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
-  return Math.ceil(Math.ceil(wounds / blessuresParTranche) * encParTranche * facteurDeLissage(lissage, cat));
+  return Math.ceil(Math.ceil(wounds / blessuresParTranche) * encParTranche * facteur);
 }
 
 /** Prix (CO) des matériaux que `nombre` Critiques prennent au chantier d'un navire de `longueurM` : sa Taille en Enc chacun, au tarif des
  *  Blessures que ces pièces rendraient (maison, #4438). MDG 80 l.43 ; MDG 69 l.7 */
 export const prixDesCritiquesAuChantier = (nombre: number, longueurM: number, cat: Catalogue): number =>
-  nombre * prixDeLaReparation(blessuresPayeesParLesPieces(longueurM, false, cat), false, cat);
+  nombre * prixDeLaReparation(blessuresPayeesParLesPieces(longueurM, 1, cat), 1, cat);
 
 /** Blessures que `enc` Enc de pièces détachées de navire paient au plus, en tranches entières (réciproque de
  *  `piecesDeLaReparation`). MDG 80 l.43 ; MDG 56 l.99 */
-export function blessuresPayeesParLesPieces(enc: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
+export function blessuresPayeesParLesPieces(enc: number, facteur: number, cat: Catalogue = catalogueDuProcessus()): number {
   const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
-  return blessuresParTranche * Math.floor(enc / (encParTranche * facteurDeLissage(lissage, cat)));
+  return blessuresParTranche * Math.floor(enc / (encParTranche * facteur));
 }

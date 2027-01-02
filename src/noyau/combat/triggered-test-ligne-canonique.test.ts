@@ -48,7 +48,7 @@ import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest
 const source = { book: 'livre-de-base', page: 167 } as const;
 const etat = { type: 'etats', marqueCouleur: '#779966', source } as const;
 const cat = catalogueDeTest({
-  'reglesOptionnelles.json': REGLES_DU_COMBAT,
+  'reglesOptionnelles.json': REGLES_DU_COMBAT, regles: { 'difficultes-extremes': true },
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
   'etats.json': [
     { ...etat, id: 'sonne', label: 'Sonné', perStack: true, passive: [{ op: 'testMod', amount: -10 }] },

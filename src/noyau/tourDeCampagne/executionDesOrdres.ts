@@ -76,7 +76,7 @@ export function traverserLaVille(get: Get, set: Set, id: IdDeCompagnie, ordre: E
   sEquiper(get, id, true);
   quitterLeTravail(get, set, id);
   prendreLePassage(get, set, { compagnie: id }, marche.mode, marche.devis.passage);
-  if (marche.devis.peages) payerLesPeages(get, set, marche.devis.peages, { compagnie: id });
+  payerLesPeages(get, set, marche.devis, { compagnie: id });
   quitterLeLogement(get, set, id);
   avecLeTour(set, (tour) => ({ ...tour, ordres: sansLaCompagnie(tour.ordres, id) }));
   deplacer(get, set, id, null);
@@ -304,7 +304,7 @@ export function prendreLaRoute(get: Get, set: Set, id: IdDeCompagnie, devis: Dev
   const { mode, arrivee, route, bateau } = marche;
   laisserLesSedentaires(get, set, { compagnie: id });
   prendreLePassage(get, set, { compagnie: id }, mode, passage);
-  if (peages) payerLesPeages(get, set, peages, { compagnie: id });
+  payerLesPeages(get, set, { peages, passage }, { compagnie: id });
   quitterLeLogement(get, set, id);
   deplacer(get, set, id, null);
   if (bateau) amarrerLeBateau(set, bateau, { kind: 'avec-son-proprietaire' });

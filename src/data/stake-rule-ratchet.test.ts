@@ -52,18 +52,19 @@ import { rangeesNommees } from './schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { interpolate } from '../i18n/index';
+import { petitsProdiges } from './collections';
 
 const { phenomena: arcanePhenomena } = catalogueDuProcessus()['arcane-phenomena.json'];
 
 /** UN id RÉEL par catégorie Codex atteignable depuis une nature de source — la sonde du chemin RÉEL
  *  (`resolveStake`) : un pool absent rendrait `rule: undefined` sur une entrée pourtant existante. */
 const PROBE_ID: Record<string, string> = {
-  spells: spells[0].id, talents: talents[0].id, traits: traits[0].id, trappings: trappings[0].id,
+  spells: spells[0].id, skills: skills[0].id, talents: talents[0].id, traits: traits[0].id, trappings: trappings[0].id,
   qualities: qualities[0].id, maladies: maladies[0].id, symptoms: symptoms[0].id,
   mutations: mutations[0].id, etats: etats[0].id, psychologies: psychologies[0].id,
   maneuvers: maneuvers[0].id, creatures: creatures[0].id, activities: ACTIVITIES[0].id,
   regles: regles[0].id, actions: ACTIONS[0].id, tavernGames: 'cerevis', domains: domains[0].id, gods: gods[0].id, motivations: motivations[0].id, sortesDAmbition: sortesDAmbition[0].id, jauges: jauges[0].id, arcanePhenomena: arcanePhenomena[0].id, optionsDeCreation: optionsDeCreation[0].id, voiesDeDeplacement: voiesDeDeplacement[0].id, plansDeCarriere: plansDeCarriere[0].id, pregens: pregens[0].id,
-  imparfaiteRows: 'colere-purifier-la-chair', effectTableRows: rangeesNommees(catalogueDuProcessus())[0].rangee.id, massBattleHazards: massBattleHazards[0].id, reglesOptionnelles: OPTIONAL_RULES[0].id, stations: stations[0].id, seaShanties: seaShanties[0].id,
+  imparfaiteRows: 'colere-purifier-la-chair', effectTableRows: rangeesNommees(catalogueDuProcessus())[0].rangee.id, massBattleHazards: massBattleHazards[0].id, reglesOptionnelles: OPTIONAL_RULES[0].id, stations: stations[0].id, seaShanties: seaShanties[0].id, petitsProdiges: petitsProdiges[0].id,
 };
 
 describe('un enjeu porte sa RÈGLE (#1117)', () => {
@@ -163,7 +164,7 @@ describe('un enjeu porte sa RÈGLE (#1117)', () => {
    *  la catégorie), jamais sur une copie parallèle de la table de pools. */
   it('chaque `entryCategory` déclarée fait DESCENDRE le renvoi à l’entrée jouée', () => {
     const POOLS: Record<string, { id: string }[]> = {
-      symptoms, seaShanties, crewTestTypes, maladies, psychologies, maneuvers, spells, skills,
+      symptoms, seaShanties, petitsProdiges, crewTestTypes, maladies, psychologies, maneuvers, spells, skills,
       activities: ACTIVITIES,
       especes: species,
       careers,

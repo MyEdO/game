@@ -2,7 +2,7 @@
 
 Ticket: #5915, #5931, #5934, #5966
 
-> Artefact DATÉ 2026-12-04 — sortie de l'inventaire par TYPE d'entité de `docs/ajouter-un-livre-source.md` § 5 (patron `docs/plans/2026-07-22-vdm-inventaire-entites.md`), un agent par livre, réconcilié contre `src/data/` et `projets/`. Sert de base aux tickets de système (#5358, #5361, #5480, #5481, #5482) et à la curation #5931, soldée par la section « Curation #5931 » ; se supprime quand #5934 et #5966 sont soldés.
+> Artefact DATÉ 2026-12-04 — sortie de l'inventaire par TYPE d'entité de `docs/ajouter-un-livre-source.md` § 5, un agent par livre, réconcilié contre `src/data/` et `projets/`. Sert de base aux tickets de système (#5358, #5361, #5480, #5481, #5482) et à la curation #5931, soldée par la section « Curation #5931 » ; se supprime quand #5934 et #5966 sont soldés.
 
 Périmètre de chaque ligne (colonne finale ou crochets) : `vf:<livre>` (déjà porté par un livre VF : emplacement ou variante, jamais une seconde entité) · `systeme:#N` (système porté par le ticket N) · `donnee-vo` (entité absente de la VF, à curer en #5931, prose VO verbatim adressée).
 

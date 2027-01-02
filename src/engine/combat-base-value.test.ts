@@ -12,7 +12,8 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { COND } from './etatsNommes';
 
-const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
+const livre = livreDe(catalogueDuBanc());
+const cat = catalogueDeTest({ ...livre, regles: { ...livre.regles, 'difficultes-extremes': false } });
 
 // F=30,E=30 → BF+BE = 6 → capacité d'Encombrement 6 (LDB 61 l.5) : `enc:14` = palier 2 (−20 Ag).
 const chars = (over: Partial<Characteristics> = {}): Characteristics => ({

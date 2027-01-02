@@ -43,7 +43,7 @@ import type { GesteRetenu } from './pendings/cloture';
 import { franchirLaPorte } from './infraction';
 import { accomplirLActe, jouerLAugmentation, jouerLePort } from './declenchement';
 import type { ActionsDuNoyau, GesteFermable } from './actionsDuNoyau';
-import { refusDepensePx, refusDInventaire, refuseSi } from './verrousDeFiche';
+import { refusDepensePx, refusDInventaire, refuseSi, type EtatDeLaDepense } from './verrousDeFiche';
 import {
   entrainementDeLaMain,
   talentsAQuitter,
@@ -87,7 +87,7 @@ import { partieDuBrasInutilisable } from '../engine/bras';
 import { blessuresReconciliees, poserLesBlessures } from '../engine/characteristics';
 import { itemCapability } from '../engine/capabilities';
 import { sansEffetEnJeu } from '../engine/traits/dispatch';
-import { domainesPratiques, corruptionDuSort, oublierLeSort, sortsDuTalent, vautUnePrise, ecrireLesGrimoires, eligibleTalent } from '../engine/grimoire';
+import { domainesPratiques, corruptionDuSort, oublierLeSort, vautUnePrise, ecrireLesGrimoires, eligibleTalent, sortsPerdusAvec } from '../engine/grimoire';
 import { choixDeSorts, cleDeLaListe } from '../engine/sortsDuPnj';
 import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corruption';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -124,6 +124,7 @@ import { nomDe } from '../engine/nom';
 import { jouerLaDepouille } from './declenchement';
 import { ESSAYAGE } from './genresDuGroupe';
 import { canStow } from '../engine/items/contenants';
+import { apprendreLeProdige } from '../engine/petitsProdiges';
 
 /** Les clés des emplacements de carrière du héros, Compétences puis Talents (`contexteDeCarriere`), que `designerLeCreneau`
  *  désigne. */
@@ -631,7 +632,7 @@ export function donnerDesPx(get: Get, set: Set, possessionUid: string, montant: 
   depenserPx(get, set, [maitre.id, possessionUid], (c) => ({ ...c, xp: (c.xp ?? 0) + (c.id === possessionUid ? montant : -montant) }), undefined);
 }
 
-type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'quitterLeTalent' | 'acheterLeTrait' | 'acheterLeSort' | 'entrainerLaMainSecondaire' | 'changerDeCarriere';
+type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'quitterLeTalent' | 'acheterLeTrait' | 'acheterLeSort' | 'apprendreLeProdige' | 'entrainerLaMainSecondaire' | 'changerDeCarriere' | 'changerDeCarriereParActivite';
 
 export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeDAchatDeProgression> = {
   [K in V]: { verbe: K; args: Parameters<ActionsDuNoyau[K]> };
@@ -654,7 +655,7 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
   switch (geste.verbe) {
     case 'acheterLaCaracteristique': return resoudreAchatDeCaracteristique(s, heros, geste.args[1]);
     case 'acheterLaCompetence': return resoudreAchatDeCompetence(s, heros, geste.args[1]);
-    case 'acheterLeTalent': return resoudreAchatDeTalent(heros, geste.args[1], catalogueDu(s));
+    case 'acheterLeTalent': return resoudreAchatDeTalent(heros, geste.args[1], s.party, catalogueDu(s));
     case 'quitterLeTalent': return resoudreAbandonDeTalent(heros, geste.args[1], catalogueDu(s));
     case 'entrainerLaMainSecondaire': {
       const offre = entrainementDeLaMain(heros, catalogueDu(s));
@@ -673,7 +674,14 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
       return { heros: { ...heros, xp: (heros.xp ?? 0) - offre.cost, traits: [...(heros.traits ?? []), { id: trait }] }, cout: offre.cost, trait };
     }
     case 'acheterLeSort': return resoudreAchatDuSort(s, heros, geste.args[1], opts);
+    case 'apprendreLeProdige': {
+      const apres = { ...heros };
+      const prodige = geste.args[1];
+      if (!apprendreLeProdige(apres, prodige, catalogueDu(s))) return { refus: { motif: 'offreAbsente', action: dataLabel(refLabel('petitsProdiges', { id: prodige }, undefined, catalogueDu(s))) } };
+      return { heros: apres, cout: 0, acquis: faitDAcquis(apres, { quoi: 'prodige', prodige: { id: prodige } }, false) };
+    }
     case 'changerDeCarriere': return resoudreChangementDeCarriere(s, heros, geste.args[1], geste.args[2], geste.args[3]);
+    case 'changerDeCarriereParActivite': return resoudreChangementDeCarriere(s, heros, geste.args[1], geste.args[2], undefined, true);
   }
 }
 
@@ -714,8 +722,10 @@ export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDe
       case 'quitterLeTalent': return { entite: { kind: 'talent', id: geste.args[1].id }, libelle: refLabel('talents', geste.args[1], undefined, cat) };
       case 'acheterLeTrait': return { entite: { kind: 'trait', id: geste.args[1] } };
       case 'acheterLeSort': return { entite: { kind: 'sort', id: geste.args[1] } };
+      case 'apprendreLeProdige': return { entite: { kind: 'petitProdige', id: geste.args[1] } };
       case 'entrainerLaMainSecondaire': return { libelle: t('ecran.acquis.main') };
-      case 'changerDeCarriere': return { libelle: careerLabelFor({ career: geste.args[1], appearance: porteurParId(get(), geste.args[0])?.appearance }, cat) };
+      case 'changerDeCarriere':
+      case 'changerDeCarriereParActivite': return { libelle: careerLabelFor({ career: geste.args[1], appearance: porteurParId(get(), geste.args[0])?.appearance }, cat) };
     }
   })();
   if (!depenserPx(get, set, geste.args[0], (heros) => {
@@ -857,7 +867,7 @@ export interface OffreDeTrait extends GesteFermable {
 
 /** Les Traits qu'ouvrent les Niveaux atteints de la carrière de `c`, ceux d'une autre espèce exclus : ce qu'offrent la vue
  *  d'avancement et le verbe `acheterLeTrait`. ADE3 71 l.5, l.15 ; ADE3 72 */
-export function offresDeTrait(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, c: Combatant): OffreDeTrait[] {
+export function offresDeTrait(s: EtatDeLaDepense, c: Combatant): OffreDeTrait[] {
   const cat = catalogueDu(s);
   return levelsForCareer(c.career ?? '', cat).filter((l) => l.niveau <= (c.careerLevel ?? 1)).flatMap(({ niveau, traits = [] }) => traits.flatMap((trait) => {
     const entree = garanti(entreeDe('traits', trait, cat), trait, 'Trait de carrière');
@@ -871,16 +881,6 @@ export function offresDeTrait(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPart
   }));
 }
 
-/** Les sorts de `heros` que la perte de `talent` emporte, `apres` elle : ceux que ce Talent lui ouvrait (`sortsDuTalent`), et
- *  ceux que plus rien ne lui ouvre. CRB 021 l.35, l.81, l.350, l.470, l.746 */
-function sortsPerdusAvec(heros: Combatant, apres: Combatant, talent: RefDesignee, cat: Catalogue): string[] {
-  const siens = sortsDuTalent(heros, { talentId: talent.id, spec: talent.spec }, cat);
-  return (heros.spells ?? []).filter((id) => {
-    const sp = entreeDe('spells', id, cat);
-    return siens.includes(id) || (sp !== undefined && eligibleTalent(heros, sp, cat) !== undefined && !eligibleTalent(apres, sp, cat));
-  });
-}
-
 /** CRB 021 l.35, l.81, l.171, l.350, l.470, l.746 */
 function resoudreAbandonDeTalent(heros: Combatant, talent: RefDesignee, cat: Catalogue): ResolutionDAchat {
   const offre = talentsAQuitter(heros, cat).find((o) => o.talent.id === talent.id && memeSpecialisation(o.talent.spec, talent.spec));
@@ -888,7 +888,7 @@ function resoudreAbandonDeTalent(heros: Combatant, talent: RefDesignee, cat: Cat
   if (offre.refus) return { refus: offre.refus };
   const apres = structuredClone(heros);
   quitterUnePrise(apres, talent.id, talent.spec, offre.cout);
-  const perdus = sortsPerdusAvec(heros, apres, talent, cat);
+  const perdus = sortsPerdusAvec(heros, apres, { talentId: talent.id, spec: talent.spec }, cat);
   for (const id of perdus) {
     const sp = entreeDe('spells', id, cat);
     oublierLeSort(apres, id, sp && eligibleTalent(apres, sp, cat) ? talent.spec : undefined); // HEPG 35 l.27
@@ -900,13 +900,13 @@ function resoudreAbandonDeTalent(heros: Combatant, talent: RefDesignee, cat: Cat
 }
 
 /** LDB 07 l.93, l.103, l.105 ; LDB 10 l.711 ; CRB 045 l.58-62 */
-function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catalogue): ResolutionDAchat {
+function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, groupe: readonly Combatant[], cat: Catalogue): ResolutionDAchat {
   const { id: talentId, spec } = talent;
   const ctx = contexteDeCarriere(heros, heros.career ?? '', heros.careerLevel ?? 1, cat);
   const slots = [...ctx.skillSlots, ...ctx.talentSlots];
   const status = talentEnCarriere(heros, ctx.talentSlots, ctx.designations, talentId, spec, slots, cat);
   if (!status && prixDuTalentOuvert(heros, talent, cat) === undefined) return { refus: { motif: 'talentOutOfCareer', qui: nomDe(heros), talent } };
-  const refus = refusDAcquerirLeTalent(heros, talentId, spec, cat) ?? refusDePx(heros, coutDuTalent(heros, talentId, spec, cat));
+  const refus = refusDAcquerirLeTalent(heros, talentId, spec, cat, groupe) ?? refusDePx(heros, coutDuTalent(heros, talentId, spec, cat));
   if (refus) return { refus };
   const clone = structuredClone(heros);
   const maximaAvant = maximaDesReserves(clone, cat);
@@ -945,14 +945,14 @@ function resoudreAchatDuSort(s: EtatDAvancement, heros: Combatant, cle: string, 
 
 /** Le changement de `heros` vers le niveau `newLevel` de `newCareer`, à l'entrée `alternatif` ou d'origine, avec ses PX et les refus de l'état `s` : le héros
  *  changé, son coût et son message, ou le refus. LDB 07 l.137, l.144-148 */
-function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newCareer: string, newLevel: number, alternatif?: string): ResolutionDAchat {
+function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newCareer: string, newLevel: number, alternatif?: string, parActivite = false): ResolutionDAchat {
   const clone: Combatant = structuredClone(heros);
   const cat = catalogueDu(s);
   const completed = niveauAcheve(clone, clone.career ?? '', clone.careerLevel ?? 1, cat);
-  const refus = refusDuChangementDeCarriere(s, clone, newCareer, newLevel, completed, alternatif);
+  const refus = refusDuChangementDeCarriere(s, clone, newCareer, newLevel, completed, alternatif, parActivite);
   if (refus) return { refus };
   const risque = niveauNeuf(clone, newCareer, newLevel) ? entreeDe('careers', newCareer, cat)?.mutationALEntreeDeNiveau : undefined;
-  const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat, alternatif), cat, alternatif);
+  const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat, alternatif, parActivite), cat, alternatif);
   if (!r.ok) return { refus: { motif: 'careerRefused', qui: nomDe(clone), raison: r.reason } };
   if (voieSansProtection(clone, cat)) recomputeLoadout(clone, cat);
   const carriere = { id: newCareer, nom: careerLabelFor({ career: newCareer, appearance: clone.appearance }, cat) };

@@ -91,6 +91,7 @@ import { activeCombatant } from './arme';
 import { markActed, scellerLeDeplacement } from './tourPilote';
 import { retarderLaMort, accorderLOrdreDesAppareils } from './tour';
 import { delierLeHorsDeCombat, rebondir, destinDeLaTrahison } from './coup';
+import { poserLEngin } from './mecheDEngin';
 import type { ActionId } from './arme';
 import { poursuivreLesFrappes } from './gratuites';
 import { coupEnCours } from './defense';
@@ -262,6 +263,7 @@ export function faireTomberLeSouffle(get: Get, set: SetFn, s: SouffleAuPoint, di
   const attacker = porteurParId(get(), s.attaquantId);
   if (!attacker) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(s.arme.label) }, 'cible')], 'tir'); return; }
   if (!s.rebond) bus.emit(EVT.ANIM_FLOAT, { pos: land, text: tr('cf.dispersionFlottante'), kind: 'rate' });
+  if (s.meche) return journaliser(get, set, poserLEngin(get, set, s, land), 'tir', { actorId: attacker.id });
   journaliser(get, set, exploser(get, set, attacker, s, land), 'tir', { actorId: attacker.id });
   set(touchActors(get()));
   checkBattleOver(get, set);

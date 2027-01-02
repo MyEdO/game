@@ -70,6 +70,7 @@ import { type RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { conditionsDuFlow, type ExecCtx } from './jetDuTestDeclenche';
 import { extendedTestStep } from '../../engine/testEtendu';
 import { type CascadeStepMeta } from '../pendings/metaDEtape';
+import { refusDuProdige, payerLeProdige } from '../../engine/petitsProdiges';
 
 /** Le reste d'une pile de combat, en clôture (#2689) : sa cible en id, le contexte de la pile porté. */
 export function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow): Extract<Cloture, { verbe: 'reprendreFlowDeCombat' }> {
@@ -145,11 +146,12 @@ export function roundOppose(cumuls: CumulsOpposes, drCible: number, o: ReturnTyp
   return { cumuls: suite, ...(attaquant.done || defenseur.done ? { clos: { gagne: defenseur.done, net: suite.defenseur - suite.attaquant } } : {}) };
 }
 
-/** Pourquoi `decideur` ne peut pas payer `cout`, celui d'un nœud `choix` : sa Chance (`refusDeLaChance`), sa Détermination (`refusDeDetermination`), son Destin, l'Avantage dépensable de son camp (`spendableAdvantage`, `AA 84 l.29`) sous le
- *  prix ; `null` payable, ou sans coût. LDB 14 l.217 ; LDB 17 ; EDOC 104 l.39 */
+/** Pourquoi `decideur` ne peut pas payer `cout`, celui d'un nœud `choix` : sa Chance (`refusDeLaChance`), sa Détermination (`refusDeDetermination`), sa réserve de Focalisation (`refusDuProdige`), son Destin, l'Avantage dépensable de son camp (`spendableAdvantage`, `AA 84 l.29`) sous le
+ *  prix ; `null` payable, ou sans coût. LDB 14 l.217 ; LDB 17 ; EDOC 104 l.39 ; ADE3 79 l.7-9 */
 export function refusDuCout(get: Get, decideur: Combatant, cout: CoutChiffre | undefined): RaisonDuRefus | null {
   if (!cout) return null;
   if (cout.en === 'fortune') return refusDeLaChance(get(), decideur, cout.points, get().catalogue);
+  if (cout.en === 'focalisation') return refusDuProdige(decideur, cout.points);
   if (cout.en === 'fate') {
     const stock = valeurDeLaReserve(decideur, 'fate');
     return stock < cout.points ? { motif: 'reserveInsuffisante', qui: nomDe(decideur), reserve: 'fate', n: cout.points, stock } : null;
@@ -159,9 +161,10 @@ export function refusDuCout(get: Get, decideur: Combatant, cout: CoutChiffre | u
   return avantage < cout.points ? { motif: 'elanInsuffisant', qui: nomDe(decideur), cout: cout.points, avantage } : null;
 }
 
-/** Débite `cout`, payable (`refusDuCout`), à `decideur` : sa Chance, sa Détermination, son Destin, ou la réserve de son camp. */
+/** Débite `cout`, payable (`refusDuCout`), à `decideur` : sa Chance, sa Détermination, son Destin, sa réserve de Focalisation, ou la réserve de son camp. */
 export function payerLeCout(get: Get, set: SetFn, decideur: Combatant, cout: CoutChiffre): void {
   if (cout.en === 'fortune') depenserLaChance(decideur, get, set, (depense) => depense(), cout.points);
+  else if (cout.en === 'focalisation') payerLeProdige(decideur, cout.points);
   else if (cout.en === 'determination' || cout.en === 'fate') {
     journaliser(get, set, varierCeQueDitLaDonnee(decideur, cout.en, -cout.points, get().catalogue).map((fait) => entreeDeFait(decideur, fait)), 'information', { actorId: decideur.id });
   } else direAuJournal(get, set, decideur, campSpend(get, decideur, cout.points));

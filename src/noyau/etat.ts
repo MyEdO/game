@@ -818,6 +818,8 @@ export interface EtatDeJeu {
   /** Le dernier Marchandage fait à chaque établissement d'un lieu : son jour, et la variation de prix qu'il donne à l'achat et à
    *  la vente (`variationConsignee`). CRB 028 l.182 */
   marchandagesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, Record<string, { jour: number; achat: number; vente: number }>>;
+  /** Ce que les parties de taverne du jour ont laissé à chaque habitué, en sous de cuivre, par lieu et profil (`bourseDeLAdversaire`). */
+  boursesDesHabitues: Record<string, { jour: number; sous: number }>;
   /** La jungle qui avance sur les colonies, par id de lieu : les Déforestations encore dues avant toute Construction,
    *  posées par l'op `jungleQuiAvance`, décomptées par l'op `defricher`, lues par la Condition `jungle`. Lustria 87 l.91 ;
    *  MyEdO/game#5480 */
@@ -887,6 +889,8 @@ export interface EtatDeJeu {
   /** Écran MARCHÉ TERRESTRE ouvert (commerce de cargaison à un Lieu `market` de la carte — MSRC 40 l.3) :
    *  offres d'achat générées à l'arrivée. `null` = fermé. */
   landMarket: import('./marcheTerrestre/etat').LandMarketState | null;
+  /** Les parts, en sous, ou en pour cent d’une vente, que les joueurs ont réglées de chaque partage en vue (`reglerLaPart`), la dernière réglée d'abord. MyEdO/game#3004 */
+  partsReglees: Partial<Record<import('./bourseFlow').MotifDePartage, Record<import('./designations').IdDeHeros, number>>> | null;
   /** Les étals (halle, port) déjà ouverts ce jour, tels que la compagnie les a laissés (`rangerLEtal`). MSRC 40 l.23 */
   etalsDuJour: import('./etalLotFlow').EtalDuJour[];
   /** MDG 80 l.5 */

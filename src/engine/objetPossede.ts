@@ -6,6 +6,7 @@ import type { ConsumableDuration } from './consumables';
 import type { ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme } from './items/arme';
 import type { RangeeDe } from './ruleRefs';
 import type { ArmourBypass } from '../data/schemas/grammaire/mecanique/valeursDOp';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { EssaiDArmure } from '../data/schemas/grammaire/valeurs/armure';
 import type { EffetDurableId } from '../data/schemas/grammaire/valeurs/enums';
@@ -43,6 +44,19 @@ export type AmmoRangeMod = { facteur: number } | { add: number };
  *  loin ; plafonds et modificateurs vivent dans sa fiche (`engine/reglesChiffrees.ts`). Réutilisé par
  *  `Weapon.minRangeBand` (PORTÉE MINIMALE d'une machine de guerre, ADE II 29 l.142/144). */
 export type RangeBandId = RangeeDe<'portee-d-une-arme'>;
+
+type CreationDuRituel = NonNullable<Extract<GameOp, { op: 'naitreLeFamilier' }>['creation']>;
+
+/** Ce que les choix d'un Rituel fixent de ses effets, que retient l'écrit où il s'inscrit : sa sorte, le Domaine et les Traits de ce qu'il crée, la
+ *  créature qu'il nomme (`creatures.json`) et son NI, la fiche de son familier. VDM 12 l.86-133, l.147-173, l.207, l.260 ; VDM 74 l.52-56 */
+export interface RituelEcrit {
+  sorte?: string;
+  domaine?: CreationDuRituel['domain']['id'];
+  traits?: CreationDuRituel['traits'];
+  creature?: string;
+  cn?: number;
+  familier?: { creature?: CreationDuRituel['creature']['id'] };
+}
 
 /** L'issue d'un défaut de rune. DPG 33 l.57-60 */
 export type IssueDeDefaut = import('zod').z.output<typeof import('../data/schemas/grammaire/fabrication').issueDeDefautSchema>;
@@ -151,6 +165,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
   /** Sévérité que ses altérations ajoutent aux Blessures critiques qu'elle inflige (`WeaponEnchant.severiteDesCritiques`,
    *  lue par `severiteDesCritiquesDe`). HEPG 30 l.45 */
   severiteDesCritiques?: number;
+  /** Les PA qu'ignore `bypass` s'ajoutent à ses Dégâts (`WeaponEnchant.paEnDegats`). ADE3 84 l.15 */
+  paEnDegats?: true;
   /** Rangs d'Allonge que ses altérations lui donnent au bénéfice du porteur, et la primauté à Allonge égale (`armePlusLongue`). EDOC 084 l.34, l.56 */
   allongeEnPlus?: number;
   allongeAEgalite?: true;
@@ -280,6 +296,8 @@ export interface WeaponEnchant {
   allongeAEgalite?: true;
   /** Ignorance de PA conférée (Épée de justice → 'all') — descripteur général ArmourBypass. */
   bypass?: ArmourBypass;
+  /** Les PA qu'il ignore s'ajoutent aux Dégâts. ADE3 84 l.15 */
+  paEnDegats?: true;
   /** Effets DÉCLENCHÉS « à la touche » — forme `TriggeredEffect` (Marteau ardent → En flammes/À Terre). */
   onHitEffects?: import('./flowCore').TriggeredEffect[];
   /** Qualités RETIRÉES par id STABLE (VDM 33 — Arme enchantée « retirer 1 Défaut »). */
@@ -342,6 +360,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   langue?: string;
   /** Écrit dont le Sort (`spec`) reste à lancer pour s’y inscrire : il ne se lit pas encore. VDM 74 l.27 */
   ebauche?: true;
+  /** Ce que l'écriture du Rituel qu'il porte (`spec`) a fixé. VDM 74 l.52-56 */
+  rituel?: RituelEcrit;
   label: string;
   kind: ItemKind;
   damage?: WeaponDamageSpec; // armes
@@ -386,6 +406,12 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   sortLie?: string;
   /** Grimoire (`isGrimoire`) : ids des Sorts, ou du Rituel, qu'il contient ; absent, le contenu reste à écrire. VDM 76 l.21-29 */
   sortsEcrits?: string[];
+  /** Les Sorts de ce grimoire fermé que son Test étendu a ouverts pour de bon (`sortsLisibles`). VDM 76 l.92, l.94 */
+  sortsDechiffres?: string[];
+  /** La serrure de ce grimoire a déjà subi son seul essai de Dextérité (`ouvertureDuLivre`). LDB 09 l.168 */
+  serrureTentee?: true;
+  /** Ceux de ses Sorts qui sont des pièges (`contenuDuGrimoire.piegesAuPlus`), tirés à sa naissance. VDM 76 l.76 */
+  sortsPieges?: string[];
   /** Les heures de jeu d'où court la recharge de chaque pouvoir usé de CET exemplaire (`decharger`, `engine/recharge.ts`).
    *  ADE II 21 l.463-466, l.479 */
   usagesDePouvoir?: Record<string, number[]>;

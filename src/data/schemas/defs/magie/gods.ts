@@ -41,6 +41,8 @@ const doc = document(
     prieresAuChoix: prieresAuChoixSchema.optional(),
     /** LDB 10. */
     chaosSpells: refs('spell').optional(),
+    /** EDOC 102 l.5 */
+    arcanesDuChaos: z.literal(true).optional(),
     sinLocks: verrousDePecheSchema.optional(),
     /** L'attribut que portent les Sorts lancés sous ce dieu (`dieuDuLancement`). CRB 074 l.11, l.39, l.69 */
     effects: z.array(effetDeclencheHorsSourcesSchema).optional(),
@@ -70,6 +72,7 @@ const doc = document(
     miraclesFacultatifs: { label: 'Miracles facultatifs', hint: 'Miracles que la règle « Miracles facultatifs » ouvre aux fidèles', inverseCodex: { detail: 'Miracle facultatif' } },
     prieresAuChoix: { label: 'Bénédictions au choix', hint: 'Nombre de Bénédictions que le fidèle choisit parmi celles du culte à chaque Talent de Prière ; absent : Béni les donne toutes' },
     chaosSpells: { label: 'Sorts du Chaos accordés', inverseCodex: { detail: 'Sort du Chaos' } },
+    arcanesDuChaos: { label: 'Magie du Chaos sans Domaine propre', hint: 'La Magie du Chaos sous ce nom n’ouvre que les Sorts d’Arcane et d’Arcanes du Chaos' },
     sinLocks: {
       label: 'Verrou de Péché',
       hint: 'Seuil de Points de Péché à partir duquel le dieu retire l’usage d’un Talent de Prière',
@@ -95,7 +98,7 @@ const doc = document(
     edit: { dataset: 'gods' },
   },
   // Pools des sources `cultBlessings`/`cultMiracles`/`cultChaos` (`grammaire/sourcesDeSpecs.ts`).
-  { espace: { marqueurs: ['blessings', 'miracles', 'chaosSpells', 'prieresAuChoix'] }, variantes: VARIANT_RESOLVED_FIELDS },
+  { espace: { marqueurs: ['blessings', 'miracles', 'chaosSpells', 'arcanesDuChaos', 'prieresAuChoix'] }, variantes: VARIANT_RESOLVED_FIELDS },
 );
 
 export const schema = doc.schema;

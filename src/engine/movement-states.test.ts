@@ -6,7 +6,7 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 function mk(conditions: { id: string; value: number }[] = []): Combatant {
   return combattantDeTest({
     movement: 4,
-    characteristics: { force: 30, endurance: 30 } as never,
+    skills: [], characteristics: { force: 30, endurance: 30 } as never,
     conditions,
     items: [],
     talents: [],

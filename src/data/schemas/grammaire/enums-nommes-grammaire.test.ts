@@ -43,7 +43,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['Condition compare.subject.field', actorFieldSchema, {
     woundsCurrent: 'PB courants', woundsMax: 'PB max', altitude: 'Hauteur au-dessus du sol (m)', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche',
     armureDuCorps: 'Armure portée au corps', armureDeLaTete: 'Armure portée à la tête', armureTouchee: 'Armure portée à la Localisation touchée', armureDeLObjet: 'Armure de l’objet d’où vient l’effet, à la Localisation touchée', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', armesADistance: 'Armes à distance portées', sortsConnus: 'Sorts connus', piecesEnEtat: 'Pièces en état', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement', altitudeEnPieds: 'Altitude en pieds, négative sous la surface', mats: 'Mâts du navire', excesDeProfondeur: 'Pieds sous la profondeur sûre', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption',
-    heuresDepuisLaMort: 'Heures depuis sa mort', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or',
+    heuresDepuisLaMort: 'Heures depuis sa mort', corruption: 'Points de Corruption', peche: 'Points de Péché', cauchemars: 'En proie aux cauchemars', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or',
   }],
   ['Condition has.what', hasWhatSchema, {
     group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence', possession: 'l’objet possédé', arme: 'l’arme tenue', objet: 'l’effet de l’objet',
@@ -54,7 +54,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   }],
   ['Condition relation.is', relationOrCampSchema, {
     soi: 'soi-même', allie: 'allié (même camp)', adversaire: 'adversaire (camp ≠)',
-    groupe: 'du groupe (joueur)', neutre: 'neutre (PNJ)', ennemis: 'des ennemis',
+    groupe: 'du groupe (joueur)', neutre: 'neutre (PNJ)', ennemis: 'des ennemis', blesse: 'blessé par l’autre dans la rencontre',
   }],
   ['Condition armeAdverse.is', armeAdverseSchema, {
     corps: 'contact du corps', metal: 'métal', leather: 'cuir', chaos: 'armure du Chaos', peau: 'peau',
@@ -75,7 +75,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onTurnEnd: 'À la fin de son tour', onEntreeDansLAura: 'En entrant dans l’aura', onBruit: 'En faisant un bruit fort', onHorloge: 'À intervalle régulier', onDeplacement: 'En se déplaçant', onWake: 'Au réveil', onReveilDuDormeur: 'Réveillé de force',
     onTestDArmeGagne: 'En gagnant avec l’arme un Test opposé de Corps à corps',
     onAttackResolved: 'Après une attaque résolue', onAttaquePerdue: 'En perdant le Test opposé de son attaque', onCastResolved: 'Après une incantation résolue',
-    onInvocation: 'À l’arrivée d’une créature qu’il a invoquée', onMiscast: 'Sur une Imparfaite', onSonSortDissipe: 'Quand son Sort est dissipé', onRituelRompu: 'Quand son Rituel est rompu', onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie', onSortAdverse: 'Quand un adversaire réussit un Sort', onDistraction: 'En distrayant un adversaire', onAsperge: 'Arrosé d’eau',
+    onInvocation: 'À l’arrivée d’une créature qu’il a invoquée', onMiscast: 'Sur une Imparfaite', onSonSortDissipe: 'Quand son Sort est dissipé', onRituelRompu: 'Quand son Rituel est rompu', onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie', onSortAdverse: 'Quand un adversaire réussit un Sort', onRuse: 'En trompant un adversaire par sa ruse', onAsperge: 'Arrosé d’eau',
     onRencontre: 'À une rencontre du voyage', onFinDuVoyage: 'À la fin du voyage', onProieTrouvee: 'En trouvant sa proie',
     onBattement: 'En battant la lame d’un adversaire', onProtectionPretee: 'En prêtant la protection de son bouclier',
     onHorsSurete: 'Sa réserve hors de sa plage sûre', onVehiculeBrise: 'Son véhicule brisé en marche', onAllureForcee: 'Lancé plus vite que le pas',

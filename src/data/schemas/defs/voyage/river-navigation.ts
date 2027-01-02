@@ -62,6 +62,23 @@ const champs = {
     echecSpectaculaire: { label: 'Échec spectaculaire' },
     source: { label: 'Source' },
   }),
+  /** Le nautonier des écueils : son prix, par la longueur du bateau, et le naufrageur qui se fait passer pour lui, la rangée `value` de `table`.
+   *  MSRC 31 l.17 ; MSRC 42 l.19-21 */
+  nautonier: nommerChamps(z.strictObject({
+    petitBateau: nommerChamps(z.strictObject({ longueurAuPlus: z.int().positive(), sous: z.int().positive() }), { longueurAuPlus: { label: 'Longueur au plus (m)' }, sous: { label: 'Prix (sous de cuivre)' } }),
+    grandBateau: nommerChamps(z.strictObject({ sous: z.int().positive() }), { sous: { label: 'Prix (sous de cuivre)' } }),
+    imposteur: nommerChamps(z.strictObject({ chance: z.int().min(0).max(100), table: ref('table', undefined, 'parValeur'), value: z.int().positive() }), {
+      chance: { label: 'Chance (%)' }, table: { label: 'Table' }, value: { label: 'Rangée' },
+    }),
+    source: sourceRefSchema,
+    maison: maisonSchema,
+  }), {
+    petitBateau: { label: 'Petit bateau' },
+    grandBateau: { label: 'Grand bateau' },
+    imposteur: { label: 'Naufrageur déguisé' },
+    source: { label: 'Source' },
+    maison: { label: 'Arbitrage maison' },
+  }),
   /** MSRC 32 l.31 */
   surcharge: baremeDeSurchargeSchema,
   capsize: nommerChamps(z.strictObject({
@@ -121,6 +138,7 @@ const doc = document(
     tackDifficulty: { label: 'Difficulté du louvoyage', hint: 'Difficulté du Test pour louvoyer contre le vent' },
     savoirVoiesFluvialesDR: { label: 'DR Savoir (Voies fluviales)', hint: 'Bonus de DR apporté par cette spécialisation' },
     barreurSansVoile: { label: 'Barreur sans Voile', hint: 'Test d’Agilité du matin sur un voilier dont le barreur n’a pas la Compétence, et ce que l’échec ôte à la vitesse du jour' },
+    nautonier: { label: 'Nautonier', hint: 'Celui qui fait passer rochers et eaux peu profondes, son prix, et le naufrageur qui se fait passer pour lui' },
     surcharge: { label: 'Surcharge de la cale', hint: 'DR perdus aux Tests de Navigation par tranche au-delà du Chargement' },
     capsize: { label: 'Chavirage', hint: 'Difficultés d’amener la voile et de redresser, pénalité cumulative' },
     horsDeControle: { label: 'Hors de contrôle', hint: 'Malus au Test de Navigation quand le bateau est hors de contrôle' },

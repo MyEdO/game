@@ -16,7 +16,7 @@ import { type TestPolicy, getTestPolicy } from './testPolicy';
 import type { Coeur } from './modeleDeProgression';
 import type { SeuilsDesPaliers } from './politiqueDuCoeur';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, regleActive } from '../data/schemas/catalogue/catalogue';
 import type { ActiviteDuTest } from './conditionsDuFlux';
 import type { TestDesigne } from './skills';
 import type { ContexteDeTest, HitLocation, Weapon } from './types';
@@ -40,6 +40,18 @@ export const libellesDesDifficultes = (coeur: Coeur): Record<Difficulty, string>
  *  du Serpent (`LDB 78 l.104`, #1463). */
 export function difficulteDeLArg(arg: string): Difficulty {
   return (DIFFICULTY_LADDER as readonly string[]).includes(arg) ? (arg as Difficulty) : DIFFICULTE_PAR_DEFAUT;
+}
+
+/** Le palier auquel se joue `d` : un palier extrême, règle `difficultes-extremes` éteinte, est Très Difficile. EDO 81 l.55-64 */
+export const difficulteJouee = (d: Difficulty, cat: Catalogue): Difficulty =>
+  ((d === 'presqueImpossible' || d === 'impossible') && regleActive('difficultes-extremes', cat) === false ? 'tresDifficile' : d);
+
+/** Le plafond des malus de Difficulté combinés : `combat-plafond-malus-difficulte`, 50 au moins sous `difficultes-extremes`, aucun hors du
+ *  `4e`. LDB 14 l.93 ; EDO 81 l.57 */
+export function plafondDesMalus(cat: Catalogue): number {
+  const plafond = regleActive('combat-plafond-malus-difficulte', cat);
+  if (plafond === undefined) return Number.POSITIVE_INFINITY;
+  return regleActive('difficultes-extremes', cat) ? Math.max(plafond, -modificateurDeDifficulte('impossible', '4e')) : plafond;
 }
 
 /** Décale une difficulté de `steps` crans vers PLUS FACILE (bornée aux extrémités de l'échelle). PUR. */
@@ -256,7 +268,7 @@ export function contexteDuJet(p: ContexteDuJet): ContexteDuJet {
 }
 
 /** Les contextes PLUS LARGES qui incluent un contexte (ACE 93 l.60-62 ; 2026-11-03 ; MDG 41 l.89, l.101 ; DPG 19 l.103 ; DPG 26 l.33 ; VDM 69 l.237 ; VDM 27 l.177 ; LDB 62 l.225 ; Lustria 83 ; LDB 10 l.457). */
-const CONTEXTES_INCLUANTS: Partial<Record<ContexteDeTest, readonly ContexteDeTest[]>> = { aLOuie: ['oppose'], amateurDeTheatre: ['amateurDArt'], apaiserLEquipage: ['equipage'], incantationBlessante: ['incantation', 'blesser'], poison: ['etat'], enFlammes: ['etat'], empetre: ['etat'], influence: ['oppose'], jeuDEsprit: ['oppose'], jeuDeCartes: ['jeuDEsprit', 'oppose'], marcheForcee: ['etat'], fuite: ['poursuite'], assommer: ['oppose'], etatBrise: ['etat', 'tenirSaPlace'], poudreNoire: ['etatBrise', 'etat', 'tenirSaPlace'], piegeDExpedition: ['piege', 'rencontreDExpedition'], plaidoirieEnPublic: ['plaidoirie', 'foule'], toxineSoporifique: ['toxineAmbiante', 'endormissement'] };
+const CONTEXTES_INCLUANTS: Partial<Record<ContexteDeTest, readonly ContexteDeTest[]>> = { aLOuie: ['oppose'], amateurDeTheatre: ['amateurDArt'], apaiserLEquipage: ['equipage'], incantationBlessante: ['incantation', 'blesser'], poison: ['etat'], enFlammes: ['etat'], empetre: ['etat'], influence: ['oppose'], jeuDEsprit: ['oppose'], jeuDeCartes: ['jeuDEsprit', 'oppose'], jeuDeDes: ['oppose'], marcheForcee: ['etat'], fuite: ['poursuite'], assommer: ['oppose'], etatBrise: ['etat', 'tenirSaPlace'], poudreNoire: ['etatBrise', 'etat', 'tenirSaPlace'], piegeDExpedition: ['piege', 'rencontreDExpedition'], plaidoirieEnPublic: ['plaidoirie', 'foule'], toxineSoporifique: ['toxineAmbiante', 'endormissement'] };
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test d'un autre contexte vise
  *  aussi le toucher quand il l'exige (`auToucher`, VDM 55 l.19), la Psychologie quand il résiste à un Trait Psychologique (LDB 21 l.9), et l'État quand l'échec en pose un

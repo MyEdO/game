@@ -105,6 +105,9 @@ export const blessureDuMembre = (poste: PosteDuBord): number | undefined => ('ho
 /** Ce que lit le registre des gens du bord : le navire, la troupe du groupe, et ceux que la bataille tient déjà. */
 export type EtatDuBord = Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe'> & { battle?: Pick<BattleState, 'gensDuBord'> | null };
 
+/** La Compétence enseignée à l'équipage, et les DR du Commandement une fois tombés. MDG 80 l.33 */
+export interface FormationDEquipage { competence: { id: string; spec?: string }; dr?: number }
+
 /** Un membre du bord sans fiche gardée : son poste, et l'id sous lequel sa fiche et son entité se jouent. */
 export interface MembreEmbarque { id: string; poste: PosteDuBord }
 

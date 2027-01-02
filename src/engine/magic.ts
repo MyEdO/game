@@ -49,9 +49,9 @@ import type { SpellData } from '../data';
 import type { SpellDuration } from './spellDuration';
 import { effectiveRangeMetres, multiplicateurDeZone, overcastSourceOf, type AuxValeursInitiales, valeurSurincantee } from './overcast';
 import { politiqueDIncantation, reserveGardeeParTest } from './politiqueDIncantation';
+import { aPayeUnProdige } from './petitsProdiges';
 import { estMagieDuChaos } from './combatFeatures/dispatch';
 import { domainSeaFocalisationDR, domainSeaFocalisationDoubled, domainSeaIncantationDR, domainWindDR, avantageDuLieu } from './domainAttributes';
-import type { WindContext } from './domainAttributes';
 import { lignesDuLieu, environmentNIMods, sousLePrisme, ventsDominants } from './magicEnvironment';
 import type { MagicEnvironment, TestAuLieu } from './magicEnvironment';
 import { issueDeMarge } from './issueDeTest';
@@ -91,6 +91,8 @@ import {
   ventToujoursAccessible,
   ritualReduction,
   canCastFromGrimoire,
+  carriedGrimoire,
+  niModsAuLivre,
   domaineAssocie,
 } from './grimoire';
 import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
@@ -152,9 +154,9 @@ export const reserveAGarder = (c: Combatant, reserveTenue: TenueDeLaReserve | un
   reserveGardeeParTest(cat) && (c.focus?.dr ?? 0) > 0 && reserveTenue !== 'focalisation';
 
 /** Sous `magie-vdm-incantation`, une Action de ce Tour a-t-elle fait autre chose que servir la réserve de `c` : une Action close
- *  (`rompue`), ou celle en cours, dépensée (`actionDepensee`) sans la tenir (`reserveTenue`) ? VDM 10 l.139 */
+ *  (`rompue`), ou celle en cours, dépensée (`actionDepensee`) sans la tenir (`reserveTenue`), et sans petit prodige payé ? VDM 10 l.139 ; ADE3 79 l.7 */
 export function focalisationRompueParLeTour(c: Combatant, actionDepensee: boolean, reserveTenue: TenueDeLaReserve | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return reserveAEvacuer(c, cat) && (reserveTenue === 'rompue' || (actionDepensee && !reserveTenue));
+  return reserveAEvacuer(c, cat) && !aPayeUnProdige(c) && (reserveTenue === 'rompue' || (actionDepensee && !reserveTenue));
 }
 
 /** Réserve de Focalisation de `c` que le lancement de `spell` consomme : en points de NI (LDB 46 l.135, illimitée une fois
@@ -689,7 +691,7 @@ export function castingNumberOf(
 export function niSansFocalisation(spell: SpellLike, caster: Combatant, env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus(), niMods: readonly CastingNumberMod[] = []): number | undefined {
   const catalogue = spell.id === undefined || spell.lecture ? undefined : entreeDe('spells', spell.id, cat);
   return catalogue && catalogue.cn !== null && canCastFromGrimoire(caster, catalogue, cat)
-    ? niDuSort(catalogue, env, niMods, caster, cat, politiqueDIncantation('niDuGrimoire', cat))
+    ? niDuSort(catalogue, env, niMods, caster, cat, niModsAuLivre(carriedGrimoire(caster, catalogue.id, cat), cat))
     : niDuSort(spell, env, niMods, caster, cat);
 }
 
@@ -771,8 +773,6 @@ export interface CastTestModsContext {
   spell?: SpellLike | null;
   /** Magie des mers (MDG 11 l.7-15). */
   sea?: { atSea?: boolean; wind?: string | null };
-  /** Rubrique de VENT du Domaine (VDM 23 l.25-33 et ses 7 homologues). */
-  wind?: WindContext;
   /** État magique du LIEU, lu par `lignesDuLieu` : ce que chaque phénomène apporte, sous la règle optionnelle que sa
    *  donnée désigne ; rien pour une Prière. Avec lui, la Résistance à la Magie de la cible désignée. VDM 85 l.16 ;
    *  EER 040 l.15 ; EER 084 l.7-423 ; CRB 115 l.174 */
@@ -859,7 +859,7 @@ export function lignesDuVent(caster: Combatant, lance: SpellLike | null, kind: C
   const mer = !sort ? 0 : kind === 'focalisation'
     ? domainSeaFocalisationDR(sort, !!ctx.sea?.atSea, cat)
     : domainSeaIncantationDR(sort, !!ctx.sea?.atSea, ctx.sea?.wind, cat);
-  const vent = lance && sort && kind !== 'dissipation' ? domainWindDR(lance, kind, ctx.wind ?? {}, cat, sort) : 0;
+  const vent = lance && sort && kind !== 'dissipation' ? domainWindDR(lance, kind, ctx.env.circonstances, cat, sort) : 0;
   const accessible = kind === 'incantation' && ventToujoursAccessible(caster, lance?.domain?.id, cat); // HEPG 38 l.21
   const domaine = sort?.domain && { category: 'domains', id: sort.domain.id };
   const nomDuVent = ventDuDomaine(sort?.domain?.id, cat) ?? '';

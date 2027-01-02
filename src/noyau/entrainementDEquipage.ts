@@ -28,7 +28,7 @@ import type { Get, Set } from './flowTypes';
 import { payerLesGages, refusDuMontant } from './bourseFlow';
 import { pushStep } from './cascade';
 import { inscritAuRole, type CascadeStep } from './pendings/cascade';
-import type { FormationDEquipage } from './pendings/metaDEtape';
+import type { FormationDEquipage } from './registresDuBord';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { choiceStep, idDansLaSequence, monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
 import { composeRollLabel } from './libellesDeJet';
@@ -93,7 +93,7 @@ export function ouvrirLaFormation(get: Get, set: Set, hero: Combatant, def: Acti
     id: idDansLaSequence(get, 'merFormationChoix', 'seaActivities'), kind: 'merFormationChoix', label: dataLabel(def.label), icon: def.icon, actorId: hero.id,
     options: leconsDe(s, hero).filter((l) => !refusDuMontant(s, coutDeLaLecon(def, l))).map((l) => ({
       key: refKey(l.competence.id, l.competence.spec), label: skillInstanceLabel(l.competence, s.catalogue),
-      detail: t('sact.formationReste', { n: l.ecart, prix: formatMoney(coutDeLaLecon(def, l)) }),
+      detail: t('sact.formationReste', { n: l.ecart, prix: formatMoney(coutDeLaLecon(def, l)) }), commune: { depense: 'gages', montant: coutDeLaLecon(def, l) },
     })),
     meta: { activityId: def.id },
   });

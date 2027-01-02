@@ -2,7 +2,7 @@
 import type { ActiveEffect, CharKey, Combatant, ModLine } from './types';
 import type { Duration } from './duration';
 import type { Flow } from './flowCore';
-import { reecrireFlow, reecrireLesOps } from './marcheDuFlux';
+import { reecrireLesOps, avecUnModificateur } from './marcheDuFlux';
 import type { ParticulariteDeBoisson } from '../data/schemas/grammaire/boisson';
 import { findTableEntry, tableOuverte } from './tables';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -140,8 +140,7 @@ function ecartsApres(avant: Partial<Record<CharKey, number>> | undefined, o: Ver
 function gueuleDeBoisDe(flow: Flow, ids: readonly string[] | undefined, cat: Catalogue): Flow {
   const particularites = particularitesDe(ids, cat);
   const modificateurs = particularites.flatMap((p) => (p.auDessoulage ? [{ mod: p.auDessoulage, label: p.label }] : []));
-  const avecLeBonus = !modificateurs.length ? flow : reecrireFlow(flow, (n) => (n.kind === 'test'
-    ? { ...n, test: { ...n.test, modificateurs: [...(n.test.modificateurs ?? []), ...modificateurs] } } : n));
+  const avecLeBonus = !modificateurs.length ? flow : avecUnModificateur(flow, ...modificateurs);
   return !particularites.some((p) => p.gueuleDeBoisEnJours) ? avecLeBonus : reecrireLesOps(avecLeBonus, (op) => (
     op.op === 'condition' && op.durationHours !== undefined ? { ...op, durationHours: { times: { of: op.durationHours, facteur: 24 } } } : op));
 }

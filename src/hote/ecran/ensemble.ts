@@ -151,7 +151,7 @@ function valeursAuxChances<E extends Element>(etat: Jeu, e: E): E {
 }
 
 /** Les réglages d'un coup qui visent une Localisation. */
-const VISE_LE_CORPS: ReadonlySet<unknown> = new Set<ReglageDuJet>(['localisation', 'localisationAuPalier', 'localisationDuCritique']);
+const VISE_LE_CORPS: ReadonlySet<unknown> = new Set<ReglageDuJet>(['localisation', 'localisationChoisie', 'localisationDuCritique']);
 
 /** Le choix `e` d'un coup, en images : l'arme de qui frappe ou pare, à son dessin ; la Localisation visée, sur le corps de qui le reçoit s'il a celles d'un
  *  humain. MyEdO/game#6587 */

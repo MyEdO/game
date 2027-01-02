@@ -30,6 +30,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { GENRES_D_ETAPE } from './combat/initiativeDeCombat';
 import { garanti } from '../lib/garanti';
 import { etapeDAttaqueCourante } from './etapeDAttaque';
+import { withActingSeat } from './netOwnership';
+import { siegeDe } from './sieges';
 import { candidatsDeLEtape } from './jetDeGroupe';
 
 /** Joue l'étape de Maladresse courante : son dé, tiré ou posé à `die`, puis sa validation. LDB 14 l.21-30 */
@@ -166,6 +168,15 @@ function jetteLeDe(get: () => Jeu, cur: CascadeStep, poser?: PoseDe): void {
   else if (!de.result) get().jetLancer('cascadeTirage', cur.id);
 }
 
+/** Chaque siège qui tient une rangée de la bande `etape` la valide à son tour : il renonce à ce qu'il pouvait y payer. #1055 */
+function renoncerAuxAutresSieges(get: () => Jeu, etape: CascadeStep): void {
+  const sieges = new Set(etape.participants!.map((r) => siegeDe(get(), r.id)));
+  for (const siege of sieges) {
+    const p = get().pendingCascade;
+    if (p?.participants[p.cursor]?.id === etape.id) withActingSeat(siege, () => get().jetValider('cascade'));
+  }
+}
+
 /**
  * JOUE UNE ÉTAPE de la cascade active, comme un joueur : sa voie RETENUE par `choisir` s'il la nomme, elle est LANCÉE (bande → chaque rangée non
  * roulée ; table ou dé nu → son dé ; jet → son dé — chacun POSÉ par `poser` s'il le fixe), TRANCHÉE
@@ -211,8 +222,10 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
     if (apres?.options && apres.chosen == null) get().jetRegler('cascade', 'choix', choisir?.(apres) ?? apres.defaultChoice ?? apres.options[0].key, apres.id);
   }
   auDeTombe?.();
-  if (cur) get().jetValider('cascade');
-  else get().fenetreFermer('cascade');
+  if (cur) {
+    get().jetValider('cascade');
+    if (cur.participants && enCours()?.id === cur.id) renoncerAuxAutresSieges(get, cur);
+  } else get().fenetreFermer('cascade');
   return cur?.kind;
 }
 

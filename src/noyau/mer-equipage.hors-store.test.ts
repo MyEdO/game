@@ -4,6 +4,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { buildSeaPlan } from './voyageEnMer/traversee';
 import { runSeaDay } from './voyageEnMer/journee';
 import { buildOverspeedSteps } from './voyageEnMer/allure';
+import { etapesDeLaCrise } from './voyageEnMer/jour';
+import { ecartDeLaManche } from '../engine/seaNavigation';
+import { metresParPoint, voieEnVigueur } from '../engine/coque';
 import { etapeDEquipage, buildVoyageCrewStep } from './voyageEnMer/equipage';
 import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
@@ -366,6 +369,31 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, crisis: { kind: 'poursuite', label: 'Écumeur', distance: 0, escapeAt: 100, foeM: 3, foeTest: { id: 'voile' }, foeSkill: 10 } } } });
     apply('equipage-poursuite', 10, true);
     expect(get().travelPlan!.sea!.crisis).toBeTruthy();
+  });
+
+  it.each([['cogue', 'complexe'], ['loup-imperial', 'difficile']] as const)('poursuite, navire à l’ancre (%s) : un Test de Force %s par manche, qui ne bouge pas avant 15 DR (MDG 56 l.21)', (vehicleId, difficulty) => {
+    set({ vessel: { ...get().vessel!, vehicleId } });
+    const plan = planWithSea();
+    const poser = (cabestan?: number) => set({ travelPlan: { ...plan, sea: { ...plan.sea!, causeDuJour: { cause: 'affale', ancre: true }, crisis: { kind: 'poursuite', label: 'Écumeur', distance: 50, escapeAt: 100, foeM: 9, foeTest: { id: 'voile' }, foeSkill: 10, ...(cabestan === undefined ? {} : { cabestan }) } } } });
+    const crise = () => { const c = get().travelPlan!.sea!.crisis; return c?.kind === 'poursuite' ? c : undefined; };
+    const jeter = (success: boolean, sl: number) => {
+      const [etape] = etapesDeLaCrise(get);
+      return applierDe(etape.kind as GenreDeCascade)!(get, set, { ...etape, result: { roll: 1, target: 50, sl: drFixe(sl), success: verdictFixe(success) } }, undefined, { steps: [], index: 0 });
+    };
+    poser();
+    expect(etapesDeLaCrise(get)).toMatchObject([{ kind: 'mer-lever-l-ancre', difficulty, extendedDrTarget: 15, extendedDrDone: 0 }]);
+    const manche = jeter(true, 6);
+    expect(crise()).toMatchObject({ cabestan: 6, distance: 50 });
+    expect(manche!.insert, 'le Poursuivant avance, le navire à l’ancre non').toMatchObject([{ kind: 'mer-voile-du-poursuivant', meta: { navireArrete: true } }]);
+    applierDe('mer-voile-du-poursuivant')!(get, set, { ...manche!.insert![0], result: { roll: 1, target: 10, sl: drFixe(0), success: verdictFixe(true) } }, undefined, { steps: [], index: 0 });
+    const ecart = ecartDeLaManche({ m: 1, dr: 0, rate: false, arrete: true }, { m: 9, dr: 0, rate: false }, metresParPoint(voieEnVigueur(plan.vehicle!, plan, get().catalogue), get().catalogue), get().catalogue);
+    expect(ecart).toBeLessThan(0);
+    expect(crise()!.distance).toBe(50 + ecart);
+    jeter(true, 9);
+    expect(crise()!.cabestan).toBe(15);
+    expect(etapesDeLaCrise(get)[0].kind, 'l’ancre levée, la course reprend').toBe('equipage-poursuite');
+    set({ travelPlan: { ...get().travelPlan!, sea: { ...get().travelPlan!.sea!, causeDuJour: undefined, crisis: { ...crise()!, cabestan: undefined } } } });
+    expect(etapesDeLaCrise(get)[0].kind, 'sans ancre jetée').toBe('equipage-poursuite');
   });
 
   it('tourbillon : chaque manche endommage la coque (IC − Endurance/10) et cumule l’évasion', () => {

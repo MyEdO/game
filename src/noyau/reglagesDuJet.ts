@@ -44,7 +44,7 @@ import { etapeDAttaqueCourante } from './etapeDAttaque';
 import { etapeDIncantationCourante } from './etapeDIncantation';
 import { sequenceAbandonOf } from './sequenceCore';
 import { feinteDuCoupEnAttente, tirImposeEnAttente } from './combat/environnement';
-import { localisationAuPalierEnAttente } from './combat/resolution';
+import { localisationAChoisir } from './combat/resolution';
 import { manoeuvreOfferte, tourbillonOffert } from './combat/arme';
 import { offreDeLEffort } from './combat/effort';
 import { distanceAChoisir, manoeuvreCourante } from './combat/manoeuvreDuNavire';
@@ -87,7 +87,7 @@ export interface ReglagesDuJet {
     /** AA 85 l.9, l.28 */
     manoeuvre: boolean;
     /** AA 85 l.13 */
-    localisationAuPalier: HitLocation;
+    localisationChoisie: HitLocation;
     /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.105, l.207, l.287 ; CRB 036 l.187 */
     reaction: ModeDeDefenseArmee | IdDeDefenseSubstituee | 'renoncement';
     /** `null` : la main principale. */
@@ -274,7 +274,7 @@ const DE_L_ATTAQUE = {
   empoigner: { ...avant, portee: 'rangee', offre: offreDeLAttaque() },
   tourbillon: { ...avant, portee: 'rangee', offre: offreDeLAttaque((s) => tourbillonOffert(s) !== undefined) },
   manoeuvre: { ...avant, portee: 'rangee', offre: offreDeLAttaque(manoeuvreOfferte) },
-  localisationAuPalier: { ...apres, portee: 'rangee', offre: offreDeLAttaque(localisationAuPalierEnAttente) },
+  localisationChoisie: { ...apres, portee: 'rangee', offre: offreDeLAttaque(localisationAChoisir) },
 } as const satisfies { [K in ReglageDu<'cascade'>]?: DeclarationDuReglage };
 
 /** Les réglages de l'étape d'attaque, que sa fenêtre règle (`fenetreDAttaque`). */

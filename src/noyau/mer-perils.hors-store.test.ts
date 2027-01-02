@@ -23,7 +23,7 @@ import { runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
 import { duskMinute, minutesUntilNext } from '../engine/clock';
 import { entreeDeJalon } from '../engine/journal';
-import { findSeaHazard, penaliteDEmpetrement, type SeaHazardDef } from '../engine/seaPerils';
+import { encombrementDuNavire, findSeaHazard, penaliteDEmpetrement, type SeaHazardDef } from '../engine/seaPerils';
 import { sansReperage } from '../engine/seaPerils.testkit';
 import { nomDe } from '../engine/nom';
 import { hullShipSize, shipSizeOfLength } from '../engine/coque';
@@ -462,7 +462,7 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
     expect(get().pendingCascade?.participants.map((st) => st.kind), 'aucun jour de voyage, aucun repère à prendre (MDG 64 l.7)').not.toContain('equipage-orientation');
   });
 
-  it('ÉCHOUÉ, cargaison de 18 Enc et 3 héros Moyens en surnombre (18 Enc) : le Test de Force de dégagement reste Intermédiaire et porte −36 sur la cible (MDG 67 l.9 ; MDG 54 l.21-35)', () => {
+  it('ÉCHOUÉ, l’Encombrement propre du navire, sa cargaison de 18 Enc et 3 héros Moyens en surnombre (18 Enc) : le Test de Force de dégagement reste Intermédiaire et porte leur somme sur la cible (MDG 67 l.9 ; MDG 54 l.21-35)', () => {
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-6', cargoId: 'vin', enc: 18, basePriceGold: 0 }] } });
     const plan = planWithSea();
     set({ travelPlan: { ...plan, orders: { cadence: 'jourParJour' } } });
@@ -470,7 +470,9 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
     runSeaDay(get, set);
     const st = get().pendingCascade?.participants.find((x) => x.kind === 'mer-degagement');
     expect(st?.difficulty).toBe('intermediaire');
-    expect(ligneDe(st?.mods, RULE_REF['echouer-en-mer'])).toMatchObject({ value: -36, famille: 'circonstance' });
+    const propre = encombrementDuNavire(get().vessel!.vehicleId, get().catalogue);
+    expect([propre, propre > 0]).toEqual([get().catalogue['vehicles.json'].find((v) => v.id === get().vessel!.vehicleId)?.enc, true]);
+    expect(ligneDe(st?.mods, RULE_REF['echouer-en-mer'])).toMatchObject({ value: -36 - propre, famille: 'circonstance' });
   });
 });
 

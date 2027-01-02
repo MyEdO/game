@@ -853,6 +853,7 @@ describe('la mise d’une partie', () => {
 
   /** MUTATION : verser le perdant présumé à la borne du socle (`tavernSettle`). */
   it('Impératrice écarlate : la borne du socle interrompt la partie, et chacun garde ses mises', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true, 'taverne-bourse-habitues': 0 }) });
     const [a] = attables([100000, 0]);
     defier(a, 'imperatrice-ecarlate', CONTRE_LA_SALLE);
     for (let i = 0; i < 1000 && get().sequence; i++) {

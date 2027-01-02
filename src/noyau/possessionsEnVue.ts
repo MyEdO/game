@@ -1,4 +1,5 @@
 /** Les biens porteurs du héros et la coque commune sur sa fiche. MyEdO/game#5236, #614, #267 */
+import { poidsDuCavalier } from '../engine/mountTravel';
 import { ameliorationsPosees, contenanceDuNavire, fichePossedee } from '../engine/navalTraits';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { carrierUsedEnc } from '../engine/cargo';
@@ -77,7 +78,7 @@ export function possessionsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
     const hote = location.kind === 'embarquee' && s.possessions.find((x) => x.uid === location.hostUid && !x.destroyed);
     return {
       uid: p.uid, nature: p.nature, nom: possessionLabel(p, cat),
-      charge: possessionLoadEnc(p, s.possessions, cat), capacite: possessionCapacity(p, cat),
+      charge: possessionLoadEnc(p, s.possessions, cat) + poidsDuCavalier(p, s.party, s.possessions, cat), capacite: possessionCapacity(p, cat),
       lieu: location.kind === 'au-lieu' ? nomDuLieu(s.worldMap, location.ref.lieu) : undefined,
       aBord: hote ? possessionLabel(hote, cat) : undefined,
       blessures: estVivante(p) ? porteurParId(s, p.uid)?.wounds : 'wounds' in p ? p.wounds : undefined,
@@ -118,10 +119,10 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   const navire = vehicule?.ship;
   const prive = p?.nature === 'navire' ? p : undefined;
   const bete = p && estVivante(p) ? ficheDuPorteur(s, uid) : null;
-  const traitsNavals = (refs: readonly Pick<NavalTraitRef, 'id' | 'modele'>[]) => refs.flatMap(({ id, modele }) => {
+  const traitsNavals = (refs: readonly Pick<NavalTraitRef, 'id' | 'modele' | 'endommagee'>[]) => refs.flatMap(({ id, modele, endommagee }) => {
     const trait = entreeDe('navalTraits', id, cat);
     const embarque = entreeDe('vehicles', modele?.id, cat);
-    return trait ? [{ libelle: embarque ? t('sv.embarcationDuModele', { amelioration: dataLabel(trait.label), modele: dataLabel(embarque.label) }) : trait.label, desc: trait.desc, icone: trait.icon }] : [];
+    return trait ? [{ libelle: embarque ? t('sv.embarcationDuModele', { amelioration: dataLabel(trait.label), modele: dataLabel(embarque.label) }) : endommagee ? t('sv.ameliorationAbimee', { amelioration: trait.label }) : trait.label, desc: trait.desc, icone: trait.icon }] : [];
   });
   /** Le porteur `uid`, possession ou navire de campagne : lui, sa nature, le dessin de son modèle et le nom de son propriétaire. */
   const apercu = (uid: string) => {
@@ -132,7 +133,7 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   };
   /** La possession `x` ouverte (`apercu`), son modèle, sa charge sur sa capacité. */
   const ouvert = (x: Possession) => ({
-    ...apercu(x.uid), modele: possessionLabel({ ...x, label: undefined }, cat), charge: possessionLoadEnc(x, s.possessions, cat), capacite: possessionCapacity(x, cat),
+    ...apercu(x.uid), modele: possessionLabel({ ...x, label: undefined }, cat), charge: possessionLoadEnc(x, s.possessions, cat) + poidsDuCavalier(x, s.party, s.possessions, cat), capacite: possessionCapacity(x, cat),
   });
   /** Le véhicule `x` avec le groupe : pourquoi il ne roule pas (`refusDeRouler`), ses façons de mener (`conduitesDeRoute`), et chaque bête
    *  attelée, sa charge, son palier et le geste qui la dételle. #6875 */

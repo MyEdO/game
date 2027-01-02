@@ -48,6 +48,7 @@ import {
   refLabelSousCatalogue,
   reglageDuChoixDeFenetre,
   toBrass,
+  refusDeLaCaisse,
   renvoyable,
   type BeteEnVue,
   type Catalogue,
@@ -389,7 +390,7 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
         })),
       } : null,
       gestes: [
-        ...(choisi.dressage ? [{ nom: t('ecran.echoppe.jugerLeDressage', { nom: choisi.nom }), precision: choisi.dressage.reconnus && (choisi.dressage.reconnus.join(', ') || t('ecran.echoppe.dressage.aucun')), jeu: choix('jugerLeDressage', choisi.id), refus: humanizeRefus(choisi.dressage.juger.refus, cat) }] : []),
+        ...(choisi.jugement ? [{ nom: t(`ecran.echoppe.${choisi.jugement.sujet}.juger`, { nom: choisi.nom }), precision: choisi.jugement.reconnus && (choisi.jugement.reconnus.join(', ') || t(`ecran.echoppe.${choisi.jugement.sujet}.aucun`)), jeu: choix('jugerLArticle', choisi.id), refus: humanizeRefus(choisi.jugement.juger.refus, cat) }] : []),
         ...(!essais.length && plein ? [{ nom: t('verbe.marchand.ajouterAuPanier'), precision: null, jeu: { suite: [choix('destinataire', null), choix('ajouterAuPanier', choisi.id)] }, refus: humanizeRefus(choisi.ajouter.refus, cat) }] : []),
       ],
     } : null,
@@ -498,9 +499,9 @@ function vendre(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue
         precision: t('ecran.comptoir.combienAuLot', { n: libres.reduce((n, b) => n + b.p.uids.length, 0), prix: argentEnMots(fromBrass(libres.reduce((n, b) => n + toBrass(b.p.gain) * b.p.uids.length, 0))) }),
         jeu: { suite: libres.flatMap((b) => b.p.uids.map((uid) => choix('ajouterALaVente', uid))) } },
     ],
-    annonce: apres && [prixConvenu(m, 'vente', cat) ?? t('ecran.comptoir.partDuNeuf', { part: partDuNeuf }), apres].join(' '),
+    annonce: apres && [prixConvenu(m, 'vente', cat) ?? t('ecran.comptoir.partDuNeuf', { part: partDuNeuf }), apres, vue.vente.caisse && t('ecran.comptoir.saCaisse', { caisse: argentEnMots(vue.vente.caisse) })].filter(Boolean).join(' '),
     suite: plein ? { touche: 'Entrée', nom: t('ecran.comptoir.vendreLeLot'), precision: null, prix: vue.vente.total, jeu: choix('vendre', true), refus: humanizeRefus(vue.vente.vendre.refus, cat) }
-      : choisi ? { touche: 'Entrée', nom: t('ecran.comptoir.vendre'), precision: null, prix: total, jeu: { suite: [choix('ajouterALaVente', choisi.p.uid), choix('vendre', true)] }, refus: humanizeRefus(choisi.p.refus, cat) } : null,
+      : choisi ? { touche: 'Entrée', nom: t('ecran.comptoir.vendre'), precision: null, prix: total, jeu: { suite: [choix('ajouterALaVente', choisi.p.uid), choix('vendre', true)] }, refus: humanizeRefus(choisi.p.refus ?? refusDeLaCaisse(m, choisi.p.gain), cat) } : null,
   };
 }
 

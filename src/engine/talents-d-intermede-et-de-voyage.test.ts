@@ -18,7 +18,7 @@ import { auStatut } from './auStatut.testkit';
 import { parcoursDonne, skillSlots } from './careerSlots';
 import {
   brasDeLEquipage, capaciteSurLaCompetence, carriereDeSaClasse, concoctionsDe, dosesEnPlusDeLOuvrage, gainAjusteParLesTalents,
-  parcoursManquant, talentViseLOuvrage, voiesDeGainParTalent,
+  momentumDIncantationLibre, parcoursManquant, talentViseLOuvrage, voiesDeGainParTalent,
 } from './combatFeatures/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
@@ -26,10 +26,14 @@ import { maxEncumbrance } from './items/charge';
 import type { Coeur } from './modeleDeProgression';
 import { toBrass, type Status } from './money';
 import { modificateursDeStatut } from './skills';
+import { auditoireGagne } from './persuasion';
 import { coteDesStatuts, ecartDeStatuts, statutPourLInterlocuteur } from './social';
+import { breathHoldSeconds } from './suffocation';
 import { competenceEnCarriere } from './talentEffects';
+import { malusLeves, testSansOpposition } from './talentsPossedes';
 import { getTestPolicy } from './testPolicy';
 import type { Combatant } from './types';
+import { degatsDEnfoncement } from './woundsCalc';
 import { extendedTestSteps } from './testEtendu';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
@@ -223,5 +227,47 @@ describe('les eaux', () => {
     const [connues, inconnues] = [{ voie: 'fluvial', connues: true }, { voie: 'fluvial', connues: false }] as const;
     expect([tenue({}, inconnues), tenue({ voie: { id: 'fluvial' } }, inconnues), tenue({ connues: true }, connues)]).toEqual([true, true, true]);
     expect([tenue({}), tenue({ voie: { id: 'maritime' } }, connues), tenue({ connues: true }, inconnues)]).toEqual([false, false, false]);
+  });
+});
+
+describe('les capacités du LDB par niveau', () => {
+  const cat = livre({ souffleEnPlus: 1, degatsAuxObjets: 1 }, { coeur: '4e' });
+  it('souffleEnPlus : dix secondes par niveau. LDB 10 l.800', () => {
+    expect([0, 1, 3].map((n) => breathHoldSeconds(porteur(n), cat))).toEqual([30, 40, 60]);
+  });
+  it('degatsAuxObjets : un Dégât par niveau, à mains nues. LDB 10 l.390', () => {
+    const coup = (n: number) => degatsDEnfoncement(porteur(n), undefined, 2, 0, 99, cat);
+    expect([1, 3].map((n) => coup(n) - coup(0))).toEqual([1, 3]);
+  });
+  it('sociabiliteDeSaCause : au discours où il défend sa cause, et seulement à celui de l’auditoire de son Talent. LDB 10 l.457', () => {
+    const c = porteur(1, { characteristics: { sociabilite: 40 } });
+    const auditoire = (par: string): Combat => ({ sociabiliteDeSaCause: 2, auditoire: { par: { id: par }, fois: [2] } } as Combat);
+    const gagne = (combat: Combat, saCause?: boolean) => auditoireGagne(c, 1, livre(combat, { coeur: '4e' }), saCause);
+    expect([gagne(auditoire('charme'), true), gagne(auditoire('charme')), gagne(auditoire('intimidation'), true)]).toEqual([(8 + 1) * 2, (4 + 1) * 2, 4 + 1]);
+  });
+  it('couronnesParNiveau : réussi ou raté, jamais sur un gain nul. LDB 10 l.782', () => {
+    const nanti = livre({ revenus: { reussite: { couronnesParNiveau: 1 }, echec: { couronnesParNiveau: 1 } } }, { coeur: '4e' });
+    const gain = (n: number, sous: number, reussi: boolean) => gainAjusteParLesTalents(porteur(n), sous, { carriere: AVEC, reussi }, nanti);
+    expect([gain(1, 100, true), gain(3, 50, false), gain(0, 100, true), gain(2, 0, false)]).toEqual([340, 770, 100, 0]);
+  });
+  it('incantationLibre : gratuite sans Momentum au LDB, à son prix au CRB. LDB 10 l.677 ; CRB 021 l.728', () => {
+    const prix = (combat: Combat, n = 1) => momentumDIncantationLibre(porteur(n), livre(combat, { coeur: '4e' }));
+    expect([prix({ incantationLibre: { niMax: 5 } }), prix({ incantationLibre: { niMax: 5, momentum: 1 } }), prix({ incantationLibre: { niMax: 5, momentum: 1 } }, 0)]).toEqual([0, 1, 0]);
+  });
+});
+
+describe('les lignes « Tests » qui lèvent les malus ou l’opposition', () => {
+  const cat = livre({}, { coeur: '4e', plus: { test: { raw: 'X', matches: [
+    { skill: { id: 'escalade' }, donne: 'sansMalus' }, { contexte: 'tempeteEnMer', donne: 'sansMalusDuTemps' },
+    { skill: { id: 'commandement' }, when: { kind: 'roundDeCombat' }, donne: 'sansOpposition' },
+  ] } } });
+  const [ESCALADE, ATHLETISME, COMMANDEMENT] = ['escalade', 'athletisme', 'commandement'].map((id) => ({ skill: { id } }));
+  it('chacune au Test qu’elle nomme, pour son porteur. LDB 10 l.526, l.663', () => {
+    const leves = (q: Parameters<typeof malusLeves>[1], n = 1) => malusLeves(porteur(n), q, () => false, cat).map(({ leve }) => leve);
+    expect([leves(ESCALADE), leves(ATHLETISME), leves({ ...ATHLETISME, contexte: 'tempeteEnMer' }), leves(ESCALADE, 0)]).toEqual([['sansMalus'], [], ['sansMalusDuTemps'], []]);
+  });
+  it('l’opposition, tant que sa Condition tient. LDB 10 l.792', () => {
+    expect([true, false].map((tenue) => testSansOpposition(porteur(1), COMMANDEMENT, () => tenue, cat))).toEqual([true, false]);
+    expect(testSansOpposition(porteur(1), ESCALADE, () => true, cat)).toBe(false);
   });
 });

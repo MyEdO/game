@@ -172,7 +172,8 @@
         "jusquALaMort": null,
         "destin": null,
         "aLaMort": null,
-        "expositionQuotidienne": null
+        "expositionQuotidienne": null,
+        "parasite": null
       }
     ]
   },
@@ -286,7 +287,8 @@
         "jusquALaMort": null,
         "destin": null,
         "aLaMort": null,
-        "expositionQuotidienne": null
+        "expositionQuotidienne": null,
+        "parasite": null
       }
     ]
   },
@@ -416,7 +418,8 @@
         "jusquALaMort": null,
         "destin": null,
         "aLaMort": null,
-        "expositionQuotidienne": null
+        "expositionQuotidienne": null,
+        "parasite": null
       }
     ]
   },
@@ -555,7 +558,8 @@
         "jusquALaMort": null,
         "destin": null,
         "aLaMort": null,
-        "expositionQuotidienne": null
+        "expositionQuotidienne": null,
+        "parasite": null
       }
     ]
   },
@@ -692,7 +696,8 @@
         "jusquALaMort": null,
         "destin": null,
         "aLaMort": null,
-        "expositionQuotidienne": null
+        "expositionQuotidienne": null,
+        "parasite": null
       }
     ]
   },
@@ -825,7 +830,8 @@
         "jusquALaMort": null,
         "destin": null,
         "aLaMort": null,
-        "expositionQuotidienne": null
+        "expositionQuotidienne": null,
+        "parasite": null
       }
     ]
   },
@@ -945,7 +951,8 @@
         "jusquALaMort": null,
         "destin": null,
         "aLaMort": null,
-        "expositionQuotidienne": null
+        "expositionQuotidienne": null,
+        "parasite": null
       }
     ]
   },
@@ -1065,7 +1072,8 @@
         "jusquALaMort": null,
         "destin": null,
         "aLaMort": null,
-        "expositionQuotidienne": null
+        "expositionQuotidienne": null,
+        "parasite": null
       }
     ]
   },
@@ -1184,7 +1192,8 @@
         "jusquALaMort": null,
         "destin": null,
         "aLaMort": null,
-        "expositionQuotidienne": null
+        "expositionQuotidienne": null,
+        "parasite": null
       }
     ]
   },
@@ -1304,7 +1313,8 @@
         "jusquALaMort": null,
         "destin": null,
         "aLaMort": null,
-        "expositionQuotidienne": null
+        "expositionQuotidienne": null,
+        "parasite": null
       }
     ]
   },
@@ -1423,7 +1433,8 @@
         "jusquALaMort": null,
         "destin": null,
         "aLaMort": null,
-        "expositionQuotidienne": null
+        "expositionQuotidienne": null,
+        "parasite": null
       }
     ]
   },
@@ -2003,7 +2014,8 @@
           }
         ],
         "testDeContraction": null,
-        "traitement": null
+        "traitement": null,
+        "parasite": null
       }
     ]
   },
@@ -2956,6 +2968,177 @@
       "ref": {
         "id": "a-sang-froid"
       }
+    }
+  },
+  {
+    "id": "convulsions-du-ver-aveugle",
+    "type": "maladies",
+    "label": "Convulsions du ver aveugle",
+    "descRef": {
+      "book": "lustria",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blindwyrm-fits",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "5a9586506aa08a27"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 186,
+      "note": "Lustria 79 l.33"
+    },
+    "contractDifficulty": "facile",
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unite": "hours"
+    },
+    "duration": "jusquAuTraitement",
+    "symptoms": [
+      {
+        "symptom": "intoxication"
+      },
+      {
+        "symptom": "nausee"
+      },
+      {
+        "symptom": "parasitisme"
+      }
+    ],
+    "parasite": {
+      "id": "ver-aveugle-blafard"
+    },
+    "maison": "Lustria 79 l.37 ne chiffre pas le Test de la morsure : la Difficulté est celle qu’a toute maladie transmise par le Trait Maladie d’une créature du livre, Facile (+40), sans laquelle aucune morsure ne se résiste."
+  },
+  {
+    "id": "pourriture-cerebrale",
+    "type": "maladies",
+    "label": "Pourriture cérébrale",
+    "descRef": {
+      "book": "lustria",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brain-rot",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "5b32b91616d362e9"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 186,
+      "note": "Lustria 79 l.51"
+    },
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unite": "days"
+    },
+    "duration": "jusquAuTraitement",
+    "symptoms": [
+      {
+        "symptom": "convulsions"
+      },
+      {
+        "symptom": "desorientation-lustria"
+      },
+      {
+        "symptom": "defaillance-d-un-organe",
+        "organe": "yeux"
+      },
+      {
+        "symptom": "defaillance-d-un-organe",
+        "organe": "nez"
+      },
+      {
+        "symptom": "parasitisme"
+      }
+    ],
+    "epargne": {
+      "kind": "has",
+      "who": "target",
+      "what": "trait",
+      "ref": {
+        "id": "a-sang-froid"
+      }
+    },
+    "parasite": {
+      "id": "douve-cerebrale"
+    }
+  },
+  {
+    "id": "emprise-fongique",
+    "type": "maladies",
+    "label": "Emprise fongique",
+    "descRef": {
+      "book": "lustria",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fungal-takeover",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "3e6f12ac87504711"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 187,
+      "note": "Lustria 79 l.85"
+    },
+    "contractDifficulty": "accessible",
+    "incubation": {
+      "dice": {
+        "n": 2,
+        "sides": 10
+      },
+      "unite": "days"
+    },
+    "duration": "jusquAuTraitement",
+    "symptoms": [
+      {
+        "symptom": "desorientation-lustria"
+      },
+      {
+        "symptom": "gangrene"
+      },
+      {
+        "symptom": "malaise"
+      },
+      {
+        "symptom": "parasitisme"
+      },
+      {
+        "symptom": "blesse"
+      }
+    ],
+    "epargne": {
+      "kind": "has",
+      "who": "target",
+      "what": "trait",
+      "ref": {
+        "id": "a-sang-froid"
+      }
+    },
+    "parasite": {
+      "id": "nuage-de-spores-avide-de-sang"
     }
   },
   {

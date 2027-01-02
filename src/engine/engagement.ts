@@ -8,10 +8,11 @@
  */
 import type { ActiveEffect, Combatant, Weapon } from './types';
 import { CONTACT_DE_L_ALLONGE, REACH_IDS, reachRankOf } from './items/arme';
-import { casesDansLaPortee, porteeEnCases } from './grid';
+import { casesDansLaPortee, chebyshev, porteeEnCases } from './grid';
 import type { Echelle } from '../geometry/grid';
 import { isOutOfAction } from './poseDesEtats';
 import { groupesDe, groupMatch } from './groups';
+import { epargneDe, peutPrendrePourCible } from './conditions';
 import { sizeGap, tailleCourante } from './size';
 import { direLElan, perdreLElanDePoste } from './elan';
 import type { Applique } from './faits';
@@ -20,7 +21,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from './suspension';
 import { estLEffet } from './cibleDesignee';
 import { hasTrait } from './traits/dispatch';
-import { opsDuPorteur } from './trauma';
+import { opsDuPorteur, passiveMods } from './trauma';
 
 /** Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`echelle`), plancher
  *  d'une case (`casesDansLaPortee`). LDB 62 l.161-162 ; CRB 086 l.42-43 ; LDB 15 l.12 */
@@ -99,6 +100,13 @@ const horsDeSonPlan = (a: Combatant, cible: Combatant, cat: Catalogue): boolean 
   && !sauf.groupes.some((g) => groupMatch(g, groupesDe(cible, cat), cat)) && !sauf.traits.some((id) => hasTrait(cible, id, cat))
   && !(sauf.invisible && opsDuPorteur(cible, 'inapercu', cat).some((o) => o.forme === 'invisible' && !o.objet)));
 
+/** Le passif de `cible` qui la fait oublier devant une autre (`inattaquable.siAutreCible`). ADE3 87 l.11 */
+const seFaitOublier = (cible: Combatant, a: Combatant, cat: Catalogue): boolean => passiveMods(cible, cat).some(({ op }) => op.op === 'inattaquable' && op.siAutreCible && epargneDe(op, cible, a, cat));
+
+/** `cible` se fait-elle oublier de `a` devant un autre adversaire de `roster` qu'il peut prendre pour cible, aussi près que `cible` ? ADE3 87 l.11 */
+const attirePlusLoin = (a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue): boolean => seFaitOublier(cible, a, cat)
+  && roster.some((c) => c.id !== a.id && c.id !== cible.id && peutPrendrePourCible(a, c, cat) && !seFaitOublier(c, a, cat) && !!a.pos && !!c.pos && !!cible.pos && chebyshev(a.pos, c.pos) <= chebyshev(a.pos, cible.pos));
+
 /** `a` est-il détourné de `cible` : aucune attaque de sa part ne la vise, tant que l'effet dure et que tient, dans `roster`,
  *  l'adversaire sur qui il s'est reporté (`ActiveEffect.detournement`). Prédicat UNIQUE de l'interdit, joueur comme IA.
  *  Un invoqué à `ciblesDistinctes` l'est de celle qu'un autre de son Sort a attaquée ce Round. `manoeuvre` : celle qu'il jouerait, un
@@ -107,7 +115,7 @@ const horsDeSonPlan = (a: Combatant, cible: Combatant, cat: Catalogue): boolean 
 export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(), manoeuvre?: string): boolean {
   const s = a.summon;
   if (s?.ciblesDistinctes && roster.some((c) => c.id !== a.id && c.summon?.byId === s.byId && c.summon.spellId === s.spellId && c.attackedThisRound?.includes(cible.id))) return true;
-  if (horsDeSonPlan(a, cible, cat)) return true;
+  if (horsDeSonPlan(a, cible, cat) || attirePlusLoin(a, cible, roster, cat)) return true;
   return effetsAgissants(a).some(({ detournement: d }) => d?.de === cible.id && !d.averti && !d.permises && (d.manoeuvre === undefined || d.manoeuvre === manoeuvre)
     && (d.vers === undefined || roster.some((c) => c.id === d.vers && !isOutOfAction(c, cat))));
 }

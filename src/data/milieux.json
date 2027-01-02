@@ -339,6 +339,7 @@
     "type": "milieux",
     "label": "Cimetières",
     "bati": true,
+    "circonstance": "charnier",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
@@ -451,6 +452,7 @@
     "id": "montagne",
     "type": "milieux",
     "label": "Montagnes",
+    "circonstance": "colline-elevee",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
@@ -548,6 +550,7 @@
     "id": "colline",
     "type": "milieux",
     "label": "Collines",
+    "circonstance": "colline-elevee",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
@@ -610,6 +613,7 @@
     "id": "desert",
     "type": "milieux",
     "label": "Déserts",
+    "circonstance": "milieu-sec",
     "source": {
       "book": "vents-de-la-magie",
       "page": 190,
@@ -632,6 +636,7 @@
     "id": "regions-cotieres",
     "type": "milieux",
     "label": "Régions côtières",
+    "circonstance": "eau-abondante",
     "source": {
       "book": "vents-de-la-magie",
       "page": 162,
@@ -679,6 +684,7 @@
     "id": "riviere",
     "type": "milieux",
     "label": "Rivières",
+    "circonstance": "eau-abondante",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 88,
@@ -696,6 +702,7 @@
     "id": "lac",
     "type": "milieux",
     "label": "Lacs",
+    "circonstance": "eau-abondante",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 88,
@@ -710,6 +717,7 @@
     "id": "mer",
     "type": "milieux",
     "label": "Mers",
+    "circonstance": "eau-abondante",
     "source": {
       "book": "mer-des-griffes",
       "page": 140,

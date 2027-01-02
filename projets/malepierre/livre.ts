@@ -20,6 +20,6 @@ export type Bande = (typeof IDS_DES_BANDES)[number];
  *  change à la nouvelle partie (MyEdO/game#7000), et les espèces du livre fan Peuples du bestiaire, celles de ses bandes
  *  (MyEdO/game#5216, MyEdO/game#5998), et leurs variantes (#6003) ; un livre en VO s'y lit en français, par l'effet de chaque entrée (MyEdO/game#7875). CRB 005 l.13 ; CRB 102 l.19 ; LDB 76 l.45 */
 export const COMPOSITION = {
-  coeur: '5e', proseVO: 'enClair', regles: { 'conscience-professionnelle': false, 'creation-peuples-du-bestiaire': true, 'facultatifs-a-la-creation': true, 'groupe-evanoui-se-reveille': true, 'gages-taux-pct': 0, 'gages-equipement-pct': 50, 'solde-des-hommes-de-main': true, 'commande-au-comptoir': true, 'operations-bancaires': false, 'combat-egalite-initiative': 'office' },
+  coeur: '5e', proseVO: 'enClair', regles: { 'conscience-professionnelle': false, 'creation-peuples-du-bestiaire': true, 'facultatifs-a-la-creation': true, 'groupe-evanoui-se-reveille': true, 'gages-taux-pct': 0, 'gages-equipement-pct': 50, 'solde-des-hommes-de-main': true, 'commande-au-comptoir': true, 'operations-bancaires': false, 'combat-egalite-initiative': 'office', 'marche-fonds-part': 0, 'marche-defectueux-part': 0 },
   modifications: composition.modifications as unknown as NonNullable<JeuOuvert['composition']['modifications']>, livre: LIVRE,
 } as const;

@@ -155,9 +155,9 @@ it('la vitesse, la difficulté et le barème de réparation suivent le catalogue
   expect([a, b, a].map((cat) => ({
     milles: seaMilesPerDay(5, true, 0, cat),
     survitesse: overspeedRow(5, 6, cat),
-    prix: prixDeLaReparation(2, false, cat),
-    cout: piecesDeLaReparation(2, false, cat),
-    blessures: blessuresPayeesParLesPieces(4, false, cat),
+    prix: prixDeLaReparation(2, 1, cat),
+    cout: piecesDeLaReparation(2, 1, cat),
+    blessures: blessuresPayeesParLesPieces(4, 1, cat),
   }))).toEqual([
     { milles: 100, survitesse: { difficulty: 'difficile', per: 'heure', damage: 1 }, prix: 2, cout: 4, blessures: 2 },
     { milles: 50, survitesse: { difficulty: 'tresDifficile', per: 'heure', damage: 4 }, prix: 6, cout: 8, blessures: 1 },
@@ -189,7 +189,7 @@ describe('Phares & clochers (MDG 64 l.29-47)', () => {
     const nav = combattantDeTest({
       ...hull(30), id: 'nav',
       characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 30, 'force-mentale': 0, sociabilite: 0 },
-      skills: [{ id: 'savoir', spec: 'oceans', characteristic: 'intelligence', advances: 6 }],
+      conditions: [], skills: [{ id: 'savoir', spec: 'oceans', characteristic: 'intelligence', advances: 6 }],
     });
     expect(savoirOceansBonus(nav, cat)).toBe(3); // Int 30 + 6 avances = 36 → +3
     expect(lighthouseOrientationDR(nav, false, cat)).toBe(3);

@@ -73,8 +73,12 @@ export const HORS_SAVE = {
   levee: 'levée d’un générateur, posée et retirée dans le même appel (`leverLeBrouillon`) : jamais en cours à la sauvegarde',
 } as const satisfies Partial<Record<keyof EtatDeJeu, string>>;
 
+/** Les clés qu'une partie publiée avant elles n'écrit pas (`projets/malepierre/suites/parties-publiees`) : elle se rouvre à leur valeur de
+ *  départ (`etatInitialDuJeu`). MyEdO/game#7875 */
+type CleDApresPublication = 'partsReglees' | 'boursesDesHabitues';
+
 /** Le `data` d'une save : `EtatDeJeu` moins `HORS_SAVE`. */
-export type DonneesDeSave = Omit<EtatDeJeu, keyof typeof HORS_SAVE>;
+export type DonneesDeSave = Omit<EtatDeJeu, keyof typeof HORS_SAVE | CleDApresPublication> & Partial<Pick<EtatDeJeu, CleDApresPublication>>;
 
 /** Le logement d'un membre de la réserve (`Logement`) à la frontière de la save : le nœud de la carte et la minute
  *  d'arrivée. MyEdO/game#5302 ; MyEdO/game#5474 */

@@ -45,8 +45,14 @@ import { t } from '../../i18n';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { PlayerText, SansMarqueNonAffichable } from '../../i18n/playerText';
 import { entreeDeJalon, type Designe, type JalonDeFlux } from '../../engine/journal';
-import { TAVERN_CHOICE_KIND, TAVERN_ROUND_KIND } from './genres';
+import {
+  TAVERN_ROUND_KIND,
+  VIS_A_VIS,
+  TAVERN_CHOICE_KIND,
+} from './genres';
 import { remettreLeDon } from '../effets/butin';
+import { cloturer } from '../effets/suites';
+import { mouvoirLaBourseAdverse, type BourseAdverse } from '../bourseDeLAdversaire';
 
 /** Id de la fiche d'un habitué au profil standard (`pnjAuProfil`) : il n'a aucune entité de scène. */
 export const HABITUE = 'habitue';
@@ -89,6 +95,8 @@ export interface TavernPayload {
   opponentName: PlayerText;
   opponentId?: string;
   stakeBrass: number;
+  /** Ce que le vis-à-vis a sur lui à l'ouverture, sans objet d'un héros ni d'un jeu d'équipe. */
+  bourseAdverse?: BourseAdverse;
   /** Scores de la manche close et, à DR égal, ce que le départage a lu de chaque camp (lus par le dénouement d'une
    *  partie à manche unique). */
   last?: { dr: Record<CampDeTaverne, number>; departage?: { mien: number; sien: number } };
@@ -282,6 +290,8 @@ export interface TavernSeat {
   id: string;
   label: PlayerText;
   hero: boolean;
+  /** Ce qu'a sur lui le vis-à-vis à l'ouverture ; absent des figurants qui complètent la table, et sans limite. */
+  bourse?: number;
 }
 
 /** Le Test de l'option `opt` est-il un Test de Corps à corps. CRB 037 l.17 */
@@ -414,11 +424,15 @@ export function finalizeTavernGame(
   get().ecrireAuJournal(entreeDeJalon(result));
   const source = { libelle: dataLabel(game.label) };
   if (gagne) remettreLeDon(get, set, { type: 'giveTrapping', objet: lot }, challenger.id, source.libelle);
-  for (const [heroId, montant] of Object.entries(fin.verse)) {
+  const { [VIS_A_VIS]: adverse, ...desHeros } = fin.verse;
+  if (adverse && p.bourseAdverse) mouvoirLaBourseAdverse(get, set, p.bourseAdverse, adverse);
+  for (const [heroId, montant] of Object.entries(desHeros)) {
     const regle = montant > 0 ? creditBourse(get, set, heroId, fromBrass(montant), source)
       : montant < 0 ? debitBourse(get, set, heroId, fromBrass(-montant), { motif: 'jeuDeTaverne', source }) : null;
     if (regle) get().ecrireAuJournal(regle);
   }
+  const minutes = resultat.rounds * (game.phases?.minutesParRound ?? 0);
+  if (minutes) cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes }]); // NADJ 65 l.9
 }
 
 /** La rangée jouable du héros `h` au Test `test` du jeu `game`, sur sa fiche. */

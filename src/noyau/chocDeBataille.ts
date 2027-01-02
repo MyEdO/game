@@ -70,6 +70,7 @@ import {
 } from './genresDeLaBataille';
 import { issueSansJet } from './massBattleFlow';
 import { type CascadeStepMeta } from './pendings/metaDEtape';
+import { offrirLAnimositeDuVaincu } from './cibleAcquise';
 
 /** Une armée engagée dans la Puissance de Bataille, modélisée comme un COMBATTANT INANIMÉ à Blessures
  *  (même patron que les structures de siège `structureCombatant`) : `combatant.wounds.current` = Puissance
@@ -165,6 +166,8 @@ export interface MassBattleState {
   terrain?: string;
   /** Modificateur PERMANENT au Test de Puissance allié (Planification +10/+20, ADE II 28 l.25). */
   modificateurAllie: number;
+  /** Les Groupes de l'armée ennemie, qu'un vaincu peut prendre en Animosité (`offrirLAnimositeDuVaincu`). ADE II 29 l.77 */
+  adversaires?: MassBattleSpec['adversaires'];
   /** Bonus au Test de Puissance allié du PREMIER Round seul (Discours inspirant réussi, ADE II 28 l.15). */
   firstRoundBonus: number;
   // ── Activités de bataille pré-combat (ADE II 28 l.23-54) ──
@@ -664,8 +667,16 @@ function terminerLaBataille(get: Get, set: Set): void {
   set({ massBattle: finie });
   const choix = finie.outcome === 'ennemi' && !uneArmeeDetruite(finie) ? choixDuVaincu(get) : undefined;
   if (choix) ouvrirLEtape(get, set, choix, t('mbf.choixDuVaincu'));
-  else get().ecrireAuJournal(clotureDeLaBataille(finie, uneArmeeDetruite(finie)));
+  else {
+    get().ecrireAuJournal(clotureDeLaBataille(finie, uneArmeeDetruite(finie)));
+    offrirLAnimositeDeLaBataille(get, set, finie);
+  }
 }
+
+/** Une bataille perdue offre à chaque héros l'Animosité envers les Groupes de l'armée ennemie. ADE II 29 l.77 */
+const offrirLAnimositeDeLaBataille = (get: Get, set: Set, { outcome, adversaires = [] }: MassBattleState): void => {
+  if (outcome === 'ennemi') offrirLAnimositeDuVaincu(get, set, adversaires.map(({ id }) => id));
+};
 
 /** La clôture de la bataille `mb` au journal, son armée vaincue `detruite` ou en fuite. ADE II 29 l.15 */
 const clotureDeLaBataille = (mb: MassBattleState, detruite: boolean): EntreeDuJournal => entreeDeJalon({
@@ -691,6 +702,7 @@ export function appliquerLeChoixDuVaincu(get: Get, set: Set, tient: boolean): Ap
   const mb = garanti(get().massBattle, BATTLE_ROUT_KIND, 'bataille perdue');
   const finie = tient ? { ...mb, allie: armyWithMightDelta(mb.allie, -armyMight(mb.allie), get().forgerUnId, get().catalogue), aTenu: true as const } : mb;
   set({ massBattle: finie });
+  offrirLAnimositeDeLaBataille(get, set, finie);
   return [clotureDeLaBataille(finie, tient)];
 }
 

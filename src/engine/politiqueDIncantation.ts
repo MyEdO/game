@@ -24,6 +24,10 @@ const LECTURES = {
  *  laisse. LDB 46 l.143, l.147 ; CRB 070 l.63, l.65 */
 export const perteDeFocalisation = (cat: Catalogue): Regle['perteDeFocalisation'] => entreeDe('regles', 'focalisation-etendue', cat)?.perteDeFocalisation;
 
+/** Ce que demande la copie d'un Sort dans un grimoire, `null` quand les règles des grimoires de VDM 76 ne sont pas en vigueur.
+ *  VDM 76 l.30-31, l.54, l.66 */
+export const copieDeSort = (cat: Catalogue): NonNullable<Regle['copieDeSort']> | null => entreeDe('regles', 'incantation', cat)?.copieDeSort ?? null;
+
 /** Une réserve de Focalisation se garde-t-elle par un Test à la fin d'un Tour sans Focalisation ? CRB 070 l.59 */
 export const reserveGardeeParTest = (cat: Catalogue): boolean => !!entreeOfferteDe('regles', 'garde-de-la-focalisation', cat);
 

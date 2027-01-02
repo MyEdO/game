@@ -5,7 +5,7 @@ import type { RituelEnCours } from '../pendings/incantation';
 import type { SortJoue } from '../pendings/coup';
 import type { Combatant } from '../../engine/types';
 import type { ModLine } from '../../engine/combat';
-import { isMagicMissile } from '../../engine/magic';
+import { isMagicMissile, testAuLieu } from '../../engine/magic';
 import { castInfoIsPrayer, domaineQuiRegit } from '../../engine/canauxDeMagie';
 import type { SpellLike } from '../../engine/canauxDeMagie';
 import { faitsDuLieu } from '../faitsDuLieu';
@@ -21,7 +21,8 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { echelleDe } from '../../geometry/grid';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { apportDeLaFoule } from '../fouleDuDomaine';
-import { sousLePrisme } from '../../engine/magicEnvironment';
+import { drDuPouvoirEnCommun } from '../pouvoirEnCommun';
+import { modsDuLieu, sousLePrisme } from '../../engine/magicEnvironment';
 import { magieDuLieu, sceneDuLieu } from '../magieDuLieu';
 import { porteeEnCases } from '../../engine/grid';
 import { degatsMoyensDuSort } from '../monde/pesees';
@@ -86,7 +87,8 @@ export function castContextMods(
   const test = opts?.kind ?? 'incantation';
   const foule = apportDeLaFoule(s, caster, domaineQuiRegit(caster, spell, cat), test, cat);
   const domain = foule.mod;
-  const env = domainEnvironmentBonus(sousLePrisme(sortDuDomaine, magieDuLieu(s, caster)), sceneDuLieu(s)?.environment, test, cat);
+  const lieu = magieDuLieu(s, caster);
+  const env = domainEnvironmentBonus(sousLePrisme(sortDuDomaine, lieu), sceneDuLieu(s)?.environment, test, cat);
   // La ligne de Domaine (attribut ET environnement) porte SON Domaine en référence : c'est lui, pas une
   // règle générique, qui décrit le bonus (Aqshy/Ghyran — LDB 48 l.201/686).
   const dref = sortDuDomaine.domain ? { category: 'domains', id: sortDuDomaine.domain.id } : undefined;
@@ -97,9 +99,11 @@ export function castContextMods(
     ...garde,
     ...(domain ? [{ label: 'Domaine', value: domain, famille: 'jet' as const, ref: dref }] : []),
     ...(env ? [{ label: 'Environnement', value: env, famille: 'jet' as const, ref: dref }] : []),
+    ...modsDuLieu(spell, testAuLieu(test), lieu, caster, cat),
     ...(opts?.rituel?.activite === undefined ? [] : modsDeLaPeriode(s, caster.id, opts.rituel.activite)),
   ];
   const rituel = opts?.rituel;
   const deRecherche = rituel?.recherches ? [{ label: t('incantation.dr.recherches'), dr: rituel.recherches, famille: 'circonstance' as const, ref: { category: 'spells', id: rituel.sort } }] : [];
-  return { mods, total: mods.reduce((n, m) => n + m.value, 0), ward, domain, env, foule: { ...foule, dr: [...foule.dr, ...deRecherche] } };
+  const enCommun = test === 'incantation' ? drDuPouvoirEnCommun(s, caster, spell, cat) : [];
+  return { mods, total: mods.reduce((n, m) => n + m.value, 0), ward, domain, env, foule: { ...foule, dr: [...foule.dr, ...deRecherche, ...enCommun] } };
 }

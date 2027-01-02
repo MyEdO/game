@@ -1,5 +1,5 @@
 import type { Ciel } from '../../engine/ciel';
-import type { AttaqueDue } from './attaque';
+import type { AttaqueDue, RetardDuCoup, EmbuscadeTendue } from './attaque';
 import type { ChocDeNavires } from '../../engine/collision';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie } from '../designations';
@@ -15,8 +15,8 @@ import type { IssueDeTest } from '../../engine/issueDeTest';
 
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { RegleDeSucces } from '../tablesPosees';
-import type { MembreEmbarque } from '../registresDuBord';
-import type { ArriveeDuDecor, CibleARenommer, DeDeNaissance, DesignationEnCours, EperonnageEnRoute, OptionAuJet, SortGaranti } from './designation';
+import type { MembreEmbarque, FormationDEquipage } from '../registresDuBord';
+import type { ArriveeDuDecor, CibleARenommer, DeDeNaissance, DesignationEnCours, EperonnageEnRoute, OptionAuJet, SortGaranti, TirManque } from './designation';
 import type {
   BladeTrapFreeze,
   CoupRetenu,
@@ -51,22 +51,11 @@ import type { SoinDeclare, SoinJoue } from './soin';
 import type { DefenseDue } from './defense';
 import type { PorteurDuFlow } from './dialogue';
 import type { RepartitionEnCours } from './butin';
-import { type RollBreakdown } from '../../engine/modeDeCombat';
 import { type TypeAcquis, type CiblesAcquises } from '../../engine/psych/ciblesAcquises';
 import { type AttackComposition } from '../../engine/modificateursDAttaque';
 import { type ContractionEntry } from '../combat/contagionsDeFin';
 import { type ModeDeMarche } from '../etalDuMarchand';
-import type { CampDeLaRencontre } from '../../engine/relations';
-import type { BranchesPartielles } from './test';
-
-/** Le jet `detail` que `qui` a déjà fait. */
-export interface JetSubi { qui: string; detail: RollBreakdown }
-
-/** Une embuscade tendue à l'ouverture d'un combat : le camp qu'elle surprend, et celui qui la tend. LDB 13 l.67 */
-export interface EmbuscadeTendue { surpris: CampDeLaRencontre; embusque: CampDeLaRencontre }
-
-/** La Compétence enseignée à l'équipage, et les DR du Commandement une fois tombés. MDG 80 l.33 */
-export interface FormationDEquipage { competence: { id: string; spec?: string }; dr?: number }
+import type { BranchesPartielles, JetSubi } from './test';
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Chaque clé est déclarée et se lit sous son type ;
@@ -151,6 +140,8 @@ export interface CascadeStepMeta extends BranchesPartielles {
   desarmement?: DesarmementEnSuspens;
   /** Le décor ou le bâtiment qui surgit ailleurs hors combat, les écarts en cases où il tient, celui d'Est en Ouest une fois retenu. VDM 51 l.165 */
   arriveeDuDecor?: ArriveeDuDecor;
+  /** LDB 19 l.102 */
+  tirManque?: TirManque;
   /** La Qualité dont l'étape renomme la Cible. DPG 34 l.53 */
   cibleARenommer?: CibleARenommer;
   /** La zone dont l'étape guide l'impact (`BattleZone.id`). CRB 071 l.237-239 */
@@ -171,6 +162,8 @@ export interface CascadeStepMeta extends BranchesPartielles {
   debris?: DebrisDus;
   /** Le tir, ou le Projectile magique, dont le dé `victimeDuTir` désigne la victime. LDB 14 l.104, l.114 ; CRB 036 l.203 ; MDG 68 l.20 */
   tirAuHasard?: TirAuHasardDu;
+  /** Le coup d'un engin dont l'étape règle le retard (`AttaqueDue.retard`), sur la victime déjà désignée. LRCC 21 l.121 */
+  retardDuCoup?: RetardDuCoup;
   /** La Charge que l'étape fait attendre : renverser ou écarter, la réponse d'une créature, la cible au bout. AA 68 l.23-27 */
   chargeDeChoc?: ChargeDeChoc;
   /** La munition magique qui a manqué sa cible, et la case où elle tombe si l'étape la retrouve. ADE II 21 l.276 */
@@ -214,7 +207,7 @@ export interface CascadeStepMeta extends BranchesPartielles {
   coupRetenu?: CoupRetenu;
   /** Le Sort que le Test de l'étape `protection` retient, repris réussi ; `enZone`, l'incantation figée qui couvre `adversaire`, que
    *  l'issue y compte ou non (`IncantationDue.gardes`). TOS 28 l.13, l.190 */
-  sortRetenu?: { spellId: string; supportUid?: string; libre?: true; enZone?: true };
+  sortRetenu?: { spellId: string; supportUid?: string; rituel?: RituelEnCours; libre?: true; enZone?: true };
   /** Ce que l'échec de l'étape `protection` ou `testDAgir` applique à qui se teste, et l'entité qui l'exige. TOS 28 l.13, l.89 */
   echec?: EchecDuTestDAgir;
   /** Réussi, le Test de l'étape `testDAgir` n'ouvre que l'Action ou le Mouvement. LDB 71 l.35 */
@@ -833,6 +826,8 @@ export interface CascadeStepMeta extends BranchesPartielles {
   drDeLEquipage?: number;
   /** L'équipage a raté sa manche de Poursuite. */
   equipageRate?: boolean;
+  /** Retenu par son ancre, le navire ne fait pas route à cette manche de Poursuite. */
+  navireArrete?: boolean;
   crewDR?: number;
   /** Le modificateur (id) de la zone maritime que joue l'étape. */
   modificateurDeZone?: string;
@@ -942,6 +937,10 @@ export interface CascadeStepMeta extends BranchesPartielles {
   uid?: string;
   spellId?: string;
   ecrit?: string;
+  /** La copie d'un Sort dans un grimoire est le Test d'un sorcier, qui n'y met qu'un essai. VDM 76 l.30-31 */
+  enHate?: boolean;
+  /** Le déchiffrement d'une serrure n'a que cet essai. LDB 09 l.168 */
+  seul?: boolean;
   /** L'objet et la rune dont l'étape tire le défaut. */
   objet?: string;
   rune?: string;

@@ -5797,5 +5797,36 @@
       "page": 109,
       "note": "EDO 69 l.139 — le nombre de Tests de Terreur auquel échoue chaque Personnage"
     }
+  },
+  {
+    "id": "appel-des-vignobles",
+    "type": "jauges",
+    "label": "Appel des vignobles",
+    "porteur": "personnage",
+    "base": 0,
+    "facteurs": [
+      {
+        "id": "appel-entendu",
+        "label": "L'appel entendu sous la liqueur de rêve",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 47,
+          "note": "VDM 19 l.104"
+        }
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 47,
+      "note": "VDM 19 l.104"
+    }
   }
 ]

@@ -50,6 +50,7 @@ import { entreeDeGeste } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { conditionsTenues } from '../soldeDuJet';
+import { cesserDeChanter } from '../chantDuVent';
 import { activeCombatant } from './arme';
 import type { ActionId } from './arme';
 import { peursDApproche, groupesDesSources } from './psychologie';
@@ -345,10 +346,13 @@ export function scellerLeDeplacement(get: Get, set: SetFn): BattleState {
   return { ...garanti(get().battle, 'battle', 'scellerLeDeplacement'), moveSnapshot: null };
 }
 
-/** L'actif `c` a fait un Test de magie ce Tour, par son Action ou en Action gratuite (`libre`). CRB 021 l.728 */
+/** L'actif `c` a fait un Test de magie ce Tour, par son Action ou en Action gratuite (`libre`). CRB 021 l.728 ; EDOC 105 l.17 */
 export function noterLaMagieDuTour(get: Get, set: SetFn, c: Combatant, libre?: boolean): void {
+  cesserDeChanter(get, set, c);
   const { battle } = get();
-  if (battle && activeCombatant(battle)?.id === c.id) set({ battle: { ...battle, magieDuTour: libre ? 'libre' : battle.magieDuTour ?? 'action' } });
+  if (!battle) return;
+  garanti(battle.combatants.find((x) => x.id === c.id), c.id, 'lanceur').incanteCeRound = true;
+  if (activeCombatant(battle)?.id === c.id) set({ battle: { ...battle, magieDuTour: libre ? 'libre' : battle.magieDuTour ?? 'action' } });
 }
 
 /** Pose `acted` (Action du Tour consommée, ou tour d'une coque IA joué : MDG 72 l.32 ; #1852 ; #1595)

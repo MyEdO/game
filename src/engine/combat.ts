@@ -52,8 +52,9 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDu } from './catalogueDu';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { fragiliteDuLieu } from './navalTraits';
 import { regimeDesBlessures } from './regimeDesBlessures';
-import { localisationDeLaCoque } from './shipBuild';
+import { localisationDeLaCoque, emplacementDuJet, localisationApplicable } from './shipBuild';
 import {
   Combatant,
   HitLocation,
@@ -801,7 +802,10 @@ export function applyHit(
 ): AttackResult {
   const cat = catalogueDu(derivation);
   defender = avecSesAcquis(defender); // AA 85 l.30
-  const auPalier = critiqueAuPalier(weapon, atkBd.sl); // AA 85 l.15
+  const munition = isVehicle(defender) ? entreeDe('trappings', weapon.munition, cat) : undefined;
+  const promis = munition?.critiqueDeCoque; // MSRC 39 l.177
+  const critiqueDeLaMunition = promis && atkBd.success && atkBd.sl >= promis.dr && localisationApplicable(defender, promis.localisation.id, cat) ? promis.localisation : undefined;
+  const auPalier = !!critiqueDeLaMunition || critiqueAuPalier(weapon, atkBd.sl); // AA 85 l.15
   weapon = armeAuPalier(weapon, atkBd.sl, cat);
   // LDB 18 l.30 ; AA 45 l.37, l.39.
   const effective = effectiveWeapon(weapon, undefined, cat);
@@ -813,7 +817,7 @@ export function applyHit(
   // (l'affichage omet alors le membre, et le résolveur de Blessures l'ignore déjà : armure 0 partout).
   const loc = isInanimate(defender) ? undefined : lieuDeLaTouche(defender, forcedLoc ?? localisationTouchee(reverseRoll(atkBd.roll), defender, cat), dr, cat);
   const tiree = localisationDeLaCoque(defender, atkBd.roll, derivation.cote, cat);
-  const imposee = isVehicle(defender) ? entreeDe('trappings', weapon.munition, cat)?.sousLaFlottaison : undefined; // DPG 30 l.151
+  const imposee = critiqueDeLaMunition ?? munition?.sousLaFlottaison; // DPG 30 l.151
   const emplacement = imposee ? { id: imposee.id } : derivation.emplacement ?? (tiree && { id: tiree });
   // Coup Critique (LDB 13 l.183 ; LDB 62 l.246). Le compte des Blessures critiques, dépassement compris,
   // vit dans `critiquesDuCoup` (#1595 c.6220635824).
@@ -828,11 +832,13 @@ export function applyHit(
   // AA 77 l.7
   const beMult = structureEnduranceMult(weapon, defender, tailleCourante(attacker), cat);
   const siege = siegeMultiplier(weapon, defender, cat);
+  const fragile = isVehicle(defender) ? fragiliteDuLieu(defender, emplacement?.id ?? emplacementDuJet(defender, atkBd.roll, derivation.cote, cat), cat) : undefined;
   const mitigation = mitigationDuCoup(weapon, defender, loc, attacker, cat);
   const touche: ToucheDuCoup = {
     genre: 'touche', attaquant: nomDe(attacker), cible: nomDe(defender), forme: defender.bodyShape, mitigation,
     ...(beMult > 1 && mitigation.be === 'deduit' ? { structure: { be: bonusDe(defender, 'endurance', undefined, cat), mult: beMult, taille: effectiveSize(structureTaille(defender, cat)), tailleAttaquant: tailleCourante(attacker) } } : {}),
     ...(siege > 1 ? { siege } : {}),
+    ...(fragile ? { fragile } : {}),
     ...(hullBlocked ? { coque: hullAdj.blocked === 'petites-armes' ? 'petites-armes' as const : 'taille' as const } : {}),
     ...(immunite ? { immunite } : {}),
   };
@@ -877,13 +883,13 @@ export function applyHit(
     : isStructure(defender) && structureImmune(weapon, defender, cat) ? 'structure-immune' : undefined;
   // EDO 80 l.13-17
   const armeDeBris = weapon.unarmed ? undefined : weapon;
-  if (isObjet(defender) && !sansDegats) damage = degatsDEnfoncement(attacker, armeDeBris, dr, 0, defender.wounds.current);
+  if (isObjet(defender) && !sansDegats) damage = degatsDEnfoncement(attacker, armeDeBris, dr, 0, defender.wounds.current, cat);
   // MDG 56 l.39
   const lieuDesPA = isVehicle(defender) ? 'corps' : loc;
   const woundsLost = hullBlocked || immunite || sansDegats ? 0
-    : isObjet(defender) ? degatsDEnfoncement(attacker, armeDeBris, dr, bonusDe(defender, 'endurance', undefined, cat), defender.wounds.current)
+    : isObjet(defender) ? degatsDEnfoncement(attacker, armeDeBris, dr, bonusDe(defender, 'endurance', undefined, cat), defender.wounds.current, cat)
     // MDG 68 l.49, l.53-72 ; LDB 13 l.159-163.
-    : woundsFromHit(weapon, defender, lieuDesPA, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, lieuDesPA) - ignoredAP, hullAdj ? 0 : 1, attacker, cat, paMagiqueExterneA(paExterne, loc), dr);
+    : woundsFromHit(weapon, defender, lieuDesPA, damage * (fragile?.facteur ?? 1) - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, lieuDesPA) - ignoredAP, hullAdj ? 0 : 1, attacker, cat, paMagiqueExterneA(paExterne, loc), dr);
   const newWounds = defender.wounds.current - woundsLost;
   const defeated = newWounds <= 0;
   // LDB 18 l.53, l.55 ; AA 45 l.5, l.11 ; #1595 c.6226467544.

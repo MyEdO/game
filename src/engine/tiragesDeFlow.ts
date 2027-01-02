@@ -75,8 +75,16 @@ export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string, 
 /** Les passages d'un nœud `repeter`, au plus : ceux qu'il écrit en nombre comme ceux que sa formule rend. #6231 */
 export const PASSAGES_AU_PLUS = 20;
 
+type AModificateurs = { modificateurs?: readonly { mod: Formula; parPassage?: true }[] };
+/** Le Test `test` au passage `rang` : chaque modificateur `parPassage` compté autant de fois. PDT 73 l.21 */
+function auPassage<T>(test: T, rang: number): T {
+  const { modificateurs } = test as AModificateurs;
+  if (!modificateurs?.some((m) => m.parPassage)) return test;
+  return { ...test, modificateurs: modificateurs.map(({ parPassage, ...m }) => (parPassage ? { ...m, mod: { times: { of: m.mod, facteur: rang } } } : m)) };
+}
+
 /** Les `fois` passages du nœud `repeter`, en Flows ordinaires joués l'un après l'autre : chacun tire ses valeurs liées sous
- *  un nom à lui, et l'invite de ses choix dit son rang. PURE. #6231 */
+ *  un nom à lui, l'invite de ses choix dit son rang, et le modificateur `parPassage` de ses Tests compte ce rang. PURE. #6231 ; PDT 73 l.21 */
 export function passagesDuFlow<E, T, C, D, N extends FormesDeFlow>({ faire }: { faire: ArbreDeFlow<E, T, C, D, N> }, fois: number): ArbreDeFlow<E, T, C, D, N>[] {
   const total = Math.min(PASSAGES_AU_PLUS, Math.max(0, Math.trunc(fois)));
   const { definitions } = tiragesDuFlow(faire);
@@ -88,6 +96,7 @@ export function passagesDuFlow<E, T, C, D, N extends FormesDeFlow>({ faire }: { 
       return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, k === 'tire' && typeof x === 'string' && definitions.has(x) ? `${x}#${i + 1}` : renommer(x)]));
     };
     const passage = renommer(faire) as ArbreDeFlow<E, T, C, D, N>;
-    return total === 1 ? passage : reecrireFlow(passage, (n) => (n.kind === 'choix' ? { ...n, invite: t('flow.passage', { invite: (n as unknown as { invite: string }).invite, n: i + 1, total }) } : n));
+    return total === 1 ? passage : reecrireFlow(passage, (n) => (n.kind === 'choix' ? { ...n, invite: t('flow.passage', { invite: (n as unknown as { invite: string }).invite, n: i + 1, total }) }
+      : n.kind === 'test' ? { ...n, test: auPassage((n as unknown as { test: T }).test, i + 1) } : n));
   });
 }

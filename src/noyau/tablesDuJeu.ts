@@ -22,6 +22,7 @@ import { TABLES as travelPostes } from './travelPostes';
 import { TABLES as triggeredTest } from './combat/testsSubis';
 import { TABLES as possessionsFlow } from './possessionsFlow';
 import { TABLES as riverVoyageFlow } from './riverVoyageFlow';
+import { TABLES as enginsAmorces } from './enginsAmorces';
 import { TABLES as airVoyageFlow } from './altitudeDuVol';
 import { TABLES as pieceCoincee } from './pieceCoincee';
 import { TABLES as plongee } from './plongee';
@@ -66,6 +67,8 @@ import { TABLES as tourbillon } from './combat/tourbillon';
 import { TABLES as tiragesDuLancement } from './combat/tiragesDuLancement';
 import { TABLES as vortex } from './combat/vortex';
 import { TABLES as agonie } from './combat/agonie';
+import { TABLES as reponseAuCritique } from './combat/reponseAuCritique';
+import { TABLES as murmuresDuTir } from './combat/murmuresDuTir';
 import { TABLES as cibleAcquise } from './cibleAcquise';
 import { TABLES as hitModifiers } from './combat/hitModifiers';
 import { TABLES as combatFlow } from './combat/registre';
@@ -331,9 +334,12 @@ export type GestesDuJeu = ReturnType<typeof gestesDuJeu>;
 function assembler() {
   const appliers = disjointes('appliers',
     agonie.appliers,
+    reponseAuCritique.appliers,
+    murmuresDuTir.appliers,
     testsDeScene.appliers,
     airVoyageFlow.appliers,
     pieceCoincee.appliers,
+    enginsAmorces.appliers,
     plongee.appliers,
     authorPerils.appliers,
     chargeDeChoc.appliers,

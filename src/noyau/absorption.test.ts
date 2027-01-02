@@ -77,11 +77,11 @@ describe('Absorption (EDO 82 l.53) — engloutissement de fin de Round, data-dri
   it('(b) digestion de fin de Round : la victime absorbée perd le BF (PA & BE ignorés), la créature « guérit » d’autant', () => {
     // Victime DÉJÀ absorbée (empoignée) avec PA et BE élevés → la perte ignore les deux.
     const b = beast(0, { wounds: blessuresDeBase(30, 10), grapplingWith: ['v'] });
-    const v = prey('v', 'moyenne', 0, blessuresSurLeProfil({
+    const v = prey('v', 'moyenne', 0, {
       grapplingWith: ['beast'], conditions: [{ id: 'empetre', value: 4 }, { id: 'digere', value: 1 }],
       wounds: blessuresDeBase(20), armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 },
       characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 35, endurance: 55, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 }, // BE 5
-    }));
+    });
     fireTriggers(get(b, v), b, 'onRoundEnd', {});
     expect(v.wounds.current).toBe(16); // 20 − 4 (BF), PA 5 et BE 5 IGNORÉS
     expect(b.wounds.current).toBe(14); // 10 + 4, la créature guérit le même nombre
@@ -100,11 +100,11 @@ describe('Absorption (EDO 82 l.53) — engloutissement de fin de Round, data-dri
 
   it('(c) redirection : une attaque infligeant N PB à la créature inflige N PB à la victime absorbée', () => {
     const b = beast(0, { grapplingWith: ['v'] });
-    const v = prey('v', 'moyenne', 0, blessuresSurLeProfil({
+    const v = prey('v', 'moyenne', 0, {
       grapplingWith: ['beast'], wounds: blessuresDeBase(20),
       armour: { tete: 4, brasG: 4, brasD: 4, corps: 4, jambeG: 4, jambeD: 4 },
       characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 35, endurance: 55, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 },
-    }));
+    });
     // onWoundLoss émis sur la créature (cf. combat/) avec les PB réellement perdus ce coup = 7.
     fireTriggers(get(b, v), b, 'onWoundLoss', { woundsDealt: 7 });
     expect(v.wounds.current).toBe(13); // 20 − 7 (égal, PA & BE ignorés)

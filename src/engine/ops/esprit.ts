@@ -182,6 +182,12 @@ export const OPS_DE_L_ESPRIT = {
     if (dUnSort(ctx) && !recoitLaCorruption(target, cat, true)) return;
     garanti(ctx.onCorruptionExposure, 'corruptionExposure', 'porte du Test d’Exposition')(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId, sort: ctx.sortDuContrecoup ?? ctx.sourceSpellId, ...(o.align ? { align: o.align } : {}), ...(ctx.label !== undefined && { origine: ctx.label }) }, garanti(o.nature, 'corruptionExposure', 'nature de l’Influence'), o.difficulty, sortie);
   },
+  // PDT 73 l.27
+  oublierLesCauchemars: (o, { target, appliquer }) => {
+    if (!target.nightmares) return;
+    delete target.nightmares;
+    appliquer(o);
+  },
   // LDB 40 l.75-85
   penitenceAchevee: (o, { target, ctx, cat, emettre, appliquer, absorber }) => {
     if (!effetsAPenitence(target).length) return;

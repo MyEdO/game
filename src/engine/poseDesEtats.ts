@@ -166,7 +166,7 @@ function entraveDeLaPose({ escapeStrength, escapeThreshold, entangleOnFail, stru
 function poserLesPions(
   c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
 ): void {
-  const { armeQuiEntrave, difficulty: difficulte, derivedFrom, source, blesse, magique, emplacement, regenerable } = pose;
+  const { armeQuiEntrave, difficulty: difficulte, derivedFrom, source, blesse, magique, emplacement, regenerable, parole } = pose;
   const etats = inscriptible(c).conditions;
   const existing = etats.find((x) => x.id === id);
   // CRB 038 l.111+114+117+155 ; LDB 18 l.74
@@ -211,12 +211,12 @@ function poserLesPions(
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
   }
   if (!derivedFrom && etatNonCumulable(id, cat)) lierLePionUnique(existing ?? etats[etats.length - 1], source, partage, regenerable);
-  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source || magique || entrave || difficulte || blesse || emplacement || regenerable)) {
+  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source || magique || entrave || difficulte || blesse || emplacement || regenerable || parole)) {
     const inst = existing ?? etats[etats.length - 1];
     const fin = natifs(inst);
     for (let rang = fin - value + 1; rang <= fin; rang++) {
       (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }), ...verrou, ...echeance,
-        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source: structuredClone(source) }), ...(magique && { magique }), ...(entrave && { entrave }), ...(difficulte && { difficulty: difficulte }), ...(blesse && { blesse }), ...(emplacement && { emplacement }), ...(regenerable && { regenerable }) });
+        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source: structuredClone(source) }), ...(magique && { magique }), ...(entrave && { entrave }), ...(difficulte && { difficulty: difficulte }), ...(blesse && { blesse }), ...(parole && { parole }), ...(emplacement && { emplacement }), ...(regenerable && { regenerable }) });
     }
   }
   if (id === COND.hemorragique || id === COND.inconscient) {
@@ -336,7 +336,7 @@ export function releaseConditionLocks(
 /** Le porteur a-t-il un État dont le retrait est VERROUILLÉ par la Chirurgie (LDB 18 : Hémorragie interne) ?
  *  Rend la Chirurgie proposable/soignante à l'Infirmerie même sans Blessure Critique chirurgicale porteuse. */
 export function hasSurgeryLockedCondition(c: Combatant): boolean {
-  return (c.conditions ?? []).some((x) => x.unlockBy === 'surgery' || x.pionsLies?.some((p) => p.unlockBy === 'surgery'));
+  return c.conditions.some((x) => x.unlockBy === 'surgery' || x.pionsLies?.some((p) => p.unlockBy === 'surgery'));
 }
 
 /**
@@ -510,6 +510,13 @@ export function retirerLesPionsRegeneres(c: Combatant, occurrence: string, journ
   retirerLesPions(c, (p) => p.regenerable === occurrence, journal, cat);
 }
 
+/** `auteur` se tait : les pions que sa parole tient tombent de chacun des `combattants`, chaque retrait dit par son fait. MUTE. LDB 10 l.95 */
+export function taireLaParole(combattants: readonly Combatant[], auteur: string, cat: Catalogue): Applique {
+  const faits: Applique = [];
+  for (const c of combattants) retirerLesPions(c, (p) => p.parole === auteur, faits, cat);
+  return faits;
+}
+
 /** L'arme d'uid `uid` tient-elle un pion d'un des `combattants` ? LDB 62 l.256 ; CRB 086 l.238 */
 export function armeTientUnPion(combattants: readonly Combatant[], uid: string): boolean {
   return combattants.some((c) => c.conditions.some((x) => x.pionsLies?.some((p) => p.armeQuiEntrave === uid)));
@@ -596,7 +603,7 @@ function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: Readonly
 /** PURGE : retire de `c` toute instance d'État que `pred` désigne, verrou compris, par la même sortie que
  *  `retirerLEtat` ; une conséquence que `pred` désignerait n'est pas posée. */
 export function purgerEtats(c: Combatant, pred: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue): void {
-  const sortis = (c.conditions ?? []).filter(pred).map((x) => x.id);
+  const sortis = c.conditions.filter(pred).map((x) => x.id);
   if (!sortis.length) return;
   const avant = new Set(c.conditions.map((x) => x.id));
   inscriptible(c).conditions = c.conditions.filter((x) => !pred(x));
@@ -765,6 +772,7 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
     c.soinRencontreUtilise = false;
     if (c.perteDePBDansLaRencontre === false) c.perteDePBDansLaRencontre = true;
   }
+  if (pb != null && c.wounds.current < pb && auteur && auteur !== c.id && !c.blessePar?.includes(auteur)) c.blessePar = [...(c.blessePar ?? []), auteur]; // ADE3 81 l.11
   if (!avant && (isOutOfAction(c, cat) || (pb != null && pb > 0 && c.wounds.current <= 0))) c.misHorsDeCombatPar = auteur ?? (pb != null && pb <= 0 ? c.misHorsDeCombatPar ?? null : null);
   if (pb != null && pb > 0 && c.wounds.current <= 0) c.reduitAZero = source ? { source: structuredClone(source) } : {}; // #2097
   return issue;

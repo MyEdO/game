@@ -36,6 +36,7 @@ import { jouerLeFlowDeLaCompagnie } from './effets/effets';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { porteurParId } from './monde/combatants';
+import { entendLesMurmures, SOMBRES_MURMURES, entendre, cederAuxMurmures } from './murmures';
 import { referentDesVoyageurs } from './rencontresDeVoyage';
 import {
   activitesDuCamp,
@@ -345,9 +346,40 @@ function prixDuCamp(get: Get, voyageurs: VoyageursDuTrajet, heros: readonly stri
     stake: stakeRef('voyage', 'etape-double-journee', undefined, cat), meta: metaDeLaSuite('camp', voyageurs, heros, choix) }, rangees);
 }
 
+/** Qui tient son guet malgré la voix, et qui s'y endort. */
+const MURMURES_DU_GUET = { veiller: 'veiller', dormir: 'dormir' } as const;
+
+/** La voix qui presse de dormir le premier des `heros` à l'entendre, quand son Activité du camp se manque au sommeil (`epreuveSousLEtat`) ; aucune sans lui. LDB 19 l.99-103 */
+function murmuresDuGuet(get: Get, moment: MomentDuSupplement, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): BuiltCascadeStep | undefined {
+  const s = get();
+  const tente = moment === 'camp' ? heros.flatMap((id, k) => (activityById(activiteDuChoix(choix[k]), s.catalogue)?.epreuveSousLEtat ? porteurParId(s, id) ?? [] : [])).find((h) => entendLesMurmures(s, h)) : undefined;
+  return tente && choiceStep({
+    id: `camp-murmures-${tente.id}${suffixeDEtape(trajetDEtape(s, voyageurs)?.stage?.index)}`, kind: 'etapeCampMurmures', actorId: tente.id, icon: 'navigation/mutation',
+    label: t('step.campMurmures', { nom: nomDe(tente) }),
+    options: [
+      { key: MURMURES_DU_GUET.veiller, label: t('opt.murmures.tenirBon'), detail: t('opt.murmures.tenirBonDetail') },
+      { key: MURMURES_DU_GUET.dormir, label: t('opt.murmures.dormir'), detail: t('opt.murmures.cederDetail') },
+    ],
+    defaultChoice: MURMURES_DU_GUET.veiller, stakeRule: { category: 'regles', id: SOMBRES_MURMURES },
+    meta: metaDeLaSuite(moment, voyageurs, heros, choix),
+  });
+}
+
+/** Ceux des `heros` de `endormis` manquent leur Activité sans Test, et la bande des autres suit. DSLF 119 l.55 ; LDB 19 l.103 */
+function sEndormir(get: Get, set: Set, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[], endormis: readonly string[]): string[] {
+  const rates = endormis.map((id): TravelActivityResult => {
+    const def = garanti(activityById(activiteDuChoix(choix[heros.indexOf(id)]), get().catalogue), id, 'Activité éprouvée');
+    return { activityId: def.id, actorId: id, sl: 0, success: false, ops: [], auNavire: [], stageOutcome: issueAnnoncee(def, get().catalogue).etape };
+  });
+  ecrireLEtatDEtape(set, voyageurs, (e) => (e.stage ? { ...e, stage: { ...e.stage, results: [...e.stage.results, ...rates] } } : e));
+  return choix.map((c, k) => (endormis.includes(heros[k]) ? RENONCER : c));
+}
+
 /** Le Test que passe d'abord chacun des `heros` qui souffre de l'État que nomme son Activité (`epreuveSousLEtat`), puis la bande des
  *  postes (`bandeSupplementaire`), aussitôt sans lui. DSLF 119 l.55 */
 function epreuvesPuisBande(get: Get, moment: MomentDuSupplement, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): BuiltCascadeStep[] {
+  const voix = murmuresDuGuet(get, moment, voyageurs, heros, choix);
+  if (voix) return [voix];
   const { catalogue: cat } = get();
   const stage = trajetDEtape(get(), voyageurs)?.stage;
   const rangees = heros.flatMap((id, k) => {
@@ -393,7 +425,7 @@ function bandeSupplementaire(get: Get, moment: MomentDuSupplement, voyageurs: Vo
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['choixDActiviteSupplementaire', 'etapeCampConvenu', 'etapeCampPrix', 'etapeCampEpreuve', 'etapeBilanSupplementaire'] as const;
+export const GENRES_D_ETAPE = ['choixDActiviteSupplementaire', 'etapeCampConvenu', 'etapeCampPrix', 'etapeCampMurmures', 'etapeCampEpreuve', 'etapeBilanSupplementaire'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -407,6 +439,16 @@ export const TABLES = {
       tendreLesPieges(get, set, voyageurs);
       set(touchActors(get()));
       return solde;
+    },
+    /** LDB 19 l.99-103 */
+    etapeCampMurmures: (get, set, step, guetteur) => {
+      if (!step.chosen || !guetteur) return;
+      const { heros, choix, moment, voyageurs } = suiteDuMeta(step);
+      const dort = step.chosen === MURMURES_DU_GUET.dormir;
+      entendre(guetteur);
+      const applique = dort ? cederAuxMurmures(get, guetteur) : [];
+      set(touchActors(get()));
+      return { applique, insert: epreuvesPuisBande(get, moment, voyageurs, heros, dort ? sEndormir(get, set, voyageurs, heros, choix, [guetteur.id]) : choix) };
     },
     /** DSLF 116 l.7 */
     etapeCampPrix: (get, set, step) => {
@@ -425,12 +467,7 @@ export const TABLES = {
     etapeCampEpreuve: (get, set, step) => {
       const { heros, choix, moment, voyageurs } = suiteDuMeta(step);
       const manques = (step.participants ?? []).filter((p) => !p.result?.success).map((p) => p.id);
-      const rates = manques.map((id): TravelActivityResult => {
-        const def = garanti(activityById(activiteDuChoix(choix[heros.indexOf(id)]), get().catalogue), id, 'Activité éprouvée');
-        return { activityId: def.id, actorId: id, sl: 0, success: false, ops: [], auNavire: [], stageOutcome: issueAnnoncee(def, get().catalogue).etape };
-      });
-      ecrireLEtatDEtape(set, voyageurs, (e) => (e.stage ? { ...e, stage: { ...e.stage, results: [...e.stage.results, ...rates] } } : e));
-      return { insert: bandeSupplementaire(get, moment, voyageurs, heros, choix.map((c, k) => (manques.includes(heros[k]) ? RENONCER : c))) };
+      return { insert: bandeSupplementaire(get, moment, voyageurs, heros, sEndormir(get, set, voyageurs, heros, choix, manques)) };
     },
     /** EDOC 053 l.46, EDOC 054 l.16 ; DSLF 116 l.5 */
     choixDActiviteSupplementaire: (get, _set, step) => {

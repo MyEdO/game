@@ -144,7 +144,7 @@ describe('L’armement du groupe suit l’option Aux Armes', () => {
     const tir = () => weaponWithAmmo(porteur().weapons[0], loadedAmmo(findTrappingById, porteur(), porteur().weapons[0])!);
     const ajout = { id: 'a-poudre-noire' };
     expect(tir().qualities).toContainEqual({ id: 'a-explosion', value: 4 });
-    expect(tir().qualities.filter((q) => q.id === ajout.id)).toEqual([ajout, ajout]);
+    expect(tir().qualities.filter((q) => q.id === ajout.id)).toEqual([ajout]);
     expect(weaponWithAmmo(arc, fleche).qualities).toContainEqual({ id: 'precise' });
 
     reglerUneRegleDeLaPartie(partieDuBanc(banc), ARMEMENT_AA, true);
@@ -160,7 +160,7 @@ describe('L’armement du groupe suit l’option Aux Armes', () => {
 
     reglerUneRegleDeLaPartie(partieDuBanc(banc), ARMEMENT_AA);
     expect(tir().qualities).toContainEqual({ id: 'a-explosion', value: 4 });
-    expect(tir().qualities.filter((q) => q.id === ajout.id)).toEqual([ajout, ajout]);
+    expect(tir().qualities.filter((q) => q.id === ajout.id)).toEqual([ajout]);
     expect(weaponWithAmmo(arc, fleche).qualities).toContainEqual({ id: 'precise' });
   });
 });

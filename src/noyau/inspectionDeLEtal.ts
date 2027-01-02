@@ -1,6 +1,6 @@
 /** L’inspection, l’estimation, la réparation et le marchandage. */
 import { entrepris } from './gardesDuTest';
-import { jugerLeDressage, acquitterLeJugement } from './dressageAuMarche';
+import { jugerLArticle, acquitterLeJugement } from './jugementAuMarche';
 import { isOutOfAction } from '../engine/poseDesEtats';
 import { partDeReparation } from '../engine/items/etat';
 import { nomDe } from '../engine/nom';
@@ -146,7 +146,7 @@ import {
 import {
   MERCHANT_APPRAISE_KIND,
   MERCHANT_BARGAIN_KIND,
-  MERCHANT_DRESSAGE_KIND,
+  MERCHANT_JUGEMENT_KIND,
   MERCHANT_INSPECTION_KIND,
   MERCHANT_RAGOT_KIND,
   MERCHANT_GUILD_AVAILABILITY,
@@ -157,6 +157,7 @@ import {
 import { demandeDuTroc, devisDeTroc, troquerLesObjets, unitesCedees } from './troc';
 import type { GestesDe } from './classesDesActions';
 import { seatOwns } from './sieges';
+import { mouvoirLaCaisse } from './caisseDuMarchand';
 
 /** L'inspection que le marchand de la visite fait d'un objet au prix feint (`prixFeint.reperage`) que le `geste` lui cède : la
  *  première, s'il a le Talent requis. ISS 13 l.39 */
@@ -218,6 +219,7 @@ function vendreLeLot(get: Get, set: Set): void {
   const ventes = ventesAvec(s, m.compagnie, new Set(vendues.map((l) => l.it.uid)), objetDuNarratif(s.campaignNarratif, cat));
   if (ventes) set((e) => ({ compagnies: avecLaCompagnie(e.compagnies, m.compagnie, (c) => ({ ...c, ventes })) }));
   if (!contrepartie) {
+    mouvoirLaCaisse(get, set, -toBrass(devis.total));
     const retrait = removeSold(get(), vendues, faits, source, cat);
     set((e) => ({ merchant: e.merchant ? { ...e.merchant, sellCart: [], bargainSellUsed: true } : e.merchant, ...retrait }));
   }
@@ -663,7 +665,7 @@ export function choixDuMarchand(get: Get, set: Set) {
       articleAuRabais: (articleId) => ecrire((m) => ({
         selectionRabais: m.selectionRabais && { ...m.selectionRabais, articleId: articleId ?? undefined },
       })),
-      jugerLeDressage: (id) => jugerLeDressage(get, set, id),
+      jugerLArticle: (id) => jugerLArticle(get, set, id),
       payer: () => payerLesAchats(get, set),
       vendre: () => { if (!inspecterDAbord(get, set, 'vente')) vendreLeLot(get, set); },
       refuser: (mode) => refuserLeMarche(get, set, mode),
@@ -693,7 +695,7 @@ export function validationsDuMarchand(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  MERCHANT_RAGOT_KIND, MERCHANT_BARGAIN_KIND, MERCHANT_APPRAISE_KIND, MERCHANT_DRESSAGE_KIND, MERCHANT_INSPECTION_KIND,
+  MERCHANT_RAGOT_KIND, MERCHANT_BARGAIN_KIND, MERCHANT_APPRAISE_KIND, MERCHANT_JUGEMENT_KIND, MERCHANT_INSPECTION_KIND,
   MERCHANT_GUILD_CHOICE, MERCHANT_GUILD_GOSSIP, MERCHANT_GUILD_AVAILABILITY, MERCHANT_GUILD_QUANTITY,
 ] as const;
 
@@ -781,7 +783,7 @@ export const TABLES = {
       (step.meta?.mode === 'troc' ? troquerLesObjets : vendreLeLot)(get, set);
       return {};
     }),
-    [MERCHANT_DRESSAGE_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: acquitterLeJugement(get, set, { ...step, result: step.result }) } : {})),
+    [MERCHANT_JUGEMENT_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: acquitterLeJugement(get, set, { ...step, result: step.result }) } : {})),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     [MERCHANT_BARGAIN_KIND]: (s, step, cat: Catalogue) => prixDuMarchandage(s, step, cat).applique,

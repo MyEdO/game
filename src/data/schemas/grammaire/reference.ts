@@ -148,7 +148,8 @@ export const qualityRefSchema = affinerAvecCatalogues(ref('quality', { value: ma
   const specialisations = lire.specialisations('quality');
   return (q, ctx) => {
     // MyEdO/game#6968
-    if (q.value === undefined && entreeDe('qualities', q.id, cat())?.indice)
+    const indice = entreeDe('qualities', q.id, cat())?.indice;
+    if (q.value === undefined && indice && !indice.facultatif)
       ctx.addIssue({ code: 'custom', path: ['value'], message: `Qualité « ${q.id} » : elle déclare un Indice ; sa référence porte sa valeur.` });
     const refus = q.arg === undefined ? null : specialisations.refus(q.id, q.arg);
     if (refus) ctx.addIssue({ code: 'custom', path: ['arg'], message: specialisations.message(q.id, q.arg!, refus, false) });
@@ -391,12 +392,14 @@ export function refuserLaFourchette(t: TraitPose, ctx: z.RefinementCtx, chemin: 
   t.confere?.forEach((c, i) => refuserLaFourchette(c, ctx, [...chemin, 'confere', i]));
 }
 
+/** La Compétence CHIFFRÉE d'un profil imprimé (statbloc du Bestiaire, octroi d'une note « swap ») : `value` est la valeur de
+ *  Test imprimée, sa Spécialisation peut rester au choix que le spawn désigne (`competencesDesignees`,
+ *  `noyau/monde/designationsDuProfil.ts`). #1463 */
+export const competenceChiffreeAEmplacementSchema = refOuSpec('skill', { value: nommerNoeud(z.number(), { nom: 'valeur' }) }, 'specOuChoixFacultatifs');
+
 /** Un octroi d'une note « swap » (`OptionalSwap['grant']`, `engine/statEntry.ts`) : un bonus sur une Caractéristique, ou une
  *  Compétence à la valeur de Test imprimée. */
-const swapGrantSchema = z.union([
-  caracteristiqueChiffreeSchema,
-  refOuSpec('skill', { value: nommerNoeud(z.number(), { nom: 'valeur' }) }),
-]);
+const swapGrantSchema = z.union([caracteristiqueChiffreeSchema, competenceChiffreeAEmplacementSchema]);
 
 /** Les Traits qu'une note « swap » ou un gabarit de créature retire au profil (`retires`, `noyau/monde/spawn.ts`).
  *  TT 03 l.485-487 ; MyEdO/game#6005 */
@@ -452,7 +455,8 @@ export const traitPoseDeSceneSchema = poseDeTrait('scene');
 /** `NavalTraitRef` (`src/data/index.ts`) — Trait ou Amélioration de navire (MDG 54-58), + Indice éventuel, et le
  *  bateau embarqué d'une Embarcation de bord (`modele`, MDG 56 l.73-79). Son foyer est `naval-traits.json`, jamais `traits.json` : `traitInstanceSchema` ouvrirait les Traits de
  *  créature aux navires. */
-export const navalTraitRefSchema = ref('navalTrait', { value: magnitude(), modele: nommerNoeud(ref('vehicle').optional(), { nom: 'modèle' }) });
+export const navalTraitRefSchema = ref('navalTrait', { value: magnitude(), modele: nommerNoeud(ref('vehicle').optional(), { nom: 'modèle' }),
+  endommagee: nommerNoeud(z.literal(true).optional(), { nom: 'endommagée' }) });
 
 /** Le Trait d'un véhicule, et son Indice. EW 19 l.114 */
 export const traitDeVehiculeSchema = ref('trait', { value: magnitude() });

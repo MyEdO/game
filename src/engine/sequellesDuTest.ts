@@ -11,7 +11,7 @@ import { sequellesAgissantes } from './suspension';
 import { passivePartLine, passiveMods } from './trauma';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
-const perte = (c: Combatant, atteinte: NonNullable<Trauma['atteinte']>): Trauma | undefined => c.traumas?.find((t) => t.crb && t.atteinte === atteinte);
+const perte = (c: Combatant, atteinte: NonNullable<Trauma['atteinte']>): Trauma | undefined => sequellesAgissantes(c).find((t) => t.crb && t.atteinte === atteinte);
 
 function sequelle(c: Combatant, atteinte: NonNullable<Trauma['atteinte']>): Trauma | undefined {
   return sequellesAgissantes(c).find((t) => t.crb && t.atteinte === atteinte && !prosthesisCancels(c, t, 'all'));
@@ -29,7 +29,7 @@ const ligneDeDR = (t: Trauma, dr: number): LigneDeDR => ({ label: t.label, dr, f
 const siDouble = (t: Trauma | undefined): Trauma | undefined => ((t?.count ?? 0) >= 2 ? t : undefined);
 
 /** CRB 038 l.268 ; CRB 098 l.18-20 */
-const deuxYeuxPerdus = (c: Combatant): Trauma | undefined => siDouble(c.traumas?.find((t) => t.crb && t.atteinte === 'yeux'));
+const deuxYeuxPerdus = (c: Combatant): Trauma | undefined => siDouble(sequellesAgissantes(c).find((t) => t.crb && t.atteinte === 'yeux'));
 
 /** Avantage contre une cible ayant perdu les deux yeux. */
 export function cibleSansVue(c: Combatant): LigneDeSource[] {
@@ -57,7 +57,7 @@ type Prise = { weaponHand?: Main; deuxMains?: boolean };
 function drDesBras(c: Combatant, prise: Prise, agilite: boolean): LigneDeDR[] {
   const lignes: LigneDeDR[] = [];
   if (!prise.weaponHand && !prise.deuxMains) return lignes;
-  for (const t of c.traumas ?? []) {
+  for (const t of sequellesAgissantes(c)) {
     if (!t.crb || !mainDuBras(t.location) || prosthesisCancels(c, t, 'all')) continue;
     if (!prise.deuxMains && prise.weaponHand && t.location !== brasDeLaMain(prise.weaponHand)) continue;
     let dr = 0;
@@ -86,7 +86,7 @@ export function sequellesDuTest(c: Combatant, skill: SkillData | undefined, cle:
   const peser = (t: Trauma, dr: number) => drs.push(ligneDeDR(t, dr));
   const corps = cle === 'force' || cle === 'agilite';
   const tete = langue || skill?.senses?.includes('ouie') || cle === 'intelligence' || cle === 'force-mentale';
-  for (const t of c.traumas ?? []) {
+  for (const t of sequellesAgissantes(c)) {
     if (!t.crb) continue;
     if (t.kind === 'dechirure') {
       // La phase initiale vaut pour TOUS les Tests, même ceux d'arme. La suivante,
@@ -106,7 +106,7 @@ export function sequellesDuTest(c: Combatant, skill: SkillData | undefined, cle:
     if (membre) sources.push(source(membre));
   }
   if (prise.deuxMains && (partieDuBrasInutilisable(c, 'main') || partieDuBrasInutilisable(c, 'secondaire'))) {
-    const bras = c.traumas?.find((t) => t.crb && t.ops?.some((o) => o.op === 'maxWeaponHands') && !prosthesisCancels(c, t, 'deuxMains'));
+    const bras = sequellesAgissantes(c).find((t) => t.crb && t.ops?.some((o) => o.op === 'maxWeaponHands') && !prosthesisCancels(c, t, 'deuxMains'));
     const dr = bras && drSousProthese(c, bras); // CRB 038 l.280 ; CRB 098 l.26
     if (bras && dr === undefined) sources.push(source(bras));
     else if (bras && dr) peser(bras, dr);

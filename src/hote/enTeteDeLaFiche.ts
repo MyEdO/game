@@ -56,6 +56,7 @@ import {
   designationsOffertes,
   niveauxDeLaCarriere,
   mauxDe,
+  offresDeProdige,
 } from '../noyau/index';
 import { entreeDe, documentsDe } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/index';
@@ -181,6 +182,7 @@ export function achatsDuHeros(etat: Jeu & Partial<CatalogueDeLaPartie>, id: stri
     talents: parRef(offresDeTalent(vue)),
     designations: designationsOffertes(vue, heros.id),
     sorts: offresDeSort(etat, heros),
+    prodiges: offresDeProdige(etat, heros),
     composants: new Map(composantsOfferts(heros, catalogueDu(etat)).map((o) => [o.id, o])),
     classes: autresCarrieres(etat, heros, vue),
   };

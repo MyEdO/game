@@ -33,7 +33,7 @@ import { chantierVise, creeUnArtefact, objetDuChantier, sortDeLOuvrage, demandeU
 import { commandeDOuvrage, prixDeLArtefactCommande, objetAComposer, objetCompose, objetsAuNoir } from './verdictsDInterlude/objetCompose';
 import { materiauxOfferts } from './verdictsDInterlude/metier';
 import { objetASpecialiser } from './verdictsDInterlude/specialisations';
-import { fabriqueDuCatalogue, ouvrageDeRuneDe } from '../engine/ouvrages';
+import { fabriqueDuCatalogue, ouvrageDePoseDe } from '../engine/ouvrages';
 import type { IdDeHeros } from './designations';
 import { catalogEntryOf } from '../engine/articles';
 import { unitesDeLEtal } from './merchantFlow';
@@ -216,7 +216,7 @@ export const composee = (s: Jeu, pid: IdDeHeros | undefined, lue: LueDeLaComposi
 };
 /** Une Activité du catalogue, hors de ce que l'Artisanat, l'Apprentissage et l'Entraînement composent à part. */
 export function duCatalogue(d: ActivityDef): boolean {
-  return !fabriqueDuCatalogue(d) && !brasse(d) && !ouvrageDeRuneDe(d) && !joue('apprendreLeTalent')(d) && !joue('sEntrainer')(d);
+  return !fabriqueDuCatalogue(d) && !brasse(d) && !ouvrageDePoseDe(d) && !joue('apprendreLeTalent')(d) && !joue('sEntrainer')(d);
 }
 /** L'ouvrage que poursuit la composition `c` (`chantierVise`). */
 export const chantierDe = (s: Jeu, d: ActivityDef, h: Combatant, cat: Catalogue, c: CompositionDActivite) => chantierVise({ ...s, catalogue: cat }, h, d, c.cibles);
@@ -226,9 +226,9 @@ export function aEngager(d: ActivityDef, h: Combatant, cat: Catalogue, c: Compos
 }
 /** La potion à brasser, la composition n'en poursuivant aucune. VDM 75 l.234 */
 export const aBrasser: LueDeLaComposition = (d, h, cat, c, s) => brasse(d) && !chantierDe(s, d, h, cat, c);
-/** La gravure à engager. DPG 33 l.7 */
-export function aGraver(d: ActivityDef, h: Combatant, cat: Catalogue, c: CompositionDActivite, s: Jeu): boolean {
-  return !!ouvrageDeRuneDe(d) && !chantierDe(s, d, h, cat, c);
+/** La Qualité à poser, gravure ou retouche à engager. DPG 33 l.7 ; LSS 42 l.95 */
+export function aPoser(d: ActivityDef, h: Combatant, cat: Catalogue, c: CompositionDActivite, s: Jeu): boolean {
+  return !!ouvrageDePoseDe(d) && !chantierDe(s, d, h, cat, c);
 }
 /** L'artefact que compose ou poursuit l'Artisanat du héros (`creeUnArtefact`). ADE II 21 l.98 */
 export const enCreation: LueDeLaComposition = (d, h, cat, c, s) => {
@@ -245,10 +245,10 @@ export function aLier(d: ActivityDef, h: Combatant, cat: Catalogue, c: Compositi
 }
 /** L'ouvrage à engager, à graver ou à commander qui demande un Groupe (`groupesDeLaComposition`). ADE II 21 l.466 ; DPG 34 l.53 */
 export function aViser(d: ActivityDef, h: Combatant, cat: Catalogue, c: CompositionDActivite, s: Jeu): boolean {
-  return (aEngager(d, h, cat, c, s) || aGraver(d, h, cat, c, s) || aCommander(d)) && groupesDeLaComposition(h, d, c, cat).length > 0;
+  return (aEngager(d, h, cat, c, s) || aPoser(d, h, cat, c, s) || aCommander(d)) && groupesDeLaComposition(h, d, c, cat).length > 0;
 }
 /** La rune à graver qui retient une phrase (`demandeUnePhrase`). DPG 34 l.271 */
-export const aDicter: LueDeLaComposition = (d, h, cat, c, s) => aGraver(d, h, cat, c, s) && demandeUnePhrase(d, c, cat);
+export const aDicter: LueDeLaComposition = (d, h, cat, c, s) => aPoser(d, h, cat, c, s) && demandeUnePhrase(d, c, cat);
 /** L'artefact en cours du héros, à qui l'Artisanat donne une séance. ADE II 21 l.98 */
 export const poursuitUnArtefact: LueDeLaComposition = (...lu) => enCreation(...lu) && !aEngager(...lu);
 /** L'objet que donne le Flow de l'Activité, à spécialiser (`objetASpecialiser`). VDM 75 l.255 */

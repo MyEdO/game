@@ -233,7 +233,7 @@ describe('Jet sans pilote de la passe (design B1b, D1 et D5)', () => {
         lu(e).characteristics['force-mentale'] = 40;
         if (sangFroid) lu(e).traits = [...(lu(e).traits ?? []), { id: 'a-sang-froid' }];
         openRoundStartPsych(g, banc.setState);
-        if (!(lu(e).conditions ?? []).some((c) => c.id === 'brise')) n++;
+        if (!lu(e).conditions.some((c) => c.id === 'brise')) n++;
       }
       return n;
     };

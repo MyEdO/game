@@ -48,3 +48,6 @@ export const TAVERN_COIN_KIND = 'tavernePiece';
 
 /** Kind de l'étape de CHOIX « effacer une marque » (NADJ 61 l.7). */
 export const TAVERN_ERASE_KIND = 'taverneEffacement';
+
+/** Le siège du vis-à-vis qui n'est pas un héros. */
+export const VIS_A_VIS = 'habitue-1';

@@ -3,6 +3,7 @@
 import type { Get, Set as SetFn } from '../flowTypes';
 import { hebergerLesCibles } from '../combatPlacement';
 import type { Combatant } from '../../engine/types';
+import { traitCapability } from '../../engine/traits/dispatch';
 import { LIBELLE_DE_GRAVITE, type MiscastResult, type MiscastSeverity, cadrerLeContrecoup, componentDowngrade, miscastRowSource } from '../../engine/miscast';
 import {
   type OptionsDeLImparfaite,
@@ -131,6 +132,10 @@ export function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, s
     due = downgraded;
     lignes.push(entreeDEtapeDuSort({ etape: 'imparfaiteDegradee', lanceur: { id: caster.id, nom: nomDe(caster) } }));
   }
+  if (due === 'majeure' && traitCapability(caster, 'imparfaiteMajeureReduite', get().catalogue)) { // Lustria 52 l.146
+    due = 'mineure';
+    lignes.push(entreeDEtapeDuSort({ etape: 'imparfaiteDegradee', lanceur: { id: caster.id, nom: nomDe(caster) }, deNature: true }));
+  }
   const ignoree = !opts?.sansRemede && (severity === 'mineure' || due === 'mineure') ? maladresseIgnoree(get, set, caster) : null;
   // Ce que le lanceur ignore, ceux de sa zone le subissent. EDOC 100 l.7
   const sujets = ignoree ? autresSujets(caster, opts?.sujets) : opts?.sujets;
@@ -145,6 +150,7 @@ export function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, s
   const ctx: PendingMiscastStep = {
     casterId: caster.id, severity: due,
     ...(opts?.sort ? { sort: opts.sort } : {}),
+    ...(opts?.grimoire ? { grimoire: opts.grimoire } : {}),
     ...(opts?.sortSubi ? { sortSubi: opts.sortSubi } : {}),
     ...(mod ? { mod } : {}),
     ...(table === undefined ? {} : { table }),
@@ -152,7 +158,6 @@ export function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, s
     ...(opts?.corruptionParTirage ? { corruptionParTirage: opts.corruptionParTirage } : {}),
     ...(opts?.epargneDeCorruption ? { epargneDeCorruption: opts.epargneDeCorruption } : {}),
     ...(sujets ? { sujets } : {}),
-    ...(opts?.suppressReveal ? { suppressReveal: true } : {}),
     ...(opts?.targetIds?.length ? { targetIds: opts.targetIds } : {}),
     ...(opts?.divinite ? { divinite: opts.divinite } : {}),
     ...(opts?.peche !== undefined ? { peche: opts.peche } : {}),
@@ -170,7 +175,7 @@ export function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, s
     }));
     return { lignes, issue: 'aDecider' };
   }
-  if (ctx.sortSubi) return { lignes: [...lignes, ...emitMiscastTriggered(get, set, caster, ctx.sort), ...lancerLeSortGaranti(get, set, caster, caster, ctx.sortSubi.id)], issue: 'subie' };
+  if (ctx.sortSubi) return { lignes: [...lignes, ...emitMiscastTriggered(get, set, caster, ctx), ...lancerLeSortGaranti(get, set, caster, caster, ctx.sortSubi.id)], issue: 'subie' };
   // Le tirage de la table est une étape à TABLE, poussée NON RÉSOLUE (#1426) : aucun effet n'est
   // appliqué avant que le DERNIER dé ne tombe (relances comprises), et il tombe au RANG de l'étape.
   // Ce qu'il advient de l'étape appartient au socle (`cascade.poserLeCurseur`) : fenêtre pour le
@@ -183,7 +188,7 @@ export function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, s
   // tient dans UNE séquence. Hors combat, une séquence d'un autre `purpose` en vol est donc PARQUÉE
   // puis reprise — doctrine du slot, jamais un écrasement.
   pushStep(set, (index) => etapeDImparfaite(get, caster, miscastTableSpec(caster, ctx, `miscast-table-${caster.id}-${index}`, get().catalogue)), 'combat');
-  return { lignes: severity === 'complication' ? lignes : [...lignes, ...emitMiscastTriggered(get, set, caster, ctx.sort)], issue: 'subie' }; // l'Imparfaite EST déclenchée, seule sa ligne reste à tirer
+  return { lignes: severity === 'complication' || severity === 'grimoire' ? lignes : [...lignes, ...emitMiscastTriggered(get, set, caster, ctx)], issue: 'subie' }; // l'Imparfaite EST déclenchée, seule sa ligne reste à tirer
 }
 
 /** DÉNOUEMENT de l'étape à table (applier `tableDIncantationImparfaite`) : ops immédiats et expiation
@@ -218,6 +223,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     catalogue: cat,
     ...(ctx.divinite ? { divinite: ctx.divinite } : {}),
     ...(ctx.sort ? { sortDuContrecoup: ctx.sort } : {}),
+    ...(ctx.grimoire ? { grimoire: ctx.grimoire } : {}),
     ...(ctx.dr === undefined ? {} : { issue: issueDeMarge(ctx.dr) }),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...campAdvantageHooks(get), ...crochetDuSol(get, set),
     ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set), ...crochetDeZone(get, set), onChoixDOp: crochetDuChoixDOp(get, set),
@@ -264,23 +270,22 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   // Le jet de CETTE étape ; ceux des étapes de relance ont été comptés par l'applier. LDB 49 l.5
   absorber(corruptionDuTirage(get, set, caster, ctx));
   // « Un jet = une modale » : le héros voit la conséquence (Colère/Imparfaite) INLINE dans la séquence
-  // partagée (étape d'affichage). `suppressReveal` est un paramètre d'appel qu'AUCUN appelant ne pose
-  // aujourd'hui (Focalisation interrompue comprise) — cf. #942, ticket de suite.
-  const affichee = agitEnHeros(get(), caster) && !ctx.suppressReveal;
+  // partagée (étape d'affichage).
+  const affichee = agitEnHeros(get(), caster);
   if (affichee) {
     const colere = severity === 'colere';
-    const title = tr(colere || severity === 'complication' ? LIBELLE_DE_GRAVITE[severity] : 'step.incantationImparfaite');
+    const title = tr(severity === 'mineure' || severity === 'majeure' ? 'step.incantationImparfaite' : LIBELLE_DE_GRAVITE[severity]);
     // Charge riche `reveal` (table : dé + lignes) — comme le Critique ; le dé reste observable (Péché +10).
     const reveal: RevealEntry = { kind: 'incantationImparfaite', title, dice: tirage.jet, lines: revealLines, subjectId: caster.id };
     // FOLD : l'Imparfaite/Colère est une ÉTAPE de la cascade d'incantation ACTIVE (parité avec le
     // Critique d'attaque, appendu via pushReveal) — plus une cascade SÉPARÉE. L'append vise la
     // cascade `purpose:'combat'` en cours (jet d'incantation), ou démarre « Conséquences » si aucune
-    // (Focalisation interrompue suppressReveal / contextes hors-cast) — la MÊME séquence que l'étape
+    // (contextes hors-cast) — la MÊME séquence que l'étape
     // à table qu'elle dénoue et que le Test imbriqué qui la suit. Le mint de révélation
     // (`revealToStep`) monte l'étape ; l'en-tête de la RANGÉE est plus court que le titre de la
     // charge, et son icône dit la sévérité — d'où les deux surcharges.
     pushCombatStep(set, (index) => revealToStep(reveal, index, {
-      label: colere || severity === 'complication' ? title : tr('step.imparfaite'),
+      label: severity === 'mineure' || severity === 'majeure' ? tr('step.imparfaite') : title,
       icon: colere ? 'magie/puissance' : 'feu/explosif',
       faits: faitsDe(lines),
     }));

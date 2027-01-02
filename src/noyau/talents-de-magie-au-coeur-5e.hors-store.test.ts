@@ -41,7 +41,8 @@ const REDUIT = talent('imparfaite-reduite', { combat: { imparfaiteMineure: -20 }
 const DOUBLE = talent('imparfaite-doublee', { max: 2, combat: { parPrise: [{ deuxJets: ['imparfaiteMineure'] }, { deuxJets: ['imparfaiteMineure', 'imparfaiteMajeure'] }] } });
 const ZELE = talent('miracle-qui-blesse', { combat: { blessuresDeMiracle: 2 } });
 const HAINE = talent('miracle-haineux', { max: 3, combat: { degatsDeMiracle: 1 } });
-const GUERRE = talent('incantation-gratuite', { combat: { incantationLibre: { niMax: 5 } } });
+const GUERRE = talent('incantation-gratuite', { combat: { incantationLibre: { niMax: 5, momentum: 1 } } });
+const SANS_PRIX = talent('incantation-sans-prix', { combat: { incantationLibre: { niMax: 5 } } });
 const INSTINCT = talent('sorcier-instinctif', {
   rachat: 100, combat: { castingKind: 'arcane', apprentissage: { offerts: 1, cout: 200, pas: 100, tranche: 1, domains: ['feu', 'mort'] } },
   passive: [{ op: 'competenceDeBase', skill: { id: 'langue', spec: 'magick' } }, { op: 'competenceDeBase', skill: { id: 'focalisation' }, desSortsAppris: true }],
@@ -57,7 +58,7 @@ const ECLAIR = sortDeTest('eclair', { ...vise, ...FEU, cn: 4, missile: true, dam
 const MIRACLE = sortDeTest('miracle', { ...vise, famille: 'invocation', cn: undefined });
 const TRAIT = sortDeTest('trait-miraculeux', { ...vise, famille: 'invocation', cn: undefined, missile: true, damage: 6 } as Partial<SpellData>);
 poserLesSorts(ASSOURDIR, PUISSANT, ECLAIR, MIRACLE, TRAIT);
-poserLeDataset('talents', (livre) => [...livre, ...[REDUIT, DOUBLE, ZELE, HAINE, GUERRE, INSTINCT, FOI] as unknown as typeof livre]);
+poserLeDataset('talents', (livre) => [...livre, ...[REDUIT, DOUBLE, ZELE, HAINE, GUERRE, SANS_PRIX, INSTINCT, FOI] as unknown as typeof livre]);
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -218,6 +219,12 @@ describe('l’incantation en Action gratuite (CRB 021 l.728)', () => {
     auTour([porte(GUERRE)]);
     incanter(97);
     expect([elanDe(vif('w')), g().battle!.acted, hasCondition(vif('e'), 'assourdi')]).toEqual([0, false, false]);
+  });
+
+  it('sans prix au Talent, elle garde le Momentum (LDB 10 l.677)', () => {
+    auTour([porte(SANS_PRIX)]);
+    incanter();
+    expect([elanDe(vif('w')), g().battle!.acted]).toEqual([1, false]);
   });
 
   it('puis aucun autre Test de magie ce Turn, Focalisation comprise ; ni l’offre, ni le geste ; le Turn suivant les rouvre', () => {

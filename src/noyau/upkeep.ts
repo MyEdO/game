@@ -51,8 +51,8 @@ import { contagionsDesCouchages } from './ouvertureDuRepos';
 import { type LigneDEntretien, ecrireLesLignes, lignesDEntretien } from './entretien/lignes';
 import { nuitDuDormeur } from '../engine/rest';
 import { differe } from './entretien/tests';
-import { betesALEntretien, ecrireActeur, estMembreHorsGroupe, inBattleId, possessionsDesBetesTouchees } from './monde/combatants';
-import { betesALaBorne, dormirLaBete, idsDesBetesDuGroupe, journeeDesBetes, tenirLesEcuries } from './entretien/betes';
+import { betesALEntretien, ecrireActeur, estMembreHorsGroupe, inBattleId, possessionEnJeu, possessionsDesBetesTouchees } from './monde/combatants';
+import { betesALaBorne, idsDesBetesDuGroupe, journeeDesBetes, tenirLesEcuries } from './entretien/betes';
 import { fireWakeTriggers } from './clockHooks';
 import { auGite, campe, etapeResumeePour } from './entretien/journee';
 import { aLInterieur } from './sortiesDeLaScene';
@@ -88,10 +88,19 @@ import { estEnMer } from './worldMap';
 import { seLaverAuRepos } from './toiletteDuRepos';
 import { toitDuCouchage } from './restFlow';
 
+/** Couche `h` pour la nuit qui finit à l'aube du jour `d` : il se lave (`seLaverAuRepos`), `sousToit` ou non, puis dort (`nuitDuDormeur`). LDB 46 l.68 ; LDB 18 l.294 */
+const coucher = (ent: Entretien, h: Combatant, d: number, sousToit: boolean): void => {
+  ent.lines.push(...lignesDEntretien([
+    ...seLaverAuRepos(ent.get(), h, sousToit),
+    ...nuitDuDormeur(h, differe(ent.get, ent.set, h, d, ent.opts.onDeferTest, ent.cat), { jour: d - 1 }, ent.cat),
+  ], h.id));
+};
 /** Ce que la nuit qui finit à l'aube du jour `d` fait à chaque dormeur, et le camp de chaque compagnie. LDB 18 l.294 */
 const passerLAube = (ent: Entretien, d: number): void => {
   const aube = d * MINUTES_PER_DAY + ent.minuteDAube;
   const dormeurs: Combatant[] = [];
+  /** Si chaque membre de la réserve couché dort sous un toit, que partage sa bête. LDB 20 l.200 */
+  const toits = new Map<string, boolean>();
   for (const entree of ent.servicesDeLaReserve) {
     const { heros } = entree.membre;
     const borne = lieuALaBorne(entree.membre, aube);
@@ -103,28 +112,29 @@ const passerLAube = (ent: Entretien, d: number): void => {
     const lieu = borne && prise && !paieLaNote(ent, entree, borne, prise, aube) ? null : borne;
     if (!lieu && !ent.idsAuMonde.has(heros.id)) continue;
     if (lieu && prise) for (const c of contagionsDesCouchages(service!.nuit, prise, heros, d - 1, ent.cat)) ent.contagion(c);
-    ent.lines.push(...lignesDEntretien(seLaverAuRepos(ent.get(), heros, lieu && prise ? toitDuCouchage(prise.lodging) !== 'campement' : auGite(heros, d)), heros.id));
-    ent.lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(ent.get, ent.set, heros, d, ent.opts.onDeferTest, ent.cat), { jour: d - 1 }, ent.cat), heros.id));
+    const sousToit = lieu && prise ? toitDuCouchage(prise.lodging) !== 'campement' : auGite(heros, d);
+    toits.set(heros.id, sousToit);
+    coucher(ent, heros, d, sousToit);
     dormeurs.push(heros);
   }
   if (ent.groupeDort && d > ent.nuitDuGroupe) {
     if (ent.party.some((membre) => inBattleId(ent.bataille, membre.id))) ent.nuitsManquees++;
     else {
+      const sousToit = (id: string | undefined): boolean => aLInterieur(ent.get()) || ent.party.some((h) => h.id === id && auGite(h, d));
       for (const h of ent.party) {
         if (absent(ent, h)) continue;
-        ent.lines.push(...lignesDEntretien(seLaverAuRepos(ent.get(), h, auGite(h, d) || aLInterieur(ent.get())), h.id));
-        ent.lines.push(...lignesDEntretien(nuitDuDormeur(h, differe(ent.get, ent.set, h, d, ent.opts.onDeferTest, ent.cat), { jour: d - 1 }, ent.cat), h.id));
+        coucher(ent, h, d, sousToit(h.id));
         dormeurs.push(h);
       }
-      for (const b of betesALEntretien(ent.get())) if (!absent(ent, b)) dormirLaBete(ent, b, d);
+      for (const b of betesALEntretien(ent.get())) if (!absent(ent, b)) coucher(ent, b, d, sousToit(possessionEnJeu(ent.get(), b.id)?.ownerId));
       ent.derniereNuitDuGroupe = d;
     }
   }
   // LDB 18 l.294 ; #7726
   const duGroupe = idsDesBetesDuGroupe(ent);
-  for (const { heros, lieu, compagnie } of betesALaBorne(ent, aube)) {
+  for (const { heros, lieu, compagnie, heberge, possession: p } of betesALaBorne(ent, aube)) {
     if (d <= vecuParLaCompagnie(ent, compagnie).aube || duGroupe.has(heros.id) || inBattleId(ent.bataille, heros.id) || !(lieu ? aubeApresNuits(lieu.depuis, 1, ent.cat) <= aube : ent.compagniesAuMonde.has(compagnie))) continue;
-    dormirLaBete(ent, heros, d);
+    coucher(ent, heros, d, (p.location.kind === 'au-lieu' ? undefined : toits.get(p.ownerId)) ?? heberge);
   }
   ent.set({ possessions: possessionsDesBetesTouchees(ent.get()) });
   ent.lines.push(...fireWakeTriggers(ent.get, ent.set, dormeurs, aube));

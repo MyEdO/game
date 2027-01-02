@@ -5,7 +5,7 @@
  * CRB 021 l.698-700
  */
 import { describe, it, expect } from 'vitest';
-import { chargeDmgProxy, mountedAttackMods, mountedDodgeMods, mountMovement, mountUp, sourcesDeMonture } from './mount';
+import { chargeDmgProxy, mountedAttackMods, mountedDodgeMods, mountMovement, mountUp, mouvementDeMarche, sourcesDeMonture } from './mount';
 import { optionsDeLaFrappe } from './monde/ai/frappe';
 import { expectedDamage } from './monde/aiSpellValue';
 import { combatOrder } from './combatSetup';
@@ -208,5 +208,20 @@ describe('Mouvement du cavalier (LDB 14 l.177)', () => {
     expect(mountMovement(b, cavalier, 2)).toBe(8);
     expect(mountMovement(b, monture, 2)).toBe(8);
     expect(mountMovement(battle([cavalier]), mk('pied', 'moyenne', { movement: 4 }), 2)).toBe(4);
+  });
+});
+
+describe('la charge de la monture (LDB 61 l.17, l.35-40)', () => {
+  const mouvement = (enc: number, monture: Partial<Combatant> = { creatureId: 'cheval-de-monte' }): number => {
+    const { b, cavalier } = couple([], { ...monture, items: [{ uid: 'sac', label: 'Sac', kind: 'misc', qualities: [], enc, equipped: false }] });
+    return mouvementDeMarche(b, cavalier, CAT_4E);
+  };
+
+  it('le cavalier (10) et les fontes pèsent sur son port (16) : au-delà, le Mouvement baisse', () => {
+    expect([6, 7, 23].map((enc) => mouvement(enc))).toEqual([8, 7, 6]);
+  });
+
+  it('le cavalier ne pèse pas sur une bête dont le livre ne dit pas le port', () => {
+    expect(mouvement(0, {})).toBe(8);
   });
 });

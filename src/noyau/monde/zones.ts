@@ -11,6 +11,7 @@
 import type { VortexDeclare } from '../../engine/spellRange';
 import { DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
 import type { LancerDuSort } from '../pendings/coup';
+import type { SouffleAuPoint } from '../pendings/cloture';
 import { combatConditionCtx } from '../combat/flowEval';
 import { debordDuCorps, footprintChebyshev, footprintN, occupiesTile, rayonDuCorps, type Corps } from './footprint';
 import type { Pt } from './path';
@@ -176,6 +177,8 @@ export interface BattleZone {
   vortex?: VortexDeZone;
   /** Le Projectile magique qui tombe quand la zone s'épuise : elle demeure jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
   impact?: ImpactEnAttente;
+  /** L'engin qui attend à terre que sa mèche brûle, et qui éclate quand la zone s'épuise. AA 64 l.15 ; LRCC 21 l.121 */
+  engin?: { centre: Pt; souffle: Omit<SouffleAuPoint, 'meche'> };
   /** Le tourbillon qu'elle fait de la mer, le temps que son M vaut 0, et les navires qu'il retient en son centre, chacun à ses DR
    *  d'Évasion (`combat/tourbillon.ts`). MDG 67 l.55-78 ; MDG 50 l.9-13 */
   tourbillon?: { id: string; centre: Pt };
@@ -572,10 +575,10 @@ export function avecLesZonesPosees(scene: SceneDeLaPartie, enJeu: BattleZone[]):
 const dureeHorsCombat = (d: Duration, now: number): Duration | null =>
   d.scale === 'rounds' ? { scale: 'clock', until: now + d.left * TIME_COST.combatRound } : d.scale === 'tours' ? null : d;
 
-/** La zone `z` telle que la scène la garde posée à l'heure `now`, aucune pour un vortex, un impact ou une arrivée en attente, ni à une
+/** La zone `z` telle que la scène la garde posée à l'heure `now`, aucune pour un vortex, un impact, un engin ou une arrivée en attente, ni à une
  *  durée échue. */
 export function zoneHorsCombat(z: BattleZone, now: number): BattleZone[] {
-  const duration = z.vortex || z.impact || z.arrivee ? null : dureeHorsCombat(z.duration, now);
+  const duration = z.vortex || z.impact || z.engin || z.arrivee ? null : dureeHorsCombat(z.duration, now);
   return !duration || zoneEpuisee({ duration }, now) ? [] : [{ ...z, duration }];
 }
 
@@ -839,14 +842,14 @@ export const aProlonger = (z: Pick<BattleZone, 'duration' | 'source'>, now: numb
   return (duree?.kind === 'rounds' || duree?.kind === 'clock') && duree.plus !== undefined;
 };
 
-/** Une frontière de Round, à l'heure `now` : les zones épuisées se dissipent, dont `journal` dit la fin, hors celles dont l'impact,
+/** Une frontière de Round, à l'heure `now` : les zones épuisées se dissipent, dont `journal` dit la fin, hors celles dont l'impact, l'éclat,
  *  l'arrivée ou la prolongation (`aProlonger`) est dû ; `sols`, ceux qui viennent de prendre (`BattleZone.solAVenir`). LDB 47 l.15 ; VDM 45 l.167 */
 export function decayZones(zones: BattleZone[] | undefined, now: number, cat: Catalogue = catalogueDuProcessus()): { zones: BattleZone[]; finies: BattleZone[]; sols: SolPose[]; journal: EntreeDuJournal[] } {
   const next = (zones ?? []).map(({ apaise, ...z }) => {
     const calme = apaise && tickRound(apaise);
     return { ...z, duration: tickRound(z.duration), ...(z.solAVenir ? { solAVenir: { ...z.solAVenir, tenus: z.solAVenir.tenus + 1 } } : {}), ...(calme && !zoneEpuisee({ duration: calme }, now) ? { apaise: calme } : {}) };
   });
-  const finie = (z: BattleZone): boolean => zoneEpuisee(z, now) && !z.impact && !z.arrivee && !aProlonger(z, now, cat);
+  const finie = (z: BattleZone): boolean => zoneEpuisee(z, now) && !z.impact && !z.engin && !z.arrivee && !aProlonger(z, now, cat);
   const finies = next.filter(finie);
   const sols = next.flatMap((z) => (z.solAVenir?.tenus === z.solAVenir?.apresRounds && z.solAVenir ? [solPose(z.solAVenir.sol, z.tiles)] : []));
   return { zones: next.filter((z) => !finie(z)), finies, sols, journal: finies.map((z) => entreeDeZone(z, 'dissipee')) };

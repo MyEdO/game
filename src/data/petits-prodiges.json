@@ -1,0 +1,2033 @@
+[
+  {
+    "id": "visage-sauvage",
+    "type": "petits-prodiges",
+    "label": "Visage sauvage",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 87,
+      "note": "ADE3 80 l.7"
+    },
+    "domain": {
+      "id": "bete"
+    },
+    "geste": {
+      "dr": 1,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "grantTrait",
+              "trait": {
+                "id": "peur",
+                "value": 1
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "griffes-de-ghur",
+    "type": "petits-prodiges",
+    "label": "Griffes de Ghur",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 87,
+      "note": "ADE3 80 l.11"
+    },
+    "maison": "Les Dégâts décidés après le Test s’ajoutent aux Blessures du coup qui vient de toucher, et valent pour les suivants jusqu’au prochain Tour (ADE3 80 l.11).",
+    "domain": {
+      "id": "bete"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "attackType": "melee",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "armeAdverse",
+            "is": "corps"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Griffes de Ghur",
+            "options": [
+              {
+                "id": "1",
+                "label": "+1 Dégât",
+                "cout": {
+                  "en": "focalisation",
+                  "points": 1
+                },
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 1,
+                            "ignoreTB": true,
+                            "ignoreAP": true,
+                            "enDegats": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onHit",
+                                "on": "victime",
+                                "attackType": "melee",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "armeAdverse",
+                                    "is": "corps"
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "wounds",
+                                          "amount": 1,
+                                          "ignoreTB": true,
+                                          "ignoreAP": true,
+                                          "enDegats": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "2",
+                "label": "+2 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 2
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 2
+                },
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 2,
+                            "ignoreTB": true,
+                            "ignoreAP": true,
+                            "enDegats": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onHit",
+                                "on": "victime",
+                                "attackType": "melee",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "armeAdverse",
+                                    "is": "corps"
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "wounds",
+                                          "amount": 2,
+                                          "ignoreTB": true,
+                                          "ignoreAP": true,
+                                          "enDegats": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "3",
+                "label": "+3 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 3
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 3
+                },
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 3,
+                            "ignoreTB": true,
+                            "ignoreAP": true,
+                            "enDegats": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onHit",
+                                "on": "victime",
+                                "attackType": "melee",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "armeAdverse",
+                                    "is": "corps"
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "wounds",
+                                          "amount": 3,
+                                          "ignoreTB": true,
+                                          "ignoreAP": true,
+                                          "enDegats": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "4",
+                "label": "+4 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 4
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 4
+                },
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 4,
+                            "ignoreTB": true,
+                            "ignoreAP": true,
+                            "enDegats": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onHit",
+                                "on": "victime",
+                                "attackType": "melee",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "armeAdverse",
+                                    "is": "corps"
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "wounds",
+                                          "amount": 4,
+                                          "ignoreTB": true,
+                                          "ignoreAP": true,
+                                          "enDegats": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "5",
+                "label": "+5 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 5
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 5
+                },
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 5,
+                            "ignoreTB": true,
+                            "ignoreAP": true,
+                            "enDegats": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onHit",
+                                "on": "victime",
+                                "attackType": "melee",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "armeAdverse",
+                                    "is": "corps"
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "wounds",
+                                          "amount": 5,
+                                          "ignoreTB": true,
+                                          "ignoreAP": true,
+                                          "enDegats": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "6",
+                "label": "+6 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 6
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 6
+                },
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 6,
+                            "ignoreTB": true,
+                            "ignoreAP": true,
+                            "enDegats": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onHit",
+                                "on": "victime",
+                                "attackType": "melee",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "armeAdverse",
+                                    "is": "corps"
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "wounds",
+                                          "amount": 6,
+                                          "ignoreTB": true,
+                                          "ignoreAP": true,
+                                          "enDegats": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "7",
+                "label": "+7 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 7
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 7
+                },
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 7,
+                            "ignoreTB": true,
+                            "ignoreAP": true,
+                            "enDegats": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onHit",
+                                "on": "victime",
+                                "attackType": "melee",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "armeAdverse",
+                                    "is": "corps"
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "wounds",
+                                          "amount": 7,
+                                          "ignoreTB": true,
+                                          "ignoreAP": true,
+                                          "enDegats": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "8",
+                "label": "+8 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 8
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 8
+                },
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 8,
+                            "ignoreTB": true,
+                            "ignoreAP": true,
+                            "enDegats": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onHit",
+                                "on": "victime",
+                                "attackType": "melee",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "armeAdverse",
+                                    "is": "corps"
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "wounds",
+                                          "amount": 8,
+                                          "ignoreTB": true,
+                                          "ignoreAP": true,
+                                          "enDegats": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "9",
+                "label": "+9 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 9
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 9
+                },
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 9,
+                            "ignoreTB": true,
+                            "ignoreAP": true,
+                            "enDegats": true
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onHit",
+                                "on": "victime",
+                                "attackType": "melee",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "armeAdverse",
+                                    "is": "corps"
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "wounds",
+                                          "amount": 9,
+                                          "ignoreTB": true,
+                                          "ignoreAP": true,
+                                          "enDegats": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "cuir-epais",
+    "type": "petits-prodiges",
+    "label": "Cuir épais",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 87,
+      "note": "ADE3 80 l.15"
+    },
+    "domain": {
+      "id": "bete"
+    },
+    "geste": {
+      "dr": 3,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "ap",
+              "surLArmure": true,
+              "armure": "leather",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "yeux-de-la-mort",
+    "type": "petits-prodiges",
+    "label": "Yeux de la mort",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 87,
+      "note": "ADE3 81 l.7"
+    },
+    "domain": {
+      "id": "mort"
+    },
+    "geste": {
+      "dr": 1,
+      "cout": "gratuit",
+      "viseUnEtre": true,
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "reveler",
+              "quoi": "personne",
+              "champs": [
+                "sante"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "murmures-funestes",
+    "type": "petits-prodiges",
+    "label": "Murmures funestes",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 87,
+      "note": "ADE3 81 l.11"
+    },
+    "maison": "Les BFM minutes qui précèdent sont la rencontre en cours : qui s’y est vu ôter une Blessure par le sorcier livre sa Destinée (ADE3 81 l.11).",
+    "domain": {
+      "id": "mort"
+    },
+    "geste": {
+      "dr": 2,
+      "cout": "gratuit",
+      "viseUnEtre": true,
+      "parmi": {
+        "kind": "relation",
+        "who": "target",
+        "is": "blesse"
+      },
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "reveler",
+              "quoi": "personne",
+              "champs": [
+                "destinee"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "visage-de-la-tombe",
+    "type": "petits-prodiges",
+    "label": "Visage de la tombe",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 87,
+      "note": "ADE3 81 l.15"
+    },
+    "maison": "« Assez intelligent pour voir clair dans la ruse » : un Mort-vivant qui a une Caractéristique d’Intelligence (ADE3 81 l.15).",
+    "domain": {
+      "id": "mort"
+    },
+    "geste": {
+      "dr": 3,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "noBreath"
+            },
+            {
+              "op": "ignoreStatePenalties",
+              "etats": [
+                "extenue",
+                "empoisonne"
+              ]
+            },
+            {
+              "op": "taireLesMaux",
+              "maux": [
+                "symptoms"
+              ]
+            },
+            {
+              "op": "inattaquable",
+              "groupes": [
+                "mort-vivant"
+              ],
+              "sansEsprit": true,
+              "saufRiposte": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "attiser",
+    "type": "petits-prodiges",
+    "label": "Attiser",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 87,
+      "note": "ADE3 82 l.7"
+    },
+    "maison": "Un cran d’intensité vaut 5 mètres de lumière, l’écart d’une bougie à une torche ; qui se tient au contact du feu reçoit un État En flammes ; les flammes que l’on porte ne s’attisent pas (ADE3 82 l.7).",
+    "domain": {
+      "id": "feu"
+    },
+    "geste": {
+      "dr": 1,
+      "cout": "gratuit",
+      "viseUnFeu": true,
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "feuDuDecor",
+              "geste": "attiser"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "embraser",
+    "type": "petits-prodiges",
+    "label": "Embraser",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 87,
+      "note": "ADE3 82 l.11"
+    },
+    "domain": {
+      "id": "feu"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "attackType": "melee",
+        "flow": {
+          "kind": "choix",
+          "invite": "Embraser",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "cout": {
+                "en": "focalisation",
+                "points": 2
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "en-flammes"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "cri-ardent",
+    "type": "petits-prodiges",
+    "label": "Cri ardent",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 87,
+      "note": "ADE3 82 l.15"
+    },
+    "domain": {
+      "id": "feu"
+    },
+    "geste": {
+      "dr": 3,
+      "cout": "gratuit",
+      "viseUnEtre": true,
+      "parmi": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "relation",
+              "who": "target",
+              "is": "soi"
+            }
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "etat": "assourdi"
+            },
+            "op": "==",
+            "value": 0
+          }
+        ]
+      },
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "removeCondition",
+              "id": {
+                "id": "brise"
+              },
+              "value": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "vision-du-coup",
+    "type": "petits-prodiges",
+    "label": "Vision du coup",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 87,
+      "note": "ADE3 83 l.7"
+    },
+    "maison": "Le livre ne dit pas combien de temps dure la vision : jusqu’au prochain Tour, comme les autres petits prodiges (ADE3 83 l.7).",
+    "domain": {
+      "id": "cieux"
+    },
+    "geste": {
+      "dr": 1,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "testMod",
+              "amount": 1,
+              "unite": "dr",
+              "skills": [
+                {
+                  "id": "esquive"
+                }
+              ]
+            },
+            {
+              "op": "testMod",
+              "amount": 1,
+              "unite": "dr",
+              "skills": [
+                {
+                  "id": "corps-a-corps"
+                }
+              ],
+              "contexte": "oppositionDeMelee"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "lame-crepitante",
+    "type": "petits-prodiges",
+    "label": "Lame crépitante",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 87,
+      "note": "ADE3 83 l.11"
+    },
+    "maison": "Les Dégâts décidés après le Test s’ajoutent aux Blessures du coup qui vient de toucher (ADE3 83 l.11).",
+    "domain": {
+      "id": "cieux"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "attackType": "melee",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "armeAdverse",
+            "is": "metal"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Lame crépitante",
+            "options": [
+              {
+                "id": "1",
+                "label": "+1 Dégât",
+                "cout": {
+                  "en": "focalisation",
+                  "points": 1
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 1,
+                        "ignoreTB": true,
+                        "ignoreAP": true,
+                        "enDegats": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "2",
+                "label": "+2 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 2
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 2
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 2,
+                        "ignoreTB": true,
+                        "ignoreAP": true,
+                        "enDegats": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "3",
+                "label": "+3 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 3
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 3
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 3,
+                        "ignoreTB": true,
+                        "ignoreAP": true,
+                        "enDegats": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "4",
+                "label": "+4 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 4
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 4
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 4,
+                        "ignoreTB": true,
+                        "ignoreAP": true,
+                        "enDegats": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "5",
+                "label": "+5 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 5
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 5
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 5,
+                        "ignoreTB": true,
+                        "ignoreAP": true,
+                        "enDegats": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "6",
+                "label": "+6 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 6
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 6
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 6,
+                        "ignoreTB": true,
+                        "ignoreAP": true,
+                        "enDegats": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "7",
+                "label": "+7 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 7
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 7
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 7,
+                        "ignoreTB": true,
+                        "ignoreAP": true,
+                        "enDegats": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "8",
+                "label": "+8 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 8
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 8
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 8,
+                        "ignoreTB": true,
+                        "ignoreAP": true,
+                        "enDegats": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "9",
+                "label": "+9 Dégâts",
+                "when": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "caster",
+                    "characteristic": "force-mentale",
+                    "bonus": true
+                  },
+                  "op": ">=",
+                  "value": 9
+                },
+                "cout": {
+                  "en": "focalisation",
+                  "points": 9
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 9,
+                        "ignoreTB": true,
+                        "ignoreAP": true,
+                        "enDegats": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "vision-propice",
+    "type": "petits-prodiges",
+    "label": "Vision propice",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 87,
+      "note": "ADE3 83 l.15"
+    },
+    "domain": {
+      "id": "cieux"
+    },
+    "geste": {
+      "dr": 3,
+      "cout": "gratuit",
+      "viseUnEtre": true,
+      "parmi": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "relation",
+              "who": "target",
+              "is": "soi"
+            }
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "etat": "assourdi"
+            },
+            "op": "==",
+            "value": 0
+          }
+        ]
+      },
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "testMod",
+              "amount": 2,
+              "unite": "dr",
+              "usage": "auChoix"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "renfort",
+    "type": "petits-prodiges",
+    "label": "Renfort",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 88,
+      "note": "ADE3 84 l.7"
+    },
+    "domain": {
+      "id": "metal"
+    },
+    "geste": {
+      "dr": 1,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "ap",
+              "surLArmure": true,
+              "armure": "metal",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "coeur-de-fer",
+    "type": "petits-prodiges",
+    "label": "Cœur de fer",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 88,
+      "note": "ADE3 84 l.11"
+    },
+    "domain": {
+      "id": "metal"
+    },
+    "reponse": 2
+  },
+  {
+    "id": "lame-de-vif-argent",
+    "type": "petits-prodiges",
+    "label": "Lame de vif-argent",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 88,
+      "note": "ADE3 84 l.15"
+    },
+    "domain": {
+      "id": "metal"
+    },
+    "geste": {
+      "dr": 3,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "augmentWeapon",
+              "matiere": "metal",
+              "addQualities": [
+                "magique"
+              ],
+              "bypass": "metal",
+              "paEnDegats": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "etancher",
+    "type": "petits-prodiges",
+    "label": "Étancher",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 88,
+      "note": "ADE3 85 l.7"
+    },
+    "domain": {
+      "id": "vie"
+    },
+    "geste": {
+      "dr": 1,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "removeCondition",
+              "id": {
+                "id": "hemorragique"
+              },
+              "all": true
+            },
+            {
+              "op": "removeCondition",
+              "id": {
+                "id": "extenue"
+              },
+              "all": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "vigueur",
+    "type": "petits-prodiges",
+    "label": "Vigueur",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 88,
+      "note": "ADE3 85 l.11"
+    },
+    "domain": {
+      "id": "vie"
+    },
+    "geste": {
+      "dr": 2,
+      "viseUnEtre": true,
+      "auContact": true,
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "testMod",
+              "amount": 1,
+              "unite": "dr",
+              "characteristic": "force"
+            },
+            {
+              "op": "testMod",
+              "amount": 1,
+              "unite": "dr",
+              "characteristic": "endurance"
+            },
+            {
+              "op": "reussiteDOffice",
+              "menaces": [
+                "maladie",
+                "poison"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "regenerer",
+    "type": "petits-prodiges",
+    "label": "Régénérer",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 88,
+      "note": "ADE3 85 l.15"
+    },
+    "domain": {
+      "id": "vie"
+    },
+    "geste": {
+      "dr": 3,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "grantTrait",
+              "trait": {
+                "id": "regeneration"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "yeux-brillants",
+    "type": "petits-prodiges",
+    "label": "Yeux brillants",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 88,
+      "note": "ADE3 86 l.7"
+    },
+    "domain": {
+      "id": "lumiere"
+    },
+    "geste": {
+      "dr": 1,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "grantTrait",
+              "trait": {
+                "id": "vision-nocturne"
+              }
+            },
+            {
+              "op": "conditionWard",
+              "etats": [
+                "aveugle"
+              ]
+            },
+            {
+              "op": "ignoreStatePenalties",
+              "etats": [
+                "aveugle"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "lumiere-qui-purge",
+    "type": "petits-prodiges",
+    "label": "Lumière qui purge",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 88,
+      "note": "ADE3 86 l.11"
+    },
+    "domain": {
+      "id": "lumiere"
+    },
+    "geste": {
+      "dr": 2,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "augmentWeapon",
+              "onHitEffects": [
+                {
+                  "trigger": "onHit",
+                  "on": "victime",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "intermediaire"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "aveugle"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "demoniaque"
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "wounds",
+                                "amount": 3,
+                                "ignoreTB": true,
+                                "ignoreAP": true,
+                                "enDegats": true
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "perfection-de-soi",
+    "type": "petits-prodiges",
+    "label": "Perfection de soi",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 88,
+      "note": "ADE3 86 l.15"
+    },
+    "maison": "Les Mutations se taisent entières, leurs bienfaits compris ; une main perdue ne reprend pas l’arme rangée (ADE3 86 l.15).",
+    "domain": {
+      "id": "lumiere"
+    },
+    "geste": {
+      "dr": 3,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "taireLesMaux",
+              "maux": [
+                "symptoms",
+                "traumas",
+                "mutations"
+              ]
+            },
+            {
+              "op": "ignoreStatePenalties",
+              "etats": [
+                "empoisonne"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "touche-d-ulgu",
+    "type": "petits-prodiges",
+    "label": "Touche d’Ulgu",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 88,
+      "note": "ADE3 87 l.7"
+    },
+    "domain": {
+      "id": "ombres"
+    },
+    "geste": {
+      "dr": 1,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "testMod",
+              "amount": {
+                "bonusOf": "force-mentale"
+              },
+              "unite": "dr",
+              "skills": [
+                {
+                  "id": "discretion"
+                }
+              ],
+              "durationRounds": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "pas-ton-affaire",
+    "type": "petits-prodiges",
+    "label": "Pas ton affaire",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 88,
+      "note": "ADE3 87 l.11"
+    },
+    "maison": "Une autre cible est à la portée de l’adversaire à son prochain Tour quand elle se tient aussi près de lui que le sorcier (ADE3 87 l.11).",
+    "domain": {
+      "id": "ombres"
+    },
+    "geste": {
+      "dr": 2,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "inattaquable",
+              "siAutreCible": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "ombre-qui-passe",
+    "type": "petits-prodiges",
+    "label": "Ombre qui passe",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 88,
+      "note": "ADE3 87 l.15"
+    },
+    "maison": "Aucune fenêtre à barreaux ne borde les scènes du jeu : l’ombre passe les terrains difficiles et les passages trop étroits pour elle (ADE3 87 l.15 ; LSS 38 l.13-27).",
+    "domain": {
+      "id": "ombres"
+    },
+    "geste": {
+      "dr": 3,
+      "cout": "gratuit",
+      "flow": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "removeCondition",
+              "id": {
+                "id": "empetre"
+              },
+              "all": true
+            },
+            {
+              "op": "conditionWard",
+              "etats": [
+                "empetre"
+              ]
+            },
+            {
+              "op": "ignorerLesRegles",
+              "regles": [
+                "neige-eau-terrain-difficile",
+                "espace-clos"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+]

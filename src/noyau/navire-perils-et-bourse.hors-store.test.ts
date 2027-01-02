@@ -12,7 +12,7 @@ import { applyEffects } from './effets/effets';
 import { runSeaDay } from './voyageEnMer/journee';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { vivreLEscale } from './evenementDePort.testkit';
-import { avanceEtapeCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
+import { avanceEtapeCascade, poseSurDeNonTombe, tomberLesDes, draineCascade } from './cascade.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { partyMoneyTotal } from './bourseFlow';
@@ -42,6 +42,11 @@ import { planEnMer } from './aubeDeVoyage.testkit';
 import { idDuTest, testAvec } from './testDeScene.testkit';
 import { banc, carte, etatFrais, get, poserLeBanc, poserLesEvenements, DE_BORD, set } from '../navireFlow.testkit';
 import { sansReperage } from '../engine/seaPerils.testkit';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { BOURSE_TRAPPING_ID } from '../engine/bourse';
+import { isInanimate } from '../engine/structures';
+import { centiemesDuButin } from './navirePris';
+import { poserLInventaire } from '../engine/items/pose';
 
 poserLeBanc();
 
@@ -181,6 +186,32 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 78-81, v
     for (const id of montes) sortirDeLaRencontre(get().battle!.combatants.find((x) => x.id === id)!, 'fuite', null, [], get().catalogue);
     checkBattleOver(get, set);
     expect(coque().reserveDAbordage!.restant, 'la bande en fuite n’envoie plus de vague').toBe(24 - 2 * vague);
+  });
+
+  it.each([['mousse', 0.6], ['navigateur', 1]] as const)('abordage repoussé jusqu’au dernier marin : le navire hostile est pris et suit le groupe, à qui un bord de %s laisse %f des Bourses prises (MDG 65 l.68 ; MDG 77 l.9)', (role, part) => {
+    banc.recomposer(catalogueDuBanc({ 'abordage-taille-de-vague': 12 }));
+    jour('cogue-pirate');
+    set({ vessel: { ...get().vessel!, crew: [{ role, count: 3 }] } });
+    get().jetRegler('cascade', 'choix', 'combattre', 'merPiratesSommation');
+    get().jetValider('cascade');
+    const avant = toBrass(partyMoneyTotal(get));
+    for (let vague = 0; vague < 4 && !get().battle!.over; vague++) {
+      for (const c of get().battle!.combatants) {
+        if (c.camp !== 'ennemis' || c.id === 'enemy-enc-abordage-0') continue;
+        c.dead = true;
+        poserLInventaire(c, [{ ...itemFromTrappingById(BOURSE_TRAPPING_ID, idsDeTest)!, money: fromBrass(100) }]);
+      }
+      checkBattleOver(get, set);
+      draineCascade(get);
+    }
+    expect(get().battle!.over?.groupe).toBe('victoire');
+    const vaincus = get().battle!.combatants.filter((c) => c.camp === 'ennemis' && c.dead && !c.exitReason).length;
+    expect(vaincus, 'prémisse : des vaincus tombés à bord').toBeGreaterThan(0);
+    const { battle, vessel, catalogue } = get(), sansCoque = { ...battle!, combatants: battle!.combatants.filter((c) => !isInanimate(c)) };
+    expect([battle!, sansCoque].map((b) => centiemesDuButin({ battle: b, vessel }, ['ennemis'], catalogue)), 'sans navire pris, rien').toEqual([Math.round(100 * (1 - part)), 0]);
+    expect(toBrass(partyMoneyTotal(get)) - avant).toBe(Math.round(100 * vaincus * part));
+    expect(toBrass(get().pendingVictory!.gold)).toBe(Math.round(100 * vaincus * part));
+    expect(get().possessions).toMatchObject([{ nature: 'navire', vehicleId: 'cogue', prise: true, ownerId: get().party[0].id, location: { kind: 'avec-son-proprietaire' } }]);
   });
 
   it('abordage d’un navire à ponts : chaque vague monte sur les cases libres de ses ponts (#6523)', () => {

@@ -336,6 +336,8 @@ describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ;
       "Cobaye : « Béni » devient le choix de carrière de l'emplacement."],
     ['le composant lié', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'composant', objet: { id: 'composant-du-banc', nom: fixtureText('Racine du banc') }, sort: { id: 'flechette' } } },
       'Cobaye lie Racine du banc à Fléchette.'],
+    ['le Sort copié', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'copie', objet: { id: 'livre-du-banc', nom: fixtureText('Livre du banc') }, sort: { id: 'flechette' } } },
+      'Cobaye copie Fléchette dans Livre du banc.'],
     ['la personne', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'personne', personne: { id: 'p', nom: 'Grogne' } } },
       'Source du banc : Grogne est la personne désignée pour Cobaye.'],
     ['le nom d’un navire', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'nom', nom: fixtureText('La Sirène') } }, 'Cobaye s’appelle désormais « La Sirène ».'],
@@ -373,7 +375,7 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const ouvrage = { genre: 'ouvrage', ...sur, ouvrage: { id: 'ouvrage-du-banc' } } as const;
   const label = refLabel('trappings', { id: 'ouvrage-du-banc' });
-  const gravure = { ...ouvrage, ouvrage: { id: 'ouvrage-du-banc', rune: { id: 'rune-de-feu' } } } as const;
+  const gravure = { ...ouvrage, ouvrage: { id: 'ouvrage-du-banc', pose: { id: 'rune-de-feu' } } } as const;
   const rune = refLabel('qualities', { id: 'rune-de-feu' });
   const depot = { genre: 'depot', ...sur, montant: 1100 } as const;
   const M = formatMoney(fromBrass(1100));

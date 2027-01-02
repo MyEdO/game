@@ -26,6 +26,7 @@ import {
   bakeConsumableFlow,
   cleDeDose,
   compterLUsage,
+  dosesDeLUsage,
   prendreDesDoses,
   pouvoirDeLObjet,
   compterLaDose,
@@ -44,6 +45,7 @@ import type { Applique } from '../engine/faits';
 import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
+import { ctxDeLaDuree } from '../engine/ops/contexte';
 import { consignerLInspection, type GesteOffertPorte } from '../engine/gesteOffert';
 import { ficheDObjetPorte } from '../engine/items/naissance';
 import { retirerLesUnites } from '../engine/items/inventaire';
@@ -181,9 +183,9 @@ export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemIns
   const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
-  const doses = usageDeLObjet(item, resoudre, catalogueDu(s), vise)?.usage.dosesParUsage;
-  if (usageConsommeLObjet(item, resoudre, catalogueDu(s)) && prendreDesDoses(item, resoudre, doses)) {
-    const unites = ficheDObjetPorte(item, resoudre)?.doses ? 1 : usageBrutDe(item, catalogueDu(s), vise)?.unites ?? 1;
+  const epuisees = usageConsommeLObjet(item, resoudre, catalogueDu(s)) ? prendreDesDoses(item, resoudre, dosesDeLUsage(item, resoudre, hero, catalogueDu(s), vise)) : 0;
+  if (epuisees) {
+    const unites = epuisees * (ficheDObjetPorte(item, resoudre)?.doses ? 1 : usageBrutDe(item, catalogueDu(s), vise)?.unites ?? 1);
     retirerLesUnites(hero, { [item.uid]: unites }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
   const pouvoir = pouvoirDeLObjet(item, resoudre, catalogueDu(s), sort);
@@ -289,7 +291,7 @@ export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { 
   const { gesteOffert: { flow: geste, minutes, cumul }, duration, label, source, sourceSpellId, spell } = effet;
   const { battle, gameTime } = get();
   if (coque && cumul && !coque.activeEffects?.some((e) => e.gesteOffert && memeSource(effectRef(e), ref))) (coque.activeEffects ??= []).push(structuredClone(effet));
-  if (effet.gesteOffert.viseUnEtre && cible) consignerLInspection(porteur, cible.id, effet, gameTime);
+  if (effet.gesteOffert.viseUnEtre && effet.gesteOffert.prix === undefined && cible) consignerLInspection(porteur, cible.id, effet, gameTime);
   const tenant = de === undefined ? undefined : actorIn(get(), de);
   const echeance = Math.min(minutes === undefined ? Infinity : gameTime + minutes, duration.scale === 'clock' ? duration.until : Infinity);
   const untilTime = Number.isFinite(echeance) ? echeance : undefined;
@@ -309,7 +311,7 @@ export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { 
     get, set, target: cible ?? coque ?? porteur, caster: tenant ?? porteur, label, groupe: drinkerCtx(get(), porteur).party,
     opsCtx: {
       now: gameTime, ...(battle ? { round: battle.round } : {}), label, ...(source ? { source } : {}), ...(sourceSpellId ? { sourceSpellId } : {}), ...(spell ? { sourceSpell: spell } : {}), ...(cible ? { victime: cible } : {}),
-      ...(untilTime !== undefined ? { defaultUntilTime: untilTime } : duration.scale === 'rounds' ? { defaultDurationRounds: duration.left } : {}),
+      ...(untilTime !== undefined ? { defaultUntilTime: untilTime } : ctxDeLaDuree(duration)),
     },
   }, flow);
 }

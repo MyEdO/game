@@ -35,6 +35,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { caseDuRegard } from './visionState';
 import { actorIn, surLeTerrain } from './monde/combatants';
+import { COND } from '../engine/etatsNommes';
+import { poserLEtat } from '../engine/poseDesEtats';
 
 /** Éteint les flammes nues de `c`, et les `abritees`, qui portent à `max` mètres au plus : l'objet tenu ne l'est plus, l'armure reste portée, sa flamme
  *  éteinte (`etatsDObjet.sansFlamme`) le temps de la rallumer, l'effet perd sa lumière. Rend leur nombre. ISS 12 l.10-28 ; DPG 25 l.83 */
@@ -105,6 +107,21 @@ function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: re
   return [...lignes, ...(lots.length + sources.length ? [{ sorte: 'narration', texte: t('op.corruptionConsumee'), nombre: lots.length + sources.length } as const] : [])];
 }
 
+/** Ce qu'un feu attisé éclaire en plus, en mètres : l'écart d'une bougie à une torche, d'une torche à un feu de camp. ADE3 82 l.7 ; LDB 73 (maison) */
+const METRES_PAR_CRAN_DE_FEU = 5;
+
+/** Attise `feux` d'un cran, et enflamme qui se tient au contact ; rien d'un feu qu'un Sort tient. ADE3 82 l.7 */
+function attiserLesFeux(get: Get, set: Set, feux: readonly SceneEntity[], ctx: OpsCtx): EntreeDuJournal[] {
+  const { battle, scene, catalogue: cat } = get();
+  const attises = scene ? feux.filter((e) => !zonesEnJeu({ battle, scene }).some((z) => z.feuTenu?.id === e.id)) : [];
+  if (!scene || !attises.length) return [];
+  const auContact = attises.flatMap((e) => casesDuDecor(scene, e, cat)).flatMap((p) => discTiles(p, 1, p.z, echelleDe(scene)));
+  set({ scene: { ...scene, entities: scene.entities.map((e) => (!attises.includes(e) ? e : { ...e, light: { ...e.light, radiusM: (e.light?.radiusM ?? garanti(entreeDe('props', e.decor?.id, cat)?.light, e.id, 'lumière du feu').radiusM) + METRES_PAR_CRAN_DE_FEU } })) } });
+  const brulures = acteursSur(get, auContact, scene).flatMap((c) => poserLEtat(c, COND.enFlammes, 1, cat, { auteur: ctx.auteurId ?? null }));
+  if (brulures.length) set(touchActors(get()));
+  return [{ sorte: 'narration', texte: t('op.feuxAttises'), nombre: attises.length }, ...brulures];
+}
+
 /** Le crochet d'`applyOps` qui JOUE l'op `feuDuDecor` (`OpsCtx.onFeuDuDecor`), inerte sur une porte visée, à la case
  *  du décor visé, ou au contact de qui l'allume (LDB 47 l.168) ; `inextinguible` pose sur chaque feu qui brûle une zone qui le tient
  *  (`BattleZone.feuTenu`), que seul lève un geste `eteindre` de même marque. VDM 63 l.13-21, l.172-182 ; ISS 12 l.10-28 */
@@ -116,6 +133,7 @@ export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDu
       const auDecor = decorDeLaScene(scene, cible.id);
       const point = ctx.centreDeZone ?? (auDecor ? cible.pos : caseDuRegard(get(), cible));
       if (!scene || !point || (!auDecor && fermetureDe(scene, cible.id, catalogue))) return [];
+      if (op.geste === 'attiser') return attiserLesFeux(get, set, feuxDuDecor(scene, ctx.casesDeZone ?? [point], true, catalogue, op.max), ctx);
       const allume = op.geste === 'allumer', auContact = allume && !auDecor;
       const cases = ctx.casesDeZone ?? (auContact ? discTiles(point, 1, point.z, echelleDe(scene)) : [point]);
       const enJeu = zonesEnJeu({ battle, scene });

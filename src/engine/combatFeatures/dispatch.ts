@@ -102,10 +102,14 @@ export function dualStrikeDefensePenalty(c: Combatant, cat: Catalogue = catalogu
   return featuresOf(c, cat).find(({ def }) => def.dualStrikeDefense !== undefined)?.def.dualStrikeDefense ?? 0;
 }
 
-/** Le NI le plus haut d'un Sort que `c` incante en Action gratuite, contre 1 Momentum ; 0 sans la capacité. CRB 021 l.728 */
+/** Le NI le plus haut d'un Sort que `c` incante en Action gratuite ; 0 sans la capacité. LDB 10 l.677 ; CRB 021 l.728 */
 export function niDIncantationLibre(c: Combatant, cat: Catalogue): number {
   return featuresOf(c, cat).reduce((ni, { def }) => Math.max(ni, def.incantationLibre?.niMax ?? 0), 0);
 }
+
+/** Le Momentum que dépense cette incantation de `c`. CRB 021 l.728 */
+export const momentumDIncantationLibre = (c: Combatant, cat: Catalogue): number =>
+  Math.max(0, ...featuresOf(c, cat).map(({ def }) => def.incantationLibre?.momentum ?? 0));
 
 /** Le porteur attaque de sa seconde arme sans dépenser le Momentum. CRB 021 l.232 */
 export function secondeArmeSansMomentum(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -156,11 +160,6 @@ export function talentDamageBonus(c: Parameters<typeof featuresOf>[0], weapon: W
 /** Tueur (LDB 10) : Bonus de Force = Bonus d'Endurance de la cible s'il est plus élevé. */
 export function isSlayer(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.slayer);
-}
-
-/** Blessures de plus que rend à `c` chaque Test qui en guérit. CRB 021 l.534 */
-export function guerisonEnPlus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return featuresOf(c, cat).reduce((n, { def, ctx }) => n + (def.guerisonEnPlus ?? 0) * ctx.level, 0);
 }
 
 /** Robuste (LDB 10) : réduit tous les Dégâts subis de niveau (min 1 Blessure — plancher déjà garanti). */
@@ -222,7 +221,7 @@ export function reglesIgnorees(
 ): ReadonlySet<NonNullable<CombatFeature['reglesIgnorees']>[number]> {
   const groupe = arme && entreeDe('weaponGroups', groupeDeLArme(arme, cat), cat);
   const deLArme = (arme && entreeDe('trappings', arme.trappingId, cat)?.reglesIgnorees) ?? (groupe?.kind === 'weapon' ? groupe.reglesIgnorees : undefined);
-  return new Set([...featuresOf(c, cat).flatMap(({ def }) => def.reglesIgnorees ?? []), ...(deLArme ?? [])]);
+  return new Set([...featuresOf(c, cat).flatMap(({ def }) => def.reglesIgnorees ?? []), ...passifsPosesSur(c).flatMap((o) => (o.op === 'ignorerLesRegles' ? o.regles : [])), ...(deLArme ?? [])]);
 }
 
 /** À plus de combien de mètres de tout adversaire `c` se place avant la bataille, hors de sa vue (`infiltration`) ; `undefined` : il se place à son bord. MyEdO/game#5215 */
@@ -440,6 +439,14 @@ export function hasDesarmer(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return featuresOf(c, cat).some(({ def }) => def.desarmer);
 }
 
+/** Battre `c` est-il sans mérite pour un Échelon plus haut ? LDB 10 l.611 */
+export const vaincuSansMerite = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.vaincuSansMerite);
+
+/** De combien `c` déplace le jet inversé qui localise sa touche, par niveau de son Talent ; 0 sans lui. LDB 10 l.492 */
+export function ecartDeLocalisation(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return featuresOf(c, cat).reduce((s, { def, ctx }) => s + (def.deplaceLaLocalisation ?? 0) * ctx.level, 0);
+}
+
 /** Les paliers du Désarmer que déclare un Talent de `c`. LDB 10 l.306 */
 export const paliersDuDesarmer = (c: Combatant, cat: Catalogue): CombatFeature['desarmer'] => featuresOf(c, cat).find(({ def }) => def.desarmer)?.def.desarmer;
 
@@ -450,12 +457,14 @@ export const drDuDesarmement = (c: Combatant, cat: Catalogue): number | undefine
 export const volDeLArmeDesarmee = (c: Combatant, cat: Catalogue): DiceSpec =>
   garanti(featuresOf(c, cat).find(({ def }) => def.volDeLArmeDesarmee)?.def.volDeLArmeDesarmee, c.id, 'distance de l’arme désarmée');
 
-/** Le Distraire d'un Talent (`CombatFeature.distraire`). */
-export type DistraireDuTalent = NonNullable<CombatFeature['distraire']>;
+/** La ruse d'un Talent (`CombatFeature.ruse`). */
+export type RuseDuTalent = NonNullable<CombatFeature['ruse']>;
 
-/** Le Distraire que le combattant déclare, celui de son Talent ; `undefined` sans lui. LDB 10 l.362 ; CRB 021 l.199 */
-export function distraireDe(c: Combatant, cat: Catalogue = catalogueDuProcessus()): DistraireDuTalent | undefined {
-  return featuresOf(c, cat).find(({ def }) => def.distraire)?.def.distraire;
+/** La ruse que le combattant déclare par l'action `action`, celle de son Talent ; `undefined` sans lui. LDB 10 l.95, l.362, l.451 ;
+ *  CRB 021 l.199 */
+export function ruseDe(c: Combatant, action: string, cat: Catalogue = catalogueDuProcessus()): (RuseDuTalent & { source: EffectSource }) | undefined {
+  const trait = featuresOf(c, cat).find(({ def }) => def.ruse?.action.id === action);
+  return trait?.def.ruse && { ...trait.def.ruse, source: trait.ctx.source };
 }
 
 /** La Compétence en laquelle la cible d'une Melee Attack de `c` défend quand il la feinte ; `undefined` sans Talent.
@@ -632,10 +641,11 @@ export function gainAjusteParLesTalents(c: Combatant, brass: number, gain: GainD
   const ajustements = featuresOf(c, cat).flatMap(({ def: { revenus }, ctx }) => {
     if (!revenus || (revenus.par && gain.parTalent !== ctx.source.id)) return [];
     if (revenus.parcoursAvec && !(gain.carriere && parcoursDonne(gain.carriere, revenus.parcoursAvec.id, cat))) return [];
-    return revenus[gain.reussi ? 'reussite' : 'echec'] ?? [];
+    const { couronnes = 0, couronnesParNiveau = 0, facteur } = revenus[gain.reussi ? 'reussite' : 'echec'] ?? {};
+    return { facteur, couronnes: couronnes + couronnesParNiveau * ctx.level };
   });
   const multiplie = ajustements.reduce((n, { facteur = 1 }) => n * facteur, brass);
-  return multiplie > 0 ? multiplie + toBrass({ gold: ajustements.reduce((n, { couronnes = 0 }) => n + couronnes, 0), silver: 0, brass: 0 }) : 0;
+  return multiplie > 0 ? multiplie + toBrass({ gold: ajustements.reduce((n, { couronnes }) => n + couronnes, 0), silver: 0, brass: 0 }) : 0;
 }
 
 type OuvragesDUnTalent = Pick<NonNullable<CombatFeature['concoction']>, 'metiers' | 'groupes'>;
@@ -666,6 +676,12 @@ export function hasBargainBonus(c: Combatant, cat: Catalogue = catalogueDuProces
 /** Ce que multiplie `c` du nombre de personnes qu'il influence par la Compétence `par`. LDB 10 l.417-438, l.862-880 */
 export const multiplicateurDAuditoire = (c: Combatant, par: string, cat: Catalogue): number =>
   Math.max(1, ...featuresOf(c, cat).flatMap(({ def: { auditoire }, ctx }) => (auditoire?.par.id === par ? [auditoire.fois[ctx.level - 1] ?? Infinity] : [])));
+
+/** Ce que multiplie de la Sociabilité de `c` la cause qu'il défend devant l'auditoire de son Talent ; 1 sans. LDB 10 l.457 */
+export const sociabiliteDeSaCause = (c: Combatant, par: string, cat: Catalogue): number => {
+  const siennes = featuresOf(c, cat);
+  return siennes.some(({ def }) => def.auditoire?.par.id === par) ? Math.max(1, ...siennes.map(({ def }) => def.sociabiliteDeSaCause ?? 1)) : 1;
+};
 
 /** Suborneur : la part d'un pot-de-vin que paie `c`, en pour cent. LDB 11 l.63 */
 export const partDuPotDeVin = (c: Combatant, cat: Catalogue): number =>

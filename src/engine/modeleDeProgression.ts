@@ -105,8 +105,8 @@ export interface ModeleDeProgression {
   horsCarriere: { coefficient: number; competencesAvancees: boolean };
   passage: PassageDeNiveau;
   /** Changement de carrière : base selon le niveau courant validé ou non, surcoût d'une autre Classe, descente
-   *  volontaire dans la même carrière. */
-  changement: { complete: number; incomplet: number; autreClasse: number; descente: boolean };
+   *  volontaire dans la même carrière ; ce qu'il coûte par l'Activité facultative qui le porte, absent quand elle ne le vend pas à part. */
+  changement: { complete: number; incomplet: number; autreClasse: number; descente: boolean; parActivite?: { complete: number; incomplet: number } };
   /** Les règles optionnelles `progression-mentor` et `progression-saut-de-niveau` s'appliquent-elles ? */
   reglesOptionnelles: boolean;
   /** La règle optionnelle `conserver-les-apparences` s'applique-t-elle ? */
@@ -145,7 +145,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     porteeDesTalents: 'niveau', // LDB 07 l.103
     horsCarriere: { coefficient: 2, competencesAvancees: true }, // LDB 07 l.91
     passage: { type: 'completion', cout: 100 }, // LDB 07 l.118, l.124
-    changement: { complete: 100, incomplet: 200, autreClasse: 100, descente: true }, // LDB 07 l.118, l.137, l.144
+    changement: { complete: 100, incomplet: 200, autreClasse: 100, descente: true, parActivite: { complete: 0, incomplet: 100 } }, // LDB 07 l.118, l.137, l.144 ; LDB 23 l.106
     reglesOptionnelles: true, // LDB 07 l.89, l.140
     conserverLesApparences: true, // LDB 08 l.93-101
     entrainement: { tuteur: { des: 1, faces: 10 }, avancee: 2 }, // LDB 23 l.134

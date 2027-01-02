@@ -15,6 +15,7 @@ import {
   fromBrass,
   codexLookupById,
   porteurEnVue,
+  refusDuMontant,
 } from '../../noyau/index';
 import type { EntreeDuDataset, Catalogue, IconId, IdDeCouche, Jeu, DayPhaseId } from '../../noyau/index';
 import { avecSigne, enScore } from '../../lib/avecSigne';
@@ -24,7 +25,7 @@ import type { Projection } from '../formesDeLaProjection';
 import { redigerSansRattache } from '../journal';
 import { resolveStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { sensDeLaDate, sensDuCalendrier } from '../ficheDePnj';
-import { ligne, puce, boutonDeGeste } from '../elements';
+import { ligne, partsDeBourse, puce, boutonDeGeste } from '../elements';
 import type { Choix, Element, Icone, Paysage, Plan, Ton } from '../elements';
 import type { Repos } from './repos';
 import { pointDuLieu, miseEnPageDeLaCarte } from './carte';
@@ -159,8 +160,8 @@ export function incidentDeNavigation(etat: Jeu & { readonly catalogue?: Catalogu
   const conseil = etat.pendingCouncil;
   if (cle === 'conseil' && conseil) {
     if (conseil.phase === 'choix') {
-      const n = semainesDuConseil(etat);
-      return [puce('conseil/solde', t('crew.soldeDue', { n }), formatMoney(fromBrass(n * conseil.wageBrass)))];
+      const n = semainesDuConseil(etat), solde = fromBrass(n * conseil.wageBrass);
+      return [puce('conseil/solde', t('crew.soldeDue', { n }), formatMoney(solde)), ...partsDeBourse(etat, 'gages', solde, !!refusDuMontant(etat, solde))];
     }
     const { before } = conseil;
     const after = scoreDuMoral(etat.vessel?.jauges, catalogueDu(etat));
@@ -182,7 +183,7 @@ export function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue },
   if (cle !== 'cascade' || !e) return [];
   // À une conversation, l'enjeu que l'auteur a écrit se lit sous le jet.
   if (e.stake && 'authored' in e.stake && etat.scene && !etat.battle && (!e.actorId || porteurEnVue(etat, e.actorId))) return [ligne('cascade/enjeu', e.stake.authored, 'alerte')];
-  const navigation = e.kind === 'fleuveChoixDObstacle' || e.kind === 'fleuvePerilNavigation' || e.kind === 'fleuveDetectionDePeril' || e.kind === 'fleuveManoeuvreDEcluse';
+  const navigation = e.kind === 'fleuveChoixDObstacle' || e.kind === 'fleuvePerilNavigation' || e.kind === 'fleuveDetectionDePeril' || e.kind === 'fleuveEvitementDEcueil' || e.kind === 'fleuveManoeuvreDEcluse';
   const ref = e.stake && 'key' in e.stake ? e.stake : undefined;
   const enjeu = ref && (navigation || ref.key.dataset === 'flux')
     && (!e.actorId || porteurEnVue(etat, e.actorId))

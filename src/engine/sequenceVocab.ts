@@ -65,6 +65,8 @@ export type BonusDeManche = CharKey | 'mouvement';
 export interface SequencePhases {
   count: number;
   rounds: number;
+  /** L'horloge avance d'autant par manche jouée. NADJ 65 l.9 */
+  minutesParRound?: number;
 }
 
 /* ── FAMILLE (5) : MISE, POT, ABANDON, ÉLIMINATION ───────────────────────────────────────────────

@@ -95,7 +95,7 @@ function combat(coeur: Coeur, tous: Combatant[]): Banc {
 }
 const relu = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const perdues = (banc: Banc, id: string): number => { const { max, current } = relu(banc, id).wounds; return max - current; };
-const etats = (banc: Banc, id: string): string[] => (relu(banc, id).conditions ?? []).map((c) => c.id);
+const etats = (banc: Banc, id: string): string[] => relu(banc, id).conditions.map((c) => c.id);
 const sort = (banc: Banc, s: { id: string }): SpellData => banc.getState().catalogue['spells.json']!.find((x) => x.id === s.id) as SpellData;
 
 /** `spell` lancé par `mage` sur `cible` par la validation de l'incantation, la cascade jouée. */

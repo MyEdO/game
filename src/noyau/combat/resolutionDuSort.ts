@@ -106,8 +106,8 @@ import { depenserLaChance } from '../corruptionFlow';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { cibleBrute, evaluateTest } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
-import { sourceDeLaCapacite } from '../../engine/combatFeatures/dispatch';
-import { declencherLImparfaite, jouerLaColereDuTest, subirLEnergieEtrangere } from './contrecoupDuSort';
+import { momentumDIncantationLibre, sourceDeLaCapacite } from '../../engine/combatFeatures/dispatch';
+import { applyMiscast, declencherLImparfaite, jouerLaColereDuTest, subirLEnergieEtrangere } from './contrecoupDuSort';
 import type { MiscastSeverity } from '../../engine/miscast';
 import { chatierLeProfanateur } from '../../engine/fauxEtMorts';
 import { entreeDeFait } from '../../engine/faits';
@@ -129,7 +129,8 @@ import { overcastSourceOf } from '../../engine/overcast';
 import { energiesManiees } from '../../engine/energieEtrangere';
 import { effetsDesAttributs, flowDuDomaine } from '../../engine/domainAttributes';
 import { runCombatFlow } from './triggeredTest';
-import { applyTriggeredEffects, jouerLAgression, jouerLePort } from '../declenchement';
+import { applyTriggeredEffects, jouerLAgression, jouerLePort, utiliserLObjetPorte } from '../declenchement';
+import { copieDeSort } from '../../engine/politiqueDIncantation';
 import { applyOps } from '../../engine/ops';
 import { occupants } from '../monde/combatGeometry';
 import { sortSEnPrendA } from '../infraction';
@@ -218,7 +219,8 @@ function ouvrirLeLancement(
     ...avecLesPresents(get, caster, sort), ...(degatsDOption ? { damage: valeurSansTirage(sort.damage ?? 0, caster, cat) + degatsDOption } : {}),
     ...(reglages.optionsDeSurincantation?.length || reglages.drDOption ? { lancement: get().forgerUnId('lancement') } : {}),
   };
-  const perdu = reglages.libre ? campSpend(get, caster, 1) : null; // CRB 021 l.728
+  const prix = reglages.libre ? momentumDIncantationLibre(caster, cat) : 0; // CRB 021 l.728
+  const perdu = prix ? campSpend(get, caster, prix) : null;
   const { battle } = get();
   // LDB 46 l.28-32, l.159 ; VDM 10 l.52-56
   const critique = incantationCritique(jete, spell, cat);
@@ -233,7 +235,7 @@ function ouvrirLeLancement(
   const composantEngage = reserveServie && caster.focus?.spell === spell.id && !!caster.focus.composant; // LDB 46 l.114-116
   const contrecoups = contrecoupsDuSort(caster, spell, 'incantation', cat); // avant que la réserve ne se vide
   // La réserve est consommée au lancement, avant toute touche ; celle d'un Rituel finit avec lui. LDB 46 l.135 ; VDM 10 l.133 ; CRB 070 l.59
-  if (!offert && (rituel || lancerVideLaReserve(caster, spell, magieDuLieu(get(), caster), cat))) caster.focus = undefined;
+  if (!offert && ((rituel && !spell.lecture) || lancerVideLaReserve(caster, spell, magieDuLieu(get(), caster), cat))) caster.focus = undefined;
   const uni = partsDuSort(spell, cat).length > 0;
   const autre = autrePart(get(), caster, spell, cat);
   const targets = uni && !autre ? [] : ciblesDuSort({ get, caster, spell, ciblesDuLancer, jete, pose });
@@ -348,7 +350,7 @@ function payerLesOptions({ get, set, cat, caster, spell, res, targets, renonce, 
  *  ceux qu'a payés un Rituel. EDOC 084 l.36 ; LDB 46 l.114, l.116, l.176 ; ADE II 21 l.416-422, l.463 ; VDM 10 l.163-165, VDM 12 l.27 ; VDM 74 l.9-17, VDM 77 l.26 */
 function employerLesComposants({ get, set, cat, caster, spell, res, isSort, composantEngage, reglages, lignes }: Lancement): boolean {
   if (reglages.garanti) return false;
-  const composant = reglages.rituel ? !!spell.ritual?.composants?.length : isSort && (spell.lecture !== undefined || composantEngage || (!objetAuLieuDuComposant(caster, res.sources, !!get().battle, cat) && useSpellComponent(caster, spell.id, lignes, cat, get())));
+  const composant = reglages.rituel && !spell.lecture ? !!spell.ritual?.composants?.length : isSort && (spell.lecture !== undefined || composantEngage || (!objetAuLieuDuComposant(caster, res.sources, !!get().battle, cat) && useSpellComponent(caster, spell.id, lignes, cat, get())));
   if (isSort) faimALIncantation(get, set, caster, spell, composant, lignes);
   const malepierre = res.malepierreConsumed ? malepierreItemOf(caster) : undefined;
   consumeMalepierre(caster, res.malepierreConsumed, cat);
@@ -381,7 +383,7 @@ function jugerLeTest({ get, set, cat, caster, spell, res, critique, isSort, rese
   const issues = new Set<ReturnType<typeof declencherLImparfaite>['issue']>();
   return {
     reussi, inscription, options, issues,
-    optionsDuSort: { ...regimeDuSort(caster, contrecoups, spell, composant && !imposee, cat), dr: res.sl },
+    optionsDuSort: { ...regimeDuSort(caster, contrecoups, spell, composant && !imposee, cat), dr: res.sl, ...(spell.grimoire ? { grimoire: spell.grimoire } : {}) },
     suites: suitesDuTest(get, caster, testAuLieu('incantation', castInfo(spell)), contrecoups, { propre, roll: res.roll, reussi, composant }, !isSort || res.sansTest),
     contrecoup: (severite: MiscastSeverity, opts: OptionsDeLImparfaite): EntreeDuJournal[] => {
       const { lignes: siennes, issue } = declencherLImparfaite(get, set, caster, severite, { ...opts, ...options });
@@ -510,7 +512,8 @@ function soufflerDuSort({ get, set, passe, cat, caster, spell, res, battle, port
 }
 
 /** Les contrecoups du Test : les ops de son dé, ses Incantations Imparfaites que les options prises n’écartent pas, et l'énergie
- *  étrangère d'un jet raté. TOS 27 l.33 ; TOS 28 l.12 */
+ *  étrangère d'un jet raté ; le Sort lu au grimoire joue ce que l'usage du livre déclenche, et tire en plus sur la table du livre à sa
+ *  Maladresse. TOS 27 l.33 ; TOS 28 l.12 ; VDM 76 l.36, l.54 */
 function subirLesContrecoups({ get, set, cat, caster, spell, res, isSort, groupes, reglages, infligees, lignes }: Lancement, { suites, optionsDuSort, contrecoup, reussi }: TestDuLancement): void {
   const epargnes = groupes.filter((g) => !g.siDegats || infligees > 0)
     .flatMap((g) => g.options.flatMap((o) => (o.epargne && reglages.optionsDeSurincantation?.includes(o.cle) ? [o.epargne] : [])));
@@ -518,6 +521,11 @@ function subirLesContrecoups({ get, set, cat, caster, spell, res, isSort, groupe
   for (const { severite, zone, sansRemede } of epargnes.includes('tout') ? [] : suites.tirages) {
     lignes.push(...contrecoup(severite, { ...optionsDuSort, ...sujetsDuTirage(get, set, caster, zone), sansRemede, ...(spell.imparfaite ? { sortSubi: spell.imparfaite } : {}), ...(epargne ? { epargneDeCorruption: epargne } : {}) }));
     epargne = 0;
+  }
+  const livre = spell.grimoire && copieDeSort(cat) ? caster.items?.find((i) => i.uid === spell.grimoire) : undefined;
+  if (livre) lignes.push(...utiliserLObjetPorte(get, set, caster, livre, null, spell.id));
+  if (spell.grimoire && isSort && res.isFumble && regleActive('magie-vdm-incantation', cat)) {
+    lignes.push(...applyMiscast(get, set, caster, 'grimoire', { sort: spell.id, grimoire: spell.grimoire }));
   }
   if (!isSort || res.sansTest || reussi) return;
   const domaine = auDomaineDuLancement(caster, spell, cat).domain?.id;

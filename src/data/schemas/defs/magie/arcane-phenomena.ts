@@ -8,6 +8,7 @@ import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire
 import { listeCle, ouvrirPortees } from '../../grammaire/collection-cle';
 import { chiffresDuTestSchema } from '../../grammaire/sort';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
+import { passifsDe, triggeredEffectSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { offresDuCatalogueSchema } from '../../grammaire/offre';
 import { diceSpecSchema } from '../../grammaire/valeurs/des';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
@@ -56,7 +57,9 @@ const scope = nommerChamps(z.strictObject({
 const testMod = nommerChamps(z.strictObject({
   tests: z.array(phenomenonTestSchema).min(1),
   /** Delta de DR appliqué au Test (borne BASSE quand `drMax` est présent). */
-  dr: z.number(),
+  dr: z.number().optional(),
+  /** Modificateur du jet lui-même, avant le dé. EERC 080 l.25 */
+  mod: z.number().optional(),
 
   drMax: z.number().optional(),
 
@@ -80,9 +83,11 @@ const testMod = nommerChamps(z.strictObject({
    *  cas général (AGENTS.md règle 7 ; #831). Comptée comme citation par `citationCoverage.mjs`. */
   maison: maisonSchema.optional(),
   source: sourceRefSchema,
-}), {
+}).refine((m) => (m.dr === undefined) !== (m.mod === undefined), { path: ['dr'], message: 'Un DR ou un modificateur du jet, exactement l’un des deux.' })
+  .refine((m) => m.mod === undefined || !m.surReussite, { path: ['mod'], message: 'Un modificateur du jet vaut avant le dé, jamais sur sa réussite.' }), {
   tests: { label: 'Tests' },
   dr: { label: 'DR' },
+  mod: { label: 'modificateur du jet' },
   drMax: { label: 'DR maximal' },
   drDie: { label: 'dé de DR', hint: 'Tiré à chaque Round, quand la scène n’écrit pas le DR' },
   scope: { label: 'portée' },
@@ -279,6 +284,10 @@ const doc = document(
       acces: conditionSurLaVue('Accès au phénomène').optional(),
       /** HEPG 44 l.195 */
       offres: offresDuCatalogueSchema.optional(),
+      /** VDM 92 l.17 */
+      passive: passifsDe().optional(),
+      /** VDM 92 l.17 */
+      effects: z.array(triggeredEffectSchema).refine((l) => l.every((e) => e.trigger === 'onHorloge'), { message: 'Un phénomène n’agit qu’à l’horloge.' }).optional(),
 
       tableId: ref(TABLES).optional(),
       draws: z.number().optional(),
@@ -305,6 +314,8 @@ const doc = document(
       overcastPerSpell: { label: 'surincantation par sort' },
       acces: { label: 'accès', hint: 'Ses modificateurs de Test ne jouent que pour qui la remplit' },
       offres: { label: 'Offres', hint: 'Ce qu’un héros peut y entreprendre hors combat' },
+      passive: { label: 'effets passifs', hint: 'Ce que subit chaque héros tant qu’il se tient au lieu' },
+      effects: { label: 'effets déclenchés', hint: 'Ce que l’horloge fait à chaque héros qui se tient au lieu' },
       tableId: { label: 'table' },
       draws: { label: 'tirages' },
       source: { label: 'source' },

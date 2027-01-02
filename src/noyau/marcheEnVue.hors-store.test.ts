@@ -8,6 +8,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { acheterAuMarche, aLaHalleDeTest, CONVOI_DE_TEST, marchander } from './cargaison.testkit';
 import { verserEnBourse } from './bourse.testkit';
+import { compagnieParId } from './compagnies';
 import { marcheEnVue, marcheSousLaSequence, partsDuGroupe } from './marcheEnVue';
 
 afterEach(() => effacerLesSurcharges());
@@ -37,11 +38,23 @@ it('le compte de l’achat : la base et ses variations font le total, que les pa
   expect(sommeDe(achat!.parts)).toBe(toBrass(achat!.total));
 });
 
+it('la halle ouverte par une autre compagnie montre les bourses de cette compagnie', () => {
+  const { getState, setState, heros: [groupe, autre] } = halle();
+  verserEnBourse(getState, setState, autre!.id, fromBrass(50000));
+  composer(getState, 10);
+  const s = getState(), c = compagnieParId(s, s.compagnieDuGroupe)!;
+  setState({
+    party: s.party.filter((h) => h.id === groupe!.id), landMarket: { ...s.landMarket!, compagnie: 'c2' },
+    compagnies: [c, { ...c, id: 'c2', label: 'C2', reserve: [{ heros: s.party.find((h) => h.id === autre!.id)!, lieu: null }] }],
+  });
+  expect(marcheEnVue(getState())!.achat!.parts.map((p) => p.heros)).toEqual([autre!.id]);
+});
+
 it('une dépense que nulle bourse ne couvre seule se partage entre les héros', () => {
   const { getState, setState, heros } = halle();
   verserEnBourse(getState, setState, heros[1].id, fromBrass(500));
-  const avoirs = partsDuGroupe(getState(), fromBrass(0)).map((p) => toBrass(p.bourse));
-  const parts = partsDuGroupe(getState(), fromBrass(avoirs[0] + 100));
+  const avoirs = partsDuGroupe(getState(), fromBrass(0), 'cargaison').map((p) => toBrass(p.bourse));
+  const parts = partsDuGroupe(getState(), fromBrass(avoirs[0] + 100), 'cargaison');
   expect(parts.map((p) => p.heros)).toEqual(heros.map((h) => h.id));
   expect(sommeDe(parts)).toBe(avoirs[0] + 100);
   expect(parts.every((p) => toBrass(p.part) > 0 && toBrass(p.part) <= toBrass(p.bourse))).toBe(true);

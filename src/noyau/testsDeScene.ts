@@ -241,7 +241,7 @@ export const TABLES = {
     [TEST_ETENDU]: entrepris((get, set, step) => {
       const test = garanti(step.meta?.testEtendu, step.id, 'Test étendu de l’étape');
       const rangees = garanti(step.participants, step.id, 'rangées du Test étendu');
-      const nomme = { label: garanti(step.label, step.id, 'libellé du Test étendu'), meneur: rangees[0].id };
+      const nomme = { label: garanti(step.label, step.id, 'libellé du Test étendu'), meneur: rangees[0].id, ...(estJete(rangees[0].result) ? { dr: rangees[0].result.sl } : {}) };
       const issue = progresDuRound(test, rangees, (id) => porteurParId(get(), id), get().catalogue);
       if (issue && test.maladresse && estJete(rangees[0].result) && issueDeTest(rangees[0].result, { requis: 0 }, get().catalogue).maladresse) {
         const meneur = garanti(porteurParId(get(), nomme.meneur), nomme.meneur, 'meneur du Test étendu');

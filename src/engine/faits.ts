@@ -286,7 +286,7 @@ export interface FaitDAmelioration extends FaitSurUneCible {
 }
 
 /** Ce que la cible désigne, sans rien acquérir : l'option d'un emplacement de carrière au choix, le Sort qu'un composant à
- *  lier sert, le Domaine d'un objet de sorcier, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.116 ; VDM 72 l.19 ; VDM 63 l.78 */
+ *  lier sert, celui qu'elle copie dans un grimoire, le Domaine d'un objet de sorcier, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.116 ; VDM 72 l.19 ; VDM 63 l.78 ; VDM 76 l.30-31 */
 export interface FaitDeDesignation extends FaitSurUneCible {
   genre: 'designation';
   valeur: 0;
@@ -294,6 +294,7 @@ export interface FaitDeDesignation extends FaitSurUneCible {
     | { quoi: 'creneau'; competence: RefDesignee }
     | { quoi: 'creneau'; talent: RefDesignee }
     | { quoi: 'composant'; objet: ObjetTenu; sort: { id: string } }
+    | { quoi: 'copie'; objet: ObjetTenu; sort: { id: string } }
     | { quoi: 'domaine'; objet: ObjetTenu; domaine: { id: string } }
     | { quoi: 'personne'; personne: Designe }
     | { quoi: 'nom'; nom: PlayerText };
@@ -309,6 +310,7 @@ export type Acquis =
   | { quoi: 'talent'; talent: RefDesignee; sortsOfferts?: number }
   | { quoi: 'talentQuitte'; talent: RefDesignee; sortsPerdus?: number }
   | { quoi: 'sort'; sort: RefDesignee; remise?: number; inclus?: true }
+  | { quoi: 'prodige'; prodige: RefDesignee }
   | { quoi: 'main' }
   | { quoi: 'maitrise'; objet: ObjetTenu }
   | { quoi: 'carriere'; carriere: Designe; niveau: number }
@@ -435,6 +437,8 @@ export type ConnaissanceDObjet =
   | { issue: 'sansAura'; valeur: 0 }
   /** Les Traits Dressé (`traits.json`) d'une bête. AA 68 l.5 */
   | { issue: 'dressageJuge'; valeur: 1; dressages: readonly { id: string }[] }
+  /** La fabrication d'un objet au rayon et son Défaut (`qualities.json`), s'il en porte un. LDB 60 l.42 */
+  | { issue: 'factureJugee'; valeur: 1; defauts: readonly { id: string }[] }
   /** `soupcons` : les Particularités (`qualities.json`) ajoutées à `suspectedQualities`. ADE II 21 l.50-52 */
   | { issue: 'meprise'; valeur: 0; soupcons?: readonly [{ id: string }, ...{ id: string }[]] }
   /** L'armure faite pour un autre qu'il a essayée. ADE3 22 l.13-33 */
@@ -642,10 +646,10 @@ export interface FaitDeChute extends FaitSurUneCible {
 
 /** Un ouvrage qui fait un objet du catalogue (`ouvrage`) ou mène un travail (`activite`) : le plan d'une invention achevé
  *  (`valeur` 1, `bonus` de DR à sa Construction) ou manqué (−1), l'Artisanat installé, `dr` à atteindre au Test étendu de son
- *  `metier`, ou perdu avant d'être achevé (−1), le travail commencé, l'un ou l'autre abandonné (−1) ; `rune`, celle qu'il grave sur l'objet. CRB 048 l.163-169 ;
- *  DPG 33 l.7 ; LDB 23 l.74 ; LSS 42 l.15-73 ; CRB 021 l.149 */
+ *  `metier`, ou perdu avant d'être achevé (−1), le travail commencé, l'un ou l'autre abandonné (−1) ; `pose`, la Qualité qu'il pose sur l'objet. CRB 048 l.163-169 ;
+ *  DPG 33 l.7 ; LDB 23 l.74 ; LSS 42 l.15-106 ; CRB 021 l.149 */
 export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage' } & (
-  | { ouvrage: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'> & { rune?: RefDesignee } } & ({ etape: 'planifie'; valeur: 1; bonus: number } | { etape: 'planifie'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'abandonne' | 'perdu'; valeur: -1 })
+  | { ouvrage: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'> & { pose?: RefDesignee } } & ({ etape: 'planifie'; valeur: 1; bonus: number } | { etape: 'planifie'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'abandonne' | 'perdu'; valeur: -1 })
   | { activite: { id: string } } & ({ etape: 'commence'; valeur: 1; dr: number } | { etape: 'abandonne'; valeur: -1 })
 );
 

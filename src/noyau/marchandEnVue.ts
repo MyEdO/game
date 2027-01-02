@@ -6,13 +6,6 @@
  * (`sellRefusal`), puis le lot (`devisDeVente`), son total et la vente (`marchand.vendre`). Prix en `Money`, ids du
  * marchand et des objets. Lecteur PUR, lu par la projection des hôtes (`hote/projection.ts`).
  */
-import {
-  betesDuRayon,
-  dressagesReconnus,
-  refusDeJugerLeDressage,
-  beteDeLArticle,
-  dressagesDe,
-} from './dressageAuMarche';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
@@ -31,6 +24,7 @@ import { catalogEntryOf } from '../engine/articles';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { ficheDeLArticle, contexteDAchat, devisDuPanier, lignesDAchat, type LigneDAchat, type MerchantState } from './etalDuMarchand';
 import { devisDeVente, sellGain, sellRefusal, unitesDeLEtal } from './merchantFlow';
+import { beteDeLArticle, betesDuRayon, dressagesDe, reconnuALArticle, refusDeJuger, sujetDuJugement } from './jugementAuMarche';
 import { totalDesBourses } from './bourseFlow';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres } from './choixDesFenetres';
@@ -43,15 +37,16 @@ import { effectifDeLaCompagnie } from './compagnies';
 import type { PlayerText } from '../i18n/playerText';
 import type { UniteAchetable } from '../data/schemas/merchants.types';
 import { type PrixAuCoffre } from './offreDuMarchand';
+import { fromBrass } from '../engine/money';
 
 /** Une bête à l'étal : son Mouvement, ses Blessures, et les Traits que l'acheteur lui voit, ceux de dressage quand l'échoppe les dit. */
 export interface BeteEnVue { mouvement: number | null; blessures: number | null; traits: Renvoyable[] }
 
 /** Un article de l'étal : son nom, sa quantité en stock, son prix unitaire (`null` : sans prix), ce que la réserve de la bande en donne, ce que le panier en
- *  tient, et son ajout au panier ; pour une bête, sa fiche (`BeteEnVue`), et quand l'échoppe ne dit pas son dressage
- *  (`merchants.json › betes`), ses Traits Dressé reconnus (`null` : pas encore) et le geste qui les juge ;
- *  `surCommande`, s'il se fabrique. AA 68 l.5 */
-export interface ArticleEnVue { id: string; nom: string; stock: number; prix: Money | null; coffre?: PrixAuCoffre; auPanier: number; recoursDeGuilde: boolean; surCommande?: LigneDAchat['surCommande']; ajouter: GesteFermable; bete?: BeteEnVue; dressage?: { reconnus: string[] | null; juger: GesteFermable } }
+ *  tient, et son ajout au panier ; pour une bête, sa fiche (`BeteEnVue`) ; ce qui se juge de lui, les Traits Dressé d'une bête quand
+ *  l'échoppe ne les dit pas (`merchants.json › betes`) ou le Défaut d'un objet, ce que le groupe en a reconnu (`null` : pas encore) et
+ *  le geste qui le juge ; `surCommande`, s'il se fabrique. AA 68 l.5 ; LDB 60 l.42 */
+export interface ArticleEnVue { id: string; nom: string; stock: number; prix: Money | null; coffre?: PrixAuCoffre; auPanier: number; recoursDeGuilde: boolean; surCommande?: LigneDAchat['surCommande']; ajouter: GesteFermable; bete?: BeteEnVue; jugement?: { sujet: 'dressage' | 'facture'; reconnus: string[] | null; juger: GesteFermable } }
 
 /** Une famille de l'étal, son nom de l'onglet (`nomCourt`) s'il est autre, et ses articles, du plus courant au plus rare puis par nom. */
 export interface FamilleEnVue { id: string; nom: string; nomCourt?: string; articles: ArticleEnVue[] }
@@ -68,13 +63,13 @@ export interface PossessionAVendre { uid: string; objet: string | null; nom: str
 /** Les possessions d'un héros. */
 export interface HerosVendeur { id: string; nom: PlayerText; possessions: PossessionAVendre[] }
 
-/** L'échoppe ouverte : l'id d'entité du marchand, la bourse du groupe, l'étal, le panier et la vente. */
+/** L'échoppe ouverte : l'id d'entité du marchand, la bourse du groupe, l'étal, le panier et la vente, ce que tient sa caisse (`null` : sans limite). */
 export interface MarchandEnVue {
   marchand: string;
   bourse: Money;
   etal: FamilleEnVue[];
   panier: { lignes: LigneDuPanierEnVue[]; total: Money; coffre: PrixAuCoffre[]; payer: GesteFermable };
-  vente: { heros: HerosVendeur[]; cours: ReturnType<typeof coursDuProchain>; total: Money; vendre: GesteFermable };
+  vente: { heros: HerosVendeur[]; cours: ReturnType<typeof coursDuProchain>; total: Money; caisse: Money | null; vendre: GesteFermable };
 }
 
 /** Le choix `axe` de l'échoppe à la valeur `valeur`. */
@@ -126,6 +121,13 @@ function etalDe(s: Jeu, m: MerchantState, cat: Catalogue): FamilleEnVue[] {
     .sort((a, b) => rangDeRarete(a.id, cat) - rangDeRarete(b.id, cat) || a.nom.localeCompare(b.nom));
   const betes = new Set(betesDuRayon(m, cat));
   const annoncees = entreeDe('merchants', m.archetype, cat)?.betes ?? [];
+  const jugementDe = (l: (typeof lignes)[number]): ArticleEnVue['jugement'] => {
+    const sujet = l.qty > 0 && !annoncees.some((b) => b === l.id) ? sujetDuJugement(l.id, cat) : null;
+    return sujet ? {
+      sujet, reconnus: reconnuALArticle(s, m, l.id, cat)?.map((q) => refLabel(sujet === 'dressage' ? 'traits' : 'qualities', q, undefined, cat)) ?? null,
+      juger: { geste: choix('jugerLArticle', l.id), refus: refusDeJuger(s, m, l.id, cat) },
+    } : undefined;
+  };
   const beteEnVue = (id: string, dressees: boolean): BeteEnVue => {
     const { char, traits = [] } = beteDeLArticle(id, cat), dressages = dressagesDe(id, cat);
     return { mouvement: char.M ?? null, blessures: char.B ?? null, traits: [...(dressees ? dressages : []), ...(traits ?? []).filter((x) => !dressages.some((d) => d.id === x.id))].map((x) => renvoyable('traits', x.id, traitLisible(x, undefined, cat), cat)) };
@@ -141,10 +143,7 @@ function etalDe(s: Jeu, m: MerchantState, cat: Catalogue): FamilleEnVue[] {
     ...(l.surCommande ? { surCommande: l.surCommande } : {}),
     ajouter: { geste: choix('ajouterAuPanier', l.id), refus: l.refus },
     ...(betes.has(l.id) ? { bete: beteEnVue(l.id, annoncees.some((b) => b === l.id)) } : {}),
-    ...(betes.has(l.id) && !annoncees.some((b) => b === l.id) ? { dressage: {
-      reconnus: dressagesReconnus(s, m, l.id, cat)?.map((d) => refLabel('traits', d, undefined, cat)) ?? null,
-      juger: { geste: choix('jugerLeDressage', l.id), refus: refusDeJugerLeDressage(s, m, l.id, cat) },
-    } } : {}),
+    jugement: jugementDe(l),
   });
   return cat['merchantFamilies.json'].flatMap((f): FamilleEnVue[] => {
     const siens = lignes.filter((l) => familleDeLArticle(l.id, cat) === f.id);
@@ -201,6 +200,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
       })),
       cours: coursDuProchain(s, m, resolveTrapping),
       total: vente.total,
+      caisse: m.caisse === undefined ? null : fromBrass(m.caisse),
       vendre: { geste: choix('vendre', true), refus: vente.refus },
     },
   };

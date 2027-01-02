@@ -245,7 +245,7 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
   /** Fréquence des Sorts partis sur les cent dés du jet réel. */
   const frequence = (w: Combatant, extraMod: number, sea = {}) => {
     let partis = 0;
-    for (let r = 1; r <= 100; r++) if (resolveCasting(w, spellDe(SORT_A.id), d100(deFixe(r)), undefined, extraMod, sea as never, undefined, {}, undefined, g().catalogue).cast) partis++;
+    for (let r = 1; r <= 100; r++) if (resolveCasting(w, spellDe(SORT_A.id), d100(deFixe(r)), undefined, extraMod, sea as never, {}, undefined, g().catalogue).cast) partis++;
     return partis / 100;
   };
   const TEMPETE = { atSea: true, wind: 'violente-tempete' };
@@ -290,7 +290,7 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
     const ni = garanti(niSansFocalisation(sort, w, {}, cat), sort.id, 'NI du sort');
     const cle = (c: Combatant) => JSON.stringify([c.focus?.dr ?? 0, (c.items ?? []).map((it) => it.niReserve)]);
     const pas = new Map<string, { apres: Combatant; cle: string }[]>();
-    const jets = Array.from({ length: 100 }, (_, i) => resolveFocus(w, sort, deFixe(i + 1), undefined, atSea, 0, {}, {}, cat));
+    const jets = Array.from({ length: 100 }, (_, i) => resolveFocus(w, sort, deFixe(i + 1), undefined, atSea, 0, {}, cat));
     const depuis = (c: Combatant) => jets.map((jet) => {
       const { dr, malepierreConsumed } = drDuJetDeFocalisation(c, sort, { success: jet.success, sl: jet.sl ?? 0 }, atSea, {}, cat);
       const { total } = progresDeFocalisation(sort, { ...jet, dr }, c, ni, cat);
@@ -377,7 +377,7 @@ describe('le DR d’un effet du lanceur entre une fois à chaque jet de magie (C
     const chance = (activeEffects: ActiveEffect[]) => {
       const w = lanceur({ activeEffects });
       let partis = 0;
-      for (let r = 1; r <= 100; r++) if (resolveCasting(w, spellDe(SORT_A.id), r, undefined, 0, {}, undefined, {}, undefined, g().catalogue).cast) partis++;
+      for (let r = 1; r <= 100; r++) if (resolveCasting(w, spellDe(SORT_A.id), r, undefined, 0, {}, {}, undefined, g().catalogue).cast) partis++;
       expect(castLandProbability(w, spellDe(SORT_A.id), { env: {} }, g().catalogue)).toBe(partis / 100);
       return partis;
     };
@@ -448,7 +448,7 @@ for (const [edition, fond] of [['4e', undefined], ['5e', catalogueDuJeu5e]] as c
 
     it('l’Incantation est refusée avant le dé, dont un 03 lancerait le Sort', () => {
       const facile = { ...sortDe(SORT_A.id), cn: 0 };
-      expect(resolveCasting(muet(), facile, d100(deFixe(3)), undefined, 0, undefined, undefined, {}, undefined, g().catalogue).cast, 'prémisse : le 03 réussit').toBe(true);
+      expect(resolveCasting(muet(), facile, d100(deFixe(3)), undefined, 0, undefined, {}, undefined, g().catalogue).cast, 'prémisse : le 03 réussit').toBe(true);
       const { w, h } = auCombat(muet());
       expect(refusDuLancer(g(), w, h, sortDe(SORT_A.id))).toMatchObject({ motif: 'incantationBloquee', par: 'Langue amputée' });
       castSpell(g, banc.setState, w, h, SORT_A.id, null);

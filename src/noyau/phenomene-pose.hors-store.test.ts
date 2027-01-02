@@ -1,6 +1,6 @@
 /**
  * L'op `phenomene` : ce qu'elle pose ou neutralise dans les Tests de magie, pour son porteur ou pour tout le lieu, le
- * temps de l'effet. HEPG 42 l.51-53, l.81 ; TOS 27 l.44
+ * temps de l'effet, ou tant qu'un présent le porte en Trait. HEPG 42 l.51-53, l.81 ; TOS 27 l.44 ; EERC 080 l.25
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SpellData } from '../data';
@@ -15,6 +15,7 @@ import type { Scene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lignesDuTestDeMagie } from '../engine/testDeMagie';
 import { refusDuLancer } from './combat/incantation';
+import { castContextMods } from './combat/contexteDuSort';
 import { magieDuLieu } from './magieDuLieu';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { emptyScene } from './monde/sceneNeuve';
@@ -23,8 +24,9 @@ const EFFET = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: '
 const SORT = (id: string, domaine: string) => sortDeTest(id, { cn: 2, domain: { id: domaine }, duration: { kind: 'rounds', value: 3 }, effects: EFFET } as Partial<SpellData>);
 const BETE = SORT('sort-de-bete-du-phenomene', 'bete');
 const CIEUX = SORT('sort-des-cieux-du-phenomene', 'cieux');
+const MORT = SORT('sort-de-mort-du-phenomene', 'mort');
 const PRIERE = sortDeTest('priere-du-phenomene', { famille: 'beni', cn: undefined, effects: EFFET } as Partial<SpellData>);
-poserLesSorts(BETE, CIEUX, PRIERE);
+poserLesSorts(BETE, CIEUX, MORT, PRIERE);
 
 /** Le catalogue vivant, plus un appui, une pierre et un Vent unique de fixture. */
 function catalogue(): Catalogue {
@@ -106,6 +108,37 @@ describe('un phénomène neutralisé', () => {
     aLaPierre();
     poser(b, { neutralise: ['pierre' as never] });
     expect([dr(a, BETE), dr(b, BETE)]).toEqual([[2, -2], [-2]]);
+  });
+});
+
+describe('un phénomène porté en Trait : Imprégné de mort (EERC 080 l.25)', () => {
+  const PORTEUR = { traits: [{ id: 'impregne-de-mort' }], pos: { x: 100, y: 5 } };
+  /** Ce que le lanceur, à `metres` du porteur, gagne au jet puis à sa réussite. */
+  const pese = (sort: typeof BETE, metres: number, porteur: object = {}) => {
+    g().chargerLeProjet({ scenes: [{ ...emptyScene('plaine', 200, 20), metersPerTile: 2 } as Scene], entryId: 'plaine', projet: null });
+    const combatants = [{ ...mage('a'), pos: { x: 100 - metres / 2, y: 5 } }, { ...mage('b'), ...PORTEUR, ...porteur }];
+    banc.setState({ battle: { combatants, log: [], order: ['a', 'b'], turn: 0, round: 1 } } as never);
+    [a] = g().battle!.combatants;
+    const env = magieDuLieu(g(), a);
+    return [
+      castContextMods(g(), a, a, sort as SpellData, undefined, g().catalogue).mods.filter((l) => l.ref?.category === 'arcanePhenomena').map((l) => l.value),
+      lignesDuTestDeMagie(a, 'incantation', 'reussite', { env, spell: sort }, g().catalogue).filter((l) => l.ref?.category === 'arcanePhenomena').map((l) => l.dr),
+    ];
+  };
+
+  it('à 80 m ou moins, la Mort réussit de 1 DR de plus et les Cieux se lancent à −10 ; plus loin, et pour tout autre Vent, rien', () => {
+    expect([pese(MORT, 80), pese(CIEUX, 80), pese(BETE, 80), pese(PRIERE, 80)]).toEqual([[[], [1]], [[-10], []], [[], []], [[], []]]);
+    expect([pese(MORT, 84), pese(CIEUX, 84)]).toEqual([[[], []], [[], []]]);
+  });
+
+  it('hors combat, suit le groupe de son porteur', () => {
+    banc.setState((s) => ({ battle: null, party: [s.party[0], { ...mage('b'), ...PORTEUR, pos: undefined }] }) as never);
+    g().chargerLeProjet({ scenes: [emptyScene('plaine', 20, 20) as Scene], entryId: 'plaine', projet: null });
+    expect(magieDuLieu(g(), g().party[0]).poses).toMatchObject([{ id: 'impregne-de-mort' }]);
+  });
+
+  it('s’éteint avec son porteur', () => {
+    expect(pese(CIEUX, 10, { wounds: 0, conditions: [{ id: 'inconscient', stacks: 1 }] })).toEqual([[], []]);
   });
 });
 

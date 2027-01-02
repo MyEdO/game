@@ -380,6 +380,36 @@
     "refus": {
      "texte": "Les vôtres écrivent aux Princes marchands."
     }
+   },
+   "battre-de-la-fausse-monnaie": {
+    "contexts": []
+   },
+   "changement-de-carriere": {
+    "contexts": []
+   },
+   "consulter-le-thaumodivinator": {
+    "contexts": []
+   },
+   "consulter-les-archives": {
+    "contexts": []
+   },
+   "contrefaire-des-papiers": {
+    "contexts": []
+   },
+   "contrefaire-une-oeuvre": {
+    "contexts": []
+   },
+   "etudier-une-oeuvre": {
+    "contexts": []
+   },
+   "graver-un-moule-a-monnaie": {
+    "contexts": []
+   },
+   "retoucher-un-objet": {
+    "contexts": []
+   },
+   "vendre-une-copie": {
+    "contexts": []
    }
   },
   "creatures": {
@@ -1254,7 +1284,31 @@
        40
       ]
      }
-    }
+    },
+    "effects": [
+     {
+      "trigger": "onHorloge",
+      "tousLes": {
+       "minutes": 11520
+      },
+      "on": "soi",
+      "memeRange": true,
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+         {
+          "op": "corruptionExposure",
+          "niveau": "majeure",
+          "nature": "physique"
+         }
+        ]
+       }
+      }
+     }
+    ]
    },
    "malepierre-raffinee": {
     "icon": "objet/cristal",
@@ -1273,7 +1327,31 @@
        40
       ]
      }
-    }
+    },
+    "effects": [
+     {
+      "trigger": "onHorloge",
+      "tousLes": {
+       "minutes": 11520
+      },
+      "on": "soi",
+      "memeRange": true,
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+         {
+          "op": "corruptionExposure",
+          "niveau": "moderee",
+          "nature": "physique"
+         }
+        ]
+       }
+      }
+     }
+    ]
    },
    "joyau": {
     "icon": "objet/joyau"

@@ -1,6 +1,8 @@
 /** Les ops de l’Activité, de la route, de l’entreprise et du navire. */
+import { refuserLaRangeeInconnue } from './rangees';
 import { opJaugeDe } from './opJauge';
 import { DECLARATIONS_DE_LA_DETTE } from './opsDeLaDette';
+import { testANommer } from './testNeuf';
 import { opModificateurDActiviteSchema, opVivresGatesSchema } from './opsDActivite';
 import { nommerChamps, nommerNoeud, variante } from '../meta';
 import { z } from 'zod';
@@ -34,7 +36,6 @@ import {
   gesteDeRivaliteSchema,
   refuserSansQuota,
   sourceNommeeSchema,
-  refuserLaRangeeInconnue,
   refuserLeCritiqueDeCoqueInconnu,
   nomDOpCargaison,
   nomDOpEquipage,
@@ -43,7 +44,7 @@ import {
   nomDOpProvisions,
   controleDuVivreDeCale,
 } from './valeursDOp';
-import { sourceNeuveSchema } from './tests';
+import { sourceNeuveSchema, testAuChoixSchema } from './tests';
 import { conditionSchema } from './conditions';
 
 /** Les ops de l’Activité, de la route, de l’entreprise et du navire. */
@@ -143,6 +144,14 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   activiteOfferte: nommerChamps(z.strictObject({ op: z.literal('activiteOfferte'), activites: refs('activity', { min: 1 }).optional(), auFamilier: z.literal(true).optional(), parLEntreprise: z.literal(true).optional(), malgreLaDette: z.literal(true).optional(), parTalent: z.literal(true).optional() })
     .refine((o) => (o.activites === undefined) === (o.auFamilier === true), { message: 'activiteOfferte : `activites` au héros, ou `auFamilier`, dont l’espèce dit les Activités.' })
     .refine((o) => !o.auFamilier || !(o.parLEntreprise || o.malgreLaDette || o.parTalent), { message: 'activiteOfferte : un familier n’a ni Entreprise ni ouvrage.' }), { op: { label: "opération" }, activites: { label: "Activités au choix", texte: { regime: "technique" }, neuve: [''] }, auFamilier: { label: "au familier visé" }, parLEntreprise: { label: "par une Source de son Entreprise" }, malgreLaDette: { label: "malgré la dette" }, parTalent: { label: "pour l’ouvrage qu’un Talent mène sans atelier" } }),
+  /** Le Test de l'Activité `activite`, sur `test` au lieu du sien : ses issues jouées sur la cible (`epreuveDeLActivite`), un seul par jour de jeu.
+   *  VDM 19 l.15, l.67, l.101, l.114 */
+  testDActivite: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('testDActivite'), activite: ref('activity'), test: testAuChoixSchema }), (lire) => {
+    const cat = lire.catalogueLu('activity');
+    return (o, ctx) => { const visee = entreeDe('activities', o.activite.id, cat()); if (visee && visee.flow?.kind !== 'test') ctx.addIssue({ code: 'custom', path: ['activite'], message: `« ${o.activite.id} » n’a pas de Test à jouer.` }); };
+  }), { op: { label: "opération" }, activite: { label: "Activité", neuve: { id: '' } }, test: { label: "Test joué à sa place", neuve: testANommer() } }),
+  /** Le héros visé quitte le groupe hors rencontre (`laisserPartirLesSortants`) et n'est plus joué. VDM 19 l.102 */
+  quitterLeGroupe: nommerChamps(z.strictObject({ op: z.literal('quitterLeGroupe') }), { op: { label: "opération" } }),
   /** CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 ; MyEdO/game#7489 */
   modificateurDActivite: opModificateurDActiviteSchema,
   /** CRB 046 l.81 ; LDB 22 l.32 */
@@ -172,8 +181,15 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
    *  LSS 35 l.65 ; LSS 38 l.98-118 */
   perilDuLieu: nommerChamps(z.strictObject({ op: z.literal('perilDuLieu'), acte: acteDeRisqueSchema, plus: z.number().int().min(1).optional() }),
     { op: { label: "opération" }, acte: { label: "acte" }, plus: { label: "score ajouté" } }),
-  /** Le bateau de la descente en cours subit ce péril, survenu. SYL 09 l.135-137 */
-  perilDuBateau: nommerChamps(z.strictObject({ op: z.literal('perilDuBateau'), peril: ref('riverPeril') }), { op: { label: "opération" }, peril: { label: "péril", texte: { regime: "technique" } } }),
+  /** Le bateau de la descente en cours affronte le péril `peril`, survenu ; sans lui, l'écueil où menait le faux nautonier du jour
+   *  (`RiverDayContext.ecueil`). `abord` : derrière un faux nautonier, sans nautonier, ou jeté sur l'écueil. SYL 09 l.135-137 ; MSRC 42 l.9-21 */
+  perilDuBateau: nommerChamps(z.strictObject({
+    op: z.literal('perilDuBateau'), peril: ref('riverPeril').optional(),
+    abord: enumNomme({ imposteur: 'Derrière un faux nautonier', sansNautonier: 'Sans nautonier', heurte: 'Jeté sur l’écueil' }).optional(),
+  }).refine((o) => o.peril !== undefined || (o.abord !== undefined && o.abord !== 'imposteur'), { message: 'Sans péril, l’abord dit ce que devient l’écueil du jour' }),
+  { op: { label: "opération" }, peril: { label: "péril", hint: "Vide : l’écueil où menait le faux nautonier du jour", texte: { regime: "technique" } }, abord: { label: "abord", neuve: 'heurte' } }),
+  /** Le groupe abandonne toute sa cargaison, sur chacun de ses porteurs (`abandonnerLaCargaison`, `noyau/carriers.ts`). MSRC 42 l.15 */
+  cederLaCargaison: nommerChamps(z.strictObject({ op: z.literal('cederLaCargaison') }), { op: { label: "opération" } }),
   /** Le trajet en cours prend un jour de retard, ou `heures` : sur terre, l'horloge, l'Exposition et la contagion de ce temps
    *  de route ; sur le fleuve, des heures de la journée. LDB 51 l.215 ; MSRC 25 l.39 */
   jourDeRetard: nommerChamps(z.strictObject({ op: z.literal('jourDeRetard'), heures: z.number().int().min(1).optional() }), { op: { label: "opération" }, heures: { label: "heures perdues", hint: "Absentes : un jour entier" } }),

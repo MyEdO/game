@@ -113,7 +113,8 @@ export const OPS_DES_ETATS = {
     // Force d'évasion (Empêtré « se libérer » — LDB 16 l.66) : résolue MAINTENANT contre le
     // référent (le lanceur pour un sort) et FIGÉE sur l'entrée d'État → le flux de récupération
     // l'opposera, même si le lanceur n'est plus en jeu.
-    const escape = o.escapeStrength != null && typeof o.escapeStrength !== 'string' ? Math.max(0, formuleDuCtx(o.escapeStrength, sujets, ctx)) : undefined;
+    const entrave = typeof o.escapeStrength === 'object' && 'indiceOu' in o.escapeStrength ? o.escapeStrength.indiceOu : o.escapeStrength;
+    const escape = entrave != null && typeof entrave !== 'string' ? Math.max(0, formuleDuCtx(entrave, sujets, ctx)) : undefined;
     const threshold = o.escapeThreshold != null ? Math.max(0, formuleDuCtx(o.escapeThreshold, sujets, ctx)) : undefined;
     const struggleDamage = o.struggleDamage != null ? Math.max(0, formuleDuCtx(o.struggleDamage, sujets, ctx)) : undefined;
     // Durée PORTÉE par l'op, résolue UNE fois ici : horloge (minutes/heures depuis `ctx.now`) ou
@@ -124,7 +125,7 @@ export const OPS_DES_ETATS = {
     const rounds = clockMin == null && o.durationRounds != null ? formuleDuCtx(o.durationRounds, sujets, ctx) : undefined;
     const poseDeLOp: PoseDEtat = {
       ...((reserve || blesseParMagie()) && { magique: true as const }), ...(epargne && subiDeMagie() && domaineDeLaSource(sourceDuCtx(ctx), cat) !== epargne.domain.id && { blesse: true as const }), pionDistinct: o.pionDistinct, deverrouillerSeulement: o.deverrouillerSeulement, critiqueId: ctx.critiqueId, regenerable: ctx.regenerable,
-      escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulty: o.difficulty, emplacement: o.emplacement?.id,
+      escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulty: o.difficulty, emplacement: o.emplacement?.id, parole: o.parLaParole && garanti(ctx.caster, o.op, 'qui parle').id,
       // LDB 62 l.256 ; CRB 086 l.238
       armeQuiEntrave: ctx.weapon && escape != null && ['qualite', 'objet'].includes(sourceDuCtx(ctx)?.kind ?? '') ? armeTenueDe(ctx.weapon, ctx.caster?.weapons ?? []).uid : undefined,
       causeDInconscience: ctx.origineDuCoup ?? (sourceDuCtx(ctx)?.kind === 'sort' ? 'sort' : undefined),

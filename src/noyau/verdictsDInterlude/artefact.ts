@@ -3,7 +3,7 @@ import { objetsAuMonde } from '../../engine/capabilities';
 import { placeDuHeros, herosPlaces } from '../compagnies';
 import { findTrappingEnVente } from '../../data/schemas/catalogue/objets';
 import { qualiteRefusee, qualiteSuperflue } from '../../engine/qualities/dispatch';
-import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { coutDesMateriaux } from '../opsDIntermede';
@@ -21,10 +21,11 @@ import { canCastFromGrimoire, learnableSpells, rituelJouable } from '../../engin
 import { sortsConnus } from '../../engine/sortsDuPnj';
 import { sortDeLaFiche } from '../../engine/lecture';
 import { fromBrass } from '../../engine/money';
-import { composantsDeLOuvrage, ouvrageDArtisanat, porteUnSort, viseUnGroupe, prisesDesComposants } from '../../engine/activities';
+import { composantsDeLOuvrage, craftSpecOf, ouvrageDArtisanat, porteUnSort, viseUnGroupe, prisesDesComposants } from '../../engine/activities';
 import type { ActivityDef } from '../../engine/equipageDEtape';
 import type { ComposantEssentiel } from '../../engine/activities';
-import { runesApprises, ouvrageDeRuneDe } from '../../engine/ouvrages';
+import { ouvrageDePoseDe, qualitesDePose } from '../../engine/ouvrages';
+import type { OuvrageDePose } from '../../data/schemas/grammaire/ouvrage';
 import { outOfTradeReason } from '../../engine/disponibilite';
 import { animauxDuHeros } from '../dressage';
 import { refusDeBourse } from '../bourseFlow';
@@ -44,7 +45,7 @@ import {
   refusDeCibleDesEffets,
   valeurDeLaVoie,
 } from './ouvrages';
-import { refusDuMetier, metierDeLOuvrage, materiauxOfferts } from './metier';
+import { refusDuMetier, refusDuMetierDeLaPose, metierDeLOuvrage, materiauxOfferts } from './metier';
 import { savoirDeLaMagie } from './specialisations';
 import type { CompositionDActivite } from './composition';
 import { herosDe } from './etat';
@@ -120,56 +121,69 @@ export function refusDArtisanat(
   return refusDeBourse(h, fromBrass(coutDesMateriaux(s, spec.materialsBrass)), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout }));
 }
 
-/** Ce qui empêche `objet` de recevoir la rune `rune` (`qualiteSuperflue`), sans rien dire de ce que le groupe en ignore. */
-const refusDeRecevoir = (objet: ItemInstance, rune: string, cat: Catalogue): RaisonDuRefus | null =>
-  qualiteSuperflue(telQueSu(objet), { id: rune }, cat) ?? (qualiteSuperflue(objet, { id: rune }, cat) && { motif: 'proprieteInconnue' });
+/** Ce qui empêche `objet` de recevoir la Qualité `qualite` (`qualiteSuperflue`), sans rien dire de ce que le groupe en ignore. */
+const refusDeRecevoir = (objet: ItemInstance, qualite: string, cat: Catalogue): RaisonDuRefus | null =>
+  qualiteSuperflue(telQueSu(objet), { id: qualite }, cat) ?? (qualiteSuperflue(objet, { id: qualite }, cat) && { motif: 'proprieteInconnue' });
 
-/** Ce qui empêche `graveur` de graver la rune `rune` sur l'objet possédé `objet`, ou `null` : l'objet, avec ce que tout héros
- *  y grave déjà (`refusDeRecevoir`), ou une rune dont aucun argument ne s'offre au graveur (`argumentsDeLaRune`).
- *  DPG 33 l.17, l.29-33, l.43 ; DPG 34 l.53 */
-export function refusDeLaRuneAGraver(s: EtatDInterlude, graveur: Combatant, objet: ItemInstance, rune: string): RaisonDuRefus | null {
-  const enCours = herosPlaces(s).flatMap((h) => h.ouvrages ?? []).flatMap((o) => (o.rune?.objet.uid === objet.uid ? [{ id: o.rune.id }] : []));
-  return refusDeRecevoir({ ...objet, qualities: [...objet.qualities, ...enCours] }, rune, catalogueDu(s))
-    ?? (argumentsDeLaRune(graveur, rune, catalogueDu(s))?.length === 0 ? { motif: 'sansRancuneDeSang', qui: nomDe(graveur), qualite: { id: rune } } : null);
+/** L'exemplaire `uid` que possède un héros des places jouées (`exemplairesDuHeros`), où qu'il soit. */
+export const exemplaireDuGroupe = (s: EtatDInterlude, uid: string): ItemInstance | undefined =>
+  herosPlaces(s).flatMap((h) => exemplairesDuHeros(s, h)).find((i) => i.uid === uid);
+
+/** Ce qui empêche `artisan` de poser la Qualité `qualite` sur l'objet possédé `objet`, ou `null` : l'objet, avec ce que tout
+ *  héros y pose déjà (`refusDeRecevoir`), ou une rune dont aucun argument ne s'offre à lui (`argumentsDeLaRune`).
+ *  DPG 33 l.17, l.29-33, l.43 ; DPG 34 l.53 ; LSS 42 l.95 */
+export function refusDeLaQualiteAPoser(s: EtatDInterlude, artisan: Combatant, objet: ItemInstance, qualite: string): RaisonDuRefus | null {
+  const enCours = herosPlaces(s).flatMap((h) => h.ouvrages ?? []).flatMap((o) => (o.pose?.objet.uid === objet.uid ? [{ id: o.pose.id }] : []));
+  return refusDeRecevoir({ ...objet, qualities: [...objet.qualities, ...enCours] }, qualite, catalogueDu(s))
+    ?? (argumentsDeLaRune(artisan, qualite, catalogueDu(s))?.length === 0 ? { motif: 'sansRancuneDeSang', qui: nomDe(artisan), qualite: { id: qualite } } : null);
 }
 
-/** Les exemplaires de `h` (`exemplairesDuHeros`), ses engins compris, dont une rune apprise admet la forme (`runesApprises`,
- *  `qualiteRefusee`), gravables ou fermés par une autre règle. DPG 33 l.7, l.29 */
-const objetsAGraver = (s: EtatDInterlude, h: Combatant, cat: Catalogue): ItemInstance[] => {
-  const apprises = runesApprises(h, cat);
-  return exemplairesDuHeros(s, h).filter((i) => i.trappingId !== undefined && !i.destroyed && apprises.some((id) => qualiteRefusee(i, id, cat)?.motif !== 'runeHorsForme'));
-};
+/** Les exemplaires de `h` (`exemplairesDuHeros`) où `o` pose une Qualité, ouverts ou fermés par une autre règle : d'une gravure,
+ *  ses engins compris, ceux dont une rune apprise admet la forme (`qualiteRefusee`) ; d'une retouche, ceux qu'un artisan sait
+ *  faire (`craftSpecOf`). DPG 33 l.7, l.29 ; LSS 42 l.95-104 */
+function supportsDePose(s: EtatDInterlude, h: Combatant, o: OuvrageDePose, cat: Catalogue): ItemInstance[] {
+  const apprises = qualitesDePose(o, h, cat);
+  const admis = (i: ItemInstance) => {
+    if (o.cote === 'rune') return apprises.some((id) => qualiteRefusee(i, id, cat)?.motif !== 'runeHorsForme');
+    const fiche = entreeDe('trappings', i.trappingId, cat);
+    return !!fiche && craftSpecOf(fiche, 1, cat) !== null;
+  };
+  return exemplairesDuHeros(s, h).filter((i) => i.trappingId !== undefined && !i.destroyed && admis(i));
+}
 
-/** Refus d'engager la gravure que compose `c` : la geôle, l'accueil, le Métier et ses outils (`refusDuMetier`) ; `h` n'a aucun
- *  objet à graver (`objetsAGraver`) ; l'objet, la rune et l'argument qu'elle demande, à choisir quand la composition se conclut ;
- *  un objet qui ne reçoit aucune de ses runes, ou pas celle-là (`refusDeLaRuneAGraver`). DPG 33 l.7, l.17-19, l.29-33, l.43 ;
- *  DPG 34 l.53, l.295 */
-export function refusDeGraver(s: EtatDInterlude, h: Combatant, def: ActivityDef, c: Pick<CompositionDActivite, 'cibles' | 'atouts'>, conclue: boolean): RaisonDuRefus | null {
+/** Refus d'engager la pose `o` que compose `c` : la geôle, l'accueil, le Métier et ses outils (`metierDeLaPose`) ; `h` n'a aucun
+ *  objet à travailler (`supportsDePose`) ; l'objet, la Qualité et l'argument qu'elle demande, à choisir quand la composition se
+ *  conclut ; un objet qui n'en reçoit aucune, ou pas celle-là (`refusDeLaQualiteAPoser`). DPG 33 l.7, l.17-19, l.29-33, l.43 ;
+ *  DPG 34 l.53, l.295 ; LSS 42 l.95-104 */
+export function refusDEngagerLaPose(s: EtatDInterlude, h: Combatant, def: ActivityDef, o: OuvrageDePose, c: Pick<CompositionDActivite, 'cibles' | 'atouts'>, conclue: boolean): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const { itemUid, groupId } = c.cibles;
-  const objets = objetsAGraver(s, h, cat);
-  const refus = refusDeLaGeole(s, h.id) ?? refusAvantLesActivites(s, h.id) ?? refusDAccueil(s, h.id, def.id) ?? refusDuMetier(s, h, def, undefined)
-    ?? refusDeCible(objets.map((i) => i.uid), itemUid, { motif: 'aucunObjetAGraver', qui: nomDe(h) }, { motif: 'choixAFaire', choix: 'objet' }, conclue || itemUid !== undefined);
+  const objets = supportsDePose(s, h, o, cat);
+  const refus = refusDeLaGeole(s, h.id) ?? refusAvantLesActivites(s, h.id) ?? refusDAccueil(s, h.id, def.id) ?? refusDuMetierDeLaPose(s, h, def, undefined)
+    ?? refusDeCible(objets.map((i) => i.uid), itemUid, { motif: o.cote === 'rune' ? 'aucunObjetAGraver' : 'aucunObjetARetoucher', qui: nomDe(h) }, { motif: 'choixAFaire', choix: 'objet' }, conclue || itemUid !== undefined);
   const objet = objets.find((i) => i.uid === itemUid);
   if (refus || !objet) return refus;
-  const apprises = runesApprises(h, cat);
-  const refusees = apprises.flatMap((id) => refusDeLaRuneAGraver(s, h, objet, id) ?? []);
-  if (refusees.length === apprises.length) return refusees.find((r) => r.motif !== 'runeHorsForme') ?? refusees[0];
-  const [rune, ...autres] = c.atouts;
-  if (rune === undefined && !conclue) return null;
-  if (rune === undefined || autres.length || !apprises.includes(rune)) return { motif: 'choixAFaire', choix: 'rune' };
-  const groupes = argumentsDeLaRune(h, rune, cat);
+  const metier = refusDuMetierDeLaPose(s, h, def, objet);
+  if (metier) return metier;
+  const choix = o.cote === 'rune' ? 'rune' : 'atout';
+  const offertes = qualitesDePose(o, h, cat);
+  const refusees = offertes.flatMap((id) => refusDeLaQualiteAPoser(s, h, objet, id) ?? []);
+  if (refusees.length === offertes.length) return refusees.find((r) => r.motif !== 'runeHorsForme') ?? refusees[0];
+  const [qualite, ...autres] = c.atouts;
+  if (qualite === undefined && !conclue) return null;
+  if (qualite === undefined || autres.length || !offertes.includes(qualite)) return { motif: 'choixAFaire', choix };
+  const groupes = argumentsDeLaRune(h, qualite, cat);
   const argumentManque = !!groupes && (groupId === undefined ? conclue : !groupes.includes(groupId));
-  return refusDeLaRuneAGraver(s, h, objet, rune) ?? (argumentManque ? { motif: 'choixAFaire', choix: 'groupe' } : null);
+  return refusDeLaQualiteAPoser(s, h, objet, qualite) ?? (argumentManque ? { motif: 'choixAFaire', choix: 'groupe' } : null);
 }
 
-/** Refus de la séance qui grave une rune sur un objet que nul héros n'a plus (`exemplairesDuHeros`), brisé, ou qui ne la reçoit
- *  plus (`refusDeRecevoir`) ; `null` d'un autre ouvrage. LDB 23 l.100 ; DPG 33 l.7, l.17 */
-export function refusDeLObjetGrave(s: EtatDInterlude, { rune }: OuvrageEnCours): RaisonDuRefus | null {
-  if (!rune) return null;
-  const objet = herosPlaces(s).flatMap((x) => exemplairesDuHeros(s, x)).find((i) => i.uid === rune.objet.uid);
-  if (!objet) return refusDuHerosPorteur(s, rune.objet.uid) ?? { motif: 'objetSansPorteur' };
-  return objet.destroyed ? { motif: 'objetBrise' } : refusDeRecevoir(objet, rune.id, catalogueDu(s));
+/** Refus d'avancer la `pose` d'un ouvrage : un objet que nul héros n'a plus (`exemplaireDuGroupe`), brisé, ou qui ne reçoit plus
+ *  la Qualité (`refusDeRecevoir`) ; `null` d'un autre ouvrage. LDB 23 l.100 ; DPG 33 l.7, l.17 */
+export function refusDeLObjetTravaille(s: EtatDInterlude, { pose }: Pick<OuvrageEnCours, 'pose'>): RaisonDuRefus | null {
+  if (!pose) return null;
+  const objet = exemplaireDuGroupe(s, pose.objet.uid);
+  if (!objet) return refusDuHerosPorteur(s, pose.objet.uid) ?? { motif: 'objetSansPorteur' };
+  return objet.destroyed ? { motif: 'objetBrise' } : refusDeRecevoir(objet, pose.id, catalogueDu(s));
 }
 
 /** Refus des `composants` de l'ouvrage `ouvrage` que `h` ne porte pas (`prisesDesComposants`). ZI 48 l.9 */
@@ -199,6 +213,7 @@ const rituelsDe = (h: Combatant, cat: Catalogue): CiblesDActivite['sorts'] => {
 export function ciblesDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDef): CiblesDActivite {
   const cat = catalogueDu(s);
   const armes = objetsAuMonde(h).filter((i) => i.kind === 'melee' || i.kind === 'distance');
+  const pose = ouvrageDePoseDe(def);
   return {
     armes: def.armeAuChoix ? armes : effetDeLActivite(def, 'maitriserLArme')
       ? armes.filter((i) => i.requiresMastery && i.trappingId && !(h.masteredWeapons ?? []).includes(i.trappingId))
@@ -208,7 +223,7 @@ export function ciblesDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDe
     sorts: effetDeLActivite(def, 'memoriserLeSort') ? learnableSpells(h, cat).filter((x) => x.cost > 0) : effetDeLActivite(def, 'accomplirLeRituel') ? rituelsDe(h, cat) : [],
     traitsPsy: retireUnTraitAuChoix(def) ? acquisDAbord(h, cat) : [],
     aEcouler: objetsAEcouler(s, h, def),
-    aGraver: ouvrageDeRuneDe(def) ? objetsAGraver(s, h, cat) : [],
+    supports: pose ? supportsDePose(s, h, pose, cat) : [],
   };
 }
 

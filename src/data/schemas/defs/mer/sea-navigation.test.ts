@@ -65,7 +65,7 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
     tonneauDeCale: { id: idDeFixtureSousCatalogue('trapping', tonneau.id, undefined, cat) }, litresParTonneau: 145,
   },
   poursuite: {
-    distanceUnitM: 1, voileSansProfil: 1, voilesSansVent: 1, escapeDistances: [{ id: 'large', label: 'Large', distance: 3, source }], guet: { echappement: 'large', surprise: 1, reperee: 2 }, roundsParManche: 1, lowMPenalty: [], source, maison: 'Configuration de test',
+    distanceUnitM: 1, voileSansProfil: 1, voilesSansVent: 1, escapeDistances: [{ id: 'large', label: 'Large', distance: 3, source }], guet: { echappement: 'large', surprise: 1, reperee: 2 }, roundsParManche: 1, ancre: { drCible: 1, difficulties: [{ difficulty: 'intermediaire' }], source }, lowMPenalty: [], source, maison: 'Configuration de test',
     drDeltas: [
       { min: null, max: -1, delta: -1, source },
       { min: 0, max: 1, delta: 0, source },
@@ -73,7 +73,7 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
     ],
   },
   reparation: {
-    portCostGoldPerWound: 1, lissageRepairSurcoutPct: 0, charpentierMalus: 0, piecesEncParTranche: 1,
+    portCostGoldPerWound: 1, charpentierMalus: 0, piecesEncParTranche: 1,
     piecesBlessuresParTranche: 1, entretienCrewTestDR: 0, constructeurLocal: 1, source, maison: 'Configuration de test',
     testHours: { dice: { n: 1, sides: 6 } },
     woundsPerTest: { dice: { n: 1, sides: 6 } },

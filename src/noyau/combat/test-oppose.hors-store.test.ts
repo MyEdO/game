@@ -22,14 +22,16 @@ import { startAuContact } from './deplacement';
 import { ouvrirLaRecuperation } from './gestes/offerts';
 import { startGrapple } from './incantation';
 import { stacks } from '../../engine/pionsDEtat';
-import { ouvrirLaManoeuvre } from '../battement';
+import {
+  ouvrirLaManoeuvre,
+} from '../battement';
 import { emptyScene } from '../monde/sceneNeuve';
 
 const TALENT = 'temoin-du-test-oppose';
 const FIXTURES = {
   'talents.json': [{
     id: TALENT, type: 'talents', label: 'Témoin de fixture', max: 1, test: null, desc: '', specs: [], source: { book: 'livre-de-base', page: 1 },
-    combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
+    combat: { ruse: { action: { id: 'distraire' }, tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
     effects: [{ trigger: 'onOwnTestPassed', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' }, value: 1 }] } } }],
   }],
 } as never;
@@ -77,7 +79,7 @@ const ENNEMI_QUI_AGIT: [string, string, (e: Combatant, h: Combatant) => void, { 
   ['Empoignade', 'empoignade', (e, h) => { setGrapple(h, e); startGrapple(g, banc.setState, PASSE, e, h); }],
   ['se libérer', 'liberation', (e) => ouvrirLaRecuperation(g, banc.setState, e, 'empetre', false), { e: empetrePar('h') }],
   ['Au contact', 'auContact', (e, h) => startAuContact(g, banc.setState, PASSE, e, h)],
-  ['Distraire', 'distraire', (e, h) => ouvrirLaManoeuvre(g, banc.setState, 'distraire', e, [h]), { e: { talents: [{ talentId: idDeFixture('talent', TALENT), times: 1 }] } }],
+  ['Distraire', 'ruse', (e, h) => ouvrirLaManoeuvre(g, banc.setState, 'distraire', e, [h]), { e: { talents: [{ talentId: idDeFixture('talent', TALENT), times: 1 }] } }],
   ['Désarmer', 'desarmer', (e, h) => ouvrirLaManoeuvre(g, banc.setState, 'desarmer', e, [h])],
   ['Battre', 'coupDAvantage', (e, h) => ouvrirLeCoup(g, banc.setState, 'battre', e, [h])],
   ['se désengager', 'esquiveDuDesengagement', (e) => startDisengage(g, banc.setState, e), { h: { advantage: elanFixe(1) } }],

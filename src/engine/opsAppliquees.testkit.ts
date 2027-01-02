@@ -106,6 +106,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'suppressTalents à lever par Pénitence', ops: [{ op: 'suppressTalents', talents: [{ id: 'beni' }], penitences: 2 }], attendus: () => unique({ op: 'suppressTalents', talents: [{ id: 'beni' }] }, { penitences: 2 }) },
   { nom: 'suppressTalents sans échéance', ops: [{ op: 'suppressTalents', talents: [{ id: 'beni' }], sansEcheance: true }], attendus: () => unique({ op: 'suppressTalents', talents: [{ id: 'beni' }] }) },
   { nom: 'augmentationsPerdues', ops: [{ op: 'augmentationsPerdues', skill: { id: 'priere' } }], attendus: () => unique({ op: 'augmentationsPerdues', skill: { id: 'priere' } }) },
+  { nom: 'oublierLesCauchemars', porteur: { nightmares: true }, ops: [{ op: 'oublierLesCauchemars' }], attendus: () => unique({ op: 'oublierLesCauchemars' }) },
   {
     nom: 'penitenceAchevee', ops: [{ op: 'suppressTalents', talents: [{ id: 'beni' }], penitences: 2 }, { op: 'penitenceAchevee' }],
     attendus: () => [{ op: { op: 'suppressTalents', talents: [{ id: 'beni' }] }, duree: { penitences: 2 } }, { op: { op: 'penitenceAchevee' } }],
@@ -153,6 +154,9 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'charDamage', ops: [{ op: 'charDamage', amount: { bonusOf: 'force-mentale' }, characteristic: 'endurance' }], attendus: () => unique({ op: 'charDamage', amount: 4, characteristic: 'endurance' }) },
   { nom: 'grantNaturalWeapon', ops: [{ op: 'grantNaturalWeapon', label: 'Griffes', damage: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'grantNaturalWeapon', label: 'Griffes', damage: 4 }) },
   { nom: 'castWard', ctx: { issue: issueDeMarge(4) }, ops: [{ op: 'castWard', radiusM: 4, mod: -20, parDR: { every: 2, formule: 1 } }], attendus: () => unique({ op: 'castWard', radiusM: 6, mod: -20 }) },
+  { nom: 'ignorerLesRegles', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'ignorerLesRegles', regles: ['espace-clos'] }], attendus: () => unique({ op: 'ignorerLesRegles', regles: ['espace-clos'] }, { rounds: 3 }) },
+  { nom: 'taireLesMaux', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'taireLesMaux', maux: ['mutations'] }], attendus: () => unique({ op: 'taireLesMaux', maux: ['mutations'] }, { rounds: 3 }) },
+  { nom: 'coupsMenages', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'coupsMenages', groupes: ['mort-vivant'] }], attendus: () => unique({ op: 'coupsMenages', groupes: ['mort-vivant'] }, { rounds: 3 }) },
   { nom: 'inattaquable', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'inattaquable', groupes: ['mort-vivant'] }], attendus: () => unique({ op: 'inattaquable', groupes: ['mort-vivant'] }, { rounds: 3 }) },
   { nom: 'attackWardFM', ops: [{ op: 'attackWardFM', difficulty: 'accessible' }], attendus: () => unique({ op: 'attackWardFM', difficulty: 'accessible' }) },
   {

@@ -8,6 +8,7 @@ import { detruireLObjetVise } from '../engine/items/usure';
 import { entreeDeGeste, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { Combatant, ItemInstance } from '../engine/types';
+import { type CompositionDActivite } from './verdictsDInterlude/composition';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { evalCondition, type ConditionCtx } from '../engine/conditionsDuFlux';
@@ -77,9 +78,10 @@ import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
-import { depenserPx, herosPorteur, jouerAchatDeProgression, mutLoadout, simulerAchatsDeProgression } from './progressionDuHeros';
+import { depenserPx, herosPorteur, jouerAchatDeProgression, mutLoadout, simulerAchatsDeProgression, type GesteDAchatDeProgression } from './progressionDuHeros';
 import { conclureLaPratique } from './interlude/pratique';
 import { brouillonDe } from './verdictsDInterlude/composition';
+import type { ActivityDef } from '../engine/equipageDEtape';
 
 /** L'offre d'apprendre le sort de clé `cle` (`cleDuSortAApprendre`) au porteur `porteurId` (`acheterLeSort`), `null` sans lui : son refus est celui de
  *  toute dépense de PX (`refusDepensePx`), puis `refusDAchatDuSort`. PUR. */
@@ -488,15 +490,30 @@ export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer:
   const h = herosDeLInterlude(etat).find((x) => x.id === heroId);
   const activite = h && etat.interlude?.perHero[heroId] ? activiteDuChangement(h, newCareer, newLevel, etat.catalogue) : undefined;
   if (!h || !activite) return entrerDansLaCarriere(get, set, heroId, newCareer, newLevel, alternatif);
-  const refus = refusDepensePx(etat) ?? simulerAchatsDeProgression(etat, h, [{ verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] }]).refus;
+  pratiquerLeChangement(get, set, h, activite, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] }, { career: newCareer, level: newLevel, ...(alternatif === undefined ? {} : { alternatif }) });
+}
+
+/** Change la carrière de `heroId` pour le Niveau `newLevel` de `newCareer` par l'Activité facultative de son modèle
+ *  (`activiteDuChangement`) ; refusé hors de l'interlude. LDB 23 l.106 */
+export function changerDeCarriereParActivite(get: Get, set: Set, heroId: string, newCareer: string, newLevel: number): void {
+  const etat = get();
+  const h = herosDeLInterlude(etat).find((x) => x.id === heroId);
+  const activite = h && activiteDuChangement(h, newCareer, newLevel, etat.catalogue, true);
+  if (!h || !activite) return;
+  pratiquerLeChangement(get, set, h, activite, { verbe: 'changerDeCarriereParActivite', args: [heroId, newCareer, newLevel] }, { career: newCareer, level: newLevel, parActivite: true });
+}
+
+/** `h` pratique l'Activité `activite`, qui le mène à `carriere` par l'achat `geste`, ou dit ce qui le lui refuse. */
+function pratiquerLeChangement(get: Get, set: Set, h: Combatant, activite: ActivityDef, geste: GesteDAchatDeProgression, carriere: NonNullable<CompositionDActivite['carriere']>): void {
+  const refus = refusDepensePx(get()) ?? simulerAchatsDeProgression(get(), h, [geste]).refus;
   if (refus) return void refuserGeste(get, set, refus);
-  conclureLaPratique(get, set, heroId, { ...brouillonDe(undefined, activite.id), carriere: { career: newCareer, level: newLevel, ...(alternatif === undefined ? {} : { alternatif }) } });
+  conclureLaPratique(get, set, h.id, { ...brouillonDe(undefined, activite.id), carriere });
 }
 
 /** `heroId` entre au Niveau `newLevel` de la Carrière `newCareer`, à l'entrée `alternatif` du niveau s'il est donné, à celle d'origine sinon.
  *  CRB 048 l.45, l.72 */
-export function entrerDansLaCarriere(get: Get, set: Set, heroId: string, newCareer: string, newLevel: number, alternatif?: string): void {
-  jouerAchatDeProgression(get, set, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] });
+export function entrerDansLaCarriere(get: Get, set: Set, heroId: string, newCareer: string, newLevel: number, alternatif?: string, parActivite = false): void {
+  jouerAchatDeProgression(get, set, parActivite ? { verbe: 'changerDeCarriereParActivite', args: [heroId, newCareer, newLevel] } : { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] });
 }
 
 /** La première Carrière de `carrieres` propre à l'édition de la partie (`entreeDeLEdition`). */

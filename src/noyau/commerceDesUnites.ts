@@ -5,10 +5,10 @@ import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { catalogEntryOf, cleDeLUnite, type CatalogEntry, type UniteVendue } from '../engine/articles';
 import { isTradable, outOfTradeReason } from '../engine/disponibilite';
 import type { Applique } from '../engine/faits';
-import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
-import { fromBrass, priceToMoney, toBrass, toMoney, type Money } from '../engine/money';
-import { shipHasNavalTrait, vesselNavalTraits } from '../engine/navalTraits';
+import { fromBrass, priceToMoney, toBrass, toMoney, type Money, formatMoney } from '../engine/money';
+import { vesselNavalTraits, facteurDeReparation } from '../engine/navalTraits';
+import { entreeDeNarration, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import type { ConditionCtx } from '../engine/conditionsDuFlux';
 import { estLieeAuMaitre, idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
 import { possessionNeuve } from '../engine/possessionGrants';
@@ -18,6 +18,7 @@ import { navigationFluviale } from '../engine/riverNavigation';
 import { prixDuCarenage } from '../engine/seaNavigation';
 import type { Combatant } from '../engine/types';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { compagnieDeLaPlace, membreParId, placeDuHeros } from './compagnies';
@@ -27,6 +28,7 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { MerchantState } from './etalDuMarchand';
+import { centiemesDeLEquipage } from './navirePris';
 import { armerLeNavire, desarme, refusDArmer, refusDeDesarmer, rendreAuRegistre } from './navireDeCampagne';
 import { ajouterLaPossession, detruireLaPossession, ownedPossessions, refusDAcces } from './possessionsFlow';
 import { blessuresDeCoqueARestaurer } from './voyageEnMer/croisiere';
@@ -78,12 +80,12 @@ function articleDeLaPossession(p: Possession, cat: Catalogue): (CatalogEntry & R
   return entree?.unit && { ...entree, unit: entree.unit };
 }
 
-/** Une unité du panier de vente ou à y mettre, chez son propriétaire, avec son gain et son refus. */
-export interface UniteAVendre { hero: Combatant; bien: Possession; gain: Money; refus: RaisonDuRefus | null }
+/** Une unité du panier de vente ou à y mettre, chez son propriétaire, avec son gain, la part de l'équipage ôtée (`equipage`, MDG 77 l.9), et son refus. */
+export interface UniteAVendre { hero: Combatant; bien: Possession; gain: Money; equipage?: Money; refus: RaisonDuRefus | null }
 
 /** Ce que coûterait la remise en état de la coque `p` à son chantier : ses Blessures, rafistolées comprises, les heures de ses avaries chez
  *  l'artisan d'une ville, son carénage, et ce que valent de moins les pièces de ses postes que celles de sa fiche. MDG 62 l.40-49, MDG 69 l.3-15 ;
- *  MSRC 30 l.5-7 ; EDOC 047 l.42-46 ; DPG 28 l.25 */
+ *  MSRC 30 l.5-7, MSRC 39 l.37 ; EDOC 047 l.42-46 ; DPG 28 l.25 */
 function coutDeLaCoque(p: Possession, cat: Catalogue): number {
   if (p.nature !== 'navire' && p.nature !== 'vehicule') return 0;
   const { missing, current } = blessuresDeCoqueARestaurer(p, cat);
@@ -91,9 +93,10 @@ function coutDeLaCoque(p: Possession, cat: Catalogue): number {
   const tarif = reparationsDeLaCoque({ creatureId: p.vehicleId, voie: undefined }, cat)?.chantier.tarif;
   const coque = p.nature === 'vehicule' ? coqueDuVehicule(p, cat) : undefined;
   const heures = coque ? avariesDeLaCoque(coque, cat).reduce((n, { minutes, nombre }) => n + (minutes / 60) * nombre, 0) : 0;
+  const facteur = facteurDeReparation(vesselNavalTraits(p, cat), cat);
   const travaux = tarif !== undefined ? tarif * (blessures + heures)
-    : estBateauFluvial(p, cat) ? navigationFluviale(cat).permanentRepairGoldPerDamage * blessures
-    : p.nature === 'navire' ? prixDeLaReparation(blessures, shipHasNavalTrait(vesselNavalTraits(p, cat), 'lissage'), cat) : 0;
+    : estBateauFluvial(p, cat) ? navigationFluviale(cat).permanentRepairGoldPerDamage * blessures * facteur
+    : p.nature === 'navire' ? prixDeLaReparation(blessures, facteur, cat) : 0;
   const carenage = p.nature === 'navire' ? prixDuCarenage(p.vehicleId, p.fouling?.niveau ?? 0, cat) : 0;
   const prixDeLaPiece = (id: string | undefined) => toBrass(priceToMoney(entreeDe('siegeEngines', id, cat)?.price ?? null));
   const pieces = piecesDeSerie(p, cat).reduce((n, { piece: { item }, serie }) => n + Math.max(0, prixDeLaPiece(serie) - (item.destroyed ? 0 : prixDeLaPiece(item.trappingId))), 0);
@@ -119,13 +122,16 @@ export function unitesAVendre(s: Partie, m: Pick<MerchantState, 'archetype' | 'r
     const entree = bien.destroyed ? undefined : articleDeLaPossession(bien, cat);
     if (!entree || !sortes.includes(entree.unit.kind)) return [];
     const valeur = Math.max(0, toBrass(priceToMoney(entree.price)) - coutDeLaCoque(bien, cat));
-    return [{ hero, bien, gain: fromBrass(Math.round(valeur * m.resaleRate * facteur)), refus: (bien === arme ? refusDeDesarmer(s) : null) ?? refusDeVendreLUnite(s, bien, entree, cat) }];
+    const prix = Math.round(valeur * m.resaleRate * facteur);
+    const equipage = bien.nature === 'navire' ? Math.round(prix * centiemesDeLEquipage(s, bien, cat) / 100) : 0;
+    return [{ hero, bien, gain: fromBrass(prix - equipage), ...(equipage ? { equipage: fromBrass(equipage) } : {}), refus: (bien === arme ? refusDeDesarmer(s) : null) ?? refusDeVendreLUnite(s, bien, entree, cat) }];
   }));
 }
 
 /** Les unités vendues `vendues`, le navire de campagne d'abord désarmé, quittent le registre, ou passent au `receveur` de l'étal qui les reprend ; rend les faits de leur départ. */
 export function cederLesUnites(get: Get, set: Set, vendues: readonly UniteAVendre[], receveur: Combatant | undefined, source: SourceDuFait): Applique {
   if (vendues.some((v) => v.bien.uid === get().vessel?.uid)) rendreAuRegistre(get, set);
+  for (const { bien, equipage } of vendues) if (equipage) get().ecrireAuJournal(entreeDeNarration(t('sv.partsDePrise', { montant: formatMoney(equipage), navire: dataLabel(possessionLabel(bien, get().catalogue)) })));
   if (receveur) set((s) => ({ possessions: s.possessions.map((p) => (vendues.some((v) => v.bien.uid === p.uid) ? { ...p, ownerId: receveur.id } : p)) }));
   return receveur ? [] : vendues.flatMap((v) => detruireLaPossession(get, set, v.bien.uid, source));
 }

@@ -253,6 +253,7 @@ export const TESTS_DE_REGLE = {
   'calmer-la-monture': ['calmer'],
   'diriger-la-monture': ['diriger'],
   'juger-le-dressage': ['juger'],
+  'reperer-un-defaut': ['evaluer', 'metier'],
   'cavalerie-de-choc': ['esquiver'],
   'forcer-la-rame': ['forcer'],
   saut: ['avec-elan', 'sans-elan'],

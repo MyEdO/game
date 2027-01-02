@@ -1,7 +1,7 @@
 /**
  * MANŒUVRES de combat : celles des créatures (attaques naturelles activées, LDB 85 ; `maneuvers.json`, effets en
  * GameOp), jouées par le résolveur générique `resolveManeuver`, et les Tests de Battement (LDB 10 l.103) et de
- * Distraire (LDB 10 l.362) et du Désarmer (LDB 10 l.306), étapes de la cascade. La géométrie, la portée et l'opposition sont moteur (dérivées de
+ * ruses (LDB 10 l.95, l.362, l.451) et du Désarmer (LDB 10 l.306), étapes de la cascade. La géométrie, la portée et l'opposition sont moteur (dérivées de
  * `ManeuverDef.ciblage`, `range`, `blast`) ; les Dégâts et États sont la donnée (`ManeuverDef.effects`).
  *
  * Module FEUILLE : n'importe RIEN de la chaîne du coup (`combat/toucheDuCoup`, `combat/apresLeCoup`).
@@ -129,9 +129,9 @@ import {
   reagirALaManoeuvre,
 } from './effetsDeManoeuvre';
 import {
-  contreLAdversaireChoisi,
   sansLElanEngage,
   testDeCombatBrut,
+  contreLAdversaireChoisi,
 } from './battement';
 import { humanizeFlow } from './codex/mots/flux';
 import { humanizeOp } from './codex/humanize';
@@ -592,14 +592,14 @@ export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefi
 };
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire', 'adversaireDuBattement', 'adversaireADesarmer'] as const;
+export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireDeLaRuse', 'adversaireDuBattement', 'adversaireADesarmer'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    adversaireADistraire: contreLAdversaireChoisi('distraire'),
-    adversaireADesarmer: contreLAdversaireChoisi('desarmer'),
-    adversaireDuBattement: contreLAdversaireChoisi('battement'),
+    adversaireDeLaRuse: contreLAdversaireChoisi,
+    adversaireADesarmer: contreLAdversaireChoisi,
+    adversaireDuBattement: contreLAdversaireChoisi,
     /** Applier de l'étape `defenseDeManoeuvre` (héros influençable) — SOURCE UNIQUE de la conséquence : le jet du
      *  défenseur est déjà résolu par `FLOWS.cascade` (`meta.opposed` → `resolveOpposed(défenseur, aT)`), on lit
      *  son issue. RÉSISTE (`result.success`) → aucun effet ; sinon l'attaquant l'emporte → marge nette (DR net +

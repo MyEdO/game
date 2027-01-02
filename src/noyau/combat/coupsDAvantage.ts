@@ -24,7 +24,7 @@ import { faitsDuLieu } from '../faitsDuLieu';
 import { duelDeLEtape, inBattleId } from '../monde/combatants';
 import { idDansLaSequence, openChoice, ouvrirLEtape } from '../rollSeam';
 import { participantsDuJet } from '../jetDeGroupe';
-import { campSpend } from './advantagePool';
+import { campAdvantageHooks, campSpend } from './advantagePool';
 import { payerLesActions } from './etapes';
 import { combatConditionCtx } from './flowEval';
 import { issueDeLEtape, sujetDeLOpposition, withDerivedStake } from './jetDuTestDeclenche';
@@ -109,7 +109,7 @@ export const TABLES = {
         ...direLElan(mover, prix, source),
         ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source),
       ];
-      if (!step.result.statuQuo) applique.push(...applyTriggeredTestBranch(foe, issueDeLEtape(step, step.result, cat), { onSuccess: echec, onFail: reussite }, { get, set, opsCtx: { caster: mover, source } }));
+      if (!step.result.statuQuo) applique.push(...applyTriggeredTestBranch(foe, issueDeLEtape(step, step.result, cat), { onSuccess: echec, onFail: reussite }, { get, set, opsCtx: { caster: mover, source, ...campAdvantageHooks(get, step.result.success ? foe : mover) } }));
       set(touchActors(get()));
       bus.emit(EVT.SCENE_DIRTY);
       return { applique };

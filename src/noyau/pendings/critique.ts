@@ -234,6 +234,9 @@ export type PendingCritSeverity = {
     })
   | { mode: 'self'; illusion?: IllusionDeCritique }
 );
+/** La Blessure critique dont la cible peut encore changer la garde avant son dé : l'étape `etapeId` qu'ouvrira sa réponse, sa Déviation
+ *  `offerte` ou non. ADE3 84 l.11 */
+export interface SeveriteAReposer { etapeId: string; offerte: boolean; severite: PendingCritSeverity }
 /**
  * LE REBOND d'un Projectile « Attaques en chaîne » (op `chain`, `LDB 47 l.338`) en DONNÉE (#1508) : ce
  * que l'appelant fera APRÈS la touche, porté PAR la touche. Une fenêtre ouverte sur la cible (sauvegarde

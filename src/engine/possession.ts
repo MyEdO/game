@@ -22,7 +22,7 @@ import { cargoTotalEnc } from './cargo';
 import { nomDuCorps } from './nom';
 import { itemLabel } from './items/don';
 import { itemsEncumbrance } from './items/charge';
-import { mountProfileForCreature } from './mountTravel';
+import { mountProfileForCreature } from './profilsDeMonture';
 import type { MountInjury } from './mountTravel';
 import { interditsDesSequelles } from './travelTables';
 import type { CorpsDuNavire } from './corpsDuNavire';
@@ -84,6 +84,7 @@ export type Possession = PossessionCommon &
         | {
             nature: 'bete';
             charsRolled?: Characteristics; // née en Personnage (`naitreEnPersonnage`), ADE3 68 l.14-31
+            creation?: { domaine: string; personnalite?: number }; // le Domaine qui l'a créée, et le dé de sa personnalité. VDM 82 l.47-63, l.112-179
             mountInjuries?: MountInjury[]; // chaque séquelle une fois, dans l'ordre où elle est venue. EDOC 043 l.22-39 ; MyEdO/game#7478
             forcage?: { ordre?: true; paye?: number }; // l'ordre de la forcer malgré ses séquelles, le jour du dernier prix payé. EDOC 043 l.24, l.32
             convalescente?: string; // la rangée qui la garde au lieu jusqu'à l'intermède suivant (`incidentDeBete.convalescence`), LSS 41 l.45
@@ -117,6 +118,7 @@ export type Possession = PossessionCommon &
         nature: 'navire';
         qualities?: QualityInstance[]; // ADE3 09 l.27, l.91 ; ADE3 10 l.19
         avariesRafistolees?: NonNullable<Combatant['conditions']>; // réparées en route, jusqu'au bout de l'expédition, Lustria 83 l.96
+        prise?: true; // prise à l'ennemi, l'équipage attend sa part de sa vente. MDG 77 l.9
       } & CorpsDuNavire)
     | {
         // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 10 l.230-234
@@ -128,8 +130,9 @@ export type Possession = PossessionCommon &
 /** Un navire possédé, désarmé. */
 export type NavirePossede = Extract<Possession, { nature: 'navire' }>;
 
-/** Ce qu'un navire armé garde de sa possession : son propriétaire, ce qu'on y a rangé, l'Entreprise dont il est le bien, ses Qualités. MyEdO/game#7899 */
-export type TitreDuNavire = Pick<NavirePossede, 'ownerId' | 'items' | 'bien' | 'qualities'>;
+/** Ce qu'un navire armé garde de sa possession : son propriétaire, ce qu'on y a rangé, l'Entreprise dont il est le bien, ses Qualités, s'il fut pris à l'ennemi.
+ *  MyEdO/game#7899 ; MDG 77 l.9 */
+export type TitreDuNavire = Pick<NavirePossede, 'ownerId' | 'items' | 'bien' | 'qualities' | 'prise'>;
 
 /** La possession vivante : une bête ou un serviteur, que projette sa fiche (`projeterLaBete`). Lustria 87 l.51 ; #6536 */
 export type PossessionVivante = Extract<Possession, { nature: 'bete' | 'serviteur' }>;
@@ -209,6 +212,10 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
     ...(p.dompteurId ? { dompteurId: p.dompteurId } : {}),
   };
 }
+
+/** L'apparence que le Domaine de sa création donne au familier `p` ; aucune à toute autre bête. VDM 82 l.23-30, l.112-179 */
+export const apparenceDuFamilier = (p: PossessionVivante, cat: Catalogue) =>
+  (p.nature === 'bete' && 'id' in p.ref ? entreeDe('domains', p.creation?.domaine, cat)?.formesDeFamilier?.find((f) => f.creature.id === idDuCatalogue(p)) : undefined);
 
 /** La bête `p` partage-t-elle avec son propriétaire toute Exposition à la Corruption (Trait `corruptionPartagee`) ?
  *  ADE3 70 l.45 */

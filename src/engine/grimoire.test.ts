@@ -273,7 +273,7 @@ describe('le contenu d’un grimoire (VDM 76 l.21-29 ; VDM 10 l.23, VDM 12 l.9-1
     return (_champ: string, de: DiceSpec) => rollDice(de, rng);
   };
 
-  it('un livre trouvé contient quatre Sorts d’un Domaine, ou un Rituel, au dé', () => {
+  it('hors des règles des grimoires de VDM 76, un livre trouvé contient quatre Sorts d’un Domaine, ou un Rituel, au dé', () => {
     expect(ecrireLeGrimoire(livreVierge(), auDe(5), avec(100)).sortsEcrits).toEqual([RITUEL.id]);
     const ecrits = ecrireLeGrimoire(livreVierge(), auDe(5), avec(0)).sortsEcrits!;
     expect(new Set(ecrits).size).toBe(4);

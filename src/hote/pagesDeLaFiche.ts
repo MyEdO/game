@@ -37,6 +37,7 @@ import {
   iconeDeLObjet,
   renvoyableDeLObjet,
   possessionsEnVue,
+  dessinDuProdige,
   dessinDuSort,
   porteurParId,
   presenteeDeLaRef,
@@ -74,7 +75,7 @@ import {
   isPrayerFamily,
 } from '../noyau/index';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { careerLabelFor } from '../data/schemas/catalogue/libelles';
+import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -122,7 +123,7 @@ import {
   profilDeLaFiche,
   voletDuTerme,
 } from './enTeteDeLaFiche';
-import { achatPresente, enRang, presentationDuSort } from './presentation';
+import { achatPresente, enRang, presentationDuProdige, presentationDuSort } from './presentation';
 
 /** Les sections du statbloc, dans l'ordre où il les montre (l'Atelier des PNJ, #3678), et la clé du catalogue de
  *  leur bandeau. */
@@ -228,11 +229,15 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
   const lanceur = porteurParId(etat, f.id);
   /** Le sort `x` en puce, son dessin dans les mains du porteur. */
   const peint = (p: Puce, x: EntreeDeLaFiche): Puce => { const s = lanceur && entreeDe('spells', x.renvoi?.id, cat); return s ? { ...p, dessin: dessinDuSort(s, lanceur, cat) } : p; };
-  /** Les prières (`priere`), ou les autres sorts, qu'il peut apprendre, chacun à son prix au bout de sa ligne. */
+  /** Ce que l'offre `o` lui apprend, l'entrée `entree` du Codex, en puce `id` qui s'ouvre au volet, son `achat` au bout de sa ligne. */
+  const offerte = (id: string, category: string, entree: string, o: OffreDApprendre & { label: string }, icone: string, achat = achatSurLaLigne(libelleDApprendre(o), o, cat)): Puce => {
+    const r = renvoyable(category, entree, o.label, cat);
+    return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, icone, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achat]) };
+  };
+  /** Les prières (`priere`), ou les autres sorts, qu'il peut apprendre. */
   const sortsAApprendre = (priere: boolean): Element[] => aApprendre((achats?.sorts ?? []).filter((o) => isPrayerFamily(entreeDe('spells', o.sort, cat)!.famille) === priere).map((o) => {
-    const id = `sort/offert/${o.id}`;
-    const r = renvoyable('spells', o.sort, o.label, cat);
-    return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_SORT, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [{ ...achatSurLaLigne(libelleDApprendre(o), o, cat), ...(lanceur ? { presentation: presentationDuSort(sortPresente(entreeDe('spells', o.sort, cat)!, lanceur, cat), cat) } : {}) }]) };
+    const achat = achatSurLaLigne(libelleDApprendre(o), o, cat);
+    return offerte(`sort/offert/${o.id}`, 'spells', o.sort, o, ICONE_DE_SORT, lanceur ? { ...achat, presentation: presentationDuSort(sortPresente(entreeDe('spells', o.sort, cat)!, lanceur, cat), cat) } : achat);
   }));
   const competences = f.competences.map((c) => refKey(c.id, c.spec));
   const talents = f.talents.map((x) => refKey(x.id, x.spec));
@@ -272,11 +277,8 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
           ...(offre ? { page: entite(p.id, p.libelle, [achatSurLaLigne(libelleDApprendre(offre), offre, cat)]) } : {}),
         };
       }),
-      ...aApprendre(aPresenter('talents', [...achats?.talents ?? []].flatMap(([cle, o]) => (talents.includes(cle) ? [] : [o]))).map((o) => {
-        const id = idDuTalent(o.ref);
-        const r = renvoyable('talents', o.ref.id, o.label, cat);
-        return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatPresente(achatSurLaLigne(libelleDApprendre(o), o, cat), 'talents', o.ref, cat)]) };
-      })),
+      ...aApprendre(aPresenter('talents', [...achats?.talents ?? []].flatMap(([cle, o]) => (talents.includes(cle) ? [] : [o]))).map((o) =>
+        offerte(idDuTalent(o.ref), 'talents', o.ref.id, o, ICONE_DE_REGLE, achatPresente(achatSurLaLigne(libelleDApprendre(o), o, cat), 'talents', o.ref, cat)))),
     ],
     parcours: elementsDuParcours(etat, f, achats, cat),
     enfants: (f.enfants ?? []).map((e) => {
@@ -285,8 +287,8 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
     }),
     desc: f.desc === null ? [] : [ligne('desc', f.desc)],
     caractere: [
-      ...(f.caractere?.rangees ?? []).map(({ id, etape, avec, rangee }) =>
-        ouvrir(terme(puce(`caractere/${id}`, etape, rangee.libelle, avec), rangee, cat), () => voletDuTerme(`caractere/${id}`, rangee, ICONE_DE_REGLE, cat))),
+      ...(f.caractere?.rangees ?? []).map(({ id, etape, avec, rangee, texte }) =>
+        ouvrir(terme(puce(`caractere/${id}`, etape, rangee.libelle, avec), rangee, cat), () => voletDuTerme(`caractere/${id}`, rangee, ICONE_DE_REGLE, cat, { texte }))),
       ...(f.caractere?.tirages ?? []).map(({ id, ...tirage }) => boutonDuNoyau(`caractere/tirer/${id}`, tirage, cat)),
     ],
     sorts: [
@@ -299,6 +301,14 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
           ...(o && prix ? { page: entite(id, x.libelle, [{ ...boutonDeGeste('acheter', t('ecran.progression.composant'), o.geste, humanizeRefus(o.refus, cat)), detail: prix }]) } : {}),
         };
       }),
+      ...(f.prodiges.length ? [ligne('groupe/prodiges', t('codex.fiche.petitsProdiges')), ...f.prodiges.map((x, i) => {
+        const id = `prodige/${i}`, p = entreeDe('petitsProdiges', x.renvoi?.id, cat);
+        return { ...ouvrir(terme(puce(id, x.libelle, null), x, cat), () => voletDuTerme(id, x, ICONE_DE_SORT, cat, { texte: x.desc ?? undefined })), ...(p ? { dessin: dessinDuProdige(p, cat) } : {}) };
+      })] : []),
+      ...(achats?.prodiges ?? []).flatMap(({ domaine, places, offres }) => [
+        ligne(`groupe/prodiges/${domaine}`, t('ecran.progression.prodiges', { domaine: refLabel('domains', { id: domaine }, undefined, cat), n: places })),
+        ...offres.map((o) => offerte(`prodige/offert/${o.id}`, 'petitsProdiges', o.id, o, ICONE_DE_SORT, { ...achatSurLaLigne(libelleDApprendre(o), o, cat), presentation: presentationDuProdige(entreeDe('petitsProdiges', o.id, cat)!, cat) })),
+      ]),
       ...sortsAApprendre(false),
     ],
     prieres: [
