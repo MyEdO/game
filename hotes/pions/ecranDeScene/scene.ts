@@ -25,7 +25,7 @@ export type ClicDeScene = (cible: { x: number; y: number; z: number }, id?: stri
 export const boite = (classe: string) => Object.assign(document.createElement('div'), { className: classe });
 
 /** Une sortie, à sa case et à son point du plateau. */
-export interface Seuil { bouton: HTMLButtonElement; pos: { x: number; y: number }; px: number; py: number; large: number }
+export interface Seuil { bouton: HTMLButtonElement; pos: { x: number; y: number }; px: number; py: number; large: number; seulementAuBord?: true }
 
 /** Un nom, à son point du plateau et à sa taille. */
 export interface Etiquette { el: HTMLElement; px: number; py: number; l: number; h: number }

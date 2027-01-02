@@ -18,6 +18,8 @@ export const NOMMES = [
   'niveau|carriere',
   // `identifierLObjetSchema.apprend` : ce que l'étude révèle. ADE II 21 l.43-52
   'tout|visible|uneCachee|activation|evident',
+  'retrouvee|perdue',
+  'ruinesAnnoncees|blocus|guetRenforce',
   // `rencontreDefavorableSchema` : l'éclaireur prévenu l'évite ou non. DSLF 118 l.61
   'evitable|subie',
   // `interruptible` d'une op `delayed` (#5336) : ce que son interruption perd. LDB 43 l.20, l.97
@@ -661,7 +663,7 @@ export const NOMMES = [
   'disc|wall',
   // `idDeMotifPoseSchema`, `idDeMotifDeZoneSchema`, `idDeMotifDeTraceSchema`, `idDeMotifDeMilieuSchema` (#5628, #5630, #6808) : le motif d'un lieu de
   // carte ou d'une pose du décor, d'une zone, d'un tracé, d'un milieu, nommés par `libellesDesMotifs`.
-  'eau/marais|eau/recif|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|lieu/mine|lieu/pavillon-de-chasse|lieu/contree|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|vegetation/bois-mort|ville/arbres|ville/champs|ville/tour|ville/porte|ville/gibet|ville/statue|ville/idole|ville/corbeaux|ville/gravats|ville/eclats-de-malepierre|ville/brume-de-malepierre',
+  'eau/marais|eau/recif|habillage/rose-des-vents|lieu/hameau|lieu/village|lieu/ville|lieu/grande-ville|lieu/capitale|lieu/chateau|lieu/tour|lieu/monastere|lieu/ruine|lieu/forteresse-naine|lieu/auberge|lieu/port|lieu/tombe|lieu/cercle|lieu/mine|lieu/pavillon-de-chasse|lieu/contree|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|vegetation/bois-mort|ville/arbres|ville/champs|ville/tour|ville/porte|ville/gibet|ville/statue|ville/idole|ville/abbatiale|ville/amphitheatre|ville/corbeaux|ville/gravats|ville/eclats-de-malepierre|ville/brume-de-malepierre',
   'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|vegetation/bois-mort|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs|ville/corbeaux|ville/bati-brule|ville/bati-de-cendre|ville/gravats|ville/monument|ville/terre-nue|ville/pave-de-cendre|ville/malepierre|ville/malepierre-vive|ville/eclats-de-malepierre|ville/brume-de-malepierre',
   'eau/riviere|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai|ville/rue-de-cendre|ville/lueur-de-malepierre|ville/veine-de-malepierre',
   'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|eau/riviere|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|vegetation/bois-mort|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai|ville/corbeaux|ville/bati-brule|ville/bati-de-cendre|ville/gravats|ville/monument|ville/terre-nue|ville/pave-de-cendre|ville/rue-de-cendre|ville/malepierre|ville/malepierre-vive|ville/lueur-de-malepierre|ville/veine-de-malepierre|ville/eclats-de-malepierre|ville/brume-de-malepierre',

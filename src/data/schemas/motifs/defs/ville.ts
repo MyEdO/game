@@ -1,6 +1,6 @@
 import type { FamilleDeMotifs } from '../types';
 import { n } from '../../paysages/formes';
-import { cerne, ligne, p, poly, pt, variantes } from '../formes';
+import { ARDOISE, baieGauche, bloc, cerne, iso, ligne, ombre, ombreAuSol, p, PIERRE, pointe, poly, pt, toit, variantes } from '../formes';
 
 /** Une tour du rempart vue de haut, centrée en `(x, 50)`, de rayon `r` : son chemin de ronde cerné d'encre autour de sa
  *  plate-forme. */
@@ -83,6 +83,28 @@ function idole(): string {
     + `<circle cx="47.6" cy="39" r="1.5" fill="var(--carte-malepierre-clair)"/><circle cx="52.4" cy="39" r="1.5" fill="var(--carte-malepierre-clair)"/>` + ligne('M46.5 42.5H53.5', 'encre', 1.2);
 }
 
+/** Une abbatiale de trois quarts, son pied vers `(56, 82)` : sa nef aux baies éclairées sous l'ardoise, sa tour à flèche, la
+ *  comète à deux queues au-dessus du porche. */
+function abbatiale(): string {
+  const P = iso(34, 60, 1.15), baies = [3, 8.5, 14].map((u) => p(poly(P(u, 7, 4), P(u + 2.6, 7, 4), P(u + 2.6, 7, 11), P(u + 1.3, 7, 13), P(u, 7, 11)), 'or', 1.2)).join('');
+  return ombreAuSol(P, 0, -7, 32, 7, 6) + bloc(P, 0, -7, 20, 7, 0, 15, PIERRE, 2.2) + baies + toit(P, 0, -7, 20, 7, 15, 11, 'u', PIERRE, ARDOISE, 2.2)
+    + bloc(P, 20, -6, 32, 6, 0, 31, PIERRE, 2.2) + baieGauche(P, 6, 23.6, 28.4, 0, 8) + pointe(P, 20, -6, 32, 6, 31, 25, ARDOISE, 2.2)
+    + ligne(`M${P(26, 6, 23)}L${P(23.4, 6, 14)}M${P(26, 6, 23)}L${P(27.4, 6, 13)}`, 'or', 2) + `<circle cx="${P(26, 6, 23).split(' ')[0]}" cy="${P(26, 6, 23).split(' ')[1]}" r="3" fill="var(--carte-or)" ${cerne(1)}/>`;
+}
+
+/** Un amphithéâtre en ruine de trois quarts, autour de `(50, 52)` : son mur à arcades, ses gradins effondrés d'un côté, son sable,
+ *  des blocs tombés au pied. */
+function amphitheatre(): string {
+  const arc = (rx: number, ry: number, y: number, teinte: string, w: number) => `<ellipse cx="50" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" fill="var(--carte-${teinte})" ${cerne(w)}/>`;
+  const arcades = [-64, -46, -28, -10, 10, 28, 46, 64].map((d) => {
+    const a = (d * Math.PI) / 180, x = 50 + 41 * Math.sin(a), y = 48 + 24 * Math.cos(a), l = 3.4 * Math.cos(a) + 0.8;
+    return p(`M${pt(x - l, y + 11)}V${n(y + 5)}Q${pt(x, y + 1)} ${pt(x + l, y + 5)}V${n(y + 11)}Z`, 'encre');
+  }).join('');
+  return ombre(56, 64, 44, 24) + p('M8 48V62A42 25 0 0 0 92 62V48Z', 'roche', 2.4) + arcades + arc(42, 25, 48, 'roche-clair', 2.4) + arc(34, 19.5, 49, 'roche', 1.6) + arc(26, 14.5, 50, 'roche-clair', 1.6)
+    + arc(18, 9.6, 51, 'bois-clair', 2)
+    + p('M73 27.6L70 33L74.6 35L71 40L79 41.6L82.4 36L86 35.6L80.6 30.4Z', 'cendre-sombre', 1.6) + [[12, 76, 4], [19, 81, 2.8], [82, 80, 3.4]].map(([x, y, t]) => p(poly(pt(x - t, y), pt(x - t * 0.3, y - t), pt(x + t, y - t * 0.4), pt(x + t * 0.7, y + t * 0.6), pt(x - t * 0.6, y + t * 0.6)), 'roche', 1.4)).join('');
+}
+
 /** Des corbeaux vus de haut autour de `(50, 50)` : un à trois oiseaux noirs, ailes ouvertes, leur place et leur tour
  *  tirés par `r`. */
 function corbeaux(r: () => number): string {
@@ -98,7 +120,7 @@ function corbeaux(r: () => number): string {
  * pont, son quai de planches, son rempart, son chemin de ronde et sa palissade de pieux tracés, les tours et les portes
  * du rempart posées ; la ville ruinée : le bâti brûlé, le bâti sous la cendre, les gravats semés d'un îlot effondré, le monument au toit clair
  * cerné d'encre, la terre nue, le pavé et la rue de cendre ; la malepierre : sa masse et son cœur vif en aplat, sa veine
- * et sa lueur tracées, ses éclats et sa brume semés ; le gibet, la statue colossale et l'idole cornue posés, les corbeaux semés. */
+ * et sa lueur tracées, ses éclats et sa brume semés ; le gibet, la statue colossale, l'idole cornue, l'abbatiale et l'amphithéâtre posés, les corbeaux semés. */
 export const motifs: FamilleDeMotifs = [
   {
     id: 'ville/bati',
@@ -206,6 +228,18 @@ export const motifs: FamilleDeMotifs = [
     nature: 'symbole',
     label: 'Idole cornue',
     variantes: variantes(701, 1, idole),
+  },
+  {
+    id: 'ville/abbatiale',
+    nature: 'symbole',
+    label: 'Abbatiale',
+    variantes: variantes(721, 1, abbatiale),
+  },
+  {
+    id: 'ville/amphitheatre',
+    nature: 'symbole',
+    label: 'Amphithéâtre',
+    variantes: variantes(731, 1, amphitheatre),
   },
   {
     id: 'ville/corbeaux',

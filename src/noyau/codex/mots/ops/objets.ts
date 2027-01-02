@@ -65,7 +65,6 @@ export const MOTS_DES_OBJETS = {
     : o.objet
     ? t(o.entiere ? 'codex.op.armureEndommagee.objetEntier' : 'codex.op.armureEndommagee.objet', { objet: refLabel('trappings', o.objet, undefined, cat) }) + (o.epargne ? t('codex.op.armureEndommagee.epargne', { effet: libelleDeValeur(effetDurableSchema, o.epargne) }) : '') : o.matiere ? o.localisation ? t('codex.op.armureEndommagee.matiere', { loc: HIT_LOCATION_LABELS[o.localisation] }) : t('codex.op.armureEndommagee')
     : t(o.localisation ? 'codex.op.armureEndommagee.localisation' : 'codex.op.armureEndommagee.touche', { loc: o.localisation ? HIT_LOCATION_LABELS[o.localisation] : '' }),
-  damageWornGear: () => t('codex.op.equipementEndommage'),
   disponibiliteAuTroc: (o) => t(o.crans < 0 ? 'codex.op.disponibiliteAuTroc.acquis' : 'codex.op.disponibiliteAuTroc.cede'),
   giveTrapping: (o, cat) => {
     const terme = (o.jusquAuTerme ? t('codex.op.jusquAuTerme') : '') + (o.replique ? t('codex.op.replique') : '')
@@ -89,7 +88,6 @@ export const MOTS_DES_OBJETS = {
   dette: (o, cat) => t(o.pret ? 'codex.op.dette.pret' : 'codex.op.dette', { montant: typeof o.montant === 'number' ? formatMoney(fromBrass(o.montant)) : t('codex.op.argent.enSous', { valeur: humanizeFormula(o.montant, cat), compte: Number(o.montant) }), ...(o.pret ? { creancier: o.pret.creancier, interet: formatMoney(fromBrass(o.pret.interet)) } : {}) }),
   grantWeapon: (o, cat) => o.profilDeLaForme ? t('codex.op.octroiDArme.profil', { nom: o.label }) : t('codex.op.octroiDArme', { nom: o.label, bf: o.plusBF ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) }),
   grantNaturalWeapon: (o, cat) => t('codex.op.octroiDArmeNaturelle', { nom: o.label, bf: o.plusBF !== false ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) }) + (o.value ? t('codex.op.octroiDArmeNaturelle.valeur', { n: o.value }) : ''),
-  piecesMaintenues: (o) => t('codex.op.piecesMaintenues', { n: o.enc }),
   maxWeaponHands: (o, cat) => `${t('codex.op.mainsDArmeMax', { n: o.hands })}${pendant(o, cat)}`,
   detruireLObjet: (o) => t(o.vise === 'objetUtilise' ? 'codex.op.objetDetruit.objetUtilise' : o.magique ? 'codex.op.objetDetruit.armeVisee.magique' : 'codex.op.objetDetruit.armeVisee'),
   disarm: (o) => t(o.saisie ? 'codex.op.desarmement.saisie' : 'codex.op.desarmement'),

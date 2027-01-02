@@ -180,7 +180,7 @@ export { PARTICIPANT_LOCAL, sansParticipantDuSiege, siegeDuParticipant } from '.
 export { termeDUneBande, type ChapterRecap } from './chapitreRecap';
 export { objectifsEnVue, vueDuSiege } from './objectifsSecrets';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
-export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
+export { refusDuSiege, verbesDInvite } from './intentionsDeSiege';
 export { DESIGNATIONS, type Designation, type IdDEntiteDeScene, type IdDeHeros } from './designations';
 export { refusDeDesignerLeMeneur } from './marcheDuGroupe';
 export { gestesDExploration, gestesDuMobileDuTour, type GesteDExploration, gestesDesPortes } from './gestesDExploration';
@@ -698,7 +698,8 @@ export {
   retenusDuGroupe,
   groupeSansBande,
 } from './compagnies';
-export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type FouilleEnVue, type SiteEnVue } from './sites';
+export { siteDuLieuEnVue } from './sites';
+export { poursuitesEnVue, siteEnVue, type FouilleEnVue, type SiteEnVue } from './siteEnVue';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, cadenceAUnEffet } from './voyageCadence';
 export { recitEnVue, type RecitEnVue } from './recitEnVue';
@@ -904,8 +905,9 @@ export {
   type RefusDeSauvegarde,
   CAUSES_DE_REFUS_DE_SAVE,
 } from './persistance/save';
+export { sauvegardeAuFormatCourant } from './persistance/relecture';
 export { type SaveGame } from './persistance/formeDeLaSave';
-export { FORMAT_DES_CONTENUS_DE_PROJET, FORMAT_EXPORT_HEROS } from './persistance/formats.generated';
+export { FORMAT_DES_CONTENUS_DE_PROJET, FORMAT_EXPORT_HEROS, FORMAT_SAVE } from './persistance/formats.generated';
 export { CADRE, LARGEUR_DU_SYMBOLE, UNITES_DU_PLAN_DE_CARTE } from './routesDuPlan';
 export { kmDuTrace } from './mesureDesRoutes';
 export {

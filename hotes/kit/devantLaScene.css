@@ -49,9 +49,10 @@
 .gs-chrome .gs-jet > div > small { display: block; margin-top: calc(6 * var(--u)); font-size: calc(21 * var(--u)); }
 .gs-chances, .gs-issue { text-align: center; }
 /* l'issue qui passe d'elle-même : le temps qu'il lui reste se vide sur son bouton */
-.gs-chrome.lue .gs-appel { background-image: linear-gradient(var(--gs-arme-survol), var(--gs-arme-survol)); background-repeat: no-repeat; animation: gs-lecture var(--lecture, 0s) linear both; }
-.gs-chrome.lue:hover .gs-appel { animation: none; background-size: 0 100%; }
-@keyframes gs-lecture { from { background-size: 100% 100%; } to { background-size: 0 100%; } }
+.gs-chrome.lue .gs-appel { position: relative; isolation: isolate; }
+.gs-chrome.lue .gs-appel::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--gs-arme-survol); animation: gs-lecture var(--lecture, 0s) linear both; }
+.gs-chrome.lue:hover .gs-appel::before { animation: none; clip-path: inset(0 100% 0 0); }
+@keyframes gs-lecture { from { clip-path: inset(0); } to { clip-path: inset(0 100% 0 0); } }
 .gs-chances > b { display: block; font: 500 calc(84 * var(--u))/.95 "Grenze Gotisch", serif; color: var(--gs-or); white-space: nowrap; }
 /* la seule chance de son propre jet, quand on ne sait rien de qui s'y oppose */
 .gs-chances.seules > b { font-size: calc(46 * var(--u)); color: var(--gs-os-2); }

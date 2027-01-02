@@ -16,7 +16,7 @@ import type { DeclarationsDOps, DeclarationsDuNavire } from './declarationsRecur
 import type { effetDOperations } from './feuilleDOperations';
 import type { LienDesHerosVises, LienDuNavire, PASSIFS_D_OP, FLOW_D_OP, FLOW_DE_SCENE_D_OP, DECLENCHE_D_OP, DECLENCHE_D_UN_EFFET_ACTIF } from './renvoisDesOps';
 import type { LienRecursif, conditionSchema } from './conditions';
-import type { Regimes, NomsDesClasses, OpsRefusees, REGIMES_DE_SCENE, REGIMES_DE_MANOEUVRE, REGIMES_DES_EFFETS_DECLENCHES } from './regimes';
+import type { Regimes, NomDeLaClasse, OpsRefusees, REGIMES_DE_SCENE, REGIMES_DE_MANOEUVRE, REGIMES_DES_EFFETS_DECLENCHES } from './regimes';
 import type {
   OpAQuantiteFigee,
   QUANTITES_FIGEES,
@@ -101,25 +101,25 @@ export type InversionPassive = PassifDInversion & { [K in ChampsDuJetonExecute]?
 type ChargesAScission = ModDesBlessures | SortiesDOps<Regimes>['moveMod' | 'suppressTalents' | 'grantReverseToken'];
 /** Les charges que seule une feuille de scène joue, un sort aussi pour la météo : aucun passif (`gameOpPassif`) ni aucune
  *  liste d'auteur hors de leurs familles (`GameOpAuteur`) ne les porte. #5663 ; TOS 28 l.164 */
-type ChargesDeScene = { op: NomsDesClasses['opsDuNavire' | 'critiquesDeCoque' | 'meteos' | 'attaquesSubies'] };
+type ChargesDeScene = { op: NomDeLaClasse<'opsDuNavire' | 'critiquesDeCoque' | 'meteos' | 'attaquesSubies'> };
 /** Les charges qu'aucune liste passive ne porte, à tout régime (`construire`) : celles de scène, l'op différée et la
  *  zone. #5663 #5676 */
-export type ChargesHorsDesPassifs = ChargesDeScene | { op: NomsDesClasses['opsDifferees' | 'zones' | 'reparations' | 'alterations'] };
+export type ChargesHorsDesPassifs = ChargesDeScene | { op: NomDeLaClasse<'opsDifferees' | 'zones' | 'reparations' | 'alterations'> };
 export type OpPassive = AQuantiteFigee<FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesHorsDesPassifs>, false>> | ChargePsyExecutee | ModPassifDesBlessures | ModPassifDesActivites | ModDeMouvementPassif | SuspensionDeTalentsPassive | InversionPassive;
 
 /** L'op d'auteur de la feuille de scène, des Flows que `runFlow` joue et des listes qu'une feuille du navire joue en
  *  place : toutes les charges, hors des marqueurs de combat qu'aucune famille d'auteur n'admet. Hors d'elles
  *  (`GameOpAuteur`), une op de navire ni `attaquesSubies` ne s'écrit. #5663 #5676 */
-type GameOpDeToutesLesCharges = Exclude<FermerOp<SortiesDOps<Record<never, never>>[keyof DeclarationsDOps], true>, { op: NomsDesClasses['marqueursDeCombat'] }>;
+type GameOpDeToutesLesCharges = Exclude<FermerOp<SortiesDOps<Record<never, never>>[keyof DeclarationsDOps], true>, { op: NomDeLaClasse<'marqueursDeCombat'> }>;
 type ListesDuNavire = FermerOp<{ [K in keyof DeclarationsDuNavire]: AlternativesStrictes<z.output<DeclarationsDuNavire[K]>> }[keyof DeclarationsDuNavire], true>;
 export type GameOpDeSceneAuteur = Exclude<GameOpDeToutesLesCharges, { op: keyof DeclarationsDuNavire | OpsRefusees<typeof REGIMES_DE_SCENE> }> | ListesDuNavire | OpJaugeDuNavire;
 /** L'op d'auteur des listes jouées une fois par héros visé (`REGIMES_DES_HEROS_VISES`) : ni charge de scène, ni op du
  *  groupe, ni différée, qu'aucune liste d'auteur hors d'elles ne joue (la différée d'un consommable :
  *  `FlowDeConsommableAuteur`), ni téléportation ni rebond, que seul le sort joue (sa famille, `mecaniqueDe`), ni `oups`, que
  *  seule la manœuvre joue (`REGIMES_DE_MANOEUVRE`), ni l'altération d'un objet, que seul le Sort qui le vise joue. #5663 #5676 #5698 #6255 */
-export type GameOpDesHerosVisesAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScene | { op: NomsDesClasses['opsDuGroupe' | 'opsDifferees' | 'teleportations' | 'rebonds' | 'oupsDeLAuteur' | 'alterations'] }>;
+export type GameOpDesHerosVisesAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScene | { op: NomDeLaClasse<'opsDuGroupe' | 'opsDifferees' | 'teleportations' | 'rebonds' | 'oupsDeLAuteur' | 'alterations'> }>;
 /** L'op d'auteur de toute autre liste hors des familles de scène : aucune op du monde. #5676 */
-export type GameOpAuteur = Exclude<GameOpDesHerosVisesAuteur, { op: NomsDesClasses['opsDesHerosVises' | 'reparations'] }>;
+export type GameOpAuteur = Exclude<GameOpDesHerosVisesAuteur, { op: NomDeLaClasse<'opsDesHerosVises' | 'reparations'> }>;
 /** Ce que la liste passive d'une `aura` admet de plus. TOS 28 l.133 ; LDB 40 l.80 */
 export const REGIMES_DE_L_AURA = { 'grantPsychTrait.envers': 'admis', 'grantPsychTrait.auChoix': 'admis' } as const satisfies Regimes;
 /** La liste passive de la famille fermée (`passifsDe()`), aucune classe à chemin restreint, ou celle d'une `aura`. */
@@ -140,7 +140,7 @@ type FeuilleDeSceneAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodTyp
 export type TestDeFluxLePlusLarge = Omit<z.output<typeof flowTestDeSceneSchema>, 'opposed'> & Pick<z.output<typeof flowTestAJeteurSchema>, 'jeteur' | 'deImpose' | 'parLaMonture' | 'parLeBord' | 'contre' | 'value' | 'parPion'> & { opposed?: Opposition };
 export type FlowDeSceneAuteur = ArbreDeFlow<FeuilleDeSceneAuteur, TestDeFluxLePlusLarge, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsDeScene>;
 /** Le Flow d'auteur d'un effet déclenché que `figerLEvenement` relève : son `testMod` et son `grantPsychTrait` y lisent les Groupes adverses. GMB 23 l.23 ; HEPG 49 l.45 */
-type OpDeclencheeAuteur = Exclude<GameOpAuteur, { op: OpFigee | 'jauge' | 'rollTable' }> | FermerOp<SortiesDOps<Pick<typeof REGIMES_DES_EFFETS_DECLENCHES, 'testMod.groupesAdverses' | 'grantPsychTrait.groupeAdverse' | 'grantPsychTrait.remplacant'>>[OpFigee], true> | Extract<GameOpDeToutesLesCharges, { op: NomsDesClasses['opsDuNavire'] }> | Exclude<ListesDuNavire, { op: 'rollTable' }> | z.output<DeclarationAuRegime<'rollTable', DeclarationsDOps['rollTable'], typeof REGIMES_DES_EFFETS_DECLENCHES>> | OpJaugeDuNavire;
+type OpDeclencheeAuteur = Exclude<GameOpAuteur, { op: OpFigee | 'jauge' | 'rollTable' }> | FermerOp<SortiesDOps<Pick<typeof REGIMES_DES_EFFETS_DECLENCHES, 'testMod.groupesAdverses' | 'grantPsychTrait.groupeAdverse' | 'grantPsychTrait.remplacant'>>[OpFigee], true> | Extract<GameOpDeToutesLesCharges, { op: NomDeLaClasse<'opsDuNavire'> }> | Exclude<ListesDuNavire, { op: 'rollTable' }> | z.output<DeclarationAuRegime<'rollTable', DeclarationsDOps['rollTable'], typeof REGIMES_DES_EFFETS_DECLENCHES>> | OpJaugeDuNavire;
 type OpFigee = 'testMod' | 'grantPsychTrait';
 type FeuilleDeclencheeAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<OpDeclencheeAuteur>>>>;
 type FlowDeclencheAuteur = ArbreDeFlow<FeuilleDeclencheeAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsDe<typeof REGIMES_DES_EFFETS_DECLENCHES>>;
@@ -148,7 +148,7 @@ export type SchemaDEffetDeclencheAuteur = ReturnType<typeof effetDeclencheSur<z.
 export type SchemaDEffetDeclencheHorsSourcesAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowAuteur>>>;
 export type EffetDeclencheAuteur = z.output<SchemaDEffetDeclencheAuteur>;
 /** L'effet déclenché que porte un effet actif (op `effetsDeclenches`), ses ops ouvertes à celles du monde. DSLF 022 l.48 */
-type OpDUnEffetActifAuteur = OpDeclencheeAuteur | Extract<GameOpDesHerosVisesAuteur, { op: NomsDesClasses['opsDesHerosVises'] }>;
+type OpDUnEffetActifAuteur = OpDeclencheeAuteur | Extract<GameOpDesHerosVisesAuteur, { op: NomDeLaClasse<'opsDesHerosVises'> }>;
 type FeuilleDUnEffetActifAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<OpDUnEffetActifAuteur>>>>;
 type FlowDUnEffetActifAuteur = ArbreDeFlow<FeuilleDUnEffetActifAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsDe<typeof REGIMES_DES_EFFETS_DECLENCHES>>;
 export type EffetDeclencheDUnEffetActifAuteur = z.output<ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDUnEffetActifAuteur>>>>;

@@ -84,6 +84,7 @@ import {
   ENTREPRISE,
   faveurs,
   fonder,
+  catalogueSansActivite,
   FONDER,
   fonderSourcee,
   gagner,
@@ -394,6 +395,11 @@ describe('l’Entreprise de départ, à l’Étape 5 de la création (ADE3 06 l.
     const sobre = jouer(jouer(fondee, 'creancier', (o) => o.genre === 'creancier' && o.nom === PRETEUR), 'apport', (o) => o.genre === 'montant' && toBrass(o.montant) === 0);
     expect([sobre.entrepriseDeDepart, validateStep(sobre, 'trappings', CAT), bourseDuBrouillon(sobre, CAT)]).toEqual([depart(BANDE, 0, PRETEUR), null, fromBrass(RICHESSE)]);
     expect(jouer(sobre, 'entreprise', (o) => o.geste.args[0] === null).entrepriseDeDepart).toBeUndefined();
+  });
+
+  it('aucune ne s’offre quand le jeu ferme l’Activité qui la bâtit (MyEdO/game#7875)', () => {
+    const rubriques = (cat: typeof CAT) => rubriquesDeLaPage(brouillonComplet(), 'trappings', {}, cat).map((r) => r.id);
+    expect([rubriques(CAT).includes('entreprise'), rubriques(catalogueSansActivite()).includes('entreprise')]).toEqual([true, false]);
   });
 
   it('les apports proposés : le minimum, les dixièmes du coût, ce que la bourse en couvre (ADE3 06 l.24)', () => {

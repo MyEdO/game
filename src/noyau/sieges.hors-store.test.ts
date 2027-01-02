@@ -9,7 +9,7 @@ import {
   offreDuRoleDeMJ, siegesDeLaTable, siegesOfferts, worldSeat,
 } from './sieges';
 import { creerPartie, type EntreesDeLaPartie } from './partie';
-import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
+import { tablesDuJeu } from './tablesDuJeu';
 import { ditParLAppel, TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -362,7 +362,7 @@ describe('siegesOfferts (#3009)', () => {
     };
     const verbes = new Set(siegesOfferts(etat).flatMap((o) => o.choix.map((c) => c.intention.type)));
     expect([...verbes].sort()).toEqual(['affecterLEmplacementAuSiege', 'affecterLaCompagnieAuSiege', 'affecterLeHerosAuSiege', 'affecterLeParticipantAuSiege', 'affecterLeSiegeMJ']);
-    for (const v of verbes) expect((CLASSE_DES_ACTIONS_DU_NOYAU as Record<string, string>)[v], v).toBe('hôte');
+    for (const v of verbes) expect((tablesDuJeu().gestes as Readonly<Record<string, { classe: string }>>)[v].classe, v).toBe('hôte');
   });
 
   it('Z6 : chaque compagnie hors du groupe et de l’IA s’offre au siège du monde et à chaque autre siège, et chaque choix se joue (MyEdO/game#5221)', () => {

@@ -1261,7 +1261,8 @@
                     "value": 1
                   },
                   {
-                    "op": "montureRetrouvee"
+                    "op": "finDeLaFuite",
+                    "issue": "retrouvee"
                   }
                 ]
               }
@@ -1273,7 +1274,8 @@
                 "on": "groupe",
                 "ops": [
                   {
-                    "op": "monturePerdue"
+                    "op": "finDeLaFuite",
+                    "issue": "perdue"
                   }
                 ]
               }
@@ -1449,7 +1451,8 @@
                         "value": 1
                       },
                       {
-                        "op": "montureRetrouvee"
+                        "op": "finDeLaFuite",
+                        "issue": "retrouvee"
                       }
                     ]
                   }
@@ -1461,7 +1464,8 @@
                     "on": "groupe",
                     "ops": [
                       {
-                        "op": "monturePerdue"
+                        "op": "finDeLaFuite",
+                        "issue": "perdue"
                       }
                     ]
                   }

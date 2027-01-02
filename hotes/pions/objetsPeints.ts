@@ -161,22 +161,20 @@ const cercle = (dessin: string, couleur: string): string => {
  *  (`sort/<motif>/<couleur>`) ; `undefined` quand rien ne la peint. */
 export function objetPeint(id: string): string | undefined {
   const [famille, motif, couleur] = id.split('/');
-  if (famille === 'arme') return armeEntiere(motif);
+  if (famille === 'arme') return armePeinte(armeSeule(motif));
   const dessin = couleur ? MOTIFS.get(motif)?.(lueur(lisible(couleur))) : DESSIN_DE_L_ICONE.get(id)?.();
   return dessin === undefined ? undefined : couleur ? cercle(dessin, couleur) : cadre(dessin);
 }
 
-/** Une arme `dessin` debout, le poing à l'origine, haute de `longueur` : couchée en travers du cadre, sa pointe en haut, sa hampe coupée au bord. */
-export function armePeinte(dessin: string, longueur: number): string {
-  const k = Math.max(1.25, Math.min(1.7, 64 / (longueur + 10)));
-  const poing = Math.max((k * (longueur - 10)) / 2, k * longueur - 30) / Math.SQRT2;
-  return cadre(en(dessin, -poing, poing, 45, k));
-}
-
-/** L'arme d'apparence `id`, de sa pointe à son talon : couchée en travers du cadre, qu'elle remplit. */
-function armeEntiere(id: string): string {
-  const dessin = armeSeule(id), couches = pointsDuDessin(dessin).map(([x, y]) => [(x - y) * Math.SQRT1_2, (x + y) * Math.SQRT1_2]);
+const armes = new Map<string, string>();
+/** L'arme `dessin`, debout le poing à l'origine, de sa pointe à son talon : couchée en travers du cadre, qu'elle remplit. */
+export function armePeinte(dessin: string): string {
+  const deja = armes.get(dessin);
+  if (deja) return deja;
+  const couches = pointsDuDessin(dessin).map(([x, y]) => [(x - y) * Math.SQRT1_2, (x + y) * Math.SQRT1_2]);
   const [x0, y0, x1, y1] = [0, 1].map((axe) => Math.min(...couches.map((c) => c[axe]))).concat([0, 1].map((axe) => Math.max(...couches.map((c) => c[axe]))));
   const k = Math.min(2.4, 58 / Math.max(x1 - x0, y1 - y0));
-  return cadre(en(dessin, (-k * (x0 + x1)) / 2, (-k * (y0 + y1)) / 2, 45, k));
+  const peinte = cadre(en(dessin, (-k * (x0 + x1)) / 2, (-k * (y0 + y1)) / 2, 45, k));
+  armes.set(dessin, peinte);
+  return peinte;
 }

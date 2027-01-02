@@ -31,6 +31,7 @@ import { campsPresents } from './blocs';
 import { bus, EVT } from './bus';
 import { runCombatFlow } from './combat/triggeredTest';
 import { ecrireLesZones } from './combatPlacement';
+import type { GestesDe } from './classesDesActions';
 import { combattantsAPlacer, estOuvert, PROFONDEUR, sePlace } from './deploiement';
 import type { IdDeCombattantAPlacer, IdDeSorteDePiege } from './designations';
 import type { Jeu } from './etat';
@@ -176,6 +177,17 @@ export function refusDePieger(s: EnJeu, id: string, sorteId: string, vers: Pt): 
   if (!c || !piegesAPoser(s, id).some((x) => x.id === sorteId)) return { motif: 'deploiementClos' };
   return casesDuPiege(s, id, sorteId).some((p) => p.x === vers.x && p.y === vers.y && p.z === (vers.z ?? 0)) ? null : { motif: 'horsDuDeploiement', qui: nomDe(c) };
 }
+
+/** Les actions que `creerActionsDesPieges` joue. */
+export interface ActionsDesPieges {
+  /** Fait poser par un combattant à placer le piège `sorte`, à la pause du premier Round ; refusé et dit par `refusDePieger`. CRB 027 l.100-180 */
+  poserUnPiege: (aPlacerId: IdDeCombattantAPlacer, sorte: IdDeSorteDePiege, vers: Pt) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  poserUnPiege: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDesPieges>;
 
 export function creerActionsDesPieges(get: Get, set: SetFn) {
   return {

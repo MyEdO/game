@@ -116,7 +116,6 @@ export const MOTS_DE_LA_SCENE = {
     + (o.max === undefined ? '' : t('codex.op.soulever.max', { m: o.max }))
     + (o.attireA === undefined ? '' : t('codex.op.soulever.lanceur', { m: o.attireA }))
     + (o.tantQueEtat ? t('codex.op.soulever.etat', { etat: refLabel('etats', o.tantQueEtat, undefined, cat) }) : ''),
-  oups: () => t('codex.op.maladresse'),
   incantationImparfaite: (o) => t(`codex.op.incantationImparfaite.${o.gravite}`),
   push: (o, cat) => {
     const { impact } = o;
@@ -182,7 +181,6 @@ export const MOTS_DE_LA_SCENE = {
   empriseDeLOccupant: (o, cat) => t('codex.op.empriseDeLOccupant', { skill: refLabel('skills', o.skill, undefined, cat), n: o.value, difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)), heures: o.heures, sorts: o.spells, bruit: o.bruit }),
   sortDeLOccupant: (o, cat) => t('codex.op.sortDeLOccupant', { n: o.value, sorts: o.parmi.map((p) => t(`codex.op.sortDeLOccupant.${p.target}`, { sort: refLabel('spells', p.spell, undefined, cat) })).join(', ') }),
   altitude: (o, cat) => o.m === undefined ? t('codex.op.altitude.lanceur') : t('codex.op.altitude', { n: humanizeFormula(o.m, cat) }),
-  remonterEnSurface: () => t('codex.op.remonterEnSurface'),
   meteoImposee: (o, cat) => t(o.jours !== undefined ? 'codex.op.meteoImposee' : o.heures === undefined ? 'codex.op.meteoImposee.ciel.minutes' : 'codex.op.meteoImposee.ciel', {
     meteo: [
       ...(o.meteo ? [libelleDuCiel(cielPose(o.meteo), cat)] : []),
@@ -194,10 +192,7 @@ export const MOTS_DE_LA_SCENE = {
   porteDuDecor: (o, cat) => o.geste !== 'deverrouiller' ? t(`codex.op.porteDuDecor.${o.geste}`)
     : t('codex.op.porteDuDecor.deverrouiller', { n: humanizeFormula(o.count ?? 1, cat), compte: Number(o.count ?? 1) }) + (o.saufMagique ? t('codex.op.porteDuDecor.saufMagique') : ''),
   piegeAlentour: (o) => t(`codex.op.piegeAlentour.${o.geste}`),
-  bruit: () => t('codex.op.bruit'),
   feuDuDecor: (o) => t(`codex.op.feuDuDecor.${o.geste}`) + (o.influence ? t('codex.op.feuDuDecor.influence', { degre: libelleDeValeur(exposureLevelSchema, o.influence) }) : '') + (o.max ? t('codex.op.feuDuDecor.max', { n: o.max }) : '') + (o.portes ? t('codex.op.feuDuDecor.portes') : '') + (o.abritees ? t('codex.op.feuDuDecor.abritees') : '') + (o.inextinguible && o.geste !== 'consumer' ? t(`codex.op.feuDuDecor.inextinguible.${o.geste}`) : ''),
-  agrandirLeDecor: (o) => t('codex.op.agrandirLeDecor', { n: o.facteur }),
   reveler: (o, cat) => revelation(o, cat),
-  concevoir: () => t('codex.op.concevoir'),
   poserLEtatDuLieu: (o, cat) => t(`codex.op.poserLEtatDuLieu.${o.etatDuLieu}`, { duration: t(`codex.op.poserLEtatDuLieu.${o.duration.unite}`, { n: humanizeFormula(o.duration.n, cat) }) }),
 } satisfies Partial<MotsDesOps>;

@@ -12,6 +12,7 @@ import type { EntrepriseDeDepart } from '../../engine/types';
 import { t } from '../../i18n';
 import { competencesDeLAtelier, niveauDeDepart, type NiveauACredit } from '../entreprises';
 import { renvoyable } from '../ficheDuPorteur';
+import { sortesABatir } from '../verdictsDInterlude/contacts';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { draftWealth, refusDeLEntrepriseDuBrouillon, richesseDeDepart } from './brouillon';
 import { choix, geste, nomme, type OptionDeCreation, type RubriqueDeCreation } from './pagesDeLaCreation';
@@ -25,14 +26,15 @@ export function bourseDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuP
   return (d.entrepriseDeDepart?.apport ?? 0) > toBrass(montant) ? montant : richesseDeDepart(d, 1, cat);
 }
 
-/** Les Entreprises de départ offertes au héros du brouillon `d`, sa bourse tombée, aucune à un PNJ, dans l'ordre de la donnée : leur sorte, leur niveau 1
- *  (`niveauDeDepart`), celle que le joueur fonde en la choisissant, qui paie de sa bourse tout ce qu'elle couvre du coût, et
+/** Les Entreprises de départ offertes au héros du brouillon `d`, sa bourse tombée, aucune à un PNJ, dans l'ordre de la donnée : chaque sorte que bâtit une
+ *  Activité ouverte sous `cat` (`contexts`, `sortesABatir`), son niveau 1 (`niveauDeDepart`), celle que le joueur fonde en la choisissant, qui paie de sa bourse tout ce qu'elle couvre du coût, et
  *  son refus, le créancier et la Compétence encore à choisir. ADE3 06 l.20, l.24 */
 export function entreprisesDeDepart(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { sorte: EntreeDuDataset<'lieuxServices'>; niveau: NiveauACredit; proposee: EntrepriseDeDepart; refus: RaisonDuRefus | null }[] {
   const bourse = d.pnj ? null : draftWealth(d, 1, cat);
   if (!bourse) return [];
+  const baties = new Set(collectionDuCatalogue('activities', cat).filter((a) => a.contexts.length).flatMap(sortesABatir));
   return collectionDuCatalogue('lieuxServices', cat).flatMap((sorte) => {
-    const niveau = niveauDeDepart(sorte);
+    const niveau = baties.has(sorte.id) ? niveauDeDepart(sorte) : undefined;
     if (!niveau) return [];
     const proposee: EntrepriseDeDepart = { sorte: sorte.id, apport: Math.min(toBrass(bourse.montant), niveau.cout) };
     const refus = refusDeLEntrepriseDuBrouillon(d, proposee, cat);

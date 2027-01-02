@@ -1,6 +1,6 @@
 /**
  * VALEURS NEUVES DE L'ATELIER (#3059) : l'op neuve d'un type (`newOp`), la formule d'une forme
- * (`formulaForShape`, `shapeOf`), l'effet neuf d'un type (`newEffect`), la valeur neuve d'un nœud de schéma
+ * (`formulaForShape`, `shapeOf`), la valeur neuve d'un nœud de schéma
  * (`valeurNeuveDe`) et celle de chaque variante d'une union (`variantesAChoisir`). Fonctions pures, au noyau parce
  * qu'elles lisent le moteur et le modèle du monde
  * (`terrainsElectifs`, `EFFECT_HANDLERS`) : tout hôte crée le même brouillon d'atelier.
@@ -8,10 +8,7 @@
 import type { Formula } from '../engine/ops/formules';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { noeudTestNeuf, testANommer } from '../data/valeursNeuves';
-import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { type FormuleAuPeche } from '../data/schemas/grammaire/valeurs/formules';
-import { opPsy } from '../engine/psych/opsPsy';
 import {
   contactSeme,
   jaugeDeCampagneSemee,
@@ -133,9 +130,6 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
   }
 }
 
-/** Le Test neuf qu'une op éprouve sur `quoi`. */
-const testNeuf = (quoi: { skill: { id: string } } | { characteristic: string }) => ({ ...quoi, difficulty: 'intermediaire' });
-
 /**
  * Terrain d'ÉLECTION proposé par défaut à une op `offTerrainMod` : le PREMIER terrain non franchissable
  * à pied parmi les ÉLECTIFS (`noyau/monde/terrain › terrainsElectifs`), dans l'ordre authoré. Un défaut
@@ -161,341 +155,27 @@ function sansReferenceElue(noeud: unknown, valeur: unknown): unknown {
 /** Brouillon d'une op authorée : les références dont l'auteur doit choisir l'id restent vides. */
 export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Record<string, unknown> {
   switch (op) {
-    case 'wounds': return { op: 'wounds', amount: 5 };
-    case 'heal': return { op: 'heal', amount: 3 };
-    case 'healCaster': return { op: 'healCaster', amount: 1 };
-    case 'condition': return { op: 'condition', id: { id: '' }, value: 1 };
-    case 'removeCondition': return { op: 'removeCondition' };
-    case 'endPsych': return opPsy.fin('');
-    case 'beginPsych': return opPsy.pose('');
-    case 'bonusMod': return { op: 'bonusMod', characteristic: 'force', amount: 1 };
-    case 'castingNumberMod': return { op: 'castingNumberMod', modificateur: { delta: -1, min: 0, source: { book: '', page: 1 } } };
-    case 'multiplieLesSorts': return { op: 'multiplieLesSorts', axe: 'portee', facteur: 2 };
-    case 'magieSure': return { op: 'magieSure', contre: 'interruption' };
-    case 'imparfaiteMineureIgnoree': return { op: 'imparfaiteMineureIgnoree' };
-    case 'dissipeParForceMentale': return { op: 'dissipeParForceMentale' };
-    case 'dissipationSansPortee': return { op: 'dissipationSansPortee' };
-    case 'imposeLeDe': return { op: 'imposeLeDe', de: 1, test: 'dissipation' };
-    case 'maladresseEvitable': return { op: 'maladresseEvitable' };
-    case 'ventsSurLesSorts': return { op: 'ventsSurLesSorts', radiusM: 10 };
-    case 'blessuresContreDR': return { op: 'blessuresContreDR', plafond: 1 };
-    case 'incomingSpellDRMod': return { op: 'incomingSpellDRMod', amount: -1 };
-    case 'charMod': return { op: 'charMod', characteristic: 'force', mod: -10 };
-    case 'ap': return { op: 'ap', amount: 1 };
-    case 'testMod': return { op: 'testMod', amount: -10 };
-    case 'ignoreStatePenalties': return { op: 'ignoreStatePenalties' };
-    case 'freeReroll': return { op: 'freeReroll' };
-    case 'critTwice': return { op: 'critTwice' };
-    case 'gainResource': return { op: 'gainResource', resource: 'fortune', amount: 1 };
-    case 'corruption': return { op: 'corruption', amount: 1 };
-    case 'retirerLIvresse': return { op: 'retirerLIvresse' };
-    case 'consacrerLeCorps': return { op: 'consacrerLeCorps', domain: { id: '' } };
-    case 'sinMod': return { op: 'sinMod', amount: 1 };
-    case 'teinter': return { op: 'teinter', slot: 'cheveux', couleur: { id: '' } };
-    case 'penitenceAchevee': return { op: 'penitenceAchevee' };
-    case 'augmentationsPerdues': return { op: 'augmentationsPerdues', skill: { id: '' } };
-    case 'difficulteEnversLesFideles': return { op: 'difficulteEnversLesFideles', difficulty: 'intermediaire' };
-    case 'corruptionExposure': return { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' };
-    case 'castPenalty': return { op: 'castPenalty', mod: -10 };
-    case 'money': return { op: 'money', montant: { brass: 1 } };
-    case 'modificateurDuMarche': return { op: 'modificateurDuMarche', disponibiliteNonExotique: true };
     case 'payerEnObjets': return { op: 'payerEnObjets', objet: { id: objetSeme(cat) }, count: 1 };
     case 'apporterDuFret': return { op: 'apporterDuFret', cargo: { id: marchandiseSemee(cat) ?? '' }, enc: 1 };
-    case 'etapes': return { op: 'etapes', n: 1 };
-    case 'echangerDuRavitaillement': return { op: 'echangerDuRavitaillement', n: 1 };
     case 'detruireDesStructures': return { op: 'detruireDesStructures', n: 1, sortes: [sorteSemee(cat) ?? ''] };
     case 'ravitaillementEnPlus': return { op: 'ravitaillementEnPlus', sortes: [sorteSemee(cat) ?? ''] };
-    case 'sinistreDesCoques': return { op: 'sinistreDesCoques', chance: 50 };
-    case 'annoncerLaRuine': return { op: 'annoncerLaRuine' };
-    case 'bloquerLePort': return { op: 'bloquerLePort' };
-    case 'renforcerLeGuet': return { op: 'renforcerLeGuet' };
-    case 'lotsIllicites': return { op: 'lotsIllicites', devenir: 'saisis' };
-    case 'jungleQuiAvance': return { op: 'jungleQuiAvance', deforestations: 1 };
-    case 'defricher': return { op: 'defricher' };
-    case 'deplacerCompagnie': return { op: 'deplacerCompagnie', vers: { lieu: { id: '' } } };
-    case 'financerUneExpedition': return { op: 'financerUneExpedition', table: { id: '' }, bornes: { min: 1, max: 20 } };
-    case 'retarderLOuvrage': return { op: 'retarderLOuvrage', pct: 50 };
-    case 'recommencerLOuvrage': return { op: 'recommencerLOuvrage' };
-    case 'avancerLOuvrage': return { op: 'avancerLOuvrage', dr: 1 };
-    case 'commanderUnOuvrage': return {
-      op: 'commanderUnOuvrage', facteurDeDelai: 1, qualities: [{ id: '' }],
-      artisans: { savant: { profil: { id: '' }, carriere: { id: '' }, niveau: 1 }, artisan: { profil: { id: '' }, carriere: { id: '' }, niveau: 1 } },
-    };
     case 'tirageCommun': return { op: 'tirageCommun', table: { id: collectionDuCatalogue('effectTables', cat)[0]?.id ?? '' } };
-    case 'confisquer': return { op: 'confisquer' };
-    case 'ecouler': return { op: 'ecouler', pct: 50 };
-    case 'dette': return { op: 'dette', montant: 240 };
-    case 'refuserLePret': return { op: 'refuserLePret', refus: 'interet' };
-    case 'identiteDEmprunt': return { op: 'identiteDEmprunt', pourLaProchaineAventure: 'pendant' };
-    case 'delit': return { op: 'delit', gravite: 'mineur' };
-    case 'delitSolde': return { op: 'delitSolde', issue: 'acquitte' };
-    case 'horsLaLoi': return { op: 'horsLaLoi' };
     case 'etablirUnContact': return { op: 'etablirUnContact', sortes: [contactSeme(cat) ?? ''] };
     case 'accorderUneAmbition': return { op: 'accorderUneAmbition', sortes: [sorteDAmbitionSemee(cat) ?? ''] };
     case 'accomplirUneAmbition': return { op: 'accomplirUneAmbition', sortes: [sorteDAmbitionSemee(cat) ?? ''] };
-    case 'contactEvolue': return { op: 'contactEvolue', relation: 1 };
-    case 'liberer': return { op: 'liberer' };
-    case 'mandat': return { op: 'mandat', vivant: { brass: 240 } };
-    case 'pister': return { op: 'pister' };
-    case 'alliePerdu': return { op: 'alliePerdu' };
-    case 'rumeur': return { op: 'rumeur' };
     case 'jaugeDeCampagne': return { op: 'jaugeDeCampagne', jauge: { id: jaugeDeCampagneSemee(cat)?.id ?? '' }, delta: 1 };
     case 'leverDesCompagnies': return { op: 'leverDesCompagnies', faction: { id: collectionDuCatalogue('factions', cat)[0]?.id ?? '' }, count: 1 };
-    case 'rangeeDeTable': return { op: 'rangeeDeTable', table: { id: '' }, value: 1 };
-    case 'emprisonner': return { op: 'emprisonner', geole: 'poste' };
-    case 'poserDesQualites': return { op: 'poserDesQualites', qualities: [{ id: '' }] };
-    case 'revelerLeDefaut': return { op: 'revelerLeDefaut', issue: 'dissipee' };
-    case 'scheduleRespawn': return { op: 'scheduleRespawn', creature: { id: '' }, delayDays: 1 };
-    case 'taillerLObjet': return { op: 'taillerLObjet', pour: 'moyenne' };
-    case 'statusMod': return { op: 'statusMod', amount: 1 };
-    case 'grantReverseToken': return { op: 'grantReverseToken' };
-    case 'castWard': return { op: 'castWard', radiusM: 5, mod: 0 };
-    case 'aura': return { op: 'aura', rangeChar: 'force-mentale', passive: [] };
-    case 'inapercu': return { op: 'inapercu', forme: 'invisible' };
-    case 'regardDepuis': return { op: 'regardDepuis', corps: 'lanceur' };
-    case 'sensDeLaMagie': return { op: 'sensDeLaMagie', champs: ['magie'], test: testNeuf({ characteristic: 'initiative' }) };
-    case 'percer': return { op: 'percer', quoi: ['invisible'] };
-    case 'tempsSuspendu': return { op: 'tempsSuspendu' };
-    case 'revele': return { op: 'revele' };
-    case 'feuDuDecor': return { op: 'feuDuDecor', geste: 'allumer' };
-    case 'agrandirLeDecor': return { op: 'agrandirLeDecor', facteur: 2 };
-    case 'porteDuDecor': return { op: 'porteDuDecor', geste: 'deverrouiller' };
-    case 'piegeAlentour': return { op: 'piegeAlentour', geste: 'chercher' };
-    case 'retirerDuJeu': return { op: 'retirerDuJeu', jusqua: 'finDuTour' };
-    case 'detournerLeSort': return { op: 'detournerLeSort', par: 'auteur' };
-    case 'deplacerLaZone': return { op: 'deplacerLaZone' };
-    case 'reveler': return { op: 'reveler', quoi: 'personne', champs: ['corruption'] };
-    case 'prixFeint': return { op: 'prixFeint', facteur: 2 };
-    case 'horsDuMonde': return { op: 'horsDuMonde' };
-    case 'prendreEnMain': return { op: 'prendreEnMain', cibleObjet: { dans: 'possessions' } };
-    case 'poserLEtatDeLObjet': return { op: 'poserLEtatDeLObjet', etat: { id: '' } };
-    case 'transformerLObjet': return { op: 'transformerLObjet', en: { memeObjet: true }, count: 2 };
-    case 'vent': return { op: 'vent', cran: 1 };
-    case 'tantQue': return { op: 'tantQue', when: { kind: 'pleinAir' }, passive: [] };
-    case 'arrowWard': return { op: 'arrowWard' };
-    // L'Indice naît à 1 : le 6 du Dôme est la valeur RAW de CE sort (`LDB 47 l.408`), pas un défaut de
-    // l'op — et le Trait `protection` déclare son Indice sans valeur (`traits.json`, `indice.label`).
-    // Aucune zone : elle vient de la ligne « Cible » du sort (ZdE), pas de l'op.
-    case 'domeWard': return { op: 'domeWard', trait: { id: '', value: 1 } };
-    case 'inattaquable': return { op: 'inattaquable', groupes: [''] };
-    case 'attackWardFM': return { op: 'attackWardFM', difficulty: 'intermediaire' };
-    case 'plafondDActivites': return { op: 'plafondDActivites', n: 1 };
-    case 'remiseEnPx': return { op: 'remiseEnPx', pct: 50, spells: true };
-    case 'avantageCompte': return { op: 'avantageCompte', amount: 1 };
-    case 'paliersDeCharge': return { op: 'paliersDeCharge', mod: 1 };
-    case 'actionSupplementaire': return { op: 'actionSupplementaire', round: 1 };
     case 'grantWeapon': return { op: 'grantWeapon', label: '', damage: { bonusOf: 'force-mentale' } };
-    case 'grantNaturalWeapon': return { op: 'grantNaturalWeapon', label: '', damage: 3 };
-    case 'grantFreeAttack': return { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' };
-    case 'grantTrait': return { op: 'grantTrait', trait: { id: '' } };
-    case 'indiceMod': return { op: 'indiceMod', trait: { id: '' }, amount: 1, durationRounds: 1 };
-    case 'removeTrait': return { op: 'removeTrait', trait: { id: '' } };
-    case 'lierLaBete': return { op: 'lierLaBete', trait: { id: '' } };
-    case 'naitreLeFamilier': return { op: 'naitreLeFamilier' };
-    case 'desapprendreLeTrait': return { op: 'desapprendreLeTrait', trait: { id: '' } };
-    case 'grantPsychTrait': return opPsy.octroi('');
-    case 'removePsychTrait': return opPsy.retrait();
-    case 'grantTalent': return { op: 'grantTalent', talent: { id: '' } };
     case 'effetsDeclenches': return { op: 'effetsDeclenches', effects: [sansReferenceElue(triggeredEffectSchema, valeurNeuveDe(triggeredEffectSchema, cat))] };
     case 'suppressTalents': return { op: 'suppressTalents', talents: [{ id: '' }], durationDays: 1 };
-    case 'regainDeFortune': return { op: 'regainDeFortune', plafond: 0, jusqua: 'intermedeOuTrahison' };
-    case 'fortuneCorruptrice': return { op: 'fortuneCorruptrice' };
-    case 'oublierLeSort': return { op: 'oublierLeSort' };
-    case 'incomingTestMod': return { op: 'incomingTestMod', skills: [{ id: '' }], amount: -10 };
-    case 'sentinelle': return { op: 'sentinelle', skill: { id: '' }, value: 50, tailleMin: 'petite' };
-    case 'sortDeLOccupant': return { op: 'sortDeLOccupant', value: 50, parmi: [{ spell: { id: '' }, target: 'adversaire' }] };
-    case 'immunitePsy': return { op: 'immunitePsy', psychTypes: [''] };
-    case 'peurInspiree': return { op: 'peurInspiree', indice: 1, creatures: [''] };
-    case 'initiativeContre': return { op: 'initiativeContre', groupe: { id: '' }, amount: 10 };
-    case 'tailleEnForceOpposee': return { op: 'tailleEnForceOpposee', crans: 1 };
     case 'deitySkillMod': return { op: 'deitySkillMod', pick: 'all', mod: -10, durationHours: 1 };
-    case 'deityBan': return { op: 'deityBan', durationDays: 1 };
-    case 'prayerForAction': return { op: 'prayerForAction', durationRounds: 1 };
-    case 'grantCareerSkill': return { op: 'grantCareerSkill', skill: { id: '' } };
-    case 'grantCareerTalent': return { op: 'grantCareerTalent', talent: { id: '' } };
-    case 'ouvrirDesTalents': return { op: 'ouvrirDesTalents', talents: [{ id: '' }], pxParConnu: 100, inclus: 1 };
-    case 'augmentWeapon': return { op: 'augmentWeapon' };
-    case 'cureDisease': return { op: 'cureDisease', count: 1 };
-    case 'reduceDiseaseDays': return { op: 'reduceDiseaseDays', jours: 1 };
-    case 'diseaseTestMod': return { op: 'diseaseTestMod', amount: 10 };
-    case 'suppressSymptom': return { op: 'suppressSymptom', symptom: { id: '' } };
-    case 'remedeDeMaladie': return { op: 'remedeDeMaladie', disease: { id: '' }, evite: 'prolongation' };
-    case 'muerLaMaladie': return { op: 'muerLaMaladie', disease: { id: '' }, into: { id: '' } };
-    case 'suspendreLObjet': return { op: 'suspendreLObjet', origine: { id: '' } };
-    case 'piecesMaintenues': return { op: 'piecesMaintenues', enc: 1 };
-    case 'facteurDeTemps': return { op: 'facteurDeTemps', de: 'vivres', facteur: 2 };
-    case 'sonEtouffe': return { op: 'sonEtouffe', sens: 'interieur' };
-    case 'defenseParCaracteristique': return { op: 'defenseParCaracteristique', characteristic: 'force-mentale', contre: [{ id: '' }] };
-    case 'amplifieLesLumieres': return { op: 'amplifieLesLumieres', radiusM: 10, plusM: 2 };
-    case 'porteeDeVoix': return { op: 'porteeDeVoix', facteur: 2 };
-    case 'porteeDuLien': return { op: 'porteeDuLien', metres: 10 };
-    case 'sansVoix': return { op: 'sansVoix' };
-    case 'etatRetenu': return { op: 'etatRetenu', etat: { id: '' } };
-    case 'gesteOffert': return { op: 'gesteOffert', minutes: 10, flow: noeudTestNeuf() };
-    case 'manoeuvreOfferte': return { op: 'manoeuvreOfferte', manoeuvre: { id: '' }, flow: noeudTestNeuf() };
-    case 'prolongerLEffet': return { op: 'prolongerLEffet', origine: { id: '' }, heures: 1 };
-    case 'gardeDesCommandements': return { op: 'gardeDesCommandements', flow: noeudTestNeuf() };
-    case 'fermerLeGesteOffert': return { op: 'fermerLeGesteOffert' };
-    case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, gravite: 'grave' };
-    case 'attenuateSymptom': return { op: 'attenuateSymptom', disease: { id: '' }, symptom: { id: '' } };
-    case 'grantSymptom': return { op: 'grantSymptom', symptom: { id: '' } };
-    case 'testDAgir': return { op: 'testDAgir', test: testANommer() };
-    case 'delayed': return { op: 'delayed', afterHours: 1, ops: [] };
-    case 'preventInfection': return { op: 'preventInfection' };
-    case 'convalescenceAbregee': return { op: 'convalescenceAbregee', lesions: ['fracture'], jours: 1 };
-    case 'guerisonDuJour': return { op: 'guerisonDuJour', repos: true };
-    case 'aideMedicale': return { op: 'aideMedicale' };
-    case 'toilette': return { op: 'toilette' };
-    case 'nourrir': return { op: 'nourrir' };
-    case 'blessureCritique': return { op: 'blessureCritique', lieu: 'jambe' };
-    case 'fracturer': return { op: 'fracturer', gravite: 'mineur' };
-    case 'ouvrageEnCours': return { op: 'ouvrageEnCours', rouvre: true };
-    case 'abregerLaFracture': return { op: 'abregerLaFracture', dice: { n: 1, sides: 10 } };
-    case 'dissiper': return { op: 'dissiper', spells: 'tous' };
-    case 'phenomene': return { op: 'phenomene', pose: { id: '' } };
-    case 'cureCriticalWound': return { op: 'cureCriticalWound', count: 1 };
-    case 'poserLaSequelle': return { op: 'poserLaSequelle', trauma: { id: '' } };
-    case 'amputer': return { op: 'amputer', sequels: [] };
-    case 'suppressPsych': return { op: 'suppressPsych' };
-    case 'suffocate': return { op: 'suffocate' };
-    case 'noBreath': return { op: 'noBreath' };
-    case 'noHunger': return { op: 'noHunger' };
-    case 'subsisterAvecPeu': return { op: 'subsisterAvecPeu' };
-    case 'nourriParLeFourrage': return { op: 'nourriParLeFourrage' };
-    case 'competenceALaPlace': return { op: 'competenceALaPlace', skill: { id: '' }, tests: [{ skill: { id: '' } }] };
-    case 'assistance': return { op: 'assistance', tests: [{ skill: { id: '' } }] };
-    case 'nourrirLesSiens': return { op: 'nourrirLesSiens', autres: 1, milieux: [''], outils: [''] };
-    case 'weatherWard': return { op: 'weatherWard' };
-    case 'assiseFerme': return { op: 'assiseFerme' };
-    case 'deathWard': return { op: 'deathWard' };
-    case 'disponibiliteAuTroc': return { op: 'disponibiliteAuTroc', crans: -1 };
-    case 'poserLEtatDuLieu': return { op: 'poserLEtatDuLieu', etatDuLieu: 'garantie', duration: { n: 1, unite: 'saisons' } };
-    case 'concevoir': return { op: 'concevoir' };
-    case 'reportDesBlessures': return { op: 'reportDesBlessures' };
-    case 'aLAutreEnSelle': return { op: 'aLAutreEnSelle', who: 'cavalier', flow: { kind: 'sequence', etapes: [] } };
-    case 'desarconner': return { op: 'desarconner' };
-    case 'critiqueFatal': return { op: 'critiqueFatal' };
-    case 'soulever': return { op: 'soulever', metres: 2 };
-    case 'sansDefense': return { op: 'sansDefense' };
-    case 'conditionWard': return { op: 'conditionWard', etats: [''] };
-    case 'sequelleRefusee': return { op: 'sequelleRefusee', traumas: [''] };
-    case 'caracteristiqueNulle': return { op: 'caracteristiqueNulle', characteristic: 'dexterite' };
-    case 'coupsDetournes': return { op: 'coupsDetournes', de: 'corps', vers: 'tete' };
-    case 'localisationAbsente': return { op: 'localisationAbsente', localisations: ['tete'] };
-    case 'damageArmour': return { op: 'damageArmour', matiere: 'cuir' };
-    case 'echecDExposition': return { op: 'echecDExposition', volet: 'froid' };
-    case 'damageWornGear': return { op: 'damageWornGear' };
-    case 'reduceToZero': return { op: 'reduceToZero' };
-    case 'banish': return { op: 'banish' };
-    case 'kill': return { op: 'kill' };
-    case 'ranimer': return { op: 'ranimer', depuis: { minutes: 1 }, blessures: 1 };
-    case 'martyr': return { op: 'martyr', ajoutAuBE: { bonusOf: 'endurance' } };
-    case 'giveTrapping': return { op: 'giveTrapping' };
-    case 'perRound': return { op: 'perRound', ops: [] };
-    case 'oups': return { op: 'oups' };
-    case 'incantationImparfaite': return { op: 'incantationImparfaite', gravite: 'mineure' };
-    case 'donnerUnOrdre': return { op: 'donnerUnOrdre' };
-    case 'summon': return { op: 'summon', creature: { id: '' }, count: 1, camp: 'lanceur' };
-    case 'zone': return { op: 'zone', shape: 'disc', radiusM: { bonusOf: 'force-mentale' } };
-    case 'avancerLaCoque': return { op: 'avancerLaCoque' };
-    case 'conduire': return { op: 'conduire', virage: 90 };
-    case 'subirUnProbleme': return { op: 'subirUnProbleme', tirage: true };
-    case 'push': return { op: 'push', metres: { bonusOf: 'force-mentale' } };
-    case 'teleport': return { op: 'teleport', metres: { bonusOf: 'force-mentale' } };
-    case 'gainFocus': return { op: 'gainFocus', amount: 1 };
-    case 'frappeEnDernier': return { op: 'frappeEnDernier', tantQue: { id: '' }, drAdverse: 1 };
-    case 'chain': return { op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, maxBounces: { bonusOf: 'force-mentale' }, hopM: { bonusOf: 'force-mentale' } };
-    case 'polymorph': return { op: 'polymorph', creatures: [''], remplace: ['force', 'endurance', 'agilite', 'dexterite'] };
-    case 'transform': return { op: 'transform', tag: 'forme', ops: [] };
-    case 'endTransform': return { op: 'endTransform', tag: 'forme' };
-    case 'lifeSteal': return { op: 'lifeSteal', num: 1, den: 2, round: 'floor' };
-    case 'light': return { op: 'light', radiusM: 10 };
-    case 'altitude': return { op: 'altitude', m: 2 };
-    case 'visionNocturne': return { op: 'visionNocturne', rangeM: 20, extensionM: 20 };
-    case 'visionLointaine': return { op: 'visionLointaine', rangeM: 2400 };
-    case 'traverserLesObstacles': return { op: 'traverserLesObstacles' };
-    case 'ralentitLAssaut': return { op: 'ralentitLAssaut', metres: 4 };
-    case 'invisibleJusquAuTir': return { op: 'invisibleJusquAuTir' };
-    case 'testInterdit': return { op: 'testInterdit', skill: { id: '' } };
-    case 'demasquerLeFaux': return { op: 'demasquerLeFaux' };
-    case 'serrureDuGraveur': return { op: 'serrureDuGraveur' };
-    case 'chatieLesProfanateurs': return { op: 'chatieLesProfanateurs', etat: { id: '' }, domain: { id: '' } };
-    case 'skillMod': return { op: 'skillMod', skill: { id: '' }, mod: -10 };
     case 'skillDRBonus': return { op: 'skillDRBonus', skill: { id: '' }, bonus: 1 };
-    case 'charDRBonus': return { op: 'charDRBonus', characteristic: 'sociabilite', bonus: 1 };
-    case 'crewTestMod': return { op: 'crewTestMod', mod: 10 };
-    case 'fall': return { op: 'fall', hauteur: { table: { id: '' } } };
-    case 'moveScale': return { op: 'moveScale', num: 1, den: 2 };
-    case 'remonterEnSurface': return { op: 'remonterEnSurface' };
-    case 'fuiteDeCargaison': return { op: 'fuiteDeCargaison', encParRound: 1 };
-    case 'plafondDeVol': return { op: 'plafondDeVol', num: 1, den: 4 };
-    case 'moveMod': return { op: 'moveMod', mod: -1 };
-    case 'jaugeSurete': return { op: 'jaugeSurete', jauge: { id: '' }, amount: -1 };
-    // Terrain d'ÉLECTION : le SENS de l'op est « hors de l'élément où l'on se meut », donc le premier
-    // terrain NON franchissable à pied du registre — dérivé du dataset, jamais un id récité.
     case 'offTerrainMod': return { op: 'offTerrainMod', terrain: { id: terrainDElectionParDefaut(cat) }, mSet: 1, testDR: -2 };
-    case 'etatTenace': return { op: 'etatTenace', etat: { id: '' } };
-    case 'marcheSousEtat': return { op: 'marcheSousEtat', etat: { id: '' } };
-    case 'esquiveInterdite': return { op: 'esquiveInterdite' };
-    case 'competenceAuChoix': return { op: 'competenceAuChoix', skills: [''], effet: effetDurableSchema.options[0] };
-    case 'statutDouble': return { op: 'statutDouble' };
-    case 'disponibilite': return { op: 'disponibilite', mod: 10 };
-    case 'reussiteDOffice': return { op: 'reussiteDOffice', skills: [''] };
-    case 'decalageDeMeteo': return { op: 'decalageDeMeteo', mod: 1 };
-    case 'decalageDeSite': return { op: 'decalageDeSite', mod: 10 };
-    case 'trouvaillesAuMaximum': return { op: 'trouvaillesAuMaximum' };
-    case 'coursMajore': return { op: 'coursMajore', pct: 10 };
-    case 'determinationAuTestEtendu': return { op: 'determinationAuTestEtendu' };
-    case 'statutAuxTests': return { op: 'statutAuxTests', skills: [''], echelons: 1 };
     case 'issueDeSeance': return { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', contexte: 'psych' };
-    case 'traitSuspendu': return { op: 'traitSuspendu', trait: { id: '' } };
-    case 'issueDuTest': return { op: 'issueDuTest', plancher: 0 };
-    case 'deuxJets': return { op: 'deuxJets' };
-    case 'severiteSubie': return { op: 'severiteSubie', amount: 10 };
-    case 'psychDevient': return { op: 'psychDevient', de: { id: '' }, vers: { id: '' } };
-    case 'fuiteSansRiposte': return { op: 'fuiteSansRiposte' };
-    case 'retraitDiffere': return { op: 'retraitDiffere', etat: { id: '' } };
-    case 'gainMultiplie': return { op: 'gainMultiplie', etat: { id: '' }, facteur: 2 };
-    case 'relanceImposee': return { op: 'relanceImposee' };
-    case 'reserveDeChance': return { op: 'reserveDeChance', partage: 'commune' };
-    case 'reserveFermee': return { op: 'reserveFermee', reserve: 'fortune' };
-    case 'restriction': return { op: 'restriction', gating: { movement: 'half' } };
     case 'tourImpose': return { op: 'tourImpose', geste: 'errer' };
-    case 'allegeance': return { op: 'allegeance', conduite: 'lanceur' };
-    case 'detourneDeLAuteur': return { op: 'detourneDeLAuteur' };
-    case 'jetDeTraitDivise': return { op: 'jetDeTraitDivise', trait: { id: '' }, parTranche: 2 };
-    case 'desertionALaRelache': return { op: 'desertionALaRelache', seuil: 1 };
-    case 'refusDeServir': return { op: 'refusDeServir', postes: ['milice'] };
     case 'attrMod': return { op: 'attrMod', attr: 'fortune', mod: 1 };
-    case 'maxWeaponHands': return { op: 'maxWeaponHands', hands: 1 };
-    case 'detruireLObjet': return { op: 'detruireLObjet', vise: 'armeVisee' };
-    case 'disarm': return { op: 'disarm' };
-    case 'handGate': return { op: 'handGate', tantQue: { id: '' } };
-    case 'senseLoss': return { op: 'senseLoss', sense: 'vue' };
-    case 'loseTurn': return { op: 'loseTurn' };
-    case 'removeShipPoste': return { op: 'removeShipPoste', familles: ['canon'] };
-    case 'weaponRollMod': return { op: 'weaponRollMod', phase: 'attaque', drMod: -1 };
-    case 'weaponDamageMod': return { op: 'weaponDamageMod', mode: 'maxUnits' };
-    case 'armourPierce': return { op: 'armourPierce', amount: 1 };
-    case 'parerLesTirs': return { op: 'parerLesTirs' };
-    case 'multiplieLesBlessures': return { op: 'multiplieLesBlessures', facteur: 2 };
-    case 'confereDesQualites': return { op: 'confereDesQualites', qualities: [{ id: '' }] };
-    case 'critOnRoll': return { op: 'critOnRoll', mod: 10, equals: 0 };
-    case 'spendAdvantage': return { op: 'spendAdvantage', amount: 1 };
-    case 'rollThreshold': return { op: 'rollThreshold', sides: 10, seuils: [] };
     case 'rollTable': return { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [] }] };
-    // L'op nomme la maladie qu'elle contracte.
-    case 'contractDisease': return { op: 'contractDisease', disease: { id: '' } };
-    case 'rollMutation': return { op: 'rollMutation', table: { id: '' } };
-    case 'narrative': return { op: 'narrative', texte: '' };
     case 'jauge': return { op: 'jauge', jauge: { id: '' }, delta: { sign: 1, dice: { n: 1, sides: 10 } } };
-    case 'shipCritical': return { op: 'shipCritical', localisation: 'aleatoire', count: 1 };
-    case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
-    case 'testEtenduDeChacun': return { op: 'testEtenduDeChacun', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, maladresse: [{ op: 'wounds', amount: 1 }] };
-    case 'testEtenduEnRoute': return { op: 'testEtenduEnRoute', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, reussite: { kind: 'sequence', etapes: [] } };
-    case 'enfoncerEnRoute': return { op: 'enfoncerEnRoute', label: 'Porte', BE: 3, B: 10, reussite: { kind: 'sequence', etapes: [] } };
-    case 'cederUneBete': return { op: 'cederUneBete', taille: 'moyenne', sinon: { kind: 'sequence', etapes: [] } };
-    case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
     case 'cargaison': return { op: 'cargaison', enc: { dice: { n: 1, sides: 100 } } };
     case 'provisions': {
       const vivresDeCale = cat['sea-navigation.json']?.longsVoyages.vivresDeCale;
@@ -503,41 +183,12 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     }
     case 'equipage': return { op: 'equipage', delta: 1 };
     case 'perilDeMer': return { op: 'perilDeMer', collision: { id: '' } };
-    case 'navireHostile': return { op: 'navireHostile', navire: { id: '' }, crew: { id: '', count: 1 } };
-    case 'commission': return { op: 'commission', montant: { brass: 48000 } };
-    case 'constructeurDEscale': return { op: 'constructeurDEscale', value: 68, duration: { dice: { n: 1, sides: 10 } } };
-    // L'op exige l'une de ses deux variations (`pct` ou `standing`) : la neuve naît par la première.
-    case 'revenusDIntermede': return { op: 'revenusDIntermede', pct: -10 };
-    case 'statutDeSource': return { op: 'statutDeSource', standing: 1, jusqua: 'cloture' };
     case 'suiteDEvenement': return { op: 'suiteDEvenement', rangee: rangeeSemee(cat) ?? '', moment: 'interludeSuivant' };
     case 'suiteLevee': return { op: 'suiteLevee', rangee: rangeeSemee(cat) ?? '' };
     case 'marquer': return { op: 'marquer', sorte: { id: marqueSemee(cat)?.sorte ?? '' }, marque: marqueSemee(cat)?.marque ?? '' };
     case 'demarquer': return { op: 'demarquer', sorte: { id: marqueSemee(cat)?.sorte ?? '' }, marques: [marqueSemee(cat)?.marque ?? ''] };
-    case 'mettreAuTravail': return { op: 'mettreAuTravail', etablissement: { lieu: { id: '' } } };
-    case 'rivalite': return { op: 'rivalite', geste: 'ouvrir' };
     case 'adherer': return { op: 'adherer', sorte: { id: sorteAQuotaSemee(cat) ?? '' } };
-    case 'abandonnerLAmbition': return { op: 'abandonnerLAmbition', sorte: { id: '' } };
     case 'quotaAcquitte': return { op: 'quotaAcquitte', sorte: { id: sorteAQuotaSemee(cat) ?? '' } };
-    // L'op exige l'un de ses effets : la neuve naît par le premier, `mod`.
-    case 'modificateurDActivite': return { op: 'modificateurDActivite', activites: [''], mod: 10 };
-    case 'coutDActivite': return { op: 'coutDActivite', activites: [''], delta: 1 };
-    case 'activiteOfferte': return { op: 'activiteOfferte', activites: [''] };
-    case 'tirageDeDivinite': return { op: 'tirageDeDivinite', dieux: [''], ops: [] };
-    case 'parChance': return { op: 'parChance', chance: 10, ops: [] };
-    case 'localisationVisee': return { op: 'localisationVisee', cibleDuSort: true };
-    case 'relanceTenue': return { op: 'relanceTenue', jets: ['attaque'] };
-    case 'fouleComptee': return { op: 'fouleComptee', isole: true };
-    case 'drDeFocalisationDouble': return { op: 'drDeFocalisationDouble', domains: [''] };
-    case 'partagerLesTraitsPsy': return { op: 'partagerLesTraitsPsy' };
-    case 'perdreUnAcquis': return { op: 'perdreUnAcquis', parmi: ['talent'], auHasard: true };
-    case 'copierCaracteristique': return { op: 'copierCaracteristique', characteristics: ['force'] };
-    case 'entrerEnCarriere': return { op: 'entrerEnCarriere', carrieres: [''] };
-    case 'ouvrirLePassage': return { op: 'ouvrirLePassage' };
-    case 'reparerUnObjet': return { op: 'reparerUnObjet', quality: { id: '' } };
-    case 'argentParEchelon': return { op: 'argentParEchelon', parEchelon: [{ echelon: 'bronze', montant: { brass: 1 } }] };
-    case 'faveurAcquittee': return { op: 'faveurAcquittee', niveaux: ['majeure'] };
-    case 'depotsRestreints': return { op: 'depotsRestreints', genres: ['planque'] };
-    case 'rationsDEscale': return { op: 'rationsDEscale', montant: { brass: 3 } };
     case 'infestation': {
       const test = sansReferenceElue(testFixeDEquipageSchema, valeurNeuveDe(testFixeDEquipageSchema, cat));
       if (!estObjet(test)) throw new Error('Le Test fixe d’équipage attend un brouillon objet.');
@@ -548,14 +199,16 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
         chaqueNuit: { kind: 'sequence', etapes: [] },
       };
     }
-    default: {
-      if (!Object.prototype.hasOwnProperty.call(OP_DEFS, op)) throw new Error(`newOp : op inconnue de OP_DEFS (${op})`);
-      const payload = OP_DEFS[op];
-      const brouillon = sansReferenceElue(payload, valeurNeuveDe(payload, cat));
-      if (!estObjet(brouillon)) throw new Error(`newOp : l’op « ${op} » attend un brouillon objet.`);
-      return brouillon;
-    }
+    default: break;
   }
+  if (!Object.prototype.hasOwnProperty.call(OP_DEFS, op)) throw new Error(`newOp : op inconnue de OP_DEFS (${op})`);
+  const payload = OP_DEFS[op];
+  const brouillon = sansReferenceElue(payload, valeurNeuveDe(payload, cat));
+  if (!estObjet(brouillon)) throw new Error(`newOp : l’op « ${op} » attend un brouillon objet.`);
+  return { ...brouillon, ...Object.fromEntries((champsDeclares(payload) ?? []).flatMap(([cle]) => {
+    const neuve = neuveDuChamp(payload, cle);
+    return neuve === undefined ? [] : [[cle, neuve]];
+  })) };
 }
 
 /** La valeur NEUVE du nœud de schéma `noeud` : d'un champ à choix, sa première valeur (`choixDuNoeud`) ; d'un objet,

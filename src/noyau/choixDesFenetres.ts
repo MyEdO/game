@@ -78,7 +78,7 @@ import type { RefusDeLaDette } from '../engine/dettes';
 import type { FlowKey } from './flowVerbs';
 import type { CleDeRegistre } from './modalArbiter';
 import type { EffetDuChoix, PorteeDuReglage } from './reglagesDuJet';
-import type { Reglage } from './reglages';
+import type { ReglageAJuger } from './reglages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Jeu } from './etat';
 import type { TexteLibre } from '../data/schemas/grammaire/ref';
@@ -474,4 +474,4 @@ export type CorpsDesChoix = { readonly [F in FenetreAChoix]: { readonly [A in Ax
  *  `valeur` (son libellé, sa valeur courante, chaque valeur avec la raison qui la ferme, ou ses bornes), sur le héros
  *  `pid` d'un choix de rangée, que lisent le refus du verbe et les hôtes du noyau. Aucune valeur hors de ce réglage ne se
  *  joue. */
-export type OuvertsDuChoix = { readonly [F in FenetreAChoix]: { readonly [A in AxeDe<F>]: (s: Jeu, pid: IdDeRangee | undefined, cat: Catalogue) => Reglage } };
+export type OuvertsDuChoix = { readonly [F in FenetreAChoix]: { readonly [A in AxeDe<F>]: (s: Jeu, pid: IdDeRangee | undefined, cat: Catalogue) => ReglageAJuger } };

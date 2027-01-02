@@ -13,7 +13,7 @@
  * action jouée passe par la résolution RAW (LoS LDB 13 l.114, bandes de portée appliquées au jet).
  *
  * Lot 3 — l'IA vise par MENACE (`targetThreat`, plus le « PV le plus bas »), achève proprement
- * (`killSecure`), ne s'acharne pas (`overkillPenalty`), valorise les États infligés (`MESURE_DES_OPS`,
+ * (`killSecure`), ne s'acharne pas (`overkillPenalty`), valorise les États infligés (`mesureDe`,
  * data-driven), couvre les paquets en ZdE et se POSITIONNE (flanc/dos, couvert, portée préférée —
  * `positionValue`).
  *

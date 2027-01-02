@@ -31,7 +31,7 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { IdDeHeros } from './designations';
+import type { IdDeHeros, IdDActivite, IdDeCompetence, IdDObjetDuCatalogue } from './designations';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refuserGesteDuSiege } from './refusVisible';
@@ -42,6 +42,8 @@ import { nomDe } from '../engine/nom';
 import { ouSeTient, type OuSurLaCarte, routeEnMer } from './worldMap';
 import { posteAuGibier } from './travelPostes';
 import { abimesDuBateau } from './bateauDuVoyage';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { GestesDe } from './classesDesActions';
 
 /** La clé d'option du poste `p`, par ids : l'Activité, puis la compétence libre et sa spécialisation, ou le gibier ; son jumeau, dans l'un ou l'autre ordre. */
 export function cleDuPoste(p: StagePosting): string {
@@ -151,6 +153,18 @@ export function marcheursEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): MarcheurE
     };
   });
 }
+
+/** Les actions que `creerActionsDesPostesDeVoyage` joue. */
+export interface ActionsDesPostesDeVoyage {
+  /** EDOC 053 l.5. Épingle le RÔLE de marche PERSISTANT d'un héros (`travelRole`, poste d'Activité de voyage, et le `jumeau` mené de front, DSLF 116 l.13),
+   *  ou le détache (`null` ⇒ rôle inféré). Réutilisé au départ de chaque trajet (0 ré-assignation/jour). */
+  affecterAuRoleDeMarche: (heroId: IdDeHeros, role: { activityId: IdDActivite; freeSkill?: RefDesignee<IdDeCompetence>; gibier?: IdDObjetDuCatalogue; jumeau?: { activityId: IdDActivite; freeSkill?: RefDesignee<IdDeCompetence>; gibier?: IdDObjetDuCatalogue } } | null) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  affecterAuRoleDeMarche: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDesPostesDeVoyage>;
 
 export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
   return {

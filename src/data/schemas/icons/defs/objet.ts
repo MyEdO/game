@@ -365,6 +365,11 @@ export const icons: IconFamily = [
     trace: '<path d="M3 9h11M3 9v4h7M14 9a5 5 0 1 1-4 4M8 9v2"/><circle cx="14" cy="14" r="1.5"/>',
   },
   {
+    id: 'objet/cor',
+    label: 'Cor',
+    trace: '<path d="M3 5l2-1c1 6 5 8 9 6l6-4M3 5c1 9 8 15 17 13"/><path d="M20 6c2 3 2 9 0 12-2-3-2-9 0-12z"/>',
+  },
+  {
     id: 'objet/etendard',
     label: 'Étendard',
     trace: '<path d="M5 2v20M5 4h15l-3 5 3 5H5"/>',

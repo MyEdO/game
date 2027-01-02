@@ -36,7 +36,7 @@ import {
   type PiegeurEnVue,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { listeEt, t } from '../i18n';
+import { elision, enPhrase, listeEt, t } from '../i18n';
 import { drNetVuDe, faitsDuJet } from './ecran/fenetreDeJet';
 import { puceDuFait, rangeeDuCritique, type FaitVisible } from './ecran/etape';
 import { visage } from './ecran/ensemble';
@@ -80,11 +80,14 @@ const capitale = (texte: string): string => texte.charAt(0).toLocaleUpperCase('f
 const jetsDe = (corps: readonly Element[]): Jet[] => corps.filter((e): e is Jet => e.type === 'jet');
 const sous = (prefixe: string) => (e: Element): boolean => e.id === prefixe || e.id.startsWith(`${prefixe}/`);
 
-/** La puce `x` du fait `fait` au dessin de son genre, ce que le dessin tait en détail : son nom, qui le subit. */
+/** La puce `x` du fait `fait` au dessin de son genre, ce que le dessin tait en détail : son nom, qui le subit. Un Élan gagné
+ *  ou perdu dit le sien en clair : les deux adversaires en changent du même coup. */
 function dessinee(etat: Partie, fait: FaitVisible, x: Puce): Puce {
   const icone = fait.genre === 'etat' ? entreeDe('etats', fait.id, catalogueDu(etat))?.icon : ICONE_DU_FAIT[fait.genre];
   const prix = fait.genre === 'prix' && fait.prix ? { prix: { de: formatMoney(fait.prix.de), vers: formatMoney(fait.prix.vers) } } : {};
-  return { ...x, ...prix, detail: [nomEnVue(etat, fait.cible), x.libelle, x.detail].filter(Boolean).join(t('ecran.separateur')), ...(icone ? { icone } : {}) };
+  const nom = nomEnVue(etat, fait.cible);
+  const libelle = fait.genre === 'avantage' && nom ? t('ecran.jet.elanDe', { elan: x.libelle, de: elision('de', nom), nom }) : x.libelle;
+  return { ...x, libelle, ...prix, detail: [nom, x.libelle, x.detail].filter(Boolean).join(t('ecran.separateur')), ...(icone ? { icone } : {}) };
 }
 
 /** Les conséquences des jets tombés, en puces. Conclure dit l'argent et le lot : un Marchandage ne pose que son prix. */
@@ -376,7 +379,7 @@ function contreQui(etat: Partie): Ligne[] {
   const rencontre = etat.tourDeCampagne?.rencontres[0];
   if (!rencontre || !('camps' in rencontre)) return [];
   const enFace = rencontre.camps.filter((camp) => !camp.includes(etat.compagnieDuGroupe)).flat();
-  return [ligne('ou', t('ecran.deploiement.ou', { lieu: nomDuLieuDe(etat, rencontre), bandes: listeEt(enFace.flatMap((id) => compagnieParId(etat, id)?.label ?? [])) })), ligne('consigne', t('ecran.deploiement.consigne'))];
+  return [ligne('ou', t('ecran.deploiement.ou', { lieu: nomDuLieuDe(etat, rencontre), bandes: listeEt(enFace.flatMap((id) => compagnieParId(etat, id)?.label ?? []).map(enPhrase)) })), ligne('consigne', t('ecran.deploiement.consigne'))];
 }
 
 /** Les sortes de pièges que le groupe peut encore poser, chacune au piégeur qui y a le plus de chances. MyEdO/game#8113 */

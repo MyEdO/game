@@ -85,7 +85,7 @@ const FAMILLES = [['marche', 'Aider le groupe'], ['vivres', 'Trouver à manger']
 const sousLeNom = ({ rang, vie, qui }: Pick<MarcheurEnScene, 'rang' | 'qui'> & { vie: MarcheurEnScene['vie'] | null }): string | null => (!rang ? qui : vie && vie[0] < vie[1] ? MOTS.blesse : MOTS[rang]);
 /** Un membre du groupe en pied, son nom, ce qu'il est, ses PX à dépenser, ses Blessures (`null` hors d'une partie) et ses États. */
 export const compagnonDebout = ({ id, nom, qui, vie, etats, rang, nommable, px = 0 }: Pick<MarcheurEnScene, 'id' | 'nom' | 'qui' | 'etats' | 'rang'> & Partial<Pick<MarcheurEnScene, 'px' | 'nommable'>> & { vie: MarcheurEnScene['vie'] | null }, d: DessinsDeLHote): string =>
-  `${piedDeScene(id, rang ?? (nommable ? 'nommable' : undefined), d)}<b style="--lettres:${nom.length}">${esc(nom)}${pxDeScene(px)}</b>${sousLeNom({ rang, vie, qui }) ? `<span>${esc(sousLeNom({ rang, vie, qui })!)}</span>` : ''}${vie ? blessuresDeScene(vie) : ''}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}`;
+  `${piedDeScene(id, rang ?? (nommable ? 'nommable' : undefined), d)}<b style="--lettres:${nom.length}">${esc(nom)}</b>${sousLeNom({ rang, vie, qui }) || px ? `<span>${esc(sousLeNom({ rang, vie, qui }) ?? '')}${pxDeScene(px)}</span>` : ''}${vie ? blessuresDeScene(vie) : ''}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}`;
 
 const membre = (m: MarcheurEnScene, choisi: boolean, d: DessinsDeLHote): string =>
   `<button type="button" class="gs-compagnon" data-membre-en-scene="${esc(m.id)}" aria-pressed="${choisi}">${compagnonDebout(m, d)}${chargeDeScene({ ...m.charge, cout: null, bulle: m.charge.cout ?? m.charge.bulle })}</button>`;
@@ -147,9 +147,10 @@ const troupeDebout = (hommes: Troupe, tenue: boolean, d: DessinsDeLHote): string
 
 /** Ce que `commun` dit de qui est choisi : ses scores, ses `mesures`, ce qu'il porte, son sac, ce qui le distingue ; `milieu` avant ce dernier. */
 function affairesDe({ scores, porte, sac, distingue }: CommunDesMembres, mesures: string, mots: (typeof MOTS)['un'], milieu: string, d: DessinsDeLHote): string {
+  const choses = (titre: string, siennes: CommunDesMembres['porte']): string => (siennes.length
+    ? `<h3>${titre}</h3>${chosesLuesDeScene(siennes.map((x) => ({ dessin: typeof x.icone === 'string' ? x.icone : undefined, nom: x.nom, valeur: x.valeur, mal: x.mal, apercu: apercuDe(x.apercu) })), d)}` : '');
   return scoresDeScene(scores, Math.max(3, scores.length)) + mesures
-    + (porte.length ? `<h3>${mots.porte}</h3>${chosesLuesDeScene(porte.map((x) => ({ dessin: typeof x.icone === 'string' ? x.icone : undefined, nom: x.nom, valeur: x.valeur, mal: x.mal, apercu: apercuDe(x.apercu) })), d)}` : '')
-    + (sac.length ? `<h3>${mots.sac}</h3><p>${esc(sac.join(', '))}</p>` : '') + milieu
+    + choses(mots.porte, porte) + choses(mots.sac, sac) + milieu
     + (distingue.length ? `<h3>${mots.distingue}</h3>${chosesDeScene(distingue.map((x) => ({ dessin: x.icone, nom: x.nom, apercu: apercuDe(x.apercu) })), d)}` : '');
 }
 

@@ -18,6 +18,7 @@ import { armeDeTest } from '../../engine/objetsDeTest.testkit';
 import { t } from '../../i18n';
 import { composerLeJeu } from '../catalogue';
 import { etatInitialDuJeu } from '../../noyau/etatInitial';
+import { creerPartie } from '../../noyau/partie';
 
 const BASE = 'http://localhost:8787';
 
@@ -72,10 +73,10 @@ afterEach(() => {
 });
 
 /** Un hôte dont la room est ouverte, le siège 1 assis et son handshake accompli. */
-async function hoteAvecUnInvite(appliquer: AppliquerLIntention = appliquerDuBanc, panne?: PortsDuSalon['panne']) {
+async function hoteAvecUnInvite(appliquer: AppliquerLIntention = appliquerDuBanc, panne?: PortsDuSalon['panne'], get: Parameters<Salon['heberger']>[0] = banc.getState) {
   const { p } = ports(banc, roomOuverte, panne);
   salon = creerLeSalon(p);
-  expect(await salon.heberger(banc.getState, appliquer, 'Hôte', aviser)).toBeNull();
+  expect(await salon.heberger(get, appliquer, 'Hôte', aviser)).toBeNull();
   const ws = FakeSocket.last!;
   ws.open();
   ws.receive(JSON.stringify({ evt: 'join', seat: 1, name: 'Anna' }));
@@ -202,6 +203,24 @@ describe('salon — l’hôte', () => {
       const { to, data, z } = JSON.parse(raw) as { to: number; data?: string; z?: string };
       return [to, parseMessage(data ?? z?.slice(2) ?? '')];
     })).toEqual(Array.from({ length: 2 }, () => [1, { kind: 'intent-refused', texte: t('refus.jetFerme.horsSiege') }]));
+  });
+
+  it('une autre partie fermée entre-temps, l’intention de l’invité arrive au rappel', async () => {
+    const entrees = { graine: 1, cadence: 'manuel' as const, desFixes: false, persisterLeHeros: () => {}, catalogue: banc.getState().catalogue };
+    const monde = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign' }, entrees);
+    try {
+      const appliquer = vi.fn<AppliquerLIntention>();
+      const ws = await hoteAvecUnInvite(appliquer, undefined, monde.etat);
+      const bataille = creerPartie(etatInitialDuJeu(), entrees);
+      bataille.etat();
+      bataille.fermer();
+      ws.receive(intentionDuSiege1('terminerLeTour', []));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(appliquer.mock.calls).toEqual([['terminerLeTour', [], 1]]);
+      salon!.quitter(monde.etat);
+    } finally {
+      monde.fermer();
+    }
   });
 
   it('le rappel d’intention lève sur la première : la panne la reçoit une fois, la seconde arrive au rappel', async () => {
