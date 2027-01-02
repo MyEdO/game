@@ -274,7 +274,7 @@ export const draftSpecies = (d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, c
  *  MyEdO/game#5216. */
 export function quotasDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): QuotasDEspece {
   const espece = draftSpecies(d, cat);
-  const { plus5, plus3 } = espece?.naissance ?? procedureDe(d).competencesDEspece;
+  const { plus5, plus3 } = espece?.naissance ?? procedureDe(d, cat).competencesDEspece;
   const n = espece?.skills.length ?? plus5 + plus3;
   return { plus5: Math.min(plus5, n), plus3: Math.min(plus3, Math.max(0, n - plus5)) };
 }
@@ -343,8 +343,8 @@ export function avecLeJetDEspece(d: CreatorDraft, jet: number, cat: Catalogue = 
 /** L'espèce choisie est-elle de la rangée tirée ? LDB 04 l.91 ; CRB 006 l.7 */
 export const especeTireeGardee = (d: CreatorDraft): boolean => !!d.speciesRoll && d.speciesRoll.ids.includes(d.speciesId);
 /** Le gain du tirage d'espèce, tant que l'espèce choisie est de la rangée tirée. LDB 04 l.91 ; CRB 006 l.7 */
-export const gainDEspece = (d: CreatorDraft): Gain => (especeTireeGardee(d) ? procedureDe(d).especeAcceptee : {});
-export const speciesXp = (d: CreatorDraft): number => gainDEspece(d).px ?? 0;
+export const gainDEspece = (d: CreatorDraft, cat: Catalogue): Gain => (especeTireeGardee(d) ? procedureDe(d, cat).especeAcceptee : {});
+export const speciesXp = (d: CreatorDraft, cat: Catalogue): number => gainDEspece(d, cat).px ?? 0;
 
 /** Choix par adresse (`adresseDeCreation`) privés des adresses que `ecartee` désigne (`deFamille`, `tirageSous`). */
 export function horsAdresses<V>(parAdresse: Record<AdresseDeCreation, V>, ecartee: (cle: string) => boolean): Record<AdresseDeCreation, V> {
@@ -445,8 +445,6 @@ export function withIgnoreRestrictions(d: CreatorDraft, ignoreRestrictions: bool
   return ignoreRestrictions === d.ignoreRestrictions ? d : { ...d, ignoreRestrictions };
 }
 
-/** Nombre de jets de carrière à bonus : le premier, puis les deux de plus. LDB 05 l.210-211 */
-const JETS_DE_CARRIERE_A_BONUS = 3;
 /** Le brouillon `d` et son `jet` de carrière (`carriereAuJet`, sa colonne avec ou sans les Côtiers) : le premier engage
  *  sa carrière, les deux de plus s'offrent au choix, une relance libre engage la sienne. LDB 05 l.210-212 ; MDG 39 l.9 */
 export function avecLeJetDeCarriere(d: CreatorDraft, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
@@ -454,10 +452,12 @@ export function avecLeJetDeCarriere(d: CreatorDraft, jet: number, cat: Catalogue
   const r = carriereAuJet(sp, d.coastalSwap, jet, cat);
   const careerRolls = [...d.careerRolls, r];
   // LDB 05 l.211
-  if (careerRolls.length > 1 && careerRolls.length <= JETS_DE_CARRIERE_A_BONUS) return { ...d, careerRolls };
+  if (careerRolls.length > 1 && careerRolls.length <= procedureDe(d, cat).carriere.jets) return { ...d, careerRolls };
   // CRB 013 l.9-13
   return withCareer({ ...d, careerRolls }, offreDuJet(sp, r, cat)[0]);
 }
+/** Les jets de carrière qui restent à faire pour que `d` choisisse parmi tous. LDB 05 l.211 ; CRB 013 l.11-13 */
+export const jetsDeCarriereRestants = (d: CreatorDraft, cat: Catalogue): number => Math.max(0, procedureDe(d, cat).carriere.jets - d.careerRolls.length);
 /** La variante de la carrière du jet `i` de `d` que son second lancer tirerait (`varianteDe`) : aucune si ce jet l'a
  *  déjà fait, ou si sa carrière n'en a pas pour l'espèce. AA 10 l.5-9 ; VDM 14 l.17-19 */
 export function varianteDuJet(d: CreatorDraft, i: number, cat: Catalogue = catalogueDuProcessus()) {
@@ -478,8 +478,8 @@ export function avecLeSecondLancer(d: CreatorDraft, i: number, jet: number, cat:
  *  CRB 013 l.11-13 */
 export function tirageDeCarriereGarde(d: CreatorDraft, cat: Catalogue): 'premier' | 'troisJets' | null {
   const sp = draftSpecies(d, cat);
-  const n = d.careerRolls.length;
-  if (!sp || n > JETS_DE_CARRIERE_A_BONUS) return null;
+  const n = d.careerRolls.length, { jets } = procedureDe(d, cat).carriere;
+  if (!sp || n > jets) return null;
   // AA 24 l.25
   const borne = entreeDe('careers', d.careerId, cat)?.talentALaPlaceDe;
   const borneTenue = !borne || d.careerTalent?.id !== borne.id || poolDuJoker('talent', borne, cat).includes(d.careerTalent.spec ?? '');
@@ -488,7 +488,7 @@ export function tirageDeCarriereGarde(d: CreatorDraft, cat: Catalogue): 'premier
     return offre[0] === d.careerId || (borneTenue && offre.includes(d.careerId));
   });
   if (n === 1 && offert) return 'premier';
-  if (n === JETS_DE_CARRIERE_A_BONUS && offert) return 'troisJets';
+  if (n === jets && offert) return 'troisJets';
   return null;
 }
 /** La carrière du brouillon, gardée à la place de celle que ses jets donnent et qui borne son culte
@@ -501,14 +501,15 @@ export function culteDeLaSubstitution(d: CreatorDraft, cat: Catalogue): string |
 /** Le gain du jet de carrière gardé. LDB 05 l.210-212 ; CRB 013 l.11-13 */
 export function gainDeCarriere(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Gain {
   const garde = tirageDeCarriereGarde(d, cat);
-  return garde ? procedureDe(d).carriere[garde] : {};
+  return garde ? procedureDe(d, cat).carriere[garde] : {};
 }
 export const careerXp = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number => gainDeCarriere(d, cat).px ?? 0;
 /** Le gain qu'offre le prochain jet de carrière : le 1ᵉʳ, les deux de plus, puis aucun pour la relance libre.
  *  LDB 05 l.210-212 ; CRB 013 l.11-13 */
-export function gainDuProchainJet(d: CreatorDraft): Gain {
-  if (d.careerRolls.length >= JETS_DE_CARRIERE_A_BONUS) return {};
-  return procedureDe(d).carriere[d.careerRolls.length === 0 ? 'premier' : 'troisJets'];
+export function gainDuProchainJet(d: CreatorDraft, cat: Catalogue): Gain {
+  const { carriere } = procedureDe(d, cat);
+  if (d.careerRolls.length >= carriere.jets) return {};
+  return carriere[d.careerRolls.length === 0 ? 'premier' : 'troisJets'];
 }
 
 /** Les dotations du Niveau 2 de la carrière du brouillon, au choix d'un jet de carrière gardé. CRB 013 l.11-13 */

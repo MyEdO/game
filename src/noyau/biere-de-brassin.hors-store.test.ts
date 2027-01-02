@@ -65,7 +65,7 @@ describe('la bière de brassin (LSS 42 l.50-73)', () => {
 
   it('Punitive et Vivifiante : le malus doublé, sauf à la CC et à l’Agilité', () => {
     boire('intermediaire', ['brassee-punitive', 'brassee-vivifiante'], -1);
-    expect((['capacite-de-combat', 'agilite', 'intelligence'] as const).map((k) => drunkCharPenalties(buveur(), k))).toEqual([[], [], [-20]]);
+    expect((['capacite-de-combat', 'agilite', 'intelligence'] as const).map((k) => drunkCharPenalties(buveur(), k, banc.getState().catalogue))).toEqual([[], [], [-20]]);
     expect(porteurDIvresse(buveur())?.ivre?.boissons).toEqual(['brassee-punitive', 'brassee-vivifiante']);
   });
 });

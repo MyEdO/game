@@ -4,7 +4,7 @@ import { t } from '../../i18n';
 import type { Projection } from '../formesDeLaProjection';
 import { apercuDuRenvoyable } from '../ficheDePnj';
 import { ligne, puce, boutonDeGeste, boutonDuNoyau, formulaireDuNoyau, puceDeBourse, saisieDeValeurs } from '../elements';
-import type { Element, Entite, Puce } from '../elements';
+import type { Element, Entite, Puce, Saisie } from '../elements';
 
 /** L'échoppe ouverte (`Projection.marchand`) : la bourse du groupe ; chaque famille de l'étal en entité, chaque article en
  *  bouton qui en met une unité au panier, son prix au libellé, pressé quand le panier en tient, une bête suivie de son dressage
@@ -46,6 +46,12 @@ export function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Proje
     boutonDeGeste('vendre', toBrass(m.vente.total) ? t('ecran.echoppe.vendre', { total: argentEnMots(m.vente.total) }) : t('verbe.marchand.vendre'), m.vente.vendre.geste, humanizeRefus(m.vente.vendre.refus, cat)),
   ];
 }
+
+/** À quel porteur, et combien d'Encombrement, déplacer du lot `l`. */
+export const saisiesDuDeplacement = (l: MarcheEnVue['cargaison'][number]['lots'][number]): Saisie[] => [
+  saisieDeValeurs('vers', t('ecran.marche.vers'), l.deplacer.vers.map((p, i) => ({ libelle: t('valeur.porteur', { nom: p.nom, libre: p.libre, capacite: p.capacite }), valeur: p.id, refus: null, presse: i === 0 }))),
+  { type: 'saisieNombre', id: 'encombrement', ton: 'neutre', nom: 'encombrement', optionnel: false, libelle: t('ecran.marche.aDeplacer'), valeur: l.deplacer.enc, min: 1, max: l.deplacer.max, pas: 1 },
+];
 
 /** Ce qu'un lot en vue a d'illicite ici : sa nature, les marchandises licites qui le cachent chez son porteur, ses papiers ; rien
  *  d'un lot licite. Salzenmund 69 l.46 ; Salzenmund 71 l.49 */
@@ -111,10 +117,7 @@ export function marche(p: Projection, cat: Catalogue): Element[] {
         puce('braderie', t('ecran.marche.braderie'), l.devis?.braderie && !l.brader.refus ? formatMoney(l.devis.braderie) : humanizeRefus(l.brader.refus, cat)),
         boutonDuNoyau('vendre', { ...l.vendre, libelle: t('ecran.marche.vendre') }, cat),
         boutonDuNoyau('brader', { ...l.brader, libelle: t('ecran.marche.brader') }, cat),
-        formulaireDuNoyau('deplacer', t('ecran.marche.deplacer'), { geste: { verbe: l.deplacer.geste.verbe, args: [l.uid] }, refus: l.deplacer.refus }, l.deplacer.refus ? [] : [
-          saisieDeValeurs('vers', t('ecran.marche.vers'), l.deplacer.vers.map((p, i) => ({ libelle: t('valeur.porteur', { nom: p.nom, libre: p.libre, capacite: p.capacite }), valeur: p.id, refus: null, presse: i === 0 }))),
-          { type: 'saisieNombre', id: 'encombrement', ton: 'neutre', nom: 'encombrement', optionnel: false, libelle: t('ecran.marche.aDeplacer'), valeur: l.deplacer.enc, min: 1, max: l.deplacer.max, pas: 1 },
-        ], cat),
+        formulaireDuNoyau('deplacer', t('ecran.marche.deplacer'), { geste: { verbe: l.deplacer.geste.verbe, args: [l.uid] }, refus: l.deplacer.refus }, l.deplacer.refus ? [] : saisiesDuDeplacement(l), cat),
       ],
     }))),
   ];

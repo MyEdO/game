@@ -47,6 +47,13 @@ describe('IA — auto-récupération d’État (LDB 16 l.66/l.84)', () => {
     expect([joue(loin, { sansAction: true }).kind, joue(loin, { gestesOfferts: [] }).kind]).toEqual(['fin', 'fin']);
   });
 
+  it.each([['sort', 'gesteOffert'], ['talent', 'fin']])('un geste offert par un %s à choix : l’IA l’estime à l’option que le jeu prendra', (kind, attendu) => {
+    const soigne = (amount: number) => ({ label: `${amount}`, flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'heal', amount }] } } });
+    const flow = { kind: 'choix', options: [{ label: 'rien', flow: EMPTY_FLOW }, soigne(1), soigne(4)] };
+    const e = mk('e', 'ennemis', { x: 5, y: 5 }, { wounds: blessuresDeBase(10, 2) });
+    expect(chooseEnemyAction(input(e, [mk('h', 'groupe', { x: 9, y: 9 })], { movement: 0, gestesOfferts: [{ gesteId: 'geste', geste: { flow }, genre: kind, cibleId: 'h' }] as never })).kind).toBe(attendu);
+  });
+
   it('Empêtré mais cible déjà au contact : attaque (Empêtré ne bloque pas l’Action)', () => {
     const e = mk('e', 'ennemis', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] });
     const h = mk('h', 'groupe', { x: 5, y: 6 }); // adjacent

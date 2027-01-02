@@ -1,4 +1,5 @@
 /** Ouvrir un repos, en régler les choix et en enchaîner les nuits. */
+import { testDeRegle } from '../engine/reglesChiffrees';
 import { entrepris } from './gardesDuTest';
 import { traverseeCommandee } from './voyageCadence';
 import { nuitRetenue, nuitParDefaut, type NuitRetenue } from './nuitProposee';
@@ -23,7 +24,6 @@ import { flattenFlow } from '../engine/flowCore';
 import { applyFractureEnd } from '../engine/evolutionDesTraumas';
 import { testDeLaBeteNegligee, type DeferredUpkeepTest, differe } from './entretien/tests';
 import { perilDExposition, dropHeaviestPossession } from '../engine/exposure';
-import { applyForcedMarch } from '../engine/travel';
 import { startCascade } from './cascade';
 import { confierLaBorne } from './sequenceOuverte';
 import { nightBands, bandeDeNuit } from './nightBands';
@@ -78,13 +78,15 @@ import { tableTotale } from '../lib/tableTotale';
 import { type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import { sourceDuCouvert } from './entretien/carnets';
 import {
+  litsDeLaChambre,
+  enChambre,
   couchageDuRepos,
   lireLaChambre,
   type OpenRestOpts,
   partsDuRepos,
   type PendingRest,
+  nuitALAuberge,
   prixDuCouchage,
-  QUALITE_DU_REPOS,
   restCost,
   type RestFood,
   restPlacesHere,
@@ -237,28 +239,31 @@ export function noteDAubergeCouverte(s: Pick<Jeu, 'pendingRest'> & EtatDesRangs,
 
 /** Les risques d'exposition des couchages que prend un dormeur réglé `cfg` : le `risque` de chaque couchage pris
  *  (ACE 23 l.56), le repas sans risque propre exposant à la Courante galopante de la qualité (LDB 66 l.5). PUR. */
-export function risquesDesCouchages(p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string]): { maladie: string; pourcent: number }[] {
+export function risquesDesCouchages(p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string], cat: Catalogue): { maladie: string; pourcent: number }[] {
   const couchage = cfg.lodging === 'commune' ? 'commune' : lireLaChambre(cfg.lodging)?.couchage;
   // Le repas est résolu en premier pour conserver l'ordre des tirages.
   const prises: (CouchageDuRepos['id'] | undefined)[] = [cfg.food === 'repas' ? 'repas' : undefined, couchage];
   return prises.flatMap((id) => {
     const pris = id && couchageDuRepos(p, id);
-    return pris ? risqueDuCouchage(pris, p.quality) : [];
+    return pris ? risqueDuCouchage(pris, p.quality, cat) : [];
   });
 }
 
-function risqueDuCouchage(c: CouchageDuRepos, qualite: QualiteDeRepos): { maladie: string; pourcent: number }[] {
+function risqueDuCouchage(c: CouchageDuRepos, qualite: QualiteDeRepos, cat: Catalogue): { maladie: string; pourcent: number }[] {
   if (c.risque) return [{ maladie: c.risque.disease.id, pourcent: c.risque.pct }];
-  const courante = SERVICES_DU_REPOS[c.id].risqueDuRepas ? QUALITE_DU_REPOS[qualite].courante : 0;
+  const courante = SERVICES_DU_REPOS[c.id].risqueDuRepas ? nuitALAuberge(cat).qualities[qualite].courantePct : 0;
   return courante > 0 ? [{ maladie: 'courante-galopante', pourcent: courante }] : [];
 }
 
 /** La carte de la maison, avant partage des prix des chambres entre leurs occupants. */
 export function offresDeLaNuit(p: Pick<PendingRest, 'couchages' | 'quality'>, cat: Catalogue) {
-  return p.couchages.map((c) => ({
-    id: c.id, prix: prixDuCouchage(c, p.quality, 1, cat), risque: risqueDuCouchage(c, p.quality)[0]?.pourcent ?? null,
-    lits: SERVICES_DU_REPOS[c.id].lits ?? null,
-  }));
+  return p.couchages.map((c) => {
+    const chambre = enChambre(c.id);
+    return {
+      id: c.id, prix: prixDuCouchage(c, p.quality, 1, cat), risque: risqueDuCouchage(c, p.quality, cat)[0]?.pourcent ?? null,
+      lits: chambre ? litsDeLaChambre(chambre, cat) : null,
+    };
+  });
 
 }
 
@@ -268,7 +273,7 @@ export function contagionsDesCouchages(
   p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string], h: Combatant, jour: number,
   cat: Catalogue = catalogueDuProcessus(),
 ): ContagionSpec[] {
-  return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (expositionDue(h, maladie, jour, cat)
+  return risquesDesCouchages(p, cfg, cat).flatMap(({ maladie, pourcent }) => (expositionDue(h, maladie, jour, cat)
     ? [{ porteurId: h.id, diseaseName: maladie, difficulty: difficulteDeContraction(maladie, h, cat), nombre: 1, jour, pourcent }]
     : []));
 }
@@ -302,7 +307,7 @@ function dormir(get: Get, set: Set): void {
 
   // 2. Pitance AVANT la nuit (un héros nourri n'est plus affamé). Chaque couchage pris expose au risque de son
   //    établissement (`risquesDesCouchages`, ACE 23 l.56), le repas sans risque propre à celui de sa qualité
-  //    (`QUALITE_DU_REPOS`, LDB 66 l.5) — Test DIFFÉRÉ en étape de cascade.
+  //    (`nuitALAuberge`, LDB 66 l.5) — Test DIFFÉRÉ en étape de cascade.
   //    `party` est relu APRÈS le débit : `payFromGroup` remplace les objets héros des bourses ponctionnées,
   //    et `feedFromMeal` mute EN PLACE — nourrir un objet héros périmé laisserait le dormeur affamé.
   const party = get().party;
@@ -645,7 +650,10 @@ export const TABLES = {
         }),
       };
     })),
-    'marche-forcee': bandeDeNuit((get, _set, _band, row, hero) => ({ applique: applyForcedMarch(hero, row.result!.success, get().catalogue) })), // LDB 51 l.195
+    'marche-forcee': bandeDeNuit((get, set, _band, row, hero) => { // LDB 51 l.195
+      const { echec = [] } = testDeRegle('temps-de-voyage', 'marche-forcee', get().catalogue);
+      return { applique: row.result!.success ? [] : opsDeLaSource(get, set, hero, echec, { kind: 'regle', id: 'temps-de-voyage' }, {}) };
+    }),
     faim: bandeDeNuit(denouerLaPrivationDeLaNuit('faim')),
     soif: bandeDeNuit(denouerLaPrivationDeLaNuit('soif')),
     privationDe: (get, set, step, hero) => (step.de?.result && hero && !hero.dead ? appliquerLeDeDePrivation(get, set, step, hero) : undefined),

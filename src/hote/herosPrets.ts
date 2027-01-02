@@ -2,6 +2,8 @@
  * LES HÉROS PRÊTS D'UNE CAMPAGNE (MyEdO/game#7827), que le projet offre à qui n'en crée pas un. Un héros prêt est un
  * brouillon de création levé dans la partie, aux mêmes règles que celui que le joueur compose.
  */
+import type { z } from 'zod';
+import type { herosPretSchema } from '../data/schemas/defs-scenes/reglages';
 import {
   brouillonDeLaPartie,
   carrieresOffertes,
@@ -26,8 +28,8 @@ export function individuDeLEspece(id: string, cat: Catalogue): string {
   return sp.variant ? `${individu} (${sp.variant})` : individu;
 }
 
-/** Un héros prêt : son nom, son Espèce et sa Carrière, et qui il est (`desc`). */
-export interface HerosPret { readonly id: string; readonly nom: string; readonly sexe: 'M' | 'F'; readonly espece: string; readonly carriere: string; readonly desc: string }
+/** Un héros prêt d'une campagne. */
+export type HerosPret = z.output<typeof herosPretSchema>;
 
 /** Le brouillon neuf d'un héros aux choix `p`, de graine `graine` et de rang `rang` ; un nom vide se tire avec le reste. */
 export function brouillonAuxChoix(p: Pick<HerosPret, 'nom' | 'sexe' | 'espece' | 'carriere'>, graine: number, rang: number, cat: Catalogue): CreatorDraft {

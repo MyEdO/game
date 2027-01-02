@@ -12,7 +12,7 @@ import { enumNomme } from './valeurs/enums';
 import { axesDuSol } from './valeurs/plan';
 import { bornesDuDomaine, etendueMesureeSchema, plageSchema } from './valeurs/plages';
 import { sourceRefSchema } from './valeurs/source';
-import { ref } from './ref';
+import { idDe, ref } from './ref';
 import { contourSimpleSchema } from './decor';
 import {
   APPUI_DE_GALERIE_M, etagesDeLaGalerie,
@@ -263,11 +263,8 @@ export type ModeleDeTraverse = z.infer<typeof modeleDeTraverseSchema>;
 const remplissageSchema = enumNomme({ mortar: 'Enduit', fieldstone: 'Moellons', clay: 'Terre', worn: 'Planches' });
 
 /** Le genre de la rue d'une maison. */
-const genreDeMaisonSchema = enumNomme({ roc: 'Roc', bastion: 'Bastion', taudis: 'Taudis', quais: 'Quais', artisan: 'Artisan', dawi: 'Dawi', villas: 'Villas', place: 'Place', marchand: 'Marchand' });
+export const genreDeMaisonSchema = enumNomme({ roc: 'Roc', bastion: 'Bastion', taudis: 'Taudis', quais: 'Quais', artisan: 'Artisan', dawi: 'Dawi', villas: 'Villas', place: 'Place', marchand: 'Marchand' });
 export type GenreDeMaison = z.infer<typeof genreDeMaisonSchema>;
-/** Le métier d'une maison, que dit son enseigne ; un logis n'en tient pas. */
-const metierDeMaisonSchema = enumNomme({ logis: 'Logis', boutonnier: 'Boutonnier', gantier: 'Gantier', vitrier: 'Vitrier', tuilier: 'Tuilier', chaudronnier: 'Chaudronnier', relieur: 'Relieur', ecrivain: 'Écrivain public', potier: 'Potier', teinturier: 'Teinturier', sabotier: 'Sabotier', cordonnier: 'Cordonnier', bourrelier: 'Bourrelier', ramoneur: 'Ramoneur', tanneur: 'Tanneur', vannier: 'Vannier', tisserand: 'Tisserand', tailleur: 'Tailleur', ravaudeur: 'Ravaudeur', macon: 'Maçon', armurier: 'Armurier', blanchisseur: 'Blanchisseur', menuisier: 'Menuisier', charron: 'Charron', fondeur: 'Fondeur', chapelier: 'Chapelier', orfevre: 'Orfèvre', serrurier: 'Serrurier', chandelier: 'Chandelier', forgeron: 'Forgeron', brossier: 'Brossier', savonnier: 'Savonnier', herboriste: 'Herboriste', fleuriste: 'Fleuriste', coutelier: 'Coutelier', tonnelier: 'Tonnelier', batelier: 'Batelier', cordier: 'Cordier', poissonnier: 'Poissonnier', voilier: 'Voilier', calfat: 'Calfat', debardeur: 'Débardeur', marin: 'Marin', logeur: 'Logeur', traiteur: 'Traiteur', charcutier: 'Charcutier', fromager: 'Fromager', boulanger: 'Boulanger', epicier: 'Épicier', luthier: 'Luthier', horloger: 'Horloger', barbier: 'Barbier-chirurgien', tambourineur: 'Tambourineur', veilleur: 'Veilleur', negociant: 'Négociant', garde: 'Corps de garde', bureau: 'Bureau', ecurie: 'Écurie', remise: 'Remise', dispensaire: 'Dispensaire', tribunal: 'Tribunal', bains: 'Bains', chenil: 'Chenil', musee: 'Musée', grenier: 'Grenier' });
-export type MetierDeMaison = z.infer<typeof metierDeMaisonSchema>;
 /** La pierre dont se dresse le mur d'une maçonnerie. */
 const parementSchema = enumNomme({ lisse: 'Pierre lisse', taille: 'Pierre de taille', dalles: 'Grandes dalles naines' });
 export type Parement = z.infer<typeof parementSchema>;
@@ -276,7 +273,7 @@ export type Parement = z.infer<typeof parementSchema>;
  *  copie (`modeles-de-batiment.json`, `creerEmprise`). */
 export const champsDesValeursDeMaison = {
   genre: genreDeMaisonSchema,
-  metier: metierDeMaisonSchema.optional(),
+  metier: idDe('metierDeMaison').optional(),
   floors: z.number().int().min(1),
   story: z.number().positive(),
   h: z.number().positive(),

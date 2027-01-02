@@ -23,6 +23,7 @@ import {
   toBrass,
   type Combatant,
 } from '../../../src/noyau';
+import type { Composition } from '../../../src/data/schemas/catalogue/catalogue';
 import { idDuMetier, metierDe } from '../../../src/data/schemas/catalogue/libelles';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import type { Bouton, Entite, Jeu } from '../../../src/hote/elements';
@@ -44,9 +45,9 @@ import { fonder as fonderLaBande, ouvrirLaCampagne, PARTIE_RETENUE, recharger, s
 const ouvertes: ReturnType<typeof ouvrirLaPartieJoueur>[] = [];
 afterEach(() => { for (const j of ouvertes.splice(0)) j.o.partie.fermer(); });
 
-/** La partie neuve de la bande `faction` à la graine `graine`, ouverte par `campagne`, et ce que sa page joue : chaque geste, sans refus, puis sa suite. */
-function fonder(faction: Bande, graine = 1, campagne = PARTIE_RETENUE) {
-  const joueur = ouvrirLaPartieJoueur(campagne, { graine, factions: [faction] });
+/** La partie neuve de la bande `faction` à la graine `graine`, ouverte par `campagne` aux règles `regles`, et ce que sa page joue : chaque geste, sans refus, puis sa suite. */
+function fonder(faction: Bande, graine = 1, campagne = PARTIE_RETENUE, regles?: Composition['regles']) {
+  const joueur = ouvrirLaPartieJoueur(campagne, { graine, factions: [faction], regles });
   ouvertes.push(joueur);
   const etat = () => joueur.o.partie.etat();
   const poser = (coup: ReturnType<typeof jouerLeJeu>) => expect(coup.resultats.flatMap((r) => r.refus ?? [])).toEqual([]);
@@ -261,6 +262,10 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     engagerTout(fondee, (a, b) => toBrass(b.prime!) - toBrass(a.prime!));
     expect(candidatsOfferts(fondee.etat())[0]!.refus).toMatchObject({ motif: 'bourseInsuffisante' });
     expect(fondee.joueur.refusDuDepart()).toBeNull();
+  });
+
+  it('le nombre de chefs prêts est un réglage', () => {
+    expect(prets(fonder(IDS_DES_BANDES[0], 1, PARTIE_RETENUE, { 'chefs-prets': 1 }).joueur)).toHaveLength(1);
   });
 
   it.each([...IDS_DES_BANDES])('« %s » : trois chefs prêts, puis deux recrues à gages au moins et jamais son effectif, tant que sa bourse les paie, chaque métier à places comptées fermé à la dernière', (faction) => {

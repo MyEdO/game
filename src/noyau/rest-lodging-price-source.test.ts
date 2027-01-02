@@ -4,6 +4,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { couchagesDeLaNuit } from './restFlow';
 import { restCost, type PendingRest } from './chambresDuRepos';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { NUIT_DU_BANC } from '../engine/reglesDuBanc.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
@@ -36,7 +37,7 @@ const tarif = (id: string, brass: number): NonNullable<LivreDeTest['trappings.js
 });
 
 const tarifs = [tarif(commune, 34), tarif(privee, 55), tarif(repas, 17)];
-const livreDesTarifs = catalogueDeTest({ 'trappings.json': tarifs });
+const livreDesTarifs = catalogueDeTest({ 'trappings.json': tarifs, 'regles.json': [NUIT_DU_BANC] });
 
 function sousLeLivreDuRepos(livre: LivreDeTest = {}): ReturnType<typeof catalogueDeTest> {
   const fond = catalogueDuBanc();
@@ -85,7 +86,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
   });
 
   it('refuse le tarif manquant et accepte la gratuité déclarée', () => {
-    const sansTarif = catalogueDeTest({});
+    const sansTarif = catalogueDeTest({ 'regles.json': [NUIT_DU_BANC] });
     const h = hero('a');
     const nuit = basePending({ a: { lodging: 'commune', food: 'rien' } });
     expect(() => restCost(nuit, [h], sansTarif)).toThrow(commune);

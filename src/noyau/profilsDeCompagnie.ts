@@ -3,9 +3,10 @@
  * budget et plan, période et récompense, que le jeu déclare par id (`EtatDeJeu.profilsDeCompagnie`) et qu'une compagnie
  * désigne par son pilotage (`Compagnie.pilotage`) ; et le verdict qui le juge à l'ouverture de la partie.
  */
-import type { ActivityDef } from '../engine/equipageDEtape';
+import type { z } from 'zod';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import type { posteDuProfilSchema } from '../data/schemas/defs-scenes/troupes';
 import { etatDePolitique } from '../data/schemas/defs-scenes/formes-d-etat';
 import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -62,9 +63,8 @@ export interface RecrueDeFiche<out L extends Livre = LivreVide> {
  *  offerte à qui en fonde une (`chefsPrets`), jamais en renfort (`recruesDeRenfort`). MyEdO/game#5958 ; MyEdO/game#5215 */
 export type RecrueDuProfil<L extends Livre = LivreVide> = (RecrueDeCarriere<L> | RecrueDeFiche<L>) & { chef?: true };
 
-/** Un poste de la route qu'une compagnie pourvoit avant de marcher : son Activité, et la valeur au-dessous de laquelle nul
- *  ne le tient à son gré (`valeur`, absente : quiconque peut le tenter). MyEdO/game#5602 */
-export interface PosteDuProfil { poste: ActivityDef['id']; valeur?: number }
+/** Un poste de la route qu'une compagnie pourvoit. */
+export type PosteDuProfil = z.output<typeof posteDuProfilSchema>;
 
 /** La taille d'une menace (`ProfilDeCompagnie.menace`). */
 export type TailleDeMenace = 1 | 2 | 3;

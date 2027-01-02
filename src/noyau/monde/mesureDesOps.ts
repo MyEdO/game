@@ -13,7 +13,7 @@ import { apercoit } from '../../engine/perception';
 import { manqueDAir } from '../../engine/suffocation';
 import { hasTrait } from '../../engine/traits/dispatch';
 import { effectiveMovement } from '../../engine/encumbrance';
-import { METRES_PAR_POINT } from '../../engine/movement';
+import { metresParPointDeMouvement } from '../../engine/movement';
 import { bonusContreLesDegats } from '../../engine/mitigation';
 import { hasCondition } from '../../engine/conditions';
 import { estPeriodeDHorloge } from '../../engine/clock';
@@ -23,7 +23,8 @@ import { testDuLancement } from '../../engine/canauxDeMagie';
 import { PSY } from '../../engine/psych/registry';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { psychResolution, psychTest, sansPeurVs, sourceCombattant } from '../../engine/psychology';
-import { regleDElanJoue } from '../../engine/elan';
+import { groupAdvantage } from '../../engine/advantagePool';
+import { elanDe, regleDElanJoue } from '../../engine/elan';
 import { estUnAnimal } from '../../engine/healing';
 import { sensibleAuCharme } from '../../engine/influence';
 import type { SujetContextualise } from '../../engine/skills';
@@ -130,6 +131,8 @@ export interface Mesurage {
   routePar: (terrain: string) => number;
   /** De même, ceux que lui gagne la porte que pose l'effet. */
   routeParLaPorte: () => number;
+  /** Ce que vaut au sujet un Avantage de la réserve de son camp. AA 84 l.37 */
+  unAvantage: () => number;
   /** L'auteur voit-il l'adverse du sujet, que celui-ci ne voit pas ? */
   prevoitPourLui: () => boolean;
 }
@@ -175,7 +178,7 @@ export const manqueDe = (c: Combatant): number => Math.max(0, c.wounds.max - c.w
 const actionDuSujet = (m: Mesurage): number => valeurDeLAction(m, m.sujet, m.adverse);
 const mouvementDuSujet = (m: Mesurage): number => POIDS_DU_MOUVEMENT * effectiveMovement(m.sujet, m.cat);
 /** Le Mouvement que vaut un déplacement de `metres`, offert ou subi, un Round au plus. */
-const valeurDuDeplacement = (m: Mesurage, metres: number): number => Math.min(mouvementDuSujet(m), POIDS_DU_MOUVEMENT * metres / METRES_PAR_POINT.marche);
+const valeurDuDeplacement = (m: Mesurage, metres: number): number => Math.min(mouvementDuSujet(m), POIDS_DU_MOUVEMENT * metres / metresParPointDeMouvement(m.cat).marche);
 /** Ce que rend à un lanceur sa magie facilitée, par Round ; rien à qui n'incante pas. */
 const magie = (m: Mesurage, c: Combatant, part: number): number => (incante(c, m.juge) ? POIDS_DE_LINCANTATION * part : 0);
 /** La part des Blessures qui restent au sujet que l'adverse lui ôte pendant la mesure. */
@@ -487,6 +490,8 @@ const MESURES_CALCULEES: { readonly [K in NomDOpAvec<{ readonly mesure: 'calcule
   localisationVisee: (_op, m) => PART_DUNE_GARDE * m.rounds * m.coup(m.sujet, m.adverse),
   localisationAbsente: (op, m) => m.rounds * m.coup(m.adverse, m.sujet) * op.localisations.length * PART_DUNE_GARDE / 2,
   critOnRoll: (op, m) => m.rounds * PART_DUNE_TOUCHE * POIDS_DUN_CRITIQUE / op.mod,
+  gainAdvantage: (op, m) => (groupAdvantage(m.cat) ? m.attendu(op.amount) * m.unAvantage() : op),
+  spendAdvantage: (op, m) => (groupAdvantage(m.cat) ? -Math.min(op.amount ?? Infinity, elanDe(m.sujet)) * m.unAvantage() : op),
   avantageCompte: (op, m) => (viseUnDesGroupes(m.adverse, op.envers && typeof op.envers === 'object' ? [op.envers.id] : undefined, m.cat) ? PART_DUNE_GARDE * m.rounds * op.amount : 0),
   initiativeContre: (op, m) => (viseUnDesGroupes(m.adverse, [op.groupe.id], m.cat) ? PART_DUNE_GARDE * actionDuSujet(m) : 0),
   tailleEnForceOpposee: (op, m) => PART_DUNE_GARDE * op.crans * menaceDeLEtat(COND.empetre, m),

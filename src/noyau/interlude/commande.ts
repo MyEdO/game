@@ -1,4 +1,3 @@
-import { herosDeLInterlude } from '../compagnies';
 import { touchActors } from '../combatOrParty';
 import { faitDePossession } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
@@ -8,7 +7,6 @@ import type { IdDArticle } from '../designations';
 import { parseRefKey } from '../../engine/careerSlots';
 import { catalogEntryOf } from '../../engine/articles';
 import { refuseSi } from '../verrousDeFiche';
-import { activiteDeLEdition } from '../verdictsDInterlude/accueil';
 import { inventionsPlanifiees, prixDeLaCommande } from '../verdictsDInterlude/inventions';
 import { refusDeCommande } from '../verdictsDInterlude/commande';
 import { articleACommander, composantsACommander } from '../../engine/activities';
@@ -19,8 +17,7 @@ import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
 import { verserLesComposants } from './ouvrages';
 import { debitBourse } from '../bourseFlow';
 import type { Combatant } from '../../engine/types';
-import { brouillonDe } from '../verdictsDInterlude/composition';
-import { conclureLaPratique } from './pratique';
+import { conclureLActiviteDeLEdition } from './pratique';
 
 /** `h` commande l'article `articleId`, chiffré hors du stock ordinaire (`orderBlockOf`), payé maintenant et livré à l'ouverture
  *  du prochain interlude ; une invention planifiée quitte ses ouvrages. LDB 23 l.176-182 ; CRB 048 l.78-84 ; ADE3 69 l.13 */
@@ -43,6 +40,5 @@ export function commanderLArticle(get: Get, set: Set, h: Combatant, articleId: I
  *  LDB 23 l.176-182 ; CRB 048 l.78-84 */
 export function commanderLObjet(get: Get, set: Set, heroId: string, articleId: IdDArticle): void {
   if (refuseSi(get, set, (s) => refusDeCommande(s, heroId, articleId))) return;
-  const h = garanti(herosDeLInterlude(get()).find((x) => x.id === heroId), heroId, 'héros de l’interlude');
-  conclureLaPratique(get, set, heroId, { ...brouillonDe(undefined, activiteDeLEdition(h, 'passerCommande', get().catalogue).id), article: articleId });
+  conclureLActiviteDeLEdition(get, set, heroId, 'passerCommande', { article: articleId });
 }

@@ -51,10 +51,10 @@ const estNomDOpABord = (op: string): boolean => op === 'jauge' || estNomDOpDeFam
 /** Une op qui se joue à bord : celles du navire, la jauge et la météo imposée. */
 export type OpABord = OpDeFamille<(typeof FAMILLES_DU_NAVIRE)[number] | 'meteo'> | Extract<GameOp, { op: 'jauge' }>;
 /** `o` se joue-t-elle à bord (`OpABord`) ? */
-export const estOpABord = (o: GameOp): o is OpABord => estNomDOpABord(o.op);
+export const estOpABord = (o: GameOp): o is OpABord => estNomDOpABord(o.op) && !estOpDeJaugeDeCampagne(o);
 
 /** Une op dont se lisent les listes imbriquées (`opsJoueesEnPlace`) : celle du moteur comme celle de l'auteur. */
-export type OpParcourue = { readonly op: string; readonly jauge?: { readonly id: string }; readonly table?: { readonly id: string }; readonly entries?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly seuils?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly ops?: readonly OpParcourue[] };
+export type OpParcourue = { readonly op: string; readonly jauge?: { readonly id: string }; readonly groupe?: unknown; readonly table?: { readonly id: string } | string; readonly entries?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly seuils?: readonly { readonly ops: readonly OpParcourue[] }[]; readonly ops?: readonly OpParcourue[] };
 
 /** Les ops qu'une feuille de scène à `on: 'navire'` joue EN PLACE, chacune à son chemin depuis `ops` : les siennes, les
  *  rangées en ligne d'un `rollTable` et les ops d'un `delayed`, récursivement. Lue par `appliquerAuNavire`
@@ -108,10 +108,12 @@ export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 
 /** Op de la BOURSE DU GROUPE (`money` à `groupe`) : résolue une fois par la feuille de scène qui la porte
  *  (Effet `ops`, `noyau/effets/`), inerte dans `applyOps`. */
 export const estOpDeLaBourseDuGroupe = (o: GameOp): o is Extract<GameOp, { op: 'money' }> => o.op === 'money' && o.groupe !== undefined;
+/** L'op de la JAUGE DE CAMPAGNE, `jauge` à `groupe` : celle que tient une compagnie (`noyau/jaugesDeCampagne.ts`) ; inerte dans `applyOps`. */
+export const estOpDeJaugeDeCampagne = (o: GameOp): o is Extract<GameOp, { op: 'jauge'; groupe: true }> => o.op === 'jauge' && 'groupe' in o && o.groupe !== undefined;
 /** `o` se joue-t-elle sur chaque héros visé ? */
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estOpDeFamille(o, ...FAMILLES_DES_HEROS_VISES);
-/** `o` est-elle une op du MONDE, ou de la bourse du groupe ? */
-export const estOpDuMonde = (o: GameOp): boolean => estOpDeFamille(o, ...FAMILLES_DU_MONDE) || estOpDeLaBourseDuGroupe(o);
+/** `o` est-elle une op du MONDE, de la bourse ou de la jauge du groupe ? */
+export const estOpDuMonde = (o: GameOp): boolean => estOpDeFamille(o, ...FAMILLES_DU_MONDE) || estOpDeLaBourseDuGroupe(o) || estOpDeJaugeDeCampagne(o);
 /** `o` forge-t-elle un objet ou une arme d'uid neuf (`OpsCtx.idNeuf`), ou en détache-t-elle un de son lot ? #5101 */
 export const estOpQuiForge = (o: { readonly op?: unknown }): boolean =>
   typeof o.op === 'string' && 'forge' in ((CONSTANTES_DES_OPS as Readonly<Record<string, object>>)[o.op] ?? {});

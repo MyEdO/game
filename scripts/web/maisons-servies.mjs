@@ -19,8 +19,8 @@ export function maisonsServies(racine) {
       if (!SERVIES.test(id)) return undefined;
       const scenes = readdirSync(racine).filter((f) => f.endsWith('-projet.json')).flatMap((f) => JSON.parse(readFileSync(join(racine, f), 'utf8')).scenes ?? []);
       if (!scenes.some((s) => s.emprises?.length)) return undefined;
-      const { maisonsDesScenes } = await chargerAssets(["export { maisonsDesScenes } from '/hotes/pions/batisDuPlateau.ts';"]);
-      const fichier = this.emitFile({ type: 'asset', name: 'maisons.json', source: JSON.stringify([maisonsDesScenes(scenes)]) });
+      const { catalogueDuProcessus, maisonsDesScenes } = await chargerAssets(["export { maisonsDesScenes } from '/hotes/pions/batisDuPlateau.ts';", "export { catalogueDuProcessus } from '/src/data/catalogueDuProcessus.ts';"]);
+      const fichier = this.emitFile({ type: 'asset', name: 'maisons.json', source: JSON.stringify([maisonsDesScenes(scenes, catalogueDuProcessus())]) });
       return {
         code: `import { completer } from ${JSON.stringify(COMPLETER)};\nexport default /* @__PURE__ */ completer({ maisons: ${JSON.stringify(MARQUE)} }, ${JSON.stringify(MARQUE)}, import.meta.ROLLUP_FILE_URL_${fichier});`,
         map: null, moduleType: 'js',

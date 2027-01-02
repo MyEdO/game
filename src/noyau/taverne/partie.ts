@@ -1,4 +1,8 @@
 /** La partie de taverne en cours : ses joueurs, ses mises, ses manches. */
+import { type BuiltCascadeStep } from '../stepBrand';
+import { choiceStep } from '../rollSeam';
+import { libelleDeDifficulte } from '../../engine/difficultes';
+import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { accueilDuGroupe } from '../accueil';
 import { type Combatant, type Difficulty, type LigneDeSource } from '../../engine/types';
 import { refDeRegle } from '../../engine/reglesChiffrees';
@@ -24,7 +28,7 @@ import { ELAN_NUL, elanApresPerte, elanDe, plafondDElan, regleDElanJoue, testDeC
 import { groupAdvantage } from '../../engine/advantagePool';
 import { fromBrass } from '../../engine/money';
 import { creditBourse, debitBourse } from '../bourseFlow';
-import { type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Jeu } from '../etat';
 import { rollStep } from '../jetMonte';
 import { surfaceRow } from '../surfaceDesJets';
@@ -41,7 +45,7 @@ import { t } from '../../i18n';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { PlayerText, SansMarqueNonAffichable } from '../../i18n/playerText';
 import { entreeDeJalon, type Designe, type JalonDeFlux } from '../../engine/journal';
-import { TAVERN_ROUND_KIND } from './genres';
+import { TAVERN_CHOICE_KIND, TAVERN_ROUND_KIND } from './genres';
 import { remettreLeDon } from '../effets/butin';
 
 /** Id de la fiche d'un habitué au profil standard (`pnjAuProfil`) : il n'a aucune entité de scène. */
@@ -416,3 +420,26 @@ export function finalizeTavernGame(
     if (regle) get().ecrireAuJournal(regle);
   }
 }
+
+/** La rangée jouable du héros `h` au Test `test` du jeu `game`, sur sa fiche. */
+export const rangeeDuHeros = (h: Combatant, game: TavernGame, test: ReturnType<typeof tavernTestSpec>, difficulty: Difficulty, cat: Catalogue): BatchParticipant => ({
+  id: h.id, label: testSkillLabel(test, cat) ?? game.label, teste: test,
+  difficulty, result: null, interactive: true,
+  ...rollStep({ actor: h, test, difficulty }, cat),
+});
+
+/** L'étape où le héros `h` retient une option du jeu `game` pour la manche, sous le libellé `label`. */
+export const etapeDOption = (get: Get, seq: SequenceState<TavernPayload>, game: TavernGame, h: Combatant, label: PlayerText): BuiltCascadeStep | undefined =>
+  choiceStep({
+    id: `${TAVERN_CHOICE_KIND}-${seq.manche}-${h.id}`,
+    kind: TAVERN_CHOICE_KIND,
+    label,
+    icon: 'navigation/des',
+    actorId: h.id,
+    options: (game.options ?? []).map((o, i) => ({
+      key: String(i),
+      label: testSkillLabel(testDeSequence(o.test), get().catalogue) ?? dataLabel(game.label),
+      detail: libelleDeDifficulte(difficulteDuSiege(seq.chargeUtile, o.test.difficulty, h.id), coeurDeLaPartie(get().catalogue)),
+    })),
+    defaultChoice: '0',
+  });

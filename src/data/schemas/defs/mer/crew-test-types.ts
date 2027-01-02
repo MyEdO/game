@@ -46,12 +46,18 @@ const doc = document(
     // infestation, dans la sous-liste `heuresParTest` (`testFixeDEquipageSchema`).
     { espace: { marqueurs: ['heuresParTest'] } },
   ),
+  /** MDG 72 l.50. */
+  manqueDeBras: nommerChamps(z.strictObject({ dr: z.number().int().nonpositive(), tranchePct: z.number().int().positive().max(100) }), {
+    dr: { label: 'DR', hint: 'Ce que perd le Test d’un petit équipage, ou celui d’un grand navire à chaque tranche' },
+    tranchePct: { label: 'Tranche d’un grand navire (%)', hint: 'La part de l’équipage requis qui manque' },
+  }),
   },
   {
     types: {
       label: "Types de Test d'équipage",
       hint: 'Rôles contributeurs, rôle essentiel (DR double), règle associée et effets (ex. Rude épreuve, Manœuvre)',
     },
+    manqueDeBras: { label: 'Manque de bras', hint: 'Ce que coûte un équipage sous son minimum' },
   },
   {
     edit: { niche: { categories: { crewTestTypes: 'types' } } },

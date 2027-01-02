@@ -35,7 +35,7 @@ const porteurDeJaugeSchema = enumNomme({ navire: 'Navire', personnage: 'Personna
 
 /** Les porteurs qui lisent chaque champ réservé d'une jauge. */
 const RESERVES: Readonly<Record<string, readonly z.output<typeof porteurDeJaugeSchema>[]>> = {
-  gatedByRule: ['personnage', 'chef', 'avisDeChef', 'relation', 'pays'], onlyGroups: ['personnage'], revueA: ['personnage'], effects: ['personnage', 'vehicule'], surete: ['vehicule'], reparation: ['vehicule'], remiseAuCombat: ['vehicule'],
+  gatedByRule: ['personnage', 'chef', 'avisDeChef', 'relation', 'pays'], onlyGroups: ['personnage'], revueA: ['personnage'], effects: ['personnage', 'vehicule'], surete: ['vehicule'], figurants: ['lieu'], reparation: ['vehicule'], remiseAuCombat: ['vehicule'],
 };
 /** Les porteurs dont la partie constate ce qui leur arrive. */
 const CONSTATES = { lieu: 'lieu', pays: 'lieu', chef: 'chef', avisDeChef: 'chef', relation: 'relation' } as const;
@@ -62,6 +62,8 @@ const doc = document(
     circonstances: listeSansCle(z.array(circonstanceDeJaugeSchema).min(1)).optional(),
     paliers: listeCle(palierDeJaugeSchema, 'id').optional(),
     effects: z.array(effetDeJauge).optional(),
+    /** Une carrière s'y répète à volonté. MyEdO/game#7801 */
+    figurants: listeSansCle(refs('career', { min: 1 })).optional(),
   },
   {
     porteur: { label: 'Porteur', hint: 'Qui tient la jauge' },
@@ -77,6 +79,7 @@ const doc = document(
     facteurs: { label: 'Facteurs', hint: 'Ce qui déplace la jauge, chacun de son effet en dés signés ; dans un même groupe un seul compte : le meilleur effet obtenu, ou le dernier noté d’une jauge à recalcul périodique' },
     circonstances: { label: 'Constats', hint: 'Ce que la partie constate au lieu, ou du chef, à chaque période, et le facteur que chaque constat suscite' },
     paliers: { label: 'Paliers', hint: 'Les effets passifs du porteur selon son score, d’un seul tenant ; une borne extrême chiffrée arrête le score' },
+    figurants: { label: 'Figurants', hint: 'Les carrières des habitants qu’une page montre à l’humeur du lieu' },
     effects: { label: 'Effets déclenchés', hint: 'Ce qu’un événement fait à qui tient la jauge' },
   },
   {
@@ -109,9 +112,9 @@ const doc = document(
         if (f.aBord && (porteur !== 'navire' || !uneFois)) ctx.addIssue({ code: 'custom', path: ['facteurs', i, 'aBord'], message: 'Seule une jauge de navire où chaque facteur compte une seule fois compte les occupants du bord.' });
       });
       if (porteur === 'campagne') {
-        if (cadence) ctx.addIssue({ code: 'custom', path: ['cadence'], message: 'Une jauge de campagne n’a pas de recalcul périodique : l’op « jaugeDeCampagne » la déplace aussitôt.' });
+        if (cadence) ctx.addIssue({ code: 'custom', path: ['cadence'], message: 'Une jauge de campagne n’a pas de recalcul périodique : l’op « jauge » la déplace aussitôt.' });
         facteurs.forEach((f, i) => {
-          if (f.effet.dice.n) ctx.addIssue({ code: 'custom', path: ['facteurs', i, 'effet'], message: 'Le facteur d’une jauge de campagne est un nombre : un dé se tire par le « delta » de l’op « jaugeDeCampagne ».' });
+          if (f.effet.dice.n) ctx.addIssue({ code: 'custom', path: ['facteurs', i, 'effet'], message: 'Le facteur d’une jauge de campagne est un nombre : un dé se tire par le « delta » de l’op « jauge ».' });
         });
       }
       const sujet = Object.entries(CONSTATES).find(([p]) => p === porteur)?.[1];

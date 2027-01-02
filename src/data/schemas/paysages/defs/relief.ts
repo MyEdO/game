@@ -1,5 +1,6 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, auCadreDeLEau, crete, feuillu, hauteurEn, massif, n, ROUTE, sapin, type Lumiere } from '../formes';
+import { auCadreDeLEau, crete, feuillu, hauteurEn, massif, n, ROUTE, sapin, type Lumiere } from '../formes';
+import { seedStream } from '../../../../lib/hash';
 
 /** Un sapin en silhouette du cadre d'avant, son pied en `(x, y)`, haut de `h`. */
 const sapinDAvant = (x: number, y: number, h: number) => `<path d="M${x} ${y - h} L${x + h * 0.36} ${y} L${x - h * 0.36} ${y} Z" fill="var(--sapin)"/>`;
@@ -29,7 +30,7 @@ function montagnes(l: Lumiere): string {
  *  (jeton `feuillu` de la lumière `l`) de `h` à `h + dh` posés sur sa ligne, hors de `[trouee]`. */
 function boisee(l: Lumiere, graine: number, base: number, amplitude: number, echelle: number, arbres: number, h: number, dh: number, feuillus: boolean, massifJeton: string, sapinJeton: string, trouee?: [number, number]): string {
   const ligne = crete(graine, base, amplitude, echelle);
-  const r = alea(graine + 1);
+  const r = seedStream(graine + 1);
   const [sapins, ronds] = [[] as string[], [] as string[]];
   for (let i = 0; i < arbres; i++) {
     const x = r() * 1600;
@@ -51,7 +52,7 @@ const lisiere = (l: Lumiere) => boisee(l, 41, 604, 22, 300, 130, 40, 74, false, 
 function route(l: Lumiere): string {
   const j = JETONS[l];
   const id = `relief-route-${l}-sol`;
-  const r = alea(51);
+  const r = seedStream(51);
   const flaques = Array.from({ length: 40 }, () => `<ellipse cx="${n(r() * 1600)}" cy="${n(ROUTE - 4 + r() * 22)}" rx="${n(10 + r() * 45)}" ry="${n(1.2 + r() * 1.8)}" fill="var(--${j.reflet})" opacity="${n(0.08 + r() * 0.22)}"/>`).join('');
   return `
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--${j.talus})"/><stop offset="0.3" stop-color="var(--${j.sol})"/></linearGradient></defs>
@@ -67,7 +68,7 @@ function galerie(): string {
   const plafond = crete(61, 250, 130, 260, true);
   const voute = `M${plafond.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}L1610 -10L-10 -10Z`;
   const etai = (x: number) => `<path d="M${x} 190h26V${ROUTE - 6}h-26z" fill="var(--montagne)"/><path d="M${x - 46} 176h118v30h-118z" fill="var(--montagne)"/><path d="M${x + 26} 190v${ROUTE - 196}" stroke="var(--montagne-jour)" stroke-width="2" opacity="0.35"/>`;
-  const r = alea(62);
+  const r = seedStream(62);
   const joints = Array.from({ length: 60 }, () => `M${n(r() * 1600)} ${n(260 + r() * (ROUTE - 300))}l${n(30 + r() * 70)} ${n(r() * 14 - 7)}l${n(r() * 16)} ${n(14 + r() * 20)}`).join('');
   return `
     <defs><radialGradient id="relief-galerie-lueur" cx="0.5" cy="0.62" r="0.55"><stop offset="0" stop-color="var(--lueur-de-table)" stop-opacity="0.5"/><stop offset="1" stop-color="var(--lueur-de-table)" stop-opacity="0"/></radialGradient></defs>

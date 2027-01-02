@@ -4,6 +4,7 @@
  * (`EntreesDeLaPartie.catalogue`) ou par `Partie.recomposer`. L'hôte remplace sa bibliothèque à la confirmation disque
  * d'une écriture du Compendium (`confirmerLaTransaction`, `src/hote/compendium.ts`).
  */
+import type { z } from 'zod';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { bibliothequeAuSeed, versionDeLaBibliotheque } from '../data/versionDataset';
 import { coeurDeLaComposition, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
@@ -15,6 +16,7 @@ import {
   type Livre,
   type Modifications,
 } from '../data/schemas/catalogue/composition';
+import { rapportDeFautes, validateDocument } from '../data/schemas/validate';
 import { direLaVO } from '../noyau/index';
 import { memoByDeps, memoParIdentite } from '../lib/memoParIdentite';
 import { jugementsPartages } from '../lib/jugementsPartages';
@@ -73,4 +75,11 @@ export function composerLeJeu(composition: CompositionAJuger): Catalogue {
     partages?.retenir(cle);
     return composee.catalogue;
   });
+}
+
+/** Le document `document` d'un jeu, lu dans `fichier`, sous la forme `schema` et le catalogue `cat` ; lève ses fautes. */
+export function documentDuJeu<S extends z.ZodType>(schema: S, document: unknown, fichier: string, cat: Catalogue): z.output<S> {
+  const fautes = validateDocument(schema, document, cat);
+  if (fautes) throw new Error(rapportDeFautes(fichier, fautes));
+  return document as z.output<S>;
 }

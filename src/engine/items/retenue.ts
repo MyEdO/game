@@ -1,5 +1,6 @@
 import type { Combatant, ActiveEffect } from '../types';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { garanti } from '../../lib/garanti';
 import { itemCapability } from '../capabilities';
 import type { RuleId } from '../ruleRefs';
 import { gabaritDObjet } from './gabarit';
@@ -14,8 +15,8 @@ export function estUneRetenue(e: ActiveEffect, cat: Catalogue): boolean {
   return !!objet && estUnGanteletVerrouille(objet);
 }
 
-/** AA 55 l.15, l.17 */
-export const ROUNDS_DE_RETENUE = 2;
+/** Les Rounds que dure la retenue, celui en cours compris. AA 55 l.15, l.17 */
+export const roundsDeRetenue = (cat: Catalogue): number => garanti(entreeDe('regles', RETENUE, cat)?.roundsDeRetenue, RETENUE, 'durée de la retenue');
 
 /** Gantelet verrouillé, lu par sa capacité `preventForcedDrop`. AA 55 l.13 */
 export function estUnGanteletVerrouille(it: GabaritDObjet): boolean {

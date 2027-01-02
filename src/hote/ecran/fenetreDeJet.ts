@@ -449,7 +449,7 @@ function ecartsDesPoursuivis(etat: Jeu, course: CourseEnPoints): Element[] {
 }
 
 /** Les étapes d'une manche de Poursuite en mer. MDG 65 l.25 */
-const MANCHE_EN_MER: ReadonlySet<string> = new Set(['equipage-poursuite', 'mer-voile-du-poursuivant']);
+const MANCHE_EN_MER: ReadonlySet<NonNullable<ReturnType<typeof etapeEnCours>>['kind'] | undefined> = new Set(['equipage-poursuite', 'mer-voile-du-poursuivant']);
 
 // Seule la distance publique est projetée. Les tests adverses restent ceux de la cascade.
 function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
@@ -457,7 +457,7 @@ function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   const mer = etat.travelPlan?.sea?.crisis;
   if (mer?.kind === 'poursuite') {
     return [{ ...jauge('poursuite/mer', mer.label, [Math.max(0, mer.distance), mer.escapeAt]), course: { role: t('pursuit.poursuivant'), nom: mer.label, issues: [t('pursuit.abordage'), t('pursuit.semes')],
-      ...(MANCHE_EN_MER.has(etapeEnCours(etat)?.kind ?? '') ? {} : { horsManche: true as const }) } }];
+      ...(MANCHE_EN_MER.has(etapeEnCours(etat)?.kind) ? {} : { horsManche: true as const }) } }];
   }
   const auGuet = poursuiteEnVue(etat);
   if (auGuet) {

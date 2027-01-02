@@ -20,7 +20,7 @@
  */
 import { sansLesGardes, entrepris } from './gardesDuTest';
 import { accueilDuGroupe } from './accueil';
-import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
+import { type Combatant, type Difficulty } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -33,7 +33,7 @@ import { toBrass, formatMoney } from '../engine/money';
 import { refuseSi } from './verrousDeFiche';
 import { refuserGeste } from './refusVisible';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Jeu } from './etat';
 import type { IdDEntiteDeScene, IdDeHeros, IdDeJeuDeTaverne, IdDeProfilStandard } from './designations';
 import { bourseOf } from '../engine/bourse';
@@ -85,6 +85,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entreeDeJalon, type JalonDeFlux, type EntreeDuJournal } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import {
+  etapeDOption,
   avantageSurLaCible,
   CAMP_OPPONENT,
   CAMP_PLAYER,
@@ -492,6 +493,10 @@ function porteurDAvantage(get: Get, p: TavernPayload, h: Combatant | undefined, 
   return h && actorIn(get(), h.id) ? h : (p.advantage?.[camp] ?? ELAN_NUL);
 }
 
+/** Les formes de manche dont la partie se compte aux cumuls des camps : les points d'équipe du Torchon, les buts d'un jeu
+ *  d'équipe. NADJ 64 l.7 ; NADJ 65 l.9 */
+const SCORE_AUX_CUMULS: Partial<Record<NonNullable<TavernGame['roundShape']>, 'torchon' | 'equipe'>> = { thrower: 'torchon', team: 'equipe' };
+
 /**
  * FABRIQUE du tour de CHOIX d'option d'une manche ORDINAIRE (Alvatafl NADJ 56 l.7) : une étape par porteur
  * TENU par un siège ; personne ne lance avant que chacun n'ait dit ce qu'il tente (« déclaration
@@ -504,19 +509,7 @@ function tavernOptionRound(get: Get, seq: SequenceState<TavernPayload>, game: Ta
     .map((id) => actorIn(get(), id))
     .filter((h): h is Combatant => !!h && surfaceDuChoix(get, h.id));
   if (!porteurs.length) return undefined;
-  const steps = porteurs.map((h) => choiceStep({
-    id: `${TAVERN_CHOICE_KIND}-${seq.manche}-${h.id}`,
-    kind: TAVERN_CHOICE_KIND,
-    label: t('tavern.optionChoix', { who: nomDe(h) }),
-    icon: 'navigation/des',
-    actorId: h.id,
-    options: (game.options ?? []).map((o, i) => ({
-      key: String(i),
-      label: testSkillLabel(testDeSequence(o.test), get().catalogue) ?? dataLabel(game.label),
-      detail: libelleDeDifficulte(difficulteDuSiege(p, o.test.difficulty, h.id), coeurDeLaPartie(get().catalogue)),
-    })),
-    defaultChoice: '0',
-  })).filter((s): s is BuiltCascadeStep => !!s);
+  const steps = porteurs.map((h) => etapeDOption(get, seq, game, h, t('tavern.optionChoix', { who: nomDe(h) }))).filter((s): s is BuiltCascadeStep => !!s);
   if (!steps.length) return undefined;
   return { title: stepDetail(dataLabel(game.label), t('tavern.optionTitre')), icon: 'navigation/des', steps };
 }
@@ -708,19 +701,10 @@ function tavernSettle(get: Get, set: Set, seq: SequenceState<TavernPayload>, out
     return;
   }
   const verse = tavernNetBrass(get, p, winner);
-  // TORCHON (NADJ 64 l.7) : ce qui se compte, ce sont les POINTS d'équipe — jamais des DR ni des buts.
-  if (game.roundShape === 'thrower') {
-    const mien = seq.cumuls[CAMP_PLAYER] ?? 0;
-    const sien = seq.cumuls[CAMP_OPPONENT] ?? 0;
-    finalizeTavernGame(get, set, game, p, challenger, { winner, dr: { joueur: mien, adversaire: sien }, rounds }, { partie: { forme: 'torchon' }, abandon, verse });
-    return;
-  }
-  // JEU D'ÉQUIPE : ce qui se dit à la fin, ce sont les BUTS (NADJ 65 l.9) — la somme de DR n'était que le
-  // moyen de les marquer. Le score affiché est donc le compte de buts de chaque camp.
-  if (game.roundShape === 'team') {
-    const mien = seq.cumuls[CAMP_PLAYER] ?? 0;
-    const sien = seq.cumuls[CAMP_OPPONENT] ?? 0;
-    finalizeTavernGame(get, set, game, p, challenger, { winner, dr: { joueur: mien, adversaire: sien }, rounds }, { partie: { forme: 'equipe' }, abandon, verse });
+  const auxCumuls = game.roundShape && SCORE_AUX_CUMULS[game.roundShape];
+  if (auxCumuls) {
+    const dr = { joueur: seq.cumuls[CAMP_PLAYER] ?? 0, adversaire: seq.cumuls[CAMP_OPPONENT] ?? 0 };
+    finalizeTavernGame(get, set, game, p, challenger, { winner, dr, rounds }, { partie: { forme: auxCumuls }, abandon, verse });
     return;
   }
   // VOLÉE : ce qui se compte, ce sont les points acquis par les lancers (NADJ 58 l.9, NADJ 59 l.7, NADJ 60 l.7, NADJ 62 l.7).

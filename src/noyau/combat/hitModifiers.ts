@@ -93,6 +93,7 @@ import type { FragmentDeTables } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
+import { drDuDesarmement } from '../../engine/combatFeatures/dispatch';
 import { pushDie } from '../etapesSansTest';
 import { revealPurpose } from '../effets/journal';
 import type { SauvegardeSuite } from '../pendings/coup';
@@ -402,14 +403,12 @@ function battement({ etat, attacker, target }: LectureDeTouche): ReturnType<Effe
   return { issue: { genre: 'battement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'battement' };
 }
 
-/** Le DR final du Test opposé (CRB 036 l.40) à partir duquel la frappe désarme. CRB 021 l.195 */
-export const DR_DU_DESARMEMENT = 4;
-
-/** Disarm : la frappe de l'attaquant à `DR_DU_DESARMEMENT` ou plus renonce à ses Dégâts, et son après-coup fait perdre à la
+/** Disarm : la frappe de l'attaquant au DR final (CRB 036 l.40) de son Talent (`drDuDesarmement`) ou plus renonce à ses Dégâts, et son après-coup fait perdre à la
  *  cible l'arme tenue (`armeDeLaParadeOuDeLaMain`) ; contre un adversaire de Taille supérieure ou sans arme à perdre, la touche garde
  *  ses Dégâts. CRB 021 l.195 ; CRB 115 l.204-215 */
 function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
-  if (res.netSL < DR_DU_DESARMEMENT || sizeGap(tailleCourante(target), tailleCourante(attacker), catalogueDu(etat)) > 0) return null;
+  const requis = drDuDesarmement(attacker, catalogueDu(etat));
+  if (requis === undefined || res.netSL < requis || sizeGap(tailleCourante(target), tailleCourante(attacker), catalogueDu(etat)) > 0) return null;
   if (!armeDeLaParadeOuDeLaMain(target, res.parryWeapon, objetDuNarratif(etat.campaignNarratif, catalogueDu(etat)), catalogueDu(etat))) return null;
   return { issue: { genre: 'desarmement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'desarmement' };
 }

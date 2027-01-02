@@ -3,6 +3,8 @@
  * payés d'un Avantage ; l'Effort supplémentaire sur un Test ; l'Action supplémentaire. Sans l'option, aucune ne s'offre.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi, MELEE, reluDans, verserLesReserves } from './combatDeTest.testkit';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
@@ -11,6 +13,9 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { offresDeLActif } from './verbesDeLaBarre';
 import { fenetreDeLEffort } from './combat/effort';
+import { buildAiInput } from './combat/vueIA';
+import { offresNotees } from './gestesDeLIA';
+import { decisionNotee } from './monde/ai';
 import { hasCondition } from '../engine/conditions';
 import { engage } from '../engine/engagement';
 import { faitsDe } from '../engine/faits';
@@ -88,8 +93,8 @@ describe('Coup tordu (AA 84 l.34)', () => {
     imposerLesD100(99, 1);
     g().tenterUnCoup('coup-tordu', E.id);
     avanceEtapeCascade(g);
-    const options = etape('etatDuCoupTordu')?.options?.map((o) => o.key);
-    draineCascade(g, 5, undefined, (e) => (e.kind === 'etatDuCoupTordu' ? cle : undefined));
+    const options = etape('choixDeclenche')?.options?.map((o) => o.key);
+    draineCascade(g, 5, undefined, (e) => (e.kind === 'choixDeclenche' ? cle : undefined));
     return options;
   };
 
@@ -109,12 +114,43 @@ describe('Coup tordu (AA 84 l.34)', () => {
     expect(jouer(E), 'plus aucun État à infliger').toBeUndefined();
   });
 
+  it('l’État qu’un autre a infligé reste au choix : le refus porte sur son auteur', () => {
+    const { H, E } = duel(3);
+    Object.assign(vif(H), { items: [] });
+    jouer(E, 'aveugle');
+    for (const e of vif(E).activeEffects ?? []) if (e.auteurId) e.auteurId = 'un-allie';
+    banc.setState({ battle: { ...g().battle!, acted: false } });
+    expect(jouer(E)).toEqual(['aveugle', 'aucun']);
+  });
+
+  it('sans réponse, l’État le plus dur pour l’adversaire, sous la règle de l’action', () => {
+    const { H, E } = duel(2);
+    Object.assign(vif(H), { items: [itemFromTrappingById('corde', idsDeTest, undefined, undefined, g().catalogue)!] });
+    imposerLesD100(99, 1);
+    g().tenterUnCoup('coup-tordu', E.id);
+    avanceEtapeCascade(g);
+    expect(etape('choixDeclenche')).toMatchObject({ defaultChoice: 'empetre', stakeRule: { category: 'regles', id: 'depenses-d-avantage' } });
+  });
+
   it('perdu : l’adversaire gagne 1 Avantage', () => {
     const { E } = duel(1);
     imposerLesD100(1, 99);
     g().tenterUnCoup('coup-tordu', E.id);
     draineCascade(g, 5);
-    expect([reserves(), g().battle!.coupsTordus]).toEqual([{ groupe: 0, ennemis: 1 }, undefined]);
+    expect(reserves()).toEqual({ groupe: 0, ennemis: 1 });
+  });
+});
+
+describe('un coup que seule la donnée déclare (#8125)', () => {
+  it('se paie, se teste et joue l’issue de son `coup`', () => {
+    const actions = collectionDuCatalogue('actions', g().catalogue), battre = actions.find((a) => a.id === 'battre')!;
+    const bousculer = { ...battre, id: 'bousculer', coutEnAvantage: 2, coup: { ...battre.coup!, echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'assourdi' } }] } } } };
+    banc = ouvrirLeBanc({ catalogue: composer({ ...BIBLIOTHEQUE, 'actions.json': [...actions, bousculer] }, { regles: SANS_DEROUTE }) });
+    const { H, E } = duel(3);
+    imposerLesD100(99, 1);
+    g().tenterUnCoup('bousculer' as never, E.id);
+    draineCascade(g, 5);
+    expect([reserves().groupe, porte(E, 'assourdi'), porte(E, 'a-terre'), vif(H).id]).toEqual([1, true, false, H.id]);
   });
 });
 
@@ -231,6 +267,18 @@ describe('gagner un Avantage (AA 84 l.17-25, l.89-91)', () => {
 });
 
 describe('l’IA (#7952)', () => {
+  it('note le Coup tordu à l’État qu’elle infligera : ses objets comptent', () => {
+    const { H } = duel(2);
+    const note = (): number => {
+      const input = buildAiInput(vif(H), g);
+      return offresNotees({ get: g, moi: vif(H), input, decision: decisionNotee(input) }).find(({ offre: o }) => o.actionId === 'coup-tordu')?.gain ?? 0;
+    };
+    Object.assign(vif(H), { items: [] });
+    const aMainsNues = note();
+    Object.assign(vif(H), { items: [itemFromTrappingById('corde', idsDeTest, undefined, undefined, g().catalogue)!] });
+    expect(note()).toBeGreaterThan(aMainsNues);
+  });
+
   it('achète une Action quand la réserve la paie', () => {
     const { H, E } = duel(0, 4);
     imposerLesD100(...Array.from({ length: 60 }, () => 50));

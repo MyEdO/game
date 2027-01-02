@@ -3,12 +3,18 @@ import { z } from 'zod';
 import type { Slot } from '../../../../lib/palette';
 import type { Sexe as SexeDApparence } from '../../../../lib/sexe';
 import { ref } from '../ref';
-import { enumNomme } from './enums';
+import { enumNomme, idDIconeSchema } from './enums';
 import { especeDApparenceSchema, tenueFermeeSchema, apparencesDObjetsSchema, emblemeSchema } from './objets';
 
 /** Couleur `#rrggbb` en minuscules, la SEULE graphie de couleur du dépôt : toute couleur persistée, dont
  *  chaque surcharge de palette (#1903). */
 export const couleurHexSchema = z.string().regex(/^#[0-9a-f]{6}$/, 'couleur hexadécimale « #rrggbb » attendue');
+
+/** Le signe d'une voie de lanceur (un Domaine, un dieu) sur le portrait de qui la suit. */
+export const signeDeVoieSchema = nommerChamps(z.strictObject({ icone: idDIconeSchema, teinte: couleurHexSchema }), {
+  icone: { label: 'Icône' },
+  teinte: { label: 'Teinte' },
+});
 
 /** Le libellé de chaque emplacement de palette (`SLOTS`, `src/lib/palette.ts`). */
 const LIBELLES_DES_SLOTS = {

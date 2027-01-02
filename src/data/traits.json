@@ -4696,7 +4696,11 @@
       "page": 340
     },
     "capabilities": {
-      "swarm": true
+      "swarm": true,
+      "constructionDeNuee": {
+        "blessures": 5,
+        "capaciteDeCombat": 10
+      }
     },
     "passive": [
       {
@@ -16085,10 +16089,10 @@
     },
     "maison": "Trait maison des chiens d’ombre : nul ne les attaque, et un Test de Perception les entrevoit (VDM 57 l.199). MyEdO/game#6255",
     "horsDeLaCreation": true,
-    "capabilities": {
-      "inattaquable": true
-    },
     "passive": [
+      {
+        "op": "inattaquable"
+      },
       {
         "op": "inapercu",
         "forme": "invisible",

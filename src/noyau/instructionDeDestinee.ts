@@ -130,7 +130,7 @@ function laPrediction(s: Jeu, prophetie: Prophetie): { rangee: string } | { pred
   return recit === undefined ? { rangee: prophetie.rangee } : { prediction: recit };
 }
 
-export function ouvrirLesInstructionsDeDestinee(s: Jeu, set: Set, dossiers: Record<string, DossierDeDestinee>): void {
+export function ouvrirLesInstructionsDeDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, set: Set, dossiers: Record<string, DossierDeDestinee>): void {
   for (const [defuntId, d] of Object.entries(dossiers)) {
     pushStep(set, () => choiceStep({
       id: `instruction-destinee-${defuntId}`,

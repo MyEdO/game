@@ -286,7 +286,7 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     m.decors().forEach((d, i) => expect(trace.poseDuMeuble(d, repere, catalogue)).toEqual(trace.poseDuMeuble(poses[i], repere, catalogue)));
   });
 
-  it.each(Object.keys(trace.TRAINS_DE_VIE))('meuble au train de vie « %s » les niveaux vides, et eux seuls, sans rien gêner', (train) => {
+  it.each(catalogue['trains-de-vie.json'].map(({ id }) => id))('meuble au train de vie « %s » les niveaux vides, et eux seuls, sans rien gêner', (train) => {
     const lit = trace.poserLeMeuble([], 'lit-du-haut', 'lit', { x: 103, z: 203, lacet: 0, niveau: 1 }, repere, catalogue), erreurs: string[] = [];
     m = monte(maison, lit, (action) => { try { action(); } catch (e) { erreurs.push((e as Error).message); } });
     const meubler = () => {
@@ -320,7 +320,7 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(erreurs).toEqual(['Aucun meuble de cette maison n’a de meilleure place.']);
   });
 
-  it.each(Object.keys(trace.TRAINS_DE_VIE))('cloisonne au train de vie « %s » les niveaux d’une pièce, toutes atteintes, une fois', (train) => {
+  it.each(catalogue['trains-de-vie.json'].map(({ id }) => id))('cloisonne au train de vie « %s » les niveaux d’une pièce, toutes atteintes, une fois', (train) => {
     const erreurs: string[] = [];
     m = monte(maison, [], (action) => { try { action(); } catch (e) { erreurs.push((e as Error).message); } });
     const cloisonner = () => {

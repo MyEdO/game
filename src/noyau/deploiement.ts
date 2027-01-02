@@ -2,6 +2,7 @@
  * LE DÉPLOIEMENT D'UNE BATAILLE À SCÉNARIO (MyEdO/game#7875) : pendant la pause du premier Round, qui décide des siens les place à leur bord
  * du plateau, à l'œil de tous les camps, et qui s'infiltre (`distanceDInfiltration`) hors de vue, où il veut ; les camps que le jeu mène ont déjà pris leur place.
  */
+import { regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { distanceDInfiltration } from '../engine/combatFeatures/dispatch';
@@ -33,9 +34,6 @@ import { refuserGeste } from './refusVisible';
 import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
-
-/** Profondeur en cases de la bande où un camp se place à son bord, le sixième d'un plateau de vingt-quatre. Valeur d'adaptation MyEdO/game#7875 */
-export const PROFONDEUR = 4;
 
 /** Le déploiement est-il ouvert : la pause du premier Round d'une bataille à scénario, avant tout Tir rapide (`payerLeTirRapide`). PUR. LDB 11 l.103 ; CRB 021 l.254 */
 export const estOuvert = (s: Jeu): boolean => !!s.battle?.scenario && s.battle.round === 1 && !!s.pendingRoundStart && !s.preemptAiming && !s.battle.combatants.some((c) => c.loseNextAction?.cause === 'prise');
@@ -70,7 +68,7 @@ export function casesDuDeploiement(s: EnJeu, id: string): Pt[] {
   if (!battle || !scene || !c?.pos || !combattantsAPlacer(s).includes(id)) return [];
   const cat = catalogueDu(s), n = coteEntier(c), z = c.pos.z ?? 0;
   const enc = garanti(scene.encounters.find((e) => e.adversaire && e.siege === battle.siege), scene.id, 'rencontre à camps');
-  const bandes = placesDuCamp(scene, enc, garanti(CAMPS_ADVERSES.find((camp) => camp === c.camp), id, 'camp du combattant'), campsPresents(battle).length, battle.scenario?.encercle, PROFONDEUR);
+  const bandes = placesDuCamp(scene, enc, garanti(CAMPS_ADVERSES.find((camp) => camp === c.camp), id, 'camp du combattant'), campsPresents(battle).length, battle.scenario?.encercle, cat, regle('deploiement-profondeur-cases', cat));
   const debout = tientDebout(scene, c.pos, occupied(scene, battle, c, cat), cat);
   const aSonBord = bandes.flatMap((bande) => casesDuRect(bande).map((p) => ({ ...p, z }))
     .filter((p) => footprintTiles(p, n).every((t) => t.x < bande.x + bande.w && t.y < bande.y + bande.h && debout(t.x, t.y, z))));

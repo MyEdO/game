@@ -1,6 +1,6 @@
 /** Ce que l'IA d'un ennemi reçoit, ce qu'elle garde d'une décision à l'autre, et ce qu'elle rend. */
 import type { Catalogue, EntreeDuDataset } from '../../../data/schemas/catalogue/catalogue';
-import { Combatant, Weapon, type CoverClass } from '../../../engine/types';
+import { Combatant, Weapon, type CoverClass, type EffectSource } from '../../../engine/types';
 import type { Scene } from '../scene';
 import type { Echelle } from '../../../geometry/grid';
 import type { Franchissement } from '../../aretes';
@@ -211,8 +211,8 @@ export interface EnemyTurnInput {
   /** Ce que vaut la meilleure case où chacune d'elles le téléporte, par son id (`OpEvalCtx.arrivee`). */
   arriveesDesManoeuvres?: Readonly<Record<string, number | undefined>>;
   /** Les gestes que l'acteur joue à son gré (`gestesAuGreDe`) et que la barre du joueur OFFRE ouverts, chacun sur sa
-   *  cible (`offresDeLActif`) ; `zone` : les adversaires que couvrirait la zone qu'il déplace, et ce qu'elle joue par Round. ABSENT = aucun. */
-  gestesOfferts?: readonly { gesteId: string; geste: GesteOffertPorte['effet']['gesteOffert']; cibleId?: string; zone?: { couverts: readonly string[]; flow?: Flow } }[];
+   *  cible (`offresDeLActif`) ; `genre` : celui de la source qui l'offre ; `zone` : les adversaires que couvrirait la zone qu'il déplace, et ce qu'elle joue par Round. ABSENT = aucun. */
+  gestesOfferts?: readonly { gesteId: string; geste: GesteOffertPorte['effet']['gesteOffert']; genre?: EffectSource['kind']; cibleId?: string; zone?: { couverts: readonly string[]; flow?: Flow } }[];
   /** Les attaques immédiates qui prennent l'Action et que l'offre du joueur (`availableAttacks`) lui ouvre, chacune avec ceux
    *  qu'elle atteint d'où il est, ou, `surLeTrajet`, une fois rendu en `vers`. SWC 06 l.83 */
   attaquesDeZone?: readonly { id: string; def: EntreeDuDataset<'maneuvers'>; indice: number; cibles: (vers?: Pt) => readonly Combatant[] }[];

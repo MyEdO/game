@@ -3,6 +3,7 @@
  * cases, et le flanc se juge à l'angle réel. LDB 15 l.12 ; CRB 035 l.7 ; LDB 14 l.62
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -46,15 +47,15 @@ const rayon = (target: SpellTarget) => { const f = CIBLE(target); return f?.kind
 const LIGNE = CIBLE({ kind: 'area', span: 'ligne-longueur', metres: 9, largeurM: 3 });
 
 /** Une seule direction, la diagonale : `LDB 14 l.142-149`. */
-const DIAGONALE = catalogueDeTest({ 'dispersion.json': { id: 'dispersion', type: 'dispersion', label: 'Dispersion du témoin', die: { n: 1, sides: 1 },
+const DIAGONALE = catalogueDeTest({ 'dispersion.json': { id: 'dispersion', type: 'dispersion', label: 'Dispersion du témoin', die: { n: 1, sides: 1 }, distance: { n: 2, sides: 10 },
   entries: [{ id: 'nord-ouest', min: 1, max: 1, depuis: 'cible', dx: -1, dy: -1 }] } });
 
 describe('chaque distance de règle mesurée sur une scène libre vaut ses mètres au livre', () => {
   it.each<[string, number, number]>([
     ['Marche à M 3 (LDB 15 l.18-31)', enMetres(mountMovement(enCombat(marcheur(3)), marcheur(3), ATYPIQUE), M_ATYPIQUE), 6],
-    ['Course à M 3 et DR 1 (LDB 15 l.41)', enMetres(distanceDeCourse(2 * 3, 3, 1, 1, LIBRE)), 19],
-    ['Charge à M 3, Foulée 1,25 (LDB 15 l.35-37)', enMetres(chargeReach(3, 1.25, LIBRE)), 15],
-    ['saut tenté à M 3 (LDB 15 l.76)', enMetres(porteesDuSaut(3, LIBRE, catalogueDeTest({})).max), 3],
+    ['Course à M 3 et DR 1 (LDB 15 l.41)', enMetres(distanceDeCourse(2 * 3, 3, 1, 1, LIBRE, catalogueDuProcessus())), 19],
+    ['Charge à M 3, Foulée 1,25 (LDB 15 l.35-37)', enMetres(chargeReach(3, 1.25, LIBRE, catalogueDuProcessus())), 15],
+    ['saut tenté à M 3 (LDB 15 l.76)', enMetres(porteesDuSaut(3, LIBRE, catalogueDuProcessus()).max), 3],
     ['escalade de 1,3 m à M 3 (LDB 15 l.55)', enMetres(climbMovementCost(1.3, LIBRE)), 2.6],
     ['Allonge ordinaire (LDB 62 l.161-162)', enMetres(reachTiles(melee('Moyenne'), ATYPIQUE), M_ATYPIQUE), 2],
     ['Allonge très longue (LDB 62 l.161-162)', enMetres(reachTiles(melee('Très longue'), ATYPIQUE), M_ATYPIQUE), 4],
@@ -65,7 +66,7 @@ describe('chaque distance de règle mesurée sur une scène libre vaut ses mètr
     ['largeur d’une ligne de 3 m (LRCC 23 l.191)', enMetres(LIGNE?.kind === 'ligne' ? LIGNE.largeur : null), 3],
     ['longueur d’une ligne de 9 m (LRCC 23 l.191)', enMetres(LIGNE?.kind === 'ligne' ? LIGNE.longueur : null), 9],
     ['aura de 5 m', enMetres(porteeEnCases(5, LIBRE)), 5],
-    ['poussée au bouclier (AA 86 l.79)', enMetres(casesDeLaPoussee({ ...testScene(), metresPerTile: M_ATYPIQUE, deplacement: 'libre' }), M_ATYPIQUE), 2],
+    ['poussée au bouclier (AA 86 l.79)', enMetres(casesDeLaPoussee(2, { ...testScene(), metresPerTile: M_ATYPIQUE, deplacement: 'libre' }), M_ATYPIQUE), 2],
   ])('%s', (_nom, mesure, metres) => { expect(mesure).toBeCloseTo(metres, 9); });
 
   it('0 m reste 0 m, et la portée d’une arme s’arrête à sa Portée (LDB 14 l.50-86)', () => {

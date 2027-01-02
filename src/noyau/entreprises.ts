@@ -638,11 +638,11 @@ export const entrepriseRemboursee = (e: Entreprise, heroId: IdDeHeros, montant: 
   ({ ...entrepriseDesendettee(e, montant), investi: investiAccru(e.investi, { [heroId]: montant }) });
 
 /** L'Entreprise `e` après l'intérêt de la clôture : payé par `debits` (sous de cuivre par héros), investi, sa majoration
- *  effacée ; manqué (`null`), un impayé de plus, au moins le troisième quand la dette est reniée ; le refus levé. PUR.
+ *  effacée ; manqué (`null`), un impayé de plus, au moins `exemple` quand la dette est reniée ; le refus levé. PUR.
  *  ADE3 07 l.19, l.23, l.27, l.29 ; ADE3 12 l.19 */
-export function entrepriseApresLInteret(e: Entreprise, debits: Readonly<Record<IdDeHeros, number>> | null): Entreprise {
+export function entrepriseApresLInteret(e: Entreprise, debits: Readonly<Record<IdDeHeros, number>> | null, exemple: number): Entreprise {
   if (!e.dette) return e;
-  const dette = creanceApresLEcheance(e.dette, debits !== null);
+  const dette = creanceApresLEcheance(e.dette, debits !== null, exemple);
   return debits ? { ...e, investi: investiAccru(e.investi, debits), dette } : { ...e, dette };
 }
 

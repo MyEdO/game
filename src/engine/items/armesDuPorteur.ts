@@ -52,7 +52,7 @@ import { trappingDuCoeurDuCatalogue, deciderALaNaissance, trappingDuCatalogue } 
 import { fichePourLeGabarit, gabaritDObjet, gabaritDuCatalogue, instanceDuGabarit, estPorte, gabaritDeLaRef, objetsDuTrapping } from './gabarit';
 import type { GabaritDObjet } from './gabarit';
 import { seSuperpose, remplaceLArmure, isCapeItem, isWearable, sePorteAReception } from './port';
-import { estUnGanteletVerrouille, estUneRetenue, RETENUE, ROUNDS_DE_RETENUE } from './retenue';
+import { estUnGanteletVerrouille, estUneRetenue, RETENUE, roundsDeRetenue } from './retenue';
 import { isUnarmed, weaponIdentity, isShieldItem, damageScore } from './arme';
 import { unarmedWeapon, armeNaturelleAccordee } from './mainsNues';
 import { estUneArmureDuPorteur } from './dotations';
@@ -188,7 +188,7 @@ export function ganteletRetient(c: Combatant, tenue: Weapon, a: Applique, cat: C
   const testModChar = tenue.type === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat';
   const ligne = garanti(ligneDeRegle(RETENUE, 'retenue', undefined, cat), RETENUE, 'rangée en vigueur de la retenue');
   const retenue: ActiveEffect = {
-    label: gantelet.label, bonus: 0, duration: { scale: 'rounds', left: ROUNDS_DE_RETENUE },
+    label: gantelet.label, bonus: 0, duration: { scale: 'rounds', left: roundsDeRetenue(cat) },
     ...(estLigneDeDR(ligne) ? { testModDR: ligne.dr } : { testMod: montantDe(ligne) }),
     testModChar, testModHand: main, source,
   };

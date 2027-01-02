@@ -6,12 +6,12 @@
  */
 import { nommerChamps, metaDesChamps } from '../meta';
 import { z } from 'zod';
-import { cibleEtendueSchema } from '../valeurs/plages';
 import {
   testDeSceneSansVoiesSchema,
   nommerCeQueTesteLeJet,
   decisionDuTestSchema,
   stakeRefSchema,
+  testEtenduSchema,
   champsDuDRAjoute,
   metaDuDRAjoute,
   champsDeSituation,
@@ -38,18 +38,16 @@ export const barriereDeSceneSchema = nommerChamps(z.strictObject({
  *  le porteur du Flow est seul à le jeter, et ses ops se jouent sur lui à la réussite. HEPG 47 l.59 */
 export const extendedTestSchema = nommerChamps(z.strictObject({
   type: z.literal('extendedTest'),
-  ...jetSchema.shape,
-  ...decisionDuTestSchema.shape,
-  label: z.string(),
-  ...cibleEtendueSchema.shape,
-  flag: z.string().optional(),
-  /** ENJEU du Test (#1117) — l'enjeu d'un document (`stakeRefSchema`), résolu par `resolveStake` et
-   *  affiché par la modale du Round. Authorable par site ; à défaut, l'applier pose celui du Test étendu. */
+  /** À défaut de Difficulté, celle du Test ; à défaut d'enjeu, l'applier pose celui du Test étendu. #1117 */
+  ...testEtenduSchema.shape,
+  ...jetSchema.pick({ difficulty: true }).shape,
   stake: stakeRefSchema.optional(),
   ...champsDeSituation,
+  ...decisionDuTestSchema.shape,
+  flag: z.string().optional(),
   ...champsDuDRAjoute,
   reussite: executeesDe(z.lazy((): z.ZodType<GameOpAuteur> => gameOpSchema)).optional(),
-}).refine((e) => !e.flag || !e.reussite, { path: ['reussite'], message: 'le drapeau est au groupe, `reussite` au porteur : l’un ou l’autre' }).superRefine(nommerCeQueTesteLeJet), { reussite: { label: 'à la réussite' }, ...metaDeSituation, ...metaDuDRAjoute, type: { label: "type"  }, ...metaDesChamps(jetSchema, { exigees: true }), ...metaDesChamps(decisionDuTestSchema, { exigees: true }), label: { label: "libellé" , texte: { regime: "designation"} }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), flag: { label: "drapeau" , texte: { regime: "technique"} }, stake: { label: "enjeu" } });
+}).refine((e) => !e.flag || !e.reussite, { path: ['reussite'], message: 'le drapeau est au groupe, `reussite` au porteur : l’un ou l’autre' }).superRefine(nommerCeQueTesteLeJet), { reussite: { label: 'à la réussite' }, ...metaDeSituation, ...metaDuDRAjoute, type: { label: "type"  }, ...metaDesChamps(testEtenduSchema, { exigees: true }), ...metaDesChamps(decisionDuTestSchema, { exigees: true }), flag: { label: "drapeau" , texte: { regime: "technique"} } });
 export const OP_DEFS: Readonly<Record<string, z.ZodType<unknown>>> = FERMEE.opDefs;
 
 /** Le passif d'un symptôme ou d'une Qualité : il admet la suspension de Talents sans durée (régime `suspensionsPassives`).

@@ -159,7 +159,7 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempli
   if (sansUtilisation) return aSpecialiser(cur, sansUtilisation.adresse);
 
   // 5b — Compétences de carrière : répartition égale des Augmentations, 1re spécialisation libre des jokers dotés.
-  if (careerAdvTotal(cur, cat) !== procedureDe(cur).competencesDeCarriere.quota) cur = withEvenCareerSkillAdvances(cur, cat);
+  if (careerAdvTotal(cur, cat) !== procedureDe(cur, cat).competencesDeCarriere.quota) cur = withEvenCareerSkillAdvances(cur, cat);
   for (const { adresse } of careerSkillEntries(cur, cat)) {
     const c = careerSkillEntries(cur, cat).find((e) => e.adresse === adresse)!;
     if (!c.designee && (cur.skillAdvances[c.cle] ?? 0) > 0) cur = withCareerSkillSpec(cur, c, designer('skill', c.ref, undefined, c.libre, undefined, cat).spec ?? '', cat);

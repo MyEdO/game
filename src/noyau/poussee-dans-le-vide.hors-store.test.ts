@@ -39,7 +39,7 @@ import { poserLesBlessures } from '../engine/characteristics';
 
 const PERTURBANTE = 'perturbante-de-fixture';
 /** La réaction de Porte-bouclier aux deux cœurs. AA 86 l.79 ; CRB 021 l.592 */
-const PORTE_BOUCLIER = { ...TALENT_SHIELDSMAN_FX, id: 'porte-bouclier-des-deux-coeurs', combat: { advantageDefenseReaction: { avantage: 1 } }, variants: [] };
+const PORTE_BOUCLIER = { ...TALENT_SHIELDSMAN_FX, id: 'porte-bouclier-des-deux-coeurs', combat: { advantageDefenseReaction: { avantage: 1, metres: 2 } }, variants: [] };
 const ajouts = { talents: [PORTE_BOUCLIER], qualities: [qualiteDeFixture(PERTURBANTE, { pushback: true }, {})] };
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 /** Un Sort qui pousse de 4 m, à l'impact de 30 Dégâts, chaque cible de sa zone autour du lanceur. LDB 47 l.477 */

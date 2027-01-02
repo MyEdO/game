@@ -13,7 +13,8 @@ import { applyRecoveryDay } from '../engine/rest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { campaignStart } from '../engine/clock';
+import { campaignStart, MINUTES_PER_DAY } from '../engine/clock';
+import { contractDisease } from '../engine/disease';
 import { stacks } from '../engine/pionsDEtat';
 import { setCadence } from '../engine/cadence';
 import type { CharKey, Combatant } from '../engine/types';
@@ -60,14 +61,14 @@ const carte = (milieu: string): WorldMap => carteEcrite({
   decor: { poses: [], traces: [], zones: [], milieu: { id: milieu }, provenanceDuMilieu: maison },
 } as never);
 /** Deux héros sans Compétence, un objet chacun, et une bête de somme. */
-const groupe = (objet: string) => ['h', 'k'].map((id, i) => combattantDeTest({ id, camp: 'groupe', label: id.toUpperCase(), ...(peuples[i] ? { groups: [peuples[i]] } : {}), ...(experts ? { skills: [{ id: 'crochetage', characteristic: 'dexterite', advances: 10 }, { id: 'natation', characteristic: 'force', advances: 10 }] } : {}), items: [{ ...itemFromTrappingById(objet, idsDeTest)!, uid: `objet-${id}` }] }));
+const groupe = (objet: string) => ['h', 'k'].map((id, i) => combattantDeTest({ id, camp: 'groupe', label: id.toUpperCase(), ...(peuples[i] ? { groups: [peuples[i]] } : {}), ...(experts ? { skills: [{ id: 'crochetage', characteristic: 'dexterite', advances: 10 }, { id: 'natation', characteristic: 'force', advances: 10 }, { id: 'soin-aux-animaux', characteristic: 'intelligence', advances: 10 }] } : {}), items: [{ ...itemFromTrappingById(objet, idsDeTest)!, uid: `objet-${id}` }] }));
 const bete = { uid: 'mule', ownerId: 'h', nature: 'bete', ref: { id: BETE_DE_FIXTURE }, location: { kind: 'avec-son-proprietaire' }, items: [] } as never as Possession;
 
 /** Le Groupe de chaque héros, dans l'ordre. */
 let peuples: string[] = [];
 /** La route tient-elle une rencontre d'embuscade ? */
 let embusquee = true;
-/** Les héros savent-ils crocheter et nager ? */
+/** Les héros savent-ils crocheter, nager et soigner les bêtes ? */
 let experts = false;
 /** Le groupe n'a-t-il que des objets sans métal ? */
 let sansMetal = false;
@@ -155,6 +156,33 @@ describe('les effets du livre', () => {
     expect(mule.nature === 'bete' && mule.corps?.diseases?.map((d) => d.id)).toEqual(['blessure-purulente']);
     seule = mule;
     jouerLeJour(PAYS, 5);
+    expect(get().possessions[0]).toMatchObject({ uid: 'mule', destroyed: true });
+  });
+
+  it('Animal souffrant : guérie, la bête meurt encore au second tirage ; malade d’ailleurs, elle survit au premier (l.22)', () => {
+    const maladies = () => { const [p] = get().possessions; return p.nature === 'bete' ? p.corps?.diseases?.map((d) => d.id) ?? [] : []; };
+    jouerLeJour(PAYS, 5);
+    banc.setState({ travelPlan: null });
+    for (let pas = 0; pas < 400 && maladies().length; pas++) {
+      if (get().pendingCascade) avanceEtapeCascade(get, (etape) => (etape.participants || etape.target != null ? 5 : 1));
+      else get().avancerLeTemps(MINUTES_PER_DAY);
+    }
+    expect([maladies(), !!get().possessions[0].destroyed]).toEqual([[], false]);
+    [seule] = get().possessions;
+    jouerLeJour(PAYS, 5);
+    expect(get().possessions[0]).toMatchObject({ uid: 'mule', destroyed: true });
+    seule = { ...bete, corps: { diseases: [contractDisease('blessure-purulente', {}, cat)!] } } as never as Possession;
+    jouerLeJour(PAYS, 5);
+    expect([maladies(), !!get().possessions[0].destroyed]).toEqual([['blessure-purulente'], false]);
+  });
+
+  it.each([[5, 5], [5, 100], [100, 5]])('Animal souffrant : des Tests à %i puis %i, la seconde fois la bête meurt (l.22)', (premier, second) => {
+    experts = true;
+    jouerLeJour(PAYS, 5, { d100: premier });
+    const [mule] = get().possessions;
+    expect([mule.nature === 'bete' ? mule.corps?.diseases?.length ?? 0 : undefined, !!mule.destroyed]).toEqual([premier === 5 ? 0 : 1, false]);
+    seule = mule;
+    jouerLeJour(PAYS, 5, { d100: second });
     expect(get().possessions[0]).toMatchObject({ uid: 'mule', destroyed: true });
   });
 

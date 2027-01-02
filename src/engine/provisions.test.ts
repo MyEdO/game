@@ -258,7 +258,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.340)', () 
     expect(c.hunger?.failures).toBe(2);
     expect(d4.damage).toBe(8); // d10 forcé à 10 − BE 2, l’Endurance déjà à 20 (LDB 18 l.340)
     expect(effectiveChar(c, 'agilite', catalogue)).toBe(20);
-    expect(hungerCharPenalties(c, 'intelligence')).toEqual([-10]);
+    expect(hungerCharPenalties(c, 'intelligence', catalogue)).toEqual([-10]);
   });
 
   it('les Tests sont de plus en plus difficiles : −10 par Test déjà tenté (LDB 18 l.336)', () => {
@@ -440,7 +440,7 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.338)', () => {
     expect(c.thirst?.failures).toBe(2);
     expect(w2.damage).toBe(7); // d10 forcé 10 − BE 3
     expect(effectiveChar(c, 'force', catalogue)).toBe(20); // « toutes les autres » touchées
-    expect(thirstCharPenalties(c, 'capacite-de-combat')).toEqual([-10]);
+    expect(thirstCharPenalties(c, 'capacite-de-combat', catalogue)).toEqual([-10]);
   });
 
   it('Tests de plus en plus durs (−10 cumulatif, LDB 18 l.336)', () => {

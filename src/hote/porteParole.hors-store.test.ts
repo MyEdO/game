@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from './partie';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
-import { SEMAINES_DU_DU, type AccordConclu, type Pourparler } from '../engine/accords';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { valeursDesAccords, type AccordConclu, type Pourparler } from '../engine/accords';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { deJours, fermer, garnison, groupeDe, partie, rouverteAuLieu, seigneurDeA, sousLesFactionsDeTest, tenantEn } from '../bancDeLaGarde.testkit';
 import { lesDesA } from '../noyau/battleRng.testkit';
@@ -120,7 +121,7 @@ describe('le chef d’une compagnie dont la faction a un accord avec le groupe',
   it('le dit, et rappelle ce qui les lie, au lieu de ce qu’il est venu faire (MyEdO/game#7898)', () => {
     const neuve = seigneurDeA(GUILDE, { sous: JOUR });
     const ligue = poserSous(neuve, 'Ligue', ['l'], A, LIGUE, 'conquerants');
-    const o = rouverteAuLieu(neuve, (s) => ({ accords: [{ nature: { id: 'contrat' as never }, entre: [{ faction: { id: LIGUE as never } }, { compagnie: { id: s.compagnieDuGroupe } }], depuis: s.gameTime, du: { echeance: s.gameTime + SEMAINES_DU_DU, manques: 0 } }] }), JOUR);
+    const o = rouverteAuLieu(neuve, (s) => ({ accords: [{ nature: { id: 'contrat' as never }, entre: [{ faction: { id: LIGUE as never } }, { compagnie: { id: s.compagnieDuGroupe } }], depuis: s.gameTime, du: { echeance: s.gameTime + valeursDesAccords(catalogueDuProcessus()).echeanceSemaines, manques: 0 } }] }), JOUR);
     fermer(o, () => {
       const { replique } = face(o, ligue)!;
       expect(replique).toContain('Contrat d’épée. Vous combattez du même côté');
@@ -148,7 +149,7 @@ describe('l’envoyé d’une faction que nul ne représente au lieu', () => {
 
   it('vient chercher un dû la semaine de son échéance, et pas avant', () => {
     const du = (jours: number) => enA((s, groupe) => ({ accords: [{
-      nature: { id: 'tribut' as never }, entre: entre(groupe), depuis: s.gameTime - SEMAINES_DU_DU, du: { echeance: s.gameTime + jours * MINUTES_PER_DAY, manques: 0 },
+      nature: { id: 'tribut' as never }, entre: entre(groupe), depuis: s.gameTime - valeursDesAccords(catalogueDuProcessus()).echeanceSemaines, du: { echeance: s.gameTime + jours * MINUTES_PER_DAY, manques: 0 },
     }] }));
     const [tot, attendu] = [du(20), du(3)];
     fermer(tot, () => fermer(attendu, () => {

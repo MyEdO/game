@@ -86,7 +86,7 @@ function porterLeGuet(get: Get, set: Set, lieu: IdDeLieu, pct: number): void {
 
 /** Ce qu'une issue aux effets `effets` note à l'humeur du lieu `place` : sa tenue manquée quand ses hommes en armes n'y suffisent pas. PUR. EERC 108 l.39 */
 export function humeurNotee(s: VilleEnJeu, { effectif = {} }: Pick<MapPlace, 'effectif'>, { humeur, tenue }: EffetsDIssue) {
-  const enArmes = nombreDHommes(effectifEnArmes(effectif, currentSeason(s.gameTime, catalogueDu(s))));
+  const enArmes = nombreDHommes(effectifEnArmes(effectif, currentSeason(s.gameTime, catalogueDu(s)), catalogueDu(s)));
   return tenue && enArmes < tenue.hommes ? tenue.sinon : humeur;
 }
 
@@ -95,7 +95,7 @@ function jouerLIssue(get: Get, set: Set, lieu: IdDeLieu, issue: Affaire['issues'
   const { impot, guet, corvee, portes, rues, renvoi } = issue.effects ?? {};
   const humeur = humeurNotee(get(), placeById(get().worldMap!, lieu)!, issue.effects ?? {});
   const batie = constructionDeLIssue(get(), lieu, issue);
-  const cout = coutDeLIssue(get(), lieu, issue) - (batie ? prixDeLaConstruction(batie) : 0);
+  const cout = coutDeLIssue(get(), lieu, issue) - (batie ? prixDeLaConstruction(batie, get().catalogue) : 0);
   ecrireLaVille(get, set, lieu, (v) => ({ ...v, caisse: v.caisse - cout, ...(impot ? { impot } : {}), ...(corvee ? { corvee } : {}), ...(rues ? { rues } : {}) }));
   if (humeur) noterAuLieu(get, set, lieu, jaugeDuCatalogue(humeur.jauge.id, catalogueDu(get())), humeur.facteur.id);
   if (guet !== undefined) porterLeGuet(get, set, lieu, guet);
@@ -106,7 +106,7 @@ function jouerLIssue(get: Get, set: Set, lieu: IdDeLieu, issue: Affaire['issues'
 
 /** Ce que paie par jour la ville `place`, en sous de cuivre : son Guet, et les ouvriers de ses rues. PUR. EDOC 027 l.5-7 ; MCLB 30 l.38 */
 export const gagesDeLaVille = (s: VilleEnJeu, { id, effectif }: Pick<MapPlace, 'id' | 'effectif'>): number =>
-  toBrass(soldeDuJour({ effectif: { guet: effectif?.guet } }, catalogueDu(s))) + gagesDesOuvriers(ouvriersDe(s, id, villeDe(s, id).rues));
+  toBrass(soldeDuJour({ effectif: { guet: effectif?.guet } }, catalogueDu(s))) + gagesDesOuvriers(ouvriersDe(s, id, villeDe(s, id).rues), catalogueDu(s));
 
 /** L'impôt, le revenu de ses constructions et les gages des `jours` écoulés à la ville `lieu` : la caisse ne passe pas sous zéro, et le chef d'un Guet qu'elle ne paie pas s'en souvient (`constater`) ; un impôt haut ou bas, des rues
  *  laissées se ressentent. EDOC 027 l.5-7 ; MCLB 30 l.38 */

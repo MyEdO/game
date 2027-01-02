@@ -13,7 +13,7 @@
  *
  * NADJ 61 l.7-9.
  */
-import { DRUNK_CARACS, alcoholFailures } from '../engine/passifsDIvresse';
+import { alcoholFailures, tableauDIvresse } from '../engine/passifsDIvresse';
 import { effectiveChar } from '../engine/characteristics';
 import { d100, makeRNG } from '../engine/dice';
 import { isDrunk } from '../engine/drunkenness';
@@ -318,7 +318,7 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
   it('au troisième échec des deux camps, chaque siège joue son Test dû, même au dernier tour et après relecture de la sauvegarde', () => {
     const [a, b] = ouvrirLeDuel({ echecs: { joueur: 2, adversaire: 2 }, tour: CEREVIS.combined!.tours! }, true);
     const net = get().net;
-    const caracs = DRUNK_CARACS.map((carac) => effectiveChar(a, carac));
+    const caracs = tableauDIvresse(get().catalogue).characteristics.map((carac) => effectiveChar(a, carac));
     jouerLeTour(a, b, [99, 99], 1);
     expect(compte().echecs).toEqual({ joueur: 3, adversaire: 3 });
     const premier = verifierTestDeBoisson(a);
@@ -338,7 +338,7 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
     expect(get().pendingCascade!.cursor).toBe(get().pendingCascade!.participants.length);
     expect(ivresseDesCamps()).toEqual([1, 0]);
     expect(isDrunk(get().party[0])).toBe(true);
-    expect(DRUNK_CARACS.map((carac) => effectiveChar(get().party[0], carac))).toEqual(caracs.map((valeur) => valeur - 10));
+    expect(tableauDIvresse(get().catalogue).characteristics.map((carac) => effectiveChar(get().party[0], carac))).toEqual(caracs.map((valeur) => valeur - 10));
     expect(get().tavernGames?.result ?? null).toBeNull();
 
     chargerSurLeBanc(banc, sauverLeBanc(banc));

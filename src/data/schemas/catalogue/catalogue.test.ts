@@ -36,8 +36,8 @@ describe('entreeDe — lecture par id dans le catalogue passé', () => {
 
   it('un catalogue sans document rend une collection vide à chaque clé', () => {
     const vide = catalogueDeTest({});
-    // Chaque rangée de l'espace nomme une collection-liste : c'est la table que lit `collectionDuCatalogue`.
-    const cles = Object.values(DATASET_DE_L_ESPACE).map((d) => d.cle as CleDeListe);
+    // Chaque rangée de l'espace nomme une collection-liste : c'est la table que lit `collectionDuCatalogue` ; les règles portent le banc.
+    const cles = Object.values(DATASET_DE_L_ESPACE).map((d) => d.cle as CleDeListe).filter((cle) => cle !== 'regles');
     expect(cles.length, 'les clés de dataset du catalogue').toBeGreaterThan(0);
     expect(cles.filter((cle) => collectionDuCatalogue(cle, vide).length > 0)).toEqual([]);
     expect(entreeDe('trappings', 'quelconque', vide)).toBeUndefined();

@@ -18,6 +18,16 @@ import { rectFrom } from './terrain';
 function clamp(v: number, max: number): number {
   return Math.max(0, Math.min(max - 1, v));
 }
+/** `scene` où l'emprise de la pièce d'étage `sel` vaut ce que `pied` rend de la sienne. */
+const changerLaPiece = (scene: Scene, sel: Extract<Sel, { type: 'architecturePart' }>, pied: (foot: EmpriseDePiece) => EmpriseDePiece): Scene => ({
+  ...scene,
+  architecture: scene.architecture?.map((body) => body.id !== sel.bodyId ? body : {
+    ...body,
+    storeys: body.storeys.map((storey) => storey.id !== sel.storeyId ? storey : { ...storey, parts: storey.parts.map((part) => part.id === sel.id ? { ...part, foot: pied(part.foot) } : part) }),
+  }),
+});
+type EmpriseDePiece = NonNullable<Scene['architecture']>[number]['storeys'][number]['parts'][number]['foot'];
+
 /** Case `p` plafonnée et ramenée à une case entière — la convention de pose du noyau : un geste hors borne se pose
  *  au bord. La borne est la zone jouable (`rectJouable`) pour ce qui se joue (`jouable` : entité à rôle,
  *  `aUnRoleEnJeu`, ou point d'entrée), la grille pour un pur décor. */
@@ -63,16 +73,7 @@ export function moveSel(scene: Scene, sel: Sel, to: Pt, cat: Catalogue = catalog
       }),
     };
   if (sel?.type === 'architecturePart')
-    return {
-      ...scene,
-      architecture: scene.architecture?.map((body) => body.id !== sel.bodyId ? body : {
-        ...body,
-        storeys: body.storeys.map((storey) => storey.id !== sel.storeyId ? storey : {
-          ...storey,
-          parts: storey.parts.map((part) => part.id === sel.id ? { ...part, foot: { ...part.foot, x: clamp(to.x, w - part.foot.w + 1), y: clamp(to.y, h - part.foot.h + 1) } } : part),
-        }),
-      }),
-    };
+    return changerLaPiece(scene, sel, (foot) => ({ ...foot, x: clamp(to.x, w - foot.w + 1), y: clamp(to.y, h - foot.h + 1) }));
   if (sel?.type === 'roofSection')
     return {
       ...scene,
@@ -102,13 +103,7 @@ export function resizeSel(scene: Scene, sel: Sel, to: Pt): Scene {
   if (sel?.type === 'trigger') return { ...scene, triggers: scene.triggers.map((t) => (t.id === sel.id ? { ...t, rect: { ...next, ...(t.rect.z ? { z: t.rect.z } : {}) } } : t)) };
   if (sel?.type === 'restZone') return { ...scene, restZones: (scene.restZones ?? []).map((z, i) => (i === sel.idx ? { ...z, rect: { ...next, ...(z.rect.z ? { z: z.rect.z } : {}) } } : z)) };
   if (sel?.type === 'effectZone') return { ...scene, effectZones: (scene.effectZones ?? []).map((z) => (z.id === sel.id ? setEffectZoneArea(z, effectZoneArea(z.area.kind, next)) : z)) };
-  if (sel?.type === 'architecturePart') return {
-    ...scene,
-    architecture: scene.architecture?.map((body) => body.id !== sel.bodyId ? body : {
-      ...body,
-      storeys: body.storeys.map((storey) => storey.id !== sel.storeyId ? storey : { ...storey, parts: storey.parts.map((part) => part.id === sel.id ? { ...part, foot: next } : part) }),
-    }),
-  };
+  if (sel?.type === 'architecturePart') return changerLaPiece(scene, sel, () => next);
   if (sel?.type === 'roofSection') {
     const mass = scene.architecture?.find((body) => body.id === sel.bodyId)?.masses.find((candidate) => candidate.id === sel.id);
     // Section à UNE seule partie : le geste n'est pas ambigu, la poignée redimensionne cette partie.

@@ -70,7 +70,7 @@ function comble(refChar: keyof typeof CARRIERES, niveau: number) {
     return !(espece.interdits?.[quoi] ?? []).some((r) => refCouvre(r, parseRefKey(cle)));
   };
   const c: Combatant = combattantDeTest({ species: espece.id, career: carriere, careerLevel: niveau, skills: [], talents: [] });
-  const avances = careerCompletionAdvances(niveau);
+  const avances = careerCompletionAdvances(niveau, cat);
   const chars = availableChars(niveaux, niveau);
   c.charAdvances = tableTotale(chars, () => avances);
   const competences = skillSlots(niveaux, niveau, cat);

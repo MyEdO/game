@@ -110,7 +110,7 @@ export function bataillesEnFond(ouvrir: () => FilDeFond, nombre: number) {
     }) });
     attente.sort((a, b) => b.taille - a.taille);
   };
-  /** N'attend plus que les batailles `batailles` et, si `annonces`, celles du tour à venir. */
+  /** Garde les batailles `batailles` et, si `annonces`, celles du tour à venir, et abandonne les autres. */
   const attendre = (batailles: readonly BatailleAuLoin[], annonces: boolean): void => {
     const cles = new Set(batailles.map((b) => identiteDe(b).json));
     const attendu = (t: Travail) => ('bataille' in t.demande ? cles.has(t.cle) : annonces);

@@ -32,6 +32,8 @@ import { tailleCourante } from '../size';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
+import type { DiceSpec } from '../dice';
+import { garanti } from '../../lib/garanti';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
 import { refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs/combat';
@@ -207,7 +209,7 @@ export function defautsIgnoresDe(c: Combatant, arme: Weapon, cat: Catalogue): st
 export const qualitesDesImprovisees = (c: Combatant, cat: Catalogue): QualityRef['id'][] => featuresOf(c, cat).flatMap(({ def }) => def.qualitesDesImprovisees ?? []);
 
 /** `c` se dégage-t-il de l'attaquant par une Esquive gagnée. CRB 021 l.616 */
-export const esquiveDegage = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.esquiveDegage);
+export const esquiveDegage = (c: Combatant, cat: Catalogue): CombatFeature['esquiveDegage'] => featuresOf(c, cat).find(({ def }) => def.esquiveDegage)?.def.esquiveDegage;
 
 /** Toute chute de `c` compte-t-elle comme délibérée. CRB 021 l.109 */
 export const chuteToujoursDeliberee = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.chuteToujoursDeliberee);
@@ -327,6 +329,9 @@ export function shieldReactionCost(c: Combatant, parryWeapon: Weapon | undefined
   return 0;
 }
 
+/** Les mètres dont la réaction au bouclier de `c` repousse l'adversaire ; `undefined` sans elle. AA 86 l.79 ; CRB 021 l.592 */
+export const metresDeLaPoussee = (c: Combatant, cat: Catalogue): number | undefined => featuresOf(c, cat).find(({ def }) => def.advantageDefenseReaction)?.def.advantageDefenseReaction?.metres;
+
 /** Contre-attaque sur un Test opposé de défense gagné en mêlée : `choisie` = le porteur peut la refuser ;
  *  `plafond` = nombre par Round (absent : sans plafond). */
 export interface ContreSurDefense { choisie: boolean; plafond?: number }
@@ -434,6 +439,16 @@ export function armeLeModeDeTouche(c: Combatant, mode: ModeDeTouche, cat: Catalo
 export function hasDesarmer(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.desarmer);
 }
+
+/** Les paliers du Désarmer que déclare un Talent de `c`. LDB 10 l.306 */
+export const paliersDuDesarmer = (c: Combatant, cat: Catalogue): CombatFeature['desarmer'] => featuresOf(c, cat).find(({ def }) => def.desarmer)?.def.desarmer;
+
+/** Le DR auquel la frappe de `c` en mode Désarmement désarme. CRB 021 l.195 */
+export const drDuDesarmement = (c: Combatant, cat: Catalogue): number | undefined => featuresOf(c, cat).find(({ def }) => def.drDuDesarmement)?.def.drDuDesarmement;
+
+/** Le dé de la distance, en pieds, où vole une arme que `c` désarme. LDB 10 l.306 ; CRB 021 l.195 */
+export const volDeLArmeDesarmee = (c: Combatant, cat: Catalogue): DiceSpec =>
+  garanti(featuresOf(c, cat).find(({ def }) => def.volDeLArmeDesarmee)?.def.volDeLArmeDesarmee, c.id, 'distance de l’arme désarmée');
 
 /** Le Distraire d'un Talent (`CombatFeature.distraire`). */
 export type DistraireDuTalent = NonNullable<CombatFeature['distraire']>;

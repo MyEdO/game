@@ -24564,7 +24564,7 @@
                     },
                     "difficulty": "intermediaire"
                   },
-                  "renvoi": true
+                  "renvoi": { "radiusM": 2 }
                 }
               ]
             }

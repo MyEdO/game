@@ -4,13 +4,13 @@ import { ligneDuMembre, marquesDuMembre, sejourDuMembre, signeDeVoie } from './m
 
 it('le portrait garde le signe sous son cadre, le nom et les attributs sont échappés', () => {
   const nom = 'Feu <clair> & "or"';
-  const signe = signeDeVoie('feu', nom);
+  const signe = signeDeVoie({ icone: 'feu/flamme', teinte: '#e8693a' }, nom);
   expect(signe).toContain('aria-label="Feu &lt;clair&gt; &amp; &quot;or&quot;"');
   expect(portrait('buste', 'groupe', { voie: { signe, nom } })).toContain(
     `<div>buste</div><span class="voie-au-portrait">${signe}<b>Feu &lt;clair&gt; &amp; &quot;or&quot;</b></span></div>`,
   );
   expect(portrait('buste', 'groupe')).not.toContain('voie-au-portrait');
-  expect(signeDeVoie('constructor', nom)).toBe('');
+  expect(signeDeVoie(undefined, nom)).toBe('');
   expect(sejourDuMembre('a" b', '')).toContain('data-id="a&quot; b"');
 });
 

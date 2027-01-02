@@ -237,9 +237,9 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
     });
 
   it('careerCompletionAdvances = 5 × Niveau (l.127-132)', () => {
-    expect(careerCompletionAdvances(1)).toBe(5);
-    expect(careerCompletionAdvances(2)).toBe(10);
-    expect(careerCompletionAdvances(4)).toBe(20);
+    expect(careerCompletionAdvances(1, catalogueDuProcessus())).toBe(5);
+    expect(careerCompletionAdvances(2, catalogueDuProcessus())).toBe(10);
+    expect(careerCompletionAdvances(4, catalogueDuProcessus())).toBe(20);
   });
   it('isCareerLevelComplete : vrai avec les 3 caracs DE CARRIÈRE + 8 compétences + 1 talent', () => {
     expect(isCareerLevelComplete(completedHero(0), 1, completionOpts(1), cat)).toBe(true);

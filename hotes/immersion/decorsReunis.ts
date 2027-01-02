@@ -21,6 +21,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { type Cellule, type Cellules, regardDe } from './cellules';
+import type { Compiler } from './prechauffe';
 import { type Champ, creuserDesReserves, dessinsDUneReserve, doubler, type Reserve, suitesDIndices, type Visee } from './reserves';
 
 export const DECORS = {
@@ -39,6 +40,7 @@ const INDICES_PAR_SOMMET = 3.1;
 export interface DessinDuDecor extends Visee { geometrie: BufferGeometry; matiere: Material; deM: number; aM: number }
 /** Un décor posé. */
 export interface DecorPose {
+  preparer(compiler: Compiler): Promise<void>;
   /** Le pose aux `poses`, seize nombres chacune, au lieu de là où il était. */
   placer(poses: ArrayLike<number>): void;
   oublier(): void;
@@ -89,6 +91,7 @@ class Tirage extends Mesh {
   readonly isBatchedMesh = true;
   readonly _colorsTexture = null;
   private readonly suites;
+  private preparation?: Promise<void>;
   private fait = 0;
   private rangs = new Uint32Array(16);
   private indirection = new DataTexture(this.rangs, 4, 4, RedIntegerFormat, UnsignedIntType);
@@ -111,6 +114,13 @@ class Tirage extends Mesh {
   get _multiDrawCounts() { return this.suites.nombres; }
   get _multiDrawCount() { return this.suites.n; }
 
+  async preparer(compiler: Compiler) {
+    if (!this.visee.peint) return;
+    return this.preparation ??= compiler(this).catch((erreur: unknown) => {
+      this.preparation = undefined;
+      throw erreur;
+    });
+  }
   oublier() { this.retenus.clear(); }
   retenir(posee: Posee, modele: Suite) {
     const siens = this.retenus.get(posee.cellule);
@@ -239,6 +249,9 @@ export function reunirLesDecors(rendu: WebGLRenderer, cellules: Cellules, groupe
         }
       };
       return {
+        async preparer(compiler) {
+          await Promise.all(siens.dessins.flatMap((d) => d.tirages.map((t) => t.preparer(compiler))));
+        },
         placer,
         oublier() {
           placer([]);

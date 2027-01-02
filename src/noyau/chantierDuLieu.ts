@@ -10,7 +10,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ThemesPeses } from '../data/schemas/grammaire/gouvernement';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -24,7 +24,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { bourseDuSeigneur, peutPayer, plafondDuTresor, puiser, type Bourse } from './bourseDuLieu';
 import { refusDuMontant } from './bourseFlow';
-import { compagnieParId } from './compagnies';
+import { compagnieParId, compagnieQuiAgit } from './compagnies';
 import { constructionsOffertes, laRegie, siteDuLieu } from './constructionsDuLieu';
 import { batirAuLieu } from './developpement';
 import { ecrireAuLieu, estEnferme } from './etatsDesLieux';
@@ -39,9 +39,6 @@ import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** Ce que l'ennemi en vue et des habitants agités ajoutent aux penchants d'une faction. Valeurs maison. */
-const BESOINS = { menace: { defense: 4 }, agitation: { humbles: 2, foi: 1 } } as const satisfies Record<string, ThemesPeses>;
-
 const sorteABatir = (s: EnJeu, id: string): SorteABatir | undefined => sortesABatir(catalogueDu(s)).find((x) => x.id === id);
 
 /** Écrit au journal du tour où en est la construction `sorte` du lieu `lieu`. */
@@ -52,7 +49,7 @@ function dire(get: Get, lieu: IdDeLieu, sorte: SorteABatir, suite: 'ouverte' | '
 
 /** Ouvre au lieu `lieu` le chantier de la construction `sorte`, payé d'avance par `bourse` ; faux : elle ne le peut pas. */
 export function ouvrirLeChantier(get: Get, set: Set, lieu: IdDeLieu, sorte: SorteABatir, bourse: Bourse): boolean {
-  if (!puiser(get, set, bourse, prixDeLaConstruction(sorte), t('bourse.source.chantier', { lieu: garanti(placeById(get().worldMap!, lieu), lieu, 'lieu du chantier').label }))) return false;
+  if (!puiser(get, set, bourse, prixDeLaConstruction(sorte, get().catalogue), t('bourse.source.chantier', { lieu: garanti(placeById(get().worldMap!, lieu), lieu, 'lieu du chantier').label }))) return false;
   ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => ({ ...e, chantier: { sorte: sorte.id, jours: sorte.construction.jours } }));
   dire(get, lieu, sorte, 'ouverte');
   return true;
@@ -100,10 +97,9 @@ export function lieuABatir(s: EnJeu, c: Compagnie | undefined): MapPlace | undef
  *  (`empechementDeBatir`) ; un siège qui l'enferme ; un chantier déjà ouvert ; son prix ; `null` : elle la bâtit. PUR. */
 export function refusDeFaireBatir(s: EnJeu, id: IdDeCompagnie, sorte: string): RaisonDuRefus | null {
   if (!laRegie(s)) return { motif: 'regleEteinte', regle: { id: 'regie-des-lieux' } };
-  if (s.battle) return { motif: 'tourApresLeCombat' };
-  if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
-  const c = compagnieParId(s, id);
-  if (!c) return { motif: 'compagnieHorsDeLaPartie' };
+  const agit = compagnieQuiAgit(s, id);
+  if (agit.refus) return agit.refus;
+  const { c } = agit;
   const place = lieuABatir(s, c);
   if (!place) return { motif: 'lieuNonCommande', compagnie: dataLabel(c.label) };
   const voulue = sorteABatir(s, sorte);
@@ -112,7 +108,7 @@ export function refusDeFaireBatir(s: EnJeu, id: IdDeCompagnie, sorte: string): R
   if (empechement) return { motif: empechement };
   if (estEnferme(s, place.id)) return { motif: 'enfermee', compagnie: dataLabel(c.label) };
   if (s.postesDesLieux[place.id]?.chantier) return { motif: 'chantierOuvert' };
-  return refusDuMontant(s, fromBrass(prixDeLaConstruction(voulue)), { compagnie: id });
+  return refusDuMontant(s, fromBrass(prixDeLaConstruction(voulue, catalogueDu(s))), { compagnie: id });
 }
 
 /** Le chantier ouvert au lieu `lieu` : ce qui s'y bâtit, ses jours faits et ceux qu'il demande ; `null` : aucun. PUR. */
@@ -142,7 +138,7 @@ export function constructionsEnVue(s: EnJeu, place: MapPlace) {
   if (!laRegie(s)) return null;
   const groupe = s.compagnieDuGroupe, cat = catalogueDu(s);
   const siennes = lieuABatir(s, compagnieParId(s, groupe))?.id === place.id;
-  const offre = (sorte: SorteABatir) => ({ ...construite(s, sorte), prix: prixDeLaConstruction(sorte), geste: { verbe: 'faireBatir' as const, args: [groupe, sorte.id] as [IdDeCompagnie, Id<'serviceDeLieu'>] }, refus: refusDeFaireBatir(s, groupe, sorte.id) });
+  const offre = (sorte: SorteABatir) => ({ ...construite(s, sorte), prix: prixDeLaConstruction(sorte, cat), geste: { verbe: 'faireBatir' as const, args: [groupe, sorte.id] as [IdDeCompagnie, Id<'serviceDeLieu'>] }, refus: refusDeFaireBatir(s, groupe, sorte.id) });
   return {
     chantier: chantierEnVue(s, place.id),
     debout: sortesABatir(cat).filter((x) => etablissementsBatis(place, [x.id], cat).length).map((x) => construite(s, x)),
@@ -165,14 +161,18 @@ export function deciderLesConstructions(get: Get, set: Set, menacee: (garde: Com
     if ('compagnie' in bourse && !compagnieParId(s, bourse.compagnie)?.pilotage) continue;
     const payeur = 'compagnie' in bourse ? bourse.compagnie : faction;
     if (servies.has(payeur)) continue;
-    const garde = gardeDuLieu(s, lieu);
-    const penchants = [entreeDe('factions', faction, catalogueDu(s))?.penchants, garde && menacee(garde, lieu) ? BESOINS.menace : undefined, agite(s, lieu) ? BESOINS.agitation : undefined]
+    const garde = gardeDuLieu(s, lieu), cat = catalogueDu(s);
+    const penchants = [
+      entreeDe('factions', faction, cat)?.penchants,
+      garde && menacee(garde, lieu) ? { defense: regle('batir-sous-la-menace-defense', cat) } : undefined,
+      agite(s, lieu) ? { humbles: regle('batir-sous-l-agitation-humbles', cat), foi: regle('batir-sous-l-agitation-foi', cat) } : undefined,
+    ]
       .reduce<ThemesPeses>((tous, x) => Object.entries(x ?? {}).reduce((n, [theme, poids]) => ({ ...n, [theme]: (n[theme as keyof ThemesPeses] ?? 0) + poids }), tous), {});
     const charges = chargesDeLaFaction(s, faction);
     const auPlus = 'faction' in bourse ? plafondDuTresor(s, faction) - charges : Infinity;
     const offertes = constructionsOffertes(s, place, auPlus);
-    const voulue = constructionPreferee('faction' in bourse ? offertes : offertes.filter((x) => peutPayer(s, bourse, prixDeLaConstruction(x) + charges)), penchants);
-    if (!voulue || !peutPayer(s, bourse, prixDeLaConstruction(voulue) + charges)) continue;
+    const voulue = constructionPreferee('faction' in bourse ? offertes : offertes.filter((x) => peutPayer(s, bourse, prixDeLaConstruction(x, cat) + charges)), penchants, cat);
+    if (!voulue || !peutPayer(s, bourse, prixDeLaConstruction(voulue, cat) + charges)) continue;
     if (ouvrirLeChantier(get, set, lieu, voulue, bourse)) servies.add(payeur);
   }
 }

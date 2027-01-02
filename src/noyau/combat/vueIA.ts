@@ -453,7 +453,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
       if (!geste) return [];
       const lancer = flowPorteUneOp(geste.effet.gesteOffert.flow, (o) => o.op === 'deplacerLaZone') ? lancerDe(geste.effet) : undefined;
       const zone = lancer && { couverts: meilleureZone(get, lancer)?.couverts.map((c) => c.id) ?? [], flow: zonesDuLancer(battle, lancer)[0]?.perRound };
-      return [{ gesteId: geste.id, geste: geste.effet.gesteOffert, ...(targetId ? { cibleId: targetId } : {}), ...(zone ? { zone } : {}) }];
+      return [{ gesteId: geste.id, geste: geste.effet.gesteOffert, genre: geste.effet.source?.kind, ...(targetId ? { cibleId: targetId } : {}), ...(zone ? { zone } : {}) }];
     }),
     // Une attaque `surLeTrajet` que seul le trajet lui ferme se juge aussi d'où un Mouvement la mènerait. SWC 06 l.83
     attaquesDeZone: availableAttacks(scene, enemy, battle, get().catalogue).flatMap((o) => {

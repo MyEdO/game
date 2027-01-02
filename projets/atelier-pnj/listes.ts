@@ -14,9 +14,9 @@ import {
   refLabelSousCatalogue,
   type PossessionDeLaFiche,
 } from '../../src/noyau';
-import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
+import { aidesDeLaSorte, REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
-  aidesDeCreation, carrieresOuvertes, catalogue, entreesDuCodex, especesDeCreation, especesDuProfil, libelleDe, niveauxDeLaCarriere, personnageDuProfil,
+  carrieresOuvertes, catalogue, entreesDuCodex, especesDeCreation, especesDuProfil, libelleDe, niveauxDeLaCarriere, personnageDuProfil,
   prixDeLaPossession, profilsDuBestiaire, type CodexItem,
 } from './atelier';
 import type { ListeDAtelier as Branche, FicheDuCatalogue, FaitDuCatalogue, SectionsDuCatalogue } from '../../hotes/pions/pageDAtelier';
@@ -97,7 +97,7 @@ export function arbreDesPnj(): Branche {
     const domaine = domaineDeLaCarriere(c.id);
     return niveauxDeLaCarriere(c.id).map((n) => ({ id: refKey(String(n.niveau), c.id), label: n.label, precision: `${c.label}, Niveau ${n.niveau}${domaine}` }));
   });
-  const modeles = aidesDeCreation().filter((a) => a.sorte === 'modele');
+  const modeles = aidesDeLaSorte('modele');
   return { groupes: [
     { nom: 'Bestiaire', ...parLivre(profils, (id) => refKey('profil', id)) },
     { nom: 'Carrières', ...arbre(niveaux, (cle) => { const c = entreeDuCodex('careers', parseRefKey(cle).spec!)!; return [c.group, c.label]; }) },
@@ -164,11 +164,11 @@ const caracteristique = (k: string): string => entreeDuCodex('characteristics', 
 export function ficheDeLAide(a: Aide): FicheDuCatalogue {
   const liste = (cle: 'talents' | 'traits' | 'trappings', ids: readonly string[] = []) => ids.map((id) => libelleDe(cle, id)).join(', ');
   const faits: [string, string][] = a.sorte === 'modele'
-    ? [['Caractéristiques', a.caracteristiques.map(caracteristique).join(', ')], ['Compétences', a.competences.map(competence).join(', ')], ['Talents', liste('talents', a.talents)],
+    ? [['Caractéristiques', a.characteristics.map(caracteristique).join(', ')], ['Compétences', a.skills.map(competence).join(', ')], ['Talents', liste('talents', a.talents)],
       ['Traits facultatifs', liste('traits', a.traitsFacultatifs)], ['Possessions', [liste('trappings', a.possessions), ...a.horsCatalogue].filter(Boolean).join(', ')], ['Bourse', t(`money.${a.bourse.piece}`, { n: `${a.bourse.des}d10`, s: 's' })]]
     : a.sorte === 'renfort'
       ? [['Caractéristiques', Object.entries(a.profil).filter(([, n]) => n).map(([k, n]) => `${caracteristique(k)} +${n}`).join(', ')], ['Arme', a.arme ? `+${a.arme}` : ''], ['Armure', a.armure ? `+${a.armure}` : ''], ['Traits', liste('traits', a.traits)], ['Talents', liste('talents', a.talents)]]
-      : [['Compétence', competence(a.competence)], ['Talent', libelleDe('talents', a.talent)]];
+      : [['Compétence', competence(a.skill)], ['Talent', libelleDe('talents', a.talent)]];
   const ref = REFERENCE_DES_AIDES;
   return {
     titre: a.label, faits: faits.filter(([, v]) => v), source: `${libelleDe('books', ref.book)} p.${ref.page}-${ref.pageFin}`,

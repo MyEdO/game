@@ -16,6 +16,7 @@ import {
   Vector3,
 } from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { EntreeDuDataset } from '../../src/noyau/index';
 import type { Atmosphere } from './atmosphere';
 import type { ChampDuSol } from './champDuSol';
 import { VENT } from './feuillages';
@@ -23,8 +24,7 @@ import { tirage } from './jardin';
 
 /** Ce qu'un terrain (`terrains.json`) fait pousser et peindre : un pré, un chemin que les roues creusent, une nappe entre ses rives, une terre
  *  battue. */
-export type NatureDuSol = 'pre' | 'chemin' | 'nappe' | 'terre' | 'boue';
-export const NATURES: Readonly<Record<string, NatureDuSol | undefined>> = { herbe: 'pre', route: 'chemin', eau: 'nappe', terre: 'terre', boue: 'boue' };
+export type NatureDuSol = NonNullable<EntreeDuDataset<'terrains'>['nature']>;
 
 /** Les deux couronnes de touffes autour de l'œil : leur maille (m), leur portée (m), leur largeur et leur hauteur (m). */
 const COURONNES = [{ mailleM: 0.34, deM: 0, aM: 26, largeurM: 0.66, hauteurM: 0.62 }, { mailleM: 1.35, deM: 24, aM: 120, largeurM: 2.1, hauteurM: 0.72 }] as const;
@@ -175,9 +175,9 @@ function caillou(): BufferGeometry {
   return g;
 }
 
-/** Ce qui pousse du champ `champ` autour de l'œil, levé à l'`altitude` du relevé, dans la scène d'origine `origine` : ses maillages, et `semer`, qui resème quand l'œil a avancé. */
-export function prairie(champ: ChampDuSol, altitude: (x: number, z: number) => number, origine: { x: number; z: number }, atmosphere: Atmosphere) {
-  const natures = champ.terrains.map((t) => NATURES[t]), texel = champ.largeurM / champ.cote, map = planche();
+/** Ce qui pousse du champ `champ`, ses terrains de nature `natures`, autour de l'œil, levé à l'`altitude` du relevé, dans la scène d'origine `origine` : ses maillages, et `semer`, qui resème quand l'œil a avancé. */
+export function prairie(champ: ChampDuSol, natures: readonly (NatureDuSol | undefined)[], altitude: (x: number, z: number) => number, origine: { x: number; z: number }, atmosphere: Atmosphere) {
+  const texel = champ.largeurM / champ.cote, map = planche();
   /** Le texel du point `x`, `z` du relevé ; moins un hors du champ. */
   const texelDe = (x: number, z: number) => {
     const u = Math.floor((x - champ.x) / texel), v = Math.floor((z - champ.z) / texel);

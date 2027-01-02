@@ -111,12 +111,13 @@ export const marqueNommee = (sortes: readonly string[], id: string, cat: Catalog
 export const sourceNommee = (id: string, cat: Catalogue): string =>
   garanti(sourcesDuCatalogue(cat).find((src) => src.id === id), id, 'Source d’Entreprise').label;
 
-/** Le nom de l'effet durable `effet`, avec le Sort, la Localisation ou le Groupe qu'il désigne. HEPG 47 l.59 ; CRB 072 l.114-120 ; ADE II 08 l.168 */
+/** Le nom de l'effet durable `effet`, avec le Sort, la Localisation, le Groupe ou l'auteur qu'il désigne. HEPG 47 l.59 ; CRB 072 l.114-120 ; ADE II 08 l.168 ; AA 84 l.34 */
 export const effetDesigne = (
-  { effet, surLeSort, localisation, groupe }: Pick<Extract<GameOp, { op: 'effetDurable' }>, 'effet' | 'surLeSort' | 'localisation' | 'groupe'>, cat: Catalogue,
+  { effet, surLeSort, localisation, groupe, parLAuteur }: Pick<Extract<GameOp, { op: 'effetDurable' }>, 'effet' | 'surLeSort' | 'localisation' | 'groupe' | 'parLAuteur'>, cat: Catalogue,
 ): string => {
   const nom = libelleDeValeur(effetDurableSchema, effet);
   if (groupe) return designeLArgument(groupe) ? t('codex.effetDeLInstance', { effet: nom }) : t('codex.effetDuGroupe', { effet: nom, groupe: refLabel('groups', groupe, undefined, cat) });
+  if (parLAuteur) return t('codex.effetDeLAuteur', { effet: nom });
   return surLeSort ? t('codex.effetSurLeSort', { effet: nom, sort: refLabel('spells', surLeSort, undefined, cat) }) : localisation ? t('codex.effetALaLocalisation', { effet: nom, localisation: libelleDeValeur(hitLocationSchema, localisation) }) : nom;
 };
 

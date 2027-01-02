@@ -1,5 +1,6 @@
 /** Les pièces des gravures (`defs/fouille.ts`, `defs/moment.ts`) : des choses cernées d'encre, à trois valeurs, sous une lumière qui les nomme. */
-import { alea, n } from './formes';
+import { n } from './formes';
+import { seedStream } from '../../../lib/hash';
 
 export type P = readonly [number, number];
 const ENCRE = 'var(--gravure-encre)';
@@ -37,7 +38,7 @@ const ombreDesBords = (id: string): string => `<radialGradient id="${id}-bords" 
 
 /** Un mur de pierres à joints, du coin `(x, y)` : ses rangs de `h`, ses pierres claires et sombres tirées à la `graine` ; `trou` : où le mur est ouvert. */
 export function mur(x: number, y: number, l: number, haut: number, h: number, graine: number, fond = 'gravure-pierre-ombre', trou: (px: number, py: number) => boolean = () => false): string {
-  const r = alea(graine);
+  const r = seedStream(graine);
   let [sombres, claires, moyennes] = ['', '', ''];
   for (let j = 0; j * h < haut; j++) {
     for (let px = x - (j % 2 ? h : 0) - r() * 20; px < x + l;) {
@@ -56,7 +57,7 @@ export function mur(x: number, y: number, l: number, haut: number, h: number, gr
 
 /** Des planches couchées ou debout sur le quadrilatère `(x, y, l, h)`, de `pas` en `pas`. */
 export function planches(x: number, y: number, l: number, h: number, pas: number, graine: number, debout = false, fond = 'gravure-bois-ombre'): string {
-  const r = alea(graine);
+  const r = seedStream(graine);
   let [claires, fentes] = ['', ''];
   for (let k = 0; k < (debout ? l : h); k += pas) {
     const [a, b] = debout ? [x + k, y] : [x, y + k];
@@ -78,7 +79,7 @@ export function poutre(x1: number, y1: number, x2: number, y2: number, e: number
 
 /** Des gravats le long de `x0` à `x1`, posés sur la ligne `base` et hauts de `h` au plus, chaque bloc à deux faces. */
 export function gravats(x0: number, x1: number, base: (x: number) => number, h: number, graine: number, clair = 'gravure-pierre', sombre = 'gravure-pierre-ombre', pas = 1): string {
-  const r = alea(graine);
+  const r = seedStream(graine);
   let s = '';
   for (let rang = 0; rang < 3; rang++) for (let x = x0 + r() * 30; x < x1; x += h * pas * (.5 + r() * .7)) {
     const t = h * (.35 + r() * .65) * (1 - rang * .16), y = base(x) + rang * h * .28, [a, b, c] = [r(), r(), r()];
@@ -98,7 +99,7 @@ export function cristal(x: number, y: number, h: number, p: number): string {
 }
 /** Une grappe de `nombre` cristaux autour de `(x, y)`. */
 export function grappe(x: number, y: number, h: number, nombre: number, graine: number): string {
-  const r = alea(graine);
+  const r = seedStream(graine);
   return Array.from({ length: nombre }, (_, k) => ({ u: (k / Math.max(1, nombre - 1) - .5) * 2, t: r() }))
     .map(({ u, t }) => ({ d: Math.abs(u), s: cristal(x + u * h * .62, y + (1 - Math.abs(u)) * h * .07, h * (1 - Math.abs(u) * .55) * (.8 + t * .3), u * .32) })).sort((a, b) => b.d - a.d).map((c) => c.s).join('');
 }
@@ -116,7 +117,7 @@ export function tonneau(x: number, y: number, h: number, couche = false): string
 
 /** Un coffre de `l` de large, son pied au milieu en `(x, y)` ; `plein` : ouvert sur son or, sinon ouvert et vide. */
 export function coffre(x: number, y: number, l: number, or: boolean): string {
-  const h = l * .42, r = alea(3), g = l / 2;
+  const h = l * .42, r = seedStream(3), g = l / 2;
   const pieces = Array.from({ length: 26 }, () => { const u = r() * 2 - 1; return rond(u * g * .82, -h - (1 - u * u) * h * .34 * r(), l * .034, l * .02); });
   return `<g transform="translate(${n(x)} ${n(y)})">
     ${cerne(`M${n(-g)} ${n(-h)}L${n(-g * .92)} ${n(-h * 1.95)}Q0 ${n(-h * 2.35)} ${n(g * .92)} ${n(-h * 1.95)}L${n(g)} ${n(-h)}Z`, 'gravure-bois-ombre')}${trait(`M${n(-g * .5)} ${n(-h * 2.1)}L${n(-g * .55)} ${n(-h)}M${n(g * .5)} ${n(-h * 2.1)}L${n(g * .55)} ${n(-h)}`, 'gravure-laiton', 9)}
@@ -162,7 +163,7 @@ export const rai = (id: string, x1: number, x2: number, y: number, X1: number, X
 
 /** Des poussières dans l'air, tirées à la `graine` autour de `(x, y)`. */
 export const poussieres = (x: number, y: number, rx: number, ry: number, nombre: number, couleur: string, graine: number): string => {
-  const r = alea(graine);
+  const r = seedStream(graine);
   return Array.from({ length: nombre }, () => plein(rond(x + (r() * 2 - 1) * rx, y + (r() * 2 - 1) * ry, 1.2 + r() * 2.6), couleur, .25 + r() * .6)).join('');
 };
 
@@ -170,13 +171,13 @@ export const poussieres = (x: number, y: number, rx: number, ry: number, nombre:
 export const defs = (...d: string[]) => `<defs>${d.join('')}</defs>`;
 /** Le ciel de la cité, sa teinte à l'horizon `bas`, ses étoiles. */
 export const ciel = (id: string, bas: string, graine: number): string => {
-  const r = alea(graine);
+  const r = seedStream(graine);
   return `${defs(degrade(`${id}-ciel`, [[0, 'gravure-encre'], [.45, 'gravure-nuit'], [.8, 'gravure-ciel'], [1, bas]]))}<path d="${rect(0, 0, 1600, 900)}" fill="url(#${id}-ciel)"/>`
     + Array.from({ length: 60 }, () => plein(rond(r() * 1600, r() * 380, .8 + r() * 1.5), 'gravure-os', .2 + r() * .6)).join('');
 };
 /** La ville au loin : ses pignons et ses tours crevées sur la ligne `base`. */
 export const toits = (base: number, h: number, graine: number, couleur: string, opacite = 1): string => {
-  const r = alea(graine);
+  const r = seedStream(graine);
   let d = '';
   for (let x = -40; x < 1640;) {
     const l = 50 + r() * 90, hh = h * (.4 + r() * .6), t = r();

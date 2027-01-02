@@ -177,10 +177,10 @@ describe('une compagnie hors du groupe achète à l’échoppe de son lieu (MyEd
     expect(g().merchantStocks[ETAL]?.stock.find((l) => l.id === ARTICLE)?.qty).toBe(enStock - 1);
   });
 
-  it('la Disponibilité de l’étal se lit sur les porteurs de la compagnie qui le visite', () => {
+  it.each(['marchand', 'receleur-5e'])('la Disponibilité de l’étal se lit sur les porteurs de la compagnie qui le visite, dont un %s', (carriere) => {
     g().ouvrirLaBoutique(ECHOPPE, B);
     const sans = g().merchantStocks[ETAL]?.echecs ?? [];
-    ouvrir({ b1: 'marchand' });
+    ouvrir({ b1: carriere });
     g().ouvrirLaBoutique(ECHOPPE, B);
     const avec = g().merchantStocks[ETAL]?.echecs ?? [];
     const ecarts = avec.flatMap((e) => sans.filter((x) => x.id === e.id).map((x) => e.target - x.target));

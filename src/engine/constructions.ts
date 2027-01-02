@@ -17,19 +17,19 @@ export type SorteABatir = Sorte & { readonly construction: Construction };
 /** Ce qu'une construction lit d'un lieu. */
 type LieuBati = Parameters<typeof tailleEcrite>[0] & { readonly services?: readonly EtablissementCompte[]; readonly habitants?: number };
 
-/** Ce que vaut un point d'Encombrement de fret importé, en sous de cuivre. Lustria 86 l.37 */
-const FRET_IMPORTE = toBrass(enPieces('gold', 1));
+/** Ce que vaut un point d'Encombrement de la cargaison `id` importée, en sous de cuivre. Lustria 86 l.36 */
+const fretImporte = (id: string, cat: Catalogue): number => toBrass(enPieces('gold', garanti(entreeDe('cargoes', id, cat)?.importOr, id, 'prix à l’importation')));
 
 const seBatit = (sorte: Sorte | undefined): sorte is SorteABatir => sorte?.construction !== undefined;
 
 /** Les sortes qui se bâtissent, dans l'ordre du catalogue. */
 export const sortesABatir = (cat: Catalogue): SorteABatir[] => collectionDuCatalogue('lieuxServices', cat).filter(seBatit);
 
-/** Le prix de la construction `sorte`, en sous de cuivre : le sien, sinon celui de son premier niveau, son fret au prix de l'importation. Lustria 86 l.37, l.44 */
-export function prixDeLaConstruction({ id, construction, niveaux }: SorteABatir): number {
+/** Le prix de la construction `sorte`, en sous de cuivre : le sien, sinon celui de son premier niveau, son fret au prix de l'importation. Lustria 86 l.36, l.44 */
+export function prixDeLaConstruction({ id, construction, niveaux }: SorteABatir, cat: Catalogue): number {
   if (construction.price) return toBrass(construction.price);
   const { montant, objets = [] } = garanti(niveaux?.[0]?.price, id, 'prix du premier niveau');
-  return (montant && 'brass' in montant && typeof montant.brass === 'number' ? montant.brass : 0) + objets.reduce((n, o) => n + ('cargo' in o ? o.enc * FRET_IMPORTE : 0), 0);
+  return (montant && 'brass' in montant && typeof montant.brass === 'number' ? montant.brass : 0) + objets.reduce((n, o) => n + ('cargo' in o ? o.enc * fretImporte(o.cargo.id, cat) : 0), 0);
 }
 
 /** Les constructions debout du lieu `place`, une par sorte, qu'on les ait bâties ou que l'auteur les ait posées (`etablissementsBatis`). */
@@ -65,7 +65,7 @@ export function empechementDeBatir(place: LieuBati, { id, construction: c }: Sor
 }
 
 /** De `sortes`, celle qui s'accorde le mieux aux `penchants` (`accord`), la moins chère à égalité, puis la première ; aucune qui les desserve ou les laisse froids. */
-export function constructionPreferee(sortes: readonly SorteABatir[], penchants: ThemesPeses): SorteABatir | undefined {
-  const notees = sortes.map((sorte) => ({ sorte, note: accord(penchants, { id: sorte.id, themes: sorte.construction.themes }), prix: prixDeLaConstruction(sorte) })).filter((x) => x.note > 0);
+export function constructionPreferee(sortes: readonly SorteABatir[], penchants: ThemesPeses, cat: Catalogue): SorteABatir | undefined {
+  const notees = sortes.map((sorte) => ({ sorte, note: accord(penchants, { id: sorte.id, themes: sorte.construction.themes }), prix: prixDeLaConstruction(sorte, cat) })).filter((x) => x.note > 0);
   return notees.sort((a, b) => b.note - a.note || a.prix - b.prix)[0]?.sorte;
 }

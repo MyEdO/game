@@ -1,10 +1,11 @@
 /** Les formes que les motifs de carte composent, au cadre `CADRE_DES_MOTIFS` : des volumes vus de trois quarts, le flanc
  *  gauche éclairé, le flanc droit à l'ombre, cernés d'encre, une ombre portée au pied. */
-import { alea, n } from '../paysages/formes';
+import { n } from '../paysages/formes';
+import { seedStream } from '../../../lib/hash';
 
 /** `nombre` variantes du `dessin`, la i-ème tirée de la graine `graine + i`. */
 export const variantes = (graine: number, nombre: number, dessin: (r: () => number) => string): string[] =>
-  Array.from({ length: nombre }, (_, i) => dessin(alea(graine + i)));
+  Array.from({ length: nombre }, (_, i) => dessin(seedStream(graine + i)));
 
 /** Les trois teintes d'un volume, en noms de jetons `--carte-*` : le dessus, le flanc éclairé, le flanc d'ombre. */
 export type Tons = readonly [string, string, string];

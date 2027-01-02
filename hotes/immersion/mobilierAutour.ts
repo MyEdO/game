@@ -1,5 +1,6 @@
 /** Les meubles des maisons que personne n'a décrites, posés autour de l'œil et retirés derrière lui. MyEdO/game#7949 */
 import { Matrix4, Vector3 } from 'three';
+import type { Compiler } from './prechauffe';
 import { carreDeLaDistanceAuSegment, dansLeContour, ENJAMBEE_M, type MaisonDOffice, type MeubleDOffice, type SourceDeLumiere } from '../../src/noyau/index';
 import { indexDeBoites } from '../../src/geometry/indexDeBoites';
 import { type Feu, selonLeursFlammes } from './feux';
@@ -20,23 +21,40 @@ interface MeubleAllume { foyers: readonly FoyerPose[]; feu?: Feu }
 
 /** Pose parmi `decors` les meubles des `maisons`. `origine` est celle du relevé, `altitudeDe` le pied d'une maison, `charger` lit une fois les maillages d'un
  *  meuble, vieillis chez les pauvres, `bruler` allume les flammes de ceux qui brûlent, et `changer` redemande une image. */
-export function meublerAutour(maisons: readonly MaisonDOffice[], decors: Pick<DecorsReunis, 'decor'>, { origine, altitudeDe, pauvre, charger, bruler, changer }: {
+export function meublerAutour(maisons: readonly MaisonDOffice[], decors: Pick<DecorsReunis, 'decor'>, { origine, altitudeDe, pauvre, charger, bruler, changer, compiler, signal }: {
+  compiler: Compiler; signal: AbortSignal;
   origine: { x: number; z: number }; altitudeDe: (emprise: string) => number; pauvre: (emprise: string) => boolean;
   charger: (prop: string, vieilli: boolean) => Promise<MeubleCharge>; bruler: (foyers: readonly FoyerPose[]) => Flammes; changer: () => void;
 }) {
   const index = indexDeBoites(maisons.map((m) => [m.boite, m] as const), CELLULE_M), meublees = new Set<MaisonDOffice>();
-  const modeles = new Map<string, (MeubleCharge & { poses: readonly { decor: DecorPose; place: Matrix4 }[] }) | null>(), montres = new Set<string>(), flammes = bruler([]);
+  type Pose = { decor: DecorPose; place: Matrix4 };
+  const modeles = new Map<string, (MeubleCharge & { poses: readonly Pose[] }) | null>(), demandes = new Set<string>(), montres = new Set<string>(), flammes = bruler([]);
   let enTravaux: MaisonDOffice | undefined, dernier: Vector3 | undefined, coupe = 0, aRefaire = false, allumes: ReadonlyMap<MeubleDOffice, MeubleAllume> = new Map(), feux: readonly Feu[] = [];
+  async function preparer(cle: string, prop: string, vieilli: boolean) {
+    const poses: Pose[] = [];
+    try {
+      const lus = await charger(prop, vieilli);
+      signal.throwIfAborted();
+      for (const { dessins, place } of lus.maillages) poses.push({ decor: decors.decor(dessins, true), place });
+      await Promise.all(poses.map(({ decor }) => decor.preparer(compiler)));
+      signal.throwIfAborted();
+      modeles.set(cle, { ...lus, poses });
+    } catch (erreur) {
+      for (const { decor } of poses) decor.oublier();
+      modeles.delete(cle);
+      if (!signal.aborted) console.error('Préparation du meuble ' + cle, erreur);
+      return;
+    }
+    aRefaire = true;
+    changer();
+  }
   const modeleDe = (prop: string, vieilli: boolean) => {
     const cle = `${prop}|${vieilli}`;
-    if (!modeles.has(cle)) {
+    if (!modeles.has(cle) && !demandes.has(cle)) {
       modeles.set(cle, null);
-      void charger(prop, vieilli).then((lus) => {
-        modeles.set(cle, { ...lus, poses: lus.maillages.map(({ dessins, place }) => ({ decor: decors.decor(dessins, true), place })) });
-        aRefaire = true;
-        changer();
-      });
+      void preparer(cle, prop, vieilli);
     }
+    demandes.add(cle);
     return cle;
   };
   const enPlace = ({ x, z, lacet, sol }: MeubleDOffice, altitude: number) => new Matrix4().makeRotationY((180 - lacet) * Math.PI / 180).setPosition(x - origine.x, sol + altitude, z - origine.z);
@@ -59,6 +77,7 @@ export function meublerAutour(maisons: readonly MaisonDOffice[], decors: Pick<De
     feux: (): readonly Feu[] => feux,
     /** Montre les meubles à portée de l'œil, `dedansM` comme `suivreLaPortee`. */
     suivre(oeil: Vector3, dedansM = 0): void {
+      if (signal.aborted) return;
       // Une image ne meuble qu'une pièce.
       if (enTravaux) {
         if (!enTravaux.avancer()) return changer();
@@ -82,6 +101,7 @@ export function meublerAutour(maisons: readonly MaisonDOffice[], decors: Pick<De
         }
       }
       if (enTravaux) changer();
+      for (const cle of demandes) if (!poses.has(cle)) demandes.delete(cle);
       const place = new Matrix4();
       for (const [cle, modele] of modeles) {
         const siennes = poses.get(cle) ?? [];

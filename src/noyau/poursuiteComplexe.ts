@@ -600,7 +600,7 @@ export const TABLES = {
       const p = laCourse(get);
       const c = coureur(get, id);
       const rangee = rangeeDeProgression(regleLue(s), drDeProgression(r));
-      changer(get, set, () => ({ positions: { ...p.positions, [id]: pointsDeLaRangee(rangee, pointsParRound(regleLue(s), mouvementDe(s, c), false)) }, rompu: undefined }));
+      changer(get, set, () => ({ positions: { ...p.positions, [id]: pointsDeLaRangee(rangee, pointsParRound(regleLue(s), mouvementDe(s, c), false, catalogueDu(s))) }, rompu: undefined }));
       if (!rangee.chute) return {};
       const { lignes, suite } = tomber(get, set, step, id, r);
       return { applique: lignes, insert: inserer(suite) };
@@ -619,7 +619,7 @@ export const TABLES = {
         const c = coureur(get, id);
         const lent = auPas(s, laCourse(get), id);
         changer(get, set, (p) => ({
-          reste: { ...p.reste, [id]: pointsDeLaRangee(rangee, pointsParRound(regleLue(s), mouvementDe(s, c), lent)) },
+          reste: { ...p.reste, [id]: pointsDeLaRangee(rangee, pointsParRound(regleLue(s), mouvementDe(s, c), lent, catalogueDu(s))) },
           foulees: lent ? sans(p.foulees, id) : { ...p.foulees, [id]: (p.foulees[id] ?? 0) + 1 },
         }));
         if (!rangee.chute) continue;

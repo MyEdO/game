@@ -203,7 +203,7 @@ describe('les zones', () => {
 });
 
 describe('la Dispersion', () => {
-  const EST = catalogueDeTest({ 'dispersion.json': { id: 'dispersion', type: 'dispersion', label: 'Vers l’est', die: { n: 1, sides: 1 }, entries: [{ id: 'est', min: 1, max: 1, depuis: 'cible', dx: 1, dy: 0 }] } });
+  const EST = catalogueDeTest({ 'dispersion.json': { id: 'dispersion', type: 'dispersion', label: 'Vers l’est', die: { n: 1, sides: 1 }, distance: { n: 2, sides: 10 }, entries: [{ id: 'est', min: 1, max: 1, depuis: 'cible', dx: 1, dy: 0 }] } });
   it('va jusqu’aux bornes de la marche, au-delà des dimensions de la scène', () => {
     const scene = bati([maison('m', [200, 10, 220, 20])]), bornes = bornesDeLaScene(scene, cat);
     const tombe = (de: Lieu, m: number) => scatter(de, de, 1, m, echelleDe(scene), bornes, EST).x * M;

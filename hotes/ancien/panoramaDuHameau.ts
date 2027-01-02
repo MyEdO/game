@@ -2,6 +2,7 @@
  * Le panorama du hameau de Grisefosse, en SVG : la nuit sur le Reikland, les toits pris par la lune, les fenêtres qui
  * luisent. Chaque bâtiment se dessine à son palier : en ruine, puis relevé, de plus en plus éclairé et pavoisé.
  */
+import { seedStream } from '../../src/lib/hash';
 import { esc } from '../kit/kit';
 
 type IdEtablissement = 'hospice' | 'relais' | 'forge' | 'salle' | 'cartographe';
@@ -16,12 +17,6 @@ export const ANCRES: Record<IdEtablissement, [number, number]> = {
   hospice: ancre(426, 402), relais: ancre(668, 350), forge: ancre(940, 430), salle: ancre(1168, 402), cartographe: ancre(1353, 236),
 };
 
-const alea = (graine: number) => () => {
-  graine = (graine + 0x6d2b79f5) | 0;
-  let t = Math.imul(graine ^ (graine >>> 15), 1 | graine);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
 const NOIR = '#0c0910', MUR = '#30263a', OMBRE = '#1e1728', TOIT = '#181226', LUNE = '#3a3356', BOIS = '#513a28', PIERRE = '#3d3749', CREPI = '#40343f', OR = '#f3c46a', SANG = '#8a2418';
 const C = `stroke="${NOIR}" stroke-width="2" stroke-linejoin="round"`;
 const SOL = 586;
@@ -54,7 +49,7 @@ const drapeau = (x: number, y: number, h: number, couleur = SANG) => trait(`M${x
 const lanterne = (x: number, y: number) => lueur(x, y, 36, 0.8) + r(x - 4, y - 6, 8, 12, OR, 'stroke="#0c0910" stroke-width="1.5"');
 const porte = (x: number, y: number, w: number, h: number, fill: string) => p(`M${x - w / 2},${y}v-${h - w / 2}a${w / 2},${w / 2} 0 0 1 ${w},0v${h - w / 2}z`, fill, C);
 /** Des moellons épars sur un mur de pierre. */
-const moellons = (x: number, y: number, w: number, h: number, graine: number) => { const q = alea(graine); let d = ''; for (let k = 0; k < (w * h) / 700; k++) d += `M${(x + 6 + q() * (w - 26)).toFixed(0)},${(y + 6 + q() * (h - 12)).toFixed(0)}h${(8 + q() * 8).toFixed(0)}`; return trait(d, NOIR, 1.4, 'opacity=".4"'); };
+const moellons = (x: number, y: number, w: number, h: number, graine: number) => { const q = seedStream(graine); let d = ''; for (let k = 0; k < (w * h) / 700; k++) d += `M${(x + 6 + q() * (w - 26)).toFixed(0)},${(y + 6 + q() * (h - 12)).toFixed(0)}h${(8 + q() * 8).toFixed(0)}`; return trait(d, NOIR, 1.4, 'opacity=".4"'); };
 const gravats = (x: number, y: number, w: number) => p(`M${x},${y}l${w * 0.14},-12l${w * 0.12},5l${w * 0.16},-9l${w * 0.2},8l${w * 0.14},-5l${w * 0.24},13z`, '#221a2c', C);
 
 /** Le sapin de la lisière. */
@@ -150,10 +145,10 @@ function cartographe(n: number): string {
 
 /** La scène entière, bâtiments à leur palier. Chaque bâtiment porte son geste. */
 export function sceneDuHameau(nom: string, paliers: Record<IdEtablissement, number>, enRuine: (id: IdEtablissement) => boolean): string {
-  const al = alea(17);
+  const al = seedStream(17);
   let ciel = '';
   for (let k = 0; k < 170; k++) { const x = al() * LARGEUR, y = al() * 300, t = al(); ciel += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.4 + t * t * 1.5).toFixed(2)}" fill="#f4ead2" opacity="${((0.2 + al() * 0.7) * (1 - y / 360)).toFixed(2)}"/>`; }
-  const crete = (y0: number, amp: number, pas: number, graine: number) => { const q = alea(graine); let d = `M0,${HAUTEUR}L0,${y0}`; for (let x = 0; x <= LARGEUR + pas; x += pas) d += `L${x},${(y0 - q() * amp).toFixed(0)}L${x + pas * 0.5},${(y0 - q() * amp * 0.4).toFixed(0)}`; return `${d}L${LARGEUR},${HAUTEUR}Z`; };
+  const crete = (y0: number, amp: number, pas: number, graine: number) => { const q = seedStream(graine); let d = `M0,${HAUTEUR}L0,${y0}`; for (let x = 0; x <= LARGEUR + pas; x += pas) d += `L${x},${(y0 - q() * amp).toFixed(0)}L${x + pas * 0.5},${(y0 - q() * amp * 0.4).toFixed(0)}`; return `${d}L${LARGEUR},${HAUTEUR}Z`; };
   let foret = '';
   for (let k = 0; k < 130; k++) { const x = al() * LARGEUR; foret += sapin(+x.toFixed(0), +(514 + al() * 14).toFixed(0), +(54 + al() * 80).toFixed(0), k % 2 ? '#1c1534' : '#17102a'); }
   let maisons = '';

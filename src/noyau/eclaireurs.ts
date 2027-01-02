@@ -15,8 +15,9 @@ import type { TestDe } from '../engine/ruleRefs';
 import type { Combatant } from '../engine/types';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { eclaireursDuTour } from './renseignement';
 import { garanti } from '../lib/garanti';
-import { DR_DE_LA_POURSUITE, enSecret, semeLesHommes } from './approches';
+import { enSecret, semeLesHommes } from './approches';
 import { connaitLesPrisonniers } from './captifs';
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie, enLice, hommesDebout, membresDebout } from './compagnies';
 import type { IdDeCompagnie } from './designations';
@@ -77,12 +78,12 @@ const sortesDe = (membres: readonly Combatant[], cat: Catalogue): string[] => me
 const vraiRapport = (s: EnJeu, x: Compagnie, lieu: IdDeLieu): BandeVue =>
   ({ lieu, minute: s.gameTime, effectif: hommesDebout(s, x.id), composition: sortesDe(membresDebout(s, x.id), catalogueDu(s)) });
 
-/** Ce qu'un éclaireur trompé rapporte de la compagnie `x`, crue de `vrai` hommes : un effectif faussé au dé, de moitié moins à moitié
- *  plus, jamais le vrai, et ses membres à la mesure. Valeur maison. */
+/** Ce qu'un éclaireur trompé rapporte de la compagnie `x`, crue de `vrai` hommes : un effectif faussé au dé, faussé d'au plus
+ *  `fauxRapportPct`, en plus ou en moins, jamais le vrai, et ses membres à la mesure. Valeur maison. */
 function fauxRapport(s: EnJeu, x: Compagnie, lieu: IdDeLieu, vrai: number): BandeVue {
   const de = deSansFenetre({ n: 1, sides: 10 });
   const ecart = de <= 5 ? de - 6 : de - 5;
-  const arrondi = Math.round((vrai * (10 + ecart)) / 10);
+  const arrondi = Math.round((vrai * (500 + ecart * eclaireursDuTour(catalogueDu(s)).fauxRapportPct)) / 500);
   const faux = Math.max(1, arrondi !== vrai ? arrondi : vrai + Math.sign(ecart));
   const effectif = faux === vrai ? vrai + 1 : faux;
   const vraies = sortesDe(membresDebout(s, x.id), catalogueDu(s));
@@ -109,7 +110,7 @@ function rentrer(get: Get, set: SetFn, id: IdDeCompagnie, h: Combatant, lieu: Id
     genre: 'eclaireur', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), heros: { id: h.id, nom: nomDe(h) }, lieu: designeLeLieu(s.worldMap, lieu), vues,
   } });
   const { reussi, sl } = tirerLeCombineEnSecret([testDe(h, 'approcher', cat), testDe(h, 'observer', cat)], cat);
-  if (!reussi && sl <= DR_DE_LA_POURSUITE) {
+  if (!reussi && sl <= eclaireursDuTour(cat).drDeLaPoursuite) {
     const preneur = preneurDEclaireur(s, c, lieu);
     if (!preneur || semeLesHommes(s, h, membresDebout(s, preneur.id)) || !capturer(get, set, h.id, preneur.id)) return void dire(null);
     ecrireLeDetenu(set, h.id, (d) => ({ ...d, lieu: { lieu: garanti(preneur.position, preneur.id, 'lieu du preneur').lieu } }));
@@ -134,9 +135,6 @@ export function rentrerLesEclaireurs(get: Get, set: SetFn): void {
   }
 }
 
-/** Les hommes debout sans lesquels une compagnie de l'IA garde tous les siens. Valeur maison. */
-const HOMMES_POUR_ECLAIRER = 3;
-
 /** La compagnie de l'IA `id` envoie un éclaireur au lieu que vise son motif `motif` de chasse ou de conquête
  *  quand elle n'en connaît pas les défenseurs : hors de sa vue, et rien ne lui en est rapporté ce tour-ci. Valeur maison. MyEdO/game#7875 */
 export function eclaireurDeLIA(get: Get, set: SetFn, id: IdDeCompagnie, motif: { readonly but: ButDeCampagne; readonly cible: { readonly lieu: IdDeLieu } } | undefined): void {
@@ -146,5 +144,5 @@ export function eclaireurDeLIA(get: Get, set: SetFn, id: IdDeCompagnie, motif: {
   const { lieu } = motif.cible;
   const { debut } = s.tourDeCampagne;
   if (Object.values(c.aVu ?? {}).some((v) => v.lieu === lieu && v.minute >= debut)) return;
-  if (membresDebout(s, id).length >= HOMMES_POUR_ECLAIRER && refusDEclairer(s, id, lieu) === null) partirEnEclaireur(get, set, id, lieu);
+  if (membresDebout(s, id).length >= eclaireursDuTour(catalogueDu(s)).hommesPourEclairer && refusDEclairer(s, id, lieu) === null) partirEnEclaireur(get, set, id, lieu);
 }

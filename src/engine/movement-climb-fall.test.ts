@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST } from './tests.testkit';
 import { fallFromTest } from './movement';
@@ -9,7 +10,7 @@ import { garanti } from '../lib/garanti';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
   pursuitOutcome, pursuitMoveBonus, pursuitLaggard, npcSacrificeChoice, npcPursuerChoice,
-  PURSUIT_ESCAPE_DISTANCE, type PursuitRunner,
+  valeursDeLaPoursuite, type PursuitRunner,
 } from './pursuit';
 import { deFixe } from './dice.testkit';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -84,11 +85,12 @@ describe('Chute volontaire : la fiche déclarée décide, sous chaque cœur (LDB
 });
 
 describe('Poursuite terrestre — Distance (LDB 15 l.86-108)', () => {
+  const { semee } = valeursDeLaPoursuite(catalogueDuProcessus());
   it('issue partagée : ≤0 rattrapé, ≥10 semé, sinon continue', () => {
-    expect(pursuitOutcome(0)).toBe('caught');
-    expect(pursuitOutcome(-2)).toBe('caught');
-    expect(pursuitOutcome(PURSUIT_ESCAPE_DISTANCE)).toBe('escaped');
-    expect(pursuitOutcome(5)).toBe('ongoing');
+    expect(pursuitOutcome(0, semee)).toBe('caught');
+    expect(pursuitOutcome(-2, semee)).toBe('caught');
+    expect(pursuitOutcome(semee, semee)).toBe('escaped');
+    expect(pursuitOutcome(5, semee)).toBe('ongoing');
   });
   it('bonus de Mouvement = différence avec le plus lent (M8/M7/M9 → 1/0/2)', () => {
     expect(pursuitMoveBonus(8, 7)).toBe(1);

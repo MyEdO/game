@@ -1,4 +1,5 @@
 /** Les étapes d’une poursuite complexe : obstacles, rattrapage, création, épuisement et rupture. */
+import { valeursDeLaPoursuite } from '../engine/pursuit';
 import { objetsAuMonde } from '../engine/capabilities';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -8,7 +9,7 @@ import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/pour
 import { catalogueDu } from '../engine/catalogueDu';
 import { conditionGating } from '../engine/porteeDUnTest';
 import { isConditionLocked, estTerrasse } from '../engine/poseDesEtats';
-import { DR_DU_COUP_RECU, environnementDe, epreuveDEpuisement, obstacleDevant, type ObstaclePose } from '../engine/courseComplexe';
+import { environnementDe, epreuveDEpuisement, obstacleDevant, type ObstaclePose } from '../engine/courseComplexe';
 import { itemLabel } from '../engine/items/don';
 import { nomDe } from '../engine/nom';
 import { testDeRegle } from '../engine/reglesChiffrees';
@@ -289,7 +290,7 @@ export function etapesDeLaRupture(get: Get, p: CourseEnPoints): (BuiltCascadeSte
   const c = coureur(get, id);
   const surLeDR: LigneDeDR[] = [
     ...drDePoursuite(s, c.h, c.role, c.skill),
-    ...(coup ? [{ label: t('ecran.jet.coupRecu'), dr: DR_DU_COUP_RECU, famille: 'circonstance' as const, ref: { category: 'regles' as const, id: 'poursuite' } }] : []),
+    ...(coup ? [{ label: t('ecran.jet.coupRecu'), dr: valeursDeLaPoursuite(cat).drDuCoupRecu, famille: 'circonstance' as const, ref: { category: 'regles' as const, id: 'poursuite' } }] : []),
   ];
   return [monoStep({
     ...carte(get, 'courseRupture', id), label: t('step.course.rupture', { nom: nomDe(c.h) }), ...testDe(get, c.h, { surLeDR: () => surLeDR }), contexte: CONTEXTE_DE_LA_COURSE[c.role], test: { skill: { id: c.skill } },

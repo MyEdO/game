@@ -139,7 +139,7 @@ export function denouerLEvolutionDuContact(get: Get, set: Set, hero: Combatant, 
   }
   const { bienEnJeu: _, ...itl } = get().interlude!;
   set({ interlude: { ...itl, contactEnJeu: ref, contactsTires: [...(itl.contactsTires ?? []), cleDuContact(hero.id, ref)] } });
-  ecrireLeContact(get, set, hero.id, ref, (c) => contactSuivi(c, get().gameTime));
+  ecrireLeContact(get, set, hero.id, ref, (c) => contactSuivi(c, get().gameTime, get().catalogue));
   const lignes = jouerLEvenement(get, set, rangee, [hero]);
   pousserLEvenementSuivant(get, set);
   return [entreeDeDonnee({ category: 'effectTableRows', id: rangee.id }, { nature: 'evenementDuHeros', nom: refLabel('contacts', { id: ref.sorte }, undefined, get().catalogue) }), ...lignes];

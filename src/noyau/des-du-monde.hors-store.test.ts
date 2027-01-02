@@ -23,7 +23,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const REGLAGE: ReglageDuTour = { duree: MINUTES_PER_DAY, rencontre: 'rencontre', rencontres: 'jouees' };
-const DU_MONDE = () => etapeDuVentVariable(1, 1);
+const DU_MONDE = () => etapeDuVentVariable({ windTickDie: { n: 1, sides: 10 }, windTickThreshold: 1, windTicksPerDay: 1 });
 const DU_HEROS = (id = 'du-heros') => { const { kind, label } = DU_MONDE(); return dieStep({ id, kind, label: label!, actorId: 'h', spec: { n: 1, sides: 10 } })!; };
 
 /** Les étapes qui attendent une fenêtre une fois `etape` ouverte sous le réglage `reglage`. */

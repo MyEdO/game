@@ -148,7 +148,7 @@ describe('à la création sous cœur 5e, le jet de carrière engage la Carrière
     const d = premierJet('humains-reiklander', SOLDAT['5e'], SOUS_5E);
     const tire = premierJet('humains-reiklander', SOLDAT['4e'], SOUS_4E);
     expect([tire.careerId, d.careerId]).toEqual(['soldat', 'soldat-5e']);
-    expect(gainDeCarriere(d, SOUS_5E)).toEqual(procedureDe(d).carriere.premier);
+    expect(gainDeCarriere(d, SOUS_5E)).toEqual(procedureDe(d, SOUS_5E).carriere.premier);
   });
 
   it('une espèce des peuples du bestiaire valide son premier jet', () => {
