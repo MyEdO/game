@@ -114,7 +114,7 @@ import {
 import { appelDeScene, gesteDuBoutonDeScene, jaugeDeScene, outilDeScene } from '../kit/piecesDeScene';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/rondDuMenu';
 import { tenirLesEcheances } from './echeances';
-import { eprouver, emoiDe, immobiliser } from './figurants';
+import { eprouver, emoiDe, immobiliser, perdSonArme } from './figurants';
 import {
   grainePar,
   placesDe,
@@ -756,7 +756,10 @@ function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[], poses = p
  *  le chrome du combat (`poserLeChrome`), l'actif amené en vue quand il change ou change de case, l'impact à sa place (`montrerLImpact`) ; `anime` faux le pose sans jouer ses effets ni ses sons (« Passer »). */
 function poserLePasALEcran(p: Pas, anime: boolean, precedent: Pas | null) {
   const r = enCours!, pions = pionsDuPlateau(p);
-  const retenus = anime && !r.attente ? impactsDe(p.effets, !!p.terrain.libre, JOUES) : new Map<string, number>();
+  const retenus = anime && !r.attente ? impactsDe(p.effets, !!p.terrain.libre, JOUES, (id) => {
+    const c = p.plateau.find((q) => q.id === id);
+    return !!c && perdSonArme(figureDe(id), c);
+  }) : new Map<string, number>();
   r.retenus = retenus;
   const [avant, fenetre] = [plateau, plateau?.cadrage], places = placesDe(anime && plateau ? figuresDuCalque($('.pions')).values() : []);
   const pose = tenirLePlateau(poserLePas($('.plateau'), p, { enJeu: true, retenus }));

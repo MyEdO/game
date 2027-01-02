@@ -1,5 +1,5 @@
 /** Les temps du combat lus sur le squelette d'une bête. MyEdO/game#8159 */
-import { adoucie } from '../peinture';
+import { adoucie, fenetre } from '../peinture';
 import type { Corps, PieceDuCorps } from './corps';
 import { anglesDeLaBete, hauteurDesPattes, phaseDe, type Allure } from './pose';
 import type { Temps } from './postures';
@@ -21,13 +21,45 @@ function appui([t, , nom, , q]: Temps): Repere {
   return [t, 0, (q?.penche ?? 0) / 265, (q?.hoche ?? 0) / 110, q?.bassin?.[1] ?? 0, 0];
 }
 
+/** Le poitrail cède avant la croupe. Sur deux pattes, la bascule accompagne toute la chute. */
+function appuisDeLaBete(jeu: readonly Temps[], ms: number, quadrupede: boolean): number[] {
+  const reperes: Repere[] = jeu.map((temps) => [...appui(temps), 0]);
+  for (let fin = jeu.length - 1; fin >= 0; fin--) {
+    const [t, , nom] = jeu[fin];
+    if (nom === 'genou' && jeu[fin - 1]?.[2] === 'accroupi' && jeu[fin - 2]?.[2] === 'assis') {
+      const de = jeu[fin - 2][0];
+      if (ms >= de && ms < t) return suivre(ms, [reperes[fin - 2], reperes[fin]]);
+    }
+    if (nom !== 'surLeDos' && nom !== 'surLeVentre') continue;
+    if (quadrupede) reperes[fin] = [t, -0.22, -0.1, 0.45, 1, 0, 0];
+    let i = fin;
+    while (i > 0 && ['plie', 'projete', 'recule', 'cede'].includes(jeu[i - 1][2])) i--;
+    if (i > 0 && i < fin && ms >= jeu[i - 1][0] && ms < t) {
+      const de = jeu[i - 1][0], duree = t - de;
+      if (!quadrupede) {
+        const choc = de + 0.18 * duree;
+        const appuis = suivre(ms, [reperes[i - 1], [choc, -0.25, 0.06, 0.32, 0.45, 0.42, 0], reperes[fin]]);
+        if (ms > choc) appuis[3] = 0.45 + 0.55 * fenetre(ms, choc, t);
+        return appuis;
+      }
+      reperes.splice(i, fin - i,
+        [de + 0.21 * duree, -0.24, 0.06, 0.28, 0.34, 0.4, 0.13],
+        [de + 0.5 * duree, -0.26, 0.24, 0.42, 0.58, 0.3, 0.31],
+        [de + 0.77 * duree, -0.24, 0.07, 0.49, 0.82, 0.12, 0.16]);
+    }
+    fin = i;
+  }
+  return suivre(ms, reperes);
+}
+
 /** L'attaque passe par les mêmes temps que la morsure du studio. Le corps reste sur ses appuis jusqu'au bond. */
 export function allureDeLaBete(corps: Corps, ms: number, jeu: readonly Temps[], mord?: number | null): Allure {
-  const [elan, penche, hoche, plie, ouvre] = suivre(ms, jeu.map(appui));
+  const quadrupede = !corps.jambes && corps.pieces.some((q) => q.nom === 'patte-arriere') && corps.pieces.some((q) => q.nom === 'patte-avant') && corps.pieces.some((q) => q.nom === 'tete');
+  const [elan, penche, hoche, plie, ouvre, retardDesHanches] = appuisDeLaBete(jeu, ms, quadrupede);
   const [gueule, bond] = mord == null ? [ouvre, 0] : suivre(ms - mord, [[-500, 0, 0], [-190, 0.8, 0], [-80, 1, 0.28], [0, 0, 0.12], [110, 0.05, 0], [290, 0.2, 0], [650, 0, 0]]);
   const taille = Math.min(42, hauteurDesPattes(corps)), aTerre = adoucie((plie - 0.45) / 0.55);
   const bascule = corps.jambes || !corps.pieces.some((q) => q.nom === 'tete') ? aTerre * 1.36 : 0.18 * aTerre;
-  return { vue: 'profil', bassin: [elan * taille, -bond * taille], penche: penche + bascule, hoche, plie, visage: { ouvre: gueule }, souffle: 0.5 + 0.5 * Math.sin(ms / 620) };
+  return { vue: 'profil', bassin: [elan * taille, -bond * taille], penche: penche + bascule, hoche, plie, retardDesHanches, visage: { ouvre: gueule }, souffle: 0.5 + 0.5 * Math.sin(ms / 620) };
 }
 
 /** Rotation d'une pièce rigide autour de sa jointure. */

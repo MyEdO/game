@@ -193,8 +193,8 @@
 .combat-ecran.recit-pose > .champ-de-bataille { filter: brightness(.4); }
 /* pris de peur, il tremble ; brisé, il sanglote */
 /* qui tient debout respire, chacun à son rythme (`confier`) ; gravement blessé, il halète */
-.pion.en-jeu:not(.couche) > .figurant { animation: respire var(--souffle) ease-in-out var(--retard) infinite; }
-.pion.en-jeu.essouffle:not(.couche) > .figurant { animation-duration: 1.3s; }
+.pion:where(.en-jeu:not(.couche)) > .figurant { animation: respire var(--haleine, var(--souffle)) ease-in-out var(--retard) infinite; }
+.pion.essouffle > .figurant { --haleine: 1.3s; }
 @keyframes respire { 50% { scale: 1 1.014; } }
 .pion[data-emoi="effroi"] > :is(.figurine, .figurant) { animation: tremble .13s steps(2, jump-none) infinite alternate; }
 .pion[data-emoi="deroute"] > :is(.figurine, .figurant) { animation: sanglote .7s ease-in-out infinite alternate; }
@@ -202,11 +202,11 @@
 @keyframes sanglote { 40% { transform: translateY(0); } 100% { transform: translateY(1.6px); } }
 .pion.tire :is(.figurine, .figurant) { animation: recul .3s ease-out; }
 @keyframes recul { 30% { transform: translateX(-4px); } }
-.pion.frappe .corps { animation: frappe .45s ease-out; }
+.pion.frappe:where(:not(.en-jeu)) .corps { animation: frappe .45s ease-out; }
 .pion.frappe > .figurant { animation: frappe-au-sol .45s ease-out; }
 @keyframes frappe { 0% { filter: brightness(1.9) saturate(.7); } 30% { transform: translate(calc(var(--ux) * var(--reaction)), calc(var(--uy) * var(--reaction))) scale(.97, 1.03); } 60% { transform: translate(calc(var(--ux) * var(--reaction) * -.4), calc(var(--uy) * var(--reaction) * -.4)); } 100% { filter: none; } }
-.pion.couche.frappe .corps { animation: frappe-au-sol .45s ease-out; }
-@keyframes frappe-au-sol { 0% { filter: brightness(1.9) saturate(.7); } 100% { filter: none; } }
+.pion.couche.frappe:where(:not(.en-jeu)) .corps { animation: frappe-au-sol .45s ease-out; }
+@keyframes frappe-au-sol { 0% { filter: brightness(1.9) saturate(.7); } 40%, 100% { filter: none; } }
 .pion.esquive .figurine { animation: esquive .4s ease-out; }
 @keyframes esquive { 40% { transform: translate(calc(var(--ux) * var(--reaction)), calc(var(--uy) * var(--reaction) + 2px)) scale(1, .96); } }
 .flottant { position: absolute; left: 50%; top: calc(100px - var(--haut, 106px)); transform: translateX(-50%); z-index: 100; white-space: nowrap; pointer-events: none; animation: monte 1.4s ease-out forwards;

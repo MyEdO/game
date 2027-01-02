@@ -28,12 +28,22 @@ export function fendre(el: Element, [ux, uy]: Point, contactMs: number, vitesse:
   ], { duration: duree / vitesse });
 }
 
+const reactions = new WeakMap<HTMLElement, Animation>();
 /** Joue une animation de pion : efface les autres, la pose, la retire à sa fin. */
 export function animer(el: HTMLElement, classe: 'tire' | 'frappe' | 'esquive') {
   el.classList.remove('tire', 'frappe', 'esquive');
   void el.offsetWidth;
   el.classList.add(classe);
-  el.addEventListener('animationend', () => el.classList.remove(classe), { once: true });
+  const nom = classe === 'tire' ? 'recul' : classe === 'frappe' && el.matches('.en-jeu, .couche') ? 'frappe-au-sol' : classe;
+  const reaction = el.getAnimations({ subtree: true }).find((a) => 'animationName' in a && a.animationName === nom);
+  if (!reaction) { el.classList.remove(classe); return; }
+  reactions.set(el, reaction);
+  const retirer = () => {
+    if (reactions.get(el) !== reaction) return;
+    reactions.delete(el);
+    el.classList.remove(classe);
+  };
+  void reaction.finished.then(retirer, retirer);
 }
 
 /** La part de sa hauteur que doit couvrir qui cache un autre. */
@@ -67,6 +77,11 @@ export function surplomber(de: HTMLElement, vers: HTMLElement, ms: number): void
   if (Number(de.style.zIndex) < rang) de.animate([{ zIndex: rang }, { zIndex: rang }], { duration: ms });
 }
 
+/** Un acteur passé devant un témoin ne plaque pas son socle sur son visage. */
+function effacerLeSocle(el: HTMLElement, ms: number): void {
+  for (const sol of el.querySelectorAll('.figurine > :is(.halo, g:has(> .socle))')) sol.animate([{ opacity: 0 }, { opacity: 0 }], { duration: ms });
+}
+
 /** Le témoin se penche du côté libre, derrière les acteurs ; son socle reste à son pied. */
 function laisserVoir(temoins: Iterable<HTMLElement>, acteurs: HTMLElement[]): void {
   if (!acteurs.length) return;
@@ -86,6 +101,14 @@ export function seRetirer(pions: readonly HTMLElement[], ms: number, plusTard: (
   const acteurs = [...(pions[0].parentElement?.querySelectorAll<HTMLElement>(':scope > .pion.en-vedette') ?? [])];
   if (devantQui && !acteurs.includes(devantQui)) acteurs.push(devantQui);
   laisserVoir(pions, acteurs);
+  for (const acteur of acteurs) {
+    const [x, y] = piedEnRoute(acteur);
+    if (pions.some((q) => {
+      if (q.matches('.en-vedette') || q === acteur) return false;
+      const [u, v] = piedEnRoute(q), s = echelleDe(q);
+      return v > y && v - y < ((parseFloat(q.style.getPropertyValue('--haut')) || 106) + 10) * s && Math.abs(x - u) < SON_BUSTE * s + DEBOUT * echelleDe(acteur);
+    })) effacerLeSocle(acteur, ms);
+  }
   for (const q of new Set(pions)) if (!q.matches('.en-vedette')) {
     if (acteurs.length > 1 && !q.matches('.actif, .cible, .en-marche, .dit')) baisserLaGarde(q, ms);
     q.classList.add('en-retrait');
@@ -103,7 +126,7 @@ export function tenirLaScene(pions: HTMLElement, acteurs: readonly (HTMLElement 
     const [petit, grand] = echelleDe(de) < echelleDe(vers) ? [de, vers] : [vers, de];
     if (echelleDe(grand) > 1.25 * echelleDe(petit) && !aCote(grand, petit) && devant(pions, petit, null).includes(grand)) {
       surplomber(petit, grand, ms);
-      for (const sol of petit.querySelectorAll('.figurine > :is(.halo, g:has(> .socle))')) sol.animate([{ opacity: 0 }, { opacity: 0 }], { duration: ms });
+      effacerLeSocle(petit, ms);
     }
   }
   const fin = performance.now() + ms, eux = [pions, ...acteurs.filter((q) => q !== null)];

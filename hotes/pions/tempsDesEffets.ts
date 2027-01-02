@@ -261,13 +261,17 @@ export function quandIlsCedent(effets: readonly Effet[], bougent: ReadonlySet<st
   return (id) => (avance ? avance.porte + (avance.flottants.some(({ genre }) => genre === 'horsDeCombat') ? TOMBE_SOUS_LUI_MS : SE_REPREND_MS) : coups.find(({ vers }) => vers === id)?.porte ?? 0);
 }
 
-/** Quand arrive sur chacun le dernier des `effets` qui le vise : un coup, une incantation, ou l'État et la Psychologie qui le prennent. */
-export function impactsDe(effets: readonly Effet[], libre: boolean, joues: Joues): Map<string, number> {
+/** Le dernier impact reçu par chacun, ou porté avec une arme qu’il lâche. */
+export function impactsDe(effets: readonly Effet[], libre: boolean, joues: Joues, perdSonArme?: (id: string) => boolean): Map<string, number> {
   const { debuts } = fileDesEffets(effets, libre, joues), impacts = new Map<string, number>();
+  const retenir = (id: string, ms: number) => impacts.set(id, Math.max(impacts.get(id) ?? 0, ms));
   dUnSeulJet(effets).forEach((e, i) => {
-    if (e.quoi === 'coup' || e.quoi === 'incantation') impacts.set(e.vers, Math.max(impacts.get(e.vers) ?? 0, debuts[i] + prepareDe(e, joues) + (e.quoi === 'coup' ? volDe(e, sansElan(effets, i, joues)) : CRENEAU_MS / 2)));
-    else if (e.quoi === 'flottant' && e.sur !== null && e.flottant.genre !== 'rate' && resultatDe(effets, i)?.cause.quoi === 'geste') impacts.set(e.sur, debuts[i]);
-    else if (prendQuelquUn(e)) impacts.set(e.de, Math.max(impacts.get(e.de) ?? 0, debuts[i] + prepareDe(e, joues)));
+    if (e.quoi === 'coup' || e.quoi === 'incantation') {
+      const ms = debuts[i] + prepareDe(e, joues) + (e.quoi === 'coup' ? volDe(e, sansElan(effets, i, joues)) : CRENEAU_MS / 2);
+      retenir(e.vers, ms);
+      if (e.quoi === 'coup' && !e.trajet && e.de !== null && perdSonArme?.(e.de)) retenir(e.de, ms);
+    } else if (e.quoi === 'flottant' && e.sur !== null && e.flottant.genre !== 'rate' && resultatDe(effets, i)?.cause.quoi === 'geste') retenir(e.sur, debuts[i]);
+    else if (prendQuelquUn(e)) retenir(e.de, debuts[i] + prepareDe(e, joues));
   });
   return impacts;
 }

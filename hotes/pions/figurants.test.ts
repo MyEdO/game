@@ -280,7 +280,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     const vers = poser(ORC, 1);
     const joues: ((el: HTMLElement) => void)[] = [
       (el) => frapper(el, vers, [-150, 20], 40, AVANT_LE_CHOC_MS, 0, 1, { flanc: 0 }),
-      ...(['touche', 'critique', 'pare', 'manque'] as const).map((issue) => (el: HTMLElement) => recevoir(el, issue, -60, AVANT_LE_CHOC_MS, 1, false)),
+      ...(['critique', 'pare', 'manque'] as const).map((issue) => (el: HTMLElement) => recevoir(el, issue, -60, AVANT_LE_CHOC_MS, 1, false)),
     ];
     for (const joue of joues) {
       const el = poser(ORC, -1);
@@ -293,6 +293,17 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
       expect(el.style.translate).toBe('');
       expect(Math.hypot(...a(el, duree))).toBeLessThan(1);
     }
+  });
+
+  it('encaisse un coup ordinaire en pliant le corps sans glisser sur sa case', () => {
+    const el = poser(ORC, -1);
+    recevoir(el, 'touche', -60, AVANT_LE_CHOC_MS, 1, false);
+    expect(appui(el, AVANT_LE_CHOC_MS)).toBeCloseTo(0);
+    auChoc(el);
+    const avant = mainLibre(el)!;
+    expect(appui(el, AVANT_LE_CHOC_MS + 235)).toBeCloseTo(0);
+    expect(mainLibre(el)![1]).toBeGreaterThan(avant[1]);
+    expect(appui(el, horloges[0].duree)).toBeCloseTo(0);
   });
 
   it('d’un coup au suivant, tient ses appuis où l’a mené le premier, et reprend sa garde après le dernier', () => {
@@ -358,17 +369,34 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(el.classList.contains('en-bond')).toBe(false);
   });
 
-  it('un coup trop long garde son éclat au fer pendant tout le contact', () => {
+  it('un coup trop long rejoint l’éclat au choc puis repart, sans figer son élan', () => {
     vi.spyOn(performance, 'now').mockReturnValue(0);
     const [el, vers] = [poser(ORC, -1), poser(ORC, 1)];
     const contact = frapper(el, vers, [-240, 0], 40, AVANT_LE_CHOC_MS, 0, 1, { flanc: 0 })!;
     expect(contact[0]).toBeGreaterThan(-240);
-    for (const dt of [-40, 0, 80]) {
-      if (!dt) auChoc(el);
+    const ecart = (dt: number) => {
       expect(Math.abs(appui(el, AVANT_LE_CHOC_MS + dt))).toBeLessThan(DEMI_CASE);
       const [, , , avant, pointe] = leLongDeLArme(el);
-      for (const axe of [0, 1] as const) expect(contact[axe]).toBeCloseTo(avant[axe] + 0.4 * (pointe[axe] - avant[axe]));
-    }
+      return Math.hypot(...([0, 1] as const).map((axe) => contact[axe] - avant[axe] - 0.4 * (pointe[axe] - avant[axe])));
+    };
+    expect(ecart(-40)).toBeGreaterThan(0);
+    auChoc(el);
+    expect(ecart(0)).toBeCloseTo(0);
+    for (const ms of [40, 59, 60, 61]) expect(ecart(ms)).toBeLessThan(3);
+    expect(ecart(240)).toBeGreaterThan(3);
+  });
+
+  it.each([0.75, 1.25])('la gueule qui pare rejoint le fer à l’échelle %s', (echelleCible) => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const [el, vers] = [poser(ORC, 1), poser(LOUP, -1)];
+    recevoir(vers, 'pare', -100, AVANT_LE_CHOC_MS, 1, false);
+    const contact = frapper(el, vers, [100, 8], 40, AVANT_LE_CHOC_MS, 0, 1, { pare: true, echelleCible })!;
+    const [x, y] = ouIlPare(vers, AVANT_LE_CHOC_MS)!;
+    horloges[0].currentTime = AVANT_LE_CHOC_MS;
+    auChoc(vers);
+    expect(gueuleDe(vers)).toEqual([x, y]);
+    expect(100 + echelleCible * x).toBeCloseTo(contact[0]);
+    expect(8 + echelleCible * y).toBeCloseTo(contact[1]);
   });
 
   it('le sort part de la main tendue vers la cible, même à la verticale, sans emporter le boulet ni l’échec', () => {

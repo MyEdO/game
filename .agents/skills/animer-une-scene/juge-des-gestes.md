@@ -20,6 +20,14 @@ Pour une revue légère, réutiliser les films et ne refaire que les prises touc
 Distinguer la vue spectateur et la vue du groupe. Pour chaque prise, préciser la méthode de lecture
 et les passages revus au ralenti. Si le premier examen se fait sur des planches, indiquer le pas
 entre les images et réserver le jugement du rythme à une lecture continue.
+Pour vérifier la reproductibilité, filmer deux exécutions indépendantes avec `--cadence-fixe`,
+le même navigateur, le même zoom et les mêmes effectifs. Vérifier les horodatages du flux décodé
+et comparer les débuts de chaque geste par pion dans `chronologie.changements`. Une classe peut
+changer sur la même image qu’une autre. Relever les décalages en images et les gestes absents.
+À 25 images/s, l’image n commence à (n − 1) × 40 ms dans le film. Examiner les deux prises
+autour de chaque écart. Conserver la moins bonne si le défaut reste visible sur l’une des deux.
+Un décodage intégral à vitesse réelle vérifie la cadence. Si le juge ne reçoit que des images,
+lui donner des suites jointives à la cadence source et distinguer ce qu’il a vu du rythme ressenti en lecture native.
 Quand une note minimale est demandée par critère, conserver chaque note. Une moyenne peut masquer
 un défaut. Pour un geste absent, joindre une autre prise du même rang où il apparaît.
 Pour produire les prises, suivre « Simuler et filmer deux bandes » dans `ajouter-un-effet`.

@@ -1,12 +1,12 @@
-import { randomUUID } from 'node:crypto'
-import { existsSync, linkSync, mkdirSync, rmSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { cadence, enregistrerSansEcraser, filmerACadenceFixe, optionsDeCapture, verifierLaDestination } from './film-a-cadence-fixe.mjs'
 
-async function filmer(film, combat, rapproche) {
-  if (!film.endsWith('.webm')) throw new Error('Le film doit porter l’extension .webm.')
-  if (existsSync(film)) throw new Error(`Ce fichier existe déjà : ${film}`)
+const finDuCombat = '.combat-ecran > :is(.ecran-plein, .gs-recit) [data-jeu]'
+
+async function filmer(film, combat, rapproche, cadenceFixe) {
+  verifierLaDestination(film)
   const { construireUnePage } = await import('../web/construire-une-page.mjs')
   const { pageServie, polices } = await import('./navigateur.mjs')
   const { chromium } = await import('playwright')
@@ -15,39 +15,73 @@ async function filmer(film, combat, rapproche) {
     racine: dirname(fileURLToPath(import.meta.url)), sortie, facade: '../../projets/malepierre/partie.ts',
     entree: 'film-de-bataille.ts', titre: 'Malepierre', theme: 'campagne',
   })
-  mkdirSync(dirname(film), { recursive: true })
-  const prise = join(dirname(film), `.${randomUUID()}.webm`)
-  const navigateur = await chromium.launch()
+  const navigateur = await chromium.launch(cadenceFixe ? optionsDeCapture : {})
   try {
     const erreurs = []
     const page = await pageServie(navigateur, { sortie, origine: 'http://malepierre.recette', erreurs }, [1280, 720], {}, 'body')
-    await page.waitForFunction(() => window.preparer)
+    await page.waitForFunction(() => window.preparer, undefined, { polling: 30 })
     const bilan = await page.evaluate((args) => window.preparer(...args), combat)
     await polices(page)
-    await page.screencast.start({ path: prise, size: page.viewportSize() })
-    try {
-      const echec = page.waitForEvent('pageerror', { timeout: 0 }).then((erreur) => { throw erreur })
-      const lecture = async () => {
-        await page.evaluate(() => window.rejouer())
-        if (rapproche) {
-          await page.locator('.champ-de-bataille').hover()
-          await page.mouse.wheel(0, -100)
-          await page.mouse.wheel(0, -100)
-          await page.mouse.move(1, 1)
+    if (cadenceFixe) {
+      if (erreurs.length) throw new Error(erreurs.join('\n'))
+      const demarrer = () => page.evaluate((zoom) => {
+        window.rejouer()
+        if (!zoom) return
+        const champ = document.querySelector('.champ-de-bataille')
+        const { x, y, width, height } = champ.getBoundingClientRect()
+        for (let i = 0; i < 2; i++) {
+          champ.dispatchEvent(new WheelEvent('wheel', {
+            clientX: x + width / 2, clientY: y + height / 2, deltaY: -100, bubbles: true, cancelable: true,
+          }))
         }
-        await page.waitForSelector('.combat-ecran > :is(.ecran-plein, .gs-recit) [data-jeu]', { timeout: 900_000 })
-        await page.waitForTimeout(1000)
-      }
-      await Promise.race([lecture(), echec])
-    } finally {
-      await page.screencast.stop()
+      }, rapproche)
+      const changements = []
+      let numero = 0
+      let precedent = ''
+      await filmerACadenceFixe(page, film, demarrer, async () => {
+        numero++
+        const [fin, etat] = await page.evaluate((selecteurFin) => {
+          const classes = ['en-marche', 'en-bond', 'frappe', 'cible', 'tire', 'esquive', 'couche']
+          const pions = document.querySelectorAll(`.pion:is(.${classes.join(',.')})`)
+          return [
+            !!document.querySelector(selecteurFin)?.getClientRects().length,
+            [...pions].map((pion) => [pion.dataset.id, [...pion.classList].filter((c) => classes.includes(c)).join('.')]),
+          ]
+        }, finDuCombat)
+        const signature = JSON.stringify(etat)
+        if (signature !== precedent) {
+          changements.push([numero, etat])
+          precedent = signature
+        }
+        return fin
+      })
+      bilan.chronologie = { imagesParSeconde: cadence, images: numero + cadence, changements }
+    } else {
+      await enregistrerSansEcraser(film, async (prise) => {
+        await page.screencast.start({ path: prise, size: page.viewportSize() })
+        try {
+          const echec = page.waitForEvent('pageerror', { timeout: 0 }).then((erreur) => { throw erreur })
+          const lecture = async () => {
+            await page.evaluate(() => window.rejouer())
+            if (rapproche) {
+              await page.locator('.champ-de-bataille').hover()
+              await page.mouse.wheel(0, -100)
+              await page.mouse.wheel(0, -100)
+              await page.mouse.move(1, 1)
+            }
+            await page.waitForSelector(finDuCombat, { timeout: 900_000 })
+            await page.waitForTimeout(1000)
+          }
+          await Promise.race([lecture(), echec])
+        } finally {
+          await page.screencast.stop()
+        }
+        if (erreurs.length) throw new Error(erreurs.join('\n'))
+      })
     }
-    if (erreurs.length) throw new Error(erreurs.join('\n'))
-    linkSync(prise, film)
     return bilan
   } finally {
     await navigateur.close()
-    rmSync(prise, { force: true })
   }
 }
 
@@ -55,13 +89,13 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     liste: { type: 'boolean' }, graine: { type: 'string' }, rang: { type: 'string' },
-    essais: { type: 'string' }, film: { type: 'string' }, rapproche: { type: 'boolean' },
+    essais: { type: 'string' }, film: { type: 'string' }, rapproche: { type: 'boolean' }, 'cadence-fixe': { type: 'boolean' },
   },
 })
 if (values.liste && !positionals.length && Object.keys(values).length === 1) {
   const { catalogueDesBandes } = await import('./bataille-de-malepierre.ts')
   for (const [bande, recrues] of Object.entries(catalogueDesBandes())) console.log(`${bande}:${recrues.join(',')}`)
-} else if (!values.liste && positionals.length === 2 && (values.film === undefined ? !values.rapproche : values.essais === undefined)) {
+} else if (!values.liste && positionals.length === 2 && (values.film === undefined ? !values.rapproche && !values['cadence-fixe'] : values.essais === undefined)) {
   const [groupe, ennemis] = positionals
   const rang = values.rang === undefined ? undefined : Number(values.rang)
   if (rang !== undefined && (!Number.isSafeInteger(rang) || rang < 1)) throw new Error('Le rang doit être un entier positif.')
@@ -71,7 +105,7 @@ if (values.liste && !positionals.length && Object.keys(values).length === 1) {
   if (!Number.isSafeInteger(essais) || essais < 1) throw new Error('Le nombre d’essais doit être un entier positif.')
   if (!Number.isSafeInteger(graine + (essais - 1))) throw new Error('La dernière graine dépasse la plage des entiers sûrs.')
   if (values.film !== undefined) {
-    const bilan = await filmer(values.film, [groupe, ennemis, graine, rang], values.rapproche)
+    const bilan = await filmer(values.film, [groupe, ennemis, graine, rang], values.rapproche, values['cadence-fixe'])
     console.log(JSON.stringify({ graine, groupe, ennemis, rang, ...bilan, film: values.film, rapproche: !!values.rapproche }))
   } else {
     const { bilanDeBataille, simulerBataille } = await import('./bataille-de-malepierre.ts')
@@ -81,5 +115,5 @@ if (values.liste && !positionals.length && Object.keys(values).length === 1) {
     }
   }
 } else {
-  throw new Error('Usage : npm run malepierre:bataille -- --liste | <groupe> <ennemis> [--rang N] [--graine 1] [--essais N | --film chemin.webm [--rapproche]]')
+  throw new Error('Usage : npm run malepierre:bataille -- --liste | <groupe> <ennemis> [--rang N] [--graine 1] [--essais N | --film chemin.webm [--rapproche] [--cadence-fixe]]')
 }

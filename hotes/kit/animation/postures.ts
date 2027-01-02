@@ -12,6 +12,7 @@ import {
   angleSurLEpaule,
   appuisDe,
   bassinPose,
+  entre as interpoler,
   epauleDeProfil, epauleLevee,
   hauteurDuCorps,
   jambesJouees,
@@ -57,6 +58,8 @@ export interface Posture {
   tour: number;
   /** Vraie de celle qu'a prise `saisir` : ses mains sont déjà à leur place. */
   saisie?: true;
+  /** Part de la prise au choc que conservent le bras et son arme pendant le recul. */
+  gardeDuBras?: number;
 }
 const DEBOUT: Posture = { tour: 0, quitte: 0, barre: 0, etrier: 0, surLeFut: [0, 0], fond: [0], pres: [0], bassin: [0, 0], penche: 0, hoche: 0, torse: 0, arme: [150, 0.85, 20], libre: [172, 0.95] };
 export const POSTURES = {
@@ -222,8 +225,15 @@ function aSaPlace(corps: Corps, [direction, loin, angle = 0, plusBas = 0]: Prise
 const passe = (rythme: Rythme, suivant?: Rythme) => (rythme === 'vole' || rythme === 'tombe') && (suivant === 'vole' || suivant === 'jete');
 /** Ce qui dure du choc du dernier temps où `jeu` s'est arrêté net avant `ms`, hors d'une garde qu'il retrouve : son poids, de 0 à 1, puis ce qu'il en balance, de -1 à 1. */
 function secousse(jeu: readonly Temps[], ms: number): readonly [poids: number, ressort: number] {
-  const secs = jeu.filter(([de, , nom, r, retouches], i) => de <= ms && r && r !== 'doux' && (nom !== 'garde' || retouches) && !passe(r, jeu[i + 1]?.[3]) && !retouches?.saisie), [t, , , rythme] = secs[secs.length - 1] ?? [-Infinity], force = rythme === 'sec' ? 1 : rythme === 'vole' || rythme === 'tombe' ? 0.8 : 0.45, age = ms - t;
-  return age > 700 ? [0, 0] : [force * Math.sin(Math.PI * borne(age / 190)) , force * Math.exp(-age / 150) * Math.sin(age / 42)];
+  for (let i = jeu.length - 1; i >= 0; i--) {
+    const [de, x, nom, r, retouches] = jeu[i], suite = jeu[i + 1];
+    if (de > ms || !r || r === 'doux' || (nom === 'garde' && !retouches) || passe(r, suite?.[3]) || retouches?.saisie) continue;
+    /** Un même arrêt tenu au fer ne donne qu’un rebond, quand il lâche. */
+    if (r === 'sec' && suite?.[3] === r && suite[2] === nom && suite[1] === x) return [0, 0];
+    const force = r === 'sec' ? 1 : r === 'vole' || r === 'tombe' ? 0.8 : 0.45, age = ms - de;
+    return age > 700 ? [0, 0] : [force * Math.sin(Math.PI * borne(age / 190)), force * Math.exp(-age / 150) * Math.sin(age / 42)];
+  }
+  return [0, 0];
 }
 
 /** L'écart des pieds, en hauteurs de hanche, d'où l'on ne passe pas un pas sans plier les genoux. */
@@ -237,7 +247,7 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
   const arc = objet === 'arme' && !!corps.arme?.corde;
   const suivant = jeu.findIndex(([t]) => t > ms), b = jeu[suivant < 0 ? jeu.length - 1 : suivant], a = suivant < 0 ? b : jeu[Math.max(0, suivant - 1)];
   const u = a === b ? 1 : fenetre(ms, a[0], b[0]), loi = RYTHMES[b[3] ?? 'doux'], aGauche = versLaGauche !== ms >= demiTour, sens = aGauche ? -1 : 1, H = -corps.hanche, visage = impose ?? visageEntre(a[2], b[2], u, humeur), ecart = ecartDesPieds(corps), aLEcu = !!corps.deCote?.pieces.some(({ nom }) => nom === 'bouclier'), auFond = !arc && !aLEcu && tientAuFond(corps);
-  const [A, B] = [a, b].map(([, , nom, , retouches]): Posture => {
+  const posture = ([, , nom, , retouches]: Temps): Posture => {
     const enGarde = nom === 'garde' && !arc && corps.deCote ? (objet === 'arme' ? gardeDe(corps) : !objet && corps.deCote.voute ? GRIFFES : null) : null;
     const p: Posture = { ...DEBOUT, ...POSTURES[nom], ...(arc && corps.deCote?.voute ? ARC_DU_VOUTE[nom] : {}), ...(nom === 'fente' && corps.deCote?.voute ? { arme: AU_VENTRE } : {}), ...(enGarde ? { arme: enGarde.arme, libre: enGarde.libre } : {}) }, deux = enNombres((enGarde && 'deux' in enGarde ? enGarde.deux : A_DEUX_MAINS[nom]) ?? p.arme);
     const q = { ...p, arme: enNombres(p.arme).map((v, i) => v + (deux[i] - v) * aDeuxMains) as unknown as Prise, ...(aLEcu ? { libre: AU_BOUCLIER[nom] ?? p.libre } : auFond ? { libre: SON_OBJET[nom] ?? p.libre } : arc ? { libre: A_L_ARC[nom] ?? p.libre } : {}), ...retouches };
@@ -246,6 +256,14 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
     if (arc || q.saisie || q.barre) return q;
     const [direction, loin, angle, plusBas = 0] = aSaPlace(corps, q.arme);
     return { ...q, arme: [direction, loin, angle, plusBas || (aDeuxMains > 0 && angle! < 0 && LEVEES.has(nom) ? corps.arme!.sousLePoing - ecartDesMains * longueurDuBras(corps.bras![1]) - TALON : 0)] };
+  };
+  const [A, B] = [a, b].map((temps): Posture => {
+    const p = posture(temps), part = p.gardeDuBras;
+    if (!part || objet !== 'arme' || arc) return p;
+    let i = jeu.indexOf(temps);
+    while (i > 0 && jeu[i][4]?.gardeDuBras) i--;
+    const garde = posture(jeu[i]), [d, l, angle = 0, prise] = p.arme, [de, loin, depart = 0] = garde.arme;
+    return { ...p, arme: [interpoler(d, de, part), interpoler(l, loin, part), interpoler(angle, depart + garde.penche - p.penche, part), prise] };
   });
   /** Qui revient posément d'une fente ramène son poids d'abord : son pied ne se lève qu'ensuite. */
   const revient = loi === adoucie && Math.max(Math.abs(B.fond[0] - A.fond[0]), Math.abs(B.pres[0] - A.pres[0])) > 0.2;
@@ -262,13 +280,18 @@ export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle
   /** Ce dont un pied change de place dans la scène, vers son côté. */
   const change = (cle: 'fond' | 'pres') => (sens * (b[1] - a[1])) / (H * echelle) + (B[cle][0] - A[cle][0]) * ecart;
   /** Qui change posément de place ne quitte pas le sol : ses pieds partent l'un après l'autre, le premier du côté où il va. */
-  const lUnApresLAutre = loi === adoucie && Math.min(Math.abs(change('fond')), Math.abs(change('pres'))) > 0.015, versOu = (change('fond') + change('pres') > 0) === (change('pres') - change('fond') > 0.02) ? 'pres' : 'fond';
+  const surUnPied = loi === adoucie && !!(A.fond[1] || B.fond[1]) !== !!(A.pres[1] || B.pres[1]);
+  const lUnApresLAutre = loi === adoucie && !surUnPied && Math.min(Math.abs(change('fond')), Math.abs(change('pres'))) > 0.015, versOu = (change('fond') + change('pres') > 0) === (change('pres') - change('fond') > 0.02) ? 'pres' : 'fond';
   /** L'écart de ses pieds quand `cle` a passé son pas et que l'autre attend : trop grand, il s'affaisserait entre deux ; il ramène alors l'autre d'abord. */
   const entreDeux = (cle: 'fond' | 'pres') => (A.fond[0] - A.pres[0]) * ecart + (cle === 'fond' ? change('fond') : -change('pres')), autre = versOu === 'fond' ? 'pres' : 'fond', premier = Math.abs(entreDeux(versOu)) > GRAND_ECART && Math.abs(entreDeux(autre)) < GRAND_ECART ? autre : versOu;
   /** Un pied va de sa place posée à la suivante, au sol de la scène, et se lève s'il change de place ; un mouvement continu qui dit de combien il se lève le mène d'un arc à l'autre. */
   const pied = (cle: 'fond' | 'pres', i: 0 | 1) => {
-    const k = lUnApresLAutre ? adoucie(borne((u - (cle === premier ? 0.2 : 0.58)) / 0.4)) : a_(cle), [v, w] = [A[cle], B[cle]].map(enNombres), [x0, x1] = [a[1] + sens * v[0] * ecart * H * echelle, b[1] + sens * w[0] * ecart * H * echelle], pas = Math.abs(x1 - x0) / (H * echelle);
-    return { x: piedDebout(corps, i) + (sens * (x0 + (x1 - x0) * k - x)) / echelle, leve: H * (loi === RYTHMES.vole && (v[1] || w[1]) ? v[1] < w[1] ? v[1] + (w[1] - v[1]) * Math.sin((Math.PI * k) / 2) : w[1] + (v[1] - w[1]) * Math.cos((Math.PI * k) / 2) : v[1] + (w[1] - v[1]) * k + Math.min(loi === adoucie ? 0.11 : 0.14, 0.6 * Math.max(0, pas - 0.01)) * Math.sin(Math.PI * k)), angle: Math.min(talonLeve(corps, i), RAD * (v[2] + (w[2] - v[2]) * (lUnApresLAutre && cle !== premier || revient && pas < 0.2 ? adoucie(borne(u / 0.3)) : k))) };
+    const k = surUnPied ? a_('bassin') : lUnApresLAutre ? adoucie(borne((u - (cle === premier ? 0.2 : 0.58)) / 0.4)) : a_(cle);
+    const [v, w] = [A[cle], B[cle]].map(enNombres), [x0, x1] = [a[1] + sens * v[0] * ecart * H * echelle, b[1] + sens * w[0] * ecart * H * echelle], pas = Math.abs(change(cle));
+    /** Sur une jambe, le pied porteur accompagne le bassin au sol et l'autre suit la hauteur du geste. */
+    const arcDuPas = surUnPied ? 0 : Math.min(loi === adoucie ? 0.11 : 0.14, 0.6 * Math.max(0, pas - 0.01)) * Math.sin(Math.PI * k);
+    const leve = loi === RYTHMES.vole && (v[1] || w[1]) ? v[1] < w[1] ? v[1] + (w[1] - v[1]) * Math.sin((Math.PI * k) / 2) : w[1] + (v[1] - w[1]) * Math.cos((Math.PI * k) / 2) : v[1] + (w[1] - v[1]) * k + arcDuPas;
+    return { x: piedDebout(corps, i) + (sens * (x0 + (x1 - x0) * k - x)) / echelle, leve: H * leve, angle: Math.min(talonLeve(corps, i), RAD * (v[2] + (w[2] - v[2]) * (lUnApresLAutre && cle !== premier || revient && pas < 0.2 ? adoucie(borne(u / 0.3)) : k))) };
   };
   const [bx, by] = entre('bassin'), [droit] = entre('penche'), penche = droit + sanglots(a[2], b[2], ms), [hoche] = entre('hoche'), [torse] = entre('torse'), couche = Math.min(1, Math.abs(penche) / 80);
   /** Le choc d'un coup porté ou d'une chute : tout son poids s'écrase, rebondit et se pose. */

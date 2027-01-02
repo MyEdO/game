@@ -98,6 +98,12 @@ reproductibles avec `npm run malepierre:bataille --`, à compléter par `--film`
 Retenir la graine d’une rencontre où le geste recherché se produit. Remplacer `--essais 3` par
 `--film dist/essai.webm` pour enregistrer ce combat sans son avec Chromium.
 Ajouter `--rapproche` pour avancer de deux crans de zoom comme en jeu. Choisir un fichier neuf pour chaque prise.
+Pour une comparaison en mouvement, ajouter `--cadence-fixe` à `--film`. Chromium avance son horloge
+par pas de 40 ms et FFmpeg encode les images à 25 images/s. Le calcul peut prendre plus longtemps que
+la projection. Le bilan JSON contient alors `chronologie`. Les entrées de `changements` donnent le numéro
+d’image à partir de 1 et les pions dont la marche, le bond, la réaction ou la position au sol sont signalés
+à cet instant. Chaque nouvelle entrée remplace la précédente. Le champ `images` inclut une seconde finale.
+Un état de pion aide à retrouver un geste. Seule l’image montre où passent l’arme et les appuis.
 Faire noter la vidéo avec `.agents/skills/animer-une-scene/juge-des-gestes.md`.
 Comparer à graine et effectifs identiques, notamment le départ du trait, les occultations au contact
 et le retour en garde. Un sort annoncé peut échouer. Lire le résultat à l’écran avant de juger l’impact.
