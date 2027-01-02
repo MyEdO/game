@@ -851,7 +851,7 @@ export function auditFaitages(scene: Scene, cat: Catalogue = catalogueDuProcessu
   return out;
 }
 
-/** Famille 14 (#6529) — arête d'une façade couronnée (apparence à `parapet`) sans mur d'arête à son étage, dont aucune
+/** Famille 15 (#6529) — arête d'une façade couronnée (apparence à `parapet`) sans mur d'arête à son étage, dont aucune
  *  des deux cases ne domine l'autre d'un pas : elle ne porte pas de crête (`cretesDesFacades`). */
 function auditCouronnes(scene: Scene, cat: Catalogue = catalogueDuProcessus()): PlanDefect[] {
   const couronnees = new Set(cretesDesFacades(scene, cat).map((c) => edgeKey(c.arete)));

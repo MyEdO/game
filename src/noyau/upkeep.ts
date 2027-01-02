@@ -80,6 +80,7 @@ import { harmoniserLesBetes } from './dressage';
 import type { Get, Set } from './flowTypes';
 import { soignerLesCompagnies } from './medicFlow';
 import { compteOuvert, compterLaDepense, trainDeVieCompte } from '../engine/trainDeVie';
+import { affronterLesManques } from './encounterPsychFlow';
 import { eprouverLaRegion } from './maladiesDeRegion';
 import { EVT, bus } from './bus';
 import { compagnieParId } from './compagnies';
@@ -94,7 +95,7 @@ const passerLAube = (ent: Entretien, d: number): void => {
     const { heros } = entree.membre;
     const borne = lieuALaBorne(entree.membre, aube);
     if (absent(ent, heros) || d <= vecuDe(ent, heros.id).aube) continue;
-    // LDB 18 l.294 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15
+    // LDB 18 l.294
     const service = borne ? entree.services.get(borne) : undefined;
     if (borne && (!service?.couchage || aubeApresNuits(borne.depuis, 1, ent.cat) > aube)) continue;
     const prise = service?.couchage ? { lodging: service.couchage, food: 'rien' } as const : null;
@@ -126,7 +127,7 @@ const passerLAube = (ent: Entretien, d: number): void => {
   ent.lines.push(...fireWakeTriggers(ent.get, ent.set, dormeurs, aube));
   camper(ent, d, aube);
 };
-/** Les Tests du camp de chaque compagnie au monde ; une compagnie en mer (`estEnMer`) dort à bord, et le groupe à l'intérieur d'un établissement (`aLInterieur`) ne campe pas. LDB 09 l.552 ; MDG 15 l.9 ; Lustria 83 l.17 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17 */
+/** Les Tests du camp de chaque compagnie au monde ; une compagnie en mer (`estEnMer`) dort à bord, et le groupe à l'intérieur d'un établissement (`aLInterieur`) ne campe pas. LDB 09 l.552 ; MDG 15 l.9 ; Lustria 83 l.17 */
 const camper = (ent: Entretien, d: number, aube: number): void => {
   for (const compagnie of ent.compagniesAuMonde) {
     if (estEnMer(ent.get(), compagnie, ent.cat)) continue;
@@ -258,6 +259,7 @@ export function runDailyUpkeep(get: Get, set: Set, opts: OptionsDeLEntretien): L
   // Ce qu'une aube déjà passée a posé peut être échu à l'heure courante.
   lines.push(...purgeClockEffects(get, set));
   if (entretienDu) for (const id of ent.compagniesAuMonde) eprouverLaRegion(get, set, id);
+  if (entretienDu) affronterLesManques(get, set);
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   // les dissipations du jour font partie du bilan affiché ; MyEdO/game#5585
   return [...(entretienDu ? [...purged, ...reprendreLesDissipations(get, set)] : []), ...lines].filter(({ actorId }) => actorId === undefined
