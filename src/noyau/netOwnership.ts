@@ -571,8 +571,8 @@ export function siegeDuGesteDeFenetre(geste: GesteDeFenetreDeclare<QuiValideLaFe
 
 /** Le choix d'une fenêtre (`fenetreChoisir`), par ce que sa déclaration nomme (`CHOIX_DES_FENETRES`) : le siège du propriétaire de
  *  la fenêtre nommée, pas celui de la modale prioritaire (`modalOwnerOf`), sur une rangée celui de son héros (`pid`, 4ᵉ
- *  argument), et celui du combattant que la valeur nomme (`porteurDeLaValeur` : la Chance dépensée à agir en premier, LDB 17
- *  l.25 ; la visée du Tir rapide, LDB 11 l.97-103). */
+ *  argument), et celui du combattant que la valeur nomme (`porteurDeLaValeur` : la Chance dépensée à agir en premier,
+ *  LDB 17 l.25 ; la visée du Tir rapide, LDB 11 l.97-103). */
 export const siegeDuChoix: RegleDeSiege = (s, seat, [fenetre, axe, valeur, pid]) => {
   const declaration = declarationDuChoix(fenetre, axe);
   const registre = fenetreDuRegistre(fenetre);
