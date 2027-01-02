@@ -16,12 +16,12 @@ it('un secteur bien bâti n’a rien à redire ; ses passages ôtés, ses pièce
   expect(signalementsDesInterieurs({ scene: mures, autour }, cat)).not.toEqual([]);
 });
 
-it('une maison d’office a un lit et son atelier un poste ; sans place où dormir ni travailler, il le signale', () => {
+it('un logis d’office a un lit et un atelier un poste ; sans place où dormir ni travailler, il le signale', () => {
   const porte = { type: 'porteDeFacade' as const, modele: 'cintree' as const, cote: 2, x: 0, largeurM: 1, hauteurM: 2.1, z: 0.1, couleur: '#999183', teinte: '#70472f' };
-  const e = maison('forge', rectangle(0, 0, 9, 8), [porte]), scene = sceneDe(40, [{ ...e, batisseur: { ...(e.batisseur as Maison), metier: 'forgeron' } }]);
+  const e = maison('forge', rectangle(0, 0, 9, 8), [porte]), scene = sceneDe(40, [{ ...e, batisseur: { ...(e.batisseur as Maison), metier: 'forgeron' } }, maison('logis', rectangle(12, 0, 21, 8), [porte])]);
   const sans = (usage: string) => ({ ...cat, 'props.json': cat['props.json'].map((p) => (p.places ? { ...p, places: p.places.filter((q) => q.usage !== usage) } : p)) });
   expect(signalementsDesInterieurs({ scene, autour: [] }, cat)).toEqual([]);
-  expect(signalementsDesInterieurs({ scene, autour: [] }, sans('dormir'))).toEqual(['Dans la maison « forge », on n’atteint aucun lit.']);
+  expect(signalementsDesInterieurs({ scene, autour: [] }, sans('dormir'))).toEqual(['Dans la maison « logis », on n’atteint aucun lit.']);
   expect(signalementsDesInterieurs({ scene, autour: [] }, sans('travailler'))).toEqual([expect.stringContaining('L’atelier de « forge »')]);
 });
 

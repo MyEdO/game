@@ -16,6 +16,8 @@ export interface VilleHabitee {
   gens: readonly HabitantDeVille[];
   locaux: ReadonlyMap<string, LocalDeVille>;
   point: (ref: RefDeTenue) => PointDeVille | undefined;
+  /** Les étals d'un marché, par son adresse. */
+  etals: (adresse: string) => readonly RefDeTenue[];
   evenements: readonly EvenementTenu[];
   cat: Catalogue;
 }
@@ -24,11 +26,23 @@ export interface VilleHabitee {
 const ALLURE_M_S = 1.28, DETOUR = 1.3;
 /** Un arrêt de tournée (min), au moins et au plus. */
 const ARRET_MIN = 1, ARRET_MAX = 4;
+/** Les sorties qui se font dehors, devant les lieux où l'on va ; `enRoute`, on y va de l'un à l'autre, d'un arrêt au suivant. */
+const DEHORS: Partial<Record<Sortie, { enRoute: boolean }>> = { marche: { enRoute: true }, promenade: { enRoute: true }, jeu: { enRoute: false } };
+/** Ceux qui se voient devant une porte, sur une adresse qu'aucune maison ne sert, devant un logis ou un étal ; les suivants sont dedans. */
+const DEVANT_UNE_PORTE = 12, EN_PLEIN_AIR = 60, DEVANT_UN_LOGIS = 5;
+
+/** Combien se voient devant un lieu de la ville aux `locaux` donnés. */
+export function placesDevant(locaux: Iterable<LocalDeVille>): (ref: RefDeTenue) => number {
+  const servies = new Set([...locaux].map((l) => l.adresse));
+  return (ref) => ('adresse' in ref ? servies.has(ref.adresse) ? DEVANT_UNE_PORTE : EN_PLEIN_AIR : DEVANT_UN_LOGIS);
+}
 
 /** Un lieu tenu, et ceux qui l'occupent d'office : ses habitants, ses postes, ceux qui y passent en tournée. Ceux qui y sortent prennent les
  *  `places` qui restent, à partir de `premiere`. */
 interface Site {
   ref: RefDeTenue;
+  /** L'on s'y tient devant, et non dedans. */
+  dehors?: boolean;
   point?: PointDeVille;
   local?: LocalDeVille;
   habitants: string[];
@@ -58,7 +72,7 @@ const cleDe = (ref: RefDeTenue): string => 'local' in ref ? 'l' + ref.local : 'a
 /** La place du `rang`-ième debout d'un lieu. */
 function debout(ref: RefDeTenue, rang: number): Ou {
   if ('local' in ref) return { local: ref.local, usage: 'debout', rang };
-  return 'adresse' in ref ? { adresse: ref.adresse, rang } : { place: ref.place };
+  return 'adresse' in ref ? { devant: ref, rang } : { place: ref.place };
 }
 
 /** La place du `rang`-ième à table ou au repos d'un lieu : un siège, puis debout. */
@@ -92,7 +106,7 @@ function croisementsDesEmplois(cat: Catalogue) {
 }
 
 /** Les liens de chaque habitant, par id, les places d'office réparties : elles ne dépendent pas du jour. */
-const liensDeLaVille = memoParIdentite(({ gens, locaux, point, evenements, cat }: VilleHabitee): Liens[] => {
+const liensDeLaVille = memoParIdentite(({ gens, locaux, point, etals, evenements, cat }: VilleHabitee): Liens[] => {
   const sites = new Map<string, Site>();
   const siteDe = (ref: RefDeTenue): Site => {
     const cle = cleDe(ref);
@@ -100,6 +114,15 @@ const liensDeLaVille = memoParIdentite(({ gens, locaux, point, evenements, cat }
     if (!site) sites.set(cle, site = { ref, point: point(ref), ...('local' in ref && { local: locaux.get(ref.local) }), habitants: [], postes: [], passants: [], premiere: 0, places: 0 });
     return site;
   };
+  /** Devant un local ou une place, un site à part de celui de qui le tient. */
+  const devant = (ref: RefDeTenue): Site => {
+    if ('adresse' in ref) return siteDe(ref);
+    const cle = 'd' + cleDe(ref);
+    let site = sites.get(cle);
+    if (!site) sites.set(cle, site = { ref, point: point(ref), dehors: true, habitants: [], postes: [], passants: [], premiere: 0, places: 0 });
+    return site;
+  };
+  const combienDevant = placesDevant(locaux.values());
   /** Par adresse, le local qui la sert et offre le plus de `places`. */
   const aLAdresse = (places: 'personnes' | 'postes' | 'assises') => {
     const meilleurs = new Map<string, LocalDeVille>();
@@ -109,7 +132,13 @@ const liensDeLaVille = memoParIdentite(({ gens, locaux, point, evenements, cat }
       return siteDe(local ? { local: local.id } : ref);
     };
   };
-  const ouDormir = aLAdresse('personnes'), ouTravailler = aLAdresse('postes'), ouSortir = aLAdresse('assises');
+  const ouDormir = aLAdresse('personnes'), ouTravailler = aLAdresse('postes'), sAsseoir = aLAdresse('assises');
+  /** Les lieux d'une sortie : au marché, ses étals, chacun commençant par le sien. */
+  const ouSortir = (id: string, sortie: Sortie, refs: readonly RefDeTenue[]): readonly Site[] => {
+    if (!DEHORS[sortie]) return refs.map(sAsseoir);
+    const etalages = sortie === 'marche' ? refs.flatMap((ref) => ('adresse' in ref ? etals(ref.adresse) : [])) : [], premier = hash32('etal', id) % (etalages.length || 1);
+    return [...etalages.slice(premier), ...etalages.slice(0, premier), ...refs].map(devant);
+  };
   const tries = [...gens].sort((a, b) => (a.id < b.id ? -1 : 1));
   const passer = (site: Site, id: string) => { if (!site.passants.includes(id)) site.passants.push(id); };
   const partsDe = new Map<string, { evenement: EvenementTenu; allee: readonly RefDeTenue[] | Extract<Ou, { derriere: string }> }[]>();
@@ -127,7 +156,7 @@ const liensDeLaVille = memoParIdentite(({ gens, locaux, point, evenements, cat }
   const rangDuPoste = new Map<string, Map<Site, number>>(), seCroisent = croisementsDesEmplois(cat);
   for (const h of tries) {
     ouDormir(h.logis).habitants.push(h.id);
-    for (const refs of Object.values(h.habitudes)) refs.forEach(ouSortir);
+    for (const [sortie, refs] of Object.entries(h.habitudes)) ouSortir(h.id, sortie as Sortie, refs);
     for (const site of lieuxDe.get(h.id)!.tournee) passer(site, h.id);
     for (const { evenement, allee } of partsDe.get(h.id) ?? []) for (const ref of 'derriere' in allee ? [] : allee.length ? allee : [{ adresse: evenement.adresse }]) passer(siteDe(ref), h.id);
   }
@@ -143,8 +172,12 @@ const liensDeLaVille = memoParIdentite(({ gens, locaux, point, evenements, cat }
   }
   for (const site of sites.values()) {
     const { ref, local, habitants, postes, passants } = site;
+    if (site.dehors) {
+      site.places = combienDevant(ref);
+      continue;
+    }
     site.premiere = 'local' in ref ? Math.min(habitants.length, local?.assises ?? 0) : habitants.length + postes.length + passants.length;
-    site.places = 'local' in ref ? (local?.assises ?? 0) - site.premiere : Infinity;
+    site.places = ('local' in ref ? local?.assises ?? 0 : combienDevant(ref)) - site.premiere;
   }
   const auPoste = (site: Site, rang: number): Ou => {
     const { ref, habitants } = site, postes = site.local?.postes ?? 0;
@@ -162,7 +195,7 @@ const liensDeLaVille = memoParIdentite(({ gens, locaux, point, evenements, cat }
       postes: postes.map((site) => ({ site, ou: auPoste(site, rangDuPoste.get(id)!.get(site)!) })),
       tournee: tournee.map((site) => auPassage(site, id)),
       hors: emploi !== undefined && 'hors' in emploi,
-      sorties: Object.fromEntries(Object.entries(habitant.habitudes).map(([sortie, refs]) => [sortie, refs.map(ouSortir)])),
+      sorties: Object.fromEntries(Object.entries(habitant.habitudes).map(([sortie, refs]) => [sortie, ouSortir(id, sortie as Sortie, refs)])),
       parts: (partsDe.get(id) ?? []).map(({ evenement: { id: evenement, adresse, debut, fin }, allee }): Part => {
         const site = siteDe({ adresse });
         if ('derriere' in allee) return { id: evenement, debut, fin, tenue: { site, ou: allee } };
@@ -171,6 +204,9 @@ const liensDeLaVille = memoParIdentite(({ gens, locaux, point, evenements, cat }
     };
   });
 });
+
+/** La durée (min) du `pas`-ième arrêt d'une tournée ou d'une promenade commencée à `debut`. */
+const unArret = (id: string, debut: number, pas: number) => ARRET_MIN + hash32(id, debut, pas) % (ARRET_MAX - ARRET_MIN + 1);
 
 /** La durée (min) du chemin d'un lieu à l'autre. */
 function trajet(de: Site | undefined, vers: Site): number {
@@ -220,11 +256,13 @@ export function journeeDeLaVille(ville: VilleHabitee, jour: number): ReadonlyMap
     const { id } = m.liens.habitant, moment = m.moments[m.i], premier = hash32('tournee', id);
     for (let pas = 0; m.libre < moment.fin; pas++) {
       const { site, ou } = tournee[(premier + pas) % tournee.length], arrivee = aller(m, site, moment.fin);
-      const depart = tournee.length > 1 ? Math.min(moment.fin, arrivee + ARRET_MIN + hash32(id, moment.debut, pas) % (ARRET_MAX - ARRET_MIN + 1)) : moment.fin;
+      const depart = tournee.length > 1 ? Math.min(moment.fin, arrivee + unArret(id, moment.debut, pas)) : moment.fin;
       tenir(m, arrivee, depart, ou);
       m.libre = depart;
     }
   };
+  /** Va-t-on d'un de ces `sites` à l'autre, le temps de la sortie ? */
+  const flaner = (sortie: Sortie, sites: readonly Site[]) => DEHORS[sortie]?.enRoute === true && sites.length > 1;
   /** Le moment en cours de `m`, s'il ne dépend de personne d'autre ; `false` : une sortie, dont l'arrivée s'attend. */
   const vivre = (m: Marche, rang: number): boolean => {
     const { liens } = m, moment = m.moments[m.i];
@@ -233,12 +271,13 @@ export function journeeDeLaVille(ville: VilleHabitee, jour: number): ReadonlyMap
       if (tournee) tourner(m, tournee);
       else seTenir(m, tenue);
     } else if (estUneSortie(moment.role)) {
-      const site = liens.sorties[moment.role]?.[m.choix], arrivee = site && m.libre + trajet(m.ici, site);
-      if (arrivee === undefined || arrivee >= Math.min(moment.fin, fin)) seTenir(m, liens.table);
-      else {
+      const sites = liens.sorties[moment.role] ?? [], flane = flaner(moment.role, sites), site = sites[flane ? m.choix % sites.length : m.choix];
+      const arrivee = site && m.libre + trajet(m.ici, site);
+      if (arrivee !== undefined && arrivee < Math.min(moment.fin, fin)) {
         arrivees[Math.max(0, arrivee - bascule)].push(rang);
         return false;
       }
+      if (!flane || !m.choix) seTenir(m, liens.table);
     } else if (moment.role === 'dormir') seTenir(m, liens.lit);
     else if (moment.role === 'logis' || moment.role === 'repas') seTenir(m, liens.table);
     else if (liens.hors) {
@@ -269,7 +308,7 @@ export function journeeDeLaVille(ville: VilleHabitee, jour: number): ReadonlyMap
   for (const arrives of arrivees) {
     while (arrives.length) {
       for (const rang of arrives.splice(0).sort((a, b) => a - b)) {
-        const m = marches[rang], moment = m.moments[m.i], site = m.liens.sorties[moment.role as Sortie]![m.choix];
+        const m = marches[rang], moment = m.moments[m.i], sites = m.liens.sorties[moment.role as Sortie]!, flane = flaner(moment.role as Sortie, sites), site = sites[flane ? m.choix % sites.length : m.choix];
         const arrivee = aller(m, site, moment.fin);
         let pris = departs.get(site);
         if (!pris) departs.set(site, pris = { places: [], premier: Infinity });
@@ -279,11 +318,13 @@ export function journeeDeLaVille(ville: VilleHabitee, jour: number): ReadonlyMap
           pris.places[place] = Infinity;
           pris.premier = pris.places.reduce((a, b) => Math.min(a, b), Infinity);
         }
-        if (place < site.places) {
-          const depart = pris.places[place] = departDe(m, site);
+        if (flane || place < site.places) {
+          const depart = pris.places[place] = flane ? Math.min(moment.fin, arrivee + unArret(m.liens.habitant.id, moment.debut, m.choix)) : departDe(m, site);
           pris.premier = Math.min(pris.premier, depart);
-          tenir(m, arrivee, depart, 'local' in site.ref ? { local: site.ref.local, usage: 'asseoir', rang: site.premiere + place } : debout(site.ref, site.premiere + place));
+          tenir(m, arrivee, depart, 'local' in site.ref && !site.dehors ? { local: site.ref.local, usage: 'asseoir', rang: site.premiere + place } : { devant: site.ref, rang: site.premiere + place });
           m.libre = depart;
+        }
+        if (flane ? m.libre >= moment.fin : place < site.places) {
           m.i++;
           m.choix = 0;
         } else m.choix++;

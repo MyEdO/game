@@ -14,6 +14,7 @@ const habitant = (id: string, menage: string, logis: string, h: Partial<Habitant
 const ENFANT = { vie: 'enfant', journees: ['enfant'], emploi: undefined };
 const ARMES = { emploi: { ou: [{ adresse: 'porte' }], armes: { lieu: 'q', poste: 'guet' as const } }, vie: 'guet' };
 const VILLE: VillePeuplee = {
+  etals: () => [],
   cat: catalogueDuProcessus(), locaux: new Map(LOCAUX.map((l) => [l.id, l])), evenements: [{ id: 'ronde', adresse: 'porte', debut: 480, fin: 720, tournee: [{ adresse: 'porte' }, { adresse: 'pont' }], gens: new Map([['garde-a', undefined], ['garde-b', undefined]]) }],
   point: (ref) => ('local' in ref ? LOCAUX.find(({ id }) => id === ref.local)?.acces : 'adresse' in ref && ['porte', 'pont', 'hopital'].includes(ref.adresse) ? { x: 150, z: 40 } : undefined),
   gens: [

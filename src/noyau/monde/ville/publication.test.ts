@@ -42,7 +42,7 @@ describe('Les gens publiés d’une ville', () => {
   });
 
   it('se tiennent à leur rang devant une adresse', () => {
-    expect([0, 1].map((rang) => ouverte.placeDe(a(`bas/porteur/${rang}`, 10))?.devant)).toEqual([{ adresse: 'puits', rang: 0 }, { adresse: 'puits', rang: 1 }]);
+    expect([0, 1].map((rang) => ouverte.placeDe(a(`bas/porteur/${rang}`, 10))?.devant)).toEqual([{ ref: { adresse: 'puits' }, rang: 0 }, { ref: { adresse: 'puits' }, rang: 1 }]);
   });
 
   it('vont de leur porte à l’adresse par la rue, sans traverser de maison', () => {

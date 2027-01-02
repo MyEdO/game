@@ -4,7 +4,7 @@ import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { estUneSortie } from '../../../data/schemas/grammaire/journee-type';
 import journeesTypes from '../../../data/journees-types.json';
 import { fromDate, MINUTES_PER_DAY } from '../../../engine/clock';
-import type { HabitantDeVille, LocalDeVille, MomentTenu, Ou } from './gens';
+import type { HabitantDeVille, LocalDeVille, MomentTenu, Ou, RefDeTenue } from './gens';
 import { momentsDuJour } from './journees';
 import { journeeDeLaVille, tenuA, type VilleHabitee } from './presences';
 
@@ -16,15 +16,16 @@ const LOCAUX = new Map([
   local('atelier', 100, { postes: 12, assises: 2 }), local('porte', 900, { postes: 1, assises: 0 }), local('ours', 300, { assises: 5, postes: 2 }), local('lune', 700, { assises: 4 }),
 ].map((l) => [l.id, l] as const));
 const HABITUDES: HabitantDeVille['habitudes'] = {
-  taverne: [{ local: 'ours' }, { local: 'lune' }], temple: [{ adresse: 'temple' }], marche: [{ place: 'halle' }], promenade: [{ place: 'pont' }, { adresse: 'quai' }], jeu: [{ place: 'pre' }],
+  taverne: [{ local: 'ours' }, { local: 'lune' }], temple: [{ adresse: 'temple' }], marche: [{ adresse: 'halle' }], promenade: [{ place: 'pont' }, { adresse: 'quai' }], jeu: [{ place: 'pre' }],
 };
-const POINTS: Record<string, number> = { temple: 500, halle: 350, pont: 800, quai: 820, pre: 50, puits: 200 };
+const ETALS: RefDeTenue[] = [{ place: 'drapier' }, { place: 'potier' }];
+const POINTS: Record<string, number> = { temple: 500, halle: 350, pont: 800, quai: 820, pre: 50, puits: 200, drapier: 360, potier: 380 };
 
 const habitant = (id: string, logis: number, h: Partial<HabitantDeVille>): HabitantDeVille =>
   ({ id, quartier: 'q', vie: 'v', logis: { local: 'logis-' + logis }, menage: 'm' + logis, journees: ['jour'], equipe: 0, habitudes: HABITUDES, ...h });
 const emploiDe = (type: string, i: number): HabitantDeVille['emploi'] => {
   if (type === 'crepuscule-et-aube') return { tournee: [{ place: 'pont' }, { adresse: 'temple' }, { place: 'puits' }] };
-  if (type === 'cherche-du-travail') return { ou: [{ place: 'halle' }] };
+  if (type === 'cherche-du-travail') return { ou: [{ adresse: 'halle' }] };
   if (type === 'mendiant') return { ou: [{ adresse: 'temple' }] };
   if (['enfant', 'tient-la-maison', 'ancien', 'rentier', 'sans-logis', 'voyageur'].includes(type)) return undefined;
   return i === 2 && type === 'jour' ? { hors: true } : { ou: [{ local: type === 'midi-et-soir' || type === 'soir' ? 'ours' : 'atelier' }] };
@@ -41,12 +42,13 @@ const GENS: HabitantDeVille[] = [
 const VILLE: VilleHabitee = {
   gens: GENS, locaux: LOCAUX, cat: CAT,
   point: (ref) => 'local' in ref ? LOCAUX.get(ref.local)?.acces : { x: POINTS['adresse' in ref ? ref.adresse : ref.place] ?? 0, z: 30 },
+  etals: (adresse) => (adresse === 'halle' ? ETALS : []),
   evenements: [{ id: 'cortege', adresse: 'quai', debut: 960, fin: 1020, tournee: [{ adresse: 'quai' }, { place: 'pont' }], gens: new Map([['bal-59', undefined], ['bal-58', undefined], ['bal-57', undefined]]) }],
 };
 const INTERCALAIRE = fromDate({ annee: 2513, intercalaire: 'mitterfruhl', heure: 0, minute: 0 }, CAT) / MINUTES_PER_DAY;
 const JOURS = Array.from({ length: 9 }, (_, i) => INTERCALAIRE - 4 + i);
 const SEMAINE = JOURS.map((jour) => [jour, journeeDeLaVille(VILLE, jour)] as const);
-const placeComptee = (ou: Ou) => 'local' in ou ? `${ou.local} ${ou.usage} ${ou.rang}` : 'adresse' in ou ? `${ou.adresse} ${ou.rang}` : undefined;
+const placeComptee = (ou: Ou) => 'local' in ou ? `${ou.local} ${ou.usage} ${ou.rang}` : 'devant' in ou ? `${JSON.stringify(ou.devant)} ${ou.rang}` : undefined;
 
 describe('Les présences d’une ville', () => {
   it('donnent à chacun une place ou un trajet à chaque minute de neuf jours, dont un intercalaire', () => {
@@ -69,7 +71,7 @@ describe('Les présences d’une ville', () => {
       const roles = JOURS.map((jour) => momentsDuJour(h, jour, CAT).map(({ role }) => role!));
       for (const jour of roles) expect([h.id, jour.includes('dormir'), jour.some((r) => r === 'repas' || r === 'repasALEmploi')]).toEqual([h.id, true, true]);
       expect([h.id, roles.slice(0, 8).flat().some(estUneSortie)]).toEqual([h.id, true]);
-      const dehors = SEMAINE.slice(0, 8).some(([, gens]) => gens.get(h.id)!.some(({ ou }) => ('local' in ou && ['ours', 'lune'].includes(ou.local) && ou.usage === 'asseoir') || ('adresse' in ou && ou.adresse === 'temple') || ('place' in ou && ['halle', 'pont', 'pre'].includes(ou.place))));
+      const dehors = SEMAINE.slice(0, 8).some(([, gens]) => gens.get(h.id)!.some(({ ou }) => ('local' in ou && ['ours', 'lune'].includes(ou.local) && ou.usage === 'asseoir') || 'devant' in ou));
       expect([h.id, dehors]).toEqual([h.id, true]);
       if ('local' in h.logis) for (const [, gens] of SEMAINE) expect([h.id, gens.get(h.id)!.some(({ ou }) => 'usage' in ou && ou.usage === 'dormir')]).toEqual([h.id, true]);
     }
@@ -108,11 +110,20 @@ describe('Les présences d’une ville', () => {
     }
   });
 
+  it('vont d’un étal à l’autre au marché, et jouent devant le lieu du jeu', () => {
+    const devants = (id: string) => new Set(SEMAINE.flatMap(([, gens]) => gens.get(id)!.flatMap(({ ou }) => ('devant' in ou ? [Object.values(ou.devant)[0]] : []))));
+    expect([...devants('tient-la-maison-0')]).toEqual(expect.arrayContaining(['drapier', 'potier', 'halle', 'pont', 'quai']));
+    expect(devants('enfant-0')).toContain('pre');
+    const [jour, gens] = SEMAINE[2], auMarche = gens.get('tient-la-maison-0')!.filter(({ debut, ou }) => debut < jour * MINUTES_PER_DAY + 660 && 'devant' in ou);
+    expect(auMarche.length).toBeGreaterThan(4);
+    for (const { debut, fin } of auMarche) expect(fin - debut).toBeLessThanOrEqual(4);
+  });
+
   it('suivent l’événement auquel on prend part, en tournée ou en file', () => {
     const [jour, gens] = SEMAINE[2], ou = (id: string) => tenuA(gens.get(id)!, jour * MINUTES_PER_DAY + 1018)!.ou;
     expect([ou('bal-58'), ou('bal-59')]).toEqual([{ derriere: 'bal-57', rang: 0 }, { derriere: 'bal-57', rang: 1 }]);
     const arrets = gens.get('bal-57')!.filter(({ debut, fin }) => debut >= jour * MINUTES_PER_DAY + 960 && fin <= jour * MINUTES_PER_DAY + 1020);
-    expect(new Set(arrets.map(({ ou }) => 'de' in ou ? 'chemin' : Object.keys(ou)[0]))).toEqual(new Set(['chemin', 'adresse', 'place']));
+    expect(new Set(arrets.map(({ ou }) => 'de' in ou ? 'chemin' : Object.keys(ou)[0]))).toEqual(new Set(['chemin', 'devant', 'place']));
   });
 });
 
@@ -120,7 +131,7 @@ describe('Une taverne pleine', () => {
   const TAVERNES = new Map([local('ours', 0, { assises: 2 }), local('lune', 100, { assises: 1 }), ...[1, 2, 3, 4].map((i) => local('logis-' + i, 200 + 200 * i))].map((l) => [l.id, l] as const));
   const ville = (ids: readonly string[]): VilleHabitee => ({
     gens: ids.map((id, i) => habitant(id, i + 1, { journees: RELEVES })), locaux: TAVERNES, cat: CAT,
-    point: (ref) => 'local' in ref ? TAVERNES.get(ref.local)?.acces : undefined, evenements: [],
+    point: (ref) => 'local' in ref ? TAVERNES.get(ref.local)?.acces : undefined, etals: () => [], evenements: [],
   });
   it('envoie le dernier arrivé à son habitude suivante, puis chez lui', () => {
     const marktag = JOURS.find((jour) => momentsDuJour(ville(['a']).gens[0], jour, CAT).some(({ role }) => role === 'taverne'))!;
@@ -136,7 +147,7 @@ describe('Une taverne pleine', () => {
 describe('Une adresse que sert un local', () => {
   it('donne au local ceux qui y travaillent, y logent ou y sortent', () => {
     const jour = JOURS[2], locaux = new Map([local('salle', 0, { adresse: 'ours', postes: 1, assises: 9 }), local('chambres', 0, { adresse: 'ours', personnes: 8, assises: 1 })].map((l) => [l.id, l] as const));
-    const gens = journeeDeLaVille({ gens: [habitant('a', 0, { logis: { adresse: 'ours' }, emploi: { ou: [{ adresse: 'ours' }] }, habitudes: { taverne: [{ adresse: 'ours' }] } })], locaux, cat: CAT, point: () => ({ x: 0, z: 0 }), evenements: [] }, jour);
+    const gens = journeeDeLaVille({ gens: [habitant('a', 0, { logis: { adresse: 'ours' }, emploi: { ou: [{ adresse: 'ours' }] }, habitudes: { taverne: [{ adresse: 'ours' }] } })], locaux, cat: CAT, point: () => ({ x: 0, z: 0 }), etals: () => [], evenements: [] }, jour);
     expect(new Set(gens.get('a')!.map(({ ou }) => 'usage' in ou ? ou.local + ' ' + ou.usage : ou))).toEqual(new Set(['chambres asseoir', 'salle travailler', 'chambres dormir']));
   });
 });

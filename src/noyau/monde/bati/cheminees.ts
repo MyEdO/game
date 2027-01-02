@@ -10,8 +10,11 @@ import type { DecorsDuBati } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
 import { atelierDeBati, patine, type AtelierDeBati, type PieceDeBati, type PointDeBati, type UvDeBati } from './atelier';
 import { combleHabitable } from './combleHabitable';
+import { battantsOuverts } from './charniere';
 import type { EscalierDuBati } from './escaliersDuBati';
 import { boutsDeVolee, type PlanDuBatiment } from '../batiment/plan';
+import { portesDuDedans } from '../batiment/batir';
+import { parcoursGarde } from '../batiment/verifications';
 import { accesAuxPassages } from '../batiment/volees';
 import { contourDuFoyer, type DedansDeMaison, dimensionsDeGaine, implantationCheminee, passageDuConduit, type FoyerDuBati } from './implantationCheminee';
 import type { PorteDuBati } from './portesDuBati';
@@ -206,6 +209,12 @@ const milieuDesFoyers = (foyers: readonly FoyerDuBati[]): FoyerDuBati => ({
   z: foyers.reduce((t, f) => t + f.z, 0) / foyers.length,
 });
 
+/** Dit si des conduits laissent atteindre tout le dedans de `plan`, les `portes` de sa maison et celles du dedans ouvertes. */
+function gardeDuDedans(plan: PlanDuBatiment, portes: readonly PorteDuBati[]) {
+  const emprises = new Set(plan.planchers.flatMap((c) => c.emprise ?? [])), [premiere] = emprises;
+  return parcoursGarde(plan, battantsOuverts([...portes.filter((p) => emprises.has(p.emprise)), ...portesDuDedans(plan, premiere)]));
+}
+
 /** Les `foyers` d'une maison, réunis de proche en proche : ceux que `FOYERS_VOISINS_M` sépare au plus partagent une souche. */
 function foyersVoisins(foyers: readonly FoyerDuBati[]): FoyerDuBati[][] {
   const groupes: FoyerDuBati[][] = [];
@@ -287,6 +296,8 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
     const dedans: DedansDeMaison = { vis, plan: interieur, tourelles: escaliers.filter((e) => e.emprise === id && e.baseM !== undefined) };
     const rez = planAuNiveau(plan, 0), mur = rez.anneau.map(([x, y]) => ({ x, y })), degage = passageDuConduit(plan, dedans, vitres.get(id)), passage = interieur && acces.get(interieur);
     const libre: typeof degage = (conduits) => degage(conduits) && (passage?.(conduits) ?? true);
+    let garde: ReturnType<typeof gardeDuDedans> | undefined;
+    const entier: typeof degage = (conduits) => libre(conduits) && (!interieur || (garde ??= gardeDuDedans(interieur, portes))(conduits));
     const comble = (vis?.comble ?? interieur?.volees.some((v) => v.haut === plan.h)) ? combleHabitable(emprises.get(id)!, scene) : undefined;
     const proche = interieur?.volees.map((v) => boutsDeVolee(v).pied)[0], aFuir = vis ? { x: vis.x, y: vis.z } : proche;
     /** Les foyers dont le pied, d'une souche à l'autre, tient dans la maison. */
@@ -304,7 +315,7 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
     const relier = (lies: readonly FoyerDuBati[], pente = Infinity) => {
       for (const s of positions(initiale, plan, undefined, milieuDesFoyers(lies))) {
         const chemins = lies.map((f) => trajet(s, f, story));
-        if (chemins.some((c) => c.depart < c.hotte || c.rapport > pente) || !libre(chemins.flatMap((c) => c.conduits))) continue;
+        if (chemins.some((c) => c.depart < c.hotte || c.rapport > pente) || !entier(chemins.flatMap((c) => c.conduits))) continue;
         const dessin = s.dessiner();
         if (initiale.horsDesTours && !initiale.horsDesTours(dessin.pieces)) continue;
         const depuis = atelier.pieces.length;
@@ -330,12 +341,12 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
       implantationCheminee(s, rez, portes, dedans, obstacles, comble, (f) => {
         if (!tientAuSol(f)) return false;
         const chemin = trajet(s, f, story);
-        if (!libre(chemin.conduits)) return false;
+        if (!entier(chemin.conduits)) return false;
         retenu = chemin;
         return true;
       });
       if (!retenu) continue;
-      const chemin = redresserConduit(retenu, plan, initiale.horsDesTours, libre);
+      const droit = redresserConduit(retenu, plan, initiale.horsDesTours, libre), chemin = droit === retenu || entier(droit.conduits) ? droit : retenu;
       const dessin = chemin.s.dessiner();
       if (initiale.horsDesTours && !initiale.horsDesTours(dessin.pieces)) continue;
       souches[indice] = chemin.s;

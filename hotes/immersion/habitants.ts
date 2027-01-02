@@ -12,7 +12,7 @@ import { entendreLesAppels } from './appels';
 import { regardDe } from './cellules';
 import { lireLesEvenements, seTient, verifierLesLieux, type EvenementDeVille, type PartDEvenement } from './evenements';
 import { allureDesPassants, ECART_DE_LA_FILE_M, ECART_DU_PLANCHER_M, postureDe, type Marcheur, type Posture } from './habitants/allure';
-import { devantLesAdresses, type Marche, suivreLaTrace } from './habitants/arrets';
+import { devantLesLieux, type Marche, suivreLaTrace } from './habitants/arrets';
 import { cheminDuModele, incarner, liberer, modelesDesHabitants, verifierHabitant, type Cachent, type Figure, type Modele } from './habitants/corps';
 import { distance, PORTEE_DEDANS_M, suivreLesPresences, type Passant } from './habitants/presence';
 import { lireAuReleve, lireAuRelevePlie, lireLeReleve } from './releve';
@@ -164,7 +164,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   const suivi = suivreLesPresences(ouverte, {
     absent: ({ id }) => { const poste = ceQueTiennent(suivi.gens()).rangs.get(id); return !!poste && auPoste?.(poste.armes, poste.rang) === false; }, ecarts: options.ecarts ?? (() => SANS_ECART), minute: options.minute(),
   });
-  const devant = devantLesAdresses(options, adresses, options.seuils);
+  const devant = devantLesLieux(options, (ref) => ('adresse' in ref ? adresses.get(ref.adresse)!.arrivee : 'place' in ref ? places.get(ref.place)! : locaux.get(ref.local)!.acces), options.seuils);
 
   /** Les corps, par habitant ; le moment dont chacun de ceux qui ont rendu le leur n'a plus rien à montrer ; combien suivent qui mène une file. */
   const corps = new Map<string, Corps>(), partis = new Map<string, Passant['moment']>(), files = new Map<string, number>();
@@ -193,10 +193,10 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     passe, chemin: options.chemin, sol, vu, seuil: (local) => locaux.get(local)?.acces, parLesRues: (de, vers) => suivi.cheminDe(de, vers)!,
     occupe: (c, p) => distance(oeil, p) < Math.min(distance(oeil, c.position), ECART_PIETONS_M) || occupeParUnAutre(c, p),
   });
-  /** Où se tient qui a sa place, ou devant son adresse ; `undefined` : nulle part que l'on voie. */
+  /** Où se tient qui a sa place, ou devant un lieu ; `undefined` : nulle part que l'on voie. */
   function tenir(place: PlaceTenue | undefined): Posture | undefined {
     if (!place?.devant) return place && postureDe(place);
-    return devant(place.devant.adresse, place.devant.rang);
+    return devant(place.devant.ref, place.devant.rang);
   }
 
   const charges = new Map<string, { promesse?: Promise<GLTF>; delaiMs: number; repriseMs: number }>();
@@ -314,7 +314,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   }
   /** L'adresse dont `c`, à son ouvrage, rend le service. */
   function serviceRendu({ passant: { liens, moment } }: Corps): AdresseDeVille | undefined {
-    const ou = moment?.ou, id = ou && !('hors' in ou || 'derriere' in ou || 'de' in ou) && !('usage' in ou && ou.usage !== 'travailler' && ou.usage !== 'debout') ? adresseDe(ou) : undefined;
+    const ou = moment?.ou, id = ou && !('hors' in ou || 'derriere' in ou || 'de' in ou) && !('usage' in ou && ou.usage !== 'travailler' && ou.usage !== 'debout') ? adresseDe('devant' in ou ? ou.devant : ou) : undefined;
     const adresse = id !== undefined && ceQueTiennent(suivi.gens()).tenues.get(liens.id)?.has(id) ? adresses.get(id) : undefined;
     return adresse?.service === undefined ? undefined : adresse;
   }

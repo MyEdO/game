@@ -87,13 +87,18 @@ describe('mobilierDOffice', () => {
     }
     expect(pieces!.some((p) => p.commune)).toBe(true);
   });
-  it('dit ce qui manque à une maison dont on ôte les lits, le poste, ou dont on mure les lits', () => {
-    const { maisons: [m] } = meubler([logis('forge', 0, { metier: 'forgeron' })]), sans = (usage: string) => m.meubles().filter(({ prop }) => !entreeDe('props', prop, cat)!.places?.some((p) => p.usage === usage));
-    expect(m.manques(sans('dormir'))).toEqual(['lit']);
-    expect(m.manques(sans('travailler'))).toEqual(['poste']);
-    const lit = m.meubles().find(({ prop }) => entreeDe('props', prop, cat)!.places?.some((p) => p.usage === 'dormir'))!, autour = [-1.9, -0.95, 0, 0.95, 1.9].flatMap((u) => [-1.9, -0.95, 0.95, 1.9].flatMap((v) => [[u, v], [v, u]]));
-    expect(m.manques([lit])).toEqual(['poste']);
-    expect(m.manques([lit, ...autour.map(([u, v]) => ({ ...lit, prop: 'caisse', x: lit.x + u, z: lit.z + v }))])).toEqual(['lit', 'poste']);
+  it('dit le lit qui manque à un logis, ou qu’on y mure, et le poste qui manque à un atelier, dont l’artisan peut loger ailleurs', () => {
+    const { maisons: [m, forge] } = meubler([logis('logis', 0), logis('forge', 12, { metier: 'forgeron' })]), dit = (prop: string, usage: string) => entreeDe('props', prop, cat)!.places?.some((p) => p.usage === usage);
+    expect(m.manques(m.meubles().filter(({ prop }) => !dit(prop, 'dormir')))).toEqual(['lit']);
+    expect(forge.manques(forge.meubles().filter(({ prop }) => !dit(prop, 'travailler')))).toEqual(['poste']);
+    expect(forge.manques(forge.meubles().filter(({ prop }) => !dit(prop, 'dormir')))).toEqual([]);
+    const lit = m.meubles().find(({ prop }) => dit(prop, 'dormir'))!, autour = [-1.9, -0.95, 0, 0.95, 1.9].flatMap((u) => [-1.9, -0.95, 0.95, 1.9].flatMap((v) => [[u, v], [v, u]]));
+    expect(m.manques([lit])).toEqual([]);
+    expect(m.manques([lit, ...autour.map(([u, v]) => ({ ...lit, prop: 'caisse', x: lit.x + u, z: lit.z + v }))])).toEqual(['lit']);
+  });
+  it('couche sur une paillasse celui dont le logis ne tient aucun lit', () => {
+    const { maisons: [m] } = meubler([logis('masure', 0, { genre: 'artisan', floors: 1, h: 3.4 }, [4, 2.3])]);
+    expect([m.manques(), m.meubles().some(({ prop }) => prop === 'paillasse')]).toEqual([[], true]);
   });
   it('laisse à elle-même la maison qu’un bâtiment décrit', () => {
     const piece = { id: 'salle', label: 'Salle', niveau: 0, contour: [{ x: 0.3, z: 0.3 }, { x: 8.7, z: 0.3 }, { x: 8.7, z: 7.7 }, { x: 0.3, z: 7.7 }] };

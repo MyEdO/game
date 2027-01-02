@@ -155080,7 +155080,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "villas",
-      "metier": "logis",
+      "metier": "remise",
       "floors": 1,
       "story": 3.3,
       "h": 3.62,
@@ -651234,12 +651234,11 @@
       "enduit": "#d9c9a4",
       "pierre": "#938d80",
       "style": 3,
-      "cheminee": true,
+      "cheminee": false,
       "fenetres": "balcon",
       "faitage": "crete",
       "rives": "coyau",
       "affaissement": "legere",
-      "cheminees": "coudees",
       "appuis": "solives",
       "toitRapiece": "legere",
       "toit": {
@@ -686455,19 +686454,6 @@
      "biaisDeg": -15.7
     },
     {
-     "id": "greffiers-c-4-plante-pot-1",
-     "pos": {
-      "x": 60.133,
-      "y": 55.066
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "plante-pot"
-     },
-     "biaisDeg": 2.32
-    },
-    {
      "id": "greffiers-a-2-buis-en-pot-1",
      "pos": {
       "x": 51.598,
@@ -692472,7 +692458,7 @@
     },
     {
      "id": "assesseurs-b-langue",
-     "label": "Loge de dame Ingeborg",
+     "label": "Remise de dame Ingeborg",
      "style": {
       "id": "maison"
      },
@@ -692505,7 +692491,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "villas",
-      "metier": "logis",
+      "metier": "remise",
       "floors": 1,
       "story": 3.2,
       "h": 3.52,
@@ -701352,19 +701338,6 @@
      },
      "facing": "E",
      "biaisDeg": 18.3
-    },
-    {
-     "id": "jardiniers-b-2-buis-en-pot-3",
-     "pos": {
-      "x": 59.683,
-      "y": -57.122
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "buis-en-pot"
-     },
-     "facing": "O",
-     "biaisDeg": 20.81
     },
     {
      "id": "jardiniers-b-2-jardiniere-de-simples-2",
@@ -713230,32 +713203,6 @@
      },
      "facing": "E",
      "biaisDeg": 13.87
-    },
-    {
-     "id": "parterres-z-buis-en-pot-3",
-     "pos": {
-      "x": 82.301,
-      "y": -25.646
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "buis-en-pot"
-     },
-     "facing": "O",
-     "biaisDeg": 14.32
-    },
-    {
-     "id": "parterres-z-buis-en-pot-4",
-     "pos": {
-      "x": 81.928,
-      "y": -24.183
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "buis-en-pot"
-     },
-     "facing": "O",
-     "biaisDeg": 14.32
     },
     {
      "id": "parterres-z-plante-pot-2",
@@ -748725,7 +748672,7 @@
     },
     {
      "id": "tonneliers-a-1",
-     "label": "Maison du pêcheur Jost",
+     "label": "Remise du pêcheur Jost",
      "style": {
       "id": "maison"
      },
@@ -748762,6 +748709,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "quais",
+      "metier": "remise",
       "floors": 1,
       "story": 3,
       "h": 3.32,
@@ -748861,8 +748809,7 @@
          ]
         }
        ]
-      },
-      "metier": "logis"
+      }
      },
      "devantsLibres": {
       "etroite": [
@@ -806716,7 +806663,7 @@
     },
     {
      "id": "fripiers-j-1",
-     "label": "Meublé du poissier Manfred",
+     "label": "Remise du poissier Manfred",
      "style": {
       "id": "maison"
      },
@@ -806745,6 +806692,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "quais",
+      "metier": "remise",
       "floors": 1,
       "story": 2.9,
       "h": 3.22,
@@ -806806,8 +806754,7 @@
          ]
         }
        ]
-      },
-      "metier": "logis"
+      }
      },
      "devantsLibres": {
       "etroite": [],
@@ -808469,7 +808416,7 @@
     },
     {
      "id": "fripiers-ng",
-     "label": "Masure du sacquier Stefan",
+     "label": "Remise du sacquier Stefan",
      "style": {
       "id": "maison"
      },
@@ -808502,6 +808449,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "quais",
+      "metier": "remise",
       "floors": 1,
       "story": 3.1,
       "h": 3.42,
@@ -808567,8 +808515,7 @@
          ]
         }
        ]
-      },
-      "metier": "logis"
+      }
      },
      "devantsLibres": {
       "etroite": [],
@@ -810179,7 +810126,7 @@
     },
     {
      "id": "fripiers-uc",
-     "label": "Taudis du calfat Conrad",
+     "label": "Remise du calfat Conrad",
      "style": {
       "id": "maison"
      },
@@ -810212,6 +810159,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "quais",
+      "metier": "remise",
       "floors": 1,
       "story": 2.9,
       "h": 3.22,
@@ -810279,8 +810227,7 @@
          ]
         }
        ]
-      },
-      "metier": "logis"
+      }
      },
      "devantsLibres": {
       "etroite": [
@@ -812002,7 +811949,7 @@
     },
     {
      "id": "ferrailleurs-d",
-     "label": "Maison du portefaix Detlef",
+     "label": "Remise du portefaix Detlef",
      "style": {
       "id": "maison"
      },
@@ -812035,6 +811982,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "quais",
+      "metier": "remise",
       "floors": 1,
       "story": 3,
       "h": 3.32,
@@ -812100,8 +812048,7 @@
          ]
         }
        ]
-      },
-      "metier": "logis"
+      }
      },
      "devantsLibres": {
       "etroite": [
@@ -812296,7 +812243,7 @@
     },
     {
      "id": "ferrailleurs-db",
-     "label": "Logis de la logeuse Lisbeth",
+     "label": "Remise de la logeuse Lisbeth",
      "style": {
       "id": "maison"
      },
@@ -812329,6 +812276,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "quais",
+      "metier": "remise",
       "floors": 1,
       "story": 3.2,
       "h": 3.52,
@@ -812392,8 +812340,7 @@
          ]
         }
        ]
-      },
-      "metier": "logis"
+      }
      },
      "devantsLibres": {
       "etroite": [
@@ -841105,7 +841052,7 @@
     },
     {
      "id": "tamponniers-fa",
-     "label": "Taudis du passeur Hannes",
+     "label": "Remise du passeur Hannes",
      "style": {
       "id": "maison"
      },
@@ -841138,6 +841085,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "quais",
+      "metier": "remise",
       "floors": 1,
       "story": 2.8,
       "h": 3.12,
@@ -841204,8 +841152,7 @@
          ]
         }
        ]
-      },
-      "metier": "logis"
+      }
      },
      "devantsLibres": {
       "etroite": [],
@@ -844282,7 +844229,7 @@
     },
     {
      "id": "mareyeurs-j",
-     "label": "Logis du portefaix Caspar",
+     "label": "Remise du portefaix Caspar",
      "style": {
       "id": "maison"
      },
@@ -844315,6 +844262,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "quais",
+      "metier": "remise",
       "floors": 1,
       "story": 3,
       "h": 3.32,
@@ -844383,8 +844331,7 @@
          ]
         }
        ]
-      },
-      "metier": "logis"
+      }
      },
      "devantsLibres": {
       "etroite": [
@@ -851900,7 +851847,7 @@
     },
     {
      "id": "sabotiers-rb",
-     "label": "Maison du marin Volker",
+     "label": "Remise du marin Volker",
      "style": {
       "id": "maison"
      },
@@ -851933,6 +851880,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "quais",
+      "metier": "remise",
       "floors": 1,
       "story": 3,
       "h": 3.32,
@@ -852019,8 +851967,7 @@
          ]
         }
        ]
-      },
-      "metier": "logis"
+      }
      },
      "devantsLibres": {
       "etroite": [
@@ -895160,7 +895107,7 @@
       "enduit": "#d8c7a0",
       "pierre": "#a08a6a",
       "style": 2,
-      "cheminee": true,
+      "cheminee": false,
       "ossatureBois": "mortar",
       "motifDOssature": "croixDeSaintAndre",
       "soubassementM": 3.1,
@@ -969040,11 +968987,11 @@
     {
      "id": "echoppe-pesee-coffre-de-planches-1",
      "pos": {
-      "x": 92.266,
-      "y": -179.967
+      "x": 91.806,
+      "y": -180.239
      },
      "z": 1,
-     "facing": "N",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "coffre-de-planches"
@@ -969221,11 +969168,11 @@
     {
      "id": "echoppe-spheres-lit-1",
      "pos": {
-      "x": 94.768,
-      "y": -193.853
+      "x": 94.83,
+      "y": -193.806
      },
      "z": 1,
-     "facing": "S",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "lit"
@@ -969247,34 +969194,6 @@
      "biaisDeg": -5.49
     },
     {
-     "id": "echoppe-spheres-caisse-1",
-     "pos": {
-      "x": 95.375,
-      "y": -193.866
-     },
-     "z": 2,
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": 14.55
-    },
-    {
-     "id": "echoppe-spheres-caisse-2",
-     "pos": {
-      "x": 95.674,
-      "y": -192.809
-     },
-     "z": 2,
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "biaisDeg": -0.01
-    },
-    {
      "id": "echoppe-spheres-tonneau-1",
      "pos": {
       "x": 94.13,
@@ -969291,8 +969210,8 @@
     {
      "id": "echoppe-spheres-tonneau-2",
      "pos": {
-      "x": 95.365,
-      "y": -192.22
+      "x": 95.705,
+      "y": -192.181
      },
      "z": 2,
      "facing": "N",
@@ -969319,11 +969238,11 @@
     {
      "id": "echoppe-spheres-etagere-de-planches-1",
      "pos": {
-      "x": 95.819,
-      "y": -193.328
+      "x": 95.705,
+      "y": -193.806
      },
      "z": 2,
-     "facing": "O",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "etagere-de-planches"
@@ -969410,11 +969329,11 @@
     {
      "id": "echoppe-fleurs-lit-1",
      "pos": {
-      "x": 88.902,
-      "y": -197.003
+      "x": 88.686,
+      "y": -196.962
      },
      "z": 1,
-     "facing": "E",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "lit"
@@ -969466,11 +969385,11 @@
     {
      "id": "echoppe-fleurs-caisse-2",
      "pos": {
-      "x": 90.247,
-      "y": -196.576
+      "x": 90.186,
+      "y": -197.337
      },
      "z": 2,
-     "facing": "O",
+     "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -969522,11 +969441,11 @@
     {
      "id": "echoppe-fleurs-etagere-de-planches-1",
      "pos": {
-      "x": 90.423,
-      "y": -195.665
+      "x": 90.436,
+      "y": -195.837
      },
      "z": 2,
-     "facing": "O",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "etagere-de-planches"
@@ -1105283,20 +1105202,6 @@
      }
     },
     {
-     "id": "tapissiers-r-o-ballots-de-hardes-3",
-     "pos": {
-      "x": -40.317,
-      "y": -247.994
-     },
-     "z": 1,
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "ballots-de-hardes"
-     },
-     "biaisDeg": 43.26
-    },
-    {
      "id": "tapissiers-r-o-seau-sous-la-fuite-2",
      "pos": {
       "x": -39.078,
@@ -1179000,19 +1178905,6 @@
      "biaisDeg": -26.13
     },
     {
-     "id": "gaufriers-a-o1-escabeau-de-rebut-16",
-     "pos": {
-      "x": -64.963,
-      "y": -291.393
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "escabeau-de-rebut"
-     },
-     "biaisDeg": 10
-    },
-    {
      "id": "gaufriers-a-o1-escabeau-de-rebut-17",
      "pos": {
       "x": -64.835,
@@ -1180957,32 +1180849,6 @@
       "id": "ballots-de-hardes"
      },
      "biaisDeg": -3.42
-    },
-    {
-     "id": "gaufriers-a-escabeau-de-rebut-5",
-     "pos": {
-      "x": -45.43,
-      "y": -293.329
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "escabeau-de-rebut"
-     },
-     "biaisDeg": -15
-    },
-    {
-     "id": "gaufriers-a-escabeau-de-rebut-6",
-     "pos": {
-      "x": -45.777,
-      "y": -293.105
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "escabeau-de-rebut"
-     },
-     "biaisDeg": -45
     },
     {
      "id": "gaufriers-a-paillasse-1",
@@ -1204581,7 +1204447,7 @@
     },
     {
      "id": "marechaux-m",
-     "label": "Atelier du geôlier Norbert",
+     "label": "Remise du geôlier Norbert",
      "style": {
       "id": "maison"
      },
@@ -1204614,7 +1204480,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "bastion",
-      "metier": "logis",
+      "metier": "remise",
       "floors": 1,
       "story": 2.8,
       "h": 3.12,
@@ -1315389,7 +1315255,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "roc",
-      "metier": "garde",
+      "metier": "remise",
       "floors": 1,
       "story": 3,
       "h": 3.32,
@@ -1316003,7 +1315869,7 @@
     },
     {
      "id": "avenue-noire-o",
-     "label": "Cabane des jardiniers",
+     "label": "Remise des jardiniers",
      "style": {
       "id": "maison"
      },
@@ -1316036,6 +1315902,7 @@
      "batisseur": {
       "type": "maisonMarchande",
       "genre": "roc",
+      "metier": "remise",
       "floors": 1,
       "story": 3.1,
       "h": 3.42,
@@ -1316097,8 +1315964,7 @@
          ]
         }
        ]
-      },
-      "metier": "logis"
+      }
      }
     }
    ],

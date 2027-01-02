@@ -3,7 +3,7 @@
     "id": "jour",
     "type": "journees-types",
     "label": "Journée d’ouvrage",
-    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; l’ouvrage va du matin au soir, la semaine finit au temple et à la taverne.",
+    "maison": "Adaptation (MyEdO/game#8168) : aucun livre ne donne l’emploi du temps d’un habitant ; l’ouvrage va du matin au soir et l’on y dîne, la semaine finit au temple et à la taverne.",
     "moments": [
       {
         "debut": 330,
@@ -18,7 +18,7 @@
       {
         "debut": 720,
         "minutes": 60,
-        "role": "repas"
+        "role": "repasALEmploi"
       },
       {
         "debut": 780,
@@ -46,7 +46,17 @@
         "role": "taverne",
         "jours": [
           "marktag",
+          "bezahltag",
           "angestag"
+        ]
+      },
+      {
+        "debut": 1140,
+        "minutes": 60,
+        "role": "promenade",
+        "jours": [
+          "aubentag",
+          "konistag"
         ]
       },
       {
@@ -687,7 +697,7 @@
       {
         "debut": 720,
         "minutes": 60,
-        "role": "repas"
+        "role": "repasALEmploi"
       },
       {
         "debut": 780,
@@ -1105,7 +1115,7 @@
       {
         "debut": 720,
         "minutes": 60,
-        "role": "repas"
+        "role": "repasALEmploi"
       },
       {
         "debut": 780,

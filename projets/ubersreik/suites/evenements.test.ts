@@ -24,7 +24,7 @@ const point = (ref: RefDeTenue) => ('adresse' in ref ? parId.get(ref.adresse)?.a
 function journees(deplace: Partial<EvenementDeVille> = {}) {
   const tenus = lireLesEvenements((evenements as EvenementDeVille[]).map((e) => (e.id === deplace.id ? { ...e, ...deplace } : e)), habitants, (ref) => !!point(ref));
   const gens = habitants.map((h): HabitantDeVille => ({ ...h, logis: { local: h.id }, menage: h.id, journees: h.journees ?? ['jour'], equipe: 0, habitudes: h.habitudes ?? {} }));
-  return { tenus: new Map(tenus.map((e) => [e.id, e])), parHabitant: journeeDeLaVille({ gens, locaux: new Map(), point, evenements: tenus, cat }, 0) };
+  return { tenus: new Map(tenus.map((e) => [e.id, e])), parHabitant: journeeDeLaVille({ gens, locaux: new Map(), point, etals: () => [], evenements: tenus, cat }, 0) };
 }
 /** Où `tenus` met un habitant à la `minute` du jour, le jour de la ville commençant à 5 h. */
 const ouA = (tenus: ReturnType<typeof journees>['parHabitant'], id: string, minute: number) => tenuA(tenus.get(id)!, minute < 300 ? minute + 1440 : minute)?.ou;

@@ -48,10 +48,10 @@ export interface HabitantDeVille {
 /** Ce qu'on fait d'un meuble ou d'une place. */
 export type UsageDePlace = 'dormir' | 'asseoir' | 'travailler' | 'debout';
 
-/** Où se tient un habitant : au `rang`-ième meuble de cet usage d'un local, au `rang`-ième devant une adresse, à une place, hors de la ville, en file `derriere` qui la mène, ou en chemin. */
+/** Où se tient un habitant : au `rang`-ième meuble de cet usage d'un local, au `rang`-ième `devant` un lieu, à une place, hors de la ville, en file `derriere` qui la mène, ou en chemin. */
 export type Ou =
   | { local: string; usage: UsageDePlace; rang: number }
-  | { adresse: string; rang: number }
+  | { devant: RefDeTenue; rang: number }
   | { place: string }
   | { hors: true }
   | { derriere: string; rang: number }

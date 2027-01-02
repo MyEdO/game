@@ -66,6 +66,13 @@ describe('peupler', () => {
     for (const m of de('mendiant')) expect({ ou: [m.logis] }).toEqual(m.emploi);
   });
 
+  it('place aussi les domestiques de qui loge sur son lieu d’exercice', () => {
+    const { metiers, situations } = peuplement, seuls = peupler({ ...ville, peuplement: {
+      ...peuplement, metiers: metiers.map((m) => (m.id === 'pretre' ? { ...m, gens: true } : m)), situations: situations.filter((s) => s.id !== 'rentier'),
+    } });
+    expect(new Set(seuls.gens.filter((g) => g.vie === 'servante').map((g) => JSON.stringify(g.emploi)))).toEqual(new Set([JSON.stringify({ ou: [{ local: 'presbytere' }] })]));
+  });
+
   it('répartit une garnison entre ses postes, et fait la ronde de son quartier au guet, une équipe après l’autre', () => {
     expect(['bastion', 'poterne'].map((a) => [...de('hallebardier'), ...de('arbaletrier')].filter((g) => JSON.stringify(g.emploi).includes(`"adresse":"${a}"`)).length)).toEqual([5, 5]);
     expect(de('garde').map((g) => g.equipe)).toEqual([0, 1, 2]);

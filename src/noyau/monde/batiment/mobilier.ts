@@ -56,8 +56,8 @@ const PAS_M = 0.2, AU_SEUIL_M = 0.9, AU_POSTE_M = 0.35;
 const SERRE = { rayonM: 0.15, auSeuilM: 0.6 };
 /** L'écart (m) de cote qu'un pas franchit, de la pièce à son seuil. */
 const UN_PAS_M = 0.25;
-/** Le pas (m) des places d'un couchage le long d'un mur, et la part du sol d'une pièce que ses couchages prennent au plus, tant qu'un moindre y tient ; de combien (m) il s'approche plus d'un passage qu'un autre meuble. */
-const COUCHAGE = { pasM: 0.1, part: 0.4, pres: 0.15 };
+/** Le pas (m) des places d'un couchage le long d'un mur, et la part du sol d'une pièce que ses couchages prennent au plus, tant qu'un moindre y tient ; de combien (m) il s'approche plus d'un passage qu'un autre meuble ; sous quelle hauteur (m) il n'est qu'une paillasse, qui laisse juste passer un corps. */
+const COUCHAGE = { pasM: 0.1, part: 0.4, pres: 0.15, ausolM: 0.3 };
 /** Les tables essayées avant de s'asseoir sans elles, et les sièges voulus. */
 const TABLEE = { essais: 6, auMoins: 2, auPlus: 4 };
 
@@ -208,7 +208,7 @@ export function chantierDeLaPiece(plan: PlanDuBatiment, c: PlancherDuPlan, conto
   const repetes = SEMBLABLES.auMoins + Math.floor(aire / SEMBLABLES.parM2);
   const sousLePlafond = (g: Gabarit) => c.comble || sol + g.haut <= plafond - SOUS_LE_TOIT_M;
   const tient = (g: Gabarit, pose: PoseDeMeuble) => {
-    const q = contourDuGabarit(g, pose), b = boiteDe(q), devantM = g.couche ? DEVANT_UN_PASSAGE_M - COUCHAGE.pres : DEVANT_UN_PASSAGE_M, gene = (o: { q: readonly Point[]; b: BoiteDuPlan }) => !loin(o.b, b, ENTRE_MEUBLES_M) && seGenent(o.q, q, ENTRE_MEUBLES_M);
+    const q = contourDuGabarit(g, pose), b = boiteDe(q), devantM = !g.couche ? DEVANT_UN_PASSAGE_M : g.haut < COUCHAGE.ausolM ? RAYON_DE_L_OEIL_M + JEU_AU_MUR_M : DEVANT_UN_PASSAGE_M - COUCHAGE.pres, gene = (o: { q: readonly Point[]; b: BoiteDuPlan }) => !loin(o.b, b, ENTRE_MEUBLES_M) && seGenent(o.q, q, ENTRE_MEUBLES_M);
     return b.x0 >= x0 && b.x1 <= x1 && b.y0 >= y0 && b.y1 <= y1 && !pris.some(gene) && q.every((p) => dansLeContour(p, contour) && (!hauteurLibre || !c.comble || hauteurLibre(p.x, p.y) > g.haut + SOUS_LE_TOIT_M))
       && !cloisons.some(({ a, b: z, epaisseur, boite: autour }) => !loin(autour, b, 0) && (q.some((p) => carreDeLaDistanceAuSegment(p, a, z) < (epaisseur / 2) ** 2) || cotesDe(q).some((s) => seCoupent(s.a, s.b, a, z))))
       && !fixes.some((o) => o.bas < sol + g.haut + SOUS_LE_TOIT_M && !loin(o.b, b, ENTRE_MEUBLES_M) && seGenent(o.q, q, g.couche ? JEU_AU_MUR_M : ENTRE_MEUBLES_M)) && !(g.couche ? dePlainPied : seuils).some((p) => p.x > b.x0 - devantM && p.x < b.x1 + devantM && p.y > b.y0 - devantM && p.y < b.y1 + devantM && pres(p, q, devantM))

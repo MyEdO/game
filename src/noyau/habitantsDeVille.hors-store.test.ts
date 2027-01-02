@@ -61,7 +61,7 @@ describe('un personnage de la scène tué au combat', () => {
     expect(banc.getState().postesDesLieux).toEqual({ [B]: { habitants: { [garde]: { fin: { depuis: minute, mort: true } } } } });
     expect(effectifs()).toEqual(avant);
     const gens = adverses.map(({ id }) => ({ id, quartier: B, vie: 'guet', logis: { place: 'p' }, menage: id, journees: ['jour'], equipe: 0, habitudes: {} }) satisfies HabitantDeVille);
-    const ville: VillePeuplee = { cat: catalogueDuProcessus(), gens, locaux: new Map(), evenements: [], point: () => ({ x: 0, z: 0 }) };
+    const ville: VillePeuplee = { cat: catalogueDuProcessus(), gens, locaux: new Map(), etals: () => [], evenements: [], point: () => ({ x: 0, z: 0 }) };
     expect([minute - 1, minute].map((m) => villeA(ville, ecarts(banc), m).gens.map((h) => h.id))).toEqual([adverses.map((c) => c.id), adverses.slice(1).map((c) => c.id)]);
   });
 

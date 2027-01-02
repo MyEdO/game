@@ -29,6 +29,8 @@ const DEVANT_LA_PORTE_M = 0.6;
 
 /** Le sol (m²) où une chambre ne couche qu'une personne, et la part du sol d'une tête qu'un plus serré y laisse ; les `reprises` d'un logement où quelqu'un reste debout. */
 const CHAMBRE = { parTeteM2: 4, part: 0.6, reprises: 6 };
+/** Où couche celui dont le logis ne tient aucun lit de son train de vie. */
+const COUCHAGE_DE_PEU = ['paillasse'];
 /** Où travaille celui dont l'atelier ne tient aucun meuble de son métier. */
 const POSTE_DE_PEU: Besoin = { choix: ['outils-muraux'] };
 
@@ -110,6 +112,7 @@ export function mobilierDOffice(scene: Scene, { batiments, vitres, conduits, por
             ...(l.personnes ? [
               () => { avant = toutes.map(({ ouvert }) => ouvert.chantier.meubles.length); },
               ...coucher(chambres, serres), ...coucher(combles, serres), ...[...derniers, ...chambres, ...combles].flatMap((p) => coucher([p], 0)), ...Array.from({ length: CHAMBRE.reprises }, () => serrer),
+              () => { if (debout === l.personnes) toutes.some(({ ouvert: { chantier } }) => chantier.coucher(1, COUCHAGE_DE_PEU)); },
               ...(salle ? [() => salle.ouvert.chantier.attabler(l.personnes, train.table)] : []),
             ] : []),
           ];
@@ -126,7 +129,8 @@ export function mobilierDOffice(scene: Scene, { batiments, vitres, conduits, por
     const meubles = () => { while (!avancer()); return faits; };
     const manques = (poses: readonly MeubleDOffice[] = meubles()): ManqueDeLaMaison[] => {
       const places = lu.pieces.map(({ plancher, piece }) => placesAtteintes(plan, plancher, piece.contour, gabarits, lu.genes, poses));
-      return [...(lu.logements.some((l) => l.personnes) && !places.some((p) => p.couchages) ? ['lit' as const] : []), ...(auTravail && !places.some((p) => p.postes) ? ['poste' as const] : [])];
+      // Un artisan peut loger hors de son atelier.
+      return [...(!auTravail && lu.logements.some((l) => l.personnes) && !places.some((p) => p.couchages) ? ['lit' as const] : []), ...(auTravail && !places.some((p) => p.postes) ? ['poste' as const] : [])];
     };
     return [{ emprise: id, boite: boiteDe(plan.planchers.flatMap((c) => c.contour)), avancer, meubles, manques }];
   });

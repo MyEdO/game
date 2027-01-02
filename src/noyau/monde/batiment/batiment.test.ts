@@ -8,7 +8,7 @@ import { arretsDeLAscenseur } from './ascenseur';
 import { batirLeDedans, portesDuDedans } from './batir';
 import { espaceLibre, pleinDe } from './espaceLibre';
 import { type CorpsDuNiveau, HAUTEUR_DE_TETE_M, passagesDuPlan, planDuBatiment, tronconsDeVolee, type PlanDuBatiment } from './plan';
-import { atteindre, signalementsDuBatiment } from './verifications';
+import { atteindre, parcoursGarde, signalementsDuBatiment } from './verifications';
 import { profilDeLaVoute } from './voute';
 import { accesAuxPassages, desservir } from './volees';
 
@@ -523,5 +523,12 @@ describe('desservir', () => {
     const { a } = plan.volees[0].troncons[0];
     expect(libre(conduit(a.x - 0.3, a.y - 1, a.x + 0.3, a.y - 0.3)) && libre(conduit(a.x - 0.3, a.y + 0.3, a.x + 0.3, a.y + 1))).toBe(false);
     expect(libre([])).toBe(true);
+  });
+
+  it('refuse le conduit qui ne laisse qu’un recoin à la porte d’une pièce', () => {
+    const corps = [niveau(0, 'maison', rectangle(0, 0, 4, 8))], rue = entree(1, 0, 0, -1), piece = (id: string, z0: number, z1: number) => ({ id, label: id, niveau: 0, contour: [[0, z0], [4, z0], [4, z1], [0, z1]].map(([x, z]) => ({ x, z })) });
+    const plan = planDuBatiment({ id: 'maison', emprises: ['maison'], pieces: [piece('entree', 0, 4), piece('chambre', 4, 8)], passages: [{ type: 'baie', id: 'chambre', niveau: 0, x: 1, z: 4, largeurM: 0.9, hauteurM: 2, battant: 'ferme' }] }, corps, [rue]);
+    const garde = parcoursGarde(plan, battantsOuverts([rue, ...portesDuDedans(plan, 'maison')])), conduit = (...r: [number, number, number, number]) => [{ emprise: 'maison', bas: 0, haut: 2, contour: rectangle(...r) }];
+    expect([garde(conduit(3, 7, 3.7, 7.7)), garde(conduit(0.2, 5.6, 3.8, 6))]).toEqual([true, false]);
   });
 });

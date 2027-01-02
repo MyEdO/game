@@ -45,12 +45,14 @@ const largeurDe = (contour: readonly Point[]) => Math.min(...cotesDe(contour).fi
 export interface Morceau { contour: Point[]; fixe: boolean; releveM: number; commune?: true; local?: Local; voisins: { vers: Morceau; porte?: Point; marches?: Marches }[] }
 export interface Gene { volees: Point[][]; seuils: Point[]; /** Les portes du dehors plus hautes que l'étage, et de combien. */ hautes: { p: Point; h: number }[]; /** Les autres portes du dehors et bouts de volée. */ basses: { p: Point; h: 0 }[]; /** Où l'on se tient devant elles. */ abords: Point[]; vitres: { a: Point; b: Point }[]; pleins: Point[][] }
 
+/** Sous cet écart (m), deux sommets d'une pièce sont le même coin. */
+const MEME_COIN_M = 0.02;
 /** La coupe de `contour` par la droite qui passe en `p` le long de `v` : ses deux parts, la première à gauche, et la corde qui les sépare. */
 export function couper(contour: readonly Point[], p: Point, v: Point) {
   const loin = 200, [corde, autre] = cordesDuContour(contour, { x: p.x - v.x * loin, y: p.y - v.y * loin }, { x: p.x + v.x * loin, y: p.y + v.y * loin });
   if (!corde || autre) return;
   const au = (t: number): Point => ({ x: p.x + v.x * loin * (2 * t - 1), y: p.y + v.y * loin * (2 * t - 1) });
-  const parts = coupeSelonLEcart(contour, contour.map((q) => (q.y - p.y) * v.x - (q.x - p.x) * v.y));
+  const parts = coupeSelonLEcart(contour, contour.map((q) => (q.y - p.y) * v.x - (q.x - p.x) * v.y)).map((part) => part.filter((q, i) => long(q, part[(i + 1) % part.length]) > MEME_COIN_M));
   return parts.every((q) => q.length >= 3) ? { parts: parts as [Point[], Point[]], a: au(corde[0]), b: au(corde[1]) } : undefined;
 }
 

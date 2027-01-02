@@ -1,39 +1,51 @@
-/** OÙ L'ON S'ARRÊTE ET QUI L'ON SUIT : les points où l'on se tient devant une adresse, et la trace de qui mène une file. */
-import type { PointDeVille as Point } from '../../../src/noyau/index';
-import type { AdresseDeVille } from '../adresses';
+/** OÙ L'ON S'ARRÊTE ET QUI L'ON SUIT : les points où l'on se tient devant un lieu, et la trace de qui mène une file. */
+import type { PointDeVille as Point, RefDeTenue } from '../../../src/noyau/index';
 import { distance } from './presence';
 
 /** Où un passant se tient, et d'où à où il passe. */
 export interface Marche {
   libre: (x: number, z: number) => boolean;
-  /** Hors des portes : où l'on s'arrête devant l'adresse d'un seuil. */
+  /** Hors des portes : où l'on s'arrête devant un seuil. */
   stationnement: (x: number, z: number) => boolean;
   passe: (de: Point, vers: Point) => boolean;
   arriveeLibre: (x: number, z: number) => Point;
 }
-/** À quelles distances (m) d'une adresse on s'y tient, et l'écart de deux qui s'y tiennent. */
-const DE_M = 1.9, A_M = 12, ECART_M = 1.1;
+/** À quelles distances (m) d'un lieu on s'y tient, d'un étal on s'y sert, et l'écart de deux qui s'y tiennent. */
+const DE_M = 1.9, A_M = 12, D_UN_ETAL_M = 4, ECART_M = 1.1;
+/** Sur une place ouverte, ceux qui font cercle ; les suivants s'y dispersent, d'un pas (m) à chacun, jusqu'à tant de mètres. */
+const ANGLE_D_OR = Math.PI * (3 - Math.sqrt(5)), EN_CERCLE = 12, DISPERSION_M = 3.2, AU_LARGE_M = 30;
 
-/** Par adresse et par rang, le point où l'on s'y tient, tourné vers elle ; `undefined` : il n'y a plus de place. */
-export function devantLesAdresses({ libre, stationnement, passe, arriveeLibre }: Marche, adresses: ReadonlyMap<string, AdresseDeVille>, seuils: ReadonlySet<string>) {
+/** Par lieu et par rang, le point où l'on se tient devant lui, tourné vers lui ; `undefined` : il n'y a plus de place. `ancre` dit d'où il s'aborde, et son cap en degrés ; `seuils`, les adresses qui ont une porte. */
+export function devantLesLieux({ libre, stationnement, passe, arriveeLibre }: Marche, ancre: (ref: RefDeTenue) => Point & { lacet?: number }, seuils: ReadonlySet<string>) {
   const pris: Point[] = [], rangs = new Map<string, Generator<Point & { cap: number }>>(), tenus = new Map<string, (Point & { cap: number })[]>();
-  function* autour({ id, arrivee }: AdresseDeVille) {
-    const admissible = seuils.has(id) ? stationnement : libre, angle = arrivee.lacet * Math.PI / 180, origine = arriveeLibre(arrivee.x, arrivee.z);
-    for (let r = DE_M; r <= A_M; r += 0.7) {
+  function* autour(ref: RefDeTenue) {
+    const ici = ancre(ref), etal = 'place' in ref, porte = 'local' in ref || ('adresse' in ref && seuils.has(ref.adresse));
+    const admissible = porte ? stationnement : libre, angle = (ici.lacet ?? 0) * Math.PI / 180, origine = etal ? ici : arriveeLibre(ici.x, ici.z);
+    let rang = 0;
+    for (let r = DE_M; r <= (etal ? D_UN_ETAL_M : A_M) && (porte || etal || rang < EN_CERCLE); r += 0.7) {
       const n = Math.ceil(2 * Math.PI * r / 0.72);
       for (let k = 0; k < n; k++) {
         const a = angle + (k % 2 ? -1 : 1) * (0.24 + Math.floor(k / 2) * 2 * Math.PI / n), point = { x: origine.x + Math.sin(a) * r, z: origine.z - Math.cos(a) * r };
-        if (!admissible(point.x, point.z) || pris.some((p) => distance(p, point) <= ECART_M) || !passe(origine, point)) continue;
+        if (!admissible(point.x, point.z) || pris.some((p) => distance(p, point) <= ECART_M) || (!etal && !passe(origine, point))) continue;
         pris.push(point);
+        rang++;
         yield { ...point, cap: Math.atan2(origine.x - point.x, origine.z - point.z) };
       }
     }
+    if (porte || etal) return;
+    for (let k = 1, r = 0; (r = DE_M + DISPERSION_M * Math.sqrt(k)) <= AU_LARGE_M; k += 0.5) {
+      const a = angle + 2 * k * ANGLE_D_OR, point = { x: origine.x + Math.sin(a) * r, z: origine.z - Math.cos(a) * r };
+      if (!libre(point.x, point.z) || pris.some((p) => distance(p, point) <= ECART_M) || !passe(origine, point)) continue;
+      pris.push(point);
+      yield { ...point, cap: a * ANGLE_D_OR };
+    }
   }
-  return (id: string, rang: number): (Point & { cap: number }) | undefined => {
+  return (ref: RefDeTenue, rang: number): (Point & { cap: number }) | undefined => {
+    const id = JSON.stringify(ref);
     let siens = tenus.get(id);
     if (!siens) {
       tenus.set(id, siens = []);
-      rangs.set(id, autour(adresses.get(id)!));
+      rangs.set(id, autour(ref));
     }
     while (siens.length <= rang) {
       const suivant = rangs.get(id)!.next();

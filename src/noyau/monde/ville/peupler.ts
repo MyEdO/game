@@ -31,6 +31,8 @@ interface Menage { id: string; quartier: string; gens: Personne[]; logis?: RefDe
 /** Parmi les solitaires, un sur `COUPLES_SUR` cherche un conjoint, et un sur `CHAMBREES_SUR` garde sa chambre, que les autres partagent. */
 const COUPLES_SUR = 3, CHAMBREES_SUR = 3, ENFANTS_AU_PLUS = 4, ENFANTS_D_UN_PARENT_SEUL = 2;
 const SERVITEURS_PAR_MAITRE = 5, APPRENTIS_PAR_MAITRE = 2, LOCATAIRES = 2, CHAMBREE = 4, TAVERNES_DU_COIN = 2;
+/** Les lieux d'une promenade, au plus ; un enfant sur `JEUX_AU_LOIN_SUR` joue loin de chez lui. */
+const FLANERIE = 5, JEUX_AU_LOIN_SUR = 4;
 /** Le coût d'un logis, en places perdues : hors de son quartier, dans l'atelier d'un autre, au-dessus ou au-dessous de son rang, à l'étage d'une maison qui n'est pas un taudis, au-delà de tant de mètres de son ouvrage ; où l'on travaille, il passe avant tout autre. */
 const AILLEURS = 6, ATELIER_D_AUTRUI = 8, RANG_MANQUE = 3, ETAGE_MONTE = 4, METRES_PAR_PLACE = 150, CHEZ_SOI = -40;
 
@@ -212,7 +214,7 @@ export function peupler(ville: VilleAPeupler): { gens: HabitantDeVille[]; sansTo
   const hotes = voyageurs.map(deSeul);
   for (const ou of ['auberges', 'quartier', 'ville'] as const) loger(hotes, ou);
   logeables.push(...hotes);
-  const logisDe = (p: Personne) => logeables.find((m) => m.gens.includes(p))?.logis, suites: Menage[] = [], maitres = new Map<Menage, LocalDeVille>();
+  const logisDe = (p: Personne) => [...logeables, ...internes].find((m) => m.logis && m.gens.includes(p))?.logis, suites: Menage[] = [], maitres = new Map<Menage, LocalDeVille>();
   for (const [quartier, siens] of grouper(serviteurs, (p) => p.quartier)) {
     const tenus = personnes.filter((p) => p.quartier === quartier && p.vie.gens).map((p) => ({ id: p.id, p })), faits = apparier(siens, tenus, () => 0, () => Math.max(SERVITEURS_PAR_MAITRE, Math.ceil(siens.length / tenus.length)));
     for (const [maitre, servent] of grouper(faits.keys(), (s) => faits.get(s))) {
@@ -232,10 +234,16 @@ export function peupler(ville: VilleAPeupler): { gens: HabitantDeVille[]; sansTo
   loger(suites, 'ville', maitres);
 
   const tables = grouper(ville.locaux.filter((l) => l.assises > 0 && (l.metier === 'traiteur' || l.metier === 'logeur')), (l) => l.quartier);
-  const habitudesDe = ({ id, quartier, fiche }: Personne): HabitantDeVille['habitudes'] => {
+  const adressesDe = grouper(ville.adresses, ([, a]) => a.quartier);
+  /** Il flâne des promenades de son quartier à ses adresses ; l'enfant joue devant chez lui, ou là où l'on joue. */
+  const habitudesDe = ({ id, quartier, fiche }: Personne, logis: RefDeTenue): HabitantDeVille['habitudes'] => {
     const { sorties } = parQuartier.get(quartier)!, coin = melanger(id, (tables.get(quartier) ?? []).map((l) => l.id)).slice(0, TAVERNES_DU_COIN).map((local) => ({ local }));
     const sortie = (s: Sortie): RefDeTenue[] => melanger(id, sorties[s]).map((adresse) => ({ adresse }));
-    return { taverne: [...coin, ...sortie('taverne')], temple: sortie('temple'), marche: sortie('marche'), promenade: sortie('promenade'), jeu: sortie('jeu'), ...fiche?.habitudes };
+    const flanerie = [...new Set([...sorties.promenade, ...(adressesDe.get(quartier) ?? []).map(([adresse]) => adresse)])];
+    return {
+      taverne: [...coin, ...sortie('taverne')], temple: sortie('temple'), marche: sortie('marche'), promenade: melanger(id, flanerie).slice(0, FLANERIE).map((adresse) => ({ adresse })),
+      jeu: hash32('jeu', id) % JEUX_AU_LOIN_SUR ? [logis, ...sortie('jeu')] : [...sortie('jeu'), logis], ...fiche?.habitudes,
+    };
   };
   const gens: HabitantDeVille[] = [], sansToit: string[] = [], sansAtelier: string[] = [];
   const menages: Menage[] = [...logeables, ...internes.filter((m) => m.logis), ...suites, ...dehors.map((p): Menage => ({ id: p.id, quartier: p.quartier, gens: [p], logis: p.fiche?.logis ?? premierLieu(p) }))];
@@ -250,7 +258,7 @@ export function peupler(ville: VilleAPeupler): { gens: HabitantDeVille[]; sansTo
     }
     gens.push({
       id: p.id, quartier: p.quartier, vie: p.vie.id, ...(!placeAuMenage(p) && 'career' in p.vie && { niveau: p.maitre ? 3 : 2 }), logis, menage, ...(p.emploi && { emploi: p.emploi }),
-      journees: p.fiche?.journees ?? p.vie.journees, equipe: 0, habitudes: habitudesDe(p),
+      journees: p.fiche?.journees ?? p.vie.journees, equipe: 0, habitudes: habitudesDe(p, logis),
     });
   }
   gens.sort(parId);
