@@ -2,6 +2,7 @@
  * Fuir un combat (MyEdO/game#7448) : libre de tout Engagement, l'actif sort de la rencontre par une issue du plateau, pour
  * son Mouvement ; le dernier héros sorti, le groupe a fui, ses alliés gardent leur place. LDB 13 l.19 ; LDB 15 l.61 ; CRB 033 l.19
  */
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { engage } from '../creation/engagement.testkit';
@@ -161,7 +162,7 @@ describe('quitter le combat', () => {
 
   it('le cavalier emmène sa monture', () => {
     const banc = rencontre(['h1', 'h2']);
-    const monture = { ...structuredClone(ennemis(banc)[0]), id: 'monture', camp: 'groupe', mountable: true, riderId: 'h1', pos: { ...BORD } } as unknown as Combatant;
+    const monture = combattantDeTest({ ...structuredClone(ennemis(banc)[0]), id: 'monture', camp: 'groupe', mountable: true, riderId: 'h1', pos: { ...BORD } });
     banc.getState().battle!.combatants.push(monture);
     combattant(banc, 'h1').mountId = 'monture';
     aSonTour(banc, 'h1', BORD);

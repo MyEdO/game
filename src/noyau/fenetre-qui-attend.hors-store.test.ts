@@ -91,11 +91,11 @@ describe('un geste d’exploration ne passe pas devant la fenêtre qui attend (#
   it('le groupe marche, puis attend sous une séquence ouverte', () => {
     poser();
     const depart = get().partyPos;
-    get().avancerDUnPas('avant');
+    get().cliquerLaCase({ x: depart.x + 1, y: depart.y });
     const apres = get().partyPos;
     expect(apres, 'prémisse : le pas est ouvert').not.toEqual(depart);
     applyEffects(banc.getState, banc.setState, [FROID]);
-    get().avancerDUnPas('avant');
+    get().cliquerLaCase({ x: apres.x + 1, y: apres.y });
     expect(get().partyPos).toEqual(apres);
   });
 

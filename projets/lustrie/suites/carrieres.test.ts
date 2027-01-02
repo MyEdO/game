@@ -39,8 +39,9 @@ import { actorStatus } from '../../../src/engine/social';
 import { t } from '../../../src/i18n';
 import { detenteur } from '../../../src/lib/detenteur.testkit';
 import { tableTotale } from '../../../src/lib/tableTotale';
-import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { neLeverQue, seulsAuPays } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { RATION, verserALaCompagnie, verserAuGroupe } from './skeggi.testkit';
+import { enTexte } from '../../../src/lib/enTexte';
 
 /** La graine de la partie, et celle des brouillons de ses héros. */
 const GRAINE = 5;
@@ -84,7 +85,7 @@ function brouillon(x: Partie, carriere: string, rang = 0) {
   const id = carriereSousLEdition(carriere as never, cat)!;
   const espece = especesOffertes(depart, cat).find((e) => careersForSpecies(e, false, cat).some((c) => c.id === id))!;
   const d = x.partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), id), 'presentation');
-  if ('refus' in d) throw new Error(`${carriere} : ${d.refus}`);
+  if ('refus' in d) throw new Error(`${carriere} : ${enTexte(d.refus)}`);
   return d;
 }
 
@@ -164,10 +165,10 @@ const tenable = (x: Partie, temps: Weather, role: string): boolean => {
 };
 
 /** Une partie à la graine `graine` où chacun des `suivants` est aux gages d'une compagnie que leur faction pose au départ à la
- *  Playa (MyEdO/game#7007), à son poste de marche s'il en a un, leur première semaine payée, sans autre compagnie que les siennes. */
+ *  Playa (MyEdO/game#7007), à son poste de marche s'il en a un, leur première semaine payée, sans autre compagnie ni levée que les siennes (`seulsAuPays`). */
 function embaucher<K extends string>(graine: number, suivants: Readonly<Record<K, { carriere: string; role?: string }>>) {
   const x = ouvrir(graine);
-  changer(x.partie, ({ compagnies, compagnieDuGroupe }) => ({ compagnies: compagnies.filter((c) => c.id === compagnieDuGroupe || c.faction === EMPLOYEUR) }));
+  seulsAuPays(x.partie, [EMPLOYEUR]);
   const quis = Object.keys(suivants) as K[];
   const heros = tableTotale(quis, (qui, rang) => leverLeHeros(x, suivants[qui].carriere, rang));
   const cies = quis.map((qui) => {
@@ -184,8 +185,9 @@ function embaucher<K extends string>(graine: number, suivants: Readonly<Record<K
 /** Le héros `h` peut agir. */
 const enEtatDAgir = (s: ReturnType<Partie['partie']['etat']>, h: string): boolean => !refusHorsDEtatDAgir(placeDuHeros(s, h)!.heros, s.catalogue);
 
-/** Joue le tour, 16 fois au plus, jusqu'à `fini` ; lève dès qu'un des `ids` quitte la compagnie `cie`. */
+/** Joue le tour, 16 fois au plus, sans levée, jusqu'à `fini` ; lève dès qu'un des `ids` quitte la compagnie `cie`. */
 function suivreLEmployeur(x: Partie, ids: readonly string[], cie: string, fini: () => boolean): void {
+  neLeverQue(x.partie, []);
   for (let n = 0; n < 16 && !fini(); n++) {
     jouerUnTour(x);
     const gens = new Set(effectifDeLaCompagnie(x.partie.etat(), cie).map((h) => h.id));
@@ -276,6 +278,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
   it('Soldat : la place de la garnison à son lieu, ses gages payés par elle ; ses rencontres se jouent en scène', () => {
     const employeur = 'dodvakt';
     const x = ouvrir();
+    seulsAuPays(x.partie, [employeur]);
     const h = leverLeHeros(x, 'soldat');
     allerA(x, lieuxDeLaFaction(employeur)[0]);
     jouer(x, 'mettreEnReserve', h);

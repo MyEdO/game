@@ -44,14 +44,14 @@ describe('dispatch — parsing et prédicats (LDB 85)', () => {
     expect(traitCharMods([{ id: 'ruse' }])).toEqual({ sociabilite: 10, intelligence: 10, initiative: 10 });
   });
   it('sauvegardes : Démoniaque 8+, Protection 9', () => {
-    expect(wardSaves([{ id: 'demoniaque', value: 8 }])).toEqual([8]);
-    expect(wardSaves([{ id: 'protection', value: 9 }])).toEqual([9]);
-    expect(wardSaves([{ id: 'arme', value: 8 }])).toEqual([]);
+    expect(wardSaves({ traits: [{ id: 'demoniaque', value: 8 }] })).toEqual([8]);
+    expect(wardSaves({ traits: [{ id: 'protection', value: 9 }] })).toEqual([9]);
+    expect(wardSaves({ traits: [{ id: 'arme', value: 8 }] })).toEqual([]);
   });
   it('divers combat : Champion, Parasité, Perturbant', () => {
     expect(contreSurDefenseGagnee({ traits: [{ id: 'champion' }] } as never, undefined)).toEqual({ choisie: false }); // Champion : sans condition d'arme
     // Perturbant : l'aura (−20 à BE m) vit en DONNÉE (`TraitData.aura`), projetée par le hook générique.
-    const emitted = traitAuras([{ id: 'perturbant' }])[0];
+    const emitted = traitAuras({ traits: [{ id: 'perturbant' }] })[0];
     expect(emitted?.traitId).toBe('perturbant'); // le trait ÉMETTEUR voyage avec l'aura (il NOMME la pénalité chez la cible)
     expect(emitted?.aura.rangeChar).toBe('endurance');
     expect(emitted?.aura.passive).toEqual([{ op: 'testMod', amount: -20 }]);
@@ -60,23 +60,23 @@ describe('dispatch — parsing et prédicats (LDB 85)', () => {
     // Résistance à la Magie : op passive `incomingSpellDRMod` × Indice (le DR, plus les Blessures).
     expect(traitSpellDRMod(mk({ traits: [{ id: 'resistance-a-la-magie', value: 2 }] }))).toBe(-2);
     expect(traitSpellDRMod(mk({ traits: [{ id: 'resistance-a-la-magie' }] }))).toBe(-1); // Indice absent → 1 (donnée naine)
-    expect(immunityTypes([{ id: 'immunite', arg: 'poison' }])).toEqual(['poison']);
+    expect(immunityTypes({ traits: [{ id: 'immunite', arg: 'poison' }] })).toEqual(['poison']);
   });
   it('psy/IA : Bestial, À sang-froid, Stupide, Territorial, Fabriqué', () => {
-    expect(traitCapability([{ id: 'bestial' }], 'bestial')).toBe(true);
-    expect(isColdBlooded([{ id: 'a-sang-froid' }])).toBe(true); // casse de la donnée
-    expect(isStupid([{ id: 'stupide' }])).toBe(true);
-    expect(isTerritorial([{ id: 'territorial' }])).toBe(true);
-    expect(isMindless([{ id: 'fabrique' }])).toBe(true);
+    expect(traitCapability({ traits: [{ id: 'bestial' }] }, 'bestial')).toBe(true);
+    expect(isColdBlooded({ traits: [{ id: 'a-sang-froid' }] })).toBe(true); // casse de la donnée
+    expect(isStupid({ traits: [{ id: 'stupide' }] })).toBe(true);
+    expect(isTerritorial({ traits: [{ id: 'territorial' }] })).toBe(true);
+    expect(isMindless({ traits: [{ id: 'fabrique' }] })).toBe(true);
   });
   it('mouvement & vision : Vol, Bond/Foulée, Vision nocturne/Infravision, Furtif', () => {
-    expect(flyMeters([{ id: 'vol', value: 100 }])).toBe(100);
-    expect(flyMeters([{ id: 'foulee' }])).toBeNull();
-    expect(runMultiplier([{ id: 'bond' }])).toBe(2);
-    expect(runMultiplier([{ id: 'foulee' }])).toBe(1.5);
-    expect(runMultiplier([{ id: 'bond' }, { id: 'foulee' }])).toBe(2); // Bond prime
-    expect(runMultiplier([{ id: 'rampant' }])).toBe(0); // Rampant (MSRC) : aucune Action de Course
-    expect(traitSeesInDark([{ id: 'infravision' }])).toBe(true);
+    expect(flyMeters({ traits: [{ id: 'vol', value: 100 }] })).toBe(100);
+    expect(flyMeters({ traits: [{ id: 'foulee' }] })).toBeNull();
+    expect(runMultiplier({ traits: [{ id: 'bond' }] })).toBe(2);
+    expect(runMultiplier({ traits: [{ id: 'foulee' }] })).toBe(1.5);
+    expect(runMultiplier({ traits: [{ id: 'bond' }, { id: 'foulee' }] })).toBe(2); // Bond prime
+    expect(runMultiplier({ traits: [{ id: 'rampant' }] })).toBe(0); // Rampant (MSRC) : aucune Action de Course
+    expect(traitSeesInDark({ traits: [{ id: 'infravision' }] })).toBe(true);
     expect(mutationsAtSpawn([{ id: 'mutation' }, { id: 'corruption-mentale' }])).toEqual([{ kind: 'physique', mutationId: undefined }, { kind: 'mentale', mutationId: undefined }]);
     // Mutation EXPLICITE (tell figé en donnée) : l'arg est l'id de la mutation.
     expect(mutationsAtSpawn([{ id: 'mutation', arg: 'cornes-asymetriques' }])).toEqual([{ kind: 'physique', mutationId: 'cornes-asymetriques' }]);

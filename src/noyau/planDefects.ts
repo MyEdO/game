@@ -806,7 +806,7 @@ const SUSPENSION_FAUTIVE: Readonly<Record<DefautDeSuspension, string>> = {
   'plain-pied': 'la croisée est de plain-pied : on l’enjambe, on ne saute pas',
 };
 
-/** Famille 12 (#700) — hauteur de suspension d'une croisée (`WallSeg.suspendu`, `EDO 09 l.153`) que le
+/** Famille 12 (#700) — hauteur de suspension d'une croisée (`WallSeg.suspendu`, `EDO 09 l.151`) que le
  *  saut n'offre jamais : `defautDeSuspension` (`noyau/fallMove.ts`) juge chaque pas qui traverse
  *  l'arête depuis une case où l'on se tient. */
 export function auditSuspensions(scene: Scene, z: number, cat: Catalogue = catalogueDuProcessus()): PlanDefect[] {

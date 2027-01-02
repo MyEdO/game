@@ -382,7 +382,7 @@ export function champsAveugles(stock, cle, champs, nombre) {
   const base = empreinte(entrees);
   return champs.filter((champ) => {
     const mutees = entrees.map((e, i) =>
-      i === 0 ? { ...e, [champ]: typeof e[champ] === 'number' ? e[champ] + 999 : `${e[champ]}~MUTE` } : e,
+      i === 0 ? { ...e, [champ]: typeof e[champ] === 'number' ? e[champ] + 999 : `${JSON.stringify(e[champ])}~MUTE` } : e,
     );
     return empreinte(mutees) === base;
   });

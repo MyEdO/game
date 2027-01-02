@@ -1,14 +1,13 @@
 /** L'état d'un site, tenu à son lieu quel que soit qui le visite : le groupe qui l'a ouvert et la compagnie qui y arrive lisent et
  *  écrivent le même. Lustria 84 l.9-51 ; MyEdO/game#7203 */
 import { describe, expect, it } from 'vitest';
-import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { avecLaPosition, compagnieParId } from './compagnies';
 import { refusDeFouillerLeSite, siteDuLieuEnVue, visiterLeSite } from './sites';
-import { FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite, poserLaTableDesSites } from './sites.testkit';
+import { FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite, poserLaTableDesSites, poserLaTrouvailleQuiCorrompt } from './sites.testkit';
 import { premierTour } from './tourDeCampagne/reglage';
 
 poserLaTableDesSites();
@@ -64,8 +63,7 @@ describe('le groupe tient le site ouvert quand une compagnie y arrive', () => {
 });
 
 describe('la trouvaille qui corrompt', () => {
-  poserLeDataset('activities', (toutes) => toutes.map((a) => ((a.id as string) === FOUILLES.sansTest
-    ? { ...a, stake: 'Une trouvaille.', stakeForm: 'descripteur', reussite: [...a.reussite ?? [], { op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } as typeof a : a)));
+  poserLaTrouvailleQuiCorrompt();
 
   it('laissée là, sa fouille reste close au lieu, et la question qui attend retient le groupe', () => {
     const b = auMemeSite(RANGEES.profanee);

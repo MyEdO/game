@@ -6,7 +6,7 @@ import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CoupDeTouche, ToucheSansJet, RebondDeChaine } from '../pendings/critique';
 import type { PendingMiscastStep } from '../pendings/incident';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { EffetDuCoup } from '../pendings/suiteDuCoup';
 import type { SortSurLaCible, ToucheDeProjectile, LancerDuSort, SortJoue } from '../pendings/coup';
 import type { ContactDuSort } from '../pendings/incantation';
@@ -101,6 +101,7 @@ import { sourceDuLancer } from './critique';
 import { collapseStructure } from './critiqueDeStructure';
 import { refusDuDetourne } from './arme';
 import { zoneDuLancer, zoneDeLOp } from './zoneDuSort';
+import { naitreLaTouche } from '../../engine/modeDeCombat';
 
 /** La touche du coup `coup`, au même jet, calculée contre `cible` : le marin d'un Critique de coque à l'Équipage, le corps où un
  *  coup est renvoyé. MDG 68 l.20 ; VDM 69 l.50 ; LDB 85 l.360-361 ; LDB 14 l.181 ; #1595 c.6228605059 (b). */
@@ -130,7 +131,7 @@ function minutesDeLaSemaineDActivite({ interlude, catalogue }: ReturnType<Get>, 
 
 /** Durée d'un lancement au DR `sl` DU LANCER, SOURCE UNIQUE de ses effets, de sa zone et de son
  *  invocation : Rounds `base × mult + bonus`, sinon échéance d'horloge `base × mult`, `mult` sur la durée imprimée quand
- *  une option l'a changée (`valeurSurincantee`). LDB 47 l.15 ; #1695 ; LRCC 23 l.459-467. */
+ *  une option l'a changée (`valeurSurincantee`). LDB 47 l.15 ; #1695 ; LRCC 23 l.457-465. */
 export function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: number, mult = 1, bonusRounds = 0): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'> {
   const { catalogue: cat, gameTime } = get();
   const facteur = facteurDesSorts(caster, spell, 'duree', cat);
@@ -334,8 +335,8 @@ export function aSaLocalisation(ch: ToucheDeProjectile, caster: Combatant, cible
 /** La touche d'un Projectile magique dans le vocabulaire partagé des touches (`AttackResult`), décisions de ses fenêtres
  *  comprises : l'attaque est MAGIQUE, elle n'a pas d'arme. */
 export function coupDuProjectile({ mres, critLocation, sauvegarde, destin, absorption, amorti, report }: ToucheDeProjectile, issue: NonNullable<MissileResult['issue']>): AttackResult {
-  return {
-    hit: true, attackerRoll: mres.roll ?? 0, netSL: 0, critical: false,
+  return naitreLaTouche({
+    attackerRoll: mres.roll ?? 0, netSL: 0, critical: false,
     advantageTo: null, defenderDefeated: false, issue,
     ...(mres.location ? { location: mres.location } : {}),
     ...(mres.emplacement ? { emplacement: mres.emplacement } : {}),
@@ -343,13 +344,12 @@ export function coupDuProjectile({ mres, critLocation, sauvegarde, destin, absor
     ...(mres.woundsLost != null ? { woundsLost: mres.woundsLost } : {}),
     ...(mres.incidents ? { incidents: mres.incidents } : {}),
     ...(mres.degatsTransferes ? { degatsTransferes: true } : {}),
-    ...(critLocation ? { critLocation } : {}),
     ...(sauvegarde ? { sauvegarde } : {}),
     ...(destin ? { destin } : {}),
     ...(absorption !== undefined ? { absorption } : {}),
     ...(amorti !== undefined ? { amorti } : {}),
     ...(report !== undefined ? { report } : {}),
-  };
+  }, critLocation ?? 'gardee');
 }
 
 /** Les effets de la touche d'un Projectile, ses Blessures critiques jouées : ceux du Sort sur la cible, le drain du lanceur, les
@@ -410,7 +410,7 @@ export function atteinteDuSort(
   if (p.contactManque) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'contactManque', sort: spell.id })]);
   if (p.resiste) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'sortResiste', sort: spell.id })]);
   if (prayerBannedOn(cible, caster, spell, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'priereInterdite', sort: spell.id })]);
-  if (immuniseAuSort(cible.traits, { famille: spell.famille, domaine: domaineDuLancement(caster, spell, cat) }, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuxSorts', sort: spell.id })]);
+  if (immuniseAuSort(cible, { famille: spell.famille, domaine: domaineDuLancement(caster, spell, cat) }, cat)) return sans([entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuxSorts', sort: spell.id })]);
   const subi = auDomaineDuLancement(caster, spell, cat);
   const drMod = spellDRModFor(cible, p.zoneTalentMod, cat, subi);
   const lignes = drMod === 0 ? [] : [entreeDEtapeDuSort({ etape: 'resistanceALaMagie', cible: { id: cible.id, nom: nomDe(cible) }, reduction: -drMod })];

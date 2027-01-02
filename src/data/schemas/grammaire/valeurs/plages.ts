@@ -6,9 +6,15 @@ import type { DiceSpec } from '../../../../engine/dice';
 import { deDeLaTableTiree, facesDuDe } from '../../../../engine/tables';
 import type { DeDeTable, PorteurDeDe } from '../../../../engine/tables';
 import { refusDeSvg } from '../svg';
-import { ref, refOuSpec, refs, type TypeEntite } from '../ref';
+import {
+  ref,
+  refOuSpec,
+  refs,
+  type TypeEntite,
+  idDe,
+} from '../ref';
 import { affinerAvecCatalogues } from '../raffinement';
-import { collectionDuCatalogue } from '../../catalogue/catalogue';
+import { entreeDe } from '../../catalogue/catalogue';
 import { ecartsDeCouverture } from '../ecarts-de-couverture';
 import { enumNomme } from './enums';
 import { deDeTirageSchema, diceSpecSchema } from './des';
@@ -65,18 +71,16 @@ export const rangeeDeMutationSchema = ref('mutation', {
   sousTable: nommerNoeud(ref('mutationTable').optional(), { nom: 'sous-table tirée' }),
 });
 
-/** JOUR DU CALENDRIER impérial hors intercalaire : index 0-based du mois (`calendarMonths`) et jour 1-based
+/** JOUR DU CALENDRIER impérial hors intercalaire : un mois (`calendarMonths`) et son jour, compté de 1
  *  (`DateDuCalendrier`, `engine/clock.ts`), jugé au parse sous le catalogue : le mois et son jour existent. Composé tel
  *  quel par l'ouverture d'une saison (`weather.json`) et par l'échéance d'horloge (`scheduleShape.atDate`). EDO 84 l.24-39 */
 export const jourDuCalendrierSchema = nommerChamps(
-  affinerAvecCatalogues(z.strictObject({ mois: z.int().min(0), jour: z.int().min(1) }), (lire) => {
+  affinerAvecCatalogues(z.strictObject({ mois: idDe('mois', undefined, { nue: true }), jour: z.int().min(1) }), (lire) => {
     const cat = lire.catalogueLu('calendarMonths.json');
     return (j, ctx) => {
-      const mois = collectionDuCatalogue('calendarMonths', cat());
-      if (j.mois >= mois.length) {
-        ctx.addIssue({ code: 'custom', path: ['mois'], message: `le mois d'index ${j.mois} n'est pas au calendrier (${mois.length} mois, index 0 à ${mois.length - 1}).` });
-      } else if (j.jour > mois[j.mois].jours) {
-        ctx.addIssue({ code: 'custom', path: ['jour'], message: `le jour ${j.jour} n'est pas un jour de ${mois[j.mois].label} (${mois[j.mois].jours} jours).` });
+      const mois = entreeDe('calendarMonths', j.mois, cat());
+      if (mois && j.jour > mois.jours) {
+        ctx.addIssue({ code: 'custom', path: ['jour'], message: `le jour ${j.jour} n'est pas un jour de ${mois.label} (${mois.jours} jours).` });
       }
     };
   }),

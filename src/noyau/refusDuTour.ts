@@ -279,17 +279,17 @@ export function refusRampe(c: Combatant, cat: Catalogue = catalogueDuProcessus()
  *  cavalier ne presse pas (`monturePasPressee`, DPG 26 l.21). */
 export function refusSansCourse(roster: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const monture = c.mountId ? roster.find((m) => m.id === c.mountId) : undefined;
-  return hasNoRun((monture ?? c).traits, cat) || (monture && hasCapability(monture, 'monturePasPressee', cat)) ? { motif: 'cannotRun' } : null;
+  return hasNoRun(monture ?? c, cat) || (monture && hasCapability(monture, 'monturePasPressee', cat)) ? { motif: 'cannotRun' } : null;
 }
 
-/** Le temps que `c` subit ne laisse que marcher : ni Course, ni Charge à sa distance. EDOC 052 l.39, l.80 */
+/** Le temps que `c` subit ne laisse que marcher : ni Course, ni Charge à sa distance. EDOC 052 l.37, l.78 */
 function refusSousLeTemps(c: Combatant, cat: Catalogue): RaisonDuRefus | null {
   const temps = c.ciel?.temps;
   return temps !== undefined && weatherMovementWalkOnly(temps, cat) ? { motif: 'marcheSeulement', temps: dataLabel(degreDuCiel('temps', temps, cat).label) } : null;
 }
 
 /** Le porteur est en binôme au bouclier (`bouclierDuBinome`) : ni Course ni Fuite volontaires, sauf fuite forcée par un
- *  État (`isActionLocked`, LDB 16 l.52). ZI 44 l.55 ; #4202 */
+ *  État (`isActionLocked`, LDB 16 l.52). ZI 44 l.53 ; #4202 */
 export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const bouclier = bouclierDuBinome(scene, battle.combatants, c, cat);
   if (!bouclier || isActionLocked(c, cat)) return null;
@@ -321,14 +321,14 @@ export function refusDeDirigerLaMonture(battle: BattleState, c: Combatant, cat: 
   return refusDeLActionDeLaMonture(battle, c) ?? refusHorsDEtatDAgir(monture, cat) ?? refusVerrouDAction(monture, cat);
 }
 
-/** Verdict de la Course (LDB 15 l.41 ; LDB 85 l.435 ; EDOC 052 l.39 ; AA 67 l.13-15 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
+/** Verdict de la Course (LDB 15 l.41 ; LDB 85 l.435 ; EDOC 052 l.37 ; AA 67 l.13-15 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
 export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const gratuite = courseGratuite(c, cat);
   return refusEnVol(battle, c) ?? refusCourseCourue(battle) ?? (gratuite || courtSansAction(battle, c, cat) ? null : refusActionDepensee(battle)) ?? refusDeLActionDeLaMonture(battle, c)
     ?? refusDeCourseDuPorteur(battle, c, gratuite, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(scene, battle, c, cat);
 }
 
-/** Verdict de la Charge (LDB 15 l.35-37 ; EDOC 052 l.39), une attaque de mêlée que `conditionGating` peut interdire, lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
+/** Verdict de la Charge (LDB 15 l.35-37 ; EDOC 052 l.37), une attaque de mêlée que `conditionGating` peut interdire, lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   return refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSousLeTemps(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusDAttaquer(c, 'melee', cat) ?? refusDuMouvementImpose(battle, c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvementIntact(scene, battle, c, cat)
     ?? (doitFuir(battle, c, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null);

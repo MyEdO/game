@@ -64,7 +64,7 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
   // défense s'interpose AVANT toute application : son étape est la suite immédiate de l'hôte, et
   // rend la main ICI avec le résultat opposé → un seul chemin d'application, l'interruption Tir
   // rapide comprise (#997). Un tir dans le tas et le pilonnage de zone n'opposent personne
-  // (LDB 14 l.104 ; AA 78 l.35) : gardes portées par `surfacedDefensePending`, prédicat PARTAGÉ avec l'affichage de la
+  // (LDB 14 l.104 ; AA 78 l.33) : gardes portées par `surfacedDefensePending`, prédicat PARTAGÉ avec l'affichage de la
   // modale d'attaque (#1004).
   if (!attacker || !target || !portee) return undefined;
   if (openSurfacedDefense(get, set, attacker, target, portee, pa)) return MAIN_RENDUE;

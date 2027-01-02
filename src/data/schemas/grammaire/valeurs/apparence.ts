@@ -1,4 +1,4 @@
-import { nommerChamps } from '../meta';
+import { nommerChamps, nommerNoeud } from '../meta';
 import { z } from 'zod';
 import type { Slot } from '../../../../lib/palette';
 import type { Sexe as SexeDApparence } from '../../../../lib/sexe';
@@ -18,7 +18,7 @@ const LIBELLES_DES_SLOTS = {
 } as const satisfies Readonly<Record<Slot, string>>;
 
 /** Un emplacement de palette. */
-export const slotSchema = enumNomme(LIBELLES_DES_SLOTS);
+export const slotSchema = nommerNoeud(enumNomme(LIBELLES_DES_SLOTS), { label: 'Emplacement de palette' });
 
 /** Palette de couleurs persistée : clés dans `SLOTS`, valeurs `couleurHexSchema` (#1903) — palette des teintes d'objet
  *  de `materials.json`. */

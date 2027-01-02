@@ -18,6 +18,7 @@ import {
 } from '../noyau';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
+import { tableTotale } from '../lib/tableTotale';
 
 const FIGURANT = 'figurant';
 type Modele = 'creature' | 'carriere';
@@ -64,6 +65,6 @@ export function recrueMontree(id: string, etat: Pick<Jeu, 'profilsDeCompagnie'> 
   return ficheDEntite({
     id, kind: 'personnage', pos: { x: 0, y: 0 }, ...enCarriere(carriereSousLEdition(r.carriere, cat) ?? r.carriere, cat), ...(couleurs ? { faction: { id: couleurs.id } } : {}),
     appearance: { ...(sex ? { sex } : {}), ...(tenue ? { habit: { id: tenue } } : {}), ...(apparencesObjets ? { apparencesObjets } : {}) },
-    inventaire: Object.fromEntries(Object.keys(apparencesObjets ?? {}).map((objet) => [objet, true])),
+    inventaire: tableTotale(Object.keys(apparencesObjets ?? {}), () => true),
   }, () => undefined, sourceDeLaGraine, undefined, cat);
 }

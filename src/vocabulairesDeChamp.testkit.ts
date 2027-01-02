@@ -5,15 +5,14 @@ import { descendre } from './data/schemas/grammaire/descente';
 import { valeursDe } from './data/schemas/grammaire/meta';
 import { IDS_PAR_ESPACE } from './data/_ids.generated';
 import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, SELECTEURS_D_ACTION } from './data/schemas/defs/combat/actions';
-import { activityResolverSchema } from './data/schemas/grammaire/issuesDActivite';
 
 /** Les ids AUTHORÉS des deux racines, tels que `npm run gen` les relève — la référence qui dit d'un
  *  vocabulaire qu'il ÉNUMÈRE des entités plutôt qu'un univers de mots. */
 const IDS_CONNUS: ReadonlySet<string> = new Set(Object.values(IDS_PAR_ESPACE).flat());
 
-/** Les IDs des registres d’actions (#4056) et des résolveurs d’Activité gardent l’ordre de leurs options dans le schéma. */
+/** Les IDs des registres d’actions (#4056) gardent l’ordre de leurs options dans le schéma. */
 export const VOCABULAIRES_DES_REGISTRES: ReadonlySet<string> = new Set(
-  [GATES_D_ACTION, SELECTEURS_D_ACTION, RUNS_D_ACTION, PORTEES_D_INTENTION, MODES_DE_CIBLAGE, activityResolverSchema.options].map((ids) => ids.join('|')),
+  [GATES_D_ACTION, SELECTEURS_D_ACTION, RUNS_D_ACTION, PORTEES_D_INTENTION, MODES_DE_CIBLAGE].map((ids) => ids.join('|')),
 );
 
 /**

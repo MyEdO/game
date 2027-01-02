@@ -51,11 +51,11 @@ import {
   startSequence,
   departageLu,
   sequenceCumulsDeLaManche,
-  resolveSequencePotTurn,
   sequenceVolleyRounds,
   activeSequence,
   setSequenceChargeUtile,
   sequenceTableRow,
+  gardesDuTour,
 } from './sequenceCore';
 import {
   SEQUENCE_PURPOSE,
@@ -82,7 +82,7 @@ import { stepDetail } from './libellesDeJet';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDeCompte, entreeDeJalon, type JalonDeFlux } from '../engine/journal';
+import { entreeDeJalon, type JalonDeFlux, type EntreeDuJournal } from '../engine/journal';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import {
   avantageSurLaCible,
@@ -108,7 +108,6 @@ import {
   tavernSides,
   tavernTestSpec,
   testDeSequence,
-  tavernChute,
 } from './taverne/partie';
 import {
   TAVERN_AIM_KIND,
@@ -125,8 +124,23 @@ import {
   TAVERN_SIDE_KIND,
   TAVERN_TARGET_KIND,
   TAVERN_THROW_KIND,
+  TAVERN_DIE_KIND,
+  TAVERN_KEEP_KIND,
+  TAVERN_FORMULA_KIND,
+  TAVERN_KNOCK_KIND,
+  TAVERN_KNOCK_DR_KIND,
+  RELANCE_DU_POT,
+  GARDER_SES_DR,
 } from './taverne/genres';
-import { combinedBoit, combinedClose, combinedEraseRound, combinedPenaltyRound, nombreDeToursCombines, tavernNetBrass } from './taverne/combine';
+import {
+  combinedBoit,
+  combinedClose,
+  combinedEraseRound,
+  combinedPenaltyRound,
+  nombreDeToursCombines,
+  tavernNetBrass,
+  ficheDuCamp,
+} from './taverne/combine';
 import {
   equipeBande,
   lirePinte,
@@ -142,23 +156,37 @@ import {
   egaliteRemisee,
   enjeuDeLaPartie,
   offrirLaRemise,
-  offrirLePli,
   potClose,
   potRound,
   potSettle,
   potTotalOf,
-  potTurnOf,
   relancerLAdverse,
   relancerLesAdverses,
   tablesDePot,
+  offrirLaGarde,
+  direLeTotal,
+  lanceurDeLEtape,
+  etapesDuLancer,
 } from './taverne/pot';
-import { volleyClose, volleyPolitique, volleyPolitiqueLibre, volleyRound, volleyTurnOf } from './taverne/volee';
+import {
+  volleyClose,
+  volleyPolitique,
+  volleyPolitiqueLibre,
+  volleyRound,
+  volleyTurnOf,
+  lancersAEcarter,
+  politiqueDEcartage,
+} from './taverne/volee';
 import { sideRound, sidesClose } from './taverne/camps';
+import { buildActorView } from '../engine/actorView';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { depenserLaChance } from './corruptionFlow';
 
 /**
  * Adversaire d'une partie — TROIS formes, chacune JOUE une fiche (`tavernGameValue`) :
  *  · `heros` : un compagnon du groupe ;
- *  · `pnj` : un PNJ de la SCÈNE (`ficheDuPnjDeScene`) — `NADJ 14 l.84`, `EDO 09 l.123` ;
+ *  · `pnj` : un PNJ de la SCÈNE (`ficheDuPnjDeScene`) — `NADJ 14 l.82`, `EDO 09 l.121` ;
  *  · `profil` : un habitué sans entité de scène, au profil standard choisi (`pnjAuProfil`, `LDB 77 l.7`).
  */
 export type TavernOpponent =
@@ -230,17 +258,8 @@ declare module './sequenceContract' {
   }
 }
 
-/**
- * UNE PARTIE EST-ELLE EN COURS ? — lecture de l'UI, qui masque le formulaire de réglage tant que la
- * partie n'est pas dénouée (#370 point 4).
- *
- * Le signal est la SÉQUENCE elle-même, jamais le `kind` d'une étape : les onze jeux du chapitre
- * surfacent onze familles d'étapes (choix d'option, annonce de camp, effacement de marques, lancer de
- * volée, tour de pot, Résistance à l'alcool…), et un prédicat qui n'en connaissait qu'UNE laissait le
- * bouton « Jouer » vivant sur les cinq sixièmes du catalogue (mesuré : 4 jeux sondés sur 6).
- * `state.sequence` est vrai de la première manche au dénouement, quelle que soit l'étape surfacée —
- * c'est le seul signal qui ne se périme pas quand une famille de manche s'ajoute.
- */
+/** Une partie est-elle en cours ? De la première manche au dénouement, sa séquence court, quelle que soit la famille de
+ *  son étape : l'écran masque alors le réglage de la table. #370 */
 export function tavernPartieEnCours(s: { sequence: { definition: string } | null }): boolean {
   return s.sequence?.definition === TAVERN_SEQUENCE;
 }
@@ -412,7 +431,7 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
     chargeUtile: {
       gameId: game.id, challengerId: challenger.id, opponentValue, opponentName,
       ...(opponentId ? { opponentId } : {}), stakeBrass,
-      ...(game.combined && opp.nature === 'profil' ? { ficheAdverseDeLaPartie: opponentActor } : {}),
+      ...((game.combined || game.roundOps?.attrition || game.roundOps?.echec) && opp.nature === 'profil' ? { ficheAdverseDeLaPartie: opponentActor } : {}),
       ...(allie ? { allyValue: tavernGameValue(allie, game, cat) } : {}),
       ...(Object.keys(specials).length ? { specials } : {}),
       ...(seats.length ? { seats } : {}),
@@ -612,11 +631,11 @@ function tavernClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
 
   // PORTEURS des effets de manche (famille 4) : le vainqueur et le perdant de la manche (NADJ 57 l.7,
   // LDB 14 l.217), et tous les participants pour l'attrition d'intervalle (l.34). Aucun perdant sur égalité.
-  const tous = [p.challengerId, ...(p.opponentId ? [p.opponentId] : [])];
+  const tous = [p.challengerId, ...(p.opponentId ?? p.ficheAdverseDeLaPartie ? [idAdverse(p)] : [])];
   const gagnantId = manche === 'joueur' ? p.challengerId : manche === 'adversaire' ? p.opponentId : undefined;
   const perdantId = manche === 'joueur' ? p.opponentId : manche === 'adversaire' ? p.challengerId : undefined;
   const seuil = seq.parametres.rounds?.echec?.dr;
-  const jugesAuSeuil = seuil === undefined ? [] : [[p.challengerId, sides.joueur], [p.opponentId, sides.adversaire]] as const;
+  const jugesAuSeuil = seuil === undefined ? [] : [[p.challengerId, sides.joueur], [idAdverse(p), sides.adversaire]] as const;
   const porteurs = { enEchec: jugesAuSeuil.flatMap(([id, jet]) => (id && !jet.success && jet.sl <= seuil! ? [id] : [])), ...(gagnantId ? { vainqueurs: [gagnantId] } : {}), ...(perdantId ? { perdants: [perdantId] } : {}), tous, corpsACorpsRates: corpsACorpsRates(ctx.mancheClose, manche, p) };
   const suite = campsSansFiche(ctx, manche, porteurs.corpsACorpsRates);
 
@@ -639,6 +658,25 @@ function tavernClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
   const co = cumuls[CAMP_OPPONENT] ?? 0;
   const issue: TavernGameResult['winner'] = cp > co ? 'joueur' : co > cp ? 'adversaire' : 'egalite';
   return { suite: 'fin', issue, cumuls, chargeUtile: { ...suite, last: { dr } }, porteurs };
+}
+
+/** L'issue de la manche dont les effets mettent à terre un duelliste, ou les deux, hors d'action ou effondré
+ *  (`SequenceRoundOps.effondrement`) : qui est à terre perd. EDO 43 l.156 ; NADJ 57 l.7 ; MyEdO/game#2876 */
+function issueDesEffondres(get: Get, seq: SequenceState<TavernPayload>): { issue: string; log: EntreeDuJournal[] } | undefined {
+  const { rounds } = seq.parametres;
+  if (!rounds || seq.chargeUtile.teams) return undefined;
+  const { catalogue: cat, flags, gameTime } = get();
+  const tombes = CAMPS_DE_TAVERNE.flatMap((camp) => {
+    const fiche = ficheDuCamp(get, seq.chargeUtile, camp);
+    const vue = buildActorView(fiche, cat);
+    const aTerre = !!fiche && (isOutOfAction(fiche, cat) || (!!rounds.effondrement && evalCondition(rounds.effondrement, { flags, gameTime, target: vue, caster: vue }, cat)));
+    return aTerre ? [{ camp, id: fiche.id, nom: nomDe(fiche) }] : [];
+  });
+  if (!tombes.length) return undefined;
+  return {
+    issue: tombes.length > 1 ? 'egalite' : tombes[0].camp === CAMP_PLAYER ? CAMP_OPPONENT : CAMP_PLAYER,
+    log: tombes.map(({ id, nom }) => entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'effondrement', joueur: { id, nom } })),
+  };
 }
 
 /** Remet à zéro l'Avantage des sièges à fiche au dénouement (fin ou abandon). LDB 14 l.217, NADJ 57 l.7. */
@@ -703,7 +741,7 @@ function tavernSettle(get: Get, set: Set, seq: SequenceState<TavernPayload>, out
     const manches = Math.max(plancher, (p.volley?.manche ?? 1) - (game.roundShape === 'volley' ? 1 : 0));
     const tours = game.sides?.length ? Math.max(plancher, rounds - 1) : manches;
     finalizeTavernGame(get, set, game, p, challenger, { winner, dr: { joueur: drJoueur, adversaire: drAdversaire }, rounds: tours },
-      { partie: { forme: game.sides?.length ? 'camps' : 'volee' }, abandon, verse });
+      { partie: game.sides?.length ? { forme: 'camps' } : { forme: 'volee', ...(p.auxPoints ? { auxPoints: true as const } : {}) }, abandon, verse });
     return;
   }
   const departage = p.last?.departage;
@@ -765,7 +803,7 @@ export function sortiesDeLaTaverne(_get: Get, set: Set) {
 export const GENRES_D_ETAPE = [
   TAVERN_ROUND_KIND, TAVERN_CHOICE_KIND, TAVERN_DRINK_KIND, TAVERN_POT_KIND, TAVERN_TARGET_KIND,
   TAVERN_FOLD_KIND, TAVERN_THROW_KIND, TAVERN_AIM_KIND, TAVERN_GAIN_KIND, TAVERN_SIDE_KIND, TAVERN_DANCER_KIND, TAVERN_COIN_KIND,
-  TAVERN_ERASE_KIND, TAVERN_REROLL_KIND,
+  TAVERN_ERASE_KIND, TAVERN_REROLL_KIND, TAVERN_DIE_KIND, TAVERN_KEEP_KIND, TAVERN_FORMULA_KIND, TAVERN_KNOCK_KIND, TAVERN_KNOCK_DR_KIND,
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -816,27 +854,34 @@ export const TABLES = {
       const { camp, who } = lirePinte(step.meta);
       return { applique: torchonBoit(get, set, step.actorId, camp, who, step.result) };
     },
-    /** APPLIER du lancer : la ligne de récit de ce qui est tombé, et — pour un joueur tenu par un siège
-     *  dont la plage OFFRE le choix — l'étape « remettre ou abandonner » appendée à la MÊME fenêtre
-     *  (patron du choix d'option d'équipe). La décision, elle, est appliquée par la clôture. */
+    /** APPLIERS du lancer : ce qui se garde ou se relance d'abord (`offrirLaGarde`), puis le total joué (`direLeTotal`). La
+     *  décision, elle, est appliquée par la clôture. NADJ 55 l.7-9 */
     [TAVERN_POT_KIND]: (get, set, step) => {
       const seq = activeSequence<TavernPayload>(get);
-      const p = seq?.chargeUtile;
-      const game = p ? findTavernGameById(p.gameId, get().catalogue) : undefined;
-      if (!seq || !p || !game?.pot) return {};
+      const game = seq && findTavernGameById(seq.chargeUtile.gameId, get().catalogue);
       const total = potTotalOf(step);
-      if (total == null) return {};
-      const joueur = p.seats?.[Number(step.meta?.seat ?? p.seat ?? 0)];
-      const cible = Number(step.meta?.cible ?? p.target ?? 0);
-      const { row, outcome } = resolveSequencePotTurn(seq.parametres, potTurnOf(p, total, cible));
-      const du = outcome.owes ?? p.stakeBrass;
-      if (outcome.choose && joueur) offrirLePli(get, set, seq.manche, p.net ?? {}, joueur, du);
-      // Le lancer dit ce qu'il produit, pas seulement la plage où il tombe ; il tait la rafle et la reprise, que dit la
-      // clôture (`potJoueTour`). NADJ 55 l.7
-      const lanceur = garanti(joueur, Number(step.meta?.seat ?? p.seat ?? 0), 'siège du pot');
-      const { wins, takes, ...issue } = outcome;
-      const compte = { flux: 'jeuDeTaverne', quoi: 'totalDuPot', joueur: { id: lanceur.id, nom: lanceur.label }, total } as const;
-      return { applique: [entreeDeCompte(wins || takes ? compte : { ...compte, issue, plage: dataLabel(garanti(row, total, 'plage du pot').label) })] };
+      if (!seq || !game?.pot || total == null) return {};
+      if (step.table && offrirLaGarde(get, set, seq, game, step, [{ total }])) return {};
+      return { applique: direLeTotal(get, set, seq, step, total) };
+    },
+    [TAVERN_DIE_KIND]: (get, set, step) => {
+      const seq = activeSequence<TavernPayload>(get);
+      const game = seq && findTavernGameById(seq.chargeUtile.gameId, get().catalogue);
+      if (!seq || !game?.pot) return {};
+      const lancer = (get().pendingCascade?.participants ?? []).filter((x) => x.kind === TAVERN_DIE_KIND && x.meta?.relanceDuPot === step.meta?.relanceDuPot).map((x) => (x.id === step.id ? step : x));
+      const faces = lancer.flatMap((x) => x.de?.result?.roll ?? []);
+      if (faces.length === lancer.length) offrirLaGarde(get, set, seq, game, step, gardesDuTour(faces, game.pot.die.n));
+      return {};
+    },
+    [TAVERN_KEEP_KIND]: (get, set, step) => {
+      const seq = garanti(activeSequence<TavernPayload>(get), step.id, 'partie en cours');
+      if (step.chosen !== RELANCE_DU_POT) return { applique: direLeTotal(get, set, seq, step, Number(step.chosen)) };
+      const p = seq.chargeUtile;
+      const hero = lanceurDeLEtape(get, step);
+      const game = garanti(findTavernGameById(p.gameId, get().catalogue), p.gameId, 'jeu de la partie');
+      depenserLaChance(hero, get, set, (depense) => { depense(); set(touchActors(get())); });
+      for (const etape of etapesDuLancer(get, seq, game, garanti(p.seats?.[p.seat ?? 0], step.id, 'siège du pot'), Number(step.meta?.cible ?? 0), true)) pushStep(set, etape, SEQUENCE_PURPOSE);
+      return {};
     },
     /** APPLIERS des deux CHOIX d'un jeu de mise : ils n'appliquent rien — le choix committé est LU par
      *  la clôture, seul juge de la manche (patron du réducteur unique). */
@@ -878,8 +923,34 @@ export const TABLES = {
         });
         if (etape) pushStep(set, etape, SEQUENCE_PURPOSE);
       }
+      const dr = lu.outcome.gain ?? 0;
+      const gains = seq.chargeUtile.volley?.gains ?? {};
+      const vises = lancersAEcarter(seq.parametres.volley!, gains, lu.camp, dr);
+      if (!vises.length || !tranche) return {};
+      const conseil = politiqueDEcartage(seq.parametres, seq.chargeUtile, gains, lu.camp, dr, vises);
+      const etape = choiceStep({
+        id: `${TAVERN_KNOCK_KIND}-${seq.manche}`, kind: TAVERN_KNOCK_KIND, icon: 'navigation/des', actorId: heros!.id,
+        label: t('tavern.ecartageChoix', { who: qui, gain: dr }),
+        options: [{ key: GARDER_SES_DR, label: t('tavern.ecartageLaisser') }, ...vises.map((n) => ({ key: String(n), label: t('tavern.ecartageBoule', { dr: n }) }))],
+        defaultChoice: conseil ? String(conseil.lancer) : GARDER_SES_DR,
+        ...(conseil ? { meta: { depense: conseil.depense } } : {}),
+      });
+      if (etape) pushStep(set, etape, SEQUENCE_PURPOSE);
       return {};
     }),
+    /** APPLIER du lancer adverse à écarter : la saisie des DR dépensés, quand il y en a plus d'un à dépenser. NADJ 59 l.7 */
+    [TAVERN_KNOCK_KIND]: (get, set, step) => {
+      const max = Number(step.chosen);
+      if (step.chosen === GARDER_SES_DR || max < 2) return {};
+      const heros = lanceurDeLEtape(get, step);
+      const etape = quantityStep({
+        id: `${TAVERN_KNOCK_DR_KIND}-${step.id}`, kind: TAVERN_KNOCK_DR_KIND, icon: 'navigation/des', actorId: heros.id,
+        label: t('tavern.ecartageDepense', { who: nomDe(heros) }), min: 1, max, unit: t('jet.uniteDR'),
+        value: step.chosen === step.defaultChoice ? step.meta?.depense ?? max : max,
+      });
+      if (etape) pushStep(set, etape, SEQUENCE_PURPOSE);
+      return {};
+    },
     /** APPLIERS des CHOIX d'une volée (ligne visée, gain) et du camp mené : ils n'appliquent rien — le
      *  choix committé est LU par la clôture, seul juge (patron du réducteur unique). */
     [TAVERN_AIM_KIND]: () => ({}),
@@ -888,13 +959,15 @@ export const TABLES = {
     [TAVERN_DANCER_KIND]: () => ({}),
     [TAVERN_COIN_KIND]: () => ({}),
     [TAVERN_ERASE_KIND]: () => ({}),
+    [TAVERN_FORMULA_KIND]: () => ({}),
+    [TAVERN_KNOCK_DR_KIND]: () => ({}),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [
     (cat) => tablesDePot(cat),
   ],
   sequences: {
     [TAVERN_SEQUENCE]: {
-      manche: tavernRound, clore: tavernClose, denouer: tavernSettle, chute: tavernChute,
+      manche: tavernRound, clore: tavernClose, issueDesEffets: issueDesEffondres, denouer: tavernSettle,
       abandon: (seq, manche) => {
         const p = seq.chargeUtile;
         const abandon = { label: t('tavern.abandon'), title: t('tavern.abandonTitre'), issue: TAVERN_ABANDON };

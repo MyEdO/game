@@ -23,6 +23,7 @@ import { maladieDeclaree, type Disease } from './disease';
 import { effectiveTalents } from './talentEffects';
 import { effetsAgissants } from './suspension';
 import { casierPorte, type Casier } from './justice';
+import { traitsAgissants } from './suspension';
 
 /** Groupe de tout porteur d'une mutation (`groups.json`). EDOC 084 l.5, l.130. */
 export const GROUPE_DES_MUTANTS = 'mutants';
@@ -129,7 +130,7 @@ function collecterLesGroupes(c: PorteurDeGroupes, cat: Catalogue): string[] {
     for (const g of gs ?? []) if (!out.includes(g)) out.push(g);
   };
   pushAll(c.groups);
-  for (const t of c.traits ?? []) pushAll(groupesDuTrait(t, cat));
+  for (const t of traitsAgissants(c)) pushAll(groupesDuTrait(t, cat));
   if (c.career) {
     const career = entreeDe('careers', c.career, cat);
     pushAll(career?.grantGroups);

@@ -8,8 +8,6 @@ En moins d'une heure, le *Bérébéli* atteint le Reiksport, l'immense port natu
 
 Les vaisseaux de guerre de la Première Flotte Impériale sont ancrés partout, leurs fanions claquant dans le vent et des myriades de canons pointant de tous leurs ponts. Il y a des navires de toutes tailles, dont la plupart n'ont jamais pris la mer. La cité de Marienburg, qui se trouve à l'embouchure du Reik, à des centaines de kilomètres en aval, prélève des taxes exorbitantes pour le passage de chaque bâtiment de guerre, aussi la flotte impériale quitte-t-elle rarement le fleuve.
 
-Josef explique tout cela d'un air jovial en buvant du vin à la barre. Il désigne l'énorme Empereur Wilhelm III, dont il est dit qu'il embarque plus de mille hommes d'équipage, et affirme que ce mastodonte n'a jamais quitté le Reiksport en soixante-dix
+Josef explique tout cela d'un air jovial en buvant du vin à la barre. Il désigne l'énorme Empereur Wilhelm III, dont il est dit qu'il embarque plus de mille hommes d'équipage, et affirme que ce mastodonte n'a jamais quitté le Reiksport en soixante-dix ans de service. Il montre également plusieurs prisons flottantes, et suppose en souriant qu'elles sont aujourd'hui dirigées par les criminels qu'elles étaient supposées enfermer.
 
-<span id="page-44-0" data-folio="44"></span>ans de service. Il montre également plusieurs prisons flottantes, et suppose en souriant qu'elles sont aujourd'hui dirigées par les criminels qu'elles étaient supposées enfermer.
-
-Une fois qu'il a dépassé la fine fleur de la marine impériale, Josef met cap au sud, en direction du canal de Weissbruck.
+<span id="page-44-0" data-folio="44"></span>Une fois qu'il a dépassé la fine fleur de la marine impériale, Josef met cap au sud, en direction du canal de Weissbruck.

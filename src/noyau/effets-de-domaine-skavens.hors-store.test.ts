@@ -1,4 +1,4 @@
-/** Effets de Domaine skavens au lancement réussi : Ruine (LRCC 23 l.183), Peste (l.285), Ruse (l.417), et d'un sort
+/** Effets de Domaine skavens au lancement réussi : Ruine (LRCC 23 l.183), Peste (l.285), Ruse (l.415), et d'un sort
  *  que le Domaine liste (l.105). MyEdO/game#5888 */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

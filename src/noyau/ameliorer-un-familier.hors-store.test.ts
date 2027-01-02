@@ -66,7 +66,7 @@ type Fiche = typeof COMBAT | typeof SORTS | typeof POUVOIR;
 const COMMUNES = ['entrainement', 'learn'];
 const ARME = 'entrainement-arme-inhabituelle';
 const OBJETS = 'tester-objets-magiques';
-const RECHERCHE = { id: 'recherche', characteristic: 'intelligence', advances: 10 };
+const RECHERCHE = { id: 'recherche', characteristic: 'intelligence' as const, advances: 10 };
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ graine: 7 }); });
@@ -80,7 +80,7 @@ const animaux = (id: string) => reglageDuChoixDeFenetre(g(), 'interlude', 'anima
  *  `sues`, et son interlude ouvert. */
 function poser(fiches: readonly Fiche[], sues: object[] = [], autres: (ownerId: string) => Bete[] = () => []): Combatant {
   const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1, careerTalent: { id: 'magie-mineure' } }, cat());
-  const maitre = { ...nu, characteristics: { ...nu.characteristics, intelligence: 45 }, skills: [RECHERCHE, { id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 10 }] } as Combatant;
+  const maitre: Combatant = { ...nu, characteristics: { ...nu.characteristics, intelligence: 45 }, skills: [RECHERCHE, { id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 10 }] };
   banc.setState({ party: [{ ...maitre, aiControlled: true }], possessions: [] });
   for (const id of fiches) {
     applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id }, domain: { id: 'feu' }, traits: [] } }] },

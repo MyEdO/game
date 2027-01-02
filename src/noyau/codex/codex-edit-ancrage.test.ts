@@ -2,8 +2,8 @@
  * ANCRAGE de l'atelier Codex sur la voie TABLEAU (#1472 — ancrage par ID).
  *
  * CONTRAT POSITIF : tout item d'une catégorie Codex ÉDITABLE ouvre une entrée TROUVÉE et NON VIDE.
- * `CodexEdit` résout l'entrée par `arr.findIndex((e) => String(e.id ?? '') === id)` (`CodexEdit.tsx`, mémo
- * `src`), où `id` est l'identité STABLE de l'item du navigateur : un item que cette résolution rate
+ * `CodexEdit` résout l'entrée par `arr.findIndex((e) => String(e.id ?? '') === id)`,
+ * où `id` est l'identité STABLE de l'item du navigateur : un item que cette résolution rate
  * ouvre un formulaire VIDE en silence, et l'enregistrement APPEND un doublon au dataset. Le `label`
  * est de l'AFFICHAGE, jamais ce qu'on compare (doctrine utilisateur 2026-07-09).
  *
@@ -21,6 +21,7 @@ import { describe, it, expect } from 'vitest';
 import { CODEX } from './registry';
 import { editableDataset, editableObjectDataset } from '../../data/schemas/catalogue/atelier';
 import { type DatasetKey } from '../../data/overrides';
+import { enTexte } from '../../lib/enTexte';
 
 /** Catégories projetées sur un dataset-TABLEAU éditable (mesurées, pas déclarées ici). */
 const LISTES = CODEX.filter((c) => !editableObjectDataset(c.key) && editableDataset(c.key));
@@ -49,7 +50,7 @@ describe('atelier Codex — voie TABLEAU : chaque item s’ancre PAR ID sur une 
     for (const cat of LISTES) {
       const arr = docsDe(cat.key);
       for (const item of cat.items) {
-        const i = arr.findIndex((e) => String(e.id ?? '') === item.id);
+        const i = arr.findIndex((e) => enTexte(e.id) === item.id);
         const trouvee = i >= 0 && !!arr[i] && Object.keys(arr[i]).length > 0;
         if (!trouvee) vides.push(`${cat.key}[${JSON.stringify(item.id)}] (« ${item.label} ») n’est ancré sur aucune entrée de ${editableDataset(cat.key)}`);
       }
@@ -64,7 +65,7 @@ describe('atelier Codex — voie TABLEAU : chaque item s’ancre PAR ID sur une 
       const compte = new Map<string, number>();
       for (const e of arr) {
         if (e.id === undefined) { fautes.push(`${editableDataset(cat.key)} : une entrée sans \`id\` — inatteignable par l’atelier`); continue; }
-        const k = String(e.id);
+        const k = enTexte(e.id);
         compte.set(k, (compte.get(k) ?? 0) + 1);
       }
       for (const [k, n] of compte) if (n > 1) fautes.push(`${editableDataset(cat.key)}[${k}] apparaît ${n} fois — l’atelier éditerait le 1er homonyme`);

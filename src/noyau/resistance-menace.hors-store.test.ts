@@ -11,6 +11,10 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { corruptionDue } from './corruptionDue.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -153,7 +157,7 @@ describe('Résistance (Mutation) — Test de SEUIL de Corruption (LDB 19 l.70)',
 
 describe('Résistance (Maladie) — Contraction de fin de combat (LDB 20 l.25/51)', () => {
   it('étape `maladieDeFinDeCombat` taguée `menace: maladie` ; jetDeciderLIssue@cascade → réussite à DR = BE → PAS de contraction', () => {
-    const a = hero({ diseaseExposure: [{ disease: 'blessure-purulente' }] });
+    const a = hero({ diseaseExposure: [{ disease: 'purulence-de-test' }] });
     setBattle([a]);
     banc.setState({ party: [hero()] });
     openCombatEndCascade(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });

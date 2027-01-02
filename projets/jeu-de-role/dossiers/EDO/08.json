@@ -78,14 +78,14 @@
       "id": "imp11",
       "texte": "Heinrich devrait apparaître aux Personnages comme la seule personne à Bögenhafen qui croit à leur histoire, bien qu'il n'agisse que dans son propre intérêt.",
       "ref": [
-        "EDO 58 l.229"
+        "EDO 58 l.227"
       ]
     },
     {
       "id": "imp12",
       "texte": "Faire comprendre aux joueurs que leurs Personnages ont offensé Magirius s'ils refusent son invitation à dîner.",
       "ref": [
-        "EDO 58 l.414"
+        "EDO 58 l.410"
       ]
     },
     {
@@ -100,7 +100,7 @@
       "id": "imp14",
       "texte": "Ne remettre le Document 9 aux joueurs que si les Personnages arrivent à dérober la lettre d'une manière ou d'une autre ; pendant l'entretien, ne révéler que ce qui a pu être déchiffré à l'envers.",
       "ref": [
-        "EDO 58 l.221"
+        "EDO 58 l.219"
       ]
     },
     {
@@ -563,9 +563,9 @@
         "scene-jouee"
       ],
       "ref": [
+        "EDO 58 l.215",
         "EDO 58 l.217",
-        "EDO 58 l.219",
-        "EDO 58 l.221"
+        "EDO 58 l.219"
       ]
     },
     {
@@ -578,9 +578,9 @@
         "resume"
       ],
       "ref": [
-        "EDO 58 l.225",
-        "EDO 58 l.231",
-        "EDO 58 l.233"
+        "EDO 58 l.223",
+        "EDO 58 l.229",
+        "EDO 58 l.231"
       ]
     },
     {
@@ -592,7 +592,7 @@
         "scene-jouee"
       ],
       "ref": [
-        "EDO 58 l.237"
+        "EDO 58 l.235"
       ]
     },
     {
@@ -605,11 +605,11 @@
         "resume"
       ],
       "ref": [
-        "EDO 58 l.241",
+        "EDO 58 l.239",
+        "EDO 58 l.247",
         "EDO 58 l.249",
         "EDO 58 l.251",
-        "EDO 58 l.253",
-        "EDO 58 l.257"
+        "EDO 58 l.255"
       ]
     },
     {
@@ -623,8 +623,8 @@
         "resume"
       ],
       "ref": [
-        "EDO 58 l.261",
-        "EDO 58 l.263"
+        "EDO 58 l.259",
+        "EDO 58 l.261"
       ]
     },
     {
@@ -638,10 +638,10 @@
         "resume"
       ],
       "ref": [
+        "EDO 58 l.265",
         "EDO 58 l.267",
         "EDO 58 l.269",
-        "EDO 58 l.271",
-        "EDO 58 l.275"
+        "EDO 58 l.273"
       ]
     },
     {
@@ -654,9 +654,9 @@
         "resume"
       ],
       "ref": [
+        "EDO 58 l.279",
         "EDO 58 l.281",
-        "EDO 58 l.283",
-        "EDO 58 l.285"
+        "EDO 58 l.283"
       ]
     },
     {
@@ -669,7 +669,7 @@
         "scene-jouee"
       ],
       "ref": [
-        "EDO 58 l.293"
+        "EDO 58 l.289"
       ]
     },
     {
@@ -683,8 +683,8 @@
         "dialogue"
       ],
       "ref": [
-        "EDO 58 l.297",
-        "EDO 58 l.299"
+        "EDO 58 l.293",
+        "EDO 58 l.295"
       ]
     },
     {
@@ -698,8 +698,8 @@
         "coupe"
       ],
       "ref": [
-        "EDO 58 l.303",
-        "EDO 58 l.305"
+        "EDO 58 l.299",
+        "EDO 58 l.301"
       ]
     },
     {
@@ -713,9 +713,9 @@
         "coupe"
       ],
       "ref": [
-        "EDO 58 l.309",
-        "EDO 58 l.311",
-        "EDO 58 l.313"
+        "EDO 58 l.305",
+        "EDO 58 l.307",
+        "EDO 58 l.309"
       ]
     },
     {
@@ -728,9 +728,9 @@
         "resume"
       ],
       "ref": [
-        "EDO 58 l.317",
-        "EDO 58 l.319",
-        "EDO 58 l.321"
+        "EDO 58 l.313",
+        "EDO 58 l.315",
+        "EDO 58 l.317"
       ]
     },
     {
@@ -744,8 +744,8 @@
         "resume"
       ],
       "ref": [
-        "EDO 58 l.325",
-        "EDO 58 l.329"
+        "EDO 58 l.321",
+        "EDO 58 l.325"
       ]
     },
     {
@@ -759,8 +759,8 @@
         "resume"
       ],
       "ref": [
-        "EDO 58 l.352",
-        "EDO 58 l.354"
+        "EDO 58 l.348",
+        "EDO 58 l.350"
       ]
     },
     {
@@ -773,9 +773,9 @@
         "resume"
       ],
       "ref": [
-        "EDO 58 l.358",
-        "EDO 58 l.360",
-        "EDO 58 l.362"
+        "EDO 58 l.354",
+        "EDO 58 l.356",
+        "EDO 58 l.358"
       ]
     },
     {
@@ -789,10 +789,10 @@
         "resume"
       ],
       "ref": [
-        "EDO 58 l.368",
-        "EDO 58 l.370",
-        "EDO 58 l.375",
-        "EDO 58 l.376"
+        "EDO 58 l.364",
+        "EDO 58 l.366",
+        "EDO 58 l.371",
+        "EDO 58 l.372"
       ]
     },
     {
@@ -805,7 +805,7 @@
         "scene-jouee"
       ],
       "ref": [
-        "EDO 58 l.386"
+        "EDO 58 l.382"
       ]
     },
     {
@@ -818,7 +818,7 @@
         "resume"
       ],
       "ref": [
-        "EDO 58 l.390"
+        "EDO 58 l.386"
       ]
     },
     {
@@ -831,8 +831,8 @@
         "resume"
       ],
       "ref": [
-        "EDO 58 l.394",
-        "EDO 58 l.396"
+        "EDO 58 l.390",
+        "EDO 58 l.392"
       ]
     },
     {
@@ -845,8 +845,8 @@
         "resume"
       ],
       "ref": [
-        "EDO 58 l.400",
-        "EDO 58 l.402"
+        "EDO 58 l.396",
+        "EDO 58 l.398"
       ]
     },
     {
@@ -859,9 +859,9 @@
         "resume"
       ],
       "ref": [
-        "EDO 58 l.406",
-        "EDO 58 l.408",
-        "EDO 58 l.414"
+        "EDO 58 l.402",
+        "EDO 58 l.404",
+        "EDO 58 l.410"
       ]
     },
     {
@@ -875,10 +875,10 @@
         "interlude"
       ],
       "ref": [
-        "EDO 58 l.418",
-        "EDO 58 l.420",
-        "EDO 58 l.426",
-        "EDO 58 l.444"
+        "EDO 58 l.414",
+        "EDO 58 l.416",
+        "EDO 58 l.422",
+        "EDO 58 l.440"
       ]
     },
     {
@@ -922,7 +922,7 @@
         "coupe"
       ],
       "ref": [
-        "EDO 58 l.211"
+        "EDO 58 l.209"
       ]
     }
   ],
@@ -1055,7 +1055,7 @@
       "texte": "Le MJ ne révèle de la lettre que ce que le Personnage a pu déchiffrer à l'envers.",
       "type": "rythme-deblocage",
       "ref": [
-        "EDO 58 l.221"
+        "EDO 58 l.219"
       ]
     },
     {
@@ -1063,7 +1063,7 @@
       "texte": "Bonus au Test de Petites Prières accordés comme le MJ les juge appropriés (piété, don, Compétence Prière).",
       "type": "consequence-ouverte",
       "ref": [
-        "EDO 58 l.331"
+        "EDO 58 l.327"
       ]
     },
     {
@@ -1071,7 +1071,7 @@
       "texte": "La présence du dieu peut se manifester visiblement (brise, appliques, statue qui pleure), avec une possible invitation à rejoindre le culte.",
       "type": "encart-optionnel",
       "ref": [
-        "EDO 58 l.333"
+        "EDO 58 l.329"
       ]
     },
     {
@@ -1079,8 +1079,8 @@
       "texte": "Si le rituel de Teugen échoue, les preuves remises à Ruggbroder aboutissent après plusieurs mois à la saisie des biens des familles impliquées.",
       "type": "consequence-ouverte",
       "ref": [
-        "EDO 58 l.287",
-        "EDO 58 l.289"
+        "EDO 58 l.285",
+        "EDO 58 l.285"
       ]
     },
     {
@@ -1320,78 +1320,78 @@
       "id": "ind25",
       "texte": "Symbole de l'Ordo Septenarius au bas d'une lettre sur le bureau de Franz.",
       "ref": [
-        "EDO 58 l.221"
+        "EDO 58 l.219"
       ]
     },
     {
       "id": "ind26",
       "texte": "Porte secrète dans le bureau de Franz menant à la cave du temple.",
       "ref": [
-        "EDO 58 l.241"
+        "EDO 58 l.239"
       ]
     },
     {
       "id": "ind27",
       "texte": "Document 9 : « le temple est prêt », l'œuvre sera achevée au douzième coup de minuit après la fin de la Schaffenfest, signé Teugen.",
       "ref": [
-        "EDO 58 l.245",
-        "EDO 58 l.247"
+        "EDO 58 l.243",
+        "EDO 58 l.245"
       ]
     },
     {
       "id": "ind28",
       "texte": "Tiroir de Franz : liste des entrepôts, médaillon et feuilles au symbole de l'Ordo, Document 9.",
       "ref": [
-        "EDO 58 l.249"
+        "EDO 58 l.247"
       ]
     },
     {
       "id": "ind29",
       "texte": "Caché derrière le tiroir : un livre au nom de Teugen contenant des Sorts de Magie noire.",
       "ref": [
-        "EDO 58 l.251"
+        "EDO 58 l.249"
       ]
     },
     {
       "id": "ind30",
       "texte": "Chambre forte : lettre de Teugen non signée rappelant qu'un mendiant sera emmené au temple pour le consacrer.",
       "ref": [
-        "EDO 58 l.253"
+        "EDO 58 l.251"
       ]
     },
     {
       "id": "ind31",
       "texte": "Bureau d'Heinrich : lettre à Herr Schultz exprimant son ressentiment envers Franz.",
       "ref": [
-        "EDO 58 l.257"
+        "EDO 58 l.255"
       ]
     },
     {
       "id": "ind32",
       "texte": "Aux maisons marchandes, on renvoie les curieux de l'Ordo vers le conseiller Magirius.",
       "ref": [
-        "EDO 58 l.263"
+        "EDO 58 l.261"
       ]
     },
     {
       "id": "ind33",
       "texte": "Flash de lumière rose et tentacules à une fenêtre de la résidence Teugen vers minuit, une seule fois.",
       "ref": [
-        "EDO 58 l.275"
+        "EDO 58 l.273"
       ]
     },
     {
       "id": "ind34",
       "texte": "Ruggbroder connaît l'implication de Teugen, Steinhäger et Magirius.",
       "ref": [
-        "EDO 58 l.285"
+        "EDO 58 l.283"
       ]
     },
     {
       "id": "ind35",
       "texte": "Anton raconte avoir battu à mort le gobelin, ce qui contredit la version de la caisse.",
       "ref": [
-        "EDO 58 l.293",
+        "EDO 58 l.289",
         "EDO 58 l.13"
       ]
     },
@@ -1399,82 +1399,82 @@
       "id": "ind36",
       "texte": "Le capitaine du Guet était à son bureau le jour où Richter est tombé malade et ne l'a pas rencontré.",
       "ref": [
-        "EDO 58 l.319",
-        "EDO 58 l.321"
+        "EDO 58 l.315",
+        "EDO 58 l.317"
       ]
     },
     {
       "id": "ind37",
       "texte": "Messages divins : catastrophe, mensonges en chaîne (un, sept, sept par sept), péril causé par la quête de profit.",
       "ref": [
+        "EDO 58 l.333",
         "EDO 58 l.337",
-        "EDO 58 l.341",
-        "EDO 58 l.342"
+        "EDO 58 l.338"
       ]
     },
     {
       "id": "ind38",
       "texte": "Vision au temple de Bögenhauer : une porte du Chaos s'ouvre au milieu de la ville.",
       "ref": [
-        "EDO 58 l.354"
+        "EDO 58 l.350"
       ]
     },
     {
       "id": "ind39",
       "texte": "Marlene Rubistein nomme Magirius et Steinhäger comme donateurs de l'Ordo.",
       "ref": [
-        "EDO 58 l.362"
+        "EDO 58 l.358"
       ]
     },
     {
       "id": "ind40",
       "texte": "Mère Greta : organisation basée sur le chiffre sept, dons aux temples, existence connue depuis environ deux ans.",
       "ref": [
-        "EDO 58 l.368"
+        "EDO 58 l.364"
       ]
     },
     {
       "id": "ind41",
       "texte": "Passage de bibliothèque sur Morrslieb annonçant la venue du Grand Architecte.",
       "ref": [
-        "EDO 58 l.375"
+        "EDO 58 l.371"
       ]
     },
     {
       "id": "ind42",
       "texte": "Journal d'Ulthar : Karl Teugen mort d'un mal étrange, visage violacé, langue enflée.",
       "ref": [
-        "EDO 58 l.376"
+        "EDO 58 l.372"
       ]
     },
     {
       "id": "ind43",
       "texte": "La Guilde des Ferronniers a fabriqué pour Teugen un cercle de cuivre de 4,5 m il y a environ deux ans.",
       "ref": [
-        "EDO 58 l.390"
+        "EDO 58 l.386"
       ]
     },
     {
       "id": "ind44",
       "texte": "Heichtdorn a déjà vu cette maladie : à la mort de Karl Teugen.",
       "ref": [
-        "EDO 58 l.396"
+        "EDO 58 l.392"
       ]
     },
     {
       "id": "ind45",
       "texte": "Guilde des Pleureurs : nombre anormal de pauvres mutilés enterrés ; description du corps violacé de Karl Teugen.",
       "ref": [
-        "EDO 58 l.400",
-        "EDO 58 l.402"
+        "EDO 58 l.396",
+        "EDO 58 l.398"
       ]
     },
     {
       "id": "ind46",
       "texte": "Magirius révèle la structure de l'Ordo (49 membres, Conseil intérieur de 7) et attribue le temple à Teugen.",
       "ref": [
-        "EDO 58 l.426",
-        "EDO 58 l.438"
+        "EDO 58 l.422",
+        "EDO 58 l.434"
       ]
     },
     {
@@ -1495,21 +1495,21 @@
       "id": "ind49",
       "texte": "Message de Verena : la magie ne modifie pas les règles du commerce, elle ne fait que briser les lois de la raison.",
       "ref": [
-        "EDO 58 l.348"
+        "EDO 58 l.344"
       ]
     },
     {
       "id": "ind50",
       "texte": "Magirius admet que l'Ordo pratique des « simulacres de rituels », avec cérémonies, serments et grades d'initiation.",
       "ref": [
-        "EDO 58 l.434"
+        "EDO 58 l.430"
       ]
     },
     {
       "id": "ind51",
       "texte": "Mère Greta confirme la mort de Karl Teugen et la reprise des affaires par Johannes, et renvoie vers la Guilde des Médecins ou celle des Pleureurs.",
       "ref": [
-        "EDO 58 l.378"
+        "EDO 58 l.374"
       ]
     }
   ],
@@ -1618,43 +1618,43 @@
       "id": "sec15",
       "texte": "Albrecht connaît l'implication de son père dans l'Ordo, qu'il croit inoffensive.",
       "ref": [
-        "EDO 58 l.201"
+        "EDO 58 l.199"
       ]
     },
     {
       "id": "sec16",
       "texte": "Heinrich veut écarter Franz et dénoncera les Personnages s'ils le tuent.",
       "ref": [
-        "EDO 58 l.227",
-        "EDO 58 l.233"
+        "EDO 58 l.225",
+        "EDO 58 l.231"
       ]
     },
     {
       "id": "sec17",
       "texte": "La lumière rose à la résidence Teugen est Gideon changeant de forme.",
       "ref": [
-        "EDO 58 l.275"
+        "EDO 58 l.273"
       ]
     },
     {
       "id": "sec18",
       "texte": "Anton a reçu de Steinhäger une version à raconter.",
       "ref": [
-        "EDO 58 l.293"
+        "EDO 58 l.289"
       ]
     },
     {
       "id": "sec19",
       "texte": "Gideon assassine Anton, dont la mort passe pour une noyade d'ivrogne.",
       "ref": [
-        "EDO 58 l.297"
+        "EDO 58 l.293"
       ]
     },
     {
       "id": "sec20",
       "texte": "Gurney a été payé par Teugen pour faire pression sur les Personnages.",
       "ref": [
-        "EDO 58 l.386"
+        "EDO 58 l.382"
       ]
     },
     {
@@ -1693,8 +1693,8 @@
         "EDO 58 l.39",
         "EDO 58 l.41",
         "EDO 58 l.73",
-        "EDO 58 l.275",
-        "EDO 58 l.319"
+        "EDO 58 l.273",
+        "EDO 58 l.315"
       ]
     },
     {
@@ -1847,8 +1847,8 @@
       "evenement": "Richter meurt de la maladie.",
       "condition": "Sans le remède : « dans moins d'une semaine » ; correctement soigné, il délire une semaine puis guérit trois semaines plus tard",
       "ref": [
-        "EDO 58 l.394",
-        "EDO 58 l.396"
+        "EDO 58 l.390",
+        "EDO 58 l.392"
       ]
     },
     {
@@ -1866,7 +1866,7 @@
       "evenement": "Le chien de garde aboie, le gardien se réveille et appelle le Guet.",
       "condition": "Bruit à l'effraction et Test de Perception du chien réussi ; réveil « au bout d'1d10 Rounds », patrouille « 1d10 + 10 minutes plus tard »",
       "ref": [
-        "EDO 58 l.237"
+        "EDO 58 l.235"
       ]
     },
     {
@@ -1874,7 +1874,7 @@
       "evenement": "Les gardes du corps de Teugen arrivent, puis six serviteurs.",
       "condition": "Incursion nocturne : « un Round plus tard » ; serviteurs si les gardes ne maîtrisent pas les intrus « en 5 Rounds »",
       "ref": [
-        "EDO 58 l.271"
+        "EDO 58 l.269"
       ]
     },
     {
@@ -1882,7 +1882,7 @@
       "evenement": "Gideon change de forme : flash rose et tentacules à l'étage.",
       "condition": "« vers minuit », pour des Personnages en planque ; une seule fois",
       "ref": [
-        "EDO 58 l.275"
+        "EDO 58 l.273"
       ]
     },
     {
@@ -1890,7 +1890,7 @@
       "evenement": "Gideon assassine Anton, repêché dans la rivière.",
       "condition": "« Au cours de la soirée après le passage des Personnages à l'entrepôt » ; corps repêché le lendemain matin",
       "ref": [
-        "EDO 58 l.297"
+        "EDO 58 l.293"
       ]
     },
     {
@@ -1898,8 +1898,8 @@
       "evenement": "La foire ferme et le champ de foire se vide.",
       "condition": "« La foire dure trois jours » ; remballage le quatrième jour, vide après",
       "ref": [
-        "EDO 58 l.303",
-        "EDO 58 l.305"
+        "EDO 58 l.299",
+        "EDO 58 l.301"
       ]
     },
     {
@@ -1916,7 +1916,7 @@
       "evenement": "Heinrich dénonce les Personnages au lieu de les payer.",
       "condition": "« Si les Personnages acceptent et passent à l'acte »",
       "ref": [
-        "EDO 58 l.233"
+        "EDO 58 l.231"
       ]
     },
     {
@@ -1940,7 +1940,7 @@
       "evenement": "Marlene Rubistein est absente, en visite chez les malades.",
       "condition": "« Il n'y a que 35% de chances qu'elle se trouve au temple ou à la soupe populaire lorsque les Personnages se présentent »",
       "ref": [
-        "EDO 58 l.360"
+        "EDO 58 l.356"
       ]
     },
     {
@@ -1977,8 +1977,8 @@
         "EDO 57 l.74",
         "EDO 57 l.122",
         "EDO 58 l.73",
-        "EDO 58 l.275",
-        "EDO 58 l.297"
+        "EDO 58 l.273",
+        "EDO 58 l.293"
       ]
     },
     {
@@ -1989,8 +1989,8 @@
       "ref": [
         "EDO 57 l.110",
         "EDO 57 l.122",
-        "EDO 58 l.408",
-        "EDO 58 l.436",
+        "EDO 58 l.404",
+        "EDO 58 l.432",
         "EDO 59 l.7",
         "EDO 61 l.124",
         "EDO 61 l.126",
@@ -2005,7 +2005,7 @@
       "ref": [
         "EDO 57 l.112",
         "EDO 58 l.195",
-        "EDO 58 l.219",
+        "EDO 58 l.217",
         "EDO 61 l.55",
         "EDO 61 l.57",
         "EDO 61 l.61"
@@ -2017,11 +2017,11 @@
       "role": "Frère cadet de Franz (42 ans) ; semble croire les PJ, leur propose de tuer Franz, puis les dénonce s'ils le font.",
       "motivation": "Très jaloux de son aîné, veut l'évincer et prendre le contrôle des affaires familiales.",
       "ref": [
-        "EDO 58 l.201",
+        "EDO 58 l.199",
+        "EDO 58 l.225",
         "EDO 58 l.227",
         "EDO 58 l.229",
-        "EDO 58 l.231",
-        "EDO 58 l.233"
+        "EDO 58 l.231"
       ]
     },
     {
@@ -2030,8 +2030,8 @@
       "role": "Fils de Franz, présent aux bureaux le jour.",
       "motivation": "Aucune motivation donnée ; il sait que son père est dans l'organisation et la croit une branche inoffensive de la Guilde des Marchands.",
       "ref": [
-        "EDO 58 l.201",
-        "EDO 58 l.215"
+        "EDO 58 l.199",
+        "EDO 58 l.213"
       ]
     },
     {
@@ -2040,9 +2040,9 @@
       "role": "Gardien présent nuit et jour ; filtre l'entrée et appelle le Guet. Profil au fichier 61, dont le nom complet est inséré dans l'en-tête du tableau.",
       "motivation": "Très loyal, empêche toute effraction ; pas suicidaire, se rend ou s'enfuit si cela tourne mal.",
       "ref": [
+        "EDO 58 l.213",
         "EDO 58 l.215",
-        "EDO 58 l.217",
-        "EDO 58 l.237",
+        "EDO 58 l.235",
         "EDO 61 l.77",
         "EDO 61 l.85"
       ]
@@ -2053,7 +2053,7 @@
       "role": "Chienne du gardien, lâchée dans la cour la nuit.",
       "motivation": "Se lie avec qui la nourrit ou réussit le Test d'Emprise sur les animaux.",
       "ref": [
-        "EDO 58 l.237",
+        "EDO 58 l.235",
         "EDO 61 l.97"
       ]
     },
@@ -2064,7 +2064,7 @@
       "motivation": "Aucune donnée.",
       "ref": [
         "EDO 57 l.112",
-        "EDO 58 l.215"
+        "EDO 58 l.213"
       ]
     },
     {
@@ -2073,7 +2073,7 @@
       "role": "Vient chercher Heinrich un peu avant le crépuscule.",
       "motivation": "Aucune donnée.",
       "ref": [
-        "EDO 58 l.211"
+        "EDO 58 l.209"
       ]
     },
     {
@@ -2139,8 +2139,8 @@
       "motivation": "Très occupé, renvoie vite les importuns ; aime parler boutique ; soigne le juge si on lui fournit le traitement.",
       "ref": [
         "EDO 58 l.71",
-        "EDO 58 l.394",
-        "EDO 58 l.396"
+        "EDO 58 l.390",
+        "EDO 58 l.392"
       ]
     },
     {
@@ -2174,7 +2174,7 @@
         "EDO 57 l.58",
         "EDO 57 l.64",
         "EDO 57 l.68",
-        "EDO 58 l.376",
+        "EDO 58 l.372",
         "EDO 61 l.35",
         "EDO 61 l.37"
       ]
@@ -2187,8 +2187,8 @@
       "ref": [
         "EDO 57 l.28",
         "EDO 57 l.68",
-        "EDO 58 l.376",
-        "EDO 58 l.402"
+        "EDO 58 l.372",
+        "EDO 58 l.398"
       ]
     },
     {
@@ -2271,7 +2271,7 @@
       "role": "Colosse dirigeant la Guilde des Débardeurs ; huit hommes à l'arrière-salle.",
       "motivation": "Ne trahit pas Teugen, qui a payé cher et a toujours été un bon employeur.",
       "ref": [
-        "EDO 58 l.386"
+        "EDO 58 l.382"
       ]
     },
     {
@@ -2312,8 +2312,8 @@
       "role": "Chef d'une famille opposée à l'Ordo ; reçoit sur lettre et paie informations (5 CO) et preuves (25 CO).",
       "motivation": "Craint que l'Ordo ne détruise sa famille ; veut discréditer les familles impliquées auprès du graf.",
       "ref": [
-        "EDO 58 l.281",
-        "EDO 58 l.285",
+        "EDO 58 l.279",
+        "EDO 58 l.283",
         "EDO 58 l.287"
       ]
     },
@@ -2323,7 +2323,7 @@
       "role": "Recevrait les preuves de Ruggbroder au Château Grauenberg.",
       "motivation": "Relations compliquées avec le Conseil de la Ville ; finira par saisir les biens.",
       "ref": [
-        "EDO 58 l.287"
+        "EDO 58 l.285"
       ]
     },
     {
@@ -2332,8 +2332,8 @@
       "role": "Gardien ivrogne de l'entrepôt n°4 ; contredit la version officielle, assassiné ensuite.",
       "motivation": "Perturbé par les questions ; préfère sa version héroïque de la mort du gobelin.",
       "ref": [
-        "EDO 58 l.293",
-        "EDO 58 l.297"
+        "EDO 58 l.289",
+        "EDO 58 l.293"
       ]
     },
     {
@@ -2342,8 +2342,8 @@
       "role": "Capitaine du Guet ; établit qu'il n'a pas rencontré Richter. Profil au fichier 61.",
       "motivation": "Sa préoccupation est la loi à la Schaffenfest ; pas de temps pour les illuminés.",
       "ref": [
-        "EDO 58 l.317",
-        "EDO 58 l.319",
+        "EDO 58 l.313",
+        "EDO 58 l.315",
         "EDO 61 l.83",
         "EDO 61 l.106"
       ]
@@ -2354,8 +2354,8 @@
       "role": "Prend les rapports à la caserne, confirme l'emploi du temps du capitaine.",
       "motivation": "Aucune donnée.",
       "ref": [
-        "EDO 58 l.309",
-        "EDO 58 l.321"
+        "EDO 58 l.305",
+        "EDO 58 l.317"
       ]
     },
     {
@@ -2364,9 +2364,9 @@
       "role": "Unique prêtresse de Shallya (temple, infirmerie, soupe populaire) ; loue Magirius et Franz.",
       "motivation": "Visite les malades et tient la soupe populaire ; très agréable.",
       "ref": [
-        "EDO 58 l.358",
-        "EDO 58 l.360",
-        "EDO 58 l.362"
+        "EDO 58 l.354",
+        "EDO 58 l.356",
+        "EDO 58 l.358"
       ]
     },
     {
@@ -2375,9 +2375,9 @@
       "role": "Dirige le temple de Verena (45 ans) ; renseigne et peut chercher à la bibliothèque.",
       "motivation": "Répond aux questions polies ; cherche pour les PJ contre un don ou un Test de Charme.",
       "ref": [
-        "EDO 58 l.366",
-        "EDO 58 l.368",
-        "EDO 58 l.372"
+        "EDO 58 l.362",
+        "EDO 58 l.364",
+        "EDO 58 l.368"
       ]
     },
     {
@@ -2386,8 +2386,8 @@
       "role": "Renseigne sur les maisons marchandes et fait patienter avant Magirius.",
       "motivation": "Aucune donnée.",
       "ref": [
-        "EDO 58 l.406",
-        "EDO 58 l.408"
+        "EDO 58 l.402",
+        "EDO 58 l.404"
       ]
     },
     {
@@ -2396,8 +2396,8 @@
       "role": "Donnent les informations sur les familles sans laisser entrer ; renvoient vers Magirius pour l'Ordo.",
       "motivation": "Magirius a laissé instruction de lui envoyer les curieux.",
       "ref": [
-        "EDO 58 l.261",
-        "EDO 58 l.263"
+        "EDO 58 l.259",
+        "EDO 58 l.261"
       ]
     },
     {
@@ -2406,9 +2406,9 @@
       "role": "Expulsent les intrus ; au Guet à la seconde capture.",
       "motivation": "S'occuper des intrus ; aucune autre donnée.",
       "ref": [
-        "EDO 58 l.267",
-        "EDO 58 l.271",
-        "EDO 58 l.273"
+        "EDO 58 l.265",
+        "EDO 58 l.269",
+        "EDO 58 l.271"
       ]
     },
     {
@@ -2417,8 +2417,8 @@
       "role": "Accueillent Magirius et ses invités ; quasi impossibles à interroger.",
       "motivation": "Tiennent le peu qu'ils savent pour confié sous le sceau du secret.",
       "ref": [
-        "EDO 58 l.418",
-        "EDO 58 l.448"
+        "EDO 58 l.414",
+        "EDO 58 l.444"
       ]
     },
     {
@@ -2446,7 +2446,7 @@
       "role": "Assistent régulièrement Marlene Rubistein au temple de Shallya et à la soupe populaire.",
       "motivation": "Aucune donnée.",
       "ref": [
-        "EDO 58 l.360"
+        "EDO 58 l.356"
       ]
     },
     {
@@ -2455,8 +2455,8 @@
       "role": "Renseigne sur les pauvres mutilés enterrés et décrit le corps de Karl Teugen.",
       "motivation": "Aucune donnée ; il parle de son travail sur le corps en homme de métier.",
       "ref": [
-        "EDO 58 l.400",
-        "EDO 58 l.402"
+        "EDO 58 l.396",
+        "EDO 58 l.398"
       ]
     },
     {
@@ -2467,7 +2467,7 @@
       "ref": [
         "EDO 58 l.19",
         "EDO 58 l.133",
-        "EDO 58 l.440"
+        "EDO 58 l.436"
       ]
     },
     {
@@ -2476,7 +2476,7 @@
       "role": "Destinataire de la lettre où Heinrich se plaint de Franz.",
       "motivation": "Aucune donnée.",
       "ref": [
-        "EDO 58 l.257"
+        "EDO 58 l.255"
       ]
     },
     {
@@ -2485,8 +2485,8 @@
       "role": "Ne soupçonnent pas l'existence de l'Ordo ; indiquent à qui a Savoir-vivre (Nobles ou Serviteurs) qu'il faut une lettre d'introduction.",
       "motivation": "Aucune donnée.",
       "ref": [
-        "EDO 58 l.279",
-        "EDO 58 l.281"
+        "EDO 58 l.277",
+        "EDO 58 l.279"
       ]
     },
     {
@@ -2575,25 +2575,25 @@
       "id": "lieu10",
       "texte": "Bureaux de Steinhäger : bâtiment de plain-pied au symbole du tonneau, loge, salles de réception et de conférence, cabinets de travail, cour au chien.",
       "ref": [
+        "EDO 58 l.201",
         "EDO 58 l.203",
-        "EDO 58 l.205",
-        "EDO 58 l.237"
+        "EDO 58 l.235"
       ]
     },
     {
       "id": "lieu11",
       "texte": "Bureau de Franz Steinhäger : porte secrète vers la cave, tiroir fermé, chambre forte derrière une carte.",
       "ref": [
-        "EDO 58 l.241",
-        "EDO 58 l.249",
-        "EDO 58 l.253"
+        "EDO 58 l.239",
+        "EDO 58 l.247",
+        "EDO 58 l.251"
       ]
     },
     {
       "id": "lieu12",
       "texte": "Bureau d'Heinrich Steinhäger, non verrouillé.",
       "ref": [
-        "EDO 58 l.257"
+        "EDO 58 l.255"
       ]
     },
     {
@@ -2601,7 +2601,7 @@
       "texte": "Adel Ring : demeures des familles marchandes et parc animé au crépuscule.",
       "ref": [
         "EDO 57 l.104",
-        "EDO 58 l.261"
+        "EDO 58 l.259"
       ]
     },
     {
@@ -2610,7 +2610,7 @@
       "ref": [
         "EDO 57 l.116",
         "EDO 57 l.120",
-        "EDO 58 l.267"
+        "EDO 58 l.265"
       ]
     },
     {
@@ -2625,8 +2625,8 @@
       "id": "lieu16",
       "texte": "Résidence Ruggbroder, ouverte sur invitation écrite.",
       "ref": [
-        "EDO 58 l.281",
-        "EDO 58 l.285"
+        "EDO 58 l.279",
+        "EDO 58 l.283"
       ]
     },
     {
@@ -2634,7 +2634,7 @@
       "texte": "Entrepôt n°4 de Steinhäger sur l'Ostendamm (le 4e depuis l'ouest).",
       "ref": [
         "EDO 58 l.15",
-        "EDO 58 l.293"
+        "EDO 58 l.289"
       ]
     },
     {
@@ -2648,8 +2648,8 @@
       "id": "lieu19",
       "texte": "Champ de foire de la Schaffenfest ; vide après le quatrième jour.",
       "ref": [
-        "EDO 58 l.303",
-        "EDO 58 l.305"
+        "EDO 58 l.299",
+        "EDO 58 l.301"
       ]
     },
     {
@@ -2663,82 +2663,82 @@
       "id": "lieu21",
       "texte": "Caserne du Guet : accueil du sergent.",
       "ref": [
-        "EDO 58 l.309",
-        "EDO 58 l.313"
+        "EDO 58 l.305",
+        "EDO 58 l.309"
       ]
     },
     {
       "id": "lieu22",
       "texte": "Bureau du capitaine du Guet.",
       "ref": [
-        "EDO 58 l.317",
-        "EDO 58 l.319"
+        "EDO 58 l.313",
+        "EDO 58 l.315"
       ]
     },
     {
       "id": "lieu23",
       "texte": "Temple de Bögenhauer, sans prêtre, rempli d'offrandes.",
       "ref": [
-        "EDO 58 l.352"
+        "EDO 58 l.348"
       ]
     },
     {
       "id": "lieu24",
       "texte": "Temple de Shallya et son infirmerie ; soupe populaire à l'Hospice de la Fosse.",
       "ref": [
-        "EDO 58 l.358"
+        "EDO 58 l.354"
       ]
     },
     {
       "id": "lieu25",
       "texte": "Temple de Verena et sa bibliothèque.",
       "ref": [
-        "EDO 58 l.366",
-        "EDO 58 l.370"
+        "EDO 58 l.362",
+        "EDO 58 l.366"
       ]
     },
     {
       "id": "lieu26",
       "texte": "Guilde des Débardeurs : locaux et arrière-salle.",
       "ref": [
-        "EDO 58 l.386"
+        "EDO 58 l.382"
       ]
     },
     {
       "id": "lieu27",
       "texte": "Guilde des Ferronniers.",
       "ref": [
-        "EDO 58 l.390"
+        "EDO 58 l.386"
       ]
     },
     {
       "id": "lieu28",
       "texte": "Guilde des Médecins.",
       "ref": [
-        "EDO 58 l.394"
+        "EDO 58 l.390"
       ]
     },
     {
       "id": "lieu29",
       "texte": "Guilde des Pleureurs.",
       "ref": [
-        "EDO 58 l.400"
+        "EDO 58 l.396"
       ]
     },
     {
       "id": "lieu30",
       "texte": "Guilde des Marchands : bureau d'accueil orné, entretien avec le maître de guilde.",
       "ref": [
-        "EDO 58 l.406",
-        "EDO 58 l.408"
+        "EDO 58 l.402",
+        "EDO 58 l.404"
       ]
     },
     {
       "id": "lieu31",
       "texte": "La Truite d'Or : portier, salle à manger ; accès sur invitation d'un membre.",
       "ref": [
-        "EDO 58 l.418",
-        "EDO 58 l.446"
+        "EDO 58 l.414",
+        "EDO 58 l.442"
       ]
     },
     {
@@ -2790,7 +2790,7 @@
       "id": "lieu38",
       "texte": "Rue ou trajet du soir où aborder Heinrich lorsqu'il rentre chez lui.",
       "ref": [
-        "EDO 58 l.225"
+        "EDO 58 l.223"
       ]
     }
   ],
@@ -3221,8 +3221,8 @@
       "texte": "Description du bâtiment Steinhäger.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 58 l.203",
-        "EDO 58 l.205"
+        "EDO 58 l.201",
+        "EDO 58 l.203"
       ]
     },
     {
@@ -3230,7 +3230,7 @@
       "texte": "Franz Steinhäger excédé (« pas de temps à perdre avec des imbéciles ») et renvoi des PJ.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.219"
+        "EDO 58 l.217"
       ]
     },
     {
@@ -3238,7 +3238,7 @@
       "texte": "Symbole de l'Ordo aperçu au bas d'une feuille, que Franz recouvre.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 58 l.221"
+        "EDO 58 l.219"
       ]
     },
     {
@@ -3246,8 +3246,8 @@
       "texte": "Heinrich : compassion intéressée et offre de 15 à 20 CO pour la mort de Franz.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.229",
-        "EDO 58 l.231"
+        "EDO 58 l.227",
+        "EDO 58 l.229"
       ]
     },
     {
@@ -3255,9 +3255,9 @@
       "texte": "Document 9 : « Tout se passe bien », signé Teugen.",
       "nature": "document-verbatim",
       "ref": [
+        "EDO 58 l.241",
         "EDO 58 l.243",
-        "EDO 58 l.245",
-        "EDO 58 l.247"
+        "EDO 58 l.245"
       ]
     },
     {
@@ -3265,7 +3265,7 @@
       "texte": "Contenu du tiroir : liste des entrepôts, médaillon, parchemins de l'Ordo.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 58 l.249"
+        "EDO 58 l.247"
       ]
     },
     {
@@ -3273,7 +3273,7 @@
       "texte": "Petit livre de Teugen en Langue (Magick) caché derrière le tiroir.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 58 l.251"
+        "EDO 58 l.249"
       ]
     },
     {
@@ -3281,7 +3281,7 @@
       "texte": "Lettre non signée de Teugen sur le mendiant (le livre n'en donne que la teneur).",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 58 l.253"
+        "EDO 58 l.251"
       ]
     },
     {
@@ -3289,7 +3289,7 @@
       "texte": "Lettre d'Heinrich à Herr Schultz (teneur seule).",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 58 l.257"
+        "EDO 58 l.255"
       ]
     },
     {
@@ -3297,7 +3297,7 @@
       "texte": "Flash rose et tentacules à la fenêtre de la résidence Teugen vers minuit.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 58 l.275"
+        "EDO 58 l.273"
       ]
     },
     {
@@ -3305,7 +3305,7 @@
       "texte": "Lettre de réponse de Ruggbroder invitant les PJ le soir même (texte non donné).",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.283"
+        "EDO 58 l.281"
       ]
     },
     {
@@ -3313,7 +3313,7 @@
       "texte": "Entretien avec Ruggbroder et son offre.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.285"
+        "EDO 58 l.283"
       ]
     },
     {
@@ -3321,7 +3321,7 @@
       "texte": "Anton : « Déguerpissez et ne revenez pas sinon j'appelle le Guet ».",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.293"
+        "EDO 58 l.289"
       ]
     },
     {
@@ -3329,7 +3329,7 @@
       "texte": "Anton raconte avoir battu à mort le gobelin, puis se ravise.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.293"
+        "EDO 58 l.289"
       ]
     },
     {
@@ -3337,8 +3337,8 @@
       "texte": "Annonce de la noyade d'Anton.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 58 l.297",
-        "EDO 58 l.299"
+        "EDO 58 l.293",
+        "EDO 58 l.295"
       ]
     },
     {
@@ -3346,8 +3346,8 @@
       "texte": "Foire remballée puis champ vide.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 58 l.303",
-        "EDO 58 l.305"
+        "EDO 58 l.299",
+        "EDO 58 l.301"
       ]
     },
     {
@@ -3355,9 +3355,9 @@
       "texte": "Rapport au sergent et classement de la mort de Gottri.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.309",
-        "EDO 58 l.311",
-        "EDO 58 l.313"
+        "EDO 58 l.305",
+        "EDO 58 l.307",
+        "EDO 58 l.309"
       ]
     },
     {
@@ -3365,8 +3365,8 @@
       "texte": "Capitaine du Guet : impatience, puis démenti de sa visite à Richter ; confirmation du sergent.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.319",
-        "EDO 58 l.321"
+        "EDO 58 l.315",
+        "EDO 58 l.317"
       ]
     },
     {
@@ -3374,7 +3374,7 @@
       "texte": "Miracles mineurs au temple (bougies, appliques, statue qui pleure).",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 58 l.333"
+        "EDO 58 l.329"
       ]
     },
     {
@@ -3382,7 +3382,7 @@
       "texte": "Message divin de Bögenhauer.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.337"
+        "EDO 58 l.333"
       ]
     },
     {
@@ -3390,7 +3390,7 @@
       "texte": "Message divin de Handrich.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.338"
+        "EDO 58 l.334"
       ]
     },
     {
@@ -3398,7 +3398,7 @@
       "texte": "Message divin de Morr.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.340"
+        "EDO 58 l.336"
       ]
     },
     {
@@ -3406,7 +3406,7 @@
       "texte": "Message divin de Myrmidia.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.341"
+        "EDO 58 l.337"
       ]
     },
     {
@@ -3414,7 +3414,7 @@
       "texte": "Message divin de Ranald.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.342"
+        "EDO 58 l.338"
       ]
     },
     {
@@ -3422,7 +3422,7 @@
       "texte": "Message divin de Rhya.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.343"
+        "EDO 58 l.339"
       ]
     },
     {
@@ -3430,7 +3430,7 @@
       "texte": "Message divin de Sigmar.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.344"
+        "EDO 58 l.340"
       ]
     },
     {
@@ -3438,7 +3438,7 @@
       "texte": "Message divin de Shallya.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.345"
+        "EDO 58 l.341"
       ]
     },
     {
@@ -3446,7 +3446,7 @@
       "texte": "Message divin de Taal.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.346"
+        "EDO 58 l.342"
       ]
     },
     {
@@ -3454,7 +3454,7 @@
       "texte": "Message divin d'Ulric.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.347"
+        "EDO 58 l.343"
       ]
     },
     {
@@ -3462,7 +3462,7 @@
       "texte": "Message divin de Verena.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.348"
+        "EDO 58 l.344"
       ]
     },
     {
@@ -3470,8 +3470,8 @@
       "texte": "Appréhension et vision de Bögenhafen s'effondrant au temple de Bögenhauer.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 58 l.352",
-        "EDO 58 l.354"
+        "EDO 58 l.348",
+        "EDO 58 l.350"
       ]
     },
     {
@@ -3479,7 +3479,7 @@
       "texte": "Marlene Rubistein parle des dons de l'Ordo, de Magirius et de Franz.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.362"
+        "EDO 58 l.358"
       ]
     },
     {
@@ -3487,7 +3487,7 @@
       "texte": "Mère Greta explique ce qu'elle sait de l'Ordo.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.368"
+        "EDO 58 l.364"
       ]
     },
     {
@@ -3495,7 +3495,7 @@
       "texte": "Passage de bibliothèque sur la lune grimaçante et le Grand Architecte.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.375"
+        "EDO 58 l.371"
       ]
     },
     {
@@ -3503,7 +3503,7 @@
       "texte": "Journal d'Ulthar sur la maladie et la mort de Karl Teugen (deux entrées).",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.376"
+        "EDO 58 l.372"
       ]
     },
     {
@@ -3511,7 +3511,7 @@
       "texte": "Gurney, Test de Charme réussi : amical et jovial sans trahir Teugen ; si les PJ insistent, il leur demande de partir sans se départir de son sourire.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.386"
+        "EDO 58 l.382"
       ]
     },
     {
@@ -3519,7 +3519,7 @@
       "texte": "Commande du cercle de cuivre révélée à la Guilde des Ferronniers.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.390"
+        "EDO 58 l.386"
       ]
     },
     {
@@ -3527,8 +3527,8 @@
       "texte": "Heichtdorn : maladie déjà vue chez Karl Teugen, pronostic pour Richter.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.394",
-        "EDO 58 l.396"
+        "EDO 58 l.390",
+        "EDO 58 l.392"
       ]
     },
     {
@@ -3536,7 +3536,7 @@
       "texte": "Pleureur : description du cadavre de Karl Teugen.",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.402"
+        "EDO 58 l.398"
       ]
     },
     {
@@ -3544,7 +3544,7 @@
       "texte": "Magirius écoute puis invite à dîner (« une malheureuse série de malentendus »).",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.412"
+        "EDO 58 l.408"
       ]
     },
     {
@@ -3552,7 +3552,7 @@
       "texte": "Propos de table de Magirius pendant le repas.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.420"
+        "EDO 58 l.416"
       ]
     },
     {
@@ -3560,12 +3560,12 @@
       "texte": "Discours de Magirius sur l'Ordo Septenarius à la Truite d'Or.",
       "nature": "document-verbatim",
       "ref": [
+        "EDO 58 l.420",
+        "EDO 58 l.422",
         "EDO 58 l.424",
         "EDO 58 l.426",
         "EDO 58 l.428",
-        "EDO 58 l.430",
-        "EDO 58 l.432",
-        "EDO 58 l.434"
+        "EDO 58 l.430"
       ]
     },
     {
@@ -3573,10 +3573,10 @@
       "texte": "Magirius écarte démons et temple, puis met fin à l'entretien.",
       "nature": "motivation-a-authorer",
       "ref": [
+        "EDO 58 l.432",
+        "EDO 58 l.434",
         "EDO 58 l.436",
-        "EDO 58 l.438",
-        "EDO 58 l.440",
-        "EDO 58 l.442"
+        "EDO 58 l.438"
       ]
     },
     {
@@ -3608,7 +3608,7 @@
       "texte": "Portiers de l'Adel Ring : pour l'Ordo Septenarius, s'adresser au conseiller Magirius à la Guilde des Marchands.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.263"
+        "EDO 58 l.261"
       ]
     },
     {
@@ -3616,7 +3616,7 @@
       "texte": "Description de la résidence Teugen : jardin privé en retrait de la rue, murs de pierre et portes de 4,5 m.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 58 l.267"
+        "EDO 58 l.265"
       ]
     },
     {
@@ -3624,7 +3624,7 @@
       "texte": "Avertissement des gardes du corps de Teugen aux intrus capturés : ils n'auront peut-être pas autant de chance la prochaine fois.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.271"
+        "EDO 58 l.269"
       ]
     },
     {
@@ -3632,7 +3632,7 @@
       "texte": "Mère Greta sur Karl Teugen : sa mort, la reprise par Johannes, renvoi vers les Médecins ou les Pleureurs.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.378"
+        "EDO 58 l.374"
       ]
     },
     {
@@ -3640,7 +3640,7 @@
       "texte": "Gurney, Test de Charme échoué : « Disparaissez si vous ne voulez pas avoir d'ennuis ».",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 58 l.386"
+        "EDO 58 l.382"
       ]
     },
     {
@@ -3648,7 +3648,7 @@
       "texte": "Guilde des Pleureurs : nombre anormal de pauvres enterrés, mendiants mutilés, le cœur souvent manquant.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.400"
+        "EDO 58 l.396"
       ]
     },
     {
@@ -3656,7 +3656,7 @@
       "texte": "Magirius reçoit les PJ, leur demande en quoi l'Ordo les intéresse et écoute sans rien laisser paraître.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.410"
+        "EDO 58 l.406"
       ]
     },
     {
@@ -3664,7 +3664,7 @@
       "texte": "Magirius déçu et offensé par le refus de son invitation, qui met fin à la conversation.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 58 l.414"
+        "EDO 58 l.410"
       ]
     },
     {
@@ -3957,7 +3957,7 @@
       "competence": "Charme",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "EDO 58 l.217"
+        "EDO 58 l.215"
       ]
     },
     {
@@ -3966,7 +3966,7 @@
       "competence": "Charme",
       "difficulte": "Non précisée par le livre",
       "ref": [
-        "EDO 58 l.219"
+        "EDO 58 l.217"
       ]
     },
     {
@@ -3975,7 +3975,7 @@
       "competence": "Perception",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "EDO 58 l.221"
+        "EDO 58 l.219"
       ]
     },
     {
@@ -3984,7 +3984,7 @@
       "competence": "Marchandage",
       "difficulte": "Non précisée par le livre",
       "ref": [
-        "EDO 58 l.231"
+        "EDO 58 l.229"
       ]
     },
     {
@@ -3993,7 +3993,7 @@
       "competence": "Non nommée par le livre (porte verrouillée)",
       "difficulte": "D -20, DR 4",
       "ref": [
-        "EDO 58 l.237"
+        "EDO 58 l.235"
       ]
     },
     {
@@ -4002,7 +4002,7 @@
       "competence": "Perception (chien)",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "EDO 58 l.237"
+        "EDO 58 l.235"
       ]
     },
     {
@@ -4011,7 +4011,7 @@
       "competence": "Perception",
       "difficulte": "Complexe (-10)",
       "ref": [
-        "EDO 58 l.241"
+        "EDO 58 l.239"
       ]
     },
     {
@@ -4020,7 +4020,7 @@
       "competence": "Non nommée par le livre (porte verrouillée)",
       "difficulte": "D -30, DR 4",
       "ref": [
-        "EDO 58 l.241"
+        "EDO 58 l.239"
       ]
     },
     {
@@ -4029,7 +4029,7 @@
       "competence": "Non nommée par le livre (serrure)",
       "difficulte": "D -20, DR 6",
       "ref": [
-        "EDO 58 l.249"
+        "EDO 58 l.247"
       ]
     },
     {
@@ -4038,7 +4038,7 @@
       "competence": "Non nommée par le livre (serrure)",
       "difficulte": "D -40, DR 8",
       "ref": [
-        "EDO 58 l.253"
+        "EDO 58 l.251"
       ]
     },
     {
@@ -4047,7 +4047,7 @@
       "competence": "Ragot",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "EDO 58 l.261"
+        "EDO 58 l.259"
       ]
     },
     {
@@ -4056,7 +4056,7 @@
       "competence": "Escalade",
       "difficulte": "Impossible (-50)",
       "ref": [
-        "EDO 58 l.267"
+        "EDO 58 l.265"
       ]
     },
     {
@@ -4065,7 +4065,7 @@
       "competence": "Escalade",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "EDO 58 l.267"
+        "EDO 58 l.265"
       ]
     },
     {
@@ -4074,7 +4074,7 @@
       "competence": "Non nommée par le livre (porte verrouillée)",
       "difficulte": "D -10, DR 5",
       "ref": [
-        "EDO 58 l.267"
+        "EDO 58 l.265"
       ]
     },
     {
@@ -4083,7 +4083,7 @@
       "competence": "Force",
       "difficulte": "Test Opposé",
       "ref": [
-        "EDO 58 l.269"
+        "EDO 58 l.267"
       ]
     },
     {
@@ -4092,7 +4092,7 @@
       "competence": "Art (Écriture)",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "EDO 58 l.283"
+        "EDO 58 l.281"
       ]
     },
     {
@@ -4101,7 +4101,7 @@
       "competence": "Intelligence",
       "difficulte": "Complexe (-10)",
       "ref": [
-        "EDO 58 l.283"
+        "EDO 58 l.281"
       ]
     },
     {
@@ -4110,7 +4110,7 @@
       "competence": "Charme",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "EDO 58 l.293"
+        "EDO 58 l.289"
       ]
     },
     {
@@ -4119,7 +4119,7 @@
       "competence": "Charme",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "EDO 58 l.317"
+        "EDO 58 l.313"
       ]
     },
     {
@@ -4128,7 +4128,7 @@
       "competence": "Charme",
       "difficulte": "Complexe (-10)",
       "ref": [
-        "EDO 58 l.319"
+        "EDO 58 l.315"
       ]
     },
     {
@@ -4137,7 +4137,7 @@
       "competence": "Ragot",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "EDO 58 l.321"
+        "EDO 58 l.317"
       ]
     },
     {
@@ -4146,7 +4146,7 @@
       "competence": "Tests basés sur la Sociabilité",
       "difficulte": "Difficulté diminuée d'1 niveau",
       "ref": [
-        "EDO 58 l.325"
+        "EDO 58 l.321"
       ]
     },
     {
@@ -4155,8 +4155,8 @@
       "competence": "Petites Prières",
       "difficulte": "Non précisée par le livre (bonus laissés au MJ)",
       "ref": [
-        "EDO 58 l.329",
-        "EDO 58 l.331"
+        "EDO 58 l.325",
+        "EDO 58 l.327"
       ]
     },
     {
@@ -4165,8 +4165,8 @@
       "competence": "Recherche",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "EDO 58 l.370",
-        "EDO 58 l.372"
+        "EDO 58 l.366",
+        "EDO 58 l.368"
       ]
     },
     {
@@ -4175,8 +4175,8 @@
       "competence": "Intelligence",
       "difficulte": "Complexe (-10)",
       "ref": [
-        "EDO 58 l.370",
-        "EDO 58 l.372"
+        "EDO 58 l.366",
+        "EDO 58 l.368"
       ]
     },
     {
@@ -4185,7 +4185,7 @@
       "competence": "Charme",
       "difficulte": "Très difficile (-30)",
       "ref": [
-        "EDO 58 l.372"
+        "EDO 58 l.368"
       ]
     },
     {
@@ -4194,7 +4194,7 @@
       "competence": "Tests de Sociabilité",
       "difficulte": "Difficulté diminuée d'1 niveau",
       "ref": [
-        "EDO 58 l.382"
+        "EDO 58 l.378"
       ]
     },
     {
@@ -4203,7 +4203,7 @@
       "competence": "Charme",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "EDO 58 l.386"
+        "EDO 58 l.382"
       ]
     },
     {
@@ -4212,7 +4212,7 @@
       "competence": "Charme",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "EDO 58 l.390"
+        "EDO 58 l.386"
       ]
     },
     {
@@ -4221,7 +4221,7 @@
       "competence": "Charme",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "EDO 58 l.394"
+        "EDO 58 l.390"
       ]
     },
     {
@@ -4230,7 +4230,7 @@
       "competence": "Savoir (Médecine)",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "EDO 58 l.394"
+        "EDO 58 l.390"
       ]
     },
     {
@@ -4239,7 +4239,7 @@
       "competence": "Ragot",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "EDO 58 l.400"
+        "EDO 58 l.396"
       ]
     },
     {
@@ -4248,7 +4248,7 @@
       "competence": "Ragot",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "EDO 58 l.406"
+        "EDO 58 l.402"
       ]
     },
     {
@@ -4334,30 +4334,30 @@
       "id": "renc10",
       "texte": "Bureaux Steinhäger de jour : gardien, deux gardes du corps de Franz, un chef de service, trois employés, les trois Steinhäger ; de nuit, gardien et chien seuls.",
       "ref": [
-        "EDO 58 l.215"
+        "EDO 58 l.213"
       ]
     },
     {
       "id": "renc11",
       "texte": "Effraction nocturne des bureaux : chien, gardien réveillé qui appelle le Guet, patrouille de quatre hommes en 1d10 + 10 minutes.",
       "ref": [
-        "EDO 58 l.237"
+        "EDO 58 l.235"
       ]
     },
     {
       "id": "renc12",
       "texte": "Résidence Teugen de nuit : trois chiens de garde et quatre gardes du corps (arrivée un Round après les aboiements) ; six serviteurs avec gourdins si le groupe n'est pas maîtrisé en 5 Rounds. Une seconde capture mène au Guet.",
       "ref": [
-        "EDO 58 l.267",
-        "EDO 58 l.271",
-        "EDO 58 l.273"
+        "EDO 58 l.265",
+        "EDO 58 l.269",
+        "EDO 58 l.271"
       ]
     },
     {
       "id": "renc13",
       "texte": "Guilde des Débardeurs : Gurney et huit voyous, qui attaquent après un Test raté et un refus de partir.",
       "ref": [
-        "EDO 58 l.386"
+        "EDO 58 l.382"
       ]
     },
     {
@@ -4400,7 +4400,7 @@
       "id": "renc18",
       "texte": "Franz Steinhäger abordé dans la rue : réaction très désagréable de sa part et de celle de ses gardes du corps.",
       "ref": [
-        "EDO 58 l.199"
+        "EDO 58 l.197"
       ]
     },
     {
@@ -4461,43 +4461,43 @@
       "id": "rec7",
       "texte": "Heinrich promet 15 CO par membre (20 par Marchandage) pour la mort de Franz, mais dénonce le groupe au lieu de payer.",
       "ref": [
-        "EDO 58 l.231",
-        "EDO 58 l.233"
+        "EDO 58 l.229",
+        "EDO 58 l.231"
       ]
     },
     {
       "id": "rec8",
       "texte": "Ruggbroder offre 5 CO pour des informations et 25 CO pour des preuves tangibles.",
       "ref": [
-        "EDO 58 l.285"
+        "EDO 58 l.283"
       ]
     },
     {
       "id": "rec9",
       "texte": "Tiroir de Franz : liste des entrepôts, médaillon en bronze, parchemins de l'Ordo, éventuellement le Document 9.",
       "ref": [
-        "EDO 58 l.249"
+        "EDO 58 l.247"
       ]
     },
     {
       "id": "rec10",
       "texte": "Livre caché de Teugen en Langue (Magick) : Effrayant, Explosion, Poussée, Sang corrosif, Vision dans l'obscurité.",
       "ref": [
-        "EDO 58 l.251"
+        "EDO 58 l.249"
       ]
     },
     {
       "id": "rec11",
       "texte": "Chambre forte : deux coffres de 100 CO chacun et une lettre non signée de Teugen.",
       "ref": [
-        "EDO 58 l.253"
+        "EDO 58 l.251"
       ]
     },
     {
       "id": "rec12",
       "texte": "Lettre d'Heinrich à Herr Schultz (bureau non verrouillé).",
       "ref": [
-        "EDO 58 l.257"
+        "EDO 58 l.255"
       ]
     },
     {
@@ -4527,7 +4527,7 @@
       "id": "rec16",
       "texte": "Relation : Heichtdorn, impressionné, confie avoir vu la même maladie chez Karl Teugen.",
       "ref": [
-        "EDO 58 l.396"
+        "EDO 58 l.392"
       ]
     },
     {
@@ -4548,7 +4548,7 @@
       "id": "rec19",
       "texte": "Un Personnage dont un prêtre voit le miracle mineur peut être sollicité pour rejoindre le culte, occasion d'un changement de Carrière.",
       "ref": [
-        "EDO 58 l.333"
+        "EDO 58 l.329"
       ]
     },
     {
@@ -4633,7 +4633,7 @@
       "portee": "chapitre",
       "ref": [
         "EDO 58 l.29",
-        "EDO 58 l.311"
+        "EDO 58 l.307"
       ]
     },
     {
@@ -4702,8 +4702,8 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "EDO 58 l.394",
-        "EDO 58 l.396"
+        "EDO 58 l.390",
+        "EDO 58 l.392"
       ]
     },
     {
@@ -4721,7 +4721,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "EDO 58 l.297"
+        "EDO 58 l.293"
       ]
     },
     {
@@ -4739,8 +4739,8 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 58 l.414",
-        "EDO 58 l.444",
+        "EDO 58 l.410",
+        "EDO 58 l.440",
         "EDO 60 l.13"
       ]
     },
@@ -4760,7 +4760,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "EDO 58 l.219"
+        "EDO 58 l.217"
       ]
     },
     {
@@ -4769,8 +4769,8 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "EDO 58 l.231",
-        "EDO 58 l.233"
+        "EDO 58 l.229",
+        "EDO 58 l.231"
       ]
     },
     {
@@ -4779,8 +4779,8 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 58 l.287",
-        "EDO 58 l.289"
+        "EDO 58 l.285",
+        "EDO 58 l.285"
       ]
     },
     {
@@ -4789,8 +4789,8 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "EDO 58 l.271",
-        "EDO 58 l.273"
+        "EDO 58 l.269",
+        "EDO 58 l.271"
       ]
     },
     {
@@ -4820,7 +4820,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 58 l.233",
+        "EDO 58 l.231",
         "EDO 69 l.67"
       ]
     },
@@ -4831,9 +4831,9 @@
       "portee": "chapitre",
       "ref": [
         "EDO 57 l.78",
+        "EDO 58 l.247",
         "EDO 58 l.249",
-        "EDO 58 l.251",
-        "EDO 58 l.253"
+        "EDO 58 l.251"
       ]
     },
     {
@@ -4878,15 +4878,15 @@
       "texte": "La foire dure trois jours (le tribunal des Fêtes siège jusqu'au troisième) ; le champ de foire est vide après le quatrième.",
       "ref": [
         "EDO 58 l.9",
-        "EDO 58 l.303",
-        "EDO 58 l.305"
+        "EDO 58 l.299",
+        "EDO 58 l.301"
       ]
     },
     {
       "id": "dur5",
       "texte": "La lettre de Teugen fixe l'achèvement au douzième coup de minuit après la fin de la Schaffenfest.",
       "ref": [
-        "EDO 58 l.245"
+        "EDO 58 l.243"
       ]
     },
     {
@@ -4922,7 +4922,7 @@
       "id": "dur10",
       "texte": "Recherche en bibliothèque : deux heures par tentative avec Recherche, quatre sinon.",
       "ref": [
-        "EDO 58 l.372"
+        "EDO 58 l.368"
       ]
     },
     {

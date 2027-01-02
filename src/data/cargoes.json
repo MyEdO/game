@@ -251,7 +251,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 72,
-      "note": "MSRC 40 l.69-87, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
+      "note": "MSRC 40 l.67-85, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
     }
   },
   {
@@ -269,7 +269,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 72,
-      "note": "MSRC 40 l.69-87, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
+      "note": "MSRC 40 l.67-85, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
     }
   },
   {
@@ -287,7 +287,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 72,
-      "note": "MSRC 40 l.69-87, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
+      "note": "MSRC 40 l.67-85, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
     }
   },
   {
@@ -305,7 +305,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 72,
-      "note": "MSRC 40 l.69-87, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
+      "note": "MSRC 40 l.67-85, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
     },
     "resisteAuFeu": true,
     "maison": "MDG 68 l.28 épargne la cargaison « résistante au feu et à la fumée » sans en nommer une : le métal et le sel ne brûlent pas. #7421"
@@ -325,7 +325,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 72,
-      "note": "MSRC 40 l.69-87, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
+      "note": "MSRC 40 l.67-85, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
     }
   },
   {
@@ -344,7 +344,7 @@
       "page": 153,
       "note": "MDG 93 l.52, l.56"
     },
-    "maison": "MDG 93 l.52 et l.56 : une heure de vapeur brûle 1 Enc de charbon ou 2 Enc de bois. Aucun livre ne donne son prix : le double du Bois de MSRC 40 l.78-88, saison par saison. #7421"
+    "maison": "MDG 93 l.52 et l.56 : une heure de vapeur brûle 1 Enc de charbon ou 2 Enc de bois. Aucun livre ne donne son prix : le double du Bois de MSRC 40 l.76-86, saison par saison. #7421"
   },
   {
     "id": "vin-eau-de-vie",
@@ -364,7 +364,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 72,
-      "note": "MSRC 40 l.69-87, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
+      "note": "MSRC 40 l.67-85, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
     }
   },
   {
@@ -382,7 +382,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 72,
-      "note": "MSRC 40 l.69-87, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
+      "note": "MSRC 40 l.67-85, « Règles du commerce » — TABLEAU DES CARGAISONS ALÉATOIRES + TABLEAU DES PRIX DE BASE"
     }
   },
   {
@@ -506,7 +506,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
-      "note": "MSRC 40 l.23-27, « Règles du commerce » — colonne Produits de l'Index : « La mention Commerce signifie qu'il peut y avoir une variété de biens disponibles » ; « il s'agit d'une plaque tournante du commerce local »"
+      "note": "MSRC 40 l.21-25, « Règles du commerce » — colonne Produits de l'Index : « La mention Commerce signifie qu'il peut y avoir une variété de biens disponibles » ; « il s'agit d'une plaque tournante du commerce local »"
     }
   },
   {
@@ -519,7 +519,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 73,
-      "note": "MSRC 40 l.116, « Règles du commerce » — types de cargaison : « **Subsistance :** certains petits emplacements ne produisent presque rien de valeur à échanger »"
+      "note": "MSRC 40 l.114, « Règles du commerce » — types de cargaison : « **Subsistance :** certains petits emplacements ne produisent presque rien de valeur à échanger »"
     }
   }
 ]

@@ -99,7 +99,7 @@ import type { SauvegardeSuite } from '../pendings/coup';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { critiqueASubir } from './effetsDuCoup';
 import { reveiller } from './reveil';
-import { effetsAgissants } from '../../engine/suspension';
+import { effetsAgissants, traitsAgissants } from '../../engine/suspension';
 
 // ── Helpers propres aux sauvegardes ──
 
@@ -167,8 +167,8 @@ export function domeWardTraits(
 /** `target` perd-elle les sauvegardes de ses propres Traits : l'un d'eux nomme (`wardSaveLostToEngaged`) un Trait que porte
  *  un combattant Engagé avec elle. TOS 17 l.35 */
 function sauvegardesPerduesAuContact(combatants: Combatant[], target: Combatant, cat: Catalogue): boolean {
-  const redoutes = new Set<string>((target.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.wardSaveLostToEngaged ?? []));
-  return redoutes.size > 0 && engagesDe(target, combatants, cat).some((c) => c.traits?.some((t) => redoutes.has(t.id)));
+  const redoutes = new Set<string>(traitsAgissants(target).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.wardSaveLostToEngaged ?? []));
+  return redoutes.size > 0 && engagesDe(target, combatants, cat).some((c) => traitsAgissants(c).some((t) => redoutes.has(t.id)));
 }
 
 /** La touche est-elle un coup que la cible reçoit, sauvegarde et Destin offerts : elle porte ses Dégâts, ou ses seuls effets
@@ -202,11 +202,11 @@ export function seuilsDeSauvegarde(
   // restent deux sauvegardes.
   const meilleur = new Map<string, { thr: number; trait: TraitList[number]; dome: boolean }>();
   for (const { t, dome } of [
-    ...(sauvegardesPerduesAuContact(combatants, target, cat) ? [] : target.traits ?? []).map((t) => ({ t, dome: false })),
+    ...(sauvegardesPerduesAuContact(combatants, target, cat) ? [] : traitsAgissants(target)).map((t) => ({ t, dome: false })),
     ...traitsContre(target, source, cat).map((t) => ({ t, dome: false })),
     ...octroyes.map((t) => ({ t, dome: true })),
   ]) {
-    const thr = wardSaves([t], cat, source.magique)[0];
+    const thr = wardSaves({ traits: [t] }, cat, source.magique)[0];
     if (thr == null) continue;
     const vu = meilleur.get(t.id);
     if (!vu) meilleur.set(t.id, { thr, trait: t, dome });
@@ -336,7 +336,7 @@ export function seuilsContre(cible: Combatant, source: SourceDeDegats, cat: Cata
   if (incomingDamageNullified(cible, source, cat)) return [];
   const traits = traitsContre(cible, source, cat);
   return [...new Set(traits.map((t) => t.id))].flatMap((id) => {
-    const seuils = wardSaves(traits.filter((t) => t.id === id), cat, source.magique);
+    const seuils = wardSaves({ traits: traits.filter((t) => t.id === id) }, cat, source.magique);
     return seuils.length ? [{ ...D10_AU_MOINS, indice: Math.min(...seuils), source: { kind: 'trait' as const, id }, dome: false }] : [];
   });
 }
@@ -595,7 +595,7 @@ export const TABLES = {
       id: 'wake-sleeper',
       order: 5,
       toucher: ({ attacker, target, res }) => {
-        if (!res.hit || !isMagicallyAsleep(target) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
+        if (!res.hit || !isMagicallyAsleep(target) || traitCapability(attacker, 'wakelessBite')) return { res };
         return {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { genre: 'reveil' }] },
           ecrire: ({ get, set }) => reveiller(get, set, target, { par: 'attaque', auteur: attacker }),

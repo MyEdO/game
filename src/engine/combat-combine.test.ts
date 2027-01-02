@@ -6,7 +6,7 @@ import { ligneDeValeur, refDeRegle } from './reglesChiffrees';
 import { ligneDe } from './modLine.testkit';
 import { RULE_REF } from './ruleRefs';
 import type { Combatant, ModLine, Weapon } from './types';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -219,14 +219,14 @@ describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées 
  */
 describe('attackModifiers — Parasité et Allonge pèsent sur la CIBLE (#1218)', () => {
 
-  const fighter = (over: Record<string, unknown>): Combatant => (blessuresSurLeProfil({
+  const fighter = (over: Record<string, unknown>): Combatant => (combattantDeTest({
     id: 'x', label: 'X', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, 'force-mentale': 30, intelligence: 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4,
     ...over,
-  }) as unknown as Combatant);
+  }));
   const melee = (reach: string): Weapon => ({ label: 'Arme', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], reach } as unknown as Weapon);
 
   it('sous une circonstance SATURÉE, les deux −10 sont absorbés par le plafond (−30, pas −50)', () => {

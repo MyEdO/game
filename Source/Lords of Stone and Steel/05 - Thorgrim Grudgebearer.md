@@ -54,9 +54,7 @@ Skaldour made this armour in ancient days and the secrets of his rune died with 
 
 ### **Axe of Grimnir**
 
-Grimnir is said to have vanished in the far north fighting the Dark Gods of Chaos, but before he went, he gave one of his axes, Onkegruni (Widow-maker), to his son Morgrim. This gromril axe has been passed through generations of Dwarf
-
-high kings. Its edges never blunt and it bears glowing runes whose secrets passed from the world with the ancestor gods themselves.
+Grimnir is said to have vanished in the far north fighting the Dark Gods of Chaos, but before he went, he gave one of his axes, Onkegruni (Widow-maker), to his son Morgrim. This gromril axe has been passed through generations of Dwarf high kings. Its edges never blunt and it bears glowing runes whose secrets passed from the world with the ancestor gods themselves.
 
 **Giantbane Master Rune** — When attacking a Giant with this weapon, the wielder may reverse the attack Test and any Critical Wound roll made for the target. **Master Rune of Alaric the Mad** — This weapon ignores all benefits provided by armour.
 

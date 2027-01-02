@@ -2,7 +2,13 @@
 import { libelleDeDifficulte } from '../../engine/types';
 import { nomOuAbsence } from '../../engine/nom';
 import type { Get } from '../flowTypes';
-import { findTavernGameById, roundSL, difficulteDeBase, type TavernGameResult } from '../../engine/tavernGame';
+import {
+  findTavernGameById,
+  roundSL,
+  difficulteDeBase,
+  type TavernGameResult,
+  type CampDeTaverne,
+} from '../../engine/tavernGame';
 import { isDoubleRoll, evaluateTest, estJete, type TestResult, cibleBrute } from '../../engine/tests';
 import { ELAN_NUL } from '../../engine/elan';
 import { coeurDeLaPartie } from '../../data/schemas/catalogue/catalogue';
@@ -35,7 +41,16 @@ import {
   tavernTestSpec,
   type TavernVolleyState,
 } from './partie';
-import { TAVERN_AIM_KIND, TAVERN_COIN_KIND, TAVERN_GAIN_KIND, TAVERN_THROW_KIND } from './genres';
+import {
+  TAVERN_AIM_KIND,
+  TAVERN_COIN_KIND,
+  TAVERN_GAIN_KIND,
+  TAVERN_THROW_KIND,
+  TAVERN_FORMULA_KIND,
+  TAVERN_KNOCK_KIND,
+  GARDER_SES_DR,
+  TAVERN_KNOCK_DR_KIND,
+} from './genres';
 import { enjeuDeLaPartie } from './pot';
 
 /** LES DEUX LANCEURS, dans l'ordre du passage : le challenger puis son vis-à-vis, que la pièce de monnaie inverse à 2
@@ -71,12 +86,47 @@ function volleyRow(v: SequenceVolleyRules, st: TavernVolleyState): { row?: Seque
   return v.pick === 'reserve' ? sequenceThrowRow(v, st.reserve ?? 0) : {};
 }
 
+/** Le score du passage `gains` pour `camp` : la formule DÉCLARÉE (famille 3) de ses lancers, ou, aux points, ceux de ses
+ *  lancers qui passent le meilleur lancer adverse. NADJ 59 l.7 */
+function scoreDuPassage(params: SequenceParams, p: TavernPayload, gains: TavernVolleyState['gains'], camp: string): number {
+  const miens = gains[camp] ?? [];
+  if (!p.auxPoints) return sequenceScoreOf(params.score?.[camp], miens);
+  const aBattre = Math.max(0, ...(gains[campAdverse(camp)] ?? []));
+  return miens.filter((dr) => dr > aBattre).length;
+}
+
+const campAdverse = (camp: string): CampDeTaverne => (camp === CAMP_PLAYER ? CAMP_OPPONENT : CAMP_PLAYER);
+
+/** Un écartage : les DR que le lancer dépense contre le lancer adverse à `lancer` DR. */
+interface Ecartage { lancer: number; depense: number }
+
+/** Les lancers adverses que `gain` DR peuvent écarter, un par valeur, du plus haut au plus bas. NADJ 59 l.7 */
+export const lancersAEcarter = (v: SequenceVolleyRules, gains: TavernVolleyState['gains'], camp: string, gain: number): number[] =>
+  (v.ecartage ? [...new Set(gains[campAdverse(camp)] ?? [])].filter((dr) => dr > 0 && dr <= gain).sort((a, b) => b - a) : []);
+
+/** Les gains du passage après le lancer de `camp` à `gain` DR, `ecart` dépensé sur le lancer adverse. NADJ 59 l.7 */
+function gainsApres(gains: TavernVolleyState['gains'], camp: string, gain: number, ecart: Ecartage | undefined): TavernVolleyState['gains'] {
+  const adverse = [...(gains[campAdverse(camp)] ?? [])];
+  if (ecart) adverse[adverse.indexOf(ecart.lancer)] -= ecart.depense;
+  return { ...gains, [campAdverse(camp)]: adverse, [camp]: [...(gains[camp] ?? []), gain - (ecart?.depense ?? 0)] };
+}
+
+/** POLITIQUE de l'écartage : le moins de DR qui creuse le plus l'écart de score du passage, `undefined` quand rien ne le creuse. */
+export function politiqueDEcartage(params: SequenceParams, p: TavernPayload, gains: TavernVolleyState['gains'], camp: string, gain: number, lancers: readonly number[]): Ecartage | undefined {
+  const marge = (e?: Ecartage) => {
+    const apres = gainsApres(gains, camp, gain, e);
+    return scoreDuPassage(params, p, apres, camp) - scoreDuPassage(params, p, apres, campAdverse(camp));
+  };
+  const essais = lancers.flatMap((lancer) => Array.from({ length: lancer }, (_, i) => ({ lancer, depense: i + 1 })));
+  return essais.reduce<Ecartage | undefined>((mieux, e) => (marge(e) > marge(mieux) || (mieux && marge(e) === marge(mieux) && e.depense < mieux.depense) ? e : mieux), undefined);
+}
+
 /** SCORE VIVANT d'un camp : ce que ses passages CLOS lui ont acquis (l'ACCUMULATEUR du socle), plus
- *  la formule DÉCLARÉE (famille 3) appliquée aux gains du passage EN COURS. La MÊME grandeur décide le
+ *  celui du passage EN COURS (`scoreDuPassage`). La MÊME grandeur décide le
  *  dépassement de la cible exacte et le vainqueur — il n'y a pas deux comptes. */
 export function volleyScore(seq: SequenceState<TavernPayload>, camp: string): number {
   const p = seq.chargeUtile;
-  return (seq.cumuls[camp] ?? 0) + sequenceScoreOf(seq.parametres.score?.[camp], p.volley?.gains?.[camp] ?? []);
+  return (seq.cumuls[camp] ?? 0) + scoreDuPassage(seq.parametres, p, p.volley?.gains ?? {}, camp);
 }
 
 /** POLITIQUE du gain pour un lanceur qu'aucun siège ne tient (habitué de la salle, cadence auto) : le
@@ -128,6 +178,7 @@ export function volleyTurnOf(get: Get, seq: SequenceState<TavernPayload>, step: 
     points: volleyScore(seq, camp),
     ...volleyRow(v, st),
     rows: v.rows ?? [],
+    ecartDesUnites: p.specials?.[jet.id]?.find((s) => s.effet === 'unites')?.ecart,
   };
   return { camp, turn, outcome: resolveSequenceThrow(v, turn) };
 }
@@ -140,6 +191,15 @@ export function volleyRound(get: Get, seq: SequenceState<TavernPayload>): Sequen
   const v = game?.volley;
   if (!game || !v) return undefined;
   if (v.ordre === 'tirage' && !p.throwers?.length) return pieceDuPremier(get, seq, dataLabel(game.label));
+  if (v.auxPoints && p.auxPoints === undefined && surfaceDuChoix(get, p.challengerId)) {
+    const etape = choiceStep({
+      id: `${TAVERN_FORMULA_KIND}-${seq.manche}`, kind: TAVERN_FORMULA_KIND, icon: 'navigation/des', actorId: p.challengerId,
+      label: t('tavern.formuleChoix', { who: nomOuAbsence(actorIn(get(), p.challengerId), 'combattant', p.challengerId) }),
+      options: [{ key: 'simple', label: t('tavern.formuleSimple') }, { key: 'points', label: t('tavern.formuleAuxPoints', { manches: v.auxPoints.manches }) }],
+      defaultChoice: 'simple',
+    });
+    if (etape) return { title: dataLabel(game.label), icon: 'navigation/des', steps: [etape] };
+  }
   const throwers = p.throwers?.length ? p.throwers : volleyThrowers(get, p);
   const st: TavernVolleyState = p.volley
     ?? { seat: 0, jet: 1, manche: 1, gains: {}, ...(v.reserve != null ? { reserve: v.reserve } : {}) };
@@ -235,6 +295,8 @@ export function volleyClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdi
   const v = seq.parametres.volley;
   const piece = mancheClose.participants.find((s) => s.kind === TAVERN_COIN_KIND)?.de?.result;
   if (piece) return { suite: 'poursuivre', chargeUtile: { ...p, throwers: volleyThrowers(get, p, piece.total) }, log: [] };
+  const formule = mancheClose.participants.find((s) => s.kind === TAVERN_FORMULA_KIND);
+  if (formule) return { suite: 'poursuivre', chargeUtile: { ...p, auxPoints: formule.chosen === 'points' }, log: [] };
   const st = p.volley;
   if (!v || !st) return { suite: 'fin', issue: 'egalite' };
   const lanceur = garanti(p.throwers?.[st.seat], st.seat, 'lanceur de volée');
@@ -272,7 +334,13 @@ export function volleyClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdi
     ? { flux: 'jeuDeTaverne', quoi: 'lancer', lanceur: lanceurDesigne, depasse: v.exact ?? 0 }
     : { flux: 'jeuDeTaverne', quoi: 'lancer', lanceur: lanceurDesigne, gain })];
 
-  const gains = { ...st.gains, [lu.camp]: [...(st.gains[lu.camp] ?? []), gain] };
+  const vises = lancersAEcarter(v, st.gains, lu.camp, gain);
+  const boule = mancheClose.participants.find((s) => s.kind === TAVERN_KNOCK_KIND)?.chosen;
+  const ecart = boule === undefined || boule === null ? politiqueDEcartage(seq.parametres, p, st.gains, lu.camp, gain, vises)
+    : boule === GARDER_SES_DR ? undefined
+      : { lancer: Number(boule), depense: mancheClose.participants.find((s) => s.kind === TAVERN_KNOCK_DR_KIND)?.amount ?? 1 };
+  if (ecart) log.push(entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'ecartage', lanceur: lanceurDesigne, ...ecart }));
+  const gains = v.ecartage ? gainsApres(st.gains, lu.camp, gain, ecart) : { ...st.gains, [lu.camp]: [...(st.gains[lu.camp] ?? []), gain] };
   const reserve = st.reserve != null ? Math.max(0, st.reserve - gain) : undefined;
   // FIN DU PASSAGE : ses lancers sont épuisés, le dépassement l'a coupé (NADJ 62 l.7 : « votre tour est
   // terminé »), ou il ne reste plus rien à prendre.
@@ -283,12 +351,12 @@ export function volleyClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdi
 
   let cumuls = { ...seq.cumuls };
   if (apres.seat >= (p.throwers?.length ?? 2)) {
-    // MANCHE CLOSE : la formule de camp DÉCLARÉE (famille 3) réduit les gains du passage en score
+    // MANCHE CLOSE : la formule de la partie (`scoreDuPassage`) réduit les gains du passage en score
     // acquis — somme pour qui compte ses points, meilleur lancer pour qui ne garde que sa boule.
     cumuls = {
       ...cumuls,
-      [CAMP_PLAYER]: (cumuls[CAMP_PLAYER] ?? 0) + sequenceScoreOf(seq.parametres.score?.[CAMP_PLAYER], apres.gains[CAMP_PLAYER] ?? []),
-      [CAMP_OPPONENT]: (cumuls[CAMP_OPPONENT] ?? 0) + sequenceScoreOf(seq.parametres.score?.[CAMP_OPPONENT], apres.gains[CAMP_OPPONENT] ?? []),
+      [CAMP_PLAYER]: (cumuls[CAMP_PLAYER] ?? 0) + scoreDuPassage(seq.parametres, p, apres.gains, CAMP_PLAYER),
+      [CAMP_OPPONENT]: (cumuls[CAMP_OPPONENT] ?? 0) + scoreDuPassage(seq.parametres, p, apres.gains, CAMP_OPPONENT),
     };
     apres = { seat: 0, jet: 1, manche: st.manche + 1, gains: {}, ...(v.reserve != null ? { reserve: v.reserve } : {}) };
   }
@@ -302,7 +370,8 @@ export function volleyClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdi
   if (v.exact != null && (mien === v.exact || sien === v.exact)) {
     return { suite: 'fin', issue: mien === v.exact ? 'joueur' : 'adversaire', cumuls, chargeUtile, log };
   }
-  if (v.manches != null && apres.manche > v.manches) {
+  const manches = p.auxPoints ? v.auxPoints?.manches : v.manches;
+  if (manches != null && apres.manche > manches) {
     return { suite: 'fin', issue: volleyIssue(seq.parametres, mien, sien), cumuls, chargeUtile, log };
   }
   return { suite: 'poursuivre', cumuls, chargeUtile, log };

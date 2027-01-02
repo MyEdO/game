@@ -425,7 +425,7 @@
       "ref": [
         "MSR 34 l.60",
         "MSR 34 l.62",
-        "MSR 34 l.82"
+        "MSR 34 l.80"
       ]
     },
     {
@@ -439,9 +439,9 @@
         "coupe"
       ],
       "ref": [
+        "MSR 34 l.84",
         "MSR 34 l.86",
-        "MSR 34 l.88",
-        "MSR 34 l.90"
+        "MSR 34 l.88"
       ]
     },
     {
@@ -656,7 +656,7 @@
       "type": "encart-optionnel",
       "ref": [
         "MSR 34 l.80",
-        "MSR 34 l.82"
+        "MSR 34 l.80"
       ]
     },
     {
@@ -836,7 +836,7 @@
       "id": "ind19",
       "texte": "Le compartiment caché du coffre contient une bague à l'emblème de la Couronne Rouge.",
       "ref": [
-        "MSR 34 l.82"
+        "MSR 34 l.80"
       ]
     },
     {
@@ -888,7 +888,7 @@
       "id": "ind26",
       "texte": "L'inspection du laboratoire montre qu'un gobelin y a provoqué une explosion qui l'a expulsé dans le couloir et a démoli la pièce.",
       "ref": [
-        "MSR 34 l.88"
+        "MSR 34 l.86"
       ]
     }
   ],
@@ -957,8 +957,8 @@
       "id": "sec9",
       "texte": "Une explosion provoquée par un gobelin dans le laboratoire a fait remonter une moisissure pourpre qui aggrave les Incantations Imparfaites.",
       "ref": [
-        "MSR 34 l.88",
-        "MSR 34 l.90"
+        "MSR 34 l.86",
+        "MSR 34 l.88"
       ]
     },
     {
@@ -1601,9 +1601,9 @@
         "MSR 34 l.38",
         "MSR 34 l.40",
         "MSR 34 l.60",
+        "MSR 34 l.82",
         "MSR 34 l.84",
-        "MSR 34 l.86",
-        "MSR 34 l.92"
+        "MSR 34 l.90"
       ]
     },
     {
@@ -1611,7 +1611,7 @@
       "texte": "Compartiment secret du coffre de la zone 12 ; variante : sous-sol secret sous une trappe du placard.",
       "ref": [
         "MSR 34 l.80",
-        "MSR 34 l.82",
+        "MSR 34 l.80",
         "MSR 35 l.15"
       ]
     },
@@ -1935,8 +1935,8 @@
         "MSR 34 l.32",
         "MSR 34 l.38",
         "MSR 34 l.60",
-        "MSR 34 l.84",
-        "MSR 34 l.86"
+        "MSR 34 l.82",
+        "MSR 34 l.84"
       ]
     },
     {
@@ -2217,7 +2217,7 @@
       "difficulte": "Complexe (-10)",
       "ref": [
         "MSR 34 l.80",
-        "MSR 34 l.82"
+        "MSR 34 l.80"
       ]
     },
     {
@@ -2467,7 +2467,7 @@
       "id": "renc27",
       "texte": "Péril du laboratoire : la moisissure pourpre libère des spores dès qu'un sort est lancé à moins de 5 m ; tant qu'un atteint n'est pas nettoyé, toute Incantation Imparfaite Mineure devient Majeure.",
       "ref": [
-        "MSR 34 l.90"
+        "MSR 34 l.88"
       ]
     },
     {
@@ -2597,7 +2597,7 @@
       "id": "rec16",
       "texte": "Compartiment caché : collier en or (1 CO), bracelet en or (2 CO), bague en argent à l'emblème de la Couronne Rouge (1 CO, 2 CO fondue).",
       "ref": [
-        "MSR 34 l.82"
+        "MSR 34 l.80"
       ]
     },
     {
@@ -2868,7 +2868,7 @@
       "ref": [
         "MSR 32 l.9",
         "MSR 19 l.9",
-        "MSR 19 l.82"
+        "MSR 19 l.80"
       ]
     },
     {
@@ -2917,7 +2917,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "MSR 34 l.90"
+        "MSR 34 l.88"
       ]
     }
   ],
@@ -2988,9 +2988,9 @@
       "id": "dur9",
       "texte": "Calendrier de la Couronne Rouge : départ des Crêtes Noires au jour 13, arrivée à Kemperbad au jour 15, départ de Kemperbad au jour 17.",
       "ref": [
-        "MSR 19 l.82",
-        "MSR 19 l.83",
-        "MSR 19 l.85"
+        "MSR 19 l.80",
+        "MSR 19 l.81",
+        "MSR 19 l.83"
       ]
     }
   ],

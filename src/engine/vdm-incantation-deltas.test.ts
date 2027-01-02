@@ -25,6 +25,7 @@ import {
   multiplicateurDeZone,
   missileOvercastDamageBonus,
 } from './overcast';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 const RULE = 'magie-vdm-incantation';
 
@@ -60,7 +61,7 @@ describe('Surincantation révisée — `VDM 10 l.194-215`', () => {
 });
 
 describe('Focalisation Critique — `VDM 10 l.145`', () => {
-  const caster = (fm: number): Combatant => ({ characteristics: { 'force-mentale': fm } } as unknown as Combatant);
+  const caster = (fm: number): Combatant => (combattantDeTest({ characteristics: { 'force-mentale': fm } }));
 
   it('option OFF : le sort devient lançable au NI, quel que soit le DR déjà accumulé (LDB 46 l.139)', () => {
     expect(focusCriticalDR(caster(30), 1, 8, OFF)).toBe(8);
@@ -107,9 +108,9 @@ describe('Malepierre — `LDB 46 l.176`, règle INCONDITIONNELLE du Livre de bas
 });
 
 describe('Malepierre — réserve FINIE de NI (`VDM 10 l.165`, seul apport de l’option)', () => {
-  const caster = (niReserve: number | undefined): Combatant => ({
-    items: [{ uid: 'u1', kind: 'misc', label: 'Malepierre témoin', niPerGram: 20, niReserve, qualities: [], enc: 0 }],
-  } as unknown as Combatant);
+  const caster = (niReserve: number | undefined): Combatant => (combattantDeTest({
+    items: [{ uid: 'u1', kind: 'misc', label: 'Malepierre témoin', niPerGram: 20, niReserve, qualities: [], enc: 0, equipped: false }],
+  }));
 
   it('option OFF : réserve `Infinity` tant qu’un objet est porté — ARBITRAGE MAISON (`data/trappings.json` `maison`), `LDB 46 l.176` ne dit RIEN sur un épuisement', () => {
     expect(malepierreReserveOf(caster(undefined), OFF)).toBe(Infinity);
@@ -134,7 +135,7 @@ describe('Malepierre — réserve FINIE de NI (`VDM 10 l.165`, seul apport de l�
   });
 
   it('pas d’objet porté : réserve 0, `consumeMalepierre` no-op', () => {
-    const c = { items: [] } as unknown as Combatant;
+    const c = combattantDeTest({ items: [] });
     expect(malepierreReserveOf(c, ON)).toBe(0);
     consumeMalepierre(c, 6, ON); // ne doit pas jeter
   });

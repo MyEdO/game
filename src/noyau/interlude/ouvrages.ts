@@ -25,7 +25,7 @@ import {
   poserLaRune,
 } from '../opsDIntermede';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { CommandeDOuvrage } from '../pendings/dialogue';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { CascadeApplier } from '../cascade';
@@ -65,8 +65,8 @@ import {
   prisesDesComposants,
   ouvrageDArtisanat,
   activityById,
-  matchOutcomes,
 } from '../../engine/activities';
+import { flowDeLOuvrage } from '../../engine/resolutionDActivite';
 import type { ComposantEssentiel } from '../../engine/activities';
 import type { ActivityDef, VoieDActivite } from '../../engine/equipageDEtape';
 import {
@@ -286,7 +286,7 @@ export function perdreLesConcoctions(h: Combatant, cat: Catalogue): Applique {
 }
 
 /** Ce que l'ouvrage retient des `pieces` versées : l'état de la moins bien gardée, et si l'une vient d'une dépouille. Une
- *  pièce qu'aucune récolte ne date est conservée. ZI 46 l.123-135, ZI 47 l.15-33, ZI 48 l.51 */
+ *  pièce qu'aucune récolte ne date est conservée. ZI 46 l.121-133, ZI 47 l.15-33, ZI 48 l.49 */
 function composantVerse(pieces: readonly ItemInstance[]): Pick<NonNullable<OuvrageEnCours['objet']>, 'composant'> {
   if (!pieces.length) return {};
   const etats = pieces.map((p) => p.recolte?.etat ?? 'conserve');
@@ -378,7 +378,7 @@ function livrerLOuvrage(get: Get, set: Set, h: Combatant, uid: string, activite:
 
 /** L'objet de l'ouvrage achevé `ouvrage` de `h` naît chez lui, à ses Atouts et Défauts et à ce que lui laisse son composant, sous l'Activité `activite`, et
  *  l'ouvrage s'éteint ; de son Métier `metier`, aux doses que ses Talents y ajoutent (`dosesEnPlusDeLOuvrage`) ; rend l'objet et la ligne qui le dit.
- *  LDB 23 l.76 ; ADE II 21 l.102 ; ZI 47 l.15-33, ZI 48 l.51 ; CRB 021 l.149, l.482 */
+ *  LDB 23 l.76 ; ADE II 21 l.102 ; ZI 47 l.15-33, ZI 48 l.49 ; CRB 021 l.149, l.482 */
 function naitreLOuvrage(get: Get, { proprietaire: h, ouvrage }: Chantier, activite: EffectSource | undefined, metier: RefDesignee | undefined): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
   const cat = get().catalogue;
   const { id, spec, atouts, defauts, composant, concoction, enc } = garanti(ouvrage.objet, h.id, 'objet de l’ouvrage');
@@ -559,11 +559,7 @@ export const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sc
   const { success } = aggregateBatchRolls(rangs, 'tous');
   const createurs = [...new Set(paire.map((s) => garanti(s.actorId, s.id, 'créateur de l’artefact')))];
   const issue = issueDeTest(ECHEC_SANS_JET, { gagne: success, net: sl }, cat);
-  const etapes = matchOutcomes(def, { issue, roll: null }, cat).flatMap(({ consequence, ops }): Flow[] => [
-    ...(consequence ? [consequence] : []),
-    ...(ops?.length ? createurs.map((heroId): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops } })) : []),
-  ]);
-  const voulues = sansAleas ? etapes.map((e) => reecrireFlow(e, sansLesAleas)) : etapes;
-  jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: voulues }, def.label, { heroId: h.id, objet: { uid: ne.objet.uid, ...(ne.commande ? { commande: ne.commande } : {}) } }, issue));
+  const suites = flowDeLOuvrage(def, { issue, roll: null }, createurs, cat);
+  if (suites) jouerFlowEntier(runFlow(get, set, sansAleas ? reecrireFlow(suites, sansLesAleas) : suites, def.label, { heroId: h.id, objet: { uid: ne.objet.uid, ...(ne.commande ? { commande: ne.commande } : {}) } }, issue));
   return { applique, dejaDites: true };
 };

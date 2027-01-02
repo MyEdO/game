@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { recomputeLoadout } from './items/armesDuPorteur';
 import { emptyArmour } from './items/charge';
 import type { Combatant, ItemInstance } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { poserLInventaire } from './items/pose';
 
 /**
@@ -19,12 +19,12 @@ const gunItem: ItemInstance = {
 };
 
 const gunner = (): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'cap', name: 'Chef de pièce', camp: 'ennemis',
+  combattantDeTest({
+    id: 'cap', label: 'Chef de pièce', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], talents: [], skills: [],
     armour: emptyArmour(), movement: 4, items: [{ ...gunItem }],
-  })) as unknown as Combatant;
+  });
 
 describe('recomputeLoadout — propage mountSide de l’ItemInstance à l’arme active', () => {
   it('un canon monté à tribord → l’arme à distance active porte mountSide:tribord', () => {

@@ -33,13 +33,13 @@ Si Grunfeld accorde sa confiance aux Personnages, elle les emploiera alors pour 
 Les Personnages devront alors se présenter à la place de Grunfeld au rendez-vous et conclure cet entretien de façon satisfaisante.
 
 
-#### TOCHTER GRUNFELD SEIGNEUR DRUIDE HUMAIN (OR 2)
+#### <span id="page-88-0" data-folio="85"></span>TOCHTER GRUNFELD SEIGNEUR DRUIDE HUMAIN (OR 2)
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 37 | 31 | 30 | 41 | 49 | 42 | 34  | 72  | 69 | 57  | 17 |
 
-<span id="page-88-0" data-folio="85"></span>**Compétences :** Calme 79, Charme 72, Chevaucher (Cheval) 52, Commandement 67, Corps à corps (Arme d'hast 47, Base 47), Emprise sur les animaux 89, Esquive 62, Évaluation 82, Focalisation (*Ghyran*) 94, Intimidation 45, Intuition 69, Langue (Bataille 77, Bretonnien 75, Gospodarin 92, Magick 102), Orientation 59, Perception 69, Ragot 77, Savoir (Guerre 77, Magie 97, Morts-vivants 82, Plantes 87, Stirland 77, Sylvanie 77), Soin aux animaux 75, Survie en extérieur 92
+**Compétences :** Calme 79, Charme 72, Chevaucher (Cheval) 52, Commandement 67, Corps à corps (Arme d'hast 47, Base 47), Emprise sur les animaux 89, Esquive 62, Évaluation 82, Focalisation (*Ghyran*) 94, Intimidation 45, Intuition 69, Langue (Bataille 77, Bretonnien 75, Gospodarin 92, Magick 102), Orientation 59, Perception 69, Ragot 77, Savoir (Guerre 77, Magie 97, Morts-vivants 82, Plantes 87, Stirland 77, Sylvanie 77), Soin aux animaux 75, Survie en extérieur 92
 
 **Talents :** Destinée (ta fin n'est pas ta fin), Détection d'artefact, Diction instinctive 3, Effrayant, Harmonisation aethyrique, Lire/Écrire, Mage de guerre, Magie des Arcanes (Vie), Magie mineure, Mains agiles, Menaçant, Nomade, Perception de la magie, Seconde vue, Sixième sens, Vigilance, Volonté de fer
 

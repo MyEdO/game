@@ -652,9 +652,8 @@ export function inferFields(entries: Record<string, unknown>[], regime: RegimeDe
     // Un TABLEAU se classe sur l'UNION de ses éléments à travers TOUTES les entrées : `every` est VRAI
     // à vide, donc un premier échantillon `[]` (fréquent en tête de dataset) ne prouve RIEN sur la forme
     // des éléments — et une liste d'OBJETS ne peut jamais tomber en `stringList`/`numberList` (#1548).
-    // DEUX cliquets : `editfields-union-elements.test.ts` tient l'ALGORITHME (union vs premier
-    // échantillon) sur des entrées forgées ; `editfields-listes-objets.test.ts` confronte le kind
-    // inféré à la forme de la DONNÉE réelle de toutes les catégories éditables, en profondeur.
+    // `editfields-union-elements.test.ts` tient l'ALGORITHME (union vs premier
+    // échantillon) sur des entrées forgées.
     const elements: unknown[] = [];
     let tableaux = 0;
     let scalaires = 0;

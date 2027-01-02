@@ -1,6 +1,6 @@
 /**
  * Migration #3961 — le dé du pot d'un jeu de taverne prend la forme UNIQUE du dé d'une table tirée, `die`
- * (`deDeTirageSchema`, `src/data/schemas/grammaire/valeurs.ts`), lue par `deDeLaTableTiree`
+ * (`deDeTirageSchema`, `src/data/schemas/grammaire/`), lue par `deDeLaTableTiree`
  * (`src/engine/tables.ts`). Le dé ne change pas, seule sa forme :
  *
  *   fichier              jeu         avant                                après

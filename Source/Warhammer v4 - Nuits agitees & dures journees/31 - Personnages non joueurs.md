@@ -16,7 +16,7 @@ La Grande Comtesse de Nuln, connue sous le nom de « Comtesse », est une amie d
 
 
 
-#### EMMANUELLE VON LIEBWITZ - COMTESSE ÉLECTRICE (OR 15)
+#### <span id="page-49-0" data-folio="48"></span>EMMANUELLE VON LIEBWITZ - COMTESSE ÉLECTRICE (OR 15)
 
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
@@ -33,7 +33,7 @@ La Grande Comtesse de Nuln, connue sous le nom de « Comtesse », est une amie d
 
 Kavenner, doté d'une voix nasillarde, est l'avocat personnel de la Comtesse. Il est considéré comme un homme sévère et dévoué, qui se consacre tout entier à sa femme, ses enfants, et au culte de Verena. Il utilise cette bonne réputation pour dissimuler sa double vie en tant que cultiste des plus performants et des plus dépravés de l'*Ordo Ultima*. Chargé il y a trois ans de corrompre la Comtesse pour le compte du Prince du Plaisir, il l'a trouvée inexplicablement intraitable. Ce qui lui embrouille les idées, et l'agace tout autant. Pour cette raison, il s'en prend invariablement à ses inférieurs.
 
-#### <span id="page-49-0" data-folio="48"></span>BRECHT KAVENNER - CULTISTE DE SLAANESH ET AVOCAT (OR 3)
+#### BRECHT KAVENNER - CULTISTE DE SLAANESH ET AVOCAT (OR 3)
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|

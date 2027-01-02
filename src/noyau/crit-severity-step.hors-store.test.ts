@@ -33,6 +33,7 @@ import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -71,10 +72,10 @@ function startFight() {
 }
 
 /** Coup Critique dont la localisation du Critique est FIGÉE (pas de re-tirage) → table déterministe. */
-const critHit = (loc: HitLocation, woundsLost = 2): AttackResult => ({
-  hit: true, attackerRoll: 44, netSL: 4, location: loc, critLocation: loc, damage: 6, woundsLost,
+const critHit = (loc: HitLocation, woundsLost = 2): AttackResult => (naitreLaTouche({
+  attackerRoll: 44, netSL: 4, location: loc, damage: 6, woundsLost,
   critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-});
+}, loc));
 
 describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () => {
   beforeEach(() => { banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [] }); });

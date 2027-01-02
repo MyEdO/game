@@ -79,7 +79,7 @@ function penaliteEviteeEnOpposition(c: Combatant, weapon: Weapon, ctx: ContexteD
 function acceptableSpecs(c: Combatant, weapon: Weapon, ctx: ContexteDuTest): SpecAcceptance[] {
   const maniement = maniementRetenu(c, weapon, weapon.hands, ctx.cat, penaliteEviteeEnOpposition(c, weapon, ctx));
   if (maniement) return [{ spec: maniement.groupe, maniement }];
-  const gid = groupeDeLArme(weapon, ctx.cat); // id de Groupe d'arme (`WeaponGroupData.id`). AA 78 l.44-59 ; AA 79 l.5
+  const gid = groupeDeLArme(weapon, ctx.cat); // id de Groupe d'arme (`WeaponGroupData.id`). AA 78 l.42-57 ; AA 79 l.5
   return gid ? [{ spec: gid }] : [];
 }
 
@@ -470,7 +470,7 @@ export interface RollBreakdown extends JetPose {
 }
 
 /** Ce qui ôte au coup toute prise sur sa cible : MDG 68 l.41, l.49 ; ADE II 29 l.187, l.191 ; LDB 85 l.98, l.278 ; LDB 47 l.356 ;
- *  LDB 85 l.134 ; LDB 85 l.174, CRB 115 l.142 ; LDB 14 l.157 ; LDB 62 l.76, AA 78 l.58, #4202 ; CRB 025 l.25, #6166 ; VDM 69 l.50. */
+ *  LDB 85 l.134 ; LDB 85 l.174, CRB 115 l.142 ; LDB 14 l.157 ; LDB 62 l.76, AA 78 l.56, #4202 ; CRB 025 l.25, #6166 ; VDM 69 l.50. */
 export type SansPrise = 'coque-bloquee' | 'structure-immune' | 'sauvegarde' | 'bouclier-anti-fleches' | 'ethere' | 'immunite' | 'empoignade' | 'sans-degats' | 'destin' | 'renvoi';
 
 /** La nouvelle Localisation d'un coup : à tirer à la porte des jets, ou connue. LDB 18 l.53 ; AA 45 l.11 ; LDB 17 l.68 */
@@ -508,16 +508,15 @@ export const paExterneA = (termes: readonly PaExterne[] | undefined, loc: HitLoc
 export const paMagiqueExterneA = (termes: readonly PaExterne[] | undefined, loc: HitLocation | undefined): number =>
   paExterneA(termes?.filter((t) => t.magique), loc);
 
-/** L'issue d'une attaque. */
-export interface AttackResult {
-  hit: boolean;
+/** Ce que disent d'un coup la touche et le manque. */
+interface CoupPorte {
   attackerRoll: number;
   defenderRoll?: number;
   netSL: number;
   location?: HitLocation;
   /** L'emplacement de coque touché (`localisations-de-coque.json`), où porte le Critique. EDOC 047 l.25 ; EER 014 l.49, l.62 */
   emplacement?: DerivationDeTouche['emplacement'];
-  /** La nouvelle Localisation du coup, due dès sa naissance (`applyHit`, Projectile) : `aTirer`, choisie, ou tirée ; lue
+  /** La nouvelle Localisation du coup, due dès sa naissance (`naitreLaTouche`) : `aTirer`, choisie, ou tirée ; lue
    *  par `localisationRelanceeDe` et `localisationATirer` seuls ; absente = Localisation de touche.
    *  LDB 18 l.53, l.55 ; AA 45 l.5, l.11 ; LDB 17 l.68 ; #1595 c.6226467544. */
   critLocation?: NouvelleLocalisation;
@@ -612,6 +611,18 @@ export interface AttackResult {
   renverse?: true;
 }
 
+declare const NEE: unique symbol;
+/** Un coup qui touche, né par `naitreLaTouche`, relance de sa Localisation tranchée. LDB 18 l.53, l.55 ; AA 45 l.5, l.11 */
+export interface CoupQuiTouche extends CoupPorte { hit: true; readonly [NEE]: true }
+/** Le résultat d'un coup, qu'il touche ou manque. */
+// eslint-disable-next-line murs/marques -- #2763 : la réunion de la touche et du manque, pas un second nom de la marque : `as CoupQuiTouche` reste refusé.
+export type AttackResult = CoupQuiTouche | (CoupPorte & { hit: false });
+
+/** Fait naître une touche, sa nouvelle Localisation tranchée : `relance`, ou celle de la touche (`gardee`). LDB 18 l.53, l.55 ; AA 45 l.5, l.11 */
+export const naitreLaTouche = (coup: Omit<CoupPorte, 'critLocation'>, relance: NouvelleLocalisation | 'gardee'): CoupQuiTouche =>
+  // eslint-disable-next-line murs/marques -- #2763 : l'unique cast de la marque, `naitreLaTouche` est son seul constructeur.
+  ({ ...coup, ...(relance === 'gardee' ? {} : { critLocation: relance }), hit: true }) as CoupQuiTouche;
+
 /** Les conséquences qu'un mode de touche laisse à l'après-coup du coup qui l'a consommé. CRB 021 l.191, l.195, l.592 */
 export type SuiteDuMode = 'repousseAuBouclier' | 'repoussePerturbante' | 'desarmement' | 'battement' | 'coupBas';
 
@@ -658,7 +669,7 @@ export interface AttackOptions {
    *  bonus SUPPLÉMENTAIRE d'Assourdi (+10, LDB 16 l.29) dans `meleeAttackerBonus`. Absent = de face. */
   flankRear?: boolean;
   /** Bouclier du binôme du défenseur (`bouclierDuBinome`, noyau) : il compte à sa défense (`protectriceQuiCompte`,
-   *  `bouclierQuiCompte`). ZI 44 l.55 */
+   *  `bouclierQuiCompte`). ZI 44 l.53 */
   bouclierDuBinome?: Weapon;
 }
 

@@ -3,7 +3,6 @@ import {
   corpusDesGardes,
   EXCUSE_GUARD_ACTIVE,
   PERIMETRE_DES_GARDES,
-  estFichierScanne,
   tombstonesIn,
   scanTombstones,
   untaggedExcuseMatch,
@@ -13,6 +12,7 @@ import {
   scanRawClaims,
   scanDecisionClaims,
   extractComments,
+  estFichierScanne,
   matchLine,
   excerptAt,
 } from '../scripts/guards/lib/commentPoison.mjs';
@@ -60,8 +60,6 @@ const GARDE = {
       'pour sujet, idem (5 sites, tous une copie à l’exécution ou de fixture).',
     'Un énoncé de règle qui n’emploie AUCUN mot des familles passe : la garde mesure un vocabulaire, pas une intention.',
     'Une occurrence en CHAÎNE est invisible par construction (`extractComments` ne lit que les commentaires) — dont les DONNÉES d’une garde.',
-    'Le lexeur d’`extractComments` perd les commentaires qui suivent un gabarit IMBRIQUÉ (`` `…${`…`}…` ``) : mesuré le ' +
-      '2026-12-06 contre oxc-parser, 538 commentaires perdus dans 81 fichiers, qu’aucune famille ne lit (#6274).',
     'Motifs NON couverts par la famille (e), mesurés le 2026-08-23 : « obsolescence », « hérité », « transitoire », ' +
       '« provisoire », « compatibilité ascendante » — aucun n’est détecté.',
     'Les motifs « fin du/de la <nom> » et « était <participe> » restent HORS des familles : mesurés le 2026-08-23 à ' +
@@ -452,8 +450,7 @@ describe('garde-fou commentaires — pierres tombales (#136, AGENTS.md règle 6)
       '// le geste, déplacé de `src/noyau/combatFlow.ts`.',
       // Le site réel de `src/noyau/combat/roundHooks.ts` (reformulé dans le même geste), coupure de ligne comprise.
       '// --- derniers blocs du franchissement de Round (corps copiés tel quel,\n//     `ctx.sink` remplace `tickLine`).',
-      // Le site réel de `projets/jeu-de-role/campagnes/barge-du-sel/generate.mjs` (reformulé dans le même geste).
-      " * ASCII de mer (`seaRows()`) repris À L'IDENTIQUE de `projets/jeu-de-role/campagnes/loup-et-saumure/generate.mjs` :",
+      " * le geste (`rangees()`) repris À L'IDENTIQUE de `scripts/mer/rangees.mjs` :",
     ]) expect(tombstonesIn(site), site).toContain(L);
   });
 
@@ -591,7 +588,7 @@ describe('garde-fou commentaires — excuses non tracées (#136, AGENTS.md règl
   });
 
   it('site d’ORIGINE (#1732) : la phrase est vue À CHEVAL sur deux lignes d’un bloc enroulé', () => {
-    // VERBATIM des lignes 16-17 de `AreteOverlay.tsx` au commit 2a27b8b60 : le bloc
+    // VERBATIM d'un site du commit 2a27b8b60 : le bloc
     // s'enroule à ~100 colonnes, donc la phrase porte son marqueur sur la ligne SUIVANTE, derrière le
     // préfixe de continuation. C'est l'unité PHRASE qui la rend visible, pas la ligne.
     const bloc = [

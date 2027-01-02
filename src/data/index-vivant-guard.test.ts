@@ -4,7 +4,7 @@
  * `src/data/overrides.ts` remplace le CONTENU des datasets sans réassigner leur binding : toute
  * valeur dérivée du CONTENU et calculée au NIVEAU MODULE sert donc l'ancien monde jusqu'au
  * rechargement de la page — l'entrée éditée au Codex reste invisible, l'entrée neuve n'existe pas.
- * Deux staleness étaient prouvées en exécution (`fraicheur-datasets.test.ts`).
+ * Deux staleness étaient prouvées en exécution.
  *
  * Sont équivalents devant ce défaut, et tous couverts ici : l'INDEX (`new Map(traits.map(…))`,
  * `Object.fromEntries`, `.reduce` en Record), l'index rempli PAR UNE BOUCLE de niveau module, la VUE
@@ -77,8 +77,7 @@
  * celle-ci s'arrête aux INSTRUMENTS Vitest, tests ET bancs (`scripts/guards/lib/fichierVitest.mjs`,
  * #1788 — un banc POSE un index figé à dessein, c'est le témoin qu'il compare au vivant). Stock
  * résiduel dans les `.test.ts`, MESURÉ (#1692) : 46 valeurs
- * figées à l'import (fixtures d'arbre livré, la plupart légitimes — `const TRAITS_LIVRES = [...traits]` de
- * `fraicheur-datasets.test.ts` EST la sauvegarde qui restaure le seam). Les migrer relève d'un tri
+ * figées à l'import (fixtures d'arbre livré, la plupart légitimes). Les migrer relève d'un tri
  * cas par cas, pas d'un motif.
  */
 import { describe, it, expect } from 'vitest';

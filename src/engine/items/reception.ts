@@ -36,7 +36,7 @@ export function rangerSonVrac(c: Combatant, cat: Catalogue = catalogueDuProcessu
   for (const it of c.items ?? []) if (!it.inside && !it.horsDuMonde && !it.container && !it.money && !AU_COTE.has(it.kind)) autoStowNewItem(c, it, cat);
 }
 
-/** Retire de `it` les enchantements passagers qu'aucun effet de `c`, qui le reçoit, ne tient. LRCC 23 l.449 */
+/** Retire de `it` les enchantements passagers qu'aucun effet de `c`, qui le reçoit, ne tient. LRCC 23 l.447 */
 function quitterSesEnchantementsPassagers(c: Combatant, it: ItemInstance): void {
   const restent = it.enchants?.filter((x) => !x.passager || c.activeEffects?.some((e) => e.enchantRef?.enchantId === x.id));
   if (restent?.length === it.enchants?.length) return;

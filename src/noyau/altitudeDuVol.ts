@@ -399,7 +399,7 @@ export function continueAirDayAfterHealth(get: Get, set: Set, done?: PendingCasc
   ouvrirLeRepos(get, set, { places: { ...placesOfKind('camp'), bord: true }, lieu: routeLieu(plan), travelHalt: true, travelDay: jour });
 }
 
-const motifDe = (step: CascadeStep): MotifDAtterrissage | undefined => step.meta?.motifDAtterrissage as MotifDAtterrissage | undefined;
+const motifDe = (step: CascadeStep): MotifDAtterrissage | undefined => step.meta?.motifDAtterrissage;
 
 /** Les étapes d'un appareil en vol ; aucune ne s'applique plus quand il s'est écrasé. EER 014 l.109 */
 const enVol = <G extends string>(etapes: Record<G, CascadeApplier>): Record<G, CascadeApplier> =>
@@ -477,9 +477,9 @@ export const TABLES = {
     },
     /** DPG 29 l.21, l.58 */
     volEnBataille: (get, set, step) => {
-      const coque = inBattleId(get().battle, String(step.meta?.hullId));
+      const coque = inBattleId(get().battle, step.meta?.hullId);
       if (!coque || !step.result) return;
-      if (issueDuPilote(get, step).reussi) return { applique: atteindreLAltitude(get, set, coque.id, Number(step.meta?.altitude)) };
+      if (issueDuPilote(get, step).reussi) return { applique: atteindreLAltitude(get, set, coque.id, garanti(step.meta?.altitude, step.id, 'altitude visée')) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDuVent],

@@ -155,7 +155,7 @@ export const zoneAProlongerDIci = (get: Get, fin: number): boolean => zonesEnJeu
 
 /** Le Sort visé par `step`, par les ids stables de son sort et de son lanceur, et la minute de sa fin. */
 function sortDeLEtape(get: Get, set: SetFn, lanceur: Combatant, { meta }: CascadeStep): { sort: SortAProlonger; minute: number } | undefined {
-  if (typeof meta?.sourceSpellId !== 'string' || typeof meta.minute !== 'number') return undefined;
+  if (meta?.sourceSpellId === undefined || meta.minute === undefined) return undefined;
   const { sourceSpellId, casterId, minute } = meta;
   const sort = sortsAProlonger(get, set, minute).find((x) => x.sourceSpellId === sourceSpellId && x.casterId === casterId && (casterId !== undefined || x.porteurs[0]?.c.id === lanceur.id));
   return sort && { sort, minute };

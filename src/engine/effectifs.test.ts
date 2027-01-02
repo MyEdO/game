@@ -8,7 +8,7 @@ const [X, Y] = creatures.map((c) => c.id) as NonNullable<EffectifDuLieu['garniso
 const VILLE: EffectifDuLieu = { garnison: [{ id: X, count: 7 }, { id: Y, count: 2 }], milice: [{ id: X, count: 91 }] };
 
 describe('les effectifs (MyEdO/game#7672)', () => {
-  it('la milice ne prend les armes que hors des semailles et des moissons (MSRC 40 l.269), la garnison toute l’année', () => {
+  it('la milice ne prend les armes que hors des semailles et des moissons (MSRC 40 l.267), la garnison toute l’année', () => {
     expect((['printemps', 'ete', 'automne', 'hiver'] as const).map((s) => nombreDHommes(effectifEnArmes(VILLE, s)))).toEqual([9, 100, 9, 100]);
   });
 

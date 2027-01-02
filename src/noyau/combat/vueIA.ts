@@ -107,10 +107,8 @@ import {
 } from './deplacement';
 import { contreLanceurPrevu, passeLeContreSortDe } from './dissipation';
 import {
-  runesAPortee,
   refusDIncanter,
   autrePart,
-  refusDuSupport,
   sortAuSupport,
   jetNaturelDIncantation,
   soutienDeLaFocalisation,
@@ -120,6 +118,7 @@ import {
   refusSelonLaCible,
   zonesDuLancer,
 } from './incantation';
+import { runesAPortee, refusDuSupport } from './supportDuSort';
 import { voisinsDeLaZone } from './apresLeLancer';
 import { meilleureZone } from './poseDuSort';
 import { counterspellCandidates } from './contreSort';

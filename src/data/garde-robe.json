@@ -34,49 +34,57 @@
     "id": "dos",
     "type": "garde-robe",
     "label": "Dos",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "dos"
   },
   {
     "id": "ceinture_g",
     "type": "garde-robe",
     "label": "Ceinture, côté gauche",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "gauche"
   },
   {
     "id": "ceinture_d",
     "type": "garde-robe",
     "label": "Ceinture, côté droit",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "droite"
   },
   {
     "id": "ceinture_avant",
     "type": "garde-robe",
     "label": "Ceinture, devant",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "droite"
   },
   {
     "id": "ceinture_avant_d",
     "type": "garde-robe",
     "label": "Ceinture, devant droit",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "droite"
   },
   {
     "id": "ceinture_arriere",
     "type": "garde-robe",
     "label": "Ceinture, derrière",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "droite"
   },
   {
     "id": "cuisse_g",
     "type": "garde-robe",
     "label": "Cuisse gauche",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "gauche"
   },
   {
     "id": "cuisse_d",
     "type": "garde-robe",
     "label": "Cuisse droite",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "droite"
   },
   {
     "id": "genou_g",
@@ -119,13 +127,15 @@
     "id": "bandouliere",
     "type": "garde-robe",
     "label": "Bandoulière",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "dos"
   },
   {
     "id": "charge_dos",
     "type": "garde-robe",
     "label": "Charge du dos",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "dos"
   },
   {
     "id": "main_libre",
@@ -19073,7 +19083,7 @@
     "source": {
       "book": "lustria",
       "page": 67,
-      "note": "Lustria 30 l.27 ; sans illustration, d’après son profil : goule en robe noire, insigne à la poitrine"
+      "note": "Lustria 30 l.25 ; sans illustration, d’après son profil : goule en robe noire, insigne à la poitrine"
     },
     "kind": "tenue",
     "couleurs": {
@@ -19168,7 +19178,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 93,
-      "note": "ZI 44 l.27 ; sans illustration, d’après son profil : chevalier mort en armure rouillée"
+      "note": "ZI 44 l.25 ; sans illustration, d’après son profil : chevalier mort en armure rouillée"
     },
     "kind": "tenue",
     "couleurs": {
@@ -19222,7 +19232,7 @@
     "source": {
       "book": "sylvania",
       "page": 51,
-      "note": "SYL 26 l.161-173 ; sans illustration, d’après son profil : sorcière morte, chapeau pointu et longues mèches"
+      "note": "SYL 26 l.159-171 ; sans illustration, d’après son profil : sorcière morte, chapeau pointu et longues mèches"
     },
     "kind": "tenue",
     "couleurs": {
@@ -20060,7 +20070,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 95,
-      "note": "ZI 44 l.75 ; sans illustration, d’après son profil : ingénieur du clan Skryre en robe"
+      "note": "ZI 44 l.73 ; sans illustration, d’après son profil : ingénieur du clan Skryre en robe"
     },
     "kind": "tenue",
     "couleurs": {
@@ -20486,7 +20496,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 30,
-      "note": "SWC 03 l.372 ; sans illustration, d’après son profil : héritier de Mathlann, trident et manteau d’écailles"
+      "note": "SWC 03 l.370 ; sans illustration, d’après son profil : héritier de Mathlann, trident et manteau d’écailles"
     },
     "kind": "tenue",
     "couleurs": {
@@ -20533,7 +20543,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 30,
-      "note": "SWC 03 l.372 ; sans illustration, d’après son profil : sentinelle, bouclier et lance"
+      "note": "SWC 03 l.370 ; sans illustration, d’après son profil : sentinelle, bouclier et lance"
     },
     "kind": "tenue",
     "couleurs": {
@@ -20811,7 +20821,7 @@
     "source": {
       "book": "aventures-a-ubersreik-2",
       "page": 29,
-      "note": "AU2 12 l.194 ; « un costume de Freux-pêcheur plutôt ridicule, mais passable »"
+      "note": "AU2 12 l.192 ; « un costume de Freux-pêcheur plutôt ridicule, mais passable »"
     },
     "kind": "tenue",
     "couleurs": {

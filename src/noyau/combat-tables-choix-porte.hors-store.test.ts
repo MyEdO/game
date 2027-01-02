@@ -35,6 +35,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -59,10 +60,10 @@ const PA = (pa: number): ArmourPoints => ({ tete: pa, corps: pa, brasG: pa, bras
 
 const hache: Weapon = { label: 'Hache', name: 'Hache', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [], uid: 'hache-1' } as unknown as Weapon;
 
-const critHit = (loc: HitLocation, woundsLost = 2): AttackResult => ({
-  hit: true, attackerRoll: 44, netSL: 4, location: loc, critLocation: loc, damage: 6, woundsLost,
+const critHit = (loc: HitLocation, woundsLost = 2): AttackResult => (naitreLaTouche({
+  attackerRoll: 44, netSL: 4, location: loc, damage: 6, woundsLost,
   critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-} as unknown as AttackResult);
+}, loc));
 
 const steps = (): CascadeStep[] => banc.getState().pendingCascade?.participants ?? [];
 const parKind = (kind: string) => steps().find((s) => s.kind === kind);

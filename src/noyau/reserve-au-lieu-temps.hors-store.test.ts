@@ -136,14 +136,14 @@ describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-ca
     ['logé à la chambre', a('chambre')],
   ] as const)('le membre %s d’une compagnie de l’IA posée déclare les symptômes de sa maladie : la ligne va au journal, aucune fenêtre ne tient la main (MyEdO/game#5585)', (_cas, logement) => {
     const banc = bancAuLieu([], []);
-    compagnieDeLIA(banc, [hero('malade', { diseases: [contractDisease('infection-mineure', { incubation: enJours(1), duration: enJours(6) })!] })]);
+    compagnieDeLIA(banc, [hero('malade', { diseases: [contractDisease('infection-de-test', { incubation: enJours(1), duration: enJours(6) })!] })]);
     if (logement) {
       installerLeReserviste(banc.getState, banc.setState, ['malade'], logement, 'toutes');
       expect(reserveDuHeros(banc.getState(), 'malade')!.membre.lieu?.noeud).toEqual(logement);
     }
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     expect(herosDe(banc, 'malade').diseases![0].phase, 'les symptômes se sont déclarés').toBe('active');
-    expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'maladie', cible: 'malade', camp: 'neutre', id: 'infection-mineure', issue: 'declaree', valeur: 1 });
+    expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'maladie', cible: 'malade', camp: 'neutre', id: 'infection-de-test', issue: 'declaree', valeur: 1 });
     expect(surfaceTientLaMain(banc.getState())).toBe(false);
   });
 });

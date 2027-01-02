@@ -62,6 +62,7 @@ import type { AnySlot } from './sauvegardes';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { t } from '../i18n';
 import { NOM_DE_VERBE } from './verbes.generated';
+import { enTexte } from '../lib/enTexte';
 
 /** Les tons qu'une variation du thème de l'hôte dessine, chacun à son nom. */
 export const TONS_DU_THEME = ['reussite', 'echec', 'alerte'] as const;
@@ -655,7 +656,7 @@ export function puceDElan(id: string, unite: UniteDElan, valeur: string, ton: To
 export const puceDeStatut = (id: string, statut: Status, libelle = t('codex.fiche.statut'), ton: Ton = 'neutre'): Puce =>
   ({ ...puce(id, libelle, libelleDuStatut(statut), null, ton), apercu: { nom: libelle, texte: t('ecran.statut.aide') } });
 
-/** La bourse `libelle` qui contient `montant`, épelé au survol (`spellMoney`). LDB 57 l.26-33 */
+/** La bourse `libelle` qui contient `montant`, épelé au survol (`spellMoney`). LDB 58 l.26-33 */
 export const puceDeBourse = (montant: Money, libelle = t('ecran.bourse')): Puce => ({ ...puce('bourse', libelle, formatMoney(montant)), apercu: { nom: libelle, faits: spellMoney(montant) } });
 
 /** Le prêt `pret` d'un porteur : ce qu'il doit encore, et au survol son créancier, l'intérêt de la prochaine échéance et les impayés. ADE3 07 l.13-29 */
@@ -761,8 +762,8 @@ function saisie(id: string, a: ArgumentDuGeste): Saisie {
       return { ...dite, type: 'saisieNombre', valeur: typeof a.valeur === 'number' ? a.valeur : Math.min(Math.max(0, bornes.min), bornes.max), ...bornes };
     }
     case 'objet': return { ...dite, type: 'saisieObjet', champs: (a.champs ?? []).map((c) => saisie(`${id}/${c.nom}`, c)) };
-    case 'texte': return { ...dite, type: 'saisieTexte', valeur: a.valeur == null ? '' : String(a.valeur) };
-    case 'multiligne': return { ...dite, type: 'saisieMultiligne', valeur: a.valeur == null ? '' : String(a.valeur) };
+    case 'texte': return { ...dite, type: 'saisieTexte', valeur: a.valeur == null ? '' : enTexte(a.valeur) };
+    case 'multiligne': return { ...dite, type: 'saisieMultiligne', valeur: a.valeur == null ? '' : enTexte(a.valeur) };
     case 'json': return { ...dite, type: 'saisieJson', valeur: a.valeur == null ? '' : JSON.stringify(a.valeur) };
   }
 }

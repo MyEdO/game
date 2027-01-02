@@ -93,7 +93,7 @@ import { sceneMetresPerTile } from '../../../geometry/grid';
 import { architectureBodySchema, architectureEdgeRefSchema, PIECES_DE_LA_SCENE, reliefDefaultsSchema, sceneRoofDefaultsSchema } from './architecture';
 import { opsExecutees } from '../grammaire/mecanique/opsExecutees';
 
-/** Un terrain est un id de catalogue (cf. src/noyau/monde/terrain.ts). L'intersection vide garde l'alias
+/** Un terrain est un id de catalogue (cf. `src/noyau/monde/terrain/`). L'intersection vide garde l'alias
  *  VISIBLE au checker (type contextuel d'un littéral) sans rien refuser à `string` (#1789). */
 export type Terrain = string & {};
 /** Les montures de la rencontre, ses membres qui portent `mount`, que désigne la monture chevauchée d'un membre. #3606 */

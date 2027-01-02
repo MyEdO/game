@@ -1,8 +1,7 @@
 /**
  * ISSUE D'UNE ACTIVITÉ — source UNIQUE de ce qu'une Activité tenue applique à son acteur, à terre (postes
  * d’Étape, EDOC 048-054), en mer (chemin générique, MDG 80 l.3-37) comme sur un site (Lustria 84 l.44). Elle applique ce que la DONNÉE
- * déclare (`ActivityDef.reussite`, `issues`, `failExtenue`, `stageOutcome`) et rien d'autre : une Activité en mer
- * qui ne déclare pas `failExtenue` n'épuise personne, sans branche de contexte.
+ * déclare (`ActivityDef.resolution`) et rien d'autre, sans branche de contexte.
  */
 import { applyTravelActivityResult, type SpecAuTest } from '../engine/activities';
 import { type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/equipageDEtape';
@@ -29,9 +28,7 @@ export const voiesDeLActivite = (specs: readonly SpecAuTest[], difficulty?: Diff
  *  pour une Activité sans Test) sont donnés. Rend l'issue PURE (`TravelActivityResult`, que l'agrégation
  *  d'Étape relit) et ce qu'elle a appliqué (`Applique`, #295, #4574) :
  *   - spec FERMÉE sans Test → son refus nommé (#2588) ;
- *   - `reussite` et ops des bandes `issues` du jet → appliqués par `jouerDesOps`, au bateau de sa compagnie par `jouerSurLeNavire` si
- *     l'Activité le répare (`repare`, Lustria 83 l.96) ;
- *   - `failExtenue` → op `condition` Exténué, ses faits appliqués (EDOC 053 l.7) ;
+ *   - ses ops → sur lui par `jouerDesOps`, sur le bateau de sa compagnie par `jouerSurLeNavire` (Lustria 83 l.96) ;
  *   - `reverseToken` → jeton d'inversion de la Compétence pratiquée (EDOC 053 l.46 ; décision de règle
  *     2026-11-03, #3059). */
 export function appliquerIssueActivite(
@@ -48,10 +45,9 @@ export function appliquerIssueActivite(
   const jetonDePratique: GameOp[] = r.success && r.stageOutcome === 'reverseToken' && spec.target != null && spec.test.skill
     ? [{ op: 'grantReverseToken', skill: spec.test.skill }]
     : [];
-  const extenue: GameOp[] = r.extenue ? [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] : [];
   const issue = roll ? issueDeTest(roll, { requis: 0 }, get().catalogue) : undefined;
-  if (def.repare && r.ops.length) jouerSurLeNavire(get, set, { type: 'ops', on: 'navire', ops: r.ops }, { ...contexteDeLActivite(get, hero, def), issue }, hero.id, undefined);
-  applique.push(...applyOpsDeLActivite(get, set, hero, def, [...(def.repare ? [] : r.ops), ...jetonDePratique, ...extenue], issue));
+  if (r.auNavire.length) jouerSurLeNavire(get, set, { type: 'ops', on: 'navire', ops: r.auNavire }, { ...contexteDeLActivite(get, hero, def), issue }, hero.id, undefined);
+  applique.push(...applyOpsDeLActivite(get, set, hero, def, [...r.ops, ...jetonDePratique], issue));
   return { result: r, applique };
 }
 

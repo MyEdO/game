@@ -4,21 +4,21 @@
 
 | PRÉFACE : UN PEU D'HISTOIRE 3                                                            | QUELQUES PERSONNAGES IMPORTANTS 52                            |
 |------------------------------------------------------------------------------------------|---------------------------------------------------------------|
-| INTRODUCTION6                                                                            | Rôle 53                                                       |
+| INTRODUCTION 6                                                                            | Rôle 53                                                       |
 |                                                                                          | Lieux 53                                                      |
-| LA RÉCEPTION DU GRAF7                                                                    | Sascha Rothbert, le Facilitateur 53                           |
+| LA RÉCEPTION DU GRAF 7                                                                    | Sascha Rothbert, le Facilitateur 53                           |
 | Les Jardins Royaux 7                                                                     | Hausmeister Breugal, le Chambellan 56                         |
 | S'inviter à la réception en plein air 7                                                  | Nastassia, l'Espionne 60                                      |
 | Personnes présentes 8                                                                    | Alfric Demi-nez, le Maître-chanteur 63                        |
 | Évènements 9                                                                             | Thognar, le Commis 66                                         |
 | Conclusion 20                                                                            | Edel Mueller, Grande prêtresse 68                             |
 | Récompenses 20                                                                           | Isolde Begegnen, Grande matriarche 71                         |
-| AVENTURES SECONDAIRES21                                                                  | Brunhilde Klaglich, Bras droit de Wasmeier 74<br>Objectifs 75 |
+| AVENTURES SECONDAIRES 21                                                                  | Brunhilde Klaglich, Bras droit de Wasmeier 74<br>Objectifs 75 |
 | Le vin de la folie 21                                                                    | Identités secrètes 75                                         |
 | Le Sceptre de Jade à Middenheim 21                                                       | Stratagèmes 76                                                |
 | Le plan de Gotthard 22                                                                   | Ses actions 77                                                |
 | Les meilleurs plans 23                                                                   |                                                               |
-| La fin de l'aventure 25                                                                  | VIEILLES CONNAISSANCES78                                      |
+| La fin de l'aventure 25                                                                  | VIEILLES CONNAISSANCES 78                                      |
 | Un drôle d'oiseau 25                                                                     | Dame Isolde von Strudeldorf 78                                |
 | Aider 25                                                                                 | Philippe Descartes 79                                         |
 | Tirer 25                                                                                 | Gunnar et Hultz, Cochers 80                                   |
@@ -30,9 +30,9 @@
 | Traquer les voleurs 28                                                                   | Hieronymus Blitzen et Hans Peter Schiller 83                  |
 | Conclusion 29                                                                            | Quintus Fassbinder 83                                         |
 | Dévorer le monde 30                                                                      | Les Amants en fuite 84                                        |
-| Cadeau ! 30                                                                              | LE CHANGELIN85                                                |
+| Cadeau ! 30                                                                              | LE CHANGELIN 85                                                |
 | Golthog, l'ogre mercenaire 31                                                            |                                                               |
-| LE SCEPTRE DE JADE : GUIDE DU MENEUR DE JEU 32<br>Slaanesh, le Prince des Ténèbres 32    | LE RITUEL86<br>Contexte 86<br>Trace de griffes 87             |
+| LE SCEPTRE DE JADE : GUIDE DU MENEUR DE JEU 32<br>Slaanesh, le Prince des Ténèbres 32    | LE RITUEL 86<br>Contexte 86<br>Trace de griffes 87             |
 | Organisation 33                                                                          | En haut, en bas 87                                            |
 | Symbole 33                                                                               | La Maison 87                                                  |
 | Méthodes 33                                                                              |                                                               |
@@ -43,7 +43,7 @@
 | Sorts mineurs de Slaanesh 36                                                             | Zones sombres, humides, et mortelles 92                       |
 | Sorts d'Arcane de Slaanesh 36                                                            | Capturés ! 95                                                 |
 |                                                                                          | Conclusion 95                                                 |
-| LE CULTE D'ULRIC41                                                                       | PNJ et monstres 96                                            |
+| LE CULTE D'ULRIC 41                                                                       | PNJ et monstres 96                                            |
 | Temples secondaires 44                                                                   | Peter Tavelli, Cultiste du Croc Jaune 96                      |
 | Les Entrailles du Loup 44                                                                | Le Geôlier 96                                                 |
 | Le Site de l'illustre pierre 44                                                          | Gardes et cultistes 97                                        |
@@ -60,10 +60,9 @@
 | L'hérésie sigmarite 48                                                                   |                                                               |
 | Présages et augures 49                                                                   |                                                               |
 | Miracles d'Ulric 50                                                                      |                                                               |
+| Index géographique du duché de Middenheim 51                                             |                                                               |
 
-Index géographique du duché de Middenheim... 51
-
-| DES CRÂNES VOLANTS98                  |
+| DES CRÂNES VOLANTS 98                  |
 |---------------------------------------|
 | L'histoire 98                         |
 | Passé et présent 98                   |
@@ -96,4 +95,4 @@ Index géographique du duché de Middenheim... 51
 | Les autres villageois 116             |
 | Les crânes volants 117                |
 | L'affrontement final 117              |
-| PERSONNAGES120                        |
+| PERSONNAGES 120                        |

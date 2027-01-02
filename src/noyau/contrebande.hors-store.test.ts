@@ -1,6 +1,6 @@
 /**
  * LA CONTREBANDE À LA HALLE (#7473) : chercher sous le manteau, acheter au coût de son statut, vendre ailleurs à l'acheteur de
- * rencontre ou à l'acheteur connu, et les attentes de toute cargaison. Salzenmund 71 ; MSRC 40 l.140, l.142
+ * rencontre ou à l'acheteur connu, et les attentes de toute cargaison. Salzenmund 71 ; MSRC 40 l.138, l.140
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -260,7 +260,7 @@ describe('une recherche par lieu et par jour (#7473)', () => {
   });
 });
 
-describe('les attentes de toute cargaison (MSRC 40 l.140, l.142)', () => {
+describe('les attentes de toute cargaison (MSRC 40 l.138, l.140)', () => {
   const lotLegal: CargoLot = { uid: 'lot-legal', cargoId: 'metal', enc: 40, basePriceGold: 1 };
   const semaine = () => joursParSemaine(get().catalogue);
 

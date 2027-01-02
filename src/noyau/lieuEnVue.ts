@@ -59,7 +59,8 @@ import { referentDeScene } from './navireOps';
 import { fermeALaFaction, walkFlow } from '../engine/flowCore';
 import { conditionCtxDe } from './bourseFlow';
 import { garanti } from '../lib/garanti';
-import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe } from '../engine/journal';
+import { type Designe } from '../engine/journal';
+import { BUTS_DE_CAMPAGNE, type ButDeCampagne } from '../engine/butsDeCampagne';
 import { compagnieParId, compagnieTenante } from './compagnies';
 import { affichesLues, gestesAupresDesCompagnies, peutSOffrir } from './compagnieRejointe';
 import { gestesDeRumeur, type GesteDeRumeur } from './passageDesRumeurs';
@@ -187,7 +188,7 @@ function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPla
 
 /** Ce que le groupe fait du recrutement au service `svc`, le tableau d'annonces de son lieu, sinon son auberge : répondre aux
  *  affiches qu'il lit (`affichesLues`), ou décliner celle qu'on lui propose, et se dire prêt à partir à gages, ou ne plus
- *  l'être (`peutSOffrir`). EDO 09 l.127-141 ; DSLF 102 l.9 ; MyEdO/game#5602 ; MyEdO/game#7781 */
+ *  l'être (`peutSOffrir`). EDO 09 l.125-139 ; DSLF 102 l.9 ; MyEdO/game#5602 ; MyEdO/game#7781 */
 function recrutementAuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
   const lieu = groupe?.position?.lieu;

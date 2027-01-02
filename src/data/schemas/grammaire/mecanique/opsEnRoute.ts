@@ -34,10 +34,10 @@ export const declarationsDOpsEnRoute = <O, V, P, F, D, FS, DA>(liens: Pick<Liens
   enfoncerEnRoute: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('enfoncerEnRoute'),
     label: z.string(),
-    doorBE: z.number().int().min(0),
-    doorB: z.number().int().min(1),
+    BE: z.number().int().min(0),
+    B: z.number().int().min(1),
     reussite: liens.flowJoueEnScene(),
-  }), { op: { label: "opération" }, label: { label: "libellé", texte: { regime: "designation" } }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, reussite: { label: "quand elle cède" } }), 'declarationsDOpsEnRoute', 'enfoncerEnRoute'),
+  }), { op: { label: "opération" }, label: { label: "libellé", texte: { regime: "designation" } }, BE: { label: "Bonus d’Endurance de la porte" }, B: { label: "Blessures de la porte" }, reussite: { label: "quand elle cède" } }), 'declarationsDOpsEnRoute', 'enfoncerEnRoute'),
   /** Les voyageurs du porteur cèdent, à leur choix, une bête de Taille `taille` ou plus qui les accompagne ; `sinon` se joue
    *  à eux quand ils n'en cèdent aucune, ou n'en ont pas. DSLF 114 l.29 */
   cederUneBete: marquerProduit(nommerChamps(z.strictObject({

@@ -3,6 +3,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { castTestTalentDR } from './magic';
 import { sommeDesModificateursDR, type Combatant } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 /**
  * Versant cast↔aura : `TraitData.aura.passive` accepte toute `GameOp` ; `aurasDuCombat` en
@@ -10,12 +11,12 @@ import { sommeDesModificateursDR, type Combatant } from './types';
  * `castTestTalentDR` (une ligne à côté de celles des Talents). Un caster dont `passifsProjetes` porte le bonus voit son DR
  * d'incantation augmenté.
  */
-const mk = (over: Partial<Combatant> = {}): Combatant => ({
-  id: 'm', name: 'Mage', camp: 'ennemis',
+const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id: 'm', label: 'Mage', camp: 'ennemis',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30 },
   skills: [], talents: [], traits: [], conditions: [], activeEffects: [],
   ...over,
-}) as unknown as Combatant;
+});
 
 const EMETTEUR = collectionDuCatalogue('traits', catalogueDuProcessus())[0].id;
 

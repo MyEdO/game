@@ -124,9 +124,7 @@ A square meal in the empire consists of a mixture of grains, vegetables, and mea
 
 ## **Menu**
 
-A menu consists of a variety of food, enabling patrons to buy
-
-either stews, simple meals, or meals at normal prices.
+A menu consists of a variety of food, enabling patrons to buy either stews, simple meals, or meals at normal prices.
 
 ## **Fine Menu**
 

@@ -2,8 +2,6 @@
 
 # <span id="page-105-0" data-folio="105"></span>Pour étoffer un peu
 
-*(Page 106 partagée avec un chapitre voisin — le contenu de cette section figure dans le chapitre adjacent de l'extraction Marker.)*
-
 # **Débuter l'Aventure**
 
 *Appât à Sorcier* commence par une rencontre très dispensable, qui sert très bien les campagnes épisodiques ou burlesques, mais qui peut donner l'impression de ne pas être à la hauteur, et qui pourrait être un peu étrange dans un jeu plus sérieux ou avec beaucoup d'intrigues. C'est pourquoi nous vous proposons ci-dessous quelques suggestions pour le début de l'aventure.

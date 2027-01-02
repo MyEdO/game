@@ -75,10 +75,7 @@ export const estUneMigration = (nom) => /^\d{4}-\d{2}-\d{2}-.+\.mjs$/.test(nom);
 const MODULES_DE_LA_PORTE = ['replay.mjs', 'replay-head.mjs', 'replay-croissance.mjs'];
 
 /** Périmètre ÉCRIT par les migrations : les deux racines de documents, les PROJETS (`projets`) — leurs
- *  paquets livrés ET l'AUTHORING qui produit les artefacts de scène (les générateurs des campagnes et
- *  leur lib partagée, écrits par `give-trapping` — migrer l'artefact sans sa
- *  source serait une demi-migration : les trois projets générés le sont À L'OCTET par leur
- *  `generate.mjs`), et l'OUTILLAGE de l'Atlas (`scripts/raw`), dont les stocks nominatifs sont de la
+ *  paquets livrés et l'authoring de scène du code (écrit par `give-trapping`), et l'OUTILLAGE de l'Atlas (`scripts/raw`), dont les stocks nominatifs sont de la
  *  donnée keyée par chemin de page : une migration qui les réécrit à chaque passage doit être vue ici.
  *  Deux lecteurs, aucune recopie : la mesure par git ci-dessous et l'empreinte de `replay-head.mjs`.
  *

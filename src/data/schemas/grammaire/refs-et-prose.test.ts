@@ -1,6 +1,6 @@
 /** La réf d’un id, sa spécialisation, l’avancement et la prose adressée. */
 import { optionsEnum } from './document.testkit';
-import { describe, it, expect, expectTypeOf } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { paquetsDuCommun } from '../../../../scripts/guards/lib/paquetsDuCommun.mjs';
 import { z } from 'zod';
@@ -12,7 +12,6 @@ import { enumNomme } from './valeurs/enums';
 import { sourceRefSchema } from './valeurs/source';
 import { proseAdressable, versDisque } from './prose';
 import { PROSE_INLINE_TOLEREE } from './prose-inline';
-import type { DescRef as DescRefParseur } from '../source/decoupe/bloc';
 import { ref, refs, specRef, refOuSpec, idDe, type Id } from './ref';
 import { pick, tirageSurTable } from './formes';
 import { estSpecialisable, refusDeSpec } from '../catalogue/ids';
@@ -381,10 +380,6 @@ describe('prose adressée — forme et verrous (#1389 Lot A, épique #1388)', ()
 
   /** Adresse dans un livre sans extraction : irrésoluble. */
   const ADRESSE_IRRESOLUBLE = { ...ADRESSE, book: SOURCE_SANS_EXTRACTION.book };
-
-  it('la FORME de l’adresse est la MÊME que celle du parseur de découpe (aucune 2ᵉ définition)', () => {
-    expectTypeOf<z.infer<typeof descRefSchema>>().toEqualTypeOf<DescRefParseur>();
-  });
 
   it('un INTERVALLE porte sa section de fin, entière et distincte du départ (forme canonique unique)', () => {
     const avec = (fin: Record<string, unknown>) => parserSousCatalogue(descRefSchema, { ...ADRESSE, parts: [{ ...FRAGMENT, ...fin }] }, CATALOGUE);

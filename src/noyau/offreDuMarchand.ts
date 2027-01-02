@@ -12,7 +12,7 @@ import type { SceneEntity } from './monde/scene';
 import { ficheDeLArticle } from './etalDuMarchand';
 import { type LotAPrendre } from './lieutenants';
 
-/** Ce qu'un marchand change à la fiche des objets qu'il vend. HEPG 09 l.5, l.103-120 */
+/** Ce qu'un marchand change à la fiche des objets qu'il vend. HEPG 09 l.5, l.101-118 */
 export type OffreDuMarchand = Pick<NonNullable<SceneEntity['merchant']>, 'qualitesMinimales' | 'tarifs'>;
 
 /** Les conditions de vente en vigueur : la surcharge de l'entité `ent`, sinon l'archétype `arch`. */
@@ -33,7 +33,7 @@ export const qualitesDeLOffre = (t: TrappingData | undefined, offre: OffreDuMarc
 };
 
 /** La fiche ou l'entrée de catalogue `f` de l'article `cle` sous l'offre `offre` : son tarif propre et ses qualités
- *  minimales. HEPG 09 l.5, l.103-120 */
+ *  minimales. HEPG 09 l.5, l.101-118 */
 export function sousLOffre<F extends { price: Partial<Money> | 'ND' | null; availability: Availability | 'ND' | null; qualities?: QualityRef[] }>(
   cle: IdDArticle, f: F, offre: OffreDuMarchand | undefined, cat: Catalogue,
 ): F {

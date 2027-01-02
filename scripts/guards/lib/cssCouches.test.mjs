@@ -238,7 +238,7 @@ const CSS2 = `${CSS}\n.f { color: blue; border: 1px; font-size: 4px; gap: 4px }`
 const REINDENTE = CSS2.split('\n').map((l) => `\t${l}`).join('\n')
 const STUB = '.s { color: blue }'
 
-/** S1-S12 (sonde `j6-final.mjs` du juge, 2026-09-23) : `[nom, parent, commit, franchis, identité, espacement]`,
+/** S1-S12 (sonde du juge, 2026-09-23) : `[nom, parent, commit, franchis, identité, espacement]`,
  *  un volet = `[SORTI, RECLASSÉ, PRIMITIVISÉ, DISPARU, APPARU, RETOURNÉ]`, RETOURNÉ nul s'il est omis. */
 const CAS = [
   ['S1 Q franchit, X +4', image({ [Q]: CSS, [X]: CSS }), image({ [Q]: CSS, [X]: CSS2 }, Q), [[Q, 4]], [3, 3, 0, 0, 3], [1, 1, 0, 0, 1]],

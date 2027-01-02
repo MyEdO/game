@@ -426,7 +426,7 @@ describe('garde-fou i18n — narration moteur (Phase C, #410 inversé)', () => {
     // porte ni accent ni mot-outil : le PRÉDICAT ne le voit pas — limite dite, pas une exemption.)
     expect(narrationCount("return [t('dz.develop', { name: c.label, disease: 'la peste noire' })];")).toBe(1);
     // …et un retour de tableau TECHNIQUE (ids) ne déclenche rien.
-    expect(narrationCount("return ['infection-du-sang', 'blessure-purulente'];")).toBe(0);
+    expect(narrationCount("return ['septicemie-de-test', 'purulence-de-test'];")).toBe(0);
   });
 
   it('9ᵉ FORME : un `return` TERNAIRE compte ses branches (le littéral n’est pas collé au mot-clé)', () => {

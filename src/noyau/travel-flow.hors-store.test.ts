@@ -18,7 +18,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { voyageEnVue } from './voyageEnVue';
 import { recitEnVue } from './recitEnVue';
 import { garanti } from '../lib/garanti';
@@ -72,6 +72,9 @@ import {
   setup,
 } from './trajetATerre.testkit';
 import { currentSeason, type Season } from '../engine/saisons';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 beforeEach(() => rouvrirLeBanc());
 
@@ -95,7 +98,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     expect(meteo.table!.mod ?? 0).toBe(0);
   });
 
-  it('la région de la route décale le jet de Météo d’Étape : la plus interne qui en déclare un, borné à la table (EDOC 052 l.17-21)', () => {
+  it('la région de la route décale le jet de Météo d’Étape : la plus interne qui en déclare un, borné à la table (EDOC 052 l.17)', () => {
     seedBattleRng(1);
     const carte: WorldMap = {
       ...map({ km: 12, perilDie: 0, region: { id: regionDeTest('fief') } }),
@@ -343,7 +346,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     const plan = garanti(get().travelPlan, 'r1', 'trajet');
     const stage = garanti(plan.stage, plan.routeId, 'étape');
     set({ travelPlan: { ...plan, stage: { ...stage, results: [{
-      activityId: 'plein-air', actorId: h.id, roll: 14, target: 54, sl: 4, success: true, extenue: false, ops: [], stageOutcome: 'suppressExposure',
+      activityId: 'plein-air', actorId: h.id, roll: 14, target: 54, sl: 4, success: true, ops: [], auNavire: [], stageOutcome: 'suppressExposure',
     }] } } });
     const bilan = garanti(steps.find((e) => e.kind === 'etapeBilan'), 'r1', 'bilan');
     set({ pendingCascade: cascadeDeTest([bilan]) });
@@ -523,7 +526,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
   it.each([true, false])('pendant la halte, l’incubation acquise en route attend l’arrivée seulement par Étapes (%s)', (etapes) => {
     banc.recomposer(avecLesProfils(catalogueDuBanc({ 'voyage-etapes': etapes })));
     seedBattleRng(1);
-    const rhume = (incubation = 1) => contractDisease('rhume-commun', { incubation: enJours(incubation), duration: enJours(5) })!;
+    const rhume = (incubation = 1) => contractDisease('rhume-de-test', { incubation: enJours(incubation), duration: enJours(5) })!;
     const auDepart = hero({ id: 'ancien', diseases: [rhume()], items: [ration('ancien')] });
     const enRoute = hero({ id: 'nouveau', items: [ration('nouveau')] });
     // 60 km : le lendemain de la halte est encore en route.
@@ -618,7 +621,7 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-// #341, #7490 : l'épreuve de traversée d'un temps (Neige EDOC 052 l.39, Blizzard EDOC 052 l.80) à l'ouverture de l'Étape, distincte de
+// #341, #7490 : l'épreuve de traversée d'un temps (Neige EDOC 052 l.37, Blizzard EDOC 052 l.78) à l'ouverture de l'Étape, distincte de
 // l'Exposition de fin d'Étape ; et le détail des modificateurs sur les rangées de bande d'Activité.
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('#341 — épreuve de traversée d’un temps à l’ouverture de l’Étape', () => {
@@ -634,7 +637,7 @@ describe('#341 — épreuve de traversée d’un temps à l’ouverture de l’�
     const step = ouvrirLEpreuve('neige');
     expect(step.participants?.map((p) => p.id)).toEqual(['h1', 'h2']);
     const enjeu = step.stake!;
-    expect('key' in enjeu && texteDeLEnjeu(enjeu.key, get().catalogue)?.texte).toContain('Résistance Accessible (+20)'); // enjeu verbatim (EDOC 052 l.39)
+    expect('key' in enjeu && texteDeLEnjeu(enjeu.key, get().catalogue)?.texte).toContain('Résistance Accessible (+20)'); // enjeu verbatim (EDOC 052 l.37)
     const p0 = step.participants![0];
     expect(p0.target).toBe(Math.min(99, p0.base! + 20));
     expect(p0.difficulty).toBe('accessible');

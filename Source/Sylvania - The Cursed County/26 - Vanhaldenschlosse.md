@@ -116,9 +116,7 @@ Convinced they are his greatest obstacle, van Hal researches a ritual that will 
 
 Van Hal appears as a spectral figure clad in flowing robes, his ghastly skull lit from within by star-bright witch lights. A long beard hangs from his translucent jaw, drifting beneath him as though suspended underwater.
 
-<span id="page-49-0" data-folio="50"></span>49
-
-He speaks in an icy whisper and carries himself with the grave dignity of a man who believes his goals justify any act. The necromantic power surrounding him is immense. Dhar reverberates visibly around his form, so potent that even those without magical sight can perceive its dark energies.
+<span id="page-49-0" data-folio="50"></span>He speaks in an icy whisper and carries himself with the grave dignity of a man who believes his goals justify any act. The necromantic power surrounding him is immense. Dhar reverberates visibly around his form, so potent that even those without magical sight can perceive its dark energies.
 
 Van Hal is instinctively aware of living beings within Vanhaldenschlosse. He has little interest in most intruders, seeing them as distractions to his studies who will inevitably be taken care of by his many servants. He is not above bartering with those who appear useful, however, and his whispers echo through the castle, offering wealth, power, and his patronage. Van Hal will fight at all costs to protect his castle, as he fears that should it be destroyed, his unlife will end shortly thereafter.
 

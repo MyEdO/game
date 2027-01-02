@@ -14,7 +14,7 @@ import type { Combatant, Weapon, ShipPoste } from '../engine/types';
 import type { Scene } from './monde/scene';
 import type { LigneDeModificateur } from '../engine/types';
 import { ligneDe } from '../engine/modLine.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /**
  * #248 — COUVERT DE PONT au calcul de touche. Un défenseur SERVANT un poste couvert (MSRC 39 l.107,
@@ -25,9 +25,9 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 const bow = { name: 'Arc', type: 'distance' } as unknown as Weapon;
 const sword = { name: 'Épée', type: 'melee' } as unknown as Weapon;
 const mk = (id: string, camp: 'groupe' | 'ennemis', x: number): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, camp, size: 'moyenne', pos: { x, y: 5 }, conditions: [], talents: [], liveTraits: [], skills: [], weapons: [], movement: 4, loaded: true, advantage: elanFixe(0),
+  combattantDeTest({ id, label: id, camp, size: 'moyenne', pos: { x, y: 5 }, conditions: [], talents: [], liveTraits: [], skills: [], weapons: [], movement: 4, advantage: elanFixe(0),
      characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-     wounds: blessuresDeBase(12), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } })) as unknown as Combatant;
+     wounds: blessuresDeBase(12), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
 const clearScene = (): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 40, h: 40 }, ambiance: 'jour', metresPerTile: 2,
      layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
@@ -35,9 +35,9 @@ const clearScene = (): Scene =>
 /** Coque-témoin portant un poste dont `tgt` fait partie de l'équipage (source `crewPosteOf`). Hors LdV
  *  (sans `pos`) → jamais compté comme occupant/bloqueur. `cover` absent = servant à découvert. */
 const hullServing = (cover?: 'moyenne' | 'totale', upgrades?: { id: string }[]): Combatant =>
-  ({ id: 'hull', name: 'coque', camp: 'ennemis', conditions: [], wounds: { current: 30, max: 30 },
+  combattantDeTest({ id: 'hull', label: 'coque', camp: 'ennemis', conditions: [], wounds: blessuresDeBase(30),
      ...(upgrades ? { creatureId: 'cogue', upgrades } : {}),
-     postes: [{ crewIds: ['tgt'], cover } as unknown as ShipPoste] }) as unknown as Combatant;
+     postes: [{ crewIds: ['tgt'], cover } as unknown as ShipPoste] });
 
 function envFor(weapon: Weapon, hull?: Combatant) {
   const attacker = mk('att', 'ennemis', 5); // enemy : pas de « Tir en bougeant » par défaut (bruit héros)

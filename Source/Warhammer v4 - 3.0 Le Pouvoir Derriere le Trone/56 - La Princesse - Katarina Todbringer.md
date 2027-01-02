@@ -34,11 +34,9 @@ Katarina est difficile à approcher. Elle vit dans le Palais avec son chaperon (
 
 ### **Connaissances**
 
-Bien que Katarina ne dispose d'aucune information pertinente en soi, elle est le PNJ exerçant le plus d'influence sur le Graf que les Personnages pourront rallier à leur cause. Elle peut permettre aux Personnages d'accéder au Palais intérieur et elle peut, en théorie, convoquer presque n'importe quel PNJ dans des délais 
+Bien que Katarina ne dispose d'aucune information pertinente en soi, elle est le PNJ exerçant le plus d'influence sur le Graf que les Personnages pourront rallier à leur cause. Elle peut permettre aux Personnages d'accéder au Palais intérieur et elle peut, en théorie, convoquer presque n'importe quel PNJ dans des délais assez courts ; cependant, elle ne laissera pas les Personnages abuser de son autorité. Pour la persuader de les aider, les Joueurs devront se montrer astucieux dans leur jeu de rôle : une Princesse n'a aucun intérêt à être surprise en train de conspirer avec des étrangers pour influer sur la politique de Middenheim !
 
-<span id="page-123-0" data-folio="121"></span>assez courts ; cependant, elle ne laissera pas les Personnages abuser de son autorité. Pour la persuader de les aider, les Joueurs devront se montrer astucieux dans leur jeu de rôle : une Princesse n'a aucun intérêt à être surprise en train de conspirer avec des étrangers pour influer sur la politique de Middenheim !
-
-Les Personnages de sexe masculin grands et beaux devront se donner plus de peine qu'ils ne pourraient s'y attendre pour séduire Katarina. En effet, la Princesse exige de la considération, des poèmes, des sérénades, des cadeaux somptueux et attentionnés, et autres gestes romantiques ; toute mention de faveurs politiques apparaîtra comme inopportune et donnera l'impression d'une cour intéressée. En résumé : Katarina exerce une puissante influence sur le Graf, mais les Personnages devront redoubler d'efforts pour s'assurer ses bonnes grâces.
+<span id="page-123-0" data-folio="121"></span>Les Personnages de sexe masculin grands et beaux devront se donner plus de peine qu'ils ne pourraient s'y attendre pour séduire Katarina. En effet, la Princesse exige de la considération, des poèmes, des sérénades, des cadeaux somptueux et attentionnés, et autres gestes romantiques ; toute mention de faveurs politiques apparaîtra comme inopportune et donnera l'impression d'une cour intéressée. En résumé : Katarina exerce une puissante influence sur le Graf, mais les Personnages devront redoubler d'efforts pour s'assurer ses bonnes grâces.
 
 ### **Idées fausses**
 

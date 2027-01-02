@@ -18,9 +18,7 @@ Read/Write: The Character may read and write.
 
 Second Sight: The Character can perceive the Winds of Magic.
 
-Sixth Sense: The Character may make an Intuition Test to
-
-receive a warning feeling if they are about to walk into danger. They may ignore Surprise if the pass an Intuition Test.
+Sixth Sense: The Character may make an Intuition Test to receive a warning feeling if they are about to walk into danger. They may ignore Surprise if the pass an Intuition Test.
 
 ### OARSMAN
 

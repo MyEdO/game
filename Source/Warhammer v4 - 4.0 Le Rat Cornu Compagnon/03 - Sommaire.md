@@ -62,5 +62,5 @@
 | Horreur murine 51                         | Bestiaire des montagnes 72          |                                                 |
 | Rat ogre briseur d'os 52                  | Créatures communes 72               |                                                 |
 |                                           | Araignée des falaises 73            |                                                 |
-
-Grand aigle .................................................. 73 Chat des montagnes .................................... 73
+|                                           | Grand aigle 73                      |                                                 |
+|                                           | Chat des montagnes 73               |                                                 |

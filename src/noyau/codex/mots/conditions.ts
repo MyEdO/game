@@ -38,10 +38,12 @@ import { libelleDeValeur, valeursSous } from '../../../data/schemas/grammaire/me
 import { saisonSchema } from '../../../data/schemas/grammaire/valeurs/meteo';
 import {
   attackKindSchema,
-  environnementDeSceneSchema,
-  factureSchema,
-  ouvrageSchema,
   campSchema,
+  environnementDeSceneSchema,
+  natureSchema,
+  ouvrageSchema,
+  factureSchema,
+  faitDeBatailleSchema,
 } from '../../../data/schemas/grammaire/valeurs/enums';
 import { armeAdverseSchema, marqueurDeGroupeSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { sexeSchema } from '../../../data/schemas/grammaire/valeurs/apparence';
@@ -246,6 +248,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'derniereEtape': return t(neg ? 'codex.c.derniereEtape.non' : 'codex.c.derniereEtape');
     case 'activiteDEtape': return t(neg ? 'codex.c.activiteDEtape.non' : 'codex.c.activiteDEtape', { activite: refLabel('activities', c.activite, undefined, cat) });
     case 'issueDEtape': return t(neg ? 'codex.c.issueDEtape.non' : 'codex.c.issueDEtape', { issue: libelleDeValeur(stageOutcomeSchema, c.issue) });
+    case 'unAdversaire': return t(neg ? 'codex.c.unAdversaire.non' : 'codex.c.unAdversaire', { tel: humanizeCondition(c.tel, etats, false, cat, auteur) });
     case 'allieAuContact': return t(neg ? 'codex.c.allieAuContact.non' : 'codex.c.allieAuContact', { tel: humanizeCondition(c.tel, etats, false, cat, auteur) });
     case 'testDAction': return t(neg ? 'codex.c.testDAction.non' : 'codex.c.testDAction', { action: refLabel('actions', c.action, undefined, cat) });
     case 'testDActivite': {
@@ -258,10 +261,13 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     }
     case 'roundDeCombat': return t(neg ? 'codex.c.roundDeCombat.non' : 'codex.c.roundDeCombat');
     case 'forceDuCamp': return t(neg ? 'codex.c.forceDuCamp.non' : 'codex.c.forceDuCamp', { camp: libelleDeValeur(campSchema, c.camp), n: c.atOrBelowPercent });
+    case 'deDuTest': return t(neg ? 'codex.c.deDuTest.non' : 'codex.c.deDuTest', { n: c.value });
+    case 'faitDeBataille': return t(neg ? 'codex.c.faitDeBataille.non' : 'codex.c.faitDeBataille', { fait: libelleDeValeur(faitDeBatailleSchema, c.fait) });
     case 'lieuTenu': return t(neg ? 'codex.c.lieuTenu.non' : 'codex.c.lieuTenu', { camp: libelleDeValeur(campSchema, c.camp), zone: c.zone.id, n: c.rounds });
     case 'surLesEaux': return t(neg ? 'codex.c.surLesEaux.non' : 'codex.c.surLesEaux', { eaux: c.voie ? t('codex.c.surLesEaux.voie', { voie: refLabel('voiesDeDeplacement', c.voie, undefined, cat).toLowerCase() }) : t('codex.c.surLesEaux.toutes'), connues: c.connues ? t('codex.c.surLesEaux.connues') : '' });
     case 'nearestAlly': return t('codex.c.nearestAlly', { op: opWord(c.op, neg), distance: distanceEnMots(c.value, { metresParUnite: sceneMetresPerTile(null) }) });
     case 'nearestFoe': return t('codex.c.nearestFoe', { op: opWord(c.op, neg), distance: distanceEnMots(c.value, { metresParUnite: sceneMetresPerTile(null) }) });
+    case 'nature': return t(neg ? 'codex.c.nature.non' : 'codex.c.nature', { qui: who(c.who), nature: libelleDeValeur(natureSchema, c.est) });
     case 'capability': return `${t(neg ? 'codex.c.capability.non' : 'codex.c.capability', { qui: who(c.who), id: libelleDeValeur(capaciteDeCombatSchema, c.id) })}${c.value != null ? ` (${c.op ?? '>='} ${c.value})` : ''}`;
     case 'relation': return t(neg ? 'codex.c.relation.non' : 'codex.c.relation', { qui: who(c.who), rel: t(`codex.relation.${c.is}`) });
     case 'has': {

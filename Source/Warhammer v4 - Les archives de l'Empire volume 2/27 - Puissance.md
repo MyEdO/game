@@ -5,7 +5,7 @@
 Le Combat de masse suppose la présence de deux camps opposés dans un conflit. Ces deux camps ont un Attribut de Puissance qui représente la taille de leur armée entière, et la maîtrise relative de leurs soldats. Une horde de peaux-vertes auraient bien plus de Puissance qu'une foule de paysans, mais un nombre équivalent de Chevaliers Panthères d'élite pourrait équilibrer les chances. La Puissance est utilisée lors de chaque Round de bataille pour infliger des dégâts à l'armée adverse, et est recalculée à la fin de chaque Round pour tenir compte des péripéties.
 
 
-### PUISSANCE DE BATAILLE
+### <span id="page-84-0" data-folio="83"></span>PUISSANCE DE BATAILLE
 
 Avant une bataille, le MJ doit décider de la Puissance de chaque armée. Il s'agit d'une valeur comprise entre 0 et 100 et qui reflète la taille et la force de chaque armée. La table suivante peut vous aider à estimer les niveaux de Puissance. Estimez la force du camp des Personnages par rapport à celle de leurs adversaires :
 
@@ -35,7 +35,7 @@ Avant une bataille, le MJ doit décider de la Puissance de chaque armée. Il s'a
 
 ## GARDE À VOUS !
 
-- <span id="page-84-0" data-folio="83"></span>Les rumeurs de l'infiltration d'un camp militaire par des cultistes abondent. Le capitaine Ernst Flett pourrait demander à des Personnages respectables d'enquêter pour lui. Flett est convaincu que quelqu'un dans le camp se laisse soudoyer pour assurer la discrétion du culte. Les éventuels candidats devront se montrer très discrets, avoir un comportement exemplaire et être prêts à affronter directement les cultistes, dans le pire des cas. C'est à vous qu'il revient de décider du nombre et des profils des cultistes mineurs. Mais une observation attentive dévoile qu'ils ont tous un regard vide. Si un combat éclate, les cultistes se révèlent être des adversaires de taille.
+- Les rumeurs de l'infiltration d'un camp militaire par des cultistes abondent. Le capitaine Ernst Flett pourrait demander à des Personnages respectables d'enquêter pour lui. Flett est convaincu que quelqu'un dans le camp se laisse soudoyer pour assurer la discrétion du culte. Les éventuels candidats devront se montrer très discrets, avoir un comportement exemplaire et être prêts à affronter directement les cultistes, dans le pire des cas. C'est à vous qu'il revient de décider du nombre et des profils des cultistes mineurs. Mais une observation attentive dévoile qu'ils ont tous un regard vide. Si un combat éclate, les cultistes se révèlent être des adversaires de taille.
 
 # OPTION : LE COÛT DE LA GUERRE
 

@@ -10,7 +10,7 @@
  *    `influences-corruptrices` ; Sombre Pacte (l.17).
  *  - Seuil (l.70) : Test `corrompu` ; échec → mutation.
  *  - Mutation (l.85-91) : −BFM Points, d100 corps/esprit PAR ESPÈCE, tirage sur le
- *    Tableau de Corruption physique ou mentale (src/data/mutations.ts, verbatim).
+ *    Tableau de Corruption physique ou mentale (src/data/mutationTables.json).
  *  - Limites (l.87) : mutations physiques > BE ou mentales > BFM → DAMNÉ (le
  *    personnage bascule dans le Chaos — hors-jeu définitif).
  */

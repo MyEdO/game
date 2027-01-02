@@ -4,7 +4,7 @@
  *   forme d'avant                     forme d'après
  *   `testType: "<id>"`                `testType: { id: "<id>" }`
  *
- * La référence se juge au parse (`ref('crewTestType')`, `src/data/schemas/grammaire/mecanique.ts`).
+ * La référence se juge au parse (`ref('crewTestType')`, `src/data/schemas/grammaire/`).
  *
  * Entrées : `src/data/naval-traits.json`, `src/data/crew-test-types.json`.
  *

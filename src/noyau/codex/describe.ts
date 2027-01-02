@@ -11,7 +11,6 @@ import { opRows } from './opRows';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
-import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import {
   walkFlow,
@@ -25,6 +24,7 @@ import { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../../
 import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { statName } from '../../engine/statEntry';
 import { enteteDEffetDeclenche } from './triggerLabels';
+import type { FlowADire } from './mots/feuilleDeBoucle';
 import { t } from '../../i18n';
 import {
   humanizeFlow,
@@ -63,7 +63,7 @@ export function careerGrantSection(ops: GameOp[] | undefined, title: string = t(
 }
 
 /** Résumé du détail technique d'un Flow d'effet. */
-function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): string {
+function flowSummary(f: FlowADire, etats: readonly EtatDeclare[], cat: Catalogue): string {
   switch (f.kind) {
     case 'effet': return f.effet.type === 'ops' ? `${f.effet.ops.map((op) => humanizeOp(op, cat)).join(', ')}${dureeDeLaFeuille(f.effet, cat)}` : f.effet.type;
     case 'sequence': return f.etapes.map((s) => flowSummary(s, etats, cat)).filter(Boolean).join(' ; ');
@@ -120,7 +120,7 @@ export function effectsSection(effects: TriggeredEffect[] | undefined, etats: re
 
 /** Un `rollTable` se cache-t-il quelque part dans le Flow (n'importe quelle branche `effet`) ? Réutilise le
  *  walker générique `walkFlow` (ref #540) — jauge s'il y a une table à EXPANSER en rangées lisibles. */
-const flowHasRollTable = (f: Flow): boolean => {
+const flowHasRollTable = (f: FlowADire): boolean => {
   let found = false;
   walkFlow(f, (n) => {
     if (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === 'rollTable')) found = true;
@@ -131,7 +131,7 @@ const flowHasRollTable = (f: Flow): boolean => {
 /** Rangées structurées (chips codex-liées, tables `rollTable` EXPANSÉES) d'un Flow, branche par branche —
  *  ref #540 : seul canal de rendu Flow qui expose le CONTENU d'une table (le reste tient déjà dans la
  *  phrase humanisée `humanizeFlowSentence`, jamais dupliqué en chips pour les branches sans table). */
-function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): CodexRow[] {
+function flowOpRows(f: FlowADire, etats: readonly EtatDeclare[], cat: Catalogue): CodexRow[] {
   switch (f.kind) {
     case 'effet':
       return f.effet.type === 'ops' ? opRows(f.effet.ops, undefined, cat) : [];
@@ -170,7 +170,7 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
 
 /** Effet MÉCANIQUE d'un Sort (`Flow` éditable : effet/si/test) → section lisible (réutilise `flowSummary`).
  *  Source unique de la projection des effets de sort au Codex (≠ desc narrative). Vide → null. */
-export function spellFlowSection(flow: Flow | undefined, etats: readonly EtatDeclare[], title: string = t('codex.describe.effetMecanique'), cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
+export function spellFlowSection(flow: FlowADire | undefined, etats: readonly EtatDeclare[], title: string = t('codex.describe.effetMecanique'), cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
   if (!flow) return null;
   const human = humanizeFlowSentence(flow, etats, cat);
   const tech = flowSummary(flow, etats, cat);

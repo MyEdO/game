@@ -20,6 +20,7 @@ import { testAvec, testOuvert } from './testDeScene.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
 import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const BUE_A = 8 * 60;
 let banc: Banc;
@@ -71,9 +72,9 @@ describe('la bière de brassin (LSS 42 l.50-73)', () => {
 
 describe('Fortifiante : le premier coup compte deux fois le Bonus d’Endurance (LSS 42 l.65)', () => {
   const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
-  const touche = (woundsLost: number): AttackResult => ({
-    hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  });
+  const touche = (woundsLost: number): AttackResult => (naitreLaTouche({
+    attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, 'gardee'));
   /** Après `chopes` bières Fortifiantes bues au DR `dr`, les Blessures perdues à chacun des coups `coups`. */
   function perdues(chopes: number, coups: readonly number[]): number[] {
     boire('intermediaire', ['brassee-fortifiante'], 1);

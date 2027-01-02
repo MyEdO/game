@@ -10,7 +10,7 @@ import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import type { BattleState } from './etatDeBataille';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { seedBattleRng } from './battleRng';
-import { type AttackResult } from '../engine/modeDeCombat';
+import { type AttackResult, naitreLaTouche } from '../engine/modeDeCombat';
 import { isOutOfAction } from '../engine/poseDesEtats';
 import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -22,7 +22,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { resetRule, setRule } from '../engine/policy';
 import { weaponsFromTraits } from '../engine/creatureEquip';
 import { findCritEntrySuffered } from '../engine/critical';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -44,17 +44,17 @@ const ARM0 = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 /** `d` (Riposte, niveau `niveau`) s'est défendu contre `a`, qui frappait à l'Épée. */
 function monte(o: { pbAttaquant: number; important?: boolean; armes?: Weapon[]; niveau?: number; traitsAttaquant?: { id: string; value?: number }[]; champion?: boolean; riposte?: boolean; traitsDefenseur?: { id: string; value?: number }[] }): void {
   seedBattleRng(5);
-  const d = blessuresSurLeProfil({
-    id: 'd', name: 'd', label: 'Défenseur', camp: 'ennemis', important: true, characteristics: { ...CH }, wounds: blessuresDeBase(30),
+  const d = combattantDeTest({
+    id: 'd', label: 'Défenseur', camp: 'ennemis', important: true, characteristics: { ...CH }, wounds: blessuresDeBase(30),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: o.champion && !o.riposte ? [] : [{ talentId: 'riposte', times: o.niveau ?? 1 }], traits: [...(o.champion ? [{ id: 'champion' }] : []), ...(o.traitsDefenseur ?? [])],
     engagedWith: ['a'], pos: { x: 1, y: 0 }, size: 'moyenne', weapons: o.armes ?? [RAPIERE], armour: ARM0, items: [], criticalWounds: 0, traumas: [],
-  }) as unknown as Combatant;
-  const a = blessuresSurLeProfil({
-    id: 'a', name: 'a', label: 'Attaquant', camp: 'ennemis', important: o.important ?? true, characteristics: { ...CH },
+  });
+  const a = combattantDeTest({
+    id: 'a', label: 'Attaquant', camp: 'ennemis', important: o.important ?? true, characteristics: { ...CH },
     wounds: blessuresDeBase(30, o.pbAttaquant), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: o.traitsAttaquant ?? [],
     engagedWith: ['d'], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [EPEE], armour: ARM0, items: [], criticalWounds: 0, traumas: [],
-  }) as unknown as Combatant;
-  const h = blessuresSurLeProfil({ ...a, id: 'h', name: 'h', label: 'Témoin', camp: 'groupe', important: true, wounds: blessuresDeBase(30), engagedWith: [], pos: { x: 6, y: 6 }, traits: [] }) as unknown as Combatant;
+  });
+  const h = combattantDeTest({ ...a, id: 'h', label: 'Témoin', camp: 'groupe', important: true, wounds: blessuresDeBase(30), engagedWith: [], pos: { x: 6, y: 6 }, traits: [] });
   const battle = {
     combatants: [a, d, h], order: ['a', 'd', 'h'], baseOrder: ['a', 'd', 'h'], turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -197,7 +197,7 @@ const blessures = (w: Weapon, dr = 4, roll = 12): number =>
   resolveMeleePassive(cur('d'), cur('a'), w, { roll, target: 60, success: verdictFixe(true), sl: drFixe(dr), isDouble: false }, {}).woundsLost!;
 
 describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () => {
-  it('Hache d’armes : la frappe passive prend Taille par défaut et ne déclenche pas Assommante (AA 48 l.59-67, AA 57 l.33)', () => {
+  it('Hache d’armes : la frappe passive prend Taille par défaut et ne déclenche pas Assommante (AA 48 l.57-65, AA 57 l.33)', () => {
     setRule('combat-aa-armement', true);
     onTestFinished(() => resetRule('combat-aa-armement'));
     const hache = weaponFromItem(itemFromTrappingById('hache-d-armes', idsDeTest)!, 'main');
@@ -288,11 +288,11 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
 describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CRB 021 l.524-526)', () => {
   beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() }); });
   const tient = (id: string, uid: string): boolean => cur(id).weapons.some((w) => w.uid === uid);
-  const toucheADR4: AttackResult = {
-    hit: true, attackerRoll: 12, defenderRoll: 64, netSL: 4, location: 'corps', damage: 9, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: 5, mods: [] },
-    defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
-  } as unknown as AttackResult;
+  const toucheADR4: AttackResult = naitreLaTouche({
+    attackerRoll: 12, defenderRoll: 64, netSL: 4, location: 'corps', damage: 9, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: 5, mods: [] } as never,
+    defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' } as never,
+  }, 'gardee');
 
   it('la Riposte à 4 DR du défenseur armé du Désarmement blesse sans désarmer', () => {
     monte({ pbAttaquant: 30 });
@@ -327,11 +327,11 @@ describe('Disarm : seule la frappe de l’attaquant désarme (CRB 021 l.195 ; CR
 
 describe('témoin 4e : le mode de touche armé vise l’attaque de l’Action, la Riposte ne le joue ni ne le consomme', () => {
   const MARTEAU = arme('marteau', 4, [{ id: 'rapide' }, { id: 'perturbante' }]);
-  const toucheADR2: AttackResult = {
-    hit: true, attackerRoll: 12, defenderRoll: 64, netSL: 2, location: 'corps', damage: 9, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: 3, mods: [] },
-    defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
-  } as unknown as AttackResult;
+  const toucheADR2: AttackResult = naitreLaTouche({
+    attackerRoll: 12, defenderRoll: 64, netSL: 2, location: 'corps', damage: 9, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: 3, mods: [] } as never,
+    defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' } as never,
+  }, 'gardee');
 
   it('Riposte à l’arme Perturbante, Repousse armée : la Riposte blesse, le mode reste armé et joue à l’attaque suivante (LDB 10 l.1033 ; LDB 62 l.270-272)', () => {
     monte({ pbAttaquant: 30, armes: [MARTEAU] });

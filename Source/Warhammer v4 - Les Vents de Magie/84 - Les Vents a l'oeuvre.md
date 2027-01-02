@@ -2,9 +2,9 @@
 
 # <span id="page-191-0" data-folio="188"></span>LES VENTS À L'ŒUVRE • •
 
-**Les effets de la Magie sur le monde**
+<span id="page-192-0" data-folio="189"></span>**Les effets de la Magie sur le monde**
 
-<span id="page-192-0" data-folio="189"></span>L'énergie magique provient des pôles et parcourt le monde. La nature est en permanence imprégnée par les Vents de Magie et, lorsque cette énergie est absorbée plus vite qu'elle ne se dissipe, l'environnement se sature en magie.
+L'énergie magique provient des pôles et parcourt le monde. La nature est en permanence imprégnée par les Vents de Magie et, lorsque cette énergie est absorbée plus vite qu'elle ne se dissipe, l'environnement se sature en magie.
 
 Il n'y a pas de limite à la quantité de magie qui peut être absorbée. Toutefois, à partir d'un certain seuil, le paysage impacté perd en cohérence et devient une partie des Royaumes du Chaos.
 

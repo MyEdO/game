@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { directionDesCorps } from './footprint';
 import type { Pt } from './path';
 import { shipOfCrew, mountedWeaponBears, applyShipPostes } from './shipPostes';
-import type { Combatant, ShipPoste } from '../../engine/types';
+import type { ShipPoste } from '../../engine/types';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 /**
  * PORTÉE D'ARC d'une pièce MONTÉE en combat — helpers PURS et KIND-AGNOSTIQUES (prennent « un combattant »
@@ -10,8 +11,8 @@ import type { Combatant, ShipPoste } from '../../engine/types';
  * détermine l'arc : `mountedWeaponBears` ne contraint que si l'arme porte un `mountSide` ET qu'on a résolu
  * cap + position du support — sinon aucune restriction (pièce non montée, ou support non résolu).
  */
-const hull = { id: 'cogue', pos: { x: 5, y: 5 }, crewIds: ['gunner', 'aide'] } as unknown as Combatant;
-const gunner = { id: 'gunner', pos: { x: 5, y: 5 } } as unknown as Combatant;
+const hull = combattantDeTest({ id: 'cogue', pos: { x: 5, y: 5 }, crewIds: ['gunner', 'aide'] });
+const gunner = combattantDeTest({ id: 'gunner', pos: { x: 5, y: 5 } });
 const combatants = [hull, gunner];
 const vers = (cible: Pt) => directionDesCorps(null, { pos: hull.pos! }, { pos: cible });
 
@@ -50,20 +51,20 @@ describe('applyShipPostes — pose mannedPoste sur le chef de pièce de chaque p
   const poste = (crew: string[]): ShipPoste => ({ item: { uid: 'c', name: 'Canon', kind: 'distance', damage: { plusBF: false, flat: 14 }, qualities: [], enc: 0 } as never, side: 'tribord', crewIds: crew });
 
   it('chaque poste pose son arme sur crewIds[0] (chef de pièce), pas sur les aides', () => {
-    const h = { id: 'cogue', crewIds: ['chef', 'aide'], postes: [poste(['chef', 'aide'])] } as unknown as Combatant;
-    const chef = { id: 'chef' } as unknown as Combatant;
-    const aide = { id: 'aide' } as unknown as Combatant;
+    const h = combattantDeTest({ id: 'cogue', crewIds: ['chef', 'aide'], postes: [poste(['chef', 'aide'])] });
+    const chef = combattantDeTest({ id: 'chef' });
+    const aide = combattantDeTest({ id: 'aide' });
     applyShipPostes([h, chef, aide]);
     expect(chef.mannedPoste?.side).toBe('tribord'); // le chef SERT le poste
     expect(chef.weapons?.some((w) => w.uid === 'c' && w.mountSide === 'tribord')).toBe(true); // canon octroyé, tagué tribord
     expect(aide.mannedPoste).toBeUndefined(); // l'aide recharge, ne sert pas le jet
-    expect(aide.weapons).toBeUndefined(); // pas de canon pour l'aide
+    expect(aide.weapons).toEqual([]); // pas de canon pour l'aide
   });
 
   it('coque sans postes, ou chef de pièce absent → rien (défensif)', () => {
-    const h = { id: 'cogue', postes: [poste(['fantome'])] } as unknown as Combatant;
+    const h = combattantDeTest({ id: 'cogue', postes: [poste(['fantome'])] });
     expect(() => applyShipPostes([h])).not.toThrow(); // chef introuvable → ignoré
-    const plain = { id: 'x' } as unknown as Combatant;
+    const plain = combattantDeTest({ id: 'x' });
     applyShipPostes([plain]);
     expect(plain.mannedPoste).toBeUndefined();
   });

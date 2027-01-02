@@ -1,7 +1,7 @@
 // #2329, #2603
 import '../node-requis.mjs'
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, lstatSync } from 'node:fs'
 import { join } from 'node:path'
 import { ciblesSurDisque, GENERATORS, generateursDeCode, SOURCES_LUES } from '../docs/build-all.mjs'
 import { preuveValide } from '../docs/lib/fraicheur-docs.mjs'
@@ -124,6 +124,10 @@ function ecrireLesCibles({ cwd, hook, lot, installations, codeSelectionne, npm, 
         continue
       }
       const relance = prefixe ? 'npm --prefix server ci' : 'npm ci'
+      if (lstatSync(join(cwd, `${prefixe}node_modules`), { throwIfNoEntry: false })?.isSymbolicLink()) {
+        annoncer(`[${hook}] \`${relance}\` non lancé : ${prefixe}node_modules est un lien vers une installation partagée, qu'il viderait ; retirer le lien puis relancer \`${relance}\` dans ${cwd} ; générations arrêtées\n`)
+        return 1
+      }
       outillage ??= prendreOutillage(cwd, hook)
       if (outillage.etat !== 'pris') {
         annoncer(`[${hook}] fusion effectuée, \`${relance}\` non lancé : ${outillage.message} ; générations arrêtées\n`)

@@ -198,12 +198,13 @@ export interface SequenceDef<P = unknown> {
   manche: (get: Get, seq: SequenceState<P>) => SequenceRound<P> | undefined;
   /** RÉDUCTEUR de clôture : lit les rangées closes, rend le verdict. Ne mute RIEN du store. */
   clore: (ctx: SequenceCloseCtx<P>) => SequenceVerdict<P>;
+  /** L'ISSUE que les effets de la manche (`SequenceParams.rounds`) donnent à la séquence qui continuait, et ce qui s'en
+   *  dit ; `undefined`, elle continue. */
+  issueDesEffets?: (get: Get, seq: SequenceState<P>) => { issue: string; log: EntreeDuJournal[] } | undefined;
   /** DÉNOUEMENT terminal (bourse, combat, modale de résultat) — appelé APRÈS le retrait de l'état.
    *  `seq.manche` y est la DERNIÈRE manche JOUÉE : un abandon entre deux Tests rend la manche ouverte
    *  et non jouée (`abandonSequence`). */
   denouer?: (get: Get, set: Set, seq: SequenceState<P>, issue: string) => void;
-  /** L'issue que donne la chute d'un porteur sous les effets de la manche. EDO 43 l.156 */
-  chute?: (get: Get, seq: SequenceState<P>) => string | undefined;
   /** ABANDON que la séquence OFFRE au joueur — libellé court, info-bulle, et l'ISSUE que `denouer`
    *  joue. Absent : la séquence ne s'abandonne pas. */
   abandon?: (seq: SequenceState<P>, manche: SequenceAbandonCtx) => SequenceAbandon;

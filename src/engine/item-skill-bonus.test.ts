@@ -8,11 +8,12 @@ import { castingValue, incantationArcane } from './canauxDeMagie';
 import { testValue } from './skills';
 import { cibleDuTest } from './tests';
 import type { Combatant, ContexteDeTest, ItemInstance } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 const CHARS = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const besicles = (equipped: boolean): ItemInstance =>
   ({ ...itemFromTrappingById('besicles', idsDeTest)!, uid: 'b1', enc: 0, equipped });
-const mk = (items: ItemInstance[] = []): Combatant => ({ characteristics: CHARS, skills: [], items } as unknown as Combatant);
+const mk = (items: ItemInstance[] = []): Combatant => (combattantDeTest({ characteristics: CHARS, skills: [], items }));
 
 describe('#51 — Bésicles : +20 aux Tests de leur contexte, gaté sur le port (LDB 67 l.7)', () => {
   const chercher = { skill: { id: 'perception' }, contexte: 'detailsPrecis' } as const;

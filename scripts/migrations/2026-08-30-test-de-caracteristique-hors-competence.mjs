@@ -29,7 +29,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const lire = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data', rel), 'utf8'));
 
 const IDS_COMPETENCES = new Set(lire('skills.json').map((s) => s.id));
-/** `charKeySchema` (`src/data/schemas/grammaire/valeurs.ts`). */
+/** `charKeySchema` (`src/data/schemas/grammaire/`). */
 const CLES_CARAC = new Set([
   'capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite',
   'intelligence', 'force-mentale', 'sociabilite',

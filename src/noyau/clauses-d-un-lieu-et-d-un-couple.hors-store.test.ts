@@ -44,6 +44,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { idDuTest } from './testDeScene.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { barterQuote, devisDeTroc } from './troc';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };
@@ -54,9 +55,9 @@ const PECHE_AU_DELIT = { op: 'effetsDeclenches', effects: [{ trigger: 'onDelit',
 
 describe('`reportDesBlessures` (DSLF 024 l.11)', () => {
   const EPEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
-  const touche = (woundsLost: number): AttackResult => ({
-    hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  });
+  const touche = (woundsLost: number): AttackResult => (naitreLaTouche({
+    attackerRoll: 30, netSL: 3, location: 'corps', damage: 12, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
+  }, 'gardee'));
   let banc: Banc;
   let H: Combatant;
   let E: Combatant;
@@ -240,8 +241,8 @@ describe('`poserLEtatDuLieu` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
   });
 
   it('la fin de saison : au début du calendrier de la suivante', () => {
-    const mi = fromDate({ annee: 2512, mois: 4, jour: 1, heure: 0, minute: 0 });
-    expect([finDeSaison(mi, 0), finDeSaison(mi, 1), finDeSaison(mi, 4)].map((m) => { const d = toDate(m); return [d.annee, d.mois?.index, d.jour]; })).toEqual([[2512, 6, 17], [2512, 9, 18], [2513, 6, 17]]);
+    const mi = fromDate({ annee: 2512, mois: 'sommerzeit', jour: 1, heure: 0, minute: 0 });
+    expect([finDeSaison(mi, 0), finDeSaison(mi, 1), finDeSaison(mi, 4)].map((m) => { const d = toDate(m); return [d.annee, d.mois?.id, d.jour]; })).toEqual([[2512, 'nachgeheim', 17], [2512, 'kaldezeit', 18], [2513, 'nachgeheim', 17]]);
     expect(finDeSaison(finDeSaison(mi, 0), 0)).toBe(finDeSaison(mi, 1));
     expect(finDeSaison(mi, 0) - mi).toBeGreaterThan(jours(30));
   });

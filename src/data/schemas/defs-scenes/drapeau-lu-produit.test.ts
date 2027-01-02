@@ -81,7 +81,7 @@ describe('#2219 · #2539 — chaque site lecteur est lu, chaque site producteur 
 
   it('`forceDoor` produit le drapeau de l’objet qui cède', () => {
     const p = jouet();
-    actionDe(p).etapes.push({ kind: 'effet', effet: { type: 'forceDoor', label: 'La porte', doorBE: 5, doorB: 5, flag: 'porte' } });
+    actionDe(p).etapes.push({ kind: 'effet', effet: { type: 'forceDoor', label: 'La porte', BE: 5, B: 5, flag: 'porte' } });
     expect(lusSansProducteur(p).filter((l) => l.endsWith('drapeau porte'))).toEqual([]);
   });
 

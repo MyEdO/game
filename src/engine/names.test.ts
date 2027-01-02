@@ -53,13 +53,16 @@ describe('generateName — banques de noms', () => {
     expect([...banque('nain').maleFirstNames, ...banque('nain').femaleFirstNames]).toContain(parent);
   });
 
-  it('Elfes : prénom du pool de la lignée + épithète (lastNames) — deux banques distinctes', () => {
-    const he = tirer('haut-elfe', 'M', 3)!;
-    expect(startsWithOne(he, banque('haut-elfe').maleFirstNames), he).toBe(true);
-    expect(endsWithOne(he, banque('haut-elfe').lastNames), he).toBe(true);
-    const es = tirer('elfe-sylvain', 'F', 3)!;
-    expect(startsWithOne(es, banque('elfe-sylvain').femaleFirstNames), es).toBe(true);
-    expect(endsWithOne(es, banque('elfe-sylvain').lastNames), es).toBe(true);
+  // LDB 06 l.344-363
+  it.each([
+    ['haut-elfe', [1, 3, 4], 'Aesdiafin'],
+    ['haut-elfe', [10, 20, 10], 'Ulliawing'],
+    ['elfe-sylvain', [9, 10, 6], 'Morthannoc'],
+    ['elfe-sylvain', [6, 11, 10], 'Imwyth'],
+  ] as const)('Elfes : le générateur du livre compose le prénom, l’épithète le suit — %s, faces %j', (race, faces, prenom) => {
+    const { lastNames } = banque(race);
+    const tombees = new Map([...faces, 2].map((face, rang) => [cleDeDe(rang, 'nom:elfe'), face]));
+    expect(generateName(race, 'F', 'elfe', sourceAuxFaces(tombees).des, cat)).toBe(`${prenom} ${lastNames[1]}`);
   });
 
   it('Gnome : prénom du sexe et clan ou pseudonyme de sa banque (NADJ 51 l.55-72)', () => {
@@ -113,7 +116,7 @@ describe('generateName — banques de noms', () => {
       for (const sex of sexeSchema.options) {
         const n = tirer(sp.refChar.id, sex, 11);
         expect(n, `${sp.label} (${sp.refChar.id}) ${sex}`).toBeTruthy();
-        if (banque(sp.refChar.id).firstNamePrefixes) {
+        if (banque(sp.refChar.id).firstNamePrefixes && !banque(sp.refChar.id).lastNames.length) {
           expect(n).toMatch(/^\S+$/);
         } else {
           expect(n!.split(' ').length).toBeGreaterThanOrEqual(2);

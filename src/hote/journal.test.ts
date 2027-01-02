@@ -38,6 +38,10 @@ import { RESERVES, redigerLEntree } from './journal';
 import { tonDeLEntree } from './recitDuCoup';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { desDuTest } from '../engine/dice.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 import { heros } from '../cobaye.testkit';
 
 describe('le journal rédige la possession et la donnée désignée', () => {

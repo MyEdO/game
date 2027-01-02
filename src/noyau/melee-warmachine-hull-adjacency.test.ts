@@ -8,7 +8,7 @@ import { meleeWarMachineHullOf, isMeleeWarMachine } from './siegePush';
 import type { Combatant, ShipPoste } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /**
  * #210 Lot 2 — l'attaque d'une pièce de MÊLÉE servie (bélier, ADE II 29 l.124) est ancrée à la
@@ -23,21 +23,21 @@ const ramPoste: ShipPoste = { item: ramWeapon as never, crewIds: ['chef'] };
 const cannonPoste: ShipPoste = { item: cannonWeapon as never, crewIds: ['chef'] };
 
 const combatant = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'chef', name: 'Chef', camp: 'groupe',
+  combattantDeTest({
+    id: 'chef', label: 'Chef', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 50, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
-    weapons: [{ name: 'Bélier', type: 'melee', damage: { plusBF: true, flat: 10 }, reach: 'Moyenne', qualities: [{ id: 'equipe', value: 6 }], weaponGroup: 'machine-de-guerre', uid: 'ram-w' }],
+    weapons: [{ label: 'Bélier', type: 'melee', damage: { plusBF: true, flat: 10 }, reach: 'Moyenne', qualities: [{ id: 'equipe', value: 6 }], weaponGroup: 'machine-de-guerre', uid: 'ram-w' }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, bodyShape: 'humanoide',
     ...over,
-  })) as unknown as Combatant;
+  });
 
 const hull = (pos: { x: number; y: number }, poste: ShipPoste, footprint?: number): Combatant =>
-  ({ id: 'hull', name: 'Affût', camp: 'groupe', pos, conditions: [], wounds: { current: 20, max: 20 }, dead: false, postes: [poste], footprint, bodyShape: 'engin', inert: true }) as unknown as Combatant;
+  combattantDeTest({ id: 'hull', label: 'Affût', camp: 'groupe', pos, conditions: [], wounds: blessuresDeBase(20), dead: false, postes: [poste], footprint, bodyShape: 'engin', inert: true });
 
 const door = (pos: { x: number; y: number }): Combatant =>
-  ({ id: 'door', name: 'Porte', camp: 'ennemis', pos, conditions: [], wounds: { current: 20, max: 20 }, dead: false, bodyShape: 'structure', inert: true }) as unknown as Combatant;
+  combattantDeTest({ id: 'door', label: 'Porte', camp: 'ennemis', pos, conditions: [], wounds: blessuresDeBase(20), dead: false, bodyShape: 'structure', inert: true });
 
 const scene = (): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 10, h: 10 }, ambiance: 'jour', layers: [{ z: 0, tiles: new Array(100).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;

@@ -97,6 +97,7 @@ import { t } from '../i18n';
 import { avecLaRouteFinie } from './compagnies';
 import { etatInitialDEtape, maladiesAuDepart } from './voyageursDuTrajet';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { type Suite } from './pendings/cloture';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
@@ -816,8 +817,7 @@ export function buildForcedPaceStep(s: Jeu & { catalogue: Catalogue }, conducteu
   }, catalogue);
 }
 
-export const TRAJETS = ['terrestre', 'fleuve', 'air', 'naufrage', 'plongee'] as const;
-export type Trajet = (typeof TRAJETS)[number];
+export type Trajet = NonNullable<CascadeStepMeta['trajet']>;
 
 /** Les Rounds du trajet, puis son horloge ; un franchissement en route précède les choix du camp du soir. Récupération
  *  en fin de jour : les Tests du jour se jouent avant le reliquat de trajet, dont l’étape de reprise reste dans la

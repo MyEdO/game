@@ -2,9 +2,9 @@
 
 ## <span id="page-60-0" data-folio="60"></span>**CHRONOLOGIE DE KARAK AZGARAZ**
 
-Résumé des événements majeurs de Karak Azgaraz (années basées sur le calendrier impérial) :
+<span id="page-61-0" data-folio="61"></span>Résumé des événements majeurs de Karak Azgaraz (années basées sur le calendrier impérial) :
 
-#### <span id="page-61-0" data-folio="61"></span>-2200
+#### -2200
 
 Fondation du comptoir commercial de Khazid Azgaraz dans les Montagnes Grises.
 
@@ -89,7 +89,7 @@ La Bataille du Haut Lac se conclut sur la déroute des gobelins de la Lune sangl
 Les négociations pour la paix entre Ubersreik et Parravon aboutissent à la création du territoire libre du Frugelhorn, qui doit servir de zone tampon entre les deux camps. Le roi Thuringar envoie rapidement des troupes pour saisir la partie orientale de cette région et établit le comptoir commercial d'Azgaraz afin de consolider sa position.
 
 
-## **Roi Thuringar Zaladrinsson Équarrisseur d'orcs**
+## <span id="page-62-0" data-folio="62"></span>**Roi Thuringar Zaladrinsson Équarrisseur d'orcs**
 
 Comparé aux autres seigneurs nains, le roi Thuringar est jeune et audacieux. Le trône ne lui était pas destiné, mais Gunrig, son frère aîné et l'ancien héritier de la couronne, fut assassiné en même temps que son père. Plutôt que de rester sur la défensive, Thuringar décida de s'attaquer directement aux ennemis des nains et de lancer des expéditions contre les skavens et les gobelins de la nuit dans l'En-dessous. Il envoya également de petits groupes de patrouilleurs nains pour traquer les chefs des tribus orcs et gobelines des environs. De nombreux anciens du clan désapprouvent les stratégies agressives du roi, qui pourraient selon eux affaiblir la forteresse naine.
 
@@ -97,7 +97,7 @@ Thuringar respecte l'influence des ancêtres, et il tient compte de leurs consei
 
 ## **Conseil des anciens**
 
-<span id="page-62-0" data-folio="62"></span>Le conseil des anciens, dont tous les membres sont plus âgés que Thuringar, offre ses préconisations au jeune roi sur différents sujets. Bien qu'il soit généralement plus prudent que Thuringar, le conseil n'est pas unanime sur tous les thèmes et chaque membre a son propre point de vue.
+Le conseil des anciens, dont tous les membres sont plus âgés que Thuringar, offre ses préconisations au jeune roi sur différents sujets. Bien qu'il soit généralement plus prudent que Thuringar, le conseil n'est pas unanime sur tous les thèmes et chaque membre a son propre point de vue.
 
 Une faction encourage ainsi Thuringar à adopter une stratégie réfléchie et défensive. Elle est dirigée par le trésorier du Roi, Siggir Maître-des-clés, qui craint que les initiatives militaires de son roi ne soient trop onéreuses. Il est soutenu par le maître des runes Grimhold Pierre-de-foudre, qui pense que l'agressivité du roi peut mener la forteresse naine à sa perte ; par le maître du savoir Rudger Halkinsson, qui préfère se fier aux robustes murailles de la forteresse plutôt qu'à des attaques bien trop téméraires ; et par Orni Cœur-vigoureux, qui s'inquiète de l'épuisement rapide des réserves de nourriture.
 

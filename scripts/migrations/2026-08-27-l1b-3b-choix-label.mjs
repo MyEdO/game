@@ -2,8 +2,7 @@
  * Migration #1467 L1b V-P2 — `DialogueChoice.text` devient `label`.
  *
  * MOTIF MESURÉ : ce n'est PAS de la prose, c'est un LIBELLÉ — l'étiquette du bouton que le joueur
- * clique. Le rôle `libellé` de l'enveloppe a pour cible `label`
- * (`scripts/docs/lib/structures-lexique.mts`), et l'archive de dialogue la stocke déjà comme telle
+ * clique. Le rôle `libellé` de l'enveloppe a pour cible `label`, et l'archive de dialogue la stocke déjà comme telle
  * (`DialogueTurn.choiceText`, `src/noyau/monde/dialogueHistory.ts`). Le nœud PORTEUR, lui, porte de la
  * prose et part en `desc` (migration `…-3a-prose-desc.mjs`) : deux rôles distincts, deux clés.
  *

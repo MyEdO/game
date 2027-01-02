@@ -539,7 +539,7 @@ export const OPS_DU_COUP = {
       caracteristiqueDInitiative: 'Caractéristique d’Initiative en combat',
       /** ADE II 21 l.168 */
       toutTest: 'tout Test fait avec l’objet',
-      /** ADE II 21 l.246 ; DPG 34 l.103 ; LSS 05 l.61 */
+      /** ADE II 21 l.246 ; DPG 34 l.103 ; LSS 05 l.59 */
       critique: 'Blessure critique infligée',
       /** AA 64 l.15 */
       rechargement: 'Test de recharge',

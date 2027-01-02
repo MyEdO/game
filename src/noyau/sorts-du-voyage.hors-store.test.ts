@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { startCascade } from './cascade';
 import { applyCast } from './combat/resolutionDuSort';
 import { effectiveSpellOf } from './combat/surincantation';
@@ -159,6 +159,7 @@ describe('Le Maître du jeu', () => {
       const b = ouvrir([{ ...mage(), items: [] } as Combatant]);
       if (sort) lancer(b, 'le-maitre-du-jeu', ['mage']);
       b.getState().jouerALaTaverne('mage', { gameId, opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 0 });
+      while (!b.getState().pendingCascade!.participants.some((e) => e.participants)) avanceEtapeCascade(b.getState);
       const rangee = b.getState().pendingCascade!.participants.flatMap((e) => e.participants ?? []).find((r) => r.id === 'mage')!;
       return (rangee.modsDR ?? []).reduce((n, l) => n + (l.dr ?? 0), 0);
     };

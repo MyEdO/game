@@ -62,7 +62,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     expect(offres('artisans', 'maison-du-pont')).toEqual(['dormir', 'informations']);
   });
 
-  // MSRC 40 l.231
+  // MSRC 40 l.229
   it('l’adresse « Les quais » mène au marché de Teubrücke : le groupe y entre et trouve des cargaisons à acheter (#6085)', () => {
     const quais = adresses.find((a) => a.id === 'quais')!;
     const { scenes, worldMap } = paquetDuJeu(ubersreik);
@@ -197,7 +197,7 @@ describe('la contrebande par les gestes du jeu (MyEdO/game#7473)', () => {
     expect(toBrass(c.marche().bourse)).toBe(toBrass(paye) + toBrass(lot.devis!.estimation));
   }), 60_000);
 
-  // BIU 12 l.30
+  // BIU 12 l.27-30
   it('une eau-de-vie achetée au grand jour à la Marktplatz répond de la douane de Teubrücke', () => enContrebande(partie, 'marktplatz', (c) => {
     c.entrerALaHalle(...DE_L_EAU_DE_VIE);
     expect(c.marche().offres).toMatchObject([{ id: 'vin-eau-de-vie', nature: null }]);

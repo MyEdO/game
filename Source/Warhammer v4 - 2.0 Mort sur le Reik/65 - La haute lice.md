@@ -4,11 +4,9 @@
 
 La haute lice est occupée par la famille Wittgenstein et ses domestiques. On ne croise aucun garde dans cette partie du château. Même la porte intérieure n'est protégée que si ceux de la tour centrale ont reçu l'ordre de s'y replier. Les Wittgenstein pensent qu'aucun intrus ne peut arriver aussi loin dans le château, mais même si cela arrive, le seul PNJ dont les actions différeront de ce qui est décrit plus bas sera dame Margritte (Zone 62), si elle a été avertie par Doppler ou un autre garde.
 
-Alors que les aventuriers entrent dans le jardin de la haute lice, leur regard est attiré par la nuée d'oiseaux noirs à l'air maléfique en train de voler en cercle au-dessus de leur tête, ou de les observer depuis les toits. Leurs yeux semblent pétiller d'intelligence alors qu'ils suivent attentivement chacun des mouvements, allant jusqu'à sautiller le long des murs pour les garder dans leur champ de vision. Ces oiseaux sont des corbeaux légèrement mutants (mais inoffensifs). Ils sont très intéressés par ce qu'il se passe autour d'eux, mais sont loin d'avoir une intelligence humaine. Malgré ça, ils peuvent quand
+Alors que les aventuriers entrent dans le jardin de la haute lice, leur regard est attiré par la nuée d'oiseaux noirs à l'air maléfique en train de voler en cercle au-dessus de leur tête, ou de les observer depuis les toits. Leurs yeux semblent pétiller d'intelligence alors qu'ils suivent attentivement chacun des mouvements, allant jusqu'à sautiller le long des murs pour les garder dans leur champ de vision. Ces oiseaux sont des corbeaux légèrement mutants (mais inoffensifs). Ils sont très intéressés par ce qu'il se passe autour d'eux, mais sont loin d'avoir une intelligence humaine. Malgré ça, ils peuvent quand même faire leur petit effet sur les Personnages ! Par exemple, ils peuvent les observer attentivement pendant quelque temps avant d'entrer dans le château par une fenêtre ouverte, comme s'ils allaient faire leur rapport.
 
-<span id="page-99-0" data-folio="100"></span>même faire leur petit effet sur les Personnages ! Par exemple, ils peuvent les observer attentivement pendant quelque temps avant d'entrer dans le château par une fenêtre ouverte, comme s'ils allaient faire leur rapport.
-
-### **31. Volière**
+### <span id="page-99-0" data-folio="100"></span>**31. Volière**
 
 À l'origine, ce bâtiment était un solarium. Seul le mur qui donne sur le rempart du château n'est pas fait de verre. Les vitres ont tourné au verdâtre avec le temps, et sont quasiment opaques.
 

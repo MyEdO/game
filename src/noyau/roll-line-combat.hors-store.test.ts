@@ -37,6 +37,10 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
 import { rangeeDuRole, forcerLeRole } from './equipageEnCombat.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -185,7 +189,7 @@ describe('Fin de rencontre (combat/finDeCombat) — Contraction et Corruption', 
     expect(inexplique(row), 'aucune chip « autres »').toBe(0);
   });
 
-  it.each(['courante-galopante', 'flux-sanglant'])('Contraction de %s : Endurance Facile (LDB 20 l.41, l.62)', (disease) => {
+  it.each(['courante-de-test', 'flux-de-test'])('Contraction de %s : Endurance Facile (LDB 20 l.41, l.62)', (disease) => {
     const patient = hero({ skills: [{ id: 'resistance', advances: 17, characteristic: 'endurance' }] as never });
     banc.setState({ party: [patient], battle: null, pendingCascade: null });
 
@@ -202,7 +206,7 @@ describe('Fin de rencontre (combat/finDeCombat) — Contraction et Corruption', 
     } as never);
     const bete = hero({ id: 'be', label: 'Bête', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, dead: true, traits: [{ id: 'corruption', arg: 'mineure' }] } as never);
     setBattle([survivant, bete], 'sv');
-    survivant.diseaseExposure = [{ disease: 'courante-galopante', difficulty: 'intermediaire' }] as never;
+    survivant.diseaseExposure = [{ disease: 'courante-de-test', difficulty: 'intermediaire' }] as never;
 
     openCombatEndCascade(get, set, { groupe: 'victoire', ennemis: 'defaite' });
     const steps = get().pendingCascade?.participants ?? [];

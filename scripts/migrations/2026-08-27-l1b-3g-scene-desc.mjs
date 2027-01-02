@@ -1,9 +1,7 @@
 /**
  * Migration #1467 L1b V-P2 — projets de scène : la prose `description` devient `desc`.
  *
- * MOTIF MESURÉ : `description` est une GRAPHIE DIVERGENTE du rôle prose du lexique
- * (`scripts/docs/lib/structures-lexique.mts` : `prose: { cible: 'desc', divergentes: [… 'description'
- * …] }`) ; l'enveloppe de document déclare `desc` (`src/data/schemas/grammaire/document.ts`). Deux
+ * MOTIF MESURÉ : `description` est une GRAPHIE DIVERGENTE du rôle prose ; l'enveloppe de document déclare `desc` (`src/data/schemas/grammaire/document.ts`). Deux
  * porteurs, même rôle : `scenes[].description` (la prose d'une Scène) et `meta.description` (la
  * prose de campagne de la bibliothèque). Le TEXTE ne change pas. La poche `meta` a depuis été
  * APLATIE à la racine du document (#1467 L1b V-formeProjet) : ce script vise la forme d'ALORS,

@@ -426,7 +426,7 @@ export function collectIdParamFunctions(contenu) {
  *  `collectIdParamFunctions`, paramètre `id` ou pas) — sert à détecter le SHADOWING local d'un nom
  *  global court (`toggle`, `set`…) : un fichier qui déclare SA PROPRE fonction homonyme sans paramètre
  *  `id` masque, pour SES appels, l'entrée globale sans rapport d'un autre fichier (#142 LOT 5, faux
- *  positif constaté : `CharacterCreator.tsx` déclare sa PROPRE `toggle(label)` — son appel
+ *  positif constaté : un écran déclare sa PROPRE `toggle(label)` — son appel
  *  `toggle(s.label)` vise la locale, pas un homonyme à paramètre `id` d'un autre fichier).
  * @param {string} contenu @returns {Set<string>} */
 export function collectDeclaredNames(contenu) {
@@ -441,12 +441,9 @@ export function collectDeclaredNames(contenu) {
  *  `set` SEUL — désactiver toute la liste (blacklist vidée) produit 5 faux positifs sur le corpus réel,
  *  TOUS dus à `set` (`set((s) => …)` du store Zustand ×3, `teamOf.set(x.label, …)`/`m.set(all[i].label, …)`
  *  = Map ×2) ; aucun autre nom (`has`/`get`/`delete`/`add`/`push`/`toggle`…) n'en produit UN SEUL. Élargir
- *  au-delà de `set` AVEUGLE en retour de vraies déclarations à paramètre `id` (mesuré, LOT 6bis) :
- *  `crewedWeapon.ts has(#0)`, `devtools.ts find(#0)`, `validateScene.ts add(#2)`,
- *  `quadSkeleton.ts set(#0)`.
- *  `set` reste blacklisté malgré ce coût (`quadSkeleton.ts` aveuglé) car SANS information de TYPE, rien
- *  ne distingue structurellement `teamOf.set(x.label, …)` (Map, hors sujet) de `quadSkeleton.ts`
- *  `set(id)` (déclaration réelle) — même receveur inconnu. */
+ *  au-delà de `set` AVEUGLE en retour de vraies déclarations à paramètre `id`. `set` reste blacklisté malgré ce coût, car
+ *  SANS information de TYPE, rien ne distingue structurellement `teamOf.set(x.label, …)` (Map, hors sujet) d'une
+ *  déclaration `set(id)` : même receveur inconnu. */
 const COLLECTION_METHOD_NAMES = new Set(['set']);
 
 /** L'argument (déjà découpé) désigne-t-il un `.label`, MODULO les enrobages qui ne changent pas

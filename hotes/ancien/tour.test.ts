@@ -2,7 +2,7 @@
 // MyEdO/game#5236, #5742, #5209
 import { describe, expect, it } from 'vitest';
 import { bouton, choix, jauge, ligne, puce, type Bouton, type Element, type Entite, type Jet, type Ligne, type Puce } from '../../src/hote/elements';
-import { CADRES } from './ecran';
+import { CADRES, PLACES } from './ecran';
 import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from '../kit/elements';
 import { monterEnPanneaux } from './gabarits';
 import { tourDeCombat } from './tour';
@@ -366,6 +366,23 @@ describe('les variantes du jet de combat', () => {
       const lue = (k: number) => [...page.querySelectorAll(`[data-place="fenetre/reglage-pleine-${k}"] .options .plaque`)];
       expect([2, 3].map((k) => lue(k).map((o) => [o.textContent, o.classList.contains('armee')]))).toEqual([[['Rapière', true], ['Bouclier (2nde)', false]], [['Oui', true], ['Non', false]]]);
       expect([...lue(2), ...lue(3)].map(jeuDuClic)).toEqual([...parade.valeurs, ...riposte.valeurs].map((b) => b.jeu));
+    });
+
+    it('ne pose jamais deux réglages l’un sur l’autre, quel que soit le nombre de réactions et de réponses, chacun jouable (MyEdO/game#7816)', () => {
+      const lignes = [
+        axe('defense', 'armeDeParade', 'Parer avec', [['Rapière', null], ['Bouclier (2nde)', 'objet-2']]),
+        axe('defense', 'porteBouclier', 'Porte-bouclier', [['Aucun', null], ['Repousser', 'repousser']]),
+        axe('defense', 'riposte', 'Riposte', [['Oui', true], ['Non', false]]),
+      ];
+      for (const reactions of [1, 2, 3, 4, 5, 6]) for (const n of [0, 1, 2, 3]) {
+        const offertes = axe('defense', 'reaction', 'Réaction', Array.from({ length: reactions }, (_, k) => [`Réaction ${k}`, `r${k}`]));
+        const page = fenetre({ ...zones, 'fenetre.corps': corps, 'fenetre.reglages': [offertes, ...lignes.slice(0, n)] });
+        const places = [...page.querySelectorAll<HTMLElement>('[data-place^="fenetre/reglage-"]')].map((e) => [e.dataset.place!, PLACES[e.dataset.place!]] as const);
+        const croisees = places.flatMap(([a, [x, y, l, h]], i) => places.slice(i + 1).filter(([, [x2, y2, l2, h2]]) => x < x2 + l2 && x2 < x + l && y < y2 + h2 && y2 < y + h).map(([b]) => `${a} × ${b}`));
+        expect(croisees, `${reactions} réactions, ${n} réponses`).toEqual([]);
+        const jouables = new Set([...page.querySelectorAll('[data-id]')].map((e) => e.getAttribute('data-id')));
+        expect([offertes, ...lignes.slice(0, n)].flatMap((c) => c.valeurs.map((v) => v.id)).filter((id) => !jouables.has(id))).toEqual([]);
+      }
     });
 
     it('dit sous les cartes ce qui permet la réaction sociale', () => {

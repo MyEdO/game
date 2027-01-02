@@ -96,14 +96,14 @@ export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: read
 
 /** `cible` est-elle de celles qu'une `restriction` de `a` n'excepte pas de ses attaques interdites (`sauf`) ? ADE3 56 l.75 */
 const horsDeSonPlan = (a: Combatant, cible: Combatant, cat: Catalogue): boolean => opsDuPorteur(a, 'restriction', cat).some(({ sauf }) => sauf !== undefined
-  && !sauf.groupes.some((g) => groupMatch(g, groupesDe(cible, cat), cat)) && !sauf.traits.some((id) => hasTrait(cible.traits, id, cat))
+  && !sauf.groupes.some((g) => groupMatch(g, groupesDe(cible, cat), cat)) && !sauf.traits.some((id) => hasTrait(cible, id, cat))
   && !(sauf.invisible && opsDuPorteur(cible, 'inapercu', cat).some((o) => o.forme === 'invisible' && !o.objet)));
 
 /** `a` est-il détourné de `cible` : aucune attaque de sa part ne la vise, tant que l'effet dure et que tient, dans `roster`,
  *  l'adversaire sur qui il s'est reporté (`ActiveEffect.detournement`). Prédicat UNIQUE de l'interdit, joueur comme IA.
  *  Un invoqué à `ciblesDistinctes` l'est de celle qu'un autre de son Sort a attaquée ce Round. `manoeuvre` : celle qu'il jouerait, un
  *  détournement qui n'en nomme qu'une laissant les autres. Hors de l'atteinte d'un corps immatériel (`horsDeSonPlan`), il l'est aussi.
- *  LDB 09 l.219 ; RM 48 l.257-259 ; VDM 63 l.151 ; ZI 47 l.225 */
+ *  LDB 09 l.219 ; RM 48 l.257-259 ; VDM 63 l.151 ; ZI 47 l.217 */
 export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(), manoeuvre?: string): boolean {
   const s = a.summon;
   if (s?.ciblesDistinctes && roster.some((c) => c.id !== a.id && c.summon?.byId === s.byId && c.summon.spellId === s.spellId && c.attackedThisRound?.includes(cible.id))) return true;

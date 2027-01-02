@@ -1100,7 +1100,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 59,
+      "page": 58,
       "note": "ADE II 21 l.228"
     },
     "effects": [
@@ -3397,7 +3397,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 59,
+      "page": 58,
       "note": "ADE II 21 l.219"
     },
     "passive": [
@@ -3436,7 +3436,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 59,
+      "page": 58,
       "note": "ADE II 21 l.220"
     },
     "effects": [
@@ -3489,7 +3489,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 59,
+      "page": 58,
       "note": "ADE II 21 l.221"
     },
     "passive": [
@@ -3529,7 +3529,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 59,
+      "page": 58,
       "note": "ADE II 21 l.222"
     },
     "selonLObjet": [
@@ -3581,7 +3581,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 59,
+      "page": 58,
       "note": "ADE II 21 l.223"
     },
     "effects": [
@@ -3653,7 +3653,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 59,
+      "page": 58,
       "note": "ADE II 21 l.224"
     },
     "passive": [
@@ -3699,7 +3699,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 59,
+      "page": 58,
       "note": "ADE II 21 l.225"
     },
     "effects": [
@@ -3750,7 +3750,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 59,
+      "page": 58,
       "note": "ADE II 21 l.226"
     },
     "selonLObjet": [
@@ -3830,7 +3830,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 59,
+      "page": 58,
       "note": "ADE II 21 l.227"
     },
     "confere": [
@@ -3867,7 +3867,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 59,
+      "page": 58,
       "note": "ADE II 21 l.229"
     },
     "passive": [
@@ -3917,7 +3917,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 59,
+      "page": 58,
       "note": "ADE II 21 l.230"
     },
     "confere": [
@@ -3954,7 +3954,7 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 59,
+      "page": 58,
       "note": "ADE II 21 l.231"
     },
     "selonLObjet": [
@@ -5131,7 +5131,7 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "munitions-skavens",
+          "sec": "armes-a-distance-skavens",
           "secOcc": 1,
           "b0": 2,
           "b1": 2,
@@ -5142,7 +5142,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.284 ; Atout de la Bombe infernale, LRCC 21 l.257"
+      "note": "LRCC 21 l.269 ; Atout de la Bombe infernale, LRCC 21 l.257"
     }
   },
   {
@@ -7937,7 +7937,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 48,
-      "note": "LRCC 23 l.399"
+      "note": "LRCC 23 l.397"
     },
     "maison": "Une exposition par jour, passée la première minute. Valeur maison révisable.",
     "effects": [
@@ -9803,7 +9803,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 113,
-      "note": "ZI 48 l.55-65, l.101"
+      "note": "ZI 48 l.53-63, l.99"
     },
     "confere": [
       {
@@ -9823,7 +9823,7 @@
         "brass": 0
       }
     },
-    "maison": "ZI 48 l.59, l.101 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
+    "maison": "ZI 48 l.57, l.99 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
   },
   {
     "id": "ecailles-de-leviathan",
@@ -9839,8 +9839,8 @@
           "kind": "blocs",
           "sec": "armure-de-plates-du-leviathan",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 4,
+          "b0": 2,
+          "b1": 3,
           "sum": "cc17de4ad7153e11"
         }
       ]
@@ -9848,7 +9848,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 112,
-      "note": "ZI 48 l.11-21"
+      "note": "ZI 48 l.11-19"
     },
     "capabilities": {
       "encDelta": -1
@@ -9865,7 +9865,7 @@
         "crabe-prometheen"
       ]
     },
-    "maison": "ZI 48 l.21 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
+    "maison": "ZI 48 l.19 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
   },
   {
     "id": "meche-prise-de-force",
@@ -9928,7 +9928,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 113,
-      "note": "ZI 48 l.47-51"
+      "note": "ZI 48 l.45-49"
     },
     "effects": [
       {
@@ -9971,7 +9971,7 @@
         }
       }
     ],
-    "maison": "ZI 48 l.51 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
+    "maison": "ZI 48 l.49 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
   },
   {
     "id": "brise-tibias",
@@ -10113,7 +10113,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.68-76"
+      "note": "HEPG 09 l.66-74"
     },
     "forgeeParGroupes": [
       "haut-elfe"
@@ -10210,7 +10210,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 35,
-      "note": "HEPG 09 l.78-89, l.68"
+      "note": "HEPG 09 l.76-87, l.66"
     },
     "forgeeParGroupes": [
       "haut-elfe"
@@ -14521,8 +14521,8 @@
           "kind": "blocs",
           "sec": "axe-of-grimnir",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 2,
+          "b0": 1,
+          "b1": 1,
           "sum": "e58497506106deff"
         }
       ]
@@ -14530,7 +14530,7 @@
     "source": {
       "book": "lords-of-stone-and-steel",
       "page": 7,
-      "note": "LSS 05 l.61"
+      "note": "LSS 05 l.59"
     },
     "capabilities": {
       "objetMagique": true
@@ -14900,7 +14900,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.186"
+      "note": "HEPG 09 l.184"
     },
     "confere": [
       {
@@ -14918,7 +14918,7 @@
       },
       "dr": -4
     },
-    "maison": "Un bâton par ouvrage, quel que soit l’Encombrement de l’arme : le livre n’en dit pas la quantité (HEPG 09 l.186)."
+    "maison": "Un bâton par ouvrage, quel que soit l’Encombrement de l’arme : le livre n’en dit pas la quantité (HEPG 09 l.184)."
   },
   {
     "id": "arachneenne",

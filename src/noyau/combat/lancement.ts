@@ -62,6 +62,7 @@ import {
 } from '../../engine/magic';
 import { type MissileResult, castAfterCrit, entreeDIncantation, evaluateMissile, lancementSansTest } from '../../engine/testDeMagie';
 import { castInfoIsPrayer } from '../../engine/canauxDeMagie';
+import { surincantationDueALaTempete } from './tempeteDuSort';
 import { agitApresSaPose, centreDirectDeLaZone, deDuSortDu, dureeDuLancer, pousserLeDeDuSort, sourceDuSort, toucheSansJet } from './lancer';
 import { echelleDe, echelleDuFait } from '../../geometry/grid';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -184,8 +185,8 @@ export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): 
   const ancrage = ancreDeLaZdE(spell);
   const res = pc.result;
   if (ancrage === 'target' || !castAfterCrit(res, pc.critChoice)) return;
-  // Un Test ou un dé dû passe avant la pose, qu'il peut changer. HEPG 42 l.95, l.163
-  if (desDuTestDus(set, get(), pc, caster) || epreuveDue(pc, caster, get().catalogue) || deDuSortDu(spell, caster, get().catalogue, pc.garanti)) {
+  // Un Test ou un dé dû passe avant la pose, qu'il peut changer. HEPG 42 l.95, l.163 ; VDM 85 l.103
+  if (desDuTestDus(set, get(), pc, caster) || epreuveDue(pc, caster, get().catalogue) || deDuSortDu(spell, caster, get().catalogue, pc.garanti) || surincantationDueALaTempete(get(), pc, caster, spell)) {
     poser();
     get().jetValider('cascade');
     return;

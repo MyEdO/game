@@ -4,17 +4,17 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battle as batailleDeTest } from './pionsEtages.testkit';
 import type { Combatant } from '../engine/types';
 import type { LootGear } from './pendings/butin';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const hero = (id = 'h'): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id.toUpperCase(), camp: 'groupe',
+  combattantDeTest({
+    id, label: id.toUpperCase(), camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], weapons: [], armour: {}, skills: [], talents: [], movement: 4, items: [],
-  })) as unknown as Combatant;
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [], movement: 4, items: [],
+  });
 
 describe('sortie de la victoire — fermeture de l’écran de victoire', () => {
   it('ferme l’écran et revient à l’exploration', () => {

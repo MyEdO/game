@@ -43,7 +43,7 @@ export const armeContreLeTir = (defender: Combatant, cat: Catalogue): Weapon | u
 
 /** Meilleure défense contre un tir, parmi les modes que `rangedDefenseModes` autorise, jugée aux lignes de contexte
  *  `lignes` de l'arme qui s'y oppose (`armeContreLeTir`), rendue l'Esquive fût-elle retenue ; `undefined` : le tir n'est
- *  pas opposé. LDB 13 l.135 ; LDB 62 l.294 ; ZI 44 l.55 */
+ *  pas opposé. LDB 13 l.135 ; LDB 62 l.294 ; ZI 44 l.53 */
 export function bestRangedDefense(
   resolveTrapping: TrappingResolver,
   attacker: Combatant,

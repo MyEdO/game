@@ -35,7 +35,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 
-/** Ce qui fait varier le prix de base d'un achat : le prix régional des aliments, le lot partagé (MSRC 40 l.128), la remise de
+/** Ce qui fait varier le prix de base d'un achat : le prix régional des aliments, le lot partagé (MSRC 40 l.126), la remise de
  *  l'offre, le Marchandage déjà consigné. */
 export type VariationDeLAchat = { genre: 'region' | 'partage' | 'remise' | 'consigne'; pourcent: number };
 

@@ -55,13 +55,13 @@ import type { IdDEtablissement } from '../../../lib/idDeLieu';
 /** `WindDirection` (`engine/navigationAuVent.ts`) — cap dominant d'une route maritime (`MDG 63 l.98-106`). */
 export const windDirectionSchema = enumNomme({ nord: 'Nord', sud: 'Sud', est: 'Est', ouest: 'Ouest' });
 
-/** Libellé de chaque indice de Taille d'un lieu. MSRC 40 l.43-49 */
+/** Libellé de chaque indice de Taille d'un lieu. MSRC 40 l.41-47 */
 export const LIBELLES_DE_TAILLE: Readonly<Record<number, string>> = { 1: 'Hameau', 2: 'Village', 3: 'Ville', 4: 'Grande ville' };
 
-/** Indice de Richesse d'un lieu, `MSRC 40 l.51-59` : la colonne n'imprime QUE 1 à 5 — « Misérable » y porte « - », donc
+/** Indice de Richesse d'un lieu, `MSRC 40 l.49-57` : la colonne n'imprime QUE 1 à 5 — « Misérable » y porte « - », donc
  *  aucun indice, et n'est pas authorable. Un nœud pour ses deux porteurs, le port (`portProfileSchema`) et le lieu sans
  *  port (`mapPlaceSchema`). Domaine FERMÉ aux deux bouts : c'est la colonne d'entrée du tableau de la Mise à prix
- *  (`MSRC 40 l.146-152`) et un terme du Prix d'offre (`MDG 81 l.71-76`), dont la première bande commence à 1 ; mesuré
+ *  (`MSRC 40 l.144-150`) et un terme du Prix d'offre (`MDG 81 l.71-76`), dont la première bande commence à 1 ; mesuré
  *  2026-09-01, 39/39 ports de `naval-ports.json` dans 1..5. */
 export const richesseDuLieuSchema = z.number().int().min(1).max(5);
 
@@ -102,9 +102,9 @@ export const landMarketProfileSchema = proseNommee(nommerChamps(z.strictObject({
   demande: refs('cargo', { sousListe: 'terre' }).optional(),
   /** Ce que le lieu taxe ou interdit, un statut au plus une fois. Salzenmund 71 l.47 ; #7473 */
   trafic: listeCle(traficSchema, { nom: 'statut', de: (t) => t.statut.id }).optional(),
-  /** Le Lieu tire sa Richesse du COMMERCE (`MSRC 40 l.39-41`) — d100 de quantité inversé. */
+  /** Le Lieu tire sa Richesse du COMMERCE (`MSRC 40 l.37-39`) — d100 de quantité inversé. */
   commerceRichesse: z.boolean().optional(),
-  /** Régions à Vin/Eau-de-vie supérieurs (`MSRC 40 l.93`). */
+  /** Régions à Vin/Eau-de-vie supérieurs (`MSRC 40 l.91`). */
   wineBonusEchelons: z.number().optional(),
   backdrop: ref('fond').optional(),
 }), { produits: { label: "produits" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, trafic: { label: "trafic" }, commerceRichesse: { label: "richesse commerciale" }, wineBonusEchelons: { label: "bonus du vin" }, backdrop: { label: "fond" } }), 'worldMap.places[].landMarket.hostLine');
@@ -244,7 +244,7 @@ const amarrageSchema = enumNomme({ simple: 'Amarrage simple', 'cale-seche': 'Cal
 
 /** `MapPlace` — lieu posé sur la carte ; être dans `scene` = être à ce lieu. Sa Taille et sa Richesse ont chacune UN
  *  porteur (`tailleEcrite`, `richesseEcrite`) : son port, sinon `taille` et `richesse` ; un marché exige l'un des deux.
- *  MSRC 40 l.43-59 */
+ *  MSRC 40 l.41-57 */
 export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObject({
   id: idDeLieuSchema,
   label: z.string(),
@@ -265,9 +265,9 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   embleme: emblemeSchema.optional(),
   /** Taille d'un lieu SANS port ; absente : le lieu n'est pas une agglomération. */
   taille: tailleDuLieuSchema.optional(),
-  /** Richesse d'un lieu SANS port (`richesseDuLieuSchema`), MSRC 40 l.51-59 et l.146-152. */
+  /** Richesse d'un lieu SANS port (`richesseDuLieuSchema`), MSRC 40 l.49-57 et l.144-150. */
   richesse: richesseDuLieuSchema.optional(),
-  /** Ceux que l'impôt du lieu frappe, à qui le tient ou à son conseil (`recettes`, `noyau/villes.ts`) ; exigés d'un lieu gouverné. MSRC 40 l.178-263 */
+  /** Ceux que l'impôt du lieu frappe, à qui le tient ou à son conseil (`recettes`, `noyau/villes.ts`) ; exigés d'un lieu gouverné. MSRC 40 l.176-261 */
   habitants: z.number().int().min(1).optional(),
   port: portProfileSchema.optional(),
   amarrage: amarrageSchema.optional(),
@@ -290,7 +290,7 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   heberge: refs('faction').optional(),
   compagnies: z.array(compagnieDeDepartSchema).optional(),
   /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas
-   *  comptés. MSRC 40 l.269-274 ; MyEdO/game#7672 */
+   *  comptés. MSRC 40 l.267-272 ; MyEdO/game#7672 */
   effectif: effectifDuLieuSchema.optional(),
   /** Qui commande chaque poste du lieu : son chef, que la partie peut perdre et remplacer (`noyau/chefsDePoste.ts`). MyEdO/game#7672 */
   chefs: chefsDuLieuSchema.optional(),
@@ -398,7 +398,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
    *  marche sans Étape ; absent, la règle `voyage-etapes-km-par-etape`. */
   etapes: z.number().int().min(0).optional(),
   modes: z.array(travelModeSchema),
-  /** Billet d'auteur par véhicule (`EDO 09 l.67`), posé sur la première route du trajet couvert. */
+  /** Billet d'auteur par véhicule (`EDO 09 l.65`), posé sur la première route du trajet couvert. */
   billets: marquerCollection(recordDIds('vehicle', routeBilletSchema), marqueDeRecord()).optional(),
   /** Déplacement d'auteur par mode (`LDB 51 l.178`). À pied : force la vitesse. */
   speed: z.partialRecord(travelModeSchema, z.number(), { error: (iss) => (iss as { issues?: readonly { message: string }[] }).issues?.[0]?.message }).optional(),

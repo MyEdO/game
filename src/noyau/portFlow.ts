@@ -97,7 +97,7 @@ import { currentSeason } from '../engine/saisons';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chainStep } from './enchainerEtape';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
 import { garanti } from '../lib/garanti';
 import type { Get, Set } from './flowTypes';
@@ -336,7 +336,7 @@ function genererEtalPort(s: EtatDeLEtal, _lot: object, tirer: TirerAuLot): Rendu
 export interface AchatAuPort { porteurId: IdDePorteurDeCargaison; cargoId: string; want: number; basePrice: number }
 
 const achatDeLEtape = (step: CascadeStep): AchatAuPort => ({
-  porteurId: String(step.meta?.porteurId ?? ''), cargoId: String(step.meta?.cargoId ?? ''), want: Number(step.meta?.want ?? 0), basePrice: Number(step.meta?.basePrice ?? 0),
+  porteurId: step.meta?.porteurId ?? '', cargoId: step.meta?.cargoId ?? '', want: step.meta?.want ?? 0, basePrice: step.meta?.basePrice ?? 0,
 });
 
 /** Le dénouement de l'ACHAT au Marchandage `issue`, lu sur l'état : l'offre et la cale relues, l'Enc re-plafonné au
@@ -393,7 +393,7 @@ function issueDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeS
 
 /** L'étape de Marchandage d'achat sur la transaction et l'opposition `meta`. MDG 81 l.29-35 */
 const marchandageDAchatAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, meta: CascadeStepMeta) => etapeDeMarchandage(s, s.party, PORT_BUY_BARGAIN_KIND, t('port.actionBuy'),
-  combatStakeRef(PORT_BUY_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(Number(meta.drDuVendeur ?? 0)), drDeLAcheteur: avecSigne(Number(meta.drDeLAcheteur ?? 0)) } }, catalogueDu(s)), meta, {}, catalogueDu(s));
+  combatStakeRef(PORT_BUY_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(meta.drDuVendeur ?? 0), drDeLAcheteur: avecSigne(meta.drDeLAcheteur ?? 0) } }, catalogueDu(s)), meta, {}, catalogueDu(s));
 
 /** ACHAT d'une cargaison : refus du devis, puis Marchandage opposé contre le commerçant (MDG 81 l.13-43), son jet
  *  et son DR de camp figés à l'ouverture (MDG 81 l.29-35). Le marchandeur marchande ou achète au prix plein
@@ -448,7 +448,7 @@ function lotALaCale(s: Jeu, lotId: IdDeCargaison) {
 interface VenteAuPort { lotId: IdDeCargaison; sellEnc: number; offerPct: number }
 
 const venteDeLEtape = (step: Pick<CascadeStep, 'meta'>): VenteAuPort => ({
-  lotId: String(step.meta?.lotId ?? ''), sellEnc: Number(step.meta?.sellEnc ?? 0), offerPct: Number(step.meta?.offerPct ?? 100),
+  lotId: step.meta?.lotId ?? '', sellEnc: step.meta?.sellEnc ?? 0, offerPct: step.meta?.offerPct ?? 100,
 });
 
 /** Le prix de la vente `v` du lot `lot` à la variation `pct` du Marchandage. MDG 81 l.76-90. PUR. */
@@ -510,7 +510,7 @@ const conclusionDeVenteAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, v: Vente
 /** L'étape de Marchandage de vente sur la transaction et l'opposition `meta` ; annulée, la conclusion au prix d'offre,
  *  au marchandeur `porteur`, la remplace. MDG 81 l.78-90 */
 const marchandageDeVenteAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, meta: CascadeStepMeta, porteur: Combatant) => etapeDeMarchandage(s, s.party, PORT_SELL_BARGAIN_KIND, t('port.actionSell'),
-  combatStakeRef(PORT_SELL_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(Number(meta.drDuVendeur ?? 0)) } }, catalogueDu(s)), meta,
+  combatStakeRef(PORT_SELL_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(meta.drDuVendeur ?? 0) } }, catalogueDu(s)), meta,
   { remplacement: [conclusionDeVenteAuPort(s, venteDeLEtape({ meta }), sansMarchander(porteur))] }, catalogueDu(s));
 
 /** 3. La conclusion au prix d'offre, qui propose le Marchandage opposé contre l'acheteur (`genererLaVenteAuPort`) ; sans
@@ -778,7 +778,7 @@ export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1, ca
 }
 
 /** Les marchandises que brûlent les propulsions du navire, leur prix de la saison en CO par point d'Enc ; celle dont le
- *  prix se tire aux dés n'a de prix qu'à l'étal. EER 014 l.43 ; MSRC 40 l.78-89 */
+ *  prix se tire aux dés n'a de prix qu'à l'étal. EER 014 l.43 ; MSRC 40 l.76-87 */
 function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): { id: Id<'cargo'>; prixGold: number }[] {
   const saison = currentSeason(s.gameTime, cat);
   const brulees = propulsionsDuNavire(vessel.vehicleId, vessel.upgrades, premiereVoie(vessel.vehicleId, cat), cat)
@@ -928,15 +928,15 @@ export const TABLES = {
       () => conclureLaVenteAuPort(get, set, venteDeLEtape(step), issueFigee(step)),
       (meta) => marchandageDeVenteAuPort(get(), meta, porteurDuChoix(get(), step))),
     [PORT_SELL_HALF_KIND]: (get, set, step) => {
-      if (step.chosen === 'moitie') chainStep(get, () => openPortSellBuyerStep(get, set, String(step.meta?.lotId ?? ''), Number(step.meta?.sellEnc ?? 0), false, 2));
+      if (step.chosen === 'moitie') chainStep(get, () => openPortSellBuyerStep(get, set, step.meta?.lotId ?? '', step.meta?.sellEnc ?? 0, false, 2));
       return {};
     },
     [PORT_SELL_BUYER_KIND]: (get, set, step) => {
       if (!estJete(step.result)) return {};
-      const lotId = String(step.meta?.lotId ?? '');
-      const sellEnc = Number(step.meta?.sellEnc ?? 0);
+      const lotId = step.meta?.lotId ?? '';
+      const sellEnc = step.meta?.sellEnc ?? 0;
       const retryHalf = !!step.meta?.retryHalf;
-      const attempt = Number(step.meta?.attempt ?? 1);
+      const attempt = step.meta?.attempt ?? 1;
       const cale = lotALaCale(get(), lotId);
       if (!cale) return {};
       const { lot } = cale;
@@ -952,7 +952,7 @@ export const TABLES = {
     },
     [PORT_SELL_GOSSIP_KIND]: entrepris((get, set, step) => {
       if (!step.result) return {};
-      const lotId = String(step.meta?.lotId ?? '');
+      const lotId = step.meta?.lotId ?? '';
       const cale = lotALaCale(get(), lotId);
       if (!cale) return {};
       if (step.result.success) chainStep(get, () => openPortSellBuyerStep(get, set, lotId, cale.lot.enc, false, 1));

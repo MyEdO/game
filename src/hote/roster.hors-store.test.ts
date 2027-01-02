@@ -31,7 +31,10 @@ import { engagerSurLeJeu } from './roster.testkit';
 import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc, surUnBancHorsTest } from '../noyau/banc.testkit';
 import { newDraft } from '../noyau/creation/tiragesDuBrouillon';
 import { createHero } from '../engine/character';
-import { ecrireLeRoster, type Combatant, type RosterEntry } from '../noyau/index';
+import {
+  ecrireLeRoster,
+  type RosterEntry,
+} from '../noyau/index';
 import { rosterExport, rosterImport, type HerosDuRoster } from '../noyau/persistance/roster';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
 import type { Stockage } from '../lib/stockage';
@@ -39,6 +42,7 @@ import { t } from '../i18n';
 import { brouillonComplet } from '../noyau/creation/engagement.testkit';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /** Le jeu dont les suites lisent le roster, et le catalogue sous lequel elles le lisent, celui du banc. */
 const JEU = { id: 'jeu-du-roster' };
@@ -76,7 +80,7 @@ describe('la procédure du roster sur un stockage', () => {
   it('mettre à jour porte le héros présent, et n’ajoute pas un héros absent', () => {
     const s = stockageEnMemoire();
     ajouterAuRoster(r(s), CAT, entry('h1'));
-    const edite = { ...hero('h1'), motivation: 'sigmar' } as unknown as Combatant;
+    const edite = combattantDeTest({ ...hero('h1'), motivation: 'sigmar' });
     mettreAJourLeRoster(r(s), CAT, edite);
     mettreAJourLeRoster(r(s), CAT, hero('absent'));
     expect(chargerLeRoster(r(s), CAT)).toEqual([{ ...entry('h1'), hero: edite, draft: { ...brouillonComplet(), motivation: 'sigmar' } }]);

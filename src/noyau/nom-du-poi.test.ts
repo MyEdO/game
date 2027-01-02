@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { placeServices, nomDuPoi, type MapPlace } from './worldMap';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const place = (over: Partial<MapPlace> = {}): MapPlace => ({
   id: lieuDeTest('bogenhafen'), label: 'Bögenhafen', pos: { x: 40, y: 30 }, scene: { id: 'sc-bogen' }, ...over,

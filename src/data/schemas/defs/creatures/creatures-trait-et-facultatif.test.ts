@@ -4,6 +4,10 @@ import { schema } from './creatures';
 import { parserSousCatalogue } from '../../catalogue/references';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
 import { idDeFixture } from '../../../idDeFixture.testkit';
+import { MALADIES_DE_TEST } from '../../../../engine/maladie.testkit';
+import { poserLeDataset } from '../../../datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const PROFIL = {
   id: idDeFixture('creature', 'profil-de-la-fixture-5962'), type: 'creatures', label: 'Profil de la fixture', source: { book: 'livre-de-base', page: 1 },
@@ -16,8 +20,8 @@ const fautes = (traits: unknown[], optionals: unknown[], over: object = {}): str
 
 describe('creatures.json — un Trait au profil ou en Facultatif', () => {
   it('REFUSE, en le nommant, un même Trait dans `traits` et `optionals`', () => {
-    expect(fautes([{ id: 'vision-nocturne' }, { id: 'maladie', arg: 'fievre-du-rongeur' }], [{ id: 'furtif' }, { id: 'maladie', arg: 'fievre-du-rongeur' }]))
-      .toEqual([expect.stringMatching(/^0\.optionals\.1 .*\["maladie","fievre-du-rongeur",null,null\].*`traits`.*`optionals`/)]);
+    expect(fautes([{ id: 'vision-nocturne' }, { id: 'maladie', arg: 'fievre-de-test' }], [{ id: 'furtif' }, { id: 'maladie', arg: 'fievre-de-test' }]))
+      .toEqual([expect.stringMatching(/^0\.optionals\.1 .*\["maladie","fievre-de-test",null,null\].*`traits`.*`optionals`/)]);
   });
 
   it('accepte le même id à un autre argument, à une autre valeur ou à une autre fourchette', () => {

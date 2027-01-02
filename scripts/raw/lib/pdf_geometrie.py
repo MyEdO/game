@@ -30,8 +30,10 @@ PDF_DE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pdf-de.
 
 # Analyse de mise en page des lectures de LIGNES (`pages_en_lignes`) : les réglages par défaut de
 # pdfminer (ceux de `lire_pages`), plus l'analyse du texte posé dans des figures — les encadrés du CRB
-# en sont (sans lui, leurs caractères restent hors de toute boîte).
-LAPARAMS_LIGNES = LAParams(all_texts=True)
+# en sont (sans lui, leurs caractères restent hors de toute boîte), et l'ordre des boîtes par leur
+# emprise (`boxes_flow=None`) : le regroupement par défaut départage deux distances égales par l'adresse
+# mémoire des boîtes, donc change d'un lancement à l'autre (#5366).
+LAPARAMS_LIGNES = LAParams(all_texts=True, boxes_flow=None)
 
 
 class _SansAvisDExtraction(logging.Filter):

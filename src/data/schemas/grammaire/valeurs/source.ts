@@ -67,8 +67,9 @@ export const secondarySourceRefSchema = nommerChamps(z.strictObject({
    *  phrase distinctive…) — distinct de `note` (display-only, jamais vérifié). */
   quote: z.string().optional(),
 }).check(folioSelonLeLivre), { ...metaDesChamps(sourceRefSchema, { exigees: true }), quote: { label: 'citation' } });
-/** Vue TS de `secondarySourceRefSchema` — porté par le champ `alsoIn?: SecondaryRef[]` de toute
- *  entrée multi-emplacement. */
+/** Vue TS de `secondarySourceRefSchema`, que le champ `alsoIn` de toute entrée multi-emplacement porte en liste ; les
+ *  consommateurs de champs la résolvent par son nom (`CIBLES_DE_GRAMMAIRE`, `scripts/guards/lib/fieldConsumerTargets.mjs`).
+ *  @internal */
 export type SecondaryRef = z.infer<typeof secondarySourceRefSchema>;
 
 /**

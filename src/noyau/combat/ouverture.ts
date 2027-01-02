@@ -35,7 +35,7 @@ import { type Catalogue, entreeDe, regleActive } from '../../data/schemas/catalo
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { listeEt } from '../../i18n';
 import { type DepartDeCamp, departsDesCamps } from '../monde/bordsDuPlateau';
-import { fireRoundStartTriggers, tirerLesVents, tirerLeFlux } from './roundHooks';
+import { fireRoundStartTriggers, tirerLesDesDuLieu, tirerLesVents, tirerLeFlux } from './roundHooks';
 import { applySurprise, campEmbusque } from './protection';
 import { bornerLaSequenceOuverte } from '../sequenceOuverte';
 import { suspendActiveCascade } from '../cascade';
@@ -165,6 +165,7 @@ function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<Pend
   commencerLeCombatDe(get, set, battle.combatants.map((c) => c.id));
   if ((regleActive('vents-tourbillonnants', get().catalogue) ?? 'off') !== 'off') tirerLesVents(get, set);
   tirerLeFlux(get, set);
+  tirerLesDesDuLieu(get, set);
   startleOnStormAtCombatStart(get, set);
   if (surprise) (isMerScene(get().scene) ? applyNavalSurprisePosition : applySurprise)(get, set, surprise.surpris, surprise.embusque);
   fireRoundStartTriggers(get, set, auJournalDuCombat(get), 1);

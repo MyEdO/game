@@ -1,6 +1,6 @@
 /** Les runes naines et le Talent qui inversent un jet, sur la donnée du catalogue, jouées par les flux du noyau sous les deux
  *  cœurs : le verbe du joueur au 4e, l'Avantage au 5e, le Désavantage du jet adverse aux deux. DPG 21 l.145 ; DPG 34 l.103,
- *  l.237, l.249, l.337, l.343, l.349, l.361 ; LSS 05 l.61 ; LSS 10 l.55 ; LSS 25 l.37 ; LDB 12 l.42 ; CRB 024 l.50-54 ;
+ *  l.237, l.249, l.337, l.343, l.349, l.361 ; LSS 05 l.59 ; LSS 10 l.55 ; LSS 25 l.37 ; LDB 12 l.42 ; CRB 024 l.50-54 ;
  *  MyEdO/game#7464 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -94,7 +94,7 @@ describe('le jet de l’arme', () => {
     ['rune-maitresse-du-tueur-de-gobelins', undefined, 'gobelins-et-snotlings', 'humain'],
   ] as const;
   describe.each(COEURS)('cœur %s', (coeur) => {
-    it.each(VISEES)('%s : le Test d’attaque contre sa cible s’inverse, contre une autre non (DPG 34 l.103 ; LSS 05 l.61 ; LSS 25 l.37)', (rune, arg, visee, autre) => {
+    it.each(VISEES)('%s : le Test d’attaque contre sa cible s’inverse, contre une autre non (DPG 34 l.103 ; LSS 05 l.59 ; LSS 25 l.37)', (rune, arg, visee, autre) => {
       const attaque = (groupe: string, ...runes: string[]) => {
         const banc = auCombat(coeur, [corps('h', 0, grave('epee', runes, arg), LAME), ennemi('e', 1, null, { groups: [groupe] })], 82);
         banc.setState({ ...attaquePosee({ attackerId: 'h', targetId: 'e', location: null, result: null } as never) });

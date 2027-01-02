@@ -35,7 +35,7 @@ De petite taille, même pour un halfling, Manchettes arbore des cheveux bruns bo
 
 **Compétences :** Athlétisme 46, Escalade 32, Esquive 46, Intuition 42, Métier (Cuisinier) 52, Perception 42, Résistance 42
 
-**Traits :** Arme (couteau de chef ) +5, Taille (Petite)
+**Traits :** Arme (couteau de chef) +5, Taille (Petite)
 
 **Possessions :** couteau de chef, ustensiles de son métier (cuisinier), vêtements de qualité ou en lambeaux, 1d10 pistoles d'argent.
 
@@ -44,13 +44,13 @@ De petite taille, même pour un halfling, Manchettes arbore des cheveux bruns bo
 Cette pièce est équipée de six cellules à barreaux. Les plier nécessite un Test de **Force Très Difficile (-30)**, tandis que crocheter les serrures nécessite un Test de **Crochetage Complexe (-10)**. En fonction de l'intensité de la lutte des Personnages, il est possible qu'ils soient pieds et poings liés, désarmés puis jetés dans ces cellules. Dans ce cas, deux gardes sont assis à une table à l'extérieur des cellules.
 
 
-#### FLÈCHES NOIRES - HORS-LA-LOI (BRONZE 2)
+#### <span id="page-99-0" data-folio="99"></span>FLÈCHES NOIRES - HORS-LA-LOI (BRONZE 2)
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 35 | 40 | 35 | 35 | 30 | 30 | 30  | 30  | 30 | 30  | 12 |
 
-<span id="page-99-0" data-folio="99"></span>**Compétences :** Athlétisme 35, Calme 35, Corps à corps (Base) 45, Discrétion (rural) 35, Intimidation 40, Pari 35, Projectiles (arc) 50, Résistance 40, Résistance à l'alcool 40, Survie en extérieur 35
+**Compétences :** Athlétisme 35, Calme 35, Corps à corps (Base) 45, Discrétion (rural) 35, Intimidation 40, Pari 35, Projectiles (arc) 50, Résistance 40, Résistance à l'alcool 40, Survie en extérieur 35
 
 **Traits :** À distance (Arc) +6 (60), Arme (Hache) +7,
 

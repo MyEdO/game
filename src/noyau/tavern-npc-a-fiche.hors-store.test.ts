@@ -3,9 +3,9 @@
  * valeur nue recopiée.
  *
  * Le RAW authore ce cas deux fois, et c'est un PNJ NOMMÉ qui propose la partie, jamais une abstraction :
- *  · `NADJ 14 l.84` — « Elle jouera une partie de L'Impératrice écarlate avec quiconque lui propose,
+ *  · `NADJ 14 l.82` — « Elle jouera une partie de L'Impératrice écarlate avec quiconque lui propose,
  *    la mise de départ étant d'1 pistole par partie. »
- *  · `EDO 09 l.123` — « il leur propose une partie d'Impératrice Écarlate, un jeu de cartes populaire
+ *  · `EDO 09 l.121` — « il leur propose une partie d'Impératrice Écarlate, un jeu de cartes populaire
  *    dans l'Empire, pour passer le temps. »
  *
  * CE QUE CES TESTS VERROUILLENT : la valeur de Test de l'adversaire est DÉRIVÉE de sa fiche par les
@@ -110,7 +110,7 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     expect(seq.chargeUtile.opponentValue).not.toBe(tavernGameValue(challenger, jeu));
   });
 
-  it('la SCÈNE décide : `tavernGame` sur l’entité déclare le jeu et la mise de départ (patron `NADJ 14 l.84`)', () => {
+  it('la SCÈNE décide : `tavernGame` sur l’entité déclare le jeu et la mise de départ (patron `NADJ 14 l.82`)', () => {
     poseScene([
       pnjDeScene('pnj-plantule', 'Plantule', 55, { id: 'dominos', stakeBrass: 12 }),
       pnjDeScene('pnj-muet', 'Un buveur', 35),
@@ -262,7 +262,7 @@ describe('#1279 S4-b — le PNJ authoré par PRESET (forme réelle de la campagn
 /**
  * LE NOM VIENT DE L'ENTITÉ (L2 #1548) — un PNJ de taverne renommé par l'auteur joue et s'affiche sous
  * SON nom, jamais sous le libellé d'espèce de la fiche qu'il référence. Même invariant que l'infirmerie
- * (`scenarios/arene-flow.hors-store.test.ts` « Prêtre ») : la fiche donne les VALEURS, l'entité donne le NOM — et il
+ * (`projets/jeu-de-role/suites/arene-flow.hors-store.test.ts` « Prêtre ») : la fiche donne les VALEURS, l'entité donne le NOM — et il
  * est résolu par la projection UNIQUE `sceneNpc`, pas recomposé au site.
  */
 describe('L2 #1548 — le PNJ de taverne RENOMMÉ garde son nom', () => {

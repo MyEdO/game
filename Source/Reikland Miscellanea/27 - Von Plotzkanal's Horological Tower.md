@@ -20,9 +20,7 @@ Von Plotzkanal's madness was more than eccentricity. He had been touched by one 
 
 <span id="page-87-0" data-folio="88"></span>Eventually, bent by the machinations of Chaos, the engineer manifested a fragment of Tzeentch's unknowable mind through the Horological Tower. Each incomprehensible movement and bafflingly complex interaction of the mechanisms is an infinitesimal speck of the god's consciousness. To seek to understand the working of the device is to try to comprehend the impossible — madness or destruction are the only possible outcomes for the mortal mind.
 
-Anyone who pays attention to the clock tower notices subtle differences each day. In keeping with its nature, the structure itself is constantly changing inside and out. The clock faces and ornamentation alter their appearance gradually and even the relative positions of external features have swapped or shifted
-
-over the decades. These changes are so gradual that very few people notice — especially as the people of Kemperbad have grown used to the tower and pay it little attention. Some who have foolishly studied the tower have noted the differences, however; a terrible fate surely awaits them.
+Anyone who pays attention to the clock tower notices subtle differences each day. In keeping with its nature, the structure itself is constantly changing inside and out. The clock faces and ornamentation alter their appearance gradually and even the relative positions of external features have swapped or shifted over the decades. These changes are so gradual that very few people notice — especially as the people of Kemperbad have grown used to the tower and pay it little attention. Some who have foolishly studied the tower have noted the differences, however; a terrible fate surely awaits them.
 
 After observing the clock for an hour, there is a 1% chance the mind of Tzeentch briefly touches the observer. For each subsequent hour, the probability increases by 1% — roll again. If the observer stops studying the clock for at least an hour, the chance resets back to 1% and the process begins again.
 

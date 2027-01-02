@@ -93,7 +93,7 @@ describe('le colis (AU2 05 l.5 à l.60)', () => {
   });
 });
 
-describe('Gele et son hôte (AU2 05 l.64 à l.165)', () => {
+describe('Gele et son hôte (AU2 05 l.64 à l.163)', () => {
   it('la confiance de Gele, le mensonge de Leidtragende, et une barque', () => {
     leColis();
     trouverGele();
@@ -131,7 +131,7 @@ describe('Gele et son hôte (AU2 05 l.64 à l.165)', () => {
   });
 });
 
-describe('la nuit (AU2 05 l.95 à l.107, l.167 à l.253)', () => {
+describe('la nuit (AU2 05 l.95 à l.107, l.165 à l.251)', () => {
   it('Hugo prévenu : la veillée, l’ordre mal dit, Leidtragende arrêté, Gele gardée', () => {
     leColis('taverne', 'presser', 'sceaux');
     trouverGele();

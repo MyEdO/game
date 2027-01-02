@@ -45,17 +45,17 @@ describe('la page du jeu de rôle jouée au clic (MyEdO/game#5004)', () => {
   }, 120_000);
 
   it('une règle maison réglée à l’écran titre vaut dans la partie que le joueur ouvre ensuite, et dans ce jeu seul (MyEdO/game#8053)', () => {
-    const REGLE = 'penurie-d-eau';
+    const REGLE = 'penurie-d-eau', LOQUET = `[role="switch"][data-jeu*='"regle","args":["${REGLE}",']`;
     const aLAccueil = (campagne: string) => {
       const vue = ouvrir();
       vue.clic(`[data-geste="${campagne}"]`);
       vue.clic('[data-id="reglages"]');
-      const presse = () => vue.$(`[data-jeu*='"regle","args":["${REGLE}",true]']`)!.getAttribute('aria-pressed');
+      const presse = () => vue.$(LOQUET)!.getAttribute('aria-checked');
       return { ...vue, presse };
     };
     const { page, clic, presse } = aLAccueil('arene');
     expect(presse(), 'la valeur du projet').toBe('false');
-    clic(`[data-jeu*='"regle","args":["${REGLE}",true]']`);
+    clic(LOQUET);
     clic('[data-id="reglages"]');
     expect(presse(), 'la règle réglée').toBe('true');
     clic('[data-id="jouer"]');

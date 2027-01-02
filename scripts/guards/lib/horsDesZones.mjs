@@ -5,7 +5,7 @@ import { couvre } from './couches.mjs';
 
 /** L'outillage hors des zones, chaque clé au sens de `couvre` : les scripts, le relais coop, les workflows, les
  *  actions qu'ils jouent, les configurations de la racine. */
-const OUTILLAGE_HORS_DES_ZONES = Object.freeze(['scripts/', 'server/', '.claude/workflows/', '.github/actions/', 'oxlint.config.mjs', 'oxlint.noms-par-ligne.config.mjs', 'vitest.config.ts']);
+const OUTILLAGE_HORS_DES_ZONES = Object.freeze(['scripts/', 'server/', '.claude/workflows/', '.github/actions/', 'oxlint.config.mjs', 'oxlint.noms-par-ligne.config.mjs', 'oxlint.types.config.mjs', 'vitest.config.ts']);
 
 /** Les dossiers d'un mod (`.claude/skills/<mod>/`, #2278) qui portent son code. */
 export const DOSSIERS_DE_CODE_DE_MOD = Object.freeze(['hooks', 'types', 'tests']);

@@ -189,7 +189,7 @@ describe('lineOfSightCover — murs d\'arête (Scene.walls) bloquent la vue', ()
   });
 });
 
-describe('lineOfSightCover — la portée du voile (EDOC 052 l.31, l.35 ; Lustria 83 l.48)', () => {
+describe('lineOfSightCover — la portée du voile (EDOC 052 l.29, l.33 ; Lustria 83 l.48)', () => {
   const vu = (porteeM: number, x: number) => !lineOfSightCover({ ...scene(9, 1), metresPerTile: 2 }, { x: 0, y: 0 }, { x, y: 0 }, [], { fumee: [], porteeM }, CAT).blocked;
   it('rien ne se voit au-delà de la portée, en mètres à l’échelle de la scène', () => {
     expect([3, 4].map((x) => vu(7, x))).toEqual([true, false]);

@@ -72,13 +72,13 @@ Vous pouvez utiliser Basfond dans **L'Ennemi dans l'Ombre** partout et à tout m
 **Possessions :** arbalète avec 10 carreaux, dague, cape, veste de cuir, vêtements, 44 sous de cuivre (plus 16 pistoles d'argent et 3 couronnes d'or cachées ailleurs)
 
 
-#### CHARLOTTE-SAMANTHA MAIERS — SERGENT PATROUILLEUR HUMAIN (ARGENT 4)
+#### <span id="page-42-0" data-folio="42"></span>CHARLOTTE-SAMANTHA MAIERS — SERGENT PATROUILLEUR HUMAIN (ARGENT 4)
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 55 | 57 | 34 | 42 | 53 | 36 | 37  | 35  | 39 | 41  | 14 |
 
-<span id="page-42-0" data-folio="42"></span>**Compétences :** Chevaucher (Cheval) 51, Commandement 56, Corps à corps (Base) 70, Intuition 68, Intimidation 49, Marchandage 55, Résistance à l'alcool 47, Pari 40, Perception 58, Projectiles (Poudre noire) 72, Projectiles (Arbalète) 67, Ragot 56, Soin aux animaux 45, Subornation 56, Survie en extérieur 45
+**Compétences :** Chevaucher (Cheval) 51, Commandement 56, Corps à corps (Base) 70, Intuition 68, Intimidation 49, Marchandage 55, Résistance à l'alcool 47, Pari 40, Perception 58, Projectiles (Poudre noire) 72, Projectiles (Arbalète) 67, Ragot 56, Soin aux animaux 45, Subornation 56, Survie en extérieur 45
 
 **Traits :** À distance (Pistolet) +8 (20), Arme (Épée et Bouclier) +7, Armure (Veste de cuir et cotte de maille) 2
 

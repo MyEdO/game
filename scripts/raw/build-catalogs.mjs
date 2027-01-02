@@ -1,6 +1,6 @@
 // Construit les catalogues de l'Atlas (docs/raw/<coeur>/catalogue-*.md) en CONCATÉNANT verbatim les chapitres
 // de DONNÉES de la SOURCE Marker propre (tables intactes). Chaque chapitre est cité
-// `<ABBR> NN` → crédité au niveau chapitre par coverage.mjs/reconcile.mjs. #1825 : l'APPARTENANCE
+// `<ABBR> NN` → crédité au niveau chapitre par `coverage.mjs` et `reconcile.mjs`. #1825 : l'APPARTENANCE
 // d'un chapitre à un catalogue est de la DONNÉE (`enCatalogue` de `scripts/raw/chapitres.json`, lue par
 // `livresDeCatalogue`) — ne restent ici que le fichier, le cœur, le titre et la fiche de règles du CATALOGUE,
 // jamais une liste de livres. Une entrée de chapitre porte `ch` ; ses `from`/`to`/`title` optionnels

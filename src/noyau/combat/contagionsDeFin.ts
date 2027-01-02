@@ -281,7 +281,7 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
     steps.push(...etapesDesEpreuves(c.id, decided.aTirer, steps.length, get().catalogue));
     if (decided.corruption) exposes.set(c.id, { c, niveau: decided.corruption, contenue: decided.contenue, ...(affrontee?.niveau === decided.corruption ? { auteurId: affrontee.auteurId } : {}) });
   }
-  // ADE3 70 l.47
+  // ADE3 70 l.45
   for (const { c, niveau, contenue, auteurId } of [...exposes.values()]) for (const lie of liesParLaCorruption(get(), c)) if (!exposes.has(lie.id)) exposes.set(lie.id, { c: lie, niveau, contenue, ...(auteurId === undefined || auteurId === lie.id ? {} : { auteurId }) });
   for (const { c, niveau, contenue, auteurId } of exposes.values()) {
     pousseSi(monos, etapeDExposition(c, { niveau, auteurId }, 'physique', contenue, undefined, get().catalogue));
@@ -292,7 +292,7 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
   // le SAUTE tout court (`openRoundEndCascade`) — divergence MESURÉE (#1265).
   const manual = (id: string) => { const c = actorIn(get(), id); return !!c && surfaceOf(get, c.id) && (partiDebout(c) || !isOutOfAction(c, get().catalogue)); };
   // Le dé d'entretien appartient aussi au héros du groupe resté hors de la file (#253, CRB 038 l.13), celui d'une
-  // Exposition partagée au lié qui n'est pas de la rencontre (ADE3 70 l.47).
+  // Exposition partagée au lié qui n'est pas de la rencontre (ADE3 70 l.45).
   const pilote = (id: string) => {
     const c = porteurParId(get(), id);
     return !!c && surfaceOf(get, id) && (partiDebout(c) || !isOutOfAction(c, get().catalogue));

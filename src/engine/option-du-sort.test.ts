@@ -128,7 +128,7 @@ describe('Une seule clause d’option par Sort (LDB 47 l.17)', () => {
   const livreDuJuge = { ...AUX_ARMES_DE_TEST, 'books.json': [{ ...AUX_ARMES_DE_TEST['books.json'][0], id: 'livre-de-base', abbr: 'LDB' }] };
   const livreJuge = catalogueDeTest(livreDuJuge);
   const lire = (effects: unknown, champs: object = {}, cat = livreJuge) => parserSousCatalogue(sortSchema, {
-    id: 's', type: 'spells', label: 'S', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null,
+    id: 's', type: 'spells', label: 'S', famille: 'arcane', cn: 0, range: null, target: null,
     duration: { kind: 'instant' }, desc: 'Prose de test.', source, effects, ...champs,
   }, cat).error?.issues.map((i) => i.message) ?? [];
   it('admet une échelle répétée au même intervalle et les paliers d’une clause', () => {

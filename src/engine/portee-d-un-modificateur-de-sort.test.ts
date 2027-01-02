@@ -26,7 +26,7 @@ import type { Combatant, ContexteDeTest } from './types';
 
 const cat = catalogueAvec({});
 const hero = (id = 'h', over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({ id, label: id, characteristics: { sociabilite: 40, initiative: 40 }, ...over });
-const [SORT_A, SORT_B] = garanti(livreDe(cat)['spells.json'], 'spells.json', 'liste').filter((s) => s.ecole === 'Magie des Arcanes').map((s) => s.id);
+const [SORT_A, SORT_B] = garanti(livreDe(cat)['spells.json'], 'spells.json', 'liste').filter((s) => s.famille === 'arcane').map((s) => s.id);
 const poser = (c: Combatant, op: object, id = SORT_A, ctx: Partial<OpsCtx> = {}): Combatant => {
   applyOps(c, [op as GameOp], { auteurId: null, idNeuf: idsDeTest, label: id, source: { kind: 'sort', id }, defaultDurationRounds: 3, now: 0, catalogue: cat, ...ctx } as OpsCtx);
   return c;

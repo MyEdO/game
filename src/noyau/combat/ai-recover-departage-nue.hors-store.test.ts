@@ -12,9 +12,9 @@ import { REPLIS_DEUX_CIBLES } from '../../engine/testOppose';
 import { JET_DE_TEST } from '../../engine/tests.testkit';
 import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { Combatant, Difficulty } from '../../engine/types';
+import type { Combatant, Difficulty, Weapon } from '../../engine/types';
 import type { OpposedFreeze } from '../pendings/gels';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from '../monde/sceneCatalogue.testkit';
 import { LIVRE_D_AMBIANCE } from '../monde/ambianceCatalogue.testkit';
 
@@ -59,10 +59,10 @@ const CHARS = (force: number) => ({
   'capacite-de-combat': 40, 'capacite-de-tir': 40, force, endurance: 40, initiative: 30,
   agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30,
 });
-const MELEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
+const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 
 function combatant(p: Partial<Combatant> & { id: string; force: number }): Combatant {
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     label: p.label ?? p.id, camp: p.camp ?? 'groupe',
     characteristics: CHARS(p.force) as never,
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
@@ -70,7 +70,7 @@ function combatant(p: Partial<Combatant> & { id: string; force: number }): Comba
     skills: [], talents: [], traits: [], psychState: [], engagedWith: [], size: 'moyenne',
     fortune: 0, resilience: 0, pos: { x: 1, y: 1 },
     ...p,
-  }) as unknown as Combatant;
+  });
 }
 
 const scene = () =>

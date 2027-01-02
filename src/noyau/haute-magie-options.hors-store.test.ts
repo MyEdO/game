@@ -91,8 +91,8 @@ describe('Options de Surincantation', () => {
   it.each([[5, 1, 0], [97, 0, 1]])('hors combat aux Vapeurs, le Calme de l’option au dé %i : son Test réussi vaut ou non (VDM 75 l.211)', (calme, sonne, aveugle) => {
     const { banc } = combat();
     const jeu = banc.getState;
-    const h = { ...jeu().party[0], activeEffects: [{ label: 'Vapeurs', characteristic: 'agilite', bonus: 0, duration: { scale: 'rounds', left: 9 },
-      testDAgir: { test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } }] } as unknown as Combatant;
+    const h: Combatant = { ...jeu().party[0], activeEffects: [{ label: 'Vapeurs', characteristic: 'agilite', bonus: 0, duration: { scale: 'rounds', left: 9 },
+      testDAgir: { test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } }] };
     banc.setState({ battle: null, mode: 'exploration', party: [h] });
     jeu().incanterLeSort(h.id, SOUS_COMPETENCE.id, h.id);
     jeterLIncantation(jeu());

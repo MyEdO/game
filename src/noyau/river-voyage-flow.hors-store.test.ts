@@ -42,6 +42,10 @@ import { planDeDescente } from './aubeDeVoyage.testkit';
 import { equipageDeBarge, perilsAEchouageCertain } from './descente.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { banc, BE_DE_LA_BARGE, get, launch, malus, rateLaDetection, rouvrirLeBanc, savoirFluvial, set, survenir } from './descenteDuFleuve.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 beforeEach(() => rouvrirLeBanc());
 

@@ -236,7 +236,7 @@
       "ref": [
         "MSR 78 l.19",
         "MSR 78 l.21",
-        "MSR 78 l.25"
+        "MSR 78 l.23"
       ]
     },
     {
@@ -250,8 +250,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 78 l.29",
-        "MSR 78 l.31"
+        "MSR 78 l.27",
+        "MSR 78 l.29"
       ]
     },
     {
@@ -266,8 +266,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 78 l.35",
-        "MSR 78 l.37"
+        "MSR 78 l.33",
+        "MSR 78 l.35"
       ]
     },
     {
@@ -282,8 +282,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 78 l.41",
-        "MSR 78 l.43"
+        "MSR 78 l.39",
+        "MSR 78 l.41"
       ]
     },
     {
@@ -297,8 +297,8 @@
         "coupe"
       ],
       "ref": [
-        "MSR 78 l.47",
-        "MSR 78 l.49"
+        "MSR 78 l.45",
+        "MSR 78 l.47"
       ]
     },
     {
@@ -989,14 +989,14 @@
       "id": "ind2",
       "texte": "Otto Gerber, contre quelques pistoles, révèle que les Blucher font discrètement commerce d'armes naines et que Matthias dirige l'exploitation locale.",
       "ref": [
-        "MSR 78 l.31"
+        "MSR 78 l.29"
       ]
     },
     {
       "id": "ind3",
       "texte": "Frida Bismarck a demandé le matin même à un employé des Blucher s'ils avaient besoin d'un transporteur pour Marienburg et s'est entendu répondre non, ce qui contredit Max, selon qui toutes les barges de la famille sont affectées ailleurs et tous les entrepreneurs indépendants semblent déjà pris.",
       "ref": [
-        "MSR 78 l.49"
+        "MSR 78 l.47"
       ]
     },
     {
@@ -1100,7 +1100,7 @@
       "id": "ind17",
       "texte": "Les autres marchands du Col du Cygne savent que Thierry Ostend est proche des Blucher.",
       "ref": [
-        "MSR 78 l.43"
+        "MSR 78 l.41"
       ]
     },
     {
@@ -1162,7 +1162,7 @@
       "id": "sec7",
       "texte": "Thierry Ostend, affréteur des Blucher, espionne les aventuriers pour Max et lui fait rapport le lendemain.",
       "ref": [
-        "MSR 78 l.43"
+        "MSR 78 l.41"
       ]
     },
     {
@@ -1226,7 +1226,7 @@
       "id": "sec16",
       "texte": "Les Blucher font le commerce d'armes, surtout naines, des Montagnes Noires à Marienburg, sans le crier sur les toits ; selon Otto Gerber, aucun elfe ne traiterait plus avec eux si cela se savait.",
       "ref": [
-        "MSR 78 l.31"
+        "MSR 78 l.29"
       ]
     }
   ],
@@ -1285,7 +1285,7 @@
       "evenement": "Ruairi Roddy revient exposer une nouvelle théorie.",
       "condition": "Si les aventuriers ne le suivent pas, « pour revenir plus tard, encore plus ivre ».",
       "ref": [
-        "MSR 78 l.37"
+        "MSR 78 l.35"
       ]
     },
     {
@@ -1293,7 +1293,7 @@
       "evenement": "Thierry Ostend va faire son rapport à Max et se dispute violemment avec Ruairi Roddy.",
       "condition": "Rapport « sur les quais tôt le lendemain matin » ; dispute « plus tard ».",
       "ref": [
-        "MSR 78 l.43"
+        "MSR 78 l.41"
       ]
     },
     {
@@ -1555,8 +1555,8 @@
       "role": "Marchand du Nord dépouillé par des pirates ; vend ses renseignements sur les Blucher dans un box à rideaux.",
       "motivation": "Gagner de quoi rentrer à bon port, contre pourcentage ou pistoles ; cherche un passage bon marché vers l'aval. Juge les Blucher fiables.",
       "ref": [
-        "MSR 78 l.29",
-        "MSR 78 l.31"
+        "MSR 78 l.27",
+        "MSR 78 l.29"
       ]
     },
     {
@@ -1565,8 +1565,8 @@
       "role": "Client de l'auberge aux théories sur la chute du château (nains, puis hommes-poissons).",
       "motivation": "Régaler quiconque veut bien l'écouter de sa sagesse.",
       "ref": [
-        "MSR 78 l.35",
-        "MSR 78 l.37"
+        "MSR 78 l.33",
+        "MSR 78 l.35"
       ]
     },
     {
@@ -1575,8 +1575,8 @@
       "role": "Affréteur des Blucher chargé de surveiller le groupe et de lui vanter Middenheim ; bavard sous corruption ou menace.",
       "motivation": "Vit pour se quereller ; loyal envers lui seul.",
       "ref": [
+        "MSR 78 l.39",
         "MSR 78 l.41",
-        "MSR 78 l.43",
         "MSR 80 l.21",
         "MSR 80 l.133"
       ]
@@ -1587,8 +1587,8 @@
       "role": "Transporteuse indépendante revenant de Marienburg ; son témoignage contredit la pénurie de barges alléguée par Max.",
       "motivation": "S'intéresse aux nouvelles de l'amont et au transport ; ne crée pas de problèmes.",
       "ref": [
-        "MSR 78 l.47",
-        "MSR 78 l.49"
+        "MSR 78 l.45",
+        "MSR 78 l.47"
       ]
     },
     {
@@ -1902,7 +1902,7 @@
       "texte": "Box à rideaux du Col du Cygne (échange privé avec Otto Gerber)",
       "ref": [
         "MSR 78 l.7",
-        "MSR 78 l.29"
+        "MSR 78 l.27"
       ]
     },
     {
@@ -2103,7 +2103,7 @@
       "nature": "document-verbatim",
       "ref": [
         "MSR 78 l.21",
-        "MSR 78 l.23"
+        "MSR 78 l.21"
       ]
     },
     {
@@ -2111,7 +2111,7 @@
       "texte": "Renseignements d'Otto Gerber sur les Blucher (fiables, Matthias brillant, commerce d'armes naines).",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 78 l.31"
+        "MSR 78 l.29"
       ]
     },
     {
@@ -2119,8 +2119,8 @@
       "texte": "Les deux théories de Ruairi Roddy (les nains, puis les hommes-poissons).",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 78 l.35",
-        "MSR 78 l.37"
+        "MSR 78 l.33",
+        "MSR 78 l.35"
       ]
     },
     {
@@ -2128,7 +2128,7 @@
       "texte": "Débats de Thierry Ostend (arbalète à Altdorf, mutants) et changements de camp.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 78 l.41"
+        "MSR 78 l.39"
       ]
     },
     {
@@ -2136,8 +2136,8 @@
       "texte": "Nouvelles de Frida Bismarck : guerre des prix à Marienburg, refus des Blucher d'un transporteur le matin même.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 78 l.47",
-        "MSR 78 l.49"
+        "MSR 78 l.45",
+        "MSR 78 l.47"
       ]
     },
     {
@@ -2987,7 +2987,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "MSR 78 l.43",
+        "MSR 78 l.41",
         "MSR 80 l.133"
       ]
     },
@@ -3064,7 +3064,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "MSR 78 l.25",
+        "MSR 78 l.23",
         "MSR 80 l.21",
         "MSR 80 l.31",
         "MSR 80 l.35"
@@ -3140,7 +3140,7 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "MSR 78 l.25"
+        "MSR 78 l.23"
       ]
     },
     {

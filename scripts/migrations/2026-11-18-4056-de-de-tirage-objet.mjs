@@ -5,7 +5,7 @@
  *   `"d100"`, `"1d100"`               `{ "n": 1, "sides": 100 }`
  *   `"2d10"`                          `{ "n": 2, "sides": 10 }`
  *
- * Le dé se juge au parse (`deDeTirageSchema`, `src/data/schemas/grammaire/valeurs.ts`).
+ * Le dé se juge au parse (`deDeTirageSchema`, `src/data/schemas/grammaire/`).
  *
  * Entrées : toute clé `die` de `src/data/*.json` (seuls porteurs : aucun document de scène ni scénario n'en porte).
  *

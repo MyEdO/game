@@ -45,6 +45,8 @@ interface Cas {
   readonly fichier: string;
   /** Clé NEUVE que la migration a introduite (`polarite`/`nature`). */
   readonly cleNeuve: string;
+  /** La clé neuve a quitté la donnée depuis : aucune entrée ne la porte. */
+  readonly retiree?: true;
   /** Cardinal EXIGÉ par le script (constante `ATTENDU`). */
   readonly cardinal: number;
   /** Valeurs historiques du scalaire `type`, cyclées pour peupler la fixture. */
@@ -98,6 +100,7 @@ const CAS: readonly Cas[] = [
     script: '2026-08-28-l1b-6e-spells-ecole.mjs',
     fichier: 'spells.json',
     cleNeuve: 'ecole',
+    retiree: true,
     cardinal: 576,
     // `6e` n'a PAS de vocabulaire fermé (l'école est un libellé hérité, 18 valeurs) : il exige une
     // chaîne NON VIDE. Le cas C ci-dessous en tient compte — cf. `collisionne`.
@@ -181,14 +184,14 @@ describe.each(CAS)('migration $script — retouchée pour le `type` d’ENVELOPP
    * « déjà migré ». Le `type` d'enveloppe se DÉRIVE du nom de fichier, comme la partition en fin de
    * fichier — aucune valeur recopiée, aucun cardinal : la donnée grandit, le contrat ne bouge pas.
    */
-  it('la donnée RÉELLE est à l’état d’arrivée : `type` d’enveloppe et clé neuve sur CHAQUE entrée', () => {
+  it('la donnée RÉELLE est à l’état d’arrivée : `type` d’enveloppe et clé neuve sur CHAQUE entrée, ou sur aucune une fois retirée', () => {
     const enveloppe = cas.fichier.replace(/\.json$/, '');
     const entrees = JSON.parse(readFileSync(join(RACINE, 'src', 'data', cas.fichier), 'utf8')) as Record<string, unknown>[];
     expect(entrees.length, `${cas.fichier} est vide : le rejeu n’exercerait plus rien`).toBeGreaterThan(0);
     const horsEnveloppe = entrees.filter((e) => e.type !== enveloppe).map((e) => `${cas.fichier} ${String(e.id)} : type ${JSON.stringify(e.type)}`);
     expect(horsEnveloppe, `entrée(s) au \`type\` ≠ ${JSON.stringify(enveloppe)} :\n${horsEnveloppe.slice(0, 10).join('\n')}`).toEqual([]);
-    const sansCleNeuve = entrees.filter((e) => !(cas.cleNeuve in e)).map((e) => `${cas.fichier} ${String(e.id)}`);
-    expect(sansCleNeuve, `entrée(s) sans \`${cas.cleNeuve}\` :\n${sansCleNeuve.slice(0, 10).join('\n')}`).toEqual([]);
+    const ecarts = entrees.filter((e) => cas.cleNeuve in e === (cas.retiree === true)).map((e) => `${cas.fichier} ${String(e.id)}`);
+    expect(ecarts, `entrée(s) ${cas.retiree ? 'avec' : 'sans'} \`${cas.cleNeuve}\` :\n${ecarts.slice(0, 10).join('\n')}`).toEqual([]);
   });
 });
 

@@ -9,19 +9,19 @@ import type { FlowKey } from './flowVerbs';
 import type { Combatant } from '../engine/types';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { cleDeFixture } from './noyau.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { dataLabel } from '../data/schemas/dataLabel';
 
-export const HERO: Combatant = blessuresSurLeProfil({
-  id: 'H', name: 'H', label: 'Héros', camp: 'groupe',
+export const HERO: Combatant = combattantDeTest({
+  id: 'H', label: 'Héros', camp: 'groupe',
   characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: ELAN_NUL, conditions: [], traumas: [],
-  resilience: 3, fortune: 2, weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }], items: [],
+  resilience: 3, fortune: 2, weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 5 }, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 5 }], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
-}) as unknown as Combatant;
-export const FOE = { ...HERO, id: 'E', label: 'Ennemi', camp: 'ennemis', pos: { x: 1, y: 0 } } as unknown as Combatant;
+});
+export const FOE = combattantDeTest({ ...HERO, id: 'E', label: 'Ennemi', camp: 'ennemis', pos: { x: 1, y: 0 } });
 
 const T = 45; // cible de toutes les fixtures
 export const PERDANT = 99; // > cible ET dans la bande d'échec auto (LDB 12 l.28)

@@ -1,4 +1,4 @@
-import { maladieAuxDes } from '../engine/maladie.testkit';
+import { maladieAuxDes, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { projeterLesEtats, perteSansCritique } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -37,6 +37,9 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { sourceDeLaGraine } from './rollSeam';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { Possession } from '../engine/possession';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 import { poserLInventaire } from '../engine/items/pose';
 import { emptyScene } from './monde/sceneNeuve';
 
@@ -83,7 +86,7 @@ describe('coutures du héros en combat (#2312)', () => {
     const effets = [
       { type: 'giveTrapping', objet: { id: 'corde' }, heroId: id },
       { type: 'learnSpell', spell: { id: 'sommeil' }, heroId: id },
-      { type: 'inflictDisease', disease: 'vers-de-carie', heroId: id },
+      { type: 'inflictDisease', disease: 'vers-de-test', heroId: id },
       { type: 'inflictTrauma', trauma: { id: 'fracture-bras-mineure' }, location: 'brasD', heroId: id },
       { type: 'giveSin', amount: 1, heroId: id },
       { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
@@ -105,11 +108,11 @@ describe('coutures du héros en combat (#2312)', () => {
   it('les handlers tirent leurs dés comme le corps de base : flux RNG inchangé', () => {
     const cat = catalogueDuBanc({ 'psycho-acquisition-optionnelle': true });
     banc.recomposer(cat);
-    let id = combat(); seedBattleRng(4242); jouer({ type: 'inflictDisease', disease: 'vers-de-carie', heroId: id });
+    let id = combat(); seedBattleRng(4242); jouer({ type: 'inflictDisease', disease: 'vers-de-test', heroId: id });
     draineEtapes(banc.getState, 9);
-    const nouvD = [cbt(id).diseases?.find((d) => d.id === 'vers-de-carie'), tirages()];
+    const nouvD = [cbt(id).diseases?.find((d) => d.id === 'vers-de-test'), tirages()];
     combat(); seedBattleRng(4242);
-    expect(nouvD).toEqual([maladieAuxDes('vers-de-carie', battleRng()), tirages()]);
+    expect(nouvD).toEqual([maladieAuxDes('vers-de-test', battleRng()), tirages()]);
 
     for (const graine of [1, 2, 3, 5, 8]) {
       id = combat(); seedBattleRng(graine); jouer({ type: 'ambitionLost', heroId: id });

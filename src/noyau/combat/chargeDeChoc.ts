@@ -72,7 +72,7 @@ export function ouvrirLaChargeDeChoc(
 ): boolean {
   const { battle, scene, catalogue: cat } = get();
   const monture = battle && mountOf(battle, chargeur);
-  if (!battle || !scene || !chargeur.pos || !monture || !traitCapability(monture.traits, 'chargeDeChoc', cat)) return false;
+  if (!battle || !scene || !chargeur.pos || !monture || !traitCapability(monture, 'chargeDeChoc', cat)) return false;
   const pas = enPas(scene, chemin);
   const heurt = premierHeurt(scene, monture, pas, renversables(battle, chargeur, monture, [cible.id], cat), cat);
   if (!heurt) return false;

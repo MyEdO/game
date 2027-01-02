@@ -189,7 +189,7 @@ function casesDuCampDuGroupe(s: VisionInput, cat: Catalogue): string[] {
  */
 export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly Combatant[], pos: PointVu, cat: Catalogue): Viewer {
   const mpt = sceneMetresPerTile(scene);
-  const seesInDark = porteurs.some((c) => traitSeesInDark(c.traits, cat));
+  const seesInDark = porteurs.some((c) => traitSeesInDark(c, cat));
   let porteeM = 0;
   let extensionM = 0;
   for (const c of porteurs) {

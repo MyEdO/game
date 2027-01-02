@@ -25,7 +25,7 @@ Outre son bar à cocktails particulièrement bien fourni, l'Âne Rieur est aussi
 ### VICTIMES DE LA MODE
 
 - Les jeunes femmes de Middenheim ont commencé à porter un nouvel accessoire à la mode : des pendentifs avec monture en étain et incrustation en verre en forme de griffe crochue. Un Personnage avec le Talent *Seconde vue* peut effectuer un Test de **Perception Très Difficile (-30)**. En cas de réussite, il remarque une légère aura de magie noire. Ces pendentifs sont en fait fabriqués et vendus par les Mangeurs du Monde dans le cadre de leur plan alambiqué pour faire revenir la liche Babrakkos à la vie.
-- L'une des satires jouées au cabaret de l'Âne Rieur sousentend que le Petit Roi connu comme « l'Homme » est en réalité le baron Heinrich en personne. Ceci n'a, bien entendu, aucun sens, mais un Baron étranger s'est récemment rendu incognito à Middenheim, et y a agi en secret dans l'espoir de s'y constituer un réseau d'espionnage. Si les Personnages se penchent sur cette rumeur, ils finiront par découvrir bien plus que ce à quoi ils s'attendaient.
+- L'une des satires jouées au cabaret de l'Âne Rieur sous-entend que le Petit Roi connu comme « l'Homme » est en réalité le baron Heinrich en personne. Ceci n'a, bien entendu, aucun sens, mais un Baron étranger s'est récemment rendu incognito à Middenheim, et y a agi en secret dans l'espoir de s'y constituer un réseau d'espionnage. Si les Personnages se penchent sur cette rumeur, ils finiront par découvrir bien plus que ce à quoi ils s'attendaient.
 
 
 <span id="page-93-0" data-folio="91"></span>### **Le Morrspark**

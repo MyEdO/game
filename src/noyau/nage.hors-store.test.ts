@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { remplacerLesEntrees, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { faitsDe } from '../engine/faits';
 import type { Coeur } from '../engine/modeleDeProgression';
@@ -44,11 +44,11 @@ const LIVRE = {
 const CATALOGUES: Record<Coeur, Catalogue> = { '4e': composer(LIVRE, { regles: {} }), '5e': composer(LIVRE, JEU_DE_TEST_5E.composition) };
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 };
-const NAGEUR = { skills: [{ id: 'natation', characteristic: 'force', advances: 10 }] };
-const C = (camp: 'groupe' | 'ennemis', id: string, pos: { x: number; y: number }, over: object = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos, movement: 4, characteristics: CHARS,
+const NAGEUR = { skills: [{ id: 'natation', characteristic: 'force', advances: 10 }] } satisfies SurchargeDeCombattant;
+const C = (camp: 'groupe' | 'ennemis', id: string, pos: { x: number; y: number }, over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
+  id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos, movement: 4, characteristics: CHARS,
   weapons: [], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(20), advantage: elanFixe(0), engagedWith: [], psychState: [], ...over,
-}) as unknown as Combatant);
+});
 
 interface Champ { banc: Banc; cat: Catalogue; b: () => NonNullable<ReturnType<Banc['getState']>['battle']>; ici: (id: string) => Combatant }
 /** Un combat ouvert au cœur `coeur`, au tour du premier de `combattants`, chacun posé sur `scene`. */
@@ -223,7 +223,7 @@ describe('Rattraper le sauteur (CRB 032 l.21)', () => {
     s.layers.push({ z: 1, tiles: Array.from({ length: 15 }, (_, i) => (vide(i) ? 'vide' : 'plancher')), height: Array.from({ length: 15 }, (_, i) => (vide(i) ? 0 : 4)) });
     return s;
   }
-  const ATHLETE = { skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 20 }] };
+  const ATHLETE: SurchargeDeCombattant = { skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 20 }] };
   const rattrapeur = (coeur: Coeur, ...autres: Combatant[]) => {
     const c = champ(coeur, [C('groupe', 'h', { x: 1, y: 1 }, { movement: 8 }), ...autres], gouffre());
     for (const x of c.b().combatants) x.pos = { ...x.pos!, z: 1, h: 4 };

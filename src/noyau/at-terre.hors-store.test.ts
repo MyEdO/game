@@ -11,6 +11,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -40,10 +41,10 @@ describe('0 PB → État À Terre, MÊME sur overkill/Critique (LDB 18 l.15)', (
     H.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 } as never;
     banc.setState({ battle: { ...banc.getState().battle! } });
     // Touche NON-critique mais qui dépasse les PB courants (overkill 7) → Blessure critique + À Terre.
-    const res: AttackResult = {
-      hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 10, woundsLost: 10,
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 40, netSL: 2, location: 'corps', damage: 10, woundsLost: 10,
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    };
+    }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res, { suite: { passe: PASSE } });
     draineCascade(banc.getState); // la sévérité du Critique se tire DANS la fenêtre (#1426)
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
@@ -58,10 +59,10 @@ describe('0 PB → État À Terre, MÊME sur overkill/Critique (LDB 18 l.15)', (
     poserLesBlessures(H, blessuresDeBase(12, 5, H));
     H.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 } as never;
     banc.setState({ battle: { ...banc.getState().battle! } });
-    const res: AttackResult = {
-      hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 5, woundsLost: 5,
+    const res: AttackResult = naitreLaTouche({
+      attackerRoll: 40, netSL: 1, location: 'corps', damage: 5, woundsLost: 5,
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    };
+    }, 'gardee');
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res, { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.wounds.current).toBe(0);

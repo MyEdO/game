@@ -43,7 +43,7 @@ import { constructionsReserveesDuCorpus, recopieDeCanon } from './canonUnique.mj
 import { EXTENSIONS_DE_SCRIPT } from './dialecte.mjs'
 import { RACINES_PRESENTES } from './racinesPresentes.mjs'
 import { porteDeTousLesProjets } from './porteDesProjets.mjs'
-import { estRetenu, readCorpus, sAppliqueA, viderCorpus } from './sourceCorpus.mjs'
+import { estRetenu, readCorpus, sAppliqueA, sitesHorsFoyer, viderCorpus } from './sourceCorpus.mjs'
 
 /** La même racine que celle contre laquelle `sourceCorpus.mjs` normalise ses clés. */
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)).replace(/[\\/]$/, '')
@@ -352,6 +352,14 @@ test('REFUS DU VIDE : la vacuité se mesure PAR BASE — une base vide ne se cac
     viderCorpus()
     rmSync(racine, { recursive: true, force: true })
   }
+})
+
+test('SITES HORS FOYER : les fautes hors du foyer, à leur ligne, et les foyers sans site', () => {
+  const fichiers = [{ rel: 'src/a.ts', text: 'x' }, { rel: 'src/b.ts', text: 'x' }, { rel: 'src/c.ts', text: '' }]
+  const scan = (rel, text) => (text === 'x' ? [{ line: 3 }] : [])
+  assert.deepEqual(sitesHorsFoyer(fichiers, { foyer: 'src/a.ts' }, scan), { fautes: ['src/b.ts:3'], foyersMuets: [] })
+  assert.deepEqual(sitesHorsFoyer(fichiers, { foyer: ['src/a.ts', 'src/c.ts', 'src/z.ts'], domaine: () => false }, () => [{}]), { fautes: [], foyersMuets: ['src/z.ts'] })
+  assert.deepEqual(sitesHorsFoyer(fichiers, {}, (rel) => (rel === 'src/c.ts' ? [{}] : [])), { fautes: ['src/c.ts'], foyersMuets: [] })
 })
 
 test('PÉRIMÈTRE D’UNE DÉCLARATION : hors du foyer et dans le domaine, `sAppliqueA` applique ; sinon non', () => {

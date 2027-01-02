@@ -70,7 +70,7 @@ function ditAvecSonSaut(acte: string, ctx: ActionCtx, def: ActionDef): string {
   const { test, chute } = saut;
   const dit = { acte, test: garanti(testSkillLabel(test, cat), def.id, 'Compétence du saut'), difficulte: difficultyText(test.difficulty) };
   if (!chute) return t('offre.grimper', dit);
-  const ensuite = monture && (monture.riderId ? 'monture-montee' : isSkittishMount(monture.traits, cat) ? 'monture-nerveuse' : undefined);
+  const ensuite = monture && (monture.riderId ? 'monture-montee' : isSkittishMount(monture, cat) ? 'monture-nerveuse' : undefined);
   const suite = ensuite && testDeRegle('sauter-en-marche', ensuite, cat);
   return t(!suite ? 'offre.saut' : ensuite === 'monture-montee' ? 'offre.saut.contreLeCavalier' : 'offre.saut.nerveuse', {
     ...dit, distance: t('distance.metres', { m: chute }),

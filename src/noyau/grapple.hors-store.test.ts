@@ -26,16 +26,17 @@ import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { COND } from '../engine/etatsNommes';
 import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 // Empoignade (Issue #42.1, LDB 14 l.157/159/167).
 
-const hitRes: AttackResult = {
-  hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 8, woundsLost: 8,
+const hitRes: AttackResult = naitreLaTouche({
+  attackerRoll: 40, netSL: 2, location: 'corps', damage: 8, woundsLost: 8,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-};
+}, 'gardee');
 const missRes: AttackResult = {
   hit: false, attackerRoll: 80, netSL: 0, damage: 0, woundsLost: 0,
   critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST,

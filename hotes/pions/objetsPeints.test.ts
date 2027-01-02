@@ -11,11 +11,12 @@ import { ICONES_DE_L_ACCUEIL } from '../../src/hote/accueil';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { pointsDuDessin } from './etendueDuDessin';
 import { objetPeint } from './objetsPeints';
+import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 
 const CAT = catalogueDuProcessus();
 const sorts = collectionDuCatalogue('spells', CAT);
 /** Un lanceur que `talents` font prier. */
-const lanceur = (...talents: { talentId: string; spec: string; times: number }[]): Combatant => ({ id: 'l', talents, traits: [], items: [], conditions: [] }) as unknown as Combatant;
+const lanceur = (...talents: { talentId: string; spec: string; times: number }[]): Combatant => combattantDeTest({ id: 'l', talents, traits: [], items: [], conditions: [] });
 
 describe('les objets peints', () => {
   it('chaque action du combat a le sien', () => {

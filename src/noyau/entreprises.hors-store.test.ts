@@ -122,7 +122,7 @@ import { emptyScene } from './monde/sceneNeuve';
 /** Le choix d'un palier tranché `cle` (`oui` : la sanction ; `non` : la Faveur). */
 const auPalier = (cle: 'oui' | 'non'): ChoisitCle => (e) => (e.kind === 'choixDeFlux' ? cle : undefined);
 /** Ce que la compagnie du groupe paie, en sous, pour `jours` jours de repos de clôture sans la règle `argent-a-gaspiller`.
- *  LDB 57 l.36 ; MyEdO/game#7129 */
+ *  LDB 58 l.36 ; MyEdO/game#7129 */
 const reposPaye = (banc: Banc, jours: number) => jours * banc.getState().party.reduce((n, h) => n + coutDUnJour(h, banc.getState().catalogue), 0);
 const competence = (banc: Banc, id: string) => refLabel('skills', { id }, undefined, banc.getState().catalogue);
 

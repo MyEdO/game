@@ -53,7 +53,7 @@ const quartier = (v: VilleDuGuide, a: AdresseDeVille) => (a.lieu !== undefined &
 
 /** Les lignes de l'onglet `onglet` que retient `cherche`, sous leurs rubriques. */
 export function rubriquesDuGuide(v: VilleDuGuide, onglet: OngletDuGuide, cherche: string): RubriqueDuGuide[] {
-  const mots = pourLeFiltre(cherche.trim()), retenu = (...textes: unknown[]) => pourLeFiltre(textes.filter((x) => x !== undefined).join(' ')).includes(mots);
+  const mots = pourLeFiltre(cherche.trim()), retenu = (...textes: (string | number | undefined)[]) => pourLeFiltre(textes.filter((x) => x !== undefined).join(' ')).includes(mots);
   if (onglet === 'vues') return rubriques(v.panoramas.filter((p) => retenu(p.nom)), () => 'Points de vue', (p) => ({ cle: CLES.vue(p.id), nom: p.nom }));
   if (onglet === 'habitants') return rubriques(rencontres(v).filter(({ fiche }) => retenu(fiche.nom, fiche.metier)), () => 'Habitants', (h) => ligneDHabitant(h));
   const parQuartier = rubriques(v.adresses.filter((a) => retenu(a.numero, a.nom, quartier(v, a))), (a) => quartier(v, a), ligneDAdresse(v)), aPart = ({ titre }: RubriqueDuGuide) => Number(titre === HORS_DES_QUARTIERS);

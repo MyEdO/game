@@ -26,7 +26,7 @@ import type { Scene, SceneEntity } from './monde/scene';
 import { arena } from './mapSpec';
 import { contractDisease } from '../engine/disease';
 import { creerPartie } from './partie';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { registerScene } from './monde/registreDesScenes';
 
 const SOURCE = { book: 'livre-de-base', page: 302 };
@@ -61,7 +61,7 @@ export const catalogueDuLieu = (composition?: Parameters<typeof catalogueAvec>[1
     { id: ECHOPPE, type: 'lieux-services', label: 'Échoppe de test' },
     { id: CASERNE, type: 'lieux-services', label: 'Caserne de test', nourritLesSiens: true },
   ],
-  'maladies.json': [maladieATestQuotidien('maladie-difficile-de-test', 'difficile'), maladieATestQuotidien('maladie-tres-difficile-de-test', 'tresDifficile')],
+  'maladies.json': [...MALADIES_DE_TEST, maladieATestQuotidien('maladie-difficile-de-test', 'difficile'), maladieATestQuotidien('maladie-tres-difficile-de-test', 'tresDifficile')],
 }, composition);
 export const CATALOGUE = catalogueDuLieu();
 const sorte = (id: string) => ({ id: idDeFixtureSousCatalogue('serviceDeLieu', id, undefined, CATALOGUE) });
@@ -210,7 +210,7 @@ export function campe(membres: Combatant[], d100: readonly number[], catalogue?:
 export const GUERISON = [{ id: 'guerison', advances: 10, characteristic: 'intelligence' as const }];
 export const ENTREES = { ...ENTREES_DU_BANC, catalogue: CATALOGUE };
 
-export const malade = (id: string, p: Partial<Combatant> = {}) => hero(id, { diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!], ...p });
+export const malade = (id: string, p: Partial<Combatant> = {}) => hero(id, { diseases: [contractDisease('infection-de-test', { incubation: 'instant', duration: enJours(6) })!], ...p });
 
 /** Une sœur de la scène à Guérison, qui veille les malades. */
 const SOEUR: SceneEntity = {

@@ -42,7 +42,7 @@ Si chacun est visé dans un esprit généreux et sincère sur une mélodie entra
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 33 | 31 | 31 | 31 | 37 | 58 | 59  | 53  | 34 | 59  | 12 |
 
-**Compétences :** Art (Écriture) 69, Athlétisme 63, Calme 37, Charme 79, Divertissement (Comédie) 79, Escamotage 69, Langue (Bretonnien 56, Kislevite 56), Marchandage 69, Musicien (Balalaïka) 79, Ragot 79, Représentation ( Jonglage) 68, Résistance à l'alcool 41
+**Compétences :** Art (Écriture) 69, Athlétisme 63, Calme 37, Charme 79, Divertissement (Comédie) 79, Escamotage 69, Langue (Bretonnien 56, Kislevite 56), Marchandage 69, Musicien (Balalaïka) 79, Ragot 79, Représentation (Jonglage) 68, Résistance à l'alcool 41
 
 **Talents :** Artiste, Destinée (*En défiant le couvre-feu, tu trouveras qu'être spirituel est une vertu surfaite*), Imitation, Orateur, Oreille absolue, Perspicace, Sociable
 
@@ -88,9 +88,9 @@ Rosanna vit aux deux étages supérieurs. Des journaux et des souvenirs d'ancien
 - Lorsque les affaires de Rosanna impliquent des suspects de premier plan, Johann fait inviter ses cibles à des fêtes prestigieuses dont ils pourront ramener des souvenirs susceptibles d'être examinés ultérieurement. La réputation de Rosanna l'empêche souvent d'enquêter directement. Elle peut demander de l'aide aux Personnages qui font preuve de tact et de talent dans l'investigation.
 - Rosanna avait pour habitude d'envoyer les suspects de crimes de sang à Harald, mais elle trouve que son application de la justice de rue entre en contradiction avec ses notions plus mesurées de réhabilitation. Elle envisage de monter sa propre équipe pour battre le garde à son propre jeu.
 
-# NOUVELLE COMPÉTENCE : LA PSYCHOMÉTRIE
+# <span id="page-63-0" data-folio="61"></span>NOUVELLE COMPÉTENCE : LA PSYCHOMÉTRIE
 
-<span id="page-63-0" data-folio="61"></span>La Psychométrie est une capacité innée chez une infime minorité d'humains. Il n'est pas évident de maîtriser cette compétence et nombre de ceux qui la possèdent sont rendus fous par leur don. Grâce à cette capacité, une personne peut expérimenter des visions et des sensations relatives à un événement récent ou aux pensées non exprimées par une autre personne. Cette Compétence est basée sur l'Intelligence et pour l'utiliser, la personne doit soit se trouver dans un lieu associé à un événement, soit toucher un objet associé à un événement ou une personne dont elle cherche à lire les pensées.
+La Psychométrie est une capacité innée chez une infime minorité d'humains. Il n'est pas évident de maîtriser cette compétence et nombre de ceux qui la possèdent sont rendus fous par leur don. Grâce à cette capacité, une personne peut expérimenter des visions et des sensations relatives à un événement récent ou aux pensées non exprimées par une autre personne. Cette Compétence est basée sur l'Intelligence et pour l'utiliser, la personne doit soit se trouver dans un lieu associé à un événement, soit toucher un objet associé à un événement ou une personne dont elle cherche à lire les pensées.
 
 Le tableau suivant doit être consulté chaque fois qu'un Test de Compétence en **Psychométrie** est effectué. La colonne « Général » donne des conseils généraux, tandis que la colonne « Scène de crime » donne un exemple concret de réalisation du Test sur le lieu d'un meurtre qui s'est produit récemment. Le meurtre en question a eu lieu la veille au soir et décrit l'assassinat d'un pirate par un marin enragé.
 

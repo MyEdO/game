@@ -65,5 +65,5 @@
 | Garde Teutogen, La 47                      | Potion d'ivresse 75                      |                                                   |
 | Gardes and cultistes 97                    | Préparatifs 22                           |                                                   |
 | Geôlier, Le 96                             | Prêtres du Loup Hurlant, Les 45          |                                                   |
-| Golthog31, 122                             | Puits du village 104                     |                                                   |
+| Golthog 31, 122                             | Puits du village 104                     |                                                   |
 | Gräber 113                                 |                                          |                                                   |

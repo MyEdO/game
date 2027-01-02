@@ -161,7 +161,7 @@ function noeudDeSortACaster(): NoeudTest {
 }
 
 /** Une scène JOUET portant la feuille à valider sous un déclencheur — le chemin d'un contenu authoré.
- *  Les 4 projets LIVRÉS sont tenus au même contrat par `scenes/bundled-projects.test.ts` (zéro erreur). */
+ *  Les 4 projets LIVRÉS sont tenus au même contrat par `projets/jeu-de-role/suites/bundled-projects.test.ts` (zéro erreur). */
 function sceneAvecFeuille(effet: Effect): Scene {
   const s = emptyScene('scene-test', 5, 5);
   s.id = 'sonde-1874';

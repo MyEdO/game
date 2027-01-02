@@ -245,7 +245,7 @@ export const enrolesPar = (s: EnJeu, { nombre }: Captif, heros: Combatant, dr = 
  *  siens, fait `fideles`. LDB 09 l.124 */
 function jugerLEnrolement(get: Get, set: SetFn, step: CascadeStep): void {
   const s = get();
-  const c = captifDe(s, String(step.meta?.captif));
+  const c = captifDe(s, garanti(step.meta?.captif, step.id, 'captif'));
   const [compagnie] = garanti(step.meta?.compagnies, step.id, 'compagnie qui enrôle');
   if (!c || !compagnieParId(s, compagnie)) return;
   const jet = garanti(step.result, step.id, 'jet de l’enrôlement');

@@ -9,7 +9,7 @@ import { planDeLaCarte, trajetEnEntite, expeditionEnEntite, domaineSurPlace } fr
 import { typeDuChoix } from './interlude';
 
 /** Le titre d'une affiche de recrutement, et son annonce ; dite par des Signes secrets, leur nom, et trois mots au plus.
- *  EDO 09 l.127-141 ; LDB 09 l.500 */
+ *  EDO 09 l.125-139 ; LDB 09 l.500 */
 export const titreDeLAffiche = ({ metier, signes, proposee }: AfficheEnVue): string => (signes !== null && !proposee ? signes : t('ecran.preparatifs.onRecherche', { metier }));
 export const annonceDeLAffiche = ({ metier, vers, parJour, contact, lieu, signes, proposee }: AfficheEnVue): string => {
   if (signes !== null && !proposee) return t('ecran.preparatifs.signe', { metier, lieu });

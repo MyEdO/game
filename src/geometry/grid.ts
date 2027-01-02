@@ -1,6 +1,6 @@
 /**
  * GRILLE DE CASES projetée (#1176, P3-3 puis P3-5b) — les LIMITES de cases, en traits, dans le repère
- * de projection du plateau. Fonction PURE, sans DOM ni React : elle vit ici, sous l'éditeur ET sous le
+ * de projection du plateau. Fonction PURE, sans DOM : elle vit ici, sous l'éditeur ET sous le
  * rendu de jeu, parce que ses DEUX consommateurs en dépendent (la surcouche d'AUTEUR de l'éditeur,
  * la surcouche TACTIQUE de la vue du dessus) et qu'aucun des deux n'a à
  * dépendre de l'autre.
