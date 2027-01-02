@@ -21,7 +21,7 @@ import {
 } from '../../src/noyau/index';
 import { CHAMP_DE_L_OEIL, type BaseServie, type Reglages, type Servis } from './immersion/contrat';
 import { PRES_DE_L_OEIL } from './lumiere';
-import { monterObjetTenu, reglerVisibiliteDePrise } from './objetTenu';
+import { animerPrise, monterObjetTenu, reglerVisibiliteDePrise } from './objetTenu';
 import { poseDeLaVue, type VueDeLOeil } from './oeil';
 
 type VueDuBestiaire = VueDeLOeil & { comparaison?: Map<string, Vector3> };
@@ -148,8 +148,9 @@ export async function poserLeBestiaire(
       const prises = objets.map(([prise, objet]) => {
         const cible = base.prises?.[prise];
         if (!cible?.os) throw new Error(`Prise ${prise} absente du porteur : ${base.modele}`);
-        const pieces = monterObjetTenu(corps, sources.get(objet.fichier)!.scene, objet.source, cible);
-        return { pieces, fin: objet.fin };
+        const modele = sources.get(objet.fichier)!;
+        const pieces = monterObjetTenu(corps, modele.scene, objet.source, cible);
+        return { pieces, fin: objet.fin, deformer: animerPrise(pieces, modele.animations, clip.name) };
       });
       const mouvement = new AnimationMixer(corps);
       const action = mouvement.clipAction(clip).play();
@@ -160,7 +161,11 @@ export async function poserLeBestiaire(
       action.time = (instant?.phase ?? depart) * clip.duration;
       const avancer = (dt: number) => {
         mouvement.update(dt);
-        for (const { pieces, fin } of prises) reglerVisibiliteDePrise(pieces, instant?.phase ?? action.time / clip.duration, fin);
+        const progression = instant?.phase ?? action.time / clip.duration;
+        for (const { pieces, fin, deformer } of prises) {
+          reglerVisibiliteDePrise(pieces, progression, fin);
+          deformer?.(progression);
+        }
       };
       avancer(0);
       return { mouvement, avancer };

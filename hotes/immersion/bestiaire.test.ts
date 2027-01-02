@@ -2,7 +2,7 @@ import { AnimationClip, Bone, BoxGeometry, Group, Mesh, MeshStandardMaterial, Nu
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { expect, it, vi } from 'vitest';
 import { poserLeBestiaire } from './bestiaire';
-import { monterObjetTenu } from './objetTenu';
+import { animerPrise, monterObjetTenu } from './objetTenu';
 import type { BaseServie } from './immersion/contrat';
 import { poseDeLaVue } from './oeil';
 import { PRES_DE_L_OEIL } from './lumiere';
@@ -96,6 +96,46 @@ it('transporte le rigide dégainé entre les prises et le laisse suivre le poign
   expect(monte.getWorldPosition(new Vector3()).y - avant.y).toBeCloseTo(2.25);
   vie!.demonter();
   expect(detruire).toHaveBeenCalledOnce();
+});
+
+it('synchronise les formes de la prise au geste du porteur sans entraîner les autres copies', async () => {
+  const origine = Object.assign(new Bone(), { name: outil.source.os });
+  const paume = Object.assign(new Bone(), { name: prises.main.os });
+  const geometrie = new BoxGeometry();
+  geometrie.morphAttributes.position = [geometrie.attributes.position.clone()];
+  const corde = new Mesh(geometrie), arc = new Group().add(corde);
+  arc.name = 'arc';
+  const objet = new Group().add(origine.add(arc)), scene = new Group().add(paume);
+  const animations = [
+    new AnimationClip('repos', 2, [new NumberKeyframeTrack(corde.uuid + '.morphTargetInfluences', [0, 2], [1, 0])]),
+    new AnimationClip('souffle', 2, [
+      new NumberKeyframeTrack(corde.uuid + '.morphTargetInfluences', [0, 2], [0, 1]),
+      new NumberKeyframeTrack('arc.position[x]', [0, 2], [20, 40]),
+    ]),
+    new AnimationClip('fixe', 2, [new NumberKeyframeTrack('ailleurs.morphTargetInfluences', [0, 2], [0, 1])]),
+  ];
+  vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockImplementation(async (fichier) =>
+    (fichier === outil.fichier ? { scene: objet, animations } : { scene, animations: [new AnimationClip('souffle', 1, [])] }) as GLTF);
+  const ensemble = new Group();
+  const vie = await poserLeBestiaire(etat, new Map([['bete', { ...base, prises }]]), ensemble, () => 0, { equipement });
+  const monte = ensemble.getObjectByName('arc')!;
+  const copie = monterObjetTenu(paume, objet, outil.source, prises.main);
+  const poids = (piece: typeof monte) => (piece.children[0] as Mesh).morphTargetInfluences;
+  expect(animerPrise(copie, animations, 'absent')).toBeUndefined();
+  expect(animerPrise(copie, animations, 'fixe')).toBeUndefined();
+  const deformer = animerPrise(copie, animations, 'souffle')!;
+  const position = copie[0].position.clone();
+  for (const phase of [0, 0.5, 1, 0.25]) {
+    deformer(phase);
+    expect(poids(copie[0])).toEqual([phase]);
+    expect(copie[0].position).toEqual(position);
+    expect(poids(monte)).toEqual([0]);
+  }
+  vie!.avancer(0.5);
+  expect(poids(monte)).toEqual([0.5]);
+  expect(poids(copie[0])).toEqual([0.25]);
+  expect(corde.morphTargetInfluences).toEqual([0]);
+  vie!.demonter();
 });
 
 it('charge un même rigide une seule fois et le monte en deux exemplaires indépendants', async () => {

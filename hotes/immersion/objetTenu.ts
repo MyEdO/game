@@ -1,4 +1,4 @@
-import { type Bone, Euler, Matrix4, type Mesh, type Object3D, type SkinnedMesh } from 'three';
+import { AnimationClip, AnimationMixer, type Bone, Euler, Matrix4, type Mesh, type Object3D, PropertyBinding, type SkinnedMesh } from 'three';
 
 const estOs = (o?: Object3D): o is Bone => !!o && 'isBone' in o && o.isBone === true;
 const estMesh = (o: Object3D): o is Mesh => 'isMesh' in o && o.isMesh === true;
@@ -26,14 +26,44 @@ export function monterObjetTenu(porteur: Object3D, objet: Object3D, source: Atta
   if (!pieces.length) throw new Error('Aucun objet rigide à la prise main.');
   return pieces.map((piece) => {
     const copie = piece.clone();
-    copie.traverse((noeud) => {
+    function preparer(noeud: Object3D, original: Object3D) {
       if (estPeau(noeud) || estOs(noeud)) throw new Error('Objet tenu non rigide.');
-      if (estMesh(noeud)) noeud.castShadow = noeud.receiveShadow = true;
-    });
+      if (estMesh(noeud)) {
+        noeud.castShadow = noeud.receiveShadow = true;
+        if (noeud.morphTargetInfluences && !noeud.name) noeud.name = original.uuid;
+      }
+      noeud.children.forEach((enfant, i) => preparer(enfant, original.children[i]));
+    }
+    preparer(copie, piece);
     copie.applyMatrix4(versLaMain);
     main.add(copie);
     return copie;
   });
+}
+
+export function animerPrise(pieces: readonly Object3D[], clips: readonly AnimationClip[], nom: string): ((phase: number) => void) | undefined {
+  const clip = clips.find((c) => c.name === nom);
+  if (!clip) return;
+  const mouvements = pieces.flatMap((piece) => {
+    const pistes = clip.tracks.filter((piste) => {
+      const { propertyName, nodeName } = PropertyBinding.parseTrackName(piste.name);
+      if (propertyName !== 'morphTargetInfluences') return false;
+      const cible = piece.getObjectByName(nodeName);
+      return cible && estMesh(cible) && cible.morphTargetInfluences?.length;
+    });
+    if (!pistes.length) return [];
+    const mouvement = new AnimationMixer(piece);
+    const action = mouvement.clipAction(new AnimationClip(nom, clip.duration, pistes)).play();
+    action.paused = true;
+    return [{ mouvement, action }];
+  });
+  if (!mouvements.length) return;
+  return (phase) => {
+    for (const { mouvement, action } of mouvements) {
+      action.time = phase * clip.duration;
+      mouvement.update(0);
+    }
+  };
 }
 
 export function reglerVisibiliteDePrise(pieces: readonly Object3D[], phase: number, fin?: number) {
