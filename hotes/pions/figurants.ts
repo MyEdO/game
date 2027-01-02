@@ -36,7 +36,7 @@ import { aUneGueule, allureDeLaBete, estQuadrupede, griffeDeLaBete, poseDeLaBete
 import type { Corps } from '../kit/animation/corps';
 import { aUneHampe, estVoute, gardeDe, poidsDe, tenueDe, type Situation } from '../kit/animation/gardes';
 import { enMarche, porter } from '../kit/animation/gestes';
-import { bassinPose, hauteurDuCorps, pasDeLaBete, vuA, type Allure, type Main, type Mimique } from '../kit/animation/pose';
+import { bassinPose, course, hauteurDuCorps, pasDe, pasDeLaBete, vuA, type Allure, type Main, type Mimique } from '../kit/animation/pose';
 import { jouer, peindreLeSillage, POSTURES, saisir, type Posture, type Temps } from '../kit/animation/postures';
 import { suivre, trajet } from '../kit/animation/temps';
 import { apresLeTir, AVANT_LE_TIR_MS, enMainAuTir, pointerLeCanon, tir, viser, type NomDeTir } from '../kit/animation/tirs';
@@ -441,9 +441,19 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
     const place = { x: PIED[0] + x, y: PIED[1] as number, echelle: 1 as const };
     const allure: Allure = { ...a, ...buste, visage: court.charge ? { colere: 1, ouvre: 0.5 } : humeurDe(f), mains: mains && [de(mains[0], 0), de(mains[1], 1)] };
     if (!tourne || ecart >= VOLTE_MS) return { place, allure };
-    const pivot = jouer(corps, ms, [[0, 0, 'garde', 'doux', saisir(corps, allure)]], {
+    const vitesse = course(corps, marche), duree = VOLTE_MS * (1 - 0.3 * vitesse);
+    if (ecart >= duree) return { place, allure };
+    const pivot = jouer(corps, volte + (ms - volte) * VOLTE_MS / duree, [[0, 0, 'garde', 'doux', saisir(corps, allure)]], {
       echelle: 1, versLaGauche: avant < 0, demiTour: volte, visage: allure.visage, objet: f.arme ? 'arme' : undefined, aDeux: f.deux ? 1 : 0, traineDe: false,
     });
+    const pied = pivot.allure.marche;
+    if (pied?.pivote) {
+      /** Le dessin change de côté, le pied qui porte reste du même côté à l'écran. */
+      if (ms >= volte) pied.chemin += pasDe(corps, 0);
+      const appui = 1 - ecart / duree;
+      pivot.allure.plie = vitesse * (0.25 + 0.24 * adoucie(appui));
+      if (volte - duree >= court.de && volte + duree <= court.a) place.x -= avant * 0.5 * Math.min(-corps.hanche * 0.6, marche.vitesse * duree) * appui ** 2;
+    }
     return { place, allure: pivot.allure };
   }
   const jeu = jeuDe(f);
@@ -745,8 +755,9 @@ export function frapper(el: HTMLElement, vers: HTMLElement, [dx, dy]: Point, coe
   const auPlusPres = (nom: NomDAssaut, prises: readonly (readonly [direction: number, loin: number, angle: number])[]) => prises.map((prise) => essai(nom, ([t, x, posture, r, q]) => [t, x, posture, r, { ...q, arme: prise }])).reduce((a, b) => (manqueDe(b) < manqueDe(a) ? b : a));
   const droit = sArrete ? auPlusPres('taille', PARES) : essai(voulu);
   /** Un fer qui passerait loin derrière l'autre raccourcit son geste ; de haut, il tombe juste. */
-  const court = !grand && !sArrete && arme && !enFace && (auSol || sens * droit.X < -TROP_LOIN || deHaut);
-  const ajuste = grand ? auPlusPres('taille', PARES) : vise && !enFace && !court && manqueDe(droit) > TROP_LOIN ? auPlusPres(voulu, PARES) : droit;
+  const basSurPattes = vise && !pare && !auSol && abattu && estQuadrupede(abattu.corps);
+  const court = !basSurPattes && !grand && !sArrete && arme && !enFace && (auSol || sens * droit.X < -TROP_LOIN || deHaut);
+  const ajuste = basSurPattes ? auPlusPres('taille', RACCOURCIS) : grand ? auPlusPres('taille', PARES) : vise && !enFace && !court && manqueDe(droit) > TROP_LOIN ? auPlusPres(voulu, PARES) : droit;
   const { temps: entier, touche, glisse, lame, gueule, X } = court ? auPlusPres('grandCoup', RACCOURCIS) : ajuste !== droit && manqueDe(ajuste) < manqueDe(droit) ? ajuste : droit, tenue = touche[4]?.arme;
   const joues: readonly Temps[] = sArrete ? [...entier.filter(([t]) => t <= choc), [choc + 120, touche[1], 'fente', 'doux', touche[4]], [choc + 290, touche[1], 'fente', 'jete', { ...touche[4], arme: [tenue![0] + 14, Math.min(0.52, tenue![1]), tenue![2]!], bassin: [-0.08, 0.17], penche: 4 }], [choc + 520, 0, 'fente', 'doux', { ...touche[4], arme: [120, 0.58, 24], bassin: [-0.12, 0.12], penche: 2 }], [choc + 900, 0, 'garde']]
     : !court ? entier : entier.map(([t, x, posture, r, q]) => [t, x, posture, r, posture === 'abat' ? { ...q, arme: tenue! } : q]);
@@ -765,7 +776,12 @@ export function frapper(el: HTMLElement, vers: HTMLElement, [dx, dy]: Point, coe
     const pas = !i || i === dernier ? x : vise && t >= choc ? appuis.x : retenu(x + X);
     if (t <= choc) return vise && t === choc ? [[t, pas, ...reste], [t + AU_FER_MS, pas, ...reste]] : [[t, pas, ...reste]];
     const maintien = vise ? AU_FER_MS * (1 - (t - choc) / finDuCoup) : 0;
-    return [[choc + (t - choc) * rebond + maintien + (ecrase ? PESE_MS : 0), pas, ...reste]];
+    const quand = choc + (t - choc) * rebond + maintien + (ecrase ? PESE_MS : 0);
+    /** Il ramène le coude contre la hanche avant de relever la pointe. */
+    if (i === dernier - 1 && vise && !pare && !auSol && !deux && !corps.arme?.fleau && !aUneHampe(corps) && (reste[0] === 'abat' || reste[0] === 'suite' || reste[0] === 'fente')) {
+      return [[quand, pas, reste[0], 'doux', { ...reste[2], arme: [183, 0.56, 103], bassin: [-0.08, 0.2], penche: 8, hoche: -4, torse: -0.5 }]];
+    }
+    return [[quand, pas, ...reste]];
   });
   /** Il lève son arme sans hâte, son dernier coup à peine fini ; pour se tourner, il se redresse d'abord. */
   const vire = !lance && instant(f) !== null && tourneVers(f) !== sens, armer = choc - (vire ? (mord ? 300 : 330) : 350);

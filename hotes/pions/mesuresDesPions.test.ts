@@ -102,6 +102,21 @@ describe('un coup dans la mêlée', () => {
     expect(petit.animate).toHaveBeenCalledWith([{ zIndex: 21 }, { zIndex: 21 }], { duration: 900 });
     expect(petit.style.zIndex).toBe('10');
   });
+  it('dégage le petit combattant dans le dessin du géant, sans déplacer son socle au premier plan', () => {
+    const petit = pion([0, 0]), grand = pion([0, 65], { s: 2 }), la = plateau(petit, grand);
+    const toile = document.createElement('canvas');
+    toile.className = 'figurant';
+    grand.append(toile);
+    petit.animate = vi.fn();
+    toile.animate = vi.fn();
+    tenirLaScene(la, [petit, grand], 900, vi.fn());
+    expect(petit.animate).not.toHaveBeenCalled();
+    expect(toile.animate).toHaveBeenCalledWith(expect.arrayContaining([{ maskImage: expect.stringContaining('radial-gradient') }]), { duration: 900 });
+  });
+  it('dégage le témoin au milieu du bond même derrière sa cible', () => {
+    const de = pion([0, 0]), vers = pion([90, 0]), temoin = pion([45, -10]), loin = pion([45, -100]);
+    expect(quiCachent(plateau(de, vers, temoin, loin), de, vers, [90, -40])).toEqual([temoin]);
+  });
   it('efface qui se tient devant l’attaquant ou sa cible', () => {
     const de = pion([0, 0], { classe: 'camp-ennemis' }), vers = pion([60, 0]), devantLui = pion([5, 30]), loin = pion([300, 30]);
     expect(quiCachent(plateau(de, vers, devantLui, loin), de, vers, [60, -50])).toEqual([devantLui]);

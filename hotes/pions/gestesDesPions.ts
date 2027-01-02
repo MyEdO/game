@@ -8,7 +8,7 @@ import { mouvementReduit } from '../kit/effets';
 import type { Point } from '../kit/animation/trace';
 import { baisserLaGarde, leLongDeLArme, regardDe, seCamper, tenir } from './figurants';
 import { gisant, poseGisante, seCouche } from './pionCouche';
-import { aCote, echelleDe, milieuDe, piedDe, piedEnRoute } from './mesuresDesPions';
+import { aCote, coeurDe, echelleDe, milieuDe, piedDe, piedEnRoute } from './mesuresDesPions';
 import { PIED_DU_PION as PIED, type placeDuPion } from './plateau';
 import { type Dessin } from '../kit/encre';
 
@@ -67,8 +67,16 @@ export const auDessusDuCorps = (pions: HTMLElement, el: HTMLElement, sauf: HTMLE
 };
 /** Ceux qui cachent le coup de `de` à `vers`, ou ce qu'il ouvre `la` où il touche. */
 export function quiCachent(pions: HTMLElement, de: HTMLElement | null, vers: HTMLElement, [x, y]: Point): HTMLElement[] {
-  const surLui = [...pions.querySelectorAll<HTMLElement>(':scope > .pion')].filter((q) => { const s = Number(q.style.getPropertyValue('--s')) || 1, pied = Number(q.dataset.py); return q !== de && q !== vers && pied > Number(vers.dataset.py) && Math.abs(Number(q.dataset.px) - x) < DEBOUT * s && y < pied && y > pied - (parseFloat(q.style.getPropertyValue('--haut')) || 106) * s; });
-  return [...devant(pions, vers, de), ...(de ? devant(pions, de, vers) : []), ...surLui];
+  const [u, v] = de ? piedDe(de) : [x, y];
+  const proche = de && Math.hypot(u - x, v - y) < 2 * ETENDU * echelleDe(de);
+  const approche: Point | null = proche ? [(u + x) / 2, (v - coeurDe(de) * echelleDe(de) + y) / 2] : null;
+  const surLui = [...pions.querySelectorAll<HTMLElement>(':scope > .pion')].filter((q) => {
+    if (q === de || q === vers) return false;
+    const s = echelleDe(q), [px, py] = piedDe(q), haut = (parseFloat(q.style.getPropertyValue('--haut')) || 106) * s;
+    const couvre = ([a, b]: Point) => Math.abs(px - a) < DEBOUT * s && b < py && b > py - haut;
+    return (py > Number(vers.dataset.py) && couvre([x, y])) || (approche && couvre(approche));
+  });
+  return [...new Set([...devant(pions, vers, de), ...(de ? devant(pions, de, vers) : []), ...surLui])];
 }
 
 /** Fait passer `de` par-dessus `vers`, devant lui, le temps que son arme s'y abatte (`ms`). */
@@ -102,7 +110,8 @@ export function seRetirer(pions: readonly HTMLElement[], ms: number, plusTard: (
   if (!pions.length) return;
   const acteurs = [...(pions[0].parentElement?.querySelectorAll<HTMLElement>(':scope > .pion.en-vedette') ?? [])];
   if (devantQui && !acteurs.includes(devantQui)) acteurs.push(devantQui);
-  laisserVoir(new Set(pions), acteurs, ms);
+  const temoins = new Set(pions);
+  laisserVoir(temoins, acteurs, ms);
   for (const acteur of acteurs) {
     const [x, y] = piedEnRoute(acteur);
     if (pions.some((q) => {
@@ -111,7 +120,7 @@ export function seRetirer(pions: readonly HTMLElement[], ms: number, plusTard: (
       return v > y && v - y < ((parseFloat(q.style.getPropertyValue('--haut')) || 106) + 10) * s && Math.abs(x - u) < SON_BUSTE * s + DEBOUT * echelleDe(acteur);
     })) effacerLeSocle(acteur, ms);
   }
-  for (const q of new Set(pions)) if (!q.matches('.en-vedette')) {
+  for (const q of temoins) if (!q.matches('.en-vedette')) {
     q.classList.add('en-retrait');
     retraits.set(q, Math.max(fin, retraits.get(q) ?? 0));
   }
