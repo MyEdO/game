@@ -2,7 +2,7 @@
  "type": "peuplement",
  "id": "peuplement-d-ubersreik",
  "label": "Les gens d’Ubersreik",
- "maison": "répartition déduite des métiers, des lieux et des habitants que nomment les livres ; les nombres par métier et par quartier n’y sont imprimés à aucun folio",
+ "maison": "répartition déduite des métiers, des lieux et des habitants que nomment les livres ; la population qu’ils donnent compte les citoyens adultes, et s’y ajoutent les enfants, les indigents et la garnison ; les nombres par métier et par quartier n’y sont imprimés à aucun folio",
  "quartiers": [
   {
    "id": "teubrucke",
@@ -982,6 +982,10 @@
     {
      "quartier": "dawihafen",
      "count": 36
+    },
+    {
+     "quartier": "bastion",
+     "count": 1
     }
    ],
    "ou": [
@@ -1073,6 +1077,18 @@
     {
      "quartier": "dawihafen",
      "count": 17
+    },
+    {
+     "quartier": "wandiene",
+     "count": 2
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 4
+    },
+    {
+     "quartier": "bastion",
+     "count": 3
     }
    ],
    "ou": [
@@ -1193,11 +1209,31 @@
    "habitants": [
     {
      "quartier": "artisans",
-     "count": 5
+     "count": 7
     },
     {
      "quartier": "dawihafen",
      "count": 3
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 2
+    },
+    {
+     "quartier": "marchands",
+     "count": 2
+    },
+    {
+     "quartier": "wandiene",
+     "count": 1
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 1
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
     }
    ],
    "ou": [
@@ -1281,11 +1317,35 @@
    "habitants": [
     {
      "quartier": "artisans",
-     "count": 7
+     "count": 8
     },
     {
      "quartier": "dawihafen",
      "count": 5
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 4
+    },
+    {
+     "quartier": "marchands",
+     "count": 2
+    },
+    {
+     "quartier": "wandiene",
+     "count": 4
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 5
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 2
     }
    ],
    "ou": [
@@ -1369,6 +1429,10 @@
     {
      "quartier": "dawihafen",
      "count": 12
+    },
+    {
+     "quartier": "wandiene",
+     "count": 1
     }
    ],
    "ou": [
@@ -1592,6 +1656,14 @@
     {
      "quartier": "marchands",
      "count": 3
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 4
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 7
     }
    ],
    "ou": [
@@ -1664,7 +1736,7 @@
    "habitants": [
     {
      "quartier": "artisans",
-     "count": 8
+     "count": 10
     },
     {
      "quartier": "teubrucke",
@@ -1673,6 +1745,26 @@
     {
      "quartier": "dawihafen",
      "count": 4
+    },
+    {
+     "quartier": "marchands",
+     "count": 1
+    },
+    {
+     "quartier": "wandiene",
+     "count": 1
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 3
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 1
     }
    ],
    "ou": [
@@ -1712,6 +1804,18 @@
     {
      "quartier": "marchands",
      "count": 2
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 3
+    },
+    {
+     "quartier": "wandiene",
+     "count": 1
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 6
     }
    ],
    "ou": [
@@ -1750,6 +1854,10 @@
     },
     {
      "quartier": "artisans",
+     "count": 3
+    },
+    {
+     "quartier": "teubrucke",
      "count": 3
     }
    ],
@@ -1820,11 +1928,31 @@
    "habitants": [
     {
      "quartier": "wandiene",
-     "count": 5
+     "count": 6
     },
     {
      "quartier": "artisans",
-     "count": 3
+     "count": 5
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 1
+    },
+    {
+     "quartier": "marchands",
+     "count": 1
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 4
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 1
     }
    ],
    "ou": [
@@ -1868,6 +1996,26 @@
     {
      "quartier": "dawihafen",
      "count": 16
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 3
+    },
+    {
+     "quartier": "marchands",
+     "count": 4
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 6
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 1
     }
    ],
    "ou": [
@@ -2005,7 +2153,7 @@
    "habitants": [
     {
      "quartier": "artisans",
-     "count": 6
+     "count": 9
     },
     {
      "quartier": "wandiene",
@@ -2049,7 +2197,15 @@
    "habitants": [
     {
      "quartier": "artisans",
-     "count": 4
+     "count": 10
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 1
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 3
     }
    ],
    "ou": [
@@ -2167,11 +2323,11 @@
    "habitants": [
     {
      "quartier": "wandiene",
-     "count": 28
+     "count": 40
     },
     {
      "quartier": "teubrucke",
-     "count": 2
+     "count": 14
     },
     {
      "quartier": "dunkelfeucht",
@@ -2184,6 +2340,10 @@
     {
      "quartier": "schwarzehalle",
      "count": 12
+    },
+    {
+     "quartier": "artisans",
+     "count": 10
     }
    ],
    "ou": [
@@ -2257,6 +2417,18 @@
     {
      "quartier": "wandiene",
      "count": 4
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 2
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 1
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
     }
    ],
    "ou": [
@@ -2366,6 +2538,22 @@
     {
      "quartier": "artisans",
      "count": 9
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 2
+    },
+    {
+     "quartier": "marchands",
+     "count": 2
+    },
+    {
+     "quartier": "wandiene",
+     "count": 2
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 1
     }
    ],
    "ou": [
@@ -2404,6 +2592,22 @@
     },
     {
      "quartier": "marchands",
+     "count": 1
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 3
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 8
+    },
+    {
+     "quartier": "bastion",
+     "count": 15
+    },
+    {
+     "quartier": "marche-aux-bestiaux",
      "count": 1
     }
    ],
@@ -2478,19 +2682,31 @@
    "habitants": [
     {
      "quartier": "artisans",
-     "count": 10
+     "count": 18
     },
     {
      "quartier": "marktplatz",
-     "count": 4
+     "count": 7
     },
     {
      "quartier": "dawihafen",
-     "count": 4
+     "count": 10
     },
     {
      "quartier": "teubrucke",
      "count": 3
+    },
+    {
+     "quartier": "marchands",
+     "count": 5
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 3
+    },
+    {
+     "quartier": "bastion",
+     "count": 6
     }
    ],
    "ou": [
@@ -2525,15 +2741,15 @@
    "habitants": [
     {
      "quartier": "wandiene",
-     "count": 6
+     "count": 11
     },
     {
      "quartier": "teubrucke",
-     "count": 2
+     "count": 12
     },
     {
      "quartier": "schwarzehalle",
-     "count": 3
+     "count": 4
     }
    ],
    "ou": [
@@ -2578,10 +2794,18 @@
    "habitants": [
     {
      "quartier": "artisans",
-     "count": 4
+     "count": 5
     },
     {
      "quartier": "marktplatz",
+     "count": 2
+    },
+    {
+     "quartier": "marchands",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
      "count": 1
     }
    ],
@@ -2618,6 +2842,22 @@
     {
      "quartier": "artisans",
      "count": 5
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 2
+    },
+    {
+     "quartier": "marchands",
+     "count": 1
+    },
+    {
+     "quartier": "wandiene",
+     "count": 1
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 1
     }
    ],
    "ou": [
@@ -2652,15 +2892,35 @@
    "habitants": [
     {
      "quartier": "artisans",
-     "count": 6
+     "count": 7
     },
     {
      "quartier": "marktplatz",
-     "count": 2
+     "count": 3
     },
     {
      "quartier": "dawihafen",
      "count": 2
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 6
+    },
+    {
+     "quartier": "marchands",
+     "count": 2
+    },
+    {
+     "quartier": "wandiene",
+     "count": 5
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 1
     }
    ],
    "ou": [
@@ -2735,15 +2995,15 @@
    "habitants": [
     {
      "quartier": "wandiene",
-     "count": 16
+     "count": 30
     },
     {
      "quartier": "artisans",
-     "count": 9
+     "count": 19
     },
     {
      "quartier": "teubrucke",
-     "count": 4
+     "count": 12
     }
    ],
    "ou": [
@@ -2776,7 +3036,7 @@
    "habitants": [
     {
      "quartier": "artisans",
-     "count": 18
+     "count": 22
     },
     {
      "quartier": "wandiene",
@@ -2889,11 +3149,11 @@
     },
     {
      "quartier": "artisans",
-     "count": 6
+     "count": 7
     },
     {
      "quartier": "bastion",
-     "count": 3
+     "count": 14
     },
     {
      "quartier": "marchands",
@@ -2902,6 +3162,22 @@
     {
      "quartier": "dawihafen",
      "count": 3
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 4
+    },
+    {
+     "quartier": "wandiene",
+     "count": 3
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 2
+    },
+    {
+     "quartier": "schwarzehalle",
+     "count": 1
     }
    ],
    "ou": [
@@ -2936,19 +3212,19 @@
    "habitants": [
     {
      "quartier": "bastion",
-     "count": 16
+     "count": 22
     },
     {
      "quartier": "artisans",
-     "count": 8
+     "count": 14
     },
     {
      "quartier": "marktplatz",
-     "count": 5
+     "count": 11
     },
     {
      "quartier": "teubrucke",
-     "count": 4
+     "count": 10
     }
    ],
    "ou": [
@@ -2998,6 +3274,7 @@
    "ou": [
     {
      "ateliers": [
+      "tisserand",
       "tailleur"
      ]
     }
@@ -3037,6 +3314,7 @@
    "ou": [
     {
      "ateliers": [
+      "tisserand",
       "tailleur"
      ]
     }
@@ -3072,6 +3350,7 @@
    "ou": [
     {
      "ateliers": [
+      "tisserand",
       "tailleur"
      ]
     }
@@ -3106,6 +3385,10 @@
     {
      "quartier": "artisans",
      "count": 2
+    },
+    {
+     "quartier": "marchands",
+     "count": 2
     }
    ],
    "ou": [
@@ -3136,17 +3419,30 @@
    "habitants": [
     {
      "quartier": "marktplatz",
-     "count": 4
+     "count": 15
     },
     {
      "quartier": "marchands",
+     "count": 13
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 10
+    },
+    {
+     "quartier": "artisans",
+     "count": 8
+    },
+    {
+     "quartier": "morgenseite",
      "count": 2
     }
    ],
    "ou": [
     {
      "ateliers": [
-      "boutonnier"
+      "boutonnier",
+      "tisserand"
      ]
     }
    ],
@@ -3249,18 +3545,43 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 1
+     "count": 4
     },
     {
      "quartier": "wandiene",
-     "count": 4
+     "count": 9
     },
     {
      "quartier": "schwarzehalle",
-     "count": 4
+     "count": 5
+    },
+    {
+     "quartier": "artisans",
+     "count": 3
+    },
+    {
+     "quartier": "marchands",
+     "count": 2
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 3
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 8
     }
    ],
    "ou": [
+    {
+     "ateliers": [
+      "ravaudeur"
+     ]
+    },
     {
      "domicile": true
     }
@@ -3374,14 +3695,18 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 8
+     "count": 14
     },
     {
      "quartier": "wandiene",
-     "count": 6
+     "count": 14
     },
     {
      "quartier": "schwarzehalle",
+     "count": 6
+    },
+    {
+     "quartier": "bastion",
      "count": 6
     }
    ],
@@ -3423,11 +3748,31 @@
     },
     {
      "quartier": "morgenseite",
-     "count": 2
+     "count": 3
     },
     {
      "quartier": "bastion",
      "count": 2
+    },
+    {
+     "quartier": "artisans",
+     "count": 1
+    },
+    {
+     "quartier": "marchands",
+     "count": 2
+    },
+    {
+     "quartier": "wandiene",
+     "count": 1
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 2
+    },
+    {
+     "quartier": "schwarzehalle",
+     "count": 1
     }
    ],
    "ou": [
@@ -3506,27 +3851,39 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 9
+     "count": 15
     },
     {
      "quartier": "artisans",
-     "count": 7
+     "count": 12
     },
     {
      "quartier": "marktplatz",
-     "count": 4
+     "count": 7
     },
     {
      "quartier": "marchands",
-     "count": 4
+     "count": 9
     },
     {
      "quartier": "dawihafen",
-     "count": 5
+     "count": 7
     },
     {
      "quartier": "wandiene",
+     "count": 5
+    },
+    {
+     "quartier": "morgenseite",
      "count": 2
+    },
+    {
+     "quartier": "bastion",
+     "count": 2
+    },
+    {
+     "quartier": "schwarzehalle",
+     "count": 1
     }
    ],
    "ou": [
@@ -3610,11 +3967,11 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 4
+     "count": 8
     },
     {
      "quartier": "artisans",
-     "count": 3
+     "count": 6
     },
     {
      "quartier": "marktplatz",
@@ -3622,7 +3979,27 @@
     },
     {
      "quartier": "dawihafen",
-     "count": 3
+     "count": 6
+    },
+    {
+     "quartier": "marchands",
+     "count": 1
+    },
+    {
+     "quartier": "wandiene",
+     "count": 2
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 1
+    },
+    {
+     "quartier": "schwarzehalle",
+     "count": 1
     }
    ],
    "ou": [
@@ -3770,6 +4147,26 @@
     {
      "quartier": "marktplatz",
      "count": 3
+    },
+    {
+     "quartier": "artisans",
+     "count": 2
+    },
+    {
+     "quartier": "marchands",
+     "count": 1
+    },
+    {
+     "quartier": "wandiene",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 1
+    },
+    {
+     "quartier": "schwarzehalle",
+     "count": 2
     }
    ],
    "ou": [
@@ -3845,11 +4242,31 @@
    "habitants": [
     {
      "quartier": "artisans",
-     "count": 1
+     "count": 3
     },
     {
      "quartier": "marktplatz",
+     "count": 3
+    },
+    {
+     "quartier": "teubrucke",
      "count": 2
+    },
+    {
+     "quartier": "marchands",
+     "count": 2
+    },
+    {
+     "quartier": "wandiene",
+     "count": 1
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 2
+    },
+    {
+     "quartier": "bastion",
+     "count": 1
     }
    ],
    "ou": [
@@ -3960,7 +4377,7 @@
    "habitants": [
     {
      "quartier": "marktplatz",
-     "count": 4
+     "count": 7
     }
    ],
    "ou": [
@@ -3992,7 +4409,7 @@
    "habitants": [
     {
      "quartier": "marchands",
-     "count": 4
+     "count": 9
     },
     {
      "quartier": "marktplatz",
@@ -4000,15 +4417,31 @@
     },
     {
      "quartier": "artisans",
-     "count": 3
+     "count": 7
     },
     {
      "quartier": "dawihafen",
-     "count": 2
+     "count": 5
     },
     {
      "quartier": "teubrucke",
+     "count": 7
+    },
+    {
+     "quartier": "wandiene",
      "count": 2
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 1
+    },
+    {
+     "quartier": "schwarzehalle",
+     "count": 1
     }
    ],
    "ou": [
@@ -4388,6 +4821,26 @@
     {
      "quartier": "marchands",
      "count": 4
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 6
+    },
+    {
+     "quartier": "artisans",
+     "count": 5
+    },
+    {
+     "quartier": "wandiene",
+     "count": 1
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 10
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 2
     }
    ],
    "ou": [
@@ -4632,7 +5085,7 @@
    "habitants": [
     {
      "quartier": "marktplatz",
-     "count": 4
+     "count": 13
     },
     {
      "quartier": "dawihafen",
@@ -4640,7 +5093,19 @@
     },
     {
      "quartier": "marchands",
+     "count": 4
+    },
+    {
+     "quartier": "teubrucke",
      "count": 2
+    },
+    {
+     "quartier": "artisans",
+     "count": 3
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 5
     }
    ],
    "ou": [
@@ -4718,6 +5183,10 @@
     },
     {
      "quartier": "marktplatz",
+     "count": 4
+    },
+    {
+     "quartier": "marchands",
      "count": 1
     }
    ],
@@ -4753,17 +5222,30 @@
    "habitants": [
     {
      "quartier": "marktplatz",
-     "count": 2
+     "count": 6
     },
     {
      "quartier": "artisans",
      "count": 1
+    },
+    {
+     "quartier": "marchands",
+     "count": 1
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 9
     }
    ],
    "ou": [
     {
      "ateliers": [
-      "luthier"
+      "luthier",
+      "tambourineur"
      ]
     }
    ],
@@ -4827,7 +5309,19 @@
    "habitants": [
     {
      "quartier": "artisans",
-     "count": 9
+     "count": 10
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 2
+    },
+    {
+     "quartier": "wandiene",
+     "count": 1
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 5
     }
    ],
    "ou": [
@@ -4862,11 +5356,19 @@
    "habitants": [
     {
      "quartier": "artisans",
-     "count": 7
+     "count": 10
     },
     {
      "quartier": "teubrucke",
      "count": 2
+    },
+    {
+     "quartier": "marchands",
+     "count": 2
+    },
+    {
+     "quartier": "wandiene",
+     "count": 1
     }
    ],
    "ou": [
@@ -5056,15 +5558,15 @@
    "habitants": [
     {
      "quartier": "marktplatz",
-     "count": 16
+     "count": 54
     },
     {
      "quartier": "teubrucke",
-     "count": 5
+     "count": 24
     },
     {
      "quartier": "artisans",
-     "count": 8
+     "count": 12
     },
     {
      "quartier": "dawihafen",
@@ -5072,11 +5574,19 @@
     },
     {
      "quartier": "marchands",
-     "count": 5
+     "count": 9
     },
     {
      "quartier": "wandiene",
      "count": 3
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 11
+    },
+    {
+     "quartier": "bastion",
+     "count": 21
     }
    ],
    "ou": [
@@ -5542,11 +6052,11 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 110
+     "count": 130
     },
     {
      "quartier": "wandiene",
-     "count": 30
+     "count": 40
     },
     {
      "quartier": "schwarzehalle",
@@ -5590,7 +6100,7 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 96
+     "count": 110
     },
     {
      "quartier": "dawihafen",
@@ -5626,7 +6136,7 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 6
+     "count": 12
     }
    ],
    "ou": [
@@ -5788,7 +6298,7 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 28
+     "count": 38
     },
     {
      "quartier": "dunkelfeucht",
@@ -5826,6 +6336,10 @@
     {
      "quartier": "teubrucke",
      "count": 10
+    },
+    {
+     "quartier": "artisans",
+     "count": 2
     }
    ],
    "ou": [
@@ -5900,7 +6414,11 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 5
+     "count": 6
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
     }
    ],
    "ou": [
@@ -5935,7 +6453,23 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 9
+     "count": 14
+    },
+    {
+     "quartier": "marchands",
+     "count": 1
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 1
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
+    },
+    {
+     "quartier": "dunkelfeucht",
+     "count": 1
     }
    ],
    "ou": [
@@ -5966,7 +6500,15 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 3
+     "count": 5
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 2
+    },
+    {
+     "quartier": "schwarzehalle",
+     "count": 1
     }
    ],
    "ou": [
@@ -6236,6 +6778,120 @@
    ]
   },
   {
+   "id": "cabaretier",
+   "label": "Cabaretier",
+   "labelF": "Cabaretière",
+   "famille": "Auberge, table et plaisirs",
+   "career": {
+    "id": "bourgeois"
+   },
+   "tenue": "service",
+   "habitants": [
+    {
+     "quartier": "teubrucke",
+     "count": 8
+    },
+    {
+     "quartier": "artisans",
+     "count": 6
+    },
+    {
+     "quartier": "marchands",
+     "count": 4
+    },
+    {
+     "quartier": "wandiene",
+     "count": 4
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 6
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 2
+    },
+    {
+     "quartier": "bastion",
+     "count": 20
+    },
+    {
+     "quartier": "schwarzehalle",
+     "count": 1
+    }
+   ],
+   "ou": [
+    {
+     "ateliers": [
+      "traiteur"
+     ]
+    }
+   ],
+   "journees": [
+    "midi-et-soir"
+   ],
+   "repliques": [
+    "Trois tables, six bancs, et une soupe qui change de nom chaque jour.",
+    "Les grandes tavernes ont une enseigne, moi j’ai des habitués.",
+    "On boit ici entre voisins, et l’on se fâche de même."
+   ]
+  },
+  {
+   "id": "logeur",
+   "label": "Logeur",
+   "labelF": "Logeuse",
+   "famille": "Auberge, table et plaisirs",
+   "career": {
+    "id": "bourgeois"
+   },
+   "tenue": "menage",
+   "habitants": [
+    {
+     "quartier": "teubrucke",
+     "count": 3
+    },
+    {
+     "quartier": "artisans",
+     "count": 1
+    },
+    {
+     "quartier": "marchands",
+     "count": 5
+    },
+    {
+     "quartier": "wandiene",
+     "count": 1
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 2
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 2
+    },
+    {
+     "quartier": "bastion",
+     "count": 10
+    }
+   ],
+   "ou": [
+    {
+     "ateliers": [
+      "logeur"
+     ]
+    }
+   ],
+   "journees": [
+    "jour"
+   ],
+   "repliques": [
+    "La semaine se paye d’avance, et la paille est propre de l’avant-veille.",
+    "Deux par lit, trois s’il gèle, et jamais de chien.",
+    "Je ne demande pas d’où l’on vient, seulement quand l’on repart."
+   ]
+  },
+  {
    "id": "cuisinier",
    "label": "Cuisinier",
    "labelF": "Cuisinière",
@@ -6320,7 +6976,7 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 18
+     "count": 26
     },
     {
      "quartier": "artisans",
@@ -6328,7 +6984,7 @@
     },
     {
      "quartier": "marktplatz",
-     "count": 7
+     "count": 13
     },
     {
      "quartier": "marchands",
@@ -6344,7 +7000,7 @@
     },
     {
      "quartier": "bastion",
-     "count": 4
+     "count": 10
     },
     {
      "quartier": "wandiene",
@@ -6469,11 +7125,11 @@
     },
     {
      "quartier": "morgenseite",
-     "count": 10
+     "count": 13
     },
     {
      "quartier": "teubrucke",
-     "count": 3
+     "count": 10
     },
     {
      "quartier": "roche-noire",
@@ -6482,6 +7138,18 @@
     {
      "quartier": "eperon-d-etain",
      "count": 2
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 4
+    },
+    {
+     "quartier": "marche-aux-bestiaux",
+     "count": 1
     }
    ],
    "ou": [
@@ -6992,15 +7660,19 @@
    "habitants": [
     {
      "quartier": "morgenseite",
-     "count": 27
+     "count": 35
     },
     {
      "quartier": "marchands",
-     "count": 10
+     "count": 15
     },
     {
      "quartier": "roche-noire",
      "count": 9
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 12
     }
    ],
    "ou": [
@@ -7029,15 +7701,15 @@
    "habitants": [
     {
      "quartier": "morgenseite",
-     "count": 37
+     "count": 51
     },
     {
      "quartier": "marchands",
-     "count": 26
+     "count": 40
     },
     {
      "quartier": "marktplatz",
-     "count": 15
+     "count": 60
     },
     {
      "quartier": "roche-noire",
@@ -7045,7 +7717,11 @@
     },
     {
      "quartier": "artisans",
-     "count": 4
+     "count": 16
+    },
+    {
+     "quartier": "teubrucke",
+     "count": 8
     }
    ],
    "ou": [
@@ -7074,15 +7750,15 @@
    "habitants": [
     {
      "quartier": "morgenseite",
-     "count": 16
+     "count": 21
     },
     {
      "quartier": "marchands",
-     "count": 10
+     "count": 15
     },
     {
      "quartier": "marktplatz",
-     "count": 4
+     "count": 18
     },
     {
      "quartier": "roche-noire",
@@ -7115,15 +7791,15 @@
    "habitants": [
     {
      "quartier": "morgenseite",
-     "count": 6
+     "count": 9
     },
     {
      "quartier": "marchands",
-     "count": 4
+     "count": 7
     },
     {
      "quartier": "marktplatz",
-     "count": 1
+     "count": 6
     }
    ],
    "ou": [
@@ -7162,7 +7838,7 @@
     },
     {
      "quartier": "marktplatz",
-     "count": 1
+     "count": 3
     }
    ],
    "ou": [
@@ -7260,7 +7936,7 @@
    "habitants": [
     {
      "quartier": "morgenseite",
-     "count": 12
+     "count": 14
     },
     {
      "quartier": "marktplatz",
@@ -7687,11 +8363,19 @@
    "habitants": [
     {
      "quartier": "marchands",
-     "count": 6
+     "count": 16
     },
     {
      "quartier": "marktplatz",
-     "count": 3
+     "count": 10
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 5
+    },
+    {
+     "quartier": "bastion",
+     "count": 5
     }
    ],
    "ou": [
@@ -8124,11 +8808,11 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 3
+     "count": 9
     },
     {
      "quartier": "artisans",
-     "count": 2
+     "count": 7
     },
     {
      "quartier": "dunkelfeucht",
@@ -8136,6 +8820,30 @@
     },
     {
      "quartier": "marchands",
+     "count": 3
+    },
+    {
+     "quartier": "dawihafen",
+     "count": 4
+    },
+    {
+     "quartier": "wandiene",
+     "count": 3
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 3
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 3
+    },
+    {
+     "quartier": "schwarzehalle",
      "count": 1
     }
    ],
@@ -8305,7 +9013,31 @@
    "habitants": [
     {
      "quartier": "artisans",
+     "count": 11
+    },
+    {
+     "quartier": "teubrucke",
      "count": 3
+    },
+    {
+     "quartier": "marchands",
+     "count": 5
+    },
+    {
+     "quartier": "wandiene",
+     "count": 1
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 12
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
+    },
+    {
+     "quartier": "bastion",
+     "count": 1
     }
    ],
    "ou": [
@@ -10008,11 +10740,11 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 8
+     "count": 12
     },
     {
      "quartier": "artisans",
-     "count": 10
+     "count": 14
     },
     {
      "quartier": "marchands",
@@ -10020,7 +10752,7 @@
     },
     {
      "quartier": "wandiene",
-     "count": 5
+     "count": 8
     },
     {
      "quartier": "schwarzehalle",
@@ -10059,15 +10791,23 @@
    "habitants": [
     {
      "quartier": "wandiene",
-     "count": 12
+     "count": 14
     },
     {
      "quartier": "teubrucke",
-     "count": 8
+     "count": 10
     },
     {
      "quartier": "artisans",
-     "count": 5
+     "count": 8
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 3
+    },
+    {
+     "quartier": "bastion",
+     "count": 2
     }
    ],
    "ou": [
@@ -10557,7 +11297,15 @@
     },
     {
      "quartier": "artisans",
-     "count": 3
+     "count": 6
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 2
+    },
+    {
+     "quartier": "morgenseite",
+     "count": 1
     }
    ],
    "ou": [
@@ -11277,11 +12025,11 @@
    "habitants": [
     {
      "quartier": "dunkelfeucht",
-     "count": 70
+     "count": 95
     },
     {
      "quartier": "wandiene",
-     "count": 30
+     "count": 45
     },
     {
      "quartier": "teubrucke",
@@ -11289,7 +12037,15 @@
     },
     {
      "quartier": "schwarzehalle",
-     "count": 10
+     "count": 20
+    },
+    {
+     "quartier": "marktplatz",
+     "count": 12
+    },
+    {
+     "quartier": "artisans",
+     "count": 8
     }
    ],
    "ou": [
@@ -11389,15 +12145,15 @@
    "habitants": [
     {
      "quartier": "morgenseite",
-     "count": 5
+     "count": 11
     },
     {
      "quartier": "marchands",
-     "count": 10
+     "count": 13
     },
     {
      "quartier": "marktplatz",
-     "count": 10
+     "count": 22
     }
    ],
    "journees": [
@@ -11424,11 +12180,11 @@
     },
     {
      "quartier": "artisans",
-     "count": 20
+     "count": 30
     },
     {
      "quartier": "teubrucke",
-     "count": 10
+     "count": 30
     },
     {
      "quartier": "marchands",
@@ -11471,7 +12227,7 @@
    "habitants": [
     {
      "quartier": "dunkelfeucht",
-     "count": 10
+     "count": 30
     }
    ],
    "journees": [
@@ -11502,19 +12258,19 @@
    "habitants": [
     {
      "quartier": "artisans",
-     "count": 130
+     "count": 160
     },
     {
      "quartier": "teubrucke",
-     "count": 80
+     "count": 110
     },
     {
      "quartier": "marktplatz",
-     "count": 47
+     "count": 92
     },
     {
      "quartier": "marchands",
-     "count": 53
+     "count": 63
     },
     {
      "quartier": "dawihafen",
@@ -11522,11 +12278,11 @@
     },
     {
      "quartier": "wandiene",
-     "count": 50
+     "count": 58
     },
     {
      "quartier": "bastion",
-     "count": 9
+     "count": 31
     },
     {
      "quartier": "dunkelfeucht",
@@ -11534,7 +12290,7 @@
     },
     {
      "quartier": "morgenseite",
-     "count": 3
+     "count": 7
     },
     {
      "quartier": "eperon-d-etain",
@@ -11625,39 +12381,39 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 232
+     "count": 520
     },
     {
      "quartier": "artisans",
-     "count": 230
+     "count": 470
     },
     {
      "quartier": "dawihafen",
-     "count": 263
+     "count": 265
     },
     {
      "quartier": "marchands",
-     "count": 209
+     "count": 300
     },
     {
      "quartier": "wandiene",
-     "count": 147
+     "count": 280
     },
     {
      "quartier": "marktplatz",
-     "count": 78
+     "count": 330
     },
     {
      "quartier": "morgenseite",
-     "count": 71
+     "count": 110
     },
     {
      "quartier": "bastion",
-     "count": 35
+     "count": 150
     },
     {
      "quartier": "dunkelfeucht",
-     "count": 24
+     "count": 30
     },
     {
      "quartier": "roche-noire",
@@ -11669,7 +12425,7 @@
     },
     {
      "quartier": "schwarzehalle",
-     "count": 60
+     "count": 75
     }
    ],
    "journees": [
@@ -11692,11 +12448,11 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 106
+     "count": 201
     },
     {
      "quartier": "artisans",
-     "count": 107
+     "count": 202
     },
     {
      "quartier": "dawihafen",
@@ -11704,23 +12460,23 @@
     },
     {
      "quartier": "marchands",
-     "count": 98
+     "count": 123
     },
     {
      "quartier": "wandiene",
-     "count": 68
+     "count": 118
     },
     {
      "quartier": "marktplatz",
-     "count": 36
+     "count": 146
     },
     {
      "quartier": "morgenseite",
-     "count": 33
+     "count": 53
     },
     {
      "quartier": "bastion",
-     "count": 17
+     "count": 92
     },
     {
      "quartier": "dunkelfeucht",
@@ -11736,7 +12492,7 @@
     },
     {
      "quartier": "schwarzehalle",
-     "count": 30
+     "count": 34
     }
    ],
    "journees": [
@@ -11761,11 +12517,11 @@
    "habitants": [
     {
      "quartier": "teubrucke",
-     "count": 41
+     "count": 75
     },
     {
      "quartier": "artisans",
-     "count": 42
+     "count": 76
     },
     {
      "quartier": "dawihafen",
@@ -11773,23 +12529,23 @@
     },
     {
      "quartier": "marchands",
-     "count": 38
+     "count": 48
     },
     {
      "quartier": "wandiene",
-     "count": 27
+     "count": 43
     },
     {
      "quartier": "marktplatz",
-     "count": 14
+     "count": 59
     },
     {
      "quartier": "morgenseite",
-     "count": 13
+     "count": 21
     },
     {
      "quartier": "bastion",
-     "count": 3
+     "count": 28
     },
     {
      "quartier": "dunkelfeucht",
@@ -11801,7 +12557,7 @@
     },
     {
      "quartier": "schwarzehalle",
-     "count": 12
+     "count": 15
     }
    ],
    "journees": [

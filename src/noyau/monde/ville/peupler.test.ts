@@ -49,6 +49,19 @@ describe('peupler', () => {
     for (const l of locaux) if (l.train !== 'garde' && !l.adresse) expect(new Set(dans(l.id).filter((g) => g.vie !== 'voyageur').map((g) => g.menage)).size).toBeLessThanOrEqual(1);
   });
 
+  it('ouvre chaque atelier de son quartier avant d’en remplir un', () => {
+    const deux = { ...peuplement, metiers: [metier('forgeron', { bas: 2 }, [{ ateliers: ['forgeron'] }])], situations: [] } as unknown as Peuplement;
+    expect(peupler({ ...ville, peuplement: deux, effectifs: [] }).gens.map((g) => g.emploi && 'ou' in g.emploi && 'local' in g.emploi.ou[0] && g.emploi.ou[0].local).sort()).toEqual(['forge1', 'forge2']);
+  });
+
+  it('donne au riche la maison trois fois trop grande, et serre plusieurs ménages dans un taudis', () => {
+    const seuls = { ...peuplement, metiers: [], situations: [vie('rentier', { haut: 1 }, { gens: true }), vie('fileuse', { bas: 6 })] } as unknown as Peuplement;
+    const { gens: logees } = peupler({ ...ville, peuplement: seuls, effectifs: [], locaux: [local('h1', 'haut', 1, { train: 'aise' }), local('h2', 'haut', 3, { train: 'aise' }), local('t1', 'bas', 6, { train: 'misere' })] });
+    expect(dans('h2', logees).map((g) => g.vie)).toEqual(['rentier']);
+    expect(dans('t1', logees)).toHaveLength(6);
+    expect(new Set(dans('t1', logees).map((g) => g.menage)).size).toBeGreaterThan(1);
+  });
+
   it('remplit l’atelier à ses postes, puis la guilde, et loge l’apprenti chez un maître', () => {
     const tenu = (id: string) => gens.filter((g) => g.vie !== 'fileuse' && g.emploi && 'ou' in g.emploi && 'local' in g.emploi.ou[0] && g.emploi.ou[0].local === id).length;
     expect([tenu('forge1'), tenu('forge2')]).toEqual([6, 3]);

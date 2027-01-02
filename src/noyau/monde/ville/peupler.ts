@@ -33,8 +33,8 @@ const COUPLES_SUR = 3, CHAMBREES_SUR = 3, ENFANTS_AU_PLUS = 4, ENFANTS_D_UN_PARE
 const SERVITEURS_PAR_MAITRE = 5, APPRENTIS_PAR_MAITRE = 2, LOCATAIRES = 2, CHAMBREE = 4, TAVERNES_DU_COIN = 2;
 /** Les lieux d'une promenade, au plus ; un enfant sur `JEUX_AU_LOIN_SUR` joue devant chez un autre, à `VOISINAGE_M` mètres au plus. */
 const FLANERIE = 5, JEUX_AU_LOIN_SUR = 2, VOISINAGE_M = 80;
-/** Le coût d'un logis, en places perdues : hors de son quartier, dans l'atelier d'un autre, au-dessus ou au-dessous de son rang, à l'étage d'une maison qui n'est pas un taudis, au-delà de tant de mètres de son ouvrage ; où l'on travaille, il passe avant tout autre. */
-const AILLEURS = 6, ATELIER_D_AUTRUI = 8, RANG_MANQUE = 3, ETAGE_MONTE = 4, METRES_PAR_PLACE = 150, CHEZ_SOI = -40;
+/** Un ménage aisé veut tant de fois la place de ses gens. Le coût d'un logis, en places perdues, tenu pour `TAUDIS` là où l'on s'entasse : hors de son quartier, dans l'atelier d'un autre, au-dessus ou au-dessous de son rang, à l'étage d'une maison qui n'est pas un taudis, au-delà de tant de mètres de son ouvrage ; où l'on travaille, il passe avant tout autre. */
+const AISANCE = 3, AILLEURS = 6, ATELIER_D_AUTRUI = 8, RANG_MANQUE = 12, TAUDIS = 8, ETAGE_MONTE = 4, METRES_PAR_PLACE = 150, CHEZ_SOI = -40;
 
 const parId = <T extends { id: string }>(a: T, b: T) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 const lieuxDe = (vie: Vie): readonly LieuDExercice[] => vie.ou ?? [];
@@ -124,7 +124,7 @@ function personnesDe({ peuplement: { quartiers, metiers, situations }, effectifs
   return gens.sort(parId);
 }
 
-/** Donne à chacun son ouvrage, ses lieux d'exercice essayés dans l'ordre : l'atelier tant qu'il y reste un poste, de son quartier d'abord, l'apprenti après les autres et là où il y a un maître ; l'adresse la moins chargée, de son quartier s'il en a. */
+/** Donne à chacun son ouvrage, ses lieux d'exercice essayés dans l'ordre : l'atelier de son quartier que nul ne tient, puis tant qu'il y reste un poste, de son quartier d'abord, l'apprenti après les autres et là où il y a un maître ; l'adresse la moins chargée, de son quartier s'il en a. */
 function embaucher(personnes: readonly Personne[], { locaux, adresses }: VilleAPeupler) {
   const ateliers = grouper(locaux.filter((l) => l.postes > 0), (l) => l.metier), postes = new Map(locaux.map((l) => [l, l.postes])), tenus = new Set<LocalDeVille>();
   const aptes = [...personnes.filter((p) => !placeAuMenage(p)), ...personnes.filter(placeAuMenage)];
@@ -132,14 +132,17 @@ function embaucher(personnes: readonly Personne[], { locaux, adresses }: VilleAP
   for (let i = 0; i < rangs; i++) for (const [vie, tous] of grouper(aptes.filter((p) => !p.emploi && lieuxDe(p.vie)[i]), (p) => p.vie)) {
     const lieu = lieuxDe(vie)[i], equipes = vie.journees.length;
     if ('ateliers' in lieu) {
-      const faits = apparier(tous, lieu.ateliers.flatMap((m) => ateliers.get(m) ?? []), (p, l) => (l.quartier === p.quartier ? 0 : 1) + (placeAuMenage(p) && !tenus.has(l) ? 2 : 0), (l) => postes.get(l)! * equipes);
-      for (const [l, siens] of grouper(faits.keys(), (p) => faits.get(p))) {
-        postes.set(l, postes.get(l)! - Math.ceil(siens.length / equipes));
-        for (const p of siens) p.emploi = { ou: [{ local: l.id }] };
-        if (placeAuMenage(siens[0]) || tenus.has(l)) continue;
-        tenus.add(l);
-        siens.sort(parId)[0].maitre = l;
-      }
+      const ouverts = lieu.ateliers.flatMap((m) => ateliers.get(m) ?? []), tenir = (faits: ReadonlyMap<Personne, LocalDeVille>) => {
+        for (const [l, siens] of grouper(faits.keys(), (p) => faits.get(p))) {
+          postes.set(l, postes.get(l)! - Math.ceil(siens.length / equipes));
+          for (const p of siens) p.emploi = { ou: [{ local: l.id }] };
+          if (placeAuMenage(siens[0]) || tenus.has(l)) continue;
+          tenus.add(l);
+          siens.sort(parId)[0].maitre = l;
+        }
+      };
+      if (!placeAuMenage(tous[0])) tenir(apparier(tous, ouverts.filter((l) => !tenus.has(l)), (p, l) => (l.quartier === p.quartier ? 0 : undefined), () => equipes));
+      tenir(apparier(tous.filter((p) => !p.emploi), ouverts, (p, l) => (l.quartier === p.quartier ? 0 : 1) + (placeAuMenage(p) && !tenus.has(l) ? 2 : 0), (l) => postes.get(l)! * equipes));
     } else if ('adresses' in lieu) for (const [quartier, siens] of grouper(tous, (p) => p.quartier)) {
       const proches = lieu.adresses.filter((a) => adresses.get(a)?.quartier === quartier), la = (proches.length ? proches : lieu.adresses).map((id) => ({ id }));
       for (const [p, a] of apparier(siens, la, () => 0, () => Math.ceil(siens.length / la.length))) p.emploi = { ou: [{ adresse: a.id }] };
@@ -175,12 +178,12 @@ function menagesDe(quartier: string, gens: readonly Personne[]): Menage[] {
 const chambrees = (gens: readonly Personne[]): Menage[] => [...grouper(gens, (p) => `${p.quartier}|${adresseDe(p) ?? atelierDe(p) ?? ''}`).values()].flatMap((siens) =>
   siens.flatMap((p, i) => (i % CHAMBREE ? [] : [{ id: p.id, quartier: p.quartier, gens: siens.slice(i, i + CHAMBREE) }])));
 
-/** Le registre des places où dormir : un logis est à un seul ménage, un dortoir, le gîte d'un logeur et le logis que disent des fiches se partagent. Un corps de garde ne couche que des hommes en armes, un bâtiment à adresse que ses gens. */
+/** Le registre des places où dormir : un logis est à un seul ménage, un dortoir, un taudis, le gîte d'un logeur et le logis que disent des fiches se partagent. Un corps de garde ne couche que des hommes en armes, un bâtiment à adresse que ses gens. */
 function registreDesLogis({ locaux, adresses }: VilleAPeupler) {
   const parLocal = new Map(locaux.map((l) => [l.id, l])), libres = new Map(locaux.filter((l) => l.personnes > 0).map((l) => [l, l.personnes]));
-  const estDortoir = (l: LocalDeVille) => l.train === 'garde' || l.adresse !== undefined;
+  const estDortoir = (l: LocalDeVille) => l.train === 'garde' || l.adresse !== undefined, sePartage = (l: LocalDeVille) => estDortoir(l) || l.train === 'misere';
   const ouvrageDe = (p: Personne) => { const a = adresseDe(p), l = atelierDe(p); return a ? adresses.get(a) : l ? parLocal.get(l)?.acces : undefined; };
-  const prendre = (m: Menage, l: LocalDeVille, partage = estDortoir(l)) => {
+  const prendre = (m: Menage, l: LocalDeVille, partage = sePartage(l)) => {
     m.logis = { local: l.id };
     libres.set(l, partage ? libres.get(l)! - m.gens.length : 0);
   };
@@ -194,7 +197,7 @@ function registreDesLogis({ locaux, adresses }: VilleAPeupler) {
       prendre(m, la[0], true);
       pris.add(la[0]);
     }
-    for (const l of pris) if (!estDortoir(l)) libres.set(l, 0);
+    for (const l of pris) if (!sePartage(l)) libres.set(l, 0);
   };
   const loger = (menages: readonly Menage[], ou: 'dortoirs' | 'auberges' | 'quartier' | 'ville', maitres?: ReadonlyMap<Menage, LocalDeVille>) => {
     const sans = menages.filter((m) => !m.logis), la = [...libres.keys()].filter((l) => libres.get(l)! > 0 && estDortoir(l) === (ou === 'dortoirs') && (ou !== 'auberges' || l.metier === 'logeur'));
@@ -212,10 +215,10 @@ function registreDesLogis({ locaux, adresses }: VilleAPeupler) {
         if (ou === 'dortoirs') return l.adresse ? (m.gens.some((p) => adresseDe(p) === l.adresse) ? 0 : undefined) : m.gens.some(enArmes) ? (l.quartier === m.quartier ? 1 : 2) : undefined;
         if (ou === 'auberges') return l.quartier === m.quartier ? 0 : 1;
         const { riche, noms, ouvrage, maisons } = liens.get(m)!, chezSoi = maisons.has(l.maison) || (l.tenant !== undefined && noms.has(l.tenant));
-        return l.personnes - m.gens.length + (chezSoi ? CHEZ_SOI : l.postes > 0 ? ATELIER_D_AUTRUI : 0) + (riche === (l.train === 'aise') ? 0 : RANG_MANQUE) + (l.train === 'misere' ? 0 : l.niveau * ETAGE_MONTE) + (l.quartier === m.quartier ? 0 : AILLEURS)
+        return (riche ? Math.abs(l.personnes - AISANCE * m.gens.length) : l.train === 'misere' ? TAUDIS : l.personnes - m.gens.length) + (chezSoi ? CHEZ_SOI : l.postes > 0 ? ATELIER_D_AUTRUI : 0) + (riche === (l.train === 'aise') ? 0 : RANG_MANQUE) + (l.train === 'misere' ? 0 : l.niveau * ETAGE_MONTE) + (l.quartier === m.quartier ? 0 : AILLEURS)
           + (ouvrage ? Math.hypot(ouvrage.x - l.acces.x, ouvrage.z - l.acces.z) / METRES_PAR_PLACE : 0);
-      }, (l) => libres.get(l)!, (m, l) => (ou === 'auberges' || estDortoir(l) ? m.gens.length : l.personnes));
-      for (const [m, l] of faits) prendre(m, l, ou === 'auberges' || estDortoir(l));
+      }, (l) => libres.get(l)!, (m, l) => (ou === 'auberges' || sePartage(l) ? m.gens.length : l.personnes));
+      for (const [m, l] of faits) prendre(m, l, ou === 'auberges' || sePartage(l));
     }
   };
   return { parLocal, loger, logerOuLaFicheDit };
