@@ -7,7 +7,7 @@ import { cederLeMomentum, spendableAdvantage } from '../advantagePool';
 import { regleDElanJoue } from '../../../engine/elan';
 import { canTakeAction } from '../../../engine/porteeDUnTest';
 import { stacks } from '../../../engine/pionsDEtat';
-import { BONUS_DE_LENCOURAGEMENT, alliesAEncourager, alliesAPorteeDeVoix } from '../../monde/commandTeam';
+import { alliesAEncourager, alliesAPorteeDeVoix, encouragementDuMeneur } from '../../monde/commandTeam';
 import type { Flow } from '../../../data/schemas/defs-scenes/effets';
 import { lierAuChef } from './porte';
 import { markActed } from '../tourPilote';
@@ -104,10 +104,11 @@ export function gestesDuMeneur(get: Get, set: Set) {
         const ordre = [allie, ...voix.filter((c) => c !== allie && c.pos).sort((a, b) => distanceEntre(echelleDe(get().scene), depuis, a.pos!) - distanceEntre(echelleDe(get().scene), depuis, b.pos!))];
         const bsoc = bonusDe(active, 'sociabilite', undefined, cat);
         const libelle = garanti(entreeDe('actions', 'encourager', cat), 'encourager', 'action').label;
+        const { bonus: points, rounds } = encouragementDuMeneur(cat);
         onSuccess = {
           kind: 'sequence',
           etapes: ceuxQuiEntendent(get, active, ordre).map((c, i): Flow => {
-            const bonus: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, label: libelle, ops: [{ op: 'testMod', amount: BONUS_DE_LENCOURAGEMENT, contexte: 'psych', durationRounds: 2 }] } };
+            const bonus: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, label: libelle, ops: [{ op: 'testMod', amount: points, contexte: 'psych', durationRounds: rounds }] } };
             return i < bsoc ? bonus : { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: i - bsoc + 1 }, alors: bonus };
           }),
         };

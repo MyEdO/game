@@ -62,6 +62,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'consequenceDeRangee', champ: /^\.complications\[\d+\]\.consequence[.[]/, fichier: 'methodes-d-intrigue.json' },
   { racine: 'consequenceDeRangee', champ: /^(\.variants\[\d+\])?\.resolution[.[]/, fichier: 'activities.json' },
   { racine: 'consequenceDeRangee', champ: /^\.hazards\.entries\[\d+\]\.(finDeRound|troupe)[.[]/, fichier: 'mass-battle.json' },
+  { racine: 'declenche', champ: /^\.coup\.(reussite|echec)[.[]/, fichier: 'actions.json' },
   { racine: 'offre', champ: /^((\.variants\[\d+\])?\.flow|\.ouvrage(\.options\[\d+\]\.valeurs\[\d+\])?\.acheve)[.[]/, fichier: 'activities.json' },
   { racine: 'offre', champ: /^\.offres\[\d+\]\.flow[.[]/, fichier: 'lieux-services.json' },
   { racine: 'offre', champ: /^\.offres\[\d+\]\.flow[.[]/, fichier: 'talents.json' },

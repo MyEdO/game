@@ -13,6 +13,7 @@ import {
   rayonDeGarde,
   sansDuree,
   sourceDuCtx,
+  poserLEffet,
 } from './contexte';
 import { effetDeLaRelance } from '../activeFlags';
 import { MINUTES_PER_DAY, joursParSemaine } from '../clock';
@@ -75,11 +76,10 @@ export const OPS_DES_TESTS = {
     if (o.deLaBenediction) throw new Error('grantReverseToken : la Bénédiction de l’établissement choisi se résout à la composition (`flowDeLActivite`).');
     if (o.competenceDuTest) throw new Error('grantReverseToken : la Compétence testée se cuit dans la branche de son Test (`avecLaTestee`).');
     if (o.aDesigner) throw new Error('grantReverseToken : la cible à désigner se résout à la composition (`flowDeLActivite`).');
-    target.activeEffects = target.activeEffects ?? [];
     // CRB 038 l.179+181+185. Le Tour est celui de la victime, même pendant son propre Tour.
     const duree: Duration = o.jusquALaFinDuTourDuPorteur ? jusquALaFinDuTourDe(target.id)
       : o.durationRounds != null || aUneHorloge(o) || o.comptePour !== undefined ? durationFromOp(o, ctx, sujets) : { scale: 'adventure' };
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, reverseToken: {
+    poserLEffet(target, ctx, duree, { reverseToken: {
       ...(o.movementOnly ? { movementOnly: true } : {}),
       skill: o.skill ? structuredClone(o.skill) : undefined, ...(o.characteristic ? { characteristic: o.characteristic } : {}),
       ...(o.contexte ? { contexte: o.contexte } : {}), ...(o.illimite ? { illimite: true } : {}), ...(o.sens ? { sens: o.sens } : {}), ...(o.comptePour !== undefined ? { comptePour: o.comptePour } : {}),
@@ -98,7 +98,7 @@ export const OPS_DES_TESTS = {
       return;
     }
     const posee = { ...o, prochainTest: { ...o.prochainTest, dr: formuleDuCtx(o.prochainTest.dr, sujets, ctx) } };
-    (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: { scale: 'permanent' }, passive: [structuredClone(posee)] });
+    poserLEffet(target, ctx, { scale: 'permanent' }, { passive: [structuredClone(posee)] });
     appliquer(posee);
   },
   freeReroll: (o, { target, ctx, sujets, source, sortie, appliquer }) => {
@@ -109,9 +109,7 @@ export const OPS_DES_TESTS = {
     const gardees = target.activeEffects.filter((e) => e.freeReroll && e.source?.kind === source?.kind && e.source?.id === source?.id).length;
     const max = o.max === undefined ? undefined : formuleDuCtx(o.max, sujets, ctx);
     if (max !== undefined && gardees >= max) { sortie.push(entreeSansObjet(target, { op: 'freeReroll' })); return; }
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
+    poserLEffet(target, ctx, duree, {
       ...effetDeLaRelance(o, restantes),
       ...(o.aPorteeDeBras && target.pos ? { aPorteeDeBras: { ...target.pos } } : {}),
       ...(max !== undefined && source ? { source } : {}),
@@ -133,17 +131,14 @@ export const OPS_DES_TESTS = {
     if (o.duBras && !main) return;
     if ((o.unite && o.unite !== 'dr') || (testModRestreint({ ...o, contexte: undefined }) && !(o.movementOnly && o.characteristic))) {
       const { effet, pourLaProchaineAventure: _aventure, ...passif } = charge;
-      (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, ...(effet ? { effectId: effet } : {}), passive: [passif] });
+      poserLEffet(target, ctx, duree, { ...(effet ? { effectId: effet } : {}), passive: [passif] });
       appliquer(charge, duree);
       return;
     }
     // `characteristic` présent = modificateur QUALIFIÉ (Mystracine « +10 aux Tests d'Endurance et de FM,
     // −10 Ag/I/Int », LDB 71 l.33) → `testModChar`, lu par `testValue` pour les seuls Tests de cette
     // Caractéristique ; absent = mod GLOBAL (lu par `effectGlobalTestMod`, qui EXCLUT les qualifiés).
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
+    poserLEffet(target, ctx, duree, {
       ...(o.unite === 'dr' ? { testModDR: amount } : { testMod: amount }),
       ...(o.effet ? { effectId: o.effet } : {}),
       ...(o.characteristic ? { testModChar: o.characteristic } : {}),
@@ -162,12 +157,7 @@ export const OPS_DES_TESTS = {
   },
   weatherWard: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      ...(o.volet || o.tenue ? { passive: [o] } : { weatherImmune: true }),
-    });
+    poserLEffet(target, ctx, duree, { ...(o.volet || o.tenue ? { passive: [o] } : { weatherImmune: true }) });
     appliquer(o, duree);
   },
   rollThreshold: (o, { target, ctx, cat, source, absorber, imbrique, lecteurDe, applyOps }, rang) => {
@@ -180,35 +170,20 @@ export const OPS_DES_TESTS = {
   castWard: (o, { target, ctx, sujets, appliquer }) => {
     const duree = durationFromCtx(ctx);
     const radius = Math.max(0, formuleDuCtx(o.radiusM, sujets, ctx)) + quantiteDuCtx(o.parDR, sujets, ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      castWard: { radiusM: radius, mod: o.mod, ...(o.spells ? { sorts: o.spells } : {}) },
-    });
+    poserLEffet(target, ctx, duree, { castWard: { radiusM: radius, mod: o.mod, ...(o.spells ? { sorts: o.spells } : {}) } });
     const { parDR: _parDR, ...charge } = o;
     appliquer({ ...charge, radiusM: radius }, duree);
   },
   arrowWard: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      arrowWard: { radiusM: rayonDeGarde(ctx, 'arrowWard'), ...(o.saufGroupes ? { saufGroupes: [...o.saufGroupes] } : {}) },
-    });
+    poserLEffet(target, ctx, duree, { arrowWard: { radiusM: rayonDeGarde(ctx, 'arrowWard'), ...(o.saufGroupes ? { saufGroupes: [...o.saufGroupes] } : {}) } });
     appliquer(o, duree);
   },
   domeWard: (o, { target, ctx, cat, ref, appliquer }) => {
     const [ward] = traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: [] }, cat);
     if (ward.value === undefined) throw new Error(`[domeWard] Trait « ${ward.id} » octroyé sans Indice (LDB 47 l.408)`);
     const duree = durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      domeWard: { radiusM: rayonDeGarde(ctx, 'domeWard'), ward },
-    });
+    poserLEffet(target, ctx, duree, { domeWard: { radiusM: rayonDeGarde(ctx, 'domeWard'), ward } });
     appliquer({ ...o, trait: ward }, duree);
   },
   attackWardFM: (o, { target, ctx, appliquer }) => {
@@ -225,8 +200,7 @@ export const OPS_DES_TESTS = {
   // CRB 047 l.21
   maladresseIgnoree: (o, { target, ctx, appliquer }) => {
     const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, maladresseIgnoree: true });
+    poserLEffet(target, ctx, duree, { maladresseIgnoree: true });
     appliquer(o, duree);
   },
   handGate: (o, { target, ctx, appliquer }) => {
@@ -238,7 +212,7 @@ export const OPS_DES_TESTS = {
   senseLoss: (o, { target, ctx, source, appliquer }) => {
     if (!o.entier) { appliquer(o); return; }
     const duree = durationFromCtx(ctx);
-    (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o], ...(source ? { source } : {}) });
+    poserLEffet(target, ctx, duree, { passive: [o], ...(source ? { source } : {}) });
     appliquer(o, duree);
   },
 } satisfies Partial<JoueursDOps>;

@@ -5,7 +5,6 @@
 import { groupMatch, groupesDe } from './groups';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { elanDe, perdreLElan } from './elan';
-import { traitCapability } from './traits/dispatch';
 import { manqueDAir, suffocationTick } from './suffocation';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { constaterDeces } from './fortune';
@@ -32,7 +31,7 @@ import { groupAdvantage } from './advantagePool';
 import { blessuresDeFeu, blessuresReconciliees, poserLesBlessures, caracteristiqueAbsente } from './characteristics';
 import { estDeFeu, typesDeLArme } from './typesDeDegats';
 import { DE_CENT, DE_DIX, type DiceSpec } from './dice';
-import { annulateurDeSequelles, causeDure, passiveMods, leverLesSequellesPassageres, passifsSubis } from './trauma';
+import { passifsSubis, passifsAvecLesTraits, annulateurDeSequelles, causeDure, passiveMods, leverLesSequellesPassageres } from './trauma';
 import { incomingDamageNullified } from './mitigation';
 import { effetsAgissants, memeSource, quiSEcoule, suiviDeLaSuspension, suspendLeTemps, tempsSuspendu } from './suspension';
 import { apercoit } from './perception';
@@ -777,10 +776,10 @@ export const epargneDe = (op: Extract<GameOp, { op: 'inattaquable' }>, c: Combat
   (!op.groupes || op.groupes.some((g) => groupMatch(g, groupesDe(par, cat), cat))) && !(op.sansEsprit && !caracteristiqueAbsente(par, 'intelligence', cat))
   && !(op.saufRiposte && c.attackedThisRound?.includes(par.id));
 
-/** Nulle attaque de `par` ne peut prendre `c` pour cible : un Trait le dit, son temps est suspendu, ou un passif l'en garde (op
- *  `inattaquable`). VDM 57 l.199 ; ADE3 47 l.57 ; MSR 54 l.183 */
-export const inattaquable = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => traitCapability(c, 'inattaquable', cat) || tempsSuspendu(c)
-  || passifsSubis(c, cat).some(({ op }) => op.op === 'inattaquable' && !op.siAutreCible && epargneDe(op, c, par, cat));
+/** Nulle attaque de `par` ne peut prendre `c` pour cible : son temps est suspendu, ou un passif l'en garde (op `inattaquable`),
+ *  celui d'un Trait compris. VDM 57 l.199 ; ADE3 47 l.57 ; MSR 54 l.183 */
+export const inattaquable = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => tempsSuspendu(c)
+  || [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? [])].some(({ op }) => op.op === 'inattaquable' && !op.siAutreCible && epargneDe(op, c, par, cat));
 
 /** `par` ménage-t-il `c` (op `coupsMenages`) : il ne tire ni ne lance de Projectile magique sur lui, et retient ses coups. VDM 95 l.95 */
 export const estMenage = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>

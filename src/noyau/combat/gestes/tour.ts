@@ -17,7 +17,7 @@ import { entreeDeGeste } from '../../../engine/journal';
 import { tickCombatAuto } from '../../combatAuto';
 import { actionDuVerbe, entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { canTakeAction } from '../../../engine/porteeDUnTest';
-import { markActed } from '../tourPilote';
+import { markActed, marquerLActionJouee } from '../tourPilote';
 import { nomDe } from '../../../engine/nom';
 import { cleDeLaMeilleureDefense, competenceDeDefenseDe } from '../choixDeDefense';
 import type { IdDeCompetenceDeDefense, IdDeCombattant, IdDAffliction, IdDeGesteOffert, IdDeCondition } from '../../designations';
@@ -180,7 +180,7 @@ export function gestesDuTour(get: Get, set: Set) {
       const choisie = competenceDeDefenseDe(battle, active, cle, get().catalogue);
       if (!choisie) return;
       active.defensiveStance = choisie;
-      set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('defensive', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'defensive' } })]) } });
+      marquerLActionJouee(get, set, active, 'defensive', 'defensive');
       bus.emit(EVT.SCENE_DIRTY);
     },
     /** L'Action de plus de l'actif (`actionDePlusOfferte`) : son Action lui est rendue, ses gestes d'avant restent faits

@@ -1,5 +1,6 @@
 /** Ce que jouent les étapes d'une arme en péril : la Maladresse, la casse, l'Incident de tir évité, le Piège-lame. */
 import { isOutOfAction } from '../../engine/poseDesEtats';
+import { consequencePerdue } from '../piloteDeCascade';
 import { nomDe } from '../../engine/nom';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { BladeTrapFreeze } from '../pendings/gels';
@@ -11,7 +12,7 @@ import { garanti } from '../../lib/garanti';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import { estJete } from '../../engine/tests';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
-import { dataLabel } from '../../data/schemas/dataLabel';
+
 import { entreesDesFaits, porteurParId } from '../monde/combatants';
 import { touchActors } from '../combatOrParty';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -20,7 +21,7 @@ import { nePeutPasDifferer, jouerFlowEntier, MAIN_RENDUE } from '../effets/march
 import { runCombatFlow } from './triggeredTest';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import type { CascadeApplier } from '../cascade';
-import { entreeDeConsequencePerdue, entreeDeGeste } from '../../engine/journal';
+import { entreeDeGeste } from '../../engine/journal';
 import { armeDeLaCasse, demandesDeLaCasse, applyOups, CLE_INCIDENT_EVITE } from './oups';
 import { applyBladeTrap } from './piege';
 import { jouerLApresCoup } from './apresLeCoup';
@@ -40,15 +41,15 @@ export const appliquerLeDeDeLaCasse: CascadeApplier = (get, set, step, porteur) 
   const tirage = step.de?.result?.total ?? step.table?.result?.die;
   if (tirage == null) return; // aucun résultat sur l'étape : elle est ouverte, le goulot repassera
   // Porteur introuvable = conséquence PERDUE : elle se DIT (patron `sauvegarde`/`operationsDe`).
-  if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-  if (!armeDeLaCasse(get, casse)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+  if (!porteur) return consequencePerdue(step, 'cible');
+  if (!armeDeLaCasse(get, casse)) return consequencePerdue(step, 'cible');
   const des = new Map(casse.des);
   const [demande] = demandesDeLaCasse(get, casse);
   if (!demande) return; // la grappe a changé sous le dé : rien n'est appliqué au hasard
   des.set(demande.cle, tirage);
   if (casse.reprise.mode === 'piegeALame') {
     const defenseur = porteurParId(get(), casse.reprise.defenderId);
-    if (!defenseur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+    if (!defenseur) return consequencePerdue(step, 'cible');
     // Le seul dé du Piège-lame vient de tomber : l'application n'a plus rien à ouvrir — et si elle le
     // faisait, le fail-fast le dirait plutôt que de laisser la conséquence jouer devant un dé.
     nePeutPasDifferer(applyBladeTrap(get, set, defenseur, casse.reprise.bt, casse.reprise.net, des), 'reprise du dé de Sauvegarde Solide (Piège-lame)');
@@ -60,7 +61,7 @@ export const appliquerLeDeDeLaCasse: CascadeApplier = (get, set, step, porteur) 
 /** Rejoue la Maladresse `reprise` avec les dés `des` de sa grappe, puis, appliquée, l'après-coup du coup. LDB 14 l.21-34 */
 function reprendreLesOups(get: Get, set: SetFn, step: CascadeStep, reprise: Extract<PendingCasseDArme['reprise'], { mode: 'oups' }>, des: Map<string, number>): ReturnType<CascadeApplier> {
   const c = porteurParId(get(), reprise.actorId);
-  if (!c) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+  if (!c) return consequencePerdue(step, 'cible');
   const issue = applyOups(get, set, c, reprise.weapon, reprise.maladresse, des, reprise.coup);
   // Les faits se nomment avant l'après-coup : il clôt parfois la série, et son membre d'équipage avec elle.
   const applique = issue === MAIN_RENDUE ? [] : entreesDesFaits(get(), issue.faits);
@@ -90,7 +91,7 @@ export const appliquerLePiegeALame: CascadeApplier = (get, set, step) => {
   const avantLeCoup = reprendreLeCritiqueSuspendu(get, set, step.id);
   const defender = porteurParId(get(), pbt.defenderId);
   const attacker = porteurParId(get(), pbt.attackerId);
-  if (!defender || !attacker) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+  if (!defender || !attacker) return consequencePerdue(step, 'cible');
   const parade = defender.weapons.find((w) => w.uid === pbt.parryWeaponUid);
   if (step.chosen === 'critique') {
     const lines = [entreeDeGeste({ id: defender.id, nom: nomDe(defender) }, { verbe: 'placerUnCritique', cible: { id: attacker.id, nom: nomDe(attacker) }, circonstance: 'enDefense' })];

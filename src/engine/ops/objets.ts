@@ -17,6 +17,7 @@ import {
   reprendreAuTerme,
   sansDuree,
   stampSource,
+  poserLEffet,
 } from './contexte';
 import type { Duration } from '../duration';
 import { garanti } from '../../lib/garanti';
@@ -156,9 +157,8 @@ export const OPS_DES_OBJETS = {
     const lieux = o.surLArmure ? LOCALISATIONS_DE_COUP.filter((l) => (o.armure === undefined ? armourPhysiqueAt(target, l, cat) : armurePorteeDe(target, l, o.armure, cat)) > 0) : loc ? [loc] : bouclier?.localisations;
     if (lieux && !lieux.length) { sortie.push(entreeSansObjet(target, { op: 'ap' })); return; }
     const dur = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0, duration: dur, ...(lieux ? { apAt: tableTotale(lieux, () => n) } : { apAll: n }),
+    poserLEffet(target, ctx, dur, {
+...(lieux ? { apAt: tableTotale(lieux, () => n) } : { apAll: n }),
       ...(o.noDeviation ? { noDeviation: true } : {}), ...(o.attackType || o.matiere ? { apContre: { ...(o.attackType ? { type: o.attackType } : {}), ...(o.matiere ? { matiere: o.matiere } : {}) } } : {}),
       ...(o.nonCumules ? { apNonCumules: true } : {}),
     });
@@ -446,12 +446,7 @@ export const OPS_DES_OBJETS = {
           ...(o.passive?.length ? { passive: o.passive } : {}),
         },
       ];
-      target.activeEffects = target.activeEffects ?? [];
-      target.activeEffects.push({
-        label: nomDeSource(ctx), bonus: 0,
-        duration: duree,
-        enchantRef: { itemUid: item.uid, enchantId },
-      });
+      poserLEffet(target, ctx, duree, { enchantRef: { itemUid: item.uid, enchantId } });
       recomputeLoadout(target, cat); // replie l'enchant dans l'arme active (visible + appliqué)
       appliquer(posee, duree, objetTenu(item));
     }
@@ -502,7 +497,7 @@ export const OPS_DES_OBJETS = {
   },
   disponibiliteAuTroc: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, disponibiliteAuTroc: { crans: o.crans } });
+    poserLEffet(target, ctx, duree, { disponibiliteAuTroc: { crans: o.crans } });
     appliquer(o, duree);
   },
   giveTrapping: (donne, a, rang) => {
@@ -601,10 +596,7 @@ export const OPS_DES_OBJETS = {
   maxWeaponHands: (o, { target, ctx, cat, sujets, appliquer }) => {
     const main = mainDuBras(ctx.location);
     const duree = durationFromOp(o, ctx, sujets);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
+    poserLEffet(target, ctx, duree, {
       passive: [sansDuree(o)],
       ...(main && o.membreInutilisable ? { membreInutilisable: { main, partie: o.membreInutilisable } } : {}),
     });

@@ -35,7 +35,7 @@ import { offresDeLActif } from './verbesDeLaBarre';
 import { consumeAiRanking, setAiTrace } from './monde/ai/candidats';
 import { decisionNotee } from './monde/ai';
 import { BANDAGES } from '../engine/healing';
-import { CLASSEMENT, gesteVoulu, offresNotees } from './gestesDeLIA';
+import { classementDe, gesteVoulu, offresNotees } from './gestesDeLIA';
 import { entiteDeLaLigne } from './combatLog';
 import { mountUp } from './mount';
 import { crochetDuSol, lacherAuSol } from './objetsAuSol';
@@ -127,7 +127,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   };
 
   it('toute action du registre a son classement', () => {
-    expect(collectionDuCatalogue('actions', cat).filter((a) => !CLASSEMENT[a.id as ActionId]).map((a) => a.id)).toEqual([]);
+    expect(collectionDuCatalogue('actions', cat).filter((a) => !classementDe(a)).map((a) => a.id)).toEqual([]);
   });
 
   it('au contact d’un allié à 3 Blessures sur 12, face à un adversaire que son bâton n’entame guère, il soigne', () => {

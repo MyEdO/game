@@ -136,7 +136,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 57
-    }
+    },
+    "faitLeMarche": true
   },
   {
     "id": "mendiant",
@@ -1921,7 +1922,8 @@
       "book": "livre-de-base",
       "page": 106
     },
-    "enGeole": true
+    "enGeole": true,
+    "faitLeMarche": true
   },
   {
     "id": "sorcier-dissident",
@@ -4346,7 +4348,8 @@
       }
     ],
     "coeur": "5e",
-    "enGeole": true
+    "enGeole": true,
+    "faitLeMarche": true
   },
   {
     "id": "flagellant-5e",
@@ -4850,7 +4853,8 @@
         "quote": "Merchant"
       }
     ],
-    "coeur": "5e"
+    "coeur": "5e",
+    "faitLeMarche": true
   },
   {
     "id": "messager-5e",

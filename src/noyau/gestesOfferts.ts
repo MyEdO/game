@@ -182,6 +182,8 @@ export const GATE_ETAT_PORTE = 'etat-porte' satisfies GateDAction;
 
 const ok: ActionGate = { ok: true };
 export const no = (reason: RaisonDuRefus): ActionGate => ({ ok: false, reason });
+/** La cible que désigne `ctx`, ou l'une quelconque sans désignation, est-elle parmi `cibles` ? */
+const viseParmi = (ctx: ActionCtx, cibles: readonly Combatant[]): boolean => cibles.some((c) => !ctx.args?.targetId || c.id === ctx.args.targetId);
 /** Un refus élémentaire (`refusDuTour.ts`) en verdict de gate. */
 export const verdict = (refus: RaisonDuRefus | null): ActionGate => (refus ? no(refus) : ok);
 
@@ -391,7 +393,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return verdict(raisonVerrouDe(coque, affliction, cat) ?? (recover && !peutTenter(marin, recover, cat) ? refusPersonneNePeutTenter(designeGaranti(recover, affliction)) : null));
   },
   /** PERTINENCE de la dépense contre l'ivresse. LDB 09 l.485 */
-  'sous-l-ivresse': ({ active }) => (subitLIvresse(active) ? ok : no({ motif: 'sansMalusDIvresse' })),
+  'sous-l-ivresse': (ctx) => (subitLIvresse(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'sansMalusDIvresse' })),
   /** Cumuler l'Avantage (LDB 09 l.303-306) : `refusDeLElanDeCompetence`, chaque méthode a SON plafond, et
    *  au plafond le Test ne peut plus rien rendre. Le refus est DIT (« Avantage au plafond (N) ») et la
    *  case reste dessinée : la faire disparaître privait le joueur de la raison. La méthode visée vient
@@ -416,12 +418,12 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  verbe (`battementFoes`, `battement.ts`) — offerte si et seulement si `faireUnBattement`
    *  a un adversaire à traiter, sinon refusée AVEC sa raison. */
   'battement-cible-eligible': (ctx) =>
-    battementFoes(ctx.active, ctx.battle, catalogueDu(ctx)).some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noBattementTarget' }),
+    viseParmi(ctx, battementFoes(ctx.active, ctx.battle, catalogueDu(ctx))) ? ok : no({ motif: 'noBattementTarget' }),
   /** Une ruse de Talent (`LDB 10 l.95, l.362, l.451` · `AA 86 l.46-51` · CRB 021 l.199) : même prédicat que le verbe
    *  (`adversairesDeLaRuse`) — offerte si et seulement si `tenterUneRuse` a un adversaire à traiter. */
   'ruse-cible-eligible': (ctx) => {
     const { id } = garanti(ctx.def, 'ruse-cible-eligible', 'entrée d’action');
-    return adversairesDeLaRuse(ctx.scene, ctx.active, id, ctx.battle, catalogueDu(ctx)).some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'aucunATromper' });
+    return viseParmi(ctx, adversairesDeLaRuse(ctx.scene, ctx.active, id, ctx.battle, catalogueDu(ctx))) ? ok : no({ motif: 'aucunATromper' });
   },
   /** Focalisation (`LDB 46`) : le Sort visé vient des ARGS de l'alvéole ; verdict de `refusDeFocalisation` ; un
    *  Rituel ne se joue pas en combat (`4e/magie#rituels-liste-vdm`, `raw.manifest.json`). */
@@ -491,7 +493,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Chant de marin (MDG 39 l.32-40) : le quart n'a pas eu sa chanson (`quartChante`) et un chanteur est libre
    *  (`chanteurDuNavire`) — les prédicats de `chanterLaChanson`. */
   'chanteur-disponible': (ctx) => {
-    if (quartChante(ctx.active, ctx.gameTime)) return no({ motif: 'shantyQuartSung' });
+    if (quartChante(ctx.active, ctx.gameTime, catalogueDu(ctx))) return no({ motif: 'shantyQuartSung' });
     return chanteurDuNavire(ctx.active, ctx.battle, catalogueDu(ctx)) ? ok : no({ motif: 'noShantySinger' });
   },
   /** Une pièce du navire est prête à faire feu (`postesPretsAFaireFeu`, lu par `ouvrirLaBordee` via `batteryBlock`). */
@@ -538,15 +540,13 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** LDB 10 l.306 */
   'desarmer-connu': (ctx) => (aLeSavoir('desarmer-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
   /** Un adversaire à désarmer (`adversairesADesarmer`). LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215 */
-  'adversaire-a-desarmer': (ctx) => adversairesADesarmer(ctx.active, ctx.battle.combatants, objetDuNarratif(ctx.campaignNarratif, catalogueDu(ctx)), catalogueDu(ctx))
-    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'aucuneArmeADesarmer' }),
+  'adversaire-a-desarmer': (ctx) => (viseParmi(ctx, adversairesADesarmer(ctx.active, ctx.battle.combatants, objetDuNarratif(ctx.campaignNarratif, catalogueDu(ctx)), catalogueDu(ctx))) ? ok : no({ motif: 'aucuneArmeADesarmer' })),
   /** Un adversaire en vue à intimider (`adversairesAIntimider`) ; le refus dit quand tous ont cessé de le craindre ce Round.
    *  LDB 09 l.287 ; CRB 037 l.33 */
   'adversaire-a-intimider': (ctx) => {
-    const vise = (f: Combatant): boolean => !ctx.args?.targetId || f.id === ctx.args.targetId;
     const lieu = [ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx)] as const;
-    if (adversairesAIntimider(...lieu).some(vise)) return ok;
-    return no({ motif: adversairesIntimidables(...lieu).some(vise) ? 'neCraintPlusCeRound' : 'noIntimiderTarget' });
+    if (viseParmi(ctx, adversairesAIntimider(...lieu))) return ok;
+    return no({ motif: viseParmi(ctx, adversairesIntimidables(...lieu)) ? 'neCraintPlusCeRound' : 'noIntimiderTarget' });
   },
   /** Une Compétence possédée dont la substitution en combat tient à la Peur que cause cette action. LDB 09 l.204-207 ;
    *  CRB 020 l.61-65 */
@@ -555,15 +555,13 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return cause !== undefined && cause.id === ctx.def?.id && possesses(ctx.active, { id: s.id, spec: s.spec }, catalogueDu(ctx));
   }) ? ok : no({ motif: 'noDressageEnCombat' })),
   /** Un animal en vue à dresser (`animauxADresser`). LDB 09 l.204 */
-  'animal-a-dresser': (ctx) => animauxADresser(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))
-    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noDresserTarget' }),
+  'animal-a-dresser': (ctx) => (viseParmi(ctx, animauxADresser(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))) ? ok : no({ motif: 'noDresserTarget' })),
   /** LDB 09 l.219 */
   'emprise-en-combat': (ctx) => (regleDElanJoue('empriseDuLDB', catalogueDu(ctx)) && animauxAdversesEnVue(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'noEmpriseTarget' })),
   /** Un adversaire en vue sensible au Charme (`adversairesSensibles`). LDB 09 l.103 */
   'charme-en-combat': (ctx) => (adversairesSensibles(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'noCharmerTarget' })),
   /** L'un d'eux, que rien ne détourne du porteur (`sensiblesACharmer`). LDB 09 l.108 */
-  'adversaire-a-charmer': (ctx) => sensiblesACharmer(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))
-    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noCharmerTarget' }),
+  'adversaire-a-charmer': (ctx) => (viseParmi(ctx, sensiblesACharmer(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))) ? ok : no({ motif: 'noCharmerTarget' })),
   /** Un adversaire a peur du porteur dans la Compétence qui dicte l'ordre de l'action (`ordreEnCombat`). LDB 09 l.207, l.287 */
   'ordre-en-combat': (ctx) => (effrayesEnVue(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, garanti(ctx.def, 'ordre-en-combat', 'entrée d’action').id, catalogueDu(ctx)).length ? ok : no({ motif: 'aucunEffraye' })),
   /** L'un d'eux peut encore obéir (`adversairesAuxOrdres`). LDB 09 l.207, l.287 */
@@ -572,8 +570,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** L'influence de l'action tient encore dans la rencontre (`influenceOuverte`). LDB 09 l.108, l.219 */
   'influence-ouverte': (ctx) => (influenceOuverte(ctx.active, garanti(ctx.def, 'influence-ouverte', 'entrée d’action').id) ? ok : no({ motif: 'influencePerdue' })),
   /** Un animal adverse en vue à influencer (`animauxAInfluencer`). LDB 09 l.217-219 */
-  'animal-a-influencer': (ctx) => animauxAInfluencer(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))
-    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noEmpriseTarget' }),
+  'animal-a-influencer': (ctx) => (viseParmi(ctx, animauxAInfluencer(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))) ? ok : no({ motif: 'noEmpriseTarget' })),
   engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no({ motif: 'notEngaged' })),
   'battement-connu': (ctx) => (aLeSavoir('battement-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
   'ruse-connue': (ctx) => (aLeSavoir('ruse-connue', ctx.active, catalogueDu(ctx), garanti(ctx.def, 'ruse-connue', 'entrée d’action').id) ? ok : no({ motif: 'ruseInconnue' })),

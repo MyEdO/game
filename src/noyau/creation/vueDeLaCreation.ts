@@ -10,6 +10,7 @@ import { dotationEnVue, objetEnVue } from '../ficheDuPorteur';
 import type { JetDeSource } from '../rollSeam';
 import { apercuDuHeros, refusDuSousEcran, stepIds, validateStep, type SkillsSub, type StepId, plageDeLAge } from './choixDuBrouillon';
 import {
+  pointsARepartir,
   caracteristiquesTirees,
   careerTalentOptions,
   destineeDuBrouillon,
@@ -175,7 +176,7 @@ function physiqueDuBrouillon(d: CreatorDraft, cat: Catalogue): Extract<RubriqueD
     const n = d.jetsDuPhysique?.[trait];
     return sp && n !== undefined ? { de: traitsDuPhysique[trait].de(sp.refChar.id, cat), n: [n].flat() } : null;
   };
-  if (procedureDe(d).physique === 'choisi') {
+  if (procedureDe(d, cat).physique === 'choisi') {
     const cheveux = couleurEnVue('cheveux', d.cheveux, cat);
     return [
       ...(d.age === undefined ? [] : [valeur('age', { genre: 'age', ans: d.age, jet: null })]),
@@ -238,7 +239,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const aTirer = tiragesDeTalentAFaire(d, cat);
   const tires = speciesTalentRandomDrawn(d, cat);
   const echanges = echangesOfferts(d, cat);
-  const relanceOfferte = procedureDe(d).talentEnDoublon === 'relanceOfferte';
+  const relanceOfferte = procedureDe(d, cat).talentEnDoublon === 'relanceOfferte';
   const probe = probeHero(d, false, undefined, cat);
   const aChoisir = choixDeSortsDuBrouillon(d, cat), lanceur = probeHero(d, true, true, cat);
   const sp = draftSpecies(d, cat);
@@ -333,7 +334,7 @@ function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation
   const statut = draftStatus(d, undefined, cat);
   const { de, unite } = gainDeStatut(statut.tier, statut.standing);
   return [
-    ...(ilManqueUnDe(d, undefined, cat) ? [gesteDe('bourse', tirerLaBourse())] : bourse ? [jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de, statut, fixe: enPieces(unite, procedureDe(d).richesse[statut.tier]), reste: d.entrepriseDeDepart ? bourseDuBrouillon(d, cat) : null })] : []),
+    ...(ilManqueUnDe(d, undefined, cat) ? [gesteDe('bourse', tirerLaBourse())] : bourse ? [jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de, statut, fixe: enPieces(unite, procedureDe(d, cat).richesse[unite]), reste: d.entrepriseDeDepart ? bourseDuBrouillon(d, cat) : null })] : []),
     ...(draftLevel(d, undefined, cat)
       ? [
           ...emplacementsDeDotation(dotationsDuBrouillon(d, cat), cat).filter(estEmplacementRacine).flatMap((e) => dotation(d, e, cat)),
@@ -421,12 +422,12 @@ function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] 
     gesteDe('nom', geste('tirerUnNom'), { genre: 'nom', race: race && emprunt ? dataLabel(race.individu) : null }),
     ...(emprunt ? [gesteDe('nom-d-emprunt', geste('tirerUnNom', true), { genre: 'nom', race: dataLabel(emprunt.individu) })] : []),
     { genre: 'nomDuHeros', id: 'nomDuHeros', valeur: d.label },
-    ...(procedureDe(d).physique === 'tire' && (d.age === undefined || (ageDesOptions(prisesDuBrouillon(d, cat)) && d.height === undefined)) ? [gesteDe('physique', geste('tirerLePhysique'))] : []),
+    ...(procedureDe(d, cat).physique === 'tire' && (d.age === undefined || (ageDesOptions(prisesDuBrouillon(d, cat)) && d.height === undefined)) ? [gesteDe('physique', geste('tirerLePhysique'))] : []),
     ...physiqueDuBrouillon(d, cat),
     ...reglagesDuPhysique(d, cat),
     ...choixDesCouleurs(d, cat),
     ...(d.jetDeLaDestinee === undefined && destineeDuBrouillon(d, cat) ? [gesteDe('destinee', geste('tirerLaDestinee'))] : predictionDuBrouillon(d, cat)),
-    ...(modeleDe({ progression: procedureDe(d).progression }).motivation ? [choix('motivation', { genre: 'page', quoi: 'motivation' }, collectionDuCatalogue('motivations', cat).map((m) =>
+    ...(modeleDe({ progression: procedureDe(d, cat).progression }).motivation ? [choix('motivation', { genre: 'page', quoi: 'motivation' }, collectionDuCatalogue('motivations', cat).map((m) =>
       nomme(dataLabel(m.label), geste('motivation', m.id), m.id === d.motivation, null, renvoyable('motivations', m.id, m.label, cat).renvoi)))] : []),
   ];
 }
@@ -481,7 +482,7 @@ export function pagesAtteignables(d: CreatorDraft, cat: Catalogue = catalogueDuP
 type RetenuDeLaPage =
   | { genre: 'entite'; id: string; nom: PlayerText }
   | { genre: 'aucuneVariante' }
-  | { genre: 'methode'; methode: CharMode }
+  | { genre: 'methode'; methode: CharMode; points: number }
   | { genre: 'augmentees'; n: number }
   | { genre: 'talents'; n: number }
   | { genre: 'possessions'; n: number; bourse: Money | null }
@@ -505,7 +506,7 @@ const compte = (genre: 'augmentees' | 'talents', n: number): RetenuDeLaPage | nu
 const ACQUIS: Record<PageDeCreation, (d: CreatorDraft, cat: Catalogue) => Omit<AcquisDeLaPage, 'page'>> = {
   species: (d, cat) => {
     const sp = draftSpecies(d, cat);
-    return { retenu: sp ? entiteRetenue(sp.id, dataLabel(sp.label)) : null, gain: gainDEspece(d) };
+    return { retenu: sp ? entiteRetenue(sp.id, dataLabel(sp.label)) : null, gain: gainDEspece(d, cat) };
   },
   variante: (d, cat) => {
     const choisie = varianteChoisie(d, cat);
@@ -517,12 +518,12 @@ const ACQUIS: Record<PageDeCreation, (d: CreatorDraft, cat: Catalogue) => Omit<A
     return sansGain(prises.length ? entiteRetenue(prises[0].option.id, dataLabel(prises.map((p) => p.rangee.label).join(', '))) : null);
   },
   chars: (d, cat) => ({
-    retenu: d.charMode === 'repartition' || caracteristiquesTirees(d) ? { genre: 'methode', methode: d.charMode } : null,
+    retenu: d.charMode === 'repartition' || caracteristiquesTirees(d) ? { genre: 'methode', methode: d.charMode, points: pointsARepartir(d, cat).total } : null,
     gain: gainDesCaracteristiques(d, cat),
   }),
   star: (d, cat) => {
     const signe = entreeDe('stars', d.star, cat);
-    return { retenu: signe ? entiteRetenue(signe.id, dataLabel(signe.label)) : null, gain: { px: starXp(d) } };
+    return { retenu: signe ? entiteRetenue(signe.id, dataLabel(signe.label)) : null, gain: { px: starXp(d, cat) } };
   },
   'skills.race': (d) => sansGain(compte('augmentees', d.speciesPlus5.length + d.speciesPlus3.length)),
   'skills.career': (d) => sansGain(compte('augmentees', Object.values(d.skillAdvances).filter((n) => n > 0).length)),

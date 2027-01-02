@@ -43,9 +43,9 @@ describe('la malepierre prise en main', () => {
     expect(dus(1)).toEqual(['mineure']);
   });
   it('« une seule fois » ne se compte qu’en minutes', () => {
-    const effet = (tousLes: unknown) => ({ trigger: 'onHorloge', tousLes, uneFois: true, on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } } });
+    const effet = (tousLes: unknown) => ({ trigger: 'onHorloge', tousLes, once: true, on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }] } } });
     const chemins = (tousLes: unknown) => { const r = jugerSousCatalogue(catalogueDuProcessus(), () => triggeredEffectSchema.safeParse(effet(tousLes))); return r.success ? [] : r.error.issues.map((i) => i.path.join('.')); };
-    expect([chemins({ minutes: 1 }), chemins({ semaines: 1 })]).toEqual([[], ['uneFois']]);
+    expect([chemins({ minutes: 1 }), chemins({ semaines: 1 })]).toEqual([[], ['once']]);
     expect(momentLabel(effet({ minutes: 1 }) as never)).toBe('Une seule fois, après 1 minute');
   });
 });

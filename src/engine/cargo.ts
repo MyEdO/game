@@ -120,6 +120,10 @@ export function valeurDeLaCargaison(lots: CargoLot[]): number {
   return Math.round(lots.reduce((s, l) => s + Math.max(0, l.enc) * l.basePriceGold, 0) * PA_PER_CO);
 }
 
+/** Les `lots` dont `enc` sort du lot `uid`, retiré quand il s'y épuise. */
+export const sansLaPart = (lots: readonly CargoLot[], uid: string, enc: number): CargoLot[] =>
+  lots.flatMap((l) => (l.uid !== uid ? l : enc >= l.enc ? [] : { ...l, enc: l.enc - enc }));
+
 /** Enc embarqué sur l'ensemble des lots ou pour une marchandise donnée. PUR. */
 export function cargoTotalEnc(lots: readonly CargoLot[], cargoId?: string): number {
   return lots.reduce((enc, lot) => {

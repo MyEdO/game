@@ -32,8 +32,8 @@ const doc = document(
     /** VDM 20 l.18-27 */
     carrieresPrealables: refs('career', { min: 1 }).optional(),
     /** La règle optionnelle qui l'ouvre, dès leur premier niveau, à ces Carrières et à celles prises à leur place. PDT 73 l.32-43 ; #915 */
-    ouverteAux: nommerChamps(z.strictObject({ regle: ref('regleOptionnelle'), carrieres: refs('career', { min: 1 }) }), {
-      regle: { label: 'Règle optionnelle requise' }, carrieres: { label: 'Carrières' },
+    ouverteAux: nommerChamps(z.strictObject({ gatedByRule: ref('regleOptionnelle'), carrieres: refs('career', { min: 1 }) }), {
+      gatedByRule: { label: 'Règle optionnelle requise' }, carrieres: { label: 'Carrières' },
     }).optional(),
     /** PDT 73 l.11-29 */
     passive: passifsDe().optional(),

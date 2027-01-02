@@ -11,7 +11,7 @@ import { isOutOfAction } from '../engine/poseDesEtats';
 import { effectiveMovement } from '../engine/encumbrance';
 import { entreeEnPresence, type Applique } from '../engine/faits';
 import {
-  DISTANCES_DE_DEPART,
+  valeursDeLaPoursuite,
   poursuivisRejoints,
   type VerdictDePoursuite,
   avanceDeRupture,
@@ -20,6 +20,7 @@ import {
 import { nomDe } from '../engine/nom';
 import { adverseAuGroupe, bandeDe, campOf } from '../engine/relations';
 import { sousLesChamps } from '../engine/persistence';
+import { metresParPointDeMouvement } from '../engine/movement';
 import type { Combatant } from '../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { t } from '../i18n';
@@ -58,8 +59,9 @@ import { COND } from '../engine/etatsNommes';
  *  les Distances de départ : valeur maison, #511. LDB 15 l.18-31, l.90 */
 function ecartDuPlateau(scene: Scene, battle: BattleState, proies: Combatant[], poursuivants: Combatant[], cat: Catalogue): number {
   const metres = sceneMetresPerTile(scene);
-  const marches = poursuivants.flatMap((p) => proies.map((h) => (distanceDeCombat(scene, p, h, cat) * metres) / (2 * mouvementDeMarche(battle, p))));
-  return Math.max(DISTANCES_DE_DEPART.min, Math.min(DISTANCES_DE_DEPART.max, Math.ceil(Math.min(...marches))));
+  const marches = poursuivants.flatMap((p) => proies.map((h) => (distanceDeCombat(scene, p, h, cat) * metres) / (metresParPointDeMouvement(cat).marche * mouvementDeMarche(battle, p))));
+  const { auPlusPres, auPlusLoin } = valeursDeLaPoursuite(cat);
+  return Math.max(auPlusPres, Math.min(auPlusLoin, Math.ceil(Math.min(...marches))));
 }
 
 /** Les mètres du plateau entre chaque coureur et son adversaire le plus proche. AA 83 l.7-26 */
@@ -95,7 +97,7 @@ export function poursuivreLesFuyards(get: Get, set: Set, cote: CoteQuiFuit): boo
   const rompu = battle.rupture && proies.some((c) => c.id === enTour) ? { id: enTour, rupture: battle.rupture } : undefined;
   ouvrirLaPoursuite(get, set, {
     fuyards: proies.map(({ id }) => ({ id })), poursuivants: poursuivants.map(({ id }) => ({ id })),
-    distance: rompu ? avanceDeRupture(rompu.rupture) : ecartDuPlateau(scene, battle, proies, poursuivants, cat),
+    distance: rompu ? avanceDeRupture(rompu.rupture, cat) : ecartDuPlateau(scene, battle, proies, poursuivants, cat),
     plateau: { metres: metresDesCoureurs(scene, proies, poursuivants, cat), ...(rompu ? { rompu } : {}) },
     suite: { verbe: 'reprendreLeCombat' },
   });

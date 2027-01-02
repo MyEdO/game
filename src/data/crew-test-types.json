@@ -241,5 +241,9 @@
         "note": "MDG 73 l.19-75, « Navigation à bord de grands vaisseaux » — TYPES DE TEST D’ÉQUIPAGE. Enjeu verbatim l.73"
       }
     }
-  ]
+  ],
+  "manqueDeBras": {
+    "dr": -2,
+    "tranchePct": 10
+  }
 }

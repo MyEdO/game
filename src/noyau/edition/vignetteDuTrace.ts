@@ -5,6 +5,7 @@ import type { LotDeBati } from '../monde/bati/atelier';
 import { atelierDuMonde } from '../monde/bati/atelierDuMonde';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { type Emprise } from '../monde/scene';
+import { decorsDuBati } from '../monde/volume/passagesDuCorps';
 import { emptyScene } from '../monde/sceneNeuve';
 
 type Vecteur = readonly [number, number, number];
@@ -89,6 +90,6 @@ function peindre(lots: readonly LotDeBati[], { droite, haut, vers, centre, large
 
 /** Les pixels (RVBA, `L` sur `H`) de l'emprise `e` bâtie seule, vue de biais, ou de son ajout de rang `rang`, au mur. */
 export function vignetteDuTrace(e: Emprise, rep: RepereTrace, cat: Catalogue, [L, H]: readonly [number, number], rang?: number): Uint8ClampedArray {
-  const { lots } = atelierDuMonde({ ...emptyScene('trace', 1, 1, cat), ...rep, emprises: [e] }, { auSol: [], foyers: [] });
+  const scene = { ...emptyScene('trace', 1, 1, cat), ...rep, emprises: [e] }, { lots } = atelierDuMonde(scene, decorsDuBati(scene, cat));
   return peindre(lots, regardDe(e, lots, rep, rang, L / H), L, H);
 }

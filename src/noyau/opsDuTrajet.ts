@@ -26,6 +26,8 @@ import { profilDeLaBete } from '../engine/possession';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { refDuDegre } from '../engine/ciel';
 import { catalogueDu } from '../engine/catalogueDu';
+import { effetActif } from '../engine/conditions';
+import { EFFET_ANIMAL_SOUFFRANT } from '../engine/effetsActifs';
 import { SIZE_ORDER, tailleCourante } from '../engine/size';
 import { lieuFragile, risquerLeLieu } from './integrite';
 import { possessionLabel, type Possession } from '../engine/possession';
@@ -268,8 +270,8 @@ const GESTES_DU_TRAJET: { [N in OpDuTrajet['op']]: GesteDuTrajet<N> } = {
         return [];
       }
       const bete = garanti(betes[tiree - 1], String(tiree), 'bête tirée');
-      if (bete.diseases?.some((d) => d.id === o.disease.id)) return detruireLaPossession(get, set, bete.id, { libelle: refLabel('maladies', o.disease, undefined, catalogueDu(get())) }, { genre: 'maladie', maladieId: o.disease.id });
-      const issue = applyLeafOps(get, set, bete, { type: 'ops', ops: [{ op: 'contractDisease', disease: o.disease }], ...(ctx.label ? { label: ctx.label } : {}) }, { idNeuf: get().forgerUnId, auteurId: null });
+      if (effetActif(bete, EFFET_ANIMAL_SOUFFRANT)) return detruireLaPossession(get, set, bete.id, { libelle: refLabel('maladies', o.disease, undefined, catalogueDu(get())) }, { genre: 'maladie', maladieId: o.disease.id });
+      const issue = applyLeafOps(get, set, bete, { type: 'ops', ops: [{ op: 'effetDurable', effet: EFFET_ANIMAL_SOUFFRANT, sansEcheance: true }, ...(o.soignee ? [] : [{ op: 'contractDisease' as const, disease: o.disease }])], ...(ctx.label ? { label: ctx.label } : {}) }, { idNeuf: get().forgerUnId, auteurId: null });
       set(touchActors(get()));
       return issue === MAIN_RENDUE ? [] : [...issue];
     },

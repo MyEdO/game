@@ -98,9 +98,8 @@ export function poserAuCoin(ref: string, coin: { x: number; y: number }, cat: Ca
   return { pos: { x: coin.x - r.x, y: coin.y - r.y }, w: r.w, h: r.h };
 }
 
-/** Le nombre de planches d'abordage jetées entre deux ponts, et l'écart en cases de l'une à l'autre. */
-const PLANCHES = 3;
-const ECART_DES_PLANCHES = 3;
+/** Les planches d'abordage jetées entre deux ponts, et leur écart en cases. Valeur maison, MDG 65 l.68 */
+const planchesDAbordage = (cat: Catalogue) => garanti(entreeDe('regles', 'planches-d-abordage', cat)?.planchesDAbordage, 'planches-d-abordage', 'planches jetées');
 
 /** Les cases d'où l'on passe d'un navire à l'autre : son pont principal, ou, sans ponts, le plancher de la scène. PUR. */
 const abordsDe = (scene: Scene, navire: string, cat: Catalogue): Pick<CaseDuPont, 'x' | 'y' | 'z' | 'hauteur'>[] => {
@@ -131,9 +130,10 @@ export function jeterLesPlanches(scene: Scene, a: string, b: string, cat: Catalo
   const praticables = colonnes.filter(({ depart, arrivee, pas }) =>
     [depart, ...pas, arrivee].every((p, i, chemin) => i === 0 || dUnPas(essai, chemin[i - 1], p, cat)))
     .sort((p, q) => p.pas.length - q.pas.length);
+  const { auPlus, ecartCases } = planchesDAbordage(cat);
   const jetees: typeof colonnes = [];
   for (const c of praticables) {
-    if (jetees.length < PLANCHES && jetees.every((j) => Math.abs(j.depart.x - c.depart.x) >= ECART_DES_PLANCHES)) jetees.push(c);
+    if (jetees.length < auPlus && jetees.every((j) => Math.abs(j.depart.x - c.depart.x) >= ecartCases)) jetees.push(c);
   }
   return avec(jetees);
 }

@@ -1,4 +1,6 @@
 /** Le pilote d’une séquence : avancer, résoudre, jouer pour l’automate. */
+import { type EntreeDuJournal, entreeDeConsequencePerdue } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { traverseeCommandee } from './voyageCadence';
 import { t } from '../i18n';
 import { stepInteraction } from './interactionDEtape';
@@ -858,3 +860,7 @@ function assertBornesPortees(bornes: BornesDuFragment): void {
     + 'aucun slot ne les porte, leur dénouement serait perdu (ouvrir ce fragment hors application, ou '
     + 'arrêter le pilote sur une étape qui écrit le slot).');
 }
+
+/** L'issue d'un applier dont l'`absent` a disparu depuis l'étape `step` : sa conséquence est perdue, et se dit. */
+export const consequencePerdue = (step: Pick<CascadeStep, 'label'>, absent: 'cible' | 'navire'): { applique: EntreeDuJournal[] } =>
+  ({ applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, absent)] });

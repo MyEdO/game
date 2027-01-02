@@ -3416,7 +3416,9 @@
     },
     "temps": {
       "activites": 1
-    }
+    },
+    "enBref": "Gagner de l’argent avec son métier",
+    "gagnePain": true
   },
   {
     "id": "revenus-5e",
@@ -3531,7 +3533,9 @@
     },
     "temps": {
       "activites": 1
-    }
+    },
+    "enBref": "Gagner de l’argent avec son métier",
+    "gagnePain": true
   },
   {
     "id": "craft",
@@ -3725,7 +3729,8 @@
     },
     "temps": {
       "activites": 1
-    }
+    },
+    "enBref": "Un talent hors de sa carrière : un maître se paie, en plus des PX"
   },
   {
     "id": "learn-5e",
@@ -3768,7 +3773,8 @@
     },
     "temps": {
       "activites": 1
-    }
+    },
+    "enBref": "Un talent hors de sa carrière : un maître se paie, en plus des PX"
   },
   {
     "id": "entrainement",
@@ -3810,7 +3816,8 @@
     },
     "temps": {
       "activites": 1
-    }
+    },
+    "enBref": "Progresser hors de son métier : un maître se paie, en plus des PX"
   },
   {
     "id": "entrainement-5e",
@@ -3855,7 +3862,8 @@
     },
     "temps": {
       "activites": 1
-    }
+    },
+    "enBref": "Progresser hors de son métier : un maître se paie, en plus des PX"
   },
   {
     "id": "identify",
@@ -4108,7 +4116,8 @@
         "effet": "un Test de Calme pour résister à un Trait Psychologique pourra être inversé au cours de la prochaine aventure."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "enBref": "Au calme, l’esprit guérit d’un trouble"
   },
   {
     "id": "penitence",
@@ -7055,7 +7064,8 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Un Informateur de service Correct au moins évite le Test (DSLF 055 l.7)."
+    "maison": "Un Informateur de service Correct au moins évite le Test (DSLF 055 l.7).",
+    "enBref": "Une rumeur sur les autres bandes"
   },
   {
     "id": "dernieres-nouvelles-5e",
@@ -7184,7 +7194,8 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Un Informateur de service Correct au moins évite le Test (DSLF 055 l.7)."
+    "maison": "Un Informateur de service Correct au moins évite le Test (DSLF 055 l.7).",
+    "enBref": "Une rumeur sur les autres bandes"
   },
   {
     "id": "entrainement-au-combat",
@@ -7278,7 +7289,8 @@
     },
     "temps": {
       "activites": 1
-    }
+    },
+    "enBref": "En cas de réussite, un jet de combat raté à inverser à la prochaine bataille"
   },
   {
     "id": "entrainement-au-combat-5e",
@@ -7329,7 +7341,8 @@
     },
     "temps": {
       "activites": 1
-    }
+    },
+    "enBref": "Un jet de combat raté à relancer, à la prochaine bataille"
   },
   {
     "id": "changement-de-carriere",
@@ -7667,7 +7680,8 @@
         "effet": "sans Test ni Activité."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "enBref": "Trouver le maître qu’il faut pour apprendre une compétence avancée"
   },
   {
     "id": "chercher-un-autre-expert",
@@ -8109,7 +8123,8 @@
         "effet": "sans Test."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "enBref": "Trouver le maître qu’il faut pour apprendre une compétence avancée"
   },
   {
     "id": "chercher-un-autre-expert-5e",
@@ -8364,7 +8379,8 @@
     },
     "temps": {
       "activites": 1
-    }
+    },
+    "enBref": "Un artisan fabrique ce qui ne se vend nulle part"
   },
   {
     "id": "passer-commande-5e",
@@ -8405,7 +8421,8 @@
     },
     "temps": {
       "activites": 1
-    }
+    },
+    "enBref": "Un artisan fabrique ce qui ne se vend nulle part"
   },
   {
     "id": "equipement-sur-mesure-5e",
@@ -10495,7 +10512,8 @@
         "effet": "une fois pendant la prochaine aventure, la Défense de Leitdorf contre un adversaire engagé."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "enBref": "Une parade secrète, une fois à la prochaine bataille"
   },
   {
     "id": "alcatani",
@@ -10707,7 +10725,9 @@
     },
     "temps": {
       "activites": 1
-    }
+    },
+    "enBref": "Vendre le récit de ses exploits : 2d10 pistoles",
+    "gagnePain": true
   },
   {
     "id": "remaniement-contremaitre",
@@ -10898,7 +10918,8 @@
         "effet": "de même, mais le prix de l’objet en CO s’ajoute au Tableau des Critiques."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "enBref": "Une mission dangereuse : un objet au choix, et une blessure grave"
   },
   {
     "id": "accomplir-un-rituel",
@@ -13865,7 +13886,8 @@
         "effet": "l’objet reste introuvable, et rien n’est dépensé."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "enBref": "Trouver un objet rare, à trois fois son prix"
   },
   {
     "id": "marche-noir-vente",
@@ -14098,7 +14120,9 @@
       }
     ],
     "stakeForm": "descripteur",
-    "pasApresLaBanque": true
+    "pasApresLaBanque": true,
+    "enBref": "Miser son argent : doubler sa mise, ou s’endetter",
+    "gagnePain": true
   },
   {
     "id": "identite-d-emprunt",
@@ -15223,7 +15247,9 @@
     "refus": {
       "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse. L’extorsion, absente de la liste, vaut les délits Modérés du racketteur ; le sergent n’y reconnaît un crime qu’à son Savoir (Loi), 40. Des Gros bras facilitent le Test d’un cran au service Correct, de deux au-delà (DSLF 046 l.19-25)."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse. L’extorsion, absente de la liste, vaut les délits Modérés du racketteur ; le sergent n’y reconnaît un crime qu’à son Savoir (Loi), 40. Des Gros bras facilitent le Test d’un cran au service Correct, de deux au-delà (DSLF 046 l.19-25).",
+    "enBref": "Prendre 2d10 pistoles à un marchand : un délit",
+    "gagnePain": true
   },
   {
     "id": "cambriolage",
@@ -15388,7 +15414,9 @@
     "refus": {
       "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse.",
+    "enBref": "Voler 2 à 20 pistoles : un délit grave",
+    "gagnePain": true
   },
   {
     "id": "grand-larcin",
@@ -15553,7 +15581,9 @@
     "refus": {
       "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse.",
+    "enBref": "Voler 2d10 couronnes : un délit très grave",
+    "gagnePain": true
   },
   {
     "id": "graver-un-moule-a-monnaie",
@@ -15794,7 +15824,8 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Le jour de travail du livre compte pour une Activité. Le Test passe par le Métier d’artiste ou de forgeron (DSLF 041 l.83), par l’Art de la gravure (LDB 57 l.54), ou par le Métier de graveur, de la même main."
+    "maison": "Le jour de travail du livre compte pour une Activité. Le Test passe par le Métier d’artiste ou de forgeron (DSLF 041 l.83), par l’Art de la gravure (LDB 57 l.54), ou par le Métier de graveur, de la même main.",
+    "enBref": "De quoi frapper de fausses pièces"
   },
   {
     "id": "battre-de-la-fausse-monnaie",
@@ -16431,7 +16462,9 @@
     "refus": {
       "texte": "Il faut un moule à monnaie, et un marché où écouler les pièces."
     },
-    "maison": "Le jour de travail du livre compte pour une Activité, écoulement compris. Une pièce pèse trente grammes (LDB 57 l.7) et demande un quart d’once de métal : le métal, des pièces rognées ou fondues, coûte un quart de ce qu’elles valent. Un marchand des marchés tient le Test de Perception. Un faussaire se juge comme un voleur de la même somme (DSLF 091 l.29) : Grave jusqu’à une couronne, Odieux au-delà. Le marchand refuse sans crier, mais dénonce un récidiviste : qui répond déjà d’un délit."
+    "maison": "Le jour de travail du livre compte pour une Activité, écoulement compris. Une pièce pèse trente grammes (LDB 57 l.7) et demande un quart d’once de métal : le métal, des pièces rognées ou fondues, coûte un quart de ce qu’elles valent. Un marchand des marchés tient le Test de Perception. Un faussaire se juge comme un voleur de la même somme (DSLF 091 l.29) : Grave jusqu’à une couronne, Odieux au-delà. Le marchand refuse sans crier, mais dénonce un récidiviste : qui répond déjà d’un délit.",
+    "enBref": "Écouler 50 fausses pièces : un délit grave, ou très grave",
+    "gagnePain": true
   },
   {
     "id": "contrefaire-des-papiers",
@@ -16536,7 +16569,8 @@
     "refus": {
       "texte": "Il faut une ville, où trouver de vrais papiers à copier."
     },
-    "maison": "Le faussaire doit connaître l’original : il le trouve en ville. La semaine de travail du livre compte pour une Activité. Les papiers couvrent une cargaison taxée ou interdite, jamais subversive, qu’aucune autorité ne permet, et ne servent qu’une fois."
+    "maison": "Le faussaire doit connaître l’original : il le trouve en ville. La semaine de travail du livre compte pour une Activité. Les papiers couvrent une cargaison taxée ou interdite, jamais subversive, qu’aucune autorité ne permet, et ne servent qu’une fois.",
+    "enBref": "Des papiers à montrer au garde qui trouve votre contrebande"
   },
   {
     "id": "etudier-une-oeuvre",
@@ -16652,7 +16686,8 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Consulter un expert trouve la pièce et y donne accès (DSLF 041 l.97) : il faut en connaître un. Le livre laisse au MJ les DR et le temps : 5 DR, une Activité par Test, au Test d’Art Intermédiaire (+0) du genre qu’on copie. L’étude sert à toutes les copies de la même œuvre, jusqu’à ce que l’une se vende. Valeurs maison révisables."
+    "maison": "Consulter un expert trouve la pièce et y donne accès (DSLF 041 l.97) : il faut en connaître un. Le livre laisse au MJ les DR et le temps : 5 DR, une Activité par Test, au Test d’Art Intermédiaire (+0) du genre qu’on copie. L’étude sert à toutes les copies de la même œuvre, jusqu’à ce que l’une se vende. Valeurs maison révisables.",
+    "enBref": "De quoi copier une œuvre d’art"
   },
   {
     "id": "contrefaire-une-oeuvre",
@@ -16820,7 +16855,8 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Le livre laisse au MJ les DR et le temps : 10 DR, une Activité par Test, au Test d’Art Difficile (−20) du livre. Les degrés d’échec s’ajoutent : dès 1 la copie est hésitante, dès 4 grossière. Recommencer après une copie finie vaut 1 DR d’avance. Aucun matériau n’est chiffré par le livre : le faussaire travaille du sien. Valeurs maison révisables."
+    "maison": "Le livre laisse au MJ les DR et le temps : 10 DR, une Activité par Test, au Test d’Art Difficile (−20) du livre. Les degrés d’échec s’ajoutent : dès 1 la copie est hésitante, dès 4 grossière. Recommencer après une copie finie vaut 1 DR d’avance. Aucun matériau n’est chiffré par le livre : le faussaire travaille du sien. Valeurs maison révisables.",
+    "enBref": "Une copie à vendre pour l’original"
   },
   {
     "id": "vendre-une-copie",
@@ -17342,7 +17378,9 @@
     "refus": {
       "texte": "Vous n’avez aucune copie à vendre."
     },
-    "maison": "Le livre ne chiffre ni le prix ni le Test de l’acheteur, et dit seulement que les degrés d’échec l’aident (DSLF 041 l.99) : une Évaluation (LDB 09 l.243), aux Difficultés des faux documents du même encadré (l.91), +20 devant une copie grossière. 5d10 couronnes d’or, plusieurs semaines de travail au tarif d’un grand larcin. Le crime d’un faussaire se juge à la valeur de ses faux, comme volée (DSLF 091 l.29) : odieux. Vendue, l’œuvre ne se copie plus : l’étude part avec elle. Valeurs maison révisables."
+    "maison": "Le livre ne chiffre ni le prix ni le Test de l’acheteur, et dit seulement que les degrés d’échec l’aident (DSLF 041 l.99) : une Évaluation (LDB 09 l.243), aux Difficultés des faux documents du même encadré (l.91), +20 devant une copie grossière. 5d10 couronnes d’or, plusieurs semaines de travail au tarif d’un grand larcin. Le crime d’un faussaire se juge à la valeur de ses faux, comme volée (DSLF 091 l.29) : odieux. Vendue, l’œuvre ne se copie plus : l’étude part avec elle. Valeurs maison révisables.",
+    "enBref": "De l’argent, si l’acheteur n’y voit rien",
+    "gagnePain": true
   },
   {
     "id": "payer-l-amende",
@@ -19491,7 +19529,8 @@
         "effet": "10 Bois de plus."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "enBref": "10 de Bois ou plus au stock de la colonie, et la jungle recule"
   },
   {
     "id": "communion-avec-les-anciens",
@@ -19556,7 +19595,8 @@
         "page": 216
       }
     },
-    "maison": "Attuning With the Ancients : « any Pray Test rolls » donne un jeton jamais consommé pour l’aventure suivante, sur la seule Bénédiction du Monument choisi."
+    "maison": "Attuning With the Ancients : « any Pray Test rolls » donne un jeton jamais consommé pour l’aventure suivante, sur la seule Bénédiction du Monument choisi.",
+    "enBref": "Inverser les Prières à la Bénédiction du Monument, durant la prochaine aventure"
   },
   {
     "id": "divertir-les-colons",
@@ -19743,7 +19783,9 @@
           }
         }
       }
-    ]
+    ],
+    "enBref": "Gagner de l’argent en jouant devant les colons",
+    "gagnePain": true
   },
   {
     "id": "financer-une-expedition",
@@ -19808,7 +19850,9 @@
         "book": "lustria",
         "page": 217
       }
-    }
+    },
+    "enBref": "Miser jusqu’à 20 couronnes sur les pillards d’un temple : tout perdre, doubler sa mise, ou la toucher dix fois",
+    "gagnePain": true
   },
   {
     "id": "construction-navale",
@@ -19901,7 +19945,8 @@
         "page": 216
       }
     },
-    "maison": "Boatbuilding : le Timber est le Bois (`bois-mer`, 1 Timber = 1 Encombrement, Lustria 86 l.40) pris au lieu ; le rabais s’arrête au prix du bateau (« reduces the cost »). Le bateau reste au lieu de la colonie, au héros qui l’a fait construire."
+    "maison": "Boatbuilding : le Timber est le Bois (`bois-mer`, 1 Timber = 1 Encombrement, Lustria 86 l.40) pris au lieu ; le rabais s’arrête au prix du bateau (« reduces the cost »). Le bateau reste au lieu de la colonie, au héros qui l’a fait construire.",
+    "enBref": "Un bateau à quai : chaque Bois dépensé retire 2 couronnes de son prix"
   },
   {
     "id": "patrouille-de-la-frontiere",
@@ -19962,7 +20007,8 @@
         "book": "lustria",
         "page": 217
       }
-    }
+    },
+    "enBref": "En expédition, un Test à inverser contre une mauvaise rencontre"
   },
   {
     "id": "rationnement",
@@ -20022,7 +20068,8 @@
         "book": "lustria",
         "page": 217
       }
-    }
+    },
+    "enBref": "Des vivres pour toute la bande, trois Étapes de jungle durant"
   },
   {
     "id": "construction",
@@ -20091,7 +20138,8 @@
         "book": "lustria",
         "page": 216
       }
-    }
+    },
+    "enBref": "Bâtir une structure avec le Bois de la colonie"
   },
   {
     "id": "courtiser-un-mecene",
@@ -20144,7 +20192,8 @@
     },
     "refus": {
       "texte": "Seul un interlude passé dans une colonie sans mécène permet d’en courtiser un."
-    }
+    },
+    "enBref": "Trouver un mécène à la colonie, et lui devoir une Faveur"
   },
   {
     "id": "fonder-une-entreprise",
@@ -20430,7 +20479,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "chaque DR fait fuir un dixième de ses employés, au moins un ; s’il n’en a plus, il perd un niveau, et ferme au dernier."
+        "effet": "chaque DR fait fuir une part de ses employés, au moins un ; s’il n’en a plus, il perd un niveau, et ferme au dernier."
       },
       {
         "genre": "echec",
@@ -20596,7 +20645,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "chaque DR chasse un cinquième de ses employés, au moins un ; s’il n’en a plus, il perd un niveau, et ferme au dernier. Vous répondez d’un délit Grave que le Guet peut avoir vu."
+        "effet": "chaque DR chasse une part de ses employés, au moins un ; s’il n’en a plus, il perd un niveau, et ferme au dernier. Vous répondez d’un délit Grave que le Guet peut avoir vu."
       },
       {
         "genre": "echec",

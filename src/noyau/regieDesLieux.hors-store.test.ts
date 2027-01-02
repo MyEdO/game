@@ -75,7 +75,7 @@ describe('la garde d’un lieu se paie', () => {
       const parJour = plafondDuTresor(etat(o), GUILDE) / 64;
       tour(o);
       const [bati] = faits(o, 'construction');
-      expect(tresorDe(etat(o), GUILDE)).toBe(plein + parJour - 10 * PAR_HOMME - prixDeLaConstruction(sorte(bati.construction.id)));
+      expect(tresorDe(etat(o), GUILDE)).toBe(plein + parJour - 10 * PAR_HOMME - prixDeLaConstruction(sorte(bati.construction.id), CAT));
       expect(etat(o).postesDesLieux[A]?.solde).toBeUndefined();
     });
   });
@@ -84,7 +84,7 @@ describe('la garde d’un lieu se paie', () => {
     const plein = fermer1(village(0), (o) => plafondDuTresor(etat(o), GUILDE));
     const apres = (tresor: number, enfermee: boolean) => fermer1(rouverte(village(tresor, { regles: { 'regie-des-lieux': true } }), () => (enfermee ? { postesDesLieux: { [A]: { vivres: { rations: 900, enfermee: true } } } as Jeu['postesDesLieux'] } : {}), JOUR), (o) => {
       tour(o);
-      return tresorDe(etat(o), GUILDE) + faits(o, 'construction').reduce((n, f) => n + prixDeLaConstruction(sorte(f.construction.id)), 0);
+      return tresorDe(etat(o), GUILDE) + faits(o, 'construction').reduce((n, f) => n + prixDeLaConstruction(sorte(f.construction.id), CAT), 0);
     });
     expect([apres(2 * plein, false), apres(plein, false), apres(plein, true)]).toEqual([2 * plein, plein + plein / 64, plein]);
   });
@@ -152,7 +152,7 @@ describe('un lieu se bâtit', () => {
   it('le groupe qui tient un lieu y ordonne une palissade, la paie, et l’attend ; close, elle sauve la partie d’un aller-retour de sauvegarde', () => {
     const o = seigneur(300);
     fermerApres(o, () => {
-      const prix = prixDeLaConstruction(sorte('fortification'));
+      const prix = prixDeLaConstruction(sorte('fortification'), CAT);
       expect(enceinteDuLieu(etat(o), lieu(o, A))).toBeUndefined();
       const riche = avoir(o);
       batir(o, 'fortification');

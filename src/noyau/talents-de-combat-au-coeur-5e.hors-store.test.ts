@@ -58,7 +58,7 @@ const VISEUR = 'viseur-de-fixture';
 const CHAR = 'char-de-fixture';
 const CAT = avecLesConditions(catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [
   talent(COUP_BAS, { armeLeModeDeTouche: 'coupBas' }),
-  talent(ECART, { esquiveDegage: true }),
+  talent(ECART, { esquiveDegage: { metres: 2 } }),
   talent(FELIN, { chuteToujoursDeliberee: true }, { matches: [{ skill: { id: 'athletisme' }, contexte: 'chute', donne: 'avantage' }] }),
   talent(FELIN_SANS_AVANTAGE, { chuteToujoursDeliberee: true }),
   talent(ARTILLEUR, { defautsIgnores: [{ defaut: { id: 'dangereuse' }, groupes: ['poudre-noire'] }] }),

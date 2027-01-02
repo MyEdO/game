@@ -72,7 +72,7 @@ import type { DefenseDue } from './pendings/defense';
 import type { ToucheDeManoeuvre } from './pendings/suiteDuCoup';
 import { tailleCourante } from '../engine/size';
 import { feinteDe } from '../engine/combatFeatures/dispatch';
-import { type RefDesignee, type Id } from '../data/schemas/grammaire/ref';
+import { type RefDesignee } from '../data/schemas/grammaire/ref';
 
 /** Op d'attaque gratuite (Frénésie/talent) — narrowing partagé. */
 import {
@@ -129,11 +129,9 @@ import {
   reagirALaManoeuvre,
 } from './effetsDeManoeuvre';
 import {
-  etapeDeBattement,
-  etapeDuDesarmer,
   sansLElanEngage,
   testDeCombatBrut,
-  etapeDeLaRuse,
+  contreLAdversaireChoisi,
 } from './battement';
 import { humanizeFlow } from './codex/mots/flux';
 import { humanizeOp } from './codex/humanize';
@@ -599,24 +597,9 @@ export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireDeLaRuse', 'adve
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    // LDB 10 l.95, l.362, l.451 ; CRB 021 l.199
-    adversaireDeLaRuse: (get, _set, step, mover) => {
-      const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
-      const test = mover && foe && etapeDeLaRuse(get, mover, foe, garanti(step.meta?.source, step.id, 'action de la ruse').id as Id<'action'>);
-      if (test) return { insert: [test] };
-    },
-    // LDB 10 l.306
-    adversaireADesarmer: (get, _set, step, mover) => {
-      const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
-      const test = mover && foe && etapeDuDesarmer(get, mover, foe);
-      if (test) return { insert: [test] };
-    },
-    // LDB 10 l.103 ; AA 86 l.17
-    adversaireDuBattement: (get, _set, step, attacker) => {
-      const foe = attacker && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
-      const test = attacker && foe && etapeDeBattement(get, attacker, foe);
-      if (test) return { insert: [test] };
-    },
+    adversaireDeLaRuse: contreLAdversaireChoisi,
+    adversaireADesarmer: contreLAdversaireChoisi,
+    adversaireDuBattement: contreLAdversaireChoisi,
     /** Applier de l'étape `defenseDeManoeuvre` (héros influençable) — SOURCE UNIQUE de la conséquence : le jet du
      *  défenseur est déjà résolu par `FLOWS.cascade` (`meta.opposed` → `resolveOpposed(défenseur, aT)`), on lit
      *  son issue. RÉSISTE (`result.success`) → aucun effet ; sinon l'attaquant l'emporte → marge nette (DR net +

@@ -1354,6 +1354,54 @@
     "run": "tenterUnCoup",
     "coutAction": "action",
     "coutEnAvantage": 1,
+    "coup": {
+      "kind": "test",
+      "test": {
+        "stake": {
+          "key": {
+            "dataset": "flux",
+            "kind": "battre-test"
+          }
+        },
+        "characteristic": "force",
+        "difficulty": "intermediaire",
+        "opposed": {
+          "attacker": "force"
+        }
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "gainAdvantage",
+              "amount": 1
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "a-terre"
+              }
+            },
+            {
+              "op": "spendAdvantage",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    },
     "rule": {
       "id": "depenses-d-avantage",
       "type": "regle"
@@ -1381,35 +1429,240 @@
     "run": "tenterUnCoup",
     "coutAction": "action",
     "coutEnAvantage": 1,
-    "etatsAuChoix": [
-      {
-        "etat": {
-          "id": "aveugle"
+    "coup": {
+      "kind": "test",
+      "test": {
+        "stake": {
+          "key": {
+            "dataset": "flux",
+            "kind": "coup-tordu-test"
+          }
+        },
+        "characteristic": "agilite",
+        "difficulty": "intermediaire",
+        "opposed": {
+          "attacker": "agilite"
         }
       },
-      {
-        "etat": {
-          "id": "empetre"
-        },
-        "objets": [
-          "corde",
-          "lasso",
-          "filet",
-          "filet-leste",
-          "filet-de-peche",
-          "filet-a-une-main"
-        ]
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "gainAdvantage",
+              "amount": 1
+            }
+          ]
+        }
       },
-      {
-        "etat": {
-          "id": "en-flammes"
-        },
-        "objets": [
-          "huile-de-lampe"
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "gainAdvantage",
+                  "amount": 1
+                }
+              ]
+            }
+          },
+          {
+            "kind": "choix",
+            "invite": "Quel État infliger ?",
+            "options": [
+              {
+                "id": "aveugle",
+                "label": "Aveuglé",
+                "when": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "effet",
+                    "effet": "dupe-aveugle",
+                    "parLAuteur": true
+                  }
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "aveugle"
+                        }
+                      },
+                      {
+                        "op": "effetDurable",
+                        "effet": "dupe-aveugle",
+                        "finDeRencontre": true,
+                        "parLAuteur": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "empetre",
+                "label": "Empêtré",
+                "when": {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "effet",
+                        "effet": "dupe-empetre",
+                        "parLAuteur": true
+                      }
+                    },
+                    {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "has",
+                          "who": "caster",
+                          "what": "possession",
+                          "ref": {
+                            "id": "corde"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "caster",
+                          "what": "possession",
+                          "ref": {
+                            "id": "lasso"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "caster",
+                          "what": "possession",
+                          "ref": {
+                            "id": "filet"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "caster",
+                          "what": "possession",
+                          "ref": {
+                            "id": "filet-leste"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "caster",
+                          "what": "possession",
+                          "ref": {
+                            "id": "filet-de-peche"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "caster",
+                          "what": "possession",
+                          "ref": {
+                            "id": "filet-a-une-main"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "empetre"
+                        }
+                      },
+                      {
+                        "op": "effetDurable",
+                        "effet": "dupe-empetre",
+                        "finDeRencontre": true,
+                        "parLAuteur": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "en-flammes",
+                "label": "En Flammes",
+                "when": {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "effet",
+                        "effet": "dupe-en-flammes",
+                        "parLAuteur": true
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "possession",
+                      "ref": {
+                        "id": "huile-de-lampe"
+                      }
+                    }
+                  ]
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "en-flammes"
+                        }
+                      },
+                      {
+                        "op": "effetDurable",
+                        "effet": "dupe-en-flammes",
+                        "finDeRencontre": true,
+                        "parLAuteur": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "aucun",
+                "label": "Aucun État"
+              }
+            ]
+          }
         ]
       }
-    ],
-    "maison": "La situation justifie toujours l’État (« si le MJ pense que la situation le justifie ») : Aveuglé sans objet, de la terre suffit ; Empêtré avec une corde ou un filet porté ; En Flammes avec une lampe à huile portée, qui ne s’use pas. Un même porteur n’inflige chaque État qu’une fois au même adversaire par combat. L’adversaire est au contact.",
+    },
+    "maison": "La situation justifie toujours l’État (« si le MJ pense que la situation le justifie ») : Aveuglé sans objet, de la terre suffit ; Empêtré avec une corde ou un filet porté ; En Flammes avec une lampe à huile portée, qui ne s’use pas. Un même porteur n’inflige chaque État qu’une fois par combat au même adversaire (« si vous avez déjà infligé cet État à cet adversaire »). L’adversaire est au contact.",
     "rule": {
       "id": "depenses-d-avantage",
       "type": "regle"
@@ -1950,6 +2203,10 @@
     "rule": {
       "id": "brise",
       "type": "etat"
+    },
+    "encouragement": {
+      "bonus": 10,
+      "rounds": 2
     },
     "source": {
       "book": "livre-de-base",

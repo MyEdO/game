@@ -94,6 +94,7 @@ import {
   retenusDuGroupe,
   choixDExploration,
 } from '../noyau/index';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import { idDuMetier, metierDe } from '../data/schemas/catalogue/libelles';
 import { listeEt, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
@@ -581,9 +582,6 @@ export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: 
 function chapitreClos({ ambition, enPile, soldees }: ReturnType<typeof ambitionsDuPorteur>[number]): EnScene['chapitre'] {
   return soldees.length && enPile.length === 1 && !enPile[0].when ? { id: ambition.id, faites: soldees.flatMap((e) => e.desc ?? []) } : null;
 }
-/** Les mises que l'on pose à une table de jeu, en multiples de celle qu'elle demande. */
-const MISES = [1, 5, 20];
-
 /** La table où un seul jeu se joue contre une seule personne, en conversation avec elle : ce qu'on y gagne ou ce qu'on vient d'y gagner, et une réponse par mise que le meneur peut poser ;
  *  `null` sans elle. MyEdO/game#7967 */
 function tableEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
@@ -595,7 +593,7 @@ function tableEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
     orateur: valeur.nature === 'pnj' ? { id: valeur.id, nom, visage: true } : null,
     replique: bilan ? t(`ecran.enScene.jeu.${bilan.resultat.winner}`, { nom }) : t('ecran.enScene.jeu.regle', { jeu: table.nom, test: table.test }),
     reponses: [
-      ...MISES.map((n) => n * joueur.mise).filter((mise, i) => !i || mise <= plafond).map((mise): ReponseEnScene => ({
+      ...[1, regle('taverne-mise-moyenne', cat), regle('taverne-mise-forte', cat)].map((n) => n * joueur.mise).filter((mise, i) => !i || mise <= plafond).map((mise): ReponseEnScene => ({
         id: `mise/${mise}`, texte: t('ecran.enScene.jeu.miser', { mise: argentEnMots(fromBrass(mise)) }), marques: [{ genre: 'test', texte: `${table.test} ${joueur.score}` }], note: null,
         refus: humanizeRefus(refus, cat), jeu: { type: NOM_DE_VERBE.jouerALaTaverne, args: [joueur.id, { gameId: table.id, opponent: valeur, stakeBrass: mise }] },
       })),

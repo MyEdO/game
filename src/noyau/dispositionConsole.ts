@@ -14,16 +14,7 @@ import { parcheminsSus } from '../engine/lecture';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import type { Combatant } from '../engine/types';
-import {
-  CLE_DE_SORT,
-  CLE_D_OBJET,
-  CLE_DE_PARCHEMIN,
-  CLE_DE_DEFENSE,
-  CLE_DE_GESTE,
-  type DispositionConsole,
-  type EntreeBarre,
-  type RangRapide,
-} from '../engine/barreDeCombat';
+import { CLE_DE_SORT, CLE_D_OBJET, CLE_DE_PARCHEMIN, CLE_DE_DEFENSE, CLE_DE_GESTE, type DispositionConsole, type EntreeBarre, type RangRapide } from '../engine/barreDeCombat';
 import { garanti } from '../lib/garanti';
 import { cleDeLaMeilleureDefense } from './combat/choixDeDefense';
 import { saitLeGeste } from './gestesDeTalent';

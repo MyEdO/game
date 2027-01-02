@@ -344,9 +344,10 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
       expect(enjeux.length, `${fichier} : ${enjeux.length} enjeu(x) pour ${attendus} nœud(s) — la sonde a glissé`).toBe(attendus);
       return enjeux.map((e) => ({ fichier, ...e }));
     });
-    // Un enjeu authoré, hors nature et hors producteur, passe tel quel à la porte du Test : son foyer est la rangée qui le porte.
-    const authores = noeuds.filter((n) => !KIND_PAR_FICHIER[n.fichier] && !ENJEU_AU_PRODUCTEUR[n.fichier]).map((n) => ({ fichier: n.fichier, entryId: n.rangeeId, stake: n.ft.stake }));
-    for (const { fichier, entryId, stake } of [...poses, ...authores]) {
+    // Un enjeu authoré, hors nature et hors producteur, passe tel quel à la porte du Test : son foyer est la rangée qui le porte, ou la
+    // règle qu'une action déclare (`rule`).
+    const authores = noeuds.filter((n) => !KIND_PAR_FICHIER[n.fichier] && !ENJEU_AU_PRODUCTEUR[n.fichier]).map((n) => ({ fichier: n.fichier, entryId: n.rangeeId, foyer: (n.entree as { rule?: { id: string } }).rule?.id, stake: n.ft.stake }));
+    for (const { fichier, entryId, foyer, stake } of [...poses.map((p) => ({ ...p, foyer: undefined })), ...authores]) {
       mesures++;
       if (!stake) { muets.push(`${fichier}:${entryId} — nœud sans enjeu`); continue; }
       const resolu = resolveStake(stake, catalogueDuProcessus());
@@ -354,7 +355,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
       // Le renvoi doit descendre à la RANGÉE : un `entryId` que le pool de sa catégorie ne connaît
       // pas replie sur le foyer du `kind` (`blessures-critiques`) — c'est ce repli que cette
       // comparaison attrape, sans jamais avoir à lister les catégories ici.
-      else if (resolu.rule.id !== entryId) muets.push(`${fichier}:${entryId} — renvoi hors de sa propre rangée (${resolu.rule.category}:${resolu.rule.id})`);
+      else if (resolu.rule.id !== (foyer ?? entryId)) muets.push(`${fichier}:${entryId} — renvoi hors de sa propre rangée (${resolu.rule.category}:${resolu.rule.id})`);
     }
     expect(mesures, 'la sonde du producteur n’a rien mesuré').toBeGreaterThanOrEqual(70);
     expect(muets, ['Jet de donnée MUET — chaque nœud posé par son producteur dit ce qui se joue :', ...muets].join('\n')).toEqual([]);

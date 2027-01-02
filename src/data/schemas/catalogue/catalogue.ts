@@ -352,7 +352,7 @@ type Ouvertures = { readonly [F in 'skills.json' | 'careers.json' | 'careerLevel
 function niveauxOuverts(effectifs: Ouvertures, lire: LectureDeRegle): readonly unknown[] | undefined {
   const niveaux = effectifs['careerLevels.json'] as readonly EntreeDuDataset<'careerLevels'>[] | undefined;
   const ouvertes = (effectifs['skills.json'] as readonly EntreeDuDataset<'skills'>[] | undefined)?.filter((s) => s.ouverteAux) ?? [];
-  const actives = niveaux ? ouvertes.filter((s) => lire(s.ouverteAux!.regle.id) === true) : [];
+  const actives = niveaux ? ouvertes.filter((s) => lire(s.ouverteAux!.gatedByRule.id) === true) : [];
   if (!niveaux || !actives.length) return niveaux;
   const remplacees = new Map((effectifs['careers.json'] as readonly EntreeDuDataset<'careers'>[]).map((c) => [c.id as string, c.aLaPlaceDe?.id as string | undefined]));
   const lignee = (id: string | undefined): readonly string[] => (id === undefined ? [] : [id, ...lignee(remplacees.get(id))]);

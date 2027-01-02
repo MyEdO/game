@@ -373,10 +373,10 @@ export function remettreLesAttaquesAchetees(combatants: readonly Combatant[], ca
 }
 
 /** Fournisseur des hooks d'Avantage d'`OpsCtx` (`engine/ops/contexte.ts`) : l'op `gainAdvantage` gagne par
- *  `campGain`, l'op `spendAdvantage` dépense par `campSpend`. CRB 116 l.15 */
-export function campAdvantageHooks(get: Get): Required<Pick<OpsCtx, 'onGainAdvantage' | 'onSpendAdvantage'>> {
+ *  `campGain`, sur `vaincu` s'il le bat, l'op `spendAdvantage` dépense par `campSpend`. CRB 116 l.15 */
+export function campAdvantageHooks(get: Get, vaincu?: Combatant): Required<Pick<OpsCtx, 'onGainAdvantage' | 'onSpendAdvantage'>> {
   return {
-    onGainAdvantage: (c, n) => campGain(get, c, n, 'contenu'),
+    onGainAdvantage: (c, n) => campGain(get, c, n, 'contenu', vaincu),
     onSpendAdvantage: (c, n) => campSpend(get, c, n === 'tout' ? spendableAdvantage(get().battle, c) : n),
   };
 }
@@ -448,7 +448,7 @@ type CirconstancesDeRencontre = Pick<EncounterDef, 'maneuverability' | 'threat' 
 
 /** Les réserves de départ des blocs présents parmi `all` : le Surnombre du plus nombreux contre le second, la Surprise de l'embusqueur
  *  `embusqueur`, et ce que la rencontre écrit (Manœuvrabilité, Menace, Terrain). AA 84 l.45-65 ; MyEdO/game#5210 */
-export function startAdvantagePools(all: Combatant[], embusqueur: CampDeLaRencontre | undefined, circonstances: CirconstancesDeRencontre = {}): AdvantagePools {
+export function startAdvantagePools(all: Combatant[], embusqueur: CampDeLaRencontre | undefined, cat: Catalogue, circonstances: CirconstancesDeRencontre = {}): AdvantagePools {
   const { maneuverability, threat, terrain } = circonstances;
   const bloc = (camp: CampDeLaRencontre): CampDeLaRencontre => blocDuCamp(circonstances, camp);
   const blocs = blocsDe(circonstances, ['groupe', 'ennemis', ...campsPresents({ combatants: all })]);
@@ -460,5 +460,5 @@ export function startAdvantagePools(all: Combatant[], embusqueur: CampDeLaRencon
     ...(maneuverability ? { maneuverability: bloc(maneuverability) } : {}),
     ...(threat ? { threat: { camp: bloc(threat.camp), tier: threat.tier } } : {}),
     ...(terrain ? { terrain: { camp: bloc(terrain.camp), heavy: !!terrain.heavy } } : {}),
-  });
+  }, cat);
 }

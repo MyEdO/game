@@ -13,7 +13,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { itemLabel } from '../engine/items/don';
 import { entreeDeCompte, entreeDeGeste, entreeDeJalon } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { DR_DECISIFS, issueParLaVitesse, obstaclesAFranchir, type FacteurDePoursuite } from '../engine/pursuit';
+import { issueParLaVitesse, obstaclesAFranchir, valeursDeLaPoursuite, type FacteurDePoursuite } from '../engine/pursuit';
 import type { VoieDuTest } from '../engine/skills';
 import { getTestPolicy } from '../engine/testPolicy';
 import { estJete, hydrateTR, type TestResult } from '../engine/tests';
@@ -236,7 +236,7 @@ function cloreLeTestOppose(s: JeuLu, p: CourseDObstacles, role: RoleDansLaPoursu
   const poursuivant = jetDe(duel.pursuing), fuyard = jetDe(duel.fleeing);
   if (!poursuivant || !fuyard) return { suite: 'fin', issue: poursuivant ? 'caught' : 'escaped' };
   const { attackerWins, netSL } = resolveOpposed(poursuivant, fuyard, getTestPolicy(cat), 'attaquant');
-  if (netSL >= DR_DECISIFS || (tenuParUnSiege(s, p, p.fuyards) && tenuParUnSiege(s, p, p.poursuivants))) return { suite: 'fin', issue: attackerWins ? 'caught' : 'escaped' };
+  if (netSL >= valeursDeLaPoursuite(cat).drDecisifs || (tenuParUnSiege(s, p, p.fuyards) && tenuParUnSiege(s, p, p.poursuivants))) return { suite: 'fin', issue: attackerWins ? 'caught' : 'escaped' };
   const suivante: CourseDObstacles = { ...p, phase: 'obstacles', facteurs: facteursDe(s, p, role, attackerWins === (role === 'pursuing')) };
   return { suite: 'poursuivre', chargeUtile: suivante, log: [entreeDeCompte({ flux: 'poursuite', quoi: 'facteurs', facteurs: suivante.facteurs, ...objectif(s, suivante) })] };
 }
@@ -258,9 +258,9 @@ function voiesDe(s: JeuLu, h: Combatant, p: CourseDObstacles, rangee: string): V
 
 /** L'Avantage que donne au personnage suivant la réussite Stupéfiante du dernier Obstacle franchi avant l'étape `ctx`.
  *  CRB 032 l.112 */
-function tempsDeReste({ steps, index }: Parameters<CascadeApplier>[4]): LigneDeSource[] {
+function tempsDeReste({ steps, index }: Parameters<CascadeApplier>[4], cat: Catalogue): LigneDeSource[] {
   const r = steps.slice(0, index).filter((e) => e.kind === 'poursuiteFranchir').slice(-1)[0]?.result;
-  return r?.success && r.sl >= DR_DECISIFS
+  return r?.success && r.sl >= valeursDeLaPoursuite(cat).drDecisifs
     ? [{ label: t('ecran.jet.tempsDeReste'), famille: 'jet', ref: { category: 'regles', id: 'poursuite' }, sens: 'avantage', cause: 'regles/poursuite' }] : [];
 }
 
@@ -285,7 +285,7 @@ export const TABLES = {
       const franchir = monoStep({
         id: `${step.id}-franchir`, kind: 'poursuiteFranchir', icon: 'voyage/a-pied', label: dataLabel(refLabel('effectTableRows', { id: tiree.id }, undefined, cat)),
         groupe: groupeDUnSeul(h), test: voiesDe(s, h, p, tiree.id), difficulty: DIFFICULTE_DE_LA_COURSE, contexte: CONTEXTE_DE_LA_COURSE[role], ...(role === 'fleeing' ? { meta: { subi: true } } : {}),
-        ligne: { surLeDR: () => surLeDR, sources: () => tempsDeReste(ctx) },
+        ligne: { surLeDR: () => surLeDR, sources: () => tempsDeReste(ctx, cat) },
         stake: combatStakeRef('poursuite-franchir', { values: { franchis, ...objectif(s, p), sinon: t(`pursuit.sinon.${role}`) } }, cat),
       }, cat);
       return franchir && { insert: [franchir] };

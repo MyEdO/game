@@ -256,7 +256,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       compagnies, compagnieDuGroupe,
       dossiersDeDestinee, prochainId, combatsOuverts, suiteDesBrouillons, creation,
       lignesAuJournal: lignesAuJournal + journal.length,
-      scene: JSON.parse(JSON.stringify(scene)),
+      scene,
       mode: 'exploration',
       partyPos: pos,
       // Orientation d'ENTRÉE du meneur : authorée (facing du heroStart) sinon vers le CONTENU

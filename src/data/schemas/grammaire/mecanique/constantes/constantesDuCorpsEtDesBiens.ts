@@ -65,7 +65,6 @@ export const CONSTANTES_DU_CORPS_ET_DES_BIENS = {
   alliePerdu: { libelle: 'Allié disparu', famille: 'heros' },
   rumeur: { libelle: 'Rumeur entendue', famille: 'heros' },
   leverDesCompagnies: { libelle: 'Lever des compagnies d’une faction', famille: 'groupe' },
-  jaugeDeCampagne: { libelle: 'Déplacer une jauge de campagne', famille: 'groupe' },
   rangeeDeTable: { libelle: 'Rangée d’une table lue par une valeur', famille: 'heros' },
   payerEnObjets: { libelle: 'Payer en objets (groupe)', famille: 'groupe' },
   apporterDuFret: { libelle: 'Apporter du fret à un lieu', famille: 'groupe' },

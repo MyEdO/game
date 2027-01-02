@@ -467,12 +467,12 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
   /** `inattaquable` — passif : aucune attaque de qui est des `groupes`, ou de quiconque sans eux, ne prend le porteur pour cible (`inattaquable`,
    *  `engine/conditions.ts`) ; une zone le couvre encore. `sansEsprit` : qui a une Intelligence passe outre ; `saufRiposte` : ceux que le porteur
    *  a attaqués ce Round aussi ; `siAutreCible` : tant qu'un autre de ses adversaires se tient aussi près (`detourneDe`, `engine/engagement.ts`).
-   *  MSR 54 l.183 ; ADE3 81 l.15 ; ADE3 87 l.11 */
+   *  MSR 54 l.183 ; VDM 57 l.199 ; ADE3 81 l.15 ; ADE3 87 l.11 */
   inattaquable: nommerChamps(z.strictObject({
     op: z.literal('inattaquable'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
     sansEsprit: z.literal(true).optional(), saufRiposte: z.literal(true).optional(), siAutreCible: z.literal(true).optional(),
-  }).refine((o) => !!o.groupes || !!o.siAutreCible, { path: ['groupes'], message: 'Inattaquable l’est pour des Groupes, ou tant qu’une autre cible s’offre.' }), {
-    op: { label: 'opération' }, groupes: { label: 'pour ces Groupes', hint: 'Vide : pour tous', texte: { regime: 'technique' }, neuve: [''] },
+  }), {
+    op: { label: 'opération' }, groupes: { label: 'pour ces Groupes', hint: 'Absents : pour quiconque', texte: { regime: 'technique' }, neuve: [''] },
     sansEsprit: { label: 'sauf qui a une Intelligence' }, saufRiposte: { label: 'sauf qui le porteur attaque', hint: 'Dans le Round' },
     siAutreCible: { label: 'tant qu’une autre cible est aussi proche' },
   }),
@@ -511,12 +511,11 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
     op: { label: "opération" }, skills: { label: "Compétences", hint: 'Absentes : toutes', texte: { regime: "technique" }, neuve: [''] },
     contre: { label: 'contre les Compétences', hint: 'Celles du Test adverse', texte: { regime: 'technique' } }, menaces: { label: 'contre les menaces', texte: { regime: 'technique' } }, when: { label: 'quand', hint: 'Absent : à tout Test de sa portée' }, prochainTest: { label: 'au prochain Test seulement' },
   }),
-  /** `decalageDeMeteo` — passif : ce que le porteur ajoute à chaque dé des tables de météo, en mer comme à terre
-   *  (`decalageDeMeteoDesVoyageurs`, `noyau/compagnies.ts`). HEPG 46 l.73 */
-  decalageDeMeteo: nommerChamps(z.strictObject({ op: z.literal('decalageDeMeteo'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "décalage du dé", neuve: 1 } }),
-  /** `decalageDeSite` — passif : ce que le porteur debout ajoute au dé de la table de sites qu'ouvre sa compagnie
-   *  (`decalageDuDeDeSite`, `noyau/sites.ts`). Lustria 84 l.11 ; Salzenmund 65 l.44 */
-  decalageDeSite: nommerChamps(z.strictObject({ op: z.literal('decalageDeSite'), mod: z.number().int().positive() }), { op: { label: "opération" }, mod: { label: "décalage du dé", neuve: 10 } }),
+  /** `decalageDuDe` — passif : ce que le porteur ajoute à un dé de table. `meteo` : chaque dé de la météo de ses voyageurs, en mer
+   *  comme à terre (`decalageDeMeteoDesVoyageurs`, `noyau/compagnies.ts`) ; `site` : le dé de la table de sites qu'ouvre sa compagnie, tant
+   *  qu'il est debout (`decalageDuDeDeSite`, `noyau/sites.ts`). HEPG 46 l.73 ; Lustria 84 l.11 ; Salzenmund 65 l.44 */
+  decalageDuDe: nommerChamps(z.strictObject({ op: z.literal('decalageDuDe'), table: enumNomme({ meteo: 'de la météo', site: 'd’un site' }), mod: z.number().int() })
+    .refine((o) => o.table !== 'site' || o.mod > 0, { path: ['mod'], message: 'Le dé d’un site ne se décale que vers le haut.' }), { op: { label: "opération" }, table: { label: "dé", neuve: 'meteo' }, mod: { label: "décalage du dé", neuve: 1 } }),
   /** `trouvaillesAuMaximum` — passif : les dés de ce que rend une fouille du site de sa compagnie valent leur face haute
    *  (`trouvailleAuMaximum`). MyEdO/game#5215 */
   trouvaillesAuMaximum: nommerChamps(z.strictObject({ op: z.literal('trouvaillesAuMaximum') }), { op: { label: "opération" } }),

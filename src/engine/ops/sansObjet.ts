@@ -515,7 +515,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       return arme && (!o.auChoix || choixDeLaQualite(arme, o, cat).length) ? null : { op: 'augmentWeapon' };
     }
     case 'effetDurable': return !o.objet || exemplaireSansEffet(c, o.objet.id, o.effet) ? null : { op: 'effetDurable', objet: o.objet.id };
-    case 'echecDExposition': return !o.remove || echecsDExpositionPoses(c, o.volet).length ? null : { op: 'echecDExposition', volet: o.volet };
+    case 'echecDExposition': return !o.remove || echecsDExpositionPoses(c, o.volet, cat).length ? null : { op: 'echecDExposition', volet: o.volet };
     case 'damageArmour': return (o.auHasard !== undefined ? paUnParUn(c, cat).length : o.moitie ? armureAReduire(c, o.bypass!, cat) : o.bypass ? piecesADetruire(c, ctx.location ?? 'corps', o.bypass, cat).length
       : (!o.matiere && !o.objet) || armureAUser(c, o, cat, ctx.source?.exemplaire)) ? null : { op: 'damageArmour' };
     case 'suspendreLObjet': return !o.auChoix || sourcesASuspendre(c, cat).length ? null : { op: 'suspendreLObjet' };

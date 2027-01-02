@@ -9,7 +9,6 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { debutDEffet, finDEffet, removeActiveEffects } from './conditions';
 import { poserLEtat } from './poseDesEtats';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
-import { datasetDe } from '../data/schemas/datasets';
 import type * as ivresse from '../data/schemas/defs/sante/drunkenness';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
@@ -18,7 +17,12 @@ import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from
 import { garanti } from '../lib/garanti';
 import { bonusDe } from './characteristics';
 import type { DiceSpec } from './dice';
-import { DRUNK_CARACS, malusDIvresse, porteurDIvresse, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
+import {
+  malusDIvresse,
+  porteurDIvresse,
+  tableauDIvresse,
+  SOURCE_DE_L_IVRESSE,
+} from './passifsDIvresse';
 import { suspendSource } from './suspension';
 import { estLEffet } from './cibleDesignee';
 import { t } from '../i18n';
@@ -29,17 +33,8 @@ export { porteurDIvresse } from './passifsDIvresse';
 export const EFFET_D_IVRESSE = 'ivresse';
 const estDeLIvresse = (e: ActiveEffect): boolean => estLEffet(e, EFFET_D_IVRESSE);
 
-/** CRB 028 l.212 ; CRB 024 l.108 */
-const ECHEC_RETENTISSANT = -5;
-
-/** CRB 028 l.214 */
-const HEURES_APRES_BOIRE = 2;
-
 /** Entrée du Tableau d'Ivresse. */
 type DrunkEntry = RangeeDe<typeof ivresse>;
-
-/** Le Tableau d'Ivresse du cœur de `cat` (`drunkenness.json`, sa variante effective). */
-const tableauDIvresse = (cat: Catalogue) => datasetDe<typeof ivresse>(garanti(cat['drunkenness.json'], 'drunkenness.json', 'document drunkenness.json'));
 
 /** La table que tire le verre `o` : celle qu'il nomme (`tables.json`), sinon le Tableau d'Ivresse. HEPG 09 l.137 */
 function tableDuVerre(o: VerreBu, cat: Catalogue): { de: DiceSpec; rangees: readonly RangeeDuVerre[] } {
@@ -100,7 +95,7 @@ const verreQuiCompte = (k: CompteDIvresse, o: VerreBu, coeur5e: boolean): boolea
 function tire(k: CompteDIvresse, o: VerreBu, sl: number | undefined, be: number, coeur5e: boolean, cat: Catalogue): boolean {
   if (k.rangee || !verreQuiCompte(k, o, coeur5e)) return false;
   if (o.ivre) return true;
-  if (coeur5e) return k.porte || (sl ?? 0) <= ECHEC_RETENTISSANT;
+  if (coeur5e) return k.porte || (sl ?? 0) <= garanti(tableauDIvresse(cat).echecQuiEnivre, 'ivresse', 'échec qui enivre');
   const compte = particularitesDe(o.boissons, cat).some((p) => p.demiEndurance) ? Math.ceil(be / 2) : be; // LSS 42 l.71
   return k.echecs + 1 >= Math.max(1, compte);
 }
@@ -134,7 +129,7 @@ function ecartsApres(avant: Partial<Record<CharKey, number>> | undefined, o: Ver
   const particularites = particularitesDe(o.boissons, cat);
   const poids = particularites.some((p) => p.malusDoubles) ? 2 : 1;
   const epargnees = new Set(particularites.flatMap((p) => p.epargne ?? []));
-  return Object.fromEntries(DRUNK_CARACS.flatMap((key) => {
+  return Object.fromEntries(tableauDIvresse(cat).characteristics.flatMap((key) => {
     const ecart = (avant?.[key] ?? 0) + (epargnees.has(key) ? 0 : poids) - 1;
     return ecart ? [[key, ecart]] : [];
   }));
@@ -173,7 +168,7 @@ export function boire(
   const rangeeId = rangee && garanti(rangee.id, tableau.id, 'id de la rangée d’ivresse');
   if (!o.ivre && !o.reussi && coeur5e) a.push(...poserLEtat(c, 'extenue', 1, cat, q.duree?.scale === 'clock' ? { duree: { depuis: q.now, minutes: q.duree.until - heure() } } : {}));
   const echeance: Duration = o.ivre ? garanti(q.duree, 'intoxicate', 'durée de l’Ivre d’emblée')
-    : q.duree ?? (coeur5e ? { scale: 'clock', until: heure() + HEURES_APRES_BOIRE * 60 } : { scale: 'permanent' });
+    : q.duree ?? (coeur5e ? { scale: 'clock', until: heure() + garanti(tableau.heuresApresBoire, tableau.id, 'heures après le dernier verre') * 60 } : { scale: 'permanent' });
   const porteur: ActiveEffect = avant ?? { label: tableau.label, bonus: 0, duration: echeance, effectId: EFFET_D_IVRESSE, ivre: { echecs: 0 } };
   if (!avant) (c.activeEffects ??= []).push(porteur);
   else fixerLEcheanceDIvresse(c, plusTardive(avant.duration, echeance));
@@ -190,7 +185,7 @@ export function boire(
   if (rangeeId) etat.rangee = rangeeId;
   if (rangee && !q.duree && coeur5e) porteur.flowAtExpiry = gueuleDeBoisDe(structuredClone(tableau.gueuleDeBois), etat.boissons, cat);
   const fait = { genre: 'ivresse', cible: c.id, camp: campOf(c) } as const;
-  if (!o.ivre && !coeur5e) a.push(entreeDeFait(c, { ...fait, valeur: 1, total: etat.echecs, malus: malusDIvresse(c), ...(rangeeId ? { ivre: rangeeId } : {}) }));
+  if (!o.ivre && !coeur5e) a.push(entreeDeFait(c, { ...fait, valeur: 1, total: etat.echecs, malus: malusDIvresse(c, cat), ...(rangeeId ? { ivre: rangeeId } : {}) }));
   else if (rangeeId) a.push(entreeDeFait(c, { ...fait, valeur: 0, ivre: rangeeId }));
   const ignorees = particularitesDe(o.boissons, cat).flatMap((p) => p.issuesIgnorees ?? []);
   return { ops: rangee && !ignorees.some((issue) => issue === rangee.issue) ? rangee.ops ?? [] : [], duree: porteur.duration };

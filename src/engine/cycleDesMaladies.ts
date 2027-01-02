@@ -89,9 +89,14 @@ const symptomLabel = (id: string, cat: Catalogue): PlayerText => refLabel('sympt
 
 /** `dz` attend-elle un temps que la porte tire ou l'issue de son Test de fin de Durée ? LDB 20 l.10-14, l.194 */
 const enSuspens = (dz: Disease): boolean => !!dz.tempsDus?.length || !!dz.endTestPending;
+/** Les périodes complètes d'infection de `dz`, 0 d'une maladie qui n'en compte pas. MSRC 55 l.72 */
+export function periodesDInfection(dz: Disease, cat: Catalogue): number {
+  const jours = entreeDe('maladies', dz.id, cat)?.infectionPeriodeJours;
+  return jours === undefined ? 0 : Math.floor((dz.infectedMinutes ?? 0) / (jours * MINUTES_PER_DAY));
+}
 /** MSRC 55 l.72 */
 function snapshotInfectionResidual(c: Combatant, dz: Disease, cat: Catalogue): void {
-  const periods = Math.floor((dz.infectedMinutes ?? 0) / (30 * MINUTES_PER_DAY));
+  const periods = periodesDInfection(dz, cat);
   if (periods <= 0) return;
   let mag = 0;
   for (const op of entreeDe('maladies', dz.id, cat)?.infectionPassive ?? []) if (op.op === 'diseaseTestMod') mag += Math.abs(op.amount) * periods;

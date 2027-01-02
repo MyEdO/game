@@ -733,6 +733,7 @@
       },
       "drParPoint": 10,
       "difficulty": "intermediaire",
+      "minutes": 60,
       "when": {
         "kind": "any",
         "of": [
@@ -802,6 +803,7 @@
           },
           "drParPoint": 5,
           "difficulty": "intermediaire",
+          "minutes": 60,
           "when": {
             "kind": "hasItem",
             "objet": {
@@ -836,6 +838,7 @@
           },
           "drParPoint": 5,
           "difficulty": "accessible",
+          "minutes": 60,
           "when": {
             "kind": "any",
             "of": [
@@ -923,6 +926,7 @@
           },
           "drParPoint": 5,
           "difficulty": "intermediaire",
+          "minutes": 60,
           "when": {
             "kind": "hasItem",
             "objet": {
@@ -957,6 +961,7 @@
           },
           "drParPoint": 5,
           "difficulty": "accessible",
+          "minutes": 60,
           "when": {
             "kind": "any",
             "of": [
@@ -1055,6 +1060,7 @@
           },
           "drParPoint": 10,
           "difficulty": "intermediaire",
+          "minutes": 60,
           "when": {
             "kind": "any",
             "of": [
@@ -1109,6 +1115,7 @@
           },
           "drParPoint": 5,
           "difficulty": "accessible",
+          "minutes": 60,
           "when": {
             "kind": "any",
             "of": [
@@ -1203,6 +1210,7 @@
       },
       "drParPoint": 7,
       "difficulty": "intermediaire",
+      "minutes": 60,
       "when": {
         "kind": "hasItem",
         "objet": {
@@ -1271,6 +1279,7 @@
           },
           "drParPoint": 15,
           "difficulty": "intermediaire",
+          "minutes": 60,
           "when": {
             "kind": "all",
             "of": [
@@ -1358,6 +1367,7 @@
           },
           "drParPoint": 5,
           "difficulty": "accessible",
+          "minutes": 60,
           "when": {
             "kind": "all",
             "of": [

@@ -5,7 +5,7 @@
  */
 import { entreeDeNarration } from '../engine/journal';
 import type { EffectSource } from '../engine/types';
-import { DRUNK_CARACS } from '../engine/passifsDIvresse';
+import { tableauDIvresse } from '../engine/passifsDIvresse';
 import { describe, it, expect } from 'vitest';
 import { type EntreeDuJournal, type FaitApplique } from '../noyau/index';
 import { fixtureText } from '../i18n/fixtureText';
@@ -35,7 +35,7 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 /** Le même malus d'ivresse `n` à chaque Caractéristique que l'ivresse touche. LDB 09 l.473 */
-const malusEgal = (n: number) => tableTotale(DRUNK_CARACS, () => n);
+const malusEgal = (n: number) => tableTotale(tableauDIvresse(catalogueDuBanc()).characteristics, () => n);
 
 const sur = { cible: 'h', camp: 'groupe' } as const;
 const fait = (f: FaitApplique, source?: string | EffectSource): EntreeDuJournal =>

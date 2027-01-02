@@ -112,25 +112,25 @@ describe('crewRoleValue — sens transmis au Test (Surdité, LDB 18 : « Tests d
 describe('undercrewPenalty — Manque de bras (MDG 72 l.50)', () => {
   it('minimum atteint ou dépassé → aucune pénalité, petit équipage comme grand navire', () => {
     for (const grand of [false, true]) {
-      expect(undercrewPenalty(8, 8, grand)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
-      expect(undercrewPenalty(8, 12, grand)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
+      expect(undercrewPenalty(8, 8, grand, catalogueDuProcessus())).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
+      expect(undercrewPenalty(8, 12, grand, catalogueDuProcessus())).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
     }
   });
 
   it('petit équipage : un seul bras manquant → −2 DR et plafond Succès Minime', () => {
-    expect(undercrewPenalty(8, 7, false)).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true });
+    expect(undercrewPenalty(8, 7, false, catalogueDuProcessus())).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true });
   });
 
   it('petit équipage : −2 DR une fois, quel que soit le nombre de bras manquants', () => {
-    expect(undercrewPenalty(8, 2, false)).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true });
+    expect(undercrewPenalty(8, 2, false, catalogueDuProcessus())).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true });
   });
 
   it('grand navire : moins d’une tranche de 10 % manquante → aucune pénalité', () => {
-    expect(undercrewPenalty(30, 28, true)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false }); // 6,7 %
+    expect(undercrewPenalty(30, 28, true, catalogueDuProcessus())).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false }); // 6,7 %
   });
 
   it('grand navire : −2 DR par tranche de 10 % manquante, plafond Succès Minime dès la première', () => {
-    expect(undercrewPenalty(30, 27, true)).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true }); // 10 %
-    expect(undercrewPenalty(30, 20, true)).toEqual({ tranches: 3, dr: -6, capSuccesMinime: true }); // 33 %
+    expect(undercrewPenalty(30, 27, true, catalogueDuProcessus())).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true }); // 10 %
+    expect(undercrewPenalty(30, 20, true, catalogueDuProcessus())).toEqual({ tranches: 3, dr: -6, capSuccesMinime: true }); // 33 %
   });
 });

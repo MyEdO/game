@@ -134,17 +134,17 @@ export function barterRatio(give: Availability, get: Availability, cat: Catalogu
   return { give: g, get: a };
 }
 
+/** La ligne d'étal de l'article `it` tenu en stock, sa quantité tirée. LDB 59 l.15-34 */
+const ligneTenue = (it: CatalogItem, settlement: Settlement, lancer: LancerDuStock, cat: Catalogue): StockLine =>
+  ({ id: it.id, label: it.label, qty: quantiteALEtal(it, tirerLaQuantiteEnStock(it.availability, settlement, (de) => lancer(de, it, 'quantite'), cat), cat) });
+
 /** LDB 59 l.15-34 */
 export function fullStock(catalog: CatalogItem[], settlement: Settlement, lancer: LancerDuStock, curated: string[] = [], cat: Catalogue = catalogueDuProcessus()): StockLine[] {
   const out: StockLine[] = [];
   for (const it of catalog) {
     const av = it.availability;
-    if (curated.includes(it.id)) {
-      out.push({ id: it.id, label: it.label, qty: quantiteALEtal(it, tirerLaQuantiteEnStock(av, settlement, (de) => lancer(de, it, 'quantite'), cat), cat) });
-      continue;
-    }
-    if (!isTradable(av) || av === 'exotique') continue;
-    out.push({ id: it.id, label: it.label, qty: quantiteALEtal(it, tirerLaQuantiteEnStock(av, settlement, (de) => lancer(de, it, 'quantite'), cat), cat) });
+    if (!curated.includes(it.id) && (!isTradable(av) || av === 'exotique')) continue;
+    out.push(ligneTenue(it, settlement, lancer, cat));
   }
   return out;
 }
@@ -164,7 +164,7 @@ export function rollStock(catalog: CatalogItem[], settlement: Settlement, lancer
   for (const it of catalog) {
     const av = it.availability;
     if (curated.includes(it.id)) {
-      stock.push({ id: it.id, label: it.label, qty: quantiteALEtal(it, tirerLaQuantiteEnStock(av, settlement, (de) => lancer(de, it, 'quantite'), cat), cat) });
+      stock.push(ligneTenue(it, settlement, lancer, cat));
       continue;
     }
     if (!isTradable(av)) continue;

@@ -10,6 +10,7 @@ import {
   sansDuree,
   sortDeLIllusion,
   typesDeLaPerte,
+  poserLEffet,
 } from './contexte';
 import { slBonus } from '../formule';
 import { localisationTouchee } from '../localisationDuCoup';
@@ -267,10 +268,7 @@ export const OPS_DE_BLESSURES = {
   },
   critTwice: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
+    poserLEffet(target, ctx, duree, {
       deuxJets: ['critique'],
       ...(o.auProchain ? { deuxJetsUneFois: true } : {}),
     });
@@ -278,29 +276,22 @@ export const OPS_DE_BLESSURES = {
   },
   suffocate: (o, { target, ctx, sujets, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      suffocates: true,
-    });
+    poserLEffet(target, ctx, duree, { suffocates: true });
     appliquer(sansDuree(o), duree);
   },
   deathWard: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, mortSuspendue: true }); // ISS 14 l.31
+    poserLEffet(target, ctx, duree, { mortSuspendue: true }); // ISS 14 l.31
     appliquer(o, duree);
   },
   reportDesBlessures: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, reportDesBlessures: {} });
+    poserLEffet(target, ctx, duree, { reportDesBlessures: {} });
     appliquer(o, duree);
   },
   critiqueFatal: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, critiqueFatal: true, ...(ctx.sourceSpell ? { spell: ctx.sourceSpell } : {}) });
+    poserLEffet(target, ctx, duree, { critiqueFatal: true, ...(ctx.sourceSpell ? { spell: ctx.sourceSpell } : {}) });
     appliquer(o, duree);
   },
   martyr: (o, { target, ctx, sujets, sortie, appliquer }) => {
@@ -309,12 +300,7 @@ export const OPS_DE_BLESSURES = {
       return;
     }
     const duree = durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      martyrGuard: { pretre: ctx.caster.id, ajoutAuBE: o.ajoutAuBE },
-    });
+    poserLEffet(target, ctx, duree, { martyrGuard: { pretre: ctx.caster.id, ajoutAuBE: o.ajoutAuBE } });
     appliquer({ ...o, ajoutAuBE: formuleDuCtx(o.ajoutAuBE, sujets, ctx) }, duree);
   },
   fall: (o, { target, ctx, cat, sujets, perdre, emettre, absorber, imbrique, lecteurDe, applyOps }, rang) => {
@@ -364,15 +350,13 @@ export const OPS_DE_BLESSURES = {
   premierEvite: (o, { target, ctx, source, appliquer }) => {
     const portee = durationFromCtx(ctx);
     const duree: Duration = o.periode === 'jour' && portee.scale === 'permanent' ? { scale: 'clock', until: (dayIndex(garanti(ctx.now, o.op, 'heure de jeu')) + 1) * MINUTES_PER_DAY } : portee;
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o], ...(source ? { source } : {}) });
+    poserLEffet(target, ctx, duree, { passive: [o], ...(source ? { source } : {}) });
     appliquer(o, duree);
   },
   // LSS 42 l.65
   premierCoupAmorti: (o, { target, ctx, sujets, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, premierCoupAmorti: true });
+    poserLEffet(target, ctx, duree, { premierCoupAmorti: true });
     appliquer(sansDuree(o), duree);
   },
 } satisfies Partial<JoueursDOps>;

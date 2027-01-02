@@ -6,6 +6,8 @@ import { Combatant, DIFFICULTE_PAR_DEFAUT, type Weapon } from '../engine/types';
 import { elanDe, poserLElan } from '../engine/elan';
 import { nomDe } from '../engine/nom';
 import { entiteDAction } from './combatLog';
+import type { CascadeApplier } from './cascade';
+import { inBattleId } from './monde/combatants';
 import { baseTestModLines } from '../engine/modificateursDAttaque';
 import { weaponSkillId, attackTestOf } from '../engine/modeDeCombat';
 import { armeADesarmer, armeDeLaParadeOuDeLaMain, armeDeMainPrincipale } from '../engine/combat';
@@ -176,20 +178,6 @@ export function etapeDeBattement(get: Get, attacker: Combatant, foe: Combatant):
   }, cat);
 }
 
-/** Ouvre le Battement de `attacker` parmi les adversaires `candidats` (`battementFoes`) : l'étape de son Test contre le
- *  seul, sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.103 ; AA 86 l.17 */
-export function startBattement(get: Get, set: SetFn, attacker: Combatant, candidats: readonly Combatant[]): void {
-  const [premier] = candidats;
-  if (!premier) return;
-  if (candidats.length > 1) return openChoice(get, set, {
-    title: t('fenetre.battement'), purpose: 'test', id: idDansLaSequence(get, 'adversaireDuBattement'), kind: 'adversaireDuBattement', label: t('fenetre.battement'), actorId: attacker.id,
-    options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
-    meta: { source: entiteDAction('battement') }, annulable: {},
-  });
-  const step = etapeDeBattement(get, attacker, premier);
-  if (step) ouvrirLEtape(get, set, step, t('fenetre.battement'));
-}
-
 /** L'étape du Test opposé de la ruse `action` de `mover` contre `foe` : ses Tests du Talent en voies (`testsDeLaRuse`), contre
  *  ce que `foe` y oppose (`testContreLaRuse`, `etapeOpposee`). LDB 10 l.95, l.362, l.451 ; CRB 021 l.199 ; LDB 12 l.160 */
 export function etapeDeLaRuse(get: Get, mover: Combatant, foe: Combatant, action: Id<'action'>): BuiltCascadeStep | undefined {
@@ -203,20 +191,6 @@ export function etapeDeLaRuse(get: Get, mover: Combatant, foe: Combatant, action
   }, { adversaire: foe, sujet: testContreLaRuse(garanti(ruseDe(mover, action, cat), mover.id, 'Talent de la ruse')), difficulty: DIFFICULTE_PAR_DEFAUT });
 }
 
-/** Ouvre la ruse `action` de `mover` parmi les adversaires `candidats` (`adversairesDeLaRuse`) : l'étape de son Test contre le
- *  seul, sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.95, l.362, l.451 ; CRB 021 l.199 */
-export function ouvrirLaRuse(get: Get, set: SetFn, mover: Combatant, action: Id<'action'>, candidats: readonly Combatant[]): void {
-  const [premier] = candidats;
-  if (!premier) return;
-  const title = refLabel('actions', { id: action }, undefined, get().catalogue);
-  if (candidats.length > 1) return openChoice(get, set, {
-    title, purpose: 'test', id: idDansLaSequence(get, 'adversaireDeLaRuse'), kind: 'adversaireDeLaRuse', label: title, actorId: mover.id,
-    options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
-    meta: { source: entiteDAction(action) }, annulable: {},
-  });
-  const step = etapeDeLaRuse(get, mover, premier, action);
-  if (step) ouvrirLEtape(get, set, step, title);
-}
 
 /** L'étape du Test opposé de Corps à corps du Désarmer de `mover` contre `foe` : le Corps à corps de `foe`
  *  (`etapeOpposee`), que `mover` doit remporter. LDB 10 l.306 ; LDB 12 l.160 */
@@ -234,18 +208,41 @@ export function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): Bui
   }, { adversaire: foe, sujet: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, ligne: adverse.ligne });
 }
 
-/** Ouvre le Désarmer de `mover` parmi les adversaires `candidats` (`adversairesADesarmer`) : l'étape de son Test contre le
- *  seul, sinon celle du choix de l'adversaire, le premier par défaut. LDB 10 l.306 */
-export function startDesarmer(get: Get, set: SetFn, mover: Combatant, candidats: readonly Combatant[]): void {
+/** Chaque manœuvre d'un Test contre un seul adversaire : l'étape du choix de cet adversaire, et celle de son Test. Les autres actions
+ *  sont des ruses de Talent. */
+const MANOEUVRES_CONTRE_UN_ADVERSAIRE: Readonly<Partial<Record<Id<'action'>, { choix: GenreDuChoix; etape: typeof etapeDeBattement }>>> = {
+  // LDB 10 l.103 ; AA 86 l.17
+  battement: { choix: 'adversaireDuBattement', etape: etapeDeBattement },
+  // LDB 10 l.306
+  desarmer: { choix: 'adversaireADesarmer', etape: etapeDuDesarmer },
+};
+type GenreDuChoix = 'adversaireDuBattement' | 'adversaireADesarmer' | 'adversaireDeLaRuse';
+
+/** La manœuvre `action`. LDB 10 l.95, l.362, l.451 ; CRB 021 l.199 */
+const manoeuvreDe = (action: Id<'action'>) => MANOEUVRES_CONTRE_UN_ADVERSAIRE[action]
+  ?? { choix: 'adversaireDeLaRuse' as const, etape: (get: Get, mover: Combatant, foe: Combatant) => etapeDeLaRuse(get, mover, foe, action) };
+
+/** Ouvre la manœuvre `action` de `mover` parmi les adversaires `candidats` : l'étape de son Test contre le seul, sinon
+ *  celle du choix de l'adversaire, le premier par défaut. */
+export function ouvrirLaManoeuvre(get: Get, set: SetFn, action: Id<'action'>, mover: Combatant, candidats: readonly Combatant[]): void {
   const [premier] = candidats;
   if (!premier) return;
+  const { choix, etape } = manoeuvreDe(action);
+  const libelle = refLabel('actions', { id: action }, undefined, get().catalogue);
   if (candidats.length > 1) return openChoice(get, set, {
-    title: t('fenetre.desarmer'), purpose: 'test', id: idDansLaSequence(get, 'adversaireADesarmer'), kind: 'adversaireADesarmer', label: t('fenetre.desarmer'), actorId: mover.id,
+    title: libelle, purpose: 'test', id: idDansLaSequence(get, choix), kind: choix, label: libelle, actorId: mover.id,
     options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
-    meta: { source: entiteDAction('desarmer') }, annulable: {},
+    meta: { source: entiteDAction(action) }, annulable: {},
   });
-  const step = etapeDuDesarmer(get, mover, premier);
-  if (step) ouvrirLEtape(get, set, step, t('fenetre.desarmer'));
+  const step = etape(get, mover, premier);
+  if (step) ouvrirLEtape(get, set, step, libelle);
 }
 
 export const CALME: TestDesigne = { skill: { id: 'calme' } };
+
+/** L'applier du choix de l'adversaire d'une manœuvre, l'action que l'étape dit : l'étape de son Test contre lui. */
+export const contreLAdversaireChoisi: CascadeApplier = (get, _set, step, mover) => {
+  const foe = mover && step.chosen !== undefined ? inBattleId(get().battle, step.chosen) : undefined;
+  const test = mover && foe && manoeuvreDe(garanti(step.meta?.source, step.id, 'action de la manœuvre').id as Id<'action'>).etape(get, mover, foe);
+  if (test) return { insert: [test] };
+};

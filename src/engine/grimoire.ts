@@ -18,6 +18,7 @@ import {
   type Catalogue,
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { effectiveTalents } from './talentsPossedes';
 import { collecteDeLaFiche, surFichesFigees } from './fichesFigees';
 import { prixRemise } from './talentEffects';
@@ -34,7 +35,6 @@ import { carrieresAtteintes } from './advancement';
 import { slotCovers, talentSlotsUpTo } from './careerSlots';
 import { entreesDeNiveau } from '../data/schemas/catalogue/porteurs';
 import { nomDe } from './nom';
-import { garanti } from '../lib/garanti';
 import { maxBy } from './pick';
 import { ventsDominants, type MagicEnvironment } from './magicEnvironment';
 import { copieDeSort, politiqueDIncantation } from './politiqueDIncantation';
@@ -629,7 +629,7 @@ export function ventQuiManqueAuLivre(livre: Pick<ItemInstance, 'capabilities'> |
 }
 
 /** Le nombre de Sorts qu'un grimoire contient. VDM 76 l.21 */
-const SORTS_D_UN_GRIMOIRE = 4;
+const combienDeSorts = (cat: Catalogue): number => garanti(entreeDe('regles', 'lecture-au-grimoire', cat)?.sortsDuGrimoire, 'lecture-au-grimoire', 'Sorts d’un grimoire');
 
 /** Les Sorts du Domaine `domaine` qu'un grimoire peut contenir : d'Arcane à NI imprimé, hors Rituel, d'un livre proposé
  *  (`estPropose`). VDM 10 l.23 */
@@ -652,7 +652,7 @@ function designe<T>(liste: readonly T[], champ: ChampDuGrimoire, lancer: LancerD
 }
 
 /** `nombre` Sorts distincts de `fonds`, un jet `champ` chacun, ou tous s'ils sont moins ; `undefined` tant qu'un jet manque. VDM 10 l.23 ; VDM 76 l.21, l.54, l.76 */
-function sortsTires(fonds: readonly string[], lancer: LancerDuGrimoire, nombre = SORTS_D_UN_GRIMOIRE, champ: 'ecrit' | 'piege' = 'ecrit'): string[] | undefined {
+function sortsTires(fonds: readonly string[], lancer: LancerDuGrimoire, nombre: number, champ: 'ecrit' | 'piege' = 'ecrit'): string[] | undefined {
   const reste = [...fonds];
   const ecrits: string[] = [];
   while (ecrits.length < nombre && reste.length) {
@@ -715,10 +715,10 @@ function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): ContenuDeG
   }
   const [compose] = copieDeSort(cat) ? collectionDuCatalogue('generateurs', cat).flatMap(({ etapes, sortie }) => (sortie.genre === 'grimoire' ? [{ etapes, sortie }] : [])) : [];
   if (compose) return contenuTire(compose.etapes, compose.sortie, lancer, cat);
-  const domaines = collectionDuCatalogue('domains', cat).filter((d) => d.ventDeMagie && sortsDeGrimoire(d.id, cat).length >= SORTS_D_UN_GRIMOIRE).map((d) => d.id);
+  const domaines = collectionDuCatalogue('domains', cat).filter((d) => d.ventDeMagie && sortsDeGrimoire(d.id, cat).length >= combienDeSorts(cat)).map((d) => d.id);
   if (!domaines.length) return { sorts: [] };
   const domaine = designe(domaines, 'domaine', lancer);
-  const sorts = domaine === undefined ? undefined : sortsTires(sortsDeGrimoire(domaine, cat), lancer);
+  const sorts = domaine === undefined ? undefined : sortsTires(sortsDeGrimoire(domaine, cat), lancer, combienDeSorts(cat));
   return sorts && { sorts };
 }
 
@@ -766,7 +766,7 @@ export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuPro
   const domaine = casterTalents(c, cat).find((t) => t.kind === 'arcane' && t.spec)?.spec;
   for (const it of vierges) {
     const fixe = jetsDeLIdentite(`${c.id}:${it.uid}`);
-    const siens = contenuDeLaFiche(it, fixe, cat) === null ? (domaine ? sortsTires(sortsDeGrimoire(domaine, cat), fixe) : c.camp === 'groupe' ? [] : null) : null;
+    const siens = contenuDeLaFiche(it, fixe, cat) === null ? (domaine ? sortsTires(sortsDeGrimoire(domaine, cat), fixe, combienDeSorts(cat)) : c.camp === 'groupe' ? [] : null) : null;
     if (siens === null) Object.assign(it, ecrireLeGrimoire(it, fixe, cat));
     else if (siens?.length) it.sortsEcrits = siens;
   }

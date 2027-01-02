@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { bibliothequeDeLHote } from '../../../src/hote/catalogue';
 import { CHAR_KEYS, categoryByKey, entreeDe, type CharKey } from '../../../src/noyau';
 import { caracteristiqueDeLaCompetence, libelleDe, profilsDuBestiaire } from '../atelier';
-import { RENFORTS } from '../aides';
+import { aidesDeLaSorte } from '../aides';
 import { convertirLExportV1 } from '../conversion-v1';
 import { campDe, membresDe } from '../rencontres';
 import { cat, ficheDuNoyau, gardes, page, rencontresGardees } from './page.testkit';
@@ -29,7 +29,7 @@ const talent = aModificateur('talents');
 /** La Caractéristique que `talent` modifie. */
 const modifiee = passifs('talents', talent).find((x) => x.op === 'charMod')!.characteristic!;
 const mutation = aModificateur('mutations');
-const renfort = RENFORTS.find((r) => r.id === 'majeur')!;
+const renfort = aidesDeLaSorte('renfort').find((r) => r.id === 'majeur')!;
 /** Une Compétence sans spécialisation, sur la Caractéristique que `talent` modifie. */
 const competence = ids('skills').find((id) => !entreeDe('skills', id, cat)!.specsSource && caracteristiqueDeLaCompetence(id) === modifiee)!;
 const profil = profilsDuBestiaire()[0].id;

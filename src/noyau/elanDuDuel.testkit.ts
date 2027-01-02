@@ -58,12 +58,12 @@ const talents = [
   talent(BATTEMENT, { combat: { armeLeModeDeTouche: 'battement' }, effects: [
     { trigger: 'onBattement', on: 'victime', flow: ops('target', { op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true }) },
   ] }, { battement: true }),
-  talent(DESARMER, { combat: { armeLeModeDeTouche: 'desarmement' }, effects: [
+  talent(DESARMER, { combat: { armeLeModeDeTouche: 'desarmement', drDuDesarmement: 4, volDeLArmeDesarmee: { n: 1, sides: 10 } }, effects: [
     { trigger: 'onDesarmement', on: 'victime', flow: ops('target', { op: 'disarm' }) },
     { trigger: 'onSaisieEnLAir', on: 'victime', flow: { kind: 'sequence', etapes: [
       ops('caster', { op: 'spendAdvantage', amount: 1 }), ops('target', { op: 'disarm', saisie: true }),
     ] } },
-  ] }, { desarmer: true }),
+  ] }, { desarmer: { distance: 2, direction: 4, saisie: 6 }, volDeLArmeDesarmee: { n: 1, sides: 10 } }),
   { ...TALENT_SHIELDSMAN_FX, variants: [{ ...TALENT_SHIELDSMAN_FX.variants[0], effects: [
     { trigger: 'onProtectionPretee', on: 'victime', flow: ops('target', { op: 'ap', amount: { paDuBouclier: true }, durationRounds: 1 }) },
   ] }] },

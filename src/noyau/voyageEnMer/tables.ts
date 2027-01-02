@@ -12,7 +12,7 @@ import { applyPerilEffectsNow } from '../authorPerils';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { cargoTotalEnc, spoilCargoByPct } from '../../engine/cargo';
-import { contaminerLeTonneau } from '../../engine/provisions';
+import { contaminerLeTonneau } from '../../engine/seaNavigation';
 import { findTableEntry } from '../../engine/tables';
 import { entreeSansObjet } from '../../engine/ops/sansObjet';
 import { dayIndex } from '../../engine/clock';
@@ -30,7 +30,7 @@ import {
 } from '../../engine/seaNavigation';
 import { hasCondition } from '../../engine/conditions';
 import { poserLEtat, retirerLEtat } from '../../engine/poseDesEtats';
-import { HEURES_AVANT_L_EVENEMENT_DE_PORT } from '../../engine/seaVoyage';
+import { heuresAvantLEvenementDePort } from '../../engine/seaVoyage';
 import { rangeeDeVoyage } from '../../engine/travelTables';
 import { figerLeCielDuJour } from '../meteoDuLieu';
 import { facteurDeLaJauge, jaugeDuCatalogue } from '../../engine/jauges';
@@ -261,11 +261,11 @@ export const TABLES = {
       patchSea(get, set, { fast: { ...fast, palierId: step.table.result.id, pendingFinalize: true } });
       finalizeFastVoyage(get, set);
     },
-    [EVENEMENT_DE_PORT]: (_get, _set, step) => {
+    [EVENEMENT_DE_PORT]: (get, _set, step) => {
       if (!step.table?.result) return;
       return { insert: [garanti(dieStep({
         id: DUREE_AVANT_L_EVENEMENT_DE_PORT, kind: DUREE_AVANT_L_EVENEMENT_DE_PORT, worldOwner: true, icon: 'voyage/ancre', label: t('step.seaPortEventDelay'),
-        spec: { ...HEURES_AVANT_L_EVENEMENT_DE_PORT }, unite: 'h', meta: { ...step.meta, evenementId: step.table.result.id },
+        spec: { ...heuresAvantLEvenementDePort(get().catalogue) }, unite: 'h', meta: { ...step.meta, evenementId: step.table.result.id },
       }), step.id, 'dé des heures avant l’événement de port')] };
     },
     /** L'événement de port attend son heure ; une escale n'en a qu'un. MDG 79 l.50 */
@@ -338,7 +338,7 @@ export const TABLES = {
       const echec = (step.participants ?? []).find((row) => row.result && !row.result.success);
       const { vessel } = get();
       if (!echec || !vessel || vessel.tonneauContamine) return { applique: [] };
-      set({ vessel: { ...vessel, tonneauContamine: contaminerLeTonneau(vessel.waterLitres ?? 0, garanti(echec.meta?.diseaseId, echec.id, 'maladie')) } });
+      set({ vessel: { ...vessel, tonneauContamine: contaminerLeTonneau(vessel.waterLitres ?? 0, garanti(echec.meta?.diseaseId, echec.id, 'maladie'), get().catalogue) } });
       return { applique: [] };
     },
     /** Épuisement (MDG 61 l.72) : BANDE, verdict lu rangée par rangée (patron Scorbut ci-dessus). */
@@ -513,7 +513,7 @@ export const TABLES = {
       if (!plan?.sea?.zone) return;
       const { sea, sea: { zone: bande } } = plan;
       const zone = zoneDeMer(bande.id, get().catalogue);
-      const issue = issueDeCrise(step);
+      const issue = issueDeCrise(step, get().catalogue);
       const repere = repereDeLaZone(zone, issue);
       const j = [entreeDeDonnee({ category: 'seaNavigation', id: 'sea-navigation' }, { nature: 'zoneDeMer', dr: issue.sl, zone: dataLabel(zone.label), repere: dataLabel(repere.label) })];
       noteSeaLine(get, set, j);
@@ -627,14 +627,14 @@ export const TABLES = {
     }),
     /** Manche de Poursuite : l'équipage, puis le navire hostile, puis la manche suivante jusqu'à l'issue. MDG 65 l.5-50 */
     'equipage-poursuite': (get, _set, step) => {
-      const voile = voileDuPoursuivantDeLaManche(get, issueDeCrise(step));
+      const voile = voileDuPoursuivantDeLaManche(get, issueDeCrise(step, get().catalogue));
       return voile && { insert: [voile] };
     },
     [LEVER_L_ANCRE]: tournerLeCabestan,
     [VOILE_ADVERSE]: (get, set, step) => (step.result
       ? { applique: jouerLaMancheDePoursuite(get, set, { equipage: { dr: garanti(step.meta?.drDeLEquipage, step.id, 'DR de l’équipage'), rate: step.meta?.equipageRate === true, arrete: step.meta?.navireArrete === true }, poursuivant: { dr: step.result.sl, rate: !step.result.success } }), insert: etapesDeLaCrise(get) } : undefined),
     /** Manche d'Évasion du Tourbillon (MDG 67 l.57-71) : chaque manche coûte des Dégâts de collision. */
-    'equipage-tourbillon': accompagneALaBarre((get, set, step) => ({ applique: [...rompreEnMer(get, set, step), ...jouerLaMancheDeTourbillon(get, set, issueDeCrise(step))] })),
+    'equipage-tourbillon': accompagneALaBarre((get, set, step) => ({ applique: [...rompreEnMer(get, set, step), ...jouerLaMancheDeTourbillon(get, set, issueDeCrise(step, get().catalogue))] })),
     /** Extermination des nuisibles : MDG 73 l.43-49 ; MDG 79 l.65, l.69 */
     'equipage-extermination': entrepris((get, set, step) => {
       if (!step.result) return;

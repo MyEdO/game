@@ -16,10 +16,10 @@ import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeRompreUneFaveur, refuseSi } from './verrousDeFiche';
 import { activiteDeLEdition } from './verdictsDInterlude/accueil';
-import { brouillonDe, refusDAcquitterUneFaveur } from './verdictsDInterlude/composition';
+import { refusDAcquitterUneFaveur } from './verdictsDInterlude/composition';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { actorStatus } from '../engine/social';
-import { conclureLaPratique } from './interlude/pratique';
+import { conclureLActiviteDeLEdition } from './interlude/pratique';
 import { enGardantSonStatut } from '../engine/trainDeVie';
 import { noterALInterlude } from './opsDIntermede';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -55,8 +55,7 @@ function changerLaFaveur(get: Get, set: Set, favorId: string, patch: Partial<Pic
  *  `refusDAcquitterUneFaveur`. LDB 23 l.147-151 ; CRB 048 l.202-204 */
 export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId: string): void {
   if (refuseSi(get, set, (s) => refusDAcquitterUneFaveur(s, heroId, favorId))) return;
-  const h = garanti(herosDeLInterlude(get()).find((x) => x.id === heroId), heroId, 'héros de l’interlude');
-  conclureLaPratique(get, set, heroId, { ...brouillonDe(undefined, activiteDeLEdition(h, 'acquitterLaFaveur', get().catalogue).id), faveur: favorId });
+  conclureLActiviteDeLEdition(get, set, heroId, 'acquitterLaFaveur', { faveur: favorId });
 }
 
 /** Avance d'une Activité la Faveur `favorId` de `heroId`, acquittée dès le seuil de son niveau. LDB 23 l.147-151 ; CRB 048 l.202-204 */

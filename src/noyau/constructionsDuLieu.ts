@@ -49,5 +49,5 @@ export function constructionsOffertes(s: AuChantier, place: MapPlace, auPlus: nu
   if (!laRegie(s) || s.postesDesLieux[place.id]?.chantier) return [];
   const cat = catalogueDu(s);
   const site = siteDuLieu(s, place);
-  return sortesABatir(cat).filter((sorte) => prixDeLaConstruction(sorte) <= auPlus && empechementDeBatir(place, sorte, site, cat) === null);
+  return sortesABatir(cat).filter((sorte) => prixDeLaConstruction(sorte, cat) <= auPlus && empechementDeBatir(place, sorte, site, cat) === null);
 }

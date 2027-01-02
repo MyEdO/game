@@ -3,7 +3,7 @@
  * adverse, à l'insu des autres camps ; au combat, qui le traverse l'aperçoit ou le déclenche (`traverserUnPiege`), et l'on peut les chercher et les désarmer.
  * CRB 027 l.100-180 ; MyEdO/game#8113
  */
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle as regleDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Pieges, SorteDePiege } from '../data/schemas/grammaire/piege';
 import { catalogueDu } from '../engine/catalogueDu';
 import { EMPTY_FLOW, type Flow } from '../engine/flowCore';
@@ -32,7 +32,7 @@ import { bus, EVT } from './bus';
 import { runCombatFlow } from './combat/triggeredTest';
 import { ecrireLesZones } from './combatPlacement';
 import type { GestesDe } from './classesDesActions';
-import { combattantsAPlacer, estOuvert, PROFONDEUR, sePlace } from './deploiement';
+import { combattantsAPlacer, estOuvert, sePlace } from './deploiement';
 import type { IdDeCombattantAPlacer, IdDeSorteDePiege } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -87,7 +87,7 @@ function casesAPieger(s: EnJeu, c: Combatant, sorte: SorteDePiege): Pt[] {
   const z = c.pos.z ?? 0, debout = tientDebout(scene, c.pos, occupied(scene, battle, c, cat), cat);
   const enc = garanti(scene.encounters.find((e) => e.adversaire && e.siege === battle.siege), scene.id, 'rencontre à camps');
   const adverses = CAMPS_ADVERSES.slice(0, campsPresents(battle).length).filter((camp) => camp !== c.camp)
-    .flatMap((camp) => placesDuCamp(scene, enc, camp, campsPresents(battle).length, battle.scenario?.encercle, PROFONDEUR));
+    .flatMap((camp) => placesDuCamp(scene, enc, camp, campsPresents(battle).length, battle.scenario?.encercle, cat, regleDuCatalogue('deploiement-profondeur-cases', cat)));
   const pris = new Set((battle.zones ?? []).flatMap((x) => (piegeConnuDe(x, campOf(c)) ? x.tiles.map((p) => tileKey(p.x, p.y, p.z ?? 0)) : [])));
   return casesDuRect(rectJouable(scene)).map((p) => ({ ...p, z })).filter((p) => debout(p.x, p.y, z) && !adverses.some((r) => inRect(p, r))
     && !pris.has(tileKey(p.x, p.y, z)) && (!sorte.aLaPorte || auPiedDUnePorte(scene, p)));

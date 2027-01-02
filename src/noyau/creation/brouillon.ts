@@ -29,7 +29,6 @@ import { refusDeLEntrepriseDeDepart } from '../entreprises';
 import { niveauQuiSuit } from '../worldMap';
 import {
   carriereAuJet,
-  POINT_BUY_TOTAL,
   type PointsARepartir,
   richesseAuxFaces,
   type TirageDeRichesse,
@@ -83,7 +82,7 @@ import { ligneDuHeros, type NiveauDeCarriere } from '../../data/schemas/catalogu
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { findEffectTableById, rangeesNommees } from '../../data/schemas/catalogue/effectTables';
+import { findEffectTableById, rangeeDUneTable } from '../../data/schemas/catalogue/effectTables';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { talentDeDestinee } from '../../engine/acquisitionTalents';
 import { type DiceSpec } from '../../engine/dice';
@@ -112,7 +111,7 @@ import {
  *  Destin et Fortune du CRB), vides quand la procédure ne les donne pas (`reservesDeLEspece`), plus la Fortune d'une
  *  espèce tirée gardée et le Destin d'Oh Fickle Fate. LDB 06 l.110 ; LDB 17 l.9 ; CRB 006 l.7, l.27 ; CRB 016 l.69 */
 export function reservesDeDepart(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): ReservesDeDepart {
-  const { progression, reservesDeLEspece } = procedureDe(d);
+  const { progression, reservesDeLEspece } = procedureDe(d, cat);
   const base: ReservesDeDepart = (() => {
     switch (MODELES_DE_PROGRESSION[d.procedure].especes.type) {
       case 'ldb': {
@@ -127,7 +126,7 @@ export function reservesDeDepart(d: CreatorDraft, cat: Catalogue = catalogueDuPr
   })();
   const champ = modeleDe({ progression }).reserves.baseDeLaFortune;
   const reserves: ReservesDeDepart = { ...base, fate: base.fate + ohFickleFate(d, cat) };
-  reserves[champ] = (reserves[champ] ?? 0) + (gainDEspece(d).fortune ?? 0);
+  reserves[champ] = (reserves[champ] ?? 0) + (gainDEspece(d, cat).fortune ?? 0);
   return reserves;
 }
 
@@ -237,7 +236,7 @@ export function draftChars(d: CreatorDraft, cat: Catalogue = catalogueDuProcessu
 export function pointsARepartir(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): PointsARepartir {
   const sp = draftSpecies(d, cat);
   const cles = sp ? caracteristiquesDeLEspece(sp) : CHAR_KEYS;
-  return { cles, total: POINT_BUY_TOTAL - regle('creation-points-caracteristique-inexistante', cat) * (CHAR_KEYS.length - cles.length) };
+  return { cles, total: procedureDe(d, cat).caracteristiques.totalDesPoints - regle('creation-points-caracteristique-inexistante', cat) * (CHAR_KEYS.length - cles.length) };
 }
 /** La méthode des Caractéristiques tenue au regard de ses gains : les jets gardés ou réassignés tant qu'ils sont tirés
  *  sans relance, sinon `autre` ; `null` sur une page blanche. LDB 06 l.21-25 ; CRB 014 l.5-17 */
@@ -249,18 +248,18 @@ function methodeTenue(d: CreatorDraft, cat: Catalogue, tirees: boolean): Methode
 /** Le gain de la méthode des Caractéristiques tenue. LDB 06 l.21-25 ; CRB 014 l.11, l.15, l.17 */
 export function gainDesCaracteristiques(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Gain {
   const m = methodeTenue(d, cat, caracteristiquesTirees(d));
-  return m ? procedureDe(d).caracteristiques.methodes[m] : {};
+  return m ? procedureDe(d, cat).caracteristiques.methodes[m] : {};
 }
 export const charsXp = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number => gainDesCaracteristiques(d, cat).px ?? 0;
 /** Le gain qu'offre la méthode `mode` une fois les dix jets tirés. LDB 06 l.21-25 ; CRB 014 l.5-17 */
 export function gainDeLaMethode(d: CreatorDraft, mode: CharMode, cat: Catalogue = catalogueDuProcessus()): Gain {
   const m = methodeTenue({ ...d, charMode: mode }, cat, true);
-  return m ? procedureDe(d).caracteristiques.methodes[m] : {};
+  return m ? procedureDe(d, cat).caracteristiques.methodes[m] : {};
 }
 
 /** Le Destin d'Oh Fickle Fate : l'espèce, la carrière et les Caractéristiques ont gardé leur premier tirage. CRB 016 l.69 */
 export function ohFickleFate(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number {
-  const { destin, methodes } = procedureDe(d).ohFickleFate;
+  const { destin, methodes } = procedureDe(d, cat).ohFickleFate;
   const m = methodeTenue(d, cat, caracteristiquesTirees(d));
   return especeTireeGardee(d) && tirageDeCarriereGarde(d, cat) === 'premier' && m !== null && methodes.includes(m) ? destin : 0;
 }
@@ -285,14 +284,14 @@ export function withAssignment(d: CreatorDraft, k: CharKey, idx: number): Creato
 }
 
 /** PX du signe astral tiré et gardé. ADE II 18 l.9 */
-export const starXp = (d: CreatorDraft): number => (d.starRoll && d.star === d.starRoll ? procedureDe(d).signeAstral?.px ?? 0 : 0);
+export const starXp = (d: CreatorDraft, cat: Catalogue): number => (d.starRoll && d.star === d.starRoll ? procedureDe(d, cat).signeAstral?.px ?? 0 : 0);
 
-export const xpTotal = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number => speciesXp(d) + careerXp(d, cat) + charsXp(d, cat) + starXp(d);
+export const xpTotal = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number => speciesXp(d, cat) + careerXp(d, cat) + charsXp(d, cat) + starXp(d, cat);
 
 /** La répartition sur les Caractéristiques de carrière, ventilée vers les Augmentations ou la valeur de base selon la
  *  procédure. LDB 06 l.147 ; CRB 014 l.11, l.21 */
-export function ventilation(d: CreatorDraft): Record<'augmentations' | 'base', Partial<Record<CharKey, number>>> {
-  return { augmentations: {}, base: {}, [procedureDe(d).caracteristiques.repartitionVers]: d.charAdvancesAlloc };
+export function ventilation(d: CreatorDraft, cat: Catalogue): Record<'augmentations' | 'base', Partial<Record<CharKey, number>>> {
+  return { augmentations: {}, base: {}, [procedureDe(d, cat).caracteristiques.repartitionVers]: d.charAdvancesAlloc };
 }
 
 // ── 3bis) Signe astral (ADE II 17-20) ──
@@ -319,12 +318,12 @@ export const astrologieTiree = (d: CreatorDraft): boolean => d.ascendant !== und
 
 /** Ce qui prédit la mort du héros du brouillon `d` : le Talent, sa table, et la rangée du jet tombé ; `undefined` sans
  *  Talent. LDB 10 l.313 ; CRB 021 l.203 */
-export function destineeDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { talentId: string; table: string; rangee: ReturnType<typeof rangeesNommees>[number]['rangee'] | undefined } | undefined {
+export function destineeDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { talentId: string; table: string; rangee: ReturnType<typeof rangeeDUneTable> } | undefined {
   const talent = draftSpecies(d, cat) && talentDeDestinee(probeHero(d, true, false, cat), cat);
   if (!talent) return undefined;
   const { id } = talent.table;
   const rangee = d.jetDeLaDestinee === undefined ? undefined : findTableEntry(findEffectTableById(id, cat).entries, d.jetDeLaDestinee).id;
-  return { talentId: talent.talentId, table: id, rangee: rangeesNommees(cat).find((r) => r.rangee.id === rangee)?.rangee };
+  return { talentId: talent.talentId, table: id, rangee: rangeeDUneTable(rangee, cat) };
 }
 
 /** Signe astral `star` (`id`), ou aucun (ADE II 18 l.9) ; changer de signe efface les spécialisations de l'ancien
@@ -376,7 +375,7 @@ function echangesTenus(d: CreatorDraft, tires: readonly TalentDEspece[], cat: Ca
 export function talentsDEspece(d: CreatorDraft, cat: Catalogue): { talents: (TalentDEspece & { abandonne: boolean })[]; aTirer: TirageDeTalentAFaire[]; echanges: ReturnType<typeof echangesTenus> } {
   const sp = draftSpecies(d, cat);
   if (!sp) return { talents: [], aTirer: [], echanges: [] };
-  const { talents, aTirer } = resolveSpeciesTalentsDetail(sp, d, { jetTombe: (adresse, rang) => d.jetsDesTalents[adresse]?.[rang], relanceImposee: procedureDe(d).talentEnDoublon === 'relanceImposee' }, cat);
+  const { talents, aTirer } = resolveSpeciesTalentsDetail(sp, d, { jetTombe: (adresse, rang) => d.jetsDesTalents[adresse]?.[rang], relanceImposee: procedureDe(d, cat).talentEnDoublon === 'relanceImposee' }, cat);
   const echanges = echangesTenus(d, talents, cat);
   const gardes: RefDesignee[] = [];
   return {
@@ -517,7 +516,7 @@ export function careerSkillEntries(d: CreatorDraft, cat: Catalogue = catalogueDu
 /** « Répartition simple » (étape 5) : la répartition par défaut de `createHero`
  *  (`repartitionDeCarriere`). */
 export function evenCareerSkillAdvances(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Record<string, number> {
-  return repartitionDeCarriere(careerSkillEntries(d, cat), procedureDe(d).competencesDeCarriere);
+  return repartitionDeCarriere(careerSkillEntries(d, cat), procedureDe(d, cat).competencesDeCarriere, cat);
 }
 
 /** Pose la « Répartition simple » (`evenCareerSkillAdvances`). */
@@ -537,7 +536,7 @@ export function withCareerSkillSpec(d: CreatorDraft, c: CompetenceDeCarriere, sp
   const skillAdvances = { ...d.skillAdvances };
   const adv = skillAdvances[c.cle] ?? 0;
   delete skillAdvances[c.cle];
-  if (adv) skillAdvances[cle] = Math.min(plafondDeLaCompetence(d, cle), (skillAdvances[cle] ?? 0) + adv);
+  if (adv) skillAdvances[cle] = Math.min(plafondDeLaCompetence(d, cle, cat), (skillAdvances[cle] ?? 0) + adv);
   return { ...next, skillAdvances };
 }
 
@@ -728,8 +727,8 @@ export function draftStatus(d: CreatorDraft, niveau = 1, cat: Catalogue = catalo
  *  fixe de la procédure compris ; `null` s'il en manque. LDB 06 l.258-264 ; CRB 016 l.15-21 */
 export function draftWealth(d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): TirageDeRichesse | null {
   const statut = draftStatus(d, niveau, cat);
-  const { n } = gainDeStatut(statut.tier, statut.standing).de;
-  return d.facesDeLaBourse.length < n ? null : richesseAuxFaces(statut, d.facesDeLaBourse.slice(0, n), procedureDe(d).richesse[statut.tier]);
+  const { de: { n }, unite } = gainDeStatut(statut.tier, statut.standing);
+  return d.facesDeLaBourse.length < n ? null : richesseAuxFaces(statut, d.facesDeLaBourse.slice(0, n), procedureDe(d, cat).richesse[unite]);
 }
 
 /** Il manque au brouillon `d` un dé de sa bourse au Statut du niveau `niveau` (`draftWealth`), ou celui d'une de ses
@@ -787,7 +786,7 @@ function pointsDEspece(d: CreatorDraft, cle: string): number {
 }
 /** Le plafond des Augmentations de carrière de la Compétence de clé `cle` : le plafond du barème, moins ses points
  *  d'espèce quand il se lit sur le total. LDB 06 l.219 ; CRB 015 l.29 */
-export function plafondDeLaCompetence(d: CreatorDraft, cle: string): number {
-  const { plafond, plafondAvecLEspece } = procedureDe(d).competencesDeCarriere;
+export function plafondDeLaCompetence(d: CreatorDraft, cle: string, cat: Catalogue): number {
+  const { plafond, plafondAvecLEspece } = procedureDe(d, cat).competencesDeCarriere;
   return plafondAvecLEspece ? plafond - pointsDEspece(d, cle) : plafond;
 }

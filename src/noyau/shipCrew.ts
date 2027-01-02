@@ -341,7 +341,7 @@ export const estUnGrandNavire = (ship: Combatant, cat: Catalogue): boolean => {
  *  MDG 56 l.107 ; MDG 72 l.50 */
 export function shipUndercrew(get: Get, ship: Combatant, combatants: Combatant[]): UndercrewPenalty {
   const { minimum, presents } = effectifDuNavire(get, ship, combatants);
-  return undercrewPenalty(minimum, presents, estUnGrandNavire(ship, get().catalogue));
+  return undercrewPenalty(minimum, presents, estUnGrandNavire(ship, get().catalogue), get().catalogue);
 }
 
 /** MDG 72 l.40-42 : « de -1 à -5 DR sur le Test d'équipage ». PUR. */
@@ -355,13 +355,12 @@ export function shipSaboteurDR(ship: Combatant): number {
   return clampSaboteurDR(ship.saboteurDR ?? 0);
 }
 
-/** QUART de veille (MDG 39 l.40 : « Une seule chanson de marin peut être chantée lors de chaque quart ») —
- *  le RAW ne chiffre pas le quart ; on prend le quart de veille naval STANDARD de 4 heures (240 min). */
-export const QUART_MINUTES = 240;
-export const quartIndex = (gameTime: number): number => Math.floor(gameTime / QUART_MINUTES);
+/** QUART de veille (MDG 39 l.40 : « Une seule chanson de marin peut être chantée lors de chaque quart ») : son
+ *  rang à l'horloge, à la durée `mer-quart-minutes`. */
+export const quartIndex = (gameTime: number, cat: Catalogue): number => Math.floor(gameTime / regle('mer-quart-minutes', cat));
 
 /** Le quart en cours a-t-il déjà eu la chanson de ce navire ? MDG 39 l.40. */
-export const quartChante = (ship: Combatant, gameTime: number): boolean => ship.lastShantyQuart === quartIndex(gameTime);
+export const quartChante = (ship: Combatant, gameTime: number, cat: Catalogue): boolean => ship.lastShantyQuart === quartIndex(gameTime, cat);
 
 /** Qui entend un chant du bord : l'équipage exposé, et ceux de ses membres qui tiennent un rôle d'autorité. MDG 41 l.95-101 */
 export function auditoireDuChant(get: Get, ship: Combatant): { equipage: Combatant[]; officiers: Combatant[] } {

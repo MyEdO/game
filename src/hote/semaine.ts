@@ -24,6 +24,7 @@ import {
   libelleDuDepot,
   lieuDuGroupe,
   objetQuiExpose,
+  opsDuFlow,
   precisionsDuParticipant,
   propreAUneFaction,
   porteurParId,
@@ -34,6 +35,7 @@ import {
   suitDOffice,
   toDate,
   ACTIVITE_KIND,
+  type Catalogue,
   type FenetreDuJeu,
   type InterludeEnVue,
   type RaisonDuRefus,
@@ -43,9 +45,8 @@ import {
   aLieu,
   seNommeSeul,
   t,
-  type MsgKey,
-  enTete as enTeteDePhrase,
   listeEt,
+  enTete as enTeteDePhrase,
 } from '../i18n';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { datesDeLaPeriode } from './citeEnScene';
@@ -106,42 +107,11 @@ export interface SemaineEnVue {
   commencee: boolean;
 }
 
-/** Ce que rapportent les Activités que la page met en avant, en mots de joueur ; `argent` : de quoi vivre. ADE II 21 l.218 ; LDB 23 l.17-83, l.108-124, l.176-203 ; CRB 048 l.74-96, l.139-157, l.180-182, l.214-226 ;
- *  Lustria 86 l.38 ; Lustria 88 l.11-87 */
-const EFFETS: Readonly<Partial<Record<string, { dit: MsgKey; argent?: true }>>> = {
-  convalescence: { dit: 'ecran.semaine.effet.convalescence' }, 'entrainement-au-combat': { dit: 'ecran.semaine.effet.entrainementAuCombatTeste' }, 'entrainement-au-combat-5e': { dit: 'ecran.semaine.effet.entrainementAuCombat' },
-  entrainement: { dit: 'ecran.semaine.effet.entrainement' }, 'entrainement-5e': { dit: 'ecran.semaine.effet.entrainement' }, learn: { dit: 'ecran.semaine.effet.apprendre' },
-  'learn-5e': { dit: 'ecran.semaine.effet.apprendre' }, 'consulter-un-expert': { dit: 'ecran.semaine.effet.expert' }, 'consulter-un-expert-5e': { dit: 'ecran.semaine.effet.expert' },
-  'passer-commande': { dit: 'ecran.semaine.effet.commande' }, 'passer-commande-5e': { dit: 'ecran.semaine.effet.commande' }, 'marche-noir': { dit: 'ecran.semaine.effet.marcheNoir' },
-  tripot: { dit: 'ecran.semaine.effet.tripot', argent: true }, extorsion: { dit: 'ecran.semaine.effet.extorsion', argent: true }, cambriolage: { dit: 'ecran.semaine.effet.cambriolage', argent: true },
-  'grand-larcin': { dit: 'ecran.semaine.effet.grandLarcin', argent: true }, 'graver-un-moule-a-monnaie': { dit: 'ecran.semaine.effet.mouleAMonnaie' }, 'battre-de-la-fausse-monnaie': { dit: 'ecran.semaine.effet.fausseMonnaie', argent: true }, 'contrefaire-des-papiers': { dit: 'ecran.semaine.effet.fauxPapiers' },
-  'etudier-une-oeuvre': { dit: 'ecran.semaine.effet.etudeDOeuvre' }, 'contrefaire-une-oeuvre': { dit: 'ecran.semaine.effet.copieDOeuvre' }, 'vendre-une-copie': { dit: 'ecran.semaine.effet.venteDeCopie', argent: true },
-  leitdorf: { dit: 'ecran.semaine.effet.leitdorf' }, punchausen: { dit: 'ecran.semaine.effet.punchausen', argent: true },
-  'remaniement-contremaitre': { dit: 'ecran.semaine.effet.remaniement' }, 'dernieres-nouvelles': { dit: 'ecran.semaine.effet.nouvelles' }, 'dernieres-nouvelles-5e': { dit: 'ecran.semaine.effet.nouvelles' },
-  revenus: { dit: 'ecran.semaine.effet.revenus', argent: true }, 'revenus-5e': { dit: 'ecran.semaine.effet.revenus', argent: true },
-  deforestation: { dit: 'ecran.semaine.effet.deforestation' }, construction: { dit: 'ecran.semaine.effet.construction' }, 'construction-navale': { dit: 'ecran.semaine.effet.constructionNavale' },
-  'communion-avec-les-anciens': { dit: 'ecran.semaine.effet.communion' }, 'divertir-les-colons': { dit: 'ecran.semaine.effet.divertir', argent: true },
-  'financer-une-expedition': { dit: 'ecran.semaine.effet.expedition', argent: true }, 'patrouille-de-la-frontiere': { dit: 'ecran.semaine.effet.patrouille' },
-  rationnement: { dit: 'ecran.semaine.effet.rationnement' }, 'courtiser-un-mecene': { dit: 'ecran.semaine.effet.mecene' },
-};
+/** L’activité `id` se pratique-t-elle pour l'argent qu'elle rapporte (`gagnePain`) ? */
+const gagnePain = (id: string, cat: Catalogue): boolean => entreeDe('activities', id, cat)?.gagnePain === true;
 
-/** L’activité `activite` se pratique-t-elle pour l'argent qu'elle rapporte ? */
-const paie = (activite: string): boolean => EFFETS[activite]?.argent === true;
-
-type EtatDuMonde = Parameters<typeof expeditionAFinancer>[0];
-/** Ce qu'une Activité rapporte quand le monde `s` y met un nom : la compagnie qui cherche de l'argent. MyEdO/game#7026 */
-const EFFETS_DU_MONDE: Readonly<Partial<Record<string, (s: EtatDuMonde) => string | null>>> = {
-  'financer-une-expedition': (s) => {
-    const vue = expeditionAFinancer(s);
-    return vue ? t('ecran.semaine.effet.expeditionSuivie', { compagnie: vue.compagnie.nom, site: vue.site.nom }) : null;
-  },
-};
-
-const effetDe = (activite: string): string | null => {
-  const effet = EFFETS[activite];
-  return effet ? t(effet.dit) : null;
-};
-
+/** Ce qu'une Activité rapporte, en mots de joueur (`enBref`). */
+const effetDe = (id: string, cat: Catalogue): string | null => entreeDe('activities', id, cat)?.enBref ?? null;
 
 /** Les issues de l'Activité `activite`, telles que sa donnée les dit. */
 const issuesDe = (activite: string, cat: ReturnType<typeof catalogueDu>): IssueDeMission[] => {
@@ -153,9 +123,11 @@ const issuesDe = (activite: string, cat: ReturnType<typeof catalogueDu>): IssueD
 const estDeFaction = (activite: string, cat: ReturnType<typeof catalogueDu>): boolean => propreAUneFaction(entreeDe('activities', activite, cat) ?? {});
 
 /** Ce que rapporte l'Activité `activite` dans la partie `s`, d'une phrase sans point final ; celle d'une faction, sa meilleure issue. */
-export const effetEnJeu = (s: EtatDuMonde, activite: string): string | null => {
-  const dit = EFFETS_DU_MONDE[activite]?.(s) ?? effetDe(activite), cat = catalogueDu(s);
-  return dit ?? (estDeFaction(activite, cat) ? issuesDe(activite, cat).slice(0, 1).map((i) => enTeteDePhrase(i.effet).replace(/\.$/, ''))[0] ?? null : null);
+export const effetEnJeu = (s: Parameters<typeof expeditionAFinancer>[0], id: string): string | null => {
+  const cat = catalogueDu(s), def = entreeDe('activities', id, cat);
+  const vue = def && opsDuFlow(def).some((o) => o.op === 'financerUneExpedition') ? expeditionAFinancer(s) : undefined;
+  if (vue) return t('ecran.semaine.effet.expeditionSuivie', { compagnie: vue.compagnie.nom, site: vue.site.nom });
+  return effetDe(id, cat) ?? (estDeFaction(id, cat) ? issuesDe(id, cat).slice(0, 1).map((i) => enTeteDePhrase(i.effet).replace(/\.$/, ''))[0] ?? null : null);
 };
 
 const cle = (jeu: Jeu): string => JSON.stringify(jeu);
@@ -414,7 +386,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       /** L'ordre des missions : celles de sa faction, celles qui ne s'offrent pas partout ni à tous, puis les autres. */
       const rangDe = ({ id }: Pick<MissionEnVue, 'id'>): number => (estDeFaction(id, cat) ? 0 : entreeDe('activities', id, cat)?.when !== undefined ? 1 : 2);
       const toutes = communes(composees), autres = premier ? directes(premier) : [];
-      const enAvant = [...communes(() => autres.filter((f) => f.nom === null).flatMap((f) => f.missions)), ...toutes.filter((m) => m.effet !== null && !paie(m.id)).sort((a, b) => rangDe(a) - rangDe(b))];
+      const enAvant = [...communes(() => autres.filter((f) => f.nom === null).flatMap((f) => f.missions)), ...toutes.filter((m) => m.effet !== null && !gagnePain(m.id, cat)).sort((a, b) => rangDe(a) - rangDe(b))];
       const restent = apercu!.partie.etat(), restants = new Set(bandeEnScene(restent).map((m) => m.id));
       const groupe = groupeEnScene(s);
       const manque = membres.find((m) => m.mission?.manque);
@@ -428,7 +400,7 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
         choix: {
           maux: mauxDe(s, choisis.map((h) => porteurParId(s, h.id)!), cat),
           missions: enAvant,
-          familles: [{ nom: t('ecran.semaine.argent'), missions: toutes.filter((m) => paie(m.id)) }, { nom: t('ecran.semaine.autres'), missions: toutes.filter((m) => m.effet === null) }, ...autres.flatMap((f) => (f.nom === null ? [] : [{ nom: f.nom, missions: communes(() => f.missions) }]))].filter((f) => f.missions.length),
+          familles: [{ nom: t('ecran.semaine.argent'), missions: toutes.filter((m) => gagnePain(m.id, cat)) }, { nom: t('ecran.semaine.autres'), missions: toutes.filter((m) => m.effet === null) }, ...autres.flatMap((f) => (f.nom === null ? [] : [{ nom: f.nom, missions: communes(() => f.missions) }]))].filter((f) => f.missions.length),
           precisions: premier && !ordres.get(premier.id)?.direct && tenues.size === 1 && membres.some((m) => m.id === premier.id && m.mission) ? compositionDeLInterlude(apercu!.partie.etat(), { ...premier, composition: premier.composition.filter((c) => c.axe !== 'activite') }) : [],
           banque: ids.length === 1 && premier ? depotDeLInterlude(apercu!.partie.etat(), premier) : [],
           plan: planifie ? { suivi, jeux: choisis.map((h) => gesteDe({ verbe: NOM_DE_VERBE.fixerLaProgression, args: [h.id, !suivi] })) } : null,

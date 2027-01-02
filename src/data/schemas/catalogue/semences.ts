@@ -28,7 +28,7 @@ export const marqueSemee = (cat: Catalogue) =>
 export const sorteAQuotaSemee = (cat: Catalogue) => collectionDuCatalogue('lieuxServices', cat).find((s) => s.quotaParNiveau)?.id;
 /** La croissance d'une Condition `croissance` neuve. */
 export const croissanceSemee = (cat: Catalogue) => collectionDuCatalogue('croissances', cat)[0]?.id;
-/** La jauge d'une op ou d'une Condition `jaugeDeCampagne` neuve. */
+/** La jauge d'une Condition `jaugeDeCampagne` neuve. */
 export const jaugeDeCampagneSemee = (cat: Catalogue) => collectionDuCatalogue('jauges', cat).find((j): j is typeof j & { id: Id<'jauge', 'campagne'> } => j.porteur === 'campagne');
 /** L'astre d'une Condition `astreVisible` neuve. */
 export const astreSeme = (cat: Catalogue) => collectionDuCatalogue('astres', cat)[0]?.id;

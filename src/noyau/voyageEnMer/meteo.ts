@@ -59,13 +59,12 @@ export function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
   const { travelPlan, catalogue } = get();
   const plan = garanti(travelPlan, METEO_EN_MER, 'traversée en cours');
   const imposees = meteosDuJourDeMer(get());
-  const { windTickThreshold, windTicksPerDay } = sectionDuVent(catalogue);
   const stake = stakeRef('voyage', METEO_EN_MER, undefined, catalogue);
   const commun = { worldOwner: true, icon: 'voyage/vague' } as const;
   const steps: BuiltCascadeStep[] = [];
   for (const axe of AXES_DE_LA_METEO) {
     if (imposees.some((v) => v.meteo?.[axe])) continue;
-    if (axe === 'vent' && plan.sea?.weather) { steps.push(etapeDuVentVariable(windTickThreshold, windTicksPerDay)); continue; }
+    if (axe === 'vent' && plan.sea?.weather) { steps.push(etapeDuVentVariable(sectionDuVent(catalogue))); continue; }
     pousseSi(steps, tableStep({
       ...commun, id: `${METEO_EN_MER}-${axe}`, kind: METEO_EN_MER, label: t(`step.ciel.${axe}`), stake,
       table: jetDuCiel(get(), plan.routeId, 'groupe', axe),

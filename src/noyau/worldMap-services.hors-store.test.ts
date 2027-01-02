@@ -3,6 +3,7 @@ import { prixDuCouchage } from './chambresDuRepos';
 import { couchagesDuType, placeServices, type MapPlace, type MarcheDAuteur } from './worldMap';
 import { refusAQuai } from './portFlow';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { NUIT_DU_BANC } from '../engine/reglesDuBanc.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
@@ -21,6 +22,7 @@ import { emptyScene } from './monde/sceneNeuve';
 const CAT = catalogueDeTest({
   ...LIVRE_DES_SERVICES_DE_CARTE,
   'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'],
+  'regles.json': [NUIT_DU_BANC],
   'trappings.json': ([
     ['chambre-privee-nuit', 47], ['chambre-commune-nuit', 19], ['repas-auberge', 11],
   ] as const).map(([id, brass]) => ({

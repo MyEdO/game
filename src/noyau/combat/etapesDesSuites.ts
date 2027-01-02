@@ -1,4 +1,5 @@
 /** Les étapes des suites d’un coup ou d’un sort : maladresse, localisation, volée, structure. */
+import { consequencePerdue } from '../piloteDeCascade';
 import { appliquerLePiegeALame } from './etapesDeLaCasse';
 import { libelleDeLEntite } from '../codex/mots/noms';
 import { bandeDeFinDeCombat } from '../combatEndBands';
@@ -160,7 +161,7 @@ export const APPLIERS_DES_SUITES = {
     if (!dz || (step.chosen !== 'saisir' && step.chosen !== 'laisser')) return;
     const attaquant = porteurParId(get(), dz.attaquantId);
     const porteur = porteurParId(get(), dz.porteurId);
-    if (!attaquant || !porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!attaquant || !porteur) return consequencePerdue(step, 'cible');
     const saisit = step.chosen === 'saisir' && spendableAdvantage(get().battle, attaquant) > 0;
     return { applique: saisit ? saisirEnLAir(get, set, attaquant, porteur, dz.arme) : desarmer(get, set, attaquant, porteur, dz.arme, 'chute') };
   },
@@ -209,7 +210,7 @@ export const APPLIERS_DES_SUITES = {
     const id = step.meta?.esquiveContreId;
     if (id === undefined || step.chosen === undefined) return;
     const attaquant = porteurParId(get(), id);
-    if (!attaquant || !esquiveur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!attaquant || !esquiveur) return consequencePerdue(step, 'cible');
     const choisi = ecartsDeLEsquive(get, attaquant, esquiveur).find(({ sens }) => sens === step.chosen);
     if (choisi) ecarterLEsquiveur(get, set, attaquant, esquiveur, choisi);
     return { applique: [] };
@@ -234,7 +235,7 @@ export const APPLIERS_DES_SUITES = {
     if (!dz || step.chosen === undefined) return;
     const attaquant = porteurParId(get(), dz.attaquantId);
     const porteur = porteurParId(get(), dz.porteurId);
-    if (!attaquant || !porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!attaquant || !porteur) return consequencePerdue(step, 'cible');
     if (step.chosen === 'saisir') return { applique: saisirEnLAir(get, set, attaquant, porteur, dz.arme) };
     const distance = Number(step.chosen);
     if (!choixDuDesarmer(attaquant, porteur, dz.arme, dz.marge ?? 0, get().catalogue).direction) return { applique: desarmer(get, set, attaquant, porteur, dz.arme, 'chute', { distancePosee: distance }) };
@@ -272,7 +273,7 @@ export const APPLIERS_DES_SUITES = {
     if (!dz || dz.distance === undefined || step.chosen === undefined) return;
     const attaquant = porteurParId(get(), dz.attaquantId);
     const porteur = porteurParId(get(), dz.porteurId);
-    if (!attaquant || !porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!attaquant || !porteur) return consequencePerdue(step, 'cible');
     return { applique: desarmer(get, set, attaquant, porteur, dz.arme, 'chute', { distancePosee: dz.distance, direction: Number(step.chosen) }) };
   },
     /** Le dé `nombre` de l'op `attaquesSubies` est tombé (lancé ou POSÉ), ou son attaque seule est annoncée : la série s'ouvre sur le héros de l'étape ou
@@ -283,7 +284,7 @@ export const APPLIERS_DES_SUITES = {
       if (!op || (op.count && !step.de?.result)) return;
     const membre = step.meta?.membreDuBord;
     const cible: CibleDeLaSerie | undefined = membre ? { membre } : heros && { heros };
-    if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!cible) return consequencePerdue(step, 'cible');
       ouvrirLaSerieSubie(get, set, cible, op, step.de?.result?.total ?? 1, step.meta?.apresSuite);
     return { applique: [], suite: [] };
   },
@@ -312,7 +313,7 @@ export const APPLIERS_DES_SUITES = {
   critiqueDeStructure: (get, set, step) => {
     const { structureId, auteurId, coup } = garanti(step.meta?.critiqueDeStructure, step.id, 'Critique de Structure');
     const structure = inBattleId(get().battle, structureId);
-    if (!structure) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!structure) return consequencePerdue(step, 'cible');
     const avantLeCoup = instantaneAvantLeCoup(structure);
     const applique = appliquerLeCritiqueDeStructure(get, set, structure, garanti(step.table?.result, step.id, 'Critique tiré').die, auteurId ?? null);
     if (coup) apresLeCritiqueDe({ get, set, auteur: porteurParId(get(), auteurId ?? ''), cible: structure, lieu: coup.lieu, log: applique, ctx: coup.ctx, avantLeCoup })('subie', coup.origine);
@@ -326,7 +327,7 @@ export const APPLIERS_DES_SUITES = {
     if (!q || step.chosen === undefined) return;
     const tireur = porteurParId(get(), q.attackerId);
     const cible = porteurParId(get(), step.chosen);
-    if (!tireur || !cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!tireur || !cible) return consequencePerdue(step, 'cible');
     jouerFlowEntier(tirerDeLaVolee(get, set, tireur, cible, q) ? MAIN_RENDUE : undefined);
     return { applique: [] };
   },
@@ -347,7 +348,7 @@ export const APPLIERS_DES_SUITES = {
   deviation: (get, set, step) => rendreLaTouche(step, () => {
     const dev = step.deviation;
     // Le pli n'a pas posé le Critique : sa cible est introuvable, la conséquence se DIT (patron `sauvegarde`).
-    if (!dev) return step.critSeverity ? { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] } : undefined;
+      if (!dev) return step.critSeverity ? consequencePerdue(step, 'cible') : undefined;
     // Les faits de la Blessure critique de rang k vont à l'étape de la fenêtre k, que sa prévision annonçait
     // (`faitsPrevusDuCritique`) : celle-ci, ou une fenêtre d'avant, validée sans rien appliquer.
     const parRang = recueillirLaReprise(() => {

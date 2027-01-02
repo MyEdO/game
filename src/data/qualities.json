@@ -12736,7 +12736,8 @@
           }
         ]
       }
-    ]
+    ],
+    "maison": "Trois exemplaires : le message part au graveur. Son plus proche descendant le recevrait aussi (DPG 34 l.271), mais le jeu ne suit aucune parenté."
   },
   {
     "id": "rune-de-bataille",
@@ -13013,6 +13014,7 @@
         "note": "ADE I 30 l.120"
       }
     ],
+    "maison": "Trois exemplaires : seul le graveur ouvre à volonté. Son plus proche descendant le pourrait aussi (DPG 34 l.301), mais le jeu ne suit aucune parenté.",
     "capabilities": {
       "objetMagique": true,
       "repetable": true

@@ -252,7 +252,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     ],
     'groups.json': [['nain', 'Nain'], ['peau-verte', 'Peau-Verte'], ['demon', 'Démon'], ['mort-vivant', 'Mort-vivant']].map(([id, label]) => ({ id, type: 'groups', label })) as never,
     'qualities.json': [['perforante', 'Perforante'], ['percutante', 'Percutante']].map(([id, label]) => ({ id, type: 'qualities', label, polarite: 'atout', source })) as never,
-    'crew-test-types.json': { id: 'crew-test-types', type: 'crew-test-types', label: 'Tests d’équipage', types: [{ id: 'affaler', label: 'Affaler les voiles', roles: ['mousse'], essential: { id: 'mousse' }, source }] },
+    'crew-test-types.json': { id: 'crew-test-types', type: 'crew-test-types', label: 'Tests d’équipage', manqueDeBras: { dr: -2, tranchePct: 10 }, types: [{ id: 'affaler', label: 'Affaler les voiles', roles: ['mousse'], essential: { id: 'mousse' }, source }] },
   });
   const dit = (o: GameOp) => humanizeOp(o, CAT_DES_OPS);
 
@@ -376,7 +376,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 2, coupNulSansBlessure: true, contre: { provenance: 'distanceOuSort' } })).toBe('réduit de 2 les Dégâts subis (des attaques à distance et des Sorts) ; un coup à 0 Dégât ne blesse pas');
     expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, contre: { types: ['feu'] } })).toBe('réduit de 4 les Dégâts subis (Feu)');
     expect(dit({ op: 'mitigateIncoming', mode: 'sauvegarde', trait: { id: 'protection', value: 9 }, contre: { types: ['feu'], magique: true } })).toBe('gagne Protection (9+) (Feu ; magiques)');
-    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: { bonusOf: 'force-mentale' }, contre: { magique: false, provenance: 'coup' }, test: { skill: { id: 'calme' }, difficulty: 'intermediaire' }, renvoi: true })).toBe('réduit du Bonus de Force Mentale les Dégâts subis (non magiques ; d’un coup ou d’un tir), au prix d’un Test (Calme Intermédiaire (+0)) ; un coup réduit à 0 Dégât est renvoyé');
+    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: { bonusOf: 'force-mentale' }, contre: { magique: false, provenance: 'coup' }, test: { skill: { id: 'calme' }, difficulty: 'intermediaire' }, renvoi: { radiusM: 2 } })).toBe('réduit du Bonus de Force Mentale les Dégâts subis (non magiques ; d’un coup ou d’un tir), au prix d’un Test (Calme Intermédiaire (+0)) ; un coup réduit à 0 Dégât est renvoyé');
     expect(dit({ op: 'mitigateIncoming', mode: 'plafond', blessures: 10 })).toBe('ne perd jamais plus de 10 Blessures à la fois');
     expect(dit({ op: 'premierEvite', quoi: 'etat', etat: { id: 'en-flammes' }, periode: 'toujours' })).toBe('ne gagne jamais : En flammes');
     expect(dit({ op: 'weatherWard', volet: 'chaleur' })).toBe('est immunisé à la chaleur');

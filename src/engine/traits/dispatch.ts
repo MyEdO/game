@@ -19,6 +19,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { listesHorsDesDomaines, specAuCatalogue } from '../../data/schemas/catalogue/ids';
 import { libelleDeLaCible, libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
+import { garanti } from '../../lib/garanti';
 import type { TraitCapabilities } from '../../data/schemas/defs/creatures/traits';
 import type { PassiveMod } from '../ops/passifs';
 import type { Id } from '../../data/schemas/grammaire/ref';
@@ -472,6 +473,12 @@ export function traverseLesSolides(porteur: PorteurDeTraits | undefined, cat: Ca
  *  build ×5 PB — lue par le rendu, la classification et le spawn. */
 export function isSwarm(porteur: PorteurDeTraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(porteur, 'swarm', cat);
+}
+
+/** Ce que gagne une Nuée sur une créature type ; `undefined` hors d'une Nuée. LDB 85 l.253 ; CRB 115 l.308 */
+export function constructionDeNuee(traits: TraitsDesignes | undefined, cat: Catalogue): TraitCapabilities['constructionDeNuee'] {
+  const nuee = traitALaCapacite(traits && { traits }, 'swarm', cat);
+  return nuee && garanti(entreeDe('traits', nuee.id, cat)?.capabilities?.constructionDeNuee, nuee.id, 'profil de la Nuée');
 }
 
 /** Foulée (LDB 85 l.146) : Course ×1,5. */

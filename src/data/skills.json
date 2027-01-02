@@ -1278,7 +1278,7 @@
     "acces": "avancee",
     "specs": [],
     "ouverteAux": {
-      "regle": {
+      "gatedByRule": {
         "id": "hypnotisme"
       },
       "carrieres": [

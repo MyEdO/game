@@ -67,6 +67,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
     connu: z.string().min(1).optional(),
     cibleObjet: cibleObjetSchema.optional(),
     nature: natureDesLieuxSchema.optional(),
+    tailleMin: z.number().int().min(1).optional(),
     parmi: z.lazy(() => conditionSchema).optional(),
     enVue: z.literal(true).optional(),
     radiusM: formulaSchema.optional(),
@@ -89,6 +90,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
     exige('objet', [], ['objet', 'direction', 'objets']);
     exige('cibleObjet', ['objets']);
     exige('nature', ['lieux']);
+    if ((o.nature === 'receleurs') !== (o.tailleMin !== undefined)) ctx.addIssue({ code: 'custom', path: ['tailleMin'], message: 'reveler : la Taille du lieu va avec les `receleurs`, et rien d’autre.' });
     exige('radiusM', ['lieux', 'passages'], ['presences', 'objets', 'mort']);
     exige('parmi', [], ['presences']);
     exige('enVue', [], ['presences']);
@@ -103,7 +105,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
     if (o.quoi === 'mort' && o.count !== undefined && o.radiusM === undefined) ctx.addIssue({ code: 'custom', path: ['count'], message: 'reveler : les mois d’une `mort` bornent celles d’un rayon : écrire `radiusM`.' });
   }), {
     op: { label: "opération" }, quoi: { label: "révèle" }, champs: { label: "ce qui s’en dit", neuve: ['corruption'] }, a: { label: "dit à", hint: "Vide : au lanceur" }, vers: { label: "vers" },
-    objet: { label: "objet désigné", hint: "Vide : celui que vise le sort, ou tous les objets cherchés", texte: { regime: "technique" } }, connu: { label: "personne connue désignée", hint: "Vide : la cible", texte: { regime: "technique" } }, cibleObjet: { label: "objets cherchés" }, nature: { label: "nature des lieux" },
+    objet: { label: "objet désigné", hint: "Vide : celui que vise le sort, ou tous les objets cherchés", texte: { regime: "technique" } }, connu: { label: "personne connue désignée", hint: "Vide : la cible", texte: { regime: "technique" } }, cibleObjet: { label: "objets cherchés" }, nature: { label: "nature des lieux" }, tailleMin: { label: "Taille d’un lieu qui a un receleur", hint: "Cette Taille au moins ; un receleur établi se dit quelle que soit la Taille" },
     parmi: { label: "seulement si", hint: "Jugée sur chaque être du rayon" }, enVue: { label: "seulement en vue du groupe" },
     parDR: { label: "par DR", hint: "Accroît le rayon, à défaut le nombre ; d’une mort, les mois" },
     sensMagique: { label: "par les sens magiques", hint: "Rien ne se dit d’un être qui leur semble ordinaire" }, ventsDeMagie: { label: "ces Vents seulement", texte: { regime: "technique" } },
@@ -194,9 +196,11 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   /** Une bête en selle d'un héros vivant, tirée au dé du monde, s'enfuit (`EtatDEtape.montureEnFuite`), ou une bête au Trait
    *  `auTrait` qui suit le héros porteur du Flow, sous le temps de l'Étape. EDOC 054 l.54 ; Lustria 83 l.56 */
   montureEnFuite: nommerChamps(z.strictObject({ op: z.literal('montureEnFuite'), auTrait: ref('trait').optional() }), { op: { label: "opération" }, auTrait: { label: "une bête à ce Trait du héros qui a fait le Test" } }),
-  /** Une bête qui accompagne les voyageurs du porteur, tirée au dé du monde, contracte la maladie `disease` ; celle qui l'a déjà
-   *  en meurt. DSLF 113 l.22 */
-  maladieDeBete: nommerChamps(z.strictObject({ op: z.literal('maladieDeBete'), disease: ref('maladie') }), { op: { label: "opération" }, disease: { label: "maladie", texte: { regime: "technique" } } }),
+  /** Une bête qui accompagne les voyageurs du porteur, tirée au dé du monde, contracte la maladie `disease`, hors `soignee` ;
+   *  tirée une seconde fois, soignée ou non, elle en meurt. DSLF 113 l.22 */
+  maladieDeBete: nommerChamps(z.strictObject({ op: z.literal('maladieDeBete'), disease: ref('maladie'), soignee: z.literal(true).optional() }), {
+    op: { label: "opération" }, disease: { label: "maladie", texte: { regime: "technique" } }, soignee: { label: 'soignée', hint: 'Elle ne contracte rien, mais ce tirage compte' },
+  }),
   /** La fuite de la bête finit, retrouvée ou perdue. EDOC 054 l.54 */
   finDeLaFuite: nommerChamps(z.strictObject({ op: z.literal('finDeLaFuite'), issue: enumNomme({ retrouvee: 'Retrouvée', perdue: 'Perdue' }) }), { op: { label: "opération" }, issue: { label: "issue" } }),
   /** Le héros visé fait un Test d'Exposition sous la Météo de l'Étape terrestre en cours, ou sous la `temperature` du lieu où il
@@ -324,7 +328,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   /** L'Entreprise rachetée : retirée avec sa dette, le double de son coût de référence (`coutDeReference`) partagé
    *  entre ses investisseurs ; ou l'établissement de la sorte `sorte` que tient le héros visé (`bienDuHeros`), détruit contre
    *  le double du dernier coût payé pour lui. ADE3 09 l.139 ; DSLF 060 l.53 */
-  entrepriseRachetee: nommerChamps(z.strictObject({ op: z.literal('entrepriseRachetee'), sorte: ref('serviceDeLieu').optional() }), { op: { label: "opération" }, sorte: { label: "sorte de l’établissement du héros" } }),
+  entrepriseRachetee: nommerChamps(z.strictObject({ op: z.literal('entrepriseRachetee'), sorte: ref('serviceDeLieu').optional(), fois: z.number().positive() }), { op: { label: "opération" }, fois: { label: 'fois le coût', hint: 'Ce que paie l’acheteur, en fois le coût de mise en route ou de la dernière extension' }, sorte: { label: "sorte de l’établissement du héros" } }),
   /** Un bien de l'Entreprise du héros visé (`noyau/biensDEntreprise.ts`) : le plus cher, volé ; un tiré au dé parmi ses
    *  pièces et ses gens, abîmé de la première des `qualities`, ou amélioré de la première qu'il n'a pas ; ou un acquis au choix
    *  du héros. ADE3 09 l.19, l.27, l.91, l.131 */
@@ -390,7 +394,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   faveurRabaissee: nommerChamps(z.strictObject({ op: z.literal('faveurRabaissee') }), { op: { label: "opération" } }),
   /** Le modificateur `mod` posé aux Tests de gain par les Sources de l'Entreprise (`Entreprise.modDeGain`). ADE3 09 l.67 */
   modDeGain: nommerChamps(z.strictObject({ op: z.literal('modDeGain'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
-  /** `jauge` : celle d'un personnage ; une famille au régime `opsDuNavire` admet aussi celle d'un navire (`OPS_AU_REGIME_DU_NAVIRE`), une au régime `quantites` celle d'un véhicule (`JAUGE_DE_L_EFFET`). */
+  /** `jauge` : celle d'un personnage ; une famille au régime `opsDuNavire` admet aussi celle d'un navire (`OPS_AU_REGIME_DU_NAVIRE`), une au régime `quantites` celle d'un véhicule (`JAUGE_DE_L_EFFET`), une au régime `opsDuGroupe` celle de la compagnie (`FORMES_DE_LA_JAUGE_DU_GROUPE`). */
   jauge: opJaugeDe('personnage'),
   // Ops de NAVIRE (`FAMILLES_DU_NAVIRE`, `engine/famillesDOps.ts`) : résolues sur la cible `navire` d'un EffectOp.
   /** `shipCritical` — MDG 79 l.63 ; `equipageEpargne` : MDG 78 l.48-50 */

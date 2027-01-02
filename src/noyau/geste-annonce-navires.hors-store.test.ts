@@ -57,7 +57,7 @@ const catalogue = catalogueDeTest({
       { id: 'cote', label: 'Côté', min: 4, max: 7, source: SOURCE },
       { id: 'contraire', label: 'Contraire', min: 8, max: 10, source: SOURCE },
     ] },
-    windTickThreshold: 1, windTicksPerDay: 4,
+    windTickDie: { n: 1, sides: 10 }, windTickThreshold: 1, windTicksPerDay: 4,
     driftPctOfSpeed: 25, driftNavPenalty: -10, navBaseDifficulty: 'intermediaire', tackDifficulty: 'accessible',
     savoirVoiesFluvialesDR: 1, barreurSansVoile: { difficulty: 'intermediaire', echecPct: -20, echecSpectaculaire: { maxDR: -6, pct: -50 }, source: SOURCE }, nautonier: { petitBateau: { longueurAuPlus: 15, sous: 72 }, grandBateau: { sous: 720 }, imposteur: { chance: 0, table: { id: 'audience' }, value: 1 }, source: SOURCE, maison: 'Prix de la fixture' }, surcharge: { pctPlafond: 150, seuilInclus: true, paliers: [], source: SOURCE }, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, failCritLocation: { id: 'greement' }, source: SOURCE },
     horsDeControle: { navPenalty: -20, source: SOURCE }, echouage: { hullDamage: 12, source: SOURCE },

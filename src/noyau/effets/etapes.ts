@@ -1,4 +1,5 @@
 import { participantsDuJet } from '../jetDeGroupe';
+import { consequencePerdue } from '../piloteDeCascade';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../../data/schemas/catalogue/effectTables';
@@ -45,7 +46,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
 import { alliesDuHeros, membreParId } from '../compagnies';
 import { donnerAuxAutresBandes } from '../bandesDeJoueurs';
-import { entreeDeConsequencePerdue, entreeDeSansObjet } from '../../engine/journal';
+import { entreeDeSansObjet } from '../../engine/journal';
 import { WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, tableDesMaladiesDeLEau, appliquerLExpositionHydrique, appliquerLaMaladieDeLEau } from './exposition';
 import { DE_DU_TEST_SOCIAL } from './testDuFlux';
 import { CHUTE_RATTRAPEE, jouerLaChute } from './chute';
@@ -54,7 +55,7 @@ import { jouerFlowEntier, MAIN_RENDUE, nePeutPasDifferer } from './marche';
 import { applyEffects, runFlow, jouerLaPetitePriere, jouerLaBranche, jouerLaBrancheDeChacun, jouerEffetsProgrammes } from './effets';
 import {
   opsDeLEtape,
-  ctxRepris,
+  ctxDeLEtape,
   desDeLaGrappe,
   ouvrirDesDOps,
   groupeDe,
@@ -150,9 +151,9 @@ export const TABLES = {
       const visee = membre || !cibleId ? null : coqueReprise(get, set, cibleId);
       const cible = membre ?? visee?.coque;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
-      if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      if (!cible) return consequencePerdue(step, 'cible');
+      const ctx = ctxDeLEtape(get, set, step);
+      if (!ctx) return consequencePerdue(step, 'navire');
       const des = desDeLaGrappe(step, sctx);
       const reste = demandesDeDes(ops, cible, { ...ctx, des }).filter((d) => !des.has(d.cle));
       if (reste.length) { ouvrirDesDOps(get, set, cible, ops, ctx, reste[0], groupeDe(step)); return { applique: [] }; }
@@ -236,9 +237,9 @@ export const TABLES = {
       const op = opsDeLEtape(step)?.[0];
       const choix = step.options?.find(({ key }) => key === step.chosen);
       if (!op || !estOpAChoix(op) || !choix) return;
-      if (!cible || cible.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      if (!cible || cible.dead) return consequencePerdue(step, 'cible');
+      const ctx = ctxDeLEtape(get, set, step);
+      if (!ctx) return consequencePerdue(step, 'navire');
       return applyOpsReprises(get, set, cible, [resoudreLeChoixDOp(op, choix.key, get().catalogue)], ctx);
     },
     /** Décision d'un nœud `choix` de `runFlow` (`ouvrirLeChoixDuFlow`) : l'option choisie, sous le libellé et l'issue
@@ -348,7 +349,7 @@ export const TABLES = {
       const rangee = step.participants?.[0];
       if (metres === undefined || !rangee || !estJete(rangee.result)) return;
       const cible = porteurParId(get(), rangee.id);
-      if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!cible) return consequencePerdue(step, 'cible');
       const { effectiveMetres } = fallFromTest(rangee.result, metres, get().catalogue);
       if (effectiveMetres <= 0) return { applique: [entreeDeSansObjet(nomDe(cible), { motif: 'chuteSansDegat' })] };
       ouvrirLesDegatsDeChute(get, set, cible, effectiveMetres);
@@ -359,7 +360,7 @@ export const TABLES = {
       // Le dé n'a pas encore de résultat : l'étape est ouverte, rien à appliquer — le goulot repassera.
       if (metres === undefined || !step.de?.result) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
-      if (!hero) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!hero) return consequencePerdue(step, 'cible');
       const applique = jouerLaChute(get, set, hero, metres, step.de.result.total);
       set(touchActors(get()));
       return { applique };

@@ -48,7 +48,7 @@ import { visiterLeSite } from '../sites';
 import { marquesDuMonde } from '../monde/usable';
 import { listeEt, t } from '../../i18n';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { nombreDHommes, troupesDe } from '../../engine/effectifs';
+import { nombreDHommes, troupesDe, valeursDeLEscarmouche } from '../../engine/effectifs';
 import { aguerrirLesSurvivants, engagerAuPlateau, hommesEnNombre, perdreDesHommes } from '../garde';
 import { servirLeComplice } from '../approches';
 import { jugerLaRencontre } from '../viesDesChefs';
@@ -69,7 +69,7 @@ import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { estUnBien } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
-import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, regle } from '../../data/schemas/catalogue/catalogue';
 import { sceneAuteurDuRegistre } from '../monde/registreDesScenes';
 import type { Scene } from '../monde/scene';
 import { placeDeLAdversaire, sansSesTenanciers, sceneAuxAdversaires } from '../bandeDeRencontre';
@@ -201,9 +201,6 @@ export function denouerLesLieux(get: Get, set: Set): void {
   else cloreApresLesBrasDeFer(get, set);
 }
 
-/** Le temps que passent à terre les vaincus sans secours (`agoniseSansSecours`) avant la clôture du tour. Valeur maison. MyEdO/game#7875 */
-const MINUTES_DE_LA_DEROUTE = 60;
-
 /** Une compagnie tenue par un siège a-t-elle un membre qui se vide de son sang (`saigneAuRound`) et plus personne debout pour le panser ? PUR. MyEdO/game#7875 */
 const agoniseSansSecours = (s: Jeu): boolean => s.compagnies.some(({ id }) =>
   estTenueParUnSiege(s, id) && !aUnMembreDebout(s, id) && effectifDeLaCompagnie(s, id).some(saigneAuRound));
@@ -215,7 +212,7 @@ export function cloreApresLesRixes(get: Get, set: Set, morts?: readonly string[]
   if (get().tourDeCampagne!.rencontres.length) return resumerLaRencontre(get, set);
   if (morts) journaliserLesMorts(get, new Set(morts));
   else if (agoniseSansSecours(get())) {
-    return cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes: MINUTES_DE_LA_DEROUTE }, { verbe: 'cloreApresLesRixes', morts: [...mortsDesCompagnies(get())] }]);
+    return cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes: regle('deroute-minutes-a-terre', get().catalogue) }, { verbe: 'cloreApresLesRixes', morts: [...mortsDesCompagnies(get())] }]);
   }
   rentrerLesEclaireurs(get, set);
   rentrerAuxCamps(get, set);
@@ -408,12 +405,9 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
 /** Ce que la solde (`lignesDeLaSolde`) et la faim (`lignesDeLaFaim`) ajoutent aux Tests de Puissance du camp `ids`. PUR. ADE II 27 l.42 */
 const lignesDesTroupes = (s: Jeu, ids: readonly IdDeCompagnie[]): ModLine[] => [...lignesDeLaSolde(s, ids), ...lignesDeLaFaim(s, ids)];
 
-/** Les Rounds de bataille d'un siège. ADE II 29 l.15 */
-const ROUNDS_D_UN_SIEGE = 5;
-
 
 /** Les Rounds de bataille de la rencontre `r` : ceux d'un siège (`campDuSiege`), un seul sinon. PUR. ADE II 29 l.15 */
-export const roundsDeLaRencontre = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): number => (campDuSiege(s, r) === undefined ? 1 : ROUNDS_D_UN_SIEGE);
+export const roundsDeLaRencontre = (s: Jeu & Partial<CatalogueDeLaPartie>, r: Extract<RencontreDuTour, { camps: unknown }>): number => (campDuSiege(s, r) === undefined ? 1 : valeursDeLEscarmouche(catalogueDu(s)).roundsDUnSiege);
 
 /** Les hommes debout de chaque camp de la rencontre `r`. PUR. */
 export const hommesParCamp = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): number[] => r.camps.map((camp) => camp.reduce((n, id) => n + hommesDebout(s, id), 0));

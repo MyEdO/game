@@ -1318,6 +1318,10 @@
       "propos": "La guerre est un art, et la victoire appartient à qui réfléchit. Elle donne un plan à ses fidèles, un bouclier à leurs frères, et l’honneur d’épargner le vaincu."
     },
     "couleur": "#4a7be0",
+    "signe": {
+      "icone": "voie/myrmidia",
+      "teinte": "#8fb0e6"
+    },
     "grantGroups": [
       "religion",
       "myrmidien"
@@ -2272,6 +2276,10 @@
       "propos": "Là où passent la peste et la guerre, ses colombes se posent. Ses fidèles soignent l’ami comme l’inconnu, et ne prennent pour arme qu’un bâton."
     },
     "couleur": "#e8627c",
+    "signe": {
+      "icone": "foi/coeur",
+      "teinte": "#f6efdc"
+    },
     "grantGroups": [
       "religion"
     ],
@@ -2493,6 +2501,10 @@
       "propos": "Un homme, un marteau, et l’Empire est né. Ses prêtres marchent devant les armées, bénissent les bannières et brisent ce que les Ténèbres envoient."
     },
     "couleur": "#e5533d",
+    "signe": {
+      "icone": "voie/sigmar",
+      "teinte": "#e6c36a"
+    },
     "grantGroups": [
       "sigmarite",
       "religion"
@@ -3230,6 +3242,10 @@
       "propos": "Le Loup de l’hiver ne protège pas les faibles : il leur apprend à mordre. On le sert le fer au poing et le visage au vent, sans ruse et sans poudre."
     },
     "couleur": "#a9d8f5",
+    "signe": {
+      "icone": "voie/ulric",
+      "teinte": "#d3dde4"
+    },
     "grantGroups": [
       "ulricain",
       "religion"

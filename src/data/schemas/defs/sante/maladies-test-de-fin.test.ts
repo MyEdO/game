@@ -72,7 +72,7 @@ describe('la contagion par contact est la seule cadence de la maladie (MSR 53 l.
   const epreuveTiree: MaladieDuBanc['epreuveTiree'] = { die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, test: { skill: { id: resistance }, difficulty: 'difficile' } }] };
   const symptoms = [{ symptom: toux }];
   const absents = tableTotale([
-    'epreuveTiree', 'aggravationInfection', 'testDeContraction', 'apresGuerison', 'infectionPassive', 'contaminatesWaterBarrel', 'dailyTest', 'mutation',
+    'epreuveTiree', 'aggravationInfection', 'testDeContraction', 'apresGuerison', 'infectionPassive', 'infectionPeriodeJours', 'contaminatesWaterBarrel', 'dailyTest', 'mutation',
     'dureeAuFrais', 'reExposition', 'neToucheQue', 'epargne', 'suite', 'endTestDifficulty', 'traitement',
     'selonLePorteur', 'prolongations', 'jusquALaMort', 'destin', 'aLaMort', 'expositionQuotidienne', 'parasite',
   ], () => null);

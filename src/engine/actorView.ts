@@ -88,7 +88,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   champParesseux(vue, 'objetsPortes', () => (c.items ?? []).filter((it) => isHeld(c, it)));
   champParesseux(vue, 'sorts', () => sortsConnus(c, cat));
   champParesseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
-  champParesseux(vue, 'effetsDurables', () => effetsAgissants(c).flatMap((e) => (e.effectId ? [{ effet: e.effectId, surLeSort: e.surLeSort, localisation: e.localisation, groupe: e.groupe }] : [])));
+  champParesseux(vue, 'effetsDurables', () => effetsAgissants(c).flatMap((e) => (e.effectId ? [{ effet: e.effectId, surLeSort: e.surLeSort, localisation: e.localisation, groupe: e.groupe, auteurId: e.auteurId }] : [])));
   champParesseux(vue, 'sequelles', () => sequellesAgissantes(c).flatMap((x) => (x.traumaId ? [x.traumaId] : [])));
   champParesseux(vue, 'maladies', () => (c.diseases ?? []).flatMap((d) => (d.phase === 'sequelle' ? [] : [d.id])));
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).

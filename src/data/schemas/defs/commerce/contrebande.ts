@@ -4,7 +4,7 @@
  * statuts se désignent par `ref('natureDeContrebande')` et `ref('statutDeContrebande')`. Salzenmund 69 l.35-42 ;
  * Salzenmund 71 l.9-113
  */
-import type { z } from 'zod';
+import { z } from 'zod';
 import { formatDice } from '../../../../engine/dice';
 import { document } from '../../grammaire/document';
 import { listeCle } from '../../grammaire/collection-cle';
@@ -27,6 +27,8 @@ const champs = {
   generateur: generateurDeContrebandeSchema,
   marchandage: marchandageDeContrebandeSchema,
   charme: charmeDeContrebandeSchema,
+  /** Salzenmund 71 l.81 */
+  foisLePrixDesRumeurs: z.number().positive(),
   rumeurs: rumeursDeContrebandeSchema,
 };
 
@@ -40,6 +42,7 @@ const doc = document(
     generateur: { label: 'Statuts des cargaisons', hint: 'Le statut tiré, son coût et ses cargaisons' },
     marchandage: { label: 'Marchandage', hint: 'La variation du prix selon l’issue, à l’achat et à la vente' },
     charme: { label: 'Charme', hint: 'Le Test qui précède le Marchandage de vente' },
+    foisLePrixDesRumeurs: { label: 'Prix d’une rumeur', hint: 'Ce que paie l’acheteur d’une rumeur, en fois le prix de base' },
     rumeurs: { label: 'Rumeurs', hint: 'Ce que le milieu demande ou offre' },
   },
   { codex: { keys: ['contrebande'] }, edit: { object: 'unique' } },

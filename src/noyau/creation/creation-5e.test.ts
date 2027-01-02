@@ -84,8 +84,8 @@ describe('premiers tirages gardés', () => {
   it('espèce gardée : +1 Fortune (CRB 006 l.7)', () => {
     const d = tire(7, GARDE);
     expect(d.speciesId).toBe('humains-reiklander');
-    expect(gainDEspece(d)).toEqual({ fortune: 1 });
-    expect(gainDEspece(withSpecies(d, 'nains'))).toEqual({});
+    expect(gainDEspece(d, cat)).toEqual({ fortune: 1 });
+    expect(gainDEspece(withSpecies(d, 'nains'), cat)).toEqual({});
   });
 
   it('premier jet de carrière gardé : 2 dotations du niveau 2, chacune cochée ; trois jets : 1 (CRB 013 l.11-15)', () => {

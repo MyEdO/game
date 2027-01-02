@@ -14,6 +14,7 @@ import {
   sansDuree,
   traceDuLancement,
   rayonDeGarde,
+  poserLEffet,
 } from './contexte';
 import type { ApplicationDOps, JoueursDOps, OpDe } from './application';
 import { nomDeSource } from '../faits';
@@ -74,7 +75,7 @@ export const OPS_DE_LA_SCENE = {
     const duree = durationFromOp(o, ctx, sujets);
     const phenomene = pose ? { ...portee, pose } : portee;
     target.activeEffects = (target.activeEffects ?? []).filter((e) => !(e.phenomene && e.phenomene.auLieu === o.auLieu && ((pose && e.phenomene.pose?.id === pose.id) || (o.circonstance && e.phenomene.circonstance === o.circonstance))));
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, phenomene });
+    poserLEffet(target, ctx, duree, { phenomene });
     appliquer({ op, ...phenomene }, duree);
   },
   zone: (o, { target, ctx, sujets, sortie }) => {

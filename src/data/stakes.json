@@ -7792,7 +7792,7 @@
     "type": "stakes",
     "label": "Animal souffrant — le soigner",
     "cascade": "voyage",
-    "template": "Réussi : l’animal se remet. Échec : il contracte une Blessure Purulente, et meurt s’il l’a déjà.",
+    "template": "Réussi : l’animal se remet. Échec : il contracte une Blessure Purulente. Déjà frappé ainsi une première fois, il meurt dans les deux cas.",
     "form": "descripteur",
     "rule": {
       "id": "rencontres-de-voyage",

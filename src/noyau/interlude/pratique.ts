@@ -7,8 +7,10 @@ import { chantierDe, depenserDesActivites, ecrireLOuvrage, regionOuSeTientLeGrou
 import { conditionCtxDe, refusDuPrix, resoudreLePrix } from '../bourseFlow';
 import { lieuDuGroupe, tailleDuLieu } from '../worldMap';
 import { noterLeCout } from '../developpement';
+import { herosDeLInterlude } from '../compagnies';
+import { activiteDeLEdition } from '../verdictsDInterlude/accueil';
 import { chantierVise, creeUnArtefact } from '../verdictsDInterlude/ouvrages';
-import { cibleDeLaComposition, prixDeLaComposition, ouvrageACommander } from '../verdictsDInterlude/composition';
+import { brouillonDe, cibleDeLaComposition, prixDeLaComposition, ouvrageACommander } from '../verdictsDInterlude/composition';
 import { optionDEntrainement } from '../verdictsDInterlude/apprentissage';
 import { benedictionDeLaComposition, etablissementDeLaComposition, sorteARejoindre } from '../verdictsDInterlude/benedictions';
 import { flowDeLActivite, viseDuTrait, clienteleVisee } from '../verdictsDInterlude/cibles';
@@ -190,4 +192,10 @@ export function abandonnerLOuvrage(get: Get, set: Set, pid: string, uid: string)
   get().ecrireAuJournal(entreeDeFait(h, {
     genre: 'ouvrage', cible: h.id, camp: campOf(h), ...(pose ? { ouvrage: { type: pose.objet.type, id: pose.objet.id, pose: { id: pose.id, ...(pose.spec === undefined ? {} : { spec: pose.spec }) } } } : ouvrage.objet ? { ouvrage: { id: ouvrage.objet.id } } : { activite: { id: ouvrage.activite } }), etape: 'abandonne', valeur: -1,
   }));
+}
+
+/** Le héros `heroId` de l'interlude pratique l'Activité de son édition qui porte l'Effet `genre`, composée de `choix`. */
+export function conclureLActiviteDeLEdition(get: Get, set: Set, heroId: string, genre: Parameters<typeof activiteDeLEdition>[1], choix: Partial<CompositionDActivite>): void {
+  const h = garanti(herosDeLInterlude(get()).find((x) => x.id === heroId), heroId, 'héros de l’interlude');
+  conclureLaPratique(get, set, heroId, { ...brouillonDe(undefined, activiteDeLEdition(h, genre, get().catalogue).id), ...choix });
 }

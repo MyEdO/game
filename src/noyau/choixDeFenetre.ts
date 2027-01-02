@@ -223,7 +223,7 @@ import {
   type EntrainementOption,
   type LearnOption,
 } from '../engine/apprentissage';
-import { BAISSES_DE_PRIX_MAX, demandeDuTroc, devisDeTroc, exemplaireCede, optionsDeTroc, refusDuBienDeTroc } from './troc';
+import { baissesDePrixMax, demandeDuTroc, devisDeTroc, exemplaireCede, optionsDeTroc, refusDuBienDeTroc } from './troc';
 import { effetDeLActivite, joue } from '../engine/effetsDActivite';
 import type { SpecsSource } from '../data/schemas/grammaire/valeurs/sources';
 import { niveauQuiSuit } from './worldMap';
@@ -485,7 +485,7 @@ export const OUVERTS_DU_CHOIX = {
     retirerDeLaVente: objetsALEchoppe('retirerDeLaVente', (it, m) => enVente(m, it.uid), undefined, true),
     viderLaVente: vider('viderLaVente', (m) => !!m.sellCart?.length),
     baisserLePrix: objetsALEchoppe('baisserLePrix',
-      (it, m, resolveTrapping, cat) => sellRefusal(it, resolveTrapping, undefined, cat) === null && baissesDe(m, it) < BAISSES_DE_PRIX_MAX, sellRefusal),
+      (it, m, resolveTrapping, cat) => sellRefusal(it, resolveTrapping, undefined, cat) === null && baissesDe(m, it) < baissesDePrixMax(cat), sellRefusal),
     releverLePrix: objetsALEchoppe('releverLePrix', (it, m) => baissesDe(m, it) > 0),
     repartition: nommeSaValeur('valeur.repartition.achat', reglage('marchand', 'repartition', (s, pid, cat) => {
       const m = s.merchant;
@@ -560,9 +560,9 @@ export const OUVERTS_DU_CHOIX = {
   },
   // LDB 66
   repos: {
-    couchage: reglage('repos', 'couchage', (s, pid) => {
+    couchage: reglage('repos', 'couchage', (s, pid, cat) => {
       const nuit = nuitDuDormeur(s, pid);
-      return nuit ? couchagesDeLaNuit(nuit.p, s.party, pid).map((c) => ouverte(c.id, c.libelle, c.refus)) : [];
+      return nuit ? couchagesDeLaNuit(nuit.p, s.party, pid, cat).map((c) => ouverte(c.id, c.libelle, c.refus)) : [];
     }, (s, pid) => (pid === undefined ? null : s.pendingRest?.perHero[pid]?.lodging ?? null)),
     pitance: reglage('repos', 'pitance', (s, pid, cat) => {
       const nuit = nuitDuDormeur(s, pid);
@@ -804,9 +804,9 @@ export const OUVERTS_DU_CHOIX = {
       return affiche && !affiche.posee ? affiche.offres.map((g) => ouverte(g, formatMoney(fromBrass(g)))) : [];
     }, (s, _pid, cat) => afficheDuDepart({ ...s, catalogue: cat })?.gages ?? null),
     epingler: reglage('preparatifs', 'epingler', ouiNon((s) => s.preparation?.poste !== undefined), (s, _pid, cat) => afficheDuDepart({ ...s, catalogue: cat })?.posee ?? null),
-    epargne: (s): Reglage => ({
+    epargne: (s, _pid, cat): Reglage => ({
       geste: { verbe: VERBE_DE_CHOIX, fenetre: 'preparatifs', axe: 'epargne' },
-      libelle: libelleDuChoix('preparatifs', 'epargne'), courant: epargneDuGroupe(s), valeurs: null, bornes: bornesDeLEpargne(s), note: null,
+      libelle: libelleDuChoix('preparatifs', 'epargne'), courant: epargneDuGroupe({ ...s, catalogue: cat }), valeurs: null, bornes: bornesDeLEpargne(s), note: null,
     }),
   },
   ecranDuLieu: {

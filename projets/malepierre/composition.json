@@ -4104,7 +4104,8 @@
         "on": "groupe",
         "ops": [
          {
-          "op": "decalageDeSite",
+          "op": "decalageDuDe",
+          "table": "site",
           "mod": 1
          }
         ],
@@ -45033,7 +45034,8 @@
       ]
      },
      {
-      "op": "decalageDeSite",
+      "op": "decalageDuDe",
+      "table": "site",
       "mod": 1
      }
     ]
@@ -45055,7 +45057,8 @@
     "codexOnly": true,
     "passive": [
      {
-      "op": "decalageDeSite",
+      "op": "decalageDuDe",
+      "table": "site",
       "mod": 1
      }
     ]
@@ -48422,7 +48425,8 @@
     "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
     "passive": [
      {
-      "op": "decalageDeSite",
+      "op": "decalageDuDe",
+      "table": "site",
       "mod": 1
      }
     ],
@@ -50284,7 +50288,8 @@
     "horsCommerce": true,
     "passive": [
      {
-      "op": "decalageDeSite",
+      "op": "decalageDuDe",
+      "table": "site",
       "mod": 1
      },
      {
@@ -50361,7 +50366,8 @@
     "horsCommerce": true,
     "passive": [
      {
-      "op": "decalageDeSite",
+      "op": "decalageDuDe",
+      "table": "site",
       "mod": 1
      }
     ]

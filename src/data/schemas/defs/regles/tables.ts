@@ -15,7 +15,12 @@ import { couvertureDeclareeDuDe, type TableTiree } from '../../grammaire/couvert
 import { catalogStakeSchema, deplacementDuVortexSchema } from '../../grammaire/mecanique/tests';
 import { mecaniqueDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE, REGIMES_DU_MONDE } from '../../grammaire/mecanique/regimes';
-import { estOpDeLaBourseDuGroupe, FAMILLES_DU_GROUPE, estOpDeFamille } from '../../../../engine/famillesDOps';
+import {
+  estOpDeJaugeDeCampagne,
+  estOpDeLaBourseDuGroupe,
+  FAMILLES_DU_GROUPE,
+  estOpDeFamille,
+} from '../../../../engine/famillesDOps';
 import type { GameOp } from '../../grammaire/mecanique/typesDesOps';
 import { flowPorteUneOp, type Flow } from '../../../../engine/flowCore';
 import { MODELES_DE_PROGRESSION } from '../../../../engine/modeleDeProgression';
@@ -138,7 +143,7 @@ const sansOpDuGroupeAuxTablesRegionales = (entree: z.ZodType<unknown>) => entree
   const table = valeur as { id: string; entries: readonly { consequence?: Flow }[] };
   if (!TABLES_REGIONALES.has(table.id)) return;
   table.entries.forEach(({ consequence }, i) => {
-    if (consequence && flowPorteUneOp(consequence, (o) => estOpDeFamille(o, ...FAMILLES_DU_GROUPE) || estOpDeLaBourseDuGroupe(o)))
+    if (consequence && flowPorteUneOp(consequence, (o) => estOpDeFamille(o, ...FAMILLES_DU_GROUPE) || estOpDeLaBourseDuGroupe(o) || estOpDeJaugeDeCampagne(o)))
       ctx.addIssue({ code: 'custom', path: ['entries', i, 'consequence'], message: 'La conséquence d’une rangée régionale se joue pour chaque héros : elle ne porte aucune op jouée pour le groupe.' });
   });
 });

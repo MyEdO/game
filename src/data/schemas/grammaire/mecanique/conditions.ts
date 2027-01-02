@@ -165,9 +165,9 @@ const variantesDeHas = {
   sequelle: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('sequelle'), ref: ref('trauma') }), metaDeHas), 'hasConditionDe', 'has.sequelle'),
   /** Une maladie que l'acteur porte (`ActorView.maladies`). VDM 75 l.431 */
   maladie: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('maladie'), ref: ref('maladie') }), metaDeHas), 'hasConditionDe', 'has.maladie'),
-  /** Un effet durable qui agit sur l'acteur (`ActorView.effetsDurables`), celui qui désigne `surLeSort`, `localisation` ou `groupe` quand ils sont dits.
-   *  HEPG 45 l.55 ; HEPG 47 l.59 ; CRB 072 l.114-120 ; ADE II 08 l.168 */
-  effet: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('effet'), effet: effetDurableSchema, surLeSort: ref('spell').optional(), localisation: hitLocationSchema.optional(), groupe: groupeDeLEffetSchema.optional() }), { kind: metaDeHas.kind, who: metaDeHas.who, what: metaDeHas.what, effet: { label: 'effet durable' }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, localisation: { label: 'Localisation que l’effet désigne' }, groupe: META_DU_GROUPE_DE_L_EFFET }), 'hasConditionDe', 'has.effet'),
+  /** Un effet durable qui agit sur l'acteur (`ActorView.effetsDurables`), celui qui désigne `surLeSort`, `localisation` ou `groupe`, ou que l'auteur a posé (`parLAuteur`), quand ils sont dits.
+   *  HEPG 45 l.55 ; HEPG 47 l.59 ; CRB 072 l.114-120 ; ADE II 08 l.168 ; AA 84 l.34 */
+  effet: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('effet'), effet: effetDurableSchema, surLeSort: ref('spell').optional(), localisation: hitLocationSchema.optional(), groupe: groupeDeLEffetSchema.optional(), parLAuteur: z.literal(true).optional() }), { kind: metaDeHas.kind, who: metaDeHas.who, what: metaDeHas.what, effet: { label: 'effet durable' }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, localisation: { label: 'Localisation que l’effet désigne' }, groupe: META_DU_GROUPE_DE_L_EFFET, parLAuteur: { label: 'posé par l’auteur' } }), 'hasConditionDe', 'has.effet'),
 };
 
 /** Condition `has` : `what` désigne le catalogue de sa référence ; `regimeDuTalent`, si celle d'un Talent admet l'argument de l'option

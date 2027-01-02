@@ -111,7 +111,7 @@ const CAT = catalogueDeTest({
   }],
   'crew-roles.json': [{ id: ROLE, type: 'crew-roles', label: 'Matelot de l’atelier', profil: { id: PROFIL }, skills: [], source }],
   'crew-test-types.json': {
-    id: 'tests-du-banc', type: 'crew-test-types', label: 'Tests d’équipage du banc',
+    id: 'tests-du-banc', type: 'crew-test-types', label: 'Tests d’équipage du banc', manqueDeBras: { dr: -2, tranchePct: 10 },
     types: [{ id: 'test-du-banc', label: 'Test du banc', roles: [ROLE], essential: { id: ROLE }, source }],
   },
   'crew-morale.json': {

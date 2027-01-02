@@ -39,7 +39,7 @@ const ECART = 'ecart-de-fixture';
 const VOLEE = 'volee-de-fixture';
 const CAT_5E = catalogueAvec({
   'qualities.json': [QUALITE_SHIELD_FX, { ...qualiteDeFixture(VOLEE, {}), subType: 'arme', capabilities: { volee: { count: { n: 1, sides: 10 }, radiusM: 20 } } }],
-  'talents.json': [{ id: ECART, type: 'talents', label: ECART, max: { fixed: 1 }, specs: [], source: { book: 'core-rulebook-5e', page: 126 }, combat: { esquiveDegage: true } }],
+  'talents.json': [{ id: ECART, type: 'talents', label: ECART, max: { fixed: 1 }, specs: [], source: { book: 'core-rulebook-5e', page: 126 }, combat: { esquiveDegage: { metres: 2 } } }],
 } as never, JEU_DE_TEST_5E.composition);
 const ISSUES = 'issues-de-fixture';
 const MARQUES = { 'echec:nul': 'sonne', 'echec:autre': 'aveugle', 'reussite:nul': 'assourdi', 'reussite:autre': 'empoisonne' } as const;

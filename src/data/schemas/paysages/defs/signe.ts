@@ -1,5 +1,6 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, crete, feuillu, hauteurEn, massif, n, sapin } from '../formes';
+import { seedStream } from '../../../../lib/hash';
+import { crete, feuillu, hauteurEn, massif, n, sapin } from '../formes';
 import { cerne, ciel, halo, plein, rond, trace, trait, type P } from '../gravure';
 
 /** Le ciel d'une naissance : où se lève sa constellation, et l'ampleur de son dessin, tracé de -300 à 300. */
@@ -17,7 +18,7 @@ const etoile = (x: number, y: number, r: number, couleur: string, force = 1): st
 
 /** La constellation `lignes` : sa lueur, le trait d'une étoile à l'autre, et ses étoiles, les `vives` plus grandes. */
 function constellation(signe: string, lignes: readonly Ligne[], vives: readonly P[]): string {
-  const r = alea(signe.length * 97 + lignes.length), dites = new Map<string, P>();
+  const r = seedStream(signe.length * 97 + lignes.length), dites = new Map<string, P>();
   for (const p of lignes.flat()) dites.set(`${Math.round(p[0] / 6)}/${Math.round(p[1] / 6)}`, p);
   const ouvert = (l: Ligne) => `M${l.map(au).map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}`;
   const d = lignes.filter((l) => l.length > 1).map(ouvert).join('');
@@ -30,7 +31,7 @@ function constellation(signe: string, lignes: readonly Ligne[], vives: readonly 
 
 /** La nuit où naît un personnage : la voie des astres, les collines, et la clairière d'où il la regarde. */
 function nuit(): string {
-  const id = 'signe-nuit', r = alea(811), loin = crete(813, 720, 110, 260), pres = crete(817, 800, 60, 420);
+  const id = 'signe-nuit', r = seedStream(811), loin = crete(813, 720, 110, 260), pres = crete(817, 800, 60, 420);
   const astre = (x: number, y: number) => plein(rond(x, y, .8 + r() * 2.2), r() < .8 ? 'gravure-os' : 'gravure-mer-claire', .25 + r() * .7);
   return `${ciel(id, 'gravure-ciel', 819)}<g transform="rotate(-24 1050 360)">${halo(`${id}-voie`, 1050, 330, 1100, 'gravure-mauve', .5, 170)}${halo(`${id}-coeur`, 1120, 330, 620, 'gravure-mauve-clair', .2, 70)}${
     Array.from({ length: 170 }, () => astre(r() * 2000 - 200, 330 + (r() + r() + r() - 1.5) * 190)).join('')}</g>${Array.from({ length: 170 }, () => astre(r() * 1600, r() * 700)).join('')}${
@@ -68,14 +69,14 @@ const signe = (nom: keyof typeof LIGNES): string => constellation(`signe-${nom}`
 
 /** Le ciel où Vobist se tient : aucune étoile, une nuit plus noire que la nuit, cernée de ce qu'elle a mangé. */
 function vide(): string {
-  const r = alea(857);
+  const r = seedStream(857);
   return `${halo('signe-vide-trou', X, Y, 420, 'gravure-encre', 1)}${halo('signe-vide-fond', X, Y, 300, 'gravure-encre', 1)}${plein(rond(X, Y, 190), 'gravure-encre')}${halo('signe-vide-oeil', X, Y + 10, 130, 'gravure-mauve', .35)}${
     Array.from({ length: 64 }, (_, k) => { const a = k / 64 * TAU + r() * .1, q = 236 + r() * 110; return etoile(X + Math.cos(a) * q, Y + Math.sin(a) * q * .9, 5 + r() * 9, 'gravure-mauve-clair', .2 + r() * .5); }).join('')}`;
 }
 
 /** L'amas du Crépuscule, rouge et bleu, sur un horizon qui brûle encore. */
 function crepuscule(): string {
-  const r = alea(863);
+  const r = seedStream(863);
   return `${halo('signe-crepuscule-feu', X, 720, 1100, 'gravure-sang', .6, 190)}${halo('signe-crepuscule-or', X, 740, 700, 'gravure-flamme', .55, 90)}${halo('signe-crepuscule-bleu', X - 90, Y - 40, 300, 'gravure-mer-claire', .5)}${halo('signe-crepuscule-rouge', X + 100, Y + 30, 300, 'gravure-flamme', .45)}${
     Array.from({ length: 44 }, (_, k) => { const a = r() * TAU, q = Math.sqrt(r()) * 270, x = X + Math.cos(a) * q * 1.15, y = Y + Math.sin(a) * q * .8, t = 11 + r() * (k < 7 ? 44 : 20), c = k % 2 ? 'gravure-flamme' : 'gravure-mer-claire'; return plein(rond(x, y, t * .7), c, .25) + etoile(x, y, t, c) + plein(rond(x, y, t * .2), 'gravure-os'); }).join('')}`;
 }

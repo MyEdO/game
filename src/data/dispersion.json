@@ -6,6 +6,10 @@
     "n": 1,
     "sides": 10
   },
+  "distance": {
+    "n": 2,
+    "sides": 10
+  },
   "entries": [
     {
       "id": "dispersion-1",

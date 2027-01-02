@@ -15,6 +15,7 @@ import { estObjet } from '../../src/lib/objet.mjs';
 import { outilDeScene } from '../kit/piecesDeScene';
 import type { AdresseDeVille } from './adresses';
 import { entendreLesAppels } from './appels';
+import type { Compiler } from './prechauffe';
 import { journeeDe, lireLesEvenements, lireLesMoments, seTient, type EvenementDeVille, type Moment } from './evenements';
 import { lireAuReleve, lireLeReleve } from './releve';
 
@@ -58,6 +59,7 @@ export interface Presence { fiche: Habitant; horaires: readonly Moment[]; ici: P
 export type PresenceAuPoste = (emploi: EmploiEnArmes, rang: number) => boolean;
 
 interface Options {
+  compiler: Compiler;
   cat: Catalogue;
   habitants?: Habitant[];
   adresses: readonly AdresseDeVille[];
@@ -618,7 +620,8 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       etapes: [] as (Lieu & { cap: number })[],
       place: false, orientation: 0, recherche: undefined as ReturnType<Options['chemin']> | undefined,
       position: { x: 0, z: 0, cap: 0 } as Lieu & { cap: number }, arret: -1, but: 0, reprise: 0,
-      chemin: [] as Point[], trace: suivreLaTrace(options), attente: i % 7, charge: false, bloque: 0,
+      chemin: [] as Point[], trace: suivreLaTrace(options), attente: i % 7, bloque: 0,
+      charge: 'aCharger' as 'aCharger' | 'enCours' | 'pret' | 'echec',
       acteur: undefined as ReturnType<typeof incarner> | undefined,
     };
   });
@@ -667,17 +670,27 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
         console.error('Chargement du modèle ' + modele.id, erreur);
       });
     }
-    v.charge = true;
-    void charge.promesse.then((glb) => {
+    v.charge = 'enCours';
+    void charge.promesse.then(async (glb) => {
       if (vie.signal.aborted) return;
-      v.acteur = incarner(modele, glb, v.fiche, v.portees, options);
-      v.acteur.corps.visible = false;
-      v.acteur.corps.rotation.y = v.orientation;
-      scene.add(v.acteur.corps);
+      const acteur = incarner(modele, glb, v.fiche, v.portees, options);
+      try {
+        await options.compiler(acteur.corps);
+        if (vie.signal.aborted) return;
+        acteur.corps.visible = false;
+        acteur.corps.rotation.y = v.orientation;
+        scene.add(acteur.corps);
+        v.acteur = acteur;
+        v.charge = 'pret';
+      } finally {
+        if (!v.acteur) acteur.demonter();
+      }
     }, () => {
-      if (!vie.signal.aborted) v.charge = false;
+      if (!vie.signal.aborted) v.charge = 'aCharger';
     }).catch((erreur: unknown) => {
-      if (!vie.signal.aborted) console.error('Création de ' + v.fiche.id, erreur);
+      if (vie.signal.aborted) return;
+      v.charge = 'echec';
+      console.error('Création de ' + v.fiche.id, erreur);
     });
   }
 
@@ -810,6 +823,12 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     return montant;
   }
   const buste = new Vector3(), rue = entendreLesAppels(racine, camera);
+  function masquer(v: Voisin) {
+    if (v.charge === 'echec') v.charge = 'aCharger';
+    if (!v.acteur?.corps.visible) return false;
+    v.acteur.corps.visible = false;
+    return true;
+  }
   function avancer(delta: number) {
     if (vie.signal.aborted) return false;
     const dt = Math.min(0.1, delta);
@@ -824,10 +843,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       const [chef, ...suite] = v.horaire && etapes.length ? file(v) : [v], enSuite = chef !== v;
       let pas = enSuite && v !== interlocuteur ? suivreLaFile(v, chef, 1 + suite.indexOf(v), dt, oeil) : 0;
       if (!v.place || !v.horaire) {
-        if (v.acteur?.corps.visible) {
-          v.acteur.corps.visible = false;
-          modifier = true;
-        }
+        if (masquer(v)) modifier = true;
         continue;
       }
       v.attente = Math.max(0, v.attente - dt);
@@ -884,13 +900,10 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       v.orientation += Math.atan2(Math.sin(angle), Math.cos(angle)) * (1 - Math.exp(-dt * 8));
       const actuel = distance(position, oeil);
       if (actuel > portee) {
-        if (v.acteur?.corps.visible) {
-          v.acteur.corps.visible = false;
-          modifier = true;
-        }
+        if (masquer(v)) modifier = true;
         continue;
       }
-      if (!v.charge) charger(v);
+      if (v.charge === 'aCharger') charger(v);
       if (!v.acteur) continue;
       const { corps } = v.acteur;
       corps.visible = true;

@@ -21,6 +21,7 @@
  *    (Blessé), `contagious` (Toux),
  *    `nausea` (combat).
  */
+import { periodesDInfection } from './cycleDesMaladies';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { findTableEntry } from './tables';
@@ -414,9 +415,8 @@ export function diseaseTestModLines(
     // modificateur vise — jamais une chip nue.
     lignes.push({ label: e.label, famille: 'jet', value: m.amount, ref: cibleEnVue(effectRef(e)) ?? { category: 'maladies', id: diseaseName } });
   }
-  const PERIOD = 30 * MINUTES_PER_DAY; // MSRC 55 l.72
   for (const dz of c.diseases ?? []) {
-    const periods = Math.floor((dz.infectedMinutes ?? 0) / PERIOD);
+    const periods = periodesDInfection(dz, cat);
     if (periods <= 0) continue;
     for (const op of entreeDe('maladies', dz.id, cat)?.infectionPassive ?? []) {
       if (op.op === 'diseaseTestMod' && (!op.diseases || op.diseases.some((id) => id === diseaseName)) && op.amount) {

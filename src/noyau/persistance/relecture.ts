@@ -91,12 +91,26 @@ let chargees: Promise<Formes> | undefined;
 /** Les formes du jour, chargées à part de la page. */
 const formesPersistees = (): Promise<Formes> => (chargees ??= import('./formes.generated').then((m) => JSON.parse(m.FORMES_PERSISTEES) as Formes));
 
+type ObjetLu = Readonly<Record<string, unknown>>;
+
+/** Les ops qu'une version publiée écrivait autrement, à la forme du jour. */
+const OPS_REPRISES: Readonly<Record<string, ((o: ObjetLu) => ObjetLu) | undefined>> = {
+  decalageDeMeteo: (o) => ({ ...o, op: 'decalageDuDe', table: 'meteo' }),
+  decalageDeSite: (o) => ({ ...o, op: 'decalageDuDe', table: 'site' }),
+  jaugeDeCampagne: (o) => ({ ...o, op: 'jauge', groupe: true }),
+  entrepriseRachetee: (o) => ({ fois: 2, ...o }),
+};
+
+/** La valeur `v` d'une save, ses ops à la forme du jour. */
+const valeurReprise = (_cle: string, v: unknown): unknown =>
+  (estObjet(v) && typeof v.op === 'string' ? OPS_REPRISES[v.op]?.(v) ?? v : v);
+
 /** La save `texte` d'un autre format, au format courant et à celui `formatDuContenu` du contenu de projet du jeu qui la lit ;
  *  `null` quand sa valeur ne va pas avec eux, ou que son texte n'en est pas une. */
 export async function sauvegardeAuFormatCourant(texte: string, formatDuContenu: string | null): Promise<string | null> {
   const formes = await formesPersistees();
   let save: unknown;
-  try { save = JSON.parse(texte); } catch { return null; }
+  try { save = JSON.parse(texte, valeurReprise); } catch { return null; }
   if (!lecteurDeLaForme(formes, 'FORMAT_SAVE')(save)) return null;
   const { data } = save as { data: { contenuDuProjet: { donnees: unknown } | null } };
   const { contenuDuProjet: contenu } = data;

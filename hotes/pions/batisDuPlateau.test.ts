@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import ville from '../../src/scenes/villes/ubersreik.json';
 import { batisDeLaScene } from '../../src/hote/batisEnVue';
+import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { emptyScene, type Scene } from '../../src/noyau/index';
 import { dessinerLePlateau } from './plateau';
 import { terrainDeTest } from './plateau.testkit';
 import { dessinDuBati, idDuBati, maisonsDesScenes, traveesDuBati } from './batisDuPlateau';
 
+const cat = catalogueDuProcessus(), vues = (scene: Scene) => batisDeLaScene(scene, cat);
 type Emprise = NonNullable<Scene['emprises']>[number];
 const { secteurs, scene: { origineDuReleve } } = ville as { secteurs: { emprises: Emprise[] }[]; scene: { origineDuReleve: { x: number; z: number } } };
 const MAISON = secteurs.flatMap((s) => s.emprises).find((e) => e.id === 'recrues-s-n')!;
@@ -19,7 +21,7 @@ const posee = (dx: number, dy: number, change: Partial<Emprise> = {}): Scene => 
 };
 
 describe('les maisons du format des villes au plateau (MyEdO/game#5217)', () => {
-  const [bati] = batisDeLaScene(posee(5, 6));
+  const [bati] = vues(posee(5, 6));
 
   it('ancre une maison à son premier coin, ses murs et son faîte à leur hauteur', () => {
     expect(bati.ancre).toEqual({ x: 5, y: 6 });
@@ -30,7 +32,7 @@ describe('les maisons du format des villes au plateau (MyEdO/game#5217)', () => 
   it('la pose sur le sol le plus haut qu’elle touche', () => {
     const scene = posee(5, 6), sol = scene.layers[0]!;
     expect(bati.solM).toBe(0);
-    expect(batisDeLaScene({ ...scene, layers: [{ ...sol, height: sol.tiles.map((_, i) => (i % 20 >= 6 ? 2 : 0)) }] })[0].solM).toBe(2);
+    expect(vues({ ...scene, layers: [{ ...sol, height: sol.tiles.map((_, i) => (i % 20 >= 6 ? 2 : 0)) }] })[0].solM).toBe(2);
   });
 
   it('tombe en ruine dans chacune de ses formes, aux pans coupés plus courts qu’un mur compris', () => {
@@ -38,21 +40,21 @@ describe('les maisons du format des villes au plateau (MyEdO/game#5217)', () => 
     const coupe = [{ x: p.x + (q.x - p.x) * pan / long, y: p.y + (q.y - p.y) * pan / long }, ...contour.slice(1), { x: p.x + (contour[contour.length - 1].x - p.x) * 0.03, y: p.y + (contour[contour.length - 1].y - p.y) * 0.03 }];
     for (const forme of [contour, coupe]) for (const lacet of [0, 90, 180, 270]) {
       const batisseur = { ...MAISON.batisseur!, ruine: { lacet, part: 0.7, resteM: 1.2 } } as Emprise['batisseur'];
-      const [tombee] = batisDeLaScene({ ...posee(5, 6), emprises: [{ ...posee(5, 6).emprises![0], contour: forme.map((s) => ({ x: s.x - p.x + 5, y: s.y - p.y + 6 })), batisseur }] });
+      const [tombee] = vues({ ...posee(5, 6), emprises: [{ ...posee(5, 6).emprises![0], contour: forme.map((s) => ({ x: s.x - p.x + 5, y: s.y - p.y + 6 })), batisseur }] });
       expect(dessinDuBati(tombee).trace).toContain('<path');
     }
   });
 
   it('ne lit que les emprises bâties', () => {
     const { batisseur: _sans, ...nue } = MAISON;
-    expect(batisDeLaScene({ ...posee(0, 0), emprises: [nue as Emprise] })).toEqual([]);
+    expect(vues({ ...posee(0, 0), emprises: [nue as Emprise] })).toEqual([]);
   });
 
   it('ne dessine qu’une fois une même maison, où et sous quelque nom qu’elle soit posée, et une autre à part', () => {
-    const [ailleurs] = batisDeLaScene(posee(11.25, 2.5, { id: 'autre', label: 'Autre' })), [suie] = batisDeLaScene(posee(5, 6, { graine: MAISON.graine! + 1 }));
+    const [ailleurs] = vues(posee(11.25, 2.5, { id: 'autre', label: 'Autre' })), [suie] = vues(posee(5, 6, { graine: MAISON.graine! + 1 }));
     expect(idDuBati(ailleurs)).toBe(idDuBati(bati));
     expect(idDuBati(suie)).not.toBe(idDuBati(bati));
-    expect(Object.keys(maisonsDesScenes([posee(5, 6), posee(11.25, 2.5)]))).toHaveLength(1);
+    expect(Object.keys(maisonsDesScenes([posee(5, 6), posee(11.25, 2.5)], cat))).toHaveLength(1);
   });
 
   it('dresse ses murs et son toit au-dessus de son contour, à l’encre et aux motifs de ses matières', () => {
@@ -74,7 +76,7 @@ describe('les maisons du format des villes au plateau (MyEdO/game#5217)', () => 
 
   it('garde le faîte d’une maison dans la vue du plateau', () => {
     const vide = { w: 12, h: 12, metresParCase: 2, palier: 1, zoneJouable: { x: 4, y: 4, w: 8, h: 8 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: { sol: null, fonduCases: 6, penombre: '#0f1013' }, cases: Array.from({ length: 144 }, () => null) };
-    const [bati] = batisDeLaScene(posee(5, 4));
+    const [bati] = vues(posee(5, 4));
     const [seul, borde] = [[], [{ ...bati, vue: 2 as const }]].map((batis) => dessinerLePlateau(terrainDeTest({ ...vide, batis })));
     const faite = borde.projete(bati.ancre.x, bati.ancre.y, 0)[1] + dessinDuBati(bati).cadre[1];
     expect(faite).toBeLessThan(seul.cadrage.y);

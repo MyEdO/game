@@ -239,7 +239,7 @@ export type RaisonDuRefus =
   | { motif: 'planHorsCarriere'; plan: { id: string }; carriere: { id: string } }
   | { motif: 'aucuneEspece'; carriere: { id: string } }
   | { motif: 'maxiAtteint'; talent: RefDesignee }
-  | { motif: 'repartitionDesPoints'; raison: RaisonDuRefus }
+  | { motif: 'repartitionDesPoints'; total: number; raison: RaisonDuRefus }
   | { motif: 'sellRefused' | 'barterRefused' | 'craftRefused' | 'orderRefused'; raison: RaisonDuRefus }
   | { motif: 'offrandeExigee' | 'achatsOuverts' | 'activiteSansCible' | 'detteEnCours' | 'financementInterdit' | 'apportInvalide'
       | 'talentInconnu' | 'sansMaisonDeBanque' | 'mecenatHorsLieu' | 'bankIndiceHorsPlacement' | 'faveurDueAuHeros'

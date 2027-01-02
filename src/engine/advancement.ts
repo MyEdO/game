@@ -34,6 +34,7 @@ import {
 } from '../data/schemas/catalogue/porteurs';
 import { planTitre } from '../data/schemas/catalogue/libelles';
 import { findTableEntryIndex, tableOuverte } from './tables';
+import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { prixRemise } from './talentEffects';
 import type { RaisonDuRefus } from './raisonsDuRefus';
@@ -53,9 +54,10 @@ export function inCareerChar(careerChars: CharKey[], char: CharKey): boolean {
   return careerChars.includes(char);
 }
 
-/** « vos huit Compétences de départ » (LDB 06 l.219) ; « seules huit doivent être améliorées » d'un
- *  Niveau à dix Compétences (AA 10 l.30 ; VDM 14 l.37). LDB 07 l.124 */
-export const CAREER_SKILLS_ADVANCED = 8;
+/** LDB 07 l.124-131 */
+const completerUneCarriere = (cat: Catalogue) => garanti(entreeDe('regles', 'completer-une-carriere', cat)?.completerUneCarriere, 'completer-une-carriere', 'ce que demande un Niveau');
+/** Combien de Compétences un Niveau demande d'augmenter, et la création en augmente. LDB 06 l.219 ; LDB 07 l.124 ; AA 10 l.30 ; VDM 14 l.37 */
+export const competencesDUnNiveau = (cat: Catalogue): number => completerUneCarriere(cat).nombreDeCompetences;
 
 /** Les tables de coût par modèle, telles que `findTableEntryIndex` les lit : la borne OUVERTE d'une dernière bande devient son infini
  *  (`tableOuverte`). Une table fermée n'a aucune bande au-delà de sa dernière. */
@@ -140,7 +142,7 @@ export function prixDuTalent(hero: Pick<Combatant, 'progression'>, prises: numbe
 }
 
 /** Le prix en PX d'un Trait de créature qu'ouvre un Niveau de carrière. ADE3 71 l.5 */
-export const PX_DU_TRAIT = 100;
+export const pxDUnTrait = (cat: Catalogue): number => garanti(entreeDe('regles', 'traits-d-un-familier', cat)?.pxDUnTrait, 'traits-d-un-familier', 'prix d’un Trait');
 
 const PORTEE_DES_TALENTS = { niveau: talentSlots, cumul: talentSlotsUpTo } as const;
 
@@ -219,14 +221,14 @@ export function buySpell(hero: Combatant, spell: EntreeDuDataset<'spells'>, doma
 // ── Changer de Carrière (LDB 07 l.111-140) ──
 
 /** Nombre d'Augmentations requis pour COMPLÉTER le Niveau de Carrière `level`. LDB 07 l.126-131 */
-export function careerCompletionAdvances(level: number): number {
-  return 5 * level;
+export function careerCompletionAdvances(level: number, cat: Catalogue): number {
+  return completerUneCarriere(cat).augmentationsParNiveau * level;
 }
 
 /** Augmentations exigées pour achever `niveau` : de chaque Caractéristique, que sa donnée peut fixer
  *  (`augmentationsDeCaracteristique`), et de chaque Compétence. LDB 07 l.126-131 ; #7492 */
-export function seuilsDAchevement(niveau: Pick<NiveauDeCarriere, 'niveau' | 'augmentationsDeCaracteristique'>): { caracteristiques: number; competences: number } {
-  const competences = careerCompletionAdvances(niveau.niveau);
+export function seuilsDAchevement(niveau: Pick<NiveauDeCarriere, 'niveau' | 'augmentationsDeCaracteristique'>, cat: Catalogue): { caracteristiques: number; competences: number } {
+  const competences = careerCompletionAdvances(niveau.niveau, cat);
   return { caracteristiques: niveau.augmentationsDeCaracteristique ?? competences, competences };
 }
 
@@ -263,7 +265,7 @@ export function isCareerLevelComplete(
   },
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
-  const req = seuilsDAchevement(opts.niveau ?? { niveau: level }).caracteristiques;
+  const req = seuilsDAchevement(opts.niveau ?? { niveau: level }, cat).caracteristiques;
   const charKeys = opts.careerChars.filter((k) => !caracteristiqueInexistante(hero, k, cat));
   if (!charKeys.length || !charKeys.every((k) => (hero.charAdvances?.[k] ?? 0) >= req)) return false;
 
@@ -272,14 +274,15 @@ export function isCareerLevelComplete(
   return tientUnTalentDuNiveau(hero, opts.talentSlots, opts.designations, cat);
 }
 
-/** Les Compétences que l'achèvement du Niveau exige de `hero` : `CAREER_SKILLS_ADVANCED`, ou tous les emplacements
+/** Les Compétences que l'achèvement du Niveau exige de `hero` : `competencesDUnNiveau`, ou tous les emplacements
  *  que son espèce lui laisse (`interditALEspece`) quand le Niveau en offre et qu'il en reste moins. LDB 07 l.124 ; Lustria 67 l.113 ; MyEdO/game#7875 */
 export function competencesExigees(hero: Pick<Combatant, 'species' | 'traits'>, slots: readonly CareerSlot[], cat: Catalogue = catalogueDuProcessus()): number {
   const ouverte = ({ optionId: id, ...o }: CareerSlot['options'][number]): boolean => id === undefined || (o.wildcard
     ? wildcardSpecs({ optionId: id, ...o }, 'skill', cat).some((spec) => !interditALEspece(hero, 'skill', { id, spec }, cat))
     : !interditALEspece(hero, 'skill', { id, spec: o.spec }, cat));
   const ouverts = slots.filter((s) => s.options.some(ouverte)).length;
-  return slots.length ? Math.min(CAREER_SKILLS_ADVANCED, ouverts) : CAREER_SKILLS_ADVANCED;
+  const duNiveau = competencesDUnNiveau(cat);
+  return slots.length ? Math.min(duNiveau, ouverts) : duNiveau;
 }
 
 /** LDB 07 l.124 */
@@ -287,7 +290,7 @@ export function competencesDeCompletionValidees(
   hero: Pick<Combatant, 'skills'>, level: number, opts: Pick<ContexteDeCompletion, 'skillSlots' | 'designations'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const req = seuilsDAchevement({ niveau: level }).competences;
+  const req = seuilsDAchevement({ niveau: level }, cat).competences;
   return opts.skillSlots.filter((slot) => hero.skills.some((s) =>
     s.advances >= req && tientLEmplacement(slot, opts.designations, s.id, s.spec, cat))).length;
 }

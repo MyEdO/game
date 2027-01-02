@@ -1,5 +1,6 @@
 /** La relecture d'une sauvegarde d'un autre format (MyEdO/game#7875) : une valeur JSON jugée contre la forme de son type. */
 import { describe, expect, it } from 'vitest';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { etatInitialDuJeu } from '../etatInitial';
 import { FORMAT_DES_CONTENUS_DE_PROJET, FORMAT_SAVE } from './formats.generated';
 import { lecteurDeLaForme, sauvegardeAuFormatCourant, type Formes } from './relecture';
@@ -49,6 +50,18 @@ describe('une sauvegarde d’un autre format', () => {
 
   it('passe au format courant, sa valeur intacte', async () => {
     expect(JSON.parse((await sauvegardeAuFormatCourant(ancienne(), null))!)).toEqual({ ...save(), version: FORMAT_SAVE });
+  });
+
+  it('porte à la forme du jour les ops qu’une version publiée écrivait autrement', async () => {
+    const avecLesOps = (passive: readonly object[]) => (s: ReturnType<typeof save>) =>
+      ({ ...s, data: { ...s.data, party: [{ ...combattantDeTest({ id: 'porteur', camp: 'groupe' }), activeEffects: [{ label: 'Marche', bonus: 0, duration: { scale: 'permanent' }, passive }] }] } });
+    const jauge = { id: 'suspicion' };
+    const relue = await sauvegardeAuFormatCourant(ancienne(avecLesOps([
+      { op: 'decalageDeMeteo', mod: -1 }, { op: 'decalageDeSite', mod: 2 }, { op: 'jaugeDeCampagne', jauge, score: 3 }, { op: 'entrepriseRachetee' }, { op: 'entrepriseRachetee', fois: 3 },
+    ])), null);
+    expect((JSON.parse(relue!) as ReturnType<typeof save>).data.party[0].activeEffects![0].passive).toEqual([
+      { op: 'decalageDuDe', table: 'meteo', mod: -1 }, { op: 'decalageDuDe', table: 'site', mod: 2 }, { op: 'jauge', groupe: true, jauge, score: 3 }, { op: 'entrepriseRachetee', fois: 2 }, { op: 'entrepriseRachetee', fois: 3 },
+    ]);
   });
 
   it('est refusée quand un champ requis manque, a changé de type, ou que son texte n’est pas du JSON', async () => {

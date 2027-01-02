@@ -11,7 +11,7 @@ import { possessionCapacity, type Possession } from './possession';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import {
-  ALLURE_KMH_PER_M, chargeEnSelle, poidsDuCavalier, mountBE,
+  chargeEnSelle, poidsDuCavalier, mountBE,
   heroMount, heroCombatMount, partyMounts,
   partyFullyMounted, availableAllures, mountedSpeedKmh,
   allureEnduranceHours, lameLedCapKmh,
@@ -126,7 +126,6 @@ describe('vitesse de voyage (EDOC 043 l.5 : M × 1,5 / 2,5 / 3 km/h)', () => {
     expect(mountedSpeedKmh([m], 'pas')).toBeCloseTo(7 * 1.5);
     expect(mountedSpeedKmh([m], 'trot')).toBeCloseTo(7 * 2.5);
     expect(mountedSpeedKmh([m], 'galop')).toBeCloseTo(7 * 3);
-    expect(ALLURE_KMH_PER_M).toEqual({ pas: 1.5, trot: 2.5, galop: 3 });
   });
 
   it('la vitesse du groupe est celle de la bête la plus lente', () => {
@@ -151,9 +150,9 @@ describe('allures disponibles et endurance (EDOC 043 l.7-9)', () => {
   it('endurance : 12 h au pas ; BE heures au trot ; ½ BE au galop (Palefroi E45 → BE 4)', () => {
     const p = entreeDe('montures', 'cheval-de-monte', catalogueDuProcessus())!;
     expect(mountBE(p)).toBe(4);
-    expect(allureEnduranceHours(p, 'pas')).toBe(12);
-    expect(allureEnduranceHours(p, 'trot')).toBe(4);
-    expect(allureEnduranceHours(p, 'galop')).toBe(2);
+    expect(allureEnduranceHours(p, 'pas', catalogueDuProcessus())).toBe(12);
+    expect(allureEnduranceHours(p, 'trot', catalogueDuProcessus())).toBe(4);
+    expect(allureEnduranceHours(p, 'galop', catalogueDuProcessus())).toBe(2);
   });
 });
 

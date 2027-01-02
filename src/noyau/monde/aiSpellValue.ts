@@ -10,6 +10,7 @@
  * reproductibles). Les magnitudes de dés sont des MOYENNES (`formulaExpectation`), jamais tirées.
  */
 import { foisDeLInvocationAuLieu } from '../../engine/magicEnvironment';
+import { valeurDUnAvantage, optionDeLAutomate } from './valeurDUneManoeuvre';
 import { lierLesTirages, passagesDuFlow } from '../../engine/tiragesDeFlow';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -616,7 +617,7 @@ function mesurage(auteur: Combatant, sujet: Combatant, rounds: number, ctx: OpEv
   const sur = (qui: Combatant): OpEvalCtx => (qui === sujet ? durant : { ...durant, refEnemy: sujet });
   return {
     auteur, sujet, adverse, rounds, cat, juge: ctx.sourceSpellId, arrivee: ctx.arrivee ?? 0, horsDeSaZone: !!ctx.horsDeSaZone, fois: ctx.fois ?? 1, perdues: ctx.touche?.woundsDealt ?? 0,
-    acheveAuCombat: entreeDe('spells', ctx.sourceSpellId, cat)?.duration?.kind === 'rounds',
+    acheveAuCombat: entreeDe('spells', ctx.sourceSpellId, cat)?.duration?.kind === 'rounds', unAvantage: () => valeurDUnAvantage(sujet, adverse, cat),
     attendu: (f, parDR) => finite(formulaExpectation(f, auteur, cat, sujet, ctx.indice, ctx.stacks), 0) + slBonus(drs, parDR),
     auVehicule: (f) => valeurAuVehicule(f, auteur, sujet, drs, cat),
     coup: (de, sur, sorte) => meilleurCoup(de, sur, cat, { sorte, nu: ctx.coupNu }),
@@ -769,8 +770,7 @@ const auDRDeLEchec = memoParIdentite((echec: Flow): Flow => reecrireLesOps(echec
   Object.fromEntries(Object.entries(op).map(([k, v]) => [k, (v as PerSL | undefined)?.enCasDEchec ? { ...v, enCasDEchec: false } : formuleDEchec(v)])) as GameOp) as Flow);
 
 /** Les branches que l'IA attend d'un nœud du Flow d'`auteur` joué sur `cible` : la Condition jugée, le Test à sa chance, la
- *  première option admise d'un choix que ses `elan` ou sa Détermination paient, ou que sa Chance paie (`vautSaChance`), jamais sa réserve de Focalisation, et qui n'exige aucun
- *  autre prix, la dernière à défaut. #7491 */
+ *  option d'un choix que l'automate retient (`optionDeLAutomate`) parmi celles que ses `elan`, sa Détermination ou sa Chance (`vautSaChance`) paient, jamais sa réserve de Focalisation, et qui n'exigent aucun autre prix. #7491 */
 function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 'repartition' }>, auteur: Combatant, cible: Combatant, elan: number, plateau: PlateauDeLIA, cat: Catalogue): BrancheOuverte[] {
   // EW 18 l.9
   if (n.kind === 'quantite') {
@@ -780,12 +780,11 @@ function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 're
   if (n.kind === 'choix') {
     const payable = (option: (typeof n.options)[number]): boolean => {
       const points = option.cout?.points ?? 0;
-      const payeur = n.par ? cible : auteur;
-      const reserve = deSaReserve(option.cout) ? reserveDuCout(payeur, option.cout) : elan;
+      const reserve = deSaReserve(option.cout) ? reserveDuCout(n.par ? cible : auteur, option.cout) : elan;
       return !option.price && option.cout?.en !== 'focalisation' && typeof points === 'number'
         && (option.cout?.en === 'fortune' ? vautSaChance(option, optionDOffice(n.options), points, auteur, cible, elan, plateau, cat) : points <= reserve);
     };
-    return [{ flow: optionsAdmises(n.options, auteur, cible, cat, plateau.lieu).find(payable)?.flow, poids: 1 }];
+    return [{ flow: optionDeLAutomate(plateau.genre, auteur, optionsAdmises(n.options, auteur, cible, cat, plateau.lieu).filter(payable), (o) => o.flow, cible, plateau.lieu, cat)?.flow, poids: 1 }];
   }
   if (n.kind === 'repeter') return [{ flow: { kind: 'sequence', etapes: passagesDuFlow(n, valeurAuDR(n.fois, auteur, drsMedians(cat), cat)) }, poids: 1 }];
   const cc = ceQueLitUneCondition(cible, auteur, { ...drsMedians(cat), ...plateau.touche }, plateau, cat);
@@ -835,7 +834,7 @@ function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur
 }
 
 /** Le plateau où l'IA cherche les adversaires d'un nœud `pourChaque`, et les faits que lisent les Conditions. */
-type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene' | 'lieu' | 'touche'>;
+type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene' | 'lieu' | 'touche' | 'genre'>;
 
 /** Les vivants à `metres` au plus de l'un des `centres`, eux compris, chacun une fois. VDM 96 l.110 */
 const dansLAire = (centres: readonly Combatant[], metres: number, combatants: readonly Combatant[], scene: PlateauDeLIA['scene'] = null): Combatant[] =>

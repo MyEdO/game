@@ -129,7 +129,7 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
     expect(etape('battement')?.meta?.adversaire).toBe('e2');
   });
 
-  /** MUTATION : `ouvrirLEtape` sur le choix de `startBattement` (`noyau/battement.ts`) — rouge. */
+  /** MUTATION : `ouvrirLEtape` sur le choix de `ouvrirLaManoeuvre` (`noyau/battement.ts`) — rouge. */
   it('en cadence Rapide, le choix de l’adversaire attend le joueur, son Test se joue d’office (#7103)', () => {
     bataille(heros(), ennemi('e1', 3), ennemi('e2', 1));
     try {

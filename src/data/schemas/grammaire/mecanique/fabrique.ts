@@ -37,8 +37,8 @@ import { flowHasFreeAttack, flowHasImpureOp, flowJeteParLAuteur, participantsHor
 import type { CheminDeFlow, Flow } from '../../../../engine/flowCore';
 import { idDIconeSchema, enumNomme, genreDArmeSchema } from '../valeurs/enums';
 import {
-  formulaSchema,
   formuleNommee,
+  formulaSchema,
   formulaSinSchema,
   formuleLieeSchema,
   formuleAuDRSchema,
@@ -186,7 +186,7 @@ function opsDeLaTable(id: string, cat: Catalogue, vues = new Set<string>()): rea
   vues.add(id);
   const deployer = (ops: readonly OpParcourue[]): readonly OpParcourue[] => ops.flatMap((o) => [
     o, ...deployer([...(o.entries ?? []), ...(o.seuils ?? [])].flatMap((r) => r.ops)), ...deployer(o.ops ?? []),
-    ...(o.op === 'rollTable' && o.table ? opsDeLaTable(o.table.id, cat, vues) : []),
+    ...(o.op === 'rollTable' && typeof o.table === 'object' ? opsDeLaTable(o.table.id, cat, vues) : []),
   ]);
   return deployer((entreeDe('effectTables', id, cat)?.entries ?? []).flatMap((r) => r.ops));
 }
@@ -681,13 +681,13 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
      *  lue par `sourcesDEtats` et `sourcesDesEffetsActifs` (LDB 16 l.74 ; LDB 48 l.294 ; CRB 042 l.73, l.103) ; en temps d'horloge à `onHorloge`, qui l'exige (`echeancesFranchies`). */
     tousLes: z.union([variante('Rounds', z.lazy(() => formuleSansTirageSchema)), ...periodeDHorlogeSchema.options]).optional(),
     /** Joué à la seule première échéance depuis que le porteur tient la source (`echeancesDuPorteur`) : le contact. LDB 19 l.37, l.51 ; CRB 043 l.21 */
-    uneFois: z.literal(true).optional(),
+    once: z.literal(true).optional(),
   }).superRefine((v, ctx) => {
     const { trigger } = v;
     const enTemps = periodeDHorlogeSchema.safeParse(v.tousLes).success;
     if (trigger === 'onHorloge' ? !enTemps : v.tousLes != null && (enTemps || trigger !== 'onRoundEnd'))
       ctx.addIssue({ code: 'custom', path: ['tousLes'], message: `période « tousLes » au déclencheur « ${trigger} » : « onHorloge » en exige une en minutes, jours, semaines ou mois, « onRoundEnd » n’en admet qu’en Rounds, tout autre déclencheur aucune.` });
-    if (v.uneFois && !(typeof v.tousLes === 'object' && 'minutes' in v.tousLes)) ctx.addIssue({ code: 'custom', path: ['uneFois'], message: '« uneFois » se compte depuis que le porteur tient la source : seule une période en minutes a ce repère.' });
+    if (v.once && !(typeof v.tousLes === 'object' && 'minutes' in v.tousLes)) ctx.addIssue({ code: 'custom', path: ['once'], message: '« once » se compte depuis que le porteur tient la source : seule une période en minutes a ce repère.' });
     // Une fin de Round se lit deux fois : par le bus et par le collecteur des Tests différés (`collectRoundEndTestSteps`).
     if (trigger === 'onRoundEnd' && typeof v.on === 'object' && 'near' in v.on) {
       if (messageDeTermeDeJet(v.on.radiusM))
@@ -743,7 +743,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
     if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !walkFlow(arbre, (n) => (n.kind === 'effet' && isEffectOp(n.effet) && n.effet.on === TEMOINS_DE_L_EVENEMENT ? 'stop' : undefined)))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `cible « compagnonsTemoins » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun témoin ne se relève.` });
-  }).check(controlerLaJaugeDeLEffet), { trigger: { label: "déclenchement"  }, contreLaForceDuCoup: { label: "contre la Force du coup" }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, characteristic: { label: 'Caractéristique du Test' }, enDefense: { label: 'pour éviter une attaque' }, entree: { label: 'nature du lieu' }, retient: { label: 'l’échec le retient dehors' }, etat: { label: "condition" , texte: { regime: "technique"} }, psychType: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domains: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, spells: { label: 'Sorts de l’Imparfaite', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, uneFois: { label: "une seule fois", hint: "À la première échéance depuis que le porteur tient la source" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
+  }).check(controlerLaJaugeDeLEffet), { trigger: { label: "déclenchement"  }, contreLaForceDuCoup: { label: "contre la Force du coup" }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, characteristic: { label: 'Caractéristique du Test' }, enDefense: { label: 'pour éviter une attaque' }, entree: { label: 'nature du lieu' }, retient: { label: 'l’échec le retient dehors' }, etat: { label: "condition" , texte: { regime: "technique"} }, psychType: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domains: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, spells: { label: 'Sorts de l’Imparfaite', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, once: { label: "une seule fois", hint: "À la première échéance depuis que le porteur tient la source" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
 }
 
 const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];
@@ -763,10 +763,10 @@ export const controlerLaCibleDeLaFeuille = (regimes: Regimes): z.core.$ZodCheck<
     const jugeeParSonEffet = porteur === 'personnage' && regimes[QUANTITES] === 'admis';
     if (regimes.opsDuNavire === 'admis') for (const { o, chemin } of opsJoueesEnPlace(ops)) {
       if (jugeeParSonEffet && (o.jauge || o.op === 'shipCritical')) continue;
-      const jauge = o.jauge && entreeDe('jauges', o.jauge.id, catalogue());
+      const jauge = o.jauge && !o.groupe && entreeDe('jauges', o.jauge.id, catalogue());
       if (jauge && jauge.porteur !== porteur)
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'jauge', 'id'], message: `« ${jauge.label} » n’est pas une jauge ${porteur === 'navire' ? 'de navire' : 'de personnage'}.` });
-      else if (porteur === 'navire' && o.table && opsDeLaTable(o.table.id, catalogue()).some(({ op }) => op === 'jauge'))
+      else if (porteur === 'navire' && typeof o.table === 'object' && opsDeLaTable(o.table.id, catalogue()).some(({ op }) => op === 'jauge'))
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'table', 'id'], message: `la table « ${o.table.id} » déplace une jauge de personnage : le navire ne la tient pas.` });
       else if (porteur === 'personnage' && 'tenue' in o)
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'tenue'], message: 'Seule une jauge de navire se tient à un score.' });

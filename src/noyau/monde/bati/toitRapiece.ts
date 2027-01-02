@@ -1,4 +1,5 @@
 /** Un toit rapiécé : des planches clouées sur la couverture, et des trous à jour d'où sortent les lattes. MyEdO/game#7652 */
+import { normaleDeNewell } from '../../../geometry/planDePan';
 import { aireOrientee, dansLeContour, enveloppeConvexe } from '../../../geometry/contour';
 import { hash32, seedStream } from '../../../lib/hash';
 import { prismeVertical, type OpDAngle } from './angles';
@@ -19,11 +20,7 @@ export function rapiecer({ face }: AtelierDeBati, pans: readonly { pts: readonly
   const trous: OpDAngle[] = [];
   pans.forEach(({ pts }, rang) => {
     const contour = pts.map(([x, , y]) => ({ x, y })), aire = Math.abs(aireOrientee(contour)), de = seedStream(hash32('toit-rapiece', graine, rang));
-    const normale = [0, 0, 0];
-    pts.forEach((p, i) => {
-      const q = pts[(i + 1) % pts.length];
-      normale[0] += (p[1] - q[1]) * (p[2] + q[2]); normale[1] += (p[2] - q[2]) * (p[0] + q[0]); normale[2] += (p[0] - q[0]) * (p[1] + q[1]);
-    });
+    const normale = normaleDeNewell(pts);
     if (Math.abs(normale[1]) < 1e-6) return;
     const [a, b] = [-normale[0] / normale[1], -normale[2] / normale[1]], [x0, y0, z0] = pts[0], g = Math.hypot(a, b);
     if (g < 0.2) return;

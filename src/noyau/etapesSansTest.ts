@@ -1,5 +1,6 @@
 /** Les ÉTAPES sans Test : affichage, couture, monde, dé nu, incantation. */
 import type { PendingTestRetenu } from './pendings/incident';
+import { champsPortes } from './bandes';
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -71,13 +72,7 @@ export function displayStep(spec: DisplaySpec): BuiltCascadeStep {
     label: spec.label,
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(spec.worldOwner ? { worldOwner: true } : { actorId: spec.actorId }),
-    ...(spec.outcome ? { outcome: spec.outcome } : {}),
-    ...(spec.faits ? { faits: spec.faits } : {}),
-    ...(spec.fuite ? { fuite: spec.fuite } : {}),
-    ...(spec.meta ? { meta: spec.meta } : {}),
-    ...(spec.annulable ? { annulable: spec.annulable } : {}),
-    ...(spec.decideur ? { decideur: spec.decideur } : {}),
-    ...(spec.aLaMain ? { aLaMain: spec.aLaMain } : {}),
+    ...champsPortes(spec, 'outcome', 'faits', 'fuite', 'meta', 'annulable', 'decideur', 'aLaMain'),
     ...(spec.aEngager ? { aEngager: true } : {}),
     ...(spec.lot ? { lot: spec.lot } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `displayStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
@@ -137,9 +132,7 @@ export function worldStep(spec: WorldStepSpec): BuiltCascadeStep {
     evaluation: 'seuil',
     verdict: spec.verdict,
     result: null,
-    ...(spec.stake ? { stake: spec.stake } : {}),
-    ...(spec.meta ? { meta: spec.meta } : {}),
-    ...(spec.sceneDeLEtape ? { sceneDeLEtape: spec.sceneDeLEtape } : {}),
+    ...champsPortes(spec, 'stake', 'meta', 'sceneDeLEtape'),
   // eslint-disable-next-line murs/marques -- #1262 : porte `worldStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }
@@ -216,17 +209,11 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
       spec: { ...spec.spec }, // #2097
       ...(spec.mod != null ? { mod: spec.mod } : {}),
       ...(spec.forcedRoll != null ? { forcedRoll: spec.forcedRoll } : {}),
-      ...(spec.unite ? { unite: spec.unite } : {}),
-      ...(spec.seuil ? { seuil: spec.seuil } : {}),
+      ...champsPortes(spec, 'unite', 'seuil'),
       ...(spec.chacunSous !== undefined ? { chacunSous: spec.chacunSous } : {}),
       ...(spec.auMJ ? { auMJ: spec.auMJ } : {}),
     },
-    ...(spec.wardSave ? { wardSave: spec.wardSave } : {}),
-    ...(spec.absorption ? { absorption: spec.absorption } : {}),
-    ...(spec.casse ? { casse: spec.casse } : {}),
-    ...(spec.testRetenu ? { testRetenu: spec.testRetenu } : {}),
-    ...(spec.stake ? { stake: spec.stake } : {}),
-    ...(spec.meta ? { meta: spec.meta } : {}),
+    ...champsPortes(spec, 'wardSave', 'absorption', 'casse', 'testRetenu', 'stake', 'meta'),
   // eslint-disable-next-line murs/marques -- #1262 : porte `dieStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

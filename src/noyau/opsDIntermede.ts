@@ -25,8 +25,8 @@ import {
   sourceDuLot,
 } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { rangeeDUneTable } from '../data/schemas/catalogue/effectTables';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
-import { rangeesNommees } from '../data/effectTables';
 import { objetLePlusPrecieux, prisesDUnAchat, prisesEntieres, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { objetTenu } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -147,7 +147,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   const source = rangeeDeLaSource(tireur);
   if (o.op === 'commanderUnOuvrage') return commanderUnOuvrage(get, set, o, heroIds);
   if (o.op === 'faveurAcquise' && !o.mecene) {
-    const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label ?? label });
+    const deQui = nomDeSource({ label: rangeeDUneTable(source, get().catalogue)?.label ?? label });
     const ici = lieuDuGroupe(get());
     const carriere = o.envers && refLabel('careers', o.envers, undefined, get().catalogue);
     // Lustria 87 l.31 ; LDB 23 l.98

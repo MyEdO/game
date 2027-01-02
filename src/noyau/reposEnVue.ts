@@ -19,7 +19,7 @@ import { fenetreDuJeu } from './combatAuto';
 import { expositionDeLaNuit, nuitDispenseeParPleinAir } from './combat/meteo';
 import {
   appariementEnChambres,
-  CHAMBRES,
+  litsDeLaChambre,
   COUCHAGES_EN_CHAMBRE,
   couchageDuRepos,
   restCost,
@@ -107,7 +107,7 @@ export function reposEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): ReposEnVue | 
     temps: { severite, pleinAir: nuitDispenseeParPleinAir(() => s), abrite: s.party.every((h) => h.dead || abrites.includes(h.id)) },
     dormeurs: s.party.filter((h) => !h.dead && p.perHero[h.id]).map((h) => {
       const { lodging, food } = p.perHero[h.id];
-      const chambres = new Map<ValeurDuReglage['valeur'], CouchageDeLaNuit['chambre']>(couchagesDeLaNuit(p, s.party, h.id).map((c) => [c.id, c.chambre]));
+      const chambres = new Map<ValeurDuReglage['valeur'], CouchageDeLaNuit['chambre']>(couchagesDeLaNuit(p, s.party, h.id, cat).map((c) => [c.id, c.chambre]));
       const couchage = choix(s, h, 'couchage');
       const motif = refusDeRecuperation(h, cat);
       const expositions = tests(abrites.includes(h.id));
@@ -147,9 +147,10 @@ export function nuitsDeTroupe(s: Jeu & Partial<CatalogueDeLaPartie>): NuitDeTrou
   if (!p) return [];
   const vivants = s.party.filter((h) => !h.dead && p.perHero[h.id]);
   const mets = foodOptions(s, p, s.party, cat);
-  const enChambre = COUCHAGES_EN_CHAMBRE.filter((c) => couchageDuRepos(p, c) && (CHAMBRES[c].lits <= CHAMBRES.chambre.lits || vivants.length > CHAMBRES.chambre.lits));
+  const privee = litsDeLaChambre('chambre', cat);
+  const enChambre = COUCHAGES_EN_CHAMBRE.filter((c) => couchageDuRepos(p, c) && (litsDeLaChambre(c, cat) <= privee || vivants.length > privee));
   const toits: { toit: NuitDeTroupe['toit']; lits: Record<string, RestLodging> }[] = [
-    ...enChambre.map((toit) => ({ toit, lits: appariementEnChambres(vivants, toit) })),
+    ...enChambre.map((toit) => ({ toit, lits: appariementEnChambres(vivants, toit, cat) })),
     ...lodgingOptions(p).map((toit) => ({ toit, lits: Object.fromEntries(vivants.map((h) => [h.id, toit])) })),
   ];
   return toits.map(({ toit, lits }) => {
@@ -159,7 +160,7 @@ export function nuitsDeTroupe(s: Jeu & Partial<CatalogueDeLaPartie>): NuitDeTrou
     const cout = restCost({ ...p, perHero }, s.party, cat);
     return {
       toit, chambres: new Set(Object.values(lits)).size, perHero, mets: vivants.every(aMange) ? null : servi,
-      risque: Math.max(0, ...Object.values(perHero).flatMap((cfg) => risquesDesCouchages(p, cfg).map((r) => r.pourcent))),
+      risque: Math.max(0, ...Object.values(perHero).flatMap((cfg) => risquesDesCouchages(p, cfg, cat).map((r) => r.pourcent))),
       voleurs: toit === 'commune' && regle(VOLEURS, cat), cout, refus: toBrass(cout) > 0 ? refusDuMontant(s, cout) : null,
     };
   });

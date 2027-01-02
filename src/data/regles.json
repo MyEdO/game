@@ -860,7 +860,8 @@
         "palier": "difficile",
         "famille": "circonstance"
       }
-    ]
+    ],
+    "roundsDeRetenue": 2
   },
   {
     "id": "double-critique-maladresse",
@@ -1201,7 +1202,12 @@
           ]
         }
       }
-    ]
+    ],
+    "beneficeDeSurincantation": {
+      "dr": 2,
+      "metresDUneBenediction": 6,
+      "roundsDUneBenediction": 6
+    }
   },
   {
     "id": "focalisation-etendue",
@@ -1311,7 +1317,8 @@
       "book": "livre-de-base",
       "page": 236,
       "note": "LDB 9 « Grimoires »"
-    }
+    },
+    "sortsDuGrimoire": 4
   },
   {
     "id": "ragot-au-marche",
@@ -1791,6 +1798,9 @@
         }
       }
     },
+    "vivreDuFourrage": {
+      "id": "ration"
+    },
     "variants": [
       {
         "when": {
@@ -1972,7 +1982,11 @@
             "dr": -1,
             "famille": "jet"
           }
-        ]
+        ],
+        "enduranceDeLaFaim": {
+          "n": 1,
+          "sides": 10
+        }
       }
     ],
     "penaliteDEchec": "caracteristiques",
@@ -1984,7 +1998,19 @@
         "value": -10,
         "famille": "jet"
       }
-    ]
+    ],
+    "premierEchec": {
+      "faim": [
+        "force",
+        "endurance"
+      ],
+      "soif": [
+        "intelligence",
+        "force-mentale",
+        "sociabilite"
+      ]
+    },
+    "malusDEchec": -10
   },
   {
     "id": "tableau-augure",
@@ -2609,6 +2635,7 @@
         "id": "effort-supplementaire",
         "label": "Effort supplémentaire",
         "value": 10,
+        "seuil": 2,
         "famille": "jet"
       }
     ]
@@ -5298,7 +5325,16 @@
       "page": 85,
       "note": "ADE II 26-29 « La Bataille »"
     },
-    "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient, ou qu’un camp livre avec des hommes en nombre, se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement ; l’assaut d’une enceinte en compte cinq au plus. Chaque camp prend pour Puissance de départ celle de ses hommes debout, le camp de la rencontre qui la révèle en premier en allié, augmentée de ses machines de guerre ; derrière une enceinte que l’assaillant n’a pas de quoi forcer, chaque défenseur compte pour deux ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance qu’un camp perd à un Round tue la même part de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l’autre camp : chaque troupe en nombre et les membres de sa réserve en perdent leur part, ceux-ci en commençant par le dernier, chacun par le Destin ; un personnage que tient un joueur n’en meurt pas. À égalité de Puissance, la rencontre reste sans issue."
+    "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient, ou qu’un camp livre avec des hommes en nombre, se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement ; l’assaut d’une enceinte en compte cinq au plus. Chaque camp prend pour Puissance de départ celle de ses hommes debout, le camp de la rencontre qui la révèle en premier en allié, augmentée de ses machines de guerre ; derrière une enceinte que l’assaillant n’a pas de quoi forcer, chaque défenseur compte pour deux ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance qu’un camp perd à un Round tue la même part de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l’autre camp : chaque troupe en nombre et les membres de sa réserve en perdent leur part, ceux-ci en commençant par le dernier, chacun par le Destin ; un personnage que tient un joueur n’en meurt pas. À égalité de Puissance, la rencontre reste sans issue. Au plateau, la rencontre ne compte pas plus de douze hommes par camp ; au-delà, elle se résume. Une milice, que le livre dit saisonnière (MSRC 40 l.267), ne prend les armes qu’en été et en hiver, hors des semailles et des moissons.",
+    "valeursDeLEscarmouche": {
+      "poidsDUnDefenseur": 2,
+      "hommesAuPlateau": 12,
+      "saisonsDeLaMilice": [
+        "ete",
+        "hiver"
+      ],
+      "roundsDUnSiege": 5
+    }
   },
   {
     "id": "cout-de-la-guerre",
@@ -5354,7 +5390,8 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "joursSansSolde": 2
   },
   {
     "id": "affamer-une-place",
@@ -5379,7 +5416,7 @@
       "page": 49,
       "note": "AA 21 l.261-263"
     },
-    "maison": "Au tour de campagne, une compagnie qui arrive devant une enceinte gardée campe au lieu d’attaquer ; elle donne l’assaut quand elle le veut. Un camp aussi nombreux que les défenseurs ferme les routes : nul des leurs ne sort sans assaillir, seul un ennemi de l’un des camps entre, et le lieu vit sur vingt-huit jours de vivres, une ration par bouche et par jour. Vides, la garde subit –10 à ses Tests de Puissance ; après deux jours, le chef de la garnison la retient au Test, à –20, autant de jours que son DR, ou elle cède, comme la troupe impayée du livre (ADE II 27 l.42). Des secours, ou une sortie, se battent en rase campagne ; la garde s’y joint si son camp vaut l’assiégeant. Chaque semaine au camp, la maladie prend un homme sur vingt, un sur dix en hiver. La garnison se rend en libre sortie à sept jours de vivres, prisonnière quand ils manquent, au pillage après quatre jours de faim ; des secours en marche valent quatorze jours de plus, un assiégeant qui peut l’emporter d’assaut, sept de moins. Une fois par semaine, une sommation peut l’y presser, chaque DR valant un jour.",
+    "maison": "Au tour de campagne, une compagnie qui arrive devant une enceinte gardée campe au lieu d’attaquer ; elle donne l’assaut quand elle le veut. Un camp aussi nombreux que les défenseurs ferme les routes : nul des leurs ne sort sans assaillir, seul un ennemi de l’un des camps entre, et le lieu vit sur vingt-huit jours de vivres, une ration par bouche et par jour. Vides, la garde subit –10 à ses Tests de Puissance ; après deux jours, le chef de la garnison la retient au Test, à –20, autant de jours que son DR, ou elle cède, comme la troupe impayée du livre (ADE II 27 l.42). Des secours, ou une sortie, se battent en rase campagne ; la garde s’y joint si son camp vaut l’assiégeant. Chaque semaine au camp, la maladie prend un homme sur vingt, un sur dix en hiver. La garnison se rend en libre sortie à sept jours de vivres, prisonnière quand ils manquent, au pillage après quatre jours de faim ; des secours en marche valent quatorze jours de plus, un assiégeant qui peut l’emporter d’assaut, sept de moins. Une fois par semaine, une sommation peut l’y presser, chaque DR valant un jour. Au pillage, le vainqueur tire de la ville quatre semaines de la solde de la garnison.",
     "rangees": [
       {
         "id": "vivres-epuises",
@@ -5442,7 +5479,21 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "valeursDuSiege": {
+      "reserveJours": 28,
+      "faimJours": 2,
+      "pillageSemaines": 4,
+      "redditionJours": {
+        "libreSortie": 7,
+        "prisonniers": 0,
+        "pillage": -4
+      },
+      "secoursJours": 14,
+      "assautJours": 7,
+      "maladiePct": 5,
+      "maladieHiverPct": 10
+    }
   },
   {
     "id": "peser-sur-un-conseil",
@@ -5467,7 +5518,7 @@
       "page": 87,
       "note": "EERC 100 l.63"
     },
-    "maison": "Un héros gagne une voix du conseil d’une ville, ou celle de son seigneur, par un Test réussi : elle soutient alors l’issue qu’il défend. Un siège à plusieurs vote d’un bloc, et qui parle pour lui l’engage en tête-à-tête. Chaque Test de Charme ou d’Intimidation, réussi ou non, rend le suivant plus dur d’un cran ; à la quatrième tentative, la voix est hostile et n’écoute plus. Elle oublie une tentative par tour de campagne. L’écart de Statut avec elle compte (LDB 08 l.57-73). La Difficulté du conseil (EERC 100 l.63) tient lieu, aux deux éditions, du Calme que CRB 028 l.34 oppose au Charme. Un pot-de-vin versé et un mensonge cru ne durcissent rien ; un mensonge démasqué rend la voix hostile aussitôt ; une voix hostile ne prend plus que l’argent d’un prix qu’elle a déjà dit.",
+    "maison": "Un héros gagne une voix du conseil d’une ville, ou celle de son seigneur, par un Test réussi : elle soutient alors l’issue qu’il défend. Un siège à plusieurs vote d’un bloc, et qui parle pour lui l’engage en tête-à-tête. Chaque Test de Charme ou d’Intimidation, réussi ou non, rend le suivant plus dur d’un cran ; à la quatrième tentative, la voix est hostile et n’écoute plus. Elle oublie une tentative par tour de campagne. L’écart de Statut avec elle compte (LDB 08 l.57-73). La Difficulté du conseil (EERC 100 l.63) tient lieu, aux deux éditions, du Calme que CRB 028 l.34 oppose au Charme. Un pot-de-vin versé et un mensonge cru ne durcissent rien ; un mensonge démasqué rend la voix hostile aussitôt ; une voix hostile ne prend plus que l’argent d’un prix qu’elle a déjà dit. Un notable a 35 à ses Caractéristiques et 45 à ses Compétences. Un siège se brigue au Statut d’un conseiller, Argent 3 ; son élection dure seize jours, et un élu propose une affaire tous les trente-deux jours au plus. Quand l’humeur des habitants tombe à 25 ou moins, un élu de la partie remet son siège en jeu.",
     "tests": [
       {
         "id": "charme",
@@ -5541,7 +5592,49 @@
           }
         }
       }
-    ]
+    ],
+    "habitsDesVoix": {
+      "parTheme": {
+        "commerce": {
+          "id": "marchand"
+        },
+        "foi": {
+          "id": "pretre"
+        },
+        "humbles": {
+          "id": "artisan"
+        },
+        "ordre": {
+          "id": "juriste"
+        },
+        "defense": {
+          "id": "soldat"
+        }
+      },
+      "autre": {
+        "id": "noble"
+      }
+    },
+    "valeursDuConseil": {
+      "statutDuSeigneur": {
+        "tier": "or",
+        "standing": 3
+      },
+      "statutDuConseiller": {
+        "tier": "argent",
+        "standing": 3
+      },
+      "valeurDeCaracteristique": 35,
+      "valeurDeCompetence": 45,
+      "tentatives": 4,
+      "electionJours": 16,
+      "propositionJours": 32,
+      "humeurDeRenvoi": 25,
+      "statutDUnOuvrier": {
+        "tier": "bronze",
+        "standing": 3
+      }
+    }
   },
   {
     "id": "parler-en-public",
@@ -6625,7 +6718,19 @@
       }
     ],
     "penaliteDEchec": "caracteristiques",
-    "chuteSansCritique": false
+    "chuteSansCritique": false,
+    "premierEchec": {
+      "froid": [
+        "capacite-de-tir",
+        "agilite",
+        "dexterite"
+      ],
+      "chaleur": [
+        "intelligence",
+        "force-mentale"
+      ]
+    },
+    "malusDEchec": -10
   },
   {
     "id": "fractures",
@@ -6771,7 +6876,16 @@
             "id": "resistance"
           },
           "difficulty": "intermediaire"
-        }
+        },
+        "echec": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ]
       }
     ]
   },
@@ -7128,7 +7242,11 @@
         },
         "allure": "course"
       }
-    ]
+    ],
+    "metresParPoint": {
+      "marche": 2,
+      "course": 4
+    }
   },
   {
     "id": "course",
@@ -7578,7 +7696,13 @@
           }
         }
       }
-    ]
+    ],
+    "allongeDuSaut": {
+      "aLaReussiteCm": 15,
+      "parDRCm": 30,
+      "auPlusM": 2
+    },
+    "maison": "LDB 15 l.76 ne borne pas le saut : on n’en tente pas un de plus de deux mètres au-delà du saut sans Test."
   },
   {
     "id": "escalade",
@@ -7589,7 +7713,7 @@
       "page": 165,
       "note": "LDB 15 l.53-57"
     },
-    "maison": "Le livre ne dit pas ce que devient un grimpeur entre deux Tours : il reste à sa hauteur, sans pouvoir marcher, et tombe de cette hauteur s’il meurt ou subit un État qui fait lâcher prise. Ranger son arme pour libérer ses mains est le changement de set gratuit du Tour.",
+    "maison": "Le livre ne dit pas ce que devient un grimpeur entre deux Tours : il reste à sa hauteur, sans pouvoir marcher, et tombe de cette hauteur s’il meurt ou subit un État qui fait lâcher prise. Ranger son arme pour libérer ses mains est le changement de set gratuit du Tour. Le livre ne dit pas non plus ce que coûte un Test d’Escalade raté : à −4 DR ou moins, ou sur une Maladresse, le grimpeur tombe depuis son dernier appui (MyEdO/game#4188, 2026-11-22).",
     "descRef": {
       "book": "livre-de-base",
       "ch": "15",
@@ -7667,7 +7791,8 @@
           }
         ]
       }
-    ]
+    ],
+    "drDeChute": -4
   },
   {
     "id": "nage",
@@ -9773,7 +9898,18 @@
           ]
         }
       }
-    ]
+    ],
+    "valeursDeLaPoursuite": {
+      "auPlusPres": 1,
+      "avanceConfortable": 4,
+      "auPlusLoin": 8,
+      "semee": 10,
+      "avanceSousLeCoup": 3,
+      "avanceSansCoup": 1,
+      "drDuCoupRecu": 2,
+      "drDeLaGene": -1,
+      "drDecisifs": 6
+    }
   },
   {
     "id": "exposition-hydrique",
@@ -11161,6 +11297,10 @@
       "book": "mer-des-griffes",
       "page": 130,
       "note": "MDG 79 l.11"
+    },
+    "joursEntreEvenements": {
+      "n": 1,
+      "sides": 10
     }
   },
   {
@@ -11185,6 +11325,10 @@
       "book": "mer-des-griffes",
       "page": 130,
       "note": "MDG 79 l.50"
+    },
+    "heuresAvantLEvenement": {
+      "n": 2,
+      "sides": 10
     }
   },
   {
@@ -11209,6 +11353,42 @@
       "book": "livre-de-base",
       "page": 192,
       "note": "LDB 22 l.5"
+    }
+  },
+  {
+    "id": "activites-d-intermede",
+    "type": "regles",
+    "label": "Activités (Entre deux aventures)",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "activites",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4a157fd1b5af69c2"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 195,
+      "note": "LDB 23 l.5"
+    },
+    "alsoIn": [
+      {
+        "book": "core-rulebook-5e",
+        "page": 196,
+        "note": "CRB 048 l.5",
+        "quote": "You may choose one Endeavour per week if you are not adventuring, up to a maximum of three Endeavours in each period of downtime."
+      }
+    ],
+    "rythmeDesActivites": {
+      "parSemaine": 1,
+      "plafond": 3
     }
   },
   {
@@ -12575,6 +12755,7 @@
           },
           "drParPoint": 5,
           "difficulty": "accessible",
+          "minutes": 60,
           "when": {
             "kind": "any",
             "of": [
@@ -13809,7 +13990,14 @@
       "book": "deft-steps-light-fingers",
       "page": 52,
       "note": "DSLF 052 l.5"
-    }
+    },
+    "seuilsDeQualite": [
+      1,
+      3,
+      7,
+      9,
+      10
+    ]
   },
   {
     "id": "evolution-des-contacts",
@@ -13833,7 +14021,8 @@
       "book": "deft-steps-light-fingers",
       "page": 53,
       "note": "DSLF 053 l.5"
-    }
+    },
+    "evolutionJours": 90
   },
   {
     "id": "humeur-des-nains",
@@ -13929,7 +14118,12 @@
       "book": "deft-steps-light-fingers",
       "page": 92,
       "note": "DSLF 084 l.11"
-    }
+    },
+    "paliersDuGuet": {
+      "renfortPct": 150,
+      "creuxPct": 50
+    },
+    "maison": "Le livre ne compte pas les hommes d’un Guet. Où le jeu les compte, sa présence monte d’un point à une fois et demie de son complet, baisse d’un point sous le complet et de deux sous la moitié (MyEdO/game#7672)."
   },
   {
     "id": "table-de-presence-du-guet",
@@ -14561,6 +14755,14 @@
           "difficulty": "intermediaire"
         }
       }
+    ],
+    "rangees": [
+      {
+        "id": "reperage",
+        "label": "Embuscade de hors-la-loi",
+        "dr": 2,
+        "famille": "jet"
+      }
     ]
   },
   {
@@ -14620,7 +14822,40 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "eclaireursDuTour": {
+      "drDeLaPoursuite": -6,
+      "drSansNouvelle": -4,
+      "cransDUneAutreRace": 2,
+      "hommesPourEclairer": 3,
+      "partDUneNouvelle": {
+        "num": 1,
+        "den": 3
+      },
+      "partsDuMensonge": [
+        {
+          "num": 1,
+          "den": 3
+        },
+        {
+          "num": 1,
+          "den": 2
+        },
+        {
+          "num": 2,
+          "den": 1
+        },
+        {
+          "num": 3,
+          "den": 1
+        }
+      ],
+      "decouverteParSemaine": {
+        "guet": 20,
+        "sans": 5
+      },
+      "fauxRapportPct": 50
+    }
   },
   {
     "id": "suivre-une-bande",
@@ -16582,7 +16817,11 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "captivite": {
+      "ranconSemaines": 4,
+      "ranconDOrSemaines": 12
+    }
   },
   {
     "id": "loyaute-des-chefs",
@@ -16641,7 +16880,18 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "semainesPourDebaucher": 4,
+    "appelDUnChef": {
+      "donnesPct": 25,
+      "gardesPct": 50
+    },
+    "hommesDuPartant": {
+      "partPct": 50,
+      "parDRPct": 10,
+      "auMoinsPct": 10
+    },
+    "vacanceSemaines": 1
   },
   {
     "id": "compagnies-franches",
@@ -16666,7 +16916,7 @@
       "page": 42,
       "note": "AA 21 l.5"
     },
-    "maison": "Une compagnie de mercenaires se loue avec son capitaine et ses hommes pour huit semaines. Qui l’engage verse une semaine d’avance, et autant pour la licence là où un seigneur ou une ville la vend (AA 21 l.35-39), puis la paie chaque jour, membres compris ; une faction s’acquitte toujours. Le seigneur du lieu refuse la licence à ses ennemis. Le contrat se prolonge dans ses deux dernières semaines. Sans solde deux jours, elle passe à l’ennemi. À vendre depuis une semaine, un ennemi de son employeur l’achète (AA 19 l.11). Libre deux semaines, la maison noble la plus proche qui a une rivale et n’en paie pas déjà une l’engage. Au service d’un joueur, elle marche et se bat avec lui. Un héros qui l’a rejointe peut en prendre la tête : sans capitaine, sur un Test, sans Test s’il était son ami ; ou, après quatre semaines, en défiant le capitaine, et perdre le chasse.",
+    "maison": "Une compagnie de mercenaires se loue avec son capitaine et ses hommes pour huit semaines. Qui l’engage verse une semaine d’avance, et autant pour la licence là où un seigneur ou une ville la vend (AA 21 l.35-39), puis la paie chaque jour, membres compris ; une faction s’acquitte toujours. Le seigneur du lieu refuse la licence à ses ennemis. Le contrat se prolonge dans ses deux dernières semaines. Sans solde deux jours, elle passe à l’ennemi. À vendre depuis une semaine, un ennemi de son employeur l’achète (AA 19 l.11). Libre deux semaines, la maison noble la plus proche qui a une rivale et n’en paie pas déjà une l’engage. Au service d’un joueur, elle marche et se bat avec lui. Un héros qui l’a rejointe peut en prendre la tête : sans capitaine, sur un Test, sans Test s’il était son ami ; ou, après quatre semaines, en défiant le capitaine, et perdre le chasse. Le groupe qui peut succéder à un capitaine disparu a une semaine pour le faire, avant qu’un autre ne soit nommé.",
     "tests": [
       {
         "id": "commander",
@@ -16701,7 +16951,14 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "delaisDuContrat": {
+      "contratSemaines": 8,
+      "prolongationSemaines": 2,
+      "defiSemaines": 4,
+      "successionSemaines": 1,
+      "offreSemaines": 2
+    }
   },
   {
     "id": "diplomatie",
@@ -16726,7 +16983,7 @@
       "page": 277,
       "note": "LDB 54 l.84-86"
     },
-    "maison": "Au tour de campagne, une Entente chiffrée dit ce que chaque faction pense de chaque autre. Elle part de la relation du catalogue et bouge avec leurs actes, une fois par semaine. Une faction et une autre, ou la compagnie d’un joueur, passent une trêve, un tribut, un contrat d’épée, une alliance ou un mariage, une proposition par semaine et par partie. Trêve et alliance demandent à une compagnie de mener des hommes en nombre. La garde d’un lieu ne se demande pas : une maison noble la propose à qui elle estime. Est acceptée celle dont l’Entente vaut ce que l’accord demande, 10 points de plus par doublement de force de qui propose, deux au plus, et par ennemi commun en guerre. Une Faveur promise emporte une trêve, une alliance ou un contrat qu’on vient de refuser ; la rompre trahit l’accord. Ce qui est dû se verse toutes les quatre semaines, avec ce qui a manqué ; deux manques de suite valent une trahison. Trahir fait tomber l’Entente des deux côtés et ternit le nom du traître partout. Une trêve et un contrat finissent d’eux-mêmes à leur terme. Des autres, après huit semaines, qui ne doit rien peut reprendre sa parole, et rend le lieu qu’on lui a confié.",
+    "maison": "Au tour de campagne, une Entente chiffrée dit ce que chaque faction pense de chaque autre. Elle part de la relation du catalogue et bouge avec leurs actes, une fois par semaine. Une faction et une autre, ou la compagnie d’un joueur, passent une trêve, un tribut, un contrat d’épée, une alliance ou un mariage, une proposition par semaine et par partie. Trêve et alliance demandent à une compagnie de mener des hommes en nombre. La garde d’un lieu ne se demande pas : une maison noble la propose à qui elle estime. Est acceptée celle dont l’Entente vaut ce que l’accord demande, 10 points de plus par doublement de force de qui propose, deux au plus, et par ennemi commun en guerre. Une Faveur promise emporte une trêve, une alliance ou un contrat qu’on vient de refuser ; la rompre trahit l’accord. Ce qui est dû se verse toutes les quatre semaines, avec ce qui a manqué ; deux manques de suite valent une trahison. Trahir fait tomber l’Entente des deux côtés et ternit le nom du traître partout. Une trêve et un contrat finissent d’eux-mêmes à leur terme. Des autres, après huit semaines, qui ne doit rien peut reprendre sa parole, et rend le lieu qu’on lui a confié. Une proposition refusée ne se refait pas avant quatre semaines. Une faction dont l’Entente atteint 60 n’accepte plus de présent. Celle que le jeu mène offre une trêve à une ennemie deux fois plus forte qu’elle, un tribut à une quatre fois plus forte ; elle ne propose une garde ou un contrat à une compagnie que si l’Entente passe de 10 points ce que l’accord demande ; et elle trahit, après huit semaines, une rivale ou pire trois fois plus faible qu’elle.",
     "tests": [
       {
         "id": "negocier",
@@ -16744,7 +17001,22 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "valeursDesAccords": {
+      "echeanceSemaines": 4,
+      "refusSemaines": 4,
+      "ruptureSemaines": 8,
+      "manquesAdmis": 2,
+      "pasDEntente": 10,
+      "doublements": 2,
+      "ententeAcquise": 60,
+      "forceDuTraitre": 3,
+      "forcePourUneTreve": 2,
+      "forcePourUnTribut": 4,
+      "premierPas": 10,
+      "hommesUnSur": 10,
+      "soldeAuMoinsSous": 240
+    }
   },
   {
     "id": "calendrier-elfique",
@@ -17902,7 +18174,8 @@
       "book": "livre-de-base",
       "page": 309,
       "note": "LDB 75 l.5-7"
-    }
+    },
+    "travauxParSemaine": 24
   },
   {
     "id": "pacte-avec-slaanesh",
@@ -18351,7 +18624,12 @@
       "book": "mer-des-griffes",
       "page": 125,
       "note": "MDG 75 l.5-8"
-    }
+    },
+    "scorbut": {
+      "joursDuMois": 30,
+      "joursDeSoupe": 15
+    },
+    "maison": "MDG 75 l.29 fait tester le scorbut « pour chaque mois passé sans nourriture correcte », sans compter les jours de ce mois : trente. Il rend le Test Facile à qui mange « régulièrement » de la soupe de chou fermenté, sans dire combien : au moins la moitié de ces jours (#4243)."
   },
   {
     "id": "activites-de-voyage",
@@ -18572,7 +18850,16 @@
             "id": "resistance"
           },
           "difficulty": "difficile"
-        }
+        },
+        "echec": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ]
       }
     ]
   },
@@ -18914,6 +19201,365 @@
         }
       ],
       "maison": "Le livre compte de cinq minutes à trois heures par piège : qui tient un lieu ou tend une embuscade a eu le temps d’en poser un par piégeur. La fosse fait 2 mètres. Le petit espace que l’on fouille fait 4 mètres autour de soi. La lame ajoute ses Dégâts sans la Force du piégeur."
+    }
+  },
+  {
+    "id": "nuit-a-l-auberge",
+    "type": "regles",
+    "label": "Nuit à l’auberge",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "66",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nourriture-boisson-et-hebergement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "23a6d4b6e138a71b"
+        },
+        {
+          "kind": "blocs",
+          "sec": "nourriture-boisson-et-hebergement",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "23a808c76ef1711c"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 302,
+      "note": "LDB 66 l.5, l.28 ; TAV 18 l.29-31"
+    },
+    "nuitALAuberge": {
+      "qualities": {
+        "pietre": {
+          "prixPct": 50,
+          "courantePct": 10
+        },
+        "normale": {
+          "prixPct": 100,
+          "courantePct": 0
+        },
+        "grande": {
+          "prixPct": 200,
+          "courantePct": 0
+        }
+      },
+      "chambres": {
+        "chambre": {
+          "lits": 2,
+          "prixPct": 100
+        },
+        "grande": {
+          "lits": 4,
+          "prixPct": 200
+        },
+        "belle": {
+          "lits": 2,
+          "prixPct": 200
+        }
+      }
+    }
+  },
+  {
+    "id": "creer-un-personnage",
+    "type": "regles",
+    "label": "Créer un personnage",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "determiner-les-caracteristiques",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "40078b3ddef769be"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 33,
+      "note": "LDB 06 l.21-25, l.143, l.168, l.219, l.262 ; LDB 04 l.91 ; LDB 05 l.210-211 ; ADE II 18 l.9 ; CRB 006 l.7 ; CRB 008 l.59 ; CRB 013 l.11-13 ; CRB 014 l.11-17 ; CRB 015 l.12, l.29 ; CRB 016 l.15-21, l.69"
+    },
+    "creationDUnPersonnage": {
+      "4e": {
+        "especeTiree": {
+          "px": 20
+        },
+        "premiereCarriere": {
+          "px": 50
+        },
+        "troisCarrieres": {
+          "px": 25
+        },
+        "jetsGardes": {
+          "px": 50
+        },
+        "jetsReassignes": {
+          "px": 25
+        },
+        "signeAstral": {
+          "px": 25
+        },
+        "jetsDeCarriere": 3,
+        "augmentationsDeCarriere": 5,
+        "destinDesPremiersTirages": 0,
+        "bourse": {
+          "gold": 0,
+          "silver": 0,
+          "brass": 0
+        },
+        "points": {
+          "total": 100,
+          "min": 4,
+          "max": 18
+        },
+        "competencesDEspece": {
+          "plus5": 3,
+          "plus3": 3
+        },
+        "competencesDeCarriere": {
+          "quota": 40,
+          "plafond": 10,
+          "pas": 1
+        }
+      },
+      "5e": {
+        "especeTiree": {
+          "fortune": 1
+        },
+        "premiereCarriere": {
+          "dotations": 2
+        },
+        "troisCarrieres": {
+          "dotations": 1
+        },
+        "jetsGardes": {
+          "bonusDeCarriere": 6
+        },
+        "jetsReassignes": {
+          "bonusDeCarriere": 3
+        },
+        "jetsDeCarriere": 3,
+        "augmentationsDeCarriere": 0,
+        "destinDesPremiersTirages": 1,
+        "bourse": {
+          "gold": 2,
+          "silver": 10,
+          "brass": 20
+        },
+        "points": {
+          "total": 100,
+          "min": 4,
+          "max": 16
+        },
+        "competencesDEspece": {
+          "plus5": 5,
+          "plus3": 0
+        },
+        "competencesDeCarriere": {
+          "quota": 40,
+          "plafond": 15,
+          "pas": 5
+        }
+      }
+    }
+  },
+  {
+    "id": "completer-une-carriere",
+    "type": "regles",
+    "label": "Compléter une Carrière",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "completer-une-carriere",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "eaf475f2a730fbfd"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 48,
+      "note": "LDB 07 l.124-131 ; AA 10 l.30 ; VDM 14 l.37"
+    },
+    "completerUneCarriere": {
+      "nombreDeCompetences": 8,
+      "augmentationsParNiveau": 5
+    }
+  },
+  {
+    "id": "traits-d-un-familier",
+    "type": "regles",
+    "label": "Traits d’un Familier animal",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-talents-creature-traits",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "17b2133de595a602"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 81,
+      "note": "ADE3 71 l.5"
+    },
+    "pxDUnTrait": 100
+  },
+  {
+    "id": "avantage-initial",
+    "type": "regles",
+    "label": "Avantage initial",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "remplir-les-reserves-d-avantages-des-le-depart",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "59fd40bf48499e88"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 135,
+      "note": "AA 84 l.47-63"
+    },
+    "avantageInitial": {
+      "manoeuvrabilite": 2,
+      "menace": {
+        "dangereuse": 1,
+        "tresDangereuse": 3,
+        "extreme": 5
+      },
+      "surnombre": {
+        "plus": 1,
+        "double": 2,
+        "triple": 3
+      },
+      "surprise": 2,
+      "terrain": {
+        "leger": 1,
+        "lourd": 2
+      }
+    }
+  },
+  {
+    "id": "vitesse-de-voyage",
+    "type": "regles",
+    "label": "Vitesse de voyage",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "043",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vitesse-de-voyage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c65bd9ad5254fcf8"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25,
+      "note": "EDOC 043 l.5-9"
+    },
+    "alluresDeVoyage": {
+      "pas": {
+        "kmhParPoint": 1.5,
+        "heures": 12,
+        "parBonus": 0
+      },
+      "trot": {
+        "kmhParPoint": 2.5,
+        "heures": 0,
+        "parBonus": 1
+      },
+      "galop": {
+        "kmhParPoint": 3,
+        "heures": 0,
+        "parBonus": 0.5
+      }
+    }
+  },
+  {
+    "id": "lignes-de-grappin",
+    "type": "regles",
+    "label": "Lignes de grappin",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "une-attaque-pirate",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "4e3a8dd12dbe9848"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 83,
+      "note": "MSRC 43 l.70"
+    },
+    "roundsDuRapprochement": 4
+  },
+  {
+    "id": "planches-d-abordage",
+    "type": "regles",
+    "label": "Planches d’abordage",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "65",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "course-poursuite",
+          "secOcc": 1,
+          "b0": 19,
+          "b1": 19,
+          "sum": "1033632728baf8da"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 110,
+      "note": "MDG 65 l.68"
+    },
+    "maison": "MDG 65 l.68 fait suivre la collision d’un abordage sans dire par où l’on passe : trois planches au plus, à trois cases au moins l’une de l’autre.",
+    "planchesDAbordage": {
+      "auPlus": 3,
+      "ecartCases": 3
     }
   }
 ]

@@ -38,9 +38,9 @@ export const libelleDePeriode = (tousLes: PeriodeDHorloge): string => {
 };
 
 /** Le moment d'un effet déclenché : la période de l'effet d'horloge, sinon le nom de son déclencheur. */
-export const momentLabel = ({ trigger, tousLes, uneFois }: TriggeredEffect): string => {
+export const momentLabel = ({ trigger, tousLes, once }: TriggeredEffect): string => {
   if (!estPeriodeDHorloge(tousLes)) return libelleDeValeur(effectTriggerSchema, trigger);
-  return uneFois && 'minutes' in tousLes ? t('codex.periode.uneFois', { n: tousLes.minutes }) : libelleDePeriode(tousLes);
+  return once && 'minutes' in tousLes ? t('codex.periode.uneFois', { n: tousLes.minutes }) : libelleDePeriode(tousLes);
 };
 
 /** L'en-tête d'un effet déclenché : son moment et ce qui le filtre (type d'attaque, État psychologique, Caractéristique ou Compétences du Test, Sorts), puis la cible de son effet. */

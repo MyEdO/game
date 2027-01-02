@@ -2,7 +2,7 @@
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { Combatant } from '../../engine/types';
+import { type EffectSource, Combatant } from '../../engine/types';
 import { effectiveChar } from '../../engine/characteristics';
 import { sortDesVoisins } from '../../engine/testDeMagie';
 import { garanti } from '../../lib/garanti';
@@ -264,6 +264,9 @@ export function meilleureOption<O>(caster: Combatant, options: readonly O[], flo
   const valeur = (o: O): number => valeurDesEffets(caster, effetsDecides(caster, flowDe(o), sujets, entier), sujets, entier);
   return garanti(maxBy(options, valeur)?.item ?? options[0], 'choix', 'option ouverte');
 }
+
+/** L'option que l'automate prend parmi les `payables` d'un choix joué sur `cible` : d'un sort, d'une Prière ou d'une action, celle qui vaut le plus (`meilleureOption`) ; d'une réaction offerte, la première. SOURCE UNIQUE de l'estimation et du jeu. #3045 */
+export const optionDeLAutomate = <O>(genre: EffectSource['kind'] | undefined, auteur: Combatant, payables: readonly O[], flowDe: (o: O) => Flow | undefined, cible: Combatant, lieu: Lieu | undefined, cat: Catalogue): O | undefined => (payables.length && (genre === 'sort' || genre === 'priere' || genre === 'action') ? meilleureOption(auteur, payables, flowDe, [cible], { refEnemy: effectivelyHostile(auteur, cible) ? cible : null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, lieu }) : payables[0]);
 
 const porteUnChoix = (flow: FlowDeSort): boolean => !walkFlow(flow, (n) => (n.kind === 'choix' ? 'stop' : undefined));
 

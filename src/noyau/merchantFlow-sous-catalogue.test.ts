@@ -19,6 +19,13 @@ import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { barterQuote } from './troc';
 import { emptyScene } from './monde/sceneNeuve';
 
+const REGLES_DU_MARCHE: LivreDeTest['reglesOptionnelles.json'] = [
+  { type: 'reglesOptionnelles', id: 'marchandage-gagne-pct', label: 'Marchandage gagné', citation: 'LDB 59 l.43', group: 'Marché', kind: 'param', default: 10, min: 0, max: 100 },
+  { type: 'reglesOptionnelles', id: 'marchandage-stupefiant-pct', label: 'Marchandage Stupéfiant', citation: 'LDB 59 l.43', group: 'Marché', kind: 'param', default: 10, min: 0, max: 100 },
+  { type: 'reglesOptionnelles', id: 'marchandage-negociateur-pct', label: 'Négociateur', citation: 'LDB 10 l.814', group: 'Marché', kind: 'param', default: 10, min: 0, max: 100 },
+  { type: 'reglesOptionnelles', id: 'vente-sans-marchandage-pct', label: 'Vente sans Marchandage', citation: 'LDB 59 l.54', group: 'Marché', kind: 'param', default: 50, min: 0, max: 100 },
+  { type: 'reglesOptionnelles', id: 'marche-baisses-de-prix-max', label: 'Baisses de prix', citation: 'LDB 59 l.60', group: 'Marché', kind: 'param', default: 4, min: 0, max: 100 },
+];
 const OBJET_CEDE = 'bien-cede-du-marchand-temoin';
 const OBJET_ACQUIS = 'bien-acquis-du-marchand-temoin';
 const QUALITE = 'qualite-du-marchand-temoin';
@@ -34,6 +41,7 @@ function catalogueDuMarche(prix: number, polarite: 'atout' | 'defaut', rapport: 
   const livreDesQualites = catalogueDeTest({ 'qualities.json': qualites });
   const qualite = jugerSousCatalogue(livreDesQualites, () => qualityRefSchema.parse({ id: QUALITE }));
   return catalogueDeTest({
+    'reglesOptionnelles.json': REGLES_DU_MARCHE,
     'qualities.json': qualites,
     'trappings.json': [
       {
@@ -124,6 +132,7 @@ describe('un lot entamé se vend pour ses unités (LDB 62 l.113, MyEdO/game#5571
   const BUTIN = 'butin-du-marchand-temoin';
   const commun = { type: 'trappings' as const, accord: 'masculin' as const, qualities: [], availability: 'commune' as const, source: sourceObjet };
   const cat = catalogueDeTest({
+    'reglesOptionnelles.json': REGLES_DU_MARCHE,
     'trappings.json': [
       { ...commun, id: MUNITION, label: 'Munition', categorie: 'ammunition', subType: null, packSize: 12, price: { gold: 0, silver: 0, brass: 120 } },
       { ...commun, id: OBJET_CEDE, label: 'Objet', categorie: 'trapping', subType: null, price: { gold: 0, silver: 0, brass: 120 } },

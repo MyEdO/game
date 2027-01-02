@@ -143,8 +143,8 @@ export function releverLesCadences(get: Get): ReturnType<typeof porteursDeLHorlo
 }
 
 /** L'effet `e` d'un objet expose-t-il son porteur à une Influence corruptrice, à une période en minutes qui revient ? Il en rend les minutes. PUR. */
-const minutesDExposition = ({ trigger, tousLes, uneFois, source, flow }: TriggeredEffect): number | undefined =>
-  (trigger === 'onHorloge' && !uneFois && source?.kind === 'objet' && estPeriodeDHorloge(tousLes) && 'minutes' in tousLes && flowPorteUneOp(flow, (o) => o.op === 'corruptionExposure') ? tousLes.minutes : undefined);
+const minutesDExposition = ({ trigger, tousLes, once, source, flow }: TriggeredEffect): number | undefined =>
+  (trigger === 'onHorloge' && !once && source?.kind === 'objet' && estPeriodeDHorloge(tousLes) && 'minutes' in tousLes && flowPorteUneOp(flow, (o) => o.op === 'corruptionExposure') ? tousLes.minutes : undefined);
 
 /** Le nom de l'objet que porte `h` et qui l'expose à une Influence corruptrice (`minutesDExposition`). LDB 19 l.61 ; CRB 043 l.43 */
 export const objetQuiExpose = (s: Parameters<typeof sourcesACadence>[0], h: Combatant): string | undefined =>
@@ -161,13 +161,13 @@ function repereDeLaSource(h: Combatant, sources: ReadonlyMap<string, TriggerSour
 }
 
 /** Les échéances que `h` franchit en `minutes` depuis l'heure courante, dans l'ordre de ses `sources`. Une source du corps sans
- *  repère compte depuis l'origine du calendrier : celle d'une coque au mouillage (`rebatieALaLecture`). Un effet `uneFois` n'a que la première. */
+ *  repère compte depuis l'origine du calendrier : celle d'une coque au mouillage (`rebatieALaLecture`). Un effet `once` n'a que la première. */
 function echeancesDuPorteur(get: Get, { h, sources }: ReturnType<typeof porteursDeLHorloge>[number], minutes: number): EcheanceDHorloge[] {
   const { gameTime, catalogue } = get();
   return [...sources].flatMap(([cle, { actif, effects }]) => effects.flatMap((e, rang) => {
     if (e.trigger !== 'onHorloge' || !estPeriodeDHorloge(e.tousLes)) return [];
     const repere = repereDeLaSource(h, sources, cle, e) ?? (actif ? undefined : 0);
-    const derniere = e.uneFois && 'minutes' in e.tousLes ? (repere ?? gameTime) + e.tousLes.minutes : Infinity;
+    const derniere = e.once && 'minutes' in e.tousLes ? (repere ?? gameTime) + e.tousLes.minutes : Infinity;
     return echeancesFranchies(gameTime, gameTime + minutes, e.tousLes, repere, catalogue).filter((minute) => minute <= derniere).map((minute) => ({ minute, porteur: h.id, cle, rang }));
   }));
 }

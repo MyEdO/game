@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { flowSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { drunkennessOutcomeSchema } from '../../grammaire/valeurs/enums';
+import { charKeySchema } from '../../grammaire/valeurs/profil';
 import { plageSchema } from '../../grammaire/valeurs/plages';
 import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
@@ -30,12 +31,28 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
 const doc = document(
   'drunkenness',
   famille,
-  { gueuleDeBois: flowSchema },
-  { gueuleDeBois: { label: 'Gueule de bois', hint: 'Jouée sur le porteur à la fin de son Ivresse d’alcool' } },
+  {
+    gueuleDeBois: flowSchema,
+    characteristics: z.array(charKeySchema).min(1),
+    malusParEchec: z.number().int().negative(),
+    echecsComptes: z.number().int().min(1),
+    /** CRB 028 l.212 */
+    echecQuiEnivre: z.number().int().negative().optional(),
+    /** CRB 028 l.214 */
+    heuresApresBoire: z.number().int().positive().optional(),
+  },
+  {
+    characteristics: { label: 'Caractéristiques', hint: 'Celles que pénalise un Test de Résistance à l’alcool échoué' },
+    malusParEchec: { label: 'Malus par échec' },
+    echecsComptes: { label: 'Échecs comptés', hint: 'Au-delà, le malus ne croît plus' },
+    echecQuiEnivre: { label: 'Échec qui enivre (DR)', hint: 'Le DR où un seul verre raté suffit' },
+    heuresApresBoire: { label: 'Durée après le dernier verre (heures)' },
+    gueuleDeBois: { label: 'Gueule de bois', hint: 'Jouée sur le porteur à la fin de son Ivresse d’alcool' },
+  },
   {
     edit: { niche: { categories: { drunkenness: 'entries' } } },
   },
-  { rangee, deDeTirage: true, variantes: ['source', 'desc', 'descRef', 'maison', 'entries', 'gueuleDeBois'] },
+  { rangee, deDeTirage: true, variantes: ['source', 'desc', 'descRef', 'maison', 'entries', 'gueuleDeBois', 'echecQuiEnivre', 'heuresApresBoire'] },
 );
 
 export const schema = doc.schema;

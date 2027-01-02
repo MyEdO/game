@@ -129,7 +129,7 @@ export function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPar
   return (option === 'immuniserALaPsychologie' ? refusDImmunite(s, porteur)
     : refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s))
       ?? (option === 'retirerUnEtat' ? (etat ? undefined : { motif: 'etatNonPorte' }) : s.battle ? undefined : { motif: 'determinationHorsCombat' })
-      ?? (option === 'ignorerLIvresse' && !subitLIvresse(porteur) ? { motif: 'sansMalusDIvresse' } : undefined)) ?? null;
+      ?? (option === 'ignorerLIvresse' && !subitLIvresse(porteur, catalogueDu(s)) ? { motif: 'sansMalusDIvresse' } : undefined)) ?? null;
 }
 
 /** L'offre de la Détermination dans la fenêtre d'un jet : contre la Psychologie qui s'y joue, le porteur, chacun fermé par

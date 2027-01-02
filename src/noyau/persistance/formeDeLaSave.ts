@@ -27,7 +27,7 @@ import { siteDuLieuSchema } from '../../data/schemas/grammaire/sites';
 import { caractereDeChefSchema } from '../../data/schemas/grammaire/jauge';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rangeeDeSite } from '../../data/schemas/catalogue/sites';
-import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
+import { rangeeDUneTable } from '../../data/schemas/catalogue/effectTables';
 import { effectTableDie, findEffectTableById } from '../../data/schemas/catalogue/effectTables';
 import { facesDuDe } from '../../engine/tables';
 import { dayIndex } from '../../engine/clock';
@@ -358,7 +358,7 @@ const entrepriseSchema = z.strictObject({
 /** L'Entreprise `e` porte-t-elle une suite dont la rangée n'est d'aucune table du catalogue, dont la table `apres` n'y est
  *  pas, ou dont le tireur, comme celui d'une Source inventée, n'est pas son investisseur ? ADE3 17 l.37 ; ADE3 18 l.31 */
 const suitesRefusees = (e: z.output<typeof entrepriseSchema>, cat: Catalogue): boolean =>
-  (e.suites ?? []).some((x) => !rangeesNommees(cat).some((r) => r.rangee.id === x.rangee)
+  (e.suites ?? []).some((x) => !rangeeDUneTable(x.rangee, cat)
     || ('apres' in x ? !entreeDe('effectTables', x.apres, cat) : !(x.heroId in e.investi)))
   || (e.sourcesInventees ?? []).some((x) => x.heroId !== undefined && !(x.heroId in e.investi));
 

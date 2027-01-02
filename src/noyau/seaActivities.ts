@@ -3,7 +3,7 @@ import { nombreDInscrits } from './registresDuBord';
 import { activityById, activitiesFor, specsAuTest } from '../engine/activities';
 import { travelActivitySpec, travelActivitySpecs, type ActivityDef } from '../engine/equipageDEtape';
 import { testDeclare, travailDeMer } from '../engine/resolutionDActivite';
-import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
+import { activiteDeLEtape, appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { pushStep } from './cascade';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
@@ -684,10 +684,9 @@ export const TABLES = {
      *  pas de RNG) depuis `meta.activityId` et applique l'issue de l'Activité au jet DÉJÀ résolu
      *  (`appliquerIssueActivite`, source unique terre et mer). */
     'merActiviteGenerique': entrepris((get, set, step, hero) => {
-      if (!step.result || !hero) return;
-      const def = step.meta?.activityId !== undefined ? activityById(step.meta.activityId, get().catalogue) : undefined;
-      const spec = def ? travelActivitySpec(hero, def, { teste: step.teste }, get().catalogue) : null;
-      if (!def || !spec) return;
+      const activite = activiteDeLEtape(get(), step, hero);
+      if (!step.result || !hero || !activite) return;
+      const { def, spec } = activite;
       const { applique } = appliquerIssueActivite(get, set, hero, def, spec, step.result);
       set({ party: [...get().party] });
       return { applique };

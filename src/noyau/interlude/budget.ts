@@ -1,8 +1,9 @@
 import { groupsFor } from '../../engine/groups';
-import { regle } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant, EffectSource } from '../../engine/types';
 import { sourceDuCodex } from '../../engine/types';
+import { garanti } from '../../lib/garanti';
 import { passiveMods, sommeAttrMods } from '../../engine/trauma';
 import { modeleDe } from '../../engine/modeleDeProgression';
 
@@ -13,7 +14,7 @@ import { modeleDe } from '../../engine/modeleDeProgression';
 // ---------------------------------------------------------------------------
 
 /** Les Activités d'un héros par semaine d'interlude, et leur plafond. LDB 23 l.5 ; CRB 048 l.5 */
-export const RYTHME_DES_ACTIVITES = { parSemaine: 1, plafond: 3 } as const;
+export const rythmeDesActivites = (cat: Catalogue) => garanti(entreeDe('regles', 'activites-d-intermede', cat)?.rythmeDesActivites, 'activites-d-intermede', 'rythme des Activités');
 
 /** Les Activités de plus que chaque passif de `h` lui donne à chaque interlude (`attrMod` d'Activités). DPG 34 l.243 */
 export const activitesPassives = (h: Combatant, cat: Catalogue): { delta: number; entite: EffectSource | undefined }[] =>
@@ -29,7 +30,7 @@ function plafondDesActivites(h: Combatant, cat: Catalogue): number | undefined {
 }
 
 /** Le budget d'Activités du héros `h` pour une période de `semaines` semaines : une par semaine, au plus le plafond
- *  (`RYTHME_DES_ACTIVITES`), une de moins quand il doit le devoir elfique de son modèle de progression
+ *  (`rythmeDesActivites`), une de moins quand il doit le devoir elfique de son modèle de progression
  *  (`devoirElfique`), plus celles que donnent ses passifs (`activitesPassives`), au-delà du
  *  plafond. PUR. Sans aucune Activité qui lui soit permise (`permises`, `activitesHorsAccueil`), il n'en a
  *  pas. LDB 23 l.5, l.52-54 ; CRB 048 l.5, l.35-37 ; LSS 40 l.9 ; HEPG 20 l.24 ; DPG 34 l.243 */
@@ -38,7 +39,8 @@ export function budgetDActivites(h: Combatant, semaines: number, permises: reado
   const { groupe, sousRegle, saufSousRegle, semainesMin = 0 } = modeleDe(h).intermede.devoirElfique;
   const devoirElfique = groupsFor({ speciesId: h.species }, cat).includes(groupe)
     && semaines >= semainesMin && (!sousRegle || !!regle(sousRegle, cat)) && !(saufSousRegle && regle(saufSousRegle, cat));
-  const net = Math.min(RYTHME_DES_ACTIVITES.plafond, RYTHME_DES_ACTIVITES.parSemaine * semaines) - (devoirElfique ? 1 : 0)
+  const rythme = rythmeDesActivites(cat);
+  const net = Math.min(rythme.plafond, rythme.parSemaine * semaines) - (devoirElfique ? 1 : 0)
     + activitesPassives(h, cat).reduce((s, { delta }) => s + delta, 0);
   const plafond = plafondDesActivites(h, cat);
   return { budget: Math.min(net, plafond ?? net), devoirElfique, ...(plafond !== undefined && { plafond }) };

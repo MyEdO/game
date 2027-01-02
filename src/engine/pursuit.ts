@@ -20,10 +20,12 @@
  * surface. Ce module est LA source des jugements de poursuite.
  */
 
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import type { Combatant } from './types';
 
-/** Seuil d'évasion terrestre RAW : « Si la Distance atteint 10+, les poursuivants ont perdu leur proie » (l.94). */
-export const PURSUIT_ESCAPE_DISTANCE = 10;
+/** Les Distances et les DR d'une poursuite, à la fiche `poursuite`. LDB 15 l.90-94, l.115 ; CRB 032 l.83, l.112 ; AA 83 l.118-123 */
+export const valeursDeLaPoursuite = (cat: Catalogue) => garanti(entreeDe('regles', 'poursuite', cat)?.valeursDeLaPoursuite, 'poursuite', 'valeurs d’une poursuite');
 
 /** LDB 15 l.94 ; MDG 65 l.11, l.68 */
 export type IssueDePoursuite = 'caught' | 'escaped' | 'abandon';
@@ -33,13 +35,13 @@ export type IssueDePoursuite = 'caught' | 'escaped' | 'abandon';
 export type RuptureDeCombat = { voie: 'avantage'; depense: number } | { voie: 'esquive' } | { voie: 'fuite'; sansCoup: boolean };
 
 /** La Distance d'avance que vaut une rupture à la poursuite simple. AA 83 l.118-123 */
-export const avanceDeRupture = (r: RuptureDeCombat): number =>
-  (r.voie === 'avantage' ? r.depense : r.voie === 'fuite' && !r.sansCoup ? 3 : 1);
-/** Les Distances de départ d'une poursuite, de la proie presque à portée à la proie presque hors de portée. LDB 15 l.90 */
-export const DISTANCES_DE_DEPART = { min: 1, max: 8 } as const;
+export function avanceDeRupture(r: RuptureDeCombat, cat: Catalogue): number {
+  const { avanceSousLeCoup, avanceSansCoup } = valeursDeLaPoursuite(cat);
+  return r.voie === 'avantage' ? r.depense : r.voie === 'fuite' && !r.sansCoup ? avanceSousLeCoup : avanceSansCoup;
+}
 
 /** Issue d'un Round de poursuite selon la Distance courante — SOURCE UNIQUE partagée terrestre/navale. */
-export function pursuitOutcome(distance: number, escapeAt: number = PURSUIT_ESCAPE_DISTANCE): Exclude<IssueDePoursuite, 'abandon'> | 'ongoing' {
+export function pursuitOutcome(distance: number, escapeAt: number): Exclude<IssueDePoursuite, 'abandon'> | 'ongoing' {
   if (distance <= 0) return 'caught';
   if (distance >= escapeAt) return 'escaped';
   return 'ongoing';
@@ -54,9 +56,6 @@ export type FacteurDePoursuite = (typeof FACTEURS_DE_POURSUITE)[number];
 export function obstaclesAFranchir(facteurs: number, coureurs: number): number {
   return facteurs === 0 ? coureurs : facteurs < FACTEURS_DE_POURSUITE.length ? Math.ceil(coureurs / 2) : 1;
 }
-
-/** Les DR qui concluent le Test opposé d'une poursuite, et ceux de la réussite qui laisse du temps à un autre. CRB 032 l.83, l.112 */
-export const DR_DECISIFS = 6;
 
 /** L'issue que donne d'office la vitesse, aux Mouvements des `poursuivis` et des `poursuivants` : le plus lent d'un camp
  *  va au moins deux fois plus vite que le plus rapide de l'autre. CRB 032 l.83 */
@@ -88,9 +87,6 @@ export const meneurDeLaManche = (runners: readonly PursuitRunner[]): PursuitRunn
  *  ou le plus bas des poursuivis (valeur maison, #451). LDB 15 l.93, l.115 */
 export const adversaireAGener = (camp: 'poursuivants' | 'poursuivis', runners: readonly PursuitRunner[]): PursuitRunner | undefined =>
   [...runners].sort((a, b) => (camp === 'poursuivants' ? b.total - a.total : a.total - b.total))[0];
-
-/** Ce que l'Obstacle d'un adversaire ôte au DR de la manche suivante. LDB 15 l.115 */
-export const DR_DE_LA_GENE = -1;
 
 /** Ce qu'une course laisse d'un adversaire qu'elle hébergeait : son id de coureur, et les champs qui en sortent. */
 export type CoureurSorti = Partial<Combatant> & Pick<Combatant, 'id' | 'movement' | 'wounds'>;

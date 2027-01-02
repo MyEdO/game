@@ -30,7 +30,7 @@ import { EVT, bus } from '../../bus';
 import { membreParId, placeDuHeros } from '../../compagnies';
 import { aSaBarre, garnituresDe } from '../../emplacementsRapides';
 import { poserDansBarre } from '../../dispositionConsole';
-import { markActed } from '../tourPilote';
+import { markActed, marquerLActionJouee } from '../tourPilote';
 import { entiteDAction, evDAction, evDuGeste, journaliser, prolonger } from '../../combatLog';
 import { activeCombatant } from '../arme';
 import { dechargerApresUsage, posteDeLaBataille, rechargeDuTour } from '../../monde/shipPostes';
@@ -233,7 +233,7 @@ export function gestesDEquipement(get: Get, set: Set) {
       const active = inBattleId(get().battle, porteurId);
       if (!active) return;
       active.aiming = false; // une autre action que le tir gâche la visée
-      set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'visiere' } })]) } });
+      marquerLActionJouee(get, set, active, 'detail', 'visiere');
       bus.emit(EVT.SCENE_DIRTY);
     },
     /** Règle les obturateurs de la lampe `uid`, sans Action en combat : le livre n'en demande pas. LDB 74 l.56 ; CRB 100 l.60 */
@@ -327,10 +327,8 @@ export function gestesDEquipement(get: Get, set: Set) {
       const apres = get();
       if (action.consume && entityPickables(apres.scene, ent, apres.flags, objetDuNarratif(apres.campaignNarratif, apres.catalogue), apres.objetsAuSol, apres.catalogue).length === 0) {
         removeEntity(get, set, entityId);
-        set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('objet', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'ramassage' } })]) } });
-      } else {
-        set({ scene: { ...scene }, battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('objet', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'ramassage' } })]) } });
-      }
+      } else set({ scene: { ...scene } });
+      marquerLActionJouee(get, set, active, 'objet', 'ramassage');
       bus.emit(EVT.SCENE_DIRTY);
     },
     // ── Guérison (LDB 09 l.254-269) — soin de Blessures / arrêt d'Hémorragie ──

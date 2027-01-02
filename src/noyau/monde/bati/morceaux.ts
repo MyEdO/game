@@ -132,7 +132,7 @@ export function morceauxDuBati(scene: Scene, decors: DecorsDuBati): MorceauDeBat
     const auLoin = ilot.filter((i) => !ici.has(i)).map((i) => contourAuNiveau(emprises[i], 0, mpc));
     return [
       { ...scene, emprises: emprisesIci, batiments: siens[m].batiments, ...(m > 0 && { quais: undefined, pontons: undefined, fleuve: undefined }) },
-      { auSol: [...siens[m].auSol, ...auLoin], foyers: siens[m].foyers },
+      { auSol: [...siens[m].auSol, ...auLoin], foyers: siens[m].foyers, decoupes: Object.fromEntries(g.flatMap((i) => { const { id } = emprises[i], decoupe = decors.decoupes[id]; return decoupe ? [[id, decoupe]] : []; })) },
       enFace(g, m).filter((e) => !idsVoisins.has(e.id)),
       idsVoisins,
     ];

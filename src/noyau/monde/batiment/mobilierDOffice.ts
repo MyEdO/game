@@ -9,16 +9,16 @@ import type { BatiDUnMorceau } from '../bati/atelierDuMonde';
 import type { Scene } from '../scene';
 import { boutsDesPassages, contourDuGabarit, type Gabarits, type MeubleDuPlan, meublerLaPiece, piecesAMeubler } from './mobilier';
 import type { Point } from './plan';
-import { MEUBLES_D_OFFICE, trainDOffice } from './trainsDeVie';
+import { meublesDOffice, trainDOffice } from './trainsDeVie';
 
 /** Jusqu'où (m), de part et d'autre d'une porte de la rue, aucun meuble ne se pose. */
 const DEVANT_LA_PORTE_M = 0.6;
 
 const gabaritsDe = (ids: readonly string[], cat: Catalogue): Gabarits => tableTotale(ids, (id) => encombrementDuProp(entreeDe('props', id, cat)!));
-/** Les gabarits de `MEUBLES_D_OFFICE`. */
-export const gabaritsDOffice = memoParIdentite((cat: Catalogue): Gabarits => gabaritsDe([...MEUBLES_D_OFFICE], cat));
+/** Les gabarits de `meublesDOffice`. */
+export const gabaritsDOffice = memoParIdentite((cat: Catalogue): Gabarits => gabaritsDe([...meublesDOffice(cat)], cat));
 /** Ceux des meubles sans conduit : une maison que personne n'a décrite a déjà son âtre et sa cheminée. */
-const gabaritsSansConduit = memoParIdentite((cat: Catalogue): Gabarits => gabaritsDe([...MEUBLES_D_OFFICE].filter((id) => !entreeDe('props', id, cat)!.conduit), cat));
+const gabaritsSansConduit = memoParIdentite((cat: Catalogue): Gabarits => gabaritsDe([...meublesDOffice(cat)].filter((id) => !entreeDe('props', id, cat)!.conduit), cat));
 
 /** Un meuble et ce qu'il arrête : son contour au relevé (m) et sa hauteur. */
 export interface MeubleDOffice extends MeubleDuPlan { contour: Point[]; haut: number }
@@ -46,7 +46,7 @@ export function mobilierDOffice(scene: Scene, { batiments, vitres, conduits, por
     let reste: (() => MeubleDuPlan[])[] | undefined;
     const pieces = () => {
       const devant = (portesDe.get(id) ?? []).flatMap(({ x, z, nx, nz, cote, baseM = 0 }) => [-1, 0, 1].map((s) => ({ rue: cote >= 0, p: { x: x + s * nx * DEVANT_LA_PORTE_M, y: z + s * nz * DEVANT_LA_PORTE_M }, y: baseM })));
-      const genes = { passages: [...boutsDesPassages(plan), ...devant], vitres: vitres.get(id) ?? [], conduits: conduitsDe.get(id) ?? [], rue: devant.filter((d) => d.rue).map(({ p }) => p) }, train = trainDOffice(maison, plan.planchers.length === 1), comble = combleHabitable(e, scene);
+      const genes = { passages: [...boutsDesPassages(plan), ...devant], vitres: vitres.get(id) ?? [], conduits: conduitsDe.get(id) ?? [], rue: devant.filter((d) => d.rue).map(({ p }) => p) }, train = trainDOffice(maison, plan.planchers.length === 1, cat), comble = combleHabitable(e, scene);
       return piecesAMeubler(plan).map(({ plancher, piece, graine }) => () => meublerLaPiece(plan, plancher, piece.contour, train, gabarits, { ...genes, hauteurLibre: comble?.hauteurLibre }, graine('office')));
     };
     const avancer = () => {

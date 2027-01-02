@@ -337,7 +337,7 @@ export const refusDeLaBourseDAchat = ({ payeur, porteurs }: ContexteDAchat, mont
  *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 40 l.122 ; MDG 81 l.29). */
 export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus(), termes?: TermesDuNegoce): number {
   const gagne = { winner: 'attaquant', netSL: getTestPolicy(cat).paliers.stupefiant } as const;
-  return Math.max(0, ...party.filter((h) => peutTenter(h, MARCHANDAGE, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, termes)));
+  return Math.max(0, ...party.filter((h) => peutTenter(h, MARCHANDAGE, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, termes, cat)));
 }
 
 /** Prix d'achat UNITAIRE de l'article `id` du catalogue (`catalogEntryOf`) au facteur `facteur` (la majoration d'achat
@@ -356,7 +356,7 @@ export function prixDeLigne(m: MerchantState, id: string, ent: SceneEntity | und
   const entry = ficheDuRayon(m, id, cat);
   if (!entry?.price) return null;
   if (marketRule(ent, 'tenirComptes', cat) && auStatutDe(acheteur, listedBrassOf(entry, cat) * facteurDeTaille, cat)) return fromBrass(0);
-  return prixDeLaFiche(entry, facteur * facteurDeTaille * (m.buyMarkup ?? 1) * (m.bargainBuy ? bargainBuyFactor(m.bargainBuy) : 1), cat);
+  return prixDeLaFiche(entry, facteur * facteurDeTaille * (m.buyMarkup ?? 1) * (m.bargainBuy ? bargainBuyFactor(m.bargainBuy, cat) : 1), cat);
 }
 
 /** La fiche `f` de l'article `id` telle que l'offre du marchand `m` la vend (`sousLOffre`), avec le Défaut qu'on lui a reconnu. LDB 60 l.42 */
@@ -663,15 +663,12 @@ export function stockApresRecours(set: Set, recours: NonNullable<ReturnType<type
   return { applique: [] };
 }
 
-/** Carrières « cohérentes » pour la recherche de Disponibilité (LDB 59 l.50) — ids STABLES, pas des
- *  libellés (`Combatant.career` porte l'id de la Carrière). */
-const COHERENT_AVAILABILITY_CAREERS = new Set(['marchand', 'receleur']);
-/** Bonus de recherche de Disponibilité du groupe (LDB 59 l.50) : Carrière cohérente et journée de recherche
+/** Bonus de recherche de Disponibilité du groupe (LDB 59 l.50) : Carrière rompue aux achats (`faitLeMarche`) et journée de recherche
  *  active (`gossipDay`), plafonné par `availabilitySearchBonus`, puis le meilleur modificateur que l'un de ses membres y
  *  apporte (op passive `disponibilite` ; ADE3 16 l.19). Renvoie le % à ajouter aux Tests de
  *  Disponibilité du stock. */
-export function partyAvailabilityBonus(party: Combatant[], gossipDay = false): number {
-  const coherent = party.some((h) => COHERENT_AVAILABILITY_CAREERS.has(h.career ?? ''));
+export function partyAvailabilityBonus(party: Combatant[], cat: Catalogue, gossipDay = false): number {
+  const coherent = party.some((h) => entreeDe('careers', h.career, cat)?.faitLeMarche);
   const deLEntreprise = Math.max(0, ...party.flatMap((h) => passifsPosesSur(h).flatMap((o) => (o.op === 'disponibilite' ? [o.mod] : []))));
   return availabilitySearchBonus({ coherentCareer: coherent, gossipDay }) + deLEntreprise;
 }

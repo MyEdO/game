@@ -386,17 +386,22 @@ export function nearestEdge(ox: number, oy: number): CellSide {
  *  tuile sous le curseur (au-delà = clic « plein centre » → picking de tuile). */
 const EDGE_PICK = 0.33;
 
-/** Arête-mur SÉLECTIONNABLE sous le point FRACTIONNAIRE (fx,fy) au niveau z : l'arête cardinale la plus
- *  proche du centre SI elle porte un segment ET que le pointeur en est assez près ; sinon null (l'appelant
- *  retombe alors sur `hitAt`). Diagonales exclues (purement visuelles, non porteuses de structure). */
-export function pickWallEdge(scene: Scene, fx: number, fy: number, z: number): { x: number; y: number; side: 'N' | 'E' } | null {
+/** L'arête canonique la plus proche du point FRACTIONNAIRE (fx,fy), à portée du pointeur (`EDGE_PICK`) ; `null` au-delà. */
+function areteSousLePoint(fx: number, fy: number): ReturnType<typeof canonEdge> | null {
   const px = Math.round(fx), py = Math.round(fy);
   const ox = fx - px, oy = fy - py;
   const side = nearestEdge(ox, oy);
   const dist: Record<CellSide, number> = { N: 0.5 + oy, S: 0.5 - oy, O: 0.5 + ox, E: 0.5 - ox };
   if (dist[side] > EDGE_PICK) return null;
-  const e = canonEdge(px, py, side);
-  return edgeWallState(scene, e.x, e.y, e.side, z) === 'none' ? null : e;
+  return canonEdge(px, py, side);
+}
+
+/** Arête-mur SÉLECTIONNABLE sous le point FRACTIONNAIRE (fx,fy) au niveau z : l'arête cardinale la plus
+ *  proche du centre SI elle porte un segment ET que le pointeur en est assez près ; sinon null (l'appelant
+ *  retombe alors sur `hitAt`). Diagonales exclues (purement visuelles, non porteuses de structure). */
+export function pickWallEdge(scene: Scene, fx: number, fy: number, z: number): { x: number; y: number; side: 'N' | 'E' } | null {
+  const e = areteSousLePoint(fx, fy);
+  return !e || edgeWallState(scene, e.x, e.y, e.side, z) === 'none' ? null : e;
 }
 
 /** Le libellé de la structure `id` du catalogue, `undefined` sans structure. */
@@ -475,12 +480,8 @@ export function segmentDeLaSelection(scene: Scene, sel: Sel): WallSeg | undefine
 }
 
 export function pickArchitectureEdge(scene: Scene, fx: number, fy: number, z: number): Extract<Sel, { type: 'facadeSection' }> | null {
-  const px = Math.round(fx), py = Math.round(fy);
-  const ox = fx - px, oy = fy - py;
-  const side = nearestEdge(ox, oy);
-  const dist: Record<CellSide, number> = { N: 0.5 + oy, S: 0.5 - oy, O: 0.5 + ox, E: 0.5 - ox };
-  if (dist[side] > EDGE_PICK) return null;
-  const edge = canonEdge(px, py, side);
+  const edge = areteSousLePoint(fx, fy);
+  if (!edge) return null;
   for (const body of scene.architecture ?? []) {
     const facade = body.facades.find((section) => section.z === z && section.edges.some((candidate) => candidate.x === edge.x && candidate.y === edge.y && candidate.side === edge.side && (candidate.z ?? section.z) === z));
     if (facade) return { type: 'facadeSection', bodyId: body.id, id: facade.id };

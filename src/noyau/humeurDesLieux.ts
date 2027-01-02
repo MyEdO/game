@@ -30,7 +30,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { payerLesGages, refusDuMontant } from './bourseFlow';
-import { compagnieParId } from './compagnies';
+import { compagnieAuLieu, compagnieParId } from './compagnies';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { commandeLeLieu, hommesDuLieuEntier, postesRefuses, rappelerLesEquipes } from './garde';
 import { desDuRecalcul, etapeDuRecalcul } from './jaugesALaPorte';
@@ -160,13 +160,10 @@ export const indemniteDuLieu = (s: Pick<Jeu, 'worldMap' | 'postesDesLieux'> & Pa
  *  compagnie inconnue, en route ou hors carte ; un lieu dont elle n'est ni le tenant, elle ou l'un des siens, ni le chef d'un poste ; des
  *  habitants qui ne réclament rien, ou que la semaine a déjà indemnisés ; une bourse trop courte ; `null` : elle peut les payer. PUR. EERC 108 l.13 */
 export function refusDIndemniser(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie): RaisonDuRefus | null {
-  if (s.battle) return { motif: 'tourApresLeCombat' };
-  if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
-  const c = compagnieParId(s, id);
-  if (!c) return { motif: 'compagnieHorsDeLaPartie' };
+  const surPlace = compagnieAuLieu(s, id);
+  if (surPlace.refus) return surPlace.refus;
+  const { c, lieu } = surPlace;
   const compagnie = dataLabel(c.label);
-  if (!c.position || !s.worldMap) return { motif: 'compagnieHorsCarte', compagnie };
-  const { lieu } = c.position;
   if (!commandeLeLieu(s, lieu, c)) return { motif: 'lieuNonCommande', compagnie };
   const portees = s.postesDesLieux[lieu]?.jauges ?? {};
   const tenues = jaugesDuPorteur('lieu', catalogueDu(s)).filter((j) => portees[j.id] && j.circonstances?.some((x) => x.fait === 'indemnise'));

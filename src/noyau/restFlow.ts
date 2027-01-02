@@ -16,7 +16,7 @@
  *  - CRB 038 l.13 : une récupération au franchissement de jour, puis seulement le sommeil à l’aube.
  *  - Récupération (LDB 18 l.294) : Résistance +20 après « une bonne nuit de sommeil » → DR+BE PB,
  *    + BE/jour inconditionnel — le canon ne module PAS la récupération par la qualité du lit ;
- *  - Prix et chambres : LDB 66 l.12-16, l.28 (`CHAMBRES`, `prixDuCouchage`) ; qualité : `QUALITE_DU_REPOS` (LDB 66 l.5) ;
+ *  - Prix et chambres : LDB 66 l.12-16, l.28 (`nuitALAuberge`, `prixDuCouchage`) ; qualité : LDB 66 l.5 ;
  *  - Couchages d'un établissement : ACE 23 l.56 (`PendingRest.couchages`) ;
  *  - Dehors : le Test du camp de chaque campeur (LDB 09 l.552, `etapesDuCampDuGroupe`), puis l'Exposition (LDB 18 l.324-332 —
  *    engine/exposure) selon `expositionDeLaNuit` (combat/meteo) ;
@@ -88,7 +88,7 @@ import { listeEt, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { libelleDuLitteral } from './libelles';
 import {
-  CHAMBRES,
+  litsDeLaChambre,
   chambresDuRepos,
   type CouchageDeLaNuit,
   couchageDuRepos,
@@ -554,17 +554,17 @@ export function etapesDuSommeil(get: Get, set: Set, p: PendingRest, pas: PasDeNu
   return banded;
 }
 
-/** Le couchage en chambre de l'appariement de troupe (`appariementEnChambres`) : le premier de `CHAMBRES` que la nuit
+/** Le couchage en chambre de l'appariement de troupe (`appariementEnChambres`) : le premier de `COUCHAGES_EN_CHAMBRE` que la nuit
  *  offre. */
 export const chambreDeTroupe = (p: Pick<PendingRest, 'couchages'>): CouchageEnChambre | undefined => COUCHAGES_EN_CHAMBRE.find((o) => couchageDuRepos(p, o));
 
 /** Les chambres que la nuit offre au dormeur `pid` : une chambre prise, fermée s'il n'y dort pas et que ses lits sont
  *  tous occupés, ou la chambre neuve d'un couchage de la nuit (numéro libre suivant). PUR. */
-function chambresOffertes(p: Pick<PendingRest, 'perHero' | 'couchages'>, party: Combatant[], pid?: string): CouchageDeLaNuit[] {
+function chambresOffertes(p: Pick<PendingRest, 'perHero' | 'couchages'>, party: Combatant[], pid: string | undefined, cat: Catalogue): CouchageDeLaNuit[] {
   const prises = chambresDuRepos(p, party);
   const nom = (id: string) => party.find((h) => h.id === id)?.label ?? id;
   const ouvertes = prises.map((c) => {
-    const lits = CHAMBRES[c.couchage].lits;
+    const lits = litsDeLaChambre(c.couchage, cat);
     const chambre = t(LIBELLES_DE_CHAMBRE[c.couchage].prise, { n: c.numero, lits });
     const autres = c.occupants.filter((o) => o !== pid).map(nom);
     const pleine = c.occupants.length >= lits && !c.occupants.includes(pid ?? '');
@@ -576,7 +576,7 @@ function chambresOffertes(p: Pick<PendingRest, 'perHero' | 'couchages'>, party: 
   const neuves = COUCHAGES_EN_CHAMBRE.filter((couchage) => couchageDuRepos(p, couchage)).map((couchage) => {
     let numero = 1;
     while (prises.some((c) => c.id === idDeChambre(couchage, numero))) numero++;
-    const lits = CHAMBRES[couchage].lits;
+    const lits = litsDeLaChambre(couchage, cat);
     return { id: idDeChambre(couchage, numero), libelle: t(LIBELLES_DE_CHAMBRE[couchage].neuve, { lits }), chambre: { couchage, numero, lits, occupants: [], pleine: false }, refus: null };
   });
   return [...ouvertes, ...neuves];
@@ -584,9 +584,9 @@ function chambresOffertes(p: Pick<PendingRest, 'perHero' | 'couchages'>, party: 
 
 /** Les couchages que la nuit offre au dormeur `pid` : les chambres d'une auberge, puis les couchages sans chambre
  *  (`lodgingOptions`). PUR. LDB 66 */
-export function couchagesDeLaNuit(p: Pick<PendingRest, 'perHero' | 'couchages' | 'places'>, party: Combatant[], pid?: string): CouchageDeLaNuit[] {
+export function couchagesDeLaNuit(p: Pick<PendingRest, 'perHero' | 'couchages' | 'places'>, party: Combatant[], pid?: string, cat: Catalogue = catalogueDuProcessus()): CouchageDeLaNuit[] {
   return [
-    ...chambresOffertes(p, party, pid),
+    ...chambresOffertes(p, party, pid, cat),
     ...lodgingOptions(p).map((id) => ({ id, libelle: garanti(libelleDuLitteral(id, 'couchage'), id, 'couchage sans chambre'), chambre: null, refus: null })),
   ];
 }

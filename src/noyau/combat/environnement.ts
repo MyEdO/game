@@ -343,9 +343,8 @@ export function distanceDeLAttaque(
   return weapon.type === 'distance' ? distanceDeCombat(scene, frappeur, vise, cat, voileDuLieu(s, attacker)) : distanceDeContact(scene, frappeur, vise, cat);
 }
 
-/** La feinte que la Melee Attack en cours (`attaqueEnCours`) offre à son attaquant (`feinteOfferte`), `undefined` hors
- *  mêlée. CRB 021 l.262 */
-export function feinteDuCoupEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): RefDesignee | undefined {
+/** L'attaque en cours (`attaqueEnCours`) : le combat, son attaquant, sa cible et l'arme qui frappe (`attackWeaponOf`), `undefined` sans elle. */
+function coupEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const { battle } = s;
   const pa = attaqueEnCours(s);
   const attaquant = pa && battle ? inBattleId(battle, pa.attackerId) : undefined;
@@ -353,18 +352,23 @@ export function feinteDuCoupEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): Re
   if (!pa || !battle || !attaquant || !cible) return undefined;
   const cat = catalogueDu(s);
   const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat, voileDuLieu(s, attaquant));
+  return { battle, attaquant, cible, arme, cat };
+}
+
+/** La feinte que la Melee Attack en cours (`attaqueEnCours`) offre à son attaquant (`feinteOfferte`), `undefined` hors
+ *  mêlée. CRB 021 l.262 */
+export function feinteDuCoupEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): RefDesignee | undefined {
+  const coup = coupEnAttente(s);
+  if (!coup) return undefined;
+  const { battle, attaquant, cible, arme, cat } = coup;
   return arme.type === 'melee' ? feinteOfferte(battle, attaquant, cible, cat) : undefined;
 }
 
 /** Le dé que l'arme de l'attaque en cours (`attaqueEnCours`) peut, au su du groupe, imposer au tir, chargé, `undefined` sans lui. DPG 34 l.437 */
 export function tirImposeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): OpChargee<'imposeLeDe'> | undefined {
-  const { battle } = s;
-  const pa = attaqueEnCours(s);
-  const attaquant = pa && battle ? inBattleId(battle, pa.attackerId) : undefined;
-  const cible = pa && battle ? inBattleId(battle, pa.targetId) : undefined;
-  if (!pa || !battle || !attaquant || !cible) return undefined;
-  const cat = catalogueDu(s);
-  const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat, voileDuLieu(s, attaquant));
+  const coup = coupEnAttente(s);
+  if (!coup) return undefined;
+  const { attaquant, arme, cat } = coup;
   const objet = arme.type === 'distance' ? objetSourceDeLArme(attaquant, arme) : undefined;
   return objet && opChargeeDesQualites(objet, resolveQualities(objet, cat), 'imposeLeDe', s.gameTime, (op) => op.test === 'tirCritique');
 }

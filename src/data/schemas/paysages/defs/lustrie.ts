@@ -1,5 +1,6 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, crete, feuille, fromager, hauteurEn, massif, n, nappe, palme, palmier, rangee } from '../formes';
+import { crete, feuille, fromager, hauteurEn, massif, n, nappe, palme, palmier, rangee } from '../formes';
+import { seedStream } from '../../../../lib/hash';
 
 /** L'image de l'accueil de Lustrie : un temple à degrés dans la jungle, le soleil derrière lui, un navire norse et le
  *  port de Skeggi au rivage. MyEdO/game#7883 */
@@ -104,7 +105,7 @@ function port(): string {
 }
 
 function accueil(): string {
-  const r = alea(2107);
+  const r = seedStream(2107);
   const [montagnes, loin, mi, rive] = [crete(17, 500, 150, 330, true), crete(29, 560, 54, 240), crete(41, 600, 40, 200), crete(53, RIVE + 14, 22, 260)];
   const nuees = [[1180, 214, 300, 9, 0.55], [860, 262, 250, 7, 0.5], [1390, 300, 240, 8, 0.55], [640, 186, 260, 8, 0.35], [1250, 352, 210, 6, 0.6], [760, 350, 230, 6, 0.55]]
     .map(([x, y, rx, ry, o]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" opacity="${o}"/>`).join('');

@@ -55,6 +55,8 @@ const doc = document(
     /** Discriminant marchandise/marqueur (`isEchangeable`, `src/engine/cargo.ts`). */
     echangeable: z.boolean().optional(),
     price: z.union([prixSaisonnierSchema, tirageSchema]).optional(),
+    /** Lustria 86 l.36 */
+    importOr: z.number().positive().optional(),
     aliment: z.literal(true).optional(),
     /** MSRC 40 l.89-100 */
     wine: z.boolean().optional(),
@@ -75,6 +77,7 @@ const doc = document(
     voie: { label: 'Voie', hint: 'Le livre dont la table porte la cargaison : maritime (MDG 81) ou terrestre et fluviale (MSRC 40)' },
     echangeable: { label: 'Échangeable', hint: 'Faux sur un marqueur de colonne Production/Produits (Commerce, Minimum vital, Subsistance)' },
     price: { label: 'Prix' },
+    importOr: { label: 'Prix à l’importation (CO)', hint: 'Par point d’Encombrement, pour bâtir au loin' },
     aliment: { label: 'Aliment' },
     wine: { label: 'Vin', hint: 'Prix tiré à la table de qualité secrète du Vin/Eau-de-vie' },
     shipParts: { label: 'Pièces détachées de navire', hint: 'Le lot de cale paie la réparation du navire par le groupe' },

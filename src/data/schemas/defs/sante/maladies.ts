@@ -95,6 +95,8 @@ const champs = {
   apresGuerison: enumNomme({ immunite: 'Immunité', accoutumance: 'Immunité, sur un Test réussi', testQuotidienAvecAvantage: 'Un Test par jour, avec Avantage' }).optional(),
   /** MSRC 55 l.72. */
   infectionPassive: passifsDe().optional(),
+  /** MSRC 55 l.72. */
+  infectionPeriodeJours: z.number().int().positive().optional(),
   /** MDG 75 l.8. */
   contaminatesWaterBarrel: z.boolean().optional(),
   /** Lustria 79 l.161-169. */
@@ -142,6 +144,7 @@ const doc = document(
     prolongations: { label: 'Prolongations', hint: 'Ce qui frappe le porteur quand la maladie dure au-delà de sa Durée pour la Nᵉ fois' },
     apresGuerison: { label: 'Après guérison', hint: 'Ce que la guérison laisse au survivant face à une nouvelle exposition' },
     infectionPassive: { label: 'Effets passifs (infection)', hint: 'Effets actifs en continu tant que l’infection dure' },
+    infectionPeriodeJours: { label: 'Période d’infection (jours)', hint: 'Les jours d’infection au bout desquels ses effets passifs comptent une fois de plus' },
     contaminatesWaterBarrel: { label: 'Contamine un baril d’eau' },
     parasite: { label: 'Parasite', hint: 'La créature que le porteur héberge : empoisonné autant de Rounds que son Bonus d’Endurance, il peut la tuer, et guérit le lendemain' },
     contagionParContact: { label: 'Contagion par contact', hint: 'Dès l’infection, incubation comprise, le porteur expose les Personnages et les bêtes qui partagent sa vie, à la cadence de la règle « Contagion par contact »' },

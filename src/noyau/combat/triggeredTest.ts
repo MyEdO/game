@@ -47,7 +47,10 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { incomingTestLines } from '../../engine/ops/passifs';
 import { nomDeSource, sourceDuLot, type Applique } from '../../engine/faits';
 import { sommeDesModificateursDR, type Combatant } from '../../engine/types';
-import { type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import {
+  entreeDe,
+  type Catalogue,
+} from '../../data/schemas/catalogue/catalogue';
 import { prendreEpreuvesDuCumul } from '../../engine/evolutionDesTraumas';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
@@ -97,8 +100,7 @@ import { entreeDOppositionFigee } from '../libellesDeJet';
 import { surfaceDuJet, surfaceDuChoix, surfaceOf } from '../surfaceDesJets';
 import { monoStep, choiceStep, quantityStep, pushChoice } from '../rollSeam';
 import { choixDeploye, choixDu, coutChiffre, optionsOuvertes, type NoeudDeChoix } from '../noeudDeChoix';
-import { HORIZON_DE_BENEFICE } from '../monde/pesees';
-import { meilleureOption, nombreDeDesignations } from '../monde/valeurDUneManoeuvre';
+import { nombreDeDesignations, optionDeLAutomate } from '../monde/valeurDUneManoeuvre';
 import { designeGaranti } from '../ligneDeJet';
 import { conditionsTenues } from '../soldeDuJet';
 import { faitsDuLieu } from '../faitsDuLieu';
@@ -119,7 +121,7 @@ import {
   visePersonneChoisie,
 } from '../personneChoisie';
 import { touchActors } from '../combatOrParty';
-import { spendableAdvantage } from './advantagePool';
+import { campAdvantageHooks, spendableAdvantage } from './advantagePool';
 import { adversairesEngages } from './surnombre';
 import { vautSaChance } from '../monde/aiSpellValue';
 import { corpsDuCouple } from '../monde/combatants';
@@ -233,7 +235,7 @@ export function applyTriggeredTestBranch(
   const etat = exec.get();
   const { catalogue: cat } = etat;
   const oc: ContexteDOps = {
-    now: etat.gameTime, ...exec.opsCtx, caster, issue, catalogue: cat,
+    now: etat.gameTime, ...campAdvantageHooks(exec.get), ...exec.opsCtx, caster, issue, catalogue: cat,
     resolveTrapping: objetDuNarratif(etat.campaignNarratif, cat),
   };
   // TROIS raisons de passer par le walker de COMBAT plutôt que par le chemin PUR : une op IMPURE
@@ -757,14 +759,13 @@ const gratuiteFermee = ({ get, caster, freeAttack }: ExecCtx, flow: Flow): boole
  *    MDG 68 l.47), ou qu'elle entame une Empoignade déjà tenue (`entameUneEmpoignadeTenue`) ; la dernière reste toujours
  *    ouverte (`optionDOffice`) et, seule, se joue sans question.
  *  - DÉCIDEUR SURFACÉ (`surfaceOf` : un siège humain QUELCONQUE le tient, cadence manuelle) → étape de
- *    CHOIX `choixDeclenche` dans la cascade (la dernière option par défaut, la possession posée par le mint
+ *    CHOIX `choixDeclenche` dans la cascade (la dernière option par défaut, celle que l'automate prendrait au choix d'une action, la possession posée par le mint
  *    `choiceStep`) ; les options portées (`offreDesOptions`), l'`after`, le contexte d'ops PORTÉ
  *    (`porterOpsCtx`) et le contexte `freeAttack` voyagent dans le `meta` (sérialisable).
  *  - attaque gratuite née du gain d'un État (`freeAttack.auGain`) → la même étape pour tout décideur, tranchée d'office quand
  *    aucun siège ne le tient : elle attend la fin du coup en cours. DPG 21 l.97
  *  - sinon (ennemi / cadence auto) → décision AUTO inline parmi les options payables, la Chance quand elle le mérite
- *    (`vautSaChance`) : pour un sort, celle qui vaut le plus (`meilleureOption`), sinon la première (l'IA saisit la
- *    réaction quand elle le peut ; #3045), le prix débité avant elle (`payerLePrix`) ; sans une, ou d'un nœud qui n'est qu'au
+ *    (`vautSaChance`) : celle que retient `optionDeLAutomate`, le prix débité avant elle (`payerLePrix`) ; sans une, ou d'un nœud qui n'est qu'au
  *    joueur (`auJoueur`, GMB 30 l.131), la dernière. L'option choisie est jouée par
  *    `runCombatFlow`, suivie de la continuation `after`.
  *  - `par: 'cible'` : la CIBLE décide, à son siège ; sa réponse par défaut, et celle d'une cible qu'aucun siège ne tient, est
@@ -788,6 +789,7 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
     && !(o.flow?.kind === 'test' && ctx.target && !resoudreFlowTest(o.flow.test, { cc, sujet: jeteurDuTest(o.flow.test, ctx.target, ctx.caster), catalogue: cat }).joue)));
   if (ouvertes.length < 2) return jouer(derniere.flow);
   const { battle, scene } = ctx.get();
+  const genre = ctx.opsCtx?.source?.kind;
   /** L'option que l'automate prend, aucune d'un nœud qui n'est qu'au joueur, celles qu'il ne peut payer, la réserve de Focalisation, qu'il garde à ses Sorts, et la Chance qui ne vaut pas la dernière (`vautSaChance`) écartées. */
   const priseDOffice = (): (typeof ouvertes)[number] | undefined => {
     if (node.auJoueur) return undefined;
@@ -796,10 +798,7 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
       if (decider && (refusDuCout(ctx.get, decider, chiffre) || refusDeLaBranche(option.flow, decider, alliesDuHeros(ctx.get(), decider.id), cat) || enfreint(decider, faitsDeLaGratuite(ctx, option.flow), ctx.get().gameTime, cat))) return false;
       return chiffre?.en !== 'focalisation' && (chiffre?.en !== 'fortune' || (!!decider && vautSaChance(option as Parameters<typeof vautSaChance>[0], derniere as Parameters<typeof vautSaChance>[1], chiffre.points, decider, ctx.target ?? decider, spendableAdvantage(battle, decider), { combatants: battle?.combatants, scene, lieu: faitsDuLieu(ctx.get) }, cat)));
     });
-    const genre = ctx.opsCtx?.source?.kind;
-    return decider && ctx.target && payables.length && (genre === 'sort' || genre === 'priere')
-      ? meilleureOption(decider, payables, ({ option }) => option.flow, [ctx.target], { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, lieu: faitsDuLieu(ctx.get) })
-      : payables[0];
+    return decider && ctx.target ? optionDeLAutomate(genre, decider, payables, ({ option }) => option.flow as Parameters<typeof vautSaChance>[0]['flow'], ctx.target, faitsDuLieu(ctx.get), cat) : payables[0];
   };
   const surface = !!decider && surfaceDuChoix(ctx.get, decider.id);
   if (decider && (surface || (ctx.freeAttack && 'auGain' in ctx.freeAttack && ctx.freeAttack.auGain))) {
@@ -820,12 +819,14 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
       return { ...o, ...detailDeLOffre(decider, i === options.length - 1, optionsDuChoix[i].flow, cc, acte, cat), ...(refus ? { refus } : {}) };
     });
     const frappent = optionsDuChoix.filter((o) => faitsDeLaGratuite(ctx, o.flow).length);
+    const source = ctx.opsCtx?.source, regle = source?.kind === 'action' ? entreeDe('actions', source.id, cat)?.rule : undefined;
     pushStep(ctx.set, (index) => choiceStep({
       id: `choixDeclenche-${decider.id}-${index}`,
       kind: 'choixDeclenche', actorId: decider.id, icon: node.icon ?? 'interface/reflexion', label: dataLabel(node.invite),
+      ...(regle?.type === 'regle' ? { stakeRule: { category: 'regles', id: regle.id } } : {}),
       ...choixAverti(ctx.get(), decider, {
         options: offertes,
-        defaultChoice: reponse !== undefined && !offertes.some((o) => o.key === reponse && o.refus) ? reponse : !surface ? priseDOffice()?.option.id ?? derniere.id : choixDu(optionsDuChoix) ? defaultChoice : derniere.id,
+        defaultChoice: reponse !== undefined && !offertes.some((o) => o.key === reponse && o.refus) ? reponse : !surface ? priseDOffice()?.option.id ?? derniere.id : choixDu(optionsDuChoix) ? defaultChoice : (genre === 'action' ? priseDOffice()?.option.id : undefined) ?? derniere.id,
       }, frappent.map((o) => o.id), frappent.flatMap((o) => faitsDeLaGratuite(ctx, o.flow)), derniere.id, cat),
       meta: {
         optionsDuChoix, after, differeLaSuite: true,

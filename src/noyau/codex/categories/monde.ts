@@ -84,7 +84,11 @@ import { libelleDuChamp } from '../editFields';
 import { file as fichierTerrains } from '../../../data/schemas/defs/scene/terrains';
 import { terrainStopsOrdonnes } from '../../monde/terrain';
 import { buildingAnchorSchema, file as fichierBatiments } from '../../../data/schemas/defs/lieux/buildings';
+import { file as fichierGroupesDePlace } from '../../../data/schemas/defs/scene/groupes-de-place';
+import { genreDeMaisonSchema } from '../../../data/schemas/grammaire/bati';
 import { architectureSchema, file as fichierModelesDeBatiment, palierSchema } from '../../../data/schemas/defs/scene/modeles-de-batiment';
+import { file as fichierMetiersDeMaison } from '../../../data/schemas/defs/scene/metiers-de-maison';
+import { file as fichierTrainsDeVie } from '../../../data/schemas/defs/scene/trains-de-vie';
 import { fichePossedee } from '../../../engine/navalTraits';
 import { deDeLaTableTiree, fourchette } from '../../../engine/tables';
 import { sizeCategorySchema } from '../../../data/schemas/grammaire/valeurs/profil';
@@ -515,6 +519,17 @@ export const CATEGORIES_MONDE = {
       }, cat));
     },
   },
+  groupesDePlace: {
+    label: 'codex.fiche.groupesDePlace', genre: 'codex.genre.groupesDePlace', group: 'monde',
+    // Les maisons devant lesquelles il se tient, et ses décors. MyEdO/game#7949
+    build: (_bibliotheque, cat) => {
+      const nom = (cle: string) => libelleDuChamp(cle, { meta: metaPourFichier(fichierGroupesDePlace) }, cat);
+      return collectionDuCatalogue('groupesDePlace', cat).map((g) => depuisEnveloppe(g, {
+        meta: facts(factNomme(nom('genres'), g.genres?.map((genre) => libelleDeValeur(genreDeMaisonSchema, genre)).join(', '))),
+        sections: () => sections({ title: nom('pieces'), rows: [{ t: 'kv', k: '', v: g.pieces.map((p) => propLabel(p.decor.id, cat)).join(', ') }] }),
+      }, cat));
+    },
+  },
   modelesDeBatiment: {
     label: 'codex.fiche.modelesDeBatiment', genre: 'codex.genre.modelesDeBatiment', group: 'monde',
     build: (_bibliotheque, cat) => {
@@ -526,6 +541,29 @@ export const CATEGORIES_MONDE = {
           factNomme(nom('architecture'), m.architecture && libelleDeValeur(architectureSchema, m.architecture)),
           factNomme(nom('fonction'), refLabelAuCatalogue('buildings', m.fonction, undefined, cat)),
         ),
+      }, cat));
+    },
+  },
+  metiersDeMaison: {
+    label: 'codex.fiche.metiersDeMaison', genre: 'codex.genre.metiersDeMaison', group: 'monde',
+    // Ce qui se tient devant la porte et ce qui meuble la maison. MyEdO/game#8127
+    build: (_bibliotheque, cat) => {
+      const meta = metaPourFichier(fichierMetiersDeMaison);
+      const nom = (cle: string) => libelleDuChamp(cle, { meta }, cat);
+      return collectionDuCatalogue('metiersDeMaison', cat).map((m) => depuisEnveloppe(m, {
+        meta: facts(factNomme(nom('train'), m.train && refLabelAuCatalogue('trainsDeVie', m.train, undefined, cat))),
+        sections: () => sections(...(['devant', 'dedans'] as const).map((cle) => m[cle] && { title: nom(cle), rows: [{ t: 'kv', k: '', v: m[cle].map((id) => propLabel(id, cat)).join(', ') } as CodexRow] })),
+      }, cat));
+    },
+  },
+  trainsDeVie: {
+    label: 'codex.fiche.trainsDeVie', genre: 'codex.genre.trainsDeVie', group: 'monde',
+    // Les maisons qui le suivent, puis les métiers qui le nomment, en références inverses. MyEdO/game#8127
+    build: (bibliotheque, cat) => {
+      const nom = (cle: string) => libelleDuChamp(cle, { meta: metaPourFichier(fichierTrainsDeVie) }, cat);
+      return collectionDuCatalogue('trainsDeVie', cat).map((train) => depuisEnveloppe(train, {
+        meta: facts(factNomme(nom('genres'), train.genres?.map((g) => libelleDeValeur(genreDeMaisonSchema, g.genre)).join(', '))),
+        sections: () => sections(...reverseSections('trainsDeVie', train.id, bibliotheque, cat)),
       }, cat));
     },
   },

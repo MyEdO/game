@@ -167,7 +167,7 @@ it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le ca
       'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Vent fluvial de test', abbr: 'TEST', langue: 'VF', folder: null }],
       'river-navigation.json': {
         ...doc, source,
-        windTickThreshold: version === 'A' ? 1 : 2, windTicksPerDay: version === 'A' ? 1 : 2,
+        windTickDie: { n: 1, sides: 10 }, windTickThreshold: version === 'A' ? 1 : 2, windTicksPerDay: version === 'A' ? 1 : 2,
         windForces: { ...doc.windForces, entries: ordre.map((id, i) => {
           const force = doc.windForces.entries.find((r) => r.id === id)!;
           const label = ['leger', 'modere', 'fort'].includes(id) ? `${force.label} ${version}` : force.label;

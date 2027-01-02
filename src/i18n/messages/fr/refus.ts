@@ -388,7 +388,7 @@ export const refus = {
   'refus.planHorsCarriere': 'Aucun plan de carrière « {plan} » ne vise la carrière « {carriere} ».',
   'refus.aucuneEspece': 'aucune espèce n’offre la carrière « {carriere} »',
   'refus.maxiAtteint': '« {talent} » : Maxi déjà atteint.',
-  'refus.repartitionDesPoints': 'Répartition des 100 Points : {raison}.',
+  'refus.repartitionDesPoints': 'Répartition des {total} {total:Point|Points} : {raison}.',
   'refus.adversairesPlusGrands': 'aucun adversaire Engagé qui ne soit plus grand',
   'refus.alreadyAiming': 'déjà en joue',
   'refus.aucuneArmeADesarmer': 'aucun adversaire Engagé, pas plus grand, dont l’arme tenue se perde',

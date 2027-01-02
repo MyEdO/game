@@ -72,7 +72,7 @@ describe('détails physiques au document de la race', () => {
       });
       expect([libelleDeCouleur('yeux', d.yeux?.[0], cat), libelleDeCouleur('cheveux', d.cheveux, cat)], id).toEqual([`Yeux ${race}`, `Cheveux ${race}`]);
       expect(physiquePropose(d, cat), id).toBeUndefined();
-      expect([withTaille(d, 150), withAge(d, 30, cat), withCouleurDesCheveux(d, 'cheveux-de-test', cat)].every((x) => x === d), id).toBe(true);
+      expect([withTaille(d, 150, cat), withAge(d, 30, cat), withCouleurDesCheveux(d, 'cheveux-de-test', cat)].every((x) => x === d), id).toBe(true);
     }
   });
 
@@ -89,7 +89,7 @@ describe('détails physiques au document de la race', () => {
       expect([propose.yeux.map((c) => c.id), propose.cheveux.map((c) => c.id)], id).toEqual([yeux.map((c) => c.id), cheveux.map((c) => c.id)]);
       expect(choixDesYeux(nu, CINQ).couleurs, id).toEqual(propose.yeux);
       const [oeil, poil] = [yeux[yeux.length - 1], cheveux[cheveux.length - 1]];
-      const pose = withCouleurDesCheveux(withCouleurDesYeux(withTaille(withAge(nu, propose.age.max + 7, CINQ), propose.height.min - 3), 0, oeil.id, CINQ), poil.id, CINQ);
+      const pose = withCouleurDesCheveux(withCouleurDesYeux(withTaille(withAge(nu, propose.age.max + 7, CINQ), propose.height.min - 3, CINQ), 0, oeil.id, CINQ), poil.id, CINQ);
       expect({ age: pose.age, taille: pose.height, yeux: pose.yeux, cheveux: pose.cheveux }, `${id} : hors des bornes proposées aussi`).toEqual({
         age: propose.age.max + 7, taille: propose.height.min - 3, yeux: [{ id: oeil.id, colonne: id }], cheveux: { id: poil.id, colonne: id },
       });
@@ -116,7 +116,7 @@ describe('détails physiques au document de la race', () => {
 
   it('l’âge et la taille posés sont retenus entre leurs voisins : le plus proche d’avant les baisse, le plus proche d’après les monte (MyEdO/game#7875)', () => {
     const nu = withSpecies(newDraft(4242, CINQ), especesJouees(CINQ)[0].id);
-    const pose = withTaille(withAge(nu, 30, CINQ), 150);
+    const pose = withTaille(withAge(nu, 30, CINQ), 150, CINQ);
     const reglage = (id: string) => {
       const r = rubriquesDeLaPage(pose, 'details', undefined, CINQ).find((x) => x.id === id);
       const nombres = r?.genre === 'choix' ? r.options.flatMap((o) => (o.genre === 'nombre' ? [o] : [])) : [];

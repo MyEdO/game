@@ -3563,7 +3563,15 @@
       "bonusOf": "initiative"
     },
     "combat": {
-      "desarmer": true
+      "desarmer": {
+        "distance": 2,
+        "direction": 4,
+        "saisie": 6
+      },
+      "volDeLArmeDesarmee": {
+        "n": 1,
+        "sides": 10
+      }
     },
     "test": {
       "raw": "Tests de Corps à corps concernant ce Talent",
@@ -3660,7 +3668,12 @@
           "note": "CRB 021 l.195"
         },
         "combat": {
-          "armeLeModeDeTouche": "desarmement"
+          "armeLeModeDeTouche": "desarmement",
+          "drDuDesarmement": 4,
+          "volDeLArmeDesarmee": {
+            "n": 1,
+            "sides": 10
+          }
         },
         "effects": [
           {
@@ -11317,7 +11330,9 @@
       ]
     },
     "combat": {
-      "esquiveDegage": true
+      "esquiveDegage": {
+        "metres": 2
+      }
     },
     "descRef": {
       "book": "livre-de-base",
@@ -11364,7 +11379,9 @@
         },
         "test": null,
         "combat": {
-          "esquiveDegage": true
+          "esquiveDegage": {
+            "metres": 2
+          }
         },
         "max": 1
       }
@@ -12168,7 +12185,8 @@
         "combat": {
           "shieldAdvantage": false,
           "advantageDefenseReaction": {
-            "avantage": 2
+            "avantage": 2,
+            "metres": 2
           }
         }
       },
@@ -12197,7 +12215,8 @@
         },
         "combat": {
           "advantageDefenseReaction": {
-            "avantage": 1
+            "avantage": 1,
+            "metres": 2
           }
         },
         "effects": [
@@ -21447,7 +21466,8 @@
                             "contexte": "incantation"
                           },
                           {
-                            "op": "decalageDeMeteo",
+                            "op": "decalageDuDe",
+                            "table": "meteo",
                             "mod": 1
                           }
                         ]
@@ -21513,7 +21533,8 @@
                             "contexte": "incantation"
                           },
                           {
-                            "op": "decalageDeMeteo",
+                            "op": "decalageDuDe",
+                            "table": "meteo",
                             "mod": -1
                           }
                         ]
