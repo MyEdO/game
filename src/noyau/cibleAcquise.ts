@@ -11,6 +11,7 @@ import {
   acquisitionPsychoActive,
   CALME,
   ciblesDePhobieDuNoir,
+  possedeLeTraitPsy,
   PSY,
   traitAcquis,
   TRAITS_DE_TRAUMA,
@@ -18,7 +19,7 @@ import {
   type PsychTrait,
   type TypeAcquis,
 } from '../engine/psychology';
-import { enversDeLaCible, libelleDeCible, refDeCible, type CiblePsy } from '../engine/psych/ciblage';
+import { ciblePsy, ciblePsyLue, enversDeLaCible, libelleDeCible, refDeCible, type CiblePsy } from '../engine/psych/ciblage';
 import { remplacerParLeTraitPsy } from '../engine/grantedTraits';
 import { groupesPercus, type PorteurDeGroupes } from '../engine/groups';
 import { COND } from '../engine/conditions';
@@ -104,6 +105,30 @@ export function subirLaTerreur(get: Get, set: Set, c: Combatant, applique: Appli
   return acquerirLeTrait(get, set, c, PSY.phobie, cibles);
 }
 
+const ANIMOSITE_DU_VAINCU = 'animositeDuVaincu';
+const SANS_RANCOEUR = 'aucune';
+
+/** Chaque héros vivant d'une bataille perdue choisit de garder, ou non, une Animosité envers l'un des Groupes `adversaires`, ou la Haine s'il l'a
+ *  déjà (`traitAcquis`) ; rien, règle `psycho-acquisition-optionnelle` éteinte, sans Groupe, ou envers qui il hait déjà. ADE II 29 l.77 */
+export function offrirLAnimositeDuVaincu(get: Get, set: Set, adversaires: readonly string[]): void {
+  const { catalogue: cat, party } = get();
+  if (!adversaires.length || !acquisitionPsychoActive(cat)) return;
+  const nom = nomDIndividu(get());
+  for (const c of party.filter((h) => !h.dead)) {
+    const cibles = adversaires.map((id) => ciblePsy.groupe(id)).filter((cible) => !possedeLeTraitPsy(c, PSY.haine, cible));
+    if (!cibles.length) continue;
+    pushStep(set, (i) => choiceStep({
+      id: `${ANIMOSITE_DU_VAINCU}-${c.id}-${i}`, kind: ANIMOSITE_DU_VAINCU, actorId: c.id, icon: 'mecanique/psychologie',
+      label: t('step.animositeDuVaincu', { name: nomDe(c) }),
+      options: [
+        ...cibles.map((cible) => ({ key: cible, label: libelleDeCible(cible, nom, cat), detail: refLabel('psychologies', { id: traitAcquis(c, PSY.animosite, cible).type }, undefined, cat) })),
+        { key: SANS_RANCOEUR, label: t('step.animositeDuVaincu.aucune') },
+      ],
+      defaultChoice: SANS_RANCOEUR,
+    }), revealPurpose('sequence', false));
+  }
+}
+
 const CALME_D_ANIMOSITE = 'calmeDAnimosite';
 const CALME_D_AMBITION = 'calmeDAmbition';
 
@@ -130,11 +155,19 @@ export const testerLeTrauma = (get: Get, set: Set, c: Combatant): void =>
   testerLeCalme(get, set, c, { kind: CALME_D_AMBITION, label: t('step.calmeDAmbition'), difficulty: testDeRegle('trauma', 'ambition-aneantie', get().catalogue).difficulty, enjeu: 'acquisition-trauma-test' });
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [CALME_D_ANIMOSITE, CALME_D_AMBITION] as const;
+export const GENRES_D_ETAPE = [ANIMOSITE_DU_VAINCU, CALME_D_ANIMOSITE, CALME_D_AMBITION] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    /** ADE II 29 l.77 */
+    [ANIMOSITE_DU_VAINCU]: (get, set, step, porteur) => {
+      const cible = step.chosen === undefined || step.chosen === SANS_RANCOEUR ? undefined : ciblePsyLue(step.chosen, get().catalogue);
+      if (!porteur || !cible) return;
+      const entree = poserLeTraitAcquis(get, porteur, PSY.animosite, cible);
+      set(touchActors(get()));
+      return { applique: [entree] };
+    },
     /** ADE II 32 l.5 */
     [CALME_D_ANIMOSITE]: (get, set, step, porteur) => {
       const cibles = step.meta?.ciblesAcquises;

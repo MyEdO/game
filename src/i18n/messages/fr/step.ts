@@ -95,6 +95,8 @@ export const step = {
   'step.cibleRenommee': '{name} : nommer la cible de {objet} pour la prochaine aventure',
   'step.agonie': 'Agonie (Hémorragique), mort à {seuil} ou moins',
   'step.calmeDAnimosite': 'Avoir frôlé la mort',
+  'step.animositeDuVaincu': '{name}, vaincu : garder une rancœur envers l’armée ennemie ?',
+  'step.animositeDuVaincu.aucune': 'Aucune rancœur',
   'step.calmeDAmbition': 'Ambition anéantie',
   'step.reactionAuStatut': 'Réaction au Statut',
   'step.capricieux': 'Humeur capricieuse',

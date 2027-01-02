@@ -25,6 +25,7 @@ import { isValidFormula } from '../engine/ops/formules';
 import { ICON_DEFS } from './schemas/icons';
 import { OP_DEFS } from './schemas/grammaire/mecanique/opsRecursives';
 import { sinPointsSchema } from './schemas/grammaire/valeurs/formules';
+import { forceDEntraveSchema } from './schemas/grammaire/mecanique/valeursDOp';
 import { ACTIVITIES } from './index';
 import { ruleDef } from '../engine/policy';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
@@ -94,6 +95,7 @@ function walk(node: unknown, file: string, path: string, scan: Scan): void {
         if (!(ff in o)) continue;
         const v = o[ff];
         if (isTemplate(v, file, `${path}.${ff}`)) continue; // template de trait substitué par withArg
+        if (ff === 'escapeStrength' && forceDEntraveSchema.safeParse(v).success) continue; // l’Indice, ou sa formule de défaut (`forceDEntraveSchema`). AA 57 l.40-42
         if (op === 'rollTable' && sinPointsSchema.safeParse(v).success) continue; // lié au lancer (`lierLePeche`). MDG 50 l.55
         if (!isValidFormula(v)) scan.badFormulas.push({ file, path: `${path}.${ff}`, detail: `Formule invalide (op '${op}') : ${JSON.stringify(v)}` });
       }

@@ -51,7 +51,7 @@ describe('le profil de mêlée d’une arme à distance tenue', () => {
   });
 
   it('le Filet frappe au contact au cœur 5e, pas au cœur 4e', () => {
-    expect(profil(melee(porteur('filet', catalogueDuJeu5e()))!)).toEqual({ damage: { aucun: true }, reach: 'Courte', subType: 'base', hands: 1, qualities: [['defensive', undefined], ['immobilisante-fixe', 50]] });
+    expect(profil(melee(porteur('filet', catalogueDuJeu5e()))!)).toEqual({ damage: { aucun: true }, reach: 'Courte', subType: 'base', hands: 1, qualities: [['defensive', undefined], ['immobilisante', 50]] });
     expect(melee(porteur('filet', catalogueDuBanc()))).toBeUndefined();
   });
 

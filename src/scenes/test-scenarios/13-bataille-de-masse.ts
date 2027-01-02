@@ -95,6 +95,7 @@ export const scenario: TestScenario = {
       nomDesEnnemis: 'Horde ennemie',
       puissanceAlliee: 50,
       puissanceEnnemie: 55,
+      adversaires: [{ id: 'mutants' }],
       plannedRounds: 3,
       terrain: 'La plaine boueuse s\'étend devant les remparts ; la horde dévale la pente en hurlant.',
       scenes: [

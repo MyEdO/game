@@ -239,8 +239,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       const faux = refs.filter((q) => JSON.stringify(parseQualityInstance(qualityRefLabel(q))) !== JSON.stringify(q))
         .map((q) => `${q.id} → ${JSON.stringify(parseQualityInstance(qualityRefLabel(q)))}`);
       expect(refs.length).toBeGreaterThan(0);
-      // #2998
-      expect(faux, faux.join('\n')).toEqual(['immobilisante-fixe → {"id":"immobilisante","value":2}']);
+      expect(faux, faux.join('\n')).toEqual([]);
     },
   };
 

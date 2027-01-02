@@ -43,7 +43,6 @@
     "defensive": "**+1 DR** à tout Test de Corps à corps pour s'opposer à une attaque. Une seule qualité Défensive compte à la fois. Une arme *Déséquilibrée* n'est jamais Défensive.",
     "a-explosion": "Touche tout le monde dans un diamètre de **Indice** mètres, en général sans opposition possible. Chaque cible subit les Dégâts de l'arme, sans le DR, et ses États. Avec *Dévastatrice*, les Dégâts du dé des unités s'ajoutent.",
     "immobilisante": "Une touche donne l'État *Empêtré*, avec la Force indiquée. Tant que tu tiens ta cible, l'arme ne sert à rien d'autre ; tu la relâches quand tu veux.",
-    "immobilisante-fixe": "Une touche donne l'État *Empêtré*, avec la Force indiquée. Tant que tu tiens ta cible, l'arme ne sert à rien d'autre ; tu la relâches quand tu veux.",
     "inflige-a-terre": "Une touche donne l'État *À Terre*, avec la Difficulté indiquée s'il y en a une.",
     "inflige-assourdi": "Une touche donne l'État *Assourdi*, avec la Difficulté indiquée s'il y en a une.",
     "inflige-en-flammes": "Une touche donne l'État *En flammes*, avec la Difficulté indiquée s'il y en a une.",
