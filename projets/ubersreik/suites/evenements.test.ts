@@ -11,6 +11,12 @@ import { espaceDeLaScene } from '../../../src/noyau/monde/espaceDeLaScene';
 import { RAYON_DE_L_OEIL_M } from '../../../src/noyau/monde/relief';
 import { reperesDuReleve } from '../../../src/noyau/monde/reperesDuReleve';
 import document from '../../../src/scenes/villes/ubersreik.json';
+import { parserSousCatalogue } from '../../../src/data/schemas/catalogue/references';
+import { peuplementSchema } from '../../../src/data/schemas/defs-scenes/peuplement';
+import type { PosteDuLieu } from '../../../src/engine/effectifs';
+import type { LocalDeVille } from '../../../src/noyau/monde/ville/locaux';
+import { peupler } from '../../../src/noyau/monde/ville/peupler';
+import gensDUbersreik from '../../../src/scenes/peuplements/ubersreik.json';
 import adressesBrutes from '../adresses.json';
 import evenements from '../releve/evenements.json';
 import fiches from '../releve/habitants.json';
@@ -65,6 +71,19 @@ describe('La journée d’Ubersreik', () => {
       const { debut, gens } = tenus.get(id)!, tete = [...gens.keys()].sort()[0];
       const rangs = [...gens.keys()].flatMap((h) => { const ou = ouA(parHabitant, h, (debut + 60) % 1440); return ou && 'derriere' in ou ? [[ou.derriere, ou.rang]] : []; });
       expect(rangs.sort((a, b) => Number(a[1]) - Number(b[1])), id).toEqual(Array.from({ length: combien - 1 }, (_, rang) => [tete, rang]));
+    }
+  });
+
+  it('les trois portes et le grenier se gardent à toute heure, une relève après l’autre', () => {
+    const lu = parserSousCatalogue(peuplementSchema, gensDUbersreik, cat).data!, quartiers = lu.quartiers.map((q) => q.id), sansAnonyme = <T extends { habitants: unknown }>(v: T) => ({ ...v, habitants: [] });
+    const peuplement = { ...lu, metiers: lu.metiers.map(sansAnonyme), situations: lu.situations.map(sansAnonyme) };
+    const effectifs = projet.worldMap.places.flatMap((p) => (quartiers.includes(p.id) ? Object.entries((p as { effectif?: Record<string, { count: number }[]> }).effectif ?? {}).map(([poste, l]) => ({ lieu: p.id, poste: poste as PosteDuLieu, count: l.reduce((n, { count }) => n + count, 0) })) : []));
+    const local = (id: string, quartier: string, train: LocalDeVille['train'], personnes: number): LocalDeVille => ({ id, maison: id, quartier, metier: train === 'garde' ? 'garde' : 'logis', train, personnes, assises: 0, postes: 0, acces: { x: 0, z: 0 }, niveau: 0 });
+    const locaux = quartiers.flatMap((q) => [local(q, q, 'garde', 2000), ...Array.from({ length: 60 }, (_, i) => local(`${q}-${i}`, q, 'modeste', 4))]);
+    const { gens } = peupler({ peuplement, fiches: habitants, effectifs, locaux, adresses: new Map(adresses.map(({ id, arrivee }) => [id, { quartier: quartiers[0], x: arrivee.x, z: arrivee.z }])) });
+    for (const place of ['porte-nord-aux-abords-1', 'porte-est-aux-abords-1', 'porte-sud-aux-abords-1', 'rempart-sud-garde-du-grenier', 'rempart-sud-sergente-de-la-garde-du-grenier']) {
+      const tenu = gens.filter(({ emploi }) => JSON.stringify(emploi ?? {}).includes(`"${place}"`)).map((g) => g.journees[g.equipe]).sort();
+      expect(tenu, place).toEqual(['releve-de-nuit', 'releve-du-matin', 'releve-du-soir']);
     }
   });
 

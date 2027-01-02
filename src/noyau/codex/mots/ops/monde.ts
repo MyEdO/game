@@ -18,6 +18,7 @@ export const MOTS_DU_MONDE = {
   },
   changerUnHabitant: (o) => t(o.lieu ? 'codex.op.changerUnHabitant.nomme' : 'codex.op.changerUnHabitant', { habitant: o.habitant, lieu: o.lieu ? lieuEcrit({ lieu: o.lieu }) : '', lus: [
     ...(o.fin ? [t(`codex.op.changerUnHabitant.${o.fin}`)] : []),
+    ...(o.poste ? [t(`codex.op.changerUnHabitant.poste.${o.poste}`)] : []),
     ...(o.ouvrage ? [t('codex.op.changerUnHabitant.ouvrage', { vie: o.ouvrage.vie })] : []),
     ...(o.logis ? [t('codex.op.changerUnHabitant.logis')] : []),
   ].join(', ') }),

@@ -120,6 +120,14 @@ describe('peupler', () => {
     it('n’a pas de relève quand sa fiche dit sa journée', () => {
       expect(tenants([{ ...postes[0], journees: ['matin'] }], 'pretre')).toEqual([['otto', 0]]);
     });
+    it('dit de deux journées, reçoit la troisième ; en tournée aussi', () => {
+      const ronde = { tournee: [{ place: 'guerite' }], armes: { lieu: 'bas', poste: 'guet' } } satisfies LiensDeFiche['emploi'];
+      for (const emploi of [postes[1].emploi, ronde]) {
+        const fiches = [['jour', 'releve-du-matin'], ['nuit', 'releve-de-nuit']].map(([id, journee]): LiensDeFiche => ({ ...postes[1], id, emploi, journees: [journee] })), peuplee = peupler({ ...ville, fiches }).gens;
+        expect(peuplee.filter((g) => JSON.stringify(g.emploi ?? {}).includes('guerite')).map((g) => [g.id, g.journees])).toEqual([['bas/garde/0', ['releve-du-soir']], ['jour', ['releve-du-matin']], ['nuit', ['releve-de-nuit']]]);
+        expect(peuplee).toHaveLength(gens.length);
+      }
+    });
   });
 
   it('couche au lit de l’adresse que dit une fiche tant qu’il en reste, et les autres en ville', () => {

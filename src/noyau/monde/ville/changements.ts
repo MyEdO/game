@@ -21,7 +21,7 @@ const lieuxDe = (emploi: Emploi | undefined): readonly RefDeTenue[] => (!emploi 
 /** La ville telle que les `ecarts` déjà venus à la `minute` la laissent. Des enfants restés seuls suivent le parent qui a déménagé, sinon vont au plus proche foyer de leur quartier qui a les lits, sinon là où la ville recueille les siens. */
 export function villeA(ville: VillePeuplee, ecarts: EcartsDHabitants, minute: number): VillePeuplee {
   const { gens, locaux, point, peuplement, evenements } = ville, venu = <T extends { depuis: number }>(quoi: T | undefined) => (quoi && quoi.depuis <= minute ? quoi : undefined);
-  const vies = new Map([...peuplement?.metiers ?? [], ...peuplement?.situations ?? []].map((v) => [v.id, v])), enfants = new Set(peuplement?.situations.flatMap((s) => (s.menage === 'enfant' ? [s.id] : [])));
+  const vies = new Map([...peuplement?.metiers ?? [], ...peuplement?.situations ?? []].map((v) => [v.id, v])), duMenage = (...places: string[]) => new Set(peuplement?.situations.flatMap((s) => (s.menage && places.includes(s.menage) ? [s.id] : []))), enfants = duMenage('enfant'), mineurs = duMenage('enfant', 'apprenti');
   const lits = new Map<string, number>(), presents = new Map(gens.map((h) => [h.id, h]));
   const compter = ({ logis }: HabitantDeVille, n: number) => { if ('local' in logis) lits.set(logis.local, (lits.get(logis.local) ?? 0) + n); };
   for (const h of gens) compter(h, 1);
@@ -61,11 +61,11 @@ export function villeA(ville: VillePeuplee, ecarts: EcartsDHabitants, minute: nu
   const foyers = new Map<string, HabitantDeVille[]>();
   for (const h of presents.values()) foyers.set(h.menage, [...foyers.get(h.menage) ?? [], h]);
   for (const [menage, parti] of quittes) {
-    const seuls = foyers.get(menage) ?? [];
-    if (!seuls.length || seuls.some((h) => !enfants.has(h.vie))) continue;
+    const restes = foyers.get(menage) ?? [], seuls = restes.filter((h) => enfants.has(h.vie));
+    if (!seuls.length || restes.some((h) => !mineurs.has(h.vie))) continue;
     const parent = parti === undefined ? undefined : presents.get(parti), { quartier, logis } = seuls[0];
     const chezParent = parent && 'local' in parent.logis ? locaux.get(parent.logis.local) : undefined;
-    const proches = new Map([...foyers].flatMap(([id, [premier, ...autres]]) => ('local' in premier.logis && premier.quartier === quartier && [premier, ...autres].some((h) => !enfants.has(h.vie)) ? [[premier.logis.local, id] as const] : [])));
+    const proches = new Map([...foyers].flatMap(([id, [premier, ...autres]]) => ('local' in premier.logis && premier.quartier === quartier && [premier, ...autres].some((h) => !mineurs.has(h.vie)) ? [[premier.logis.local, id] as const] : [])));
     const accueil = chezParent && libres(chezParent) >= seuls.length ? chezParent : pres(logis, seuls.length, (l) => proches.has(l.id));
     const recueil = peuplement?.situations.find((s) => s.age === 'enfant' && s.loge === 'sur-place'), la = recueil?.ou?.flatMap((l) => ('adresses' in l ? l.adresses : []))[0];
     for (const h of seuls) {

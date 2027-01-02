@@ -4,6 +4,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { catalogueDu } from '../engine/catalogueDu';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { nombreDHommes } from '../engine/effectifs';
 import { constaterDeces } from '../engine/fortune';
 import { texteRedige } from '../hote/journal.testkit';
 import { testScene } from '../scenes/scene.testkit';
@@ -103,6 +104,19 @@ describe('l’op `changerUnHabitant`', () => {
     jouer(banc, op({ lieu: { id: B }, fin: 'depart' }));
     expect(Object.keys(banc.getState().postesDesLieux)).toEqual([B]);
     expect([{}, { lieu: { id: B } }, { lieu: { id: 'nulle-part' } }].map((l) => refusDOpDuMonde(banc.getState(), op({ ...l, fin: 'mort' })) === null)).toEqual([false, true, false]);
+  });
+});
+
+describe('qui était en armes', () => {
+  it('quitte une seule fois l’effectif de son poste ; mort, il est à remplacer', () => {
+    const banc = monter(), partir = (habitant: string, fin: 'mort' | 'depart') => jouer(banc, op({ lieu: { id: B }, habitant, fin, poste: 'guet' }));
+    const compte = () => [nombreDHommes(banc.getState().worldMap!.places.find((p) => p.id === B)!.effectif, 'guet'), nombreDHommes(banc.getState().postesDesLieux[B].manquants, 'guet')];
+    partir('ada', 'depart');
+    expect(compte()).toEqual([2, 0]);
+    partir('odo', 'mort');
+    partir('odo', 'mort');
+    partir('ada', 'mort');
+    expect(compte()).toEqual([1, 1]);
   });
 });
 

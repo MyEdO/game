@@ -23,7 +23,7 @@ const VILLE: VillePeuplee = {
   ],
   peuplement: {
     metiers: [{ id: 'forgeron', journees: ['jour'] }, { id: 'boulanger', journees: ['aube'] }, { id: 'guet', journees: ['jour'] }],
-    situations: [{ id: 'enfant', menage: 'enfant', age: 'enfant', journees: ['enfant'] }, { id: 'pupille', age: 'enfant', loge: 'sur-place', journees: ['enfant'], ou: [{ adresses: ['hopital'] }] }],
+    situations: [{ id: 'enfant', menage: 'enfant', age: 'enfant', journees: ['enfant'] }, { id: 'apprenti', menage: 'apprenti', journees: ['jour'] }, { id: 'pupille', age: 'enfant', loge: 'sur-place', journees: ['enfant'], ou: [{ adresses: ['hopital'] }] }],
   } as unknown as Peuplement,
 };
 const qui = (ecarts: EcartsDHabitants, minute = H(12)) => new Map(villeA(VILLE, ecarts, minute).gens.map((h) => [h.id, h]));
@@ -41,6 +41,8 @@ describe('Ce que la partie change à une ville', () => {
   it('les deux parents morts, les enfants vont au plus proche foyer du quartier qui a les lits, sinon là où l’on recueille les enfants', () => {
     const orphelins = qui({ ada: mort(), odo: mort() });
     for (const id of ['bea', 'uwe']) expect(orphelins.get(id)).toMatchObject({ logis: { local: 'voisin' }, menage: 'marta', vie: 'enfant' });
+    const avecUnApprenti = villeA({ ...VILLE, gens: [...VILLE.gens, habitant('lea', 'ada', 'leur', { vie: 'apprenti' })] }, { ada: mort(), odo: mort() }, H(12)).gens;
+    expect(avecUnApprenti.filter((h) => ['bea', 'lea', 'uwe'].includes(h.id)).map((h) => [h.id, h.menage])).toEqual([['bea', 'marta'], ['uwe', 'marta'], ['lea', 'ada']]);
     const seuls = qui({ ada: mort(), odo: mort(), marta: mort(), klaus: mort(), 'garde-a': mort(), 'garde-b': mort() });
     for (const id of ['bea', 'uwe']) expect(seuls.get(id)).toMatchObject({ logis: { adresse: 'hopital' }, vie: 'pupille' });
   });

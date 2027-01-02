@@ -217389,19 +217389,6 @@
      "biaisDeg": -7.13
     },
     {
-     "id": "roche-sud-09-tas-foin-1",
-     "pos": {
-      "x": -130.716,
-      "y": -176.663
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -7.13
-    },
-    {
      "id": "roche-sud-09-banc-1",
      "pos": {
       "x": -130.437,
@@ -300907,32 +300894,6 @@
       "id": "bruyere"
      },
      "biaisDeg": 37.57
-    },
-    {
-     "id": "meuliers-ouest-debit-rocher-1",
-     "pos": {
-      "x": -251.044,
-      "y": 12.754
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "rocher"
-     },
-     "biaisDeg": 37.57
-    },
-    {
-     "id": "meuliers-ouest-debit-tronc-couche-1",
-     "pos": {
-      "x": -249.16,
-      "y": 12.431
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "tronc-couche"
-     },
-     "biaisDeg": -40.43
     }
    ]
   },
@@ -342553,32 +342514,6 @@
       "id": "wagonnet-de-mine"
      },
      "biaisDeg": 25
-    },
-    {
-     "id": "ruelle-des-fermoirs-sertis-tas-foin-1",
-     "pos": {
-      "x": -266.106,
-      "y": -19.981
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -11.37
-    },
-    {
-     "id": "ruelle-des-fermoirs-sertis-charrette-1",
-     "pos": {
-      "x": -266.998,
-      "y": -20.098
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": -6.37
     }
    ]
   },
@@ -412649,30 +412584,6 @@
      "decor": {
       "id": "tonneau"
      }
-    },
-    {
-     "id": "remises-des-feux-balances-haquet-de-barils-1",
-     "pos": {
-      "x": -187.719,
-      "y": 49.858
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "haquet-de-barils"
-     }
-    },
-    {
-     "id": "remises-des-feux-balances-barils-en-chantier-1",
-     "pos": {
-      "x": -187.119,
-      "y": 50.758
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "barils-en-chantier"
-     }
     }
    ]
   },
@@ -453018,32 +452929,6 @@
    ],
    "decors": [
     {
-     "id": "voisins-du-debardeur-charron-tas-foin-1",
-     "pos": {
-      "x": -179.156,
-      "y": -159.641
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -14.04
-    },
-    {
-     "id": "voisins-du-debardeur-charron-charrette-1",
-     "pos": {
-      "x": -180.081,
-      "y": -160.514
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": -9.04
-    },
-    {
      "id": "voisins-du-debardeur-lanternes-banc-de-rondin-1",
      "pos": {
       "x": -178.775,
@@ -465687,19 +465572,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     },
-     "facing": "O",
-     "biaisDeg": -20.56
-    },
-    {
-     "id": "caserne-du-guet-cantonnement-tas-foin-1",
-     "pos": {
-      "x": -163.972,
-      "y": -234.212
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      },
      "facing": "O",
      "biaisDeg": -20.56
@@ -554491,19 +554363,6 @@
      "biaisDeg": -11.86
     },
     {
-     "id": "portefaix-halle-est-tas-foin-1",
-     "pos": {
-      "x": -12.312,
-      "y": 74.499
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -11.86
-    },
-    {
      "id": "portefaix-halle-est-banc-1",
      "pos": {
       "x": -13.725,
@@ -557869,32 +557728,6 @@
      "biaisDeg": -0.01
     },
     {
-     "id": "corroyeurs-loge-tas-foin-1",
-     "pos": {
-      "x": 43.892,
-      "y": 72.986
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -19.79
-    },
-    {
-     "id": "corroyeurs-loge-charrette-1",
-     "pos": {
-      "x": 43.902,
-      "y": 73.812
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": -14.79
-    },
-    {
      "id": "corroyeurs-loge-buisson-1",
      "pos": {
       "x": 46.142,
@@ -557919,58 +557752,6 @@
       "id": "bruyere"
      },
      "biaisDeg": -27.91
-    },
-    {
-     "id": "corroyeurs-loge-rocher-1",
-     "pos": {
-      "x": 46.781,
-      "y": 69.052
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "rocher"
-     },
-     "biaisDeg": -27.91
-    },
-    {
-     "id": "corroyeurs-loge-tronc-couche-1",
-     "pos": {
-      "x": 45.388,
-      "y": 68.772
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "tronc-couche"
-     },
-     "biaisDeg": -15.91
-    },
-    {
-     "id": "corroyeurs-loge-tas-foin-2",
-     "pos": {
-      "x": 40.142,
-      "y": 71.486
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -19.79
-    },
-    {
-     "id": "corroyeurs-loge-charrette-2",
-     "pos": {
-      "x": 40.152,
-      "y": 72.312
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": -14.79
     },
     {
      "id": "corroyeurs-haut-panier-de-rouleaux-1",
@@ -570844,19 +570625,6 @@
      "biaisDeg": -23.14
     },
     {
-     "id": "grainetiers-rempart-est-tas-foin-1",
-     "pos": {
-      "x": 37.707,
-      "y": 76.555
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -23.14
-    },
-    {
      "id": "grainetiers-rempart-est-banc-1",
      "pos": {
       "x": 36.289,
@@ -570892,31 +570660,6 @@
      "decor": {
       "id": "bruyere"
      }
-    },
-    {
-     "id": "grainetiers-dome-sud-rocher-1",
-     "pos": {
-      "x": 8.134,
-      "y": 74.868
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "rocher"
-     }
-    },
-    {
-     "id": "grainetiers-dome-sud-tronc-couche-1",
-     "pos": {
-      "x": 9.034,
-      "y": 73.768
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "tronc-couche"
-     },
-     "biaisDeg": 12
     },
     {
      "id": "grainetiers-rempart-5-tilleul-1",
@@ -570967,18 +570710,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     }
-    },
-    {
-     "id": "grainetiers-dome-sud-tas-foin-1",
-     "pos": {
-      "x": 11.934,
-      "y": 71.668
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      }
     },
     {
@@ -712499,32 +712230,6 @@
      "biaisDeg": 41.77
     },
     {
-     "id": "parterres-pal-o-rocher-1",
-     "pos": {
-      "x": 112.089,
-      "y": -17.751
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "rocher"
-     },
-     "biaisDeg": 41.77
-    },
-    {
-     "id": "parterres-pal-o-tronc-couche-1",
-     "pos": {
-      "x": 113.993,
-      "y": -17.971
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "tronc-couche"
-     },
-     "biaisDeg": -36.23
-    },
-    {
      "id": "parterres-kk-pommier-1",
      "pos": {
       "x": 92.385,
@@ -712564,32 +712269,6 @@
      "biaisDeg": 43.61
     },
     {
-     "id": "parterres-k-rocher-1",
-     "pos": {
-      "x": 77.72,
-      "y": -18.728
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "rocher"
-     },
-     "biaisDeg": 43.61
-    },
-    {
-     "id": "parterres-k-tronc-couche-1",
-     "pos": {
-      "x": 77.896,
-      "y": -16.817
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tronc-couche"
-     },
-     "biaisDeg": -34.39
-    },
-    {
      "id": "parterres-zz-buisson-1",
      "pos": {
       "x": 82.635,
@@ -712616,32 +712295,6 @@
      "biaisDeg": 43.61
     },
     {
-     "id": "parterres-zz-rocher-1",
-     "pos": {
-      "x": 82.301,
-      "y": -17.155
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "rocher"
-     },
-     "biaisDeg": 43.61
-    },
-    {
-     "id": "parterres-zz-tronc-couche-1",
-     "pos": {
-      "x": 82.125,
-      "y": -18.066
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "tronc-couche"
-     },
-     "biaisDeg": -34.39
-    },
-    {
      "id": "parterres-g-buisson-1",
      "pos": {
       "x": 93.135,
@@ -712666,32 +712319,6 @@
       "id": "bruyere"
      },
      "biaisDeg": 16.03
-    },
-    {
-     "id": "parterres-g-rocher-1",
-     "pos": {
-      "x": 93.987,
-      "y": -60.259
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "rocher"
-     },
-     "biaisDeg": 16.03
-    },
-    {
-     "id": "parterres-g-tronc-couche-1",
-     "pos": {
-      "x": 92.818,
-      "y": -59.45
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tronc-couche"
-     },
-     "biaisDeg": 28.03
     },
     {
      "id": "parterres-kk-pommier-2",
@@ -798223,32 +797850,6 @@
      "biaisDeg": 0.5
     },
     {
-     "id": "chiffonniers-w-2-tas-foin-1",
-     "pos": {
-      "x": -289.461,
-      "y": -58.409
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": 25.27
-    },
-    {
-     "id": "chiffonniers-w-2-charrette-1",
-     "pos": {
-      "x": -290.185,
-      "y": -57.964
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": 30.27
-    },
-    {
      "id": "chiffonniers-w-3-banc-de-rondin-1",
      "pos": {
       "x": -284.255,
@@ -860300,19 +859901,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     },
-     "biaisDeg": -2.01
-    },
-    {
-     "id": "ramoneurs-c-tas-foin-1",
-     "pos": {
-      "x": -184.685,
-      "y": -162.313
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      },
      "biaisDeg": -2.01
     },
@@ -944733,32 +944321,6 @@
      "biaisDeg": 8.59
     },
     {
-     "id": "enlumineurs-h-tas-foin-1",
-     "pos": {
-      "x": 155.64,
-      "y": -132.129
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -4.57
-    },
-    {
-     "id": "enlumineurs-h-charrette-1",
-     "pos": {
-      "x": 156.571,
-      "y": -132.904
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": 0.43
-    },
-    {
      "id": "enlumineurs-f-n-banc-2",
      "pos": {
       "x": 150.662,
@@ -1004202,32 +1003764,6 @@
      "biaisDeg": 23.18
     },
     {
-     "id": "affuteurs-r-e-tas-foin-1",
-     "pos": {
-      "x": 98.099,
-      "y": -259.509
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": 23.18
-    },
-    {
-     "id": "affuteurs-r-e-charrette-1",
-     "pos": {
-      "x": 97.789,
-      "y": -260.961
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": 28.18
-    },
-    {
      "id": "affuteurs-q-o-tilleul-1",
      "pos": {
       "x": 81.599,
@@ -1004265,84 +1003801,6 @@
       "id": "banc"
      },
      "biaisDeg": 25.27
-    },
-    {
-     "id": "affuteurs-p-1-tas-foin-1",
-     "pos": {
-      "x": 65.849,
-      "y": -272.259
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": 3.14
-    },
-    {
-     "id": "affuteurs-p-1-charrette-1",
-     "pos": {
-      "x": 65.202,
-      "y": -273.218
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": 8.14
-    },
-    {
-     "id": "affuteurs-r-e-tas-foin-2",
-     "pos": {
-      "x": 98.849,
-      "y": -255.759
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": 23.18
-    },
-    {
-     "id": "affuteurs-r-e-charrette-2",
-     "pos": {
-      "x": 98.539,
-      "y": -257.211
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": 28.18
-    },
-    {
-     "id": "affuteurs-r-o-tas-foin-1",
-     "pos": {
-      "x": 94.349,
-      "y": -258.009
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": 40.98
-    },
-    {
-     "id": "affuteurs-r-o-charrette-1",
-     "pos": {
-      "x": 94.321,
-      "y": -259.357
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": -44.02
     },
     {
      "id": "affuteurs-p-caisse-1",
@@ -1018832,19 +1018290,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     },
-     "biaisDeg": -33.46
-    },
-    {
-     "id": "doreurs-u-tas-foin-1",
-     "pos": {
-      "x": 48.404,
-      "y": -280.783
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      },
      "biaisDeg": -33.46
     },
@@ -1052964,19 +1052409,6 @@
      "biaisDeg": 6.59
     },
     {
-     "id": "cartiers-a-e5-tas-foin-1",
-     "pos": {
-      "x": -25.617,
-      "y": -301.806
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": 6.59
-    },
-    {
      "id": "cartiers-a-e5-banc-1",
      "pos": {
       "x": -24.327,
@@ -1081386,32 +1080818,6 @@
       "id": "natte-rapiecee"
      },
      "biaisDeg": 10
-    },
-    {
-     "id": "remouleurs-t-n2-tas-foin-1",
-     "pos": {
-      "x": -74.635,
-      "y": -297.381
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "facing": "N",
-     "biaisDeg": -5.8
-    },
-    {
-     "id": "remouleurs-t-n2-charrette-1",
-     "pos": {
-      "x": -75.43,
-      "y": -298.306
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "facing": "N",
-     "biaisDeg": -0.8
     }
    ]
   },
@@ -1149003,84 +1148409,6 @@
      "biaisDeg": 6.94
     },
     {
-     "id": "arquebusiers-g-e-tas-foin-1",
-     "pos": {
-      "x": -110.454,
-      "y": -299.581
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -1.01
-    },
-    {
-     "id": "arquebusiers-g-e-charrette-1",
-     "pos": {
-      "x": -111.171,
-      "y": -300.527
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": 3.99
-    },
-    {
-     "id": "arquebusiers-g-e-tas-foin-2",
-     "pos": {
-      "x": -107.454,
-      "y": -296.581
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -1.01
-    },
-    {
-     "id": "arquebusiers-g-e-charrette-2",
-     "pos": {
-      "x": -108.171,
-      "y": -297.527
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": 3.99
-    },
-    {
-     "id": "arquebusiers-g-tas-foin-1",
-     "pos": {
-      "x": -113.454,
-      "y": -295.831
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -1.01
-    },
-    {
-     "id": "arquebusiers-g-charrette-1",
-     "pos": {
-      "x": -114.171,
-      "y": -296.777
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": 3.99
-    },
-    {
      "id": "arquebusiers-h-2-tilleul-1",
      "pos": {
       "x": -93.954,
@@ -1149091,32 +1148419,6 @@
      "decor": {
       "id": "tilleul"
      }
-    },
-    {
-     "id": "arquebusiers-f-tas-foin-1",
-     "pos": {
-      "x": -125.454,
-      "y": -295.081
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -0.6
-    },
-    {
-     "id": "arquebusiers-f-charrette-1",
-     "pos": {
-      "x": -126.164,
-      "y": -296.028
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": 4.4
     },
     {
      "id": "arquebusiers-h-o-jardiniere-de-simples-1",
@@ -1186912,32 +1186214,6 @@
       "id": "detritus"
      },
      "biaisDeg": -35
-    },
-    {
-     "id": "gaufriers-a-o-tas-foin-1",
-     "pos": {
-      "x": -59.741,
-      "y": -299.45
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "facing": "N",
-     "biaisDeg": -14.55
-    },
-    {
-     "id": "gaufriers-a-o-charrette-1",
-     "pos": {
-      "x": -60.674,
-      "y": -300.32
-     },
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "facing": "N",
-     "biaisDeg": -9.55
     }
    ]
   },
@@ -1272129,32 +1271405,6 @@
       "id": "banc-de-pierre"
      },
      "biaisDeg": -17.4
-    },
-    {
-     "id": "forteresse-noire-n-1-tas-foin-1",
-     "pos": {
-      "x": -271.54,
-      "y": -206.02
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -33.27
-    },
-    {
-     "id": "forteresse-noire-n-1-charrette-1",
-     "pos": {
-      "x": -272.724,
-      "y": -205.832
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": -28.27
     }
    ]
   },
@@ -1300344,19 +1299594,6 @@
      "biaisDeg": 32.19
     },
     {
-     "id": "cloitre-noir-x-tas-foin-1",
-     "pos": {
-      "x": -267.166,
-      "y": -227.943
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": 32.19
-    },
-    {
      "id": "cloitre-noir-x-banc-1",
      "pos": {
       "x": -266.263,
@@ -1300461,19 +1299698,6 @@
      "biaisDeg": 12.84
     },
     {
-     "id": "cloitre-noir-s-e-tas-foin-1",
-     "pos": {
-      "x": -238.276,
-      "y": -175.32
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": 12.84
-    },
-    {
      "id": "cloitre-noir-s-e-banc-6",
      "pos": {
       "x": -237.06,
@@ -1300574,19 +1299798,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     },
-     "biaisDeg": 21.76
-    },
-    {
-     "id": "cloitre-noir-q-n-tas-foin-1",
-     "pos": {
-      "x": -280.801,
-      "y": -194.193
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      },
      "biaisDeg": 21.76
     },
@@ -1309073,19 +1308284,6 @@
      "biaisDeg": -23.61
     },
     {
-     "id": "grauer-palast-aile-d-tas-foin-1",
-     "pos": {
-      "x": -209.827,
-      "y": -203.246
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -23.61
-    },
-    {
      "id": "grauer-palast-aile-d-banc-1",
      "pos": {
       "x": -208.41,
@@ -1309099,32 +1308297,6 @@
      "biaisDeg": 6.39
     },
     {
-     "id": "grauer-palast-aile-d-tas-foin-2",
-     "pos": {
-      "x": -205.8,
-      "y": -200.517
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -23.61
-    },
-    {
-     "id": "grauer-palast-aile-d-charrette-1",
-     "pos": {
-      "x": -206.864,
-      "y": -201.807
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": -18.61
-    },
-    {
      "id": "chapelle-de-saint-arnold-nef-pommier-1",
      "pos": {
       "x": -213.3,
@@ -1309134,19 +1308306,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     },
-     "biaisDeg": -29.43
-    },
-    {
-     "id": "chapelle-de-saint-arnold-nef-tas-foin-1",
-     "pos": {
-      "x": -214.371,
-      "y": -202.389
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      },
      "biaisDeg": -29.43
     },
@@ -1309173,19 +1308332,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     },
-     "biaisDeg": -23.61
-    },
-    {
-     "id": "grauer-palast-aile-d-tas-foin-3",
-     "pos": {
-      "x": -211.327,
-      "y": -199.496
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      },
      "biaisDeg": -23.61
     },
@@ -1309251,32 +1308397,6 @@
      "kind": "prop",
      "decor": {
       "id": "lampadaire-a-deux-lanternes"
-     },
-     "biaisDeg": -19.2
-    },
-    {
-     "id": "grauer-palast-h-banc-de-pierre-2",
-     "pos": {
-      "x": -232.264,
-      "y": -199.631
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "banc-de-pierre"
-     },
-     "biaisDeg": -19.2
-    },
-    {
-     "id": "grauer-palast-h-banc-de-pierre-3",
-     "pos": {
-      "x": -231.836,
-      "y": -198.403
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "banc-de-pierre"
      },
      "biaisDeg": -19.2
     },
@@ -1312733,32 +1311853,6 @@
      "biaisDeg": -21.93
     },
     {
-     "id": "communs-noirs-j-1-tas-foin-1",
-     "pos": {
-      "x": -191.361,
-      "y": -206.713
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -20.7
-    },
-    {
-     "id": "communs-noirs-j-1-charrette-1",
-     "pos": {
-      "x": -192.384,
-      "y": -207.531
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": -15.7
-    },
-    {
      "id": "communs-noirs-f-pommier-1",
      "pos": {
       "x": -212.361,
@@ -1312768,19 +1311862,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     },
-     "biaisDeg": -32.03
-    },
-    {
-     "id": "communs-noirs-f-tas-foin-1",
-     "pos": {
-      "x": -212.038,
-      "y": -207.8
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      },
      "biaisDeg": -32.03
     },
@@ -1312846,19 +1311927,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     },
-     "biaisDeg": -0.68
-    },
-    {
-     "id": "communs-noirs-i-tas-foin-1",
-     "pos": {
-      "x": -204.202,
-      "y": -196.953
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      },
      "biaisDeg": -0.68
     },
@@ -1315990,19 +1315058,6 @@
      "biaisDeg": -22.16
     },
     {
-     "id": "avenue-noire-a-tas-foin-1",
-     "pos": {
-      "x": -221.869,
-      "y": -171.551
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -22.16
-    },
-    {
      "id": "avenue-noire-a-banc-1",
      "pos": {
       "x": -223.289,
@@ -1316025,19 +1315080,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     },
-     "biaisDeg": -22.16
-    },
-    {
-     "id": "avenue-noire-a-tas-foin-2",
-     "pos": {
-      "x": -216.619,
-      "y": -170.801
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      },
      "biaisDeg": -22.16
     },
@@ -1324081,32 +1323123,6 @@
      "biaisDeg": -28.78
     },
     {
-     "id": "pavillons-noirs-b-tas-foin-1",
-     "pos": {
-      "x": -264.999,
-      "y": -245.306
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -39.4
-    },
-    {
-     "id": "pavillons-noirs-b-charrette-1",
-     "pos": {
-      "x": -266.257,
-      "y": -246.413
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": -34.4
-    },
-    {
      "id": "pavillons-noirs-b-pommier-1",
      "pos": {
       "x": -276.249,
@@ -1324116,19 +1323132,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     },
-     "biaisDeg": -31.27
-    },
-    {
-     "id": "pavillons-noirs-b-tas-foin-2",
-     "pos": {
-      "x": -275.167,
-      "y": -227.719
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      },
      "biaisDeg": -31.27
     },
@@ -1324159,19 +1323162,6 @@
      "biaisDeg": -11.97
     },
     {
-     "id": "pavillons-noirs-c-tas-foin-1",
-     "pos": {
-      "x": -235.073,
-      "y": -247.716
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -11.97
-    },
-    {
      "id": "pavillons-noirs-c-banc-1",
      "pos": {
       "x": -235.233,
@@ -1324194,19 +1323184,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     },
-     "biaisDeg": -39.4
-    },
-    {
-     "id": "pavillons-noirs-b-tas-foin-3",
-     "pos": {
-      "x": -269.118,
-      "y": -242.487
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      },
      "biaisDeg": -39.4
     },
@@ -1324276,57 +1323253,6 @@
      "biaisDeg": 7.29
     },
     {
-     "id": "pavillons-noirs-o-tas-foin-1",
-     "pos": {
-      "x": -184.749,
-      "y": -265.556
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     }
-    },
-    {
-     "id": "pavillons-noirs-o-charrette-1",
-     "pos": {
-      "x": -185.049,
-      "y": -264.606
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": 5
-    },
-    {
-     "id": "pavillons-noirs-n-tas-foin-1",
-     "pos": {
-      "x": -187.749,
-      "y": -277.556
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -28.78
-    },
-    {
-     "id": "pavillons-noirs-n-charrette-1",
-     "pos": {
-      "x": -188.882,
-      "y": -278.792
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": -23.78
-    },
-    {
      "id": "pavillons-noirs-b-pommier-3",
      "pos": {
       "x": -273.249,
@@ -1324336,19 +1323262,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     },
-     "biaisDeg": -27.91
-    },
-    {
-     "id": "pavillons-noirs-b-tas-foin-4",
-     "pos": {
-      "x": -273.649,
-      "y": -229.995
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      },
      "biaisDeg": -27.91
     },
@@ -1324392,32 +1323305,6 @@
      "biaisDeg": 3.25
     },
     {
-     "id": "pavillons-noirs-f-tas-foin-1",
-     "pos": {
-      "x": -285.999,
-      "y": -168.806
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
-     },
-     "biaisDeg": -27.16
-    },
-    {
-     "id": "pavillons-noirs-f-charrette-1",
-     "pos": {
-      "x": -285.745,
-      "y": -169.918
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "charrette"
-     },
-     "biaisDeg": -22.16
-    },
-    {
      "id": "pavillons-noirs-c-pommier-2",
      "pos": {
       "x": -248.499,
@@ -1324427,19 +1323314,6 @@
      "kind": "prop",
      "decor": {
       "id": "pommier"
-     },
-     "biaisDeg": -13.25
-    },
-    {
-     "id": "pavillons-noirs-c-tas-foin-2",
-     "pos": {
-      "x": -249.154,
-      "y": -243.631
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "tas-foin"
      },
      "biaisDeg": -13.25
     },

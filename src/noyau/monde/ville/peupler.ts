@@ -25,7 +25,7 @@ export interface VilleAPeupler {
 }
 
 type Vie = Peuplement['metiers'][number] | Peuplement['situations'][number];
-interface Personne { id: string; quartier: string; vie: Vie; fiche?: LiensDeFiche; emploi?: Emploi; maitre?: LocalDeVille }
+interface Personne { id: string; quartier: string; vie: Vie; fiche?: LiensDeFiche; emploi?: Emploi; journees?: readonly string[]; maitre?: LocalDeVille }
 interface Menage { id: string; quartier: string; gens: Personne[]; logis?: RefDeTenue }
 
 /** Parmi les solitaires, un sur `COUPLES_SUR` cherche un conjoint, et un sur `CHAMBREES_SUR` garde sa chambre, que les autres partagent. */
@@ -44,10 +44,19 @@ const enArmes = ({ emploi }: Personne) => !!emploi && 'armes' in emploi;
 const premierLieu = ({ emploi }: Personne) => (emploi && 'ou' in emploi ? emploi.ou[0] : undefined);
 const atelierDe = (p: Personne) => { const ou = premierLieu(p); return ou && 'local' in ou ? ou.local : undefined; };
 const adresseDe = (p: Personne) => { const ou = premierLieu(p); return ou && 'adresse' in ou ? ou.adresse : undefined; };
+/** Où sert un emploi, à demeure ou en tournée. */
+const lieuxDOuvrage = (emploi: Emploi | undefined) => (!emploi || 'hors' in emploi ? undefined : 'ou' in emploi ? emploi.ou : emploi.tournee);
 /** Le poste que tient un emploi : ses lieux, ou l'effectif dont il fait la ronde. */
 const posteDe = (emploi: Emploi | undefined) => JSON.stringify(!emploi ? null : 'ou' in emploi ? emploi.ou : 'armes' in emploi ? emploi.armes : emploi);
 /** Une fiche dont le poste se tient à toute heure : son métier a plusieurs journées, et elle n'en dit aucune à elle. */
 const enReleve = ({ journees, emploi }: LiensDeFiche, vie: Vie) => !journees && vie.journees.length > 1 && !!emploi && 'ou' in emploi;
+/** Qui manque au poste des fiches `tenants`, d'un métier à plusieurs `journees` : une personne pour chacune que nul ne tient. Dite d'une seule journée, le poste ne se tient que là. */
+function equipiersDe(tenants: readonly LiensDeFiche[], journees: readonly string[]): Pick<Personne, 'emploi' | 'journees'>[] {
+  const { armes, ...lieux } = tenants[0].emploi as Exclude<Emploi, { hors: unknown }>, emploi = { ...lieux, ...(armes && { armes: { lieu: armes.lieu, poste: armes.poste } }) } as Emploi;
+  const libres = tenants.filter((f) => !f.journees).length, dites = new Set(tenants.flatMap((f) => f.journees ?? []).filter((j) => journees.includes(j)));
+  if (libres) return Array.from({ length: Math.max(0, journees.length - libres) }, () => ({ emploi }));
+  return dites.size < 2 ? [] : journees.filter((j) => !dites.has(j)).map((j) => ({ emploi, journees: [j] }));
+}
 
 function grouper<T, K>(liste: Iterable<T>, cle: (t: T) => K | undefined) {
   const groupes = new Map<K, T[]>();
@@ -90,14 +99,13 @@ function personnesDe({ peuplement: { quartiers, metiers, situations }, effectifs
     return { id: fiche.id, quartier: fiche.quartier, vie, fiche, emploi: fiche.emploi };
   });
   /** Par compte, l'emploi de chaque équipier qui manque à une fiche. */
-  const equipiers = new Map([...grouper(fiches.filter((f) => enReleve(f, vies.get(f.vie)!)), compteDe)].map(([compte, siennes]) => [compte, [...grouper(siennes, (f) => posteDe(f.emploi))].sort(([a], [b]) => (a < b ? -1 : 1)).flatMap(([, tenants]): Emploi[] => {
-    const { vie, emploi } = tenants[0], { ou, armes } = emploi as Extract<Emploi, { ou: unknown }>;
-    return Array.from({ length: Math.max(0, vies.get(vie)!.journees.length - tenants.length) }, () => ({ ou, ...(armes && { armes: { lieu: armes.lieu, poste: armes.poste } }) }));
-  })]));
+  const relevees = fiches.filter((f) => enReleve(f, vies.get(f.vie)!) || (f.journees && lieuxDOuvrage(f.emploi)));
+  const equipiers = new Map([...grouper(relevees, compteDe)].map(([compte, siennes]) => [compte, [...grouper(siennes, (f) => JSON.stringify(lieuxDOuvrage(f.emploi)))].sort(([a], [b]) => (a < b ? -1 : 1))
+    .flatMap(([, tenants]) => equipiersDe(tenants, vies.get(tenants[0].vie)!.journees))]));
   const ajouter = (vie: Vie, quartier: string, count: number, emploiDe?: (id: string) => Emploi) => {
     const compte = `${quartier}/${vie.id}`, releve = equipiers.get(compte) ?? [], anonymes = Math.max(releve.length, count - (nommes.get(compte)?.length ?? 0));
     equipiers.delete(compte);
-    for (let rang = 0; rang < anonymes; rang++) { const id = `${compte}/${rang}`; gens.push({ id, quartier, vie, emploi: releve[rang] ?? emploiDe?.(id) }); }
+    for (let rang = 0; rang < anonymes; rang++) { const id = `${compte}/${rang}`; gens.push({ id, quartier, vie, ...(releve[rang] ?? { emploi: emploiDe?.(id) }) }); }
   };
   for (const vie of vies.values()) for (const { quartier, count } of vie.habitants) ajouter(vie, quartier, count);
   for (const { lieu, poste, count } of effectifs) {
@@ -285,7 +293,7 @@ export function peupler(ville: VilleAPeupler): { gens: HabitantDeVille[]; sansTo
     }
     gens.push({
       id: p.id, quartier: p.quartier, vie: p.vie.id, ...(!placeAuMenage(p) && 'career' in p.vie && { niveau: p.maitre ? 3 : 2 }), logis, menage, ...(p.emploi && { emploi: p.emploi }),
-      journees: p.fiche?.journees ?? p.vie.journees, equipe: 0, habitudes: habitudesDe(p, logis),
+      journees: p.fiche?.journees ?? p.journees ?? p.vie.journees, equipe: 0, habitudes: habitudesDe(p, logis),
     });
   }
   gens.sort(parId);
