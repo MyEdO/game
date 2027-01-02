@@ -90,7 +90,7 @@ export function commerceDeScene({ zones: z, tenue, auQuai, refus }: VueDuCommerc
     milieu: services.length > 1 ? modesDeScene(services.map((s) => ({ nom: s.nom, attrs: s.elements.length || s.page ? ouvre('service', s.id) : 'disabled', tenue: s === ouvert }))) : '',
     droite: outilsDeScene(sortie.map((b) => gesteDe(b, 'Échap'))),
     pied: aDeux(panneauDeScene({ titre: services.length > 1 ? ouvert.nom : MOTS.etal, cle: ouvert.id, corps: (page ? '' : refusDeScene(refus)) + scene.map((e) => poste(e, choisi, d)).join('') + nouvelles }, d), page ? panneauDeScene({
-      titre: page.nom, sousTitre: dit(page, 'sous') || null, cle: `${ouvert.id}/${choisi ?? ''}`, corps: refusDeScene(refus) + blocs(page, choisi, prise, d) + partsDeScene(page.elements, MOTS.parts),
+      titre: page.nom, sousTitre: dit(page, 'sous') || null, cle: `${ouvert.id}/${choisi ?? ''}`, corps: refusDeScene(refus) + blocs(page, choisi, prise, d) + partsDeScene(page.elements, dit(page, 'parts') || MOTS.parts),
       pied: outilsDeScene(autres.map((b) => gesteDe(b))) + (premier ? appelDeScene({ ...gesteDe(premier), precision: total ?? premier.prix ?? undefined, touche: 'Entrée' }) : ''),
     }, d) : ''),
   });

@@ -6,6 +6,8 @@ import { estUnAeronef } from '../engine/airNavigation';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { heroDuDuel } from '../noyau/combatDeTest.testkit';
 import { ficheDuPorteur } from '../noyau/ficheDuPorteur';
+import { setBourseBrass } from '../engine/bourse';
+import { PA_PER_CO } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { bord } from './bord';
 import { zonesDeLaFiche } from './fiche';
@@ -37,6 +39,20 @@ it('les stations suivent la pose au chantier et la mise reste individuelle', () 
       { valeur: 'activitesEnMer' }, { valeur: 'investir' }, { type: 'saisieNombre', min: 0 }, { valeur: b.id },
     ],
   });
+});
+
+it('les mises du commerce de la semaine se partagent sur la fiche du navire, et rien ne se partage sans mise', () => {
+  const banc = ouvrirLeBanc();
+  const [a, b] = [heroDuDuel(), heroDuDuel()];
+  for (const h of [a, b]) setBourseBrass(h, 20 * PA_PER_CO, banc.getState().forgerUnId, banc.getState().catalogue);
+  const semaine = (investGold: number) => {
+    banc.setState({ party: [a, b], vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() }, pendingSeaActivities: {
+      picks: { [a.id]: { activityId: 'commerce-opportunite', investGold }, [b.id]: { activityId: 'commerce-opportunite', investGold } }, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] },
+    } });
+    return bord(banc.getState(), true, 8)[0].elements.filter((e) => e.id === 'mises' || e.id.startsWith('part/'));
+  };
+  expect(semaine(0)).toEqual([]);
+  expect(semaine(5)).toMatchObject([{ id: 'mises' }, { type: 'curseur', arguments: ['commerce', a.id] }, { type: 'curseur', arguments: ['commerce', b.id] }, { id: 'part/total', valeur: '10 CO' }]);
 });
 
 it('l’attelage ne se propose à aucun héros : ses bêtes le tiennent', () => {

@@ -83,7 +83,7 @@ export function ouvrirLaFormation(get: Get, set: Set, hero: Combatant, def: Acti
     id: idDansLaSequence(get, 'merFormationChoix', 'seaActivities'), kind: 'merFormationChoix', label: dataLabel(def.label), icon: def.icon, actorId: hero.id,
     options: leconsDe(s, hero).filter((l) => !refusDuMontant(s, coutDeLaLecon(def, l))).map((l) => ({
       key: refKey(l.competence.id, l.competence.spec), label: skillInstanceLabel(l.competence, s.catalogue),
-      detail: t('sact.formationReste', { n: l.ecart, prix: formatMoney(coutDeLaLecon(def, l)) }),
+      detail: t('sact.formationReste', { n: l.ecart, prix: formatMoney(coutDeLaLecon(def, l)) }), commune: { depense: 'gages', montant: coutDeLaLecon(def, l) },
     })),
     meta: { activityId: def.id },
   });

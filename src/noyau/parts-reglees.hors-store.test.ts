@@ -1,4 +1,4 @@
-/** La part de chaque héros dans une dépense commune du groupe, réglée avant de payer. MyEdO/game#3004 */
+/** La part de chaque héros dans une dépense ou une vente commune du groupe, réglée avant de payer ou de vendre. MyEdO/game#3004 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -9,7 +9,7 @@ import { fromBrass, fromBrassParCle, PA_PER_CO, toBrass } from '../engine/money'
 import { effacerLesSurcharges, setRule } from '../engine/policy';
 import { ouvrirLeBanc } from './banc.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import { payFromGroup, partsDeLaDepense } from './bourseFlow';
+import { oublierLesParts, payFromGroup, partsDeLaDepense, partsDeLaVente } from './bourseFlow';
 import {
   aLaHalleDeTest,
   auPortDeTest,
@@ -19,6 +19,8 @@ import {
   marchander,
   NAVIRE_DE_TEST,
   trancher,
+  trancherLaConclusion,
+  trouverLAcheteur,
 } from './cargaison.testkit';
 import type { FenetreDuMarche } from './cargaison';
 import { avecLaPosition } from './compagnies';
@@ -76,23 +78,52 @@ describe('les parts d’une dépense', () => {
     ['tous réglés sous le total : le plus ancien réglage couvre', 60, { c: 0, b: 10, a: 20 }, { a: 50, b: 10 }],
     ['tous réglés au-dessus du total : le dernier réglage tient', 50, { b: 40, a: 30 }, { a: 10, b: 40 }],
   ])('%s', (_nom, montant, parts, attendu) => {
-    const partsReglees = parts && { depense: 'cargaison' as const, parts };
+    const partsReglees = parts && { cargaison: parts };
     const rendues = partsDeLaDepense({ partsReglees }, groupe([100, 50, 5]), fromBrass(montant), 'cargaison');
     expect(rendues).toEqual(fromBrassParCle(attendu));
     expect(Object.values(rendues).reduce((n, m) => n + toBrass(m), 0)).toBe(montant);
   });
 });
 
+describe('les parts d’une vente', () => {
+  const etat = (parts: Record<string, number> | null, party = groupe([100, 50, 5])) =>
+    ({ ...ouvrirLeBanc({ etat: { party } }).getState(), partsReglees: parts && { vente: parts } });
+  it.each<[string, Record<string, number> | null, Record<string, number>]>([
+    ['sans réglage, par tête', null, { a: 30, b: 30, c: 30 }],
+    ['un héros à 0, le reste par tête', { a: 0 }, { b: 45, c: 45 }],
+    ['au-delà de la bourse d’un héros', { c: 67 }, { a: 15, b: 15, c: 60 }],
+    ['un réglage de toute la somme', { b: 100 }, { b: 90 }],
+    ['tous réglés sous la somme : le plus ancien réglage prend le reste', { c: 0, b: 11, a: 20 }, { a: 80, b: 10 }],
+    ['tous réglés au-dessus : le dernier réglage tient', { b: 67, a: 50 }, { a: 30, b: 60 }],
+  ])('%s', (_nom, parts, attendu) => {
+    expect(enSous(partsDeLaVente(etat(parts), fromBrass(90)))).toEqual(attendu);
+  });
+
+  it('le réglage d’une dépense n’y change rien', () => {
+    const s = etat(null);
+    expect(enSous(partsDeLaVente({ ...s, partsReglees: { cargaison: { a: 0 } } }, fromBrass(90)))).toEqual({ a: 30, b: 30, c: 30 });
+  });
+});
+
 describe('le verbe `reglerLaPart`', () => {
-  it('borne à la bourse, garde le dernier réglage d’abord, remplace une autre dépense', () => {
+  it('borne la part d’une vente à toute la somme, jamais à la bourse', () => {
     const { getState: get } = ouvrirLeBanc({ etat: { party: groupe([100, 50, 5]) } });
+    get().reglerLaPart('vente', 'c', 180);
+    get().reglerLaPart('vente', 'a', -3);
+    expect(get().partsReglees).toEqual({ vente: { a: 0, c: 100 } });
+  });
+
+  it('borne à la bourse, garde le dernier réglage d’abord, à côté de celui d’une autre dépense', () => {
+    const { getState: get, setState } = ouvrirLeBanc({ etat: { party: groupe([100, 50, 5]) } });
     get().reglerLaPart('cargaison', 'a', -3);
     get().reglerLaPart('cargaison', 'b', 80);
-    expect(Object.entries(get().partsReglees!.parts)).toEqual([['b', 50], ['a', 0]]);
+    expect(Object.entries(get().partsReglees!.cargaison!)).toEqual([['b', 50], ['a', 0]]);
     get().reglerLaPart('cargaison', 'a', 20);
-    expect(Object.entries(get().partsReglees!.parts)).toEqual([['a', 20], ['b', 50]]);
+    expect(Object.entries(get().partsReglees!.cargaison!)).toEqual([['a', 20], ['b', 50]]);
     get().reglerLaPart('navire', 'c', 4);
-    expect(get().partsReglees).toEqual({ depense: 'navire', parts: { c: 4 } });
+    expect(get().partsReglees).toEqual({ cargaison: { a: 20, b: 50 }, navire: { c: 4 } });
+    oublierLesParts(get, setState, 'cargaison');
+    expect(get().partsReglees, 'l’autre dépense garde son réglage').toEqual({ navire: { c: 4 } });
   });
 
   it.each([
@@ -151,6 +182,43 @@ describe.each(['port', 'marcheDeTerre'] as const)('l’achat réglé au marché 
     expect(get().partsReglees).toBeNull();
     get().reglerLaPart('cargaison', 'a', 0);
     get().fenetreFermer(cle);
+    expect(get().partsReglees).toBeNull();
+  });
+});
+
+describe.each([['port', 'lot-1'], ['marcheDeTerre', 'lot-2']] as const)('la vente réglée au marché `%s`', (cle, lot) => {
+  const recues = (s: Jeu) => avoirs(s).map((n, i) => n - RICHES[i]!);
+  /** Les parts que la page du lot montre, en sous. */
+  const montrees = (s: Jeu) => marcheEnVue(s)!.cargaison.flatMap((c) => c.lots).find((l) => l.uid === lot)!.devis!.parts.map((p) => toBrass(p.part));
+  const regler = (s: Jeu) => {
+    s.reglerLaPart('vente', 'a', 0);
+    s.reglerLaPart('vente', 'b', 25);
+  };
+
+  it('vendu au prix estimé, chacun reçoit la part que l’écran montre, puis le réglage s’éteint', () => {
+    const { get, reprendreLesEnAttente } = auMarche(cle);
+    regler(get());
+    const dit = montrees(get());
+    const estime = dit.reduce((n, p) => n + p, 0);
+    expect(estime).toBeGreaterThan(0);
+    expect(dit).toEqual([0, Math.round(estime / 4), estime - Math.round(estime / 4)]);
+    get().fenetreChoisir(cle, 'vendre', lot);
+    expect(get().partsReglees, 'le réglage tient sous la séquence').not.toBeNull();
+    trouverLAcheteur(get, reprendreLesEnAttente, 1, 10, 100);
+    trancherLaConclusion(get, 'conclure');
+    expect(recues(get())).toEqual(dit);
+    expect(get().partsReglees).toBeNull();
+  });
+
+  it('bradé, le lot se partage aux parts réglées, puis le réglage s’éteint', () => {
+    const { get, set } = auMarche(cle);
+    set(cle === 'port' ? { port: { ...get().port!, port: { ...get().port!.port, production: ['commerce-mer'] } } }
+      : { landMarket: { ...get().landMarket!, market: { ...get().landMarket!.market, produits: ['commerce-terre'] } } } as Partial<Jeu>);
+    regler(get());
+    get().fenetreChoisir(cle, 'jeter', lot);
+    const total = recues(get()).reduce((n, p) => n + p, 0);
+    expect(total).toBeGreaterThan(0);
+    expect(recues(get())).toEqual([0, Math.round(total / 4), total - Math.round(total / 4)]);
     expect(get().partsReglees).toBeNull();
   });
 });
@@ -258,6 +326,6 @@ it('en coop, chacun règle la part du héros qu’il tient, et la table la voit'
   expect(appliquerLIntentionDUnSiege(get, 0, 'reglerLaPart', ['cargaison', 'b', 5])).toBe('refusee');
   expect(get().partsReglees).toBeNull();
   expect(appliquerLIntentionDUnSiege(get, 1, 'reglerLaPart', ['cargaison', 'b', 5])).toBe('appliquee');
-  expect(get().partsReglees).toEqual({ depense: 'cargaison', parts: { b: 5 } });
+  expect(get().partsReglees).toEqual({ cargaison: { b: 5 } });
   expect(appliquerLInstantane(instantaneDeLaCoop(get()), ouvrirLeBanc().getState()).etat.partsReglees).toEqual(get().partsReglees);
 });

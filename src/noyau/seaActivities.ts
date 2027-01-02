@@ -8,7 +8,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
-import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
+import { toBrass, fromBrass, PA_PER_CO, type Money } from '../engine/money';
 import { faitsDuMouvement, payFromGroup, payWithAllocation, soloPayer, distributeCredit, bourseDeLaCotisation } from './bourseFlow';
 import { ouvrirLaFormation, refusDeLaFormation } from './entrainementDEquipage';
 import { nombreDInscrits } from './registresDuBord';
@@ -50,6 +50,7 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
+import { refermer } from './stateFields';
 import { entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
 import {
   type SourceDuFait,
@@ -90,6 +91,10 @@ function boursesLibres(s: CarrierStateSlice & Pick<Jeu, 'pendingSeaActivities'> 
   const engage = Object.entries(s.pendingSeaActivities?.picks ?? {}).reduce((n, [id, p]) => (id === pid || !p ? n : n + (p.investGold ?? 0) + (p.stashGold ?? 0)), 0);
   return Math.floor(toBrass(bourseDeLaCotisation(s)) / PA_PER_CO) - engage;
 }
+
+/** Les mises du Commerce d'opportunité choisies pour la semaine, ensemble : une dépense commune aux parts réglables. MDG 80 l.13 ; MyEdO/game#3004. PUR. */
+export const misesDeLaSemaine = (s: Pick<Jeu, 'pendingSeaActivities'>): Money =>
+  fromBrass(Object.values(s.pendingSeaActivities?.picks ?? {}).reduce((n, p) => n + (p?.investGold ?? 0), 0) * PA_PER_CO);
 
 /** Plafond de mise du Commerce d'opportunité du héros `pid`, en CO (MDG 80 l.13) : l'Enc libre non surchargé du navire
  *  (`encLibreNominale`), borné par les bourses du groupe que les autres choix de la semaine laissent libres. PUR. */
@@ -217,7 +222,7 @@ function openNextOpportunityTrade(get: Get, set: Set, hero: Combatant, pick: Sea
     continueSeaActivitiesAfterCascade(get, set);
     return;
   }
-  const debits = garanti(payFromGroup(get, set, fromBrass(invest * PA_PER_CO), { motif: 'commerce' }), hero.id, 'mise que les bourses couvrent (`plafondDeMiseDOpportunite`)');
+  const debits = garanti(payFromGroup(get, set, fromBrass(invest * PA_PER_CO), { motif: 'commerce', suite: true }), hero.id, 'mise que les bourses couvrent (`plafondDeMiseDOpportunite`)');
   const mise = faitsDuMouvement(get(), debits, -1, { entite: { kind: 'activite', id: def.id } });
   get().ecrireAuJournal(mise);
   noteSeaLine(get, set, mise);
@@ -252,6 +257,7 @@ export function continueSeaActivitiesAfterCascade(get: Get, set: Set): void {
     return;
   }
   poserLesActivitesDuNavire(set, null);
+  if (get().partsReglees) set(refermer('partsReglees'));
   if (!pending.day) return;
   const plan = get().travelPlan;
   const activityLines = plan?.sea?.lines ?? [];

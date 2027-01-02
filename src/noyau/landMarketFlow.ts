@@ -78,14 +78,13 @@ import { garanti } from '../lib/garanti';
 import { auSou, enCo, PA_PER_CO, toBrass, type Money } from '../engine/money';
 import {
   payFromGroup,
-  distributeCredit,
   conditionCtxDe,
   refusDuMontant,
   partsDeLaDepense,
   reglerLaPart,
   faitsDuMouvement,
-  mouvementDeLaBourseDuGroupe,
-  partsDuGain,
+  partsDeLaVente,
+  encaisserLaVente,
   porteursDeLaCotisation,
   cotisationDeLaCompagnie,
 } from './bourseFlow';
@@ -733,7 +732,7 @@ function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, 
   const { prixAu, taxePct, refus } = termesDeVenteALaHalle(s, st, v, lot, cat);
   if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
-  const credits = partsDuGain(vueDuMarche(s), prix);
+  const credits = partsDeLaVente(vueDuMarche(s), prix);
   const source = sourceDeVente(t('port.actionSell'), taxePct);
   return { refus: false, porteur, lot, prix, credits, connu: acheteurConnu(s, st, lot, cat), applique: [
     ...entreesDuPrixTelQuel(issue),
@@ -743,14 +742,14 @@ function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, 
 }
 
 /** Conclut la VENTE décidée par `decisionDeVenteALaHalle` : retire le lot (ou la fraction vendue) du porteur, crédite
- *  les bourses par tête, éteint la rumeur de l'acheteur connu. MSRC 40 l.130-156 */
+ *  les bourses (`partsDeLaVente`), éteint la rumeur de l'acheteur connu. MSRC 40 l.130-156 */
 function conclureLaVenteALaHalle(get: Get, set: Set, v: VenteALaHalle, issue: IssueConclue): Applique {
   const d = decisionDeVenteALaHalle(get(), v, issue, get().catalogue);
   if (d.refus) return d.applique;
   const { porteur, lot, connu } = d;
   const lots = porteur.cargo;
   const newCargo = v.sellEnc >= lot.enc ? lots.filter((l) => l.uid !== v.lotId) : lots.map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
-  distributeCredit(get, set, d.prix, d.credits);
+  encaisserLaVente(get, set, d.prix, d.credits);
   set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: newCargo }]));
   if (connu) set({ rumeurs: get().rumeurs.filter((r) => r !== connu) });
   return d.applique;
@@ -895,7 +894,8 @@ export function jeterALaHalle(get: Get, set: Set, lotId: IdDeCargaison): void {
   const pct = garanti(termes.pct, st.placeId, 'pourcentage de bradage');
   const prix = prixBradeALaHalle(lot, pct, termes.facteur);
   // MSRC 40 l.156
-  const credits = mouvementDeLaBourseDuGroupe(get, set, toBrass(prix));
+  const credits = partsDeLaVente(vueDuMarche(s), prix);
+  encaisserLaVente(get, set, prix, credits);
   const reste = porteur.cargo.filter((l) => l.uid !== lotId);
   set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: reste }]));
   const source = sourceDeVente(t('ecran.marche.braderie'), termes.taxePct);
@@ -915,7 +915,7 @@ export function creerActionsDuMarcheTerrestre(get: Get, set: Set) {
     chercherLaContrebande: () => chercherLaContrebande(get, set),
     deplacerLaCargaison: (lotId, toId, enc) => deplacerLaCargaison(get, set, lotId, toId, enc),
     evaluerLeVin: (offreId) => evaluerLeVin(get, set, offreId),
-    reglerLaPart: (depense, heros, sous) => reglerLaPart(get, set, depense, heros, sous),
+    reglerLaPart: (depense, heros, part) => reglerLaPart(get, set, depense, heros, part),
   } satisfies FabriqueDuNoyau;
 }
 

@@ -73,7 +73,6 @@ export {
   type Money,
   type Status,
 } from '../engine/money';
-export type { MotifDeDepense } from '../engine/trainDeVie';
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';
@@ -1038,7 +1037,7 @@ export { caractereDe } from './caractereDesCompagnons';
 export { recitDeLaRangee } from './recitDeRangee';
 export { coutDeReparation, estUneRarete, objetsAReparer, prixDAchat } from './merchantFlow';
 export { acheteurDeLEtal } from './preneurDeLEtal';
-export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
+export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses, type MotifDePartage } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
 export { marcheursEnVue, type MarcheurEnVue } from './rolesDeMarche';
 export {
@@ -1047,6 +1046,7 @@ export {
   type CompositionAQuai,
 } from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';
+export { misesDeLaSemaine } from './seaActivities';
 export { libreAuTerme } from './justiceFlow';
 export {
   objectifsDeLOffre,

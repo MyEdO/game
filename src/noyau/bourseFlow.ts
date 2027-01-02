@@ -149,6 +149,43 @@ export function partsDuGain(s: EtatDesRangs, montant: Money, cotisation?: Cotisa
   return { ...perHead(porteurs, fromBrass(toBrass(montant) - deLHomme * hommes.length)), ...Object.fromEntries(hommes.map((h) => [h.id, fromBrass(deLHomme)])) };
 }
 
+/** Le partage réglable d'une somme commune : une dépense, ou la vente d'une cargaison. MyEdO/game#3004 */
+export type MotifDePartage = MotifDeDepense | 'vente';
+
+/** Le partage de la vente `montant` : chaque porteur du pot reçoit sa part réglée, en pour cent du pot (`Jeu.partsReglees`), la dernière réglée d'abord,
+ *  bornée au reste ; ce reste par tête aux vivants sans réglage, au plus ancien réglage quand tous le sont. Les hommes de main gardent la leur
+ *  (`partsDuGain`). PUR. MyEdO/game#3004 */
+export function partsDeLaVente(s: EtatDesRangs & Pick<Jeu, 'partsReglees'>, montant: Money): Record<string, Money> {
+  const proposees = partsDuGain(s, montant);
+  const reglees = s.partsReglees?.vente ?? {};
+  const duPot = porteursDeLaCotisation(s).filter((h) => proposees[h.id]);
+  const regles = Object.keys(reglees).filter((id) => duPot.some((h) => h.id === id));
+  if (!regles.length) return proposees;
+  const pot = duPot.reduce((n, h) => n + toBrass(proposees[h.id]!), 0);
+  let reste = pot;
+  const fixees = Object.fromEntries(regles.map((id) => {
+    const part = Math.min(Math.round((pot * reglees[id]!) / 100), reste);
+    reste -= part;
+    return [id, part];
+  }));
+  const libres = duPot.filter((h) => !regles.includes(h.id));
+  const ancien = regles.reduce((_, id) => id);
+  const auReste = libres.length ? perHead(libres, fromBrass(reste)) : { [ancien]: fromBrass(fixees[ancien]! + reste) };
+  return Object.fromEntries(Object.entries({ ...proposees, ...fromBrassParCle(fixees), ...auReste }).filter(([, part]) => toBrass(part) > 0));
+}
+
+/** Le groupe touche `prix` d'une vente commune aux parts `credits` (`partsDeLaVente`), dont le réglage s'éteint. MyEdO/game#3004 */
+export function encaisserLaVente(get: Get, set: Set, prix: Money, credits: Record<string, Money>): void {
+  distributeCredit(get, set, prix, credits);
+  oublierLesParts(get, set, 'vente');
+}
+
+/** Éteint le réglage du partage `depense`, et lui seul. MyEdO/game#3004 */
+export function oublierLesParts(get: Get, set: Set, depense: MotifDePartage): void {
+  const { [depense]: eteint, ...autres } = get().partsReglees ?? {};
+  if (eteint) set(Object.keys(autres).length ? { partsReglees: autres } : refermer('partsReglees'));
+}
+
 /** La cotisation de la compagnie `compagnie` qui agit : pour la compagnie du groupe, la portée `portee` (sans portée,
  *  son groupe engagé) ; pour toute autre, son effectif (`effectifDeLaCompagnie`), qui n'a pas de groupe engagé.
  *  MyEdO/game#5214 */
@@ -510,11 +547,11 @@ export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, 
   const reglage = depense.parts ?? depense.motif;
   const debits = commune ? partsDeLaDepense(get(), porteurs, cost, reglage) : debitsDesPorteurs(porteurs, toBrass(cost), {}, beneficiaires);
   if (!payWithAllocation(get, set, { debits, motif: depense.motif, beneficiaires })) return null;
-  const { partsReglees } = get();
-  if (commune && partsReglees?.depense === reglage) {
-    const restent = Object.entries(partsReglees.parts).map(([id, sous]) => [id, Math.max(0, sous - toBrass(debits[id] ?? fromBrass(0)))]);
-    set(depense.suite ? { partsReglees: { ...partsReglees, parts: Object.fromEntries(restent) } } : refermer('partsReglees'));
-  }
+  const reglees = commune && get().partsReglees?.[reglage];
+  if (reglees && depense.suite) {
+    const restent = Object.entries(reglees).map(([id, sous]) => [id, Math.max(0, sous - toBrass(debits[id] ?? fromBrass(0)))]);
+    set({ partsReglees: { ...get().partsReglees, [reglage]: Object.fromEntries(restent) } });
+  } else if (commune) oublierLesParts(get, set, reglage);
   return debits;
 }
 
@@ -593,7 +630,7 @@ export function debitsDesPorteurs(
  *  dernière réglée d'abord, bornée à sa bourse et au reste ; ce reste par tête aux vivants sans réglage ; le manque aux porteurs
  *  sans réglage, puis aux réglés, du plus ancien au dernier (`debitsDesPorteurs`). PUR. MyEdO/game#3004 */
 export function partsDeLaDepense(s: Pick<Jeu, 'partsReglees'>, porteurs: readonly Combatant[], montant: Money, depense: MotifDeDepense): Record<string, Money> {
-  const reglees = s.partsReglees?.depense === depense ? s.partsReglees.parts : {};
+  const reglees = s.partsReglees?.[depense] ?? {};
   const regles = Object.keys(reglees).flatMap((id) => porteurs.filter((h) => h.id === id));
   const libres = porteurs.filter((h) => !regles.includes(h));
   let reste = toBrass(montant);
@@ -607,16 +644,16 @@ export function partsDeLaDepense(s: Pick<Jeu, 'partsReglees'>, porteurs: readonl
   });
 }
 
-/** Règle à `sous`, bornés à sa bourse, la part du porteur `heros` de la cotisation du groupe dans la dépense `depense`, à la
- *  place des parts d'une autre (`Jeu.partsReglees`) ; refuse une dépense inconnue, un héros qui n'y cotise pas, un nombre non entier. MyEdO/game#3004 */
-export function reglerLaPart(get: Get, set: Set, depense: MotifDeDepense, heros: IdDeHeros, sous: number): void {
+/** Règle à `part` la part du porteur `heros` de la cotisation du groupe dans le partage `depense`, en sous bornés à sa bourse, ou en pour cent d'une
+ *  vente (`Jeu.partsReglees`) ; refuse un partage inconnu, un héros qui n'y cotise pas, un nombre non entier. MyEdO/game#3004 */
+export function reglerLaPart(get: Get, set: Set, depense: MotifDePartage, heros: IdDeHeros, part: number): void {
   const s = get();
   const porteur = porteursDeLaCotisation(s).find((h) => h.id === heros);
   if (!porteur) return void refuserGeste(get, set, { motif: 'herosInconnu', id: heros });
-  if (!Object.keys(MOTIFS_DE_DEPENSE).includes(depense)) return void refuserGeste(get, set, { motif: 'valeurNonConforme', id: heros, valeur: depense });
-  if (!Number.isInteger(sous)) return void refuserGeste(get, set, { motif: 'valeurNonConforme', id: heros, valeur: String(sous) });
-  const { [heros]: _ancienne, ...autres } = s.partsReglees?.depense === depense ? s.partsReglees.parts : {};
-  set({ partsReglees: { depense, parts: { [heros]: Math.max(0, Math.min(sous, toBrass(bourseOf(porteur)))), ...autres } } });
+  if (depense !== 'vente' && !Object.keys(MOTIFS_DE_DEPENSE).includes(depense)) return void refuserGeste(get, set, { motif: 'valeurNonConforme', id: heros, valeur: depense });
+  if (!Number.isInteger(part)) return void refuserGeste(get, set, { motif: 'valeurNonConforme', id: heros, valeur: String(part) });
+  const { [heros]: _ancienne, ...autres } = s.partsReglees?.[depense] ?? {};
+  set({ partsReglees: { ...s.partsReglees, [depense]: { [heros]: Math.max(0, Math.min(part, depense === 'vente' ? 100 : toBrass(bourseOf(porteur)))), ...autres } } });
 }
 
 /** PAIEMENT EN OBJETS du groupe, miroir objet de `payFromGroup` : `nombre` unités du trapping `objet` prises dans les
