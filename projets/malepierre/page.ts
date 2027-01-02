@@ -5,7 +5,7 @@ import { JEU, partie } from './partie';
 
 /** La page du projet, où se joue la campagne `partie`. */
 export const pageDe = (partie: PartieDeCampagne) => pageDeCampagne({
-  partie, joueur: JEU, titre: 'Malepierre', theme: 'malepierre', decor: ['ruine-corrompue'], adresse: import.meta.url,
+  partie, joueur: JEU, titre: 'Mordheim', theme: 'malepierre', decor: ['ruine-corrompue'], adresse: import.meta.url,
   enScene: { carte: { nom: 'La cité', revenir: 'Le camp' }, compagnie: { touche: 'B', nom: 'La bande' }, barre: ['lieu', 'tenir', 'reserve', 'compagnie'] },
 });
 export const demarrer = pageDe(partie);

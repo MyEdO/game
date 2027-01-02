@@ -1,7 +1,7 @@
 {
  "type": "projet",
  "id": "malepierre",
- "label": "Malepierre",
+ "label": "Mordheim",
  "icon": "scenario/ville",
  "versionContenu": 1,
  "maison": "la carte de Mordheim, ses quartiers, leurs paies, leurs établissements et ses fins, et les scènes, plan, terrains, lumière, départs et marchands : valeurs d’adaptation, MyEdO/game#5201 § 1 et § 7, MyEdO/game#5215, MyEdO/game#6463 ; les bandes que reçoit chaque camp (`heberge`), d’après « Campements » de la Grande Librairie de Mordheim, V1.1 (Town Cryer 28 et 29), celles d’Essen valeur d’adaptation, MyEdO/game#7875",
@@ -707,7 +707,7 @@
      ]
     },
     "pendantJours": 8,
-    "titre": "La malepierre est à d’autres",
+    "titre": "La pierre magique est à d’autres",
     "sousTitre": {
      "texte": "Une autre bande en a plus que la cité ne peut lui en reprendre."
     }
@@ -783,7 +783,7 @@
      ]
     },
     "pendantJours": 8,
-    "titre": "La malepierre est à vous",
+    "titre": "La pierre magique est à vous",
     "sousTitre": {
      "texte": "Votre réserve est pleine, et personne n’a su vous la prendre."
     }
@@ -287781,7 +287781,7 @@
             "difficulty": "difficile",
             "label": "Trouver Nicodemus",
             "stake": {
-             "authored": "Nicodemus, l’éternel vagabond, et ses six sorts : chaque semaine, le prix d’un éclat de malepierre. L’échec coûte la journée, comme une recherche quand il sert déjà une bande."
+             "authored": "Nicodemus, l’éternel vagabond, et ses six sorts : chaque semaine, le prix d’un éclat de pierre magique. L’échec coûte la journée, comme une recherche quand il sert déjà une bande."
             }
            },
            "reussite": {

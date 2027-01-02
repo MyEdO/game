@@ -52,7 +52,7 @@ const EN_DEUX_ROUNDS = { ...SCENARIO, fin: { ...SCENARIO.fin, auRound: 2 } } as 
 const campagne = campagneDe({ ...JEU, reglageDuTour: { ...REGLAGES.tour, scenarios: [EN_DEUX_ROUNDS], rencontres: 'resumees' } });
 
 const { fermerLesPages, joueur, tenirLesPages } = pagesEnLigne({
-  demarrer: pageDeCampagne({ partie: campagne, joueur: JEU, titre: 'Malepierre', decor: [], adresse: import.meta.url, enScene: {} }),
+  demarrer: pageDeCampagne({ partie: campagne, joueur: JEU, titre: 'Mordheim', decor: [], adresse: import.meta.url, enScene: {} }),
   partie: campagne, deMarc: TROIS_FACTIONS[MARC], dAnna: TROIS_FACTIONS[ANNA], reduire: () => {},
 });
 type Joueur = ReturnType<typeof joueur>;

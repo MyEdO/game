@@ -152,7 +152,7 @@ Si le combat a changé, ne pas attribuer l’écart de durée à une optimisatio
   le lanceur. Pour une chaîne, repartir de la victime précédente quand le trait rebondit.
 - Hôte 2D : la planche du kit (`node hotes/kit/construire.mjs`, puis `npx vite dist/kit` ;
   publiée sous https://myedo.github.io/game/kit/) rejoue chaque effet en boucle ; l'écran de combat d'une
-  bataille de Malepierre le montre en jeu.
+  bataille de Mordheim le montre en jeu.
 
 ## 5. La méthode : planche, regard, correction
 Méthode du skill pixelfx (github.com/patch-gg/pixelfx, MIT). Un effet écrit d'un trait est

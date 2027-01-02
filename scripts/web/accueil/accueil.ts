@@ -11,7 +11,7 @@ export interface PageDuSite { readonly dossier: string; readonly construire: str
 /** Les pages du site, dans l'ordre de l'accueil : chaque projet qui construit une page, puis le guide des règles, la planche
  *  du kit, la galerie des pions, le studio d'animation, sa cinématique et les plateaux de combat des projets. */
 export const PAGES: readonly PageDuSite[] = [
-  { dossier: 'malepierre', construire: 'projets/malepierre/construire.mjs', titre: 'Malepierre', dit: 'Huit bandes se disputent la cité en ruines : choisissez la vôtre, recrutez, et prenez-la quartier par quartier.' },
+  { dossier: 'malepierre', construire: 'projets/malepierre/construire.mjs', titre: 'Mordheim', dit: 'Huit bandes se disputent la cité en ruines : choisissez la vôtre, recrutez, et prenez-la quartier par quartier.' },
   { dossier: 'lustrie', construire: 'projets/lustrie/construire.mjs', titre: 'Lustrie', dit: 'Montez votre compagnie à Skeggi, équipez-la, et partez en expédition dans la jungle, ou fondez votre colonie.' },
   { dossier: 'roguelite', construire: 'projets/roguelite/construire.mjs', titre: 'Grisefosse', dit: 'Le hameau de Grisefosse : engagez une compagnie, explorez les ruines, rentrez soigner et équiper vos héros.' },
   { dossier: 'jeu-de-role', construire: 'projets/jeu-de-role/construire.mjs', titre: 'Le jeu de rôle', dit: 'Quatre aventuriers, et leurs campagnes : l’auberge de La Diligence, l’Arène, la barge du sel, la mer aux loups, et les aventures des recueils.' },

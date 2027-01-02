@@ -262,7 +262,7 @@ describe('ce que vaut un quartier (MyEdO/game#5215)', () => {
   it('y aller annonce les dés de la fouille, un de plus après une victoire ; la fiche, ce qu’un quartier riche y ajoute', () => {
     const o = campagne();
     expect(citeEnScene(o.partie.etat(), mondeEnVue(o.partie.etat())!, 'porte-sud')!.choisi.gestes.find((g) => g.id === 'sortir')?.dit).toMatch(/Fouille : (\d) dés?, (?!\1)\d après une victoire\.$/);
-    expect(pastilles(o, 'fosse').fiche).toContainEqual(expect.stringMatching(/Malepierre \(brute\) : .*, 3 de plus à chaque fouille$/));
+    expect(pastilles(o, 'fosse').fiche).toContainEqual(expect.stringMatching(/Pierre magique \(brute\) : .*, 3 de plus à chaque fouille$/));
   });
 
   it('qui lance des Sorts y lit aussi que ses ratés deviennent graves (CRB 070 l.127-129)', () => {

@@ -71,7 +71,7 @@ describe('la cité vue du camp (MyEdO/game#7875)', () => {
     expect(dit('amphitheatre')).toMatch(/2 couronnes : chaque semaine/);
     expect(dit('amphitheatre')).toContain(`${t('ecran.cite.recrues')} : L’arène`);
     expect(signes('amphitheatre')).toEqual(['ressource/bourse', 'interface/etoile', 'action/enroler', 'scenario/magie']);
-    expect(dit('horloge')).toMatch(/malepierre/i);
+    expect(dit('horloge')).toMatch(/pierre magique/i);
     expect(dit('horloge')).toContain(`Corruption : ${t('ecran.cite.danger.corruption.moderee')}`);
     expect(dit('petit-moot')).toMatch(/40 × Vivres, 1 jour : chaque semaine/);
     expect(dit('baraquements')).toMatch(/Un objet au hasard : .*, et 6 autres/);
@@ -92,7 +92,7 @@ describe('la cité vue du camp (MyEdO/game#7875)', () => {
   it('chaque quartier à portée se reconnaît à ce qu’on y gagne d’abord : la malepierre, un trésor, un métier, puis l’argent ; une bande n’y est que de passage, sans danger dit', () => {
     const o = campagneDe('clan-eshin');
     const gains = (id: string) => { const { menaces, lignes } = cite(o, id).choisi; return [menaces[0]?.tresors[0]?.nom ?? null, lignes[0].nom]; };
-    expect(['fosse', 'artisans', 'pont'].map(gains)).toEqual([['Égorgeuse', expect.stringMatching(/Malepierre \(brute\)$/)], [null, 'Les ateliers'], [null, '6 couronnes']]);
+    expect(['fosse', 'artisans', 'pont'].map(gains)).toEqual([['Égorgeuse', expect.stringMatching(/Pierre magique \(brute\)$/)], [null, 'Les ateliers'], [null, '6 couronnes']]);
     expect(gains('palais')[0]).toBe('Couronne de commandement');
     const { lieux } = cite(o);
     for (const l of lieux.filter((x) => x.etat === 'offert')) expect(l.gain, l.id).toMatch(/./);
