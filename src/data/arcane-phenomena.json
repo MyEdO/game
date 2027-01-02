@@ -2811,6 +2811,69 @@
           }
         }
       ]
+    },
+    {
+      "id": "impregne-de-mort",
+      "label": "Imprégné de mort",
+      "kind": "vortex",
+      "source": {
+        "book": "empire-en-ruine-compagnon",
+        "page": 64,
+        "note": "EERC 080 l.25"
+      },
+      "radiusM": 80,
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "mort",
+              "necromancie"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine-compagnon",
+            "page": 64,
+            "note": "EERC 080 l.25"
+          }
+        },
+        {
+          "tests": [
+            "incantation"
+          ],
+          "mod": -10,
+          "scope": {
+            "domains": [
+              "vie",
+              "lumiere",
+              "cieux"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine-compagnon",
+            "page": 64,
+            "note": "EERC 080 l.25"
+          }
+        }
+      ],
+      "descRef": {
+        "book": "empire-en-ruine-compagnon",
+        "ch": "080",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "colosse-necrofex",
+            "secOcc": 1,
+            "b0": 3,
+            "b1": 3,
+            "sum": "d916c8c261930a31"
+          }
+        ]
+      }
     }
   ],
   "tables": [

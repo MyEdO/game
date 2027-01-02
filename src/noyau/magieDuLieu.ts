@@ -22,6 +22,8 @@ import type { OpsCtx } from '../engine/ops/contexte';
 import type { Combatant } from '../engine/types';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { effetsAgissants } from '../engine/suspension';
+import { isOutOfAction } from '../engine/conditions';
+import { opsDuPorteur } from '../engine/trauma';
 import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
 import { catalogueDu } from '../engine/catalogueDu';
 import { valeurSansTirage } from '../engine/formule';
@@ -175,8 +177,8 @@ export function magieDeLaRegion(etat: EtatDeLaRegion): Pick<MagicEnvironment, 's
 /**
  * L'état magique du lieu de `etat` : celui de la scène où il se tient (`sceneDuLieu`), au palier de Saturation où l'a mené le temps (`palierDuLieu`), ou du site de son
  * Activité (`siteDeLActivite`), sur celui de sa région (`magieDeLaRegion`), à cette heure (`magieALaMinute`), corrompu de la nature de sa région. S'y ajoutent les
- * phénomènes que l'op `phenomene` a posés ou neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents ; un phénomène à `radiusM` n'y vaut que pour un
- * lanceur qui se tient dans ce rayon de sa case. TT 11 l.444
+ * phénomènes que l'op `phenomene` a posés ou neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents, et ceux qu'un présent en état d'agir porte en
+ * passif ; un phénomène à `radiusM` n'y vaut que pour un lanceur qui se tient dans ce rayon de sa case. TT 11 l.444 ; EERC 080 l.25
  */
 export function magieDuLieu(etat: EtatDeLaRegion & Pick<Jeu, 'battle' | 'party' | 'partyPos'>, lanceur: Combatant): MagicEnvironment {
   const cat = catalogueDu(etat), scene = sceneDuLieu(etat)?.magie, region = regionMagique(etat), regionale = magieDeLaRegion(etat);
@@ -189,13 +191,15 @@ export function magieDuLieu(etat: EtatDeLaRegion & Pick<Jeu, 'battle' | 'party' 
     ...effetsAgissants(lanceur).filter((e) => !e.phenomene?.auLieu),
     ...presents.flatMap((c) => effetsAgissants(c).filter((e) => e.phenomene?.auLieu)),
   ].flatMap((e) => e.phenomene ?? []);
+  const portes = presents.filter((c) => !isOutOfAction(c, cat)).flatMap((c) => opsDuPorteur(c, 'phenomene', cat).flatMap(({ pose }) => (pose ? [{ pose: { id: pose.id, case: etat.battle ? c.pos : etat.partyPos } }] : [])))
+    .filter(({ pose }) => dansSonRayon(etat, pose, lanceur));
   const flux = etat.battle?.fluxMagique;
-  if (!effets.length && flux === undefined) return lieu;
+  if (!effets.length && !portes.length && flux === undefined) return lieu;
   return {
     ...lieu,
     ...(flux === undefined ? {} : { flux }),
     ...(effets.some((x) => x.fluxSansMaitre) ? { fluxSansMaitre: true as const } : {}),
-    poses: effets.flatMap(({ pose }) => pose ?? []),
+    poses: [...effets, ...portes].flatMap(({ pose }) => pose ?? []),
     neutralises: effets.flatMap(({ neutralise }) => neutralise ?? []),
   };
 }

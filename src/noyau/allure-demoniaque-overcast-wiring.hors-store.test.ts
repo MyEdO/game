@@ -152,9 +152,8 @@ describe('Allure démoniaque de Tzeentch — EDOC 100 l.20, EDOC 103 l.15', () =
     const choix = etape()!;
     const domaines = choix.options?.map(({ key }) => key);
     expect(choix).toMatchObject({ kind: 'choixDOp', actorId: porteur().id, meta: { opsDeCtx: { gele: { rolled: 10 } } } });
-    expect(domaines).toEqual(expect.arrayContaining(['feu', 'vie', 'nurgle', 'slaanesh', 'tzeentch']));
+    expect(domaines).toEqual(expect.arrayContaining(['feu', 'vie', 'nurgle', 'slaanesh', 'tzeentch', 'chaos-indivisible']));
     expect(domaines).not.toEqual(expect.arrayContaining(['gueule']));
-    expect(domaines).not.toEqual(expect.arrayContaining(['indivisible']));
     expect(porteur().traits?.some((trait) => trait.id === 'lanceur-de-sorts')).toBeFalsy();
     expect(sortsDisponibles(porteur())).toEqual([SORT]);
     const projection = projeter(jeu(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });

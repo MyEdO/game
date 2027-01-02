@@ -1,12 +1,12 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { fermeeALaRace } from '../data/schemas/catalogue/carrieresAleatoires';
 import { memeSpecialisation, refCouvre, type RefDesignee, type RefTypee } from '../data/schemas/grammaire/ref';
 import { entreesDeSpecs } from '../data/schemas/catalogue/ids';
 import { bonus, caracDeProfil } from './characteristics';
 import { isPrayerFamily } from './combatFeatures/types';
 import { specsBornees } from '../data/schemas/catalogue/ids';
-import { sortDeLEdition } from './grimoire';
+import { estArcaneDuChaos, sortDeLEdition } from './grimoire';
 import type {
   CharKey,
   Combatant,
@@ -30,10 +30,9 @@ export function talentMaxById(
   if (typeof max === 'number') return max;
   if (max === 'sortsDuDomaine') {
     if (!spec) return null;
-    return (entreeDe('gods', spec, cat)?.chaosSpells ?? []).filter((id) => {
-      const sort = entreeDe('spells', id, cat);
-      return sort !== undefined && sortDeLEdition(sort, cat);
-    }).length;
+    const { chaosSpells = [], arcanesDuChaos } = entreeDe('gods', spec, cat) ?? {};
+    const sorts = arcanesDuChaos ? collectionDuCatalogue('spells', cat).filter((sort) => estArcaneDuChaos(sort, cat)) : chaosSpells.flatMap((id) => entreeDe('spells', id, cat) ?? []);
+    return sorts.filter((sort) => sortDeLEdition(sort, cat)).length;
   }
   if (!('parSpecialisation' in max)) return sommeDesBonus(hero, [max], cat);
   if (!max.sum) return max.parSpecialisation;

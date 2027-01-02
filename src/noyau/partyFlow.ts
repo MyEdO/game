@@ -884,7 +884,7 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
   switch (geste.verbe) {
     case 'acheterLaCaracteristique': return resoudreAchatDeCaracteristique(s, heros, geste.args[1]);
     case 'acheterLaCompetence': return resoudreAchatDeCompetence(s, heros, geste.args[1]);
-    case 'acheterLeTalent': return resoudreAchatDeTalent(heros, geste.args[1], catalogueDu(s));
+    case 'acheterLeTalent': return resoudreAchatDeTalent(heros, geste.args[1], s.party, catalogueDu(s));
     case 'quitterLeTalent': return resoudreAbandonDeTalent(heros, geste.args[1], catalogueDu(s));
     case 'entrainerLaMainSecondaire': {
       const offre = entrainementDeLaMain(heros, catalogueDu(s));
@@ -1127,13 +1127,13 @@ function resoudreAbandonDeTalent(heros: Combatant, talent: RefDesignee, cat: Cat
 }
 
 /** LDB 07 l.93, l.103, l.105 ; LDB 10 l.711 ; CRB 045 l.58-62 */
-function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catalogue): ResolutionDAchat {
+function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, groupe: readonly Combatant[], cat: Catalogue): ResolutionDAchat {
   const { id: talentId, spec } = talent;
   const ctx = contexteDeCarriere(heros, heros.career ?? '', heros.careerLevel ?? 1, cat);
   const slots = [...ctx.skillSlots, ...ctx.talentSlots];
   const status = talentEnCarriere(heros, ctx.talentSlots, ctx.designations, talentId, spec, slots, cat);
   if (!status && prixDuTalentOuvert(heros, talent, cat) === undefined) return { refus: { motif: 'talentOutOfCareer', qui: nomDe(heros), talent } };
-  const refus = refusDAcquerirLeTalent(heros, talentId, spec, cat) ?? refusDePx(heros, coutDuTalent(heros, talentId, spec, cat));
+  const refus = refusDAcquerirLeTalent(heros, talentId, spec, cat, groupe) ?? refusDePx(heros, coutDuTalent(heros, talentId, spec, cat));
   if (refus) return { refus };
   const clone = structuredClone(heros);
   const maximaAvant = maximaDesReserves(clone, cat);

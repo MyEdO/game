@@ -22,6 +22,7 @@ import { auDomaineDuLancement } from './grimoire';
 import { conditionLockCtx } from './actorView';
 import { evalCondition } from './flowCore';
 import { findSaturationLevelById, findArcanePhenomenonById, findArcaneTableById } from '../data/schemas/catalogue/arcanePhenomena';
+import type { ModLine } from './combat';
 import type { CastingNumberMod } from './castingNumber';
 import type { PorteurDeChiffres } from './contrecoup';
 import type {
@@ -223,10 +224,8 @@ function windRestrictionHolds(
 /** DR retenu pour un modificateur : la valeur choisie par le site si elle tient dans la fourchette
  *  imprimée, sinon la borne BASSE (`dr`) — jamais la plus favorable au lanceur. */
 export function modDR(mod: PhenomenonTestMod, chosen?: number): number {
-  if (chosen == null) return mod.dr;
-  const hi = mod.drMax ?? mod.dr;
-  const lo = Math.min(mod.dr, hi);
-  return Math.min(Math.max(chosen, lo), Math.max(mod.dr, hi));
+  const { dr = 0, drMax: hi = dr } = mod;
+  return chosen == null ? dr : Math.min(Math.max(chosen, Math.min(dr, hi)), Math.max(dr, hi));
 }
 
 /** Les porteurs de modificateurs de Test du lieu que leur règle ouvre, chacun sous le nom de sa ligne : le palier de
@@ -265,19 +264,31 @@ export function lignesDuLieu(
   caster: Combatant | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): LigneDeDR[] {
-  if (isPrayerFamily(spell.famille)) return [];
-  const lance = caster ? auDomaineDuLancement(caster, spell, cat) : spell;
-  return modsOf(env, cat).filter(({ porteur }) => ouvertAu(porteur, caster, cat)).flatMap(({ porteur, label, occ }) => {
-    const mods = (porteur.testMods ?? []).filter((mod) =>
-      mod.tests.includes(test)
-      && (mod.surReussite === true) === (part === 'reussite')
-      && !(occ && env.neutralises?.includes(occ.id) && modDR(mod, occ.dr) > 0 && test !== 'dissipation')
-      && scopeMatches(mod.scope, lance, env, caster, cat)
-      && windRestrictionHolds(mod, lance, occ?.ventsDeMagie));
+  return modsQuiTiennent(spell, test, env, caster, cat).flatMap(({ porteur, label, occ, tenus }) => {
+    const mods = tenus.filter((mod) => mod.dr !== undefined && (mod.surReussite === true) === (part === 'reussite')
+      && !(occ && env.neutralises?.includes(occ.id) && modDR(mod, occ.dr) > 0 && test !== 'dissipation'));
     if (!mods.length) return [];
     const dr = mods.reduce((somme, mod) => somme + modDR(mod, occ?.dr), 0);
     return [{ label, dr, famille: 'circonstance' as const, ref: { category: 'arcanePhenomena', id: porteur.id } }];
   });
+}
+
+/** Ce que chaque phénomène du lieu ajoute, avant le dé, au jet du Test `test` de `spell` (`testMods.mod`). EERC 080 l.25 */
+export function modsDuLieu(spell: SpellDomainRef, test: PhenomenonTest, env: MagicEnvironment, caster: Combatant, cat: Catalogue): ModLine[] {
+  return modsQuiTiennent(spell, test, env, caster, cat).flatMap(({ porteur, label, tenus }) => {
+    const value = tenus.reduce((somme, { mod = 0 }) => somme + mod, 0);
+    return value ? [{ label, value, famille: 'circonstance' as const, ref: { category: 'arcanePhenomena', id: porteur.id } }] : [];
+  });
+}
+
+/** Les modificateurs de chaque palier ou phénomène du lieu dont la portée tient au Test `test` de `spell`, au Domaine où `caster` le lance ; aucun
+ *  pour une Prière. LDB 40 l.13 */
+function modsQuiTiennent(spell: SpellDomainRef, test: PhenomenonTest, env: MagicEnvironment, caster: Combatant | undefined, cat: Catalogue): (ReturnType<typeof modsOf>[number] & { tenus: PhenomenonTestMod[] })[] {
+  if (isPrayerFamily(spell.famille)) return [];
+  const lance = caster ? auDomaineDuLancement(caster, spell, cat) : spell;
+  return modsOf(env, cat).filter(({ porteur }) => ouvertAu(porteur, caster, cat)).map((x) => ({
+    ...x, tenus: (x.porteur.testMods ?? []).filter((mod) => mod.tests.includes(test) && scopeMatches(mod.scope, lance, env, caster, cat) && windRestrictionHolds(mod, lance, x.occ?.ventsDeMagie)),
+  }));
 }
 
 /**

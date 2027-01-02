@@ -7802,6 +7802,9 @@
     "grantGroups": [
       "veritables-fideles"
     ],
+    "rachat": 100,
+    "colereAuRachat": true,
+    "maison": "« vous encourrez l'extrême défaveur de votre Dieu, dont les effets sont déterminés par le MJ » : un jet sur la table de la Colère des dieux, au Péché du porteur. Valeur maison révisable.",
     "variants": [
       {
         "when": {
@@ -7826,8 +7829,6 @@
           "page": 121,
           "note": "CRB 021 l.348-358"
         },
-        "rachat": 100,
-        "colereAuRachat": true,
         "maison": "« with effects determined by your GM » : le dieu délaissé répond par un jet sur la table de la Colère des dieux, au Péché du porteur. Valeur maison révisable.",
         "incompatible": [
           {
@@ -8482,12 +8483,14 @@
         "tranche": {
           "bonusOf": "intelligence"
         },
+        "domaineSombreEnseigne": true,
         "domaineSuivant": {
           "spells": 8,
           "augmentations": 20
         }
       }
     },
+    "rachat": 100,
     "variants": [
       {
         "when": {
@@ -8512,7 +8515,6 @@
           "page": 115,
           "note": "CRB 021 l.33-43"
         },
-        "rachat": 100,
         "combat": {
           "castingKind": "arcane",
           "apprentissage": {

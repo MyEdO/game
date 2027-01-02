@@ -1,11 +1,5 @@
 [
   {
-    "id": "4e/combat#detail-mecanique-de-chaque-miracle",
-    "type": "raw.manifest",
-    "label": "Détail mécanique de chaque Miracle",
-    "ticket": "#375"
-  },
-  {
     "id": "4e/bestiaire#catalogue-du-bestiaire",
     "type": "raw.manifest",
     "label": "Catalogue du bestiaire",
@@ -18,34 +12,10 @@
     "bloque": "`creatures.json` écrit en texte l'argent de quatre profils nommés (« 1 CO » d'Eusapia Balacanon, « 2d10 pistoles d'argent » d'Isrogdal l'Empressé, EDO 79 l.38) : un spawn de créature ne lit pas ses `trappings`, cet argent n'est donc pas matérialisé"
   },
   {
-    "id": "4e/magie#seconde-vue",
-    "type": "raw.manifest",
-    "label": "Seconde Vue",
-    "ticket": "#463"
-  },
-  {
-    "id": "4e/magie#malepierre",
-    "type": "raw.manifest",
-    "label": "Malepierre",
-    "ticket": "#884"
-  },
-  {
     "id": "4e/magie#magie-elfique-qhaysh",
     "type": "raw.manifest",
     "label": "Magie Elfique (Qhaysh)",
     "bloque": "passage de lore (LDB 45 l.87-95), aucune règle mécanique — vérifié au Source le 2026-07-16"
-  },
-  {
-    "id": "4e/magie#dissipation-contre-sort",
-    "type": "raw.manifest",
-    "label": "Dissipation / Contre-sort",
-    "ticket": "#1033"
-  },
-  {
-    "id": "4e/deplacement#option-attraper-froid",
-    "type": "raw.manifest",
-    "label": "Option « Attraper Froid »",
-    "ticket": "#674"
   },
   {
     "id": "5e/traumatisme",
@@ -63,31 +33,19 @@
     "id": "5e/equipement",
     "type": "raw.manifest",
     "label": "Atlas RAW — Équipement, objets & encombrement",
-    "ticket": "#1825"
+    "ticket": "#1816"
   },
   {
     "id": "5e/economie",
     "type": "raw.manifest",
     "label": "Atlas RAW — Économie : monnaie, marché, marchandage & main-d'œuvre",
-    "ticket": "#1825"
-  },
-  {
-    "id": "5e/social",
-    "type": "raw.manifest",
-    "label": "Atlas RAW — Interactions sociales (influence, beuverie, mensonge)",
-    "ticket": "#1825"
-  },
-  {
-    "id": "5e/competences",
-    "type": "raw.manifest",
-    "label": "Atlas RAW — Caractéristiques, Compétences & Talents",
-    "ticket": "#1825"
+    "ticket": "#1816"
   },
   {
     "id": "5e/enquete",
     "type": "raw.manifest",
     "label": "Atlas RAW — Enquête, Recherche & Pistage",
-    "ticket": "#1825"
+    "ticket": "#1816"
   },
   {
     "id": "5e/tests",
@@ -106,13 +64,6 @@
     "type": "raw.manifest",
     "label": "Atlas RAW — Magie (règles)",
     "ticket": "#1816"
-  },
-  {
-    "id": "4e/deplacement#degats-infliges-aux-vehicules-edoc",
-    "type": "raw.manifest",
-    "label": "Dégâts infligés aux véhicules (EDOC)",
-    "ticket": "#673",
-    "bloque": "Sièges/chargement (EDOC 047 l.38) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse."
   },
   {
     "id": "4e/lustrie",
@@ -252,12 +203,5 @@
     "label": "Suivre la réputation (Tracking Reputation)",
     "ticket": "#7489",
     "bloque": "Option de campagne, sans Test ni valeur (SWC 07 l.133-149) : la réputation positive est hors du plan. La mauvaise réputation d’un intrigant démasqué est l’effet durable `reputation-entachee` (HEPG 52 l.13)."
-  },
-  {
-    "id": "4e/intrigue#intrigue-et-commerce-intrigue-and-trade",
-    "type": "raw.manifest",
-    "label": "Intrigue et commerce (Intrigue and Trade)",
-    "ticket": "#7489",
-    "bloque": "Hors du plan : le marchandage et le négoce gardent leurs Tests (SWC 07 l.159-161)."
   }
 ]

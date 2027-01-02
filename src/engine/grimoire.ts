@@ -218,7 +218,7 @@ export function arcaneDomainsOf(spell: SpellData, cat: Catalogue = catalogueDuPr
 }
 
 /** Le sort est-il un Sort d'Arcanes du Chaos : de la Magie du Chaos, d'aucun Dieu Sombre (`gods.json`). EDOC 103 l.3-5 */
-function estArcaneDuChaos(spell: SpellData, cat: Catalogue): boolean {
+export function estArcaneDuChaos(spell: SpellData, cat: Catalogue): boolean {
   return spell.famille === 'chaos' && !collectionDuCatalogue('gods', cat).some((g) => g.chaosSpells?.includes(spell.id));
 }
 

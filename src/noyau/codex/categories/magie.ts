@@ -207,9 +207,9 @@ function miscastRowItem(rangee: MiscastRowEntry, table: EntreeDuDataset<'imparfa
 /** Une rangée de Test (`PhenomenonTestMod`) → ligne Codex (Incantation/Focalisation +N DR, portée). */
 function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
   const tests = m.tests.map((t) => libelleDeValeur(phenomenonTestSchema, t)).join(' / ');
-  const drText = m.drMax != null && m.drMax !== m.dr
+  const drText = m.drMax != null && m.dr != null && m.drMax !== m.dr
     ? tr('difficulty.montantDR', { mod: `${avecSigne(m.dr)}…${avecSigne(m.drMax)}` })
-    : montantAffiche({ dr: m.dr });
+    : montantAffiche(m.mod === undefined ? { dr: m.dr ?? 0 } : { value: m.mod });
   const v = [
     drText,
     m.drDie ? `1d${m.drDie.faces}/${m.drDie.divide}${m.drDie.perRound ? tr('codex.fiche.parRound') : ''}` : undefined,

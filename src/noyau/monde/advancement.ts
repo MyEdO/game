@@ -233,7 +233,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     ({ verbe: 'acheterLeTalent', args: [hero.id, { id, ...(spec != null ? { spec } : {}) }] });
   /** Refus d'acquérir un Talent : combat, puis Maxi et Domaine (`refusDAcquerirLeTalent`), puis PX. */
   const refusDeTalent = (id: string, spec: string | undefined, cost: number): RaisonDuRefus | null =>
-    refus ?? refusDAcquerirLeTalent(hero, id, spec, cat) ?? refusPx(cost);
+    refus ?? refusDAcquerirLeTalent(hero, id, spec, cat, s.party) ?? refusPx(cost);
   const career = hero.career ?? '';
   const careerLevel = hero.careerLevel ?? 1;
   const { levels, niveau: cur, skillSlots: sSlots, talentSlots: tSlots, careerChars, designations } = contexteDeCarriere(hero, career, careerLevel, cat, maitreDuPorteur(s, hero.id));
