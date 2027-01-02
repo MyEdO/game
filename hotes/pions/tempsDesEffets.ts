@@ -33,7 +33,7 @@ export const CRENEAU_MS = 720, ROULADE_MS = 1080;
 /** L'arrivée d'un coup sans trajet : le contact, au plus fort de la fente. */
 export const CONTACT_MS = 300;
 /** L'arrêt sur image au contact, selon l'issue du coup : aucun sans touche. */
-export const ARRET_MS: Record<DuCoup['issue'], number> = { touche: 90, critique: 180, pare: 0, manque: 0 };
+export const ARRET_MS: Record<DuCoup['issue'], number> = { touche: 45, critique: 95, pare: 0, manque: 0 };
 /** Ce que l'éclair du contact a joué quand l'image s'arrête sur lui. */
 export const ECLAIR_MS = 16;
 /** Le temps entre deux flottants d'un même effet. */

@@ -80,7 +80,7 @@
 .pion.gisant .pv-fig, .pion.sorti .pv-fig { opacity: 0; }
 .pion.sans-blessures .pv-fig { display: none; }
 .pion.gisant .socle { opacity: .5; }
-:is(.pion.sorti:not(.en-vedette), .pion.hors-plan, .pion.inapercu) :is(.figurine, .figurant) { opacity: .45; }
+:is(.pion.sorti:not(.en-vedette, .frappe, .dit), .pion.hors-plan, .pion.inapercu) :is(.figurine, .figurant) { opacity: .45; }
 .pion.hors-plan .pv-fig { opacity: .45; }
 .pion.camp-neutre .halo { fill: rgba(233,220,192,.4); }
 .pion.camp-neutre .corps { filter: drop-shadow(0 0 1.5px rgba(255,244,214,.95)); }
@@ -206,9 +206,9 @@
 @keyframes recul { 30% { transform: translateX(-4px); } }
 .pion.frappe:where(:not(.en-jeu)) .corps { animation: frappe .45s ease-out; }
 .pion.frappe > .figurant { animation: frappe-au-sol .45s ease-out; }
-@keyframes frappe { 0% { filter: brightness(1.9) saturate(.7); } 30% { transform: translate(calc(var(--ux) * var(--reaction)), calc(var(--uy) * var(--reaction))) scale(.97, 1.03); } 60% { transform: translate(calc(var(--ux) * var(--reaction) * -.4), calc(var(--uy) * var(--reaction) * -.4)); } 100% { filter: none; } }
+@keyframes frappe { 0% { filter: brightness(1.36) saturate(.88); } 30% { transform: translate(calc(var(--ux) * var(--reaction)), calc(var(--uy) * var(--reaction))) scale(.97, 1.03); } 60% { transform: translate(calc(var(--ux) * var(--reaction) * -.4), calc(var(--uy) * var(--reaction) * -.4)); } 100% { filter: none; } }
 .pion.couche.frappe:where(:not(.en-jeu)) .corps { animation: frappe-au-sol .45s ease-out; }
-@keyframes frappe-au-sol { 0% { filter: brightness(1.9) saturate(.7); } 40%, 100% { filter: none; } }
+@keyframes frappe-au-sol { 0% { filter: brightness(1.36) saturate(.88); } 40%, 100% { filter: none; } }
 .pion.esquive .figurine { animation: esquive .4s ease-out; }
 @keyframes esquive { 40% { transform: translate(calc(var(--ux) * var(--reaction)), calc(var(--uy) * var(--reaction) + 2px)) scale(1, .96); } }
 .flottant { position: absolute; left: 50%; top: calc(100px - var(--haut, 106px)); transform: translateX(-50%); z-index: 100; white-space: nowrap; pointer-events: none; animation: monte 1.4s ease-out forwards;
