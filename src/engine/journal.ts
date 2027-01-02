@@ -624,7 +624,7 @@ export type RaisonDuRefusDePose = 'horsDeLaZone' | 'echouage' | 'occupee' | 'col
  *  `libelleDeLaFermeture` (`noyau/codex/refus.ts`) donne son libellé. */
 export type FermetureDuJet =
   | 'sansJet' | 'nonOffert' | 'sansActeur' | 'rangeeTemoin' | 'jetImpose' | 'jetFige'
-  | 'jetNonLance' | 'jetLance' | 'jetReussi' | 'jetRate' | 'dejaRelance' | 'dejaPris'
+  | 'jetNonLance' | 'influencesDues' | 'jetLance' | 'jetReussi' | 'jetRate' | 'dejaRelance' | 'dejaPris'
   | 'sansChance' | 'chanceInterdite' | 'sansResilience' | 'sansDestin' | 'sansBaseDeChance' | 'reserveAuxHeros'
   | 'deNonFixable' | 'desFixesInactifs' | 'usageDeSeancePris' | 'sansMalusALever' | 'sansVoieDInversion' | 'sansIssueOfferte'
   | 'choixCritiqueDu' | 'actionEngagee'

@@ -2468,8 +2468,11 @@ export function resoutLaRangeeIci(s: Jeu, id: string): boolean {
   return !tenuParUnHumain(s, id) || influencesLocally(s, id);
 }
 
+/** La validation de l'étape courante est-elle retenue par d'autres sièges (`influencesDeBande.ts`) ? #1055 */
+type RetenueDeLEtape = (get: Get, set: Set) => boolean;
+
 /** « Tout lancer » : RÉSOUT d'office les étapes restantes (RNG, sans influence ; d'une bande, les rangées du siège qui
- *  décide, `resoutLaRangeeIci`, la bande dont une rangée attend arrêtant la résolution) — on ne peut pas
+ *  décide, `resoutLaRangeeIci`, la bande dont une rangée attend, ou que `retenue` garde, arrêtant la résolution) — on ne peut pas
  *  « dé-dormir », les conséquences subies s'appliquent quand même — puis place le curseur EN FIN
  *  (`cursor === participants.length`) = état BILAN. La modale RESTE ouverte pour montrer TOUTES les
  *  conséquences ; c'est `finalizeCascade` (« Terminer ») qui ferme et enchaîne la suite — on rend alors
@@ -2481,7 +2484,7 @@ export function resoutLaRangeeIci(s: Jeu, id: string): boolean {
  *  - sinon, à la DERNIÈRE étape, aucun BILAN n'est montrable (le slot appartient au nouveau contexte) et il
  *    ne reste AUCUNE étape à préserver : on retire l'entrée de la pile et on rend la cascade FINALISÉE pour
  *    que l'appelant joue son dénouement ; avant elle, l'entrée de pile est mise à jour et on rend `null`. */
-export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | null {
+export function resolveRemainingCascade(get: Get, set: Set, retenue?: RetenueDeLEtape): PendingCascade | null {
   const p = get().pendingCascade;
   if (!p) return null;
   const duPilote = sequenceDuPiloteAContexteHorsCombat(get()); // lu À L'ENTRÉE : un applier peut ouvrir un combat
@@ -2539,6 +2542,7 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
     // séquence se lit au même curseur que sous la fenêtre (`avanceUnPas`).
     const enCours: PendingCascade = { ...fondu, participants: steps, seq, cursor: i };
     set({ pendingCascade: enCours });
+    if (retenue?.(get, set)) return null;
     const r = commitStep(get, set, steps, i, { seq, purpose: p.purpose, liveMerge: true, rowSurface: p.piloteImmediat?.rowSurface });
     steps = r.steps;
     seq = r.seq;
@@ -2559,8 +2563,8 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
 
 /** « Tout résoudre », la rangée omise de `jetLancer('cascade')` (`RollFlowSpec.multi.sansRangee`) : les étapes restantes
  *  (`resolveRemainingCascade`), puis le dénouement de la séquence qu'elles finalisent (`clotureDeCascade`). */
-export function toutResoudre(get: Get, set: Set): void {
-  const done = resolveRemainingCascade(get, set);
+export function toutResoudre(get: Get, set: Set, retenue?: RetenueDeLEtape): void {
+  const done = resolveRemainingCascade(get, set, retenue);
   if (done) clotureDeCascade(done);
 }
 

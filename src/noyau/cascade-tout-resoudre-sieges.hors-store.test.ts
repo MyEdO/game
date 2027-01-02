@@ -24,6 +24,10 @@ import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { cleDeFixture } from './noyau.testkit';
 import { TESTE_DE_TEST } from './cascade.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -82,11 +86,13 @@ describe('#1273 — « Tout résoudre » d’une bande partagée : chacun les si
     expect(resultatDe('h1')).toBeNull();
     const deDeLInvite = resultatDe('h2');
     expect(intention(0, 'jetLancer', ['cascade'])).toBe('appliquee');
-    expect(banc.getState().pendingCascade!.cursor, 'l’hôte résout la rangée restante').toBe(1);
+    expect([!!resultatDe('h1'), banc.getState().pendingCascade!.cursor], 'l’hôte résout la rangée restante, l’invité peut encore pactiser').toEqual([true, 0]);
+    intention(1, 'jetValider', ['cascade']);
+    expect(banc.getState().pendingCascade!.cursor, 'l’invité y renonce').toBe(1);
     expect(resultatDe('h2'), 'le dé de l’invité est gardé').toEqual(deDeLInvite);
   });
 
-  it('sur la bande de Peur à l’approche, le siège invité joue sa rangée puis peut appliquer la bande complète', () => {
+  it('sur la bande de Peur à l’approche, le siège invité joue sa rangée puis la bande complète s’applique quand chacun a renoncé', () => {
     const battle = installerLaTable();
     const source: Combatant = { ...mk('spectre', { x: 4, y: 4 }), camp: 'ennemis' };
     const craintifs = battle.combatants.map((c): Combatant => ({
@@ -106,7 +112,9 @@ describe('#1273 — « Tout résoudre » d’une bande partagée : chacun les si
     expect(dejaLances.every(Boolean)).toBe(true);
     expect(intention(1, 'jetLancer', ['cascade'])).toBe('appliquee');
     expect([resultatDe('h1'), resultatDe('h2')]).toEqual(dejaLances);
-    expect(banc.getState().pendingCascade?.cursor).toBe(1);
+    expect(banc.getState().pendingCascade?.cursor).toBe(0);
+    intention(0, 'jetValider', ['cascade']);
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('l’hôte ne résout que SA rangée : la bande attend celle de l’invité', () => {
@@ -125,6 +133,71 @@ describe('#1273 — « Tout résoudre » d’une bande partagée : chacun les si
     const enAttente = banc.getState();
     tickCombatAuto(banc.getState, banc.setState);
     expect(banc.getState(), 'rien ne s’écrit : aucun tick ne se replanifie').toBe(enAttente);
+  });
+
+  describe('#1055 — les influences dues retiennent la clôture', () => {
+    const echec = { roll: 90, target: 50, sl: drFixe(-4), success: verdictFixe(false) };
+    const reussite = { roll: 20, target: 50, sl: drFixe(3), success: verdictFixe(true) };
+    /** La bande jetée, `h2` (l'invité) et `h1` (l'hôte) avec `chance` Points de Chance chacun. */
+    const bandeJetee = (chance: { h1: number; h2: number }, jet = echec) => {
+      table();
+      const s = banc.getState();
+      const pc = s.pendingCascade!;
+      banc.setState({
+        party: s.party.map((h) => ({ ...h, fortune: chance[h.id as 'h1' | 'h2'] })),
+        battle: { ...s.battle!, combatants: s.battle!.combatants.map((h) => ({ ...h, fortune: chance[h.id as 'h1' | 'h2'] })) },
+        pendingCascade: { ...pc, participants: pc.participants.map((st, i) => (i ? st : { ...st, participants: st.participants!.map((r) => ({ ...r, result: jet })) })) },
+      });
+    };
+    /** La bande sans la rangée de `id`. */
+    const sansLaRangee = (id: string) => {
+      const pc = banc.getState().pendingCascade!;
+      return { ...pc, participants: pc.participants.map((st, i) => (i ? st : { ...st, participants: st.participants!.filter((r) => r.id !== id) })) };
+    };
+    const curseur = () => banc.getState().pendingCascade!.cursor;
+    const renoncements = () => banc.getState().pendingCascade!.participants[0].participants!.map((r) => r.renoncements ?? []);
+    const VALIDER: [string, unknown[]][] = [['jetValider', ['cascade']], ['jetLancer', ['cascade']]];
+
+    it.each(VALIDER)('%s : l’hôte renonce pour lui, l’invité garde sa relance, puis son geste ferme', (verbe, args) => {
+      bandeJetee({ h1: 1, h2: 1 });
+      intention(0, verbe, args);
+      expect([curseur(), renoncements()]).toEqual([0, [['h1'], []]]);
+      intention(0, verbe, args);
+      expect([curseur(), banc.getState().refus?.raison]).toEqual([0, { motif: 'jetFerme', fermeture: 'influencesDues' }]);
+      expect(intention(1, 'jetRelancer', ['cascadeEnBande', 'h2'])).toBe('appliquee');
+      expect(banc.getState().pendingCascade!.participants[0].participants![1].rerolled).toBe(true);
+      intention(1, verbe, args);
+      expect(curseur()).toBe(1);
+    });
+
+    it('plus rien à dépenser chez l’invité : l’hôte ferme d’un geste', () => {
+      bandeJetee({ h1: 1, h2: 0 }, reussite);
+      intention(0, 'jetValider', ['cascade']);
+      expect(curseur()).toBe(1);
+    });
+
+    it('le lanceur dont le Sort peut faire relancer l’autre la retient, puis y renonce', () => {
+      bandeJetee({ h1: 1, h2: 0 }, reussite);
+      const lu = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+      banc.setState({ pendingCascade: sansLaRangee('h1') });
+      applyOps(lu('h2'), [{ op: 'relanceImposee' } as GameOp], { idNeuf: idsDeTest, auteurId: 'h1', caster: lu('h1'), catalogue: banc.getState().catalogue, label: 'sort de fixture', source: { kind: 'sort', id: 'alerte' }, sourceSpell: { spellId: 'alerte', casterId: 'h1' }, defaultDurationRounds: 5 } as never);
+      intention(1, 'jetValider', ['cascade']);
+      expect([curseur(), renoncements()]).toEqual([0, [[]]]);
+      intention(0, 'jetValider', ['cascade']);
+      expect(curseur()).toBe(1);
+    });
+
+    it('la cadence de l’hôte se tait tant que l’invité n’a pas renoncé, et ferme après lui', () => {
+      bandeJetee({ h1: 0, h2: 1 });
+      setCadence('rapide');
+      tickCombatAuto(banc.getState, banc.setState);
+      const enAttente = banc.getState();
+      tickCombatAuto(banc.getState, banc.setState);
+      expect([banc.getState() === enAttente, curseur()], 'aucun tick ne se replanifie').toEqual([true, 0]);
+      setCadence('manuel');
+      intention(1, 'jetValider', ['cascade']);
+      expect(curseur()).toBe(1);
+    });
   });
 
   it('hors coop, le joueur seul résout toute la bande', () => {
