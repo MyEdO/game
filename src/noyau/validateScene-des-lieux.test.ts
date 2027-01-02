@@ -17,7 +17,6 @@ import { setSceneFlags, setSceneLabel } from './sceneEdit/racine';
 import { setSceneScalaires } from './sceneEdit/porteurs';
 import { toggleEdgeWall } from './sceneEdit/murs';
 import { courDeFerme, relaisAEtage } from '../scenes/fixtures/plans.testkit';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { WorldMap, MapPlace, PlacePoi } from './worldMap';
 import type { SeatAssignments } from './monde/seating';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
